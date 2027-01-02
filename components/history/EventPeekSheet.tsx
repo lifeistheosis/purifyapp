@@ -77,7 +77,7 @@ export function EventPeekSheet({ slug, onClose }: { slug: string | null; onClose
           <Link
             href={`/history/${event.slug}`}
             onClick={onClose}
-            className="tap-press mt-6 flex min-h-12 w-full items-center justify-center gap-1.5 rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
+            className="ui-full mt-6 flex w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
           >
             {t("study.history.readFullAccount")}
             <ChevronRight size={15} className="shrink-0 rtl:-scale-x-100" />

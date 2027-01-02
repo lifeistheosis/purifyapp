@@ -10,3 +10,9 @@ A place the one design does not settle by itself: it needs a new layout, or a pi
 | The words of a chant as they are sung | The word being sung, and its line, have a soft light in the dark looks (note 78 of the chants asked that a held word glow). The one design has no glow, but this is the song and not a piece of a page. It stays until Ven says | Step 5 |
 | The streak's flame, in its sheet | A light stands behind the flame. It is part of the drawn flame and its little movement | Step 5 |
 | The head of a Bible's chapter, and of a Father's work | The name of the book is 40, and 44 on a wide screen, where the one design has 28 for a page's name. It is the title page of a book, and Ven was not shown it smaller | Step 5 |
+| You, "What you have kept" | A small tile has its name on the picture, over a shade. The one design has it on a strip of the card, which makes the tile taller | Step 5 |
+| Community's tabs (All, Ask a Priest, Discussion) | Words with a line under the chosen one, where the one design has a choice. The page is drawn anew (note 44) | Step 5 |
+| The catechism's questions and its last screen | Right and wrong, and the gold of a finished set, are their own drawing | Step 5 |
+| Discord's card, in its four ways | Discord's colors, and the gold of the framed one | Step 5 |
+| The website's bar and foot | The menu's ring, the social marks' round plates and the language's box. Both stand on the front page, which does not move | Step 5 |
+| A word alone that is pressed ("Cancel", "See all", "Remove") | It has no ground. The one design has a quiet button, and two grounds side by side are too much beside a full one | Step 5 |

@@ -81,7 +81,7 @@ function ActionButton({ label, onClick, busy, primary = false }: { label: string
       disabled={busy}
       className={cn(
         "tap-press inline-flex min-h-11 items-center rounded-pill px-4 font-sans text-detail font-semibold transition-colors disabled:opacity-50",
-        primary ? "bg-paper text-night hover:bg-paper/90" : "border border-paper/25 text-paper/85 hover:border-paper/45",
+        primary ? "bg-accent text-on" : "border border-paper/25 text-paper/85 hover:border-paper/45",
       )}
     >
       {label}

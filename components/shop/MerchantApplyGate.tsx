@@ -52,7 +52,7 @@ export function MerchantApplyGate() {
             // Asked again behind the card (Updates 93).
             setAttempt((n) => n + 1);
           }}
-          className="tap-press mt-4 inline-flex min-h-[44px] items-center rounded-pill border border-paper/25 px-6 font-sans text-ui font-semibold text-paper hover:border-paper/45"
+          className="ui-quiet mt-4"
         >
           {t("error.tryAgain")}
         </button>
@@ -73,7 +73,7 @@ export function MerchantApplyGate() {
       </p>
       <Link
         href="/signin?next=/shop/sell"
-        className="tap-press mt-4 inline-flex min-h-[48px] items-center rounded-pill bg-paper px-7 font-sans text-ui font-semibold text-night hover:bg-paper/90"
+        className="ui-full mt-4"
       >
         {t("shop.signInToApply")}
       </Link>

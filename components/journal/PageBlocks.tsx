@@ -329,7 +329,7 @@ function VerseCard({ index, block, label, noticed, onRemove }: { index: number; 
       // Asked for a second time, the verse is not laid again: it is brought
       // into view and its edge lit for a moment (usePage, show).
       className={cn(
-        "ui-group relative px-4 pb-4 pt-1.5 outline outline-1 -outline-offset-1 motion-safe:transition-[outline-color] motion-safe:duration-500",
+        "ui-card relative pt-2 outline outline-1 -outline-offset-1 motion-safe:transition-[outline-color] motion-safe:duration-500",
         noticed ? "outline-paper/60" : "outline-transparent",
       )}
     >
@@ -390,7 +390,7 @@ function VerseCardWords({ block, verses }: { block: VerseCardBlock; verses: numb
 function LibraryCard({ index, block, onRemove }: { index: number; block: Extract<PageBlock, { type: "library" }>; onRemove: () => void }) {
   const { t } = useTranslate();
   return (
-    <figure data-page-block={index} data-page-library="" className="ui-group relative px-4 pb-1 pt-4">
+    <figure data-page-block={index} data-page-library="" className="ui-card relative pb-2">
       <blockquote dir="auto" className="whitespace-pre-line pe-8 font-serif text-body leading-[1.7] text-paper/90">
         {block.text}
       </blockquote>
@@ -523,7 +523,7 @@ function CheckBlock({ index, items, onItems }: { index: number; items: CheckItem
               aria-hidden
               className={cn(
                 "grid h-[22px] w-[22px] place-items-center rounded-md border motion-safe:transition-colors",
-                item.done ? "border-paper bg-paper text-night" : "border-paper/45 text-transparent",
+                item.done ? "border-accent bg-accent text-on" : "border-paper/45 text-transparent",
               )}
             >
               <Check size={15} strokeWidth={2.6} />
@@ -849,7 +849,7 @@ function PropsPanel({ editor, notebooks, onDone }: { editor: PageEditor; noteboo
     if (next.length !== tags.length) editor.setTags(next);
     setTag("");
   };
-  const chip = "tap-press inline-flex h-11 max-w-full items-center gap-1.5 rounded-pill border px-3.5 font-sans text-detail font-semibold";
+  const chip = "ui-quiet max-w-full px-3.5";
   return (
     <div data-page-props-panel="" className="max-h-[45vh] overflow-y-auto px-3 pt-2">
       <div className="flex items-center justify-between gap-3">
@@ -866,7 +866,7 @@ function PropsPanel({ editor, notebooks, onDone }: { editor: PageEditor; noteboo
           maxLength={NOTEBOOK_MAX}
           onChange={(e) => editor.setNotebook(cleanNotebook(e.target.value) ? e.target.value : "")}
           placeholder={t("journal.page.notebookPlaceholder")}
-          className="block h-11 w-full rounded-xl border border-paper/15 bg-transparent px-3 font-sans text-body text-paper placeholder:text-paper/55 focus:border-paper/40 focus:outline-none"
+          className="ui-field"
         />
       </label>
       {offered.length > 0 || current ? (
@@ -877,7 +877,7 @@ function PropsPanel({ editor, notebooks, onDone }: { editor: PageEditor; noteboo
               type="button"
               data-page-notebook-choice={n.gathering ? "gathering" : "notebook"}
               onClick={() => editor.setNotebook(n.name)}
-              className={cn(chip, "border-paper/15 text-paper/85")}
+              className={chip}
             >
               {n.gathering ? <Flower size={14} className="shrink-0" /> : <ClosedBook size={14} className="shrink-0" />}
               {/* The reader's own name for it, rightly cut to one line in a chip. */}
@@ -887,7 +887,7 @@ function PropsPanel({ editor, notebooks, onDone }: { editor: PageEditor; noteboo
             </button>
           ))}
           {current ? (
-            <button type="button" onClick={() => editor.setNotebook("")} className={cn(chip, "border-paper/15 text-paper/70")}>
+            <button type="button" onClick={() => editor.setNotebook("")} className={cn(chip, "text-quiet")}>
               {t("journal.page.noNotebook")}
             </button>
           ) : null}
@@ -898,7 +898,7 @@ function PropsPanel({ editor, notebooks, onDone }: { editor: PageEditor; noteboo
       {tags.length > 0 ? (
         <div className="mt-1 flex flex-wrap gap-2">
           {tags.map((x) => (
-            <button key={x} type="button" onClick={() => editor.setTags(tags.filter((y) => y !== x))} aria-label={t("journal.page.removeTag", { tag: x })} className={cn(chip, "border-paper/25 text-paper")}>
+            <button key={x} type="button" onClick={() => editor.setTags(tags.filter((y) => y !== x))} aria-label={t("journal.page.removeTag", { tag: x })} className={chip}>
               <span className="min-w-0 truncate">{`#${x}`}</span>
               <Close size={12} className="shrink-0" />
             </button>
@@ -922,7 +922,7 @@ function PropsPanel({ editor, notebooks, onDone }: { editor: PageEditor; noteboo
             }}
             onBlur={() => (tag.trim() ? addTag() : undefined)}
             placeholder={t("journal.page.addTag")}
-            className="block h-11 w-full rounded-xl border border-paper/15 bg-transparent px-3 font-sans text-body text-paper placeholder:text-paper/55 focus:border-paper/40 focus:outline-none"
+            className="ui-field"
           />
         </label>
       ) : null}
@@ -980,28 +980,23 @@ function StyleRows({ editor }: { editor: PageEditor }) {
   const { t } = useTranslate();
   const font = editor.page.style?.font ?? "serif";
   const align = editor.page.style?.align ?? "start";
-  const seg = (on: boolean) =>
-    cn(
-      "tap-press inline-flex h-11 min-w-0 flex-1 items-center justify-center rounded-pill px-3 font-sans text-detail font-semibold motion-safe:transition-colors",
-      on ? "bg-paper text-night" : "text-paper/85 hover:text-paper",
-    );
   return (
     <div data-page-style="" className="mt-4 grid grid-cols-2 gap-x-3 gap-y-1 pb-2">
       <p className="font-sans text-caption font-semibold text-paper/70">{t("bible.fontLabel")}</p>
       <p className="font-sans text-caption font-semibold text-paper/70">{t("picture.align")}</p>
-      <div role="radiogroup" aria-label={t("bible.fontLabel")} className="flex rounded-pill border border-paper/15 p-0.5">
-        <button type="button" role="radio" aria-checked={font === "serif"} onClick={() => editor.setStyle({ font: "serif" })} className={cn(seg(font === "serif"), "font-serif")}>
+      <div role="radiogroup" aria-label={t("bible.fontLabel")} className="ui-choice">
+        <button type="button" role="radio" aria-checked={font === "serif"} onClick={() => editor.setStyle({ font: "serif" })} className="font-serif">
           {t("bible.fontSerif")}
         </button>
-        <button type="button" role="radio" aria-checked={font === "sans"} onClick={() => editor.setStyle({ font: "sans" })} className={seg(font === "sans")}>
+        <button type="button" role="radio" aria-checked={font === "sans"} onClick={() => editor.setStyle({ font: "sans" })}>
           {t("settings.fontSans")}
         </button>
       </div>
-      <div role="radiogroup" aria-label={t("picture.align")} className="flex rounded-pill border border-paper/15 p-0.5">
-        <button type="button" role="radio" aria-checked={align === "start"} onClick={() => editor.setStyle({ align: "start" })} className={seg(align === "start")}>
+      <div role="radiogroup" aria-label={t("picture.align")} className="ui-choice">
+        <button type="button" role="radio" aria-checked={align === "start"} onClick={() => editor.setStyle({ align: "start" })}>
           {t("journal.page.alignStart")}
         </button>
-        <button type="button" role="radio" aria-checked={align === "center"} onClick={() => editor.setStyle({ align: "center" })} className={seg(align === "center")}>
+        <button type="button" role="radio" aria-checked={align === "center"} onClick={() => editor.setStyle({ align: "center" })}>
           {t("picture.centre")}
         </button>
       </div>
@@ -1016,19 +1011,17 @@ const MORE_TRAY = "ui-group";
 /** One of More's rows: its glyph, its whole name on as many lines as it needs, and without Plus the mark. */
 function MoreChoice({ icon, label, locked, page = false, cover = false, onClick }: { icon: ReactNode; label: string; locked: boolean; page?: boolean; cover?: boolean; onClick: () => void }) {
   return (
-    <li className="relative">
-      {/* The hairline between rows begins where the words do; the first row has none over it. */}
-      <span aria-hidden className="absolute inset-x-0 top-0 ms-[41px] h-px bg-paper/[0.065] [li:first-child>&]:hidden" />
+    <li>
       <button
         type="button"
         onClick={onClick}
         onPointerDown={(e) => e.preventDefault()}
         data-page-more-props={page ? "" : undefined}
         data-page-more-cover={cover ? "" : undefined}
-        className="tap-press flex min-h-12 w-full min-w-0 items-center gap-2.5 px-3 py-1.5 text-start font-sans text-detail font-semibold text-paper/90 hover:bg-paper/[0.04]"
+        className="ui-row"
       >
-        <span className="shrink-0 text-paper/80">{icon}</span>
-        <span className="min-w-0 flex-1 leading-tight">{label}</span>
+        <span className="text-ink">{icon}</span>
+        <span className="ui-words">{label}</span>
         {locked ? <PlusMark className="shrink-0" /> : null}
       </button>
     </li>
@@ -1045,7 +1038,7 @@ function Tool({ icon, label, pressed, onClick }: { icon: ReactNode; label: strin
       onPointerDown={(e) => e.preventDefault()}
       className={cn(
         "tap-press flex h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 font-sans text-detail font-semibold leading-none motion-safe:transition-colors",
-        pressed ? "bg-paper text-night" : "text-paper/85 hover:bg-paper/[0.06] hover:text-paper",
+        pressed ? "bg-accent text-on" : "text-paper/85 hover:bg-paper/[0.06] hover:text-paper",
       )}
     >
       {icon}

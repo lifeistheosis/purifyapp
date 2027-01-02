@@ -96,10 +96,10 @@ export function PrayRail({ className }: { className?: string }) {
 function Tile({ tile, hidden }: { tile: PrayCard; hidden: boolean }) {
   const { t } = useTranslate();
   return (
-    <Link href={tile.href} className={cn("tap-press flex min-h-[64px] w-full items-center gap-3 px-4 py-3 active:bg-paper/[0.04]", hidden && "invisible")}>
+    <Link href={tile.href} className={cn("ui-row", hidden && "invisible")}>
       <span className="min-w-0 flex-1">
-        <span className="block font-heading text-lede font-semibold leading-[25px] text-paper">{t(tile.titleKey)}</span>
-        <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-sans text-ui leading-5 text-paper/70">
+        <span className="block font-heading text-body font-semibold leading-[25px] text-paper">{t(tile.titleKey)}</span>
+        <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-sans text-ui leading-5 text-quiet">
           {tile.subKey ? <span>{t(tile.subKey)}</span> : tile.minutes != null ? <span>{t("today.minRead", { count: tile.minutes })}</span> : null}
           {tile.done ? <Prayed /> : null}
         </span>

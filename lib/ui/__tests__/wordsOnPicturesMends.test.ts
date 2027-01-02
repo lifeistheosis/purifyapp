@@ -84,7 +84,7 @@ describe("words over pictures, mended", () => {
     // "The Hours" read 2.99:1 at 82% after nine at night (the final run of 2026-11-12); large words need 3:1.
     const css = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
     expect(css).toContain(
-      'html[data-reading-mode="candlelight"] .tile-shade {\n background: linear-gradient(180deg, transparent 26%, color-mix(in srgb, var(--color-night) 85%, transparent) 100%);\n}',
+      'html[data-reading-mode="candlelight"] .tile-shade {\n background: linear-gradient(180deg, transparent calc(26% - var(--rise)), color-mix(in srgb, var(--color-night) 85%, transparent) calc(100% - var(--rise)));\n}',
     );
   });
 
@@ -122,7 +122,7 @@ describe("words over pictures, mended", () => {
     // "Words" read 4.11:1 and "Size" 4.32 by the pixels on Light and the light looks (named by Updates 4 on 2026-11-13;
     // checkMock reads the row's ground from its colours and passed it). At 80: 5.26 and 5.58.
     const src = read("components/share/PictureSheet.tsx");
-    expect(src).toContain(`tab === item.id ? ON : "text-paper/60"`);
+    expect(src).toMatch(/role="tablist" aria-label=\{title\} className="ui-choice mt-3"/);
   });
 
   it("A chant's head: a halo of the page's own colour under its words on paper, and its kind in the quiet", () => {

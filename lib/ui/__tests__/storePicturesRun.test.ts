@@ -95,11 +95,11 @@ describe("c. the wide calendar", () => {
     expect(grid).toContain("replace={Boolean(inPlace)}");
   });
 
-  it("gives New, Old, Today and the month's chevrons 44px to the touch, and the day's rows 56px", () => {
-    expect(page).toContain('"tap-press inline-flex min-h-11 min-w-16 items-center justify-center rounded-pill px-4');
-    expect(page).toContain('className="tap-press inline-flex min-h-11 items-center rounded-pill border border-paper/15 px-4');
-    expect(page).toContain('"tap-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full');
-    expect(page).toContain('const ROW = "flex min-h-14 items-center gap-3 px-4 py-3";');
+  it("gives New, Old, Today and the month's chevrons 44px to the touch, and the day's rows 52px", () => {
+    expect(page).toContain('className="ui-choice"');
+    expect(page).toContain('className="ui-quiet ');
+    expect(page).toContain('"tap-press ui-icon shrink-0');
+    expect(page).toContain('const ROW = "ui-row";');
   });
 
   it("sets its words at the start and the end, so they mirror in Arabic", () => {
@@ -174,8 +174,8 @@ describe("c. the wide calendar", () => {
 
 describe("d. the wide journal", () => {
   it("gives the prompt under Nothing written yet 44px to the touch", () => {
-    // Redrawn for build 95 (note 4): the prompt is a row in the house's tray, 64px tall at the least, with its pen.
-    expect(read("components/journal/JournalClient.tsx")).toContain('className="theology-row tap-press flex min-h-[64px] w-full items-center gap-3 rounded-[14px] px-2.5 py-3 text-start"');
+    // Redrawn for build 95 (note 4): the prompt is the one row in a group, 52px tall at the least, with its pen.
+    expect(read("components/journal/JournalClient.tsx")).toMatch(/<div className="ui-group mt-3">[\s\S]{0,260}className="ui-row"/);
   });
 });
 

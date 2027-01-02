@@ -24,26 +24,26 @@ export function SaintRow({ saint }: { saint: Saint }) {
       href={href}
       prefetch={false}
       data-saint-row={saint.slug}
-      className="press-card group relative flex min-h-[64px] items-center gap-3 rounded-lg px-2 py-2 text-start hover:bg-paper/[0.04]"
+      className="ui-row group relative mx-0 w-full"
     >
       <NewGlow href={href} />
       <SaintIcon saint={saint} size="xs" />
       <span className="min-w-0 flex-1">
-        <span lang="en" dir="ltr" className="block font-sans text-ui font-semibold leading-snug text-paper rtl:text-right">
+        <span lang="en" dir="ltr" className="block font-sans text-body font-semibold leading-[1.3] text-paper rtl:text-right">
           {saint.name}
         </span>
         {/* A saint with no feast day named (Theophilus of Antioch: none in a calendar we can read) has no line for one. */}
         {saint.feastDays.length ? (
-          <span data-saint-feast="" className="mt-0.5 block font-sans text-caption text-paper/60">
+          <span data-saint-feast="" className="mt-0.5 block font-sans text-ui text-quiet">
             <NewFirst href={href}>
               <T k="saints.feastLabel" /> <FeastDays days={saint.feastDays.slice(0, 1)} brief />
             </NewFirst>
           </span>
         ) : (
-          <NewUntilOpened href={href} className="mt-0.5 block font-sans text-caption" />
+          <NewUntilOpened href={href} className="mt-0.5 block font-sans text-ui" />
         )}
       </span>
-      <ChevronRight size={16} aria-hidden className="shrink-0 text-paper/45 rtl:-scale-x-100" />
+      <ChevronRight size={16} aria-hidden className="shrink-0 text-quiet rtl:-scale-x-100" />
     </Link>
   );
 }
@@ -54,7 +54,7 @@ const FIRST_ROWS = 18;
 /**
  * Every saint the kinds and centuries above have chosen, as rows: one column on a phone, two on a tablet, three on a
  * computer, where one row stretched across would leave a name far from its arrow. The rows' pictures stand on the
- * page's edge: each row's own padding, for its press, bleeds (-mx-2). Windowed (cv-row, app/globals.css).
+ * page's edge: each row's own padding, for its press, bleeds (-mx-3). Windowed (cv-row, app/globals.css).
  */
 export function SaintRows({ saints }: { saints: readonly Saint[] }) {
   // A page just asked for shows its first rows at once, and the rest a moment after (lib/ui/useRowsNow.ts).
@@ -62,7 +62,7 @@ export function SaintRows({ saints }: { saints: readonly Saint[] }) {
   const rest = saints.length - now;
   return (
     <>
-      <ul data-saint-rows="" className="-mx-2 grid grid-cols-1 gap-x-6 gap-y-1 md:grid-cols-2 lg:grid-cols-3">
+      <ul data-saint-rows="" className="-mx-3 grid grid-cols-1 gap-y-1 md:grid-cols-2 lg:grid-cols-3">
         {saints.slice(0, now).map((s) => (
           <li key={s.slug} className="cv-row">
             <SaintRow saint={s} />

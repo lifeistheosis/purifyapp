@@ -233,7 +233,7 @@ html[data-look="nightsky"],
   overflow: hidden;
  }
  /* A card or a group that lies in another, or in a sheet, is a step of `fill`: the same ground twice would not be seen. */
- :is(.ui-card, .ui-group, .ui-sheet) .ui-card {
+ :is(.ui-card, .ui-group, .ui-sheet, .ui-window) .ui-card {
   border-radius: 14px;
   background: var(--fill);
  }
@@ -241,56 +241,76 @@ html[data-look="nightsky"],
   border-radius: 14px;
   background: var(--fill);
  }
- /* The line between two rows. It begins where the second one's words do, whatever leads them: its words are the part that
-    takes the room (`flex-1`), and the line starts where that part starts, at the row's top, and runs to the group's edge.
-    A row with no such part draws none of its own. */
- .ui-group > * {
+ /* The line between two rows. It begins where the second one's words do, whatever leads them: it is drawn from where the
+    part that takes the room (`.ui-words`, `flex-1`) begins, along the row's top, to the group's edge. */
+ .ui-group > *,
+ .ui-group > :is(ul, ol) > * {
   position: relative;
  }
- .ui-group > * + * > .flex-1::before,
- .ui-group > * + * > :is(a, button, div, label) > .flex-1::before {
-  content: "";
+ .ui-group :is(.ui-words, .flex-1)::before {
   position: absolute;
   top: 0;
   width: 100vw;
   height: 1px;
   background: var(--line);
  }
- /* A row: what leads it, its words, what ends it. The hairline over it begins where its words begin, whatever leads it. */
+ .ui-group > :not(:first-child, .border-t) > :is(.ui-words, .flex-1)::before,
+ .ui-group > :not(:first-child, .border-t) > :is(a, button, div, label):first-of-type > :is(.ui-words, .flex-1)::before,
+ .ui-group > :is(ul, ol) > * + * > :is(.ui-words, .flex-1)::before,
+ .ui-group > :is(ul, ol) > * + * > :is(a, button, div, label):first-of-type > :is(.ui-words, .flex-1)::before {
+  content: "";
+ }
+ /* A row: what leads it, its words, what ends it. Its words are the part that takes the room: `.ui-words`, or `flex-1` in
+    a row that says more than a name and a line. 52 high at the least, 64 with a second line.
+    In a group it is as wide as the group. By itself on a page its words stand where the page's do, and the step of ground
+    under a finger reaches a little past them. */
  .ui-row {
   display: flex;
-  width: 100%;
+  width: calc(100% + var(--spacing) * 6);
   min-height: 52px;
-  align-items: stretch;
+  align-items: center;
   gap: calc(var(--spacing) * 3);
-  padding-inline: calc(var(--spacing) * 4);
+  margin-inline: calc(var(--spacing) * -3);
+  padding-inline: calc(var(--spacing) * 3);
+  border-radius: 14px;
   color: var(--ink);
   font-family: var(--font-sans);
-  text-align: start;
- }
- .ui-row > * {
-  align-self: center;
-  flex: none;
- }
- .ui-row > .ui-words {
-  position: relative;
-  display: grid;
-  flex: 1;
-  min-width: 0;
-  align-self: stretch;
-  align-content: center;
-  gap: 1px;
-  padding-block: 11px;
   font-size: 17px;
   line-height: 1.3;
+  text-align: start;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--duration-fast) var(--ease-house);
  }
- .ui-row + .ui-row > .ui-words::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  inset-inline: 0 -100vw;
-  height: 1px;
-  background: var(--line);
+ .ui-group .ui-row,
+ .ui-card.ui-row,
+ .ui-row.flex-1 {
+  width: 100%;
+  margin-inline: 0;
+  padding-inline: calc(var(--spacing) * 4);
+ }
+ .ui-group .ui-row {
+  border-radius: 0;
+ }
+ .ui-row.flex-1 {
+  padding-inline: 0;
+ }
+ .ui-card.ui-row {
+  min-height: 64px;
+  padding-block: 4px;
+  border-radius: 22px;
+ }
+ .ui-row > * {
+  flex: none;
+ }
+ .ui-row > :is(.ui-words, .flex-1) {
+  flex: 1;
+  min-width: 0;
+  padding-block: 11px;
+ }
+ .ui-words {
+  display: grid;
+  gap: 1px;
  }
  .ui-words > small {
   color: var(--quiet);
@@ -303,8 +323,22 @@ html[data-look="nightsky"],
  .ui-row > svg:first-child {
   color: var(--ink);
  }
- :is(button, a).ui-row:active {
+ .ui-row[data-active] {
   background: var(--fill);
+ }
+ @media (hover: hover) {
+  :is(button, a, summary).ui-row:hover {
+   background: color-mix(in srgb, var(--fill) 50%, transparent);
+  }
+ }
+ :is(button, a, summary).ui-row:active {
+  background: var(--fill);
+  transition-duration: 90ms;
+ }
+ /* With motion reduced a row that opens another page stays as it is under the finger: the page comes at once, and a
+    step of ground that stood for two frames was a flash (Gate 3c). */
+ :where([data-motion="reduce"]) a.ui-row:active:not(:focus-visible) {
+  background: none;
  }
  .ui-plate {
   width: 44px;
@@ -347,7 +381,18 @@ html[data-look="nightsky"],
  .ui-quiet:active {
   background: var(--line);
  }
- :is(.ui-full, .ui-quiet):disabled {
+ /* The one thing to do in a bar or at a card's foot, where a full button would be too much: a quiet one's measures, on the accent. */
+ .ui-quiet.ui-on {
+  background: var(--accent);
+  color: var(--on);
+ }
+ /* In a line of words or a narrow bar: 36 to the eye (`hit-44` gives the finger the rest). */
+ .ui-quiet.ui-small {
+  min-height: 36px;
+  border-radius: 10px;
+  padding: 6px 14px;
+ }
+ :is(.ui-full, .ui-quiet, .ui-quiet.ui-on):is(:disabled, [aria-busy="true"]) {
   background: var(--fill);
   color: var(--quiet);
  }
@@ -371,9 +416,17 @@ html[data-look="nightsky"],
   border-radius: 14px;
   background: var(--fill);
  }
- .ui-choice > * {
+ .ui-choice > li {
+  display: contents;
+ }
+ .set-lab + .ui-choice {
+  margin-top: 6px;
+ }
+ .ui-choice > :not(li),
+ .ui-choice > li > * {
   display: flex;
   flex: 1;
+  min-width: 44px;
   min-height: 44px;
   align-items: center;
   justify-content: center;
@@ -388,9 +441,15 @@ html[data-look="nightsky"],
   line-height: 1.2;
   text-align: center;
  }
- .ui-choice > :is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"]) {
+ :is(.ui-choice, .ui-choice > li) > :is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"])) {
   background-color: var(--accent);
   color: var(--on);
+ }
+ /* The choices that draw themselves (the reading face): each one's letters over its name. */
+ .ui-choice[data-faces] > * {
+  flex-direction: column;
+  gap: 4px;
+  min-height: 60px;
  }
  /* Only to filter what is on the screen. 36 to the eye, 44 to the finger: its clear edge is the other 8. */
  .ui-chip {
@@ -409,12 +468,13 @@ html[data-look="nightsky"],
   font-size: 15px;
   font-weight: 600;
  }
- .ui-chip[aria-pressed="true"] {
+ .ui-chip:is([aria-pressed="true"], [aria-current="page"], [data-on]) {
   background-color: var(--accent);
   color: var(--on);
  }
  .ui-switch {
   position: relative;
+  flex: none;
   width: 52px;
   height: 44px;
  }
@@ -435,12 +495,19 @@ html[data-look="nightsky"],
   height: 22px;
   border-radius: 999px;
   background: var(--quiet);
+  transition: inset-inline-start 200ms var(--ease-house), background-color 200ms var(--ease-house);
  }
- .ui-switch[aria-checked="true"]::before {
+ :where([data-motion="reduce"]) .ui-switch::after {
+  transition: none;
+ }
+ .ui-switch:disabled {
+  opacity: 0.45;
+ }
+ .ui-switch:is([aria-checked="true"], [data-on])::before {
   background: var(--accent);
   box-shadow: none;
  }
- .ui-switch[aria-checked="true"]::after {
+ .ui-switch:is([aria-checked="true"], [data-on])::after {
   inset-inline-start: 26px;
   background: var(--on);
  }
@@ -477,26 +544,59 @@ html[data-look="nightsky"],
   outline: none;
   box-shadow: inset 0 0 0 1px var(--quiet);
  }
+ /* What comes up from below, on the scrim. What it stands on is a value of the look (scripts/looks-css.mjs): in the three grey
+    looks the page's own dark, with a fine line along its top (his word, 2027-01-01: "I kinda liked the darker contrast"), in
+    every other one the card's color. A window stands on the same. */
  .ui-sheet {
+  border-top: 1px solid var(--sheet-edge);
   border-radius: 28px 28px 0 0;
-  padding: calc(var(--spacing) * 2) 0 calc(var(--spacing) * 5);
-  background: var(--card);
+  background: var(--sheet-on);
   color: var(--ink);
  }
- .ui-sheet::before {
-  content: "";
+ .ui-handle {
   display: block;
   width: 36px;
   height: 4px;
-  margin: 0 auto calc(var(--spacing) * 4);
+  margin-inline: auto;
   border-radius: 999px;
   background: var(--line);
  }
- .ui-sheet .ui-group {
+ /* Its rows are a group on the sheet itself, as wide as the sheet: not pills, and not a card. */
+ :is(.ui-sheet, .ui-window) .ui-group {
+  margin-inline: calc(var(--spacing) * -5);
   border-radius: 0;
+  background: none;
  }
- .ui-sheet .ui-row {
+ :is(.ui-sheet, .ui-window) .ui-group .ui-row {
   padding-inline: calc(var(--spacing) * 5);
+ }
+ :is(.ui-sheet, .ui-window) :is(.ui-card, .ui-group) .ui-group {
+  margin-inline: 0;
+  border-radius: 14px;
+  background: var(--fill);
+ }
+ /* What floats over a page: a window in its middle, a panel under its button, a list of things to do. The one shadow there is. */
+ .ui-window,
+ .ui-menu {
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: var(--sheet-on);
+  color: var(--ink);
+  box-shadow: var(--shadow-float);
+ }
+ .ui-menu {
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--card);
+  padding-block: calc(var(--spacing) * 1);
+ }
+ .ui-menu .ui-row {
+  width: 100%;
+  min-height: 44px;
+  margin-inline: 0;
+  padding-inline: calc(var(--spacing) * 4);
+  border-radius: 0;
+  font-size: 15px;
  }
  /* How far along: a reading, a plan, a story's cards. */
  .ui-track {

@@ -222,14 +222,15 @@ describe("the journal's page in the approved look", () => {
     expect(client).toContain('className="page-open-rule mx-auto mt-5 block h-px w-7 bg-paper/25"');
   });
 
-  it("today's page stands on the night, as the one thing that leads", () => {
-    expect(today).toMatch(/className="ui-card dark-island /);
+  it("today's page is the house's card, in every look", () => {
+    expect(today).toMatch(/className="ui-card /);
+    expect(today).not.toContain("dark-island");
   });
 
   it("an empty journal's question is a row to tap, in the house's tray, with the pen", () => {
     const empty = client.slice(client.indexOf('data-journal-empty=""'), client.indexOf("<JournalFeed"));
     expect(empty).toMatch(/<div className="ui-group /);
-    expect(empty).toMatch(/className="theology-row tap-press flex min-h-\[64px\] w-full/);
+    expect(empty).toMatch(/className="ui-row"/);
     expect(empty).toContain("<Pen size={18} />");
   });
 
@@ -283,6 +284,6 @@ describe("the page's picture", () => {
     expect(feed).toContain("cover: coverById(page.cover)?.src");
     expect(feed).toMatch(/data-journal-entry-cover="" className="[^"]*size-14 shrink-0 rounded-\[12px\] object-cover/);
     // The row is still one button, the words first.
-    expect(feed).toMatch(/data-journal-entry="" className="flex w-full items-start gap-3 py-4 pe-1 text-start/);
+    expect(feed).toMatch(/data-journal-entry="" className="ui-row"/);
   });
 });

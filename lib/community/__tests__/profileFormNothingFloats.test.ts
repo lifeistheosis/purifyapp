@@ -38,7 +38,7 @@ describe("the profile form, with nothing floating", () => {
     expect(at).toBeGreaterThan(0);
     expect(clergy.slice(at, clergy.indexOf("))}", at))).not.toMatch(/rounded-pill/);
     // Each rank a row in the patron chooser's look, lit with its check when chosen.
-    expect(clergy).toMatch(/role="radio"[\s\S]{0,200}className=\{cn\(CHOICE_ROW, rank === r \? CHOICE_LIT : CHOICE_QUIET\)\}/);
+    expect(clergy).toMatch(/role="radio"[\s\S]{0,200}className=\{cn\("ui-row", rank === r && "bg-fill"\)\}/);
   });
 
   // Its save bar: a band the whole width on the website, and on the apps' tab bar in that bar's own rounded form (his

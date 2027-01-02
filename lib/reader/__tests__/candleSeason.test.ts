@@ -262,7 +262,7 @@ describe("the veil and the switch", () => {
 
   it("stands under Candlelight at Vespers in both places", () => {
     const menu = code("components/bible/ReaderSettingsMenu.tsx");
-    expect(menu).toMatch(/<VespersToggle touch=\{touch\} \/>\s*<CandleSeasonToggle touch=\{touch\} \/>/);
+    expect(menu).toMatch(/<VespersToggle \/>\s*<CandleSeasonToggle \/>/);
     const settings = code("components/settings/SettingsClient.tsx");
     expect(settings).toMatch(/<VespersRow \/>\s*<CandleSeasonRow \/>/);
   });

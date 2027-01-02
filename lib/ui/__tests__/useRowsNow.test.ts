@@ -88,7 +88,8 @@ describe("the rows drawn as a page opens", () => {
     expect(row).toContain("saints.slice(0, now).map(");
     expect(row).toMatch(/data-saint-rest=""\s*style=\{\{ "--rest": rest \} as CSSProperties\}/);
     // The room is a row's own height and gap.
-    expect(row).toContain("min-h-[64px]");
+    // (an icon 64 tall, in the one row.)
+    expect(row).toMatch(/className="ui-row[^"]*"[\s\S]{0,120}<SaintIcon saint=\{saint\} size="xs" \/>/);
     expect(row).toContain("gap-y-1");
     expect(row).toContain("h-[calc(var(--rest)*68px)]");
   });

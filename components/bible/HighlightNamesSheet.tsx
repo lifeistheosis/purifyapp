@@ -192,14 +192,14 @@ function NamesSheet({ open, onClose, focusId = null }: Props) {
       {ideas.length > 0 && (writing || unnamed.length > 0) ? (
         <>
           <p className="mt-4 font-sans text-caption font-semibold text-paper/70">{t("bible.highlightNames.ideas")}</p>
-          <div className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="-mx-5 mt-2 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {ideas.map((idea) => (
               <button
                 key={idea}
                 type="button"
                 onPointerDown={(e) => e.preventDefault()}
                 onClick={() => takeIdea(idea)}
-                className="tap-press hit-44 inline-flex min-h-9 shrink-0 items-center rounded-pill border border-paper/15 px-4 font-sans text-detail font-semibold text-paper/75 hover:border-paper/35 hover:text-paper active:bg-paper/10"
+                className="ui-quiet ui-small hit-44 shrink-0"
               >
                 {idea}
               </button>
@@ -213,7 +213,7 @@ function NamesSheet({ open, onClose, focusId = null }: Props) {
         <button
           type="button"
           onClick={close}
-          className="tap-press inline-flex h-11 shrink-0 items-center rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night"
+          className="ui-quiet ui-on shrink-0"
         >
           {t("common.done")}
         </button>

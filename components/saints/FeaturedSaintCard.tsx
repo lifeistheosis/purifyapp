@@ -59,7 +59,7 @@ export function FeaturedSaintCard({ saint, eyebrowKey = "saints.motherOfGod" }: 
                   key={t}
                   lang="en"
                   dir="ltr"
-                  className="rounded-pill border border-gold/25 px-3 py-1 font-sans text-caption text-paper/70"
+                  className="rounded-pill bg-fill px-3 py-1 font-sans text-caption text-quiet"
                 >
                   {t}
                 </li>

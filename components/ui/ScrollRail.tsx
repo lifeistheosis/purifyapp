@@ -242,7 +242,7 @@ function RailEdge({
           onClick={onClick}
           data-rail-arrow
           // hit-44: a 44px target for the pointer, around the same 36px ring (the row's pictures, 2026-12-02).
-          className="hit-44 hidden size-9 items-center justify-center rounded-full border border-paper/20 bg-night/90 font-sans text-lede leading-none text-paper/80 shadow-float transition-colors hover:border-paper/40 hover:text-paper [@media(pointer:fine)]:inline-flex"
+          className="hit-44 hidden size-9 items-center justify-center rounded-full bg-card font-sans text-title-sm leading-none text-ink shadow-float [@media(pointer:fine)]:inline-flex"
         >
           {side === "start" ? <ChevronLeft size={16} className="rtl:-scale-x-100" /> : <ChevronLeft size={16} className="-scale-x-100 rtl:scale-x-100" />}
         </button>

@@ -130,8 +130,8 @@ export function ReadTogether({ pathId, state }: { pathId: string; state: Circles
     await state.reload();
   }
 
-  const field = "h-11 w-full rounded-[12px] border border-paper/15 bg-paper/[0.04] px-3 font-sans text-ui text-paper placeholder:text-paper/55 focus:border-paper/35 focus:outline-none";
-  const pill = "tap-press inline-flex min-h-11 items-center rounded-pill border border-paper/15 px-4 font-sans text-detail font-semibold text-paper/85 hover:border-paper/35";
+  const field = "ui-field";
+  const pill = "ui-quiet";
 
   return (
     <section aria-labelledby="together-title" className="mt-8 border-y border-paper/[0.07] py-5">
@@ -180,7 +180,7 @@ export function ReadTogether({ pathId, state }: { pathId: string; state: Circles
               </button>
             ))}
           </div>
-          <button type="submit" disabled={busy || name.trim().length < 2} className="tap-press inline-flex min-h-11 items-center rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night disabled:opacity-50">
+          <button type="submit" disabled={busy || name.trim().length < 2} className="ui-quiet ui-on">
             {t("together.create")}
           </button>
         </form>
@@ -193,7 +193,7 @@ export function ReadTogether({ pathId, state }: { pathId: string; state: Circles
           }}
         >
           <input dir="auto" value={code} onChange={(e) => setCode(e.target.value)} maxLength={9} placeholder={t("together.codePlaceholder")} aria-label={t("together.code")} className={`${field} max-w-[11rem] uppercase tracking-[0.12em]`} />
-          <button type="submit" disabled={busy || normalizeInviteCode(code).length !== 6} className="tap-press inline-flex min-h-11 items-center rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night disabled:opacity-50">
+          <button type="submit" disabled={busy || normalizeInviteCode(code).length !== 6} className="ui-quiet ui-on">
             {t("together.joinButton")}
           </button>
         </form>

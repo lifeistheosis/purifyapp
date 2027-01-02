@@ -103,7 +103,7 @@ describe("a plan's own page", () => {
 
   it("makes the day one card for reading: its small line, the passage large, one Begin", () => {
     expect(CARD).toMatch(/<p className="font-sans text-caption font-semibold text-paper\/55">\{t\("plans\.dayOf", \{ day: dayNumber, total \}\)\}<\/p>\s*<h2 id="plan-today" className="[^"]*text-heading /);
-    expect(CARD.match(/bg-paper /g)).toHaveLength(1);
+    expect(CARD.match(/ui-full/g)).toHaveLength(1);
     expect(CARD).toContain('data-plan-begin=""');
   });
 

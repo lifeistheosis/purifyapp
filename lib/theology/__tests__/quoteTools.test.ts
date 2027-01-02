@@ -71,11 +71,11 @@ describe("a passage's three actions", () => {
     expect(deck.indexOf('data-quote-tools=""')).toBeGreaterThan(deck.indexOf("</ul>"));
   });
 
-  it("are of one height where they are pills, Share filled with the page's ink", () => {
+  it("are of one height where they are pills, Share filled with the accent", () => {
     const share = classesOn(deck, 'data-quote-share=""');
-    expect(share).toContain("rounded-pill");
-    expect(share).toContain("bg-paper");
-    expect(heightOf(share)).toBe("h-[34px]");
+    for (const c of ["ui-quiet", "ui-small", "ui-on"]) expect(share, c).toContain(c);
+    // The small one is 36 to the eye and 44 to a finger (app/pieces.css, .hit-44).
+    expect(share).toContain("hit-44");
     const source = sourceClasses();
     expect(heightOf(source)).toBe("h-[34px]");
   });

@@ -134,12 +134,12 @@ export function StepView({
               ) : (
                 <ul className="mt-1">
                   {part.items.map(({ read, state: s }) => (
-                    <li key={read.id} className="theology-rule">
+                    <li key={read.id}>
                       <Link
                         href={read.href}
                         data-read-state={s}
                         onClick={() => noteOpened(read, step.id)}
-                        className={`${s === "next" ? "path-lit" : "theology-row theology-row-leaves"} -mx-2 flex min-h-[60px] items-center gap-3 rounded-[14px] px-2.5 py-2.5`}
+                        className={s === "next" ? "path-lit ui-row" : "ui-row"}
                       >
                         <ReadMark read={read} />
                         <span className="min-w-0 flex-1">
@@ -159,7 +159,7 @@ export function StepView({
                             <span className="sr-only">{t("paths.read")}</span>
                           </>
                         ) : (
-                          <ChevronRight size={16} className="shrink-0 text-paper/55 rtl:-scale-x-100" />
+                          <ChevronRight size={16} className="shrink-0 text-quiet rtl:-scale-x-100" />
                         )}
                       </Link>
                     </li>
@@ -194,7 +194,7 @@ export function StepView({
         <Link
           href={next ? `/theology/path/${next.id}` : "/theology#go-deeper"}
           onClick={walkOn}
-          className="tap-press inline-flex h-11 shrink-0 items-center gap-1.5 rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night"
+          className="ui-quiet ui-on shrink-0"
         >
           {t("common.next")}
           <ChevronRight size={15} className="rtl:-scale-x-100" />

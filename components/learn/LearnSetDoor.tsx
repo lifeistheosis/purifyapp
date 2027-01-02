@@ -27,17 +27,17 @@ export function LearnSetDoor({ set: id, className }: { set: string; className?: 
         data-tour={set.id === "creed" ? "learn" : undefined}
         onClick={() => learn.offer(set.id)}
         className={cn(
-          "tap-press flex min-h-[60px] w-full items-center gap-3 rounded-[14px] bg-paper/[0.05] ps-5 pe-4 py-3 text-start hover:bg-paper/[0.08] motion-safe:transition-colors",
+          "ui-row",
           className,
         )}
       >
         <span className="min-w-0 flex-1">
-          <span className="block font-sans text-ui font-semibold text-paper">{t("you.verse.learn")}</span>
-          <span className="mt-0.5 block font-sans text-caption text-paper/60">
+          <span className="block font-sans text-body font-semibold text-paper">{t("you.verse.learn")}</span>
+          <span className="mt-0.5 block font-sans text-ui text-quiet">
             <span lang="en" dir="ltr">{set.title}</span>, {tn("learn.setLines", set.lines.length)}
           </span>
         </span>
-        <ChevronRight size={15} aria-hidden className="shrink-0 text-paper/60 rtl:-scale-x-100" />
+        <ChevronRight size={15} aria-hidden className="shrink-0 text-quiet rtl:-scale-x-100" />
       </button>
       {learn.sheets}
     </>

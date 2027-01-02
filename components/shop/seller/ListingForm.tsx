@@ -14,7 +14,7 @@ import type { SellerProduct } from "@/lib/shop/sellerData";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 
 const field =
-  "w-full rounded-md border border-paper/15 bg-night px-4 py-3 font-sans text-ui text-paper placeholder:text-paper/55 focus:outline-none focus:border-paper/40 focus:ring-1 focus:ring-paper/20";
+  "ui-field";
 const labelCls = "font-sans text-caption font-semibold text-paper/60";
 
 type MediaRow = { url: string; alt: string };
@@ -142,7 +142,7 @@ export function ListingForm({
                 {t("shop.photos")} {i === 0 ? "(cover)" : ""}
               </span>
               {m.url ? (
-                <div className="overflow-hidden rounded-md border border-paper/12 bg-night">
+                <div className="overflow-hidden rounded-[14px] bg-fill">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={m.url} alt="" className="max-h-[140px] w-full object-contain" />
                 </div>
@@ -179,7 +179,7 @@ export function ListingForm({
           <button
             type="button"
             onClick={() => setMedia((rows) => [...rows, { url: "", alt: "" }])}
-            className="tap-press inline-flex min-h-[44px] items-center rounded-pill border border-paper/25 px-6 font-sans text-ui font-semibold text-paper"
+            className="ui-quiet"
           >
             {t("shop.addPhoto")}
           </button>
@@ -397,7 +397,7 @@ export function ListingForm({
           type="submit"
           disabled={!!busy || !storeLive}
           title={storeLive ? undefined : "Your store isn't live yet"}
-          className="tap-press inline-flex min-h-[48px] items-center rounded-pill bg-paper px-8 font-sans text-ui font-semibold text-night hover:bg-paper/90 disabled:opacity-60"
+          className="ui-full"
         >
           {busy === "published" ? "Publishing…" : "Publish"}
         </button>
@@ -405,7 +405,7 @@ export function ListingForm({
           type="button"
           disabled={!!busy}
           onClick={(e) => void save(e.currentTarget.form!, "draft")}
-          className="tap-press inline-flex min-h-[48px] items-center rounded-pill border border-paper/25 px-8 font-sans text-ui font-semibold text-paper disabled:opacity-60"
+          className="ui-quiet"
         >
           {busy === "draft" ? "Saving…" : "Save as draft"}
         </button>
@@ -425,7 +425,7 @@ export function ListingForm({
               type="button"
               disabled={!!busy}
               onClick={(e) => void save(e.currentTarget.form!, "paused")}
-              className="tap-press inline-flex min-h-[48px] items-center rounded-pill border border-paper/25 px-6 font-sans text-ui font-semibold text-paper disabled:opacity-60"
+              className="ui-quiet"
             >
               {busy === "paused" ? t("shop.pausingListing") : t("shop.pauseListing")}
             </button>
@@ -437,7 +437,7 @@ export function ListingForm({
                 if (!window.confirm(t("shop.archiveConfirm"))) return;
                 void save(form, "archived");
               }}
-              className="tap-press inline-flex min-h-[48px] items-center rounded-pill border border-crimson-soft/50 px-6 font-sans text-ui font-semibold text-paper disabled:opacity-60"
+              className="ui-quiet text-red"
             >
               {busy === "archived" ? t("shop.archivingListing") : t("shop.archiveListing")}
             </button>

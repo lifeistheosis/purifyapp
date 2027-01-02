@@ -86,7 +86,7 @@ function ChoiceMark({ on, square = false }: { on: boolean; square?: boolean }) {
       className={cn(
         "grid size-[22px] shrink-0 place-items-center",
         square ? "rounded-[7px]" : "rounded-full",
-        on ? "bg-paper text-night" : "ring-[1.5px] ring-inset ring-paper/30",
+        on ? "bg-accent text-on" : "ring-[1.5px] ring-inset ring-paper/30",
       )}
     >
       {on ? <Check size={14} strokeWidth={2.4} /> : null}
@@ -143,14 +143,14 @@ export function StepIntro({ headingRef, onAnswer }: { headingRef: HeadingRef; on
         <button
           type="button"
           onClick={() => onAnswer(true)}
-          className="tap-press inline-flex min-h-12 items-center justify-center rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night"
+          className="ui-full"
         >
           {t(WORDS.intro.yes.key)}
         </button>
         <button
           type="button"
           onClick={() => onAnswer(false)}
-          className="tap-press inline-flex min-h-12 items-center justify-center rounded-pill border border-paper/20 px-6 font-sans text-ui font-semibold text-paper/85 hover:border-paper/40"
+          className="ui-quiet"
         >
           {t(WORDS.intro.notYet.key)}
         </button>
@@ -193,14 +193,14 @@ export function StepKind({ headingRef, plan }: { headingRef: HeadingRef; plan: L
               tabIndex={on || (chosen < 0 && i === 0) ? 0 : -1}
               onClick={() => pick(i)}
               onKeyDown={(e) => onRadioKeys(e, KIND_LIST.length, Math.max(chosen, 0), pick)}
-              className="flex min-h-14 w-full items-center gap-3 py-2.5 text-start"
+              className="ui-row"
             >
               <span className="min-w-0 flex-1">
-                <span className={cn("block font-sans text-ui font-semibold", on ? "text-paper" : "text-paper/85")}>
+                <span className={cn("block font-sans text-body font-semibold", on ? "text-paper" : "text-paper/85")}>
                   {t(kind.name.key)}
                 </span>
                 {kind.note ? (
-                  <span className="mt-0.5 block font-sans text-caption leading-snug text-paper/55">{t(kind.note.key)}</span>
+                  <span className="mt-0.5 block font-sans text-ui leading-[1.35] text-quiet">{t(kind.note.key)}</span>
                 ) : null}
               </span>
               <ChoiceMark on={on} />
@@ -292,11 +292,11 @@ export function StepWhen({ headingRef, plan }: { headingRef: HeadingRef; plan: L
               disabled={!sundays && (c.id === "first" || c.id === "second")}
               onClick={() => pick(i)}
               onKeyDown={(e) => onRadioKeys(e, choices.length, at, pick)}
-              className="flex min-h-14 w-full items-center gap-3 py-2.5 text-start disabled:opacity-50"
+              className="ui-row disabled:opacity-50"
             >
               <span className="min-w-0 flex-1">
-                <span className={cn("block font-sans text-ui font-semibold", on ? "text-paper" : "text-paper/85")}>{c.label}</span>
-                {c.sub ? <span className="mt-0.5 block font-sans text-caption text-paper/55">{c.sub}</span> : null}
+                <span className={cn("block font-sans text-body font-semibold", on ? "text-paper" : "text-paper/85")}>{c.label}</span>
+                {c.sub ? <span className="mt-0.5 block font-sans text-ui text-quiet">{c.sub}</span> : null}
               </span>
               <ChoiceMark on={on} />
             </button>
@@ -315,7 +315,7 @@ export function StepWhen({ headingRef, plan }: { headingRef: HeadingRef; plan: L
             const v = e.currentTarget.value;
             if (/^\d{4}-\d{2}-\d{2}$/.test(v) && (!today || daysBetween(today, v) >= 0)) setDate(v);
           }}
-          className="mt-4 h-12 w-full rounded-xl border border-paper/15 bg-transparent px-4 font-sans text-ui text-paper focus-visible:border-paper/50 focus-visible:outline-none"
+          className="ui-field mt-4"
         />
       ) : null}
     </div>
@@ -534,9 +534,9 @@ export function StepReady({
         <ul className={cn("mt-3", ROWS)}>
           {NEXT_DOORS.map((door) => (
             <li key={door.href}>
-              <Link href={door.href} className="tap-press flex min-h-12 items-center gap-3 py-2.5 font-sans text-ui text-paper hover:text-paper">
+              <Link href={door.href} className="ui-row font-sans text-ui text-paper">
                 <span className="min-w-0 flex-1">{t(door.labelKey)}</span>
-                <ChevronRight size={15} className="shrink-0 text-paper/40 rtl:-scale-x-100" />
+                <ChevronRight size={15} className="shrink-0 text-quiet rtl:-scale-x-100" />
               </Link>
             </li>
           ))}
@@ -547,7 +547,7 @@ export function StepReady({
         <button
           type="button"
           onClick={() => onGo("before")}
-          className="tap-press inline-flex min-h-11 items-center rounded-pill border border-paper/20 px-5 font-sans text-ui font-semibold text-paper/85 hover:border-paper/40"
+          className="ui-quiet"
         >
           {t(WORDS.ready.again.key)}
         </button>

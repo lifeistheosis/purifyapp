@@ -57,7 +57,7 @@ export default async function SellerStorePage() {
           person to see their shop was the admin deciding whether to open it. */}
       <Link
         href={`/shop/${ctx.store.slug}`}
-        className="tap-press mt-4 inline-flex min-h-[44px] items-center rounded-pill border border-paper/25 px-5 font-sans text-ui font-semibold text-paper hover:border-paper/45"
+        className="ui-quiet mt-4"
       >
         Preview your storefront
       </Link>

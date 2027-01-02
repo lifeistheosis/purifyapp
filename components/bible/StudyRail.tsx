@@ -126,7 +126,7 @@ function CommentaryCard({
  onClick={() => setFull((v) => !v)}
  aria-expanded={full}
  aria-controls={wordsId}
- className="min-h-11 flex-1 rounded-md border border-paper/12 px-3 py-1.5 font-sans text-caption font-semibold text-paper/60 hover:border-paper/25 hover:text-paper/85 transition-colors"
+ className="ui-quiet flex-1 px-3"
  >
  {full ? t("bible.showLess") : t("bible.continueReading")}
  </button>

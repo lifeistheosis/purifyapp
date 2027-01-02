@@ -320,7 +320,7 @@ export function JournalClient() {
                     <button
                       type="button"
                       onClick={() => begin({ kind: "reflection", body: "", prompt: { text: t(emptyPromptKey(now)) } })}
-                      className="theology-row tap-press flex min-h-[64px] w-full items-center gap-3 rounded-[14px] px-2.5 py-3 text-start"
+                      className="ui-row"
                     >
                       <span className="min-w-0 flex-1 font-serif text-read leading-[1.45] text-paper">{t(emptyPromptKey(now))}</span>
                       <span className="shrink-0 text-paper/70">

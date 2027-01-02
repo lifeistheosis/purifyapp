@@ -74,7 +74,7 @@ function block(id, r) {
   const ground = g.mark === true ? "var(--page)" : g.mark ? "transparent" : "color-mix(in srgb, var(--ink) 25%, transparent)";
   const lines = [
     NAMES.map((k) => `--${k}: ${r[k]};`).join(" "),
-    `--shade: ${r.shade}; --scrim: rgb(0 0 0 / ${r.family === "light" ? 0.4 : 0.6}); --print: ${grey ? "none" : "block"}; --file: ${grey ? "visible" : "hidden"};`,
+    `--sheet-on: var(--${grey ? "page" : "card"}); --sheet-edge: ${grey ? "var(--line)" : "transparent"}; --shade: ${r.shade}; --scrim: rgb(0 0 0 / ${r.family === "light" ? 0.4 : 0.6}); --print: ${grey ? "none" : "block"}; --file: ${grey ? "visible" : "hidden"};`,
     `--sign: ${g.tile};`,
     `--end: ${g.end};`,
     `--end-h: ${typeof g.h === "number" ? `${g.h}px` : g.h}; --end-gap: ${g.gap}px; --end-melt: ${g.melt ?? "none"}; --end-paper: ${g.paper ? "var(--page)" : "transparent"}; --end-blend: ${g.paper ? "multiply" : "normal"};`,

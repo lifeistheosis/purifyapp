@@ -17,7 +17,7 @@ import { WholeIcon } from "./WholeIcon";
 import { useFolds } from "./useFolds";
 
 const PILL =
-  "tap-press hit-44 inline-flex h-[34px] items-center gap-[7px] rounded-pill border border-paper/22 bg-night/45 px-3 font-sans text-detail font-semibold text-paper";
+  "ui-quiet ui-small hit-44";
 
 /**
  * A doctrine's cover (1.8, round 3 r3-13, B's "a Father's words as the

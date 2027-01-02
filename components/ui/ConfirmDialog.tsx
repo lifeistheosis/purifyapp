@@ -33,31 +33,13 @@ import { useAndroidBack } from "@/lib/platform/useAndroidBack";
  * drawing of the care note's question measured it.
  * lib/ui/__tests__/confirmDialogTargets.test.ts holds them.
  *
- * Its card follows the reader's palette (CARD_GROUND below). Until 2026-11-11
+ * Its card follows the reader's palette (`.ui-sheet`, app/pieces.css). Until 2026-11-11
  * the card's gradient was Dark's two night colours typed out, so on Light the
  * card stayed near-black under words that had turned dark: the question stood
  * at 1.42:1 and Cancel at 1.07:1, measured on a drawing of a campaign's
  * take-down question (scripts/mock-campaigns.mjs, still 48).
  * lib/ui/__tests__/confirmDialogPalette.test.ts holds it on all five palettes.
  */
-/**
- * The card's ground: the palette's own night, soft above and deep below, laid
- * over a solid `bg-night-soft`. The same two stops that were typed here until
- * 2026-11-11 (rgba(29,29,32,0.65) and rgba(16,16,19,0.95), which are Dark's
- * --color-night-soft and --color-night), now by name, and mixed in sRGB as
- * they were: on Dark the card is the same to within one level in 255 (a
- * drawing before and after was compared pixel by pixel), and every other
- * palette gets its own night.
- *
- * Solid: nothing of the page shows through. The surface under the gradient
- * was `bg-night-soft/95` until 2026-11-11. Nothing is
- * blurred behind a sheet (lib/ui/useDraggableSheet.ts), so what stood under
- * the card was the page itself, sharp, and its largest words showed through
- * the question at about 4 levels in 255, on every palette.
- */
-const CARD_GROUND =
-  "linear-gradient(180deg in srgb, color-mix(in srgb, var(--color-night-soft) 65%, transparent) 0%, color-mix(in srgb, var(--color-night) 95%, transparent) 100%)";
-
 export function ConfirmDialog({
   open,
   title,
@@ -132,8 +114,8 @@ export function ConfirmDialog({
   if (!mounted || typeof document === "undefined") return null;
 
   const confirmAccent = destructive
-    ? "bg-crimson/[0.10] border-crimson/55 text-crimson-soft hover:bg-crimson/[0.20] hover:border-crimson/80"
-    : "bg-gold/15 border-gold/50 text-gold hover:bg-gold/25 hover:border-gold/75";
+    ? "text-red"
+    : "ui-on";
 
   return createPortal(
     <div
@@ -142,63 +124,41 @@ export function ConfirmDialog({
       aria-labelledby="confirm-dialog-title"
       className="fixed inset-0 z-[80] flex items-end justify-center md:items-center md:px-4"
     >
-      {/* Backdrop: parchment-night wash with the same vignette feel as
-          /calendar pages. Its opacity follows the card. */}
+      {/* The scrim. Its opacity follows the card. */}
       <button
         ref={scrimRef}
         type="button"
         tabIndex={-1}
         aria-label={cancelLabel}
         onClick={dismiss}
-        className="absolute inset-0 bg-night/72"
-        style={{
-          opacity: 0,
-          backgroundImage:
-            "radial-gradient(ellipse 100% 80% at 50% 50%, rgba(16,16,19,0) 0%, rgba(0,0,0,0.45) 100%)",
-        }}
+        className="absolute inset-0 bg-[var(--scrim)]"
+        style={{ opacity: 0 }}
       />
 
-      {/* Card: a thin hairline and a solid surface of the palette's own
-          night (CARD_GROUND). A sheet with a handle on a phone, a floating
-          card above md. */}
+      {/* A sheet with a handle on a phone, a window in the middle above md. */}
       <div
         ref={panelRef}
         data-confirm-card=""
-        className="relative w-full rounded-t-3xl border-t border-paper/15 bg-night-soft shadow-float will-change-transform md:max-w-[420px] md:rounded-lg md:border"
-        style={{
-          paddingBottom: "env(safe-area-inset-bottom, 0px)",
-          backgroundImage: CARD_GROUND,
-          // The card's own foot, going on under it when it is pulled past its top (app/globals.css, data-sheet-grounded).
-          ["--sheet-ground" as string]: "color-mix(in srgb, var(--color-night) 95%, var(--color-night-soft))",
-        }}
+        className="ui-sheet relative w-full will-change-transform md:max-w-[420px] md:rounded-[28px] md:border md:border-line md:shadow-float"
+        style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
       >
-        {/* Gold rule top accent so the dialog reads as a piece of the
-            site's visual world, not a system alert. */}
-        <div
-          aria-hidden
-          className="absolute inset-x-6 top-0 h-px"
-          style={{
-            background:
-              "linear-gradient(90deg, transparent 0%, rgba(183,176,163,0.45) 50%, transparent 100%)",
-          }}
-        />
 
         <div className="cursor-grab touch-none select-none active:cursor-grabbing md:hidden" {...grab}>
           <div className="flex justify-center pb-1 pt-2.5">
-            <span aria-hidden className="block h-1.5 w-11 rounded-full bg-paper/25" />
+            <span aria-hidden className="ui-handle" />
           </div>
         </div>
 
         {/* On a phone the whole card pulls down from here too (the body's
             touch handling in useDraggableSheet). */}
-        <div ref={bodyRef} className="px-6 pb-6 pt-3 md:p-7">
+        <div ref={bodyRef} className="px-5 pb-5 pt-3 md:pt-5">
           <h2
             id="confirm-dialog-title"
-            className="text-title-sm text-paper leading-[1.2]"
+            className="ui-heading"
           >
             {title}
           </h2>
-          <p className="mt-3 font-sans text-ui text-paper/70 leading-[1.6]">
+          <p className="ui-text mt-2 text-quiet">
             {description}
           </p>
 
@@ -208,7 +168,7 @@ export function ConfirmDialog({
               type="button"
               onClick={onCancel}
               disabled={pending}
-              className="min-h-11 font-sans text-detail font-medium rounded-pill border border-paper/20 bg-paper/[0.04] text-paper/85 hover:bg-paper/10 hover:border-paper/40 px-5 py-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="ui-quiet"
             >
               {cancelLabel}
             </button>
@@ -216,10 +176,7 @@ export function ConfirmDialog({
               type="button"
               onClick={onConfirm}
               disabled={pending}
-              className={
-                "min-h-11 font-sans text-detail font-semibold rounded-pill border px-5 py-2 disabled:opacity-60 disabled:cursor-wait transition-colors " +
-                confirmAccent
-              }
+              className={`ui-quiet ${confirmAccent}`}
             >
               {pending ? "Working…" : confirmLabel}
             </button>

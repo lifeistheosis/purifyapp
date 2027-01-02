@@ -116,7 +116,7 @@ export function BookSwitcher({ currentSlug }: { currentSlug: string }) {
         <div
           role="dialog"
           aria-label={t("bible.switchBook")}
-          className="absolute left-0 top-[calc(100%+8px)] z-50 w-[min(380px,calc(100vw-2rem))] rounded-lg border border-paper/15 bg-night shadow-float overflow-hidden"
+          className="absolute left-0 top-[calc(100%+8px)] z-50 w-[min(380px,calc(100vw-2rem))] ui-window overflow-hidden rounded-[22px]"
         >
           <div className="border-b border-paper/10 p-2">
             <div className="relative">
@@ -131,7 +131,7 @@ export function BookSwitcher({ currentSlug }: { currentSlug: string }) {
                 onKeyDown={onInputKey}
                 placeholder={t("bible.searchBooksPlaceholder")}
                 aria-label={t("bible.searchBooksAria")}
-                className="w-full bg-paper/[0.04] border border-paper/10 rounded-md pl-8 pr-3 py-2 font-sans text-detail text-paper placeholder:text-paper/55 focus:outline-none focus:border-paper/25 focus:bg-paper/[0.06]"
+                className="ui-field pl-8 pr-3"
               />
             </div>
           </div>

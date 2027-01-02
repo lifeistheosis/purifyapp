@@ -5,8 +5,8 @@
  * Plus page's preview of it.
  *
  * The raised tray, its rows and their plates are the house's, first drawn
- * for Theology (app/globals.css, `.ui-card`, `.theology-row`,
- * `.theology-plate`, `.theology-rule`) and worn by the four pages the owner
+ * for Theology (app/globals.css, `.ui-card`, `.ui-row`,
+ * `.theology-plate`, `.`) and worn by the four pages the owner
  * passed on 2026-11-10 (components/theology/wayStyle.ts). They are the
  * ground and the ink and their mixes, so they hold in every palette.
  */
@@ -21,7 +21,7 @@ export const FLOR_H2 = "text-title-sm leading-tight text-paper";
 export const FLOR_TRAY = "ui-group";
 
 /** A row of a tray: a place to go, or one thing to do. */
-export const FLOR_ROW = "theology-row flex min-h-[60px] w-full items-center gap-3 rounded-[14px] px-2 py-2 text-start";
+export const FLOR_ROW = "ui-row";
 
 /** A row's glyph on its small raised plate. */
 export const FLOR_PLATE = "theology-plate grid size-9 shrink-0 place-items-center rounded-[11px] text-paper/85";
@@ -37,7 +37,7 @@ export const FLOR_KICKER = "mt-1 font-sans text-detail text-paper/55";
 
 /** The house's one white button. */
 export const FLOR_BUTTON =
-  "tap-press inline-flex h-12 w-full items-center justify-center gap-2 rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night transition-colors hover:bg-paper/90";
+  "ui-full w-full";
 
 /** A small thing to do beside a line: words, 44px to the finger, no outline of its own. */
 export const FLOR_QUIET =
@@ -50,4 +50,4 @@ export const FLOR_QUIET =
  * components/prayers/NameForm.tsx). The keyboard keeps its ring.
  */
 export const FLOR_FIELD =
-  "w-full rounded-[12px] bg-paper/[0.06] px-3.5 text-paper placeholder:text-paper/55 transition-colors focus:bg-paper/[0.08]";
+  "ui-field";

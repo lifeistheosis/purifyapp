@@ -182,7 +182,7 @@ export function ScrollEdge({
         tabIndex={-1}
         onClick={nudge}
         className={cn(
-          "hidden size-11 items-center justify-center rounded-full border border-paper/20 bg-night/90 font-sans text-title-sm leading-none text-paper/80 shadow-float transition-colors hover:border-paper/40 hover:text-paper [@media(pointer:fine)]:inline-flex",
+          "hidden size-11 items-center justify-center rounded-full bg-card font-sans text-title-sm leading-none text-ink shadow-float [@media(pointer:fine)]:inline-flex",
           visible ? "pointer-events-auto" : "pointer-events-none",
         )}
       >

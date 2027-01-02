@@ -475,7 +475,7 @@ function SleepChoices({ className }: { className?: string }) {
                 className={cn(
                   "tap-press inline-flex min-h-11 items-center justify-center rounded-pill px-1 font-sans text-detail font-semibold tabular-nums motion-safe:transition-colors motion-safe:duration-200",
                   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper",
-                  on ? "bg-paper text-night" : "text-paper/70 hover:text-paper",
+                  on ? "bg-accent text-on" : "text-paper/70 hover:text-paper",
                 )}
               >
                 {c.label}

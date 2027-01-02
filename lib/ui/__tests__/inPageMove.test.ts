@@ -280,7 +280,7 @@ describe("Gate 2.0's in-page faults under his ruling, each moved (Updates 22)", 
   it("the florilegium's naming form grows in the row's place", () => {
     const hub = read("components/florilegium/FlorilegiaHub.tsx");
     expect(hub).toContain("movePage(() => setCreating(true), { grows: [place.current] });");
-    expect(hub).toContain('<li ref={place} className="theology-rule">');
+    expect(hub).toContain('<li ref={place}');
   });
 
   it("what a disclosure opens is let down: the legal contents, More details, a rule's Start from", () => {
@@ -318,7 +318,7 @@ describe("Gate 2.0's in-page faults under his ruling, each moved (Updates 22)", 
     const gift = read("components/gifts/OrderGiftClient.tsx");
     expect(gift).not.toMatch(/setLoadError\(false\);\s*void load\(\);/);
     expect(gift).toMatch(/aria-busy=\{retrying \|\| undefined\}\s*onClick=\{\(\) => \{\s*setRetrying\(true\);\s*void load\(\);/);
-    expect(read("app/globals.css")).toMatch(/\.set-btn\[aria-busy="true"\] \{\s*opacity: 0\.6;/);
+    expect(read("app/pieces.css")).toMatch(/\.ui-full, \.ui-quiet[^{]*\[aria-busy="true"\][^{]*\{\s*background: var\(--fill\);/);
     expect(gift.match(/\{ grows: \[footRef\.current\] \}/g)).toHaveLength(2);
   });
 

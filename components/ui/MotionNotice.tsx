@@ -87,7 +87,7 @@ export function MotionNotice() {
         <button
           type="button"
           onClick={() => close(true)}
-          className="inline-flex min-h-11 items-center rounded-pill bg-paper px-4 font-sans text-caption font-semibold text-night transition-colors hover:bg-paper/90"
+          className="ui-quiet ui-on"
         >
           {t("motion.notice.turnOn")}
         </button>

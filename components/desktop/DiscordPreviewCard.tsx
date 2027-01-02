@@ -118,7 +118,7 @@ export function DiscordPreviewCard({
       {badge ? (
         <p
           role="status"
-          className="mt-3 inline-flex items-center gap-2 rounded-pill border border-paper/12 bg-paper/[0.03] px-3 py-1.5 font-sans text-caption text-paper/75"
+          className="mt-3 inline-flex items-center gap-2 rounded-pill bg-fill px-3 py-1.5 font-sans text-caption text-quiet"
         >
           <span
             aria-hidden="true"

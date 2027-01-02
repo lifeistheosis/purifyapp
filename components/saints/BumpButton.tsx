@@ -56,7 +56,7 @@ function Explain({ label, children }: { label: string; children: ReactNode }) {
         aria-haspopup="dialog"
         aria-label={label}
         data-saint-explainer
-        className="tap-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-pill border border-paper/15 text-paper/75 motion-safe:transition-colors hover:border-paper/35 hover:text-paper"
+        className="ui-icon tap-press shrink-0"
       >
         <Info size={20} />
       </button>
@@ -75,8 +75,7 @@ function Explain({ label, children }: { label: string; children: ReactNode }) {
  * on every saint's page; so the words (LABEL) wrap to a second line where a
  * language needs it, and the pill grows to hold them.
  */
-const PILL =
-  "tap-press inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-pill px-4 py-1.5 font-sans text-ui font-semibold motion-safe:transition-colors";
+const PILL = "tap-press ui-quiet min-w-0 flex-1";
 
 /** The pill's words: whole, centred, wrapping between words, and inside a word only if one word is wider than the pill. */
 const LABEL = "min-w-0 text-center leading-tight text-balance break-words";
@@ -257,7 +256,7 @@ export function BumpButton({
           </Explain>
         }
         main={
-          <p className={cn(PILL, "border border-paper/15 text-paper/80")}>
+          <p className={PILL}>
             <Check size={16} className="shrink-0" />
             <span aria-hidden className={LABEL}>
               {t("saints.bump.fullyPublished")}
@@ -279,7 +278,7 @@ export function BumpButton({
           <Link
             href={`/signin?next=${encodeURIComponent(next)}`}
             aria-label={t("saints.ask.signInAria", { name: saintName })}
-            className={cn(PILL, "border border-paper/25 text-paper hover:border-paper/50")}
+            className={PILL}
           >
             <span className={LABEL}>{t("saints.ask.label")}</span>
           </Link>
@@ -331,7 +330,7 @@ export function BumpButton({
           disabled={pending}
           className={cn(
             PILL,
-            bumped ? "bg-paper text-night hover:bg-paper/90" : "border border-paper/25 text-paper hover:border-paper/50",
+            bumped && "ui-on",
             pending && "opacity-70",
           )}
         >
@@ -341,7 +340,7 @@ export function BumpButton({
       }
       note={
         error ? (
-          <span role="alert" className="text-rose-300">
+          <span role="alert" className="text-red">
             {t("saints.bump.error")}
           </span>
         ) : (

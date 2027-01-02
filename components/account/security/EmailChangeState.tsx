@@ -74,7 +74,7 @@ export function EmailChangeStateView() {
         ) : null}
         <Link
           href="/account/security"
-          className="mt-8 inline-flex min-h-11 items-center rounded-pill bg-paper px-5 font-sans text-detail font-semibold text-night"
+          className="ui-quiet ui-on mt-8"
         >
           {t("emailChange.toSecurity")}
         </Link>

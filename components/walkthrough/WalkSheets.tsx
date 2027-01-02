@@ -132,7 +132,7 @@ export function NoteBody({
         onClick={keep}
         className={cn(
           "tap-press mt-6 inline-flex min-h-11 items-center gap-2 rounded-pill px-5 font-sans text-ui font-semibold",
-          kept ? "text-paper ring-1 ring-inset ring-paper/25" : "bg-paper text-night",
+          kept ? "text-paper ring-1 ring-inset ring-paper/25" : "bg-accent text-on",
         )}
       >
         <Bookmark size={16} filled={kept} />

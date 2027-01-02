@@ -111,7 +111,7 @@ export function EditWords({
           onClick={onSave}
           disabled={!canSave}
           className={cn(
-            "min-h-11 shrink-0 rounded-pill bg-paper font-sans font-semibold text-night disabled:opacity-50",
+            "min-h-11 shrink-0 rounded-pill bg-accent font-sans font-semibold text-on disabled:opacity-50",
             reply ? "px-4 text-caption" : "px-5 text-detail",
           )}
         >

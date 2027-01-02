@@ -70,23 +70,8 @@ function Switch({ on, label, onChange }: { on: boolean; label: string; onChange:
       aria-checked={on}
       aria-label={label}
       onClick={() => onChange(!on)}
-      className="flex h-11 w-14 shrink-0 items-center justify-center"
-    >
-      <span
-        aria-hidden
-        className={cn(
-          "relative h-6 w-11 rounded-full border transition-colors motion-reduce:transition-none",
-          on ? "border-gold/50 bg-gold/40" : "border-paper/20 bg-paper/10",
-        )}
-      >
-        <span
-          className={cn(
-            "absolute top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-paper transition-[left,right] motion-reduce:transition-none",
-            on ? "start-[22px]" : "start-[3px]",
-          )}
-        />
-      </span>
-    </button>
+      className="ui-switch"
+    />
   );
 }
 
@@ -390,7 +375,7 @@ export function DiscordModes() {
             {patron.state !== "loading" ? (
               <Link
                 href="/account/data"
-                className="tap-press flex h-11 shrink-0 items-center rounded-pill border border-paper/20 px-4 font-sans text-caption font-semibold text-paper hover:bg-paper/[0.05]"
+                className="ui-quiet flex shrink-0"
               >
                 {patron.state === "ready" ? t("settings.discordPatronChange") : t("settings.discordPatronChoose")}
               </Link>
@@ -468,10 +453,7 @@ export function DiscordModes() {
                   role="radio"
                   aria-checked={prefs.plusBase === b}
                   onClick={() => setPrefs({ plusBase: b })}
-                  className={cn(
-                    "h-11 rounded-pill border px-4 font-sans text-caption font-semibold",
-                    prefs.plusBase === b ? "border-paper bg-paper text-night" : "border-paper/20 text-paper hover:bg-paper/[0.05]",
-                  )}
+                  className={cn("ui-quiet", prefs.plusBase === b && "ui-on")}
                 >
                   {t(`settings.discordMode.${b}`)}
                 </button>

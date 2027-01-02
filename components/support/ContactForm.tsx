@@ -67,7 +67,7 @@ export function ContactForm({ defaultEmail = "" }: { defaultEmail?: string }) {
   }
 
   const field =
-    "mt-1 w-full rounded-lg border border-paper/15 bg-paper/[0.03] px-3 py-2.5 font-sans text-ui text-paper placeholder:text-paper/55 focus:border-paper/40 focus:outline-none";
+    "ui-field mt-1";
   const label = "font-sans text-caption font-medium text-paper/70";
 
   return (
@@ -127,7 +127,7 @@ export function ContactForm({ defaultEmail = "" }: { defaultEmail?: string }) {
       <button
         type="submit"
         disabled={busy}
-        className="tap-press inline-flex min-h-[48px] items-center justify-center rounded-pill bg-paper px-7 font-sans text-ui font-semibold text-night hover:bg-paper/90 disabled:opacity-60"
+        className="ui-full"
       >
         {busy ? "Sending…" : "Send message"}
       </button>

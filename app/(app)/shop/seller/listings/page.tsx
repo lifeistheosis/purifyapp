@@ -48,7 +48,7 @@ export default async function SellerListingsPage() {
         <h1 className="text-heading text-paper">Listings</h1>
         <Link
           href="/shop/seller/listings/new"
-          className="tap-press inline-flex min-h-[44px] items-center rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night hover:bg-paper/90"
+          className="ui-quiet ui-on"
         >
           New listing
         </Link>
@@ -96,7 +96,7 @@ export default async function SellerListingsPage() {
                       className={cn(
                         "absolute left-3 top-3 rounded-pill px-2.5 py-1 font-sans text-caption font-semibold",
                         p.status === "published"
-                          ? "bg-paper text-night"
+                          ? "bg-accent text-on"
                           : "bg-night/85 text-paper/80 backdrop-blur",
                       )}
                     >

@@ -115,7 +115,7 @@ export function BlockedReadersCard() {
           <p className="mb-3 font-sans text-caption text-paper/45">
             {tn("community.blockedCount", blocks.length)}
           </p>
-          <ul className="divide-y divide-paper/8 rounded-md border border-paper/10">
+          <ul className="ui-group divide-y divide-line">
             {blocks.map((b) => (
               <li key={b.id} className="flex items-center justify-between gap-4 px-4 py-3">
                 <div className="min-w-0">
@@ -137,7 +137,7 @@ export function BlockedReadersCard() {
                   onClick={() => setConfirming(b)}
                   disabled={pending}
                   aria-label={t("community.unblockAria", { name: b.blocked_name })}
-                  className="hit-44 shrink-0 rounded-pill border border-paper/20 px-3.5 py-1.5 font-sans text-caption font-medium text-paper/80 transition-colors hover:border-paper/40 hover:bg-paper/[0.06] hover:text-paper disabled:opacity-50"
+                  className="ui-quiet ui-small hit-44 shrink-0"
                 >
                   {t("community.unblock")}
                 </button>

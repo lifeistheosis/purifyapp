@@ -14,7 +14,7 @@
 // panels", on the page's tokens, so every palette carries it.
 
 import Link from "next/link";
-import { createContext, useContext, type CSSProperties, type ReactNode, type Ref } from "react";
+import { createContext, useContext, type ReactNode, type Ref } from "react";
 
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { cn } from "@/lib/cn";
@@ -221,9 +221,9 @@ export function Track<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="set-track"
+      className={cn("ui-choice", cols && cols < options.length && "grid")}
       data-faces={faces ? "" : undefined}
-      style={{ "--set-cols": cols ?? options.length } as CSSProperties}
+      style={cols && cols < options.length ? { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` } : undefined}
     >
       {options.map((o) => (
         <button
@@ -232,12 +232,6 @@ export function Track<T extends string>({
           role="radio"
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
-          className="hit-44"
-          // The lit choice stands on its raised plate (::before), which
-          // checkMock cannot read as a ground; measured on the export it is
-          // 11:1 or more on every palette (build 89 note 11).
-          data-mock-allow={value === o.value ? "contrast" : undefined}
-          data-mock-why={value === o.value ? "the lit choice on its raised plate (::before), 11:1 or more, measured" : undefined}
         >
           {o.face ?? o.label}
         </button>
@@ -256,9 +250,7 @@ export function Switch({ on, onChange, label, disabled }: { on: boolean; onChang
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!on)}
-      className="set-switch hit-44"
-    >
-      <span aria-hidden className="set-switch-knob" />
-    </button>
+      className="ui-switch"
+    />
   );
 }

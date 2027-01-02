@@ -153,7 +153,7 @@ function Chip({ node }: { node: WebNode }) {
       href={href}
       prefetch={false}
       // Its name whole (the gate's confirm run, 2026-11-12): a long one takes a second line in the chip.
-      className="tap-press hit-44 inline-flex min-h-8 max-w-full items-center gap-[7px] rounded-[16px] border border-paper/10 bg-paper/[0.07] py-1 pe-3 ps-1 font-sans text-detail font-medium text-paper/90 hover:border-paper/25"
+      className="tap-press hit-44 inline-flex min-h-8 max-w-full items-center gap-[7px] rounded-[16px] bg-fill py-1 pe-3 ps-1 font-sans text-ui font-medium text-ink"
     >
       <WebAvatar node={node} size={24} />
       <span className="min-w-0 leading-[1.2]">{name}</span>

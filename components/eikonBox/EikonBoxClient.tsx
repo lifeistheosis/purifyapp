@@ -13,7 +13,6 @@ import { AddressForm, EMPTY_ADDRESS, toFields, type AddressFields } from "./Addr
 import { DropProgress } from "./DropProgress";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
-import { cn } from "@/lib/cn";
 
 /**
  * The EIKON Box screen: /account/eikon-box.
@@ -197,7 +196,7 @@ export function EikonBoxClient() {
           type="button"
           // Asked again behind the card: no waiting state in its place (Updates 93).
           onClick={() => void load()}
-          className="mt-3 min-h-11 rounded-pill border border-paper/20 px-4 py-2 font-sans text-detail font-semibold text-paper"
+          className="ui-quiet mt-3"
         >
           Try again
         </button>
@@ -209,7 +208,7 @@ export function EikonBoxClient() {
   if (!state.eligible) {
     return (
       <div className={CARD}>
-        <p className="font-sans text-caption font-semibold text-gold/80">
+        <p className="font-sans text-caption font-semibold text-quiet">
           Purify Pro
         </p>
         <h1 className="mt-2 text-title-sm text-paper">The EIKON Box</h1>
@@ -220,7 +219,7 @@ export function EikonBoxClient() {
         </p>
         <Link
           href="/pricing"
-          className="mt-4 inline-flex min-h-11 items-center gap-1 rounded-pill border border-gold/45 bg-gold/12 px-4 py-2.5 font-sans text-detail font-semibold text-gold-pale"
+          className="ui-quiet mt-4"
         >
           See what Pro includes
           <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
@@ -271,7 +270,7 @@ export function EikonBoxClient() {
             />
           )}
           <div className="p-5">
-            <p className="font-sans text-caption font-semibold text-gold/80">
+            <p className="font-sans text-caption font-semibold text-quiet">
               {monthLabel(drop.periodMonth)}
             </p>
             <h1 className="mt-1.5 text-title-sm text-paper">
@@ -302,7 +301,7 @@ export function EikonBoxClient() {
                       <button
                         type="button"
                         onClick={() => setEditingAddress(true)}
-                        className="min-h-11 shrink-0 font-sans text-detail font-semibold text-gold-pale underline"
+                        className="min-h-11 shrink-0 font-sans text-detail font-semibold text-ink underline"
                       >
                         Change
                       </button>
@@ -317,10 +316,7 @@ export function EikonBoxClient() {
                       type="button"
                       disabled={submitting}
                       onClick={() => void moveTo()}
-                      className={cn(
-                        "w-full rounded-pill px-4 py-3 font-sans text-ui font-semibold transition-colors",
-                        submitting ? "bg-paper/10 text-paper/40" : "bg-gold text-night",
-                      )}
+                      className="ui-full w-full"
                     >
                       {submitting ? "Saving…" : "Ship my boxes here"}
                     </button>
@@ -363,7 +359,7 @@ export function EikonBoxClient() {
                     <button
                       type="button"
                       onClick={() => setEditingAddress(true)}
-                      className="min-h-11 shrink-0 font-sans text-detail font-semibold text-gold-pale underline"
+                      className="min-h-11 shrink-0 font-sans text-detail font-semibold text-ink underline"
                     >
                       Change
                     </button>
@@ -386,10 +382,7 @@ export function EikonBoxClient() {
                   type="button"
                   disabled={submitting}
                   onClick={() => void sendHere()}
-                  className={cn(
-                    "w-full rounded-pill px-4 py-3 font-sans text-ui font-semibold transition-colors",
-                    submitting ? "bg-paper/10 text-paper/40" : "bg-gold text-night",
-                  )}
+                  className="ui-full w-full"
                 >
                   {submitting ? "Saving…" : "Ship my box here"}
                 </button>

@@ -76,7 +76,7 @@ describe("the sheet", () => {
     // The primitive holds the two still, over and under the part that scrolls.
     const primitive = code("components/ui/Sheet.tsx");
     const body = primitive.indexOf("ref={bodyRef}");
-    expect(primitive.lastIndexOf('{lead ? <div className="shrink-0 px-4">{lead}</div> : null}', body)).toBeGreaterThan(-1);
+    expect(primitive.lastIndexOf('{lead ? <div className="shrink-0 px-5">{lead}</div> : null}', body)).toBeGreaterThan(-1);
     expect(primitive.indexOf('{foot ? <div className="shrink-0">{foot}</div> : null}', body)).toBeGreaterThan(body);
   });
 
@@ -111,9 +111,9 @@ describe("the sheet", () => {
     expect(sheet).toContain('aria-label={t("bible.chapterN", { n })}');
   });
 
-  it("fills the chapter being read with the page's ink, and nothing glows", () => {
+  it("fills the chapter being read with the look's accent, and nothing glows", () => {
     expect(sheet).toContain('aria-current={reading ? "page" : undefined}');
-    expect(sheet).toContain('? "bg-paper text-night"');
+    expect(sheet).toContain('? "bg-accent text-on"');
   });
 
   it("goes to the chapter tapped, and only closes on the one being read", () => {

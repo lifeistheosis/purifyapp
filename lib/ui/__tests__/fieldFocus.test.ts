@@ -74,7 +74,8 @@ describe("a tapped field", () => {
     // Each such field's own way is a fill or an edge in the palette's ink, never clear, gold or red.
     const files = [...sources("app"), ...sources("components")];
     const own = files.flatMap((f) => fields(read(f)).flatMap((attrs) => [...attrs.matchAll(/\b(?:focus|focus-visible):(?:bg|border)-[^\s"`}]+/g)].map((m) => `${f}: ${m[0]}`)));
-    expect(own.length).toBeGreaterThan(10);
+    // The one field (app/pieces.css, .ui-field) has neither: these are the few that stand in a box of their own.
+    expect(own.length).toBeGreaterThan(3);
     expect(own.filter((o) => !/:(?:bg|border)-paper\/(?:\[0\.\d+\]|\d+)$/.test(o))).toEqual([]);
   });
 
@@ -111,9 +112,9 @@ describe("a tapped field", () => {
     const at = css.indexOf(".search-field:focus-within,\n.search-door:focus-visible {");
     expect(at).toBeGreaterThan(-1);
     const body = css.slice(at, css.indexOf("}", at));
-    expect(body).toContain("border-color: color-mix(in srgb, var(--color-paper) 32%, transparent);");
+    expect(body).toContain("border-color: var(--quiet);");
     expect(body).not.toMatch(/box-shadow|outline/);
-    // The same share as the fine edge every other tapped field wears.
+    // Every other tapped field wears a fine edge.
     expect(css).toContain("outline: 1px solid color-mix(in srgb, var(--color-paper) 32%, transparent);");
     // The keyboard keeps its ring there, as everywhere.
     expect(css).toMatch(/html\[data-input="keyboard"\] \.search-field:focus-within,\s*html\[data-input="keyboard"\] \.search-door:focus-visible \{[^}]*outline: 2px solid color-mix\(in srgb, var\(--color-paper\) 70%, transparent\);/);
@@ -158,7 +159,7 @@ describe("a tapped field", () => {
     const choosers = read("components/community/profile/ProfileChoosers.tsx");
     const platform = choosers.slice(choosers.indexOf("export function PlatformChooser"));
     const pill = platform.slice(platform.indexOf("<button"), platform.indexOf("</button>"));
-    expect(pill).toMatch(/className="[^"]*\bborder border-paper\/15\b/);
+    expect(pill).toMatch(/className="[^"]*\bui-(?:quiet|field|row)\b/);
     expect(fields(pill)).toEqual([]);
   });
 

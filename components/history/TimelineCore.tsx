@@ -73,7 +73,7 @@ export function TimelineCore({
           <button
             type="button"
             onClick={onClearFilters}
-            className="tap-press mt-5 inline-flex min-h-11 items-center rounded-pill border border-paper/20 px-5 font-sans text-ui font-semibold text-paper hover:border-paper/40"
+            className="ui-quiet mt-5"
           >
             {t("study.history.clearAll")}
           </button>

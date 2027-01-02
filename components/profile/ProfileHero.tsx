@@ -109,14 +109,14 @@ export function ProfileHero({
                 }
               }}
               maxLength={NAME_MAX}
-              className="h-12 w-full min-w-0 max-w-[320px] rounded-pill border border-paper/30 bg-paper/[0.06] px-4 font-heading font-semibold text-lede text-paper focus:border-paper/60 focus:outline-none"
+              className="ui-field min-w-0 max-w-[320px] font-heading font-semibold text-lede"
             />
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => void save()}
                 disabled={saving}
-                className="tap-press inline-flex h-11 items-center rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night disabled:opacity-60"
+                className="ui-quiet ui-on"
               >
                 {saving ? t("profile.saving") : t("common.save")}
               </button>
@@ -173,7 +173,7 @@ export function ProfileHero({
               setEditing(true);
             }}
             aria-label={t("ui.editDisplayName")}
-            className="tap-press hit-44 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-pill border border-paper/20 px-3.5 font-sans text-caption font-semibold text-paper/80 motion-safe:transition-colors hover:border-paper/40"
+            className="ui-quiet ui-small hit-44 shrink-0"
           >
             <Pen size={13} className="shrink-0 text-paper/55" />
             {t("common.edit")}

@@ -134,7 +134,7 @@ function NoteField({ campaignId, kind, onSent }: { campaignId: string; kind: Not
           type="button"
           onClick={() => void send()}
           disabled={busy || !draft.trim()}
-          className="tap-press inline-flex min-h-11 shrink-0 items-center rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night disabled:opacity-40"
+          className="ui-quiet ui-on shrink-0"
         >
           {busy ? t("community.replySending") : t("community.post")}
         </button>

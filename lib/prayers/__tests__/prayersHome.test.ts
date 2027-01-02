@@ -373,9 +373,10 @@ describe("Ways to pray (note 72, r3-26 A: the icon tiles; 2.1, round 12, 5)", ()
 
   it("lights the tile that is now in white, the ink on Parchment, its words over the picture on the page's own ground", () => {
     const css = read(CSS);
-    expect(css).toMatch(/\.tile-shade \{\s*background: linear-gradient\(180deg, transparent 26%, rgb\(16 16 19 \/ 0\.82\) 100%\);\s*background: linear-gradient\(180deg, transparent 26%, color-mix\(in srgb, var\(--color-night\) 82%, transparent\) 100%\);/);
+    // The shade rises with the phone's letters, and where they are at their own size it stands from 26% to the foot.
+    expect(css).toMatch(/\.tile-shade \{\s*--rise: calc\(\(var\(--letters, 1\) - 1\) \* 50%\);\s*background: linear-gradient\(180deg, transparent calc\(26% - var\(--rise\)\), rgb\(16 16 19 \/ 0\.82\) 100%\);\s*background: linear-gradient\(180deg, transparent calc\(26% - var\(--rise\)\), color-mix\(in srgb, var\(--color-night\) 82%, transparent\) calc\(100% - var\(--rise\)\)\);/);
     // On Parchment the shade is paper, laid deeper under the ink, and the words' shadow is a halo of it.
-    expect(css).toMatch(/html\[data-reading-mode="parchment"\] \.tile-shade \{\s*background: linear-gradient\(180deg, transparent 30%, color-mix\(in srgb, var\(--color-night\) 70%, transparent\) 62%, color-mix\(in srgb, var\(--color-night\) 92%, transparent\) 100%\);/);
+    expect(css).toMatch(/html\[data-reading-mode="parchment"\] \.tile-shade \{\s*background: linear-gradient\(180deg, transparent calc\(30% - var\(--rise\)\), color-mix\(in srgb, var\(--color-night\) 70%, transparent\) calc\(62% - 1\.4 \* var\(--rise\)\), color-mix\(in srgb, var\(--color-night\) 92%, transparent\) 100%\);/);
     expect(css).toMatch(/html\[data-reading-mode="parchment"\] \.tile-name,\s*html\[data-reading-mode="parchment"\] \.tile-line \{\s*text-shadow: 0 0 8px color-mix\(in srgb, var\(--color-night\) 90%, transparent\);/);
     expect(css).toMatch(/\.tile-lit \{\s*box-shadow: 0 0 0 1\.5px [^,;]*;/);
     const parchmentLit = /html\[data-reading-mode="parchment"\] \.tile-lit \{([^}]*)\}/.exec(css)?.[1] ?? "";
@@ -432,7 +433,7 @@ describe("the prayer book (note 72, r3-26 C: one prayer book)", () => {
     expect(src).toMatch(/\{isOpen \? null : \(\s*<span className="mt-\[3px\] line-clamp-2/);
     expect(src).toContain('tn("prayers.approxMin", line.rule.estimatedMinutes)');
     // Its length a quiet figure at the row's end, with no dotted leader running to it (2.1, round 12, 6).
-    expect(src).toMatch(/className="ms-auto shrink-0 font-sans text-detail tabular-nums text-paper\/55">\s*\{length \? <span data-book-length="">\{length\}<\/span> : null\}/);
+    expect(src).toMatch(/className="ms-auto shrink-0 font-sans text-ui tabular-nums text-quiet">\s*\{length \? <span data-book-length="">\{length\}<\/span> : null\}/);
     expect(src).not.toContain("book-leader");
     // Today's prayer by the page's own name, the Hours lit and named once the page knows the hour.
     expect(src).toContain('t("notFound.todaysPrayer")');
@@ -485,12 +486,10 @@ describe("the prayer book (note 72, r3-26 C: one prayer book)", () => {
     expect(code(BOOK)).toContain('<ChevronDown size={17} className="book-turn mt-[3px] shrink-0 text-paper/50" />');
   });
 
-  it("lights the Hours' row white with its plate ringed, ink grey on Parchment, and holds no gold", () => {
+  it("rings the plate of the Hours' row, the same in every look, and holds no gold", () => {
     const css = read(CSS);
-    expect(css).toMatch(/\.book-lit \{[^}]*box-shadow: inset 0 0 0 1px [^,;]*;/);
-    const parchment = /html\[data-reading-mode="parchment"\] \.book-lit \{([^}]*)\}/.exec(css)?.[1] ?? "";
-    expect(parchment).toContain("var(--color-paper) 30%");
-    expect(css).toMatch(/html\[data-reading-mode="parchment"\] \.book-leaf \{\s*background: rgb\(43 35 23 \/ 0\.05\);/);
+    expect(css).toMatch(/\.book-lit \.book-plate \{[^}]*box-shadow: 0 0 0 1\.5px var\(--card\), 0 0 0 2\.5px var\(--quiet\);/);
+    expect(css).not.toMatch(/html\[data-[^{]*\.book-(?:lit|leaf|plate)/);
     // The picture tile, not the glyph tile beside it in the same file, whose
     // plate is text-gold-pale, a token kept under its old name and a near
     // white on every dark palette (app/globals.css).
@@ -526,7 +525,7 @@ describe("Practices and the book as they are drawn", () => {
     // The three shut pages are out of reach from the first frame.
     expect(book.match(/ inert=""/g)).toHaveLength(3);
     expect(book).not.toContain("data-lit");
-    expect(book).toContain(`<span class="mt-0.5 block font-sans text-caption leading-[1.35] text-paper/55">${en["ui.sanctifyTheDay"]}</span>`);
+    expect(book).toContain(`>${en["ui.sanctifyTheDay"]}</span>`);
   });
 
   it("once it knows: the tile lit with its Hour's icon, cut and arriving whole, the daily rule's row lit on the same icon", () => {

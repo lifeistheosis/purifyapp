@@ -210,7 +210,7 @@ describe("the same handling on Today's account card and in Settings", () => {
     expect(settings).toContain('{busy ? t("prayers.push.turningOn") : t("error.tryAgain")}');
     expect(settings).toContain("failed.why && isTesting() ?");
     // And its button is a full 44px target.
-    expect(settings).toMatch(/const TURN_ON = "inline-flex min-h-11 /);
+    expect(settings).toMatch(/const TURN_ON =\s*"ui-quiet"/);
   });
 });
 

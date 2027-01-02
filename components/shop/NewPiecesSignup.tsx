@@ -74,7 +74,7 @@ export function NewPiecesRow({ beside }: { beside: boolean }) {
           type="button"
           onClick={() => void join()}
           aria-disabled={joined || state === "saving" || undefined}
-          className="tap-press inline-flex min-h-11 shrink-0 items-center justify-center gap-2 self-start rounded-pill border border-paper/25 px-5 font-sans text-ui font-semibold text-paper transition-colors hover:border-paper/50 aria-disabled:border-paper/15 aria-disabled:text-paper/70 lg:min-h-12 lg:px-6"
+          className="ui-quiet shrink-0 self-start aria-disabled:border-paper/15 aria-disabled:text-paper/70 lg:min-h-12 lg:px-6"
         >
           {joined ? <Check size={17} aria-hidden /> : null}
           {t("shop.exitJoin")}

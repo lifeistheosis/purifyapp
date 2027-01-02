@@ -375,7 +375,7 @@ describe("the screens", () => {
   it("say it was sent in place of the button, and what the server said when it was not", () => {
     expect(button).toMatch(/if \(!res\.ok\) \{\s*onNotice\(res\.error \?\? t\("mod\.failed"\)\);\s*return;\s*\}\s*setSent\(true\);/);
     expect(button).toMatch(/\{sent \? \(\s*<p role="status"[^>]*>\s*\{t\("mod\.care\.sent"\)\}/);
-    expect(button).toContain("min-h-11");
+    expect(button).toContain('className="ui-quiet"');
   });
 
   it("keep the server's answer when a build's queue is cut down, and never make one up", () => {

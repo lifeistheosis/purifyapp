@@ -77,10 +77,10 @@ export function PlayerMoreSheet({
 
   return (
     <Sheet open={open} onClose={onClose} title={title} desktop layer="over-player">
-      <div className="space-y-2.5 pt-1">
+      <div className="ui-group">
         <SaveOfflineRow src={src} onLeave={onClose} />
         <Row
-          icon={<Timer size={16} />}
+          icon={<Timer size={22} />}
           label={t("player.sleep")}
           value={sleepValue}
           on={sleep.kind !== "off"}
@@ -90,7 +90,7 @@ export function PlayerMoreSheet({
           }}
         />
         <Row
-          icon={<Sound size={16} />}
+          icon={<Sound size={22} />}
           label={t("ambience.title")}
           value={sound ? t(sound.labelKey) : t("common.off")}
           on={Boolean(sound)}
@@ -103,10 +103,10 @@ export function PlayerMoreSheet({
           <button
             type="button"
             onClick={() => void shareIt()}
-            className="flex min-h-12 w-full items-center gap-3 rounded-pill border border-paper/15 bg-paper/[0.04] px-3.5 text-start font-sans text-detail font-medium text-paper/85 hover:border-paper/30 hover:bg-paper/10"
+            className="ui-row w-full text-start"
           >
-            {copied ? <Check size={16} className="shrink-0" /> : <ShareMark />}
-            <span className="min-w-0 truncate">{copied ? t("common.linkCopied") : t("common.share")}</span>
+            {copied ? <Check size={22} /> : <ShareMark />}
+            <span className="ui-words">{copied ? t("common.linkCopied") : t("common.share")}</span>
             <span aria-live="polite" className="sr-only">
               {copied ? t("common.linkCopied") : ""}
             </span>
@@ -136,16 +136,12 @@ function Row({
       type="button"
       aria-haspopup="dialog"
       onClick={onClick}
-      className="flex min-h-12 w-full items-center justify-between gap-3 rounded-pill border border-paper/15 bg-paper/[0.04] px-3.5 text-start font-sans text-detail font-medium text-paper/85 hover:border-paper/30 hover:bg-paper/10"
+      className="ui-row w-full text-start"
     >
-      <span className="inline-flex min-w-0 items-center gap-3">
-        <span className="shrink-0">{icon}</span>
-        <span className="truncate">{label}</span>
-      </span>
-      <span className={cn("inline-flex min-w-0 shrink items-center gap-1 font-semibold", on ? "text-paper" : "text-paper/60")}>
-        <span className="truncate">{value}</span>
-        <ChevronRight size={14} className="shrink-0 text-paper/55 rtl:-scale-x-100" />
-      </span>
+      {icon}
+      <span className="ui-words">{label}</span>
+      <span className={cn("max-w-[45%] text-ui", on ? "text-ink" : "text-quiet")}>{value}</span>
+      <ChevronRight size={16} className="shrink-0 text-quiet rtl:-scale-x-100" />
     </button>
   );
 }
@@ -153,7 +149,7 @@ function Row({
 /** Share's mark, as the share button draws it. */
 function ShareMark() {
   return (
-    <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0">
+    <svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0">
       <circle cx="18" cy="5" r="3" />
       <circle cx="6" cy="12" r="3" />
       <circle cx="18" cy="19" r="3" />

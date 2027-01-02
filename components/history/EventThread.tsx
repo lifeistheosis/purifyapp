@@ -71,7 +71,7 @@ export function EventThread({ thread, pictures = [] }: { thread: EventThreadData
           type="button"
           onClick={() => upgrade.open("history")}
           data-thread-invite=""
-          className="tap-press mt-5 flex min-h-11 w-full items-center gap-3 rounded-[14px] bg-paper/[0.04] px-4 py-3 text-start ring-1 ring-inset ring-paper/10"
+          className="ui-card ui-row mt-5"
         >
           <span className="min-w-0 flex-1 font-sans text-detail font-semibold text-paper/85">{t("history.thread.invite")}</span>
           <PlusMark />

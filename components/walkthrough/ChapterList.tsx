@@ -75,7 +75,7 @@ export function ChapterList({
                       prefetch={false}
                       onClick={onPick}
                       aria-current={here ? "page" : undefined}
-                      className="tap-press group flex min-h-12 items-center gap-3 py-2.5"
+                      className="ui-row group"
                     >
                       <span className="w-6 shrink-0 text-end font-sans text-caption font-semibold tabular-nums text-paper/50">
                         {n}

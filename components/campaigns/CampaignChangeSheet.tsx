@@ -157,7 +157,7 @@ function ChangeForm({ campaign, onDone, onLate }: { campaign: PublicCampaign; on
             type="button"
             onClick={() => void save()}
             disabled={!ready}
-            className="inline-flex min-h-11 items-center rounded-pill bg-paper px-5 font-sans text-detail font-semibold text-night transition-colors hover:bg-paper/90 disabled:opacity-40"
+            className="ui-quiet ui-on"
           >
             {busy ? t("community.replySending") : t("common.save")}
           </button>

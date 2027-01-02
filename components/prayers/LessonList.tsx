@@ -38,7 +38,7 @@ export function LessonWayIn({ lessons }: { lessons: LessonRow[] }) {
         </p>
         <Link
           href="/prayers/personal"
-          className="tap-press inline-flex min-h-12 items-center gap-1.5 rounded-pill bg-paper px-7 font-sans text-ui font-semibold text-night"
+          className="ui-full"
         >
           {t("prayers.learning.makeYourRule")}
           <ChevronRight size={15} className="shrink-0 rtl:-scale-x-100" />
@@ -52,7 +52,7 @@ export function LessonWayIn({ lessons }: { lessons: LessonRow[] }) {
     <Link
       href={`/prayers/learning/${next.id}`}
       data-learn-next
-      className="tap-press inline-flex min-h-12 max-w-full items-center gap-1.5 rounded-pill bg-paper px-7 font-sans text-ui font-semibold text-night"
+      className="ui-full max-w-full"
     >
       <span className="truncate">
         {first ? t("prayers.learning.start") : t("prayers.learning.next", { title: next.title })}
@@ -72,24 +72,24 @@ export function LessonList({ lessons, lang }: { lessons: LessonRow[]; lang: stri
         const done = read.has(l.id);
         return (
           <li key={l.id}>
-            <Link href={`/prayers/learning/${l.id}`} className="press-card flex min-h-11 items-start gap-4 py-4">
+            <Link href={`/prayers/learning/${l.id}`} className="ui-row">
               <span
                 aria-hidden
                 className={cn(
                   "mt-0.5 grid size-8 shrink-0 place-items-center rounded-full font-sans text-detail font-semibold tabular-nums",
-                  done ? "bg-paper text-night" : "text-paper/70 ring-1 ring-inset ring-paper/25",
+                  done ? "bg-accent text-on" : "text-paper/70 ring-1 ring-inset ring-paper/25",
                 )}
               >
                 {done ? <Check size={15} /> : l.order}
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
-                <span lang={lang} dir={textDir(lang)} className="font-heading text-lede font-semibold leading-tight text-paper">
+                <span lang={lang} dir={textDir(lang)} className="font-heading text-body font-semibold leading-[1.3] text-paper">
                   {l.title}
                 </span>
-                <span lang={lang} dir={textDir(lang)} className="mt-1 font-sans text-detail leading-[1.55] text-paper/60">
+                <span lang={lang} dir={textDir(lang)} className="mt-1 font-sans text-ui leading-[1.35] text-quiet">
                   {l.summary}
                 </span>
-                <span className="mt-1.5 font-sans text-caption text-paper/50">
+                <span className="mt-1.5 font-sans text-ui text-quiet">
                   {[t("today.minRead", { count: l.estimatedMinutes }), done ? t("prayers.learning.read") : null]
                     .filter(Boolean)
                     .join(" · ")}

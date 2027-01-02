@@ -44,7 +44,7 @@ export function SharedProfile({ profile }: { profile: PublicProfile }) {
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         <Link
           href={`/community#@${profile.handle}`}
-          className="inline-flex h-11 items-center rounded-pill bg-paper px-6 font-sans text-detail font-semibold text-night hover:bg-paper/90"
+          className="ui-quiet ui-on"
         >
           {t("profile.openInCommunity")}
         </Link>

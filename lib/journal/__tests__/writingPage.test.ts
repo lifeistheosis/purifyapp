@@ -77,14 +77,14 @@ describe("the head: the way back, the day, one Done", () => {
 
   it("has ONE Done, the only filled button of the page and its sheet", () => {
     expect((page + sheet).match(/t\("common\.done"\)/g)).toHaveLength(1);
-    expect((page + sheet).match(/\bbg-paper(?![/\w-])/g)).toHaveLength(1);
+    expect((page + sheet).match(/\bui-on\b|\bui-full\b/g)).toHaveLength(1);
     expect(head).toContain('data-journal-done=""');
   });
 });
 
 describe("one calm surface", () => {
   it("the kind is the house's track, and the title and the words have no box", () => {
-    expect(page).toMatch(/role="radiogroup" aria-label=\{t\("journal\.kindLabel"\)\} data-journal-kinds="" className="set-track/);
+    expect(page).toMatch(/role="radiogroup" aria-label=\{t\("journal\.kindLabel"\)\} data-journal-kinds="" className="ui-choice/);
     expect(page).toContain('<PageBlocks editor={editor} placeholder={t("journal.composer.placeholder")} onPage');
     const writing = page.slice(page.indexOf("function Writing("));
     expect(writing).not.toMatch(/ui-card|ui-group|rounded-\[\d+px\] border|ring-2|focus:ring/);
@@ -154,10 +154,10 @@ describe("one quiet control, one sheet", () => {
   it("a row is a name, one line and the chevron, with no icon tile; a small choice is the house's track", () => {
     const row = sheet.slice(sheet.indexOf("function Row("), sheet.indexOf("function TrackRow("));
     expect(row).toContain("<ChevronRight aria-hidden");
-    expect(row).toContain("theology-rule");
+    expect(row).toContain("className={ROW}");
     expect(row).not.toMatch(/size-\[\d+px\]|place-items-center rounded/);
     const track = sheet.slice(sheet.indexOf("function TrackRow("), sheet.indexOf("function NotebookView("));
-    expect(track).toContain('className="set-track');
+    expect(track).toContain('className="ui-choice');
     expect(track).toContain('role="radio"');
   });
 

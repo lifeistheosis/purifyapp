@@ -52,9 +52,6 @@ import { byLetter, findPatrons, patronFor, type Patron } from "@/lib/profile/pat
  * Bible's translation (components/bible/TranslationList.tsx), a fine edge and
  * the house's fill, with its check.
  */
-const ROW = "flex w-full items-center gap-3 rounded-md border p-2 text-start motion-safe:transition-colors";
-const LIT = "border-gold/45 bg-gold/15";
-const QUIET = "border-transparent hover:bg-paper/[0.04] active:bg-paper/[0.04]";
 
 /** A list's scroller (the sheet's body, the list's parent) back at its top. */
 function toTop(list: HTMLElement | null) {
@@ -73,12 +70,12 @@ function Words({ name, feast, quiet = false }: { name: string; feast: string | n
       <span
         lang={lang}
         dir={textDir(lang)}
-        className={cn("block font-sans text-ui font-semibold leading-snug rtl:text-right", quiet ? "text-paper/80" : "text-paper")}
+        className={cn("block font-sans text-body font-semibold leading-[1.3] rtl:text-right", quiet ? "text-paper/80" : "text-paper")}
       >
         {name}
       </span>
       {feast ? (
-        <span className="mt-1 block font-sans text-caption text-paper/60">
+        <span className="mt-0.5 block font-sans text-ui leading-[1.35] text-quiet">
           {t("saints.feastLabel")} <FeastDays days={[feast]} />
         </span>
       ) : null}
@@ -197,7 +194,7 @@ export function PatronChooser({
           data-patron-row={p.slug}
           aria-current={on ? "true" : undefined}
           onClick={() => pick(p.slug)}
-          className={cn(ROW, on ? LIT : QUIET)}
+          className={cn("ui-row", on && "bg-fill")}
         >
           <SaintIcon saint={{ name: p.name, iconUrl: p.icon ?? undefined }} size="xs" />
           <Words name={p.name} feast={p.feast} />
@@ -218,8 +215,8 @@ export function PatronChooser({
         aria-disabled={waiting || undefined}
         onClick={waiting ? undefined : openSheet}
         className={cn(
-          "tap-press flex w-full items-center text-start",
-          tray ? "gap-4 p-4 hover:bg-paper/[0.03]" : "gap-3 rounded-[14px] border border-paper/10 bg-paper/[0.04] p-2 pe-3 hover:border-paper/20",
+          "ui-row",
+          tray ? "gap-4 p-4 hover:bg-paper/[0.03]" : "gap-3 rounded-[14px] bg-fill p-2 pe-3",
         )}
       >
         {chosen ? <SaintIcon saint={{ name: chosen.name, iconUrl: chosen.icon ?? undefined }} size={tray ? "sm" : "xs"} /> : <NonePlate tray={tray} />}
@@ -231,18 +228,18 @@ export function PatronChooser({
                 <span
                   lang="en"
                   dir="ltr"
-                  className="mt-1 block font-sans text-body font-semibold leading-snug text-paper rtl:text-right"
+                  className="mt-1 block font-sans text-body font-semibold leading-[1.3] text-paper rtl:text-right"
                 >
                   {chosen.name}
                 </span>
                 {chosen.feast ? (
-                  <span className="mt-1 block font-sans text-detail text-paper/60">
+                  <span className="mt-1 block font-sans text-ui text-quiet">
                     {t("saints.feastLabel")} <FeastDays days={[chosen.feast]} />
                   </span>
                 ) : null}
               </>
             ) : (
-              <span className="mt-1 block font-sans text-ui font-semibold leading-snug text-paper/80">{t("patron.none")}</span>
+              <span className="mt-1 block font-sans text-body font-semibold leading-[1.3] text-paper/80">{t("patron.none")}</span>
             )}
           </span>
         ) : chosen ? (
@@ -250,7 +247,7 @@ export function PatronChooser({
         ) : (
           <Words name={t("patron.none")} feast={null} quiet />
         )}
-        <ChevronRight size={15} aria-hidden className="shrink-0 text-paper/45 rtl:-scale-x-100" />
+        <ChevronRight size={15} aria-hidden className="shrink-0 text-quiet rtl:-scale-x-100" />
       </button>
 
       <Sheet
@@ -285,7 +282,7 @@ export function PatronChooser({
                   data-patron-row=""
                   aria-current={!value ? "true" : undefined}
                   onClick={() => pick("")}
-                  className={cn(ROW, !value ? LIT : QUIET)}
+                  className={cn("ui-row", !value && "bg-fill")}
                 >
                   <NonePlate />
                   <Words name={t("patron.none")} feast={null} quiet />
@@ -295,7 +292,7 @@ export function PatronChooser({
             </ul>
             {letters.map(([letter, group]) => (
               <section key={letter} aria-labelledby={`${id}-${letter}`}>
-                <h3 id={`${id}-${letter}`} className="px-2 pb-1 pt-4 text-caption text-paper/60">
+                <h3 id={`${id}-${letter}`} className="pb-1 pt-4 text-caption text-quiet">
                   {letter}
                 </h3>
                 <ul className="space-y-0.5">{group.map(row)}</ul>

@@ -115,7 +115,7 @@ export function LookingFor({
                   // Keyed by the number, so it drops in again when the order closes up.
                   <span
                     key={n}
-                    className="ob-pick-n ob-pop absolute end-2 top-2 grid size-[26px] place-items-center rounded-full bg-paper font-sans text-detail font-bold text-night"
+                    className="ob-pick-n ob-pop absolute end-2 top-2 grid size-[26px] place-items-center rounded-full bg-accent font-sans text-detail font-bold text-on"
                   >
                     {n}
                   </span>

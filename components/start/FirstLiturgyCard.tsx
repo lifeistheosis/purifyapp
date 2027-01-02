@@ -34,7 +34,7 @@ export function FirstLiturgyCard() {
         {begun ? <p className="mt-3 font-sans text-detail font-semibold text-paper/70">{where.join(" · ")}</p> : null}
         <Link
           href="/start/first-liturgy"
-          className="tap-press mt-4 inline-flex min-h-11 items-center gap-1.5 rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night"
+          className="ui-quiet ui-on mt-4"
         >
           {begun ? t("start.liturgy.today.open") : t("start.liturgy.card.open")}
           <ChevronRight size={15} className="rtl:-scale-x-100" />

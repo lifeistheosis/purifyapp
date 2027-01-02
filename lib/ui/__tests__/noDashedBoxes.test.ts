@@ -144,7 +144,7 @@ describe("a dashed box", () => {
     // No colour: an empty ring in the house's quiet one, once, for both swatches.
     expect(editor).toContain('const NO_COLOUR = "block size-full rounded-full border-[1.5px] border-paper/[0.28]";');
     expect(editor.match(/<span className=\{NO_COLOUR\} \/>/g)).toHaveLength(2);
-    expect(read("components/shop/OrdersClient.tsx")).toContain('<li className="flex items-center gap-3 rounded-2xl border border-paper/15 px-3 py-2.5">');
+    expect(read("components/shop/OrdersClient.tsx")).toContain('<li className="ui-card flex items-center gap-3 px-3 py-2.5">');
     expect(read("components/desktop/DiscordPreviewCard.tsx")).toContain('request ? "border-white/10 bg-[#1b1c1f]" : "border-white/15 bg-[#111214]",');
     expect(tsxCode(read("components/community/CommunityClient.tsx"))).not.toMatch(/border-dashed|border-dotted/);
   });

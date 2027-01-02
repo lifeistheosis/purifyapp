@@ -94,7 +94,7 @@ export function StreakSavedHost() {
         <button
           type="button"
           onClick={close}
-          className="mt-6 inline-flex min-h-12 w-full max-w-[320px] items-center justify-center rounded-pill bg-crimson px-6 font-sans text-ui font-semibold text-white"
+          className="ui-full mt-6 w-full max-w-[320px]"
         >
           {t("streak.savedAction")}
         </button>

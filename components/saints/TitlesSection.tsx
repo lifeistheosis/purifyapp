@@ -19,7 +19,7 @@ export function TitlesSection({ titles, pronoun, lang = "en" }: { titles: string
       </h2>
       <ul className="mt-4 flex flex-wrap gap-2">
         {titles.map((title) => (
-          <li key={title} lang={lang} dir={textDir(lang)} className="rounded-pill border border-paper/15 px-3.5 py-1.5 font-sans text-detail text-paper/85">
+          <li key={title} lang={lang} dir={textDir(lang)} className="rounded-pill bg-fill px-3.5 py-1.5 font-sans text-ui text-ink">
             {title}
           </li>
         ))}

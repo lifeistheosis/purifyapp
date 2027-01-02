@@ -135,7 +135,7 @@ describe("a pill's words in one line on a phone", () => {
   it.each(["CheckoutSuccessClient.tsx", "CheckoutCancelledClient.tsx"])("%s: one under the other on a phone, side by side from 430 where both have room", (file) => {
     const page = read(file);
     expect(page).toMatch(/mt-8 flex flex-col justify-center gap-3 min-\[430px\]:flex-row min-\[430px\]:flex-wrap">/);
-    expect(page.match(/inline-flex min-h-\[48px\] items-center justify-center rounded-pill/g)).toHaveLength(2);
+    expect(page.match(/className="ui-(?:full|quiet)"/g)).toHaveLength(2);
   });
   it("the same on the shop's support page", () => {
     expect(read("ShopSupportClient.tsx")).toMatch(/mt-4 flex flex-col gap-3 text-center min-\[430px\]:flex-row min-\[430px\]:flex-wrap min-\[430px\]:items-center min-\[430px\]:gap-4">/);

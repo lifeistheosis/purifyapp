@@ -73,7 +73,7 @@ const CARD_H = "--reader-dock-card-h";
 /** The pill's height (globals.css, .reader-dock). */
 const PILL_PX = 52;
 /** The ground the card and the pill each stand on: solid, the palette's own panel, its shadow and fine edge. */
-const DOCK_GROUND = "bg-night-soft shadow-float ring-1 ring-inset ring-paper/[0.08]";
+const DOCK_GROUND = "bg-card shadow-float ring-1 ring-inset ring-line";
 /** The page's foot, which keeps the card's room: a reader's page, and a page with a text's own pill. */
 const FOOT_ROOM = ".safe-pb-reader, html.has-text-pill .safe-pb";
 
@@ -295,7 +295,7 @@ export function ReaderDock({
                   type="button"
                   onClick={toggle}
                   aria-label={toggleLabel}
-                  className="tap-press grid size-[44px] shrink-0 place-items-center rounded-full bg-paper text-night"
+                  className="tap-press grid size-[44px] shrink-0 place-items-center rounded-full bg-accent text-on"
                 >
                   {audio.playing ? <Pause size={18} /> : <Play size={18} centered />}
                 </button>
@@ -395,7 +395,7 @@ export function ReaderDock({
                 type="button"
                 onClick={toggle}
                 aria-label={toggleLabel}
-                className="tap-press hit-44 grid size-10 shrink-0 place-items-center rounded-full bg-paper text-night"
+                className="tap-press hit-44 grid size-10 shrink-0 place-items-center rounded-full bg-accent text-on"
               >
                 {audio.playing ? <Pause size={16} /> : <Play size={16} centered />}
               </button>

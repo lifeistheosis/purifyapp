@@ -14,7 +14,8 @@ describe("the language picker", () => {
     const source = fs.readFileSync(path.join(process.cwd(), "components/i18n/LanguagePicker.tsx"), "utf8");
     const button = /<button[\s\S]*?aria-haspopup=\{asSheet \? "dialog" : "listbox"\}[\s\S]*?className="([^"]*)"/.exec(source)?.[1] ?? "";
     expect(button, "the picker's button").not.toBe("");
-    expect(button.split(/\s+/)).toContain("h-11");
+    expect(button.split(/\s+/)).toContain("ui-quiet");
+    expect(fs.readFileSync(path.join(process.cwd(), "app/pieces.css"), "utf8")).toMatch(/\n \.ui-quiet \{\n  min-height: 44px;/);
     expect(button).not.toMatch(/\bh-\[(?:[0-3]\d|4[0-3])px\]|\bh-(?:[1-9]|10)\b/);
   });
 });

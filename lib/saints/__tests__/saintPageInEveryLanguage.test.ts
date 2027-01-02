@@ -26,8 +26,9 @@ describe("the saint's page in every language", () => {
 
   it("keeps the word on each door whole from 360 wide up", () => {
     const doors = read("components/saints/SaintDoors.tsx");
-    // A column is as wide as its word at least, and a word may break under 360 alone.
-    expect(doors).toContain("min-[360px]:![grid-template-columns:repeat(var(--set-cols),minmax(min-content,1fr))]");
+    // A door is as wide as its word at least, and a word may break under 360 alone.
+    expect(doors).toContain("min-[360px]:min-w-min");
+    expect(doors).toContain('className="ui-choice saint-head-in mx-auto max-w-[420px] md:mx-0"');
     expect(doors.match(/overflow-wrap:anywhere|line-clamp/g)).toHaveLength(2);
     expect(doors).toMatch(/max-\[360px\]:line-clamp-2 max-\[360px\]:\[overflow-wrap:anywhere\]/);
     expect(doors.match(/className=\{DOOR_NAME\}/g)).toHaveLength(2);

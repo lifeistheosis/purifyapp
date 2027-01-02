@@ -66,10 +66,8 @@ export function FavoriteButton({
       aria-label={label}
       title={label}
       className={cn(
-        "tap-press inline-flex h-11 w-11 items-center justify-center rounded-full border transition-colors",
-        saved
-          ? "border-paper/60 bg-paper/15 text-paper"
-          : "border-paper/20 text-paper/60 hover:border-paper/40 hover:text-paper",
+        "ui-icon tap-press",
+        !saved && "text-quiet",
         className,
       )}
     >

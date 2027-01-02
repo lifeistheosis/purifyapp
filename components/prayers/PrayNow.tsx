@@ -113,29 +113,29 @@ export function PrayNow({
   }
 
   const chip = (
-    <span className="shrink-0 rounded-pill bg-paper/[0.1] px-2.5 py-0.5 font-sans text-caption font-semibold text-paper/85">
+    <span className="shrink-0 rounded-pill bg-fill px-2.5 py-0.5 font-sans text-caption font-semibold text-quiet">
       {t("common.continue")}
     </span>
   );
 
   if (variant === "mobile") {
     return (
-      <div className={cn(CARD, "p-0")}>
-        <ul className="divide-y divide-paper/10">
+      <div>
+        <ul className="ui-group">
           {cards.map((c) => (
             <li key={c.id}>
               <Link
                 href={c.href}
-                className="flex min-h-[64px] items-center gap-3 px-5 py-3.5 transition-colors active:bg-paper/[0.06]"
+                className="ui-row"
               >
                 <span className="min-w-0 flex-1">
                   {/* The chip sits over the title, not beside it: beside it,
                       a title as long as Prayers before Communion was cut to
                       three words at phone width. */}
                   {c.resume ? <span className="mb-1.5 flex">{chip}</span> : null}
-                  <span className="block font-heading text-ui font-semibold leading-snug text-paper">{c.title}</span>
+                  <span className="block font-heading text-body font-semibold leading-[1.3] text-paper">{c.title}</span>
                   {c.description ? (
-                    <span className="mt-0.5 block truncate font-sans text-caption text-paper/55 md:line-clamp-2 md:whitespace-normal md:text-pretty">{c.description}</span>
+                    <span className="mt-0.5 block font-sans text-ui text-quiet text-pretty">{c.description}</span>
                   ) : null}
                 </span>
                 {c.minutes ? (
@@ -143,7 +143,7 @@ export function PrayNow({
                     {tn("prayers.approxMin", c.minutes)}
                   </span>
                 ) : null}
-                <ChevronRight size={14} aria-hidden className="shrink-0 text-paper/45 rtl:-scale-x-100" />
+                <ChevronRight size={14} aria-hidden className="shrink-0 text-quiet rtl:-scale-x-100" />
               </Link>
             </li>
           ))}
@@ -171,7 +171,7 @@ export function PrayNow({
             ) : null}
             <span
               aria-hidden
-              className="mt-auto self-end pt-4 font-sans text-lede text-paper/45 transition-transform duration-200 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 group-hover:text-paper motion-reduce:transition-none"
+              className="mt-auto self-end pt-4 font-sans text-lede text-quiet transition-transform duration-200 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 group-hover:text-paper motion-reduce:transition-none"
             >
               <ChevronRight size={18} aria-hidden className="rtl:-scale-x-100" />
             </span>

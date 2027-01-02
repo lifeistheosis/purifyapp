@@ -98,7 +98,7 @@ export function CampaignReportSheet({
             type="button"
             onClick={() => void send()}
             disabled={!ticked || busy}
-            className="inline-flex min-h-11 items-center rounded-pill bg-paper px-5 font-sans text-detail font-semibold text-night transition-colors hover:bg-paper/90 disabled:opacity-40"
+            className="ui-quiet ui-on"
           >
             {busy ? t("community.replySending") : t("shop.send")}
           </button>

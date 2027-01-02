@@ -223,7 +223,7 @@ function Tile({
       <Link
         href={href}
         data-kept={data}
-        className="you-tile dark-island tap-press @container relative block h-[calc(130px*var(--letters,1))] overflow-hidden rounded-2xl bg-night-soft"
+        className="you-tile dark-island tap-press @container relative block h-[calc(130px*var(--letters,1))] overflow-hidden rounded-[14px] bg-night-soft"
       >
         <CoverArt
           src={cover?.src ?? null}
@@ -234,7 +234,7 @@ function Tile({
           style={{ objectPosition: cover?.focus }}
         />
         <span aria-hidden className="you-tile-shade absolute inset-0" />
-        <span className="absolute end-2 top-2 inline-flex h-6 min-w-7 items-center justify-center gap-1 rounded-xl bg-night/70 px-[7px] font-sans text-detail font-bold tabular-nums text-paper ring-1 ring-inset ring-paper/15">
+        <span className="absolute end-2 top-2 inline-flex h-6 min-w-7 items-center justify-center gap-1 rounded-[10px] bg-night/70 px-[7px] font-sans text-detail font-bold tabular-nums text-paper ring-1 ring-inset ring-paper/15">
           {count}
         </span>
         <span className="absolute inset-x-2.5 bottom-2.5 text-start">

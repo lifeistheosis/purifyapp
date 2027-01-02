@@ -451,19 +451,19 @@ export function MobileCommentarySheet({
         tabIndex={-1}
         aria-label={t("bible.closeCommentary")}
         onClick={onClose}
-        className="absolute inset-0 bg-night/60"
+        className="absolute inset-0 bg-[var(--scrim)]"
         style={{ opacity: 0 }}
       />
       <div
         ref={panelRef}
         data-sheet-panel="wide"
-        className="absolute inset-x-0 bottom-0 flex max-h-[92dvh] flex-col rounded-t-[28px] border-t border-paper/15 bg-night shadow-float will-change-transform"
+        className="ui-sheet absolute inset-x-0 bottom-0 flex max-h-[92dvh] flex-col will-change-transform"
       >
         {/* The whole top of the sheet is the handle. touch-none stops the
             browser claiming the gesture before the pointer handlers see it. */}
         <div className="cursor-grab touch-none select-none active:cursor-grabbing" {...grab}>
           <div className="flex justify-center pb-1.5 pt-3">
-            <span aria-hidden className="block h-1.5 w-11 rounded-full bg-paper/25" />
+            <span aria-hidden className="ui-handle" />
           </div>
           <div className="flex items-center justify-between gap-3 px-5 pb-3 pt-1">
             <div className="min-w-0">
@@ -490,13 +490,13 @@ export function MobileCommentarySheet({
               type="button"
               onClick={onClose}
               aria-label={t("common.close")}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-paper/65 transition-colors hover:bg-paper/[0.06] hover:text-paper"
+              className="ui-icon shrink-0"
             >
               <Close size={16} />
             </button>
           </div>
         </div>
-        <div aria-hidden className="h-px bg-paper/10" />
+        <div aria-hidden className="h-px bg-line" />
 
         {/* Scroll body. The bottom padding clears the home indicator, or the
             last line of a Father sits under it (Android beta, 2026-07-14). */}

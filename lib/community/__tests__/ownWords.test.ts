@@ -492,7 +492,7 @@ describe("on the page", () => {
     // size for writing and editing: a 1.375rem line, and room above and below that with its 1px edge
     // fills min-h-11 exactly, as tall as Reply.
     expect(src).toContain("className={cn(field, REPLY_SIZE)}");
-    expect(src).toContain('className="min-h-11 shrink-0 rounded-pill bg-paper px-4 font-sans text-detail font-semibold text-night disabled:opacity-50"');
+    expect(src).toContain('className="ui-quiet ui-on shrink-0"');
     const edit = readFileSync(join(process.cwd(), "components/community/EditWords.tsx"), "utf8");
     expect(edit).toContain('reply ? REPLY_SIZE : "min-h-24 leading-[22px]"');
     const box = readFileSync(join(process.cwd(), "components/community/MentionField.tsx"), "utf8");

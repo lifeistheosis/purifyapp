@@ -56,7 +56,7 @@ const LEAVE_MS = 180;
 const LONG_LINE = 120;
 
 /** The one button, here and on the printed card's page before it. */
-export const PILL = "tap-press flex min-h-[52px] w-full items-center justify-center rounded-pill bg-paper px-6 text-center font-sans text-[16px] font-semibold text-night";
+export const PILL = "tap-press ui-full w-full";
 
 type Fit = { card: Size; pose: Pose; name: number };
 

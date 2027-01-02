@@ -60,7 +60,7 @@ export function DiscordFirstRun() {
       aria-modal="false"
       aria-labelledby="discord-first-run-title"
       aria-describedby="discord-first-run-body"
-      className="fixed inset-x-4 bottom-4 z-[55] rounded-2xl border border-paper/15 bg-night/95 p-5 shadow-float backdrop-blur sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[380px]"
+      className="fixed inset-x-4 bottom-4 z-[55] ui-window rounded-[22px] p-5 sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[380px]"
     >
       <p
         id="discord-first-run-title"
@@ -77,7 +77,7 @@ export function DiscordFirstRun() {
         <button
           type="button"
           onClick={() => answer(true)}
-          className="min-h-11 rounded-pill bg-paper px-5 font-sans text-detail font-semibold text-night transition-colors hover:bg-paper/90"
+          className="ui-quiet ui-on"
         >
           {t("discordAsk.turnOn")}
         </button>

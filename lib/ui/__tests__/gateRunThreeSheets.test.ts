@@ -45,10 +45,10 @@ describe("the About sheet of a council's book", () => {
 describe("Pray with chant's switch", () => {
   it("places its knob from the start of its track and moves it toward the end, in Arabic and Urdu too", () => {
     const sheet = code("components/player/PrayWithChant.tsx");
-    expect(sheet).toContain('"absolute start-0 top-0.5 h-5 w-5 rounded-full motion-safe:transition-transform"');
-    expect(sheet).toContain(
-      'ask ? "translate-x-[18px] bg-night rtl:-translate-x-[18px]" : "translate-x-0.5 bg-paper/80 rtl:-translate-x-0.5"',
-    );
+    expect(sheet).toMatch(/data-on=\{ask \|\| undefined\} className="ui-switch/);
+    const pieces = fs.readFileSync(path.join(ROOT, "app/pieces.css"), "utf8");
+    expect(pieces).toMatch(/\.ui-switch::after \{[^}]*inset-inline-start: 4px;/);
+    expect(pieces).toMatch(/\.ui-switch:is\([^)]*\[data-on\]\)::after \{[^}]*inset-inline-start: 26px;/);
     // No knob placed by a physical side alone.
     expect(sheet).not.toMatch(/"absolute top-0\.5 h-5 w-5/);
   });

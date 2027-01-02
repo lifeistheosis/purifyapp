@@ -43,7 +43,7 @@
 // it is kept on its verse: no kind, no title, no control.
 
 import { useRouter } from "next/navigation";
-import { useEffect, useLayoutEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { KIND_KEY, SourceCard } from "@/components/journal/JournalComposer";
@@ -150,7 +150,7 @@ function Head({ onBack, onDone, doneDisabled = true }: { onBack?: () => void; on
           onClick={onDone}
           disabled={doneDisabled}
           data-journal-done=""
-          className="tap-press hit-44 me-1.5 inline-flex h-9 shrink-0 items-center rounded-pill bg-paper px-[18px] font-sans text-ui font-semibold text-night disabled:opacity-40"
+          className="ui-quiet ui-small ui-on hit-44 me-1.5 shrink-0"
         >
           {t("common.done")}
         </button>
@@ -251,11 +251,11 @@ function Writing({ first }: { first: JournalDraft }) {
           ) : null}
 
           {isNote ? null : (
-            // The kind, as the house's track (.set-track): one small choice,
+            // The kind, as the house's track (.ui-choice): one small choice,
             // one form. A tap on one holds the cursor where it is, as the
             // page's control does: the keyboard stays up and the words keep
             // their place.
-            <div role="radiogroup" aria-label={t("journal.kindLabel")} data-journal-kinds="" className="set-track !mt-4" style={{ "--set-cols": JOURNAL_KINDS.length } as CSSProperties}>
+            <div role="radiogroup" aria-label={t("journal.kindLabel")} data-journal-kinds="" className="ui-choice mt-4">
               {JOURNAL_KINDS.map((k) => (
                 <button
                   key={k}
@@ -308,7 +308,7 @@ function Writing({ first }: { first: JournalDraft }) {
             aria-expanded={sheet !== null}
             onPointerDown={(e) => e.preventDefault()}
             onClick={() => setSheet("menu")}
-            className="journal-add tap-press inline-flex h-11 w-11 items-center justify-center rounded-full bg-night-soft text-paper shadow-float ring-1 ring-inset ring-paper/15"
+            className="journal-add tap-press inline-flex h-11 w-11 items-center justify-center rounded-full bg-card text-ink shadow-float"
           >
             <Plus size={20} />
           </button>

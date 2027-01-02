@@ -185,7 +185,7 @@ function VersionRow({
         aria-busy={availability === "checking" || undefined}
         aria-label={`${playing ? t("prayers.pause") : t("prayers.play")}: ${variant.label}`}
         className={cn(
-          "tap-press grid h-11 w-11 shrink-0 place-items-center rounded-full bg-paper text-night motion-safe:transition-opacity disabled:opacity-40",
+          "tap-press grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent text-on motion-safe:transition-opacity disabled:opacity-40",
           blocked && !playing && "disabled:opacity-25",
         )}
       >

@@ -160,7 +160,7 @@ export function DayEnd({ className, plain = false }: { className?: string; plain
               type="button"
               data-day-done=""
               onClick={done}
-              className="tap-press mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-pill bg-paper px-6 font-sans text-[15px] font-semibold text-night sm:w-auto sm:min-w-[280px]"
+              className="tap-press ui-full mt-3 w-full sm:w-auto sm:min-w-[280px]"
             >
               {t("onboard.week.done")}
             </button>

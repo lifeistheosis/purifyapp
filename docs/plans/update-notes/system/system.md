@@ -135,13 +135,16 @@ Flat: a piece is seen by its ground. Nothing has a gradient, a glow or an inner 
 | Tile | Wide: 11 to 5, corner 22, the name 22 and a line of 15 inside, on its picture's foot. Small: corner 14, its name on a strip of `card` | `DoorTiles`, `.set-mode`, the prayers' tiles |
 | The first week's card (his Yes, January 1) | On `card`, its second line `quiet`, its seven marks `line` and `accent`. Its drawing melts into the card in the look's colors | |
 | Full button | `accent`, `on`, 52 high, 17 / 600, corner 14. One on a screen | 39 kinds of button |
-| Quiet button | `fill`, `ink`, 44 high, 15 / 600, corner 14 | |
+| Quiet button | `fill`, `ink`, 44 high, 15 / 600, corner 14. In the accent (`ui-on`) it is the one action of a card, a row or a bar, where a full button is too much. Small (`ui-small`), 36 to the eye and 44 to the finger, it stands in a line of words. What takes away for good says so in `red` | |
 | Icon button | 44 to the finger, the icon 22 to 24, no plate. Over a picture, a plate of black at 0.5 | 13 kinds |
 | Choice | A track of `fill`, 44 high, corner 14; the chosen part is the accent | 18 kinds of switch, choice and tabs |
 | Chip | 36 high to the eye, 44 to the finger, round, `fill`. Only to filter what is on the screen | |
 | Switch, slider, check | On: the accent, with an `on` knob. Off: `fill`, with a quiet knob | |
 | Field | `fill`, 52 high, corner 14. In use: a fine quiet edge and the caret, no ring | 7 kinds |
-| Sheet | Corner 28, on the scrim. No blur. **In Dark, True black and Candlelight it stands on `page`, with a fine `line` along its top edge** (his word, January 1: "I kinda liked the darker contrast"). In every other look it stands on `card`. Its rows are a group on the sheet itself, not pills and not a card | `components/ui/Sheet.tsx`, and 31 by hand |
+| Sheet | Corner 28, on the scrim. No blur. **In Dark, True black and Candlelight it stands on `page`, with a fine `line` along its top edge** (his word, January 1: "I kinda liked the darker contrast"). In every other look it stands on `card`. Its rows are a group on the sheet itself, not pills and not a card. What it stands on is a value of the look (`--sheet-on`, `--sheet-edge`, written by `scripts/looks-css.mjs`) | `components/ui/Sheet.tsx`, and 31 by hand |
+| Handle | 36 by 4, round, `line`: the one mark that a sheet is pulled | 12 by hand |
+| Window | What floats in the middle of a wide screen, or under the button that opens it: as a sheet, corner 28 (22 for a panel under its button), a fine `line` all round, and the one shadow | 9 by hand |
+| List of things to do | Under its button: `card`, corner 14, a fine `line`, the one shadow, rows of 44 in 15 | 6 by hand |
 
 **What the pages still to come need from them.** The story is drawn, the rest is not yet.
 

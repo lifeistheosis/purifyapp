@@ -404,12 +404,9 @@ export function SaveOfflineRow({ src, onLeave, className }: { src: string | null
   const { offline, job, save } = useSaveBook(src);
   const chant = useSaveChant(src);
   if (!offline && !chant.chant) return null;
-  const row = cn(
-    "flex min-h-12 w-full items-center gap-3 rounded-pill border border-paper/15 bg-paper/[0.04] px-3.5 text-start font-sans text-detail font-medium text-paper/85",
-    className,
-  );
+  const row = cn("ui-row w-full text-start", className);
   const mark = (
-    <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0">
+    <svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden className="shrink-0">
       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
       <path d="M7 10l5 5 5-5" />
       <path d="M12 15V3" />
@@ -423,7 +420,7 @@ export function SaveOfflineRow({ src, onLeave, className }: { src: string | null
       return (
         <div role="status" className={row}>
           {mark}
-          <span className="min-w-0 flex-1 truncate">{t("player.offline.savingOne", { book: c.name })}</span>
+          <span className="ui-words">{t("player.offline.savingOne", { book: c.name })}</span>
         </div>
       );
     }
@@ -431,14 +428,14 @@ export function SaveOfflineRow({ src, onLeave, className }: { src: string | null
       return (
         <div className={row}>
           {mark}
-          <span className="min-w-0 flex-1 truncate">{t("player.offline.saved", { book: c.name })}</span>
+          <span className="ui-words">{t("player.offline.saved", { book: c.name })}</span>
           <button
             type="button"
             onClick={() => {
               setOpen(null);
               void removeChant(c.ref);
             }}
-            className="tap-press hit-44 shrink-0 font-semibold text-paper hover:underline"
+            className="tap-press hit-44 shrink-0 text-ui font-semibold"
           >
             {t("player.offline.remove")}
           </button>
@@ -452,11 +449,11 @@ export function SaveOfflineRow({ src, onLeave, className }: { src: string | null
           onLeave();
           void chant.save();
         }}
-        className={cn(row, "hover:border-paper/30 hover:bg-paper/10")}
+        className={row}
       >
         {mark}
-        <span className="min-w-0 truncate">{t("player.offline.save", { book: c.name })}</span>
-        <span data-save-size="" className="ms-auto shrink-0 tabular-nums text-paper/60">
+        <span className="ui-words">{t("player.offline.save", { book: c.name })}</span>
+        <span data-save-size="" className="shrink-0 text-ui tabular-nums text-quiet">
           {c.size}
         </span>
       </button>
@@ -470,9 +467,9 @@ export function SaveOfflineRow({ src, onLeave, className }: { src: string | null
     return (
       <div role="status" className={row}>
         {mark}
-        <span className="min-w-0 flex-1 truncate">{jobText(t, job)}</span>
+        <span className="ui-words">{jobText(t, job)}</span>
         {job.waiting === "wifi" ? (
-          <button type="button" onClick={() => void saveOverMobileData()} className="tap-press hit-44 shrink-0 font-semibold text-paper hover:underline">
+          <button type="button" onClick={() => void saveOverMobileData()} className="tap-press hit-44 shrink-0 text-ui font-semibold">
             {t("player.offline.useData")}
           </button>
         ) : null}
@@ -484,14 +481,14 @@ export function SaveOfflineRow({ src, onLeave, className }: { src: string | null
     return (
       <div className={row}>
         {mark}
-        <span className="min-w-0 flex-1 truncate">{t("player.offline.saved", { book: name })}</span>
+        <span className="ui-words">{t("player.offline.saved", { book: name })}</span>
         <button
           type="button"
           onClick={() => {
             setOpen(null);
             void removeBook(book);
           }}
-          className="tap-press hit-44 shrink-0 font-semibold text-paper hover:underline"
+          className="tap-press hit-44 shrink-0 text-ui font-semibold"
         >
           {t("player.offline.remove")}
         </button>
@@ -506,11 +503,11 @@ export function SaveOfflineRow({ src, onLeave, className }: { src: string | null
         onLeave();
         void save();
       }}
-      className={cn(row, "hover:border-paper/30 hover:bg-paper/10")}
+      className={row}
     >
       {mark}
-      <span className="min-w-0 truncate">{t("player.offline.save", { book: name })}</span>
-      <span data-save-size="" className="ms-auto shrink-0 tabular-nums text-paper/60">
+      <span className="ui-words">{t("player.offline.save", { book: name })}</span>
+      <span data-save-size="" className="shrink-0 text-ui tabular-nums text-quiet">
         {offline.size}
       </span>
     </button>

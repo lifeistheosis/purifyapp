@@ -146,7 +146,6 @@ function Backdrop({ src, focus }: { src: string; focus: string }) {
           style={{ objectPosition: focus }}
         />
       </picture>
-      <div className="absolute inset-0 bg-[radial-gradient(90%_60%_at_50%_0%,rgb(255_255_255/0.14),rgb(255_255_255/0)_70%)]" />
     </div>
   );
 }

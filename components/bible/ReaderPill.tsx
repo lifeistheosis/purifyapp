@@ -32,7 +32,7 @@ export function readerPillClass({ pressed = false, chevron = false }: { pressed?
     // The chevron's drawing sits inside its box, so it reaches into the
     // padding and the two ends of the control look the same.
     chevron && "pe-2.5",
-    pressed ? "bg-paper text-night hover:bg-paper/90" : "text-paper/85 hover:bg-paper/[0.08] hover:text-paper",
+    pressed ? "bg-accent text-on" : "text-paper/85 hover:bg-paper/[0.08] hover:text-paper",
   );
 }
 

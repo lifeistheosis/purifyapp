@@ -75,7 +75,7 @@ export function PlanFinish({
       <button
         type="button"
         onClick={onBack}
-        className="tap-press mt-8 inline-flex h-12 items-center rounded-pill border border-paper/25 px-6 font-sans text-ui font-semibold text-paper hover:border-paper/50"
+        className="ui-quiet mt-8"
       >
         {t("plans.finish.back")}
       </button>

@@ -46,12 +46,12 @@ export async function HymnsSection({ slug }: { slug: string }) {
           <Link
             href={`/prayers/akathists/${akathist.slug}`}
             prefetch={false}
-            className="ui-card press-card mt-2 flex min-h-11 items-center gap-3 px-5 py-4"
+            className="ui-card ui-row press-card mt-2"
           >
             <span className="min-w-0 flex-1 font-heading font-semibold text-title-sm leading-tight text-paper">
               <T k={akathistTitleKey(akathist.slug)} />
             </span>
-            <ChevronRight size={18} className="shrink-0 text-paper/45 rtl:-scale-x-100" />
+            <ChevronRight size={18} className="shrink-0 text-quiet rtl:-scale-x-100" />
           </Link>
         </article>
       ) : null}

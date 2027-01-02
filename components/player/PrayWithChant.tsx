@@ -256,7 +256,7 @@ export function ChantPicker({
         type="button"
         onClick={playChosen}
         disabled={!selected}
-        className="tap-press mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-pill bg-paper font-sans text-ui font-semibold text-night disabled:opacity-40"
+        className="ui-full mt-5 flex w-full"
       >
         <Note size={18} />
         {t("chant.play")}
@@ -270,21 +270,7 @@ export function ChantPicker({
         className="mt-3 flex min-h-11 w-full items-center justify-between gap-3 text-start"
       >
         <span className="font-sans text-detail text-paper/75">{t("chant.askBefore")}</span>
-        <span
-          aria-hidden
-          className={cn("relative h-6 w-10 shrink-0 rounded-full motion-safe:transition-colors", ask ? "bg-paper" : "bg-paper/20")}
-        >
-          {/* The knob from the start of its track, and it moves toward the end:
-              in Arabic and Urdu the track's start is its right (the gate's third
-              run, 2026-11-11, found it placed by physical sides, out of its
-              track there). */}
-          <span
-            className={cn(
-              "absolute start-0 top-0.5 h-5 w-5 rounded-full motion-safe:transition-transform",
-              ask ? "translate-x-[18px] bg-night rtl:-translate-x-[18px]" : "translate-x-0.5 bg-paper/80 rtl:-translate-x-0.5",
-            )}
-          />
-        </span>
+        <span aria-hidden data-on={ask || undefined} className="ui-switch shrink-0" />
       </button>
 
       {/* The ambience and its bells, beside the chants (build 102 note 6). It opens
@@ -298,19 +284,19 @@ export function ChantPicker({
           close();
           ambience.open();
         }}
-        className="tap-press mt-3 flex min-h-11 w-full items-center gap-3 rounded-[16px] border border-paper/10 bg-paper/[0.02] p-2.5 text-start"
+        className="ui-row mt-3"
       >
         <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] bg-paper/[0.06] text-paper">
           <Sound size={20} />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block font-sans text-ui font-semibold leading-snug text-paper">{t("ambience.title")}</span>
-          <span className="mt-0.5 block font-sans text-caption leading-snug text-paper/55 break-words">
+          <span className="block font-sans text-body font-semibold leading-[1.3] text-paper">{t("ambience.title")}</span>
+          <span className="mt-0.5 block font-sans text-ui leading-[1.35] text-quiet break-words">
             {t("ambience.peal")} · {t("ambience.bell")} · {t("ambience.rain")}
           </span>
         </span>
         {ambience.lockPlace ? <PlusLock size={12} className={cn("shrink-0", ambience.locked ? "opacity-70" : "opacity-0")} /> : null}
-        <ChevronRight size={15} className="shrink-0 text-paper/50 rtl:-scale-x-100" />
+        <ChevronRight size={15} className="shrink-0 text-quiet rtl:-scale-x-100" />
       </button>
     </Sheet>
   );
@@ -397,7 +383,7 @@ export function AskCard({ onChoose, onDismiss }: { onChoose: () => void; onDismi
           move(0);
         }}
         className={cn(
-          "mx-auto flex max-w-md touch-none flex-wrap items-center gap-2.5 rounded-[18px] bg-night-soft p-3 shadow-float ring-1 ring-inset ring-paper/10",
+          "mx-auto flex max-w-md touch-none flex-wrap items-center gap-2.5 rounded-[18px] bg-card p-3 shadow-float ring-1 ring-inset ring-line",
           // Faded, not unmounted, as the tab bar is; and no taps while it is.
           covered ? "pointer-events-none" : "pointer-events-auto",
           "transition-[transform,translate,scale,opacity] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] [:where([data-motion=reduce])_&]:transition-none",
@@ -423,7 +409,7 @@ export function AskCard({ onChoose, onDismiss }: { onChoose: () => void; onDismi
           <button
             type="button"
             onClick={onChoose}
-            className="tap-press h-11 shrink-0 rounded-pill bg-paper px-4 font-sans text-caption font-semibold text-night"
+            className="ui-quiet ui-on shrink-0"
           >
             {t("chant.ask.choose")}
           </button>

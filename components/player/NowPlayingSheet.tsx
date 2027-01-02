@@ -425,7 +425,7 @@ export function NowPlayingSheet() {
         aria-label={t("common.close")}
         onClick={closeNowPlaying}
         className={cn(
-          "absolute inset-0 hidden bg-night/60 transition-opacity duration-300 md:block",
+          "absolute inset-0 hidden bg-[var(--scrim)] transition-opacity duration-300 md:block",
           up ? "opacity-100" : "opacity-0",
         )}
       />

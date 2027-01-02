@@ -85,7 +85,7 @@ function Tick({ on }: { on: boolean }) {
     <span
       aria-hidden
       className={`inline-flex size-6 shrink-0 items-center justify-center rounded-full ring-1 ring-inset transition-colors ${
-        on ? "bg-premium text-night ring-premium" : "ring-paper/25"
+        on ? "bg-accent text-on ring-accent" : "ring-quiet"
       }`}
     >
       {on ? (
@@ -138,7 +138,7 @@ function Row({
 }
 
 const FIELD =
-  "w-full rounded-pill border border-paper/20 bg-paper/[0.04] px-4 py-3 font-sans text-ui text-paper transition-colors placeholder:text-paper/55 focus:border-paper/55 focus:outline-none";
+  "ui-field";
 
 function SearchField({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {
   return (

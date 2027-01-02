@@ -68,7 +68,7 @@ export function PostCampaignPick({ picked, onPick }: { picked: PublicCampaign | 
         onClick={choose}
         aria-expanded={open}
         aria-controls="compose-campaigns"
-        className="set-link rule-way flex w-full items-center gap-3 text-start"
+        className="ui-row rule-way"
       >
         <span aria-hidden className="set-plate rule-way-plate">
           <Plus size={18} />
@@ -98,7 +98,7 @@ export function PostCampaignPick({ picked, onPick }: { picked: PublicCampaign | 
                       onPick(c);
                       setOpen(false);
                     }}
-                    className="set-link rule-way flex w-full items-center gap-3 text-start"
+                    className="ui-row rule-way"
                   >
                     {icon ? <WayPicture src={icon.src} focus="50% 22%" /> : null}
                     <span className="min-w-0 flex-1">

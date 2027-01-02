@@ -115,16 +115,8 @@ function ToggleRow({
         aria-label={label}
         disabled={disabled}
         onClick={() => onChange(!on)}
-        className={`hit-44 relative h-6 w-11 shrink-0 rounded-full motion-safe:transition-colors disabled:opacity-40 ${
-          on ? "bg-paper" : "bg-paper/20"
-        }`}
-      >
-        <span
-          className={`absolute top-0.5 h-5 w-5 rounded-full bg-night motion-safe:transition-[left,right] ${
-            on ? "start-[1.375rem]" : "start-0.5"
-          }`}
-        />
-      </button>
+        className="ui-switch"
+      />
     </div>
   );
 }

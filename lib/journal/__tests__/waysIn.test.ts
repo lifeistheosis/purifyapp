@@ -91,7 +91,7 @@ describe("on You: two rows, always there (build 93 note 9)", () => {
 
   it("a row draws its mark between its words and its arrow", () => {
     const rowsFile = code("components/you/YouRows.tsx");
-    expect(rowsFile).toMatch(/<\/div>\s*\{it\.mark \?\? null\}\s*<span aria-hidden className="shrink-0 text-paper\/30">/);
+    expect(rowsFile).toMatch(/\{it\.mark \?\? null\}\s*<ChevronRight size=\{16\} aria-hidden className="rtl:-scale-x-100" \/>/);
   });
 });
 

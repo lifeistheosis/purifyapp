@@ -152,7 +152,7 @@ export function ModerationClient() {
             type="button"
             // Asked again behind the card: no waiting rows in its place (Updates 93).
             onClick={() => void retry()}
-            className="mt-3 inline-flex min-h-11 items-center rounded-pill bg-paper px-5 py-2 font-sans text-ui font-semibold text-night"
+            className="ui-quiet ui-on mt-3"
           >
             {t("community.tryAgain")}
           </button>
@@ -164,7 +164,7 @@ export function ModerationClient() {
             {t("mod.subtitle", { name: queue.me.name })}
           </p>
 
-          <div role="tablist" aria-label={t("mod.title")} className="mt-6 inline-flex gap-1 rounded-pill border border-paper/12 bg-paper/[0.03] p-1">
+          <div role="tablist" aria-label={t("mod.title")} className="ui-choice mt-6 w-fit max-w-full">
             {(
               [
                 ["waiting", t("mod.tabWaiting", { count: queue.holds.length + queue.reports.length + campaignsWaitingCount(queue.campaigns) })],
@@ -177,11 +177,7 @@ export function ModerationClient() {
                 role="tab"
                 aria-selected={tab === id}
                 onClick={() => setTab(id)}
-                className={cn(
-                  // 32px drawn, inside the switch's own pill; 44 to the touch (.hit-44), the two side by side.
-                  "hit-44 rounded-pill px-4 py-1.5 font-sans text-detail font-semibold transition-colors",
-                  tab === id ? "bg-paper text-night" : "text-paper/65 hover:text-paper",
-                )}
+                className="px-4"
               >
                 {label}
               </button>
@@ -251,7 +247,7 @@ export function ModerationClient() {
                 setReasoning(null);
                 if (r && code) void act(r.action, r.id, code);
               }}
-              className="inline-flex min-h-11 items-center rounded-pill border border-crimson/50 px-5 font-sans text-detail font-semibold text-crimson-soft transition-colors hover:border-crimson disabled:opacity-50"
+              className="ui-quiet text-red"
             >
               {t("mod.remove")}
             </button>
@@ -266,7 +262,7 @@ function Gate({ text, href, cta }: { text: string; href: string; cta: string }) 
   return (
     <div className="ui-card mt-6 text-center">
       <p className="font-sans text-ui text-paper/75">{text}</p>
-      <Link href={href} className="mt-3 inline-flex min-h-11 items-center rounded-pill bg-paper px-5 py-2 font-sans text-ui font-semibold text-night">
+      <Link href={href} className="ui-quiet ui-on mt-3">
         {cta}
       </Link>
     </div>
@@ -311,12 +307,9 @@ function ActionButton({
       onClick={onClick}
       disabled={busy}
       className={cn(
-        "inline-flex min-h-11 items-center rounded-pill px-4 font-sans text-detail font-semibold transition-colors disabled:opacity-50",
-        primary
-          ? "bg-paper text-night hover:bg-paper/90"
-          : danger
-            ? "border border-crimson/50 text-crimson-soft hover:border-crimson"
-            : "border border-paper/20 text-paper/85 hover:border-paper/40",
+        "ui-quiet",
+        primary && "ui-on",
+        danger && "text-red",
       )}
     >
       {label}

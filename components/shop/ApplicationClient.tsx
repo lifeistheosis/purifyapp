@@ -109,7 +109,7 @@ export function ApplicationClient() {
           </p>
           <Link
             href="/shop/sell"
-            className="tap-press mt-5 inline-flex min-h-[44px] items-center rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night"
+            className="ui-quiet ui-on mt-5"
           >
             {t("shop.startAnApplication")}
           </Link>
@@ -121,7 +121,7 @@ export function ApplicationClient() {
               <p className="font-heading font-semibold text-title text-paper">
                 {app.proposed_store_name}
               </p>
-              <span className="shrink-0 rounded-pill border border-paper/40 bg-paper/10 px-3 py-1 font-sans text-caption font-semibold text-paper">
+              <span className="shrink-0 rounded-pill bg-fill px-3 py-1 font-sans text-caption font-semibold text-paper">
                 {STATUS_COPY[app.status].label}
               </span>
             </div>

@@ -47,7 +47,7 @@ function classNear(src: string, mark: string): string {
 describe("a finger's 44px", () => {
   it("the export page's two downloads keep their own height on a phone", () => {
     const src = code("components/account/ExportLibrary.tsx");
-    const buttons = [...src.matchAll(/className="(tap-press inline-flex h-12 [^"]*)"/g)].map((m) => m[1]);
+    const buttons = [...src.matchAll(/className="(ui-(?:full|quiet) [^"]*)"/g)].map((m) => m[1]);
     expect(buttons).toHaveLength(2);
     // Shared down a column (flex-1 in flex-col) a button gave up its height: 22 and 24px.
     for (const cls of buttons) {
@@ -65,16 +65,16 @@ describe("a finger's 44px", () => {
     expect(control).toMatch(/return <Track value=\{value \?\? null\}/);
     expect(control).not.toMatch(/<button\b/);
     const track = code("components/settings/LitPanel.tsx");
-    expect(track.slice(track.indexOf("export function Track"))).toMatch(/role="radio"[\s\S]{0,160}className="hit-44"/);
+    expect(track.slice(track.indexOf("export function Track"))).toMatch(/className=\{cn\("ui-choice"[\s\S]{0,400}role="radio"/);
     // The helper they lean on is still the house's.
     expect(read("app/globals.css")).toMatch(/\.hit-44::after \{[^}]*min-width: 44px;[^}]*min-height: 44px;/);
   });
 
   it("Community: Sign in and the feed's Try again are 44px tall", () => {
     const src = code("components/community/CommunityClient.tsx");
-    expect(classNear(src, 'href="/signin?next=/community"')).toContain("min-h-11");
+    expect(classNear(src, 'href="/signin?next=/community"')).toContain("ui-quiet");
     // The feed's Try again counts its taps (1.9, offline: the line under it comes again at each).
-    expect(classNear(src, "onClick={retryFeed}")).toContain("min-h-11");
+    expect(classNear(src, "onClick={retryFeed}")).toContain("ui-quiet");
   });
 
   it("Community: the small ways in a post reach 44px, each by the house's helper", () => {
@@ -148,9 +148,9 @@ describe("words a reader can read", () => {
 
   it("the chant's closed tabs are the quiet, in every look", () => {
     const css = read("app/globals.css");
-    const door = css.slice(css.indexOf("\n.chant-doors > button {"));
-    expect(door.slice(0, door.indexOf("}"))).toContain("color: var(--quiet);");
-    expect(css).not.toMatch(/html\[data-[^{]*\.chant-doors > button \{[^}]*\bcolor:/);
+    // They are the one choice, whose parts are the quiet until one is chosen.
+    expect(read("app/pieces.css")).toMatch(/\.ui-choice > li > \* \{[^}]*color: var\(--quiet\);/);
+    expect(css).not.toMatch(/\.chant-doors > button \{[^}]*\bcolor:/);
   });
 });
 

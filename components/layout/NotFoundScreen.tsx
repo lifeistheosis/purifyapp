@@ -23,7 +23,7 @@ import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 // (the owner's word of 2026-10-16: no redirect, the usual not-found page),
 // and gold had left the app's UI. The arrows are drawn, not typed.
 const DOOR =
-  "inline-flex items-center justify-center gap-1.5 rounded-md border border-paper/15 bg-paper/[0.04] hover:border-paper/35 hover:bg-paper/[0.08] motion-safe:transition-colors px-5 py-4 font-sans text-ui font-medium text-paper";
+  "ui-quiet min-h-[52px] gap-1.5";
 
 export function NotFoundScreen() {
   const { t } = useTranslate();

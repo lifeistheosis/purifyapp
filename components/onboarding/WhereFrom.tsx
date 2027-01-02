@@ -98,8 +98,8 @@ export function WhereFrom({
             onClick={() => onChoose(b)}
             className={`ob-pill ob-rise inline-flex min-h-11 items-center rounded-pill border px-[17px] py-[11px] font-sans text-[14.5px] leading-tight ${
               answer === b
-                ? "border-paper bg-paper font-semibold text-night"
-                : "border-paper/20 bg-night/55 text-paper/90 backdrop-blur-[2px] hover:border-paper/40"
+                ? "border-accent bg-accent font-semibold text-on"
+                : "border-transparent bg-fill text-ink"
             }`}
             style={{ animationDelay: `${260 + i * 50}ms` }}
           >

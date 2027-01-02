@@ -20,8 +20,8 @@ import { describe, expect, it } from "vitest";
  * chapter's discussions too faint to read.
  */
 describe("the chapter's discussions on paper", () => {
-  it("a post's card has no well in any look: its border holds it", () => {
+  it("a post's card is a step of `fill` in the sheet, whose words the looks' own table holds", () => {
     const src = fs.readFileSync(path.join(process.cwd(), "components/bible/ChapterDiscussions.tsx"), "utf8");
-    expect(src).toContain('className="flex items-start gap-3 rounded-xl border border-paper/10 p-3 transition-colors hover:border-paper/25"');
+    expect(src).toContain('className="flex items-start gap-3 rounded-[14px] bg-fill p-3"');
   });
 });

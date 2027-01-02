@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { readingTime } from "@/components/reading/CoverRow";
 import { ArrivingImage } from "@/components/ui/ArrivingImage";
-import { cn } from "@/lib/cn";
 import { avifFor } from "@/lib/media/streamed";
 import { windowStyle, type CoverWindow } from "@/lib/reading/coverWindow";
 
@@ -42,10 +41,7 @@ export function DocumentsDoor({ href, books, minutes, fan }: { href: string; boo
     <Link
       href={href}
       data-council-door=""
-      className={cn(
-        "press-card relative mt-6 flex items-center gap-3 overflow-hidden rounded-[18px] border border-paper/10 py-3.5 ps-4 pe-3.5",
-        "bg-gradient-to-b from-paper/[0.07] to-paper/[0.03]",
-      )}
+      className={"ui-card press-card relative mt-6 flex items-center gap-3 overflow-hidden"}
     >
       <span className="block min-w-0 flex-1">
         <span className="block font-heading text-body font-semibold leading-tight text-paper">{t("study.councils.readDocuments")}</span>

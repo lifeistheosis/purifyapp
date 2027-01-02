@@ -49,7 +49,7 @@ export function WayRow({
       aria-haspopup={opensSheet ? "dialog" : undefined}
       aria-expanded={expanded}
       aria-controls={controls}
-      className="set-link rule-way flex w-full items-center gap-3 text-start"
+      className="ui-row rule-way"
       {...data}
     >
       {lead}

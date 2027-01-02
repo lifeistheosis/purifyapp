@@ -54,7 +54,7 @@ describe("the Saints page in three layers", () => {
 
   it("lists every saint as a row whose picture stands on the page's edge, windowed at the row's own height", () => {
     const row = read("components/saints/SaintRow.tsx");
-    expect(row).toContain('<ul data-saint-rows="" className="-mx-2 grid grid-cols-1 gap-x-6 gap-y-1 md:grid-cols-2 lg:grid-cols-3">');
+    expect(row).toContain('<ul data-saint-rows="" className="-mx-3 grid grid-cols-1 gap-y-1 md:grid-cols-2 lg:grid-cols-3">');
     expect(row).toContain('<li key={s.slug} className="cv-row">');
     // Every row measured 81px at eight widths from 320 to 1280 (app/globals.css, .cv-row).
     expect(read("app/globals.css")).toMatch(/\n\.cv-row \{\n contain-intrinsic-size: auto 81px;\n\}\n/);

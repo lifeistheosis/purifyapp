@@ -49,7 +49,7 @@ describe("what Plus adds is shown, never hidden", () => {
     expect(client).toContain('onSearchLocked={locked ? () => upgrade.open("journal") : undefined}');
     const lockedSearch = feed.slice(feed.indexOf('data-journal-search="locked"'), feed.indexOf("<SearchField"));
     expect(lockedSearch).toContain("<PlusMark");
-    expect(lockedSearch).toContain("h-[48px]");
+    expect(lockedSearch).toContain("h-[52px]");
     expect(lockedSearch).toContain('t("journal.search")');
   });
 

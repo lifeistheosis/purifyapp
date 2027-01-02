@@ -139,8 +139,9 @@ export function SpeakerBand({ eyebrow, name, words, who, cite, face, onShare, sh
         aria-haspopup="dialog"
         data-saint-share={shareMark === "data-saint-share" ? "" : undefined}
         data-saying-share={shareMark === "data-saying-share" ? "" : undefined}
+        data-over=""
         className={cn(
-          "tap-press hit-44 absolute z-[1] grid size-[30px] place-items-center rounded-full bg-night/55 text-paper",
+          "tap-press ui-icon hit-44 absolute z-[1] size-[30px]",
           side ? "bottom-2.5 right-2.5" : "end-2.5 top-2.5",
         )}
       >

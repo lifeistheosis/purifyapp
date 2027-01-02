@@ -341,7 +341,7 @@ function WallNameSheet({
             updateWallNames((list) => setWallPlaces(list, entry.id, chosen));
             onClose();
           }}
-          className="tap-press inline-flex min-h-11 items-center rounded-pill bg-paper px-5 font-sans text-detail font-semibold text-night disabled:opacity-40"
+          className="ui-quiet ui-on"
         >
           {t("common.save")}
         </button>
@@ -349,7 +349,7 @@ function WallNameSheet({
           type="button"
           data-wall-take-out
           onClick={() => onTakeOut(entry)}
-          className="tap-press inline-flex min-h-11 items-center rounded-pill px-5 font-sans text-detail font-semibold text-paper/85 ring-1 ring-inset ring-paper/25"
+          className="ui-quiet"
         >
           {t("community.wallTakeOut")}
         </button>

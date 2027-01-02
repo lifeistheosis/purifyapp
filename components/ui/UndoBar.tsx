@@ -94,7 +94,7 @@ export function UndoBar({
             data-undo-bar=""
             data-leaving={leaving ? "" : undefined}
             className={cn(
-              "flex items-center gap-3 rounded-[18px] bg-night-soft py-1.5 pe-1.5 ps-4 shadow-float ring-1 ring-inset ring-paper/10",
+              "flex items-center gap-3 rounded-[18px] bg-card py-1.5 pe-1.5 ps-4 shadow-float ring-1 ring-inset ring-line",
               leaving
                 ? "pointer-events-none motion-safe:animate-[undo-out_200ms_cubic-bezier(0.4,0,1,1)_forwards]"
                 : "pointer-events-auto motion-safe:animate-[undo-in_220ms_cubic-bezier(0.22,1,0.36,1)_40ms_backwards]",

@@ -55,8 +55,7 @@ import { todayKey } from "@/lib/rhythm/dayKey";
 const HOME = "/community#pray";
 
 /** The saint's row's pill (components/saints/BumpButton.tsx). */
-const PILL =
-  "tap-press inline-flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-pill px-4 font-sans text-ui font-semibold motion-safe:transition-colors";
+const PILL = "tap-press ui-quiet";
 
 /**
  * A campaign's own page (1.9), built as a saint's page is: its picture at
@@ -107,7 +106,7 @@ export function CampaignPage({ bar, plainBar }: { bar: ReactNode; plainBar: Reac
         {plainBar}
         <div className="mx-auto w-full max-w-[640px] px-5 py-16 text-center">
           <p className="font-heading font-semibold text-lede text-paper">{t(result?.state === "error" ? "shop.thisCampaignCouldNotBe" : "shop.thisCampaignCouldNotBeX")}</p>
-          <Link href={HOME} className="mt-6 inline-flex min-h-11 items-center rounded-pill border border-paper/25 px-5 font-sans text-detail font-semibold text-paper hover:border-paper/45">
+          <Link href={HOME} className="ui-quiet mt-6">
             {t("community.prayTogether")}
           </Link>
         </div>
@@ -486,7 +485,7 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
               {/* The three things a reader does with it, as its card under
                   Pray together has them (components/community/CampaignCard.tsx). */}
               <div className="saint-head-in mt-5 flex items-center gap-2" style={{ "--i": 3 } as CSSProperties}>
-                <a href="#campaign-prayer" onClick={pray} className={cn(PILL, "shrink-0 bg-paper text-night")}>
+                <a href="#campaign-prayer" onClick={pray} className={cn(PILL, "ui-on shrink-0")}>
                   <Lampada size={18} />
                   {t("streak.pray")}
                 </a>
@@ -495,14 +494,14 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
                     type="button"
                     aria-haspopup="dialog"
                     onClick={() => setSheet("join")}
-                    className={cn(PILL, "flex-1 border text-paper", added ? "border-paper/45" : "border-paper/25 hover:border-paper/50")}
+                    className={cn(PILL, "flex-1")}
                   >
                     {added ? <Check size={16} className="shrink-0" /> : <Plus size={16} className="shrink-0" />}
                     <span className="truncate">{added ? t("community.wallInMyPrayers") : t("community.wallAdd")}</span>
                   </button>
                 ) : againHref ? (
                   // Over, and its creator's own: a new one from the same parts (the notes, 2.2).
-                  <Link href={againHref} data-campaign-again="" className={cn(PILL, "flex-1 border border-paper/25 text-paper hover:border-paper/50")}>
+                  <Link href={againHref} data-campaign-again="" className={cn(PILL, "flex-1")}>
                     <Plus size={16} className="shrink-0" />
                     <span className="truncate">{t("campaigns.again")}</span>
                   </Link>
@@ -639,7 +638,7 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
             type="button"
             onClick={() => void end()}
             disabled={busy}
-            className="mt-5 inline-flex min-h-11 items-center rounded-pill bg-paper px-5 font-sans text-detail font-semibold text-night transition-colors hover:bg-paper/90 disabled:opacity-40"
+            className="ui-quiet ui-on mt-5"
           >
             {busy ? t("ui.working") : t("campaigns.end")}
           </button>

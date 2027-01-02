@@ -408,11 +408,11 @@ describe("a lesson's day", () => {
     expect(end).toContain(quiet);
     const days = end.slice(end.indexOf("{day ? ( <>"), end.indexOf(") : next ? ("));
     expect(days).toContain('<Link href={next ? `/prayers/learning/${next.id}` : "/prayers/personal"} data-lesson-on="" className={quiet}>');
-    expect(days).not.toContain("bg-paper");
+    expect(days).not.toMatch(/bg-paper|bg-accent|ui-full/);
     // The way back wears the same quiet look, for every reader.
     expect(end).toContain("<Link href={`/prayers/learning/${prev.id}`} className={quiet}>");
     // And for every other reader the lesson's one action is as it was.
-    expect(end.split("rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night").length - 1).toBe(2);
+    expect(end.split("ui-full").length - 1).toBe(2);
   });
 
   it("leaves Lesson read unsaid on that day, while the lesson is still marked read", () => {

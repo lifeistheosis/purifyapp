@@ -53,10 +53,8 @@ export function ShareWorkRow({ share, className, onShared }: { share: WorkShare;
 
   return (
     <button type="button" data-share-work="" onClick={() => void onTap()} className={className}>
-      <span className="inline-flex min-w-0 items-center gap-2">
-        {copied ? <Check size={16} className="shrink-0" /> : <Share size={16} className="shrink-0" />}
-        <span className="truncate">{copied ? t("common.linkCopied") : t("common.share")}</span>
-      </span>
+      {copied ? <Check size={22} /> : <Share size={22} />}
+      <span className="ui-words">{copied ? t("common.linkCopied") : t("common.share")}</span>
       <span aria-live="polite" className="sr-only">
         {copied ? t("common.linkCopied") : ""}
       </span>

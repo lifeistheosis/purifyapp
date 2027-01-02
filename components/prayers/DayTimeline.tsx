@@ -111,7 +111,7 @@ export function DayTimeline({
 }
 
 /** The lit prayer's Begin. */
-const BEGIN = "mt-1 inline-flex min-h-9 shrink-0 items-center gap-1 self-center rounded-pill bg-paper px-3.5 font-sans text-caption font-semibold text-night";
+const BEGIN = "ui-quiet ui-small ui-on mt-1 shrink-0 self-center";
 
 /** A row is one link. With a Begin of its own the two stand side by side, where they stood. */
 function Row({ begin, className, ...link }: ComponentProps<typeof Link> & { begin: ReactNode }) {
@@ -233,7 +233,7 @@ function Rows({
               {on ? (
                 PRAYER_SCREEN ? null : <span className={cn(BEGIN, compact && "lg:hidden")}>{beginWords}</span>
               ) : (
-                <ChevronRight size={16} className={cn("shrink-0 self-center text-paper/35 rtl:-scale-x-100", compact && "lg:hidden")} />
+                <ChevronRight size={16} className={cn("shrink-0 self-center text-quiet rtl:-scale-x-100", compact && "lg:hidden")} />
               )}
             </Row>
           </li>

@@ -44,7 +44,7 @@ export function CampaignRow({
 }) {
   const icon = getPrayerIcon(campaignPicture(forWhom, banner));
   return (
-    <Link href={campaignHref(id)} onClick={onOpen} data-campaign-row="" className="set-link rule-way flex w-full items-center gap-3 text-start">
+    <Link href={campaignHref(id)} onClick={onOpen} data-campaign-row="" className="ui-row rule-way">
       {icon ? <WayPicture src={icon.src} focus="50% 22%" /> : null}
       <span className="min-w-0 flex-1">
         <span dir="auto" className="set-label break-words">{title}</span>

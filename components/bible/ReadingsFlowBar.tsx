@@ -71,7 +71,7 @@ export function ReadingsFlowBar({ book, chapter }: { book: string; chapter: numb
   if (finished) {
     return (
       <Shell>
-        <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-paper text-night">
+        <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent text-on">
           <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
             <path d="M5 12.5l4.4 4.4L19 7.2" />
           </svg>
@@ -115,7 +115,7 @@ export function ReadingsFlowBar({ book, chapter }: { book: string; chapter: numb
             router.push(hrefOfPlace(on));
           }}
           data-reading-on=""
-          className="tap-press h-11 shrink-0 rounded-pill bg-paper px-4 font-sans text-caption font-semibold text-night"
+          className="ui-quiet ui-on shrink-0"
         >
           {t("readingsFlow.next", { what: `${books[on.book] ?? ""} ${on.chapter}`.trim() })}
         </button>
@@ -126,7 +126,7 @@ export function ReadingsFlowBar({ book, chapter }: { book: string; chapter: numb
             goToReading(flow.at + 1);
             router.push(hrefOf(next));
           }}
-          className="tap-press h-11 shrink-0 rounded-pill bg-paper px-4 font-sans text-caption font-semibold text-night"
+          className="ui-quiet ui-on shrink-0"
         >
           {t("readingsFlow.next", { what: kindName(next) })}
         </button>
@@ -142,7 +142,7 @@ export function ReadingsFlowBar({ book, chapter }: { book: string; chapter: numb
             softTick();
             setFinished(true);
           }}
-          className="tap-press h-11 shrink-0 rounded-pill bg-paper px-5 font-sans text-caption font-semibold text-night"
+          className="ui-quiet ui-on shrink-0"
         >
           {t("readingsFlow.done")}
         </button>

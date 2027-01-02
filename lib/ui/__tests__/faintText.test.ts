@@ -98,15 +98,6 @@ describe("the two voices", () => {
 });
 
 describe("the quiet, on the grounds that are none of a look's three", () => {
-  const plan = (() => {
-    const bg = /export function premiumCardBg[\s\S]*?\n\}/.exec(readFileSync(join(process.cwd(), "components/premium/PremiumUI.tsx"), "utf8"))?.[0] ?? "";
-    const head = Number(/strength === "full"\s*\?\s*"radial-gradient\([^"]*rgba\(255,255,255,(0?\.\d+)\)/.exec(bg)?.[1]);
-    const corner = Number(/radial-gradient\(115% 90% at 88% 8%, rgba\(255,255,255,(0?\.\d+)\)/.exec(bg)?.[1]);
-    expect(head > 0 && corner > 0).toBe(true);
-    return mix(WHITE, mix(WHITE, hex(/linear-gradient\(155deg, (#[0-9a-f]{6})/i.exec(bg)?.[1] ?? ""), corner), head);
-  })();
-  const sheet = /\.saint-web-card \{[^}]*linear-gradient\(180deg, color-mix\(in srgb, var\(--color-paper\) (\d+(?:\.\d+)?)%, var\(--color-night-soft\)\), color-mix\(in srgb, #000 (\d+(?:\.\d+)?)%, var\(--color-night-soft\)\)\)/.exec(CSS);
-  if (!sheet) throw new Error("no ground for the web saint's sheet");
 
   it.each(LOOKS)("%s: 4.5:1 or more on each of them", (_id, look) => {
     const [page, card, ink, quiet] = [look.page, look.card, look.ink, look.quiet].map(hex);
@@ -115,8 +106,6 @@ describe("the quiet, on the grounds that are none of a look's three", () => {
       "a 4 percent box on a card": mix(ink, card, 0.04),
       "a face with no picture, on the page": mix(ink, page, 0.06),
       "a face with no picture, on a card": mix(ink, card, 0.06),
-      "the web saint's sheet, at its top": mix(ink, card, Number(sheet[1]) / 100),
-      "the web saint's sheet, at its foot": mix([0, 0, 0], card, Number(sheet[2]) / 100),
       "a step of fill, in a card": hex(look.fill),
     };
     const short = Object.entries(grounds)
@@ -126,24 +115,23 @@ describe("the quiet, on the grounds that are none of a look's three", () => {
     expect(short).toEqual([]);
   });
 
-  it("a plan card is a dark island, and Dark's quiet holds 4.5:1 on its lit head", () => {
-    expect(readFileSync(join(process.cwd(), "components/premium/PlanCards.tsx"), "utf8")).toContain('"premium-plan-card dark-island relative flex');
-    expect(ratio(hex(roles.default.quiet), plan)).toBeGreaterThanOrEqual(4.5);
+  it("a plan card is a dark island, and Dark's quiet holds 4.5:1 on Dark's card; the web saint's card is the look's own", () => {
+    expect(readFileSync(join(process.cwd(), "components/premium/PlanCards.tsx"), "utf8")).toContain('"dark-island ui-card relative flex');
+    expect(ratio(hex(roles.default.quiet), hex(roles.default.card))).toBeGreaterThanOrEqual(4.5);
+    expect(CSS).toMatch(/\n\.saint-web-card \{[^}]*background: var\(--card\);/);
   });
 
   // A chooser lights the reader's own row (the Bible's translation, the patron, the language, the church). The accent at 15
   // percent, which it was, left the line under the name at 4.3 to 4.5:1 in six looks; it is the look's fill now.
   it("the row lit as the chosen one is the look's fill, on which the quiet is held", () => {
-    expect(PIECES).toMatch(/\.bg-gold\\\/15:where\([^{]*\) \{\s*background-color: var\(--fill\);/);
-    expect(readFileSync(join(process.cwd(), "components/bible/TranslationList.tsx"), "utf8")).toContain('? "border-gold/45 bg-gold/15"');
-    expect(readFileSync(join(process.cwd(), "components/bible/BibleRow.tsx"), "utf8")).toContain('current ? "border-gold/45 bg-gold/15"');
+        expect(readFileSync(join(process.cwd(), "components/bible/TranslationList.tsx"), "utf8")).toContain('isCurrent && "bg-fill"');
+    expect(readFileSync(join(process.cwd(), "components/bible/BibleRow.tsx"), "utf8")).toMatch(/current && "[^"]*\bbg-fill\b/);
   });
 });
 
-// Settings' quiet words: the hint under a section's title, the line under a row's name, what a chosen answer means, a
-// track's unchosen choices, the size preview's caption and verse numbers, the slider's two letters and the names not chosen.
+// Settings' quiet words: the hint under a section's title, the line under a row's name, what a chosen answer means, the size preview's caption and verse numbers, the slider's two letters and the names not chosen.
 describe("Settings' quiet words", () => {
-  it.each([".set-hint", ".set-desc", ".set-sub", ".set-track > :is(button, a)", ".set-well-ref", ".set-well .set-vn", ".set-slider-a1,\n.set-slider-a2", ".set-slider-names > span"])("%s is the quiet, in every look", (selector) => {
+  it.each([".set-hint", ".set-desc", ".set-sub", ".set-well-ref", ".set-well .set-vn", ".set-slider-a1,\n.set-slider-a2", ".set-slider-names > span"])("%s is the quiet, in every look", (selector) => {
     const at = CSS.indexOf(`\n${selector} {`);
     expect(at).toBeGreaterThan(0);
     expect(CSS.slice(at, CSS.indexOf("\n}", at))).toMatch(/\n\s*color: var\(--quiet\);/);

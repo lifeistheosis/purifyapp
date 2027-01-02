@@ -78,17 +78,17 @@ export function ParishFinderList() {
         <Link
           href="/start/first-liturgy"
           data-parish-guide=""
-          className="ui-card tap-press mt-7 flex max-w-[64ch] items-center gap-3 px-4 py-3.5"
+          className="ui-card ui-row mt-7 max-w-[64ch]"
         >
           <span className="min-w-0 flex-1">
-            <span className="block font-heading text-lede font-semibold leading-[25px] text-paper">
+            <span className="block font-heading text-body font-semibold leading-[25px] text-paper">
               <T k="onboard.day1.firstLiturgy.title" />
             </span>
-            <span className="mt-1 block font-sans text-ui leading-5 text-paper/70">
+            <span className="mt-1 block font-sans text-ui leading-5 text-quiet">
               <T k="onboard.day1.firstLiturgy.body" />
             </span>
           </span>
-          <ChevronRight size={18} className="shrink-0 text-paper/45 rtl:-scale-x-100" />
+          <ChevronRight size={18} className="shrink-0 text-quiet rtl:-scale-x-100" />
         </Link>
 
         {/* And for the one who goes already: a friend invited (2.1). */}
@@ -130,13 +130,13 @@ export function ParishFinderList() {
                           data-parish-finder=""
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="group flex items-center gap-4 py-4 transition-colors active:bg-paper/[0.04]"
+                          className="ui-row group"
                         >
                           <span className="min-w-0 flex-1">
-                            <span lang="en" dir="ltr" className="block font-heading text-body font-semibold leading-snug text-paper/90 transition-colors group-hover:text-paper rtl:text-right">
+                            <span lang="en" dir="ltr" className="block font-heading text-body font-semibold leading-[1.3] text-paper/90 transition-colors group-hover:text-paper rtl:text-right">
                               {f.name}
                             </span>
-                            <span lang="en" dir="ltr" className="mt-1 block font-sans text-caption leading-snug text-paper/65 rtl:text-right">
+                            <span lang="en" dir="ltr" className="mt-1 block font-sans text-ui leading-[1.35] text-quiet rtl:text-right">
                               {f.serves}
                             </span>
                           </span>

@@ -212,7 +212,7 @@ export function SignOfTheCrossFigure({ className }: { className?: string }) {
             <li key={n} className="flex items-start gap-2">
               <span
                 aria-hidden
-                className="mt-px inline-flex size-[18px] shrink-0 items-center justify-center rounded-full bg-paper text-[11px] font-semibold leading-none text-night tabular-nums"
+                className="mt-px inline-flex size-[18px] shrink-0 items-center justify-center rounded-full bg-accent text-[11px] font-semibold leading-none text-on tabular-nums"
               >
                 {n}
               </span>

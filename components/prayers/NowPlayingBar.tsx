@@ -404,7 +404,7 @@ function MiniPlayer({ card, pill, under = false }: { card: ReactNode; pill: Reac
 const COMING_MS = 320;
 
 /** The ground the card and the pill each stand on: solid, the palette's own panel, its shadow and fine edge. */
-const MINI_PLAYER_GROUND = "bg-night-soft shadow-float ring-1 ring-inset ring-paper/[0.06]";
+const MINI_PLAYER_GROUND = "bg-card shadow-float ring-1 ring-inset ring-line";
 
 /** Whether the keyboard's focus is on one of the player's own controls. */
 function keyboardOn(shell: HTMLElement | null): boolean {

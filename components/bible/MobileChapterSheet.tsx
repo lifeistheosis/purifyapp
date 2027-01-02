@@ -333,7 +333,7 @@ function BookRow({
                   className={cn(
                     "h-11 w-full rounded-xl font-sans text-ui font-semibold tabular-nums transition-colors motion-reduce:transition-none",
                     reading
-                      ? "bg-paper text-night"
+                      ? "bg-accent text-on"
                       : "bg-paper/[0.04] text-paper/80 ring-1 ring-inset ring-paper/[0.09] active:bg-paper/[0.16] active:text-paper",
                   )}
                 >
