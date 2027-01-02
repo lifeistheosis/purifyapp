@@ -160,12 +160,6 @@ function words([within]) {
       if (x1 - x0 < 2 || y1 - y0 < 2) continue;
       // Less than half a line left in sight is a line on its way out, not one being read.
       if (y1 - y0 < (r.bottom - r.top) * 0.5) continue;
-      // A preview window fades its page out at its own foot (the paywall's TryWindow), as the
-      // screen does under its bars: a line in that fade is on its way out on every palette, and
-      // the window's rounded corner there shows the sheet behind it, which is not the line's ground.
-      const win = el.closest("[data-plus-try-window]");
-      const winFade = win?.querySelector(":scope > span[class*='bg-gradient-to-b']")?.getBoundingClientRect();
-      if (winFade && y0 > winFade.top + winFade.height * 0.35) continue;
       // A word with a bar or a button standing over it is not on the screen
       // (the last lines under the reader's dock): nothing to read there.
       const top = document.elementFromPoint((x0 + x1) / 2, (y0 + y1) / 2);

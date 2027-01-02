@@ -38,7 +38,7 @@ free may say only what this list says.
 - **Ambience**
 - **Compare**
 - **Reading plans**
-- **Remember the verse**
+- **Learn by heart**
 - **Your Florilegium**
 - **Your reading, on every device**: highlights, notes, bookmarks, the journal, the Florilegium and the kept library; every file in lib/sync/ asks canSync
 - **Follow history year by year**

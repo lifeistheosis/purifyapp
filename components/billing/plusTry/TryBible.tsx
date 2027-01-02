@@ -40,22 +40,22 @@ export function JohnPage({ verses = TRY_VERSES }: { verses?: number }) {
   return (
     <article className="px-[18px] pb-16 pt-[18px]">
       <header className="text-center">
-        <h3 className="text-[30px] leading-[1.08] text-paper">
+        <h3 className="text-[30px] leading-[1.08] text-ink">
           {t("bible.books.john")}
           {/* 60, not 55: under the window's glow, Candlelight's grey at 55 was 4.48:1 here (measured on the export). */}
-          <span className="mt-0.5 block font-sans text-[13px] font-normal tracking-normal text-paper/60">
+          <span className="mt-0.5 block font-sans text-[13px] font-normal tracking-normal text-quiet">
             {t("bible.chapterN", { n: JOHN_1.chapter })}
           </span>
         </h3>
         {/* The short rule at the chapter's head. A look puts its own sign in its place (app/globals.css, [data-try-look]). */}
-        <span aria-hidden className="try-page-rule mx-auto mt-3 block h-px w-6 bg-paper/25" />
+        <span aria-hidden className="try-page-rule mx-auto mt-3 block h-px w-6 bg-line" />
       </header>
       {/* The app's own English text (data/bible/john/1.json), so it says so and runs left to right in every
           language, as Settings' small page does: in Arabic a line's full stop stood at its start. */}
-      <div lang="en" dir="ltr" className={cn("mt-2.5 space-y-2 text-[17px] leading-[1.6] text-paper/90", FONT_CLASSES[font])}>
+      <div lang="en" dir="ltr" className={cn("mt-2.5 space-y-2 text-[17px] leading-[1.6] text-ink", FONT_CLASSES[font])}>
         {JOHN_1.verses.slice(0, verses).map((v) => (
           <p key={v.n}>
-            <sup className="me-1.5 align-super font-sans text-eyebrow font-medium tracking-[0.05em] text-paper/55">{v.n}</sup>
+            <sup className="me-1.5 align-super font-sans text-eyebrow font-medium tracking-[0.05em] text-quiet">{v.n}</sup>
             {v.text}
           </p>
         ))}

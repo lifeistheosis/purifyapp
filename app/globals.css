@@ -6739,29 +6739,23 @@ html[data-reading-mode="parchment"] .set-focus-wash {
  transition: none;
 }
 
-/* ── Plus paywall entrance ────────────────────────────────────────────
-   The subscription screen plays the same calm cascade as first-run
-   onboarding: the cross settles with a soft overshoot (`paywall-mark-in`,
-   the light behind it blooming via `paywall-glow-in`), then the copy,
-   the included card, the plan rows, and the CTA rise in sequence
-   (`paywall-in`, staggered per element via inline animation-delay).
-   Reduced-motion users get the end state instantly. */
-@keyframes paywall-in {
- from { opacity: 0; transform: translateY(18px); }
- to { opacity: 1; transform: translateY(0); }
-}
-.paywall-in {
- animation: paywall-in 620ms var(--ease-house) both;
-}
+/* ── The page of Purify Plus ──────────────────────────────────────────
+   Drawn anew for the update notes' N72 from the one design's own pieces
+   (app/pieces.css). What stays here is what only this page does. Its old
+   entrance (each part rising in turn), the light behind its picture's words
+   and the glows round its choices went with that. */
+
 /* The plans held at the foot (.on-tab-bar) have a flat foot of their own. When the tab bar has gone and they have
-   come down in its place, their ground runs on to the screen's edge; no further, or the page would grow by it. */
+   come down in its place, their ground runs on to the screen's edge; no further, or the page would grow by it. Where a
+   screen is no whole number of its own dots high, its last line of them is the ground's own edge, which takes no room. */
 [data-plans-dock].on-tab-bar::after {
  content: "";
  position: absolute;
  inset-inline: 0;
  top: calc(100% - 1px);
  height: calc(var(--inset-bottom, 0px) + var(--now-playing-h) + 0.375rem + 1px);
- background: inherit;
+ background: var(--card);
+ box-shadow: 0 0 0 1px var(--card);
  opacity: 0;
  pointer-events: none;
  transition: opacity var(--reader-back-duration) var(--ease-house);
@@ -6775,22 +6769,58 @@ body[data-bars-screen][data-bars-away] [data-plans-dock].on-tab-bar::after {
  transition: none;
 }
 
-@keyframes paywall-glow-in {
- from { opacity: 0; }
- to { opacity: 1; }
+/* While a part opens out of its tile or folds back, the dock is shown as it is, over what moves: its plans step back by their
+   own movement (below), and under a still picture of them they were read twice. */
+[data-plans-dock] {
+ view-transition-class: plans-dock;
 }
-.paywall-glow-in {
- animation: paywall-glow-in 1100ms ease-out both;
+:root[data-in-page]::view-transition-old(*.plans-dock) {
+ display: none;
 }
-:where([data-motion="reduce"]) .paywall-in,
-:where([data-motion="reduce"]) .paywall-glow-in {
+:root[data-in-page]::view-transition-new(*.plans-dock) {
  animation: none;
- opacity: 1;
- transform: none;
 }
-/* The paywall's choices (1.8, the owner's R2): Yearly or Monthly, Plus or
-   Pro, and the Save badge riding on the year. The chosen one turns white with
-   a soft white glow, and the change eases in rather than snapping.
+
+/* The plans step back behind their button while the reader goes down through the parts of Plus, and on a phone while one is
+   being tried: on a page of the apps with the tab bar and under the same finger (lib/ui/followFinger.ts holds every movement
+   this turn starts), in a sheet and on the website by the same rule from their own scroll (`data-dock-away`). The button, the
+   price it commits to, that it renews, Restore, the terms and the privacy page stay. Only `translate` and `opacity` move, and
+   the page under it is not laid out again: the room they leave is the page's, to see and to touch. Not where the dock stands
+   at the page's end (large letters, a phone on its side), nor from a computer's width, where it is a card beside the parts,
+   nor while a keyboard is among the plans (`data-dock-keys`). components/billing/KeptPaywall.tsx, DockFrame. */
+@media (max-width: 1023.98px) and (min-height: 600.02px) {
+ [data-dock-held] [data-dock-plans]:not([data-said]):not([data-dock-keys]) {
+  translate: 0 calc(var(--plans-back, 0) * (100% - 1.375rem));
+  transition: translate var(--plans-turn, var(--reader-back-duration) var(--ease-house));
+ }
+ [data-dock-held] [data-dock-plans]:not([data-said]):not([data-dock-keys]) > * {
+  opacity: calc(1 - var(--plans-back, 0));
+  transition: opacity var(--plans-turn, var(--reader-back-duration) var(--ease-house));
+ }
+ body[data-bars-screen][data-bars-away] .on-tab-bar[data-dock-held],
+ [data-dock-held][data-dock-away] {
+  --plans-back: 1;
+  --plans-turn: var(--reader-away-duration) var(--reader-away-ease);
+  pointer-events: none;
+ }
+ [data-dock-held] :is([data-dock-pay], [data-dock-plans][data-said], [data-dock-plans][data-dock-keys]) {
+  pointer-events: auto;
+ }
+ :where([data-motion="reduce"]) [data-dock-held] [data-dock-plans]:not([data-said]):not([data-dock-keys]),
+ :where([data-motion="reduce"]) [data-dock-held] [data-dock-plans]:not([data-said]):not([data-dock-keys]) > * {
+  transition: none;
+ }
+}
+@media (max-width: 767.98px) and (min-height: 600.02px) {
+ [data-plus-trying] [data-dock-held] {
+  --plans-back: 1;
+  --plans-turn: var(--reader-away-duration) var(--reader-away-ease);
+  pointer-events: none;
+ }
+}
+
+/* The paywall's choices: a plan, Plus or Pro, a switch under a part being
+   tried. The chosen one's color eases in rather than snapping.
    components/billing/KeptPaywall.tsx and PlusPaywall.tsx. */
 .paywall-choice {
  transition:
@@ -6801,49 +6831,13 @@ body[data-bars-screen][data-bars-away] [data-plans-dock].on-tab-bar::after {
 :where([data-motion="reduce"]) .paywall-choice {
  transition: none;
 }
-/* The paywall's headline over its picture (1.8, R2): a soft white light on the
-   words and a shade under them, so they hold over the picture. On Light the
-   upgrade sheet follows the page, paper with ink words, where a shade is a
-   smudge: none there. The apps' screen is a dark island and keeps both. */
-.paywall-title {
- text-shadow: 0 0 24px rgb(255 255 255 / 0.22), 0 2px 12px rgb(0 0 0 / 0.55);
-}
-html[data-reading-mode="parchment"] .paywall-title:not(.dark-island *) {
- text-shadow: none;
-}
 /* Try each feature (r3-07, the owner's pick A, components/billing/PlusTry.tsx):
-   the feature's own screen in a window set into the Plus page, lit softly
-   from its top; the carved track its choices sit in; the chosen tile white
-   with a soft white glow; a sound's minute passing as a thin white line; and
-   the light that crosses between two devices in the sync preview. On Light
-   the window is a page a shade deeper, with no glow and no shade; with motion
-   turned down nothing moves, and the minute's line stands still. */
+   the feature's own screen in a window set into the Plus page, with the one
+   fine edge; a sound's minute passing as a thin line; and the light that
+   crosses between two devices in the sync preview. With motion turned down
+   nothing moves, and the minute's line stands still. */
 .plus-try-window {
- box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.11), 0 0 0 5px rgb(255 255 255 / 0.025);
-}
-.plus-try-glow {
- background: radial-gradient(closest-side, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0));
-}
-.plus-try-track {
- background: rgb(0 0 0 / 0.35);
- box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
-}
-.plus-try-tile-lit {
- box-shadow: 0 0 0 1px rgb(255 255 255 / 0.9);
-}
-html[data-reading-mode="parchment"] .plus-try-window:not(.dark-island *) {
- box-shadow: inset 0 0 0 1px rgb(43 35 23 / 0.14);
-}
-html[data-reading-mode="parchment"] .plus-try-glow:not(.dark-island *) {
- background: none;
- filter: none;
-}
-html[data-reading-mode="parchment"] .plus-try-track:not(.dark-island *) {
- background: rgb(43 35 23 / 0.06);
- box-shadow: inset 0 0 0 1px rgb(43 35 23 / 0.1);
-}
-html[data-reading-mode="parchment"] .plus-try-tile-lit:not(.dark-island *) {
- box-shadow: none;
+ box-shadow: inset 0 0 0 1px var(--line);
 }
 @keyframes plus-try-minute {
  from { transform: scaleX(0); }
@@ -6858,8 +6852,12 @@ html[data-reading-mode="parchment"] .plus-try-tile-lit:not(.dark-island *) {
  transform: scaleX(1);
 }
 /* The lock's own words, coming into the window once a sound's minute is up. */
+@keyframes plus-try-rest {
+ from { opacity: 0; }
+ to { opacity: 1; }
+}
 .plus-try-rest {
- animation: paywall-glow-in 700ms ease-out both;
+ animation: plus-try-rest 700ms ease-out both;
 }
 :where([data-motion="reduce"]) .plus-try-minute-fill,
 :where([data-motion="reduce"]) .plus-try-rest {
@@ -8522,6 +8520,23 @@ html[data-reading-mode="parchment"]:has(.tf) [data-appnav][data-bar-covers] {
 @keyframes in-page-rest-in {
  from { opacity: 0; }
  to { opacity: 1; }
+}
+/* A move that brings another page of words into the same place (MoveParts.rest; a part of Plus opening out of its tile, N72).
+   "through": what leaves is gone before what comes is read, as on a page switch, over the page's own ground. "quick", in a
+   sheet: the two pass into each other in the fast duration. The part that grows keeps its ground the whole way, its old words
+   passing into its new ones, so the eye has one thing to follow. */
+:root:is([data-in-page-rest="through"], [data-in-page-rest="quick"])::view-transition-old(*),
+:root:is([data-in-page-rest="through"], [data-in-page-rest="quick"])::view-transition-new(*) {
+ animation-duration: var(--duration-fast);
+}
+:root[data-in-page-rest="through"]::view-transition {
+ background: var(--in-page-ground);
+}
+:root[data-in-page-rest="through"]::view-transition-old(root) {
+ animation: in-page-rest-out var(--duration-instant) var(--ease-house) both;
+}
+:root[data-in-page-rest="through"]::view-transition-new(root) {
+ animation: in-page-rest-in var(--duration-fast) var(--ease-house) 60ms both;
 }
 /* A part that leaves (a card dismissed) folds away from its foot as what
    followed it glides up into its place, and a part that comes is let down
@@ -11283,9 +11298,6 @@ html[data-look="linen"] {
    reader's own screen. */
 [data-try-look="nightsky"] > .plus-try-window {
  background: var(--room);
-}
-[data-try-look="nightsky"] > .plus-try-window > .plus-try-glow {
- display: none;
 }
 /* The swatches under it: four across, whatever the phone's width. */
 .plus-try-modes {
