@@ -80,6 +80,26 @@ describe("the day of an end, once a charge has failed", () => {
   });
 });
 
+// The stories of it, in each store and in every order: lib/gifts/__tests__/daysWebhook.test.ts.
+describe("the day of a change of plan (audit F-79)", () => {
+  const day = (type: string, named: number, plus: number | null, pro: number | null, isPro: boolean) =>
+    dayOn({ plus_until: plus === null ? null : at(plus), plus_source: "google", pro_until: pro === null ? null : at(pro), updated_at: null }, { type, expiration_at_ms: NOW + named * DAY, event_timestamp_ms: NOW }, isPro, new Date(NOW));
+
+  it("names the plan they leave: it is no day where the row holds as late a one, or a later", () => {
+    for (const isPro of [false, true]) for (const held of [20, 365]) expect(day("PRODUCT_CHANGE", 20, held, held, isPro)).toBeNull();
+  });
+
+  it("and its day where the row has an earlier one of that plan, or none", () => {
+    expect(day("PRODUCT_CHANGE", 20, 12, 365, false)).toBe(NOW + 20 * DAY);
+    expect(day("PRODUCT_CHANGE", 20, 365, 12, true)).toBe(NOW + 20 * DAY);
+    for (const isPro of [false, true]) expect(day("PRODUCT_CHANGE", 20, null, null, isPro)).toBe(NOW + 20 * DAY);
+  });
+
+  it("no other word is asked what stands there: a plan must be able to become shorter", () => {
+    for (const type of ["RENEWAL", "INITIAL_PURCHASE", "CANCELLATION", "UNCANCELLATION", "SUBSCRIPTION_EXTENDED", "EXPIRATION"]) expect(day(type, 20, 365, 365, false), type).toBe(NOW + 20 * DAY);
+  });
+});
+
 describe("the columns an event about Pro leaves alone", () => {
   const held = (plus: number | null, source: string | null, pro: number | null): HeldPlans => ({ plus_until: plus === null ? null : at(plus), plus_source: source, pro_until: pro === null ? null : at(pro), updated_at: at(-9) });
   const pro = (days: number, source: string, row: HeldPlans) => proColumns({ until: at(days), source }, row, new Date(NOW));
@@ -241,6 +261,8 @@ beforeEach(() => {
   Object.assign(db, { row: null, trouble: "nothing", down: false, restless: false, asked: [] });
   door.length = 0;
   vi.spyOn(console, "error").mockImplementation(() => undefined);
+  // No word is kept here, so the gifts' rule cannot be asked. It says so each time, and leaves the row to these lines.
+  vi.spyOn(console, "warn").mockImplementation(() => undefined);
 });
 
 describe("two events of one member that cross", () => {

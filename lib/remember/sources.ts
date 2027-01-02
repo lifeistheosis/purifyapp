@@ -35,6 +35,20 @@ function place(c: FatherCite): QuotePlace {
   return out;
 }
 
+/** "The Council of Chalcedon" is "Council of Chalcedon", and "St John of Damascus" is "St. John of Damascus". */
+const asName = (s: string) => s.replace(/^the\s+/i, "").replace(/\bst\.?\s+/gi, "st ").trim().toLowerCase();
+
+/**
+ * Where a quote's words stand, under a heading that names whose they are: what the heading has said is not said again. St.
+ * John Cassian is named under Abba Moses' words, since they stand in his book, and not under his own.
+ */
+export function citeUnder(name: string, cite: QuotePlace): FatherCite {
+  const said = new Set([asName(name)]);
+  const [first = cite.work, second = "", third = ""] = [cite.author, cite.work, cite.place].filter((part) => part && !said.has(asName(part)) && said.add(asName(part)));
+  // The first of what is left stands in the author's place, so the line is set as every source line is: one part of it in ink.
+  return { kind: "father", ...cite, author: second ? first : "", work: second || first, place: third };
+}
+
 function offer(text: string, by: string, cite: QuotePlace): QuoteOffer | null {
   const words = text.trim();
   if (!words || words.length > QUOTE_MAX || !by.trim() || !cite.href || !cite.work) return null;

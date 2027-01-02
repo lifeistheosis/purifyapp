@@ -2347,7 +2347,7 @@ findings:
     area: billing
     severity: P1
     confidence: confirmed
-    status: confirmed
+    status: corrected-unverified
     status_notes: >-
       Live today, and wider than it was first told. Every word of a store
       carries its own last day, and the route writes that day over the row, so
@@ -2369,6 +2369,12 @@ findings:
       to the reader and to the admin. The fault is live until the first is up. A
       gift that a word takes after December 27, 2026, 15:00 UTC comes back by
       itself within the hour once it is.
+      2027-01-02: the first is on the branch, laid by hand over the mends of
+      F-75 and F-76, and it holds the mends of F-62, F-63, F-69, F-79 and the
+      first part of F-73. A failed card now counts to the last of the store's
+      days of grace, and the gift begins after them. The one line that the box
+      of today needed (a given Plus begins after a Pro that still runs) is in.
+      Not live. The second patch has yet to be laid over it anew.
     evidence: lib/billing/webhookGrant.ts and app/api/billing/revenuecat/route.ts (p_plus_until is the event's own day); docs/plans/v2.1/desktop/gift/check/a-paying-member.mjs, docs/plans/v2.1/desktop/gift/rehearse.mjs; docs/plans/v2.1/desktop/gift-days/built.md
     action: a checker of its own, then the owner's paste of what-the-stores-say.sql beside the plan, then his typed yes to the push. Until it is live do not give to a member who pays. Who has lost one already is for the owner alone to read (who-lost-one.sql beside the plan)
     safe_to_automate: false
@@ -2393,7 +2399,7 @@ findings:
       F-53's patch closes it without SQL: it finds the gift that was opened and
       never written, and writes its days within the hour.
     evidence: app/api/gifts/claim/route.ts (claim_gift, then upsert_entitlement); docs/plans/v2.1/desktop/gift-days/built.md
-    action: the mend lands with the gift's patch in round 2, and the rest of it with F-53's days-are-safe.patch
+    action: the mend lands with the gift's patch in round 2, and the rest of it with F-53's days-are-safe.patch, which is on the branch since 2027-01-02 and not live
     safe_to_automate: false
     review: owner
 
@@ -2581,7 +2587,7 @@ findings:
     area: billing
     severity: P2
     confidence: confirmed
-    status: confirmed
+    status: corrected-unverified
     status_notes: >-
       Found 2026-12-27 by the checker of F-58, number 2 of its older list. The
       webhook takes whatever comes last for the newest word. RevenueCat sends a
@@ -2605,9 +2611,12 @@ findings:
       2027-01-02: smaller by the mend of F-75, and not closed. The cancellation
       that comes with a failed card writes no day any more, and the failed card
       itself writes the day the store's grace ends. So a late one leaves them
-      with Plus to that day, where it took everything at once.
-    evidence: app/api/billing/revenuecat/route.ts (no event's own time is looked at before the write); docs/plans/v2.1/desktop/gift/check/breaking.mjs, part "moves"
-    action: built in F-53's patch (docs/plans/v2.1/desktop/gift-days/days-are-safe.patch), together with F-63. A late word says only what no newer word of the same plan has said, and what is owed is worked out from all of them, so a refund that came first keeps its day too. Its checker, then the owner's typed yes to the push
+      with Plus to that day, where it took everything at once. Closed on the
+      branch the same day, by F-53's patch: a card that failed and the payment
+      that mended it, and a purchase and its refund, in each store, in every
+      order, told late and told twice.
+    evidence: app/api/billing/revenuecat/route.ts (no event's own time is looked at before the write); docs/plans/v2.1/desktop/gift/check/breaking.mjs, part "moves"; lib/gifts/__tests__/daysWebhook.test.ts ("told in every order, late, and twice")
+    action: built in F-53's patch (docs/plans/v2.1/desktop/gift-days/days-are-safe.patch), together with F-63, and on the branch. A late word says only what no newer word of the same plan has said, and what is owed is worked out from all of them, so a refund that came first keeps its day too. Its checker, then the owner's typed yes to the push
     safe_to_automate: false
     review: owner
 
@@ -2616,15 +2625,15 @@ findings:
     area: billing
     severity: P3
     confidence: confirmed
-    status: confirmed
+    status: corrected-unverified
     status_notes: >-
       Found 2026-12-27 by the checker of F-58, number 3 of its older list. The
       same cause as F-62. We answer a renewal with an error, they turn renewal
       off, and then the renewal comes again and writes that renewal is on. Their
       plan's page says that it renews, which it does not, and the email that
       names its last day never goes. No money and no day is lost.
-    evidence: lib/billing/lifecycleEvents.ts (RENEWAL sets autoRenew whenever it comes); docs/plans/v2.1/desktop/gift/check/breaking.mjs, part "refused"
-    action: built with F-62, in F-53's patch, by the same comparison; the renewal's email about a last day goes as it should
+    evidence: lib/billing/lifecycleEvents.ts (RENEWAL sets autoRenew whenever it comes); docs/plans/v2.1/desktop/gift/check/breaking.mjs, part "refused"; lib/gifts/__tests__/daysWebhook.test.ts ("told in every order, late, and twice")
+    action: built with F-62, in F-53's patch, by the same comparison, and on the branch since 2027-01-02; the renewal's email about a last day goes as it should. Its checker, then the owner's typed yes to the push
     safe_to_automate: false
     review: owner
 
@@ -2756,7 +2765,7 @@ findings:
     area: billing
     severity: P2
     confidence: confirmed
-    status: confirmed
+    status: corrected-unverified
     status_notes: >-
       Found 2026-12-27 by the checker of F-60, live today. The row holds one day
       of Plus and one of Pro, and each event writes its own over it, whichever
@@ -2768,8 +2777,8 @@ findings:
       The mend of F-61 does not touch it.
       Cure without SQL, in the rule planned for F-53: each store's own newest
       word counts, and the longest plan stands.
-    evidence: lib/billing/webhookGrant.ts (grantColumns); docs/plans/v2.1/desktop/gift/check/plan-ends.mjs, parts "same" and "cross"
-    action: built in F-53's patch (docs/plans/v2.1/desktop/gift-days/days-are-safe.patch), by that cure. Its checker, then the owner's typed yes to the push
+    evidence: lib/billing/webhookGrant.ts (grantColumns); docs/plans/v2.1/desktop/gift/check/plan-ends.mjs, parts "same" and "cross"; lib/gifts/__tests__/daysWebhook.test.ts ("told in every order, late, and twice")
+    action: built in F-53's patch (docs/plans/v2.1/desktop/gift-days/days-are-safe.patch), by that cure, and on the branch since 2027-01-02. Two plans of one kind in one store are the same to it. Its checker, then the owner's typed yes to the push
     safe_to_automate: false
     review: owner
 
@@ -2860,8 +2869,11 @@ findings:
       change from Plus to Pro writes no day of Plus; what writes the Plus that
       is left after a Pro takes the failed card off; and the end of a Plus that
       we turned off ourselves is not asked about.
+      2027-01-02: (1) is closed on the branch by F-53's patch, for a change
+      between any two plans of one store, told in either order. (2) and (3) are
+      as they were.
     evidence: docs/plans/v2.1/desktop/pro-beside-plus/check.md, F-64, "Left, and small"; lib/billing/webhookGrant.ts (grantColumns); lib/premium/lifetimeBilling.server.ts (plusAfterPro, settleOnPro); lib/email/lifecyclePlan.ts (cancel_question, plus_ending)
-    action: one small patch with F-71 and F-72, after round 2
+    action: (1) goes up with F-53's patch. (2) and (3) in one small patch with F-71 and F-72
     safe_to_automate: false
     review: owner
 
@@ -2931,7 +2943,7 @@ findings:
       in which the words land does not matter. Such a day ahead is written as
       before. The three commits go together.
     evidence: app/api/billing/revenuecat/route.ts; lib/billing/webhookGrant.ts (lastDayOf, dayOn); lib/billing/__tests__/revenuecatRoute.test.ts ("keeps what they pay for through the store's days of grace"); lib/billing/__tests__/givenPro.test.ts ("a card that fails and is never mended"); lib/billing/__tests__/webhookGrant.test.ts ("the day a word gives"); docs/plans/v2.1/free-week/rehearsal.test.ts (troubleInTheWeek, troubleAtTheEnd, troubleAllAlong, neverMended, proNeverMended, changesInGrace, yearInGrace)
-    action: with the next push of the website, at his word. F-53's waiting patch (docs/plans/v2.1/desktop/gift-days/days-are-safe.patch) touches the same route and no longer applies to the branch by itself (lib/ops/maintenance.ts), so it is laid over this one by hand
+    action: with the next push of the website, at his word. F-53's patch (docs/plans/v2.1/desktop/gift-days/days-are-safe.patch) touches the same route. It is laid over this one on the branch, by hand, and goes up in a push of its own after it
     safe_to_automate: false
     review: owner
 
@@ -3003,6 +3015,38 @@ findings:
     review: owner
 
   - id: F-79
+    title: A month changed to a year at once goes back to the month, when the word of the change is told after the payment
+    area: billing
+    severity: P2
+    confidence: confirmed
+    status: corrected-unverified
+    status_notes: >-
+      Found 2027-01-02 by the checker of the website's next push. Live, older
+      than that push, and no failed card in it. Somebody with a month of Plus,
+      or of Pro, changes it at once for a year. Two words come of it, the
+      payment for the year and the change (PRODUCT_CHANGE), and RevenueCat's
+      papers do not say which is told first. The change names the last day of
+      the month they leave, which is still ahead. Told after the payment, it is
+      written over the year's. Once that month is over they have nothing, though
+      the year is paid for, until the next word of their plan, which can be a
+      year away. Of the family of F-62, F-69 and F-73 (1). The mend of F-75
+      closes the same crossing where the day was over when the word was said, and
+      leaves this one. How often it has happened is not known: nothing was read
+      in production.
+      Mended the same day in F-53's patch, on the branch, twice over. A change
+      of plan gives its day only where the row has an earlier one (dayOn), also
+      with the gifts' switch off. And the plan that has taken the place of
+      another counts as the same plan when an older word comes late (passedBy).
+      Proved in each store, in every order, told late and told twice, for Plus
+      and for Pro: a month to a year, the same by somebody whose card has failed,
+      and the other way about, a year to a month (in the App Store, where that
+      waits for the renewal, a year of Plus to a month of Pro). Not live.
+    evidence: lib/billing/webhookGrant.ts (dayOn); lib/gifts/days.ts (changedFor, passedBy); lib/gifts/__tests__/daysWebhook.test.ts ("told in every order, late, and twice"); lib/billing/__tests__/webhookGrant.test.ts ("the day of a change of plan")
+    action: goes up with F-53's patch (docs/plans/v2.1/desktop/gift-days/days-are-safe.patch), in the push of the website after the next one. A fresh checker, then the owner's typed yes to the push
+    safe_to_automate: false
+    review: owner
+
+  - id: F-80
     title: With no signal, the apps' page of Purify Plus tells a reader who is signed in to sign in
     area: billing
     severity: P3

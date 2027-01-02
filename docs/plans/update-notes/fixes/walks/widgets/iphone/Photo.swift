@@ -39,6 +39,8 @@ enum Photo {
         let shared = UserDefaults(suiteName: purifyAppGroup)!
         var said: [String] = ["letters: " + ["DMSans-Regular", "DMSans-SemiBold"].map { UIFont(name: $0, size: 12)?.fontName ?? "MISSING " + $0 }.joined(separator: ", ")]
         for shot in shots {
+            // Should the app stop on a face, the last name here is that face's (photo.sh).
+            try? (said + [shot.name + " ..."]).joined(separator: "\n").write(to: out.appendingPathComponent("so-far.txt"), atomically: true, encoding: .utf8)
             for key in ["calendarStyle", "labels", "streak", "prayed", "patron", "update", "remember", "look"] { shared.removeObject(forKey: key) }
             for (key, value) in shot.handed { shared.set(value, forKey: key) }
             let moment = Moment.at(Date(timeIntervalSince1970: shot.at))

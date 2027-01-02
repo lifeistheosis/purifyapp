@@ -1,0 +1,4 @@
+// bart.mjs: the top bar's title in a language with letters at L, near
+import { launch, his, TAG, sleep } from "../lib.mjs"; const b = await launch(); const a = await his(b, process.env.P_ ?? "/settings/reading-mode/", { w: 360, h: 640, letters: +(process.env.L ?? 1.5), wait: 1500, lang: process.env.LANG_ ?? "ar" });
+console.log(JSON.stringify(await a.page.evaluate(() => { const e = [...document.querySelectorAll("[data-tab-topbar] *, header *")].find((x) => x.children.length === 0 && x.textContent.trim().length > 3 && x.getClientRects().length); const o = []; for (let n = e; n && o.length < 4; n = n.parentElement) { const c = getComputedStyle(n), r = n.getBoundingClientRect(); o.push([n.tagName, n.className.toString().slice(0, 120), c.overflow, c.lineHeight, c.fontSize, +r.top.toFixed(1), +r.height.toFixed(1)]); } return o; })));
+await a.page.screenshot({ path: `/home/user/fx/pics/bart-${TAG}.png`, clip: { x: 60, y: 40, width: 300, height: 60 } }); await b.close();

@@ -175,7 +175,7 @@ export function PlusPaywall() {
         error,
       } = await supabase.auth.getUser();
       if (!user) {
-        // Not reached is not signed out: with no signal a reader signed in on this phone was told to sign in (F-79). The
+        // Not reached is not signed out: with no signal a reader signed in on this phone was told to sign in (F-80). The
         // website's page asks the session on the device, and never said it (WebPaywall.tsx).
         setPhase(isAuthRetryableFetchError(error) && readLocalSessionUser() ? "no-signal" : "signed-out");
         return;

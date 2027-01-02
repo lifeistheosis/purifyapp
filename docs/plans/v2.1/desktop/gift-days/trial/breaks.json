@@ -1,5 +1,5 @@
 {
- "what": "The mend of F-53 and what goes with it, both parts: a gift's day is used only on a day that nobody paid for. LIVES=60 before the command makes it quick; on the tree with part 1 alone the lines of part 2 are found no more, and are passed over.",
+ "what": "The mend of F-53 and what goes with it, both parts: a gift's day is used only on a day that nobody paid for. LIVES=60 before the command makes it quick. On the tree with part 1 alone the lines of part 2 are found no more, and are passed over, and so are those of part 1 alone on the whole one.",
  "files": {
   "rule": "lib/gifts/days.ts",
   "server": "lib/gifts/days.server.ts",
@@ -9,7 +9,9 @@
   "kept": "lib/billing/plusEvents.ts",
   "credit": "lib/premium/lifetimeServer.ts",
   "comp": "app/api/admin/subscriptions/comp/route.ts",
-  "opened": "lib/gifts/opened.ts"
+  "opened": "lib/gifts/opened.ts",
+  "day": "lib/billing/webhookGrant.ts",
+  "gift": "lib/gifts/grant.ts"
  },
  "tests": [
   "lib/gifts/__tests__/days.test.ts",
@@ -20,6 +22,8 @@
   "lib/billing/__tests__/plusEvents.test.ts",
   "lib/ops/__tests__/maintenance.test.ts",
   "lib/admin/__tests__/comp.test.ts",
+  "lib/gifts/__tests__/grant.test.ts",
+  "lib/billing/__tests__/webhookGrant.test.ts",
   "--bail=1"
  ],
  "breaks": [
@@ -134,8 +138,8 @@
   [
    "an end lasts to the day it names",
    "rule",
-   "const last = w.type === \"EXPIRATION\" ? Math.min(w.end, w.at) : w.end;",
-   "const last = w.end;"
+   "let last = w.type === \"EXPIRATION\" ? Math.min(w.end, w.at) : w.end;",
+   "let last = w.end;"
   ],
   [
    "a plan that came here is theirs from its own start",
@@ -200,7 +204,7 @@
   [
    "in the App Store the older plan runs on under the newer",
    "rule",
-   "p.end = Math.max(p.start, Math.min(p.end, next.start));",
+   "p.end = Math.max(p.start, Math.min(p.end, p.failedAt === null ? next.start : Math.max(next.start, next.told)));",
    ""
   ],
   [
@@ -416,20 +420,20 @@
   [
    "a newer word of another product counts",
    "rule",
-   "w.product !== null && w.product === word.product && ",
-   ""
+   "(ofThose.has(w.id) || (w.product !== null && w.product === word.product))",
+   "true"
   ],
   [
    "late, its day counts again",
    "rule",
-   "day: word.end !== null && stands !== null && word.end <= stands,",
+   "day: daySaid && earlier,",
    "day: false,"
   ],
   [
    "late, a later day is passed over",
    "rule",
-   "stands !== null && word.end <= stands,",
-   "stands !== null,"
+   "day: daySaid && earlier,",
+   "day: daySaid,"
   ],
   [
    "late, its renewal counts again",
@@ -446,7 +450,7 @@
   [
    "late, its period counts again",
    "rule",
-   "period: newer.some(",
+   "period: since.length > 0 || newer.some(",
    "period: false && newer.some("
   ],
   [
@@ -536,7 +540,7 @@
   [
    "a late purchase does not count",
    "server",
-   " || (passed.late && !passed.day);",
+   " || passed.asks;",
    ";"
   ],
   [
@@ -656,8 +660,8 @@
   [
    "a late word writes its day",
    "hook",
-   "passed.day ? () => ({}) : ",
-   ""
+   "if (lastDay === null || passed.day) return {};",
+   "if (lastDay === null) return {};"
   ],
   [
    "a word that was not kept is let go",
@@ -704,8 +708,8 @@
   [
    "a late end of Pro asks for the Plus",
    "hook",
-   "if (isPro && !forLife && !passed.day && (type",
-   "if (isPro && !forLife && (type"
+   "if (isPro && !forLife && lastDay !== null && !passed.day && (type",
+   "if (isPro && !forLife && lastDay !== null && (type"
   ],
   [
    "RevenueCat's day cuts a gift",
@@ -814,6 +818,120 @@
    "rule",
    "const proUntil = goesOn.some((p) => p.tier === \"pro\") ?",
    "const proUntil = goesOn.length > 0 ?"
+  ],
+  [
+   "a word that gives no day cuts the days of grace",
+   "rule",
+   "if (p && dayOf(w) === null) {",
+   "if (p && (false as boolean)) {"
+  ],
+  [
+   "the end that follows a failed card takes them back",
+   "rule",
+   "if (p && w.type === \"EXPIRATION\" && (p.failedAt !== null || w.reason === \"BILLING_ERROR\")) last = Math.min(w.at, Math.max(last, p.end));",
+   ""
+  ],
+  [
+   "a payment that is dated back takes them",
+   "rule",
+   "p.failedAt === null ? next.start : Math.max(next.start, next.told)",
+   "next.start"
+  ],
+  [
+   "a plan changed at once goes on beside the new one",
+   "rule",
+   "others.find((q) => began(q, changes, changes + MINUTE)) ?? ",
+   ""
+  ],
+  [
+   "a plan changed from its next payment on goes on",
+   "rule",
+   " ?? others.find((q) => q.tier === p.tier && began(q, p.failedAt ?? p.end, p.end + HOUR))",
+   ""
+  ],
+  [
+   "and where that payment was late",
+   "rule",
+   "began(q, p.failedAt ?? p.end, p.end + HOUR)",
+   "began(q, p.end, p.end + HOUR)"
+  ],
+  [
+   "a Pro bought meanwhile is taken for the change",
+   "rule",
+   "q.tier === p.tier && began(q, p.failedAt",
+   "began(q, p.failedAt"
+  ],
+  [
+   "a Pro bought an hour later is taken for the change",
+   "rule",
+   "began(q, changes, changes + MINUTE)",
+   "began(q, changes, changes + 2 * HOUR)"
+  ],
+  [
+   "a refund that ends the newest period too is passed over",
+   "rule",
+   "if (p.cutBy !== word.id) since.push(p);",
+   "since.push(p);"
+  ],
+  [
+   "a newer word without a day has said the day",
+   "rule",
+   "const daySaid = since.length > 0 || newer.some((w) => dayOf(w) !== null);",
+   "const daySaid = true;"
+  ],
+  [
+   "a purchase told after its refund is written",
+   "rule",
+   "asks: daySaid && !earlier,",
+   "asks: false,"
+  ],
+  [
+   "the plan that took its place has said nothing",
+   "rule",
+   "ofThose.has(w.id) || ",
+   ""
+  ],
+  [
+   "nor has the payment for it",
+   "rule",
+   "const daySaid = since.length > 0 || newer.some(",
+   "const daySaid = newer.some("
+  ],
+  [
+   "a change of plan is written without a look at the row",
+   "hook",
+   "type === \"EXPIRATION\" || type === \"PRODUCT_CHANGE\" || lastDay === null",
+   "type === \"EXPIRATION\" || lastDay === null"
+  ],
+  [
+   "a change that gives no day is taken for the box",
+   "hook",
+   "if (isPro && lastDay !== null && (type === \"INITIAL_PURCHASE\"",
+   "if (isPro && (type === \"INITIAL_PURCHASE\""
+  ],
+  [
+   "a change of plan writes the old day over the new",
+   "day",
+   "if (event.type === \"PRODUCT_CHANGE\") return named > stands ? named : null;",
+   ""
+  ],
+  [
+   "a change of plan never gives its day",
+   "day",
+   "return named > stands ? named : null;",
+   "return null;"
+  ],
+  [
+   "a failed card is kept with the day that was paid to",
+   "kept",
+   "type === \"BILLING_ISSUE\" ? lastDayOf(event as Parameters<typeof lastDayOf>[0]) : event.expiration_at_ms",
+   "event.expiration_at_ms"
+  ],
+  [
+   "a Plus gift begins under a Pro that runs",
+   "gift",
+   "latest(latest(nowMs, row?.plus_until), row?.pro_until)",
+   "latest(nowMs, row?.plus_until)"
   ]
  ]
 }
