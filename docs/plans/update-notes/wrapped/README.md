@@ -152,9 +152,27 @@ His words: "a one- time event, and it sticks to the user's account, so it doesn'
 5. The look of 2026, and how it is given. **Done.**
 6. The video, Save and Share. **Done.**
 7. Once by itself, and again from Settings. **Done.** In the users' Vault when that page is built.
-8. The checks: all the looks, the largest letters, Arabic, a narrow phone, a phone on its side, an old phone, motion off, a screen reader.
+8. The checks: all the looks, the largest letters, Arabic, a narrow phone, a phone on its side, an old phone, motion off, a screen reader. **Done,** each in the app's own build; what they showed is below.
 
 Each lands on the branch as soon as it is whole.
+
+## What the checks showed
+
+| Looked at | What it showed |
+|---|---|
+| All 21 languages, every line for every kind of reader, on twelve sizes of screen from 360 by 640 to a computer, and in the film | Every line stands whole, in no letters under 17. One is too long: all eight great feasts by name, on a phone of 360 by 640, in ten of the languages. Its foot goes out softly there, and a finger moves it |
+| Georgian, Nepali, Arabic | Each card was looked at. No word had to change |
+| The phone's letters at 1.3 and 1.5 | The head gives way first, and only then the larger letters. No word is cut |
+| A tablet, a computer, a phone on its side | The words are larger on a large screen, and stand beside the picture where the screen lies on its side |
+| All 23 looks | Each keeps its own ground, and the stones take its colors |
+| A processor six times slower than this one | Half of the frames take the page 2 thousandths of a second, 95 of 100 take under 8, the longest is 57. The next picture is laid in small steps while the one before it stands. A phone that is slow all the same gets fewer stones |
+| Motion off | Each scene stands still, and is whole |
+| The keys, and what a screen reader is told | Each scene is said once, in words. Every control has its name |
+| No connection | The story begins within three seconds, with Purify's own year |
+
+**After a line has changed** (his priest's word, a translation), this measures every one of them again, in every language: `APP_OUT=<the app's export> node docs/plans/update-notes/wrapped/measure.mjs`. About a minute and a half.
+
+**Only a phone in the hand can show** that the gallery has the film, that the phone's own sheet opens with it, and how the phone's own reader (TalkBack, VoiceOver) says it aloud.
 
 ## His words, line by line
 
@@ -164,7 +182,7 @@ Each lands on the branch as soon as it is whole.
 | "it drops July 1st" | **Done.** It opens by itself on July 1, 2027. One line in one file |
 | "I don't think it should be a local thing. I think it should be a website push" | **Another way.** The player and its words travel in the app, and it opens on the day by its date. So it works on every phone at once, and the year is put together on the phone, never on our side. What the website adds is what they gave others in Community, and the same pages for who reads there: both need his yes to a push before July |
 | "it sticks to the user's account, so it doesn't just replay every time they open the app" | **Done** |
-| "it gives them a badge, a first year badge" | **The scene is there, and the badge is on its way.** The chat of the profiles strikes it. Its line comes back into the scene the day it has landed |
+| "it gives them a badge, a first year badge" | **Done:** scene 2. It is the badge that stands on their profile, struck by the chat of the profiles |
 | "the animation should be insane, should be top tier", "cleanly, highly animated", "our own unique style" | **Done:** the stones |
 | "not only what they've done at Purify, but what we've done as Purify" | **Done:** scenes 2 to 12 are theirs, 13 to 16 are ours |
 | "how many times they prayed" | **Done:** scene 5 |

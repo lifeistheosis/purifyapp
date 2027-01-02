@@ -54,6 +54,7 @@ export function TopBarStreak() {
         aria-haspopup="dialog"
         aria-label={view.current > 0 ? tn("streak.count", view.current) : t("streak.title")}
         data-bar-streak={state}
+        data-bar-button=""
         className="tap-press inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-full px-1.5 font-sans text-ui font-semibold tabular-nums"
       >
         {state === "out" ? (

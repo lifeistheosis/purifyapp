@@ -434,7 +434,7 @@ describe("the rope's page holds still (his words on build 115)", () => {
     // No look has a picture at the foot of a page, so nothing else asks for room there.
     expect(css).toMatch(/html\.is-native \.safe-pb:has\(\.rope-page\) \{\s*padding-bottom: 0;/);
     // On the website the footer waits on every other page.
-    expect(page).toMatch(/@media \(max-width: 47\.99rem\), \(hover: none\) \{\s*main:has\(\.rope-page\) ~ \[data-app-chrome\] footer \{ display: none; \}/);
+    expect(page).toMatch(/@media \(max-width: 47\.99rem\), \(hover: none\) \{\s*main:has\(\.rope-page\) ~ \[data-app-chrome\] \[data-site-foot\] \{ display: none; \}/);
   });
 });
 

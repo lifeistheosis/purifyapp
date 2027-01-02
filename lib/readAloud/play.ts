@@ -36,7 +36,7 @@ export async function startReading(book: string, chapter: number, title: string,
   const manifest = await readAloudManifest(book, chapter);
   setTrack(readAloudSrc(book, chapter), {
     title,
-    // The saint or prophet on the cover, "St John the Theologian"; the plain
+    // The saint or prophet on the cover, "St. John the Theologian"; the plain
     // "Read aloud" where the cover is the manuscript plate.
     artist: coverName(cover, t) ?? t("readAloud.by"),
     art: cover.src,

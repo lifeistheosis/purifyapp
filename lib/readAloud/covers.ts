@@ -107,7 +107,7 @@ export type FigureId =
   | "jude";
 
 export type Figure = {
-  /** The figure's name under the title: "St John the Theologian". */
+  /** The figure's name under the title: "St. John the Theologian". */
   nameKey: string;
   /** The cover on the website: /covers/<id>.v<n>.jpg, 1024px square. */
   file: string;

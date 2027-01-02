@@ -24,13 +24,10 @@ export const revalidate = 3600;
  *
  * The page's own bar, then the frame the four ways share
  * (components/theology/WayPage.tsx), and in it the centuries in order, each
- * a raised tray of the errors that arose in it (the registry is in that
- * order, lib/heresies/heresies.ts): the scroll on its plate, as an error
- * wears it on the path (components/theology/PathRead.tsx), the error's name,
- * and the registry's own one line on it, which says what it claimed and, for
- * most, which council named it. Who taught it, its other names and the
- * council's own words are on its own page, whose head the row's scroll
- * travels to (data-carry; components/theology/LeafPage.tsx).
+ * a group of the errors that arose in it (the registry is in that order,
+ * lib/heresies/heresies.ts): the error's name and who taught it. What it
+ * claimed, its other names and the council's own words are on its own page
+ * (components/theology/LeafPage.tsx).
  *
  * Until 1.9 each error was four lines of text under a hairline, with no
  * surface and no mark.

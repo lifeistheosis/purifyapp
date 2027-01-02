@@ -34,12 +34,12 @@ Day: November 12 (both lists of the bishops of Spain and Portugal).
 6. Bishop Didymus of Tarazona made him a priest against his will, for the church of Vergegium (Life, 12).
 7. He gave the goods of the church to the poor. Some of his clergy told the bishop that he was wasting them. The bishop was angry and took the office from him. He stayed calm, and lived the rest of his days at his own chapel (Life, 12 and 13).
 8. Once he had nothing to give to beggars, so he cut off his sleeves and gave them with his cloak (Life, 27).
-9. Two thieves took his horse and lost their sight. They brought it back. He was sorry that he had owned a horse at all, sold it, and gave the money to the poor (Life, 31).
+9. Two thieves took his horse, and each of them lost one eye (“singulis amissis oculis”). They brought it back. He was sorry that he had owned a horse at all, sold it, and gave the money to the poor (Life, 31).
 10. At about a hundred years old he was told that his end was near. In Lent he warned the leading men of Cantabria that their land would fall. He died with the priest Asellus beside him, and was buried in his own chapel (Life, 32 to 34).
 
 **What the sources differ in:** Montalembert says that he kept the rule of St. Benedict and was an abbot. Braulio, as far as was read, says neither. The Russian note of the bishops’ list adds the later story of his two monasteries at San Millán, Suso and Yuso, and of the chest of his relics, made about 1067.
 
-**A word of care:** after the thieves came back blind, Emilian did not give them their sight again. It is better not to write that he healed them.
+**A word of care:** when the thieves came back, each blind in one eye, Emilian did not give them their sight again. It is better not to write that he healed them.
 
 ## An old icon whose rights are clear
 

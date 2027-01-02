@@ -134,7 +134,7 @@ describe("the words that wear it, at the ink they were measured at", () => {
 describe("the Plus pill where the bar stands over a picture", () => {
   it("lays its silver over the same plate as the bar's round buttons, over You's picture", () => {
     const plates = [...CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find((m) =>
-      m[1].includes("html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] > button"),
+      m[1].includes("html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] > [data-bar-button]"),
     );
     expect(plates, "the plates' rule").toBeDefined();
     const selectors = (plates?.[1] ?? "").split(",").map((s) => s.trim());
@@ -146,7 +146,7 @@ describe("the Plus pill where the bar stands over a picture", () => {
   // quiet pill stood bare, its word at 3.56:1 on Candlelight, and the bar's name read 4.33:1.
   it("lays the graphite pill, held or quiet, on the same plate", () => {
     const plates = [...CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find((m) =>
-      m[1].includes("html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] > button"),
+      m[1].includes("html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] > [data-bar-button]"),
     );
     const selectors = (plates?.[1] ?? "").split(",").map((s) => s.trim());
     expect(selectors).toContain("html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] [data-pill-plate]");
@@ -155,7 +155,7 @@ describe("the Plus pill where the bar stands over a picture", () => {
 
   it("gives the bar's name the close halo while the bar is clear over the picture, in the look's own page", () => {
     const close = /0 0 1px color-mix\(in srgb, var\(--color-night\) 95%, transparent\),\s*0 0 1px color-mix\(in srgb, var\(--color-night\) 95%, transparent\),/;
-    const rules = [...CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => /:has\(\.you-hero\):not\(\[data-bar-solid\]\) \[data-tab-topbar\] h1/.test(m[1]));
+    const rules = [...CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => /:has\(\.you-hero\):not\(\[data-bar-solid\]\) \[data-tab-topbar\] \[data-bar-name\]/.test(m[1]));
     // One rule for every look, and its plain value for a WebView without color-mix.
     expect(rules).toHaveLength(1);
     expect(rules[0][2]).toMatch(close);

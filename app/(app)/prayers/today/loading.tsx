@@ -15,7 +15,7 @@ import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
 function TodayOutline() {
   return (
     <>
-      {IS_STATIC_EXPORT ? null : <MobileTopBar titleKey="prayers.tabs.today" brand revealTitleOn="today-outline-line" overlay />}
+      {IS_STATIC_EXPORT ? null : <MobileTopBar titleKey="prayers.tabs.today" brand revealTitleOn="today-outline-line" overlay="day" />}
       <div className="min-h-screen bg-night">
         <div id="today-outline-line" aria-hidden className="h-px translate-y-[50vh]" />
       </div>

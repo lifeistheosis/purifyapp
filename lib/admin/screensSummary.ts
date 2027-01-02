@@ -110,6 +110,8 @@ export const SCREEN_NAMES: Record<ScreenKey, string> = {
   "reading-traditions": "The Library by tradition",
   start: "Start here",
   "first-liturgy": "Your first Liturgy",
+  invitation: "An invitation to the Liturgy",
+  invite: "Inviting a friend",
   "account-settings": "An account setting",
   saved: "Saved",
   journal: "The journal",

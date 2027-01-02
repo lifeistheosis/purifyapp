@@ -21,10 +21,8 @@ import { useMounted } from "@/lib/useMounted";
 
 /**
  * One reading plan's page (1.7, the owner's note 22: "a session, not a
- * link"). Under the plan's picture and name (components/plans/PlanHead.tsx),
- * in order:
- *  - what the plan is in words, or from the first day read the count and its
- *    bar (PlanState, below; 1.9);
+ * link"). Under the plan's own card, its picture, its name, what it is and how
+ * far it is read (components/plans/PlanHead.tsx), in order:
  *  - the finish of the day just read, when the plan bar's Done brought the
  *    reader here (components/plans/PlanFinish.tsx);
  *  - otherwise the day's card: which day, the passage, its intro, how long,
@@ -124,7 +122,6 @@ export function PlanClient({ id, minutes, words }: { id: string; minutes: number
           John that put the third day on the screen's foot, half risen
           (.path-rise), where the guardrail walk reads it as 2.46:1. */}
       <div ref={head}>
-        <PlanState id={id} total={plan.days.length} read={progress ? Object.keys(progress.done).length : 0} />
         {mounted && finished ? (
           <PlanFinish
             plan={plan}
@@ -187,34 +184,6 @@ export function PlanClient({ id, minutes, words }: { id: string; minutes: number
           </button>
         </p>
       ) : null}
-    </div>
-  );
-}
-
-/**
- * What stands under the plan's name (1.9, build 97 note 7; round 1's rule, no
- * zero as a first sight): until a day is read, what the plan is in words, its
- * length and its own line; from the first day read, the count and its bar.
- * His screenshot of The four Gospels had "0 of 89 days read" over an empty
- * bar. One least height for both, so the card under it stands where it stood
- * when the first day is marked.
- */
-function PlanState({ id, total, read }: { id: string; total: number; read: number }) {
-  const { t, tn } = useTranslate();
-  return (
-    <div data-plan-state={read > 0 ? "count" : "words"} className="min-h-11">
-      {read > 0 ? (
-        <>
-          <p className="font-sans text-caption font-semibold tabular-nums text-quiet">{t("plans.progress", { read, total })}</p>
-          <div aria-hidden className="mt-3 h-1 overflow-hidden rounded-full bg-line">
-            <div className="h-full rounded-full bg-ink" style={{ width: `${Math.round((read / total) * 100)}%` }} />
-          </div>
-        </>
-      ) : (
-        <p className="max-w-[60ch] font-sans text-detail leading-[1.6] text-quiet">
-          {tn("plans.days", total)} · {t(`plans.${id}.body`)}
-        </p>
-      )}
     </div>
   );
 }

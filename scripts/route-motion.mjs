@@ -34,8 +34,8 @@
 //   a page of the journal, whose cover travels from its row to the page it
 //             is written on, and back, the page whole as it comes
 //   a question's card carries its subject's icon to the head of its own page
-//             and back; an error's row its scroll; the Creed's row its book
-//             (components/theology/LeafPage.tsx)
+//             and back (components/theology/LeafPage.tsx); an error's row and the
+//             Creed's have no picture since 2.1, so their pages simply move in
 //   a book    the cover tapped in the reading room travels to the head of the
 //             book's page and back into its tile (components/reading/
 //             BookFront.tsx); a book left in the middle opens on its cover
@@ -1144,8 +1144,9 @@ export async function checkRouteMotion({ film = null, scale = 1, tell = null } =
 
     // Theology's leaf pages (1.9; components/theology/LeafPage.tsx). A
     // question's card carries its subject's icon to the head of the
-    // question's own page, and back into the card; an error's row carries
-    // its scroll, and the Creed's row on the hub its book.
+    // question's own page, and back into the card. An error's row and the
+    // Creed's are words alone since the one design (2.1, step 6b), so their
+    // pages come in as any page does.
     await walkOn(
       ["a question: its card's icon travelling to the head of its page", "a question: back, the icon back in its card"],
       async ([going, coming], page) => {
@@ -1163,27 +1164,27 @@ export async function checkRouteMotion({ film = null, scale = 1, tell = null } =
     );
 
     await walkOn(
-      ["an error: its row's scroll travelling to the head of its page", "an error: back to the list, the scroll back in its row"],
+      ["an error: forward, from a row of words", "an error: back to the list"],
       async ([going, coming], page) => {
         await go(page, "/heresies/");
         await sleep(page, 1200);
         r = await walk(page, "heresy", () => page.locator('a[href^="/heresies/arianism"]').first().click(), { film });
         note(
           going,
-          judge(r, { old: "route-leave", fresh: "route-settle", to: "/heresies/arianism", carried: true }),
+          judge(r, { old: "route-leave", fresh: "route-settle", to: "/heresies/arianism" }),
           `${r.from} to ${r.to}`,
         );
         if (film) await sheet(ctx, film, "heresy", r.stills);
         r = await walk(page, "heresy-back", () => page.locator(chevron).first().click());
-        note(coming, judge(r, { old: "route-sink", fresh: "route-arrive", to: "/heresies", carried: true }), `${r.from} to ${r.to}`);
+        note(coming, judge(r, { old: "route-sink", fresh: "route-arrive", to: "/heresies" }), `${r.from} to ${r.to}`);
       },
     );
 
-    await walkOn(["the Creed: its row's book travelling to the head of its page"], async ([name], page) => {
+    await walkOn(["the Creed: forward, from its row on Theology"], async ([name], page) => {
       await go(page, "/theology/");
       await sleep(page, 1200);
       r = await walk(page, "creed", () => page.locator('[data-theology-creed] a[href^="/theology/creed"]').first().click());
-      note(name, judge(r, { old: "route-leave", fresh: "route-settle", to: "/theology/creed", carried: true }), `${r.from} to ${r.to}`);
+      note(name, judge(r, { old: "route-leave", fresh: "route-settle", to: "/theology/creed" }), `${r.from} to ${r.to}`);
     });
 
     // A chapter's round button, a chevron named Back (1.9, the gate: "Back

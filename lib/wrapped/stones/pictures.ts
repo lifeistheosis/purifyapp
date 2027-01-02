@@ -1,14 +1,14 @@
 // The pictures of Purify Wrapped (N85), each in a box of 360 by 440 points: what the stones lay (./shapes.ts). Drawn here
 // by hand, in a few lines each, so the apps carry no file for them.
 
-import { Pile, type Laid } from "./lay";
+import { Pile, type Laid, type Steps } from "./lay";
 import { BOX, laying, lineLayers, MARBLE, sizeFor, type Ink, type Layer } from "./shapes";
 
 /** What a picture is laid with: the letters it uses, how large its stones are, and how many there are. */
 export type Hand = { family: string; pitch: number; most: number };
 
 /** A picture, laid step by step so that the screen is never held. `key` names it: what was laid once is kept. */
-export type Picture = { key: string; steps: (hand: Hand) => Generator<void, Laid, void> };
+export type Picture = { key: string; steps: (hand: Hand) => Steps<Laid> };
 
 const LAID = new Map<string, Map<string, Laid>>();
 /** All that one hand has laid so far, by its key. The screen and the film share it: nothing is laid twice. */
