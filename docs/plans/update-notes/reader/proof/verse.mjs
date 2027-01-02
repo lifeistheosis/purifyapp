@@ -42,9 +42,10 @@ const state = (p) => p.page.evaluate(() => {
 const until = (p, f, arg, ms = 20000) => p.page.waitForFunction(f, arg, { timeout: ms, polling: 30 }).then(() => true).catch(() => false);
 const PHASE = (x) => document.querySelector(".vod-voice")?.dataset.phase === x;
 
-/** From a tap to the last word, and what the eye and the ear got on the way. */
+/** From a tap to the last word, and what the eye and the ear got on the way. SLOW=6: the processor six times slower. */
 async function oneVerse() {
-  const p = await today("2027-01-02"), t = words("en");
+  const p = await today("2027-01-02"), t = words("en"), slow = Number(process.env.SLOW ?? 1);
+  if (slow > 1) await p.cdp.send("Emulation.setCPUThrottlingRate", { rate: slow });
   await bring(p, ".vod", 300);
   const rest = await state(p);
   must(rest.phase === "rest" && rest.name === t["readAloud.listen"] && rest.said === rest.of && rest.of > 5, `at rest every one of its ${rest.of} words is there to be read, and the button says ${rest.name}`);
@@ -77,9 +78,9 @@ async function oneVerse() {
   must(!end.playing && !end.bar && end.said === end.of, `nothing of it stays behind: no bar at the foot, every word ink${end.bar ? ` (it says "${end.bar}")` : ""}`);
   must(before === after, `and the card never moved (${before} tall before, ${after} after)`);
   const seen = await p.page.evaluate(() => window.__seen), first = seen.find(([, at]) => at > 0), at = SOUNDS[Object.keys(SOUNDS).find((k) => k.startsWith("matthew-3-2-"))].at;
-  must(first && first[0] < 400, `the voice came ${first ? Math.round(first[0]) : "never"} ms after the finger`);
+  must(first && first[0] < (slow > 1 ? 1000 : 400), `the voice came ${first ? Math.round(first[0]) : "never"} ms after the finger`);
   const off = seen.filter(([, s, said, phase]) => phase === "reading" && s > 0 && s < at.at(-1) / 100).map(([, s, said]) => Math.abs(at.slice(0, -1).filter((x) => x / 100 <= s).length - said));
-  must(off.length > 60 && Math.max(...off) <= 1, `each word lights as it is said: in ${off.length} frames never more than ${Math.max(...off)} word from the voice, and ${off.filter((x) => x === 0).length} times exact`);
+  must(off.length > 60 && Math.max(...off) <= (slow > 1 ? 2 : 1), `each word lights as it is said: in ${off.length} frames never more than ${Math.max(...off)} word from the voice, and ${off.filter((x) => x === 0).length} times exact`);
   must(!p.errors.length, `no error on the page${p.errors.length ? `: ${p.errors[0]}` : ""}`);
   await p.ctx.close();
 }

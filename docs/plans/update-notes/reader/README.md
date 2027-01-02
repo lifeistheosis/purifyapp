@@ -219,6 +219,8 @@ His words, December 29: "and better daily verse reading system rather then playi
 
 **Proved on the app's own export** (`proof/verse.mjs`): by a finger from the tap to the end, eight times over, each word within one of the voice in every frame; paused and gone on; a chant playing and a chant waiting under it, given back to the second; left for another page while it reads, and come back to; no connection; motion off. All 23 looks at rest and half read, by their pixels, in English and Arabic, on phones and tablets. All 21 languages from 320 wide to a tablet, with letters up to twice as large, on the longest verse of the month.
 
+**An older phone.** With the processor six times slower the voice comes half a second after the finger, and Today opens as fast as Android 123's (627 ms, where that one took 785).
+
 **Not proved:** nobody has listened to the thirty recordings yet. A speech reader found every word of them.
 
 ### The plans' pages
