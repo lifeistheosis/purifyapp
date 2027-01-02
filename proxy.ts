@@ -137,6 +137,6 @@ export const config = {
     // (streamedMediaHeaders). On a test web these now pass without its
     // password, as the pictures already did. lib/media/__tests__/
     // proxySkipsMedia.test.ts holds the two lists in step.
-    "/((?!_next/static|_next/image|favicon.ico|invest(?:/|$)|audio/chants/|audio/read/|audio/listen/|covers/|history/media/|shop/media/|bibles/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|invest(?:/|$)|audio/chants/|audio/read/|audio/listen/|audio/ambience/|covers/|history/media/|shop/media/|bibles/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico)$).*)",
   ],
 };

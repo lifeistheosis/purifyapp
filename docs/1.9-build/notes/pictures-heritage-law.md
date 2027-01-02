@@ -382,3 +382,14 @@ Greece or Italy, and none has a row:
 Wikidata, Wikipedia and Commons' picture host answered "too many requests"
 and were left alone. The Archive's own page of the Bridegroom came without its
 words, so its record was read at searchculture.gr.
+
+## Ambience's pictures changed, 2027-01-02
+
+The ambience sounds have new pictures (note N36, his tap of January 1, 2027;
+`docs/licensing/AMBIENCE_PICTURES.md`). The photograph of Simonos Petra, in the
+table above, has left the app, and so has the bell gable in Euboea, which was
+read and left off. Two of the new ones are kept the careful way, each with its
+reason in `lib/marketing/heritagePictures.ts`: the wooden board's, a color plate
+of 1913 that shows a gallery of Docheiariou on Mount Athos and is held in
+France, and the sea's, a painting by Konstantinos Volanakis that was in a
+private collection in Athens before its sale.

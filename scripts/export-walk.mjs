@@ -4576,17 +4576,31 @@ await section(35, async () => {
   }, en["ambience.title"]);
   must(Boolean(button) && button.beforeListen && button.height >= 40 && button.popup === "dialog", `the sound button is on the chapter pill, just before Listen at its end (${button ? `${button.width}x${button.height}, before Listen ${button.beforeListen}` : "none"})`);
 
-  // It opens the ambience sheet: the three sounds as large tiles.
+  // It opens the ambience sheet, drawn anew in 2.1 (N36): the chosen sound's picture on its stage, and every sound small
+  // under it. A build for Ven's own phone has ten of them, any other the six he has heard (lib/ambience/ambience.ts).
   await page.locator(`[aria-label='Chapter switcher'] button[aria-label="${en["ambience.title"]}"]`).first().tap().catch(() => {});
   await page.waitForFunction((t) => [...document.querySelectorAll("[role=dialog]")].some((d) => d.getAttribute("aria-label") === t), en["ambience.title"], { timeout: 8000 }).catch(() => {});
   await page.waitForTimeout(700);
   const sheet = await page.evaluate((t) => {
     const d = [...document.querySelectorAll("[role=dialog]")].find((x) => x.getAttribute("aria-label") === t);
     if (!d) return null;
-    return [...d.querySelectorAll("button[aria-pressed]")].map((b) => ({ text: (b.textContent ?? "").trim(), h: Math.round(b.getBoundingClientRect().height) }));
+    const whole = (img) => Boolean(img?.complete && img.naturalWidth > 0);
+    const stage = d.querySelector("[data-ambience-stage]");
+    return {
+      stage: stage ? { h: Math.round(stage.getBoundingClientRect().height), whole: whole(stage.querySelector("img")) } : null,
+      play: d.querySelector("[data-ambience-play]")?.getAttribute("data-ambience-play") ?? null,
+      sounds: [...d.querySelectorAll("button[data-ambience-tile]")].map((b) => ({ id: b.dataset.ambienceTile, name: b.getAttribute("aria-label"), word: (b.textContent ?? "").trim(), whole: whole(b.querySelector("img")), h: Math.round(b.getBoundingClientRect().height) })),
+    };
   }, en["ambience.title"]);
-  const sounds = [en["ambience.rain"], en["ambience.birds"], en["ambience.bell"]];
-  must(Boolean(sheet) && sounds.every((n) => sheet.some((t) => t.text.startsWith(n) && t.h >= 100)), `the ambience sheet shows the three sounds as large tiles (${sheet ? sheet.map((t) => `${t.text} ${t.h}px`).join(", ") : "no sheet"})`);
+  const sounds = ["bell", "peal", "rain", "sea", "wind", "birds"];
+  must(
+    Boolean(sheet?.stage) && sheet.stage.whole && sheet.stage.h >= 140 && sheet.play !== null,
+    `the ambience sheet opens on its stage, a picture whole, with the one button that plays it (${sheet?.stage ? `${sheet.stage.h}px tall, ${sheet.stage.whole ? "whole" : "not drawn"}, ${sheet.play}` : "no stage"})`,
+  );
+  must(
+    Boolean(sheet) && [6, 10].includes(sheet.sounds.length) && sounds.every((id) => sheet.sounds.some((s) => s.id === id && s.name === en[`ambience.${id}`])) && sheet.sounds.every((s) => s.whole && s.word && s.h >= 44),
+    `and every sound under it, small, its picture whole and one word (${sheet ? sheet.sounds.map((s) => `${s.word} ${s.h}px${s.whole ? "" : " no picture"}`).join(", ") : "no sheet"})`,
+  );
   await page.screenshot({ path: path.join(SHOTS, "ambience-sheet-390.png") });
   await page.keyboard.press("Escape");
   await page.waitForTimeout(700);

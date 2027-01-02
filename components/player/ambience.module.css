@@ -1,0 +1,312 @@
+/* Ambience (N36, N37): docs/plans/update-notes/library/README.md. On the eleven colors of a look and the app's steps, as
+   app/pieces.css is. One height, whatever plays: nothing here opens, grows or goes, so a tap moves the pictures and nothing
+   else. What moves is a transform or an opacity, which a phone moves by itself. */
+
+/* The sheet's own width, past a phone's: one column of 560 as the app's other sheets on a tablet, and two side by side on a
+   computer and on a phone on its side. */
+@media (min-width: 768px) {
+ .panel {
+  max-width: 560px;
+ }
+}
+@media (min-width: 1024px), (orientation: landscape) and (max-height: 540px) and (min-width: 640px) {
+ .panel {
+  max-width: 880px;
+ }
+}
+
+.room {
+ /* What stands in the sheet beside the stage, so the stage takes the height that is left and the whole is seen at once.
+    The small pictures grow with the sheet's width: one row of six, or two of five. */
+ --wide: min(100vw, 560px);
+ --small: calc(329px + var(--wide) * 0.125);
+ --more: 0px;
+ --rest: calc(var(--small) + var(--more) + (var(--letters, 1) - 1) * 150px + env(safe-area-inset-bottom, 0px));
+ position: relative;
+ display: grid;
+ gap: calc(var(--spacing) * 3.5);
+}
+.room[data-rows="2"] {
+ --small: calc(350px + var(--wide) * 0.3);
+}
+.room[data-voice] {
+ --more: 49px;
+}
+.room[data-locked] {
+ --more: -124px;
+}
+.half {
+ display: grid;
+ min-width: 0;
+ align-content: start;
+ gap: calc(var(--spacing) * 3.5);
+}
+
+/* ---- The stage ---- */
+.stage {
+ position: relative;
+ width: 100%;
+ aspect-ratio: 4 / 3;
+ max-height: max(148px, calc(85vh - var(--rest)));
+ overflow: hidden;
+ border-radius: 22px;
+ contain: layout paint;
+}
+@supports (height: 1dvh) {
+ .stage {
+  max-height: max(148px, calc(85dvh - var(--rest)));
+ }
+}
+/* A painting: as wide as the stage wherever it stands, with its own corners, so two side by side are two pictures. */
+.pane {
+ position: absolute;
+ inset: 0;
+ overflow: hidden;
+ border-radius: 22px;
+ will-change: transform;
+}
+.inside {
+ position: absolute;
+ inset: 0;
+ will-change: transform;
+}
+.painting {
+ position: absolute;
+ inset: 0;
+ width: 100%;
+ height: 100%;
+ object-fit: cover;
+ object-position: 50% var(--focus, 50%);
+}
+/* The small picture on its way up to the stage, over everything. */
+.flyer {
+ position: absolute;
+ z-index: 3;
+ overflow: hidden;
+ border-radius: 22px;
+ pointer-events: none;
+ transform-origin: 0 0;
+ will-change: transform;
+}
+
+/* ---- What it is, and the one button ---- */
+.now {
+ display: flex;
+ align-items: center;
+ gap: calc(var(--spacing) * 4);
+}
+.said {
+ display: grid;
+ min-width: 0;
+ /* As tall as two names with a volume each, so a second sound changes what stands here and not its room. */
+ min-height: 56px;
+ flex: 1;
+ align-items: center;
+}
+.said > * {
+ grid-area: 1 / 1;
+ min-width: 0;
+}
+/* The longest of the words, unseen in the same place: they hold the row's height, in every language. A name has the room
+   of the little bars beside it, which a name that plays wears: with them the longest one turns onto a second line. */
+.reserve {
+ visibility: hidden;
+ pointer-events: none;
+}
+.reserve > :first-child {
+ padding-inline-end: 25px;
+}
+.name {
+ display: flex;
+ align-items: center;
+ gap: 10px;
+}
+.two {
+ display: grid;
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ gap: calc(var(--spacing) * 4);
+}
+.title {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ min-height: 20px;
+ color: var(--ink);
+ font-size: 15px;
+ font-weight: 600;
+ line-height: 1.3;
+}
+/* A slider's box is a finger high and its line is in the middle of it: with the name it is as tall as the button. */
+.level {
+ margin-top: calc(36px - var(--spacing) * 11);
+}
+.round {
+ display: grid;
+ width: 52px;
+ height: 52px;
+ flex: none;
+ place-items: center;
+ border-radius: 999px;
+ background: var(--accent);
+ color: var(--on);
+}
+.round > * {
+ grid-area: 1 / 1;
+}
+.round > [data-off] {
+ opacity: 0;
+ transform: scale(0.6);
+}
+:where([data-motion="full"]) .round > * {
+ transition:
+  opacity 200ms var(--ease-house),
+  transform 200ms var(--ease-house);
+}
+
+/* Three short bars beside the name of what sounds. */
+.bars {
+ display: inline-flex;
+ width: 15px;
+ height: 14px;
+ flex: none;
+ align-items: stretch;
+ justify-content: space-between;
+}
+.bars > i {
+ width: 3px;
+ border-radius: 2px;
+ background: currentColor;
+ transform: scaleY(0.45);
+ transform-origin: 50% 100%;
+}
+.bars > i:nth-child(2) {
+ transform: scaleY(0.9);
+}
+@keyframes level {
+ from {
+  transform: scaleY(0.35);
+ }
+ to {
+  transform: scaleY(1);
+ }
+}
+:where([data-motion="full"]) .bars > i {
+ animation: level 900ms ease-in-out infinite alternate;
+}
+:where([data-motion="full"]) .bars > i:nth-child(2) {
+ animation-duration: 1300ms;
+ animation-delay: -700ms;
+}
+:where([data-motion="full"]) .bars > i:nth-child(3) {
+ animation-duration: 1100ms;
+ animation-delay: -300ms;
+}
+
+/* ---- The sounds, small ---- */
+.sounds {
+ --gap: 8px;
+ display: grid;
+ grid-template-columns: repeat(
+  auto-fit,
+  minmax(max(calc((100% - (var(--across) - 1) * var(--gap)) / var(--across) - 0.1px), calc(46px * var(--letters, 1))), 1fr)
+ );
+ gap: 10px var(--gap);
+}
+.sound {
+ display: block;
+ min-width: 0;
+ border-radius: 10px;
+ text-align: center;
+}
+.small {
+ position: relative;
+ display: block;
+ aspect-ratio: 4 / 3;
+ border-radius: 10px;
+}
+.small > img {
+ border-radius: inherit;
+}
+.small::after {
+ content: "";
+ position: absolute;
+ inset: -3px;
+ border: 1px solid var(--quiet);
+ border-radius: 13px;
+ opacity: 0;
+}
+.sound[data-stands] .small::after {
+ opacity: 1;
+}
+.sound[aria-pressed="true"] .small::after {
+ border: 2px solid var(--ink);
+ opacity: 1;
+}
+:where([data-motion="full"]) .small::after {
+ transition: opacity 200ms var(--ease-house);
+}
+.called {
+ display: block;
+ margin-top: 5px;
+ color: var(--quiet);
+ font-size: 13px;
+ line-height: 17px;
+ white-space: nowrap;
+}
+.sound[aria-pressed="true"] .called {
+ color: var(--ink);
+ font-weight: 600;
+}
+
+/* ---- The dials ---- */
+.dials {
+ display: grid;
+ gap: 2px;
+}
+.dial {
+ display: flex;
+ align-items: center;
+ gap: calc(var(--spacing) * 3);
+}
+.dial > svg {
+ flex: none;
+ color: var(--quiet);
+}
+.dial > :global([role="slider"]),
+.dial > :global([role="group"]) {
+ min-width: 0;
+ flex: 1;
+}
+/* Four of them across a narrow phone, each on one line. */
+.dial > :global(.ui-choice) > * {
+ padding-inline: 1px;
+}
+/* The line under the timer begins where its choices do. */
+.left {
+ min-height: 18px;
+ margin-top: 4px;
+ padding-inline-start: calc(20px + var(--spacing) * 3);
+}
+
+@media (min-width: 1024px), (orientation: landscape) and (max-height: 540px) and (min-width: 640px) {
+ .room {
+  --rest: 184px;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  column-gap: calc(var(--spacing) * 7);
+ }
+ .half + .half {
+  align-content: space-between;
+ }
+}
+/* On its side a phone is low: the small pictures are cut lower, so the dials are on the screen with them. */
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 640px) {
+ .half {
+  gap: calc(var(--spacing) * 2);
+ }
+ .sounds {
+  gap: 6px var(--gap);
+ }
+ .small {
+  aspect-ratio: 16 / 9;
+ }
+}

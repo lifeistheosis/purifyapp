@@ -20,7 +20,7 @@ import { ICON_RIGHTS, ICONS_URL_PREFIX } from "@/lib/saints/iconRights";
  * covers (lib/readAloud/covers.ts), and the saints' own pictures
  * (lib/saints/iconRights.ts, from 2026-11-11, when St Victorinus's fresco
  * came to him through a CC BY-SA photograph), and the ambience sounds'
- * photographs (lib/ambience/ambience.ts, from build 95's note 22), and a
+ * pictures (lib/ambience/ambience.ts), and a
  * local council's own picture (lib/councils/pictures.ts, from build 97's note
  * 4, when Sardica's and Antioch's mosaics came through CC BY-SA photographs). A picture whose licence is CC BY or CC
  * BY-SA carries `credit`, the photographer as its Commons page asks to be
@@ -50,10 +50,19 @@ export const CC_LICENCES = {
 
 export type CcLicence = keyof typeof CC_LICENCES;
 
+/** CC0 asks for nothing. A museum that gives a picture under it may still ask that its maker be named: then it is, here
+ *  (the color plate of Mount Athos that stands for the wooden board, N36). */
+const CC0_DEED = "https://creativecommons.org/publicdomain/zero/1.0/";
+
+export type CreditLicence = CcLicence | "CC0";
+
+/** The page the licence is written on. */
+export const deedOf = (licence: CreditLicence): string => (licence === "CC0" ? CC0_DEED : CC_LICENCES[licence]);
+
 export const isCcLicence = (license: string): license is CcLicence => Object.hasOwn(CC_LICENCES, license);
 
 export type PhotoCredit = {
-  /** Purify's file made from the photograph: a cover under /covers/, a saint's picture under /saints/icons/, or a local council's under /history/media/. */
+  /** Purify's file made from the photograph: a cover under /covers/, a saint's picture under /saints/icons/, a local council's under /history/media/, or a sound's under /audio/ambience/art/. */
   file: string;
   /** The work photographed, in the registry's words. */
   work: string;
@@ -61,7 +70,7 @@ export type PhotoCredit = {
   photographer: string;
   /** "icon": the icon's own painter, who published it under the licence; else a photograph of an old work. */
   kind: "photograph" | "icon";
-  licence: CcLicence;
+  licence: CreditLicence;
   /** The picture's page: its maker's own where the licence was given there, else its page on Wikimedia Commons. */
   source: string;
 };
@@ -75,8 +84,8 @@ function registered(): Registered[] {
     if (art.kind === "streamed") out.push(art);
   }
   for (const figure of Object.values(FIGURES)) if (figure) out.push(figure);
-  // The ambience sounds' photographs (build 95, note 22), on their tiles in the sheet.
-  for (const { photo } of AMBIENCE_TRACKS) out.push({ file: photo.src, work: photo.work, license: photo.license, credit: photo.credit, evidenceUrl: photo.evidenceUrl });
+  // The ambience sounds' pictures (N36): old paintings, which ask for nothing, and the one color plate.
+  for (const { picture } of AMBIENCE_TRACKS) out.push({ file: picture.src, work: picture.work, license: picture.license, credit: picture.credit, evidenceUrl: picture.evidenceUrl });
   for (const [file, row] of Object.entries(ICON_RIGHTS)) {
     // One that waits for somebody who knows icons is on no reader's page yet, so no reader is told of it here.
     if (row.status === "verified" && (TEST_BUILD || !row.waits)) out.push({ file: `${ICONS_URL_PREFIX}${file}`, work: row.work, license: row.license, credit: row.credit, creditAs: row.creditAs, creditPage: row.creditPage, evidenceUrl: row.evidenceUrl });
@@ -86,14 +95,18 @@ function registered(): Registered[] {
   return out;
 }
 
+/** What a picture is credited under: a licence that asks for it, or CC0 where its page asks all the same. */
+const creditedUnder = (r: Registered): CreditLicence | null => (isCcLicence(r.license) ? r.license : r.license === "CC0" && r.credit ? "CC0" : null);
+
 /** Every credited photograph, once each, in the registries' order. */
 export function photoCredits(): PhotoCredit[] {
   const seen = new Set<string>();
   const out: PhotoCredit[] = [];
   for (const r of registered()) {
-    if (!isCcLicence(r.license) || seen.has(r.file)) continue;
+    const licence = creditedUnder(r);
+    if (!licence || seen.has(r.file)) continue;
     seen.add(r.file);
-    out.push({ file: r.file, work: r.work, photographer: r.credit ?? "", kind: r.creditAs ?? "photograph", licence: r.license, source: r.creditPage ?? r.evidenceUrl });
+    out.push({ file: r.file, work: r.work, photographer: r.credit ?? "", kind: r.creditAs ?? "photograph", licence, source: r.creditPage ?? r.evidenceUrl });
   }
   return out;
 }

@@ -145,6 +145,10 @@ const BIBLES_LIST = "/bibles/:bible/index.json";
 // kept a short time.
 const LISTEN_SOURCE = "/audio/listen/:path*";
 const LISTEN_LIST = "/audio/listen/index.json";
+// Ambience's four newer sounds (2.1, lib/ambience/ambience.ts): on the website
+// alone and asked for by the apps, under a chant's headers. The six the apps
+// carry stand one folder up.
+const AMBIENCE_WEB_SOURCE = "/audio/ambience/web/:path*";
 
 // Native local-first build target. `BUILD_TARGET=android|ios next build` produces
 // a fully static export (out/) that Capacitor bundles into the app, so it renders
@@ -302,6 +306,7 @@ const nextConfig: NextConfig = isNative
           { source: BIBLES_SOURCE, headers: streamedMediaHeaders },
           { source: BIBLES_LIST, headers: [{ key: "Cache-Control", value: "public, max-age=300" }] },
           { source: LISTEN_SOURCE, headers: streamedMediaHeaders },
+          { source: AMBIENCE_WEB_SOURCE, headers: streamedMediaHeaders },
           { source: LISTEN_LIST, headers: [{ key: "Cache-Control", value: "public, max-age=300" }] },
         ];
       },
