@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import { feastsOn } from "@/lib/calendar/orthodox";
@@ -44,5 +47,18 @@ describe("the calendar the name day reads", () => {
     expect(saint, "a registry saint with a November 15 feast").toBeTruthy();
     const slugs = feastsOn(new Date("2026-11-15T12:00:00Z")).map((s) => s.slug);
     expect(slugs).toContain(saint!.slug);
+  });
+});
+
+describe("the line under the chosen saint", () => {
+  it("names the list the note comes with as that list's own switch does, in every language", () => {
+    // It named a list by a name that no switch had any more ("What is new in the library"), so nobody could find it.
+    const source = fs.readFileSync(path.join(process.cwd(), "lib/email/nameDay.ts"), "utf8");
+    expect(source).toContain('list: "product_updates"');
+    const folder = path.join(process.cwd(), "lib/i18n/messages");
+    for (const file of fs.readdirSync(folder)) {
+      const words = JSON.parse(fs.readFileSync(path.join(folder, file), "utf8")) as Record<string, string>;
+      expect(words["patron.hint"], file).toContain(words["email.prefs.productUpdates"]);
+    }
   });
 });

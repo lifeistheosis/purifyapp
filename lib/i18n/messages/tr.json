@@ -2950,7 +2950,7 @@
   "email.prefs.unavailable": "E-posta seçenekleri henüz kullanılamıyor. Size isteğe bağlı hiçbir şey gönderilmiyor.",
   "email.prefs.error": "Kaydedilmedi. Tekrar deneyin.",
   "patron.title": "Koruyucu aziz",
-  "patron.hint": "Koruyucu azizinizin bayram sabahı, onun hakkında kısa bir not. “Kütüphanede yeni neler var” listesiyle birlikte gelir, bu yüzden o listenin açık olması gerekir.",
+  "patron.hint": "Koruyucu azizinizin bayram sabahı, onun hakkında kısa bir not. “Pazar notu” listesiyle birlikte gelir, bu yüzden o listenin açık olması gerekir.",
   "patron.none": "Koruyucu aziz seçilmedi",
   "patron.saved": "Kaydedildi.",
   "patron.search": "Ada göre ara",

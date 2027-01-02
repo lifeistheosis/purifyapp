@@ -2952,7 +2952,7 @@
   "email.prefs.unavailable": "La elección de correos aún no está disponible. No se te envía nada opcional.",
   "email.prefs.error": "No se guardó. Inténtalo de nuevo.",
   "patron.title": "Santo patrón",
-  "patron.hint": "La mañana de la fiesta de tu santo patrón, una nota breve sobre él. Llega con «Novedades de la biblioteca», así que esa lista debe estar activada.",
+  "patron.hint": "La mañana de la fiesta de tu santo patrón, una nota breve sobre él. Llega con «La nota del domingo», así que esa lista debe estar activada.",
   "patron.none": "No has elegido santo patrón",
   "patron.saved": "Guardado.",
   "patron.search": "Buscar por nombre",

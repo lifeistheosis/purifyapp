@@ -2952,7 +2952,7 @@
   "email.prefs.unavailable": "As opções de e-mail ainda não estão disponíveis. Nada opcional está sendo enviado a você.",
   "email.prefs.error": "Não foi salvo. Tente de novo.",
   "patron.title": "Santo padroeiro",
-  "patron.hint": "Na manhã da festa do seu santo padroeiro, uma nota curta sobre ele. Ela vem com “O que há de novo na biblioteca”, então essa lista precisa estar ativada.",
+  "patron.hint": "Na manhã da festa do seu santo padroeiro, uma nota curta sobre ele. Ela vem com “A nota de domingo”, então essa lista precisa estar ativada.",
   "patron.none": "Nenhum santo padroeiro escolhido",
   "patron.saved": "Salvo.",
   "patron.search": "Pesquisar pelo nome",

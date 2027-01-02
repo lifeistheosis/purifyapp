@@ -2953,7 +2953,7 @@
   "email.prefs.unavailable": "Le choix des e-mails n’est pas encore disponible. Rien de facultatif ne vous est envoyé.",
   "email.prefs.error": "Ce n’a pas été enregistré. Réessayez.",
   "patron.title": "Saint patron",
-  "patron.hint": "Le matin de la fête de votre saint patron, un court mot à son sujet. Il arrive avec « Les nouveautés de la bibliothèque », cette liste doit donc être activée.",
+  "patron.hint": "Le matin de la fête de votre saint patron, un court mot à son sujet. Il arrive avec « Le mot du dimanche », cette liste doit donc être activée.",
   "patron.none": "Aucun saint patron choisi",
   "patron.saved": "Enregistré.",
   "patron.search": "Rechercher par nom",

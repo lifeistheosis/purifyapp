@@ -2950,7 +2950,7 @@
   "email.prefs.unavailable": "Az e-mailek kiválasztása még nem érhető el. Semmi választhatót nem küldünk neked.",
   "email.prefs.error": "Nem sikerült menteni. Próbáld újra.",
   "patron.title": "Védőszent",
-  "patron.hint": "Védőszented ünnepének reggelén rövid levelet kapsz róla. Az „Újdonságok a könyvtárban” listával érkezik, ezért azt be kell kapcsolni.",
+  "patron.hint": "Védőszented ünnepének reggelén rövid levelet kapsz róla. „A vasárnapi levél” listával érkezik, ezért azt be kell kapcsolni.",
   "patron.none": "Nincs kiválasztott védőszent",
   "patron.saved": "Mentve.",
   "patron.search": "Keresés név szerint",

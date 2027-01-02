@@ -2950,7 +2950,7 @@
   "email.prefs.unavailable": "Die E-Mail-Auswahl ist noch nicht verfügbar. Dir wird nichts Freiwilliges geschickt.",
   "email.prefs.error": "Das wurde nicht gespeichert. Versuch es noch einmal.",
   "patron.title": "Namenspatron",
-  "patron.hint": "Am Morgen des Festes deines Namenspatrons eine kurze Notiz über ihn. Sie kommt mit „Neu in der Bibliothek“, also muss diese Liste eingeschaltet sein.",
+  "patron.hint": "Am Morgen des Festes deines Namenspatrons eine kurze Notiz über ihn. Sie kommt mit der Liste „Die Sonntagsnotiz“, also muss diese eingeschaltet sein.",
   "patron.none": "Kein Namenspatron gewählt",
   "patron.saved": "Gespeichert.",
   "patron.search": "Nach Namen suchen",

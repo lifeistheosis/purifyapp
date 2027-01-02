@@ -2952,7 +2952,7 @@
   "email.prefs.unavailable": "La scelta delle email non è ancora disponibile. Non ti viene inviato nulla di facoltativo.",
   "email.prefs.error": "Non è stato salvato. Riprova.",
   "patron.title": "Santo patrono",
-  "patron.hint": "La mattina della festa del tuo santo patrono, una breve nota su di lui. Arriva con «Le novità della biblioteca», quindi quella lista deve essere attiva.",
+  "patron.hint": "La mattina della festa del tuo santo patrono, una breve nota su di lui. Arriva con «La nota della domenica», quindi quella lista deve essere attiva.",
   "patron.none": "Nessun santo patrono scelto",
   "patron.saved": "Salvato.",
   "patron.search": "Cerca per nome",
