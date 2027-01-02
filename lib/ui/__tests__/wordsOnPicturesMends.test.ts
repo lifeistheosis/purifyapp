@@ -47,12 +47,10 @@ describe("words over pictures, mended", () => {
 
   it("Plans: a tile's picture ends where its words begin, so they stand on the tile's ground", () => {
     const src = read("components/plans/PlansClient.tsx");
-    // The picture is a box of its own above the words, taking the room they leave.
-    expect(src).toMatch(
-      /<span aria-hidden className="relative -mx-3 -mt-3 mb-1 block min-h-0 flex-1" data-plan-tile-picture="" data-carry=\{cover\.src\}>\s*<CoverArt[\s\S]{0,200}?className="plan-tile-picture absolute inset-0 h-full w-full"\s*\/>\s*<\/span>\s*<span className="relative block font-sans text-ui font-semibold leading-tight text-ink">/,
-    );
-    // And it is the tile's only picture: nothing else is laid under the words.
-    expect(src.match(/className="plan-tile-picture /g)).toHaveLength(1);
+    // A square of its own above the words; it is the tile's only picture, and nothing of the words is laid on it.
+    expect(src).toMatch(/<PlanPicture plan=\{plan\} tile \/>\s*<span className="block px-4 pb-4 pt-3">/);
+    expect(src.match(/<PlanPicture plan=\{plan\} tile \/>/g)).toHaveLength(1);
+    expect(read("components/plans/plans.css")).toMatch(/\.pl-tile-picture \{\s*position: relative;\s*overflow: hidden;\s*aspect-ratio: 1;/);
   });
 
   it("Today's hour: its words stand on the page itself, where the picture has gone out, in the look's own two voices", () => {
@@ -64,7 +62,7 @@ describe("words over pictures, mended", () => {
     // the page before the words begin, so they are read on the page, where ink and quiet both hold 4.5:1.
     const pray = read("components/today/PrayNowCard.tsx");
     expect(pray).not.toContain("hour.lineKey");
-    expect(pray).not.toMatch(/<img\b|ArrivingImage|plan-tile-picture/);
+    expect(pray).not.toMatch(/<img\b|ArrivingImage/);
     expect(read("components/today/FirstScreen.tsx")).toContain('<div className="tf-stage">');
     const pieces = read("app/pieces.css");
     expect(pieces).toMatch(/:is\(\.tf, \.tf-stage\) \{\s*--soft: var\(--quiet\);/);

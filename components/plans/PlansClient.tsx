@@ -6,7 +6,8 @@ import { useCallback, useMemo } from "react";
 
 import { useUpgradeModal } from "@/components/billing/UpgradeModal";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { CoverArt } from "@/components/player/CoverArt";
+import { PlanRead, planName } from "@/components/plans/PlanHead";
+import { PlanPicture } from "@/components/plans/PlanPicture";
 import { PREMIUM_CHIP } from "@/components/premium/PremiumUI";
 import { localBookNames } from "@/lib/bible/books";
 import { cn } from "@/lib/cn";
@@ -16,38 +17,26 @@ import { useToday } from "@/lib/calendar/useToday";
 import { usePlusFeatures } from "@/lib/entitlements/usePlusFeatures";
 import { dateLocale } from "@/lib/i18n/deviceDates";
 import { READING_PLANS, dayLabel, getPlan, type ReadingPlan } from "@/lib/plans/plans";
-import { SEASON_PICTURES, seasonNow } from "@/lib/plans/season";
+import { seasonNow } from "@/lib/plans/season";
 import { catchUp, nextDay, planStreak, startPlan, usePlans, type PlanProgress } from "@/lib/plans/progress";
 import { hrefOfReading, startPlanSession } from "@/lib/plans/session";
-import { readAloudCover } from "@/lib/readAloud/covers";
 import { useMounted } from "@/lib/useMounted";
-import { useCoversVersion } from "@/lib/readAloud/useCovers";
+
+import "./plans.css";
 
 /**
- * The reading plans (1.9, the owner's pick for Practice of 2026-11-06, "a mix
- * of A and B": docs/1.9-build/BRAINSTORM.md). Continue first: the plan read
- * most lately, its day, today's reading and how long it takes, how far it has
- * come, and Continue, which opens the day's reading with the plan's bar at
- * its foot, as Begin on the plan's own page does. Then the other plans as
- * picture tiles, each the icon of the saint its books are attributed to (his
- * rule of 2026-11-09: David for the Psalter, St John for the four Gospels),
- * the cover a reading aloud wears (lib/readAloud/covers.ts), streamed from
- * the website and never carried in the apps, with the plate when it cannot
- * load.
+ * The reading plans (his pick for Practice of 2026-11-06, "a mix of A and B"). Continue first: the plan read most lately, its
+ * day, today's reading and how long it takes, how far it has come, and Continue, which opens the day's reading with the plan's
+ * bar at its foot, as Begin on the plan's own page does. Then, from two weeks before a season of the Church's year to its
+ * feast, that season's plan (lib/plans/season.ts). Then the other plans, each the picture of the saint its books are attributed
+ * to (his rule of 2026-11-09: David for the Psalter, St. John for the four Gospels; lib/plans/cover.ts) over its name.
  *
- * Between them, from two weeks before a season of the Church's year to its
- * feast, that season's plan as a large picture card (lib/plans/season.ts):
- * the Nativity Fast, the Church's own readings of the Nativity, under the
- * Theotokos, with the day the fast begins in the reader's own calendar.
+ * Every picture is whole at its head with nothing laid over it (PlanPicture.tsx). Until January 2, 2027 a tile's picture faded
+ * into the tile under its name, which took the kings' crowns at the top and the beards at the foot.
  *
- * 1.7's rows (the owner's note 22: "a cleaner UI") are the tiles now; what
- * they kept still holds: Plus is shown with its mark, never hidden, and no
- * gold. A tile's picture is faded into the tile's own ground by a mask, never
- * shaded over, so no bright hairline shows at its round corners
- * (lib/ui/__tests__/pictureCorners.test.ts; app/globals.css, .plan-tile-picture).
+ * Plus is shown with its mark, never hidden.
  */
 export function PlansClient({ minutes }: { minutes: Record<string, number> }) {
-  useCoversVersion();
   const { t, tn } = useTranslate();
   const router = useRouter();
   const upgrade = useUpgradeModal();
@@ -123,34 +112,21 @@ export function PlansClient({ minutes }: { minutes: Record<string, number> }) {
                 : next === null
                   ? t("plans.finishedShort")
                   : t("plans.dayOf", { day: next + 1, total: plan.days.length });
-              // A season's plan wears the season's picture; the rest, the saint their books are
-              // attributed to: their first book's, or the one a plan names (lib/plans/plans.ts).
-              const cover = plan.season ? { src: SEASON_PICTURES[plan.season], fallback: SEASON_PICTURES[plan.season] } : readAloudCover(plan.cover ?? plan.days[0][0].book);
               return (
                 <li key={plan.id}>
                   <Link
                     href={`/plans/${plan.id}`}
                     data-plan-tile={plan.id}
-                    className="ui-card tap-press relative flex aspect-[4/5] flex-col justify-end overflow-hidden p-3"
+                    className="ui-card tap-press block h-full overflow-hidden p-0"
                   >
-                    {/* The picture fills the tile above its words and melts into the
-                        tile's ground just before them, so the words always stand on
-                        the ground: a long name rose into the picture and read 2.46:1
-                        on Light (the gate's words over pictures, 2026-11-11). */}
-                    {/* It travels into the head of the plan's own page, and back out of it
-                        (1.9, build 97 note 7; lib/ui/routeMotion.ts, data-carry). */}
-                    <span aria-hidden className="relative -mx-3 -mt-3 mb-1 block min-h-0 flex-1" data-plan-tile-picture="" data-carry={cover.src}>
-                      <CoverArt
-                        src={cover.src}
-                        fallback={cover.fallback}
-                        size={240}
-                        className="plan-tile-picture absolute inset-0 h-full w-full"
-                      />
-                    </span>
-                    <span className="relative block font-sans text-ui font-semibold leading-tight text-ink">{t(`plans.${plan.id}.name`)}</span>
-                    <span className="relative mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 font-sans text-caption text-quiet">
-                      {where}
-                      {locked ? <span className={cn(PREMIUM_CHIP, "px-2")}>{t("study.purifyPlus")}</span> : null}
+                    {/* Whole over the words, and nothing laid on it. It travels into the head of the plan's own page, and back. */}
+                    <PlanPicture plan={plan} tile />
+                    <span className="block px-4 pb-4 pt-3">
+                      <span className="ui-text block font-semibold leading-snug">{t(`plans.${plan.id}.name`)}</span>
+                      <span className="ui-caption mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                        {where}
+                        {locked ? <span className={cn(PREMIUM_CHIP, "px-2")}>{t("study.purifyPlus")}</span> : null}
+                      </span>
                     </span>
                   </Link>
                 </li>
@@ -201,9 +177,7 @@ function ContinueCard({
       </p>
       {/* No zero as a first sight (round 1's rule, build 97 note 7): the bar from the first day read. */}
       {read > 0 ? (
-        <span aria-hidden className="mt-4 block h-1 overflow-hidden rounded-full bg-line">
-          <span className="block h-full rounded-full bg-ink" style={{ width: `${Math.round((read / total) * 100)}%` }} />
-        </span>
+        <PlanRead read={read} total={total} />
       ) : null}
       <button
         type="button"
@@ -218,10 +192,8 @@ function ContinueCard({
 }
 
 /**
- * The season's plan, as a large picture card: the season's picture (the
- * Theotokos, or for Holy Week Christ Pantocrator) over the plan's name, what
- * it is, and how long; before the season, the day it begins. The
- * picture stands at the card's head with nothing laid over it.
+ * The season's plan, first among those not begun: the same card as stands at the head of its own page (PlanHead.tsx), the
+ * season's picture whole beside the plan's name, so a tap carries the card itself over. Before the season, the day it begins.
  */
 function SeasonCard({
   plan,
@@ -240,31 +212,27 @@ function SeasonCard({
   const { t, tn, locale } = useTranslate();
   // In a language the device can write (lib/i18n/deviceDates.ts), at noon UTC as the season gives it.
   const date = begins ? new Intl.DateTimeFormat(dateLocale(locale), { day: "numeric", month: "long", timeZone: "UTC" }).format(begins) : null;
+  const name = t(`plans.${plan.id}.name`);
   return (
-    <section aria-labelledby="plans-season" data-plans-season="" data-tour="plans" className={cn("ui-card p-0 overflow-hidden", !first && "mt-4")}>
-      <Link href={`/plans/${plan.id}`} className="tap-press block">
-        {/* The picture in a frame of its own: what travels into the head of the plan's page (1.9; data-carry). */}
-        <span aria-hidden data-carry={plan.season ? SEASON_PICTURES[plan.season] : SEASON_PICTURES.nativity} className="block h-36 overflow-hidden">
-          <CoverArt
-            src={plan.season ? SEASON_PICTURES[plan.season] : SEASON_PICTURES.nativity}
-            fallback={plan.season ? SEASON_PICTURES[plan.season] : SEASON_PICTURES.nativity}
-            size={420}
-            className="block h-36 w-full object-cover object-[50%_30%]"
-          />
-        </span>
-        <div className="p-5">
-          {date ? (
-            <p className="font-sans text-caption font-semibold text-quiet">{t("plans.season.begins", { date })}</p>
-          ) : null}
-          <h2 id="plans-season" className={cn("text-title-sm leading-snug text-ink", date && "mt-1")}>
-            {t(`plans.${plan.id}.name`)}
+    <section aria-labelledby="plans-season" data-plans-season="" data-tour="plans" className={cn(!first && "mt-4")}>
+      <Link href={`/plans/${plan.id}`} className="ui-card pl-card tap-press">
+        <PlanPicture plan={plan} />
+        <span className="pl-words">
+          {date ? <span className="ui-caption pl-when mb-1.5 font-semibold">{t("plans.season.begins", { date })}</span> : null}
+          <h2 id="plans-season" className="ui-heading pl-name text-balance" {...planName(name)}>
+            {name}
           </h2>
-          <p className="mt-1 font-sans text-detail leading-[1.55] text-quiet">{t(`plans.${plan.id}.body`)}</p>
-          <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 font-sans text-caption text-quiet">
-            {minutes ? `${tn("plans.days", plan.days.length)} · ${t("plans.minutesADay", { min: minutes })}` : tn("plans.days", plan.days.length)}
-            {locked ? <span className={PREMIUM_CHIP}>{t("study.purifyPlus")}</span> : null}
-          </p>
-        </div>
+          <span className="pl-facts ui-caption">
+            <span>{tn("plans.days", plan.days.length)}</span>
+            {minutes ? <span>{t("plans.minutesADay", { min: minutes })}</span> : null}
+            {locked ? (
+              <span className="mt-1">
+                <span className={PREMIUM_CHIP}>{t("study.purifyPlus")}</span>
+              </span>
+            ) : null}
+          </span>
+        </span>
+        <span className="ui-line pl-line">{t(`plans.${plan.id}.body`)}</span>
       </Link>
     </section>
   );

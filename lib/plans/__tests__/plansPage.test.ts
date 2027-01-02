@@ -9,11 +9,17 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { lastRead } from "@/components/plans/PlansClient";
+import { planCover } from "@/lib/plans/cover";
 import { READING_PLANS, getPlan } from "@/lib/plans/plans";
+import { SEASON_PICTURES } from "@/lib/plans/season";
 import { readAloudCover } from "@/lib/readAloud/covers";
 
 const read = (rel: string) => fs.readFileSync(path.resolve(__dirname, "../../..", rel), "utf8");
-const PAGE = read("components/plans/PlansClient.tsx");
+/** Without its comments, which say what a thing was before. */
+const plain = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, "");
+const PAGE = plain(read("components/plans/PlansClient.tsx"));
+const PICTURE = plain(read("components/plans/PlanPicture.tsx"));
+const SHEET = plain(read("components/plans/plans.css"));
 const CSS = read("app/globals.css");
 
 describe("the plan to continue", () => {
@@ -29,11 +35,18 @@ describe("the plan to continue", () => {
 });
 
 describe("a plan's tile", () => {
-  it("wears its first book's cover, streamed and never carried in the apps, or its season's picture", () => {
-    expect(PAGE).toContain(
-      "const cover = plan.season ? { src: SEASON_PICTURES[plan.season], fallback: SEASON_PICTURES[plan.season] } : readAloudCover(plan.cover ?? plan.days[0][0].book);",
-    );
-    expect(PAGE).toContain("<CoverArt");
+  it("wears its season's picture, or its saint's cover, streamed and never carried in the apps: one rule for the list and the plan's page", () => {
+    for (const plan of READING_PLANS) {
+      const cover = plan.season ? { src: SEASON_PICTURES[plan.season], fallback: SEASON_PICTURES[plan.season] } : readAloudCover(plan.cover ?? plan.days[0][0].book);
+      expect(planCover(plan), plan.id).toEqual({ src: cover.src, fallback: cover.fallback });
+    }
+    expect(PICTURE).toContain("const { src, fallback } = planCover(plan);");
+    expect(PICTURE).toContain("useCoversVersion();");
+    // Nowhere else is a plan's picture chosen or drawn.
+    for (const src of [PAGE, read("components/plans/PlanHead.tsx")]) {
+      expect(src).toContain("<PlanPicture plan={plan}");
+      expect(src).not.toMatch(/<CoverArt|readAloudCover|SEASON_PICTURES/);
+    }
   });
 
   it("wears the saint its books are attributed to, never the manuscript (his rule, 2026-11-09)", () => {
@@ -52,53 +65,47 @@ describe("a plan's tile", () => {
     for (const plan of READING_PLANS.filter((p) => !p.season)) expect(saint(plan.id), plan.id).not.toBeNull();
   });
 
-  it("melts its picture into the tile's ground by a mask, with nothing laid over it", () => {
-    expect(PAGE).toContain('className="plan-tile-picture absolute inset-0 h-full w-full"');
-    expect(PAGE).not.toMatch(/bg-gradient-to-|from-(?:night|page)/);
-    const rule = CSS.slice(CSS.indexOf(".plan-tile-picture {"), CSS.indexOf("}", CSS.indexOf(".plan-tile-picture {")));
-    expect(rule).toContain("mask-image: linear-gradient(to bottom,");
-    expect(rule).toContain("-webkit-mask-image:");
+  it("shows its picture whole over its words, with nothing laid over it and nothing of it faded", () => {
+    expect(PAGE).toMatch(/<PlanPicture plan=\{plan\} tile \/>\s*<span className="block px-4 pb-4 pt-3">\s*<span className="ui-text block font-semibold leading-snug">/);
+    for (const src of [PAGE, PICTURE, SHEET]) expect(src).not.toMatch(/mask|gradient|mix-blend/);
+    expect(CSS).not.toMatch(/\.plan-tile-picture|\.cover-head/);
   });
 
   it("shows Plus with its mark, never hidden", () => {
-    expect(PAGE).toContain('{locked ? <span className={PREMIUM_CHIP}>{t("study.purifyPlus")}</span> : null}');
+    expect(PAGE).toMatch(/\{locked \? <span className=\{cn\(PREMIUM_CHIP, "px-2"\)\}>\{t\("study\.purifyPlus"\)\}<\/span> : null\}/);
+    expect(PAGE).toMatch(/\{locked \? \(\s*<span className="mt-1">\s*<span className=\{PREMIUM_CHIP\}>\{t\("study\.purifyPlus"\)\}<\/span>/);
   });
 });
 
-// A plan's own page (1.9, the fifteen screens' round 3; the owner's note 7 of
-// build 97 with The four Gospels' page: "we need a better plans design").
+// A plan's own page (his note 7 of build 97 with The four Gospels' page: "we need a better plans design"; its head
+// written anew on 2027-01-02, so that every saint's head is whole: heads.test.ts).
 describe("a plan's own page", () => {
   const HEAD = read("components/plans/PlanHead.tsx");
   const CARD = read("components/plans/PlanTodayCard.tsx");
   const DAYS = read("components/plans/PlanPath.tsx");
   const SHELL = read("app/(app)/plans/[id]/page.tsx");
 
-  it("is led by the picture its tile wears, under the clear bar, the plan's name over its foot", () => {
-    // The tile's own rule, word for word, so the two never part.
-    expect(HEAD).toContain(
-      "const cover = plan.season ? { src: SEASON_PICTURES[plan.season], fallback: SEASON_PICTURES[plan.season] } : readAloudCover(plan.cover ?? plan.days[0][0].book);",
-    );
-    expect(HEAD).toContain("useCoversVersion();");
-    expect(HEAD).toMatch(/className="cover-head-picture under-topbar relative -mx-5 overflow-hidden/);
-    expect(HEAD).toMatch(/<h1 id="plan-title" className="cover-head-title [^"]*text-heading /);
-    expect(SHELL).toContain('revealTitleOn="plan-title" overlay />');
+  it("opens with one card: the picture its tile wears whole beside the plan's name, under the page's plain bar", () => {
+    expect(HEAD).toMatch(/<header data-plan-head="" className="ui-card pl-card">\s*<PlanPicture plan=\{plan\} into \/>\s*<div className="pl-words">\s*<h1 id="plan-title" /);
+    // The bar starts solid: nothing of the picture stands under it or its buttons.
+    expect(SHELL).toContain('revealTitleOn="plan-title" />');
+    expect(SHELL).not.toMatch(/\boverlay\b|under-topbar/);
     expect(SHELL).toContain("<PlanHead id={id} />");
     // One name on the page: the shell draws none of its own.
     expect(SHELL).not.toMatch(/<h1\b/);
+    // The name stands beside the picture or under it, never over it: no part of the card is drawn up or laid on another.
+    expect(SHEET).not.toMatch(/margin[^:;{}]*:[^;]*-\d|z-index|backdrop/);
   });
 
-  it("carries the tile's picture in, and back out, with its name pictured apart over it", () => {
-    expect(PAGE).toContain('data-plan-tile-picture="" data-carry={cover.src}>');
-    expect(PAGE).toContain("<span aria-hidden data-carry={plan.season ? SEASON_PICTURES[plan.season] : SEASON_PICTURES.nativity}");
-    expect(HEAD).toContain("data-carry-into={cover.src}");
-    expect(CSS).toMatch(/\.cover-head:has\(> \.cover-head-picture\[data-carrying\]\) > \.cover-head-words \{\s*view-transition-name: cover-words;/);
+  it("is the season's card of the list, so a tap carries the card over", () => {
+    expect(PAGE).toMatch(/className="ui-card pl-card tap-press">\s*<PlanPicture plan=\{plan\} \/>\s*<span className="pl-words">/);
   });
 
-  it("shades the picture with the page's own ground and nothing else: no rays, no stripe, no fixed colour but the old WebView's", () => {
-    const rule = CSS.slice(CSS.indexOf(".cover-head-shade {"), CSS.indexOf("}", CSS.indexOf(".cover-head-shade {")));
-    expect(rule).toContain("var(--color-night) 100%");
-    expect(rule).not.toMatch(/conic|radial|repeating/);
-    expect(HEAD).not.toMatch(/border-(s|e|l|r|inline-start)-\d|bg-gradient/);
+  it("carries the picture in from the list, and back out", () => {
+    expect(PICTURE).toContain('{...(into ? { "data-carry-into": src } : { "data-carry": src })}');
+    // Drawn at once under the one that arrives on it, and with the card's corner of its own, which it wears on the way.
+    expect(SHEET).toMatch(/\.pl-picture:is\(\[data-carried-in\], \[data-landed\]\) \.img-arrive \{\s*opacity: 1;/);
+    expect(SHEET).toMatch(/\.pl-picture \{[^}]*border-start-start-radius: 22px;/);
   });
 
   it("makes the day one card for reading: its small line, the passage large, one Begin", () => {

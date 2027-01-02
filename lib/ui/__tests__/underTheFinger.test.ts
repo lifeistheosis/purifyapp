@@ -140,8 +140,9 @@ describe("a page that changes above the finger", () => {
     expect(page).toContain("const hold = useHeldPlace();");
     // Everything over the days is told, at the mark, to stay as tall as it is.
     expect(page).toContain("const { ref: head, keep: keepHead } = useNoShrink<HTMLDivElement>();");
-    // (From the fifteen screens' round 3 the plan's words, or its count and bar, lead that part: PlanState.)
-    expect(page).toMatch(/<div ref=\{head\}>\s*<PlanState [^>]*\/>\s*\{mounted && finished \? \(/);
+    expect(page).toMatch(/<div ref=\{head\}>\s*\{mounted && finished \? \(/);
+    // The plan's own card over that part keeps one room for its length and for its count, so a mark moves nothing in it.
+    expect(fs.readFileSync(path.join(process.cwd(), "components/plans/plans.css"), "utf8")).toMatch(/\.pl-facts \{[^}]*min-height: calc\(1\.5em \+ 14px\);/);
     expect(page.indexOf("<div ref={head}>")).toBeLessThan(page.indexOf("<PlanPath "));
   });
 

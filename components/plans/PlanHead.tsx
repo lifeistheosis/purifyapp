@@ -1,56 +1,73 @@
 "use client";
 
-// The head of a reading plan's page (1.9, the fifteen screens' round 3; the
-// owner's note 7 of build 97 with The four Gospels' page: "we need a better
-// plans design"). The plan's own picture leads the page: the picture its tile
-// wears on the plans list (the saint its books are attributed to, or its
-// season's picture; components/plans/PlansClient.tsx), as a band from the
-// screen's top under the clear bar, with the plan's name in the serif over
-// its foot. Under the name the band is shaded with the page's own ground, so
-// the name reads on every palette (app/globals.css, .cover-head-shade); the
-// shade is one plain fall to the ground and nothing else is laid on the
-// picture.
-//
-// The tile's picture travels into this band and back out of it
-// (lib/ui/routeMotion.ts, "A picture that leads to its own page": the tile
-// wears `data-carry`, this takes it by the same address), and the name is
-// pictured apart, over it, while it does (.cover-head-words, as Your rule's
-// head has it).
-//
-// The cover is streamed from the website and never carried in the apps
-// (lib/readAloud/covers.ts); with no signal the band is the manuscript plate
-// the apps carry, and then the plate with the cross
-// (components/player/CoverArt.tsx).
-
+import { leafTitle } from "@/components/reading/leafTitle";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { CoverArt } from "@/components/player/CoverArt";
+import { PlanPicture } from "@/components/plans/PlanPicture";
 import { getPlan } from "@/lib/plans/plans";
-import { SEASON_PICTURES } from "@/lib/plans/season";
-import { readAloudCover } from "@/lib/readAloud/covers";
-import { useCoversVersion } from "@/lib/readAloud/useCovers";
+import { usePlans } from "@/lib/plans/progress";
+import { useMounted } from "@/lib/useMounted";
 
+import "./plans.css";
+
+/**
+ * The head of a reading plan's page: one card with the saint's picture whole beside the plan's name, how long it is or how far
+ * it is read, and what it is. The picture is the one its tile wears on the plans' list, and travels from there into this card
+ * and back (lib/ui/routeMotion.ts, "A picture that leads to its own page").
+ *
+ * Until January 2, 2027 the picture was a band from the screen's top, with the clock, the bar's buttons and the plan's name
+ * over it. A band as wide as the screen cannot hold a whole head clear of all three: on a tablet and on a phone's side every
+ * saint was cut at the mouth, and on a phone the kings lost their crowns (the checker's find 6). Nothing stands on the picture
+ * now, and it is held by where the head is in it (lib/plans/heads.ts).
+ *
+ * Until a day is read the plan's length stands under its name, unless the name says it ("Acts in 28 days"), and from the first
+ * day the count and its line: no zero as a first sight (his note 7 of build 97). One room is kept for either, so the name
+ * stands still when the first day is marked.
+ */
 export function PlanHead({ id }: { id: string }) {
-  useCoversVersion();
-  const { t } = useTranslate();
+  const { t, tn } = useTranslate();
+  const mounted = useMounted();
+  const progress = usePlans()[id];
   const plan = getPlan(id);
   if (!plan) return null;
-  // The tile's own picture, by the tile's own rule.
-  const cover = plan.season ? { src: SEASON_PICTURES[plan.season], fallback: SEASON_PICTURES[plan.season] } : readAloudCover(plan.cover ?? plan.days[0][0].book);
+  const name = t(`plans.${id}.name`);
+  const total = plan.days.length;
+  const read = mounted && progress ? Object.keys(progress.done).length : 0;
   return (
-    <header className="cover-head relative" data-cover-head="">
-      <div
-        data-plan-picture={plan.season ? "season" : "saint"}
-        data-carry-into={cover.src}
-        className="cover-head-picture under-topbar relative -mx-5 overflow-hidden bg-card md:mx-0 pointer-events-none"
-      >
-        <CoverArt src={cover.src} fallback={cover.fallback} size={420} className="absolute inset-0 h-full w-full" />
-        <div aria-hidden className="cover-head-shade pointer-events-none" />
-      </div>
-      <div className="cover-head-words relative">
-        <h1 id="plan-title" className="cover-head-title text-balance text-heading leading-[1.1] text-ink">
-          {t(`plans.${id}.name`)}
+    <header data-plan-head="" className="ui-card pl-card">
+      <PlanPicture plan={plan} into />
+      <div className="pl-words">
+        <h1 id="plan-title" className="ui-heading pl-name text-balance" {...planName(name)}>
+          {name}
         </h1>
+        <div data-plan-state={read > 0 ? "count" : "days"} className="pl-facts ui-caption tabular-nums">
+          {read > 0 ? (
+            <>
+              <p>{t("plans.progress", { read, total })}</p>
+              <PlanRead read={read} total={total} />
+            </>
+          ) : name.includes(String(total)) ? null : (
+            <p>{tn("plans.days", total)}</p>
+          )}
+        </div>
       </div>
+      <p className="ui-line pl-line">{t(`plans.${id}.body`)}</p>
     </header>
+  );
+}
+
+/** From this many letters a word is wider than half a phone's card even at a row's size, and may be parted. */
+const LONG = 11;
+
+/** A plan's name on its card: as large as its longest word allows (plans.css, .pl-name). */
+export function planName(name: string) {
+  return { style: leafTitle(name), "data-long": name.split(/\s+/).some((word) => word.length > LONG) ? "" : undefined };
+}
+
+/** How far a plan is read, drawn. */
+export function PlanRead({ read, total }: { read: number; total: number }) {
+  return (
+    <div aria-hidden className="pl-read">
+      <i style={{ "--read": `${Math.round((read / total) * 100)}%` } as React.CSSProperties} />
+    </div>
   );
 }

@@ -1,0 +1,137 @@
+/* The plans' pages: docs/plans/update-notes/reader/README.md, "The plans' pages". On the eleven colors of a look and the app's
+   pieces (app/pieces.css).
+
+   A plan's card stands at the head of its own page, and is the season's card on the plans' list: the saint's picture whole at
+   the start, two wide by three tall, the plan's name at its foot, and what the plan is under both. On a tablet, and on a
+   phone's side, all the words stand beside the picture. */
+.pl-card {
+ display: flex;
+ flex-wrap: wrap;
+ padding: 0;
+ overflow: hidden;
+}
+/* Two halves; from letters a third larger one stands over the other (`--letters`, lib/ui/lettersPrepaint.ts), and then the
+   picture is a square. */
+.pl-picture,
+.pl-words {
+ flex: 1 1 max(45%, (var(--letters, 1) - 1.29) * 99999px);
+ min-width: 0;
+ max-width: 100%;
+}
+.pl-picture {
+ position: relative;
+ overflow: hidden;
+ aspect-ratio: 2 / 3;
+ aspect-ratio: calc((2 + clamp(0, (var(--letters, 1) - 1.29) * 9999, 1)) / 3);
+ /* Its own corner, and not the card's: it wears it while it travels here from the list. */
+ border-start-start-radius: 22px;
+}
+.pl-picture > *,
+.pl-tile-picture > * {
+ position: absolute;
+ inset: 0;
+ width: 100%;
+ height: 100%;
+}
+.pl-words {
+ display: flex;
+ flex-direction: column;
+ justify-content: flex-end;
+ padding: calc(var(--spacing) * 5) calc(var(--spacing) * 4) calc(var(--spacing) * 4) calc(var(--spacing) * 4.5);
+ container-type: inline-size;
+}
+/* A word of the name that is wider than its half makes the name smaller, down to a row's size, and is parted there
+   ("Apostel-geschichte"): `--word` is the longest, in the name's own size (components/reading/leafTitle.ts). No other word is.
+   The first line is for a WebView with no container units (Android before 105): half a phone's page. */
+.pl-name {
+ --size: 22px;
+ font-size: clamp(17px, calc((50vw - 58px) / (var(--word, 1) * var(--letters, 1))), var(--size));
+ font-size: clamp(17px, calc(100cqw / (var(--word, 1) * var(--letters, 1))), var(--size));
+ hyphens: manual;
+ overflow-wrap: break-word;
+}
+.pl-name[data-long] {
+ hyphens: auto;
+}
+.pl-facts {
+ display: grid;
+ align-content: start;
+ gap: 2px;
+ min-height: calc(1.5em + 14px);
+ margin-top: calc(var(--spacing) * 2);
+}
+.pl-line {
+ flex: 1 1 100%;
+ padding: calc(var(--spacing) * 4) calc(var(--spacing) * 5) calc(var(--spacing) * 5);
+}
+/* How far the plan is read: the line is full, and moved to where the reading is, so it runs on as a day is marked. */
+.pl-read {
+ height: 4px;
+ margin-top: calc(var(--spacing) * 2);
+ border-radius: 999px;
+ overflow: hidden;
+ background: var(--line);
+}
+.pl-read > i {
+ display: block;
+ height: 100%;
+ border-radius: inherit;
+ background: var(--ink);
+ transform: translateX(calc(var(--read, 0%) - 100%));
+}
+[dir="rtl"] .pl-read > i {
+ transform: translateX(calc(100% - var(--read, 0%)));
+}
+:where([data-motion="full"]) .pl-read > i {
+ transition: transform 200ms var(--ease-house);
+}
+/* The tile's picture travels into the leaf and back out of it (lib/ui/routeMotion.ts): the leaf is drawn at once under the one
+   arriving on it. */
+.pl-picture:is([data-carried-in], [data-landed]) .img-arrive {
+ opacity: 1;
+}
+@media (min-width: 768px) {
+ .pl-card {
+  --tall: min(400px, 54svh);
+  display: grid;
+  grid-template-columns: calc(var(--tall) * 2 / 3) minmax(0, 1fr);
+  grid-template-rows: 1fr auto auto auto;
+  column-gap: calc(var(--spacing) * 7);
+  padding-inline-end: calc(var(--spacing) * 7);
+ }
+ .pl-picture {
+  grid-row: 1 / -1;
+  min-height: var(--tall);
+  aspect-ratio: auto;
+  border-end-start-radius: 22px;
+ }
+ /* The words are the card's own rows here: the name, what the plan is, and how far it is read. */
+ .pl-words {
+  display: contents;
+ }
+ .pl-when {
+  grid-area: 1 / 2;
+  align-self: end;
+  padding-top: calc(var(--spacing) * 6);
+ }
+ .pl-name {
+  grid-area: 2 / 2;
+  font-size: 28px;
+ }
+ .pl-line {
+  grid-area: 3 / 2;
+  padding: calc(var(--spacing) * 3) 0 0;
+ }
+ .pl-facts {
+  grid-area: 4 / 2;
+  margin: calc(var(--spacing) * 3) 0 calc(var(--spacing) * 6);
+ }
+}
+
+/* A tile of the list: its picture whole over its words. */
+.pl-tile-picture {
+ position: relative;
+ overflow: hidden;
+ aspect-ratio: 1;
+ border-radius: 22px 22px 0 0;
+}
