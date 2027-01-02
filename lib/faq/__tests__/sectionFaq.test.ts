@@ -96,7 +96,9 @@ describe("where the \"i\" stands", () => {
     expect(code("app/(app)/bible/page.tsx")).toContain('<MobileHeader titleKey="nav.bible" info="bible" quietPlus />');
     expect(code("components/mobile/MobileHeader.tsx")).toContain('<SectionInfo section={info} className="-ms-1.5 text-paper/80" />');
     expect(code("components/nav/NativeBackBar.tsx")).toContain("<SectionInfo section={info} />");
-    expect(BACK_BAR_SECTIONS).toEqual(["saints", "chants", "catechism", "community", "shop"]);
+    expect(BACK_BAR_SECTIONS).toEqual(["saints", "catechism", "community", "shop"]);
+    // Chants wears its own bar since 2.2, its "i" at the end of it as Orthodox History's is.
+    expect(code("app/(app)/chants/page.tsx")).toContain('trailing={<SectionInfo section="chants" />}');
     // On a computer: first in the app bar's right-hand group, in its links' ink, named on hover (his yes to the drawing).
     const appNav = code("components/nav/AppNav.tsx");
     expect(appNav).toContain('<SectionInfo section={section} className="text-paper/65" />');

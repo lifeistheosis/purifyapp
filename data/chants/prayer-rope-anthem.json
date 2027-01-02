@@ -21,6 +21,7 @@
   },
   "cover": {
     "src": "/audio/art/anthem.jpg",
+    "whole": "/audio/art/whole/trinity.v1.webp",
     "alt": "The Holy Trinity, the three angels at Abraham's table",
     "credit": "St Andrei Rublev, The Holy Trinity, early 15th century, Tretyakov Gallery. Public domain."
   },

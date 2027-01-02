@@ -42,18 +42,19 @@ const code = (rel: string) =>
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/^\s*\/\/.*$/gm, "");
 
-describe("a chant language chosen moves as a tab does (Gate 20, Chants; the language row since 2.1's shelves)", () => {
+describe("a chant language chosen moves as a tab does (Gate 20, Chants; a list in a sheet since 2.2)", () => {
   const src = code("components/chants/ChantsHome.tsx");
+  const list = code("components/chants/ChantLanguages.tsx");
 
-  it("sets the language inside an in-page move", () => {
+  it("sets the language inside an in-page move, the icons on the wall gliding to their places", () => {
     expect(src).toContain('import { movePage } from "@/lib/ui/inPageMove";');
-    expect(src).toMatch(/movePage\(\(\) => setLanguage\(next\)\)/);
+    expect(src).toMatch(/movePage\(\(\) => setLanguage\(next\), \{ glides: /);
+    expect(src.match(/setLanguage\(/g)).toHaveLength(1);
   });
 
-  it("leaves no chip setting it at once", () => {
-    expect(src).not.toMatch(/onClick=\{\(\) => setLanguage\(/);
-    expect(src).toMatch(/onClick=\{\(\) => chooseLanguage\(null\)\}/);
-    expect(src).toMatch(/onClick=\{\(\) => chooseLanguage\(language === lang \? null : lang\)\}/);
+  it("moves once the list has gone down, so the page is seen to change", () => {
+    expect(src).toMatch(/onChoose=\{chooseLanguage\}/);
+    expect(list).toContain("<WhenGone");
   });
 });
 

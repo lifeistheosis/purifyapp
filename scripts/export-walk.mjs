@@ -4152,38 +4152,31 @@ await section(34, async () => {
   const home = await page.evaluate(() => {
     const root = document.querySelector("[data-route-content]");
     const featured = root?.querySelector("section[aria-labelledby=chants-featured]");
-    const all = root?.querySelector("section[aria-labelledby=chants-all]");
     return {
       text: root?.innerText ?? "",
       featured: featured
         ? {
             title: (featured.querySelector("h2")?.textContent ?? "").trim(),
             cover: featured.querySelector("[data-cover]")?.getAttribute("data-cover") ?? null,
-            buttons: [...featured.querySelectorAll("button")].map((b) => (b.textContent ?? "").trim()),
+            plays: featured.querySelectorAll("button").length,
           }
         : null,
-      rows: [...(root?.querySelectorAll("section[aria-labelledby^=chants-row-]") ?? [])].map((s) => ({
-        heading: (s.querySelector("[role=heading]")?.textContent ?? "").trim(),
-        chants: s.querySelectorAll("a[href*='/chants/']").length,
-      })),
-      all: all ? all.querySelectorAll("li a[href*='/chants/']").length : 0,
+      // Each icon on the wall under it, by the chant it opens (2.2, N15; components/chants/ChantsHome.tsx).
+      wall: [...(root?.querySelectorAll(".chants-wall a[href*='/chants/']") ?? [])].map((a) => new URL(a.href).pathname.split("/")[2]),
+      pills: root?.querySelectorAll(".ui-chip, .ui-choice").length ?? 0,
       covers: [...(root?.querySelectorAll("[data-cover]") ?? [])].map((c) =>
         c.getAttribute("data-cover") === "img" ? Boolean(c.querySelector("img")) : Boolean(c.querySelector("svg line")),
       ),
     };
   });
-  const anthemTitle = en["chants.item.prayerRopeAnthem.title"];
   must(
     Boolean(home.featured) && (home.featured.cover === "img" || home.featured.title === en["chants.item.paschalCanon.title"]),
     `the Chants home opens on a chant with a cover, or on the Paschal Canon in its season (${home.featured ? `${home.featured.title}, ${home.featured.cover}` : "nothing at the top"})`,
   );
-  if (home.featured?.title === anthemTitle) must(["English", "Français", "العربية"].every((l) => home.featured.buttons.includes(l)), "with the Anthem's three versions to choose between");
+  must(home.featured?.plays === 1 && home.pills === 0, `with one Play, and no pill on the page (${home.featured?.plays ?? 0} buttons, ${home.pills} pills)`);
   must(home.text.includes(en["chants.needsConnection"]), "and with no signal it says they play with a connection");
-  must(home.rows.length > 0 && home.rows.every((r) => r.chants > 0), `every row drawn holds a chant, none empty (${home.rows.map((r) => `${r.heading} ${r.chants}`).join(", ") || "no rows"})`);
-  // 2.1 (the shelves, his yes of 2026-12-12): the All chants list left; each chant stands once, the one at
-  // the top on no shelf (components/chants/ChantsHome.tsx).
-  const placed = home.rows.reduce((n, r) => n + r.chants, 0) + (home.featured ? 1 : 0);
-  must(home.all === 0 && placed === library.length, `every chant stands once, the one at the top and the shelves (${placed} of ${library.length}${home.all ? `; and an All chants list of ${home.all}` : ""})`);
+  const placed = new Set(home.wall).size + (home.featured ? 1 : 0);
+  must(home.wall.length > 0 && new Set(home.wall).size === home.wall.length && placed === library.length, `every chant stands once, the one at the top and the icons under it (${placed} of ${library.length})`);
   must(home.covers.length > 0 && home.covers.every(Boolean), `no cover is an empty box: each is an icon or the plate's cross (${home.covers.filter(Boolean).length} of ${home.covers.length})`);
   await page.screenshot({ path: path.join(SHOTS, "chants-home-phone.png"), fullPage: true });
 

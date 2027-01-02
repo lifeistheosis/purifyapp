@@ -2,14 +2,11 @@
 // gate's third run on /chants/, Play (the arbiter's word of 2026-11-11,
 // 15:37 UTC):
 //  - a verse of one line was a button 33.6px tall (24px at 1.4), under 44 to
-//    a finger. The gap between lines moves inside each line, so every line is
-//    44 or more to a finger while the words stand exactly as far apart as
-//    round 8 B drew them, 20px, with a strip between that no line's target
-//    reaches, so a slip does not take the neighbour;
+//    a finger. The room between lines stands inside each line (2.2), so every
+//    line is 44 or more to a finger and a tap anywhere goes to a line;
 //  - in Arabic its top row stood by physical sides: Close and the save mark
 //    were 8 to 11px off their mirror. They stand by start and end now.
-// A chant's own page sings along the same way, and its lines are held the
-// same: 44 to a finger with the 15px between its words kept.
+// A chant's own page sings along the same way, and its lines are held the same.
 // What a reader would notice if this broke: a line they tap to hear again
 // that the finger misses, or, in Arabic, Close and the save mark out of line
 // with the row they stand in.
@@ -21,7 +18,7 @@ import { describe, expect, it } from "vitest";
 
 const ROOT = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), "utf8").replace(/\r\n/g, "\n");
-const css = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
+const css = read("components/player/sung-words.css").replace(/\/\*[\s\S]*?\*\//g, "");
 /** A rule's body by its exact selector. */
 const rule = (selector: string) => {
   const at = css.indexOf(`\n${selector} {`);
@@ -29,33 +26,15 @@ const rule = (selector: string) => {
 };
 const px = (body: string, prop: string) => Number(new RegExp(`\\b${prop}: ([\\d.]+)px;`).exec(body)?.[1] ?? Number.NaN);
 
-describe("Now Playing's lines and its top row", () => {
-  it("gives every line 44 or more to a finger, the 20px between lines kept and a strip between them no target reaches", () => {
-    const line = rule('[data-sung-look="player"] li[data-sung]');
-    const inside = rule('[data-sung-look="player"] li[data-sung] > :is(button, div)');
-    const main = rule('[data-sung-look="player"] [data-sung-main]');
-    const between = px(line, "margin-bottom");
-    const pad = px(inside, "padding-block");
-    const oneLine = px(main, "font-size") * Number(/line-height: ([\d.]+);/.exec(main)?.[1]);
-    expect(oneLine).toBeCloseTo(33.6, 1);
-    expect(oneLine + 2 * pad).toBeGreaterThanOrEqual(44);
-    expect(between + 2 * pad).toBe(20);
-    expect(between).toBeGreaterThan(0);
-  });
-
-  it("gives every line on a chant's own page 44 or more to a finger, the 15px between its words kept", () => {
-    // Found 2026-11-11 with the recording standing in: once it plays, each line
-    // is a button, and a line of one row was 29.8px tall (21px at 1.42).
-    const line = rule('[data-sung-look="page"] li[data-sung]');
-    const inside = rule('[data-sung-look="page"] li[data-sung] > :is(button, div)');
-    const main = rule('[data-sung-look="page"] [data-sung-main]');
-    const between = px(line, "margin-bottom");
-    const pad = px(inside, "padding-block");
-    const oneLine = px(main, "font-size") * Number(/line-height: ([\d.]+);/.exec(main)?.[1]);
-    expect(oneLine).toBeCloseTo(29.8, 1);
-    expect(oneLine + 2 * pad).toBeGreaterThanOrEqual(44);
-    expect(between + 2 * pad).toBeCloseTo(15, 5);
-    expect(between).toBeGreaterThan(0);
+describe("a line of the words, and Now Playing's top row", () => {
+  it("is 44 or more to a finger everywhere the words are lit, and touches the next: no line's tap falls between two", () => {
+    const line = rule("[data-sung-look] li[data-sung] > :is(button, div)");
+    expect(px(line, "min-height")).toBeGreaterThanOrEqual(44);
+    expect(line).toContain("width: 100%;");
+    expect(line).toContain("touch-action: manipulation;");
+    // The room round a line is inside it, so all of it goes there, and a line of one row still stands 44 tall.
+    expect(line).toContain("padding-block: var(--sung-pad);");
+    expect(css).not.toMatch(/li\[data-sung\][^{]*\{[^}]*margin/);
   });
 
   it("stands its top row by start and end, so the row mirrors in Arabic", () => {
