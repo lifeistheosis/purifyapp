@@ -60,7 +60,7 @@ describe("the line under a saint's name on his web", () => {
       expect(tagClass, cut).not.toContain(cut);
     }
     // Its own line height, the one the layout counts by (TAG_LINE, 10.5px at 1.5).
-    expect(tagClass).toContain("text-[10.5px] leading-[1.5]");
+    expect(tagClass).toContain("text-[calc(10.5px/var(--letters,1))] leading-[1.5]");
     expect(TAG_LINE).toBe(10.5 * 1.5);
   });
 

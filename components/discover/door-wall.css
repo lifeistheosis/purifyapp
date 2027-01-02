@@ -300,8 +300,7 @@ html[data-reading-mode="parchment"] .door-wall > [data-place="great"] .door-fram
  }
 }
 
-/* The great picture goes up slower than the page. It alone: rows that moved under the thumb stuttered on a phone
-   (components/reading/room.module.css). */
+/* The great picture goes up slower than the page. It alone: rows that moved under the thumb stuttered on a phone. */
 @keyframes door-great-away {
  to {
   transform: translate3d(0, 18%, 0);

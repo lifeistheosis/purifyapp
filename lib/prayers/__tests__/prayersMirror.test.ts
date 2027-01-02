@@ -12,17 +12,13 @@ import { describe, expect, it } from "vitest";
  * `centered`) and needs no nudge that Arabic would read as a side.
  */
 const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), "utf8");
-const TILES = "components/mobile/SoftTiles.tsx";
 const PAGE = "app/(app)/prayers/page.tsx";
 
 describe("Prayers in Arabic", () => {
-  it("draws the play mark centred on its box, with no nudge to a side", () => {
-    for (const file of [TILES, PAGE]) {
-      const source = read(file);
-      expect(source, file).not.toContain("translate-x-[1px]");
-      expect(source, file).not.toContain('d="M7 5.5v13l11-6.5L7 5.5z"');
-    }
-    expect(read(TILES)).toMatch(/<Play size=\{\d+\} centered \/>/);
+  it("nudges no mark to a side", () => {
+    const source = read(PAGE);
+    expect(source).not.toContain("translate-x-[1px]");
+    expect(source).not.toContain('d="M7 5.5v13l11-6.5L7 5.5z"');
     // The way to the chants opens the library and plays nothing, so nothing here is left to mirror.
     expect(read(PAGE)).not.toContain("<Play");
   });

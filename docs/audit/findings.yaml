@@ -2909,7 +2909,19 @@ findings:
       comes beside it, in either order, writes no day (lastDayOf). Proved in
       the unit tests and in the free week's rehearsal, which fail on the live
       code. Not live: it changes who has access, so it waits for his word.
-    evidence: app/api/billing/revenuecat/route.ts; lib/billing/webhookGrant.ts (lastDayOf); lib/billing/__tests__/revenuecatRoute.test.ts ("keeps what they pay for through the store's days of grace"); docs/plans/v2.1/free-week/rehearsal.test.ts (troubleInTheWeek, troubleAtTheEnd, troubleAllAlong)
+      The same day, a hole in that mend, found by the website's checker and
+      closed in a second commit. A card that is never mended ends with a word
+      (EXPIRATION) that names the month that was paid, days back. Written over
+      the last day of the grace it was too old for the letter about an end,
+      which never went, and "a month on" came early. Now an end after a failed
+      charge never moves behind what was given, nor past the moment it is told,
+      and renewal turned off or on in those days writes no day (dayOn). The
+      letter goes once, the morning after. That holds too where the store gives
+      up sooner, where they leave within those days, and where the word comes
+      days late or twice. A refund, and a plan whose charges went through, are
+      as before. Not looked at: a change of plan (PRODUCT_CHANGE) inside those
+      days, which is as it was. What is left of it: F-77.
+    evidence: app/api/billing/revenuecat/route.ts; lib/billing/webhookGrant.ts (lastDayOf, dayOn); lib/billing/__tests__/revenuecatRoute.test.ts ("keeps what they pay for through the store's days of grace"); lib/billing/__tests__/givenPro.test.ts ("a card that fails and is never mended"); docs/plans/v2.1/free-week/rehearsal.test.ts (troubleInTheWeek, troubleAtTheEnd, troubleAllAlong, neverMended, proNeverMended)
     action: with the next push of the website, at his word. F-53's waiting patch (docs/plans/v2.1/desktop/gift-days/days-are-safe.patch) touches the same route and no longer applies to the branch by itself (lib/ops/maintenance.ts), so it is laid over this one by hand
     safe_to_automate: false
     review: owner
@@ -2934,6 +2946,50 @@ findings:
       word, with F-75.
     evidence: lib/email/lifecyclePlan.ts (plus_ended); lib/email/__tests__/lifecyclePlan.test.ts ("gives a plan that renews a day for the store's word of it"); docs/plans/v2.1/free-week/rehearsal.test.ts (toldLate)
     action: with the next push of the website, at his word
+    safe_to_automate: false
+    review: owner
+
+  - id: F-77
+    title: Who goes from Pro down to Plus on the day a charge fails keeps Pro to the last day of the grace
+    area: billing
+    severity: P3
+    confidence: confirmed
+    status: confirmed
+    status_notes: >-
+      Found 2027-01-02 by the website's checker, in the mend of F-75, so it is
+      live only once that is. A member with Pro has chosen to go down to Plus
+      when the month ends. On that day the charge fails, and the store's days
+      of grace stand as Pro. They mend the card, and what is charged is Plus.
+      Their row then has Plus to its new day, and Pro still to the last day of
+      the grace. Rare, and in the member's favor: days of Pro that nobody paid
+      for, never a day too few. Left so on purpose. Pro should end with that
+      payment only where it is surely the same subscription, and nothing that
+      is kept says so. The apps do not tell the store that one plan replaces
+      the other, so Plus and Pro can be two subscriptions of one store. A Plus
+      of its own that renews in those days, a gift of Pro opened in them and a
+      Pro given by hand must all leave Pro alone.
+    evidence: app/api/billing/revenuecat/route.ts (a payment for Plus writes the columns of Plus alone, F-60); lib/billing/plusEvents.ts (what is kept of an event)
+    action: none for now. What would tell them apart is the store's own number of the subscription (original_transaction_id), which comes with each event. Keeping it is a new field, and so the owner's to decide
+    safe_to_automate: false
+    review: owner
+
+  - id: F-78
+    title: Pro given by hand to who pays for a Pro of their own is cut to that plan's own day
+    area: billing
+    severity: P2
+    confidence: confirmed
+    status: confirmed
+    status_notes: >-
+      Live, and old. The next word of their own plan (a renewal, the renewal
+      turned off, a failed charge) writes that plan's last day over the one that
+      was given by hand, and nobody is told. Seen 2027-01-02 by the website's
+      checker, the same on the live code and on the branch. The cause is F-53's,
+      for a plan given by hand and not by a gift. F-53's saved work keeps the
+      days of a gift alone, by design: there the admin's card says, before he
+      gives, that a renewal can end a plan given by hand, and that a gift keeps
+      all its days.
+    evidence: lib/billing/webhookGrant.ts (proColumns); docs/plans/v2.1/desktop/gift-days/built.md, "Part 2" (the comp, on that card, for one who pays)
+    action: for a later round, with F-53. Until then, for a member who pays for Pro, give nothing by hand that has to outlast their plan
     safe_to_automate: false
     review: owner
 

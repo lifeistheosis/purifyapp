@@ -15,8 +15,12 @@ const s = vi.hoisted(() => ({
   /** The phone's row as the website keeps it; null: the website has none. */
   row: null as null | { morning: string | null; evening: string | null },
   website: "ok" as "ok" | "offline",
+  /** How long the website takes over each of the next registrations, in ms. */
+  takes: [] as number[],
   profile: { pushCommunity: false, pushShop: false, pushUpdates: false } as Record<string, boolean>,
   log: [] as string[],
+  /** What was said in the page itself, for the switches that stand on it. */
+  said: [] as string[],
 }));
 
 vi.mock("@/lib/supabase/localSession", () => ({ readLocalSessionUser: () => s.user }));
@@ -44,6 +48,8 @@ vi.mock("@/lib/api/client", () => ({
     }
     // app/api/push/device/route.ts: a time that is null, or left out, is no reminder.
     const body = JSON.parse(String(init.body)) as { morningTime?: string | null; eveningTime?: string | null };
+    const ms = s.takes.shift();
+    if (ms) await new Promise((done) => setTimeout(done, ms));
     s.log.push("phone saved");
     s.row = { morning: body.morningTime ?? null, evening: body.eveningTime ?? null };
     return { ok: true, status: 200 };
@@ -81,11 +87,13 @@ beforeEach(async () => {
     listeners: new Map(),
     row: null,
     website: "ok",
+    takes: [],
     profile: { pushCommunity: false, pushShop: false, pushUpdates: false },
     log: [],
+    said: [],
   });
   vi.stubGlobal("window", {
-    dispatchEvent: () => true,
+    dispatchEvent: (e: Event) => (s.said.push(e.type), true),
     localStorage: {
       getItem: (k: string) => s.store.get(k) ?? null,
       setItem: (k: string, v: string) => void s.store.set(k, v),
@@ -166,5 +174,58 @@ describe("on a phone", () => {
     expect(s.log.at(-1)).toBe("phone let go");
     expect(s.row).toBeNull();
     expect(await reminders.deviceStatus()).toBe("not-subscribed");
+  });
+});
+
+// The checker's find 12 (docs/plans/update-notes/test-builds/check-126.md): a reminder turned off with no signal said off,
+// and rang on until the app was closed and opened again.
+describe("a prayer turned off with no signal", () => {
+  beforeEach(async () => {
+    await reminders.setReminder("morning", true);
+    await reminders.setReminder("evening", true);
+    s.website = "offline";
+    await reminders.setReminder("evening", false);
+  });
+
+  it("is off at the website as soon as there is one, with nothing opened anew", async () => {
+    expect(s.row).toEqual({ morning: "07:00", evening: "21:00" });
+    expect(reminders.changeWaits()).toBe(true);
+    // Back in the app, still without one.
+    s.said = [];
+    await native.sayTimes();
+    expect(reminders.changeWaits()).toBe(true);
+    expect(s.said).toEqual([]);
+    s.website = "ok";
+    await native.sayTimes();
+    expect(s.row).toEqual({ morning: "07:00", evening: null });
+    // The page says that it waits for a signal until this moment, and is told of it.
+    expect(reminders.changeWaits()).toBe(false);
+    expect(s.said).toEqual(["purify:push.device"]);
+    // Heard once, it is not said again.
+    s.log = [];
+    await native.sayTimes();
+    expect(s.log).toEqual([]);
+  });
+
+  it("gives way to the reader's last word, though the website is slow over the one before it", async () => {
+    s.website = "ok";
+    s.takes = [60, 0];
+    const again = native.sayTimes();
+    await reminders.setReminder("evening", true);
+    await again;
+    expect(s.row).toEqual({ morning: "07:00", evening: "21:00" });
+    expect(reminders.changeWaits()).toBe(false);
+  });
+
+  it("waits with its account: nothing goes up for who is signed out, or for a phone that was let go", async () => {
+    s.website = "ok";
+    s.log = [];
+    s.user = null;
+    await native.sayTimes();
+    s.user = { id: "ben" };
+    await reminders.disableReminders();
+    await native.sayTimes();
+    expect(s.log).toEqual(["phone let go"]);
+    expect(reminders.changeWaits()).toBe(false);
   });
 });

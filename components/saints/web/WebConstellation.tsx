@@ -99,8 +99,9 @@ import { creditWords } from "@/lib/credits/saintPictures";
 
 /** Legible over the lines and the icon's light, in the page's own ground. */
 const LABEL_SHADOW = "[text-shadow:0_1px_6px_var(--color-night),0_0_2px_var(--color-night)]";
-/** A saint's name and its line under his circle, and the middle saint's ring and name: drawn the same for a saint who leaves in a glide. */
-const NAME_CLASS = "mt-1.5 font-sans text-[11.5px] font-semibold leading-[1.22] text-ink";
+/** A saint's name and its line under his circle, and the middle saint's ring and name: drawn the same for a saint who leaves in a glide.
+ *  At one size whatever the phone's letters (--letters): larger, a name lay over the next saint's face. His card and his page have it large. */
+const NAME_CLASS = "mt-1.5 font-sans text-[calc(11.5px/var(--letters,1))] font-semibold leading-[1.22] text-ink";
 /**
  * The line under a saint's name ("Nicaea, 787", "In the Lives"): the ink, as the name over it, told from it by its size
  * and its weight. It stands over the middle icon's light, where the quiet read 3.62:1 in the dark looks (of the 114 webs
@@ -111,10 +112,10 @@ const NAME_CLASS = "mt-1.5 font-sans text-[11.5px] font-semibold leading-[1.22] 
  * syllable (tagText), at the line height the layout counts it by (TAG_LINE,
  * lib/saints/webLayout.ts, tagLines), the one it took from the page before.
  */
-const TAG_CLASS = "mt-0.5 max-w-full font-sans text-[10.5px] leading-[1.5] text-ink";
+const TAG_CLASS = "mt-0.5 max-w-full font-sans text-[calc(10.5px/var(--letters,1))] leading-[1.5] text-ink";
 const MIDDLE_RING_CLASS =
   "rounded-full shadow-[0_0_0_4px_var(--color-night),0_0_0_5.5px_color-mix(in_srgb,var(--color-paper)_55%,transparent)]";
-const MIDDLE_NAME_CLASS = "mt-2.5 text-center font-heading text-[16px] font-semibold leading-[1.2] text-ink";
+const MIDDLE_NAME_CLASS = "mt-2.5 text-center font-heading text-[calc(16px/var(--letters,1))] font-semibold leading-[1.2] text-ink";
 
 /**
  * A saint's name under his circle. A word too wide for the label on a narrow

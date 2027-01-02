@@ -22,7 +22,7 @@ const F: Florilegium = {
 describe("a florilegium as words", () => {
   it("names each line's source as its card does", () => {
     expect(itemSource(F.items[0])).toBe("1 Thessalonians 5:17");
-    expect(itemSource(F.items[1])).toBe("St Theophan, The Art of Prayer");
+    expect(itemSource(F.items[1])).toBe("St. Theophan, The Art of Prayer");
   });
 
   it("keeps every line word for word, its source under it and the note after, and leaves out a line with no words", () => {
@@ -31,7 +31,7 @@ describe("a florilegium as words", () => {
         "On Prayer",
         "Lines that struck me",
         "Pray without ceasing.\n1 Thessalonians 5:17",
-        "Prayer is the breath of the soul.\nSt Theophan, The Art of Prayer\n(keep this)",
+        "Prayer is the breath of the soul.\nSt. Theophan, The Art of Prayer\n(keep this)",
         "purifyapp.net",
       ].join("\n\n"),
     );

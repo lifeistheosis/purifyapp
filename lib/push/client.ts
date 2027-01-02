@@ -434,8 +434,8 @@ async function askForDevices(): Promise<boolean | null> {
  *
  * A change the server did not take (signed out, offline, a failed save) is
  * kept on this browser with whatever already waits, and the browser is
- * marked unsaved, so the sign-in (flushPending) or the next visit that is
- * signed in (healWebPush) sends it. This used to look for an ok and do
+ * marked unsaved, so the sign-in (flushPending), the signal's return or the
+ * next visit that is signed in (healWebPush) sends it. This used to look for an ok and do
  * nothing otherwise: a time changed while signed out was dropped, and after
  * the sign-in the browser went on at the times it had before.
  */
@@ -516,11 +516,11 @@ export async function removeSubscription(): Promise<void> {
   }
   const sub = await getExistingSubscription();
   if (!sub) return;
-  await fetch(
-    `/api/push/subscribe?endpoint=${encodeURIComponent(sub.endpoint)}`,
-    { method: "DELETE" },
-  );
+  // The browser stops whether or not the website hears of it: nothing can reach it then, and the next send finds its row
+  // dead and takes it away. With no signal it used to stay, since the website was asked first, and ring on for good.
+  const told = fetch(`/api/push/subscribe?endpoint=${encodeURIComponent(sub.endpoint)}`, { method: "DELETE" }).catch(() => null);
   await sub.unsubscribe();
+  await told;
 }
 
 // --- Anonymous → signed-in handoff --------------------------------------
@@ -568,6 +568,9 @@ function readPending(): PendingPush | null {
     return null;
   }
 }
+
+/** Whether something changed here has still to be sent: the sign-in, the signal's return or the next visit sends it. */
+export const webChangeWaits = (): boolean => readPending() !== null;
 
 /** The times a stash carries, real ones and prayers turned off, and only those. */
 function pendingTimes(pending: PendingPush): ReminderChange {

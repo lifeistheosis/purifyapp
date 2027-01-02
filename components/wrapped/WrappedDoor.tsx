@@ -1,22 +1,26 @@
 "use client";
 
-// The way in to Purify Wrapped on You (N85). In a build for Ven's own phone alone: readers find it in Settings and in their
-// Vault once it has opened. The year is laid in the look's own two colors, by the same hand as the scenes.
+// The way back to Purify Wrapped (N85): the year laid in the look's own two colors, by the same hand as the scenes. It
+// stands from the day the story opens (lib/wrapped/dates.ts). Its place is the reader's Vault; a build for Ven's own phone
+// has it on You as well. Settings has the same way as a row of its own.
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
-import { TEST_BUILD } from "@/lib/build/testBuild";
+import { todayKey } from "@/lib/rhythm/dayKey";
 import { stoneColors } from "@/lib/wrapped/colors";
-import { NAME_YEAR } from "@/lib/wrapped/dates";
+import { isOpen, NAME_YEAR } from "@/lib/wrapped/dates";
 import { stillPicture } from "@/lib/wrapped/still";
 import { YEAR_STRIP, yearStrip } from "@/lib/wrapped/stones/pictures";
+
+const never = () => () => {};
 
 export function WrappedDoor({ className = "" }: { className?: string }) {
   const { t } = useTranslate();
   const canvas = useRef<HTMLCanvasElement>(null);
+  const open = useSyncExternalStore(never, () => isOpen(todayKey()), () => false);
   useEffect(() => {
     const el = canvas.current;
     if (!el?.parentElement) return;
@@ -26,9 +30,9 @@ export function WrappedDoor({ className = "" }: { className?: string }) {
     const watch = new MutationObserver(draw);
     watch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-look", "data-reading-mode", "data-theme"] });
     return () => watch.disconnect();
-  }, []);
+  }, [open]);
 
-  if (!TEST_BUILD) return null;
+  if (!open) return null;
   return (
     <Link href="/wrapped" className={`ui-card block ${className}`} data-wrapped-door="">
       <canvas ref={canvas} aria-hidden="true" className="block w-full" style={{ aspectRatio: `${YEAR_STRIP.w} / ${YEAR_STRIP.h}` }} />

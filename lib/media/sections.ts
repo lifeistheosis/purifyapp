@@ -43,7 +43,7 @@ export type SectionMedia = {
   focus?: "top" | "center" | "bottom";
   /**
    * An icon, shown whole beside the section's words rather than cropped to a
-   * wide plate (components/mobile/SectionMasthead.tsx). A panel icon is tall
+   * wide plate. A panel icon is tall
    * and its subject is a face: the wide crop is how the last Prayers picture
    * came to end at the beard.
    */
