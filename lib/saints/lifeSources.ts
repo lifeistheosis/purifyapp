@@ -457,6 +457,181 @@ export const LIFE_SOURCE_BOOKS = {
     publicDomain: true,
     at: "https://archive.org/details/bim_early-english-books-1641-1700_patrologiae-cursus-completus-_1864_114",
   },
+  passionOfVincent: {
+    name: "The Passion of St. Vincent the Deacon (in Latin), in Ruinart, Acts of the Martyrs (1859), pages 400 to 406",
+    publicDomain: true,
+    at: "https://archive.org/details/actamartyrumpthe00ruin/page/n419",
+  },
+  prudentiusVincent: {
+    name: "Prudentius, The Crowns of the Martyrs, Hymn V (in Latin), edited by Albert Dressel (1860), pages 350 to 371",
+    publicDomain: true,
+    at: "https://archive.org/details/aureliiprudenti01prudgoog/page/n428",
+  },
+  elvira: {
+    name: "C. J. Hefele, A History of the Christian Councils, to A.D. 325, translated by William R. Clark, second edition (1872), page 132",
+    publicDomain: true,
+    at: "https://archive.org/details/historyofcouncil00hefeuoft/page/n149",
+  },
+  oca1111: {
+    name: "The Orthodox Church in America, Lives of the Saints, November 11",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/11/11",
+  },
+  augustine276: {
+    name: "St. Augustine, Sermon 276, on the feast of the Martyr Vincent (in Latin)",
+    publicDomain: true,
+    at: "https://www.augustinus.it/latino/discorsi/discorso_389_testo.htm",
+  },
+  greece0122: {
+    name: "The Church of Greece (Apostoliki Diakonia), The Lives of the Saints, January 22 (in Greek)",
+    publicDomain: false,
+    at: "https://apostoliki-diakonia.gr/eortologio/january/22-january/",
+  },
+  actsOfFructuosus: {
+    name: "Acts of SS. Fructuosus and his Deacons, in Some Authentic Acts of the Early Martyrs, translated by E. C. E. Owen (1927), pages 100 to 104",
+    publicDomain: true,
+    at: "https://archive.org/details/owen-1927-authentic-acts-of-the-early-martyrs/page/n101",
+  },
+  fructuosusBaringGould: {
+    name: "S. Baring-Gould, The Lives of the Saints, volume 1 (1914), pages 312 to 315",
+    publicDomain: true,
+    at: "https://archive.org/details/livesofsaintswit01bariuoft/page/n391",
+  },
+  augustine273: {
+    name: "St. Augustine, Sermon 273, on the feast of the Martyrs Fructuosus, Augurius and Eulogius (in Latin)",
+    publicDomain: true,
+    at: "https://www.augustinus.it/latino/discorsi/discorso_386_testo.htm",
+  },
+  gregoryDialogues3: {
+    name: "St. Gregory the Great, Dialogues, Book III, chapter 31, translated by P. W. (1608), edited by Edmund G. Gardner (1911), pages 155 to 157",
+    publicDomain: true,
+    at: "https://archive.org/details/dialoguesofsaint00greg/page/n220",
+  },
+  gregoryOfTours5: {
+    name: "Gregory of Tours, History of the Franks, Book V, chapter 38 (in Latin)",
+    publicDomain: true,
+    at: "https://www.thelatinlibrary.com/gregorytours/gregorytours5.shtml",
+  },
+  johnOfBiclaro: {
+    name: "John of Biclaro, Chronicle (in Latin), in Enrique Flórez, España Sagrada, volume 6, pages 381 to 387",
+    publicDomain: true,
+    at: "https://archive.org/details/espaasagradath06fluoft/page/n449",
+  },
+  isidoreGoths: {
+    name: "St. Isidore of Seville, History of the Goths, chapter 49 (in Latin), Migne, Patrologia Latina 83, column 1071",
+    publicDomain: true,
+    at: "https://archive.org/details/patrologiae83unknuoft/page/n541",
+  },
+  oca1101: {
+    name: "The Orthodox Church in America, Lives of the Saints, November 1",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/11/01",
+  },
+  isidoreFamousMen: {
+    name: "St. Isidore of Seville, On Famous Men, chapter 41 (in Latin), Migne, Patrologia Latina 83, columns 1103 and 1104",
+    publicDomain: true,
+    at: "https://archive.org/details/patrologiae83unknuoft/page/n557",
+  },
+  moralsEpistle: {
+    name: "St. Gregory the Great, The Epistle to Leander, in Morals on the Book of Job, volume 1, A Library of Fathers 18 (1844), pages 1 to 11",
+    publicDomain: true,
+    at: "https://archive.org/details/moralsonbookofjo18greg/page/n18",
+  },
+  gregoryLetter1043: {
+    name: "St. Gregory the Great, Letters, Book I, letter 43, translated by James Barmby, Nicene and Post-Nicene Fathers, second series, volume 12 (1895)",
+    publicDomain: true,
+    at: "https://www.newadvent.org/fathers/360201043.htm",
+  },
+  gregoryLetter5049: {
+    name: "St. Gregory the Great, Letters, Book V, letter 49, translated by James Barmby, Nicene and Post-Nicene Fathers, second series, volume 12 (1895)",
+    publicDomain: true,
+    at: "https://www.newadvent.org/fathers/360205049.htm",
+  },
+  gregoryLetter9121: {
+    name: "St. Gregory the Great, Letters, Book IX, letter 121, translated by James Barmby, Nicene and Post-Nicene Fathers, second series, volume 13 (1898)",
+    publicDomain: true,
+    at: "https://www.newadvent.org/fathers/360209121.htm",
+  },
+  oca0227: {
+    name: "The Orthodox Church in America, Lives of the Saints, February 27",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/02/27",
+  },
+  greece0227: {
+    name: "The Church of Greece (Apostoliki Diakonia), The Lives of the Saints, February 27 (in Greek)",
+    publicDomain: false,
+    at: "https://apostoliki-diakonia.gr/eortologio/february/27-february/",
+  },
+  spainSaints: {
+    name: "The Orthodox bishops of Spain and Portugal, The Saints of Spain and Portugal (in Spanish)",
+    publicDomain: false,
+    at: "https://orthodoxspain.com/es/santos-hispanicos",
+  },
+  eulaliaActs: {
+    name: "The Acts of St. Eulalia of Barcelona, from a manuscript of Silos (in Latin), in Enrique Flórez, España Sagrada, volume 29, pages 371 to 375",
+    publicDomain: true,
+    at: "https://archive.org/details/espaasagradate29madr/page/n394",
+  },
+  oca0822: {
+    name: "The Orthodox Church in America, Lives of the Saints, August 22",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/08/22",
+  },
+  florez29: {
+    name: "Enrique Flórez, España Sagrada, volume 29 (in Spanish), pages 138, 187 and 287",
+    publicDomain: true,
+    at: "https://archive.org/details/espaasagradate29madr/page/n157",
+  },
+  eulaliaBaringGould: {
+    name: "S. Baring-Gould, The Lives of the Saints, volume 2 (1914), pages 276 to 278",
+    publicDomain: true,
+    at: "https://archive.org/details/livesofsaintswit02bariuoft/page/n317",
+  },
+  spainSaintsRu: {
+    name: "The Synaxis of the Saints of Spain and Portugal, with notes (in Russian)",
+    publicDomain: false,
+    at: "https://orthodoxspain.com/sobor-svyatyix,-v-zemle-ispanskoj-i-portugalskoj-prosiyavshix",
+  },
+  jeromeFamousMen: {
+    name: "St. Jerome, On Famous Men, the preface and chapters 106 and 132, translated by Ernest Cushing Richardson, Nicene and Post-Nicene Fathers, second series, volume 3 (1892)",
+    publicDomain: true,
+    at: "https://www.newadvent.org/fathers/2708.htm",
+  },
+  pacianWorks: {
+    name: "The Extant Works of St. Pacian, translated by C. H. Collyns, A Library of Fathers 17 (1844), pages 317 to 384",
+    publicDomain: true,
+    at: "https://archive.org/details/epistlesofscypri00cypruoft/page/n354",
+  },
+  greece0309: {
+    name: "The Church of Greece (Apostoliki Diakonia), The Lives of the Saints, March 9 (in Greek)",
+    publicDomain: false,
+    at: "https://apostoliki-diakonia.gr/eortologio/march/9-march/",
+  },
+  alvarLife: {
+    name: "Alvar of Córdoba, The Life of St. Eulogius (in Latin), Migne, Patrologia Latina 115, columns 705 to 720",
+    publicDomain: true,
+    at: "https://archive.org/details/patrologiaecur115mign/page/n356",
+  },
+  butler0311: {
+    name: "Alban Butler, The Lives of the Saints, March (1842), pages 140 to 143",
+    publicDomain: true,
+    at: "https://archive.org/details/livesoffathersma03butl/page/n143",
+  },
+  haines: {
+    name: "C. R. Haines, Christianity and Islam in Spain (1889), pages 34 and 40 to 54",
+    publicDomain: true,
+    at: "https://archive.org/details/christianityandi00hainuoft/page/n63",
+  },
+  eulogiusBaringGould: {
+    name: "S. Baring-Gould, The Lives of the Saints, volume 3 (1914), pages 218 to 220",
+    publicDomain: true,
+    at: "https://archive.org/details/livesofsaintswit03bariuoft/page/n257",
+  },
+  greece0311: {
+    name: "The Church of Greece (Apostoliki Diakonia), The Lives of the Saints, March 11 (in Greek)",
+    publicDomain: false,
+    at: "https://apostoliki-diakonia.gr/eortologio/march/11-march/",
+  },
 } as const satisfies Record<string, LifeSourceBook>;
 
 export type LifeSourceKey = keyof typeof LIFE_SOURCE_BOOKS;
@@ -633,6 +808,62 @@ export const LIFE_SOURCES: Readonly<Record<string, readonly (readonly LifeSource
     ["oca0126", "metaphrast0126"],
     ["oca0126", "metaphrast0126"],
     ["oca0126", "metaphrast0126"],
+  ],
+  "vincent-of-zaragoza": [
+    ["passionOfVincent", "elvira", "prudentiusVincent"],
+    ["passionOfVincent", "prudentiusVincent", "oca1111"],
+    ["passionOfVincent", "prudentiusVincent"],
+    ["prudentiusVincent", "passionOfVincent"],
+    ["passionOfVincent", "prudentiusVincent", "oca1111"],
+    ["passionOfVincent", "prudentiusVincent", "oca1111", "augustine276", "greece0122"],
+  ],
+  "fructuosus-of-tarragona": [
+    ["actsOfFructuosus", "augustine273"],
+    ["actsOfFructuosus"],
+    ["actsOfFructuosus", "oca0121"],
+    ["actsOfFructuosus", "fructuosusBaringGould", "augustine273"],
+    ["actsOfFructuosus"],
+    ["actsOfFructuosus", "oca0121"],
+  ],
+  "hermenegild": [
+    ["gregoryDialogues3", "gregoryOfTours5"],
+    ["gregoryOfTours5", "gregoryDialogues3"],
+    ["gregoryOfTours5", "johnOfBiclaro", "isidoreGoths"],
+    ["gregoryDialogues3"],
+    ["gregoryDialogues3"],
+    ["johnOfBiclaro", "oca1101"],
+  ],
+  "eulalia-of-barcelona": [
+    ["eulaliaActs"],
+    ["eulaliaActs", "oca0822"],
+    ["eulaliaActs"],
+    ["eulaliaActs", "oca0822"],
+    ["eulaliaActs", "oca0822"],
+    ["florez29", "eulaliaBaringGould", "spainSaintsRu", "oca0822", "spainSaints"],
+  ],
+  "eulogius-of-cordoba": [
+    ["alvarLife", "butler0311"],
+    ["haines", "butler0311", "eulogiusBaringGould"],
+    ["alvarLife", "haines", "butler0311", "eulogiusBaringGould"],
+    ["alvarLife"],
+    ["alvarLife"],
+    ["alvarLife", "haines", "eulogiusBaringGould", "greece0311"],
+  ],
+  "leander-of-seville": [
+    ["isidoreFamousMen", "oca0227"],
+    ["gregoryDialogues3", "isidoreFamousMen"],
+    ["moralsEpistle", "gregoryLetter1043"],
+    ["gregoryDialogues3", "isidoreFamousMen", "moralsEpistle", "johnOfBiclaro"],
+    ["gregoryLetter1043", "gregoryLetter5049", "gregoryLetter9121"],
+    ["isidoreFamousMen", "oca0227", "greece0227", "spainSaints"],
+  ],
+  "pacian-of-barcelona": [
+    ["jeromeFamousMen", "greece0309"],
+    ["pacianWorks"],
+    ["pacianWorks"],
+    ["pacianWorks", "jeromeFamousMen"],
+    ["pacianWorks"],
+    ["jeromeFamousMen", "greece0309"],
   ],
 };
 
