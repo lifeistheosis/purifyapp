@@ -22,11 +22,6 @@ export const SHELVES = [
 
 export type ShelfId = (typeof SHELVES)[number]["id"];
 
-/** The words a shelf is called by. */
-export function shelfKey(id: ShelfId): string {
-  return `chants.shelf.${id}`;
-}
-
 /** The shelf a chant stands on, or null for a chant on none. */
 export function shelfOf(slug: string): ShelfId | null {
   return SHELVES.find((s) => (s.chants as readonly string[]).includes(slug))?.id ?? null;
@@ -61,20 +56,18 @@ export function languagesIn(index: readonly ChantIndexRow[], readerLanguage: str
 }
 
 /**
- * The shelves the home shows, in their order: each chant once (the chant at the top stands on
- * none below it), only what is sung in the language chosen, and no shelf with nothing on it.
+ * The chants under the one the home opens on (2.2, N15: "More chants", an icon each): every other chant once, in the
+ * shelves' own order, and only what is sung in the language chosen. The shelves had a heading each until then, and five
+ * of the six held one chant; their order is still the one a chant is followed in (followOn).
  */
-export function homeShelves(
-  index: readonly ChantIndexRow[],
+export function homeWall<Row extends ChantIndexRow>(
+  index: readonly Row[],
   { featured, language }: { featured: string | null; language: string | null },
-): { id: ShelfId; rows: ChantIndexRow[] }[] {
+): Row[] {
   const bySlug = new Map(index.map((r) => [r.slug, r]));
-  return SHELVES.map((s) => ({
-    id: s.id,
-    rows: s.chants
-      .map((c) => bySlug.get(c))
-      .filter((r): r is ChantIndexRow => Boolean(r) && r!.slug !== featured && sungIn(r!, language)),
-  })).filter((s) => s.rows.length > 0);
+  return SHELVES.flatMap((s) => s.chants.map((c) => bySlug.get(c))).filter(
+    (r): r is Row => Boolean(r) && r!.slug !== featured && sungIn(r!, language),
+  );
 }
 
 /**

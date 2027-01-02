@@ -1,0 +1,193 @@
+/* Chants (components/chants/ChantsHome.tsx): one chant to begin with, whole, and under it every other, an icon each.
+
+   On a phone the first icon is as wide as the page's words and as tall as the screen can give it: with its name, Play and
+   the first of its words under it, and the name of what comes next, all of it stands over the tab bar. It is never more
+   than the icon, four by five. What a low screen takes is off its foot, never off the head in it. */
+.chants {
+ --side: calc(var(--spacing) * 5);
+ --gap: calc(var(--spacing) * 3);
+ padding: calc(var(--spacing) * 3) var(--side) calc(var(--spacing) * 14);
+ background: var(--page);
+ color: var(--ink);
+ font-family: var(--font-sans);
+}
+.chants-column {
+ width: 100%;
+ max-width: 720px;
+ margin-inline: auto;
+}
+.chants-head {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ justify-content: space-between;
+ column-gap: var(--gap);
+}
+.chants-language {
+ display: inline-flex;
+ min-height: 44px;
+ align-items: center;
+ gap: 4px;
+ color: var(--ink);
+ font-size: 15px;
+ font-weight: 600;
+ line-height: 1.3;
+ text-align: start;
+}
+
+/* The chant it opens on. */
+.chants-stage {
+ --col: calc(100vw - var(--side) * 2);
+ /* What is left of the screen once the bars, the title over the icon, and the name, Play, the words and the next heading
+    under it have their room. */
+ --room: calc(100vh - 3rem - var(--inset-top, 0px) - var(--tab-bar-h, 0px) - var(--inset-bottom, 0px) - 331px - var(--due, 0px));
+ margin-top: calc(var(--spacing) * 2);
+}
+/* The feast's own line over the name. */
+.chants-stage[data-due] {
+ --due: 18px;
+ --least: 0.76;
+}
+.chants-icon {
+ display: block;
+ height: clamp(calc(var(--col) * var(--least, 0.82)), var(--room), calc(var(--col) * 1.25));
+ border-radius: 22px;
+}
+.chants-icon .chant-icon {
+ object-position: 50% 0;
+}
+.chants-said {
+ margin-top: calc(var(--spacing) * 4);
+}
+.chants-named {
+ display: flex;
+ align-items: center;
+ gap: calc(var(--spacing) * 4);
+}
+.chants-name {
+ display: inline-flex;
+ max-width: 100%;
+ align-items: center;
+ gap: 2px;
+}
+.chants-play {
+ display: grid;
+ width: 60px;
+ height: 60px;
+ flex: none;
+ place-items: center;
+ border-radius: 999px;
+ background: var(--accent);
+ color: var(--on);
+}
+.chants-play:disabled {
+ background: var(--fill);
+ color: var(--quiet);
+}
+.chants-words-door {
+ display: block;
+ margin-top: calc(var(--spacing) * 2);
+}
+.chants-words {
+ height: calc(104px * var(--letters, 1));
+}
+
+/* Every other chant. */
+.chants-more {
+ margin-top: calc(var(--spacing) * 8);
+}
+.chants-wall {
+ display: grid;
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ gap: calc(var(--spacing) * 5) var(--gap);
+ margin-top: var(--gap);
+}
+.chants-tile {
+ display: grid;
+ gap: calc(var(--spacing) * 2);
+ align-content: start;
+}
+.chants-tile-icon {
+ position: relative;
+ display: block;
+ aspect-ratio: 4 / 5;
+ border-radius: 14px;
+}
+.chants-tile-name {
+ display: block;
+ font-size: 17px;
+ font-weight: 600;
+ line-height: 1.3;
+}
+
+/* A picture that comes later than its page (ChantIcon.tsx): never half of it, and then on the app's motion. */
+.chant-icon[data-here="no"] {
+ opacity: 0;
+}
+:where([data-motion="full"]) .chant-icon[data-here="later"] {
+ animation: chant-icon-in 320ms var(--ease-house);
+}
+@keyframes chant-icon-in {
+ from {
+  opacity: 0;
+ }
+}
+
+/* Two to a row, the last one alone lies on its side, with its words beside it. */
+@media (max-width: 767.98px) and (orientation: portrait) {
+ .chants-wall > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+ }
+ .chants-wall > :last-child:nth-child(odd) .chants-tile {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+  align-items: center;
+ }
+}
+
+/* A tablet, a computer, a phone on its side: the icon at the start, and the name, Play and the words beside it, as tall as
+   it is; the others in one row. */
+@media (min-width: 768px), (orientation: landscape) {
+ .chants-stage {
+  --pic: min(380px, 42vw, max(200px, (100vh - 190px) * 0.8));
+  display: grid;
+  grid-template-columns: var(--pic) minmax(0, 1fr);
+  column-gap: calc(var(--spacing) * 8);
+ }
+ .chants-icon {
+  height: auto;
+  aspect-ratio: 4 / 5;
+ }
+ .chants-said {
+  display: flex;
+  height: calc(var(--pic) * 1.25);
+  flex-direction: column;
+  margin-top: 0;
+ }
+ .chants-words-door {
+  min-height: 0;
+  flex: 1;
+  margin-top: calc(var(--spacing) * 4);
+ }
+ .chants-words {
+  height: 100%;
+ }
+ .chants-wall {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+ }
+}
+@media (min-width: 768px) {
+ .chants {
+  --side: calc(var(--spacing) * 8);
+  --gap: calc(var(--spacing) * 4);
+  padding-top: calc(var(--spacing) * 8);
+ }
+ .chants-stage {
+  margin-top: calc(var(--spacing) * 4);
+ }
+}
+@media (min-width: 1024px) {
+ .chants-column {
+  max-width: 960px;
+ }
+}

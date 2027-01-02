@@ -1,16 +1,16 @@
-// The Chants library in shelves (2.1, his word of 2026-12-12: "use your shelves and yes play
-// straight through"), drawn on the native export for his yes: the home on a phone today, with a
-// language chosen, and in Bright Week (the Paschal Canon at the top, the Psalms a shelf of two with
-// Play all), and on a computer; each photographed and held to checkMock on the five palettes.
-// It also proves each chant stands once on the screen.
+// The Chants library (2.2, N15: one chant to begin with, whole, and then every other, an icon each), on the
+// native export: the home on a phone today, with a language chosen from its list, and in Bright Week (the
+// Paschal Canon at the top), and on a computer; each photographed and held to checkMock on the five palettes.
+// It also proves each chant stands once on the screen, and no pill on it.
 //
 //   npm run build:android   (or node scripts/gate/export.mjs)
 //   SHOTS=<folder> node scripts/mock-chant-shelves.mjs
 //
-// It also plays the shelves straight through on the export (his yes of the same evening): a chant
-// played to its end is followed by the next on its shelf, in its language, and its page moves on;
-// Repeat holds it; the shelf's end stops it; Play all on the home goes on from chant to chant. A
-// two-second tone made with ffmpeg stands in for every recording there, so each ends in moments.
+// It also plays the library straight through on the export (his yes of 2026-12-12; the shelves of
+// lib/chants/shelves.ts, which the home draws no longer, are still the order): a chant played to its end is
+// followed by the next on its shelf, in its language, and its page moves on; Repeat holds it; the shelf's end
+// stops it; and Play on the home plays where it stands, its words lit there. A two-second tone made with
+// ffmpeg stands in for every recording there, so each ends in moments.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -44,27 +44,24 @@ async function answer(ctx) {
   await ctx.route("https://purifyapp.net/audio/chants/**/*.mp3", mp3);
 }
 
-/** What the home shows: the chant at the top, each shelf and its chants, and how often each chant stands. */
+/** What the home shows: the chant at the top, the icons on the wall under it, and any pill. */
 const read = (page) =>
   page.evaluate(() => {
-    const home = document.querySelector("main section.bg-night");
-    const top = home?.querySelector("#chants-featured")?.textContent?.trim() ?? null;
-    const shelves = [...(home?.querySelectorAll('section[aria-labelledby^="chants-row-"]') ?? [])].map((s) => ({
-      name: s.querySelector('[role="heading"]')?.textContent?.trim(),
-      chants: [...s.querySelectorAll('a[href^="/chants/"]')].map((a) => a.getAttribute("href")),
-      playAll: Boolean([...s.querySelectorAll("button")].find((b) => /Play all/.test(b.textContent || ""))),
-    }));
-    const shelfFirst = home?.querySelector('section[aria-labelledby^="chants-row-"]')?.getBoundingClientRect().top ?? null;
-    return { top, shelves, shelfFirst: shelfFirst == null ? null : Math.round(shelfFirst) };
+    const home = document.querySelector("main section.chants");
+    const slug = (a) => a?.getAttribute("href")?.replace(/^\/chants\//, "").replace(/[/?].*$/, "") ?? null;
+    return {
+      top: home?.querySelector("#chants-featured")?.textContent?.trim() ?? null,
+      topSlug: slug(home?.querySelector("#chants-featured a")),
+      wall: [...(home?.querySelectorAll(".chants-wall a") ?? [])].map(slug),
+      pills: home?.querySelectorAll(".ui-chip, .ui-choice").length ?? 0,
+    };
   });
 
-/** Each chant once: in one shelf at most, and never in a shelf as well as at the top. */
+/** Each chant once: on the wall at most, and never there as well as at the top. */
 function once(state, label) {
-  const shelved = state.shelves.flatMap((s) => s.chants.map((h) => h.replace(/\/$/, "")));
-  const unique = new Set(shelved);
-  expect(`${label}: each chant on one shelf at most`, unique.size === shelved.length, shelved.join(", "));
-  const topSlug = state.top ? state.topSlug : null;
-  if (topSlug) expect(`${label}: the chant at the top on no shelf`, !unique.has(`/chants/${topSlug}`));
+  expect(`${label}: a chant at the top, and the rest on the wall`, Boolean(state.topSlug) && state.wall.length > 0, `${state.topSlug}; ${state.wall.join(", ")}`);
+  expect(`${label}: each chant once`, new Set(state.wall).size === state.wall.length && !state.wall.includes(state.topSlug));
+  expect(`${label}: no pill`, state.pills === 0);
 }
 
 async function shoot(page, name) {
@@ -74,14 +71,12 @@ async function shoot(page, name) {
 }
 
 async function held(page, label) {
-  const ok = printMockCheck(await checkMock(page, "main section.bg-night", { pixels: true }), label);
+  const ok = printMockCheck(await checkMock(page, "main section.chants", { pixels: true }), label);
   if (!ok) faults += 1;
 }
 
 async function scene(page, label, name) {
   const state = await read(page);
-  state.topSlug = await page.evaluate(() => document.querySelector('#chants-featured a')?.getAttribute("href")?.replace(/^\/chants\//, "").replace(/\/$/, "") ?? null);
-  console.log(label, JSON.stringify({ top: state.top, shelves: state.shelves.map((s) => `${s.name}: ${s.chants.length}${s.playAll ? " + Play all" : ""}`), shelfFirst: state.shelfFirst }));
   once(state, label);
   await shoot(page, name);
   await held(page, label);
@@ -96,11 +91,14 @@ async function scene(page, label, name) {
   await go(page, "/chants/");
   await sleep(3000);
   await scene(page, "phone, today", "after-chants-phone-today");
-  // A language chosen: the shelves keep what is sung in it.
-  await page.locator('button[aria-pressed]', { hasText: "العربية" }).first().click();
-  await sleep(900);
+  // A language chosen from the list: the page keeps what is sung in it.
+  await page.locator(".chants-language").click();
+  await sleep(700);
+  await page.locator('[role="dialog"] .ui-row', { hasText: "العربية" }).first().click();
+  await sleep(1400);
   const arabic = await scene(page, "phone, Arabic chosen", "after-chants-phone-arabic");
-  expect("Arabic chosen: only chants sung in Arabic", arabic.shelves.every((s) => s.chants.every((h) => /psalm-117|psalm-135|prayer-rope-anthem/.test(h))));
+  const inArabic = ["prayer-rope-anthem", "psalm-117", "psalm-135"];
+  expect("Arabic chosen: every chant sung in Arabic, and no other", JSON.stringify([arabic.topSlug, ...arabic.wall].sort()) === JSON.stringify(inArabic));
   await browser.close();
 }
 {
@@ -110,9 +108,7 @@ async function scene(page, label, name) {
   await go(page, "/chants/");
   await sleep(3000);
   const bright = await scene(page, "phone, Bright Week", "after-chants-phone-bright-week");
-  const psalms = bright.shelves.find((s) => s.name === "Psalms");
   expect("Bright Week: the Paschal Canon at the top", bright.topSlug === "paschal-canon", bright.topSlug);
-  expect("Bright Week: the Psalms a shelf of two with Play all", psalms?.chants.length === 2 && psalms.playAll === true);
   await browser.close();
 }
 
@@ -203,17 +199,18 @@ async function scene(page, label, name) {
     await browser.close();
   }
 
-  // The home in Bright Week: the Psalms' Play all plays Psalm 117, then Psalm 135, and the home stays.
+  // The home: Play plays the chant at the top where it stands, and its words light there.
   {
-    const { browser, page } = await phone(BRIGHT_WEEK);
+    const { browser, page } = await phone(TODAY);
     await go(page, "/chants/");
     await sleep(2500);
-    await page.locator('section[aria-labelledby="chants-row-psalms"] button', { hasText: "Play all" }).first().click();
-    const first = await until(async () => (await playing(page)) === "Psalm 117", 6000);
-    expect("Play all: the shelf's first chant plays", first, String(await playing(page)));
-    const second = await until(async () => (await playing(page)) === "Psalm 135", 12000);
-    const home = await page.evaluate(() => location.pathname.replace(/\/$/, ""));
-    expect("Play all: the next on the shelf follows, and the home stays", second && home === "/chants", `${await playing(page)}, ${home}`);
+    const top = (await read(page)).top;
+    await page.locator(".chants-play").click();
+    const sounds = await until(async () => (await playing(page)) === top, 6000);
+    expect("the home's Play: the chant at the top plays", sounds, String(await playing(page)));
+    const lit = await until(() => page.evaluate(() => Boolean(document.querySelector('.chants-words li[data-sung="lit"] [data-sung-word="now"]'))), 6000);
+    const home = await page.evaluate(() => ({ at: location.pathname.replace(/\/$/, ""), up: !document.querySelector("[data-now-playing]")?.classList.contains("now-playing-closed") }));
+    expect("and its words light there, the home staying and nothing opening over it", lit && home.at === "/chants" && !home.up, JSON.stringify(home));
     await browser.close();
   }
 }

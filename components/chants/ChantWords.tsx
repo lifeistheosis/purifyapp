@@ -25,9 +25,8 @@ import { textDir } from "@/lib/i18n/textDir";
  * Each line is drawn from the version's own data, nothing added
  * (lib/chants/media.ts captionsFor, lib/player/captions.ts lineParts): the
  * words as they are sung lead, and a line's English (`en`, a version sung in
- * another language) stands under it, under the line being sung only, and
- * under every line while nothing is being sung, so the words read whole on
- * their own (components/player/LiveCaptions.tsx, `english="under"`).
+ * another language) stands under it, under every line since 2.2, so no line
+ * grows or moves as it is sung (components/player/LiveCaptions.tsx).
  *
  * The switch on the words (notes 56 and 59, the owner: "there should be
  * Arabic, right? But you should also have the option to switch it to English
@@ -168,12 +167,11 @@ export function ChantWords({
           live={loaded}
           active={active}
           look="page"
-          english="under"
           rtl={variant.rtl && !latin}
           lang={variant.language}
           onSeek={onSeek}
           footer={footer}
-          className="absolute inset-0"
+          className="absolute -inset-x-5 inset-y-0 px-5 md:-inset-x-8 md:px-8"
         />
       </div>
     </div>

@@ -117,11 +117,26 @@ describe("the player's own previous and next", () => {
     expect(setTrack.mock.calls.at(-1)).toEqual([STEP_SRC, { captions: captionsFor(STEP_LINES, fetched.timing as ChantTiming, { view: "both", en: true }) }]);
   });
 
-  it("are the timing file's alone for a chant whose page was not opened, as before", async () => {
-    const { playChant, captionsFromTiming } = await import("../play");
-    playChant({ slug: "psalm-117", title: "Psalm 117", variant: { ...STEP_VARIANT, timing: "/chant-timing/psalm-117/el.json" } as ChantIndexVariant, prefs: { view: "original", en: true } });
-    await vi.waitFor(() => expect(setTrack.mock.calls.at(-1)?.[1]?.captions).toBeDefined());
-    expect(setTrack.mock.calls.at(-1)![1].captions).toEqual(captionsFromTiming(fetched.timing as ChantTiming));
+  it("are the timing file's own for a chant whose page was not opened, its sound and its English with them (2.2)", async () => {
+    const { playChant, wordsOfTiming } = await import("../play");
+    const { setWordsPrefs } = await import("../wordsPrefs");
+    const src = "/chant-audio/psalm-117/el.mp3";
+    const full = { ...fetched.timing, lines: fetched.timing.lines.map((l, i) => ({ ...l, translit: STEP_LINES[i].translit, en: STEP_LINES[i].en })) } as ChantTiming;
+    const alone = fetched.timing;
+    fetched.timing = full as typeof fetched.timing;
+    try {
+      playChant({ slug: "psalm-117", title: "Psalm 117", variant: { ...STEP_VARIANT, timing: "/chant-timing/psalm-117/el.json" } as ChantIndexVariant, prefs: { view: "original", en: true } });
+      await vi.waitFor(() => expect(setTrack.mock.calls.at(-1)?.[1]?.captions).toBeDefined());
+      expect(wordsOfTiming(full)).toEqual(STEP_LINES);
+      expect(setTrack.mock.calls.at(-1)![1].captions).toEqual(captionsFor(STEP_LINES, full, { view: "original", en: true }));
+      // And the player's own switch works on them, as it does on a chant opened from its page.
+      setWordsPrefs({ view: "both" });
+      expect(setTrack.mock.calls.at(-1)).toEqual([src, { captions: captionsFor(STEP_LINES, full, { view: "both", en: true }) }]);
+    } finally {
+      fetched.timing = alone;
+    }
+    // A timing file from before (a copy saved on a phone) has the words alone, and they play as they did.
+    expect(wordsOfTiming(alone as ChantTiming)).toEqual(alone.lines.map((l) => ({ text: l.text })));
   });
 });
 
@@ -135,9 +150,9 @@ describe("the Words screen", () => {
     expect(play).toContain("return kept && src && kept.src === src && kept.lines.some((l) => l.translit) ? kept : null;");
   });
 
-  it("keeps the words only when they came with the recording, or from the chant's page the reader opened", () => {
+  it("keeps the words that came with the recording, or from the chant's page the reader opened, or else the timing file's", () => {
     expect(play).toContain("keepPlayerWords({ src, lines, timing: inHand, label: req.variant.label, language: req.variant.language });");
-    expect(play).toContain("if (lines) keepPlayerWords({ src, lines, timing, label: req.variant.label, language: req.variant.language });");
+    expect(play).toContain("const words = lines ?? wordsOfTiming(timing); keepPlayerWords({ src, lines: words, timing, label: req.variant.label, language: req.variant.language });");
     expect(play).toContain("const lines = cleared?.lines ?? req.lines ?? seen?.lines;");
     const page = readFileSync(join(process.cwd(), "components/chants/ChantPage.tsx"), "utf8").replace(/\s+/g, " ");
     expect(page).toContain("useEffect(() => rememberChantWords(chant.slug, variants), [chant.slug, variants]);");
