@@ -24,9 +24,9 @@ His words, typed in the Overseer's chat on January 2, 2027, about 02:20 UTC: "tu
 
 ## Two old gaps, found on the way
 
-Neither is from the week. Both are live, both are mended on the branch in one commit (`9b1d4999c`) with a test that fails on the live code, and both wait for his word.
+Neither is from the week. Both are live, both are mended on the branch (`9b1d4999c`, then `c4a757531`) with tests that fail on the live code, and both wait for his word. The two commits go together: the first had a hole, which the website's checker found.
 
-1. **A card that fails** (audit F-75). Plus stopped at once, and "Your Plus has ended" went the next morning, though the store still gives the member days to mend it. Now it runs to the end of those days.
+1. **A card that fails** (audit F-75). Plus stopped at once, and "Your Plus has ended" went the next morning, though the store still gives the member days to mend it. Now it runs to the end of those days, and if the card is never mended, the letter goes then, once. (The hole: the store's word that it is over names the month that was paid, days back, and by that day the letter was too late to go.)
 2. **A renewal told late** (audit F-76). When a store's word of a renewal came after the morning's letters, a member who had just paid was told that it had ended. Now that letter waits a day while a plan is set to renew.
 
 **Until they are live, his own hand holds that letter for one member:** Admin, Readers, the member, "Comp Plus", Plus (Pro for who pays for Pro), 30 days. Tried on the live rules: no letter on any of the thirty days, and the store's next word puts their own plan back. The admin does not say which member it is; RevenueCat does, by the account's number.

@@ -1,0 +1,7 @@
+.week-card > img { --held: var(--at); --room: 50cqw; --most: 9; object-position: var(--held);
+ height: max(100%, min(100% * var(--tall, 1), var(--most) * var(--room)));
+ -webkit-mask-image: linear-gradient(var(--melt), transparent, rgb(0 0 0 / 0.55) calc(24% * var(--fade, 1)), #000 calc(46% * var(--fade, 1)));
+ mask-image: linear-gradient(var(--melt), transparent, rgb(0 0 0 / 0.55) calc(24% * var(--fade, 1)), #000 calc(46% * var(--fade, 1))); }
+.week-card[data-state="kept"] > img { --tall: var(--kept-tall, 1); --room: 41cqw; --most: var(--reach, 9); }
+@container (max-width: 280px) { .week-card > img { --held: var(--small-at, var(--at)); } .week-card[data-state="kept"] > img { --tall: var(--small-tall, var(--kept-tall, 1)); --most: var(--small-reach, 9); object-position: var(--held); } }
+[dir="rtl"] .week-card > img { --held: var(--rtl-at, var(--at)); --fade: var(--rtl-fade, 1); }

@@ -184,7 +184,8 @@ describe("the RevenueCat webhook", () => {
     }
   });
 
-  it("ends it on the day the store names when it gives no days of grace, when they left by themselves, and when the grace is over", async () => {
+  // What the same words do where the store has given days of grace already: givenPro.test.ts, "never mended".
+  it("ends it on the day the store names when it gives no days of grace, and when they left by themselves", async () => {
     const of = { app_user_id: USER, store: "PLAY_STORE", expiration_at_ms: EXPIRES, event_timestamp_ms: EXPIRES };
     const named = { user_id: USER, plus_until: new Date(EXPIRES).toISOString(), plus_source: "google" };
     for (const word of [
