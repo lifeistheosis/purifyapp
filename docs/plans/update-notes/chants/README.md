@@ -79,12 +79,16 @@ On the app's own export (Android, test build), January 2, 2027:
 
 **A chant's page,** the same day, on its own export:
 
-- **By eye:** Dark, Light, True black and Christmas 2026; 320 to 1280 wide; the phone on its side; Arabic; large letters; at rest, singing, About open, the list open, and with no signal.
+- **By eye:** Dark, Light, True black, Roses and Christmas 2026; 320 to 1280 wide; the phone on its side; Arabic; large letters; at rest, singing, About open, the list open, and with no signal. It found the icon and the name hidden under the ground of the Play button on a tablet and on a phone on its side, where no walk had looked. Both are whole again, and the walk of the page now asks at three sizes that nothing lies over them (`scripts/gate/chant-follow.mjs`).
+- **The design's check** in every look: no fault. 667 words measured on their own ground, none under 4.5 to 1.
+- **No word is cut** at 100, 160 and 200 percent letters, in English and Arabic. With motion off nothing on the page moves.
+- **On an older phone** (six times slower, turn about with Android 123): there 541 ms after the tap, where it was 586, with as many frames lost on the way in. A scroll loses one at the most.
 - **The words follow the voice** from a page read down to its middle, on his phone and on a small one, and after a jump near the end; with motion and without. The page is then as tall as the screen to the pixel, and nothing of the movement is left on it.
 - **The gate's own judge of movement** finds nothing in Words and About, which on Android 124 changed in one frame.
 - **Each language chosen in turn,** at rest and singing, at 360, 390, 434 and 1280 wide: the row and the player stay where they were to the tenth of a pixel.
 - **The name clears the bar's buttons** at 320, 360 and 375 wide.
 - The walks that looked for the old buttons know the new ones: the export's own, the reader's errors, the day's frame, the texts read aloud, the saved line.
+- Types, lint and the whole unit suite. The website builds.
 
 Not checked: a phone in the hand, and an iPhone.
 
