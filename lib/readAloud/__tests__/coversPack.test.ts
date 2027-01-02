@@ -120,6 +120,10 @@ describe("a book's cover in the app", () => {
     for (const file of [
       "components/plans/PlansClient.tsx",
       "components/florilegium/FlorilegiaHub.tsx",
+      "components/florilegium/FlorilegiumDetail.tsx",
+      "components/florilegium/FlorilegiumPickerSheet.tsx",
+      "components/florilegium/StarterPage.tsx",
+      "components/billing/plusTry/TryFlorilegium.tsx",
       "components/you/KeptShelf.tsx",
       "components/you/PickUpCard.tsx",
       "components/community/ComposePage.tsx",

@@ -272,10 +272,13 @@ describe("Gate 2.0's in-page faults under his ruling, each moved (Updates 22)", 
     expect(tryIt).toContain("flushSync(() => setId(null));");
   });
 
-  it("the florilegium's naming form grows in the row's place", () => {
+  it("a gathering just named takes its place among the tiles in one move, and a line taken out is closed over and given back in one", () => {
     const hub = read("components/florilegium/FlorilegiaHub.tsx");
-    expect(hub).toContain("movePage(() => setCreating(true), { grows: [place.current] });");
-    expect(hub).toContain('<li ref={place}');
+    expect(hub).toContain("onName={(name) => movePage(() => void create(name), { grows: [tiles.current] })}");
+    expect(hub).toMatch(/<ul\s+ref=\{tiles\}/);
+    const detail = read("components/florilegium/FlorilegiumDetail.tsx");
+    expect(detail).toContain("movePage(() => removeItems(f.id, ids), { grows: [card] });");
+    expect(detail).toContain("restore: () => movePage(() => putBack(f.id, was), { grows: [list.current] })");
   });
 
   it("what a disclosure opens is let down: the legal contents, More details, a rule's Start from", () => {
