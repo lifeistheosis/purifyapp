@@ -38,6 +38,8 @@ const onPhone = (browser, phone) => ({
     return ctx;
   },
 });
+const BOOK = "/saints/thaddeus-of-edessa/the-abgar-documents/";
+const LONG_BOOK = "/saints/john-chrysostom/homilies-on-matthew/";
 const none = { "purify:florilegia": "[]" };
 const kept = { "purify:florilegia": JSON.stringify([
   { id: "f1", title: "For Lent", createdAt: 1, updatedAt: 1, items: [] },
@@ -63,6 +65,18 @@ const STOPS = {
   chants: { to: "/chants/" },
   "chants-2": { to: "/chants/", act: down("#chants-more") },
   "chants-list": { to: "/chants/", act: tap(".chants-language"), part: '[role="dialog"]' },
+  library: { to: "/reading/" },
+  "library-2": { to: "/reading/", act: async (page) => { await page.evaluate(() => scrollTo({ top: 760, behavior: "instant" })); await sleep(900); await still(page); } },
+  book: { to: BOOK },
+  contents: { to: BOOK, act: tap("[data-about-book]"), part: '[role="dialog"]' },
+  // A chapter that is not there.
+  "contents-none": { to: LONG_BOOK, act: async (page) => { await tap('.ui-row[aria-haspopup="dialog"], [data-title-contents]')(page); await page.locator('[role="dialog"] input').first().fill("zzzz"); await sleep(900); await still(page); }, part: '[role="dialog"]' },
+  prayers: { to: "/prayers/", o: { time: "09:20" } },
+  "prayers-2": { to: "/prayers/", o: { time: "09:20" }, act: async (page) => { await page.evaluate(() => scrollTo({ top: 620, behavior: "instant" })); await sleep(900); await still(page); } },
+  // A prayer's page, where "About" stands with Save and Share.
+  prayer: { to: "/prayers/lent-ephrem/" },
+  editor: { to: "/account/profile/edit/", act: async (page) => { for (const at of ['[data-tool="theme"]', ".pe-tile:nth-of-type(7)"]) { await page.locator(at).first().evaluate((el) => el.click()); await sleep(1200); } await still(page); } },
+  "editor-who": { to: "/account/profile/edit/", act: tap("#pe-part-share") },
 };
 
 const want = (process.argv[2] ?? "all") === "all" ? Object.keys(STOPS) : process.argv[2].split(",");
