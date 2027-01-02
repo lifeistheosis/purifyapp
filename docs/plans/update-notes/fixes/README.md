@@ -267,7 +267,15 @@ His words: "revamped home screen widgets", and "the verse remember design system
 
 **Tests:** `lib/widget/__tests__/androidContract.test.ts` holds the two sides together: no widget reads a word nobody writes, every picture named is in the app, every color comes from the look, no widget has a text view.
 
-**Left:** the iPhone's eight, next. "With a picture" stands in English until it is translated (`lib/i18n/waiting/widgetsNew`). Not seen on a real phone: a launcher of its own, which may pad a widget in its own way, and the rotating card's turning.
+**Left:** "With a picture" stands in English until it is translated (`lib/i18n/waiting/widgetsNew`). Not seen on a real phone: a launcher of its own, which may pad a widget in its own way, and the rotating card's turning.
+
+### The same eight on the iPhone
+
+The iPhone's were still the old Night ones, with the walls of tiles. They are the same eight faces now, by the same measures, in the look he wears and the app's letters, each in small, medium and large (`HomeFaces.swift`, `WidgetPen.swift`, `HomeViews.swift`; how they hang together: `docs/WIDGETS.md`, section 5). What only an iPhone asks is seen to: where the phone tints its widgets every part is white by its weight and an icon keeps its colors; on a charging phone's StandBy the face wears Dark; VoiceOver hears a face as one sentence; a picture is never larger than the card's own pixels, since iOS then shows nothing at all.
+
+**One fault found in all of them while drawing these, on Android too:** a long fast ended in dots on the small card ("Ayuno de la Natividad, vino y..."), in Spanish, Greek, Bulgarian, Russian and Filipino at the least. It takes a third line in smaller letters now. Where the smallest card has no room for it beside a long name, the fast stays as its colored mark by the date.
+
+**Looked at:** every face drawn from the widget's own code on this machine (`walks/widgets/iphone/`), at every size, in Dark, light looks, Arabic and the larger letters; and Today and the countdown on every fast rule, every feast and the longest names of the year, in 21 languages, at two letter sizes and four card sizes: 22,848 cards, no word cut and nothing outside its card. Tests: `lib/widget/__tests__/iosFaces.test.ts` (the two phones ask for the same words and the same pictures, and the project builds every file).
 
 ## Small mends for 125, found on Android 124
 

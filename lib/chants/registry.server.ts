@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { chantSchema } from "./schema";
-import type { Chant, ChantIndexRow, ChantTradition } from "./types";
+import type { Chant, ChantHomeRow, ChantIndexRow, ChantTradition } from "./types";
 
 /**
  * Every chant, read from data/chants/<slug>.json when the pages are built.
@@ -109,6 +109,23 @@ export function chantIndex(): ChantIndexRow[] {
   return liveChants()
     .map(indexRow)
     .sort((a, b) => b.addedOn.localeCompare(a.addedOn) || a.title.localeCompare(b.title));
+}
+
+/** How many of a version's first lines the Chants home carries: what its opening can show on the widest screen. */
+export const OPENING_LINES = 9;
+
+/**
+ * The index as the Chants home takes it (2.2, N15): each version with its
+ * first lines, so the chant the home opens on stands with its first words in
+ * the page's first frame. The rest of its words come with its timing file,
+ * as it is played (lib/chants/play.ts). The lists that take the index itself
+ * (Pray with chant, the player's next and previous) carry no words, as before.
+ */
+export function chantsHomeIndex(): ChantHomeRow[] {
+  return chantIndex().map((row) => {
+    const words = new Map(forPage(chantBySlug(row.slug)!).variants.map((v) => [v.id, v.lines]));
+    return { ...row, variants: row.variants.map((v) => ({ ...v, opening: (words.get(v.id) ?? []).slice(0, OPENING_LINES) })) };
+  });
 }
 
 /** The first sentence of a text, for a page's description. */

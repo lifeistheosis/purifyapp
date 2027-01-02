@@ -1,9 +1,13 @@
+import CoreText
+import ImageIO
 import SwiftUI
 import UIKit
 import WidgetKit
 
-// The home screen faces, drawn after the approved mock's iPhone small, medium
-// and large widgets (Homebase/boards/purify-master/widgets/widgets.html).
+// The home screen faces on the phone: what HomeFaces.swift lays out, shown
+// mark by mark at the place the pen gave it. Nothing here decides where a
+// thing stands or how large it is. What is here is what only the phone knows:
+// its letters, its pictures, its tint, and the ground the system draws.
 
 /// Every Purify widget: the family and look it was placed with, at the size
 /// the phone draws it.
@@ -12,1324 +16,460 @@ struct PurifyWidgetView: View {
     @Environment(\.widgetFamily) var size
 
     var body: some View {
+        let face = HomeFaces.face(entry.family, look: entry.look, at: entry.moment)
         switch size {
         case .accessoryCircular, .accessoryRectangular, .accessoryInline:
             LockFace(entry: entry, size: size)
                 .lockGround(size)
-                .widgetURL(entry.tap)
+                .widgetURL(WidgetTap.url(face.target))
         default:
-            HomeFace(entry: entry, size: size)
-                .widgetURL(entry.tap)
+            HomeFace(entry: entry, face: face)
+                .widgetURL(WidgetTap.url(face.target))
         }
     }
 }
 
-extension PurifyEntry {
-    /// The address a tap on this widget opens (docs/WIDGETS.md, section 3).
-    var tap: URL? {
-        WidgetTap.url(tapTarget)
-    }
-
-    var tapTarget: String {
-        switch family {
-        case .verse:
-            return WidgetTap.verse(moment.verse?.href)
-        case .today:
-            return "calendar"
-        case .pray:
-            return "pray/" + moment.prayer.rawValue
-        case .streak:
-            return "today"
-        case .countdown:
-            return look == "update" ? "whats-new" : "calendar"
-        case .saint:
-            return WidgetTap.saint(moment.patron?.slug)
-        case .mosaic:
-            return "today"
-        case .remember:
-            // The words are checked on the card on Today.
-            return "today"
-        }
-    }
-}
+// MARK: - A face
 
 struct HomeFace: View {
     let entry: PurifyEntry
-    let size: WidgetFamily
+    let face: Face
 
     var body: some View {
-        switch entry.family {
-        case .verse:
-            VerseFace(entry: entry, size: size)
-        case .today:
-            TodayFace(entry: entry, size: size)
-        case .pray:
-            PrayFace(entry: entry, size: size)
-        case .streak:
-            StreakFace(entry: entry, size: size)
-        case .countdown:
-            CountdownFace(entry: entry, size: size)
-        case .saint:
-            SaintFace(entry: entry, size: size)
-        case .mosaic:
-            MosaicFace(entry: entry, size: size)
-        case .remember:
-            RememberHome(entry: entry, size: size)
-        }
-    }
-}
-
-// MARK: - Remember the verse (1.9)
-
-/// One of the reader's saved verses a day, at its step, as the card on Today
-/// asks it (docs/WIDGETS.md, the `remember` entry). Small shows the reference
-/// and the line, where a verse's words could not be read; medium and large
-/// show the verse too. At the last step there are no words, and the reference
-/// stands large in their place.
-struct RememberHome: View {
-    let entry: PurifyEntry
-    let size: WidgetFamily
-
-    var moment: Moment {
-        entry.moment
-    }
-
-    var body: some View {
-        if moment.rememberNone {
-            MessageFace(text: moment.words.text("rememberNone", "Save a verse to remember it here."), size: size)
-        } else if let face = moment.remember, let ref = face.ref, !ref.isEmpty {
-            RememberCard(face: face, ref: ref, title: moment.words.text("rememberTitle", "Remember the verse"), size: size)
+        // From iOS 17 the system may take the ground away (StandBy, an iPad's
+        // lock screen) and set the face on black. A light look's ink would be
+        // lost there, so the face wears Dark as long as it stands so.
+        if #available(iOS 17.0, *) {
+            FaceOnGround(entry: entry, face: face)
         } else {
-            MessageFace(text: moment.openToRefresh, size: size)
+            let look = Palette(entry.moment.look)
+            FaceMarks(entry: entry, face: face, look: look)
+                .background { Color(rgb: look[.ground]) }
         }
     }
 }
 
-struct RememberCard: View {
-    let face: HandedRememberDay
-    let ref: String
-    let title: String
-    let size: WidgetFamily
-
-    /// The verse's words, where the widget is big enough to read them.
-    var words: String? {
-        guard size != .systemSmall, let words = face.words, !words.isEmpty else { return nil }
-        return words
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Eyebrow(text: title)
-            if let words = words {
-                Text(ref)
-                    .font(Look.serif(18, .semibold))
-                    .foregroundStyle(Look.paper)
-                    .lineLimit(1)
-                    .padding(.top, 4)
-                Text(words)
-                    .font(Look.serif(size == .systemLarge ? 17 : 13, .regular))
-                    .lineSpacing(1.5)
-                    .foregroundStyle(Look.paper)
-                    .lineLimit(size == .systemLarge ? 9 : 4)
-                    .minimumScaleFactor(0.8)
-                    .padding(.top, 4)
-                Spacer(minLength: 4)
-            } else {
-                Spacer(minLength: 4)
-                Text(ref)
-                    .font(Look.serif(size == .systemSmall ? 19 : 24, .semibold))
-                    .foregroundStyle(Look.paper)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.8)
-                    .padding(.bottom, 6)
-            }
-            HStack(alignment: .center, spacing: 6) {
-                if face.done == true {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(Look.paper2)
-                }
-                Text(face.line ?? "")
-                    .font(Look.sans(12, .medium))
-                    .foregroundStyle(Look.paper2)
-                    .lineLimit(size == .systemSmall ? 3 : 2)
-            }
-            if words == nil {
-                Spacer(minLength: 0)
-            }
-        }
-        .card(EdgeInsets(top: 15, leading: 16, bottom: 15, trailing: 16)) {
-            Look.card
-        }
-    }
-}
-
-// MARK: - Verse of the Day
-
-struct VerseFace: View {
+@available(iOS 17.0, *)
+struct FaceOnGround: View {
     let entry: PurifyEntry
-    let size: WidgetFamily
+    let face: Face
+    @Environment(\.showsWidgetContainerBackground) var onGround
 
     var body: some View {
-        if let verse = entry.moment.verse, let text = verse.text, !text.isEmpty {
-            if entry.look == "mosaic" {
-                VerseOnArt(entry: entry, size: size, text: text, ref: verse.ref ?? "", note: verse.note)
-            } else {
-                VerseMinimal(size: size, text: text, ref: verse.ref ?? "", note: verse.note)
-            }
-        } else {
-            MessageFace(text: entry.moment.openToRefresh, size: size)
-        }
+        let look = Palette(entry.moment.look)
+        FaceMarks(entry: entry, face: face, look: onGround ? look : Palette(nil))
+            .containerBackground(for: .widget) { Color(rgb: look[.ground]) }
     }
 }
 
-/// Three things only: a small cross, the verse, where it is from.
-struct VerseMinimal: View {
-    let size: WidgetFamily
-    let text: String
-    let ref: String
-    /// A machine translation's label (TEMPORARY, lib/today/machineVerse.ts).
-    var note: String? = nil
-
-    var fontSize: CGFloat {
-        switch size {
-        case .systemSmall: return 14
-        case .systemMedium: return 20
-        default: return 31
-        }
-    }
-
-    var lines: Int {
-        switch size {
-        case .systemSmall: return 4
-        case .systemMedium: return 3
-        default: return 7
-        }
-    }
-
-    var insets: EdgeInsets {
-        if size == .systemLarge {
-            return EdgeInsets(top: 26, leading: 26, bottom: 26, trailing: 26)
-        }
-        return EdgeInsets(top: 17, leading: 18, bottom: 17, trailing: 18)
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Cross(size: 12)
-                .foregroundStyle(Look.paper3)
-            Spacer(minLength: 6)
-            Text(text)
-                .font(Look.serif(fontSize, .medium))
-                .lineSpacing(fontSize * 0.12)
-                .foregroundStyle(Look.paper)
-                .lineLimit(lines)
-                .minimumScaleFactor(0.7)
-            Spacer(minLength: 6)
-            RefLine(ref: ref)
-            if let note = note, !note.isEmpty {
-                VerseNote(note: note)
-                    .padding(.top, 4)
-            }
-        }
-        .card(insets) {
-            Look.card
-        }
-    }
-}
-
-/// The verse set over the day's Mosaic art: the season's picture while a
-/// season is on, else the evening mosaic, both of which shade their foot so
-/// the words read.
-struct VerseOnArt: View {
+/// The face's marks, each at its own place from the top left corner. The pen
+/// has already turned a face that runs from the right, so the phone must not
+/// turn it again.
+struct FaceMarks: View {
     let entry: PurifyEntry
-    let size: WidgetFamily
-    let text: String
-    let ref: String
-    /// A machine translation's label (TEMPORARY, lib/today/machineVerse.ts).
-    var note: String? = nil
-
-    var paint: String {
-        MosaicArt.paint(forSeason: entry.moment.day?.season?.theme) ?? "dusk"
-    }
-
-    var fontSize: CGFloat {
-        switch size {
-        case .systemSmall: return 15
-        case .systemMedium: return 19
-        default: return 26
-        }
-    }
-
-    var lines: Int {
-        switch size {
-        case .systemSmall: return 4
-        case .systemMedium: return 2
-        default: return 6
-        }
-    }
+    let face: Face
+    let look: Palette
+    @Environment(\.displayScale) var scale
+    @Environment(\.dynamicTypeSize) var typeSize
+    @Environment(\.widgetRenderingMode) var mode
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Spacer(minLength: 0)
-            Text(text)
-                .font(Look.serif(fontSize))
-                .foregroundStyle(Color.white)
-                .lineLimit(lines)
-                .minimumScaleFactor(0.7)
-            RefLine(ref: ref, color: Color.white.opacity(0.86))
-            if let note = note, !note.isEmpty {
-                VerseNote(note: note, color: Color.white.opacity(0.76))
-            }
-        }
-        .artShadow()
-        .card(Look.artInsets) {
-            ArtBackground(paint: paint, wide: size == .systemMedium, size: entry.size)
-        }
-    }
-}
-
-// MARK: - Today in the Church
-
-struct TodayFace: View {
-    let entry: PurifyEntry
-    let size: WidgetFamily
-
-    var body: some View {
-        if let day = entry.moment.day {
-            if entry.look == "rotating" {
-                TodayRotating(moment: entry.moment, day: day, size: size)
-            } else if entry.look == "week" && size == .systemMedium {
-                TodayWeek(moment: entry.moment, day: day)
-            } else if size == .systemSmall {
-                TodaySmall(moment: entry.moment, day: day)
-            } else {
-                TodayMedium(moment: entry.moment, day: day)
-            }
-        } else {
-            MessageFace(text: entry.moment.openToRefresh, size: size)
-        }
-    }
-}
-
-/// "10 SAT · OCT", the saint, the fast.
-struct TodaySmall: View {
-    let moment: Moment
-    let day: ChurchDay
-
-    var dateWords: String {
-        moment.weekdayShort(moment.date) + " · " + moment.monthShort(moment.date)
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline, spacing: 7) {
-                Text(String(CivilDay.dayOfMonth(moment.date)))
-                    .font(Look.serif(34))
-                    .foregroundStyle(Look.paper)
-                Text(dateWords)
-                    .font(Look.sans(11, .bold))
-                    .tracking(1.1)
-                    .textCase(.uppercase)
-                    .foregroundStyle(Look.paper2)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-            Text(day.saint ?? "")
-                .font(Look.serif(14))
-                .foregroundStyle(Look.paper)
-                .lineLimit(3)
-                .padding(.top, 8)
-            Spacer(minLength: 4)
-            FastChip(text: moment.fastBadge, standsOut: day.isFast)
-        }
-        .card(Look.insets(.systemSmall)) {
-            Look.card
-        }
-    }
-}
-
-/// The date on the left, the saint and the fast on the right.
-struct TodayMedium: View {
-    let moment: Moment
-    let day: ChurchDay
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 16) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(moment.weekdayShort(moment.date))
-                    .font(Look.sans(11, .bold))
-                    .tracking(1.5)
-                    .textCase(.uppercase)
-                    .foregroundStyle(Look.eyebrow)
-                    .lineLimit(1)
-                Spacer(minLength: 0)
-                Text(String(CivilDay.dayOfMonth(moment.date)))
-                    .font(Look.serif(46))
-                    .foregroundStyle(Look.paper)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                Spacer(minLength: 0)
-                Text(moment.monthLong(moment.date))
-                    .font(Look.sans(11.5, .semibold))
-                    .foregroundStyle(Look.paper2)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-            }
-            .frame(width: 66, alignment: .leading)
-            .frame(maxHeight: .infinity, alignment: .leading)
-
-            Rectangle()
-                .fill(Look.edge)
-                .frame(width: 1)
-
-            VStack(alignment: .leading, spacing: 0) {
-                Eyebrow(text: moment.words.text("todayInTheChurch", "Today in the Church"), cross: true)
-                Text(day.saint ?? "")
-                    .font(Look.serif(16.5))
-                    .foregroundStyle(Look.paper)
-                    .lineLimit(3)
-                    .padding(.top, 7)
-                Spacer(minLength: 4)
-                HStack(alignment: .center, spacing: 8) {
-                    Text(day.note ?? "")
-                        .font(Look.sans(12, .semibold))
-                        .foregroundStyle(Look.paper3)
-                        .lineLimit(1)
-                    Spacer(minLength: 0)
-                    FastChip(text: moment.fastBadge, standsOut: day.isFast)
+        GeometryReader { room in
+            let pen = Pen(
+                phone: .this,
+                look: look,
+                size: room.size,
+                language: entry.moment.words.text("language", "en"),
+                letters: typeSize.letters
+            )
+            let marks = face.drawn(pen)
+            let paint = Paint(look: look, plain: mode == .fullColor)
+            ZStack(alignment: .topLeading) {
+                ForEach(marks.indices, id: \.self) { at in
+                    MarkView(mark: marks[at], paint: paint, fromRight: pen.rtl, scale: scale)
+                        .frame(width: room.size.width, height: room.size.height, alignment: .topLeading)
                 }
             }
-        }
-        .card(Look.insets(.systemMedium)) {
-            Look.card
-        }
-    }
-}
-
-/// Seven days from today with a red dot on each fast day, today's saint under them.
-struct TodayWeek: View {
-    let moment: Moment
-    let day: ChurchDay
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Eyebrow(text: moment.words.text("thisWeek", "This week"), cross: true)
-            HStack(spacing: 4) {
-                ForEach(moment.week) { item in
-                    WeekColumn(moment: moment, day: item)
-                }
-            }
-            .padding(.top, 8)
-            Spacer(minLength: 2)
-            HStack(alignment: .center, spacing: 8) {
-                Text(day.saint ?? "")
-                    .font(Look.sans(12, .medium))
-                    .foregroundStyle(Look.paper2)
-                    .lineLimit(1)
-                Spacer(minLength: 0)
-                FastChip(text: moment.fastBadge, standsOut: day.isFast)
-            }
-        }
-        .card(Look.insets(.systemMedium)) {
-            Look.card
-        }
-    }
-}
-
-struct WeekColumn: View {
-    let moment: Moment
-    let day: WeekDay
-
-    var body: some View {
-        VStack(spacing: 3) {
-            Text(moment.weekdayShort(day.date))
-                .font(Look.sans(10, .bold))
-                .textCase(.uppercase)
-                .foregroundStyle(Look.paper3)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            ZStack {
-                Circle()
-                    .fill(day.isToday ? Look.button : Color.clear)
-                Text(String(CivilDay.dayOfMonth(day.date)))
-                    .font(Look.serif(15))
-                    .foregroundStyle(day.isToday ? Look.onButton : Look.paper)
-            }
-            .frame(width: 26, height: 26)
-            Circle()
-                .fill(day.isFast ? Look.red : Color.clear)
-                .frame(width: 5, height: 5)
-        }
-        .frame(maxWidth: .infinity)
-    }
-}
-
-/// The verse, the saint and the fast in turn. iOS does not let a widget
-/// loop by itself, so the face turns with the timeline's twenty-minute
-/// entries (WidgetTimeline.swift), fading where the phone animates widgets.
-struct TodayRotating: View {
-    let moment: Moment
-    let day: ChurchDay
-    let size: WidgetFamily
-
-    var face: Int {
-        (CivilDay.minutesIntoDay(moment.date) / 20) % 3
-    }
-
-    var small: Bool {
-        size == .systemSmall
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .center, spacing: 6) {
-                Eyebrow(text: moment.words.text("today", "Today"), cross: true)
-                Spacer(minLength: 0)
-                Pips(current: face)
-            }
-            Group {
-                if face == 0 {
-                    rotatingVerse
-                } else if face == 1 {
-                    rotatingSaint
-                } else {
-                    rotatingFast
-                }
-            }
-            .id(face)
+            .frame(width: room.size.width, height: room.size.height, alignment: .topLeading)
+            // One face gives way to the next by a fade, whole: its words
+            // never slide into the next one's places.
+            .id(entry.date)
             .transition(.opacity)
-            .padding(.top, 8)
         }
-        .card(Look.insets(size)) {
-            Look.card
-        }
-    }
-
-    var rotatingVerse: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(moment.verse?.text ?? "")
-                .font(Look.serif(small ? 14 : 17, .medium))
-                .foregroundStyle(Look.paper)
-                .lineLimit(small ? 4 : 3)
-                .minimumScaleFactor(0.75)
-            Spacer(minLength: 2)
-            Text(moment.verse?.ref ?? "")
-                .font(Look.sans(12, .semibold))
-                .foregroundStyle(Look.paper2)
-                .lineLimit(1)
-            if let note = moment.verse?.note, !note.isEmpty {
-                VerseNote(note: note)
-            }
-        }
-    }
-
-    var rotatingSaint: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(day.saint ?? "")
-                .font(Look.serif(small ? 14 : 17))
-                .foregroundStyle(Look.paper)
-                .lineLimit(3)
-                .minimumScaleFactor(0.8)
-            Spacer(minLength: 2)
-            HStack(alignment: .center, spacing: 8) {
-                Text(day.note ?? "")
-                    .font(Look.sans(12, .semibold))
-                    .foregroundStyle(Look.paper3)
-                    .lineLimit(1)
-                Spacer(minLength: 0)
-                if !small {
-                    FastChip(text: moment.fastBadge, standsOut: day.isFast)
-                }
-            }
-        }
-    }
-
-    /// The fast, and the next fast season with how far off it is, as Android
-    /// says it ("Nativity Fast begins · 33 days").
-    var comingLine: String {
-        guard let next = day.nextFast, let name = next.name, let days = next.days else { return "" }
-        let when = days == 0 ? moment.words.text("today0", "Today") : "\(days) \(moment.unit(days))"
-        return "\(name) · \(when)"
-    }
-
-    var rotatingFast: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(moment.fastBadge)
-                .font(Look.serif(small ? 16 : 19))
-                .foregroundStyle(Look.paper)
-                .lineLimit(2)
-            Text(comingLine)
-                .font(Look.sans(12, .medium))
-                .foregroundStyle(Look.paper2)
-                .lineLimit(2)
-            Spacer(minLength: 0)
-        }
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: face.says.filter { !$0.isEmpty }.joined(separator: ", ")))
     }
 }
 
-/// Which of the rotating faces is showing.
-struct Pips: View {
-    let current: Int
+// MARK: - Color
 
-    var body: some View {
-        HStack(spacing: 4) {
-            ForEach(0..<3, id: \.self) { index in
-                Capsule()
-                    .fill(index == current ? Look.paper : Look.dot)
-                    .frame(width: 14, height: 3)
-            }
-        }
+extension Color {
+    init(rgb: UInt32) {
+        self.init(red: Double(rgb >> 16 & 0xFF) / 255, green: Double(rgb >> 8 & 0xFF) / 255, blue: Double(rgb & 0xFF) / 255)
     }
 }
 
-// MARK: - Pray now
+/// The look's colors. Where the phone tints its widgets (iOS 18 and newer) it
+/// keeps nothing of a color but how much of it there is, so there each part
+/// is white, as strong as its job asks.
+struct Paint {
+    let look: Palette
+    /// Whether the phone shows the look as it is.
+    let plain: Bool
 
-/// The prayer of the hour, by the one clock every screen of the app keeps
-/// (CivilDay.prayer): the morning's, the midday's from 11:00, the evening's
-/// from 17:00. The picture is the hour: rising light by day, a moon over deep
-/// blue in the evening. Once the prayer is said the card goes quiet and says
-/// when the next is. A reader with a rule of their own sees that, under the
-/// same three names: the app hands over its words, its minutes and its marks.
-struct PrayFace: View {
-    let entry: PurifyEntry
-    let size: WidgetFamily
-
-    var words: Words {
-        entry.moment.words
+    func words(_ tone: Tone) -> Color {
+        if plain { return Color(rgb: look[tone]) }
+        return Color.white.opacity(tone == .quiet ? 0.7 : 1)
     }
 
-    var prayer: DayPrayer {
-        entry.moment.prayer
-    }
-
-    var prayed: Bool {
-        let marks = entry.moment.prayed
-        let mark: String?
-        switch prayer {
-        case .morning: mark = marks?.morning
-        case .midday: mark = marks?.midday
-        case .evening: mark = marks?.evening
-        }
-        return mark != nil && mark == entry.moment.key
-    }
-
-    var tag: String {
-        switch prayer {
-        case .morning: return words.text("morning", "Morning")
-        case .midday: return words.text("midday", "Midday")
-        case .evening: return words.text("evening", "Evening")
+    /// A plate lies under words, so it is faint where all is white; a dot says something by itself.
+    func plate(_ tone: Tone, dot: Bool) -> Color {
+        if plain { return Color(rgb: look[tone]) }
+        if dot { return words(tone) }
+        switch tone {
+        case .ink, .accent, .red, .green: return Color.white.opacity(0.3)
+        case .line: return Color.white.opacity(0.2)
+        default: return Color.white.opacity(0.14)
         }
     }
 
-    var title: String {
-        if prayed { return words.text("prayedToday", "Prayed today") }
-        switch prayer {
-        case .morning: return words.text("morningPrayers", "Morning prayers")
-        case .midday: return words.text("middayPrayers", "Midday prayers")
-        case .evening: return words.text("eveningPrayers", "Evening prayers")
+    func line(_ tone: Tone) -> Color {
+        if plain { return Color(rgb: look[tone]) }
+        switch tone {
+        case .line, .fill, .card: return Color.white.opacity(0.24)
+        default: return words(tone)
         }
     }
 
-    /// "8 min", only from the app: the prayer's length is the app's to say.
-    var minutes: String {
-        switch prayer {
-        case .morning: return words.text("morningMinutes", "")
-        case .midday: return words.text("middayMinutes", "")
-        case .evening: return words.text("eveningMinutes", "")
-        }
+    func fire(_ color: UInt32) -> Color {
+        plain ? Color(rgb: color) : Color.white.opacity(0.3 + 0.7 * Paint.light(color))
     }
 
-    var next: String {
-        switch prayer {
-        case .morning: return words.text("afterMorning", "Midday prayers at 11 am")
-        case .midday: return words.text("afterMidday", "Evening prayers at 5 pm")
-        case .evening: return words.text("afterEvening", "Morning prayers tomorrow")
-        }
+    static func light(_ color: UInt32) -> Double {
+        (0.299 * Double(color >> 16 & 0xFF) + 0.587 * Double(color >> 8 & 0xFF) + 0.114 * Double(color & 0xFF)) / 255
     }
+}
+
+// MARK: - One mark
+
+struct MarkView: View {
+    let mark: Mark
+    let paint: Paint
+    /// Whether the face begins at its right edge.
+    let fromRight: Bool
+    let scale: CGFloat
 
     var body: some View {
-        Group {
-            if size == .systemSmall {
-                smallFace
-            } else {
-                mediumFace
+        switch mark {
+        case .letters(let line):
+            LineOfWords(line: line, color: paint.words(line.tone))
+        case .block(let box, let corner, let tone):
+            RoundedRectangle(cornerRadius: min(corner, box.width / 2, box.height / 2), style: .continuous)
+                .fill(paint.plate(tone, dot: max(box.width, box.height) <= 12))
+                .standing(in: box)
+        case .edge(let box, let corner, let width, let tone):
+            RoundedRectangle(cornerRadius: corner, style: .continuous)
+                .stroke(paint.line(tone), lineWidth: width)
+                .standing(in: box)
+        case .stroke(let steps, let width, let tone):
+            Path(steps: steps)
+                .stroke(paint.line(tone), style: StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round))
+        case .shape(let steps, let tone):
+            Path(steps: steps)
+                .fill(paint.words(tone))
+        case .fire(let steps, let stops, let box):
+            Path(steps: steps)
+                .fill(LinearGradient(
+                    stops: stops.map { Gradient.Stop(color: paint.fire($0.color), location: $0.at) },
+                    startPoint: UnitPoint(x: 0.5, y: 0),
+                    endPoint: UnitPoint(x: 0.5, y: 1)
+                ).inBox(box))
+        case .drawing(let drawing):
+            if let picture = AppPicture.printed(drawing, look: paint.plain ? paint.look : nil, fromRight: fromRight, scale: scale) {
+                Image(decorative: picture, scale: 1)
+                    .resizable()
+                    .standing(in: drawing.box)
             }
-        }
-        .artShadow()
-        .card(Look.artInsets) {
-            ArtBackground(paint: prayer == .evening ? "dusk" : "dawn", wide: size != .systemSmall, size: entry.size, quiet: prayed)
-        }
-    }
-
-    var smallFace: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Spacer(minLength: 0)
-            ArtTag(text: tag)
-            Text(title)
-                .font(Look.serif(18))
-                .foregroundStyle(Color.white)
-                .lineLimit(2)
-                .minimumScaleFactor(0.8)
-            HStack(alignment: .center, spacing: 8) {
-                Text(prayed ? next : minutes)
-                    .font(Look.sans(11.5, .medium))
-                    .foregroundStyle(Color.white.opacity(0.86))
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.85)
-                Spacer(minLength: 0)
-                PlayButton(done: prayed, big: false)
-            }
-            .padding(.top, 4)
-        }
-    }
-
-    var mediumTag: String {
-        if prayed || minutes.isEmpty { return tag }
-        return tag + " · " + minutes
-    }
-
-    var mediumFace: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Spacer(minLength: 0)
-            ArtTag(text: mediumTag)
-            HStack(alignment: .center, spacing: 10) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                        .font(Look.serif(25))
-                        .foregroundStyle(Color.white)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                    if prayed {
-                        Text(next)
-                            .font(Look.sans(12, .medium))
-                            .foregroundStyle(Color.white.opacity(0.86))
-                            .lineLimit(1)
-                    }
-                }
-                Spacer(minLength: 0)
-                PlayButton(done: prayed, big: true)
+        case .icon(let icon):
+            if let picture = AppPicture.icon(icon, scale: scale) {
+                Image(decorative: picture, scale: 1)
+                    .resizable()
+                    .asItIs()
+                    .clipShape(RoundedRectangle(cornerRadius: icon.insideCorner, style: .continuous))
+                    .standing(in: icon.inside)
             }
         }
     }
 }
 
-/// The small capitals on Mosaic art: "MORNING", "EVENING · 8 MIN".
-struct ArtTag: View {
-    let text: String
-
-    var body: some View {
-        Text(text)
-            .font(Look.sans(11, .bold))
-            .tracking(1.3)
-            .textCase(.uppercase)
-            .foregroundStyle(Color.white.opacity(0.8))
-            .lineLimit(1)
+extension View {
+    func standing(in box: CGRect) -> some View {
+        frame(width: max(0, box.width), height: max(0, box.height))
+            .offset(x: box.minX, y: box.minY)
     }
 }
 
-/// One round button instead of a Begin pill; a quiet check once prayed.
-struct PlayButton: View {
-    let done: Bool
-    let big: Bool
-
-    var side: CGFloat {
-        big ? 46 : 34
-    }
-
-    var body: some View {
-        ZStack {
-            if done {
-                Circle()
-                    .fill(Color.white.opacity(0.18))
-                Circle()
-                    .strokeBorder(Color.white.opacity(0.35), lineWidth: 1)
-                Image(systemName: "checkmark")
-                    .font(.system(size: big ? 17 : 13, weight: .bold))
-                    .foregroundStyle(Color.white)
-            } else {
-                Circle()
-                    .fill(Color.white)
-                Image(systemName: "arrow.right")
-                    .font(.system(size: big ? 17 : 13, weight: .bold))
-                    .foregroundStyle(Look.onButton)
-            }
-        }
-        .frame(width: side, height: side)
-    }
-}
-
-// MARK: - Streak
-
-struct StreakFace: View {
-    let entry: PurifyEntry
-    let size: WidgetFamily
-
-    var body: some View {
-        if let streak = entry.moment.currentStreak {
-            if entry.look == "ring" {
-                StreakRing(moment: entry.moment, streak: streak)
-            } else {
-                StreakNumber(moment: entry.moment, streak: streak)
-            }
+extension Image {
+    /// An icon is never toned: where the phone tints its widgets it is told to leave this one alone.
+    @ViewBuilder
+    func asItIs() -> some View {
+        if #available(iOS 18.0, *) {
+            self.widgetAccentedRenderingMode(.fullColor)
         } else {
-            MessageFace(text: entry.moment.words.text("openForStreak", "Open Purify to see your streak"), size: size)
+            self
         }
     }
 }
 
-/// The red streak and the week.
-struct StreakNumber: View {
-    let moment: Moment
-    let streak: ShownStreak
-
-    var line: String {
-        streak.kept
-            ? moment.words.text("keptToday", "Kept today.")
-            : moment.words.text("keepIt", "Pray or read today to keep it.")
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .center, spacing: 8) {
-                Image(systemName: "flame.fill")
-                    .font(.system(size: 24))
-                    .foregroundStyle(Look.red)
-                Text(String(streak.count))
-                    .font(Look.serif(40))
-                    .foregroundStyle(Look.paper)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-            }
-            Text(moment.words.text("dayStreak", "day streak"))
-                .font(Look.sans(11.5, .semibold))
-                .foregroundStyle(Look.paper2)
-                .lineLimit(1)
-                .padding(.top, 4)
-            Text(line)
-                .font(Look.sans(11.5))
-                .foregroundStyle(Look.paper3)
-                .lineLimit(2)
-                .padding(.top, 6)
-            Spacer(minLength: 4)
-            WeekBars(week: streak.week)
-        }
-        .card(Look.insets(.systemSmall)) {
-            Look.card
-        }
+extension LinearGradient {
+    /// The gradient over `box` whatever the shape it fills: a path's own
+    /// frame is the whole face, so its foot would be the face's foot.
+    func inBox(_ box: CGRect) -> AnyShapeStyle {
+        AnyShapeStyle(self.in(box))
     }
 }
 
-/// The streak as a ring that fills through the week.
-struct StreakRing: View {
-    let moment: Moment
-    let streak: ShownStreak
-
-    var progress: CGFloat {
-        CGFloat(streak.keptThisWeek) / 7
-    }
-
-    var body: some View {
-        VStack(spacing: 8) {
-            ZStack {
-                Circle()
-                    .stroke(Look.dot, lineWidth: 7)
-                Circle()
-                    .trim(from: 0, to: progress)
-                    .stroke(Look.streak, style: StrokeStyle(lineWidth: 7, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                VStack(spacing: 0) {
-                    Image(systemName: "flame.fill")
-                        .font(.system(size: 13))
-                        .foregroundStyle(Look.red)
-                    Text(String(streak.count))
-                        .font(Look.serif(28))
-                        .foregroundStyle(Look.paper)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
-                }
-            }
-            .frame(width: 86, height: 86)
-            Text(moment.words.text("dayStreak", "day streak"))
-                .font(Look.sans(11.5, .semibold))
-                .foregroundStyle(Look.paper2)
-                .lineLimit(1)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .card(Look.insets(.systemSmall)) {
-            Look.card
-        }
-    }
-}
-
-/// Seven bars, red into ember on each day kept, in the order the app sends.
-struct WeekBars: View {
-    let week: [Bool]
-
-    func kept(_ index: Int) -> Bool {
-        index < week.count && week[index]
-    }
-
-    var body: some View {
-        HStack(spacing: 5) {
-            ForEach(0..<7, id: \.self) { index in
-                Capsule()
-                    .fill(kept(index) ? AnyShapeStyle(Look.streak) : AnyShapeStyle(Look.dot))
-                    .frame(height: 5)
+extension Path {
+    init(steps: [Step]) {
+        self.init()
+        for step in steps {
+            switch step {
+            case .move(let to): move(to: to)
+            case .line(let to): addLine(to: to)
+            case .curve(let one, let two, let to): addCurve(to: to, control1: one, control2: two)
+            case .close: closeSubpath()
             }
         }
     }
 }
 
-// MARK: - What is coming
+// MARK: - Words
 
-struct CountdownFace: View {
-    let entry: PurifyEntry
-    let size: WidgetFamily
-
-    var countdown: DayCountdown? {
-        entry.look == "feast" ? entry.moment.day?.nextFeast : entry.moment.day?.nextFast
-    }
-
-    var body: some View {
-        if entry.look == "update" {
-            UpdateFace(entry: entry, size: size)
-        } else if let countdown = countdown, let days = countdown.days {
-            ChurchCountdown(moment: entry.moment, size: size, name: countdown.name ?? "", date: countdown.date, days: days)
-        } else {
-            MessageFace(text: entry.moment.openToRefresh, size: size)
-        }
-    }
-}
-
-/// The next fast or great feast, and how far off it is, counted by the build.
-struct ChurchCountdown: View {
-    let moment: Moment
-    let size: WidgetFamily
-    let name: String
-    let date: String?
-    let days: Int
-
-    var number: String {
-        days <= 0 ? moment.words.text("today0", "Today") : String(days)
-    }
-
-    var unit: String {
-        days <= 0 ? "" : moment.unit(days)
-    }
-
-    var eyebrow: String {
-        moment.words.text("coming", "Coming")
-    }
-
-    var body: some View {
-        if size == .systemSmall {
-            VStack(alignment: .leading, spacing: 0) {
-                Eyebrow(text: eyebrow)
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(number)
-                        .font(Look.serif(days <= 0 ? 28 : 38))
-                        .foregroundStyle(Look.paper)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                    Text(unit)
-                        .font(Look.sans(11.5, .semibold))
-                        .foregroundStyle(Look.paper2)
-                        .lineLimit(1)
-                }
-                .padding(.top, 6)
-                Text(name)
-                    .font(Look.serif(14.5))
-                    .foregroundStyle(Look.paper)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.85)
-                    .padding(.top, 6)
-                Spacer(minLength: 2)
-                Text(moment.dateLine(date))
-                    .font(Look.sans(12, .semibold))
-                    .foregroundStyle(Look.paper3)
-                    .lineLimit(1)
-            }
-            .card(Look.insets(.systemSmall)) {
-                Look.card
-            }
-        } else {
-            HStack(alignment: .center, spacing: 16) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(number)
-                        .font(Look.serif(days <= 0 ? 30 : 52))
-                        .foregroundStyle(Look.paper)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
-                    Text(unit)
-                        .font(Look.sans(11.5, .semibold))
-                        .foregroundStyle(Look.paper2)
-                        .lineLimit(1)
-                }
-                .frame(width: 92, alignment: .leading)
-                VStack(alignment: .leading, spacing: 0) {
-                    Eyebrow(text: eyebrow)
-                    Text(name)
-                        .font(Look.serif(17))
-                        .foregroundStyle(Look.paper)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.85)
-                        .padding(.top, 6)
-                    Spacer(minLength: 2)
-                    Text(moment.dateLine(date))
-                        .font(Look.sans(12, .semibold))
-                        .foregroundStyle(Look.paper3)
-                        .lineLimit(1)
-                }
-            }
-            .card(Look.insets(.systemMedium)) {
-                Look.card
-            }
-        }
-    }
-}
-
-/// Days until the next Purify update. It warms as the day nears: paper far
-/// off, red in the last days, a full red card on the day. The date comes
-/// from the app (and from the content packs), so a moved date follows.
-struct UpdateFace: View {
-    let entry: PurifyEntry
-    let size: WidgetFamily
-
-    var update: HandedUpdate? {
-        entry.moment.update
-    }
-
-    var days: Int? {
-        entry.moment.daysUntil(update?.date)
-    }
-
-    /// Out on the day, and after it until the app says otherwise.
-    var out: Bool {
-        if let days = days { return days <= 0 }
-        return false
-    }
-
-    var heat: Double {
-        guard let days = days else { return 0 }
-        return min(1, max(0, 1 - Double(days) / 30))
-    }
-
-    var ink: Color {
-        out ? Color.white : Look.heat(heat)
-    }
-
-    var number: String {
-        guard let days = days else { return entry.moment.words.text("soon", "Soon") }
-        return days <= 0 ? entry.moment.words.text("today0", "Today") : String(days)
-    }
-
-    var unit: String {
-        guard let days = days, days > 0 else { return "" }
-        return entry.moment.unit(days)
-    }
-
-    var big: Bool {
-        if let days = days { return days > 0 }
-        return false
-    }
-
-    var body: some View {
-        if update == nil {
-            MessageFace(text: entry.moment.openToRefresh, size: size)
-        } else if size == .systemSmall {
-            VStack(alignment: .leading, spacing: 0) {
-                Eyebrow(text: entry.moment.words.text("nextUpdate", "Next update"), color: ink)
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(number)
-                        .font(Look.serif(big ? 35 : 26))
-                        .foregroundStyle(ink)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                    Text(unit)
-                        .font(Look.sans(11.5, .semibold))
-                        .foregroundStyle(out ? Color.white.opacity(0.85) : Look.paper2)
-                        .lineLimit(1)
-                }
-                .padding(.top, 8)
-                Text(update?.name ?? "")
-                    .font(Look.serif(14.5))
-                    .foregroundStyle(out ? Color.white : Look.paper)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.85)
-                    .padding(.top, 4)
-                Text(update?.version ?? "")
-                    .font(Look.sans(11.5))
-                    .foregroundStyle(out ? Color.white.opacity(0.85) : Look.paper3)
-                    .lineLimit(1)
-                Spacer(minLength: 4)
-                HeatBar(amount: heat, color: ink, track: out ? Color.white.opacity(0.3) : Look.dot)
-            }
-            .card(Look.insets(.systemSmall)) {
-                if out {
-                    Look.outCard
-                } else {
-                    Look.card
-                }
-            }
-        } else {
-            HStack(alignment: .center, spacing: 16) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(number)
-                        .font(Look.serif(big ? 52 : 30))
-                        .foregroundStyle(ink)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
-                    Text(unit)
-                        .font(Look.sans(11.5, .semibold))
-                        .foregroundStyle(out ? Color.white.opacity(0.85) : Look.paper2)
-                        .lineLimit(1)
-                }
-                .frame(width: 92, alignment: .leading)
-                VStack(alignment: .leading, spacing: 0) {
-                    Eyebrow(text: entry.moment.words.text("nextUpdate", "Next update"), color: ink)
-                    Text(update?.name ?? "")
-                        .font(Look.serif(17))
-                        .foregroundStyle(out ? Color.white : Look.paper)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.85)
-                        .padding(.top, 6)
-                    Text(update?.version ?? "")
-                        .font(Look.sans(11.5))
-                        .foregroundStyle(out ? Color.white.opacity(0.85) : Look.paper3)
-                        .lineLimit(1)
-                        .padding(.top, 2)
-                    Spacer(minLength: 4)
-                    HeatBar(amount: heat, color: ink, track: out ? Color.white.opacity(0.3) : Look.dot)
-                }
-            }
-            .card(Look.insets(.systemMedium)) {
-                if out {
-                    Look.outCard
-                } else {
-                    Look.card
-                }
-            }
-        }
-    }
-}
-
-/// How near the update is, as a filling bar.
-struct HeatBar: View {
-    let amount: Double
+/// A line at exactly its size, its baseline at its `y`.
+struct LineOfWords: View {
+    let line: Letters
     let color: Color
-    let track: Color
 
     var body: some View {
-        GeometryReader { space in
-            ZStack(alignment: .leading) {
-                Capsule()
-                    .fill(track)
-                Capsule()
-                    .fill(color)
-                    .frame(width: max(6, space.size.width * CGFloat(amount)))
-            }
-        }
-        .frame(height: 6)
-    }
-}
-
-// MARK: - My saint
-
-struct SaintFace: View {
-    let entry: PurifyEntry
-    let size: WidgetFamily
-
-    var body: some View {
-        if let patron = entry.moment.patron, let name = patron.name, !name.isEmpty {
-            if size == .systemSmall {
-                SaintSmall(entry: entry, patron: patron, name: name)
-            } else {
-                SaintMedium(entry: entry, patron: patron, name: name)
-            }
-        } else {
-            MessageFace(text: entry.moment.words.text("chooseSaint", "Choose your saint in Purify"), size: size)
-        }
-    }
-}
-
-extension Moment {
-    /// Days to the patron's name day, from the date the app handed over.
-    func nameDayDays(_ patron: HandedPatron) -> Int? {
-        daysUntil(patron.nameDay)
-    }
-
-    /// "Name day in 57 days", "Name day today", or "" when the date has
-    /// passed and the app has not yet handed over the next one.
-    func nameDayLine(_ patron: HandedPatron) -> String {
-        guard let days = nameDayDays(patron), days >= 0 else { return "" }
-        if days == 0 { return words.text("nameDayToday", "Name day today") }
-        let line = words.text("nameDayIn", "Name day in {n} days")
-        return line.replacingOccurrences(of: "{n}", with: String(days))
-    }
-}
-
-/// The icon over the name, or the name alone while the icon is not cleared.
-struct SaintSmall: View {
-    let entry: PurifyEntry
-    let patron: HandedPatron
-    let name: String
-    @Environment(\.displayScale) var displayScale
-
-    /// The icon's band over the name: the card's width inside its 12 points a side, 84 high.
-    var box: CGSize { CGSize(width: max(0, entry.size.width - 24), height: 84) }
-
-    var icon: UIImage? {
-        SaintIcon.picture(patron.icon, box: box, scale: displayScale)
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if let icon = icon {
-                // Cut to the band's own shape (SaintIcon.picture): drawn at exactly its size.
-                Image(uiImage: icon)
-                    .resizable()
-                    .aspectRatio(contentMode: .fill)
-                    .frame(width: box.width, height: box.height)
-                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                Text(name)
-                    .font(Look.serif(13.5))
-                    .foregroundStyle(Look.paper)
-                    .lineLimit(1)
-                    .padding(.top, 7)
-            } else {
-                Eyebrow(text: entry.moment.words.text("mySaint", "My saint"), cross: true)
-                Text(name)
-                    .font(Look.serif(15))
-                    .foregroundStyle(Look.paper)
-                    .lineLimit(4)
-                    .minimumScaleFactor(0.85)
-                    .padding(.top, 8)
-                Spacer(minLength: 2)
-            }
-            Text(entry.moment.nameDayLine(patron))
-                .font(Look.sans(11.5))
-                .foregroundStyle(Look.paper2)
-                .lineLimit(1)
-                .minimumScaleFactor(0.85)
-                .padding(.top, 1)
-        }
-        .card(EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12)) {
-            Look.card
-        }
-    }
-}
-
-/// The icon on the left, the full name, the date and the days to it.
-struct SaintMedium: View {
-    let entry: PurifyEntry
-    let patron: HandedPatron
-    let name: String
-    @Environment(\.displayScale) var displayScale
-
-    /// The icon's frame beside the words: 96 points wide, the card's height inside its 12 points.
-    var box: CGSize { CGSize(width: 96, height: max(0, entry.size.height - 24)) }
-
-    var icon: UIImage? {
-        SaintIcon.picture(patron.icon, box: box, scale: displayScale)
-    }
-
-    var chip: String {
-        guard let days = entry.moment.nameDayDays(patron), days >= 0 else { return "" }
-        if days == 0 { return entry.moment.words.text("nameDayToday", "Name day today") }
-        return String(days) + " " + entry.moment.unit(days)
-    }
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 14) {
-            if let icon = icon {
-                // Cut to the frame's own shape (SaintIcon.picture): drawn at exactly its size.
-                Image(uiImage: icon)
-                    .resizable()
-                    .aspectRatio(contentMode: .fill)
-                    .frame(width: box.width, height: box.height)
-                    .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            }
-            VStack(alignment: .leading, spacing: 0) {
-                Eyebrow(text: entry.moment.words.text("mySaint", "My saint"), cross: true)
-                Text(name)
-                    .font(Look.serif(16))
-                    .foregroundStyle(Look.paper)
-                    .lineLimit(3)
-                    .minimumScaleFactor(0.85)
-                    .padding(.top, 6)
-                Spacer(minLength: 2)
-                HStack(alignment: .center, spacing: 8) {
-                    Text(entry.moment.dateLine(patron.nameDay))
-                        .font(Look.sans(12, .semibold))
-                        .foregroundStyle(Look.paper2)
-                        .lineLimit(1)
-                    Spacer(minLength: 0)
-                    if !chip.isEmpty {
-                        FastChip(text: chip, standsOut: false)
-                    }
+        Text(verbatim: text)
+            .font(font)
+            .tracking(line.spacing)
+            .foregroundColor(color)
+            .lineLimit(1)
+            .fixedSize()
+            .alignmentGuide(.leading) { size in
+                switch line.hold {
+                case .left: return -line.x
+                case .middle: return size.width / 2 - line.x
+                case .right: return size.width - line.x
                 }
             }
-            .padding(.vertical, 4)
-        }
-        .card(EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 16)) {
-            Look.card
+            .alignmentGuide(.top) { size in size[.firstTextBaseline] - line.y }
+    }
+
+    private var font: Font {
+        if line.own { return Font.custom(PhoneLetters.name(line.strong), fixedSize: line.size) }
+        return Font.system(size: line.size, weight: line.strong ? .semibold : .regular)
+    }
+
+    /// The face itself does not turn, so a line that runs from the right says so itself.
+    private var text: String {
+        line.fromRight ? "\u{2067}" + line.text + "\u{2069}" : line.text
+    }
+}
+
+enum PhoneLetters {
+    /// The app's own letters, carried in the extension (Info.plist, UIAppFonts).
+    static func name(_ strong: Bool) -> String {
+        strong ? "DMSans-SemiBold" : "DMSans-Regular"
+    }
+
+    static func font(_ size: CGFloat, strong: Bool) -> UIFont? {
+        UIFont(name: name(strong), size: size)
+    }
+
+    /// Whether the app's own font has every letter of a line. One that has
+    /// not is set whole in the phone's, never half and half.
+    static func has(_ text: String, _ font: UIFont) -> Bool {
+        let letters = Array(text.utf16)
+        var glyphs = [CGGlyph](repeating: 0, count: letters.count)
+        return CTFontGetGlyphsForCharacters(font as CTFont, letters, &glyphs, letters.count)
+    }
+
+    static func measured(_ text: String, _ size: CGFloat, _ strong: Bool) -> Measured {
+        let ours = font(size, strong: strong)
+        let own = ours.map { has(text, $0) } ?? false
+        let font = own ? ours! : UIFont.systemFont(ofSize: size, weight: strong ? .semibold : .regular)
+        let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [.font: font]))
+        var rise: CGFloat = 0
+        var fall: CGFloat = 0
+        let width = CGFloat(CTLineGetTypographicBounds(line, &rise, &fall, nil))
+        return Measured(width: width, rise: max(rise, font.ascender), fall: max(fall, -font.descender), own: own)
+    }
+}
+
+extension Phone {
+    /// This phone. A face asks for the same word many times as it looks for its size, so an answer is kept.
+    static var this: Phone {
+        var known: [String: Measured] = [:]
+        return Phone(
+            measure: { text, size, strong in
+                let key = "\(size) \(strong) \(text)"
+                if let found = known[key] { return found }
+                let found = PhoneLetters.measured(text, size, strong)
+                known[key] = found
+                return found
+            },
+            has: { AppPicture.address($0).map { FileManager.default.fileExists(atPath: $0.path) } ?? false }
+        )
+    }
+}
+
+extension DynamicTypeSize {
+    /// The phone's letter size, as far as a widget of a fixed size can follow it (Pen.letters).
+    var letters: CGFloat {
+        switch self {
+        case .xSmall: return 0.9
+        case .small: return 0.94
+        case .medium: return 0.97
+        case .large: return 1
+        case .xLarge: return 1.08
+        case .xxLarge: return 1.16
+        case .xxxLarge: return 1.24
+        default: return 1.3
         }
     }
 }
 
-// MARK: - Mosaic
+// MARK: - Pictures
 
-/// The Mosaic pack, there to look good: the season's mosaic while a season
-/// is on (and the cross on other days), the cross, or the lampada. Only the
-/// season carries words, set on the picture's shaded foot.
-struct MosaicFace: View {
-    let entry: PurifyEntry
-    let size: WidgetFamily
+/// The app's own pictures and icons, read from the app the extension lies in.
+///
+/// WidgetKit refuses a widget whose picture holds more pixels than the widget
+/// does, and the whole widget goes blank. So each is read at about the size it
+/// is drawn at, cut to its box here, and made a little under the box's own
+/// pixels (`fit`), never handed over as the file has it.
+enum AppPicture {
+    static let fit: CGFloat = 0.9
+    /// A drawing is soft by nature, and the card that turns carries one in each of its turns.
+    static let drawingFit: CGFloat = 0.75
+    private static let cache = NSCache<NSString, CGImage>()
 
-    var season: DaySeason? {
-        guard entry.look == "season", let season = entry.moment.day?.season,
-              MosaicArt.paint(forSeason: season.theme) != nil
+    /// "public/art/bible.v2.webp" in App.app, which PurifyWidgets.appex lies in under PlugIns.
+    static func address(_ path: String) -> URL? {
+        guard path.hasPrefix("public/"), !path.contains("..") else { return nil }
+        return Bundle.main.bundleURL.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent(path)
+    }
+
+    /// An icon, as it is: cut to its frame with the face in it, and never stretched.
+    static func icon(_ icon: FramedIcon, scale: CGFloat) -> CGImage? {
+        let box = icon.inside
+        let key = "\(icon.path) \(box.width)x\(box.height) \(icon.face) \(icon.headroom) \(scale)" as NSString
+        if let found = cache.object(forKey: key) { return found }
+        guard let canvas = cut(icon.path, to: box.size, focus: CGPoint(x: 0.5, y: icon.face), headroom: icon.headroom, scale: scale * fit),
+              let picture = canvas.makeImage()
         else { return nil }
-        return season
+        cache.setObject(picture, forKey: key)
+        return picture
     }
 
-    var paint: String {
-        switch entry.look {
-        case "lampada": return "lampada"
-        case "cross": return "night"
-        default: return MosaicArt.paint(forSeason: season?.theme) ?? "night"
+    /// A drawing in the look's two colors, falling away where the words
+    /// stand, as Android prints it (WidgetArt.java, print). With no look it
+    /// is white alone, as strong as the drawing is light there.
+    static func printed(_ drawing: Drawing, look: Palette?, fromRight: Bool, scale: CGFloat) -> CGImage? {
+        let box = drawing.box
+        let colors = look.map { "\($0.light) \($0[.ink]) \($0[.ground])" } ?? "white"
+        let key = "\(drawing.path) \(box.width)x\(box.height) \(drawing.focus) \(drawing.melt) \(drawing.from) \(drawing.to) \(fromRight) \(colors) \(scale)" as NSString
+        if let found = cache.object(forKey: key) { return found }
+        guard let canvas = cut(drawing.path, to: box.size, focus: drawing.focus, headroom: 0, scale: scale * drawingFit), let data = canvas.data else { return nil }
+
+        let width = canvas.width
+        let height = canvas.height
+        let light = look?.light ?? false
+        let dark = parts(look.map { light ? $0[.ink] : $0[.ground] } ?? 0xFFFFFF)
+        let lit = parts(look.map { light ? $0[.ground] : $0[.ink] } ?? 0xFFFFFF)
+        let gain: Float = light ? 1.9 : 0.94
+        let lift: Float = light ? 0.1 : 0
+        let across = (0..<width).map { at -> Float in
+            guard drawing.melt == .start else { return 1 }
+            let part = (CGFloat(at) + 0.5) / CGFloat(width)
+            return melted((fromRight ? 1 - part : part), from: drawing.from, to: drawing.to)
         }
-    }
-
-    var title: String {
-        guard let season = season, let theme = season.theme else { return "" }
-        return entry.moment.words.text("season." + theme + ".title", season.title ?? "")
-    }
-
-    var line: String {
-        guard let season = season, let theme = season.theme else { return "" }
-        return entry.moment.words.text("season." + theme + ".line", season.line ?? "")
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Spacer(minLength: 0)
-            if season != nil {
-                Text(title)
-                    .font(Look.serif(size == .systemSmall ? 17 : 24))
-                    .foregroundStyle(Color.white)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.75)
-                Text(line)
-                    .font(Look.sans(11.5, .medium))
-                    .foregroundStyle(Color.white.opacity(0.86))
-                    .lineLimit(1)
+        for row in 0..<height {
+            // The canvas' first row is the picture's head.
+            let down: Float = drawing.melt == .foot ? melted((CGFloat(row) + 0.5) / CGFloat(height), from: drawing.to, to: drawing.from) : 1
+            let line = data.advanced(by: row * canvas.bytesPerRow).assumingMemoryBound(to: UInt8.self)
+            for column in 0..<width {
+                let pixel = line.advanced(by: column * 4)
+                let shine = (0.299 * Float(pixel[0]) + 0.587 * Float(pixel[1]) + 0.114 * Float(pixel[2])) / 255
+                let share = min(1, max(0, shine * gain + lift))
+                // The canvas keeps a color already weighed by how much of it there is.
+                let there = down * across[column] * (look == nil ? share : 1)
+                for part in 0..<3 {
+                    pixel[part] = UInt8(min(255, max(0, (dark[part] + (lit[part] - dark[part]) * share) * there)))
+                }
+                pixel[3] = UInt8(min(255, max(0, 255 * there)))
             }
         }
-        .artShadow()
-        .card(Look.artInsets) {
-            ArtBackground(paint: paint, wide: size != .systemSmall, size: entry.size)
+        guard let picture = canvas.makeImage() else { return nil }
+        cache.setObject(picture, forKey: key)
+        return picture
+    }
+
+    private static func parts(_ color: UInt32) -> [Float] {
+        [Float(color >> 16 & 0xFF), Float(color >> 8 & 0xFF), Float(color & 0xFF)]
+    }
+
+    /// How much of the drawing is left at `at`: none at `from`, all at `to`, and no hard line on the way.
+    private static func melted(_ at: CGFloat, from: CGFloat, to: CGFloat) -> Float {
+        let stops: [(CGFloat, CGFloat)] = [(0, 0), (0.2, 0.11), (0.52, 0.55), (0.8, 0.9), (1, 1)]
+        let way = to == from ? 1 : min(1, max(0, (at - from) / (to - from)))
+        for (one, next) in zip(stops, stops.dropFirst()) where way <= next.0 {
+            return Float(one.1 + (next.1 - one.1) * (way - one.0) / (next.0 - one.0))
         }
+        return 1
+    }
+
+    /// The file cut to the box's shape with `focus` as near its middle as the picture allows, on a canvas a little under the box's pixels.
+    private static func cut(_ path: String, to size: CGSize, focus: CGPoint, headroom: CGFloat, scale: CGFloat) -> CGContext? {
+        let width = Int((size.width * scale).rounded())
+        let height = Int((size.height * scale).rounded())
+        guard width > 0, height > 0,
+              let url = address(path),
+              let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+              let about = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let wide = (about[kCGImagePropertyPixelWidth] as? NSNumber)?.doubleValue,
+              let high = (about[kCGImagePropertyPixelHeight] as? NSNumber)?.doubleValue,
+              wide > 0, high > 0
+        else { return nil }
+
+        // Read at about the size it is drawn at, and never past the file's own.
+        let shown = high * Double(1 - headroom)
+        let need = max(Double(width) / wide, Double(height) / shown)
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: max(1, Int((max(wide, high) * min(1, need)).rounded(.up))),
+        ]
+        guard let full = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary),
+              let canvas = CGContext(
+                  data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+                  space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
+                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+              )
+        else { return nil }
+
+        let top = CGFloat(full.height) * headroom
+        let cover = max(CGFloat(width) / CGFloat(full.width), CGFloat(height) / (CGFloat(full.height) - top))
+        let drawn = CGSize(width: CGFloat(full.width) * cover, height: CGFloat(full.height) * cover)
+        let head = top * cover
+        // How far the picture's corner lies before the box's, held so that no edge of the picture comes into it.
+        let left = min(max(drawn.width * focus.x - CGFloat(width) / 2, 0), drawn.width - CGFloat(width))
+        let above = head + min(max((drawn.height - head) * focus.y - CGFloat(height) / 2, 0), drawn.height - head - CGFloat(height))
+        canvas.interpolationQuality = .high
+        // CoreGraphics counts up from the foot.
+        canvas.draw(full, in: CGRect(x: -left, y: CGFloat(height) - drawn.height + above, width: drawn.width, height: drawn.height))
+        return canvas
     }
 }

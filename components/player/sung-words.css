@@ -1,0 +1,132 @@
+/* The words as they are sung or read (components/player/LiveCaptions.tsx): the full player, a chant's page, and the chant
+   at the top of Chants.
+
+   Two voices say where the singing is. A word turns from quiet to ink as it is sung, and the line's other words wait for
+   their own; the lines round it are quiet. With nothing sung every line is ink, to be read. Every line keeps one size, one
+   weight and its place, so the only thing that moves is the box, as it follows the singing.
+
+   No word and no line has a strength of its own (`opacity`). A light on a word that had one was cut square at the word's
+   edges, which is what Ven saw on the lit word (N49), and the two voices are read at 4.5:1 and more in every look by
+   themselves, so no look needs a number here. lib/player/__tests__/sungLight.test.ts holds both. */
+[data-sung-look] {
+ --sung-size: 22px;
+ --sung-lead: 1.42;
+ --sung-weight: 500;
+ --sung-pad: 7px;
+ --sung-gloss: 15px;
+}
+[data-sung-look="player"] {
+ --sung-size: 28px;
+ --sung-lead: 1.3;
+ --sung-weight: 600;
+ --sung-pad: 9px;
+ --sung-gloss: 17px;
+}
+/* A text of long lines (the Canon, a chapter, a Father's work) is set a size down, all of it. */
+[data-sung-look][data-sung-text="long"] {
+ --sung-size: 19px;
+ --sung-lead: 1.55;
+ --sung-weight: 400;
+}
+[data-sung-look="player"][data-sung-text="long"] {
+ --sung-size: 22px;
+ --sung-lead: 1.42;
+ --sung-weight: 500;
+ --sung-gloss: 15px;
+}
+
+/* Where the words go under the box's top and foot. */
+[data-sung-look="player"] {
+ -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 36px, #000 calc(100% - 64px), transparent 100%);
+ mask-image: linear-gradient(180deg, transparent 0, #000 36px, #000 calc(100% - 64px), transparent 100%);
+}
+[data-sung-look="page"] {
+ -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 20px, #000 calc(100% - 40px), transparent 100%);
+ mask-image: linear-gradient(180deg, transparent 0, #000 20px, #000 calc(100% - 40px), transparent 100%);
+}
+[data-sung-look="stage"] {
+ -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 7px, #000 calc(100% - 34px), transparent 100%);
+ mask-image: linear-gradient(180deg, transparent 0, #000 7px, #000 calc(100% - 34px), transparent 100%);
+}
+
+/* A line: 44 to a finger at the least, once its recording plays and it is pressed to go there. */
+[data-sung-look] li[data-sung] > :is(button, div) {
+ display: block;
+ width: 100%;
+ min-height: 44px;
+ padding-block: var(--sung-pad);
+ text-align: start;
+ touch-action: manipulation;
+ -webkit-tap-highlight-color: transparent;
+}
+[data-sung-main] {
+ display: block;
+ color: var(--ink);
+ font-family: var(--font-serif);
+ font-size: var(--sung-size);
+ font-weight: var(--sung-weight);
+ line-height: var(--sung-lead);
+ transition: color 240ms var(--ease-house);
+}
+/* Arabic letters are drawn small in their own box. */
+[data-sung-main][lang="ar"] {
+ font-size: calc(var(--sung-size) * 1.12);
+}
+/* The sound alone, in Latin letters. */
+[data-sung-main][data-sung-latin] {
+ font-family: var(--font-sans);
+}
+[data-sung="off"] [data-sung-main] {
+ color: var(--quiet);
+}
+/* The line being sung: its words wait, and each turns as it is sung. */
+[data-sung-word] {
+ transition: color 180ms var(--ease-house), text-shadow 320ms var(--ease-house);
+}
+[data-sung="lit"] [data-sung-word] {
+ color: var(--quiet);
+}
+[data-sung="lit"] [data-sung-word]:is([data-sung-word="on"], [data-sung-word="now"]) {
+ color: var(--ink);
+}
+/* The word being held has a soft light while the voice holds it, on a dark ground alone (the song's own; it stays until Ven
+   says, docs/plans/update-notes/system/left.md). On paper a white light cannot be seen. */
+[data-sung="lit"] [data-sung-word="now"] {
+ text-shadow: 0 0 14px rgb(255 255 255 / 0.4);
+}
+html[data-reading-mode="parchment"] [data-sung-look]:not([data-sung-look="player"]) [data-sung-word] {
+ text-shadow: none;
+}
+
+/* Each word over its sound (Both): one stack a word, read in the line's own direction, lit as one. */
+[data-sung-pair] {
+ display: inline-flex;
+ flex-direction: column;
+ align-items: center;
+ vertical-align: top;
+}
+[data-sung-sound] {
+ font-family: var(--font-sans);
+ font-size: max(0.5em, 13px);
+ font-weight: 500;
+ line-height: 1.3;
+ white-space: nowrap;
+}
+/* Under a line: its sound where it is written line for line, and its English. */
+[data-sung-under],
+[data-sung-gloss] {
+ display: block;
+ margin-top: 3px;
+ color: var(--quiet);
+ font-family: var(--font-sans);
+ font-size: var(--sung-gloss);
+ font-weight: 400;
+ line-height: 1.42;
+}
+/* Both stand on the side the words they belong to begin at, though they are read from the left. */
+[data-sung-look] ol[dir="rtl"] :is([data-sung-under], [data-sung-gloss]) {
+ text-align: right;
+}
+:where([data-motion="reduce"]) :is([data-sung-main], [data-sung-word]) {
+ transition: none;
+}

@@ -1,6 +1,6 @@
 // Bake the Mosaic pack into pictures for the home screen widgets of 1.6 to 2.0.
-// Android left them on 2027-01-02; the iPhone's still carry them
-// (scripts/ios-widget-assets.mjs), from docs/vault/widgets-night.
+// Both phones left them on 2027-01-02, when the widgets were drawn anew; what
+// this made is kept in docs/vault/widgets-night.
 //
 // The art is the approved mock's own engine, scripts/widget-art/widget-art.js,
 // run unchanged in Playwright's Chromium on a page this script builds itself

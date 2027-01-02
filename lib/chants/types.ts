@@ -211,8 +211,13 @@ export type Chant = {
   review: ChantReview;
   /** Other chants' slugs, shown under it while they are live. */
   related?: string[];
-  /** A public-domain icon for its cover. With none, the plain plate. */
-  cover?: { src: string; alt: string; credit: string };
+  /**
+   * A public-domain icon for its cover. With none, the plain plate. `src` is
+   * the square a lock screen and a small row wear; `whole` is the same icon
+   * four wide by five high (2.2, N15 and N49), for Chants and the chant's own
+   * page, with a smaller copy of it for a tile (lib/chants/wholeIcon.ts).
+   */
+  cover?: { src: string; alt: string; credit: string; whole?: string };
   /** "hidden" keeps the file out of every list and page. */
   status: "live" | "hidden";
   /** YYYY-MM-DD: the newest is offered first when nothing else is due. */
@@ -228,6 +233,14 @@ export type ChantTimingLine = {
   at: number;
   end: number;
   text: string;
+  /**
+   * The line's sound in Latin letters and its English, as the version's words
+   * have them (2.2, N49): put in as the file is served (timing.server.ts), so
+   * a chant begun from any screen has them, and not only one whose page was
+   * opened. A file kept from before has neither.
+   */
+  translit?: string;
+  en?: string;
   /**
    * Version 2: each word's start and end, word for word the line's words as
    * spaces split them (lib/player/captions.ts, wordsOf). The first starts
@@ -282,3 +295,7 @@ export type ChantIndexRow = {
   shortest: number;
   variants: ChantIndexVariant[];
 };
+
+/** A version on the Chants home: the index's, with its first lines (registry.server.ts, chantsHomeIndex). */
+export type ChantHomeVariant = ChantIndexVariant & { opening: ChantLine[] };
+export type ChantHomeRow = Omit<ChantIndexRow, "variants"> & { variants: ChantHomeVariant[] };
