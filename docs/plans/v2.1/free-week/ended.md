@@ -29,6 +29,8 @@ Neither is from the week. Both are live, both are mended on the branch in one co
 1. **A card that fails** (audit F-75). Plus stopped at once, and "Your Plus has ended" went the next morning, though the store still gives the member days to mend it. Now it runs to the end of those days.
 2. **A renewal told late** (audit F-76). When a store's word of a renewal came after the morning's letters, a member who had just paid was told that it had ended. Now that letter waits a day while a plan is set to renew.
 
+**Until they are live, his own hand holds that letter for one member:** Admin, Readers, the member, "Comp Plus", Plus (Pro for who pays for Pro), 30 days. Tried on the live rules: no letter on any of the thirty days, and the store's next word puts their own plan back. The admin does not say which member it is; RevenueCat does, by the account's number.
+
 ## What could not be seen from outside
 
 Whoever's week is over counts as free by the date alone, so the owner's numbers look the same whether the timer has put the rows back or not, and they count no letter but the week's own two. Two counts more are on the branch (`b4333b72e`): `letters1`, the last day's letters about Plus, and `weeksOver`, the weeks not put back. Without them, this line, which only reads, says it in Supabase: none to put back, and the minute it was done.
