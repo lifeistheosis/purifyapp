@@ -167,6 +167,18 @@ export function markOf(paragraph: string): string | undefined {
 }
 
 /**
+ * That number, where the place has not said it already. Some works are cited by the very sections their edition numbers:
+ * "The Life of Paulus the First Hermit, 10, tr. W. H. Fremantle" has the tenth, and so has "Against Heresies III.3.3" the
+ * third. A chapter that happens to have the same number ("Sermon 21, §21"), or a verse ("Matthew 5:1, 2"), is another thing.
+ */
+export function markBeyond(place: string, mark: string | undefined): string | undefined {
+  const n = mark?.replace(/\D/g, "");
+  if (!n || /\d:\d/.test(place)) return mark;
+  const section = new RegExp(`^${n}$|[IVXLC]\\.\\d+\\.${n}$`);
+  return place.split(", ").some((part) => section.test(part)) ? undefined : mark;
+}
+
+/**
  * A quoted paragraph as a card shows it: without the number the edition
  * prints at its head ("11. At his suggestion ..."), where the line under the
  * card says that number ("§11"). The number is the edition's, and it was
@@ -178,7 +190,7 @@ export function wordsUnderLine(paragraph: string, line: ShownCite | null): strin
   const head = /^(\d{1,4})\. /.exec(paragraph);
   if (!head || line?.kind !== "father") return paragraph;
   const said = `§${head[1]}`;
-  return line.mark === said || line.place === said ? paragraph.slice(head[0].length) : paragraph;
+  return line.mark === said || line.place === said || !markBeyond(line.place, said) ? paragraph.slice(head[0].length) : paragraph;
 }
 
 /** Where a passage of Scripture opens: its verses in the Bible. */
