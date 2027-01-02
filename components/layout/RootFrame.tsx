@@ -66,6 +66,7 @@ import { InputModality } from "@/components/ui/InputModality";
 import { MotionRoot } from "@/components/ui/MotionRoot";
 import { UpdateBridge } from "@/components/update/UpdateBridge";
 import { TourHost } from "@/components/whats-new/tour/TourHost";
+import { WrappedByItself } from "@/components/wrapped/WrappedByItself";
 import { settlePsalmsMove } from "@/lib/bible/psalmMoveBoot";
 import type { LocaleCode } from "@/lib/i18n/locales";
 
@@ -195,6 +196,9 @@ export function RootFrame({
             and again from the bell's line. Here for the reason above. Renders nothing, and loads
             nothing, for everyone else. */}
         <ClergyWelcomeHost />
+        {/* Purify 2026 Wrapped (N85): from July 1, 2027, once by itself for each account, over Today. Here for the
+            reason above. Renders nothing, and loads nothing, for everyone else. */}
+        <WrappedByItself />
         {/* Plus that was given, in its last two days: when it ends, and the way to keep it, once (2.1).
             Renders nothing, and loads nothing, for everyone else. */}
         <KeepPlusHost />
