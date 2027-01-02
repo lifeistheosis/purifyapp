@@ -1,0 +1,54 @@
+{
+  "slug": "apostle-peter",
+  "minutes": 1,
+  "cards": [
+    {
+      "title": "The Chains of the Apostle Peter",
+      "day": "January 16",
+      "text": "On the night before his trial, Peter is fast asleep. He lies in prison between two soldiers, bound with two chains."
+    },
+    {
+      "text": "He was a fisherman until Jesus called him. Now he tells everyone that Jesus is risen. King Herod has already killed the Apostle James. Peter is next.",
+      "gloss": "King Herod: here Herod Agrippa"
+    },
+    {
+      "text": "Outside, his friends do the one thing they can: “prayer was made without ceasing of the church unto God for him.”",
+      "gloss": "Of the church: by the church",
+      "cite": { "kind": "scripture", "book": "acts", "chapter": 12, "from": 5 }
+    },
+    {
+      "scene": "prison",
+      "text": "A light shines in the cell. An angel strikes his side, and wakes him: “Arise up quickly.” The chains fall from his hands.",
+      "cite": { "kind": "scripture", "book": "acts", "chapter": 12, "from": 7 }
+    },
+    {
+      "text": "He binds on his sandals and follows. He does not think that it is real. They pass one guard, then another. The iron gate opens by itself."
+    },
+    {
+      "scene": "jerusalem",
+      "text": "One street farther the angel is gone. Peter stands there, free, and understands: “Now I know of a surety, that the Lord hath sent his angel ...”",
+      "gloss": "Of a surety: for certain",
+      "cite": { "kind": "scripture", "book": "acts", "chapter": 12, "from": 11 }
+    },
+    {
+      "text": "He goes to the house of Mary, Mark's mother, where many are praying. He knocks. A girl, Rhoda, knows his voice. She is so glad that she runs to tell them, and leaves him outside."
+    },
+    {
+      "text": "They tell her that she is mad. Peter goes on knocking. They open, and there he is."
+    },
+    {
+      "text": "Christians kept the chains. The sick who came to them in faith were healed. One was sent to Rome, and a church was built for it. Today the Church honors them."
+    },
+    {
+      "title": "Take this with you today",
+      "text": "That night he could sleep. Later he wrote to Christians in trouble: “Casting all your care upon him; for he careth for you.”",
+      "gloss": "Careth for you: cares for you",
+      "cite": { "kind": "scripture", "book": "1-peter", "chapter": 5, "from": 7 }
+    }
+  ],
+  "doors": {
+    "orthodox": { "label": "Read from his two Letters", "href": "/saints/apostle-peter/the-two-epistles" },
+    "learning": { "label": "Read it in Acts", "href": "/bible/acts/12" },
+    "new": { "label": "Who was Peter?", "href": "/saints/apostle-peter" }
+  }
+}

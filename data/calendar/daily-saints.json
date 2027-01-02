@@ -61,7 +61,8 @@
   "01-07": [
     {
       "name": "Synaxis of St. John the Forerunner",
-      "kind": "feast"
+      "kind": "feast",
+      "slug": "john-the-baptist"
     }
   ],
   "01-08": [

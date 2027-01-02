@@ -14,6 +14,7 @@ import { describe, expect, it } from "vitest";
 import stats from "@/data/reading/stats.json";
 import { WORDS_PER_MINUTE, wordCount } from "@/lib/bible/readability";
 import { SAINTS } from "@/lib/saints/saints";
+import { WAITING_WORKS } from "@/lib/saints/waitingWorks";
 
 const ROOT = path.resolve(__dirname, "..", "..", "..");
 type Stat = { words: number; minutes: number; sections: [number, number][] };
@@ -26,7 +27,8 @@ describe("the counted lengths of the works", () => {
   });
 
   it("are counted for every work, and match the text as it is", () => {
-    const keys = SAINTS.flatMap((s) => s.works.map((w) => `${s.slug}/${w.slug}`));
+    // And for the few that wait for a priest's word, which a build for Ven's own phone shows.
+    const keys = [...SAINTS.flatMap((s) => s.works.map((w) => `${s.slug}/${w.slug}`)), ...WAITING_WORKS];
     expect(Object.keys(STATS).sort()).toEqual([...keys].sort());
     const drift: string[] = [];
     for (const key of keys) {
