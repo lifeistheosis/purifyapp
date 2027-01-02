@@ -11,10 +11,13 @@ import type { PrayerLesson } from "@/lib/prayers/learning";
 import { lessonBlocks, lessonPlace, type Block, type LessonPlace } from "@/lib/prayers/lessonText";
 import { CROSS_FIGURE_LESSON } from "@/lib/prayers/signOfTheCross";
 import { useModernLessonPrayer } from "@/lib/prayers/useModernRule";
+import { textDir } from "@/lib/i18n/textDir";
+import { lessonIcon } from "@/lib/prayers/headIcon";
 
 import { LessonEnd } from "./LessonEnd";
 import { SignOfTheCrossFigure } from "./SignOfTheCrossFigure";
-import { textDir } from "@/lib/i18n/textDir";
+import { StageIcon } from "./StageIcon";
+import "./ways/lesson.css";
 
 /**
  * Every language Learn to pray is written in besides English, each its own
@@ -38,20 +41,20 @@ const SOURCE = "lesson-source-";
 function LessonText({ blocks, lang, marks = [] }: { blocks: Block[]; lang: string; marks?: Mark[] }) {
   if (!blocks.length) return null;
   return (
-    <div lang={lang} dir={textDir(lang)} className="font-serif text-body leading-[1.85] text-paper/80">
+    <div lang={lang} dir={textDir(lang)} className="lesson-text">
       {blocks.map((b, i) => {
         // More room above a heading than below it.
-        const gap = i === 0 ? "" : b.kind === "heading" ? "mt-12" : blocks[i - 1].kind === "heading" ? "mt-3" : "mt-[1.85em]";
+        const gap = i === 0 ? "" : b.kind === "heading" ? "mt-9" : blocks[i - 1].kind === "heading" ? "mt-2" : "mt-[1.4em]";
         if (b.kind === "heading") {
           return (
-            <h2 key={i} className={cn(gap, "text-title-sm leading-snug text-paper")}>
+            <h2 key={i} className={cn(gap, "ui-heading")}>
               {b.lines[0]}
             </h2>
           );
         }
         if (b.kind === "list") {
           return (
-            <ul key={i} className={cn(gap, "list-disc space-y-2 ps-5 marker:text-paper/35")}>
+            <ul key={i} className={cn(gap, "list-disc space-y-2 ps-5 marker:text-quiet")}>
               {b.lines.map((line, j) => (
                 <li key={j}>{marked(line, marks, SOURCE)}</li>
               ))}
@@ -94,56 +97,63 @@ export function LessonView({ english, shown }: { english: LessonPlace<PrayerLess
   const marks: Mark[] = sources.map(({ words, n }) => ({ words, n }));
 
   return (
-    <>
-      <header className="mb-10">
-        <p className="font-sans text-caption text-paper/55">
-          <T k="prayers.lessonMeta" replacements={{ order: lesson.order, minutes: lesson.estimatedMinutes }} />
-        </p>
-        <h1 id="lesson-title" lang={lang} dir={textDir(lang)} className="mt-3 text-title leading-[1.12] text-paper md:text-heading">
-          {lesson.title}
-        </h1>
+    <div className="prayer-two">
+      <header className="prayer-two-head prayer-lesson">
+        <div className="prayer-stage">
+          <StageIcon icon={lessonIcon(lesson.id)} data-carry-into="" />
+        </div>
+        <div className="prayer-two-words">
+          <h1 id="lesson-title" lang={lang} dir={textDir(lang)} className="prayer-name">
+            {lesson.title}
+          </h1>
+          <p className="prayer-line">
+            <T k="prayers.lessonMeta" replacements={{ order: lesson.order, minutes: lesson.estimatedMinutes }} />
+          </p>
+        </div>
       </header>
 
-      {/* The Sign of the Cross carries its drawing where its how begins,
-          before "The hand" (components/prayers/SignOfTheCrossFigure.tsx). */}
-      {lesson.id === CROSS_FIGURE_LESSON ? (
-        <>
-          <LessonText blocks={introBlocks.slice(0, figureAt)} lang={lang} marks={marks} />
-          <SignOfTheCrossFigure />
-          <LessonText blocks={introBlocks.slice(figureAt)} lang={lang} marks={marks} />
-        </>
-      ) : (
-        <LessonText blocks={introBlocks} lang={lang} marks={marks} />
-      )}
-
-      {lesson.prayer ? (
-        <section aria-labelledby="lesson-prayer" className="mt-12 border-y border-paper/10 py-8">
-          <h2 id="lesson-prayer" className="text-caption text-paper/55">
-            <T k="footer.prayer" />
-          </h2>
-          <div lang={lang} dir={textDir(lang)} className="mt-4 whitespace-pre-line font-serif text-read leading-[1.75] text-paper">
-            {modernPrayer ?? lesson.prayer}
+      <div className="prayer-two-rest">
+        {/* The Sign of the Cross carries its drawing where its how begins,
+            before "The hand" (components/prayers/SignOfTheCrossFigure.tsx). */}
+        {lesson.id === CROSS_FIGURE_LESSON ? (
+          <div>
+            <LessonText blocks={introBlocks.slice(0, figureAt)} lang={lang} marks={marks} />
+            <SignOfTheCrossFigure />
+            <LessonText blocks={introBlocks.slice(figureAt)} lang={lang} marks={marks} />
           </div>
-        </section>
-      ) : null}
+        ) : (
+          <LessonText blocks={introBlocks} lang={lang} marks={marks} />
+        )}
 
-      {lesson.tryThis ? (
-        <section aria-labelledby="lesson-try" className="mt-12">
-          <h2 id="lesson-try" className="text-caption text-paper/55">
-            <T k="prayers.tryThis" />
-          </h2>
-          <p lang={lang} dir={textDir(lang)} className="mt-3 font-serif text-body italic leading-[1.7] text-paper/75">
-            {lesson.tryThis}
-          </p>
-        </section>
-      ) : null}
+        {lesson.prayer ? (
+          <section aria-labelledby="lesson-prayer" className="ui-card lesson-prayer">
+            <h2 id="lesson-prayer" className="ui-caption">
+              <T k="footer.prayer" />
+            </h2>
+            <div lang={lang} dir={textDir(lang)} className="whitespace-pre-line font-serif">
+              {modernPrayer ?? lesson.prayer}
+            </div>
+          </section>
+        ) : null}
 
-      {/* Where the lines that credit a Father come from (1.8): the line
-          every quotation in the app has, or, for most of these, the plain
-          word that they are not yet traced to a public-domain text. */}
-      <SourceList id="lesson-sources" idPrefix={SOURCE} sources={sources} lang={lang} className="mt-12 border-t border-paper/10 pt-8" />
+        {lesson.tryThis ? (
+          <section aria-labelledby="lesson-try">
+            <h2 id="lesson-try" className="ui-heading">
+              <T k="prayers.tryThis" />
+            </h2>
+            <p lang={lang} dir={textDir(lang)} className="lesson-text mt-2">
+              {lesson.tryThis}
+            </p>
+          </section>
+        ) : null}
 
-      <LessonEnd id={lesson.id} lessonIds={ids} prev={prev} next={next} />
-    </>
+        {/* Where the lines that credit a Father come from (1.8): the line
+            every quotation in the app has, or, for most of these, the plain
+            word that they are not yet traced to a public-domain text. */}
+        <SourceList id="lesson-sources" idPrefix={SOURCE} sources={sources} lang={lang} />
+
+        <LessonEnd id={lesson.id} lessonIds={ids} prev={prev} next={next} />
+      </div>
+    </div>
   );
 }

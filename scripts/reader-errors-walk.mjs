@@ -285,7 +285,17 @@ const PLACES = [
   { name: "the invite on Parishes", path: "/parishes", tap: (page) => page.locator("[data-invite-friend]").first().tap() },
   { name: "a shared line in Community", path: "/community", tap: (page) => page.getByRole("button", { name: asPicture }).first().tap(), answers: { "/api/community/posts": { posts: [POST] } } },
   { name: "a verse of the Bible", path: "/bible/john/1", tap: verseAsPicture },
-  { name: "the favourite verse on a profile", path: "/account/profile", tap: (page) => page.getByRole("button", { name: asPicture }).first().tap(), ...SIGNED_IN },
+  {
+    name: "the favourite verse on a profile",
+    path: "/account/profile/edit",
+    // The eye opens the whole profile as others see it, and the verse is there.
+    tap: async (page) => {
+      const share = page.getByRole("button", { name: asPicture }).first();
+      if (!(await share.isVisible())) await page.locator(".pe-eye").tap();
+      await share.tap();
+    },
+    ...SIGNED_IN,
+  },
   { name: "the atlas of the councils", path: "/councils", tap: (page) => page.locator(".atlas-door").first().tap(), opened: (page) => sheet(page).locator("svg, img, canvas").first() },
 ];
 

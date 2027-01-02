@@ -225,8 +225,8 @@ export function SavedList() {
       <FlorilegiumRow />
 
       {nothing ? (
-        <p className="mt-10 flex items-center gap-2.5 font-sans text-ui text-paper/70">
-          <Star size={18} className="shrink-0 text-paper/55" />
+        <p className="mt-10 flex items-center gap-2.5 font-sans text-ui text-quiet">
+          <Star size={18} className="shrink-0 text-quiet" />
           {t("saved.emptyLine")}
         </p>
       ) : (
@@ -271,7 +271,7 @@ export function SavedList() {
               <button
                 type="button"
                 onClick={() => setNaming(true)}
-                className="tap-press hit-44 inline-flex min-h-9 items-center gap-1.5 rounded-pill px-3 font-sans text-detail font-semibold text-paper/70 hover:text-paper active:bg-paper/10"
+                className="tap-press hit-44 inline-flex min-h-9 items-center gap-1.5 rounded-pill px-3 font-sans text-detail font-semibold text-quiet hover:text-ink active:bg-fill"
               >
                 <Pen size={14} />
                 {t("bible.highlightNames.open")}
@@ -287,13 +287,13 @@ export function SavedList() {
           {filter === "history" ? (
             <HistoryList reading={reading} prayers={prayers} locale={locale} />
           ) : shown.length > 0 ? (
-            <ul data-saved-list="" className="mt-4 divide-y divide-paper/8 border-b border-paper/8">
+            <ul data-saved-list="" className="mt-4 divide-y divide-line border-b border-line">
               {shown.map((item) => (
                 <SavedRow key={item.key} item={item} onRemove={remove} verseLabel={verseLabel} />
               ))}
             </ul>
           ) : (
-            <p className="mt-8 font-sans text-ui text-paper/60">{query.trim() ? t("saved.noMatch") : t("saved.emptyLine")}</p>
+            <p className="mt-8 font-sans text-ui text-quiet">{query.trim() ? t("saved.noMatch") : t("saved.emptyLine")}</p>
           )}
         </>
       )}
@@ -369,22 +369,22 @@ function HistoryList({
             clearReadingHistory();
             clearRecentPrayers();
           }}
-          className="tap-press inline-flex min-h-11 items-center rounded-pill px-3 font-sans text-caption font-semibold text-paper/55 hover:text-paper"
+          className="tap-press inline-flex min-h-11 items-center rounded-pill px-3 font-sans text-caption font-semibold text-quiet hover:text-ink"
         >
           {t("study.clearHistory")}
         </button>
       </div>
       {groups.map((g) => (
         <section key={g.bucket} className="mt-4 first:mt-1">
-          <p role="heading" aria-level={2} className="font-sans text-caption font-semibold text-paper/55">
+          <p role="heading" aria-level={2} className="font-sans text-caption font-semibold text-quiet">
             {g.bucket}
           </p>
-          <ul className="mt-1 divide-y divide-paper/8 border-b border-paper/8">
+          <ul className="mt-1 divide-y divide-line border-b border-line">
             {g.items.map((it) => (
               <li key={it.key}>
                 <Link href={it.href} className="ui-row">
-                  <span className="min-w-0 flex-1 font-sans text-ui text-paper"><span className="line-clamp-2">{it.label}</span></span>
-                  <span className="shrink-0 font-sans text-caption tabular-nums text-paper/50">{timeLabel(it.at, locale)}</span>
+                  <span className="min-w-0 flex-1 font-sans text-ui text-ink"><span className="line-clamp-2">{it.label}</span></span>
+                  <span className="shrink-0 font-sans text-caption tabular-nums text-quiet">{timeLabel(it.at, locale)}</span>
                 </Link>
               </li>
             ))}

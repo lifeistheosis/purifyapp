@@ -80,8 +80,8 @@ describe("the Bible's front page", () => {
     for (const other of ["MobileCard", "SoftTile", "FeatureBand", "rounded-pill", "rounded-2xl", "premium", "gold", "font-serif", "font-heading"]) {
       expect(source.includes(other), other).toBe(false);
     }
-    // No line, box or shadow is drawn round anything: the names stand on the page.
-    expect(code(LOOK)).not.toMatch(/\bborder(-[a-z]+)*: (?!999px|16px)|box-shadow|font-serif|--color-gold/);
+    // No line, box or shadow is drawn round anything: the names stand on the page. Begin has every main button's corner.
+    expect(code(LOOK)).not.toMatch(/\bborder(-[a-z]+)*: (?!14px|16px)|box-shadow|font-serif|--color-gold/);
   });
 
   it("lists both Testaments side by side, with no switch between them", () => {

@@ -12,7 +12,6 @@ import {
   coerceReadingTheme,
   type ReadingTheme,
 } from "@/lib/reader/readingModes";
-import { usePlusReadingModes } from "@/components/reader/usePlusReadingModes";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { BIBLE_START_SIZE, sizeShown, storedSize } from "@/lib/reader/textSize";
 import { passTonight } from "@/lib/reader/vespers";
@@ -345,7 +344,7 @@ export function ReaderFontSizeButton() {
       aria-label={`Text size: ${sizeLabel}. Click to change.`}
       className="ui-quiet ui-small hit-44"
     >
-      <span className="font-sans text-caption font-semibold text-paper/55">
+      <span className="font-sans text-caption font-semibold text-quiet">
         {t("ui.size")}
       </span>
       <span aria-hidden className="flex items-end gap-[3px]">
@@ -357,83 +356,20 @@ export function ReaderFontSizeButton() {
               key={s}
               className={cn(
                 "w-[3px] rounded-sm transition-colors",
-                active ? "bg-paper/85" : "bg-paper/20",
+                active ? "bg-ink" : "bg-line",
               )}
               style={{ height: `${h}px` }}
             />
           );
         })}
       </span>
-      <span className="font-sans text-caption text-paper/70">{sizeLabel}</span>
+      <span className="font-sans text-caption text-quiet">{sizeLabel}</span>
     </button>
   );
 }
 
 // Backwards-compatible alias.
 export const ReaderFontButton = ReaderFontSizeButton;
-
-export function ReaderFontFamilyButton() {
-  const { t } = useTranslate();
-  const { font, cycleFont, fontLabel } = useReaderPrefs();
-  // Render a tiny "Aa" preview that swaps font-family to advertise the choice.
-  const previewClass = FONT_CLASSES[font];
-  return (
-    <button
-      type="button"
-      onClick={cycleFont}
-      title={`Font: ${fontLabel}. Click to change.`}
-      aria-label={`Font: ${fontLabel}. Click to change.`}
-      className="ui-quiet ui-small hit-44"
-    >
-      <span className="font-sans text-caption font-semibold text-paper/55">
-        {t("ui.font")}
-      </span>
-      <span
-        aria-hidden
-        className={cn(
-          "inline-flex items-baseline gap-[1px] text-paper/85",
-          previewClass,
-        )}
-      >
-        <span className="text-ui leading-none">A</span>
-        <span className="text-eyebrow leading-none">a</span>
-      </span>
-      <span className="font-sans text-caption text-paper/70">{fontLabel}</span>
-    </button>
-  );
-}
-
-export function ReaderLeadingButton() {
-  const { t } = useTranslate();
-  const { leading, cycleLeading, leadingLabel } = useReaderPrefs();
-  const gap =
-    leading === "loose" ? "4px" : leading === "relaxed" ? "3px" : "2px";
-  return (
-    <button
-      type="button"
-      onClick={cycleLeading}
-      title={`Line spacing: ${leadingLabel}. Click to change.`}
-      aria-label={`Line spacing: ${leadingLabel}. Click to change.`}
-      className="ui-quiet ui-small hit-44"
-    >
-      <span className="font-sans text-caption font-semibold text-paper/55">
-        {t("ui.spacing")}
-      </span>
-      <span
-        aria-hidden
-        className="flex w-[14px] flex-col justify-center"
-        style={{ gap }}
-      >
-        <span className="h-px w-full bg-paper/80" />
-        <span className="h-px w-full bg-paper/80" />
-        <span className="h-px w-3/4 bg-paper/80" />
-      </span>
-      <span className="font-sans text-caption text-paper/70">
-        {leadingLabel}
-      </span>
-    </button>
-  );
-}
 
 export function ReaderFocusButton() {
   const { t } = useTranslate();
@@ -554,7 +490,7 @@ function FocusExit({ onExit }: { onExit: () => void }) {
     <>
       <div
         aria-hidden
-        className="pointer-events-none fixed inset-x-0 top-0 z-[119] bg-night"
+        className="pointer-events-none fixed inset-x-0 top-0 z-[119] bg-page"
         style={{ height: "env(safe-area-inset-top, 0px)" }}
       />
       {/* At the foot: it steps aside while a toast stands there and comes back once
@@ -577,7 +513,7 @@ function FocusExit({ onExit }: { onExit: () => void }) {
           data-reader-exit
           className={cn(
             "ui-quiet shadow-float",
-            "focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper",
+            "focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
             "motion-safe:transition-opacity motion-safe:duration-300",
             visible ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
           )}
@@ -729,58 +665,3 @@ export function ReadingModeController() {
 // under its original focus-only name.
 export const ReaderFocusController = ReadingModeController;
 
-/**
- * Compact cycle pill for toolbars that use the pill row (the saints
- * writings reader). Cycles Dark → Light → True black for every reader, and
- * on through Candlelight and Monastery for a Plus one.
- */
-export function ReaderThemeButton() {
-  const { t } = useTranslate();
-  const { theme, cycleTheme, themeLabel } = useReaderPrefs();
-  const { allows } = usePlusReadingModes();
-  // The palette's name in the reader's language, from the catalog key the
-  // registry holds beside the English (lib/reader/readingModes.ts). A
-  // collection palette has no key yet and keeps the name the registry wrote.
-  const nameKey = READING_THEMES.find((m) => m.id === theme)?.labelKey;
-  const paletteName = nameKey ? t(nameKey) : themeLabel;
-  // Every reader has at least Dark and Light, so this button always has
-  // somewhere to go and never needs to send anyone to /pricing. The paid
-  // upsell lives on the chips in the settings menu, where the palettes a
-  // reader cannot reach are actually shown.
-  return (
-    <button
-      type="button"
-      onClick={() => cycleTheme(allows)}
-      title={`Reading mode: ${paletteName}. Click to change.`}
-      aria-label={`Reading mode: ${paletteName}. Click to change.`}
-      className="ui-quiet"
-    >
-      <ThemeGlyph />
-      <span className="font-sans text-caption font-semibold text-paper/55">
-        {t("ui.mode")}
-      </span>
-      <span className="font-sans text-caption text-paper/70">{paletteName}</span>
-    </button>
-  );
-}
-
-function ThemeGlyph() {
-  // A quiet candle flame, matching the line style of the other glyphs.
-  return (
-    <svg
-      width={15}
-      height={15}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.8}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <path d="M12 3c1.8 2.1 2.7 3.8 2.7 5.2A2.7 2.7 0 0 1 12 11a2.7 2.7 0 0 1-2.7-2.8C9.3 6.8 10.2 5.1 12 3Z" />
-      <path d="M8.5 14h7" />
-      <path d="M9.5 14v5.5h5V14" />
-    </svg>
-  );
-}

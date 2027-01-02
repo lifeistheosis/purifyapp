@@ -45,6 +45,24 @@ export function headIcon(id: string): HeadIcon {
   return { src: icon.src, width, height };
 }
 
+/**
+ * The icon a lesson of Learn to pray opens under (2.1, N25), by the prayer whose icon it is: each one the lesson's own subject.
+ * They are choices about meaning, so they are on the clergy's list (docs/plans/update-notes/prayers/clergy-icons.md).
+ */
+const LESSONS: Readonly<Record<string, string>> = {
+  "what-is-prayer": "learning", // the Three Hierarchs, who taught the Church to pray
+  "sign-of-the-cross": "sixth-hour", // the Lord on the Cross
+  "jesus-prayer": "lords-prayer", // the Lord Jesus Christ, whose Name it calls
+  "trisagion-prayers": "upon-waking", // the Holy Trinity, whom these prayers glorify
+  "morning-rule": "morning",
+  "evening-rule": "evening",
+};
+
+export const lessonIcon = (id: string): HeadIcon => headIcon(LESSONS[id] ?? "learning");
+
+/** The pairings themselves, for the tests. */
+export const lessonIcons = (): [lesson: string, prayer: string][] => Object.entries(LESSONS);
+
 /** The prayers with an icon cut whole for them, for the tests. */
 export const wholeIcons = (): string[] => Object.keys(WHOLE);
 

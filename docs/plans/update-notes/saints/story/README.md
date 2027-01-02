@@ -38,3 +38,37 @@ Each saint has two files here: `<slug>.json`, the cards as the app takes them, a
 4. `node scripts/stories.mjs <slug>` puts it into the app: `lib/today/stories/told/<slug>.json` and its line in `heads.json`. `npx vitest run lib/today` holds it there.
 
 **The scenes** are on the shelf in `lib/today/stories/scenes.ts`, each free and with its record (`docs/licensing/STORY_SCENES.md`). Those made for these stories have their tool and their records in `scenes/` here. A new one is looked at **large** before it goes in: a shepherd once had a rifle on his back, and a cell an icon whose face the flash had taken.
+
+## The days
+
+On January 2, 2027, 05:31 UTC. A story opens on Today only on the day its first card names; from the saint's own page it opens on any day.
+
+| Day | Saint | Stands at |
+|---|---|---|
+| January 2 | St. Seraphim of Sarov | On the branch |
+| January 3 | The Prophet Malachi | On the branch |
+| January 4 | St. Thaddeus of Edessa | On the branch |
+| January 5 | The Prophet Micaiah | On the branch |
+| January 7 | Holy Prophet, Forerunner, and Baptist John | On the branch |
+| January 8 | St. George the Chozebite | On the branch, in Ven’s own test build alone: a book or an icon in it waits for a priest’s word |
+| January 9 | St. Polyeuctus of Melitene | On the branch, in Ven’s own test build alone: a book or an icon in it waits for a priest’s word |
+| January 10 | St. Gregory of Nyssa | On the branch |
+| January 11 | St. Theodosius the Cenobiarch | On the branch |
+| January 12 | St. Tatiana of Rome | On the branch |
+| January 13 | Sts. Hermylas and Stratonicus | On the branch |
+| January 14 | St. Sava of Serbia | On the branch |
+| January 15 | St. Paul of Thebes | On the branch |
+| January 16 | Holy Apostle Peter | On the branch |
+| January 17 | St. Anthony the Great | On the branch |
+| January 18 | St. Athanasius the Great | On the branch |
+| January 19 | St. Macarius the Great | On the branch |
+| January 20 | St. Euthymius the Great | On the branch |
+| January 21 | St. Maximus the Confessor | On the branch |
+| January 22 | Holy Apostle Timothy | On the branch |
+| January 23 | St. Clement of Ancyra | On the branch |
+| January 24 | St. Xenia of Rome | On the branch |
+| January 25 | St. Gregory the Theologian | On the branch |
+| January 26 | Sts. Xenophon and Mary | On the branch |
+| January 27, 28, 29, 31 | The relics of St. John Chrysostom; St. Ephraim the Syrian; the relics of St. Ignatius; Sts. Cyrus and John | Being written, each with a full life |
+
+January 6 is the Theophany, and has no saint's story. January 30, the Three Hierarchs, has no page of its own in the app, so no story can open there yet.

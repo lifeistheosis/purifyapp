@@ -76,7 +76,7 @@ for (const lang of ["en", "ar"]) {
       await tap(page, centreOf(`document.querySelectorAll("[data-tab-bar] a")[3]`), "Prayers tab");
       await sleep(2000);
       await guard(page, "[data-mini-player]", "the mini player", lang, size);
-      await tap(page, centreOf(`document.querySelector("[data-mini-player] .mini-player-card button")`), "mini player's open button");
+      await tap(page, centreOf(`document.querySelector("[data-mini-player] .mini-player-card .mini-player-opens")`), "mini player's open button");
       await sleep(1800);
       const up = await page.evaluate(() => Boolean(document.querySelector("[data-now-playing][role='dialog']")));
       if (!up) {

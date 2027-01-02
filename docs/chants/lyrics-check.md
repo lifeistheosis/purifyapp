@@ -1021,3 +1021,25 @@ The English is ours, line for line. Every line is shown.
 | 30 | шта ће нам сада злато и сребро? | шта ће нам сада злато и сребро? |
 | 31 | Злато и сребро нека почине, | Злато и сребро, нека почине, |
 | 32 | а Ти нам блистај, Божји Сине. | хави нам листај Божи сине. |
+
+## What a page no longer says of its words (2.2, January 2, 2027)
+
+The line under a chant's words (`wordsSource` in `data/chants/`) told a reader how the words were checked: the speech
+model by name, the machine it ran on, the days. It is written for a reader now: whose words they are, which printing
+they follow, and where they were taken down from the recording. How each was checked stands here alone.
+
+Every hearing named below is Whisper large-v3, run on our own machine, with nothing sent anywhere.
+
+| Version | Heard on | What was found |
+|---|---|---|
+| Agni Parthene, Greek | 2026-11-29 | All twenty-four lines in their order, each followed by the refrain. Sung Greek is heard only in part, so each line shows the printed line the singing follows. |
+| The Paschal Canon, English | 2026-11-11, 2026-11-29 | The hymns, the refrain sung before each troparion, the deacon's little litany after each ode with the choir's answers, and the reading after the Ikos, each taken down line by line with the model. |
+| The Prayer Rope Anthem, English | 2026-11-11 | Every line checked against the singing: each is sung as written. |
+| The Prayer Rope Anthem, French | 2026-11-11 | Every line checked against the singing: each is sung as written. |
+| The Prayer Rope Anthem, Arabic | 2026-11-29 | The words began as an automatic transcription, which a reader who knows Arabic told us had wrong words. Each line was heard again against the singing, and three lines were mended. Four still want a listener. |
+| Psalm 117, Arabic | 2026-11-11, 2026-11-29 | The verses that are not the Van Dyck Bible's are shown as the model hears them sung, line by line. Four lines want a listener. The English over each line is Brenton's for the same verse. |
+| Psalm 135, Arabic | 2026-11-11, 2026-11-29 | The first verse and its refrain are as the owner took them down beside the recording. The other halves are as the model hears them sung, line by line. One line wants a listener. |
+| Psalm 135, English | 2026-11-11, 2026-11-29 | The King James Version has the choir's "O give thanks unto the Lord" and its refrain "for his mercy endureth for ever". Fourteen first halves are in the choir's own words, as the model hears them sung; two of them want a listener. The Alleluia after each half is the psalm's own first word in Brenton. |
+| Psalm 135, Greek | 2026-11-11, 2026-11-29 | Heard verse by verse: the choir sings Brenton's words, though in eleven first halves the long notes let the model catch only some of them. The owner's note beside the recording takes down its first four verses as sung. |
+| Psalm 135, Serbian | 2026-11-11, 2026-11-29 | Heard whole: the singer follows Daničić's words in every verse but four first halves, shown as sung: "u nasleđe" in verses 21 and 22 (with "sluzi svojemu"), "koji nas se seti" in verse 23 and "svakomu telu" in verse 25. The Aliluja is spelt as Daničić spells it at the head and foot of the psalm before (Psalm 135 in his count). |
+| The Terrifying Judgement, Serbian | 2026-12-06 | Heard whole and line by line, and checked against the song's own ten-syllable lines and rhymes. The words that are only the closest to what is sung are named in its own account above. |

@@ -43,7 +43,7 @@ describe("the bar over every page on a phone", () => {
     const APP = read("components/mobile/MobileHeader.tsx");
     const BAR = read("components/admin/PhoneFrame.tsx");
     // If the app's bar changes, this one follows it: 0.5rem, a 2.75rem row and 0.5rem are 3.75rem.
-    expect(APP).toContain("border-b border-paper/8 bg-night py-2");
+    expect(APP).toContain("border-b border-line bg-page py-2");
     expect(APP).toContain("flex h-11 items-center gap-2");
     expect(APP).toMatch(/<SearchTrigger iconSize=\{24\}[^>]*>\s*<NotificationsButton \/>/);
     expect(BAR).toContain("flex h-15 items-center gap-2");

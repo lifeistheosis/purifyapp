@@ -177,7 +177,7 @@ export function ModerationClient() {
                 role="tab"
                 aria-selected={tab === id}
                 onClick={() => setTab(id)}
-                className="px-4"
+                className="flex-auto px-4"
               >
                 {label}
               </button>
