@@ -58,10 +58,23 @@ export function grantColumns({ isPro, until, source }: { isPro: boolean; until: 
  *
  * The cancellation that comes beside it (BILLING_ERROR) names the past day and knows nothing of the others. The two can
  * land in either order, so it gives no day: the one it names is on the row since their last renewal.
+ *
+ * Nor does a word about what comes next end anything: renewal turned off or on again, a change of plan. Where the day it
+ * names was over already when it was said, they stand in those days of grace, or have just paid for another plan, and
+ * the day on the row is the true one. What is over is told by its own word (EXPIRATION), and money given back is not
+ * about what comes next: a refund (CUSTOMER_SUPPORT) gives its day.
  */
-export function lastDayOf(event: { type?: string; expiration_at_ms?: number | null; grace_period_expiration_at_ms?: number | null; cancel_reason?: unknown }): number | null {
+export function lastDayOf(event: {
+  type?: string;
+  expiration_at_ms?: number | null;
+  grace_period_expiration_at_ms?: number | null;
+  event_timestamp_ms?: number | null;
+  cancel_reason?: unknown;
+}): number | null {
   const paid = event.expiration_at_ms ?? null;
   if (event.type === "CANCELLATION" && event.cancel_reason === "BILLING_ERROR") return null;
+  const ofWhatComesNext = event.type === "PRODUCT_CHANGE" || event.type === "UNCANCELLATION" || (event.type === "CANCELLATION" && event.cancel_reason !== "CUSTOMER_SUPPORT");
+  if (ofWhatComesNext && paid !== null && paid <= (event.event_timestamp_ms ?? 0)) return null;
   if (event.type !== "BILLING_ISSUE" || paid === null) return paid;
   return Math.max(paid, event.grace_period_expiration_at_ms ?? 0);
 }
@@ -72,28 +85,18 @@ export type HeldPlans = { plus_until: string | null; plus_source: string | null;
 /**
  * The day an event gives on the row that is there, in ms, or null when it has none to give.
  *
- * Until a failed charge goes through, every word of that plan names the month that was paid, though the store has given
- * them what they pay for since. Written down as it stands, that day says that they have had nothing for days. The
+ * The word that a plan is over after a failed charge (EXPIRATION) names the month that was paid, though the store has
+ * given them what they pay for since. Written down as it stands, that day says that they have had nothing for days. The
  * letter about an end goes to who lost it in the last two days, so it never went, and "a month on" came early.
  *
- *   it is over                   the day on the row, once it has passed: that is when they lost it. Still ahead, the
- *                                store ended it sooner, and it is the moment of the word. Never later than that.
- *   renewal is off, or on again  no end, so no day. When it is over RevenueCat says so (EXPIRATION).
- *
- * A refund gives its own day, and so does every word about a plan whose charges went through.
+ * So the day on the row stands once it has passed: that is when they lost it. Still ahead, the store ended it sooner,
+ * and the end is the moment of the word. It is never later than that. Any other word gives the day it names (lastDayOf).
  */
-export function dayOn(
-  row: HeldPlans,
-  event: Parameters<typeof lastDayOf>[0] & { expiration_reason?: unknown; event_timestamp_ms?: number | null },
-  isPro: boolean,
-  now: Date,
-): number | null {
+export function dayOn(row: HeldPlans, event: Parameters<typeof lastDayOf>[0] & { expiration_reason?: unknown }, isPro: boolean, now: Date): number | null {
   const named = lastDayOf(event);
-  if (named === null || !(row.billing_issue_at || event.expiration_reason === "BILLING_ERROR")) return named;
+  if (named === null || event.type !== "EXPIRATION" || !(row.billing_issue_at || event.expiration_reason === "BILLING_ERROR")) return named;
   const said = Math.min(event.event_timestamp_ms ?? Infinity, now.getTime());
-  if (event.type === "EXPIRATION") return Math.min(said, Math.max(named, Date.parse((isPro ? row.pro_until : row.plus_until) ?? "") || 0));
-  const ofRenewal = event.type === "UNCANCELLATION" || (event.type === "CANCELLATION" && event.cancel_reason !== "CUSTOMER_SUPPORT");
-  return ofRenewal && named < said ? null : named;
+  return Math.min(said, Math.max(named, Date.parse((isPro ? row.pro_until : row.plus_until) ?? "") || 0));
 }
 
 /** A last day from here on has no end to speak of: Plus given for good to readers from before the paywall (scripts/grandfather-plus.mjs), and Plus for life. */
