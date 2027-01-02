@@ -48,6 +48,16 @@ export const ICON_FACES: Readonly<Record<string, number>> = {
   "macrina-the-younger.jpg": 0,
   // 503 by 671, a drawing, standing: the halo near the top edge.
   "nicander-and-hermas.jpg": 0,
+  // 435 by 580, bowing: his face just above the middle.
+  "apostle-timothy.v2.jpg": 40,
+  // 450 by 600, an old monk standing, his halo at the top edge: his face a fifth down.
+  "euthymius-the-great.v2.jpg": 0,
+  // 450 by 600, a half-length, his halo at the top edge: his face a quarter down.
+  "sava-of-serbia.v3.jpg": 0,
+  // 450 by 600, a young man standing, his halo near the top edge: his face a quarter down.
+  "hermylas-and-stratonicus.v2.jpg": 0,
+  // 450 by 600, a half-length, his halo at the top edge: his face a quarter down.
+  "theodosius-the-cenobiarch.v2.jpg": 0,
   // 315 by 420, cut close to his head and shoulders: his face just above the middle.
   "demetrius-of-thessalonica.jpg": 40,
   // 315 by 420, cut close: his face at the middle.

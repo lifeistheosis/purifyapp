@@ -140,10 +140,11 @@ export type Quote = {
 
 /**
  * A picture that nobody who knows icons has looked at yet. It stands in a build for Ven's own phone alone, so that he can
- * show it to his priest (lib/build/testBuild.ts; docs/plans/update-notes/saints/patches.md); readers see the plain plate
- * until then. This file loads nothing at run time, so the switch is read here and not taken in from there.
+ * show it to his priest (lib/build/testBuild.ts; docs/plans/update-notes/saints/patches.md). Until then readers see
+ * `until`, the picture they have today, or the plain plate where they have none. This file loads nothing at run time, so
+ * the switch is read here and not taken in from there.
  */
-const waits = (icon: string): string | undefined => (process.env.NEXT_PUBLIC_TEST_BUILD === "1" ? icon : undefined);
+const waits = (icon: string, until?: string): string | undefined => (process.env.NEXT_PUBLIC_TEST_BUILD === "1" ? icon : until);
 
 /** A work that waits for a priest's word, in the same build alone (./waitingWorks.ts has the list, and what to do on his Yes). */
 const waitsForAWord = (work: Work): Work[] => (process.env.NEXT_PUBLIC_TEST_BUILD === "1" ? [work] : []);
@@ -4179,7 +4180,7 @@ export const SAINTS: Saint[] = [
   },
   {
     slug: "sava-of-serbia",
-    iconUrl: "/saints/icons/sava-of-serbia.v2.jpg",
+    iconUrl: waits("/saints/icons/sava-of-serbia.v3.jpg", "/saints/icons/sava-of-serbia.v2.jpg"),
     byname: "Enlightener of Serbia",
     name: "St. Sava of Serbia",
     epithet: "First Archbishop of Serbia · Enlightener of the Serbs",
@@ -8341,7 +8342,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "sylvester-of-rome",
-    iconUrl: "/saints/icons/sylvester-of-rome.jpg",
+    iconUrl: waits("/saints/icons/sylvester-of-rome.v2.jpg", "/saints/icons/sylvester-of-rome.jpg"),
     name: "St. Sylvester of Rome",
     byname: "Silvester",
     epithet: "Pope of Rome",
@@ -8399,7 +8400,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "gordius-of-caesarea",
-    iconUrl: "/saints/icons/gordius-of-caesarea.jpg",
+    iconUrl: waits("/saints/icons/gordius-of-caesarea.v2.jpg", "/saints/icons/gordius-of-caesarea.jpg"),
     name: "St. Gordius",
     byname: "Gordius of Caesarea",
     epithet: "Martyr · Centurion of Caesarea in Cappadocia",
@@ -8497,7 +8498,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "polyeuctus-of-melitene",
-    iconUrl: "/saints/icons/polyeuctus-of-melitene.jpg",
+    iconUrl: waits("/saints/icons/polyeuctus-of-melitene.v2.jpg", "/saints/icons/polyeuctus-of-melitene.jpg"),
     name: "St. Polyeuctus of Melitene",
     epithet: "Martyr · Soldier at Melitene",
     reposed: "Between 250 and 259 (Melitene)",
@@ -8582,7 +8583,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "theodosius-the-cenobiarch",
-    iconUrl: "/saints/icons/theodosius-the-cenobiarch.jpg",
+    iconUrl: waits("/saints/icons/theodosius-the-cenobiarch.v2.jpg", "/saints/icons/theodosius-the-cenobiarch.jpg"),
     name: "St. Theodosius the Cenobiarch",
     epithet: "Abbot · Father of monks who live together",
     born: "About 423 (Marissus in Cappadocia)",
@@ -8633,7 +8634,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "hermylas-and-stratonicus",
-    iconUrl: "/saints/icons/hermylas-and-stratonicus.jpg",
+    iconUrl: waits("/saints/icons/hermylas-and-stratonicus.v2.jpg", "/saints/icons/hermylas-and-stratonicus.jpg"),
     name: "Sts. Hermylas and Stratonicus",
     epithet: "Deacon and prison guard · Martyrs of Singidunum (Belgrade)",
     reposed: "Between 311 and 324 (the Danube at Singidunum)",
@@ -8733,7 +8734,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "euthymius-the-great",
-    iconUrl: "/saints/icons/euthymius-the-great.jpg",
+    iconUrl: waits("/saints/icons/euthymius-the-great.v2.jpg", "/saints/icons/euthymius-the-great.jpg"),
     name: "St. Euthymius the Great",
     epithet: "Abbot in Palestine",
     born: "c. 377 (Melitene in Armenia)",
@@ -8767,7 +8768,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "apostle-timothy",
-    iconUrl: "/saints/icons/apostle-timothy.jpg",
+    iconUrl: waits("/saints/icons/apostle-timothy.v2.jpg", "/saints/icons/apostle-timothy.jpg"),
     name: "Holy Apostle Timothy",
     byname: "Timotheus",
     epithet: "Disciple of St. Paul · First bishop of Ephesus",
@@ -8829,7 +8830,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "clement-of-ancyra",
-    iconUrl: "/saints/icons/clement-of-ancyra.jpg",
+    iconUrl: waits("/saints/icons/clement-of-ancyra.v2.jpg", "/saints/icons/clement-of-ancyra.jpg"),
     name: "St. Clement of Ancyra",
     epithet: "Hieromartyr · Bishop of Ancyra",
     reposed: "Between 303 and 312 (Ancyra)",
@@ -8873,12 +8874,12 @@ export const SAINTS: Saint[] = [
     shortBio:
       "A rich Roman’s only daughter, who fled her own wedding with two servant women, called herself Xenia, the stranger, and founded a monastery in Mylasa. Who she was came out only after her death.",
     life: [
-      "Xenia was a Roman who became a nun in Mylasa, today Milas in Turkey. She lived in the fifth century, and her name at baptism was Eusebia. Xenia, as she called herself, means stranger in Greek. Two old Greek Lives tell of her. The writer of the older one gives no name, but says that it happened in his own time. She is not St. Xenia of St. Petersburg, of the eighteenth century, who has the same day.",
-      "Her parents were rich Christians of high family, and she was their only child. They promised her to one of the first men of Rome, and the day was set. But she wanted to belong to Christ alone. She hid it from her parents, who could not have borne to hear it: all their hope was in her. Only two servant women, who had grown up with her, knew. They would rather die with her, they said, than reign without her. In secret she gave what she owned to the poor.",
+      "Xenia was a Roman who became a nun in Mylasa, today Milas in Turkey. She lived in the fifth century, and her name at baptism was Eusebia. Xenia, as she called herself, means stranger in Greek. Two old Greek Lives tell of her. The writer of the older one does not name himself, but says that it happened in his own time. She is not St. Xenia of St. Petersburg, of the eighteenth century, who has the same day.",
+      "Her parents were rich Christians of high family, and she was their only child. They promised her to a nobleman of Rome, and the day was set. But she wanted to belong to Christ alone. She hid it from her parents, who could not have borne to hear it: all their hope was in her. Only two servant women, who had grown up with her, knew. They would rather die with her, they said, than reign without her. In secret she gave what she owned to the poor.",
       "When the wedding was near, the three put on men’s clothes, made the sign of the Cross and went out, weeping and glad at once. You are my sisters now, she told the two, and I will serve you. They sailed to Alexandria, and from there to the island of Cos, where they dressed as women again. If anyone asked her name, she told the two, they should say Xenia, for she was a stranger. She knew that her parents would be searching, and how hard it is to lose a child. What became of them is not told.",
       "She prayed for someone to guide them. An old monk came up from the harbor, and she begged him to guide them as the Apostle Paul had guided St. Thecla. He was a stranger there himself, he said, on his way home from the holy places. He led a small monastery of the Apostle Andrew in Mylasa, and his name was Paul. They went home with him.",
-      "In Mylasa she built a house of prayer in honor of St. Stephen, and founded a monastery for women. Paul, who soon became bishop, persuaded her to become a deaconess. She ate little but bread, often prayed all night, and thought herself the least of all. Nobody ever saw her angry. She helped the poor, comforted the sad, and led back those who had lost their way. People thought that she came from Cos, and as long as she lived nobody learned the truth.",
-      "On the day she died, Paul and most of the people were away, keeping a feast in a village. She thanked the sisters for their kindness to a stranger, sent word to Paul to remember her, and prayed that God would not part her from her two companions in His kingdom. She asked to be left alone, and at noon the two found that she had died praying. At that hour, the Church tells, a crown of stars with a cross in it was seen in the clear sky, and Paul told the people that Xenia had fallen asleep. She was buried the next morning, and many sick people were healed.",
+      "In Mylasa she built a house of prayer in honor of St. Stephen, and founded a monastery for women. Paul, who soon became bishop, persuaded her to become a deaconess. She ate little but bread, often prayed all night, and thought herself the least of all. Nobody ever saw her angry. She helped the poor, comforted the sad, and helped sinners to repent. People thought that she came from Cos, and as long as she lived nobody learned the truth.",
+      "On the day she died, Paul and most of the people were away, keeping a saint’s day in a village. She thanked the sisters for their kindness to a stranger, sent word to Paul to remember her, and prayed that God would not part her from her two companions in His kingdom. She asked to be left alone, and at noon the two found that she had died praying. At that hour, the Church tells, a crown of stars with a cross in it was seen in the clear sky, and Paul told the people that Xenia had died. She was buried the next morning, and many sick people were healed.",
       "Soon afterward her two companions died too, and were buried at her feet. The second, as she lay dying, told the sisters who Xenia had been. The year is given as 450; the old Lives name none. The Church keeps her day, with her two companions, on January 24. A verse for that day plays on her name: Xenia, the stranger, came to be a guest in heaven.",
     ],
     works: [],
