@@ -191,7 +191,7 @@ describe("a gathering's page", () => {
 
   it("is headed by its name and how many lines it keeps", () => {
     const out = open(LIGHT());
-    expect(out).toContain('<h1 id="florilegium-title" dir="auto"');
+    expect(out).toContain('<h1 id="florilegium-title"');
     expect(words(out)).toContain("On the light 3 lines");
     expect(words(open(keptPassage()))).toContain("The Song of the Theotokos Luke 1:46-55 · 10 lines");
   });

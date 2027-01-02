@@ -7,11 +7,7 @@
 //
 // Under a line stood its source and three buttons in words. Now there is one button, and the note lies in the card.
 
-import Link from "next/link";
-import type { ReactNode } from "react";
-
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { More } from "@/components/ui/icons/More";
 import { cn } from "@/lib/cn";
 import type { FlorilegiumItem } from "@/lib/florilegium/florilegium";
@@ -20,18 +16,7 @@ import { lineHref } from "@/lib/florilegium/href";
 import type { SourcePicture } from "@/lib/florilegium/pictures";
 
 import { SourceMark } from "./Cover";
-import { LineBand, sourceOf, wordsSaid } from "./LineBand";
-
-/** The name of his words, and the way to where they stand, when they have a place in the app. */
-function Source({ href, children }: { href: string | null; children: ReactNode }) {
-  if (!href) return <div className="min-w-0">{children}</div>;
-  return (
-    <Link href={href} data-line-source="" className="tap-press hit-44 relative z-[1] flex min-w-0 items-center gap-1">
-      {children}
-      <ChevronRight size={14} className="shrink-0 text-quiet rtl:-scale-x-100" />
-    </Link>
-  );
-}
+import { Leads, LineBand, SourceLink, sourceOf, wordsSaid } from "./LineBand";
 
 /** A note beside a line, in the reader's own words: the app's sans, on the card's second ground. Touched, it is written on. */
 export function LineNote({ note, onEdit, className }: { note: string; onEdit?: () => void; className?: string }) {
@@ -91,7 +76,7 @@ export function LineCard({
         picture={picture}
         small={!large}
         textLang={textLang}
-        source={(words) => <Source href={lineHref(item)}>{words}</Source>}
+        href={lineHref(item)}
         tools={(over) => (onMore ? <MoreButton name={name} over={over} onClick={onMore} /> : null)}
       />
       {item.note ? (
@@ -129,11 +114,12 @@ export function PassageCard({
         <header className="flex items-center gap-3 px-5 pb-1 pt-4">
           <SourceMark picture={picture ?? null} book />
           <div className="min-w-0 flex-1">
-            <Source href={lineHref(verses[0])}>
-              <span dir="auto" className="text-ui font-semibold leading-[1.3] text-ink">
+            <SourceLink href={lineHref(verses[0])}>
+              <bdi className="text-ui font-semibold leading-[1.3] text-ink">
                 {reference}
-              </span>
-            </Source>
+                {lineHref(verses[0]) ? <Leads /> : null}
+              </bdi>
+            </SourceLink>
           </div>
           {onMore ? <MoreButton name={reference} onClick={onMore} /> : null}
         </header>

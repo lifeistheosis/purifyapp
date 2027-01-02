@@ -48,7 +48,7 @@ describe("a gathering's address", () => {
 
   it("is the one way every screen opens a gathering", async () => {
     const fs = await import("node:fs");
-    for (const file of ["components/florilegium/FlorilegiaHub.tsx", "components/florilegium/GatheringTile.tsx", "components/florilegium/StarterPage.tsx", "components/today/FlorilegiumLineCard.tsx"]) {
+    for (const file of ["components/florilegium/FlorilegiaHub.tsx", "components/florilegium/GatheringTile.tsx", "components/florilegium/StarterPage.tsx", "components/today/WordCard.tsx"]) {
       const src = fs.readFileSync(file, "utf8");
       expect(src, file).not.toMatch(/\/florilegium\/\$\{/);
       expect(src, file).toContain("gatheringHref(");
@@ -80,7 +80,7 @@ describe("where a gathered line opens", () => {
 
   it("is the one place that writes that address: a gathering's cards, a line's sheet and Today's card all draw from it", async () => {
     const fs = await import("node:fs");
-    for (const file of ["components/florilegium/LineCard.tsx", "components/florilegium/LineSheet.tsx", "components/today/FlorilegiumLineCard.tsx"]) {
+    for (const file of ["components/florilegium/LineCard.tsx", "components/florilegium/LineSheet.tsx", "components/today/WordCard.tsx"]) {
       const src = fs.readFileSync(file, "utf8");
       expect(src, file).toContain("lineHref(");
       expect(src, file).not.toMatch(/`\/bible\/\$\{/);

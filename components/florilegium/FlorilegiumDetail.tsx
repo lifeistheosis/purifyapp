@@ -148,28 +148,35 @@ export function FlorilegiumDetail({ id, readOnly = false }: { id: string; readOn
           <span data-carry-into={gatheringCarry(f.id)} className={cn("relative block overflow-hidden rounded-[22px] print:hidden", head.className)}>
             <GatheringCover pictures={faces} frame={head.frame} className="absolute inset-0" mark={56} />
           </span>
-          <h1 id={FLOR_TITLE} dir="auto" className="mt-5 text-balance break-words text-title leading-[1.12] text-ink">
-            {f.title}
+          <h1 id={FLOR_TITLE} className="mt-5 text-balance break-words text-title leading-[1.12] text-ink">
+            <bdi>{f.title}</bdi>
           </h1>
           <p className="ui-line mt-1">
-            {f.description ? <span dir="auto">{f.description} · </span> : null}
+            {f.description ? (
+              <>
+                <bdi>{f.description}</bdi> ·{" "}
+              </>
+            ) : null}
             <span className="tabular-nums">{f.items.length > 0 ? tn("study.florilegium.lineCount", f.items.length) : t("florNew.noLines")}</span>
           </p>
           {readOnly ? null : (
             <div className="mt-4 flex flex-wrap items-center gap-2" data-gathering-tools="" data-print-hide="">
-              <button type="button" onClick={() => write(null)} data-gathering-write="" className="ui-quiet tap-press">
+              <button type="button" onClick={() => write(null)} data-gathering-write="" className="ui-quiet tap-press px-4">
                 <Quill size={18} />
                 {t("study.florilegium.writePage")}
               </button>
-              {f.items.length > 0 ? (
-                <button type="button" onClick={native ? () => void shareText(f.title, florilegiumAsText(f)) : printPart} data-gathering-share="" className="ui-quiet tap-press">
-                  {native ? <Share size={18} /> : null}
-                  {t(native ? "common.share" : "journal.print")}
+              {/* These two go together: where the row has no room, More never stands on one of its own. */}
+              <span className="flex items-center gap-2">
+                {f.items.length > 0 ? (
+                  <button type="button" onClick={native ? () => void shareText(f.title, florilegiumAsText(f)) : printPart} data-gathering-share="" className="ui-quiet tap-press px-4">
+                    {native ? <Share size={18} /> : null}
+                    {t(native ? "common.share" : "journal.print")}
+                  </button>
+                ) : null}
+                <button type="button" aria-haspopup="dialog" aria-label={`${t("journal.page.more")}: ${f.title}`} onClick={() => setMore(true)} data-gathering-more="" className="ui-icon tap-press bg-fill">
+                  <More size={20} />
                 </button>
-              ) : null}
-              <button type="button" aria-haspopup="dialog" aria-label={`${t("journal.page.more")}: ${f.title}`} onClick={() => setMore(true)} data-gathering-more="" className="ui-icon tap-press bg-fill">
-                <More size={20} />
-              </button>
+              </span>
             </div>
           )}
         </header>

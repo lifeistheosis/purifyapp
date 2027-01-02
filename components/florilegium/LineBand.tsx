@@ -7,6 +7,7 @@
 // A line with no picture large enough to stand so (an icon of 315 pixels is soft at that size), and any line in letters a
 // quarter larger or more, takes the whole width for its words, and who said it stands small at the foot.
 
+import Link from "next/link";
 import { useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
@@ -61,6 +62,26 @@ export function LineWords({ item, fold, textLang, wide = false, className }: { i
   );
 }
 
+/** The arrow of a source that opens: it follows the last word, on whichever line that is, as on Today's card. */
+export function Leads() {
+  return (
+    <span aria-hidden className="relative top-[0.05em] text-[1.5em] font-normal leading-[0] text-quiet">
+      {"\u00a0\u203a"}
+    </span>
+  );
+}
+
+/** Who said it, and the way to where the words stand, when they have a place in the app. */
+export function SourceLink({ href, children }: { href?: string | null; children: ReactNode }) {
+  return href ? (
+    <Link href={href} data-line-source="" className="tap-press hit-44 relative z-[1] inline-block max-w-full">
+      {children}
+    </Link>
+  ) : (
+    children
+  );
+}
+
 export function LineBand({
   item,
   picture,
@@ -68,7 +89,7 @@ export function LineBand({
   eyebrow,
   fold,
   textLang,
-  source,
+  href,
   tools,
 }: {
   item: FlorilegiumItem | FlorilegiumItemInput;
@@ -80,8 +101,8 @@ export function LineBand({
   /** The most lines the words take, where the card stands beside others. */
   fold?: number;
   textLang?: string;
-  /** Draws who said it: a link where the page has one to give. By default its two lines. */
-  source?: (words: ReactNode) => ReactNode;
+  /** Where the words stand, when they have a place in the app: who said it opens it. */
+  href?: string | null;
   /** What stands at the card's foot, at its end: over the picture, or beside the source. */
   tools: (over: boolean) => ReactNode;
 }) {
@@ -96,15 +117,17 @@ export function LineBand({
     <span className="grid min-w-0 gap-px">
       <span {...said} className="font-sans text-ui font-semibold leading-[1.3] text-ink">
         {name}
+        {href && !work ? <Leads /> : null}
       </span>
       {work ? (
         <span {...said} className="font-sans text-caption leading-[1.35] text-quiet">
           {work}
+          {href ? <Leads /> : null}
         </span>
       ) : null}
     </span>
   );
-  const who = source ? source(lines) : lines;
+  const who = <SourceLink href={href}>{lines}</SourceLink>;
 
   return (
     <div
