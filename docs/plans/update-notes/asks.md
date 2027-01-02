@@ -73,7 +73,7 @@ Each stands on his page as one card. This list says what was asked and what he a
 | The Acts of St. Polyeuctus and the story of January 9, which hold a talk about salvation without baptism | `saints/README.md` | Both |
 | The order of the Hispanic saints | `saints/hispanic-saints.md` | N51 |
 | St. Maximus the Confessor on the two wills of Christ: cards 3, 4 and 9 of his story, paragraphs 2 and 6 of his life | `saints/story/maximus-the-confessor.md` | January 21's story |
-| The old icon of the Theophany (Constantinople, 12th century), which is free to use: is it the right one for the feast | `saints/README.md` | The feast's picture |
+| The old icon of the Theophany (Constantinople, 12th century), which is free to use: is it the right one for the feast | `saints/theophany/README.md` | The feast's picture |
 | In Holy Week Chants opens on a song made of the Jesus Prayer, since it has no hymn of those days yet, and the Canon of Pascha stays last in the list, so that a singer can learn it in Lent: is that right, or should the Canon be out of sight from Great Monday until the night of Pascha | `chants/README.md` | N15, before April 25 |
 | The script of the edit "Come with me", before it is posted | `docs/plans/promo-edits/edit-10/SCRIPT.md` | The edit |
 
