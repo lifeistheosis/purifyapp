@@ -306,7 +306,12 @@ export const TOUR_MAX = 5;
  * A row that opens a page new as a whole is shown at its door, by the row's address: there the thing says its name, and
  * the reader learns where it is kept. The door is marked with that address, and wears the outline a new thing wears.
  */
-export const DOORS: Readonly<Record<string, string>> = { "/prayers/prayer-rope": "/prayers" };
+export const DOORS: Readonly<Record<string, string>> = {
+  "/prayers/prayer-rope": "/prayers",
+  // Rows of Settings from 2.3 (lib/settings/parts.ts, MOVED_PARTS); each had a page of its own.
+  "/settings/calendar": "/settings",
+  "/settings/prayers": "/settings",
+};
 
 /**
  * From 2.1 a release's tour is its note's own New rows (the Herald, docs/HERALD.md): each a stop on the page the row

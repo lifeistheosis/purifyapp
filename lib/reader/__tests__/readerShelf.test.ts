@@ -53,7 +53,7 @@ describe("the reader's Reading mode section", () => {
     expect(CODE).not.toMatch(/dashed/);
     expect(read("components/settings/ReadingModePages.tsx").replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "")).not.toMatch(/dashed/);
     // A goal is the look's own tile, lit as it will be (build 95 note 27): what is unfilled is the progress itself.
-    expect(read("components/settings/ReadingModePages.tsx")).toMatch(/export function GoalTile[\s\S]*?<LookTile id=\{mode\.id\} name=\{name\} font=\{font\} \/>[\s\S]*?<EarnMarks /);
+    expect(read("components/settings/ReadingModePages.tsx")).toMatch(/export function GoalTile[\s\S]*?<LookTile id=\{mode\.id\} name=\{name\} font=\{font\} marks=\{inside \? <EarnMarks [\s\S]*?\{inside \? null : <EarnMarks /);
     for (const rule of [".look", ".look-tile", ".set-mode", ".set-mode-swatch"]) expect(JSON.stringify(decls(rule)), rule).not.toMatch(/dashed|outline|"opacity"/);
     // The marks that fill and the faces that light: the move is the house's and stops for a reader who asked for stillness.
     expect(decls(".earn-marks > i[data-on]")["background-color"]).toBe("var(--color-paper)");

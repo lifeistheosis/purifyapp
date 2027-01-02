@@ -1,0 +1,134 @@
+/*
+ * Purify Wrapped, over the whole screen (N85): components/wrapped/WrappedPlayer.tsx. The system's "story", so its measures
+ * are those of a saint's story: 64 for the tracks and the way out, the words beginning on one line in every scene, 28 and 17.
+ * The stones lie behind all of it on one canvas.
+ */
+.wrapped {
+ --side: calc(var(--spacing) * 5);
+ /* The words' own room, which every scene keeps, so that no picture moves for them. Larger letters take more of it. */
+ --words: calc(176px * var(--letters, 1));
+ position: fixed;
+ inset: 0;
+ z-index: 58;
+ display: grid;
+ grid-template-rows: auto minmax(0, 1fr) var(--words);
+ padding-top: var(--inset-top);
+ padding-bottom: var(--inset-bottom);
+ overflow: hidden;
+ background: var(--page);
+ color: var(--ink);
+ font-family: var(--font-sans);
+ outline: none;
+ cursor: pointer;
+ touch-action: none;
+ user-select: none;
+ -webkit-user-select: none;
+ -webkit-touch-callout: none;
+}
+/* Black on Dark and in the light looks, as a saint's story is; the other dark looks keep their own ground. */
+html:not([data-reading-mode], [data-look]) .wrapped.dark-island,
+html[data-reading-mode="parchment"] .wrapped.dark-island {
+ --page: #000;
+}
+.wrapped-wall {
+ position: absolute;
+ inset: 0;
+ width: 100%;
+ height: 100%;
+}
+.wrapped-top {
+ position: relative;
+ width: 100%;
+ max-width: 660px;
+ height: 64px;
+ margin-inline: auto;
+ padding: 10px var(--side) 0;
+}
+.wrapped .ui-track > i {
+ overflow: hidden;
+ background: var(--line);
+}
+.wrapped .ui-track b {
+ display: block;
+ height: 100%;
+ border-radius: inherit;
+ background: var(--accent);
+ transform: scaleX(0);
+ transform-origin: 0 50%;
+}
+html[dir="rtl"] .wrapped .ui-track b {
+ transform-origin: 100% 50%;
+}
+.wrapped-ways {
+ position: absolute;
+ top: 17px;
+ inset-inline-end: calc(var(--side) - 11px);
+ display: flex;
+}
+.wrapped-room {
+ min-height: 0;
+ margin: 0 var(--side) calc(var(--spacing) * 2);
+}
+.wrapped-words {
+ position: relative;
+ width: 100%;
+ max-width: 560px;
+ min-height: 0;
+ margin-inline: auto;
+ padding: 0 var(--side) calc(var(--spacing) * 4);
+ overflow-y: auto;
+ scrollbar-width: none;
+}
+.wrapped-head {
+ font-size: 28px;
+ font-weight: 600;
+ line-height: 1.16;
+ letter-spacing: -0.02em;
+ text-wrap: balance;
+}
+.wrapped-line {
+ margin-top: calc(var(--spacing) * 2);
+ color: var(--quiet);
+ font-size: 17px;
+ line-height: 1.45;
+ text-wrap: pretty;
+}
+/* The words come when the stones begin to lie. */
+.wrapped-say {
+ animation: wrapped-say 420ms var(--ease-house) both;
+}
+@keyframes wrapped-say {
+ from {
+  opacity: 0;
+  transform: translate3d(0, 10px, 0);
+ }
+ to {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+ }
+}
+.wrapped[data-held] .wrapped-say {
+ animation-play-state: paused;
+}
+.wrapped[data-still] .wrapped-say {
+ animation: none;
+}
+/* On its side, and on a tablet: the picture at the start side, the words beside it. */
+@media (min-aspect-ratio: 1/1) {
+ .wrapped {
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+ }
+ .wrapped-top {
+  grid-column: 1 / -1;
+  max-width: none;
+ }
+ .wrapped-room {
+  margin-block: 0 calc(var(--spacing) * 5);
+ }
+ .wrapped-words {
+  align-self: center;
+  max-height: 100%;
+  margin-inline: 0 auto;
+ }
+}

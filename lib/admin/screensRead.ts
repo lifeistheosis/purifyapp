@@ -32,6 +32,8 @@ const PAGE = 1000;
 export const MAX_PAGEVIEWS = 400_000;
 /** Past this many of the screens' counts, the sums say they are partial. */
 export const MAX_EVENTS = 300_000;
+/** The screens' own counts, and where reminders were turned on, which is read beside the returns (N55). */
+const READ_EVENTS = [...SCREEN_EVENTS, "reminders_set"] as const;
 /** Ids in one lane. */
 export const LANE_IDS = 20_000;
 /** Lanes read at once: enough to be quick, few enough to leave the database to the readers. */
@@ -261,7 +263,7 @@ export async function readScreenEvents(db: Db, from: Date, now: Date, atOnce = A
           truncated = true;
           break;
         }
-        let q = db.from("analytics_events").select("id, name, props, ts").in("name", [...SCREEN_EVENTS]).gte("ts", a);
+        let q = db.from("analytics_events").select("id, name, props, ts").in("name", [...READ_EVENTS]).gte("ts", a);
         if (b !== null) q = q.lt("ts", b);
         if (after !== null) q = q.gt("id", after);
         const { data, error } = await q.order("id", { ascending: true }).limit(PAGE);

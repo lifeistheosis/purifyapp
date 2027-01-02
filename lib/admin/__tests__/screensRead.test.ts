@@ -159,6 +159,8 @@ describe("the screens' own counts", () => {
     })),
     { id: id(9001), name: "first_open", ts: day(40), props: { platform: "web" } },
     { id: id(9002), name: "came_back", ts: day(41), props: { day: 1, platform: "web" } },
+    // Where reminders were turned on is read beside the returns (N55).
+    { id: id(9006), name: "reminders_set", ts: day(41), props: { to: "on", where: "card", platform: "ios" } },
     // Not the screens' own: left alone.
     { id: id(9003), name: "onboarding_step", ts: day(40), props: { step: "welcome" } },
     { id: id(9004), name: "catechism_started", ts: day(40), props: {} },
@@ -170,7 +172,8 @@ describe("the screens' own counts", () => {
     const { client, requests } = cappedApi({ analytics_events: events });
     const read = await readScreenEvents(client, FROM, NOW, 2);
     expect(read.truncated).toBe(false);
-    expect(read.rows).toHaveLength(2502);
+    expect(read.rows).toHaveLength(2503);
+    expect(read.rows.filter((r) => r.name === "reminders_set")).toHaveLength(1);
     expect(read.rows.filter((r) => r.name === "screen_closed")).toHaveLength(2500);
     expect(read.rows.some((r) => r.name.startsWith("onboarding_") || r.name.startsWith("catechism_"))).toBe(false);
     expect(requests.every((r) => r.ordered && r.rows <= 1000)).toBe(true);

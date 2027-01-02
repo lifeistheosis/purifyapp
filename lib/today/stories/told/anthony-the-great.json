@@ -48,7 +48,13 @@
       "title": "Take this with you today",
       "text": "He is about a hundred and five years old. Two monks are beside him at the end. He tells them to “ever breathe Christ, and trust Him.”",
       "cite": { "kind": "work", "saint": "anthony-the-great", "work": "life-of-antony", "section": 2, "paragraph": 93 },
-      "shown": { "kind": "father", "href": "/saints/anthony-the-great/life-of-antony#p-2-93", "author": "St. Athanasius the Great", "work": "Life of Antony", "place": "Chapter 91", "edition": "NPNF II 4" }
+      "shown": { "kind": "father", "href": "/saints/anthony-the-great/life-of-antony#p-2-93", "author": "St. Athanasius the Great", "work": "Life of Antony", "place": "Chapter 91", "edition": "NPNF II 4" },
+      "by": "St. Anthony the Great"
     }
-  ]
+  ],
+  "doors": {
+    "orthodox": { "label": "Read his Life by St. Athanasius", "href": "/saints/anthony-the-great/life-of-antony#p-2-93" },
+    "learning": { "label": "Read his life, 3 min", "href": "/saints/anthony-the-great" },
+    "new": { "label": "What is a monk?", "href": "/dictionary#monastic" }
+  }
 }

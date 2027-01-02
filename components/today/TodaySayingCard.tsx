@@ -43,7 +43,7 @@ import { sayingQuote, type Saying } from "@/lib/today/saying";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { staticShown } from "@/lib/citations/cite";
 import { isNativeClient } from "@/lib/platform/native";
-import { sayingFace } from "@/lib/today/saintFaces";
+import { quoteFace, sayingFace } from "@/lib/today/saintFaces";
 
 import { SpeakerBand } from "./SpeakerBand";
 import { openedByTap } from "@/components/ui/openedByTap";
@@ -75,14 +75,22 @@ export function TodaySayingCard({ saying }: { saying: Saying }) {
   );
 }
 
-/** A saying as a picture: from its band here, and from the end of his story (components/today/SaintStory.tsx). */
-export function SayingPicture({ saying, onClose }: { saying: Saying; onClose: () => void }) {
+/**
+ * A saying as a picture: from its band here, and from the end of a saint's story (components/today/SaintStory.tsx). With
+ * `saint` the words are his story's own and no saying of the Desert Fathers: his face stands beside them, and no heading of
+ * theirs. A verse is Scripture's, not the saint's: it takes the verse's own picture, with its place under it.
+ */
+export function SayingPicture({ saying, saint, onClose }: { saying: Saying; saint?: { slug: string; iconUrl?: string }; onClose: () => void }) {
   const { t, locale } = useTranslate();
   const line = saying.shown ?? staticShown(saying.cite);
-  const face = useMemo(() => sayingFace(saying, isNativeClient()), [saying]);
+  const verse = line?.kind === "scripture";
+  const face = useMemo(() => (saint ? quoteFace(saint, isNativeClient()) : sayingFace(saying, isNativeClient())), [saint, saying]);
   // The same objects while the saying is the same: the sheet draws its preview again when they change.
   const words = useMemo(() => ({ text: saying.text, reference: saying.attribution, lang: "en" }), [saying]);
-  const quote = useMemo(() => sayingQuote(saying, { head: t("today.sayingEyebrow"), face, lang: locale }), [saying, face, t, locale]);
+  const quote = useMemo(
+    () => (verse ? undefined : sayingQuote(saying, { head: saint ? undefined : t("today.sayingEyebrow"), face, lang: locale })),
+    [verse, saint, saying, face, t, locale],
+  );
   const work = line && (line.kind === "father" || line.kind === "text") ? line.work : null;
   return (
     <PictureSheet

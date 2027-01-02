@@ -7,7 +7,8 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { sayingWith } from "@/lib/today/saying";
-import { doorOf, hookOf, keptOf, storyOf } from "@/lib/today/stories";
+import { storyOf } from "@/lib/today/stories";
+import type { SaintStory } from "@/lib/today/stories/words";
 
 const read = (f: string) => readFileSync(f, "utf8");
 /** Code with its notes taken out, so a note that names a thing is not the thing. */
@@ -50,14 +51,13 @@ describe("N34: nothing stands twice on Today", () => {
 });
 
 describe("N33: the saint of the day tells his story", () => {
-  const slugs = readdirSync("lib/today/stories")
-    .filter((f) => f.endsWith(".json"))
-    .map((f) => f.slice(0, -5));
+  const slugs = readdirSync("lib/today/stories/told").map((f) => f.slice(0, -5));
+  const told = (slug: string) => JSON.parse(read(`lib/today/stories/told/${slug}.json`)) as SaintStory;
 
   it("in one to ten cards, each short enough for a phone, the first and the last with a heading", () => {
     expect(slugs.length).toBeGreaterThan(0);
     for (const slug of slugs) {
-      const story = storyOf(slug)!;
+      const story = told(slug);
       expect(story.slug).toBe(slug);
       expect(story.cards.length, slug).toBeGreaterThan(0);
       expect(story.cards.length, slug).toBeLessThanOrEqual(10);
@@ -69,12 +69,13 @@ describe("N33: the saint of the day tells his story", () => {
 
   it("gives Today its first sentence before it is read, and after it the words it leaves, with a source that can be sent", () => {
     for (const slug of slugs) {
-      const story = storyOf(slug)!;
-      expect(story.cards[0].text.startsWith(hookOf(story)), slug).toBe(true);
-      expect(hookOf(story).length, slug).toBeLessThanOrEqual(70);
-      expect(keptOf(story), slug).toMatch(/^“[^”]+”$/);
-      // Whole in the app's own checked sayings, so the picture that is sent has the whole sentence and where it stands.
-      expect(sayingWith(slug, keptOf(story)), slug).not.toBeNull();
+      const { hook, kept } = storyOf(slug)!;
+      const { cards } = told(slug);
+      expect(cards[0].text.startsWith(hook), slug).toBe(true);
+      expect(hook.length, slug).toBeLessThanOrEqual(70);
+      // The picture that is sent has the app's own checked saying where it has these words, else the card's, with their place.
+      if (cards[cards.length - 1].cite) expect(kept, slug).toMatch(/^“[^”]+”$/);
+      expect(Boolean(sayingWith(slug, kept)) || Boolean(cards[cards.length - 1].cite) || !kept.startsWith("“"), slug).toBe(true);
     }
   });
 
@@ -82,7 +83,7 @@ describe("N33: the saint of the day tells his story", () => {
     const terms = new Set((JSON.parse(read("data/dictionary/terms.json")).terms as { id: string }[]).map((x) => x.id));
     for (const slug of slugs)
       for (const reader of ["orthodox", "learning", "new"] as const) {
-        const { label, href } = doorOf(slug, reader);
+        const { label, href } = told(slug).doors[reader];
         expect(label, `${slug}, ${reader}`).toBeTruthy();
         const [path, at] = href.split("#");
         if (path === "/dictionary") expect(terms.has(at), href).toBe(true);

@@ -32,7 +32,7 @@ export const metadata = { title: "Data" };
  */
 export default function DataTabPage() {
   return (
-    <div className="flex flex-col gap-8">
+    <div className="ui-narrow">
       <ProfileSyncStatus />
       <NotInApps>
         <div className="hidden md:contents native-md-hidden" data-desktop-only="">
