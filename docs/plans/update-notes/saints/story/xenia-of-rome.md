@@ -2,7 +2,7 @@
 
 **For N33.** Her day is **January 24**.
 
-**Its check:** done on January 2, 2027, by one who did not write it: every card and every row held to the OCA’s page, to both old Lives on their pages and to St. Nikodemos, and the last card letter by letter. Nothing had to be changed in the cards.
+**Its check:** done on January 2, 2027, by one who did not write it: every card and every row held to the OCA’s page, to both old Lives on their pages and to St. Nikodemos, and the last card letter by letter. Nothing had to be changed in the cards. A second reading the same day changed a few words on cards 1, 3, 5 and 7, so that a new reader is not misled. No fact changed.
 
 **Where things are.** The words as the app takes them: `xenia-of-rome.json`. How a story is made and checked: `README.md` here.
 
@@ -10,14 +10,14 @@
 
 > **1 · St. Xenia of Rome**  
 > January 24  
-> The wedding day is set, and the bride is planning to run away. Her name is Eusebia. She wants to live for Christ alone. Her parents could not bear to hear it.
+> The wedding day is set, and the bride plans to run away. Her name is Eusebia. She wants to live for Christ alone. Her parents do not know: they could not bear it.
 
 > **2**  
 > Only her two servant women know. We would rather die with you, they say, than reign without you.  
 > *Reign: to rule, as a king or a queen does*
 
 > **3**  
-> In secret Eusebia gives her riches to the poor. Dressed as men, so nobody knows them, the three slip out. You are my sisters now, she says. I will serve you.
+> Eusebia secretly gives her riches to the poor. Dressed as men, so nobody knows them, the three slip out. You are my sisters now, she says. I will serve you.
 
 > **4**  
 > They sail to the island of Cos. Her parents will search for their only child. If anyone asks my name, she says, say Xenia. It means stranger, and I am one.  
@@ -25,15 +25,15 @@
 > <sub>The picture: sail</sub>
 
 > **5**  
-> Xenia prays for a guide. An old monk comes up from the harbor. Guide us, she begs, as Paul guided Thecla. I am a stranger here too, he says. His name is Paul.  
-> *Thecla: a young woman who heard the Apostle Paul, and gave up her own wedding for Christ*
+> Xenia prays for a guide. An old monk comes from the harbor. Guide us, she begs, as Paul guided Thecla. I am a stranger here too, he says. His name is Paul.  
+> *Thecla: hundreds of years before, she heard the Apostle Paul, and gave up her own wedding for Christ*
 
 > **6**  
 > Paul takes them home to Mylasa. Xenia builds a church, and a house for women who live for God. Nobody ever sees her angry. Nobody learns who she is.  
 > *Mylasa: today Milas, in Turkey*
 
 > **7**  
-> Paul is away when Xenia is dying. Ask him to remember the stranger he took in, she says. She kneels to pray, and dies praying.
+> Paul is away when Xenia’s last day comes. Ask him to remember the stranger he took in, she says. She kneels to pray, and dies praying.
 
 > **8**  
 > At noon, the Church tells, a crown of stars appears in the clear sky, with a cross inside. Paul sees it, and knows whose it is.

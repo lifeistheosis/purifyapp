@@ -7,7 +7,7 @@ import { emailLayout } from "../layout";
 import { buildEmail } from "../templates/build";
 import { weeklyBody } from "../templates/contentBodies";
 import { renderMarketing } from "../marketing";
-import { EMAIL_THEMES, KIT_DARK, KIT_NIGHT, T } from "../theme";
+import { EMAIL_THEMES, KIT_DARK, KIT_NIGHT, OWNER_DARK, T } from "../theme";
 
 /**
  * One look, held in one file.
@@ -34,8 +34,12 @@ const EMAIL_FILES = [
   "lib/shop/sellerEmails.ts",
   "lib/eikonBox/dropEmails.ts",
   "lib/support/ticketEmails.ts",
-  // The owner's brief (2026-11-13): drawn with the kit's pieces, on the theme's tokens only.
+  // The owner's own emails (2026-11-13; drawn anew for his note N53): the theme's OWNER_DARK and the money chart's three only.
   "lib/admin/ownerBrief.ts",
+  "lib/admin/briefEmail.ts",
+  "lib/email/ownerKit.ts",
+  "lib/email/ownerLetters.ts",
+  "lib/email/goalHit.ts",
   // The design kit's look (2026-11-13, his "yes look"): its colours are the theme's KIT_* only.
   "lib/email/kit.ts",
   "lib/email/kitLetters.ts",
@@ -111,6 +115,18 @@ describe("the account and order emails' shell wears Dark (build 95; his word, 20
     const dark = new Set([...Object.values(KIT_DARK), KIT_NIGHT.ground]);
     const html = emailLayout({ heading: "On its way", bodyHtml: "<p>Body</p>", eyebrow: "Purify Shop" });
     for (const hex of html.match(/#[0-9a-f]{6}\b/gi) ?? []) expect(dark.has(hex.toLowerCase()), hex).toBe(true);
+  });
+});
+
+describe("his own emails wear the app's Dark (N53)", () => {
+  // The app's looks are one file of roles (the one design, his Yes of 2027-01-01). A website without it yet has the
+  // emails on the same colors already, and this waits for it.
+  const ROLES = path.join(ROOT, "lib/looks/roles.json");
+
+  it.skipIf(!fs.existsSync(ROLES))("takes each color from the role of the same name", () => {
+    const dark = (JSON.parse(fs.readFileSync(ROLES, "utf8")) as Record<string, Record<string, string>>).default;
+    expect(dark.name).toBe("Dark");
+    for (const [role, color] of Object.entries(OWNER_DARK)) expect(color, role).toBe(dark[role]);
   });
 });
 

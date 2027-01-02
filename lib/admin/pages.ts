@@ -357,6 +357,9 @@ export const RETIRED_VIEWS: Record<string, { tab: string; intent?: string }> = {
   // admin was opened on its old address (lib/admin/handoff.ts).
   fulfillment: { tab: "orders" },
   sourcing: { tab: "shop" },
+  // The Catalogue's Marketplace, opened the same way: the email of a store that asks to open leads to it
+  // (lib/email/ownerLetters.ts).
+  marketplace: { tab: "shop" },
 };
 
 /** Where an id lands: itself when it is a view, its replacement when it is retired, null otherwise. */

@@ -369,6 +369,15 @@ The bar over every page, the sheets, the language, the bell, the picture to shar
 
 **Not looked at:** a phone; the shop's own pictures, which come from the website; the EIKON box with a box in it, which the app keeps as "Opening soon".
 
+### The costly rules (January 2)
+
+Six shared rules made the browser work out every button or title of a page again each time anything came onto it: a `:has()` before the last part, and a bare tag at the end (`> button`, `h1`, `footer`, `:is(a, button)`). Found by the profiles' chat. Each now ends in a mark of its own: `data-bar-button`, `data-bar-name`, `data-site-foot`, `data-swipe-remove`, and the website's bar over Today says `data-overlay="day"`.
+
+- `lib/ui/__tests__/cheapHas.test.ts` knows the pattern. It fails on the code before, in two places.
+- John 1, its sheet "More actions", on a phone six times slower, the middle of six: long work 936 to 682 ms, standing there after 766 to 672 ms. Community's "Start a discussion": 167 to 150 ms.
+- The same to the eye: the bar over Today, You, Discover and the Bible in Dark, Councils, Light and Roses, with and without Plus, 32 pictures: 31 the same to the pixel, one 2 of 255 apart in the moving shine of the pill. The website's bar over Today in Dark and Light, and the rope page's footer at 434, 1024 and 1280.
+- Types, lint, the whole suite (21,439), the app's export, the website's build. Not looked at: an iPhone.
+
 ### Each page, as it lands
 
 The app's export at the branch's `f0d840f5e4`, January 2. `checks/landed.mjs`, `checks/unseen.mjs`, `checks/wrap.mjs`, `checks/wide.mjs`.

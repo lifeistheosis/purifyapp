@@ -259,7 +259,7 @@ html[data-reading-mode="parchment"] .door-wall > [data-place="great"] .door-fram
   border-bottom-color: transparent;
  }
  html:not([data-reading-mode="parchment"], [data-bar-solid]):has(.door-wall) [data-tab-actions] :is([data-pill-plate], .premium-pill),
- html:not([data-reading-mode="parchment"], [data-bar-solid]):has(.door-wall) [data-tab-actions] > button {
+ html:not([data-reading-mode="parchment"], [data-bar-solid]):has(.door-wall) [data-tab-actions] > [data-bar-button] {
   border-radius: 9999px;
   background-color: rgb(16 16 19 / 0.55);
   background-color: color-mix(in srgb, var(--page) 55%, transparent);

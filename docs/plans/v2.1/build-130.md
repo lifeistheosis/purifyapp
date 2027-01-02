@@ -25,7 +25,7 @@ phone's own reminders compile; nobody installed it.)
 | The one design, steps 6c and 6d: the last old pieces are gone, and a tablet and a wide screen are walked | N57, N14 | `../update-notes/system/built.md` |
 | A story for each day from January 2 to 22 but the 6th | N33, N52 | `../update-notes/saints/README.md` |
 | Chants: nothing of Pascha stands there before the night of Pascha | from 127's check | `../update-notes/chants/README.md` |
-| The newest pages in twenty languages, read twice. Georgian letters that many phones drew as an empty box | N80 | `../languages.md` |
+| The newest pages in twenty languages, read twice. Georgian letters that many phones drew as an empty box | N80 | `../../languages.md` |
 
 Of the check of 127 (`../update-notes/test-builds/check-127.md`) ten finds are mended in it: 1, 3, 4, 5, 6, 10, 11, 12 but for one leaf on
 the smallest phone with the largest letters, 13 and 14. Left: the reading bar at 360 wide (2), the last door of a saint's story (7), and words (8 and 9).

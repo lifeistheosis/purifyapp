@@ -986,99 +986,6 @@ html[data-bible-onward-seen] p[data-onward-hint] {
   mask-image: linear-gradient(to bottom, #000 42%, rgb(0 0 0 / 0.2) 74%, transparent 100%);
  }
 }
-/* A plan's tile (1.9, components/plans/PlansClient.tsx): the icon melts into
-   the tile's own ground toward its foot, where the plan's name stands, by a
-   mask on the picture, never a shade over it, so its round corners show no
-   bright hairline (lib/ui/__tests__/pictureCorners.test.ts). The name sits on
-   the ground at a fifth of the picture, as .picture-melt has it. */
-.plan-tile-picture {
- object-fit: cover;
- -webkit-mask-image: linear-gradient(to bottom, #000 34%, rgb(0 0 0 / 0.55) 58%, rgb(0 0 0 / 0.16) 80%, transparent 100%);
- mask-image: linear-gradient(to bottom, #000 34%, rgb(0 0 0 / 0.55) 58%, rgb(0 0 0 / 0.16) 80%, transparent 100%);
-}
-/* A page's cover as its head: a plan's own page (1.9, the fifteen screens' round 3; build 97 note 7,
-   components/plans/PlanHead.tsx): the door's picture as a band at the head,
-   from the screen's top under the clear bar, the plan's name over its foot.
-   The shade is the page's ground and nothing else: a little of it at the top,
-   where the bar's plates and the clock stand, and one plain fall to the whole
-   ground under the name, where the band ends and the page goes on with no
-   edge. The ground is each palette's own, so the name reads on all five. */
-.cover-head-picture {
- aspect-ratio: 39 / 27;
- max-height: 44svh;
-}
-/* The band is wider than the picture is: a saint's face is kept in it, and a
-   season's picture is cut as its card on the plans list cuts it. */
-.cover-head-picture > img {
- object-position: 50% 22%;
-}
-.cover-head-picture[data-plan-picture="season"] > img {
- object-position: 50% 30%;
-}
-@media (min-width: 768px) {
- .cover-head-picture {
-  aspect-ratio: 16 / 7;
-  border-radius: 22px;
- }
- .cover-head-picture > img {
-  object-position: 50% 12%;
- }
- .cover-head-picture[data-plan-picture="season"] > img {
-  object-position: 50% 24%;
- }
-}
-.cover-head-shade {
- position: absolute;
- inset: 0;
- /* For a WebView without color-mix (Android before 111). */
- background:
-  linear-gradient(to bottom, rgb(16 16 19 / 0.7) 0%, transparent 30%),
-  linear-gradient(to bottom, transparent 42%, rgb(16 16 19 / 0.62) 66%, rgb(16 16 19 / 0.9) 86%, rgb(16 16 19) 100%);
- background:
-  linear-gradient(to bottom, color-mix(in srgb, var(--color-night) 70%, transparent) 0%, transparent 30%),
-  linear-gradient(
-   to bottom,
-   transparent 42%,
-   color-mix(in srgb, var(--color-night) 62%, transparent) 66%,
-   color-mix(in srgb, var(--color-night) 90%, transparent) 86%,
-   var(--color-night) 100%
-  );
-}
-/* The name on the band's foot, a little clear of its end. */
-.cover-head-words {
- margin-top: -92px;
- min-height: 92px;
- padding-bottom: 14px;
- display: flex;
- flex-direction: column;
- justify-content: flex-end;
-}
-@media (min-width: 768px) {
- .cover-head-words {
-  padding-inline: 28px;
- }
-}
-/* The tile's picture travels into the band and back out of it
-   (lib/ui/routeMotion.ts). The band is there at once under the one arriving
-   on it, and the name is pictured apart, over the picture in flight:
-   arriving, it comes up over the picture as it lands; leaving, it goes
-   before the picture does. */
-.cover-head-picture:is([data-carried-in], [data-landed]) .img-arrive {
- opacity: 1;
-}
-.cover-head:has(> .cover-head-picture[data-carrying]) > .cover-head-words {
- view-transition-name: cover-words;
-}
-::view-transition-old(cover-words),
-::view-transition-new(cover-words) {
- mix-blend-mode: normal;
-}
-::view-transition-new(cover-words):only-child {
- animation: route-arrive 180ms var(--ease-house) 150ms both;
-}
-::view-transition-old(cover-words):only-child {
- animation: route-leave var(--duration-route-exit) var(--ease-house) both;
-}
 /* An ambience sound's photograph (build 95, note 22), with its own colour under
    it, melting into the tile's ground the plans' way: faded, never shaded over. */
 .ambience-tile-picture {
@@ -1639,7 +1546,11 @@ body[data-reader-away] [data-reader-dock]:has(.reader-dock-card :focus-visible) 
 :where([data-motion="reduce"]).reader-focus .reader-dock-seat {
  transition: none;
 }
+/* The ground is as tall as its box, whose height ReaderDock.tsx writes on the box. That value is registered as not inherited
+   (below), so a child never has it by itself: until 2027-01-02 the ground and the card stayed at 112px under a name of two
+   lines, and the speed and the sleep timer fell out of the card, under the tabs. The card's own height is its rows'. */
 .reader-dock-ground {
+ --reader-dock-card-h: inherit;
  height: var(--reader-dock-card-h, 112px);
  border-radius: 24px;
  pointer-events: none;
@@ -1725,6 +1636,18 @@ body[data-reader-away] .reader-dock:has(.reader-dock-card :focus-visible) .reade
  opacity: 0;
  visibility: hidden;
  pointer-events: none;
+}
+/* A name's words stand whole: at the phone's largest letters the name gives way before a word of it is broken. `--word` is
+   its longest word with the number after it, in the name's own size; what stands beside them is the two arrows. */
+.reader-dock-row {
+ container-type: inline-size;
+}
+.reader-dock-name {
+ font-size: min(1em, calc((100cqw - 4.5rem) / (var(--word, 1) * var(--letters, 1))));
+}
+/* The same at the top, where the chapter goes: between the two plates, less the chevron and its own sides. */
+.reader-dock-title {
+ font-size: min(var(--text-ui), calc((100vw - 12.5rem) / (var(--word, 1) * var(--letters, 1))));
 }
 /* Under Now Playing, nothing in it takes a tap. */
 .reader-dock[data-covered] :is(.reader-dock-card, .reader-dock-pill) {
@@ -2535,7 +2458,11 @@ html.is-native .you-hero {
    picture, and the bare quiet pill 3.56:1). It turns as a page's bar does
    ("A bar over a picture fades", above).
    On the web the bar is not pinned, so it is lifted to stand over the
-   picture it covers. Phones only. You's Ladder (note 71) and Today's first
+   picture it covers. A rule here ends in the bar's own marks (data-bar-button,
+   data-bar-name), never in `button` or `h1`: after an html:has(), a bare tag
+   makes the phone work out every button of the page again each time anything
+   enters it (lib/ui/__tests__/cheapHas.test.ts).
+   Phones only. You's Ladder (note 71) and Today's first
    screen (2.1), but not in Light, whose bar is light over a picture that is
    night on every palette. */
 @media (max-width: 767.98px) {
@@ -2544,8 +2471,8 @@ html.is-native .you-hero {
   background-color: transparent;
   border-bottom-color: transparent;
  }
- html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not([data-bar-solid]) [data-tab-actions] > button,
- html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] > button,
+ html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not([data-bar-solid]) [data-tab-actions] > [data-bar-button],
+ html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] > [data-bar-button],
  html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not([data-bar-solid]) [data-tab-actions] [data-pill-plate],
  html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] [data-pill-plate],
  html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not([data-bar-solid]) [data-tab-actions] .premium-pill,
@@ -2555,8 +2482,8 @@ html.is-native .you-hero {
   background-color: rgb(16 16 19 / 0.55);
   background-color: color-mix(in srgb, var(--color-night) 55%, transparent);
  }
- html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not([data-bar-solid]) [data-tab-topbar] h1,
- html:has(.you-hero):not([data-bar-solid]) [data-tab-topbar] h1 {
+ html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not([data-bar-solid]) [data-tab-topbar] [data-bar-name],
+ html:has(.you-hero):not([data-bar-solid]) [data-tab-topbar] [data-bar-name] {
   text-shadow: 0 0 1px var(--page), 0 0 1px var(--page), 0 0 3px var(--page), 0 0 6px var(--page);
   text-shadow:
    0 0 1px color-mix(in srgb, var(--color-night) 95%, transparent),
@@ -3696,6 +3623,20 @@ html[data-input="pointer"] *:focus-visible:not(input, textarea, select, [content
    red) by lib/ui/__tests__/fieldFocus.test.ts. */
 :where(html[data-input="pointer"]) :where(input, textarea, select, [contenteditable="true"]):where([class*="focus:bg-"], [class*="focus:border-"], [class*="focus-visible:bg-"], [class*="focus-visible:border-"]):focus-visible {
  outline: none;
+}
+/* Arabic and Urdu hang lower than the one line a shortened title has, and `truncate` cut their tails off: the day's "اليوم"
+   over Today, a page's name in its bar. Such a line is cut at its side alone. A box that is cut so no longer shrinks by
+   itself in a row, so it is told that it may. A phone that does not know `clip` keeps what it had. */
+@layer base {
+ .truncate:is(:lang(ar), :lang(ur)) {
+  min-width: 0;
+  min-height: 0;
+ }
+}
+@layer utilities {
+ .truncate:is(:lang(ar), :lang(ur)) {
+  overflow: clip visible;
+ }
 }
 /* In Arabic and Urdu an empty field with dir="auto" has no word to read its
    side from, and the browser takes the left: its placeholder and its caret
@@ -7495,11 +7436,12 @@ html[data-input="keyboard"] .search-door:focus-visible {
  background: var(--color-paper);
  border-color: var(--color-paper);
 }
-/* A node on the path's line (a step's reads, a study's parts): a ring of the
-   ink; filled with a check once read; ringed white with a lit centre while
-   it is the next. The line runs behind the nodes, on the page's ground. */
+/* A node on the path's line (a step's reads, a council's contents): a ring of
+   the ink; filled with a check once read; ringed white with a lit centre while
+   it is the next. The line runs behind the nodes, on the page's ground. Where
+   it stands is its row's to say: with a position of its own here it stood over
+   a step's heading and off the line until 2.1. */
 .path-node {
- position: relative;
  z-index: 1;
  display: grid;
  place-items: center;
@@ -7535,89 +7477,6 @@ html[data-input="keyboard"] .search-door:focus-visible {
  background: var(--quiet);
 }
 
-/* A step is a room over its icon (B's "a subject opens into a room over its
-   icon"): on a phone the icon stays behind as the page scrolls, and the
-   page rises over it on its own ground. The icon's foot melts into the
-   ground, so the name set over it reads. On a computer and a tablet the
-   room is the top of the page. */
-.step-room::after {
- content: "";
- position: absolute;
- inset: 0;
- background: linear-gradient(to bottom, transparent 42%, rgb(16 16 19 / 0.9) 84%, var(--color-night));
- background: linear-gradient(to bottom, transparent 42%, color-mix(in srgb, var(--color-night) 90%, transparent) 84%, var(--color-night));
- pointer-events: none;
-}
-.step-room {
- position: relative;
- height: 420px;
- overflow: hidden;
- border-radius: 20px;
-}
-@media (max-width: 767.98px) {
- .step-room {
-  position: fixed;
-  inset-inline: 0;
-  top: 0;
-  height: min(70svh, 600px);
-  border-radius: 0;
-  z-index: 0;
- }
- /* The page starts with the room in view, its name over the icon's last
-    190px: the room's height, less the bar and the status bar above the
-    page, which the room lies under. */
- .step-room-gap {
-  height: calc(min(70svh, 600px) - 3rem - env(safe-area-inset-top, 0px) - 190px);
- }
- html.is-native .step-room-gap {
-  height: calc(min(70svh, 600px) - 3rem - var(--inset-top) - 190px);
- }
-}
-/* The page that rises over the room, with a soft edge so it does not cut. */
-.step-body {
- background-color: var(--color-night);
-}
-.step-body::before {
- content: "";
- position: absolute;
- inset-inline: 0;
- top: -40px;
- height: 40px;
- background: linear-gradient(to bottom, transparent, var(--color-night));
- pointer-events: none;
-}
-
-/* A doctrine's cover (B's "a Father's words as the cover"): his portrait
-   above his words, faded into the page, and the icon of the study's subject
-   whole in its light behind, which is all that shows when he has no
-   portrait or it cannot be had. On a phone it starts under the clear bar. */
-.study-cover {
- height: 300px;
-}
-@media (max-width: 767.98px) {
- .study-cover {
-  height: calc(3rem + env(safe-area-inset-top, 0px) + 300px);
- }
- html.is-native .study-cover {
-  height: calc(3rem + var(--inset-top) + 300px);
- }
-}
-/* The picture is whole over its upper third and nearly gone where the
-   Father's words begin (120px above the cover's foot: 65 percent down a
-   phone's cover, 60 a computer's), so the words stand on the ground and not
-   on the picture. It was 62 percent strong under their first line, and the
-   words measured on their pixels fell short on every one of the fourteen
-   studies (the gate's third run, 2026-11-11: 3.15:1 at the least on Dark,
-   2.21 on Candlelight, 1.40 on Light). Now it is 20 percent there, and none
-   is under 4.5:1 on the five palettes or the seventeen looks. */
-.study-cover-picture {
- -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 34%, rgb(0 0 0 / 0.28) 58%, transparent 84%);
- mask-image: linear-gradient(to bottom, #000 0, #000 34%, rgb(0 0 0 / 0.28) 58%, transparent 84%);
-}
-.study-cover-words {
- margin-top: -120px;
-}
-
 /* Faces in a row that overlap, each ringed in the ground (a part's Fathers). */
 .face-stack > * + * {
  margin-inline-start: -8px;
@@ -7650,24 +7509,8 @@ html[data-input="keyboard"] .search-door:focus-visible {
  pointer-events: none;
 }
 
-/* Reading a study (components/theology/StudyReader.tsx): the text on the
-   subject's light in grey (B), the parts as a bar of segments under the bar
-   (C), the part read lit, the parts behind it filled. */
-.reader-light {
- position: absolute;
- inset-inline: -60px;
- top: -80px;
- height: 420px;
- background-size: cover;
- background-position: center;
- filter: blur(48px) grayscale(1) brightness(1.15);
- opacity: calc(0.26 - 0.1 * var(--light));
- pointer-events: none;
-}
-/* The part's own heading stands on that light. */
-.reader-part-heading {
- color: var(--quiet);
-}
+/* Reading a study (components/theology/StudyReader.tsx): its parts as a bar of
+   segments under the bar, the part read lit, the parts behind it filled. */
 .part-segment {
  display: block;
  height: 4px;
@@ -10915,7 +10758,7 @@ html.is-native .safe-pb:has(.rope-page) {
 }
 /* On the website the footer waits on every other page: under a finger the rope has the whole screen. */
 @media (max-width: 47.99rem), (hover: none) {
- main:has(.rope-page) ~ [data-app-chrome] footer { display: none; }
+ main:has(.rope-page) ~ [data-app-chrome] [data-site-foot] { display: none; }
 }
 /* The rope's page on a computer (his yes of 2026-12-19 to docs/plans/v2.1/rope-arc/desktop.jpg): the words and the
    rope stand together in the middle of the window under the menu bar, the count at its middle; the rope, half as large

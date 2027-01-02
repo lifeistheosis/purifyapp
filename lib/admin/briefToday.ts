@@ -22,6 +22,7 @@ import {
   type DeskSettings,
 } from "./ownerDesk";
 import { briefSent, type DeskState } from "./ownerDeskStore";
+import { needInOneLine, type BoardNeed } from "./needWords";
 import { addDays, isBigThing, morningMail, ruleFamily, type BoardTask } from "./planner";
 
 /**
@@ -67,22 +68,22 @@ export type PieceView = {
 export type TodayPart = {
   /** His date. */
   day: string;
-  /** What needs his hand or his word (lib/admin/planner.ts morningMail): a run said once. */
-  needs: { text: string; when: string | null }[];
+  /** What needs his hand or his word (lib/admin/planner.ts morningMail): a run said once. lib/admin/needWords.ts says each. */
+  needs: BoardNeed[];
   pieces: PieceView[];
   /** The board message, when it is due today: the draft from the week, waiting for his tap. */
   board: BoardDraft | null;
   /** Set when the board's stored rows could not be read: then nothing goes by itself. */
   boardError: string | null;
-  /** Tomorrow's big things, by title (lib/admin/planner.ts isBigThing): the calendar's heads-up. */
-  tomorrow?: string[];
+  /** Tomorrow's big things (lib/admin/planner.ts isBigThing): the calendar's heads-up. */
+  tomorrow?: BoardNeed[];
 };
 
-/** "Today: the box roster; the board message. Tomorrow: 2.0 to the stores.": one line for his phone, or null when there is nothing. */
+/** "Today: Purify 2.1 (a notification); order the boxes. Tomorrow: call the printer.": one line for his phone, or null when there is nothing. */
 export function todayPush(t: Pick<TodayPart, "needs" | "tomorrow">): string | null {
-  const said = (list: string[]) => `${list.slice(0, 2).join("; ")}${list.length > 2 ? `, and ${list.length - 2} more` : ""}`;
+  const said = (list: readonly BoardNeed[]) => `${list.slice(0, 2).map(needInOneLine).join("; ")}${list.length > 2 ? `, and ${list.length - 2} more` : ""}`;
   const parts: string[] = [];
-  if (t.needs.length) parts.push(`Today: ${said(t.needs.map((n) => n.text))}.`);
+  if (t.needs.length) parts.push(`Today: ${said(t.needs)}.`);
   if (t.tomorrow?.length) parts.push(`Tomorrow: ${said(t.tomorrow)}.`);
   return parts.length ? parts.join(" ") : null;
 }
@@ -202,11 +203,13 @@ export async function readToday(
   const next = addDays(clock.day, 1);
   // A release's step is said the day before even while the one before it is open: today may finish that. One whose
   // own file says it waits is not.
-  const tomorrow = tasks.filter((t) => t.status === "open" && t.dueOn === next && isBigThing(t) && t.waits !== "file").map((t) => t.title);
+  const tomorrow = tasks
+    .filter((t) => t.status === "open" && t.dueOn === next && isBigThing(t) && t.waits !== "file")
+    .map((t) => ({ text: t.title, when: null, rule: t.ruleKey }));
 
   return {
     day: clock.day,
-    needs: mail ? mail.lines.map((l) => ({ text: l.text, when: l.when })) : [],
+    needs: mail ? mail.lines.map((l) => ({ text: l.text, when: l.when, rule: l.rule })) : [],
     tomorrow,
     pieces,
     board: boardTask ? (draft ?? { text: null, week: null, sources: [] }) : null,

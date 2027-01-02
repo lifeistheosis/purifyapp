@@ -96,7 +96,6 @@ const DRAWN = [
   "components/search/SearchRows.tsx",
   "components/councils/DocumentsDoor.tsx",
   "components/theology/PathMedal.tsx",
-  "components/theology/TopicReader.tsx",
   "components/theology/TheologyHub.tsx",
   // A council's own picture, the app's own AVIF first: the hub's film, a step's read and a council's mark draw it here (1.9).
   "components/theology/CouncilPicture.tsx",

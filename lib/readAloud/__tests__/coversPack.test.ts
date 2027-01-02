@@ -118,7 +118,7 @@ describe("a book's cover in the app", () => {
 
   it("is drawn again where a screen shows covers, when the pack comes", () => {
     for (const file of [
-      "components/plans/PlansClient.tsx",
+      "components/plans/PlanPicture.tsx",
       "components/florilegium/FlorilegiaHub.tsx",
       "components/florilegium/FlorilegiumDetail.tsx",
       "components/florilegium/FlorilegiumPickerSheet.tsx",

@@ -15,6 +15,7 @@ import { hoursTimeline, litAt } from "@/lib/prayers/dayTimeline";
 import { headIcon, lessonIcon, lessonIcons } from "@/lib/prayers/headIcon";
 import { LESSONS, lessonsFor } from "@/lib/prayers/learning";
 import { rowsOf } from "@/lib/prayers/lessonText";
+import { buildSearchCorpus } from "@/lib/search/buildCorpus";
 
 /**
  * The Hours and Learn to pray (2.1, N25): each opens on the drawing its card on Prayers wears, with its name, one quiet line
@@ -68,6 +69,26 @@ describe("the Hours", () => {
       expect(button).toContain(`href="/prayers/hours/${now}`);
       expect(button).not.toContain("aria-hidden");
     }
+  });
+
+  // The Overseer's look at build 130: "around 6 AM" began small, and "None, the hour of the death of Christ" reads as the word none.
+  it("begin their line of facts with a capital, and never by the West's own names", async () => {
+    vi.setSystemTime(new Date(2027, 0, 2, 9, 20));
+    const facts = rows(drawn(createElement(HoursList))).map((li) => /<small class="prayer-facts">([\s\S]*?)<\/small>/.exec(li)![1].replace(/<[^>]+>/g, " ").trim());
+    expect(facts.map((f) => f[0])).toEqual(["A", "T", "A", "A", "A"]);
+    expect(facts[1]).toMatch(/^This hour\s+around 9/);
+    for (const { code } of LOCALES) {
+      const words = getMessages(code);
+      for (const key of ["prayers.hoursIndex.nowMark", "prayers.hoursIndex.around"]) {
+        const first = words[key].replace("{time}", "9")[0];
+        // A capital where the script has one; never Georgian's, which are empty boxes on many phones.
+        expect(first, `${code} ${key}`).toBe(code === "ka" ? first.toLowerCase() : first.toUpperCase());
+      }
+      for (const { id } of hoursTimeline()) expect(words[`prayers.rule.${id}.description`], `${code} ${id}`).not.toMatch(/^(None|Sext|Terce|Prime|Die (Prim|Terz|Sext|Non)|Nona|Sexta|Tercia|Prima|Noa|Tércia)\b/);
+    }
+    // Still found by who types them.
+    const found = await buildSearchCorpus();
+    for (const [id, name] of [["first-hour", "Prime"], ["third-hour", "Terce"], ["sixth-hour", "Sext"], ["ninth-hour", "None"]]) expect(found.find((i) => i.id === `rule-${id}`)?.keywords, id).toContain(name);
   });
 
   it("keep the button's place until the clock is read, so that nothing under it moves", () => {

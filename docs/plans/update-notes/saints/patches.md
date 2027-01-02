@@ -16,10 +16,12 @@ Each is its own file, made over the branch and over `origin/main`. After a patch
 
 **How the thirteen wait.** Their pictures, their rights and their round faces are on the branch. A build for Ven's own phone shows them (`NEXT_PUBLIC_TEST_BUILD=1`, `../all-in.md`). A build for a store and the website do not: the saint's page, the lists, the journal's covers and the credits leave them out, and `lib/saints/__tests__/waitingIcons.test.ts` holds each of these. An app's export for his phone was built and looked at on January 2, 01:05 UTC.
 
+**More wait the same way: old painted icons where readers see a print** (`icons.md`, the table of them). There the line in `lib/saints/saints.ts` names both, `waits("<the old icon>", "<today's picture>")`, and the row in `lib/saints/iconRights.ts` names today's as `until`. His build shows the old icon on the saint's page and on his books (`lib/reading/coverArt.ts`); a reader keeps what he has. An app for a store leaves the waiting files out (`scripts/lib/waiting-icons.mjs`).
+
 **When the priest has said Yes,** for each saint of whom he says it:
 
-1. `lib/saints/saints.ts`: `waits("/saints/icons/<slug>.jpg")` becomes the address alone.
-2. `lib/saints/iconRights.ts`: the row loses `waits: true`.
+1. `lib/saints/saints.ts`: `waits("/saints/icons/<slug>.jpg")` becomes the address alone, and so does the first of two. Where the saint has a book, `waits(` goes from his line in `lib/reading/coverArt.ts` too. The old print stays in `public/`: a journal page may wear it.
+2. `lib/saints/iconRights.ts`: the row loses `waits: true`, and its `until` where it has one.
 3. `lib/saints/__tests__/everySaintAPicture.test.ts`: the saint leaves `WAITING`. `waitingIcons.test.ts` loses the saint too, and goes with the last one.
 4. `node --experimental-strip-types scripts/emit-saint-briefs.mjs` writes the short list again.
 5. Where the saint has a story (`story/<slug>.json`): `"waits": true` comes out of it, and `node scripts/stories.mjs <slug>` writes it again.

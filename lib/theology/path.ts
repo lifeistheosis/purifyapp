@@ -206,6 +206,13 @@ export function resumePart(p: PathProgress, slug: string, total: number): number
   return reached > 0 && reached < total ? reached : 1;
 }
 
+/** Where a study stands for a reader: read to its end, begun, how far, and the part it is opened at. */
+export function studyPlace(p: PathProgress, slug: string, total: number): { finished: boolean; begun: boolean; reached: number; resume: number } {
+  const finished = p.read.includes(readIdOf.study(slug));
+  const reached = p.parts[slug] ?? 0;
+  return { finished, begun: !finished && reached > 0, reached, resume: finished ? 1 : resumePart(p, slug, total) };
+}
+
 const add = (list: string[], id: string) => (list.includes(id) ? list : [...list, id]);
 
 export function withRead(p: PathProgress, id: string): PathProgress {

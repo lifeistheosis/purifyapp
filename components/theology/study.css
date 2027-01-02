@@ -1,0 +1,82 @@
+/* A study's own page (2.1, components/theology/TopicReader.tsx). Its head is the one of every page behind a door
+   (components/prayers/prayer-pages.css); here stand the link over its name, and a Father's words, which it opens with. */
+.study-over,
+.study-step {
+ color: var(--quiet);
+ font-size: 15px;
+ line-height: 1.3;
+}
+.study-over {
+ margin-bottom: calc(var(--spacing) * 1.5);
+}
+.study-step {
+ display: inline-flex;
+ max-width: 100%;
+ min-height: 44px;
+ align-items: center;
+ gap: 4px;
+ margin-top: calc(var(--spacing) * -3);
+}
+.study-step > svg {
+ flex: none;
+}
+.study-head [data-new-page] {
+ margin: 0 auto calc(var(--spacing) * 2);
+}
+/* On a small old phone the room between gives way, so a name of three lines and Begin still stand on its first screen. */
+@media (min-height: 500.02px) and (max-height: 660px) {
+ .study-head[data-begins] > .prayer-stage {
+  height: clamp(130px, calc(var(--screen) - var(--bars) - 306px), calc(270 * var(--u)));
+ }
+ .study-head[data-begins] .prayer-name {
+  font-size: 24px;
+ }
+ .study-head[data-begins] .prayer-begin {
+  margin-top: calc(var(--spacing) * 4);
+ }
+}
+@media (max-height: 500px) {
+ .study-head [data-new-page] {
+  margin-inline: 0;
+ }
+}
+.study-words {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr);
+ gap: calc(var(--spacing) * 4);
+}
+.study-words > figcaption {
+ display: flex;
+ align-items: center;
+ gap: calc(var(--spacing) * 3.5);
+ font-weight: 600;
+}
+.study-words small {
+ font-weight: 400;
+}
+/* His portrait, four wide by five tall as every one is cut, so nothing of his head is lost. */
+.study-words-face {
+ position: relative;
+ flex: none;
+ width: 76px;
+ aspect-ratio: 4 / 5;
+ overflow: hidden;
+ border-radius: 10px;
+ background: var(--fill);
+}
+.study-words > [data-quote-tools] {
+ display: flex;
+ flex-wrap: wrap;
+ gap: calc(var(--spacing) * 2);
+}
+/* A part of the study: its number, or a check once it is read. */
+.study-part-n {
+ flex: none;
+ width: 22px;
+ color: var(--quiet);
+ font-variant-numeric: tabular-nums;
+ text-align: center;
+}
+[data-part-state="next"] > .ui-row {
+ background: var(--fill);
+}

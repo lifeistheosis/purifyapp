@@ -98,7 +98,7 @@ describe("the head of You: the Ladder, and the reader on it", () => {
     // bar there (2.1, his yes of 2026-12-14 to the minimalist batch, 2; lib/nav/__tests__/phoneWebOneBar.test.ts).
     expect(css).not.toMatch(/html:not\(\.is-native\):has\(\.you-hero\) \[data-tab-topbar\],/);
     expect(css).toMatch(/html:not\(\.is-native\) \.you-hero \{\s*--hero-top: 0px;/);
-    expect(css).toMatch(/html:has\(\.you-hero\):not\(\[data-bar-solid\]\) \[data-tab-actions\] > button,/);
+    expect(css).toMatch(/html:has\(\.you-hero\):not\(\[data-bar-solid\]\) \[data-tab-actions\] > \[data-bar-button\],/);
     expect(css).toMatch(/\.you-hero-picture \{\s*height: calc\(var\(--hero-top\) \+ 16rem\);/);
     // Faded by a mask, so the page's own ground shows through on every palette.
     expect(css).toMatch(/\.you-hero-img \{\s*-webkit-mask-image: linear-gradient\(180deg,[^;]+;\s*mask-image: linear-gradient\(180deg,/);

@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Check } from "@/components/ui/icons/Check";
-import { readIdOf, resumePart, type ReadState } from "@/lib/theology/path";
+import { studyPlace, type ReadState } from "@/lib/theology/path";
 import { usePathProgress } from "@/lib/theology/usePathProgress";
 import { textDir } from "@/lib/i18n/textDir";
 
@@ -13,87 +13,73 @@ import { FatherFace } from "./FatherFace";
 export type ContentsFather = { key: string; name: string; slug?: string; iconUrl?: string };
 export type ContentsPart = { heading: string; fathers: ContentsFather[]; passages: number };
 
-/** At most this many faces beside a part; the count says the rest. */
+/** At most this many faces beside a part. */
 const FACES = 3;
 
 /**
- * Before you read (1.8, round 3 r3-13, C's "before you read" in the owner's
- * hybrid of B and C): a study's parts, in its own order, each with the
- * Fathers it brings by face as they stand in the text and how many of their
- * passages; the Fathers no part names, at the end; then Begin, which starts
- * part one, or Continue at the part the reader reached, which this device
- * keeps (lib/theology/usePathProgress.ts). The parts read are checked, the
- * one in hand lit.
+ * Contents (1.8, round 3 r3-13, C's "before you read" in the owner's hybrid of B and C): a study's parts, in its own order,
+ * each with the Fathers it brings by face as they stand in the text; the Fathers no part names, at the end. A part is a way
+ * into the reading (2.1): a tap opens the study there. Those read are checked, and the one in hand lies on a step of ground.
  */
 export function StudyContents({ slug, parts, end }: { slug: string; parts: ContentsPart[]; end: { fathers: ContentsFather[]; passages: number } }) {
   const { t } = useTranslate();
-  const progress = usePathProgress();
   const total = parts.length;
-  const finished = progress.read.includes(readIdOf.study(slug));
-  const reached = progress.parts[slug] ?? 0;
-  const resume = finished ? 1 : resumePart(progress, slug, total);
-  const begun = !finished && reached > 0;
-  const stateOf = (n: number): ReadState => (finished || n < reached ? "read" : n === resume ? "next" : "ahead");
+  const { finished, begun, reached, resume } = studyPlace(usePathProgress(), slug, total);
+  const stateOf = (n: number): ReadState => (finished || n < reached ? "read" : begun && n === resume ? "next" : "ahead");
 
   return (
-    <section data-study-contents="" aria-labelledby="study-contents" className="mt-6">
-      <h2 id="study-contents" className="flex items-center gap-2.5 text-caption text-quiet">
+    <section data-study-contents="" aria-labelledby="study-contents">
+      <h2 id="study-contents" className="ui-heading">
         {t("saints.contents")}
-        <span aria-hidden className="h-px flex-1 bg-line" />
       </h2>
-      <ol className="relative mt-2">
+      <ol className="ui-group mt-3">
         {parts.map((part, i) => {
           const n = i + 1;
           const state = stateOf(n);
           return (
-            <li key={n} data-part-state={state} className="relative flex min-h-[52px] items-center gap-[13px] py-1.5">
-              {i < total - 1 ? <span aria-hidden data-done={state === "read" ? "" : undefined} className="path-line top-1/2 -bottom-1/2" /> : null}
-              <span aria-hidden data-state={state} className="path-node font-sans text-[calc(11px/var(--letters,1))] font-bold text-quiet">
-                {state === "read" ? <Check size={13} strokeWidth={2.4} /> : state === "ahead" ? n : null}
-              </span>
-              {/* A part's own heading is English; in its place the reader's words ("Part 2"), with the page. */}
-              <span
-                lang={part.heading ? "en" : undefined}
-                dir={textDir(part.heading ? "en" : undefined)}
-                className="min-w-0 flex-1 font-heading text-ui font-semibold leading-[1.28] text-ink rtl:text-right"
-              >
-                {part.heading || t("paths.part", { n, total })}
-              </span>
-              {part.passages > 0 ? <Faces fathers={part.fathers} count={part.passages} /> : null}
+            <li key={n} data-part-state={state}>
+              <Link href={`/theology/${slug}/read#part-${n}`} className="ui-row">
+                <span className="study-part-n">
+                  {state === "read" ? (
+                    <>
+                      <Check size={18} className="mx-auto" />
+                      <span className="sr-only">{t("paths.read")}</span>
+                    </>
+                  ) : (
+                    n
+                  )}
+                </span>
+                {/* A part's own heading is English; in its place the reader's words ("Part 2"), with the page. */}
+                <span lang={part.heading ? "en" : undefined} dir={textDir(part.heading ? "en" : undefined)} className="ui-words rtl:text-right">
+                  {part.heading || t("paths.part", { n, total })}
+                </span>
+                <Faces fathers={part.fathers} />
+              </Link>
             </li>
           );
         })}
         {end.passages > 0 ? (
-          <li data-part-state="end" className="relative flex min-h-[44px] items-center gap-[13px] py-1.5">
-            <span aria-hidden className="w-[22px] shrink-0" />
-            <span className="min-w-0 flex-1 font-sans text-detail text-quiet">{t("study.theology.fromTheFathers")}</span>
-            <Faces fathers={end.fathers} count={end.passages} />
+          <li data-part-state="end">
+            <div className="ui-row">
+              <span className="study-part-n" />
+              <span className="ui-words text-quiet">{t("study.theology.fromTheFathers")}</span>
+              <Faces fathers={end.fathers} />
+            </div>
           </li>
         ) : null}
       </ol>
-      <Link
-        href={`/theology/${slug}/read#part-${resume}`}
-        data-study-begin=""
-        className="ui-full mt-4 flex w-full md:w-auto md:min-w-[280px]"
-      >
-        {begun ? t("common.continue") : t("onboard.day1.open")}
-        {/* On the button's own ground: at 55% it read 3.97:1 on Dark, Candlelight and Monastery (the gate's first run). */}
-        <span className="font-medium opacity-70">{t("paths.part", { n: resume, total })}</span>
-      </Link>
     </section>
   );
 }
 
-/** A part's Fathers by face, a few, and how many passages they bring. */
-function Faces({ fathers, count }: { fathers: ContentsFather[]; count: number }) {
+/** A part's Fathers by face, a few, and by name to a screen reader. */
+function Faces({ fathers }: { fathers: ContentsFather[] }) {
+  if (fathers.length === 0) return null;
   return (
-    <span className="flex shrink-0 items-center gap-1.5">
-      <span className="face-stack flex">
-        {fathers.slice(0, FACES).map((f) => (
-          <FatherFace key={f.key} father={f} size={26} />
-        ))}
-      </span>
-      <span className="font-sans text-detail font-semibold tabular-nums text-quiet">{count}</span>
+    <span className="face-stack flex shrink-0">
+      {fathers.slice(0, FACES).map((f) => (
+        <FatherFace key={f.key} father={f} size={30} />
+      ))}
       <span lang="en" dir="ltr" className="sr-only">
         {fathers.map((f) => f.name).join(", ")}
       </span>

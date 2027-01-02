@@ -73,7 +73,7 @@ Devices: the sign-out goes by the caller's own sign-in: yes.
 
 ## Part two: readers who pay, and the word for `b333039393e4`
 
-Laid from `round-with-plans.json` and its name read back from its files, before and after: one commit on the live `main` (`74e1dd3ae`), which `main` still was at 05:45 UTC, with no SQL in it. Beside `08ea4dbda0ac` it differs in 13 files, six of code and seven of tests, each read line by line.
+Laid from its list and its name read back from its files, before and after: one commit on the live `main` (`74e1dd3ae`), which `main` still was at 06:17 UTC, with no SQL in it. The list is `round.json` since 06:01 UTC, and from there it is this very tree: laid anew and read back. Beside `08ea4dbda0ac` it differs in 13 files, six of code and seven of tests, each read line by line.
 
 How the money was tried: 12,700 made-up members, each with a life of its own that says beforehand what the store gives and when. Their 77,176 words were told one after another, as RevenueCat would, to the live website's own code and to this tree's, over databases made from the repository's migrations, with a clock of their own and the letters' job of every morning. What each row held, hour by hour, and each letter were then held against what the store gave.
 

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { READER_EMAIL_LOOK } from "@/lib/email/look";
 
+import type { BoardNeed } from "../needWords";
 import { DESK_DEFAULTS } from "../ownerDesk";
 import type { DeskState } from "../ownerDeskStore";
 
@@ -15,8 +16,8 @@ const state = vi.hoisted(() => ({
   savedDrafts: 0,
   board: null as null | { text: string; week: string; sources: string[] },
   announce: [{ ruleKey: "email-weekly:2026-W47", kind: "weekly", periodKey: "2026-W47" }],
-  needs: [] as { text: string; when: string | null }[],
-  tomorrow: [] as string[],
+  needs: [] as BoardNeed[],
+  tomorrow: [] as BoardNeed[],
   pushes: [] as Record<string, unknown>[],
 }));
 
@@ -43,8 +44,8 @@ vi.mock("@/lib/admin/briefToday", () => ({
       announce: mode === "brief" ? state.announce : [],
     };
   },
-  todayPush: (t: { needs: { text: string }[]; tomorrow?: string[] }) =>
-    t.needs.length || t.tomorrow?.length ? `Today: ${t.needs.map((n) => n.text).join("; ")}. Tomorrow: ${(t.tomorrow ?? []).join("; ")}.` : null,
+  todayPush: (t: { needs: BoardNeed[]; tomorrow?: BoardNeed[] }) =>
+    t.needs.length || t.tomorrow?.length ? `Today: ${t.needs.map((n) => n.text).join("; ")}. Tomorrow: ${(t.tomorrow ?? []).map((n) => n.text).join("; ")}.` : null,
 }));
 vi.mock("@/lib/admin/ownerAlert", () => ({
   notifyOwner: async (alert: Record<string, unknown>) => {
@@ -124,7 +125,7 @@ describe("the brief's sending", () => {
 
   it("tells his phone once, with the brief, what is due today and tomorrow (the calendar's reminder)", async () => {
     state.needs = [{ text: "Paste the database query", when: "today" }];
-    state.tomorrow = ["2.0 sent to the stores"];
+    state.tomorrow = [{ text: "2.0 sent to the stores", when: null }];
     await sendOwnerBrief({} as never, SUNDAY(7, 30));
     await sendOwnerBrief({} as never, SUNDAY(7, 40));
     expect(state.pushes).toEqual([
@@ -180,6 +181,6 @@ describe("the brief's sending", () => {
 
   it("is the weekly one on Monday, and its subject says so", async () => {
     await sendOwnerBrief({} as never, new Date(Date.UTC(2026, 10, 23, 12, 30)));
-    expect(state.sends[0].subject).toMatch(/^The Sunday email goes out at 12 noon · Your week, 16 to 22 November$/);
+    expect(state.sends[0].subject).toMatch(/^The Sunday email goes out at 12 noon · Your week, November 16 to 22$/);
   });
 });

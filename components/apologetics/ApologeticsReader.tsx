@@ -25,8 +25,7 @@ import type { RelatedGroups } from "@/lib/theology/relations";
  * that opens it; components/theology/LeafPage.tsx has the frame and
  * docs/1.9-build/notes/theology-fable.md the plan).
  *
- * The head is the list's card, grown: the shield, lit, which the card's own
- * travels into; the answer's name in Lora; and its length, as the card says
+ * The head is the shield, the answer's name, and its length, as the card says
  * it. Then its line and its summary, as the card has them; the essay at the
  * size a study is read at, its headings in Lora; the Fathers it rests on,
  * each passage on a raised surface with his face, his words on their own
@@ -68,7 +67,7 @@ export function ApologeticsReader({
     <LeafPage
       kind="answer"
       up={{ href: "/apologetics", label: "discover.tile.apologetics" }}
-      mark={<LeafGlyph icon={Shield} carry={`answer:${body.slug}`} />}
+      mark={<LeafGlyph icon={Shield} />}
       name={body.title}
       nameLang="en"
       line={minutes ? <T k="bible.minRead" replacements={{ minutes }} /> : undefined}
