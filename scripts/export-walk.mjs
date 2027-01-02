@@ -9402,6 +9402,37 @@ await section(50, async () => {
     must(errors.length === 0, `${width}px: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
+  // The lowest phones, as tall as what their own bars leave: the card stays over the choices once something is chosen, no
+  // taller than it was, the name on it whole, and two rows of them are in sight between it and the Save bar (N42). At 320 the
+  // name was broken in two beside Before and Now and the card went away with the page; at 360 by 640 half a row was left.
+  // In French the Save bar's own words stood four lines tall beside its buttons, and took the second row.
+  for (const [width, height, locale = "en-US"] of [[320, 568], [360, 568], [360, 616], [375, 647], [360, 692], [375, 728, "fr-FR"]]) {
+    const { ctx, page, errors } = await opened({ "sb-walk-auth-token": session }, { width, height, locale });
+    const plain = { ...MINE, name: "Catherine", handle: "catherine", status: "Reading St. John's Gospel, slowly." };
+    await ctx.route(/\/api\/profile\/me/, (route) => route.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify({ ok: true, state: "ok", profile: plain }) }));
+    await go(page, "/account/profile/edit/");
+    await page.waitForSelector(".pe-tile", { timeout: 20000 });
+    await page.waitForTimeout(600);
+    const tall = () => page.evaluate(() => document.querySelector(".pe-stage").offsetHeight);
+    const was = await tall();
+    await page.locator(".pe-tile").nth(2).evaluate((e) => e.click());
+    await page.waitForSelector("[data-foot-bar] [role=status]", { timeout: 5000 });
+    await page.waitForTimeout(600);
+    const is = await tall();
+    await page.evaluate(() => window.scrollTo({ top: 300, behavior: "instant" }));
+    await page.waitForTimeout(300);
+    const at = await page.evaluate(() => {
+      const card = document.querySelector(".pe-stage"), tools = document.querySelector(".pe-hold");
+      const held = (e) => getComputedStyle(e).position === "sticky";
+      const words = document.createRange();
+      words.selectNodeContents(document.querySelector(".pe-card .pf-name span"));
+      const foot = (held(tools) ? tools : card).getBoundingClientRect().bottom;
+      return { held: held(card), lines: new Set([...words.getClientRects()].map((r) => Math.round(r.top))).size, room: Math.round(document.querySelector("[data-foot-bar] > div > div").getBoundingClientRect().top - foot) };
+    });
+    must(at.held && at.lines === 1 && Math.abs(is - was) <= 1 && at.room >= 168, `${width}x${height}, ${locale}: with something chosen the card is held, its name whole, and two rows of choices are in sight (${at.held ? "held" : "gone with the page"}, name on ${at.lines} line${at.lines === 1 ? "" : "s"}, ${was}px tall and then ${is}, ${at.room}px for them)`);
+    must(errors.length === 0, `${width}x${height}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
 });
 // ---- 51. A Father's work read as the Bible reads (1.8, round 6).
 // The owner's note 79, "refine the books readers", and his pick A of r3-29,
