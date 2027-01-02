@@ -25,8 +25,9 @@ const over = (page) => page.evaluate(() => {
     if (!own && !tap && e !== root) continue;
     let moves = false; for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) { const s = getComputedStyle(p); if (/auto|scroll/.test(s.overflowX) && p.scrollWidth > p.clientWidth + 1) moves = true; }
     if (moves) continue;
-    // Where the words themselves stand, not only their box.
-    const boxes = [e.getBoundingClientRect()]; if (own) { const r = document.createRange(); r.selectNodeContents(e); boxes.push(...r.getClientRects()); }
+    // Where the words themselves stand, not only their box; words that end in their own box with an ellipsis end there.
+    const boxes = [e.getBoundingClientRect()], cut = getComputedStyle(e).textOverflow === "ellipsis" && getComputedStyle(e).overflowX !== "visible";
+    if (own && !cut) { const r = document.createRange(); r.selectNodeContents(e); boxes.push(...r.getClientRects()); }
     const far = Math.max(...boxes.filter((b) => b.width > 0).map((b) => Math.max(b.right - W, -b.left)));
     if (far > 1) out.push(`${e.tagName.toLowerCase()}.${String(e.className?.baseVal ?? e.className).split(" ")[0]} "${(e.textContent ?? "").trim().slice(0, 24)}" by ${Math.round(far)}`);
   }
