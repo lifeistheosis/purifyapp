@@ -1,0 +1,4 @@
+// com1.mjs <name> [reader] : Community from Discover, from top to where it ends, and what its first screen says
+import { L, open8, book, fits, noise, seen, press } from "./hand9.mjs"; const [name, tab = "talk"] = process.argv.slice(2); const b = await L.launch(); const a = await open8(b, "/community/", {}); const k = book(a, name); await L.sleep(1800); await k.pic("open"); console.log(await seen(a, 900)); console.log("FITS", await fits(a));
+console.log(await a.page.evaluate(() => JSON.stringify({ high: document.scrollingElement.scrollHeight, path: location.pathname + location.search, cards: document.querySelectorAll("[data-post]").length })));
+for (let i = 1; i < 6; i++) { await a.page.evaluate((y) => scrollTo(0, y), i * 760); await L.sleep(500); await k.pic(`down ${i}`); } console.log("FITS", await fits(a)); noise(a); console.log(await k.end({ cols: 6, w: 330 })); await b.close(); process.exit(0);
