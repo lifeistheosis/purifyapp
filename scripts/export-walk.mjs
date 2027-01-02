@@ -9102,7 +9102,7 @@ await section(50, async () => {
     for (const down of [0, 30, 60, 90, 120]) {
       await page.evaluate((to) => window.scrollTo({ top: to, behavior: "instant" }), down);
       await page.waitForTimeout(120);
-      const bar = await page.evaluate(() => { const r = document.querySelector("[data-foot-bar] > div").getBoundingClientRect(); return { x: r.left, y: r.bottom + 1, width: r.width, height: 9 }; });
+      const bar = await page.evaluate(() => { const r = document.querySelector("[data-foot-bar] > div > div").getBoundingClientRect(); return { x: r.left, y: r.bottom + 1, width: r.width, height: 9 }; });
       const { data: px, info } = await sharp(await page.screenshot({ clip: bar })).removeAlpha().raw().toBuffer({ resolveWithObject: true });
       // Row by row: each is one color from side to side, and the line is a row of its own.
       let most = 0;
@@ -9117,6 +9117,34 @@ await section(50, async () => {
       under.push(most);
     }
     must(Math.max(...under) <= 24, `${width}px: nothing of the page shows between the Save bar and the tab bar (${under.join(", ")})`);
+    // Left with that unsaved, it waits: with the app closed meanwhile, and by Back within it. Put back, it waits no more. The
+    // page went away with it, without a word (the check of Android 128, find 6).
+    if (width === 390) {
+      const stands = async () => {
+        await page.waitForSelector(".pe-tile[aria-checked=true]", { timeout: 20000 });
+        await page.waitForTimeout(700);
+        return page.evaluate(() => `${document.querySelector(".pe-tile[aria-checked=true] [data-piece-name]").textContent}, ${document.querySelector("[data-foot-bar] [role=status]") ? "to be saved" : "as it is"}`);
+      };
+      const edit = () => page.locator('main a[href^="/account/profile/edit"]').first().tap({ timeout: 20000 });
+      const said = [await stands()];
+      await page.reload();
+      said.push(await stands());
+      await go(page, "/account/profile/");
+      await edit();
+      said.push(await stands());
+      await page.goBack();
+      await edit();
+      said.push(await stands());
+      if (said.at(-1).endsWith("to be saved")) await page.locator("[data-foot-bar] button").first().tap();
+      const put = [await stands()];
+      await page.goBack();
+      await edit();
+      put.push(await stands());
+      must(
+        said[0].endsWith("to be saved") && said.every((x) => x === said[0]) && put.every((x) => x === put[0] && x.endsWith("as it is") && x.split(",")[0] !== said[0].split(",")[0]),
+        `left unsaved, a choice waits on the card with its bar: ${said.join(" | ")}; put back, it does not: ${put.join(" | ")}`,
+      );
+    }
     await show(page, LONG.handle);
     past["the sheet"] = await pastTheSide(page);
     const all = Object.entries(past).filter(([, v]) => v.length).map(([k, v]) => `${k}: ${v.slice(0, 3).join(", ")}`);
