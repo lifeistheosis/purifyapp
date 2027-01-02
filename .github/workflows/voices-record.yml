@@ -114,6 +114,7 @@ jobs:
           sparse-checkout: |
             scripts/voices
             data/bible
+            public/bibles/en-web
       - uses: actions/download-artifact@v4
         with:
           name: voices-plan
@@ -152,22 +153,12 @@ jobs:
         if: matrix.engine == 'qwen'
         run: pip install -q -r scripts/voices/requirements-qwen.txt
 
-      # Charlotte and George: their engine's code at its pinned commit, its own packages without what only a graphics card
-      # uses, and PyTorch for the processor.
+      # Charlotte and George: their engine's code at its pinned commit, and the packages its own list asked for, pinned.
       - name: Charlotte's and George's packages
         if: matrix.engine == 'ming'
         run: |
           python scripts/voices/record.py code --to "$HOME/ming-code"
-          mkdir -p out
-          cp "$HOME/ming-code/requirements.txt" "out/ming-requirements-${{ matrix.shard }}.txt"
-          R="$HOME/ming-code/requirements.txt"
-          of() { grep -oiE "^$1==[0-9.]+" "$R" | head -1; }
-          T="$(of torch)"; A="$(of torchaudio)"
-          pip install -q --index-url https://download.pytorch.org/whl/cpu "${T:-torch==2.9.1}" "${A:-torchaudio==2.9.1}"
-          grep -viE '^(--|flash|deepspeed|gradio|torch|torchaudio|torchvision|pynini|onnxruntime|nvidia|triton|bitsandbytes|vllm|#|$)' "$R" > ming.txt || true
-          cat ming.txt
-          pip install -q -r ming.txt onnxruntime pynini==2.1.7 faster-whisper==1.2.1 inflect==7.5.0 soundfile
-          pip freeze > "out/ming-freeze-${{ matrix.shard }}.txt"
+          pip install -q -r scripts/voices/requirements-ming.txt
 
       # Heart: two recorders of two threads each, 1.27 times the sound of one
       # recorder on the runner's four cores (measured 2026-11-16). The other

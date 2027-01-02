@@ -9363,6 +9363,37 @@ await section(50, async () => {
     must(errors.length === 0, `${width}px: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
+  // The lowest phones, as tall as what their own bars leave: the card stays over the choices once something is chosen, no
+  // taller than it was, the name on it whole, and two rows of them are in sight between it and the Save bar (N42). At 320 the
+  // name was broken in two beside Before and Now and the card went away with the page; at 360 by 640 half a row was left.
+  // In French the Save bar's own words stood four lines tall beside its buttons, and took the second row.
+  for (const [width, height, locale = "en-US"] of [[320, 568], [360, 568], [360, 616], [375, 647], [360, 692], [375, 728, "fr-FR"]]) {
+    const { ctx, page, errors } = await opened({ "sb-walk-auth-token": session }, { width, height, locale });
+    const plain = { ...MINE, name: "Catherine", handle: "catherine", status: "Reading St. John's Gospel, slowly." };
+    await ctx.route(/\/api\/profile\/me/, (route) => route.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify({ ok: true, state: "ok", profile: plain }) }));
+    await go(page, "/account/profile/edit/");
+    await page.waitForSelector(".pe-tile", { timeout: 20000 });
+    await page.waitForTimeout(600);
+    const tall = () => page.evaluate(() => document.querySelector(".pe-stage").offsetHeight);
+    const was = await tall();
+    await page.locator(".pe-tile").nth(2).evaluate((e) => e.click());
+    await page.waitForSelector("[data-foot-bar] [role=status]", { timeout: 5000 });
+    await page.waitForTimeout(600);
+    const is = await tall();
+    await page.evaluate(() => window.scrollTo({ top: 300, behavior: "instant" }));
+    await page.waitForTimeout(300);
+    const at = await page.evaluate(() => {
+      const card = document.querySelector(".pe-stage"), tools = document.querySelector(".pe-hold");
+      const held = (e) => getComputedStyle(e).position === "sticky";
+      const words = document.createRange();
+      words.selectNodeContents(document.querySelector(".pe-card .pf-name span"));
+      const foot = (held(tools) ? tools : card).getBoundingClientRect().bottom;
+      return { held: held(card), lines: new Set([...words.getClientRects()].map((r) => Math.round(r.top))).size, room: Math.round(document.querySelector("[data-foot-bar] > div > div").getBoundingClientRect().top - foot) };
+    });
+    must(at.held && at.lines === 1 && Math.abs(is - was) <= 1 && at.room >= 168, `${width}x${height}, ${locale}: with something chosen the card is held, its name whole, and two rows of choices are in sight (${at.held ? "held" : "gone with the page"}, name on ${at.lines} line${at.lines === 1 ? "" : "s"}, ${was}px tall and then ${is}, ${at.room}px for them)`);
+    must(errors.length === 0, `${width}x${height}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
 });
 // ---- 51. A Father's work read as the Bible reads (1.8, round 6).
 // The owner's note 79, "refine the books readers", and his pick A of r3-29,
@@ -11512,6 +11543,23 @@ await section(70, async () => {
   // Down the whole journey, from just above its board to its end, a short
   // scroll at a time, noting each picture on the board as it comes: a fixed
   // number of scrolls stopped five steps short (2026-12-13).
+  // As a reader stops at a step: until the board has ended its travel there, since the step's picture comes on the way
+  // (lib/history/journeyCamera.ts, PICTURE_ARRIVES). After a fixed moment a slower machine had not come to the second
+  // step's picture, the shortest on the board, before it was scrolled past: its depth map was "not asked for" in one gate
+  // of three, 130's the last. Six frames alike, since the travel begins a few frames after the scroll.
+  const boardStill = (page) =>
+    page.evaluate(async () => {
+      const ground = () => document.querySelector("[data-journey-ground] svg > g")?.getAttribute("transform") ?? "";
+      let was = ground();
+      let alike = 0;
+      let since = performance.now();
+      for (const end = since + 6000; performance.now() < end && (alike < 6 || performance.now() - since < 120); ) {
+        await new Promise((done) => requestAnimationFrame(done));
+        const now = ground();
+        if (now === was) alike++;
+        else [was, alike, since] = [now, 0, performance.now()];
+      }
+    });
   const throughTheBoard = async (page, fromWebsite = []) => {
     const seen = { plates: 0, pictures: new Set(), uncredited: 0, broken: 0, empty: 0, scenes: 0, cards: 0, under: 0 };
     const span = await page.evaluate(() => {
@@ -11526,9 +11574,9 @@ await section(70, async () => {
       // Less than the third of a step a picture holds the screen for (lib/history/board.ts,
       // ART_HOLDS), so no picture's moment is scrolled over (280 skipped the second step's).
       await page.evaluate(() => window.scrollBy({ top: 180, behavior: "instant" }));
-      await page.waitForTimeout(320);
-      // As a reader stops at a picture: until each picture on the board has come (or, with no
-      // signal, failed), then a moment for its scene, which is built only once it has come.
+      await boardStill(page);
+      // Then until each picture on the board has come (or, with no signal, failed), and a moment
+      // for its scene, which is built only once it has come.
       await page
         .waitForFunction(
           () =>
@@ -11540,8 +11588,7 @@ await section(70, async () => {
           { timeout: 2500 },
         )
         .catch(() => {});
-      // A picture with a depth map (its figure holds a canvas) asks for it only once it is decoded itself: on a slower
-      // machine that is later than any fixed moment, and the sixth was "not asked for" in one gate of three, 130's the last.
+      // A picture with a depth map (its figure holds a canvas) asks for it only once it is decoded itself.
       const wanted = () =>
         page.evaluate(() =>
           [...document.querySelectorAll("[data-journey-plate]:not([aria-hidden])")]
@@ -12179,6 +12226,7 @@ await section(75, async () => {
 // been drawn before the list is measured; then every row is drawn, and it is
 // measured again.
 await section(76, async () => {
+  console.log("\n76. The saints' list is as long before its rows are drawn as after");
   for (const width of [320, 360, 412, 600, 768, 1024, 1280]) {
     const { ctx, page, errors } = await open({ width, height: 844, phone: true, set: { "purify.motion": "off" } });
     await go(page, "/");
@@ -12212,6 +12260,7 @@ await section(76, async () => {
 // one long timeline; since 2.2 of an age's page). A reader far down the page opens an event and comes Back: the row they
 // tapped stands where it stood under their thumb, with the browser's own anchoring and without it, as WebKit has none.
 await section(77, async () => {
+  console.log("\n77. Back into a deep row of an age lands it where the reader left it");
   for (const anchoring of [true, false]) {
     const how = anchoring ? "with the browser's anchoring" : "with no anchoring, as WebKit";
     const { ctx, page, errors } = await open({ width: 360, height: 640, phone: true, set: { "purify.motion": "off" } });
@@ -12251,6 +12300,7 @@ await section(77, async () => {
 // which ruins immersion") had no check: Today said the Nativity Fast three times (the star, the lead,
 // The Fast), and Discover, History and the reading room each showed two searches.
 await section(78, async () => {
+  console.log("\n78. Each thing once on a screen");
   const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
   // Every place a phrase is drawn and can be seen: text a screen reader alone hears does not count.
   const seen = (scope, phrase) =>
@@ -12727,6 +12777,7 @@ await section(82, async () => {
  * the computer's half of a page, which no app shows, is not drawn (276 of the 518 elements of Prayers were that).
  */
 await section(83, async () => {
+  console.log("\n83. A page arrives whole, and the tap is answered at once");
   const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
   const TAB = (h) => `[data-tab-bar] a[href="${h}"]`;
   const IN = (h) => `[data-route-content] a[href="${h}"]`;

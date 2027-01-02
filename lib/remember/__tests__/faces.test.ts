@@ -32,7 +32,11 @@ describe("a Father's words", () => {
   });
 
   it("are his who says them, not his who wrote the book", () => {
-    expect(speakerOf("Abba Antony, as Abba Isaac tells it")).toBe("anthony-the-great");
+    // His name has two forms: a saying a reader kept under the older one keeps its face.
+    for (const name of ["Anthony", "Antony"]) {
+      expect(speakerOf(`St. ${name} the Great`)).toBe("anthony-the-great");
+      expect(speakerOf(`Abba ${name}, as Abba Isaac tells it`)).toBe("anthony-the-great");
+    }
     expect(speakerOf("St. Gregory the Theologian")).toBe("gregory-theologian");
     // A name on no page of ours is nobody's: not the saint whose name it begins with.
     expect(speakerOf("Gregory")).toBeNull();

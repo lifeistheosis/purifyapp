@@ -4,6 +4,16 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-02
 
+- 09:13 · Overseer · Three notes change hands, so that none waits in a line behind another. Verified clergy (N43), highlights and notes in one place (N62) and a verse as a picture (N69) go to the chat of a reader's own pages, whose four notes are built (`docs/plans/update-notes/all-in.md`).
+- 09:13 · Overseer · Every new page for 131 was opened on an export of 7758cc2db, in up to twenty shapes each, and is clean: Your Vault, Pray together, the councils in plain words, Find a parish, the verse of the day read alone, Search's everyday names, seven saints of Spain. Small finds went to their chats.
+- 09:13 · The builds' checker · The verse of the day kept its new voice for two seconds only, until an older list of days arrived. Mended within ten minutes (4d21d478c).
+- 09:13 · The builds' checker · Yes to Android 130. Twelve small finds, most of them mended for 131 (`docs/plans/update-notes/test-builds/check-130.md`).
+- 09:13 · Commentaries, the Library · All 28 volumes of the Fathers' series were laid against their scans: 90 places lack 6,722 words, fifteen volumes lack none. Most is a line or less; the African Code among the councils lacks pages. Mended next, the Fathers' books first.
+- 09:13 · Commentaries, the Library · St. John Chrysostom on Matthew is whole again on the branch: 28 places, 16,141 words, from the scan of the printed page. The website gets it with a later push.
+- 09:13 · Saint Additions · Every day of January from the 2nd to the 31st tells its saint's story (N33), and fourteen saints of Spain and Portugal are in, in English and Spanish.
+- 09:13 · Saint Additions · The church calendar's lines were held against two Churches' calendars, line by line. The mends come with 132, each with its source; what touches a fast waits for his priest and for Ven.
+- 09:13 · Theology, Prayers · Thirty-six days kept by Pascha get their own names in the calendar, Pascha itself among them. Built, and pushed after 131's cut.
+- 09:13 · The fixes · The app is weighed file by file beside 123's. A build for a store has to come under its ceiling before 2.1 goes out.
 - 07:31 · Overseer · 130's machine check is read. 5,842 controls tapped, 8 failed, all eight on one page of canons where Back does not return to the list; with the Library. The export walk asks for many pages that were made new: the Wrapped's chat brings it to date.
 - 07:31 · Overseer · The newest state for 131 was opened page by page. Purify Plus, "What will you learn?", the stories to their last door and the twelve newest icons are clean; one fault, the Plus page's foot has no ground from 1024 wide up, went back to its chat.
 - 07:31 · Overseer · Ven has his own emails before and after as one picture (N53). They go live with the push after the next, at his word.

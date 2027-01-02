@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 import { ProfileCampaigns } from "@/components/campaigns/ProfileCampaigns";
 import { ActionMenu, type ActionMenuItem } from "@/components/community/ActionMenu";
 import { CommunityAvatar } from "@/components/community/CommunityAvatar";
-import { MedalCase } from "@/components/community/profile/ProfileBadges";
+import { MedalCase, MyMedalCase } from "@/components/community/profile/ProfileBadges";
 import { ARRIVE, ProfileAbout, ProfileMoment, followClass } from "@/components/community/profile/ProfileCard";
 import { ProfileFoot, ProfileHead, profileSurface, surfaceClass } from "@/components/community/profile/ProfileHead";
 import { READERS_WORDS } from "@/components/community/readersWords";
@@ -598,7 +598,7 @@ export function ProfileViewer({
                     {risen && parts.includes("badges") ? (
                       <section className={cn("pf-part", ARRIVE)} aria-labelledby="profile-badges">
                         <h3 id="profile-badges" className="ui-heading">{t("profile.tabBadges")}</h3>
-                        <MedalCase badges={profile.badges} toEarn={mine} />
+                        {mine ? <MyMedalCase badges={profile.badges} /> : <MedalCase badges={profile.badges} />}
                       </section>
                     ) : null}
                     {risen && parts.includes("posts") ? (

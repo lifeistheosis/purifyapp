@@ -1,12 +1,20 @@
 {
- "run": 5,
+ "run": 6,
  "mode": "dry",
  "each": true,
  "atOnce": 6,
  "model": "kokoro-v1.0.fp16.onnx",
- "rtf": { "kokoro": 3.3, "ming": 0.3, "qwen": 0.2 },
+ "rtf": { "kokoro": 3.3, "ming": 0.3, "qwen": 0.18 },
  "work": [
   { "voice": "george", "chapters": ["romans/2"] },
-  { "voice": "ryan", "chapters": ["romans/2"] }
+  { "voice": "charlotte", "chapters": ["romans/2"] },
+  { "voice": "af_heart", "text": "web", "chapters": ["romans/2"] },
+  { "voice": "george", "text": "web", "chapters": ["romans/2"] },
+  { "voice": "charlotte", "text": "web", "chapters": ["romans/2"] },
+  { "voice": "ryan", "chapters": ["romans/2"] },
+  { "voice": "ryan", "text": "web", "chapters": ["romans/2"] },
+  { "voice": "george", "chapters": ["matthew/11", "john/1"] },
+  { "voice": "charlotte", "chapters": ["matthew/11", "john/1"] },
+  { "voice": "ryan", "chapters": ["matthew/11", "john/1"] }
  ]
 }
