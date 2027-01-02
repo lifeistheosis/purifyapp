@@ -43,8 +43,9 @@ html.is-native .ph-title {
 /* The day's three. */
 .ph-open {
  /* One step of the stage: what an icon is drawn by (lib/prayers/trip.ts). As wide as the page lets it be, and no taller
-    than leaves the name and Begin on the first screen. */
- --u: max(0.56px, min((100vw - 42.5px) / 391, (100vh - 420px) / 336, 1.15px));
+    than leaves the name and Begin on the first screen, in a phone's larger letters too (--more). */
+ --more: ((var(--letters, 1) - 1) * 250px);
+ --u: max(0.56px, min((100vw - 42.5px) / 391, (100vh - 420px - var(--more)) / 336, 1.15px));
  --ahead: 1;
  display: grid;
  grid-template-columns: minmax(0, 1fr);
@@ -52,7 +53,7 @@ html.is-native .ph-title {
 }
 @supports (width: 1cqi) {
  .ph-open {
-  --u: max(0.56px, min(100cqi / 391, (100svh - 420px) / 336, 1.15px));
+  --u: max(0.56px, min(100cqi / 391, (100svh - 420px - var(--more)) / 336, 1.15px));
  }
 }
 [dir="rtl"] .ph-open {
@@ -384,5 +385,28 @@ html[data-reading-mode="parchment"] .ph-way-pic {
  }
  .ph .ph-title {
   font-size: 34px;
+ }
+}
+/* A phone on its side: a low screen, where Begin has to stand above the tab bar all the same. */
+@media (max-height: 480px) {
+ .ph {
+  padding-top: 0.75rem;
+ }
+ @container ph (min-width: 560px) {
+  .ph-open {
+   --u: max(0.56px, min(50cqi / 391, (100svh - 226px) / 336, 1.34px));
+   grid-template-rows: auto auto 1fr;
+  }
+  .ph-stage {
+   align-self: start;
+  }
+  .ph-verse blockquote {
+   font-size: 18px;
+  }
+  .ph-says,
+  .ph-begin,
+  .ph-rule {
+   margin-top: calc(var(--spacing) * 2.5);
+  }
  }
 }

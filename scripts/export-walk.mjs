@@ -7974,6 +7974,8 @@ await section(48, async () => {
   const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
   const HOURS = { morning: "2026-10-31T09:41:00", midday: "2026-10-31T12:30:00", evening: "2026-10-31T19:30:00" };
   const ICON = { morning: "anastasis", midday: "crucifixion", evening: "christ-pantocrator" };
+  /** The same icon of Christ, cut wide for the head of a page (lib/prayers/serviceArt.ts). */
+  const WIDE = { evening: "/sections/prayers.v4.jpg" };
   const ORDER = Object.keys(HOURS);
   const WAYS = ["/prayers/learning", "/prayers/prayer-rope", "/chants", "/prayers/hours"];
   /** The two beside the one in the middle: the one before it in the day, then the one after. */
@@ -8080,7 +8082,7 @@ await section(48, async () => {
       await page.waitForFunction((to) => location.pathname.startsWith(to), `/prayers/${next}`, { timeout: 15000 }).catch(() => {});
       await page.waitForTimeout(900);
       const head = await page.evaluate(() => ({ at: location.pathname, icon: [...document.querySelectorAll("[data-prayer-head-picture] img")].find((i) => i.getClientRects().length)?.getAttribute("src") ?? null }));
-      must(bare(head.at) === `/prayers/${next}` && !!head.icon?.includes(ICON[next]), `${where}: the icon in the middle opens its prayer, and stands at that page's head (${head.at}, ${head.icon})`);
+      must(bare(head.at) === `/prayers/${next}` && (!!head.icon?.includes(ICON[next]) || (!!head.icon && head.icon === WIDE[next])), `${where}: the icon in the middle opens its prayer, and stands at that page's head (${head.at}, ${head.icon})`);
       await page.goBack();
       await page.waitForFunction(() => /^\/prayers\/?$/.test(location.pathname) && !!document.querySelector("[data-trip]"), null, { timeout: 15000 }).catch(() => {});
       await page.waitForTimeout(900);
@@ -8124,7 +8126,7 @@ await section(48, async () => {
     const u = await under(page);
     const across = new Set(u.ways.map((w) => w.x)).size;
     must(u.ways.map((w) => bare(w.href)).join(" ") === WAYS.join(" ") && u.ways.every((w) => w.in && w.cut === 0) && across === (size.width < 600 ? 2 : 4), `${where}: the four ways to pray, ${across} across, each with its drawing in and its words whole (${u.ways.map((w) => w.name).join(", ")})`);
-    must(u.groups.length === 5 && u.rows.length >= 15 && u.rows.every((r) => r.in && r.cut === 0 && r.h >= 52 && r.name), `${where}: the prayer book stands open, ${u.rows.length} prayers in ${u.groups.length} groups, every one with its icon and its whole name${u.rows.some((r) => !r.in || r.cut) ? `; not so: ${u.rows.filter((r) => !r.in || r.cut).map((r) => r.name).join(", ")}` : ""}`);
+    must(u.groups.length === 6 && u.rows.length >= 15 && u.rows.every((r) => r.in && r.cut === 0 && r.h >= 52 && r.name), `${where}: the prayer book stands open, ${u.rows.length} prayers in ${u.groups.length} groups, every one with its icon and its whole name${u.rows.some((r) => !r.in || r.cut) ? `; not so: ${u.rows.filter((r) => !r.in || r.cut).map((r) => r.name).join(", ")}` : ""}`);
     const twice = u.every.filter((h, i) => u.every.indexOf(h) !== i);
     must(twice.length === 0, `${where}: each prayer is offered once (${twice.join(", ") || "none twice"})`);
     const gone = u.every.map((h) => bare(h).split("#")[0]).filter((h) => builtAsNotFound(`${h}/`));
@@ -8150,13 +8152,13 @@ await section(48, async () => {
     await ctx.close();
   }
 
-  // With Purify's motion off the three are simply there.
+  // With Purify's motion off the three are simply there. What is pressed dims under the finger all the same.
   {
     const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true, set: { "purify.motion": "off" } });
     await opened(page, "morning");
     await tap(page.locator('[data-trip] [data-panel="midday"]'));
-    const still = await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => done({ motion: document.documentElement.dataset.motion, lit: document.querySelector("[data-trip]")?.getAttribute("data-lit"), moving: document.getAnimations().filter((a) => a.effect?.target?.closest?.("[data-trip]")).length }))));
-    must(still.motion === "reduce" && still.lit === "midday" && still.moving === 0, `with motion off the icon tapped is in the middle at once, and nothing glides (${still.motion}, ${still.lit}, ${still.moving} moving)`);
+    const still = await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => done({ motion: document.documentElement.dataset.motion, lit: document.querySelector("[data-trip]")?.getAttribute("data-lit"), moving: document.getAnimations().filter((a) => a.effect?.target?.closest?.("[data-trip]") && a.animationName !== "press-dim").map((a) => `${a.transitionProperty ?? a.animationName} on ${a.effect.target.className || a.effect.target.tagName}`) }))));
+    must(still.motion === "reduce" && still.lit === "midday" && still.moving.length === 0, `with motion off the icon tapped is in the middle at once, and nothing glides (${still.motion}, ${still.lit}, ${still.moving.join("; ") || "nothing moving"})`);
     must(errors.length === 0, `motion off: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
