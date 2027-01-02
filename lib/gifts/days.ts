@@ -345,7 +345,9 @@ export function reckon({ gifts, words, covered = [], older = null }: Known, cloc
   const waits = goesOn.length > 0;
   const lastPaid = end(paid);
   const lastGiven = Math.max(plusEnds, proEnds);
-  const proUntil = goesOn.some((p) => p.tier === "pro") ? end(pro) : Math.max(end(pro), proEnds);
+  // A Pro that was given back in the second it was bought has no day that was paid for. It is over all the same.
+  const endOfPro = end([...pro, ...plans.filter((p) => p.tier === "pro")]);
+  const proUntil = goesOn.some((p) => p.tier === "pro") ? endOfPro : Math.max(endOfPro, proEnds);
   const free = covered.filter((p) => p.start <= now);
   const plusUntil = waits ? lastPaid : Math.max(lastPaid, lastGiven, end(free.filter((p) => p.end < Infinity)));
 

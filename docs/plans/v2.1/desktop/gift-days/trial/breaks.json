@@ -606,7 +606,7 @@
   [
    "a word that was not kept is not asked for again",
    "server",
-   "again: kept === \"failed\" && member.gifts.some((g) => g.claimed_at),",
+   "again: kept === \"failed\" && opened.size > 0,",
    "again: false,"
   ],
   [
@@ -974,6 +974,90 @@
    "gift",
    "latest(latest(nowMs, row?.plus_until), row?.pro_until)",
    "latest(nowMs, row?.plus_until)"
+  ],
+  [
+   "a gift opened as a store writes is not looked for",
+   "hook",
+   "if (told?.opened && !told.written && written.error === null && (await openedSince(",
+   "if (false && told?.opened && (await openedSince("
+  ],
+  [
+   "it is looked for, and nothing comes of it",
+   "hook",
+   "    if (told?.written) written = told.written.error === null ? { ...told.written, before: written.before } : told.written;\n",
+   ""
+  ],
+  [
+   "whether one was opened cannot be read, and the word is lost for it",
+   "server",
+   "  return !error && data.some((g) => !opened.has(g.id));",
+   "  return (data as { id: string }[]).some((g) => !opened.has(g.id));"
+  ],
+  [
+   "the days of a gift that a word has counted are added again",
+   "claim",
+   "ask = !stays && looks > 0 && changed(row);",
+   "ask = false;"
+  ],
+  [
+   "a row that changed is taken for one that has the days",
+   "claim",
+   "if (!ask || !written.row || (await holdsGift(admin, user.id, parsed.giftId, before, written.row))) return written;",
+   "return written;"
+  ],
+  [
+   "it is asked without end",
+   "claim",
+   "return write(looks - 1);",
+   "return write(looks);"
+  ],
+  [
+   "every row that changed is asked about as it was at first",
+   "claim",
+   "    without = written.row;\n",
+   ""
+  ],
+  [
+   "with the switch off it is asked all the same",
+   "server",
+   "  if (since === null) return false;\n  try {\n    const member = (await read(admin, [userId])).get(userId) as Member;\n    const { words, unnamed } = wordsOf(member.events, null);\n    const gift =",
+   "  try {\n    const member = (await read(admin, [userId])).get(userId) as Member;\n    const { words, unnamed } = wordsOf(member.events, null);\n    const gift ="
+  ],
+  [
+   "the row's own day is not looked at",
+   "server",
+   " && Math.abs(is - held) < 60_000 && held !==",
+   " && held !=="
+  ],
+  [
+   "a gift that waits is taken for one that is there",
+   "server",
+   " && held !== lastDay(member.gifts.filter((g) => g !== gift));",
+   ";"
+  ],
+  [
+   "a given Pro is looked for among the days of Plus",
+   "server",
+   "orNull(row[gift.tier === \"pro\" ? \"pro_until\" : \"plus_until\"]);\n    return held",
+   "orNull(row.plus_until);\n    return held"
+  ],
+  [
+   "what cannot be read takes the days for there",
+   "server",
+   "so its days are added: ${(e as Error).message}`);\n    return false;",
+   "so its days are added: ${(e as Error).message}`);\n    return true;"
+  ],
+  [
+   "a Pro given back in the second it was bought stays on the row",
+   "rule",
+   "const endOfPro = end([...pro, ...plans.filter((p) => p.tier === \"pro\")]);",
+   "const endOfPro = end(pro);"
+  ],
+  [
+   "what comes after the second look goes by what was written a moment ago",
+   "hook",
+   "told.written.error === null ? { ...told.written, before: written.before } : told.written;",
+   "told.written;"
   ]
  ]
 }

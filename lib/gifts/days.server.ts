@@ -14,6 +14,8 @@ import "server-only";
 //
 // The word is kept before anything is worked out, and what is kept is read again after the row is written. So of two
 // words that come in one instant, one at least has seen both; and whoever gave too much before it had, takes that back.
+// A gift is marked as opened before its days are written, so the same holds for one that is opened in that instant: the
+// word looks for it once more (openedSince), and the gift box asks whether the word has counted it (holdsGift).
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -246,11 +248,13 @@ export type AfterWord = {
   again: boolean;
   /** For a row that the rule wrote: the stores whose Plus is among the kept words. */
   plusIn: ReadonlySet<string> | null;
+  /** The opened gifts that it was worked out with. Null: nothing was. */
+  opened: ReadonlySet<string> | null;
 };
 
 /** A store's word about a member's plan has come, and `kept` says whether it was kept. */
 export async function afterWord(admin: SupabaseClient, userId: string, event: RcWebhookEvent & { entitlement_ids?: string[] | null }, kept: KeepOutcome, since: number, now: Date = new Date()): Promise<AfterWord> {
-  const asEver: AfterWord = { written: null, passed: NOT_PASSED, again: false, plusIn: null };
+  const asEver: AfterWord = { written: null, passed: NOT_PASSED, again: false, plusIn: null, opened: null };
   const row = kept === "kept" || kept === "failed" ? plusEventRow(event, now.getTime()) : null;
   if (!row) return asEver;
   const tier: Tier = (event.entitlement_ids ?? []).includes("pro") ? "pro" : "plus";
@@ -260,12 +264,49 @@ export async function afterWord(admin: SupabaseClient, userId: string, event: Rc
   const { member, words, first } = known;
   const held = member.row;
   const passed = passedAt(words.find((w) => w.id === row.event_id), words, first);
+  const opened = new Set(member.gifts.flatMap((g) => (g.claimed_at ? [g.id] : [])));
   if (written) {
-    return { written, passed, again: kept === "failed" && member.gifts.some((g) => g.claimed_at), plusIn: new Set(words.flatMap((w) => (w.tier === "plus" && w.shop ? [w.shop] : []))) };
+    return { written, passed, again: kept === "failed" && opened.size > 0, plusIn: new Set(words.flatMap((w) => (w.tier === "plus" && w.shop ? [w.shop] : []))), opened };
   }
   // Plus that was given for good has no last day, and a store's word about Plus names none.
-  if (tier === "plus" && held && forGood(held)) return { ...asEver, passed, written: { row: held, before: held, error: null } };
-  return { ...asEver, passed };
+  if (tier === "plus" && held && forGood(held)) return { ...asEver, passed, opened, written: { row: held, before: held, error: null } };
+  return { ...asEver, passed, opened };
+}
+
+/**
+ * Their row was written as ever. Was a gift opened meanwhile, one that is not in `opened`? What was written may have
+ * taken its days, and the word is worked out once more.
+ */
+export async function openedSince(admin: SupabaseClient, userId: string, opened: ReadonlySet<string>): Promise<boolean> {
+  const { data, error } = await admin.from("gifts").select("id").eq("user_id", userId).not("claimed_at", "is", null).returns<{ id: string }[]>();
+  if (error) console.warn(`[gifts] whether ${userId} opened a gift in that moment could not be read, so it waits for the next look: ${error.message}`);
+  return !error && data.some((g) => !opened.has(g.id));
+}
+
+/**
+ * Whether the row of somebody who opens a gift holds its days already. Whoever works a row out counts every gift that is
+ * marked, and this one was, a moment ago. `before`: their row ahead of that. `row`: as it stands now, and it has changed.
+ *
+ * It does, where it says what is theirs with this gift, and without it they would have less. Anything else was written
+ * by somebody who did not count it, or the gift waits for a plan to end: then its days go on top, as ever. So they do
+ * where nothing can be read, and a gift is never less than all of its days.
+ */
+export async function holdsGift(admin: SupabaseClient, userId: string, giftId: string, before: HeldRow | null, row: HeldDays): Promise<boolean> {
+  const since = countsFrom();
+  if (since === null) return false;
+  try {
+    const member = (await read(admin, [userId])).get(userId) as Member;
+    const { words, unnamed } = wordsOf(member.events, null);
+    const gift = member.gifts.find((g) => g.id === giftId);
+    if (!gift || unnamed) return false;
+    const lastDay = (gifts: GiftRow[]) => reckon(knownOf({ ...member, gifts }, words, before, since), Date.now())[gift.tier === "pro" ? "proUntil" : "plusUntil"];
+    const held = lastDay(member.gifts);
+    const is = orNull(row[gift.tier === "pro" ? "pro_until" : "plus_until"]);
+    return held !== null && is !== null && Math.abs(is - held) < 60_000 && held !== lastDay(member.gifts.filter((g) => g !== gift));
+  } catch (e) {
+    console.warn(`[gifts] whether gift ${giftId} of ${userId} is counted already could not be read, so its days are added: ${(e as Error).message}`);
+    return false;
+  }
 }
 
 /** A Plus that he gave by hand still runs. No store knows of it, so the look leaves it alone. A free week has the same name, and its own last day. */
