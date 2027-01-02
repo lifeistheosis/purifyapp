@@ -1,3 +1,4 @@
+import type { CampaignKind } from "@/lib/campaigns/model";
 import type { ClergyMark } from "@/lib/profile/clergy";
 import type { CardColors } from "@/lib/profile/cosmetics";
 
@@ -140,6 +141,8 @@ export type PostCampaign = {
   title: string;
   for_whom: "living" | "departed";
   banner: string | null;
+  /** What is asked, for its icon; absent from a server older than 2.1. */
+  intention?: CampaignKind | null;
   status: "active" | "answered" | "memory_eternal" | "ended";
 };
 

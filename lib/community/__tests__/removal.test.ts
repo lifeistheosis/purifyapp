@@ -23,6 +23,8 @@ import {
   removalNoticeRow,
 } from "@/lib/community/removal";
 
+import { waitingParts } from "../../../scripts/lib/waiting-words.mjs";
+
 const ROOT = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), "utf8");
 const SQL = read("supabase/migrations/20261110204814_removal_notices.sql").replace(/--.*$/gm, "");
@@ -106,9 +108,12 @@ describe("the reader reads it in their own language", () => {
   it("in all twenty-one languages, with its placeholders", () => {
     expect(codes).toHaveLength(21);
     const missing: string[] = [];
+    // A part that waits for its languages is said in English until they come (lib/i18n/waiting/README.md).
+    const waiting = waitingParts();
     for (const code of codes) {
       const c = JSON.parse(fs.readFileSync(path.join(dir, `${code}.json`), "utf8")) as Record<string, string>;
-      for (const k of keys) if (typeof c[k] !== "string" || !c[k].trim()) missing.push(`${code}: ${k}`);
+      const due = code === "en" ? keys : keys.filter((k) => !waiting.includes(k.split(".")[0]));
+      for (const k of due) if (typeof c[k] !== "string" || !c[k].trim()) missing.push(`${code}: ${k}`);
       for (const k of Object.values(REMOVED_YOUR_KEY)) if (c[k] && !c[k].includes("{reason}")) missing.push(`${code}: ${k} lacks {reason}`);
       if (c[REMOVED_APPEAL_KEY] && !c[REMOVED_APPEAL_KEY].includes("{email}")) missing.push(`${code}: appeal lacks {email}`);
       for (const k of keys) if (c[k] && /[–—]/.test(c[k])) missing.push(`${code}: ${k} has a dash`);

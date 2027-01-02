@@ -83,8 +83,9 @@ const HOOKED = [
 const DRAWN = [
   // 1.9, build 98 note 11: the patron saint's small picture under the reader's name, on You and Profile.
   "components/profile/ReaderIdentity.tsx",
-  "components/community/CampaignCard.tsx",
-  "components/community/CommunityHead.tsx",
+  // Who is asked for on Pray together (2.1, N46): each row's icon, on the board, a profile and a post. Here stood the prayer
+  // wall, of whose pictures he said it (build 85, note 52).
+  "components/community/pray/PersonRow.tsx",
   "components/community/ComposePage.tsx",
   "components/community/profile/ProfileCard.tsx",
   // N41: a member's own banner picture, over the cloth.
@@ -323,10 +324,9 @@ describe("nothing moves when a picture comes", () => {
     expect(code("components/calendar/PhoneCalendar.tsx")).toContain('first && "lg:h-24 lg:w-[72px]",');
   });
 
-  it("keeps the head of Community's entrance on its frame, apart from the picture's arrival", () => {
-    const head = code("components/community/CommunityHead.tsx");
-    // Silver Night (2.0) swaps the source in Testers mode; the frame stays the same.
-    expect(head).toMatch(/<span className="community-head-img absolute inset-0">\s*<ArrivingImage\s+src=\{(?:artOn \? ART\.chat\.webp : )?COMMUNITY_PICTURE\}/);
+  it("keeps the entrance of a post's head on its frame, apart from the picture's arrival", () => {
+    // Community's own head had the same until 2.1, when its picture went (his Yes of 2026-12-26).
+    expect(code("components/community/ComposePage.tsx")).toMatch(/<span key=\{head\.picture\} className="community-head-img absolute inset-0">\s*<Picture src=\{head\.picture\}/);
   });
 
   it("lets a card's dimming and its picture's fade share one transition", () => {

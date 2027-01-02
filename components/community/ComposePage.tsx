@@ -330,7 +330,7 @@ export function ComposePage({
       case "campaign_not_yours":
       case "campaign_in_circle":
       case "campaign_attach_not_ready":
-        return t("community.err.campaign");
+        return t("prayNew.errAttach");
       case "duplicate":
         return t("community.err.duplicate");
       case "too_many_links":

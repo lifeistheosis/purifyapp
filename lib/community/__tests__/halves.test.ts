@@ -3,8 +3,8 @@
 // and Talk together, in place of a bar of seven pills; Talk together shows
 // three words and keeps the rest behind the sliders; the prayer wall moved to
 // Pray together, and in 1.9 went altogether (his word, 2026-11-10), so Pray
-// together is prayer campaigns alone, behind a door drawn only where they
-// are open for this reader.
+// together is who is asked for and nothing else, behind a door drawn only
+// where it is open for this reader.
 //
 // What a reader would notice if this broke: a notification's post opening on
 // Pray together, a #pray link landing in the conversation, the prayer wall
@@ -58,21 +58,21 @@ describe("Community's two halves", () => {
 });
 
 describe("the door to Pray together (1.9)", () => {
-  it("is open where campaigns are open for this reader, or the app runs a campaign of its own", () => {
-    expect(prayDoor({ campaigns: true, ownCampaign: false, placeKept: false })).toBe("open");
-    expect(prayDoor({ campaigns: true, ownCampaign: false, placeKept: true })).toBe("open");
-    // The app's own campaign needs no answer from the server.
-    for (const campaigns of [null, false, true]) expect(prayDoor({ campaigns, ownCampaign: true, placeKept: false })).toBe("open");
+  // Until 2.1 a campaign the app ran itself opened it too; the app has none any more (his Yes of 2026-12-26).
+  it("is open where it is open for this reader, and only once the server has said so", () => {
+    expect(prayDoor({ campaigns: true, placeKept: false })).toBe("open");
+    expect(prayDoor({ campaigns: true, placeKept: true })).toBe("open");
+    for (const campaigns of [null, false]) for (const placeKept of [true, false]) expect(prayDoor({ campaigns, placeKept })).not.toBe("open");
   });
 
   it("waits, with its place kept, until the server has said", () => {
-    expect(prayDoor({ campaigns: null, ownCampaign: false, placeKept: false })).toBe("waiting");
-    expect(prayDoor({ campaigns: null, ownCampaign: false, placeKept: true })).toBe("waiting");
+    expect(prayDoor({ campaigns: null, placeKept: false })).toBe("waiting");
+    expect(prayDoor({ campaigns: null, placeKept: true })).toBe("waiting");
   });
 
   it("is not there where the answer is no: the kept place closes, and one never kept is never drawn", () => {
-    expect(prayDoor({ campaigns: false, ownCampaign: false, placeKept: true })).toBe("shut");
-    expect(prayDoor({ campaigns: false, ownCampaign: false, placeKept: false })).toBe("none");
+    expect(prayDoor({ campaigns: false, placeKept: true })).toBe("shut");
+    expect(prayDoor({ campaigns: false, placeKept: false })).toBe("none");
   });
 
   it("shows the half that was asked for only behind a door that is open or not yet known", () => {

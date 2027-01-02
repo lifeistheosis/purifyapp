@@ -13,7 +13,8 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { LAYOUT_MOVES, moveLegacyAnnotations } from "@/lib/saints/layoutMoves";
+import { carryMovedPlaces } from "@/lib/saints/carryMoves";
+import { LAYOUT_MOVES, moveLegacyAnnotations, worksLaidOutAgain } from "@/lib/saints/layoutMoves";
 
 const ROOT = path.resolve(__dirname, "..", "..", "..");
 type Work = { sections: { n: number; title?: string; paragraphs: string[] }[] };
@@ -43,13 +44,14 @@ describe("a work laid out again", () => {
       const now = new Set(w.sections.map((s) => s.n));
       for (const n of entry.oldSections) expect(now.has(n), `${key}: section ${n} exists again; retire the move first`).toBe(false);
       for (const [n, i] of entry.oldParagraphs ?? []) {
+        // Past the section's end, or a slot that stays behind empty (lib/saints/restoredPlaces.ts): no words are there.
         const s = w.sections.find((x) => x.n === n);
-        expect((s?.paragraphs.length ?? 0) <= i, `${key}: section ${n}, paragraph ${i} exists again; retire the move first`).toBe(true);
+        expect((s?.paragraphs[i] ?? "").trim(), `${key}: section ${n}, paragraph ${i} exists again; retire the move first`).toBe("");
       }
       // Every place it moves anything from is one it names.
       for (const n of [...now].slice(0, 200)) for (let i = 0; i < 60; i++) {
         const s = w.sections.find((x) => x.n === n)!;
-        if (i < s.paragraphs.length) expect(entry.move(n, i), `${key}: moves the live paragraph ${n}:${i}`).toBeNull();
+        if (s.paragraphs[i]?.trim()) expect(entry.move(n, i), `${key}: moves the live paragraph ${n}:${i}`).toBeNull();
       }
     }
   });
@@ -179,8 +181,35 @@ describe("moving a reader's marks", () => {
   it("leaves every other work and every current place alone", () => {
     store.setItem("purify:saint:augustine-of-hippo:confessions:1:2", JSON.stringify({ highlighted: true }));
     store.setItem("purify:saint:john-chrysostom:homilies-on-matthew:3:1", JSON.stringify({ highlighted: true }));
+    store.setItem("purify:saint:john-chrysostom:homilies-on-matthew:3:38", JSON.stringify({ highlighted: true }));
     expect(moveLegacyAnnotations("augustine-of-hippo", "confessions")).toBe(0);
     expect(moveLegacyAnnotations("john-chrysostom", "homilies-on-matthew")).toBe(0);
-    expect(store.map.size).toBe(2);
+    expect(store.map.size).toBe(3);
+  });
+
+  it("keeps what is there beside what comes, and leaves what it cannot read where it is", () => {
+    store.setItem(old, JSON.stringify({ highlighted: true, color: "gold", at: "2026-09-01T00:00:00.000Z" }));
+    store.setItem(now, JSON.stringify({ note: "newer", at: "2026-10-10T00:00:00.000Z" }));
+    store.setItem("purify:saint:augustine-of-hippo:confessions:3:2", "not a value");
+    expect(moveLegacyAnnotations("augustine-of-hippo", "confessions")).toBe(1);
+    expect(JSON.parse(store.getItem(now)!)).toEqual({ highlighted: true, color: "gold", note: "newer", at: "2026-10-10T00:00:00.000Z" });
+    expect(store.getItem("purify:saint:augustine-of-hippo:confessions:3:2")).toBe("not a value");
+  });
+
+  it("carries them as the app opens, before the book is, so Saved has the right words", () => {
+    // Homily 52 held two more homilies until their first pages were found: its paragraph 97 is Homily 54's fourth.
+    store.setItem("purify:saint:john-chrysostom:homilies-on-matthew:52:97", JSON.stringify({ highlighted: true, color: "blue", at: "2026-12-01T00:00:00.000Z" }));
+    // A page had been lost in the middle of this one: it is two paragraphs, and both are highlighted.
+    store.setItem("purify:saint:john-chrysostom:homilies-on-matthew:1:6", JSON.stringify({ highlighted: true, at: "2026-12-01T00:00:00.000Z" }));
+    expect(worksLaidOutAgain()).toEqual(["john-chrysostom/homilies-on-matthew"]);
+    expect(carryMovedPlaces()).toBe(2);
+    expect([...store.map.keys()].filter((k) => k.startsWith("purify:saint:")).sort()).toEqual([
+      "purify:saint:john-chrysostom:homilies-on-matthew:1:78",
+      "purify:saint:john-chrysostom:homilies-on-matthew:1:82",
+      "purify:saint:john-chrysostom:homilies-on-matthew:54:3",
+    ]);
+    const removed = JSON.parse(store.getItem("purify:sync:removed")!) as { locator: { sectionN: number; paragraphIdx: number } }[];
+    expect(removed.map((t) => `${t.locator.sectionN}:${t.locator.paragraphIdx}`).sort()).toEqual(["1:6", "52:97"]);
+    expect(carryMovedPlaces()).toBe(0);
   });
 });

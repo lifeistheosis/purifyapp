@@ -57,11 +57,11 @@ export function CampaignReportSheet({
       setWords("");
       onDone(t("campaigns.report.sent"));
     } else {
-      setError(res.status === 401 ? t("campaigns.report.signIn") : t("community.reportFailed"));
+      setError(res.status === 401 ? t("prayNew.reportSignIn") : t("community.reportFailed"));
     }
   }
 
-  const title = t(pictureId ? "campaigns.report.pictureTitle" : "campaigns.report.title");
+  const title = t(pictureId ? "campaigns.report.pictureTitle" : "prayNew.report");
   const options: { id: ReportReason | PictureReportReason; label: string }[] = pictureId
     ? PICTURE_REPORT_REASONS.map((r) => ({ id: r, label: t(PICTURE_REPORT_REASON_LABEL[r]) }))
     : REPORT_REASONS.map((r) => ({ id: r, label: t(REPORT_REASON_LABEL[r]) }));
@@ -69,41 +69,42 @@ export function CampaignReportSheet({
   const ticked = options.some((o) => o.id === reason) ? reason : null;
 
   return (
-    <Sheet open={open} onClose={onClose} title={title} desktop openFull keyboard>
-      <div className="pb-1 pt-1">
-        <p id="campaign-report-reason" className="sr-only">
-          {title}
-        </p>
-        <TickLines value={ticked} options={options} onChange={setReason} labelledBy="campaign-report-reason" />
-        <label htmlFor="campaign-report-words" className="mt-5 block font-sans text-detail font-semibold text-ink">
-          {t("campaigns.report.words")}{" "}
-          <span className="font-normal text-quiet">({t("common.optional")})</span>
-        </label>
-        <textarea
-          dir="auto"
-          id="campaign-report-words"
-          value={words}
-          onChange={(e) => setWords(e.target.value)}
-          rows={2}
-          maxLength={500}
-          className="mt-2 block min-h-11 w-full resize-none rounded-[12px] bg-fill px-3 py-2.5 font-sans text-body leading-[24px] text-ink field-sizing-content focus:outline-none"
-        />
-        {error ? (
-          <p role="alert" className="mt-3 font-sans text-detail text-red">
-            {error}
-          </p>
-        ) : null}
-        <div className="mt-5">
-          <button
-            type="button"
-            onClick={() => void send()}
-            disabled={!ticked || busy}
-            className="ui-quiet ui-on"
-          >
-            {busy ? t("community.replySending") : t("shop.send")}
+    <Sheet
+      open={open}
+      onClose={onClose}
+      title={title}
+      desktop
+      openFull
+      keyboard
+      foot={
+        <div className="px-5 pb-5 pt-3">
+          {error ? (
+            <p role="alert" className="ui-line mb-3 !text-red">
+              {error}
+            </p>
+          ) : null}
+          <button type="button" onClick={() => void send()} disabled={!ticked || busy} aria-busy={busy} data-report-send="" className="ui-full w-full">
+            {t("shop.send")}
           </button>
         </div>
-      </div>
+      }
+    >
+      <p id="campaign-report-reason" className="sr-only">
+        {title}
+      </p>
+      <TickLines value={ticked} options={options} onChange={setReason} labelledBy="campaign-report-reason" />
+      <label htmlFor="campaign-report-words" className="ui-line mb-2 mt-5 block">
+        {t("campaigns.report.words")} ({t("common.optional")})
+      </label>
+      <textarea
+        dir="auto"
+        id="campaign-report-words"
+        value={words}
+        onChange={(e) => setWords(e.target.value)}
+        rows={2}
+        maxLength={500}
+        className="ui-field field-sizing-content resize-none leading-[1.45]"
+      />
     </Sheet>
   );
 }

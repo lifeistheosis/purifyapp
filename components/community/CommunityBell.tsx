@@ -25,14 +25,7 @@ import { haptic } from "@/lib/ui/motion";
  * On a phone's browser no tab bar keeps the inbox fresh, so the bell asks
  * once when the page opens, where the store has never been filled.
  */
-export function CommunityBell({
-  onOpen,
-  onPicture,
-}: {
-  onOpen: (n: CommunityNotification) => void;
-  /** Over Pray together's picture, where an icon button has a ground of its own. */
-  onPicture: boolean;
-}) {
+export function CommunityBell({ onOpen }: { onOpen: (n: CommunityNotification) => void }) {
   const { t } = useTranslate();
   const inbox = useInbox();
   const [open, setOpen] = useState(false);
@@ -55,7 +48,6 @@ export function CommunityBell({
         aria-haspopup="dialog"
         aria-expanded={open}
         data-community-bell=""
-        data-over={onPicture ? "" : undefined}
         className="ui-icon tap-press -me-2.5 shrink-0"
       >
         <Bell size={22} filled={lit} />

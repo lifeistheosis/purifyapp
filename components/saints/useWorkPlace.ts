@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 
 import { hashFor } from "@/lib/nav/addressOpening";
+import { onPartStep, stepTo, steppedThrough } from "@/lib/nav/partStep";
 import { arrivalPlace, clearPosition, loadPosition, placeOfHash, savePosition, type WorkPlace } from "@/lib/reader/position";
 import { addressOf } from "@/lib/reading/chapterLines";
 import { keepWordsOnPage } from "@/lib/reading/lastWords";
@@ -12,10 +13,12 @@ import { takeQuoteLanding } from "@/lib/reading/quoteFocus";
 import { turnLeaf } from "@/lib/reading/turnLeaf";
 import type { SectionHead } from "@/lib/saints/parts";
 import { PLACE_ROWS, elementOfPlace, paragraphAtReadingPlace, shareOfSection } from "@/lib/saints/paragraphInView";
+import { addressNow } from "@/lib/saints/restoredPlaces";
 import { sectionNow } from "@/lib/saints/workNow";
 import { arrive, awaitArrival, isMovingInPage, movePage, movePageUntil } from "@/lib/ui/inPageMove";
 import { inputSince, watchInput } from "@/lib/ui/lastInput";
-import { untilSettled } from "@/lib/ui/routeMotion";
+import { returnToPart, type Row } from "@/lib/ui/returnPlace";
+import { answersReturn, arrived, untilSettled } from "@/lib/ui/routeMotion";
 import { watchOwnScroll } from "@/lib/ui/ownScroll";
 import { showControls } from "@/lib/ui/scrollAway";
 import { KEPT_AT, LIT_AT, beyondGlide, goToReadingPlace, placeIn, visibleBand } from "@/lib/ui/readingPlace";
@@ -41,11 +44,6 @@ export const PLACE_HASH = /^#(?:s\d+|p-\d+-\d+|at-\d+(?:\.\d+)*)$/;
 const lastAddress = new Map<string, string>();
 const opening = new Map<string, string>();
 
-function subscribeHash(cb: () => void): () => void {
-  window.addEventListener("hashchange", cb);
-  return () => window.removeEventListener("hashchange", cb);
-}
-
 /**
  * The place asked for, read from the address of the page at `pathname`
  * (lib/nav/addressOpening.ts): while the page is rendered before the router
@@ -54,7 +52,8 @@ function subscribeHash(cb: () => void): () => void {
  */
 export function targetNow(owner: string, slug: string, pathname: string): string {
   const key = `${owner}/${slug}`;
-  const hash = hashFor(pathname);
+  // An old link to a paragraph that stands on another number now opens it there (lib/saints/restoredPlaces.ts).
+  const hash = addressNow(key, hashFor(pathname));
   if (PLACE_HASH.test(hash)) {
     lastAddress.set(key, hash);
     return hash;
@@ -71,7 +70,8 @@ export function targetNow(owner: string, slug: string, pathname: string): string
 /** The place the page is asked for: an address ("#s12"), the kept place ("kept:12:3"), or "first". */
 export function useChapterTarget(owner: string, slug: string): string {
   const pathname = usePathname() ?? "";
-  const target = useSyncExternalStore(subscribeHash, () => targetNow(owner, slug, pathname), () => "first");
+  const steps = useCallback((cb: () => void) => onPartStep(pathname, cb), [pathname]);
+  const target = useSyncExternalStore(steps, () => targetNow(owner, slug, pathname), () => "first");
   const key = `${owner}/${slug}`;
   // The text opened on, read afresh the next time it opens.
   useEffect(
@@ -135,8 +135,9 @@ export function openingNow(owner: string, slug: string, first: number, pathname:
  */
 export function useOpening(owner: string, slug: string, first: number): Opening {
   const pathname = usePathname() ?? "";
+  const steps = useCallback((cb: () => void) => onPartStep(pathname, cb), [pathname]);
   const stands = useSyncExternalStore<Opening>(
-    subscribeHash,
+    steps,
     () => openingNow(owner, slug, first, pathname),
     () => "front",
   );
@@ -151,13 +152,14 @@ export function useOpening(owner: string, slug: string, first: number): Opening 
     },
     [key],
   );
-  // A chapter asked for before the text has come (the apps): its outline is what the step arrives at, at its top.
+  // A chapter asked for before the text has come (the apps): its outline is what the step arrives at, at its top; and Back
+  // from there, the book's own page where the reader left it.
   const was = useRef(stands);
   useLayoutEffect(() => {
     const turned = was.current !== stands;
     was.current = stands;
     if (!turned || document.querySelector("[data-work-reader]")) return;
-    window.scrollTo({ top: 0, behavior: "instant" });
+    if (!steppedThrough() || !returnToPart()) window.scrollTo({ top: 0, behavior: "instant" });
     arrive(CHAPTER_ARRIVED);
   }, [stands]);
   return stands;
@@ -208,14 +210,22 @@ export function useGoToChapter(): GoToChapter {
     const hash = addressOf(n, i);
     // The chapter on the screen: nothing to turn (a hash set again changes nothing).
     if (window.location.hash === hash) return;
-    const step = () => {
-      window.location.hash = hash;
-    };
+    const step = () => stepTo(hash, rowSeen);
     const ready = awaitArrival(CHAPTER_ARRIVED);
     if (across) movePageUntil(step, ready);
     else turnLeaf(n < (sectionNow() ?? n) ? "back" : "on", step, ready);
   }, []);
 }
+
+/** What the reader is at, as the way back finds it again (lib/ui/returnPlace.ts): the paragraph over the reading line. */
+function rowSeen(): Row | null {
+  const place = paragraphAtReadingPlace();
+  const el = place && elementOfPlace(place);
+  return el ? { selector: `[data-place="${place.sectionN}:${place.paragraph}"]`, top: el.getBoundingClientRect().top } : null;
+}
+
+/** How long after a step back the page stands where it is going to: what is seen then is the reader's place. */
+const BACK_MS = 700;
 
 /** The room over a chapter's name that stands inside a part, under what floats at the top. */
 const OVER_A_CHAPTER = 20;
@@ -250,6 +260,12 @@ function bringTo(el: HTMLElement, { smooth, chapter = false }: { smooth: boolean
  * they are (lib/ui/lastInput.ts): in the apps the text lands a moment after
  * the page opens. A landing that moves the page waits until the page has
  * arrived (1.9): the book opens on its cover, and then goes to the place.
+ *
+ * A step back is no landing (2.1). The reader comes back to what they left, a
+ * canon in the contents or the foot of the chapter before, where it stood
+ * under their finger (lib/nav/partStep.ts, lib/ui/returnPlace.ts), and what
+ * they see there is the place that is kept. Until then Back from a second
+ * chapter stood at the top of the first.
  */
 export function useLanding(
   owner: string,
@@ -268,12 +284,22 @@ export function useLanding(
   const landed = useRef<string | null>(null);
   /** The target a step brought in, under its picture: nothing in it has to be pointed at after. */
   const stepped = useRef<string | null>(null);
+  /** The target a step back brought in: the reader is where they were, and is not landed. */
+  const cameBack = useRef<string | null>(null);
   useLayoutEffect(() => {
     const was = landed.current;
     landed.current = target;
     stepped.current = isMovingInPage() ? target : null;
+    const back = was !== null && was !== target && steppedThrough();
+    cameBack.current = back ? target : null;
     if (was === null || was === target) return;
-    if (PLACE_HASH.test(target)) {
+    if (back) {
+      returnToPart();
+      // The chapter comes back as it was, whole: its words do not come in a second time.
+      for (const words of document.querySelectorAll(".page-open-after")) for (const a of words.getAnimations()) a.finish();
+      // And the app's own Back may let go of the picture it holds (lib/ui/routeMotion.ts, returnBy).
+      arrived();
+    } else if (PLACE_HASH.test(target)) {
       const saved = loadPosition(owner, slug);
       const place = arrivalPlace(saved ? { sectionN: saved.sectionN, paragraph: saved.paragraph } : null, { sectionN: at.n, paragraph: target.startsWith("#s") ? null : at.paragraph });
       const top = !place || place.paragraph <= 0;
@@ -290,11 +316,22 @@ export function useLanding(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target, owner, slug]);
 
+  // Back inside the book is pictured as Back anywhere is: the picture of the chapter being left is held until the one behind it
+  // is drawn, which the layout effect above says.
+  useEffect(() => answersReturn(), []);
+
   // When the text opened: once for a text, and not anew at each step in it. A step back brings the browser's own place
   // with it, and a reader who has touched the page is left there; asked anew, nobody had touched it since, and Back from
   // the next chapter stood at the top (a council's document, and a Father's work on the website; 2026-12-28).
   const since = useRef<{ text: string; at: number } | null>(null);
   useEffect(() => {
+    if (cameBack.current === target) {
+      const seen = setTimeout(() => {
+        const place = overTheText() ? null : paragraphAtReadingPlace();
+        if (place && !place.past) savePosition(owner, slug, place.sectionN, place.paragraph);
+      }, BACK_MS);
+      return () => clearTimeout(seen);
+    }
     const text = `${owner}/${slug}`;
     if (since.current?.text !== text) since.current = { text, at: openedAt ?? performance.now() };
     const opened = since.current.at;

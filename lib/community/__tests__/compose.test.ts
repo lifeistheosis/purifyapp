@@ -22,7 +22,6 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { COMMUNITY_PICTURE } from "@/components/community/CommunityHead";
 import { COMPOSE_OUT_MS } from "@/components/community/ComposePage";
 import {
   COMPOSE_KIND_KEYS,
@@ -97,7 +96,7 @@ describe("the four ways in", () => {
     expect(opened).toEqual({ kind: "discussion", chapter: null });
     expect(composeKinds(false)).toEqual(["discussion", "question", "share"]);
     expect(composeHead("discussion", { inGroup: false, chapter: null })).toEqual({
-      picture: COMMUNITY_PICTURE,
+      picture: "/discover/tiles/chat.webp",
       fallback: null,
       position: "50% 30%",
       titleKey: "community.composeTitle",
@@ -259,10 +258,9 @@ describe("the page", () => {
     expect(page).toMatch(/ref=\{stripRef\}\s+aria-hidden/);
   });
 
-  it("wears Community's own head: the kind's picture fading in under its shade", () => {
+  it("wears a head of its own: the kind's picture fading in under its shade", () => {
     expect(page).toContain('<span key={head.picture} className="community-head-img absolute inset-0">');
     expect(page).toContain('<span className="community-head-shade absolute inset-0" />');
-    expect(COMPOSE_PICTURES.discussion).toBe(COMMUNITY_PICTURE);
     // No new pictures: each is in the apps already.
     for (const src of Object.values(COMPOSE_PICTURES)) expect(fs.existsSync(path.join(ROOT, "public", src)), src).toBe(true);
   });

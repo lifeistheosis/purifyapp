@@ -98,7 +98,7 @@ export function CampaignPrayerSteps({
             // A psalm read from the Bible's file has no place in the prayer
             // book to be saved under: it is kept from the Bible, where it lives.
             bookmarkable={psalm.ref.rule !== "psalter"}
-            note={setIn(t("campaigns.inPrayersLine"), { title: campaign.title, date: dayText(campaign.until, locale) })}
+            note={setIn(t("prayNew.inPrayersFor"), { name: campaign.name, date: dayText(campaign.until, locale) })}
             contentLang={contentLang}
           />
         );

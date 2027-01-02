@@ -60,7 +60,7 @@ function Entry({ term, lit }: { term: DictionaryTerm; lit: boolean }) {
         // word of 2026-11-10, CLAUDE.md), and a link in a sentence is a whole
         // target as it stands (WCAG 2.5.5; checkMock's own exception).
         <p className="mt-3 max-w-[62ch] font-sans text-detail leading-[1.7] text-quiet">
-          <span className="me-1.5">{t("saints.see")}</span>
+          <span className="me-1.5">{t("readOn.see")}</span>
           {term.see.map((link, i) => (
             <Fragment key={link.href}>
               {i > 0 ? (
@@ -105,7 +105,7 @@ export function Dictionary() {
           <p className="font-sans text-caption font-semibold text-quiet">
             {t("dictionary.eyebrow")}
           </p>
-          <h1 className="mt-3 text-display-sm leading-[1.08] text-ink md:text-display">
+          <h1 id="dictionary-title" className="mt-3 text-display-sm leading-[1.08] text-ink md:text-display">
             {t("dictionary.title")}
           </h1>
           <p className="mt-5 max-w-[60ch] font-serif text-body leading-[1.75] text-ink">{t("dictionary.intro")}</p>

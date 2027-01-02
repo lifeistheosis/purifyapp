@@ -28,7 +28,11 @@ import en from "@/lib/i18n/messages/en.json";
 import { CAMPAIGNS_FREE_KEY, FREE_KEYS } from "@/lib/premium/planWords";
 import { CURRENT_VERSION } from "@/lib/whatsNew/version";
 
+import { waitingParts } from "../../../scripts/lib/waiting-words.mjs";
+
 const read = (path: string) => readFileSync(join(process.cwd(), path), "utf8");
+/** Every file of the screens that a reader is shown campaigns on. */
+const SCREENS = ["components/campaigns", "components/community/pray"].flatMap((dir) => readdirSync(join(process.cwd(), dir)).filter((f) => /\.tsx?$/.test(f)).map((f) => `${dir}/${f}`));
 const words = en as Record<string, string>;
 const PICTURE = /picture|photo|image/i;
 
@@ -54,11 +58,9 @@ describe("pictures are off everywhere in 1.9", () => {
     expect(read("app/api/campaigns/image/route.ts")).toMatch(/async function handlePOST\(req: Request\) \{\s*if \(!julyCampaignRoutes\(\)\) \{\s*return NextResponse\.json\(\{ error: "Not found\." \}, \{ status: 404 \}\);/);
   });
 
-  it("the screens draw nothing of pictures, and ask for none, unless the server says the part is on", () => {
-    const page = read("components/campaigns/CampaignPage.tsx");
-    expect(page).toContain('const picturesOn = useCampaignPart("pictures") && campaign.days !== null;');
-    expect(page).toContain("useCampaignPictures(campaign.id, picturesOn);");
-    expect(page).toContain("{picturesOn ? <CampaignPictures");
+  it("the screens draw nothing of pictures, and ask for none", () => {
+    // Since 2.1 a request stands under its icon alone (his Yes of 2026-12-26): what drew its pictures is mounted by no screen.
+    expect(SCREENS.filter((file) => !file.endsWith("/CampaignPictures.tsx") && /<CampaignPictures\b|useCampaignPictures\(/.test(read(file)))).toEqual([]);
     // The rule about pictures stands among the rules only while pictures are on.
     const rules = read("components/campaigns/CampaignRules.tsx");
     expect(rules).toContain('const pictures = useCampaignPart("pictures");');
@@ -73,55 +75,48 @@ describe("no line a reader is shown in 1.9 speaks of a campaign's picture", () =
   const OWN = [/^campaigns\.pictures?[A-Z]?/, /^campaigns\.err\.picture/, /^campaigns\.report\.picture/, /^campaigns\.rules\.pictures$/, /^campaigns\.takeDownConfirm$/];
 
   it("every campaign line that names a picture is one of the pictures' own", () => {
-    const naming = Object.keys(words).filter((k) => k.startsWith("campaigns.") && PICTURE.test(words[k]));
+    const naming = Object.keys(words).filter((k) => /^(?:campaigns|prayNew)\./.test(k) && PICTURE.test(words[k]));
     const stray = naming.filter((k) => !OWN.some((own) => own.test(k)));
     expect(stray).toEqual([]);
     // And the pictures' own lines are in the pictures' own files: no other campaign screen says one.
-    for (const file of readdirSync(join(process.cwd(), "components/campaigns")).filter((f) => f.endsWith(".tsx"))) {
-      if (["CampaignPictures.tsx", "CampaignRules.tsx", "CampaignReportSheet.tsx", "CampaignModeration.tsx", "CampaignPage.tsx"].includes(file)) continue;
-      const source = read(`components/campaigns/${file}`);
+    for (const file of SCREENS) {
+      if (["CampaignPictures.tsx", "CampaignRules.tsx", "CampaignReportSheet.tsx", "CampaignModeration.tsx"].some((own) => file.endsWith(`/${own}`))) continue;
+      const source = read(file);
       for (const key of naming) expect(source, `${file} says ${key}`).not.toContain(`"${key}"`);
     }
   });
 
   // Before 2026-11-11 July's line was said to every creator: "The picture is deleted with it".
-  it("taking a campaign down: with no picture, its creator is asked in words that name none", () => {
-    const page = read("components/campaigns/CampaignPage.tsx");
-    expect(page).toContain('description={hasPictures ? t("campaigns.takeDownConfirm") : t("campaigns.takeDownConfirmPlain")}');
-    expect(page).toContain('const hasPictures = pictures?.state === "ok" && pictures.pictures.pictures.length > 0;');
-    // July's line is said nowhere else.
-    expect(page.match(/"campaigns\.takeDownConfirm"/g)).toHaveLength(1);
-    expect(words["campaigns.takeDownConfirmPlain"]).toBe("Take this campaign down for good? The people praying will no longer see it. This cannot be undone.");
-    expect(words["campaigns.takeDownConfirmPlain"]).not.toMatch(PICTURE);
-    expect(words["campaigns.takeDownConfirm"]).toMatch(PICTURE);
+  it("taking a request down: whoever asked is asked in words that name none", () => {
+    const page = read("components/community/pray/PrayerPage.tsx");
+    const asked = page.slice(page.indexOf('open={confirm === "takeDown"}'));
+    expect(asked.slice(0, asked.indexOf("/>"))).toContain('description={t("prayNew.takeDownNote")}');
+    expect(words["prayNew.takeDownNote"]).toBe("It is deleted for good, and those who pray for it no longer see it.");
+    for (const key of ["prayNew.takeDown", "prayNew.takeDownNote"]) expect(words[key], key).not.toMatch(PICTURE);
+    // July's line is said by no screen: a request has no picture any more.
+    expect(SCREENS.filter((file) => read(file).includes("campaigns.takeDownConfirm"))).toEqual([]);
   });
 
-  it("the plain line is in every language the app has: July's own sentence, without its picture", () => {
+  it("that line is in every language the app has, once its words have come", () => {
     const dir = join(process.cwd(), "lib/i18n/messages");
     const catalogs = readdirSync(dir).filter((f) => f.endsWith(".json"));
     expect(catalogs).toHaveLength(21);
-    for (const file of catalogs) {
-      const m = JSON.parse(readFileSync(join(dir, file), "utf8")) as Record<string, string>;
-      const plain = m["campaigns.takeDownConfirmPlain"];
-      const july = m["campaigns.takeDownConfirm"];
-      expect(plain, file).toBeTruthy();
-      expect(plain.length, file).toBeLessThan(july.length);
-      // It opens and closes as July's does: the question, and that it cannot be undone.
-      const sentences = (s: string) => s.split(/(?<=[.?؟۔।;])\s+/);
-      expect(sentences(plain)[0], file).toBe(sentences(july)[0]);
-      expect(sentences(plain).at(-1), file).toBe(sentences(july).at(-1));
-      if (file !== "en.json") expect(plain, file).not.toBe(words["campaigns.takeDownConfirmPlain"]);
+    if (waitingParts().includes("prayNew")) return;
+    for (const file of catalogs.filter((f) => f !== "en.json")) {
+      const note = (JSON.parse(readFileSync(join(dir, file), "utf8")) as Record<string, string>)["prayNew.takeDownNote"];
+      expect(note, file).toBeTruthy();
+      expect(note, file).not.toBe(words["prayNew.takeDownNote"]);
     }
   });
 });
 
 describe("the free plan's line and the Discover row read true with campaigns open and no pictures", () => {
-  it("each names prayer campaigns and nothing else, and stands only where campaigns are open to every reader", () => {
+  it("each names praying together and nothing else, and stands only where that is open to every reader", () => {
     expect(words[CAMPAIGNS_FREE_KEY]).toBe("Prayer Campaigns, prayed together");
-    expect(words["nav.discoverMenu.campaigns"]).toBe("Prayer Campaigns");
+    expect(words["community.prayTogether"]).toBe("Pray together");
     expect((FREE_KEYS as readonly string[]).includes(CAMPAIGNS_FREE_KEY)).toBe(true);
     expect(read("lib/premium/planWords.ts")).toContain("return FREE_KEYS.filter((k) => k !== CAMPAIGNS_FREE_KEY || campaignsEnabled());");
-    expect(read("components/nav/DiscoverDropdown.tsx")).toContain('...(campaignsEnabled() ? [{ key: "campaigns", href: "/campaigns" }] : []),');
+    expect(read("components/nav/DiscoverDropdown.tsx")).toContain('...(campaignsEnabled() ? [{ key: "campaigns", href: "/campaigns", label: "community.prayTogether" }] : []),');
     const plans = read("lib/premium/plans.ts");
     expect(plans).toContain('en: "Prayer Campaigns, prayed together",');
     expect(plans).toContain('de: "Gebetsaktionen, gemeinsam gebetet",');

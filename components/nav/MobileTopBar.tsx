@@ -95,6 +95,7 @@ export function MobileTopBar({
   searchPlace,
   beforeSearch,
   ownSearch = false,
+  searchLate = false,
   brand = false,
 }: {
   title?: string;
@@ -138,6 +139,11 @@ export function MobileTopBar({
   plates?: boolean;
   /** The place the bar's search opens turned to (lib/search/open.ts). */
   searchPlace?: string;
+  /**
+   * With `searchPlace` and `revealTitleOn`: the page has a field of its own under its heading, and the bar's search comes
+   * once that heading has gone up, with the title: one search on a screen, wherever on a long page the reader is.
+   */
+  searchLate?: boolean;
   /** A button that comes and goes, before search; it keeps its own place while hidden. Not drawn with `plates`. */
   beforeSearch?: React.ReactNode;
   /**
@@ -376,6 +382,7 @@ export function MobileTopBar({
             aria-label={t("search.open")}
             title={t("search.open")}
             data-search-opener=""
+            data-search-late={searchLate ? "" : undefined}
             data-search-place={searchPlace}
             className="h-11 w-11 inline-flex shrink-0 items-center justify-center rounded-pill text-quiet transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2"
           >

@@ -177,26 +177,36 @@ describe("who is told", () => {
 });
 
 describe("where it is shown", () => {
-  it("always: at the foot of the rules page and of the start screen", () => {
-    expect(source("components/campaigns/CampaignRules.tsx")).toMatch(/<SafetyLine className="[^"]*" \/>/);
-    expect(source("components/campaigns/StartCampaign.tsx")).toMatch(/<SafetyLine className="[^"]*" \/>/);
-    // Neither of those says "a moderator will read your words first": nothing was written yet.
-    expect(source("components/campaigns/CampaignRules.tsx")).not.toMatch(/<SafetyLine first/);
-    expect(source("components/campaigns/StartCampaign.tsx")).not.toMatch(/<SafetyLine first/);
+  it("always: at the foot of the rules and of the page where prayers are asked for", () => {
+    for (const file of ["components/campaigns/CampaignRules.tsx", "components/community/pray/AskPage.tsx"]) {
+      expect(source(file), file).toMatch(/<SafetyLine className="[^"]*" \/>/);
+      // Neither of those says "a moderator will read your words first": nothing was written yet.
+      expect(source(file), file).not.toMatch(/<SafetyLine first/);
+    }
   });
 
-  it("at once, to the writer alone: on their waiting campaign, and under the field they wrote in", () => {
-    const page = source("components/campaigns/CampaignPage.tsx");
-    expect(page).toContain('{campaign.status === "held" && campaign.safety ? <SafetyLine first className="mb-6" /> : null}');
+  it("at once, to the writer alone: on the page of their own that waits, and under the field they wrote in", () => {
+    const page = source("components/community/pray/PrayerPage.tsx");
+    expect(page).toContain('const held = campaign.status === "held";');
+    expect(page).toMatch(/\{held && campaign\.safety \? <SafetyLine first [^\n]*\/> : null\}/);
+    // An update or a comment: no screen has the field since 2.1 (his Yes of 2026-12-26), and the part keeps its guard.
     const notes = source("components/campaigns/CampaignNotes.tsx");
     expect(notes).toContain("setSafety(res.safety);");
     expect(notes).toContain("{safety && !failed ? <SafetyLine first");
     // It is cleared before the next thing is sent, so it never stands over other words.
     expect(notes).toContain("setSafety(false);");
-    // No list, no card and no row ever draws it: those are what other readers see.
-    for (const file of ["CampaignRow.tsx", "CampaignBoard.tsx", "PrayTogetherCampaigns.tsx", "MyCampaigns.tsx", "CampaignModeration.tsx"]) {
-      expect(source(`components/campaigns/${file}`), file).not.toMatch(/SafetyLine|\.safety\b/);
+    // No list and no row ever draws it, or is told of it: those are what other readers see.
+    for (const file of [
+      "components/community/pray/PrayBoard.tsx",
+      "components/community/pray/useBoard.ts",
+      "components/community/pray/PersonRow.tsx",
+      "lib/campaigns/boardList.ts",
+      "components/campaigns/ProfileCampaigns.tsx",
+      "components/campaigns/CampaignModeration.tsx",
+      "components/community/PostCampaignCard.tsx",
+      "components/community/PostCampaignPick.tsx",
+    ]) {
+      expect(source(file), file).not.toMatch(/SafetyLine|\.safety\b/);
     }
-    expect(source("components/community/CampaignCard.tsx")).not.toMatch(/SafetyLine|\.safety\b/);
   });
 });

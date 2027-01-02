@@ -124,13 +124,13 @@ describe("Community reads the same mark", () => {
 
   it("unmarked, with nothing kept, the place is held while it asks (Updates 77's direct open, which the mark now prevents where it can)", () => {
     expect(campaignsAnswerForSwitchNow()).toBeNull();
-    expect(prayDoor({ campaigns: campaignsAnswerForSwitchNow(), ownCampaign: false, placeKept: false })).toBe("waiting");
+    expect(prayDoor({ campaigns: campaignsAnswerForSwitchNow(), placeKept: false })).toBe("waiting");
   });
 
   it("marked, the door is none from the first frame: no place, so nothing closes under the page", () => {
     mark = "none";
     expect(campaignsAnswerForSwitchNow()).toBe(false);
-    expect(prayDoor({ campaigns: campaignsAnswerForSwitchNow(), ownCampaign: false, placeKept: false })).toBe("none");
+    expect(prayDoor({ campaigns: campaignsAnswerForSwitchNow(), placeKept: false })).toBe("none");
   });
 
   it("the server's live yes still opens the door over the mark", async () => {

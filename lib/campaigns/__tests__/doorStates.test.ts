@@ -264,7 +264,7 @@ describe("the page that stands at a campaign's address", () => {
   it("not open: says so, with a way on to Community", () => {
     const html = draw(false);
     expect(html).toContain('data-campaigns-closed="closed"');
-    expect(html).toContain(">Prayer campaigns are not open yet.</h1>");
+    expect(html).toContain(">Pray together is not open yet.</h1>");
     expect(html).toMatch(/<a [^>]*href="\/community"[^>]*>Community<\/a>/);
     expect(html).not.toContain("<button");
   });
@@ -272,7 +272,7 @@ describe("the page that stands at a campaign's address", () => {
   it("not reached: says that, in the board's own words, with Try again", () => {
     const html = draw(true);
     expect(html).toContain('data-campaigns-closed="unreached"');
-    expect(html).toMatch(/<h1 role="alert"[^>]*>We could not load the campaigns just now\.<\/h1>/);
+    expect(html).toMatch(/<h1 role="alert"[^>]*>We could not load the prayers just now\.<\/h1>/);
     expect(html).toMatch(/<button type="button"[^>]*>Try again<\/button>/);
     expect(html).not.toContain("not open yet");
     // And the tap asks the server again, by the one function for it (counted first, so with no signal the line
@@ -286,7 +286,7 @@ describe("the page that stands at a campaign's address", () => {
     for (const html of [draw(false), draw(true)]) {
       expect(html).not.toMatch(/404|not in our index|may not be built|link may be wrong/i);
       // Nothing of campaigns is drawn in their place.
-      expect(html).not.toMatch(/data-campaign-board|data-campaign-row/);
+      expect(html).not.toMatch(/data-pray-board|data-person/);
     }
   });
 
@@ -307,12 +307,12 @@ describe("the page that stands at a campaign's address", () => {
     expect(gate).not.toContain("min-h-[60vh]");
   });
 
-  it("has its one new line in the catalog, with no em dash", () => {
+  it("has its lines in the catalog, with no em dash", () => {
     const words = en as Record<string, string>;
-    expect(words["campaigns.notOpen"]).toBe("Prayer campaigns are not open yet.");
-    expect(words["campaigns.notOpen"]).not.toMatch(/[\u2013\u2014]/);
-    // The other three it uses were there already.
-    expect(words["campaigns.loadFailed"]).toBe("We could not load the campaigns just now.");
+    expect(words["prayNew.notOpen"]).toBe("Pray together is not open yet.");
+    expect(words["prayNew.failed"]).toBe("We could not load the prayers just now.");
+    for (const key of ["prayNew.notOpen", "prayNew.failed"]) expect(words[key], key).not.toMatch(/[\u2013\u2014]/);
+    // The other two it uses were there already.
     expect(words["community.tryAgain"]).toBe("Try again");
     expect(words["nav.community"]).toBe("Community");
   });
