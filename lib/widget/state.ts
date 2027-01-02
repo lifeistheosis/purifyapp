@@ -5,14 +5,16 @@ import { prayerFor } from "@/lib/prayers/hourPrayer";
 import type { MyRule } from "@/lib/prayers/myRule";
 import { HOUR_RULES, type HourRuleId } from "@/lib/prayers/ruleForHour";
 import { keyOf, type DayKey } from "@/lib/rhythm/dayKey";
-import { saintPictureCredit } from "@/lib/credits/saintPictures";
-import { ICONS_URL_PREFIX, iconRightsFor } from "@/lib/saints/iconRights";
 import type { SaintBrief } from "@/lib/saints/brief";
+import roles from "@/lib/looks/roles.json";
 import type { StripDay } from "@/lib/streak/compute";
+import { FLAMES } from "@/lib/streak/flames";
+import { tierLevel } from "@/lib/streak/tiers";
 import type { StreakView } from "@/lib/streak/useStreak";
 
 import type { WidgetEntries } from "./bridge";
 import type { WidgetLabels } from "./labels";
+import { saintIcon } from "./pictures";
 import { rememberEntry, type RememberEntry } from "./remember";
 
 // Remember the verse's faces, worked out where the rest of the widget state
@@ -84,7 +86,28 @@ export function streakEntry(view: StreakFacts | null | undefined, today: DayKey)
   const week = view.strip.slice(-7).map(kept);
   while (week.length < 7) week.unshift(false);
   const count = Number.isFinite(view.current) && view.current > 0 ? Math.floor(view.current) : 0;
-  return JSON.stringify({ count, keptToday: view.keptToday === true, week, on: today });
+  // The flame as the app draws it at this count (components/streak/StreakFlame.tsx), so the widget's is the reader's own.
+  return JSON.stringify({ count, keptToday: view.keptToday === true, week, on: today, flame: FLAMES[tierLevel(count)] });
+}
+
+// ── The look ────────────────────────────────────────────────────────────────
+
+type Roles = (typeof roles)["default"];
+
+/** The looks whose sheets stand on the page and not on the card (docs/plans/update-notes/system/system.md, "Sheet"). */
+const PAGE_GROUND: ReadonlySet<string> = new Set(["default", "black", "candlelight"]);
+
+/**
+ * The look the reader wears, as the colors a widget draws with: each of
+ * lib/looks/roles.json by its one job, and what a widget stands on, which is
+ * what a sheet stands on. `worn` is the root's data-reading-mode; a name this
+ * build has no colors for is Dark, as on the screen.
+ */
+export function lookEntry(worn: string | null | undefined): string {
+  const all = roles as Record<string, Roles>;
+  const id = worn && Object.hasOwn(all, worn) ? worn : "default";
+  const { family, page, card, fill, line, ink, quiet, accent, on, red, green } = all[id];
+  return JSON.stringify({ family, ground: PAGE_GROUND.has(id) ? "page" : "card", page, card, fill, line, ink, quiet, accent, on, red, green });
 }
 
 // ── The prayers ─────────────────────────────────────────────────────────────
@@ -164,19 +187,6 @@ export type PatronFacts = {
 const SAINTS = profiledSaints as SaintBrief[];
 
 /**
- * The icon a widget may draw: only a file whose rights are settled in
- * lib/saints/iconRights.ts, as the path the app's bundle carries it at
- * (Android reads its assets from public/). Otherwise null, and the widget
- * draws the saint's name alone. Never a picture whose licence asks that its
- * maker be named (lib/credits/saintPictures.ts): a widget opens nothing and
- * has no room to name them (the arbiter, 2026-11-11).
- */
-function iconOf(iconUrl: string | undefined): string | null {
-  if (!iconUrl?.startsWith(ICONS_URL_PREFIX) || !iconRightsFor(iconUrl) || saintPictureCredit(iconUrl)) return null;
-  return `public${iconUrl}`;
-}
-
-/**
  * The patron as a widget shows it: the saint in brief
  * (data/calendar/profiled-saints.json) and the next name day, on the
  * reader's calendar, worked out the way the Discord status works it out
@@ -204,7 +214,7 @@ export function patronFacts(answer: PatronAnswer, today: DayKey, style: unknown)
     nameDay,
     nameDayAfter: nameDay ? from(keyOf(new Date(noonOf(nameDay).getTime() + DAY_MS))) : null,
     daysToNameDay: nameDay ? Math.round((noonOf(nameDay).getTime() - noonOf(today).getTime()) / DAY_MS) : null,
-    icon: iconOf(saint.iconUrl),
+    icon: saintIcon(saint.iconUrl),
   };
 }
 
@@ -249,6 +259,8 @@ export type WidgetState = {
   /** The Pascha the reader keeps (lib/calendar/churchChoice.ts, readPaschaReckoning); the Orthodox when absent. */
   pascha?: unknown;
   labels: WidgetLabels | null;
+  /** The root's data-reading-mode: the look on the screen. Undefined leaves the phone's as it is. */
+  look?: string | null;
   streak: StreakFacts | null;
   prayed: PrayedDates;
   /** From patronFacts: undefined while unknown. */
@@ -264,6 +276,7 @@ export function widgetEntries(state: WidgetState): WidgetEntries {
   return {
     calendarStyle: widgetSideEntry(state.calendarStyle, state.pascha),
     labels: state.labels ? JSON.stringify(state.labels) : undefined,
+    look: state.look === undefined ? undefined : lookEntry(state.look),
     streak: streakEntry(state.streak, state.today),
     prayed: realDay(state.today) ? prayedEntry(state.prayed, state.today) : undefined,
     patron: patronEntry(state.patron),

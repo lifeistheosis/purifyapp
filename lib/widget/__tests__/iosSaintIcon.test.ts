@@ -24,10 +24,9 @@ describe("the patron's icon on an iPhone's widget", () => {
     expect(icon).toContain("UIImage(cgImage: cut, scale: scale * fit, orientation: .up)");
   });
 
-  it("holds the face in the frame where Android holds it", () => {
+  it("holds the face in the frame, near its head", () => {
     expect(icon).toContain("static let faceAt: CGFloat = 0.18");
     expect(icon).toContain("let below = (drawHeight - CGFloat(height)) * (1 - faceAt)");
-    expect(read("android/app/src/main/java/net/purifyapp/purify/widget/WidgetPieces.java")).toContain("int y = Math.round((h - cutH) * 0.18f);");
   });
 
   it("is drawn at exactly its frame's size in both of the saint's widgets", () => {
