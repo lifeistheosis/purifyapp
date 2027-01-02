@@ -38,8 +38,14 @@ const PARTS = [];
 const part = (name, kept, act) => PARTS.push({ name, kept, act });
 
 async function phone(kept) {
-  const opened = await openPhone({ scale: 1, set: { "purify:florilegia": JSON.stringify(kept) } });
+  const opened = await openPhone({ scale: 1 });
   const { page, ctx } = opened;
+  // Once, and not on every page opened afresh: what the walk gathers stays gathered.
+  await ctx.addInitScript((was) => {
+    if (localStorage.getItem("walk:begun")) return;
+    localStorage.setItem("walk:begun", "1");
+    localStorage.setItem("purify:florilegia", was);
+  }, JSON.stringify(kept));
   // The faces are on the website and not in the apps: answered from this checkout, so nothing leaves the machine.
   await ctx.route("https://purifyapp.net/covers/**", (route) => {
     const file = path.resolve("public", decodeURIComponent(new URL(route.request().url()).pathname).replace(/^\/+/, ""));
