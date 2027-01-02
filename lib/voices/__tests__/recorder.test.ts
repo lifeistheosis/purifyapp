@@ -17,11 +17,10 @@ import type { ReadAloudManifest } from "@/lib/readAloud/chapters";
  * here is the shape, the counts, the pauses and the length. Needs Python 3.10
  * or later; skipped, and said so, where there is none.
  *
- * Heart alone (his word of 2026-11-16, about 22:35 UTC: "only leave one the
- * standard prerecorded voices"): the three Plus voices, Emma, Michael and
- * Fenrir, are dropped, and with them their private bucket and its secret. The
- * run file the go copies over scripts/voices/run.json names Heart alone, and
- * the workflow hands the recorders four secrets, never a fifth.
+ * Four voices, his picks of 2026-12-11: Heart, Charlotte, George and Ryan
+ * (docs/plans/v2.1/voices.md). A shard is one engine's. The run file the go
+ * copies over scripts/voices/run.json for the rest of the library names Heart
+ * alone; a trial of the others records without a secret and uploads nothing.
  */
 
 const ROOT = process.cwd();
@@ -169,6 +168,39 @@ describe.skipIf(!python)("the voices recorder's formats", () => {
     expect(new Set(plan.shards.map((s) => s.engine))).toEqual(new Set(["kokoro", "ming", "qwen"]));
   });
 
+  it("gives each recording of a trial its own runner, tells each runner its engine, and takes no more of them than it is given", () => {
+    // N35, 2027-01-02: a few chapters in the slow engines, for the test build in his hand, beside the builds and the gate.
+    const plan = (run: object) => {
+      const runFile = path.join(tmp, "run-trial.json");
+      const said = path.join(tmp, "said.txt");
+      fs.writeFileSync(runFile, JSON.stringify(run));
+      fs.writeFileSync(said, "");
+      const r = spawnSync(python as string, ["-I", SCRIPT, "plan", "--run", runFile, "--batches", path.join(tmp, "batches"), "--out", path.join(tmp, "plan-trial.json")], {
+        encoding: "utf8",
+        cwd: ROOT,
+        env: { ...process.env, GITHUB_OUTPUT: said },
+      });
+      expect(r.status, r.stderr).toBe(0);
+      return Object.fromEntries(fs.readFileSync(said, "utf8").trim().split("\n").map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]));
+    };
+    const work = [
+      { voice: "george", chapters: ["romans/2", "john/1"] },
+      { voice: "ryan", chapters: ["romans/2"] },
+    ];
+    const each = plan({ run: 5, mode: "dry", each: true, atOnce: 6, rtf: { kokoro: 3.3, ming: 0.3, qwen: 0.2 }, work });
+    expect(JSON.parse(each.shards)).toEqual([
+      { shard: 1, engine: "ming" },
+      { shard: 2, engine: "ming" },
+      { shard: 3, engine: "qwen" },
+    ]);
+    expect(each.at_once).toBe("6");
+    expect(each.mode).toBe("dry");
+    // A voice to a runner without it, and GitHub's own 20 at once where a run names no number.
+    const voices = plan({ run: 6, mode: "dry", rtf: 3.3, work });
+    expect(JSON.parse(voices.shards)).toHaveLength(2);
+    expect(voices.at_once).toBe("20");
+  });
+
   it("hears a sentence back as lost only where words are lost or added, not where the recogniser spells them its own way", () => {
     const compare = (want: string, heard: string) => {
       const code = `import json,sys; sys.path.insert(0, ${JSON.stringify(path.join(ROOT, "scripts", "voices"))}); import record as R; print(json.dumps(R.lost_words(${JSON.stringify(want.split(" "))}, ${JSON.stringify(heard.split(" "))})))`;
@@ -251,5 +283,21 @@ describe("Heart's recording, as the go starts it", () => {
     expect(workflow).toContain('[ "${{ steps.plan.outputs.plus }}" = "true" ] && names="$names R2_PLUS_BUCKET"');
     // Still started only by a push that changes the run file.
     expect(workflow).toMatch(/paths: \[scripts\/voices\/run\.json\]/);
+  });
+
+  it("hands a dry run no secret at all, and sets up on each runner the engine its shard is spoken with", () => {
+    const steps = workflow.split(/\n {6}- /);
+    const dry = steps.filter((s) => s.includes("outputs.mode == 'dry'"));
+    expect(dry.length).toBeGreaterThan(1);
+    for (const s of dry) expect(s).not.toContain("secrets.");
+    for (const engine of ["kokoro", "ming", "qwen"]) {
+      expect(steps.some((s) => s.includes(`if: matrix.engine == '${engine}'`) && s.includes("pip install")), engine).toBe(true);
+    }
+    // What is installed on a runner is pinned.
+    for (const file of ["requirements.txt", "requirements-qwen.txt"]) {
+      const lines = fs.readFileSync(path.join(ROOT, "scripts", "voices", file), "utf8").split("\n").filter((l) => l && !/^(#|--)/.test(l));
+      expect(lines.length, file).toBeGreaterThan(10);
+      for (const l of lines) expect(l, file).toMatch(/^[A-Za-z0-9_.-]+(\[[a-z,]+\])?==\S+$/);
+    }
   });
 });

@@ -46,6 +46,7 @@ import { COME_OPEN } from "@/lib/parishes/comeSwitch";
 import { WAYS } from "@/lib/prayers/ways";
 import { askedAs } from "@/lib/saints/nameForms";
 import { epithetBeside } from "@/lib/saints/page";
+import { CALLED } from "./called";
 import { bookStanding, kindStanding, saintStandings } from "./standing";
 import type { SearchItem } from "./types";
 
@@ -462,7 +463,9 @@ export async function buildSearchCorpus(): Promise<SearchItem[]> {
       ...under("dictionary.title", "Orthodox dictionary"),
       href: `/dictionary#${d.id}`,
       group: "Topics",
-      keywords: [d.greek ?? "", ...(d.also ?? [])].join(" "),
+      // Its other names are names ("Easter" is Pascha, "Communion" the Eucharist): found by them as by its own (N18).
+      ...(d.also?.length ? { names: d.also } : {}),
+      ...(d.greek ? { keywords: d.greek } : {}),
     });
   }
 
@@ -530,7 +533,15 @@ export async function buildSearchCorpus(): Promise<SearchItem[]> {
     .map((item) => {
       const picture = item.picture ?? PAGE_PICTURES[item.href];
       const standing = item.standing ?? kindStanding(item.id, item.href);
-      return { ...item, ...(picture ? { picture } : {}), ...(standing ? { standing } : {}) };
+      // And what people call it who do not know its name here (./called.ts).
+      const called = CALLED[item.id];
+      return {
+        ...item,
+        ...(called?.names ? { names: [...(item.names ?? []), ...called.names] } : {}),
+        ...(called?.words ? { keywords: [item.keywords, called.words].filter(Boolean).join(" ") } : {}),
+        ...(picture ? { picture } : {}),
+        ...(standing ? { standing } : {}),
+      };
     });
 }
 

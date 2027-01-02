@@ -126,12 +126,14 @@ describe("Today on a computer", () => {
     expect(rail).toContain('<div aria-hidden data-church-bones="" className={cn("flex flex-col gap-2", row && "lg:grid lg:auto-cols-fr lg:grid-flow-col lg:gap-4")}>');
   });
 
-  it("sets the verse's ··· in one row with its three buttons, on the website's Today and on the phone's", () => {
+  it("sets the verse's ··· in one row with its player and its two buttons, on the website's Today and on the phone's", () => {
     const actions = read("components/today/VerseCardActions.tsx");
     const row = actions.slice(actions.indexOf('className="vod-acts">'), actions.indexOf('className="ui-line vod-done"'));
-    // Four of one make, in one line: Save, Listen, Share, and the card's other ways last.
-    expect(row.match(/className="ui-icon vod-act tap-press"/g)).toHaveLength(4);
-    expect(row.indexOf("<More size={20} />")).toBeGreaterThan(row.indexOf("<Share size={20} />"));
+    // Its small player first (2.2, N50), then three of one make: Save, Share, and the card's other ways last.
+    expect(row.match(/className="ui-icon vod-act tap-press"/g)).toHaveLength(3);
+    const order = ["<VerseVoice", "<Heart size={20}", "<Share size={20} />", "<More size={20} />"].map((part) => row.indexOf(part));
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(order[0]).toBeGreaterThan(-1);
     expect(row).not.toMatch(/\babsolute\b/);
     expect(read("app/(app)/prayers/today/page.tsx")).toContain('<VerseOfDayCard headingId="today-verse" />');
     expect(read("components/today/TodayMobileV3.tsx")).toContain("<VerseOfDayCard />");

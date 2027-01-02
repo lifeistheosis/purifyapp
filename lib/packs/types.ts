@@ -1,5 +1,6 @@
 import type { BoardMessage } from "@/lib/whatsNew/board";
 import { readMachineRow, type MachineVerseRow, type VerseOfDayEntry } from "@/lib/today/verseOfDay.types";
+import { readVerseSound } from "@/lib/today/verseSound";
 
 /**
  * Content packs: what the apps can learn from the website without a store
@@ -142,6 +143,8 @@ export function readVerseEntry(v: unknown): VerseOfDayEntry | null {
   // The link has to lead where the entry says it does.
   if (!href.startsWith(`/bible/${book}/${chapter}`)) return null;
   const machine = readMachine(v.machine);
+  // A row this build does not read is left out, and the day keeps its verse: it is heard out of its chapter.
+  const sound = readVerseSound(v.sound, text);
   return {
     label,
     text,
@@ -152,6 +155,7 @@ export function readVerseEntry(v: unknown): VerseOfDayEntry | null {
     chapter,
     verse,
     ...(machine ? { machine } : {}),
+    ...(sound ? { sound } : {}),
   };
 }
 
