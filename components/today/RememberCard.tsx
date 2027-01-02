@@ -18,18 +18,19 @@
 // from a text the app carries, under whose words they are, or their own
 // words, named as theirs. The one they chose is asked first when it is new or
 // due (lib/remember/schedule.ts, askedOn), and "Change" at the card's head
-// opens the sheet that chooses (components/learn/ChooseSheet.tsx), at any time.
+// opens the sheet that chooses (components/learn/Choose.tsx), at any time.
 //
 // A Plus feature is never hidden (the owner's rule, components/billing/
 // UpgradeModal.tsx): a reader without Plus sees the card, its blanks and its
 // name, and "Show the words" opens the upgrade sheet named for it.
 
 import Link from "next/link";
-import { Fragment, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 
 import { PlusLock } from "@/components/billing/PlusMark";
 import { useUpgradeModal } from "@/components/billing/UpgradeModal";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { BlankedVerse } from "@/components/learn/Blanks";
 import { useLearnSheets } from "@/components/learn/LearnSheets";
 import { Check } from "@/components/ui/icons/Check";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -37,7 +38,7 @@ import { apiFetch } from "@/lib/api/client";
 import { localBookNames } from "@/lib/bible/books";
 import { cn } from "@/lib/cn";
 import { usePlusFeatures } from "@/lib/entitlements/usePlusFeatures";
-import { stepWords, type BlankedWord } from "@/lib/remember/blanks";
+import { stepWords } from "@/lib/remember/blanks";
 import { advanceSet, setById, setKnown, setOfKey, SETS_LIVE } from "@/lib/remember/sets";
 import { textDir } from "@/lib/i18n/textDir";
 import { learnName, useLearning } from "@/lib/remember/useLearning";
@@ -52,6 +53,7 @@ import {
   type Entry,
   type RememberStep,
 } from "@/lib/remember/schedule";
+import { movePage, partsAfter, piecesBefore, stuckOver } from "@/lib/ui/inPageMove";
 
 import "./learn-card.css";
 
@@ -62,7 +64,8 @@ export function RememberCard({ className }: { className?: string }) {
   const plus = usePlusFeatures();
   const upgrade = useUpgradeModal();
   const { list, store } = useLearning();
-  const learn = useLearnSheets();
+  const card = useRef<HTMLElement>(null);
+  const learn = useLearnSheets({ card });
   // The schedule lives on the device: nothing is drawn until the page is.
   const client = useSyncExternalStore(noop, () => true, () => false);
   const [today] = useState(() => dayOf(new Date()));
@@ -121,6 +124,7 @@ export function RememberCard({ className }: { className?: string }) {
   return (
     <>
       <RememberCardView
+        cardRef={card}
         className={className}
         // "Remember the verse" is a verse's name; a quote and the reader's own words are learned by heart;
         // a line of a set (2.0) says its set and its place in it.
@@ -157,9 +161,16 @@ export function RememberCard({ className }: { className?: string }) {
           if (!due) return;
           // The answer that knows a set's last line is its finish (his rule of 2026-11-22: a finish is a moment of its own).
           const wasKnown = inSet ? setKnown(inSet.set, rememberStore().entries) : true;
-          setKnewKey(knew ? due.key : null);
-          answer(due.key, knew, today);
-          if (inSet && knew && !wasKnown && setKnown(inSet.set, rememberStore().entries)) setFinished(inSet.set.id);
+          // The words go, when it comes back is said in their place, and the card and what stands round it come together in one movement:
+          // at its end the page goes up as it grows shorter, and what stands over the card goes with it.
+          movePage(
+            () => {
+              setKnewKey(knew ? due.key : null);
+              answer(due.key, knew, today);
+              if (inSet && knew && !wasKnown && setKnown(inSet.set, rememberStore().entries)) setFinished(inSet.set.id);
+            },
+            { grows: [card.current], glides: [...piecesBefore(card.current), ...partsAfter(card.current), ...stuckOver(card.current)] },
+          );
         }}
         onLocked={() => upgrade.open("remember")}
         onChange={learn.change}
@@ -176,6 +187,7 @@ export function RememberCard({ className }: { className?: string }) {
  * verse (components/billing/plusTry/TryRemember.tsx) are the one card.
  */
 export function RememberCardView({
+  cardRef,
   title,
   reference,
   referenceLang,
@@ -197,6 +209,8 @@ export function RememberCardView({
   blanks,
   finished,
 }: {
+  /** The card itself, for what moves it. */
+  cardRef?: RefObject<HTMLElement | null>;
   /** The card's name; "Remember the verse" unless said (a quote and the reader's own words are "Learn by heart"). */
   title?: string;
   /** The verse's reference, as the reader's language writes it; for a quote, whose words they are; for the reader's own words, that they are theirs. */
@@ -254,7 +268,7 @@ export function RememberCardView({
   useEffect(() => {
     if (!regain.current) return;
     regain.current = false;
-    if (back) statusRef.current?.focus();
+    if (back) statusRef.current?.focus({ preventScroll: true });
     else rowRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
   }, [back, shown]);
 
@@ -270,7 +284,7 @@ export function RememberCardView({
   };
 
   return (
-    <section data-learn-card="" aria-labelledby={titleId} className={cn("learn ui-card", className)}>
+    <section ref={cardRef} data-learn-card="" aria-labelledby={titleId} className={cn("learn ui-card", className)}>
       <div className="learn-head">
         <p id={titleId} className="ui-line">
           {title ?? t("you.verse.learn")}
@@ -388,54 +402,4 @@ export function RememberCardView({
       )}
     </section>
   );
-}
-
-/**
- * The verse with its blanks. Each is a plate as wide as its word, so nothing moves when the word comes: with
- * `firsts` (the second step) its first letter stands on it.
- */
-function BlankedVerse({
-  words,
-  shown,
-  open,
-  blank,
-  firsts = false,
-  onWord,
-}: {
-  words: BlankedWord[];
-  shown: boolean;
-  open: readonly number[];
-  blank: string;
-  firsts?: boolean;
-  onWord: (at: number) => void;
-}) {
-  return words.map((w, i) => (
-    <Fragment key={i}>
-      {i ? " " : null}
-      {w.blank ? (
-        <span className="whitespace-nowrap">
-          {w.lead}
-          {shown || open.includes(i) ? (
-            <span className="learn-word" data-on="">
-              {w.word}
-            </span>
-          ) : (
-            <button type="button" aria-label={firsts ? `${w.first}, ${blank}` : blank} onClick={() => onWord(i)} className="learn-word hit-44">
-              <span aria-hidden>
-                {firsts ? <span className="learn-first">{w.first}</span> : null}
-                {firsts ? w.word.slice(w.first.length) : w.word}
-              </span>
-            </button>
-          )}
-          {w.tail}
-        </span>
-      ) : (
-        <>
-          {w.lead}
-          {w.word}
-          {w.tail}
-        </>
-      )}
-    </Fragment>
-  ));
 }

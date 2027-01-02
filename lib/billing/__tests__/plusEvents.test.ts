@@ -4,7 +4,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { __resetPlusEvents, keepPlusEvent, plusEventRow } from "../plusEvents";
+import { __resetPlusEvents, keepPlusEvent, plusEventRow, plusEventRows } from "../plusEvents";
 
 const USER = "44444444-4444-4444-8444-444444444444";
 
@@ -54,6 +54,17 @@ describe("plusEventRow", () => {
     });
   });
 
+  it("keeps a failed charge with the last day that the store gives them to mend it, and any other word with its own", () => {
+    const paid = Date.UTC(2027, 0, 1);
+    const grace = Date.UTC(2027, 0, 17);
+    const kept = (type: string, more: object = {}) => plusEventRow({ id: "b1", type, expiration_at_ms: paid, event_timestamp_ms: paid, ...more })?.expires_at;
+    expect(kept("BILLING_ISSUE", { grace_period_expiration_at_ms: grace })).toBe("2027-01-17T00:00:00.000Z");
+    // A store that gives no such days, and one whose last day is unknown.
+    for (const none of [null, undefined]) expect(kept("BILLING_ISSUE", { grace_period_expiration_at_ms: none })).toBe("2027-01-01T00:00:00.000Z");
+    expect(plusEventRow({ id: "b2", type: "BILLING_ISSUE" })?.expires_at).toBeNull();
+    for (const type of ["CANCELLATION", "EXPIRATION", "RENEWAL", "PRODUCT_CHANGE"]) expect(kept(type, { cancel_reason: "BILLING_ERROR", grace_period_expiration_at_ms: grace }), type).toBe("2027-01-01T00:00:00.000Z");
+  });
+
   it("keeps nothing without an id or a type, and none of the events that say nothing about a membership", () => {
     expect(plusEventRow({ type: "RENEWAL" })).toBeNull();
     expect(plusEventRow({ id: "a", type: "" })).toBeNull();
@@ -81,6 +92,29 @@ describe("plusEventRow", () => {
   });
 });
 
+describe("a plan that moves to another account", () => {
+  const OTHER = "55555555-5555-4555-8555-555555555555";
+  const move = (from: unknown, to: unknown) => plusEventRows({ id: "m1", type: "TRANSFER", store: "PLAY_STORE", environment: "PRODUCTION", transferred_from: from, transferred_to: to, event_timestamp_ms: Date.UTC(2027, 0, 5) });
+
+  it("is a row for each account, which names the store, and no plan and no day", () => {
+    const rows = move(["$RCAnonymousID:1", USER], [OTHER.toUpperCase()]);
+    expect(rows.map((r) => [r.event_id, r.user_id, r.reason])).toEqual([["m1:from", USER, "TRANSFERRED_FROM"], ["m1:to", OTHER, "TRANSFERRED_TO"]]);
+    for (const r of rows) expect(r).toMatchObject({ type: "TRANSFER", store: "PLAY_STORE", environment: "PRODUCTION", event_at: "2027-01-05T00:00:00.000Z", product_id: null, expires_at: null, price_usd: null });
+  });
+
+  it("each account has a row of its own, one on both sides has none, and what cannot be read is no row", () => {
+    expect(move([USER], [OTHER, "66666666-6666-4666-8666-666666666666", OTHER]).map((r) => r.event_id)).toEqual(["m1:from", "m1:to", "m1:to:2"]);
+    expect(move([USER, OTHER], [USER]).map((r) => [r.event_id, r.user_id])).toEqual([["m1:from", OTHER]]);
+    expect(move(["$RCAnonymousID:1"], undefined)).toEqual([]);
+    expect(plusEventRows({ type: "TRANSFER", transferred_from: [USER] })).toEqual([]);
+  });
+
+  it("any other event is one row, or none", () => {
+    expect(plusEventRows({ id: "a", type: "RENEWAL", app_user_id: USER })).toHaveLength(1);
+    expect(plusEventRows({ id: "a", type: "TEST" })).toEqual([]);
+  });
+});
+
 describe("keepPlusEvent", () => {
   type Write = Record<string, unknown>;
   function db(answers: ({ code?: string; message: string } | null)[], writes: Write[] = []) {
@@ -103,6 +137,14 @@ describe("keepPlusEvent", () => {
     const d = db([{ code: "23503", message: "violates foreign key constraint" }, null]);
     expect(await keepPlusEvent(d.client, event)).toBe("kept");
     expect(d.writes.map((w) => w.user_id)).toEqual([USER, null]);
+  });
+
+  it("a move is kept only when each of its rows is", async () => {
+    const move = { id: "m1", type: "TRANSFER", transferred_from: [USER], transferred_to: ["55555555-5555-4555-8555-555555555555"], event_timestamp_ms: Date.UTC(2027, 0, 5) };
+    const d = db([null, null]);
+    expect(await keepPlusEvent(d.client, move)).toBe("kept");
+    expect(d.writes.map((w) => w.event_id)).toEqual(["m1:from", "m1:to"]);
+    expect(await keepPlusEvent(db([null, { message: "timeout" }]).client, move)).toBe("failed");
   });
 
   it("remembers a missing table for ten minutes", async () => {

@@ -409,11 +409,16 @@ export async function boughtPro(admin: SupabaseClient, userId: string, row: Held
  * back, and one just bought is not taken.
  *
  * It writes only while the row stands as it was left: what came since is newer.
+ *
+ * `plusIn` is there for a row that was worked out from everything that is kept,
+ * a gift's days with it (lib/gifts/days.ts), and names the stores whose Plus it
+ * was worked out from. RevenueCat is then heard only of a Plus from before the
+ * words were kept, and only when it runs longer: a gift's days are not cut.
  */
 export async function plusAfterPro(
   admin: SupabaseClient,
   userId: string,
-  { row, before }: { row: HeldPlans; before: HeldPlans | null },
+  { row, before, plusIn = null }: { row: HeldPlans; before: HeldPlans | null; plusIn?: ReadonlySet<string> | null },
   chargeKey: string,
   now: Date = new Date(),
   deps: Partial<BillingDeps> = {},
@@ -435,6 +440,7 @@ export async function plusAfterPro(
       .select("user_id");
 
   const left = plusLeft(await d.list(userId), now);
+  if (plusIn && (left === "not known" ? plusIn.size : left === "none" || plusIn.has(left.source) || Date.parse(left.until) <= Date.parse(row.plus_until ?? ""))) return;
   const stands = (ownPlus(row) ?? 0) > now.getTime();
   const justHeard = !!before?.updated_at && now.getTime() - Date.parse(before.updated_at) < LIST_LAG_MS && (ownPlus(before) !== null || !proRuns(before, now));
   if (left === "not known" || (justHeard && stands !== (left !== "none"))) {

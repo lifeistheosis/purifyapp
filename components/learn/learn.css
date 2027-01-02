@@ -1,0 +1,499 @@
+/* Learn by heart: what to learn, and the practice it opens into (components/learn). Its plates, its head and its steps are
+   Today's card's (components/today/learn-card.css). */
+
+/* One field for all of it, as tall as what is typed: its words lie in the same cell, unseen, and give it its height. */
+.learn-field {
+ display: grid;
+ position: relative;
+ margin-top: 2px;
+}
+.learn-field::after {
+ content: attr(data-words) " ";
+ visibility: hidden;
+ white-space: pre-wrap;
+ overflow-wrap: anywhere;
+}
+.learn-field > textarea,
+.learn-field::after {
+ grid-area: 1 / 1;
+ max-height: 11rem;
+ padding: 14px calc(var(--spacing) * 4);
+ font-family: var(--font-sans);
+ font-size: 17px;
+ line-height: 1.42;
+}
+.learn-field > textarea {
+ resize: none;
+}
+/* The button stands at the page's end and the words run from a side of their own, so its room is left by the page's side: an
+   English line in an Arabic page does not run under it. */
+.learn-field:has(.learn-field-clear) > textarea,
+.learn-field:has(.learn-field-clear)::after {
+ padding-right: 48px;
+}
+[dir="rtl"] .learn-field:has(.learn-field-clear) > textarea,
+[dir="rtl"] .learn-field:has(.learn-field-clear)::after {
+ padding-right: calc(var(--spacing) * 4);
+ padding-left: 48px;
+}
+.learn-field-clear {
+ position: absolute;
+ inset-block-start: 4px;
+ inset-inline-end: 2px;
+ color: var(--quiet);
+}
+/* What a row does, at its end. */
+.learn-do {
+ font-size: 15px;
+ font-weight: 600;
+ color: var(--ink);
+}
+
+/* A part of the sheet: its heading stands well clear of the part before it. */
+.learn-part {
+ margin-top: calc(var(--spacing) * 7);
+}
+
+/* Who it is from: his picture small, and the name. */
+.learn-who {
+ display: flex;
+ min-width: 0;
+ align-items: center;
+ gap: 10px;
+ color: var(--ink);
+ font-family: var(--font-sans);
+ font-size: 17px;
+ font-weight: 600;
+ line-height: 1.25;
+ letter-spacing: -0.006em;
+}
+.learn-who[data-room] {
+ padding-inline-end: 30px;
+}
+.learn-mark {
+ display: block;
+ flex: none;
+}
+.learn-mark :is(.ui-plate, .ui-face) {
+ width: 36px;
+ height: 36px;
+}
+.learn-pen {
+ display: grid;
+ width: 36px;
+ height: 36px;
+ place-items: center;
+ border-radius: 999px;
+ background: var(--line);
+ color: var(--ink);
+}
+.learn-said {
+ margin-top: 12px;
+ color: var(--ink);
+ font-family: var(--font-serif);
+ font-size: 18px;
+ line-height: 1.55;
+}
+/* A quiet button on a card, which is of its own color there. */
+.ui-card .learn-on-card {
+ background: var(--line);
+}
+
+/* What is being learned: cards in a sideways row, the next one looking in. */
+.learn-cards {
+ gap: 12px;
+ padding-inline: calc(var(--spacing) * 5);
+ scroll-padding-inline: calc(var(--spacing) * 5);
+}
+.learn-card-of {
+ display: flex;
+ position: relative;
+ width: min(264px, 76%);
+}
+.learn-card-of:only-child {
+ width: 100%;
+}
+.ui-sheet .ui-card.learn-card {
+ display: flex;
+ position: relative;
+ width: 100%;
+ flex-direction: column;
+ padding: 0;
+ border-radius: 18px;
+ overflow: hidden;
+ text-align: start;
+}
+/* The one being learned now: an edge of the accent, over its picture too. */
+.learn-card[aria-pressed="true"]::after {
+ content: "";
+ position: absolute;
+ inset: 0;
+ border-radius: inherit;
+ box-shadow: inset 0 0 0 2px var(--accent);
+ pointer-events: none;
+}
+.learn-card-picture {
+ display: block;
+ position: relative;
+ width: 100%;
+ aspect-ratio: 5 / 3;
+ overflow: hidden;
+ background: var(--line);
+}
+.learn-card-words {
+ display: flex;
+ flex: 1;
+ flex-direction: column;
+ padding: 14px 16px 16px;
+}
+.learn-card-text {
+ flex: 1;
+ margin-top: 6px;
+ color: var(--ink);
+ font-family: var(--font-serif);
+ font-size: 17px;
+ line-height: 1.45;
+}
+.learn-card-foot {
+ display: flex;
+ min-height: 24px;
+ align-items: center;
+ justify-content: space-between;
+ margin-top: 12px;
+}
+.learn-card .ui-track > i:not([data-on]) {
+ background: var(--line);
+}
+.ui-icon.learn-off {
+ position: absolute;
+ inset-block-start: 10px;
+ inset-inline-end: 8px;
+ width: 32px;
+ height: 32px;
+ color: var(--quiet);
+}
+.ui-icon.learn-off-over {
+ inset-block-start: 8px;
+ color: #fff;
+}
+
+/* The four sets, two by two, each its own icon. */
+.learn-sets {
+ display: grid;
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ gap: 24px 12px;
+ margin-top: 16px;
+}
+.learn-set {
+ display: flex;
+ width: 100%;
+ height: 100%;
+ flex-direction: column;
+ color: var(--ink);
+ text-align: start;
+}
+.learn-set-picture {
+ display: block;
+ position: relative;
+ width: 100%;
+ aspect-ratio: 1.1;
+ overflow: hidden;
+ border-radius: 16px;
+ background: var(--fill);
+}
+.learn-set[aria-pressed="true"] .learn-set-picture::after {
+ content: "";
+ position: absolute;
+ inset: 0;
+ border-radius: inherit;
+ box-shadow: inset 0 0 0 2px var(--accent);
+}
+.learn-set-name {
+ margin-top: 10px;
+ font-family: var(--font-sans);
+ font-size: 17px;
+ font-weight: 600;
+ line-height: 1.25;
+ letter-spacing: -0.006em;
+}
+.learn-set-track {
+ margin-top: auto;
+ padding-top: 10px;
+ gap: 2px;
+}
+@media (min-width: 620px) {
+ .learn-sets {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+ }
+}
+
+/* A Father's line: his face, his name, his words. */
+.ui-row.learn-line {
+ align-items: flex-start;
+ padding-block: 5px;
+}
+.learn-line-face {
+ padding-top: 12px;
+}
+.learn-line-by {
+ font-size: 15px;
+ font-weight: 600;
+}
+.learn-line-text {
+ margin-top: 3px;
+ font-family: var(--font-serif);
+ font-size: 17px;
+ line-height: 1.45;
+}
+.ui-words > small.learn-line-work {
+ margin-top: 4px;
+ font-size: 13px;
+}
+
+/* The practice: the picture over it, as wide as the sheet but for a narrow edge. */
+.learn-band {
+ position: relative;
+ margin: 2px 12px 14px;
+}
+.learn-band-picture {
+ position: absolute;
+ inset: 0;
+ overflow: hidden;
+ border-radius: 20px;
+ background: var(--fill);
+}
+.learn-band-close {
+ position: absolute;
+ inset-block-start: 8px;
+ inset-inline-end: 8px;
+}
+.learn-name {
+ outline: none;
+}
+/* With no picture over them, a reader's own words stand in the middle of what is free, and a little over it. */
+.learn-body[data-alone] {
+ display: flex;
+ min-height: 100%;
+ flex-direction: column;
+}
+.learn-body[data-alone] > .learn-practice {
+ display: flex;
+ flex: 1;
+ flex-direction: column;
+}
+.learn-body[data-alone] > .learn-practice > a {
+ align-self: flex-start;
+}
+.learn-body[data-alone] .learn-name {
+ margin-top: auto;
+}
+.learn-body[data-alone] > .learn-practice::after {
+ content: "";
+ flex: none;
+ height: 32px;
+ margin-bottom: auto;
+}
+/* Its words are the largest thing on the sheet, and the shorter they are the larger. */
+.learn-verse.learn-words {
+ margin-top: 12px;
+ font-size: 30px;
+ line-height: 1.55;
+ letter-spacing: -0.005em;
+ text-wrap: pretty;
+}
+.learn-verse.learn-words[data-size="l"] {
+ font-size: 26px;
+ line-height: 1.65;
+}
+.learn-verse.learn-words[data-size="m"] {
+ font-size: 22px;
+ line-height: 1.75;
+}
+.learn-verse.learn-words[data-size="s"] {
+ font-size: 19px;
+ line-height: 1.8;
+}
+@media (max-width: 379px), (max-height: 699px) {
+ .learn-verse.learn-words[data-size="xl"] {
+  font-size: 26px;
+  line-height: 1.65;
+ }
+ .learn-verse.learn-words[data-size="l"] {
+  font-size: 22px;
+  line-height: 1.75;
+ }
+}
+/* Here a plate takes no room of its own: it is drawn round its word, so the words stand as they are read, and nothing moves
+   as the plates come and go. */
+.learn-words .learn-word {
+ padding: 0;
+ margin-inline: 0;
+ border-radius: 6px;
+ box-shadow: 0 0 0 2px var(--fill);
+ line-height: 1.22;
+}
+/* A finger has the whole line for it, and never the line over it or under it. */
+.learn-words .learn-word::after {
+ height: 1.6em;
+ min-height: 0;
+}
+/* Read, and said: no plate stands under a word. */
+.learn-words .learn-word:is([data-on="read"], [data-on="said"]) {
+ background: transparent;
+ box-shadow: none;
+}
+/* Hidden, the plates come over the words one just after another; shown, the words come back the same way; known or not, the
+   plates leave them at the end. Color alone moves, and only when the reader asked for it. */
+@keyframes learn-hide {
+ from { background: transparent; box-shadow: 0 0 0 2px transparent; color: var(--ink); }
+}
+@keyframes learn-show {
+ from { color: transparent; }
+}
+@keyframes learn-leave {
+ from { background: var(--fill); box-shadow: 0 0 0 2px var(--fill); }
+ to { background: transparent; box-shadow: 0 0 0 2px transparent; }
+}
+.learn-words .learn-word {
+ animation-duration: var(--duration-base);
+ animation-timing-function: var(--ease-house);
+ animation-delay: calc(var(--nth, 0) * 28ms);
+ animation-fill-mode: backwards;
+}
+/* The one word a finger asked for waits for no other. */
+.learn-words[data-turn="one"] .learn-word {
+ animation-delay: 0s;
+}
+.learn-words[data-turn="hide"] .learn-word:not([data-on]) {
+ animation-name: learn-hide;
+}
+.learn-words:is([data-turn="show"], [data-turn="one"]) .learn-word[data-on] {
+ animation-name: learn-show;
+}
+.learn-words[data-turn="said"] .learn-word[data-on] {
+ animation-name: learn-leave;
+}
+:where([data-motion="reduce"]) .learn-words .learn-word {
+ animation: none;
+}
+.learn-practice .learn-step > i {
+ transition: background-color var(--duration-slow) var(--ease-house);
+}
+
+/* What to do, in one place for all of it. The words go under it softly. */
+.learn-foot {
+ position: relative;
+ padding: 8px calc(var(--spacing) * 5) 14px;
+}
+.learn-foot::before {
+ content: "";
+ position: absolute;
+ inset-inline: 0;
+ bottom: 100%;
+ height: 24px;
+ background: linear-gradient(to top, var(--sheet-on), transparent);
+ pointer-events: none;
+}
+.learn-do-now {
+ position: relative;
+ margin-top: 12px;
+}
+.learn-answers {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 8px;
+}
+/* What there was to do lies a moment longer over what there is to do now, and fades from it: the one turns into the other. */
+@keyframes learn-gone {
+ to { opacity: 0; visibility: hidden; }
+}
+.learn-gone {
+ position: absolute;
+ inset: 0 0 auto;
+ pointer-events: none;
+ animation: learn-gone var(--duration-fast) ease-out both;
+}
+/* One button is wider than two, so it is the one that lies over the other, coming as well as going: it would show between them. */
+@keyframes learn-told {
+ from { opacity: 0; }
+}
+.learn-gone[data-two] {
+ animation-timing-function: step-end;
+}
+.learn-answers[data-wide] {
+ position: relative;
+ z-index: 1;
+ animation: learn-told var(--duration-fast) ease-out backwards;
+}
+/* And what the answer says comes as its check is drawn. */
+.learn-foot > .learn-back {
+ animation: learn-told var(--duration-base) var(--ease-house) backwards;
+}
+:where([data-motion="reduce"]) .learn-gone {
+ display: none;
+}
+:where([data-motion="reduce"]) .learn-answers[data-wide],
+:where([data-motion="reduce"]) .learn-foot > .learn-back {
+ animation: none;
+}
+/* The hint and what the answer says are of one height, and so are one button and two, at every size of letters: nothing over
+   them moves. */
+.learn-foot > .ui-line {
+ line-height: 1.53;
+}
+.learn-answers > * {
+ flex: 1 1 0;
+ min-width: max-content;
+ min-height: 52px;
+ padding-block: 10px;
+ font-size: 17px;
+}
+/* On its side a phone has little height, and the words need it: the button stands beside its line, not under it. */
+@media (max-height: 479px) {
+ .learn-foot {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-block: 4px 10px;
+ }
+ .learn-foot::before {
+  height: 14px;
+ }
+ .learn-foot > * {
+  flex: 1 1 0;
+  min-width: 0;
+ }
+ .learn-foot > .learn-do-now {
+  flex: none;
+  width: 56%;
+  margin-top: 0;
+ }
+}
+
+/* The picture goes from its card into the practice and back: one box that grows from the one to the other, as a card's picture
+   does into the page it opens (app/globals.css, `carried`). */
+::view-transition-group(learn-face) {
+ animation-duration: var(--duration-base);
+ animation-timing-function: var(--ease-house);
+}
+::view-transition-old(learn-face),
+::view-transition-new(learn-face) {
+ inline-size: 100%;
+ block-size: 100%;
+ overflow: clip;
+ border-radius: 18px;
+ object-fit: cover;
+ animation-duration: var(--duration-base);
+}
+::view-transition-old(learn-face):only-child {
+ animation: route-leave var(--duration-route-exit) var(--ease-house) both;
+}
+::view-transition-new(learn-face):only-child {
+ animation: route-arrive var(--duration-route-enter) var(--ease-house) 40ms both;
+}
+/* The close button goes with it from the sheet's head to the picture's corner, over the picture all the way. */
+::view-transition-group(learn-shut) {
+ z-index: 1;
+ animation-duration: var(--duration-base);
+ animation-timing-function: var(--ease-house);
+}

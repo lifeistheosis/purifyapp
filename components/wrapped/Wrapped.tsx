@@ -168,7 +168,12 @@ export function Wrapped({ purify, mayLeave }: Props) {
             </ul>
           </div>
         ) : open === false ? (
-          <p className="ui-line mx-auto w-full max-w-[560px]">{t("wrappedNew.opens")}</p>
+          <div className="mx-auto w-full max-w-[560px]">
+            <h1 id="wrapped-whose" className="ui-heading">
+              {t("wrappedNew.name")}
+            </h1>
+            <p className="ui-line mt-2">{t("wrappedNew.opens")}</p>
+          </div>
         ) : null}
       </section>
       {whose && open ? <Year key={whose} whose={whose} purify={purify} mayLeave={mayLeave} closing={closing} onClose={leave} /> : null}

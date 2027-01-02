@@ -2035,7 +2035,11 @@ await section(23, async () => {
     await story.waitFor({ state: "visible", timeout: 10000 }).catch(() => {});
     const count = () => story.locator('.story-top [role="img"]').getAttribute("aria-label", { timeout: 3000 }).catch(() => "");
     const opened = await count();
-    for (let i = 1; i < cards.length; i += 1) {
+    // The first by the very words that say to tap: they stood outside what answers one until January 2, 2027.
+    await tap(story.locator(".story-foot .story-quiet"));
+    await page.waitForTimeout(450);
+    must((await count()) === `2 / ${cards.length}`, `a tap on the words "${en["todayNew.tap"]}" goes on (${await count()})`);
+    for (let i = 2; i < cards.length; i += 1) {
       await page.touchscreen.tap(330, 420);
       await page.waitForTimeout(450);
     }
