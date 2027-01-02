@@ -268,7 +268,7 @@ export const LIFE_SOURCE_BOOKS = {
     publicDomain: true,
     at: "https://archive.org/details/lausiachistoryof00palluoft",
   },
-  // Macarius of Egypt, 1: how he was slandered. Columns 257 to 260.
+  // Macarius of Egypt, 1: how he was slandered (columns 257 to 260); 19: how to pray (columns 269 and 270).
   migne65: {
     name: "The Sayings of the Fathers (Migne, Patrologia Graeca 65), in Greek",
     publicDomain: true,
@@ -403,16 +403,6 @@ export const LIFE_SOURCES: Readonly<Record<string, readonly (readonly LifeSource
     ["robertson", "lifeOfAntony", "oca0502", "confessions"],
     ["stanley", "socrates", "robertson", "oca0118", "oca0502"],
   ],
-  "macarius-the-great": [
-    ["oca0119", "palladius17"],
-    ["oca0119", "migne65"],
-    ["paradise", "oca0119"],
-    ["palladius17", "oca0119"],
-    ["palladius17"],
-    ["paradise", "oca0119"],
-    ["socrates", "oca0119"],
-    ["oca0119", "palladius17"],
-  ],
   "euthymius-the-great": [
     ["metaphrast0120", "oca0120"],
     ["metaphrast0120", "oca0120"],
@@ -422,6 +412,16 @@ export const LIFE_SOURCES: Readonly<Record<string, readonly (readonly LifeSource
     ["metaphrast0120", "oca0120"],
     ["metaphrast0120"],
     ["oca0120", "metaphrast0120"],
+  ],
+  "macarius-the-great": [
+    ["oca0119", "palladius17"],
+    ["oca0119", "migne65"],
+    ["paradise", "oca0119"],
+    ["palladius17", "oca0119"],
+    ["palladius17"],
+    ["paradise", "oca0119"],
+    ["socrates", "oca0119"],
+    ["oca0119", "migne65", "palladius17"],
   ],
 };
 
