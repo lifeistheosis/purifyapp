@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Check } from "@/components/ui/icons/Check";
@@ -9,6 +9,8 @@ import { languageIn } from "@/lib/chants/languageNames";
 import { chantTitleKey } from "@/lib/chants/names";
 import { homeWall } from "@/lib/chants/shelves";
 import type { ChantIndexRow } from "@/lib/chants/types";
+
+import { WhenGone } from "./WhenGone";
 
 /**
  * The languages the library is sung in, as a list (2.2, N15): each by its own name, whole, with the chants there are in
@@ -76,14 +78,4 @@ export function ChantLanguages({
       <WhenGone then={gone} />
     </Sheet>
   );
-}
-
-/** Runs `then` as the sheet it stands in has left the screen. */
-function WhenGone({ then }: { then: () => void }) {
-  const run = useRef(then);
-  useEffect(() => {
-    run.current = then;
-  });
-  useEffect(() => () => run.current(), []);
-  return null;
 }

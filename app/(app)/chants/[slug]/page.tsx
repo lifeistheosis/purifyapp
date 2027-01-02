@@ -25,15 +25,15 @@ export async function generateMetadata({ params }: { params: Params }) {
 }
 
 // A chant's page carries that chant (its words, its history, its versions)
-// and, for the row under its About, only the index rows of the chants it
+// and, for the rows under its About, only the index rows of the chants it
 // names.
 //
-// Its bar is a saint's page's own (1.8, sheet r3-18 B, the owner's pick of
-// 2026-10-31): clear over the chant's icon, the way back and Share on round
-// plates, solid with the chant's name once the name has gone up under it.
-// The way back leads to Chants when there is nothing of the app behind the
-// page. Share is in the bar from the first frame, alone: the button that
-// arrived beside it late and moved it 43px (the owner's note 61) is gone.
+// Its bar is every page's (2.2, N49): solid, with the chant's name once the
+// page's own has gone up under it. It lay clear over the icon until then, its
+// round buttons beside the faces. The way back leads to Chants when there is
+// nothing of the app behind the page. Share is in the bar from the first
+// frame, alone: the button that arrived beside it late and moved it 43px (the
+// owner's note 61) is gone.
 export default async function ChantRoute({ params }: { params: Params }) {
   const { slug } = await params;
   const chant = chantBySlug(slug);
@@ -49,7 +49,6 @@ export default async function ChantRoute({ params }: { params: Params }) {
         back
         backFallback="/chants"
         revealTitleOn="chant-name"
-        overlay
         trailing={
           <ShareButton
             titleKey={chantTitleKey(chant.key)}

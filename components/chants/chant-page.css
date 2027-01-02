@@ -1,0 +1,538 @@
+/* A chant's own page (components/chants/ChantPage.tsx), in two states.
+
+   At rest it is a page: the icon whole, its name, and the words in the page's own text, with one button at the foot. Begun
+   (`data-begun`), it is made for the singing and is exactly the screen: the icon at the head's corner with the name beside
+   it, the words in a box that follows the voice, and the player at the foot. Nothing in the page scrolls then but the words.
+
+   Every measure stands here, so the first frame has them, on the website and in the apps alike. */
+.chant-page {
+ --side: calc(var(--spacing) * 5);
+ --gap: calc(var(--spacing) * 3);
+ position: relative;
+ overflow-x: clip;
+ padding-inline: var(--side);
+ background: var(--page);
+ color: var(--ink);
+ font-family: var(--font-sans);
+}
+.chant-screen {
+ /* What the bars at the head and the foot leave of the screen. */
+ --top: calc(3rem + env(safe-area-inset-top, 0px));
+ --foot: calc(env(safe-area-inset-bottom, 0px) + var(--now-playing-h) + var(--readings-flow-h));
+ --full: 100vh;
+ --screen: calc(var(--full) - var(--top) - var(--foot) - 2px);
+ display: flex;
+ flex-direction: column;
+ width: 100%;
+ max-width: 720px;
+ margin-inline: auto;
+}
+@supports (height: 100svh) {
+ .chant-screen {
+  --full: 100svh;
+ }
+}
+html.is-native .chant-screen {
+ --top: calc(3rem + var(--inset-top));
+ --foot: calc(var(--inset-bottom) + var(--tab-bar-h) + var(--now-playing-h) + var(--readings-flow-h));
+ --full: 100vh;
+}
+@media (min-width: 768px) {
+ .chant-page {
+  --side: calc(var(--spacing) * 8);
+ }
+ html:not(.is-native) .chant-screen {
+  --top: calc(72px + env(safe-area-inset-top, 0px));
+ }
+}
+.chant-side {
+ display: contents;
+}
+
+/* The icon and what the chant is. As tall as the screen can give it with the name, the row and the first words under it. */
+.chant-head {
+ display: flex;
+ flex: none;
+ flex-direction: column;
+ align-items: center;
+ padding-top: var(--gap);
+ text-align: center;
+}
+.chant-picture {
+ flex: none;
+ /* Under it: 200 of spaces and bars, and five lines of letters, which grow with the reader's. */
+ height: clamp(160px, calc(var(--screen) - 200px - 158px * var(--letters, 1)), min(400px, calc((100vw - var(--side) * 2) * 0.95)));
+ aspect-ratio: 4 / 5;
+ border-radius: 22px;
+}
+.chant-said {
+ width: 100%;
+ min-width: 0;
+ margin-top: calc(var(--spacing) * 4);
+}
+.chant-said > :is(.chant-new, .chant-original, .chant-by, .chant-facts) {
+ width: fit-content;
+ max-width: 100%;
+ margin-inline: auto;
+}
+.chant-said > .chant-new {
+ margin-bottom: var(--spacing);
+}
+.chant-said > h1 {
+ line-height: 1.2;
+}
+.chant-said [data-chant-name] {
+ display: inline-block;
+ max-width: 100%;
+ overflow-wrap: anywhere;
+ hyphens: auto;
+}
+.chant-original {
+ margin-top: 2px;
+ color: var(--quiet);
+ font-family: var(--font-serif);
+ font-size: 19px;
+ line-height: 1.4;
+}
+.chant-by {
+ margin-top: var(--spacing);
+}
+
+/* Words and About, and the language it is sung in. */
+.chant-main {
+ display: flex;
+ order: 1;
+ flex-direction: column;
+ min-width: 0;
+}
+.chant-row {
+ display: flex;
+ flex: none;
+ flex-wrap: wrap;
+ align-items: center;
+ justify-content: space-between;
+ column-gap: var(--gap);
+ margin-top: calc(var(--spacing) * 6);
+}
+.chant-row-end {
+ display: flex;
+ align-items: center;
+ gap: calc(var(--spacing) * 2);
+}
+.chant-language {
+ display: inline-flex;
+ min-height: 44px;
+ align-items: center;
+ gap: 4px;
+ font-size: 15px;
+ line-height: 1.3;
+ text-align: start;
+}
+button.chant-language {
+ font-weight: 600;
+}
+.chant-panel:not([hidden]) {
+ display: flex;
+ min-height: 0;
+ flex-direction: column;
+}
+.chant-words {
+ display: flex;
+ min-height: 0;
+ flex: 1;
+ flex-direction: column;
+}
+.chant-words > .words-view {
+ margin-top: var(--spacing);
+}
+.chant-lines {
+ position: relative;
+ min-height: 0;
+ flex: 1;
+}
+.chant-about {
+ display: flex;
+ flex-direction: column;
+ gap: calc(var(--spacing) * 8);
+ padding-top: calc(var(--spacing) * 5);
+}
+/* At rest the words are the page's own text. */
+.chant-screen:not([data-begun]) [data-sung-look="page"] {
+ overflow: visible;
+ -webkit-mask-image: none;
+ mask-image: none;
+}
+.chant-screen:not([data-begun]) [data-sung-look="page"] > ol {
+ padding-top: calc(var(--spacing) * 2);
+}
+.chant-screen:not([data-begun]) [data-sung-look="page"] > div {
+ padding-bottom: 0;
+}
+
+/* The player, at the foot over the tab bar, over the small player and Today's readings where they show. */
+.chant-dock {
+ --dock-play: 56px;
+ position: sticky;
+ z-index: 20;
+ bottom: calc(var(--foot) + 12px);
+ order: 2;
+ flex: none;
+ margin-block: auto 12px;
+ padding-top: calc(var(--spacing) * 5);
+}
+html.is-native .chant-dock {
+ bottom: calc(var(--foot) + 8px);
+ margin-bottom: 8px;
+}
+.chant-begin {
+ position: relative;
+ width: 100%;
+}
+.chant-begin > span {
+ font-weight: 400;
+}
+/* The page's own ground from the button's head down to the foot: the words pass behind the button and are gone. */
+.chant-screen:not([data-begun]) .chant-dock::before {
+ content: "";
+ position: absolute;
+ inset: calc(var(--spacing) * 5) 0 calc(-12px - env(safe-area-inset-bottom, 0px));
+ background: var(--page);
+}
+html.is-native .chant-screen:not([data-begun]) .chant-dock::before {
+ bottom: calc(-8px - var(--inset-bottom) - var(--tab-bar-h));
+}
+.chant-player {
+ position: relative;
+ isolation: isolate;
+ display: none;
+ grid-template-areas:
+  "line line line"
+  "open mid end";
+ grid-template-columns: 44px minmax(0, 1fr) 44px;
+ align-items: center;
+ padding: 2px 12px 10px;
+}
+/* What the controls stand on, behind them: a part of its own, which the button opens into. */
+.dock-ground,
+.dock-ground + .dock-colour {
+ position: absolute;
+ z-index: -1;
+}
+.dock-ground {
+ inset: 0;
+ border-radius: 22px;
+ background: var(--card);
+ box-shadow: var(--shadow-float);
+}
+.dock-now {
+ display: none;
+ min-width: 0;
+ grid-area: now;
+ align-items: center;
+ gap: var(--gap);
+}
+.dock-line {
+ display: flex;
+ min-width: 0;
+ grid-area: line;
+ align-items: center;
+ gap: 10px;
+ color: var(--quiet);
+ font-size: 13px;
+ font-variant-numeric: tabular-nums;
+ line-height: 1;
+}
+/* One width each whatever the time says, so the line between them never moves. */
+.dock-line > span {
+ flex: none;
+ width: calc(44px * var(--letters, 1));
+}
+.dock-mid {
+ min-width: 0;
+ grid-area: mid;
+ padding-inline: 6px;
+}
+/* Seven in a row, each as far from the next: the two ends and the steps are one size, and none leans on its neighbour. */
+.dock-mid > :is(:first-child, :last-child) {
+ margin-inline: 0;
+}
+.dock-end {
+ display: flex;
+ grid-area: end;
+ align-items: center;
+ justify-content: flex-end;
+ gap: 4px;
+}
+.dock-open {
+ grid-area: open;
+}
+
+/* Begun: the page is the screen. */
+.chant-screen[data-begun] {
+ height: max(var(--screen), 420px);
+}
+.chant-screen[data-begun] .chant-main {
+ min-height: 0;
+ flex: 1;
+}
+.chant-screen[data-begun] .chant-panel:not([hidden]) {
+ flex: 1;
+}
+.chant-screen[data-begun] .chant-lines {
+ margin-top: var(--spacing);
+}
+.chant-screen[data-begun] .chant-lines > [data-sung-look="page"] {
+ position: absolute;
+ inset: 0 calc(var(--side) * -1);
+ padding-inline: var(--side);
+}
+.chant-screen[data-begun] #chant-panel-about {
+ margin-inline: calc(var(--side) * -1);
+ padding-inline: var(--side);
+ overflow-x: hidden;
+ overflow-y: auto;
+ overscroll-behavior: contain;
+ scrollbar-width: none;
+ -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 20px, #000 calc(100% - 40px), transparent 100%);
+ mask-image: linear-gradient(180deg, transparent 0, #000 20px, #000 calc(100% - 40px), transparent 100%);
+}
+.chant-screen[data-begun] .chant-about {
+ flex: none;
+ padding-bottom: calc(var(--spacing) * 12);
+}
+.chant-screen[data-begun] .chant-player {
+ display: grid;
+}
+
+/* On a phone the icon goes to the corner, and the name beside it. */
+@media (max-width: 767.98px) and (orientation: portrait), (max-width: 559.98px) {
+ .chant-screen[data-begun] .chant-head {
+  flex-direction: row;
+  gap: var(--gap);
+  text-align: start;
+ }
+ .chant-screen[data-begun] .chant-picture {
+  width: 48px;
+  height: auto;
+  border-radius: 10px;
+ }
+ .chant-screen[data-begun] .chant-said {
+  flex: 1;
+  margin-top: 0;
+ }
+ .chant-screen[data-begun] .chant-said > h1 {
+  font-size: 17px;
+  line-height: 1.3;
+  letter-spacing: normal;
+ }
+ .chant-screen[data-begun] .chant-said > :is(.chant-new, .chant-original, .chant-facts) {
+  display: none;
+ }
+ .chant-screen[data-begun] .chant-by {
+  margin: 1px 0 0;
+ }
+ .chant-screen[data-begun] .chant-row {
+  margin-top: var(--gap);
+ }
+ .chant-screen[data-begun] .chant-dock {
+  margin-inline: -8px;
+  padding-top: 0;
+ }
+}
+/* A small phone: the same seven, a little closer; the smallest leaves the chant before and after to the full player. */
+@media (max-width: 385px) {
+ .chant-dock {
+  --dock-play: 52px;
+ }
+ .chant-player {
+  padding-inline: 8px;
+ }
+ .dock-mid {
+  padding-inline: 0;
+ }
+ .dock-mid > :is(:nth-child(2), :nth-child(4)) {
+  width: 44px;
+ }
+}
+@media (max-width: 345px) {
+ .dock-mid {
+  justify-content: space-evenly;
+ }
+ .dock-mid > :is(:first-child, :last-child) {
+  display: none;
+ }
+}
+
+/* A tablet, a phone on its side, a computer: the icon stays whole at the start, and the words have the rest. */
+@media (min-width: 768px), (orientation: landscape) and (min-width: 560px) {
+ .chant-screen {
+  /* The icon, in the height left once the name and the player under it have theirs, and in its own column. */
+  --pic: min(560px, calc(var(--screen) - 300px));
+  display: grid;
+  max-width: 1040px;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: start;
+  column-gap: calc(var(--spacing) * 10);
+ }
+ .chant-screen[data-begun] {
+  height: auto;
+ }
+ .chant-side {
+  display: flex;
+  height: var(--screen);
+  position: sticky;
+  top: var(--top);
+  flex-direction: column;
+  padding-bottom: calc(var(--spacing) * 5);
+ }
+ .chant-head {
+  padding-top: calc(var(--spacing) * 6);
+ }
+ .chant-picture {
+  width: min(100%, calc(var(--pic) * 0.8));
+  height: auto;
+ }
+ .chant-main,
+ .chant-dock {
+  order: 0;
+ }
+ .chant-row {
+  margin-top: calc(var(--spacing) * 6);
+ }
+ .chant-screen .chant-dock {
+  position: static;
+  width: 100%;
+  margin: 0;
+  padding-top: calc(var(--spacing) * 6);
+ }
+ .chant-screen .chant-dock::before {
+  content: none;
+ }
+ .chant-screen[data-begun] .chant-main {
+  height: var(--screen);
+ }
+ .chant-main {
+  padding-bottom: calc(var(--spacing) * 8);
+ }
+ .chant-screen[data-begun] .chant-main {
+  padding-bottom: 0;
+ }
+}
+/* A tablet held upright: halves, so the player under the icon has the width its controls need. */
+@media (min-width: 768px) and (max-width: 1023.98px) {
+ .chant-screen {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: calc(var(--spacing) * 8);
+ }
+}
+/* A low one: the name beside the icon, and both over the player. */
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 560px) {
+ .chant-screen {
+  column-gap: calc(var(--spacing) * 7);
+ }
+ .chant-head {
+  flex-direction: row;
+  gap: calc(var(--spacing) * 4);
+  padding-top: var(--gap);
+  text-align: start;
+ }
+ .chant-picture {
+  width: auto;
+  height: clamp(72px, calc(var(--screen) - 158px), 220px);
+ }
+ .chant-said {
+  flex: 1;
+  margin-top: 0;
+ }
+ .chant-said > :is(.chant-new, .chant-original, .chant-by, .chant-facts) {
+  margin-inline: 0;
+ }
+ .chant-said > h1 {
+  font-size: 22px;
+  line-height: 1.2;
+ }
+ .chant-side {
+  padding-bottom: 8px;
+ }
+ .chant-screen .chant-dock {
+  margin-top: auto;
+  padding-top: var(--gap);
+ }
+ .chant-row {
+  margin-top: var(--gap);
+ }
+}
+
+/* A computer: the player across the window's foot, its content held to the site bar's own edges, so what plays stands under
+   the name Purify and the volume ends under Plus (components/nav/AppNav.tsx: 1240px at most, 2rem in from each side). The
+   page is its measure (cqw, a container's width, never 100vw, which counts a scrollbar beside it). */
+@media (min-width: 1024px) {
+ html:not(.is-native) .chant-page {
+  container-type: inline-size;
+ }
+ html:not(.is-native) .chant-screen {
+  --bar: 96px;
+  --pic: min(600px, calc(var(--screen) - var(--bar) - 210px));
+  grid-template-areas:
+   "head main"
+   "dock dock";
+ }
+ html:not(.is-native) .chant-side {
+  display: contents;
+ }
+ html:not(.is-native) .chant-head {
+  position: sticky;
+  top: var(--top);
+  grid-area: head;
+  padding-bottom: calc(var(--spacing) * 6);
+ }
+ html:not(.is-native) .chant-main {
+  grid-area: main;
+ }
+ html:not(.is-native) .chant-screen[data-begun] .chant-main {
+  height: calc(var(--screen) - var(--bar));
+ }
+ html:not(.is-native) .chant-begin {
+  display: none;
+ }
+ html:not(.is-native) .chant-dock {
+  --dock-play: 48px;
+  position: sticky;
+  bottom: var(--foot);
+  width: calc(100cqw + var(--side) * 2);
+  grid-area: dock;
+  margin-inline: calc(50% - 50cqw - var(--side));
+  padding-top: 0;
+ }
+ html:not(.is-native) .chant-player {
+  display: grid;
+  min-height: var(--bar);
+  grid-template-areas:
+   "now mid end"
+   "now line end";
+  grid-template-columns: minmax(0, 1fr) minmax(0, 520px) minmax(0, 1fr);
+  column-gap: 28px;
+  padding: 8px calc(max(0px, (100cqw + var(--side) * 2 - 1240px) / 2) + 2rem) 6px;
+ }
+ html:not(.is-native) .dock-ground {
+  border-radius: 0;
+ }
+ html:not(.is-native) .dock-now {
+  display: flex;
+ }
+ html:not(.is-native) .dock-mid {
+  width: min(100%, 320px);
+  justify-self: center;
+ }
+ /* The line under the controls, its 44px for a pointer kept, drawn close under them. */
+ html:not(.is-native) .dock-line {
+  margin-block: -10px -6px;
+ }
+ html:not(.is-native) .dock-end {
+  margin-inline-end: 48px;
+ }
+ html:not(.is-native) .dock-open {
+  grid-area: end;
+  justify-self: end;
+ }
+}
