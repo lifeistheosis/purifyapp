@@ -43,9 +43,9 @@ function Words({ church, keeps = true }: { church: Church | null; keeps?: boolea
   return (
     <span className="min-w-0 flex-1">
       {church ? (
-        <span className="block font-sans text-body font-semibold leading-[1.3] text-paper">{t(`church.${church.id}`)}</span>
+        <span className="block font-sans text-body font-semibold leading-[1.3] text-ink">{t(`church.${church.id}`)}</span>
       ) : (
-        <span className="block font-sans text-body font-semibold leading-[1.3] text-paper/80">{t("settings.churchNone")}</span>
+        <span className="block font-sans text-body font-semibold leading-[1.3] text-ink">{t("settings.churchNone")}</span>
       )}
       {church && keeps ? (
         <span className="mt-0.5 block font-sans text-ui leading-[1.35] text-quiet">
@@ -111,7 +111,7 @@ function ChurchChooser({ tray = false }: { tray?: boolean }) {
           className={cn("ui-row", on && "bg-fill")}
         >
           <Words church={c} />
-          {on ? <Check size={18} aria-hidden className="shrink-0 text-paper" /> : null}
+          {on ? <Check size={18} aria-hidden className="shrink-0 text-ink" /> : null}
         </button>
       </li>
     );

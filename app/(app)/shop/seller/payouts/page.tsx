@@ -16,8 +16,8 @@ export default async function SellerPayoutsPage() {
 
   return (
     <div className="max-w-[720px] pb-16">
-      <h1 className="text-heading text-paper">Payouts</h1>
-      <p className="mt-2 font-serif text-body text-paper/70 leading-[1.6]">
+      <h1 className="text-heading text-ink">Payouts</h1>
+      <p className="mt-2 font-serif text-body text-quiet leading-[1.6]">
         Purify takes payment from the buyer at checkout and Stripe passes your
         share to your bank. Purify never holds your bank details.
       </p>
@@ -26,10 +26,10 @@ export default async function SellerPayoutsPage() {
         <PayoutsClient />
       ) : (
         <div className="ui-card mt-6">
-          <p className="font-sans text-ui font-semibold text-paper">
+          <p className="font-sans text-ui font-semibold text-ink">
             Your store is being prepared
           </p>
-          <p className="mt-1.5 font-serif text-body text-paper/70 leading-[1.6]">
+          <p className="mt-1.5 font-serif text-body text-quiet leading-[1.6]">
             Payouts attach to a storefront, and yours has not been created yet.
             This page will work as soon as it is.
           </p>

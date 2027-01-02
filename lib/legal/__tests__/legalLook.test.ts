@@ -50,7 +50,7 @@ describe("the legal texts' one look", () => {
       expect(src, name).toContain("const P = LEGAL_P;");
       expect(src, name).toContain("const A = LEGAL_A;");
       // What it still writes out itself is only the bold the law wants seen.
-      expect(written(src).filter((c) => c !== "text-paper"), name).toEqual([]);
+      expect(written(src).filter((c) => c !== "text-ink"), name).toEqual([]);
     }
     expect(terms).toContain("const H3 = LEGAL_H3;");
     expect(terms).toContain("const UL = LEGAL_UL;");
@@ -74,8 +74,8 @@ describe("the legal texts' one look", () => {
       look.LEGAL_CLOSE_P,
       // Its own: the two cards' grid, a technical name, and its bold.
       "mt-5 grid grid-cols-1 gap-3 md:grid-cols-2",
-      "font-mono text-ui text-paper/70",
-      "font-semibold text-paper",
+      "font-mono text-ui text-quiet",
+      "font-semibold text-ink",
     ]);
     const used = new Set(written(privacy));
     expect([...used].filter((c) => !allowed.has(c))).toEqual([]);

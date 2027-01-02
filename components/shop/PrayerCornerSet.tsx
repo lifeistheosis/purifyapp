@@ -118,7 +118,7 @@ export function PrayerCornerSet({
               <Link
                 href={productHref(p, native)}
                 aria-label={p.title}
-                className="shop-vitrine group relative block aspect-square overflow-hidden rounded-xl ring-1 ring-inset ring-paper/[0.07] transition-[box-shadow] hover:ring-paper/30"
+                className="shop-vitrine group relative block aspect-square overflow-hidden rounded-xl ring-1 ring-inset ring-line transition-[box-shadow] hover:ring-quiet"
               >
                 {p.media[0] ? (
                   <span data-carry={pieceCarry(p.slug)} className="absolute inset-0 block">
@@ -140,21 +140,21 @@ export function PrayerCornerSet({
           <div className="flex min-w-0 flex-col gap-6">
             {/* More under the heading than between its own two lines, or what it is reads as a third. */}
             <div className="flex flex-col gap-4">
-              <h2 id="set-offer" className="shop-ink text-title-sm leading-tight text-paper tab:text-title tab:leading-[1.15]">
+              <h2 id="set-offer" className="shop-ink text-title-sm leading-tight text-ink tab:text-title tab:leading-[1.15]">
                 {t("shop.setTitle")}
               </h2>
-              <p className="shop-ink text-balance font-sans text-detail leading-[1.4] text-paper/70">{t("shop.setBody")}</p>
+              <p className="shop-ink text-balance font-sans text-detail leading-[1.4] text-quiet">{t("shop.setBody")}</p>
             </div>
             <div className={cn("flex flex-col gap-3", unread && "invisible")} aria-hidden={unread || undefined}>
               {/* A row, not a sentence: in Arabic two prices side by side in one line ran into each other. */}
-              <p className="shop-ink flex flex-wrap items-baseline gap-x-2 font-sans text-ui leading-[1.3] text-paper lg:text-body">
+              <p className="shop-ink flex flex-wrap items-baseline gap-x-2 font-sans text-ui leading-[1.3] text-ink lg:text-body">
                 {unread || offPercent > 0 ? (
-                  <span className="tabular-nums text-paper/60 line-through">{formatPrice(priced.listCents, currency)}</span>
+                  <span className="tabular-nums text-quiet line-through">{formatPrice(priced.listCents, currency)}</span>
                 ) : null}
                 <span className="font-semibold tabular-nums">{t("shop.setTotal", { total: formatPrice(priced.itemsCents, currency) })}</span>
               </p>
               {saves || free ? (
-                <p className="shop-ink text-balance font-sans text-detail leading-[1.4] text-paper/70">
+                <p className="shop-ink text-balance font-sans text-detail leading-[1.4] text-quiet">
                   {[saves, unread || free ? t("shop.setShipsFree") : null].filter(Boolean).join(" \u00b7 ")}
                 </p>
               ) : null}
@@ -180,10 +180,10 @@ export function PrayerCornerSet({
       className={cn("ui-card", className)}
     >
       <div>
-        <h2 id="set-compact" className="text-title-sm text-paper">
+        <h2 id="set-compact" className="text-title-sm text-ink">
           {t("shop.setComplete")}
         </h2>
-        <p className="mt-1.5 font-serif text-body leading-[1.55] text-paper/65">{t("shop.setBody")}</p>
+        <p className="mt-1.5 font-serif text-body leading-[1.55] text-quiet">{t("shop.setBody")}</p>
       </div>
 
       {/* --g is the gap, so the plus between two pieces sits in the middle of it. */}
@@ -196,14 +196,14 @@ export function PrayerCornerSet({
                 <span
                   aria-hidden
                   className={cn(
-                    "absolute start-[calc(var(--g)/-2)] top-[38%] z-10 flex h-5 w-5 -translate-x-1/2 items-center justify-center rounded-full bg-night text-paper ring-1 ring-paper/15 md:h-6 md:w-6 rtl:translate-x-1/2",
+                    "absolute start-[calc(var(--g)/-2)] top-[38%] z-10 flex h-5 w-5 -translate-x-1/2 items-center justify-center rounded-full bg-page text-ink ring-1 ring-line md:h-6 md:w-6 rtl:translate-x-1/2",
                   )}
                 >
                   <Plus size={12} />
                 </span>
               ) : null}
               <Link href={productHref(p, native)} className="group block">
-                <div className="shop-vitrine relative aspect-[4/5] overflow-hidden rounded-xl ring-1 ring-inset ring-paper/[0.07] transition-[box-shadow] group-hover:ring-paper/30">
+                <div className="shop-vitrine relative aspect-[4/5] overflow-hidden rounded-xl ring-1 ring-inset ring-line transition-[box-shadow] group-hover:ring-quiet">
                   {image ? (
                     // The picture travels into its page (pieceCarry, lib/ui/routeMotion.ts).
                     <div data-carry={pieceCarry(p.slug)} className="absolute inset-0">
@@ -219,11 +219,11 @@ export function PrayerCornerSet({
                 </div>
                 <div className="min-w-0">
                   <p
-                    className={cn("mt-2 font-sans text-caption leading-snug text-paper/75 group-hover:text-paper md:text-detail")}
+                    className={cn("mt-2 font-sans text-caption leading-snug text-quiet group-hover:text-ink md:text-detail")}
                   >
                     {p.title}
                   </p>
-                  <p className="mt-0.5 font-sans text-caption font-semibold tabular-nums text-paper md:text-detail">
+                  <p className="mt-0.5 font-sans text-caption font-semibold tabular-nums text-ink md:text-detail">
                     {formatPrice(p.price_cents, p.currency)}
                   </p>
                 </div>
@@ -233,26 +233,26 @@ export function PrayerCornerSet({
         })}
       </ul>
 
-      <div className="mt-5 flex flex-col gap-3 border-t border-paper/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-5 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="font-sans text-ui text-paper/75">
+          <p className="font-sans text-ui text-quiet">
             {offPercent > 0 ? (
-              <span className="mr-2 tabular-nums text-paper/45 line-through">{formatPrice(priced.listCents, currency)}</span>
+              <span className="mr-2 tabular-nums text-quiet line-through">{formatPrice(priced.listCents, currency)}</span>
             ) : null}
-            <span className="font-semibold tabular-nums text-paper">
+            <span className="font-semibold tabular-nums text-ink">
               {t("shop.setTotal", { total: formatPrice(priced.itemsCents, currency) })}
             </span>
           </p>
           {offPercent > 0 || free ? (
             <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
               {offPercent > 0 ? (
-                <p className="inline-flex items-center gap-1.5 font-sans text-caption font-semibold text-emerald-300">
+                <p className="inline-flex items-center gap-1.5 font-sans text-caption font-semibold text-green">
                   <Tag size={15} aria-hidden />
                   {t("shop.setSave", { percent: offPercent, amount: formatPrice(priced.savingsCents, currency) })}
                 </p>
               ) : null}
               {free ? (
-                <p className="inline-flex items-center gap-1.5 font-sans text-caption font-semibold text-emerald-300">
+                <p className="inline-flex items-center gap-1.5 font-sans text-caption font-semibold text-green">
                   <Truck size={15} />
                   {t("shop.setShipsFree")}
                 </p>

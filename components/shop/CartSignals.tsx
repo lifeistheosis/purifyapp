@@ -38,11 +38,11 @@ export function CartDealTag({ deal, skewMs }: { deal: Deal; skewMs: number }) {
   const left = deal.endsAt - now;
   if (left <= 0) return null;
   return (
-    <div className="mt-2 inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg border border-emerald-300/25 bg-emerald-400/[0.07] px-2.5 py-1.5 font-sans text-caption">
-      <Tag size={13} className="text-emerald-300" aria-hidden />
-      <span className="font-semibold text-emerald-300">{t("shop.cartDealUnlocked")}</span>
-      <span className="font-semibold text-paper">{t("shop.cartDealOff", { percent: deal.percent })}</span>
-      <span className="tabular-nums text-paper/60">{t("shop.cartDealEndsIn", { time: countdownLabel(left) })}</span>
+    <div className="mt-2 inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 rounded-lg border border-green bg-fill px-2.5 py-1.5 font-sans text-caption">
+      <Tag size={13} className="text-green" aria-hidden />
+      <span className="font-semibold text-green">{t("shop.cartDealUnlocked")}</span>
+      <span className="font-semibold text-ink">{t("shop.cartDealOff", { percent: deal.percent })}</span>
+      <span className="tabular-nums text-quiet">{t("shop.cartDealEndsIn", { time: countdownLabel(left) })}</span>
     </div>
   );
 }
@@ -71,20 +71,20 @@ export function OfferTag({
       {offers.map((s) => (
         <span
           key={`${s.kind}-${s.unitCents}`}
-          className="inline-flex flex-wrap items-center gap-x-1.5 rounded-lg border border-emerald-300/25 bg-emerald-400/[0.07] px-2.5 py-1 font-sans text-caption"
+          className="inline-flex flex-wrap items-center gap-x-1.5 rounded-lg border border-green bg-fill px-2.5 py-1 font-sans text-caption"
         >
           {s.kind === "set_bundle" ? (
-            <PrayerRope size={13} className="text-emerald-300" aria-hidden />
+            <PrayerRope size={13} className="text-green" aria-hidden />
           ) : (
-            <Tag size={13} className="text-emerald-300" aria-hidden />
+            <Tag size={13} className="text-green" aria-hidden />
           )}
-          <span className="font-semibold text-emerald-300">
+          <span className="font-semibold text-green">
             {s.kind === "set_bundle"
               ? t("shop.offerSetTag", { percent: s.percent ?? 0 })
               : tn("shop.offerMultiTag", multiBuyMinFor(multiBuy, s.percent) ?? 2, { percent: s.percent ?? 0 })}
           </span>
           {s.quantity < quantity ? (
-            <span className="tabular-nums text-paper/60">{t("shop.offerSomeOf", { count: s.quantity, total: quantity })}</span>
+            <span className="tabular-nums text-quiet">{t("shop.offerSomeOf", { count: s.quantity, total: quantity })}</span>
           ) : null}
         </span>
       ))}
@@ -134,19 +134,19 @@ export function CartLadder({
     const pct = Math.round(shipping.progress * 100);
     rows.push(
       <li key="ship">
-        <p className="flex items-center gap-2 font-sans text-caption text-paper/75">
-          <Truck size={15} className="shrink-0 text-paper" aria-hidden />
+        <p className="flex items-center gap-2 font-sans text-caption text-quiet">
+          <Truck size={15} className="shrink-0 text-ink" aria-hidden />
           {t("shop.freeShippingAway", { amount: formatPrice(shipping.awayCents, currency) })}
         </p>
         <div
-          className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-paper/10"
+          className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line"
           role="progressbar"
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={pct}
           aria-label={t("shop.freeShippingOver", { amount: formatPrice(shipping.thresholdCents, currency) })}
         >
-          <div className="h-full rounded-full bg-paper transition-[width] duration-500" style={{ width: `${pct}%` }} />
+          <div className="h-full rounded-full bg-ink transition-[width] duration-500" style={{ width: `${pct}%` }} />
         </div>
       </li>,
     );
@@ -157,8 +157,8 @@ export function CartLadder({
   if (multiBuy.kind === "away" && shows("multi")) {
     rows.push(
       <li key="multi" className="flex items-center justify-between gap-3">
-        <p className="flex items-center gap-2 font-sans text-caption text-paper/75">
-          <Tag size={15} className="shrink-0 text-paper" aria-hidden />
+        <p className="flex items-center gap-2 font-sans text-caption text-quiet">
+          <Tag size={15} className="shrink-0 text-ink" aria-hidden />
           {tn("shop.ladderMultiAway", multiBuy.need, { percent: multiBuy.percent })}
         </p>
         <span
@@ -169,7 +169,7 @@ export function CartLadder({
           {Array.from({ length: Math.min(multiBuy.minItems, 10) }, (_, i) => (
             <span
               key={i}
-              className={cn("h-2 w-2 rounded-full", i < multiBuy.have ? "bg-paper" : "bg-paper/15")}
+              className={cn("h-2 w-2 rounded-full", i < multiBuy.have ? "bg-ink" : "bg-line")}
             />
           ))}
         </span>
@@ -197,7 +197,7 @@ export function CartLadder({
 
 function DoneRow({ icon, text }: { icon: React.ReactNode; text: string }) {
   return (
-    <li className="flex items-center gap-2 font-sans text-caption font-semibold text-emerald-300">
+    <li className="flex items-center gap-2 font-sans text-caption font-semibold text-green">
       <span className="shrink-0">{icon}</span>
       <span className="min-w-0">{text}</span>
       <Check size={14} className="shrink-0" aria-hidden />
@@ -224,13 +224,13 @@ export function FreeShippingMeter({
   const pct = Math.min(100, Math.round((subtotalCents / thresholdCents) * 100));
   return (
     <div className="mt-3">
-      <p className={"font-sans text-caption " + (done ? "font-semibold text-emerald-300" : "text-paper/70")}>
+      <p className={"font-sans text-caption " + (done ? "font-semibold text-green" : "text-quiet")}>
         {done
           ? t("shop.freeShippingUnlocked")
           : t("shop.freeShippingAway", { amount: formatPrice(thresholdCents - subtotalCents, currency) })}
       </p>
       <div
-        className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-paper/10"
+        className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line"
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={100}
@@ -238,7 +238,7 @@ export function FreeShippingMeter({
         aria-label={t("shop.freeShippingOver", { amount: formatPrice(thresholdCents, currency) })}
       >
         <div
-          className={"h-full rounded-full transition-[width] duration-500 " + (done ? "bg-green" : "bg-paper")}
+          className={"h-full rounded-full transition-[width] duration-500 " + (done ? "bg-green" : "bg-ink")}
           style={{ width: `${pct}%` }}
         />
       </div>

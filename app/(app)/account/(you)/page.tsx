@@ -45,15 +45,15 @@ export default async function AccountPage() {
     <>
     <YouMobile />
     <NotInApps>
-      <section className={`${SECTION} bg-night min-h-[calc(100dvh-72px)] hidden md:block native-md-hidden`}>
+      <section className={`${SECTION} bg-page min-h-[calc(100dvh-72px)] hidden md:block native-md-hidden`}>
         <article className="mx-auto max-w-[1080px] w-full">
-          <p className="font-sans text-detail font-semibold text-paper/55 mb-4">
+          <p className="font-sans text-detail font-semibold text-quiet mb-4">
             {t(m, "account.eyebrow")}
           </p>
-          <h1 className="text-display-sm md:text-display leading-[1.05] text-paper">
+          <h1 className="text-display-sm md:text-display leading-[1.05] text-ink">
             {t(m, "account.h1")}
           </h1>
-          <p className="mt-6 font-serif text-body text-paper/85 leading-[1.7] max-w-[640px]">
+          <p className="mt-6 font-serif text-body text-ink leading-[1.7] max-w-[640px]">
             <T k="account.twoWays" />
           </p>
 
@@ -61,11 +61,11 @@ export default async function AccountPage() {
             <UnsignedAccount />
           </div>
 
-          <p className="mt-10 font-sans text-ui text-paper/55 leading-[1.65] max-w-[640px]">
+          <p className="mt-10 font-sans text-ui text-quiet leading-[1.65] max-w-[640px]">
             <T k="ui.theFullDataHandlingRules" />{" "}
             <Link
               href="/privacy"
-              className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper"
+              className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink"
             >
               <T k="ui.privacyPage" />
             </Link>

@@ -210,7 +210,7 @@ export function SaintDoors({
           data-under-bar=""
           // On a phone a solid band under the bar, as the 1.7 switch was; on a
           // computer the row alone, clear of the study rail beside the page.
-          className="saint-doors-pin fixed inset-x-0 top-12 below-topbar z-20 bg-night px-5 py-2 md:pointer-events-none md:top-[72px] md:bg-transparent md:px-8"
+          className="saint-doors-pin fixed inset-x-0 top-12 below-topbar z-20 bg-page px-5 py-2 md:pointer-events-none md:top-[72px] md:bg-transparent md:px-8"
         >
           <div className="mx-auto w-full max-w-[1100px]">
             <div className="ui-choice mx-auto max-w-[420px] md:pointer-events-auto md:mx-0 md:shadow-float">

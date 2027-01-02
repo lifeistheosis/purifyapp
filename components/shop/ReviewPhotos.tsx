@@ -33,7 +33,7 @@ export function ReviewPhotos({ urls }: { urls?: string[] | null }) {
             type="button"
             onClick={() => setOpen(i)}
             aria-label={`Photo ${i + 1} of ${photos.length}`}
-            className="tap-press relative block h-20 w-20 overflow-hidden rounded-lg border border-white/10 bg-night-soft/60 transition-[border-color] hover:border-paper/35"
+            className="tap-press relative block h-20 w-20 overflow-hidden rounded-lg border border-line bg-card transition-[border-color] hover:border-quiet"
           >
             <Image src={u} alt="" fill sizes="80px" unoptimized className="object-cover" />
           </button>
@@ -95,7 +95,7 @@ function PhotoLightbox({
       role="dialog"
       aria-modal="true"
       aria-label={`Photo ${index + 1} of ${photos.length}`}
-      className="photo-comes fixed inset-0 z-[110] flex items-center justify-center bg-night/95 backdrop-blur-sm"
+      className="photo-comes fixed inset-0 z-[110] flex items-center justify-center bg-page"
       onTouchStart={(e) => {
         touchX.current = e.touches[0]?.clientX ?? null;
       }}
@@ -156,7 +156,7 @@ function PhotoLightbox({
           >
             <ChevronLeft size={18} className="-scale-x-100 rtl:scale-x-100" />
           </button>
-          <p className="absolute bottom-5 left-1/2 -translate-x-1/2 rounded-pill border border-paper/15 bg-night/70 px-3 py-1 font-sans text-caption tabular-nums text-paper/75">
+          <p className="absolute bottom-5 left-1/2 -translate-x-1/2 rounded-pill border border-line bg-night/70 px-3 py-1 font-sans text-caption tabular-nums text-quiet">
             {index + 1} {"/"} {photos.length}
           </p>
         </>

@@ -52,7 +52,7 @@ export function LegalPage({ doc, children }: { doc: LegalDoc; children: ReactNod
   // The shop's policy is a way in to the shop, so it stands at the foot only where the shop is open (lib/shop/flags.ts).
   const others = DOCS.filter((d) => d !== doc && (d !== "shop-policies" || shopEnabled()));
   return (
-    <section data-legal-page={doc} className="bg-night px-5 pb-12 pt-6 md:px-8 md:py-14">
+    <section data-legal-page={doc} className="bg-page px-5 pb-12 pt-6 md:px-8 md:py-14">
       {/* A computer: the rail and the text side by side, and the text's own folded list stands down. The
           rail's column runs the text's whole height, so the rail can stay with the reader as the text
           goes by. Never in the apps: a tablet there keeps the app's own shell and the folded list
@@ -63,10 +63,10 @@ export function LegalPage({ doc, children }: { doc: LegalDoc; children: ReactNod
         </aside>
         <article className="mx-auto w-full min-w-0 max-w-[640px]">
           <header data-legal-head="" className="flex items-center gap-3">
-            <span aria-hidden className="theology-plate grid size-11 shrink-0 place-items-center rounded-[13px] text-paper">
+            <span aria-hidden className="theology-plate grid size-11 shrink-0 place-items-center rounded-[13px] text-ink">
               <Mark size={22} />
             </span>
-            <p id={LEGAL_PAGE_NAME} className="min-w-0 font-sans text-detail font-semibold text-paper/60">
+            <p id={LEGAL_PAGE_NAME} className="min-w-0 font-sans text-detail font-semibold text-quiet">
               <T k={NAME[doc]} />
             </p>
           </header>
@@ -86,10 +86,10 @@ export function LegalPage({ doc, children }: { doc: LegalDoc; children: ReactNod
               {others.map((d) => (
                 <li key={d}>
                   <Link href={LEGAL_HREF[d]} className="ui-row">
-                    <span className="min-w-0 flex-1 font-heading text-body font-semibold leading-[1.3] text-paper">
+                    <span className="min-w-0 flex-1 font-heading text-body font-semibold leading-[1.3] text-ink">
                       <T k={LEGAL_TITLE_KEY[d]} />
                     </span>
-                    <ChevronRight size={16} className="shrink-0 text-paper/55 rtl:-scale-x-100" />
+                    <ChevronRight size={16} className="shrink-0 text-quiet rtl:-scale-x-100" />
                   </Link>
                 </li>
               ))}

@@ -40,7 +40,7 @@ export async function HymnsSection({ slug }: { slug: string }) {
     <div className={`max-w-[680px] ${DESKTOP_READING.column} space-y-12`}>
       {akathist ? (
         <article>
-          <p className="font-sans text-caption font-semibold text-paper/55">
+          <p className="font-sans text-caption font-semibold text-quiet">
             <T k="saints.voice.liturgicalLabel" />
           </p>
           <Link
@@ -48,7 +48,7 @@ export async function HymnsSection({ slug }: { slug: string }) {
             prefetch={false}
             className="ui-card ui-row press-card mt-2"
           >
-            <span className="min-w-0 flex-1 font-heading font-semibold text-title-sm leading-tight text-paper">
+            <span className="min-w-0 flex-1 font-heading font-semibold text-title-sm leading-tight text-ink">
               <T k={akathistTitleKey(akathist.slug)} />
             </span>
             <ChevronRight size={18} className="shrink-0 text-quiet rtl:-scale-x-100" />
@@ -57,32 +57,32 @@ export async function HymnsSection({ slug }: { slug: string }) {
       ) : null}
       {hymns.map(({ ref, workTitle, section }) => (
         <article key={`${ref.work}-${ref.section}`}>
-          <p className="font-sans text-caption font-semibold text-paper/55">
+          <p className="font-sans text-caption font-semibold text-quiet">
             <T k="saints.voice.liturgicalLabel" />
           </p>
-          <h2 lang="en" dir="ltr" className="mt-1 text-title-sm leading-tight text-paper">{section.title}</h2>
+          <h2 lang="en" dir="ltr" className="mt-1 text-title-sm leading-tight text-ink">{section.title}</h2>
           {section.framing ? (
             <div className="mt-4">
-              <p className="font-sans text-caption font-semibold text-paper/55">
+              <p className="font-sans text-caption font-semibold text-quiet">
                 <T k="saints.editorsNote" />
               </p>
-              <p lang="en" dir="ltr" className="mt-1 font-sans text-ui italic leading-[1.65] text-paper/70">{section.framing}</p>
+              <p lang="en" dir="ltr" className="mt-1 font-sans text-ui italic leading-[1.65] text-quiet">{section.framing}</p>
             </div>
           ) : null}
           <div lang="en" dir="ltr" className="mt-5 space-y-4">
             {section.paragraphs.map((p, i) => (
-              <p key={i} className="font-serif text-read leading-[1.7] text-paper/85">
+              <p key={i} className="font-serif text-read leading-[1.7] text-ink">
                 {p}
               </p>
             ))}
           </div>
           {section.citation ? (
-            <p lang="en" dir="ltr" className="mt-4 font-sans text-caption leading-snug text-paper/55">{section.citation}</p>
+            <p lang="en" dir="ltr" className="mt-4 font-sans text-caption leading-snug text-quiet">{section.citation}</p>
           ) : null}
           <Link
             href={`/saints/${slug}/${ref.work}#s${ref.section}`}
             prefetch={false}
-            className="mt-2 inline-flex min-h-11 items-center font-sans text-detail font-semibold text-paper/80 underline-offset-4 hover:text-paper hover:underline"
+            className="mt-2 inline-flex min-h-11 items-center font-sans text-detail font-semibold text-ink underline-offset-4 hover:text-ink hover:underline"
           >
             <T k="saints.hymns.readInWork" replacements={{ title: workTitle }} />
           </Link>

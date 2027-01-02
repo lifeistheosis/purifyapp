@@ -59,11 +59,11 @@ export function EikonBoutique({ store, products }: { store: ShopStore; products:
   const pieces = [...products].sort((a, b) => order[a.inventory_status] - order[b.inventory_status]);
 
   return (
-    <div className="dark-island relative isolate min-h-screen pb-24 text-paper">
+    <div className="dark-island relative isolate min-h-screen pb-24 text-ink">
       <div aria-hidden className="eikon-veil-in pointer-events-none fixed inset-0 -z-10 bg-[#0a0a0a]" />
 
       <header className="mx-auto max-w-[760px] px-6 pb-16 pt-20 text-center md:pb-24 md:pt-28">
-        <h1 className="text-display-sm text-paper md:text-display">
+        <h1 className="text-display-sm text-ink md:text-display">
           {store.public_name}
         </h1>
         <div
@@ -71,16 +71,16 @@ export function EikonBoutique({ store, products }: { store: ShopStore; products:
           className="eikon-rule-in mx-auto mt-6 h-px w-40"
           style={{ background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.35) 30%, rgba(255,255,255,0.6) 50%, rgba(255,255,255,0.35) 70%, transparent)" }}
         />
-        {store.tagline ? <p className="mt-6 font-serif text-lede italic text-paper/80">{store.tagline}</p> : null}
+        {store.tagline ? <p className="mt-6 font-serif text-lede italic text-ink">{store.tagline}</p> : null}
         {store.description ? (
-          <p className="mx-auto mt-5 max-w-[34rem] text-pretty font-serif text-body leading-[1.7] text-paper/70">
+          <p className="mx-auto mt-5 max-w-[34rem] text-pretty font-serif text-body leading-[1.7] text-quiet">
             {store.description}
           </p>
         ) : null}
       </header>
 
       {pieces.length === 0 ? (
-        <p className="px-6 text-center font-serif text-body text-paper/60">{t("shop.comingSoon")}</p>
+        <p className="px-6 text-center font-serif text-body text-quiet">{t("shop.comingSoon")}</p>
       ) : (
         <ul className="mx-auto grid max-w-[1200px] grid-cols-2 gap-x-4 gap-y-14 px-5 md:grid-cols-12 md:gap-x-8 md:gap-y-24 md:px-8">
           {pieces.map((p, i) => {
@@ -95,7 +95,7 @@ export function EikonBoutique({ store, products }: { store: ShopStore; products:
                     data-carry={pieceCarry(p.slug)}
                     data-carry-into={pieceCarry(p.slug)}
                     className={cn(
-                      "relative overflow-hidden rounded-[3px] bg-[#141414] ring-1 ring-inset ring-paper/[0.06] transition-[box-shadow] duration-500 group-hover:ring-paper/30",
+                      "relative overflow-hidden rounded-[3px] bg-[#141414] ring-1 ring-inset ring-line transition-[box-shadow] duration-500 group-hover:ring-quiet",
                       RATIO[i % RATIO.length],
                     )}
                   >
@@ -112,12 +112,12 @@ export function EikonBoutique({ store, products }: { store: ShopStore; products:
                   {/* Stacked on a phone, where half a screen is too narrow
                       to hold a title and a price side by side. */}
                   <div className="mt-4 flex flex-col gap-1 md:flex-row md:items-baseline md:justify-between md:gap-4">
-                    <h2 className="text-pretty text-title-sm leading-snug text-paper">{p.title}</h2>
-                    <p className="shrink-0 font-sans text-detail tabular-nums tracking-[0.08em] text-paper/80">
+                    <h2 className="text-pretty text-title-sm leading-snug text-ink">{p.title}</h2>
+                    <p className="shrink-0 font-sans text-detail tabular-nums tracking-[0.08em] text-ink">
                       {formatPrice(p.price_cents)}
                     </p>
                   </div>
-                  {p.subtitle ? <p className="mt-1 font-serif text-detail italic text-paper/55">{p.subtitle}</p> : null}
+                  {p.subtitle ? <p className="mt-1 font-serif text-detail italic text-quiet">{p.subtitle}</p> : null}
                 </Link>
               </li>
             );
@@ -132,15 +132,15 @@ export function EikonBoutique({ store, products }: { store: ShopStore; products:
           style={{ background: "linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent)" }}
         />
         {store.operational_disclosure ? (
-          <div className="mt-8 font-serif text-detail leading-[1.7] text-paper/60">
+          <div className="mt-8 font-serif text-detail leading-[1.7] text-quiet">
             <PolicyText text={store.operational_disclosure} />
           </div>
         ) : null}
         <p className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 font-sans text-caption">
-          <Link href="/shop/policies" className="inline-flex min-h-11 items-center text-paper/55 hover:text-paper">
+          <Link href="/shop/policies" className="inline-flex min-h-11 items-center text-quiet hover:text-ink">
             {t("shop.shippingRefundPolicy")}
           </Link>
-          <Link href="/shop" className="inline-flex min-h-11 items-center text-paper/55 hover:text-paper">
+          <Link href="/shop" className="inline-flex min-h-11 items-center text-quiet hover:text-ink">
             {t("shop.backToTheShop")}
           </Link>
         </p>

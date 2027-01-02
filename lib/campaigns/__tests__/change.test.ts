@@ -103,7 +103,7 @@ describe("the screens", () => {
     expect(sheet).toContain('<div role="radiogroup" aria-labelledby="campaign-change-icon"');
     expect(sheet).toContain("{BANNER_ICONS.map((slug) => {");
     expect(sheet).toContain("aria-checked={picture === slug}");
-    expect(sheet).toContain('picture === slug ? "border-paper" : "border-transparent"');
+    expect(sheet).toContain('picture === slug ? "border-ink" : "border-transparent"');
     expect(sheet).toContain("const banner = picture === campaignIcon(campaign.for_whom) ? null : picture;");
   });
 

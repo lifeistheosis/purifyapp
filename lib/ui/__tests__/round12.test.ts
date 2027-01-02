@@ -156,7 +156,7 @@ describe("16. The Fast: past days as marks", () => {
     expect(page).toContain('<ul className="grid grid-cols-7 gap-y-2">');
     expect(page).toContain("{[...recent].reverse().map((r) => {");
     expect(page).toContain("<FastGlyph kind={r.kind} size={14} />");
-    expect(page).toContain('m ? "bg-paper/15" : "ring-1 ring-paper/15",');
+    expect(page).toContain('m ? "bg-line" : "ring-1 ring-line",');
     expect(page).toContain("{r.date.getDate()}");
     // The fast is not named on every day: only in the day a tap opens (and in Today's card).
     const marks = page.slice(page.indexOf('<ul className="grid grid-cols-7'), page.indexOf("</ul>", page.indexOf('<ul className="grid grid-cols-7')));

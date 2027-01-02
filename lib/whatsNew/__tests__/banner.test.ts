@@ -70,7 +70,7 @@ describe("the release's picture", () => {
     const page = read("app/(app)/whats-new/page.tsx");
     expect(page).toContain("<ReleaseBannerPicture banner={banner} carry={{ into: BANNER_CARRY }} label />");
     expect(page).toContain("const banner = bannerOf(release);");
-    expect(page).toMatch(/<figure data-release-banner="" className="dark-island relative w-full overflow-hidden rounded-\[22px\] bg-night-soft">/);
+    expect(page).toMatch(/<figure data-release-banner="" className="dark-island relative w-full overflow-hidden rounded-\[22px\] bg-card">/);
     // One name for the move, on both ends.
     expect(BANNER_CARRY).toBe("release:banner");
     expect(read("components/whats-new/ReleaseBannerPicture.tsx")).toContain("data-carry={carry.from} data-carry-into={carry.into}");

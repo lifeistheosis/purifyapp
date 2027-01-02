@@ -89,7 +89,7 @@ export function SaintLife({
       key: "miracles",
       node: (
         <section id="miracles" aria-labelledby="saint-miracles" className="scroll-mt-32">
-          <h2 id="saint-miracles" className="text-title-sm leading-tight text-paper">
+          <h2 id="saint-miracles" className="text-title-sm leading-tight text-ink">
             <T k="saints.miracles" />
           </h2>
           <div className="mt-6">{miracles}</div>
@@ -101,16 +101,16 @@ export function SaintLife({
   return (
     <div>
       {/* In the reader's words where his life is written in them, on the device (./SaintInReadersLanguage.tsx). */}
-      <SaintShortBio english={saint.shortBio} className="max-w-[640px] font-sans text-body leading-relaxed text-paper/80" />
+      <SaintShortBio english={saint.shortBio} className="max-w-[640px] font-sans text-body leading-relaxed text-ink" />
       {/* Where those facts come from (1.9, November's saints): a page with no
           life of ours names its source under the entry, in the words of the
           study's own "Source". */}
       {saint.entrySource ? (
-        <p className="mt-3 max-w-[640px] font-sans text-caption leading-[1.55] text-paper/55">
+        <p className="mt-3 max-w-[640px] font-sans text-caption leading-[1.55] text-quiet">
           <T k="study.source" />: <span lang="en" dir="ltr">{saint.entrySource}</span>
         </p>
       ) : null}
-      <div className="mt-6 border-t border-paper/8 pt-5 lg:hidden">
+      <div className="mt-6 border-t border-line pt-5 lg:hidden">
         <SaintFacts saint={saint} />
       </div>
       {saint.titles?.length ? (
@@ -139,12 +139,12 @@ export function SaintLife({
         {readFrom.length ? (
           <section aria-labelledby="life-books" className={`mt-8 max-w-[680px] ${DESKTOP_READING.column}`}>
             {/* A sans label: the heading rule in globals.css sets Lora on every heading. */}
-            <h3 id="life-books" className="text-caption text-paper/55">
+            <h3 id="life-books" className="text-caption text-quiet">
               <T k="study.history.sources" />
             </h3>
             <ul className="mt-2 space-y-1.5">
               {readFrom.map((book) => (
-                <li key={book} lang="en" dir="ltr" className="font-sans text-caption leading-[1.55] text-paper/55">
+                <li key={book} lang="en" dir="ltr" className="font-sans text-caption leading-[1.55] text-quiet">
                   {book}
                 </li>
               ))}
@@ -155,7 +155,7 @@ export function SaintLife({
       {/* What would you add, and where is it written (1.9, call 24): under every life. */}
       <SuggestAddition name={saint.name} />
       {after.map((section) => (
-        <div key={section.key} className={cn("mt-12 border-t border-paper/8 pt-10", section.className)}>
+        <div key={section.key} className={cn("mt-12 border-t border-line pt-10", section.className)}>
           {section.node}
         </div>
       ))}

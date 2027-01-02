@@ -85,7 +85,7 @@ export function TickBox({ on, onChange, children, link }: { on: boolean; onChang
             {on ? <Check size={12} /> : null}
           </span>
         </button>
-        <label htmlFor={id} className="min-w-0 flex-1 cursor-pointer font-sans text-detail leading-relaxed text-paper/85">
+        <label htmlFor={id} className="min-w-0 flex-1 cursor-pointer font-sans text-detail leading-relaxed text-ink">
           {children} {link}
         </label>
       </div>
@@ -96,7 +96,7 @@ export function TickBox({ on, onChange, children, link }: { on: boolean; onChang
       <span aria-hidden className="rule-tick mt-0.5" data-on={on ? "" : undefined}>
         {on ? <Check size={12} /> : null}
       </span>
-      <span className="min-w-0 flex-1 font-sans text-detail leading-relaxed text-paper/85">{children}</span>
+      <span className="min-w-0 flex-1 font-sans text-detail leading-relaxed text-ink">{children}</span>
     </button>
   );
 }

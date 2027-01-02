@@ -110,10 +110,10 @@ export function BuyerRefundSection({
   if (latest && latest.status !== "cancelled") {
     return (
       <div className="ui-card">
-        <p className="font-sans text-ui font-semibold text-paper">
+        <p className="font-sans text-ui font-semibold text-ink">
           {REFUND_STATUS_LABELS[latest.status]}
         </p>
-        <p className="mt-1.5 font-sans text-detail text-paper/65">
+        <p className="mt-1.5 font-sans text-detail text-quiet">
           {latest.status === "requested"
             ? "The seller is reviewing your request."
             : latest.status === "approved"
@@ -124,12 +124,12 @@ export function BuyerRefundSection({
           {" · "}{t("shop.reason")} {REFUND_REASON_LABELS[latest.reason]}
         </p>
         {latest.resolution_note ? (
-          <p className="rounded-[14px] bg-fill mt-2 p-3 font-serif text-body text-paper/80 leading-[1.6]">
+          <p className="rounded-[14px] bg-fill mt-2 p-3 font-serif text-body text-ink leading-[1.6]">
             {t("shop.sellerSNote")}{latest.resolution_note}&rdquo;
           </p>
         ) : null}
         {error ? (
-          <p role="alert" className="mt-2 font-sans text-detail text-crimson-soft">
+          <p role="alert" className="mt-2 font-sans text-detail text-red">
             {error}
           </p>
         ) : null}
@@ -138,7 +138,7 @@ export function BuyerRefundSection({
             type="button"
             disabled={busy}
             onClick={() => void withdraw()}
-            className="mt-3 font-sans text-detail font-medium text-paper/60 hover:text-paper disabled:opacity-60"
+            className="mt-3 font-sans text-detail font-medium text-quiet hover:text-ink disabled:opacity-60"
           >
             {t("shop.withdrawRequest")}
           </button>
@@ -154,10 +154,10 @@ export function BuyerRefundSection({
     <div className="ui-card">
       {!open ? (
         <>
-          <p className="font-sans text-ui font-semibold text-paper">
+          <p className="font-sans text-ui font-semibold text-ink">
             {t("shop.somethingWrongWithThisOrder")}
           </p>
-          <p className="mt-1.5 font-sans text-detail text-paper/65">
+          <p className="mt-1.5 font-sans text-detail text-quiet">
             {t("shop.tellUsWhatHappenedAnd")}
           </p>
           <button
@@ -171,7 +171,7 @@ export function BuyerRefundSection({
       ) : (
         <form onSubmit={submit} className="space-y-4">
           <label className="block space-y-1.5">
-            <span className="font-sans text-caption font-semibold text-paper/60">
+            <span className="font-sans text-caption font-semibold text-quiet">
               {t("shop.whatHappened")}
             </span>
             <select name="reason" required defaultValue="damaged" className={field}>
@@ -183,7 +183,7 @@ export function BuyerRefundSection({
             </select>
           </label>
           <label className="block space-y-1.5">
-            <span className="font-sans text-caption font-semibold text-paper/60">
+            <span className="font-sans text-caption font-semibold text-quiet">
               {t("shop.anythingThatHelps")}
             </span>
             <textarea dir="auto"
@@ -195,7 +195,7 @@ export function BuyerRefundSection({
             />
           </label>
           {error ? (
-            <p role="alert" className="font-sans text-detail text-crimson-soft">
+            <p role="alert" className="font-sans text-detail text-red">
               {error}
             </p>
           ) : null}
@@ -214,7 +214,7 @@ export function BuyerRefundSection({
                 setOpen(false);
                 onCancel?.();
               }}
-              className="font-sans text-detail font-medium text-paper/60 hover:text-paper"
+              className="font-sans text-detail font-medium text-quiet hover:text-ink"
             >
               {t("shop.neverMind")}
             </button>
