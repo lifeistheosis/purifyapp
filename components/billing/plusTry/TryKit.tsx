@@ -15,9 +15,11 @@ import { textDir } from "@/lib/i18n/textDir";
 
 /**
  * The window: a page of the feature's own screen, working, set into the Plus
- * page with a soft light at its top and the words fading at its foot. It
- * scrolls inside itself, the way the screen does. The page's own palette
- * (`style`, the Candlelight preview's) stays inside it.
+ * page. Flat, with a fine edge, as everything since the update notes' N72: no
+ * light at its top and no fade at its foot. It scrolls inside itself, the way
+ * the screen does, and stands tall enough that a line is always cut at its
+ * foot where there is more. The page's own palette (`style`, a look's) stays
+ * inside it.
  */
 export function TryWindow({
   children,
@@ -49,10 +51,9 @@ export function TryWindow({
       aria-label={label}
       aria-busy={loading || undefined}
       data-plus-try-window=""
-      className={cn("plus-try-window relative isolate overflow-hidden rounded-[22px] bg-night text-paper", className)}
+      className={cn("plus-try-window relative isolate overflow-hidden rounded-[22px] bg-page text-ink", className)}
       style={style}
     >
-      <span aria-hidden className="plus-try-glow pointer-events-none absolute left-1/2 top-[-150px] -z-10 h-[300px] w-[420px] -translate-x-1/2" />
       {/* Under the lock's words (a sound's minute is up) the page is their backdrop, veiled on purpose: out of
           reach, unheard, and said so to the measure (checkMock read John 1 there at 2.4 to 3.4:1; Updates 28's walk). */}
       <div
@@ -73,16 +74,12 @@ export function TryWindow({
           children
         )}
       </div>
-      <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-b from-transparent to-night" />
-      {overlay ? <div className="plus-try-rest absolute inset-0 z-10 grid place-items-center bg-night/85 px-7 text-center">{overlay}</div> : null}
+      {overlay ? <div className="plus-try-rest absolute inset-0 z-10 grid place-items-center bg-page/90 px-7 text-center">{overlay}</div> : null}
     </div>
   );
 }
 
-/**
- * A carved track of a few choices, the chosen one white and softly lit, as
- * the plans' Yearly and Monthly are: never a scatter of pills.
- */
+/** One of a few, side by side: the one design's own track (app/pieces.css, .ui-choice). */
 export function TrySwitch<T extends string>({
   options,
   value,
@@ -98,7 +95,7 @@ export function TrySwitch<T extends string>({
   className?: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className={cn("plus-try-track mt-3.5 flex gap-1 rounded-pill p-1", className)}>
+    <div role="radiogroup" aria-label={label} className={cn("ui-choice mt-3", className)}>
       {options.map((o) => {
         const on = o.id === value;
         return (
@@ -109,13 +106,9 @@ export function TrySwitch<T extends string>({
             aria-checked={on}
             lang={o.lang} dir={textDir(o.lang)}
             onClick={() => onChange(o.id)}
-            className={cn(
-              "paywall-choice min-h-11 min-w-0 flex-1 rounded-pill px-2 font-sans text-detail font-semibold",
-              on ? "bg-accent text-on" : "text-quiet hover:text-ink",
-              o.className,
-            )}
+            className={cn("paywall-choice", o.className)}
           >
-            <span className="block truncate">{o.label}</span>
+            {o.label}
           </button>
         );
       })}
@@ -132,7 +125,7 @@ export function TryStrip({ children, label }: { children: ReactNode; label: stri
   );
 }
 
-/** One tile of a strip: the chosen one white and softly lit. */
+/** One tile of a strip: the chosen one on the accent. */
 export function TryTile({
   on,
   onClick,
@@ -157,9 +150,9 @@ export function TryTile({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "tap-press relative flex h-[86px] w-[86px] shrink-0 flex-col justify-between rounded-[12px] p-2.5 text-start",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper",
-        on ? "plus-try-tile-lit bg-accent text-on" : "bg-fill text-ink",
+        "tap-press relative flex h-[86px] w-[86px] shrink-0 flex-col justify-between rounded-[14px] p-2.5 text-start",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+        on ? "bg-accent text-on" : "bg-fill text-ink",
         className,
       )}
     >

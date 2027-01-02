@@ -2,7 +2,7 @@
 // margin of its own while it is hidden. On You, KeptVerse's hidden status line
 // kept its pb-3, stood 12 px out of a card that clips, and Share fell 12 px
 // under the finger when it appeared (Updates 98v; lib/you/__tests__/youBack.test.ts
-// holds the You tab). ChooseSheet's note kept its mt-2 the same way (named by 98v).
+// holds the You tab). The old choosing sheet's note kept its mt-2 the same way (named by 98v).
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";

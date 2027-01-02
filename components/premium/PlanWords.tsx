@@ -17,7 +17,7 @@ import { percentWords, planPrice, yearlySaving } from "@/lib/premium/planWords";
 export function PlanPrice({ cents, per }: { cents: number; per: "month" | "orYear" }) {
   const { t, locale } = useTranslate();
   if (per === "month") return <>{t("premium.perMonth", { price: planPrice(cents, locale) })}</>;
-  return <span className="text-paper/65">{t("premium.orPerYear", { price: planPrice(cents, locale) })}</span>;
+  return <span className="text-quiet">{t("premium.orPerYear", { price: planPrice(cents, locale) })}</span>;
 }
 
 /** What the yearly plan saves, and its free trial on a first subscription. */

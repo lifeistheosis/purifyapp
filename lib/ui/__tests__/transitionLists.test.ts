@@ -60,3 +60,24 @@ describe("transition lists", () => {
     ).toEqual([]);
   });
 });
+
+// `animation: none 320ms ease 80ms backwards` does not wait. CSS reads `none` as the fill and `backwards` as the name, so what
+// is delayed stands there from the first frame, blinks out at its turn and comes again. The words of the learning sheet did
+// (January 2, 2027), and no measure said so. A name given later is written over the longhands: duration, easing, delay, fill.
+describe("an animation named elsewhere", () => {
+  const sheets = (dir: string): string[] =>
+    fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((e) => {
+      const rel = path.posix.join(dir, e.name);
+      return e.isDirectory() ? sheets(rel) : e.name.endsWith(".css") ? [rel] : [];
+    });
+
+  it("keeps its fill: `none` never stands in one shorthand with it", () => {
+    const found = SURFACES.flatMap(sheets).flatMap((rel) =>
+      [...fs.readFileSync(path.join(ROOT, rel), "utf8").matchAll(/animation:[^;{}]*;/g)]
+        .map((m) => m[0])
+        .filter((a) => a.split(/,(?![^(]*\))/).some((one) => /\bnone\b/.test(one) && /\b(backwards|forwards|both)\b/.test(one)))
+        .map((a) => `${rel}: ${a}`),
+    );
+    expect(found).toEqual([]);
+  });
+});

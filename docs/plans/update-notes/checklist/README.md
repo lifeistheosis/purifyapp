@@ -26,6 +26,7 @@ One file for each note, `<number>.json`, with the page's push. It says where the
 | `look`, `lang`, `letters`, `time`, `day` | Only when the note is about it: `"parchment"`, `"ar"`, `1.35`, `"19:30"`, `"2027-01-04"` |
 | `reader` | `null` for somebody who is not signed in. Left out: a made-up reader of some months, with Plus (`"plus": false` without) |
 | `store` | What the device keeps besides, by key |
+| `shop` | `true` where Plus is sold: a stand-in for the phone's store answers with the plans, since a build with no store can only say that Plus is not available (`../own/checks/phone-store.mjs`; its options as an object) |
 | `picture` | A picture the chat made itself, where the app cannot show the note: an email, a widget, his admin. Its place from `docs/plans/update-notes/`. The one before it: `"old": { "picture": "..." }`. Nobody's name, no count and no sum in it |
 | `old` | The same place in Android 122, where its address or its taps were others. `null`: there was nothing before, so the new picture stands alone |
 

@@ -16,7 +16,7 @@ Each is its own file, made over the branch and over `origin/main`. After a patch
 
 **How the thirteen wait.** Their pictures, their rights and their round faces are on the branch. A build for Ven's own phone shows them (`NEXT_PUBLIC_TEST_BUILD=1`, `../all-in.md`). A build for a store and the website do not: the saint's page, the lists, the journal's covers and the credits leave them out, and `lib/saints/__tests__/waitingIcons.test.ts` holds each of these. An app's export for his phone was built and looked at on January 2, 01:05 UTC.
 
-**More wait the same way: old painted icons where readers see a print** (`icons.md`, the table of them). There the line in `lib/saints/saints.ts` names both, `waits("<the old icon>", "<today's picture>")`, and the row in `lib/saints/iconRights.ts` names today's as `until`. His build shows the old icon on the saint's page and on his books (`lib/reading/coverArt.ts`); a reader keeps what he has. An app for a store leaves the waiting files out (`scripts/lib/waiting-icons.mjs`).
+**More wait the same way: old painted icons where readers see a print** (`icons.md`, the table of them). There the line in `lib/saints/saints.ts` names both, `waits("<the old icon>", "<today's picture>")`, and the row in `lib/saints/iconRights.ts` names today's as `until`. His build shows the old icon on the saint's page and on his books (`lib/reading/coverArt.ts`); a reader keeps what he has. An app for a store leaves the waiting files out (`scripts/lib/waiting-icons.mjs`). **The twenty-one on paper, for his priest: `icons-for-a-priest-2.pdf`,** three sides: six with a question, six whom the wall names and no more, nine with nothing to ask.
 
 **When the priest has said Yes,** for each saint of whom he says it:
 

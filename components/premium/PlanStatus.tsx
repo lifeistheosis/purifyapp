@@ -15,22 +15,18 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { PlusCheck, PREMIUM_CTA } from "@/components/premium/PremiumUI";
 import { cn } from "@/lib/cn";
 
-/** "You're on Purify Pro/Plus" bar shown at the top of the plan pages. Gold
- *  and graphite since the 2026-09-28 premium redesign (it was green), and
- *  graphite alone since 1.7.2, when the gold left every premium surface. */
+/** "You're on Purify Pro/Plus", first on the page of the three plans, with the way to manage it. */
 export function CurrentPlanBanner() {
   const { t } = useTranslate();
   const tier = usePremiumTier();
   if (tier !== "plus" && tier !== "pro") return null;
   const name = tier === "pro" ? "Purify Pro" : "Purify Plus";
   return (
-    <div className="px-5 md:px-8 pt-6">
-      <div
-        className="dark-island ui-card mx-auto flex max-w-[760px] flex-wrap items-center justify-between gap-3"
-      >
-        <span className="flex items-center gap-2.5 font-sans text-ui font-semibold text-paper">
+    <div className="px-5 pt-5 md:px-8">
+      <div className="ui-card mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-3">
+        <span className="ui-text flex items-center gap-2.5 font-semibold">
           <PlusCheck />
-          {t("ui.youReOn")} <span className="text-paper">{name}</span>
+          {t("ui.youReOn")} {name}
         </span>
         <Link
           href="/account"

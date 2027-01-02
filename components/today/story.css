@@ -224,7 +224,7 @@ html[dir="rtl"] .story {
  background: linear-gradient(to bottom, transparent, var(--page) var(--above));
  opacity: clamp(0, calc((var(--letters, 1) - 1) * 10), 1);
 }
-.story-words > * + * {
+.story-words > :where(:not(:first-child)) {
  margin-top: 4px;
 }
 .story .story-title {
@@ -319,6 +319,26 @@ html[dir="rtl"] .story {
 }
 .story[data-card="cover"] .story-foot {
  padding-bottom: calc(var(--spacing) * 4);
+}
+/* Who made the picture, where its licence asks it (lib/credits/saintPictures.ts). A tap opens the page that names them all, with
+   the licence and the source; its arrow is the one every source here has. */
+.story-made {
+ margin-bottom: calc(var(--spacing) * -3);
+ color: var(--quiet);
+ font-size: 13px;
+ line-height: 1.4;
+}
+.story-made > a {
+ display: inline-flex;
+ min-height: 44px;
+ align-items: center;
+}
+.story-made span::after {
+ content: "\00a0\203a";
+ position: relative;
+ top: 0.05em;
+ font-size: 1.5em;
+ line-height: 0;
 }
 /* One way on, whole; under it, what comes after it, and the words to send to somebody. */
 .story-after {
@@ -457,7 +477,11 @@ html[dir="rtl"] .story {
  .story .story-foot > :is(.ui-full, .story-after) {
   max-width: 440px;
  }
- /* The last card's foot is taller, so his icon is smaller, and the words begin beside it. */
+ /* The maker's line makes the foot taller, and the last card's is taller still: his icon is smaller by as much, and the words
+    begin beside it. */
+ .story[data-made] {
+  --beside: min(min(560px, 100svh - var(--inset-top) - var(--inset-bottom) - 137px) * 0.8, (min(100vw, 1040px) - 2 * var(--side)) * 0.42);
+ }
  .story[data-card="end"] {
   --beside: min(min(560px, 100svh - var(--inset-top) - var(--inset-bottom) - 190px) * 0.8, (min(100vw, 1040px) - 2 * var(--side)) * 0.42);
  }

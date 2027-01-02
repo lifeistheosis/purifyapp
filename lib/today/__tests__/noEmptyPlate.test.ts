@@ -83,7 +83,7 @@ describe("the large place on Today", () => {
   });
 
   it("is the saint whose story the streak's sheet offers", () => {
-    expect(readFileSync("components/streak/StreakSheet.tsx", "utf8")).toMatch(/const his = day && firstSaint\(day, style, reckoning\);\s*const story = storyOn\(his\?\.saint\?\.slug, his\?\.on\);/);
+    expect(readFileSync("components/streak/StreakSheet.tsx", "utf8")).toMatch(/const his = day && firstSaint\(day, style, reckoning\);\s*const story = storyOn\(his\?\.story, his\?\.on\);/);
   });
 });
 
