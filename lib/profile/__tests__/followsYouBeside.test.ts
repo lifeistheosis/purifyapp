@@ -32,8 +32,8 @@ describe("the @handle and Follows you", () => {
     expect(both.inner.startsWith(alone.inner)).toBe(true);
     expect(alone.inner).toMatch(/^<span dir="ltr"[^>]*>@herman<\/span>$/);
     const css = readFileSync(join(process.cwd(), "components/community/profile/profile.css"), "utf8");
-    expect(/\.pf-words \{([^}]*)\}/.exec(css)?.[1]).toContain("text-align: start");
-    expect(/\.pf-handle \{([^}]*)\}/.exec(css)?.[1]).not.toMatch(/center|space-between/);
+    expect(/\n\s*\.pf-words \{([^}]*)\}/.exec(css)?.[1]).toContain("text-align: start");
+    expect(/\n\s*\.pf-handle \{([^}]*)\}/.exec(css)?.[1]).not.toMatch(/center|space-between/);
   });
 
   it("the mark comes after it, whole on its line, and fades in as it comes", () => {

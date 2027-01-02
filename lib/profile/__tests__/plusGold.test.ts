@@ -226,9 +226,14 @@ describe("saving a colour", () => {
 
 describe("the editor", () => {
   const src = readFileSync(path.resolve(__dirname, "../../../components/community/profile/ProfileEditor.tsx"), "utf8");
+  /** Its choices, one tool's at a time (N42). */
+  const choices = readFileSync(path.resolve(__dirname, "../../../components/community/profile/EditorLook.tsx"), "utf8");
 
   it("offers the greys to everyone, and tries the Church's colours on like a Plus option", () => {
-    expect(src).toContain("GREYS.map((g) =>");
+    // The banner's and the theme's, each before the line that parts what is free from what comes with Plus.
+    expect(choices.match(/GREYS\.map\(\(g\) =>/g)).toHaveLength(2);
+    expect(choices).toContain("{BANNER_COLORS.map((c) => cloth(");
+    expect(choices.indexOf("GREYS.map((g) =>")).toBeLessThan(choices.indexOf("BANNER_COLORS.map((c) =>"));
     expect(src).toContain("plusBannerChanged(a, b) ||");
     expect(src).toContain("plusThemeChanged(a, b) ||");
     expect(src).toContain("const bannerTried = !subscribed && plusBannerChanged(draft, saved);");
@@ -241,12 +246,14 @@ describe("the editor", () => {
   });
 
   it("starts the colour picker and the moving banners from a grey, not the gold", () => {
-    expect(src).toContain('const NO_BANNER = "#3a3a40";');
-    expect(src).not.toContain(GOLD);
+    expect(choices).toContain('const NO_BANNER = "#3a3a40";');
+    for (const code of [src, choices]) expect(code).not.toContain(GOLD);
   });
 
   it("has no streak switch: a profile shows no streak (refinement 4)", () => {
-    expect(src).not.toContain("showStreak");
-    expect(src).not.toContain("profile.streakToggle");
+    for (const code of [src, choices]) {
+      expect(code).not.toContain("showStreak");
+      expect(code).not.toContain("profile.streakToggle");
+    }
   });
 });

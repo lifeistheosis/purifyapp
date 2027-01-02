@@ -1,7 +1,7 @@
 // Made-up members for the checks, each wearing something else, and the sheet they open in. Given to the design's checks
-// by name (system/checks/screens.mjs): "own", "member", "member-2", "dressed", "dressed-2", "own-dressed".
+// by name (system/checks/screens.mjs): "own", "member", "member-2", "dressed", "dressed-2", and the editor, "edit" and its parts.
 import { community, DAY, NOW } from "../../feed/checks/sample.mjs";
-import { sleep, still } from "../../../system/checks/lib.mjs";
+import { PROFILE, sleep, still } from "../../../system/checks/lib.mjs";
 
 const PLAIN = { bannerColor: null, bannerUrl: null, themePrimary: null, themeAccent: null, decoration: null, effect: null, nameColor: null, bannerMotion: null };
 const at = (id) => ({ id, since: "2026-12-01T00:00:00Z" });
@@ -28,6 +28,26 @@ const opened = (down = 0) => async (page) => {
   if (down) { await page.evaluate((y) => { const s = [...document.querySelectorAll("[role=dialog] *")].find((e) => e.scrollHeight > e.clientHeight + 4 && /(auto|scroll)/.test(getComputedStyle(e).overflowY)); if (s) s.scrollTop = y; }, down); await sleep(700); }
 };
 const sheet = (o) => ({ day: DAY, answers: answers(o), wait: 3200 });
+
+/** The editor after these taps, in turn: a tool's id, a tile's place in its set (from 0), or a part's id after "#". */
+const edited = (...taps) => async (page) => {
+  for (const x of taps) {
+    if (typeof x === "number") {
+      // As a finger does it: the tile is brought into the room between the held card and the bar at the foot first.
+      await page.locator(".pe-tile").nth(x).evaluate((e) => {
+        const t = e.getBoundingClientRect(), from = document.querySelector(".pe-hold").getBoundingClientRect().bottom, to = innerHeight - 96;
+        if (t.top < from || t.bottom > to) scrollBy({ top: t.top - from - 12, behavior: "instant" });
+      });
+      await page.locator(".pe-tile").nth(x).tap();
+    }
+    else if (x.startsWith("#")) await page.locator(`#pe-part-${x.slice(1)}`).tap();
+    else if (x.startsWith("@")) await page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), Number(x.slice(1)));
+    else await page.locator(`[data-tool="${x}"]`).tap();
+    await sleep(700);
+  }
+  await sleep(500); await still(page);
+};
+const EDIT = "/account/profile/edit/";
 export const PROFILES = [
   { id: "own", name: "Your own profile", to: "/account/profile/" },
   { id: "own-2", name: "Your own profile, further", to: "/account/profile/", act: async (page) => { await page.evaluate(() => scrollTo({ top: 760, behavior: "instant" })); await sleep(500); } },
@@ -35,4 +55,13 @@ export const PROFILES = [
   { id: "member-2", name: "A member's profile, further", to: "/community/", o: sheet({}), act: opened(760), sel: "[role=dialog]" },
   { id: "dressed", name: "A member with everything on", to: "/community/", o: sheet({ cosmetics: DRESSED }), act: opened(), sel: "[role=dialog]" },
   { id: "dressed-2", name: "A member with everything on, further", to: "/community/", o: sheet({ cosmetics: DRESSED }), act: opened(760), sel: "[role=dialog]" },
+  { id: "edit", name: "The editor: a banner", to: EDIT, act: edited(6) },
+  { id: "edit-theme", name: "The editor: a theme tried on", to: EDIT, act: edited("theme", 7) },
+  { id: "edit-frame", name: "The editor without Plus: a frame tried on", to: EDIT, o: { plus: false, answers: { "/api/profile/me": { state: "ok", ok: true, profile: { ...PROFILE, subscribed: false, tier: null } } } }, act: edited("frame", 3) },
+  { id: "edit-effect", name: "The editor: an effect", to: EDIT, act: edited("effect", 1) },
+  { id: "edit-name", name: "The editor: a name's color", to: EDIT, act: edited("name", 1) },
+  { id: "edit-badges", name: "The editor: the badges", to: EDIT, act: edited("badges", 1) },
+  { id: "edit-words", name: "The editor: the words", to: EDIT, act: edited("#words") },
+  { id: "edit-words-2", name: "The editor: what you keep close, and links", to: EDIT, act: edited("#words", "@640") },
+  { id: "edit-share", name: "The editor: privacy", to: EDIT, act: edited("#share") },
 ];
