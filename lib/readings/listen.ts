@@ -1,7 +1,9 @@
 import { readSpeed } from "@/lib/player/speed";
 import { currentTimeNow, getAudioSnapshot, pause, play, seek, setLoopMode, setTrack, subscribeAudio } from "@/lib/prayers/persistentAudioStore";
-import { hasReadAloud, readAloudManifest, readAloudSrc, verseCaptions, type ReadAloudManifest } from "@/lib/readAloud/chapters";
+import { readAloudManifest, readAloudSrc, takeOfSrc, verseAt, verseCaptions, type ReadAloudManifest } from "@/lib/readAloud/chapters";
 import { readAloudCover } from "@/lib/readAloud/covers";
+import { takeFor } from "@/lib/voices/reads";
+import { FIRST_TAKE, type BibleText, type Take } from "@/lib/voices/voices";
 
 import type { FlowItem } from "./flow";
 
@@ -45,19 +47,31 @@ export type ListenPart = {
    * rather than what you see"). Kept inside the span's own times (partTimes).
    */
   cut?: { at: number; end: number };
+  /** The Bible it is read from, where that is not the King James (N35). */
+  text?: BibleText;
+  /** The very recording it is cut out of, where no other will do: the verse of the day is measured in Heart's. Else the reader's own voice reads it. */
+  take?: Take;
 };
 
-/** Every span of every reading that has a recording, in the walk's order. */
+/** Who reads a part. */
+function takeOfPart(part: ListenPart): Take {
+  return part.take ?? takeFor(part.book, part.chapter, part.text ?? "kjv") ?? FIRST_TAKE;
+}
+
+/** Every span of every reading that has a recording, in the walk's order, in the Bible the page shows (`text`). */
 export function listenParts(
   items: FlowItem[],
   names: (item: FlowItem) => { title: string; artist: string },
-  heard: (book: string, chapter: number) => boolean = hasReadAloud,
+  text: BibleText = "kjv",
+  heard: (book: string, chapter: number) => boolean = (book, chapter) => takeFor(book, chapter, text) !== null,
 ): ListenPart[] {
   return items.flatMap((item, reading) => {
     const { title, artist } = names(item);
     return item.places
       .filter((place) => heard(place.book, place.chapter))
-      .flatMap((place) => place.ranges.map(([from, to]) => ({ book: place.book, chapter: place.chapter, from, to, title, artist, reading })));
+      .flatMap((place) =>
+        place.ranges.map(([from, to]) => ({ book: place.book, chapter: place.chapter, from, to, title, artist, reading, ...(text === "kjv" ? {} : { text }) })),
+      );
   });
 }
 
@@ -264,7 +278,30 @@ export function stepListening(by: -1 | 1): void {
   void playPart(to);
 }
 
-async function playPart(i: number): Promise<ListenStart> {
+/**
+ * The voice was changed while the readings are heard (N35): the span goes on
+ * in the one that reads it now, from the first word of the verse it was at.
+ * False where no reading is on the player.
+ */
+export async function readingsInChosenVoice(goOn: boolean): Promise<boolean> {
+  const current = run;
+  if (!current || current.at < 0 || current.loading || getAudioSnapshot().src !== current.src) return false;
+  const part = current.parts[current.at];
+  // The verse of the day keeps the voice it is measured in.
+  if (part.take) {
+    if (goOn) play();
+    return true;
+  }
+  current.loading = true;
+  const t = currentTimeNow();
+  const then = await readAloudManifest(part.book, part.chapter, takeOfSrc(current.src) ?? FIRST_TAKE);
+  if (run !== current) return true;
+  await playPart(current.at, { verse: (then && verseAt(then, t)) ?? undefined, still: !goOn });
+  return true;
+}
+
+/** `verse`: begin at that verse of the span. `still`: put it on the player, and leave it at rest. */
+async function playPart(i: number, o: { verse?: number; still?: boolean } = {}): Promise<ListenStart> {
   const current = run;
   if (!current) return "replaced";
   const part = current.parts[i];
@@ -279,14 +316,17 @@ async function playPart(i: number): Promise<ListenStart> {
     return current.at >= 0 ? "playing" : "unheard";
   }
   current.loading = true;
-  const manifest = await readAloudManifest(part.book, part.chapter);
+  const take = takeOfPart(part);
+  const manifest = await readAloudManifest(part.book, part.chapter, take);
   // Stopped, or started over, while the timings were on their way.
   if (run !== current) return "replaced";
   const times = manifest ? partTimes(manifest, part) : null;
   if (!manifest || !times) return playPart(i + 1);
-  const src = readAloudSrc(part.book, part.chapter);
+  const src = readAloudSrc(part.book, part.chapter, undefined, take);
   const cover = readAloudCover(part.book);
-  Object.assign(current, { at: i, src, start: times.start, end: times.end, last: times.start });
+  const from = o.verse === undefined ? undefined : manifest.verses.find((v) => v.n === o.verse)?.at;
+  const start = Math.max(times.start, from ?? 0);
+  Object.assign(current, { at: i, src, start, end: times.end, last: start });
   tellPlace();
   setTrack(src, {
     title: part.title,
@@ -304,8 +344,8 @@ async function playPart(i: number): Promise<ListenStart> {
   const loaded = getAudioSnapshot().duration > 0 && getAudioSnapshot().src === src;
   current.placed = loaded;
   current.loading = false;
-  if (loaded) seek(times.start);
-  play();
+  if (loaded) seek(start);
+  if (!o.still) play();
   return "playing";
 }
 

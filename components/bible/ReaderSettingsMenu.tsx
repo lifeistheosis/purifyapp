@@ -10,10 +10,12 @@ import { Letters } from "@/components/reader/settings/Letters";
 import { Looks } from "@/components/reader/settings/Looks";
 import { PageInSight } from "@/components/reader/settings/PageInSight";
 import { restOf } from "@/components/reader/settings/rest";
+import { VoiceRow } from "@/components/reader/voices/VoiceRow";
 import { useLive } from "@/components/reader/settings/useLive";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Sliders } from "@/components/ui/icons/Sliders";
 import { Sheet } from "@/components/ui/Sheet";
+import type { VoicesAt } from "@/lib/voices/sheet";
 
 import { ReaderPill } from "./ReaderPill";
 
@@ -118,11 +120,12 @@ export function ReaderSettingsSheet({
 /**
  * The computer's Reader pill: a panel under the pill, right-aligned because
  * the pill sits at the right of the toolbar, and the chapter beside it is its
- * preview. The same letters and looks as the phone's sheet, and Night reading.
+ * preview. The same letters and looks as the phone's sheet, who reads aloud
+ * (`at`: the chapter and the words the page shows), and Night reading.
  * Focus, the Greek, the version and the sound have pills of their own beside
  * it. Phones and tablets have no pill: their sheet is ./ReaderSheet.tsx.
  */
-export function ReaderSettingsMenu({ startSize }: { startSize?: ReaderSize }) {
+export function ReaderSettingsMenu({ startSize, at }: { startSize?: ReaderSize; at: VoicesAt }) {
   const { t } = useTranslate();
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -196,6 +199,7 @@ export function ReaderSettingsMenu({ startSize }: { startSize?: ReaderSize }) {
             <Letters startSize={startSize} />
             <Looks grid />
             <div className="ui-group">
+              <VoiceRow at={at} onLeave={() => setOpen(false)} />
               <NightReadingRow startSize={startSize} onFocused={() => setOpen(false)} />
             </div>
           </div>

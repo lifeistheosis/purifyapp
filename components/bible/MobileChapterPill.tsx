@@ -11,7 +11,7 @@ import { ReadAloudPillButton } from "./ReadAloud";
 import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
 import { AmbienceButton } from "@/components/player/AmbienceButton";
 import { cn } from "@/lib/cn";
-import { readingOfSrc, useHasReadAloud } from "@/lib/readAloud/chapters";
+import { readingOfSrc, takeOfSrc } from "@/lib/readAloud/chapters";
 import type { DownloadableBible } from "@/lib/bible/downloads/catalog";
 import { useOverlayOpen } from "@/lib/ui/overlay";
 import { EVERYTHING, useOwnPlayer } from "@/lib/player/pagePlayer";
@@ -21,6 +21,8 @@ import { ReaderDock } from "./ReaderDock";
 import { useDayReading } from "./useDayReading";
 import { listenToChapter } from "@/lib/readAloud/play";
 import { useReadingComing } from "@/lib/readAloud/rollOn";
+import { useTakeFor } from "@/lib/voices/reads";
+import { textShown } from "@/lib/voices/voices";
 
 /** Where the pill stands: a phone's width on the web (md:hidden), and every width in the apps (native-md-flex). */
 const PHONE = "(max-width: 767.98px)";
@@ -143,7 +145,7 @@ export function MobileChapterPill({
   totalVerses: number;
   /** Whether Listen may read this page: not a licensed translation's (1.9). The pill and the dock both keep it. */
   listen?: boolean;
-  /** The downloaded Bible the page shows the chapter in, or null for the English: no Listen over it, since Heart reads the English. */
+  /** The downloaded Bible the page shows the chapter in, or null for the app's English: no Listen over it where no voice reads its words. */
   bible?: DownloadableBible | null;
   /** What the chapter is shown in, when not the English: the running line looks at the verses again when it changes. */
   textKey?: string;
@@ -155,11 +157,11 @@ export function MobileChapterPill({
   const next = nextChapter(slug, chapter);
   const [sheetOpen, setSheetOpen] = useState(false);
   const covered = useOverlayOpen();
-  // Listen: the English where Heart's recording of it is (the New Testament
-  // today), the only voice since his word of 2026-11-16; never over a
-  // downloaded Bible, which Heart does not read.
-  const recorded = useHasReadAloud(slug, chapter);
-  const reads = listen && !bible && recorded;
+  // Listen: where a recorded voice has read the chapter in the words the page
+  // shows (N35, lib/voices/reads.ts).
+  const text = textShown(bible);
+  const recorded = useTakeFor(slug, chapter, text) !== null;
+  const reads = listen && recorded;
   // The dock: the player and the chapter in one card while anything is loaded.
   const dockShows = useDockShows();
   useOwnPlayer(dockShows ? HOSTS_EVERYTHING : NOTHING);
@@ -177,10 +179,10 @@ export function MobileChapterPill({
   // before its reading does, and the dock offered Listen for that moment, then
   // Speed (lib/readAloud/rollOn.ts, readingComing).
   const coming = useReadingComing(slug, chapter);
-  const hereLoaded = coming || (!bible && loaded?.book === slug && loaded.chapter === chapter);
+  const hereLoaded = coming || (loaded?.book === slug && loaded.chapter === chapter && takeOfSrc(src)?.text === text);
   // In a chapter opened for the day's reading, Listen is that reading's (useDayReading.ts), offered again once it has
   // been heard though the chapter is the one loaded.
-  const dayReading = useDayReading(slug, chapter);
+  const dayReading = useDayReading(slug, chapter, text);
   const listenHere = reads && (!hereLoaded || Boolean(dayReading?.asks && !coming && !playing));
   // How the name fits (the doc above): 0 as drawn, 1 with Listen's word given
   // way and the name on up to two lines, 2 with the controls on a row of their

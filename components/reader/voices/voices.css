@@ -1,0 +1,109 @@
+/* Where the voice that reads is chosen (N35): components/reader/voices/VoicesSheet.tsx. Names of the look alone
+   (app/looks.css), sizes and corners of the one system. The shape of a voice and the words it lights are the Verse of the
+   Day's (components/today/verse-card.css). */
+.vs {
+ display: flex;
+ flex-direction: column;
+ gap: calc(var(--spacing) * 5);
+}
+.vs-verse {
+ margin: 0;
+}
+.vs-words {
+ margin: 0;
+ color: var(--ink);
+ font-family: var(--font-serif);
+ font-size: 22px;
+ font-weight: 500;
+ line-height: 1.4;
+ letter-spacing: -0.005em;
+ text-wrap: pretty;
+}
+.vs-verse > .ui-line {
+ margin-top: 8px;
+}
+
+/* Two and two; with letters from 130% up, one under the other. */
+.vs-voices {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 8px;
+}
+.vs-voice {
+ display: flex;
+ flex: 1 1 max(calc(50% - 4px), (var(--letters, 1) - 1.29) * 99999px);
+ flex-direction: column;
+ align-items: stretch;
+ min-width: 0;
+ border-radius: 14px;
+ padding: 16px 16px 14px;
+ background-color: var(--fill);
+ color: var(--ink);
+ text-align: start;
+ transition:
+  background-color 200ms var(--ease-house),
+  color 200ms var(--ease-house);
+}
+.vs-voice > .vod-wave {
+ flex: none;
+ height: 28px;
+ -webkit-mask-image: var(--wave-half);
+ mask-image: var(--wave-half);
+}
+.vs-name {
+ margin-top: 12px;
+ font-size: 17px;
+ font-weight: 600;
+ line-height: 1.3;
+}
+.vs-line {
+ margin-top: 2px;
+ color: var(--quiet);
+ font-size: 15px;
+ line-height: 1.35;
+ transition: color 200ms var(--ease-house);
+}
+/* The reader's own. */
+.vs-voice[aria-pressed="true"] {
+ background-color: var(--accent);
+ color: var(--on);
+}
+.vs-voice[aria-pressed="true"] > .vs-line {
+ color: var(--on);
+}
+.vs-voice[aria-pressed="true"] > .vod-wave {
+ background: var(--on);
+}
+@supports (color: color-mix(in srgb, red, blue)) {
+ .vs-voice[aria-pressed="true"] > .vod-wave {
+  background: color-mix(in srgb, var(--on) 45%, transparent);
+ }
+}
+.vs-voice[aria-pressed="true"] .vod-wave-said {
+ background: var(--on);
+}
+/* Its last word is said: the shape empties after it, as the Verse of the Day's does. */
+.vs-voice[data-phase="done"] .vod-wave-said {
+ transform: translateX(100%);
+ transition: transform 520ms var(--ease-house);
+}
+
+/* One line under them, which changes with the voice: the room of the longest is kept, so nothing moves for it. */
+.vs-foot {
+ display: grid;
+}
+.vs-foot > * {
+ grid-area: 1 / 1;
+}
+.vs-foot > [aria-hidden] {
+ visibility: hidden;
+}
+:where([data-motion="reduce"]) :is(.vs-voice, .vs-line, .vs-voice[data-phase="done"] .vod-wave-said) {
+ transition: none;
+}
+/* Where the sheet is wide, all four side by side. */
+@media (min-width: 640px) {
+ .vs-voice {
+  flex-basis: max(calc(25% - 6px), (var(--letters, 1) - 1.29) * 99999px);
+ }
+}

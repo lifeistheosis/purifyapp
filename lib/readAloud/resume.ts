@@ -15,7 +15,9 @@
 
 import { getAudioSnapshot, subscribeAudio } from "@/lib/prayers/persistentAudioStore";
 
-import { readingOfSrc } from "./chapters";
+import { takeFolder } from "@/lib/voices/voices";
+
+import { readingOfSrc, takeOfSrc } from "./chapters";
 
 const KEY = "purify:readAloud.place";
 /** A place older than this is forgotten: the reader has moved on. */
@@ -27,7 +29,8 @@ const DONE_S = 15;
 /** How often a place is kept while it plays. */
 const EVERY_MS = 5_000;
 
-export type Place = { chapter: number; at: number; when: number };
+/** `take`: the folder of the take it was heard in (lib/voices/voices.ts), left out for Heart's King James. Another says each verse at a time of its own. */
+export type Place = { chapter: number; at: number; when: number; take?: string };
 
 function read(): Record<string, Place> {
   try {
@@ -56,7 +59,7 @@ export function placeIn(book: string, now: number = Date.now()): Place | null {
 }
 
 /** Keep where a chapter is (the player calls this as it plays and when it stops). */
-export function keepPlace(book: string, chapter: number, at: number, duration: number, now: number = Date.now()): void {
+export function keepPlace(book: string, chapter: number, at: number, duration: number, now: number = Date.now(), take = ""): void {
   if (typeof window === "undefined" || !Number.isFinite(at)) return;
   const all = read();
   if (duration > 0 && at >= duration - DONE_S) {
@@ -68,7 +71,7 @@ export function keepPlace(book: string, chapter: number, at: number, duration: n
     return;
   }
   if (at < BEGUN_S) return;
-  all[book] = { chapter, at: Math.floor(at), when: now };
+  all[book] = { chapter, at: Math.floor(at), when: now, ...(take ? { take } : {}) };
   write(all);
 }
 
@@ -99,7 +102,8 @@ export function watchPlaces(): void {
     // Every few seconds while it plays, and at once when it stops.
     if (!stopped && now - kept < EVERY_MS) return;
     kept = now;
-    keepPlace(reading.book, reading.chapter, s.currentTime, s.duration, now);
+    const take = takeOfSrc(s.src);
+    keepPlace(reading.book, reading.chapter, s.currentTime, s.duration, now, take ? takeFolder(take) : "");
   });
 }
 

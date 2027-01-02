@@ -27,9 +27,10 @@ describe("the audio the apps carry", () => {
     expect(shipped.length).toBeGreaterThan(0);
     // A folder of our own making can be recorded once for all its files (the
     // Bible read aloud, 1.8: a file a chapter; the verse of the day read
-    // alone, 2.1: a file a verse).
+    // alone, 2.1: a file a verse; the voices to choose among, 2.2: a file a
+    // voice).
     const folders = [...doc.matchAll(/`(public\/audio\/[^`]+\/)` \(every file\)/g)].map((m) => m[1]);
-    expect(folders).toEqual(["public/audio/read/", "public/audio/listen/verse/"]);
+    expect(folders).toEqual(["public/audio/read/", "public/audio/listen/verse/", "public/audio/listen/voices/"]);
     const recorded = (f: string) => doc.includes("`" + f + "`") || folders.some((d) => f.startsWith(d));
     expect(shipped.filter((f) => !recorded(f))).toEqual([]);
   });

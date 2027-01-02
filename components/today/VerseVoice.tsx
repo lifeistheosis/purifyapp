@@ -61,22 +61,26 @@ export function VerseVoice({ phase, sound, onTap, warm }: { phase: VersePhase; s
   );
 }
 
+/** What the words and the shape are lit by: the app's one player, or a sound that plays on an element of its own (lib/voices/sayIt.ts). */
+export type Clock = { subscribe: (told: () => void) => () => void; now: () => number };
+const PLAYER: Clock = { subscribe: subscribeClock, now: clockNow };
+
 /** The voice's shape, and how much of it has been said. It runs from left to right in every language, as the time in a player does. */
-function Wave({ sound, phase }: { sound: VerseSound; phase: VersePhase }) {
+export function Wave({ sound, phase, by = PLAYER }: { sound: VerseSound; phase: VersePhase; by?: Clock }) {
   const said = useRef<HTMLSpanElement>(null);
   const live = phase === "reading" || phase === "paused";
   useEffect(() => {
     const el = said.current;
     if (!el || !live) return;
-    const off = subscribeClock(() => {
-      el.style.transform = `translateX(${((shareSaid(sound, clockNow()) - 1) * 102).toFixed(2)}%)`;
+    const off = by.subscribe(() => {
+      el.style.transform = `translateX(${((shareSaid(sound, by.now()) - 1) * 102).toFixed(2)}%)`;
     });
     return () => {
       off();
       // What it does next is the stylesheet's: it empties at the end, or is at rest.
       el.style.transform = "";
     };
-  }, [live, sound]);
+  }, [live, sound, by]);
   return (
     <span aria-hidden dir="ltr" className="vod-wave" style={{ "--wave": waveImage(sound.wave), "--wave-half": waveImage(halfWave(sound.wave)) } as CSSProperties}>
       <span ref={said} className="vod-wave-said" />
@@ -87,11 +91,11 @@ function Wave({ sound, phase }: { sound: VerseSound; phase: VersePhase }) {
 const quiet = () => () => {};
 
 /** The verse's words, each turning from quiet to ink as it is said. At rest every one is ink, to be read. */
-export function VerseWords({ text, sound, phase }: { text: string; sound: VerseSound; phase: VersePhase }) {
+export function VerseWords({ text, sound, phase, by = PLAYER }: { text: string; sound: VerseSound; phase: VersePhase; by?: Clock }) {
   const live = phase === "reading" || phase === "paused";
   const said = useSyncExternalStore(
-    live ? subscribeClock : quiet,
-    () => (live ? wordsSaid(sound, clockNow()) : Infinity),
+    live ? by.subscribe : quiet,
+    () => (live ? wordsSaid(sound, by.now()) : Infinity),
     () => Infinity,
   );
   return wordsOf(text).map((word, i) => [
