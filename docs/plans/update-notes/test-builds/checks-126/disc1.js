@@ -1,0 +1,5 @@
+// Discover anew: as it opens, one scroll, its end; for an Orthodox reader and for one who has said nothing
+const res = {}; if (S.a) await S.a.ctx.close(); S.a = null;
+const info = (a) => a.page.evaluate(() => [...document.querySelectorAll("[data-door-tiles] > [data-door]")].map((e) => { const r = e.getBoundingClientRect(); return `${e.dataset.door} ${e.dataset.place} ${Math.round(r.left)},${Math.round(r.top + scrollY)} ${Math.round(r.width)}x${Math.round(r.height)} "${e.innerText.replace(/\n+/g, " | ")}"`; }));
+for (const [n, o] of [["orth", { store: { "purify:level": "practicing", "purify:background": "orthodox" } }], ["guest", {}]]) { const a = await L.open(b, "/discover/", { reader: null, wait: 3200, scale: 2, ...o }); await a.shot(`disc/${n}-0`); res[n] = await info(a); res[n].push("high " + (await a.page.evaluate(() => document.documentElement.scrollHeight))); await a.t.draw(217, 760, 217, 420, 260, 0); await L.sleep(900); await a.shot(`disc/${n}-1`); await a.page.evaluate(() => scrollTo({ top: 99999, behavior: "instant" })); await L.sleep(700); await a.shot(`disc/${n}-2end`); res[n].push(S.err(a)); await a.ctx.close(); }
+return res;
