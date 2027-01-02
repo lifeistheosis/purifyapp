@@ -11,7 +11,6 @@ import daily from "@/data/calendar/daily-saints.json";
 import { allWorks } from "@/lib/reading/surfaces";
 import { SAINTS } from "@/lib/saints/saints";
 
-import type { SearchItem } from "./types";
 import { ownPlain, wordsOf } from "./words";
 
 const MONTHS = "January February March April May June July August September October November December".split(" ");

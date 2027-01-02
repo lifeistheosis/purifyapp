@@ -45,6 +45,24 @@ export const SOURCES = {
 };
 
 /**
+ * The search's windows (components/search/SearchRest.tsx): one thing out of a drawing, cut once at the size a phone
+ * shows it. Eight stand on a screen that opens under a finger, and the whole drawings are six times as many pixels to
+ * get ready. place: its source, the middle of its subject (across and down), and how near it is taken.
+ */
+export const WINDOWS = {
+  bible: ["docs/brand/art/mist/large/email-left-off.webp", 0.578, 0.5, 1],
+  saints: ["docs/brand/art/mist/picked/discover-saints.jpg", 0.735, 0.47, 2.1],
+  prayers: ["public/art/rule.v2.webp", 0.503, 0.33, 1.9],
+  reading: ["docs/brand/art/mist/picked/masthead-reading.jpg", 0.63, 0.58, 2.1],
+  theology: ["docs/brand/art/mist/picked/discover-theology.jpg", 0.505, 0.33, 1.25],
+  councils: ["docs/brand/art/mist/picked/discover-councils.jpg", 0.5, 0.54, 1.75],
+  history: ["docs/brand/art/mist/picked/discover-history.jpg", 0.475, 0.33, 1.2],
+  shop: ["docs/brand/art/mist/picked/discover-shop.jpg", 0.515, 0.46, 1.3],
+};
+/** A window's size, and where it holds its subject from its top: over the name, which stands on the melted foot. */
+const WINDOW = { width: 264, height: 352, held: 0.42 };
+
+/**
  * Phones draw the AVIF of a door and of the Bible's page, and the WebP of the
  * Plus pages: the one they draw is saved to hold, the other is only for a
  * browser that cannot read it.
@@ -76,4 +94,19 @@ await Promise.all(Object.entries(SOURCES).map(async ([place, [src, width, versio
   await img.clone().avif({ quality: quality.avif, effort: 6 }).toFile(path.join(OUT, `${name}.avif`));
   const kb = (f) => Math.round(fs.statSync(path.join(OUT, f)).size / 1024);
   console.log(`${name}: ${info.width}x${info.height}, webp ${kb(`${name}.webp`)} KB, avif ${kb(`${name}.avif`)} KB`);
+}));
+
+fs.mkdirSync(path.join(OUT, "window"), { recursive: true });
+await Promise.all(Object.entries(WINDOWS).map(async ([place, [src, x, y, near]]) => {
+  if (only.length && !only.includes(`window/${place}`)) return;
+  const source = sharp(path.join(ROOT, src));
+  const whole = await source.metadata();
+  const height = Math.round(whole.height / near);
+  const width = Math.round((height * WINDOW.width) / WINDOW.height);
+  const within = (v, most) => Math.round(Math.min(Math.max(v, 0), most));
+  const cut = { left: within(x * whole.width - width / 2, whole.width - width), top: within(y * whole.height - WINDOW.held * height, whole.height - height), width, height };
+  const { data, info } = await source.extract(cut).resize(WINDOW.width, WINDOW.height).grayscale().toColourspace("b-w").raw().toBuffer({ resolveWithObject: true });
+  const file = path.join(OUT, "window", `${place}.v1.webp`);
+  await sharp(grain(data), { raw: { width: info.width, height: info.height, channels: info.channels } }).webp({ quality: 84, effort: 6 }).toFile(file);
+  console.log(`window/${place}: ${WINDOW.width}x${WINDOW.height}, ${(fs.statSync(file).size / 1024).toFixed(1)} KB`);
 }));
