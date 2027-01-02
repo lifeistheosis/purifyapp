@@ -112,7 +112,7 @@ describe("Your plan's parts", () => {
   });
 
   it("stand under the plan's own facts, with the way to manage it among them, and what was given never says it renews", () => {
-    expect(plan.indexOf("<PlanFacts plan={plan} />")).toBeLessThan(plan.indexOf("<PlusParts onTry={tryer.start}"));
+    expect(plan.indexOf("<PlanFacts plan={plan} onAsNew={onAsNew} />")).toBeLessThan(plan.indexOf("<PlusParts onTry={tryer.start}"));
     expect(plan).toContain('<Link href="/pricing" className="ui-row">');
     expect(plan).toContain('t("ui.manageSubscription")');
     expect(plan).toContain('const wasGiven = (plan: ClientPlan): boolean => plan.source === "comp" || plan.source === "gift";');
@@ -120,6 +120,6 @@ describe("Your plan's parts", () => {
 
   it("come whole at the tap: a member's page is drawn from what the phone last knew, and only its facts wait", () => {
     expect(plan).toContain("const had = mounted ? cachedPremiumTier() : null;");
-    expect(plan).toContain("{plan ? <PlanFacts plan={plan} /> : <FactsWaiting />}");
+    expect(plan).toContain("{plan ? <PlanFacts plan={plan} onAsNew={onAsNew} /> : <FactsWaiting />}");
   });
 });

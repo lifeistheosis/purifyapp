@@ -1,0 +1,75 @@
+{
+  "shots": [
+    {
+      "say": "Purify Plus opens on what you get: each part is a tile that shows it, and both prices stand in sight",
+      "open": "/pricing/",
+      "plus": false,
+      "shop": true
+    },
+    {
+      "say": "Tap a part and it grows out of its tile into the real thing, at work. Close it and it folds back",
+      "open": "/pricing/",
+      "plus": false,
+      "shop": true,
+      "do": [
+        [
+          "see",
+          "[data-plus-try-open=journal]"
+        ],
+        [
+          "wait",
+          900
+        ],
+        [
+          "touch",
+          "css:[data-plus-try-open=journal]"
+        ]
+      ],
+      "film": [
+        10,
+        90,
+        170,
+        800
+      ],
+      "slow": 10,
+      "old": {
+        "do": [
+          [
+            "see",
+            "[data-plus-try-open=journal]"
+          ],
+          [
+            "wait",
+            900
+          ],
+          [
+            "tap",
+            "css:[data-plus-try-open=journal]"
+          ],
+          [
+            "wait",
+            1600
+          ]
+        ],
+        "film": null
+      }
+    },
+    {
+      "say": "The sheet the Plus button and every lock open is made of the same tiles. Whoever has Plus meets Your plan there",
+      "open": "/",
+      "plus": false,
+      "shop": true,
+      "wait": 5200,
+      "do": [
+        [
+          "tap",
+          "css:.premium-pill"
+        ],
+        [
+          "wait",
+          3400
+        ]
+      ]
+    }
+  ]
+}

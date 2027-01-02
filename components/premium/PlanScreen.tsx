@@ -23,6 +23,7 @@ import Link from "next/link";
 import { KeptCard, PaywallScreen, PlusHead, ProRows } from "@/components/billing/KeptPaywall";
 import { PlusParts } from "@/components/billing/PlusParts";
 import { PlusTryHead, PlusTryPage, usePlusTry } from "@/components/billing/PlusTry";
+import { useAsNewReader } from "@/components/billing/useAsNewReader";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { PREMIUM_CTA } from "@/components/premium/PremiumUI";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
@@ -119,6 +120,7 @@ export function PlanScreen() {
   // until the update notes' N72 the whole page was one waiting line.
   const mounted = useMounted();
   const had = mounted ? cachedPremiumTier() : null;
+  const asNew = useAsNewReader();
 
   useEffect(() => {
     let alive = true;
@@ -158,7 +160,7 @@ export function PlanScreen() {
     );
   }
 
-  return <PlanView plan={plan} tier={had === "pro" ? "pro" : "plus"} />;
+  return asNew.page ?? <PlanView plan={plan} tier={had === "pro" ? "pro" : "plus"} onAsNew={asNew.open} />;
 }
 
 /** The page's column: a phone's width and a little more, the tiles two to a line at every width. */
@@ -168,7 +170,7 @@ const COLUMN = "mx-auto w-full max-w-[680px] px-5 md:px-8";
  * The plan, drawn. Apart from the loading so it can be drawn from a known plan (a member's, once read; a sample, in a design
  * check). With none yet (`plan` null), the tier this device last knew, and the facts' own room until they come.
  */
-export function PlanView({ plan, tier: lastKnown = "plus" }: { plan: ClientPlan | null; tier?: "plus" | "pro" }) {
+export function PlanView({ plan, tier: lastKnown = "plus", onAsNew = null }: { plan: ClientPlan | null; tier?: "plus" | "pro"; onAsNew?: (() => void) | null }) {
   const { t } = useTranslate();
   const isPro = (plan?.tier ?? lastKnown) === "pro";
   const list = useRef<HTMLElement>(null);
@@ -199,7 +201,7 @@ export function PlanView({ plan, tier: lastKnown = "plus" }: { plan: ClientPlan 
       <div className={cn(COLUMN, "pb-10 pt-5 md:pb-16")}>
         <PlusHead name={t(isPro ? "profile.badge.pro" : "plus.badge")} line={t(isPro ? "premium.proLede" : "premium.plusLede")} />
 
-        {plan ? <PlanFacts plan={plan} /> : <FactsWaiting />}
+        {plan ? <PlanFacts plan={plan} onAsNew={onAsNew} /> : <FactsWaiting />}
 
         {/* Everything it opens: the paywall's own rows and words, in all twenty-one languages (build 89 note 12). */}
         <section ref={list} className="mt-8">
@@ -231,7 +233,7 @@ function Fact({ label, children }: { label: string; children: string }) {
  * 2026-12-25); anything billed is managed. A gift keeps the way to manage: a member who pays reads "gift" here too, from the day
  * they open one to their next renewal.
  */
-function PlanFacts({ plan }: { plan: ClientPlan }) {
+function PlanFacts({ plan, onAsNew }: { plan: ClientPlan; onAsNew: (() => void) | null }) {
   const { t } = useTranslate();
   const bill = billing(plan, t);
   return (
@@ -244,6 +246,13 @@ function PlanFacts({ plan }: { plan: ClientPlan }) {
             <span className="ui-words">{t("ui.manageSubscription")}</span>
             <ChevronRight size={16} className="rtl:-scale-x-100" />
           </Link>
+        ) : null}
+        {/* A build for Ven's own phone alone (components/billing/AsNewReader.tsx). */}
+        {onAsNew ? (
+          <button type="button" onClick={onAsNew} className="ui-row">
+            <span className="ui-words">{t("plusNew.asNew")}</span>
+            <ChevronRight size={16} className="rtl:-scale-x-100" />
+          </button>
         ) : null}
       </div>
       {givenPlusEnds(plan) ? (

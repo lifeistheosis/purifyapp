@@ -80,9 +80,7 @@ function codeGrounds(): string[] {
 }
 
 type Named = Record<string, string>;
-const PICTURE = "a picture with colours of its own, not a surface the palette paints";
 const SHARE_PICTURE = "a picture the server draws for other sites to show (a share card, the app's icon): it has no palette";
-const WELL = "a well a shade below what it sits on: see-through black, so it takes the palette's or the look's own colour beneath it (Light softens it, app/globals.css)";
 const DIM = "the dim behind a sheet or a photograph, which stays dark on every palette";
 const LM_HERO = "Dark's own ground under lm-hero, which every look and Light paint over (app/globals.css, the lm-* surfaces)";
 const EIKON_ROOM =

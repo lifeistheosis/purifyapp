@@ -86,6 +86,7 @@ import {
 import { GiftDoor } from "@/components/billing/GiftDoor";
 import { PlusParts } from "@/components/billing/PlusParts";
 import { PlusTryHead, PlusTryPage, usePlusTry, type PlusTry } from "@/components/billing/PlusTry";
+import { useAsNewReader } from "@/components/billing/useAsNewReader";
 import { PREMIUM_CTA, PREMIUM_GHOST } from "@/components/premium/PremiumUI";
 import { cn } from "@/lib/cn";
 import { useAndroidBack } from "@/lib/platform/useAndroidBack";
@@ -94,8 +95,8 @@ import { LegalLink } from "@/components/legal/LegalLink";
 type Phase = "loading" | "signed-out" | "no-signal" | "unavailable" | "ready" | "subscribed";
 export type Tier = "plus" | "pro";
 
-/** A message in the dock, said in the reader's language. */
-export type Note = "failed" | "restoreNone" | "restoreError";
+/** A message in the dock, said in the reader's language. ("test": AsNewReader.tsx, where nothing can be bought.) */
+export type Note = "failed" | "restoreNone" | "restoreError" | "test";
 
 const NO_PACKAGES: PlusPackages = { monthly: null, yearly: null };
 
@@ -157,6 +158,7 @@ export function PlusPaywall() {
   const [selected, setSelected] = useState<Plan>("yearly");
   const [busy, setBusy] = useState<"buy" | "restore" | null>(null);
   const [note, setNote] = useState<Note | null>(null);
+  const asNew = useAsNewReader();
 
   const load = useCallback(async () => {
     // Any failure in the RevenueCat/plugin chain must degrade to the calm
@@ -173,8 +175,8 @@ export function PlusPaywall() {
         error,
       } = await supabase.auth.getUser();
       if (!user) {
-        // Not reached is not signed out: with no signal a reader signed in on this phone was told to sign in (found with the
-        // update notes' N72). The website tells the two apart the same way (WebPaywall.tsx).
+        // Not reached is not signed out: with no signal a reader signed in on this phone was told to sign in (F-79). The
+        // website's page asks the session on the device, and never said it (WebPaywall.tsx).
         setPhase(isAuthRetryableFetchError(error) && readLocalSessionUser() ? "no-signal" : "signed-out");
         return;
       }
@@ -299,6 +301,7 @@ export function PlusPaywall() {
 
   // Web renders nothing; the website draws its own (WebPaywall.tsx).
   if (!isNative) return null;
+  if (asNew.page) return asNew.page;
 
   let foot: ReactNode;
   if (phase === "signed-out" || (phase === "loading" && !readLocalSessionUser())) {
@@ -313,6 +316,10 @@ export function PlusPaywall() {
         {phase === "no-signal" ? (
           <button type="button" onClick={again} className="tap-press ui-quiet mt-4">
             {t("error.tryAgain")}
+          </button>
+        ) : asNew.open ? (
+          <button type="button" onClick={asNew.open} className="tap-press ui-quiet mt-4">
+            {t("plusNew.asNew")}
           </button>
         ) : null}
       </PaywallFoot>
@@ -570,7 +577,9 @@ export function ReadyBottom({
         ? t("plus.restoreNone")
         : note === "restoreError"
           ? t("plus.screen.restoreError")
-          : null;
+          : note === "test"
+            ? t("plusNew.asNewNote")
+            : null;
   // Where Plus is cancelled, so a reader who takes Pro is not billed twice.
   const both = t(
     place === "web" ? "plus.screen.bothWeb" : onAppStore() ? "plus.screen.bothApple" : "plus.screen.bothGoogle",

@@ -247,7 +247,7 @@ describe("the Thread the history preview follows", () => {
     const body = await loadEventBody(TRY_EVENT);
     const real = eventThread(TRY_EVENT, body?.chronology ?? []);
     expect(TRY_THREAD.home).toEqual(real.home);
-    const bare = (steps: typeof real.steps) => steps.map(({ mark: _mark, line: _line, ...step }) => step);
+    const bare = (steps: typeof real.steps) => steps.map((step) => ({ ...step, mark: undefined, line: undefined }));
     const slice = bare(real.steps.slice(TRY_THREAD_FROM, TRY_THREAD_FROM + TRY_THREAD.steps.length));
     expect(bare(TRY_THREAD.steps)).toEqual(slice);
     // Each year said once over the preview's own six steps, so its first says
