@@ -13,6 +13,10 @@ Each is its own file, made over the branch and over `origin/main`. After a patch
 | `old-icons-drawn.patch` | January 1, 2027. Drawings of about 1600 for eight saints | **Not laid on.** Ven said "Wait for an icon" on January 1, 19:32 UTC. Kept since the drawing is still the only old free picture found of each |
 | `old-icons.patch` | January 1, 2027. The two before it in one, all seventeen | **Not laid on,** by the same two answers. Kept since the halves cannot lie on each other, and this one shows how they go together |
 
+**Three of these pictures have one more new name.** The branch names them `anthony-the-great.v3.jpg`, `prophet-malachi.v3.jpg` and `xenia-of-rome.v3.jpg` since January 1, 20:02 UTC (`cf6d50491`, the fixes): the same pictures, to the last byte. The live website keeps `.v2` until its next push. Where a patch below says `.v2` of one of the three, it is `.v3` now, and the next picture of any of them would be `.v4`.
+
+**The order on the live website:** the fixes' `icons-kept.patch` first, then `new-icons.patch`, then `lighter-icons.patch`. Tried on January 2, 2027 in that order over `74e1dd3ae`, and the last two over the branch at `33010a163`: each lies on clean. The other way round `icons-kept.patch` does not fit.
+
 ## St. Seraphim of Sarov, January 2
 
 **`seraphim.patch`: one sentence in `lib/saints/saints.ts`.**
@@ -46,7 +50,7 @@ With both in, the saints', the search engines' and Today's unit tests passed: 94
 
 - **The picture.** The prophets' row of the Kirillo-Belozersky monastery, 1497, public domain: the icon his book already wears in the app. His name stands in red beside him, and his scroll carries his prophecy of the messenger sent to prepare the way. Cut from our own square of it (`public/covers/malachi.v1.jpg`, 768 by 1024 of its 1024 by 1024) to 450 by 600, 60 KB.
 - **The Sunday letter of January 3 is about him.** With this on the website before it goes, it goes out with the icon.
-- The new name is `prophet-malachi.v2.jpg`, with its line in `RECUT`.
+- The new name was `prophet-malachi.v2.jpg`, with its line in `RECUT`. It is `.v3` now.
 - His words on the page do not change.
 
 ## St. Anthony the Great, January 17
@@ -56,7 +60,7 @@ With both in, the saints', the search engines' and Today's unit tests passed: 94
 - **The picture.** An icon of the 18th century from the Levant, public domain, the one his books and his sayings in the app already wear. It is cut from our own copy of 1536 by 1920 (`public/covers/share/authors/anthony-the-great.v1.jpg`) to 480 by 600, 43 KB. The old wall painting leaves: it was small, and it might not leave the app.
 - **Why not the fresco of Banjane** (soon after 1321, BLAGO Fund). Its eyes are scratched away. And its licence asks for the photographer's name wherever it stands: the widget of everyone whose patron he is, a journal banner and the Sunday letter have no room for a name, so he would have vanished from all three. It can open his story in cards (`story/anthony-the-great.md`), where the name has room.
 - **What changes by itself.** The Sunday letter of January 17 is about him, and it goes out with his face; until now it would have gone without.
-- The new name is `anthony-the-great.v2.jpg`. The line in `RECUT` is in the patch, so an old letter and a journal page that wears the old picture still open.
+- The new name was `anthony-the-great.v2.jpg`, and is `.v3` now. The line in `RECUT` is in the patch, so an old letter and a journal page that wears the old picture still open.
 
 ## St. Xenia of Rome, January 24
 

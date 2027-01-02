@@ -12,7 +12,7 @@ My record, for the Overseer and the next chat. His notes in his own words: `../n
 | 1b | N52, the icons: 13 of the 65 found, 95 better pictures in all | `icons.md`, `the-65-found.jpg`, `icons-found.json`, `pattern-book.json` | Done |
 | 1c | N52, mends for the days at hand, each with its source | `patches.md`: `seraphim`, `seraphim-more`, `malachi`, `anthony`, `xenia` | **Live** since January 1, 19:14 UTC |
 | 1e | N52, seventeen old icons whose rights are clear: nine, and eight drawings | `patches.md`; `old-icons-nine.patch`, `old-icons-drawn.patch`, `old-icons.patch` for both; `old-icons.jpg` | **Not laid on,** by his two answers. Kept: nothing made is deleted |
-| 1f | N52, the first pictures of thirteen saints | `patches.md`, `new-icons.patch` | Ready. Waits for his priest's look, and for the fixes' mend for new pictures |
+| 1f | N52, the first pictures of thirteen saints | `patches.md`, `new-icons.patch` | Ready. Waits for his priest's look. The fixes' mend for new pictures is in the branch (`cf6d50491`) and goes up before them |
 | 1g | N52, room for them in the apps | `patches.md`, `lighter-icons.patch` | Ready |
 | 1h | N52, the sheet for one who knows icons: the thirteen, on three sides | `icons-for-a-priest.pdf`, `icons-for-a-priest.mjs`, `cuts.json` | Ready. The fifth paper of the envelope for his priest, by Ven's own hand |
 | 1d | N52, the works free in English and not here | `works.md` | Half done, a draft |
