@@ -19,46 +19,46 @@
 export const LEGAL_PAGE_NAME = "legal-page-name";
 
 /** The text's own title, in Lora, as every page names itself. */
-export const LEGAL_H1 = "text-title leading-[1.12] text-balance text-paper";
+export const LEGAL_H1 = "text-title leading-[1.12] text-balance text-ink";
 
 /** The words a text opens on. What it sets in bold stays in the full ink, so a notice the law wants seen is seen. */
-export const LEGAL_LEAD = "mt-4 font-serif text-[17px] leading-[1.65] text-paper/80";
+export const LEGAL_LEAD = "mt-4 font-serif text-[17px] leading-[1.65] text-ink";
 
 /** A second opening paragraph, close under the first. */
-export const LEGAL_LEAD_NEXT = "mt-3 font-serif text-[17px] leading-[1.65] text-paper/80";
+export const LEGAL_LEAD_NEXT = "mt-3 font-serif text-[17px] leading-[1.65] text-ink";
 
 /** A section's heading. It stops under the bar when the contents list brings it up. */
-export const LEGAL_H2 = "mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper";
+export const LEGAL_H2 = "mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-ink";
 
 /** A heading inside a section. */
-export const LEGAL_H3 = "mt-7 text-[16.5px] leading-[1.3] text-paper";
+export const LEGAL_H3 = "mt-7 text-[16.5px] leading-[1.3] text-ink";
 
 /** Running words. */
-export const LEGAL_P = "mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88";
+export const LEGAL_P = "mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink";
 
 /** A link inside the words. */
-export const LEGAL_A = "text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper";
+export const LEGAL_A = "text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink";
 
 /** A list inside the words. */
-export const LEGAL_UL = "mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-paper/88 marker:text-paper/40";
+export const LEGAL_UL = "mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-ink marker:text-quiet";
 
 /** A raised surface inside a text: the two ways to keep your reading, side by side. */
 export const LEGAL_CARD = "ui-card";
 
 /** A raised surface's own name. */
-export const LEGAL_CARD_NAME = "mb-2 font-sans text-detail font-semibold text-paper";
+export const LEGAL_CARD_NAME = "mb-2 font-sans text-detail font-semibold text-ink";
 
 /** Words on a raised surface, a step smaller than the running words. */
-export const LEGAL_CARD_P = "font-serif text-[16px] leading-[1.65] text-paper/88";
+export const LEGAL_CARD_P = "font-serif text-[16px] leading-[1.65] text-ink";
 
 /** A further paragraph on a raised surface. */
-export const LEGAL_CARD_P_NEXT = "mt-3 font-serif text-[16px] leading-[1.65] text-paper/88";
+export const LEGAL_CARD_P_NEXT = "mt-3 font-serif text-[16px] leading-[1.65] text-ink";
 
 /** A practical note under a surface's words. */
-export const LEGAL_CARD_NOTE = "mt-3 font-sans text-detail leading-[1.55] text-paper/60";
+export const LEGAL_CARD_NOTE = "mt-3 font-sans text-detail leading-[1.55] text-quiet";
 
 /** The text's closing line, under a hairline. */
-export const LEGAL_CLOSE = "mt-12 border-t border-paper/8 pt-6";
+export const LEGAL_CLOSE = "mt-12 border-t border-line pt-6";
 
 /** The closing line's words. */
-export const LEGAL_CLOSE_P = "font-serif text-[16.5px] leading-[1.7] text-paper/75";
+export const LEGAL_CLOSE_P = "font-serif text-[16.5px] leading-[1.7] text-quiet";

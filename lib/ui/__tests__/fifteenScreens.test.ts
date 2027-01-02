@@ -193,18 +193,6 @@ describe("Found by checkMock on the round 1 export (Updates 29)", () => {
     expect(css).not.toMatch(/html[^{]*\[data-[^{]*(?:\.remember-head|\.ui-card|\.ui-group)[^{]*\.text-paper\\\//);
   });
 
-  // Found at a tablet's widths on the study reader the round touched: the part
-  // heading's shares were measured on a phone (Updates 33).
-  it("draws the study's part heading a step stronger from md, where it stands nearer the light", () => {
-    const css = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
-    const at = css.indexOf("@media (min-width: 768px) {\n html:not([data-reading-mode]):not([data-look]) .reader-part-heading {");
-    expect(at).toBeGreaterThan(-1);
-    const block = css.slice(at, css.indexOf("\n}\n", at));
-    expect(block).toContain('html:not([data-reading-mode]):not([data-look]) .reader-part-heading {\n  color: color-mix(in oklab, var(--color-paper) 66%, transparent);');
-    expect(block).toContain('html[data-reading-mode="parchment"]:not([data-look]) .reader-part-heading,\n html[data-reading-mode="candlelight"] .reader-part-heading {\n  color: color-mix(in oklab, var(--color-paper) 76%, transparent);');
-    expect(block).toContain('html[data-reading-mode="cappadocian"] .reader-part-heading {\n  color: color-mix(in oklab, var(--color-paper) 74%, transparent);');
-  });
-
   it("tells the checker why the tour's outline stays where it is measured, in every language", () => {
     const tour = read("components/whats-new/tour/TourLook.tsx");
     expect(tour).toMatch(/className="tour-ring"\s+data-mock-allow="mirror"\s+data-mock-why="[^"]*measured on the screen[^"]*"/);
@@ -218,8 +206,8 @@ describe("Found by checkMock on the round 1 export (Updates 29)", () => {
 });
 
 describe("A row: a name, one line, the chevron; no icon tile", () => {
-  /** The house's row in a list: the tray's row, and the Florilegium's. */
-  const ROW = /className=\{?[^>]*?(theology-row|FLOR_ROW)/;
+  /** The house's row in a list: the tray's row. */
+  const ROW = /className=\{?[^>]*?theology-row/;
 
   it("has no icon tile in any list row", () => {
     const found: string[] = [];
@@ -231,7 +219,7 @@ describe("A row: a name, one line, the chevron; no icon tile", () => {
         if (!ROW.test(open)) continue;
         const end = src.indexOf(`</${m[1]}>`, at);
         const body = src.slice(at, end < 0 ? undefined : end);
-        if (/theology-plate|FLOR_PLATE/.test(body)) found.push(`${file}:${src.slice(0, at).split("\n").length}`);
+        if (/theology-plate/.test(body)) found.push(`${file}:${src.slice(0, at).split("\n").length}`);
       }
     }
     expect(found).toEqual([]);

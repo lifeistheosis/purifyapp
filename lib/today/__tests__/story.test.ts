@@ -14,7 +14,7 @@ import { iconWaits } from "@/lib/saints/iconRights";
 import { SAINTS } from "@/lib/saints/saints";
 import { WAITING_WORKS } from "@/lib/saints/waitingWorks";
 import { storyOf, storyPart, warmStory } from "@/lib/today/stories";
-import { hookOf, keptOf, lastWordsOf, quotesWaiting, type SaintStory, type StoryCard } from "@/lib/today/stories/words";
+import { fromOf, hookOf, keptOf, lastWordsOf, quotesWaiting, type SaintStory, type StoryCard } from "@/lib/today/stories/words";
 
 const json = (file: string) => JSON.parse(fs.readFileSync(file, "utf8"));
 const TOLD = "lib/today/stories/told";
@@ -90,7 +90,7 @@ describe("a saint's story, held to its books", () => {
   it("says of each, before it is opened, what the story itself says: the minutes, the first sentence and the words it leaves", () => {
     const heads = json("lib/today/stories/heads.json");
     expect(Object.keys(heads)).toEqual([...slugs].sort());
-    for (const slug of slugs) expect(heads[slug], slug).toEqual({ minutes: told(slug).minutes, hook: hookOf(told(slug)), kept: keptOf(told(slug)), ...(told(slug).waits ? { waits: true } : {}) });
+    for (const slug of slugs) expect(heads[slug], slug).toEqual({ minutes: told(slug).minutes, hook: hookOf(told(slug)), kept: keptOf(told(slug)), ...(fromOf(told(slug)) ? { from: fromOf(told(slug)) } : {}), ...(told(slug).waits ? { waits: true } : {}) });
   });
 
   it("waits where a book it quotes, or the icon it opens out of, waits for a priest's word: a reader's Today has no door to it, and his own test build has", async () => {
@@ -127,6 +127,13 @@ describe("a saint's story, held to its books", () => {
     // One card, of a saint of whom little is known.
     expect(lastWordsOf(of("She gave all she had. The Church keeps her day."))).toBeNull();
     expect(keptOf(of("She gave all she had. The Church keeps her day."))).toBe("She gave all she had.");
+    // A verse under his name alone would be heard as his own words, so its place stands after it; his own need none.
+    const said = (by: string | undefined, words = "He said “Go in peace.”") => ({ cards: [{ title: "St. Anthony the Great", text: "He asked." }, { text: words, ...(by ? { by } : {}) }] });
+    expect(fromOf(said("Luke 7:50"))).toBe("Luke 7:50");
+    expect(fromOf(said("St. Anthony the Great"))).toBeNull();
+    expect(fromOf(said(undefined))).toBeNull();
+    // The first sentence stands there still: it is nobody's quotation.
+    expect(fromOf(said("Luke 7:50", long))).toBeNull();
     // The one card is the end as well: its door and the next step stand on it.
     expect(fs.readFileSync("components/today/SaintStory.tsx", "utf8")).toContain('const kind = at === last ? "end" : at === 0 ? "cover" : alone ? "alone" : "told";');
   });

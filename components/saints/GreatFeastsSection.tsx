@@ -21,21 +21,21 @@ export function GreatFeastsSection({
 }) {
   return (
     <section aria-labelledby="saint-great-feasts">
-      <h2 id="saint-great-feasts" className="text-title-sm leading-tight text-paper">
+      <h2 id="saint-great-feasts" className="text-title-sm leading-tight text-ink">
         {byPronoun(pronoun, {
           his: <T k="saints.hisGreatFeasts" />,
           her: <T k="saints.herGreatFeasts" />,
           their: <T k="saints.theirGreatFeasts" />,
         })}
       </h2>
-      <ul className="mt-2 divide-y divide-paper/8">
+      <ul className="mt-2 divide-y divide-line">
         {feasts.map((f) => {
           const inner = (
             <>
-              <span lang="en" dir="ltr" className="min-w-0 font-heading font-semibold text-body leading-snug text-paper">
+              <span lang="en" dir="ltr" className="min-w-0 font-heading font-semibold text-body leading-snug text-ink">
                 {f.name}
               </span>
-              <span lang="en" dir="ltr" className="shrink-0 font-sans text-caption text-paper/55">
+              <span lang="en" dir="ltr" className="shrink-0 font-sans text-caption text-quiet">
                 {f.date}
               </span>
             </>
@@ -57,7 +57,7 @@ export function GreatFeastsSection({
       {akathist ? (
         <Link
           href="/prayers/akathists/theotokos"
-          className="hit-44 mt-4 inline-flex font-sans text-detail font-semibold text-paper underline decoration-paper/30 underline-offset-4 hover:decoration-paper"
+          className="hit-44 mt-4 inline-flex font-sans text-detail font-semibold text-ink underline decoration-quiet underline-offset-4 hover:decoration-ink"
         >
           <T k="saints.prayAkathist" />
         </Link>

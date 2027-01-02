@@ -186,11 +186,11 @@ export function MessageThread({
                     onTouchEnd={(e) => handleTouchEnd(m, e)}
                     className={cn(
                       "relative select-none rounded-[20px] px-3.5 pb-[9px] pt-[11px]",
-                      mine ? "shop-bubble-me rounded-br-md text-paper" : "bg-card rounded-bl-md text-paper/95",
+                      mine ? "shop-bubble-me rounded-br-md text-ink" : "bg-card rounded-bl-md text-ink",
                     )}
                   >
                     <p className="select-text whitespace-pre-wrap font-sans text-ui leading-[1.45]">{m.body}</p>
-                    <p className="mt-1 text-end font-sans text-detail text-paper/50">
+                    <p className="mt-1 text-end font-sans text-detail text-quiet">
                       {mine ? timeOf(m.created_at) : `${counterpartyName} · ${timeOf(m.created_at)}`}
                     </p>
                     {reacted ? (
@@ -216,14 +216,14 @@ export function MessageThread({
                         onClick={() => toggleReaction(m)}
                         aria-pressed={false}
                         aria-label={t("shop.reactWithAHeart")}
-                        className="hit-44 text-paper/40 transition-opacity focus-visible:opacity-100 group-hover:opacity-100 md:opacity-0"
+                        className="hit-44 text-quiet transition-opacity focus-visible:opacity-100 group-hover:opacity-100 md:opacity-0"
                       >
                         <Heart size={13} />
                       </button>
                     ) : null}
                     {receipt ? (
                       <span
-                        className="font-sans text-detail font-medium tabular-nums text-paper/50"
+                        className="font-sans text-detail font-medium tabular-nums text-quiet"
                         aria-label={receipt === "read" ? t("shop.messageReadAria") : t("shop.messageDeliveredAria")}
                       >
                         {receipt === "read" ? t("shop.receiptRead") : t("shop.receiptDelivered")}
@@ -238,7 +238,7 @@ export function MessageThread({
       </ol>
 
       {closed ? (
-        <p className="ui-card mt-6 font-sans text-detail text-paper/60">{t("shop.thisConversationIsClosed")}</p>
+        <p className="ui-card mt-6 font-sans text-detail text-quiet">{t("shop.thisConversationIsClosed")}</p>
       ) : (
         <Composer
           placeholder={t("shop.writeToPlaceholder", { name: counterpartyName })}

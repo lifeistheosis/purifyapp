@@ -92,9 +92,9 @@ export function TicketThread({ id }: { id: string }) {
           <OrderPin order={thread.order} />
         </div>
       ) : (
-        <p className="ui-card mt-3 font-sans text-ui font-semibold text-paper">
+        <p className="ui-card mt-3 font-sans text-ui font-semibold text-ink">
           {thread.ticket.subject}
-          <span className="font-medium text-paper/50"> · {t("shop.inboxSupport")}</span>
+          <span className="font-medium text-quiet"> · {t("shop.inboxSupport")}</span>
         </p>
       )}
       <div className="mt-2">
@@ -139,11 +139,11 @@ function TicketMessages({ thread, name }: { thread: TicketThreadData; name: stri
               <div
                 className={cn(
                   "max-w-[80%] rounded-[20px] px-3.5 pb-[9px] pt-[11px] md:max-w-[70%]",
-                  mine ? "shop-bubble-me rounded-br-md text-paper" : "bg-card rounded-bl-md text-paper/95",
+                  mine ? "shop-bubble-me rounded-br-md text-ink" : "bg-card rounded-bl-md text-ink",
                 )}
               >
                 <p className="whitespace-pre-wrap font-sans text-ui leading-[1.45]">{m.body}</p>
-                <p className="mt-1 text-end font-sans text-detail text-paper/50">
+                <p className="mt-1 text-end font-sans text-detail text-quiet">
                   {mine ? timeOf(m.created_at) : `${name} · ${timeOf(m.created_at)}`}
                 </p>
               </div>

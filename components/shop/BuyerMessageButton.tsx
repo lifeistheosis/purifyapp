@@ -93,7 +93,7 @@ export function BuyerMessageButton({
         />
       </label>
       {error ? (
-        <p role="alert" className="font-sans text-detail text-crimson-soft">
+        <p role="alert" className="font-sans text-detail text-red">
           {error}
         </p>
       ) : null}
@@ -112,7 +112,7 @@ export function BuyerMessageButton({
             setOpen(false);
             onCancel?.();
           }}
-          className="font-sans text-detail font-medium text-paper/60 hover:text-paper"
+          className="font-sans text-detail font-medium text-quiet hover:text-ink"
         >
           {t("common.cancel")}
         </button>

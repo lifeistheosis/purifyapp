@@ -15,7 +15,7 @@ A test build for Ven's own phone, not for a store. The two for the stores stay 1
 |---|---|---|
 | Settings, one page of seven short groups; five of the eight extra pages came home to it | N10, N11 | `../update-notes/system/built.md`, 5e |
 | Security, one list; each thing opens in its own sheet | N40 | the same |
-| Notifications: each prayer and each alert has its own switch, nothing from Community at night. The page drawn anew follows | N55 | `../update-notes/admin/README.md` |
+| Notifications: each prayer and each alert has its own switch. Nothing from Community at night, for what the website sends, once its next update is live. The page drawn anew follows | N55 | `../update-notes/admin/README.md` |
 | Discover: one great picture and a wall of windows, Find a parish last and smallest | N26, N30 | `../update-notes/discover/README.md` |
 | Purify Wrapped: 2026 laid in stones, the badge of the first year, and its door on You | N85 | `../update-notes/wrapped/README.md` |
 | The full player's switch: both words whole, in all 21 languages | N49 in part | `../update-notes/fixes/README.md` |
@@ -50,8 +50,8 @@ Community's page, profiles, You with the Journal and what is saved, the Library,
 
 ## The check after it
 
-The gate on the same commit, once 124's has ended. The checker: `../update-notes/test-builds/gate-125.md`. Their word is written
-here when it stands.
+126 took its place on the page twelve minutes later, so the gate and the checker went over to that one (`build-126.md`). The checker had
+walked Discover, Security, Settings and the Wrapped's first scenes on 125: right.
 
 ## His steps
 

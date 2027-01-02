@@ -59,12 +59,12 @@ export function BookmarkSaintButton({
       onClick={() => toggle({ kind: "saint", saintSlug: slug, label: name })}
       className={cn(
         variant === "bar"
-          ? `tap-press ${TOP_PLATE} motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper`
+          ? `tap-press ${TOP_PLATE} motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink`
           : "ui-icon tap-press shrink-0",
         variant === "bar"
           ? saved
-            ? "text-paper"
-            : "text-paper/70 hover:text-paper"
+            ? "text-ink"
+            : "text-quiet hover:text-ink"
           : saved
             ? "text-ink"
             : "text-quiet",

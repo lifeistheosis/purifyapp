@@ -14,7 +14,7 @@ process.chdir(ROOT);
 await import("./lib/register-alias.mjs");
 const { shownCite } = await import("@/lib/citations/shown");
 const { getBook } = await import("@/lib/bible/books");
-const { hookOf, keptOf, quotesWaiting } = await import("@/lib/today/stories/words");
+const { fromOf, hookOf, keptOf, quotesWaiting } = await import("@/lib/today/stories/words");
 const { iconWaits } = await import("@/lib/saints/iconRights");
 
 const FROM = "docs/plans/update-notes/saints/story";
@@ -54,6 +54,6 @@ for (const slug of slugs) {
 }
 
 const told = existsSync(TOLD) ? readdirSync(TOLD).filter((f) => f.endsWith(".json")).sort() : [];
-const heads = told.map((f) => [f.slice(0, -5), json(`${TOLD}/${f}`)]).map(([slug, story]) => `  "${slug}": ${line({ minutes: story.minutes, hook: hookOf(story), kept: keptOf(story), ...(story.waits ? { waits: true } : {}) })}`);
+const heads = told.map((f) => [f.slice(0, -5), json(`${TOLD}/${f}`)]).map(([slug, story]) => `  "${slug}": ${line({ minutes: story.minutes, hook: hookOf(story), kept: keptOf(story), ...(fromOf(story) ? { from: fromOf(story) } : {}), ...(story.waits ? { waits: true } : {}) })}`);
 writeFileSync(HEADS, `{\n${heads.join(",\n")}\n}\n`);
 console.log(`${told.length} in lib/today/stories/heads.json`);

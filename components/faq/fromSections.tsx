@@ -30,7 +30,7 @@ export const FROM_SECTIONS: QA[] = (() => {
               ))}
               {item.write ? (
                 <p>
-                  <WriteToUs className="text-paper underline decoration-paper/30 underline-offset-2 hover:decoration-paper" />
+                  <WriteToUs className="text-ink underline decoration-quiet underline-offset-2 hover:decoration-ink" />
                 </p>
               ) : null}
             </>

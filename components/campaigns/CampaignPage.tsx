@@ -105,7 +105,7 @@ export function CampaignPage({ bar, plainBar }: { bar: ReactNode; plainBar: Reac
       <>
         {plainBar}
         <div className="mx-auto w-full max-w-[640px] px-5 py-16 text-center">
-          <p className="font-heading font-semibold text-lede text-paper">{t(result?.state === "error" ? "shop.thisCampaignCouldNotBe" : "shop.thisCampaignCouldNotBeX")}</p>
+          <p className="font-heading font-semibold text-lede text-ink">{t(result?.state === "error" ? "shop.thisCampaignCouldNotBe" : "shop.thisCampaignCouldNotBeX")}</p>
           <Link href={HOME} className="ui-quiet mt-6">
             {t("community.prayTogether")}
           </Link>
@@ -117,7 +117,7 @@ export function CampaignPage({ bar, plainBar }: { bar: ReactNode; plainBar: Reac
     return (
       <>
         {plainBar}
-        <p role="status" className="px-5 py-16 text-center font-sans text-detail text-paper/70">
+        <p role="status" className="px-5 py-16 text-center font-sans text-detail text-quiet">
           {t("shop.openingTheCampaign")}
         </p>
       </>
@@ -356,66 +356,66 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
   const about = (
     <>
       {campaign.status === "held" ? (
-        <p className="mb-6 font-sans text-detail leading-relaxed text-paper/75">
+        <p className="mb-6 font-sans text-detail leading-relaxed text-quiet">
           {campaign.circle ? t("campaigns.waitingBodyCircle", { circle: campaign.circle.name }) : t("campaigns.waitingBody")}
         </p>
       ) : null}
       {/* Its words may mean someone is in danger: said to its creator alone,
           at once, while a moderator reads it first (lib/campaigns/safety.ts). */}
       {campaign.status === "held" && campaign.safety ? <SafetyLine first className="mb-6" /> : null}
-      {standing && campaign.status !== "held" ? <p className="mb-6 font-sans text-detail leading-relaxed text-paper/75">{t("campaigns.endedBody")}</p> : null}
+      {standing && campaign.status !== "held" ? <p className="mb-6 font-sans text-detail leading-relaxed text-quiet">{t("campaigns.endedBody")}</p> : null}
 
-      {campaign.details ? <p dir="auto" className="whitespace-pre-line break-words font-serif text-body leading-[1.7] text-paper/90">{campaign.details}</p> : null}
+      {campaign.details ? <p dir="auto" className="whitespace-pre-line break-words font-serif text-body leading-[1.7] text-ink">{campaign.details}</p> : null}
 
       {picturesOn ? <CampaignPictures campaignId={campaign.id} mine={mine} result={pictures} reload={reloadPictures} onNotice={said} /> : null}
 
       {/* The prayer, whole, with the name in it: the prayer book's words, in
           the English the reader picked, and where they are printed. */}
-      <h2 id="campaign-prayer" tabIndex={-1} className="mt-8 scroll-mt-24 text-title-sm leading-tight text-paper focus:outline-none">
+      <h2 id="campaign-prayer" tabIndex={-1} className="mt-8 scroll-mt-24 text-title-sm leading-tight text-ink focus:outline-none">
         {t("campaigns.thePrayer")}
       </h2>
       {campaign.for_whom === "departed" ? (
         <>
           <div lang="en" dir="ltr" className="mt-3">
             {departedPrayer([name], english).map((line, i) => (
-              <p key={i} className={cn("break-words font-serif text-[16px] italic leading-[1.6] text-paper/90", i > 0 && "mt-2")}>
+              <p key={i} className={cn("break-words font-serif text-[16px] italic leading-[1.6] text-ink", i > 0 && "mt-2")}>
                 {line}
               </p>
             ))}
           </div>
-          <p className="mt-3 font-sans text-caption leading-relaxed text-paper/70">
+          <p className="mt-3 font-sans text-caption leading-relaxed text-quiet">
             {t("prayers.reader.sourceLabel")} {departedIn(english).source}
           </p>
         </>
       ) : (
         <div className="mt-3">
-          <p className="break-words font-serif text-[16px] italic leading-[1.6] text-paper/90">{livingLine(t("prayers.commemorate.living"), locale, english)}</p>
-          <p className="mt-2 break-words font-serif text-[16px] leading-[1.6] text-paper">{name}</p>
+          <p className="break-words font-serif text-[16px] italic leading-[1.6] text-ink">{livingLine(t("prayers.commemorate.living"), locale, english)}</p>
+          <p className="mt-2 break-words font-serif text-[16px] leading-[1.6] text-ink">{name}</p>
         </div>
       )}
       {psalm ? (
         <div className="mt-6">
-          <h3 className="text-detail text-paper/80">{prayerName(psalm.entry, t)}</h3>
+          <h3 className="text-detail text-ink">{prayerName(psalm.entry, t)}</h3>
           <div lang="en" dir="ltr" className="mt-2">
             {(psalm.prayer.text ?? "").split(/\n\n+/).map((stanza, i) => (
-              <p key={i} className={cn("whitespace-pre-line break-words font-serif text-[16px] leading-[1.6] text-paper/90", i > 0 && "mt-3")}>
+              <p key={i} className={cn("whitespace-pre-line break-words font-serif text-[16px] leading-[1.6] text-ink", i > 0 && "mt-3")}>
                 {stanza}
               </p>
             ))}
           </div>
-          <p className="mt-3 font-sans text-caption leading-relaxed text-paper/70">
+          <p className="mt-3 font-sans text-caption leading-relaxed text-quiet">
             {t("prayers.reader.sourceLabel")} {psalm.source}
           </p>
         </div>
       ) : null}
-      {pick ? <p className="mt-5 font-sans text-caption leading-relaxed text-paper/70">{setIn(t("campaigns.thePrayerHow"), { name })}</p> : null}
+      {pick ? <p className="mt-5 font-sans text-caption leading-relaxed text-quiet">{setIn(t("campaigns.thePrayerHow"), { name })}</p> : null}
     </>
   );
 
   return (
     <div data-campaign-page="">
       {bar}
-      <section className="bg-night px-5 pb-16">
+      <section className="bg-page px-5 pb-16">
         <div className="mx-auto w-full max-w-[640px]">
           <header className="pb-2">
             {/* The picture a campaign wears: its own first picture once a
@@ -436,10 +436,10 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
             </div>
             <div className="relative -mt-28 text-start">
               <div className="saint-head-in" style={{ "--i": 1 } as CSSProperties}>
-                <h1 id="campaign-title" dir="auto" className="break-words text-title leading-[1.1] text-balance text-paper">
+                <h1 id="campaign-title" dir="auto" className="break-words text-title leading-[1.1] text-balance text-ink">
                   {campaign.title}
                 </h1>
-                <p className="mt-2 font-sans text-ui leading-snug text-paper/70">
+                <p className="mt-2 font-sans text-ui leading-snug text-quiet">
                   {t(forWhomLabel(campaign.for_whom))}
                   {length ? (
                     <>
@@ -451,7 +451,7 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
                   ) : null}
                 </p>
                 {standing ? (
-                  <p data-campaign-standing="" className="mt-2 font-sans text-ui font-semibold leading-snug text-paper">
+                  <p data-campaign-standing="" className="mt-2 font-sans text-ui font-semibold leading-snug text-ink">
                     {t(standing)}
                   </p>
                 ) : null}
@@ -459,8 +459,8 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
               {creator ? (
                 <div className="saint-head-in mt-4 flex items-center gap-3" style={{ "--i": 2 } as CSSProperties}>
                   <CommunityAvatar name={creator} url={null} size={38} />
-                  <p className="min-w-0 font-sans text-detail leading-snug text-paper/70">
-                    <span className="block truncate text-ui font-semibold text-paper">{creator}</span>
+                  <p className="min-w-0 font-sans text-detail leading-snug text-quiet">
+                    <span className="block truncate text-ui font-semibold text-ink">{creator}</span>
                     {started ? <span className="block truncate">{t("campaigns.startedOn", { date: started })}</span> : null}
                     {/* Where it is, if its creator said: a town and a country as typed and chosen, never read from a device. */}
                     {place ? (
@@ -471,13 +471,13 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
                   </p>
                 </div>
               ) : place ? (
-                <p data-campaign-place="" className="saint-head-in mt-4 truncate font-sans text-detail leading-snug text-paper/70" style={{ "--i": 2 } as CSSProperties}>
+                <p data-campaign-place="" className="saint-head-in mt-4 truncate font-sans text-detail leading-snug text-quiet" style={{ "--i": 2 } as CSSProperties}>
                   {place}
                 </p>
               ) : null}
               {/* Kept to one circle: said under its creator, to everyone who can open it. */}
               {campaign.circle ? (
-                <p data-campaign-circle="" className="saint-head-in mt-3 flex items-center gap-2 font-sans text-detail leading-snug text-paper/75" style={{ "--i": 2 } as CSSProperties}>
+                <p data-campaign-circle="" className="saint-head-in mt-3 flex items-center gap-2 font-sans text-detail leading-snug text-quiet" style={{ "--i": 2 } as CSSProperties}>
                   <Lock size={15} className="shrink-0" />
                   <span className="min-w-0 break-words">{t("campaigns.onlyCircle", { circle: campaign.circle.name })}</span>
                 </p>
@@ -513,7 +513,7 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
                 {campaign.status === "held" || campaign.circle ? null : <ShareButton title={t("community.prayerCampaigns")} round />}
               </div>
               {notice || failed ? (
-                <p role={failed ? "alert" : "status"} className={cn("mt-3 font-sans text-detail", failed ? "text-crimson-soft" : "text-paper/75")}>
+                <p role={failed ? "alert" : "status"} className={cn("mt-3 font-sans text-detail", failed ? "text-red" : "text-quiet")}>
                   {failed ?? notice}
                 </p>
               ) : null}
@@ -536,7 +536,7 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
               about
             )}
 
-            <div className="mt-10 border-t border-paper/10 pt-5 font-sans text-caption leading-[1.6] text-paper/70">
+            <div className="mt-10 border-t border-line pt-5 font-sans text-caption leading-[1.6] text-quiet">
               <p>{t("shop.campaignsAreThePrayersOf")}</p>
               <p className="mt-2 select-text">{t("campaigns.contact", { email: SUPPORT_EMAIL })}</p>
             </div>
@@ -616,14 +616,14 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
         </div>
         {/* How long it is kept, said to its creator where they decide about it. */}
         {mine && campaign.for_whom === "living" && campaign.days !== null ? (
-          <p className="mt-3 font-sans text-caption leading-relaxed text-paper/70">{t("campaigns.keptThirty")}</p>
+          <p className="mt-3 font-sans text-caption leading-relaxed text-quiet">{t("campaigns.keptThirty")}</p>
         ) : null}
       </Sheet>
 
       {/* Closing it early, with one of the two closings. */}
       <Sheet open={sheet === "end"} onClose={() => setSheet(null)} title={t("campaigns.end")} desktop openFull>
         <div className="pb-1 pt-1">
-          <p id="campaign-end-how" className="font-sans text-detail leading-relaxed text-paper/75">
+          <p id="campaign-end-how" className="font-sans text-detail leading-relaxed text-quiet">
             {t("campaigns.endBody")}
           </p>
           <div className="mt-4">

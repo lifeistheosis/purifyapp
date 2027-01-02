@@ -49,7 +49,7 @@ export function OrderBump({
       aria-label={heading}
       className={cn("ui-card flex items-center gap-3 p-3", className)}
     >
-      <Link href={productHref(product, native)} className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-paper/[0.05]">
+      <Link href={productHref(product, native)} className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-fill">
         {image ? (
           // The picture travels into its page (pieceCarry, lib/ui/routeMotion.ts).
           <span data-carry={pieceCarry(product.slug)} className="absolute inset-0 overflow-hidden rounded-[inherit]">
@@ -58,23 +58,23 @@ export function OrderBump({
         ) : null}
       </Link>
       <div className="min-w-0 flex-1">
-        <p className="font-sans text-caption text-paper/55">{heading}</p>
+        <p className="font-sans text-caption text-quiet">{heading}</p>
         {/* The name whole, on as many lines as it needs (checkMock's cut). */}
         <Link
           href={productHref(product, native)}
           data-mock-allow="target"
           data-mock-why="the piece's picture beside it, 56 by 56, opens the same page (WCAG 2.5.8's equivalent control)"
-          className="block break-words font-sans text-detail font-semibold text-paper hover:text-paper/80"
+          className="block break-words font-sans text-detail font-semibold text-ink hover:text-ink"
         >
           {product.title}
         </Link>
         {priceCents != null && priceCents < product.price_cents ? (
           <p className="font-sans text-caption tabular-nums">
-            <span className="me-1.5 text-paper/45 line-through">{formatPrice(product.price_cents, product.currency ?? "usd")}</span>
-            <span className="font-semibold text-emerald-300">{formatPrice(priceCents, product.currency ?? "usd")}</span>
+            <span className="me-1.5 text-quiet line-through">{formatPrice(product.price_cents, product.currency ?? "usd")}</span>
+            <span className="font-semibold text-green">{formatPrice(priceCents, product.currency ?? "usd")}</span>
           </p>
         ) : (
-          <p className="font-sans text-caption tabular-nums text-paper/70">{formatPrice(product.price_cents, product.currency ?? "usd")}</p>
+          <p className="font-sans text-caption tabular-nums text-quiet">{formatPrice(product.price_cents, product.currency ?? "usd")}</p>
         )}
       </div>
       <button

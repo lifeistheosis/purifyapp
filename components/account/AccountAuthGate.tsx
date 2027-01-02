@@ -105,7 +105,7 @@ export function AccountAuthGate({
   if (state === "unresolved") {
     return (
       <div className="mx-auto max-w-[520px] px-5 py-16 text-center">
-        <p className="font-serif text-body text-paper/70 leading-[1.6]">
+        <p className="font-serif text-body text-quiet leading-[1.6]">
           {t("ui.weCouldnTConfirmYour")}
         </p>
         <button
@@ -126,7 +126,7 @@ export function AccountAuthGate({
   // of protected chrome.
   return (
     <div className="flex min-h-[40vh] items-center justify-center">
-      <p className="font-sans text-caption text-paper/45">
+      <p className="font-sans text-caption text-quiet">
         {state === "out"
           ? t("ui.redirectingToSignIn")
           : t("ui.loadingYourAccount")}

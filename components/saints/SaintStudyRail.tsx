@@ -26,16 +26,16 @@ export function SaintStudyRail({ saint }: { saint: Saint }) {
   return (
     <div className="space-y-10 pt-2">
       <section className="rail-section">
-        <p className="font-sans text-caption font-semibold text-paper/55 mb-4">
+        <p className="font-sans text-caption font-semibold text-quiet mb-4">
           <T k="saints.atAGlance" />
         </p>
         <dl className="space-y-4">
           {facts.map((f) => (
             <div key={f.labelKey}>
-              <dt className="font-sans text-caption font-semibold text-paper/55">
+              <dt className="font-sans text-caption font-semibold text-quiet">
                 <T k={f.labelKey} />
               </dt>
-              <dd lang={f.lang} dir={textDir(f.lang)} className="mt-1 font-sans text-ui text-paper/90 leading-snug rtl:text-right">
+              <dd lang={f.lang} dir={textDir(f.lang)} className="mt-1 font-sans text-ui text-ink leading-snug rtl:text-right">
                 {f.value}
               </dd>
             </div>
@@ -44,18 +44,18 @@ export function SaintStudyRail({ saint }: { saint: Saint }) {
       </section>
 
       {greatFeasts.length > 0 && (
-        <section className="rail-section border-t border-paper/8 pt-8">
-          <p className="font-sans text-caption font-semibold text-paper/55 mb-4">
+        <section className="rail-section border-t border-line pt-8">
+          <p className="font-sans text-caption font-semibold text-quiet mb-4">
             <T k="saints.greatFeasts" />
           </p>
           <ul className="space-y-3">
             {greatFeasts.map((feast) => {
               const inner = (
                 <>
-                  <span lang="en" dir="ltr" className="font-serif text-ui text-paper/90 leading-snug group-hover:text-gold transition-colors">
+                  <span lang="en" dir="ltr" className="font-serif text-ui text-ink leading-snug group-hover:text-accent transition-colors">
                     {feast.name}
                   </span>
-                  <span lang="en" dir="ltr" className="block font-sans text-caption text-paper/50 mt-0.5 rtl:text-right">
+                  <span lang="en" dir="ltr" className="block font-sans text-caption text-quiet mt-0.5 rtl:text-right">
                     {feast.date}
                   </span>
                 </>

@@ -140,7 +140,7 @@ describe("the tour's one bar", () => {
   it("stands in the tab bar's place, in its very form", () => {
     // components/nav/MobileTabBar.tsx: the same ground to the screen's foot, line, width and height, so the one gives way to the other.
     const tabs = read("components/nav/MobileTabBar.tsx");
-    const ground = "border-t border-paper/8 bg-night safe-bottom-pad";
+    const ground = "border-t border-line bg-page safe-bottom-pad";
     const row = "mx-auto max-w-md px-2";
     expect(bar()).toContain(`class="${ground} pointer-events-auto"`);
     expect(bar()).toContain(`class="tour-bar-card ${row}"`);

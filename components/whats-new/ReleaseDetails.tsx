@@ -78,25 +78,25 @@ export function ReleaseDetails({
         {/* The words wrap on the left; the chevron keeps the top right whatever wraps. */}
         <div className="flex items-start gap-3">
           <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span className="font-sans text-body font-bold text-paper tracking-[-0.01em]">
+            <span className="font-sans text-body font-bold text-ink tracking-[-0.01em]">
               {e.version}
               {name ? (
                 <>
                   {" "}
-                  <span className="font-medium text-paper/75 [overflow-wrap:anywhere]">{name}</span>
+                  <span className="font-medium text-quiet [overflow-wrap:anywhere]">{name}</span>
                 </>
               ) : null}
             </span>
-            <span className="font-sans text-caption text-paper/55">{e.kind}</span>
+            <span className="font-sans text-caption text-quiet">{e.kind}</span>
             {when ? (
-              <span className="font-sans text-caption text-paper/55" title={e.date}>
+              <span className="font-sans text-caption text-quiet" title={e.date}>
                 {when}
               </span>
             ) : null}
           </div>
           <span
             aria-hidden
-            className="mt-1.5 shrink-0 text-paper/55 group-open/rel:rotate-180 transition-transform motion-reduce:transition-none duration-200 text-eyebrow"
+            className="mt-1.5 shrink-0 text-quiet group-open/rel:rotate-180 transition-transform motion-reduce:transition-none duration-200 text-eyebrow"
           >
             <ChevronDown size={12} className="block" />
           </span>
@@ -108,7 +108,7 @@ export function ReleaseDetails({
         {/* The release's own words, which step aside while he edits them. */}
         <div className="group-data-[editing]/rel:hidden">
           {board ? <ReleaseBoard board={board} inCard /> : null}
-          {e.blurb && !board ? <p className="font-sans text-detail leading-[1.6] text-paper/80">{e.blurb}</p> : null}
+          {e.blurb && !board ? <p className="font-sans text-detail leading-[1.6] text-ink">{e.blurb}</p> : null}
 
           {uncategorised.length > 0 ? (
             <div className="mt-4">
@@ -120,10 +120,10 @@ export function ReleaseDetails({
             const Icon = ICON[category.id];
             return (
               <section key={category.id} className="mt-5">
-                <h4 className="flex items-center gap-2 text-caption text-paper/70">
-                  <Icon size={15} className="shrink-0 text-paper/60" />
+                <h4 className="flex items-center gap-2 text-caption text-quiet">
+                  <Icon size={15} className="shrink-0 text-quiet" />
                   {category.label}
-                  <span className="font-normal text-paper/55">{lines.length}</span>
+                  <span className="font-normal text-quiet">{lines.length}</span>
                 </h4>
                 <div className="mt-2">
                   <Lines lines={lines} />
@@ -143,7 +143,7 @@ function Lines({ lines }: { lines: readonly ShownLine[] }) {
   const rest = lines.slice(SHOWN);
   return (
     <>
-      <ul className="space-y-2.5 font-sans text-ui leading-[1.6] text-paper/85 list-disc ps-5 marker:text-paper/30">
+      <ul className="space-y-2.5 font-sans text-ui leading-[1.6] text-ink list-disc ps-5 marker:text-quiet">
         {first.map((line, i) => (
           <Line key={`${i}-${line.text}`} line={line} />
         ))}
@@ -151,12 +151,12 @@ function Lines({ lines }: { lines: readonly ShownLine[] }) {
       {rest.length > 0 ? (
         <details className="group/more mt-1">
           {/* 44 by 44 at the least: "All 6" alone measured 43.3px wide (gate 20, walk 8). */}
-          <summary className="inline-flex min-h-11 min-w-11 cursor-pointer list-none items-center gap-1.5 font-sans text-caption font-semibold text-paper/70 hover:text-paper">
+          <summary className="inline-flex min-h-11 min-w-11 cursor-pointer list-none items-center gap-1.5 font-sans text-caption font-semibold text-quiet hover:text-ink">
             <span className="group-open/more:hidden">All {lines.length}</span>
             <span className="hidden group-open/more:inline">Fewer</span>
             <ChevronDown size={12} className="group-open/more:rotate-180" />
           </summary>
-          <ul className="space-y-2.5 font-sans text-ui leading-[1.6] text-paper/85 list-disc ps-5 marker:text-paper/30">
+          <ul className="space-y-2.5 font-sans text-ui leading-[1.6] text-ink list-disc ps-5 marker:text-quiet">
             {rest.map((line, i) => (
               <Line key={`${i}-${line.text}`} line={line} />
             ))}

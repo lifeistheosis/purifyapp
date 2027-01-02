@@ -34,8 +34,8 @@ export function VariantPicker({
         const pictures = valuePictures(product, o.name);
         return (
           <fieldset key={o.name}>
-            <legend className="font-sans text-detail text-paper/60">
-              {o.name}: <span className="font-medium text-paper">{value}</span>
+            <legend className="font-sans text-detail text-quiet">
+              {o.name}: <span className="font-medium text-ink">{value}</span>
             </legend>
             <div className="mt-2.5 flex flex-wrap gap-2.5">
               {o.values.map((v) => {
@@ -53,7 +53,7 @@ export function VariantPicker({
                     onClick={() => onChoose(pick(product, chosen, o.name, v))}
                     className={cn(
                       "tap-press relative aspect-square w-16 shrink-0 overflow-hidden rounded-lg border transition-colors",
-                      on ? "border-paper" : "border-paper/15 hover:border-paper/40",
+                      on ? "border-ink" : "border-line hover:border-quiet",
                       open ? null : "opacity-45",
                     )}
                   >
@@ -68,8 +68,8 @@ export function VariantPicker({
                     onClick={() => onChoose(pick(product, chosen, o.name, v))}
                     className={cn(
                       "tap-press inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border px-4 font-sans text-detail transition-colors",
-                      on ? "border-paper bg-paper/[0.06] font-medium text-paper" : "border-paper/15 text-paper/80 hover:border-paper/40",
-                      open ? null : "text-paper/45 line-through decoration-paper/40",
+                      on ? "border-ink bg-fill font-medium text-ink" : "border-line text-ink hover:border-quiet",
+                      open ? null : "text-quiet line-through decoration-quiet",
                     )}
                   >
                     {v}

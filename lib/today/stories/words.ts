@@ -40,3 +40,8 @@ export const keptOf = (story: Pick<SaintStory, "cards">): string => {
   const words = lastWordsOf(story);
   return words && words.length <= ONE_GLANCE && !story.cards[story.cards.length - 1].needsCard ? words : hookOf(story);
 };
+/** Whose those words are, where they are not his own: a verse's place, or what the card says of a hymn. Under his name alone they would be heard as his. */
+export const fromOf = (story: Pick<SaintStory, "cards">): string | null => {
+  const { by } = story.cards[story.cards.length - 1];
+  return by && by !== story.cards[0].title && keptOf(story) === lastWordsOf(story) ? by : null;
+};

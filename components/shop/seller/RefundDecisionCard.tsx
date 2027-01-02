@@ -67,26 +67,26 @@ export function RefundDecisionCard({
   }
 
   return (
-    <div className="rounded-lg border border-crimson-soft/40 bg-crimson-soft/[0.06] p-5">
-      <p className="font-sans text-ui font-semibold text-paper">
+    <div className="rounded-lg border border-red bg-fill p-5">
+      <p className="font-sans text-ui font-semibold text-ink">
         {t("shop.refundRequested")} {amountLabel}
       </p>
-      <p className="mt-1.5 font-sans text-detail text-paper/70">
+      <p className="mt-1.5 font-sans text-detail text-quiet">
         {t("shop.reason")} {REFUND_REASON_LABELS[reason]}
       </p>
       {details ? (
-        <p className="rounded-[14px] bg-fill mt-2 p-3 font-serif text-body text-paper/80 leading-[1.6]">
+        <p className="rounded-[14px] bg-fill mt-2 p-3 font-serif text-body text-ink leading-[1.6]">
           &ldquo;{details}&rdquo;
         </p>
       ) : null}
 
-      <p className="mt-3 font-sans text-detail text-paper/55">
+      <p className="mt-3 font-sans text-detail text-quiet">
         {t("shop.approvingRecordsYourDecision")}
       </p>
 
       {declining ? (
         <label className="mt-4 block space-y-1.5">
-          <span className="font-sans text-caption font-semibold text-paper/60">
+          <span className="font-sans text-caption font-semibold text-quiet">
             {t("shop.whyAreYouDecliningThe")}
           </span>
           <textarea dir="auto"
@@ -100,7 +100,7 @@ export function RefundDecisionCard({
       ) : null}
 
       {error ? (
-        <p role="alert" className="mt-3 font-sans text-detail text-crimson-soft">
+        <p role="alert" className="mt-3 font-sans text-detail text-red">
           {error}
         </p>
       ) : null}
@@ -142,7 +142,7 @@ export function RefundDecisionCard({
                 setDeclining(false);
                 setError(null);
               }}
-              className="font-sans text-detail font-medium text-paper/60 hover:text-paper"
+              className="font-sans text-detail font-medium text-quiet hover:text-ink"
             >
               {t("nav.back")}
             </button>

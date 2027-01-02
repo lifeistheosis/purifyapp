@@ -76,9 +76,9 @@ export function CenturyTimeline({
                 onClick={() => onSelect(on ? null : c)}
                 className={cn(
                   "group flex min-h-11 min-w-11 flex-1 flex-col items-center justify-end gap-1.5 rounded-xl px-0.5 pb-1.5 pt-2 transition-colors duration-150 lg:min-w-[44px]",
-                  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper",
+                  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
                   "disabled:cursor-default",
-                  on ? "bg-paper/[0.08]" : "enabled:hover:bg-paper/[0.05]",
+                  on ? "bg-fill" : "enabled:hover:bg-fill",
                 )}
               >
                 {/* The count and the bar are the century's number: a filter sets them, with
@@ -92,7 +92,7 @@ export function CenturyTimeline({
                   data-mock-why="the count rides the top of its bar, which a filter sets at once with motion reduced"
                   className={cn(
                     "font-sans text-[11px] font-medium leading-none tabular-nums transition-colors",
-                    on ? "text-paper" : n === 0 ? "text-transparent" : "text-paper/45 group-hover:text-paper/70",
+                    on ? "text-ink" : n === 0 ? "text-transparent" : "text-quiet group-hover:text-quiet",
                   )}
                 >
                   {n}
@@ -103,7 +103,7 @@ export function CenturyTimeline({
                   data-mock-why="the bar is the century's count, set at once by a filter with motion reduced; it grows from its foot"
                   className={cn(
                     "w-full max-w-[22px] rounded-t-[6px] rounded-b-[2px] transition-colors duration-150",
-                    on ? "bg-paper" : n === 0 ? "bg-paper/[0.08]" : "bg-paper/25 group-hover:bg-paper/45",
+                    on ? "bg-ink" : n === 0 ? "bg-fill" : "bg-line group-hover:bg-quiet",
                   )}
                   style={{ height }}
                 />
@@ -111,7 +111,7 @@ export function CenturyTimeline({
                   aria-hidden
                   className={cn(
                     "font-sans text-[11px] font-semibold leading-none tabular-nums transition-colors",
-                    on ? "text-paper" : n === 0 ? "text-paper/20" : "text-paper/55",
+                    on ? "text-ink" : n === 0 ? "text-quiet opacity-40" : "text-quiet",
                   )}
                 >
                   {c}

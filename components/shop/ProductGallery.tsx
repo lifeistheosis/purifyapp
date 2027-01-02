@@ -75,7 +75,7 @@ export function ProductGallery({
     return (
       <div
         aria-hidden
-        className="shop-vitrine flex aspect-square items-center justify-center rounded-2xl text-paper/15 ring-1 ring-inset ring-paper/[0.07]"
+        className="shop-vitrine flex aspect-square items-center justify-center rounded-2xl text-quiet ring-1 ring-inset ring-line"
       >
         <Cross size={72} />
       </div>
@@ -107,7 +107,7 @@ export function ProductGallery({
         onScroll={onScroll}
         // The same flat plate as the cards (.shop-vitrine, app/globals.css), and no shadow behind the piece: with no light
         // behind it, a shadow is a dark pool of its own.
-        className="shop-vitrine flex snap-x snap-mandatory overflow-x-auto rounded-2xl ring-1 ring-inset ring-paper/[0.07] no-scrollbar"
+        className="shop-vitrine flex snap-x snap-mandatory overflow-x-auto rounded-2xl ring-1 ring-inset ring-line no-scrollbar"
         aria-label={t("shop.productImages")}
       >
         {slides.map((s, i) =>
@@ -156,8 +156,8 @@ export function ProductGallery({
                 className={cn(
                   "relative aspect-square w-16 shrink-0 overflow-hidden rounded-lg border transition-colors",
                   i === idx
-                    ? "border-paper"
-                    : "border-paper/12 hover:border-paper/35",
+                    ? "border-ink"
+                    : "border-line hover:border-quiet",
                 )}
               >
                 <Image
@@ -169,7 +169,7 @@ export function ProductGallery({
                 />
                 {s.kind === "video" ? (
                   // The video's thumbnail is its still with the play mark, so it reads as the film it opens.
-                  <span aria-hidden className="absolute inset-0 grid place-items-center bg-night/45 text-paper">
+                  <span aria-hidden className="absolute inset-0 grid place-items-center bg-night/45 text-ink">
                     <Play size={18} />
                   </span>
                 ) : null}
@@ -197,8 +197,8 @@ export function ProductGallery({
                 <span
                   aria-hidden
                   className={cn(
-                    "h-2.5 w-2.5 rounded-full border border-paper/40 transition-colors",
-                    i === idx ? "bg-paper" : "bg-transparent group-hover:bg-paper/40",
+                    "h-2.5 w-2.5 rounded-full border border-quiet transition-colors",
+                    i === idx ? "bg-ink" : "bg-transparent group-hover:bg-quiet",
                   )}
                 />
               </button>
@@ -208,7 +208,7 @@ export function ProductGallery({
       ) : null}
 
       {representative ? (
-        <figcaption className="mt-3 text-center font-sans text-caption text-paper/60">
+        <figcaption className="mt-3 text-center font-sans text-caption text-quiet">
           {isIcon ? t("shop.representativeImageYourIconIs") : t("shop.representativeImageYourItemIs")}
         </figcaption>
       ) : null}

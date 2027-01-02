@@ -36,12 +36,12 @@ export default function CouncilsPage() {
  return (
  <>
  <MobileTopBar titleKey="councils.eyebrow" back backFallback="/discover" revealTitleOn="councils-title" trailing={<SectionInfo section="councils" />} />
- <section className="bg-night px-5 md:px-8 pt-6 pb-16 md:py-24">
+ <section className="bg-page px-5 md:px-8 pt-6 pb-16 md:py-24">
  <div className="mx-auto max-w-[1200px] w-full">
  {/* Silver Night: this place's picture as its head, carried from its Discover door (2.0, components/art/ArtHead.tsx). */}
  <ArtHead place="councils" />
  {/* The page's name is its title, said once (2.1, round 12 items 14 and 15, his yes). */}
- <h1 id="councils-title" className="max-w-[560px] text-title leading-[1.13] text-balance text-paper md:text-display-sm">
+ <h1 id="councils-title" className="max-w-[560px] text-title leading-[1.13] text-balance text-ink md:text-display-sm">
  <T k="councils.eyebrow" />
  </h1>
 
@@ -63,8 +63,8 @@ export default function CouncilsPage() {
   credit={picture.credit}
   kicker={
   <span className="flex items-baseline gap-[7px]">
-  <span className="font-heading text-detail font-semibold tracking-[0.08em] text-paper/65">{NUMERALS[c.ordinal ?? 0]}</span>
-  <span className="font-sans text-caption font-semibold text-paper/55">{c.year}</span>
+  <span className="font-heading text-detail font-semibold tracking-[0.08em] text-quiet">{NUMERALS[c.ordinal ?? 0]}</span>
+  <span className="font-sans text-caption font-semibold text-quiet">{c.year}</span>
   </span>
   }
   // The council's name and line are English (build 90 note 4: left to right under Arabic and Urdu).
@@ -82,20 +82,20 @@ export default function CouncilsPage() {
  {local.length > 0 && (
  <section aria-labelledby="local-councils" className="mt-12">
  <div className="flex items-baseline justify-between gap-4">
- <h2 id="local-councils" className="text-title-sm leading-tight text-paper">
+ <h2 id="local-councils" className="text-title-sm leading-tight text-ink">
  <T k="study.councils.localRegional" />
  </h2>
- <span className="font-sans text-detail text-paper/55 tabular-nums">{local.length}</span>
+ <span className="font-sans text-detail text-quiet tabular-nums">{local.length}</span>
  </div>
  <ul className="mt-3 md:grid md:grid-cols-2 md:gap-x-10">
  {local.map((c) => (
- <li key={c.slug} className="border-t border-paper/8">
+ <li key={c.slug} className="border-t border-line">
  <Link href={`/councils/${c.slug}`} className="ui-row">
- <span className="min-w-[52px] shrink-0 whitespace-nowrap font-sans text-detail font-semibold tabular-nums text-paper/50">
+ <span className="min-w-[52px] shrink-0 whitespace-nowrap font-sans text-detail font-semibold tabular-nums text-quiet">
  {isCirca(c) ? <T k="councils.circa" replacements={{ year: c.year }} /> : c.year}
  </span>
  <span className="min-w-0 flex-1">
- <span lang="en" dir="ltr" className="block font-sans text-body font-semibold text-paper rtl:text-right">{shortName(c.byname)}</span>
+ <span lang="en" dir="ltr" className="block font-sans text-body font-semibold text-ink rtl:text-right">{shortName(c.byname)}</span>
  <span lang="en" dir="ltr" className="mt-px block font-sans text-ui text-quiet rtl:text-right">{placeOf(c.location)}</span>
  </span>
  <ChevronRight size={16} className="shrink-0 text-quiet rtl:-scale-x-100" />
@@ -107,12 +107,12 @@ export default function CouncilsPage() {
  )}
 
  {/* What the pages keep to, and where they come from. */}
- <div className="mt-12 max-w-[720px] space-y-3 border-t border-paper/8 pt-6">
- <p className="font-sans text-detail leading-[1.6] text-paper/55">
+ <div className="mt-12 max-w-[720px] space-y-3 border-t border-line pt-6">
+ <p className="font-sans text-detail leading-[1.6] text-quiet">
  <T k="study.theSevenCouncilsOfThe" />
  </p>
- <p className="font-sans text-detail leading-[1.6] text-paper/55">
- <T k="study.postureWhereTheFathersSpoke" /> <Link href="/about" className="underline underline-offset-2 decoration-paper/30 hover:decoration-paper"><T k="study.about" /></Link> <T k="study.councils.stanceTail" />
+ <p className="font-sans text-detail leading-[1.6] text-quiet">
+ <T k="study.postureWhereTheFathersSpoke" /> <Link href="/about" className="underline underline-offset-2 decoration-quiet hover:decoration-ink"><T k="study.about" /></Link> <T k="study.councils.stanceTail" />
  </p>
  </div>
 

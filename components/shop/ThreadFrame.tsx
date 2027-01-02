@@ -18,8 +18,8 @@ export function ThreadHead({ name, seal, line }: { name: string; seal: boolean; 
     <header className="flex items-center gap-3 pt-4 md:pt-12 lg:pt-0">
       <StoreAvatar name={name} seal={seal} size={38} />
       <div className="min-w-0">
-        <h1 className="truncate text-base text-paper">{name}</h1>
-        {line ? <p className="truncate font-sans text-caption text-paper/60">{line}</p> : null}
+        <h1 className="truncate text-base text-ink">{name}</h1>
+        {line ? <p className="truncate font-sans text-caption text-quiet">{line}</p> : null}
       </div>
     </header>
   );
@@ -67,7 +67,7 @@ export function ThreadNotFound() {
   const { t } = useTranslate();
   return (
     <div className="mx-auto max-w-[520px] px-5 py-20 text-center">
-      <h1 className="text-title text-paper">{t("shop.conversationNotFound")}</h1>
+      <h1 className="text-title text-ink">{t("shop.conversationNotFound")}</h1>
       <Link
         href="/shop/messages"
         className="ui-quiet mt-6"

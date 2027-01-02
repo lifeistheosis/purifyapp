@@ -93,14 +93,14 @@ describe("words over pictures, mended", () => {
     // the icon's foot, on three to five palettes each, and "325 · Nicaea in Bithynia" 4.43 to 4.49 at 70% on two light
     // looks (the gate's confirm run of 2026-11-12). A council with no picture (Ancyra) keeps its ink.
     const page = read("app/(app)/councils/[slug]/page.tsx");
-    expect(page).toContain('<p id="council-ordinal" className={cn("font-sans text-caption font-semibold", picture ? "words-halo text-paper" : "text-paper/80")}>');
-    expect(page).toContain('className="mt-1.5 font-sans text-detail text-paper/70"');
+    expect(page).toContain('<p id="council-ordinal" className={cn("font-sans text-caption font-semibold", picture ? "words-halo text-ink" : "text-ink")}>');
+    expect(page).toContain('className="mt-1.5 font-sans text-detail text-quiet"');
   });
 
   it("A council's shelf: the minutes under each book, the quiet in every look", () => {
     // On Light they read 4.17 to 4.49:1 over the backdrop's foot (the gate's confirm run of 2026-11-12) and had a share of
     // their own there. checks/seen.mjs measures them by the pixels now.
-    expect(read("components/councils/CouncilShelf.tsx")).toContain('<span className="mt-2 block text-center font-sans text-caption text-paper/55">');
+    expect(read("components/councils/CouncilShelf.tsx")).toContain('<span className="mt-2 block text-center font-sans text-caption text-quiet">');
   });
 
   it("The Plus dock's small print at 65%, clear of the Join button's glow on every palette", () => {

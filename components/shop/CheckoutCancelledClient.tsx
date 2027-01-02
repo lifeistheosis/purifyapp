@@ -43,17 +43,17 @@ export function CheckoutCancelledClient() {
 
   return (
     <div className="mx-auto w-full max-w-[560px] px-5 pt-14 text-center md:px-8 md:pt-20">
-      <p className="font-sans text-caption font-semibold text-paper/60">
+      <p className="font-sans text-caption font-semibold text-quiet">
         {t("shop.purifyShop")}
       </p>
-      <h1 className="mt-3 text-heading md:text-display-sm text-paper">
+      <h1 className="mt-3 text-heading md:text-display-sm text-ink">
         {t("shop.checkoutCancelled")}
       </h1>
-      <p className="mt-4 font-serif text-lede text-paper/70 leading-[1.65]">
+      <p className="mt-4 font-serif text-lede text-quiet leading-[1.65]">
         {t("shop.nothingWasChargedAndNo")}
       </p>
       {!done ? (
-        <p className="mt-3 font-sans text-caption text-paper/45">{t("shop.tidyingUp")}</p>
+        <p className="mt-3 font-sans text-caption text-quiet">{t("shop.tidyingUp")}</p>
       ) : null}
       <div className="mt-8 flex flex-col justify-center gap-3 min-[430px]:flex-row min-[430px]:flex-wrap">
         <Link
