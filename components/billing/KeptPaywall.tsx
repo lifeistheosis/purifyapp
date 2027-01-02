@@ -235,7 +235,7 @@ const planFrame = (on: boolean) =>
     on ? "shadow-[inset_0_0_0_2px_var(--accent)]" : "shadow-[inset_0_0_0_1px_var(--line)]",
   );
 
-/** One plan: its name, what it bills as the big number, and under it what a year comes to a month and what it saves. */
+/** One plan: its name, what it bills as the big number (a size less on a narrow phone, where it broke over two lines), and under it what a year comes to a month and what it saves. */
 function PlanFace({ name, price, small, save, on, alone = false }: { name: string; price: string | null; small?: string | null; save?: string | null; on: boolean; alone?: boolean }) {
   return (
     <>
@@ -247,7 +247,7 @@ function PlanFace({ name, price, small, save, on, alone = false }: { name: strin
           </span>
         )}
       </span>
-      {price ? <span className="mt-1 block text-balance font-sans text-[20px] font-bold leading-[1.15] tracking-[-0.01em] text-ink tabular-nums">{price}</span> : null}
+      {price ? <span className="mt-1 block text-balance font-sans text-[17px] font-bold leading-[1.2] tracking-[-0.01em] text-ink tabular-nums min-[390px]:text-[20px] min-[390px]:leading-[1.15]">{price}</span> : null}
       {small || save ? (
         <span className="ui-caption mt-1 flex flex-wrap gap-x-2 tabular-nums">
           {small ? <span>{small}</span> : null}
@@ -352,7 +352,9 @@ export type BuyPlace = "store" | "web";
 
 /**
  * What stays free, said once where Plus is sold (2.1, the fifty, 44, his word "do recommended"): the
- * line that stood faint at the foot of the list, in its own words, just above the button.
+ * line that stood faint at the foot of the list, in its own words, just above the button. On a short
+ * phone the dock would leave the parts less room than it takes itself, so there the line stands at the
+ * end of the list (KEEP_IN_DOCK, KEEP_IN_LIST), as on the website's phone page since 2.1.
  */
 export function StaysFree({ className }: { className?: string }) {
   const { t } = useTranslate();
@@ -362,6 +364,10 @@ export function StaysFree({ className }: { className?: string }) {
     </p>
   );
 }
+
+/** Where the line of what stays free stands on a short phone: not in the dock, but at the end of the list. One of the two, always. */
+export const KEEP_IN_DOCK = "max-lg:[@media(max-height:820px)]:hidden";
+export const KEEP_IN_LIST = "hidden max-lg:[@media(max-height:820px)]:block";
 
 /**
  * The dock's frame, in two parts on one ground, flat, with a fine line along its top and nothing seen through it: the plans
@@ -536,7 +542,7 @@ export function PlansDock({
             <p className="ui-caption mt-2.5 text-balance text-center">{[terms, renews, cancel].filter(Boolean).join(" ")}</p>
           ) : null}
 
-          <div className="ui-caption flex flex-wrap items-center justify-center gap-x-4 font-semibold">
+          <div className="ui-caption flex flex-wrap items-center justify-center gap-x-3 font-semibold min-[390px]:gap-x-4">
             {onRestore ? (
               <button type="button" onClick={onRestore} disabled={busy !== null} className={cn(links, "disabled:opacity-50")}>
                 {busy === "restore" ? t("plus.restoring") : t("plus.restore")}
@@ -584,7 +590,7 @@ export function PlansWaiting({ place, className, style, keepClassName }: { place
         <>
           <div aria-hidden className={cn(quiet, "h-[52px]")} />
           <p className="ui-caption mt-2.5 text-balance text-center">{`${t("plus.fine.renews")} ${t(place === "store" ? "plus.billedThroughStore" : "plus.billedOnWeb")}`}</p>
-          <div className="ui-caption flex flex-wrap items-center justify-center gap-x-4 font-semibold">
+          <div className="ui-caption flex flex-wrap items-center justify-center gap-x-3 font-semibold min-[390px]:gap-x-4">
             <LegalLink doc="terms" className={links}>
               {t("shop.terms")}
             </LegalLink>

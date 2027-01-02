@@ -7334,7 +7334,8 @@ html[data-reading-mode="parchment"] .set-focus-wash {
    and the glows round its choices went with that. */
 
 /* The plans held at the foot (.on-tab-bar) have a flat foot of their own. When the tab bar has gone and they have
-   come down in its place, their ground runs on to the screen's edge; no further, or the page would grow by it. */
+   come down in its place, their ground runs on to the screen's edge; no further, or the page would grow by it. Where a
+   screen is no whole number of its own dots high, its last line of them is a flat shadow's, which takes no room. */
 [data-plans-dock].on-tab-bar::after {
  content: "";
  position: absolute;
@@ -7342,6 +7343,7 @@ html[data-reading-mode="parchment"] .set-focus-wash {
  top: calc(100% - 1px);
  height: calc(var(--inset-bottom, 0px) + var(--now-playing-h) + 0.375rem + 1px);
  background: var(--card);
+ box-shadow: 0 1px 0 0 var(--card);
  opacity: 0;
  pointer-events: none;
  transition: opacity var(--reader-back-duration) var(--ease-house);

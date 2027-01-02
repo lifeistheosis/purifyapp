@@ -12,7 +12,7 @@ import {
   useState,
 } from "react";
 
-import { DockNote, KeptCard, PlansDock, PlusReviews } from "@/components/billing/KeptPaywall";
+import { DockNote, KEEP_IN_DOCK, KEEP_IN_LIST, KeptCard, PlansDock, PlusReviews, StaysFree } from "@/components/billing/KeptPaywall";
 import { PlusParts } from "@/components/billing/PlusParts";
 import { PlusTryHead, PlusTryPage, TRY_PREVIEW_IDS, moveFromTry, moveToTry, readTryScreen, useTryRows, type PlusTry } from "@/components/billing/PlusTry";
 import { PREMIUM_CTA } from "@/components/premium/PremiumUI";
@@ -567,6 +567,7 @@ function UpgradeSheet({
                   <>
                     <KeptCard className="mt-8 lg:hidden" />
                     <PlusReviews className="mt-8" />
+                    <StaysFree className={cn("mt-8", KEEP_IN_LIST)} />
                   </>
                 ) : null}
               </>
@@ -585,6 +586,7 @@ function UpgradeSheet({
               "sticky bottom-0 z-10 -mx-5 mt-5 [@media(max-height:600px)]:static lg:static lg:col-start-1 lg:row-start-2 lg:mx-0 lg:mt-3",
               large && "static",
             )}
+            keepClassName={KEEP_IN_DOCK}
             offers={canBuyHere ? offers : null}
             plan={plan}
             onPlan={onPlan}

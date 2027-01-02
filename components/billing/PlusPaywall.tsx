@@ -76,6 +76,8 @@ import {
   PlusHead,
   PlusReviews,
   ProRows,
+  KEEP_IN_DOCK,
+  KEEP_IN_LIST,
   StaysFree,
   type BuyPlace,
   type LifeDock,
@@ -570,7 +572,7 @@ export function ReadyBottom({
     <PlansDock
       className={held}
       style={DOCK_BOTTOM}
-      keepClassName={place === "web" ? "max-lg:hidden" : undefined}
+      keepClassName={place === "web" ? "max-lg:hidden" : KEEP_IN_DOCK}
       offers={offers}
       plan={selected}
       onPlan={onSelect}
@@ -596,7 +598,14 @@ export function ReadyBottom({
       life={tier === "plus" && place === "web" ? life : undefined}
     />
   );
-  if (place !== "web") return dock;
+  if (place !== "web") {
+    return (
+      <>
+        <StaysFree className={cn("mx-auto mt-8 max-w-[520px] px-5", KEEP_IN_LIST)} />
+        {dock}
+      </>
+    );
+  }
   // On the website's page below a computer's width, the line of what stays
   // free stands at the end of the list, just over the dock, and not in it:
   // with a browser's own bars on the screen, the dock covered more than half
@@ -614,7 +623,7 @@ export function ReadyBottom({
 /** The dock while the store is asked, where the plans will stand. */
 export function WaitingFoot({ place }: { place: BuyPlace }) {
   const held = useHeld();
-  return <PlansWaiting place={place} className={held} style={DOCK_BOTTOM} keepClassName={place === "web" ? "max-lg:hidden" : undefined} />;
+  return <PlansWaiting place={place} className={held} style={DOCK_BOTTOM} keepClassName={place === "web" ? "max-lg:hidden" : KEEP_IN_DOCK} />;
 }
 
 /**
