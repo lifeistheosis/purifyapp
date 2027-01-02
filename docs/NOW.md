@@ -1,6 +1,6 @@
 # Now
 
-One screen, rewritten when the state changes. 2027-01-02, 00:50 UTC.
+One screen, rewritten when the state changes. 2027-01-02, 02:00 UTC.
 
 **The goal:** `docs/plans/goal-5k.md`, by about the end of February 2027.
 
@@ -14,8 +14,8 @@ His tap, January 1, 14:00 UTC: **2.1 goes to no store before all of his notes ar
 
 | By | What | Whose |
 |---|---|---|
-| Now | Android 123 is with Ven since January 1, 23:48 UTC (`docs/plans/v2.1/build-123.md`), its checker (session_01VuYTwbByZycQJV9hWMgsqn) and the gate (run 53217542412) at work | Updates |
-| Now | 124: the design's fifth step and Today whole, a test build (`test_build`), sent before its check. Then a build as pages land, each with the visual checklist (`docs/plans/update-notes/checklist/`) | All sections |
+| Now | Android 124 is with Ven since January 2, 01:40 UTC (`docs/plans/v2.1/build-124.md`), his checklist of all 87 with it. The gate (run 53229448159) and the checker (session_01VuYTwbByZycQJV9hWMgsqn) are at work on it | Updates |
+| Now | 125: Settings, Notifications, the Wrapped's first scenes, a test build (`test_build`). Then a build as pages land, each with the checklist taken again (`docs/plans/update-notes/checklist/`) | All sections |
 | Jan 2 | January's fasts: his priest's word and his typed yes, in the Overseer's chat. The website first | His |
 | At the end | The whole gate, both builds, the seven things of `docs/PHONE-WALK.md` on both phones, his page of steps (`docs/plans/v2.1/store-forms/steps.mjs`) | Updates, then him |
 | Tonight | The free week of Plus ends, 11:59 PM New York | |
@@ -27,7 +27,7 @@ His tap, January 1, 14:00 UTC: **2.1 goes to no store before all of his notes ar
 
 **The January update is live since 19:14 UTC** (`docs/plans/v2.1/desktop/before-january/live.md`), its three icons for everyone since 20:27.
 
-**The next push** has its checker's yes (`docs/plans/v2.1/desktop/after-january-1/check.md`); one small row joins it first. January 2 after 12:00 UTC, at a new typed word: `docs/plans/v2.1/desktop/next-push.md`. **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`), the front page's small things (`docs/plans/v2.1/desktop/front-page/live.md`).
+**The next push** is proved and has its checker's yes (`docs/plans/v2.1/desktop/after-january-1/check.md`). January 2 after 12:00 UTC, at a new typed word: `docs/plans/v2.1/desktop/next-push.md`. **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`), the front page's small things (`docs/plans/v2.1/desktop/front-page/live.md`).
 
 His older notes, 1 to 85: `docs/plans/his-notes.md`.
 
