@@ -36,7 +36,7 @@ import { Transport, type Step } from "./Transport";
  */
 export function PlayerTransport({ audio, className }: { audio: AudioSnapshot; className?: string }) {
   const steps = useSteps(audio);
-  return <Transport playing={audio.playing} onToggle={() => toggle()} onSkip={skipBy} size={68} steps={steps} className={className} />;
+  return <Transport playing={audio.playing} onToggle={() => toggle()} onSkip={skipBy} steps={steps} className={className} />;
 }
 
 const NOWHERE: { previous: Step; next: Step } = { previous: null, next: null };
@@ -93,7 +93,7 @@ function useSteps(audio: AudioSnapshot): { previous: Step; next: Step } {
     const { row, variant } = found;
     const { previous, next } = versionSteps(row.variants, variant.id, (v) => availabilityFor(row.slug, v) === "playable");
     const sing = (to: ChantIndexVariant) => () =>
-      playChant({ slug: row.slug, title: t(chantTitleKey(row.key)), variant: to, coverSrc: row.cover?.src, prefs });
+      playChant({ slug: row.slug, title: t(chantTitleKey(row.key)), variant: to, cover: row.cover, prefs });
     return {
       previous: previous ? { label: t("player.previous", { name: previous.label }), go: sing(previous) } : null,
       next: next ? { label: t("player.next", { name: next.label }), go: sing(next) } : null,

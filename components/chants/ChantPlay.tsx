@@ -15,13 +15,13 @@ import { chantTitleKey } from "@/lib/chants/names";
 import { chantNeighbours, stepHref } from "@/lib/chants/neighbours";
 import { playChant, useChantPlayback } from "@/lib/chants/play";
 import { baseLanguage, shelfRows } from "@/lib/chants/shelves";
-import type { Chant, ChantIndexRow, ChantIndexVariant, ChantLine, ChantTiming } from "@/lib/chants/types";
+import type { ChantIndexRow, ChantIndexVariant, ChantLine, ChantTiming } from "@/lib/chants/types";
 import { useWordsPrefs } from "@/lib/chants/wordsPrefs";
 import { loadChantIndex } from "@/lib/player/chants";
 import { openNowPlaying } from "@/lib/player/sheet";
 import { pause, play, seek, setLoopMode, skipBy, usePersistentAudio } from "@/lib/prayers/persistentAudioStore";
 
-import { ChantIcon } from "./ChantIcon";
+import { ChantIcon, type IconCover } from "./ChantIcon";
 
 /** How long a tap waits for the list of recordings before it is let go. */
 const WAIT_MS = 5000;
@@ -39,7 +39,7 @@ export function useChantPlay({
   variant,
   lines,
   timing,
-  coverSrc,
+  cover,
   open = true,
 }: {
   slug: string;
@@ -48,7 +48,8 @@ export function useChantPlay({
   lines?: ChantLine[];
   /** The words' timing in hand: cleared words switched on carry their own (note 78). */
   timing?: ChantTiming;
-  coverSrc?: string;
+  /** Its picture, for the player and the lock screen. */
+  cover?: IconCover;
   /** Open Now Playing on its words when it starts. A chant's page, which
    *  sings along itself (1.8), does not. */
   open?: boolean;
@@ -59,8 +60,8 @@ export function useChantPlay({
   const prefs = useWordsPrefs();
 
   const start = useCallback(
-    () => playChant({ slug, title, variant, lines, timing, coverSrc, prefs, open }),
-    [coverSrc, lines, open, prefs, slug, timing, title, variant],
+    () => playChant({ slug, title, variant, lines, timing, cover, prefs, open }),
+    [cover, lines, open, prefs, slug, timing, title, variant],
   );
   // Tapped while the list of recordings is still being read (2.2): it plays as soon as the list says it may, so a Play
   // that looks ready answers the first tap. A tap the list kept waiting too long is let go.
@@ -191,7 +192,7 @@ export function ChantDock({
   /** What it plays, for assistive technology: the chant's name and the version's. */
   label: string;
   /** What is playing, as a computer's bar says it at its head: the icon, the name, who sings it. */
-  now: { cover?: Chant["cover"]; title: string; by: string };
+  now: { cover?: IconCover; title: string; by: string };
 }) {
   const { t } = useTranslate();
   const audio = usePersistentAudio();

@@ -116,7 +116,7 @@ describe("previous and next, drawn", () => {
     expect(read("components/chants/ChantPlay.tsx")).toContain("steps={steps}");
     // Along the chant's shelf, carrying the language playing (2.1, docs/plans/v2.1/chant-shelves/).
     expect(read("components/chants/ChantPlay.tsx")).toContain("href: stepHref(row.slug, baseLanguage(language))");
-    expect(read("components/player/NowPlayingSheet.tsx")).toContain('<PlayerTransport audio={audio} className="mt-3" />');
+    expect(read("components/player/NowPlayingSheet.tsx")).toContain('<PlayerTransport audio={audio} className="np-controls" />');
   });
 });
 
@@ -142,13 +142,17 @@ describe("Read", () => {
 
   it("is not drawn for what it cannot open", () => {
     expect(readHref(null)).toBeNull();
-    expect(read("components/player/NowPlayingSheet.tsx")).toMatch(/\{readTo \? \(\s*<Link\s+href=\{readTo\}\s+onClick=\{\(\) => closeNowPlaying\(\)\}/);
+    // Since 2.2 (N49) it is the name over the picture, and a row behind •••, where there is a page; and it puts the player away.
+    const sheet = read("components/player/NowPlayingSheet.tsx");
+    expect(sheet).toMatch(/\{readTo \? \(\s*<Link href=\{readTo\} onClick=\{\(\) => leaveFor\(readTo\)\}[^>]*>\s*<Reference>\{name\}<\/Reference>/);
+    expect(sheet).toMatch(/const leaveFor = \(href: string\) => \{[\s\S]{0,160}closeNowPlaying\(\);/);
+    expect(read("components/player/PlayerMore.tsx")).toMatch(/\{read \? \(\s*<Link href=\{read\} onClick=\{\(\) => onRead\(read\)\}/);
   });
 
   it("is lit from the same verse count the words show", () => {
     const sheet = read("components/player/NowPlayingSheet.tsx");
-    expect(sheet).toContain("const reading = verseOf(sung.lines, sung.current);");
-    expect(sheet).toContain("const readTo = readHref(playing, reading?.verse);");
+    expect(sheet).toContain("const verse = verseOf(sung.lines, sung.current);");
+    expect(sheet).toContain("const readTo = readHref(playing, verse?.verse);");
   });
 });
 

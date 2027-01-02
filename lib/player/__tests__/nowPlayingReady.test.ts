@@ -6,12 +6,12 @@
 // after the tap already up, with no slide at all, and the blurred picture
 // behind it moved with it as it went down (15 frames). Now it stands built
 // and drawn closed while anything is loaded, so a tap only slides it, on its
-// own flat page (2.2); and the mini player's picture is carried up into the
-// cover's place.
+// own flat page (2.2); and the small player's picture flies up into its place
+// (drawn anew for 2.2, N49: components/player/pictureFlight.ts).
 //
 // What a reader would notice if this broke: the screen popping up late
-// instead of rising, or the cover appearing from nowhere instead of rising
-// out of the mini player's disc.
+// instead of rising, or the picture appearing from nowhere instead of rising
+// out of the small player.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -62,14 +62,17 @@ vi.mock("@/lib/player/sheet", async (importOriginal) => ({
 
 import { NowPlayingSheet } from "@/components/player/NowPlayingSheet";
 import { noteCarryFrom, takeCarry } from "@/lib/player/carry";
+import { GLIDE_EASE } from "@/lib/ui/glide";
 
 const ROOT = path.resolve(__dirname, "..", "..", "..");
 const read = (f: string) => fs.readFileSync(path.join(ROOT, f), "utf8");
 const SHEET = read("components/player/NowPlayingSheet.tsx");
 const BAR = read("components/prayers/NowPlayingBar.tsx");
 const CSS = read("app/globals.css");
+const FACE = read("components/player/now-playing.css");
+const FLIGHT = read("components/player/pictureFlight.ts");
 
-describe("Now Playing stands built while anything is loaded", () => {
+describe("the full player stands built while anything is loaded", () => {
   it("is drawn closed before any tap: unseen, out of reach, and no dialog", () => {
     state.open = false;
     const html = renderToStaticMarkup(createElement(NowPlayingSheet));
@@ -79,7 +82,8 @@ describe("Now Playing stands built while anything is loaded", () => {
     // Out of reach by the closed class's visibility; inert on its root only while it slides down (Updates 98h).
     expect(CSS).toMatch(/\.now-playing-closed \{\s*visibility: hidden;/);
     expect(html).not.toContain('role="dialog"');
-    // The large cover is in it already, decoding before the tap.
+    expect(html).not.toMatch(/data-up|data-settled/);
+    // The large picture is in it already, decoding before the tap.
     expect(html).toContain("/icons/saints/john.webp");
     // And no blur stands in it while it is not up and still.
     expect(html).not.toContain("blur(");
@@ -90,55 +94,79 @@ describe("Now Playing stands built while anything is loaded", () => {
     expect(CSS).toMatch(/:where\(\[data-motion="reduce"\]\) \.now-playing-closed \{\s*transition: none;/);
   });
 
-  it("slides on the house curve, which the carried picture shares", () => {
-    expect(SHEET).toContain("transition-transform duration-[380ms] ease-[var(--ease-house)]");
-    expect(SHEET).not.toContain("cubic-bezier(0.2,0.8,0.2,1)");
-    expect(SHEET).toContain('const HOUSE = "cubic-bezier(0.22, 1, 0.36, 1)";');
+  // A part that says `visible` shows through a root that says `hidden`: found on the real app in the first week of 1.7,
+  // and again by this drawing's own first try.
+  it("has no part that shows through it: nothing in it says visible for itself", () => {
+    expect(FACE.replace(/\/\*[\s\S]*?\*\//g, "")).not.toMatch(/visibility:\s*visible/);
+    for (const f of ["NowPlayingSheet", "Transport", "PlayerSteps", "SaveOffline", "PlayingPicture", "LiveCaptions", "AmbienceButton"]) {
+      const code = read(`components/player/${f}.tsx`).replace(/\/\*[\s\S]*?\*\/|(?<!:)\/\/[^\n]*/g, "");
+      // What it asks of an element ("is it visible?", :focus-visible) is not what it says of one.
+      expect(code.replace(/visibility === "visible"|focus-visible/g, ""), f).not.toMatch(/\bvisible\b/);
+    }
+  });
+
+  it("slides on the house curve and the picture's own time, which the flight shares", () => {
+    expect(FLIGHT).toContain("export const SLIDE_MS = 380;");
+    expect(FACE).toMatch(/\.np-panel \{[^}]*transform: translateY\(100%\);\s*transition: transform 380ms var\(--ease-house\);/);
     expect(CSS).toContain("--ease-house: cubic-bezier(0.22, 1, 0.36, 1);");
+    expect(GLIDE_EASE.replace(/\s/g, "")).toBe("cubic-bezier(0.22,1,0.36,1)");
+    expect(FLIGHT).toMatch(/ms: SLIDE_MS,/);
   });
 });
 
 describe("what stands behind it", () => {
   it("is its own flat page (2.2): no picture, blurred or not, to draw once the slide has ended", () => {
     expect(SHEET).not.toMatch(/now-playing-backdrop|<canvas|blur\(|gradient\(/);
+    expect(FACE).not.toMatch(/blur\(|gradient\(|backdrop-filter/);
     expect(CSS).not.toContain("now-playing-backdrop");
     // What comes only once it is up, a long text's words, still waits for the slide to end.
     expect(SHEET).toContain("if (e.target === e.currentTarget && up) setSettled(true);");
   });
 });
 
-describe("the mini player's picture, carried up into the cover's place", () => {
+describe("the small player's picture, carried up into its place and back down", () => {
   afterEach(() => {
     delete (globalThis as { getComputedStyle?: unknown }).getComputedStyle;
     vi.useRealTimers();
   });
 
-  const disc = { getBoundingClientRect: () => ({ left: 20, top: 760, width: 36, height: 36 }) } as unknown as Element;
+  const small = { getBoundingClientRect: () => ({ left: 20, top: 760, width: 36, height: 45 }), offsetWidth: 36 } as unknown as Element;
 
-  it("is noted where it stands as either open button is tapped", () => {
-    expect(BAR.match(/onClickCapture=\{noteCarry\}\s*onClick=\{\(\) => openNowPlaying\(\)\}/g)).toHaveLength(2);
-    expect(BAR).toContain('noteCarryFrom(e.currentTarget.querySelector("img"))');
+  it("is found where it stands as the player opens", () => {
+    // The small player's is a small picture of what plays, and found where nothing else was noted (lib/player/carry.ts).
+    expect(FLIGHT).toContain("const noted = opens ? (takeCarry() ?? carryBack(null)) : null;");
+    expect(BAR).toContain("data-small-picture");
+    expect(BAR.match(/openNowPlaying\(\)/g)?.length).toBeGreaterThan(0);
+    // The Bible's player notes its own.
+    expect(read("components/bible/ReaderDock.tsx")).toContain("noteCarryFrom(");
   });
 
-  it("is taken once, and only for the opening it was noted for", () => {
+  it("is taken once, with its corners, and only for the opening it was noted for", () => {
     vi.useFakeTimers();
-    (globalThis as { getComputedStyle?: unknown }).getComputedStyle = () => ({ borderTopLeftRadius: "9999px" });
-    noteCarryFrom(disc);
-    expect(takeCarry()).toEqual({ left: 20, top: 760, width: 36, height: 36, round: true });
+    const corner = "10px";
+    (globalThis as { getComputedStyle?: unknown }).getComputedStyle = () => ({ borderTopLeftRadius: corner, borderTopRightRadius: corner, borderBottomRightRadius: corner, borderBottomLeftRadius: corner });
+    noteCarryFrom(small);
+    expect(takeCarry()).toEqual({ el: small, place: { left: 20, top: 760, width: 36, height: 45, corners: [10, 10, 10, 10] } });
     expect(takeCarry()).toBeNull();
-    noteCarryFrom(disc);
+    noteCarryFrom(small);
     vi.advanceTimersByTime(800);
     expect(takeCarry()).toBeNull();
+    // What has no size is no picture: the last note goes with it.
+    noteCarryFrom(small);
+    noteCarryFrom(null);
+    expect(takeCarry()).toBeNull();
   });
 
-  it("flies by transform and opacity alone, on the slide's time, never under reduced motion or beside the page", () => {
-    expect(SHEET).toContain("const from = takeCarry();");
-    expect(SHEET).toContain("if (still() || window.matchMedia(WIDE).matches) return;");
-    expect(SHEET).toMatch(/flight\.animate\(\s*\[\s*\{ transform: `translate\(/);
-    expect(SHEET).toContain("round.animate([{ opacity: from.round ? 1 : 0 }, { opacity: 0 }]");
-    expect(SHEET).toContain('const timing: KeyframeAnimationOptions = { duration: SLIDE_MS, easing: HOUSE, fill: "both" };');
-    // The cover waits unseen while the copy flies, and is shown in the frame it lands.
-    expect(CSS).toMatch(/\[data-now-playing\]\[data-carrying\] \[data-carry-to\] img \{\s*visibility: hidden;/);
-    expect(SHEET).toContain("delete root.dataset.carrying;");
+  it("never flies with motion off, nor between the page and a card beside it, nor where the reader leaves by a link", () => {
+    expect(FLIGHT).toContain("if (!slab || !root.current || !canGlide() || leaves || ((opens || closes) && beside)) {");
+    expect(FLIGHT).toContain('export const BESIDE = "(min-width: 768px) and (min-height: 561px)";');
+    expect(FACE).toContain("@media (min-width: 768px) and (min-height: 561px)");
+  });
+
+  it("goes back to the picture it came from, and is in one place at a time", () => {
+    expect(FLIGHT).toContain("const back = closes ? carryBack(opener.current) : null;");
+    expect(FLIGHT).toContain("hides: [picture.current, small.current, back?.el ?? (noted?.el as HTMLElement | undefined)],");
+    // Caught on its way it turns from where it is.
+    expect(FLIGHT).toContain("const midway = flight.current?.at() ?? null;");
   });
 });

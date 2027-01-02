@@ -113,8 +113,11 @@ For a chant with the slug `christ-is-risen` and a version `el-byzantine`:
    A line whose words could not be heard for certain carries `unsure` in the
    data file, saying why, and is listened to again before the chant ships; a
    guess is never shown as if it were certain. The version's `wordsSource`
-   says in prose where the words come from. Check every line against the
-   singing with a speech model first, as docs/chants/lyrics-check.md did.
+   is read by the reader, under the words: two or three plain sentences that
+   say whose words they are, which printing they follow, and where they were
+   taken down from the recording. Check every line against the singing with a
+   speech model first, as docs/chants/lyrics-check.md did; the model, the day
+   and what it heard are written there and never in `wordsSource`.
 4. **The prose.** `about.what`, `about.history` and `about.when`, in English,
    plain, with no em dash, nothing invented, every claim resting on a source
    in `sources`. Set `review` to `{ "status": "awaiting-clergy-review", "since": "<today>" }`.

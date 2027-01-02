@@ -71,7 +71,7 @@ async function readVerses(): Promise<PathVerse[]> {
   return verses;
 }
 
-export type PathChant = { slug: string; key: string; variant: ChantIndexVariant; lines: ChantLine[]; cover?: string };
+export type PathChant = { slug: string; key: string; variant: ChantIndexVariant; lines: ChantLine[]; cover?: { src: string; whole?: string } };
 
 /** The chant under Sing, as its own page shows it, or null where it is no longer kept. */
 export function pathChant(): PathChant | null {
@@ -79,7 +79,7 @@ export function pathChant(): PathChant | null {
   if (!chant) return null;
   const lines = forPage(chant).variants.find((v) => v.id === PATH_CHANT.variant)?.lines;
   const variant = indexRow(chant).variants.find((v) => v.id === PATH_CHANT.variant);
-  return lines && variant ? { slug: chant.slug, key: chant.key, variant, lines, cover: chant.cover?.src } : null;
+  return lines && variant ? { slug: chant.slug, key: chant.key, variant, lines, cover: chant.cover && { src: chant.cover.src, whole: chant.cover.whole } } : null;
 }
 
 export type PathPictures = Record<(typeof PATH_CHURCH)[number]["picture"], string>;
