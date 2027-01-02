@@ -310,6 +310,13 @@ export type EventSums = {
   firstOpens: number;
   /** Came back a day, a week, a month or more after a first open: the count, and of how many could have. */
   cameBack: Record<CameBackDay, { count: number; of: number }>;
+  /**
+   * Prayer reminders and coming back (1.9): of the returns after a week that
+   * say so, those with reminders on; and the devices that turned them on when
+   * Purify asked, in the first questions or on Today's card. Turned on in
+   * Settings is left out: any device can be there, not only a new one.
+   */
+  reminders: { backWith: number; backSaid: number; whenAsked: number };
 };
 
 /** The kind of device a count names, as a place it was read, or null. */
@@ -327,6 +334,7 @@ function emptyEvents(): EventSums & { byScreen: Map<ScreenKey, number> } {
     spans: Object.fromEntries(OPEN_SPANS.map((s) => [s, 0])) as Record<OpenSpan, number>,
     firstOpens: 0,
     cameBack: Object.fromEntries(CAME_BACK_DAYS.map((d) => [d, { count: 0, of: 0 }])) as EventSums["cameBack"],
+    reminders: { backWith: 0, backSaid: 0, whenAsked: 0 },
   };
 }
 
@@ -373,8 +381,18 @@ export function summarizeScreenEvents(rows: readonly EventRow[], now: Date, days
         const d = p.day as CameBackDay;
         if (!CAME_BACK_DAYS.includes(d)) break;
         for (const s of sums) s.cameBack[d].count += 1;
+        // A return from before 1.9, or from a device that could not say, has no word on it.
+        if (d === 7 && typeof p.reminders === "boolean") {
+          for (const s of sums) {
+            s.reminders.backSaid += 1;
+            if (p.reminders) s.reminders.backWith += 1;
+          }
+        }
         break;
       }
+      case "reminders_set":
+        if (p.to === "on" && (p.where === "questions" || p.where === "card")) for (const s of sums) s.reminders.whenAsked += 1;
+        break;
     }
   }
 
@@ -438,6 +456,21 @@ export function usualSpan(e: EventSums): OpenSpan | null {
   return OPEN_SPANS.reduce((a, b) => (e.spans[b] > e.spans[a] ? b : a));
 }
 
+/** Returns after a week it takes before reminders are spoken of: a share of fewer says nothing. */
+export const RETURNS_FLOOR = 30;
+
+/**
+ * Do reminders bring readers back (N55)? Of the devices back after a week, how
+ * many had them on, beside how many new devices turn them on when asked. A
+ * first share well above the second says that readers with reminders come back
+ * more often. It shows that the two go together, never that one is the cause.
+ */
+export function remindersSentence(e: EventSums): string | null {
+  const { backWith, backSaid, whenAsked } = e.reminders;
+  if (backSaid < RETURNS_FLOOR || !e.firstOpens) return null;
+  return `Of the devices back after a week, ${pct(backWith, backSaid)}% had prayer reminders on (${num(backWith)} of ${num(backSaid)}). Of new devices, ${pct(whenAsked, e.firstOpens)}% turn them on when asked (${num(whenAsked)} of ${num(e.firstOpens)}).`;
+}
+
 /** The window in words, the way the owner reads it. */
 export function screenSentences(v: ViewSums, e: EventSums, days: number): string[] {
   const out: string[] = [];
@@ -460,5 +493,7 @@ export function screenSentences(v: ViewSums, e: EventSums, days: number): string
   }
   const week = e.cameBack[7];
   if (week.of) out.push(`${num(week.count)} of ${plural(week.of, "new device", "new devices")} came back a week or more after the first open.`);
+  const reminded = remindersSentence(e);
+  if (reminded) out.push(reminded);
   return out;
 }

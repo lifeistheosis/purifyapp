@@ -13,7 +13,7 @@ Old photographs for the cards of a saint's story. **Whoever writes a story picks
 | `desert` | Dunes in Egypt, about 1934 | He goes into the desert |
 | `constantine` | Mosaic, Hagia Sophia, Constantinople, 10th century | The emperor writes to him |
 
-**To use one:** `"scene": "desert"` on a card in the saint's file (`lib/today/stories/`). Never on the first card or the last, which are his icon's, and never on a quotation that stands alone. A scene stands once in a story.
+**To use one:** `"scene": "desert"` on a card in the saint's file (`../../../saints/story/`), then `node scripts/stories.mjs <slug>`. Never on the first card or the last, which are his icon's, and never on a quotation that stands alone. A scene stands once in a story.
 
 **To add one,** only where the shelf has nothing for the card:
 1. Find a photograph whose record says it is free. The Library of Congress answers our machines (`docs/plans/promo-edits/edit-10/PICTURES.md` says how); Wikimedia does not. Never one from the heritage list, since a card of a story can be sent.

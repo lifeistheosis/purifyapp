@@ -37,6 +37,8 @@ import { rememberMyCard } from "@/lib/profile/myCard";
 import { announcePicture } from "@/lib/profile/myPicture";
 import { announcePatron } from "@/lib/profile/patronEvent";
 import { patronList } from "@/lib/profile/patrons";
+import { bringForAlert, letGoIfIdle } from "@/lib/push/alerts";
+import { useAlertsReach } from "@/lib/push/useAlertsReach";
 import {
   BANNER_COLORS,
   BANNER_MOTIONS,
@@ -234,6 +236,8 @@ export function ProfileEditor() {
   const [crop, setCrop] = useState<{ file: File; shape: CropShape; open: boolean } | null>(null);
   const photoRef = useRef<HTMLInputElement>(null);
   const bannerRef = useRef<HTMLInputElement>(null);
+  // Whether Community's notifications arrive anywhere: its switch says on only where they do.
+  const reach = useAlertsReach();
 
   useEffect(() => {
     let alive = true;
@@ -419,6 +423,19 @@ export function ProfileEditor() {
     }
   }
 
+  /**
+   * Community's notifications need a device (lib/push/alerts.ts): this one is brought at the tap, which is the only
+   * moment a browser shows its question, and the choice is saved with the rest.
+   */
+  async function turnCommunity(on: boolean) {
+    setMessage(null);
+    if (on) {
+      const came = await bringForAlert();
+      if (!came.ok) return setMessage(came.line ? { tone: "error", text: t(came.line) } : null);
+    }
+    set({ pushCommunity: on });
+  }
+
   async function save() {
     if (!profile || !draft || !saved || saving) return;
     if (problem) return setMessage({ tone: "error", text: t(`profile.err.handle_${problem}`) });
@@ -489,6 +506,8 @@ export function ProfileEditor() {
     // The My saint widget hears of a new patron at once, as it does from the
     // You tab's picker (note 85, lib/profile/patronEvent.ts).
     if (patch.patronSaint !== undefined) announcePatron(res.profile.patronSaint?.slug ?? null);
+    // Turned off, and nothing else here needs this device: it is let go (lib/push/alerts.ts).
+    if (patch.pushCommunity === false) void letGoIfIdle(res.profile);
     setProfile(res.profile);
     rememberMyCard(res.profile);
     setCooldownMinutes(minutesLeft(res.profile.handleChangedAt));
@@ -802,8 +821,9 @@ export function ProfileEditor() {
             <Toggle
               label={t("profile.pushToggle")}
               hint={t("profile.pushToggleHint")}
-              on={draft.pushCommunity}
-              onChange={(v) => set({ pushCommunity: v })}
+              // On is asked for, and arriving, as in Settings (components/profile/CommunityPushSwitch.tsx).
+              on={draft.pushCommunity && reach === true}
+              onChange={(v) => void turnCommunity(v)}
             />
           </Section>
 
