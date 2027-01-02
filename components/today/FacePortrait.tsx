@@ -3,13 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/cn";
-import { placePortrait, portraitFade, type BandSide } from "@/lib/today/saintFaces";
+import { placePortrait, portraitFade, type BandSide, type FaceRows } from "@/lib/today/saintFaces";
 
 /** A face for a band: the picture, its AVIF, the point of his face on it, and the picture the app carries for when it cannot be had. */
 export type BandFace = {
   src: string;
   avif: string | null;
   point: readonly [number, number];
+  /** An icon of many: its rows of faces, none of which goes under the share button (lib/today/saintFaces.ts). */
+  rows?: FaceRows | null;
   fallback: { src: string; point: readonly [number, number] } | null;
 };
 
@@ -46,7 +48,7 @@ export function FacePortrait({ face, side, onGone }: { face: BandFace; side: Ban
   const [arrived, setArrived] = useState<{ src: string; aspect: number } | null>(null);
   const [gone, setGone] = useState(false);
 
-  const pic = carried && face.fallback ? { src: face.fallback.src, point: face.fallback.point, avif: null } : face;
+  const pic = carried && face.fallback ? { src: face.fallback.src, point: face.fallback.point, rows: null, avif: null } : face;
   const avif = pic.avif && !jpegOnly ? pic.avif : null;
 
   useEffect(() => {
@@ -93,7 +95,7 @@ export function FacePortrait({ face, side, onGone }: { face: BandFace; side: Ban
   };
 
   if (gone) return null;
-  const place = size && arrived?.src === pic.src ? placePortrait(size, pic.point, side, arrived.aspect) : null;
+  const place = size && arrived?.src === pic.src ? placePortrait(size, pic.point, side, arrived.aspect, pic.rows) : null;
   // Where the picture's own edge stands inside the fade, the fade begins there (null: the style sheet's serves).
   const fade = size && place ? portraitFade(size, place, side) : null;
 
