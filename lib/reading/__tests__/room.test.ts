@@ -33,7 +33,6 @@ const FILES = [
   "components/reading/ReadingRoom.tsx",
   "components/reading/ReadingSearch.tsx",
   "components/reading/FilterSheet.tsx",
-  "components/reading/FeaturedWork.tsx",
   "components/reading/CoverRow.tsx",
   // The Library's front page (N24).
   "components/reading/OpenBook.tsx",
@@ -46,7 +45,12 @@ const FILES = [
   "components/reading/ThemesPage.tsx",
   "components/reading/TraditionsPage.tsx",
   "components/covers/BookPicture.tsx",
-  "components/reading/BookHeader.tsx",
+  // A book's own page, its chapters, its end, and About this book (N24).
+  "components/reading/BookFront.tsx",
+  "components/reading/ChapterRows.tsx",
+  "components/reading/PartEnd.tsx",
+  "components/reading/AboutBook.tsx",
+  "components/reading/Passage.tsx",
   "components/reading/MoreLikeThis.tsx",
   "components/covers/WorkCover.tsx",
   "components/saints/WritingReader.tsx",
@@ -54,10 +58,8 @@ const FILES = [
   // 1.8, round 6: the work read as the Bible reads (r3-29 A).
   "components/saints/WorkHead.tsx",
   "components/saints/WorkContents.tsx",
-  "components/saints/KeepReading.tsx",
   "components/saints/MobileWorkActions.tsx",
   // 1.8: the row by feeling and the Purify collections.
-  "components/reading/FeelingsRow.tsx",
   "components/reading/CollectionView.tsx",
   "app/(app)/reading/collections/[slug]/page.tsx",
 ];
@@ -152,8 +154,6 @@ describe("the room's pictures (1.8, the owner's note 13 of build 80)", () => {
   // popping in behind it. Each now waits in the page's own colour and arrives
   // whole, on the app's motion switch, and the first are asked for early.
   const cover = code("components/covers/WorkCover.tsx");
-  const stage = code("components/reading/FeaturedWork.tsx");
-  const css = read("components/reading/room.module.css").replace(/\/\*[\s\S]*?\*\//g, "");
 
   it("hold a cover's place in the page's colour and fade the whole poster in once its picture is in", () => {
     expect(cover).toContain('hold?: "self" | "parent"');
@@ -187,62 +187,6 @@ describe("the room's pictures (1.8, the owner's note 13 of build 80)", () => {
     expect(code("components/reading/OpenBook.tsx")).toContain("priority={i === 0}");
   });
 
-  // Gate 6c (the motion walk at CPU 4x, 2026-11-17): the stage waited for its
-  // book's picture in the room already shown, and Discover's Reading door
-  // opened onto a hole where the book would be, 37 frames over 601ms (300ms
-  // with motion reduced). The picture is waited for before the room is shown:
-  // the backdrop, the poster's own file, is an image React waits for while it
-  // switches pages (no onLoad prop), and once shown the stage waits for nothing.
-  it("wait for the day's book before the room is shown, never in it", () => {
-    const backdrop = /<img\b[^>]*?key=\{artJpeg === art\.src[\s\S]*?\/>/.exec(stage)?.[0] ?? "";
-    expect(backdrop).not.toBe("");
-    expect(backdrop).not.toMatch(/\bonLoad=/);
-    expect(backdrop).not.toMatch(/loading="lazy"/);
-    // Lit on its own load, decoded first, listened for on the element.
-    expect(backdrop).toMatch(/ref=\{\(img\) => \{/);
-    expect(backdrop).toMatch(/img\.addEventListener\("load", light\)/);
-    expect(backdrop).toMatch(/img\.decode\(\)\.then\(done, done\)/);
-    // The poster is not held: a picture slower than React's wait fades in over its plate.
-    expect(stage).toMatch(/<WorkCover\b[^>]*\bsize="hero"\s+priority\s+className=/);
-    expect(stage).not.toMatch(/hold="parent"/);
-    expect(stage).not.toMatch(/setReady/);
-  });
-
-  it("keep the day's stage unseen at its full size until the day is known, then bring it in whole", () => {
-    expect(stage).toContain('data-held={held ? "" : undefined}');
-    expect(stage).toContain("const held = !card;");
-    expect(stage).not.toMatch(/"invisible"/);
-    expect(css).toMatch(/\.hero\[data-held\] \{\s*visibility: hidden;\s*opacity: 0;\s*\}/);
-    // The size it keeps is the size of what arrives, so the rows never move.
-    // A phone: 20 above, the 200 by 300 poster, 20, a line of facts (12px at
-    // the page's 1.55), two lines of blurb (13px at 1.55) 8 under it, Read (20
-    // and 48), 8 below: 482.9. From a tablet's width: the 220 by 330 poster
-    // and 48 above and below it, 426.
-    const phone = 20 + 300 + 20 + 12 * 1.55 + 8 + 2 * 13 * 1.55 + 20 + 48 + 8;
-    const held = Number(/"flex min-h-\[(\d+)px\]/.exec(stage)?.[1]);
-    const wide = Number(/md:min-h-\[(\d+)px\]/.exec(stage)?.[1]);
-    expect(held).toBeGreaterThanOrEqual(Math.ceil(phone));
-    expect(held - phone).toBeLessThan(4);
-    expect(wide).toBe(330 + 48 * 2);
-  });
-
-  it("draw the stage's backdrop from the poster's own file and dim it in once it has loaded", () => {
-    expect(stage).toMatch(/<picture className="contents">\s*\{artAvif \? <source type="image\/avif" srcSet=\{artAvif\} \/> : null\}/);
-    expect(stage).toContain('data-shown={lit === art.src ? "" : undefined}');
-    expect(css).toMatch(/\.heroArt \{[^}]*opacity: 0;/);
-    expect(css).toMatch(/\.heroArt\[data-shown\] \{\s*opacity: 0\.32;/);
-    expect(css).toMatch(/html\[data-reading-mode="parchment"\] \.heroArt\[data-shown\] \{\s*opacity: 0\.13;/);
-  });
-
-  it("fade the stage and its backdrop only on the app's motion switch", () => {
-    expect(css).toMatch(/:where\(\[data-motion="full"\]\) \.hero,\s*:where\(\[data-motion="full"\]\) \.heroArt \{\s*transition: opacity var\(--duration-slow\) var\(--ease-house\);/);
-    expect(css).toMatch(/:where\(\[data-motion="reduce"\]\) \.hero,\s*:where\(\[data-motion="reduce"\]\) \.heroArt \{\s*transition: none;/);
-    // No transition on the stage outside the switch.
-    for (const m of css.matchAll(/([^{}]+)\{[^{}]*\btransition\s*:\s*opacity[^;{}]*;/g)) {
-      expect(m[1], m[1].trim()).toContain(':where([data-motion="full"])');
-    }
-  });
-
   it("ask for the open book's picture as the room is drawn", () => {
     const room = code("components/reading/ReadingRoom.tsx");
     expect(room).toContain('import { preload } from "react-dom";');
@@ -252,34 +196,39 @@ describe("the room's pictures (1.8, the owner's note 13 of build 80)", () => {
 });
 
 describe("a book's page", () => {
-  // 1.8, round 6, the owner's pick A of r3-29, "As the Bible reads": each
-  // chapter as the Bible's page, and the book's page is About this book.
-  it("is the work's own page, read as the Bible reads, with the book's page behind About this book", () => {
+  // N24: it opens at a page of its own, and every chapter is the Bible's page under a head that says its own name.
+  it("opens with the book's own page, and About this book is the one sheet every door of it opens", () => {
     const page = code(WORK);
     expect(page).toContain("bookPage(found.saint, found.work.slug, IS_STATIC_EXPORT)");
-    expect(page).toContain("const about = book ? { header: book.header, key: book.key, like: book.like } : null;");
+    expect(page).toContain("<BookFront owner={found.saint.slug}");
     // No bar: the way back and ••• on round plates over the page.
     expect(page).toMatch(/<MobileTopBar plates back backFallback=\{`\/saints\/\$\{found\.saint\.slug\}#writings`\} trailing=\{<MobileWorkActions \/>\} \/>/);
     expect(page).toContain("under-plates");
     const reader = code("components/saints/WritingReader.tsx");
-    // In the window, one column and a row that bleeds to the window's edges (2026-11-29, "clear ui bugs for about this book").
-    expect(reader).toContain('<BookHeader {...about.header} heading="h2" stacked />');
-    expect(reader).toContain("<MoreLikeThis workKey={about.key} cards={about.like} inSheet />");
+    expect(reader).toContain("<AboutBook");
     expect(reader).toContain("useScrollAway();");
+    expect(code("components/councils/CouncilReader.tsx")).toContain("<AboutBook");
   });
 
-  it("has the chapter's head as its one heading, no box round the words, and the next chapter under the last line", () => {
+  it("has the chapter's own name as its one heading, the book's small over it, and the next chapter under the last line", () => {
     const head = code("components/saints/WorkHead.tsx");
-    expect(head).toContain('<h1 className="text-ink">');
+    // Under the book's own page, whose title is the page's heading, a chapter's name is the second.
+    expect(head).toContain('const Heading = under ? "h2" : "h1";');
     expect(head).toContain("onClick={openWorkContents}");
+    expect(code("components/reading/BookFront.tsx").match(/<h1\b/g)).toHaveLength(1);
     const reader = code("components/saints/WritingReader.tsx");
     expect(reader).not.toMatch(/<h1\b/);
-    expect(reader).toContain("<WorkHead head={head} />");
-    expect(reader).toContain("<KeepReading next={next} onGo={go} />");
+    expect(reader).toContain("<WorkHead head={head} title={content.title} under={front} />");
+    expect(reader).toContain("<PartEnd head={head} title={content.title} next={next} words={following} onGo={go}>");
     expect(reader).not.toContain("<details");
     // One chapter drawn at a time: no accordion, no box with a border round each.
     expect(reader).not.toMatch(/rounded-md border border-line bg-ink\/\[0\.02\]/);
-    expect(code("components/reading/BookHeader.tsx")).toContain('id={heading === "h1" ? "work-title" : undefined}');
+  });
+
+  // His word: "The chapter numbers have no heading or names."
+  it("lists every chapter by its name, on its own page and in its contents, in the same rows", () => {
+    for (const list of ["components/reading/BookFront.tsx", "components/saints/WorkContents.tsx"]) expect(code(list), list).toContain("<ChapterRow");
+    expect(code("components/saints/WorkContents.tsx")).not.toMatch(/\bgrid-cols/);
   });
 
   it("records how far the reader is, beside the place it keeps", () => {

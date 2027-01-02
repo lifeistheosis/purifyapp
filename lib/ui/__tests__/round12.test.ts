@@ -125,7 +125,7 @@ describe("4. A prayer's page: one button, one line", () => {
   });
 
   it("Save, Share and About under Begin as plain actions, with no box", () => {
-    expect(head).toContain('<div data-service-quiet="" className="mt-2 flex gap-2">');
+    expect(head).toContain('<div data-service-quiet="" className="mt-2 flex flex-wrap gap-2">');
     expect(head).not.toContain("prayer-tile");
     expect(read("app/globals.css")).not.toMatch(/\.prayer-tile\b/);
   });

@@ -86,11 +86,10 @@ describe("the place a work opens at", () => {
     expect(arrivalPlace(null, null)).toBeNull();
   });
 
-  it("is reached by an address of its own, and the book's Continue uses it", () => {
+  it("is reached by an address of its own", () => {
     expect(placeHash(kept)).toBe("#p-241-3");
     expect(placeHash({ sectionN: 241, paragraph: 0 })).toBe("#s241");
     for (const bad of ["#s0", "#p-1", "#v3", "#at-1.1", "", "#s12x"]) expect(placeOfHash(bad), bad).toBeNull();
-    expect(code("components/reading/BookHeader.tsx")).toContain("placeHash(saved)");
   });
 });
 

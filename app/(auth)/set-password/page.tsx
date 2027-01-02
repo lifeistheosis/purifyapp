@@ -39,10 +39,10 @@ export default async function SetPasswordPage() {
 function SetPasswordBody() {
   return (
     <div>
-      <h1 className="text-title text-paper leading-tight mb-2">
+      <h1 className="text-title text-ink leading-tight mb-2">
         <T k="ui.oneQuickThing" />
       </h1>
-      <p className="font-serif text-ui text-paper/80 leading-[1.65] mb-7">
+      <p className="font-serif text-ui text-ink leading-[1.65] mb-7">
         <T k="ui.yourAccountDoesnTHave" />
       </p>
       <SetPasswordForm />

@@ -199,6 +199,17 @@ export function useMyCard({ fresh = false }: { fresh?: boolean } = {}): MyCard |
   return now?.card ?? null;
 }
 
+/** The card as this device remembers it, asking the website for nothing: the editor asks for the whole profile itself. */
+export function useKeptCard(): MyCard | null {
+  const now = useSyncExternalStore(subscribe, snapshot, () => null);
+  useEffect(() => {
+    const user = readLocalSessionUser();
+    const read = user && !kept ? keptFor(user) : null;
+    if (read) emit(read);
+  }, []);
+  return now?.card ?? null;
+}
+
 /**
  * Nothing is known of the reader's card on this device and the website has not answered yet: the first visit from it.
  * The place that draws the card holds its outline until then, so nothing under it moves when it comes.

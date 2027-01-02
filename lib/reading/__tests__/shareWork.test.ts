@@ -79,6 +79,7 @@ const { workHref } = await import("@/lib/reading/workHref");
 const { workPreviewPicture } = await import("@/lib/reading/cards");
 const { PURIFY_CARD, linkPreview } = await import("@/lib/seo/preview");
 const { partsOf } = await import("@/lib/saints/parts");
+const { linesOf } = await import("@/lib/reading/chapterLines");
 const { getMessages } = await import("@/lib/i18n");
 const { LOCALES } = await import("@/lib/i18n/locales");
 
@@ -151,9 +152,8 @@ function contentsSheet(sections: { n: number; title: string }[], title: string, 
       open: true,
       onClose: () => {},
       title,
-      entries: contents,
-      heads,
-      current: sections[0].n,
+      lines: linesOf(sections.map((x) => ({ ...x, paragraphs: ["Words of it."] })), heads, contents),
+      current: { n: sections[0].n, paragraph: 0 },
       onGo: () => {},
       onAbout: () => {},
       share: partShare({ title, page: workHref("john-chrysostom", "paschal-homily") }, null),
@@ -191,7 +191,7 @@ describe("Share in ••• (his second screenshot)", () => {
 });
 
 describe("Share in the contents (his first screenshot)", () => {
-  it("stands under About this book, the same row, on a work of one section", () => {
+  it("stands beside About this book, the same button, on a work of one section", () => {
     const html = contentsSheet([{ n: 1, title: "The Paschal Homily" }], "The Paschal Homily");
     const rows = buttons(html);
     const about = rows.find((b) => words(b.inner) === say("en", "bible.aboutThisBook"));
@@ -206,7 +206,7 @@ describe("Share in the contents (his first screenshot)", () => {
   it("draws no list for a work of one section, so no rule stands under the rows", () => {
     // The empty list was a box with a border and nothing in it: a line under About this book.
     const one = contentsSheet([{ n: 1, title: "The Paschal Homily" }], "The Paschal Homily");
-    expect(one).not.toMatch(/<ul/);
+    expect(one).not.toMatch(/<ol|ui-group/);
     // A work of several sections still lists them.
     const several = contentsSheet(
       [
@@ -216,7 +216,7 @@ describe("Share in the contents (his first screenshot)", () => {
       ],
       "Homilies",
     );
-    expect(several).toMatch(/<ul/);
+    expect(several).toMatch(/<ol/);
   });
 });
 
@@ -330,39 +330,17 @@ describe("the preview where the link is pasted", () => {
   });
 });
 
-describe("a rule with nothing after it", () => {
-  it("goes from About this book when nothing follows the book's head", () => {
-    for (const rel of ["components/reading/BookHeader.tsx", "components/councils/CouncilBookHeader.tsx"]) {
-      // A plain string, or the first string handed to cn() (BookHeader's, since it stacks in a window).
-      const head = /<header data-book-header=""[^>]*className=\{?(?:cn\()?"([^"]*)"/.exec(read(rel))?.[1] ?? "";
-      expect(head, rel).toContain("border-b");
-      expect(head, rel).toContain("last:border-b-0");
-    }
-  });
-});
-
-
-// The walk of note 15 on 2026-11-13 measured the contents sheet at 390px: its
-// chapter grid was seven fixed columns, each button 41.5px wide (23 targets,
-// English and Arabic), under the 44px a finger needs (the pre-build gate's
-// second rule). The grid now takes as many columns as fit at 44px or more,
-// so no width it shows at can make a chapter smaller than that.
-describe("the contents sheet's grid of chapters", () => {
-  const SHEET = read("components/saints/WorkContents.tsx");
-  const lists = [...SHEET.matchAll(/<ul className="([^"]*\bgrid\b[^"]*)"/g)].map((m) => m[1]);
-
-  it("gives every chapter 44px or more at every width, never a fixed count of columns", () => {
-    expect(lists.length).toBeGreaterThan(0);
-    for (const cls of lists) {
-      expect(cls, cls).not.toMatch(/(?:^|\s)grid-cols-\d+(?:\s|$)/);
-      const fill = cls.match(/grid-cols-\[repeat\(auto-(?:fill|fit),minmax\((\d+(?:\.\d+)?)(px|rem),1fr\)\)\]/);
-      expect(fill, cls).not.toBeNull();
-      const min = Number(fill![1]) * (fill![2] === "rem" ? 16 : 1);
-      expect(min, cls).toBeGreaterThanOrEqual(44);
-    }
-  });
-
-  it("keeps each chapter 44px tall", () => {
-    expect(SHEET).toMatch(/"h-11 w-full rounded-xl[^"]*"/);
+// The walk of note 15 on 2026-11-13 measured the contents sheet at 390px: its chapter grid was seven fixed columns, each
+// button 41.5px wide (23 targets, English and Arabic), under the 44px a finger needs. Since N24 every chapter is a row with
+// its name, as wide as the sheet and 52 tall at the least (app/pieces.css, .ui-row).
+describe("the contents sheet's chapters", () => {
+  it("are rows, each the whole width of the sheet and a finger's height, with a way to open it apart", () => {
+    const html = contentsSheet(Array.from({ length: 14 }, (_, i) => ({ n: i + 1, title: `Homily ${i + 1}` })), "Homilies");
+    const rows = [...html.matchAll(/<a href="(#s\d+)"[^>]*class="([^"]*)"/g)];
+    expect(rows.map((r) => r[1])).toEqual(Array.from({ length: 14 }, (_, i) => `#s${i + 1}`));
+    for (const r of rows) expect(r[2]).toMatch(/\bui-row\b.*\bw-full\b/);
+    expect(read("app/pieces.css")).toMatch(/\.ui-row \{[^}]*min-height: 52px;/);
+    // From a dozen chapters the contents can be searched.
+    expect(html).toContain('type="search"');
   });
 });

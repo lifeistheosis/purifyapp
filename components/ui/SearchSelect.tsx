@@ -307,7 +307,7 @@ export function SearchSelect<V extends string>({
         onKeyDown={(e) => onKeys(e)}
         className="ui-field flex min-w-0 items-center gap-3 text-start"
       >
-        <span className={"min-w-0 flex-1 truncate " + (selected ? "text-paper" : "text-paper/55")}>
+        <span className={"min-w-0 flex-1 truncate " + (selected ? "text-ink" : "text-quiet")}>
           {selected ? selected.label : placeholder}
         </span>
         <svg
@@ -320,7 +320,7 @@ export function SearchSelect<V extends string>({
           strokeWidth={2}
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="shrink-0 text-paper/50 transition-transform [transition-duration:var(--duration-fast)] motion-reduce:transition-none"
+          className="shrink-0 text-quiet transition-transform [transition-duration:var(--duration-fast)] motion-reduce:transition-none"
           style={{ transform: open ? "rotate(180deg)" : undefined }}
         >
           <path d="m6 9 6 6 6-6" />
@@ -336,7 +336,7 @@ export function SearchSelect<V extends string>({
               className="fixed z-[130] ui-menu flex flex-col py-0 font-sans"
               style={menuStyle}
             >
-              <div className="shrink-0 border-b border-paper/10 p-2">
+              <div className="shrink-0 border-b border-line p-2">
                 <input dir="auto"
                   ref={searchRef}
                   value={query}
@@ -362,7 +362,7 @@ export function SearchSelect<V extends string>({
                 className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain p-1.5"
               >
                 {visible.length === 0 ? (
-                  <li className="px-3 py-3 text-detail text-paper/55">{emptyLabel}</li>
+                  <li className="px-3 py-3 text-detail text-quiet">{emptyLabel}</li>
                 ) : null}
                 {visible.map((o, i) => (
                   <Row
@@ -425,15 +425,15 @@ const Row = memo(function Row({
       onClick={() => onPick(i)}
       className={
         "flex cursor-pointer select-none items-center gap-3 rounded-lg px-3 py-2.5 text-detail leading-snug " +
-        (isActive ? "bg-paper/10 text-paper" : isSel ? "text-paper" : "text-paper/80") +
+        (isActive ? "bg-fill text-ink" : "text-ink") +
         (o.disabled ? " cursor-not-allowed opacity-45" : "")
       }
     >
       <span className="min-w-0 flex-1">
         <span className={"block truncate " + (isSel ? "font-semibold" : "")}>{o.label}</span>
-        {o.hint ? <span className="mt-0.5 block truncate text-caption text-paper/50">{o.hint}</span> : null}
+        {o.hint ? <span className="mt-0.5 block truncate text-caption text-quiet">{o.hint}</span> : null}
       </span>
-      <span aria-hidden className="inline-flex w-4 shrink-0 justify-end text-paper/80">
+      <span aria-hidden className="inline-flex w-4 shrink-0 justify-end text-ink">
         {isSel ? (
           <svg width={15} height={15} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
             <path d="M20 6 9 17l-5-5" />

@@ -58,8 +58,8 @@ const FIELD =
   "ui-field font-serif leading-[1.6] text-body";
 const SOLID = "ui-quiet ui-on";
 const QUIET = "ui-quiet";
-const HEAD = "font-sans text-caption font-semibold text-paper/55";
-const NOTE = "font-sans text-detail leading-[1.5] text-paper/60";
+const HEAD = "font-sans text-caption font-semibold text-quiet";
+const NOTE = "font-sans text-detail leading-[1.5] text-quiet";
 
 const MIN_WORDS = 5;
 
@@ -161,7 +161,7 @@ function Row({
       className={cn(
         "flex items-stretch",
         // The one that is lit is one rounded row; the others are parted by a straight line, with none over the first.
-        current ? "-mx-3 rounded-[14px] bg-fill px-3" : !first && "border-t border-paper/[0.06]",
+        current ? "-mx-3 rounded-[14px] bg-fill px-3" : !first && "border-t border-line",
       )}
     >
       <button
@@ -173,7 +173,7 @@ function Row({
         className="ui-row min-w-0 flex-1"
       >
         <span className="min-w-0 flex-1">
-          <span className="block font-sans text-body font-semibold text-paper/85" {...(nameLang ? { lang: nameLang, dir: "ltr" } : {})}>
+          <span className="block font-sans text-body font-semibold text-ink" {...(nameLang ? { lang: nameLang, dir: "ltr" } : {})}>
             {name}
           </span>
           <span className="mt-1 line-clamp-3 font-serif text-ui leading-[1.35] text-quiet" {...(textLang ? { lang: textLang, dir: "ltr" } : { dir: "auto" })}>
@@ -181,7 +181,7 @@ function Row({
           </span>
           {under}
         </span>
-        {current ? <Check size={16} aria-hidden className="shrink-0 self-center text-paper/80" /> : null}
+        {current ? <Check size={16} aria-hidden className="shrink-0 self-center text-ink" /> : null}
       </button>
       {onRemove ? (
         <button
@@ -189,7 +189,7 @@ function Row({
           data-learn-remove=""
           aria-label={`${t("common.remove")}: ${name}`}
           onClick={onRemove}
-          className="tap-press me-1 inline-flex min-h-11 w-11 shrink-0 items-center justify-center self-center rounded-pill text-paper/55 hover:text-paper"
+          className="tap-press me-1 inline-flex min-h-11 w-11 shrink-0 items-center justify-center self-center rounded-pill text-quiet hover:text-ink"
         >
           <Close size={15} />
         </button>
@@ -294,8 +294,8 @@ function Offered({ book, chapter, verse, label, onTake }: { book: string; chapte
   const words = useVerseWords(book, chapter, verse, true);
   return (
     <div data-learn-offered="" className="ui-card mt-3">
-      <p className="font-sans text-detail font-semibold text-paper/85">{referenceIn(label, book, books)}</p>
-      <p className="mt-1 font-serif text-[16px] leading-[1.55] text-paper/85" dir="auto">
+      <p className="font-sans text-detail font-semibold text-ink">{referenceIn(label, book, books)}</p>
+      <p className="mt-1 font-serif text-[16px] leading-[1.55] text-ink" dir="auto">
         {words.text ?? (words.status === "missing" ? <span className={NOTE}>{t("remember.offline")}</span> : <span className={NOTE}>{t("common.loading")}</span>)}
       </p>
       <button
@@ -441,9 +441,9 @@ function Quotes({ onTake }: { onTake: (item: LearnItem) => void }) {
               const o = foundQuote(f);
               if (!o) return null;
               return (
-                <li key={f.cite.href} data-learn-found={f.match} className={cn("py-3.5", i > 0 && "border-t border-paper/[0.06]")}>
+                <li key={f.cite.href} data-learn-found={f.match} className={cn("py-3.5", i > 0 && "border-t border-line")}>
                   <p className={HEAD}>{f.match === "exact" ? t("whoSaidIt.exact") : t("whoSaidIt.close")}</p>
-                  <blockquote lang="en" dir="ltr" className="mt-1.5 font-serif text-[16px] leading-[1.6] text-paper/88">
+                  <blockquote lang="en" dir="ltr" className="mt-1.5 font-serif text-[16px] leading-[1.6] text-ink">
                     {o.text}
                   </blockquote>
                   <SourceLine cite={{ kind: "father", ...o.cite }} className="mt-1.5" />
@@ -469,7 +469,7 @@ function Quotes({ onTake }: { onTake: (item: LearnItem) => void }) {
             text={o.text}
             textLang="en"
             under={
-              <span lang="en" dir="ltr" className="mt-1 block font-sans text-caption text-paper/55">
+              <span lang="en" dir="ltr" className="mt-1 block font-sans text-caption text-quiet">
                 {[o.cite.work, o.cite.place].filter(Boolean).join(", ")}
               </span>
             }
@@ -523,7 +523,7 @@ function Sets({ onTake, first }: { onTake: (item: LearnItem) => void; first?: st
               text={set.line}
               textLang="en"
               under={
-                <span data-learn-set-count="" className="mt-1 block font-sans text-caption text-paper/55">
+                <span data-learn-set-count="" className="mt-1 block font-sans text-caption text-quiet">
                   {held ? t("learn.setHeld", { n: held, total: set.lines.length }) : tn("learn.setLines", set.lines.length)}
                 </span>
               }
@@ -578,7 +578,7 @@ function Own({ onTake }: { onTake: (item: LearnItem) => void }) {
             {t("learn.take")}
           </button>
           {letters > OWN_MAX * 0.75 ? (
-            <span aria-hidden className="font-sans text-caption tabular-nums text-paper/55">
+            <span aria-hidden className="font-sans text-caption tabular-nums text-quiet">
               {letters}/{OWN_MAX}
             </span>
           ) : null}

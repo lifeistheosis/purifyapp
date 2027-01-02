@@ -96,7 +96,7 @@ describe("a profile's words and its effect", () => {
     }
     expect(head(null)).not.toContain("pf-scene");
     // The band keeps what moves on it to itself.
-    expect(/\.pf-band \{([^}]*)\}/.exec(fs.readFileSync(path.join(process.cwd(), "components/community/profile/profile.css"), "utf8"))?.[1]).toContain("overflow: hidden;");
+    expect(/\n\s*\.pf-band \{([^}]*)\}/.exec(fs.readFileSync(path.join(process.cwd(), "components/community/profile/profile.css"), "utf8"))?.[1]).toContain("overflow: hidden;");
   });
 });
 

@@ -366,7 +366,7 @@ function SecondChance({ onDone }: { onDone: () => void }) {
       aria-modal="true"
       aria-label={t("onboard.background.title")}
       data-second-chance=""
-      className={`lm-hero fixed inset-0 z-[100] flex flex-col overflow-y-auto text-paper safe-pb-edge ${exiting ? "ob-exit" : ""}`}
+      className={`lm-hero fixed inset-0 z-[100] flex flex-col overflow-y-auto text-paper safe-pb-edge ${exiting ? "ob-exit" : "fs-in"}`}
       style={{ background: "radial-gradient(120% 55% at 50% 0%, rgba(255,255,255,0.05) 0%, transparent 55%), #101013" }}
     >
       <WhereFromSky />

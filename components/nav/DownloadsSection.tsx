@@ -42,19 +42,19 @@ function DownloadRow({ d, first, bright }: { d: Download; first: boolean; bright
   const said = t(line.key, line.vars);
   const ended = isEnded(d);
   return (
-    <li data-download={d.state} className={cn("flex items-center gap-3 px-4 py-3", !first && "border-t border-paper/[0.06]")}>
+    <li data-download={d.state} className={cn("flex items-center gap-3 px-4 py-3", !first && "border-t border-line")}>
       <span className="min-w-0 flex-1">
-        <span className={cn("block font-sans text-detail leading-snug", bright ? "text-paper" : "text-paper/70")}>
+        <span className={cn("block font-sans text-detail leading-snug", bright ? "text-ink" : "text-quiet")}>
           {/* A Bible's own title keeps its own direction (an Arabic title in an English list). */}
           <span dir="auto">{d.name}</span>
         </span>
-        <span aria-live={ended ? undefined : "polite"} className="mt-0.5 block font-sans text-caption leading-snug text-paper/60">
+        <span aria-live={ended ? undefined : "polite"} className="mt-0.5 block font-sans text-caption leading-snug text-quiet">
           {said}
           {ended ? ` · ${relativeTime(d.ended ?? d.at, locale)}` : null}
         </span>
       </span>
       {ended ? (
-        d.state === "done" ? <Check size={18} className="me-1 shrink-0 text-paper/70" /> : null
+        d.state === "done" ? <Check size={18} className="me-1 shrink-0 text-quiet" /> : null
       ) : (
         <SaveOfflineMark look={d.state === "waiting" ? "waiting" : "saving"} share={d.share} label={said} className="-me-2" />
       )}

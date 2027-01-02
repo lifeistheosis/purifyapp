@@ -87,4 +87,6 @@ He asked for it twice over (2026-12-25: "ensure this system works. this could cr
 
 Not checked, because it cannot be from here: Supabase itself accepting the timer. The answer says whether it did, and both ways are safe.
 
+**Run again on January 2, 2027, on the live code of that day, and made longer:** everyone with Plus of their own, one of each kind, before, at and after the end, in both tests, in the apps and on the website. What that proved, and how the week ended: `ended.md`.
+
 A member who is about to leave still reads "ends in three days" for their own plan, and then has seven more. Someone who left Plus in late November will not get the "a month on" email that fell inside the week.

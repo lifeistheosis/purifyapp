@@ -212,8 +212,7 @@ export function NotificationsButton({ desktop = false }: { desktop?: boolean } =
         aria-expanded={open}
         data-tour="bell"
         className={
-          "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-pill transition-colors hover:text-paper focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-2 " +
-          (lit ? "text-paper" : "text-paper/80")
+          "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-pill transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2 text-ink"
         }
       >
         <span className="relative inline-flex">
@@ -222,7 +221,7 @@ export function NotificationsButton({ desktop = false }: { desktop?: boolean } =
             <span
               aria-hidden
               data-bell-count=""
-              className="absolute -end-2 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-crimson px-1 font-sans text-[11px] font-bold leading-none tabular-nums text-white ring-2 ring-night"
+              className="absolute -end-2 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-crimson px-1 font-sans text-[11px] font-bold leading-none tabular-nums text-white ring-2 ring-page"
             >
               {count > 9 ? "9+" : count}
             </span>

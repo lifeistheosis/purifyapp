@@ -300,3 +300,27 @@ The pages nobody redraws in this round: the shop, the councils, the saints, the 
 | The app's export, the website's build, `scripts/apps-compat.mjs` | All pass |
 
 **Not looked at:** a phone; the shop's own photographs, which this machine cannot fetch; the seller's pages, the cart with something in it and a moderator's pages, which need an account; the other looks beyond those named.
+
+### 6b. The top bar, and what every page shares
+
+The bar over every page, the sheets, the language, the bell, the picture to share, the undo bar; Theology, the Creed, the catechism; the reading plans; sign-in and its sisters; what stands when something failed or the phone is offline; Discord's settings. Each was in shares of white by hand, and is one of the eleven names now.
+
+- **The top bar is the page's own ground with its line**, in every look, where it was a glass of the night at 85 in 100.
+- **Words over a picture have one halo**, in the page's own color (`.doctrine-shadow`). It was a black shadow for Dark with four rules to take it off again elsewhere, and where the words stood on the page itself it showed as a smudge.
+- **A small label is the second voice.** Some wore the accent, which is for what is pressed or chosen.
+- **`app/globals.css`:** the Light copies of the path's plates and of the saints' web, two empty rules and six names nobody read are out.
+- **Sign-in at the largest letters:** its two links stand one under the other instead of in three thin columns.
+- **Left as they are:** the big button of old pages (`components/ui/Button.tsx`), which three places still use, and every page another section draws now. A plan's head went into `left.md`.
+- **Found by looking, and mended:** each message in the bell stood in a box of the page's color on a sheet of another (a row that slides away takes the ground it lies on now, `--under`); the new Chants hid Night sky's stars behind a ground of its own; small words on the Trinity's icon had become too quiet.
+
+| Proof | |
+|---|---|
+| By eye, in the app's export | Theology, a path, a study, the Creed, the catechism, the plans and a plan, sign-in, sign-up, the Fathers on, Security, Settings, the bell, the streak, About, in 4 to 8 looks each; 768, 1280, 964 by 434; Arabic; letters half as large again |
+| Pages other sections landed, looked at | Prayers, Chants and the Library: each in all 22 looks at 434, lower down in 4, and in Dark and Roses at 600, 834, 1280 and 964 by 434. They hold |
+| The website's front page, 4 widths, no look and Roses (`front.mjs`) | The same, but for the foot's list of doors, which another section renamed (Library, Discover) |
+| The whole unit suite | 20,832 pass; one failed on a word of another section's and is mended |
+| Types, lint | 0 errors |
+| The app's export, as a build for his own phone | Passes. It is 91.7 MB packed: **over the stores' ceiling of 85**, which stops a store build and lets his own pass. The new pages' pictures are what grew, and all are in use |
+| The website's build, `scripts/apps-compat.mjs` | Pass |
+
+**Not looked at:** a phone; the undo bar and the picture sheet open; Discord's settings on a computer; the offline line; the other looks beyond those named.

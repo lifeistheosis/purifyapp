@@ -54,7 +54,7 @@ export function ScrollRail({
   role,
   className,
   trackClassName,
-  fade = "from-night",
+  fade = "from-page",
   arrows = true,
   snap = false,
   ticks = false,

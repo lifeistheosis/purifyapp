@@ -35,6 +35,8 @@ describe("a season's day, in the reader's language", () => {
 describe("a tile's name", () => {
   const read = (file: string) => fs.readFileSync(path.join(process.cwd(), file), "utf8");
   const editor = read("components/community/profile/ProfileEditor.tsx");
+  // Since N42 the editor's choices are a file of their own, one tool's at a time.
+  const choices = read("components/community/profile/EditorLook.tsx");
   const tile = read("components/community/profile/PieceTile.tsx");
   const name = /data-piece-name="" className=\{cn\("([^"]+)"/.exec(tile)?.[1] ?? "";
   it("is whole: no line of it is clipped, and a long word is parted at its hyphen", () => {
@@ -43,11 +45,13 @@ describe("a tile's name", () => {
     expect(name).not.toMatch(/line-clamp|truncate|overflow-hidden|whitespace-nowrap/);
   });
   it("stands under one tile, whichever set it is in and wherever the pieces are chosen", () => {
-    for (const code of [editor, read("components/billing/plusTry/TryProfile.tsx")]) {
+    for (const code of [choices, read("components/billing/plusTry/TryProfile.tsx")]) {
       expect(code).toContain('from "@/components/community/profile/PieceTile"');
       expect(code).not.toContain("function OptionTile(");
     }
-    expect(editor.match(/className=\{PIECES\}/g)).toHaveLength(5);
+    // One grid for every set.
+    expect(choices.match(/className=\{PIECES\}/g)).toHaveLength(1);
+    expect(editor).toContain("<LookTiles");
   });
   it("is the ink, and the letter in its picture is the quiet, in every look", () => {
     // At 70 percent of the ink the letter of a reader with no picture read 4.20 to 4.42:1 on the light looks (checkMock on

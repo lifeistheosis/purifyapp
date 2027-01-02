@@ -142,7 +142,7 @@ describe("More like this", () => {
     const page = bookPage(SAINTS.find((s) => s.slug === "anthony-the-great")!, "life-of-antony", false)!;
     expect(page.key).toBe("athanasius-the-great/life-of-antony");
     expect(page.like.some((c) => c.key === page.key)).toBe(false);
-    expect(page.header.card.byline).toBe("by");
+    expect(page.book.byline).toBe("by");
   });
 });
 

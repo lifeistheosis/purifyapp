@@ -76,7 +76,7 @@ export type ContentsEntry =
 type SectionLike = { n: number; title: string };
 
 /** "XXI" to 21, "21" to 21. */
-function num(s: string): number {
+export function num(s: string): number {
   if (/^\d+$/.test(s)) return Number(s);
   const v: Record<string, number> = { I: 1, V: 5, X: 10, L: 50, C: 100 };
   let total = 0;

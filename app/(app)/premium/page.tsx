@@ -30,19 +30,19 @@ export default function PremiumPage() {
  */
 function PremiumView() {
   return (
-    <div className="bg-night">
+    <div className="bg-page">
       {/* Recognizes a signed-in subscriber; renders nothing for free users. */}
       <CurrentPlanBanner />
       {/* Hero */}
       <section className="relative overflow-hidden px-5 pb-10 pt-16 md:px-8 md:pb-14 md:pt-24">
         <div className="relative mx-auto max-w-[820px] text-center">
-          <p className="mb-4 inline-flex items-center gap-2 font-sans text-detail font-semibold text-paper/55">
+          <p className="mb-4 inline-flex items-center gap-2 font-sans text-detail font-semibold text-quiet">
             <T k="plus.badge" />
           </p>
-          <h1 className="text-display-sm leading-[1.05] text-paper md:text-display">
+          <h1 className="text-display-sm leading-[1.05] text-ink md:text-display">
             <T k="premium.h1" />
           </h1>
-          <p className="mx-auto mt-6 max-w-[620px] font-sans text-body leading-relaxed text-paper/75 md:text-lede">
+          <p className="mx-auto mt-6 max-w-[620px] font-sans text-body leading-relaxed text-quiet md:text-lede">
             <T k="premium.lede" />
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -64,20 +64,20 @@ function PremiumView() {
       <section className="px-5 pb-6 md:px-8">
         <div className="mx-auto max-w-[1120px]">
           <div className="mb-8 text-center md:mb-10">
-            <h2 className="text-title text-paper"><T k="premium.plansHeading" /></h2>
-            <p className="mx-auto mt-3 max-w-[520px] font-sans text-ui text-paper/60"><T k="premium.plansSub" /></p>
+            <h2 className="text-title text-ink"><T k="premium.plansHeading" /></h2>
+            <p className="mx-auto mt-3 max-w-[520px] font-sans text-ui text-quiet"><T k="premium.plansSub" /></p>
           </div>
 
           <PlanCards />
 
-          <p className="mt-6 text-center font-sans text-caption leading-[1.6] text-paper/45"><T k={PRO_TERMS} /></p>
+          <p className="mt-6 text-center font-sans text-caption leading-[1.6] text-quiet"><T k={PRO_TERMS} /></p>
         </div>
       </section>
 
       {/* Plus promise + support */}
       <section className="px-5 pb-20 md:px-8 md:pb-28">
         <div className="mx-auto max-w-[820px]">
-          <p className="mx-auto max-w-[640px] text-center font-sans text-caption leading-[1.7] text-paper/45">
+          <p className="mx-auto max-w-[640px] text-center font-sans text-caption leading-[1.7] text-quiet">
             <T k="plus.promise.supporters" />
           </p>
 
@@ -87,15 +87,15 @@ function PremiumView() {
             <div className="flex justify-center">
               <LampMark />
             </div>
-            <p className="mt-4 font-heading text-title font-semibold text-paper"><T k="premium.supportKicker" /></p>
-            <p className="mx-auto mt-3 max-w-[460px] font-sans text-ui leading-relaxed text-paper/65">
+            <p className="mt-4 font-heading text-title font-semibold text-ink"><T k="premium.supportKicker" /></p>
+            <p className="mx-auto mt-3 max-w-[460px] font-sans text-ui leading-relaxed text-quiet">
               <T k="premium.supportLine" />
             </p>
             <Link href="/support" className={cn(PREMIUM_GHOST, "mt-6")}>
               <T k="premium.supportCta" />
               <ArrowRight />
             </Link>
-            <p className="mt-4 font-sans text-caption text-paper/42"><T k="premium.supportFoot" /></p>
+            <p className="mt-4 font-sans text-caption text-quiet"><T k="premium.supportFoot" /></p>
           </div>
         </div>
       </section>

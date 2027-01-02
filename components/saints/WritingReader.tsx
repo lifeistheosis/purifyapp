@@ -4,7 +4,7 @@ import { ListenHere } from "@/components/reading/ListenHere";
 import { listenTitle } from "@/lib/listen/texts";
 import { SelectionToolsLazy } from "@/components/reading/SelectionToolsLazy";
 import { listenId } from "@/lib/listen/texts";
-import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { houseWords, printedWords } from "@/lib/saints/printed";
 import type { WritingContent, Section, SectionLine } from "@/lib/saints/load";
 import type { Saint } from "@/lib/saints/saints";
@@ -20,6 +20,7 @@ import {
   type ParagraphPlace,
   type WorkDivisions,
 } from "@/lib/saints/divisions";
+import { loadPosition } from "@/lib/reader/position";
 import { partShare } from "@/lib/reading/shareWork";
 import { workHref } from "@/lib/reading/workHref";
 import { moveLegacyAnnotations } from "@/lib/saints/layoutMoves";
@@ -32,15 +33,18 @@ import { VoiceBand } from "./VoiceBand";
 import { MobileWorkPill } from "./MobileWorkPill";
 import { WorkHead } from "./WorkHead";
 import { WorkContents } from "./WorkContents";
-import { KeepReading } from "./KeepReading";
 import { usePartWords } from "./partWords";
-import { chapterOf, useChapterTarget, useGoToChapter, useKeepPlace, useLanding } from "./useWorkPlace";
+import { atBeginning, chapterOf, useChapterTarget, useGoToChapter, useKeepPlace, useLanding } from "./useWorkPlace";
 import { FONT_CLASSES, SIZE_CLASSES, useReaderPrefs } from "@/components/reader/ReaderPrefs";
-import { BookHeader } from "@/components/reading/BookHeader";
+import { AboutBook } from "@/components/reading/AboutBook";
 import { MoreLikeThis } from "@/components/reading/MoreLikeThis";
-import { Sheet } from "@/components/ui/Sheet";
+import { PartEnd } from "@/components/reading/PartEnd";
 import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
-import { WORK_ABOUT_EVENT, WORK_CONTENTS_EVENT, answerWorkAbout, hearWaitingWorkAbout, setWorkNow } from "@/lib/saints/workNow";
+import { lineOf, linesOf } from "@/lib/reading/chapterLines";
+import type { Book } from "@/lib/reading/book";
+import { citedAs } from "@/lib/reading/citedAs";
+import { saidAgain } from "@/lib/reading/incipit";
+import { WORK_ABOUT_EVENT, WORK_CONTENTS_EVENT, answerWorkAsk, hearWaitingWorkAsk, setWorkNow } from "@/lib/saints/workNow";
 import { useScrollAway } from "@/lib/ui/scrollAway";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { unitFor } from "@/lib/desktop/presenceModes";
@@ -50,32 +54,27 @@ import { ReadToEndMark } from "@/components/reading/ReadToEndMark";
 import { UndoBar } from "@/components/ui/UndoBar";
 import { useUndo } from "@/lib/ui/useUndo";
 
-/** What About this book shows: the book's page, as the page draws it on a computer. */
-export type AboutBook = { header: React.ComponentProps<typeof BookHeader>; key: string; like: TileCard[] };
+/** What About this book and a book's end show: the book, the key it is counted by, and the books like it. */
+export type AboutWork = { book: Book; key: string; like: TileCard[] };
 
 /**
- * The reader of a Father's work (1.8, round 6, the owner's pick A of r3-29,
- * "As the Bible reads", his note 79): each chapter as the Bible's page.
+ * The reader of a Father's work, one chapter at a time as a page of its own in the work's page (1.8, his pick A of r3-29,
+ * "As the Bible reads"; the one reader of N24, his yes of December 26, 2026, docs/plans/reading-room/README.md):
  *
- * Build 86 drew a long work as an accordion, every chapter a box with its
- * number, its title in bold sans, a chevron and a star in a ring, the words
- * inside it; "All 603 chapters" at the top, "Section 1 of 603" on a pill
- * over the words. Now one chapter is drawn at a time, as its own page, in
- * the work's own page: the head as the Bible's (WorkHead: "Conference 1",
- * "Chapter 1" and its chevron, the chapter's own title in italic, the rule),
- * the words with no box round them, and the next chapter waiting under the
- * last line (KeepReading). The Bible's pill turns the chapters (MobileWorkPill),
- * its books sheet is the contents (WorkContents), and ••• holds the settings,
- * the bookmark, About this book and the search (MobileWorkActions). The round
- * buttons, the pill and the tab bar step away while the reader reads on
- * (lib/ui/scrollAway.ts). The parts have one name everywhere, the work's own
- * (lib/saints/parts.ts). Chapters stay inside the work's page: the works'
+ *  - Opened at its beginning, a book stands at its own page first (components/reading/BookFront.tsx), and its first chapter
+ *    begins under it. Opened where the reader left off, it opens there.
+ *  - A chapter has its own name over its words (WorkHead), its words with no box round them, and one close, which is also
+ *    the way on (components/reading/PartEnd.tsx). Its leaf turns to the next (lib/reading/turnLeaf.ts).
+ *  - The Bible's pill turns the chapters (MobileWorkPill); the contents list them by name (WorkContents); ••• holds the
+ *    settings, the bookmark, About this book and the search (MobileWorkActions). The round buttons, the pill and the tab bar
+ *    step away while the reader reads on (lib/ui/scrollAway.ts).
+ *
+ * The parts have one name everywhere, the work's own (lib/saints/parts.ts). Chapters stay inside the work's page: the works'
  * 4,739 parts as pages would not fit the apps' 240 MB.
  *
- * Which chapter: the address's (#sN, #p-N-I, #at-1.1.1), else the kept place
- * (lib/reader/position.ts), else the first. A return lands on the paragraph
- * the reader stopped at and the rest of the chapter steps back for a moment,
- * as a verse lands (globals.css, data-place-focus), on the motion switch.
+ * Which chapter: the address's (#sN, #p-N-I, #at-1.1.1), else the kept place (lib/reader/position.ts), else the first. A
+ * return lands on the paragraph the reader stopped at and the rest of the chapter steps back for a moment, as a verse lands
+ * (globals.css, data-place-focus), on the motion switch.
  */
 export function WritingReader({
  saint,
@@ -99,8 +98,8 @@ export function WritingReader({
   * cited by its title alone; the saint's name when it is not given.
   */
  author?: string | null;
- /** The book's page, for About this book; none where the work has none. */
- about?: AboutBook | null;
+ /** The book, for About this book and the books like it; none where the work has none. */
+ about?: AboutWork | null;
 }) {
  const { t } = useTranslate();
  const { size, font } = useReaderPrefs();
@@ -140,6 +139,9 @@ export function WritingReader({
  const words = useMemo(() => sec.paragraphs.map((p) => (p.trim() ? p.trim().split(/\s+/).length : 0)), [sec]);
 
  const go = useGoToChapter();
+ const first = content.sections[0]?.n ?? 1;
+ // The book's own page stands over the chapter, with its name on it already.
+ const front = Boolean(about) && atBeginning(target, first);
 
  // The chapter on the screen, for the ••• sheet over the page (lib/saints/workNow.ts),
  // and what its Share hands on: the work's page, at the chapter being read in
@@ -154,16 +156,30 @@ export function WritingReader({
 
  // ── The sheets ─────────────────────────────────────────────────────────
  const [sheet, setSheet] = useState<"contents" | "about" | null>(null);
+ // Where the reader is in the book as its contents open: none on the book's own page, before its first words are read.
+ const [spot, setSpot] = useState<{ n: number; paragraph: number } | null>(null);
+ const spotNow = useRef<() => { n: number; paragraph: number } | null>(() => null);
  useEffect(() => {
- const contentsOpen = () => setSheet("contents");
+  spotNow.current = () => {
+   const kept = loadPosition(saint.slug, content.slug);
+   if (kept?.sectionN === sec.n) return { n: sec.n, paragraph: kept.paragraph };
+   return front ? null : { n: sec.n, paragraph: 0 };
+  };
+ }, [saint.slug, content.slug, sec.n, front]);
+ useEffect(() => {
+ const contentsOpen = () => {
+  answerWorkAsk();
+  setSpot(spotNow.current());
+  setSheet("contents");
+ };
  const aboutOpen = () => {
-  answerWorkAbout();
+  answerWorkAsk();
   setSheet("about");
  };
  window.addEventListener(WORK_CONTENTS_EVENT, contentsOpen);
  window.addEventListener(WORK_ABOUT_EVENT, aboutOpen);
- // A tap on the cover before this reader was here (the apps read a work's text a moment after its page opens): heard now.
- hearWaitingWorkAbout();
+ // A tap on the book's page before this reader was here (the apps read a work's text a moment after its page opens): heard now.
+ hearWaitingWorkAsk();
  return () => {
  window.removeEventListener(WORK_CONTENTS_EVENT, contentsOpen);
  window.removeEventListener(WORK_ABOUT_EVENT, aboutOpen);
@@ -184,6 +200,15 @@ export function WritingReader({
  const pillOf = useCallback((n: number) => heads.find((h) => h.n === n)?.pill, [heads]);
  useKeepPlace(saint.slug, content.slug, content.sections, key, pillOf);
 
+ // Every chapter by its name, made once the contents are asked for (lib/reading/chapterLines.ts).
+ const [listed, setListed] = useState(false);
+ if (sheet === "contents" && !listed) setListed(true);
+ const lines = useMemo(() => (listed ? linesOf(content.sections, heads, contents, divisions) : []), [listed, content.sections, heads, contents, divisions]);
+ const following = useMemo(() => {
+  const s = next ? content.sections.find((x) => x.n === next.n) : null;
+  return s && next ? lineOf(s, next) : null;
+ }, [content.sections, next]);
+
  const cites: Cites = { divisions, author: author === undefined ? saint.name : author };
  const many = content.sections.length > 1;
 
@@ -202,10 +227,10 @@ export function WritingReader({
  <SelectionToolsLazy />
  {/* One chapter, as its own page: keyed by its number, so the page opens
  again as the Bible's chapter does (globals.css, "The page"). */}
- <section key={sec.n} id={`s${sec.n}`} data-chapter={sec.n} className="mx-auto w-full max-w-[680px] xl:max-w-[36em] scroll-mt-24">
- <WorkHead head={head} />
+ <section key={sec.n} id={`s${sec.n}`} data-chapter={sec.n} className={`mx-auto w-full max-w-[680px] xl:max-w-[36em] scroll-mt-24 ${front ? "pt-10" : ""}`}>
+ <WorkHead head={head} title={content.title} under={front} />
  <div className="page-open-after">
- <SectionParagraphs saint={saint} content={content} sec={sec} cites={cites} art={about?.header.card.cover?.src ?? null} />
+ <SectionParagraphs saint={saint} content={content} sec={sec} head={head} cites={cites} art={about?.book.cover?.src ?? null} />
  </div>
  {sec.notes?.length ? (
  <aside aria-label={t("saints.notesOn", { title: sec.title })} className="mt-10 border-t border-line pt-6">
@@ -225,68 +250,56 @@ export function WritingReader({
      lib/reader/earned.ts). */}
  {next ? null : <ReadToEndMark kind="work" id={key} />}
 
- {/* A computer turns the chapter here; a phone has the pill. */}
- {many ? <Pager prev={prev} next={next} onGo={go} /> : null}
-
- <KeepReading next={next} onGo={go} />
- </section>
-
- <footer id="source" className="mx-auto max-w-[680px] xl:max-w-[36em] scroll-mt-24 border-t border-line pt-8">
- <p className="font-sans text-caption text-quiet">
+ <PartEnd head={head} title={content.title} next={next} words={following} onGo={go}>
+ {about?.like.length ? <MoreLikeThis cards={about.like} /> : null}
+ <footer id="source" className="ui-caption mt-10 scroll-mt-24">
  {t("prayers.reader.sourceLabel")} {content.source}
- </p>
  </footer>
+ </PartEnd>
+
+ {/* A computer turns back here; a phone has the pill. */}
+ {many && prev ? <Back to={prev} onGo={go} /> : null}
+ </section>
 
  {/* The moment the Cappadocian palette is earned: after the work's last
      words and their source, the last thing on the page (build 95 note 27). */}
  {next ? null : <EarnedMoment palette="cappadocian" />}
 
- <MobileWorkPill head={head} prev={prev} next={next} heads={heads} onGo={go} words={words} />
+ <MobileWorkPill head={head} prev={prev} next={next} heads={heads} onGo={go} words={words} waits={front} />
  <WorkContents
  open={sheet === "contents"}
  onClose={() => setSheet(null)}
  title={content.title}
- entries={contents}
- heads={heads}
- current={sec.n}
- onGo={go}
+ lines={lines}
+ current={spot}
+ onGo={(n, i) => go(n, i, true)}
  onAbout={about ? () => setSheet("about") : undefined}
  share={partShare({ title: content.title, page }, null)}
  />
  {about ? (
- <Sheet open={sheet === "about"} onClose={() => setSheet(null)} title={t("bible.aboutThisBook")} openFull desktop>
- <div data-about-sheet="">
- <BookHeader {...about.header} heading="h2" stacked />
- <MoreLikeThis workKey={about.key} cards={about.like} inSheet />
- </div>
- </Sheet>
+ <AboutBook
+ open={sheet === "about"}
+ onClose={() => setSheet(null)}
+ book={about.book}
+ source={content.source}
+ place={sec.citation ? houseWords(sec.citation) : undefined}
+ like={about.like}
+ />
  ) : null}
  </article>
  );
 }
 
-/** The chapter before and after, at the foot of the words on a computer. */
-function Pager({ prev, next, onGo }: { prev: SectionHead | null; next: SectionHead | null; onGo: (n: number) => void }) {
- const { t } = useTranslate();
+/** The chapter before, at the foot of the words on a computer, where no pill floats. */
+function Back({ to, onGo }: { to: SectionHead; onGo: (n: number) => void }) {
  const { pill } = usePartWords();
- const side = "ui-quiet max-w-[48%]";
  return (
- <nav aria-label={t("bible.chapterSwitcher")} data-work-pager="" className="mt-12 hidden items-center justify-between gap-3 md:flex native-md-hidden" data-reader-chrome>
- {prev ? (
- <button type="button" onClick={() => onGo(prev.n)} className={side}>
+ <div data-work-pager="" className="mt-8 hidden md:flex native-md-hidden" data-reader-chrome>
+ <button type="button" onClick={() => onGo(to.n)} className="ui-quiet">
  <ChevronLeft size={16} className="shrink-0 rtl:-scale-x-100" />
- <span className="truncate">{pill(prev)}</span>
+ <span>{pill(to)}</span>
  </button>
- ) : (
- <span />
- )}
- {next ? (
- <button type="button" onClick={() => onGo(next.n)} className={side}>
- <span className="truncate">{pill(next)}</span>
- <ChevronLeft size={16} className="shrink-0 -scale-x-100 rtl:scale-x-100" />
- </button>
- ) : null}
- </nav>
+ </div>
  );
 }
 
@@ -331,12 +344,14 @@ function SectionParagraphs({
  saint,
  content,
  sec,
+ head,
  cites,
  art,
 }: {
  saint: Saint;
  content: WritingContent;
  sec: Section;
+ head: SectionHead;
  cites: Cites;
  /** The book's cover picture, which the dock and Now Playing wear while it is read aloud; null for the plate. */
  art: string | null;
@@ -353,6 +368,9 @@ function SectionParagraphs({
  if (index === content.sections.length - 1) {
  for (let i = 0; i < sec.paragraphs.length; i++) if (sec.paragraphs[i].trim()) lastWords = i;
  }
+ // The edition's own number, right under the chapter's name that says it.
+ const number = head.count && "level" in head.count.name ? head.count.name.n : null;
+ const begins = sec.paragraphs.findIndex((p) => p.trim());
  // Only a work whose file prints no numbers of its own (the Confessions)
  // shows them beside the text; elsewhere the edition's numbers are in the
  // text already ("2. Whence then") or in the section's title.
@@ -366,7 +384,7 @@ function SectionParagraphs({
  const linesAt = new Map<number, SectionLine[]>();
  for (const line of sec.lines ?? []) linesAt.set(line.before, [...(linesAt.get(line.before) ?? []), line]);
  function citeOf(place: ParagraphPlace | null): string | undefined {
- if (!divisions || !place) return undefined;
+ if (!divisions || !place) return sec.citation ? citedAs(saint.name, content.title, sec.title, houseWords(sec.citation)) : undefined;
  const { place: where, mark } = placeWords(divisions, place.path, sec.title, placeOf);
  return [cites.author, content.title, where, mark, divisions.edition].filter(Boolean).join(", ");
  }
@@ -384,19 +402,13 @@ function SectionParagraphs({
  />
  {sec.framing && (
  <div className="mb-8">
- <p className="font-sans text-caption font-semibold text-quiet mb-2">
+ <p className="ui-caption mb-1 font-semibold">
  {t("saints.editorsNote")}
  </p>
- <p lang="en" dir="ltr" className="font-sans text-ui md:text-body text-quiet leading-[1.65] italic">
+ <p lang="en" dir="ltr" className="ui-line">
 {houseWords(sec.framing)}
  </p>
  </div>
- )}
-
- {sec.citation && (
- <p lang="en" dir="ltr" className="font-sans text-caption font-semibold text-quiet mb-4">
-{houseWords(sec.citation)}
- </p>
  )}
 
  {/* Whose words these are, when they are not the saint's. Sits directly
@@ -477,6 +489,7 @@ function SectionParagraphs({
  cite={citeOf(place)}
  at={place && place.begins > 0 ? atOf(place.path) : undefined}
  mark={inner ? String(inner.n) : undefined}
+ hush={i === begins && number !== null ? saidAgain(p, number) : 0}
  workEnd={i === lastWords}
  onQuickHighlight={quick.offer}
  />

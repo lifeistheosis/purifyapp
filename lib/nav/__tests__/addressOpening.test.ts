@@ -5,7 +5,7 @@
 // after that page has rendered. The council's canons, opened at Canon I
 // (`#s2`) from a heresy's page, read the heresy's address as they rendered:
 // no place, so their first chapter, and the book's cover over it
-// (components/reading/OpeningCover.tsx). Then the address came, the chapter
+// (since N24 its own page, components/reading/BookFront.tsx). Then the address came, the chapter
 // was Canon I, the cover was no longer over the chapter the book opened on,
 // and it went: the page jumped up 270px under the reader's eyes, five ways
 // in (docs/1.9-build/notes/gate-2/run-tip.md, 162, 164, 173, 174, 184).
@@ -21,7 +21,7 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { onOpeningNow, targetNow } from "@/components/saints/useWorkPlace";
+import { openingNow, targetNow } from "@/components/saints/useWorkPlace";
 import { hashFor, noteOpening, openingWritten, searchFor } from "@/lib/nav/addressOpening";
 
 const ROOT = path.resolve(__dirname, "..", "..", "..");
@@ -64,24 +64,38 @@ describe("a council's canons opened at Canon I from a heresy's page", () => {
     noteOpening(`${CANONS}#s2`);
     // Rendered before the router has written the address: the tapped one is read.
     expect(targetNow("councils/first-constantinople", "the-seven-canons", CANONS)).toBe("#s2");
-    expect(onOpeningNow("councils/first-constantinople", "the-seven-canons", 1, CANONS)).toBe(true);
+    expect(openingNow("councils/first-constantinople", "the-seven-canons", 1, CANONS)).toBe("place");
     // The address is written as the page commits.
     at(`${CANONS}#s2`);
     openingWritten();
     expect(targetNow("councils/first-constantinople", "the-seven-canons", CANONS)).toBe("#s2");
     // The same chapter the book opened on: the cover stays where it was drawn.
-    expect(onOpeningNow("councils/first-constantinople", "the-seven-canons", 1, CANONS)).toBe(true);
+    expect(openingNow("councils/first-constantinople", "the-seven-canons", 1, CANONS)).toBe("place");
   });
 
-  it("opened plainly, open on the first chapter, the cover over it, before and after", () => {
+  it("opened plainly, open at the document's own page, before and after", () => {
     const DOC = "/councils/ancyra-314/the-twenty-five-canons/";
     at("/councils/ancyra-314/");
     noteOpening(DOC);
     expect(targetNow("councils/ancyra-314", "the-twenty-five-canons", DOC)).toBe("first");
-    expect(onOpeningNow("councils/ancyra-314", "the-twenty-five-canons", 1, DOC)).toBe(true);
+    expect(openingNow("councils/ancyra-314", "the-twenty-five-canons", 1, DOC)).toBe("front");
     at(DOC);
     openingWritten();
-    expect(onOpeningNow("councils/ancyra-314", "the-twenty-five-canons", 1, DOC)).toBe(true);
+    expect(openingNow("councils/ancyra-314", "the-twenty-five-canons", 1, DOC)).toBe("front");
+  });
+});
+
+describe("a chapter turned to from the book's own page", () => {
+  it("has nothing over it, and the book's page is there again on the step back", () => {
+    const DOC = "/saints/thaddeus-of-edessa/the-abgar-documents/";
+    const stands = () => openingNow("thaddeus-of-edessa", "the-abgar-documents", 1, DOC);
+    at(DOC);
+    expect(stands()).toBe("front");
+    at(`${DOC}#s2`);
+    expect(stands()).toBeNull();
+    // Turned back to its first chapter by the pill: a chapter, as any other.
+    at(`${DOC}#s1`);
+    expect(stands()).toBeNull();
   });
 });
 

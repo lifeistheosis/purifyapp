@@ -198,7 +198,7 @@ describe("the Premium pill", () => {
     const phone = code(PILL);
     const computer = code("components/nav/PremiumNavCta.tsx");
     expect(phone).toContain(': "premium-pill",');
-    expect(computer).toContain('cn("premium-pill", active && "ring-1 ring-paper/40")');
+    expect(computer).toContain('cn("premium-pill", active && "ring-1 ring-quiet")');
     for (const [name, source] of [["phone", phone], ["computer", computer]] as const) {
       for (const gold of GOLD) expect(source, `${name}: ${gold}`).not.toMatch(gold);
     }
@@ -290,7 +290,8 @@ describe("search and the bell", () => {
     // No count until 2.0; his word, 2026-12-06: "make it fully white when there's a notification but add a red
     // circle with a # on how many new notifications it has". Each new thing is counted once; past nine, "9+".
     expect(bell).toContain('<Bell size={24} filled={lit} />');
-    expect(bell).toContain('(lit ? "text-paper" : "text-paper/80")');
+    // In the full ink, lit or not: the filled bell and its count say the new, never a paler mark for the old.
+    expect(bell).toContain('focus-visible:outline-offset-2 text-ink"');
     expect(bell).toContain("const count = inbox.unread + (news ? 1 : 0) + downloads.filter((d) => isEnded(d) && !d.seen).length + ordersNew.size + (sealNew ? 1 : 0);");
     // For a reader signed in alone (2.1, his yes of 2026-12-14 to the minimalist batch, 2: no red "1" for a
     // visitor signed out); signed out, the bell is still drawn filled.

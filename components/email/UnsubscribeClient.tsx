@@ -53,7 +53,7 @@ export function UnsubscribeClient() {
   // reads left to right under Arabic and Urdu (build 90 note 4).
   return (
     <div lang="en" dir="ltr" className="mx-auto max-w-lg px-6 py-16">
-      <p className="font-sans text-caption font-semibold text-accent">Email</p>
+      <p className="font-sans text-caption font-semibold text-quiet">Email</p>
       {!token ? (
         <>
           <h1 className="mt-3 text-title text-ink">Choose what email you get</h1>

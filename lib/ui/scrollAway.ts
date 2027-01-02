@@ -237,6 +237,17 @@ export const GOING_ATTR = "data-reader-going";
  */
 export const SCREEN_ATTR = "data-reader-screen";
 
+/** How the open screen's controls are brought back (useScrollAway); nothing where no such screen is open. */
+let bringBack: (() => void) | null = null;
+
+/**
+ * Brings the controls back where the page has moved itself to a beginning: a chapter that stands inside a long part (N24)
+ * opens with its controls in sight, as the top of a page does, though the reader had gone down the page before.
+ */
+export function showControls(): void {
+  bringBack?.();
+}
+
 /**
  * Mounted once by the screen whose controls step away. The attributes go
  * with the screen, so the next screen opens with its controls, and the tab
@@ -246,9 +257,11 @@ export function useScrollAway(): void {
   useEffect(() => {
     const body = document.body;
     body.setAttribute(SCREEN_ATTR, "");
-    const stop = watchScrollAway((away) => void body.toggleAttribute(GOING_ATTR, away), { half: (past) => void body.toggleAttribute(AWAY_ATTR, past) });
+    const { stop, back } = watch((away) => void body.toggleAttribute(GOING_ATTR, away), { half: (past) => void body.toggleAttribute(AWAY_ATTR, past) });
+    bringBack = back;
     return () => {
       stop();
+      if (bringBack === back) bringBack = null;
       body.removeAttribute(GOING_ATTR);
       body.removeAttribute(AWAY_ATTR);
       body.removeAttribute(SCREEN_ATTR);

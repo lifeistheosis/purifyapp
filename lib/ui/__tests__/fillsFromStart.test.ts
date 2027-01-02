@@ -48,8 +48,8 @@ describe("a fill grows from the start of its line", () => {
 
   it("reads the app's fills", () => {
     expect(files.length).toBeGreaterThan(500);
-    // The mended, and the four that were right already.
-    expect(fromLeft.length).toBeGreaterThanOrEqual(6);
+    // The mended, and the four that were right already. A sixth, the fill of the next chapter's name, went with it (N24).
+    expect(fromLeft.length).toBeGreaterThanOrEqual(5);
   });
 
   it("turns every fill grown from the left round where the page reads right to left", () => {
@@ -58,7 +58,7 @@ describe("a fill grows from the start of its line", () => {
   });
 
   it("keys the mended on the page's direction", () => {
-    for (const file of ["components/saints/KeepReading.tsx", "components/ui/ProgressBar.tsx"]) {
+    for (const file of ["components/ui/ProgressBar.tsx"]) {
       expect(readFileSync(path.join(ROOT, file), "utf8"), file).toContain("origin-left [[dir=rtl]_&]:origin-right");
     }
   });

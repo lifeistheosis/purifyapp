@@ -4,8 +4,11 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { StillInEnglish } from "@/components/i18n/StillInEnglish";
 import { useInReadersLanguage, type Loaders } from "@/components/i18n/useInReadersLanguage";
-import { editionOf } from "@/lib/councils/edition";
+import { BookFront } from "@/components/reading/BookFront";
 import type { CouncilDocumentContent } from "@/lib/councils/load";
+import { onlyWhereItIsPrinted } from "@/lib/councils/edition";
+import { firstLines, lineOf } from "@/lib/reading/chapterLines";
+import { partsOf } from "@/lib/saints/parts";
 
 import { CouncilReader } from "./CouncilReader";
 import { CouncilSections } from "./CouncilSections";
@@ -31,7 +34,8 @@ function useOwn(docKey: string) {
 }
 
 /**
- * A council's document in the reader's language (1.9). The page writes the
+ * A council's document in the reader's language (1.9), under its own page
+ * (components/reading/BookFront.tsx). The page writes the
  * English and hands it in as `children` (components/councils/CouncilSections.tsx),
  * so the text is in the page once, never again as a prop. Where the reader's
  * language has its own file, its sections take the English's place, with
@@ -41,29 +45,43 @@ function useOwn(docKey: string) {
  */
 export function CouncilReaderHere({
   docKey,
+  council,
   children,
   ...reader
 }: {
   docKey: string;
+  /** The council's name, for a citation. */
+  council: string;
   children: ReactNode;
 } & Omit<ComponentProps<typeof CouncilReader>, "children">) {
   const { value: own, lang, coming } = useOwn(docKey);
   const note = <StillInEnglish kind="work" shown={lang} coming={coming} className="my-6" />;
+  const front = { owner: reader.positionKey, slug: reader.docSlug };
 
   if (!own) {
     return (
       <>
+        <BookFront {...front} book={reader.book} lines={firstLines(reader.lines)} />
         {note}
         <CouncilReader {...reader}>{children}</CouncilReader>
       </>
     );
   }
-  const about = { ...reader.about, title: own.title, subtitle: own.subtitle ?? reader.about.subtitle, edition: editionOf(own.source) };
+  const { heads } = partsOf(own.sections, null, own.title);
+  const text = {
+    title: own.title,
+    sections: own.sections.map((s) => ({ n: s.n, title: s.title })),
+    lines: own.sections.length > 1 ? own.sections.map((s, i) => lineOf(s, heads[i])) : [],
+    source: own.source,
+    places: Object.fromEntries(own.sections.flatMap((s) => (s.citation && onlyWhereItIsPrinted(s.citation) ? [[s.n, s.citation]] : []))),
+    book: { ...reader.book, title: own.title, subtitle: own.subtitle ?? reader.book.subtitle },
+  };
   return (
     <>
+      <BookFront {...front} book={text.book} lines={firstLines(text.lines)} />
       {note}
-      <CouncilReader {...reader} title={own.title} sections={own.sections.map((s) => ({ n: s.n, title: s.title }))} about={about}>
-        <CouncilSections content={own} lang={lang} council={{ slug: docKey.split("/")[0], name: reader.about.council.name }} />
+      <CouncilReader {...reader} {...text}>
+        <CouncilSections content={own} lang={lang} council={{ slug: docKey.split("/")[0], name: council }} />
       </CouncilReader>
     </>
   );

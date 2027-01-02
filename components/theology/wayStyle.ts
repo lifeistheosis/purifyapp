@@ -8,13 +8,13 @@
 export const WAY_TITLE = "way-title";
 
 /** A part's name on a way's page, in Lora, as the hub names its own ("Recently added"). */
-export const WAY_H2 = "text-title-sm leading-tight text-paper";
+export const WAY_H2 = "text-title-sm leading-tight text-ink";
 
 /** One raised tray of rows, the hub's (TheologyLibrary's WaysRows, RecentStudies). */
 export const WAY_TRAY = "ui-group";
 
 /** A count or a length at a line's end: small, in tabular figures. */
-export const WAY_FACT = "shrink-0 whitespace-nowrap font-sans text-caption tabular-nums text-paper/55";
+export const WAY_FACT = "shrink-0 whitespace-nowrap font-sans text-caption tabular-nums text-quiet";
 
 /**
  * The id of a leaf page's own heading: a topic, a heresy, an answer, the
@@ -24,13 +24,13 @@ export const WAY_FACT = "shrink-0 whitespace-nowrap font-sans text-caption tabul
 export const LEAF_TITLE = "leaf-title";
 
 /** Running words on a leaf page, at the size a study is read at (components/theology/StudyPartText.tsx). */
-export const LEAF_TEXT = "font-serif text-[16.5px] leading-[1.7] text-paper/88";
+export const LEAF_TEXT = "font-serif text-[16.5px] leading-[1.7] text-ink";
 
 /** The words a leaf page opens on, a step larger, as a study opens on its summary. */
-export const LEAF_LEAD = "font-serif text-[17px] leading-[1.65] text-paper/90";
+export const LEAF_LEAD = "font-serif text-[17px] leading-[1.65] text-ink";
 
 /** A Father's or a council's own words, set apart by their type alone (CLAUDE.md, "No side stripes"). */
-export const LEAF_WORDS = "font-serif text-[16.5px] italic leading-[1.7] text-paper/88";
+export const LEAF_WORDS = "font-serif text-[16.5px] italic leading-[1.7] text-ink";
 
 /** One quoted passage on its raised surface, as a study sets what the councils said (StudyCouncils). */
 export const LEAF_CARD = "ui-card";

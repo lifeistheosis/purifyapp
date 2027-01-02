@@ -153,7 +153,7 @@ describe("the covers the apps carry", () => {
     for (const file of ["components/you/KeptShelf.tsx", "components/you/PickUpCard.tsx", "lib/you/covers.ts"]) {
       expect(fs.readFileSync(path.join(ROOT, file), "utf8"), file).not.toMatch(/avif/i);
     }
-    for (const file of ["components/councils/CouncilFathers.tsx", "components/covers/WorkCover.tsx", "components/reading/FeaturedWork.tsx", "components/reading/FeelingsRow.tsx", "components/reading/ReadingRoom.tsx", "components/saints/SaintHeroPicture.tsx", "components/today/SpeakerBand.tsx", "lib/today/saintFaces.ts"]) {
+    for (const file of ["components/councils/CouncilFathers.tsx", "components/covers/WorkCover.tsx", "components/covers/BookPicture.tsx", "components/reading/CollectionView.tsx", "components/reading/ReadingRoom.tsx", "components/saints/SaintHeroPicture.tsx", "components/today/SpeakerBand.tsx", "lib/today/saintFaces.ts"]) {
       expect(fs.readFileSync(path.join(ROOT, file), "utf8"), file).not.toContain("readAloud/covers");
     }
   });

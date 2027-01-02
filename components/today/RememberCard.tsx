@@ -270,7 +270,7 @@ export function RememberCardView({
   };
 
   return (
-    <section aria-labelledby={titleId} className={cn("learn ui-card", className)}>
+    <section data-learn-card="" aria-labelledby={titleId} className={cn("learn ui-card", className)}>
       <div className="learn-head">
         <p id={titleId} className="ui-line">
           {title ?? t("you.verse.learn")}

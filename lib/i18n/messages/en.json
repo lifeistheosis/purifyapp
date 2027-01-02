@@ -6149,9 +6149,17 @@
   "libraryNew.left": "{time} left",
   "libraryNew.time": "How long do you have?",
   "libraryNew.traditions": "By tradition",
+  "libraryNew.noChapter": "No chapter by that name.",
+  "libraryNew.chapters.one": "{count} chapter",
+  "libraryNew.chapters.other": "{count} chapters",
   "securityNew.others": "Signs out every device but this one. Your things stay in your account.",
   "securityNew.everywhere": "Signs out every device, this one too. For when you have lost one.",
   "securityNew.signOut": "Signs out on this device. What you have kept stays here and in your account.",
   "securityNew.clear": "Removes your marks, notes and settings from this device. What is in your account stays there.",
-  "securityNew.delete": "Deletes your account and everything kept in it. This cannot be undone. What is on this device stays until you clear it."
+  "securityNew.delete": "Deletes your account and everything kept in it. This cannot be undone. What is on this device stays until you clear it.",
+  "profileNew.before": "Before",
+  "profileNew.theme": "Theme",
+  "profileNew.frame": "Frame",
+  "profileNew.effect": "Effect",
+  "profileNew.privacy": "Privacy"
 }
