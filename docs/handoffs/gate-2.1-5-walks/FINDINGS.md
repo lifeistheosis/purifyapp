@@ -142,8 +142,9 @@ They were read as the machine's in every gate since 2.1-4. Each has a cause, and
 
 - **The Bible's name in Arabic at 360px (32), and Discover's names "parted by the letter" (93):** the browser. Playwright's own
   one there fits each letter to whole pixels, so words stand up to 6% wider than any phone draws them. `scripts/export-walk.mjs`
-  starts it with `--font-render-hinting=none`, and then it measures as a phone does. **The other walks do not yet:** a word that
-  one of them calls cut, by a few pixels and on GitHub alone, is this.
+  starts it with `--font-render-hinting=none`, and then it measures as a phone does. Since 10:40 UTC that day the workflow gives
+  every walk such a browser ("The browser as the chat's machine starts it"). In a run from before, a word called cut by a few
+  pixels, on GitHub alone, is this.
 - **The fragment's highlight (57):** likely the two taps of a double tap, sent one after the other and each waited for, came too
   slowly to be one; they go together now (`doubleTap`). Likely, not proved: the old question passed here even 14 times slower.
 - **The step that reads a folder GitHub does not have (21):** the build's own copy of the router's files is packed with the export
@@ -161,5 +162,14 @@ another hour.
 not know the words of the looks' walk, the Arabic walk, the page switches nor the tests. It knows them now, and names any walk that
 ends with a no in words it does not know.
 
-**The looks' own self-test** (`scripts/mock-check.mjs --self-test`) says no since January 1, here as on GitHub: two of its planted
-cases, words on a gradient and words scrolled out of their row, are no longer seen. The screens' own findings are not touched by it.
+**The looks' own self-test** (`scripts/mock-check.mjs --self-test`) said no from January 1: its two planted cases, words on a
+gradient and words scrolled out of their row, stood on trays that the one design made flat. They have a shaded ground of their own
+now. In a walk of a tree from before (131's among them) it says no again; the screens' own findings are not touched by it.
+
+**Walked here on January 2, in the gate's kind of browser:**
+
+| What | Yes | No |
+|---|---|---|
+| A test build of the morning, all sections | 2,732 | 5: the saints' list at four widths (76), a costly selector (88). Both mended that morning |
+| The same, every page's processor three times slower | 2,688 | 5: the same list, and the walk's own way of reading a flicked card (50), mended |
+| A store build, all sections | 2,587 | 4: the same list |
