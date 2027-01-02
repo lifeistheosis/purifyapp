@@ -2,9 +2,10 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { corsPreflight, corsRoute } from "@/lib/api/cors";
-import { writeGrant, type HeldPlans } from "@/lib/billing/webhookGrant";
+import { writeGrant, type HeldPlans, type Written } from "@/lib/billing/webhookGrant";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClientFromRequest } from "@/lib/supabase/server";
+import { holdsGift } from "@/lib/gifts/days.server";
 import { computeGiftGrant, giftColumns, mayBeThere, type GiftGrant } from "@/lib/gifts/grant";
 import { ipKey, rateLimited } from "@/lib/security/ratelimit";
 
@@ -60,8 +61,8 @@ async function handlePOST(req: Request) {
 
   // Looked at before the gift is taken: while their plan cannot be read, it is not opened and still waits, so a member's
   // own time is never counted as none.
-  const readPlan = () => admin.from("entitlements").select("plus_until, plus_source, pro_until, updated_at").eq("user_id", user.id).maybeSingle();
-  const { error: planError } = await readPlan();
+  const readPlan = () => admin.from("entitlements").select("plus_until, plus_source, pro_until, updated_at, auto_renew, billing_issue_at").eq("user_id", user.id).maybeSingle();
+  const { data: before, error: planError } = await readPlan();
   if (planError) {
     console.error("[gifts] the plan could not be read, so the gift was not opened", planError.message);
     return NextResponse.json({ error: "Claim failed." }, { status: 500 });
@@ -114,6 +115,9 @@ async function handlePOST(req: Request) {
   // stands at that moment. So a plan bought as the gift is opened stays whole, with the gift's days after it, and one
   // refunded then does not come back (audit F-66).
   //
+  // Once. A store's word that is worked out at this moment counts every gift that is marked, and this one is. So where
+  // their row is no longer as this tap first found it, it is asked whether the days are there already (audit F-53).
+  //
   // The days are theirs, or the gift still waits (audit F-54): what failed is tried once more. The first try may have
   // landed all the same. Where its dates may be there, they stand, a second write of them adds nothing, and the log
   // names the gift.
@@ -124,11 +128,22 @@ async function handlePOST(req: Request) {
     console.warn(`[gifts] an answer was lost: the days of gift ${parsed.giftId} for ${user.id} may be there, so they are not added again`);
     return true;
   };
-  const write = () =>
-    writeGrant(admin, user.id, (row) => {
-      grant = there(lost, row) ? lost : computeGiftGrant(row, gift.tier, gift.days);
+  /** Their row when it last held nothing of this gift. */
+  let without: HeldPlans | null = before;
+  const changed = (row: HeldPlans) => (["plus_until", "pro_until", "plus_source"] as const).some((is) => row[is] !== (without?.[is] ?? null));
+  const write = async (looks = 3): Promise<Written> => {
+    let ask = false;
+    const written = await writeGrant(admin, user.id, (row) => {
+      const stays = there(lost, row) ? lost : null;
+      ask = !stays && looks > 0 && changed(row);
+      if (ask) return {};
+      grant = stays ?? computeGiftGrant(row, gift.tier, gift.days);
       return giftColumns(grant, row);
     });
+    if (!ask || !written.row || (await holdsGift(admin, user.id, parsed.giftId, before, written.row))) return written;
+    without = written.row;
+    return write(looks - 1);
+  };
   let written = await write();
   if (written.error !== null) {
     lost = grant;
