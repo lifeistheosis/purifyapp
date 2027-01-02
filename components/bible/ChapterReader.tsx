@@ -2,7 +2,7 @@
 
 import { startTransition, useEffect, useMemo, useRef, useState } from "react";
 import type { Verse, ChapterCommentary } from "@/lib/bible/load";
-import type { ChapterInterlinear } from "@/lib/bible/chapterExtras";
+import { englishOf, type OpenedInterlinear } from "@/lib/bible/interlinearColumns";
 import type { CrossRefItem } from "@/lib/bible/crossRefShape";
 import {
   loadChapterCrossRefs,
@@ -120,7 +120,7 @@ export function ChapterReader({
   // and the Greek after them.
   const interlinearOn = useInterlinearDrawn();
   const flowable = !interlinearOn && starts.size > 0;
-  const [greek, setGreek] = useState<Read<{ lines: ChapterInterlinear; strongs: Record<string, StrongsEntry> }>>(null);
+  const [greek, setGreek] = useState<Read<{ lines: OpenedInterlinear; strongs: Record<string, StrongsEntry> }>>(null);
   const greekWanted = hasInterlinear && interlinearOn;
   if (greekWanted && greek?.key !== key) {
     const ready = peekChapterGreek(book, chapter);
@@ -245,7 +245,7 @@ export function ChapterReader({
               }
               originalText={greekBeside ? g?.lines.text[v.n] : undefined}
               originalTokens={greekBeside ? g?.lines.tokens[v.n] : undefined}
-              englishTokens={greekBeside ? g?.lines.english[v.n] : undefined}
+              englishTokens={greekBeside ? englishOf(g?.lines, v.n, v.text) : undefined}
               hebrew={hebrewShown ? hebrewLines![v.n] : undefined}
               hebrewApart={hebrewShown ? apartFrom.get(v.n) : undefined}
               strongs={g?.strongs}

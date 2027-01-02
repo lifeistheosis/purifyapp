@@ -21,6 +21,7 @@ import { COUNCIL_PICTURES } from "@/lib/councils/pictures";
 import { HISTORY_EVENTS } from "@/lib/history/events";
 import { HERITAGE_PICTURES, heritageNamedIn } from "@/lib/marketing/heritagePictures";
 import { SECTION_MEDIA } from "@/lib/media/sections";
+import { KEPT_SECTION_MEDIA } from "@/lib/media/sectionsKept";
 import { PRAYER_ICONS } from "@/lib/prayers/icons";
 import { FIGURES } from "@/lib/readAloud/covers";
 import { AUTHOR_COVERS, COUNCIL_COVERS, FEELING_COVERS, WORK_COVERS } from "@/lib/reading/authorCovers";
@@ -149,7 +150,7 @@ function records(): { file: string; says: string }[] {
     }
     Object.values(value).forEach(walk);
   };
-  [AUTHOR_COVERS, COUNCIL_COVERS, FEELING_COVERS, WORK_COVERS, COVER_ART, WORK_ART, FIGURES, SAINT_HEROES, SECTION_MEDIA, COUNCIL_PICTURES, ALL_SOUNDS, HISTORY_EVENTS, PRAYER_ICONS].forEach(walk);
+  [AUTHOR_COVERS, COUNCIL_COVERS, FEELING_COVERS, WORK_COVERS, COVER_ART, WORK_ART, FIGURES, SAINT_HEROES, SECTION_MEDIA, KEPT_SECTION_MEDIA, COUNCIL_PICTURES, ALL_SOUNDS, HISTORY_EVENTS, PRAYER_ICONS].forEach(walk);
   return out;
 }
 
