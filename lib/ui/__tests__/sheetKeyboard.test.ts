@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { heldHeight, keptScroll } from "@/lib/ui/sheetKeyboard";
+import { goesWithKeys, heldHeight, keptScroll } from "@/lib/ui/sheetKeyboard";
 
 const read = (rel: string) => readFileSync(join(process.cwd(), rel), "utf8");
 
@@ -32,7 +32,7 @@ describe("a field in a sheet while the keyboard comes", () => {
 
   it("is the sheet's, so every sheet with a field in its body has it, and the journal keeps no second copy", () => {
     const hook = read("lib/ui/useDraggableSheet.ts");
-    expect(hook).toMatch(/holdFieldOnKeyboard\(body\)/);
+    expect(hook).toMatch(/holdFieldOnKeyboard\(body, /);
     const composer = read("components/journal/JournalComposer.tsx");
     expect(composer).not.toMatch(/visualViewport|scrollForWritingLine\(/);
   });
@@ -41,27 +41,58 @@ describe("a field in a sheet while the keyboard comes", () => {
 // For the living's sheet (a `keyboard` sheet) at 390 by 844: 733.4px tall, its edge at rest at 110.6,
 // its name field 155.7 to 206.7 below that edge. A 300px keyboard left 544, and the edge rose to the cap
 // at 12.8 in one frame (scripts/keyboard-sheet-walk.mjs living, which fails on the old code).
-describe("a sheet that stands on the keyboard and is taller than what it leaves", () => {
+//
+// Since build 98 the Android app brings the keys in a step for every frame. A gathering's name and the note
+// on a line are as docs/plans/update-notes/own/checks/keyboard.mjs measured them, at 434 by 964.
+describe("a sheet that stands on the keyboard", () => {
   const living = { height: 733.4, fieldTop: 155.7, fieldBottom: 206.7, wordsHeight: 51, under: 0 };
+  const naming = { height: 323, fieldTop: 79, fieldBottom: 131, wordsHeight: 52, under: 34 };
+  const note = { height: 345, fieldTop: 102, fieldBottom: 228, wordsHeight: 24, under: 34 };
 
-  it("keeps its edge while the field still shows: it ends at the keyboard and its body scrolls", () => {
+  it("goes up with the keys when all of it will stand above them", () => {
+    expect(goesWithKeys({ ...naming, foot: 964 })).toBe(true);
+    expect(goesWithKeys({ ...note, foot: 964 })).toBe(true);
+    // And on the smallest phone it is read on.
+    expect(goesWithKeys({ ...note, foot: 640 })).toBe(true);
+  });
+
+  it("keeps its edge when it is tall and its field stands high in it: it ends at the keyboard and its body scrolls", () => {
+    expect(goesWithKeys({ ...living, foot: 844 })).toBe(false);
     expect(heldHeight({ ...living, rise: 300 })).toBeCloseTo(433.4);
   });
 
-  it("rides up to its cap, as before, when the field would be covered", () => {
-    // A 520px keyboard: held, the body would end at 213.4, above the field's foot and its room.
-    expect(heldHeight({ ...living, rise: 520 })).toBeNull();
-    // A short sheet rides up as it must.
-    expect(heldHeight({ ...living, height: 300, rise: 300 })).toBeNull();
+  it("goes up with them when they would cover its field, or a field with much standing under the body", () => {
+    expect(goesWithKeys({ ...living, fieldTop: 600, fieldBottom: 651, foot: 844 })).toBe(true);
+    expect(goesWithKeys({ ...living, fieldTop: 309, fieldBottom: 360, under: 60, foot: 844 })).toBe(true);
+    // The line being written is what counts, not the foot of a tall field.
+    expect(goesWithKeys({ ...living, fieldBottom: 500, wordsHeight: 31, foot: 844 })).toBe(false);
   });
 
-  it("counts the line being written, not a tall field's foot, and what stands under the body", () => {
-    expect(heldHeight({ ...living, fieldBottom: 500, wordsHeight: 31, rise: 400 })).toBeCloseTo(333.4);
-    expect(heldHeight({ ...living, fieldBottom: 360, wordsHeight: 51, fieldTop: 309, rise: 300, under: 60 })).toBeNull();
+  it("never ends above the line being written, however tall the keys", () => {
+    // The field ends at 206.7, and 24px are kept under it.
+    expect(heldHeight({ ...living, rise: 520 })).toBe(231);
+    expect(heldHeight({ ...living, rise: 700 })).toBe(231);
+    expect(heldHeight({ ...living, rise: 520, under: 60 })).toBe(291);
   });
 
-  it("is held for `keyboard` sheets only, through the sheet's hook", () => {
+  it("moves no further in a step than the keys did, whatever its height and wherever its field", () => {
+    for (const foot of [640, 844, 964]) {
+      for (let height = 160; height <= foot - 60; height += 37) {
+        for (let fieldTop = 60; fieldTop <= height - 60; fieldTop += 41) {
+          const field = { fieldTop, fieldBottom: fieldTop + 52, wordsHeight: 52, under: 0 };
+          const goes = goesWithKeys({ height, foot, ...field });
+          const edge = (rise: number) => Math.max(60, foot - rise - (goes ? height : heldHeight({ height, rise, ...field })));
+          const keys = Array.from({ length: 19 }, (_, i) => foot * 0.4 * (1 - (1 - i / 18) ** 3));
+          for (let i = 1; i < keys.length; i++) expect(edge(keys[i - 1]) - edge(keys[i])).toBeLessThanOrEqual(keys[i] - keys[i - 1] + 0.01);
+        }
+      }
+    }
+  });
+
+  it("is asked once in a rise, for `keyboard` sheets only, through the sheet's hook", () => {
     expect(read("components/ui/Sheet.tsx")).toMatch(/keyboardFoot: keyboard && frame \? frame\.top \+ frame\.height : null/);
-    expect(read("lib/ui/useDraggableSheet.ts")).toMatch(/heldHeight\(\{/);
+    const hook = read("lib/ui/useDraggableSheet.ts");
+    expect(hook).toMatch(/from\.goes \?\?= goesWithKeys\(\{/);
+    expect(hook).toMatch(/if \(!from\.goes\) panel\.style\.maxHeight = `min\(\$\{heldHeight\(/);
   });
 });

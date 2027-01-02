@@ -42,7 +42,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { sheetLeaves, sheetRises } from "@/lib/ui/overlay";
 import { NO_ROOM, roomUnder, sheetTakes, sweepTakes, type Room } from "@/lib/ui/sheetGesture";
 import { takesTyping } from "@/lib/ui/keyboardFlag";
-import { heldHeight, holdFieldOnKeyboard, wordsHeightOf } from "@/lib/ui/sheetKeyboard";
+import { goesWithKeys, heldHeight, holdFieldOnKeyboard, wordsHeightOf } from "@/lib/ui/sheetKeyboard";
 
 type Snap = "full" | "half";
 
@@ -537,48 +537,49 @@ export function useDraggableSheet({
   useEffect(() => {
     const body = bodyRef.current;
     if (!mounted || !body) return;
-    return holdFieldOnKeyboard(body);
+    return holdFieldOnKeyboard(body, () => {
+      const panel = panelRef.current;
+      return panel ? Math.max(0, new DOMMatrix(getComputedStyle(panel).transform).m42 - offset.current) : 0;
+    });
   }, [mounted]);
 
-  // A sheet that stands on the keyboard and is taller than what it leaves:
-  // as the keyboard comes, its edge stays where it stood while the field
-  // being written in still shows under it (the panel ends at the keyboard and
-  // its body scrolls), and it rises to its cap only when the field would be
-  // covered (lib/ui/sheetKeyboard.ts, heldHeight). Before the frame is drawn,
-  // and before the ResizeObserver above measures what it holds. From the
-  // first step of the rise: a keyboard that comes in steps (a phone's
-  // browser) moved the edge with each one.
+  // A sheet that stands on the keyboard. A short one goes up with the keys,
+  // a step with each of theirs: its box ends where they begin, and nothing
+  // here touches it. A tall one whose field stands high in it keeps its edge
+  // where it stood: the panel ends at the keyboard and its body scrolls
+  // (lib/ui/sheetKeyboard.ts). Which of the two is asked once, at the first
+  // step of the rise, and holds until the keys have gone. Before the frame is
+  // drawn, and before the ResizeObserver above measures what it holds.
   const footWas = useRef<number | null>(null);
-  const holdFrom = useRef<{ foot: number; height: number } | null>(null);
+  const keysFrom = useRef<{ foot: number; height: number; goes?: boolean } | null>(null);
   useLayoutEffect(() => {
     const panel = panelRef.current;
     const was = footWas.current;
     footWas.current = keyboardFoot;
     if (!panel) return;
     const letGo = () => {
-      holdFrom.current = null;
+      keysFrom.current = null;
       panel.style.maxHeight = "";
     };
     if (!mounted || keyboardFoot === null || was === null) return letGo();
-    const from = holdFrom.current ?? (was - keyboardFoot > 0.5 ? { foot: was, height: exactHeight.current } : null);
+    const from = keysFrom.current ?? (was - keyboardFoot > 0.5 ? { foot: was, height: exactHeight.current } : null);
     if (!from) return;
     const rise = from.foot - keyboardFoot;
     const el = document.activeElement;
     if (rise <= 0.5 || !(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) || !takesTyping(el) || !panel.contains(el)) return letGo();
+    keysFrom.current = from;
+    if (from.goes) return;
     const p = panel.getBoundingClientRect();
     const f = el.getBoundingClientRect();
     const b = bodyRef.current?.getBoundingClientRect() ?? p;
-    const held = heldHeight({
-      height: from.height,
-      rise,
+    const field = {
       fieldTop: f.top - p.top,
       fieldBottom: f.bottom - p.top,
       wordsHeight: el instanceof HTMLTextAreaElement ? wordsHeightOf(el, el.selectionEnd) : f.height,
       under: p.bottom - b.bottom,
-    });
-    if (held === null) return letGo();
-    holdFrom.current = from;
-    panel.style.maxHeight = `${held}px`;
+    };
+    from.goes ??= goesWithKeys({ height: from.height, foot: from.foot, ...field });
+    if (!from.goes) panel.style.maxHeight = `min(${heldHeight({ height: from.height, rise, ...field })}px, 100% - env(safe-area-inset-top, 0px) - 0.75rem)`;
   }, [keyboardFoot, mounted]);
 
   // ── The gesture ───────────────────────────────────────────────────────────

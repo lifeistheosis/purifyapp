@@ -814,6 +814,8 @@ function TierSwitch({
           <button
             key={x}
             type="button"
+            lang="en"
+            dir="ltr"
             onClick={() => onSwitch(x)}
             aria-pressed={on}
             className="paywall-choice"
