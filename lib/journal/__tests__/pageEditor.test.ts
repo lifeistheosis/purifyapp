@@ -73,13 +73,13 @@ describe("the page's parts, from the house's own", () => {
     expect(blocks).toContain('className="grid grid-cols-4 gap-1 px-2 py-1.5"');
     expect(blocks).toMatch(/tap-press flex h-14 min-w-0 flex-col items-center/);
     expect(blocks).toMatch(/absolute end-0\.5 top-0\.5 inline-flex h-11 w-11/);
-    expect(blocks).toContain('tall ? "min-h-[30vh]" : "min-h-11"');
+    expect(blocks).toContain('tall ? (short ? "min-h-20" : "min-h-[30vh]") : "min-h-11"');
     for (const icon of ["Book", "ChatBubble", "Close", "Highlighter"]) expect(blocks).toContain(`from "@/components/ui/icons/${icon}"`);
     expect(blocks).not.toMatch(/\b(?:ml|mr|pl|pr|left|right)-\d|\btext-(?:left|right)\b/);
   });
 
   it("the title keeps its size on a phone, and the page's fields draw no square frame", () => {
-    expect(css).toContain('[data-journal-composer] input[data-journal-title]:not([type="checkbox"]):not([type="radio"]) {\n font-size: 28px;');
+    expect(css).toContain("[data-journal-composer] textarea[data-journal-title] {\n font-size: 28px;");
     expect(css).toContain("[data-journal-composer] :is(textarea, input):focus-visible,\n[data-page-props-panel] input:focus-visible {\n outline: none;");
   });
 });
@@ -173,19 +173,22 @@ describe("the journal on a computer (step 2e)", () => {
   const client = read("components/journal/JournalClient.tsx");
   const feed = read("components/journal/JournalFeed.tsx");
 
-  it("with notebooks: the notebooks at the side and the page in its column; a tablet in the apps keeps one column", () => {
-    expect(client).toContain('md:grid md:max-w-[968px] md:grid-cols-[200px_minmax(0,1fr)] md:gap-12 native-md-block');
+  it("the day, Write and the notebooks stand at the side from a tablet's width, and stay there as the list goes by", () => {
+    expect(client).toContain("md:grid md:grid-cols-[280px_minmax(0,1fr)]");
+    // Held only where the screen is high enough to show them whole, and the top bar stays over them then.
+    expect(client).toContain('"below-topbar md:top-[72px] md:-mt-5 md:pt-5 [@media(min-width:768px)_and_(min-height:600px)]:sticky"');
+    expect(client).toContain('<span aria-hidden data-under-bar="" className="hidden [@media(min-width:768px)_and_(min-height:600px)]:block" />');
     const rail = client.slice(client.indexOf("function NotebookRail"));
-    expect(rail).toContain('className="hidden md:block native-md-hidden"');
+    // Only where the screen is tall enough to hold them under the day.
+    expect(rail).toContain("hidden [@media(min-width:768px)_and_(min-height:700px)]:block");
     expect(rail).toContain("aria-pressed={chosen === n}");
-    expect(rail).toMatch(/min-h-11 w-full/);
+    expect(rail).toContain('cn("ui-row"');
   });
 
   it("one choice of notebook for the side and the chips, the chips stepping aside where the side shows", () => {
     expect(client).toContain("notebook={book}");
     expect(client).toContain("onNotebook={setBook}");
-    expect(feed).toContain('railShown ? "contents md:hidden native-md-contents" : "contents"');
-    expect(css).toContain("html.is-native .native-md-contents { display: contents; }");
+    expect(feed).toContain('railShown ? "contents [@media(min-width:768px)_and_(min-height:700px)]:hidden" : "contents"');
   });
 });
 

@@ -1027,6 +1027,20 @@ export const ENTRIES: Readonly<Record<WorkKey, ReadingEntry>> = {
     review: R,
   },
 
+  "macarius-the-great/sayings-of-abba-macarius": {
+    by: "macarius-the-great",
+    form: "sayings",
+    scope: "selections",
+    themes: [
+      t("avarice", "He helps the thief load the camel, and carry", { sections: [[2, 2]] }),
+      t("love", "The kind greeting that made a pagan priest a monk; he covered the faults he saw; the honeycakes from Alexandria", { sections: [[3, 3], [8, 8]] }),
+      t("watchfulness", "Flee in this manner: the hand upon the mouth, and the cell", { sections: [[5, 5]] }),
+      t("humility", "Satan with the scythe: the one thing in which Macarius conquers him", { sections: [[6, 6]] }),
+      t("marriage", "Two married women who had not quarrelled in twelve years under one roof", { sections: [[7, 7]] }),
+    ],
+    review: R,
+  },
+
   // The Institutes, Books 5 to 12: the eight thoughts, one book each (the
   // English edition leaves out Book 6, on fornication).
   "john-cassian/institutes": {

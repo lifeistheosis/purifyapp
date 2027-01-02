@@ -14,14 +14,16 @@
 // page reads from the start in Arabic and Urdu.
 
 import Link from "next/link";
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 
 import { PlusMark } from "@/components/billing/PlusMark";
 import { useUpgradeModal } from "@/components/billing/UpgradeModal";
 import { HighlightNamesSheet } from "@/components/bible/HighlightNamesSheet";
 import { HighlightPicker } from "@/components/bible/HighlightPicker";
+import { useLargeLetters } from "@/components/florilegium/LineBand";
 import { LibraryQuote } from "@/components/journal/LibraryQuote";
+import { PageCover } from "@/components/journal/PageCover";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { SearchField } from "@/components/search/SearchField";
 import { Book } from "@/components/ui/icons/Book";
@@ -87,92 +89,85 @@ export function PageBlocks({
   editor,
   placeholder,
   onPage = false,
+  short = false,
   onProps,
 }: {
   editor: PageEditor;
   placeholder: string;
   /**
    * Drawn on the writing page (components/journal/JournalWritePage.tsx, 1.9,
-   * Fable round 3) and not in the sheet: the page draws the cover itself, as
-   * a band at its head, and a library quote lies on the page's own ground,
-   * its words in italics, with no card round it.
+   * Fable round 3) and not in the sheet: the cover comes here from the page's
+   * row in the journal, and a library quote lies on the page's own ground,
+   * with no card round it.
    */
   onPage?: boolean;
+  /** Something stands under the words (what there is to write about, on a page with nothing on it): the last field keeps to a few lines. */
+  short?: boolean;
   /** The notebook and tags line was tapped: the page opens them in its one sheet. */
   onProps?: () => void;
 }) {
-  const { t } = useTranslate();
   const label = useVerseCardLabel();
   const { page } = editor;
   const locked = usePlusFeatures() === false;
   const upgrade = useUpgradeModal();
   // Plus: the page's style, from the house's own (lib/journal/page.ts): the
   // writer's words in Lora or DM Sans, at the start or the centre. Scripture
-  // and the library keep the house's Lora: they are not the writer's words.
+  // and the library keep the house's Lora: they are not the writer's words. A
+  // title and a heading are in the app's sans, as every title is (N13 of the
+  // update notes): the choice is for the words.
   const font = page.style?.font === "sans" ? "font-sans" : "font-serif";
   const align = page.style?.align === "center" ? "text-center" : "text-start";
 
   const cover = coverById(page.cover);
+  const large = useLargeLetters();
   const hasProps = !!page.notebook || (page.tags?.length ?? 0) > 0;
   return (
     <div className="mt-5">
-      {/* Plus: the page's cover, at the page's head, rounded as the app's
-          cards are and credited under it (lib/journal/covers.ts). The
-          pictures are icons, whose faces stand high in the frame, so the cut
-          is taken from there. Until build 95 it was a flat strip from edge to
-          edge of the sheet, 160px, cut through the middle of the icon. */}
-      {cover && !onPage ? (
-        <figure data-page-cover="" className="mb-4">
-          {/* eslint-disable-next-line @next/next/no-img-element -- a file the apps carry; the export has no image server */}
-          <img src={cover.src} alt={cover.alt} className="block h-44 w-full rounded-[18px] object-cover object-[50%_22%]" />
-          <figcaption className="mt-1.5 px-1 font-sans text-detail text-paper/70">{cover.credit}</figcaption>
-        </figure>
-      ) : null}
-      <label className="block">
-        <span className="sr-only">{t("journal.page.title")}</span>
-        <input dir="auto"
-          type="text"
-          value={page.title}
-          maxLength={TITLE_MAX}
-          enterKeyHint="next"
-          data-journal-title=""
-          onChange={(e) => editor.setTitle(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key !== "Enter") return;
-            e.preventDefault();
-            document.querySelector<HTMLTextAreaElement>('[data-journal-composer] [data-page-text] textarea')?.focus();
-          }}
-          placeholder={t("journal.page.title")}
-          className={cn("block h-12 w-full bg-transparent text-title font-semibold leading-[1.25] text-paper placeholder:text-paper/55 focus:outline-none", font, align)}
-        />
-      </label>
+      {/* The page's head. Its cover stands whole beside the title, as today's
+          saint does beside the journal's own name: an icon is a standing
+          picture of some 315 pixels across, and as a band from edge to edge
+          it was blown up four times and its face cut in half. In large
+          letters they stand one under the other. */}
+      <div data-page-head="" className={cn("grid", cover && (large ? "gap-y-3" : "grid-cols-[minmax(0,1fr)_auto] grid-rows-[1fr_auto] gap-x-4"))}>
+        <div className="min-w-0">
+          <TitleField title={page.title} look={align} onTitle={editor.setTitle} />
 
-      {/* Plus: the page's notebook and tags, one quiet line under the title
-          once the page has them; a tap opens them at the sheet's foot. With
-          none, nothing stands here. Until 2026-11-11 "Add to a notebook" stood
-          under every title, touching it: a door to Plus in the first place a
-          thumb goes, which a reader without Plus met when they meant Title
-          (build 93 note 8). The door is in More now, with Plus's other
-          choices (PageToolbar). */}
-      {hasProps ? (
-        <button
-          type="button"
-          data-page-props=""
-          onPointerDown={(e) => e.preventDefault()}
-          onClick={() => {
-            if (locked) upgrade.open("journal");
-            else if (onProps) onProps();
-            else editor.setPanel(editor.panel === "props" ? null : "props");
-          }}
-          className="tap-press flex min-h-11 w-full min-w-0 items-center gap-2 text-start font-sans text-caption text-paper/70 hover:text-paper"
-        >
-          <ClosedBook size={16} className="shrink-0" />
-          <span className="min-w-0 truncate">{[page.notebook, ...(page.tags ?? []).map((tag) => `#${tag}`)].filter(Boolean).join(" · ")}</span>
-          {locked ? <PlusMark className="ms-auto shrink-0" /> : null}
-        </button>
-      ) : null}
+          {/* Plus: the page's notebook and tags, one quiet line under the title
+              once the page has them; a tap opens them at the sheet's foot. With
+              none, nothing stands here. Until 2026-11-11 "Add to a notebook" stood
+              under every title, touching it: a door to Plus in the first place a
+              thumb goes, which a reader without Plus met when they meant Title
+              (build 93 note 8). The door is in More now, with Plus's other
+              choices (PageToolbar). */}
+          {hasProps ? (
+            <button
+              type="button"
+              data-page-props=""
+              onPointerDown={(e) => e.preventDefault()}
+              onClick={() => {
+                if (locked) upgrade.open("journal");
+                else if (onProps) onProps();
+                else editor.setPanel(editor.panel === "props" ? null : "props");
+              }}
+              className="ui-line tap-press flex min-h-11 w-full min-w-0 items-center gap-2 text-start"
+            >
+              <ClosedBook size={18} className="shrink-0" />
+              <span className="min-w-0">{[page.notebook, ...(page.tags ?? []).map((tag) => `#${tag}`)].filter(Boolean).join(" · ")}</span>
+              {locked ? <PlusMark className="ms-auto shrink-0" /> : null}
+            </button>
+          ) : null}
+        </div>
+        {cover ? (
+          <>
+            <PageCover cover={cover} carried={onPage} className={large ? undefined : "row-span-2"} />
+            <p dir="auto" data-page-credit="" className="ui-caption min-w-0 self-end">
+              {cover.credit}
+            </p>
+          </>
+        ) : null}
+      </div>
 
-      <div className="mt-2 space-y-4">
+      <div className={cn("space-y-4", cover ? "mt-4" : "mt-2")}>
         {page.blocks.map((b, i) => {
           const last = i === page.blocks.length - 1;
           if (b.type === "text") {
@@ -183,6 +178,7 @@ export function PageBlocks({
                 block={b}
                 look={cn(font, align)}
                 tall={last}
+                short={short}
                 // The place to write always says so. Until 2026-11-11 it said so
                 // only on a page with nothing else: once a card was laid, the
                 // words after it were an empty field with no word in it.
@@ -200,7 +196,7 @@ export function PageBlocks({
               <LibraryCard key={`${i}-library`} index={i} block={b} onRemove={() => editor.remove(i)} />
             );
           if (b.type === "heading")
-            return <HeadingBlock key={`${i}-heading`} index={i} text={b.text} look={cn(font, align)} onText={(text) => editor.setBlock(i, { text })} onRemove={() => editor.remove(i)} />;
+            return <HeadingBlock key={`${i}-heading`} index={i} text={b.text} look={align} onText={(text) => editor.setBlock(i, { text })} onRemove={() => editor.remove(i)} />;
           if (b.type === "check") return <CheckBlock key={`${i}-check`} index={i} items={b.items} onItems={(items) => (items.length ? editor.setBlock(i, { items }) : editor.remove(i))} />;
           if (b.type === "divider") return <DividerBlock key={`${i}-divider`} index={i} style={b.style} onStyle={(style) => editor.setBlock(i, { style })} onRemove={() => editor.remove(i)} />;
           if (b.type === "callout")
@@ -222,12 +218,71 @@ export function PageBlocks({
   );
 }
 
+/**
+ * A field as tall as its words: as they are written, and when its own width
+ * changes (the phone turned on its side, a cover laid beside the title). Its
+ * foot is cut off otherwise, since the field itself never scrolls.
+ */
+function useWholeField(words: string, ...also: unknown[]) {
+  const area = useRef<HTMLTextAreaElement | null>(null);
+  const fit = () => {
+    const el = area.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the field is measured when what it holds changes
+  useLayoutEffect(fit, [words, ...also]);
+  useEffect(() => {
+    const el = area.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    let width = el.clientWidth;
+    const seen = new ResizeObserver(() => {
+      if (el.clientWidth === width) return;
+      width = el.clientWidth;
+      fit();
+    });
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, []);
+  return area;
+}
+
+/** The page's title: one line of words, which may take two or three on the screen. Return goes on to the words. */
+function TitleField({ title, look, onTitle }: { title: string; look: string; onTitle: (title: string) => void }) {
+  const { t } = useTranslate();
+  const area = useWholeField(title);
+  return (
+    <label className="block">
+      <span className="sr-only">{t("journal.page.title")}</span>
+      <textarea
+        dir="auto"
+        ref={area}
+        rows={1}
+        value={title}
+        maxLength={TITLE_MAX}
+        enterKeyHint="next"
+        data-journal-title=""
+        onChange={(e) => onTitle(e.target.value.replace(/\s*[\r\n]+\s*/g, " "))}
+        onKeyDown={(e) => {
+          if (e.key !== "Enter") return;
+          e.preventDefault();
+          document.querySelector<HTMLTextAreaElement>("[data-journal-composer] [data-page-text] textarea")?.focus();
+        }}
+        placeholder={t("journal.page.title")}
+        className={cn("block min-h-12 w-full resize-none overflow-hidden break-words bg-transparent py-1.5 font-sans text-title font-semibold leading-[1.25] text-ink placeholder:text-quiet focus:outline-none", look)}
+      />
+    </label>
+  );
+}
+
 /** The writer's words. In a colour, the wash lies behind them line by line, as a verse's does. */
 function TextBlock({
   index,
   block,
   look,
   tall,
+  short,
   placeholder,
   onText,
   onCursor,
@@ -237,19 +292,15 @@ function TextBlock({
   /** The page's style: its font and where its words stand. */
   look: string;
   tall: boolean;
+  /** The last field, with something standing under it: a few lines high, and not a third of the screen. */
+  short: boolean;
   placeholder?: string;
   onText: (text: string) => void;
   onCursor: (start: number, end: number) => void;
 }) {
   const { t } = useTranslate();
-  const area = useRef<HTMLTextAreaElement | null>(null);
-  useLayoutEffect(() => {
-    const el = area.current;
-    if (!el) return;
-    el.style.height = "auto";
-    el.style.height = `${el.scrollHeight}px`;
-    // A field that was the last, and tall, is no longer once a card goes after it.
-  }, [block.text, tall]);
+  // A field that was the last, and tall, is no longer once a card goes after it.
+  const area = useWholeField(block.text, tall, short);
   const note = (e: { currentTarget: HTMLTextAreaElement }) => onCursor(e.currentTarget.selectionStart, e.currentTarget.selectionEnd);
   const words = cn("block w-full whitespace-pre-wrap break-words text-body leading-[1.7]", look);
 
@@ -275,7 +326,7 @@ function TextBlock({
         <textarea dir="auto"
           ref={area}
           value={block.text}
-          rows={tall ? 6 : 1}
+          rows={tall ? (short ? 2 : 6) : 1}
           onChange={(e) => {
             onText(e.target.value);
             note(e);
@@ -286,7 +337,7 @@ function TextBlock({
           onKeyUp={note}
           placeholder={placeholder}
           // A line to write on is a target too: 44px at the least (touchTargets.test.ts).
-          className={cn(words, "resize-none overflow-hidden bg-transparent text-paper placeholder:text-paper/55 focus:outline-none", tall ? "min-h-[30vh]" : "min-h-11")}
+          className={cn(words, "resize-none overflow-hidden bg-transparent text-ink placeholder:text-quiet focus:outline-none", tall ? (short ? "min-h-20" : "min-h-[30vh]") : "min-h-11")}
         />
       </label>
     </div>
@@ -313,8 +364,8 @@ const BLOCK_INSET = "ps-[23px]";
  * the app's library is raised, and opens where it is from; what the writer
  * types is the page itself. So Scripture and a Father's words are cards, each
  * its own (Scripture's place at its head, a Father's source at his words'
- * foot, as an epigraph's is), and a quote of one's own stays on the page in
- * italics. None stands beside a rule (CLAUDE.md, "No side stripes"). Until
+ * foot, as an epigraph's is), and a quote of one's own stays on the page.
+ * None stands beside a rule (CLAUDE.md, "No side stripes"). Until
  * then all three were small grey lines of 13px over or under plain words,
  * told apart only by a 15px glyph.
  */
@@ -330,12 +381,12 @@ function VerseCard({ index, block, label, noticed, onRemove }: { index: number; 
       // into view and its edge lit for a moment (usePage, show).
       className={cn(
         "ui-card relative pt-2 outline outline-1 -outline-offset-1 motion-safe:transition-[outline-color] motion-safe:duration-500",
-        noticed ? "outline-paper/60" : "outline-transparent",
+        noticed ? "outline-quiet" : "outline-transparent",
       )}
     >
       <figcaption className="pe-9">
-        <Link href={`/bible/${block.book}/${block.chapter}#v${block.from}`} data-page-verse-place="" className="inline-flex min-h-11 min-w-0 items-center gap-2 font-heading text-body font-semibold leading-tight text-paper">
-          <Book size={16} aria-hidden className="shrink-0 text-paper/70" />
+        <Link href={`/bible/${block.book}/${block.chapter}#v${block.from}`} data-page-verse-place="" className="inline-flex min-h-11 min-w-0 items-center gap-2 font-sans text-body font-semibold leading-tight text-ink">
+          <Book size={18} aria-hidden className="shrink-0 text-quiet" />
           <span className="min-w-0">{label}</span>
         </Link>
       </figcaption>
@@ -358,22 +409,22 @@ function VerseCardWords({ block, verses }: { block: VerseCardBlock; verses: numb
   if (states.every((s) => s.words.status === "missing")) {
     return (
       <span className="block">
-        <Link href={`/bible/${block.book}/${block.chapter}#v${block.from}`} className="-mt-1.5 inline-flex min-h-11 items-center font-sans text-detail text-paper/70 underline underline-offset-4 hover:text-paper">
+        <Link href={`/bible/${block.book}/${block.chapter}#v${block.from}`} className="ui-line -mt-1.5 inline-flex min-h-11 items-center underline underline-offset-4">
           {t("saved.openToRead")}
         </Link>
       </span>
     );
   }
   return (
-    <blockquote dir="auto" className="font-serif text-body leading-[1.7] text-paper/90">
+    <blockquote dir="auto" className="font-serif text-body leading-[1.7] text-ink">
       {states.map(({ v, words }) =>
         words.text ? (
           <span key={v}>
-            {verses.length > 1 ? <sup className="me-1 font-sans text-[11px] font-semibold text-paper/70">{v}</sup> : null}
+            {verses.length > 1 ? <sup className="me-1 font-sans text-[11px] font-semibold text-quiet">{v}</sup> : null}
             {`${words.text} `}
           </span>
         ) : words.status === "loading" ? (
-          <span key={v} aria-hidden className="me-1 inline-block h-3.5 w-40 rounded bg-paper/10 align-middle" />
+          <span key={v} aria-hidden className="me-1 inline-block h-3.5 w-40 rounded bg-fill align-middle" />
         ) : null,
       )}
     </blockquote>
@@ -391,18 +442,18 @@ function LibraryCard({ index, block, onRemove }: { index: number; block: Extract
   const { t } = useTranslate();
   return (
     <figure data-page-block={index} data-page-library="" className="ui-card relative pb-2">
-      <blockquote dir="auto" className="whitespace-pre-line pe-8 font-serif text-body leading-[1.7] text-paper/90">
+      <blockquote dir="auto" className="whitespace-pre-line pe-8 font-serif text-body leading-[1.7] text-ink">
         {block.text}
       </blockquote>
       <figcaption className="mt-1">
-        <Link href={block.href} data-page-library-source="" className="inline-flex min-h-11 min-w-0 items-center gap-2 font-sans text-caption font-semibold text-paper/80 hover:text-paper">
-          <Quill size={15} aria-hidden className="shrink-0 text-paper/70" />
+        <Link href={block.href} data-page-library-source="" className="inline-flex min-h-11 min-w-0 items-center gap-2 font-sans text-ui font-semibold text-ink">
+          <Quill size={15} aria-hidden className="shrink-0 text-quiet" />
           <span dir="auto" className="min-w-0">
             {block.cite || t("journal.page.fromLibrary")}
           </span>
         </Link>
         {/* Under a source's name, what kind of quote this is, where the name begins. */}
-        {block.cite ? <p className={cn("-mt-2 pb-2 font-sans text-caption text-paper/70", BLOCK_INSET)}>{t("journal.page.fromLibrary")}</p> : null}
+        {block.cite ? <p className={cn("ui-caption -mt-2 pb-2", BLOCK_INSET)}>{t("journal.page.fromLibrary")}</p> : null}
       </figcaption>
       <RemoveButton onClick={onRemove} label={t("common.remove")} />
     </figure>
@@ -443,12 +494,12 @@ function QuoteCard({
           rows={1}
           onChange={(e) => onText(e.target.value)}
           placeholder={t("journal.page.quotePlaceholder")}
-          className={cn("block min-h-11 w-full resize-none overflow-hidden bg-transparent font-serif text-body italic leading-[1.7] text-paper placeholder:text-paper/55 focus:outline-none", BLOCK_INSET)}
+          className={cn("block min-h-11 w-full resize-none overflow-hidden bg-transparent font-serif text-body leading-[1.7] text-ink placeholder:text-quiet focus:outline-none", BLOCK_INSET)}
         />
       </label>
       {/* Who said it, behind the speech mark: the writer's own word for it, typed here. */}
       <label className="-mt-1 flex items-center gap-2">
-        <ChatBubble size={15} aria-hidden className="shrink-0 text-paper/55" />
+        <ChatBubble size={15} aria-hidden className="shrink-0 text-quiet" />
         <span className="sr-only">{t("journal.page.quoteBy")}</span>
         <input dir="auto"
           type="text"
@@ -456,7 +507,7 @@ function QuoteCard({
           maxLength={BY_MAX}
           onChange={(e) => onBy(e.target.value)}
           placeholder={t("journal.page.quoteBy")}
-          className="block h-11 min-w-0 flex-1 bg-transparent font-sans text-body text-paper/85 placeholder:text-paper/55 focus:outline-none"
+          className="block h-11 min-w-0 flex-1 bg-transparent font-sans text-body text-ink placeholder:text-quiet focus:outline-none"
         />
       </label>
       <RemoveButton high onClick={onRemove} label={t("common.remove")} />
@@ -466,7 +517,7 @@ function QuoteCard({
 
 // ── Plus's blocks (step 2) ───────────────────────────────────────────────
 
-/** A heading inside the page, in Lora. */
+/** A heading inside the page. */
 function HeadingBlock({ index, text, look, onText, onRemove }: { index: number; text: string; look: string; onText: (text: string) => void; onRemove: () => void }) {
   const { t } = useTranslate();
   return (
@@ -480,7 +531,7 @@ function HeadingBlock({ index, text, look, onText, onRemove }: { index: number; 
           data-page-heading=""
           onChange={(e) => onText(e.target.value)}
           placeholder={t("journal.page.headingPlaceholder")}
-          className={cn("block min-h-11 w-full bg-transparent text-title-sm font-semibold leading-[1.3] text-paper placeholder:text-paper/55 focus:outline-none", look)}
+          className={cn("block min-h-11 w-full bg-transparent font-sans text-title-sm font-semibold leading-[1.3] text-ink placeholder:text-quiet focus:outline-none", look)}
         />
       </label>
       <RemoveButton onClick={onRemove} label={t("common.remove")} />
@@ -523,7 +574,7 @@ function CheckBlock({ index, items, onItems }: { index: number; items: CheckItem
               aria-hidden
               className={cn(
                 "grid h-[22px] w-[22px] place-items-center rounded-md border motion-safe:transition-colors",
-                item.done ? "border-accent bg-accent text-on" : "border-paper/45 text-transparent",
+                item.done ? "border-accent bg-accent text-on" : "border-quiet text-transparent",
               )}
             >
               <Check size={15} strokeWidth={2.6} />
@@ -551,8 +602,8 @@ function CheckBlock({ index, items, onItems }: { index: number; items: CheckItem
               }}
               placeholder={t("journal.page.itemPlaceholder")}
               className={cn(
-                "block h-11 w-full bg-transparent font-serif text-body leading-[1.5] placeholder:text-paper/55 focus:outline-none",
-                item.done ? "text-paper/70 line-through decoration-paper/45" : "text-paper",
+                "block h-11 w-full bg-transparent font-serif text-body leading-[1.5] placeholder:text-quiet focus:outline-none",
+                item.done ? "text-quiet line-through" : "text-ink",
               )}
             />
           </label>
@@ -570,11 +621,11 @@ function DividerBlock({ index, style, onStyle, onRemove }: { index: number; styl
     <div data-page-block={index} data-page-divider={style} className="relative flex items-center pe-12">
       <button type="button" onClick={() => onStyle(next)} aria-label={t("journal.page.dividerChange")} className="tap-press grid h-11 min-w-0 flex-1 place-items-center">
         {style === "line" ? (
-          <span aria-hidden className="block h-px w-full bg-paper/25" />
+          <span aria-hidden className="block h-px w-full bg-line" />
         ) : style === "dots" ? (
           <span aria-hidden className="flex gap-3">
             {[0, 1, 2].map((d) => (
-              <span key={d} className="block size-1 rounded-full bg-paper/60" />
+              <span key={d} className="block size-1 rounded-full bg-quiet" />
             ))}
           </span>
         ) : (
@@ -621,7 +672,7 @@ function CalloutBlock({
   const next = CALLOUT_ICONS[(CALLOUT_ICONS.indexOf(icon) + 1) % CALLOUT_ICONS.length];
   return (
     <div data-page-block={index} data-page-callout={icon} className="ui-card relative flex items-start gap-1 py-1.5 pe-12 ps-1.5">
-      <button type="button" onClick={() => onIcon(next)} aria-label={t("journal.page.calloutIcon")} className="tap-press grid h-11 w-11 shrink-0 place-items-center text-paper/85">
+      <button type="button" onClick={() => onIcon(next)} aria-label={t("journal.page.calloutIcon")} className="tap-press grid h-11 w-11 shrink-0 place-items-center text-ink">
         {CALLOUT_ICON[icon]({ size: 20 })}
       </button>
       <label className="min-w-0 flex-1 py-1.5">
@@ -632,7 +683,7 @@ function CalloutBlock({
           rows={1}
           onChange={(e) => onText(e.target.value)}
           placeholder={t("journal.page.calloutPlaceholder")}
-          className="block min-h-11 w-full resize-none overflow-hidden bg-transparent font-serif text-body leading-[1.65] text-paper placeholder:text-paper/55 focus:outline-none"
+          className="block min-h-11 w-full resize-none overflow-hidden bg-transparent font-serif text-body leading-[1.65] text-ink placeholder:text-quiet focus:outline-none"
         />
       </label>
       <RemoveButton onClick={onRemove} label={t("common.remove")} />
@@ -647,7 +698,7 @@ function RemoveButton({ onClick, label, high = false }: { onClick: () => void; l
       type="button"
       onClick={onClick}
       aria-label={label}
-      className={cn("tap-press absolute end-0.5 top-0.5 inline-flex h-11 w-11 items-center justify-center rounded-full text-paper/70 hover:text-paper", high && "-mt-2.5")}
+      className={cn("tap-press absolute end-0.5 top-0.5 inline-flex h-11 w-11 items-center justify-center rounded-full text-quiet", high && "-mt-2.5")}
     >
       <Close size={16} />
     </button>
@@ -685,7 +736,7 @@ export function PageToolbar({ editor, notebooks = [] }: { editor: PageEditor; no
   const verseLabel = useVerseCardLabel();
 
   return (
-    <div data-page-toolbar="" className="border-t border-paper/10 bg-night">
+    <div data-page-toolbar="" className="border-t border-line bg-page">
       {panel === "verse" ? (
         <VerseFinder
           onPick={(b) => {
@@ -746,7 +797,7 @@ export function PageToolbar({ editor, notebooks = [] }: { editor: PageEditor; no
         // Nothing written to mark yet. The tool is lit all the same, and says
         // so where its colours would open; until 2026-11-11 it went dim with no
         // word of why. Once there are words the colours take this line's place.
-        <p data-page-highlight-none="" aria-live="polite" className="flex min-h-11 items-center px-5 pt-1 font-sans text-caption font-semibold text-paper/85">
+        <p data-page-highlight-none="" aria-live="polite" className="ui-line flex min-h-11 items-center px-5 pt-1">
           {t("journal.page.highlightNone")}
         </p>
       ) : null}
@@ -853,8 +904,8 @@ function PropsPanel({ editor, notebooks, onDone }: { editor: PageEditor; noteboo
   return (
     <div data-page-props-panel="" className="max-h-[45vh] overflow-y-auto px-3 pt-2">
       <div className="flex items-center justify-between gap-3">
-        <p className="font-sans text-caption font-semibold text-paper/70">{t("journal.page.notebook")}</p>
-        <button type="button" onClick={onDone} className="tap-press inline-flex h-11 shrink-0 items-center rounded-pill px-3 font-sans text-detail font-semibold text-paper/85">
+        <p className="ui-line font-semibold">{t("journal.page.notebook")}</p>
+        <button type="button" onClick={onDone} className="tap-press inline-flex h-11 shrink-0 items-center rounded-pill px-3 font-sans text-ui font-semibold text-ink">
           {t("common.done")}
         </button>
       </div>
@@ -894,7 +945,7 @@ function PropsPanel({ editor, notebooks, onDone }: { editor: PageEditor; noteboo
         </div>
       ) : null}
 
-      <p className="mt-4 font-sans text-caption font-semibold text-paper/70">{t("journal.page.tags")}</p>
+      <p className="ui-line mt-4 font-semibold">{t("journal.page.tags")}</p>
       {tags.length > 0 ? (
         <div className="mt-1 flex flex-wrap gap-2">
           {tags.map((x) => (
@@ -941,11 +992,11 @@ function PropsPanel({ editor, notebooks, onDone }: { editor: PageEditor; noteboo
 function CoverPanel({ editor, onDone }: { editor: PageEditor; onDone: () => void }) {
   const { t } = useTranslate();
   const current = editor.page.cover;
-  const quiet = "tap-press inline-flex h-11 shrink-0 items-center rounded-pill px-3 font-sans text-detail font-semibold text-paper/85";
+  const quiet = "tap-press inline-flex h-11 shrink-0 items-center rounded-pill px-3 font-sans text-ui font-semibold text-ink";
   return (
     <div data-page-cover-choices="" className="px-3 pt-2">
       <div className="flex items-center gap-1">
-        <p className="min-w-0 flex-1 font-sans text-caption font-semibold text-paper/70">{t("journal.page.cover")}</p>
+        <p className="ui-line min-w-0 flex-1 font-semibold">{t("journal.page.cover")}</p>
         {current ? (
           <button type="button" onClick={() => editor.setCover(undefined)} className={quiet}>
             {t("journal.page.noCover")}
@@ -964,7 +1015,7 @@ function CoverPanel({ editor, onDone }: { editor: PageEditor; onDone: () => void
             aria-checked={current === c.id}
             aria-label={c.alt}
             onClick={() => editor.setCover(c.id)}
-            className={cn("tap-press h-[112px] w-[88px] shrink-0 snap-start overflow-hidden rounded-[14px] border-2", current === c.id ? "border-paper" : "border-transparent")}
+            className={cn("tap-press h-[112px] w-[88px] shrink-0 snap-start overflow-hidden rounded-[14px] border-2", current === c.id ? "border-ink" : "border-transparent")}
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- a file the apps carry */}
             <img src={c.src} alt="" loading="lazy" className="h-full w-full object-cover object-[50%_22%]" />
@@ -982,8 +1033,8 @@ function StyleRows({ editor }: { editor: PageEditor }) {
   const align = editor.page.style?.align ?? "start";
   return (
     <div data-page-style="" className="mt-4 grid grid-cols-2 gap-x-3 gap-y-1 pb-2">
-      <p className="font-sans text-caption font-semibold text-paper/70">{t("bible.fontLabel")}</p>
-      <p className="font-sans text-caption font-semibold text-paper/70">{t("picture.align")}</p>
+      <p className="ui-line font-semibold">{t("bible.fontLabel")}</p>
+      <p className="ui-line font-semibold">{t("picture.align")}</p>
       <div role="radiogroup" aria-label={t("bible.fontLabel")} className="ui-choice">
         <button type="button" role="radio" aria-checked={font === "serif"} onClick={() => editor.setStyle({ font: "serif" })} className="font-serif">
           {t("bible.fontSerif")}
@@ -1038,7 +1089,7 @@ function Tool({ icon, label, pressed, onClick }: { icon: ReactNode; label: strin
       onPointerDown={(e) => e.preventDefault()}
       className={cn(
         "tap-press flex h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 font-sans text-detail font-semibold leading-none motion-safe:transition-colors",
-        pressed ? "bg-accent text-on" : "text-paper/85 hover:bg-paper/[0.06] hover:text-paper",
+        pressed ? "bg-accent text-on" : "text-ink hover:bg-fill",
       )}
     >
       {icon}
@@ -1090,10 +1141,10 @@ export function VerseFinder({ onPick, bare = false }: { onPick: (block: PageBloc
                 type="button"
                 onPointerDown={(e) => e.preventDefault()}
                 onClick={() => onPick(b)}
-                className="tap-press flex min-h-11 w-full items-center gap-3 rounded-xl px-2 text-start font-sans text-ui text-paper hover:bg-paper/[0.06]"
+                className="ui-row"
               >
-                <Book size={18} className="shrink-0 text-paper/70" />
-                {label(b)}
+                <Book size={20} />
+                <span className="ui-words">{label(b)}</span>
               </button>
             </li>
           ))}
@@ -1108,7 +1159,7 @@ export function VerseFinder({ onPick, bare = false }: { onPick: (block: PageBloc
 /**
  * A quote from Purify's library on the writing page (1.9, Fable round 3): on
  * the page's own ground, with no card round it. The words as the page they
- * are from has them, in italics and never edited here; under them the name
+ * are from has them, never edited here; under them the name
  * they are cited by, behind the library's quill; then the small line only
  * these wear, with Open back to their page. Set in from the margin as
  * everything brought onto the page is (BLOCK_INSET): an indent, never a rule.
@@ -1121,25 +1172,25 @@ function PageLibraryQuote({ index, block, onRemove }: { index: number; block: Ex
         dir="auto"
         data-mock-allow="emdash"
         data-mock-why="the source's own words, as its edition prints them"
-        className={cn("whitespace-pre-line font-serif text-body italic leading-[1.7] text-paper/90", BLOCK_INSET)}
+        className={cn("whitespace-pre-line font-serif text-body leading-[1.7] text-ink", BLOCK_INSET)}
       >
         {block.text}
       </blockquote>
       <figcaption className="mt-2">
         {block.cite ? (
-          <p className="flex min-w-0 items-start gap-2 font-sans text-detail font-semibold leading-[1.4] text-paper/85">
-            <Quill size={15} aria-hidden className="mt-[2px] shrink-0 text-paper/70" />
+          <p className="flex min-w-0 items-start gap-2 font-sans text-ui font-semibold leading-[1.4] text-ink">
+            <Quill size={15} aria-hidden className="mt-[3px] shrink-0 text-quiet" />
             <span dir="auto" data-page-library-cite="" className="min-w-0">
               {block.cite}
             </span>
           </p>
         ) : null}
-        <p className={cn("flex min-w-0 items-center gap-3 font-sans text-caption text-paper/60", BLOCK_INSET)}>
+        <p className={cn("ui-caption flex min-w-0 items-center gap-3", BLOCK_INSET)}>
           <span className="min-w-0">{t("journal.page.fromLibrary")}</span>
           <Link
             href={block.href}
             data-page-library-source=""
-            className="ms-auto inline-flex min-h-11 shrink-0 items-center px-3 font-semibold text-paper/75 underline underline-offset-4 hover:text-paper"
+            className="ms-auto inline-flex min-h-11 shrink-0 items-center px-3 font-semibold text-ink"
           >
             {t("journal.composer.open")}
           </Link>

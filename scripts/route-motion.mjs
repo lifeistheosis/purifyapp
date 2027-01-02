@@ -31,6 +31,8 @@
 //             second switch (lib/florilegium/gatheringNow.ts); a gathering
 //             kept from a starter carries the starter's picture from its row
 //             to the head of its page, and back
+//   a page of the journal, whose cover travels from its row to the page it
+//             is written on, and back, the page whole as it comes
 //   a question's card carries its subject's icon to the head of its own page
 //             and back; an error's row its scroll; the Creed's row its book
 //             (components/theology/LeafPage.tsx)
@@ -560,9 +562,13 @@ export async function checkRouteMotion({ film = null, scale = 1, tell = null } =
       verse: l.verse,
     })),
   });
+  // And a page of the journal with a cover the apps carry (components/journal/DayLeaf.tsx).
+  const PAGE = "00000000-0000-4000-8000-000000000001";
+  const written = new Date(Date.now() - 26 * 60 * 60 * 1000).toISOString();
+  const journal = [{ id: PAGE, kind: "reflection", body: "# A page of the walk\n\n[[cover john-chrysostom.v2.jpg]]\n\nSome words, kept the day before.", createdAt: written, updatedAt: written }];
   // The walking phone: a page not known to be either app, for whom the
   // gate's export locks nothing. A reader with all of Plus's parts.
-  const { browser, ctx, page: first } = await openPhone({ scale, set: { "purify:florilegia": JSON.stringify(mine) } });
+  const { browser, ctx, page: first } = await openPhone({ scale, set: { "purify:florilegia": JSON.stringify(mine), "purify:journal": JSON.stringify(journal) } });
   await ctx.addInitScript(watchTransitions);
   // The books' covers are pictures the apps ask the website for and never
   // carry (lib/readAloud/covers.ts; a council's document is a window onto
@@ -1111,6 +1117,29 @@ export async function checkRouteMotion({ film = null, scale = 1, tell = null } =
         r = await walk(page, "kept-back", () => page.locator(chevron).first().click(), { film });
         note(coming, judge(r, { old: "route-sink", fresh: "route-arrive", to: "/florilegium", carried: true }), `${r.from} to ${r.to}`);
         if (film) await sheet(ctx, film, "kept-back", r.stills);
+      },
+    );
+
+    // The journal (made new for 2.1): a page's cover travels from its row to
+    // the page it is written on, and back, and the page comes with its words
+    // on it. It once came up blank: in the first frame the window's address
+    // is still the page being left (components/journal/JournalWritePage.tsx).
+    await walkOn(
+      ["a page of the journal: its cover travelling from its row to the page it is written on", "a page of the journal: back, the cover back in its row"],
+      async ([going, coming], page) => {
+        await at(page, "/journal/", 1200);
+        const row = `a[data-journal-entry][href*="${PAGE}"]`;
+        await page.locator(row).first().scrollIntoViewIfNeeded();
+        await sleep(page, 400);
+        r = await walk(page, "journal-page", () => page.locator(row).first().click(), { film });
+        const opened = judge(r, { old: "route-leave", fresh: "route-settle", to: "/journal/write", carried: true });
+        const says = await page.evaluate(() => [...document.querySelectorAll("[data-journal-write] textarea")].map((x) => x.value).join("|"));
+        if (!says.includes("A page of the walk") || !says.includes("kept the day before")) opened.push(`the page opened without its words: it says "${says}"`);
+        note(going, opened, `${r.from} to ${r.to}`);
+        if (film) await sheet(ctx, film, "journal-page", r.stills);
+        r = await walk(page, "journal-page-back", () => page.locator("[data-journal-back]:visible").first().click(), { film });
+        note(coming, judge(r, { old: "route-sink", fresh: "route-arrive", to: "/journal", carried: true }), `${r.from} to ${r.to}`);
+        if (film) await sheet(ctx, film, "journal-page-back", r.stills);
       },
     );
 
