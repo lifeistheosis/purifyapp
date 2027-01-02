@@ -23,8 +23,8 @@ describe("the badges still to earn", () => {
 
   it("draws them quiet, and says what earns each and that it is not yet earned", () => {
     expect(medals).toContain('lit={on && !notYet(b.id)} className={notYet(b.id) ? "opacity-40" : undefined}');
-    expect(medals).toContain('notYet(b.id) ? "text-paper/60" : "text-paper/90"');
-    expect(medals).toContain('{notYet(b.id) ? <span className="mt-0.5 block font-sans text-caption text-paper/60">{t("profile.badgeToEarn")}</span> : null}');
+    expect(medals).toContain('!notYet(b.id) && "text-ink"');
+    expect(medals).toContain('{notYet(b.id) ? <span className="ui-caption mt-2 block">{t("profile.badgeToEarn")}</span> : null}');
     const en = JSON.parse(read("lib/i18n/messages/en.json")) as Record<string, string>;
     expect(en["profile.badgeToEarn"]).toBe("Not yet earned");
     expect(en["profile.badgeAbout.streak_7"]).toMatch(/seven days in a row/);

@@ -1,0 +1,528 @@
+/* A Community profile (N41, N47; docs/plans/update-notes/community/profiles/README.md): the band of cloth at its top, the
+   hem that closes it, the face in its round on the hem, and the words under it. On the look's eleven colors, or on the
+   eleven of the reader's own theme (lib/profile/look.ts), which stand on the card itself.
+   What moves plays once and then rests as it is drawn here: every rule below is the resting state, and each movement only
+   says where it came from. So with motion off there is nothing to take away but the coming, and a phone that shows a
+   profile at rest draws nothing. Only place and opacity move. */
+@layer theme, base, components, utilities;
+
+@layer components {
+ .pf-ground {
+  --pf-ground: var(--page);
+  /* The space at each side: the head, and what is under it, keep one edge. */
+  --side: calc(var(--spacing) * 5);
+  /* What goes on under a sheet pulled past its top (app/globals.css, data-sheet-grounded). */
+  --sheet-ground: var(--pf-ground);
+  background-color: var(--pf-ground);
+  color: var(--ink);
+  transition: background-color var(--duration-fast) var(--ease-house);
+ }
+ /* A small card of it, lying on a page: the look's card. In a theme it is the theme's own page. */
+ .pf-ground[data-lies]:not(.theme-island) {
+  --pf-ground: var(--card);
+ }
+
+ .pf-head {
+  --m: 124px;
+  position: relative;
+ }
+ .pf-head[data-size="card"] {
+  --m: 112px;
+ }
+ .pf-head[data-size="small"] {
+  --m: 76px;
+  --side: calc(var(--spacing) * 4);
+ }
+
+ /* The band: a picture is cut three to one, and is seen whole. */
+ .pf-band {
+  position: relative;
+  overflow: hidden;
+  pointer-events: none;
+ }
+ .pf-cloth {
+  position: relative;
+  aspect-ratio: 3 / 1;
+  width: 100%;
+  min-height: 128px;
+  max-height: 200px;
+  overflow: hidden;
+  background: var(--fill);
+ }
+ .pf-head[data-size="small"] .pf-cloth {
+  min-height: 84px;
+  max-height: 100px;
+ }
+ /* A swatch: the cloth at its own size, whatever its box. */
+ .pf-band[data-fill] {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+ }
+ .pf-band[data-fill] .pf-cloth {
+  flex: 1;
+  aspect-ratio: auto;
+  min-height: 0;
+  max-height: none;
+ }
+ /* The cloth hangs from its hem: a row of it is always whole there, however high the band. */
+ .pf-weave {
+  background-position: 50% 100%;
+ }
+ .pf-hem {
+  background-position: 50% 0;
+ }
+ .pf-weave {
+  position: absolute;
+  inset: 0;
+ }
+ .pf-hem {
+  position: relative;
+  height: 18px;
+ }
+ /* With no color chosen the cloth is the card's own, its threads light on a dark look and dark on a light one. */
+ .pf-hem[data-plain] {
+  background-color: var(--card);
+ }
+ .pf-band [data-plain] {
+  background-image: var(--w-light);
+ }
+ html[data-reading-mode="parchment"] .pf-band:not(.theme-island *) [data-plain] {
+  background-image: var(--w-shade);
+ }
+ .pf-picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+ }
+
+ /* The face in its round, half on the cloth. Framed, it stands on the cloth's deep, and gives the frame its room. */
+ .pf-row {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-top: calc(var(--m) / -2 - 9px);
+  padding-inline: var(--side);
+ }
+ .pf-disc {
+  display: grid;
+  width: var(--m);
+  height: var(--m);
+  flex: none;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--pf-ground);
+  box-shadow: 0 0 0 5px var(--pf-ground);
+ }
+ .pf-disc[data-framed] {
+  background: var(--deep);
+ }
+ .pf-disc[data-day] {
+  box-shadow: 0 0 0 4px var(--pf-ground), 0 0 0 6px var(--accent);
+ }
+ .pf-acts {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 44px;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+ }
+ .pf-words {
+  padding: 12px var(--side) 0;
+  text-align: start;
+ }
+ .pf-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.012em;
+ }
+ .pf-head[data-size="small"] .pf-name {
+  font-size: 22px;
+ }
+ .pf-handle {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 6px;
+  margin-top: 3px;
+ }
+ .pf-status {
+  max-width: 34rem;
+  padding-top: 8px;
+  overflow-wrap: anywhere;
+ }
+ .pf-head[data-size="small"] .pf-status {
+  font-size: 15px;
+ }
+ .pf-status-place {
+  min-height: 33px;
+ }
+
+ /* The hem again, where a themed profile ends. */
+ .pf-foot {
+  height: 18px;
+  background-position: 50% 0;
+ }
+
+ /* Whose profile it is, once their own name has gone up past the sheet's edge. */
+ .pf-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 10;
+  display: flex;
+  min-height: 58px;
+  align-items: flex-end;
+  padding-block: 18px 9px;
+  padding-inline: var(--side) calc(var(--spacing) * 16);
+  border-bottom: 1px solid var(--line);
+  background: var(--pf-ground);
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.45;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-fast) var(--ease-house);
+ }
+ .pf-bar[data-on] {
+  opacity: 1;
+ }
+
+ /* What is under the head. */
+ .pf-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 5) var(--side) calc(var(--spacing) * 8);
+ }
+ .pf-body > * {
+  min-width: 0;
+ }
+ /* What a profile says of them, one card under the other: as wide as the profile, whatever the letters' size. */
+ .pf-says {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--spacing) * 3);
+ }
+ .pf-part {
+  padding-top: calc(var(--spacing) * 5);
+ }
+ .pf-part > .ui-heading {
+  margin-bottom: calc(var(--spacing) * 3);
+ }
+ .pf-saint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 3);
+ }
+ /* Beside his icon, and under it where the phone's letters are too large for the room there. */
+ .pf-saint-words {
+  flex: 1 1 0;
+  min-width: calc(108px * var(--letters, 1));
+  overflow-wrap: anywhere;
+ }
+ .pf-icon {
+  position: relative;
+  display: grid;
+  width: 88px;
+  height: 116px;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--fill);
+  color: var(--quiet);
+ }
+ .pf-verse {
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 22px;
+  line-height: 1.4;
+  letter-spacing: -0.003em;
+ }
+ .pf-verse-held > span {
+  display: flex;
+  height: 1.4em;
+  align-items: center;
+ }
+ .pf-verse-held > span::before {
+  content: "";
+  width: 100%;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--fill);
+ }
+ .pf-verse-held > span:last-child::before {
+  width: 62%;
+ }
+ .pf-case {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(76px * max(1, var(--letters, 1) * 0.86)), 1fr));
+  gap: calc(var(--spacing) * 2);
+ }
+ .pf-medal {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  align-content: start;
+  justify-items: center;
+  gap: 7px;
+  border-radius: 14px;
+  padding: 10px 2px 9px;
+  text-align: center;
+ }
+ .pf-medal[aria-pressed="true"] {
+  background: var(--card);
+ }
+ /* A reader's posts, as they stand in the feed, in few words. */
+ .pf-posts {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+ }
+ .pf-post {
+  display: block;
+  width: 100%;
+  text-align: start;
+ }
+}
+
+/* The reader's own page on a phone: the head lies to both edges, under the bar. On a wider screen it is a card. Outside the
+   layers, since the space a list keeps between its parts (space-y-4) is a later layer's and would take the margin back. */
+.pf-whole {
+ --side: calc(var(--spacing) * 4);
+ margin: calc(var(--spacing) * -6) calc(var(--spacing) * -4) calc(var(--spacing) * 4);
+ overflow: hidden;
+}
+@media (min-width: 768px) {
+ .pf-whole {
+  --side: calc(var(--spacing) * 5);
+  margin: 0 0 calc(var(--spacing) * 4);
+  border-radius: 22px;
+ }
+ .pf-whole:not(.theme-island) {
+  --pf-ground: var(--card);
+ }
+}
+
+/* A phone set to strong contrast: a theme speaks up as every look does (app/pieces.css), over the colors said on the card itself. */
+@media (prefers-contrast: more) {
+ .pf-ground.theme-island {
+  --quiet: var(--ink) !important;
+  --line: color-mix(in srgb, var(--ink) 60%, var(--page)) !important;
+ }
+}
+
+/* What comes in, once. */
+@keyframes pf-fade {
+ from { opacity: 0; }
+}
+.pf-fade {
+ animation: pf-fade var(--duration-base) var(--ease-house) backwards;
+}
+/* A cloth just chosen is drawn across the band: the window comes in from the start, and what it shows stands still. */
+.pf-draw {
+ position: absolute;
+ inset: 0;
+ overflow: hidden;
+ animation: pf-window 460ms var(--ease-house) backwards;
+}
+.pf-draw > .pf-weave {
+ animation: pf-stays 460ms var(--ease-house) backwards;
+}
+@keyframes pf-window {
+ from { transform: translate3d(-100%, 0, 0); }
+}
+@keyframes pf-stays {
+ from { transform: translate3d(100%, 0, 0); }
+}
+[dir="rtl"] .pf-draw {
+ animation-name: pf-stays;
+}
+[dir="rtl"] .pf-draw > .pf-weave {
+ animation-name: pf-window;
+}
+
+/* The moving banners: the cloth's own threads, lit (art/band.ts). Each comes in once in its own way, and stays lit. */
+.pf-lit {
+ position: absolute;
+ inset: 0;
+ overflow: hidden;
+}
+.pf-lit[data-light="shimmer"] {
+ animation: pf-window 2200ms var(--ease-house) 200ms backwards;
+}
+.pf-lit[data-light="shimmer"] > .pf-weave {
+ animation: pf-stays 2200ms var(--ease-house) 200ms backwards;
+}
+[dir="rtl"] .pf-lit[data-light="shimmer"] {
+ animation-name: pf-stays;
+}
+[dir="rtl"] .pf-lit[data-light="shimmer"] > .pf-weave {
+ animation-name: pf-window;
+}
+.pf-lit[data-light="rays"] {
+ animation: pf-above 2600ms var(--ease-house) 200ms backwards;
+}
+.pf-lit[data-light="rays"] > .pf-weave {
+ animation: pf-below 2600ms var(--ease-house) 200ms backwards;
+}
+@keyframes pf-above {
+ from { transform: translate3d(0, -100%, 0); }
+}
+@keyframes pf-below {
+ from { transform: translate3d(0, 100%, 0); }
+}
+.pf-lit[data-light="aurora"] {
+ animation: pf-fade 5200ms var(--ease-house) 900ms backwards;
+}
+/* The colors half a length on: they come first, and go as the others come. */
+.pf-turn {
+ opacity: 0;
+ animation: pf-turn 5200ms var(--ease-house) backwards;
+}
+@keyframes pf-turn {
+ from { opacity: 0; }
+ 34% { opacity: 1; }
+ to { opacity: 0; }
+}
+.pf-lit[data-light="glow"] {
+ animation: pf-candle 5200ms linear backwards;
+}
+@keyframes pf-candle {
+ 0% { opacity: 0; }
+ 12% { opacity: 1; }
+ 22% { opacity: 0.66; }
+ 34% { opacity: 1; }
+ 48% { opacity: 0.74; }
+ 62% { opacity: 1; }
+ 78% { opacity: 0.86; }
+}
+/* The same over a reader's own picture, which has no threads to light: an even wash of it, thin enough to see the picture whole. */
+.pf-wash {
+ position: absolute;
+ inset: 0;
+ animation: pf-fade 2600ms var(--ease-house) 200ms backwards;
+}
+.pf-wash[data-light="aurora"] {
+ background: linear-gradient(90deg, rgb(88 220 176 / 0.34), rgb(116 200 242 / 0.12) 48%, rgb(170 130 255 / 0.36));
+}
+.pf-wash[data-light="rays"] {
+ background: linear-gradient(180deg, rgb(255 255 255 / 0.36), rgb(255 255 255 / 0.08) 50%, rgb(255 255 255 / 0) 84%);
+}
+.pf-wash[data-light="glow"] {
+ background: linear-gradient(0deg, rgb(244 176 84 / 0.46), rgb(244 176 84 / 0.12) 50%, rgb(244 176 84 / 0) 88%);
+ animation: pf-candle 5200ms linear backwards;
+}
+/* The leaf's edge as it is laid on. */
+.pf-sheen {
+ position: absolute;
+ inset: 0 auto 0 0;
+ width: 18%;
+ background: linear-gradient(100deg, rgb(255 240 200 / 0), rgb(255 240 200 / 0.4) 50%, rgb(255 240 200 / 0));
+ opacity: 0;
+ animation: pf-sheen 2400ms var(--ease-house) 200ms backwards;
+}
+@keyframes pf-sheen {
+ from { transform: translate3d(-110%, 0, 0); opacity: 1; }
+ to { transform: translate3d(560%, 0, 0); opacity: 1; }
+}
+.pf-weave[data-drift],
+.pf-picture[data-drift] {
+ animation: pf-drift 9s var(--ease-house) backwards;
+}
+.pf-weave[data-drift] {
+ inset-inline: -36px;
+}
+@keyframes pf-drift {
+ from { transform: translate3d(-34px, 0, 0) scale(1.14); }
+}
+
+/* The effects: sheets of one still drawing. What falls or climbs comes two repeats of its way and settles; what lies on the hem rises to its place. */
+.pf-scene {
+ position: absolute;
+ inset-inline: 0;
+ background-position: 50% 0;
+}
+.pf-scene[data-lie="air"] {
+ height: calc(100% + var(--h) * 2);
+}
+.pf-scene[data-move="fall"] {
+ top: 0;
+ animation: pf-fall var(--ms) cubic-bezier(0.3, 0.5, 0.35, 1) backwards;
+}
+.pf-scene[data-lie="air"][data-move="rise"] {
+ top: calc(var(--h) * -2);
+ animation: pf-climb var(--ms) cubic-bezier(0.3, 0.5, 0.35, 1) backwards;
+}
+@keyframes pf-fall {
+ from { transform: translate3d(0, calc(var(--h) * -2), 0); opacity: 0; }
+ 12% { opacity: 1; }
+}
+@keyframes pf-climb {
+ from { transform: translate3d(0, calc(var(--h) * 2), 0); opacity: 0; }
+ 12% { opacity: 1; }
+}
+.pf-scene[data-lie="hem"] {
+ bottom: 0;
+ height: var(--h);
+ background-repeat: repeat-x;
+ background-position: 50% 100%;
+}
+.pf-scene[data-lie="hem"][data-move="rise"] {
+ animation: pf-plume var(--ms) var(--ease-house) backwards;
+}
+@keyframes pf-plume {
+ from { transform: translate3d(0, 46%, 0); opacity: 0; }
+ 30% { opacity: 1; }
+}
+.pf-scene[data-move="stand"] {
+ animation: pf-stand var(--ms) var(--ease-house) backwards;
+}
+@keyframes pf-stand {
+ from { transform: translate3d(0, 102%, 0); }
+}
+.pf-scene[data-move="flame"] {
+ animation: pf-candle var(--ms) linear 500ms backwards;
+}
+
+/* The candle on the candle frame (AvatarFrame.tsx): at a profile's head its flame breathes a few times, and stands. */
+.pf-disc .af-flame {
+ transform-box: fill-box;
+ transform-origin: 50% 100%;
+ animation: pf-flame 1600ms ease-in-out 3;
+}
+@keyframes pf-flame {
+ 35% { transform: scale(0.94, 1.08); }
+ 60% { transform: scale(1.05, 0.95); }
+}
+
+/* In a tile, on a small card, and with motion off, all of it simply stands. */
+.pf-band[data-still] *,
+.pf-band[data-still] *::before,
+.pf-band[data-still] *::after,
+html[data-motion="reduce"] .pf-band *,
+html[data-motion="reduce"] .pf-band *::before,
+html[data-motion="reduce"] .pf-band *::after,
+html[data-motion="reduce"] .pf-fade,
+html[data-motion="reduce"] .pf-disc .af-flame {
+ animation: none !important;
+}
+html[data-motion="reduce"] .pf-ground,
+html[data-motion="reduce"] .pf-bar {
+ transition: none;
+}

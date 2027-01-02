@@ -6,7 +6,7 @@ import { nativePlugin, type NativePluginBox } from "@/lib/platform/nativePlugin"
  * the app knows (docs/WIDGETS.md, section 2).
  *
  * Both phones carry a native plugin named "WidgetBridge" with the method
- * update({ entries }). It keeps the seven keys below, drops anything else, and
+ * update({ entries }). It keeps the eight keys below, drops anything else, and
  * asks every placed widget to draw again. Android keeps them in its
  * SharedPreferences `PurifyWidget`, the iPhone in the App Group's
  * UserDefaults. On Android the same plugin also answers whether the phone
@@ -32,11 +32,11 @@ import { nativePlugin, type NativePluginBox } from "@/lib/platform/nativePlugin"
  */
 
 /**
- * The seven keys the plugin keeps. Anything else is dropped on the phone.
+ * The eight keys the plugin keeps. Anything else is dropped on the phone.
  * `remember` came in 1.9: a phone with a build from before it drops it, and
- * its widgets go on as they were.
+ * its widgets go on as they were. `look` came in 2.1, the same way.
  */
-export const WIDGET_KEYS = ["calendarStyle", "labels", "streak", "prayed", "patron", "update", "remember"] as const;
+export const WIDGET_KEYS = ["calendarStyle", "labels", "look", "streak", "prayed", "patron", "update", "remember"] as const;
 
 export type WidgetKey = (typeof WIDGET_KEYS)[number];
 

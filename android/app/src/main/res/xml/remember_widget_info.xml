@@ -20,5 +20,4 @@
     android:widgetCategory="home_screen|keyguard"
     android:description="@string/widget_remember_description"
     android:previewImage="@drawable/widget_preview_remember"
-    android:previewLayout="@layout/widget_remember_preview"
-    android:initialLayout="@layout/widget_remember" />
+    android:initialLayout="@layout/widget_face" />
