@@ -286,12 +286,19 @@ export function isolatedName(name: string): string {
   return `\u2068${name}\u2069`;
 }
 
+type T = (key: string, replacements?: Record<string, string | number>) => string;
+
+/** A credit in one line, where it stands under a large picture: "Icon by …, CC BY 2.0", in the reader's language. */
+export function creditLine(credit: SaintPictureCredit, t: T): string {
+  return `${t(creditKey(credit), { name: isolatedName(credit.name) })}, ${credit.licence}`;
+}
+
 /**
  * What a face of a credited picture says to a screen reader after the name it
  * stands beside: " (Icon by …, CC BY 2.0)", in the reader's language; "" for
  * a picture that asks no credit. `t` is the catalog's (useTranslate).
  */
-export function creditWords(src: string | null | undefined, t: (key: string, replacements?: Record<string, string | number>) => string): string {
+export function creditWords(src: string | null | undefined, t: T): string {
   const credit = saintPictureCredit(src);
-  return credit ? ` (${t(creditKey(credit), { name: isolatedName(credit.name) })}, ${credit.licence})` : "";
+  return credit ? ` (${creditLine(credit, t)})` : "";
 }

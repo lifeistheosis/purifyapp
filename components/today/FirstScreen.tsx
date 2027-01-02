@@ -47,7 +47,7 @@ import { listenParts, startListening } from "@/lib/readings/listen";
 import { isEngraving } from "@/lib/saints/engravings";
 import { useStreak } from "@/lib/streak/useStreak";
 import { FIRST_AT, FIRST_ID, firstAt } from "@/lib/today/firstPaint";
-import { HOUR_PICTURES, firstFastKey, firstFeast, firstReadings, firstRows, firstSaint, rowKey, ymdOf, type FirstPicture, type FirstSaint } from "@/lib/today/firstScreen";
+import { HOUR_PICTURES, firstFastKey, firstFeast, firstReadings, firstRows, firstSaint, gospelAfterStory, rowKey, ymdOf, type FirstPicture, type FirstSaint } from "@/lib/today/firstScreen";
 import { paschaCount } from "@/lib/today/greeting";
 import { saintPicture, type SaintPicture } from "@/lib/today/saintFaces";
 import { OPEN_STORY, storyOn, useStoryRead, warmStory } from "@/lib/today/stories";
@@ -294,7 +294,7 @@ function Saint({ saint, at, hidden, day }: { saint: FirstSaint; at: number; hidd
   const plate = useRef<HTMLSpanElement>(null);
   const [from, setFrom] = useState<{ box: DOMRect | null; carried: boolean } | null>(null);
   const picture: SaintPicture | null = saint.icon ? { kind: "icon", src: plainPictureUrl(saint.icon, native), focusY: 0 } : saintPicture(saint.saint, native);
-  const story = storyOn(saint.saint?.slug, saint.on);
+  const story = storyOn(saint.story, saint.on);
   const [read, markRead] = useStoryRead(story ? story.slug : null, day ? ymdOf(day.today) : "");
   // The streak's sheet opens it too, when the day's prayer is done.
   const told = story !== null && !hidden;
@@ -317,7 +317,7 @@ function Saint({ saint, at, hidden, day }: { saint: FirstSaint; at: number; hidd
     return () => window.clearTimeout(soon);
   }, [warm]);
   const walk = day ? dayWalk(day) : [];
-  const gospel = day ? firstReadings(day).findIndex((r) => r.kind === "gospel") : -1;
+  const gospel = day ? gospelAfterStory(day) : -1;
   return (
     <>
       <Link

@@ -6,6 +6,7 @@
 //
 // Pure. The day, the hour and the reader's choices are handed in.
 
+import { TEST_BUILD } from "@/lib/build/testBuild";
 import { CHURCHES } from "@/lib/calendar/churches";
 import { churchDayOf, type ChurchDay } from "@/lib/calendar/churchDay";
 import type { CourseOrder } from "@/lib/calendar/course";
@@ -53,6 +54,8 @@ export const FEAST_PICTURES: Readonly<Record<string, FirstPicture>> = {
   pascha: { src: "/today/anastasis.v2.webp", focus: "50% calc(var(--halo) - 33.5cqw)" },
   pentecost: { src: "/today/pentecost.v1.webp", focus: "50% 40%" },
   dormition: { src: "/today/dormition.v2.webp", focus: "50% calc(var(--halo) - min(33.4cqw, 24.7cqw + 2.1rem))" },
+  // January 6, the Baptism of Christ from a Gospel book of Constantinople: on Ven's own phone alone, until a priest has looked at it once.
+  ...(TEST_BUILD ? { theophany: { src: "/today/theophany.v1.webp", focus: "47% 36%" } } : null),
 };
 
 /* ── The day ── */
@@ -80,10 +83,11 @@ export function firstFastKey(day: Pick<ChurchDay, "fast">, rule: FastingRule): s
 
 /**
  * The days that have an icon of their own in the app beside their saints', by the calendar's name of each: an icon of the
- * very thing the day keeps, never of something like it. `href`: the page that tells of it, or the calendar's day.
+ * very thing the day keeps, never of something like it. `href`: the page that tells of it, or the calendar's day. `story`:
+ * the name of the story told on it (./stories), since there is no saint's page to take one from.
  */
-export const DAY_ICONS: Readonly<Record<string, { src: string; href: string }>> = {
-  "Synaxis of the Three Holy Hierarchs": { src: "/icons/prayer/three-hierarchs.v2.jpg", href: "/calendar" },
+export const DAY_ICONS: Readonly<Record<string, { src: string; href: string; story?: string }>> = {
+  "Synaxis of the Three Holy Hierarchs": { src: "/icons/prayer/three-hierarchs.v2.jpg", href: "/calendar", story: "three-holy-hierarchs" },
   "Holy Glorious and All-Praised Leaders of the Apostles Peter and Paul": { src: "/history/media/missions-of-apostle-paul.v1.jpg", href: "/calendar" },
   "Commemoration of the Second Ecumenical Council": { src: "/covers/councils/first-constantinople.v1.jpg", href: "/councils/first-constantinople" },
   // One of the six, with its Fathers about the throne: Dionisius's Council of Ephesus.
@@ -103,6 +107,8 @@ export type FirstSaint = {
   saint: SaintBrief | null;
   /** The day's own icon (DAY_ICONS), where no saint's page brings one. */
   icon: string | null;
+  /** Which story would be told here (lib/today/stories): his page's name, or the day's own. */
+  story: string | null;
   /** The feast of the day, named over the saint who stands for it; or the saint the calendar names first, named after him. */
   above: string | null;
   also: string | null;
@@ -150,6 +156,7 @@ function rowOf(c: Commemoration, on: string): FirstSaint {
     feast: c.kind === "feast" || own !== undefined,
     saint: c.saint ?? null,
     icon: own?.src ?? null,
+    story: own?.story ?? c.saint?.slug ?? null,
     above: null,
     also: null,
     line: c.saint ? titleOf(c.name, c.saint.epithet) : lineOf(c.note),
@@ -163,6 +170,16 @@ export const rowKey = (s: FirstSaint) => [s.on, s.href, s.name, s.above ?? "", s
 /** The readings the row has room for: an Epistle and a Gospel, and in Lent the three of the Old Testament. */
 export const FIRST_READINGS = 3;
 export const firstReadings = (day: Pick<ChurchDay, "readings">): ReadingRef[] => day.readings.slice(0, FIRST_READINGS);
+
+/**
+ * What a saint's story leads to: the Gospel the calendar names for the day's saint or feast, which the story has just told
+ * (January 7, the Forerunner: "Behold the Lamb of God"), and on a day that names none the day's own. Its place among the
+ * day's readings as they are walked (lib/readings/flow.ts, `dayWalk`), or -1.
+ */
+export function gospelAfterStory(day: Pick<ChurchDay, "readings" | "ordinaryReadings" | "commemorationReadings">): number {
+  const own = day.commemorationReadings.findIndex((r) => r.kind === "gospel" && !r.season);
+  return own >= 0 ? day.readings.length + day.ordinaryReadings.length + own : day.readings.findIndex((r) => r.kind === "gospel");
+}
 
 /* ── The days a page may be opened on ── */
 

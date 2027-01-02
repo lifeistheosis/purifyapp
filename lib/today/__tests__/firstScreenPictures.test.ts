@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { FEAST_PICTURES, HOUR_PICTURES } from "../firstScreen";
 
@@ -37,6 +37,21 @@ describe("every picture of Today's first screen travels with the apps", () => {
     expect(SCREEN).toContain("if (el.complete && el.naturalWidth) return;");
     for (const file of [SCREEN, read("lib/today/firstPaint.ts")]) expect(file).not.toMatch(/onerror|"error"/);
     expect(CSS).toContain(".tf-pic img[data-coming] { opacity: 0; }");
+  });
+});
+
+// Saint Additions' find of January 2, 2027: a picture that waits for a priest stands in Ven's own build and nowhere else.
+describe("the Theophany's own icon waits for a priest's word", () => {
+  it("so no reader's Today shows it, and Ven's own build does", async () => {
+    expect(FEAST_PICTURES.theophany).toBeUndefined();
+    vi.resetModules();
+    vi.stubEnv("NEXT_PUBLIC_TEST_BUILD", "1");
+    const his = (await import("../firstScreen")).FEAST_PICTURES;
+    vi.unstubAllEnvs();
+    vi.resetModules();
+    expect(Object.keys(his).filter((key) => !(key in FEAST_PICTURES))).toEqual(["theophany"]);
+    expect(fs.existsSync(path.join(process.cwd(), "public", his.theophany.src))).toBe(true);
+    expect(read("docs/licensing/SHOP_MEDIA.md")).toMatch(new RegExp(`\\| public${his.theophany.src.replaceAll(".", "\\.")} \\|.*\\| CC0 \\|`));
   });
 });
 
