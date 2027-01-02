@@ -3,7 +3,7 @@
     {
       "say": "Only the words. Two taps now, four before; the note over the first verse and the red numbers are away too",
       "open": "/bible/john/1/",
-      "do": [["tap", "^more actions$"], ["wait", 1000], ["tap", "css:[data-reader-tile=\"focus\"]"], ["wait", 1400]],
+      "do": [["tap", "^more actions$"], ["wait", 1000], ["tap", "css:[data-reader-tile=\"focus\"]"], ["wait", 4200]],
       "old": { "do": [["tap", "^more actions$"], ["tap", "^reader settings"], ["tap", "^focus reading"], ["wait", 1200]] }
     }
   ]

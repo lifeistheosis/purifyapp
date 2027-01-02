@@ -681,8 +681,9 @@ describe("focus mode", () => {
     // reader's motion switch.
     expect(exit).toMatch(/motion-safe:transition-opacity/);
     expect(exit).toMatch(/pointercancel/);
-    // Escape still leaves focus, from the controller.
-    expect(prefs).toMatch(/if \(e\.key === "Escape"\) setFocus\(false\);/);
+    // Escape still leaves focus, from the controller, unless a sheet stands over the text: that press closes the sheet
+    // (lib/reader/__tests__/focusText.test.ts).
+    expect(prefs).toMatch(/if \(e\.key === "Escape" && !isPageCovered\(\)\) setFocus\(false\);/);
   });
 
   it("puts the round buttons, the chapter pill and the work pill away", () => {
