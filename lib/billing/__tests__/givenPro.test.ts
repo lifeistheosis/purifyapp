@@ -1026,6 +1026,83 @@ describe("a card that fails and is never mended", () => {
     }
   });
 
+  // A change of plan says what comes next, and names the month that was paid, over by then. RevenueCat: "This doesn't mean
+  // the new subscription is in effect immediately", and where it waits for the next charge "the customer will retain their entitlement".
+  const change = (of: Row, plan: string, said = Date.now()) => word(of, "PRODUCT_CHANGE", { new_product_id: `purify_${plan}:yearly`, event_timestamp_ms: said });
+  const days = (plan: string, day: number) => ({ plus_until: iso(day), ...(plan === "pro" ? { pro_until: iso(day) } : {}) });
+
+  it.each(STORIES)("$plan from $where, and $waits: another plan chosen in those days, for the next charge, takes none of them", async ({ plan, shop, week }) => {
+    for (const late of [0, 3 * 3_600_000]) {
+      const { bought, grace } = await fails(plan, shop, 16, week);
+      vi.setSystemTime(Date.now() + 5 * DAY + late);
+      await change(bought, plan, Date.now() - late);
+      expect(row()).toMatchObject({ ...days(plan, grace), plus_source: shop.word, auto_renew: true });
+      for (let n = 0; n < 9; n += 1) expect(morning(Date.now(), n), "while the store still gives them days").toEqual([]);
+      vi.setSystemTime(grace + 60_000);
+      await over(bought, plan, bought.expiration_at_ms, "BILLING_ERROR");
+      // It was set to renew, so the letter waits its one day more (F-76).
+      lettersFrom(week ? Date.now() + 7 * DAY : grace, "another plan chosen", week ? 0 : 1);
+    }
+  });
+
+  /** They mend it by paying for a year at once. Google calls that a first purchase, the others a renewal. The word of the change lands before the payment, or so long after it. */
+  const YEAR = 365 * DAY;
+  const paysForAYear = async (plan: "plus" | "pro", shop: Shop, after: number | null, week: typeof world.week = null) => {
+    const { bought } = await fails(plan, shop, 16, week);
+    vi.setSystemTime(Date.now() + 5 * DAY);
+    if (after === null) await change(bought, plan);
+    const { expiration_at_ms: year } = await store(shop === GOOGLE ? "INITIAL_PURCHASE" : "RENEWAL", plan, shop, { expiration_at_ms: Date.now() + YEAR });
+    vi.setSystemTime(Date.now() + (after ?? 0));
+    if (after !== null) await change(bought, plan);
+    return year;
+  };
+
+  it.each(STORIES)("$plan from $where, and $waits: a year they pay for in those days stands, whenever the word of the change comes", async ({ plan, shop, week }) => {
+    for (const after of [null, 1_000, 41 * 60_000]) {
+      const year = await paysForAYear(plan, shop, after, week);
+      expect(row(), String(after)).toMatchObject({ ...days(plan, year), plus_source: shop.word, auto_renew: true, billing_issue_at: null, ...(plan === "pro" ? { pro_period: "yearly" } : {}) });
+      for (const n of [0, 1, 2, 3, 30, 180, 363]) expect(morning(Date.now(), n), `${after}: morning ${n}`).toEqual([]);
+      // And nothing of theirs has ended, so a week that waits is waiting still.
+      expect(world.week).toBe(week);
+    }
+  });
+
+  it.each(SHOPS.flatMap((plus) => SHOPS.filter((pro) => plus !== APPLE || pro !== APPLE).map((pro) => ({ plus, pro, plusAt: plus.name, proAt: pro.name }))))("that year of Plus from $plusAt with a Pro from $proAt beside it, whose own card fails and is mended: the year is there all along, and when Pro is over", async ({ plus, pro }) => {
+    const year = await paysForAYear("plus", plus, 41 * 60_000);
+    vi.setSystemTime(Date.now() + 7 * DAY);
+    const first = await store("INITIAL_PURCHASE", "pro", pro);
+    expect(row()).toMatchObject({ plus_until: iso(year), pro_until: iso(first.expiration_at_ms) });
+    vi.setSystemTime(first.expiration_at_ms + 60_000);
+    const grace = first.expiration_at_ms + 16 * DAY;
+    await word(first, "BILLING_ISSUE", { grace_period_expiration_at_ms: grace });
+    await word(first, "CANCELLATION", { cancel_reason: "BILLING_ERROR" });
+    expect(row()).toMatchObject({ plus_until: iso(year), pro_until: iso(grace) });
+    vi.setSystemTime(Date.now() + 3 * DAY);
+    const again = await store("RENEWAL", "pro", pro);
+    expect(row()).toMatchObject({ plus_until: iso(year), pro_until: iso(again.expiration_at_ms) });
+    vi.setSystemTime(again.expiration_at_ms + 60_000);
+    Object.assign(revenuecat.subs.find((s) => s.plan === "pro")!, { ends: Date.now() - 1, renews: false });
+    await word(again, "EXPIRATION", { expiration_reason: "UNSUBSCRIBE" });
+    expect(row()).toMatchObject({ plus_until: iso(year), plus_source: plus.word });
+  });
+
+  it.each(STORIES.filter((s) => !s.week))("$plan from $where: a change of plan, or the renewal turned off, while the month still runs gives the day it names, as ever", async ({ plan, shop }) => {
+    Object.assign(world, { tables: {}, week: null });
+    const bought = await store("INITIAL_PURCHASE", plan, shop);
+    vi.setSystemTime(Date.now() + 10 * DAY);
+    const named = bought.expiration_at_ms + DAY;
+    await change({ ...bought, expiration_at_ms: named }, plan);
+    expect(row()).toMatchObject({ ...days(plan, named), auto_renew: true });
+    await word(bought, "CANCELLATION", { cancel_reason: "UNSUBSCRIBE" });
+    expect(row()).toMatchObject({ ...days(plan, bought.expiration_at_ms), auto_renew: false });
+    // Said in time, and told three hours after the end: it is the day they had it to.
+    await change({ ...bought, expiration_at_ms: named }, plan);
+    const said = named - 3_600_000;
+    vi.setSystemTime(named + 2 * 3_600_000);
+    await word({ ...bought, expiration_at_ms: named - 60_000 }, "CANCELLATION", { cancel_reason: "UNSUBSCRIBE", event_timestamp_ms: said });
+    expect(row()).toMatchObject({ ...days(plan, named - 60_000), auto_renew: false });
+  });
+
   it.each(STORIES.filter((s) => !s.week))("$plan from $where: a charge that goes through after all, and money given back in those days, are as ever", async ({ plan, shop }) => {
     const { bought } = await fails(plan, shop, 16, null);
     vi.setSystemTime(Date.now() + 5 * DAY);
