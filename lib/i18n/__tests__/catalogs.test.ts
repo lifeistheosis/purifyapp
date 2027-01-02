@@ -33,8 +33,8 @@ type Result = {
 
 const { results, fatal } = audit() as { results: Result[]; fatal: string | null };
 
-/** Only testers see these, in English: what a card says while testing, and a test build's choice of whose Wrapped to play. */
-const ENGLISH_ONLY = ["testers.", "wrappedNew.try."];
+/** Only testers see these, in English: what a card says while testing, a test build's choice of whose Wrapped to play, and its look at Plus as a member. */
+const ENGLISH_ONLY = ["testers.", "wrappedNew.try.", "plusNew.asNew"];
 
 /** New parts, in English alone until Admin's chat has put them into the other twenty (lib/i18n/waiting/README.md). A store build is refused while there is one. */
 const WAITING = waitingParts();
