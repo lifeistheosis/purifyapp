@@ -270,7 +270,7 @@ function SaintFeastSearch({ onPick }: { onPick: (mmdd: string) => void }) {
                 }}
                 className="set-link flex min-h-11 w-full items-center justify-between gap-3 rounded-[10px] px-2 text-start"
               >
-                <span lang="en" dir="ltr" className="min-w-0 truncate font-sans text-ui text-paper">{f.name}</span>
+                <span lang="en" dir="ltr" className="min-w-0 truncate font-sans text-ui text-ink">{f.name}</span>
                 <span className="shrink-0 font-sans text-caption tabular-nums text-paper/60">{formatMmDd(f.days[0], t)}</span>
               </button>
             </li>

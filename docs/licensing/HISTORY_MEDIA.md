@@ -263,6 +263,62 @@ shown in part and credited right under it, with its licence and its source
 licence. An ordinary parish and no Patriarchate's church, since the page takes
 no side between the Churches.
 
+## From Christ to today (N17, 2027-01-02)
+
+The pictures of the twelve Churches and of their lines of bishops (note 72 of
+2.1, drawn anew for the phone): `public/history/media/churches/` and
+`public/history/media/line/`. All are streamed from the website, as every
+picture of the history is, and only a test build carries them until they are
+live there. Each is a part of its own file; none is changed, and none is
+enlarged. A line's other icons are the saints' own (`public/saints/icons/`),
+with their rights in `lib/saints/iconRights.ts`. What stands where:
+`lib/history/linePictures.ts`.
+
+### Christ, and the saint each Church began with
+
+`line/christ.v1`, and one file for each Church in `churches/`, cut by
+`cut-christ.py` and `cut-churches.py` in
+`docs/plans/v2.1/suggestions/notes/72-orthodox-history/`. The four with `-s`
+are smaller cuts of the same pictures, for the door on History's front. "The
+app's own file" is the saint's icon in `public/saints/icons/`.
+
+| Church | What it is | Rights | From |
+|---|---|---|---|
+| Christ, over all | The Pantocrator of the Vysotsky row, sent from Constantinople, 1387 to 1395, Tretyakov Gallery | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Christ_Pantocrator_from_Vysotsky_chin_(14c,_Tretyakov_gallery).jpg) |
+| Jerusalem | St. James, from an icon of him with St. Florus and St. Laurus, 15th century, State Russian Museum | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Saints_Iacov,_Flor,_and_Lavr._State_Russian_Museum._St._Petersburg.jpg) |
+| Antioch | St. Peter, Kirillo-Belozersk, 1497 | Public domain | The app's own file |
+| Alexandria | St. Mark, Central Russia, 18th century, Museum of Christian Culture, St. Petersburg | Public domain | The app's own file |
+| Rome | St. Peter, painted in wax, 6th or 7th century, St. Catherine's, Sinai | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Petersinai.jpg) |
+| Constantinople | St. Andrew, Kirillo-Belozersk, 1497 | Public domain | The app's own file |
+| Cyprus | St. Barnabas, fresco of Hosios Loukas, 11th century. In the app only, never in an advert. Its record is the thinnest of the twelve: it does not say who took the photograph | Public domain, by its record | [Commons](https://commons.wikimedia.org/wiki/File:Agios_Barnabas_Hosios_Loukas.jpg) |
+| Greece | St. Dionysius the Areopagite, by Emmanuel Tzanes, middle of the 17th century, National Museum, Oslo | Public domain | [The museum](https://www.nasjonalmuseet.no/en/collection/object/NG.M.01774) |
+| Georgia | St. Nino, a painted panel from Shiomghvime, 17th or 18th century, Museum of Fine Arts, Tbilisi | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:St._Nino._Georgian_fresco,_17th-18th_centuries.jpg) |
+| Bulgaria | St. Boris, an icon of the 19th century whose painter is not known. **His name is written on it:** "Св. Црь Борисъ Българскi". Its record names the Historical Museum of Pravets, whose page is gone. It took the place of a picture in a 12th-century book, on which scholars disagree | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Boris_I_Bulgarian_XIX_Century_Icon.jpg) |
+| Russia | St. Vladimir, from an icon of him between his sons, Novgorod, 16th century, National Museum, Oslo | Public domain | [The museum](https://www.nasjonalmuseet.no/en/collection/object/NG.M.02464) |
+| Serbia | St. Sava, fresco of Mileševa, 13th century, his oldest known portrait | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:SvetiSavaMileseva.jpg) |
+| Romania | The church of St. Nicholas, Curtea de Argeș, by fusion-of-horizons, 2009 | CC BY 2.0, named at the page's foot | [Commons](https://commons.wikimedia.org/wiki/File:St._Nicholas_Church_at_Curtea_de_Arges,_Romania.jpg) |
+
+### Constantinople's line
+
+Fifteen photographs from the archive of the
+[BLAGO Fund](https://www.blagofund.org/Archives/), CC BY 4.0, credited at the
+foot of the line. The painter wrote each saint's name beside him. They are cut
+by `cut-frescoes.py` in the same folder.
+
+| Church | Saints and files |
+|---|---|
+| Dečani, c. 1350 | Metrophanes I `CX4K3172`, Gregory the Theologian `CX4K3082`, John IV `CX4K3386`, Tarasios `CX4K3032` |
+| Gračanica, c. 1321 | Nectarius `1_090A7383`, Arsacius `1_090A0121`, Atticus `1_090A7384`, Germanos I `1_090A7007` |
+| Staro Nagoričane, c. 1316 to 1318 | Maximian `1_080A5527`, Proclus `1_080A5528`, Flavian `1_080A6334`, Anatolios `1_080A5502`, Gennadios I `1_080A5500`, Methodius I `2_D39A2430` |
+| St. Nikita near Banjane | Nikiforos I `1_080A8000` |
+
+Five more are parts of icons the app already shows, cut by `cut-icons.py` in
+the same folder: `andrew`, `alexandros`, `paul-i`, `nicholas-i-mysticos` and
+`euthymios`. Their rights are those of the files they are cut from
+(`lib/saints/iconRights.ts`: Apostle Andrew, Sts. Alexander, John and Paul,
+St. Paul the Confessor, St. Nicholas Mystikos, St. Euthymius). The one of St.
+Alexander is used with permission.
+
 ## Rejected
 
 - **Nicaea, `File:Nicaea icon.jpg`** (1,024 by 1,388, PD-Art-100-1923): no

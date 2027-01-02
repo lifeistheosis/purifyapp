@@ -54,7 +54,7 @@ const HALF =
 
 /** A word's first letter on a tile of its own, as the exercise sets them out. */
 const TILE =
-  "inline-grid h-4 min-w-[15px] place-items-center rounded-[4px] bg-paper/[0.08] px-[3px] font-serif text-[10.5px] font-semibold leading-none text-paper ring-1 ring-inset ring-paper/[0.18]";
+  "inline-grid h-4 min-w-[15px] place-items-center rounded-[4px] bg-paper/[0.08] px-[3px] font-serif text-[10.5px] font-semibold leading-none text-ink ring-1 ring-inset ring-paper/[0.18]";
 
 /** The quiet control under the words: small type, a finger's height. */
 const CHANGE = "tap-press hit-44 inline-flex items-center font-sans text-caption font-semibold text-paper/60";
@@ -137,7 +137,7 @@ export function KeptVerse({
   const coming = wide && !words && status !== "missing";
   const inside: ReactNode = (
     <>
-      <span aria-hidden className="inline-flex text-paper">
+      <span aria-hidden className="inline-flex text-ink">
         <Cross size={24} />
       </span>
       {wide ? null : (
@@ -147,7 +147,7 @@ export function KeptVerse({
       )}
       {words ? (
         <span
-          className={cn("line-clamp-6 font-serif text-paper", wide ? "mt-5 text-title-sm leading-[1.5]" : "mt-[11px] text-body leading-[1.47]")}
+          className={cn("line-clamp-6 font-serif text-ink", wide ? "mt-5 text-title-sm leading-[1.5]" : "mt-[11px] text-body leading-[1.47]")}
           {...(english ?? { dir: "auto" })}
         >
           {words.text}

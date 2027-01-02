@@ -70,12 +70,12 @@ export default async function DiscoverPage() {
       <DiscoverMobile nonce={nonce} />
       <NotInApps>
         <div className="hidden md:contents native-md-hidden">
-          <section className="relative overflow-hidden bg-night min-h-[calc(100dvh-72px)] md:px-8 md:py-16">
+          <section className="relative overflow-hidden bg-page min-h-[calc(100dvh-72px)] md:px-8 md:py-16">
             <article className="relative mx-auto w-full max-w-[1240px] px-5 pt-6 pb-10 md:pt-6 md:pb-0">
               {/* Hero */}
               <header className="max-w-[780px]">
                 <Eyebrow>{t(m, "discover.eyebrow")}</Eyebrow>
-                <h1 className="mt-4 text-heading leading-[1.05] text-paper md:text-display-sm lg:text-display">
+                <h1 className="mt-4 text-heading leading-[1.05] text-ink md:text-display-sm lg:text-display">
                   {t(m, "discover.h1")}
                 </h1>
                 <p className="mt-6 max-w-[560px] font-sans text-ui leading-[1.6] text-paper/75 md:text-lede">

@@ -50,13 +50,13 @@ export function PathView({ path }: { path: View }) {
   }
 
   return (
-    <section className="bg-night px-5 py-10 md:px-8 md:py-14">
+    <section className="bg-page px-5 py-10 md:px-8 md:py-14">
       {/* Draws nothing (components/onboarding/DayFrame.tsx). */}
       <DayKeptBy done={marked} />
       <div className="mx-auto w-full max-w-[820px]">
         <header>
           <p className="font-sans text-caption font-semibold text-paper/55">{t("paths.title")}</p>
-          <h1 id="path-title" className="mt-3 text-display-sm leading-[1.08] text-paper md:text-display">
+          <h1 id="path-title" className="mt-3 text-display-sm leading-[1.08] text-ink md:text-display">
             {t(`paths.${path.id}.name`)}
           </h1>
           <p className="mt-5 max-w-[60ch] font-serif text-body leading-[1.75] text-paper/80">{t(`paths.${path.id}.body`)}</p>
@@ -77,7 +77,7 @@ export function PathView({ path }: { path: View }) {
                   {day.readings.map((r) => (
                     <li key={r.href}>
                       <Link href={r.href} className={`group block ${read ? "opacity-60" : ""}`}>
-                        <span lang="en" dir="ltr" className="block font-heading text-title-sm font-semibold leading-tight text-paper group-hover:underline">
+                        <span lang="en" dir="ltr" className="block font-heading text-title-sm font-semibold leading-tight text-ink group-hover:underline">
                           {r.title}
                         </span>
                         {/* The author and the place are English; a part's number is the reader's words. A line of
@@ -115,7 +115,7 @@ export function PathView({ path }: { path: View }) {
                   type="button"
                   aria-pressed={read}
                   onClick={() => toggle(i)}
-                  className="ui-quiet ui-small hit-44 mt-3 inline-grid justify-items-center aria-pressed:border-paper/35 aria-pressed:text-paper"
+                  className="ui-quiet ui-small hit-44 mt-3 inline-grid justify-items-center aria-pressed:border-paper/35 aria-pressed:text-ink"
                 >
                   <span aria-hidden={read} className={`col-start-1 row-start-1 ${read ? "invisible" : ""}`}>
                     {t("paths.markRead")}
@@ -150,10 +150,10 @@ export function PathView({ path }: { path: View }) {
 export function PathList({ paths }: { paths: { id: string; days: number; minutes: number }[] }) {
   const { t, tn } = useTranslate();
   return (
-    <section className="bg-night px-5 py-10 md:px-8 md:py-14">
+    <section className="bg-page px-5 py-10 md:px-8 md:py-14">
       <div className="mx-auto w-full max-w-[820px]">
         <header>
-          <h1 id="paths-title" className="text-display-sm leading-[1.08] text-paper md:text-display">
+          <h1 id="paths-title" className="text-display-sm leading-[1.08] text-ink md:text-display">
             {t("paths.title")}
           </h1>
           <p className="mt-5 max-w-[60ch] font-serif text-body leading-[1.75] text-paper/80">{t("paths.intro")}</p>
@@ -162,7 +162,7 @@ export function PathList({ paths }: { paths: { id: string; days: number; minutes
           {paths.map((p) => (
             <li key={p.id}>
               <Link href={`/reading/paths/${p.id}`} className="group block py-5">
-                <span className="block font-heading text-title-sm font-semibold leading-tight text-paper group-hover:underline">{t(`paths.${p.id}.name`)}</span>
+                <span className="block font-heading text-title-sm font-semibold leading-tight text-ink group-hover:underline">{t(`paths.${p.id}.name`)}</span>
                 <span className="mt-1 block max-w-[60ch] font-serif text-detail leading-[1.6] text-paper/70">{t(`paths.${p.id}.body`)}</span>
                 <span className="mt-1 block font-sans text-caption text-paper/50">
                   {tn("today.paschaDays", p.days)} · {readingTime(p.minutes, t)}

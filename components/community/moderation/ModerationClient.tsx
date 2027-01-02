@@ -132,10 +132,10 @@ export function ModerationClient() {
 
   return (
     <div className="mx-auto w-full max-w-[760px] px-5 pb-20 pt-8 md:pt-12">
-      <Link href="/community#conversations" className="font-sans text-detail text-paper/60 hover:text-paper">
+      <Link href="/community#conversations" className="font-sans text-detail text-paper/60 hover:text-ink">
         {t("mod.back")}
       </Link>
-      <h1 className="mt-3 text-heading leading-[1.1] text-paper">{t("mod.title")}</h1>
+      <h1 className="mt-3 text-heading leading-[1.1] text-ink">{t("mod.title")}</h1>
 
       {loaded.state === "loading" ? (
         <div className="mt-6" aria-busy aria-label={t("mod.loading")}>
@@ -270,15 +270,15 @@ function Gate({ text, href, cta }: { text: string; href: string; cta: string }) 
 }
 
 const REASON_TONE: Record<ModHold["reason"], string> = {
-  words: "border-premium/40 text-premium-ink",
-  spam: "border-crimson/50 text-crimson-soft",
+  words: "border-premium/40 text-ink",
+  spam: "border-crimson/50 text-red",
   links: "border-link-soft/40 text-link-soft",
   new_account: "border-sage/40 text-sage-soft",
-  reports: "border-crimson/50 text-crimson-soft",
+  reports: "border-crimson/50 text-red",
 };
 
 /** The mark of a hold whose words may mean danger: the campaigns' own strong tone (components/campaigns/CampaignModeration.tsx). */
-const DANGER_TONE = "border-paper/60 text-paper";
+const DANGER_TONE = "border-paper/60 text-ink";
 
 function Chip({ className, children }: { className?: string; children: React.ReactNode }) {
   return (
@@ -406,7 +406,7 @@ function ReportCard({
     return (
       <article className="ui-card">
         <div className="flex flex-wrap items-center gap-2">
-          <Chip className="border-crimson/50 text-crimson-soft">{t("mod.reported")}</Chip>
+          <Chip className="border-crimson/50 text-red">{t("mod.reported")}</Chip>
           <Chip className="border-paper/15 text-paper/60">{t("mod.profile")}</Chip>
           <span className="font-sans text-caption text-paper/45">
             {p?.name ?? t("mod.unknown")}
@@ -443,7 +443,7 @@ function ReportCard({
   return (
     <article className="ui-card">
       <div className="flex flex-wrap items-center gap-2">
-        <Chip className="border-crimson/50 text-crimson-soft">{t("mod.reported")}</Chip>
+        <Chip className="border-crimson/50 text-red">{t("mod.reported")}</Chip>
         <Chip className="border-paper/15 text-paper/60">{isReply ? t("mod.reply") : t("mod.post")}</Chip>
         {removed ? <Chip className="border-paper/15 text-paper/60">{t("mod.alreadyRemoved")}</Chip> : null}
         {hidden ? <Chip className="border-paper/15 text-paper/60">{t("mod.hidden")}</Chip> : null}

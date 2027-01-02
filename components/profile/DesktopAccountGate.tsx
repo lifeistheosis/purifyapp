@@ -30,7 +30,7 @@ export function DesktopAccountGate() {
   }, [router]);
 
   return (
-    <section className="hidden md:block native-md-hidden px-8 py-24 bg-night min-h-[calc(100dvh-72px)]">
+    <section className="hidden md:block native-md-hidden px-8 py-24 bg-page min-h-[calc(100dvh-72px)]">
       <div className="mx-auto max-w-[820px] w-full">
         <div aria-hidden className="animate-pulse">
           <div className="ui-card p-0 h-32" />
@@ -50,7 +50,7 @@ export function DesktopAccountGate() {
         <p className="mt-8 text-center">
           <Link
             href="/account/profile"
-            className="font-sans text-detail font-medium text-paper/60 underline underline-offset-4 hover:text-paper"
+            className="font-sans text-detail font-medium text-paper/60 underline underline-offset-4 hover:text-ink"
           >
             {t("ui.takingTooLongOpenYour")}
           </Link>

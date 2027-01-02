@@ -126,7 +126,6 @@ describe("a book's cover in the app", () => {
       "components/billing/plusTry/TryFlorilegium.tsx",
       "components/you/KeptShelf.tsx",
       "components/you/PickUpCard.tsx",
-      "components/community/ComposePage.tsx",
       "components/billing/plusTry/TryOffline.tsx",
     ]) {
       expect(fs.readFileSync(file, "utf8"), file).toContain("useCoversVersion();");

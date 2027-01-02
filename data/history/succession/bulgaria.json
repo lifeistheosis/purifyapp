@@ -1,0 +1,62 @@
+{
+ "_note": "Written by docs/plans/v2.1/desktop/history/lists.mjs from docs/plans/theology/lines/bulgaria.json, where each name and year stands beside what its sources print. Never corrected here.",
+ "see": "bulgaria",
+ "source": {
+  "publisher": "The Bulgarian Patriarchate",
+  "title": "Преславски патриарси; Охридски първойерарси; Търновски патриарси",
+  "url": "https://bg-patriarshia.bg/preslav-patriarchs",
+  "rows": "the archbishops and patriarchs of the Middle Ages, Joseph to Euthymius",
+  "read": "2026-12-27"
+ },
+ "then": [
+  {
+   "publisher": "The Bulgarian Patriarchate",
+   "title": "Български екзарси",
+   "url": "https://bg-patriarshia.bg/bulg-exarches",
+   "rows": "the exarchs, Antim I to Stefan I",
+   "read": "2026-12-27"
+  },
+  {
+   "publisher": "The Bulgarian Patriarchate",
+   "title": "Български патриарх",
+   "url": "https://bg-patriarshia.bg/patriarch",
+   "rows": "the patriarchs, Cyril to Daniil",
+   "read": "2026-12-27"
+  }
+ ],
+ "rows": [
+  {"saint":false,"name":"Daniil","served":"2024-","feast":""},
+  {"saint":false,"name":"Neophyte","served":"2013-2024","feast":""},
+  {"saint":false,"name":"Maxim","served":"1971-2012","feast":""},
+  {"saint":false,"name":"Cyril","served":"1953-1971","feast":""},
+  {"saint":false,"name":"Stefan I","served":"1945-1948","feast":""},
+  {"saint":false,"name":"Joseph I","served":"1877-1915","feast":""},
+  {"saint":false,"name":"Antim I","served":"1872-1877","feast":""},
+  {"saint":true,"name":"Euthymius","served":"1375-1394","feast":"January 20"},
+  {"saint":false,"name":"Joannicius II","served":"","feast":""},
+  {"saint":false,"name":"Theodosius II","served":"before 1350-after 1359","feast":""},
+  {"saint":false,"name":"Simeon","served":"c. 1346","feast":""},
+  {"saint":false,"name":"Joannicius I","served":"","feast":""},
+  {"saint":false,"name":"Theodosius I","served":"c. 1337","feast":""},
+  {"saint":false,"name":"Roman","served":"","feast":""},
+  {"saint":false,"name":"Dorotheus","served":"","feast":""},
+  {"saint":false,"name":"Bessarion","served":"","feast":""},
+  {"saint":false,"name":"Joachim III","served":"before 1283-c. 1300","feast":""},
+  {"saint":false,"name":"Macarius","served":"","feast":""},
+  {"saint":false,"name":"Ignatius","served":"1272-1273","feast":""},
+  {"saint":false,"name":"Joachim II","served":"","feast":""},
+  {"saint":false,"name":"Basil II","served":"","feast":""},
+  {"saint":true,"name":"Joachim I","served":"before 1235-1246","feast":"January 18"},
+  {"saint":false,"name":"Basil I","served":"1186-after 1231","feast":""},
+  {"saint":false,"name":"David","served":"?-1018","feast":""},
+  {"saint":false,"name":"Nicholas","served":"","feast":""},
+  {"saint":false,"name":"Philip","served":"c. 990","feast":""},
+  {"saint":false,"name":"Germanus","served":"","feast":""},
+  {"saint":false,"name":"Damian","served":"c. 971","feast":""},
+  {"saint":false,"name":"Gregory","served":"","feast":""},
+  {"saint":false,"name":"Sergius","served":"","feast":""},
+  {"saint":false,"name":"Demetrius","served":"c. 927","feast":""},
+  {"saint":false,"name":"Leontius","served":"after 917","feast":""},
+  {"saint":false,"name":"Joseph","served":"from 870","feast":""}
+ ]
+}

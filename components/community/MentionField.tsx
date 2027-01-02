@@ -36,13 +36,15 @@ type Shared = {
   above?: boolean;
   /** What the field is for, to a screen reader, where its placeholder goes as soon as a letter is written. */
   label?: string;
+  /** What a phone's keyboard says on its Enter key, where Enter does not begin a new line. */
+  enter?: "next";
 };
 
 export function MentionField(
   props: Shared & ({ as: "textarea"; rows?: number; /** Grows with its words, to its max-height. */ grow?: boolean } | { as: "input" }),
 ) {
   const { t } = useTranslate();
-  const { value, onChange, onKeyDown, fieldRef, className, placeholder, maxLength, above = false, label } = props;
+  const { value, onChange, onKeyDown, fieldRef, className, placeholder, maxLength, above = false, label, enter } = props;
   const [at, setAt] = useState<{ start: number; query: string } | null>(null);
   const [hits, setHits] = useState<string[]>([]);
   const [active, setActive] = useState(0);
@@ -60,8 +62,14 @@ export function MentionField(
     const el = ref.current;
     if (!grow || !(el instanceof HTMLTextAreaElement)) return;
     if (!sizesItself()) {
+      // While it has no height of its own the page it stands in is shorter, and a page that was scrolled comes up: it is put
+      // back where the reader had it.
+      let page = el.parentElement;
+      while (page && page.scrollTop === 0) page = page.parentElement;
+      const was = page?.scrollTop ?? 0;
       el.style.height = "auto";
       el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
+      if (page) page.scrollTop = was;
     }
     // Writing on at the end of a box at its six lines: the engine brings the
     // caret's line just into view, against the edge; the last line keeps the
@@ -141,6 +149,7 @@ export function MentionField(
     className,
     onKeyDown: keyDown,
     onBlur: () => window.setTimeout(() => setHits([]), 150),
+    enterKeyHint: enter,
     role: "combobox" as const,
     "aria-label": label,
     "aria-autocomplete": "list" as const,
@@ -186,7 +195,7 @@ export function MentionField(
               }}
               className={cn(
                 "cursor-pointer px-4 py-2.5 font-sans text-detail",
-                i === active ? "bg-paper/[0.09] text-paper" : "text-paper/80",
+                i === active ? "bg-paper/[0.09] text-ink" : "text-paper/80",
               )}
             >
               @{h}

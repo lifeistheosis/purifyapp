@@ -210,7 +210,7 @@ function VerseSection({
  onClick={() => setOpen((v) => !v)}
  aria-expanded={open}
  aria-controls={notesId}
- className="group/vs flex flex-1 items-center gap-2 font-sans text-caption font-semibold text-paper/55 hover:text-paper transition-colors"
+ className="group/vs flex flex-1 items-center gap-2 font-sans text-caption font-semibold text-paper/55 hover:text-ink transition-colors"
  >
  <span
  aria-hidden

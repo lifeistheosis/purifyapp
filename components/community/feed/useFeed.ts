@@ -5,13 +5,18 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchCommunityPosts, fetchModWaiting, fetchMyCommunityIds, type PostsResult } from "@/lib/community/client";
 import { askForFeed, feedSoFar, takeFeed, takeOwn } from "@/lib/community/feedAsk";
 import {
+  dropSent,
+  justSent,
   keepFeed,
   keepQueueHere,
+  keepSent,
   keptFeed,
   NO_OWN,
   NO_OWN_STANDING,
   queueHere,
   readerIs,
+  sentSettled,
+  type JustSent,
   type OwnMarks,
   type OwnStanding,
 } from "@/lib/community/feedMemory";
@@ -24,6 +29,9 @@ import { hashFor, searchFor } from "@/lib/nav/addressOpening";
 import { afterMoves, movePage } from "@/lib/ui/inPageMove";
 import { untilSettled } from "@/lib/ui/routeMotion";
 
+/** After a post is sent the lists are read again, once its card has come in (feed.css, post-comes). */
+const READ_AFTER_MS = 900;
+
 /** Community opened for itself, and not for what its address names: one post, Ask a Priest, Pray together. Those do not begin with the feed's posts. */
 const forItself = (): boolean => !hashFor("/community") && !searchFor("/community");
 
@@ -34,6 +42,13 @@ function settled(prev: PostsResult | undefined, next: PostsResult): PostsResult 
   if (next.state !== "ok") return next;
   const posts = reconcilePosts(prev.posts, next.posts);
   return posts === prev.posts ? prev : { state: "ok", posts };
+}
+
+/** A list with what its reader has just posted in it, where the read it came with does not hold it yet. */
+function withSent(list: PostsResult | undefined, sent: readonly JustSent[]): PostsResult | undefined {
+  if (list?.state !== "ok") return list;
+  const missing = sent.filter((s) => !list.posts.some((p) => p.id === s.post.id));
+  return missing.length ? { state: "ok", posts: [...missing.map((s) => s.post), ...list.posts] } : list;
 }
 
 /** The reader's own marks after a new read; the very same object when nothing changed, so that no card is drawn again. */
@@ -107,10 +122,14 @@ export function useFeed({
   const [fetched, setFetched] = useState<{ scope: string | null; value: PostsResult } | undefined>(() =>
     first.posts ? { scope: groupId, value: first.posts } : undefined,
   );
-  const result = fetched && fetched.scope === groupId ? fetched.value : undefined;
+  // What the reader has just posted stands in it until a read holds it (feedMemory.ts).
+  const [sent, setSent] = useState(justSent);
+  const read = fetched && fetched.scope === groupId ? fetched.value : undefined;
+  const result = useMemo(() => withSent(read, sent.filter((s) => s.group === groupId)), [read, sent, groupId]);
   const [following, setFollowing] = useState<PostsResult | undefined>(undefined);
   // Ask a Priest reads its own list: questions are fewer than the feed's fifty.
-  const [questions, setQuestions] = useState<PostsResult | undefined>(undefined);
+  const [asked, setQuestions] = useState<PostsResult | undefined>(undefined);
+  const questions = useMemo(() => withSent(asked, sent.filter((s) => s.group === null && s.post.category === "question")), [asked, sent]);
   const [own, setOwn] = useState<OwnMarks>(first.own);
   const [standing, setStanding] = useState<OwnStanding>(first.standing);
   const [version, setVersion] = useState(0);
@@ -127,6 +146,7 @@ export function useFeed({
     void (async () => {
       const opening = !groupId && !opened.current.posts;
       opened.current.posts = true;
+      const now = Date.now();
       const next = await (opening ? takeFeed() : fetchCommunityPosts(groupId));
       // A failed poll must not blank a feed the reader is already reading.
       // Only the first load is allowed to surface "error"; after that a
@@ -139,6 +159,9 @@ export function useFeed({
         const value = settled(was, next);
         return value === was && prev ? prev : { scope: groupId, value };
       });
+      if (next.state !== "ok") return;
+      sentSettled(groupId, now);
+      setSent(justSent());
     })();
     return () => {
       alive = false;
@@ -195,8 +218,8 @@ export function useFeed({
   // Ask a Priest: the latest questions, read with the same rules as the feed.
   const shownQuestions = useRef<PostsResult | undefined>(undefined);
   useEffect(() => {
-    shownQuestions.current = questions;
-  }, [questions]);
+    shownQuestions.current = asked;
+  }, [asked]);
   useEffect(() => {
     if (filter !== "questions" || groupId) return;
     let alive = true;
@@ -251,7 +274,24 @@ export function useFeed({
   // Posts they deleted here are left out at once: the feed's next read can come from a cache a few seconds old and
   // still hold them.
   const [deleted, setDeleted] = useState<ReadonlySet<string>>(() => new Set());
-  const markDeleted = useCallback((id: string) => setDeleted((ids) => new Set(ids).add(id)), []);
+  const markDeleted = useCallback((id: string) => {
+    dropSent(id);
+    setDeleted((ids) => new Set(ids).add(id));
+  }, []);
+  /**
+   * They have posted: it stands at the head of the list now, as theirs, and the lists are read again once the page it was
+   * written on has gone down. A phone whose clock is behind does not put it under what was there before it.
+   */
+  const posted = useCallback(
+    (post: CommunityPost) => {
+      const newest = Math.max(0, ...(read?.state === "ok" ? read.posts : []).filter((p) => !p.pinned_at).map((p) => Date.parse(p.created_at) || 0));
+      keepSent({ ...post, created_at: new Date(Math.max(Date.parse(post.created_at), newest + 1)).toISOString() }, groupId);
+      setSent(justSent());
+      setOwn((was) => ({ ...was, posts: new Set(was.posts).add(post.id) }));
+      window.setTimeout(reload, READ_AFTER_MS);
+    },
+    [read, groupId, reload],
+  );
   const [patches, setPatches] = useState<Patches>({});
   const patch = useCallback((id: string, p: PostPatch) => setPatches((all) => ({ ...all, [id]: { ...all[id], ...p } })), []);
   const onTagged = useCallback((id: string, on: boolean) => {
@@ -285,6 +325,7 @@ export function useFeed({
     patch,
     deleted,
     markDeleted,
+    posted,
     onTagged,
     reload,
     tries,

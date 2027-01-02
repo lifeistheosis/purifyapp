@@ -63,7 +63,7 @@ export function LookingFor({
     <div className="flex flex-1 flex-col md:flex-none">
       <h2
         id={`${id}q`}
-        className="onboard-step-in text-balance text-[26px] leading-[1.15] text-paper"
+        className="onboard-step-in text-balance text-[26px] leading-[1.15] text-ink"
         style={{ animationDelay: "70ms" }}
       >
         {t("onboard.intent.lookingFor")}
@@ -91,7 +91,7 @@ export function LookingFor({
                 aria-pressed={n > 0}
                 aria-describedby={`${id}${intent}`}
                 onClick={() => onToggle(intent)}
-                className="ob-pick ob-rise relative block h-28 w-full overflow-hidden rounded-2xl bg-night-soft text-start"
+                className="ob-pick ob-rise relative block h-28 w-full overflow-hidden rounded-2xl bg-card text-start"
                 style={{ animationDelay: `${300 + Math.min(i, 7) * 50}ms` }}
               >
                 {/* Whole over the card's ground, or not yet at all (build 85, note 52). */}
@@ -108,7 +108,7 @@ export function LookingFor({
                     shows through: "The Fathers' writings" read 3.2:1 on Light and 4.2:1 on
                     Candlelight by the pixels (round 2's before export, 2026-11-13). So it
                     stands in the house's halo of the page's own ground at its letters. */}
-                <span className="words-halo absolute inset-x-3 bottom-2.5 font-sans text-ui font-semibold leading-[1.2] text-paper">
+                <span className="words-halo absolute inset-x-3 bottom-2.5 font-sans text-ui font-semibold leading-[1.2] text-ink">
                   {t(`onboard.intent.${intent}`)}
                 </span>
                 {n > 0 ? (
@@ -131,7 +131,7 @@ export function LookingFor({
 
       {/* The way on, held at the foot of a phone over a fade of the page's
           ground. A computer's window has the room: there it follows the cards. */}
-      <div className="ob-foot pointer-events-none sticky z-10 -mx-6 mt-auto bg-gradient-to-b from-transparent to-night to-45% px-6 pt-10 md:static md:mx-0 md:mt-8 md:bg-none md:p-0">
+      <div className="ob-foot pointer-events-none sticky z-10 -mx-6 mt-auto bg-gradient-to-b from-transparent to-page to-45% px-6 pt-10 md:static md:mx-0 md:mt-8 md:bg-none md:p-0">
         <div className="pointer-events-auto">
           <PrimaryButton onClick={onContinue} disabled={count === 0}>
             {count ? t("onboard.intent.continueWith", { count }) : t("onboard.continue")}

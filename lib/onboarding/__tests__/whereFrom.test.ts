@@ -79,7 +79,7 @@ describe("Where are you coming from?", () => {
     };
     for (const b of BACKGROUND_PILLS) {
       const html = draw(b);
-      expect(html, b).toContain(`We${the("'")}ll start you with <b class="font-semibold text-paper">${the(lines[b])}</b>.`);
+      expect(html, b).toContain(`We${the("'")}ll start you with <b class="font-semibold text-ink">${the(lines[b])}</b>.`);
       const lit = buttons(html).filter((x) => x.pressed);
       expect(lit.map((x) => x.text), b).toEqual([the(en[`onboard.background.${b}`])]);
       expect(lit[0].classes, b).toMatch(/\bbg-accent\b.*\bfont-semibold\b.*\btext-on\b/);
@@ -131,7 +131,7 @@ describe("its night and its light", () => {
     expect(sky).toContain("top-[84%]");
     expect(sky).toMatch(/class="absolute left-1\/2 top-0 h-\[324vw\] w-\[324vw\]/);
     // The intro's own stars, in the same places.
-    const stars = (html: string) => [...html.matchAll(/<i class="absolute rounded-full bg-paper" style="(inset-inline-start:[^;]+;top:[^;]+)/g)].map((m) => m[1]);
+    const stars = (html: string) => [...html.matchAll(/<i class="absolute rounded-full bg-ink" style="(inset-inline-start:[^;]+;top:[^;]+)/g)].map((m) => m[1]);
     expect(stars(sky).length).toBeGreaterThan(20);
     expect(stars(sky)).toEqual(stars(intro));
     // Behind the step, fixed to the screen, never in the way of a tap.

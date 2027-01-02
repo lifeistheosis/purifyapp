@@ -1,6 +1,6 @@
 # The rule of F-53, tried
 
-December 27, 2026. Made-up people alone: no row of production, no call to RevenueCat. Run from the repository's root, with this folder's path before each file. **How the built code was tried stands in `../built.md`.** Of this folder, three belong to it: `queries.mjs`, `waits.mjs` (the box, the plan's page and the admin in a real browser) and `breaks.json` (each guard broken once, to see that a test falls). The rest is the rule before it was built: `rule.mjs` is the pure function that the builder started from, not the app's code.
+December 27, 2026. Made-up people alone: no row of production, no call to RevenueCat. Run from the repository's root, with this folder's path before each file. **How the built code was tried stands in `../built.md`.** Of this folder, four belong to it: `queries.mjs`, `waits.mjs` (the box, the plan's page and the admin in a real browser), `beside-a-gift.mjs` (January 2: each finding told in every order, and what can stand beside an opened gift) and `breaks.json` (each guard broken once, to see that a test falls). The rest is the rule before it was built: `rule.mjs` is the pure function that the builder started from, not the app's code.
 
 | What | How it went |
 |---|---|

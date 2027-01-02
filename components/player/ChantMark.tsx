@@ -52,7 +52,7 @@ export function ChantMark({ ready, className }: { ready: boolean; className?: st
           setRead(true);
           setPicker(true);
         }}
-        className={cn(className, audio.playing ? "text-paper" : "text-paper/70")}
+        className={cn(className, audio.playing ? "text-ink" : "text-paper/70")}
       >
         <Note {...TOP_ICON} />
       </button>

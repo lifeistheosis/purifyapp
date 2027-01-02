@@ -8,6 +8,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Letters } from "@/components/reader/settings/Letters";
 import { Looks } from "@/components/reader/settings/Looks";
 import { PageInSight } from "@/components/reader/settings/PageInSight";
+import { VoiceRow } from "@/components/reader/voices/VoiceRow";
 import { Tile, Tiles } from "@/components/reader/settings/Tiles";
 import { restOf } from "@/components/reader/settings/rest";
 import { useLive } from "@/components/reader/settings/useLive";
@@ -23,6 +24,7 @@ import { paragraphsIn } from "@/lib/reader/flowDefault";
 import { setKeepScrolling, setParagraphs, useReadingFlow } from "@/lib/reader/readingFlow";
 import { openSearch } from "@/lib/search/open";
 import { softTick } from "@/lib/ui/softTick";
+import { textShown } from "@/lib/voices/voices";
 
 import { SettingsRow, ToggleRow } from "./ReaderSettingsMenu";
 import { TranslationList, useTranslationChoice } from "./TranslationList";
@@ -39,7 +41,8 @@ import "@/components/reader/settings/settings.css";
  *    text), the one search turned to the Bible, the version, which opens its
  *    own list, and the chapter's bookmark.
  *  - Then how it looks: the size, the face and the spacing, and every look.
- *  - And the Greek beside the English, where the chapter has it.
+ *  - And who reads the chapter aloud (N35), and the Greek beside the English,
+ *    where the chapter has it.
  *
  * That is as high as it opens (`restOf`). Pulled up it has the rest: Night
  * reading, paragraphs, the next chapter by itself, and the way to Settings,
@@ -145,6 +148,7 @@ export function ReaderSheet({
             <Looks />
           </div>
           <div className="ui-group">
+            <VoiceRow at={{ book, chapter, text: !shown && current.licensed ? null : textShown(shown) }} onLeave={onClose} />
             {showInterlinear ? (
               <div data-rs-rest="">
                 <ToggleRow on={greek} label={t("bible.interlinearGreek")} onClick={toggleGreek} />

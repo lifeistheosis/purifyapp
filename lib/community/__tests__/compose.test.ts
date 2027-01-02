@@ -1,76 +1,70 @@
-// Making a post in Community, a page of its own (1.8): the owner's pick of
-// r3-24, "B, a page of its own" (his note 69 of build 86, "So I want this
-// create a post screen revamped"). The open form left the feed for a page
-// over everything, built like the saint's page he locked: the kind's picture
-// fading in at the head, the kinds as a saint's page's doors, the words with
-// no box, and who reads it beside Post at the thumb, riding the keyboard.
+// Making a post in Community, on a page of its own (1.8; the page of 2.1, his note 45: "a better community system. (i.e
+// making post, liking, commenting, emoji reactions to a post, etc)").
 //
-// What a reader would notice if this broke: a way in that no longer opens
-// (the feed's field, a parish group, Start a conversation under a chapter,
-// the Ask a Priest tab), a post sent to the wrong place (a group's post in
-// the public feed, a chapter's conversation not about it), a question sent
-// as a discussion, Post under the keyboard, the page moving as the keyboard
-// comes, or the draft lost to a stray close.
+// What a reader would notice if this broke: a way in that no longer opens (the feed's field, a parish group, Start a
+// conversation under a chapter, Ask a Priest), a post sent to the wrong place (a group's in the public feed, a chapter's
+// not about it), a question sent as a discussion, the page moving as the keyboard comes, or the words of a post lost: to
+// a stray close, to a refusal, to the app being closed.
 //
-// This reads the rules in lib/community/compose.ts and the page's source, and
-// goes in each way, writes and posts on the real Community (./screen.ts); how
-// the built app draws the page, and that nothing moves as the keyboard comes,
-// is the export walk's section 47.
+// This reads the rules in lib/community/compose.ts, and goes in each way, writes and posts on the real Community
+// (./screen.ts). How the built app draws the page is the export walk's section 47.
 
 import fs from "node:fs";
 import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { COMPOSE_OUT_MS } from "@/components/community/ComposePage";
+import { WRITE_OUT_MS } from "@/components/community/write/WriteLayer";
 import {
   COMPOSE_KIND_KEYS,
-  COMPOSE_PICTURES,
   composeAbout,
   composeAudience,
-  composeCover,
-  composeHead,
   composeKindIn,
   composeKinds,
   composeOpening,
   composeSendKey,
+  lineBegins,
   lineToShare,
   shareLocator,
   shareSource,
   type ComposeKind,
 } from "@/lib/community/compose";
+import { LEFT_KEY } from "@/lib/community/leftWords";
 import type { FlorilegiumItem } from "@/lib/florilegium/florilegium";
-import { COVER_PLATE } from "@/lib/readAloud/covers";
 
 import { aPost, en, uuid } from "./drawn";
-import { community, freshServer, server } from "./screen";
+import { community, freshServer, hold, nothing, say, server } from "./screen";
 import { closePage, control, give, here, settle, shows, tap, write, type El } from "./standIn";
 
 const ROOT = path.join(__dirname, "..", "..", "..");
 const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), "utf8").replace(/\r\n/g, "\n");
-/** A file's code without its notes, so a note about the old form is not read as the form. */
-const code = (rel: string) =>
-  read(rel)
-    .replace(/\{\s*\/\*[\s\S]*?\*\/\s*\}/g, "")
-    .replace(/\/\*[\s\S]*?\*\//g, "")
-    .replace(/^\s*\/\/.*$/gm, "");
-const css = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
-const page = code("components/community/ComposePage.tsx");
+const sheet = read("components/community/write/write.css");
+const layer = read("components/community/write/WriteLayer.tsx");
 
 beforeEach(freshServer);
 afterEach(closePage);
+
 /** The page that is open to write on, and what stands on it. */
-const open = () => here.doc.querySelector("[data-compose-page]");
-const on = (what: string) => open()!.querySelector(what);
-const kind = () => open()?.getAttribute("data-compose-kind");
-const doors = () => open()!.querySelectorAll("[data-compose-door]").map((d) => d.getAttribute("data-compose-door"));
-const words = () => on("[data-compose-words] textarea") as El;
+const page = () => here.doc.querySelector("[data-write-page]");
+const on = (what: string) => page()!.querySelector(what);
+const doors = () => page()!.querySelectorAll("[data-compose-door]");
+const kinds = () => doors().map((d) => d.getAttribute("data-compose-door"));
+const kind = () => (page() ? doors().find((d) => d.getAttribute("aria-checked") === "true")?.getAttribute("data-compose-door") : undefined);
+const title = () => on(".write-title") as El;
+const words = () => on(".write-words") as El;
+const send = () => on("[data-compose-send]")!;
 const field = () => here.doc.querySelector('[data-compose-open="field"]');
+const posts = () => here.doc.querySelectorAll("article[data-post]");
+/** Closes the page, and waits until it has gone back down. */
+const close = async () => {
+  await tap(on("[data-compose-close]"));
+  await settle(WRITE_OUT_MS);
+};
 /** Writes this and posts it, and says what went to the website. */
 async function post(what: string) {
   await write(words(), what);
-  await tap(on("[data-compose-send]"));
-  await settle(COMPOSE_OUT_MS);
+  await tap(send());
+  await settle(WRITE_OUT_MS);
   return server.sent["POST /api/community/posts"];
 }
 
@@ -78,7 +72,7 @@ const FEED = { inGroup: false, asking: false };
 const LANGS = ["ar", "bg", "de", "el", "en", "es", "fil", "fr", "hu", "id", "it", "ka", "ne", "pl", "pt", "ro", "ru", "sr", "tr", "uk", "ur"];
 const catalogs = LANGS.map((l) => [l, JSON.parse(read(`lib/i18n/messages/${l}.json`)) as Record<string, string>] as const);
 
-/** A line gathered from Scripture. */
+/** A line gathered from Scripture, and one from a Father. */
 const john: FlorilegiumItem = {
   id: "a",
   addedAt: 2,
@@ -89,45 +83,40 @@ const john: FlorilegiumItem = {
   chapter: 3,
   verse: 16,
 };
+const athanasius: FlorilegiumItem = {
+  id: "b",
+  addedAt: 1,
+  kind: "father",
+  text: "He was made man that we might be made God.",
+  author: "St. Athanasius the Great",
+  work: "On the Incarnation",
+  href: "/saints/athanasius-the-great/on-the-incarnation#s54",
+};
+const gathered = (...items: FlorilegiumItem[]) => ({ "purify:florilegia": JSON.stringify([{ id: "f", title: "Lines", createdAt: 1, updatedAt: 1, items }]) });
 
-describe("the four ways in", () => {
-  it("the feed: its field opens a discussion for the whole Community, and Share a line opens Share a line", async () => {
-    const opened = composeOpening({ from: "field" }, FEED);
-    expect(opened).toEqual({ kind: "discussion", chapter: null });
+describe("the ways in", () => {
+  it("the feed: its one field opens a discussion for the whole Community, in use inside the tap", async () => {
+    expect(composeOpening({ from: "field" }, FEED)).toEqual({ kind: "discussion", chapter: null });
     expect(composeKinds(false)).toEqual(["discussion", "question", "share"]);
-    expect(composeHead("discussion", { inGroup: false, chapter: null })).toEqual({
-      picture: "/discover/tiles/chat.webp",
-      fallback: null,
-      position: "50% 30%",
-      titleKey: "community.composeTitle",
-    });
     expect(composeAudience(false)).toEqual({ key: "community.postingPublicly", mark: "globe" });
     expect(composeSendKey("discussion")).toBe("community.post");
-
-    expect(composeOpening({ from: "share" }, FEED)).toEqual({ kind: "share", chapter: null });
-    const share = composeHead("share", { inGroup: false, chapter: null });
-    expect(share.picture).toBe("/premium/scribe.v1.webp");
-    expect(share.titleKey).toBe("community.shareALine");
-
-    // One way in at the top of the feed (the fifty, 34, his yes of 2026-12-14): the page holds the three kinds, so the
-    // Share a line pill beside the field went. And no form in a card above the posts: nothing to write in until it opens.
+    // One way in at the top of the feed (the fifty, 34, his yes of 2026-12-14), and nothing to write in until it opens.
     await community();
     expect(here.doc.querySelectorAll("[data-compose-open]")).toHaveLength(1);
     expect(here.doc.querySelector("textarea")).toBeNull();
-    // It opens inside the tap itself, its field in use: only then does a phone raise its keyboard for it.
+    // Inside the tap itself, its field in use: only then does a phone raise its keyboard for it.
     give(field()!, "click");
     expect(here.doc.activeElement === words()).toBe(true);
-    expect([kind(), doors()]).toEqual(["discussion", ["discussion", "question", "share"]]);
+    expect([kind(), kinds()]).toEqual(["discussion", ["discussion", "question", "share"]]);
     expect(shows(on("[data-compose-audience]")!)).toBe(en["community.postingPublicly"]);
-    await tap(on('[data-compose-door="share"]'));
-    expect(kind()).toBe("share");
+    // The head of it is the writer's own, as its card will have it.
+    expect(shows(page()!)).toContain(server.name);
+    await write(title(), "  A name for it ");
+    expect(await post("  A few words.  ")).toMatchObject({ kind: "discussion", title: "A name for it", body: "A few words.", category: null, chapterRef: null, groupId: null });
   });
 
-  it("a parish group: two doors and the group's own words, and the post goes to the group", async () => {
-    const opened = composeOpening({ from: "field" }, { inGroup: true, asking: false });
-    expect(opened).toEqual({ kind: "discussion", chapter: null });
+  it("a parish group: two kinds and the group's own words, and the post goes to the group", async () => {
     expect(composeKinds(true)).toEqual(["discussion", "share"]);
-    expect(composeHead("discussion", { inGroup: true, chapter: null }).titleKey).toBe("community.composeTitleGroup");
     expect(composeAudience(true)).toEqual({ key: "community.postingToGroup", mark: "church" });
     // A group's thread has no Ask a Priest: questions go to the whole Community.
     expect(composeOpening({ from: "field" }, { inGroup: true, asking: true }).kind).toBe("discussion");
@@ -135,11 +124,11 @@ describe("the four ways in", () => {
     expect(composeKindIn("share", true)).toBe("share");
     // Both kinds of post carry the group: the one way the route learns it.
     const group = uuid(7);
-    server.kept = { "purify:florilegia": JSON.stringify([{ id: "f", title: "Lines", createdAt: 1, updatedAt: 1, items: [john] }]) };
+    server.kept = gathered(john);
     await community(`/community/#group-${group}`);
     expect(shows(field()!)).toBe(en["community.composePromptGroup"]);
     await tap(field());
-    expect([kind(), doors()]).toEqual(["discussion", ["discussion", "share"]]);
+    expect([kind(), kinds()]).toEqual(["discussion", ["discussion", "share"]]);
     expect(shows(on("[data-compose-audience]")!)).toBe(en["community.postingToGroup"]);
     expect(await post("A few words for the group.")).toMatchObject({ kind: "discussion", body: "A few words for the group.", groupId: group });
     await tap(field());
@@ -147,219 +136,317 @@ describe("the four ways in", () => {
     expect(await post("And a line.")).toMatchObject({ kind: "scripture", book: "john", chapter: 3, verse: 16, body: "And a line.", groupId: group });
   });
 
-  it("Start a conversation under a chapter: a discussion about it, the chapter's own cover at its head", async () => {
+  it("Start a conversation under a chapter: a discussion about it, asked for once", async () => {
     expect(composeOpening({ from: "chapter", chapter: "john/3" }, FEED)).toEqual({ kind: "discussion", chapter: "john/3" });
-    // St John's cover, which the apps ask of the website, and the plate they carry without a signal.
-    const head = composeHead("discussion", { inGroup: false, chapter: "john/3" });
-    expect(head.picture).toBe("/covers/john.v1.jpg");
-    expect(head.fallback).toBe(COVER_PLATE);
-    expect(head.titleKey).toBe("community.composeTitle");
-    expect(composeCover("john/3")).toEqual({ picture: "/covers/john.v1.jpg", fallback: COVER_PLATE });
-    // A book with no figure of its own wears the plate.
-    expect(composeCover("jude/1").picture).toBe(COVER_PLATE);
-    // A question keeps its own icon; the chapter is still what it is about. A
-    // shared line carries its own place, so it is about no chapter.
-    expect(composeHead("question", { inGroup: false, chapter: "john/3" }).picture).toBe(COMPOSE_PICTURES.question);
     expect(composeAbout("question", "john/3")).toBe("john/3");
     expect(composeAbout("discussion", "john/3")).toBe("john/3");
+    // A shared line carries its own place, so it is about no chapter.
     expect(composeAbout("share", "john/3")).toBeNull();
-    // The way in itself: the chapter's link, Community reading it, the page opening on it, the post about it.
-    expect(code("components/bible/ChapterDiscussions.tsx")).toContain("href={`/community?about=${encodeURIComponent(ref)}#conversations`}");
+    expect(read("components/bible/ChapterDiscussions.tsx")).toContain("href={`/community?about=${encodeURIComponent(ref)}#conversations`}");
     await community("/community/?about=john%2F3#conversations");
-    expect([kind(), shows(on("#compose-title")!)]).toEqual(["discussion", en["community.composeTitle"]]);
-    expect(on("[data-compose-picture] img")?.getAttribute("src")).toMatch(/\/covers\/john\.v1\.jpg$/);
-    expect(shows(open()!)).toContain(en["community.aboutChapter"].replace("{chapter}", "John 3"));
-    // Heard once: a reload does not open it again.
+    const about = en["community.aboutChapter"].replace("{chapter}", "John 3");
+    expect([kind(), shows(on("[data-compose-about]")!)]).toEqual(["discussion", about]);
+    // A reload does not open it again, and neither does a look at Pray together and back.
     expect(here.win.location.search).toBe("");
+    await close();
+    await settle(WRITE_OUT_MS);
+    expect(page()).toBeNull();
+    await tap(field());
+    expect(on("[data-compose-about]")).toBeNull();
+    await close();
+    await closePage();
+    freshServer();
+    await community("/community/?about=john%2F3#conversations");
     expect(await post("A few words about it.")).toMatchObject({ kind: "discussion", chapterRef: "john/3", groupId: null });
   });
 
-  it("Ask a Priest chosen in the feed: a question under the Three Hierarchs, sent as Ask, and public as before", async () => {
+  it("and its chapter can be taken off it", async () => {
+    await community("/community/?about=john%2F3#conversations");
+    await tap(on("[data-compose-about]"));
+    expect(on("[data-compose-about]")).toBeNull();
+    expect(await post("A few words about nothing in particular.")).toMatchObject({ chapterRef: null });
+  });
+
+  it("Ask a Priest chosen in the feed: a question, sent as Ask, and public as before", async () => {
     expect(composeOpening({ from: "field" }, { inGroup: false, asking: true })).toEqual({ kind: "question", chapter: null });
-    const head = composeHead("question", { inGroup: false, chapter: null });
-    expect(head.picture).toBe("/icons/prayer/three-hierarchs.v2.jpg");
-    expect(head.titleKey).toBe("community.askAPriest");
     expect(composeSendKey("question")).toBe("community.askSend");
-    // Questions to clergy stay public: the owner's default, told and not refused.
-    expect(composeAudience(false).key).toBe("community.postingPublicly");
-    // The chip is what says so: the field asks in its words, and a question is sent as one.
     await community();
     await tap(control(en["community.filterQuestions"]));
     expect(shows(field()!)).toBe(en["community.askPrompt"]);
     await tap(field());
-    expect([kind(), shows(on("[data-compose-send]")!)]).toEqual(["question", en["community.askSend"]]);
-    expect(shows(on("[data-compose-note] p")!)).toBe(en["community.askNote"]);
+    expect([kind(), shows(send())]).toEqual(["question", en["community.askSend"]]);
+    expect(shows(on("[data-compose-note]")!)).toContain(en["community.askNote"]);
+    // Questions to clergy stay public: the owner's default, told and not refused.
     expect(shows(on("[data-compose-audience]")!)).toBe(en["community.postingPublicly"]);
     expect(await post("A few words to ask.")).toMatchObject({ kind: "discussion", category: "question", groupId: null });
-    // Its note to the reader, in its own light, under the seal.
-    expect(page).toMatch(/data-compose-note="" className="community-clergy-answer /);
   });
 });
 
 describe("the page", () => {
-  it("is over everything, as a profile is: the feed held still, the tab bar aside, closed by Android's back", () => {
-    expect(page).toContain("createPortal(");
-    expect(page).toMatch(/className="compose-page fixed inset-0 z-\[80\] bg-night"/);
-    expect(page).toMatch(/lockBodyScroll\(\);\s*setOverlayOpen\(true\);/);
-    expect(page).toMatch(/unlockBodyScroll\(\);\s*setOverlayOpen\(false\);/);
-    expect(page).toContain("useAndroidBack(open && !askFiltered, onClose);");
-    expect(page).toMatch(/role="dialog"\s+aria-modal="true"\s+aria-labelledby="compose-title"/);
+  it("is over everything, as a sheet is: the feed held still, the tab bar aside, closed by Escape and the phone's Back", async () => {
+    expect(layer).toMatch(/lockBodyScroll\(\);\s*setOverlayOpen\(true\);/);
+    expect(layer).toMatch(/unlockBodyScroll\(\);\s*setOverlayOpen\(false\);/);
+    expect(layer).toContain("useAndroidBack(open && !asking, onClose);");
     // Tab goes round the page, never out to the feed behind it.
-    expect(page).toContain("focusablesIn(rootRef.current)");
+    expect(layer).toContain("focusablesIn(root.current)");
+    await community();
+    field()!.focus();
+    await tap(field());
+    expect([page()!.getAttribute("role"), page()!.getAttribute("aria-modal"), page()!.getAttribute("aria-label")]).toEqual(["dialog", "true", en["community.composeTitle"]]);
+    give(words(), "keydown", { key: "Escape" });
+    await settle(WRITE_OUT_MS);
+    expect(page()).toBeNull();
+    // The one that opened it has the focus again.
+    expect(here.doc.activeElement === field()).toBe(true);
   });
 
-  it("is as tall as what the keyboard leaves, so only the foot moves as it comes", () => {
-    expect(page).toContain("const frame = useVisibleFrame();");
-    expect(page).toContain("style={frame ? { top: frame.top, height: frame.height } : undefined}");
-    // The words scroll in the middle; the foot, who reads it and Post, is the column's last part.
-    const scroll = page.indexOf('data-compose-scroll=""');
-    const foot = page.indexOf('data-compose-foot=""');
-    expect(scroll).toBeGreaterThan(-1);
-    expect(foot).toBeGreaterThan(scroll);
-    expect(page).toMatch(/className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain"/);
-    expect(page).toMatch(/compose-foot relative z-10 shrink-0/);
-    // Over the keyboard there is no home bar to clear.
-    expect(page).toContain('!keyboard && "safe-pb-edge pb-[env(safe-area-inset-bottom,0px)]"');
-    // Nothing else asks after the keyboard: the page does not fold or scroll
-    // as it comes. The first words fold it, from the doors' own place.
-    expect(page.match(/\bkeyboard\b/g)).toHaveLength(2);
-    expect(page).toMatch(/const by = doors\.getBoundingClientRect\(\)\.bottom - /);
-    expect(page).toMatch(/if \(!open \|\| !writing \|\| was \|\| folded/);
+  it("is as tall as what the keyboard leaves, and nothing in it is measured in parts of the screen", () => {
+    expect(layer).toContain("const frame = useVisibleFrame();");
+    expect(layer).toContain("style={frame ? { top: frame.top, height: frame.height } : undefined}");
+    expect(sheet).not.toMatch(/\d[sdl]?vh/);
+    // Its one button is in the bar at the top, so no foot rides the keyboard (until 2.1 one did).
+    expect(layer).not.toContain("useKeyboardUp");
   });
 
-  it("keeps the draft when it is closed", async () => {
-    // Closing only puts the page away, once it has gone back down (build 108 note 8).
-    const close = async () => {
-      await tap(control(en["common.close"], open()!));
-      await settle(COMPOSE_OUT_MS);
-    };
+  it("comes up from the foot opaque, goes down the same way, and is drawn until it has gone", () => {
+    const rise = sheet.slice(sheet.indexOf("@keyframes write-in {"), sheet.indexOf("@keyframes write-out {"));
+    expect(rise).toContain("transform: translateY(100%);");
+    expect(rise).not.toContain("opacity");
+    expect(sheet).toMatch(/\.write-page\[data-leaving\] \{\s*pointer-events: none;\s*animation: write-out 300ms /);
+    expect(WRITE_OUT_MS).toBe(300);
+    // With Purify's motion off it is there, and gone, at once.
+    expect(sheet).toMatch(/:where\(\[data-motion="reduce"\]\) \.write-page \{\s*animation: none;/);
+    expect(layer).toMatch(/if \(prefersReducedMotion\(\)\) setDrawn\(false\);\s*else setLeaving\(true\);/);
+  });
+
+  it("has no box round the words that are written (his choice, 2026-12-06: No box at all), and a keyboard keeps its ring", () => {
+    expect(sheet).toMatch(/:where\(html\[data-input="pointer"\]\) :is\(\.write-title, \.write-words\):focus-visible \{\s*outline: none;\s*\}/);
+    expect(sheet).not.toContain('html[data-input="keyboard"]');
+  });
+
+  it("keeps the title larger than the words on a phone, where every field is held to 16px", () => {
+    const size = (of: string) => Number(new RegExp(`\\n\\.write-page ${of.replace(".", "\\.")} \\{\\s*font-size: (\\d+)px;`).exec(sheet)?.[1]);
+    expect([size(".write-title"), size(".write-words")]).toEqual([22, 17]);
+  });
+
+  it("goes on from the title to the words with Enter, and takes no break into a title", async () => {
     await community();
     await tap(field());
-    await write(words(), "A few words, not posted yet.");
-    await close();
-    expect(open()).toBeNull();
-    await tap(field());
-    expect(words().value).toBe("A few words, not posted yet.");
-    // Only a post sent clears them.
-    await post("A few words, posted.");
-    expect(open()).toBeNull();
-    await tap(field());
-    expect(words().value).toBe("");
+    title().focus();
+    const enter = give(title(), "keydown", { key: "Enter", isComposing: false });
+    await settle();
+    expect(enter.defaultPrevented).toBe(true);
+    expect(here.doc.activeElement === words()).toBe(true);
+    await write(title(), "One\n  two");
+    expect(title().value).toBe("One two");
   });
 
-  it("draws the kinds as a saint's page's doors, never pills", () => {
-    // The one choice (app/pieces.css, .ui-choice), as a saint's page and a profile have it: a name, no icon, no pill.
-    expect(page).toContain('className="ui-choice mt-7"');
-    expect(read("components/saints/SaintDoors.tsx")).toMatch(/className="ui-choice saint-head-in/);
-    expect(page).toContain("aria-pressed={k === kind}");
-    expect(page).toMatch(/className="min-w-0"\s*>\s*<span className="max-w-full truncate">\{t\(COMPOSE_KIND_KEYS\[k\]\)\}<\/span>\s*<\/button>/);
-    expect(page).not.toContain("KindMark");
-    // The slim row under the bar is a copy for the eye and the finger.
-    expect(page).toMatch(/ref=\{stripRef\}\s+aria-hidden/);
-  });
-
-  it("wears a head of its own: the kind's picture fading in under its shade", () => {
-    expect(page).toContain('<span key={head.picture} className="community-head-img absolute inset-0">');
-    expect(page).toContain('<span className="community-head-shade absolute inset-0" />');
-    // No new pictures: each is in the apps already.
-    for (const src of Object.values(COMPOSE_PICTURES)) expect(fs.existsSync(path.join(ROOT, "public", src)), src).toBe(true);
-  });
-
-  it("shows a shared line as the card it becomes in the feed", async () => {
-    server.posts = [aPost({ kind: "scripture", body: null, quote_text: john.text, quote_source: "John 3:16", quote_href: "/bible/john/3" })];
-    server.kept = { "purify:florilegia": JSON.stringify([{ id: "f", title: "Lines", createdAt: 1, updatedAt: 1, items: [john] }]) };
+  it("sends nothing of a letter or two of nothing", async () => {
     await community();
     await tap(field());
-    await tap(on('[data-compose-door="share"]'));
-    // What stands on the card, how its words are set, and whether it is set down the middle. In the feed its Read and
-    // Share can be tapped; here they are drawn on it.
-    const looks = (card: El | null) => {
-      const quote = card?.querySelector("blockquote p");
-      return {
-        stands: card?.children.map((c) => c.tagName.toLowerCase()),
-        words: quote?.textContent,
-        set: quote?.getAttribute("class"),
-        centred: card?.getAttribute("class")?.includes("text-center"),
-      };
-    };
-    expect(looks(on("[data-compose-card]"))).toEqual(looks(here.doc.querySelector("article[data-post] figure")));
+    expect(send().hasAttribute("disabled")).toBe(true);
+    await write(words(), "  a ");
+    expect(send().hasAttribute("disabled")).toBe(true);
+    await write(words(), "ab");
+    expect(send().hasAttribute("disabled")).toBe(false);
   });
 
-  it("rings what is chosen, with no light round it", () => {
-    expect(css).toMatch(/\.compose-lit \{\s*box-shadow: 0 0 0 1px [^,;]*;/);
-    // The page's own chrome has no gold: only the reader's Plus frame may wear it.
-    expect(page).not.toMatch(/gold|amber|yellow|premium/i);
-    expect(page).toContain("decoration={decoration}");
-  });
-
-  it("moves only on Purify's motion switch", () => {
-    expect(css).toMatch(/\.compose-page \{\s*animation: compose-in 440ms var\(--ease-house\) backwards;/);
-    expect(css).toMatch(/:where\(\[data-motion="reduce"\]\) \.compose-page,\s*:where\(\[data-motion="reduce"\]\) \.compose-page\[data-leaving\] \{\s*animation: none;/);
-    expect(css).toMatch(/:where\(\[data-motion="reduce"\]\) \.compose-fold,\s*:where\(\[data-motion="reduce"\]\) \[data-folded\] \.compose-fold \{\s*transition: none;/);
-    // The fold's scroll, on the same switch. From 1.9 it goes a frame at a
-    // time (lib/ui/glideScroll.ts): a smooth scrollBy was ended by the caret
-    // of the letter typed, and the head never folded.
-    expect(page).toContain("glideScroll(root, by, { smooth: !prefersReducedMotion() })");
-    // Beside Community's own CSS, not at the end of the file.
-    const raw = read("app/globals.css");
-    const at = raw.indexOf("/* ── Making a post: a page of its own (1.8)");
-    expect(at).toBeGreaterThan(raw.indexOf("/* ── Community: Pray together and Talk together (1.8)"));
-    expect(at).toBeLessThan(raw.indexOf("/* Route entrance."));
-  });
-
-  it("has every word it asks for in all 21 languages, beside its feature's own", () => {
+  it("has every word it asks for in all 21 languages", () => {
     const keys = new Set<string>([
       ...Object.values(COMPOSE_KIND_KEYS),
-      ...(["discussion", "question", "share"] as ComposeKind[]).flatMap((k) => [
-        composeHead(k, { inGroup: false, chapter: null }).titleKey,
-        composeHead(k, { inGroup: true, chapter: null }).titleKey,
-        composeSendKey(k),
-      ]),
+      ...(["discussion", "question", "share"] as ComposeKind[]).map(composeSendKey),
       composeAudience(false).key,
       composeAudience(true).key,
       "community.composeKinds",
+      "community.composeTitle",
+      "community.composeTitleGroup",
       "community.yourFlorilegium",
     ]);
     for (const [lang, messages] of catalogs) {
       for (const key of keys) expect(messages[key], `${lang} ${key}`).toBeTruthy();
       // Translated, not the English copied.
       if (lang !== "en") expect(messages["community.composeKinds"], lang).not.toBe("Kind of post");
-      // The head says what the folded row asks, without its dots.
+      // The page is called what the field asks, without its dots.
       expect(`${messages["community.composeTitle"]}…`, lang).toBe(messages["community.composePrompt"]);
       expect(`${messages["community.composeTitleGroup"]}…`, lang).toBe(messages["community.composePromptGroup"]);
-      const order = Object.keys(messages);
-      expect(order.indexOf("community.composeTitle"), lang).toBe(order.indexOf("community.composePromptGroup") + 1);
-      expect(order.indexOf("community.yourFlorilegium"), lang).toBe(order.indexOf("community.moreInFlorilegium") + 1);
     }
   });
 });
 
-describe("the walk", () => {
-  it("opens the page each way on the built app, and watches the keyboard come", () => {
-    const walk = read("scripts/export-walk.mjs");
-    const at = walk.indexOf("await section(47, async () => {");
-    expect(at).toBeGreaterThan(-1);
-    const section = walk.slice(at, walk.indexOf("\n});", at));
-    for (const way of ['[data-compose-open="field"]', '[data-compose-door="share"]', 'en["community.filterQuestions"]', "/community/#group-", 'a[href*="about=john"]']) {
-      expect(section, way).toContain(way);
-    }
-    expect(section).toContain("nothing moves as the keyboard comes");
-    expect(section).toContain("window.__keyboard(px)");
+describe("what was written waits (his note 45)", () => {
+  it("through a close, and in the field as its own first words", async () => {
+    await community();
+    await tap(field());
+    await write(title(), "A name");
+    await write(words(), "A few words,\n\nnot posted yet.");
+    await close();
+    expect(page()).toBeNull();
+    expect(shows(field()!)).toBe("A name A few words, not posted yet.");
+    // To a screen reader the field is still what it is for.
+    expect(field()!.getAttribute("aria-label")).toBe(`${en["community.composePrompt"]} A name A few words, not posted yet.`);
+    await tap(field());
+    expect([title().value, words().value]).toEqual(["A name", "A few words,\n\nnot posted yet."]);
+    // Only a post sent clears them.
+    await post("A few words, posted.");
+    expect(page()).toBeNull();
+    expect(shows(field()!)).toBe(en["community.composePrompt"]);
+    await tap(field());
+    expect([title().value, words().value]).toEqual(["", ""]);
+  });
+
+  it("through the app being closed, and for its own reader alone", async () => {
+    await community();
+    await tap(field());
+    await tap(on('[data-compose-door="question"]'));
+    await write(words(), "Something to ask, begun on the bus.");
+    await settle(600);
+    const phone = here.win.localStorage.getItem(LEFT_KEY)!;
+    await closePage();
+
+    freshServer();
+    server.kept = { [LEFT_KEY]: phone };
+    await community();
+    expect(shows(field()!)).toBe("Something to ask, begun on the bus.");
+    await tap(field());
+    expect([kind(), words().value]).toEqual(["question", "Something to ask, begun on the bus."]);
+    await closePage();
+
+    // Another reader on the same phone sees nothing of it.
+    freshServer();
+    server.kept = { [LEFT_KEY]: phone.replace('"uid":"u1"', '"uid":"u2"') };
+    await community();
+    expect(shows(field()!)).toBe(en["community.composePrompt"]);
+  });
+
+  it("each in its own place: a group's is not in the feed, and a chapter's opens from its chapter", async () => {
+    const group = uuid(7);
+    await community(`/community/#group-${group}`);
+    await tap(field());
+    await write(words(), "For the group alone.");
+    await close();
+    await settle(600);
+    const phone = here.win.localStorage.getItem(LEFT_KEY)!;
+    await closePage();
+    freshServer();
+    server.kept = { [LEFT_KEY]: phone };
+    await community();
+    expect(shows(field()!)).toBe(en["community.composePrompt"]);
+  });
+});
+
+describe("sent", () => {
+  it("its card stands in the feed as the page goes down, before any read has it, and comes in once", async () => {
+    server.posts = [aPost({ id: uuid(1), body: "One that was there." })];
+    await community();
+    expect(posts().map(shows)[0]).toContain("One that was there.");
+    // From here on the feed is not read again: what stands in it is what the page itself knows.
+    hold("GET /api/community/posts?");
+    await tap(field());
+    await write(title(), "A name");
+    await write(words(), "New here, and glad of it.");
+    await tap(send());
+    const first = posts()[0];
+    expect(shows(first)).toContain("New here, and glad of it.");
+    expect(shows(first)).toContain("A name");
+    expect(shows(first)).toContain(server.name);
+    expect(first.closest("[data-fresh]")).not.toBeNull();
+    await settle(1000);
+    expect(posts()[0].closest("[data-fresh]")).toBeNull();
+    expect(posts()).toHaveLength(2);
+    // Said to a screen reader as well.
+    expect(here.doc.querySelectorAll('[role="status"]').map((e) => e.textContent)).toContain(en["writeNew.posted"]);
+  });
+
+  it("shows itself: where the list that is open would not hold it, All is opened", async () => {
+    await community();
+    await tap(control(en["community.filterQuestions"]));
+    await tap(field());
+    await tap(on('[data-compose-door="discussion"]'));
+    await post("Not a question after all.");
+    const all = control(en["community.filterAll"])!;
+    expect(all.getAttribute("aria-pressed") ?? all.getAttribute("aria-selected") ?? all.getAttribute("aria-checked")).toBe("true");
+    expect(shows(posts()[0])).toContain("Not a question after all.");
+  });
+
+  it("a shared line stands as the card it was on the page it was written on", async () => {
+    server.kept = gathered(john);
+    await community();
+    hold("GET /api/community/posts?");
+    await tap(field());
+    await tap(on('[data-compose-door="share"]'));
+    const looks = (card: El | null) => ({ words: card?.querySelector("blockquote p")?.textContent, set: card?.querySelector("blockquote p")?.getAttribute("class") });
+    const there = looks(on("[data-compose-card]"));
+    expect(there.words).toBe(john.text);
+    await tap(send());
+    await settle(WRITE_OUT_MS);
+    expect(looks(posts()[0].querySelector("figure"))).toEqual(there);
+    // What went to the website is where it is from, and never its words.
+    expect(JSON.stringify(server.sent["POST /api/community/posts"])).not.toContain("begotten");
+  });
+});
+
+describe("not sent", () => {
+  const refused = async (answer: () => Response) => {
+    await community();
+    await tap(field());
+    await write(words(), "A few words.");
+    server.says["POST /api/community/posts"] = answer;
+    await tap(send());
+    return { why: page()?.querySelector('[role="alert"]')?.textContent ?? null, words: page() ? words().value : null };
+  };
+
+  it("keeps its words on the page, with the reason over them in the reader's own language", async () => {
+    expect(await refused(say({ error: "x", code: "duplicate" }, 409))).toEqual({ why: en["community.err.duplicate"], words: "A few words." });
+    await closePage();
+    freshServer();
+    expect(await refused(nothing)).toEqual({ why: en["auth.noSignal"], words: "A few words." });
+    await closePage();
+    freshServer();
+    expect(await refused(say({ error: "x" }, 500))).toEqual({ why: en["community.postFailed"], words: "A few words." });
+  });
+
+  it("closed while it was on its way, says so at the foot, and its words are in the field", async () => {
+    await community();
+    await tap(field());
+    await write(words(), "On the way out of the door.");
+    const go = hold("POST /api/community/posts");
+    server.says["POST /api/community/posts"] = nothing;
+    await tap(send());
+    await close();
+    go();
+    await settle();
+    expect(shows(here.doc.querySelector("[data-undo-bar]")!)).toContain(en["auth.noSignal"]);
+    expect(shows(field()!)).toBe("On the way out of the door.");
+  });
+
+  it("asks first where the word filter would hide some of it, and the card shows what it leaves", async () => {
+    await community();
+    await tap(field());
+    await write(words(), "A few darn words.");
+    server.says["POST /api/community/posts"] = say({ error: "x", code: "filtered", preview: { title: null, body: "A few **** words." } }, 409);
+    await tap(send());
+    expect(control(en["community.filteredPost"])).toBeDefined();
+    server.says = {};
+    hold("GET /api/community/posts?");
+    await tap(control(en["community.filteredPost"]));
+    await settle(WRITE_OUT_MS);
+    expect(server.sent["POST /api/community/posts"]).toMatchObject({ body: "A few darn words.", confirmFiltered: true });
+    expect(shows(posts()[0])).toContain("A few **** words.");
+  });
+
+  it("held for a moderator, says so, and stands nowhere yet", async () => {
+    await community();
+    await tap(field());
+    server.says["POST /api/community/posts"] = say({ ok: true, id: uuid(700), held: true, code: "held" });
+    await post("A few words to be looked at.");
+    expect(posts()).toHaveLength(0);
+    expect(shows()).toContain(en["community.heldNotice"]);
+    expect(shows(field()!)).toBe(en["community.composePrompt"]);
   });
 });
 
 describe("a shared line", () => {
-  const athanasius: FlorilegiumItem = {
-    id: "b",
-    addedAt: 1,
-    kind: "father",
-    text: "He was made man that we might be made God.",
-    author: "St. Athanasius the Great",
-    work: "On the Incarnation",
-    href: "/saints/athanasius-the-great/on-the-incarnation#s54",
-  };
-
-  it("is the one picked, and until one is, the newest gathered, as the sheet draws it", () => {
+  it("is the one picked, and until one is, the newest gathered", () => {
     expect(lineToShare([john, athanasius], null)).toBe(john);
     expect(lineToShare([john, athanasius], "b")).toBe(athanasius);
     // A pick no longer in the Florilegium gives way to the newest.
@@ -380,60 +467,46 @@ describe("a shared line", () => {
     expect(shareSource(john)).toBe("John 3:16");
     expect(shareSource(athanasius)).toBe("St. Athanasius the Great, On the Incarnation");
   });
-});
 
-describe("the page comes up and goes down whole (build 108 note 8)", () => {
-  // His word, 2026-12-06: "it's very buggy and laggy when pulling the menu up and out". Filmed on the
-  // export: it faded in over the feed, whose words read through it for a third of a second, and it was
-  // cut away at once on closing.
-  const css = read("app/globals.css");
-  const page = read("components/community/ComposePage.tsx");
-
-  it("rises from the foot of the screen, opaque all the way, as a sheet does", () => {
-    const rise = css.slice(css.indexOf("@keyframes compose-in {"), css.indexOf("@keyframes compose-out {"));
-    expect(rise).toContain("transform: translateY(100%);");
-    expect(rise).not.toContain("opacity");
+  it("begins, in the list, with whole words of its own and no dots after them", () => {
+    expect(lineBegins(athanasius.text)).toBe(athanasius.text);
+    const long = lineBegins(john.text, 40);
+    expect(john.text.startsWith(long)).toBe(true);
+    expect(john.text[long.length]).toBe(" ");
+    expect(long).not.toMatch(/…|\.\.\.$/);
   });
 
-  it("goes back down the same way as it closes, at a sheet's close, and is drawn until it has gone", () => {
-    expect(css).toMatch(/@keyframes compose-out \{\s*to \{\s*transform: translateY\(100%\);/);
-    expect(css).toMatch(/\.compose-page\[data-leaving\] \{\s*pointer-events: none;\s*animation: compose-out 300ms cubic-bezier\(0\.4, 0, 1, 1\) forwards;/);
-    expect(page).toContain("export const COMPOSE_OUT_MS = 300;");
-    expect(page).toContain('data-leaving={leaving ? "" : undefined}');
-    expect(page).toContain("if (!drawn || typeof document === \"undefined\") return null;");
-    // With Purify's motion off it goes at once.
-    expect(page).toMatch(/if \(prefersReducedMotion\(\)\) setDrawn\(false\);\s*else setLeaving\(true\);/);
-  });
-});
-
-describe("the page holds still as the keyboard comes and goes (build 108 note 8)", () => {
-  // His screenshots of 2026-12-06: with the keyboard up the head was folded; with it down, the head popped
-  // back open and the words jumped 36px. The words' box was a share of the window's height (36svh), which
-  // grows back as the keyboard goes, and the page was then not tall enough to stay where it was.
-  const page = read("components/community/ComposePage.tsx");
-
-  it("keeps the words' box one height, keyboard up or down", () => {
-    // A discussion's or a question's words (a shared line's note is a box of its own, the one before).
-    const box = /data-compose-words="" className="mt-4">[\s\S]*?as="textarea"[\s\S]*?className="([^"]+)"/.exec(page)![1];
-    expect(box).toContain("min-h-[12rem]");
-    expect(box).not.toMatch(/[sdl]?vh/);
-  });
-
-  it("keeps room after the page's end once the first words have folded the head, until it opens again", () => {
-    expect(page).toContain("if (by > 0) setFoldRoom(Math.ceil(by));");
-    expect(page).toMatch(/if \(open\) \{\s*setFolded\(false\);\s*setFoldRoom\(0\);\s*\}/);
-    expect(page).toContain('style={foldRoom ? { minHeight: `calc(100% + ${foldRoom}px)` } : undefined}');
+  it("is chosen in the list, one at a time, and with none gathered the page says where they come from", async () => {
+    server.kept = gathered(john, athanasius);
+    await community();
+    await tap(field());
+    await tap(on('[data-compose-door="share"]'));
+    const chosen = () => page()!.querySelectorAll("[data-compose-line]").map((l) => l.getAttribute("aria-checked"));
+    expect(chosen()).toEqual(["true", "false"]);
+    await tap(on('[data-compose-line="b"]'));
+    expect(chosen()).toEqual(["false", "true"]);
+    expect(on("[data-compose-card] blockquote p")!.textContent).toBe(athanasius.text);
+    await closePage();
+    freshServer();
+    await community();
+    await tap(field());
+    await tap(on('[data-compose-door="share"]'));
+    expect(on("[data-compose-card]")).toBeNull();
+    expect(send().hasAttribute("disabled")).toBe(true);
+    expect(control(en["community.openFlorilegium"])?.getAttribute("href")).toBe("/florilegium");
   });
 });
 
-describe("a post's words, tapped (build 108 note 7)", () => {
-  // His screenshot of "dsjn": the house's fine edge round a tapped field, drawn round words with no padding,
-  // set the first letters in its corner. His choice of 2026-12-06: "No box at all".
-  const css = read("app/globals.css");
-
-  it("show they are being written by the caret alone, and a keyboard keeps its ring", () => {
-    expect(css).toMatch(/:where\(html\[data-input="pointer"\]\) \[data-compose-words\] textarea:focus-visible \{\s*outline: none;\s*\}/);
-    // Scoped to a finger or a mouse: nothing here touches html[data-input="keyboard"].
-    expect(css).not.toMatch(/html\[data-input="keyboard"\][^{]*\[data-compose-words\]/);
+describe("the walk", () => {
+  it("opens the page each way on the built app, and watches the keyboard come", () => {
+    const walk = read("scripts/export-walk.mjs");
+    const at = walk.indexOf("await section(47, async () => {");
+    expect(at).toBeGreaterThan(-1);
+    const section = walk.slice(at, walk.indexOf("\n});", at));
+    for (const way of ['[data-compose-open="field"]', '[data-compose-door="share"]', 'en["community.filterQuestions"]', "/community/#group-", 'a[href*="about=john"]']) {
+      expect(section, way).toContain(way);
+    }
+    expect(section).toContain("nothing moves as the keyboard comes");
+    expect(section).toContain("window.__keyboard(px)");
   });
 });

@@ -80,7 +80,7 @@ export function PathReviews({ long, reviews }: { long: boolean; reviews: readonl
           <li key={r.id} {...comes(0, "side")} dir="auto">
             <figure className="flex h-full flex-col">
               <Stars label={t("home.apps.outOfFive", { rating: r.stars.toFixed(1) })} count={r.stars} outOf={5} size={14} tone="ink" />
-              <blockquote className="mt-4 font-sans text-[17px] leading-[1.5] text-paper">
+              <blockquote className="mt-4 font-sans text-[17px] leading-[1.5] text-ink">
                 {r.title ? <span className="block font-semibold">{r.title}</span> : null}
                 {r.quote}
               </blockquote>
@@ -100,7 +100,7 @@ function RowButton({ label, disabled, onClick, back }: { label: string; disabled
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className="tap-press grid size-11 place-items-center rounded-full text-paper ring-1 ring-inset ring-paper/25 transition-[background-color,opacity] hover:bg-paper/[0.08] disabled:pointer-events-none disabled:opacity-30 motion-reduce:transition-none"
+      className="tap-press grid size-11 place-items-center rounded-full text-ink ring-1 ring-inset ring-paper/25 transition-[background-color,opacity] hover:bg-paper/[0.08] disabled:pointer-events-none disabled:opacity-30 motion-reduce:transition-none"
     >
       <ChevronRight size={18} className={back ? "-scale-x-100 rtl:scale-x-100" : "rtl:-scale-x-100"} />
     </button>

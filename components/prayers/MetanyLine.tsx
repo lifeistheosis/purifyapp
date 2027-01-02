@@ -49,7 +49,7 @@ export function MetanyLine({ hour }: { hour: string }) {
       ))}
       <Link
         href={METANY_GUIDE_HREF}
-        className="tap-press mt-1 inline-flex min-h-11 items-center gap-1 font-sans text-ui font-semibold text-paper hover:underline hover:underline-offset-4"
+        className="tap-press mt-1 inline-flex min-h-11 items-center gap-1 font-sans text-ui font-semibold text-ink hover:underline hover:underline-offset-4"
       >
         {t(WORDS.open.key)}
         <ChevronRight size={15} className="text-paper/60 rtl:-scale-x-100" />

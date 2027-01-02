@@ -1344,9 +1344,11 @@ describe("a page addressed by its query", () => {
   const bridge = read("components/nav/RouteTransition.tsx");
   const query = bridge.slice(bridge.indexOf("function QueryRoute("));
 
-  it("is the export's page for a piece, and only it", () => {
+  it("is the export's page for a piece and a post of Community, and only they", () => {
     expect(namedByQuery("/shop/icons/detail/")).toBe(true);
     expect(namedByQuery("/shop/icons/detail")).toBe(true);
+    expect(namedByQuery("/community/")).toBe(true);
+    expect(namedByQuery("/community/new/")).toBe(false);
     expect(namedByQuery("/shop/icons/basil")).toBe(false);
     expect(namedByQuery("/shop/orders/detail/")).toBe(false);
     expect(namedByQuery("/saints/")).toBe(false);
@@ -1370,7 +1372,8 @@ describe("a page addressed by its query", () => {
   });
 
   it("is pictured by a mark of its own, mounted only on such a page, inside its own Suspense boundary", () => {
-    expect(bridge).toContain("{namedByQuery(pathname) ? (");
+    // Once the app is awake, never in its first drawing: routeMark.test.ts.
+    expect(bridge).toContain("{awake && namedByQuery(pathname) ? (");
     expect(bridge).toMatch(/<Suspense fallback=\{null\}>\s*<QueryRoute pathname=\{pathname\} queryRef=\{queryRef\} \/>\s*<\/Suspense>/);
     expect(query).toContain("const page = pageOf(pathname, search);");
     expect(query).toContain("const changing = settled !== page;");

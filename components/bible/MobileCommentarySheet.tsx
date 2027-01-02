@@ -275,7 +275,7 @@ function NoteCard({
             aria-expanded={depth > 0 && !closing}
             aria-controls={textId}
             // Pulled to the words' start (-ms-1), so in Arabic it sits under their right edge and its arrow mirrors.
-            className="-ms-1 mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-pill px-1 font-sans text-caption font-semibold text-premium-ink transition-opacity hover:opacity-80"
+            className="-ms-1 mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-pill px-1 font-sans text-caption font-semibold text-ink transition-opacity hover:opacity-80"
           >
             {deeper || closing ? t("bible.continueReading") : t("bible.showLess")}
             <svg
@@ -474,7 +474,7 @@ export function MobileCommentarySheet({
                   reader. Inside the name, "John 1:1" and its 27 read as "John 1:127" (2.1, the minimalist
                   batch, 11). */}
               <p className="mt-0.5 flex min-w-0 items-center gap-2">
-                <span id={titleId} className="truncate font-heading font-semibold text-body text-paper">
+                <span id={titleId} className="truncate font-heading font-semibold text-body text-ink">
                   {lastHeading ?? `${bookName} ${chapter}:${shownVerse}`}
                 </span>
                 {notes.length > 0 ? (

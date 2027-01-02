@@ -158,6 +158,9 @@ def spoken_plainly(text):
 CLAUSE_END = re.compile(r"""(?<=[.:;?!])\s|(?<=[.:;?!][”’"')])\s|(?<=[.:;?!][”’"')][”’"')])\s|(?<=—)(?=\S)""")
 # The rest a voice takes inside a verse read clause by clause, by what the clause ends with.
 CLAUSE_PAUSE = {",": 0.26, ":": 0.36, ";": 0.36, "—": 0.36, ".": 0.45, "?": 0.45, "!": 0.45}
+# The small words a reader may take a breath before, where a clause has no mark of its own, and that breath.
+TURNS = set("and or nor but for against unto that which who whom whose when where because if as than with from by in into upon through until before after".split())
+BREATH = 0.12
 
 
 def clauses(text):
@@ -178,8 +181,101 @@ def clauses(text):
                 run = ""
         if run:
             out[-1:] = [f"{out[-1]} {run}"] if out and out[-1].endswith(",") else [*out[-1:], run]
-    ends = [re.sub(r"[”’\"')\s]+$", "", p)[-1:] for p in out]
-    return [(p, CLAUSE_PAUSE.get(e, 0.26)) for p, e in zip(out, ends)]
+    return with_rests(out)
+
+
+def at_commas(text):
+    """A clause cut at every comma, for one that does not come whole in one breath either: no part of fewer than two words."""
+    out = []
+    for bit in re.split(r"(?<=,)\s", spoken(text).strip()):
+        if out and (words(out[-1]) < 2 or words(bit) < 2):
+            out[-1] = f"{out[-1]} {bit}"
+        else:
+            out.append(bit)
+    return with_rests(out)
+
+
+def at_turn(text):
+    """A clause with no mark to cut at, cut once: before a small word between two comings of one word, which is where these
+    models leap from the first to the second and lose all between ("wrath against the day of wrath", Charlotte's Romans
+    2:5, 2027-01-02), or of two that end alike ("accusing or else excusing"). Of several such places, the one that parts
+    the longest word from its second coming, and then the nearest to the middle. Never fewer than two words alone."""
+    bits = spoken(text).split()
+    plain = [re.sub(r"[^a-z]", "", b.lower()) for b in bits]
+    ends = [w[-5:] for w in plain]
+    best = None
+    for i in range(2, len(bits) - 1):
+        if plain[i] not in TURNS:
+            continue
+        twice = (set(ends[:i]) & set(ends[i:])) - {""}
+        if not twice:
+            continue
+        rank = (max(len(w) for w in twice), -abs(i - len(bits) / 2))
+        if best is None or rank > best[0]:
+            best = (rank, i)
+    if best is None:
+        return with_rests([" ".join(bits)])
+    return [(" ".join(bits[: best[1]]), BREATH), *with_rests([" ".join(bits[best[1] :])])]
+
+
+def with_rests(parts):
+    """Each part with the rest after it, by what it ends with."""
+    ends = [re.sub(r"[”’\"')\s]+$", "", p)[-1:] for p in parts]
+    return [(p, CLAUSE_PAUSE.get(e, 0.26)) for p, e in zip(parts, ends)]
+
+
+def still(samples, under_db=-20.0):
+    """Where a take is not a voice: its fiftieths of a second this far under its loud ones, as runs of (start, end) in
+    seconds. A breath or the end of a word is short; what is long is silence, or the hiss a model fills it with. A sound
+    shorter than three of them in the middle of it is a crackle, not a voice."""
+    frame = SR // 50
+    rms = [math.sqrt(sum(x * x for x in samples[i : i + frame]) / frame) for i in range(0, len(samples) - frame + 1, frame)]
+    if not rms:
+        return []
+    loud = sorted(rms)[int(0.9 * (len(rms) - 1))]
+    low = [x < loud * 10 ** (under_db / 20) for x in rms]
+    voice = 0
+    for i, quiet in enumerate([*low, True]):
+        if not quiet:
+            voice += 1
+        else:
+            if 0 < voice < 3 and i > voice and i < len(low):
+                low[i - voice : i] = [True] * voice
+            voice = 0
+    runs, start = [], None
+    for i, quiet in enumerate([*low, False]):
+        if quiet and start is None:
+            start = i
+        elif not quiet and start is not None:
+            runs.append((start * frame / SR, i * frame / SR))
+            start = None
+    return runs
+
+
+# No rest inside a verse is as long as this, and no word's end or breath before it: what is, is no voice.
+NO_VOICE = 1.1
+
+
+def without_hiss(samples, keep=0.2, fade=0.05):
+    """A take without the long hiss a model may begin or end it with (George's Romans 2:22 in the World English Bible:
+    five seconds of it where "do you rob temples?" was due, 2027-01-02), and whether one is left inside it."""
+    runs = [r for r in still(samples) if r[1] - r[0] >= NO_VOICE]
+    length = len(samples) / SR
+    head = next((end for start, end in runs if start < 0.05), None)
+    tail = next((start for start, end in runs if end > length - 0.05), None)
+    inside = [r for r in runs if r[0] >= 0.05 and r[1] <= length - 0.05]
+    if head is None and tail is None:
+        return samples, bool(inside)
+    a = round(max(0.0, head - keep) * SR) if head is not None else 0
+    b = round(min(length, tail + keep) * SR) if tail is not None else len(samples)
+    cut = samples[a:b]
+    for i in range(min(len(cut), round(fade * SR))):
+        k = i / (fade * SR)
+        if tail is not None:
+            cut[-1 - i] *= k
+        if head is not None:
+            cut[i] *= k
+    return cut, bool(inside)
 
 
 def trim(samples, floor_db=-46.0, before=0.02, after=0.06):
@@ -371,12 +467,13 @@ def lost_words(want, heard):
 
 class HeardBack:
     """Every verse heard back by speech recognition (HEARING_MODEL) before it is laid in its recording. A model of the
-    new kind can drop, slur or add words, which Scripture cannot have. A take with a word lost or added (lost_words) is
-    spoken again with a new seed, up to three times, and one with a word heard as another word once more; a verse that is
-    still not whole is spoken clause by clause, each heard back the same way, since what these models lose is a phrase
-    that comes twice in one breath (George's Romans 2:1, "for wherein thou judgest another", 2027-01-02). The take heard
-    best is kept. The report lists what was never heard whole (`misses`) and the words heard as others (`others`), for a
-    person to listen to."""
+    new kind can drop, slur or add words, which Scripture cannot have. A take with a word lost or added (lost_words), or
+    with a long hiss inside it (without_hiss), is spoken again with a new seed, up to three times, and one with a word
+    heard as another word once more; a verse that is still not whole is spoken clause by clause, a clause that is not,
+    comma by comma, and what is left, in two or three breaths (at_turn), each heard back the same way, since what these
+    models lose is a phrase that comes twice in one breath (George's Romans 2:1, "for wherein thou judgest another",
+    2027-01-02). The take heard best is kept. The report lists what was never heard whole (`misses`), the words heard as
+    others (`others`) and the verses spoken in parts (`inParts`), for a person to listen to."""
 
     TRIES = 3
 
@@ -385,7 +482,7 @@ class HeardBack:
 
         self.engine = engine
         self.asr = WhisperModel(pinned(HEARING_MODEL), device="cpu", compute_type="int8", cpu_threads=threads or 0)
-        self.misses, self.others = [], []
+        self.misses, self.others, self.in_parts = [], [], []
 
     def heard(self, samples):
         import numpy as np
@@ -400,29 +497,41 @@ class HeardBack:
         """The best of up to TRIES takes: words lost or added, words heard as others, the sound, and what was heard."""
         want, best = plain_words(text), None
         for tryno in range(self.TRIES):
-            samples = trim(self.engine.speak(text, voice, tryno))
+            samples, hiss = without_hiss(trim(self.engine.speak(text, voice, tryno)))
             if not want:
                 return 0, [], samples, ""
             # A take far longer than its words (over a second a word, and ten seconds) talked on: not heard, made again.
             said = "" if len(samples) / SR > max(10.0, 1.0 * len(want)) else self.heard(samples)
             share, wrong, other = lost_words(want, plain_words(said))
+            wrong += hiss
             if best is None or (wrong, len(other), 1 - share) < best[0]:
                 best = ((wrong, len(other), 1 - share), other, samples, said)
             if not best[0][0] and (tryno or not other):
                 break
         return best[0][0], best[1], best[2], best[3]
 
-    def speak(self, text, voice, attempt=0):
-        lost, other, audio, said = self.best_take(text, voice)
-        parts = clauses(text) if lost else []
-        takes = [self.best_take(part, voice) for part, _ in parts] if len(parts) > 1 else []
-        if takes and sum(t[0] for t in takes) < lost:
-            lost, other, said = sum(t[0] for t in takes), [o for t in takes for o in t[1]], " | ".join(t[3] for t in takes)
+    def whole(self, text, voice, cuts=(clauses, at_commas, at_turn, at_turn)):
+        """The best take of these words in one breath, or, where words are lost in every one, in smaller and smaller parts."""
+        take = self.best_take(text, voice)
+        for i, cut in enumerate(cuts):
+            parts = cut(text) if take[0] else []
+            if len(parts) < 2:
+                continue
+            takes = [self.whole(part, voice, cuts[i + 1 :]) for part, _ in parts]
+            if sum(t[0] for t in takes) >= take[0]:
+                return take
             audio = array("f")
-            for i, (take, (_, rest)) in enumerate(zip(takes, parts)):
-                audio.extend(take[2])
-                if i < len(takes) - 1:
+            for k, (part, (_, rest)) in enumerate(zip(takes, parts)):
+                audio.extend(part[2])
+                if k < len(takes) - 1:
                     audio.extend(SILENCE * round(rest * SR))
+            return sum(t[0] for t in takes), [o for t in takes for o in t[1]], audio, " | ".join(t[3] for t in takes)
+        return take
+
+    def speak(self, text, voice, attempt=0):
+        lost, other, audio, said = self.whole(text, voice)
+        if " | " in said:
+            self.in_parts.append(said)
         if lost:
             self.misses.append({"text": text, "heard": said, "wrong": lost})
         elif other:
@@ -831,10 +940,10 @@ def cmd_record(a):
             kept += 1
             continue
         if hasattr(voice_engine, "misses"):
-            voice_engine.misses, voice_engine.others = [], []
+            voice_engine.misses, voice_engine.others, voice_engine.in_parts = [], [], []
         row = record_item(voice_engine, item, out, kind_of_file, a.batches)
         if hasattr(voice_engine, "misses"):
-            row["notHeard"], row["heardAsOthers"] = voice_engine.misses, voice_engine.others
+            row["notHeard"], row["heardAsOthers"], row["inParts"] = voice_engine.misses, voice_engine.others, voice_engine.in_parts
         if upload:
             put(out / f"{local}.mp3", which, f"{key}.mp3")
             put(out / f"{local}.json", which, f"{key}.json")

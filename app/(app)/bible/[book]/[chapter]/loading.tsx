@@ -14,7 +14,7 @@ import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
  */
 function ChapterOutline() {
   return (
-    <div className="bg-night flex">
+    <div className="bg-page flex">
       {/* Sidebar placeholder (the website's wide screen only). */}
       {IS_STATIC_EXPORT ? null : (
       <aside className="hidden md:block native-md-hidden w-[240px] shrink-0 border-r border-white/8 self-stretch">

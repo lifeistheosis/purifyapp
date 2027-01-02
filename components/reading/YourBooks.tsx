@@ -43,9 +43,9 @@ function loadShelf(): Promise<Shelf | null> {
 }
 
 /** The section heads, as the reading room's rows have them (components/reading/CoverRow.tsx). */
-const HEAD = "min-w-0 text-title-sm font-semibold leading-tight text-paper";
+const HEAD = "min-w-0 text-title-sm font-semibold leading-tight text-ink";
 /** The quiet way on, as a row's See all is drawn (components/reading/CoverRow.tsx). */
-const WAY_ON = "tap-press hit-44 inline-flex shrink-0 items-center gap-0.5 font-sans text-detail font-medium text-paper/60 hover:text-paper";
+const WAY_ON = "tap-press hit-44 inline-flex shrink-0 items-center gap-0.5 font-sans text-detail font-medium text-paper/60 hover:text-ink";
 
 /**
  * Your books (2.0; lib/reading/yourBooks.ts): every book of the Fathers begun on this device, each where

@@ -139,7 +139,7 @@ describe("the day, under the Ladder", () => {
     const verse = code(VERSE);
     // As tall as what stands beside it on a computer, with the corners of its neighbours there (his note 31).
     expect(verse).toContain('className={cn("ui-card p-0 relative overflow-hidden text-center", wide && "h-full min-h-[300px]")}');
-    expect(verse).toContain('className="inline-flex text-paper"');
+    expect(verse).toContain('className="inline-flex text-ink"');
     expect(verse).toMatch(/<div className="you-verse-foot [^"]*flex [^"]*">\s*<button type="button" data-you-learn=""[\s\S]*?<span aria-hidden className="my-3 w-px shrink-0 bg-paper\/10" \/>\s*<button type="button" data-you-share=""/);
     // No more loose pills.
     expect(verse).not.toContain("rounded-pill");

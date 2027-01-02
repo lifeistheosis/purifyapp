@@ -8,11 +8,12 @@
 // stepping to a version that cannot play; Read opening the wrong chapter, or
 // the chapter at its top instead of at the verse being read.
 
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { BOOKS } from "@/lib/bible/books";
 import { chapterSteps, chantVersionOf, playingOf, readHref, shareHref, versionSteps } from "@/lib/player/steps";
 import { hasReadAloud } from "@/lib/readAloud/chapters";
 
@@ -37,6 +38,22 @@ describe("what is playing", () => {
     expect(playingOf("/audio/anthem-en.mp3", rows)).toEqual({ kind: "chant", slug: "anthem" });
     expect(chantVersionOf("https://purifyapp.net/audio/anthem-en.mp3", rows)?.variant.id).toBe("en");
     expect(chantVersionOf("/audio/other.mp3", rows)).toBeNull();
+  });
+
+  it("knows the verse of the day read alone, every one there is, and opens and shares its chapter at that verse", () => {
+    expect(playingOf("https://purifyapp.net/audio/listen/verse/1-peter-2-9-75fa6748.mp3")).toEqual({ kind: "verse", book: "1-peter", chapter: 2, verse: 9 });
+    const sounds = readdirSync(join(root, "public/audio/listen/verse")).filter((f) => f.endsWith(".mp3"));
+    expect(sounds.length).toBeGreaterThan(20);
+    for (const sound of sounds) {
+      const verse = playingOf(`/audio/listen/verse/${sound}`);
+      if (verse?.kind !== "verse") throw new Error(`${sound} is no verse`);
+      expect(BOOKS.some((b) => b.slug === verse.book && verse.chapter <= b.chapters), sound).toBe(true);
+      expect(readHref(verse), sound).toBe(`/bible/${verse.book}/${verse.chapter}#v${verse.verse}`);
+      expect(shareHref(verse), sound).toBe(readHref(verse));
+    }
+    // A few seconds long: Play alone, the places either side of it kept.
+    expect(read("components/player/PlayerSteps.tsx")).toContain("onSkip={verse ? undefined : skipBy}");
+    expect(read("components/player/Transport.tsx")).toContain('<span aria-hidden className="h-12 w-12 shrink-0" />');
   });
 
   it("is nothing it does not know", () => {
@@ -69,10 +86,10 @@ describe("previous and next, for the Bible read aloud", () => {
     expect(steps).toContain("chapterSteps(playing.book, playing.chapter, hasReadAloud)");
     expect(steps).toContain("void startReading(to.book, to.chapter,");
     expect(read("lib/readAloud/play.ts")).toContain("rate: readSpeed(),");
-    // Listen and the reading that rolls on use the same one: Heart's
-    // recording through startReading, the only voice (his word of 2026-11-16).
+    // Listen and the reading that rolls on use the same one, in the words the
+    // page shows and only where a recorded voice has read them (N35).
     expect(read("components/bible/ReadAloud.tsx")).toContain('import { listenToChapter } from "@/lib/readAloud/play";');
-    expect(read("lib/readAloud/play.ts")).toMatch(/if \(o\.bible \|\| !hasReadAloud\(o\.book, o\.chapter\)\) return false;\s*await startReading\(o\.book, o\.chapter, o\.title, o\.t\);/);
+    expect(read("lib/readAloud/play.ts")).toMatch(/const text = textShown\(o\.bible\);\s*if \(!text \|\| !takeFor\(o\.book, o\.chapter, text\)\) return false;\s*await startReading\(o\.book, o\.chapter, o\.title, o\.t, text\);/);
     // No step to a chapter Heart has not read: the phone's voice that stepped to every chapter is gone.
     expect(steps).not.toContain("() => true");
   });

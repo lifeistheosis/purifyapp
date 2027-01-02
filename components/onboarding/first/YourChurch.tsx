@@ -88,7 +88,7 @@ export function YourChurch({
   return (
     <div className="fs-church mx-auto flex w-full max-w-md flex-col">
       <div className="shrink-0 px-6 pt-5">
-        <h1 id={HEADING} className="onboard-step-in text-balance text-[30px] leading-[1.1] text-paper rtl:leading-[1.3] [@media(max-height:700px)]:text-[26px]" style={{ animationDelay: "60ms" }}>
+        <h1 id={HEADING} className="onboard-step-in text-balance text-[30px] leading-[1.1] text-ink rtl:leading-[1.3] [@media(max-height:700px)]:text-[26px]" style={{ animationDelay: "60ms" }}>
           {t("onboard.church.title")}
         </h1>
         <p className="onboard-step-in mt-2 font-sans text-ui leading-[1.5] text-paper/75" style={{ animationDelay: "110ms" }}>
@@ -109,7 +109,7 @@ export function YourChurch({
             }}
             placeholder={t("common.search")}
             aria-label={t("common.search")}
-            className="min-h-11 min-w-0 flex-1 bg-transparent font-sans text-ui text-paper outline-none placeholder:text-paper/55"
+            className="min-h-11 min-w-0 flex-1 bg-transparent font-sans text-ui text-ink outline-none placeholder:text-paper/55"
           />
         </label>
       </div>
@@ -138,7 +138,7 @@ export function YourChurch({
           {t("onboard.continue")}
         </PrimaryButton>
         {mayBeClergy(answer, background) ? (
-          <button type="button" onClick={onClergy} className="ob-rise mx-auto mt-1 flex min-h-11 items-center px-4 font-sans text-caption font-medium text-paper/75 transition-colors hover:text-paper">
+          <button type="button" onClick={onClergy} className="ob-rise mx-auto mt-1 flex min-h-11 items-center px-4 font-sans text-caption font-medium text-paper/75 transition-colors hover:text-ink">
             {t("onboard.rule.clergy")}
           </button>
         ) : null}

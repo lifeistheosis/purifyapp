@@ -102,7 +102,7 @@ export function CommunityPushSwitch({
     return (
       <div className={cn("flex items-center justify-between gap-4", className)}>
         <div className="min-w-0">
-          <p className="font-sans text-ui text-paper">{t("profile.pushToggle")}</p>
+          <p className="font-sans text-ui text-ink">{t("profile.pushToggle")}</p>
           <p className="mt-0.5 font-sans text-caption leading-[1.5] text-paper/55">{t("profile.pushToggleHint")}</p>
           {line ? <p role="status" className="mt-1.5 font-sans text-caption leading-[1.5] text-paper/75">{t(line)}</p> : null}
         </div>

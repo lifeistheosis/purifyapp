@@ -27,12 +27,15 @@ export function PostList({
   kind = null,
   empty,
   card,
+  fresh = null,
 }: {
   posts: readonly CommunityPost[];
   kind?: CommunityPost["kind"] | null;
   /** Said when there is nothing to see in it. */
   empty: string;
   card: (post: CommunityPost, place: number) => ReactNode;
+  /** The reader's own, just sent: it comes in (feed.css, post-comes). */
+  fresh?: string | null;
 }) {
   const rows = feedRows(posts, kind);
   const [all, setAll] = useState(false);
@@ -46,7 +49,7 @@ export function PostList({
       {none ? <p className="ui-card ui-line text-center">{empty}</p> : null}
       <div className="grid gap-3" data-posts="" hidden={none}>
         {rows.slice(0, now).map(({ post, away, place }) => (
-          <div key={post.id} hidden={away} className="min-w-0">
+          <div key={post.id} hidden={away} data-fresh={post.id === fresh ? "" : undefined} className="min-w-0">
             {card(post, place)}
           </div>
         ))}

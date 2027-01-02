@@ -124,7 +124,7 @@ function Toggle({
         aria-hidden
         className={
           "inline-block w-2 h-2 rounded-full " +
-          (on ? "bg-night" : "bg-paper/30")
+          (on ? "bg-page" : "bg-paper/30")
         }
       />
       {label}
@@ -150,7 +150,7 @@ function Row({
       }`}
     >
       <div className="min-w-0">
-        <p className="font-sans text-ui font-semibold text-paper leading-tight">
+        <p className="font-sans text-ui font-semibold text-ink leading-tight">
           {label}
         </p>
         {description && (

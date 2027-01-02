@@ -107,7 +107,7 @@ export function SpeakerBand({ eyebrow, name, words, who, whoHref, cite, face, on
           <span className="ui-line block">{eyebrow}</span>
         ) : (
           <span className="flex items-center gap-[9px] pe-10">
-            <span aria-hidden data-band-cross="" className="inline-flex text-paper">
+            <span aria-hidden data-band-cross="" className="inline-flex text-ink">
               <Cross size={20} />
             </span>
             <span className="ui-line">{eyebrow}</span>
@@ -122,7 +122,7 @@ export function SpeakerBand({ eyebrow, name, words, who, whoHref, cite, face, on
           lang="en" dir="ltr"
           data-band-words=""
           className={cn(
-            "text-paper",
+            "text-ink",
             long ? "font-serif text-body leading-[1.45]" : "font-serif text-[20px] leading-[1.4]",
             side ? "mt-2" : "mt-2.5 pe-5",
           )}
@@ -132,7 +132,7 @@ export function SpeakerBand({ eyebrow, name, words, who, whoHref, cite, face, on
         {who ? (
           // The Father's name as the saying's source prints it, in English in every language, and said so: in Arabic it
           // ran from right to left and a screen reader read it as Arabic (the app walk, on a day of St Antony's).
-          <p lang="en" dir="ltr" className="mt-3 font-sans text-ui font-semibold leading-[1.35] text-paper">
+          <p lang="en" dir="ltr" className="mt-3 font-sans text-ui font-semibold leading-[1.35] text-ink">
             {whoHref ? (
               <Link href={whoHref} className="tap-press hit-44 relative z-[1] inline-block">
                 {who}
@@ -155,6 +155,8 @@ export function SpeakerBand({ eyebrow, name, words, who, whoHref, cite, face, on
         data-saying-share={shareMark === "data-saying-share" ? "" : undefined}
         // Over his portrait when he stands on that side; else on the card, as every button on a card is.
         data-over={side === "right" ? "" : undefined}
+        data-mock-allow={side === "right" ? "palette" : undefined}
+        data-mock-why={side === "right" ? "the design's own button over a picture: half black and white on every look" : undefined}
         className={cn(
           "tap-press ui-icon hit-44 absolute z-[1] size-[30px]",
           side !== "right" && "bg-fill",

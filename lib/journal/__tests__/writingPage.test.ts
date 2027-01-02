@@ -242,7 +242,7 @@ describe("a page for writing only (the designer's two mends, 2026-11-16)", () =>
     expect(hold).toMatch(/useHoldEffect\(\(\) => \{\s*setOverlayOpen\(true\);\s*return \(\) => setOverlayOpen\(false\);\s*\}, \[\]\);/);
     // The same flag the tab bar already steps aside for, and no rule of the page's own on the bar.
     expect(read("components/nav/MobileTabBar.tsx")).toContain("const overlayOpen = useOverlayOpen();");
-    expect(read("components/community/ComposePage.tsx")).toContain("setOverlayOpen(true);");
+    expect(read("components/community/write/WriteLayer.tsx")).toContain("setOverlayOpen(true);");
     const mine = css.slice(css.indexOf("/* The journal's writing page"));
     expect(mine).not.toContain("data-tab-bar");
     // The page scrolls as a page does: nothing is locked behind it.

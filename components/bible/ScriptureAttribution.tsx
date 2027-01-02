@@ -36,7 +36,7 @@ export function ScriptureAttribution({
  href={pub.url}
  target="_blank"
  rel="noopener noreferrer"
- className="text-gold underline underline-offset-2 hover:text-gold/80"
+ className="text-accent underline underline-offset-2 hover:text-gold/80"
  >
  {pub.name}
  </a>
@@ -49,7 +49,7 @@ export function ScriptureAttribution({
  href="https://api.bible"
  target="_blank"
  rel="noopener noreferrer"
- className="text-gold underline underline-offset-2 hover:text-gold/80"
+ className="text-accent underline underline-offset-2 hover:text-gold/80"
  >
  API.Bible
  </a>

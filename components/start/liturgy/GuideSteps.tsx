@@ -52,7 +52,7 @@ const LEAD = "mt-2 max-w-[56ch] font-sans text-ui leading-[1.6] text-paper/65";
 const BODY = "font-sans text-body leading-[1.6] text-paper/80";
 const ROWS = "divide-y divide-paper/[0.07] border-y border-paper/[0.08]";
 const SMALL_ACTION =
-  "tap-press inline-flex min-h-11 items-center gap-1.5 rounded-pill font-sans text-detail font-semibold text-paper/70 hover:text-paper";
+  "tap-press inline-flex min-h-11 items-center gap-1.5 rounded-pill font-sans text-detail font-semibold text-paper/70 hover:text-ink";
 
 /** The card's heading: the one place focus lands when a card opens. */
 function StepHeading({ headingRef, children }: { headingRef: HeadingRef; children: React.ReactNode }) {
@@ -61,7 +61,7 @@ function StepHeading({ headingRef, children }: { headingRef: HeadingRef; childre
       id="liturgy-step-title"
       ref={headingRef}
       tabIndex={-1}
-      className="text-title leading-[1.15] text-paper outline-none"
+      className="text-title leading-[1.15] text-ink outline-none"
     >
       {children}
     </h2>
@@ -180,7 +180,7 @@ export function StepKind({ headingRef, plan }: { headingRef: HeadingRef; plan: L
               className="ui-row"
             >
               <span className="min-w-0 flex-1">
-                <span className={cn("block font-sans text-body font-semibold", on ? "text-paper" : "text-paper/85")}>
+                <span className={cn("block font-sans text-body font-semibold", on ? "text-ink" : "text-paper/85")}>
                   {t(kind.name.key)}
                 </span>
                 {kind.note ? (
@@ -196,7 +196,7 @@ export function StepKind({ headingRef, plan }: { headingRef: HeadingRef; plan: L
       {/* "Not sure": how to find out, never a verdict on a parish. */}
       {plan.kind === "unsure" ? (
         <section aria-labelledby="liturgy-unsure" className="mt-8">
-          <h3 id="liturgy-unsure" className="text-lede leading-snug text-paper">
+          <h3 id="liturgy-unsure" className="text-lede leading-snug text-ink">
             {t(WORDS.kind.unsureTitle.key)}
           </h3>
           <div className="mt-2 space-y-3">
@@ -279,7 +279,7 @@ export function StepWhen({ headingRef, plan }: { headingRef: HeadingRef; plan: L
               className="ui-row disabled:opacity-50"
             >
               <span className="min-w-0 flex-1">
-                <span className={cn("block font-sans text-body font-semibold", on ? "text-paper" : "text-paper/85")}>{c.label}</span>
+                <span className={cn("block font-sans text-body font-semibold", on ? "text-ink" : "text-paper/85")}>{c.label}</span>
                 {c.sub ? <span className="mt-0.5 block font-sans text-ui text-quiet">{c.sub}</span> : null}
               </span>
               <ChoiceMark on={on} />
@@ -314,7 +314,7 @@ function ItemRow({ item, onWhy }: { item: Item; onWhy: (title: string, why: Why)
   const link = item.link;
   return (
     <li className="py-5 first:pt-1">
-      <h3 className="text-lede leading-snug text-paper">{title}</h3>
+      <h3 className="text-lede leading-snug text-ink">{title}</h3>
       <p className={cn(BODY, "mt-1.5")}>{t(item.body.key)}</p>
       {item.why || link ? (
         <div className="mt-1.5 flex flex-wrap items-center gap-x-5">
@@ -438,14 +438,14 @@ export function StepReady({
       <p className={cn(BODY, "mt-3")}>{t(WORDS.ready.lead.key)}</p>
 
       <section aria-labelledby="liturgy-plan" className="mt-9">
-        <h3 id="liturgy-plan" className="text-lede text-paper">
+        <h3 id="liturgy-plan" className="text-lede text-ink">
           {t(WORDS.ready.plan.key)}
         </h3>
         <dl className={cn("mt-3", ROWS)}>
           <div className={row}>
             <dt className="w-24 shrink-0 font-sans text-caption text-paper/55">{t(WORDS.ready.church.key)}</dt>
             <dd className="flex min-w-0 flex-1 items-center justify-between gap-3">
-              <span className="min-w-0 font-sans text-ui font-semibold text-paper">
+              <span className="min-w-0 font-sans text-ui font-semibold text-ink">
                 {plan.kind ? t(kindNameKey(plan.kind)) : t(WORDS.ready.noDay.key)}
               </span>
               <button type="button" onClick={() => onGo("kind")} className={cn(SMALL_ACTION, "-me-2 shrink-0 px-2")}>
@@ -456,7 +456,7 @@ export function StepReady({
           <div className={row}>
             <dt className="w-24 shrink-0 font-sans text-caption text-paper/55">{t(WORDS.ready.day.key)}</dt>
             <dd className="flex min-w-0 flex-1 items-center justify-between gap-3">
-              <span className="min-w-0 font-sans text-ui font-semibold text-paper">
+              <span className="min-w-0 font-sans text-ui font-semibold text-ink">
                 {date ? formatDay(date, locale) : t(WORDS.ready.noDay.key)}
               </span>
               <button
@@ -483,7 +483,7 @@ export function StepReady({
 
       <section aria-labelledby="liturgy-checklist" className="mt-10">
         <div className="flex items-baseline justify-between gap-3">
-          <h3 id="liturgy-checklist" className="text-lede text-paper">
+          <h3 id="liturgy-checklist" className="text-lede text-ink">
             {t(WORDS.ready.checklist.key)}
           </h3>
           <p className="shrink-0 font-sans text-caption text-paper/55">
@@ -503,7 +503,7 @@ export function StepReady({
                   className="flex min-h-12 w-full items-center gap-3 py-2.5 text-start"
                 >
                   <ChoiceMark on={on} square />
-                  <span className={cn("font-sans text-ui", on ? "text-paper/55" : "text-paper")}>{t(line.key)}</span>
+                  <span className={cn("font-sans text-ui", on ? "text-paper/55" : "text-ink")}>{t(line.key)}</span>
                 </button>
               </li>
             );
@@ -512,13 +512,13 @@ export function StepReady({
       </section>
 
       <section aria-labelledby="liturgy-next" className="mt-10">
-        <h3 id="liturgy-next" className="text-lede text-paper">
+        <h3 id="liturgy-next" className="text-lede text-ink">
           {t(WORDS.ready.next.key)}
         </h3>
         <ul className={cn("mt-3", ROWS)}>
           {NEXT_DOORS.map((door) => (
             <li key={door.href}>
-              <Link href={door.href} className="ui-row font-sans text-ui text-paper">
+              <Link href={door.href} className="ui-row font-sans text-ui text-ink">
                 <span className="min-w-0 flex-1">{t(door.labelKey)}</span>
                 <ChevronRight size={15} className="shrink-0 text-quiet rtl:-scale-x-100" />
               </Link>

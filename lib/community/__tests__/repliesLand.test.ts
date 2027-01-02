@@ -97,8 +97,8 @@ describe("the replies land in their place", () => {
   });
 
   it("its row is as tall on its way, or refused, as the reply that takes its place", () => {
-    const last = (status: "sending" | "failed") => tags(replies({ pending: [{ tempId: 1, body: "Amen.", status }] }), "min-h-[44px]").length;
-    expect([last("sending"), last("failed")]).toEqual([1, 1]);
+    const last = (going: boolean) => tags(replies({ pending: [{ id: "a", words: "Amen.", at: 0, going }] }), "min-h-[44px]").length;
+    expect([last(true), last(false)]).toEqual([1, 1]);
     const css = readFileSync(join(process.cwd(), "components", "community", "feed", "feed.css"), "utf8");
     expect(css).toMatch(/\.post-act \{[^}]*(?:min-)?height: 44px;/);
   });

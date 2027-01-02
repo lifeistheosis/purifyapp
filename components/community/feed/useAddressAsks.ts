@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useState } from "react";
 
 import { validChapterRef } from "@/lib/community/chapterRef";
 import { ASK_HASH } from "@/lib/community/halves";
@@ -32,6 +32,8 @@ function drop(change: (url: URL) => void): void {
 export function useAddressAsks(onAskPriest: () => void) {
   const [giftSent, setGiftSent] = useState(false);
   const [about, setAbout] = useState<string | null>(null);
+  // The writing page has opened on it: it is not asked for again when the feed is drawn anew, back from Pray together.
+  const aboutHeard = useCallback(() => setAbout(null), []);
   const askPriest = useEffectEvent(onAskPriest);
   useEffect(() => {
     const hear = () => {
@@ -61,5 +63,5 @@ export function useAddressAsks(onAskPriest: () => void) {
       window.removeEventListener("hashchange", hear);
     };
   }, []);
-  return { giftSent, about };
+  return { giftSent, about, aboutHeard };
 }

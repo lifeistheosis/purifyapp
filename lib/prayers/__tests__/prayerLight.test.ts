@@ -88,40 +88,22 @@ function colours(p: Palette): { night: Rgb; paper: Rgb } {
   return { night: pick("--color-night"), paper: pick("--color-paper") };
 }
 
-/**
- * The palette's two steps, as the stylesheet finally answers. A look's own
- * rule if it has one; else, for a light look, Light's (it wears Light's mode
- * beside its own); else the looks' shared rule; else the palette's; else the
- * reader's base.
- */
-function steps(p: Palette): { rest: number; unlit: number } {
-  const read = (name: string) => {
-    const tries = p.look
-      ? [`html[data-look="${p.id}"] [data-prayer-reader]`, p.look === "light" ? 'html[data-reading-mode="parchment"] [data-prayer-reader]' : ":where(html[data-look]) [data-prayer-reader]"]
-      : p.id === "default"
-        ? []
-        : [`html[data-reading-mode="${p.id}"] [data-prayer-reader]`];
-    for (const selector of [...tries, "[data-prayer-reader]"]) {
-      const raw = token(selector, name);
-      if (raw) return Number(raw);
-    }
-    throw new Error(`${p.id}: no ${name}`);
-  };
-  return { rest: read("--prayer-rest"), unlit: read("--prayer-unlit") };
+/** What a look says of itself: its own block in app/looks.css, which scripts/looks-css.mjs writes (STEP and GLOW there). */
+function look(id: string, name: string): string {
+  const block = new RegExp(`\\[data-tile="${id}"\\] \\{([^}]*)\\}`).exec(read("app/looks.css"))?.[1] ?? "";
+  const said = new RegExp(`${name}: ([^;]+);`).exec(block)?.[1];
+  if (!said) throw new Error(`${id}: no ${name}`);
+  return said;
 }
 
-/** How full the pool and its breath are on a palette, as shares of its ink; null where the light is not drawn. */
+/** The look's two steps. */
+const steps = (p: Palette) => ({ rest: Number(look(p.id, "--prayer-rest")), unlit: Number(look(p.id, "--prayer-unlit")) });
+
+/** How full the pool and its breath are in a look, as shares of its ink; null where the light is not drawn. */
 function light(p: Palette): { pool: number; breath: number } | null {
-  const hidden = rules("html[data-look] .prayer-light").length > 0 && rules('html[data-reading-mode="parchment"] .prayer-light').length > 0;
-  if (!hidden) throw new Error("the rule that draws no light on paper and on a look is gone");
-  if (p.look || p.id === "parchment") return null;
-  const read = (name: string) => {
-    const raw = (p.id === "default" ? null : token(`html[data-reading-mode="${p.id}"] .prayer-light`, name)) ?? token(".prayer-light", name);
-    const m = /^(\d+(?:\.\d+)?)%$/.exec(raw ?? "");
-    if (!m) throw new Error(`${p.id}: no ${name}`);
-    return Number(m[1]) / 100;
-  };
-  return { pool: read("--prayer-pool"), breath: read("--prayer-breath") };
+  if (look(p.id, "--prayer-glow") === "none") return null;
+  const share = (name: string) => Number(/^(\d+(?:\.\d+)?)%$/.exec(look(p.id, name))![1]) / 100;
+  return { pool: share("--prayer-pool"), breath: share("--prayer-breath") };
 }
 
 const read = (rel: string) => readFileSync(join(process.cwd(), rel), "utf8");
@@ -220,16 +202,10 @@ describe("the light behind the prayer is the palette's own (1.9, build 90 note 8
 
   it("a soft pool on the six plain dark palettes, and nothing on a look or on paper", () => {
     expect(PALETTES.filter((p) => light(p)).map((p) => p.id).sort()).toEqual([...PLAIN_DARK].sort());
-    // The one rule that draws nothing: paper, a look, and Candlelight in a fast, for both layers.
-    const none = [...BARE.matchAll(/([^{}]*)\{\s*display:\s*none;\s*\}/g)].map((m) => selectorsOf(m[1])).find((list) => list.includes("html[data-look] .prayer-light"));
-    expect(none?.sort()).toEqual(
-      ["parchment", null, "season"]
-        .flatMap((k) => {
-          const head = k === "parchment" ? 'html[data-reading-mode="parchment"]' : k === "season" ? "html[data-candle-season]" : "html[data-look]";
-          return [`${head} .prayer-light`, `${head} .prayer-light-breath`];
-        })
-        .sort(),
-    );
+    // Drawn where the look says so, and by no rule that names a look; a fast on Candlelight has a light of its own.
+    expect(pool).toMatch(/display:\s*var\(--prayer-glow\);/);
+    const none = [...BARE.matchAll(/([^{}]*)\{\s*display:\s*none;\s*\}/g)].map((m) => selectorsOf(m[1])).find((list) => list.some((one) => one.endsWith(" .prayer-light")));
+    expect(none?.sort()).toEqual(["html[data-candle-season] .prayer-light", "html[data-candle-season] .prayer-light-breath"]);
   });
 
   it("is a plain gradient of the palette's ink: no picture, no blur, no colour typed in, no rays", () => {

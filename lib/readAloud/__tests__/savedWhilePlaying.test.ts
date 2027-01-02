@@ -28,8 +28,8 @@ describe("the chapter playing", () => {
     const page = read("components/bible/ReadAloud.tsx");
     const hook = page.slice(page.indexOf("function useThisChapter("), page.indexOf("export function ListenButton"));
     expect(hook).toContain("const reading = readingOfSrc(audio.src);");
-    // Never over a downloaded Bible: Heart reads the English (his word of 2026-11-16).
-    expect(hook).toContain("const loaded = !bible && reading?.book === book && reading.chapter === chapter;");
+    // And by the words it is read in: the King James's recording is not the World English Bible's page (N35).
+    expect(hook).toContain("const loaded = reading?.book === book && reading.chapter === chapter && takeOfSrc(audio.src)?.text === textShown(bible);");
     expect(hook).not.toMatch(/audio\.src\.endsWith/);
 
     // The dock's Listen is decided by the pill that holds it since build 98 note 2.

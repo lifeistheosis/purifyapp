@@ -4,10 +4,12 @@ import { ArtHead } from "@/components/art/ArtHead";
 import { CouncilMap } from "@/components/councils/CouncilMap";
 import { SectionInfo } from "@/components/faq/SectionInfo";
 import { HistoryFront } from "@/components/history/HistoryFront";
+import { LinesDoor } from "@/components/history/line/LinesDoor";
 import { SuccessionDoor } from "@/components/history/SuccessionLine";
 import { T } from "@/components/i18n/T";
 import { MobileTopBar } from "@/components/nav/MobileTopBar";
 import { SearchDoor } from "@/components/search/SearchField";
+import { LINES_OPEN } from "@/lib/history/linesOpen";
 import { historyMap } from "@/lib/history/map";
 
 export const metadata: Metadata = {
@@ -47,8 +49,8 @@ export default function HistoryPage() {
           {/* On the website's wide page, whose bar has no magnifier (ages.css). */}
           <SearchDoor place="history" placeholderKey="study.history.searchChurchHistory" className="history-find" />
         </header>
-        {/* The line of Constantinople's bishops back to Christ (2026-12-02). */}
-        <SuccessionDoor className="mt-4" />
+        {/* From Christ to today, where the twelve Churches' lines stand; elsewhere the line of Constantinople's bishops. */}
+        {LINES_OPEN ? <LinesDoor /> : <SuccessionDoor className="mt-4" />}
         <HistoryFront />
         {/* The same events on the map, with the councils (1.8). */}
         <div className="history-map">

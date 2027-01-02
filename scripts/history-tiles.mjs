@@ -72,7 +72,7 @@ const write = async (cut, to) => {
 /** Each cut a few pixels wide, as an address: what its frame shows until it comes (components/history/AgePieces.tsx). */
 const previews = {};
 const preview = async (name, width) => {
-  const tiny = await sharp(path.join(MEDIA, `${name}.v1.webp`)).resize({ width }).webp({ quality: 40 }).toBuffer();
+  const tiny = await sharp(path.join(MEDIA, `${/\.v\d+$/.test(name) ? name : `${name}.v1`}.webp`)).resize({ width }).webp({ quality: 40 }).toBuffer();
   previews[name] = `data:image/webp;base64,${tiny.toString("base64")}`;
 };
 
@@ -88,7 +88,9 @@ for (const { slug, hero } of events) {
   const front = FRONT[slug];
   if (front) await write(sharp(from).extract({ left: front[0], top: front[1], width: front[2], height: front[3] }).resize(540, 648), path.join(MEDIA, "front", `${slug}.v1`));
 }
-for (const file of fs.readdirSync(path.join(MEDIA, "front")).filter((f) => f.endsWith(".webp"))) await preview(`front/${file.replace(/\.v1\.webp$/, "")}`, 16);
+// The front's, and those of the lines of bishops, which were cut by hand (docs/licensing/HISTORY_MEDIA.md, "From Christ to today").
+for (const folder of ["front", "line", "churches"])
+  for (const file of fs.readdirSync(path.join(MEDIA, folder)).filter((f) => f.endsWith(".webp") && !f.includes("-s.v"))) await preview(`${folder}/${file.replace(/\.webp$/, "").replace(/\.v1$/, "")}`, 16);
 
 fs.writeFileSync(
   path.join(ROOT, "lib", "history", "tilePreviews.ts"),

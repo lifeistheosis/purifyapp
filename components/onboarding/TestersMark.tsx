@@ -79,16 +79,16 @@ export function TestersMark() {
     >
       <Link
         href="/settings#testers"
-        className="inline-flex min-h-11 min-w-0 items-center gap-2 ps-3.5 font-sans text-caption font-semibold text-paper"
+        className="inline-flex min-h-11 min-w-0 items-center gap-2 ps-3.5 font-sans text-caption font-semibold text-ink"
       >
-        <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-paper" />
+        <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-ink" />
         <span className="line-clamp-2 py-1.5 leading-snug">{who ? t("testers.mark", { who }) : t("testers.title")}</span>
       </Link>
       <button
         type="button"
         onClick={() => backToMyOwn()}
         aria-label={t("testers.back")}
-        className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-paper/65 transition-colors hover:text-paper"
+        className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-paper/65 transition-colors hover:text-ink"
       >
         <Close size={12} />
       </button>

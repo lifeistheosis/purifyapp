@@ -22,8 +22,11 @@ export type CommunityResult = {
    * with confirmFiltered. "held": it was kept and waits for a moderator.
    * "duplicate", "too_many_links", "too_many_mentions", "slow_down",
    * "slow_down_new": the spam filter's refusals (lib/community/guard.ts).
+   * "unreached": no answer came at all.
    */
   code?: string;
+  /** What kind of refusal it was, where it has no code of its own. */
+  status?: number;
   preview?: { title: string | null; body: string | null };
   /** Kept, and shown to nobody until a moderator approves it. */
   held?: boolean;
@@ -49,6 +52,7 @@ async function readResult(res: Response): Promise<CommunityResult> {
       ok: false,
       error: (json.error as string) || "Something went wrong.",
       code: typeof json.code === "string" ? json.code : undefined,
+      status: res.status,
       preview: json.preview as CommunityResult["preview"],
       limit: typeof json.limit === "number" ? json.limit : undefined,
     };
@@ -63,6 +67,15 @@ async function readResult(res: Response): Promise<CommunityResult> {
 }
 
 const NETWORK_ERROR = "Network dropped. Please try again.";
+const NOT_REACHED = { ok: false as const, error: NETWORK_ERROR, code: "unreached" };
+
+/**
+ * Why a small thing was not done (a report, a mute, a block, a pin), in the
+ * reader's own language: `error` is the server's sentence, and English alone.
+ * `otherwise` is what the thing itself says when nothing more is known.
+ */
+export const notDoneKey = (res: { code?: string; status?: number }, otherwise: string): string =>
+  res.code === "unreached" ? "auth.noSignal" : res.code === "slow_down" || res.status === 429 ? "community.err.slowDownChanges" : otherwise;
 
 /**
  * Three genuinely different outcomes, kept apart.
@@ -264,7 +277,7 @@ export async function reportCommunityItem(input: {
     });
     return readResult(res);
   } catch {
-    return { ok: false, error: NETWORK_ERROR };
+    return NOT_REACHED;
   }
 }
 
@@ -279,7 +292,7 @@ export async function createCommunityPost(
     });
     return readResult(res);
   } catch {
-    return { ok: false, error: NETWORK_ERROR };
+    return NOT_REACHED;
   }
 }
 
@@ -288,7 +301,7 @@ export async function deleteCommunityPost(id: string): Promise<CommunityResult> 
     const res = await apiFetch(`/api/community/posts/${id}`, { method: "DELETE" });
     return readResult(res);
   } catch {
-    return { ok: false, error: NETWORK_ERROR };
+    return NOT_REACHED;
   }
 }
 
@@ -328,7 +341,7 @@ export async function editCommunityPost(
     });
     return readEdit<SavedPost>(res, "post");
   } catch {
-    return { ok: false, error: NETWORK_ERROR };
+    return NOT_REACHED;
   }
 }
 
@@ -342,7 +355,7 @@ export async function editCommunityReply(id: string, body: string, confirmFilter
     });
     return readEdit<SavedReply>(res, "reply");
   } catch {
-    return { ok: false, error: NETWORK_ERROR };
+    return NOT_REACHED;
   }
 }
 
@@ -352,7 +365,7 @@ export async function deleteCommunityReply(id: string): Promise<CommunityResult>
     const res = await apiFetch(`/api/community/replies/${id}`, { method: "DELETE" });
     return readResult(res);
   } catch {
-    return { ok: false, error: NETWORK_ERROR };
+    return NOT_REACHED;
   }
 }
 
@@ -392,7 +405,7 @@ export async function addReply(
     });
     return readResult(res);
   } catch {
-    return { ok: false, error: NETWORK_ERROR };
+    return NOT_REACHED;
   }
 }
 
@@ -420,7 +433,7 @@ export async function uploadAvatar(
     }
     return { ok: true, url: json.url as string | undefined };
   } catch {
-    return { ok: false, error: NETWORK_ERROR };
+    return NOT_REACHED;
   }
 }
 
@@ -445,7 +458,7 @@ export async function blockCommunityAuthor(input: {
     });
     return readResult(res);
   } catch {
-    return { ok: false, error: NETWORK_ERROR };
+    return NOT_REACHED;
   }
 }
 
@@ -488,7 +501,7 @@ export async function unblockCommunityAuthor(
     });
     return readResult(res);
   } catch {
-    return { ok: false, error: NETWORK_ERROR };
+    return NOT_REACHED;
   }
 }
 
@@ -500,7 +513,7 @@ export async function setResponse(input: {
   replyId?: string;
   kind: ResponseKind;
   on: boolean;
-}): Promise<{ ok: true; counts: ResponseCounts; mine: ResponseKind[] } | { ok: false; error: string }> {
+}): Promise<{ ok: true; counts: ResponseCounts; mine: ResponseKind[] } | { ok: false; error: string; code?: string }> {
   try {
     const res = await apiFetch("/api/community/responses", {
       method: "POST",
@@ -511,7 +524,7 @@ export async function setResponse(input: {
     if (!res.ok || !json.counts) return { ok: false, error: json.error ?? "Couldn't save that." };
     return { ok: true, counts: json.counts, mine: Array.isArray(json.mine) ? json.mine : [] };
   } catch {
-    return { ok: false, error: NETWORK_ERROR };
+    return NOT_REACHED;
   }
 }
 
@@ -532,7 +545,7 @@ export async function pinCommunityPost(input: { postId: string; pin: boolean }):
     });
     return readResult(res);
   } catch {
-    return { ok: false, error: NETWORK_ERROR };
+    return NOT_REACHED;
   }
 }
 
@@ -546,7 +559,7 @@ export async function tagCommunityPost(input: { postId: string; tag: boolean }):
     });
     return readResult(res);
   } catch {
-    return { ok: false, error: NETWORK_ERROR };
+    return NOT_REACHED;
   }
 }
 
@@ -564,7 +577,7 @@ export async function muteCommunityAuthor(input: {
     });
     return readResult(res);
   } catch {
-    return { ok: false, error: NETWORK_ERROR };
+    return NOT_REACHED;
   }
 }
 
@@ -578,7 +591,7 @@ export async function unmuteCommunityAuthor(input: { id?: string; profileHandle?
     });
     return readResult(res);
   } catch {
-    return { ok: false, error: NETWORK_ERROR };
+    return NOT_REACHED;
   }
 }
 
@@ -718,6 +731,6 @@ export async function moderate(action: ModAction, id: string, reason?: string | 
     });
     return readResult(res);
   } catch {
-    return { ok: false, error: NETWORK_ERROR };
+    return NOT_REACHED;
   }
 }

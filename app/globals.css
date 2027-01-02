@@ -7826,8 +7826,8 @@ html[data-input="keyboard"] .search-door:focus-visible {
 }
 
 /* ── Community: Pray together and Talk together (1.8) ─────────────────
-   Pray together opens with the Pentecost icon fading in behind its name and melting into the page; Talk together is set like
-   a page. The switch between them, the posts and the quotes are the house's pieces (app/pieces.css). */
+   The switch between them, and the door it stands behind. What is under it is the house's pieces (app/pieces.css) and each
+   part's own sheet beside its components (components/community/feed/feed.css, pray/pray.css, write/write.css). */
 .community-half-thumb {
  transition: translate var(--duration-base) var(--ease-house);
 }
@@ -7838,11 +7838,6 @@ html[data-input="keyboard"] .search-door:focus-visible {
 .verified-tick-disc {
  fill: #a9abb3;
  fill: color-mix(in srgb, var(--color-paper) 62%, var(--color-night));
-}
-
-/* The clergy answer in a question's thread, standing first in its own light. */
-.community-clergy-answer {
- background: var(--fill);
 }
 
 /* The door to Pray together (1.9). The switch between the halves is drawn
@@ -7887,141 +7882,6 @@ html[data-input="keyboard"] .search-door:focus-visible {
 }
 :where([data-motion="reduce"]) .community-door-arrives {
  animation: none;
-}
-
-/* Pray together's head: the Pentecost icon fades in behind the name, from a
-   little larger, and melts into the page under the switch. 900ms is past the
-   duration ladder's top on purpose, as the Prayers picture's is: a picture
-   arriving behind the head is the exception the ladder names. With motion
-   off it is simply there. On a wide screen it fades at its sides too. In a
-   light look the icon is a watermark behind the ink of the name. */
-@keyframes community-picture-in {
- from {
-  opacity: 0;
-  transform: scale(1.04);
- }
-}
-.community-head-img {
- animation: community-picture-in 900ms var(--ease-house) backwards;
-}
-.community-head-shade {
- background: linear-gradient(to bottom, transparent, var(--page) 96%);
- background: linear-gradient(
-  to bottom,
-  color-mix(in srgb, var(--page) calc(55% + 27% * var(--light)), transparent) 0%,
-  color-mix(in srgb, var(--page) calc(25% + 49% * var(--light)), transparent) calc(34% + 6% * var(--light)),
-  color-mix(in srgb, var(--page) calc(72% + 18% * var(--light)), transparent) calc(64% + 6% * var(--light)),
-  var(--page) 96%
- );
-}
-.community-on-picture .community-head-title {
- text-shadow: 0 2px 18px rgb(0 0 0 / calc(0.8 - 0.8 * var(--light)));
-}
-@media (min-width: 768px) {
- .community-head-picture {
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
- }
-}
-:where([data-motion="reduce"]) .community-head-img {
- animation: none;
-}
-
-/* ── Making a post: a page of its own (1.8) ──
-   The owner's pick of r3-24, "B, a page of its own" (his note 69 of build
-   86; components/community/ComposePage.tsx). The head is Community's own
-   above (.community-head-img fading the kind's picture in, .community-head-
-   shade melting it into the page), the doors a saint's page's
-   (app/pieces.css, .ui-choice), and what is lit glows white; on Parchment it is
-   the plain ink. It comes up from the foot of the screen whole, as a sheet
-   does (440ms on the house curve, lib/ui/useDraggableSheet.ts), and goes back
-   down the same way as it closes (300ms, a sheet's close): until build 108 it
-   faded in over the feed, whose words read through it, and was cut away at
-   once (build 108 note 8, his word of 2026-12-06: "it's very buggy and laggy
-   when pulling the menu up and out"). A transform alone, filling backwards, so
-   nothing keeps one once it has arrived; with motion off it is simply there
-   and simply gone. */
-@keyframes compose-in {
- from {
-  transform: translateY(100%);
- }
-}
-@keyframes compose-out {
- to {
-  transform: translateY(100%);
- }
-}
-.compose-page {
- animation: compose-in 440ms var(--ease-house) backwards;
-}
-.compose-page[data-leaving] {
- pointer-events: none;
- animation: compose-out 300ms cubic-bezier(0.4, 0, 1, 1) forwards;
-}
-/* What is lit: the open door, the open kind in the slim row, Post, the line picked. */
-.compose-lit {
- box-shadow: 0 0 0 1px rgb(255 255 255 / 0.3);
-}
-/* A round plate over the picture: the page's own night, see-through, no blur
-   (a blurred layer over a picture repaints on every frame on Android). */
-.compose-plate {
- background-color: var(--page);
- background-color: color-mix(in srgb, var(--page) 55%, transparent);
-}
-/* The bar's ground and title and the slim row under it, once the head has
-   folded (the doors gone up under the bar), as on a saint's page: they fade
-   in and out, and are simply there or not when motion is reduced. */
-.compose-fold {
- opacity: 0;
- visibility: hidden;
- transition: opacity var(--duration-fast) var(--ease-house), visibility 0s linear var(--duration-fast);
-}
-[data-folded] .compose-fold {
- opacity: 1;
- visibility: visible;
- transition: opacity var(--duration-fast) var(--ease-house), visibility 0s;
-}
-/* A post's words show they are being written by the caret alone (build 108
-   note 7, his choice of 2026-12-06: "No box at all"). The house's fine edge
-   round a tapped field (above, "A field a finger or a mouse has reached"),
-   drawn round words with no padding of their own, set the first letters in
-   its corner: his screenshot of "dsjn". The words stand in the page's own
-   column, lined up with the title. A keyboard keeps its ring. */
-:where(html[data-input="pointer"]) [data-compose-words] textarea:focus-visible {
- outline: none;
-}
-/* Who reads it and Post, at the thumb, over the words. */
-.compose-foot {
- box-shadow: var(--shadow-float);
-}
-/* A gathered line folds to two whole lines, the second dissolving where it
-   is cut (data-cut, measured on the line): no ellipsis in a verbatim
-   quotation. */
-.compose-line {
- max-height: 42px;
- overflow: hidden;
-}
-.compose-line[data-cut] {
- -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(90deg, #000 45%, transparent 94%);
- -webkit-mask-size: 100% 21px, 100% 21px;
- -webkit-mask-position: 0 0, 0 21px;
- -webkit-mask-repeat: no-repeat;
- mask-image: linear-gradient(#000, #000), linear-gradient(90deg, #000 45%, transparent 94%);
- mask-size: 100% 21px, 100% 21px;
- mask-position: 0 0, 0 21px;
- mask-repeat: no-repeat;
-}
-html[dir="rtl"] .compose-line[data-cut] {
- -webkit-mask-image: linear-gradient(#000, #000), linear-gradient(270deg, #000 45%, transparent 94%);
- mask-image: linear-gradient(#000, #000), linear-gradient(270deg, #000 45%, transparent 94%);
-}
-:where([data-motion="reduce"]) .compose-page,
-:where([data-motion="reduce"]) .compose-page[data-leaving] {
- animation: none;
-}
-:where([data-motion="reduce"]) .compose-fold,
-:where([data-motion="reduce"]) [data-folded] .compose-fold {
- transition: none;
 }
 
 /* Route entrance. The in-app routes wrap their page content in
@@ -8578,7 +8438,6 @@ html[data-reading-mode="parchment"]:has(.tf) [data-appnav][data-bar-covers] {
 .route-fade .you-hero-in,
 .route-fade .reveal-rise,
 .route-fade li.rise-in,
-.route-fade [data-community-picture] .community-head-img,
 [data-arrives-whole] .cascade > *,
 [data-arrives-whole] .title-in {
  animation: none;
@@ -8770,10 +8629,9 @@ html.is-native .event-thread {
    because a card was as tall as its wrapped lines (from 314px at 320 wide to 249px at 767).
 
    The room an undrawn row is given has to be the row's own, or the page changes length as the rows draw in and the
-   scrollbar lies (lib/ui/returnPlace.ts returns a reader to the link they tapped whatever this number is). Measured
-   with every row drawn (January 2, 2027, 360 rows, in English), a row of the one design is 73px in the mean at 360
-   wide, 70 at 390 and 834, 67 at 434 and 964, and it grows with the phone's letters: 87 to 100 at 1.3 times, 130 to
-   139 at twice. The rows before it were 81, and with that number the undrawn list was 8 to 15% longer than itself.
+   scrollbar lies (lib/ui/returnPlace.ts returns a reader to the link they tapped whatever this number is). A row is as tall
+   as its wrapped lines, so its room goes by the width: the mean of 360 rows at 34 widths (January 2, 2027, in English), each
+   step within 4% of it. It grows with the phone's letters.
    The export walk's section 76 measures it on every export and fails past 5%.
 
    And the rows are windowed only where the browser holds the screen (1.9, the arbiter's word of 2026-11-11: "Window
@@ -8785,7 +8643,43 @@ html.is-native .event-thread {
    than 2px). So where the browser does not anchor every row is drawn.
    lib/ui/__tests__/windowedLists.test.ts holds every list that windows its rows to the same question. */
 .cv-row {
- contain-intrinsic-size: auto calc(70px * var(--letters, 1));
+ --room: 71px;
+ contain-intrinsic-size: auto calc(var(--room) * var(--letters, 1));
+}
+@media (max-width: 349.98px) {
+ .cv-row {
+  --room: 77px;
+ }
+}
+@media (min-width: 414px) {
+ .cv-row {
+  --room: 66px;
+ }
+}
+@media (min-width: 768px) {
+ .cv-row {
+  --room: 72px;
+ }
+}
+@media (min-width: 840px) {
+ .cv-row {
+  --room: 67px;
+ }
+}
+@media (min-width: 1024px) {
+ .cv-row {
+  --room: 79px;
+ }
+}
+@media (min-width: 1140px) {
+ .cv-row {
+  --room: 74px;
+ }
+}
+@media (min-width: 1240px) {
+ .cv-row {
+  --room: 71px;
+ }
 }
 @supports (overflow-anchor: auto) {
  .cv-row {
@@ -10460,8 +10354,7 @@ html[data-place-focus] [data-work-reader] [data-place]:not([data-focus]) {
    it on the export. */
 .prayer-light,
 .prayer-light-breath {
- --prayer-pool: 6%;
- --prayer-breath: 3%;
+ display: var(--prayer-glow);
  position: fixed;
  z-index: 0;
  inset: 0;
@@ -10481,22 +10374,7 @@ html[data-place-focus] [data-work-reader] [data-place]:not([data-focus]) {
 :where([data-motion="reduce"]) .prayer-light-breath {
  animation: none;
 }
-html[data-reading-mode="monastery"] .prayer-light,
-html[data-reading-mode="monastery"] .prayer-light-breath {
- --prayer-pool: 5%;
- --prayer-breath: 2%;
-}
-html[data-reading-mode="councils"] .prayer-light,
-html[data-reading-mode="councils"] .prayer-light-breath,
-html[data-reading-mode="cappadocian"] .prayer-light,
-html[data-reading-mode="cappadocian"] .prayer-light-breath {
- --prayer-pool: 3.5%;
- --prayer-breath: 1.5%;
-}
-html[data-reading-mode="parchment"] .prayer-light,
-html[data-reading-mode="parchment"] .prayer-light-breath,
-html[data-look] .prayer-light,
-html[data-look] .prayer-light-breath,
+/* Which look has it, and how much: lib/looks (scripts/looks-css.mjs, GLOW). A fast on Candlelight has its own light. */
 html[data-candle-season] .prayer-light,
 html[data-candle-season] .prayer-light-breath {
  display: none;
@@ -10730,46 +10608,8 @@ html.is-native .safe-pb:has(.rope-page) {
    shares, drawn at the least that reads (Faint text on every palette), so
    any step back would take them under. lib/prayers/__tests__/prayerLight.test.ts
    does the arithmetic for every palette. */
-[data-prayer-reader] {
- --prayer-rest: 0.58;
- --prayer-unlit: 0.7;
-}
-html[data-reading-mode="parchment"] [data-prayer-reader] {
- --prayer-rest: 0.8;
- --prayer-unlit: 0.86;
-}
-html[data-reading-mode="candlelight"] [data-prayer-reader] {
- --prayer-rest: 0.68;
- --prayer-unlit: 0.78;
-}
-html[data-reading-mode="monastery"] [data-prayer-reader],
-html[data-reading-mode="councils"] [data-prayer-reader],
-html[data-reading-mode="cappadocian"] [data-prayer-reader] {
- --prayer-rest: 0.62;
- --prayer-unlit: 0.74;
-}
-/* A look's two steps (1.9, build 90 note 8). Until then a look took Dark's
-   steps or Light's and its picture was never asked. Each has been asked
-   then: how far back may the closing line (the ink at
-   85%) step and still stand at 4.6:1 anywhere above the place the look's
-   foot begins? The dark looks answered between 57 and 61 percent (nine of
-   them when this was asked: Fire was still one), Incense asking the most,
-   so they step back as far as Monastery, a little less than Dark. Light's own steps hold on the light looks; Blush asks a little
-   more of its ink.
-   A line inside the foot is held to nothing here. The foot is the look's
-   picture drawn over the page's last lines, which go quiet into it by the
-   look's own design, and a step that kept them whole there would take the
-   lit line's contrast from the whole screen to do it.
-   The first rule weighs nothing (:where), so Light's own rule above still
-   answers for a light look, and Blush's own rule below answers last. */
-:where(html[data-look]) [data-prayer-reader] {
- --prayer-rest: 0.62;
- --prayer-unlit: 0.74;
-}
-html[data-look="blush"] [data-prayer-reader] {
- --prayer-rest: 0.83;
- --prayer-unlit: 0.89;
-}
+/* Each look says its two steps (scripts/looks-css.mjs, STEP). Each was asked how far back the closing line may stand and still
+   read at 4.6:1 above the place where the look's foot begins; a line in the foot is held to nothing here. */
 :where([data-motion="full"]) [data-prayer-reader] [data-step] > * {
  transition: opacity 420ms var(--ease-house);
 }
@@ -10820,8 +10660,8 @@ html[data-look="blush"] [data-prayer-reader] {
  visibility: hidden;
 }
 /* Pure black on Dark, his pick of 2026-12-28. Every other palette, and every look, keeps its own ground. */
-html:not([data-reading-mode], [data-look]) .prayer-screen {
- --color-night: #000;
+.prayer-screen {
+ --color-night: var(--stage);
 }
 html.is-native .prayer-screen {
  --prayer-bar-foot: calc(var(--inset-top) + 4px + 2.75rem);

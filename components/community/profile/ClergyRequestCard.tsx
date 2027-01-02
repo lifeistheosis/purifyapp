@@ -47,7 +47,7 @@ export function ClergyRequestCard({ initial }: { initial: MyClergy | undefined }
   // of its own, and the whole row, its label, focuses it.
   const GROUP_ROW = "block px-4 pt-3 pb-1 focus-within:bg-paper/[0.05] motion-safe:transition-colors";
   const GROUP_LABEL = "block font-sans text-caption font-semibold text-paper/60";
-  const GROUP_TYPE = "block w-full bg-transparent font-sans text-ui text-paper placeholder:text-paper/55 focus:outline-none";
+  const GROUP_TYPE = "block w-full bg-transparent font-sans text-ui text-ink placeholder:text-paper/55 focus:outline-none";
   const GROUP_INPUT = cn(GROUP_TYPE, "h-11");
   const GROUP_AREA = cn(GROUP_TYPE, "mt-1 mb-2 resize-none");
 
@@ -82,7 +82,7 @@ export function ClergyRequestCard({ initial }: { initial: MyClergy | undefined }
           <ClergySeal mark={clergy.status === "verified" ? (clergy.rank ?? "clergy") : "priest"} size={22} />
         </span>
         <div className="min-w-0">
-          <p id="pe-clergy" role="heading" aria-level={2} className="font-sans text-title-sm font-semibold text-paper">
+          <p id="pe-clergy" role="heading" aria-level={2} className="font-sans text-title-sm font-semibold text-ink">
             {t("clergy.title")}
           </p>
           <p className="mt-1 font-sans text-detail leading-relaxed text-paper/65">
@@ -110,7 +110,7 @@ export function ClergyRequestCard({ initial }: { initial: MyClergy | undefined }
           onClick={() => setOpen(true)}
           className="ui-card ui-row tap-press justify-between"
         >
-          <span className="flex-1 font-sans text-ui font-semibold text-paper">{clergy.status === "requested" ? t("clergy.update") : t("clergy.ask")}</span>
+          <span className="flex-1 font-sans text-ui font-semibold text-ink">{clergy.status === "requested" ? t("clergy.update") : t("clergy.ask")}</span>
           <ChevronRight size={15} aria-hidden className="shrink-0 text-paper/45 rtl:-scale-x-100" />
         </button>
       ) : null}
@@ -149,7 +149,7 @@ export function ClergyRequestCard({ initial }: { initial: MyClergy | undefined }
                     className={cn("ui-row", rank === r && "bg-fill")}
                   >
                     <span className="min-w-0 flex-1 font-semibold">{t(`clergy.rank.${r}`)}</span>
-                    {rank === r ? <Check size={18} aria-hidden className="ms-auto shrink-0 text-paper" /> : null}
+                    {rank === r ? <Check size={18} aria-hidden className="ms-auto shrink-0 text-ink" /> : null}
                   </button>
                 </li>
               ))}

@@ -33,8 +33,8 @@ html.is-native .bf-name {
 }
 /* In a look with a hue the same drawing is printed in the look's two colors (components/ui/Print.tsx). */
 .bf-pic .print {
- --shade: var(--page);
- --lit: var(--ink);
+ --shade: var(--print-dark);
+ --lit: var(--print-melt);
  bottom: auto;
  height: calc(100% / 0.82);
 }
@@ -398,10 +398,6 @@ html[data-reading-mode="parchment"] .bf-pic {
   -webkit-mask-image: var(--out);
   mask-image: var(--out);
  }
-}
-html[data-reading-mode="parchment"] .bf-pic .print {
- --shade: var(--ink);
- --lit: var(--page);
 }
 /* Arabic and Urdu stand taller, and their letters join: no tightening. */
 [dir="rtl"] .bf :is(h1, h2, .bf-ref) {

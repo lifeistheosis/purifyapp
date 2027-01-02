@@ -138,7 +138,7 @@ export function ListenPillButton({ text }: { text: ListenOnPage | null }) {
       data-listen-pill={text?.id}
       onClick={tap}
       aria-label={word}
-      className="ui-quiet ui-on ms-1 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper min-[390px]:px-4"
+      className="ui-quiet ui-on ms-1 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink min-[390px]:px-4"
     >
       {playing ? <Pause size={14} className="shrink-0" /> : <Play size={14} className={cn("shrink-0", busy && "motion-safe:animate-pulse")} />}
       <span aria-hidden className="max-[390px]:hidden">

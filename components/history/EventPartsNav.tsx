@@ -143,7 +143,7 @@ export function EventPartsNav({ parts }: { parts: EventPart[] }) {
                 href={`#${part.id}`}
                 onClick={(e) => go(e, part.id)}
                 aria-current={on ? "location" : undefined}
-                className="tap-press shrink-0 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
+                className="tap-press shrink-0 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
               >
                 <span>{t(part.labelKey)}</span>
               </a>

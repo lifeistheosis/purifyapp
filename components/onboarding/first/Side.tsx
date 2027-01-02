@@ -73,7 +73,7 @@ export function Side({ picture, day }: { picture: SidePicture | null; day: Front
                 ) : null}
               </span>
               {day.name ? (
-                <bdi lang="en" dir="ltr" className="mt-2 block text-balance font-sans text-[34px] font-bold leading-[1.12] tracking-[-0.025em] text-paper rtl:text-right">
+                <bdi lang="en" dir="ltr" className="mt-2 block text-balance font-sans text-[34px] font-bold leading-[1.12] tracking-[-0.025em] text-ink rtl:text-right">
                   {day.name}
                 </bdi>
               ) : null}

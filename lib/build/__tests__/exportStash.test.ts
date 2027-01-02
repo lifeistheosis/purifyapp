@@ -57,6 +57,23 @@ describe("the native export's stash", () => {
     expect(stash.restoreAll()).toBe(0);
   });
 
+  it("leaves in its place what this build keeps, and still puts it back where another build's stash holds it", () => {
+    const { root, stash, has } = checkout();
+    const dir = path.join(root, ".native-export-stash");
+    const keeps = exportStash({ root, dir, paths: PATHS, stays: [PATHS[1]], log: () => {} });
+    keeps.stashAll();
+    expect(has("app/(app)/shop/seller/page.tsx")).toBe(true);
+    expect(has("app/api")).toBe(false);
+    expect(has("app/robots.ts")).toBe(false);
+    expect(keeps.restoreAll()).toBe(3);
+    // A build that kept nothing was killed half way: the one that keeps the page finds it in the same slot.
+    stash.stashAll();
+    expect(has("app/(app)/shop/seller/page.tsx")).toBe(false);
+    expect(keeps.recover(dead)).toMatchObject({ state: "restored", kept: [] });
+    expect(has("app/(app)/shop/seller/page.tsx")).toBe(true);
+    expect(has("app/api/health/route.ts")).toBe(true);
+  });
+
   it("keeps a retired slot in its place: nothing is set aside there, and the slots after it keep theirs", () => {
     const { root, has, read } = checkout();
     const dir = path.join(root, ".native-export-stash");

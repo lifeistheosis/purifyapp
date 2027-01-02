@@ -113,7 +113,7 @@ export function MultiVerseClient() {
         </p>
         <Link
           href="/bible"
-          className="mt-5 inline-flex min-h-11 items-center gap-1 font-sans text-detail font-medium text-paper/60 hover:text-paper"
+          className="mt-5 inline-flex min-h-11 items-center gap-1 font-sans text-detail font-medium text-paper/60 hover:text-ink"
         >
           <T k="bible.multiBackToBible" />
           <ChevronRight size={14} className="rtl:-scale-x-100" />
@@ -169,12 +169,12 @@ export function MultiVerseClient() {
           return (
             <article key={`hit-${i}`} className="min-w-0">
               <header className="mb-3 flex items-baseline justify-between gap-4 flex-wrap">
-                <h2 className="text-title text-paper leading-tight">
+                <h2 className="text-title text-ink leading-tight">
                   {label}
                 </h2>
                 <Link
                   href={`/bible/${h.book.slug}/${h.chapter}${verseAnchor}`}
-                  className="inline-flex min-h-11 items-center gap-1 font-sans text-detail font-medium text-paper/55 hover:text-paper transition-colors"
+                  className="inline-flex min-h-11 items-center gap-1 font-sans text-detail font-medium text-paper/55 hover:text-ink transition-colors"
                 >
                   <T k="bible.openInChapter" />
                   <ChevronRight size={14} className="rtl:-scale-x-100" />
@@ -217,14 +217,14 @@ function Shell({
   children: React.ReactNode;
 }) {
   return (
-    <section className="bg-night px-5 md:px-8 py-12 md:py-16 safe-pb-reader">
+    <section className="bg-page px-5 md:px-8 py-12 md:py-16 safe-pb-reader">
       <div className="mx-auto max-w-[820px] w-full">
         <header className="mb-8 md:mb-10">
           <p className="font-sans text-caption font-semibold text-paper/55 mb-3">
             <T k="bible.multiEyebrow" />
           </p>
           {heading ? (
-            <h1 className="text-display-sm md:text-display text-paper leading-[1.05]">
+            <h1 className="text-display-sm md:text-display text-ink leading-[1.05]">
               {heading}
             </h1>
           ) : null}

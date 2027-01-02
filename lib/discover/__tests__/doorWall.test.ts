@@ -95,8 +95,7 @@ describe("the drawings in them", () => {
   });
 
   it("are the looks' own colors, and the great one melts into the page", () => {
-    expect(CSS).toMatch(/html:not\(\[data-reading-mode="parchment"\]\) \.door-wall > \[data-place="great"\] \.door-frame \{\s*--shade: var\(--page\);/);
-    expect(CSS).toMatch(/html\[data-reading-mode="parchment"\] \.door-wall > \[data-place="great"\] \.door-frame \{\s*--lit: var\(--page\);/);
+    expect(CSS).toMatch(/html \.door-wall > \[data-place="great"\] \.door-frame \{\s*--ground: transparent;\s*--shade: var\(--print-dark\);\s*--lit: var\(--print-melt\);/);
     expect(CSS.replace(/^.*mask-image:.*$/gm, "")).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
   });
 

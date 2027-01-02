@@ -3,6 +3,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
+import { BackCloses } from "@/components/community/BackCloses";
 import { pressPutsAway } from "@/components/nav/bell/panelHands";
 import { cn } from "@/lib/cn";
 import { useGoesSoftly } from "@/lib/ui/goesSoftly";
@@ -14,10 +15,10 @@ import { useGoesSoftly } from "@/lib/ui/goesSoftly";
  * author's name: three words of moderation on every post in the feed, louder
  * than the post's own date. The actions are the same and one tap further.
  *
- * A button and a list, closed by a tap outside, by scrolling, by Escape
- * (which goes no further, so it does not also close a profile card
- * underneath) and by choosing an item. Focus moves into the list on open and
- * back to the button on Escape.
+ * A button and a list, closed by a tap outside, by scrolling, by Escape or
+ * the phone's Back (which go no further, so they do not also close a profile
+ * card underneath, or leave the page) and by choosing an item. Focus moves
+ * into the list on open and back to the button on Escape and on Back.
  *
  * The list is drawn at the top of the page, fixed beside its button, not
  * inside the post: post cards skip rendering while off screen
@@ -116,14 +117,17 @@ export function ActionMenu({
 
   if (items.length === 0) return null;
 
+  const putAway = () => {
+    setOpen(false);
+    buttonRef.current?.focus();
+  };
   // Escape closes the menu and goes no further, so a profile card under it
   // stays open.
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Escape" && open) {
       e.preventDefault();
       e.stopPropagation();
-      setOpen(false);
-      buttonRef.current?.focus();
+      putAway();
     }
   };
 
@@ -143,7 +147,7 @@ export function ActionMenu({
           glyph
             ? "h-8 min-w-8 gap-1.5 px-1.5 font-sans text-ui font-semibold"
             : size === "lg"
-              ? "size-11 border border-paper/15 bg-paper/[0.07] text-paper"
+              ? "size-11 border border-paper/15 bg-paper/[0.07] text-ink"
               : size === "md"
                 ? "size-9 border border-line bg-fill text-ink"
                 : "size-8",
@@ -159,6 +163,7 @@ export function ActionMenu({
           </svg>
         )}
       </button>
+      {open ? <BackCloses onBack={putAway} /> : null}
       {open && place && typeof document !== "undefined"
         ? createPortal(
             <div

@@ -44,7 +44,7 @@ export function SearchTrigger({
       // 44px, the platform's touch target, in the phone tab bar (MobileHeader)
       // and in the 48px bar of the inner pages (MobileTopBar) alike.
       className={cn(
-        "h-11 w-11 inline-flex shrink-0 items-center justify-center rounded-pill text-paper/70 transition-colors hover:text-paper focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-2",
+        "h-11 w-11 inline-flex shrink-0 items-center justify-center rounded-pill text-paper/70 transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2",
         className,
       )}
     >

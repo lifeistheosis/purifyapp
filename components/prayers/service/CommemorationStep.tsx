@@ -53,7 +53,7 @@ export function CommemorationStep({
   const { t, locale } = useTranslate();
   const [english] = usePrayerEnglish();
   const { size, font, leadingValue } = useReaderPrefs();
-  const lineClass = cn(lineFont(font), LINE_SIZE[size], "text-paper");
+  const lineClass = cn(lineFont(font), LINE_SIZE[size], "text-ink");
   const leading = { lineHeight: leadingValue ?? 1.5 };
   const campaignLiving = campaigns.filter((c) => c.forWhom === "living");
   const campaignDeparted = campaigns.filter((c) => c.forWhom === "departed");

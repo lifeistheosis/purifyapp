@@ -44,12 +44,14 @@ const APP = path.join(process.cwd(), "app", "(app)");
  * account layout mounts it, and it is a MobileTopBar whose name and way back
  * follow the address, which a layout cannot know. GatheringBar is the other
  * (1.9): a gathering's page mounts it, and it is a MobileTopBar whose name is
- * the gathering's own, which only the device knows. The last tests of this
- * block hold each to drawing a MobileTopBar on every path.
+ * the gathering's own, which only the device knows. ManBar is the third (2.2,
+ * N17): in the apps a bishop's page mounts it, and it is a MobileTopBar whose
+ * name is the man's the query asks for. The last tests of this block hold each
+ * to drawing a MobileTopBar on every path.
  */
-const MOUNTS = /<(MobileTopBar|AccountTopBar|GatheringBar|JournalWritePage)[\s/>]/;
+const MOUNTS = /<(MobileTopBar|AccountTopBar|GatheringBar|ManBar|JournalWritePage)[\s/>]/;
 const STANDS_FOR_THE_BAR = "AccountTopBar.tsx";
-const STAND_FOR_THE_BAR = new Set([STANDS_FOR_THE_BAR, "GatheringBar.tsx"]);
+const STAND_FOR_THE_BAR = new Set([STANDS_FOR_THE_BAR, "GatheringBar.tsx", "ManBar.tsx"]);
 /**
  * Outlines that draw their page's own bar while the page is on its way, only on addresses whose page mounts that
  * bar itself, so what the scan reads of the route is still true. The reader's outline (2.1, his report of
@@ -236,6 +238,17 @@ describe("NativeBackBar exclusions vs the tree", () => {
     const named = [...source.matchAll(/path: "([^"]+)"/g)].map((m) => m[1]);
     expect(named.length).toBeGreaterThanOrEqual(6);
     for (const route of named) expect(shouldShowBack(route), route).toBe(false);
+  });
+
+  it("the bar of a bishop's page draws it on every path too", () => {
+    // The scan counts <ManBar /> as a bar (2.2, N17). Before the man is read from the bundle, and for a name his Church's list
+    // has not, it is a bar all the same, and its way back is the line.
+    const source = read(path.join(process.cwd(), "components", "history", "line", "ManBar.tsx"));
+    const returns = [...source.matchAll(/\breturn\s+([^;]+);/g)].map((m) => m[1].trim());
+    expect(returns).toHaveLength(1);
+    expect(returns[0].startsWith("<MobileTopBar ")).toBe(true);
+    expect(returns[0]).toContain(": churchHref(see)}");
+    expect(shouldShowBack("/history/apostolic-succession/russia/man")).toBe(false);
   });
 
   it("the journal's writing page draws its own bar on every path", () => {

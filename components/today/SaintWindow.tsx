@@ -151,13 +151,13 @@ export function SaintWindowHead({
         {/* His face over the house's plate: a saint with no cleared picture,
             or whose picture cannot come, is the plate, never an empty round
             (build 93 note 1). */}
-        <span className="relative size-[52px] shrink-0 overflow-hidden rounded-full border border-paper/20 bg-night-soft">
+        <span className="relative size-[52px] shrink-0 overflow-hidden rounded-full border border-paper/20 bg-card">
           <FacePlate size="disc" />
           {picture ? <SaintFace key={picture.src} picture={picture} zoom={1.4} across={COVER_FACES[saint.slug]?.[0]} className="relative" /> : null}
         </span>
         <PictureCreditNote src={picture?.src} />
         <span className="min-w-0">
-          <span className="block font-heading text-lede font-semibold leading-tight text-paper">{saint.name}</span>
+          <span className="block font-heading text-lede font-semibold leading-tight text-ink">{saint.name}</span>
           {byline ? <span className="mt-0.5 block font-sans text-caption text-paper/55">{byline}</span> : null}
         </span>
         <ChevronRight size={14} className="shrink-0 text-quiet rtl:-scale-x-100" />
@@ -166,7 +166,7 @@ export function SaintWindowHead({
         type="button"
         aria-label={t("common.close")}
         onClick={onClose}
-        className="tap-press -me-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-pill text-paper/65 hover:text-paper"
+        className="tap-press -me-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-pill text-paper/65 hover:text-ink"
       >
         <Close size={16} />
       </button>
@@ -197,7 +197,7 @@ export function SaintWindowBody({
       <blockquote
         lang="en" dir="ltr"
         data-saint-words=""
-        className={`mt-4 font-serif italic leading-[1.42] text-paper ${long ? "text-read" : "text-title-sm"}`}
+        className={`mt-4 font-serif italic leading-[1.42] text-ink ${long ? "text-read" : "text-title-sm"}`}
       >
         {quoted(words.text)}
       </blockquote>

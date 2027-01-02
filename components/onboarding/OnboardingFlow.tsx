@@ -725,7 +725,7 @@ export function OnboardingFlow({
       aria-label={returning ? t("onboard.returning.title") : t("onboard.welcome.eyebrow")}
       tabIndex={tapped ? -1 : undefined}
       onScroll={markMoved}
-      className={`lm-hero fixed inset-0 z-[100] flex flex-col overflow-y-auto [overflow-anchor:none] text-paper outline-none safe-pb-edge ${exiting ? "ob-exit" : ""}`}
+      className={`lm-hero fixed inset-0 z-[100] flex flex-col overflow-y-auto [overflow-anchor:none] text-ink outline-none safe-pb-edge ${exiting ? "ob-exit" : ""}`}
       style={{
         background:
           "radial-gradient(120% 55% at 50% 0%, rgba(255,255,255,0.05) 0%, transparent 55%), #101013",
@@ -748,20 +748,20 @@ export function OnboardingFlow({
           onClick={back}
           disabled={!canGoBack}
           aria-label={t("onboard.back")}
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-paper/60 transition-colors hover:text-paper disabled:invisible"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-paper/60 transition-colors hover:text-ink disabled:invisible"
         >
           <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden>
             <path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
         <div className="h-1 flex-1 overflow-hidden rounded-full bg-paper/12" aria-hidden>
-          <div className="ob-progress h-full rounded-full bg-premium" style={{ width: `${Math.max(6, progress * 100)}%` }} />
+          <div className="ob-progress h-full rounded-full bg-accent" style={{ width: `${Math.max(6, progress * 100)}%` }} />
         </div>
         <button
           type="button"
           onClick={() => finish(false)}
           disabled={step === "handoff"}
-          className="inline-flex min-h-11 shrink-0 items-center rounded-pill px-3 font-sans text-caption text-paper/55 transition-colors hover:text-paper disabled:invisible"
+          className="inline-flex min-h-11 shrink-0 items-center rounded-pill px-3 font-sans text-caption text-paper/55 transition-colors hover:text-ink disabled:invisible"
         >
           {t("onboard.skip")}
         </button>
@@ -825,7 +825,7 @@ export function OnboardingFlow({
                 <Link
                   href="/catechism"
                   onClick={() => finish(false, true)}
-                  className="text-paper/80 underline decoration-paper/30 underline-offset-2 hover:decoration-paper"
+                  className="text-paper/80 underline decoration-paper/30 underline-offset-2 hover:decoration-ink"
                 >
                   {t("catechism.onboardLink")}
                 </Link>
@@ -1008,7 +1008,7 @@ export function OnboardingFlow({
               <button
                 type="button"
                 onClick={openClergy}
-                className="mt-2 inline-flex min-h-11 items-center self-center rounded-pill px-4 font-sans text-caption text-paper/55 transition-colors hover:text-paper"
+                className="mt-2 inline-flex min-h-11 items-center self-center rounded-pill px-4 font-sans text-caption text-paper/55 transition-colors hover:text-ink"
               >
                 {t("onboard.rule.clergy")}
               </button>
@@ -1063,7 +1063,7 @@ export function OnboardingFlow({
                     clearReminderWish();
                     next();
                   }}
-                  className="mt-2 inline-flex min-h-11 items-center self-center rounded-pill px-4 font-sans text-caption text-paper/55 transition-colors hover:text-paper"
+                  className="mt-2 inline-flex min-h-11 items-center self-center rounded-pill px-4 font-sans text-caption text-paper/55 transition-colors hover:text-ink"
                 >
                   {reminderNote ? t("onboard.continue") : t("onboard.reminders.notNow")}
                 </button>
@@ -1168,7 +1168,7 @@ export function AccountStep({
     return (
       <div className="flex flex-col">
         <p className="rounded-2xl border border-gold/35 bg-gold/[0.06] p-4 font-serif text-detail leading-[1.6] text-paper/90">
-          {t("ui.weSentAConfirmationLink")} <span className="font-semibold text-paper">{sentTo}</span>
+          {t("ui.weSentAConfirmationLink")} <span className="font-semibold text-ink">{sentTo}</span>
           {t("ui.openItOnAnyDevice")}
         </p>
         <div className="mt-5">
@@ -1186,7 +1186,7 @@ export function AccountStep({
         <button
           type="button"
           onClick={() => setShowEmail(true)}
-          className="mt-3 min-h-11 rounded-pill border border-paper/20 bg-paper/[0.04] font-sans text-ui font-medium text-paper transition-colors hover:border-paper/35 hover:bg-paper/10"
+          className="mt-3 min-h-11 rounded-pill border border-paper/20 bg-paper/[0.04] font-sans text-ui font-medium text-ink transition-colors hover:border-paper/35 hover:bg-paper/10"
         >
           {t("ui.signUpWithEmail")}
         </button>
@@ -1217,21 +1217,21 @@ export function AccountStep({
               type="checkbox"
               checked={agreed}
               onChange={(e) => setAgreed(e.target.checked)}
-              className="mt-0.5 h-4 w-4 shrink-0 accent-gold"
+              className="mt-0.5 h-4 w-4 shrink-0 accent-accent"
             />
             <span className="text-start font-sans text-caption leading-[1.5] text-paper/70">
               {t("ui.iAgreeToThe")}{" "}
-              <LegalLink doc="terms" className="text-paper underline underline-offset-2">
+              <LegalLink doc="terms" className="text-ink underline underline-offset-2">
                 {t("ui.termsOfServiceX")}
               </LegalLink>{" "}
               {t("ui.and")}{" "}
-              <LegalLink doc="privacy" className="text-paper underline underline-offset-2">
+              <LegalLink doc="privacy" className="text-ink underline underline-offset-2">
                 {t("ui.privacyPolicyX")}
               </LegalLink>
               .
             </span>
           </label>
-          {error ? <p className="font-sans text-detail text-crimson-soft">{error}</p> : null}
+          {error ? <p className="font-sans text-detail text-red">{error}</p> : null}
           <button
             type="submit"
             disabled={pending || !agreed}
@@ -1245,7 +1245,7 @@ export function AccountStep({
       <button
         type="button"
         onClick={onSkip}
-        className="mt-4 inline-flex min-h-11 items-center self-center rounded-pill px-4 font-sans text-caption text-paper/55 transition-colors hover:text-paper"
+        className="mt-4 inline-flex min-h-11 items-center self-center rounded-pill px-4 font-sans text-caption text-paper/55 transition-colors hover:text-ink"
       >
         {skipLabel}
       </button>
@@ -1286,7 +1286,7 @@ function Step({
       >
         {eyebrow}
       </p>
-      <h2 className="onboard-step-in text-title leading-tight text-paper" style={{ animationDelay: "130ms" }}>
+      <h2 className="onboard-step-in text-title leading-tight text-ink" style={{ animationDelay: "130ms" }}>
         {title}
       </h2>
       {body ? (
@@ -1342,14 +1342,14 @@ export function ChoiceCard({
         <span
           aria-hidden
           className={`inline-flex size-10 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset transition-colors ${
-            selected ? "bg-premium/15 text-premium-ink ring-premium/35" : "bg-paper/[0.06] text-paper/75 ring-paper/10"
+            selected ? "bg-premium/15 text-ink ring-premium/35" : "bg-paper/[0.06] text-paper/75 ring-paper/10"
           }`}
         >
           {icon}
         </span>
       ) : null}
       <span className="min-w-0 flex-1">
-        <span className="block font-sans text-ui font-semibold text-paper">{title}</span>
+        <span className="block font-sans text-ui font-semibold text-ink">{title}</span>
         {sub ? <span className="mt-0.5 block font-sans text-caption leading-[1.45] text-paper/60">{sub}</span> : null}
       </span>
       <span

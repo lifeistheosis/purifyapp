@@ -128,7 +128,7 @@ export function FirstLiturgyLook({
       type="button"
       onClick={onHide}
       aria-label={t("start.liturgy.today.hide")}
-      className="tap-press inline-flex size-11 shrink-0 items-center justify-center rounded-full text-paper/50 hover:text-paper"
+      className="tap-press inline-flex size-11 shrink-0 items-center justify-center rounded-full text-paper/50 hover:text-ink"
     >
       <Close size={14} />
     </button>
@@ -144,9 +144,9 @@ export function FirstLiturgyLook({
         className={cn("today-small flex items-center gap-1 border-y border-paper/8", className)}
       >
         <Link href={href} className="ui-row min-w-0 flex-1">
-          <Lampada size={18} className="shrink-0 text-paper" />
+          <Lampada size={18} className="shrink-0 text-ink" />
           <span className="min-w-0 flex-1">
-            <span id="first-liturgy-reminder" className="block font-sans text-body font-semibold leading-[1.3] text-paper">
+            <span id="first-liturgy-reminder" className="block font-sans text-body font-semibold leading-[1.3] text-ink">
               {heading}
             </span>
             <span className="mt-0.5 block font-sans text-ui leading-[1.35] text-quiet">{parts.join(" · ")}</span>
@@ -169,12 +169,12 @@ export function FirstLiturgyLook({
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-2.5">
-            <Lampada size={22} className="shrink-0 text-paper" />
+            <Lampada size={22} className="shrink-0 text-ink" />
             <span id="first-liturgy-reminder" className="font-sans text-caption font-semibold text-paper/60">
               {t("start.liturgy.title")}
             </span>
           </p>
-          <p className="mt-2 font-heading text-title-sm font-semibold leading-tight text-paper">{when}</p>
+          <p className="mt-2 font-heading text-title-sm font-semibold leading-tight text-ink">{when}</p>
           <p className="mt-1 font-sans text-detail text-paper/60">{parts.join(" · ")}</p>
           {onDay ? <p className="mt-1 font-sans text-detail text-paper/80">{t("start.liturgy.today.calm")}</p> : null}
         </div>
@@ -256,7 +256,7 @@ export function AfterLook({
       type="button"
       onClick={(e) => move(e, () => void updatePlan((p) => ({ ...p, hiddenFor: card.date })))}
       aria-label={t("start.liturgy.today.hide")}
-      className="tap-press inline-flex size-11 shrink-0 items-center justify-center rounded-full text-paper/50 hover:text-paper"
+      className="tap-press inline-flex size-11 shrink-0 items-center justify-center rounded-full text-paper/50 hover:text-ink"
     >
       <Close size={14} />
     </button>
@@ -277,12 +277,12 @@ export function AfterLook({
       >
         {pool}
         <div key="line" className={cn("flex min-w-0 flex-1 items-start gap-3 py-[13px] ps-1", went && "relative")}>
-          <Lampada size={18} className="mt-0.5 shrink-0 text-paper" />
+          <Lampada size={18} className="mt-0.5 shrink-0 text-ink" />
           <div className="min-w-0 flex-1">
             <p
               id="first-liturgy-reminder"
               aria-live="polite"
-              className={cn("font-sans text-ui font-semibold leading-snug text-paper", went && "week-close-a relative")}
+              className={cn("font-sans text-ui font-semibold leading-snug text-ink", went && "week-close-a relative")}
             >
               {[t("start.liturgy.title"), line].join(" · ")}
             </p>
@@ -311,12 +311,12 @@ export function AfterLook({
       <div key="card" className={cn("flex items-start gap-3", went && "relative")}>
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-2.5">
-            <Lampada size={22} className="shrink-0 text-paper" />
+            <Lampada size={22} className="shrink-0 text-ink" />
             <span id="first-liturgy-reminder" className="font-sans text-caption font-semibold text-paper/60">
               {t("start.liturgy.title")}
             </span>
           </p>
-          <p aria-live="polite" className={cn("mt-2 font-heading text-title-sm font-semibold leading-tight text-paper", went && "week-close-a relative")}>
+          <p aria-live="polite" className={cn("mt-2 font-heading text-title-sm font-semibold leading-tight text-ink", went && "week-close-a relative")}>
             {line}
           </p>
           {sub ? (

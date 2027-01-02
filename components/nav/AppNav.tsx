@@ -149,13 +149,13 @@ export function AppNav() {
       >
         <Link
           href="/"
-          className="group col-start-1 inline-flex min-h-11 items-center gap-3 justify-self-start font-sans text-title-sm font-bold tracking-[-0.01em] text-paper hover:text-paper/80 transition-colors duration-150"
+          className="group col-start-1 inline-flex min-h-11 items-center gap-3 justify-self-start font-sans text-title-sm font-bold tracking-[-0.01em] text-ink hover:text-paper/80 transition-colors duration-150"
         >
           {/* The cross in a 36px slot, centred, as the row has always measured it. */}
           <span className="inline-flex h-9 w-9 items-center justify-center">
             <PurifyMark
               size={24}
-              className="text-gold-pale transition-colors group-hover:text-paper"
+              className="text-gold-pale transition-colors group-hover:text-ink"
             />
           </span>
           Purify
@@ -175,8 +175,8 @@ export function AppNav() {
                   triggerClassName={cn(
                     "hit-44 whitespace-nowrap font-sans text-ui font-medium transition-colors duration-150",
                     isDiscoverActive()
-                      ? "text-paper"
-                      : "text-paper/65 hover:text-paper",
+                      ? "text-ink"
+                      : "text-paper/65 hover:text-ink",
                   )}
                 />
               );
@@ -193,8 +193,8 @@ export function AppNav() {
                 className={cn(
                   "hit-44 whitespace-nowrap font-sans text-ui font-medium transition-colors duration-150",
                   isActive(it.href)
-                    ? "text-paper"
-                    : "text-paper/65 hover:text-paper",
+                    ? "text-ink"
+                    : "text-paper/65 hover:text-ink",
                 )}
               >
                 {it.label}
@@ -210,7 +210,7 @@ export function AppNav() {
               aria-current={isActive("/shop") ? "page" : undefined}
               className={cn(
                 "hit-44 whitespace-nowrap font-sans text-ui font-medium transition-colors duration-150",
-                isActive("/shop") ? "text-paper" : "text-paper/65 hover:text-paper",
+                isActive("/shop") ? "text-ink" : "text-paper/65 hover:text-ink",
               )}
             >
               {t("nav.shop")}
@@ -264,8 +264,8 @@ export function AppNav() {
               className={cn(
                 "hit-44 whitespace-nowrap font-sans text-ui font-medium transition-colors duration-150",
                 isActive("/account")
-                  ? "text-paper"
-                  : "text-paper/65 hover:text-paper",
+                  ? "text-ink"
+                  : "text-paper/65 hover:text-ink",
               )}
             >
               {t("nav.account")}
@@ -291,7 +291,7 @@ export function AppNav() {
             type="button"
             aria-label={t("nav.menuToggle")}
             aria-expanded={open}
-            className="ms-1 inline-flex h-11 w-11 items-center justify-center rounded-pill border border-paper/20 text-paper focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-2"
+            className="ms-1 inline-flex h-11 w-11 items-center justify-center rounded-pill border border-paper/20 text-ink focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2"
             onClick={() => setOpen((v) => !v)}
           >
             {open ? <Close size={18} /> : <Menu size={20} />}
@@ -305,7 +305,7 @@ export function AppNav() {
         <div
           data-appnav-menu=""
           className={cn(
-            "absolute left-0 right-0 top-full overflow-y-auto overscroll-contain bg-night border-b border-white/8",
+            "absolute left-0 right-0 top-full overflow-y-auto overscroll-contain bg-page border-b border-white/8",
             "max-h-[calc(100vh-72px-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))]",
             "supports-[height:100dvh]:max-h-[calc(100dvh-72px-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))]",
             !compact && "lg:hidden",
@@ -322,7 +322,7 @@ export function AppNav() {
                     setOpen(false);
                   }}
                   aria-current={isActive(it.href) ? "page" : undefined}
-                  className="flex items-center gap-3 font-sans text-body font-medium text-paper/85 hover:text-paper py-3 border-b border-white/5 last:border-0"
+                  className="flex items-center gap-3 font-sans text-body font-medium text-paper/85 hover:text-ink py-3 border-b border-white/5 last:border-0"
                 >
                   {/* Signed in, the account is the reader's own picture, wearing their Plus, as the
                       computer's bar draws it (2.1, docs/plans/v2.1/topbar-revamp/). */}

@@ -66,19 +66,19 @@ export function HandoffSlate({
             pathLength={100}
             strokeWidth="3"
             strokeLinecap="round"
-            className="ob-slate-ring stroke-premium"
+            className="ob-slate-ring stroke-accent"
             style={{ animationDuration: `${DURATION_MS - 250}ms` }}
           />
         </svg>
         <span className="ob-slate-glow absolute inset-6 rounded-full" aria-hidden />
-        <span className="absolute inset-0 flex items-center justify-center text-paper" aria-hidden>
+        <span className="absolute inset-0 flex items-center justify-center text-ink" aria-hidden>
           <span className="ob-slate-cross">
             <PurifyMark size={44} />
           </span>
         </span>
       </div>
 
-      <h2 className="mt-8 text-title leading-tight text-paper">
+      <h2 className="mt-8 text-title leading-tight text-ink">
         <span key={ready ? "ready" : "setting"} className="ob-slate-title inline-block">
           {ready ? t("onboard.handoff.ready") : t("onboard.handoff.setting")}
         </span>
@@ -93,7 +93,7 @@ export function HandoffSlate({
           >
             <span
               aria-hidden
-              className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-premium/15 text-premium-ink"
+              className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-premium/15 text-ink"
             >
               <svg viewBox="0 0 16 16" width="12" height="12">
                 <path
@@ -113,7 +113,7 @@ export function HandoffSlate({
               <span className="block font-sans text-caption text-paper/45">
                 {line.label}
               </span>
-              <span className="block truncate font-sans text-ui font-semibold text-paper">{line.value}</span>
+              <span className="block truncate font-sans text-ui font-semibold text-ink">{line.value}</span>
             </span>
           </li>
         ))}
