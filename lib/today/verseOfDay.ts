@@ -3,8 +3,10 @@ import { loadVerseRange, type Verse } from "@/lib/bible/load";
 import { kindOfBook } from "@/lib/calendar/officialReadings";
 import { readingsOn, startOfDayUtc } from "@/lib/calendar/orthodox";
 import { shownVerse, versePickFor, type VersePick } from "@/lib/today/versePicks";
+import soundsJson from "@/data/today/verse-sound.json";
 import versesJson from "@/data/today/verses.json";
 import { verseDayKey, type VerseOfDayEntry } from "@/lib/today/verseOfDay.types";
+import { readVerseSound, verseSoundName, type VerseSound } from "@/lib/today/verseSound";
 
 export { verseDayKey, type VerseOfDayEntry };
 
@@ -17,6 +19,15 @@ type VerseRef = {
 };
 
 const ROTATION: VerseRef[] = (versesJson as { rotation: VerseRef[] }).rotation;
+
+/** The verses read alone, by name (scripts/voices/verse_of_day.py). */
+const SOUNDS = (soundsJson as { sounds: Record<string, unknown> }).sounds;
+
+/** The verse's own recording, when the very words shown were read. */
+function soundOf(entry: Pick<VerseOfDayEntry, "book" | "chapter" | "verse" | "text">): VerseSound | null {
+  const name = verseSoundName(entry);
+  return name ? readVerseSound(SOUNDS[name], entry.text) : null;
+}
 
 function dayOfYearUtc(d: Date): number {
   const start = Date.UTC(d.getUTCFullYear(), 0, 0);
@@ -116,7 +127,7 @@ function toEntry(vod: VerseOfDay): VerseOfDayEntry {
       .join(" ")
       .replace(/\s+/g, " ")
       .trim() ?? null;
-  return {
+  const entry: VerseOfDayEntry = {
     label: vod.ref.label,
     text: text || null,
     href: vod.href,
@@ -126,6 +137,8 @@ function toEntry(vod: VerseOfDay): VerseOfDayEntry {
     chapter: vod.ref.chapter,
     verse: vod.ref.from,
   };
+  const sound = soundOf(entry);
+  return sound ? { ...entry, sound } : entry;
 }
 
 /**

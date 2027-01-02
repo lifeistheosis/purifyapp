@@ -13,7 +13,6 @@ import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { buildSearchCorpus } from "@/lib/search/buildCorpus";
 import {
   behind,
-  editDistance,
   hitParts,
   inDoor,
   kindIn,
@@ -23,6 +22,7 @@ import {
   prepare,
   rank,
   results,
+  slip,
   vocabulary,
   withDefinitions,
   type SearchRow,
@@ -202,10 +202,23 @@ describe("a word a letter or two off", () => {
     expect(nearSpelling(vocab, "   ")).toBeNull();
   });
 
-  it("counts a swap of two letters as one change", () => {
-    expect(editDistance("niceaa", "nicaea", 2)).toBe(1);
-    expect(editDistance("basil", "basil", 1)).toBe(0);
-    expect(editDistance("cat", "dogs", 1)).toBe(2);
+  it("knows a slip of the hand from another word", () => {
+    for (const [typed, word] of [
+      ["niceaa", "nicaea"], ["jhon", "john"], ["mathew", "matthew"], ["prayr", "prayer"], ["preyer", "prayer"], ["akathis", "akathist"], ["calender", "calendar"],
+      ["serafim", "seraphim"], ["katherine", "catherine"], ["bazil", "basil"], ["eucarist", "eucharist"], ["revalation", "revelation"], ["ressurection", "resurrection"],
+    ]) expect(slip(typed, word), `${typed} ${word}`).toBeLessThan(Infinity);
+    // Each was mended so until January 2027, and each is a true word of its own.
+    for (const [typed, word] of [
+      ["hell", "held"], ["wedding", "reading"], ["refund", "refused"], ["travel", "traced"], ["incense", "nicene"], ["advent", "assent"], ["rapture", "nature"],
+      ["donate", "date"], ["gold", "god"], ["play", "pray"], ["week", "weak"], ["patient", "payment"],
+    ]) expect(slip(typed, word), `${typed} ${word}`).toBe(Infinity);
+    expect(slip("basil", "basil")).toBe(0);
+  });
+
+  it("leaves a true word the library does not hold as it is, and says that nothing was found", () => {
+    const vocab = vocabulary(withDefinitions(rows, DICTIONARY));
+    for (const word of ["divorce", "football", "weather", "what", "gold", "dinosaur"]) expect(nearSpelling(vocab, word), word).toBeNull();
+    expect(nearSpelling(vocab, "what is purgatry")).toBe("what is purgatory");
   });
 });
 

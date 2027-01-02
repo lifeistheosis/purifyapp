@@ -18,6 +18,9 @@
 // it: what was typed is first put as a reference is printed (asPrinted,
 // lib/bible/books.ts), which the picker of the books does by the same line.
 //
+// And a place people know by a name ("the Ten Commandments", "the lord is my
+// shepherd") is that place (./called.ts, KNOWN_PLACES).
+//
 // Loaded by the palette on first open rather than with the page: the palette
 // is mounted on every screen and most readers never open it.
 
@@ -29,7 +32,9 @@ import {
   referenceHref,
   type Reference,
 } from "@/lib/bible/parseReferences";
+import { KNOWN_PLACES } from "./called";
 import type { SearchItem } from "./types";
+import { isLittle, wordsOf } from "./words";
 
 type Translate = (key: string, replacements?: Record<string, string | number>) => string;
 type TranslatePlural = (
@@ -158,12 +163,32 @@ export function bookSlugsIn(rawQuery: string, t: Translate): string[] {
   return (close.length > 0 ? close : short).map((h) => h.book.slug);
 }
 
+/** What a reader may say before such a name, and the name is the same: "the parable of the good samaritan". */
+const BEFORE_A_PLACE = new Set(["parable", "story", "verse", "verses", "passage", "chapter", "bible", "jesus"]);
+/** From this many letters on, the beginning of a name's last word is enough to know it by. */
+const ENOUGH = 4;
+
+/** A name's own words, the little ones let go, and an apostrophe no word of its own: "Noah's ark" is noahs, ark. */
+const named = (s: string): string[] => wordsOf(s.replace(/['\u2019\u02bc]/g, "")).filter((w) => !isLittle(w));
+let places: { at: string; words: readonly string[] }[] | undefined;
+
+/** The place of Scripture that what is typed is a name of, its last word perhaps not yet whole. */
+function placeKnownAs(typed: string): string | null {
+  places ??= KNOWN_PLACES.flatMap(([at, ...names]) => names.map((name) => ({ at, words: named(name) })));
+  const words = named(typed);
+  const found = (line: readonly string[]) =>
+    places?.find((p) => p.words.length === line.length && p.words.every((w, i) => w === line[i] || (i === line.length - 1 && line[i].length >= ENOUGH && w.startsWith(line[i]))))?.at ?? null;
+  const past = words.filter((w) => !BEFORE_A_PLACE.has(w));
+  return words.length ? (found(words) ?? (past.length && past.length < words.length ? found(past) : null)) : null;
+}
+
 export function referenceItems(
   rawQuery: string,
   t: Translate,
   tn: TranslatePlural,
 ): SearchItem[] {
-  const query = rawQuery.trim();
+  const known = placeKnownAs(rawQuery);
+  const query = known ?? rawQuery.trim();
   if (!query) return [];
   const books = localBookNames(t);
 
@@ -194,7 +219,7 @@ export function referenceItems(
       href: referenceHref(ref),
       group: "Bible" as const,
     });
-    items.push(...otherPsalms(ref, t));
+    if (!known) items.push(...otherPsalms(ref, t));
   }
   return items;
 }
