@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { unlinkNative } from "@/lib/push/native";
 import { createClient } from "@/lib/supabase/client";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { SignOut } from "@/components/ui/icons/SignOut";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 
 /**
@@ -12,7 +13,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
  * 'global' })` to invalidate every session for this user, then bounces
  * to /signin.
  */
-export function SignOutEverywhereCard() {
+export function SignOutEverywhereRow() {
   const { t } = useTranslate();
   const router = useRouter();
   const [pending, setPending] = useState(false);
@@ -39,23 +40,18 @@ export function SignOutEverywhereCard() {
   }
 
   return (
-    <section className="ui-card">
-      <h2 className="text-title-sm text-paper mb-1">
-        {t("account.signOutEverywhere")}
-      </h2>
-      <p className="font-sans text-detail text-paper/65 mb-5 leading-[1.55]">
-        {t("ui.usefulIfYouSignedIn")}
-      </p>
-      <button
-        type="button"
-        onClick={() => setConfirming(true)}
-        disabled={pending}
-        className="ui-quiet text-red"
-      >
-        {pending ? t("ui.signingOut") : t("account.signOutEverywhere")}
+    <div>
+      <button type="button" onClick={() => setConfirming(true)} disabled={pending} className="ui-row text-red disabled:opacity-45">
+        <SignOut className="text-red" />
+        <span className="ui-words">
+          <span className="break-words">{pending ? t("ui.signingOut") : t("account.signOutEverywhere")}</span>
+          <small>{t("securityNew.everywhere")}</small>
+        </span>
       </button>
       {error ? (
-        <p className="mt-3 font-sans text-detail text-crimson-soft">{error}</p>
+        <p role="alert" className="ui-line px-4 pb-4 text-red">
+          {error}
+        </p>
       ) : null}
       <ConfirmDialog
         open={confirming}
@@ -71,6 +67,6 @@ export function SignOutEverywhereCard() {
           go();
         }}
       />
-    </section>
+    </div>
   );
 }

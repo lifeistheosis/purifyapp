@@ -1,0 +1,31 @@
+// A story's words outside it: the first sentence, which stands under the saint's name on Today, and the words the last card
+// leaves. Both are read from the story, so nobody writes them twice. Pure: scripts/stories.mjs reads them too.
+
+import type { Cite, ShownCite } from "@/lib/citations/cite";
+import type { ReaderType } from "@/lib/onboarding/readerType";
+
+import type { SceneWord } from "./scenes";
+
+/**
+ * One card. `scene` is a word of the shelf (./scenes.ts): without one the card shows the saint's icon, or stands alone where it
+ * is one quotation. `cite` says where its quotation stands, and `shown` is the line under it: the card reads no other file, so
+ * scripts/stories.mjs writes the line with the words (lib/today/__tests__/story.test.ts holds both to the book). `by`, on the
+ * last card, is whose words those are: they stand under them on the picture that is sent.
+ */
+export type StoryCard = { scene?: SceneWord; title?: string; day?: string; text: string; gloss?: string; cite?: Cite; shown?: ShownCite; by?: string };
+/** What the last card opens: it alone changes with the reader (lib/onboarding/road.ts). */
+export type StoryDoor = { label: string; href: string };
+export type SaintStory = { slug: string; minutes: number; cards: StoryCard[]; doors: Record<ReaderType, StoryDoor> };
+
+/** Two lines under his name on a phone. */
+const ONE_GLANCE = 90;
+
+/** Its first sentence: the reason to tap. At most 70 letters (scripts/stories.mjs). */
+export const hookOf = (story: Pick<SaintStory, "cards">): string => /^.*?[.?!](?=\s|$)/.exec(story.cards[0].text)?.[0] ?? story.cards[0].text;
+/** What the last card leaves with the reader, in its marks, or null where it quotes nobody. */
+export const lastWordsOf = (story: Pick<SaintStory, "cards">): string | null => /“[^”]*”(?!.*“)/.exec(story.cards[story.cards.length - 1].text)?.[0] ?? null;
+/** What stands under his name for the rest of the day once the story is read: those words, where one glance takes them in, else the first sentence still. */
+export const keptOf = (story: Pick<SaintStory, "cards">): string => {
+  const words = lastWordsOf(story);
+  return words && words.length <= ONE_GLANCE ? words : hookOf(story);
+};

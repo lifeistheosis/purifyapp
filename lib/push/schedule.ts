@@ -171,6 +171,47 @@ function timeIsDue(time: string, now: Date, tz: string): boolean {
 }
 
 /**
+ * The night, on the reader's own clock: from ten in the evening to seven in
+ * the morning. What other readers do makes no sound on a device in its night,
+ * and is told once when the night ends (lib/community/push.ts). A reader's own
+ * prayer times are theirs at any hour, and nothing here touches them.
+ */
+export const NIGHT_BEGINS = 22 * 60;
+export const NIGHT_ENDS = 7 * 60;
+
+/** How far back a night that is ending can reach: nine hours, and one more on the day the clocks go back inside it. */
+export const NIGHT_MAX_HOURS = 10;
+
+/**
+ * Whether a device's clock is known. A row says "UTC" when its device sent no
+ * zone (app/api/push/subscribe and /device), so that is no clock to keep a
+ * night by: in New York its night would end at two in the morning. Such a
+ * device is told everything as it comes.
+ */
+function clockKnown(tz: string | null): tz is string {
+  if (!tz || /^(Etc\/)?(UTC|GMT|Unknown)$/i.test(tz)) return false;
+  try {
+    formatterFor(tz);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Whether it is night at `date` for a device in `tz`. */
+export function isNight(date: Date, tz: string | null): boolean {
+  if (!clockKnown(tz)) return false;
+  const wall = nowInTz(date, tz);
+  const minute = wall.getUTCHours() * 60 + wall.getUTCMinutes();
+  return minute >= NIGHT_BEGINS || minute < NIGHT_ENDS;
+}
+
+/** Whether the night of a device in `tz` ends in the run for the step `now` is in: once a day. */
+export function nightEnds(now: Date, tz: string | null): boolean {
+  return clockKnown(tz) && stepDue(NIGHT_ENDS, now, tz);
+}
+
+/**
  * What a campaign reminder says. The words are in lib/push/copy.ts; this is
  * the seam that hands it an id. Kept as a named export because the cron and
  * three tests already import it under this name.

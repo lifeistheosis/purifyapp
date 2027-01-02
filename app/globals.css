@@ -2823,8 +2823,6 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
 .rule-head-line {
  text-shadow: 0 1px 10px rgb(0 0 0 / 0.8);
 }
-@media (hover: hover) {
- }
 
 /* The steps: one thread from the first node to Add prayers, each node on it
    numbered, Those I pray for lit, Add prayers a quiet ring; a hairline
@@ -7113,30 +7111,8 @@ body[data-overlay-open="1"] .testers-mark { display: none; }/* ── Settings: 
  color: var(--color-paper);
  background: var(--fill);
 }
-.set-plate-text {
- display: inline-flex;
- align-items: baseline;
- line-height: 1;
-}
-.set-plate-a1 {
- position: absolute;
- inset-inline-start: 6px;
- bottom: 7px;
- font-size: 10px;
-}
-.set-plate-a2 {
- position: absolute;
- inset-inline-end: 5px;
- bottom: 6px;
- font-size: 15px;
-}
-.set-plate-alpha {
- font-size: 15px;
-}
 /* A small button lit as a plate is (the widget's Show me how). */
 
-@media (hover: hover) {
- }
 .set-face {
  display: inline-flex;
  align-items: baseline;
@@ -7145,9 +7121,9 @@ body[data-overlay-open="1"] .testers-mark { display: none; }/* ── Settings: 
  line-height: 1;
 }
 .set-face-name {
- font-size: 10px;
+ font-size: 13px;
  font-weight: 600;
- line-height: 1.1;
+ line-height: 1.2;
 }
 
 /* The check on the chosen page or card: a white disc that glows. */
@@ -7164,34 +7140,20 @@ body[data-overlay-open="1"] .testers-mark { display: none; }/* ── Settings: 
 }
 
 /* The reading modes in Settings, one row (build 95 note 18, the owner: "a
-   clean scroller with haptic feedback rather than stacks"). The five, a look
-   while it is the one applied, and the two earned by reading
-   (components/settings/ReadingModePages.tsx, ModePages), on one row that runs
-   to the panel's edges and is swept sideways. It comes to rest on a page,
-   never between two: each page's start is where the row rests, its own
-   padding in from the edge, and the gap between two pages is that padding,
-   so the page before the one at rest ends exactly at the edge and no sliver
-   of it stands there. A swatch is 81px on a phone and 89px from 400px wide,
-   sizes chosen so that at every common phone width (360 to 430) the next one
-   is cut off at the edge, between a quarter and three quarters shown, and a
-   reader sees there is more (lib/settings/__tests__/modeRow.test.ts does the
-   sums). On a computer, where nothing is swept, all eight fit, smaller.
-   A row swept sideways cuts whatever reaches past its top, and the light of
-   the one that is on reaches 22px past its edge, which stands 3px higher
-   for its lift: with 16px above, the light stopped in a straight line (build
-   102 note 2, the owner: "the white glow is actually getting cut off"). So
-   the row is given 28px above and drawn 12px higher, the swatches stand where
-   they stood, and the head above stays over the row so the whole of it is
-   still a finger's (a.set-lab.set-link). Its margin is -18px because the
-   head's own -6px and this one meet as one margin, the deeper of the two.
-   lib/settings/__tests__/modeLight.test.ts holds the room to the light. */
+   clean scroller with haptic feedback rather than stacks"). Each is a small
+   page of its look (app/pieces.css, .look), all of one height: the two earned
+   by reading have how far the reader is inside them, where a line under them
+   left an empty strip under the rest (his note 10). The row runs to the
+   group's edges and comes to rest on a page; a tile is as wide as leaves the
+   next one cut at the edge on every common phone, so a reader sees there is
+   more (lib/settings/__tests__/modeRow.test.ts does the sums). */
 .set-mode-row {
- --set-w: 81px;
+ --look-w: 118px;
+ --look-h: 164px;
+ --look-type: 14px;
  display: flex;
- gap: 16px;
- margin-top: -18px;
+ gap: 12px;
  margin-inline: -16px;
- padding-block: 28px 8px;
  padding-inline: 16px 0;
  overflow-x: auto;
  overscroll-behavior-x: contain;
@@ -7202,29 +7164,29 @@ body[data-overlay-open="1"] .testers-mark { display: none; }/* ── Settings: 
 .set-mode-row::-webkit-scrollbar {
  display: none;
 }
-/* The room after the last page: the gap before this, its start's 16px. */
+/* The room after the last page. */
 .set-mode-row::after {
  content: "";
  flex: none;
- width: 0;
-}
-.set-mode-row > .set-mode {
- flex: none;
- scroll-snap-align: start;
-}
-/* A name may run a little past its page, into the gap, before it turns to a
-   second line; a word stays whole. */
-.set-mode-row .set-mode-name {
- max-width: calc(var(--set-w) + 8px);
+ width: 4px;
 }
 @media (min-width: 400px) {
  .set-mode-row {
-  --set-w: 89px;
+  --look-w: 132px;
  }
 }
+/* Four across where there is the width: nothing to sweep with a mouse, and no look alone on a line (seven, or eight). */
 @media (min-width: 768px) {
  .set-mode-row {
-  --set-w: 69px;
+  --look-w: auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-inline: 0;
+  padding-inline: 0;
+  overflow: visible;
+ }
+ .set-mode-row::after {
+  content: none;
  }
 }
 .set-mode {
@@ -7618,158 +7580,13 @@ html[data-reading-mode="parchment"] .earned-ember {
  display: none;
 }
 
-/* Reader size: the verse in a well of the page's own ground, at the size
-   chosen, and the slider under it. */
-.set-well {
- position: relative;
- height: 86px;
- margin-top: 12px;
- padding: 10px 14px 0;
- overflow: hidden;
- border-radius: 14px;
- background: var(--page);
- color: var(--ink);
- box-shadow: inset 0 0 0 1px var(--line);
-}
-.set-well::after {
- content: "";
- position: absolute;
- inset-inline: 0;
- bottom: 0;
- height: 12px;
- background: linear-gradient(transparent, var(--page));
-}
-@media (min-width: 768px) {
- .set-well {
-  height: 112px;
- }
-}
-/* The small line (rule 3 of the fifteen screens, 1.9): sentence case. */
-.set-well-ref {
- display: block;
- margin-bottom: 3px;
- font-family: var(--font-sans);
- font-size: var(--text-caption);
- font-weight: 600;
- line-height: 1;
- color: var(--quiet);
-}
-.set-well .set-vn {
+/* The verse's number, over the size's slider in Settings. */
+.set-vn {
  margin-inline-end: 0.18em;
  font-family: var(--font-sans);
  font-size: 0.55em;
  vertical-align: 0.5em;
  color: var(--quiet);
-}
-/* The slider takes a press anywhere along it, and a drag across it; a drag
-   up or down is the page's, so it still scrolls from here. */
-.set-slider {
- position: relative;
- margin-top: 12px;
- cursor: pointer;
- touch-action: pan-y;
- user-select: none;
- -webkit-user-select: none;
- -webkit-tap-highlight-color: transparent;
-}
-.set-slider:focus-visible {
- border-radius: 8px;
- outline-offset: 4px;
-}
-.set-slider-bar {
- position: relative;
- height: 28px;
-}
-/* The two letters at the slider's ends take the ink of the names under it:
-   62 here, and each palette's own quiet share in the lists below (Light 72,
-   Candlelight 64, a dark look its own). At 55 the small one read 3.39:1 on
-   Light and the large one 3.41 (checkMock on the export, 2026-11-11; at
-   22px it is not large text, so it is held to 4.5 as well), and by the
-   panel's lightest point Monastery, Councils and Cappadocian were 4.29 to
-   4.34 (lib/ui/__tests__/faintText.test.ts). */
-.set-slider-a1,
-.set-slider-a2 {
- position: absolute;
- font-family: var(--font-serif);
- line-height: 1;
- color: var(--quiet);
-}
-.set-slider-a1 {
- inset-inline-start: 2px;
- top: 8px;
- font-size: 13px;
-}
-.set-slider-a2 {
- inset-inline-end: 0;
- top: 1px;
- font-size: 22px;
-}
-.set-slider-track {
- position: absolute;
- inset-inline: 28px 30px;
- top: 12px;
- height: 4px;
- border-radius: 2px;
- background: var(--color-night-deep);
-}
-.set-slider-fill {
- position: absolute;
- inset-block: 0;
- inset-inline-start: 0;
- width: calc(var(--at) * 100%);
- border-radius: 2px;
- background: var(--color-paper);
-}
-.set-slider-stop {
- position: absolute;
- top: -3px;
- inset-inline-start: calc(var(--stop) * 100%);
- width: 10px;
- height: 10px;
- margin-inline-start: -5px;
- border-radius: 50%;
- background: var(--color-night-soft);
- background: color-mix(in srgb, var(--color-night-soft) 94%, var(--color-paper));
- box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 20%, transparent);
-}
-.set-slider-stop[data-past] {
- background: var(--color-paper);
- box-shadow: none;
-}
-.set-slider-thumb {
- position: absolute;
- top: -10px;
- inset-inline-start: calc(var(--at) * 100%);
- width: 24px;
- height: 24px;
- margin-inline-start: -12px;
- border-radius: 50%;
- background: var(--color-paper);
- background: linear-gradient(180deg, var(--color-paper), color-mix(in srgb, var(--color-paper) 89%, var(--color-night)));
-}
-.set-slider-names {
- position: relative;
- height: 15px;
- margin-top: 6px;
- margin-inline: 28px 30px;
-}
-/* The names under the slider are words a reader reads, small ones (10.5px): the quiet. */
-.set-slider-names > span {
- position: absolute;
- top: 0;
- inset-inline-start: calc(var(--stop) * 100%);
- translate: -50% 0;
- font-size: 10.5px;
- line-height: 15px;
- white-space: nowrap;
- color: var(--quiet);
-}
-[dir="rtl"] .set-slider-names > span {
- translate: 50% 0;
-}
-.set-slider-names > span[data-on] {
- font-weight: 600;
- color: var(--color-paper);
 }
 
 /* First focus: onboarding's picture cards in a row that runs to the panel's
@@ -7874,20 +7691,8 @@ html[data-reading-mode="parchment"] .set-focus-wash {
 .set-root[data-live] .set-mode-swatch {
  transition: translate 320ms var(--ease-house), box-shadow 320ms var(--ease-house);
 }
-.set-root[data-live] .set-slider-fill {
- transition: width 260ms var(--ease-house);
-}
-.set-root[data-live] .set-slider-thumb {
- transition: inset-inline-start 260ms var(--ease-house);
-}
-.set-root[data-live] .set-slider-stop {
- transition: background-color 200ms ease-out;
-}
 :where([data-motion="reduce"]) .set-root[data-live] .set-link,
 :where([data-motion="reduce"]) .set-root[data-live] .set-mode-swatch,
-:where([data-motion="reduce"]) .set-root[data-live] .set-slider-fill,
-:where([data-motion="reduce"]) .set-root[data-live] .set-slider-thumb,
-:where([data-motion="reduce"]) .set-root[data-live] .set-slider-stop,
 :where([data-motion="reduce"]) .set-root .set-focus-card img,
 :where([data-motion="reduce"]) .set-root[data-live] .set-focus-card img {
  transition: none;
@@ -13624,8 +13429,6 @@ html.is-native .chant-screen {
 :where([data-motion="reduce"]) .chant-hero {
  transition: none;
 }
-@media (hover: hover) {
- }
 /* A door opened by the reader: what is below it fades in where it stands. */
 @keyframes chant-door-in {
  from {
@@ -14203,20 +14006,6 @@ html[data-look="linen"] .lit-surface {
   flex-wrap: wrap;
   overflow: visible;
  }
-}
-
-/* The row's head in Settings is the way here (LitPanel's Row with href):
-   the whole head is the link, at a finger's height. It stands over the row
-   of pages below it, which reaches up under it to give the light of the page
-   that is on its room (.set-mode-row, build 102 note 2), so a finger at its
-   foot still reaches the link and not the row. */
-a.set-lab.set-link {
- position: relative;
- z-index: 1;
- min-height: 44px;
- margin: -6px -8px;
- padding: 6px 8px;
- border-radius: 14px;
 }
 
 /* ── The reader's own shelf (build 93 note 4) ────────────────────────

@@ -84,12 +84,12 @@ export function SetPasswordForm() {
       </button>
       {/* Under the button, so nothing moves under the finger that pressed it (fresh eyes M6). */}
       {error ? (
-        <p role="alert" className="font-sans text-detail text-crimson-soft">{error}</p>
+        <p role="alert" className="font-sans text-detail text-red">{error}</p>
       ) : null}
       <button
         type="button"
         onClick={signOut}
-        className="mx-auto inline-flex min-h-11 items-center justify-center px-3 text-center font-sans text-caption text-paper/55 hover:text-paper"
+        className="mx-auto inline-flex min-h-11 items-center justify-center px-3 text-center font-sans text-caption text-quiet hover:text-ink"
       >
         {t("ui.signOutInstead")}
       </button>

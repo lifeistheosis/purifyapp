@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { AppleGlyph, GoogleGlyph } from "@/components/auth/OAuthButtons";
+import { Row } from "@/components/settings/LitPanel";
 import { createClient } from "@/lib/supabase/client";
 import { authOrigin } from "@/lib/site";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { useIsNative } from "@/lib/platform/native";
 
@@ -33,7 +34,8 @@ type Identity = {
 
 /**
  * Lists which OAuth identities are linked to the current user and
- * lets them connect / disconnect Google, and connect Apple.
+ * lets them connect / disconnect Google, and connect Apple: two rows of
+ * the group that says how this account signs in (his note 40).
  *
  * Apple used to be rendered permanently as "Coming soon", which was wrong in
  * both directions once the provider went live in Beta 3.1: it told readers a
@@ -46,9 +48,10 @@ type Identity = {
  * SDK throws "Manual linking is disabled", we translate that to a
  * concrete next-step message instead of relaying the raw text.
  */
-export function OAuthConnectionsCard({
+export function ConnectedRows({
   initialIdentities,
   hasPassword = true,
+  onSetPassword,
 }: {
   initialIdentities?: Identity[];
   /**
@@ -59,6 +62,8 @@ export function OAuthConnectionsCard({
    * first" affordance instead of letting them hit the raw error.
    */
   hasPassword?: boolean;
+  /** Opens the password's sheet, the row above these. */
+  onSetPassword: () => void;
 }) {
   const { t } = useTranslate();
   const router = useRouter();
@@ -142,7 +147,7 @@ export function OAuthConnectionsCard({
       }
     }
     // Stay subscribed so any later auth event (link, unlink, refresh,
-    // sign-out from another tab) repaints the card.
+    // sign-out from another tab) repaints the rows.
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
       // USER_UPDATED fires after a successful linkIdentity / unlinkIdentity.
       // SIGNED_IN and TOKEN_REFRESHED fire after the OAuth callback returns.
@@ -223,7 +228,7 @@ export function OAuthConnectionsCard({
         // Most common reason this fires: the link DID succeed on a
         // previous click but the local state was stale. Refresh from
         // the server and clear the error, if the link is on this
-        // user, the card will repaint as "Connected / Unlink." If
+        // user, the row will repaint as "Connected / Unlink." If
         // it's on a *different* Purify account, the identity won't
         // appear and we surface the deeper-link explanation.
         await load({ forceRefresh: true });
@@ -269,7 +274,7 @@ export function OAuthConnectionsCard({
       if (err) throw err;
       // Re-run the security page server-side: the SSR re-reads the
       // user's identities and re-passes them as initialIdentities,
-      // which the card consumes as its source of truth. No client
+      // which the rows consume as its source of truth. No client
       // SDK refresh is in the critical path.
       router.refresh();
     } catch (e) {
@@ -277,7 +282,7 @@ export function OAuthConnectionsCard({
       if (/at least 1 identity|last identity|at_least_one_identity/i.test(raw)) {
         // Supabase refuses to remove the only sign-in path. Mark the
         // error so the UI can render a friendlier callout with a link
-        // to the password card right above.
+        // to the password's row right above.
         setError("needs-password");
       } else {
         setError(raw || t("ui.couldntDisconnectGoogle"));
@@ -288,147 +293,62 @@ export function OAuthConnectionsCard({
     }
   }
 
-  function focusPasswordCard() {
-    if (typeof document === "undefined") return;
-    const el = document.getElementById("change-password");
-    if (!el) return;
-    el.scrollIntoView({ behavior: "smooth", block: "start" });
-    // Brief gold attention pulse so the eye knows what just moved.
-    el.animate(
-      [
-        { boxShadow: "0 0 0 0 rgba(183,176,163,0)" },
-        { boxShadow: "0 0 0 6px rgba(183,176,163,0.28)" },
-        { boxShadow: "0 0 0 0 rgba(183,176,163,0)" },
-      ],
-      { duration: 1100, easing: "ease-out" },
-    );
-  }
-
   return (
-    <section className="ui-card">
-      <h2 className="text-title-sm text-paper mb-1">
-        {t("ui.connectedAccounts")}
-      </h2>
-      <p className="font-sans text-detail text-paper/60 mb-5 leading-[1.55]">
-        {t("ui.signInFasterByLinking")}
-      </p>
-      <ul className="flex flex-col gap-3 max-w-[480px]">
-        {/* Google, live */}
-        <li className="ui-card flex items-center justify-between gap-4 px-4 py-3">
-          <div className="min-w-0">
-            <p className="font-sans text-detail font-medium text-paper">
-              {t("ui.google")}
-            </p>
-            <p className="font-sans text-caption text-paper/55">
-              {googleIdentity ? t("ui.connected") : t("ui.notConnected")}
-            </p>
-          </div>
-          {googleIdentity ? (
+    <>
+      {/* With no password Google is the only way in, so it is said before anyone asks to unlink it, and the way to a
+          password stands under it. Supabase's own refusal says the same in one more sentence. */}
+      <Row
+        icon={<Mark><GoogleGlyph /></Mark>}
+        label={t("ui.google")}
+        description={googleIdentity ? t("ui.connected") : t("ui.notConnected")}
+        control={
+          googleIdentity ? (
             hasPassword ? (
-              <button
-                type="button"
-                onClick={() => setConfirmingUnlink(true)}
-                disabled={pending !== null}
-                className="ui-quiet text-red"
-              >
+              <button type="button" onClick={() => setConfirmingUnlink(true)} disabled={pending !== null} className="ui-quiet ui-small shrink-0">
                 {pending === "google" ? t("ui.working") : t("ui.unlink")}
               </button>
-            ) : (
-              <button
-                type="button"
-                onClick={focusPasswordCard}
-                className="ui-quiet"
-              >
-                {t("ui.setAPasswordFirst")}
-              </button>
-            )
+            ) : null
           ) : (
-            <button
-              type="button"
-              onClick={connectGoogle}
-              disabled={pending !== null}
-              className="ui-quiet ui-on"
-            >
+            <button type="button" onClick={connectGoogle} disabled={pending !== null} className="ui-quiet ui-small shrink-0">
               {pending === "google" ? t("ui.opening") : t("ui.connect")}
             </button>
-          )}
-        </li>
-
-        {/* Apple. Live as of Beta 3.1; this row said "Coming soon" even to
-            readers who were already signed in through Apple.
-
-            Connecting is web-only, and not because of the App Store: linking
-            takes a redirect, and linkIdentity has no ID-token form, so the
-            native path that makes sign-in work cannot be used to link. Inside
-            the app the row reports state and offers no action, which is honest.
-            Unlinking Apple is not offered yet on either surface. */}
-        <li className="ui-card flex items-center justify-between gap-4 px-4 py-3">
-          <div className="min-w-0">
-            <p className="font-sans text-detail font-medium text-paper">
-              {t("ui.apple")}
+          )
+        }
+      >
+        {error === "needs-password" || (googleIdentity && !hasPassword) ? (
+          <>
+            <p role={error === "needs-password" ? "alert" : undefined} className="ui-line">
+              {error === "needs-password" ? `${t("ui.weCanTUnlinkGoogle")} ${t("ui.setAPasswordFirstSo")}` : t("ui.googleIsTheOnlyWay")}
             </p>
-            <p className="font-sans text-caption text-paper/55">
-              {appleIdentity ? t("ui.connected") : t("ui.notConnected")}
-            </p>
-          </div>
-          {APPLE_ENABLED && !appleIdentity && !isNative ? (
-            <button
-              type="button"
-              onClick={connectApple}
-              disabled={pending !== null}
-              className="ui-quiet ui-on"
-            >
+            <button type="button" onClick={onSetPassword} className="ui-quiet ui-small mt-3">
+              {t("ui.setAPassword")}
+            </button>
+          </>
+        ) : null}
+      </Row>
+
+      {/* Apple. Live as of Beta 3.1; this row said "Coming soon" even to
+          readers who were already signed in through Apple.
+
+          Connecting is web-only, and not because of the App Store: linking
+          takes a redirect, and linkIdentity has no ID-token form, so the
+          native path that makes sign-in work cannot be used to link. Inside
+          the app the row reports state and offers no action, which is honest.
+          Unlinking Apple is not offered yet on either surface. */}
+      <Row
+        icon={<Mark><AppleGlyph /></Mark>}
+        label={t("ui.apple")}
+        description={appleIdentity ? t("ui.connected") : t("ui.notConnected")}
+        control={
+          APPLE_ENABLED && !appleIdentity && !isNative ? (
+            <button type="button" onClick={connectApple} disabled={pending !== null} className="ui-quiet ui-small shrink-0">
               {pending === "apple" ? t("ui.opening") : t("ui.connect")}
             </button>
-          ) : null}
-        </li>
-      </ul>
-      {/* Always-on explainer when the user has no password set, so a
-          newcomer understands the disabled state BEFORE clicking. */}
-      {googleIdentity && !hasPassword ? (
-        <div className="ui-card mt-4">
-          <p className="font-sans text-caption font-semibold text-gold/85 mb-1.5">
-            {t("ui.whyCanTIUnlink")}
-          </p>
-          <p className="font-sans text-detail text-paper/80 leading-[1.6]">
-            {t("ui.googleIsTheOnlyWay")}
-          </p>
-          <p className="mt-2 font-sans text-detail text-paper/80 leading-[1.6]">
-            {t("ui.setAPasswordInThe")}{" "}
-            <button
-              type="button"
-              onClick={focusPasswordCard}
-              className="text-gold underline underline-offset-2 hover:text-gold/80 transition-colors"
-            >
-              {t("ui.changePassword")}
-            </button>{" "}
-            {t("ui.cardAboveFirstOnceYou")}
-          </p>
-        </div>
-      ) : null}
-
-      {error === "needs-password" ? (
-        <div className="ui-card mt-4">
-          <p className="font-sans text-caption font-semibold text-gold/90 mb-1.5">
-            {t("ui.oneStepBeforeYouCan")}
-          </p>
-          <p className="font-sans text-ui text-paper/85 leading-[1.6]">
-            {t("ui.weCanTUnlinkGoogle")}
-          </p>
-          <p className="mt-2 font-sans text-ui text-paper/85 leading-[1.6]">
-            {t("ui.setAPasswordFirstSo")}
-          </p>
-          <button
-            type="button"
-            onClick={focusPasswordCard}
-            className="ui-quiet mt-3"
-          >
-            {t("ui.setAPassword")}
-            <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
-          </button>
-        </div>
-      ) : error ? (
-        <p className="mt-3 font-sans text-detail text-crimson-soft leading-[1.55]">
+          ) : null
+        }
+      />
+      {error && error !== "needs-password" ? (
+        <p role="alert" className="ui-line px-4 pb-4 pt-1 text-red">
           {error}
         </p>
       ) : null}
@@ -446,6 +366,13 @@ export function OAuthConnectionsCard({
           disconnectGoogle();
         }}
       />
-    </section>
+    </>
   );
 }
+
+/** A maker's own mark, in the room of an icon. */
+const Mark = ({ children }: { children: ReactNode }) => (
+  <span aria-hidden className="inline-flex w-5 shrink-0 justify-center text-ink">
+    {children}
+  </span>
+);

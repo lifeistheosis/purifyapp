@@ -22,13 +22,16 @@ import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Close } from "@/components/ui/icons/Close";
 import { Share } from "@/components/ui/icons/Share";
 import { cn } from "@/lib/cn";
+import { useTapPart } from "@/lib/errors/useTapPart";
 import { avifFor, streamedUrl } from "@/lib/media/streamed";
+import type { ReaderType } from "@/lib/onboarding/readerType";
 import { useAndroidBack } from "@/lib/platform/useAndroidBack";
 import { isEngraving } from "@/lib/saints/engravings";
 import { sayingWith } from "@/lib/today/saying";
 import type { SaintPicture } from "@/lib/today/saintFaces";
-import { keptOf, type SaintStory as Story, type StoryDoor } from "@/lib/today/stories";
+import { storyPart } from "@/lib/today/stories";
 import { SCENES, type SceneWord } from "@/lib/today/stories/scenes";
+import { lastWordsOf, type SaintStory as Story } from "@/lib/today/stories/words";
 import { useEscape } from "@/lib/ui/escape";
 import { focusablesIn, nextIndex } from "@/lib/ui/focusTrap";
 import { useReducedMotion } from "@/lib/ui/motion";
@@ -85,26 +88,28 @@ function Scenes({ words, seen, onHere }: { words: readonly SceneWord[]; seen: Sc
   );
 }
 
-export function SaintStory({
-  story,
-  picture,
-  from,
-  door,
-  next,
-  onRead,
-  onClose,
-}: {
-  story: Story;
+type Opened = {
   picture: SaintPicture;
+  /** His icon as the registry names it: the picture that is sent takes his face from it. */
+  iconUrl?: string;
   /** Where his icon stood on Today: it grows out of its place. `carried`: with no connection the app's own small one stood there. */
   from: { box: DOMRect | null; carried: boolean };
-  door: StoryDoor;
+  /** What the last card opens goes by who is reading. */
+  reader: ReaderType;
   /** What comes after his story: the day's Gospel. */
   next: { label: string; href: string; onClick?: () => void } | null;
   /** The last card was reached. */
   onRead: () => void;
   onClose: () => void;
-}) {
+};
+
+/** The story of this saint, once its words are here: Today fetches them a moment before the tap, and the tap asks again. */
+export function SaintStory({ slug, ...opened }: Opened & { slug: string }) {
+  const story = useTapPart(storyPart(slug), true, opened.onClose);
+  return story ? <Cards story={story} {...opened} /> : null;
+}
+
+function Cards({ story, picture, iconUrl, from, reader, next, onRead, onClose }: Opened & { story: Story }) {
   const { t } = useTranslate();
   const [at, setAt] = useState(() => (left?.slug === story.slug ? Math.min(left.at, story.cards.length - 1) : 0));
   const [making, setMaking] = useState(false);
@@ -121,15 +126,24 @@ export function SaintStory({
   const card = story.cards[at];
   // A card that is one quotation and nothing else stands alone: no icon, larger letters.
   const alone = /^“[^”]*”$/.test(card.text);
-  const kind = at === 0 ? "cover" : at === last ? "end" : alone ? "alone" : "told";
+  // A saint of whom little is known may have one card alone: it is the end as well.
+  const kind = at === last ? "end" : at === 0 ? "cover" : alone ? "alone" : "told";
   // A scene is asked for two cards ahead: it is there when its card comes, and who leaves early has not fetched the rest.
   const [far, setFar] = useState(at);
   if (at > far) setFar(at);
   const scenes = useMemo(() => [...new Set(story.cards.slice(0, far + 3).flatMap((c) => c.scene ?? []))], [story, far]);
   // Until its picture has arrived, and with no signal, his icon stands in the scene's place.
   const scene = card.scene && here.includes(card.scene) ? card.scene : null;
-  // The words it leaves with the reader, whole and with their source, as the app's own checked saying has them.
-  const saying = sayingWith(story.slug, keptOf(story));
+  const door = story.doors[reader];
+  // The words it leaves with the reader, to send as a picture: whole where the app's own checked sayings have them, else as
+  // they stand on the card, with whose they are and where they are written.
+  const sent = useMemo(() => {
+    const words = lastWordsOf(story);
+    const known = words ? sayingWith(story.slug, words) : null;
+    if (known) return { saying: known };
+    const { cite, shown, by } = story.cards[story.cards.length - 1];
+    return words && cite ? { saying: { text: words.slice(1, -1), attribution: by ?? "", cite, shown }, saint: { slug: story.slug, iconUrl } } : null;
+  }, [story, iconUrl]);
   const go = (by: 1 | -1) => setAt((n) => Math.min(last, Math.max(0, n + by)));
 
   useEscape(!making, onClose);
@@ -223,7 +237,7 @@ export function SaintStory({
               {file.avif ? <source type="image/avif" srcSet={file.avif} /> : null}
               <img
                 src={file.src}
-                alt={kind === "cover" ? t("todayNew.storyIcon", { name: story.cards[0].title ?? "" }) : ""}
+                alt={at === 0 ? t("todayNew.storyIcon", { name: story.cards[0].title ?? "" }) : ""}
                 decoding="async"
                 onError={() => setTried((n) => n + 1)}
               />
@@ -270,7 +284,7 @@ export function SaintStory({
                   <ChevronRight size={17} aria-hidden className="rtl:-scale-x-100" />
                 </Link>
               ) : null}
-              {saying ? (
+              {sent ? (
                 <button type="button" aria-label={t("today.verse.shareAsPicture")} aria-haspopup="dialog" onClick={() => setMaking(true)} className="ui-icon story-share">
                   <Share size={21} />
                 </button>
@@ -285,7 +299,7 @@ export function SaintStory({
           {t("common.next")}
         </button>
       </div>
-      {making && saying ? <SayingPicture saying={saying} onClose={() => setMaking(false)} /> : null}
+      {making && sent ? <SayingPicture {...sent} onClose={() => setMaking(false)} /> : null}
     </div>,
     document.body,
   );

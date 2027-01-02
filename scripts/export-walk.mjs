@@ -2810,7 +2810,7 @@ await section(28, async () => {
   const flat = (s) => String(s ?? "").replace(/\s+/g, " ").trim();
   const youRows = (page) =>
     page.evaluate(() => {
-      const rows = [...document.querySelectorAll("[data-you-rows] li")].map((li) => ({ href: li.querySelector("a")?.getAttribute("href") ?? "", label: (li.querySelector("p")?.textContent ?? "").trim() }));
+      const rows = [...document.querySelectorAll("[data-you-rows] li")].map((li) => ({ href: li.querySelector("a")?.getAttribute("href") ?? "", label: (li.querySelector(".ui-words")?.firstChild?.textContent ?? "").trim() }));
       // 1.7: the screen's bar is the one every tab wears, so a second way to
       // Settings in it would be a bar unlike the other four.
       const door = document.querySelector("[data-tab-topbar] a[href^='/settings']");
@@ -2825,7 +2825,7 @@ await section(28, async () => {
         groups: [...document.querySelectorAll("article section")].map((s) => ({
           id: s.id,
           heading: (s.querySelector("h2")?.textContent ?? "").trim(),
-          rows: [...s.querySelectorAll("a[href]")].map((a) => ({ href: a.getAttribute("href"), label: (a.querySelector("p")?.textContent ?? a.textContent ?? "").trim() })),
+          rows: [...s.querySelectorAll("a[href]")].map((a) => ({ href: a.getAttribute("href"), label: (a.querySelector(".ui-words > span, p")?.textContent ?? a.querySelector(".ui-words")?.textContent ?? a.textContent ?? "").trim() })),
         })),
         // The names of the screen that can be seen: the bar's, and no other.
         headings: [...document.querySelectorAll("h1")].filter(seen).map((h) => (h.textContent ?? "").trim()),
@@ -2888,19 +2888,23 @@ await section(28, async () => {
     must(!saintBar.backBar && saintBar.own, `a saint's page has its own bar with the way back, and no second one (${saintBar.own ? "its own" : "none of its own"}${saintBar.backBar ? ", and the back bar too" : ""})`);
 
     await go(page, "/settings/");
-    await page.waitForFunction(() => document.querySelector("#reading") && document.querySelector("[data-settings-parts] a"), null, { timeout: 20000 }).catch(() => {});
+    await page.waitForFunction(() => document.querySelector("#reading") && document.querySelector("#about a"), null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(900);
     const set = await groups(page);
     const ids = set.groups.map((g) => g.id).filter(Boolean);
-    // 2.1 (round 12, 7, his yes of 2026-12-20): Reading, the settings used every day, on Settings itself, and a
-    // row for each of the rest, each opening its own page; in the apps On this device among them
-    // (lib/settings/parts.ts; lib/nav/__tests__/oneSettings.test.ts).
-    const parts = await page.evaluate(() => [...document.querySelectorAll("[data-settings-parts] a")].map((a) => ({ href: a.getAttribute("href"), label: (a.textContent ?? "").trim() })));
-    const PARTS = ["account", "space", "prayers", "calendar", "language", "data", "storage", "about"];
-    must(
-      ids.join(" ") === "reading" && parts.map((r) => bare(r.href)).join(" ") === PARTS.map((p) => `/settings/${p}`).join(" "),
-      `Settings is Reading, then a row for each part (${ids.join(", ")}; ${parts.map((r) => r.label).join(", ")})`,
-    );
+    // 2.3 (his notes 10 and 11): every setting of a choice or two is on Settings itself, in these groups, and a page is
+    // kept for what fills one (lib/settings/parts.ts; lib/nav/__tests__/oneSettings.test.ts).
+    must(ids.join(" ") === "you reading text prayers calendar device about", `Settings is one page, in the order a reader comes for it (${ids.join(", ")})`);
+    const you0 = set.groups[0];
+    must(!you0.heading && you0.rows.map((r) => bare(r.href)).join(" ") === "/signin?next=/settings /settings/space" && !!(await page.locator("#you [data-language-picker]").count()), `its head is Sign in, Your space and the language (${you0.rows.map((r) => r.label).join(", ")})`);
+    // The pages that came home keep their address: a letter's, or an update's list of what is new.
+    for (const [old, id] of [["calendar", "calendar"], ["prayers", "prayers"], ["language", "language"], ["data", "device"], ["about", "about"]]) {
+      await go(page, `/settings/${old}/`);
+      await page.waitForFunction((at) => location.hash === `#${at}` && document.getElementById(at), id, { timeout: 15000 }).catch(() => {});
+      await page.waitForTimeout(600);
+      const at = await page.evaluate((to) => ({ hash: location.hash, top: Math.round(document.getElementById(to)?.getBoundingClientRect().top ?? -1), high: innerHeight }), id);
+      must(at.hash === `#${id}` && at.top >= 0 && at.top < at.high, `/settings/${old} leads to its section, in sight (${at.hash}, ${at.top}px from the top)`);
+    }
     const toPart = async (part) => {
       await go(page, `/settings/${part}/`);
       await page.waitForFunction(() => document.querySelector("article section a, article section button"), null, { timeout: 20000 }).catch(() => {});
@@ -2915,9 +2919,9 @@ await section(28, async () => {
     const journal = accountPage.groups.find((g) => g.id === "journal");
     const kept = [...set.groups, ...accountPage.groups].flatMap((g) => g.rows).filter((r) => ["/journal", "/florilegium"].includes(bare(r.href)));
     must(!journal && kept.length === 0, `Settings holds settings: the journal and the Florilegium are on You alone (${kept.map((r) => r.label).join(", ") || "none here"})`);
-    const data = (await toPart("data")).groups.find((g) => g.id === "data");
-    must(!!data && data.rows.map((r) => bare(r.href)).join(" ") === "/account/export", "Data is Export your library, with nothing to delete");
-    const about = (await toPart("about")).groups.find((g) => g.id === "about");
+    const data = set.groups.find((g) => g.id === "device");
+    must(!!data && data.rows.map((r) => bare(r.href)).join(" ") === "/settings/storage /account/export", `On this device is the downloads and Export your library, with nothing to delete (${data?.rows.map((r) => r.label).join(", ")})`);
+    const about = set.groups.find((g) => g.id === "about");
     // And from 2.1 the Discord, which What's new offered in a small post until then (round 12, 8).
     must(
       !!about && about.rows.map((r) => bare(r.href)).join(" ") === "/privacy /support /whats-new /about https://discord.gg/VzBYYUsNJ6" && about.rows.at(-1)?.label === en["settings.joinDiscord"],
@@ -2949,12 +2953,13 @@ await section(28, async () => {
     const account = set.groups.find((g) => g.id === "account");
     // 2.0 (E), his word of 2026-12-05: the account switcher leads the account. The account in use
     // with its tick (a row, not a link), then Add account, which in the apps is the sign-in page
-    // that returns to Settings (lib/accounts/switch.ts, signInHref), then the three screens.
+    // that returns to Settings (lib/accounts/switch.ts, signInHref). Its screens are the next group (2.3).
+    const screens = set.groups[set.groups.indexOf(account) + 1];
     must(
       !!account &&
-        account.rows.map((r) => bare(r.href)).join(" ") === "/signin?next=%2Fsettings /account/profile /account/security /account/notifications" &&
-        account.rows.map((r) => r.label).join(" | ") === [en["settings.addAccount"], en["account.tabs.profile"], en["account.tabs.security"], en["settings.notifications"]].join(" | "),
-      `signed in, the account is Add account, then three screens, each named for what it holds (${account?.rows.map((r) => `${r.label} ${bare(r.href)}`).join(", ")})`,
+        account.rows.map((r) => `${r.label} ${bare(r.href)}`).join(" | ") === `${en["settings.addAccount"]} /signin?next=%2Fsettings` &&
+        screens?.rows.map((r) => `${r.label} ${bare(r.href)}`).join(" | ") === `${en["account.tabs.profile"]} /account/profile | ${en["account.tabs.security"]} /account/security`,
+      `signed in, the account is Add account, then its screens, each named for what it holds (${[account, screens].flatMap((g) => g?.rows ?? []).map((r) => `${r.label} ${bare(r.href)}`).join(", ")})`,
     );
     const inUse = await page.evaluate((word) => {
       const sec = document.querySelector("article section#account");
@@ -2963,13 +2968,12 @@ await section(28, async () => {
     }, en["settings.accountInUse"]);
     must(inUse.tick && !inUse.inLink && inUse.email, `and above them the account in use, its address shown, marked ${en["settings.accountInUse"]} (${inUse.tick ? (inUse.inLink ? "the mark inside a link" : "marked") : "no mark"}${inUse.email ? "" : ", no address"})`);
     const last = set.groups.at(-1);
-    must(!!last && !last.heading && last.rows.length === 1 && bare(last.rows[0].href) === "/signout" && flat(last.rows[0].label) === en["common.signOut"], "and Sign out is the last row of Your account's page");
+    must(
+      !!last && !last.heading && last.rows.map((r) => bare(r.href)).join(" ") === "/signout /account/data#danger" && flat(last.rows[0].label) === en["common.signOut"] && flat(last.rows[1].label) === en["account.deleteAccount"],
+      "and Your account's page ends on Sign out, and Delete account, which opens the danger zone",
+    );
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: path.join(SHOTS, "settings-account-phone-signed-in.png") });
-    await go(page, "/settings/data/");
-    await page.waitForTimeout(900);
-    const data = (await groups(page)).groups.find((g) => g.id === "data");
-    must(!!data && data.rows.map((r) => bare(r.href)).join(" ") === "/account/export /account/data#danger", "Data gains Delete account, which opens the danger zone");
     await go(page, "/settings/");
     await page.waitForTimeout(700);
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -2989,8 +2993,14 @@ await section(28, async () => {
       };
     });
     must(sec.headings.length === 1 && sec.headings[0] === en["account.tabs.security"] && (bare(sec.back) === "/settings" || sec.back === "back"), `an account screen wears its own name and goes back to Settings (${sec.headings.join(" | ")}, back to ${sec.back})`);
-    must(!sec.tabs && sec.devices, "with no row of tabs, and where the account is signed in under its passwords");
+    must(!sec.tabs && sec.devices, "with no row of tabs, and where the account is signed in under how it signs in");
     await page.screenshot({ path: path.join(SHOTS, "account-security-phone.png") });
+    // 2.3 (his note 40): no form stands open; the password's is a sheet over its row.
+    must((await page.locator("input[type=password]").count()) === 0, "no box for a password stands on the page");
+    await page.locator("#change-password button").first().click();
+    await page.waitForTimeout(700);
+    must((await page.locator("[role=dialog] input[type=password]").count()) === 3, "the password's row opens its sheet: the old one, the new one, and the new one again");
+    await page.screenshot({ path: path.join(SHOTS, "account-password-phone.png") });
     await ctx.close();
   }
 });
@@ -11492,8 +11502,8 @@ await section(73, async () => {
   await go(page, "/");
   await toSettings();
   const line = await page.getByText(en["settings.clicksHint"], { exact: true }).count();
-  must((await row.getAttribute("aria-checked")) === "true" && line === 1, `the row stands under Reading with its line, and is on (${await row.getAttribute("aria-checked")}, ${line} line)`);
-  must(printMockCheck(await checkMock(page, `.set-row:has([role="switch"][aria-label="${en["settings.clicks"]}"])`), "the clicks row in Settings"), "the row passes every rule of the mock check on the five palettes");
+  must((await row.getAttribute("aria-checked")) === "true" && line === 1, `the row stands under On this device with its line, and is on (${await row.getAttribute("aria-checked")}, ${line} line)`);
+  must(printMockCheck(await checkMock(page, `[data-row]:has([role="switch"][aria-label="${en["settings.clicks"]}"])`), "the clicks row in Settings"), "the row passes every rule of the mock check on the five palettes");
   await page.screenshot({ path: path.join(SHOTS, "settings-clicks-390.png") });
   await row.tap();
   await page.waitForTimeout(300);
@@ -12437,7 +12447,7 @@ await section(84, async () => {
   console.log("\n84. The top bar names its page in one face");
   const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
   const faces = {};
-  for (const to of ["/", "/discover/", "/prayers/", "/prayers/prayer-rope/", "/settings/", "/settings/calendar/", "/calendar/", "/reading/", "/whats-new/", "/history/", "/theology/"]) {
+  for (const to of ["/", "/discover/", "/prayers/", "/prayers/prayer-rope/", "/settings/", "/settings/space/", "/calendar/", "/reading/", "/whats-new/", "/history/", "/theology/"]) {
     await go(page, to);
     const name = page.locator("[data-mobile-topbar] :is(h1, [data-topbar-title]), [data-tab-topbar] h1").first();
     await name.waitFor({ state: "attached", timeout: 20000 }).catch(() => {});
