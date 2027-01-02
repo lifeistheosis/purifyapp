@@ -6,7 +6,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { createElement, isValidElement } from "react";
+import { createElement, isValidElement, type ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
@@ -42,7 +42,7 @@ describe("the long words of Discover's names", () => {
   it("has the number of what is new beside its last word, and is the plain name without one", () => {
     const html = (n: number, k: string, section?: "history") => {
       fresh.n = n;
-      return renderToStaticMarkup(createElement(MessagesProvider, { locale: "en", children: createElement(DoorName, { k, section }) })).replace(/<span role="img"[^>]*data-new-count="history"[^>]*>(\d+)<\/span>/, "[$1]");
+      return renderToStaticMarkup(createElement(MessagesProvider, { locale: "en" } as ComponentProps<typeof MessagesProvider>, createElement(DoorName, { k, section }))).replace(/<span role="img"[^>]*data-new-count="history"[^>]*>(\d+)<\/span>/, "[$1]");
     };
     // "On a name of two lines the red number stands at the picture's far edge, away from the name" (Android 126, find 10).
     expect(html(3, "discover.tile.history", "history")).toBe('Orthodox <span class="door-last">History[3]</span>');

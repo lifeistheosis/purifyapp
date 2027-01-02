@@ -14,7 +14,7 @@
 //   - closed by its arrow: the field goes back into the magnifier, the screen fades before it goes and is gone within
 //     600ms, and the tab bar is on its way back while it fades;
 //   - a row of the day chosen: the search leaves as the page it opens arrives, rather than cutting back to Discover first;
-//   - opened again on that page, by its own magnifier: it comes over it the same way;
+//   - an answer opened, and the search opened again on its page: it comes over that page the same way;
 //   - and in none of the three do two pages of words read through each other (the house's rule for a page switch,
 //     app/globals.css, "Every page switch moves"): no frame shows both the search's words and the page under it at more
 //     than a quarter of their ink. The field is not words: it is a filled shape, and it travels over the page.
@@ -224,10 +224,17 @@ async function walkSize(browser, size, broken = null) {
     const rowThrough = throughOf(chosen);
     say(!rowThrough, `${w}: and its words never read through the page that comes`, throughWords(rowThrough, chose), "through");
 
-    // And from there again: the search was left behind that page with its answers, and is asked for anew.
+    // An answer's page, and the search asked for anew from there: it was left behind that page with its answers.
+    await go(page, "/discover/");
+    await page.waitForTimeout(1200);
+    await opening(page);
+    await page.locator("[data-search-screen] input").fill("nicholas");
+    await page.locator("[data-search-screen] [data-idx]").first().tap();
+    await page.waitForFunction(() => location.pathname.startsWith("/saints/"), null, { timeout: 15000 });
+    await page.waitForTimeout(1500);
     const again = (await opening(page)).filter((f) => f.drawn);
     const there = again.find((f) => f.off !== null && f.off < 0.5);
-    say((again[0]?.op ?? 1) < CUT && (again[0]?.off ?? 0) > 60 && Boolean(there), `${w}: on that page the magnifier opens it again, over the page and out of the magnifier`, again.length ? `its ground at ${two(again[0].op)} and its field ${Math.round(again[0].off ?? 0)}px away in the first frame, the field there ${there ? `at +${Math.round(there.t - again[0].t)}ms` : "never"}` : "never drawn", "run");
+    say((again[0]?.op ?? 1) < CUT && (again[0]?.off ?? 0) > 60 && Boolean(there), `${w}: from an answer's own page it opens again, over the page and out of the magnifier`, again.length ? `its ground at ${two(again[0].op)} and its field ${Math.round(again[0].off ?? 0)}px away in the first frame, the field there ${there ? `at +${Math.round(there.t - again[0].t)}ms` : "never"}` : "never drawn", "run");
   } finally {
     await ctx.close();
   }
