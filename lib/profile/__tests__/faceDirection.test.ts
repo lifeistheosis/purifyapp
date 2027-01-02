@@ -8,7 +8,7 @@ import { createElement, type ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { ProfileFace } from "@/components/community/profile/ProfileCard";
+import { ProfileHead } from "@/components/community/profile/ProfileHead";
 import { MessagesProvider } from "@/components/i18n/MessagesProvider";
 import ar from "@/lib/i18n/messages/ar.json";
 import ur from "@/lib/i18n/messages/ur.json";
@@ -22,13 +22,13 @@ const PAGES = [
 ] as const;
 
 function face(locale: "ar" | "ur", messages: Record<string, string>, statusHeld = false) {
-  const card = createElement(ProfileFace, { profile: { name: "Herman", handle: "herman", avatar: null, status: STATUS, cosmetics: PLAIN }, statusHeld });
+  const card = createElement(ProfileHead, { profile: { name: "Herman", handle: "herman", avatar: null, status: STATUS, cosmetics: PLAIN }, statusHeld });
   return renderToStaticMarkup(createElement(MessagesProvider, { locale, messages, children: card } as ComponentProps<typeof MessagesProvider>));
 }
 
-describe("the profile's face under a language that runs right to left", () => {
+describe("the profile's head under a language that runs right to left", () => {
   it.each(PAGES)("keeps the @ before the handle in %s", (locale, messages) => {
-    expect(face(locale, messages)).toContain('<span dir="ltr">@herman</span>');
+    expect(face(locale, messages)).toMatch(/<span dir="ltr"[^>]*>@herman<\/span>/);
   });
 
   it("leans on the rule that a handle is Latin letters", () => {

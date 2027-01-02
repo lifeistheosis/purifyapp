@@ -7,12 +7,11 @@ import { tabForKey } from "@/lib/ui/sectionTabs";
 
 /**
  * The doors of a campaign's page (1.9, the rework's phase 2), drawn as a
- * saint's page and a profile draw their own (app/pieces.css, .ui-choice, the
+ * saint's page draws its own (app/pieces.css, .ui-choice, the
  * same squares): About, its creator's Updates, and Comments. The open one is
  * filled.
  *
- * A tablist, as a profile's doors are (components/community/profile/
- * ProfileDoors.tsx): the arrows move between the doors in the reading
+ * A tablist: the arrows move between the doors in the reading
  * direction, Home and End go to the ends, and only the open door is in the
  * tab order. The page keeps which is open, since its Pray button leads to
  * About from any door.

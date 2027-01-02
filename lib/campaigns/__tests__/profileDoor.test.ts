@@ -7,12 +7,13 @@ import en from "@/lib/i18n/messages/en.json";
 import { CAMPAIGNS_DOOR, profileDoors } from "@/lib/profile/doors";
 
 /**
- * The Campaigns door on a profile (1.9, phase 4; the notes, 2.10 and section
- * 35). What a profile may show of its owner's campaigns is the server's
+ * A reader's campaigns on their profile (1.9, phase 4; the notes, 2.10 and
+ * section 35): a part of the one page since 2.3 (N41), where a door led to
+ * them before. What a profile may show of its owner's campaigns is the server's
  * rule, held through the route in routes.test.ts ("a reader's profile: the
  * Campaigns door"). This file holds the screens to it.
  *
- *   only with something behind it   the door is drawn on a profile that has
+ *   only with something in it       the part is drawn on a profile that has
  *                                   a campaign to show, and on no other;
  *   never asked for nothing         no request while campaigns are closed,
  *                                   while the card is shut, before the
@@ -24,7 +25,7 @@ import { CAMPAIGNS_DOOR, profileDoors } from "@/lib/profile/doors";
  *   not on the page a search        the shareable profile page, which a
  *   engine can read                 search engine may read, shows none.
  *
- * What would go wrong if this broke: a door that opens on an empty box; one
+ * What would go wrong if this broke: a heading over an empty box; one
  * reader's campaigns drawn under another reader's name for a moment; or a
  * sick person's first name on a page a search engine keeps.
  */
@@ -61,9 +62,10 @@ describe("the viewer", () => {
     expect(firstReturn).toBeGreaterThan(hook);
   });
 
-  it("draws the door only where a campaign stands behind it, and its panel never as an empty box", () => {
+  it("draws the part only where there is a campaign, its heading with it, and never an empty box", () => {
     expect(viewer).toContain("profileDoors(profile, { inCommon: mutuals.length, campaigns: campaigns.length > 0 })");
-    expect(viewer).toContain("campaigns: campaigns.length > 0 ? <ProfileCampaigns campaigns={campaigns} onOpen={onClose} /> : undefined,");
+    expect(viewer).toMatch(/\{risen && campaigns\.length > 0 \? \(\s*<section [^>]*aria-labelledby="profile-campaigns">\s*<h3 id="profile-campaigns" [^>]*>\{t\("profile\.tabCampaigns"\)\}<\/h3>\s*<ProfileCampaigns campaigns=\{campaigns\} onOpen=\{onClose\} \/>\s*<\/section>\s*\) : null\}/);
+    expect(viewer.match(/<ProfileCampaigns/g)).toHaveLength(1);
   });
 });
 
@@ -110,6 +112,6 @@ describe("the shareable profile page", () => {
   it("shows no campaigns: it is a page a search engine may read, and campaigns are not for search", () => {
     const shared = read("components/community/profile/SharedProfile.tsx");
     expect(shared).not.toMatch(/useProfileCampaigns|ProfileCampaigns|campaigns:/);
-    expect(shared).toContain("doors={profileDoors(profile, { posts: false })}");
+    expect(shared).toContain("profileDoors(profile, { posts: false })");
   });
 });

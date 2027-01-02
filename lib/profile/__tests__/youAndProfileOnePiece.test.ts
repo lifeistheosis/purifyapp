@@ -51,7 +51,7 @@ describe("who the reader is: one piece, on You and on Profile", () => {
     expect(code(YOU)).toContain('carry="from"');
     // It lands on the card's own picture, and on Profile's plain top where the card is not known.
     expect(code(CARD)).toContain("carryInto={READER_PICTURE}");
-    expect(code("components/community/profile/ProfileCard.tsx")).toContain("<span data-carry-into={carryInto}");
+    expect(code("components/community/profile/ProfileHead.tsx")).toContain("<span data-carry-into={carryInto}");
     expect(code(HERO)).toContain('carry="into"');
     const piece = code(PIECE);
     expect(piece).toContain('data-carry={carry === "from" ? READER_PICTURE : undefined}');
@@ -87,7 +87,7 @@ describe("Profile: who the reader is, and nothing of the account on its face", (
 
   it("runs, on a phone: the card, the saint and Church they keep, the life kept, the account's row", () => {
     const page = code(PAGE);
-    const order = ["<ReaderCard />", "<KeepTray />", "<LifeKeptHere ", 'href="/account/security"', "<YourLife />", "<AccountSettingsLinks />"].map((p) => page.indexOf(p));
+    const order = ["<ReaderCard whole />", "<KeepTray />", "<LifeKeptHere ", 'href="/account/security"', "<YourLife />", "<AccountSettingsLinks />"].map((p) => page.indexOf(p));
     expect(order.every((at) => at > 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     // The old red flame and the four counts are drawn on neither screen.
@@ -107,7 +107,7 @@ describe("Profile: who the reader is, and nothing of the account on its face", (
     expect(order.every((at) => at > 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     // Never both at once: one id for the saint's picker, one ask of the website, one picture for You's to land on.
-    expect(code(PAGE)).toMatch(/\{wide \? null : \(\s*<div [^>]*>\s*\{awaited \? \(\s*outlines\s*\) : \(\s*<>\s*<ReaderCard \/>/);
+    expect(code(PAGE)).toMatch(/\{wide \? null : \(\s*<div [^>]*>\s*\{awaited \? \(\s*outlines\s*\) : \(\s*<>\s*<ReaderCard whole \/>/);
     expect(frame).toContain("{wide ? (");
     // The editor draws the card itself.
     expect(frame).toContain("if (pathname.startsWith(EDITOR)) return <div className={SANS}>{children}</div>;");
@@ -116,7 +116,8 @@ describe("Profile: who the reader is, and nothing of the account on its face", (
   it("holds the card's outline on a first visit, so nothing under it moves when it comes", () => {
     for (const file of [FRAME, PAGE]) {
       expect(code(file), file).toContain("const awaited = useMyCardAwaited();");
-      expect(code(file), file).toContain("<CardOutline />");
+      // On a phone the card lies to both edges, and so does its outline; in the column it is a card.
+      expect(code(file), file).toContain(file === PAGE ? "<CardOutline whole={!wide} />" : "<CardOutline />");
       expect(code(file), file).toContain("<TrayOutline />");
     }
     // Asked and not answered is an answer: the name the device knows stands then.
@@ -136,8 +137,10 @@ describe("Profile: who the reader is, and nothing of the account on its face", (
 
   it("draws the card from Community's own pieces, the whole of it the way into its editor", () => {
     const card = code(CARD);
-    expect(card).toContain('import { ProfileFace, ProfileTop, profileSurface, surfaceClass } from "@/components/community/profile/ProfileCard";');
-    expect(card).toContain('<ProfileFace profile={card} nameAs="p" picture={88} ');
+    expect(card).toContain('import { ProfileFoot, ProfileHead, profileSurface, surfaceClass } from "@/components/community/profile/ProfileHead";');
+    expect(card).toMatch(/<ProfileHead\s+profile=\{card\}\s+size=\{whole \? "full" : "card"\}\s+nameAs="p"/);
+    // The one button's own ground is the card, so a tap anywhere on it opens the editor.
+    expect(card).toContain('className="ui-quiet ui-on after:absolute after:inset-0 after:z-10"');
     expect(card).toContain('const EDIT = "/account/profile/edit";');
     expect(card.match(/href=\{EDIT\}/g)).toHaveLength(1);
   });
@@ -155,8 +158,7 @@ describe("Profile: who the reader is, and nothing of the account on its face", (
   });
 
   it("sets the card's name and status in the app's own sans, wherever the card stands", () => {
-    const card = code("components/community/profile/ProfileCard.tsx");
-    const face = card.slice(card.indexOf("export function ProfileFace"), card.indexOf("function ArrivingRow"));
-    expect(face).not.toMatch(/font-serif|\bitalic\b/);
+    expect(code("components/community/profile/ProfileHead.tsx")).not.toMatch(/font-serif|\bitalic\b/);
+    expect(/\.pf-name \{([^}]*)\}/.exec(read("components/community/profile/profile.css"))?.[1]).toContain("font-family: var(--font-sans);");
   });
 });

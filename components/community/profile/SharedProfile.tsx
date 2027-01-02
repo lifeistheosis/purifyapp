@@ -3,51 +3,43 @@
 import Link from "next/link";
 
 import { MedalCase } from "@/components/community/profile/ProfileBadges";
-import { ProfileAboutDoor, ProfileFace, ProfileTop, profileSurface, surfaceClass } from "@/components/community/profile/ProfileCard";
-import { ProfileDoors } from "@/components/community/profile/ProfileDoors";
-import { ProfileEffect } from "@/components/community/profile/ProfileEffect";
+import { ProfileAbout } from "@/components/community/profile/ProfileCard";
+import { ProfileFoot, ProfileHead, profileSurface, surfaceClass } from "@/components/community/profile/ProfileHead";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { cn } from "@/lib/cn";
 import { profileDoors } from "@/lib/profile/doors";
 import type { PublicProfile } from "@/lib/profile/publicProfile";
 
 /**
- * A profile on its own page (app/(app)/u/[handle]): the same card as in
- * Community (r3-28 A: the light or the banner at the top, the picture, the
- * name, the status, then About and Badges behind their doors), standing
- * alone, with the way into Community underneath. The page reads no posts,
- * so it has no Posts door; Community has them.
+ * A profile on its own page (app/(app)/u/[handle]): the same piece as in Community (ProfileHead.tsx, ProfileCard.tsx),
+ * standing alone, with the way into Community at its head. The page reads no posts; Community has them.
  */
 export function SharedProfile({ profile }: { profile: PublicProfile }) {
   const { t } = useTranslate();
   const surface = profileSurface(profile.cosmetics);
+  const parts = profileDoors(profile, { posts: false });
   return (
     <div className="mx-auto w-full max-w-[560px]">
-      <div
-        className={cn("relative overflow-hidden rounded-2xl border", surfaceClass(surface), surface.themed ? "border-white/10" : "border-paper/15")}
-        style={surface.style}
-      >
-        <ProfileEffect effect={profile.cosmetics.effect} quiet />
-        <div className="relative z-10 px-5 pb-6 pt-[50px]">
-          <ProfileTop cosmetics={profile.cosmetics} />
-          <ProfileFace profile={profile} celebrating={Boolean(profile.nameDay)} />
-          <ProfileDoors
-            doors={profileDoors(profile, { posts: false })}
-            label={t("profile.sections")}
-            panels={{
-              about: <ProfileAboutDoor profile={profile} />,
-              badges: <MedalCase badges={profile.badges} />,
-            }}
-          />
+      <div data-lies="" className={cn("overflow-hidden rounded-[22px]", surfaceClass(surface))} style={surface.style}>
+        <ProfileHead
+          profile={profile}
+          celebrating={Boolean(profile.nameDay)}
+          actions={
+            <Link href={`/community#@${profile.handle}`} className="ui-quiet ui-on">
+              {t("profile.openInCommunity")}
+            </Link>
+          }
+        />
+        <div className="pf-body">
+          {parts.includes("about") ? <ProfileAbout profile={profile} /> : null}
+          {parts.includes("badges") ? (
+            <section className="pf-part" aria-labelledby="profile-badges">
+              <h3 id="profile-badges" className="ui-heading">{t("profile.tabBadges")}</h3>
+              <MedalCase badges={profile.badges} />
+            </section>
+          ) : null}
         </div>
-      </div>
-      <div className="mt-6 flex flex-wrap justify-center gap-3">
-        <Link
-          href={`/community#@${profile.handle}`}
-          className="ui-quiet ui-on"
-        >
-          {t("profile.openInCommunity")}
-        </Link>
+        <ProfileFoot cosmetics={profile.cosmetics} />
       </div>
     </div>
   );

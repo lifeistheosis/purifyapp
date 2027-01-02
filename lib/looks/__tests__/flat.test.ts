@@ -41,7 +41,7 @@ const allowed = (v: string) => /^(none|inherit|initial)\b/.test(v) || v === "var
 /** Drawn things and readers' own, which are not pieces of a page: a profile's Plus look and its marks, the card and
  *  the box of a gift, the shop's box, the first opening, the page that sells Plus, and the top bar's Plus mark. */
 const DRAWN =
-  /\.pfx|verified-badge|profile-medal|eikon-|\.gift|giftbox|\.ob-|\.plus-try|\.paywall|\.premium-pill|\.book-leaf-shadow|\.launch-glow|\[data-held\]|\.tour-ring|\.notify-lit|print-part/;
+  /verified-badge|eikon-|\.gift|giftbox|\.ob-|\.plus-try|\.paywall|\.premium-pill|\.book-leaf-shadow|\.launch-glow|\[data-held\]|\.tour-ring|\.notify-lit|print-part/;
 const DRAWN_FILES = /marketing\/(front|storeBits|HeroChristIcon)|shop\/EikonMarks|premium\/|billing\//;
 
 describe("nothing on a page has a shadow", () => {

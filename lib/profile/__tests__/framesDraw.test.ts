@@ -15,4 +15,24 @@ describe("the frames", () => {
       expect(art).not.toContain("§");
     }
   });
+
+  // His small find of 2026-12-31 (N44): round a small picture the martyrs' crown stood open at its top by an eighth of the
+  // ring, and read as cut. The gold reaches over the brow now, and meets there.
+  it("the laurel is closed over the brow, as it is at the bow", () => {
+    for (const size of [40, 96]) {
+      const art = renderToStaticMarkup(createElement(AvatarFrame, { decoration: "laurel", size }));
+      const round = new Set<number>();
+      for (const d of art.matchAll(/ d="([^"]+)"/g)) {
+        for (const m of d[1].matchAll(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g)) {
+          const x = Number(m[1]) - 60;
+          const y = Number(m[2]) - 60;
+          const r = Math.hypot(x, y);
+          if (r > 44 && r < 62) round.add(Math.round((Math.atan2(y, x) * 180) / Math.PI + 360) % 360);
+        }
+      }
+      const at = [...round].sort((a, b) => a - b);
+      const gaps = at.map((a, i) => ((at[(i + 1) % at.length] - a + 360) % 360));
+      expect(Math.max(...gaps), `the widest break in the ring at ${size}`).toBeLessThan(13);
+    }
+  });
 });

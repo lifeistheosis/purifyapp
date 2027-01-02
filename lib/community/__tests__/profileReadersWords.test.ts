@@ -21,6 +21,7 @@ import { READERS_WORDS } from "@/components/community/readersWords";
 
 const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), "utf8");
 const card = read("components/community/profile/ProfileCard.tsx");
+const head = read("components/community/profile/ProfileHead.tsx");
 
 describe("a reader's own words on their profile", () => {
   it("carry the feed's own mark, word for word", () => {
@@ -45,9 +46,9 @@ describe("a reader's own words on their profile", () => {
   });
 
   it("the name they chose, their parish and where they serve are marked too", () => {
-    expect(card).toMatch(/<span \{\.\.\.READERS_WORDS\} className=\{cn\("-mb-\[0\.15em\] min-w-0 max-w-full pb-\[0\.15em\] \[overflow-wrap:anywhere\]", nameColorClass\(profile\.cosmetics\.nameColor\)\)\}>\{profile\.name\}<\/span>/);
-    expect(card).toMatch(/<span \{\.\.\.READERS_WORDS\} className="min-w-0">\{profile\.parish\}<\/span>/);
-    expect(card).toMatch(/\{clergyWhere \? <span \{\.\.\.READERS_WORDS\} className="block text-paper\/65">\{clergyWhere\}<\/span> : null\}/);
+    expect(head).toMatch(/<span \{\.\.\.READERS_WORDS\} className=\{cn\("-mb-\[0\.15em\] min-w-0 max-w-full pb-\[0\.15em\] \[overflow-wrap:anywhere\]", nameColorClass\(profile\.cosmetics\.nameColor\)\)\}>\{profile\.name\}<\/span>/);
+    expect(card).toMatch(/<span \{\.\.\.READERS_WORDS\} className="min-w-0 \[overflow-wrap:anywhere\]">\{profile\.parish\}<\/span>/);
+    expect(card).toMatch(/\{clergyWhere \? <small \{\.\.\.READERS_WORDS\}>\{clergyWhere\}<\/small> : null\}/);
   });
 
   it("the check takes the mark as it takes the feed's", () => {
