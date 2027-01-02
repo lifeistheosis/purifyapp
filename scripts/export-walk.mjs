@@ -11512,6 +11512,23 @@ await section(70, async () => {
   // Down the whole journey, from just above its board to its end, a short
   // scroll at a time, noting each picture on the board as it comes: a fixed
   // number of scrolls stopped five steps short (2026-12-13).
+  // As a reader stops at a step: until the board has ended its travel there, since the step's picture comes on the way
+  // (lib/history/journeyCamera.ts, PICTURE_ARRIVES). After a fixed moment a slower machine had not come to the second
+  // step's picture, the shortest on the board, before it was scrolled past: its depth map was "not asked for" in one gate
+  // of three, 130's the last. Six frames alike, since the travel begins a few frames after the scroll.
+  const boardStill = (page) =>
+    page.evaluate(async () => {
+      const ground = () => document.querySelector("[data-journey-ground] svg > g")?.getAttribute("transform") ?? "";
+      let was = ground();
+      let alike = 0;
+      let since = performance.now();
+      for (const end = since + 6000; performance.now() < end && (alike < 6 || performance.now() - since < 120); ) {
+        await new Promise((done) => requestAnimationFrame(done));
+        const now = ground();
+        if (now === was) alike++;
+        else [was, alike, since] = [now, 0, performance.now()];
+      }
+    });
   const throughTheBoard = async (page, fromWebsite = []) => {
     const seen = { plates: 0, pictures: new Set(), uncredited: 0, broken: 0, empty: 0, scenes: 0, cards: 0, under: 0 };
     const span = await page.evaluate(() => {
@@ -11526,9 +11543,9 @@ await section(70, async () => {
       // Less than the third of a step a picture holds the screen for (lib/history/board.ts,
       // ART_HOLDS), so no picture's moment is scrolled over (280 skipped the second step's).
       await page.evaluate(() => window.scrollBy({ top: 180, behavior: "instant" }));
-      await page.waitForTimeout(320);
-      // As a reader stops at a picture: until each picture on the board has come (or, with no
-      // signal, failed), then a moment for its scene, which is built only once it has come.
+      await boardStill(page);
+      // Then until each picture on the board has come (or, with no signal, failed), and a moment
+      // for its scene, which is built only once it has come.
       await page
         .waitForFunction(
           () =>
@@ -11540,8 +11557,7 @@ await section(70, async () => {
           { timeout: 2500 },
         )
         .catch(() => {});
-      // A picture with a depth map (its figure holds a canvas) asks for it only once it is decoded itself: on a slower
-      // machine that is later than any fixed moment, and the sixth was "not asked for" in one gate of three, 130's the last.
+      // A picture with a depth map (its figure holds a canvas) asks for it only once it is decoded itself.
       const wanted = () =>
         page.evaluate(() =>
           [...document.querySelectorAll("[data-journey-plate]:not([aria-hidden])")]
