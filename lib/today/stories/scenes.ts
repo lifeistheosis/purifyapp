@@ -228,6 +228,15 @@ export const SCENES = {
     record: "https://www.loc.gov/pictures/item/2019705921/",
     rights: LOC,
   },
+  urfa: {
+    file: "/covers/scenes/urfa.v1.jpg",
+    alt: "An old town lies below a ruined castle with two tall columns, seen from a stony hill.",
+    line: "Urfa (Edessa), between 1881 and 1920",
+    credit: "Underwood and Underwood; Library of Congress",
+    focus: 24,
+    record: "https://www.loc.gov/pictures/item/2022644949/",
+    rights: LOC,
+  },
 } as const satisfies Record<string, Scene>;
 
 export type SceneWord = keyof typeof SCENES;
