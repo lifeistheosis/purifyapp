@@ -10,11 +10,13 @@ import { useToday } from "@/lib/calendar/useToday";
 import { useVerseTable } from "@/lib/packs/usePacks";
 import { machineShown, machineVerseLanguage } from "@/lib/today/machineVerse";
 import { useMachineVerseFile } from "@/lib/today/useMachineVerse";
+import { useVerseVoice } from "@/lib/today/verseVoice";
 import {
   verseDayKey,
   type VerseOfDayEntry,
 } from "@/lib/today/verseOfDay.types";
 import { VerseCardActions } from "./VerseCardActions";
+import { VerseWords } from "./VerseVoice";
 
 import "./verse-card.css";
 import { T } from "@/components/i18n/T";
@@ -39,6 +41,10 @@ const KIND_KEY = { gospel: "bible.kindGospelLong", epistle: "bible.kindEpistleLo
  * (VerseCardActions). No light lies behind it. The verse is never cut short:
  * a long one takes the room it needs. A tap on the verse or its reference
  * still opens the chapter, as it has since 1.7.
+ *
+ * It is read alone (2.2, N50): the small player under it reads this very
+ * verse, out of a recording of its own, and here each word turns to ink as it
+ * is said (lib/today/verseVoice.ts, VerseVoice.tsx).
  */
 export function VerseOfDayView({
   table: bundled,
@@ -82,6 +88,12 @@ export function VerseOfDayView({
   // the words in its place are the reader's.
   const verseLang = translated ? translated.language : vod?.text ? "en" : undefined;
 
+  const voice = useVerseVoice(
+    vod?.text && vod.sound
+      ? { book: vod.book, chapter: vod.chapter, verse: vod.verse, text: vod.text, sound: vod.sound, title: referenceIn(vod.label, vod.book, books), artist: t("today.verseOfDay") }
+      : null,
+  );
+
   return (
     <article className="vod">
       <Label id={headingId} className="ui-line vod-label">
@@ -97,7 +109,10 @@ export function VerseOfDayView({
       {/* The verse whole and its reference open the chapter. */}
       <Link href={vod?.href ?? "/bible"} className="vod-open tap-press">
         <p lang={verseLang} dir={textDir(verseLang)} className="vod-verse">
-          {translated ? translated.text : vod?.text ?? (
+          {/* Its words light only where they are the words that are heard. */}
+          {voice.sound && vod?.text && !translated ? (
+            <VerseWords text={vod.text} sound={voice.sound} phase={voice.phase} />
+          ) : translated ? translated.text : vod?.text ?? (
             <span className="ui-line">
               <T k="today.loadingVerse" />
             </span>
@@ -140,6 +155,7 @@ export function VerseOfDayView({
           verse={vod.verse}
           translated={translated ?? undefined}
           listen={{ title: referenceIn(vod.label, vod.book, books), by: t("today.verseOfDay"), shown: vod.text }}
+          voice={voice}
         />
       )}
     </article>
