@@ -1,10 +1,10 @@
 # A gift's days are never lost to the store
 
-**State, December 27, 2026, 17:43 UTC: built, saved, and nothing of it is live.** Edgar typed "yes build the mend" in its builder's chat (seen at 14:25 UTC), in answer to: "as a saved patch, with nothing going live". So nothing in production is touched or read, and **his typed word comes again before any of it goes up.** Finding F-53. What each part does, how it was tried and what it leaves: `built.md`.
+**State, January 2, 2027: part 1 is on the branch and whole. Nothing of it is live.** Edgar typed "yes build the mend" in its builder's chat (December 27, 14:25 UTC), in answer to: "as a saved patch, with nothing going live". So nothing in production is touched or read, and **his typed word comes again before any of it goes up.** Finding F-53. What each part does, how it was tried and what it leaves: `built.md`.
 
-- **Part 1,** `days-are-safe.patch`: no word of a store takes a gift's days. Whole by itself.
-- **Part 2,** `the-box-says-so.unfinished.patch`: the box, the plan's page and the admin say that a gift waits. The picture: `the-box-says-so.png`.
-- **Next, from January 1:** the one line that `built.md` names first, then a checker of its own, on both.
+- **Part 1,** `days-are-safe.patch`: no word of a store takes a gift's days. Whole by itself, for the server alone, without SQL and without a new word for a reader. It lies over the website's next push (`../after-january-1/round.json`), with that push's mends for readers who pay under it, and is for the push after it. The `round.json` of this folder lays it. It closes F-62, F-63, F-69, F-79 and the first part of F-73 too.
+- **Part 2,** `the-box-says-so.unfinished.patch`: the box, the plan's page and the admin say that a gift waits. The picture: `the-box-says-so.png`. It was cut over the part 1 of December 27, so it has to be laid anew over this one, and Edgar has not seen it.
+- **Next:** a fresh checker on part 1, with `check-list.md`.
 
 - **Today, live:** somebody who pays opens a gift and has all its days, until their store writes to us again: a renewal, the renewal turned off, one failed card. Then the whole gift is gone, and nobody is told. It takes gifts that were paid for too, the year sold at purifyapp.net/give among them. Whoever opens a gift first and then buys, or starts a trial, loses the rest of it the same way.
 - **With the mend:** every day of it is there once their plan is over. The rule is below. It needs no SQL.
@@ -12,7 +12,7 @@
 
 ## Before it goes live, in this order
 
-1. **Its checker's yes,** to each part. It need not hurry: a gift that a word takes meanwhile comes back by itself, below.
+1. **Its checker's yes,** to each part: a fresh one, who read neither this nor the push before it. It need not hurry: a gift that a word takes meanwhile comes back by itself, below.
 2. **Edgar pastes `what-the-stores-say.sql`,** for part 1: it only reads. "What the first query may answer", below, says which answers would change the rule.
 3. **He sees part 2's picture and words** (`built.md`, "What he sees").
 4. **His typed yes to the push.** Part 1 can go up alone. Part 2 wants part 1.
@@ -27,7 +27,7 @@ It is his own rule twice already: the free week waits for the end of a paid plan
 | The store says | Their row says | The gift |
 |---|---|---|
 | A purchase, a trial, a renewal, renewal on again, a change of plan | The store's own day and name, as today | Waits, whole |
-| Renewal turned off, a failed card, a pause | The store's day, and what is left of the gift after it | Follows the plan |
+| Renewal turned off, a failed card, a pause | The store's day, and what is left of the gift after it. Of a failed card that is the last of the days that the store gives them to mend it (F-75) | Follows the plan |
 | The end, or a refund | What is left of the gift, from that moment; the refunded time is not given | Runs |
 | The same word twice, late, or after a newer one | As if it had come once, in time | The same |
 | Nothing, though a renewal was due | What is left of the gift, within the hour | Runs, and gets those days back if they turn out to be paid for |
@@ -37,10 +37,10 @@ A given Pro runs at once beside a paid Plus and waits behind a paid Pro. A given
 **Who meets the rule.** Everybody else's row is written by today's lines:
 
 1. **Whoever has opened a gift** that has days left, or that gave them the last day they have.
-2. **Whoever has two plans of one kind at once,** in two stores (F-69). Each store's own newest word counts, and the longest plan stands. Today the older one's end, or its late refund, takes the newer one's paid days.
-3. **Whoever's store sends a word after a newer one of the same plan, with a later day in it** (F-62): a purchase that is told after its own refund.
+2. **Whoever has two plans of one kind at once,** in two stores or in one (F-69). Each store's own newest word counts, and the longest plan stands. Today the older one's end, or its late refund, takes the newer one's paid days.
+3. **Whoever's store sends a word after a newer one of the same plan, with a later day in it** (F-62): a purchase that is told after its own refund. A plan that was changed for another counts as the same plan: a year of Plus whose change for a month of Pro is told after the payment for the Pro (F-73, 1).
 
-And for every member, a word that comes late says only what no newer word of the same plan has said (F-62, F-63). RevenueCat sends a refused word again for more than an hour, and today the last to come counts as the newest: a failed card takes back days that were paid for since.
+And for every member, a word that comes late says only what no newer word of the same plan has said (F-62, F-63). RevenueCat sends a refused word again for more than an hour, and today the last to come counts as the newest: a failed card takes back days that were paid for since. In the same way **a change of plan gives its day only where the row has an earlier one** (F-79): it names the last day of the plan they leave, and told after the payment it took a year that was just paid for back to the month.
 
 **Plus given for good** to readers from before the paywall (`legacy`) is a gift without an end. A store's word about Plus no longer takes it.
 
@@ -71,6 +71,7 @@ No date is added to or cut. The day is worked out anew each time from what is al
 | It says | Then |
 |---|---|
 | "every kind of word": one that `says()` in `lib/gifts/days.ts` does not name | It gets its line there. Without one, its days count and its meaning does not |
+| "a failed card names" "a later day", before this is live | RevenueCat then names the days of grace in the field that we took for the month paid to. Nothing is lost by it, but `lastDayOf` (`lib/billing/webhookGrant.ts`) says otherwise, and is read again. Once it is live, a later day there is as it should be: the days of grace are kept with the word |
 | A word other than `TRANSFER` "lacks its start or its end" | Its period is found by the end alone |
 | "a renewal begins", in Google Play or on the website, "before the last period ended" | Two plans run side by side there: the older one keeps its days (F-61) |
 | "a refund names" "the end of the period", or "an expiry names" "a later day" | The time is over at the word's own moment, not at the day it names |

@@ -11,6 +11,14 @@ Notes N12, N13, N72 and N86, built straight on the branch by [`all-in.md`](../al
 
 `checks/samples.mjs` is the made-up reader's own pages (four gatherings, word for word from our library, and some months of a journal), so each page can be photographed as it stands after some months.
 
+## The keyboard under these pages
+
+His word of build 97: "and it's a jump and a flash for the typing bug". It was still so on the sheets with a field, and no check had seen it: since build 98 the Android app moves the page in every frame of the keys' slide, and the sheet's rule was written when they came in one step. "Begin a new gathering" stood still and then went up 225 points in one frame; a note on a line stopped half way, its Save under the keys; in between, the field went up under the sheet's head and came back.
+
+**Now** a sheet that will stand whole above the keys goes up with them, a step with each of theirs, and a tall one (For the living) keeps its edge, as it did. It is asked once, at the first step. One rule for every sheet with a field, an email's and a password's too: `lib/ui/sheetKeyboard.ts`, with its test, which says that in no step does a sheet move further than the keys did.
+
+`checks/keyboard.mjs` films every frame of eight of them on the app's export: one movement, never back, the field in its place in its sheet, and the field with its button whole above the keys.
+
 ## N12, the Florilegium
 
 His words: "better florigelium design and system. and design system".

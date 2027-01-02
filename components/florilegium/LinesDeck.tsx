@@ -38,7 +38,7 @@ export function LinesDeck({ lines, native, onOpen, onShare }: { lines: readonly 
     >
       {lines.map((line, i) => (
         <li key={line.item.id} className={cn("flex shrink-0 snap-start", one ? "w-full max-w-[520px]" : "w-[min(calc(100%-28px),400px)]")}>
-          <article data-deck-line={line.item.kind} className="ui-card today-band relative isolate flex w-full p-0">
+          <article data-deck-line={line.item.kind} className="ui-card today-band relative isolate grid w-full grid-cols-1 p-0">
             <button
               type="button"
               aria-haspopup="dialog"

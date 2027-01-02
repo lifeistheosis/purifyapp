@@ -516,27 +516,30 @@ function MapPicture() {
   const land = useFileOf(loadLand);
   const places = PART_PLACES.map((name) => TRY_THREAD.steps.map((s) => s.place).find((p) => p?.name === name) ?? (TRY_THREAD.home?.name === name ? TRY_THREAD.home : null)).filter((p) => p !== null && p !== undefined);
   return (
-    <svg viewBox={`${MAP.x} ${MAP.y} ${MAP.w} ${MAP.h}`} preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
-      {land ? <path d={land} className="fill-line" /> : null}
-      {places.map((p, i) => {
-        const last = i === places.length - 1;
-        const east = p.x > MAP.x + MAP.w / 2;
-        return (
-          <g key={p.name}>
-            <circle cx={p.x} cy={p.y} r={(last ? 6.5 : 4) * UNIT} className={last ? "fill-accent" : "fill-quiet"} />
-            <text
-              x={p.x + (east ? -10 : 12) * UNIT}
-              y={p.y + 4.5 * UNIT}
-              textAnchor={east ? "end" : "start"}
-              fontSize={13 * UNIT}
-              className="fill-ink font-sans font-semibold"
-            >
-              {p.name}
-            </text>
-          </g>
-        );
-      })}
-    </svg>
+    // The places are named in English in every language, as on the map itself.
+    <span lang="en" dir="ltr" className="absolute inset-0 block">
+      <svg viewBox={`${MAP.x} ${MAP.y} ${MAP.w} ${MAP.h}`} preserveAspectRatio="xMidYMid slice" className="h-full w-full">
+        {land ? <path d={land} className="fill-line" /> : null}
+        {places.map((p, i) => {
+          const last = i === places.length - 1;
+          const east = p.x > MAP.x + MAP.w / 2;
+          return (
+            <g key={p.name}>
+              <circle cx={p.x} cy={p.y} r={(last ? 6.5 : 4) * UNIT} className={last ? "fill-accent" : "fill-quiet"} />
+              <text
+                x={p.x + (east ? -10 : 12) * UNIT}
+                y={p.y + 4.5 * UNIT}
+                textAnchor={east ? "end" : "start"}
+                fontSize={13 * UNIT}
+                className="fill-ink font-sans font-semibold"
+              >
+                {p.name}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+    </span>
   );
 }
 
