@@ -132,6 +132,8 @@ describe("where a card is drawn", () => {
       }
     };
     for (const dir of ["app", "components", "lib"]) walk(dir);
-    expect(asking.sort()).toEqual(["components/share/PictureSheet.tsx", "lib/share/drawVerseCard.ts"]);
+    // The film of Purify Wrapped asks on the server, and its page is handed the names alone.
+    expect(asking.sort()).toEqual(["components/share/PictureSheet.tsx", "lib/share/drawVerseCard.ts", "lib/wrapped/film/leaves.ts"]);
+    expect(read("lib/wrapped/film/leaves.ts")).toContain('import "server-only";');
   });
 });

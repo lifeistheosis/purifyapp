@@ -45,7 +45,6 @@ import { Headphones } from "@/components/ui/icons/Headphones";
 import { Pause } from "@/components/ui/icons/Pause";
 import { Play } from "@/components/ui/icons/Play";
 import { Timer } from "@/components/ui/icons/Timer";
-import { useAmbience } from "@/lib/ambience/player";
 import { cn } from "@/lib/cn";
 import { textDir } from "@/lib/i18n/textDir";
 import { noteCarryFrom } from "@/lib/player/carry";
@@ -135,7 +134,6 @@ export function ReaderDock({
 }) {
   const { t, locale } = useTranslate();
   const audio = usePersistentAudio();
-  const ambience = useAmbience();
   const sleep = useSleepTimer();
   const [sleepOpen, setSleepOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -273,7 +271,8 @@ export function ReaderDock({
             <div aria-hidden className={cn("reader-dock-ground absolute inset-x-0 bottom-0", DOCK_GROUND)} />
             <div className="reader-dock-card absolute inset-x-0 bottom-0 flex h-[var(--reader-dock-card-h,112px)] flex-col overflow-hidden rounded-[24px] px-3.5 pb-[5px] pt-3">
               {/* The player: the cover, the title over how far it has
-                  played, the sound while one plays, and Play or Pause. */}
+                  played, the sound's own button, where the pill had it a
+                  moment ago, and Play or Pause. */}
               <div className="flex h-[46px] shrink-0 items-center gap-3">
                 <button
                   type="button"
@@ -292,7 +291,7 @@ export function ReaderDock({
                     </span>
                   </span>
                 </button>
-                {ambience.playing ? <AmbienceButton variant="bar" /> : null}
+                <AmbienceButton variant="bar" />
                 <button
                   type="button"
                   onClick={toggle}

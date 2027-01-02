@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Heart } from "@/components/ui/icons/Heart";
@@ -11,6 +11,8 @@ import { Share } from "@/components/ui/icons/Share";
 import { Sheet } from "@/components/ui/Sheet";
 import { shareLink } from "@/lib/site";
 import { copyText as putOnClipboard } from "@/lib/ui/copyText";
+import { glide } from "@/lib/ui/glide";
+import { partsAfter } from "@/lib/ui/inPageMove";
 import { softTick } from "@/lib/ui/softTick";
 import { keepText, verseKey } from "@/lib/remember/schedule";
 import { machineCopyText, type MachineShown } from "@/lib/today/machineVerse";
@@ -167,6 +169,12 @@ export function VerseCardActions({
     setTimeout(() => setToast(null), 1500);
   }
 
+  // A verse kept brings the card that asks it from memory (./RememberCard.tsx), and one let go takes it away: it is let down
+  // or folds up under the verse, and what follows makes room. At once, it threw the next card 302px down the page (the gate
+  // on 124).
+  const acts = useRef<HTMLDivElement>(null);
+  const inPlace = (change: () => void) => glide(change, { moves: partsAfter(acts.current), opens: () => [document.querySelector("[data-learn-card]")] });
+
   function toggleFav() {
     // Favourite requires a verse locator so /saved can resolve it.
     if (!book || !chapter || !verse) {
@@ -176,8 +184,10 @@ export function VerseCardActions({
     const all = readAll();
     const existing = all.find(matchesThisVerse);
     if (existing) {
-      writeAll(all.filter((b) => b.id !== existing.id));
-      setFav(false);
+      inPlace(() => {
+        writeAll(all.filter((b) => b.id !== existing.id));
+        setFav(false);
+      });
       say("today.verse.removedFromSaved");
     } else {
       const id =
@@ -194,10 +204,12 @@ export function VerseCardActions({
         chapter,
         verse,
       };
-      writeAll([entry, ...all]);
-      // Its words, kept for Remember a verse, so its card works offline.
-      keepText(verseKey(book, chapter, verse), shareText);
-      setFav(true);
+      inPlace(() => {
+        writeAll([entry, ...all]);
+        // Its words, kept for Remember a verse, so its card works offline.
+        keepText(verseKey(book, chapter, verse), shareText);
+        setFav(true);
+      });
       say("today.verse.savedToBookmarks");
       // Saving the verse is felt in the phone apps. Removing it is not.
       softTick();
@@ -229,7 +241,7 @@ export function VerseCardActions({
 
   return (
     <>
-      <div className="vod-acts">
+      <div ref={acts} className="vod-acts">
         <button type="button" onClick={toggleFav} aria-pressed={fav} aria-label={t("common.save")} className="ui-icon vod-act tap-press">
           <Heart size={20} filled={fav} />
         </button>

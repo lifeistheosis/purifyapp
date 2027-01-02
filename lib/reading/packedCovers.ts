@@ -34,7 +34,7 @@ export function withPackedCovers(room: Room, placed: number): Room {
   return { ...room, cards, feelings: packedDoors(room.feelings, placed) };
 }
 
-/** One book's card (a book's own page, lib/reading/select.ts HeaderCard) with the website's picture laid over the build's, as above. */
+/** One book's card (a book's own page, lib/reading/book.ts) with the website's picture laid over the build's, as above. */
 export function packedCard<C extends Pick<Card, "key" | "cover">>(card: C, placed: number): C {
   const from = placed > 0 ? packedReadingCovers()?.works?.[card.key] : undefined;
   return from && !card.cover?.crop ? { ...card, cover: packedPicture(from) } : card;

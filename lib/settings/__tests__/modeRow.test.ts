@@ -127,7 +127,7 @@ describe("the reading modes in Settings, one row", () => {
 
   it("clicks the same way on the Reading mode page and in the Bible's own sheet (his all recs, 2026-11-13 about 14:29 UTC)", () => {
     const gallery = fs.readFileSync("components/settings/ReadingModeGallery.tsx", "utf8");
-    const sheet = fs.readFileSync("components/reader/ReadingModeChips.tsx", "utf8");
+    const sheet = fs.readFileSync("components/reader/settings/Looks.tsx", "utf8");
     for (const [name, file] of [["the Reading mode page", gallery], ["the Bible's own sheet", sheet]] as const) {
       expect(file, name).toContain('import { useScrollTicks } from "@/lib/ui/scrollTicks";');
     }
@@ -138,7 +138,7 @@ describe("the reading modes in Settings, one row", () => {
     expect(gallery).toMatch(/function Shelf\([\s\S]*?const row = useRef<HTMLDivElement>\(null\);\s*useScrollTicks\(row\);[\s\S]*?ref=\{row\} role="group" aria-label=\{label\} data-sweep=\{label\} className="set-shelf"/);
     // The sheet's shelf, on the ref it already scrolls by.
     expect(sheet).toContain("useScrollTicks(shelf);");
-    expect(sheet).toMatch(/ref=\{shelf\} role="group" aria-label=\{name\} className="reader-shelf"/);
+    expect(sheet).toMatch(/ref=\{shelf\} role="group" aria-label=\{t\("ui\.readingMode"\)\} className="rs-shelf"/);
   });
 
   it("brings the page that is on into sight by moving the row alone, still under reduced motion", () => {

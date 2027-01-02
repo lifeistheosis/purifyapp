@@ -7,7 +7,7 @@
 //                 Gregory of Nyssa.
 //
 // Until a palette is earned, the reader's palettes show how far they are
-// (components/reader/ReadingModeChips.tsx, components/settings/
+// (components/reader/settings/Looks.tsx, components/settings/
 // ReadingModePages.tsx). An earned palette is then a palette like
 // Candlelight: a Purify Plus palette, applied with Plus (lib/reader/
 // themeWrite.ts holds the server to that), offered to everyone who earned it.

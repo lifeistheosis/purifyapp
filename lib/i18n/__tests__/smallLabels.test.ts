@@ -218,11 +218,10 @@ describe("the screens that draw the small labels", () => {
   // Each of these drew the English from the source. Read as source, so that
   // putting the English back is noticed.
   it("ask the catalog, on the device", () => {
-    // The reader's Reading mode section draws Settings' own tile (build 93
-    // note 4), and the tile asks the catalog for the palette's name and line.
-    const chips = read("components/reader/ReadingModeChips.tsx");
-    expect(chips.trimStart().startsWith('"use client";')).toBe(true);
-    expect(chips).toContain("<ModeTile");
+    // The reader's own shelf of looks (2.1, his note 23), and Settings' tile.
+    const looks = read("components/reader/settings/Looks.tsx");
+    expect(looks.trimStart().startsWith('"use client";')).toBe(true);
+    expect(looks).toContain("const nameOf = (look: Look) => (look.labelKey ? t(look.labelKey) : look.label);");
     const tile = read("components/settings/ReadingModePages.tsx");
     expect(tile.trimStart().startsWith('"use client";')).toBe(true);
     expect(tile).toContain("t(mode.labelKey)");

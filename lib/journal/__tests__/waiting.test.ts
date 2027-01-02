@@ -358,19 +358,24 @@ describe("the journal's own screen goes through the rule", () => {
   const client = read("components/journal/JournalClient.tsx");
 
   it("whatever it opens, what waits is kept first: the page opened no longer takes the draft's place unasked", () => {
+    const lay = client.slice(client.indexOf("const lay = useCallback"), client.indexOf("const begin = useCallback"));
+    expect(lay).toContain("const page = openKeeping(next);");
+    expect(lay).toContain("writeDraft(page);");
     const begin = client.slice(client.indexOf("const begin = useCallback"), client.indexOf("const write = () =>"));
-    expect(begin).toContain("const page = openKeeping(next);");
-    expect(begin).toContain("writeDraft(page);");
-    expect(begin).not.toContain("writeDraft(next)");
-    // Every way to open a page is begin's: an entry, a note, a question, a reading's pen, the empty journal's prompt.
-    expect(client.match(/\bbegin\(/g)!.length).toBeGreaterThanOrEqual(6);
+    expect(begin).toContain("lay(next);");
+    expect(client).not.toContain("writeDraft(next)");
+    // Every way to open a page is `lay`'s, or the writing page's own (below): a new one, a question, a reading, a
+    // gathering's page, a verse's note. A kept entry is a link to its page, which opens it through the same rule.
+    expect(client.match(/\bwriteDraft\(/g)).toHaveLength(1);
+    expect(client).toContain("const hrefOf = (item: JournalItem) => (item.record ? writeHrefFor(item.record.id) : WRITE_HREF);");
+    expect(client).toMatch(/const layNote = \(n: JournalEntry\) =>\s*lay\(\{/);
     expect(client).not.toMatch(/setDraft\((?!page\)|next\))/);
   });
 
   it("Done keeps by the same rules, and an empty page does not wait", () => {
     // Done and the way back are the writing page's (1.9, Fable round 3: components/journal/JournalWritePage.tsx).
     const page = read("components/journal/JournalWritePage.tsx");
-    const done = page.slice(page.indexOf("const done = () =>"), page.indexOf("const cover ="));
+    const done = page.slice(page.indexOf("const done = () =>"), page.indexOf("const remove = () =>"));
     expect(done).toContain("keepDone(draft);");
     expect(done).not.toMatch(/addRecord|updateRecord/);
     const back = page.slice(page.indexOf("const back = () =>"), page.indexOf("const done = () =>"));
@@ -384,7 +389,7 @@ describe("the journal's own screen goes through the rule", () => {
   });
 
   it("a page taken away takes its waiting changes with it, so Undo brings them back and nothing waits on a page that is gone", () => {
-    const remove = client.slice(client.indexOf("const remove = (item: JournalItem) =>"), client.indexOf("const dayOf"));
+    const remove = client.slice(client.indexOf("const remove = (item: JournalItem) =>"), client.indexOf("const line = useMemo"));
     expect(remove).toMatch(/if \(waiting\?\.editing && waiting\.editing === itemKey\) \{\s*keepWaiting\(waiting\);\s*clearDraft\(\);\s*setWaitingDraft\(false\);/);
     expect(remove.indexOf("keepWaiting(waiting)")).toBeLessThan(remove.indexOf("removeRecord(id)"));
   });
@@ -393,6 +398,16 @@ describe("the journal's own screen goes through the rule", () => {
     expect(client).toMatch(/const id = takeJournalPage\(\);\s*const asked = id \? readRecords\(\)\.find\(\(r\) => r\.id === id && !r\.deletedAt\) : undefined;[\s\S]*?if \(asked\) openRecord\(asked, true\);/);
     expect(client).toContain("(r: JournalRecord, over = false) => begin(");
     // And the writing page, asked for a kept page itself, opens it through the same rule.
-    expect(read("components/journal/JournalWritePage.tsx")).toContain("if (asked) return openKeeping({");
+    const page = read("components/journal/JournalWritePage.tsx");
+    expect(page).toContain("writeDraft(asked ? openKeeping(asked) : (readDraft() ?? BLANK));");
+    // Its first frame shows that same page, only looked at: nothing is kept or taken while it is drawn.
+    const look = page.slice(page.indexOf("function pageAsked("), page.indexOf("/** The same page, opened"));
+    expect(look).toContain("wouldOpen(asked)");
+    expect(look).toContain("askedJournalPage() ?? entry");
+    // The address is the router's: in the first frame of a page switched to, the window's is still the page being left,
+    // and a page opened from its row came up with nothing on it (found on the export, January 2, 2027).
+    expect(page).toContain('const [entry] = useState(() => search.get("entry"));');
+    expect(page.replace(/^\s*\/\/.*$/gm, "")).not.toContain("location.search");
+    expect(look).not.toMatch(/writeDraft|openKeeping|takeJournal|clearDraft/);
   });
 });

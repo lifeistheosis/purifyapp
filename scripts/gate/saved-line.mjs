@@ -121,19 +121,17 @@ for (const [w, h, lang, rec] of [[360, 780, "en"], [390, 844, "en"], [412, 915, 
   await page.waitForSelector('[data-chant-control="dock"]', { timeout: 30000 });
   await page.waitForTimeout(1200);
   if (rec) {
-    // The version's own play, behind the page's Versions door (role tab), as a reader reaches it.
-    await tap(page.locator('[role="tab"][aria-controls="chant-panel-versions"]').filter({ visible: true }).first());
+    // The version, from the list the chant's language opens, as a reader reaches it (2.2, N49).
+    await tap(page.locator("button.chant-language").first());
     await page.waitForTimeout(900);
-    const play = page.locator(`#chant-panel-versions button[aria-label$=": ${labelOf(rec)}"]`).first();
-    await play.scrollIntoViewIfNeeded({ timeout: 10000 }).catch(() => {});
-    await page.waitForTimeout(400);
-    const at = await play.boundingBox().catch(() => null);
-    if (!at) console.log(`--    ${w} ${lang}: no play for the ${rec} recording; the page's labels: ${(await page.evaluate(() => [...document.querySelectorAll("button[aria-label]")].map((x) => x.getAttribute("aria-label")).join(" | "))).slice(0, 600)}`);
-    await tap(play);
-    await page.waitForTimeout(1500);
-    console.log(`--    ${w} ${lang}: the ${rec} recording's play tapped at ${at ? Math.round(at.y) : "none"}; now: ${await play.getAttribute("aria-label").catch(() => "gone")}`);
+    const version = page.locator('[role="dialog"] .ui-row', { hasText: labelOf(rec) }).first();
+    const at = await version.boundingBox().catch(() => null);
+    if (!at) console.log(`--    ${w} ${lang}: no row for the ${rec} recording in the list of versions`);
+    await tap(version);
+    await page.waitForTimeout(900);
+    console.log(`--    ${w} ${lang}: the ${rec} recording chosen at ${at ? Math.round(at.y) : "none"}; the page is ${await page.locator('[data-chant-control="dock"]').getAttribute("aria-label").catch(() => "gone")}`);
   }
-  else await tap(page.locator('[data-chant-control="dock"] button[aria-label]').filter({ has: page.locator("svg") }).nth(1));
+  await tap(page.locator(".chant-begin").first());
   await page.waitForTimeout(1500);
   await go(page, "/prayers/", { timeout: 30000 });
   await page.waitForTimeout(1500);

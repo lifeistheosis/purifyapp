@@ -1,7 +1,5 @@
-{
-  "shots": [
-    { "say": "The Library as it opens: a book lies open at a saint's picture and its own words, and its pages turn under your finger", "open": "/reading/" },
-    { "say": "Short reads first, by how long you have. A cover is the picture alone: no line across it, the title whole under it", "open": "/reading/", "do": [["top", "^how long do you have"]], "old": { "do": [["down", 820]] } },
-    { "say": "How you feel: a Father answers on the card itself", "open": "/reading/", "do": [["top", "^how you feel"]] }
-  ]
-}
+{ "shots": [
+  {"say": "The Library as it opens: a book lies open at a saint's picture and its own words, and its pages turn under your finger. Under it: short reads first, then how you feel", "open": "/reading/"},
+  {"say": "The Abgar Documents from your picture: the book opens at its own page, and every chapter has a name. The picture is the cover alone, with no line across it", "open": "/saints/thaddeus-of-edessa/the-abgar-documents/"},
+  {"say": "About this book: the title stands once, and nothing is cut off with dots", "open": "/saints/thaddeus-of-edessa/the-abgar-documents/", "do": [["tap", "css:[data-about-book]"]]}
+] }

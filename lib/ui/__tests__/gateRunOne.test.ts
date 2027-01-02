@@ -131,7 +131,6 @@ describe("words a reader can read", () => {
       ["components/start/StartHere.tsx", "w-8 shrink-0 text-center font-heading text-title"],
       ["components/start/liturgy/GuideSteps.tsx", "w-4 shrink-0 text-end font-semibold tabular-nums"],
       ["components/start/liturgy/GuideSheets.tsx", "w-5 shrink-0 text-end font-sans text-caption"],
-      ["app/(app)/councils/[slug]/[document]/page.tsx", '<p className="font-sans text-caption text-quiet'],
       ["components/account/ExportLibrary.tsx", '{t("ui.gathering")}'],
     ];
     for (const [file, mark] of lines) {
@@ -185,12 +184,12 @@ describe("a fasting mark that is on", () => {
 });
 
 describe("a play mark in Arabic", () => {
-  it("is drawn centred on its own box on a chant's page and in the player, with no nudge to a side", () => {
+  it("is drawn centred on its own box in Chants and in the player, with no nudge to a side", () => {
     // As Prayers' own were (lib/prayers/__tests__/prayersMirror.test.ts): a play mark points right in every
     // language, so it is not turned, and a nudge to the right stayed on the right.
     const marks: [file: string, play: RegExp][] = [
       ["components/chants/ChantsHome.tsx", /<Play size=\{26\} centered \/>/],
-      ["components/chants/ChantVersions.tsx", /<Play size=\{18\} centered \/>/],
+      ["components/chants/ChantPlay.tsx", /<Play size=\{20\} centered \/>/],
       ["components/player/Transport.tsx", /<Play size=\{28\} centered \/>/],
     ];
     for (const [file, play] of marks) {

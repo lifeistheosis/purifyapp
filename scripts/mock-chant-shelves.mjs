@@ -171,7 +171,7 @@ async function scene(page, label, name) {
     const { browser, page } = await phone(TODAY);
     await go(page, "/chants/psalm-117/");
     await sleep(2500);
-    await page.locator('[data-chant-control="dock"] button[aria-label="Play"]').first().click();
+    await page.locator(".chant-begin").click();
     const moved = await until(async () => (await page.evaluate(() => location.pathname.replace(/\/$/, ""))) === "/chants/psalm-135", 12000);
     expect("a chant's page: Psalm 117 ends, its page moves on to Psalm 135", moved);
     await sleep(800);
@@ -190,7 +190,7 @@ async function scene(page, label, name) {
     const { browser, page } = await phone(TODAY);
     await go(page, "/chants/psalm-117/");
     await sleep(2500);
-    await page.locator('[data-chant-control="dock"] button[aria-label="Play"]').first().click();
+    await page.locator(".chant-begin").click();
     await sleep(600);
     await page.locator('[data-chant-control="dock"] button[aria-label="Loop"]').first().click();
     await sleep(5000);

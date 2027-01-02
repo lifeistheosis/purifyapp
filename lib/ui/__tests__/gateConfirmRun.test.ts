@@ -36,66 +36,13 @@ import { asWorn } from "@/lib/looks/__tests__/asWorn";
 const ROOT = process.cwd();
 const CSS = asWorn().replace(/\/\*[\s\S]*?\*\//g, "");
 
-type Rgb = [number, number, number];
-/** A palette's or a look's own token, as its block in globals.css writes it. */
-function token(selector: string, name: string): Rgb | null {
-  for (const m of CSS.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
-    if ((m[1].split(";").pop() ?? "").trim() !== selector) continue;
-    const hex = new RegExp(`--color-${name}\\s*:\\s*#([0-9a-f]{6})\\b`, "i").exec(m[2])?.[1];
-    if (hex) return [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16)) as Rgb;
-  }
-  return null;
-}
-const lin = (c: number) => {
-  const v = c / 255;
-  return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-};
-const lum = ([r, g, b]: Rgb) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-/** Words at `share` of the ink over a ground, as the pixel walk measures them. */
-function onGround(ink: Rgb, share: number, ground: Rgb): number {
-  const shown = ink.map((v, i) => v * share + ground[i] * (1 - share)) as Rgb;
-  const [a, b] = [lum(shown), lum(ground)].sort((p, q) => q - p);
-  return (a + 0.05) / (b + 0.05);
-}
-
-const LIGHT = 'html[data-reading-mode="parchment"]';
-/** Light and the eight looks worn over it, each with its own ink and ground where it sets them (Patmos came out on 2026-11-13). */
-const LIGHT_PALETTES: [string, string][] = [
-  ["Light", LIGHT],
-  ...["desert", "jordan", "blush", "rose", "lavender", "olive", "stone", "linen"].map((look): [string, string] => [look, `html[data-look="${look}"]`]),
-];
-
 describe("a chant's words switch (fail 9, Psalm 117)", () => {
-  it("draws the parts not chosen 4.5:1 or more on Light and on every light look", () => {
-    // The base share (55), and the share the light palettes give the parts not chosen, if any.
-    const base = Number(/\.words-view > button \{[^}]*color: color-mix\(in srgb, var\(--color-paper\) (\d+)%/.exec(CSS)?.[1]);
-    const lifted = /html\[data-reading-mode="parchment"\] \.words-view > button\[aria-checked="false"\] \{\s*color: color-mix\(in srgb, var\(--color-paper\) (\d+)%/.exec(CSS)?.[1];
-    expect(base).toBe(55);
-    const share = Number(lifted ?? base) / 100;
-    for (const [name, selector] of LIGHT_PALETTES) {
-      const paper = token(selector, "paper") ?? token(LIGHT, "paper");
-      const ground = token(selector, "night") ?? token(LIGHT, "night");
-      expect(paper && ground, name).toBeTruthy();
-      // The switch stands on the page's own ground: this sum read 3.40:1 on Light at 55, as the walk did (3.39).
-      expect(onGround(paper!, share, ground!), `${name}, at ${share * 100} percent`).toBeGreaterThanOrEqual(4.5);
-    }
-  });
-});
-
-describe("a chant's name on its icon (the hold of the chants, 2026-11-12)", () => {
-  it("lies on the house's close halo of the page's ground in the dark, under the soft shadow, at any width", () => {
-    // At 320 the Prayer Rope Anthem's name stood above the icon's melt and read 2.48:1 on Candlelight under the soft
-    // shadow alone (export b1eafa1af). On paper the name keeps its own halo of the paper.
-    const rule = /(?:^|\})\s*\[data-chant-control="name"\] \.doctrine-shadow \{([^}]*)\}/.exec(CSS)?.[1] ?? "";
-    const last = rule.split("text-shadow:").pop() ?? "";
-    for (const layer of ["0 0 1px color-mix(in srgb, var(--color-night) 95%", "0 0 3px color-mix(in srgb, var(--color-night) 90%", "0 0 6px color-mix(in srgb, var(--color-night) 80%", "0 2px 18px rgb(0 0 0 / 0.7)"]) {
-      expect(last, layer).toContain(layer);
-    }
-    expect(CSS).toMatch(/html\[data-reading-mode="parchment"\] \[data-chant-control="name"\] \.doctrine-shadow \{\s*text-shadow: 0 0 2px var\(--color-night\)/);
-    const page = fs.readFileSync(path.join(ROOT, "components/chants/ChantPage.tsx"), "utf8");
-    expect(page).toContain('data-chant-control="name"');
-    // In the app's sans since 2.1 (the chant player redrawn, his yes of 2026-12-12), on the same halo.
-    expect(page).toContain('className="doctrine-shadow text-title');
+  it("draws the parts not chosen in the design's quiet, which reads 4.5:1 or more on every look", () => {
+    // Until 2.2 they were a share of the ink, 55 of a hundred, which read 3.40:1 on Light. The quiet is measured on every
+    // look and every ground of the design by lib/looks/__tests__/looks.test.ts.
+    const css = fs.readFileSync(path.join(ROOT, "components/chants/words-view.css"), "utf8");
+    expect(css).toMatch(/\.words-view > button \{[^}]*color: var\(--quiet\);/);
+    expect(css).not.toContain("color-mix");
   });
 });
 

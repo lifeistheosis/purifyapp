@@ -584,7 +584,7 @@ for (const text of TEXTS) {
       if (r.steps.playingCheck !== "ok") fail("checkMock playing");
     }
     // Pause and Play from the dock's card.
-    const toggle = (await centreOf(page, box("[data-reader-dock] .reader-dock-card button.bg-paper"))) ?? (await centreOf(page, box("[data-reader-dock] .reader-dock-pill button.bg-paper")));
+    const toggle = (await centreOf(page, box("[data-reader-dock] .reader-dock-card button.bg-accent"))) ?? (await centreOf(page, box("[data-reader-dock] .reader-dock-pill button.bg-accent")));
     if (toggle) {
       await tapAt(cdp, toggle.x, toggle.y);
       await sleep(700);
@@ -618,7 +618,7 @@ for (const text of TEXTS) {
     await sleep(900);
     const atRestWidth = (await state(page)).dockWidth;
     // Read on, short of the part's very end: there, held a moment, the next part opens at its top, where the
-    // controls always show (components/saints/KeepReading.tsx, lib/ui/scrollAway.ts TOP_PX). After the turn a
+    // controls always show (components/reading/PartEnd.tsx, lib/ui/scrollAway.ts TOP_PX). After the turn a
     // council at 1032 stands on Canon I, a short canon whose room under the screen is about 700px, so a drag of
     // 700 reached its end in some runs and opened Canon II: the "intermittent" dock that did not draw in
     // (Updates 98m's runs; seen with --slow, Updates 98n). Every other text keeps its 700.

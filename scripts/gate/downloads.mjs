@@ -192,7 +192,7 @@ const askCard = (page, lang) => page.locator("[role=dialog]", { hasText: t(lang,
 async function downloadRussian(page, lang) {
   await tapAt(page, page.getByRole("button", { name: t(lang, "bible.moreActions") }).filter({ visible: true }).first());
   await page.waitForTimeout(800);
-  await tapAt(page, page.locator("[role=dialog] button", { hasText: t(lang, "bible.translationLabel") }).filter({ visible: true }).first());
+  await tapAt(page, page.locator("[role=dialog] [data-reader-tile='version']").filter({ visible: true }).first());
   await page.waitForTimeout(900);
   const prefix = t(lang, "bible.downloads.downloadAria", { name: RUSSIAN, size: "" }).replace(/[,،]\s*$/, "");
   await tapAt(page, page.locator(`[role=dialog] button[aria-label^="${prefix}"]`).filter({ visible: true }).first());
@@ -376,7 +376,7 @@ if (MODE === "walk") {
     await page.waitForTimeout(2000);
     await tapAt(page, page.getByRole("button", { name: t(lang, "bible.moreActions") }).filter({ visible: true }).first());
     await page.waitForTimeout(800);
-    await tapAt(page, page.locator("[role=dialog] button", { hasText: t(lang, "bible.translationLabel") }).filter({ visible: true }).first());
+    await tapAt(page, page.locator("[role=dialog] [data-reader-tile='version']").filter({ visible: true }).first());
     await page.waitForTimeout(900);
     const greek = page.locator('[role=dialog] button[aria-label^="' + t(lang, "bible.downloads.downloadAria", { name: "", size: "" }).split(",")[0].trim() + '"]').filter({ visible: true });
     if (await greek.count()) {

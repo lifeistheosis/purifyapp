@@ -245,17 +245,18 @@ describe("where each stop's element is marked", () => {
     expect(marked("section-info")).toContain("components/faq/SectionInfo.tsx");
     expect(marked("listen")).toContain("components/bible/ReadAloud.tsx");
     expect(marked("ways")).toContain("components/theology/TheologyLibrary.tsx");
-    expect(marked("agni-parthene")).toContain("components/chants/ChantRow.tsx");
+    expect(marked("agni-parthene")).toContain("components/chants/ChantsHome.tsx");
     expect(marked("season")).toContain("components/settings/ReadingModeGallery.tsx");
   });
 
-  it("is the four ways together, the chant's row in the list, and the season's shelf", () => {
+  it("is the four ways together, the chant's icon on the wall, and the season's shelf", () => {
     expect(read("components/theology/TheologyLibrary.tsx")).toContain('<ul data-theology-ways="rows" data-tour="ways"');
-    // A row that runs down the page, never a cover in a rail that can stand past the screen's side.
-    const chants = read("components/chants/ChantRow.tsx");
-    expect(chants).toContain('data-tour={row.slug === TOUR_CHANT ? "agni-parthene" : undefined}');
+    // An icon on the wall that runs down the page (2.2; until then a row of the list), never one in a rail that can stand
+    // past the screen's side.
+    const chants = read("components/chants/ChantsHome.tsx");
+    expect(chants).toMatch(/data-tour=\{[^}]*TOUR_CHANT \? "agni-parthene" : undefined\}/);
     expect(chants.match(/data-tour=/g)).toHaveLength(1);
-    expect(chants.indexOf("data-tour=")).toBeGreaterThan(chants.indexOf("export function ChantListItem"));
+    expect(read("components/chants/chants-home.css")).not.toMatch(/overflow-x: (?:auto|scroll)/);
     expect(read("components/settings/ReadingModeGallery.tsx")).toContain('data-season-shelf="" data-tour="season"');
   });
 

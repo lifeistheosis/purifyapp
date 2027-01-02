@@ -15,6 +15,7 @@
 // nothing.
 
 import { isNativeClient } from "@/lib/platform/native";
+import { toCache, toGallery } from "@/lib/share/toPhone";
 import { downloadFile } from "@/lib/ui/downloadFile";
 
 export type ShareOutcome = "shared" | "saved" | "dismissed" | "failed";
@@ -26,18 +27,6 @@ function wasDismissed(e: unknown): boolean {
   return name === "AbortError" || /cancel/i.test(message);
 }
 
-function toBase64(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(reader.error ?? new Error("could not read the picture"));
-    reader.onload = () => {
-      const url = String(reader.result ?? "");
-      resolve(url.slice(url.indexOf(",") + 1));
-    };
-    reader.readAsDataURL(blob);
-  });
-}
-
 const download = downloadFile;
 
 export async function shareImage(blob: Blob, fileName: string, text: string): Promise<ShareOutcome> {
@@ -47,21 +36,14 @@ export async function shareImage(blob: Blob, fileName: string, text: string): Pr
 /**
  * Any file, the same three ways (1.9: Export your library, whose downloads
  * the apps' WebView does not save; a file handed to the share sheet can be
- * kept in Files, sent, or saved to a drive).
+ * kept in Files, sent, or saved to a drive). Without words where `text` is
+ * empty: an app that is handed a video with a line of text may take the line.
  */
 export async function shareFile(blob: Blob, fileName: string, text: string, type: string): Promise<ShareOutcome> {
   if (isNativeClient()) {
     try {
-      const [{ Filesystem, Directory }, { Share }] = await Promise.all([
-        import("@capacitor/filesystem"),
-        import("@capacitor/share"),
-      ]);
-      const written = await Filesystem.writeFile({
-        path: fileName,
-        data: await toBase64(blob),
-        directory: Directory.Cache,
-      });
-      await Share.share({ files: [written.uri], text });
+      const [uri, { Share }] = await Promise.all([toCache(blob, fileName), import("@capacitor/share")]);
+      await Share.share({ files: [uri], ...(text ? { text } : {}) });
       return "shared";
     } catch (e) {
       if (wasDismissed(e)) return "dismissed";
@@ -72,7 +54,7 @@ export async function shareFile(blob: Blob, fileName: string, text: string, type
   try {
     const file = new File([blob], fileName, { type });
     if (typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], text });
+      await navigator.share({ files: [file], ...(text ? { text } : {}) });
       return "shared";
     }
   } catch (e) {
@@ -91,6 +73,17 @@ export async function shareFile(blob: Blob, fileName: string, text: string, type
  */
 export async function saveImage(blob: Blob, fileName: string, text: string): Promise<ShareOutcome> {
   if (isNativeClient()) return shareImage(blob, fileName, text);
+  return download(blob, fileName) ? "saved" : "failed";
+}
+
+/**
+ * Keep a video or a picture on this phone (N85): at once in the gallery where
+ * the phone lets an app put it there, otherwise by the share sheet, which has
+ * its own "Save". In a browser, a download.
+ */
+export async function saveFile(blob: Blob, fileName: string, type: string): Promise<ShareOutcome> {
+  if (await toGallery(blob, fileName, type)) return "saved";
+  if (isNativeClient()) return shareFile(blob, fileName, "", type);
   return download(blob, fileName) ? "saved" : "failed";
 }
 

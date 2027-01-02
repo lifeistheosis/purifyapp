@@ -23,6 +23,9 @@ export function readKept({ key, clean }: Keepsake): string | null {
   }
 }
 
+/** Whether 2026 Marble is theirs on this device: to whoever has it nothing is promised for it again. */
+export const hasMarble = (): boolean => KEEPSAKES.some((k) => k.look === MARBLE && readKept(k) !== null);
+
 /** Keep it on the device. A day kept is never moved. */
 export function keep(keepsake: Keepsake, day: string | null): void {
   const clean = keepsake.clean(day);

@@ -1,0 +1,69 @@
+/* A leaf of a book turns (N24; lib/reading/turnLeaf.ts puts data-leaf on the page for as long as it does). The two pictures of
+   the screen alone move, by transform and opacity: the leaf swings on its spine, which is where the reader's line begins,
+   and the page under it comes up out of the leaf's shade, in the time and on the curve of the Library's open book
+   (OpenBook.tsx, TURN_MS). Nothing bounces, and nothing turns twice. Under reduced motion no
+   step is pictured, so none of this stands. */
+:root[data-leaf]::view-transition-image-pair(root) {
+ background: #000;
+}
+:root[data-leaf]::view-transition-old(root),
+:root[data-leaf]::view-transition-new(root) {
+ --spine: 0%;
+ --over: -1;
+ height: 100%;
+ mix-blend-mode: normal;
+ transform-origin: var(--spine) 50%;
+ backface-visibility: hidden;
+ animation-duration: 520ms;
+ animation-timing-function: cubic-bezier(0.42, 0.08, 0.24, 1);
+ animation-fill-mode: both;
+}
+:root[dir="rtl"][data-leaf]::view-transition-old(root),
+:root[dir="rtl"][data-leaf]::view-transition-new(root) {
+ --spine: 100%;
+ --over: 1;
+}
+:root[data-leaf="on"]::view-transition-old(root) {
+ z-index: 1;
+ animation-name: leaf-away;
+}
+:root[data-leaf="on"]::view-transition-new(root) {
+ animation-name: leaf-lit;
+}
+:root[data-leaf="back"]::view-transition-old(root) {
+ animation-name: leaf-shaded;
+}
+:root[data-leaf="back"]::view-transition-new(root) {
+ z-index: 1;
+ animation-name: leaf-over;
+}
+@keyframes leaf-away {
+ to {
+  transform: perspective(1600px) rotateY(calc(var(--over) * 92deg));
+ }
+}
+@keyframes leaf-over {
+ from {
+  transform: perspective(1600px) rotateY(calc(var(--over) * 92deg));
+ }
+}
+@keyframes leaf-lit {
+ from {
+  opacity: 0.45;
+ }
+}
+@keyframes leaf-shaded {
+ to {
+  opacity: 0.45;
+ }
+}
+/* What floats over the page is no part of the leaf: each is pictured apart, for the turn alone. */
+:root[data-leaf] [data-plates] {
+ view-transition-name: book-plates;
+}
+:root[data-leaf] [data-work-pill] {
+ view-transition-name: book-pill;
+}
+:root[data-leaf] [data-work-progress] {
+ view-transition-name: book-line;
+}

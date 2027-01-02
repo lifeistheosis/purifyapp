@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { PLACES_KEY, keepBookPlace, parsePlaces, placesBefore, readBookPlaces, withPlace } from "../bookPlaces";
 import { SMALL_ICONS, bookIcon } from "../bookIcon";
+import { booksAt } from "../booksAt";
 import { BOOKS, getBook } from "../books";
 import { KATHISMATA } from "../kathismata";
 import { asReference, pickerHits } from "../pickerFind";
@@ -116,6 +117,29 @@ describe("the reader's place in each book", () => {
   it("is kept by the one writer of the last place, before it, so that whoever listens hears of both", () => {
     const bar = readFileSync(join(root, "components/bible/ReadingProgressBar.tsx"), "utf8");
     expect(bar).toMatch(/keepBookPlace\(place\);\s*writeLastRead\(place\);/);
+  });
+});
+
+describe("where the list of books stands", () => {
+  // Ten books of 44 px, each able to stand first under a group's name.
+  const tops = Array.from({ length: 10 }, (_, i) => i * 44);
+
+  it("is a whole book first, the picked one a third of the way down", () => {
+    expect(booksAt({ tops, least: 100, most: 400 })).toBe(132);
+    expect(booksAt({ tops, least: 132, most: 400 })).toBe(132);
+    expect(booksAt({ tops, least: -20, most: 400 })).toBe(0);
+  });
+
+  it("is a whole book first at the list's foot too, where half a name stood under the group's (Hebrews)", () => {
+    expect(booksAt({ tops, least: 300, most: 270 })).toBe(264);
+    expect(booksAt({ tops, least: 300, most: 0 })).toBe(0);
+    expect(booksAt({ tops: [], least: 300, most: 270 })).toBe(0);
+  });
+
+  it("brings a picked book out from under its group's name by that name's own height", () => {
+    const list = readFileSync(join(root, "components/bible/picker/BookList.tsx"), "utf8");
+    expect(list).toContain("tops: [...box.querySelectorAll<HTMLElement>(\"[data-book]\")].map((b) => b.offsetTop - over(b)),");
+    expect(list).toMatch(/row\.style\.scrollMarginBlockStart = `\$\{over\(row\)\}px`;\s*row\.scrollIntoView\(/);
   });
 });
 

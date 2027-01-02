@@ -1,0 +1,7 @@
+{
+  "shots": [
+    { "say": "A chant's own page as it opens: its icon whole, its name under it, one Play", "open": "/chants/prayer-rope-anthem/" },
+    { "say": "Play pressed: the words fill the page and light as they are sung, the icon stands in the corner", "open": "/chants/prayer-rope-anthem/", "do": [["tap", "^play"], ["wait", 15000]] },
+    { "say": "New: the page folds to the singing, in one movement. The icon goes to the corner, the words come up into its room, and Play opens into the player", "open": "/chants/prayer-rope-anthem/", "do": [["touch", "^play"]], "film": [20, 140, 260, 700], "slow": 12, "old": null }
+  ]
+}

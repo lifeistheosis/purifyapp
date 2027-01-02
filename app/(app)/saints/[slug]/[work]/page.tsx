@@ -10,21 +10,24 @@ import { MobileWorkProgressBar } from "@/components/saints/MobileWorkProgressBar
 import { MobileWorkActions } from "@/components/saints/MobileWorkActions";
 import { ReaderPrefsProvider, ReadingModeController } from "@/components/reader/ReaderPrefs";
 import { StillInEnglish } from "@/components/i18n/StillInEnglish";
-import { OpeningCover } from "@/components/reading/OpeningCover";
+import { BookFront } from "@/components/reading/BookFront";
 import { RecordRead } from "@/components/reading/RecordRead";
 import { KeepDay } from "@/components/streak/KeepDay";
 import { bookPage, workPreviewPicture } from "@/lib/reading/cards";
+import { chaptersIn, firstLines, linesOf } from "@/lib/reading/chapterLines";
 import { workHref } from "@/lib/reading/workHref";
 import { linkPreview } from "@/lib/seo/preview";
 import { MovedPlace } from "@/components/saints/MovedPlace";
+import { divisionsOf } from "@/lib/saints/divisions";
+import { partsOf } from "@/lib/saints/parts";
 import { movesOutOf } from "@/lib/saints/workMoves";
 
 type Params = Promise<{ slug: string; work: string }>;
 
-/** A citation's author: the cover's, when the work is by him; none for one about him or no one's. */
-function authorOfBook(book: ReturnType<typeof bookPage>): string | null | undefined {
-  if (!book) return undefined;
-  return book.header.card.byline === "by" ? book.header.card.author : null;
+/** A citation's author: the book's, when it is by him; none for one about him or no one's. */
+function authorOfBook(about: ReturnType<typeof bookPage>): string | null | undefined {
+  if (!about) return undefined;
+  return about.book.byline === "by" ? about.book.author : null;
 }
 
 export function generateStaticParams() {
@@ -71,11 +74,15 @@ export default async function WritingPage({ params }: { params: Params }) {
   // saint wrote. See lib/seo/jsonld.ts.
   const jsonLd = writingJsonLd(found.saint, content);
 
-  // The book's page (1.7, the reading room): its cover and facts, and more
-  // like it. Built here from the room's own cards, and since 1.8's round 6
-  // (r3-29 A) shown as About this book over the chapter.
-  const book = bookPage(found.saint, found.work.slug, IS_STATIC_EXPORT);
-  const about = book ? { header: book.header, key: book.key, like: book.like } : null;
+  // Its chapters by name, of which its own page lists the first (N24). The rest are named again from the text, once the
+  // contents are asked for.
+  const divisions = divisionsOf(`${slug}/${work}`, content);
+  const { heads, contents } = partsOf(content.sections, divisions, content.title);
+  const chapters = linesOf(content.sections, heads, contents, divisions);
+
+  // The book, for its own page and for About this book, and the books like it, built here from the Library's own cards.
+  const page = bookPage(found.saint, found.work.slug, IS_STATIC_EXPORT);
+  const about = page ? { ...page, book: { ...page.book, total: chaptersIn(chapters, content.sections.length) } } : null;
 
   return (
     <ReaderPrefsProvider>
@@ -118,21 +125,11 @@ export default async function WritingPage({ params }: { params: Params }) {
       {/* The page starts under the plates (globals.css, .under-plates). */}
       <section className="bg-page px-5 md:px-8 under-plates md:pt-16">
         <div className="mx-auto max-w-[1100px] w-full">
-          {/* The book opens on its cover (1.9): over the head of the chapter
-              it opens on, where the cover tapped in the reading room
-              travels to. Written here, outside the reader, so the apps have
-              it on the page before the text has come
-              (components/reading/OpeningCover.tsx). First on the page, over
-              the line that says a work is not yet in the reader's language,
-              so it stands in the same place in every language. */}
-          {book ? (
-            <OpeningCover
-              owner={found.saint.slug}
-              slug={content.slug}
-              first={content.sections[0]?.n ?? 1}
-              card={{ key: book.header.card.key, title: book.header.card.title, author: book.header.card.author, cover: book.header.card.cover }}
-            />
-          ) : null}
+          {/* The book's own page, where it is opened at its beginning: its title page, what it is, its first chapters. Opened
+              at a place in it, its cover, small, over the chapter. Written here, outside the reader, so the apps have it
+              before the text has come (components/reading/BookFront.tsx). First on the page, over the line that says a work
+              is not yet in the reader's language, so it stands in the same place in every language. */}
+          {about ? <BookFront owner={found.saint.slug} slug={content.slug} book={about.book} lines={firstLines(chapters)} /> : null}
           {/* For a reader in another language, one quiet line that the work
               is English, said on the device, in the apps too. */}
           <StillInEnglish kind="work" className="my-6" />
@@ -144,13 +141,10 @@ export default async function WritingPage({ params }: { params: Params }) {
               author, who is not always the saint whose page it is on, and
               names none for a work no one signed (the Martyrdom of
               Polycarp is the Church of Smyrna's letter about him). */}
-          {/* The book's page (its cover, what it is, Start reading or
-              Continue, More like this) is About this book now, a sheet over
-              the chapter, opened from the contents and from ••• (r3-29 A). */}
           {IS_STATIC_EXPORT ? (
-            <LazyWritingReader saint={found.saint} work={work} author={authorOfBook(book)} about={about} />
+            <LazyWritingReader saint={found.saint} work={work} author={authorOfBook(about)} about={about} />
           ) : (
-            <WritingReader saint={found.saint} content={content} author={authorOfBook(book)} about={about} />
+            <WritingReader saint={found.saint} content={content} author={authorOfBook(about)} about={about} />
           )}
         </div>
       </section>

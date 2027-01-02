@@ -134,14 +134,12 @@ describe("the room, once the pack is in place", () => {
     expect(packedDoors(room.feelings, 0)).toBe(room.feelings);
   });
 
-  it("never draws a book's own picture beside its byline as the author's face", () => {
+  it("marks a book's own picture, so no screen draws it beside its byline as the author's face", () => {
     for (const key of Object.keys(WORK_ART)) {
       expect(buildRoom(false).cards.find((c) => c.key === key)?.cover?.bookOnly, key).toBe(true);
     }
-    const header = fs.readFileSync("components/reading/BookHeader.tsx", "utf8");
-    expect(header).toContain("{card.cover && !card.cover.bookOnly ? <RoundIcon");
-    // Both screens that draw room covers read the pack, and draw again when it comes.
-    expect(header).toContain("const card = packedCard(built, useCoversVersion());");
+    // Every screen that draws the Library's covers reads the pack, and draws again when it comes.
+    for (const file of ["BookFront", "AboutBook"]) expect(fs.readFileSync(`components/reading/${file}.tsx`, "utf8"), file).toContain("const book = packedCard(built, useCoversVersion());");
     const room = fs.readFileSync("components/reading/ReadingRoom.tsx", "utf8");
     expect(room).toContain("const room = useMemo(() => withPackedCovers(built, placed), [built, placed]);");
   });

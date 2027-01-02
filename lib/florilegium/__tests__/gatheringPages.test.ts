@@ -89,12 +89,12 @@ describe("the journal knows a gathering's notebook (build 93 note 19)", () => {
     expect(feed).toContain('{gatheringOf(n, gatherings) ? <Flower size={14} className="shrink-0" /> : <ClosedBook size={14} className="shrink-0" />}');
     expect(feed).toContain('data-journal-notebook={gatheringOf(n, gatherings) ? "gathering" : "notebook"}');
     expect(feed).toContain("const gathering = gatheringOf(notebook, gatherings);");
-    const line = feed.slice(feed.indexOf("{gathering ? ("), feed.indexOf("{items.length > SEARCH_ABOVE ? ("));
+    const line = feed.slice(feed.indexOf("{gathering && !searching ? ("), feed.indexOf("</Link>"));
     expect(line).toContain("href={gatheringHref(gathering.id)}");
     expect(line).toContain('tn("study.florilegium.lineCount", gathering.lines)');
-    expect(line).toMatch(/min-h-11/);
+    expect(line).toContain("ui-card ui-row");
     // A way to a place: it points on, with the icon, on the reading side in every language.
-    expect(line).toContain('<ChevronRight size={14} aria-hidden className="ms-auto shrink-0 rtl:-scale-x-100" />');
+    expect(line).toContain('<ChevronRight size={16} className="rtl:-scale-x-100" />');
     expect(line).not.toMatch(/→|›/);
     // Existing words only: nothing is said here that the app did not already say.
     expect(line.match(/\bt\(|tn\(/g)).toEqual(["tn("]);
@@ -110,7 +110,7 @@ describe("the journal knows a gathering's notebook (build 93 note 19)", () => {
   it("the journal hands it the reader's gatherings, and a computer's side column wears the flower too", () => {
     expect(client).toContain("const gatherings = useMemo(() => florilegia.map((f) => ({ id: f.id, name: f.title, lines: f.items.length })), [florilegia]);");
     expect(client).toContain("gatherings={gatherings}");
-    expect(client.slice(client.indexOf("function NotebookRail"))).toContain("{gatheringOf(n, gatherings) ? <Flower size={16} className=\"shrink-0\" /> : <ClosedBook size={16} className=\"shrink-0\" />}");
+    expect(client.slice(client.indexOf("function NotebookRail"))).toContain("{gatheringOf(n, gatherings) ? <Flower size={20} /> : <ClosedBook size={20} />}");
   });
 });
 

@@ -18,6 +18,25 @@ why, what is still missing, and ends with his words line by line.
 | A cover is its picture alone, four by five, and the title stands under it, whole | The thin line he photographed was the seam of the two shades that held the title on the picture. No title on it, no shade, no line | `components/covers/BookPicture.tsx` |
 | The search finds rows: the picture, the whole title, who wrote it, how long | The titles were fitted into covers three across | `ReadingSearch.tsx` |
 
+## Page 2: a book's own page (`/saints/<who>/<book>/`, `/councils/<council>/<document>/`) and a feeling's
+
+| What | Why | Where |
+|---|---|---|
+| A book opens at its title page, and lies open there: the picture on one page; on the other its name, who wrote it, how long, how many chapters | His "cleaner UI", and the front page's own motion carried on: the book that was tapped is the book that opens | `components/reading/BookFront.tsx`, `front.module.css` |
+| Every chapter has a name | His photo of The Abgar Documents: twenty bare numbers. The edition's own title; where it prints none, the chapter's own first words, whole, in the letters of what is read. Nothing is written by us | `lib/reading/chapterLines.ts`, `incipit.ts` |
+| The chapters inside a long part are listed too | On the Incarnation is one part of two and a half hours, and its fifty-seven chapters were in no contents at all | the same |
+| "Canon I" says under it how it begins | Most of the councils' canons, and the prophets' chapters, have a number for a title and nothing more | the same |
+| The contents rises over the page, by name, and a long book is searched: a word, or a number ("88" finds Canon LXXXVIII) | One place to choose from, the same on the page and in the sheet | `components/saints/WorkContents.tsx`, `ChapterRows.tsx` |
+| The leaf turns from one chapter to the next, and back | The motion of the thing itself: two flat pictures turned about the edge, `transform` and `opacity` alone. With motion off the next chapter is there at once | `lib/reading/turnLeaf.ts`, `turn.css` |
+| At the head of a chapter: the book's name small, "Chapter 5" large. The edition's own "5." is left off the page, and the line that says where it is printed goes to About this book and with every copy | His yes of December 26 (`../../reading-room/README.md`) | `components/saints/WorkHead.tsx`, `MarkedText.tsx`, `lib/reading/citedAs.ts` |
+| A chapter's end: the cross, "Chapter read", and the next chapter by name | It was a name over most of an empty screen | `PartEnd.tsx` |
+| A book's end: the cross, the book's name, "You have read this to the end.", then more like it, and where its words are from | His yes of December 26 | `PartEnd.tsx`, `MoreLikeThis.tsx` |
+| About this book says the title once, with what the book is, whole | His photo: the title stood on the cover and again under it, and the description ended in dots | `AboutBook.tsx` |
+| Nothing counts as begun until the first words are read, and a book that was begun opens where it was left | A look at a title page is not a book on the reader's desk | `components/saints/useWorkPlace.ts` |
+| A feeling's page is the same open book, then its passages, each on a card of its own, and the other feelings with their pictures | One shape for what is opened from the Library | `CollectionView.tsx`, `Passage.tsx` |
+
+The pictures are the books' own. On a tablet and a computer the title page stands beside its contents.
+
 Reading is the Library in every language, wherever this section is named (N87). Its address stays `/reading/`, so every old
 link opens as it did.
 

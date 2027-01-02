@@ -118,6 +118,15 @@ export async function asReader(ctx, now, o = {}) {
     // A scene of the saints' stories is in the drawing's tree, and not yet on the website.
     const scene = key.startsWith("/covers/scenes/") && path.join(TREE, "public", path.normalize(key));
     if (scene && fs.existsSync(scene)) return route.fulfill({ status: 200, headers: cors(q), contentType: key.endsWith(".avif") ? "image/avif" : "image/jpeg", body: fs.readFileSync(scene) });
+    // A chant's recording, its timings and the list of what may play: the website streams the tree's own files.
+    const sung = key === "/audio/chants/live.json" ? "data/chants-live.json" : key.startsWith("/chant-timing/") ? `public/audio/chants${path.normalize(key.slice(13))}` : key.startsWith("/audio/chants/") ? `public${path.normalize(key)}` : null;
+    if (sung && fs.existsSync(path.join(TREE, sung))) {
+      const body = fs.readFileSync(path.join(TREE, sung)), ask = /^bytes=(\d+)-(\d*)$/.exec(q.headers().range ?? "");
+      const headers = { ...cors(q), "cross-origin-resource-policy": "cross-origin", "accept-ranges": "bytes" }, contentType = sung.endsWith(".mp3") ? "audio/mpeg" : "application/json";
+      if (!ask) return route.fulfill({ status: 200, headers, contentType, body });
+      const to = Math.min(ask[2] ? Number(ask[2]) : body.length - 1, body.length - 1);
+      return route.fulfill({ status: 206, headers: { ...headers, "content-range": `bytes ${ask[1]}-${to}/${body.length}` }, contentType, body: body.subarray(Number(ask[1]), to + 1) });
+    }
     // A reader's own rows, or other readers' words, are never read from the live site.
     if (/^\/api\/(?!liturgical|today|feast|calendar|readings|saint|shop\/catalog|bible|search|daily|church)/.test(u.pathname)) return json(route, {}, 404);
     return mainWeb(route);

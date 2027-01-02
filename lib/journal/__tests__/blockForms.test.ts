@@ -22,13 +22,12 @@ import { describe, expect, it } from "vitest";
  * is the page itself. The raised two are not alike: each has its own form.
  * None stands beside a rule.
  *
- *   Scripture          a raised card: the Book and its place as a heading,
- *                      in the reading face, that opens the passage at the
- *                      verse; then the words
+ *   Scripture          a raised card: the Book and its place as a heading
+ *                      that opens the passage at the verse; then the words
  *   a Father's words   a raised card: the words, then at their foot the
  *                      Quill and the source as the way back, as an epigraph
  *                      names its author
- *   a quote of one's   on the page itself: the words in italic, then the
+ *   a quote of one's   on the page itself, set in: the words, then the
  *   own                speech mark and who said it, typed by the writer; no
  *                      link, never the Quill
  *
@@ -59,9 +58,11 @@ describe("what is brought in is raised, what is typed is the page, and none stan
   });
 
   it("the words of all three are in the size the app reads at", () => {
-    expect(verseWords).toContain('"font-serif text-body leading-[1.7] text-paper/90"');
-    expect(father).toContain('"whitespace-pre-line pe-8 font-serif text-body leading-[1.7] text-paper/90"');
-    expect(own).toMatch(/font-serif text-body italic leading-\[1\.7\] text-paper /);
+    expect(verseWords).toContain('"font-serif text-body leading-[1.7] text-ink"');
+    expect(father).toContain('"whitespace-pre-line pe-8 font-serif text-body leading-[1.7] text-ink"');
+    expect(own).toMatch(/font-serif text-body leading-\[1\.7\] text-ink /);
+    // Upright, all of them: nothing in the app is set in italics (the design's letters).
+    for (const src of [verse, verseWords, father, own]) expect(src).not.toMatch(/\bitalic\b/);
   });
 
   it("the writer's own words stand at the margin, and a quote of one's own is set in from them", () => {
@@ -79,24 +80,24 @@ describe("each wears the mark of what it is: its tool's own glyph (build 93 note
 
   it("Scripture wears the Book, as the Verse tool does", () => {
     expect(toolbar).toMatch(/<Tool icon=\{<Book size=\{18\} \/>\} label=\{t\("journal\.page\.addVerse"\)\}/);
-    expect(verse).toContain('<Book size={16} aria-hidden className="shrink-0 text-paper/70" />');
+    expect(verse).toContain('<Book size={18} aria-hidden className="shrink-0 text-quiet" />');
     expect(verse).not.toMatch(/<Quill|<ChatBubble/);
   });
 
   it("a Father's words wear the Quill", () => {
-    expect(father).toContain('<Quill size={15} aria-hidden className="shrink-0 text-paper/70" />');
+    expect(father).toContain('<Quill size={15} aria-hidden className="shrink-0 text-quiet" />');
     expect(father).not.toMatch(/<Book |<ChatBubble/);
   });
 
   it("a quote of one's own wears the speech mark, as the Quote tool does, and never the Quill", () => {
     expect(toolbar).toMatch(/icon=\{<ChatBubble size=\{18\} \/>\}\s+label=\{t\("journal\.page\.addQuote"\)\}/);
-    expect(own).toContain('<ChatBubble size={15} aria-hidden className="shrink-0 text-paper/55" />');
+    expect(own).toContain('<ChatBubble size={15} aria-hidden className="shrink-0 text-quiet" />');
     expect(own).not.toMatch(/<Quill|<Book |<Link/);
   });
 
   it("the two raised forms are not alike: Scripture's place is a heading, a Father's source a small line", () => {
-    expect(verse).toMatch(/data-page-verse-place="" className="[^"]*\bfont-heading text-body font-semibold\b/);
-    expect(father).toMatch(/data-page-library-source="" className="[^"]*\bfont-sans text-caption font-semibold\b/);
+    expect(verse).toMatch(/data-page-verse-place="" className="[^"]*\bfont-sans text-body font-semibold\b/);
+    expect(father).toMatch(/data-page-library-source="" className="[^"]*\bfont-sans text-ui font-semibold\b/);
   });
 });
 
@@ -113,7 +114,7 @@ describe("Scripture: its place is its heading", () => {
 
   it("asked for again its edge is lit for a moment, and nothing on the page moves for it", () => {
     // An outline takes no room: the card is the same size lit and unlit.
-    expect(verse).toContain('noticed ? "outline-paper/60" : "outline-transparent"');
+    expect(verse).toContain('noticed ? "outline-quiet" : "outline-transparent"');
     expect(verse).toContain("outline outline-1 -outline-offset-1 motion-safe:transition-[outline-color]");
   });
 
@@ -165,7 +166,7 @@ describe("the tools' names are read whole", () => {
 });
 
 describe("a quote of one's own: the writer's, in the writer's words", () => {
-  it("the words in italic, then who said it, both typed by the writer", () => {
+  it("the words, then who said it, both typed by the writer", () => {
     expect(own.indexOf("<textarea")).toBeLessThan(own.indexOf("<input"));
     expect(own).toContain('placeholder={t("journal.page.quotePlaceholder")}');
     expect(own).toContain('placeholder={t("journal.page.quoteBy")}');

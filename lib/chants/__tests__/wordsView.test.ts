@@ -77,22 +77,23 @@ describe("the words, drawn as the reader chose", () => {
 });
 
 describe("the switch on the words", () => {
-  const css = fs.readFileSync("app/globals.css", "utf8");
+  const css = fs.readFileSync("components/chants/words-view.css", "utf8");
 
   it("offers the words as the version names them, the transliteration, and both, one chosen", () => {
     const html = inEnglish(createElement(WordsViewSwitch, { variant: { label: "العربية", language: "ar" }, view: "both" }));
     expect(html).toContain('role="radiogroup" aria-label="Words"');
     expect(html.match(/role="radio"/g)).toHaveLength(3);
-    expect(html).toMatch(/aria-checked="false"[^>]*lang="ar"[^>]*><span dir="auto" class="block truncate">العربية<\/span>/);
+    expect(html).toMatch(/aria-checked="false"[^>]*lang="ar"[^>]*><span dir="auto">العربية<\/span>/);
     expect(html).toContain(">Transliteration</span>");
-    expect(html).toMatch(/aria-checked="true" tabindex="0"[^>]*><span dir="auto" class="block truncate">Both<\/span>/);
+    expect(html).toMatch(/aria-checked="true" tabindex="0"[^>]*><span dir="auto">Both<\/span>/);
+    // No word of it is ever cut with dots (the design's own rule): a line too long for the screen wraps.
+    expect(html).not.toContain("truncate");
   });
 
-  it("stands on the words of every version of a chant that has one, greyed where a version has nothing to switch (r3-18, note 61)", () => {
-    // Choosing Ελληνικά used to bring a button beside Share and drop the
-    // page 9px. The switch is the chant's, not the version's: drawn for each
-    // of its versions in the same place, its other two parts greyed for a
-    // version sung with no sound written out, never taken away.
+  it("stands on the words of every version that has its sound written out, and on no other (2.2)", () => {
+    // Until 2.2 it stood on every version of a chant with one such version, two of its three parts greyed where there was
+    // nothing to switch (r3-18, note 61): a row of words that do nothing, on most of the versions. It comes and goes with the
+    // version now, which the reader chooses from a list, and the page moves to it as one.
     const rows = chantIndex();
     for (const chant of allChants()) {
       // A hidden chant (one whose recording is not up yet) has no row in the index and draws nothing.
@@ -101,39 +102,34 @@ describe("the switch on the words", () => {
         expect(chant.status, chant.slug).toBe("hidden");
         continue;
       }
-      const switchable = chant.variants.some((v) => v.lines.some((l) => l.translit));
       for (const variant of chant.variants) {
         const at = `${chant.slug}/${variant.id}`;
         const indexVariant = row.variants.find((v) => v.id === variant.id)!;
-        const html = inEnglish(createElement(ChantWords, { variant, indexVariant, switchable, className: "min-h-0 flex-1" }));
-        expect(html.includes('role="radiogroup"'), at).toBe(switchable);
-        // The words fill the box below it, whatever the version.
-        expect(html.startsWith('<div class="flex flex-col min-h-0 flex-1">'), at).toBe(true);
-        expect(html, at).toMatch(/<div class="relative min-h-0 flex-1"><div data-sung-look="page"(?: data-sung-text="long")? class="[^"]*absolute -inset-x-5 inset-y-0/);
-        if (!switchable) continue;
+        const html = inEnglish(createElement(ChantWords, { variant, indexVariant }));
         const has = variant.lines.some((l) => l.translit);
+        expect(html.includes('role="radiogroup"'), at).toBe(has);
+        expect(html, at).toMatch(/<div class="chant-lines"><div data-sung-look="page"/);
+        if (!has) continue;
         const radios = [...html.matchAll(/<button type="button" role="radio"[^>]*>/g)].map((m) => m[0]);
         expect(radios, at).toHaveLength(3);
-        // Its own words, chosen; the sound and both greyed when it has none.
+        // Its own words, chosen, and not one part that does nothing.
         expect(radios[0], at).toContain('aria-checked="true"');
-        expect(radios[0], at).not.toContain("disabled");
-        for (const part of radios.slice(1)) expect(part.includes('disabled=""'), at).toBe(!has);
+        for (const part of radios) expect(part, at).not.toContain("disabled");
       }
     }
   });
 
-  it("is an underlined strip, lit white, with an escape for the motion setting", () => {
+  it("is an underlined strip, the chosen word in ink with the accent under it, with an escape for the motion setting", () => {
+    expect(css).toMatch(/\.words-view > button\[aria-checked="true"\] \{\s*color: var\(--ink\);/);
     expect(css).toMatch(/\.words-view > button\[aria-checked="true"\]::before \{\s*opacity: 1;/);
-    // Greyed by its own light, on every palette.
-    expect(css).toMatch(/\.words-view > button:disabled \{\s*opacity: 0\.44;\s*\}/);
-    // The line under the chosen part is ::before: .hit-44's touch box is ::after.
-    expect(css).toMatch(/\.words-view > button::before \{[^}]*bottom: 4px;[^}]*height: 2px;/);
+    expect(css).toMatch(/\.words-view > button::before \{[^}]*height: 2px;[^}]*background: var\(--accent\);/);
+    // A finger's 44px, and no share of a colour: the design's quiet reads on every look.
+    expect(css).toMatch(/\.words-view > button \{[^}]*min-height: 44px;[^}]*color: var\(--quiet\);/);
+    expect(css).not.toMatch(/color-mix|opacity: 0\.\d/);
     expect(css).toContain(':where([data-motion="reduce"]) .words-view > button,');
-    expect(css).toContain('html[data-reading-mode="parchment"] .words-view');
-    // Before the prayer reader's rules, never at the end of the file.
-    const track = css.indexOf(".words-view {");
-    expect(track).toBeGreaterThan(0);
-    expect(track).toBeLessThan(css.indexOf("/* The prayer reader (1.7)"));
+    // It wraps where it is too long, and stands in this file alone.
+    expect(css).toMatch(/\.words-view \{[^}]*flex-wrap: wrap;/);
+    expect(fs.readFileSync("app/globals.css", "utf8")).not.toContain(".words-view");
   });
 });
 

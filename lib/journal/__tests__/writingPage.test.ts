@@ -35,9 +35,12 @@ describe("a page, not a sheet", () => {
     expect(shell).not.toMatch(/cookies\(|force-dynamic|searchParams/);
     expect(WRITE_HREF).toBe("/journal/write");
     expect(writeHrefFor("a b")).toBe("/journal/write?entry=a%20b");
-    // The page being written is the kept draft, read after the first paint.
-    expect(page).toContain("return readDraft() ?? BLANK;");
-    expect(page).toContain("new URLSearchParams(window.location.search).get(\"entry\")");
+    // The page being written is the kept draft, looked at in the page's first frame on the device, so it arrives whole.
+    expect(page).toContain("(readDraft() ?? BLANK)");
+    expect(page).toContain("const [first] = useState(() => lookAt(entry));");
+    // By the router's address, never the window's: that one is still the page being left in the first frame.
+    expect(page).toContain("const search = useSearchParams();");
+    expect(page).toContain("useEffect(() => openPage(entry), [entry]);");
   });
 
   it("every way the journal opened the sheet goes to the page, and the sheet is not mounted there", () => {
@@ -70,9 +73,11 @@ describe("the head: the way back, the day, one Done", () => {
     expect(sheet).toContain('aria-label={t("common.close")}');
   });
 
-  it("says the day as the small line", () => {
+  it("says the day as the small line: today's for a new page, and the day it was written for a kept one", () => {
     expect(head).toContain('{ weekday: "long", month: "long", day: "numeric" }');
-    expect(head).toContain("font-sans text-caption font-semibold text-paper/55");
+    expect(head).toMatch(/className="ui-caption [^"]*font-semibold"/);
+    expect(head).toContain("const of = written ? new Date(written) : now;");
+    expect(page).toContain("<Head onBack={back} onDone={done} doneDisabled={empty && !draft.editing} written={written} />");
   });
 
   it("has ONE Done, the only filled button of the page and its sheet", () => {
@@ -90,19 +95,30 @@ describe("one calm surface", () => {
     expect(writing).not.toMatch(/ui-card|ui-group|rounded-\[\d+px\] border|ring-2|focus:ring/);
   });
 
-  it("the cover is a band at the head of the page that scrolls with it, its credit one small line", () => {
-    const band = page.slice(page.indexOf('data-page-cover=""'), page.indexOf("{shareable ?"));
-    expect(band).toContain("-mx-5");
-    expect(band).toMatch(/<figcaption[\s\S]*?className="truncate /);
-    expect(band).not.toMatch(/\b(sticky|fixed)\b/);
-    // The page draws it, so the blocks do not draw it a second time.
-    expect(read("components/journal/PageBlocks.tsx")).toContain("{cover && !onPage ? (");
+  it("the cover is drawn once, by the page's own head, beside the title (build95.test.ts)", () => {
+    expect(page).not.toMatch(/data-page-cover|coverById/);
+    expect(read("components/journal/PageBlocks.tsx").match(/<PageCover /g)).toHaveLength(1);
   });
 
-  it("a library quote lies on the page in italics, cited, marked, with Open, and is never a field", () => {
+  it("what the page is about stands over the kinds, and is let go of with one tap until the page is kept", () => {
+    const writing = page.slice(page.indexOf("function Writing("));
+    expect(writing.indexOf("<AboutCard")).toBeLessThan(writing.indexOf('data-journal-kinds=""'));
+    expect(writing).toContain("onRemove={draft.editing ? undefined : letGo}");
+  });
+
+  it("what there is to write about stands only on a page with nothing on it, and goes with the first letter", () => {
+    const writing = page.slice(page.indexOf("function Writing("));
+    expect(writing).toContain("useStanding(!isNote && !draft.editing && !hasSubject && empty && !editor.page.notebook && !editor.page.cover)");
+    expect(writing).toContain("short={standing !== \"gone\"}");
+    // It goes softly, and takes no tap while it goes.
+    expect(writing).toContain('standing === "going" && "pointer-events-none opacity-0"');
+  });
+
+  it("a library quote lies on the page, cited, marked, with Open, and is never a field", () => {
     const blocks = read("components/journal/PageBlocks.tsx");
     const quote = code(blocks.slice(blocks.indexOf("function PageLibraryQuote(")));
-    expect(quote).toContain("font-serif text-body italic");
+    expect(quote).toContain("font-serif text-body leading-[1.7]");
+    expect(quote).not.toMatch(/\bitalic\b/);
     expect(quote).toContain("{block.cite}");
     expect(quote).toContain('{t("journal.page.fromLibrary")}');
     expect(quote).toContain('{t("journal.composer.open")}');
@@ -138,10 +154,14 @@ describe("one quiet control, one sheet", () => {
     expect(page).not.toMatch(/useKeyboardUp|useVisibleFrame/);
   });
 
-  it("the sheet is the app's own, its rows in one tray and the page's settings in a second", () => {
+  it("the sheet is the app's own: its rows in one tray, the page's settings in a second, and a kept page's removal by itself", () => {
     expect(sheet).toContain("<Sheet open={open} onClose={onClose}");
     const menu = sheet.slice(sheet.indexOf('{view === "menu" ?'), sheet.indexOf('{view === "verse" ?'));
-    expect(menu.match(/<ul /g)).toHaveLength(2);
+    expect(menu.match(/<ul /g)).toHaveLength(3);
+    // Taking a page away asks first, and is there only for a page that is kept.
+    expect(menu).toMatch(/\{onRemove \? \([\s\S]*?data-write-sheet-remove=""[\s\S]*?onClick=\{\(\) => setRemoving\(true\)\}/);
+    expect(page).toContain("onRemove={draft.editing ? remove : undefined}");
+    expect(sheet).toMatch(/<ConfirmDialog\s+open=\{removing\}[\s\S]*?destructive/);
     const [first, second] = menu.split("<ul data-write-sheet-page");
     for (const name of ["NAMES.verse", "NAMES.quote", "NAMES.cover", "NAMES.highlight"]) expect(first).toContain(`<Row name={${name}}`);
     for (const name of ["NAMES.notebook", "NAMES.tags"]) expect(second).toContain(`<Row name={${name}}`);
@@ -196,7 +216,7 @@ describe("Quote searches Purify's library, in the page's one sheet (build 98 not
     expect(quote).toMatch(/const FROM = \[\s*\{ id: "fathers", key: "footer\.theFathers" \},\s*\{ id: "lives", key: "home\.pillars\.saints\.title" \},\s*\{ id: "prayers", key: "nav\.prayers" \},\s*\{ id: "councils", key: "nav\.councils" \},/);
     expect(inSheet).toContain('<GroupName name={t("bible.eyebrow")} />');
     expect(inSheet).toContain("<GroupName name={t(g.key)} mark={locked} />");
-    expect(quote).toContain("font-sans text-caption font-semibold text-paper/55");
+    expect(quote).toContain('className="ui-heading flex items-center gap-2"');
   });
 
   it("Scripture is everyone's and never wears the mark; the rest wears it once, beside its group's name", () => {

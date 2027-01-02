@@ -160,10 +160,8 @@ describe("the covers' pictures", () => {
         expect(door.cover?.src, door.slug).toBe(coverSrc(FEELING_COVERS[door.slug], native));
       }
     }
-    // The door waits for its icon as a cover does, and stands as before without it.
-    const row = fs.readFileSync(path.join(ROOT, "components/reading/FeelingsRow.tsx"), "utf8");
-    expect(row).toContain("HOLD_MS");
-    expect(row).toContain("aspect-[4/5]");
-    expect(row).toContain("styles.door");
+    // Its page opens on it, whole, as a book opens on its cover, and the other feelings' rows lead with theirs (N24).
+    const view = fs.readFileSync(path.join(ROOT, "components/reading/CollectionView.tsx"), "utf8");
+    expect(view.match(/<BookPicture\b/g)).toHaveLength(2);
   });
 });

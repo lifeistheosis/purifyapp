@@ -72,7 +72,7 @@ describe("a shared page, as a visitor reads it", () => {
 // Build 95, note 6, part 3 (his yes of 2026-11-13 about 20:47 UTC): the shared
 // page follows the app's page. Scripture is a raised card with its place at
 // its head; a quote stays on the page, never raised and never boxed; the cover
-// stands at the page's head, rounded, cut from high in the frame. Until then
+// stands whole beside the title (N13 of the update notes). Until then
 // the website drew a verse and a quote as two bordered boxes alike, the verse's
 // place at its foot, and the cover edge to edge on a phone, cut through the
 // middle of the icon.
@@ -90,7 +90,7 @@ describe("a shared page, drawn as the app draws a page (build 95 note 6, part 3)
     expect(verse).toContain("ui-card");
     expect(verse).not.toMatch(/\bborder\b/);
     expect(out.indexOf("John 4:14")).toBeLessThan(out.indexOf("But whosoever drinketh"));
-    expect(out).toMatch(/font-heading text-body font-semibold[^"]*"[^>]*>(?:<svg[\s\S]*?<\/svg>)?<span class="min-w-0">John 4:14</);
+    expect(out).toMatch(/font-sans text-body font-semibold[^"]*"[^>]*>(?:<svg[\s\S]*?<\/svg>)?<span class="min-w-0">John 4:14</);
   });
 
   it("a quote, the reader's own or the library's (a plain quote here), is never raised and never boxed", () => {
@@ -100,7 +100,7 @@ describe("a shared page, drawn as the app draws a page (build 95 note 6, part 3)
       expect(quote).not.toMatch(/ui-card|ui-group/);
       expect(quote).not.toMatch(/\bborder\b|rounded-/);
     }
-    expect(out).toMatch(/ps-\[23px\] italic[^>]*>Words a friend said to me\./);
+    expect(out).toMatch(/ps-\[23px\] text-body[^>]*>Words a friend said to me\./);
   });
 
   it("a card whose words were not had keeps its place and the way to the verse", () => {
@@ -111,16 +111,20 @@ describe("a shared page, drawn as the app draws a page (build 95 note 6, part 3)
     expect(html).not.toMatch(/<blockquote[^>]*><\/blockquote>/);
   });
 
-  it("the cover stands at the page's head, rounded, cut where an icon's faces are", () => {
+  it("the cover stands whole beside the title, cut where the icon's face is, and credited", () => {
     const cover = COVERS[0];
     const html = render({ ...shared, page: { ...shared.page, cover: cover.id } });
     // The picture itself, not the preload React writes for it at the head.
     const img = html.indexOf(`<img src="${cover.src}"`);
     expect(img).toBeGreaterThan(-1);
     const figure = figureOf(html, `<img src="${cover.src}"`);
-    expect(figure).toContain("data-shared-cover");
-    expect(figure).not.toContain("-mx-5");
-    expect(html.slice(img)).toMatch(/^<img[^>]*class="[^"]*rounded-\[18px\][^"]*object-\[50%_22%\][^"]*"/);
-    expect(img).toBeLessThan(html.indexOf("A page of my own"));
+    expect(figure).toContain("data-page-cover");
+    expect(figure).toMatch(/aspect-\[4\/5\]/);
+    expect(html.slice(img)).toMatch(/^<img[^>]*style="object-position:50% \d+%"/);
+    // In the page's head, after its title, and only on the app's page does a picture wait to be carried into it.
+    expect(html.indexOf("A page of my own")).toBeLessThan(img);
+    expect(img).toBeLessThan(html.indexOf("</header>"));
+    expect(figure).not.toContain("data-carry-into");
+    expect(html).toContain(cover.credit.replace(/&/g, "&amp;"));
   });
 });

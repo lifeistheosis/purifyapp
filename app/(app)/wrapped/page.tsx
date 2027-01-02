@@ -1,5 +1,6 @@
 import { MobileTopBar } from "@/components/nav/MobileTopBar";
 import { Wrapped } from "@/components/wrapped/Wrapped";
+import { iconsThatLeave } from "@/lib/wrapped/film/leaves";
 import { inPurify } from "@/lib/wrapped/purify";
 
 export const metadata = {
@@ -14,7 +15,7 @@ export default function WrappedPage() {
   return (
     <>
       <MobileTopBar titleKey="wrappedNew.name" back backFallback="/account" />
-      <Wrapped purify={inPurify()} />
+      <Wrapped purify={inPurify()} mayLeave={iconsThatLeave()} />
     </>
   );
 }

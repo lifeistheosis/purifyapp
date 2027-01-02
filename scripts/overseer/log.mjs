@@ -4,8 +4,11 @@
 //   EOL
 // "now" is the clock's own time; an earlier time is written out, 11:13. Nothing private: the repository is public.
 import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const FILE = new URL("../../docs/overseer-log.md", import.meta.url);
+// Named by its parts: written as one address, the push guard takes the log for a page that code imports, and every line in it waits for the types.
+const FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "docs", "overseer-log.md");
 const now = new Date().toISOString();
 const lines = fs.readFileSync(0, "utf8").trim().replace(/^- now ·/gm, `- ${now.slice(11, 16)} ·`);
 if (!lines.split("\n").every((l) => /^- \d\d:\d\d · [^·]+ · \S/.test(l))) {

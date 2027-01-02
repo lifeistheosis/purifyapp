@@ -230,7 +230,7 @@ describe("the transition walk", () => {
     expect(outside).toEqual([]);
     // The stretches are there to be outside of: the walking phone's, a phone of its own for a slow page and for
     // motion reduced, and the locked door's.
-    expect(body.match(/await walkOn\(/g)).toHaveLength(21);
+    expect(body.match(/await walkOn\(/g)).toHaveLength(22);
     expect(body.match(/await stretch\(/g)).toHaveLength(3);
     expect(body.match(/await lockedOn\(/g)).toHaveLength(2);
   });

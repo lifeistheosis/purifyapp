@@ -39,7 +39,7 @@ describe("the translation beside the chapter", () => {
     const line = code("components/bible/TitleTranslation.tsx");
     expect(line).toContain('onClick={() => openBooks("versions")}');
     expect(line).toContain("useTranslationChoice(currentSlug, configuredLicensed)");
-    for (const f of ["components/bible/picker/BookPicker.tsx", "components/bible/ReaderMoreSheet.tsx", "components/bible/TranslationSwitcher.tsx"]) {
+    for (const f of ["components/bible/picker/BookPicker.tsx", "components/bible/ReaderSheet.tsx", "components/bible/TranslationSwitcher.tsx"]) {
       expect(code(f), f).toContain("<TranslationList");
     }
   });

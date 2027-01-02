@@ -5,6 +5,15 @@ import type { Laid } from "./lay";
 import type { Light, StonePainter } from "./draw";
 import { copyStones, Flight, inTheDark, type Stage, type Stones, type Way } from "./flight";
 
+/** How the whole wall is turned at a moment: a little, always, as if the reader shifted their weight; further in a flight. */
+export function leanOf(seconds: number, flight: number, side: 1 | -1): { yaw: number; pitch: number } {
+  const air = Math.sin(Math.PI * Math.min(1, Math.max(0, flight)));
+  return { yaw: 0.036 * Math.sin(seconds * 0.43) + 0.17 * air * side, pitch: 0.022 * Math.sin(seconds * 0.31 + 1) - 0.05 * air };
+}
+
+/** Where the band of light is, so long after the stones were set. */
+export const sweepOf = (since: number): number => (since > 0 && since < 1200 ? -0.15 + (since / 1200) * 1.3 : -1);
+
 export class Wall {
   private stones: Stones;
   private flight: Flight | null = null;
