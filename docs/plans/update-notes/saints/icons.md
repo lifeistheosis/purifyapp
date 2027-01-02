@@ -25,7 +25,7 @@
 
 For St. Sava of Serbia the fresco of Mileševa, painted near his own lifetime and already found by Suggestions, comes first.
 
-## Old painted icons where readers see a print, in Ven's own test build: 9
+## Old painted icons where readers see a print, in Ven's own test build: 21
 
 Since January 2, 2027. The saint keeps the picture he has until somebody who knows icons has looked and Ven has tapped; then the old icon takes its place, on his page and on his books (`patches.md`, "When the priest has said Yes"). Each is a part of a wall painting, only cut and made smaller. All are photographs of the BLAGO Fund, CC BY 4.0, and the page names the photographer.
 
@@ -40,11 +40,26 @@ Since January 2, 2027. The saint keeps the picture he has until somebody who kno
 | St. Euthymius the Great | January 20 | Peć, St. Demetrios, by Georgije Mitrofanović, 1619 to 1620 | Slavonic: St. Euthymius the Great | Nothing to ask | [282N0836](https://www.blagofund.org/Archives/Pec/Demetrios/Pictures/Nave/UndertheDome/SouthWall/282N0836.html) |
 | The Apostle Timothy | January 22 | Dečani, the prothesis, about 1350 | Slavonic: St. Timothy | He bows toward the altar table with St. James, so he is seen from the side | [CX4K3150](https://www.blagofund.org/Archives/Decani/Church/Pictures/Frescoes/Prothesis/Apse/CX4K3150.html) |
 | St. Clement of Ancyra | January 23 | Staro Nagoričane, the altar, about 1317 | Greek, in part: Clement of Ancyra | Nothing to ask. The wall is worn at his right eye | [SNAGORICANE_2_D39A2430](https://www.blagofund.org/Archives/StaroNagorichane/Pictures/Interior/Altar_space/Altar_apse/SNAGORICANE_2_D39A2430.html) |
+| St. Simeon the Myrrh-streaming | February 13 | Dečani, the south choir, about 1350 | Slavonic: St. Simeon the Serbian, the Myrrh-streaming | Nothing to ask | [CX4K2790](https://www.blagofund.org/Archives/Decani/Church/Pictures/Frescoes/Nave/South_Choir/CX4K2790.html) |
+| St. Marina | July 17 | The White Church of Karan, about 1340 | Slavonic: St. Marina | In the whole painting she strikes the demon with a hammer. The cut shows her alone | [IMG_1504](https://www.blagofund.org/Archives/Karan/Church/Pictures/Nave/Western_bay/IMG_1504.html) |
+| St. Niketas the Goth | September 15 | Dečani, an arch of the nave, about 1350 | Slavonic: St. Niketas, and no more | A soldier, as he is usually painted | [CX4K2659](https://www.blagofund.org/Archives/Decani/Church/Pictures/Frescoes/Nave/West_Bay/Southeast_Arch/CX4K2659.html) |
+| Sts. Galaction and Episteme | November 5 | Dečani, the painted calendar, about 1350 | Slavonic, with their day | He is old here, with white hair. The print shows a young man. The one who kills them stands outside the cut | [CX4K3478](https://www.blagofund.org/Archives/Decani/Church/Pictures/Frescoes/Narthex/Central_Nave/East_Dome_-_Calendar/CX4K3478.html) |
+| St. Matrona of Constantinople | November 9 | Dečani, the painted calendar, about 1350 | Slavonic: St. Matrona | Sure by the day. She holds a cross and wears a dark cap over a white cloth | [CX4K3487](https://www.blagofund.org/Archives/Decani/Church/Pictures/Frescoes/Narthex/Central_Nave/East_Dome_-_Calendar/CX4K3487.html) |
+| Sts. Plato and Romanus | November 18 | Gračanica, the south bay, about 1321 | Slavonic: St. Plato, St. Roman | St. Romanus has grey hair here. Elsewhere he is painted young | [GRACANICA_4_439A1770](https://www.blagofund.org/Archives/Gracanica/Pictures/Church_Interior/South_Bay/South/Saints_busts/GRACANICA_4_439A1770.html) |
+| St. Proclus of Constantinople | November 20 | Staro Nagoričane, a column, about 1317 | Greek: St. Proclus | Nothing to ask | [SNAGORICANE_1_080A5528](https://www.blagofund.org/Archives/StaroNagorichane/Pictures/Interior/Nave/East_columns/SNAGORICANE_1_080A5528.html) |
+| St. Amphilochius of Iconium | November 23 | Kučevište, the altar, before 1330 | Slavonic: St. Amphilochius, and no more | Nothing to ask | [KUCEVISTE_1_080A09634](https://www.blagofund.org/Archives/Kuceviste/Pictures/Interior/Altar_space/Officiating_Church_Fathers/KUCEVISTE_1_080A09634.html) |
+| St. Paramonus and the 370 Martyrs | November 29 | Dečani, the painted calendar, about 1350 | Hidden behind a beam | The archive names the two in front Philemon and Paramonus. Which of them is which? | [CX4K3397](https://www.blagofund.org/Archives/Decani/Church/Pictures/Frescoes/Narthex/Central_Nave/Central_Dome_-_Calendar/CX4K3397.html) |
+| St. Sebastian and his Companions | December 18 | Dečani, the north choir, about 1350 | Slavonic: St. Sebastian, and no more | He is painted alone | [CX4K2812](https://www.blagofund.org/Archives/Decani/Church/Pictures/Frescoes/Nave/North_Choir/CX4K2812.html) |
+| St. Chrysogonus | December 22 | Dečani, the south choir, about 1350 | Slavonic: St. Chrysogonus | He is young here. The print shows an old man | [CX4K2657](https://www.blagofund.org/Archives/Decani/Church/Pictures/Frescoes/Nave/South_Choir/CX4K2657.html) |
+| St. Niphon of Cyprus | December 23 | Staro Nagoričane, the altar, about 1317 | Greek: St. Niphon, and no more | Nothing to ask | [SNAGORICANE_1_080A6234](https://www.blagofund.org/Archives/StaroNagorichane/Pictures/Interior/Altar_space/Altar_bay/SNAGORICANE_1_080A6234.html) |
 
 **Found and not used:**
 
 - **St. Anastasius the Persian, January 22.** The painted calendar of Dečani has a saint on his day whose name begins with Anast, [CX4K3313](https://www.blagofund.org/Archives/Decani/Church/Pictures/Menologion_Calendar/January/CX4K3313.html). He is young and wears no monk's dress, and St. Anastasius died a monk. He keeps his print.
 - **A St. Gordian at Peć** is another saint than Gordius.
+- **St. Martin the Confessor.** The archive calls a bishop at Staro Nagoričane [Martin](https://www.blagofund.org/Archives/StaroNagorichane/Pictures/Interior/Narthex/Calendar/SNAGORICANE_1_080A6801.html). The wall reads "March" and the number 8, a day of the painted calendar there, and his name is lost. So he is the bishop of March 8, and not St. Martin.
+- **Shown while they are being killed, or their faces are lost:** Sts. Acindynus and Companions, Sts. Acepsimas, Joseph and Aithalas, St. Quadratus.
+- **Beside another name on the wall:** St. Thyrsus stands with a Seleucus there, St. Callinicus with a Terentius. Of the six apostles of November 10 only one or two were found, each alone.
 - **St. Tatiana, St. Nino and the Fathers of Sinai and Raithu:** none found.
 
 ## The 65 who have no picture
@@ -145,7 +160,7 @@ All but St. John Kochurov were bishops of Constantinople, and few churches ever 
 
 **Today among others, 3:** St. Nectarius of Constantinople; St. Onesimus the Apostle; The Holy Archangel Gabriel.
 
-**Today a black and white print, 40:** Holy Apostle Timothy; St. Amphilochius of Iconium; St. Anastasius the Persian; St. Chrysogonus; St. Clement of Ancyra; St. Eugenia; St. Euthymius the Great; St. Gordius; St. Juliana of Nicomedia; St. Marcellus of the Unsleeping Ones; St. Marina the Great-Martyr; St. Martin the Confessor; St. Matrona of Constantinople; St. Niketas the Goth; St. Niphon of Cyprus; St. Olympias the Deaconess; St. Paramonus and the 370 Martyrs; St. Polyeuctus of Melitene; St. Proclus of Constantinople; St. Quadratus of Athens; St. Sava of Serbia; St. Sebastian and his Companions; St. Simeon the Myrrh-streaming; St. Stephen of Surozh; St. Sylvester of Rome; St. Tatiana of Rome; St. Theodosius the Cenobiarch; St. Xenia of Rome; Sts. Acepsimas, Joseph and Aithalas; Sts. Acindynus and Companions; Sts. Erastus, Olympas and Companions; Sts. Galaction and Episteme; Sts. Hermylas and Stratonicus; Sts. Patrobas, Hermas and Companions; Sts. Philemon and Apphia; Sts. Philemon, Apollonius and Arrianus (ask); Sts. Plato and Romanus; Sts. Sosthenes, Apollos, Cephas and Tychicus; Sts. Thyrsus, Leucius and Callinicus; The Prophet Malachi.
+**Today a black and white print, 40.** Two wear an old icon since January 1, for everybody: St. Xenia of Rome and the Prophet Malachi. Twenty-one wear one in Ven's own test build (the table above). **Seventeen keep the print,** since what was found for them is a drawing, a page in one brown color, or a painting that cannot be used: St. Anastasius the Persian; St. Eugenia; St. Juliana of Nicomedia; St. Marcellus of the Unsleeping Ones; St. Martin the Confessor; St. Olympias the Deaconess; St. Quadratus of Athens; St. Stephen of Surozh; St. Tatiana of Rome; Sts. Acepsimas, Joseph and Aithalas; Sts. Acindynus and Companions; Sts. Erastus, Olympas and Companions; Sts. Patrobas, Hermas and Companions; Sts. Philemon and Apphia; Sts. Philemon, Apollonius and Arrianus (ask); Sts. Sosthenes, Apollos, Cephas and Tychicus; Sts. Thyrsus, Leucius and Callinicus.
 
 **His two answers, January 1, 2027, 19:32 UTC, on seventeen of the next 27:**
 
