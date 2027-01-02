@@ -1,0 +1,2 @@
+// midsheet.mjs <tag> : the states mid.mjs stood on, on one sheet
+import * as L from "../lib.mjs"; import fs from "node:fs"; const [tag] = process.argv.slice(2); const d = `${L.PICS}/n8/mid-${tag}`; const f = fs.readdirSync(d).filter((x) => x.endsWith(".png")).sort(); await L.sheetOf(f.map((x) => [x.replace(".png", ""), `${d}/${x}`]), `/home/user/chk/pics/n8/mid-${tag}.png`, { cols: 12, w: 156 }); process.exit(0);
