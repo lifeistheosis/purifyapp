@@ -46,7 +46,7 @@ describe("Discover's doors", () => {
   it("lay the reader's order on the page before it is drawn, with the website's nonce", () => {
     expect(DISCOVER).toMatch(/<script nonce=\{nonce\} suppressHydrationWarning dangerouslySetInnerHTML=\{\{ __html: orderPrepaint\(entries\.map\(\(e\) => e\.href\)\) \}\} \/>[\s\S]{0,600}<DiscoverLibrary/);
     // The tiles take the pre-paint's style out as the list does, once they draw the same order.
-    expect(read("components/discover/DoorTiles.tsx")).toContain('if (orderKey === readOrder(first).join("\\n") && lines === !saidOrthodox(readLevel(), readBackground())) dropPrepaint();');
+    for (const doors of ["DoorWall", "DoorTiles"]) expect(read(`components/discover/${doors}.tsx`)).toContain('if (orderKey === readOrder(first).join("\\n") && lines === !saidOrthodox(readLevel(), readBackground())) dropPrepaint();');
     expect(PAGE).toMatch(/const nonce = IS_STATIC_EXPORT \? undefined : \(\(await headers\(\)\)\.get\(NONCE_HEADER\) \?\? undefined\);/);
     expect(PAGE).toContain("<DiscoverMobile nonce={nonce} />");
     // And the list takes the pre-paint's style out once it draws the same order itself.

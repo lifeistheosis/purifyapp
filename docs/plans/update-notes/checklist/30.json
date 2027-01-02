@@ -1,0 +1,5 @@
+{
+  "shots": [
+    { "say": "Find a parish is the smallest door, and the last", "open": "/discover/", "do": [["end"], ["wait", 700]], "store": { "purify:level": "practicing", "purify:background": "orthodox" } }
+  ]
+}
