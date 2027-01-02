@@ -8428,7 +8428,7 @@ export const SAINTS: Saint[] = [
     slug: "prophet-micaiah",
     iconUrl: "/saints/icons/prophet-micaiah.jpg",
     name: "The Prophet Micaiah",
-    byname: "Micah the Elder",
+    byname: "Micah the First",
     epithet: "Son of Imlah · Prophet in the days of King Ahab",
     reposed: "9th century BC",
     feastDays: ["January 5"],
@@ -8437,9 +8437,9 @@ export const SAINTS: Saint[] = [
       "Four hundred prophets promised King Ahab a victory. Micaiah alone told him the truth, and went to prison for it. What he had said came true.",
     life: [
       "Micaiah, the son of Imlah, was a prophet in the kingdom of Israel in the ninth century before Christ, when Ahab was king. The Church remembers him as a companion of the Prophet Elijah. He is not the Micah whose book stands in the Bible. That prophet came later, and his day is August 14.",
-      "Ahab wanted to take a city back from the king of Syria, and Jehoshaphat, the king of Judah, was ready to go to war with him. But first he wanted to ask the Lord. Ahab called together about four hundred prophets, and they all promised him the victory. Was there no prophet of the Lord there, asked Jehoshaphat. There was one more, said Ahab, but he hated him, for he never had anything good to say about him.",
-      "The messenger who came for Micaiah advised him to speak as the others had spoken. He answered: “As the Lord lives, whatsoever the Lord shall say to me, that will I speak.” The two kings sat on their thrones at the gate of Samaria, and there he told what he had seen: all Israel scattered on the mountains, like a flock that has lost its shepherd. One of the other prophets struck him in the face. Ahab sent him to prison, on bread and water, until he himself should come home in peace. If you do, said Micaiah, then the Lord has not spoken through me.",
-      "Ahab went into the battle dressed as somebody else. An arrow found him all the same, and by evening he was dead. The Bible says no more about Micaiah. The Church tells that he was set free after Ahab's fall, and that he died a martyr. His day is January 5.",
+      "Ahab wanted to take a city back from the king of Syria, and Jehoshaphat, the king of Judah, was ready to fight at his side. But first he wanted to ask the Lord. Ahab called together about four hundred prophets, and they all promised him the victory. Was there no prophet of the Lord there? asked Jehoshaphat. There was one more, said Ahab, but he hated him: Micaiah never had anything good to say about him.",
+      "The messenger who came for Micaiah advised him to speak as the others had spoken. He answered: “As the Lord lives, whatsoever the Lord shall say to me, that will I speak.” The two kings sat on their thrones at the gate of Samaria. When Micaiah came, he first said what the others had said, and Ahab did not believe him. Tell me the truth, said the king. Then he told what he had seen: all Israel scattered on the mountains, like a flock that has lost its shepherd. The shepherd was the king, and he would fall in this war. One of the other prophets struck Micaiah in the face. Ahab sent him to prison, on bread and water, until he himself should come home in peace. If you do, said Micaiah, then the Lord has not spoken through me.",
+      "Ahab went into the battle dressed as somebody else. An arrow found him all the same, and by evening he was dead. The Bible says no more about Micaiah. The Church tells that he was set free after Ahab’s death, and that he died a martyr. An old book of the Church tells how. Ahab’s son Joram became king, and Micaiah told him, too, what he did wrong. Joram had him thrown from a cliff. His day is January 5.",
     ],
     works: [
       {
@@ -8448,7 +8448,7 @@ export const SAINTS: Saint[] = [
         subtitle: "In the First Book of Kings",
         year: "Before Christ",
         blurb:
-          "The chapter of the Kings in which he alone of the prophets will not promise the king the victory, and the word he spoke comes true at Remmath Galaad. As the Septuagint gives it, in Brenton's English (1851).",
+          "The chapter of the Kings in which he alone of the prophets tells the king the truth, and the word he spoke comes true at Remmath Galaad. As the Septuagint gives it, in Brenton's English (1851).",
         topics: ["Scripture", "Prophecy", "Courage"],
       },
     ],

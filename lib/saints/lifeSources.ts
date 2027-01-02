@@ -399,6 +399,12 @@ export const LIFE_SOURCE_BOOKS = {
     publicDomain: true,
     at: "https://archive.org/details/bim_early-english-books-1641-1700_patrologiae-cursus-completus-_1864_114",
   },
+  // January 5, page 85: Joram, Ahab’s son, has him thrown from the cliff.
+  menologion: {
+    name: "The Menologion of the Emperor Basil II, about the year 1000 (Urbino, 1727), January 5, in Greek",
+    publicDomain: true,
+    at: "https://archive.org/details/bub_gb_nOmkHy194oUC/page/n96/mode/1up",
+  },
 } as const satisfies Record<string, LifeSourceBook>;
 
 export type LifeSourceKey = keyof typeof LIFE_SOURCE_BOOKS;
@@ -447,12 +453,6 @@ export const LIFE_SOURCES: Readonly<Record<string, readonly (readonly LifeSource
     ["malachi"],
     ["malachi"],
     ["malachi", "gospels", "oca0103"],
-  ],
-  "prophet-micaiah": [
-    ["kings", "oca0105", "oca0814"],
-    ["kings"],
-    ["kings"],
-    ["kings", "oca0105"],
   ],
   "george-the-chozebite": [
     ["choziba", "oca0108"],
@@ -548,6 +548,12 @@ export const LIFE_SOURCES: Readonly<Record<string, readonly (readonly LifeSource
     ["timothysecond", "timothyscripture"],
     ["oca0122", "timothyacts", "metaphrast0122"],
     ["oca0122", "metaphrast0122", "timothyfirst"],
+  ],
+  "prophet-micaiah": [
+    ["kings", "oca0105", "oca0814"],
+    ["kings"],
+    ["kings"],
+    ["kings", "oca0105", "menologion"],
   ],
 };
 
