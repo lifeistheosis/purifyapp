@@ -6,8 +6,8 @@
 //
 // A widget is drawn by the phone and knows only what the app hands it: the
 // reader's calendar, their streak, the prayers they kept, their patron saint,
-// the next update, the verse to remember (1.9), and every word in their
-// language. This hands those over, through lib/widget/bridge.ts, which sends
+// the next update, the verse to remember (1.9), the look they wear (2.1), and
+// every word in their language. This hands those over, through lib/widget/bridge.ts, which sends
 // only what changed.
 //
 // When:
@@ -19,7 +19,7 @@
 //     rule (which Pray now names before the day's prayers), the calendar
 //     setting or the language changes, a verse is saved or taken off the
 //     bookmarks, or Remember the verse is answered (lib/remember/schedule.ts,
-//     REMEMBER_EVENT);
+//     REMEMBER_EVENT), or another look is put on;
 //   - when the reader saves a patron saint in the app, in You or on the
 //     Community profile (lib/profile/patronEvent.ts), with the saint saved;
 //   - when the app comes back to the front, which is also when the day may
@@ -71,6 +71,12 @@ type Known = {
   /** Whether the reader was signed in when it was asked, so signing in asks again. */
   signedIn: boolean;
 };
+
+/** The look on the screen, as the root wears it (lib/reader/readingModes.ts): a light look is Parchment's ground and a name of its own. */
+function lookOnScreen(): string {
+  const root = document.documentElement;
+  return root.getAttribute("data-look") ?? root.getAttribute("data-reading-mode") ?? "default";
+}
 
 export function WidgetBridgeSync() {
   return useIsNative() ? <WidgetSync /> : null;
@@ -178,6 +184,7 @@ function WidgetSync() {
             calendarStyle: style,
             pascha: paschaReckoningFor(readCourseOrder(), style),
             labels,
+            look: lookOnScreen(),
             streak: view,
             prayed: state.prayedDates(rule, readPrayedDates),
             patron: facts,
@@ -234,6 +241,9 @@ function WidgetSync() {
     window.addEventListener(REMEMBER_EVENT, onChange);
     window.addEventListener(PATRON_EVENT, onPatron);
     const stopPacks = subscribePacks(onChange);
+    // A look has no event of its own: every way to put one on ends at the root's attributes.
+    const looks = new MutationObserver(onChange);
+    looks.observe(document.documentElement, { attributes: true, attributeFilter: ["data-look", "data-reading-mode"] });
     document.addEventListener("visibilitychange", onVisible);
 
     return () => {
@@ -248,6 +258,7 @@ function WidgetSync() {
       window.removeEventListener(REMEMBER_EVENT, onChange);
       window.removeEventListener(PATRON_EVENT, onPatron);
       stopPacks();
+      looks.disconnect();
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, []);

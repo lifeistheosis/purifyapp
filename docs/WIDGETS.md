@@ -1,12 +1,11 @@
 # Purify's home screen widgets
 
-Written 2026-10-14, when the owner kept the widgets in 1.6 ("dont push
-anything that we finished into v1.7"). The designs are the approved mock,
-https://claude.ai/artifact/EnMvUF5FChmFRpcFj6kjGL (source:
-`Homebase/boards/purify-master/widgets/widgets.html`), in the Night look he
-picked. This file is the contract between the three parts that build them:
-the data the build bakes, what the app hands the widgets, and the widgets on
-each phone.
+Written 2026-10-14 for 1.6, and anew on 2027-01-02, when Ven asked for
+"revamped home screen widgets" (note 71, 2.1). Android's are drawn on the 2.1
+design (`docs/plans/update-notes/system/system.md`), in the look the reader
+wears; the iPhone's follow. This file is the contract between the three parts
+that build them: the data the build bakes, what the app hands the widgets,
+and the widgets on each phone.
 
 ## The families
 
@@ -17,20 +16,24 @@ when it is placed (Android: a small configure screen; iPhone: Edit Widget).
 
 | Family | Variants | Tap opens |
 |---|---|---|
-| Verse | Minimal (default), On Mosaic art | The verse in the Bible |
+| Verse | Minimal (default), With a picture | The verse in the Bible |
 | Today | Saint and fast (default), The week, Rotating | The Calendar |
 | Pray now | one: the prayer of the hour, by the app's one clock (lib/prayers/ruleForHour.ts): morning from 4:00, midday from 11:00, evening from 17:00 until 4:00 | The prayer, ready to begin |
 | Streak | Number (default), Ring | Today |
 | Countdown | Next fast (default), Next feast, Next Purify update | The Calendar (the update: What's New) |
 | My saint | one: the reader's patron saint | That saint's page |
-| Mosaic | The season (default), The cross, The lampada | Today |
+| Prayer corner (`mosaic` in the code) | The season (default), The cross, The lampada | Today |
 | Remember the verse (1.9) | one: the day's saved verse at its step | Today, where the card checks the words |
 
 Rules that hold for every one:
 
-- Night look only (his pick on the mock, 2026-10-10): near-black card, paper
-  text, the app's own fonts and tokens, red only for the streak and the
-  update countdown's last days. Never gold or yellow.
+- The reader's own look: the eleven color roles of `lib/looks/roles.json`, each
+  by its one job, handed over by the app (`look`, below). A widget stands on
+  what a sheet stands on in that look. Red for the streak, a fast day and the
+  update's last days alone. Never gold or yellow.
+- The app's own letters (DM Sans). An icon is never toned, cut across a face or
+  written on; a drawing (`public/art/*.v2.webp`) wears the look and melts into
+  the card under the words.
 - Every word comes from the app: the day's saint and fast from our calendar,
   the verse from the Verse of the Day, the labels in the app's language.
   Nothing is made up on the phone.
@@ -41,6 +44,8 @@ Rules that hold for every one:
 - No digital prayer rope, no counter widget (banned 2026-10-10).
 - Icons: only those with cleared rights (`rightsCleared` in the data). The
   rest fall back to the text version.
+- A card too small for everything drops its least line first. No word is cut
+  and none ends in dots.
 
 ## 1. What the build bakes: `widget-day-table.json`, version 3
 
@@ -70,13 +75,19 @@ type WidgetDay = {
   fastLabel: string;                    // "Wednesday fast", "No fast"
   fastKind: FastKind;                   // "normal" or "fast-free" when there is no fast
   fastRule: FastRuleId;                 // the badge in the app's language: labels["fast." + fastRule]
-  season?: { theme: Theme; title: string; line: string };
+  icon?: string;                        // the saint's or the feast's icon in the bundle, "public/..."
+  from?: number;                        // how much of the file's height to leave out at its head
+  season?: { theme: Theme; title: string; line: string; icon?: string; from?: number };
   nextFast?: { name: string; date: string; days: number };
-  nextFeast?: { name: string; date: string; days: number };
+  nextFeast?: { name: string; date: string; days: number; icon?: string; from?: number };
 };
 
 type Theme = "pascha" | "nativity" | "theophany" | "dormition" | "lent";
 ```
+
+The icons (2.1) are files the app already carries, each with its rights settled
+(`lib/widget/pictures.ts`); `from` leaves out the empty headroom of the two
+icons cut for Today's first screen. Old builds ignore both fields.
 
 `verse.machine` is TEMPORARY (lib/today/machineVerse.ts, from 1.7.1): the day's
 verse machine-translated into a language that has no Bible in the app yet,
@@ -96,7 +107,8 @@ risen!" / "Truly He is risen!"), the Nativity to the eve of Theophany
 ("Christ is born!" / "Glorify Him!"), Theophany to its leave-taking, the
 Dormition to its leave-taking, and Great Lent ("Great Lent" / "Day 12 of
 40"), each in the reader's reckoning. On other days the Season variant shows
-the cross.
+the cross. A season without an icon of its own shows a drawing that stands for
+it.
 
 ## 2. What the app hands the widgets
 
@@ -106,7 +118,7 @@ iPhone: the App Group's UserDefaults, same keys, through the same plugin name.
 
 The plugin has one method on both phones, `update({ entries })`, where
 `entries` maps some of the keys below to string values (JSON already
-stringified). It stores only these seven keys, ignores any other, and then
+stringified). It stores only these eight keys, ignores any other, and then
 redraws every placed widget. The app's side is `lib/widget/bridge.ts`; it
 never calls the plugin on the website and never sends a value that has not
 changed since the last call.
@@ -115,7 +127,8 @@ changed since the last call.
 |---|---|---|
 | `calendarStyle` | `"new"` or `"old"` | the reader's calendar setting changes, and on every open |
 | `labels` | JSON object of label strings (below), in the app's language | the language changes, and on every open |
-| `streak` | JSON `{ count, keptToday, week: boolean[7], on: "YYYY-MM-DD" }` | the streak changes, and on every open |
+| `look` | JSON `{ family: "dark" or "light", ground: "page" or "card", page, card, fill, line, ink, quiet, accent, on, red, green }`, each a color as `#rrggbb` (from 2.1) | another look is put on, and on every open |
+| `streak` | JSON `{ count, keptToday, week: boolean[7], on: "YYYY-MM-DD", flame }`, `flame` being the flame the app draws at this count (`lib/streak/flames.ts`; from 2.1) | the streak changes, and on every open |
 | `prayed` | JSON `{ morning, midday, evening }`, each `"YYYY-MM-DD"` or null: the day what stands at those hours was last said, the day's prayer or the reader's own rule in its place | a prayer is finished, or the reader's own rule changes |
 | `patron` | JSON `{ slug, name, nameDay: "YYYY-MM-DD", nameDayAfter: "YYYY-MM-DD", icon: "public/..." or null }` or absent | the reader's patron saint is saved in the app, and on every open |
 | `update` | JSON `{ name, version, date: "YYYY-MM-DD" or null }` | on every open (from the packs when they carry one) |
@@ -162,13 +175,15 @@ filled in, so a widget never formats a sentence:
   prayers tomorrow"), `dayStreak`, `keepIt` ("Pray or read today to keep
   it."), `keptToday`, `coming`, `days`, `day` (after the number one only), `today0` (what a countdown says on the
   day itself), `nextUpdate`, `soon`, `mySaint`, `nameDayToday`,
-  `nameDayIn` (with `{n}` for the number of days, the one placeholder a
-  widget fills), `chooseSaint`, `openToRefresh`, `openForStreak`,
+  `nameDayIn` (with `{n}` for the number of days; with `monthDays` the only
+  places a widget fills), `chooseSaint`, `openToRefresh`, `openForStreak`,
   `rememberTitle` (1.9, the card's name, "Remember the verse"),
-  `rememberNone` (1.9, "Save a verse to remember it here.", for a reader
+  `begin` (the button on Pray now), `rememberNone` (1.9, "Save a verse to remember it here.", for a reader
   with no verse saved).
-- Dates: `weekdaysShort`, `monthsLong` and `monthsShort`, each one string
-  joined with `|`, Sunday first and January first.
+- Dates: `weekdaysNarrow` ("W"), `weekdaysShort`, `weekdaysLong`, `monthsLong`,
+  `monthsShort` and `monthDays` (a day of each month as the language writes it,
+  "January {d}", "{d} января"; the widget fills `{d}`), each one string joined
+  with `|`, Sunday first and January first.
 - The app's language: `language`, its code (for example "tr"), the one entry
   that is not a word to show. A widget reads it only to pick the day's verse
   in that language from the table's machine translations (section 1).
@@ -211,21 +226,42 @@ Anything else opens Today.
 
 ## 4. Android
 
-Package `net.purifyapp.purify.widget`. One provider per family, all sharing
-`WidgetData` (reads the asset once and the preferences), `WidgetLooks`
-(colours and text sizes), `WidgetClock` (today's key, the prayers' hours, and
-one inexact alarm for the next local midnight or the next hour a family turns
-at: 4:00, 11:00 and 17:00 for Pray now) and `WidgetRefresh`
-(redraw every family). The old `DayWidgetProvider` keeps its class name, so a
-widget a reader has already placed becomes the Today family's default variant
-instead of disappearing.
+Package `net.purifyapp.purify.widget`. One provider for each family.
 
-Mosaic art is baked into drawables (`res/drawable-nodpi/mosaic_*.webp`) from
-the mock's own engine, `widget-art.js`, so the phone draws a picture and never
-runs the engine. A widget that cannot load its data says so plainly, never
+**A face is drawn, not laid out.** A launcher opens a widget's layout itself,
+without the app's fonts, and ends in dots what does not fit. So each provider
+draws its face at the widget's exact size: `draw` picks a `WidgetFace`, which
+says what a tap opens, what a screen reader hears, and draws itself with a
+`WidgetPen`. On Android 12 and newer a widget is given one face for each size
+its launcher names, so it is right when turned or stretched; before that, one
+for each way the phone is held.
+
+- `WidgetPen`: the letters (DM Sans), sizes that follow the reader's own letter
+  size, lines broken by words, right to left.
+- `WidgetArt`: icons in their frame, drawings in the look with their melt, the
+  flame, the cross.
+- `WidgetLook`: the `look` entry; Dark until the app has handed one over.
+- `widget_face.xml` is two picture sheets over the card's ground: the picture's,
+  drawn lighter, and the words', sharp. `widget_turning.xml` holds the three
+  that Today's Rotating turns between.
+- `WidgetData` reads the day table once and the preferences; `WidgetClock`
+  knows today's key and the prayers' hours, and sets one inexact alarm for the
+  next midnight or the next hour a family turns at (4:00, 11:00 and 17:00 for
+  Pray now); `WidgetRefresh` redraws every family.
+- The configure screen shows each choice as it will look, drawn by the same
+  code.
+- The picker's pictures (`drawable-nodpi/widget_preview_*.webp`) are the widgets
+  themselves. Draw them again when a face changes: section 7.
+
+`DayWidgetProvider` keeps its class name, so a widget placed before 1.6 stays
+where it is as Today's first variant. No provider's class name may change, for
+the same reason. A widget that cannot load its data says so plainly, never
 shows an empty card.
 
 ## 5. iPhone
+
+Still the Night look of 1.6, with the Mosaic pictures in
+`docs/vault/widgets-night`, until they are drawn on the same design.
 
 A WidgetKit extension (`ios/App/PurifyWidgets`), its own App ID and
 provisioning profile, and an App Group shared with the app
@@ -240,16 +276,16 @@ steps are in `docs/IOS_BUILD_SETUP.md`.
 
 His word of 2026-11-09 ("make sure the design is good and optimized for the
 user's platform"): its own widget in each phone's gallery, named Remember the
-verse, drawn in the Night look like the others. It shows today's face from the
+verse. It shows today's face from the
 `remember` entry and nothing it has to work out.
 
-- Android (`RememberWidgetProvider`): four cells show REMEMBER THE VERSE, the
-  reference in the serif, the verse at its step (set a step smaller before it
-  is cut, as the Verse of the Day is) and the card's line; at the last step
-  the reference stands large in the words' place (`widget_remember_memory`);
-  answered, the whole verse with the check and when it comes back. Two cells
-  show the eyebrow, the reference and the line, since a verse's words could
-  not be read there. Its gallery picture is the drawing he was shown.
+- Android (`RememberWidgetProvider`, drawn anew for note 32, "the verse remember
+  design system could look way better and so does the widget"): the reference,
+  the three steps as three short lines with the day's one lit, and the verse
+  with its missing words as empty places to fill in the line. At the last step
+  the reference stands large in the words' place; answered, the whole verse
+  with the check and when it comes back. A verse too long for the card gives
+  way to its reference alone.
 - iPhone (`RememberWidget`): small and medium the same way, and the lock
   screen's rectangle: the reference over the verse at its step, or the line.
 - A reader without Plus sees the same widget: the card on Today shows every
@@ -257,3 +293,9 @@ verse, drawn in the Night look like the others. It shows today's face from the
   app. The widget never mentions Plus.
 - No verse saved: `rememberNone`. A day with no face: `openToRefresh`.
 
+## 7. Seeing them without a phone
+
+`docs/plans/update-notes/fixes/walks/widgets/` draws every Android widget with
+Android's own engine (Robolectric's, with its real graphics), from the code that
+ships and from what the app's own code hands over, at any size, day, look,
+language and letter size. Its README says how.
