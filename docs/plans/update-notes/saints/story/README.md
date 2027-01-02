@@ -13,7 +13,7 @@ Each saint has two files here: `<slug>.json`, the cards as the app takes them, a
 5. **What the Church hands down without a record** is told as that: "The Church tells that ..."
 6. **A death is named,** never shown or dwelt on.
 7. **Between the first card and the last** a card may take one scene from the shelf by its word, each once in a story. A card that is one quotation alone stands alone.
-8. **No lesson from us.** The saint says it.
+8. **No lesson from us, and no question** on the last card. The saint says it.
 9. **A minute is 269 words or fewer,** and a story of a minute is the aim.
 
 **What the checks have taught us,** and what is asked of every card before it goes to one:
@@ -23,6 +23,11 @@ Each saint has two files here: `<slug>.json`, the cards as the app takes them, a
 - A death is named as what it was.
 - A paper claims nothing that was not counted or opened ("the one hour that we have", "his page tells it").
 - Where sources differ, the paper says how, even when the card says less.
+- A question asked on a card has its answer on the card or the next one.
+- After a sentence about somebody else the saint is named again. "The Romans" alone could be his judges: "the Christians of Rome".
+- A Church word has its gloss, and so has a word that means something else at home ("feast").
+- Years and ages add up, and a title belongs to its time. "Every church" and "still" need a source of their own.
+- A door into the Bible opens a chapter that has one number in all Bibles.
 
 ## The sources
 
@@ -41,7 +46,7 @@ Each saint has two files here: `<slug>.json`, the cards as the app takes them, a
 
 ## The days
 
-On January 2, 2027, 05:31 UTC. A story opens on Today only on the day its first card names; from the saint's own page it opens on any day.
+On January 2, 2027, 08:14 UTC. A story opens on Today only on the day its first card names; from the saint's own page it opens on any day.
 
 | Day | Saint | Stands at |
 |---|---|---|
@@ -69,6 +74,11 @@ On January 2, 2027, 05:31 UTC. A story opens on Today only on the day its first 
 | January 24 | St. Xenia of Rome | On the branch |
 | January 25 | St. Gregory the Theologian | On the branch |
 | January 26 | Sts. Xenophon and Mary | On the branch |
-| January 27, 28, 29, 31 | The relics of St. John Chrysostom; St. Ephraim the Syrian; the relics of St. Ignatius; Sts. Cyrus and John | Being written, each with a full life |
+| January 27 | St. John Chrysostom, the return of his relics | On the branch |
+| January 28 | St. Ephraim the Syrian | On the branch |
+| January 29 | St. Ignatius of Antioch, the return of his relics | On the branch |
+| January 30 | The Three Holy Hierarchs | On the branch |
+| January 31 | Sts. Cyrus and John | On the branch |
+| February 1 to 6 | St. Tryphon; the Meeting of the Lord (a feast, no story); Sts. Symeon and Anna; St. Isidore of Pelusium; St. Agatha; St. Photius | Being written, each new saint with a page |
 
-January 6 is the Theophany, and has no saint's story. January 30, the Three Hierarchs, has no page of its own in the app, so no story can open there yet.
+January 6 is the Theophany, and has no saint's story. A day of several saints with no page of their own (January 30) has a name of its own in `DAY_ICONS` (`lib/today/firstScreen.ts`), with the day's icon; its doors are theirs.

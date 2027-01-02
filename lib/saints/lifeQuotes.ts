@@ -76,6 +76,18 @@ export const LIFE_QUOTES: Readonly<Record<string, readonly { words: string; cite
   "xenophon-and-mary": [
     { words: "the Lord gave, the Lord has taken away: as it seemed good to the Lord, so has it come to pass ...", cite: { kind: "scripture", book: "job", chapter: 1, from: 21 } },
   ],
+  "john-chrysostom": [
+    { words: "do not plunge me into a second widowhood", cite: { kind: "work", saint: "john-chrysostom", work: "on-the-priesthood", section: 1, paragraph: 5 } },
+  ],
+  "ephraim-the-syrian": [
+    { words: "In this day in which the Rich became poor for our sakes, let the rich man make the poor man share with him at his table.", cite: { kind: "work", saint: "ephraim-the-syrian", work: "hymns-on-the-nativity", section: 1, paragraph: 10 } },
+  ],
+  "ignatius-of-antioch": [
+    { words: "Now I begin to be a disciple.", cite: { kind: "work", saint: "ignatius-of-antioch", work: "epistle-to-the-romans", section: 6, paragraph: 0 } },
+  ],
+  "cyrus-and-john": [
+    { words: "freely ye have received, freely give.", cite: { kind: "scripture", book: "matthew", chapter: 10, from: 8 } },
+  ],
 };
 
 /**

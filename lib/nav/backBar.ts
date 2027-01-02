@@ -170,6 +170,8 @@ export const OWN_HEADER_PATTERNS: RegExp[] = [
   /^\/whats-new$/,
   // Every release before the newest (2.1, round 12, 8): its own bar, back to What's new.
   /^\/whats-new\/earlier$/,
+  // The users' Vault (N86): its own bar, which takes the page's name once the heading has gone up, back to You.
+  /^\/vault$/,
   /^\/florilegium$/,
   // A gathering and a starter's page (1.9, build 89 notes 6 and 12): each a
   // page of its own with its own bar, back to the Florilegium. A gathering's
