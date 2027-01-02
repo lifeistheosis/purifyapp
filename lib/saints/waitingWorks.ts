@@ -10,4 +10,10 @@
  * When the priest has said Yes: take its key out of this list, and its mark off the saint's page and the story.
  * ./__tests__/waitingWorks.test.ts holds them together, so none is forgotten.
  */
-export const WAITING_WORKS: readonly `${string}/${string}`[] = ["polyeuctus-of-melitene/acts-of-polyeuctus"];
+export const WAITING_WORKS: readonly `${string}/${string}`[] = [
+  "polyeuctus-of-melitene/acts-of-polyeuctus",
+  "leander-of-seville/letters-of-gregory-to-leander",
+  "pacian-of-barcelona/discourse-on-baptism",
+  "pacian-of-barcelona/exhortation-to-repentance",
+  "pacian-of-barcelona/letters-to-sympronian",
+];

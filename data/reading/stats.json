@@ -271,5 +271,12 @@
   "joachim-and-anna/life-of-joachim-and-anna": {"words":702,"minutes":4,"sections":[[1,432],[2,32],[3,89],[4,21],[5,40],[6,50],[7,38]]},
   "olga-of-kiev/life-of-olga-of-kiev": {"words":1525,"minutes":8,"sections":[[1,642],[2,386],[3,167],[4,330]]},
   "vladimir-of-kiev/life-of-vladimir-of-kiev": {"words":2812,"minutes":16,"sections":[[1,147],[2,821],[3,389],[4,79],[5,564],[6,189],[7,623]]},
-  "andrew-of-crete/great-canon-and-other-hymns": {"words":718,"minutes":4,"sections":[[1,317],[2,184],[3,217]]}
+  "andrew-of-crete/great-canon-and-other-hymns": {"words":718,"minutes":4,"sections":[[1,317],[2,184],[3,217]]},
+  "vincent-of-zaragoza/martyrdom-of-vincent": {"words":2339,"minutes":13,"sections":[[1,294],[2,138],[3,299],[4,538],[5,262],[6,316],[7,217],[8,275]]},
+  "fructuosus-of-tarragona/acts-of-fructuosus": {"words":1378,"minutes":8,"sections":[[1,157],[2,268],[3,287],[4,237],[5,107],[6,173],[7,149]]},
+  "hermenegild/gregory-on-hermenegild": {"words":812,"minutes":5,"sections":[[1,812]]},
+  "leander-of-seville/letters-of-gregory-to-leander": {"words":5332,"minutes":30,"sections":[[1,843],[2,210],[3,905],[4,825],[5,751],[6,814],[7,297],[8,687]]},
+  "pacian-of-barcelona/discourse-on-baptism": {"words":2573,"minutes":14,"sections":[[1,153],[2,151],[3,256],[4,431],[5,312],[6,123],[7,641],[8,506]]},
+  "pacian-of-barcelona/exhortation-to-repentance": {"words":4775,"minutes":27,"sections":[[1,392],[2,267],[3,763],[4,360],[5,1052],[6,682],[7,409],[8,423],[9,427]]},
+  "pacian-of-barcelona/letters-to-sympronian": {"words":16795,"minutes":93,"sections":[[1,716],[2,864],[3,964],[4,522],[5,984],[6,980],[7,1249],[8,582],[9,1337],[10,845],[11,1309],[12,926],[13,878],[14,1210],[15,1251],[16,1084],[17,1094]]}
 }
