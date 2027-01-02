@@ -296,7 +296,7 @@ describe("Security (2.3, his note 40: \"full security design revamp\")", () => {
     expect(password.indexOf("signInWithPassword({")).toBeGreaterThan(0);
     expect(password.indexOf("signInWithPassword({")).toBeLessThan(password.indexOf("updateUser({"));
     expect(password).toContain('supabase.rpc("mark_password_set")');
-    expect(code(`${dir}/SignOutEverywhereRow.tsx`)).toContain('signOut({ scope: "global" })');
+    expect(code(`${dir}/SignOutEverywhereRow.tsx`)).toContain("signOutEverywhere(createClient().auth, isNativeClient())");
     expect(code("components/profile/ProfileDevices.tsx")).toContain("await expectOk(res);");
     // Lifting a block asks first; a mute does not.
     expect(code(`${dir}/BlockedRow.tsx`)).toContain("onClick={() => setConfirming(b)}");
