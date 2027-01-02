@@ -4,6 +4,7 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-02
 
+- 06:29 · Overseer · Android 128's machine check read: 5,836 controls tapped, 37 failed. One real fault (Back in two lists) is already mended in 130 and tried there to the pixel; one small one is with the fixes (the rope's last button under the bar at 360 wide in German and Georgian while a chant plays).
 - 06:13 · Overseer · His visual checklist is renewed from Android 130. 33 of his notes done, 29 partly in, 22 not built yet, 3 no app work, each with before and after; 250 files, and a PDF of 153 pages for him
 - 06:05 · The builds' checker · Android 128's new pages are walked: yes to each. Your rule, Those you pray for, a prayer's, a chant's and a book's own page, the journal, the reader's settings, Notifications, the profile's editor. Sixteen small finds are with their chats
 - 06:01 · Theology, Chants · The full player and the small bar are on the branch (N49). The icon whole and large, every choice in one row, fifteen lines of words where there were ten. For Android 131
