@@ -258,11 +258,11 @@ describe("liturgical surface palette on the looks", () => {
     };
   }
 
-  it("are the registry's fifteen, seven on Dark and eight on Light", () => {
-    // The fourteen of the families, and the season's look, 2026 Christmas (2.0), over Light.
-    expect(LOOKS.length).toBe(15);
+  it("are the registry's sixteen, seven on Dark and nine on Light", () => {
+    // The fourteen of the families, and over Light the two that are given: 2026 Christmas (2.0) and 2026 Marble (N85).
+    expect(LOOKS.length).toBe(16);
     expect(LOOKS.filter((theme) => theme.look === "dark").length).toBe(7);
-    expect(LOOKS.filter((theme) => theme.look === "light").length).toBe(8);
+    expect(LOOKS.filter((theme) => theme.look === "light").length).toBe(9);
   });
 
   it("a dark look's surfaces wear its own ink, and a light look leaves the ink to its token", () => {
