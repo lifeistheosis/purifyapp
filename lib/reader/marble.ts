@@ -56,11 +56,13 @@ export async function layFloor(of: string | null): Promise<void> {
   if (before) URL.revokeObjectURL(before);
 }
 
-/** The days of their year are kept on this phone, and their floor is laid. */
-export async function keepFloor(of: string, days: Iterable<string>): Promise<void> {
-  const { packDays } = await import("@/lib/wrapped/floor");
+/** The days of their year are kept on this phone, and their floor is laid. Too few of them make none (floorDays). */
+export async function keepFloor(of: string, days: readonly string[]): Promise<void> {
+  const { floorDays, packDays } = await import("@/lib/wrapped/floor");
+  const own = floorDays(days);
+  if (!own) return;
   try {
-    window.localStorage.setItem(MARBLE_DAYS, JSON.stringify({ ...floors(), [of]: packDays(days) }));
+    window.localStorage.setItem(MARBLE_DAYS, JSON.stringify({ ...floors(), [of]: packDays(own) }));
   } catch {
     /* storage blocked: Purify's own year stands there */
   }

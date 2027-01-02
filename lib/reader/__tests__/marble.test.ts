@@ -3,9 +3,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { KEEPSAKE_KEY, KEEPSAKE_META } from "@/lib/reader/christmas";
-import { KEEPSAKES, joinKept, keep, keptLooks, readKept } from "@/lib/reader/keepsakes";
-import { MARBLE, MARBLE_KEY, MARBLE_META, cleanMarble } from "@/lib/reader/marble";
+import { KEEPSAKES, giveMarble, joinKept, keep, keptLooks, readKept } from "@/lib/reader/keepsakes";
+import { KEPT_EVENT, MARBLE, MARBLE_DAYS, MARBLE_KEY, MARBLE_META, cleanMarble } from "@/lib/reader/marble";
 import { THEME_PREPAINT } from "@/lib/reader/prepaint";
+import { dayOf, packDays } from "@/lib/wrapped/floor";
 
 const MINE = KEEPSAKES.find((k) => k.look === MARBLE)!;
 
@@ -53,5 +54,26 @@ describe("2026 Marble, kept", () => {
     }
     device(both);
     expect(keptLooks()).toBe("christmas2026 marble2026");
+  });
+
+  it("is given once, said to the account at once, and lays the floor of their own days on this phone", async () => {
+    const { store } = device();
+    const said: string[] = [], root: Record<string, string> = {};
+    Object.assign(window, { dispatchEvent: (e: Event) => said.push(e.type) });
+    vi.stubGlobal("document", { documentElement: { setAttribute: (k: string, v: string) => void (root[k] = v), style: { setProperty: (k: string, v: string) => void (root[k] = v), removeProperty: (k: string) => void delete root[k] } } });
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:floor");
+    const days = Array.from({ length: 40 }, (_, i) => dayOf(200 + i));
+
+    // No account, or too few days of their own: the look is theirs all the same, on Purify's floor.
+    await giveMarble(null, null);
+    await giveMarble("one", days.slice(0, 12));
+    expect([...store.keys()]).toEqual([MARBLE_KEY]);
+    expect(root).toEqual({ "data-keepsakes": "marble2026" });
+    expect(said).toEqual([KEPT_EVENT, KEPT_EVENT]);
+
+    await giveMarble("one", days);
+    expect(JSON.parse(store.get(MARBLE_DAYS)!)).toEqual({ one: packDays(days) });
+    expect(root["--floor"]).toBe('url("blob:floor")');
+    vi.restoreAllMocks();
   });
 });

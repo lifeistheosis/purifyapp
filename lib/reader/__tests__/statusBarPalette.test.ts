@@ -278,9 +278,10 @@ describe("the bridge and the follower", () => {
   });
 
   it("the follower asks the page only where it lies under the bar, and only on a light palette", () => {
-    expect(follower).toContain('const lightWorn = () => root.getAttribute("data-reading-mode") === "parchment";');
+    // Or while a surface stands there that is light on every palette: the white wall at the end of Purify 2026 Wrapped.
+    expect(follower).toContain('const lightWorn = () => root.getAttribute("data-reading-mode") === "parchment" || document.querySelector("[data-light-island]") !== null;');
     expect(follower).toContain('const marks = (): BarMarks => statusBarMarks(behindTheBar(place, asked, place !== "page" ? null : lightWorn() ? under() : BAR_NIGHT));');
-    expect(follower).toContain('if (stopped || settle !== null || place !== "page" || !lightWorn()) return;');
+    expect(follower).toContain('if (stopped || settle !== null || place !== "page" || (!lightWorn() && drawn === "light")) return;');
     // The phone is told only when the answer changes.
     expect(follower).toContain("if (next === drawn) return;");
     // A surface that is dark on every palette is known by the house's own mark for it.
