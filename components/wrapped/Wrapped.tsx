@@ -13,6 +13,7 @@ import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { useWrappedFilm } from "@/components/wrapped/WrappedFilm";
 import { WrappedGift } from "@/components/wrapped/WrappedGift";
+import { WrappedName } from "@/components/wrapped/WrappedName";
 import { WrappedPlayer } from "@/components/wrapped/WrappedPlayer";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { TEST_BUILD } from "@/lib/build/testBuild";
@@ -158,8 +159,17 @@ export function Wrapped({ purify, mayLeave }: Props) {
                 <li key={w}>
                   <button type="button" className="ui-row" onClick={() => setWhose(w)}>
                     <span className="ui-words">
-                      {t(`wrappedNew.try.${w}`)}
-                      <small>{t(`wrappedNew.try.${w}Hint`)}</small>
+                      {/* These lines are in English alone, and say so. */}
+                      <span>
+                        <span lang="en" dir="ltr">
+                          {t(`wrappedNew.try.${w}`)}
+                        </span>
+                      </span>
+                      <small>
+                        <span lang="en" dir="ltr">
+                          {t(`wrappedNew.try.${w}Hint`)}
+                        </span>
+                      </small>
                     </span>
                     <ChevronRight size={16} aria-hidden className="rtl:-scale-x-100" />
                   </button>
@@ -170,7 +180,7 @@ export function Wrapped({ purify, mayLeave }: Props) {
         ) : open === false ? (
           <div className="mx-auto w-full max-w-[560px]">
             <h1 id="wrapped-whose" className="ui-heading">
-              {t("wrappedNew.name")}
+              <WrappedName />
             </h1>
             <p className="ui-line mt-2">{t("wrappedNew.opens")}</p>
           </div>

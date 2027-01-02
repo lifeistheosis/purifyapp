@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
 import { eventBySlug, publishedEvents } from "@/lib/history/events";
@@ -49,6 +51,17 @@ describe("this day in Church history (U9)", () => {
     // Every other dated event with its picture still shows on its day.
     for (const e of publishedEvents().filter((x) => x.calendar && x.media && !TODAY_FOR_HIS_WORD.has(x.slug))) {
       expect(todaysHistoryEvent(day(2027, e.calendar!.month, e.calendar!.day), "new")?.slug).toBe(e.slug);
+    }
+  });
+
+  it("says \"commemorated today\" of the two days a Church's calendar keeps, and gives every other its date alone", () => {
+    // The excommunications of 1054, the sack of the City and its fall are remembered, and no calendar keeps them as a feast.
+    expect(slugs(publishedEvents().filter((e) => e.calendar?.kept)).sort()).toEqual(["alaska-mission", "foundation-of-constantinople"]);
+    // Both places that say it ask the event, and nothing else.
+    for (const file of ["components/today/HistoryDayBand.tsx", "components/history/OnThisDayHistory.tsx"]) {
+      const src = readFileSync(file, "utf8");
+      expect(src.match(/study\.commemoratedToday/g), file).toHaveLength(1);
+      expect(src, file).toMatch(/\{\w+\.calendar\?\.kept \? [\s\S]{0,200}study\.commemoratedToday/);
     }
   });
 

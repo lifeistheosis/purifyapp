@@ -92,10 +92,15 @@ export type HistoryEventMeta = {
   /** Human date line, e.g. "May 29, 1453" or "c. 49–50". */
   displayDate: string;
   precision: DatePrecision;
-  /** On This Day key. Only allowed when precision is "exact". `basis`
-   *  distinguishes a firm civil date from a Church commemoration date; the
-   *  UI says "commemorated on" unless the basis is a plain historical date. */
-  calendar?: { month: number; day: number; basis: "julian" | "gregorian" | "conventional" };
+  /** On This Day key. Only allowed when precision is "exact". `basis` says
+   *  how the day is reckoned, and so when it falls (./onThisDay.ts). `kept`:
+   *  a Church's own calendar keeps this very day, and the page then says
+   *  "commemorated today"; every other day of history has its date alone.
+   *  Found in one: May 11, the Founding of Constantinople, and September 24,
+   *  All Saints of Alaska, "on the anniversary of the arrival of the Russian
+   *  missionaries" (oca.org/saints/lives/2025/05/11 and 2025/09/24, read
+   *  January 2, 2027). Not there: July 16, April 12 and May 29. */
+  calendar?: { month: number; day: number; basis: "julian" | "gregorian" | "conventional"; kept?: true };
   era: Era;
   categories: EventCategory[];
   /** Broad region label, e.g. "Asia Minor", "Constantinople". */
@@ -862,7 +867,7 @@ export const HISTORY_EVENTS: HistoryEventMeta[] = [
     yearStart: 330,
     displayDate: "May 11, 330",
     precision: "exact",
-    calendar: { month: 5, day: 11, basis: "julian" },
+    calendar: { month: 5, day: 11, basis: "julian", kept: true },
     era: "imperial-conciliar",
     categories: ["patriarchates"],
     region: "Constantinople",
@@ -2035,7 +2040,7 @@ export const HISTORY_EVENTS: HistoryEventMeta[] = [
     yearStart: 1794,
     displayDate: "September 24, 1794",
     precision: "exact",
-    calendar: { month: 9, day: 24, basis: "julian" },
+    calendar: { month: 9, day: 24, basis: "julian", kept: true },
     era: "global-missions",
     categories: ["missions", "modern"],
     region: "Kodiak, Alaska",

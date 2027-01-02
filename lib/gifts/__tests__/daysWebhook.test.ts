@@ -164,7 +164,11 @@ describe("made-up lives through the webhook, the gift box and the hourly look", 
     for (const seed of seeds()) {
       const made = { ...life(seed), week: null };
       const { row: last } = await lived(made, post(made.told, seed), seed);
-      wrong.push(...wrongEnd(seed, lastHour(truth(made), last)));
+      const is = truth(made);
+      // Two plans of one kind are over, and the word of the one that ended first came last: its day stands, an older one. Nobody has anything by it.
+      const over = (h: number) => at(h) <= Date.now() && made.paid.some((p) => p.to === h);
+      if (over(is.plusEnds) && over(plusTo(last))) continue;
+      wrong.push(...wrongEnd(seed, lastHour(is, last)));
     }
     expect(wrong).toEqual([]);
   });
@@ -187,7 +191,10 @@ describe("made-up lives through the webhook, the gift box and the hourly look", 
       // Once every plan is over and only the gift is left, the row says so.
       // (Not where a plan went to another account: no word of it comes, and the look only ever adds days.)
       const lastPaid = made.told.some((x) => x.event.type === "TRANSFER") ? Infinity : Math.max(0, ...made.paid.map((p) => p.to));
-      for (const { at: h, row: on } of rows) if (h > lastPaid + 2 && is.plus[h] && (on.plus_source !== "gift" || on.auto_renew)) wrong.push(`life ${seed}: at hour ${h} a gift alone reads ${on.plus_source}, renews ${on.auto_renew}`);
+      // A gift that is opened after the last word of all leaves what that one said of the renewal, as it always did: nobody is told by it.
+      const lastWord = Math.max(0, ...made.told.map((x) => x.at));
+      const untold = (h: number) => made.gifts.some((g) => g.at > lastWord && g.at <= h);
+      for (const { at: h, row: on } of rows) if (h > lastPaid + 2 && is.plus[h] && (on.plus_source !== "gift" || (on.auto_renew && !untold(h)))) wrong.push(`life ${seed}: at hour ${h} a gift alone reads ${on.plus_source}, renews ${on.auto_renew}`);
     }
     expect(wrong).toEqual([]);
   });
@@ -227,14 +234,15 @@ describe("made-up members without a gift", () => {
         await deliver(x.event);
         words.push(x.event);
         const is = addUp(words);
-        // RevenueCat is asked too, once a Pro is over, and it may know of a plan whose word is still on its way.
+        // RevenueCat is asked too, once a Pro is over, and it may know of a plan, or of an end, whose word is still on its way.
         const knows = addUp(made.told.flatMap(({ event }) => (event.event_timestamp_ms <= at(x.at) ? [event] : [])));
         const says = { plus: plusTo(row() ?? { plus_until: null, pro_until: null }), pro: hourOf(row()?.pro_until) };
         for (const tier of ["plus", "pro"] as const) {
           // A day that is over may be an older one: nobody has anything by it.
-          const [has, least, most] = [says[tier], is[tier], Math.max(is[tier], knows[tier])].map((day) => Math.max(day, x.at));
-          // While a Pro runs, the Plus beneath it need not be exact: it is put right when the Pro is over (audit F-61).
-          if ((has < least || has > most) && !(tier === "plus" && says.pro > x.at)) wrong.push(`life ${seed}, at ${x.at / DAY} after ${x.event.type}: ${tier} to ${says[tier] / DAY}, and it is paid to ${is[tier] / DAY}`);
+          const [has, least, most] = [says[tier], Math.min(is[tier], knows[tier]), Math.max(is[tier], knows[tier])].map((day) => Math.max(day, x.at));
+          // Until a word says that their Pro is over, the Plus beneath it need not be exact: it is put right then (audit F-61).
+          const proRuns = says.pro > x.at || (says.pro === x.at && x.event.type !== "EXPIRATION");
+          if ((has < least || has > most) && !(tier === "plus" && proRuns)) wrong.push(`life ${seed}, at ${x.at / DAY} after ${x.event.type}: ${tier} to ${says[tier] / DAY}, and it is paid to ${is[tier] / DAY}`);
         }
       }
     }
@@ -243,14 +251,15 @@ describe("made-up members without a gift", () => {
 });
 
 describe("words that cross", () => {
-  it("two or three at once, whatever step of the one falls between two of the other: as if one came after the other", async () => {
+  it("up to five at once, whatever step of the one falls between two of another: as if one came after the other", async () => {
+    let refused = 0;
     for (const seed of seeds()) {
       const made = { ...life(seed), week: null };
       const r = dice(seed ^ 0x9e3779b9);
       afresh();
       const opened = new Set<number>();
       for (let i = 0; i < made.told.length; ) {
-        const some = made.told.slice(i, (i += r.int(1, 3)));
+        const some = made.told.slice(i, (i += r.int(1, 5)));
         vi.setSystemTime(at((some.at(-1) as Life["told"][number]).at));
         made.gifts.forEach((g, n) => {
           if (opened.has(n) || at(g.at) > Date.now() - 2 * 60_000) return;
@@ -259,19 +268,33 @@ describe("words that cross", () => {
         });
         const start = database();
         const states = [];
+        const moved = some.some((x) => x.event.type === "TRANSFER");
         for (const crossing of [false, true]) {
           world.db = start.copy();
-          const words = crossing && r.yes(0.3) ? [...some, some[0]] : some;
-          const jobs = words.map((x) => () => send(x.event));
-          if (crossing) for (const { status } of await atOnce(database(), r, jobs)) expect(status).toBe(200);
-          else for (const job of jobs) await job();
+          const words = crossing && r.yes(0.3) ? [...some, ...some.slice(0, 2)] : some;
+          const jobs: (() => Promise<{ status: number }>)[] = words.map((x) => () => send(x.event));
+          // The hourly look can fall among them too, and the one before the day's emails.
+          for (const often of [0.3, 0.3]) if (crossing && r.yes(often)) jobs.push(async () => (await lookAtGifts(database() as never, new Date()), { status: 200 }));
+          if (!crossing) for (const job of jobs) await job();
+          else {
+            const answers = await atOnce(database(), r, jobs);
+            for (const [n, { status }] of answers.entries()) {
+              if (status === 200) continue;
+              // Of so many in one instant, one can find the row changed each time it looks. It is refused, and RevenueCat sends it again.
+              refused += 1;
+              expect((await jobs[n]()).status).toBe(200);
+            }
+          }
           world.after.length = 0;
           // A plan that went to another account is counted at the next look, or by a word that saw it go.
           await lookAtGifts(database() as never, new Date());
           // That look only adds: whether the plan renews stays as it stood, unless a word saw it go.
           const { plus_until, pro_until, plus_source, auto_renew } = row() ?? {};
-          states.push({ plus_until, pro_until, plus_source, auto_renew: some.some((x) => x.event.type === "TRANSFER") ? "not asked" : auto_renew });
+          states.push({ plus_until, pro_until, plus_source, auto_renew: moved ? "not asked" : auto_renew });
         }
+        // Nor does it take a day: where a plan's move here comes in the instant of a word of it, that word may not have known of it, and the gift stands some days too long until the next one.
+        const [one, other] = states;
+        for (const day of ["plus_until", "pro_until"] as const) if (moved && hourOf(other[day]) > hourOf(one[day])) other[day] = one[day];
         // Without a gift it stays as it was: of two words in one instant the last to be written stands.
         if (made.gifts.some((g, n) => opened.has(n) && at(g.at) > Date.now() - g.days * 86_400_000)) expect(states[1], `life ${seed}, word ${i}`).toEqual(states[0]);
         world.db = start;
@@ -279,6 +302,7 @@ describe("words that cross", () => {
         world.after.length = 0;
       }
     }
+    expect(refused).toBeLessThanOrEqual(Math.ceil(LIVES / 500));
   });
 
   it("a gift opened in the very moment a store writes is never less than all of its days, and the next word has it right", async () => {
@@ -494,10 +518,10 @@ describe("what comes in while a word is worked out", () => {
     expect(logged("gift.days").map((x) => (x.detail as { word: string }).word)).toEqual(["RENEWAL"]);
   });
 
-  it("a gift opened between the reading of the gifts and of the row loses nothing", async () => {
+  it.each(["entitlements", "gifts"])("a gift opened while %s are being read loses nothing", async (table) => {
     await paysWithAGift();
     given(2, { days: 30 });
-    meanwhile("entitlements", "read", () => open(gift(2)));
+    meanwhile(table, "read", () => open(gift(2)));
     await tell("CANCELLATION", 20, { cancel_reason: "UNSUBSCRIBE" });
     expect(says()).toMatchObject({ plus: 150, name: "gift" });
   });
@@ -514,6 +538,133 @@ describe("what comes in while a word is worked out", () => {
     expect(says()).toMatchObject({ plus: 265, pro: 35, name: "stripe", renews: true });
     expect(world.owner).toEqual([]);
   });
+});
+
+describe("what was given too much, before the word that crosses was known, is taken back by whoever gave it", () => {
+  /** A given Pro behind a paid one that was turned off, and a Plus on the website. */
+  const proIsOff = async () => {
+    given(1, { tier: "pro", days: 365 });
+    await tell("INITIAL_PURCHASE", 0, { tier: "pro" });
+    await tell("INITIAL_PURCHASE", 1, { store: "RC_BILLING", from: 1, to: 31 });
+    await opens(2);
+    await tell("CANCELLATION", 3, { tier: "pro", cancel_reason: "UNSUBSCRIBE" });
+    expect(says()).toMatchObject({ pro: 395 });
+  };
+  const plusIsOff = () => tell("CANCELLATION", 4, { store: "RC_BILLING", from: 1, to: 31, cancel_reason: "UNSUBSCRIBE" });
+  const proIsOn = () => send(word("UNCANCELLATION", 4, { tier: "pro" }));
+  /** Something else writes a day of Pro: he, by hand. */
+  const byHand = (to: number) => database().write("entitlements", row() as Row, { pro_until: iso(to) });
+
+  it("a word of Plus, where one of Pro came in between", async () => {
+    await proIsOff();
+    meanwhile("entitlements", "read", proIsOn);
+    await plusIsOff();
+    expect(says()).toEqual({ plus: 31, pro: 30, name: "google", renews: true });
+  });
+
+  it("but never below what stood there before", async () => {
+    await proIsOff();
+    meanwhile("entitlements", "read", async () => {
+      await proIsOn();
+      byHand(60);
+    });
+    await plusIsOff();
+    expect(says()).toMatchObject({ plus: 31, pro: 60 });
+  });
+
+  it("nor what somebody else gave them in the meantime", async () => {
+    await proIsOff();
+    let step = 0;
+    database().before = async (what) => {
+      if (what.table !== "entitlements" || what.does !== "read" || step === 1) return null;
+      await new Promise((r) => setImmediate(r));
+      if (step === 0) {
+        step = 1;
+        await proIsOn();
+        expect(says()).toMatchObject({ pro: 30 });
+        step = 2;
+      } else if (step === 2 && says().pro === 395) {
+        // The word of Plus has given it too much. Before it looks again, he gives them a Pro by hand.
+        step = 3;
+        byHand(200);
+      }
+      return null;
+    };
+    expect(await plusIsOff()).toMatchObject({ status: 200 });
+    expect(step).toBe(3);
+    expect(says()).toMatchObject({ plus: 31, pro: 200 });
+  });
+
+  it("and what somebody else gave too much, and has taken back, is not put there again", async () => {
+    // A given Pro that was opened and never written. The word of their Plus writes it, and looks again: renewal was turned off meanwhile.
+    given(1, { tier: "pro", days: 90, opened: 2 });
+    const steps = [() => undefined, () => keeps("CANCELLATION", 4, { from: 4, to: 34, cancel_reason: "UNSUBSCRIBE" }), () => byHand(200), () => byHand(92)];
+    database().before = async (what) => {
+      if (what.table !== "entitlements" || what.does !== "read") return null;
+      await new Promise((r) => setImmediate(r));
+      steps.shift()?.();
+      return null;
+    };
+    await tell("INITIAL_PURCHASE", 4, { from: 4, to: 34 });
+    expect(steps).toEqual([]);
+    expect(says()).toEqual({ plus: 92, pro: 92, name: "gift", renews: false });
+  });
+
+  it("nor does it forget what it gave, where a word came in between that changes nothing", async () => {
+    // The given Pro that was never written, again. Then the payment itself is told a second time by another name, and then they buy a Pro, whose word is kept and not yet worked out.
+    given(1, { tier: "pro", days: 90, opened: 2 });
+    const steps = [() => undefined, () => keeps("RENEWAL", 4, { from: 4, to: 34 }), () => undefined, () => keeps("INITIAL_PURCHASE", 4, { tier: "pro", from: 4, to: 34 })];
+    const found: unknown[] = [];
+    database().before = async (what) => {
+      if (what.table !== "entitlements" || what.does !== "read") return null;
+      await new Promise((r) => setImmediate(r));
+      if (steps.length) found.push(says().pro);
+      steps.shift()?.();
+      return null;
+    };
+    await tell("INITIAL_PURCHASE", 4, { from: 4, to: 34 });
+    expect(found).toEqual([null, null, 92, 92]);
+    expect(says()).toEqual({ plus: 34, pro: 34, name: "google", renews: true });
+  });
+
+  /** A year of Pro on the website that was turned off, a month of it at Google's that goes on, and a given one that waits. What renews the month changes nothing on their row, so the row does not show that it came. */
+  const twoPros = async () => {
+    const year = { tier: "pro" as const, store: "RC_BILLING", to: 366, product_id: "purify_pro_year" };
+    given(1, { tier: "pro", days: 7 });
+    await tell("INITIAL_PURCHASE", 0, year);
+    await tell("CANCELLATION", 1, { ...year, cancel_reason: "UNSUBSCRIBE" });
+    await tell("INITIAL_PURCHASE", 2, { tier: "pro", from: 2, to: 32 });
+    await tell("INITIAL_PURCHASE", 2, { from: 2, to: 32 });
+    await opens(3);
+    await tell("UNCANCELLATION", 4, { tier: "pro", from: 2, to: 32 });
+    expect(says()).toEqual({ plus: 366, pro: 366, name: "stripe", renews: false });
+  };
+  const itRenews = () => send(word("RENEWAL", 32.01, { tier: "pro", from: 32, to: 62 }));
+
+  it("a word of Plus, where the one of Pro found nothing to write", async () => {
+    await twoPros();
+    meanwhile("entitlements", "read", itRenews, 2);
+    await tell("CANCELLATION", 32.01, { from: 2, to: 32, cancel_reason: "UNSUBSCRIBE" });
+    expect(says()).toEqual({ plus: 366, pro: 366, name: "stripe", renews: false });
+  });
+
+  it("and the hourly look", async () => {
+    await twoPros();
+    meanwhile("entitlements", "read", itRenews, 3);
+    expect(await looks(32.01)).toMatchObject({ looked: 1, added: 1 });
+    expect(says()).toEqual({ plus: 366, pro: 366, name: "stripe", renews: false });
+    expect(logged("gift.days").slice(-2).map((x) => (x.detail as { is: unknown }).is)).toMatchObject([{ pro_until: iso(373), plus_source: "gift" }, { pro_until: iso(366), plus_source: "stripe" }]);
+  });
+});
+
+it("the hourly look leaves the row its name where the day of Plus stays, so the word it crosses finds no older plan there", async () => {
+  // A year that was given runs, and they buy a month of Pro. The look comes by in that moment, and only the day of Pro is later.
+  given(1, { days: 365 });
+  await opens(10);
+  meanwhile("entitlements", "read", () => lookAtGifts(database() as never, new Date()));
+  await tell("INITIAL_PURCHASE", 12, { tier: "pro", from: 12, to: 42 });
+  expect(logged("gift.days")[0]).toMatchObject({ detail: { word: null, is: { pro_until: iso(42) } } });
+  expect(says()).toEqual({ plus: 42, pro: 42, name: "google", renews: true });
 });
 
 describe("a plan that moves between two accounts", () => {

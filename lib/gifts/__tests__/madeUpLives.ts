@@ -296,8 +296,11 @@ export function standing(words: readonly Event[]): Stands[] {
   const changed = (payment: Event, change: Event) => change.type === "PRODUCT_CHANGE" && change.store === payment.store && change.product_id === payment.replaces && Math.abs(change.event_timestamp_ms - payment.event_timestamp_ms) < 60_000;
   for (const e of told) {
     const was = plans.get(key(e));
-    // A change says nothing new of the plan they leave, nor does it bring it back.
-    if (e.type === "PRODUCT_CHANGE" && (was || told.some((x) => changed(x, e)))) continue;
+    // A change says nothing new of the plan they leave, nor does it bring it back. But it can be the first word of one that came from another account.
+    const heardOf = was && Number(was.last.purchased_at_ms) >= Number(e.purchased_at_ms);
+    // The end of an older period can be told after the plan was bought again: it ends nothing of the new one.
+    if (e.type === "EXPIRATION" && was && Number(was.last.purchased_at_ms) > Number(e.purchased_at_ms)) continue;
+    if (e.type === "PRODUCT_CHANGE" && (heardOf || told.some((x) => changed(x, e)))) continue;
     const named = Number(e.expiration_at_ms);
     const over = e.type === "EXPIRATION";
     const byCard = e.cancel_reason === "BILLING_ERROR";
@@ -308,7 +311,13 @@ export function standing(words: readonly Event[]): Stands[] {
     const pays = e.type === "RENEWAL" || e.type === "INITIAL_PURCHASE";
     const before = was && e.store === "APP_STORE" && Number(e.purchased_at_ms) > e.event_timestamp_ms ? { ...was, ends: Math.min(was.ends, Number(e.purchased_at_ms)), before: null } : null;
     plans.set(key(e), { last: e, paid: named, ends, over, failed: byCard || e.type === "BILLING_ISSUE" || (!pays && !!was?.failed), before });
-    if (e.replaces && e.store !== "APP_STORE" && told.some((x) => changed(e, x))) plans.delete(key(e, e.replaces));
+    if (e.store === "APP_STORE" || !pays) continue;
+    if (e.replaces && told.some((x) => changed(e, x))) plans.delete(key(e, e.replaces));
+    // Changed from the next payment on: this is that payment, and it can be late by the days of grace.
+    for (const c of told) {
+      const left = c.type === "PRODUCT_CHANGE" && c.store === e.store && c.new_product_id === e.product_id && c.product_id !== e.product_id ? plans.get(key(c)) : undefined;
+      if (left && Number(e.purchased_at_ms) >= left.paid && Number(e.purchased_at_ms) <= left.ends) plans.delete(key(c));
+    }
   }
   return [...plans.values()];
 }
