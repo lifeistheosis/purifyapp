@@ -127,7 +127,7 @@ function WideRow({ item, onOpen, onRemove }: { item: FeedItem; onOpen: () => voi
   );
   const external = item.href?.startsWith("https://") ?? false;
   return (
-    <SwipeRow onRemove={onRemove} removeLabel={t("common.remove")} className="rounded-xl" rowClassName="rounded-xl transition-colors group-hover:bg-card [&>button]:end-1 [&>button]:min-w-11 [&>button]:rounded-lg [&>button]:bg-transparent [&>button]:px-2 [&>button]:text-end [&>button]:focus-visible:outline-offset-[-3px]! [.group:has(:focus-visible)_&>button]:opacity-100">
+    <SwipeRow onRemove={onRemove} removeLabel={t("common.remove")} className="rounded-xl" rowClassName="rounded-xl transition-colors group-hover:bg-card [&>button]:end-1 [&>button]:min-w-11 [&>button]:rounded-lg [&>button]:bg-transparent [&>button]:px-2 [&>button]:text-end [&>button]:focus-visible:outline-offset-[-3px]! [.group:has(:focus-visible)_&>[data-swipe-remove]]:opacity-100">
       {item.kind === "clergy" ? (
         <button
           type="button"

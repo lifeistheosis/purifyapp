@@ -108,7 +108,7 @@ export function Footer() {
  ];
 
  return (
-  <footer className="bg-night border-t border-white/8">
+  <footer data-site-foot="" className="bg-night border-t border-white/8">
    <div className="mx-auto max-w-[1240px] px-5 md:px-8 pt-6 pb-10 md:py-20">
     {/* Phones: the groups as headings in two columns that open on a
         tap, so the whole footer fits one screen (the owner, 2026-09-30: "too
