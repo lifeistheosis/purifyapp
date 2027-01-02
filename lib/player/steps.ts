@@ -23,12 +23,22 @@ import { readingOfSrc } from "@/lib/readAloud/chapters";
  *    passing over a version that may not play now (lib/chants/live.ts).
  *  - Today's readings, heard one after another, step to the reading before
  *    and after (lib/readings/listen.ts), not out of them into the chapters.
+ *  - The verse of the day, read alone, steps nowhere: a sentence has no
+ *    neighbours, and no fifteen seconds to go back or on by.
  *  - Read opens the text being played where it has got to: the chapter at
  *    the verse being read, or the chant's page.
  */
 
-/** The Bible read aloud: a chapter. A chant: its slug. Another text read aloud (1.9, lib/listen/texts.ts): its recording's name and the page it is read on. */
-export type Playing = { kind: "chapter"; book: string; chapter: number } | { kind: "chant"; slug: string } | { kind: "text"; id: string; href: string } | null;
+/**
+ * The Bible read aloud: a chapter, or the verse of the day alone. A chant: its slug. Another text read aloud (1.9,
+ * lib/listen/texts.ts): its recording's name and the page it is read on.
+ */
+export type Playing =
+  | { kind: "chapter"; book: string; chapter: number }
+  | { kind: "verse"; book: string; chapter: number; verse: number }
+  | { kind: "chant"; slug: string }
+  | { kind: "text"; id: string; href: string }
+  | null;
 
 /**
  * Where a chant's recordings are kept: Purify's bucket since 1.8
@@ -39,6 +49,9 @@ const CHANT_RECORDING = /(?:\/audio\/chants|\/\/audio\.purifyapp\.net\/chants)\/
 
 /** Where another text's recording is kept: Purify's bucket, audio.purifyapp.net/listen/<its name>.mp3 (lib/listen/recordings.ts). */
 const TEXT_RECORDING = /\/listen\/((?:life|history|theology|council|work)\/[a-z0-9/-]+)\.mp3(?:$|[?#])/;
+
+/** The verse of the day's own recording, named by its place and a print of its words (2.2, lib/today/verseSound.ts). */
+const VERSE_RECORDING = /\/audio\/listen\/verse\/([a-z0-9-]+)-(\d+)-(\d+)-[0-9a-f]{8}\.mp3(?:$|[?#])/;
 
 /** A chant's row as the player needs it: its slug and its versions' recordings, in order. */
 export type ChantRowLike<V extends ChantVersionLike = ChantVersionLike> = { slug: string; variants: readonly V[] };
@@ -73,6 +86,8 @@ export function playingOf(src: string | null, chants: readonly ChantRowLike[] | 
   if (!src) return null;
   const reading = readingOfSrc(src);
   if (reading) return { kind: "chapter", ...reading };
+  const alone = VERSE_RECORDING.exec(src);
+  if (alone) return { kind: "verse", book: alone[1], chapter: Number(alone[2]), verse: Number(alone[3]) };
   // Another text: the bucket's recording, or its copy saved on the phone.
   const text = TEXT_RECORDING.exec(src)?.[1] ?? idOfSavedSrc(src);
   const ref = text ? parseListenId(text) : null;
@@ -135,14 +150,16 @@ export function readHref(playing: Playing, verse?: number | null): string | null
     const at = typeof verse === "number" && verse > 0 ? `#v${verse}` : "";
     return `/bible/${playing.book}/${playing.chapter}${at}`;
   }
+  if (playing.kind === "verse") return `/bible/${playing.book}/${playing.chapter}#v${playing.verse}`;
   // Another text: its page, at the part being read.
   if (playing.kind === "text") return playing.href;
   return `/chants/${playing.slug}`;
 }
 
-/** What Share hands on: the page of what is playing, the chapter or the chant. */
+/** What Share hands on: the page of what is playing, the chapter, the verse in it or the chant. */
 export function shareHref(playing: Playing): string | null {
   if (!playing) return null;
   if (playing.kind === "text") return playing.href.split("#")[0];
+  if (playing.kind === "verse") return readHref(playing);
   return playing.kind === "chapter" ? `/bible/${playing.book}/${playing.chapter}` : `/chants/${playing.slug}`;
 }

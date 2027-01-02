@@ -130,7 +130,7 @@ export function LineBand({
       // His face stands on the side he looks from in every language, so the card does not turn with the page.
       data-mock-allow="mirror"
       data-mock-why="the portrait stands on the side the speaker looks from, in every language (lib/today/saintFaces.ts, standsOn)"
-      className={cn("relative flex min-h-full flex-1", side && "min-h-[216px]")}
+      className={cn("relative grid min-h-full flex-1 grid-cols-1", side && "min-h-[216px]")}
     >
       {face && side && !faceLater ? (
         <FacePortrait

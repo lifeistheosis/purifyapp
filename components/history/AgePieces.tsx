@@ -2,11 +2,10 @@
 // Server-safe: nothing here asks the device, so the pages are written whole for the website and the apps alike.
 
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import type { ComponentProps } from "react";
 
 import { T } from "@/components/i18n/T";
 import { NewFirst, NewGlow } from "@/components/library/NewMarks";
-import { ArrivingImage } from "@/components/ui/ArrivingImage";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Church } from "@/components/ui/icons/Church";
 import { ageYears, eventCarry, smallCut } from "@/lib/history/ages";
@@ -15,59 +14,13 @@ import { historyMediaSrc } from "@/lib/history/media";
 import { TILE_PREVIEW } from "@/lib/history/tilePreviews";
 import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
 
+import { Framed } from "./Framed";
+
 import "./ages.css";
 
-/**
- * A picture in its frame. Until it comes, and with no signal, the frame holds the same picture a few pixels wide (its
- * preview), so it is never an empty box and nothing round it moves. One on the first screen comes with its page and is
- * never lazy, which is what lets the page wait for it; one further down arrives whole as the reader nears it.
- *
- * It says nothing of itself: the words of its door stand beside it, and the event's own page describes the whole picture.
- */
-export function Plate({
-  avif,
-  fallback,
-  preview,
-  focus,
-  carry,
-  lands = false,
-  first = false,
-  lead = false,
-  className,
-}: {
-  avif: string;
-  /** The same picture for what cannot read AVIF (iOS 15). */
-  fallback: string;
-  preview?: string;
-  focus?: string;
-  /** What it is called as it goes to the page it opens (lib/ui/routeMotion.ts). */
-  carry?: string;
-  /** The same picture, tapped on the page before, comes to rest here. */
-  lands?: boolean;
-  /** On the first screen of a phone: it comes with the page. */
-  first?: boolean;
-  /** The page's largest picture, asked for before the others. */
-  lead?: boolean;
-  className: string;
-}) {
-  const style: CSSProperties | undefined =
-    preview || focus
-      ? { ...(preview ? { backgroundImage: `url("${preview}")` } : {}), ...(focus ? ({ "--focus": focus } as CSSProperties) : {}) }
-      : undefined;
-  const src = historyMediaSrc(fallback, IS_STATIC_EXPORT);
-  return (
-    <span data-carry={carry} data-carry-into={lands ? carry : undefined} className={`history-plate ${className}`} style={style}>
-      <picture>
-        <source type="image/avif" srcSet={historyMediaSrc(avif, IS_STATIC_EXPORT)} />
-        {first ? (
-          // eslint-disable-next-line @next/next/no-img-element -- a static export serves files as they are.
-          <img src={src} alt="" decoding="async" fetchPriority={lead ? "high" : undefined} />
-        ) : (
-          <ArrivingImage src={src} loading="lazy" decoding="async" />
-        )}
-      </picture>
-    </span>
-  );
+/** A picture of the history in its frame (Framed.tsx), by its address in public/: the apps ask the website for it. */
+export function Plate({ avif, fallback, ...more }: Omit<ComponentProps<typeof Framed>, "avif" | "src"> & { avif: string; fallback: string }) {
+  return <Framed {...more} avif={historyMediaSrc(avif, IS_STATIC_EXPORT)} src={historyMediaSrc(fallback, IS_STATIC_EXPORT)} />;
 }
 
 /** "313–431"; and of the last age, which has no end yet, "Since 1917". */

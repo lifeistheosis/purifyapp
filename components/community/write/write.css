@@ -63,9 +63,30 @@
   font-size: 17px;
   line-height: 1.45;
  }
+ /* A line is shared, and a word about it may stand beside it. */
+ .write-words-short {
+  min-height: 52px;
+ }
  :is(.write-title, .write-words)::placeholder {
   color: var(--quiet);
   opacity: 1;
+ }
+ /* A line among the others: two whole lines of it, and never one cut through the middle. */
+ .write-begins {
+  max-height: 2.7em;
+  overflow: hidden;
+ }
+ /* Another way of writing takes the place of what stood under the kinds, and another line its card's: each comes up into its
+    place. Two names for one movement, so that the next one is begun anew. */
+ .write-turn[data-turn="1"],
+ .write-line[data-picked] {
+  animation: write-turn-1 200ms var(--ease-house) backwards;
+ }
+ .write-turn[data-turn="2"] {
+  animation: write-turn-2 200ms var(--ease-house) backwards;
+ }
+ :where([data-motion="reduce"]) :is(.write-turn[data-turn], .write-line[data-picked]) {
+  animation: none;
  }
 }
 
@@ -78,6 +99,27 @@
  to {
   transform: translateY(100%);
  }
+}
+@keyframes write-turn-1 {
+ from {
+  opacity: 0;
+  transform: translateY(8px);
+ }
+}
+@keyframes write-turn-2 {
+ from {
+  opacity: 0;
+  transform: translateY(8px);
+ }
+}
+
+/* On a phone every field is held to 16px, so that none zooms as it is tapped (app/globals.css). These are larger than that,
+   and keep their own size. No layer, to have the word over that rule. */
+.write-page .write-title {
+ font-size: 22px;
+}
+.write-page .write-words {
+ font-size: 17px;
 }
 
 /* A tapped field's fine edge (app/globals.css) is not drawn here: words on the page itself have no padding for one. A

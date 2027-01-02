@@ -203,9 +203,13 @@ const NAMED_BY_QUERY: ReadonlyMap<string, string> = new Map([
   ["community", "post"],
 ]);
 
+/** In the apps the men of a Church's line share one page too, ?who= (2.2; components/history/line/ManFromQuery.tsx). */
+const MEN_OF_A_LINE = /^history\/apostolic-succession\/[^/]+\/man$/;
+const queryNaming = (at: string) => NAMED_BY_QUERY.get(at) ?? (MEN_OF_A_LINE.test(at) ? "who" : undefined);
+
 /** Whether the page at this path is addressed by its query (above). */
 export function namedByQuery(pathname: string): boolean {
-  return NAMED_BY_QUERY.has(depth(pathname).join("/"));
+  return queryNaming(depth(pathname).join("/")) !== undefined;
 }
 
 /**
@@ -215,7 +219,7 @@ export function namedByQuery(pathname: string): boolean {
  */
 export function pageOf(pathname: string, search = ""): string {
   const at = depth(pathname).join("/");
-  const by = NAMED_BY_QUERY.get(at);
+  const by = queryNaming(at);
   const which = by ? new URLSearchParams(search).get(by) : null;
   return which ? `${at}?${by}=${encodeURIComponent(which)}` : at;
 }

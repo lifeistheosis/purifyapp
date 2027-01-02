@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 import { apiFetch } from "@/lib/api/client";
 import { askStands, clergyHereOf, type ClergyHere } from "@/lib/community/clergyActive";
@@ -22,6 +22,9 @@ function stoodLast(): boolean {
     return true;
   }
 }
+const stays = () => () => {};
+/** The website's server cannot know what a phone was told, so a page it drew wakes with the row standing. */
+const standsAtFirst = () => true;
 function keepStood(stands: boolean): void {
   try {
     if (stands) window.localStorage.removeItem(STOOD_KEY);
@@ -66,6 +69,6 @@ export function useClergyActive(): { active: number | null; stands: boolean } | 
 
 /** The same, for a row that is drawn before the answer: as it was when this phone was last told, and standing the first time. */
 export function useAskStands(clergy: { stands: boolean } | undefined): boolean {
-  const [last] = useState(stoodLast);
+  const last = useSyncExternalStore(stays, stoodLast, standsAtFirst);
   return clergy?.stands ?? last;
 }

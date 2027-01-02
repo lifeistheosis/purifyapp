@@ -35,11 +35,14 @@
 
 import source from "@/data/history/succession/constantinople.json";
 
+import type { ChurchId } from "./churches";
 import { eraForYear, HISTORY_ERAS, type Era } from "./events";
 
 export type SuccessionRow = { saint: boolean; name: string; served: string; feast: string };
 
 export type Bishop = {
+  /** The Church whose line he stands in (lib/history/churches.ts). */
+  see: ChurchId;
   /** A stable anchor for the man's row: "john-i-chrysostom". */
   id: string;
   /** His name as the list gives it, without its marks of a term. */
@@ -52,6 +55,8 @@ export type Bishop = {
   feast?: string;
   /** Each of his terms as the list gives it, in English, oldest first. */
   served: string[];
+  /** Where the list gives one stretch of years for several men together, and him none of his own: that stretch, "134–185". */
+  within?: string;
   /** The year that sets his place in the line and his era (never shown). */
   start: number;
   era: Era;
@@ -78,6 +83,8 @@ export const THE_CALL = {
   cite: "Matthew 4:18-20, King James Version",
   text: "And Jesus, walking by the sea of Galilee, saw two brethren, Simon called Peter, and Andrew his brother, casting a net into the sea: for they were fishers. And he saith unto them, Follow me, and I will make you fishers of men. And they straightway left their nets, and followed him.",
 } as const;
+
+export { CHRIST_ICON, HE_SAID, stretchOf } from "./lineWords";
 
 /** The first bishop the writings of his own time know (306 to 314); every one before him is the tradition's. */
 export const FIRST_ATTESTED = "Metrophanes I";
@@ -224,7 +231,7 @@ function nameAndTitle(base: string): { name: string; title?: string } {
   return { name: base };
 }
 
-const idOf = (name: string) =>
+export const idOf = (name: string) =>
   name
     .toLowerCase()
     .normalize("NFKD")
@@ -276,6 +283,7 @@ export function succession(rows: readonly SuccessionRow[] = SUCCESSION_ROWS): Bi
     // "1991-": a term the list leaves open is today's (Dometios's "--" is no years at all).
     const today = /^\d+-$/.test(row.served.trim());
     const bishop: Bishop = {
+      see: "constantinople",
       id: idOf(name),
       name,
       ...(title ? { title } : {}),

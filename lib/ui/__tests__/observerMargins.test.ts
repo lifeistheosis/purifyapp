@@ -43,7 +43,7 @@ const HELPED = FILES.flatMap((file) => {
 describe("an observer's margin", () => {
   it("is found in the places this test knows of", () => {
     // A positive control: an empty scan would pass everything below.
-    expect(HELPED.length).toBeGreaterThanOrEqual(6);
+    expect(HELPED.length).toBeGreaterThanOrEqual(5);
     expect(HELPED.map((h) => h.file)).toContain("components/start/liturgy/FirstLiturgyGuide.tsx");
   });
 

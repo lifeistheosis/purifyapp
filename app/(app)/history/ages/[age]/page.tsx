@@ -35,7 +35,7 @@ export default async function HistoryAgePage({ params }: { params: Promise<{ age
   return (
     <>
       {/* The short name, which a narrow bar holds whole. */}
-      <MobileTopBar titleKey={eraKey(age, "short")} back backFallback="/history" revealTitleOn="age-title" trailing={<SectionInfo section="history" />} />
+      <MobileTopBar titleKey={eraKey(age, "label")} shortTitleKey={eraKey(age, "short")} back backFallback="/history" revealTitleOn="age-title" trailing={<SectionInfo section="history" />} />
       <div className="history-page history-line">
         <AgePage era={age} />
       </div>

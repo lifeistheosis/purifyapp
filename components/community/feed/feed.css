@@ -44,6 +44,14 @@
   text-align: match-parent;
  }
 
+ /* The reader's own post, as the page it was written on goes down and uncovers it (useFresh.ts): it comes up into its place. */
+ [data-fresh] {
+  animation: post-comes 320ms var(--ease-house) 180ms backwards;
+ }
+ :where([data-motion="reduce"]) [data-fresh] {
+  animation: none;
+ }
+
  /* ── What it says ─────────────────────────────────────────────────────── */
  .post-title {
   color: var(--ink);
@@ -105,7 +113,14 @@
  .post-act svg[data-given] {
   animation: post-given 240ms var(--ease-house) backwards;
  }
- :where([data-motion="reduce"]) .post-act svg[data-given] {
+ /* And the number turns with the press: the new one comes up into its place, or down where the like is taken back. */
+ .post-count[data-turn] {
+  animation: count-turn 200ms var(--ease-house) backwards;
+ }
+ .post-count[data-turn="down"] {
+  --turn: -6px;
+ }
+ :where([data-motion="reduce"]) :is(.post-act svg[data-given], .post-count[data-turn]) {
   animation: none;
  }
 
@@ -355,10 +370,22 @@
   transform: translateY(var(--tray-rise)) scale(0.94);
  }
 }
+@keyframes post-comes {
+ from {
+  opacity: 0;
+  transform: translateY(16px);
+ }
+}
 @keyframes post-given {
  from {
   opacity: 0.3;
   scale: 0.72;
+ }
+}
+@keyframes count-turn {
+ from {
+  opacity: 0;
+  transform: translateY(var(--turn, 6px));
  }
 }
 @keyframes reply-lit {

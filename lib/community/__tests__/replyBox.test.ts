@@ -182,7 +182,7 @@ describe("the box on a thread", () => {
 
   it("shows a reply with its breaks, and one still sending in the same type and spacing", () => {
     const WORDS = "One.\n\nTwo.";
-    const html = replies({ replies: [aReply({ body: WORDS })], pending: [{ tempId: 1, body: WORDS, status: "sending" }] });
+    const html = replies({ replies: [aReply({ body: WORDS })], pending: [{ id: "a", words: WORDS, at: 0, going: true }] });
     const [there, sending] = tags(html, "post-words").map((p) => attr(p, "class")!.split(" "));
     expect(html.split(WORDS)).toHaveLength(3);
     // The one on its way is quieter, and that is all.

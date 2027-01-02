@@ -5,7 +5,7 @@ His notes N16 (Orthodox History) and N17 (From Bartholomew back to Christ), buil
 | Part | State |
 |---|---|
 | **Orthodox History, its ages, and the foot of every event** (N16) | On the branch since January 2 |
-| **From Christ down the line of bishops** (N17) | Next |
+| **From Christ to today: twelve Churches and their bishops** (N17) | On the branch since January 2, **in test builds alone: his priest reads it first** |
 
 ![Android 123 above, and now: the front, further down, an age, the foot of an event](history.webp)
 
@@ -55,9 +55,10 @@ With no signal every frame holds its own picture a few pixels wide, never an emp
 - `lib/history/ages.ts`: the ages, what opens each, where a door leads. An age of one event (the mission to Alaska) opens the event itself.
 - `components/history/HistoryFront.tsx`, `AgePage.tsx`, and what they share, `AgePieces.tsx`; the stylesheet beside them, `ages.css`. The foot: `EventRelations.tsx`.
 - The ages are written ahead for the website and inside the apps, so they open with no signal.
+- **A name in a tile parts a long word only where a whole line is too short for it** (`TileName.tsx`), read in all 21 languages at five widths. In an age's bar stands its whole name, and its short one where the bar has no room for it (`shortTitleKey`, `components/nav/MobileTopBar.tsx`).
 - **No new word.** All of it was in the 21 languages already. Words nobody says now stay in the catalogs: `study.history.` `continueAt`, `chooseEra`, `eraCount`, `timelineLabel`, `filterWithCount`, `shownCount`, `noMatch`, `countLine` and `category.*`.
 
-## What was checked
+## What was checked of it
 
 On the app's own export (Android, test build), January 2, 2027:
 
@@ -71,6 +72,79 @@ On the app's own export (Android, test build), January 2, 2027:
 - Types, lint and the whole unit suite: 21,871 passed at the first run, and the five that still read the old page were mended and pass.
 
 Not checked: a phone in the hand, and an iPhone.
+
+## From Christ to today: one line through every man
+
+His words: "better redesign for this also". The old page was all text, and nothing on it showed the line, which is the point of the page.
+
+![Android 123 above, and now: the front, the twelve Churches, further down, one Church's line, one man of it](lines.webp)
+
+| What | Why | What it does for the reader |
+|---|---|---|
+| **The door on History's front is the thing itself:** Christ, and from Him one line that turns to four Apostles | It was a row with a small icon, "From Bartholomew back to Christ" | They have understood it before they read it |
+| **The page begins with Jesus Christ,** His icon the largest, and His words: "Go ye therefore, and teach all nations." From Him the line goes down | The old page began with the Patriarch of today. Christ stood at its foot, sixteen screens down, as a name | They look down the line and see Who it comes from |
+| **Twelve Churches, each with the saint it began with and its bishop today,** all one size, by age and never by rank. Rome stands among them, until 1054 | Only Constantinople had a line | Whoever they are, their own Church is there, and none stands over another |
+| **A row under the title, "In plain words":** what a bishop is, and how one follows another, in three sentences | Somebody who is new does not know what they are looking at. It is the councils' row, and one choice for both | It is open for them, and one closed line for a reader who has said that they are Orthodox |
+| **At its foot stands the other half of His saying:** "I am with you alway, even unto the end of the world." | The page ended in its sources | They read by Whose promise it goes on |
+
+**One Church's line**
+
+| What | Why | What it does for the reader |
+|---|---|---|
+| **One line from Christ through every man,** and it never breaks: 1,408 bishops in twelve lines | Names and years stood in a table | They follow it with the thumb, from Christ to the one who serves today |
+| **A saint with an icon has his face on the line.** A saint without one has a larger name. Every other man has his name and his years | The first face came nearly five screens down, as large as a stamp | They meet people on the way, not a list |
+| **Years without a bishop are told in a sentence, on the line itself** | An empty stretch reads as a mistake | Nothing is hidden, and nothing has to be guessed |
+| **A younger Church goes back through its mother:** Bulgaria, Serbia, Romania and Russia through Constantinople, which opens there | It is how each of them came to the Apostles | They see that the line is one |
+| **Every man opens.** A saint opens his page among the saints. Every other man has a page now: who came before him, who after, and what is known of him | Only the saints opened | No name is a dead end |
+| **The picture goes with them:** Christ from the front, a Church's saint into the first place of its line. Back returns to the very man | Every page switch is a transition | They are never lost in a long line |
+
+**On a tablet and a computer** the line runs across, row after row, through the middle of the icons: it comes in from one edge of the screen and goes out over the other. The twelve Churches hang from one trunk, four to a row, six on a wide screen. On a computer Christ stays at the side while the whole of it passes.
+
+**Where it stands until his priest has read it.** `lib/history/linesOpen.ts` opens all of it in a test build, and nothing of it anywhere else: the website and the stores' builds keep the old page, its door and its address, and an address of the new pages is not found there. What is to do on the day it opens is written in that file.
+
+### Lines that wait for his priest, and where each lives
+
+The ten questions on the lists: `docs/plans/theology/lines/for-a-priest.md`. Besides them, every line around the lists:
+
+| The line | Where |
+|---|---|
+| What a bishop is, in three sentences | `clarity.line.says`; what it rests on: `../prayers/history.md` |
+| "From Christ to today", over the twelve | `study.history.succession.fromChrist` |
+| Christ over every line, and His icon | `Christ` in `components/history/line/pieces.tsx`; `CHRIST_ICON` in `lib/history/lineWords.ts` |
+| Matthew 28:19 at the head and 28:20 at the foot, over all Churches alike | `HE_SAID` in `lib/history/lineWords.ts` |
+| "The line of Constantinople goes back through here" | `study.history.succession.through` |
+| "In the line of the Church of Greece", on the page of a man whose Church is a land | `study.history.succession.inLine` |
+| "Its bishops in turn, from St. Andrew to Bartholomew today", over a line and on the door to it | `study.history.succession.lineLede`, `.lineLedeUntil`; `LineDoor` in `components/history/line/Man.tsx` |
+| What is told of Jeremias II and of Nestorius | `MEN` in `lib/history/men.ts` |
+| Why no name stands in some years | `study.history.succession.gap.*`; the years in `GAPS`, `lib/history/lines.ts` |
+| How sure each list is | `study.history.succession.sure.*` |
+| Who stands in each list, in what order, and who is called a saint | `data/history/succession/`, and Constantinople's in `lib/history/succession.ts` |
+
+### Its pictures
+
+The icon of the saint each Church began with (twelve, and four of them in a small cut for the door), Christ the Pantocrator, and the frescoes of Constantinople's first bishops: `public/history/media/churches/` and `line/`, **1.6 MB and 1.2 MB, streamed from the website once it is open there.** A test build carries them. Every other face is the icon of the saint's own page. Rights: `docs/licensing/HISTORY_MEDIA.md`, "From Christ to today".
+
+### How it is built
+
+- `lib/history/lines.ts` reads the twelve lists; `churches.ts` says what stands over each; `linePictures.ts` which face is whose; `men.ts` what is told of a man, each fact from a named book.
+- `components/history/line/`: the twelve (`Churches.tsx`), a line (`ChurchLine.tsx`), a man (`Man.tsx`), the door (`LinesDoor.tsx`), and `line.css`. The line is borders and quarters of a ring: no picture, no script, and nothing on these pages moves.
+- **In the apps a man of whom nothing is told yet has no file of his own:** one page opens for all of them and reads his Church's list (`/history/apostolic-succession/<church>/man/?who=<his name>`, `app/history-data/`). Over a thousand files with two names and a date in each would be weight for nothing. On the website each has his own address.
+- **One new line,** the row in plain words, in English alone until he has read it (`lib/i18n/waiting/clarity`). All the rest was in the 21 languages already. A man's name and what is told of him are in English for now.
+
+## What was checked of it
+
+On the app's own export (Android, test build), January 2, 2027:
+
+- **By eye:** beside Android 123; Dark, Light, True black, Roses and Christmas 2026, on his phone and on a tablet; 360 wide; Arabic; large letters. The moves frame by frame: from History to the twelve, to a Church, to a man, and back.
+- **The design's check** in every look, with the pixels read, on History's front, the twelve, three Churches' lines and a man's page: no fault.
+- **The line never breaks.** On each of the twelve it was followed pixel by pixel, from Christ to the last man and on to His promise. On the page of the twelve its color reaches every one of them.
+- **No word is cut** at 100, 160 and 200 percent letters, in English and Arabic. It had found long words past the edge at 200, on two events' pages and an age's: every page of History breaks such a word now.
+- **With motion off** nothing moves, and Back returns to the very place one left.
+- **The walks of the export:** 1,408 bishops, each Church's line run through to its end; the pages opened with no signal, a man without a file of his own among them; Arabic; four iPads, standing and on their side.
+- **The website built twice.** As it goes out, closed: its own test finds the old page, and none of the new addresses. It had found a bishop's address that broke where it should say "not found"; mended. And once with the lines open, for a trial: every kind of address answers, and a name nobody bore is not found.
+- Types, lint and the whole unit suite: 22,194 passed. The one that failed had found two costly rules in the new stylesheet; they are mended, and it passes.
+
+Not checked: a phone in the hand, an iPhone, and how fast a line opens on an older phone.
 
 ## His notes, line by line
 
@@ -88,5 +162,6 @@ Not checked: a phone in the hand, and an iPhone.
 
 | His line | |
 |---|---|
-| "better redesign for this also" | Next |
-| Noticed: it is all text, and nothing shows the unbroken line from one bishop to the next | Next |
+| "better redesign for this also" | Done, in test builds: it begins with Christ, and twelve Churches stand on His line where one did |
+| Noticed: it is all text, with no pictures | Done: thirteen faces on the first page, and on the lines every saint whose icon the app has |
+| Noticed: nothing shows the unbroken line from one bishop to the next, which is the point of the page | Done: one line runs from Christ through every man. It is measured, not only drawn: no break in any of the twelve |

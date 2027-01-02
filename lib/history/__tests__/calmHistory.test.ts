@@ -36,18 +36,40 @@ const code = (path: string) =>
     .replace(/^\s*\/\/.*$/gm, "")
     .replace(/\{\s*\/\*[\s\S]*?\*\/\s*\}/g, "");
 
-const COMPONENTS = readdirSync(join(root, "components", "history"))
-  .filter((f) => f.endsWith(".tsx") || f.endsWith(".ts"))
-  .map((f) => `components/history/${f}`);
+const COMPONENTS = ["components/history", "components/history/line"].flatMap((dir) =>
+  readdirSync(join(root, dir))
+    .filter((f) => f.endsWith(".tsx") || f.endsWith(".ts"))
+    .map((f) => `${dir}/${f}`),
+);
 // No loading.tsx, on purpose: see "arrives whole and still" below.
 const AGE = "app/(app)/history/ages/[age]/page.tsx";
-const PAGES = ["app/(app)/history/page.tsx", AGE, "app/(app)/history/[slug]/page.tsx"];
+const LINES = "app/(app)/history/apostolic-succession";
+const PAGES = [
+  "app/(app)/history/page.tsx",
+  AGE,
+  "app/(app)/history/[slug]/page.tsx",
+  // The twelve Churches, one Church's line, and a man's page on the website and in the apps (N17).
+  `${LINES}/page.tsx`,
+  `${LINES}/[church]/page.tsx`,
+  `${LINES}/[church]/[man]/page.tsx`,
+  `${LINES}/[church]/man/page.tsx`,
+];
 const FILES = [...COMPONENTS, ...PAGES];
+/** The pages' own names: the front's, an age's, an event's, the lines' and a Church's (each in its page), and a bishop's. */
+const OWN_TITLE = new Set([
+  "app/(app)/history/page.tsx",
+  "components/history/AgePage.tsx",
+  "components/history/EventArticle.tsx",
+  `${LINES}/page.tsx`,
+  `${LINES}/[church]/page.tsx`,
+  "components/history/line/Man.tsx",
+]);
 /** The front and the page of an age. */
 const FRONT = code("components/history/HistoryFront.tsx");
 const AGE_PAGE = code("components/history/AgePage.tsx");
-/** What the pages share: a picture in its frame, an age's years, an event as a row. */
+/** What the pages share: an age's years, an event as a row; and a picture in its frame. */
 const PIECES = code("components/history/AgePieces.tsx");
+const FRAMED = code("components/history/Framed.tsx");
 const AGES_CSS = read("components/history/ages.css").replace(/\/\*[\s\S]*?\*\//g, "");
 
 describe("Orthodox History's look", () => {
@@ -106,7 +128,7 @@ describe("the ages", () => {
     // A real link, for a search engine and a reader without script.
     expect(FRONT).toContain('<Link href={ageHref(era)} className="history-age tap-press">');
     expect(FRONT.indexOf("<Plate")).toBeLessThan(FRONT.indexOf("<AgeYears era={era} />"));
-    expect(FRONT.indexOf("<AgeYears era={era} />")).toBeLessThan(FRONT.indexOf('<T k={eraKey(era, "label")} />'));
+    expect(FRONT.indexOf("<AgeYears era={era} />")).toBeLessThan(FRONT.indexOf('<TileName k={eraKey(era, "label")} />'));
     // The beginning and today stand as wide as the page; the ages between them stand two to a row on a phone.
     expect(AGES_CSS).toMatch(/\.history-ages > :is\(:first-child, :last-child\) \{\s*grid-column: 1 \/ -1;/);
     expect(AGES_CSS).toMatch(/\.history-ages \{\s*--in-row: 2;/);
@@ -142,7 +164,14 @@ describe("the ages", () => {
 
   it("set every name whole, wrapping if it must, and stand one to a row where the letters are too large for two", () => {
     for (const source of [FRONT, AGE_PAGE, AGES_CSS]) expect(source).not.toMatch(/truncate|line-clamp|text-overflow|ellipsis/);
-    expect(AGES_CSS).toMatch(/\.history-age-name \{[^}]*overflow-wrap: anywhere;/);
+    // A long word goes to a line of its own before it is parted ("Imperial and con-ciliar" beside an empty line; the Overseer's find).
+    for (const file of COMPONENTS) {
+      const names = code(file).match(/className="history-age-name"/g)?.length ?? 0;
+      expect(code(file).match(/className="history-age-name">\s*<TileName k=/g)?.length ?? 0, file).toBe(names);
+    }
+    expect(FRONT).toContain("<TileName k=");
+    expect(AGES_CSS).toMatch(/\.history-long-word \{\s*display: inline-block;\s*max-width: 100%;\s*overflow-wrap: anywhere;\s*hyphens: auto;/);
+    expect(AGES_CSS.match(/hyphens: auto/g)).toHaveLength(1);
     expect(AGES_CSS).toContain("120px * var(--letters, 1)");
   });
 
@@ -157,7 +186,7 @@ describe("the ages", () => {
     );
     expect(code("app/(app)/history/page.tsx")).toContain('id="history-title"');
     expect(code(AGE)).toMatch(
-      /<MobileTopBar titleKey=\{eraKey\(age, "short"\)\} back backFallback="\/history" revealTitleOn="age-title" trailing=\{<SectionInfo section="history" \/>\} \/>/,
+      /<MobileTopBar titleKey=\{eraKey\(age, "label"\)\} shortTitleKey=\{eraKey\(age, "short"\)\} back backFallback="\/history" revealTitleOn="age-title" trailing=\{<SectionInfo section="history" \/>\} \/>/,
     );
     expect(AGE_PAGE).toContain('id="age-title"');
     const event = code("app/(app)/history/[slug]/page.tsx");
@@ -179,8 +208,8 @@ describe("the ages", () => {
       expect(code(file), file).not.toMatch(/useEffect|useState|window\./);
     }
     // A page waits for a picture that is not lazy and says nothing of its arrival (React's own rule).
-    expect(PIECES).toContain('<img src={src} alt="" decoding="async" fetchPriority={lead ? "high" : undefined} />');
-    expect(PIECES).toContain('<ArrivingImage src={src} loading="lazy" decoding="async" />');
+    expect(FRAMED).toContain('<img src={src} alt={alt} decoding="async" fetchPriority={lead ? "high" : undefined} />');
+    expect(FRAMED).toContain('<ArrivingImage src={src} alt={alt} loading="lazy" decoding="async" />');
     expect(FRONT).toContain("first={at < ON_THE_FIRST_SCREEN}");
     expect(AGE_PAGE).toMatch(/lands\s+first\s+lead/);
   });
@@ -189,7 +218,7 @@ describe("the ages", () => {
     expect(FRONT).toContain("carry={eventCarry(event.slug)}");
     expect(AGE_PAGE).toContain("carry={eventCarry(event.slug)}");
     expect(PIECES).toContain("carry={eventCarry(event.slug)}");
-    expect(PIECES).toContain("data-carry={carry} data-carry-into={lands ? carry : undefined}");
+    expect(FRAMED).toContain("data-carry={carry} data-carry-into={lands ? carry : undefined}");
     expect(code("app/(app)/history/[slug]/page.tsx")).toContain("carry={eventCarry(meta.slug)}");
     const plate = code("components/history/EventPlate.tsx");
     // Whatever shape the event's picture has, its frame is where the small one lands.
@@ -213,7 +242,7 @@ describe("an event's page", () => {
     expect(article).toMatch(/<p data-mk-text=\{at \? "" : undefined\} className=\{?[`"]font-sans text-body/);
     // One h1, the event's title.
     expect((article.match(/<h1\b/g) ?? []).length).toBe(1);
-    for (const file of FILES.filter((f) => !["components/history/EventArticle.tsx", "components/history/AgePage.tsx", "app/(app)/history/page.tsx"].includes(f))) {
+    for (const file of FILES.filter((f) => !OWN_TITLE.has(f))) {
       expect(code(file), file).not.toMatch(/<h1\b/);
     }
   });

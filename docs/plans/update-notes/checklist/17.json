@@ -1,0 +1,7 @@
+{
+  "shots": [
+    { "say": "It begins with Jesus Christ now, and His line goes down to twelve Churches, each with the saint it began with and its bishop today", "open": "/history/apostolic-succession/" },
+    { "say": "One Church's line: it runs from Christ through every bishop and never breaks. A saint stands on it with his face", "open": "/history/apostolic-succession/constantinople/", "do": [["down", 560]], "old": {"open": "/history/apostolic-succession/", "do": [["down", 9000]]} },
+    { "say": "New: every man of a line has a page. Who came before him, who after, and what is known of him", "open": "/history/apostolic-succession/constantinople/jeremias-ii/", "old": null }
+  ]
+}

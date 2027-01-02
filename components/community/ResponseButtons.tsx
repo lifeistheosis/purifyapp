@@ -3,7 +3,8 @@
 import { useContext, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 
-import { SayContext } from "@/components/community/feed/contexts";
+import { BackCloses } from "@/components/community/BackCloses";
+import { SayContext, SignInAskContext } from "@/components/community/feed/contexts";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { pressPutsAway } from "@/components/nav/bell/panelHands";
 import { Candle } from "@/components/ui/icons/Candle";
@@ -32,16 +33,16 @@ import { visibleBand } from "@/lib/ui/readingPlace";
  *  - The row holds one mark, the candle (components/ui/icons/Candle.tsx),
  *    quiet at rest and in the page's full ink once the reader has answered.
  *  - One tap opens a small tray above it with Amen, Praying and Glory to God,
- *    the reader's own filled. A choice, a tap anywhere else, Escape or a
- *    scroll closes it. A reader may give all three, each once.
+ *    the reader's own filled. A choice, a tap anywhere else, Escape, the
+ *    phone's Back or a scroll closes it. A reader may give all three, each once.
  *  - The tray is drawn at the top of the page, fixed over the candle, never
  *    inside the post, which clips what is drawn outside its box: nothing under
  *    the row moves, ever (scripts/export-walk.mjs, section 49).
  *  - No figures on prayer (his rule): no count beside the candle and none in
  *    the tray. The server still sends the totals; nothing draws them.
  *
- * Signed out the candle is there and does nothing, as the like is, so the row
- * has the same parts for every reader.
+ * Signed out the candle is there and says what it takes, as the like does, so
+ * the row has the same parts for every reader.
  *
  * What was given is held in lib/community/marks.ts, by the post's id, as the
  * like is. A save that fails puts the candle back and is said in the app's own
@@ -63,6 +64,7 @@ type Tray = { place: TrayPlace | null };
 export function ResponseButtons({ postId, replyId, counts, mine, canRespond, size = "post" }: Props) {
   const { t } = useTranslate();
   const say = useContext(SayContext);
+  const signIn = useContext(SignInAskContext);
   const { shown, press } = useResponses({ postId, replyId }, { counts, mine }, () => say(t("community.respondFailed")));
   const [tray, setTray] = useState<Tray | null>(null);
   const candleRef = useRef<HTMLButtonElement | null>(null);
@@ -157,11 +159,12 @@ export function ResponseButtons({ postId, replyId, counts, mine, canRespond, siz
         type="button"
         data-response-candle={size}
         onClick={(e) => {
+          if (!canRespond) return signIn?.(postId);
           // No detail is a press of Enter or Space, not a tap or a click.
           byKeys.current = e.detail === 0;
           setTray((cur) => (cur ? null : { place: null }));
         }}
-        disabled={!canRespond}
+        disabled={!canRespond && !signIn}
         aria-expanded={open}
         aria-controls={open ? trayId : undefined}
         aria-label={label}
@@ -170,6 +173,7 @@ export function ResponseButtons({ postId, replyId, counts, mine, canRespond, siz
       >
         <Candle size={compact ? 19 : 22} />
       </button>
+      {open ? <BackCloses onBack={() => setTray(null)} /> : null}
       {tray && typeof document !== "undefined"
         ? createPortal(
             <div

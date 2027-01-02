@@ -82,13 +82,18 @@ describe("sending it", () => {
     expect(fail).not.toHaveBeenCalled();
   });
 
-  it("goes back to Report, and says why, when it did not send", async () => {
-    const send = vi.fn(async () => ({ ok: false, error: "Too many reports just now. Please try again shortly." }));
-    const set = vi.fn();
-    const fail = vi.fn();
-    await replyReporter("reply-1", { set, fail }, send)();
-    expect(set.mock.calls).toEqual([[true], [false]]);
-    expect(fail).toHaveBeenCalledWith("Too many reports just now. Please try again shortly.");
+  it("goes back to Report, and says why in the reader's own language, when it did not send", async () => {
+    // The server's sentence is English alone: what is said is a key of ours (note 45).
+    const why = async (refusal: { status?: number; code?: string }) => {
+      const set = vi.fn();
+      const fail = vi.fn();
+      await replyReporter("reply-1", { set, fail }, async () => ({ ok: false, error: "Too many reports just now.", ...refusal }))();
+      expect(set.mock.calls).toEqual([[true], [false]]);
+      return fail.mock.calls;
+    };
+    expect(await why({ status: 500 })).toEqual([["community.reportFailed"]]);
+    expect(await why({ status: 429 })).toEqual([["community.err.slowDownChanges"]]);
+    expect(await why({ code: "unreached" })).toEqual([["auth.noSignal"]]);
   });
 
   it("the route takes a reply's id, one thing at a time", () => {
@@ -192,7 +197,8 @@ describe("the menu in a thread", () => {
     server.says["POST /api/community/report"] = say({ error: "Too many reports just now. Please try again shortly." }, 429);
     await open(uuid(101));
     await tap(control("Report"));
-    expect(shows()).toContain("Too many reports just now. Please try again shortly.");
+    // In the reader's language, and not the server's own English sentence.
+    expect(shows()).toContain(en["community.err.slowDownChanges"]);
     expect(await open(uuid(101))).toEqual(["View profile", "Report"]);
   });
 });

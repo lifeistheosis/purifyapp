@@ -60,9 +60,30 @@ export function keptPost(postId: string): CommunityPost | null {
   return kept?.posts.find((p) => p.id === postId) ?? null;
 }
 
+// ── What the reader has just posted ────────────────────────────────────────
+// It stands in the feed from the moment the server has it (2.1, note 45; ./newPost.ts). A read can come from a cache a
+// few seconds old and not hold it yet, so for a minute it stands beside what was read; after that the feed's word goes.
+export type JustSent = { post: CommunityPost; group: string | null; at: number };
+const SETTLES_MS = 60_000;
+let sent: readonly JustSent[] = [];
+
+export const justSent = (): readonly JustSent[] => sent;
+export function keepSent(post: CommunityPost, group: string | null): void {
+  sent = [{ post, group, at: Date.now() }, ...sent];
+}
+/** A read that was asked for then has come: what was sent a minute before it is in it, or is not to be seen. */
+export function sentSettled(group: string | null, asked: number): void {
+  if (sent.some((s) => s.group === group && asked - s.at >= SETTLES_MS)) sent = sent.filter((s) => s.group !== group || asked - s.at < SETTLES_MS);
+}
+/** Deleted again by its writer. */
+export function dropSent(postId: string): void {
+  if (sent.some((s) => s.post.id === postId)) sent = sent.filter((s) => s.post.id !== postId);
+}
+
 export function forgetFeed(): void {
   kept = null;
   down = 0;
+  sent = [];
 }
 
 let reader: string | null | undefined;

@@ -9,14 +9,16 @@ import {
   blockCommunityAuthor,
   deleteCommunityPost,
   muteCommunityAuthor,
+  notDoneKey,
   pinCommunityPost,
   reportCommunityItem,
   tagCommunityPost,
 } from "@/lib/community/client";
 import type { PostPatch } from "@/lib/community/patches";
+import { postHref } from "@/lib/community/postAddress";
 import type { CommunityPost } from "@/lib/community/types";
 
-import { ProfileOpenerContext, SayContext, StandingContext } from "./contexts";
+import { ProfileOpenerContext, SayContext, SignInAskContext, StandingContext } from "./contexts";
 import { writerSeed } from "./Writer";
 
 /**
@@ -55,6 +57,7 @@ const withIt = (set: ReadonlySet<string>, id: string, on: boolean): ReadonlySet<
 
 export function DoingsProvider({
   signedIn,
+  signedOut,
   onPatch,
   onDeleted,
   onTagged,
@@ -63,6 +66,8 @@ export function DoingsProvider({
   children,
 }: {
   signedIn: boolean;
+  /** It is known that nobody is signed in. */
+  signedOut: boolean;
   /** What was just changed in a post, until the feed says so itself. */
   onPatch: (postId: string, patch: PostPatch) => void;
   /** The reader deleted it and nobody had replied: it leaves the screen at once. */
@@ -99,7 +104,7 @@ export function DoingsProvider({
         const res = await reportCommunityItem({ postId: post.id });
         if (res.ok) return;
         setReported((s) => withIt(s, post.id, false));
-        now.current.say(res.error ?? now.current.t("community.reportFailed"));
+        now.current.say(now.current.t(notDoneKey(res, "community.reportFailed")));
       },
       // Quieter than a block: their posts leave this reader's feed, their replies fold, and nothing asks first,
       // because it is undone as easily.
@@ -108,7 +113,7 @@ export function DoingsProvider({
         const res = await muteCommunityAuthor({ postId: post.id });
         if (res.ok) return now.current.onChanged();
         setMuted((s) => withIt(s, post.id, false));
-        now.current.say(res.error ?? now.current.t("community.muteFailed"));
+        now.current.say(now.current.t(notDoneKey(res, "community.muteFailed")));
       },
       block: async (post: CommunityPost) => {
         setBlocked((s) => withIt(s, post.id, true));
@@ -116,14 +121,14 @@ export function DoingsProvider({
         // The block is applied as the feed is read, so every post of theirs goes in the same beat.
         if (res.ok) return now.current.onChanged();
         setBlocked((s) => withIt(s, post.id, false));
-        now.current.say(res.error ?? now.current.t("community.blockFailed"));
+        now.current.say(now.current.t(notDoneKey(res, "community.blockFailed")));
       },
       remove: async (post: CommunityPost) => {
         turn(`delete:${post.id}`, true);
         const res = await deleteCommunityPost(post.id);
         turn(`delete:${post.id}`, false);
         if (!res.ok) {
-          now.current.say(now.current.t(res.code === "slow_down" ? "community.err.slowDownChanges" : "community.deleteFailed"));
+          now.current.say(now.current.t(notDoneKey(res, "community.deleteFailed")));
           return;
         }
         // Others had replied: it stays, as "Removed by its author", with their replies under it. Nobody had: it goes.
@@ -138,14 +143,14 @@ export function DoingsProvider({
         if (res.ok) {
           now.current.onPatch(post.id, { pin: on ? new Date().toISOString() : null });
           now.current.onChanged();
-        } else now.current.say(res.code === "pins_full" ? now.current.t("community.pinsFull") : (res.error ?? now.current.t("community.pinFailed")));
+        } else now.current.say(now.current.t(res.code === "pins_full" ? "community.pinsFull" : notDoneKey(res, "community.pinFailed")));
       },
       tag: async (post: CommunityPost, on: boolean) => {
         turn(`tag:${post.id}`, true);
         const res = await tagCommunityPost({ postId: post.id, tag: on });
         turn(`tag:${post.id}`, false);
         if (res.ok) now.current.onTagged(post.id, on);
-        else now.current.say(res.error ?? now.current.t("community.tagFailed"));
+        else now.current.say(now.current.t(notDoneKey(res, "community.tagFailed")));
       },
     };
   }, []);
@@ -168,9 +173,22 @@ export function DoingsProvider({
     [signedIn, reported, muted, blocked, busy, acts],
   );
 
+  // Back from signing in, they are at the post they pressed it on.
+  const askSignIn = useMemo(
+    () =>
+      signedOut
+        ? (postId?: string) =>
+            say(t("community.signInToReact"), {
+              label: t("community.signIn"),
+              href: `/signin?next=${encodeURIComponent(postId ? postHref(postId) : window.location.pathname + window.location.search)}`,
+            })
+        : null,
+    [signedOut, say, t],
+  );
+
   return (
     <DoingsContext.Provider value={value}>
-      {children}
+      <SignInAskContext.Provider value={askSignIn}>{children}</SignInAskContext.Provider>
       {/* Blocking asks first: it used to fire on one tap, from a pill beside Report, and a reader wrote "i accidentally
           blocked patryk" (2026-08-31). Deleting asks too. */}
       <ConfirmDialog

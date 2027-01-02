@@ -82,6 +82,26 @@ export const iphoneKeys = (ctx) => ctx.addInitScript(() => {
   window.__keys = (h) => { v.height = 964 - h; v.dispatchEvent(new Event("resize")); };
 });
 
+/** An Android's own Back: `before` for open(), and then window.__back(), which says how many of the app's listeners heard it. As the
+ *  shell sends it (Capacitor's App plugin); where nobody listens, the web view steps back itself. */
+export const androidBack = (ctx) => ctx.addInitScript(() => {
+  if (window.__back) return;
+  const subs = [];
+  const has = (o) => {
+    o.PluginHeaders = [...(o.PluginHeaders ?? []), { name: "App", methods: [{ name: "addListener" }, ...["removeListener", "getInfo", "getState", "getLaunchUrl", "exitApp"].map((name) => ({ name, rtype: "promise" }))] }];
+    const call = o.nativeCallback, ask = o.nativePromise;
+    o.nativeCallback = function (p, m, x, cb) { if (p !== "App") return call?.apply(this, arguments); subs.push({ id: `cb${subs.length}`, ev: x?.eventName, cb, live: true }); return subs.at(-1).id; };
+    o.nativePromise = async function (p, m, x) {
+      if (p !== "App") { if (ask) return ask.apply(this, arguments); throw new Error("plugin is not implemented"); }
+      if (m === "removeListener") { const s = subs.find((q) => q.id === x?.callbackId); if (s) s.live = false; }
+      return m === "getState" ? { isActive: true } : m === "getInfo" ? { version: "2.1", build: "1" } : undefined;
+    };
+    return o;
+  };
+  window.Capacitor = has(window.Capacitor ?? {});
+  window.__back = () => { const heard = subs.filter((s) => s.live && s.ev === "backButton"); heard.forEach((s) => s.cb({ canGoBack: navigation.canGoBack })); if (!heard.length && navigation.canGoBack) history.back(); return heard.length; };
+});
+
 /** Does the parts, four at once, and says what it found. Each gives back the page it ended on. */
 export async function walk(PARTS, only = process.argv[2]?.split(",")) {
   browser = await launch();

@@ -142,6 +142,10 @@ export const OWN_HEADER_PATTERNS: RegExp[] = [
   /^\/history$/,
   /^\/history\/[^/]+$/,
   /^\/history\/ages\/[^/]+$/,
+  // A Church's line of bishops, and one man's page in it (2.2, N17): each its own bar, a line's leading back to the page over
+  // the lines and a man's to his place in his Church's line.
+  /^\/history\/apostolic-succession\/[^/]+$/,
+  /^\/history\/apostolic-succession\/[^/]+\/[^/]+$/,
   // The calendar (1.7.1): a phone page with its own bar, whose way back
   // leads to Discover, where its tile is.
   /^\/calendar$/,

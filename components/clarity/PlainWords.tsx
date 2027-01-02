@@ -15,7 +15,7 @@ import "./clarity.css";
  * before the long account, and the page's hard words open a note (HardWords.tsx). Off, it is one line, and the page is the
  * account alone. Who begins with it on, and that it is one choice for every section: lib/clarity/level.ts.
  */
-export function PlainWords({ children }: { children?: ReactNode }) {
+export function PlainWords({ line, children }: { /** What stands under its name where the page has no hard words to tap: what it tells. */ line?: string; children?: ReactNode }) {
   const { t } = useTranslate();
   const on = usePlainWords();
   const room = useRef<HTMLDivElement>(null);
@@ -26,7 +26,7 @@ export function PlainWords({ children }: { children?: ReactNode }) {
   return (
     <section data-plain-words={on ? "on" : "off"} className="plain-words">
       <div className="ui-group">
-        <SwitchRow name={t("clarity.name")} line={t(on ? "clarity.tap" : children ? "clarity.answers" : "clarity.notes")} on={on} onTurn={turn} />
+        <SwitchRow name={t("clarity.name")} line={t(line ?? (on ? "clarity.tap" : children ? "clarity.answers" : "clarity.notes"))} on={on} onTurn={turn} />
       </div>
       <div ref={room}>{on ? children : null}</div>
     </section>

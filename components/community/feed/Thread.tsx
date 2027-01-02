@@ -16,11 +16,12 @@ import { replyAnchorId } from "@/lib/community/postAddress";
 import type { ReactionState } from "@/lib/community/reactions";
 import { shortTime } from "@/lib/community/relativeTime";
 import { countsOf, type ResponseKind } from "@/lib/community/responses";
+import type { Unsent } from "@/lib/community/leftWords";
 import type { CommunityReply } from "@/lib/community/types";
 
 import { ProfileOpenerContext, SayContext, type Me } from "./contexts";
 import { Facts } from "./Facts";
-import type { PendingReply, Thread } from "./useThread";
+import type { Thread } from "./useThread";
 import { AuthorButton, WriterName, writerSeed } from "./Writer";
 import { MentionText } from "./words";
 
@@ -30,7 +31,10 @@ const NO_KINDS: ResponseKind[] = [];
 /**
  * A post's replies, on the page's own ground: no boxes, no lines, each one a
  * face, a name and its words, with room between. In a question what verified
- * clergy said stands first, in a card of its own.
+ * clergy said stands first, in a card of its own. The reader's own that are on
+ * their way, or did not go, stand at its end whatever became of the rest: one
+ * that did not go was nowhere while the thread was still being read (the
+ * check of Android 130, find 3).
  */
 export function Replies({
   thread,
@@ -57,49 +61,43 @@ export function Replies({
   const [deleting, setDeleting] = useState<{ id: string; open: boolean } | null>(null);
   const closeAsk = () => setDeleting((d) => (d ? { ...d, open: false } : d));
 
-  if (thread.state === "waiting") {
-    // As many rows as the post says it has, three at most, so what stands in for the thread is near its size.
-    const rows = Math.min(Math.max(waiting, 0), 3);
-    return rows === 0 ? null : (
-      <div aria-busy aria-label={t("community.loadingReplies")} className="grid gap-6">
-        {Array.from({ length: rows }, (_, i) => (
-          <ReplyWaiting key={i} />
-        ))}
-      </div>
-    );
-  }
-  if (thread.state === "failed") {
-    return (
-      <div className="ui-card text-center">
-        <p className="ui-line">{t("community.repliesFailed")}</p>
-        <button type="button" onClick={thread.retry} className="ui-quiet mt-3">
-          {t("community.tryAgain")}
-        </button>
-      </div>
-    );
-  }
-  if (thread.replies.length === 0 && thread.pending.length === 0) return <p className="ui-line">{t("communityNew.noReplies")}</p>;
+  const { state, replies, pending } = thread;
+  // As many rows as the post says it has, three at most, so what stands in for the thread is near its size.
+  const places = state === "waiting" ? Math.min(Math.max(waiting, 0), 3) : 0;
+  if (state === "waiting" && places + pending.length === 0) return null;
   return (
-    <div className="grid gap-6" data-replies="">
-      {thread.replies.map((r) => (
-        <ReplyRow
-          key={r.id}
-          reply={r}
-          question={question}
-          signedIn={me !== null}
-          mine={own.replies.has(r.id) || thread.sent.has(r.id)}
-          myReaction={own.replyReactions[r.id] ?? null}
-          myResponses={own.replyResponses[r.id] ?? NO_KINDS}
-          busy={thread.busy}
-          lit={lit === r.id}
-          onAnswer={me && !closed ? thread.answer : null}
-          onEdit={thread.startEdit}
-          onDelete={(id) => setDeleting({ id, open: true })}
-        />
-      ))}
-      {/* The reader's own, on their way or not sent. */}
-      {thread.pending.map((p) => (
-        <PendingRow key={p.tempId} p={p} me={me} busy={thread.busy} onResend={thread.resend} onDiscard={thread.discard} />
+    <div className="grid gap-6" data-replies={state === "ok" ? "" : undefined} {...(places ? { "aria-busy": true, "aria-label": t("community.loadingReplies") } : null)}>
+      {state === "waiting" ? (
+        Array.from({ length: places }, (_, i) => <ReplyWaiting key={i} />)
+      ) : state === "failed" ? (
+        <div className="ui-card text-center">
+          <p className="ui-line">{t("community.repliesFailed")}</p>
+          <button type="button" onClick={thread.retry} className="ui-quiet mt-3">
+            {t("community.tryAgain")}
+          </button>
+        </div>
+      ) : replies.length + pending.length === 0 ? (
+        <p className="ui-line">{t("communityNew.noReplies")}</p>
+      ) : (
+        replies.map((r) => (
+          <ReplyRow
+            key={r.id}
+            reply={r}
+            question={question}
+            signedIn={me !== null}
+            mine={own.replies.has(r.id) || thread.sent.has(r.id)}
+            myReaction={own.replyReactions[r.id] ?? null}
+            myResponses={own.replyResponses[r.id] ?? NO_KINDS}
+            busy={thread.busy}
+            lit={lit === r.id}
+            onAnswer={me && !closed ? thread.answer : null}
+            onEdit={thread.startEdit}
+            onDelete={(id) => setDeleting({ id, open: true })}
+          />
+        ))
+      )}
+      {pending.map((p) => (
+        <PendingRow key={p.id} p={p} me={me} busy={thread.busy} onResend={thread.resend} onDiscard={thread.discard} />
       ))}
       <ConfirmDialog
         open={deleting?.open ?? false}
@@ -213,11 +211,11 @@ const ReplyRow = memo(function ReplyRow({
 });
 
 /** In the sent reply's own place and type, so nothing moves when it lands. */
-function PendingRow({ p, me, busy, onResend, onDiscard }: { p: PendingReply; me: Me; busy: boolean; onResend: (p: PendingReply) => void; onDiscard: (tempId: number) => void }) {
+function PendingRow({ p, me, busy, onResend, onDiscard }: { p: Unsent; me: Me; busy: boolean; onResend: (p: Unsent) => void; onDiscard: (id: string) => void }) {
   const { t } = useTranslate();
-  const failed = p.status === "failed";
+  const failed = !p.going;
   return (
-    <div data-pending={p.status} className="flex items-start gap-3">
+    <div data-pending={failed ? "failed" : "sending"} className="flex items-start gap-3">
       <CommunityAvatar name={me?.name ?? "R"} url={me?.avatar ?? null} size={32} now />
       <div className="min-w-0 flex-1">
         <p className="ui-line flex flex-wrap items-center gap-x-1.5 !leading-[1.35]">
@@ -227,7 +225,7 @@ function PendingRow({ p, me, busy, onResend, onDiscard }: { p: PendingReply; me:
           </span>
         </p>
         <p dir="auto" {...READERS_WORDS} className="post-words mt-1 !text-quiet">
-          {p.body}
+          {p.words}
         </p>
         {/* As tall as the actions that take its place, so the page is no longer when the reply lands, or when it did not. */}
         <div className="mt-1 flex min-h-[44px] items-center gap-2">
@@ -236,7 +234,7 @@ function PendingRow({ p, me, busy, onResend, onDiscard }: { p: PendingReply; me:
               <button type="button" onClick={() => onResend(p)} disabled={busy} className="ui-quiet ui-small hit-44">
                 {t("community.tryAgain")}
               </button>
-              <button type="button" onClick={() => onDiscard(p.tempId)} className="ui-quiet ui-small hit-44">
+              <button type="button" onClick={() => onDiscard(p.id)} className="ui-quiet ui-small hit-44">
                 {t("community.discard")}
               </button>
             </>

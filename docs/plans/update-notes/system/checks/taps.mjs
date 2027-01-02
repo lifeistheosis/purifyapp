@@ -1,4 +1,4 @@
-// What opens over a page, and the true taps that open it. Used by sheets.mjs and cut.mjs.
+// What opens over a page, and the true taps that open it. Used by sheets.mjs and cut-shadows.mjs.
 import { sleep } from "./lib.mjs"; import { tapName } from "./screens.mjs";
 /** id, address, and the taps one after another: a name (a RegExp's text), or a selector in square brackets, held where it says hold. */
 export const SHEETS = [

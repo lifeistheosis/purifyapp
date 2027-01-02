@@ -1,0 +1,1035 @@
+/* From Christ to today: the twelve Churches, a Church's own line, a man's page, and the door on History's front (Churches.tsx,
+   ChurchLine.tsx, Man.tsx, LinesDoor.tsx).
+
+   One line, drawn once: it leaves the foot of Christ's icon in the middle of the page. Among the Churches it is the trunk of a
+   vine, with a branch to each. On a Church's page it turns to the side and runs down through every bishop, and comes back to
+   the middle, to His promise. `--at` is where it runs, and `--bend` how round it turns. */
+.line-page,
+.line-front {
+ --turn: calc(var(--spacing) * 4);
+ --bend: var(--turn);
+ /* A turn is one corner of a ring, and the rest of the ring is cut away: a hair past its middle, so it lies over what it
+    joins, and never along its own edge. The two sides of the cut, so that it mirrors itself on a page that runs right to
+    left. */
+ --cut-a: calc(50% - 1px);
+ --cut-b: -1px;
+}
+html[dir="rtl"] :is(.line-page, .line-front) {
+ --cut-a: -1px;
+ --cut-b: calc(50% - 1px);
+}
+.line-page {
+ --beside: calc(var(--spacing) * 4);
+ /* A saint's icon gives way to his name as a phone's letters grow. */
+ --icon: max(76px, min(124px, 32vw) / var(--letters, 1));
+ --at: calc(var(--icon) / 2);
+}
+/* The lists are English, and stand where the page's own words stand. */
+html[dir="rtl"] .line-page [dir="ltr"] {
+ text-align: right;
+}
+
+/* Christ, over the line: His name on one side of it, and His words on the other. */
+.line-christ {
+ display: grid;
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ column-gap: calc(var(--turn) * 2);
+ margin-top: calc(var(--spacing) * 5);
+}
+.line-christ-icon {
+ grid-column: 1 / -1;
+ justify-self: center;
+ width: min(62%, 300px);
+ aspect-ratio: 640 / 674;
+ border-radius: 22px;
+}
+.line-christ::after {
+ content: "";
+ grid-area: 2 / 1 / 3 / -1;
+ justify-self: center;
+ width: 2px;
+ background: var(--quiet);
+}
+.line-christ > :is(.line-christ-name, .line-said) {
+ padding-block: calc(var(--spacing) * 5);
+}
+.line-christ-name {
+ grid-area: 2 / 1;
+ font-size: 22px;
+ font-weight: 600;
+ letter-spacing: -0.012em;
+ line-height: 1.2;
+ text-align: end;
+}
+.line-christ .line-said {
+ grid-area: 2 / 2;
+}
+.line-said blockquote {
+ font-size: 17px;
+ line-height: 1.4;
+ text-wrap: balance;
+}
+.line-said blockquote::before {
+ content: "\201C";
+}
+.line-said blockquote::after {
+ content: "\201D";
+}
+.line-said a {
+ position: relative;
+ display: inline-block;
+ margin-top: 2px;
+ color: var(--quiet);
+ font-size: 15px;
+ line-height: 1.4;
+}
+
+/* The line turns twice on its way from the middle to where it runs, and twice on its way back to His promise. */
+.line-way {
+ position: relative;
+ padding-top: calc(var(--bend) * 2);
+}
+.line-promise {
+ position: relative;
+ padding-top: calc(var(--turn) * 2 + var(--spacing) * 3);
+ text-align: center;
+}
+/* The turn to it is the page's own way round, and the words are English. */
+html[dir="rtl"] .line-page .line-promise[dir="ltr"] {
+ direction: rtl;
+ text-align: center;
+}
+.line-promise > * {
+ direction: ltr;
+}
+.line-way::before,
+.line-way::after,
+.line-promise::before,
+.line-promise::after {
+ content: "";
+ position: absolute;
+ width: calc(50% - var(--at) + 3px);
+ height: calc(var(--turn) * 2 + 2px);
+ border: 2px solid var(--quiet);
+ border-radius: var(--bend);
+ pointer-events: none;
+}
+.line-way::before,
+.line-promise::before {
+ top: calc(-1px - var(--turn));
+}
+.line-way::after,
+.line-promise::after {
+ top: calc(var(--turn) - 1px);
+}
+.line-way::before {
+ inset-inline-end: calc(50% - 1px);
+ clip-path: inset(calc(50% - 1px) var(--cut-b) -1px var(--cut-a));
+}
+.line-way::after {
+ inset-inline-start: calc(var(--at) - 1px);
+ clip-path: inset(-1px var(--cut-a) calc(50% - 1px) var(--cut-b));
+}
+.line-promise::before {
+ inset-inline-start: calc(var(--at) - 1px);
+ clip-path: inset(calc(50% - 1px) var(--cut-a) -1px var(--cut-b));
+}
+.line-promise::after {
+ inset-inline-end: calc(50% - 1px);
+ clip-path: inset(-1px var(--cut-b) calc(50% - 1px) var(--cut-a));
+}
+.line-promise blockquote {
+ max-width: 17em;
+ margin-inline: auto;
+ font-size: 22px;
+ font-weight: 600;
+ letter-spacing: -0.012em;
+ line-height: 1.3;
+}
+
+/* The twelve Churches, two to a row, or one where the phone's letters are a third larger (--one is then 1). The trunk runs
+   down between them to His promise, and a branch turns to the middle of each picture. Only where the trunk stands at the
+   side does it turn on its way. */
+.line-page[data-succession-churches] {
+ --one: clamp(0, (var(--letters, 1) - 1.29) * 9999, 1);
+ --at: calc((1 - var(--one)) * 50% + var(--one) * 1px);
+ --bend: calc(var(--one) * var(--turn));
+ --turns: var(--one);
+}
+.line-page[data-succession-churches] :is(.line-way, .line-promise)::before,
+.line-page[data-succession-churches] :is(.line-way, .line-promise)::after {
+ opacity: var(--turns);
+}
+.line-churches {
+ position: relative;
+ display: grid;
+ grid-template-columns: repeat(auto-fill, minmax(min(100%, max((100% - var(--turn) * 2 - 1px) / 2, (var(--letters, 1) - 1.29) * 99999px)), 1fr));
+ gap: calc(var(--spacing) * 7) calc(var(--turn) * 2);
+ padding-bottom: calc(var(--spacing) * 5);
+}
+.line-churches::before {
+ content: "";
+ position: absolute;
+ inset-block: 0 calc((1 - var(--turns)) * var(--turn) * -2);
+ inset-inline-start: calc(var(--at) - 1px);
+ width: 2px;
+ background: var(--quiet);
+}
+.line-churches > li {
+ position: relative;
+ padding-inline-start: calc(var(--one) * var(--turn) * 2);
+}
+.line-churches > li::before {
+ content: "";
+ position: absolute;
+ top: 0;
+ width: calc(var(--turn) * 2 * (1 + var(--one)) + 2px);
+ height: calc(var(--turn) * 2 + 2px);
+ margin-top: calc((1 - var(--one)) * 60% + var(--one) * 120px - var(--turn) * 2 - 1px);
+ border: 2px solid var(--quiet);
+ border-radius: var(--turn);
+ pointer-events: none;
+}
+.line-churches > li:nth-child(odd)::before {
+ inset-inline-start: calc((1 - var(--one)) * (100% - var(--turn) - 1px));
+ clip-path: inset(calc(50% - 1px) calc((1 - var(--one)) * var(--cut-b) + var(--one) * var(--cut-a)) -1px calc((1 - var(--one)) * var(--cut-a) + var(--one) * var(--cut-b)));
+}
+.line-churches > li:nth-child(even)::before {
+ inset-inline-start: calc((1 - var(--one)) * (-1px - var(--turn)));
+ clip-path: inset(calc(50% - 1px) var(--cut-a) -1px var(--cut-b));
+}
+.line-church {
+ position: relative;
+ display: block;
+}
+.line-church-icon {
+ width: calc((1 - var(--one)) * 100% + var(--one) * 200px);
+ aspect-ratio: 5 / 6;
+ border-radius: 14px;
+}
+.line-church-words {
+ display: block;
+ margin-top: calc(var(--spacing) * 2);
+}
+.line-church-name,
+.line-church-says {
+ display: block;
+}
+.line-church-name {
+ font-size: 17px;
+ font-weight: 600;
+ line-height: 1.3;
+ overflow-wrap: anywhere;
+}
+.line-church-says {
+ color: var(--quiet);
+ font-size: 15px;
+ font-variant-numeric: tabular-nums;
+ line-height: 1.4;
+}
+
+/* A Church's line. It runs down behind the icons, through the middle of each, and through a ring for every man of whom no icon
+   is known. */
+.line-row,
+.line-near {
+ position: relative;
+}
+.line-row::before,
+.line-near::before {
+ content: "";
+ position: absolute;
+ inset-block: 0;
+ inset-inline-start: calc(var(--at) - 1px);
+ width: 2px;
+ background: var(--quiet);
+}
+.line-one {
+ --ring: 12px;
+ position: relative;
+ scroll-margin-top: calc(var(--history-sticky-top, 0px) + var(--spacing) * 10);
+}
+.line-door {
+ display: flex;
+ align-items: center;
+ gap: var(--beside);
+ min-height: 44px;
+ padding-block: calc(var(--spacing) * 2);
+}
+.line-one:not([data-is="icon"]) .line-door {
+ padding-block: calc(var(--spacing) * 1.5);
+ padding-inline-start: calc(var(--at) + 6px + var(--beside));
+}
+.line-one:is([data-is="man"], [data-is="saint"], [data-is="today"], [data-is="him"])::before {
+ content: "";
+ position: absolute;
+ top: calc(50% - var(--ring) / 2);
+ inset-inline-start: calc(var(--at) - var(--ring) / 2);
+ width: var(--ring);
+ height: var(--ring);
+ border: 2px solid var(--quiet);
+ border-radius: 50%;
+ background: var(--page);
+}
+.line-icon {
+ --wide: var(--icon);
+ flex: none;
+ width: var(--wide);
+ margin-inline: calc((var(--icon) - var(--wide)) / 2);
+ aspect-ratio: 3 / 4;
+ border-radius: 14px;
+}
+.line-one[data-small] .line-icon {
+ --wide: calc(var(--icon) * 0.74);
+}
+.line-words {
+ flex: 1;
+ min-width: 0;
+}
+.line-name,
+.line-under,
+.line-when,
+.line-title,
+.line-label {
+ display: block;
+}
+.line-name {
+ font-size: 22px;
+ font-weight: 600;
+ letter-spacing: -0.012em;
+ line-height: 1.2;
+ overflow-wrap: anywhere;
+ text-wrap: balance;
+}
+/* Over the ground that keeps the line clear of a name (on a wide screen), so the second half never covers the first's letters. */
+.line-name > span > span {
+ position: relative;
+ display: inline-block;
+}
+.line-when,
+.line-title,
+.line-label {
+ color: var(--quiet);
+ font-size: 15px;
+ font-variant-numeric: tabular-nums;
+ line-height: 1.4;
+}
+.line-name + :is(.line-when, .line-title, .line-under) {
+ margin-top: 2px;
+}
+.line-title {
+ text-wrap: balance;
+}
+/* A term is never broken in two. */
+.line-when span {
+ white-space: nowrap;
+}
+/* A man who is not a saint: his name and his years on one line. */
+.line-one[data-is="man"]:not([data-near]) .line-words {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: baseline;
+ column-gap: calc(var(--spacing) * 2.5);
+}
+.line-one[data-is="man"] .line-name {
+ font-size: 17px;
+ font-weight: 400;
+ letter-spacing: 0;
+ line-height: 1.3;
+}
+.line-one[data-is="man"]:not([data-near]) .line-when {
+ margin-top: 0;
+}
+/* Years without a head: the line goes on, and no ring stands on it. */
+.line-one[data-is="gap"] .line-name {
+ color: var(--quiet);
+ font-size: 15px;
+ font-variant-numeric: tabular-nums;
+ font-weight: 600;
+ letter-spacing: 0;
+}
+.line-one[data-is="gap"] .line-when {
+ text-wrap: pretty;
+}
+/* He who serves today. */
+.line-one[data-is="today"] {
+ --ring: 20px;
+}
+.line-one:is([data-is="today"], [data-is="him"])::before {
+ background: var(--ink);
+ border-color: var(--ink);
+}
+.line-one[data-is="today"] .line-door {
+ padding-block: calc(var(--spacing) * 6);
+}
+.line-one[data-is="today"] .line-name {
+ font-size: 28px;
+ letter-spacing: -0.018em;
+}
+/* A line that has ended ends with its last man. */
+.line-page[data-ended] .line-row > :last-child::after {
+ content: "";
+ position: absolute;
+ top: calc(50% + var(--ring) / 2);
+ bottom: 0;
+ inset-inline-start: calc(var(--at) - 2px);
+ width: 4px;
+ background: var(--page);
+}
+.line-page[data-ended] .line-promise::before,
+.line-page[data-ended] .line-promise::after {
+ content: none;
+}
+
+/* Where it is all read. */
+.line-sources {
+ margin-top: calc(var(--spacing) * 12);
+ color: var(--quiet);
+ font-size: 15px;
+ line-height: 1.5;
+}
+.line-sources h2 {
+ color: var(--ink);
+ font-size: 17px;
+ font-weight: 600;
+}
+.line-sources li a {
+ display: flex;
+ align-items: center;
+ min-height: 44px;
+ padding-block: calc(var(--spacing) * 1.5);
+ line-height: 1.4;
+}
+.line-sources > p:not(.history-credit) {
+ margin-top: calc(var(--spacing) * 2);
+}
+.line-sources > ul + p:not(.history-credit) {
+ margin-top: calc(var(--spacing) * 3);
+}
+
+/* What a bishop is, in plain words, under the name of the page over the twelve (components/clarity/PlainWords.tsx). */
+.line-lead .plain-words {
+ max-width: 600px;
+}
+.line-plain {
+ margin-top: calc(var(--spacing) * 3);
+}
+
+/* One man's page: the same line, seen close. */
+.line-man {
+ --icon: max(52px, 64px / var(--letters, 1));
+ max-width: 720px;
+}
+.line-near {
+ padding-block: calc(var(--spacing) * 2);
+}
+/* The three names stand under one another, with an icon or without. */
+.line-man .line-one:not([data-is="icon"]) .line-door {
+ padding-inline-start: calc(var(--icon) + var(--beside));
+}
+.line-one[data-near] .line-icon {
+ border-radius: 10px;
+}
+.line-one[data-near] .line-name {
+ font-size: 17px;
+ font-weight: 600;
+ letter-spacing: 0;
+ line-height: 1.3;
+}
+.line-him {
+ --ring: 20px;
+ padding-block: calc(var(--spacing) * 6);
+ padding-inline-start: calc(var(--icon) + var(--beside));
+}
+.line-one[data-is="him"]::before {
+ top: calc(var(--spacing) * 6 + 17px * var(--letters, 1) - var(--ring) / 2);
+}
+.line-lead h1,
+.line-him h1 {
+ line-height: 1.2;
+}
+.line-judged {
+ margin-top: calc(var(--spacing) * 4);
+ color: var(--quiet);
+ font-size: 17px;
+ line-height: 1.5;
+}
+.line-told {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr);
+ gap: calc(var(--spacing) * 6);
+ margin-top: calc(var(--spacing) * 6);
+}
+.line-told h2 {
+ font-size: 17px;
+ font-weight: 600;
+ line-height: 1.3;
+ text-wrap: balance;
+}
+.line-told p {
+ margin-top: 4px;
+ font-size: 17px;
+ line-height: 1.5;
+}
+.line-told .history-event {
+ width: 100%;
+ margin: calc(var(--spacing) * 3) 0 0;
+ padding-inline: calc(var(--spacing) * 2);
+ border-radius: 22px;
+ background: var(--card);
+}
+.line-told .history-event-picture {
+ border-radius: 14px;
+}
+.line-whole {
+ margin-top: calc(var(--spacing) * 5);
+ padding: calc(var(--spacing) * 3);
+}
+.line-whole-christ {
+ flex: none;
+ width: 88px;
+ aspect-ratio: 640 / 674;
+ border-radius: 14px;
+}
+.line-whole-name {
+ font-weight: 600;
+}
+/* With letters of 130% and more the words of both cards stand under their picture, as wide as the card. */
+.line-told .history-event,
+.line-whole {
+ flex-wrap: wrap;
+}
+:is(.line-told .history-event, .line-whole) > .ui-words {
+ flex-basis: min(100% - 16px - var(--spacing) * 3, max(0px, (var(--letters, 1) - 1.29) * 99999px));
+}
+
+/* The door to all of it on Orthodox History's front: Christ, and four Apostles on the branches of one vine. The trunk leaves
+   the side of His icon and runs between the two rows, and each branch turns to the middle of a picture. */
+.line-front {
+ --rows: calc(var(--spacing) * 6);
+ --small: calc((100% - 52px) / 4.28);
+ --round: calc(var(--spacing) * 3);
+ display: block;
+ margin-top: calc(var(--spacing) * 5);
+}
+.line-vine {
+ position: relative;
+ display: grid;
+ grid-template-columns: minmax(0, 1fr) var(--small) var(--small);
+ gap: var(--rows) calc(var(--spacing) * 2.5);
+}
+.line-vine::before {
+ content: "";
+ position: absolute;
+ top: calc(50% - 1px);
+ inset-inline: 30% calc(var(--small) / 2 + var(--round) - 2px);
+ height: 2px;
+ background: var(--quiet);
+}
+.line-vine-christ {
+ grid-row: 1 / 3;
+ margin-inline-end: calc(var(--spacing) * 2);
+ border-radius: 22px;
+}
+.line-vine-one {
+ position: relative;
+}
+.line-vine-one::before {
+ content: "";
+ position: absolute;
+ inset-inline-end: calc(50% - 1px);
+ width: calc(var(--round) * 2);
+ height: calc(var(--rows) + 2px);
+ border: 2px solid var(--quiet);
+ border-radius: var(--round);
+}
+.line-vine-one:nth-child(-n + 3)::before {
+ top: calc(100% - var(--rows) / 2 - 1px);
+ clip-path: inset(calc(50% - 1px) var(--cut-b) -1px var(--cut-a));
+}
+.line-vine-one:nth-child(n + 4)::before {
+ bottom: calc(100% - var(--rows) / 2 - 1px);
+ clip-path: inset(-1px var(--cut-b) calc(50% - 1px) var(--cut-a));
+}
+.line-vine-icon {
+ aspect-ratio: 5 / 6;
+ border-radius: 14px;
+}
+.line-front-words {
+ display: block;
+ margin-top: calc(var(--spacing) * 2.5);
+}
+.line-front-name {
+ display: block;
+ font-size: 22px;
+ font-weight: 600;
+ letter-spacing: -0.012em;
+ line-height: 1.2;
+}
+
+/* A phone on its side, and a tablet. The twelve hang from the trunk, four to a row: a branch leaves it over the row, and
+   turns into each picture from above. --reach is how far the trunk stands from a picture's middle. */
+@media (min-width: 640px) {
+ .line-page[data-succession-churches] {
+  --one: 0;
+ }
+ .line-churches {
+  --aside: calc(var(--spacing) * 5);
+  --across: 4;
+  grid-template-columns: repeat(var(--across), minmax(0, 1fr));
+  gap: calc(var(--turn) * 2 + var(--spacing) * 6) var(--aside);
+  padding-top: calc(var(--turn) * 2);
+  padding-bottom: calc(var(--spacing) * 8);
+ }
+ .line-churches > li::before,
+ .line-churches > li::after {
+  content: "";
+  position: absolute;
+  width: calc(var(--reach) + 2px);
+  height: calc(var(--turn) * 2 + 2px);
+  margin: 0;
+  border: 2px solid var(--quiet);
+  border-radius: var(--turn);
+  pointer-events: none;
+ }
+ .line-churches > li::before {
+  top: calc(var(--turn) * -3 - 1px);
+ }
+ .line-churches > li::after {
+  top: calc(-1px - var(--turn));
+ }
+ .line-churches > li:nth-child(n)::before {
+  inset-inline: auto calc(50% - 1px);
+  clip-path: inset(calc(50% - 1px) var(--cut-a) -1px var(--cut-b));
+ }
+ .line-churches > li:nth-child(n)::after {
+  inset-inline: auto calc(50% - 1px);
+  clip-path: inset(-1px var(--cut-b) calc(50% - 1px) var(--cut-a));
+ }
+ .line-front {
+  display: grid;
+  grid-template-columns: minmax(0, 480px) minmax(220px, 1fr);
+  align-items: center;
+  column-gap: calc(var(--spacing) * 9);
+ }
+ .line-front-words {
+  margin-top: 0;
+ }
+ .line-front-name {
+  font-size: 28px;
+  letter-spacing: -0.018em;
+ }
+ .line-front .line-church-says {
+  margin-top: 4px;
+ }
+}
+@media (min-width: 640px) and (max-width: 1023.98px) {
+ .line-churches > li {
+  --reach: calc(50% + var(--aside) / 2);
+ }
+ .line-churches > li:is(:nth-child(4n + 1), :nth-child(4n)) {
+  --reach: calc(150% + var(--aside) * 1.5);
+ }
+ /* For two of the four the trunk stands on the other side. */
+ .line-churches > li:is(:nth-child(4n + 1), :nth-child(4n + 2))::before {
+  inset-inline: calc(50% - 1px) auto;
+  clip-path: inset(calc(50% - 1px) var(--cut-b) -1px var(--cut-a));
+ }
+ .line-churches > li:is(:nth-child(4n + 1), :nth-child(4n + 2))::after {
+  inset-inline: calc(50% - 1px) auto;
+  clip-path: inset(-1px var(--cut-a) calc(50% - 1px) var(--cut-b));
+ }
+}
+@media (min-width: 640px) and (max-height: 560px) {
+ .line-christ-icon {
+  width: 200px;
+ }
+}
+
+/* A Church's line runs across from here, row after row, through the middle of the icons. Every place is two rows deep: what
+   stands in the line, and what is written under an icon, so in a row the line is at one height whatever stands on it. What
+   cannot do that (iOS 15) keeps the phone's line. */
+@supports not (grid-template-rows: subgrid) {
+ .line-page[data-succession] .line-way {
+  max-width: 720px;
+ }
+}
+@supports (grid-template-rows: subgrid) {
+ @media (min-width: 640px) {
+  .line-page[data-succession] {
+   --icon: 176px;
+   --between: calc(var(--spacing) * 7);
+   /* A row comes in from the edge of the screen and goes out over the other: this is the page's own margin, whole. */
+   --end: var(--side);
+  }
+  .line-page[data-succession] .line-way {
+   --across: 3;
+   --today: var(--today-3);
+   --left: var(--left-3);
+   --at: calc(min(var(--icon), (100% - var(--between) * (var(--across) - 1)) / var(--across)) / 2);
+  }
+  .line-row {
+   display: grid;
+   grid-template-columns: repeat(var(--across), minmax(0, 1fr));
+   gap: calc(var(--spacing) * 2.5) var(--between);
+  }
+  .line-row::before {
+   content: none;
+  }
+  .line-row > .line-one {
+   display: grid;
+   grid-row: span 2;
+   grid-template-rows: subgrid;
+   grid-template-columns: minmax(0, 1fr);
+   isolation: isolate;
+  }
+  /* The line, from each place to the next. */
+  .line-row > .line-one::after {
+   content: "";
+   z-index: -1;
+   grid-area: 1 / 1;
+   align-self: center;
+   height: 2px;
+   margin-inline-end: calc(-1 * var(--between));
+   background: var(--quiet);
+  }
+  .line-row .line-door {
+   display: grid;
+   grid-area: 1 / 1 / 3 / 2;
+   grid-template-rows: subgrid;
+   grid-template-columns: minmax(0, 1fr);
+   align-items: stretch;
+   gap: normal;
+   padding: 0;
+  }
+  .line-row .line-icon {
+   grid-row: 1;
+   align-self: end;
+   width: min(100%, var(--wide));
+   margin-inline: 0;
+  }
+  .line-row > .line-one[data-small] .line-icon {
+   --wide: 112px;
+  }
+  .line-row > .line-one[data-is="icon"] .line-words {
+   grid-row: 2;
+   padding-bottom: calc(var(--spacing) * 7);
+  }
+  .line-row .line-name {
+   font-size: 17px;
+   letter-spacing: 0;
+   line-height: 1.3;
+  }
+  /* A name in the line, which stops at his ring and goes on after the name: as much room stands over it as its years take
+     under it, so the name itself is at the middle. */
+  .line-row > .line-one:not([data-is="icon"]) .line-door {
+   padding-block: 0;
+   padding-inline-start: var(--ring);
+  }
+  .line-row > .line-one:not([data-is="icon"]) .line-words {
+   display: grid;
+   grid-row: 1;
+   grid-template: 1fr auto 1fr / minmax(0, max-content);
+   min-height: 44px;
+   /* A long name leans into the space before the next, and leaves the line its own. */
+   margin-inline-end: calc(-1 * var(--lean, var(--spacing) * 4));
+   row-gap: 0;
+  }
+  .line-row > .line-one:not([data-is="icon"]) .line-name {
+   grid-row: 2;
+   translate: 0 -0.04em;
+  }
+  .line-row > .line-one:not([data-is="icon"]) .line-name > span {
+   padding: 2px calc(var(--spacing) * 2);
+   background: var(--page);
+   -webkit-box-decoration-break: clone;
+   box-decoration-break: clone;
+  }
+  .line-row > .line-one:not([data-is="icon"]) .line-name + :is(.line-when, .line-title, .line-under) {
+   grid-row: 3;
+   margin-top: 0;
+   padding-inline: calc(var(--spacing) * 2);
+  }
+  .line-row > .line-one:not([data-is="icon"])::before {
+   grid-area: 1 / 1 / 2 / 2;
+   inset-inline-start: 0;
+  }
+  /* Years without a head: the sentence is longer than any man's years, so it takes the second row of its place. */
+  .line-row > .line-one[data-is="gap"] .line-door {
+   padding-inline-start: 0;
+  }
+  .line-row > .line-one[data-is="gap"] .line-words {
+   grid-row: 1 / 3;
+   grid-template: subgrid / minmax(0, max-content);
+   margin-inline-end: 0;
+   row-gap: normal;
+  }
+  .line-row > .line-one[data-is="gap"] .line-name {
+   grid-row: 1;
+   align-self: center;
+   font-size: 15px;
+  }
+  .line-row > .line-one[data-is="gap"] .line-name + :is(.line-when, .line-title, .line-under) {
+   grid-row: 2;
+   padding-bottom: calc(var(--spacing) * 5);
+  }
+ }
+ /* As many to a row as leave the longest name whole. */
+ @media (min-width: 800px) and (max-width: 1023.98px), (min-width: 1280px) and (max-width: 1439.98px) {
+  .line-page[data-succession] .line-way {
+   --across: 4;
+   --today: var(--today-4);
+   --left: var(--left-4);
+  }
+  .line-row > .line-one:nth-child(4n + 1)::after {
+   margin-inline-start: calc(-1 * var(--end));
+  }
+  .line-row > .line-one:nth-child(4n)::after {
+   margin-inline-end: calc(-1 * var(--end));
+  }
+  .line-row > .line-one:nth-child(4n) {
+   --lean: var(--spacing);
+  }
+ }
+ @media (min-width: 640px) and (max-width: 799.98px), (min-width: 1024px) and (max-width: 1279.98px) {
+  .line-row > .line-one:nth-child(3n + 1)::after {
+   margin-inline-start: calc(-1 * var(--end));
+  }
+  .line-row > .line-one:nth-child(3n)::after {
+   margin-inline-end: calc(-1 * var(--end));
+  }
+  .line-row > .line-one:nth-child(3n) {
+   --lean: var(--spacing);
+  }
+ }
+ @media (min-width: 1440px) {
+  .line-page[data-succession] .line-way {
+   --across: 5;
+   --today: var(--today-5);
+   --left: var(--left-5);
+  }
+  .line-row > .line-one:nth-child(5n + 1)::after {
+   margin-inline-start: calc(-1 * var(--end));
+  }
+  .line-row > .line-one:nth-child(5n)::after {
+   margin-inline-end: calc(-1 * var(--end));
+  }
+  .line-row > .line-one:nth-child(5n) {
+   --lean: var(--spacing);
+  }
+ }
+ @media (min-width: 640px) {
+  /* The first stands where the line comes down: on his icon, or to his ring. */
+  .line-row > .line-one:first-child::after {
+   margin-inline-start: 0;
+  }
+  .line-page[data-succession] .line-way[data-ring] {
+   --at: 6px;
+  }
+  .line-way[data-ring] .line-one:first-child .line-door::before {
+   content: "";
+   position: absolute;
+   inset: 0 auto calc(50% + 5px) auto;
+   inset-inline-start: 5px;
+   grid-area: 1 / 1 / 2 / 2;
+   width: 2px;
+   background: var(--quiet);
+  }
+  /* Today's: the line comes to him, and goes on from him to the middle of the page, to His promise. The man before him, where
+     today's has a row of his own, has the line go on over the places that are left. */
+  .line-row > .line-one[data-is="today"] {
+   grid-column: span var(--today);
+  }
+  .line-row > .line-one[data-is="today"] .line-name {
+   font-size: 28px;
+  }
+  .line-row > .line-one[data-is="today"]::after {
+   width: calc(var(--end) * clamp(0, var(--today) - var(--across) + 1, 1));
+   margin-inline: calc(-1 * var(--end)) auto;
+  }
+  .line-row > .line-one[data-is="today"] .line-door::before,
+  .line-row > .line-one[data-is="today"] .line-door::after {
+   content: "";
+   position: absolute;
+   z-index: -1;
+   inset-inline-start: calc(var(--ring) / 2 - 1px);
+   width: 2px;
+   background: var(--quiet);
+  }
+  .line-row > .line-one[data-is="today"] .line-door::before {
+   inset-block: 50% calc(var(--spacing) * -2.5);
+   grid-area: 1 / 1 / 2 / 2;
+  }
+  .line-row > .line-one[data-is="today"] .line-door::after {
+   inset-block: 0;
+   grid-area: 2 / 1 / 3 / 2;
+  }
+  .line-page[data-succession] .line-promise {
+   --at: calc((100% + var(--between)) * (1 - var(--today) / var(--across)) + 10px);
+  }
+  .line-page[data-succession]:not([data-ended]) .line-row > .line-one:nth-last-child(2)::after {
+   margin-inline-end: calc(var(--left) * (-100% - var(--between)) - var(--end) - (var(--between) - var(--end)) * clamp(0, var(--across) - var(--today), 1));
+  }
+  .line-page[data-ended] .line-row > :last-child::after {
+   content: none;
+  }
+ }
+}
+
+/* A computer: Christ stays at the side while the whole of it passes, and the line leaves the side of His icon. */
+@media (min-width: 1024px) {
+ .line-page:not(.line-man) {
+  --christ: 280px;
+  --apart: calc(var(--spacing) * 12);
+  display: grid;
+  grid-template: auto 1fr / var(--christ) minmax(0, 1fr);
+  column-gap: var(--apart);
+ }
+ .line-page:not(.line-man) .line-lead {
+  grid-area: 1 / 2;
+ }
+ .line-page .line-christ {
+  position: sticky;
+  top: calc(var(--history-sticky-top) + var(--spacing) * 8);
+  display: block;
+  grid-area: 1 / 1 / 3 / 2;
+  align-self: start;
+  margin-top: 0;
+ }
+ .line-page .line-christ::after {
+  content: none;
+ }
+ .line-page .line-christ-icon {
+  width: 100%;
+ }
+ .line-christ > .line-christ-name {
+  padding-block: calc(var(--spacing) * 4) 0;
+  font-size: 28px;
+  letter-spacing: -0.018em;
+  text-align: start;
+ }
+ .line-christ > .line-said {
+  padding-block: calc(var(--spacing) * 2) 0;
+ }
+ .line-page .line-way {
+  grid-area: 2 / 2;
+  padding-top: calc(var(--spacing) * 8);
+ }
+ .line-page .line-way::before,
+ .line-page .line-way::after,
+ .line-page .line-way[data-ring] .line-one:first-child .line-door::before {
+  content: none;
+ }
+ .line-page .line-row > .line-one:first-child::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 1px);
+  inset-inline-start: calc(-1 * var(--apart));
+  width: var(--apart);
+  height: 2px;
+  background: var(--quiet);
+ }
+ /* One line runs from His icon over the first row of Churches, and the trunk leaves it for the others. */
+ .line-page[data-succession-churches] {
+  --at: calc(var(--apart) / -2);
+  --bend: var(--turn);
+  --turns: 1;
+ }
+ .line-page[data-succession-churches] .line-way {
+  padding-top: calc(var(--spacing) * 2);
+ }
+ .line-churches::before {
+  top: calc(var(--turn) * 2);
+ }
+ .line-churches::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--turn) - 1px);
+  inset-inline-start: calc(var(--at) - var(--turn) * 2 - 1px);
+  width: calc(var(--turn) * 2 + 2px);
+  height: calc(var(--turn) * 2 + 2px);
+  border: 2px solid var(--quiet);
+  border-radius: var(--turn);
+  clip-path: inset(-1px var(--cut-b) calc(50% - 1px) var(--cut-a));
+ }
+ .line-churches > li {
+  --reach: calc((100% + var(--aside)) * var(--nth, 0) + 50% + var(--apart) / 2);
+ }
+ .line-churches > li:first-child::before {
+  top: calc(-1px - var(--turn));
+  inset-inline: calc(-1 * var(--apart)) auto;
+  width: calc((100% + var(--aside)) * (var(--across) - 1) + 50% + var(--apart) - var(--turn));
+  height: 2px;
+  border: 0;
+  border-radius: 0;
+  background: var(--quiet);
+  clip-path: none;
+ }
+}
+@supports (grid-template-rows: subgrid) {
+ @media (min-width: 1024px) {
+  .line-page[data-succession] {
+   --end: calc(var(--spacing) * 4);
+  }
+  .line-page .line-row > .line-one:first-child::after {
+   position: static;
+   width: auto;
+   margin-inline-start: calc(-1 * var(--apart));
+  }
+ }
+}
+@media (min-width: 1024px) and (max-width: 1359.98px) {
+ .line-churches > li:nth-child(4n + 2) {
+  --nth: 1;
+ }
+ .line-churches > li:nth-child(4n + 3) {
+  --nth: 2;
+ }
+ .line-churches > li:nth-child(4n) {
+  --nth: 3;
+ }
+ .line-churches > li:nth-child(-n + 4):not(:first-child)::before {
+  content: none;
+ }
+}
+@media (min-width: 1280px) {
+ .line-page:not(.line-man) {
+  --christ: 320px;
+  --apart: calc(var(--spacing) * 14);
+ }
+}
+@media (min-width: 1360px) {
+ .line-churches {
+  --aside: calc(var(--spacing) * 4);
+  --across: 6;
+ }
+ .line-churches > li:nth-child(6n + 2) {
+  --nth: 1;
+ }
+ .line-churches > li:nth-child(6n + 3) {
+  --nth: 2;
+ }
+ .line-churches > li:nth-child(6n + 4) {
+  --nth: 3;
+ }
+ .line-churches > li:nth-child(6n + 5) {
+  --nth: 4;
+ }
+ .line-churches > li:nth-child(6n) {
+  --nth: 5;
+ }
+ .line-churches > li:nth-child(-n + 6):not(:first-child)::before {
+  content: none;
+ }
+}
+
+@media (hover: hover) {
+ .line-door:hover .line-name,
+ .line-church:hover .line-church-name,
+ .line-front:hover .line-front-name,
+ .line-said a:hover,
+ .line-sources a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+ }
+}

@@ -126,12 +126,3 @@ describe("a glide", () => {
     expect(el.scrollTop).toBe(at);
   });
 });
-
-describe("Community's page for a new post", () => {
-  const src = fs.readFileSync(path.resolve(__dirname, "../../../components/community/ComposePage.tsx"), "utf8");
-
-  it("folds its head on the first words with the glide, not a smooth scroll a caret can end", () => {
-    expect(src).toMatch(/glideScroll\(root, by, \{ smooth: !prefersReducedMotion\(\) \}\)/);
-    expect(src).not.toMatch(/behavior:\s*scrollBehavior\(\)/);
-  });
-});

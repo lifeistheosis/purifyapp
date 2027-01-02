@@ -14,6 +14,7 @@ import { Replies } from "@/components/community/feed/Thread";
 import type { Thread } from "@/components/community/feed/useThread";
 import { MessagesProvider } from "@/components/i18n/MessagesProvider";
 import { NO_OWN, NO_OWN_STANDING } from "@/lib/community/feedMemory";
+import { postWriter } from "@/lib/community/newPost";
 import type { CommunityPost, CommunityReply } from "@/lib/community/types";
 import catalog from "@/lib/i18n/messages/en.json";
 
@@ -57,11 +58,11 @@ export const ME: NonNullable<Me> = { id: "u1", name: "The reader", avatar: null 
 const OPENER = { open() {}, hover() {}, leave() {} };
 const nothing = () => {};
 type Doings = Parameters<typeof DoingsProvider>[0];
-const DONE: Omit<Doings, "children" | "signedIn"> = { onPatch: nothing, onDeleted: nothing, onTagged: nothing, onEdit: nothing, onChanged: nothing };
+const DONE: Omit<Doings, "children" | "signedIn" | "signedOut"> = { onPatch: nothing, onDeleted: nothing, onTagged: nothing, onEdit: nothing, onChanged: nothing };
 
 /** Drawn for this reader, with what the screen gives every part of it. */
 export function drawn(node: ReactNode, { signedIn = true, staff = false, owner = false }: Who = {}): string {
-  const held = createElement(DoingsProvider, { ...DONE, signedIn } as Doings, node);
+  const held = createElement(DoingsProvider, { ...DONE, signedIn, signedOut: !signedIn } as Doings, node);
   const given = createElement(
     ProfileOpenerContext.Provider,
     { value: OPENER },
@@ -122,6 +123,7 @@ export const aFeed = (over: Partial<Feed> = {}): Feed => ({
   patch: nothing,
   deleted: new Set(),
   markDeleted: nothing,
+  posted: nothing,
   onTagged: nothing,
   reload: nothing,
   tries: 0,
@@ -136,6 +138,7 @@ export function talk({ posts = [], feed = {}, ...given }: Partial<Omit<Talk, "fe
       me: who.signedIn === false ? null : ME,
       known: true,
       profile: null,
+      writer: who.signedIn === false ? null : postWriter(ME, null, false),
       onAvatar: nothing,
       onProfile: nothing,
       groupId: null,
@@ -148,6 +151,9 @@ export function talk({ posts = [], feed = {}, ...given }: Partial<Omit<Talk, "fe
       stands: true,
       clergyActive: null,
       about: null,
+      onAboutHeard: nothing,
+      onPosted: nothing,
+      fresh: null,
       giftSent: false,
       ...given,
     }),

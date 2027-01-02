@@ -28,7 +28,8 @@ import { Transport, type Step } from "./Transport";
  *  - a chapter of the Bible read aloud: the chapter before and after, where
  *    it has a recording, read at the reader's speed;
  *  - a chant: its version before and after that may play now, from its start,
- *    at 1, as a chant always plays.
+ *    at 1, as a chant always plays;
+ *  - the verse of the day, a few seconds long: Play alone.
  *
  * Its own component, drawn only while the player is open, so the chants'
  * index and the list of what may play are asked for only while a chant is
@@ -36,7 +37,8 @@ import { Transport, type Step } from "./Transport";
  */
 export function PlayerTransport({ audio, className }: { audio: AudioSnapshot; className?: string }) {
   const steps = useSteps(audio);
-  return <Transport playing={audio.playing} onToggle={() => toggle()} onSkip={skipBy} steps={steps} className={className} />;
+  const verse = playingOf(audio.src)?.kind === "verse";
+  return <Transport playing={audio.playing} onToggle={() => toggle()} onSkip={verse ? undefined : skipBy} steps={steps} className={className} />;
 }
 
 const NOWHERE: { previous: Step; next: Step } = { previous: null, next: null };

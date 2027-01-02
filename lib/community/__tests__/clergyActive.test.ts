@@ -68,7 +68,7 @@ describe("the verified clergy who answer", () => {
     for (const no of [talk({ clergyActive: 3 }), talk({ filter: "questions", clergyActive: null }), talk({ filter: "questions", clergyActive: 0 })]) expect(tags(no, "data-clergy-active")).toEqual([]);
     // A list that is on goes back to All when it turns out that there is no one to ask, and nothing is asked of no one.
     expect(read("components/community/CommunityClient.tsx")).toContain('if (!stands && filter === "questions") setFilter("all");');
-    expect(read("components/community/ComposePage.tsx")).toContain("const kinds = kindsWithClergy(composeKinds(inGroup), clergy?.stands ?? true);");
+    expect(read("components/community/write/NewPost.tsx")).toContain("const kinds = kindsWithClergy(composeKinds(inGroup), clergy?.stands ?? true);");
     expect(read("components/community/useClergyActive.ts")).toContain('apiFetch("/api/community/clergy")');
     // Their own seal is known before a count kept for ten minutes hears of it.
     expect(read("components/community/useClergyActive.ts")).toContain("stands: mine || askStands(here)");

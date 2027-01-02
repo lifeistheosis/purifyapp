@@ -431,11 +431,9 @@ const WALKS = {
       },
       async (page) => (await reply(page).inputValue()) === said1,
     );
-    const body = (page) => page.locator("[data-compose-page] textarea").first();
+    const body = (page) => page.locator("[data-write-page] .write-words").first();
     const begin = async (page) => {
       await page.locator("[data-compose-open]").first().tap();
-      await page.waitForTimeout(600);
-      if ((await body(page).count()) === 0) await page.locator("[data-compose-door]").first().tap();
       await body(page).waitFor({ state: "visible" });
     };
     await asked(
@@ -446,7 +444,7 @@ const WALKS = {
         await body(page).tap();
         await page.keyboard.type(said1);
         await page.locator("[data-compose-close]").first().tap();
-        await page.locator("[data-compose-page]").waitFor({ state: "detached" });
+        await page.locator("[data-write-page]").waitFor({ state: "detached" });
       },
       async (page) => {
         await begin(page);

@@ -17,7 +17,7 @@ import { LineBand } from "./LineBand";
 export function FirstLine() {
   const native = useIsNative();
   return (
-    <article className="ui-card today-band relative isolate flex p-0" data-florilegium-first="">
+    <article className="ui-card today-band relative isolate grid grid-cols-1 p-0" data-florilegium-first="">
       <LineBand item={FIRST_LINE} picture={linePicture(FIRST_LINE, native)} tools={() => null} />
     </article>
   );

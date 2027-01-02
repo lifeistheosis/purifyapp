@@ -22,6 +22,11 @@ export interface Church {
   id: ChurchId;
   /** Its name, and its line's title. */
   name: string;
+  /**
+   * It is named after a land and not after its bishop's city, so a man of its line is not called "Bishop of" it: his page says
+   * "In the line of the Church of" (the Overseer, December 27, 2026). It is true of every man, and gives nobody a title.
+   */
+  land?: true;
   /** The saint it began with, whose icon stands for it. */
   saint: string;
   /** When, for the Churches that came after the Apostles' own. */
@@ -54,17 +59,19 @@ export const CHURCHES: readonly Church[] = [
   // The Ecumenical Patriarchate's own list (data/history/succession/constantinople.json).
   { id: "constantinople", name: "Constantinople", saint: "St. Andrew", today: "Bartholomew" },
   // Acts 13:4 and 15:39: Barnabas "sailed unto Cyprus", his own country (Acts 4:36).
-  { id: "cyprus", name: "Cyprus", saint: "St. Barnabas", today: "Georgios" },
-  // Acts 17:34; Eusebius III.4: "the first bishop of the church at Athens".
-  { id: "greece", name: "Greece", saint: "St. Dionysius", today: "Ieronymos II" },
+  { id: "cyprus", name: "Cyprus", land: true, saint: "St. Barnabas", today: "Georgios" },
+  // Acts 17:34; Eusebius III.4: "the first bishop of the church at Athens". The Church's own calendar has St. Hierotheus before
+  // him, and so has its line (docs/plans/theology/lines/for-a-priest.md, "Who stands first").
+  { id: "greece", name: "Greece", land: true, saint: "St. Dionysius", today: "Ieronymos II" },
   // Socrates, Church History I.20: "In what Manner the Iberians were converted to Christianity".
-  { id: "georgia", name: "Georgia", saint: "St. Nino", year: "4th century", begins: { event: "conversion-of-georgia", says: "The Conversion of Georgia" }, today: "Shio III" },
-  { id: "bulgaria", name: "Bulgaria", saint: "St. Boris", year: "870", begins: {}, from: "constantinople", today: "Daniel" },
-  { id: "russia", name: "Russia", saint: "St. Vladimir", year: "988", begins: { event: "conversion-of-kievan-rus" }, from: "constantinople", today: "Kirill" },
-  { id: "serbia", name: "Serbia", saint: "St. Sava", year: "1219", from: "constantinople", today: "Porfirije" },
-  // No icon of St. Hyacinth with known rights was found, so a church of Curtea de Argeș, his see, stands for its line.
+  { id: "georgia", name: "Georgia", land: true, saint: "St. Nino", year: "4th century", begins: { event: "conversion-of-georgia", says: "The Conversion of Georgia" }, today: "Shio III" },
+  { id: "bulgaria", name: "Bulgaria", land: true, saint: "St. Boris", year: "870", begins: {}, from: "constantinople", today: "Daniil" },
+  { id: "russia", name: "Russia", land: true, saint: "St. Vladimir", year: "988", begins: { event: "conversion-of-kievan-rus" }, from: "constantinople", today: "Kirill" },
+  { id: "serbia", name: "Serbia", land: true, saint: "St. Sava", year: "1219", from: "constantinople", today: "Porfirije" },
+  // Iachint is Hyacinth in Romanian, and his name in his own Church's English. No icon of him with known rights was found, so a
+  // church of Curtea de Argeș, where he lived, stands for its line.
   {
-    id: "romania", name: "Romania", saint: "St. Hyacinth", year: "1359", from: "constantinople", today: "Daniel",
+    id: "romania", name: "Romania", land: true, saint: "St. Iachint", year: "1359", from: "constantinople", today: "Daniel",
     credit: {
       says: "The church of St. Nicholas, Curtea de Argeș. Photograph by fusion-of-horizons, shown in part.",
       licence: "CC BY 2.0",

@@ -392,7 +392,7 @@ Six shared rules made the browser work out every button or title of a page again
 ### No shadow cut in a line, and the walks that had grown old (January 2)
 
 - **The verse's window.** In the light looks its soft shadow was cut in a hard line at both sides: the box that scrolls ended where the cards end. It is the whole screen now and holds the gap inside. Tab goes round in this window too.
-- **`checks/cut.mjs`** measures every soft shadow in sight against every box above it that hides what runs over. In Light, each screen and each of 29 sheets, lists and windows, at 434, 600, 834 and 1280: none is cut.
+- **`checks/cut-shadows.mjs`** measures every soft shadow in sight against every box above it that hides what runs over. In Light, each screen and each of 29 sheets, lists and windows, at 434, 600, 834 and 1280: none is cut.
 - **`checks/sheets.mjs`** tapped by old names, and seven did not open. Six open now (the taps are in `checks/taps.mjs`); a verse opens by a hold, as Ven chose. The seventh, a picture to share from You, is made by the live website and cannot be drawn by the check.
 - **`scripts/route-motion.mjs`**: a chapter comes in where it stands (his N3), which the walk did not know; a page that is slow to come was walked after the tab bar had fetched it, so it never was slow; a council's document opens at its title page. `ONLY="<words of a walk>"` takes one walk. What is left red are the Library's own four walks, which look for the Library before N24: its chat knows.
 

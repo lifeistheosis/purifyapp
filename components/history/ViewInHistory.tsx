@@ -3,8 +3,9 @@
 // them (integrity-tested slugs), so it can never show an empty shell.
 //
 // 1.7: the rows end in a drawn chevron, turned for the reading direction, and
-// the timeline link in words alone; both were the "→" character, which the
-// owner's notes of 2026-10-16 count among the generic AI look.
+// the last link in words alone; both were the "→" character, which the
+// owner's notes of 2026-10-16 count among the generic AI look. That link names
+// the place it leads to since 2.2 (N16): the timeline it named is no more.
 
 import Link from "next/link";
 
@@ -51,7 +52,7 @@ export function ViewInHistory({
         href="/history"
         className="inline-flex min-h-11 items-center font-sans text-detail text-link hover:underline underline-offset-4"
       >
-        <T k="study.history.exploreTimeline" />
+        <T k="nav.discoverMenu.history" />
       </Link>
     </section>
   );
