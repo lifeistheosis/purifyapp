@@ -209,6 +209,8 @@ export const OWN_HEADER_PATTERNS: RegExp[] = [
   // which only sends a reader on to the campaign's page.
   /^\/campaigns$/,
   /^\/campaigns\/(detail|mine|rules)$/,
+  // Purify Wrapped (N85): the whole screen, with its own way out; in a test build a list stands under it, with its own bar.
+  /^\/wrapped$/,
 ];
 
 /**

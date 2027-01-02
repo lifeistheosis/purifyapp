@@ -84,6 +84,7 @@ import { useSavedHighlights } from "@/lib/saved/highlights";
 import { useSavedPassages, useSavedWords } from "@/lib/saved/passages";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { resolveUser } from "@/lib/supabase/resolveUser";
+import { WrappedDoor } from "@/components/wrapped/WrappedDoor";
 import { verseOf } from "@/components/saved/SavedRow";
 import { verseForDay } from "@/lib/you/you";
 
@@ -348,6 +349,8 @@ export function YouMobile() {
           and "Settings" to everyone else, over rows that were neither: one
           more name for this screen. The supporter mark's switch that sat
           under it is the account's, and is in Settings with the account. */}
+      {/* In a build for Ven's own phone alone (N85). */}
+      <WrappedDoor className="mt-6 first:mt-0" />
       <div className="mt-6 first:mt-0" data-you-rows="">
         <YouRows items={settings} />
       </div>
