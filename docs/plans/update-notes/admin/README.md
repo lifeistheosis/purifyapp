@@ -417,6 +417,8 @@ January 2, 2027. By `all-in.md` each chat writes its new words in English alone,
 | `learnNew` | "What will you learn?" (N32) | 3 |
 | `ambienceNew` | Ambience: ten sounds, two side by side (N36) | 25 |
 | `readOn` | "See", the verb before a link in the dictionary (the fixes) | 1 |
+| `prayNew` | Community's "Pray together": a request, its days, the prayer at nine (N46) | 66 |
+| `vaultNew` | Your Vault, the page and its door on You (N86) | 38 |
 
 Each part was written for its place on the screen, in the words the pages round it already use, and **read a second time** by a fresh reader who knew only the lines and their places. Each thing such a reader found was weighed, and most were taken. Wrapped was read as a whole story, from its first card to its last, in each language. The two lines of Community were not read a second time: they are words that stand on other pages already.
 
