@@ -59,7 +59,7 @@ Each stands on his page as one card. This list says what was asked and what he a
 | The privacy page on what is read to its end: remembered with its day, on the phone alone | `community/account/privacy-line.patch` | The app, with `read-days.patch`, and the website's push just before it |
 | The privacy page on Community's last posts: they stay on the device for a day at most, so that Community opens at once, and go at sign-out. Two older sentences there are put right with it | `community/lag/README.md`, part 5; `community/lag/step-7-privacy.patch` | The app, with `community/lag/step-7.patch`, which waits for it. The words may go to the website first |
 | Verified clergy: the SQL, then a line of the privacy page | Not written yet | After its drawing |
-| The recap: a line of the privacy page | Not written yet | Before July 1 |
+| Purify Wrapped: a paragraph of the privacy page, in English and German | `wrapped/README.md`, "What waits for a yes", 2 | Before July 1 |
 
 **For his priest, the second envelope.** The first is with Ven since January 1 (`prayers/README.md`, "For his priest: one envelope"). These came after it, and go together once the first is answered. Until then each stands in Ven's own test build alone, or as it stood before.
 
@@ -69,9 +69,12 @@ Each stands on his page as one card. This list says what was asked and what he a
 | The seventeen lines that remind of feasts and fasts, whether such a reminder makes a sound, and whether it names the day of the week | `admin/feasts-and-fasts.md` | N55's row "Feasts and fasts" |
 | Which Father's passage answers each feeling in the Library | `library/README.md`, `lib/reading/voices.ts` | N48 |
 | One line on what each book of the Bible is about, and when it was written | `reader/README.md` | N4, in the picker |
-| The personal words of Purify Wrapped | `wrapped/README.md` | N85, before July 1 |
+| The personal words of Purify Wrapped: ten questions, then every line with who sees it | `wrapped/for-his-priest.md` | N85, before July 1 |
 | The Acts of St. Polyeuctus and the story of January 9, which hold a talk about salvation without baptism | `saints/README.md` | Both |
 | The order of the Hispanic saints | `saints/hispanic-saints.md` | N51 |
+| St. Maximus the Confessor on the two wills of Christ: cards 3, 4 and 9 of his story, paragraphs 2 and 6 of his life | `saints/story/maximus-the-confessor.md` | January 21's story |
+| The old icon of the Theophany (Constantinople, 12th century), which is free to use: is it the right one for the feast | `saints/README.md` | The feast's picture |
+| In Holy Week Chants opens on a song made of the Jesus Prayer, since it has no hymn of those days yet, and the Canon of Pascha stays last in the list, so that a singer can learn it in Lent: is that right, or should the Canon be out of sight from Great Monday until the night of Pascha | `chants/README.md` | N15, before April 25 |
 | The script of the edit "Come with me", before it is posted | `docs/plans/promo-edits/edit-10/SCRIPT.md` | The edit |
 
 **What decided 2.1's size** is `three-languages` above, his "That much" of January 1. The works are 6.35 million words in each language and would hold 2.1 back far past Lent.

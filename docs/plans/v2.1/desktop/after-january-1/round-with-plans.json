@@ -1,5 +1,5 @@
 {
-  "what": "The same push with two rows more, found while the end of the free week was proved (January 2): who pays keeps Plus through the store's days of grace (audit F-75, F-76), and two counts more in the owner's own numbers. It takes the place of round.json once its tree is proved and checked; until then round.json stands as it is.",
+  "what": "The same push with the rows for readers who pay, found while the end of the free week was proved (January 2): who pays keeps Plus through the store's days of grace, and no word about what comes next takes it away (audit F-75, F-76); the letters of those days counted in the owner's own numbers; and one small line in the answer of a profile. It takes the place of round.json once its tree is proved and checked; until then round.json stands as it is.",
   "base": "74e1dd3ae2a8ace587cf71479e33e15486be01b2",
   "of": [
     "docs/plans/update-notes/fixes/patches/phone-leaves.patch",
@@ -19,6 +19,11 @@
     "docs/plans/update-notes/fixes/patches/devices.patch",
     "commit 9b1d4999c",
     "commit b4333b72e",
+    "docs/plans/v2.1/desktop/after-january-1/never-mended.patch",
+    "commit 5cd50e29a",
+    "docs/plans/v2.1/desktop/after-january-1/never-mended-tests.patch",
+    "docs/plans/v2.1/desktop/after-january-1/what-comes-next.patch",
+    "docs/plans/update-notes/community/profiles/patches/profile-answer.patch",
     "docs/plans/v2.1/desktop/after-january-1/dates.patch"
   ]
 }
