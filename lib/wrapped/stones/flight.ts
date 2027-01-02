@@ -34,7 +34,9 @@ export const WAYS = [...READERS_WAYS, "fall", "count", "through"] as const;
 export type Way = (typeof WAYS)[number];
 
 /** The parts of a picture that move by themselves once they are laid. */
-export const PART = { still: 0, flame: 1, water: 2, ship: 3 } as const;
+export const PART = { still: 0, flame: 1, water: 2, ship: 3, bell: 4, snow: 5, ripple: 6 } as const;
+/** One of several of a kind, which moves apart from the others: the third flame. */
+export const partOf = (kind: number, which: number): number => kind + 8 * which;
 
 /** How deep the dark is, where the stones that are not needed lie. */
 export const DEEP = -900;
@@ -385,8 +387,8 @@ export class Flight {
 
   /** What lives in a picture goes on: a flame bends and stands up again, the sea goes by, a ship rides on it. */
   private live(i: number, share: number, seconds: number, out: Stones): void {
-    const part = this.part[i];
-    const b = this.bounds[part]!;
+    const part = this.part[i] % 8;
+    const b = this.bounds[this.part[i]]!;
     const x = this.to.x[i];
     const y = this.to.y[i];
     const wide = b.x1 - b.x0 || 1;
@@ -395,7 +397,8 @@ export class Flight {
     out.z[i] += 5 * share;
     if (part === PART.flame) {
       const up = (b.y1 - y) / high;
-      const bend = (0.085 * Math.sin(seconds * 2.1 + up * 1.7) + 0.04 * Math.sin(seconds * 3.7 + up * 3.1)) * Math.pow(up, 1.5);
+      const own = this.part[i] * 0.7;
+      const bend = (0.085 * Math.sin(seconds * 2.1 + own + up * 1.7) + 0.04 * Math.sin(seconds * 3.7 + own + up * 3.1)) * Math.pow(up, 1.5);
       out.x[i] += bend * high * share;
       out.y[i] += 0.028 * Math.sin(seconds * 2.9) * up * high * share;
       out.a[i] += bend * 0.9 * share;
@@ -409,6 +412,26 @@ export class Flight {
       out.x[i] += -(y - b.y1) * lean;
       out.y[i] += (x - mx) * lean + Math.sin(seconds * 1.3) * high * 0.007 * share;
       out.a[i] += lean;
+    } else if (part === PART.bell) {
+      // From its own beam, slowly, as a heavy thing swings.
+      const swing = Math.sin(seconds * 1.9) * 0.15 * share;
+      const mx = (b.x0 + b.x1) / 2;
+      out.x[i] += -(y - b.y0) * swing;
+      out.y[i] += (x - mx) * swing;
+      out.a[i] += swing;
+    } else if (part === PART.ripple) {
+      // Ring after ring it lifts each stone and tips it, and the light runs out with it.
+      const far = Math.hypot(x - (b.x0 + b.x1) / 2, y - (b.y0 + b.y1) / 2);
+      const wave = Math.sin(seconds * 2.2 - far * 0.045);
+      out.z[i] += Math.max(0, wave) * 9 * share;
+      out.over[i] += Math.cos(seconds * 2.2 - far * 0.045) * 0.42 * share;
+    } else if (part === PART.snow) {
+      // It sinks, and a flake that has left the picture's foot comes in again at its head.
+      const k = ((x * 7.3) % 1) + 0.6;
+      const down = ((((y - b.y0) + seconds * high * 0.05 * k) % high) + high) % high;
+      out.y[i] += (b.y0 + down - y) * share;
+      out.x[i] += Math.sin(seconds * 0.9 * k + x) * wide * 0.012 * share;
+      out.a[i] += seconds * 0.5 * (k - 1) * share;
     }
   }
 }
