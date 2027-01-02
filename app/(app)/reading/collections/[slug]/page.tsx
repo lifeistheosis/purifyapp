@@ -15,7 +15,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Params }) {
   const { slug } = await params;
   const feeling = FEELINGS.find((f) => f.slug === slug);
-  if (!feeling) return { title: "Reading" };
+  if (!feeling) return { title: "Library" };
   return {
     title: `${feeling.label}, a Purify collection`,
     description: `${feeling.label}: passages from Scripture and the Fathers, each copied word for word from the texts in Purify and opening where it stands.`,

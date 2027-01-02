@@ -100,7 +100,7 @@ export function ServiceHeader({
           page (.picture-melt), as a chant's page does. The section's own padding is taken back so it runs edge
           to edge. A tablet and a computer keep the plate. Whichever is shown takes the icon that led here, from Prayers
           or from the Hours (lib/ui/routeMotion.ts). */}
-      <div data-prayer-head-picture="" data-carry-into="" className="under-topbar relative -mx-5 -mt-8 w-[calc(100%+2.5rem)] md:hidden">
+      <div data-prayer-head-picture="" data-carry-into="" className="under-topbar pointer-events-none relative -mx-5 -mt-8 w-[calc(100%+2.5rem)] md:hidden">
         {/* eslint-disable-next-line @next/next/no-img-element -- the app's own file, as ArtPlate draws it */}
         <img src={head.src} alt="" fetchPriority="high" decoding="async" style={{ objectPosition: head.focus }} className="picture-melt aspect-[4/5] max-h-[62svh] w-full object-cover" />
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-night/80 to-transparent" />

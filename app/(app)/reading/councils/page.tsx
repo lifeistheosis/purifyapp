@@ -6,11 +6,11 @@ import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
 
 export const metadata = {
   title: "Councils and conciliar texts",
-  description: "The creeds, canons, definitions and letters of the Ecumenical and local councils, as books in Purify's reading room.",
+  description: "The creeds, canons, definitions and letters of the Ecumenical and local councils, as books in Purify's Library.",
 };
 
 /**
- * The councils' shelves in the reading room (1.8, the owner's pick of r3-03):
+ * The councils' shelves in the Library (1.8, the owner's pick of r3-03):
  * a row of books for every council, where a council's shelf sends "See all"
  * under the other councils (components/councils/CouncilShelves.tsx).
  */

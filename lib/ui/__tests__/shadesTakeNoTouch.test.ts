@@ -4,8 +4,8 @@
 // half. The shade over the head's picture (.rule-head-shade) ends below the
 // head's words, where the picture has melted away and nothing of it is seen,
 // and it lay over the tabs there. The picture under it would have done the
-// same. So every empty layer that only tints what it covers, and a head's
-// picture that the page's words are drawn up over, lets the finger through.
+// same. So every empty layer that only tints what it covers, and every
+// picture under the top bar, lets the finger through.
 //
 // This reads every screen and finds the next one.
 
@@ -76,16 +76,26 @@ describe("a layer that only tints what it covers", () => {
     expect(taking).toEqual([]);
   });
 
-  it("nor does a head's picture that the page's words are drawn up over", () => {
-    for (const [words, picture, where] of [
-      ["rule-head-words", "rule-head-picture", ["components/prayers/mine/RuleHead.tsx"]],
-      ["cover-head-words", "cover-head-picture", ["components/plans/PlanHead.tsx", "components/reading/CollectionView.tsx"]],
-    ] as const) {
-      expect(css, words).toMatch(new RegExp(`\\.${words} \\{\\s*margin-top: -`));
-      for (const f of where) {
-        const line = new RegExp(`className="[^"]*\\b${picture}\\b[^"]*"`).exec(fs.readFileSync(path.join(ROOT, f), "utf8"))?.[0];
-        expect(line, f).toContain("pointer-events-none");
+  // The saint's picture was the second (the checker of 126, 2027-01-02): under a name on one line its melted foot lay over the
+  // doors, and Writings and Web answered only on their lower edge. Every one of these pictures ends in the page's own ground,
+  // where nothing of it is seen, and what is drawn up over it changes with a name's length. So none of them takes a touch.
+  it("nor does any picture that stands under the top bar, whatever is drawn up over its foot", () => {
+    const taking: string[] = [];
+    let seen = 0;
+    for (const f of ["components", "app"].flatMap(files)) {
+      const src = fs.readFileSync(path.join(ROOT, f), "utf8");
+      for (const m of src.matchAll(/"([^"]*(?<![\w.-])under-topbar(?![\w-])[^"]*)"/g)) {
+        seen++;
+        const classes = m[1].split(/\s+/);
+        // A chant's head holds its name and Share, so it takes a touch: its doors stand over it instead.
+        if (f === "components/chants/ChantPage.tsx" && classes.includes("chant-head")) {
+          expect(src).toMatch(/<ChantDoors [^>]*className="relative z-\[1\]/);
+          continue;
+        }
+        if (!classes.includes("pointer-events-none") && !classes.includes("max-md:pointer-events-none")) taking.push(`${f} ${m[1].slice(0, 80)}`);
       }
     }
+    expect(seen).toBeGreaterThan(8);
+    expect(taking).toEqual([]);
   });
 });
