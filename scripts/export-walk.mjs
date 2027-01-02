@@ -12408,6 +12408,8 @@ await section(83, async () => {
           const el = a.effect?.target;
           const t = a.effect?.getComputedTiming();
           if (!(a instanceof CSSAnimation) || !el || t.iterations === Infinity || t.endTime < 60 || a.effect.pseudoElement?.startsWith("::view")) return false;
+          // What goes with the scroll stands still until a finger moves the page (Discover's great picture): it is not coming in.
+          if (a.timeline !== document.timeline) return false;
           if (!el.closest("[data-route-content]")) return false;
           const box = el.getBoundingClientRect();
           return box.width > 0 && box.top < innerHeight && box.bottom > 0;
