@@ -130,10 +130,13 @@ type Say = "show" | null;
 /**
  * Watches the window's scroll, and takes what steps aside with the finger.
  * `turn` draws it in sight or away, `half` is told when it is past the middle
- * of the way and `rest` when it has come to either end, `say` may hold it in sight. Answers the way to stop, and the way to
- * bring everything back.
+ * of the way and `rest` when it has come to either end, `say` may hold it in sight. Answers the way to stop, the way to
+ * bring everything back, and the way to have it there at once.
  */
-function watch(turn: ((away: boolean) => void) | null, { rest, half, say }: Told & { say?: (y: number, setsOut: boolean) => Say } = {}): { stop: () => void; back: () => void } {
+function watch(
+  turn: ((away: boolean) => void) | null,
+  { rest, half, say }: Told & { say?: (y: number, setsOut: boolean) => Say } = {},
+): { stop: () => void; back: () => void; stand: () => void } {
   const drawn = followDraw(turn, { rest, half });
   let want: Follow = { p: 0, run: 0, y: window.scrollY };
   // With motion reduced: there or not, and nothing between.
@@ -209,6 +212,12 @@ function watch(turn: ((away: boolean) => void) | null, { rest, half, say }: Told
     back: () => {
       want = { p: 0, run: 0, y: window.scrollY };
       next();
+    },
+    stand: () => {
+      want = { p: 0, run: 0, y: window.scrollY };
+      still = { away: false, run: 0, y: window.scrollY };
+      moved = false;
+      drawn.jump(0);
     },
   };
 }
@@ -326,6 +335,20 @@ function keyedTabBar(): boolean {
   }
 }
 
+/** The bars' own watcher while it runs, for a page that opens inside one address (barsInSight). */
+let standBars: (() => void) | null = null;
+
+/**
+ * Says a page has opened, or come back, inside one address: a post over Community's feed (2.1, his note 44). Its bars
+ * stand in sight at once, as on every page that opens, for the watcher starts anew with the address alone. And where the
+ * page then goes, to its top or to the reader's place, is its own doing: the tap that opened it lends it no hand, or the
+ * bars left by themselves as the feed came back.
+ */
+export function barsInSight(): void {
+  notePageMoved();
+  standBars?.();
+}
+
 /**
  * Mounted once, by the apps' tab bar (components/nav/MobileTabBar.tsx), with the page's address: each page opens
  * with its bars in sight.
@@ -335,7 +358,7 @@ export function useBarsAway(path: string): void {
     const body = document.body;
     body.setAttribute(BARS_SCREEN_ATTR, "");
     const keeps = keepsBars(path);
-    const { stop, back } = watch(
+    const { stop, back, stand } = watch(
       (away) => {
         if (away) body.setAttribute(BARS_AWAY_ATTR, barsThatGo());
         else body.removeAttribute(BARS_AWAY_ATTR);
@@ -354,7 +377,9 @@ export function useBarsAway(path: string): void {
       if (body.hasAttribute(BARS_AWAY_ATTR) && event.clientY <= TOP_TAP_PX) back();
     };
     window.addEventListener("pointerdown", tapped, { passive: true });
+    standBars = stand;
     return () => {
+      if (standBars === stand) standBars = null;
       stop();
       window.removeEventListener("pointerdown", tapped);
       body.removeAttribute(BARS_AWAY_ATTR);

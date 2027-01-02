@@ -37,6 +37,8 @@ import { HISTORY_DAYS, buildFeed } from "@/lib/notifications/feed";
 import { claimUpdateScreen, resetUpdateScreenForTests } from "@/lib/whatsNew/tourState";
 
 import { clergyItems, clergyMarkOf, clergyNewsOf, clergyRowKey, clergyRowNew, clergyServes, clergyWelcomeKey, welcomeMayOpenOn } from "../clergyNews";
+import { asOpened } from "../thread";
+import { aReply } from "./drawn";
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
@@ -209,13 +211,21 @@ describe("Ask a Priest, where it leads", () => {
   it("has an address of its own in Community, read when the page opens and when it is already open", () => {
     expect(ASK_HREF).toBe("/community#ask-a-priest");
     expect(halfFromHash(ASK_HASH)).toBe("talk");
-    const client = read("components/community/CommunityClient.tsx");
-    expect(client).toMatch(/if \(window\.location\.hash !== ASK_HASH\) return;\s+setFilter\("questions"\);/);
+    // Heard as the page comes, and each time the hash changes while it is open.
+    const asks = read("components/community/feed/useAddressAsks.ts");
+    expect(asks).toMatch(/if \(hash === ASK_HASH\) \{\s+askPriest\(\);/);
+    expect(asks).toMatch(/\n\s+hear\(\);/);
+    expect(asks).toContain('window.addEventListener("hashchange", hear);');
+    expect(read("components/community/CommunityClient.tsx")).toMatch(/useAddressAsks\([^;]*setFilter\("questions"\)/);
     expect(read("components/community/ClergyWelcome.tsx")).toContain("<Link href={ASK_HREF} onClick={onOpenQuestions}");
   });
 
   it("keeps the window's promise: what verified clergy said in a question stands first", () => {
-    expect(read("components/community/CommunityClient.tsx")).toContain("[...replies].sort((a, b) => (b.author_clergy ? 1 : 0) - (a.author_clergy ? 1 : 0))");
+    const thread = [aReply({ id: "first" }), aReply({ id: "second", author_clergy: "priest" }), aReply({ id: "third" })];
+    expect(asOpened(thread, true).map((r) => r.id)).toEqual(["second", "first", "third"]);
+    // In a discussion a thread is read in the order it was said.
+    expect(asOpened(thread, false).map((r) => r.id)).toEqual(["first", "second", "third"]);
+    expect(read("components/community/feed/useThread.ts")).toContain("asOpened(");
   });
 });
 

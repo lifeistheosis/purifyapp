@@ -5,9 +5,15 @@
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { CLERGY_ACTIVE_DAYS, activeClergy, askStands, clergyHereOf, kindsWithClergy, tabsWithClergy } from "../clergyActive";
+import { en, tags, talk, words } from "./drawn";
+import { community, freshServer, hold, say, server } from "./screen";
+import { closePage, here, settle } from "./standIn";
+
+beforeEach(freshServer);
+afterEach(closePage);
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
@@ -52,16 +58,34 @@ describe("the verified clergy who answer", () => {
     expect(route).toContain("export const OPTIONS = corsPreflight;");
   });
 
-  it("draws the tabs once it is known, says who answers only when someone does, and leaves the questions when there is no one to ask", () => {
-    const client = read("components/community/CommunityClient.tsx");
-    expect(client).toContain("{result === undefined || clergy === undefined ? (");
-    expect(client).toContain("tabs={tabsWithClergy(feedTabs(Boolean(groupId)), clergy.stands)}");
-    expect(client).toContain('{filter === "questions" && clergy?.active ? (');
-    expect(client).toContain('t("community.clergyActive", { count: clergy.active })');
-    expect(client).toContain('if (clergy && !clergy.stands && filter === "questions") setFilter("all");');
+  it("draws Ask a Priest while there is someone to ask, and says who answers over the questions alone", () => {
+    const ask = en["community.filterQuestions"];
+    const answers = en["community.clergyActive"].replace("{count}", "3");
+    expect(words(talk())).toContain(ask);
+    expect(words(talk({ stands: false }))).not.toContain(ask);
+    expect(words(talk({ filter: "questions", clergyActive: 3 }))).toContain(answers);
+    // Not over the other lists, and never a count that is not known, or is none.
+    for (const no of [talk({ clergyActive: 3 }), talk({ filter: "questions", clergyActive: null }), talk({ filter: "questions", clergyActive: 0 })]) expect(tags(no, "data-clergy-active")).toEqual([]);
+    // A list that is on goes back to All when it turns out that there is no one to ask, and nothing is asked of no one.
+    expect(read("components/community/CommunityClient.tsx")).toContain('if (!stands && filter === "questions") setFilter("all");');
     expect(read("components/community/ComposePage.tsx")).toContain("const kinds = kindsWithClergy(composeKinds(inGroup), clergy?.stands ?? true);");
     expect(read("components/community/useClergyActive.ts")).toContain('apiFetch("/api/community/clergy")');
     // Their own seal is known before a count kept for ten minutes hears of it.
     expect(read("components/community/useClergyActive.ts")).toContain("stands: mine || askStands(here)");
+  });
+
+  it("has Ask a Priest there or not from the first frame, as this phone was last told, so it does not come and go", async () => {
+    const ask = en["community.filterQuestions"];
+    server.kept = { "purify-community-ask": "0" };
+    server.says["/api/community/clergy"] = say({ active: 0, verified: 1 });
+    const letGo = hold("/api/community/clergy");
+    const page = await community();
+    const choices = () => page.querySelector("[data-sweep]")!.textContent;
+    expect(choices()).not.toContain(ask);
+    letGo();
+    await settle();
+    // The first priest is verified: it stands, and will from the first frame the next time.
+    expect(choices()).toContain(ask);
+    expect(here.win.localStorage.getItem("purify-community-ask")).toBeNull();
   });
 });

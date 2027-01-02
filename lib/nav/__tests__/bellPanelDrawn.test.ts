@@ -9,7 +9,7 @@ vi.mock("next/navigation", async (real) => ({ ...(await real<object>()), usePath
 vi.mock("@/components/i18n/MessagesProvider", () => ({ useTranslate: () => ({ t: (k: string) => k, tn: (k: string) => k, locale: "en" }) }));
 
 import { BellPanel } from "@/components/nav/bell/BellPanel";
-import { BELL, keyScroll, pressBeside, rowAfter, walkedOut, wheelOver } from "@/components/nav/bell/panelHands";
+import { BARS, BELL, keyScroll, pressBeside, pressPutsAway, rowAfter, walkedOut, wheelOver } from "@/components/nav/bell/panelHands";
 import type { FeedItem } from "@/lib/notifications/feed";
 
 const at = "2026-12-27T08:00:00Z";
@@ -103,14 +103,20 @@ describe("a press beside it", () => {
   });
 
   it("lets a link of the top bar open", () => {
+    win.dispatchEvent(press("pointerdown", el(BARS, "header")));
+    expect(closed).toBe(1);
+    expect(click(el(BARS, "header"))).toBe("goes on");
+  });
+
+  it("takes a press on a page's own header, which the panel lies over", () => {
     win.dispatchEvent(press("pointerdown", el("header")));
     expect(closed).toBe(1);
-    expect(click(el("header"))).toBe("goes on");
+    expect(click(el("header"))).toBe("taken");
   });
 
   it("is not a press in the panel, nor one on the bell, which closes it itself", () => {
     win.dispatchEvent(press("pointerdown", inPanel));
-    win.dispatchEvent(press("pointerdown", el(BELL, "header")));
+    win.dispatchEvent(press("pointerdown", el(BELL, BARS, "header")));
     expect(closed).toBe(0);
   });
 
@@ -119,6 +125,26 @@ describe("a press beside it", () => {
     expect(walkedOut(inPanel, panel)).toBe(false);
     expect(walkedOut(el(BELL), panel)).toBe(false);
     expect(walkedOut(null, panel)).toBe(false);
+  });
+});
+
+describe("a press beside a small menu that floats over the page", () => {
+  const win = new EventTarget() as unknown as Window;
+  const click = (target: Element) => {
+    const e = press("click", target);
+    win.dispatchEvent(e);
+    return e.defaultPrevented ? "taken" : "goes on";
+  };
+
+  it("puts the menu away and opens nothing: a post in Community is a link as large as its card", () => {
+    pressPutsAway(el(), win);
+    expect(click(el())).toBe("taken");
+    expect(click(el()), "the next click is the reader's").toBe("goes on");
+  });
+
+  it("does what it says on one of the app's own bars", () => {
+    pressPutsAway(el(BARS), win);
+    expect(click(el(BARS))).toBe("goes on");
   });
 });
 

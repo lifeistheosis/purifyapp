@@ -2,28 +2,37 @@
 // (Homebase/boards/purify-master/variants/r3-02-community.html), drawn to
 // markup: the head with its one switch, A's head in Pray together (the
 // Pentecost icon behind the name, the running campaign's card under it, gone
-// when none runs), and Talk together's three words with the rest behind the
-// sliders. The prayer wall stood under the card until 1.9, when it went at
-// his word ("I'd say remove the prayer wall and just keep the prayer
-// campaigns", and then "wall B", 2026-11-10).
+// when none runs), and what is shown of Talk together, which since 2.1 (his
+// note 44) is one row of chips in place of three words and a menu. The prayer
+// wall stood under the card until 1.9, when it went at his word ("I'd say
+// remove the prayer wall and just keep the prayer campaigns", and then "wall
+// B", 2026-11-10).
 //
 // vitest runs in node with no DOM (vitest.config.ts); react-dom/server needs
-// none, and what is checked here is all in the markup.
+// none, and most of what is checked here is in the markup. What the server's
+// answer and a tap do is tried on the real page (./screen.ts).
 
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { CampaignBoard } from "@/components/campaigns/CampaignBoard";
 import { COMMUNITY_PICTURE, CommunityHead } from "@/components/community/CommunityHead";
-import { FeedTabs } from "@/components/community/FeedTabs";
+import { FeedChips } from "@/components/community/feed/FeedChips";
 import { PrayTogether } from "@/components/community/PrayTogether";
 import { MessagesProvider } from "@/components/i18n/MessagesProvider";
+import { publicCampaign } from "@/lib/campaigns/model";
+import { __forgetCampaignsOpen } from "@/lib/campaigns/useCampaignsOpen";
 import { getMessages } from "@/lib/i18n";
-import { feedSliders, feedTabs, type CommunityHalf, type FeedFilter, type PrayDoor } from "@/lib/community/halves";
+import { type CommunityHalf, type PrayDoor } from "@/lib/community/halves";
 import { runningCampaign, type RunningCampaign } from "@/lib/community/runningCampaign";
+
+import { aPost, attr, en, talk, tags, uuid } from "./drawn";
+import { community, freshServer, hold, say, server } from "./screen";
+import { closePage, control, here, openPage, put, settle, shows, tap } from "./standIn";
 
 type ProviderProps = Parameters<typeof MessagesProvider>[0];
 
@@ -41,7 +50,7 @@ function head(half: CommunityHalf, door: PrayDoor = "open", arrives = false): st
 /** Each tab of a tablist as drawn: its id, whether it is selected, and its words. */
 function tabs(html: string) {
   return [...html.matchAll(/<button[^>]*role="tab"[^>]*>([\s\S]*?)<\/button>/g)].map(([whole, inner]) => ({
-    id: /id="([^"]+)"/.exec(whole)?.[1] ?? /data-feed-tab="([^"]+)"/.exec(whole)?.[1] ?? null,
+    id: /id="([^"]+)"/.exec(whole)?.[1] ?? null,
     selected: /aria-selected="true"/.test(whole),
     tabindex: /tabindex="(-?\d)"/.exec(whole)?.[1] ?? null,
     text: inner.replace(/<[^>]+>/g, "").trim(),
@@ -230,20 +239,7 @@ describe("the prayer wall is gone, with everything that drew it", () => {
     expect(naming).toEqual([]);
   });
 
-  it("Pray together's door is drawn only where there is something behind it", () => {
-    // It holds prayer campaigns and nothing else now. Where none is open for
-    // this reader, and the app runs none of its own, Community shows no
-    // switch, and an address that asks for Pray together shows the
-    // conversations: never an empty half behind a door. The rule itself is
-    // lib/community/halves.ts (prayDoor, halfShown; halves.test.ts).
-    const screen = read("components/community/CommunityClient.tsx");
-    expect(screen).toContain("const campaignsOpen = useCampaignsAnswerForSwitch();");
-    expect(screen).toContain("const door = prayDoor({ campaigns: campaignsOpen, ownCampaign: campaign !== null, placeKept });");
-    expect(screen).toContain("const half = halfShown(asked, door);");
-    expect(screen).toContain('door={groupId ? "none" : door}');
-    // The panel names a tab only where the switch that holds it is drawn.
-    expect(screen).toContain('{...(groupId || door !== "open" ? {} : { role: "tabpanel"');
-    // And the head without its switch is the head a group's thread has: the title and the bell.
+  it("the head without its switch is the head a group's thread has: the title and the bell", () => {
     const html = head("talk", "none");
     expect(html).toContain(">Community</h1>");
     expect(html).not.toContain('role="tablist"');
@@ -257,7 +253,7 @@ describe("the prayer wall is gone, with everything that drew it", () => {
       const waiting = head(half, "waiting");
       expect(waiting).not.toContain('role="tablist"');
       expect(waiting).not.toContain("Pray together");
-      expect(waiting).toMatch(/<div aria-hidden="true" data-door-place="waiting" class="community-door-place mt-4 h-\[52px\]"><\/div>/);
+      expect(waiting).toMatch(/<div aria-hidden="true" data-door-place="waiting" class="community-door-place [^"]*"><\/div>/);
     }
     // The switch that comes into that place fades in; one that was there from the first is simply there.
     expect(head("talk", "open", true)).toContain("community-door-arrives");
@@ -266,24 +262,23 @@ describe("the prayer wall is gone, with everything that drew it", () => {
     const shut = head("talk", "shut");
     expect(shut).toContain('data-door-place="shut"');
     expect(shut).not.toContain('role="tablist"');
-    // The screen marks the place as kept only where it was drawn (not in a group's thread).
-    const screen = read("components/community/CommunityClient.tsx");
-    expect(screen).toContain('if (door === "waiting" && !groupId && !placeKept) setPlaceKept(true);');
-    expect(screen).toContain("arrives={placeKept}");
 
     // The place is the switch's own height and the space above it, by the
     // very utilities the switch and its wrapper wear (a rem is 17px on a
     // phone, so a size written in px in the stylesheet stood a pixel off),
     // and it closes to nothing. With motion off, neither moves.
+    const place = attr(tags(head("talk", "waiting"), "data-door-place")[0], "class")!.split(" ");
+    const html = head("talk", "open", true);
+    const over = place.find((c) => /^mt-/.test(c))!;
+    const tall = place.find((c) => /^h-/.test(c))!;
+    expect(attr(tags(html, "community-door-arrives")[0], "class")!.split(" ")).toContain(over);
+    expect(attr(tags(html, 'role="tablist"')[0], "class")!.split(" ")).toContain(`min-${tall}`);
     const css = read("app/globals.css");
     const rule = (selector: string) => {
       const at = css.indexOf(`\n${selector} {`);
       expect(at, selector).toBeGreaterThan(-1);
       return css.slice(at, css.indexOf("}", at));
     };
-    expect(read("components/community/PrayTalkSwitch.tsx")).toContain('className="community-halves relative grid h-[52px] ');
-    expect(read("components/community/CommunityHead.tsx")).toContain('<div className={cn("mt-4 lg:max-w-[720px]", arrives && "community-door-arrives")}>');
-    expect(read("components/community/CommunityHead.tsx")).toContain('<div aria-hidden data-door-place={door} className="community-door-place mt-4 h-[52px]" />');
     expect(rule(".community-door-place")).toMatch(/transition:\s*height var\(--duration-base\) var\(--ease-house\),\s*margin-top var\(--duration-base\) var\(--ease-house\);/);
     expect(rule(".community-door-place")).not.toMatch(/(?:^|\s)(?:height|margin-top): \d/);
     expect(rule('.community-door-place[data-door-place="shut"]')).toMatch(/height: 0;\s*margin-top: 0;/);
@@ -306,45 +301,133 @@ describe("the prayer wall is gone, with everything that drew it", () => {
   });
 });
 
-describe("Talk together's three words and its sliders", () => {
-  function line(filter: FeedFilter, signedIn = true): string {
-    return draw(
-      createElement(FeedTabs, {
-        tabs: feedTabs(false),
-        sliders: feedSliders({ signedIn, inGroup: false }),
-        filter,
-        onFilter: () => {},
-      }),
-    );
-  }
+describe("the door, as the server answers", () => {
+  beforeEach(() => {
+    freshServer();
+    __forgetCampaignsOpen();
+  });
+  afterEach(closePage);
 
-  it("shows All, Ask a Priest and Discussion, the open one selected", () => {
-    const html = line("all");
-    expect(tabs(html)).toEqual([
-      { id: "all", selected: true, tabindex: "0", text: "All" },
-      { id: "questions", selected: false, tabindex: "-1", text: "Ask a Priest" },
-      { id: "discussion", selected: false, tabindex: "-1", text: "Discussion" },
-    ]);
-    // The sliders rest unlit, with no word beside them.
-    const sliders = /<button[^>]*aria-haspopup="menu"[^>]*>([\s\S]*?)<\/button>/.exec(html);
-    expect(sliders?.[0]).toContain('aria-label="Show posts"');
-    expect(sliders?.[0]).not.toContain("community-lit");
-    expect(sliders?.[1].replace(/<[^>]+>/g, "").trim()).toBe("");
+  const OPEN = "GET /api/campaigns/open";
+  const list = () => here.page.querySelector('[role="tablist"]');
+  const place = () => here.page.querySelector("[data-door-place]");
+  const panel = () => here.page.querySelector('[role="tabpanel"]');
+
+  it("is drawn only where there is something behind it: the switch comes into its kept place, and names the half under it", async () => {
+    // It holds prayer campaigns and nothing else now. Where none is open for
+    // this reader, and the app runs none of its own, Community shows no
+    // switch. The rule itself is lib/community/halves.ts (prayDoor,
+    // halfShown; halves.test.ts).
+    const told = hold(OPEN);
+    server.says[OPEN] = say({ parts: {} });
+    server.posts = [aPost()];
+    await community();
+    expect([list(), place()?.dataset.doorPlace, panel()]).toEqual([null, "waiting", null]);
+    told();
+    await settle();
+    expect([place(), list()?.closest(".community-door-arrives") !== null]).toEqual([null, true]);
+    expect(here.doc.getElementById(panel()!.getAttribute("aria-labelledby")!)!.textContent).toBe(en["community.talkTogether"]);
   });
 
-  it("lights the sliders and says the choice beside them when one behind them is on", () => {
-    const html = line("scripture");
-    expect(tabs(html).some((t) => t.selected)).toBe(false);
-    // The first word keeps the way in for the keyboard.
-    expect(tabs(html)[0].tabindex).toBe("0");
-    const sliders = /<button[^>]*aria-haspopup="menu"[^>]*>([\s\S]*?)<\/button>/.exec(html);
-    expect(sliders?.[0]).toContain("community-lit");
-    expect(sliders?.[1].replace(/<[^>]+>/g, "").trim()).toBe("Scripture");
+  it("closes the place when the answer is no, and the conversations are no panel of a switch nobody sees", async () => {
+    server.posts = [aPost()];
+    await community();
+    expect([list(), place()?.dataset.doorPlace, panel()]).toEqual([null, "shut", null]);
   });
 
-  it("has no pill cloud: the words are a line with a rule under the open one", () => {
-    const html = line("questions");
-    expect(html).not.toMatch(/role="tab"[^>]*class="[^"]*rounded-pill/);
-    expect(html).toMatch(/class="community-tab[^"]*"[^>]*>Ask a Priest/);
+  it("an address that asks for Pray together shows the conversations where nothing is behind it: never an empty half", async () => {
+    const told = hold(OPEN);
+    server.posts = [aPost()];
+    await community("/community/#pray");
+    // Not known yet: they came for Pray together, and are not shown the conversations first.
+    expect(shows()).not.toContain("A few words.");
+    told();
+    await settle();
+    expect(shows()).toContain("A few words.");
+    expect(list()).toBeNull();
+  });
+
+  it("a group's thread has no door, and keeps no place for one", async () => {
+    hold(OPEN);
+    server.posts = [aPost()];
+    await community(`/community/#group-${uuid(7)}`);
+    expect([list(), place(), panel()]).toEqual([null, null, null]);
+    expect(shows()).toContain("A few words.");
+  });
+});
+
+describe("what is shown of Talk together", () => {
+  beforeEach(freshServer);
+  afterEach(closePage);
+
+  const ALL = ["all", "questions", "discussion", "following", "scripture", "father"] as const;
+  const row = (filter: (typeof ALL)[number]) => draw(createElement(FeedChips, { filters: ALL, filter, onFilter: () => {} }));
+  const pressed = (html: string) => tags(html, "aria-pressed").map((b) => attr(b, "aria-pressed"));
+  /** The chips as they stand over a feed. */
+  const over = (...given: Parameters<typeof talk>) =>
+    [...talk(...given).matchAll(/aria-pressed="(?:true|false)"[^>]*>([^<]*)<\/button>/g)].map((m) => m[1]);
+
+  it("is one row, every choice in sight, the one that is on pressed", () => {
+    expect(over({ posts: [aPost()] })).toEqual(["All", "Ask a Priest", "Discussion", "Following", "Scripture", "From the Fathers"]);
+    expect(pressed(row("all"))).toEqual(["true", "false", "false", "false", "false", "false"]);
+    expect(pressed(row("scripture"))).toEqual(["false", "false", "false", "false", "true", "false"]);
+    // Nothing of it is behind a button any more, and it says what it is for.
+    expect(row("all")).not.toContain("aria-haspopup");
+    expect(tags(row("all"), 'role="group"').map((g) => attr(g, "aria-label"))).toEqual([en["community.filterLabel"]]);
+  });
+
+  it("has nothing to choose that holds nothing: Following for a reader with an account, Ask a Priest while there is one and never in a group", () => {
+    expect(over({ posts: [aPost()] }, { signedIn: false })).not.toContain("Following");
+    expect(over({ posts: [aPost()], stands: false })).not.toContain("Ask a Priest");
+    expect(over({ posts: [aPost()], groupId: uuid(7) })).toEqual(["All", "Discussion", "Scripture", "From the Fathers"]);
+  });
+
+  it("is no cloud of pills: one line that goes on sideways, never a second one under it", () => {
+    const [line] = tags(row("all"), 'role="group"');
+    expect(attr(line, "class")).toContain("overflow-x-auto");
+    expect(attr(line, "class")).not.toContain("flex-wrap");
+  });
+
+  it("has one on at a time, and a tap on the one that is on goes back to All", async () => {
+    server.posts = [aPost(), aPost({ id: uuid(2), kind: "scripture", body: null, quote_text: "In the beginning was the Word.", quote_source: "John 1:1" })];
+    await community();
+    const on = () => here.page.querySelectorAll('[aria-pressed="true"].ui-chip').map((b) => b.textContent);
+    const choose = (what: string) => tap(here.page.querySelectorAll(".ui-chip").find((b) => b.textContent === what));
+    expect(on()).toEqual(["All"]);
+    await choose("Scripture");
+    expect(on()).toEqual(["Scripture"]);
+    expect(shows()).not.toContain("A few words.");
+    await choose("Discussion");
+    expect(on()).toEqual(["Discussion"]);
+    expect(shows()).not.toContain("In the beginning");
+    await choose("Discussion");
+    expect(on()).toEqual(["All"]);
+    expect(shows()).toMatch(/A few words\..*In the beginning/);
+  });
+});
+
+describe("what is shown of Pray together's board", () => {
+  afterEach(closePage);
+
+  // Two kinds or more stand behind the sliders at the end of the list's heading, out of sight: so the sliders say which is
+  // on, by its name beside them and by the page's full ink, where they rest quiet.
+  it("is told by the sliders themselves: the kind that is on, and nothing while every campaign is shown", async () => {
+    openPage("/campaigns/all/");
+    const campaigns = (["healing", "travel"] as const).map((intention, i) => publicCampaign({ id: uuid(i + 1), title: `Campaign ${i + 1}`, intention, for_whom: "living", status: "active", days: 7, starts_on: "2026-10-01", ends_on: "2026-10-07", created_at: "2026-10-01T09:00:00.000Z" }));
+    vi.stubGlobal("fetch", async (path: string) => say(path === "/api/campaigns" ? { campaigns } : {})());
+    await put(createElement(MessagesProvider, { locale: "en", messages: getMessages("en") } as ProviderProps, createElement(CampaignBoard)));
+    const sliders = () => here.page.querySelector('button[aria-haspopup="menu"]')!;
+    const tells = () => [shows(sliders()), ["text-ink", "text-quiet"].filter((c) => sliders().matches(`.${c}`))];
+    const choose = async (kind: string) => {
+      await tap(sliders());
+      await tap(control(kind, here.doc.querySelector('[role="menu"]')!));
+    };
+    expect([sliders().getAttribute("aria-label"), ...tells()]).toEqual([en["campaigns.new.whatFor"], "", ["text-quiet"]]);
+    await choose(en["campaigns.kind.travel"]);
+    expect(tells()).toEqual([en["campaigns.kind.travel"], ["text-ink"]]);
+    expect(shows()).not.toContain("Campaign 1");
+    await choose(en["campaigns.kind.travel"]);
+    expect(tells()).toEqual(["", ["text-quiet"]]);
+    expect(shows()).toMatch(/Campaign 1.*Campaign 2/);
   });
 });

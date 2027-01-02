@@ -255,7 +255,6 @@ function NameSheet({
         kind={kind}
         initial={entry ?? undefined}
         focusFirst={!entry}
-        onCancel={onClose}
         onSave={(next) => {
           upsertIntention(kind, next);
           onClose();
