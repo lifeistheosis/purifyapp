@@ -25,7 +25,7 @@ import { prefersReducedMotion } from "@/lib/ui/motion";
  */
 export type StripLine = { text: string; tone: "unsaved" | "ok" | "error"; brief?: boolean };
 
-const TONE = { unsaved: "text-paper/70", ok: "text-paper/80", error: "text-rose-300" } as const;
+const TONE = { unsaved: "text-quiet", ok: "text-ink", error: "text-red" } as const;
 
 export function SaveStrip({
   line,
@@ -85,13 +85,15 @@ export function SaveStrip({
         data-foot-bar=""
         // What stands at the foot of the screen (lib/ui/readingPlace.ts).
         data-screen-edge="bottom"
-        className="now-playing-lift over-player pointer-events-none fixed inset-x-0 bottom-0 z-[54] px-3"
+        // Under the tab bar (z-50), so the ground behind it can go on beneath that bar's line.
+        className="now-playing-lift over-player pointer-events-none fixed inset-x-0 bottom-0 z-[49] px-3"
         style={{ transform: "translateY(calc(-1 * var(--now-playing-h, 0px)))" }}
       >
-        <div className={cn("relative max-w-md", atEnd ? "me-0 ms-auto" : "mx-auto", motion)}>
-          {/* The page's own ground from behind the strip down to the tab bar's line, 8px under it: the names of the choices that
-              pass there stood cut in half between the two. */}
-          <span aria-hidden className="pointer-events-none absolute inset-x-0 -bottom-[8px] top-1/2 bg-page" />
+        {/* The page's own ground goes on from behind the strip to under the tab bar's line, 8px below it: the names of the choices
+            that pass there stood cut in half between the two. Past the line, or a phone whose pixels are not whole ones of the
+            page's shows their tops along it. The strip's own box goes as far, so a tap between the two takes none of them. */}
+        <div className={cn("relative -mb-3 max-w-md pb-3", atEnd ? "me-0 ms-auto" : "mx-auto", motion)}>
+          <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 top-1/2 bg-page" />
           <div className="relative flex min-h-14 flex-wrap items-center gap-x-3 rounded-[18px] bg-card py-1.5 pe-1.5 ps-4 shadow-float ring-1 ring-inset ring-line">
             {words}
             {actions}
@@ -106,7 +108,7 @@ export function SaveStrip({
       aria-label={t("profile.saveBar")}
       data-foot-bar=""
       className={cn(
-        "fixed inset-x-0 bottom-[calc(var(--now-playing-h)+env(safe-area-inset-bottom,0px))] z-40 border-t border-paper/10 bg-night px-5 py-2 md:bottom-0",
+        "fixed inset-x-0 bottom-[calc(var(--now-playing-h)+env(safe-area-inset-bottom,0px))] z-40 border-t border-line bg-page px-5 py-2 md:bottom-0",
         motion,
       )}
     >

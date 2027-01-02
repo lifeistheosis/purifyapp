@@ -430,10 +430,10 @@ Seventeen of the eighteen in `test-builds/check-128.md`; the last, a phone with 
 | 3 | About stood at its top after Back | While it sings, About rolls in a box of its own, whose place nobody kept | It is kept, as an open fold's is |
 | 4 | After "Exit focus" no bar at all | The bars had gone while the reader read on in Focus, and nothing told them it was over | All of them stand at once, the words do not move, and reading on takes them away again |
 | 5 | The phone's Back left the journal from its search | It was not told of the search | Back closes it, as Cancel does |
-| 6 | The profile's editor let what was unsaved go | It lived as long as the page | It is kept on the phone for a day, for that account alone. The editor opens with it, and says "You have unsaved changes." with Reset and Save |
+| 6 | The profile's editor let what was unsaved go | It lived as long as the page | It is kept on the phone for a week, for that account alone (`lib/profile/leftUnsaved.ts`). The editor opens where it was left, with it, and says "You have unsaved changes." with Reset and Save |
 | 7 | "Elise" did not find "Élise"; a nameday could not be taken away | Plain letters compared; no way back from a choice | Accents are forgiven, and a chosen nameday has "Clear" under its days |
 | 8 | A source's writer began with a comma | The name stands on its own line now, the comma had stayed | The name alone |
-| 9 | A link's field on the profile had room for a letter or two | Three things on one line | The name and its Remove have the line under the kind, on a phone of 360 and with larger letters |
+| 9 | A link's field on the profile had room for a letter or two | Three things on one line | The name has the whole line, as every field there; its kind and Remove stand over it |
 | 10 | "Reflection" and "Ehepartner" ran out of their plates; the day lay over Done | Three to a row whatever the letters; the day was laid over the bar | Fewer to a row when a word needs it (`lib/ui/choiceColumns.ts`). The day stands between the two, and takes two lines rather than either's room |
 | 11 | Psalm 135's small icon stood low | The lines of the other versions, unseen, held room for the tallest | Once it sings and the letters are larger, they hold none |
 | 12 | The Fathers' names ran together | One width for every letter size | As wide as the longest word |
@@ -446,4 +446,4 @@ Seventeen of the eighteen in `test-builds/check-128.md`; the last, a phone with 
 
 **Found beside them:** in German at the largest letters "Speichern" ran out of the profile's Save bar: the two buttons stand one over the other there.
 
-**Tests:** `lib/build/__tests__/foundOn128.test.ts`, `lib/profile/__tests__/unsaved.test.ts`, `lib/ui/__tests__/chipIntoRow.test.ts`, `choiceColumns.test.ts`, `scrollAway.test.ts`, `lib/prayers/__tests__/ropeBack.test.ts`.
+**Tests:** `lib/build/__tests__/foundOn128.test.ts`, `lib/profile/__tests__/leftUnsaved.test.ts`, `lib/ui/__tests__/chipIntoRow.test.ts`, `choiceColumns.test.ts`, `scrollAway.test.ts`, `lib/prayers/__tests__/ropeBack.test.ts`.

@@ -24,7 +24,7 @@ import { createElement, type ReactElement } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { PlansDock, PlusReviews, type BuyPlace } from "@/components/billing/KeptPaywall";
+import { PlansDock, PlansWaiting, PlusReviews, type BuyPlace } from "@/components/billing/KeptPaywall";
 import { BilledLine, PaywallReadyView, PlusOwnedFoot, ProOwnedFoot, SignedOutFoot } from "@/components/billing/PlusPaywall";
 import { MessagesProvider } from "@/components/i18n/MessagesProvider";
 import { STORE_NAME } from "@/components/marketing/storeBits";
@@ -122,6 +122,35 @@ function action(out: string): string {
   const m = /class="[^"]*\bui-full\b[^"]*"[^>]*>([^<]*)<\/(?:button|a)>/.exec(out);
   return m?.[1] ?? "";
 }
+
+// On January 2, 2027, from 1024 wide, the app's page of Plus said its price, its renewal line, Restore, Terms and Privacy
+// see-through over the pictures of the parts: the foot gave up its ground at that width, as it does in the website's own column
+// beside the parts, and here there was no such column. Section 98 of scripts/export-walk.mjs asks the same of the built app.
+describe("the ground under the prices", () => {
+  const grounds = (out: string) => [...out.matchAll(/data-dock-(?:plans|pay)=""[^>]*? class="([^"]*)"/g)].map((m) => m[1]);
+  it("stands at every width wherever the parts can pass under it, and is given up only in a column of its own", () => {
+    for (const waiting of [false, true]) {
+      const drawn = (aside?: boolean) => (waiting ? render(createElement(PlansWaiting, { place: "store", aside }), "en") : dock({ place: "store", aside }));
+      const held = grounds(drawn());
+      expect(held).toHaveLength(2);
+      for (const c of held) {
+        expect(c.split(" ")).toContain("bg-card");
+        expect(c).not.toMatch(/:!?bg-/);
+      }
+      expect(drawn()).not.toContain("data-dock-aside");
+      for (const c of grounds(drawn(true))) expect(c.split(" ")).toEqual(expect.arrayContaining(["bg-card", "lg:bg-transparent"]));
+      expect(drawn(true)).toContain('data-dock-aside=""');
+    }
+  });
+
+  it("is given up by the two that have such a column: the sheet, and the page in its side card", () => {
+    expect(bare("components/billing/UpgradeModal.tsx")).toMatch(/<PlansDock\s+className=\{cn\(\s*"[^"]*\blg:static lg:col-start-1 [\s\S]{0,160}\baside\s/);
+    const page = bare("components/billing/PlusPaywall.tsx");
+    expect(page).toContain("const aside = useSideCard();");
+    expect(page.match(/ aside=\{(?:aside|useSideCard\(\))\}/g)).toHaveLength(2);
+    expect(page).toContain('data-dock-aside={side ? "" : undefined}');
+  });
+});
 
 describe("the button: his pick B", () => {
   it("says the store's own trial when it grants this reader one", () => {

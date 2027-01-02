@@ -144,8 +144,8 @@ describe("a saint's life in the reader's language", () => {
       .filter((saint) => fs.existsSync(path.join(dir, saint, "i18n")))
       .flatMap((saint) => fs.readdirSync(path.join(dir, saint, "i18n")).filter((f) => f.endsWith(".json")).map((f) => `${saint}/i18n/${f}`));
     // And the saints of Spain and Portugal in Spanish (N51, docs/plans/update-notes/saints/hispanic-saints.md).
-    expect([files.filter((f) => f.endsWith("/de.json")).length, files.filter((f) => f.endsWith("/es.json")).length]).toEqual([55, 7]);
-    expect(files.length).toBe(62);
+    expect([files.filter((f) => f.endsWith("/de.json")).length, files.filter((f) => f.endsWith("/es.json")).length]).toEqual([55, 14]);
+    expect(files.length).toBe(69);
     const loaders = read("components/saints/lifeLoaders.ts");
     // Every life on disk has its loader, and every loader its file.
     for (const f of files) {
