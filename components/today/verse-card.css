@@ -35,8 +35,10 @@
 }
 .vod-acts {
  display: flex;
+ flex-wrap: wrap;
  align-items: center;
- gap: calc(var(--spacing) * 2);
+ /* Between its lines, room only where it has two: with letters from 130% up. */
+ gap: clamp(0px, (var(--letters, 1) - 1.29) * 99999px, var(--spacing) * 2) calc(var(--spacing) * 2);
  margin-top: calc(var(--spacing) * 4);
 }
 .vod-act {
@@ -47,10 +49,117 @@
  background: var(--accent);
  color: var(--on);
 }
-.vod-done {
+
+/* Its own small player (VerseVoice.tsx), one button from end to end. With letters from 130% up it takes a line of its own. */
+.vod-voice {
+ display: flex;
+ flex: 1 1 max(120px, (var(--letters, 1) - 1.29) * 99999px);
+ align-items: center;
+ gap: 10px;
+ min-width: 0;
+ min-height: 44px;
+ padding-block: 4px;
+ padding-inline: 4px 16px;
+ border-radius: 999px;
+ background: var(--fill);
+ color: var(--ink);
+ text-align: start;
+}
+.vod-play {
+ display: grid;
+ flex: none;
+ width: 36px;
+ height: 36px;
+ place-items: center;
+ border-radius: 999px;
+ background: var(--accent);
+ color: var(--on);
+}
+/* Play and Pause lie on one another, and one fades into the other. */
+.vod-play > * {
+ grid-area: 1 / 1;
+ transition: opacity 160ms var(--ease-house);
+}
+.vod-voice[data-phase="reading"] .vod-play > :first-child,
+.vod-voice:not([data-phase="reading"]) .vod-play > :last-child {
+ opacity: 0;
+}
+.vod-hear {
+ min-width: 0;
+ font-size: 17px;
+ font-weight: 600;
+}
+.vod-long {
+ flex: none;
+ color: var(--quiet);
+ font-size: 15px;
+ font-variant-numeric: tabular-nums;
+}
+/* The voice's shape, cut out of a quiet ground, and the part that has been said, in ink, drawn in under it. */
+.vod-wave {
  flex: 1;
- padding-inline-start: 6px;
+ min-width: 0;
+ height: 24px;
+ overflow: hidden;
+ background: var(--quiet);
+ -webkit-mask: var(--wave) 0 0 / 100% 100% no-repeat;
+ mask: var(--wave) 0 0 / 100% 100% no-repeat;
+}
+@supports (color: color-mix(in srgb, red, blue)) {
+ .vod-wave {
+  background: color-mix(in srgb, var(--quiet) 55%, transparent);
+ }
+}
+.vod-wave-said {
+ display: block;
+ height: 100%;
+ background: var(--ink);
+ /* A hair past the edge, so none of it shows at rest. */
+ transform: translateX(-102%);
+}
+/* Its last word is said: the shape empties after it. */
+.vod-voice[data-phase="done"] .vod-wave-said {
+ transform: translateX(100%);
+ transition: transform 520ms var(--ease-house);
+}
+
+/* Each word turns to ink as it is said, and those to come wait quietly. */
+.vod-word {
+ transition: color 180ms var(--ease-house);
+}
+.vod-word[data-waits] {
+ color: var(--quiet);
+}
+:where([data-motion="reduce"]) :is(.vod-play > *, .vod-word, .vod-voice[data-phase="done"] .vod-wave-said) {
+ transition: none;
+}
+
+/* What was just done. Under the row, in the room between the cards, and no height of its own: nothing moves for it. At the
+   row's end where the row has room there: with large letters, and on a wide screen. */
+.vod-done {
+ position: relative;
+ top: max(0px, 6px - (var(--letters, 1) - 1) * 99999px);
+ flex: 1 1 max(0px, 100% - (var(--letters, 1) - 1.29) * 99999px);
+ max-height: max(0px, (var(--letters, 1) - 1.29) * 99999px);
+ padding-inline-start: clamp(0px, (var(--letters, 1) - 1.29) * 99999px, 6px);
  text-wrap: balance;
+}
+@media (min-width: 640px) {
+ .vod-voice {
+  flex: 0 1 340px;
+ }
+ .vod-done {
+  top: 0;
+  flex: 1;
+  max-height: none;
+  padding-inline-start: 6px;
+ }
+}
+@media (max-width: 399.98px) {
+ .vod-wave {
+  -webkit-mask-image: var(--wave-half);
+  mask-image: var(--wave-half);
+ }
 }
 @media (max-width: 379.98px) {
  .vod-verse {
