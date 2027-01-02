@@ -53,7 +53,7 @@ export function ParishFinderList() {
   const groups = findersByRegion();
 
   return (
-    <section className="bg-night px-5 md:px-8 py-10 md:py-14">
+    <section className="bg-page px-5 md:px-8 py-10 md:py-14">
       {/* When Find a parish is today's step of a reader's first week (2.0, off for readers), the
           day is kept as the reader opens a finder or the way to the guide: their own act (the
           owner's "do all" of 2026-11-23). It draws nothing (components/onboarding/DayFrame.tsx). */}
@@ -62,13 +62,13 @@ export function ParishFinderList() {
         {/* Silver Night's head for this place (2.0, components/art/ArtHead.tsx); nothing where it is off. */}
         <ArtHead place="parish" />
         <header>
-          <p className="font-sans text-caption font-semibold text-paper/55">
+          <p className="font-sans text-caption font-semibold text-quiet">
             <T k="nav.discover" />
           </p>
-          <h1 className="mt-3 text-display-sm md:text-display leading-[1.08] text-paper">
+          <h1 className="mt-3 text-display-sm md:text-display leading-[1.08] text-ink">
             <T k="parishes.title" />
           </h1>
-          <p className="mt-5 max-w-[64ch] font-serif text-body text-paper/80 leading-[1.75]">
+          <p className="mt-5 max-w-[64ch] font-serif text-body text-ink leading-[1.75]">
             <T k="parishes.intro" />
           </p>
         </header>
@@ -81,7 +81,7 @@ export function ParishFinderList() {
           className="ui-card ui-row mt-7 max-w-[64ch]"
         >
           <span className="min-w-0 flex-1">
-            <span className="block font-heading text-body font-semibold leading-[25px] text-paper">
+            <span className="block font-heading text-body font-semibold leading-[25px] text-ink">
               <T k="onboard.day1.firstLiturgy.title" />
             </span>
             <span className="mt-1 block font-sans text-ui leading-5 text-quiet">
@@ -95,7 +95,7 @@ export function ParishFinderList() {
         <InviteFriend />
 
         {/* Said of the directories, so it stands with them and not over the card. */}
-        <p className="mt-8 max-w-[64ch] font-sans text-detail text-paper/55 leading-[1.6]">
+        <p className="mt-8 max-w-[64ch] font-sans text-detail text-quiet leading-[1.6]">
           <T k="parishes.leaving" />
         </p>
 
@@ -112,11 +112,11 @@ export function ParishFinderList() {
                   <Eyebrow
                     id={headingId}
                     level={2}
-                    className="border-b border-paper/[0.08] pb-2 text-eyebrow tracking-[2px] text-paper/55"
+                    className="border-b border-line pb-2 text-caption font-semibold tracking-normal text-quiet"
                   >
                     <T k={region.labelKey} />
                   </Eyebrow>
-                  <ul className="divide-y divide-paper/[0.07]">
+                  <ul className="divide-y divide-line">
                     {finders.map((f) => (
                       <li key={f.url}>
                         {/* A plain anchor in a new context, the way the app
@@ -133,14 +133,14 @@ export function ParishFinderList() {
                           className="ui-row group"
                         >
                           <span className="min-w-0 flex-1">
-                            <span lang="en" dir="ltr" className="block font-heading text-body font-semibold leading-[1.3] text-paper/90 transition-colors group-hover:text-paper rtl:text-right">
+                            <span lang="en" dir="ltr" className="block font-heading text-body font-semibold leading-[1.3] text-ink transition-colors group-hover:text-ink rtl:text-right">
                               {f.name}
                             </span>
                             <span lang="en" dir="ltr" className="mt-1 block font-sans text-ui leading-[1.35] text-quiet rtl:text-right">
                               {f.serves}
                             </span>
                           </span>
-                          <span aria-hidden className="shrink-0 text-paper/40 transition-colors group-hover:text-paper/70">
+                          <span aria-hidden className="shrink-0 text-quiet transition-colors group-hover:text-quiet">
                             <OutArrow />
                           </span>
                         </a>

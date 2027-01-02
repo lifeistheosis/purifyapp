@@ -339,7 +339,7 @@ describe("what a reader sees on /whats-new", () => {
   };
   // The number's span as it has always been written: the number and nothing after it.
   const numberAlone = (version: string) =>
-    `<span class="font-sans text-body font-bold text-paper tracking-[-0.01em]">${version}</span>`;
+    `<span class="font-sans text-body font-bold text-ink tracking-[-0.01em]">${version}</span>`;
 
   it("draws a release with no name exactly as before: absent, empty and only spaces", () => {
     const bare = html(entry);

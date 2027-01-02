@@ -15,12 +15,12 @@ export default async function NewListingPage() {
   if (!ctx.store) {
     return (
       <div className="max-w-[720px] pb-16">
-        <h1 className="text-heading text-paper">Listings</h1>
+        <h1 className="text-heading text-ink">Listings</h1>
         <div className="ui-card mt-6">
-          <p className="font-sans text-ui font-semibold text-paper">
+          <p className="font-sans text-ui font-semibold text-ink">
             Your store is being prepared
           </p>
-          <p className="mt-1.5 font-serif text-body text-paper/70 leading-[1.6]">
+          <p className="mt-1.5 font-serif text-body text-quiet leading-[1.6]">
             A listing has to belong to a storefront, and yours hasn&rsquo;t been
             created yet. This page will work as soon as it is.
           </p>
@@ -33,12 +33,12 @@ export default async function NewListingPage() {
     <div className="max-w-[760px] pb-16">
       <Link
         href="/shop/seller/listings"
-        className="inline-flex items-center gap-1 font-sans text-detail font-medium text-paper/60 hover:text-paper"
+        className="inline-flex items-center gap-1 font-sans text-detail font-medium text-quiet hover:text-ink"
       >
         <ChevronLeft size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
         Listings
       </Link>
-      <h1 className="mt-3 text-heading text-paper">
+      <h1 className="mt-3 text-heading text-ink">
         New listing
       </h1>
       <div className="mt-8">

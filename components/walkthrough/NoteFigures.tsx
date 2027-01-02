@@ -43,7 +43,7 @@ function PortraitIcon({ portrait }: { portrait: Portrait }) {
 
   const at = portraitPlacement(portrait);
   return (
-    <span aria-hidden data-walk-portrait={state} className="relative block size-14 shrink-0 overflow-hidden rounded-[10px] bg-paper/[0.06]">
+    <span aria-hidden data-walk-portrait={state} className="relative block size-14 shrink-0 overflow-hidden rounded-[10px] bg-line">
       {/* eslint-disable-next-line @next/next/no-img-element -- a static export serves files as they are; the box shows one square of the picture. */}
       <img
         ref={img}
@@ -88,18 +88,18 @@ export function NoteFigures({ cardId }: { cardId: string }) {
             {/* One picture per instance: the sheet keeps its body between notes. */}
             <PortraitIcon key={person.portrait.file} portrait={person.portrait} />
             <div className="min-w-0">
-              <p className="font-heading text-body font-semibold leading-snug text-paper text-pretty">{t(person.nameKey)}</p>
-              <p className="mt-0.5 font-sans text-caption text-paper/55">{feast}</p>
+              <p className="font-heading text-body font-semibold leading-snug text-ink text-pretty">{t(person.nameKey)}</p>
+              <p className="mt-0.5 font-sans text-caption text-quiet">{feast}</p>
             </div>
           </div>
-          <p className="mt-3 font-sans text-body leading-[1.6] text-paper/80">{t(person.churchKey)}</p>
+          <p className="mt-3 font-sans text-body leading-[1.6] text-ink">{t(person.churchKey)}</p>
         </div>
       ) : null}
 
       {place ? (
         <div data-walk-place={place.id} className="mt-5">
-          <p className="font-sans text-caption font-semibold text-paper/55">{t(place.nameKey)}</p>
-          <p className="mt-1 font-sans text-body leading-[1.6] text-paper/80">{t(place.lineKey)}</p>
+          <p className="font-sans text-caption font-semibold text-quiet">{t(place.nameKey)}</p>
+          <p className="mt-1 font-sans text-body leading-[1.6] text-ink">{t(place.lineKey)}</p>
         </div>
       ) : null}
     </>

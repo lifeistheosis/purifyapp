@@ -22,7 +22,7 @@ function linked(text: string, done: Set<string>, key = ""): ReactNode[] {
       <Link
         key={`${key}${i}`}
         href={`/saints/${p.slug}`}
-        className="underline decoration-paper/25 decoration-1 underline-offset-[3px] hover:decoration-paper/70 transition-colors"
+        className="underline decoration-quiet decoration-1 underline-offset-[3px] hover:decoration-quiet transition-colors"
       >
         {p.text}
       </Link>

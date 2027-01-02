@@ -40,7 +40,7 @@ describe("a Father's words keep their edition's dashes, and say so", () => {
     // gate's confirm run): NPNF II 14, ANF 5 and 6 at the Christian Classics Ethereal Library, Robertson's
     // 1899 Synod of Jerusalem and Hapgood's 1906 Service Book at archive.org; all 91 stand in their edition.
     const sections = read("components/councils/CouncilSections.tsx");
-    const paragraphs = sections.indexOf('className="space-y-5 text-paper/90" data-mock-allow="emdash"');
+    const paragraphs = sections.indexOf('className="space-y-5 text-ink" data-mock-allow="emdash"');
     expect(paragraphs).toBeGreaterThan(0);
     expect(sections.slice(paragraphs, sections.indexOf("</div>", paragraphs))).toContain("s.paragraphs.map");
     expect(sections).toContain('<ul className="space-y-4" data-mock-allow="emdash" data-mock-why="the edition\'s own notes, as it prints them">');

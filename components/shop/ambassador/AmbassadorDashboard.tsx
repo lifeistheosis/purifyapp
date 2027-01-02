@@ -180,14 +180,14 @@ export function AmbassadorDashboard() {
   return (
     <div className="mx-auto w-full max-w-[960px] px-5 pb-24 pt-10 md:px-8 md:pt-14">
       <header className="rise-in">
-        <h1 className="text-heading leading-tight text-paper md:text-display-sm">{t("ambassador.title")}</h1>
-        <p className="mt-2 font-serif text-lede text-paper/70">
+        <h1 className="text-heading leading-tight text-ink md:text-display-sm">{t("ambassador.title")}</h1>
+        <p className="mt-2 font-serif text-lede text-quiet">
           {amb.displayName ? t("ambassador.greetingNamed", { name: amb.displayName }) : t("ambassador.greeting")}
         </p>
       </header>
 
       {amb.status === "paused" ? (
-        <p role="status" className="ui-card mt-6 font-sans text-ui text-paper/75">
+        <p role="status" className="ui-card mt-6 font-sans text-ui text-quiet">
           {t("ambassador.paused")}
         </p>
       ) : null}
@@ -198,10 +198,10 @@ export function AmbassadorDashboard() {
         className="ui-card rise-in mt-8"
         style={{ animationDelay: "80ms" }}
       >
-        <h2 id="amb-link" className="text-ui text-paper">
+        <h2 id="amb-link" className="text-ui text-ink">
           {t("ambassador.yourLink")}
         </h2>
-        <p className="rounded-[14px] bg-fill mt-3 break-all px-3 py-2.5 font-mono text-detail text-paper">{me.link}</p>
+        <p className="rounded-[14px] bg-fill mt-3 break-all px-3 py-2.5 font-mono text-detail text-ink">{me.link}</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <button type="button" onClick={() => void copyLink()} className={PRIMARY}>
             {copied ? t("ambassador.copied") : t("ambassador.copy")}
@@ -213,8 +213,8 @@ export function AmbassadorDashboard() {
             </button>
           ) : null}
         </div>
-        <p className="mt-4 font-sans text-detail leading-[1.55] text-paper/65">{t("ambassador.linkHelp", { rate })}</p>
-        <p className="mt-1.5 font-sans text-detail leading-[1.55] text-paper/50">{t("ambassador.disclose")}</p>
+        <p className="mt-4 font-sans text-detail leading-[1.55] text-quiet">{t("ambassador.linkHelp", { rate })}</p>
+        <p className="mt-1.5 font-sans text-detail leading-[1.55] text-quiet">{t("ambassador.disclose")}</p>
       </section>
 
       {/* The numbers */}
@@ -222,20 +222,20 @@ export function AmbassadorDashboard() {
         <Stat label={t("ambassador.visits")} value={String(me.clicks30 ?? 0)} hint={t("ambassador.visitsHint")} delay={120} />
         <Stat label={t("ambassador.orders")} value={String(b.conversions)} hint={t("ambassador.ordersHint")} delay={160} />
         <Stat label={t("ambassador.pending")} value={money(b.pendingCents)} hint={t("ambassador.pendingHint")} delay={200} />
-        <Stat label={t("ambassador.ready")} value={money(b.clearedCents)} hint={t("ambassador.readyHint", { min })} delay={240} accent />
+        <Stat label={t("ambassador.ready")} value={money(b.clearedCents)} hint={t("ambassador.readyHint", { min })} delay={240} />
         <Stat label={t("ambassador.paid")} value={money(b.paidCents)} delay={280} />
       </dl>
 
       {/* Visits by day */}
       <section aria-labelledby="amb-visits" className="ui-card mt-6">
-        <h2 id="amb-visits" className="text-detail text-paper/70">
+        <h2 id="amb-visits" className="text-detail text-quiet">
           {t("ambassador.chartLabel")}
         </h2>
         <ol className="mt-4 flex h-28 items-end gap-[3px]" aria-label={t("ambassador.chartLabel")}>
           {clicks.map((c, i) => (
             <li key={c.day} className="flex h-full flex-1 items-end" title={`${c.day}: ${c.clicks}`}>
               <span
-                className="amb-bar block w-full rounded-t-[3px] bg-paper/60"
+                className="amb-bar block w-full rounded-t-[3px] bg-quiet"
                 style={{ height: `${Math.max(c.clicks > 0 ? 6 : 2, (c.clicks / peak) * 100)}%`, animationDelay: `${i * 18}ms`, opacity: c.clicks > 0 ? 1 : 0.25 }}
               />
             </li>
@@ -245,10 +245,10 @@ export function AmbassadorDashboard() {
 
       {/* Getting paid */}
       <section aria-labelledby="amb-pay" className="ui-card mt-6">
-        <h2 id="amb-pay" className="text-ui text-paper">
+        <h2 id="amb-pay" className="text-ui text-ink">
           {t("ambassador.payoutsTitle")}
         </h2>
-        <p className="mt-2 font-sans text-ui leading-[1.55] text-paper/70">
+        <p className="mt-2 font-sans text-ui leading-[1.55] text-quiet">
           {amb.payoutsReady ? t("ambassador.readyBody", { min }) : amb.connected ? t("ambassador.checking") : t("ambassador.connectBody")}
         </p>
         {!amb.payoutsReady ? (
@@ -257,18 +257,18 @@ export function AmbassadorDashboard() {
           </button>
         ) : null}
         {stripeError ? (
-          <p role="alert" className="mt-3 font-sans text-caption text-crimson-soft">
+          <p role="alert" className="mt-3 font-sans text-caption text-red">
             {stripeError}
           </p>
         ) : null}
         {(me.payouts ?? []).length > 0 ? (
-          <ul className="mt-5 divide-y divide-paper/8 border-t border-paper/8">
+          <ul className="mt-5 divide-y divide-line border-t border-line">
             {(me.payouts ?? []).map((p) => (
               <li key={p.created_at} className="flex items-center justify-between gap-3 py-2.5 font-sans text-detail">
-                <span className="text-paper/70">{new Date(p.paid_at ?? p.created_at).toLocaleDateString(deviceDateLocale())}</span>
-                <span className="tabular-nums text-paper">
+                <span className="text-quiet">{new Date(p.paid_at ?? p.created_at).toLocaleDateString(deviceDateLocale())}</span>
+                <span className="tabular-nums text-ink">
                   {money(p.amount_cents)}
-                  {p.status === "failed" ? <span className="ms-2 text-crimson-soft">{t("ambassador.payoutFailed")}</span> : null}
+                  {p.status === "failed" ? <span className="ms-2 text-red">{t("ambassador.payoutFailed")}</span> : null}
                 </span>
               </li>
             ))}
@@ -278,22 +278,22 @@ export function AmbassadorDashboard() {
 
       {/* Orders */}
       <section aria-labelledby="amb-orders" className="ui-card mt-6">
-        <h2 id="amb-orders" className="text-ui text-paper">
+        <h2 id="amb-orders" className="text-ui text-ink">
           {t("ambassador.recentTitle")}
         </h2>
         {(me.recent ?? []).length === 0 ? (
-          <p className="mt-2 font-sans text-ui text-paper/60">{t("ambassador.none")}</p>
+          <p className="mt-2 font-sans text-ui text-quiet">{t("ambassador.none")}</p>
         ) : (
-          <ul className="mt-3 divide-y divide-paper/8">
+          <ul className="mt-3 divide-y divide-line">
             {(me.recent ?? []).map((r) => (
               <li key={r.order} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
-                <span className="font-sans text-detail text-paper/80">
+                <span className="font-sans text-detail text-ink">
                   {r.order}
-                  <span className="ms-2 text-paper/45">{new Date(r.at).toLocaleDateString(deviceDateLocale())}</span>
+                  <span className="ms-2 text-quiet">{new Date(r.at).toLocaleDateString(deviceDateLocale())}</span>
                 </span>
                 <span className="flex items-center gap-2.5">
                   <StatusChip status={r.status} clearsAt={r.clearsAt} />
-                  <span className={cn("font-sans text-ui font-semibold tabular-nums", r.status === "reversed" ? "text-paper/35 line-through" : "text-paper")}>
+                  <span className={cn("font-sans text-ui font-semibold tabular-nums", r.status === "reversed" ? "text-quiet line-through" : "text-ink")}>
                     {money(r.amountCents)}
                   </span>
                 </span>
@@ -305,10 +305,10 @@ export function AmbassadorDashboard() {
 
       {/* How it works */}
       <section aria-labelledby="amb-how" className="mt-6 px-1">
-        <h2 id="amb-how" className="text-detail text-paper/70">
+        <h2 id="amb-how" className="text-detail text-quiet">
           {t("ambassador.howTitle")}
         </h2>
-        <ol className="mt-2 list-decimal space-y-1.5 ps-5 font-sans text-detail leading-[1.55] text-paper/60 marker:text-paper/35">
+        <ol className="mt-2 list-decimal space-y-1.5 ps-5 font-sans text-detail leading-[1.55] text-quiet marker:text-quiet">
           <li>{t("ambassador.how1", { rate })}</li>
           <li>{t("ambassador.how2")}</li>
           <li>{t("ambassador.how3", { min })}</li>
@@ -323,15 +323,15 @@ const PRIMARY =
 const SECONDARY =
   "ui-quiet";
 
-function Stat({ label, value, hint, delay, accent }: { label: string; value: string; hint?: string; delay: number; accent?: boolean }) {
+function Stat({ label, value, hint, delay }: { label: string; value: string; hint?: string; delay: number }) {
   return (
     <div
-      className={cn("rise-in rounded-2xl border p-4", accent ? "border-paper/18 bg-paper/[0.04]" : "border-paper/10 bg-paper/[0.02]")}
+      className="rise-in ui-card"
       style={{ animationDelay: `${delay}ms` }}
     >
-      <dt className="font-sans text-caption text-paper/55">{label}</dt>
-      <dd className={cn("mt-1 font-sans text-title-sm font-semibold tabular-nums text-paper")}>{value}</dd>
-      {hint ? <dd className="mt-0.5 font-sans text-caption text-paper/45">{hint}</dd> : null}
+      <dt className="font-sans text-caption text-quiet">{label}</dt>
+      <dd className={cn("mt-1 font-sans text-title-sm font-semibold tabular-nums text-ink")}>{value}</dd>
+      {hint ? <dd className="mt-0.5 font-sans text-caption text-quiet">{hint}</dd> : null}
     </div>
   );
 }
@@ -350,7 +350,7 @@ function StatusChip({ status, clearsAt }: { status: "pending" | "cleared" | "pai
     <span
       className={cn(
         "rounded-pill px-2.5 py-0.5 font-sans text-caption",
-        status === "cleared" ? "bg-paper/10 text-paper" : status === "paid" ? "bg-emerald-500/15 text-emerald-300" : "bg-paper/[0.06] text-paper/60",
+        status === "cleared" ? "bg-fill text-ink" : status === "paid" ? "bg-emerald-500/15 text-green" : "bg-fill text-quiet",
       )}
     >
       {label}
@@ -361,8 +361,8 @@ function StatusChip({ status, clearsAt }: { status: "pending" | "cleared" | "pai
 function Empty({ title, body, children, foot }: { title: string; body: string; children: React.ReactNode; foot?: React.ReactNode }) {
   return (
     <div className="mx-auto max-w-[520px] px-5 py-20 text-center">
-      <h1 className="text-heading text-paper">{title}</h1>
-      <p className="mt-3 font-serif text-lede leading-[1.6] text-paper/70">{body}</p>
+      <h1 className="text-heading text-ink">{title}</h1>
+      <p className="mt-3 font-serif text-lede leading-[1.6] text-quiet">{body}</p>
       <div className="mt-6 flex justify-center">{children}</div>
       {foot}
     </div>

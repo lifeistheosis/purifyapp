@@ -77,7 +77,7 @@ export function SellerOrderActions({
     <div>
       {needsTracking ? (
         <label className="block space-y-1.5">
-          <span className="font-sans text-caption font-semibold text-paper/60">
+          <span className="font-sans text-caption font-semibold text-quiet">
             {t("shop.trackingNumber")}
           </span>
           <input dir="auto"
@@ -91,7 +91,7 @@ export function SellerOrderActions({
       ) : null}
 
       {error ? (
-        <p role="alert" className="mt-3 font-sans text-detail text-crimson-soft">
+        <p role="alert" className="mt-3 font-sans text-detail text-red">
           {error}
         </p>
       ) : null}
@@ -104,7 +104,7 @@ export function SellerOrderActions({
           // No safe-pb here: scripts/native-build.mjs stashes the seller tree
           // out of the native export, so this bar only ever renders on the
           // web and needs the home-indicator inset directly.
-          "max-md:border-t max-md:border-white/10 max-md:bg-night/95 max-md:px-5 max-md:pt-3 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-md:backdrop-blur",
+          "max-md:border-t max-md:border-line max-md:bg-page max-md:px-5 max-md:pt-3 max-md:pb-[max(0.75rem,env(safe-area-inset-bottom))] max-md:backdrop-blur",
         )}
       >
         {primary ? (
@@ -126,7 +126,7 @@ export function SellerOrderActions({
                 void apply("cancelled");
               }
             }}
-            className="font-sans text-detail font-medium text-paper/60 hover:text-paper disabled:opacity-60"
+            className="font-sans text-detail font-medium text-quiet hover:text-ink disabled:opacity-60"
           >
             {t("shop.cancelOrder")}
           </button>

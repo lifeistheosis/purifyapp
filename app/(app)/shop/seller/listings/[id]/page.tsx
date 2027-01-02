@@ -29,19 +29,19 @@ export default async function EditListingPage({
     <div className="max-w-[760px] pb-16">
       <Link
         href="/shop/seller/listings"
-        className="inline-flex items-center gap-1 font-sans text-detail font-medium text-paper/60 hover:text-paper"
+        className="inline-flex items-center gap-1 font-sans text-detail font-medium text-quiet hover:text-ink"
       >
         <ChevronLeft size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
         Listings
       </Link>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-heading text-paper">
+        <h1 className="text-heading text-ink">
           Edit listing
         </h1>
         {product.status === "published" ? (
           <Link
             href={productHref(product, false)}
-            className="inline-flex items-center gap-1 font-sans text-detail font-medium text-paper"
+            className="inline-flex items-center gap-1 font-sans text-detail font-medium text-ink"
           >
             View in the shop
             <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />

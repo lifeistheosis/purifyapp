@@ -39,7 +39,7 @@ export function SellerNav({ storeName }: { storeName: string }) {
       {/* Mobile: sticky pill rail, same register as ShopSubTabs. */}
       <nav
         aria-label={t("shop.sellerConsoleSections")}
-        className="md:hidden sticky top-12 z-20 -mx-5 bg-night/92 px-3 py-2 backdrop-blur border-b border-white/8"
+        className="md:hidden sticky top-12 z-20 -mx-5 bg-page px-3 py-2 border-b border-line"
       >
         <ul className="flex gap-1 overflow-x-auto no-scrollbar">
           {SECTIONS.map((s) => {
@@ -64,7 +64,7 @@ export function SellerNav({ storeName }: { storeName: string }) {
         aria-label={t("shop.sellerConsoleSections")}
         className="hidden md:block w-[220px] shrink-0"
       >
-        <p className="px-4 font-sans text-caption font-semibold text-paper/55">
+        <p className="px-4 font-sans text-caption font-semibold text-quiet">
           {storeName}
         </p>
         <ul className="mt-3 space-y-1">
@@ -78,8 +78,8 @@ export function SellerNav({ storeName }: { storeName: string }) {
                   className={cn(
                     "flex min-h-11 items-center rounded-lg px-4 py-2.5 font-sans text-ui font-medium transition-colors",
                     active
-                      ? "bg-paper/[0.07] text-paper"
-                      : "text-paper/65 hover:bg-paper/[0.04] hover:text-paper",
+                      ? "bg-fill text-ink"
+                      : "text-quiet hover:bg-fill hover:text-ink",
                   )}
                 >
                   {s.label}
@@ -90,7 +90,7 @@ export function SellerNav({ storeName }: { storeName: string }) {
         </ul>
         <Link
           href="/shop"
-          className="mt-6 flex items-center gap-1 px-4 font-sans text-detail text-paper/55 hover:text-paper"
+          className="mt-6 flex items-center gap-1 px-4 font-sans text-detail text-quiet hover:text-ink"
         >
           <ChevronLeft size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
           {t("shop.backToTheShopXX")}

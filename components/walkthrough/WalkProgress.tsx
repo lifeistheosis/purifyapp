@@ -39,18 +39,18 @@ export function WalkProgress({
     <div
       data-walk-progress
       data-under-bar=""
-      className="sticky top-12 below-topbar z-20 -mx-5 bg-night px-5 pb-1 pt-3 md:top-[72px] md:-mx-8 md:px-8"
+      className="sticky top-12 below-topbar z-20 -mx-5 bg-page px-5 pb-1 pt-3 md:top-[72px] md:-mx-8 md:px-8"
     >
-      <div aria-hidden className="h-[3px] w-full overflow-hidden rounded-full bg-paper/10">
+      <div aria-hidden className="h-[3px] w-full overflow-hidden rounded-full bg-line">
         <div
           ref={fill}
-          className="h-full w-full origin-left rounded-full bg-paper/80 rtl:origin-right"
+          className="h-full w-full origin-left rounded-full bg-ink rtl:origin-right"
           style={{ transform: "scaleX(0)" }}
         />
       </div>
       <div className="mt-1 flex min-h-11 items-center justify-between gap-3">
-        <p className="min-w-0 truncate font-sans text-caption text-paper/60">
-          <span className="font-semibold text-paper/85">{t("walk.chapterOf", { n, total })}</span>
+        <p className="min-w-0 truncate font-sans text-caption text-quiet">
+          <span className="font-semibold text-ink">{t("walk.chapterOf", { n, total })}</span>
           {movement ? (
             <>
               {" · "}
@@ -62,7 +62,7 @@ export function WalkProgress({
           type="button"
           onClick={onChapters}
           aria-haspopup="dialog"
-          className="tap-press -me-2 inline-flex min-h-11 shrink-0 items-center rounded-pill px-3 font-sans text-caption font-semibold text-paper/75 hover:text-paper"
+          className="tap-press -me-2 inline-flex min-h-11 shrink-0 items-center rounded-pill px-3 font-sans text-caption font-semibold text-quiet hover:text-ink"
         >
           {t("walk.chapterNav")}
         </button>

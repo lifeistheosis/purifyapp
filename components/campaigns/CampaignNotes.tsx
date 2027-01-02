@@ -128,7 +128,7 @@ function NoteField({ campaignId, kind, onSent }: { campaignId: string; kind: Not
           rows={1}
           maxLength={NOTE_MAX}
           placeholder={label}
-          className="block min-h-11 w-full flex-1 resize-none border-b border-paper/10 bg-transparent pb-2.5 pt-2 font-sans text-body leading-[24px] text-paper/90 field-sizing-content placeholder:text-paper/55 focus:border-paper/30 focus:outline-none"
+          className="block min-h-11 w-full flex-1 resize-none border-b border-line bg-transparent pb-2.5 pt-2 font-sans text-body leading-[24px] text-ink field-sizing-content placeholder:text-quiet focus:border-quiet focus:outline-none"
         />
         <button
           type="button"
@@ -139,9 +139,9 @@ function NoteField({ campaignId, kind, onSent }: { campaignId: string; kind: Not
           {busy ? t("community.replySending") : t("community.post")}
         </button>
       </div>
-      {kind === "update" ? <p className="mt-2 font-sans text-caption leading-relaxed text-paper/70">{t("campaigns.updateHint")}</p> : null}
+      {kind === "update" ? <p className="mt-2 font-sans text-caption leading-relaxed text-quiet">{t("campaigns.updateHint")}</p> : null}
       {notice || failed ? (
-        <p role={failed ? "alert" : "status"} className={cn("mt-2 font-sans text-detail leading-relaxed", failed ? "text-crimson-soft" : "text-paper/75")}>
+        <p role={failed ? "alert" : "status"} className={cn("mt-2 font-sans text-detail leading-relaxed", failed ? "text-red" : "text-quiet")}>
           {failed ?? notice}
         </p>
       ) : null}
@@ -251,15 +251,15 @@ function Unread({ result, reload }: { result: ThreadResult | null; reload: () =>
   const { t } = useTranslate();
   if (result === null) {
     return (
-      <p role="status" className="font-sans text-detail text-paper/70">
+      <p role="status" className="font-sans text-detail text-quiet">
         {t("community.loadingReplies")}
       </p>
     );
   }
   return (
-    <p role="alert" className="font-sans text-detail leading-relaxed text-paper/70">
+    <p role="alert" className="font-sans text-detail leading-relaxed text-quiet">
       {t("community.loadFailed")}{" "}
-      <button type="button" onClick={reload} className="hit-44 font-semibold text-paper underline underline-offset-4">
+      <button type="button" onClick={reload} className="hit-44 font-semibold text-ink underline underline-offset-4">
         {t("community.tryAgain")}
       </button>
     </p>
@@ -285,7 +285,7 @@ export function CampaignUpdates({ campaignId, result, reload, campaignMine }: Pa
           says so only while the campaigns' notices are on. */}
       {thread.tellMe !== undefined ? <TellMe key={String(thread.tellMe)} campaignId={campaignId} asked={thread.tellMe} /> : null}
       {thread.updates.length === 0 ? (
-        <p className="font-sans text-detail leading-relaxed text-paper/70">{t("campaigns.updatesNone")}</p>
+        <p className="font-sans text-detail leading-relaxed text-quiet">{t("campaigns.updatesNone")}</p>
       ) : (
         <ol className="space-y-7">
           {thread.updates.map((note) => {
@@ -301,17 +301,17 @@ export function CampaignUpdates({ campaignId, result, reload, campaignMine }: Pa
             return (
               <li key={note.id} data-note="update">
                 <div className="flex items-start gap-2">
-                  <p className="min-w-0 flex-1 font-sans text-detail font-semibold text-paper/80">{dayText(note.created_at.slice(0, 10), locale)}</p>
+                  <p className="min-w-0 flex-1 font-sans text-detail font-semibold text-ink">{dayText(note.created_at.slice(0, 10), locale)}</p>
                   {items.length > 0 ? <ActionMenu className="-me-1.5 -mt-2 shrink-0" label={t("profile.moreActions")} items={items} /> : null}
                 </div>
-                <p dir="auto" className="mt-1 whitespace-pre-line break-words font-serif text-body leading-[1.7] text-paper/90">{note.body}</p>
+                <p dir="auto" className="mt-1 whitespace-pre-line break-words font-serif text-body leading-[1.7] text-ink">{note.body}</p>
               </li>
             );
           })}
         </ol>
       )}
       {actions.failed ? (
-        <p role="alert" className="mt-4 font-sans text-detail text-crimson-soft">
+        <p role="alert" className="mt-4 font-sans text-detail text-red">
           {actions.failed}
         </p>
       ) : null}
@@ -346,9 +346,9 @@ function TellMe({ campaignId, asked }: { campaignId: string; asked: boolean }) {
         {t("campaigns.tellMe")}
       </TickBox>
       {/* Under the words, clear of the tick (22px and its gap). */}
-      <p className="ps-[34px] font-sans text-caption leading-relaxed text-paper/70">{t("campaigns.tellMe.note")}</p>
+      <p className="ps-[34px] font-sans text-caption leading-relaxed text-quiet">{t("campaigns.tellMe.note")}</p>
       {failed ? (
-        <p role="alert" className="mt-2 font-sans text-detail text-crimson-soft">
+        <p role="alert" className="mt-2 font-sans text-detail text-red">
           {t("profile.followFailed")}
         </p>
       ) : null}
@@ -368,7 +368,7 @@ export function CampaignComments({ campaignId, result, reload, campaignMine, run
   return (
     <div data-campaign-comments="">
       {thread.comments.length === 0 ? (
-        <p className="font-sans text-detail leading-relaxed text-paper/70">{t("campaigns.commentsNone")}</p>
+        <p className="font-sans text-detail leading-relaxed text-quiet">{t("campaigns.commentsNone")}</p>
       ) : (
         <ol className="space-y-5">
           {thread.comments.map((note) => {
@@ -379,7 +379,7 @@ export function CampaignComments({ campaignId, result, reload, campaignMine, run
                   <button
                     type="button"
                     onClick={() => setShown((s) => new Set(s).add(note.id))}
-                    className="tap-press min-h-11 text-start font-sans text-detail leading-relaxed text-paper/70 underline decoration-paper/30 underline-offset-4"
+                    className="tap-press min-h-11 text-start font-sans text-detail leading-relaxed text-quiet underline decoration-quiet underline-offset-4"
                   >
                     {t("community.mutedReply")}
                   </button>
@@ -399,15 +399,15 @@ export function CampaignComments({ campaignId, result, reload, campaignMine, run
               <li key={note.id} data-note="comment" className="flex items-start gap-2.5">
                 <CommunityAvatar name={note.author_name} url={note.author_avatar} size={28} className="mt-0.5 shrink-0" />
                 <div className="min-w-0 flex-1">
-                  <p className="flex flex-wrap items-center gap-1 font-sans text-caption text-paper/70">
-                    <span className="font-semibold text-paper/90">{note.author_name}</span>
+                  <p className="flex flex-wrap items-center gap-1 font-sans text-caption text-quiet">
+                    <span className="font-semibold text-ink">{note.author_name}</span>
                     <ClergySeal mark={isClergyMark(note.author_clergy) ? note.author_clergy : null} size={14} />
                     <span>
                       {"· "}
                       {timeAgo(note.created_at)}
                     </span>
                   </p>
-                  <p dir="auto" className="mt-0.5 whitespace-pre-wrap break-words font-sans text-ui leading-[1.5] text-paper/90">{note.body}</p>
+                  <p dir="auto" className="mt-0.5 whitespace-pre-wrap break-words font-sans text-ui leading-[1.5] text-ink">{note.body}</p>
                 </div>
                 {items.length > 0 ? <ActionMenu className="-me-1.5 -mt-1 shrink-0" label={t("profile.moreActions")} items={items} /> : null}
               </li>
@@ -420,18 +420,18 @@ export function CampaignComments({ campaignId, result, reload, campaignMine, run
         {thread.canComment ? (
           <NoteField campaignId={campaignId} kind="comment" onSent={reload} />
         ) : !thread.commentsOpen ? (
-          <p className="font-sans text-detail leading-relaxed text-paper/70">{t("campaigns.commentsClosed")}</p>
+          <p className="font-sans text-detail leading-relaxed text-quiet">{t("campaigns.commentsClosed")}</p>
         ) : running && !signedIn ? (
-          <p className="font-sans text-detail leading-relaxed text-paper/70">
+          <p className="font-sans text-detail leading-relaxed text-quiet">
             {t("campaigns.commentSignIn")}{" "}
-            <Link href={`/signin?next=${encodeURIComponent(`/campaigns/detail?id=${campaignId}`)}`} className="hit-44 font-semibold text-paper underline underline-offset-4">
+            <Link href={`/signin?next=${encodeURIComponent(`/campaigns/detail?id=${campaignId}`)}`} className="hit-44 font-semibold text-ink underline underline-offset-4">
               {t("common.signIn")}
             </Link>
           </p>
         ) : null}
       </div>
       {actions.failed ? (
-        <p role="alert" className="mt-4 font-sans text-detail text-crimson-soft">
+        <p role="alert" className="mt-4 font-sans text-detail text-red">
           {actions.failed}
         </p>
       ) : null}

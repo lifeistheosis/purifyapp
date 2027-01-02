@@ -93,7 +93,7 @@ export function OwnerEditDoor({ version }: { version: string }) {
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="inline-flex min-h-11 items-center rounded-pill px-3 font-sans text-caption font-semibold text-paper/70 transition-colors hover:text-paper"
+            className="inline-flex min-h-11 items-center rounded-pill px-3 font-sans text-caption font-semibold text-quiet transition-colors hover:text-ink"
           >
             Edit
           </button>
@@ -107,10 +107,10 @@ export function OwnerEditDoor({ version }: { version: string }) {
 type FormLine = Partial<LineHead> & { text: string; category: UpdateCategoryId | ""; before: LinePicture | null; after: LinePicture | null };
 
 const FIELD =
-  "mt-1 block min-h-11 w-full resize-none border-b border-paper/10 bg-transparent pb-2 font-sans text-body leading-[24px] text-paper/90 field-sizing-content placeholder:text-paper/55 focus:border-paper/30 focus:outline-none";
-const LABEL = "block font-sans text-caption font-semibold text-paper/70";
+  "mt-1 block min-h-11 w-full resize-none border-b border-line bg-transparent pb-2 font-sans text-body leading-[24px] text-ink field-sizing-content placeholder:text-quiet focus:border-quiet focus:outline-none";
+const LABEL = "block font-sans text-caption font-semibold text-quiet";
 const QUIET_BUTTON =
-  "inline-flex min-h-11 items-center rounded-pill px-3 font-sans text-caption font-semibold text-paper/70 transition-colors hover:text-paper disabled:opacity-50";
+  "inline-flex min-h-11 items-center rounded-pill px-3 font-sans text-caption font-semibold text-quiet transition-colors hover:text-ink disabled:opacity-50";
 
 function toLines(items: readonly NoteItem[]): FormLine[] {
   return items.map((it) =>
@@ -243,7 +243,7 @@ function NoteForm({ note, onDone }: { note: OwnerNote; onDone: (saved: OwnerNote
       </button>
 
       {error ? (
-        <p role="alert" className="font-sans text-detail text-paper">
+        <p role="alert" className="font-sans text-detail text-ink">
           {error}
         </p>
       ) : null}
@@ -308,7 +308,7 @@ function LinePictures({ line, onChange }: { line: FormLine; onChange: (patch: Pa
             <span className={LABEL}>{which === "before" ? "Before" : "After"}</span>
             {pic ? (
               // eslint-disable-next-line @next/next/no-img-element -- his own upload, shown as he chose it
-              <img src={pic.src} alt="" className="mt-2 max-h-40 w-auto rounded-lg ring-1 ring-inset ring-paper/12" />
+              <img src={pic.src} alt="" className="mt-2 max-h-40 w-auto rounded-lg ring-1 ring-inset ring-line" />
             ) : null}
             <input
               type="file"
@@ -319,7 +319,7 @@ function LinePictures({ line, onChange }: { line: FormLine; onChange: (patch: Pa
                 if (f) void send(which, f);
                 e.target.value = "";
               }}
-              className="mt-2 block min-h-11 w-full font-sans text-caption text-paper/70 file:me-3 file:min-h-11 file:rounded-pill file:border-0 file:bg-paper/10 file:px-4 file:font-semibold file:text-paper"
+              className="mt-2 block min-h-11 w-full font-sans text-caption text-quiet file:me-3 file:min-h-11 file:rounded-pill file:border-0 file:bg-fill file:px-4 file:font-semibold file:text-ink"
             />
             {pic ? (
               <label className={`${LABEL} mt-2`}>
@@ -327,12 +327,12 @@ function LinePictures({ line, onChange }: { line: FormLine; onChange: (patch: Pa
                 <input dir="auto" value={pic.alt} onChange={(e) => onChange({ [which]: { ...pic, alt: e.target.value } } as Partial<FormLine>)} className={FIELD} />
               </label>
             ) : null}
-            {sending === which ? <p className="mt-1 font-sans text-caption text-paper/70">Sending</p> : null}
+            {sending === which ? <p className="mt-1 font-sans text-caption text-quiet">Sending</p> : null}
           </div>
         );
       })}
       {error ? (
-        <p role="alert" className="font-sans text-caption text-paper sm:col-span-2">
+        <p role="alert" className="font-sans text-caption text-ink sm:col-span-2">
           {error}
         </p>
       ) : null}

@@ -325,13 +325,13 @@ export function StartCampaign() {
   const psalmLine = chosenPrayer ? prayerName(chosenPrayer, t) : t("campaigns.new.psalmNone");
 
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="campaign-new-title" data-campaign-new="" className="compose-page fixed inset-0 z-[80] bg-night">
+    <div role="dialog" aria-modal="true" aria-labelledby="campaign-new-title" data-campaign-new="" className="compose-page fixed inset-0 z-[80] bg-page">
       {/* As tall as what the keyboard leaves: the foot stands on it. */}
       <div className="absolute inset-x-0 top-0 flex h-full flex-col" style={frame ? { top: frame.top, height: frame.height } : undefined}>
         {/* The bar: the way out. */}
         <div className="absolute inset-x-0 top-0 z-20" style={{ paddingTop: INSET_TOP }}>
           <div className="relative mx-auto flex h-14 w-full max-w-[640px] items-center px-3">
-            <button ref={closeRef} type="button" onClick={leave} aria-label={t("common.close")} className={`compose-plate ${TOP_PLATE} border border-paper/[0.13] text-paper`}>
+            <button ref={closeRef} type="button" onClick={leave} aria-label={t("common.close")} className={`compose-plate ${TOP_PLATE} border border-line text-ink`}>
               <Close size={18} />
             </button>
           </div>
@@ -353,13 +353,13 @@ export function StartCampaign() {
               <span className="community-head-shade absolute inset-0" />
             </div>
             <div className="relative mx-auto w-full max-w-[640px] px-5" style={{ paddingTop: `calc(${INSET_TOP} + 4.375rem)` }}>
-              <h1 id="campaign-new-title" className="community-head-title text-title leading-[36px] text-paper">
+              <h1 id="campaign-new-title" className="community-head-title text-title leading-[36px] text-ink">
                 {t("shop.startAPrayerCampaign")}
               </h1>
               {writer && writer !== "out" ? (
                 <div className="mt-3.5 flex items-center gap-3">
                   <CommunityAvatar name={goesBy} url={writer.avatar} size={38} />
-                  <p className="min-w-0 truncate font-sans text-ui font-semibold leading-tight text-paper">{goesBy}</p>
+                  <p className="min-w-0 truncate font-sans text-ui font-semibold leading-tight text-ink">{goesBy}</p>
                 </div>
               ) : (
                 <div aria-hidden className="mt-3.5 h-[38px]" />
@@ -371,7 +371,7 @@ export function StartCampaign() {
           <div className="relative mx-auto w-full max-w-[640px] px-5 pb-8">
             {writer === "out" ? (
               <div className="mt-10 text-center">
-                <p className="font-heading font-semibold text-lede text-paper">{t("shop.signInToStartA")}</p>
+                <p className="font-heading font-semibold text-lede text-ink">{t("shop.signInToStartA")}</p>
                 <Link
                   href="/signin?next=/campaigns/new"
                   className="ui-quiet ui-on mt-5"
@@ -383,7 +383,7 @@ export function StartCampaign() {
               <>
                 {/* Run it again: said once at the head, what this page began with and what it did not bring. */}
                 {again ? (
-                  <p role="status" data-campaign-again="" className="mt-6 font-sans text-detail leading-relaxed text-paper/75">
+                  <p role="status" data-campaign-again="" className="mt-6 font-sans text-detail leading-relaxed text-quiet">
                     {t("campaigns.again.note")}
                   </p>
                 ) : null}
@@ -408,7 +408,7 @@ export function StartCampaign() {
 
                 {/* The title, the name and the words, with no box, as a post's are. */}
                 <div className="mt-6">
-                  <label htmlFor="campaign-title-field" className="block font-sans text-detail font-semibold text-paper/80">
+                  <label htmlFor="campaign-title-field" className="block font-sans text-detail font-semibold text-ink">
                     {t("journal.page.title")}
                   </label>
                   <input
@@ -420,16 +420,16 @@ export function StartCampaign() {
                     placeholder={t("campaigns.new.titlePlaceholder")}
                     aria-describedby="campaign-title-hint"
                     style={{ fontSize: 22 }}
-                    className="mt-1 block min-h-11 w-full border-b border-paper/10 bg-transparent pb-2 font-heading font-semibold leading-[30px] text-paper placeholder:text-paper/55 focus:border-paper/30 focus:outline-none"
+                    className="mt-1 block min-h-11 w-full border-b border-line bg-transparent pb-2 font-heading font-semibold leading-[30px] text-ink placeholder:text-quiet focus:border-quiet focus:outline-none"
                   />
 
                   {/* Said where it is written (his word, 2026-11-28: "the title stays locked when you create the
                       campaign and ensure that is mentioned whenever you put in the name of your campaign"). */}
-                  <p id="campaign-title-hint" data-campaign-title-locked-hint="" className="mt-1.5 font-sans text-caption leading-relaxed text-paper/70">
+                  <p id="campaign-title-hint" data-campaign-title-locked-hint="" className="mt-1.5 font-sans text-caption leading-relaxed text-quiet">
                     {t("campaigns.new.titleLocked")}
                   </p>
 
-                  <label htmlFor="campaign-name-field" className="mt-5 block font-sans text-detail font-semibold text-paper/80">
+                  <label htmlFor="campaign-name-field" className="mt-5 block font-sans text-detail font-semibold text-ink">
                     {t("prayers.diptychs.name")}
                   </label>
                   <input
@@ -441,13 +441,13 @@ export function StartCampaign() {
                     autoComplete="off"
                     placeholder={t("campaigns.new.namePlaceholder")}
                     aria-describedby="campaign-name-hint"
-                    className="mt-1 block min-h-11 w-full border-b border-paper/10 bg-transparent pb-2 font-sans text-body leading-[26px] text-paper placeholder:text-paper/55 focus:border-paper/30 focus:outline-none"
+                    className="mt-1 block min-h-11 w-full border-b border-line bg-transparent pb-2 font-sans text-body leading-[26px] text-ink placeholder:text-quiet focus:border-quiet focus:outline-none"
                   />
-                  <p id="campaign-name-hint" className="mt-1.5 font-sans text-caption leading-relaxed text-paper/70">
+                  <p id="campaign-name-hint" className="mt-1.5 font-sans text-caption leading-relaxed text-quiet">
                     {t("campaigns.new.nameHint")}
                   </p>
 
-                  <label htmlFor="campaign-words-field" className="mt-5 block font-sans text-detail font-semibold text-paper/80">
+                  <label htmlFor="campaign-words-field" className="mt-5 block font-sans text-detail font-semibold text-ink">
                     {t("campaigns.new.words")}
                   </label>
                   <textarea
@@ -459,9 +459,9 @@ export function StartCampaign() {
                     maxLength={WORDS_MAX}
                     placeholder={t("shop.oneOrTwoLinesNo")}
                     aria-describedby="campaign-words-hint"
-                    className="mt-1 block min-h-11 w-full resize-none border-b border-paper/10 bg-transparent pb-2.5 font-sans text-body leading-[24px] text-paper/90 field-sizing-content placeholder:text-paper/55 focus:border-paper/30 focus:outline-none"
+                    className="mt-1 block min-h-11 w-full resize-none border-b border-line bg-transparent pb-2.5 font-sans text-body leading-[24px] text-ink field-sizing-content placeholder:text-quiet focus:border-quiet focus:outline-none"
                   />
-                  <p id="campaign-words-hint" className="mt-1.5 font-sans text-caption leading-relaxed text-paper/70">
+                  <p id="campaign-words-hint" className="mt-1.5 font-sans text-caption leading-relaxed text-quiet">
                     {t("campaigns.new.counsel")}
                   </p>
                 </div>
@@ -547,7 +547,7 @@ export function StartCampaign() {
                   </div>
                 ) : (
                   <div className="mt-6">
-                    <p id="campaign-blessing" className="font-sans text-detail font-semibold text-paper/80">
+                    <p id="campaign-blessing" className="font-sans text-detail font-semibold text-ink">
                       {t("together.kind")}
                     </p>
                     <div className="mt-3">
@@ -569,7 +569,7 @@ export function StartCampaign() {
                   <TickBox on={rules} onChange={setRules}>
                     {t("campaigns.new.rulesAgree")}
                   </TickBox>
-                  <Link href="/campaigns/rules" className="hit-44 ms-9 inline-flex font-sans text-detail font-semibold text-paper underline underline-offset-4">
+                  <Link href="/campaigns/rules" className="hit-44 ms-9 inline-flex font-sans text-detail font-semibold text-ink underline underline-offset-4">
                     {t("campaigns.rules.read")}
                   </Link>
                 </div>
@@ -585,7 +585,7 @@ export function StartCampaign() {
                     on={terms}
                     onChange={setTerms}
                     link={
-                      <LegalLink doc="terms" className="font-semibold text-paper underline underline-offset-4">
+                      <LegalLink doc="terms" className="font-semibold text-ink underline underline-offset-4">
                         {t("ui.termsOfServiceX")}
                       </LegalLink>
                     }
@@ -594,7 +594,7 @@ export function StartCampaign() {
                   </TickBox>
                 </div>
 
-                <p className="mt-6 font-sans text-caption leading-[1.5] text-paper/70">{t(kept ? "campaigns.new.noteCircle" : "campaigns.new.note")}</p>
+                <p className="mt-6 font-sans text-caption leading-[1.5] text-quiet">{t(kept ? "campaigns.new.noteCircle" : "campaigns.new.note")}</p>
                 {/* Always there, for whoever needs it before they write a word. */}
                 <SafetyLine className="mt-3" />
               </>
@@ -604,15 +604,15 @@ export function StartCampaign() {
 
         {/* Who will read it, and Create, at the thumb: they ride the keyboard. */}
         {writer !== "out" ? (
-          <div className={cn("compose-foot relative z-10 shrink-0 border-t border-paper/[0.09] bg-night", !keyboard && "safe-pb-edge pb-[env(safe-area-inset-bottom,0px)]")}>
+          <div className={cn("compose-foot relative z-10 shrink-0 border-t border-line bg-page", !keyboard && "safe-pb-edge pb-[env(safe-area-inset-bottom,0px)]")}>
             {error ? (
-              <p role="alert" className="mx-auto w-full max-w-[640px] px-5 pt-2.5 font-sans text-detail text-crimson-soft">
+              <p role="alert" className="mx-auto w-full max-w-[640px] px-5 pt-2.5 font-sans text-detail text-red">
                 {error}
               </p>
             ) : null}
             <div className="mx-auto flex h-[62px] w-full max-w-[640px] items-center gap-3 pe-3.5 ps-5">
-              <p data-campaign-audience-line={kept ? "circle" : "everyone"} className="flex min-w-0 flex-1 items-center gap-1.5 font-sans text-detail text-paper/70">
-                {kept ? <Lock size={14} className="shrink-0 text-paper/70" /> : <Globe className="shrink-0 text-paper/70" />}
+              <p data-campaign-audience-line={kept ? "circle" : "everyone"} className="flex min-w-0 flex-1 items-center gap-1.5 font-sans text-detail text-quiet">
+                {kept ? <Lock size={14} className="shrink-0 text-quiet" /> : <Globe className="shrink-0 text-quiet" />}
                 <span className="truncate">{kept ? t("campaigns.onlyCircle", { circle: kept.name }) : t("community.postingPublicly")}</span>
               </p>
               <button
@@ -676,9 +676,9 @@ export function StartCampaign() {
               >
                 <Minus size={18} />
               </button>
-              <p role="status" className="min-w-0 flex-1 text-center font-sans text-ui text-paper">
+              <p role="status" className="min-w-0 flex-1 text-center font-sans text-ui text-ink">
                 <span className="block font-semibold">{dayText(lastDayOf(today, ownDays), locale)}</span>
-                <span className="block text-detail text-paper/70">{tn("plans.days", ownDays)}</span>
+                <span className="block text-detail text-quiet">{tn("plans.days", ownDays)}</span>
               </p>
               <button
                 type="button"
@@ -721,7 +721,7 @@ export function StartCampaign() {
             }}
             labelledBy="campaign-psalm-label"
           />
-          <p className="mt-4 font-sans text-caption leading-relaxed text-paper/70">{t("campaigns.new.psalmNote")}</p>
+          <p className="mt-4 font-sans text-caption leading-relaxed text-quiet">{t("campaigns.new.psalmNote")}</p>
         </div>
       </Sheet>
 
@@ -743,7 +743,7 @@ export function StartCampaign() {
             }}
             labelledBy="campaign-audience-label"
           />
-          <p className="mt-4 font-sans text-caption leading-relaxed text-paper/70">{t("campaigns.audience.note")}</p>
+          <p className="mt-4 font-sans text-caption leading-relaxed text-quiet">{t("campaigns.audience.note")}</p>
         </div>
       </Sheet>
 
@@ -751,7 +751,7 @@ export function StartCampaign() {
           typed. Never read from the device, never an address (the notes, 2.9). */}
       <Sheet open={opened === "place"} onClose={() => setOpened(null)} title={t("campaigns.new.place")} desktop openFull keyboard layer="over-player">
         <div className="pb-1 pt-1" data-campaign-place="">
-          <p className="font-sans text-detail font-semibold text-paper/80">{t("shop.country")}</p>
+          <p className="font-sans text-detail font-semibold text-ink">{t("shop.country")}</p>
           <div className="mt-2">
             <SearchSelect
               value={country ?? NO_PLACE}
@@ -765,8 +765,8 @@ export function StartCampaign() {
           </div>
           {country && !forChild ? (
             <>
-              <label htmlFor="campaign-town" className="mt-5 block font-sans text-detail font-semibold text-paper/80">
-                {t("campaigns.new.placeTown")} <span className="font-normal text-paper/70">({t("common.optional")})</span>
+              <label htmlFor="campaign-town" className="mt-5 block font-sans text-detail font-semibold text-ink">
+                {t("campaigns.new.placeTown")} <span className="font-normal text-quiet">({t("common.optional")})</span>
               </label>
               <input
                 dir="auto"
@@ -780,16 +780,16 @@ export function StartCampaign() {
                 enterKeyHint="done"
                 aria-invalid={townFits(town) ? undefined : true}
                 aria-describedby="campaign-place-note"
-                className="mt-2 block min-h-11 w-full rounded-[12px] bg-paper/[0.06] px-3 py-2.5 font-sans text-body leading-[24px] text-paper focus:outline-none"
+                className="mt-2 block min-h-11 w-full rounded-[12px] bg-fill px-3 py-2.5 font-sans text-body leading-[24px] text-ink focus:outline-none"
               />
               {townFits(town) ? null : (
-                <p role="alert" data-campaign-place-error="" className="mt-3 font-sans text-detail text-crimson-soft">
+                <p role="alert" data-campaign-place-error="" className="mt-3 font-sans text-detail text-red">
                   {t("campaigns.err.place")}
                 </p>
               )}
             </>
           ) : null}
-          <p id="campaign-place-note" className="mt-4 font-sans text-caption leading-relaxed text-paper/70">
+          <p id="campaign-place-note" className="mt-4 font-sans text-caption leading-relaxed text-quiet">
             {country && forChild ? t("campaigns.new.placeChild") : t("campaigns.new.placeNote")}
           </p>
           <button

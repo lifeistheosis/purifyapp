@@ -32,17 +32,17 @@ export function WeekShelf({ week }: { week: readonly WeekDay[] }) {
   const weekday = new Intl.DateTimeFormat(dateLocale(locale), { weekday: "long" });
   return (
     <div className="mt-10" data-saints-week="">
-      <p className="mb-3 font-sans text-caption font-semibold text-paper/55">{t("widget.thisWeek")}</p>
+      <p className="mb-3 font-sans text-caption font-semibold text-quiet">{t("widget.thisWeek")}</p>
       <ScrollRail as="ul" label={t("widget.thisWeek")} snap className="-mx-5" trackClassName="gap-6 px-5 scroll-px-5 pb-1">
         {week.map(({ day, saints }) => (
           <li key={day.toISOString()} className="flex flex-col" data-week-day="">
-            <p className="mb-2 font-sans text-caption font-medium text-paper/70">{weekday.format(day)}</p>
+            <p className="mb-2 font-sans text-caption font-medium text-quiet">{weekday.format(day)}</p>
             <ul className="flex gap-3">
               {saints.map((saint) => (
                 <li key={saint.slug} className="w-[96px]">
                   <Link href={`/saints/${saint.slug}`} prefetch={false} className="press-card block rounded-lg text-start">
                     <SaintIcon saint={saint} size="md" />
-                    <span lang="en" dir="ltr" className="mt-2 block font-sans text-caption font-semibold leading-snug text-paper rtl:text-right">
+                    <span lang="en" dir="ltr" className="mt-2 block font-sans text-caption font-semibold leading-snug text-ink rtl:text-right">
                       {saint.name}
                     </span>
                   </Link>

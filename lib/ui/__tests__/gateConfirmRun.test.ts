@@ -188,9 +188,9 @@ describe("the saints' webs (fail 4, the 119 webs)", () => {
 
   it("ink the web's names and the lines under them whole, in every look: they stand over the middle icon's light", () => {
     const web = fs.readFileSync(path.join(ROOT, "components/saints/web/WebConstellation.tsx"), "utf8");
-    expect(web).toContain('const NAME_CLASS = "mt-1.5 font-sans text-[11.5px] font-semibold leading-[1.22] text-paper";');
+    expect(web).toContain('const NAME_CLASS = "mt-1.5 font-sans text-[11.5px] font-semibold leading-[1.22] text-ink";');
     // Read whole since the final check (fail 5): no truncate, its own line height (lib/saints/__tests__/webTags.test.ts).
-    expect(web).toContain('const TAG_CLASS = "mt-0.5 max-w-full font-sans text-[10.5px] leading-[1.5] text-paper";');
+    expect(web).toContain('const TAG_CLASS = "mt-0.5 max-w-full font-sans text-[10.5px] leading-[1.5] text-ink";');
   });
 
   it("name every kind on the key whole, the track swiping where the parts do not fit", () => {
@@ -222,7 +222,7 @@ describe("the saints' webs (fail 4, the 119 webs)", () => {
     const card = fs.readFileSync(path.join(ROOT, "components/saints/web/WebCard.tsx"), "utf8");
     expect(card).toContain("saint-web-sheet saint-web-card fixed inset-x-3 z-40");
     expect(card).toContain("saint-web-handle saint-web-pull fixed left-1/2 z-40");
-    expect(card).toContain("text-detail font-medium leading-4 text-paper/80");
+    expect(card).toContain("text-detail font-medium leading-4 text-ink");
   });
 
   it("stand the card on the look's own card, with no light of the saint's icon behind its words", () => {

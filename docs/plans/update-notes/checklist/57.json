@@ -1,0 +1,7 @@
+{
+  "shots": [
+    { "say": "One card, one row, one button on every page: Settings in Light", "open": "/settings/", "look": "parchment" },
+    { "say": "The same pieces on a council, in Mosaic", "open": "/councils/first-nicaea/", "look": "mosaic" },
+    { "say": "And in the calendar, in Roses", "open": "/calendar/", "look": "rose" }
+  ]
+}

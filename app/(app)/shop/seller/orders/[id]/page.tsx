@@ -82,24 +82,24 @@ export default async function SellerOrderPage({
     <div className="max-w-[760px] pb-16">
       <Link
         href="/shop/seller/orders"
-        className="inline-flex items-center gap-1 font-sans text-detail font-medium text-paper/60 hover:text-paper"
+        className="inline-flex items-center gap-1 font-sans text-detail font-medium text-quiet hover:text-ink"
       >
         <ChevronLeft size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
         Orders
       </Link>
 
       <div className="mt-3 flex flex-wrap items-baseline justify-between gap-3">
-        <h1 className="text-heading text-paper">
+        <h1 className="text-heading text-ink">
           {formatPrice(order.total_cents, order.currency)}
         </h1>
-        <p className="inline-flex rounded-pill border border-paper/20 px-3 py-1 font-sans text-caption font-semibold text-paper/75">
+        <p className="inline-flex rounded-pill border border-line px-3 py-1 font-sans text-caption font-semibold text-quiet">
           {statusLabelsFor(fulfillmentPathFor(ctx.seller.seller_type))[
             order.fulfillment_status
           ]}
           {order.payment_status !== "paid" ? ` · ${order.payment_status}` : ""}
         </p>
       </div>
-      <p className="mt-1 font-sans text-caption text-paper/60">
+      <p className="mt-1 font-sans text-caption text-quiet">
         Placed{" "}
         {new Date(order.created_at).toLocaleDateString(undefined, {
           month: "long",
@@ -121,25 +121,25 @@ export default async function SellerOrderPage({
       ) : null}
 
       <section aria-label="Items" className="ui-card mt-6">
-        <h2 className="text-caption text-paper/55">
+        <h2 className="text-caption text-quiet">
           Items
         </h2>
-        <ul className="mt-3 divide-y divide-white/5">
+        <ul className="mt-3 divide-y divide-line">
           {order.items.map((item, i) => (
             <li key={i} className="flex items-center justify-between gap-4 py-2.5">
-              <p className="min-w-0 truncate font-sans text-ui text-paper">
+              <p className="min-w-0 truncate font-sans text-ui text-ink">
                 {item.title}
                 {item.quantity > 1 ? (
-                  <span className="text-paper/60"> × {item.quantity}</span>
+                  <span className="text-quiet"> × {item.quantity}</span>
                 ) : null}
               </p>
-              <p className="shrink-0 font-sans text-ui font-semibold text-paper">
+              <p className="shrink-0 font-sans text-ui font-semibold text-ink">
                 {formatPrice(item.unit_price_cents * item.quantity, order.currency)}
               </p>
             </li>
           ))}
         </ul>
-        <dl className="mt-3 space-y-1 border-t border-white/8 pt-3">
+        <dl className="mt-3 space-y-1 border-t border-line pt-3">
           <Row label="Items" value={formatPrice(order.items_total_cents, order.currency)} />
           <Row label="Shipping" value={formatPrice(order.shipping_cents, order.currency)} />
           {order.tax_cents > 0 ? (
@@ -150,11 +150,11 @@ export default async function SellerOrderPage({
       </section>
 
       <section aria-label="Ship to" className="ui-card mt-5">
-        <h2 className="text-caption text-paper/55">
+        <h2 className="text-caption text-quiet">
           Ship to
         </h2>
         {address?.address ? (
-          <p className="mt-3 font-sans text-ui leading-relaxed text-paper">
+          <p className="mt-3 font-sans text-ui leading-relaxed text-ink">
             {address.name ? (
               <>
                 {address.name}
@@ -176,7 +176,7 @@ export default async function SellerOrderPage({
             {address.address.country}
           </p>
         ) : (
-          <p className="mt-3 font-serif text-body text-paper/60 leading-[1.6]">
+          <p className="mt-3 font-serif text-body text-quiet leading-[1.6]">
             {order.payment_status === "pending"
               ? "No shipping address yet. It arrives with payment."
               : order.payment_status === "cancelled"
@@ -185,32 +185,32 @@ export default async function SellerOrderPage({
           </p>
         )}
         {address?.address ? (
-          <p className="mt-3 font-sans text-caption text-paper/50 leading-[1.5]">
+          <p className="mt-3 font-sans text-caption text-quiet leading-[1.5]">
             Use this address only to fulfil and support this order. Do not add
             the buyer to a mailing list, contact them for marketing, or keep
             their details beyond your own tax and accounting obligations.
           </p>
         ) : null}
         {order.email ? (
-          <p className="mt-3 font-sans text-detail text-paper/65">
-            Buyer email: <span className="text-paper">{order.email}</span>
+          <p className="mt-3 font-sans text-detail text-quiet">
+            Buyer email: <span className="text-ink">{order.email}</span>
           </p>
         ) : null}
         {order.outbound_tracking ? (
-          <p className="mt-2 font-sans text-detail text-paper/65">
-            Tracking: <span className="text-paper">{order.outbound_tracking}</span>
+          <p className="mt-2 font-sans text-detail text-quiet">
+            Tracking: <span className="text-ink">{order.outbound_tracking}</span>
           </p>
         ) : null}
       </section>
 
       {settledRefunds.length > 0 ? (
         <section aria-label="Refund history" className="ui-card mt-5">
-          <h2 className="text-caption text-paper/55">
+          <h2 className="text-caption text-quiet">
             Refund history
           </h2>
           <ul className="mt-3 space-y-2">
             {settledRefunds.map((r) => (
-              <li key={r.id} className="font-sans text-detail text-paper/70">
+              <li key={r.id} className="font-sans text-detail text-quiet">
                 {REFUND_STATUS_LABELS[r.status]}
                 {r.amount_cents
                   ? ` · ${formatPrice(r.amount_cents, order.currency)}`
@@ -247,10 +247,10 @@ function Row({
 }) {
   return (
     <div className="flex items-center justify-between">
-      <dt className={strong ? "font-sans text-ui font-semibold text-paper" : "font-sans text-detail text-paper/60"}>
+      <dt className={strong ? "font-sans text-ui font-semibold text-ink" : "font-sans text-detail text-quiet"}>
         {label}
       </dt>
-      <dd className={strong ? "font-sans text-ui font-semibold text-paper" : "font-sans text-detail text-paper/75"}>
+      <dd className={strong ? "font-sans text-ui font-semibold text-ink" : "font-sans text-detail text-quiet"}>
         {value}
       </dd>
     </div>

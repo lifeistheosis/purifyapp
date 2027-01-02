@@ -52,10 +52,10 @@ function shuffled<T>(items: T[], seed: number): T[] {
 const QUOTE_OPEN = "“";
 const QUOTE_CLOSE = "”";
 
-const STEP_TITLE = "flex items-center gap-2 text-lede font-semibold leading-snug text-paper";
-const STEP_HINT = "mt-1 font-sans text-detail leading-[1.5] text-paper/60";
+const STEP_TITLE = "flex items-center gap-2 text-lede font-semibold leading-snug text-ink";
+const STEP_HINT = "mt-1 font-sans text-detail leading-[1.5] text-quiet";
 const CHOICE =
-  "tap-press flex min-h-12 w-full items-center rounded-2xl px-4 py-3 text-start font-sans text-ui leading-snug text-paper/85 ring-1 ring-inset ring-paper/15 hover:text-paper hover:ring-paper/30";
+  "tap-press flex min-h-12 w-full items-center rounded-2xl px-4 py-3 text-start font-sans text-ui leading-snug text-ink ring-1 ring-inset ring-line hover:text-ink hover:ring-quiet";
 
 /** A step's heading, with the drawn check once it is done. */
 function StepTitle({ id, done, children }: { id: string; done: boolean; children: React.ReactNode }) {
@@ -65,7 +65,7 @@ function StepTitle({ id, done, children }: { id: string; done: boolean; children
       {children}
       {done ? (
         <>
-          <Check size={18} className="shrink-0 text-paper/70" />
+          <Check size={18} className="shrink-0 text-quiet" />
           <span className="sr-only">{t("common.done")}</span>
         </>
       ) : null}
@@ -79,12 +79,12 @@ function VerseEcho({ verse, text, mark }: { verse: number; text: string; mark?: 
   const at = mark ? text.indexOf(mark) : -1;
   return (
     <figure className="mt-3">
-      <figcaption className="font-sans text-caption font-semibold text-paper/55">{t("walk.verseShort", { verse })}</figcaption>
-      <blockquote lang="en" dir="ltr" className="mt-1 font-serif text-body leading-[1.6] text-paper/65">
+      <figcaption className="font-sans text-caption font-semibold text-quiet">{t("walk.verseShort", { verse })}</figcaption>
+      <blockquote lang="en" dir="ltr" className="mt-1 font-serif text-body leading-[1.6] text-quiet">
         {at >= 0 && mark ? (
           <>
             {text.slice(0, at)}
-            <mark className="bg-transparent font-semibold text-paper">{mark}</mark>
+            <mark className="bg-transparent font-semibold text-ink">{mark}</mark>
             {text.slice(at + mark.length)}
           </>
         ) : (
@@ -152,13 +152,13 @@ function Order({ beats, seed, verses, onDone }: { beats: Beat[]; seed: number; v
       <p className={STEP_HINT}>{t("walk.orderHint")}</p>
 
       {placed.length > 0 ? (
-        <ol ref={listRef} className="mt-3 divide-y divide-paper/[0.07] border-y border-paper/[0.08]">
+        <ol ref={listRef} className="mt-3 divide-y divide-line border-y border-line">
           {placed.map((id, i) => {
             const b = beats.find((x) => x.id === id)!;
             return (
               <li key={id} data-walk-placed className="flex gap-3 py-3">
-                <span className="w-5 shrink-0 text-end font-sans text-caption font-semibold tabular-nums text-paper/55">{i + 1}</span>
-                <span lang="en" dir="ltr" className="min-w-0 font-sans text-ui leading-snug text-paper/90">
+                <span className="w-5 shrink-0 text-end font-sans text-caption font-semibold tabular-nums text-quiet">{i + 1}</span>
+                <span lang="en" dir="ltr" className="min-w-0 font-sans text-ui leading-snug text-ink">
                   {b.text}
                 </span>
               </li>
@@ -182,7 +182,7 @@ function Order({ beats, seed, verses, onDone }: { beats: Beat[]; seed: number; v
       <div ref={hintRef} aria-live="polite">
         {hint && !done ? (
           <>
-            <p className="mt-4 font-sans text-detail text-paper/70">{t("walk.orderLook")}</p>
+            <p className="mt-4 font-sans text-detail text-quiet">{t("walk.orderLook")}</p>
             <VerseEcho verse={hint.verse} text={verses.get(hint.verse) ?? ""} />
           </>
         ) : null}
@@ -214,12 +214,12 @@ function Who({ items, verses, onDone }: { items: Attribution[]; verses: Map<numb
         {t("walk.whoTitle")}
       </StepTitle>
       <p className={STEP_HINT}>{t("walk.whoHint")}</p>
-      <ul className="mt-3 divide-y divide-paper/[0.07] border-y border-paper/[0.08]">
+      <ul className="mt-3 divide-y divide-line border-y border-line">
         {items.map((a) => {
           const missed = tried[a.id] ?? [];
           return (
             <li key={a.id} className="py-4">
-              <p lang="en" dir="ltr" className="font-serif text-body italic leading-[1.55] text-paper">
+              <p lang="en" dir="ltr" className="font-serif text-body italic leading-[1.55] text-ink">
                 {QUOTE_OPEN}
                 {a.quote}
                 {QUOTE_CLOSE}
@@ -240,8 +240,8 @@ function Who({ items, verses, onDone }: { items: Attribution[]; verses: Map<numb
                         isRight
                           ? "bg-accent text-on"
                           : wasWrong
-                            ? "text-paper/35 ring-1 ring-inset ring-paper/10"
-                            : "text-paper/80 ring-1 ring-inset ring-paper/20 hover:text-paper hover:ring-paper/40 disabled:text-paper/40",
+                            ? "text-quiet ring-1 ring-inset ring-line"
+                            : "text-ink ring-1 ring-inset ring-line hover:text-ink hover:ring-quiet disabled:text-quiet",
                       )}
                     >
                       {t(`walk.speaker.${s}`)}
@@ -326,15 +326,15 @@ export function Synthesis({
             id="walk-finished"
             ref={heading}
             tabIndex={-1}
-            className="text-title-sm leading-tight text-paper outline-none"
+            className="text-title-sm leading-tight text-ink outline-none"
           >
             {justFinished ? t("walk.chapterWalked", { n: chapter }) : t("walk.walkedOn", { date: on })}
           </h2>
         </div>
-        {savedText ? <p className="mt-4 font-serif text-body italic leading-[1.6] text-paper/85">{savedText}</p> : null}
-        {walkedAll ? <p className="mt-4 font-serif text-body leading-[1.6] text-paper">{t("walk.walkedInFull")}</p> : null}
+        {savedText ? <p className="mt-4 font-serif text-body italic leading-[1.6] text-ink">{savedText}</p> : null}
+        {walkedAll ? <p className="mt-4 font-serif text-body leading-[1.6] text-ink">{t("walk.walkedInFull")}</p> : null}
         {streak > 0 ? (
-          <p className="mt-3 inline-flex items-center gap-1.5 font-sans text-detail text-paper/65">
+          <p className="mt-3 inline-flex items-center gap-1.5 font-sans text-detail text-quiet">
             <Lampada size={15} className="shrink-0" />
             {tn("walk.streakDays", streak)}
           </p>
@@ -365,7 +365,7 @@ export function Synthesis({
             setAttributed(false);
             setText("");
           }}
-          className="tap-press -ms-1 mt-2 inline-flex min-h-11 items-center px-1 font-sans text-detail text-paper/55 hover:text-paper"
+          className="tap-press -ms-1 mt-2 inline-flex min-h-11 items-center px-1 font-sans text-detail text-quiet hover:text-ink"
         >
           {t("walk.again")}
         </button>
@@ -376,7 +376,7 @@ export function Synthesis({
   const ready = ordered && attributed;
   return (
     <section aria-labelledby="walk-gather" data-walk-gather className="mt-16">
-      <h2 id="walk-gather" className="text-title-sm leading-tight text-paper">
+      <h2 id="walk-gather" className="text-title-sm leading-tight text-ink">
         {t("walk.synthesisTitle")}
       </h2>
       <div className="mt-6 space-y-10">
@@ -387,7 +387,7 @@ export function Synthesis({
             <StepTitle id="walk-ledger" done={false}>
               {t("walk.ledgerTitle")}
             </StepTitle>
-            <p lang="en" dir="ltr" className="mt-1 font-serif text-body italic leading-[1.5] text-paper/85">
+            <p lang="en" dir="ltr" className="mt-1 font-serif text-body italic leading-[1.5] text-ink">
               {walk.prompt}
             </p>
             <textarea dir="auto"
@@ -399,7 +399,7 @@ export function Synthesis({
               placeholder={t("walk.ledgerPlaceholder")}
               className="ui-field mt-3 resize-y font-serif leading-[1.55] text-body"
             />
-            <p className="mt-1 font-sans text-caption text-paper/50">{t("walk.ledgerPrivate")}</p>
+            <p className="mt-1 font-sans text-caption text-quiet">{t("walk.ledgerPrivate")}</p>
             <div className="mt-4 flex flex-wrap items-center gap-2">
               <button
                 type="button"
@@ -412,7 +412,7 @@ export function Synthesis({
               <button
                 type="button"
                 onClick={() => finish("")}
-                className="tap-press inline-flex min-h-11 items-center rounded-pill px-4 font-sans text-ui text-paper/60 hover:text-paper"
+                className="tap-press inline-flex min-h-11 items-center rounded-pill px-4 font-sans text-ui text-quiet hover:text-ink"
               >
                 {t("walk.finishQuiet")}
               </button>

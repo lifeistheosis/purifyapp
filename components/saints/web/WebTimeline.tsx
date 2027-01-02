@@ -44,8 +44,8 @@ export function WebTimeline({ data }: { data: SaintWebData }) {
       <div className="flex items-center gap-3.5 pt-3">
         <WebAvatar node={{ kind: "saint", id: "center", person: center, ties: [] }} size={58} />
         <div className="min-w-0">
-          <p className="font-heading text-title-sm font-semibold leading-tight text-paper">{center.name}</p>
-          <p className="mt-0.5 font-sans text-detail text-paper/60">
+          <p className="font-heading text-title-sm font-semibold leading-tight text-ink">{center.name}</p>
+          <p className="mt-0.5 font-sans text-detail text-quiet">
             {center.years ? (
               <>
                 {center.years}
@@ -65,14 +65,14 @@ export function WebTimeline({ data }: { data: SaintWebData }) {
           const year = row.year ?? "";
           return (
             <li key={i} className="grid grid-cols-[58px_22px_minmax(0,1fr)] pe-1">
-              <span className="pe-2 pt-px text-end font-sans text-detail font-semibold whitespace-nowrap text-paper/50">{year}</span>
+              <span className="pe-2 pt-px text-end font-sans text-detail font-semibold whitespace-nowrap text-quiet">{year}</span>
               <span aria-hidden className="relative">
                 <span
                   className={cn(
                     "absolute start-[10px] w-[1.5px]",
                     i === 0 ? "top-[7px]" : "top-0",
                     i === last ? "h-[7px]" : "bottom-0",
-                    after ? "saint-web-after" : "bg-paper/20",
+                    after ? "saint-web-after" : "bg-line",
                   )}
                 />
                 <Dot row={row} />
@@ -94,8 +94,8 @@ export function WebTimeline({ data }: { data: SaintWebData }) {
       </ol>
 
       {undated.length ? (
-        <section aria-labelledby="saint-web-undated" className="mt-4 border-t border-paper/10 pt-6">
-          <h2 id="saint-web-undated" className="text-title-sm leading-tight text-paper">
+        <section aria-labelledby="saint-web-undated" className="mt-4 border-t border-line pt-6">
+          <h2 id="saint-web-undated" className="text-title-sm leading-tight text-ink">
             {alsoInWeb}
           </h2>
           <div className="mt-4 flex flex-wrap gap-1.5">
@@ -112,32 +112,32 @@ export function WebTimeline({ data }: { data: SaintWebData }) {
 
 function Dot({ row }: { row: TimelineRow }) {
   if (row.kind === "reposed") {
-    return <span className="absolute start-[5.75px] top-[5px] h-[10px] w-[10px] rounded-full border-[1.5px] border-paper bg-night shadow-[0_0_0_4px_var(--color-night)]" />;
+    return <span className="absolute start-[5.75px] top-[5px] h-[10px] w-[10px] rounded-full border-[1.5px] border-ink bg-page shadow-[0_0_0_4px_var(--color-night)]" />;
   }
   if (row.kind === "life" && !row.year) {
-    return <span className="absolute start-[7.25px] top-[6.5px] h-[7px] w-[7px] rounded-full bg-paper/45 shadow-[0_0_0_4px_var(--color-night)]" />;
+    return <span className="absolute start-[7.25px] top-[6.5px] h-[7px] w-[7px] rounded-full bg-quiet shadow-[0_0_0_4px_var(--color-night)]" />;
   }
-  return <span className="absolute start-[5.75px] top-[5px] h-[10px] w-[10px] rounded-full bg-paper shadow-[0_0_0_4px_var(--color-night)]" />;
+  return <span className="absolute start-[5.75px] top-[5px] h-[10px] w-[10px] rounded-full bg-ink shadow-[0_0_0_4px_var(--color-night)]" />;
 }
 
 function RowWords({ row }: { row: TimelineRow }) {
   const { t } = useTranslate();
-  const words = "font-sans text-ui leading-[1.42] text-paper/85";
+  const words = "font-sans text-ui leading-[1.42] text-ink";
   if (row.kind === "born" || row.kind === "reposed") {
     return (
       <p className={words}>
         {t(row.kind === "born" ? "saints.born" : "saints.reposed")}
-        {row.note ? <span className="text-paper/60"> · {row.note}</span> : null}
+        {row.note ? <span className="text-quiet"> · {row.note}</span> : null}
       </p>
     );
   }
   if (row.kind === "event") {
     return (
       <>
-        <Link href={row.href} prefetch={false} className={cn(words, "font-semibold text-paper underline-offset-4 hover:underline")}>
+        <Link href={row.href} prefetch={false} className={cn(words, "font-semibold text-ink underline-offset-4 hover:underline")}>
           {row.title}
         </Link>
-        <p className={cn(words, "mt-1 text-paper/70")}>{row.text}</p>
+        <p className={cn(words, "mt-1 text-quiet")}>{row.text}</p>
       </>
     );
   }

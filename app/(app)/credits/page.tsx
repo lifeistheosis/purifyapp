@@ -10,7 +10,7 @@ export const metadata = {
 };
 
 const SECTION = "px-5 md:px-8 py-16 md:py-24";
-const LINK = "hit-44 underline underline-offset-2 decoration-paper/30 hover:text-paper hover:decoration-paper";
+const LINK = "hit-44 underline underline-offset-2 decoration-quiet hover:text-ink hover:decoration-ink";
 
 /**
  * Photo credits (1.9, the owner's yes to his page's 99: "CC BY and CC BY-SA
@@ -30,31 +30,31 @@ export default function CreditsPage() {
   return (
     <>
       <MobileTopBar titleKey="credits.title" back />
-      <section className={`${SECTION} bg-night`}>
+      <section className={`${SECTION} bg-page`}>
         <article className="mx-auto w-full max-w-[760px]">
-          <h1 className="text-display-sm leading-[1.05] text-paper md:text-display">
+          <h1 className="text-display-sm leading-[1.05] text-ink md:text-display">
             <T k="credits.title" />
           </h1>
-          <p className="mt-6 font-serif text-body leading-[1.7] text-paper/75">
+          <p className="mt-6 font-serif text-body leading-[1.7] text-quiet">
             <T k="credits.intro" />
           </p>
           {credits.length === 0 ? (
-            <p className="mt-10 font-sans text-ui text-paper/70">
+            <p className="mt-10 font-sans text-ui text-quiet">
               <T k="credits.none" />
             </p>
           ) : (
             <ul className="mt-10 space-y-8">
               {credits.map((c) => (
                 <li key={c.file} data-credit={c.file}>
-                  <p lang="en" dir="ltr" className="font-serif text-body leading-[1.6] text-paper">
+                  <p lang="en" dir="ltr" className="font-serif text-body leading-[1.6] text-ink">
                     {c.work}
                   </p>
-                  <p className="mt-1.5 font-sans text-ui text-paper/80">
+                  <p className="mt-1.5 font-sans text-ui text-ink">
                     {/* A photograph of an old work names its photographer; an icon its painter
                         (St Mark of Ephesus, 2026-11-11), whose own licence it is under. */}
                     <T k={c.kind === "icon" ? "credits.iconBy" : "credits.by"} replacements={{ name: isolatedName(c.photographer) }} />
                   </p>
-                  <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 font-sans text-detail text-paper/70">
+                  <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 font-sans text-detail text-quiet">
                     <a href={CC_LICENCES[c.licence]} target="_blank" rel="noopener noreferrer license" className={LINK}>
                       {c.licence}
                     </a>

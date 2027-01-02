@@ -8,7 +8,7 @@ import { T } from "@/components/i18n/T";
 export function VerifiedBuyerBadge({ bought }: { bought?: string | null }) {
   return (
     <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
-      <span className="inline-flex items-center gap-1 rounded-pill border border-emerald-400/30 bg-emerald-400/[0.08] px-2 py-0.5 font-sans text-caption font-semibold text-emerald-300">
+      <span className="inline-flex items-center gap-1 rounded-pill border border-green bg-fill px-2 py-0.5 font-sans text-caption font-semibold text-green">
         <svg
           aria-hidden
           viewBox="0 0 16 16"
@@ -24,7 +24,7 @@ export function VerifiedBuyerBadge({ bought }: { bought?: string | null }) {
         <T k="shop.verifiedBuyer" />
       </span>
       {bought ? (
-        <span className="font-sans text-caption text-paper/50">
+        <span className="font-sans text-caption text-quiet">
           <T k="shop.bought" /> {bought}
         </span>
       ) : null}

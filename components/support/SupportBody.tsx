@@ -26,7 +26,7 @@ import { T } from "@/components/i18n/T";
  */
 
 const SECTION = "px-5 md:px-8 py-16 md:py-24";
-const LABEL = "font-sans text-caption font-semibold text-paper/55";
+const LABEL = "font-sans text-caption font-semibold text-quiet";
 
 /** Where it goes, in its order: the shop's pieces, the Church, the app. */
 const GOES = [
@@ -43,15 +43,15 @@ const WAYS = [
 
 export function SupportBody() {
   return (
-    <section className={`${SECTION} bg-night`}>
+    <section className={`${SECTION} bg-page`}>
       <article className="mx-auto w-full max-w-[760px]">
-        <p className="mb-4 font-sans text-detail font-semibold text-paper/55">
+        <p className="mb-4 font-sans text-detail font-semibold text-quiet">
           <T k="nav.supportPurify" />
         </p>
-        <h1 id="support-title" className="text-display-sm leading-[1.05] text-paper md:text-display">
+        <h1 id="support-title" className="text-display-sm leading-[1.05] text-ink md:text-display">
           <T k="support.title" />
         </h1>
-        <p className="mt-6 font-serif text-body leading-[1.7] text-paper/85">
+        <p className="mt-6 font-serif text-body leading-[1.7] text-ink">
           <T k="support.lead" />
         </p>
 
@@ -63,10 +63,10 @@ export function SupportBody() {
           <ul className="ui-group divide-y divide-line">
             {GOES.map((g) => (
               <li key={g.title} className="px-5 py-4">
-                <p className="font-sans text-ui font-semibold leading-tight text-paper">
+                <p className="font-sans text-ui font-semibold leading-tight text-ink">
                   <T k={g.title} />
                 </p>
-                <p className="mt-1.5 font-serif text-detail leading-[1.6] text-paper/75">
+                <p className="mt-1.5 font-serif text-detail leading-[1.6] text-quiet">
                   <T k={g.body} />
                 </p>
               </li>
@@ -86,13 +86,13 @@ export function SupportBody() {
                 href={w.href}
                 className="ui-card group block transition-colors"
               >
-                <p className="font-sans text-body font-semibold leading-tight text-paper">
+                <p className="font-sans text-body font-semibold leading-tight text-ink">
                   <T k={w.title} />
                 </p>
-                <p className="mt-2 font-serif text-detail leading-[1.6] text-paper/70">
+                <p className="mt-2 font-serif text-detail leading-[1.6] text-quiet">
                   <T k={w.body} />
                 </p>
-                <p className="mt-4 font-sans text-caption font-semibold text-paper/80 underline decoration-paper/30 underline-offset-4 transition-colors group-hover:text-paper">
+                <p className="mt-4 font-sans text-caption font-semibold text-ink underline decoration-quiet underline-offset-4 transition-colors group-hover:text-ink">
                   <T k={w.cta} />
                 </p>
               </Link>
@@ -105,7 +105,7 @@ export function SupportBody() {
           <h2 id="support-free" className={`${LABEL} mb-3`}>
             <T k="support.coreStaysFree" />
           </h2>
-          <p className="font-serif text-body leading-[1.7] text-paper/85">
+          <p className="font-serif text-body leading-[1.7] text-ink">
             <T k="support.coreFree" />
           </p>
         </section>
@@ -115,9 +115,9 @@ export function SupportBody() {
           <h2 id="support-write" className={`${LABEL} mb-3`}>
             <T k="ambassador.contact" />
           </h2>
-          <p className="font-serif text-body leading-[1.7] text-paper/85">
+          <p className="font-serif text-body leading-[1.7] text-ink">
             <T k="ui.questionsCorrectionsOrAText" />{" "}
-            <Link href="/faq" className="underline decoration-paper/30 underline-offset-4 hover:text-paper">
+            <Link href="/faq" className="underline decoration-quiet underline-offset-4 hover:text-ink">
               <T k="footer.faq" />
             </Link>
             <T k="ui.anythingElseReachesUsThrough" />
@@ -125,10 +125,10 @@ export function SupportBody() {
         </section>
 
         {/* Closing */}
-        <p className="mt-14 text-center font-serif text-lede italic text-paper/70">
+        <p className="mt-14 text-center font-serif text-lede italic text-quiet">
           <T k="support.gladYouAreHere" />
         </p>
-        <p className="mt-2 text-center font-sans text-caption text-paper/55">
+        <p className="mt-2 text-center font-sans text-caption text-quiet">
           <T k="whatsnew.fromTheTeam" />
         </p>
       </article>
