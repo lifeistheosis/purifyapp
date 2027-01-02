@@ -10,7 +10,8 @@
 // made by name is the daily rule's (docs/brand/art/PICKED.md).
 //
 // Discover's doors wear theirs for every reader since 2.1 (his word, 2026-12-24:
-// "can you make this design the standard?"; components/discover/DoorTiles.tsx).
+// "can you make this design the standard?"; components/discover/DoorWall.tsx,
+// and on a computer DoorTiles.tsx).
 // The Plus pages show theirs, the library, for every reader since 2.1 too (his yes
 // of 2026-12-27; components/billing/KeptPaywall.tsx, components/premium/PlanScreen.tsx).
 // ART_LIVE is the rest of the set, dark: onboarding's answer cards, until his

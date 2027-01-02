@@ -24,7 +24,7 @@ export const metadata = {
 /*
  * Redone 2026-09-26 at the owner's request, in the front page's language
  * (Lora Bold headings, DM Sans for what is read, a small eyebrow over the
- * heading). From 2.0 the library itself is the phone's: its doors, each with
+ * heading). From 2.0 the library itself is the phone's doors, each with
  * its picture, side by side (components/discover/DoorTiles.tsx), where the
  * computer had a row of pills and graphite cards with icons (his word,
  * 2026-11-28, on "the https://purifyapp.net/discover design is outdated").
@@ -87,7 +87,7 @@ export default async function DiscoverPage() {
                   of 2026-11-28; components/discover/DoorTiles.tsx), where a row of
                   pills and cards with icons and no pictures stood. */}
               <nav aria-label={t(m, "discover.eyebrow")} className="mt-12 md:mt-14">
-                <DoorTiles wide doors={discoverTiles()} />
+                <DoorTiles doors={discoverTiles()} />
               </nav>
 
               {/* Featured today: one topic and one council, rotating daily.

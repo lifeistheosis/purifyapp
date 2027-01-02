@@ -1,4 +1,5 @@
-// Discover's doors as tiles, on a phone and on a computer alike (components/discover/DoorTiles.tsx).
+// Discover's doors on a computer, as tiles (components/discover/DoorTiles.tsx), and what they share with the phone's
+// wall (components/discover/DoorWall.tsx; ./doorWall.test.ts): the doors, their pictures, names, lines and marks.
 // His word, 2026-12-24, on the design Testers mode showed him: "can you make this design the standard?
 // just remove the text for orthodox christians since they already know it". Before it (2.0), on the
 // computer's page: "the https://purifyapp.net/discover design is outdated", so the computer draws the
@@ -30,24 +31,26 @@ const DOORS = [
   { href: "/community", title: "Community", line: "Talk about the faith.", art: ART.chat, badge: createElement("i", { "data-unread": "" }) },
 ];
 
-async function tiles(wide = false, level: Level | null = null, background: Background | null = null): Promise<string> {
+/** The doors as the computer draws them, or as a phone does. */
+async function tiles(phone = false, level: Level | null = null, background: Background | null = null): Promise<string> {
   Object.assign(said, { level, background });
   const { DoorTiles } = await import("@/components/discover/DoorTiles");
-  return renderToStaticMarkup(createElement(DoorTiles, { doors: DOORS, wide }));
+  const { DoorWall } = await import("@/components/discover/DoorWall");
+  return renderToStaticMarkup(createElement(phone ? DoorWall : DoorTiles, { doors: DOORS }));
 }
 
 describe("Discover's doors", () => {
-  it("are one list and one tile, on a phone and on a computer", () => {
-    expect(code(PAGE)).toContain("<DoorTiles wide doors={discoverTiles()} />");
+  it("are one list, on a phone and on a computer", () => {
+    expect(code(PAGE)).toContain("<DoorTiles doors={discoverTiles()} />");
     expect(read("components", "mobile", "DiscoverMobile.tsx")).toMatch(/<DiscoverLibrary\s+tiles=\{discoverTiles\(\)\}/);
-    expect(read("components", "discover", "DiscoverLibrary.tsx")).toContain("<DoorTiles doors={tiles} />");
+    expect(read("components", "discover", "DiscoverLibrary.tsx")).toContain("<DoorWall doors={tiles} />");
   });
 
   it("each open their place, with its own picture, its name, and what is new or unread beside it", async () => {
-    for (const wide of [false, true]) {
-      const html = await tiles(wide);
-      expect(html).toContain(wide ? 'data-door-grid=""' : 'data-door-tiles=""');
-      expect(html).not.toContain(wide ? 'data-door-tiles=""' : 'data-door-grid=""');
+    for (const phone of [false, true]) {
+      const html = await tiles(phone);
+      expect(html).toContain(phone ? 'data-door-tiles=""' : 'data-door-grid=""');
+      expect(html).not.toContain(phone ? 'data-door-grid=""' : 'data-door-tiles=""');
       for (const door of DOORS) {
         expect(html, door.href).toContain(`data-door="${door.href}"`);
         expect(html, door.href).toContain(`href="${door.href}"`);
@@ -62,7 +65,11 @@ describe("Discover's doors", () => {
   });
 
   it("carry the app's line for everyone but a reader who has said they are Orthodox", async () => {
-    const lines = async (level: Level | null, background: Background | null) => ((await tiles(false, level, background)).match(/data-door-line=""/g) ?? []).length;
+    const lines = async (level: Level | null, background: Background | null) => {
+      const [computer, phone] = await Promise.all([tiles(false, level, background), tiles(true, level, background)].map(async (html) => ((await html).match(/data-door-line=""/g) ?? []).length));
+      expect(phone).toBe(computer);
+      return computer;
+    };
     // "since they already know it": baptized Orthodox, or Orthodox with nothing said after it.
     expect(await lines("practicing", "orthodox")).toBe(0);
     expect(await lines("practicing", "prefer-not")).toBe(0);
@@ -77,11 +84,11 @@ describe("Discover's doors", () => {
 
   it("keep their words inside the picture, the line under the name", async () => {
     // Note 66, his words: "put the text in the box and then make the box bigger rather than under".
-    for (const wide of [false, true]) {
-      const html = await tiles(wide);
+    for (const phone of [false, true]) {
+      const html = await tiles(phone);
       for (const door of DOORS) {
         const tile = html.slice(html.indexOf(`data-door="${door.href}"`)).split("</li>")[0];
-        expect(tile, door.href).toMatch(/data-tile-picture=""[\s\S]*class="tile-foot [\s\S]*data-tile-name=""[\s\S]*data-door-line=""[^>]*>[^<]+<\/span><\/span><\/span><\/a>$/);
+        expect(tile, door.href).toMatch(/data-tile-picture=""[\s\S]*class="(?:tile-foot |door-words")[\s\S]*data-tile-name=""[\s\S]*data-door-line=""[^>]*>[^<]+<\/span><\/span><\/span><\/a>$/);
       }
     }
   });
@@ -106,23 +113,14 @@ describe("Discover's doors", () => {
     expect(TILES).not.toMatch(/line-clamp|truncate|text-ellipsis/);
   });
 
-  it("stand one across on a phone, two on a tablet and three on a computer, and so does what holds their place", async () => {
-    // Of the three ways drawn for him, 2026-12-27: "b for discovers design".
-    const grid = "grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3";
-    expect(await tiles()).toContain(`data-door-tiles="" class="${grid}"`);
-    expect(await tiles(true)).toContain(`data-door-grid="" class="${grid}"`);
-    const outline = read("app", "(app)", "discover", "loading.tsx");
-    expect(outline).toContain(`className="${grid}"`);
-    for (const shape of ["aspect-[11/5]", "md:aspect-[16/9]", "rounded-[22px]"]) {
-      expect(TILES).toContain(shape);
-      expect(outline).toContain(shape);
-    }
+  it("stand two across on the computer, and three from 1024", async () => {
+    expect(await tiles()).toContain('data-door-grid="" class="grid grid-cols-2 gap-5 lg:grid-cols-3"');
   });
 
   it("melt into the look's own card, their words in the look's own ink", () => {
     // Until January 1, 2027 a door was Dark's own in every look (dark-island), a black box on pink paper.
     expect(TILES).not.toContain("dark-island");
-    expect(TILES).toContain('className="tile relative block aspect-[11/5]');
+    expect(TILES).toContain('className="tile relative block aspect-[16/9]');
     expect(TILES).not.toMatch(/#[0-9a-fA-F]{3,8}\b|text-white|text-black/);
   });
 

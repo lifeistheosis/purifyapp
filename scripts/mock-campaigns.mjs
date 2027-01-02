@@ -962,7 +962,7 @@ await pictureShot("24-pictures-team", "the team's queue: pictures to look at", "
 // 2026-11-10). A SAMPLE reader, no one real.
 await shot("25-profile", "a reader's profile: no request for prayers, and no I prayed", `/community/#@${SAMPLE_READER.handle}`, "[data-profile-card]", {
   prepare: async (page) => {
-    await page.waitForFunction((h) => document.querySelector("[data-profile-card]")?.innerText.includes(`@${h}`) && !!document.querySelector("[data-profile-card] [data-profile-doors]"), SAMPLE_READER.handle, { timeout: 25000 });
+    await page.waitForFunction((h) => document.querySelector("[data-profile-card]")?.innerText.includes(`@${h}`) && !!document.querySelector("[data-profile-card] .pf-body") && !document.querySelector("[data-profile-card] [aria-busy]"), SAMPLE_READER.handle, { timeout: 25000 });
     // The top fades in, and the verse's words arrive after the card.
     await settle(page, 1600);
   },
@@ -1207,9 +1207,9 @@ await shot("43-change-words-read", "a campaign a moderator has read in the meant
 await shot("42-profile-campaigns", "a reader's profile: the Campaigns door, and what stands behind it", `/community/#@${SAMPLE_READER.handle}`, "[data-profile-card]", {
   profileCampaigns: [CAMPAIGNS[MARIA], CAMPAIGNS[NICHOLAS]],
   prepare: async (page) => {
-    await page.waitForSelector("[data-profile-card] #profile-tab-campaigns", { timeout: 25000 });
+    await page.waitForSelector("[data-profile-card] #profile-campaigns", { timeout: 25000 });
     await settle(page, 1600);
-    await page.locator("#profile-tab-campaigns").click();
+    await page.locator("#profile-campaigns").scrollIntoViewIfNeeded();
     await page.waitForSelector("[data-profile-campaigns] [data-campaign-row]", { timeout: 8000 });
     await settle(page, 500);
   },
@@ -1754,18 +1754,18 @@ if (WALK) {
     expectThat((await place.count()) === 1 && plain(await place.innerText()) === "Place: Novi Sad, Serbia", `the moderators' list says "${(await place.count()) ? plain(await place.innerText()) : "nothing"}"`);
   });
 
-  // The Campaigns door on a profile (1.9; the notes, section 35).
-  await walk("a profile: the Campaigns door is drawn where that reader has a campaign to show, and behind it are rows that open the campaign's page", `/community/#@${SAMPLE_READER.handle}`, async (page) => {
-    const door = page.locator("[data-profile-card] #profile-tab-campaigns");
-    await door.waitFor({ timeout: 25000 });
+  // A reader's campaigns on their profile (1.9; the notes, section 35), a part of its one page since N41.
+  await walk("a profile: where that reader has a campaign to show, its campaigns stand as rows that open the campaign's page", `/community/#@${SAMPLE_READER.handle}`, async (page) => {
+    const head = page.locator("[data-profile-card] #profile-campaigns");
+    await head.waitFor({ timeout: 25000 });
     await settle(page, 1600);
-    expectThat((await door.innerText()).trim() === "Campaigns", `the door reads "${await door.innerText()}"`);
+    expectThat((await head.innerText()).trim() === "Campaigns", `the part is headed "${await head.innerText()}"`);
     const by = asked.filter((a) => a.startsWith("/api/campaigns/by"));
     expectThat(by.length === 1 && by[0] === `/api/campaigns/by?handle=${SAMPLE_READER.handle}`, `the profile's campaigns were asked for as ${JSON.stringify(by)}`);
-    await door.click();
+    await head.scrollIntoViewIfNeeded();
     const rows = page.locator("[data-profile-campaigns] [data-campaign-row]");
     await rows.first().waitFor({ timeout: 8000 });
-    expectThat((await rows.allInnerTexts()).map((x) => x.split("\n")[0]).join("|") === "For Maria before her operation|Forty days for Nicholas", `behind the door: ${(await rows.allInnerTexts()).join(" | ")}`);
+    expectThat((await rows.allInnerTexts()).map((x) => x.split("\n")[0]).join("|") === "For Maria before her operation|Forty days for Nicholas", `under the heading: ${(await rows.allInnerTexts()).join(" | ")}`);
     // Never a count of anyone, here as on the board.
     expectThat(!/\d+\s+(?:pray|people|readers)/i.test(await page.locator("[data-profile-campaigns]").innerText()), "a count stands on a profile");
     await rows.first().click();
@@ -1774,11 +1774,11 @@ if (WALK) {
     expectThat((await page.locator("[data-profile-card]").count()) === 0, "the profile's card stayed over the campaign's page");
   }, { profileCampaigns: [CAMPAIGNS[MARIA], CAMPAIGNS[NICHOLAS]] });
 
-  await walk("a profile: with no campaign to show there is no Campaigns door", `/community/#@${SAMPLE_READER.handle}`, async (page) => {
-    await page.waitForFunction((h) => document.querySelector("[data-profile-card]")?.innerText.includes(`@${h}`) && !!document.querySelector("[data-profile-card] [data-profile-doors]"), SAMPLE_READER.handle, { timeout: 25000 });
+  await walk("a profile: with no campaign to show nothing says Campaigns", `/community/#@${SAMPLE_READER.handle}`, async (page) => {
+    await page.waitForFunction((h) => document.querySelector("[data-profile-card]")?.innerText.includes(`@${h}`) && !!document.querySelector("[data-profile-card] .pf-body") && !document.querySelector("[data-profile-card] [aria-busy]"), SAMPLE_READER.handle, { timeout: 25000 });
     await settle(page, 1600);
     expectThat(asked.some((a) => a.startsWith("/api/campaigns/by")), "the profile's campaigns were not asked for");
-    expectThat((await page.locator("#profile-tab-campaigns").count()) === 0, "a Campaigns door is drawn with nothing behind it");
+    expectThat((await page.locator("#profile-campaigns").count()) === 0, "the heading stands with nothing under it");
   });
 
   // The notices (1.9; the notes, section 34). The screen draws the line only where the server says it is this
@@ -2067,7 +2067,7 @@ if (WALK) {
   }, { closed: true, holdOpen: true });
 
   await walk("a profile: no request for prayers on it, no I prayed, and the old answer is asked of no one", `/community/#@${SAMPLE_READER.handle}`, async (page) => {
-    await page.waitForFunction((h) => document.querySelector("[data-profile-card]")?.innerText.includes(`@${h}`) && !!document.querySelector("[data-profile-card] [data-profile-doors]"), SAMPLE_READER.handle, { timeout: 25000 });
+    await page.waitForFunction((h) => document.querySelector("[data-profile-card]")?.innerText.includes(`@${h}`) && !!document.querySelector("[data-profile-card] .pf-body") && !document.querySelector("[data-profile-card] [aria-busy]"), SAMPLE_READER.handle, { timeout: 25000 });
     await settle(page, 1600);
     const said = await page.locator("[data-profile-card]").innerText();
     expectThat(said.includes(SAMPLE_READER.status) && said.includes(SAMPLE_READER.bio), `the profile is not drawn whole: ${said.slice(0, 120)}`);
@@ -2503,9 +2503,9 @@ if (WALK) {
     // back by the profile's address, as a link from anywhere else does.
     await go(page, "/prayers");
     await go(page, `/community/#@${SAMPLE_READER.handle}`);
-    await page.waitForFunction((h) => document.querySelector("[data-profile-card]")?.innerText.includes(`@${h}`) && !!document.querySelector("[data-profile-card] [data-profile-doors]"), SAMPLE_READER.handle, { timeout: 25000 });
+    await page.waitForFunction((h) => document.querySelector("[data-profile-card]")?.innerText.includes(`@${h}`) && !!document.querySelector("[data-profile-card] .pf-body") && !document.querySelector("[data-profile-card] [aria-busy]"), SAMPLE_READER.handle, { timeout: 25000 });
     await settle(page, 1600);
-    expectThat((await page.locator("#profile-tab-campaigns").count()) === 0, "a profile draws the Campaigns door for a reader campaigns are not open for");
+    expectThat((await page.locator("#profile-campaigns").count()) === 0, "a profile says Campaigns to a reader campaigns are not open for");
     expectThat(!calls.some((c) => c.path === "/api/campaigns/by"), "a profile's campaigns were asked for while campaigns are closed for this reader");
   }, { closed: true, profileCampaigns: [CAMPAIGNS[MARIA]] });
 

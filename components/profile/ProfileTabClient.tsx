@@ -30,8 +30,8 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
  * On a phone, and in the apps at any width, top to bottom, who the reader is
  * and nothing of the account:
  *
- *   1. Their card, as others see it, the whole of it the way into its editor
- *      (ReaderCard).
+ *   1. The head of their profile, as others see it, from edge to edge under
+ *      the bar, the whole of it the way into its editor (ReaderCard).
  *   2. The patron saint and the Church, two rows of one tray (KeepTray).
  *   3. The life kept: the days, the week's knots and the week's line, the
  *      same piece as on You (components/you/LifeKept.tsx).
@@ -80,7 +80,7 @@ export function ProfileTabClient() {
   // (AccountFrame).
   const outlines = (
     <div aria-busy="true" aria-label={t("ui.loadingYourProfile")} className="space-y-4">
-      <CardOutline />
+      <CardOutline whole={!wide} />
       <TrayOutline />
     </div>
   );
@@ -98,7 +98,7 @@ export function ProfileTabClient() {
             outlines
           ) : (
             <>
-              <ReaderCard />
+              <ReaderCard whole />
               <KeepTray />
             </>
           )}

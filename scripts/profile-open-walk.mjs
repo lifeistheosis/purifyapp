@@ -174,37 +174,41 @@ function recorder({ windowMs, menuLabel, followsYouLabel, keepPost }) {
       f.scrim = scrim ? Number(getComputedStyle(scrim).opacity) : null;
       const name = cardEl.querySelector("#profile-name");
       const face = name?.parentElement ?? null;
+      const actionsEl = cardEl.querySelector(".pf-acts");
       const parts = {};
       const add = (key, el) => {
         if (!el) return;
         const r = rel(el, c);
         if (r && r.w > 0 && r.h > 0) parts[key] = { ...r, s: strength(el, cardEl) };
       };
-      // The face's rows by what they are, not where they stand (a row arriving shifts the others' places).
-      // The status by its mark (ProfileCard.tsx, data-profile-status: the line, its opening row
-      // or its held place), or on the main web, which has no mark, by its italic.
-      const menuEl = face?.querySelector(`button[aria-haspopup="menu"][aria-label="${menuLabel}"]`) ?? null;
-      const isStatus = (el) => el.hasAttribute("data-profile-status") || el.classList.contains("italic");
+      // The head (ProfileHead.tsx): the face in its round and Follow beside it, then the words' rows by what they are, not
+      // where they stand (a row arriving shifts the others' places). The status by its mark (data-profile-status: the
+      // line, its opening row or its held place).
+      const menuEl = actionsEl?.querySelector(`button[aria-haspopup="menu"][aria-label="${menuLabel}"]`) ?? null;
+      const isStatus = (el) => el.hasAttribute("data-profile-status") || el.querySelector("[data-profile-status]") !== null;
+      add("band", cardEl.querySelector(".pf-band"));
+      add("picture", cardEl.querySelector(".pf-disc"));
+      add("actions", actionsEl);
       if (face)
         [...face.children].forEach((el, i) => {
-          const key = i === 0 ? "picture" : el.id === "profile-name" ? "name" : menuEl && el.contains(menuEl) ? "actions" : isStatus(el) ? "status" : "handle";
+          const key = el.id === "profile-name" ? "name" : isStatus(el) ? "status" : "handle";
           // Two rows never share a name: the second is named by its place (a row
           // read as the @handle once made it look as if it moved 153px; Updates 66).
           add(parts[key] ? `${key}#${i}` : key, el);
         });
       // The @handle's own words, and "Follows you" beside them: the row's box
       // can stay put while what stands in it moves.
-      const handleRow = face ? [...face.children].find((el) => [...el.children].some((c) => c.textContent?.startsWith("@"))) ?? null : null;
+      const handleRow = face?.querySelector(".pf-handle") ?? null;
       add("at", handleRow ? [...handleRow.children].find((c) => c.textContent?.startsWith("@")) ?? null : null);
       add("followsYou", handleRow ? [...handleRow.querySelectorAll("*")].find((c) => c.children.length === 0 && c.textContent?.trim() === followsYouLabel) ?? null : null);
-      const actionsEl = menuEl?.closest("div") ?? null;
       add("follow", actionsEl?.querySelector("button[aria-pressed], a") ?? null);
       add("menu", menuEl);
       add("loading", cardEl.querySelector("[aria-busy]"));
-      add("doors", cardEl.querySelector("[data-profile-doors]"));
-      add("tabs", cardEl.querySelector("[role=tablist]"));
-      add("panel", cardEl.querySelector('[role=tabpanel]:not([aria-hidden="true"])'));
-      add("moment", face?.parentElement?.querySelector(":scope > .mt-4.flex.flex-wrap") ?? null);
+      // What stands under the head, where it is in the sheet's first screen.
+      const inView = (el) => (el && el.getBoundingClientRect().top < c.bottom ? el : null);
+      add("words", inView(cardEl.querySelector(".pf-body > .pf-fade")));
+      add("badges", inView(cardEl.querySelector('[aria-labelledby="profile-badges"]')));
+      add("posts", inView(cardEl.querySelector('[aria-labelledby="profile-posts"]')));
       f.parts = parts;
       f.imgs = [...cardEl.querySelectorAll("img")].map((im) => ({ ok: im.complete && im.naturalWidth > 0, s: strength(im, cardEl) }));
     }
@@ -413,12 +417,13 @@ if (CHECK) {
   for (const r of results) {
     if (r.firstCardAt === null) { failures.push(`${r.from}: the card never opened`); continue; }
     if (r.heightChanges > 0 && MOTION === "reduce") failures.push(`${r.from}: with motion reduced the card changed height in ${r.heightChanges} frames`);
-    // The card's height follows what arrives on the house curve (useDraggableSheet, smoothHeight): eased over frames, never in one.
+    // One height from its first frame since N47; on the live website, until it has the new sheet, the height is eased over frames.
+    if (!WEB && r.heightChanges > 0) failures.push(`${r.from}: the card changed height in ${r.heightChanges} frames (${r.heightAtRest}px, then ${r.heightFinal}px)`);
     if (MOTION !== "reduce" && Math.abs(r.heightFinal - r.heightAtRest) > 100 && r.heightChanges < 3) failures.push(`${r.from}: the card went from ${r.heightAtRest}px to ${r.heightFinal}px in ${r.heightChanges} frames`);
     // Nor one frame carrying most of it among eased ones (566, 776, 566px, then up: Updates 66, 71).
     if (MOTION !== "reduce") for (const j of r.jumps ?? []) failures.push(`${r.from}: the card's height moved ${j.step}px in one frame at ${j.at}ms, over half of its ${j.growth}px change`);
     for (const [k, p] of Object.entries(r.parts ?? {})) {
-      if (["loading", "panel", "doors", "tabs"].includes(k) && p.gone !== null) continue;
+      if (k === "loading" && p.gone !== null) continue;
       if (p.stepMax > MOVE && k !== "loading") failures.push(`${r.from}: ${k} moved ${p.stepMax}px in one frame at ${p.stepAt}ms`);
       if (p.firstAt > r.firstCardAt + 50 && p.firstStrength > 0.5 && MOTION !== "reduce") failures.push(`${r.from}: ${k} appeared at ${p.firstAt}ms at ${p.firstStrength} of its strength`);
     }

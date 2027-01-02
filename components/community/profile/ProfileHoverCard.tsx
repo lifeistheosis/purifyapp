@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-import { ProfileFace, ProfileTop, profileSurface, surfaceClass } from "@/components/community/profile/ProfileCard";
+import { ProfileHead, profileSurface, surfaceClass } from "@/components/community/profile/ProfileHead";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { cn } from "@/lib/cn";
 import { cachedProfile, loadProfile } from "@/lib/profile/cache";
@@ -93,22 +93,14 @@ export function ProfileHoverCard({
       aria-label={card.name}
       onPointerEnter={onKeep}
       onPointerLeave={onLeave}
-      className={cn(
-        "fixed z-[70] overflow-hidden rounded-2xl border shadow-float",
-        surfaceClass(surface),
-        surface.themed ? "border-white/10" : "border-paper/15",
-      )}
+      data-lies=""
+      className={cn("fixed z-[70] overflow-hidden rounded-[22px] shadow-float", surfaceClass(surface))}
       style={{ ...place, width: WIDTH, ...surface.style }}
     >
-      <div className="relative px-4 pb-4 pt-7">
-        <ProfileTop cosmetics={card.cosmetics} height={150} />
-        <ProfileFace profile={card} nameAs="p" compact celebrating={Boolean(shown?.nameDay)} />
-        {shown?.bio ? <p className="relative mt-2 line-clamp-2 text-center font-sans text-detail text-paper/75">{shown.bio}</p> : null}
-        <button
-          type="button"
-          onClick={() => onOpen(target.handle, target.seed)}
-          className="ui-quiet relative mt-3 w-full"
-        >
+      <ProfileHead profile={card} size="small" nameAs="p" still celebrating={Boolean(shown?.nameDay)} />
+      <div className="px-4 pb-4">
+        {shown?.bio ? <p dir="auto" className="ui-line mt-2 line-clamp-2 text-start">{shown.bio}</p> : null}
+        <button type="button" onClick={() => onOpen(target.handle, target.seed)} className="ui-quiet mt-4 w-full">
           {t("profile.openProfile")}
         </button>
       </div>

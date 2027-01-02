@@ -386,7 +386,7 @@ describe("Ways to pray (note 72, r3-26 A: the icon tiles; 2.1, round 12, 5)", ()
     expect(tiles).toContain('lit && "tile-lit"');
     // Cut to the tile's corners itself, and said to stand on the picture: it is pictured apart from the
     // picture while that travels to its page and back (1.9, lib/ui/routeMotion.ts, data-carry-over).
-    expect(tiles).toContain('<span aria-hidden data-carry-over="" className={cn("tile-shade absolute inset-0 rounded-[inherit]", crop?.deepShade && "tile-shade-deep")} />');
+    expect(tiles).toContain('<span aria-hidden data-carry-over="" className={cn("tile-shade absolute inset-0 rounded-[inherit] pointer-events-none", crop?.deepShade && "tile-shade-deep")} />');
     // The picture arrives whole, over the tile's own ground.
     expect(tiles).toMatch(/<ArrivingImage\s+src=\{picture\}/);
   });

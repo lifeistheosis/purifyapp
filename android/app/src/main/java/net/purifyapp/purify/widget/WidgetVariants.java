@@ -33,7 +33,7 @@ public final class WidgetVariants {
     static String english(String family, String variant) {
         switch (family + "." + variant) {
             case "verse.minimal": return "Minimal";
-            case "verse.mosaic": return "On Mosaic art";
+            case "verse.mosaic": return "With a picture";
             case "today.day": return "Saint and fast";
             case "today.week": return "The week";
             case "today.rotating": return "Rotating";

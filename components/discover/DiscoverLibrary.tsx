@@ -7,15 +7,16 @@ import { Grip } from "@/components/ui/icons/Grip";
 import { movePage } from "@/lib/ui/inPageMove";
 
 import { DoorOrder, type Door } from "./DoorOrder";
-import { DoorTiles, type TileDoor } from "./DoorTiles";
+import type { TileDoor } from "./DoorTiles";
+import { DoorWall } from "./DoorWall";
 
 /**
- * Discover's library on a phone: the doors as tiles, and Arrange sections (2.1, round 12, item 2).
+ * Discover's library on a phone: the wall of doors (N26), and Arrange sections.
  *
- * Arrange sections turns the tiles into a list of bands (./DoorOrder.tsx), the way the owner asked for in
+ * Arrange sections turns the wall into a list of bands (./DoorOrder.tsx), the way the owner asked for in
  * 1.9 ("hold down each section ... and they can move each section"): a section is held and moved
- * there, or moved with the arrows of its sheet, and Done turns the list back into the tiles, in the
- * order the reader left. The change moves in the house's motion (lib/ui/inPageMove.ts, movePage) and
+ * there, or moved with the arrows of its sheet, and Done turns the list back into the wall, in the
+ * order the reader left: the first is the great picture, and the last the smallest. The change moves in the house's motion (lib/ui/inPageMove.ts, movePage) and
  * opens at the top, where Done and the first sections stand.
  */
 export function DiscoverLibrary({ tiles, doors }: { tiles: TileDoor[]; doors: Door[] }) {
@@ -47,7 +48,7 @@ export function DiscoverLibrary({ tiles, doors }: { tiles: TileDoor[]; doors: Do
 
   return (
     <div>
-      <DoorTiles doors={tiles} />
+      <DoorWall doors={tiles} />
       <div className="mt-2 flex justify-center">
         <button
           type="button"

@@ -193,16 +193,6 @@ describe("Found by checkMock on the round 1 export (Updates 29)", () => {
     expect(css).not.toMatch(/html[^{]*\[data-[^{]*(?:\.remember-head|\.ui-card|\.ui-group)[^{]*\.text-paper\\\//);
   });
 
-  // Found by the export walk (section 50, Updates 33): the profile kept a grid
-  // of its own while the other doors moved to the track, so its
-  // doors stood as three bare names and nothing marked the one open.
-  it("puts the profile's doors on the one choice with the other doors, so the open one is lit", () => {
-    const doors = read("components/community/profile/ProfileDoors.tsx");
-    expect(doors).toContain('data-profile-doors className="ui-choice mx-auto max-w-[420px]"');
-    expect(doors).not.toMatch(/grid-cols-[234]/);
-    expect(doors).toContain("aria-selected={door === open}");
-  });
-
   // Found at a tablet's widths on the study reader the round touched: the part
   // heading's shares were measured on a phone (Updates 33).
   it("draws the study's part heading a step stronger from md, where it stands nearer the light", () => {

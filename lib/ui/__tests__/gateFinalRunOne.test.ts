@@ -5,8 +5,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { ProfileFace, profileSurface, surfaceClass } from "@/components/community/profile/ProfileCard";
-import { DECORATIONS, SEASONAL_DECORATIONS, type Cosmetics } from "@/lib/profile/cosmetics";
+import { ProfileHead } from "@/components/community/profile/ProfileHead";
+import { DECORATIONS, EFFECTS, SEASONAL_DECORATIONS, SEASONAL_EFFECTS, type Cosmetics } from "@/lib/profile/cosmetics";
 import { word } from "@/lib/looks/__tests__/asWorn";
 
 /**
@@ -76,51 +76,41 @@ describe("the florilegium's tiles", () => {
 
 const NONE: Cosmetics = { bannerColor: null, bannerUrl: null, themePrimary: null, themeAccent: null, decoration: null, effect: null, nameColor: null, bannerMotion: null };
 
-describe("a profile's face over its effect's drifting specks", () => {
-  /** The class lists of the face's @handle line and its status line. */
-  function lines(effect: string | null): { handle: string; status: string } {
-    const html = renderToStaticMarkup(
-      createElement(ProfileFace, {
+describe("a profile's words and its effect", () => {
+  const head = (effect: string | null) =>
+    renderToStaticMarkup(
+      createElement(ProfileHead, {
         profile: { name: "Herman", handle: "herman", avatar: null, status: "Keeping the Nativity Fast", cosmetics: { ...NONE, themePrimary: "#232327", themeAccent: "#0d0d10", effect } },
         nameAs: "p",
       }),
     );
-    const classOf = (marker: string) => {
-      const at = html.indexOf(marker);
-      const open = html.lastIndexOf("<p ", at);
-      return /class="([^"]*)"/.exec(html.slice(open, html.indexOf(">", open) + 1))?.[1] ?? "";
-    };
-    return { handle: classOf("@herman"), status: classOf("Keeping the Nativity Fast") };
-  }
 
-  it("stands the @handle and the status in the house's soft edge wherever a speck can drift under them", () => {
-    for (const effect of ["gold-dust", "snowfall", "theophany-drops", "paschal-embers", "incense", "candlelight"]) {
-      const { handle, status } = lines(effect);
-      expect(handle.split(" "), `${effect}: the @handle`).toContain("words-halo");
-      expect(status.split(" "), `${effect}: the status`).toContain("words-halo");
+  // A gold speck held under "@purify" read 3.07:1 (the walk's measure on the old card, whose specks crossed the words).
+  it("never meet: an effect is whole on the band, and the name, the handle and the status stand under it", () => {
+    for (const effect of [...EFFECTS, ...SEASONAL_EFFECTS]) {
+      const html = head(effect);
+      const words = html.indexOf('<div class="pf-words">');
+      expect(html.indexOf("data-effect="), effect).toBeGreaterThan(0);
+      expect(html.lastIndexOf("pf-scene"), effect).toBeLessThan(html.indexOf('<div class="pf-row">'));
+      for (const w of ["Herman", "@herman", "Keeping the Nativity Fast"]) expect(html.indexOf(w, words), `${effect}: ${w}`).toBeGreaterThan(words);
     }
-    // A card without an effect draws them as before.
-    expect(lines(null).handle.split(" ")).not.toContain("words-halo");
-    expect(lines(null).status.split(" ")).not.toContain("words-halo");
-    // What the walk measured on the Purify sheet with a gold speck held under "@purify" (the
-    // line at 80 of a themed card's white): 3.07:1 on the speck as it was; with the soft edge,
-    // the ground under its letters is the card's own.
-    const white: Rgb = [255, 255, 255];
-    expect(onGround(white, 0.8, [142, 129, 100])).toBeLessThan(4.5);
-    expect(onGround(white, 0.8, [37, 34, 31])).toBeGreaterThanOrEqual(4.5);
+    expect(head(null)).not.toContain("pf-scene");
+    // The band keeps what moves on it to itself.
+    expect(/\.pf-band \{([^}]*)\}/.exec(fs.readFileSync(path.join(process.cwd(), "components/community/profile/profile.css"), "utf8"))?.[1]).toContain("overflow: hidden;");
   });
 });
 
 describe("a profile card with a frame", () => {
-  it("is a dark island, from the seed the sheet opens on to the profile it loads", () => {
-    // Every frame the catalog draws: each has white in it (a flame, a glint, a dove, lilies, stars) or gold for a dark card.
+  it("stands its face on a dark round whatever the look, from the seed the sheet opens on to the profile it loads", () => {
+    const disc = (decoration: string | null) => /<span class="pf-disc"[^>]*>/.exec(renderToStaticMarkup(createElement(ProfileHead, { profile: { name: "Herman", handle: "herman", avatar: null, status: null, cosmetics: { ...NONE, decoration } } })))?.[0] ?? "";
+    // Every frame the catalog draws: each has white in it (a flame, a glint, a dove, lilies, stars) or gold for a dark ground.
     for (const decoration of [...DECORATIONS, ...SEASONAL_DECORATIONS]) {
-      expect(profileSurface({ ...NONE, decoration }).island, decoration).toBe(true);
-      expect(surfaceClass(profileSurface({ ...NONE, decoration })), decoration).toBe("dark-island bg-night-soft");
+      expect(disc(decoration), decoration).toContain('data-framed=""');
+      // With no banner it is the look's own shade, which is dark on every one (app/looks.css).
+      expect(disc(decoration), decoration).toContain("--deep:var(--shade)");
     }
     // An id the catalog does not draw makes nothing dark; nor does a card with nothing on it.
-    expect(profileSurface({ ...NONE, decoration: "neon" }).island).toBe(false);
-    expect(profileSurface(NONE).island).toBe(false);
+    for (const none of ["neon", null]) expect(disc(none)).not.toContain("data-framed");
     // The seed from the feed carries the frame and the flat colours (and not the banner's picture), so the card is dark from its first frame.
     expect(code("components/community/profile/ProfileViewer.tsx")).toContain("cosmetics: { ...NO_COSMETICS, ...seed.colors, decoration: seed.decoration ?? null, nameColor: seed.nameColor ?? null }");
   });

@@ -233,7 +233,7 @@ function Tile({
           className={cn("absolute inset-0 h-full w-full object-cover", !cover && !whole && "max-md:pb-[calc(48px*var(--letters,1))] max-md:[&_.cross-plate-mark]:size-6")}
           style={{ objectPosition: cover?.focus }}
         />
-        <span aria-hidden className="you-tile-shade absolute inset-0" />
+        <span aria-hidden className="you-tile-shade absolute inset-0 pointer-events-none" />
         <span className="absolute end-2 top-2 inline-flex h-6 min-w-7 items-center justify-center gap-1 rounded-[10px] bg-night/70 px-[7px] font-sans text-detail font-bold tabular-nums text-paper ring-1 ring-inset ring-paper/15">
           {count}
         </span>
