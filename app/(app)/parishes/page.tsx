@@ -1,3 +1,4 @@
+import { MobileTopBar } from "@/components/nav/MobileTopBar";
 import { ParishFinderList } from "@/components/parishes/ParishFinderList";
 
 export const metadata = {
@@ -8,9 +9,14 @@ export const metadata = {
 
 // Find a parish (1.6). Many readers are inquirers or catechumens with no
 // parish yet, so this sends them to the directories the jurisdictions publish.
-// Links out and nothing more: no map, no location, nothing loaded from the
-// sites it names. It reads no cookie and no session, so it prerenders as it
+// Links out and nothing more: no location is asked, its maps are the app's own
+// pictures, and nothing is loaded from the sites it names. It reads no cookie and no session, so it prerenders as it
 // stands for the website and for the apps' static export.
 export default function ParishesPage() {
-  return <ParishFinderList />;
+  return (
+    <>
+      <MobileTopBar titleKey="parishes.title" back backFallback="/discover" revealTitleOn="parish-title" />
+      <ParishFinderList />
+    </>
+  );
 }

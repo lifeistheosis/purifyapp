@@ -7,6 +7,7 @@ import { useEscape } from "@/lib/ui/escape";
 import { useKeepFocus } from "@/lib/ui/keepFocus";
 import { isNativeClient } from "@/lib/platform/native";
 import { lockBodyScroll, setOverlayOpen, unlockBodyScroll } from "@/lib/ui/overlay";
+import { longestWord } from "@/lib/onboarding/longestWord";
 import { Close } from "@/components/ui/icons/Close";
 import { useAndroidBack } from "@/lib/platform/useAndroidBack";
 import { useReducedMotion } from "@/lib/ui/motion";
@@ -250,7 +251,11 @@ export function Sheet({
             </div>
             {header ?? (
               <div className="flex items-start justify-between gap-3 ps-5 pe-2 pb-2">
-                <p className="ui-heading min-w-0 py-1.5">{title}</p>
+                {/* As the design draws it, and smaller only where one word is longer than the row: with the phone's larger letters
+                    "Benachrichtigungen" ran on under the close. 88px: the row's edges, its gap and the close. */}
+                <p className="ui-heading min-w-0 py-1.5" style={{ fontSize: `min(22px, (min(100vw, 440px) - ${titleExtra ? 148 : 88}px) / ${longestWord(title) || 1} / var(--letters, 1))` }}>
+                  {title}
+                </p>
                 {titleExtra ? <span className="me-auto shrink-0">{titleExtra}</span> : null}
                 <button
                   type="button"

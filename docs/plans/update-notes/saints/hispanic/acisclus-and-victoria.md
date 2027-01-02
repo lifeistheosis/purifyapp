@@ -1,6 +1,8 @@
 # Sts. Acisclus and Victoria of Córdoba, martyrs, died in the 3rd century or about 304
 
-Days: November 17 (the Russian list of the bishops of Spain and Portugal), November 18 (their Spanish list).
+Day in the app: **November 18.** It is Córdoba’s own day, in the calendar of 961 that bears Recemund’s name, and the oldest list of martyrs that has a day has it too: “Aciscli martyris. Hac die rosae ibidem colliguntur” (of Acisclus, martyr; on this day roses are gathered there). Both notes of the bishops of Spain and Portugal, the Russian and the Spanish, say that this day is the one to follow. That list bears the name of St. Jerome, who did not write it: https://archive.org/details/actasanctorumquo0065unse/page/n253 .
+
+November 17 stands in the late Passion, the old service books of Spain, the Roman Martyrology and the heading of the bishops’ Russian list. The page tells both.
 
 ## The Orthodox page
 
@@ -26,7 +28,7 @@ Days: November 17 (the Russian list of the bishops of Spain and Portugal), Novem
 
 1. St. Acisclus was a martyr of Córdoba, known far off by about 400 (Prudentius).
 2. His tomb was in a church there. In the middle of the 500s King Agila spoiled it with the blood of enemies and animals, to scorn the faith. He then lost the battle, his son and his treasure (Isidore).
-3. The oldest stones with his name are from about 630 on, and they name him alone (the Russian note of the bishops’ list).
+3. The oldest stones with his name are from about 630 on, and they name him alone (the Russian note of the bishops’ list). Victoria is named beside him in the book of hymns of León, copied in 1066 from an older one (the Bollandists, Acta Sanctorum, November II 2, page 607: https://archive.org/details/actasanctorumquo0065unse_h7c5 ).
 
 **Told in the Passion, which is late:**
 

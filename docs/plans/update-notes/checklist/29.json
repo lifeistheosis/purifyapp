@@ -1,0 +1,6 @@
+{
+  "shots": [
+    {"say":"Find a parish opens on the lands: yours large, the three others a tap away. Under them the same rows as before","open":"/parishes/"},
+    {"say":"A tap on a small land: it grows into the great one's place, and its directories come with it","open":"/parishes/","do":[["wait",600],["touch","^western europe"]],"film":[10,110,240,900],"slow":4,"old":null}
+  ]
+}

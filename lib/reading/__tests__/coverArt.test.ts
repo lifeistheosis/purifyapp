@@ -147,6 +147,7 @@ describe("the covers' pictures", () => {
       // Saints of Spain (N51). St Vincent's old icon is found and stands in Ven's own test build until somebody who knows icons has looked.
       "vincent-of-zaragoza/martyrdom-of-vincent": "his word: his icon waits in his own test build (docs/plans/update-notes/saints/icons.md)",
       "fructuosus-of-tarragona/acts-of-fructuosus": "search: no old icon of him with clear rights found yet",
+      "melania-the-elder/life-of-melania-the-elder": "search: no old icon of her with clear rights found yet",
     };
     const plate = buildRoom(false)
       .cards.filter((c) => !c.cover)
