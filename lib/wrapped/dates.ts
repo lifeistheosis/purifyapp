@@ -2,10 +2,12 @@
 
 import { TEST_BUILD } from "@/lib/build/testBuild";
 
-/** The year that is told: Purify's own first, from the day it opened (the day Ven decided; lib/invest/plan.ts has it too). */
+/** The year that is told: Purify's own first. */
 export const TOLD_YEAR = 2026;
-export const FIRST_DAY = "2026-05-19";
+export const NEW_YEAR = "2026-01-01";
 export const LAST_DAY = "2026-12-31";
+/** The day Purify opened (the day Ven decided; lib/invest/plan.ts has it too). A few accounts are older than that. */
+export const FIRST_DAY = "2026-05-19";
 
 /** The year in its name, and the one the opening lays in stone. 2026 until Ven says 2027. */
 export const NAME_YEAR = 2026;
@@ -17,4 +19,4 @@ export const OPENS = "2027-07-01";
 export const isOpen = (today: string): boolean => TEST_BUILD || today >= OPENS;
 
 /** A day that belongs to the year told. */
-export const isTold = (day: string): boolean => day >= FIRST_DAY && day <= LAST_DAY;
+export const isTold = (day: string): boolean => day >= NEW_YEAR && day <= LAST_DAY;

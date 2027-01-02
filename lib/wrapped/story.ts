@@ -83,6 +83,8 @@ export type Telling = { year: ReaderYear | null; who: Who; purify: InPurify; pic
 /** The first stone. It falls at once, and lies there until the year has been put together. */
 const stone = (say: Say): Beat => ({ picture: oneStone(), way: "fall", ms: 1500, hold: 1300, tick: "light", words: { head: say.t(`${W}open.stone`) } });
 export const waiting = (say: Say): Scene[] => [{ id: "open", beats: [{ ...stone(say), hold: Infinity }] }];
+/** It could not be put together: the stone lies there still, and says what it needs. */
+export const away = (say: Say): Scene[] => [{ id: "open", beats: [{ ...stone(say), hold: Infinity, words: { head: say.t(`${W}away.head`), line: say.t(`${W}away.line`) } }] }];
 
 export function storyOf({ year, who, purify, pictures }: Telling, say: Say): Scene[] {
   const { t, tn } = say;
@@ -172,7 +174,10 @@ export function storyOf({ year, who, purify, pictures }: Telling, say: Say): Sce
         else scene("run", beat(road(days), t(`${W}run.head`), { way: "walk", ms: flight(2400), line: tn(`${W}run.stones`, days, { day: say.day(from) }) }));
       },
       finished: () => {
-        if (told.finished.length) scene("finished", beat(scenery.scroll(), t(`${W}finished.head`), { line: told.finished.map((f) => (f.plan ? t(`plans.${f.plan}.name`) : f.title)).join(between) }));
+        const names = told.finished.map((f) => (f.plan ? t(`plans.${f.plan}.name`) : f.title));
+        // Four by name, and the rest as a number: the line stays one that is read at a glance.
+        const more = names.length > 5 ? names.splice(4).length : 0;
+        if (names.length) scene("finished", beat(scenery.scroll(), t(`${W}finished.head`), { line: [...names, ...(more ? [tn(`${W}finished.more`, more)] : [])].join(between) }));
       },
       kept: () => {
         const { verses, marks, notes, saints, verse } = told.kept;

@@ -65,7 +65,7 @@ export function PieceTile({
         >
           {children}
         </span>
-        {on ? <span aria-hidden className="absolute -inset-1 rounded-[19px] border-[1.5px] border-paper" /> : null}
+        {on ? <span aria-hidden className="absolute -inset-1 rounded-[19px] border-[1.5px] border-paper pointer-events-none" /> : null}
       </span>
       {/* A hand wider than its plate on either side, so "Theophany dove" is one line on a phone. */}
       <span data-piece-name="" className={cn("-mx-[5px] mt-2 self-stretch hyphens-auto break-words font-sans text-caption font-medium leading-[1.25]", on ? "text-paper" : "text-paper/80")}>{label}</span>

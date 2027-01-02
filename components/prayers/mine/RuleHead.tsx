@@ -57,7 +57,7 @@ export function RuleHead({
       <div
         data-rule-picture={part ?? undefined}
         data-carry-into={takes ? ruleCarry(takes) : undefined}
-        className="rule-head-picture under-topbar picture-melt relative -mx-5 overflow-hidden md:mx-0"
+        className="rule-head-picture under-topbar picture-melt relative -mx-5 overflow-hidden md:mx-0 pointer-events-none"
       >
         {part
           ? MY_RULE_PARTS.map((p) => {
@@ -84,7 +84,7 @@ export function RuleHead({
               );
             })
           : null}
-        <div aria-hidden className="rule-head-shade" />
+        <div aria-hidden className="rule-head-shade pointer-events-none" />
       </div>
 
       <div className="rule-head-words relative">
