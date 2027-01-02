@@ -56,7 +56,7 @@ const SIGN = {
   // components/theme/KeepsakeSync.tsx on their phone.
   marble2026: {
     tile: `var(--floor, ${file("marble-2026.svg")}) right bottom / auto 100% no-repeat`,
-    end: `var(--floor, ${file("marble-2026.svg")}) center bottom / min(100%, 640px) auto no-repeat`, h: "min(44.2vw, 283px)", gap: 0,
+    end: `var(--floor, ${file("marble-2026.svg")}) center bottom / min(100%, 640px) auto no-repeat`, h: "min(44vw, 283px)", gap: 0,
     mark: [`${file("marble-week.svg")} center / 84px 21px no-repeat`, "84px", "21px", "12px"],
   },
   mosaic: { ...foot("mosaic.svg", "center bottom / 150px auto", 39), mark: [`${file("mosaic-rule.svg")} center / 112px 10px no-repeat`, "112px", "10px", "20px"] },

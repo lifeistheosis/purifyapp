@@ -205,7 +205,7 @@ html[data-look="marble2026"],
  --sheet-on: var(--card); --sheet-edge: transparent; --shade: #0b0b0d; --scrim: rgb(0 0 0 / 0.4); --print: block; --file: hidden;
  --sign: var(--floor, url("/themes/marble-2026.svg")) right bottom / auto 100% no-repeat;
  --end: var(--floor, url("/themes/marble-2026.svg")) center bottom / min(100%, 640px) auto no-repeat;
- --end-h: min(44.2vw, 283px); --end-gap: 0px; --end-melt: none; --end-paper: transparent; --end-blend: normal;
+ --end-h: min(44vw, 283px); --end-gap: 0px; --end-melt: none; --end-paper: transparent; --end-blend: normal;
  --mark: url("/themes/marble-week.svg") center / 84px 21px no-repeat;
  --mark-w: 84px; --mark-h: 21px; --mark-gap: 12px; --mark-paper: transparent;
 }
