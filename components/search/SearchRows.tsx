@@ -432,7 +432,7 @@ export function TopBand({
         active && "ring-2 ring-paper/70",
       )}
     >
-      <span aria-hidden className="absolute inset-0 bg-night" />
+      <span aria-hidden className="absolute inset-0 bg-night pointer-events-none" />
       {picture ? (
         <span aria-hidden className="band-picture-tall absolute inset-0 bg-night-soft">
           <ArrivingImage
