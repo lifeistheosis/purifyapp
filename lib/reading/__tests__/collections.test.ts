@@ -21,6 +21,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { LOCALES } from "@/lib/i18n/locales";
+import { FEELING_COVERS } from "@/lib/reading/authorCovers";
 import { PASSAGES, passageHref, type FatherPassage } from "@/lib/reading/collections";
 import { collectionPage, markOf, placeOf } from "@/lib/reading/collectionView";
 import { ENTRIES, type WorkKey } from "@/lib/reading/entries";
@@ -197,6 +198,16 @@ describe("a collection's page", () => {
     expect(shown("envy", "For it is impossible for us to envy")).toMatchObject({ author: "St. Gregory the Great", place: "Book 5, on Job 3 to 5", mark: "§84" });
     expect(shown("hatred", "Thou shalt not hate thy brother")).toMatchObject({ kind: "scripture", book: "leviticus", reference: "19:17-18", translation: "brenton" });
     expect(shown("grief", "Jesus wept.")).toMatchObject({ kind: "scripture", book: "john", reference: "11:35", translation: "kjv", href: "/bible/john/11#v35" });
+  });
+});
+
+describe("a collection's picture", () => {
+  it("keeps the highest head in it whole where the leaf is wider than the picture (January 2027)", () => {
+    // Four wide by five tall. With large letters the picture's leaf stands over the other, six wide by five tall, and a third of
+    // the picture is cut from above and below: held by the face, it took the Angel's head off over the Three Youths. Here is
+    // where the top of each head stands, of 750.
+    const head = { fear: 0, love: 38, anger: 22 } as const;
+    for (const [slug, top] of Object.entries(head)) expect(((FEELING_COVERS[slug].focusY / 100) * (750 - 500)) | 0, slug).toBeLessThanOrEqual(top);
   });
 });
 

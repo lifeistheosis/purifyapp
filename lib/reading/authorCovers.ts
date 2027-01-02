@@ -465,7 +465,7 @@ export const FEELING_COVERS: Readonly<Record<string, StreamedArt>> = {
   love: art(
     "love",
     FULL,
-    33,
+    10,
     "File:Ritzos Andreas - St John the Theologian writing his Revelations on an open scroll - Google Art Project.jpg",
     "Public domain",
     {
@@ -480,7 +480,7 @@ export const FEELING_COVERS: Readonly<Record<string, StreamedArt>> = {
   anger: art(
     "anger",
     FULL,
-    37,
+    5,
     "File:Преподобный Моисей Мурин. Фрагмент новгородской иконы конца XV века.jpg",
     "Public domain",
     {
@@ -510,7 +510,7 @@ export const FEELING_COVERS: Readonly<Record<string, StreamedArt>> = {
   fear: art(
     "fear",
     FULL,
-    30,
+    0,
     "File:Shadrach, Meshach, and Abednego icon.jpg",
     "Public domain",
     {

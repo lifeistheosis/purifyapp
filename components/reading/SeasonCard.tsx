@@ -11,7 +11,7 @@ import { SEASON_PICTURES } from "@/lib/reading/seasonPictures";
 import type { Card, ThemePick } from "@/lib/reading/select";
 import { useArrivingImage } from "@/lib/ui/useArrivingImage";
 
-import { openListInPlace, readingTime } from "./CoverRow";
+import { SeeAll, readingTime } from "./CoverRow";
 import css from "./library.module.css";
 
 type SeasonCardProps = {
@@ -36,7 +36,6 @@ export function SeasonCard({ season, picks, cards, onTable }: SeasonCardProps) {
   const known = picks.filter((p) => cards.has(p.key));
   const shown = [...known.filter((p) => !onTable.has(p.key)), ...known.filter((p) => onTable.has(p.key))].slice(0, SHOWN);
   const name = t(themeKey(season));
-  const all = `?theme=${season}`;
   return (
     <section aria-labelledby="row-season" data-reading-row="season" className="mt-8 md:mt-10">
       <div className={cn("ui-group", css.season)}>
@@ -59,15 +58,7 @@ export function SeasonCard({ season, picks, cards, onTable }: SeasonCardProps) {
           <h2 id="row-season" className="ui-heading min-w-0">
             {name}
           </h2>
-          <Link
-            href={all}
-            prefetch={false}
-            onClick={(e) => openListInPlace(e, all)}
-            className="tap-press hit-44 inline-flex shrink-0 items-center gap-0.5 font-sans text-ui font-semibold text-quiet hover:text-ink"
-          >
-            {t("common.seeAll")}
-            <ChevronRight size={15} className="rtl:-scale-x-100" />
-          </Link>
+          <SeeAll href={`?theme=${season}`} />
         </div>
         <ul className={css.covered}>
           {shown.map((p) => {

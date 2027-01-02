@@ -8,6 +8,7 @@ import { windowStyle } from "@/lib/reading/coverWindow";
 import type { Card } from "@/lib/reading/select";
 
 import { useCoverPicture } from "./useCoverPicture";
+import { isWarm } from "./warmCovers";
 
 /**
  * A book's cover in the Library (N24): simply its picture, four wide by five tall as the icons are cut, so nothing of it
@@ -88,7 +89,7 @@ export function BookPicture({
             alt=""
             draggable={false}
             loading={priority || eager ? "eager" : "lazy"}
-            decoding={sync ? "sync" : "async"}
+            decoding={sync || isWarm(src) ? "sync" : "async"}
             fetchPriority={priority ? "high" : undefined}
             data-cover-picture={shown ? "shown" : "waiting"}
             className={cn(

@@ -69,6 +69,12 @@ export type MoveParts = {
   grows?: (Element | null | undefined)[];
   glides?: Element[];
   /**
+   * What each of `glides` has become, in their order, where the change draws it anew in another place (a book on a
+   * shelf, and the same book in the list that takes the shelf's place): asked once the change is in the page. It takes
+   * the part's name, so the one travels into the other; null where there is none, and the part goes softly where it stood.
+   */
+  lands?: () => (Element | null | undefined)[];
+  /**
    * "still": the rest of the page does not cross-fade; what changed there is shown at once, and the parts named
    * move in the fast duration (app/globals.css, REST_ATTR). For a change whose words are all in one part, with only
    * a mark changing elsewhere: a day chosen on the computer's month, whose ring moves at once while the day's panel
@@ -249,6 +255,19 @@ function wear(parts: MoveParts): void {
   }
 }
 
+/** The change is in the page: what the parts that went have become takes their names. */
+function land(parts: MoveParts): void {
+  const from = parts.glides ?? [];
+  parts.lands?.().forEach((el, i) => {
+    const part = from[i] as HTMLElement | undefined;
+    const name = part?.style.viewTransitionName;
+    // One that stands on keeps its own name: two of one name, and the browser drops the whole movement.
+    if (!el || !name || part.isConnected) return;
+    (el as HTMLElement).style.viewTransitionName = name;
+    worn.push(el as HTMLElement);
+  });
+}
+
 /**
  * The page's own bars: pictured apart from the page in every transition, so they stand still while
  * it changes (the tab bar by its own name, components/nav/MobileTabBar.tsx; the players at the foot,
@@ -306,7 +325,14 @@ function picture(update: () => unknown, parts: MoveParts, fallback: () => void):
   quietBarsUnderLayer();
   let transition: Transition;
   try {
-    transition = (document as MovingDocument).startViewTransition!(update);
+    transition = (document as MovingDocument).startViewTransition!(
+      parts.lands
+        ? async () => {
+            await update();
+            land(parts);
+          }
+        : update,
+    );
   } catch {
     undress();
     fallback();
