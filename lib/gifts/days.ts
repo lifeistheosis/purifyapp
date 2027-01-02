@@ -370,24 +370,33 @@ export function reckon({ gifts, words, covered = [], older = null }: Known, cloc
 /** A member's row, with what it says of the renewal. */
 export type HeldRow = HeldPlans & { auto_renew: boolean | null; billing_issue_at: string | null };
 
+/** The two days on it. */
+export type HeldDays = Pick<HeldRow, "plus_until" | "pro_until">;
+
 const day = (is: string | null | undefined) => (is ? Date.parse(is) : null);
-const later = (a: number | null, b: number | null) => a !== null && (b === null || a > b + MINUTE);
 
 /**
  * What is written on the row that stands there.
  *
  * `word`: the plan that a store's word at hand speaks of. It says that plan's day, an earlier one too. Of the other it
  * says nothing, so a day of Pro that something else gave them is never cut by a word about Plus. Without a word nothing
- * is taken at all: only a later day is written.
+ * is taken at all: only a later day is written. What the row says beside the days goes with the one of Plus: where that
+ * one stays, so does its name, or a gift's day beside a store's name would be taken for an older plan (olderPlan).
+ *
+ * `others`: the two days as others left them, where this same word has written on the row before. What it gave too much
+ * then, knowing less, it takes back.
  *
  * Plus given for good, or for life, stays as it is. Beside it only Pro has a day.
  */
-export function columnsFor(r: Reckoning, row: HeldRow, word: Tier | null, clock: number): Partial<GrantColumns> {
+export function columnsFor(r: Reckoning, row: HeldRow, word: Tier | null, clock: number, others: HeldDays = row): Partial<GrantColumns> {
   const good = forGood(row);
   const plusIs = day(row.plus_until);
   const proIs = day(row.pro_until);
-  const plus = !good && (word ? r.plusUntil !== null : later(r.plusUntil, plusIs));
-  const pro = word === "pro" ? r.proUntil !== null : later(r.proUntil, proIs);
+  const later = (is: number | null, was: number | null) => (is !== null && (was === null || is > was + MINUTE) ? is : was);
+  const plusTo = word ? r.plusUntil : later(r.plusUntil, day(others.plus_until));
+  const proTo = word === "pro" ? r.proUntil : later(r.proUntil, day(others.pro_until));
+  const plus = !good && plusTo !== null && (word !== null || plusTo !== plusIs);
+  const pro = proTo !== null && (word === "pro" || proTo !== proIs);
   if (!word && !plus && !pro) return {};
 
   const iso = (ms: number) => new Date(ms).toISOString();
@@ -398,15 +407,13 @@ export function columnsFor(r: Reckoning, row: HeldRow, word: Tier | null, clock:
     return r.source === "gift" || storeOfSource(r.source) ? r.source : row.plus_source;
   };
   const columns: Partial<GrantColumns> = {
-    ...(plus ? { plus_until: iso(r.plusUntil as number) } : {}),
-    ...(pro ? { pro_until: iso(r.proUntil as number) } : {}),
-    plus_source: name() ?? "legacy",
-    auto_renew: r.source === "comp" ? null : r.renews,
-    billing_issue_at: r.failedAt === null ? null : iso(r.failedAt),
+    ...(plus ? { plus_until: iso(plusTo) } : {}),
+    ...(pro ? { pro_until: iso(proTo) } : {}),
+    ...(word || plus || good ? { plus_source: name() ?? "legacy", auto_renew: r.source === "comp" ? null : r.renews, billing_issue_at: r.failedAt === null ? null : iso(r.failedAt) } : {}),
   };
   const same =
-    (!plus || plusIs === r.plusUntil) &&
-    (!pro || proIs === r.proUntil) &&
+    (!plus || plusIs === plusTo) &&
+    (!pro || proIs === proTo) &&
     columns.plus_source === row.plus_source &&
     columns.auto_renew === row.auto_renew &&
     day(columns.billing_issue_at) === day(row.billing_issue_at);
