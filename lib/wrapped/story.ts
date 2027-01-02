@@ -77,6 +77,8 @@ export type Beat = {
   day?: boolean;
   /** It is their film in its wall, and takes all the room there is (scenery.FILM_FRAME). */
   framed?: boolean;
+  /** Something is done under its words: they begin as high as under the film, and the picture stands so much higher. */
+  raised?: boolean;
   /** It is in the film, and says this there. What has none is not in it. */
   film?: Filmed;
   /** And not even then, unless they let the film tell their numbers: how many days they came, how often they prayed and what
@@ -355,6 +357,7 @@ export function storyOf({ year, away = false, who, purify, pictures, gift, filml
   const line = away ? "away" : `last.${who.returning ? "back" : (who.faith === "orthodox" && who.goes) || who.faith === "unsaid" ? "chrysostom" : who.faith === "other" ? "open" : "parish"}`;
   scene("last", {
     ...last,
+    raised: away,
     ms: flight(2600),
     sweep: true,
     tick: "medium",
@@ -377,6 +380,7 @@ export function storyOf({ year, away = false, who, purify, pictures, gift, filml
       ms: 3000,
       hold: 4000,
       day: true,
+      raised: true,
       tick: "medium",
       words: { head: whole(t("earn.yours", { name: t(`${W}look.name`) })), line: t(`${W}look.${own ? "yours" : "ours"}`) },
     });

@@ -23,8 +23,9 @@ export type Place = { scene: number; beat: number };
 
 /** Where on the stage the pictures' box stands, `k` times its size. */
 type Stands = { k: number; x: number; y: number };
-/** The room the stones have: the whole stage, the box on it, and the same box where the film's wall takes all there is. */
-export type Room = Stands & { stage: Stage; dpr: number; film: Stands };
+/** The room the stones have: the whole stage, the box on it, the box where the words under it begin higher, and where the
+ *  film's wall takes all there is. `rise`: how much higher words may begin under any picture, and none of it is covered. */
+export type Room = Stands & { stage: Stage; dpr: number; raised: Stands; film: Stands; rise: number };
 type Box = { left: number; top: number; width: number; height: number };
 
 function stands({ left, top, width, height }: Box, { x, y, w, h }: Rect): Stands {
@@ -33,10 +34,19 @@ function stands({ left, top, width, height }: Box, { x, y, w, h }: Rect): Stands
   return { k, x: left + (width - w * k) / 2 - x * k, y: top + (height - h * k) * 0.6 - y * k };
 }
 
-/** `lift`: how much higher the words begin under the film, where more is said and done than under any other picture. */
+/** `lift`: how much higher the words begin where something is done under them, as under the film. */
 export function roomOf(whole: { width: number; height: number }, { left, top, width, height }: Box, lift: number, dpr: number): Room {
-  const at = stands({ left, top, width, height }, { x: 0, y: 0, ...BOX });
-  return { ...at, stage: { w: whole.width, h: whole.height, cx: at.x + (BOX.w / 2) * at.k, cy: at.y + 205 * at.k }, dpr, film: stands({ left, top, width, height: height - lift }, FILM_FRAME) };
+  const box = { x: 0, y: 0, ...BOX };
+  const at = stands({ left, top, width, height }, box);
+  const higher = { left, top, width, height: height - lift };
+  return {
+    ...at,
+    stage: { w: whole.width, h: whole.height, cx: at.x + (BOX.w / 2) * at.k, cy: at.y + 205 * at.k },
+    dpr,
+    raised: stands(higher, box),
+    film: stands(higher, FILM_FRAME),
+    rise: Math.max(0, Math.min((lift * 6) / 7, top + height - at.y - BOX.h * at.k)),
+  };
 }
 
 /** What a room is to the stones, in tenths of a point. How fine the canvas is does not move them. */
@@ -271,8 +281,9 @@ export class Play {
   }
 
   /** A picture as it stands in the room. Laid now when it was not laid ahead. */
-  private laid({ picture, framed }: Beat): Laid {
-    const r = framed ? this.room!.film : this.room!;
+  private laid({ picture, framed, raised }: Beat): Laid {
+    const room = this.room!;
+    const r = framed ? room.film : raised ? room.raised : room;
     let l = this.kept.get(picture.key);
     if (!l) {
       const steps = this.aheadKey === picture.key && this.ahead ? this.ahead : picture.steps(this.hand);
