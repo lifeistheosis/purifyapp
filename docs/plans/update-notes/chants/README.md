@@ -99,6 +99,7 @@ Six icons whole, four wide by five high (`public/covers/chants/`), and a small c
 - **The small bar:** `components/prayers/NowPlayingBar.tsx`, drawn in `app/globals.css` (`.mini-player-`), the ring round its button `PlayRing.tsx`. Drawn in, it is the same elements moved and scaled, never a second bar.
 - **The picture that goes along** (`pictureFlight.ts`, on `lib/ui/fly.ts`): one layer over the page, its shape and its corners worked out for every moment and played by the phone itself (the Web Animations API), by place and light alone. Turned back halfway it starts from where it is. The same file moves the icon on a chant's page.
 - **The finger that pulls the player away:** `lib/ui/pullDown.ts`. It lets go past a quarter of the way or at a flick, and never takes a scroll of the words for a pull.
+- **The words in pieces only near the voice** (`components/player/LiveCaptions.tsx`): the line before the one being sung to four after it have a piece for each word, to light it. Every other line is one text, drawn the same.
 - **The line of time before the file has come:** the index of chants and the Bible's timings know how long each is (`seconds`, `lib/prayers/persistentAudioStore.ts`), and the file's own word takes its place when it is there.
 - **What plays, and how, is as it was:** the recordings and their timings, what plays in the background, the lock screen, and every file the apps in readers' hands stream.
 
@@ -127,7 +128,16 @@ On the app's own export (Android, test build), January 2, 2027:
 - The walks that looked for the old buttons know the new ones: the export's own, the reader's errors, the day's frame, the texts read aloud, the saved line.
 - Types, lint and the whole unit suite. The website builds.
 
-Not checked: a phone in the hand, and an iPhone.
+**The full player and the small bar,** the same day, on their own export:
+
+- **By eye:** beside Android 123; in Dark, Light, Roses and Christmas 2026; the phone on its side; a tablet; Arabic; large letters. The small bar drawn in and out, the picture on its way up, down and turned back, the pull, the words.
+- **The design's check with its pixels read:** the reader's dock, the small bar and the full player in all 23 looks, at 390, 800 and 1032 wide, in English and Arabic: no fault. The Ambience's sheet over the player too.
+- **On an older phone** (six times slower, turn about with Android 123): there 167 ms after the tap, where it was 148, with as many frames lost, five. A first measure had missed what a closer look found: on a chapter already waiting behind its picture the press took two seconds, because each of its thousand words eased its own color. A word does so now only once it has been sung, and only the lines near the voice are in pieces. Words, pressed, answers in 34 ms.
+- **The walks:** the Bible read aloud and carried from page to page, with motion and without; Play, 15 seconds, the next and the last, in English and Arabic; the words lit in both, with their pixels read; the saved line; the covers in the app; Play on the Chants home; the words followed on a chant's page.
+- **The name of what is read** was 33 high to a finger in Arabic. It is 44.
+- Types, lint and the whole unit suite (21,458). The website builds.
+
+Not checked: a phone in the hand, and an iPhone. A Father's work read aloud, because no recording of one is in this copy.
 
 ## His notes, line by line
 
