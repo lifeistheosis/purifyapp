@@ -50,9 +50,19 @@ other pages, Ambience, the Plus page, the first steps, the Wrapped's video with 
 - The Wrapped: "270 of their works, whole" and "Every account made in 2026 keeps this badge" say too much (the same page, 6 and 7).
 - In languages other than English the newest pages still hold English words. They are written since, for 128.
 - On coming back to Today without an account a drawing at the left jumps down by 26 px.
+- The Library: "See all" opens its list in the middle, not at its top. The Community profile's editor is cut at the right on phones narrower
+  than 401 px.
 - January's fasts, as in 122 (`theophany-fast/README.md`).
 
 ## The check after it
+
+**The unit tests on its own commit** (two halves, 03:23 to 03:28 UTC): 20,775 passed, 10 skipped, 3 failed. The three read the old
+words of a class that `aea0204d4` changed (the campaign's menu, the councils' head, the prayers' head); they were put right on the
+branch the same hour (`504150c5b`, `205fd92c8`). Nothing in the app is wrong by them.
+
+**The checker's first finds in it**, passed on at 03:40 UTC: "See all" on the Library's first page opens its list in the middle; the
+editor of the Community profile is 401 px wide on every phone narrower than that (Ven's is 434). The six new pages are each new at a
+glance, and 761 of their controls answer on their whole height in Dark at his size.
 
 The gate on the same commit (run 53240491132), started 03:12 UTC, and the checker, who went over to it at 03:24 UTC. Their word is
 written here when it stands.
