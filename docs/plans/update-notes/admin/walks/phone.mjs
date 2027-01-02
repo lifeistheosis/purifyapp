@@ -28,7 +28,7 @@ const say = (ok, what) => {
 const house = (settings = {}) => ({ settings: { pushCommunity: false, pushShop: false, pushUpdates: false, calendar: "new", ...settings }, device: null, writes: [] });
 
 async function open(browser, o = {}) {
-  const { w = HIS.w, h = HIS.h, top = HIS.top, foot = HIS.foot, scale = 1, look = "default", lang = "en", letters = null, says = "granted", already = "prompt", address = true, at = house(), store = {}, day = "2027-01-02", time = "09:20", reduce = false } = o;
+  const { w = HIS.w, h = HIS.h, top = HIS.top, foot = HIS.foot, scale = 1, look = "default", lang = "en", letters = null, says = "granted", already = "prompt", address = true, shut = false, at = house(), store = {}, day = "2027-01-02", time = "09:20", reduce = false } = o;
   const now = Date.parse(`${day}T${time}:00-05:00`);
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale, isMobile: true, hasTouch: true, userAgent: NATIVE_UA, colorScheme: "dark", locale: lang === "en" ? "en-US" : lang, timezoneId: "America/New_York", serviceWorkers: "block" });
   await serveLikeTheShell(ctx, OUT, {});
@@ -62,7 +62,7 @@ async function open(browser, o = {}) {
       },
     },
   });
-  await withThePhone(ctx, { says, already, address });
+  await withThePhone(ctx, { says, already, address, shut });
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e.message).slice(0, 200)));
@@ -99,10 +99,12 @@ async function becomes(l, want, ms = 8000) {
   }
   return false;
 }
-const phone = (page) => page.evaluate(() => ({ asked: window.__phone.asked, settings: window.__phone.settings }));
+const phone = (page) => page.evaluate(() => ({ asked: window.__phone.asked, settings: window.__phone.settings, laid: window.__phone.laid }));
+/** Feasts and fasts on, as the device keeps it. Nothing of it is seen in an export that is not a test build. */
+const DAYS_ON = { "purify:push.church-days": "1" };
 
 const STATES = {
-  lit: { already: "granted", store: remindersOn("07:00", "21:00"), at: () => house({ pushCommunity: true, pushUpdates: true }) },
+  lit: { already: "granted", store: { ...remindersOn("07:00", "21:00"), ...DAYS_ON }, at: () => house({ pushCommunity: true, pushUpdates: true }) },
   dark: {},
   blocked: { already: "denied", says: "denied" },
 };
@@ -165,6 +167,77 @@ if (PART === "use") {
     await ctx.close();
   }
   {
+    console.log("\n== no signal");
+    const { ctx, page, at, sw, errors } = await open(browser, { already: "granted", store: remindersOn("07:00", "21:00"), at: { ...house(), device: { morning: "07:00", evening: "21:00" } } });
+    let away = false;
+    await ctx.route(/\/api\/(push\/device|profile\/me)/, (route) => (away ? route.abort("internetdisconnected") : route.fallback()));
+    const signal = async (there) => {
+      away = !there;
+      await ctx.setOffline(!there);
+    };
+    const waits = page.getByText("Waiting for a signal", { exact: true });
+    await signal(false);
+    await sw("Evening prayer").tap();
+    say((await becomes(sw("Evening prayer"), false)) && (await waits.isVisible()) && at.device.evening === "21:00", "the evening off: it is off here, and the page says that it waits for a signal");
+    await page.screenshot({ path: path.join(PICS, "no-signal.png") });
+    await signal(true);
+    await waits.waitFor({ state: "hidden", timeout: 8000 }).catch(() => {});
+    say(at.device.evening === null && at.device.morning === "07:00" && (await waits.count()) === 0, "the signal is back: the website hears it with nothing tapped, and the line goes");
+    await signal(false);
+    await sw("Morning prayer").tap();
+    say((await becomes(sw("Morning prayer"), false)) && (await waits.isVisible()), "the last one off, with no signal again: the same");
+    await signal(true);
+    await waits.waitFor({ state: "hidden", timeout: 8000 }).catch(() => {});
+    say(at.device?.morning == null && at.device?.evening == null, "and the phone is asked for nothing any more");
+    say(errors.length === 0, `nothing broke in the page${errors.length ? `: ${errors.join("; ")}` : ""}`);
+    await ctx.close();
+  }
+  {
+    console.log("\n== Feasts and fasts, which the phone says by itself");
+    const days = (o) => open(browser, o).then((p) => ({ ...p, row: p.sw("Feasts and fasts"), leaf: p.page.locator(".day-leaf") }));
+    const a = await days();
+    if (await a.row.count()) {
+      say(!(await on(a.row)) && /Jan\s*6/.test(await a.leaf.innerText()) && (await a.row.innerText()).includes("Next: \u2068The Theophany of our Lord\u2069"), "a new reader: off, and it shows the next one");
+      await a.row.tap();
+      say(await becomes(a.row, true), "on");
+      const { laid, asked } = await phone(a.page);
+      const first = laid[0];
+      say(asked === 1 && laid.length === 18 && new Set(laid.map((n) => n.id)).size === 18, `the phone asks once, and holds the year: ${laid.length}`);
+      say(first.title === "The Theophany of our Lord" && first.body === "The Church keeps it on Wednesday." && first.schedule.at === "2027-01-05T23:00:00.000Z", "the first at six in the evening of January 5, where the reader is");
+      say(a.at.writes.length === 0, "and nothing was told to anyone");
+      await a.sw("Evening prayer").tap();
+      say((await becomes(a.sw("Evening prayer"), true)) && (await phone(a.page)).asked === 1, "a prayer after it: the phone is not asked again");
+      await a.row.tap();
+      say((await becomes(a.row, false)) && (await phone(a.page)).laid.length === 0 && (await on(a.sw("Evening prayer"))), "off: the phone holds none of them, and the prayer stays");
+      say(a.errors.length === 0, `nothing broke in the page${a.errors.length ? `: ${a.errors.join("; ")}` : ""}`);
+      await a.ctx.close();
+
+      const b = await days({ store: { "purify:calendar.style": "old" } });
+      say(/Jan\s*7/.test(await b.leaf.innerText()) && (await b.row.innerText()).includes("The Nativity of our Lord Jesus Christ"), "by the Old Calendar: the Nativity, on January 7");
+      await b.ctx.close();
+
+      const c = await days({ says: "denied" });
+      await c.row.tap();
+      await c.page.getByText("Notifications are off on this device").waitFor({ timeout: 8000 }).catch(() => {});
+      say((await becomes(c.row, false)) && (await c.page.getByText("Notifications are off on this device").count()) === 1 && (await phone(c.page)).laid.length === 0, "a phone that says no: off, and the card over the tiles says why, once");
+      await c.ctx.close();
+
+      const d = await days({ already: "granted", shut: true });
+      await d.row.tap();
+      await d.page.waitForTimeout(400);
+      say(!(await on(d.row)) && (await d.row.innerText()).includes("Notifications are off on this device"), "these alone shut in the phone's settings: its own row says so");
+      await d.ctx.close();
+
+      const e = await days({ already: "granted", store: DAYS_ON, time: "18:01", day: "2027-01-05" });
+      await e.page.waitForFunction(() => window.__phone.laid.length > 0, null, { timeout: 8000 }).catch(() => {});
+      say((await on(e.row)) && (await phone(e.page)).laid[0]?.title === "The Meeting of our Lord in the Temple" && /Feb\s*2/.test(await e.leaf.innerText()), "once the evening has come, the next one stands there, and the app has laid the year again by itself");
+      await e.ctx.close();
+    } else {
+      console.log("     (not in this export: it stands in a test build alone, until his priest has read it)");
+      await a.ctx.close();
+    }
+  }
+  {
     console.log("\n== opened again, everything on");
     const { ctx, page, sw } = await open(browser, STATES_OPEN("lit"));
     say((await on(sw("Morning prayer"))) && (await on(sw("Evening prayer"))) && (await on(sw("Community"))) && !(await on(sw("Shop"))) && (await on(sw("Updates"))), "it opens as it was left");
@@ -192,7 +265,7 @@ if (PART === "see") {
   const files = [];
   for (const [name, mode, preset] of EVERY) {
     const look = preset || mode || "default";
-    const { ctx, page } = await open(browser, { ...STATES_OPEN("lit"), store: remindersOn(null, "21:00"), look });
+    const { ctx, page } = await open(browser, { ...STATES_OPEN("lit"), store: { ...remindersOn(null, "21:00"), ...DAYS_ON }, look });
     const f = path.join(PICS, `look-${look}.png`);
     await page.screenshot({ path: f });
     files.push([name, f]);
@@ -213,7 +286,7 @@ if (PART === "see") {
   for (const look of ["default", "parchment"]) {
     const some = [];
     for (const [name, o] of ways) {
-      const { ctx, page } = await open(browser, { ...STATES_OPEN("lit"), store: remindersOn("07:00", null), look, ...o });
+      const { ctx, page } = await open(browser, { ...STATES_OPEN("lit"), store: { ...remindersOn("07:00", null), ...DAYS_ON }, look, ...o });
       const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       say(wide <= 0, `${name}, ${look}: nothing runs over the width`);
       const f = path.join(PICS, `way-${look}-${name.replace(/\W+/g, "-")}.png`);

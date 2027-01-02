@@ -4,6 +4,7 @@ import path from "node:path";
 
 import {
   BACK_FALLBACK_MS,
+  backFloor,
   backOutcome,
   OWN_HEADER_PATTERNS,
   searchesItself,
@@ -318,6 +319,19 @@ describe("backOutcome, the floor under router.back()", () => {
     // same-document traversal and well inside the reader's patience.
     expect(BACK_FALLBACK_MS).toBeGreaterThanOrEqual(250);
     expect(BACK_FALLBACK_MS).toBeLessThanOrEqual(1000);
+  });
+});
+
+describe("backFloor, where that floor is", () => {
+  it("is Today, for a page with nothing of the app behind it", () => {
+    for (const path of ["/saints/mary-of-egypt", "/prayers/morning", "/community", "/community/"]) expect(backFloor(path), path).toBe("/");
+    // A query of that name on another page is no post of Community.
+    expect(backFloor("/calendar", "?post=1")).toBe("/");
+    expect(backFloor("/community/", "?about=john/3")).toBe("/");
+  });
+
+  it("is the feed, for a post of Community: it stands under the post on the same screen", () => {
+    for (const path of ["/community", "/community/"]) expect(backFloor(path, "?post=0b6f3c1e-2d5a-4c8e-9f10-3a7b5c9d1e2f"), path).toBe("/community");
   });
 });
 

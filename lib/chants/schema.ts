@@ -72,6 +72,7 @@ export const chantSchema = z
     when: z
       .object({
         anytime: z.boolean().optional(),
+        fast: z.boolean().optional(),
         windows: z.array(window).optional(),
         services: z.array(z.string().trim().min(1)).optional(),
       })

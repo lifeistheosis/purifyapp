@@ -1,7 +1,12 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+
+import { aPost, aReply, en, uuid } from "@/lib/community/__tests__/drawn";
+import { community, freshServer, hold, nothing, server } from "@/lib/community/__tests__/screen";
+import { closePage, control, settle, tap } from "@/lib/community/__tests__/standIn";
+import { postHref } from "@/lib/community/postAddress";
 
 /**
  * Try again asks behind the card it was tapped on (1.9, Updates 93).
@@ -22,7 +27,9 @@ import { describe, expect, it } from "vitest";
  *
  * This file finds every Try again in the app's components and reads its
  * handler, and the function it calls when that is in the same file, up to
- * the read's first await. Any left are named, with the reason.
+ * the read's first await. Any left are named, with the reason. Community's
+ * three ask through a hook of another file, so they are tapped, on the real
+ * screen.
  */
 
 const ROOT = join(__dirname, "..", "..", "..");
@@ -81,8 +88,7 @@ function retries(): Retry[] {
 /** Left, by name. Each says why; a mend takes it off this list. */
 const LEFT: Record<string, string> = {
   // None. A post's replies were the last (Updates 93 named them): their Try
-  // again shared loadReplies with the opening, which draws the waiting rows.
-  // Since Updates 94 it asks with askRepliesAgain, held below.
+  // again shared its read with the opening, which draws the waiting rows.
 };
 
 describe("Try again asks behind the card it was tapped on", () => {
@@ -94,7 +100,9 @@ describe("Try again asks behind the card it was tapped on", () => {
       "components/campaigns/CampaignsClosed.tsx",
       "components/shop/ShopStates.tsx",
       "components/community/moderation/ModerationClient.tsx",
-      "components/community/CommunityClient.tsx",
+      "components/community/feed/TalkTogether.tsx",
+      "components/community/feed/PostPage.tsx",
+      "components/community/feed/Thread.tsx",
       "components/community/profile/ProfileViewer.tsx",
       "components/account/AccountAuthGate.tsx",
       "components/shop/MerchantApplyGate.tsx",
@@ -124,19 +132,34 @@ describe("Try again asks behind the card it was tapped on", () => {
     }
   });
 
-  it("a post's replies ask again behind their card: no waiting rows, and a read that fails again lands with no move (Updates 94)", () => {
-    const src = read("components/community/CommunityClient.tsx");
-    const r = all.find((x) => x.file === "components/community/CommunityClient.tsx" && x.handler.includes("askRepliesAgain"));
-    expect(r, "the replies' Try again calls askRepliesAgain").toBeTruthy();
-    expect(r!.reads).toContain("const askRepliesAgain = useCallback(async () => {");
-    expect(WAITING.test(r!.reads)).toBe(false);
-    // The read it shares with the opening: it sets no waiting state of its own, and a retry that fails again leaves the card as it stood.
-    const body = src.slice(src.indexOf("const readReplies = useCallback("), src.indexOf("const loadReplies = useCallback("));
-    expect(body.length).toBeGreaterThan(0);
-    expect(WAITING.test(body)).toBe(false);
-    expect(body).toMatch(/if \(again && res\.state !== "ok"\) return land\(\);/);
-    // The opening still draws its waiting rows.
-    expect(src).toMatch(/const loadReplies = useCallback\(async \(\) => \{\s*setRepliesState\("loading"\);\s*await readReplies\(false\);/);
+  describe("Community", () => {
+    beforeEach(freshServer);
+    afterEach(closePage);
+
+    it.each([
+      ["the feed", "/community/", "GET /api/community/posts?feasts"],
+      ["a post's replies (Updates 94)", postHref(uuid(1)), `GET /api/community/posts/${uuid(1)}/replies`],
+      ["a post the feed does not hold, on its own page", postHref(uuid(9)), `GET /api/community/posts?post=${uuid(9)}`],
+    ])("%s: the card stands while it is asked again, and when nothing comes again", async (_, address, ask) => {
+      server.posts = [aPost({ reply_count: 1 })];
+      server.older = [aPost({ id: uuid(9), body: "An older one." })];
+      server.replies = { [uuid(1)]: [aReply()] };
+      server.says[ask] = nothing;
+      await community(address);
+      const button = control(en["community.tryAgain"])!;
+      // The very same one, under the finger: not a card like it, put back after an outline.
+      const stands = () => control(en["community.tryAgain"]) === button;
+      const answer = hold(ask);
+      await tap(button);
+      expect(stands(), "while it is asked again").toBe(true);
+      answer();
+      await settle();
+      expect(stands(), "when nothing came again").toBe(true);
+      // What comes at last takes its place.
+      delete server.says[ask];
+      await tap(button);
+      expect(stands(), "once it has come").toBe(false);
+    });
   });
 
   it("the shop asks again behind its card: reload sets no loading state (lib/shop/useAsyncData.ts)", () => {

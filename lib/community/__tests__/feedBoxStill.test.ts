@@ -1,46 +1,57 @@
 // Community offline: the feed's box did not move when the posts could not be
 // reached (Updates 88 named it, Updates 91 proved it: a DIV from y 343 to 347,
-// a layout shift of 0.0021). The feed's first state, the outline, is padded
-// (`pt-3`); the card that took its place offline, or when the community is
-// quiet, had a top margin (`mt-3`), and React keeps the same element for both.
-// So the element moved down by its new margin, and the margin, meeting the
-// box's own `mt-2` with nothing between them, collapsed through it into the
-// larger: the box itself was drawn 12.75px under the sign-in instead of 8.5px
-// (at a 17px root), and everything in it moved 4px. Padding the box instead
-// was tried and measured: the box stood, and the card moved 12px inside it.
+// a layout shift of 0.0021). The card that took the outline's place had a top
+// margin the outline had not, so everything in it moved 4px as it came.
 // So a state that takes the outline's place starts where the outline starts,
-// with no top margin of its own. Fails on the code before the mend.
-import fs from "node:fs";
-import path from "node:path";
+// with no top margin of its own. In the feed of 2.1 (note 44) each state is a
+// row of one grid, 3 steps apart, so nothing empty may stand before it either:
+// an empty row is not seen, and the 12px under it are.
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { describe, expect, it } from "vitest";
+import { aPost } from "./drawn";
+import { community, freshServer, hold, nothing, server } from "./screen";
+import { closePage, hidden, type El } from "./standIn";
 
-const src = fs.readFileSync(path.join(process.cwd(), "components/community/CommunityClient.tsx"), "utf8");
-// The outline stands while the feed is read, and while a post a link names is read beside it (2.0,
-// SCOPE B5: lib/community/__tests__/linkedPostFirst.test.ts).
-const at = src.indexOf('{result === undefined || (linkWait !== null && result.state === "ok") ? (\n                // The conversations feed is fetched on the device');
-const states = src.slice(at, src.indexOf("\n            </div>", at));
-/** The class of the first element a branch of the feed's states draws (after its comments). */
-const firstOf = (branch: RegExp) => {
-  const from = states.search(branch);
-  if (from < 0) return null;
-  return states.slice(from).match(/\n\s*<(?:div|p)\b[^>]*?className="([^"]*)"/)?.[1] ?? null;
+beforeEach(freshServer);
+afterEach(closePage);
+
+const FEED = "GET /api/community/posts?feasts=both";
+/** The first row under the chips, which is where the outline starts. One that is empty is a row all the same, unless its class takes it away. */
+const first = (page: El): El => {
+  const chips = page.querySelector("[data-sweep]")!.parentElement!;
+  const rows = chips.parentElement!.children;
+  const gone = (e: El) => hidden(e) || (e.childNodes.length === 0 && (e.getAttribute("class") ?? "").split(" ").includes("empty:hidden"));
+  return rows.slice(rows.indexOf(chips) + 1).filter((e) => !gone(e))[0];
 };
-const margins = (cls: string | null) => (cls ?? "").split(/\s+/).filter((c) => /^-?(m|my|mt)-/.test(c));
+const margins = (e: El) => (e.getAttribute("class") ?? "").split(/\s+/).filter((c) => /^-?(m|my|mt)-/.test(c));
 
 describe("the feed's states take the outline's place without moving", () => {
-  it("finds the feed's states and the outline that comes first, padded", () => {
-    expect(at).toBeGreaterThan(0);
-    expect(firstOf(/result === undefined \|\| \(linkWait !== null && result\.state === "ok"\) \? \(/)).toMatch(/\bpt-3\b/);
+  it("the outline comes first, and has no margin", async () => {
+    hold(FEED);
+    const row = first(await community());
+    expect(row.hasAttribute("aria-busy")).toBe(true);
+    expect(margins(row)).toEqual([]);
   });
-  it("the card when the feed cannot be reached has no top margin of its own", () => {
-    const card = firstOf(/result\.state === "error" \? \(/);
-    expect(card).toMatch(/\bui-card\b/);
-    expect(margins(card)).toEqual([]);
+
+  it("the card when the feed cannot be reached starts there", async () => {
+    server.says[FEED] = nothing;
+    const row = first(await community());
+    expect(row.getAttribute("class")).toMatch(/\bui-card\b/);
+    expect(margins(row)).toEqual([]);
   });
-  it("nor has the card when the community is quiet", () => {
-    const card = firstOf(/result\.posts\.length === 0 \? \(/);
-    expect(card).toMatch(/\bui-card\b/);
-    expect(margins(card)).toEqual([]);
+
+  it("so does the card when the community is quiet", async () => {
+    const row = first(await community());
+    expect(row.childNodes.length, "an empty row stands over the card, and holds it 12px down").toBeGreaterThan(0);
+    expect(row.getAttribute("class")).toMatch(/\bui-card\b/);
+    expect(margins(row)).toEqual([]);
+  });
+
+  it("and so do the posts, on a day Purify has nothing of its own over them", async () => {
+    server.posts = [aPost()];
+    const row = first(await community());
+    expect(row.childNodes.length, "an empty row stands over the posts, and holds them 12px down").toBeGreaterThan(0);
+    expect(row.querySelector("[data-post]")).not.toBeNull();
+    expect(margins(row)).toEqual([]);
   });
 });

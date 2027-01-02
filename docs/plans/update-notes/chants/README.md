@@ -22,7 +22,7 @@ His words: "redesign of the chants section. I don't like the pills and it doesn'
 | **The first words stand under it, and light there as they are sung.** The reader has gone nowhere | The words that light are the best thing chants have here, and they were two taps deep | They hear it and follow it at once. The small bar has the rest |
 | **The languages are one quiet button and a list,** each by its own name with its chants under it | A row of pills, the last one cut by the screen | Every language is seen whole, and what is sung in it |
 | **Every other chant hangs under it, an icon each,** and each stands there once | There were rows that slid sideways, with one chant in three of them | The whole library in one move of the thumb |
-| **In a feast's season its chant is the one at the top,** and says so | It did that already, on a small line | At Pascha the page opens on the Resurrection |
+| **On a feast its chant is the one at the top,** and says so: on its own days and never before them. In Holy Week a prayer for mercy stands there, until the library holds a hymn of those days | A feast's hymns sing of it as come. Until January 2 they were offered from a week ahead, so on Great Friday the page opened on "This is a day of Resurrection" | At midnight, as Pascha comes, the page opens on the Resurrection |
 | Chants has the bar that Orthodox History has: the way back, search, and what this is | It had a bar of its own | One bar everywhere |
 
 What went, and where it is: "Play all" (the library plays straight through by itself, in the same order as before), the headings of the rows, the line of introduction (it is in "What this is"), the pill for what is new (the word stands with the facts, and the fine edge round the icon stays).

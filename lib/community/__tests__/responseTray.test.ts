@@ -5,23 +5,31 @@
 // at the top of the page so nothing under the row moves. No figures on
 // prayer: no count beside the candle and none in the tray. The arithmetic of
 // where the tray stands is held in responses.test.ts; this holds the rest
-// together, in the source, the stylesheet and the catalogs. The walk measures
-// the row and the next post on the built app (scripts/export-walk.mjs, 49).
+// together: on the real page (./screen.ts), in the stylesheet and the
+// catalogs. The walk measures the row and the next post on the built app
+// (scripts/export-walk.mjs, 49).
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { describe, expect, it } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
+import { Candle } from "@/components/ui/icons/Candle";
 import roles from "@/lib/looks/roles.json";
+import { luminance } from "@/lib/profile/cosmetics";
+import { visibleBand } from "@/lib/ui/readingPlace";
 
-import { asWorn } from "@/lib/looks/__tests__/asWorn";
+import { TRAY_GAP, trayPlace } from "../responses";
+import { aPost, aReply, card, en, replies, uuid, words } from "./drawn";
+import { asked, community, freshServer, mine, server } from "./screen";
+import { closePage, control, give, here, tap, type El } from "./standIn";
 
 const root = join(__dirname, "..", "..", "..");
 const read = (p: string) => readFileSync(join(root, p), "utf8").replace(/\r\n/g, "\n");
 const buttons = read("components/community/ResponseButtons.tsx");
-const raw = asWorn();
-const css = raw.replace(/\/\*[\s\S]*?\*\//g, "");
+const css = read("components/community/feed/feed.css").replace(/\/\*[\s\S]*?\*\//g, "");
 
 /** Every body of a rule whose selector list is exactly `selector`, together. */
 function bodies(selector: string): string {
@@ -30,10 +38,20 @@ function bodies(selector: string): string {
   return [...css.matchAll(re)].map((m) => m[2]).join("\n");
 }
 
+beforeEach(freshServer);
+afterEach(closePage);
+
+/** The first post's candle, and the tray, which is null while it is down. */
+const candle = () => here.page.querySelector("[data-response-candle]")!;
+const tray = () => here.doc.documentElement.querySelector("[data-response-tray]");
+const three = () => tray()!.querySelectorAll("button");
+const given = () => three().filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.textContent);
+const lit = (el: El) => el.getAttribute("class")!.split(" ").includes("text-ink");
+
 describe("the row's mark", () => {
-  it("is the lit candle, where the praying figure was", () => {
-    expect(buttons).toContain('import { Candle } from "@/components/ui/icons/Candle";');
-    expect(buttons).toContain("<Candle size={compact ? 13 : 16} />");
+  it("is the lit candle, where the praying figure was, a size smaller under a reply", () => {
+    expect(card(aPost())).toContain(renderToStaticMarkup(createElement(Candle, { size: 22 })));
+    expect(replies({ replies: [aReply()] })).toContain(renderToStaticMarkup(createElement(Candle, { size: 19 })));
     expect(buttons).not.toMatch(/Orans/);
   });
 
@@ -58,9 +76,18 @@ describe("the row's mark", () => {
     expect(read("components/ui/icons/Lampada.tsx")).toMatch(/export const LAMPADA_PATHS = \{\n  flame: "M12 2\.8 /);
   });
 
-  it("lights once the reader has answered, and while its tray is open", () => {
-    expect(buttons).toMatch(/const lit = choosing \|\| answered\(shown\.mine\);/);
-    expect(buttons).toMatch(/lit \? "community-lit text-paper" : "text-paper\/60 hover:text-paper"/);
+  it("lights once the reader has answered, and while its tray is open", async () => {
+    server.posts = [aPost()];
+    await community();
+    expect(lit(candle())).toBe(false);
+    await tap(candle());
+    expect(lit(candle())).toBe(true);
+    await tap(candle());
+    expect(lit(candle())).toBe(false);
+    await tap(candle());
+    await tap(three()[0]);
+    expect(tray()).toBeNull();
+    expect(lit(candle())).toBe(true);
   });
 
   it("carries a label of its own in every language", () => {
@@ -70,36 +97,83 @@ describe("the row's mark", () => {
 });
 
 describe("the tray", () => {
-  it("is drawn at the top of the page, fixed over the candle, never inside the post", () => {
-    // A post is content-visibility: auto, which clips what spills out of it.
-    expect(buttons).toMatch(/createPortal\(\s*<div/);
-    expect(buttons).toMatch(/document\.body,\s*\)/);
-    expect(buttons).toMatch(/"community-tray fixed z-\[95\]/);
-    // Placed before paint from the candle and its own size.
+  it("is drawn at the top of the page, fixed over the candle, never inside the post", async () => {
+    // A post that waits is content-visibility: auto, which clips what spills out of it.
+    server.posts = [aPost()];
+    await community();
+    candle().box = { left: 120, top: 500, width: 44, height: 44 };
+    await tap(candle());
+    expect(tray()!.parentNode).toBe(here.doc.body);
+    expect(bodies(".community-tray")).toMatch(/position:\s*fixed;/);
+    // Placed from the candle and its own size, and not seen before it is.
+    const place = trayPlace(candle().box, tray()!.box, { width: here.doc.documentElement.box.width, ...visibleBand() }, TRAY_GAP.post);
+    expect(tray()!.style).toMatchObject({ left: `${place.left}px`, top: `${place.top}px`, "--caret": `${place.caret}px` });
     expect(buttons).toMatch(/useLayoutEffect\(\(\) => \{\s*if \(!tray \|\| tray\.place\) return;/);
-    expect(buttons).toContain("trayPlace(box, { width: el.offsetWidth, height: el.offsetHeight }, screen, TRAY_GAP[size])");
+    expect(buttons).toContain('!place && "invisible"');
   });
 
-  it("closes on a choice, a tap anywhere else, Escape and a scroll", () => {
-    expect(buttons).toContain('document.addEventListener("pointerdown", onDown);');
-    expect(buttons).toContain('window.addEventListener("scroll", onScroll, true);');
-    expect(buttons).toContain('if (e.key !== "Escape") return;');
-    const press = buttons.slice(buttons.indexOf("async function press("), buttons.indexOf("const label ="));
-    expect(press).toContain("setTray(null);");
+  it("closes on a choice, a tap anywhere else, Escape and a scroll", async () => {
+    server.posts = [aPost()];
+    await community();
+    const ways: [string, () => unknown][] = [
+      ["a choice", () => tap(three()[1])],
+      ["a tap on the candle", () => tap(candle())],
+      ["a tap anywhere else", () => tap(here.doc.body)],
+      ["Escape", () => give(here.doc.body, "keydown", { key: "Escape" })],
+      ["a scroll", () => here.win.dispatchEvent(new Event("scroll"))],
+    ];
+    for (const [way, close] of ways) {
+      await tap(candle());
+      expect(tray(), way).not.toBeNull();
+      await close();
+      await expect.poll(tray, { message: way }).toBeNull();
+    }
   });
 
-  it("offers the three, each a toggle, the reader's own lit", () => {
-    expect(buttons).toContain("RESPONSE_KINDS.map((k, i) =>");
-    expect(buttons).toContain("aria-pressed={held}");
-    expect(buttons).toContain('held && "community-lit"');
+  it("is put away by the tap beside it, and the post under the finger does not open", async () => {
+    server.posts = [aPost(), aPost({ id: uuid(2) })];
+    const page = await community();
+    await tap(candle());
+    await tap(page.querySelectorAll(".post-open")[1]);
+    expect(tray()).toBeNull();
+    expect(here.win.location.search).toBe("");
   });
 
-  it("draws no figure: no count beside the candle, none in the tray", () => {
-    // The totals still come from the server and are kept; nothing draws them.
-    expect(buttons).not.toMatch(/\.counts\[/);
-    expect(buttons).not.toMatch(/tabular-nums/);
-    // The like is not prayer, and keeps its count.
-    expect(read("components/community/ReactionButtons.tsx")).toContain('<span className="tabular-nums">{counts.like}</span>');
+  it("offers the three, each a toggle, the reader's own marked", async () => {
+    server.posts = [aPost()];
+    server.mine = mine({ responses: { posts: { [uuid(1)]: ["praying"] }, replies: {} } });
+    await community();
+    await tap(candle());
+    expect(three().map((b) => b.textContent)).toEqual(["amen", "praying", "glory"].map((k) => en[`community.respond.${k}`]));
+    expect(given()).toEqual(["Praying"]);
+    // All three may be given, each once, and taken back.
+    await tap(control("Glory to God", tray()!));
+    await tap(candle());
+    expect(given()).toEqual(["Praying", "Glory to God"]);
+    await tap(control("Praying", tray()!));
+    await tap(candle());
+    expect(given()).toEqual(["Glory to God"]);
+    expect(asked("POST /api/community/responses")).toHaveLength(2);
+  });
+
+  it("takes a keyboard in, and gives it back to the candle", async () => {
+    server.posts = [aPost()];
+    await community();
+    await tap(candle(), { detail: 0 });
+    expect(here.doc.activeElement).toBe(three()[0]);
+    give(here.doc.activeElement!, "keydown", { key: "Escape" });
+    expect(here.doc.activeElement).toBe(candle());
+  });
+
+  it("draws no figure: no count beside the candle, none in the tray", async () => {
+    // The totals still come from the server and are kept; nothing draws them. The like is not prayer, and keeps its count.
+    const counts = { amen_count: 731, praying_count: 732, glory_count: 733, like_count: 734 };
+    expect(words(card(aPost(counts))).match(/73\d/g)).toEqual(["734"]);
+    expect(words(replies({ replies: [aReply(counts)] })).match(/73\d/g)).toEqual(["734"]);
+    server.posts = [aPost(counts)];
+    await community();
+    await tap(candle());
+    expect(tray()!.textContent).not.toMatch(/\d/);
   });
 
   it("is measured on the built app: the row and the next post, before and after the tap", () => {
@@ -127,30 +201,34 @@ describe("the tray", () => {
     expect(own).toMatch(/\.some\(\(v\) => !Number\.isFinite\(v\)\)\) return NaN;/);
   });
 
-  it("is one size smaller over a reply", () => {
-    expect(buttons).toMatch(/compact \? "min-h-\[42px\] rounded-\[14px\] px-1 py-\[3px\]" : "min-h-\[50px\] rounded-\[17px\] px-\[5px\] py-1"/);
+  it("has its caret a size smaller over a reply, as the candle there is", async () => {
+    server.posts = [aPost({ reply_count: 1 })];
+    server.replies = { [uuid(1)]: [aReply()] };
+    const page = await community(`/community/?post=${uuid(1)}`);
+    await tap(page.querySelector('[data-response-candle="reply"]'));
+    expect(tray()!.dataset.responseTray).toBe("reply");
     expect(bodies('.community-tray[data-response-tray="reply"]')).toMatch(/--tray-caret:\s*11px;/);
     expect(bodies(".community-tray")).toMatch(/--tray-caret:\s*13px;/);
+  });
+
+  it("gives each of the three 44px to the finger", () => {
+    for (const way of ["width", "height"]) expect(bodies(".community-tray-choice")).toMatch(new RegExp(`min-${way}:\\s*44px;`));
   });
 });
 
 describe("the tray's look", () => {
-  const block = (() => {
-    const start = raw.indexOf("/* ── Community: Pray together and Talk together (1.8)");
-    expect(start).toBeGreaterThan(-1);
-    return raw.slice(start, raw.indexOf("/* Route entrance.", start));
-  })();
-
-  it("sits with Community's own CSS", () => {
-    expect(block).toContain(".community-tray {");
-    // One card in every look: no look draws a tray of its own.
-    expect(css).not.toMatch(/html\[data-[^{]*\.community-tray/);
+  it("stands whole in the feed's own sheet, one card in every look", () => {
+    expect(bodies(".community-tray")).not.toBe("");
+    // No look draws a tray of its own, there or in the app's sheets.
+    for (const sheet of [css, read("app/globals.css"), read("app/pieces.css")]) expect(sheet).not.toMatch(/html\[data-[^{]*\.community-tray/);
+    expect(read("app/globals.css")).not.toContain(".community-tray");
   });
 
   it("is a raised surface on the page's own ground, with its caret on the candle", () => {
     const tray = bodies(".community-tray");
     expect(tray).toMatch(/background:\s*var\(--card\);/);
-    expect(tray).toMatch(/border-color:\s*var\(--line\);/);
+    expect(tray).toMatch(/border:\s*1px solid var\(--line\);/);
+    expect(tray).toMatch(/box-shadow:\s*var\(--shadow-float\);/);
     const caret = bodies(".community-tray::after");
     expect(caret).toMatch(/left:\s*calc\(var\(--caret, 50%\) - var\(--tray-caret\) \/ 2 - 1px\);/);
     expect(caret).toMatch(/transform:\s*rotate\(45deg\);/);
@@ -170,28 +248,21 @@ describe("the tray's look", () => {
     expect(bodies(".community-tray")).not.toMatch(/linear-gradient|feTurbulence/);
   });
 
-  // The words on the tray, worked out on each palette from its own tokens:
-  // a word at 14px needs 4.5 to 1, and the reader's own must stand out more.
-  type Rgb = [number, number, number];
-  const hex = (h: string): Rgb => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as Rgb;
-  const over = (c: Rgb, a: number, g: Rgb): Rgb => c.map((v, i) => v * a + g[i] * (1 - a)) as Rgb;
-  const lum = (c: Rgb) => {
-    const ch = (v: number) => {
-      const s = v / 255;
-      return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-    };
-    return 0.2126 * ch(c[0]) + 0.7152 * ch(c[1]) + 0.0722 * ch(c[2]);
-  };
-  const contrast = (a: Rgb, b: Rgb) => {
-    const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
-    return (x + 0.05) / (y + 0.05);
-  };
+  // The words on the tray, worked out on each look from its own colors: a word at 15px needs 4.5 to 1, the three at rest
+  // on the tray's card and the reader's own on what fills it.
+  const role = (selector: string, what: string) => new RegExp(`(?:^|[\\s;])${what}:\\s*var\\(--([a-z]+)\\);`).exec(bodies(selector))?.[1] ?? "";
+  const GIVEN = '.community-tray-choice[aria-pressed="true"]';
+  const pairs = [
+    ["at rest", role(".community-tray-choice", "color"), role(".community-tray", "background")],
+    ["given", role(GIVEN, "color"), role(GIVEN, "background")],
+  ];
 
-  it.each(Object.entries(roles))("reads on %s", (_, look) => {
-    const ground = hex(look.card);
-    const ink = hex(look.ink);
-    const rest = contrast(over(ink, 0.88, ground), ground);
-    expect(rest).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(ink, ground)).toBeGreaterThan(rest);
+  it.each(Object.entries(roles) as [string, Record<string, string>][])("reads on %s", (_, look) => {
+    for (const [what, word, ground] of pairs) {
+      const [light, dark] = [luminance(look[word]), luminance(look[ground])].sort((x, y) => y - x);
+      expect((light + 0.05) / (dark + 0.05), what).toBeGreaterThanOrEqual(4.5);
+    }
+    // What is given stands out from the card the others are on.
+    expect(look[pairs[1][2]]).not.toBe(look[pairs[0][2]]);
   });
 });

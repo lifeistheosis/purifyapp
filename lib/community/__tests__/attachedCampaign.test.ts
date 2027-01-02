@@ -8,7 +8,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { campaignHref } from "@/components/campaigns/CampaignRow";
 import { cappedApi } from "@/lib/supabase/__tests__/cappedApi";
+
+import { aPost, attr, card, tags, words } from "./drawn";
 
 type Row = Record<string, unknown>;
 const ANNA = "11111111-1111-4111-8111-111111111111";
@@ -23,7 +26,10 @@ const GROUP = "ffffffff-ffff-4fff-8fff-ffffffffffff";
 const state = vi.hoisted(() => ({
   admin: null as unknown,
   user: null as null | { id: string; email?: string; created_at?: string; user_metadata?: Record<string, unknown> },
+  /** Campaigns are open to the reader who is looking. */
+  open: true,
 }));
+vi.mock("@/lib/campaigns/useCampaignsOpen", async (original) => ({ ...(await original<object>()), useCampaignsOpen: () => state.open }));
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => state.admin }));
 vi.mock("@/lib/supabase/server", () => ({
   createClientFromRequest: async () => ({ auth: { getUser: async () => ({ data: { user: state.user }, error: null }) } }),
@@ -161,10 +167,17 @@ describe("the screens", () => {
   });
 
   it("draw the attached campaign as the overview's card, for a reader campaigns are open to", () => {
-    expect(read("components/community/CommunityClient.tsx")).toContain("{post.campaign && !editing && !removed ? <PostCampaignCard campaign={post.campaign} /> : null}");
-    const card = read("components/community/PostCampaignCard.tsx");
-    expect(card).toMatch(/const open = useCampaignsOpen\(\);\s*if \(!open\) return null;/);
-    expect(card).toContain("<CampaignCard");
+    const post = aPost({ campaign: { id: HERS, title: "Forty days for a friend", for_whom: "living", banner: null, status: "active" } });
+    state.open = true;
+    const shown = card(post);
+    expect(words(shown)).toContain("Forty days for a friend");
+    expect(tags(shown, "<a ").map((a) => attr(a, "href"))).toContain(campaignHref(HERS));
+    expect(read("components/community/PostCampaignCard.tsx")).toContain("<CampaignCard");
+    // A post its writer took down keeps none of it, and a reader campaigns are closed to reads the post on its own words.
+    expect(words(card({ ...post, removed_by_author: true }))).not.toContain("Forty days");
+    state.open = false;
+    expect(words(card(post))).not.toContain("Forty days");
+    expect(words(card(post))).toContain("A few words.");
   });
 
   it("the migration can run twice and leaves a post standing when its campaign goes", () => {

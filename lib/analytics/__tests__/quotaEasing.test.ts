@@ -3,6 +3,8 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { POLL_MS } from "@/lib/community/useWhileSeen";
+
 /**
  * 2026-11-21: with under four hundred readers a month the Supabase project
  * went past its free quota (egress, then log ingestion). Two callers did most
@@ -73,8 +75,15 @@ describe("Community's feed", () => {
 
 describe("Community's poll", () => {
   it("asks no more often than every fifteen seconds", () => {
-    const found = /const POLL_MS = ([\d_]+);/.exec(read("components/community/CommunityClient.tsx"));
-    expect(found).toBeTruthy();
-    expect(Number(found![1].replaceAll("_", ""))).toBeGreaterThanOrEqual(15_000);
+    expect(POLL_MS).toBeGreaterThanOrEqual(15_000);
+  });
+
+  it("has one clock, and the feed rests while a post is open over it: one of the two is asked for, never both", () => {
+    const feed = read("components/community/feed/useFeed.ts");
+    const thread = read("components/community/feed/useThread.ts");
+    for (const src of [feed, thread, read("components/community/CommunityClient.tsx")]) expect(src).not.toContain("setInterval");
+    expect(feed).toMatch(/useWhileSeen\(reload, !paused\b/);
+    expect(thread).toMatch(/useWhileSeen\(\(\) => void again\(\)/);
+    expect(read("components/community/CommunityClient.tsx")).toContain("paused: open !== null");
   });
 });

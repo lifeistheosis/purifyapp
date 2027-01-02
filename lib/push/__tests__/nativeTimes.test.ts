@@ -58,6 +58,7 @@ beforeEach(() => {
   state.posts = [];
   state.answer = { status: 200, ok: true };
   vi.stubGlobal("window", {
+    dispatchEvent: () => true,
     localStorage: {
       getItem: (k: string) => state.store.get(k) ?? null,
       setItem: (k: string, v: string) => void state.store.set(k, v),

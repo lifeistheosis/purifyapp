@@ -5,13 +5,16 @@
 /** The bell itself, one for each width of the bar. */
 export const BELL = '[data-tour="bell"]';
 
+/** The app's own bars, at the top and the foot. Not every `header`: a page has headers of its own. */
+export const BARS = '[data-tab-bar], [data-screen-edge="top"]';
+
 /** After a finger or a button is let go, the click it makes comes at once. */
 const CLICK_COMES_MS = 80;
 /** Heard before the page hears it. */
 const CAPTURE = { capture: true };
 
 /** The click of the press now under way is taken and goes nowhere. */
-function takeTheClick(win: Window): void {
+export function takeTheClick(win: Window): void {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const over = () => {
     clearTimeout(timer);
@@ -41,11 +44,20 @@ export function pressBeside(panel: () => Node | null, onClose: () => void, win: 
   const down = (e: Event) => {
     const el = e.target as Element | null;
     if (!el || panel()?.contains(el) || el.closest?.(BELL)) return;
-    if (!el.closest?.("header")) takeTheClick(win);
+    if (!el.closest?.(BARS)) takeTheClick(win);
     onClose();
   };
   win.addEventListener("pointerdown", down, CAPTURE);
   return () => win.removeEventListener("pointerdown", down, CAPTURE);
+}
+
+/**
+ * A press beside a small menu that floats over the page (a post's ···, its candle) puts it away and does no more: a post in
+ * Community is a link as large as its card (2.1, note 44), and the one under the finger opened with it. A press on one of the
+ * app's own bars does what the bar says.
+ */
+export function pressPutsAway(target: EventTarget | null, win: Window = window): void {
+  if (!(target as Element | null)?.closest?.(BARS)) takeTheClick(win);
 }
 
 /** The keyboard has walked out of the panel: to something else, and not to the bell that opened it. */

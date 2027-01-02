@@ -34,12 +34,14 @@
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 
+import { TEST_BUILD } from "@/lib/build/testBuild";
 import { whenLanguageSettled } from "@/lib/i18n/launchLanguage";
 import { ENTRY_KEY, FRONT_DOOR_MARK, bundleHas, entryAction } from "@/lib/nav/entry";
 import { INTRO_BUILD_MS, INTRO_QUICK_BUILD_MS, LIFT_ANYWAY_MS } from "@/lib/platform/launchFrame";
+import { asPostPage } from "@/lib/community/postAddress";
 import { isNativeClient, nativePlatform } from "@/lib/platform/native";
 import { reminderDoor } from "@/lib/prayers/prayerDoor";
-import { listenForTaps, refreshNative, refreshNativeIfMoved, relinkNative, sayLeaving } from "@/lib/push/native";
+import { listenForTaps, refreshNative, refreshNativeIfMoved, relinkNative, sayLeaving, sayTimes } from "@/lib/push/native";
 import { onlyTheHashChanges, setPushOpener } from "@/lib/push/open";
 import { createClient } from "@/lib/supabase/client";
 import { followKeyboard, settlePage } from "@/lib/ui/keyboardFlag";
@@ -135,8 +137,9 @@ export function NativeBridge() {
     if (!isNativeClient()) return;
     let frame = 0;
     setPushOpener((address) => {
-      // A prayer reminder opens the prayer it names, the reader's own rule where they have that half.
-      const url = reminderDoor(address);
+      // A prayer reminder opens the prayer it names, the reader's own rule where they have that half; a notice about a
+      // post of Community opens the post's own page (every push names it the older way, for the apps in the stores).
+      const url = asPostPage(reminderDoor(address));
       const to = new URL(url, window.location.origin);
       const sameScreen = onlyTheHashChanges(window.location, to);
       router.push(url);
@@ -159,6 +162,8 @@ export function NativeBridge() {
     // (lib/push/native.ts, listenForTaps). After the opener, so the tap finds
     // it. Once per app life; the router changing again does not add another.
     void listenForTaps();
+    // The phone's own notices of feasts and fasts (N55), in a test build alone until the owner's priest has read their words.
+    if (TEST_BUILD) void import("@/lib/push/churchDays").then((m) => m.startChurchDays()).catch(() => {});
     return () => {
       cancelAnimationFrame(frame);
       setPushOpener(null);
@@ -177,13 +182,16 @@ export function NativeBridge() {
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, []);
 
-  // A phone's leaving is said until it is heard (lib/push/native.ts, sayLeaving): when the signal comes back, and when
-  // the app comes back to the front, since a phone asleep is not told of a signal. As the app opens it is said below,
-  // with the reminders' own refresh.
+  // A phone's leaving is said until it is heard, and so is a prayer turned off or moved with no signal
+  // (lib/push/native.ts, sayLeaving and sayTimes): when the signal comes back, and when the app comes back to the
+  // front, since a phone asleep is not told of a signal. As the app opens both are said below, with the reminders' own
+  // refresh.
   useEffect(() => {
     if (!isNativeClient()) return;
     const again = () => {
-      if (document.visibilityState === "visible") void sayLeaving();
+      if (document.visibilityState !== "visible") return;
+      void sayLeaving();
+      void sayTimes();
     };
     window.addEventListener("online", again);
     document.addEventListener("visibilitychange", again);

@@ -1,10 +1,10 @@
 "use client";
 
-import { Fragment, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useId, useState, type CSSProperties, type ReactNode, type SVGProps } from "react";
 
 import { ClergySeal } from "@/components/community/ClergySeal";
 import { CommunityAvatar } from "@/components/community/CommunityAvatar";
-import { bandOf } from "@/components/community/profile/art/band";
+import { bandOf, laid, type Woven } from "@/components/community/profile/art/band";
 import { sceneOf } from "@/components/community/profile/art/scenes";
 import { READERS_WORDS } from "@/components/community/readersWords";
 import { SymbolText } from "@/components/community/SymbolText";
@@ -54,15 +54,19 @@ export function surfaceClass(s: { themed: boolean }): string {
   return cn("pf-ground", s.themed && "dark-island theme-island");
 }
 
-type Weave = Record<string, string | undefined>;
+/** One drawing repeated over its box, in the page itself (art/band.ts). The text is our own geometry and a color checked as six hex digits. */
+function Laid({ woven, from, style, ...rest }: { woven: Woven; from?: "foot" | "top" } & SVGProps<SVGSVGElement> & { [data: `data-${string}`]: string | undefined }) {
+  const name = `pf${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  return <svg {...rest} data-looks={woven.looks} style={{ backgroundColor: woven.ground, ...style }} dangerouslySetInnerHTML={{ __html: laid(woven, name, from) }} />;
+}
 
 /** The cloth. `draws`: a new one is drawn across the one before it, so that a reader sees what they have just chosen. */
-function Cloth({ woven, plain, drift, draws }: { woven: Weave; plain: boolean; drift: boolean; draws: boolean }) {
-  const key = woven.backgroundImage ?? "plain";
+function Cloth({ woven, plain, drift, draws }: { woven: Woven; plain: boolean; drift: boolean; draws: boolean }) {
+  const key = woven.ground ?? "plain";
   const [under, setUnder] = useState({ key, woven, plain });
   // Not drawn: it is there at once, and the next one is drawn over it.
   if (!draws && under.key !== key) setUnder({ key, woven, plain });
-  const sheet = (w: Weave, p: boolean) => <div className="pf-weave" data-plain={p ? "" : undefined} data-drift={drift ? "" : undefined} style={w as CSSProperties} />;
+  const sheet = (w: Woven, p: boolean) => <Laid woven={w} className="pf-weave" data-plain={p ? "" : undefined} data-drift={drift ? "" : undefined} />;
   if (!draws || under.key === key) return sheet(woven, plain);
   return (
     <>
@@ -106,9 +110,9 @@ export function ProfileBand({ cosmetics, still = false, bare = false, draws = fa
             <span key={motion} className="pf-wash" data-light={motion} />
           ) : (
             <Fragment key={motion}>
-              {band.lit.turn ? <div className="pf-weave pf-turn" data-plain={plain ? "" : undefined} style={band.lit.turn as CSSProperties} /> : null}
+              {band.lit.turn?.map((w) => <Laid key={w.looks ?? ""} woven={w} className="pf-weave pf-turn" />)}
               <div className="pf-lit" data-light={motion}>
-                <div className="pf-weave" data-plain={plain ? "" : undefined} style={band.lit.rest as CSSProperties} />
+                {band.lit.rest.map((w) => <Laid key={w.looks ?? ""} woven={w} className="pf-weave" />)}
               </div>
             </Fragment>
           )
@@ -116,11 +120,11 @@ export function ProfileBand({ cosmetics, still = false, bare = false, draws = fa
         {motion === "shimmer" ? <span key="sheen" className="pf-sheen" /> : null}
         {effect
           ? sceneOf(effect).map((s, i) => (
-              <span key={`${effect}${i}`} className="pf-scene" data-effect={i === 0 ? effect : undefined} data-lie={s.lie} data-move={s.move} style={{ ...s.woven, "--h": `${s.h}px`, "--ms": `${s.ms}ms` } as CSSProperties} />
+              <Laid key={`${effect}${i}`} woven={s.tile} from={s.lie === "hem" ? "foot" : "top"} className="pf-scene" data-effect={i === 0 ? effect : undefined} data-lie={s.lie} data-move={s.move} style={{ "--h": `${s.tile.h}px`, "--ms": `${s.ms}ms` } as CSSProperties} />
             ))
           : null}
       </div>
-      <div className="pf-hem" data-plain={plain ? "" : undefined} style={band.hem as CSSProperties} />
+      {band.hem.map((w) => <Laid key={w.looks ?? ""} woven={w} from="top" className="pf-hem" data-plain={plain ? "" : undefined} />)}
     </div>
   );
 }
@@ -128,7 +132,7 @@ export function ProfileBand({ cosmetics, still = false, bare = false, draws = fa
 /** The hem again, at the profile's own foot: only a theme ends so. */
 export function ProfileFoot({ cosmetics }: { cosmetics: Cosmetics }) {
   if (!themeLook(cosmetics)) return null;
-  return <div aria-hidden className="pf-foot" style={bandOf(cosmetics).hem as CSSProperties} />;
+  return bandOf(cosmetics).hem.map((w) => <Laid key={w.looks ?? ""} woven={w} from="top" aria-hidden className="pf-foot" />);
 }
 
 /** The status's own quotation marks, from the reader's language ("“…”", "„…“", "« … »"). */

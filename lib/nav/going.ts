@@ -1,3 +1,5 @@
+import { askAhead } from "./askAhead";
+
 /**
  * The tapped link, held until its page comes (2.1, his word of 2026-12-24: "the app feels clunky in regards to things
  * loading in and pages opening up"). A tap on a tab has dimmed the screen since 1.5.2 (lib/ui/routeTransition.ts), but
@@ -6,6 +8,8 @@
  * same tick as the tap, and stays answered until its page is there (`a[data-going]`, app/globals.css).
  *
  * An attribute and not React state, for routeTransition's reason: it has to be there before React begins the switch.
+ *
+ * And what the page it opens will read from the server is asked now (lib/nav/askAhead.ts).
  */
 export const GOING_ATTR = "data-going";
 
@@ -52,6 +56,7 @@ export function going(link: HTMLAnchorElement, event: MouseEvent): void {
   // Taken already by something that asks first (components/marketing/AppNudge.tsx, which lets go of it too when it is second).
   if (event.defaultPrevented || !leaves(link, event, window.location)) return;
   tappedAt = Date.now();
+  askAhead(link);
   if (!link.closest("[data-route-content], [data-search-screen]")) return;
   held = link;
   link.setAttribute(GOING_ATTR, "");

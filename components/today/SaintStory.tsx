@@ -47,6 +47,9 @@ function Voices({ text }: { text: string }) {
   return text.replaceAll(" ...", "\u00a0...").split(/(“[^”]*”)/).map((part, i) => (part.startsWith("“") ? <span key={i} className="story-said">{part}</span> : part));
 }
 
+/** The room under the last words, px: a card that is longer than the stage by no more than that hides nothing. */
+const ROLLS = 12;
+
 /** The card that was left to read the book it quotes, kept while the app is open. */
 let left: { slug: string; at: number } | null = null;
 
@@ -115,6 +118,7 @@ function Cards({ story, picture, iconUrl, from, reader, next, onRead, onClose }:
   const [making, setMaking] = useState(false);
   const [here, setHere] = useState<readonly SceneWord[]>([]);
   const root = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const icon = useRef<HTMLSpanElement>(null);
   // The app's own small icon stands in another shape here than on Today: it comes with the screen, and does not grow.
   const was = useRef<DOMRect | null>(from.carried ? null : from.box);
@@ -181,6 +185,26 @@ function Cards({ story, picture, iconUrl, from, reader, next, onRead, onClose }:
     return () => document.removeEventListener("keydown", onKey);
   }, [last]);
 
+  // A card opens at its head, however far the one before it was rolled. And where its words are longer than their room (large
+  // letters on a low phone) its edge says so: they fade into the side where more of them waits.
+  useIsoLayoutEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    el.scrollTop = 0;
+    const look = () => {
+      el.toggleAttribute("data-above", el.scrollTop > ROLLS);
+      el.toggleAttribute("data-below", el.scrollHeight - el.clientHeight - el.scrollTop > ROLLS);
+    };
+    look();
+    el.addEventListener("scroll", look, { passive: true });
+    const sizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(look);
+    for (const part of [el, ...el.children]) sizes?.observe(part);
+    return () => {
+      el.removeEventListener("scroll", look);
+      sizes?.disconnect();
+    };
+  }, [at]);
+
   // The icon goes from one place to its next in one movement: out of Today, and then to its smaller place.
   useIsoLayoutEffect(() => {
     const el = icon.current;
@@ -230,7 +254,7 @@ function Cards({ story, picture, iconUrl, from, reader, next, onRead, onClose }:
         </button>
       </div>
       {/* The stage answers a tap anywhere, as every story does; the two buttons after it say the same to a keyboard and a screen reader. */}
-      <div role="presentation" className="story-stage" onClick={tap}>
+      <div ref={stage} role="presentation" className="story-stage" onClick={tap}>
         <span ref={icon} data-carried={file?.carried} className={cn("story-icon", file && !file.carried && isEngraving(file.src) && "engraved")}>
           {file ? (
             <picture key={tried}>

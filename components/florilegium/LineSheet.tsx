@@ -21,6 +21,9 @@ import { lineHref } from "@/lib/florilegium/href";
 
 import { LineWords, sourceOf } from "./LineBand";
 
+/** A note is opened to be added to: the writing mark stands after its last letter, where the browser would put it before the first. */
+const toItsEnd = (field: HTMLTextAreaElement | null) => field?.setSelectionRange(field.value.length, field.value.length);
+
 /** A line opened from the page: whether its note is to be written at once, and the gathering it is kept in where the page is not that gathering's own. */
 export type OpenLine = { item: FlorilegiumItem; note?: boolean; gathering?: { title: string; href: string } };
 
@@ -88,6 +91,7 @@ export function LineSheet({
           }}
         >
           <textarea
+            ref={toItsEnd}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             rows={4}

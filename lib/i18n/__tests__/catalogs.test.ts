@@ -33,8 +33,8 @@ type Result = {
 
 const { results, fatal } = audit() as { results: Result[]; fatal: string | null };
 
-/** Only testers see these, in English. */
-const ENGLISH_ONLY = "testers.";
+/** Only testers see these, in English: what a card says while testing, and a test build's choice of whose Wrapped to play. */
+const ENGLISH_ONLY = ["testers.", "wrappedNew.try."];
 
 /** New parts, in English alone until Admin's chat has put them into the other twenty (lib/i18n/waiting/README.md). A store build is refused while there is one. */
 const WAITING = waitingParts();
@@ -44,7 +44,7 @@ const WAITING = waitingParts();
  * "2 pieces" are one form in Indonesian, so its `.one` would never be read.
  */
 function mayBeMissing(code: string, key: string): boolean {
-  if (key.startsWith(ENGLISH_ONLY)) return true;
+  if (ENGLISH_ONLY.some((part) => key.startsWith(part))) return true;
   if (WAITING.some((part) => key.startsWith(`${part}.`))) return true;
   if (!isPluralVariant(key, en)) return false;
   const form = key.slice(key.lastIndexOf(".") + 1) as Intl.LDMLPluralRule;

@@ -53,7 +53,7 @@ export function BookFront({
   /** Its first chapters, as the page writes them (lib/reading/chapterLines.ts, firstLines). None for a work of one. */
   lines: FirstLine[];
 }) {
-  const { t } = useTranslate();
+  const { t, tn } = useTranslate();
   const book = packedCard(built, useCoversVersion());
   const say = useBookWords(book);
   const go = useGoToChapter();
@@ -127,7 +127,7 @@ export function BookFront({
             </ol>
             {book.total > lines.length ? (
               <button type="button" aria-haspopup="dialog" onClick={openWorkContents} className="ui-row w-full text-start">
-                <span className="ui-words text-accent">{t(book.total === 1 ? "reading.work.allChapters.one" : "reading.work.allChapters.other", { count: book.total })}</span>
+                <span className="ui-words text-accent">{tn("reading.work.allChapters", book.total)}</span>
                 <ChevronRight size={16} className="rtl:-scale-x-100" />
               </button>
             ) : null}

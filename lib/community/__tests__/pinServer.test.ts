@@ -122,11 +122,18 @@ describe("only moderators and owners", () => {
   });
 
   it("is in the menu for staff alone, never for the feast thread", () => {
-    const card = read("components/community/CommunityClient.tsx");
-    const at = card.indexOf('t("community.unpin")');
+    const menu = read("components/community/feed/doings.tsx").split("export function PostMenu(")[1];
+    const at = menu.indexOf('"community.unpin"');
     expect(at).toBeGreaterThan(-1);
-    const gate = card.lastIndexOf("if (", at);
-    expect(card.slice(gate, at)).toContain("staff && !removed && !feast");
+    expect(menu.match(/"community\.(?:un)?pin"/g)).toHaveLength(2);
+    // The `if` it stands in, and whose word `staff` is: the server's, by the screen's own standing.
+    expect(menu.slice(menu.lastIndexOf("if (", at), at)).toContain('if (staff && post.category !== "feast")');
+    expect(menu).toContain("useContext(StandingContext)");
+    expect(read("components/community/CommunityClient.tsx")).toContain("staff: moderator");
+    // And nobody pins what its writer took down: a placeholder has no menu at all.
+    const gone = menu.indexOf("post.removed_by_author) return null;");
+    expect(gone).toBeGreaterThan(-1);
+    expect(gone).toBeLessThan(at);
   });
 
   it("is asked of the moderation route, not of any route a reader can use", () => {

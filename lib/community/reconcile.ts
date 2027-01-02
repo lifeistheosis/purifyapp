@@ -1,7 +1,7 @@
 // Keeping what did not change, between two reads of the feed.
 //
-// The feed refreshes itself every eight seconds (components/community/
-// CommunityClient.tsx). Each refresh used to hand React fifty brand-new post
+// The feed refreshes itself while it is looked at (components/community/feed/
+// useFeed.ts). Each refresh used to hand React fifty brand-new post
 // objects and a fresh map of the reader's own reactions, so every post card
 // re-rendered on every tick whether anything had changed or not. Measured
 // 2026-10-02 on a phone-speed CPU: about four seconds of blocked main thread
@@ -78,7 +78,7 @@ export function sameLists<V>(prev: Record<string, V[]>, next: Record<string, V[]
 }
 
 /** The previous set when the next one holds the same members. */
-export function sameMembers(prev: Set<string>, next: Iterable<string>): Set<string> {
+export function sameMembers(prev: ReadonlySet<string>, next: Iterable<string>): ReadonlySet<string> {
   const n = new Set(next);
   if (n.size !== prev.size) return n;
   for (const v of n) if (!prev.has(v)) return n;

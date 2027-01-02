@@ -2,9 +2,13 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { cappedApi } from "@/lib/supabase/__tests__/cappedApi";
+
+import { aPost, en, uuid } from "./drawn";
+import { asked, community, freshServer, say, server } from "./screen";
+import { closePage, shows, tap, write } from "./standIn";
 
 /**
  * A block stops writing (1.9, campaigns-fable.md section 9, item 6).
@@ -110,14 +114,21 @@ describe("a reply under the posts of someone who blocked you", () => {
 });
 
 describe("the reader who was refused", () => {
-  it("is told why, and keeps their words: nothing waits as \"Not sent\" to try again", () => {
-    const src = readFileSync(join(process.cwd(), "components/community/CommunityClient.tsx"), "utf8");
-    const at = src.indexOf('res.code === "blocked"');
-    expect(at).toBeGreaterThan(-1);
-    const branch = src.slice(at, src.indexOf("return;", at));
-    expect(branch).toContain("setPending((list) => list.filter((p) => p.tempId !== tempId));");
-    expect(branch).toContain("setDraft(text);");
-    expect(branch).toContain('setActionError(res.error ?? t("community.replyFailed"));');
+  beforeEach(freshServer);
+  afterEach(closePage);
+
+  it("is told why, and keeps their words: nothing waits as \"Not sent\" to try again", async () => {
+    const WHY = "You can't reply to this post.";
+    server.posts = [aPost()];
+    server.says[`POST /api/community/posts/${uuid(1)}/replies`] = say({ error: WHY, code: "blocked" }, 403);
+    const page = await community(`/community/?post=${uuid(1)}`);
+    await write(page.querySelector(".reply-field"), "Lord, have mercy.");
+    await tap(page.querySelector(".reply-send"));
+    expect(asked("POST")).toHaveLength(1);
+    expect(page.querySelectorAll("[data-pending]")).toEqual([]);
+    expect(page.querySelector(".reply-field")!.value).toBe("Lord, have mercy.");
+    expect(page.querySelector('[role="alert"]')!.textContent).toBe(WHY);
+    expect(shows()).not.toContain(en["community.replyNotSent"]);
   });
 });
 
