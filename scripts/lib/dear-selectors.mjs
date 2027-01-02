@@ -12,7 +12,9 @@
 //               anything enters or leaves the page, every element of that tag in it is worked out again: a chapter of the
 //               Bible has two buttons for each verse, and six such rules cost any sheet opened there 29 ms each on a slow
 //               phone; a member's profile opened with a tenth more work (January 2, 2027, two chats, each by its own
-//               measure). The cure is a mark on the few it means. `body` and `html` stand once, and may be named.
+//               measure). The cure is a mark on the few it means. `body` and `html` stand once, and may be named; so
+//               may `textarea`, of which a page has one or two: counted that day on six pages, such a rule had nothing
+//               more worked out. One that ends in `svg` had 575 of them, on the longest psalm on a computer.
 //
 //   "inline"    `[style…]` asked of anything before the last part of a selector, when that part names a tag alone or
 //               nothing. Every change of any inline style then restyles each such element under the one that changed:
@@ -116,7 +118,7 @@ export function dearSelectors(css) {
       // The part a rule dresses stands inside :is() too: `.a:is(:where(.b):has(c) *)`, as Tailwind writes group-has.
       const inner = [...selector.matchAll(/:(?:is|where)\(/g)].flatMap((m) => list(selector.slice(m.index + m[0].length, closes(selector, m.index + m[0].length - 1))).map(steps));
       if ([parts, ...inner].some((p) => p.slice(0, -1).some((s) => s.includes(":has(")) && !names(p.at(-1).replaceAll("&", ".x")))) found.push({ why: "nameless", selector });
-      else if (parts.slice(0, -1).some((s) => s.includes(":has(")) && !names(parts.at(-1).replaceAll("&", ".x"), false) && !/^(body|html)(?![-\w])/.test(parts.at(-1))) found.push({ why: "tag", selector });
+      else if (parts.slice(0, -1).some((s) => s.includes(":has(")) && !names(parts.at(-1).replaceAll("&", ".x"), false) && !/^(body|html|textarea)(?![-\w])/.test(parts.at(-1))) found.push({ why: "tag", selector });
     }
   }
   for (const [, head] of text.matchAll(/([^{};]*[+~][^{};]*)\{/g)) {
