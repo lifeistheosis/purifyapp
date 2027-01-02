@@ -134,28 +134,17 @@ for (const native of [false, true]) {
   const name = (c: Card) => c.key;
 
   describe(`every row, in ${build}`, () => {
-    it("parts two books of one picture on the desert and Egypt rows, and keeps both", () => {
-      for (const id of ["desert", "egypt"] as const) {
-        const row = traditionRows(room).find((r) => r.id === id)!.cards;
-        const keys = row.map((c) => c.key);
-        const life = keys.indexOf("pachomius-the-great/life-of-pachomius");
-        const isidora = keys.indexOf("isidora-of-tabenna/life-of-isidora");
-        // December's saints (1.9) brought whole Lives of Egypt that rank above
-        // St. Isidora's excerpts, and January's Butler Lives (2026-11-11) whole
-        // Lives of the desert (St. Theodosius, St. Euthymius, the Fathers of
-        // Sinai): each row shows sixteen of its books, and hers is reached on
-        // neither, so the parting is not in question there. The desert row
-        // still ends on St. Pachomius's Life; on the Egypt row, Sts. Cyrus and
-        // John's martyrdom now takes its sixteenth place.
-        if (isidora < 0) {
-          expect(row.length, id).toBe(16);
-          if (id === "desert") expect(life, id).toBeGreaterThanOrEqual(0);
-          continue;
-        }
-        expect(life, id).toBeGreaterThanOrEqual(0);
-        expect(isidora, id).toBeGreaterThanOrEqual(0);
-        expect(Math.abs(life - isidora), id).toBeGreaterThan(1);
-      }
+    it("parts two books of one picture on the desert row, and keeps both", () => {
+      const row = (id: "desert" | "egypt") => traditionRows(room).find((r) => r.id === id)!.cards.map(name);
+      // Each row shows sixteen of its books. Until January 2027 the two of one picture were St. Pachomius's Life and St.
+      // Isidora's. More Lives have come since, and the sayings of Abba Macarius (N52), who stands here with two books under
+      // his one icon: those two are parted now.
+      for (const id of ["desert", "egypt"] as const) expect(row(id), id).toHaveLength(16);
+      const life = row("desert").indexOf("macarius-the-great/life-of-macarius");
+      const sayings = row("desert").indexOf("macarius-the-great/sayings-of-abba-macarius");
+      expect(life).toBeGreaterThanOrEqual(0);
+      expect(sayings).toBeGreaterThanOrEqual(0);
+      expect(Math.abs(life - sayings)).toBeGreaterThan(1);
     });
 
     it("never stands two of one picture side by side on a row drawn from more than it shows", () => {
