@@ -478,20 +478,20 @@ export const SAINTS: Saint[] = [
  iconUrl: "/saints/icons/athanasius-the-great.v4.jpg",
  name: "St. Athanasius the Great",
  epithet: "Patriarch of Alexandria · Pillar of Orthodoxy",
- born: "c. 296 (Alexandria)",
+ born: "c. 297 (Alexandria)",
  reposed: "May 2, 373",
  feastDays: ["January 18", "May 2"],
  see: "Alexandria",
  shortBio:
  "The fearless defender of the Council of Nicaea against the Arian heresy, exiled five times for his confession that the Son is consubstantial with the Father.",
  life: [
- "Born in Alexandria around 296, Athanasius was raised in a Christian household and educated in the classical curriculum of his city. While still a young man he wrote two companion treatises, Against the Heathen and On the Incarnation, that already showed the mind which would shape the century: that the Word through whom all things were made had entered His own creation to remake it from within.",
- "As a young deacon he accompanied his bishop, Alexander, to the First Ecumenical Council at Nicaea in 325. There the priest Arius taught that the Son was a creature, that there was once when He was not. Athanasius saw at once what was at stake: if the Son is not true God of true God, then He cannot make us partakers of God, and no one is saved. The Council confessed the Son to be of one essence with the Father, and that word became the labor of Athanasius's life.",
- "On Alexander's repose in 328, Athanasius, barely thirty, was elevated to the patriarchal throne of Alexandria. He would hold it for forty-five years, but spend seventeen of them in exile.",
- "Five times he was driven from his see by emperors who sought peace with the Arian party: to Trier, to Rome, to the desert of the Egyptian monks, and to the catacombs and house-roofs of his own city. Each time he returned, and each time he taught the same thing: that if the Son is not what the Father is, no man is saved. From his pen in those years came the Four Discourses Against the Arians, the Defence of the Nicene Definition, and On the Councils, the great arsenal of Nicene theology.",
- "In the Egyptian desert he found not only refuge but friendship. He knew St. Anthony the Great, and after the hermit's repose he wrote the Life of Antony, the book that carried the monastic ideal across the whole Empire and set countless souls, Augustine among them, on the path to God.",
- "Against him stood the power of emperors and the eloquence of the learned; for him stood the Scriptures, the monks, and the faith of the simple. Twice St. Anthony himself came down from the mountain to stand publicly at his side. The age would later remember the lonely struggle in a single phrase: Athanasius against the world.",
- "He outlived nearly every emperor who exiled him. He reposed in peace in Alexandria on May 2, 373, having seen the faith of Nicaea publicly confirmed once more before his death. The Church keeps him as the Pillar of Orthodoxy and a Father of the Fathers, and reads his treatise On the Incarnation still as the clearest brief statement of why God became man.",
+ "Athanasius was born in Alexandria about 297, into a Christian family. He had the schooling of his city, and he gave himself still more to the Scriptures. The Church tells that he once played with other children by the sea, and that they made him their bishop. St. Alexander, the Patriarch, watched from a window while the boy baptized his playmates. He sent for the children and their parents, and found that it had been done just as it is done in church. From then on he cared for the boy himself, and in time made him a reader, and then his deacon.",
+ "While he was still young he wrote two books that belong together, Against the Heathen and On the Incarnation. They say what he would say all his life: the Word of God, through whom all things were made, came into His own creation to make it new from within.",
+ "In 325 he went with his bishop to the First Ecumenical Council, at Nicaea. Arius, a priest of their own city, taught that the Son of God had been made, and that there was a time when He was not. No one at the Council was more zealous for the truth than the deacon Athanasius. He saw what was at stake: if the Son is not true God, He cannot make us partakers of God. The Council confessed that the Son is of one essence with the Father, and so we say in the Creed to this day. From then on the Arians hated him.",
+ "St. Alexander died in 328, and the people asked for Athanasius with one voice. He said that he was not worthy of it, and gave way only because they would have nobody else. He was their bishop for almost forty-five years, and spent more than seventeen of them in exile.",
+ "Five times emperors drove him from his city, most often because the Arians had their ear. He was sent to Trier, he found shelter in Rome, he lived hidden among the monks of Egypt for six years, he fled up the Nile from Julian, who had gone back to the pagan gods, and under Valens he hid for four months in a tomb of his family. One night in 356 soldiers surrounded the church where he kept vigil with his people. He sat down on his throne and had a psalm read, and he would not go before they were safe.",
+ "Through all of it he went on writing: the Four Discourses Against the Arians, On the Nicene Definition, On the Councils. The monks were his friends. Once St. Anthony himself came down from his mountain to Alexandria, and told the people to have nothing to do with the Arians. After Anthony's death Athanasius wrote his Life, and it carried the way of the monks across the whole Empire. St. Augustine tells in his Confessions how the story of Anthony reached him, shortly before he turned to God.",
+ "Later ages said it in one line: Athanasius against the world. In the end his people would not be without him, and Valens let him stay. He had peace for the last seven years of his life, and died in Alexandria on May 2, 373. The Church keeps that day, and on January 18 she remembers him together with St. Cyril, a later bishop of the same city. On the Incarnation is read to this day by people who ask why God became man.",
  ],
  quotes: [
  {
@@ -573,6 +573,15 @@ export const SAINTS: Saint[] = [
  blurb:
  "Athanasius's life of his friend St. Anthony the Great: the call of the Gospel, the long warfare in the tombs and the desert, and the wisdom by which the desert was made a city. The book that carried monasticism across the world.",
  topics: ["Monasticism", "Asceticism", "Spiritual Warfare", "Desert", "Prayer"],
+ },
+ {
+ slug: "athanasius-in-the-witnesses",
+ title: "St. Athanasius in the Witnesses' Words",
+ subtitle: "Socrates and Theodoret",
+ year: "c. 440 to 450",
+ blurb:
+ "The boy whom the other children made their bishop, the night when soldiers surrounded his church, in his own words, the boat that he had turned round on the Nile, and his rest. As two Church historians of the next century tell it, in the public-domain English of the Nicene and Post-Nicene Fathers.",
+ topics: ["Courage", "Arianism", "Church History", "Exile"],
  },
  ],
  disciples: [
