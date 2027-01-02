@@ -14504,6 +14504,8 @@ await section(100, async () => {
   const nobody = await reader({ signed: false, set: { "purify.prayers.morning.dates": JSON.stringify([back(2), back(1), back(0)]) } });
   await go(nobody.page, "/vault/");
   await nobody.page.waitForFunction(() => document.querySelector("[data-users-vault] [data-vault-arch]")?.getAttribute("data-vault-arch") === "3", null, { timeout: 15000 }).catch(() => {});
+  // What lies under the first look is drawn the moment after the page has opened.
+  await nobody.page.locator("[data-vault-foot]").waitFor({ timeout: 15000 }).catch(() => {});
   const phone = await nobody.page.evaluate(() => ({ stones: document.querySelector("[data-users-vault] [data-vault-arch]")?.getAttribute("data-vault-arch"), to: document.querySelector("[data-vault-foot] a")?.getAttribute("href") ?? null }));
   must(phone.stones === "3" && /^\/signin\/?\?next=\/vault$/.test(phone.to ?? "") && nobody.rows.length === 0, `who is not signed in has the days of this phone and the way to sign in, and no account is asked (${phone.stones} stones, ${phone.to}, ${nobody.rows.length} questions)`);
   must(faults(nobody.errors).length === 0, `no page errors${faults(nobody.errors).length ? ": " + faults(nobody.errors).slice(0, 2).join(" | ") : ""}`);

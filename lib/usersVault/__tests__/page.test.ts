@@ -64,6 +64,9 @@ describe("the users' Vault", () => {
     expect(code("components/profile/YourLife.tsx")).toContain("<VaultDoor />");
     expect(code("components/mobile/YouMobile.tsx")).not.toContain("WrappedDoor");
     expect(code(`${DIR}/VaultPage.tsx`)).toContain("<WrappedDoor");
+    // Its stones are laid once it is near, and never in one go: the page opens without them.
+    expect(code("components/wrapped/WrappedDoor.tsx")).toMatch(/new IntersectionObserver\([\s\S]*draw\(\);/);
+    expect(code("lib/wrapped/still.ts")).not.toContain("atOnce");
     // The door and the page are one arch, which grows from the one into the other (lib/ui/routeMotion.ts).
     expect(code(`${DIR}/VaultDoor.tsx`)).toContain('carry="users-vault"');
     expect(code(`${DIR}/VaultPage.tsx`)).toContain('carryInto="users-vault"');

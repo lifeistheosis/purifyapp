@@ -25,11 +25,23 @@ export function WrappedDoor({ className = "" }: { className?: string }) {
     const el = canvas.current;
     if (!el?.parentElement) return;
     const draw = () => void stillPicture(el, yearStrip(NAME_YEAR), YEAR_STRIP, stoneColors(el.parentElement!));
-    draw();
     // Another look was put on: the same stones in its colors.
     const watch = new MutationObserver(draw);
-    watch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-look", "data-reading-mode", "data-theme"] });
-    return () => watch.disconnect();
+    // The stones are work, and the card stands far down its page: they are laid once it is less than a screen away.
+    const near = new IntersectionObserver(
+      (seen) => {
+        if (!seen.some((e) => e.isIntersecting)) return;
+        near.disconnect();
+        draw();
+        watch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-look", "data-reading-mode", "data-theme"] });
+      },
+      { rootMargin: "100% 0px" },
+    );
+    near.observe(el);
+    return () => {
+      near.disconnect();
+      watch.disconnect();
+    };
   }, [open]);
 
   if (!open) return null;

@@ -27,6 +27,7 @@ import type { EarnedPalettes } from "@/lib/reader/earned";
 import type { ReadingTheme } from "@/lib/reader/readingModes";
 import { cardHref } from "@/lib/reading/select";
 import { canMoveInPage, movePage, partsAfter } from "@/lib/ui/inPageMove";
+import { useAfterOpening } from "@/lib/ui/useRowsNow";
 import { ARCH_STONES } from "@/lib/usersVault/arch";
 import { sawStones, stonesSeen } from "@/lib/usersVault/store";
 import { heldOn, newest, type Shelf, type Thing } from "@/lib/usersVault/things";
@@ -49,6 +50,9 @@ const BEGIN: Readonly<Partial<Record<string, string>>> = { "badge:psalter": "/pl
 
 const SMALL = "ui-quiet ui-small tap-press hit-44";
 
+/** From this width the niches stand beside the arch, all of them in the first look. */
+const BESIDE = "(min-width: 768px)";
+
 export function VaultPage() {
   const { t, tn } = useTranslate();
   const vault = useUsersVault(true);
@@ -57,6 +61,12 @@ export function VaultPage() {
   const [turned, setTurned] = useState(false);
   const arch = useRef<HTMLDivElement>(null);
   const said = useRef<HTMLDivElement>(null);
+
+  // On a phone the page opens with what its first look shows, the arch and the first row under it; what lies further down is
+  // drawn the moment after, so that the tap is answered at once on an older phone too. A step back has all of it from the start.
+  const opened = useAfterOpening();
+  const [beside] = useState(() => typeof window !== "undefined" && window.matchMedia(BESIDE).matches);
+  const whole = opened || beside;
 
   // Nothing is taken out before it is known what there is: on a first visit that is the account's answer.
   const known = vault.ready && !vault.waiting;
@@ -129,9 +139,8 @@ export function VaultPage() {
 
         <div className="mt-7 md:mt-0">
           {known
-            ? SHELVES.map(({ shelf, name }, i) => {
+            ? SHELVES.filter(({ shelf }) => vault.all.some((x) => x.shelf === shelf)).slice(0, whole ? undefined : 1).map(({ shelf, name }, i) => {
                 const here = vault.all.filter((x) => x.shelf === shelf);
-                if (!here.length) return null;
                 const held = heldOn(vault.all, shelf);
                 return (
                   <section key={shelf} aria-labelledby={`vault-${shelf}`} className={cn(i > 0 && "mt-7")}>
@@ -151,7 +160,7 @@ export function VaultPage() {
                 );
               })
             : null}
-          {known ? (
+          {known && whole ? (
             <>
               <Figures best={vault.best} className="mt-8" />
               <WrappedDoor className="mt-8" />

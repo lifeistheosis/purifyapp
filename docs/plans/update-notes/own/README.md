@@ -120,3 +120,10 @@ His words: "this is going to go alongside their little collection, I guess, of t
 **What it is made of.** Nothing new is kept in the account and there is no new table. The days, the plans read to their end and the badges come from the account, asked for at most every ten minutes and then only for the last weeks; the rest is on the phone. It stands whole at the tap and without a signal. A reader without Plus sees on one line that what they keep lives on the device and that Plus carries it, with nothing to press. Who is not signed in has the days of the phone, and the way to sign in.
 
 **Names.** In code and papers "the users' Vault" (`lib/usersVault`, `components/usersVault`); "the Vault" alone stays his name for unused work.
+
+**Measured.** The page, a badge turned over, what is still to come, a first day and You in all looks by pixels at 390 wide, the page at 800 and 1032: no fault. On an older phone it opens in 700 ms, as the journal does (737); You opens in 1091 beside 1003 in Android 123. It took 1477 at first, and half of that was the "2026" of Wrapped laying its stones far down the page: it lays them now once it is less than a screen away and a few at a time, and what lies under a phone's first look is drawn the moment after the page is open. Arabic, German, large letters, 320 and 360 wide, a phone on its side, a tablet both ways, iOS 15, no signal, a slow account, nobody signed in, no Plus, a first day, a whole arch, motion off: drawn and looked at. A thing going up into the arch and back was looked at moment by moment, ten times slower, near and from the foot of the page. The walk's section 100 opens it by a finger and reads what the account is asked.
+
+**Open.**
+- The words wait for the other twenty languages (`lib/i18n/waiting/vaultNew`), with Admin's chat.
+- Where the website keeps no day for a badge (First Year), its back has the name alone.
+- Settings has no row for it yet: the builder's page, asked by message.
