@@ -2,9 +2,9 @@
 
 My record, for the Overseer and the next chat. His notes in his own words: `../notes.md`. The first step is to count, to find and to prepare. **What is ready lies here as patches and papers: nothing in the app is changed from this folder.**
 
-**Resting since January 1, 2027, 19:52 UTC, until the Overseer writes.** What is half done is saved, and "Where the half-done stands" says how far each is.
+**At work, January 2, 2027, 00:41 UTC:** the second look at St. Anthony's nine cards (part 2). Everything else rests until the Overseer writes. What is half done is saved, and "Where the half-done stands" says how far each is.
 
-**Ven's two answers, January 1, 19:32 UTC.** "Nine old icons in place of new ones": **No,** the nine stay as they are. "Eight saints: a drawing, or wait for an icon?": **Wait for an icon.**
+**Ven's answers, January 1, 2027.** At 19:32 UTC, "Nine old icons in place of new ones": **No,** the nine stay as they are. "Eight saints: a drawing, or wait for an icon?": **Wait for an icon.** And at 23:54 UTC, "The saint of the day tells his story": **Yes.**
 
 | Part | Note | Paper | Stands at |
 |---|---|---|---|
@@ -16,7 +16,8 @@ My record, for the Overseer and the next chat. His notes in his own words: `../n
 | 1g | N52, room for them in the apps | `patches.md`, `lighter-icons.patch` | Ready |
 | 1h | N52, the sheet for one who knows icons: the thirteen, on three sides | `icons-for-a-priest.pdf`, `icons-for-a-priest.mjs`, `cuts.json` | Ready. The fifth paper of the envelope for his priest, by Ven's own hand |
 | 1d | N52, the works free in English and not here | `works.md` | Half done, a draft |
-| 2 | N33, one saint in cards | `story/anthony-the-great.md` | Written. A fresh check is still to come |
+| 1i | N52, one word of the *Life of Antony*, as the book prints it | `patches.md`, `life-of-antony.patch` | Ready |
+| 2 | N33, one saint in cards | `story/anthony-the-great.md`, `story/anthony-the-great.json`, `story/check.mjs` | Written, checked by one who had not written it, and mended. The second look runs |
 | 3 | N51, Hispanic saints | `hispanic-saints.md`, `hispanic-saints.json` | Half done, a draft |
 | 4 | The way through all of them | | Not begun as a paper. What it rests on is below |
 
@@ -31,7 +32,7 @@ My record, for the Overseer and the next chat. His notes in his own words: `../n
 - **Fifty more better pictures are found** (`icons-found.json`) and neither cut nor laid on; three of them wait for an answer on who is painted. They need room in the apps first: `icons.md`, the last section.
 - **The works:** `works.md` says what is free for twenty Fathers. No text is opened yet.
 - **The Hispanic saints:** the first list stands, each with its source. The two forms of the bishops' list are still to be compared, and the old witnesses opened.
-- **The story of St. Anthony:** written, each card with its source. One who did not write it still has to check every card. Suggestions draws the cards with a picture each, from a small shelf of old photographs that a card picks by one word (`../system/today/scenes/README.md`). That is a drawing until Ven's yes, so no such word is written before the Overseer says so.
+- **The next saints' stories:** none is begun. The Overseer writes when Today is being built, January's great saints first. St. Anthony's nine cards are whole, and Suggestions lays them into the app with Today (`story/anthony-the-great.json`). How each of the others is written and checked: "The form, for every saint", at the end of his paper. A scene for a card comes from the shelf of old photographs (`../system/today/scenes/README.md`).
 - **The way through all of them,** in short: saints with no picture first, then by the coming feasts, and nobody is left out. In each batch the picture with its rights, the life with its sources shown, the works, and the languages a native reader has read. Whoever writes a life never checks it. Three things stand before it: room in the apps, the letters for 18 saints (`docs/1.9-build/PERMISSION-LETTERS.md`, by Ven's own hand), and his word on whether the 199 short entries may get a life in our own plain words with the sources named, as St. Xenia of Petersburg has.
 - **Community posts tagged for this section, open, nothing recorded yet:** `b4a0520e-2887-475f-8162-64c2b98c209d`, `7f4f1372-2c8e-4182-87e2-08ecb631f70b`, `339ca22f-c5e3-49e6-86b7-76e5ed6f2497`.
 

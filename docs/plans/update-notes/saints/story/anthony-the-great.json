@@ -1,0 +1,49 @@
+{
+  "slug": "anthony-the-great",
+  "minutes": 2,
+  "cards": [
+    {
+      "title": "St. Anthony the Great",
+      "day": "January 17",
+      "text": "After a night of pain, he asked the Lord: where were You? This is his story, and the answer he was given."
+    },
+    {
+      "scene": "nile",
+      "text": "Egypt, about the year 270. Anthony is about twenty. His father and mother have died. He has a little sister, and much land, rich and beautiful."
+    },
+    {
+      "scene": "church",
+      "text": "He enters church as the Gospel is read: “If thou wilt be perfect, go and sell that thou hast, and give to the poor ... and come and follow me.” He goes straight out and gives his land away. He leaves his sister in good hands.",
+      "gloss": "If thou wilt: if you want to",
+      "cite": { "kind": "scripture", "book": "matthew", "chapter": 19, "from": 21 }
+    },
+    {
+      "scene": "tomb",
+      "text": "After years of learning from good men, he prays alone in a tomb. One night demons beat him, and he is found as if dead. Relatives and neighbors sit round him in church. About midnight he wakes, and asks a friend to carry him back."
+    },
+    {
+      "scene": "cave",
+      "text": "Back in the tomb he cannot stand, so he prays lying down. The demons come again, and he does not run. Then the roof seems to open. A ray of light comes down, and the pain is gone. He asks: “Where wert thou?”",
+      "cite": { "kind": "work", "saint": "anthony-the-great", "work": "life-of-antony", "section": 2, "paragraph": 12 }
+    },
+    {
+      "text": "“Antony, I was here, but I waited to see thy fight; wherefore since thou hast endured, and hast not been worsted, I will ever be a succour to thee, and will make thy name known everywhere.”",
+      "gloss": "Worsted: defeated. Succour: help in trouble",
+      "cite": { "kind": "work", "saint": "anthony-the-great", "work": "life-of-antony", "section": 2, "paragraph": 12 }
+    },
+    {
+      "scene": "desert",
+      "text": "At about thirty-five he shuts himself in an old desert fort and prays alone for nearly twenty years. Many long to live like him, and his friends break down the door. He comes out well, and at peace. In time the desert fills with monks."
+    },
+    {
+      "scene": "constantine",
+      "text": "Even the emperor Constantine writes to him. Anthony tells the monks: “Do not be astonished if an emperor writes to us, for he is a man; but rather wonder that God wrote the Law for men and has spoken to us through His own Son.”",
+      "cite": { "kind": "work", "saint": "anthony-the-great", "work": "life-of-antony", "section": 2, "paragraph": 83 }
+    },
+    {
+      "title": "Take this with you today",
+      "text": "He is about a hundred and five years old. Two monks are beside him at the end. He tells them to “ever breathe Christ, and trust Him.”",
+      "cite": { "kind": "work", "saint": "anthony-the-great", "work": "life-of-antony", "section": 2, "paragraph": 93 }
+    }
+  ]
+}
