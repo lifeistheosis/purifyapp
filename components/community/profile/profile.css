@@ -75,10 +75,12 @@
   overflow: hidden;
   pointer-events: none;
  }
+ /* As wide as its box and never wider: three to one at 128 high would ask 384 of a phone that has 360 (build 127). */
  .pf-cloth {
   position: relative;
   aspect-ratio: 3 / 1;
-  width: 100%;
+  width: 0;
+  min-width: 100%;
   min-height: 128px;
   max-height: 200px;
   overflow: hidden;
@@ -101,30 +103,40 @@
   min-height: 0;
   max-height: none;
  }
- /* The cloth hangs from its hem: a row of it is always whole there, however high the band. */
- .pf-weave {
-  background-position: 50% 100%;
- }
- .pf-hem {
-  background-position: 50% 0;
- }
+ /* The cloth and its hem, each one drawing repeated over its box (art/band.ts). */
  .pf-weave {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
  }
- .pf-hem {
+ .pf-hem,
+ .pf-foot {
   position: relative;
+  display: block;
+  width: 100%;
   height: 18px;
  }
  /* With no color chosen the cloth is the card's own, its threads light on a dark look and dark on a light one. */
  .pf-hem[data-plain] {
   background-color: var(--card);
  }
- .pf-band [data-plain] {
-  background-image: var(--w-light);
+ .pf-band {
+  --w-shape: rgb(255 255 255 / 0.05);
+  --w-line: rgb(255 255 255 / 0.12);
+  --w-thread: rgb(255 255 255 / 0.5);
  }
- html[data-reading-mode="parchment"] .pf-band:not(.theme-island *) [data-plain] {
-  background-image: var(--w-shade);
+ html[data-reading-mode="parchment"] .pf-band:not(.theme-island *) {
+  --w-shape: rgb(0 0 0 / 0.045);
+  --w-line: rgb(0 0 0 / 0.12);
+  --w-thread: rgb(0 0 0 / 0.42);
+ }
+ .pf-band [data-looks="light"],
+ html[data-reading-mode="parchment"] .pf-band:not(.theme-island *) [data-looks="dark"] {
+  display: none;
+ }
+ html[data-reading-mode="parchment"] .pf-band:not(.theme-island *) [data-looks="light"] {
+  display: block;
  }
  .pf-picture {
   position: absolute;
@@ -208,12 +220,6 @@
  }
  .pf-status-place {
   min-height: 33px;
- }
-
- /* The hem again, where a themed profile ends. */
- .pf-foot {
-  height: 18px;
-  background-position: 50% 0;
  }
 
  /* Whose profile it is, once their own name has gone up past the sheet's edge. */
@@ -494,6 +500,7 @@
 }
 .pf-weave[data-drift] {
  inset-inline: -36px;
+ width: calc(100% + 72px);
 }
 @keyframes pf-drift {
  from { transform: translate3d(-34px, 0, 0) scale(1.14); }
@@ -503,7 +510,7 @@
 .pf-scene {
  position: absolute;
  inset-inline: 0;
- background-position: 50% 0;
+ width: 100%;
 }
 .pf-scene[data-lie="air"] {
  height: calc(100% + var(--h) * 2);
@@ -527,8 +534,6 @@
 .pf-scene[data-lie="hem"] {
  bottom: 0;
  height: var(--h);
- background-repeat: repeat-x;
- background-position: 50% 100%;
 }
 .pf-scene[data-lie="hem"][data-move="rise"] {
  animation: pf-plume var(--ms) var(--ease-house) backwards;

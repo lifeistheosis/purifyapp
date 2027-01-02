@@ -1,20 +1,39 @@
-// The band at a profile's top, and the hem that closes it, as the stylesheet takes them (N41): which cloth a stored color is,
-// in which threads, and both as small pictures in text, drawn once and kept. No picture file: the app carries no more for it.
+// The band at a profile's top, and the hem that closes it (N41): which cloth a stored color is, in which threads, and how one
+// repeat of it is laid over its box. No picture file: the app carries no more for it.
 
 import { clothTile, type ClothId } from "@/components/community/profile/art/cloths";
-import { HEM, hemTile, type HemId } from "@/components/community/profile/art/hems";
-import { step, tonesOf, type Tile, type Tones } from "@/components/community/profile/art/ornament";
+import { hemTile, type HemId } from "@/components/community/profile/art/hems";
+import { n, step, tonesOf, type Tile, type Tones } from "@/components/community/profile/art/ornament";
 import { BANNER_COLORS, GREYS, THEMES, normalizeHex, readableThemeColor, type Cosmetics } from "@/lib/profile/cosmetics";
 import { themeLook, type ThemeId } from "@/lib/profile/look";
 import { oklchOf, rgbOfHex } from "@/lib/ui/goldTone";
 
-/** A cloth, a hem or a scene as a style: its ground, its drawing, and how large one repeat is. */
-export type Woven = { backgroundColor?: string; backgroundImage: string; backgroundSize: string };
+/** A cloth, a hem, a light or a scene as it is laid: one repeat, and the ground under it. */
+export type Woven = Tile & {
+  ground?: string;
+  /** The paint its threads are shown in, where they are lit: a gradient named `~p`. */
+  paint?: string;
+  /** The looks it is drawn for, where one drawing does not serve them all: the stylesheet shows the one and hides the other. */
+  looks?: "dark" | "light";
+};
+
+/**
+ * One repeat laid over its whole box, as the inside of an svg: from the middle of the box's foot, so that a cloth always has
+ * a whole row of itself on the hem it hangs from, or from the middle of its top.
+ *
+ * Drawn in the page itself and never as a picture in the style: each such picture is a page of its own to the browser, and a
+ * dressed profile opened nine of them under the tap (N47). `name`: the drawing's own in the page, since two cards can stand
+ * there at once, and a pattern in a card that is hidden would paint nothing in the other.
+ */
+export function laid(t: Woven, name: string, from: "foot" | "top" = "foot"): string {
+  const foot = from === "foot";
+  const box = `x="-50%" y="${foot ? "-100%" : "0"}" width="100%" height="100%"`;
+  const repeat = `<pattern id="~" patternUnits="userSpaceOnUse" x="${n(-t.w / 2)}" y="${foot ? -t.h : 0}" width="${t.w}" height="${t.h}">${t.draw}</pattern>`;
+  const shown = t.paint ? `${t.paint}<mask id="~m" maskUnits="userSpaceOnUse" ${box}><rect ${box} fill="url(#~)"/></mask><rect ${box} fill="url(#~p)" mask="url(#~m)"/>` : `<rect ${box} fill="url(#~)"/>`;
+  return `<svg x="50%" y="${foot ? "100%" : "0"}" overflow="visible">${repeat}${shown}</svg>`.replaceAll("~", name);
+}
 
 const GOLD = "#e2c27c";
-const SVG = "xmlns='http://www.w3.org/2000/svg'";
-export const pictureOf = (t: Tile) => `url("data:image/svg+xml,${encodeURIComponent(`<svg ${SVG} width='${t.w}' height='${t.h}' viewBox='0 0 ${t.w} ${t.h}'>${t.draw}</svg>`)}")`;
-export const wovenOf = (t: Tile, ground?: string): Woven => ({ ...(ground ? { backgroundColor: ground } : {}), backgroundImage: pictureOf(t), backgroundSize: `${t.w}px ${t.h}px` });
 
 type Kind = { cloth: ClothId; hem: HemId; own?: Partial<Tones> };
 const KINDS: Record<string, Kind> = {
@@ -51,71 +70,72 @@ const once = (key: string, make: () => Woven) => {
   return w;
 };
 
-const clothOf = (hex: string) => once(`c${hex}`, () => wovenOf(clothTile(kindOf(hex).cloth, tonesFor(hex, kindOf(hex).own)), hex));
+const clothOf = (hex: string) => once(`c${hex}`, () => ({ ...clothTile(kindOf(hex).cloth, tonesFor(hex, kindOf(hex).own)), ground: hex }));
+/** Gold leaf on a hem's threads, for a dark look and for a light one. */
+const GILT = { dark: { line: "#c9a25a", thread: "#fbe9bd" }, light: { line: "#b98834", thread: "#8a611c" } } as const;
 function hemOf(hex: string, kind: Kind, gilded: boolean): Woven {
   return once(`h${hex}${kind.hem}${gilded}`, () => {
     const pale = oklchOf(rgbOfHex(hex)!).L >= 0.76;
     const ground = step(hex, -0.09, 0.9);
     const tones = pale ? { ...tonesFor(hex), line: step(hex, -0.3) } : { ...tonesOf(ground, kind.own), line: step(hex, 0.12) };
-    return wovenOf(hemTile(kind.hem, gilded ? { ...tones, line: "#c9a25a", thread: "#fbe9bd" } : tones), ground);
+    return { ...hemTile(kind.hem, gilded ? { ...tones, ...GILT.dark } : tones), ground };
   });
 }
 
 /**
  * The moving banners are the same cloth in another light: its own threads, lit. Gold leaf turns them gold, Aurora green and
- * violet, Dome light whitens them from above, Candle glow warms them from the hem up. One picture of the threads alone, laid
+ * violet, Dome light whitens them from above, Candle glow warms them from the hem up. The threads alone, in that paint, lie
  * over the cloth thread on thread; nothing shines past them, so no light is pooled on the band.
  */
 type Lit = "shimmer" | "aurora" | "rays" | "glow";
-/** The paint of each, for threads on a deep cloth and on a pale one, the way it runs, and over how many repeats: an odd
-    number across, so that the middle of the picture is the middle of one repeat, as the cloth's own is. */
-const PAINT: Record<Lit, { deep: readonly string[]; pale: readonly string[]; way: "across" | "up" | "down"; wide: number; tall: number }> = {
-  shimmer: { deep: ["#d9ab55", "#fdeec2", "#d9ab55"], pale: ["#8a611c", "#b98834", "#8a611c"], way: "across", wide: 3, tall: 1 },
-  aurora: { deep: ["#6fe6bd", "#74c8f2", "#b596ff", "#f0a6e2", "#6fe6bd"], pale: ["#0f7a5a", "#1c6694", "#5b3fb8", "#8d3a86", "#0f7a5a"], way: "across", wide: 5, tall: 1 },
-  rays: { deep: ["#ffffff", "#ffffffb0", "#ffffff00"], pale: ["#3c3f46", "#3c3f46b0", "#3c3f4600"], way: "down", wide: 1, tall: 4 },
-  glow: { deep: ["#ffc069", "#ffc069a0", "#ffc06900"], pale: ["#9a4f00", "#9a4f00a0", "#9a4f0000"], way: "up", wide: 1, tall: 4 },
+/** The paint of each, for threads on a deep cloth and on a pale one, and the way it runs: across, over so many repeats of the
+    cloth and then again, or up from the hem, or down to it. */
+const PAINT: Record<Lit, { deep: readonly string[]; pale: readonly string[]; way: number | "up" | "down" }> = {
+  shimmer: { deep: ["#d9ab55", "#fdeec2", "#d9ab55"], pale: ["#8a611c", "#b98834", "#8a611c"], way: 3 },
+  aurora: { deep: ["#6fe6bd", "#74c8f2", "#b596ff", "#f0a6e2", "#6fe6bd"], pale: ["#0f7a5a", "#1c6694", "#5b3fb8", "#8d3a86", "#0f7a5a"], way: 5 },
+  rays: { deep: ["#ffffff", "#ffffffb0", "#ffffff00"], pale: ["#3c3f46", "#3c3f46b0", "#3c3f4600"], way: "down" },
+  glow: { deep: ["#ffc069", "#ffc069a0", "#ffc06900"], pale: ["#9a4f00", "#9a4f00a0", "#9a4f0000"], way: "up" },
 };
 /** The height the light from above or below runs over: the band's own on a phone. */
 const FALL = 168;
-function litTile(cloth: ClothId, light: Lit, pale: boolean, turned: boolean): Tile {
+function litTile(cloth: ClothId, light: Lit, pale: boolean, turned: boolean): Woven {
   const t = clothTile(cloth, { ground: "#000", shape: "#ffffff2e", line: "#fff", thread: "#fff" });
-  const { deep, pale: dark, way, wide, tall } = PAINT[light];
-  const down = tall === 1 ? 1 : Math.ceil(216 / t.h);
-  const w = t.w * wide, h = t.h * down;
+  const { deep, pale: dark, way } = PAINT[light];
   const colors = pale ? dark : deep;
   // Turned: the same colors half a length on, so that one fading through the other changes the hue of each thread.
   const stops = (turned ? [...colors.slice(colors.length >> 1, -1), ...colors.slice(0, (colors.length >> 1) + 1)] : colors).map((c, i, all) => {
     const [, hex, a] = /^(#.{6})(..)?$/.exec(c)!;
-    return `<stop offset='${i / (all.length - 1)}' stop-color='${hex}'${a ? ` stop-opacity='${parseInt(a, 16) / 255}'` : ""}/>`;
+    return `<stop offset="${i / (all.length - 1)}" stop-color="${hex}"${a ? ` stop-opacity="${(parseInt(a, 16) / 255).toFixed(2)}"` : ""}/>`;
   });
-  const run = way === "across" ? `x1='0' y1='0' x2='${w}' y2='0'` : way === "up" ? `x1='0' y1='${h}' x2='0' y2='${h - FALL}'` : `x1='0' y1='${h - FALL}' x2='0' y2='${h}'`;
-  const laid = Array.from({ length: wide * down }, (_, i) => (i ? `<use href='#t' x='${(i % wide) * t.w}' y='${Math.floor(i / wide) * t.h}'/>` : `<g id='t'>${t.draw}</g>`)).join("");
-  return { w, h, draw: `<linearGradient id='p' gradientUnits='userSpaceOnUse' ${run}>${stops.join("")}</linearGradient><mask id='m' maskUnits='userSpaceOnUse' x='0' y='0' width='${w}' height='${h}'>${laid}</mask><rect width='${w}' height='${h}' fill='url(#p)' mask='url(#m)'/>` };
+  const half = typeof way === "number" ? (t.w * way) / 2 : 0;
+  const run = half ? `x1="${n(-half)}" y1="0" x2="${n(half)}" y2="0" spreadMethod="repeat"` : way === "up" ? `x1="0" y1="0" x2="0" y2="${-FALL}"` : `x1="0" y1="${-FALL}" x2="0" y2="0"`;
+  return { ...t, paint: `<linearGradient id="~p" gradientUnits="userSpaceOnUse" ${run}>${stops.join("")}</linearGradient>` };
 }
 const isLit = (m: string | null | undefined): m is Lit => m === "shimmer" || m === "aurora" || m === "rays" || m === "glow";
-function litOf(hex: string | null, light: Lit, turned = false): Record<string, string> | Woven {
-  if (hex) return once(`l${hex}${light}${turned}`, () => wovenOf(litTile(kindOf(hex).cloth, light, oklchOf(rgbOfHex(hex)!).L >= 0.76, turned)));
-  const on = once(`l${light}${turned}`, () => wovenOf(litTile(OWN.cloth, light, false, turned)));
-  return { "--w-light": on.backgroundImage, "--w-shade": once(`d${light}${turned}`, () => wovenOf(litTile(OWN.cloth, light, true, turned))).backgroundImage, backgroundSize: on.backgroundSize };
+function litOf(hex: string | null, light: Lit, turned = false): readonly Woven[] {
+  if (hex) return [once(`l${hex}${light}${turned}`, () => litTile(kindOf(hex).cloth, light, oklchOf(rgbOfHex(hex)!).L >= 0.76, turned))];
+  return [
+    once(`l${light}${turned}`, () => ({ ...litTile(OWN.cloth, light, false, turned), looks: "dark" })),
+    once(`d${light}${turned}`, () => ({ ...litTile(OWN.cloth, light, true, turned), looks: "light" })),
+  ];
 }
 
-/** No color chosen: the plain tracery, drawn in light for the dark looks and in shade for the light ones, on the look's own fill. */
-const plain = (rgb: string, a: readonly [number, number, number]): Tones => ({ ground: "none", shape: `rgba(${rgb},${a[0]})`, line: `rgba(${rgb},${a[1]})`, thread: `rgba(${rgb},${a[2]})` });
-const LIGHT = plain("255,255,255", [0.05, 0.12, 0.5]);
-const SHADE = plain("0,0,0", [0.045, 0.12, 0.42]);
-const PLAIN = {
-  cloth: { "--w-light": pictureOf(clothTile("tracery", LIGHT)), "--w-shade": pictureOf(clothTile("tracery", SHADE)), backgroundSize: "72px 72px" },
-  hem: { "--w-light": pictureOf(hemTile("plain", LIGHT)), "--w-shade": pictureOf(hemTile("plain", SHADE)), backgroundSize: `22px ${HEM}px` },
-  gilt: { "--w-light": pictureOf(hemTile("plain", { ...LIGHT, line: "#c9a25a", thread: "#fbe9bd" })), "--w-shade": pictureOf(hemTile("plain", { ...SHADE, line: "#b98834", thread: "#8a611c" })), backgroundSize: `22px ${HEM}px` },
-} as const;
+/** No color chosen: the plain tracery on the look's own fill, its threads light on a dark look and dark on a light one (profile.css). */
+const PLAIN_TONES: Tones = { ground: "none", shape: "var(--w-shape)", line: "var(--w-line)", thread: "var(--w-thread)" };
+const PLAIN: { cloth: Woven; hem: readonly Woven[]; gilt: readonly Woven[] } = {
+  cloth: clothTile("tracery", PLAIN_TONES),
+  hem: [hemTile("plain", PLAIN_TONES)],
+  gilt: [{ ...hemTile("plain", { ...PLAIN_TONES, ...GILT.dark }), looks: "dark" }, { ...hemTile("plain", { ...PLAIN_TONES, ...GILT.light }), looks: "light" }],
+};
 
 export type Band = {
   /** Null: the plain cloth, which the stylesheet lays on the look's own colors. */
   color: string | null;
-  cloth: Record<string, string> | Woven;
-  hem: Record<string, string> | Woven;
+  cloth: Woven;
+  /** One drawing, or one for the dark looks and one for the light. */
+  hem: readonly Woven[];
   /** The cloth's threads in the light of the moving banner, and the same half a length on for the one that changes as it comes. */
-  lit: { light: Lit; rest: Record<string, string> | Woven; turn: Record<string, string> | Woven | null } | null;
+  lit: { light: Lit; rest: readonly Woven[]; turn: readonly Woven[] | null } | null;
   /** The ground of a framed face: deep, whatever the look, since the frames are drawn in light. */
   deep: string;
 };
@@ -131,7 +151,7 @@ export function bandOf(c: Pick<Cosmetics, "bannerColor" | "themePrimary" | "them
   return {
     color,
     cloth: color ? clothOf(color) : PLAIN.cloth,
-    hem: edge ? hemOf(edge, kindOf(edge), gilds) : gilds ? PLAIN.gilt : PLAIN.hem,
+    hem: edge ? [hemOf(edge, kindOf(edge), gilds)] : gilds ? PLAIN.gilt : PLAIN.hem,
     lit: light ? { light, rest: litOf(color, light), turn: light === "aurora" ? litOf(color, light, true) : null } : null,
     deep: color ? step(color, Math.min(-0.06, 0.24 - oklchOf(rgbOfHex(color)!).L), 0.9) : "var(--shade)",
   };

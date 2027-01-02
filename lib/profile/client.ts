@@ -8,6 +8,7 @@
 import { apiFetch } from "@/lib/api/client";
 import { readCalendarStyleDefault } from "@/lib/calendar/styleDefault";
 
+import { wholeBadges } from "./badges";
 import type { MyClergy } from "./clergy";
 import type { MyProfile, ProfileRelation, PublicProfile } from "./publicProfile";
 
@@ -20,13 +21,43 @@ async function fail(r: Response): Promise<ProfileError> {
 
 const OFFLINE: ProfileError = { ok: false, status: 0, code: "offline", error: "" };
 
+/** A verse's words, by its stored reference ("john/1/5"), kept for the visit. */
+const VERSES = new Map<string, Promise<string | null>>();
+export function verseWords(ref: string): Promise<string | null> {
+  const known = VERSES.get(ref);
+  if (known) return known;
+  const [book, chapter, verse] = ref.split("/");
+  const asked = apiFetch(`/api/bible/verse?book=${encodeURIComponent(book)}&chapter=${Number(chapter)}&verse=${Number(verse)}`)
+    .then((r) => (r.ok ? (r.json() as Promise<{ verses?: { text: string }[] }>) : null))
+    .then((j) => j?.verses?.map((v) => v.text).join(" ") || null)
+    .catch(() => null);
+  VERSES.set(ref, asked);
+  // A miss is not kept: a phone that had no signal for one ask may have it for the next.
+  void asked.then((text) => {
+    if (text === null && VERSES.get(ref) === asked) VERSES.delete(ref);
+  });
+  return asked;
+}
+
+/** How long a profile waits for its verse's words. Past it the card is drawn with their place held (ProfileCard.tsx, VerseCard). */
+const VERSE_WAIT_MS = 500;
+/** A website from before 2.1 sends a favorite verse without its words: they are asked for here, so that the card is drawn once and whole (N47). */
+async function withVerse(profile: PublicProfile): Promise<PublicProfile> {
+  const verse = profile.favoriteVerse;
+  if (!verse || verse.text !== undefined) return profile;
+  let late: ReturnType<typeof setTimeout> | undefined;
+  const text = await Promise.race([verseWords(verse.ref), new Promise<null>((done) => (late = setTimeout(done, VERSE_WAIT_MS, null)))]);
+  clearTimeout(late);
+  return text ? { ...profile, favoriteVerse: { ...verse, text } } : profile;
+}
+
 /** Anyone's profile, by @handle. */
 export async function fetchProfile(handle: string): Promise<{ ok: true; profile: PublicProfile } | ProfileError> {
   try {
     const r = await apiFetch(`/api/community/profile?h=${encodeURIComponent(handle)}`);
     if (!r.ok) return fail(r);
     const { profile } = (await r.json()) as { profile: PublicProfile };
-    return { ok: true, profile };
+    return { ok: true, profile: await withVerse(wholeBadges(profile)) };
   } catch {
     return OFFLINE;
   }
@@ -49,7 +80,7 @@ export async function fetchMyProfile(): Promise<{ ok: true; profile: MyProfile }
     const r = await apiFetch("/api/profile/me", { cache: "no-store" });
     if (!r.ok) return fail(r);
     const { profile } = (await r.json()) as { profile: MyProfile };
-    return { ok: true, profile };
+    return { ok: true, profile: wholeBadges(profile) };
   } catch {
     return OFFLINE;
   }
@@ -95,7 +126,7 @@ export async function saveMyProfile(patch: ProfilePatch): Promise<{ ok: true; pr
     });
     if (!r.ok) return fail(r);
     const { profile } = (await r.json()) as { profile: MyProfile };
-    return { ok: true, profile };
+    return { ok: true, profile: wholeBadges(profile) };
   } catch {
     return OFFLINE;
   }
@@ -122,7 +153,7 @@ export async function uploadBanner(file: File): Promise<{ ok: true; profile: MyP
     const r = await apiFetch("/api/profile/banner", { method: "POST", body: form });
     if (!r.ok) return fail(r);
     const body = (await r.json()) as { profile?: MyProfile };
-    return { ok: true, profile: body.profile ?? null };
+    return { ok: true, profile: body.profile ? wholeBadges(body.profile) : null };
   } catch {
     return OFFLINE;
   }
@@ -133,7 +164,7 @@ export async function removeBanner(): Promise<{ ok: true; profile: MyProfile | n
     const r = await apiFetch("/api/profile/banner", { method: "DELETE" });
     if (!r.ok) return fail(r);
     const body = (await r.json()) as { profile?: MyProfile };
-    return { ok: true, profile: body.profile ?? null };
+    return { ok: true, profile: body.profile ? wholeBadges(body.profile) : null };
   } catch {
     return OFFLINE;
   }
