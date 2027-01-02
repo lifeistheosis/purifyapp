@@ -277,14 +277,6 @@ const PLACES = [
     pick: () => [...document.querySelectorAll("details")].pop()?.querySelector(":scope > summary") ?? null,
   },
   {
-    name: "Prayers: the prayer book's open chapter shut",
-    address: "/prayers/",
-    pick: () => document.querySelector('[data-prayer-book] button[aria-expanded="true"]') ?? document.querySelector("[data-prayer-book] button[aria-expanded]"),
-    // The book is not the last thing on its page: its title is set just under
-    // the bar, which is where a reader has it when the book's foot is the page's.
-    at: 0.2,
-  },
-  {
     name: "Chants: a tradition chosen under All chants",
     address: "/chants/",
     // A chip that is not the one lit: the list under it grows shorter. It

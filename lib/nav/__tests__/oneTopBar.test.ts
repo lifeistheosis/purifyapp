@@ -34,14 +34,14 @@ const TABS: [file: string, titleKey: string][] = [
   ["components/today/TodayMobileV3.tsx", "nav.today"],
   ["app/(app)/bible/page.tsx", "nav.bible"],
   ["components/mobile/DiscoverMobile.tsx", "nav.discover"],
-  ["components/mobile/PrayersMobile.tsx", "nav.prayers"],
+  ["app/(app)/prayers/page.tsx", "nav.prayers"],
   ["components/mobile/YouMobile.tsx", "nav.you"],
 ];
 
 /** The tabs whose title carries its section's questions (lib/faq/sectionFaq.ts). */
 const INFO: Record<string, string> = {
   "app/(app)/bible/page.tsx": "bible",
-  "components/mobile/PrayersMobile.tsx": "prayers",
+  "app/(app)/prayers/page.tsx": "prayers",
 };
 
 describe("the phone's tab bar", () => {

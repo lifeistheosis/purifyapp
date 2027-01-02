@@ -130,9 +130,7 @@ describe("each face is asked only for what it draws", () => {
 });
 
 describe("where a reader is about to open a chant", () => {
-  it("the chants' door on Prayers, the library and each chant's page ask", () => {
-    expect(read("components/chants/ChantsDoor.tsx")).toContain("<WarmChantWords />");
-    expect(read("components/chants/WarmChantWords.tsx")).toContain("useEffect(() => warmChantWords({ appsOnly: true }), []);");
+  it("the library and each chant's page ask", () => {
     expect(read("components/chants/ChantsHome.tsx")).toContain("useEffect(() => warmChantWords(), []);");
     expect(read("components/chants/ChantPage.tsx")).toContain("useEffect(() => warmChantWords(), []);");
   });

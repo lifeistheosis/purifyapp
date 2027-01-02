@@ -20,6 +20,7 @@
     "rules/lent-ephrem",
     "rules/pascha",
     "rules/creed",
+    { "file": "rules/lords-prayer", "drafted": "2027-01-02" },
     "rules/pre-communion",
     {
       "file": "rules/thanksgiving",

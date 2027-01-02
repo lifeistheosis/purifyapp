@@ -30,6 +30,7 @@ import {
   upCloseFraming,
 } from "../rope";
 import { readRopeSessions } from "../storage";
+import { WAYS } from "../ways";
 
 // The prayer rope, back in 2.1 (his yes of 2026-12-19 to docs/plans/v2.1/suggestions/rope-3d-2.md: "beautiful. add
 // haptic feedback every time the person clicks also", and the same morning "yes free for everyone, ambience stays
@@ -393,21 +394,13 @@ describe("the rope's foot, clear", () => {
 });
 
 describe("the rope's door", () => {
-  // On a phone the rope is the Jesus Prayer's own tile in Ways to pray from 2.1 (round 12, 5, his yes of 2026-12-20).
-  it("opens from the Jesus Prayer's tile on a phone's Prayers, and beside Learn how to pray it on a computer's", () => {
-    expect(read("components/mobile/PrayersMobile.tsx")).toMatch(/href="\/prayers\/prayer-rope"\s+tour="\/prayers\/prayer-rope"\s+heading="h3"\s+label=\{<T k="prayers\.jesusPrayer" \/>\}\s+sub=\{<T k="prayers\.rope\.title" \/>\}/);
-    for (const rel of ["components/prayers/PrayersDesktop.tsx"]) {
-      const code = read(rel);
-      const learn = code.indexOf('<T k="ui.learnHowToPrayIt" />');
-      const door = code.indexOf('<Link href="/prayers/prayer-rope" data-rope-door="" data-tour="/prayers/prayer-rope" className={cn(PILL, "relative")}>');
-      expect(door, rel).toBeGreaterThan(learn);
-      expect(code.slice(learn, door), rel).not.toContain("<div");
-      const inside = code.slice(door, code.indexOf("</Link>", door));
-      expect(inside, rel).toContain('<T k="prayers.rope.title" />');
-      // New in 2.1, it is marked on a computer as its tile is on a phone (December 26: only the phone's was).
-      expect(inside, rel).toContain('<NewGlow href="/prayers/prayer-rope" className="-inset-px" />');
-      expect(inside, rel).toMatch(/<NewFirst href="\/prayers\/prayer-rope" runsOn>/);
-    }
+  // One of the four ways to pray on Prayers, on every width (2.1, N25): the Jesus Prayer, said on the rope.
+  it("is the Jesus Prayer's card among the four ways to pray, where the update's tour finds it", () => {
+    const way = WAYS.find((w) => w.id === "rope")!;
+    expect([way.href, way.nameKey, way.lineKey]).toEqual(["/prayers/prayer-rope", "prayers.jesusPrayer", "prayers.rope.title"]);
+    const page = read("components/prayers/home/PrayersHome.tsx");
+    expect(page).toContain('<Link href={way.href} data-tour={way.id === "rope" ? way.href : undefined}');
+    expect(page).toContain("<NewGlow href={way.href} />");
   });
 });
 

@@ -29,13 +29,14 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-/** The five tabs' own screens, and You's and the Bible's list while they load. */
+/** The five tabs' own screens, and You's, the Bible's and Prayers' while they load. */
 const TAB_ROOTS = [
   "app/(app)/account/(you)/loading.tsx",
   "app/(app)/bible/loading.tsx",
   "app/(app)/bible/page.tsx",
+  "app/(app)/prayers/loading.tsx",
+  "app/(app)/prayers/page.tsx",
   "components/mobile/DiscoverMobile.tsx",
-  "components/mobile/PrayersMobile.tsx",
   "components/mobile/YouMobile.tsx",
   "components/today/TodayMobileV3.tsx",
 ];

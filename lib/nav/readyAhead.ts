@@ -55,7 +55,7 @@ export const READY_AHEAD_PAGES = [
   "/prayers/", // the Prayers tab
   "/discover/", // the Discover tab
   "/account/", // the You tab
-  // Today's Begin, and the Prayers tab's first row: the three prayers of the day (lib/prayers/ruleForHour.ts).
+  // Today's Begin, and the three at the head of the Prayers tab: the prayers of the day (lib/prayers/ruleForHour.ts).
   "/prayers/morning/",
   "/prayers/midday/",
   "/prayers/evening/",
@@ -69,7 +69,13 @@ export const READY_AHEAD_PAGES = [
  * does not import, as it is on every page. lib/nav/__tests__/readyAhead.test.ts holds the two together.
  */
 export const READY_PICTURES: Readonly<Partial<Record<(typeof READY_AHEAD_PAGES)[number], readonly string[]>>> = {
-  "/prayers/": ["/sections/prayers.v4.jpg", "/art/rope/black-wool/arc/lit-tile.webp"],
+  "/prayers/": [
+    "/icons/prayer/anastasis.jpg",
+    "/icons/prayer/crucifixion.v2.jpg",
+    "/icons/prayer/christ-pantocrator.v3.jpg",
+    "/art/prayers/learn.v1.webp",
+    "/art/prayers/rope.v1.webp",
+  ],
   "/discover/": [
     "/art/saints.v2.avif",
     "/art/reading.v2.avif",
