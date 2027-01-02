@@ -8,7 +8,7 @@
  /* The words' own room, which every scene keeps, so that no picture moves for them. Larger letters take more of it. */
  --words: calc(176px * var(--letters, 1));
  /* Under their film the words begin so much higher: more is said and done there than under any other picture. */
- --lift: 60px;
+ --lift: 72px;
  position: fixed;
  inset: 0;
  z-index: 58;
@@ -357,8 +357,9 @@ html[dir="rtl"] .wrapped .ui-track b {
  position: absolute;
  inset: var(--lift) var(--side) auto;
 }
+/* A seventh of it stays free under the wall. */
 .wrapped-words > .wrapped-say[data-framed] {
- margin-top: calc(var(--lift) * -1);
+ margin-top: calc(var(--lift) * -6 / 7);
 }
 /* From as far as they had come: who taps on at once never sees them flash. */
 @keyframes wrapped-goes {
