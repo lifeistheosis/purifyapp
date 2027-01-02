@@ -33,6 +33,8 @@ const inputs: DigestInputs = {
   keep: { cancelled30: 10, uncancelled30: 1 },
   daily: [{ day: "2026-11-24", visitors: 100, views: 400, signups: 10 }],
   letters: { free_week_on: { sent: 12, pending: 0, skipped: 1, failed: 0 } },
+  letters1: { plus_ending: { sent: 1, pending: 0, skipped: 0, failed: 0 }, plus_ended: { sent: 2, pending: 0, skipped: 0, failed: 0 }, winback: { sent: 0, pending: 0, skipped: 0, failed: 0 } },
+  weeksOver: 0,
   plans: { nativity: { begun: 5, finished: 2 } },
   sources: { revenuecat: true, mercury: false, stripe: true },
 };

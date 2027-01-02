@@ -153,15 +153,15 @@ export function PlanClient({ id, minutes, words }: { id: string; minutes: number
           />
         ) : (
           <section className="ui-card mt-5">
-            <p className="font-heading font-semibold text-title-sm text-paper">{t("plans.finished")}</p>
+            <p className="font-heading font-semibold text-title-sm text-ink">{t("plans.finished")}</p>
           </section>
         )}
 
         {/* 1.9 (s4-05): yesterday missed is offered back, never a broken streak. */}
         {catching !== null && !finished ? (
-          <p data-plan-streak="" className="mt-5 font-sans text-detail font-semibold text-paper/80">{t("plans.catchUp", { streak: tn("plans.streak", catching) })}</p>
+          <p data-plan-streak="" className="mt-5 font-sans text-detail font-semibold text-ink">{t("plans.catchUp", { streak: tn("plans.streak", catching) })}</p>
         ) : streak > 0 && !finished ? (
-          <p data-plan-streak="" className="mt-5 font-sans text-detail font-semibold text-paper/80">{tn("plans.streak", streak)}</p>
+          <p data-plan-streak="" className="mt-5 font-sans text-detail font-semibold text-ink">{tn("plans.streak", streak)}</p>
         ) : null}
       </div>
 
@@ -181,7 +181,7 @@ export function PlanClient({ id, minutes, words }: { id: string; minutes: number
               clearJustFinished();
               setConfirmReset(false);
             }}
-            className="inline-flex min-h-11 items-center font-sans text-detail text-paper/50 underline underline-offset-4 hover:text-paper"
+            className="inline-flex min-h-11 items-center font-sans text-detail text-quiet underline underline-offset-4 hover:text-ink"
           >
             {confirmReset ? t("plans.resetConfirm") : t("plans.reset")}
           </button>
@@ -205,13 +205,13 @@ function PlanState({ id, total, read }: { id: string; total: number; read: numbe
     <div data-plan-state={read > 0 ? "count" : "words"} className="min-h-11">
       {read > 0 ? (
         <>
-          <p className="font-sans text-caption font-semibold tabular-nums text-paper/55">{t("plans.progress", { read, total })}</p>
-          <div aria-hidden className="mt-3 h-1 overflow-hidden rounded-full bg-paper/10">
-            <div className="h-full rounded-full bg-paper/80" style={{ width: `${Math.round((read / total) * 100)}%` }} />
+          <p className="font-sans text-caption font-semibold tabular-nums text-quiet">{t("plans.progress", { read, total })}</p>
+          <div aria-hidden className="mt-3 h-1 overflow-hidden rounded-full bg-line">
+            <div className="h-full rounded-full bg-ink" style={{ width: `${Math.round((read / total) * 100)}%` }} />
           </div>
         </>
       ) : (
-        <p className="max-w-[60ch] font-sans text-detail leading-[1.6] text-paper/70">
+        <p className="max-w-[60ch] font-sans text-detail leading-[1.6] text-quiet">
           {tn("plans.days", total)} · {t(`plans.${id}.body`)}
         </p>
       )}

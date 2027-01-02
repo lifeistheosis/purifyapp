@@ -66,7 +66,7 @@ export function RelatedRail({
               <Link href={link.href} className="ui-row">
                 <RelatedMark group={g} link={link} />
                 <span className="min-w-0 flex-1">
-                  <span lang="en" dir="ltr" className="block font-heading text-body font-semibold leading-[1.3] text-paper rtl:text-right">
+                  <span lang="en" dir="ltr" className="block font-heading text-body font-semibold leading-[1.3] text-ink rtl:text-right">
                     {link.label}
                   </span>
                   <span className="mt-0.5 block font-sans text-ui text-quiet">
@@ -90,10 +90,10 @@ export function RelatedRail({
           if (!links.length) return null;
           return (
             <div key={g}>
-              <p className="flex items-baseline justify-between px-1 font-sans text-caption font-semibold text-paper/55">
+              <p className="flex items-baseline justify-between px-1 font-sans text-caption font-semibold text-quiet">
                 <T k={GROUP_LABEL[g]} />
                 {/* At the label's own share: /40 read 2.31:1 on Light and under 4.5:1 on all five palettes (checkMock, 2026-11-10). */}
-                <span className="text-detail font-semibold normal-case tracking-normal tabular-nums text-paper/50">{links.length}</span>
+                <span className="text-detail font-semibold normal-case tracking-normal tabular-nums text-quiet">{links.length}</span>
               </p>
               <ul className="ui-group mt-2 overflow-hidden py-1">
                 {links.map((l) => (
@@ -103,7 +103,7 @@ export function RelatedRail({
                       className="ui-row"
                     >
                       {/* A related saint's, council's or study's name is English (build 90 note 4). */}
-                      <span lang="en" dir="ltr" className="min-w-0 flex-1 font-heading text-ui font-semibold leading-[1.25] text-paper/92 rtl:text-right">
+                      <span lang="en" dir="ltr" className="min-w-0 flex-1 font-heading text-ui font-semibold leading-[1.25] text-ink rtl:text-right">
                         {l.label}
                       </span>
                       <ChevronRight size={14} className="shrink-0 text-quiet rtl:-scale-x-100" />

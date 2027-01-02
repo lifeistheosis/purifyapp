@@ -21,7 +21,11 @@ import { lapsedAt, plusState, type EntitlementDates } from "./segments";
  *                  every month is the bug this rule exists to avoid. Also not
  *                  within 30 days of a billing issue, because that member has
  *                  already had the payment email and does not need a second.
- *   plus_ended     access ended in the last two days.
+ *   plus_ended     access ended in the last two days. While renewal is ON it
+ *                  waits a day first: the store's word of a renewal can land
+ *                  hours after the day it was due (RevenueCat, "Google Play
+ *                  renewal extensions"), and a job that runs in those hours
+ *                  would tell somebody who has just paid that it is over.
  *   winback        access ended 30 to 33 days ago. Keyed on the user alone, so
  *                  it is sent once in a member's life, never a second time.
  *   claim_closing  an open EIKON drop closes in the next 48 hours, to active
@@ -303,7 +307,8 @@ export function planLifecycle(input: {
       const ended = lapsedAt(row, now);
       if (ended) {
         const ago = t - ended.getTime();
-        if (ago >= 0 && ago <= 2 * DAY) {
+        const wait = input.renewalStateKnown !== false && row.auto_renew === true ? DAY : 0;
+        if (ago >= wait && ago <= wait + 2 * DAY) {
           out.push({
             kind: "plus_ended",
             userId: row.user_id,

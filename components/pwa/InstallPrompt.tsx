@@ -191,10 +191,10 @@ export function InstallPrompt() {
     >
       <div className="ui-window rounded-[22px] p-4 flex items-center gap-3">
         <div className="min-w-0 flex-1">
-          <p className="font-sans text-detail font-semibold text-paper leading-tight">
+          <p className="font-sans text-detail font-semibold text-ink leading-tight">
             {t("ui.addPurifyToYourHome")}
           </p>
-          <p className="mt-1 font-sans text-caption text-paper/70 leading-[1.5]">
+          <p className="mt-1 font-sans text-caption text-quiet leading-[1.5]">
             {iosHint
               ? t("ui.tapShareThenAddToHome")
               : t("ui.installForFullScreenOffline")}
@@ -214,7 +214,7 @@ export function InstallPrompt() {
             type="button"
             onClick={dismiss}
             aria-label={t("translationDisclaimer.dismiss")}
-            className="hit-44 h-8 w-8 rounded-pill text-paper/60 hover:text-paper inline-flex items-center justify-center"
+            className="hit-44 h-8 w-8 rounded-pill text-quiet hover:text-ink inline-flex items-center justify-center"
           >
             ✕
           </button>

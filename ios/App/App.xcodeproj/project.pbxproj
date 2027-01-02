@@ -30,6 +30,7 @@
 		A57EE3E7FD17AF10F154B6CA /* WidgetBridgePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBA8FB95B917400388262509 /* WidgetBridgePlugin.swift */; };
 		45ECB7FEB5AEB5A2957C9BE7 /* PurifySpeechPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = D987421B37C0F8EE5C34C588 /* PurifySpeechPlugin.swift */; };
 		D274041EB6981C50098C8911 /* DownloadNoticePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC93D1F6FD1AC01162B8F870 /* DownloadNoticePlugin.swift */; };
+		5A0C7E31D94B4F6688B2C17E /* StoreReviewPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3917B4C60AD4D0FA2587F16 /* StoreReviewPlugin.swift */; };
 		AAEF5995AE7BDDDF099C96C7 /* HomeViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4953A540A170D7AB13C089B6 /* HomeViews.swift */; };
 		DB57C1DBFF2C31F5619BEC7D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 411E3BB58268421220F81FD4 /* Assets.xcassets */; };
 		F6FC3B1026625CB0CBF1BB76 /* PurifyWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4C67FF447D5157EDDE57A43 /* PurifyWidgets.swift */; };
@@ -95,6 +96,7 @@
 		FBA8FB95B917400388262509 /* WidgetBridgePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetBridgePlugin.swift; sourceTree = "<group>"; };
 		D987421B37C0F8EE5C34C588 /* PurifySpeechPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PurifySpeechPlugin.swift; sourceTree = "<group>"; };
 		DC93D1F6FD1AC01162B8F870 /* DownloadNoticePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadNoticePlugin.swift; sourceTree = "<group>"; };
+		E3917B4C60AD4D0FA2587F16 /* StoreReviewPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreReviewPlugin.swift; sourceTree = "<group>"; };
 		3F5E9A7C1D2B48608C71E3F2 /* WidgetPen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetPen.swift; sourceTree = "<group>"; };
 		4A6FAB8D2E3C49719D82F403 /* HomeFaces.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeFaces.swift; sourceTree = "<group>"; };
 		5B70BC9E3F4D4A82AE930514 /* WidgetMoment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetMoment.swift; sourceTree = "<group>"; };
@@ -162,6 +164,7 @@
 				FBA8FB95B917400388262509 /* WidgetBridgePlugin.swift */,
 				D987421B37C0F8EE5C34C588 /* PurifySpeechPlugin.swift */,
 				DC93D1F6FD1AC01162B8F870 /* DownloadNoticePlugin.swift */,
+				E3917B4C60AD4D0FA2587F16 /* StoreReviewPlugin.swift */,
 				96E950FABE25F99C56F30571 /* PurifyBridgeViewController.swift */,
 				E3A94D7F1B6C4820958DF162 /* PackedRouter.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
@@ -339,6 +342,7 @@
 				A57EE3E7FD17AF10F154B6CA /* WidgetBridgePlugin.swift in Sources */,
 				45ECB7FEB5AEB5A2957C9BE7 /* PurifySpeechPlugin.swift in Sources */,
 				D274041EB6981C50098C8911 /* DownloadNoticePlugin.swift in Sources */,
+				5A0C7E31D94B4F6688B2C17E /* StoreReviewPlugin.swift in Sources */,
 				369B4227C3E74744302CF2E7 /* PurifyBridgeViewController.swift in Sources */,
 				7C5E21A9D04B4F63A8E1B730 /* PackedRouter.swift in Sources */,
 			);

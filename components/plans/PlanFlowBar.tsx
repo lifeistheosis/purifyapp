@@ -40,14 +40,14 @@ export function PlanFlowBar({ book, chapter }: { book: string; chapter: number }
   return (
     <FlowBarShell>
       <div className="min-w-0 flex-1" data-plan-bar="">
-        <p className="truncate font-sans text-caption text-paper/55">{where}</p>
-        <p className="truncate font-sans text-ui font-semibold text-paper">{name(item.book, item.chapter)}</p>
+        <p className="truncate font-sans text-caption text-quiet">{where}</p>
+        <p className="truncate font-sans text-ui font-semibold text-ink">{name(item.book, item.chapter)}</p>
       </div>
       <button
         type="button"
         onClick={leavePlanSession}
         aria-label={t("plans.bar.leave")}
-        className="tap-press grid h-11 w-11 shrink-0 place-items-center rounded-full text-paper/50"
+        className="tap-press grid h-11 w-11 shrink-0 place-items-center rounded-full text-quiet"
       >
         <Close size={16} />
       </button>

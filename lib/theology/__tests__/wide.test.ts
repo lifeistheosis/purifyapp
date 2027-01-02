@@ -32,7 +32,7 @@ const wide = (code: string) => {
   const out = pages[code];
   const from = out.indexOf('data-theology-wide=""');
   expect(from, code).toBeGreaterThan(0);
-  return out.slice(from, out.indexOf('<section class="bg-night px-5', from));
+  return out.slice(from, out.indexOf('<section class="bg-page px-5', from));
 };
 const links = (html: string, to: RegExp) => [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]).filter((h) => to.test(h));
 
@@ -49,8 +49,8 @@ beforeAll(async () => {
 
 describe("Theology on a computer", () => {
   it("stands from 1024 wide, and the phone's page under it", () => {
-    expect(pages.en).toMatch(/<div class="hidden lg:block"><div class="pf tw bg-night" data-theology-wide="">/);
-    expect(pages.en).toMatch(/<section class="bg-night px-5[^"]*\blg:hidden\b/);
+    expect(pages.en).toMatch(/<div class="hidden lg:block"><div class="pf tw bg-page" data-theology-wide="">/);
+    expect(pages.en).toMatch(/<section class="bg-page px-5[^"]*\blg:hidden\b/);
   });
 
   it("shows the nine subjects by their icons, in the Creed's order", () => {
@@ -80,7 +80,7 @@ describe("Theology on a computer", () => {
   // hidden or not: the name stood in the phone's half alone, and on a computer it led nowhere.
   it("answers to /theology#go-deeper in the half that is seen, and there alone", () => {
     const named = (page: string) => {
-      const phone = page.indexOf('<section class="bg-night px-5');
+      const phone = page.indexOf('<section class="bg-page px-5');
       return [...page.matchAll(/ id="go-deeper"/g)].map((m) => (m.index > phone ? "phone" : "computer"));
     };
     expect(named(pages.en)).toEqual(["phone"]);

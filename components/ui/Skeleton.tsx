@@ -88,7 +88,7 @@ export function SkeletonRow({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "flex items-center gap-4 rounded-lg border border-white/8 p-4",
+        "flex items-center gap-4 rounded-lg border border-line p-4",
         className,
       )}
     >

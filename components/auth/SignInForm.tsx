@@ -113,10 +113,10 @@ export function SignInForm({ next }: { next?: string }) {
         <p role="alert" className="font-sans text-detail text-red">{error}</p>
       ) : null}
 
-      <div className="flex items-center justify-between text-caption font-sans">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 text-caption font-sans">
         <Link
           href="/forgot"
-          className="inline-flex min-h-11 items-center text-quiet hover:text-ink underline underline-offset-2 decoration-paper/25"
+          className="inline-flex min-h-11 items-center text-quiet hover:text-ink underline underline-offset-2 decoration-quiet"
         >
           {t("signin.forgotPassword")}
         </Link>
@@ -124,10 +124,11 @@ export function SignInForm({ next }: { next?: string }) {
           // Carries the way on: no account yet is the usual case for someone
           // the gift page sent here (lib/auth/nextPath.ts, withNext).
           href={withNext("/signup", target)}
-          className="inline-flex min-h-11 items-center gap-1 text-end text-quiet hover:text-ink"
+          className="inline-flex min-h-11 items-center text-quiet hover:text-ink"
         >
-          {t("signin.newHerePrefix")}{" "}
-          <span className="text-ink">{t("ui.createAnAccountX")}</span>
+          <span>
+            {t("signin.newHerePrefix")} <span className="text-ink">{t("ui.createAnAccountX")}</span>
+          </span>
         </Link>
       </div>
 

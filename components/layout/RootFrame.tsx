@@ -57,6 +57,7 @@ import { NowPlayingSheet } from "@/components/player/NowPlayingSheet";
 import { PrayerSyncBridge } from "@/components/profile/PrayerSyncBridge";
 import { ProfilePrefsBridge } from "@/components/profile/ProfilePrefsBridge";
 import { PushHealBridge } from "@/components/push/PushHealBridge";
+import { ReviewHost } from "@/components/review/ReviewHost";
 import { CommandPaletteMount } from "@/components/search/CommandPaletteMount";
 import { StreakSavedHost } from "@/components/streak/StreakSavedHost";
 import { AppThemeController } from "@/components/theme/AppThemeController";
@@ -200,6 +201,9 @@ export function RootFrame({
         {/* A gift that waits for this reader, once per app open. Here for the reason above: in the
             (app) layout it never opened on Today. Renders nothing for everyone else. */}
         <GiftBridge />
+        {/* The store's own rating window (2.1): on a calm page after a plan, a week or a rope was
+            finished, seldom, and after every window above. Draws nothing, and does nothing on the website. */}
+        <ReviewHost />
         {/* And once more. This was in (app)/layout.tsx, so the palette did
             not exist on Today, which is the app's front door and the screen a
             phone reader returns to. Renders nothing until it is opened, and

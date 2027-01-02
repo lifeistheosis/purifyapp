@@ -43,7 +43,7 @@ describe("the bar's five icons", () => {
   it("stand in the bar at 26, solid on the open tab, with an ink and a word as strong as they are", () => {
     expect(ours("today", false)).toMatch(/^<svg width="26" height="26" viewBox="0 0 24 24"/);
     expect(bar).toContain('<BarIcon key={active ? "on" : "off"} name={key} open={active} className={cn(active && key !== stood && "tab-pop")} />');
-    expect(bar).toContain('active ? "text-paper" : "text-paper/70 hover:text-paper/80"');
+    expect(bar).toContain('active ? "text-ink" : "text-quiet hover:text-ink"');
     expect(bar).toContain("font-sans font-semibold transition-colors");
     expect([...bar.matchAll(/^ {6}key: "(\w+)"/gm)].map((m) => m[1])).toEqual(names);
   });

@@ -23,10 +23,12 @@
 // (lib/gifts/grant.ts). A subscription MUST be able to shorten access:
 // refunds, downgrades and billing failures arrive as an earlier
 // expiration_at_ms, and keeping the later date would keep serving Plus to
-// someone who was refunded. Preserving gifted days across a renewal is a
-// genuinely different problem, because a gift and a subscription both land in
-// one plus_until column and nothing records which days came from where
-// (audit F-53). It is not solved here.
+// someone who was refunded. A failed charge shortens it to the day the store
+// gives them to mend it, not to the day before it (lastDayOf, audit F-75).
+// Preserving gifted days across a renewal is a genuinely different problem,
+// because a gift and a subscription both land in one plus_until column and
+// nothing records which days came from where (audit F-53). It is not solved
+// here.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -42,6 +44,25 @@ export type GrantColumns = { plus_until: string; plus_source: string; pro_until?
  */
 export function grantColumns({ isPro, until, source }: { isPro: boolean; until: string; source: string }): GrantColumns {
   return { plus_until: until, plus_source: source, ...(isPro ? { pro_until: until } : {}) };
+}
+
+/**
+ * The last day an event gives, in ms, or null when it has none to give.
+ *
+ * A renewal that could not be charged names the end of the month that was paid, already past, and in a field of its
+ * own, on that event alone, the day to which the store still gives them what they pay for while it tries again
+ * (RevenueCat, "Subscription billing retry and grace periods"). That day is the one to keep: with the past one a paying
+ * member lost Plus at the first failed charge, and was written to the next morning that it had ended. Where the store
+ * gives no such days it is null, and the past day stands.
+ *
+ * The cancellation that comes beside it (BILLING_ERROR) names the past day and knows nothing of the others. The two can
+ * land in either order, so it gives no day: the one it names is on the row since their last renewal.
+ */
+export function lastDayOf(event: { type?: string; expiration_at_ms?: number | null; grace_period_expiration_at_ms?: number | null; cancel_reason?: unknown }): number | null {
+  const paid = event.expiration_at_ms ?? null;
+  if (event.type === "CANCELLATION" && event.cancel_reason === "BILLING_ERROR") return null;
+  if (event.type !== "BILLING_ISSUE" || paid === null) return paid;
+  return Math.max(paid, event.grace_period_expiration_at_ms ?? 0);
 }
 
 /** What a member's row says of their plans. */

@@ -163,6 +163,45 @@ describe("the RevenueCat webhook", () => {
     expect(state.emails).toHaveLength(1);
   });
 
+  // A failed charge names the month that was paid, already past, and the store's days of grace beside it. Plus stopped at
+  // the first of the two until 2027-01-02, while the store was still trying the charge, and "Your Plus has ended" went out.
+  it("keeps what they pay for through the store's days of grace, whichever of the two words lands last", async () => {
+    const paidTo = EXPIRES - 60_000;
+    const grace = EXPIRES + 16 * 86_400_000;
+    for (const pro of [false, true]) {
+      const of = { app_user_id: USER, store: "APP_STORE", expiration_at_ms: paidTo, event_timestamp_ms: EXPIRES, entitlement_ids: pro ? ["pro"] : ["plus"] };
+      const failed = { ...of, type: "BILLING_ISSUE", grace_period_expiration_at_ms: grace };
+      const beside = { ...of, type: "CANCELLATION", cancel_reason: "BILLING_ERROR" };
+      for (const words of [[failed, beside], [beside, failed]]) {
+        state.wrote.length = 0;
+        state.lifecycle.length = 0;
+        for (const word of words) expect((await deliver(word)).status).toBe(200);
+        const day = new Date(grace).toISOString();
+        expect(state.wrote).toEqual([{ user_id: USER, plus_until: day, plus_source: "apple", ...(pro ? { pro_until: day } : {}) }]);
+        // That the card failed, and that it does not renew as it stands, is written all the same.
+        expect(state.lifecycle).toHaveLength(2);
+      }
+    }
+  });
+
+  it("ends it on the day the store names when it gives no days of grace, when they left by themselves, and when the grace is over", async () => {
+    const of = { app_user_id: USER, store: "PLAY_STORE", expiration_at_ms: EXPIRES, event_timestamp_ms: EXPIRES };
+    const named = { user_id: USER, plus_until: new Date(EXPIRES).toISOString(), plus_source: "google" };
+    for (const word of [
+      { type: "BILLING_ISSUE", grace_period_expiration_at_ms: null },
+      { type: "BILLING_ISSUE" },
+      { type: "CANCELLATION", cancel_reason: "UNSUBSCRIBE" },
+      { type: "CANCELLATION", cancel_reason: "CUSTOMER_SUPPORT" },
+      { type: "EXPIRATION", expiration_reason: "BILLING_ERROR" },
+      // The field belongs to a failed charge alone: no other word is made longer by it.
+      { type: "EXPIRATION", grace_period_expiration_at_ms: EXPIRES + 86_400_000 },
+    ]) {
+      state.wrote.length = 0;
+      await deliver({ ...of, ...word });
+      expect(state.wrote, word.type).toEqual([named]);
+    }
+  });
+
   it("asks again when it cannot tell whether they hold Plus for life, once their access is written, and not where that changes nothing", async () => {
     const renewal = { type: "RENEWAL", app_user_id: USER, store: "PLAY_STORE", expiration_at_ms: EXPIRES };
     state.lifetime = { data: null, error: { message: "made-up failure" } };

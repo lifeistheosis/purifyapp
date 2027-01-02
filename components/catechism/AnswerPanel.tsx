@@ -54,20 +54,20 @@ export function AnswerPanel({
     <div aria-live="polite" aria-atomic="true" className="mt-6 min-h-[1px]">
       {revealed && (
         <div className="ui-card rise-in">
-          <p className="font-sans text-ui font-semibold text-paper">
+          <p className="font-sans text-ui font-semibold text-ink">
             {correct
               ? t("catechism.correct")
               : t("catechism.incorrect", { answer: answerLabel(question, t) })}
           </p>
-          <p className="mt-3 font-serif text-body leading-[1.65] text-paper/85">
+          <p className="mt-3 font-serif text-body leading-[1.65] text-ink">
             {question.explanation}
           </p>
-          <p className="mt-4 font-sans text-caption text-paper/60">
+          <p className="mt-4 font-sans text-caption text-quiet">
             {t("catechism.source")}
             {": "}
             <Link
               href={question.source.href}
-              className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 rounded-sm"
+              className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quiet rounded-sm"
             >
               {question.source.label}
             </Link>
@@ -76,7 +76,7 @@ export function AnswerPanel({
             ref={nextRef}
             type="button"
             onClick={onNext}
-            className="ui-full mt-5 w-full [transition-duration:var(--duration-instant)] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70"
+            className="ui-full mt-5 w-full [transition-duration:var(--duration-instant)] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quiet"
           >
             {isLast ? t("catechism.finish") : t("catechism.next")}
           </button>

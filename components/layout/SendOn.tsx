@@ -18,7 +18,7 @@ export function SendOn({ to }: { to: string }) {
     router.replace(to);
   }, [router, to]);
   return (
-    <div data-send-on={to} aria-busy="true" className="min-h-screen bg-night px-5 pb-16 pt-8">
+    <div data-send-on={to} aria-busy="true" className="min-h-screen bg-page px-5 pb-16 pt-8">
       <div className="mx-auto w-full max-w-[640px]">
         <Skeleton weight="strong" className="h-8 w-[62%]" />
         <Skeleton weight="faint" className="mt-4 h-3 w-32" />

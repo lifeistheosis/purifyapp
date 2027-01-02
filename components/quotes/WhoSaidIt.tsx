@@ -77,7 +77,7 @@ function ShareAnswer({ found }: { found: Found | null }) {
       >
         {t("today.verse.shareAsPicture")}
       </button>
-      {said ? <span className="font-sans text-caption text-paper/55">{said}</span> : null}
+      {said ? <span className="font-sans text-caption text-quiet">{said}</span> : null}
     </p>
   );
 }
@@ -108,14 +108,14 @@ export function WhoSaidIt() {
   }
 
   return (
-    <section className="bg-night px-5 py-10 md:px-8 md:py-14">
+    <section className="bg-page px-5 py-10 md:px-8 md:py-14">
       <div className="mx-auto w-full max-w-[820px]">
         <header>
-          <p className="font-sans text-caption font-semibold text-paper/55">{t("whoSaidIt.eyebrow")}</p>
-          <h1 className="mt-3 text-display-sm leading-[1.08] text-paper md:text-display">
+          <p className="font-sans text-caption font-semibold text-quiet">{t("whoSaidIt.eyebrow")}</p>
+          <h1 className="mt-3 text-display-sm leading-[1.08] text-ink md:text-display">
             {t("whoSaidIt.title")}
           </h1>
-          <p className="mt-5 max-w-[60ch] font-serif text-body leading-[1.75] text-paper/80">{t("whoSaidIt.intro")}</p>
+          <p className="mt-5 max-w-[60ch] font-serif text-body leading-[1.75] text-ink">{t("whoSaidIt.intro")}</p>
         </header>
 
         <form onSubmit={find} className="mt-8">
@@ -140,21 +140,21 @@ export function WhoSaidIt() {
         </form>
 
         <div aria-live="polite" className="mt-8">
-          {state.kind === "error" ? <p className="font-sans text-ui text-paper/60">{t(state.key)}</p> : null}
+          {state.kind === "error" ? <p className="font-sans text-ui text-quiet">{t(state.key)}</p> : null}
           {state.kind === "done" && state.found.length === 0 ? (
             <div data-who-said-it="none">
-              <p className="max-w-[62ch] font-serif text-body leading-[1.7] text-paper/75">{t("whoSaidIt.none")}</p>
+              <p className="max-w-[62ch] font-serif text-body leading-[1.7] text-quiet">{t("whoSaidIt.none")}</p>
               <ShareAnswer found={null} />
             </div>
           ) : null}
           {state.kind === "done" && state.found.length > 0 ? (
-            <ol className="divide-y divide-paper/[0.07]">
+            <ol className="divide-y divide-line">
               {state.found.map((f) => (
                 <li key={f.cite.href} data-who-said-it={f.match} className="py-5">
-                  <p className="font-sans text-caption font-semibold text-paper/55">
+                  <p className="font-sans text-caption font-semibold text-quiet">
                     {f.match === "exact" ? t("whoSaidIt.exact") : t("whoSaidIt.close")}
                   </p>
-                  <blockquote lang="en" dir="ltr" className="mt-2 max-w-[62ch] font-serif text-body leading-[1.7] text-paper/85">
+                  <blockquote lang="en" dir="ltr" className="mt-2 max-w-[62ch] font-serif text-body leading-[1.7] text-ink">
                     {f.excerpt}
                   </blockquote>
                   <SourceLine cite={f.cite} className="mt-2" />

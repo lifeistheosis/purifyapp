@@ -158,11 +158,11 @@ export function NotificationsSheet({
 
   const signIn = signedIn ? null : (
     <div className="px-1 pt-1" data-bell="sign-in">
-      <p className="font-sans text-detail leading-snug text-paper/70">{t("notifications.signInForReaders")}</p>
+      <p className="font-sans text-detail leading-snug text-quiet">{t("notifications.signInForReaders")}</p>
       <Link
         href={`/signin?next=${pathname}`}
         onClick={onClose}
-        className="inline-flex min-h-11 min-w-11 items-center font-sans text-detail font-semibold text-paper"
+        className="inline-flex min-h-11 min-w-11 items-center font-sans text-detail font-semibold text-ink"
       >
         {t("common.signIn")}
       </Link>
@@ -196,14 +196,14 @@ export function NotificationsSheet({
           ) : !ready ? (
             <ul aria-hidden>
               {[0, 1].map((i) => (
-                <li key={i} className={i > 0 ? "border-t border-paper/[0.06] py-3" : "py-3"}>
+                <li key={i} className={i > 0 ? "border-t border-line py-3" : "py-3"}>
                   <Skeleton className="h-3.5 w-2/3" />
                   <Skeleton className="mt-2 h-3 w-1/3" weight="faint" />
                 </li>
               ))}
             </ul>
           ) : feed.days.length === 0 ? (
-            <p className="px-1 py-3 font-sans text-detail text-paper/55">{t("notifications.caughtUp")}</p>
+            <p className="px-1 py-3 font-sans text-detail text-quiet">{t("notifications.caughtUp")}</p>
           ) : null}
         </Sheet>
         <UndoBar entry={entry} onUndo={undo} overSheet />

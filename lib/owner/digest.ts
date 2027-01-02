@@ -30,6 +30,9 @@ export function digestTokenMatches(header: string | null, token: string | undefi
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
+/** How each send of one letter ended (email_sends). */
+type LetterCount = { sent: number; pending: number; skipped: number; failed: number };
+
 export type DigestInputs = {
   generatedAt: string;
   accounts: { total: number; new7: number; newPrev7: number; new30: number };
@@ -67,7 +70,11 @@ export type DigestInputs = {
   /** The last 28 UTC days, from analytics_daily_buckets, for finding when a number moved. Null: not read. */
   daily: { day: string; visitors: number; views: number; signups: number }[] | null;
   /** The free week's letters by how each send ended (email_sends), so a send to every reader can be checked. Null: not read. */
-  letters: Record<string, { sent: number; pending: number; skipped: number; failed: number }> | null;
+  letters: Record<string, LetterCount> | null;
+  /** The last day's letters about a reader's own Plus: it ends in three days, it has ended, come back. So a chat can say who was written to, and that nobody was who should not have been. Null: not read. */
+  letters1: Record<"plus_ending" | "plus_ended" | "winback", LetterCount> | null;
+  /** Free weeks past their end that are not put back: 0 from ten minutes after it, or the timer in the database does not run (20261225151427_plus_week.sql). Null: not read. */
+  weeksOver: number | null;
   /** Each reading plan, begun and finished (lib/owner/planCounts.ts). Null: not read. */
   plans: PlanCounts | null;
   /** Which outside sources this server holds a key for, so a chat can check Render's setup. */
