@@ -11,6 +11,14 @@ import { framesOf, type Reel } from "./reel";
 export type Tell = (share: number, look?: ImageBitmap) => void;
 export type Order = { scale: number; /** Nobody waits for it any more. */ stopped?: () => boolean; /** The page is on the same thread, and is let through. */ gentle?: boolean };
 
+/** The phone has none, or none for a film of this size. */
+export class NoEncoder extends Error {
+  static readonly why = "no encoder";
+  constructor() {
+    super(NoEncoder.why);
+  }
+}
+
 /** Of a phone's encoder the best it has, then what every phone has. */
 const KINDS = ["64", "4d", "42e0"];
 const MILLION = 1e6;
@@ -31,7 +39,8 @@ export async function encoderFor(width: number, height: number): Promise<VideoEn
       width,
       height,
       framerate: FILM.fps,
-      bitrate: Math.round((width * height * FILM.fps) / 10),
+      // About five million at 1080 by 1920: what the other apps make of it is less.
+      bitrate: Math.round((width * height * FILM.fps) / 12),
       bitrateMode: "variable",
       latencyMode: "quality",
       avc: { format: "avc" },
@@ -62,7 +71,7 @@ const bytes = (b: AllowSharedBufferSource): Uint8Array<ArrayBuffer> => {
 export async function encode(canvas: HTMLCanvasElement | OffscreenCanvas, reel: Reel, { scale, stopped, gentle }: Order, tell: Tell): Promise<Blob> {
   const [width, height] = [FILM.w * scale, FILM.h * scale];
   const config = await encoderFor(width, height);
-  if (!config) throw new Error("no encoder");
+  if (!config) throw new NoEncoder();
   const painter = new FilmPainter(canvas, reel, scale);
   const samples: Sample[] = [];
   let about: Uint8Array<ArrayBuffer> | null = null;
@@ -89,7 +98,7 @@ export async function encode(canvas: HTMLCanvasElement | OffscreenCanvas, reel: 
       const frame = new VideoFrame(canvas, { timestamp: Math.round((i * MILLION) / FILM.fps), duration: Math.round(MILLION / FILM.fps) });
       encoder.encode(frame, { keyFrame: i % WHOLE_EVERY === 0 });
       frame.close();
-      tell(i / all, i % LOOK_EVERY === 0 ? await createImageBitmap(canvas, { resizeWidth: 270, resizeHeight: 480, resizeQuality: "medium" }).catch(() => undefined) : undefined);
+      tell(i / all, i % LOOK_EVERY === 0 ? await createImageBitmap(canvas, { resizeWidth: FILM.w, resizeHeight: FILM.h, resizeQuality: "medium" }).catch(() => undefined) : undefined);
       if (gentle && performance.now() - rest > 12) {
         await new Promise((done) => setTimeout(done, 0));
         rest = performance.now();

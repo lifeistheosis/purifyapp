@@ -59,16 +59,22 @@ async function plate(at: Rect, scale: number, draw: (c: Ink) => void): Promise<P
   c.imageSmoothingQuality = "high";
   c.scale(c.canvas.width / at.w, c.canvas.height / at.h);
   draw(c);
-  return { at, of: await createImageBitmap(c.canvas) };
+  return { at, of: await createImageBitmap(c.canvas, { premultiplyAlpha: "premultiply" }) };
 }
 
 function wordsOf({ head, line }: Pick<Shot, "head" | "line">, page: Page, scale: number): Promise<Plate> {
-  const c = sheet(8, 8);
-  const large: Letters = { size: 24, weight: 600, family: page.sans, color: page.ink, line: 28, track: -0.02 };
-  const small: Letters = { size: 15.5, weight: 400, family: page.sans, color: page.quiet, line: 22 };
-  const first = measured(c, head, large, WIDE);
-  const second = line ? measured(c, line, small, WIDE) : [];
-  const h = first.length * large.line + (second.length ? 6 + second.length * small.line : 0) + 6;
+  const set = (share: number) => {
+    const c = sheet(8, 8);
+    const large: Letters = { size: 24 * share, weight: 600, family: page.sans, color: page.ink, line: 28 * share, track: -0.02 };
+    const small: Letters = { size: 15.5 * share, weight: 400, family: page.sans, color: page.quiet, line: 22 * share };
+    const first = measured(c, head, large, WIDE);
+    const second = line ? measured(c, line, small, WIDE) : [];
+    return { large, small, first, second, h: first.length * large.line + (second.length ? 6 + second.length * small.line : 0) + 6 };
+  };
+  // In a language of long words they stand smaller, and never on what the film is called.
+  let share = 1;
+  while (share > 0.6 && set(share).h > SIGN_TOP - WORDS_TOP - 6) share -= 0.03;
+  const { large, small, first, second, h } = set(share);
   const x = page.right ? WIDE : 0;
   return plate({ x: SIDE, y: WORDS_TOP, w: WIDE, h }, scale, (ink) => {
     const next = write(ink, first, large, { x, top: 0, right: page.right });
@@ -110,12 +116,18 @@ async function overOf(over: Over, page: Page, scale: number): Promise<Plate | nu
     return badge && plate(at, scale, (c) => c.drawImage(badge, 0, 0, w, h));
   }
   if (over.kind === "film") return null;
-  const size = verseSize(over.text) * ROOM.k;
-  const verse: Letters = { size, weight: 400, family: page.serif, color: page.ink, line: size * 1.38 };
-  const from: Letters = { size: 16 * ROOM.k, weight: 400, family: page.sans, color: page.quiet, line: 16 * ROOM.k * 1.5 };
-  const lines = measured(sheet(8, 8), over.text, verse, w);
-  const gap = 14 * ROOM.k;
-  const high = lines.length * verse.line + gap + from.line;
+  const set = (share: number) => {
+    const size = verseSize(over.text) * ROOM.k * share;
+    const verse: Letters = { size, weight: 400, family: page.serif, color: page.ink, line: size * 1.38 };
+    const from: Letters = { size: 16 * ROOM.k * share, weight: 400, family: page.sans, color: page.quiet, line: 24 * ROOM.k * share };
+    const lines = measured(sheet(8, 8), over.text, verse, w);
+    const gap = 14 * ROOM.k;
+    return { verse, from, lines, gap, high: lines.length * verse.line + gap + from.line };
+  };
+  // It stands whole on its leaf.
+  let share = 1;
+  while (share > 0.5 && set(share).high > h) share -= 0.03;
+  const { verse, from, lines, gap, high } = set(share);
   return plate(at, scale, (c) => {
     const next = write(c, lines, verse, { x: w / 2, top: (h - high) / 2, middle: true });
     write(c, [over.label], from, { x: w / 2, top: next + gap, middle: true });

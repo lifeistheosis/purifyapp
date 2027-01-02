@@ -73,6 +73,8 @@ export type Beat = {
   tick?: "light" | "medium";
   /** It stands on a white page: before it the stones pave the whole wall, and a light turns it (./play.ts). */
   day?: boolean;
+  /** It is their film in its wall, and takes all the room there is (scenery.FILM_FRAME). */
+  framed?: boolean;
   /** It is in the film, and says this there. What has none is not in it. */
   film?: Filmed;
   /** And not even then, unless the reader asks for it: their prayer is theirs (Matthew 6:5-6). */
@@ -93,13 +95,12 @@ export type Pictures = { came?: Shown; patron?: Shown; nativity?: Shown };
 const W = "wrappedNew.";
 /** What the film ends on: where all of it is. */
 const ADDRESS = "purifyapp.net";
-/** A film is as wide against its height as a phone held upright. */
-const FILM_SHAPE = 9 / 16;
 
 /** An icon is not drawn past this many points wide for each of its own hundred pixels. */
 const SHARP = 62;
 
-const between = " · ";
+/** Between one fact and the next. It binds to what is before it: no line begins with the dot. */
+const between = "\u00a0· ";
 /** A verse longer than this is not read in the time a picture of the film stands. */
 const FILM_VERSE = 125;
 /** "St." never ends a line, apart from the name it belongs to. */
@@ -113,14 +114,16 @@ export type Telling = {
   purify: InPurify;
   pictures: Pictures;
   /** The look of 2026 is theirs: from before, or since they saved or shared their film a moment ago. */
-  gift?: "had" | "now";
+  gift?: boolean;
+  /** This phone can make neither a film nor a picture of it. */
+  filmless?: boolean;
 };
 
 /** The first stone. It falls at once, and lies there until the year has been put together. */
 const stone = (say: Say): Beat => ({ picture: oneStone(), way: "fall", ms: 1500, hold: 1300, tick: "light", words: { head: say.t(`${W}open.stone`) } });
 export const waiting = (say: Say): Scene[] => [{ id: "open", beats: [{ ...stone(say), hold: Infinity }] }];
 
-export function storyOf({ year, away = false, who, purify, pictures, gift }: Telling, say: Say): Scene[] {
+export function storyOf({ year, away = false, who, purify, pictures, gift, filmless }: Telling, say: Say): Scene[] {
   const { t, tn } = say;
   const way = wayOf(who);
   // Who came for quiet is given time.
@@ -335,16 +338,9 @@ export function storyOf({ year, away = false, who, purify, pictures, gift }: Tel
   // Whose year could not be reached is asked for it again instead.
   if (away) return scenes;
 
-  // All of it as a film of their own, to keep and to send. Saved or shared, either one, and the look of 2026 is theirs.
-  const film = scenery.iconPlace(FILM_SHAPE);
-  scene(
-    "film",
-    beat(scenery.iconWall(FILM_SHAPE), t(`${W}film.${told ? "head" : "ours"}`), {
-      hold: Infinity,
-      over: [{ kind: "film", at: film }],
-      line: gift === "had" ? undefined : t(`${W}film.line`, { look: t(`${W}look.name`) }),
-    }),
-  );
+  // All of it as a film of their own, to keep and to send. Saved or shared, either one, and the look of 2026 is theirs. It
+  // stands there until the reader goes on (components/wrapped/WrappedFilm.tsx).
+  if (!filmless) scene("film", beat(scenery.filmWall(), t(`${W}film.${told ? "head" : "ours"}`), { hold: Infinity, framed: true, over: [{ kind: "film", at: scenery.FILM_PLACE }] }));
   // The same stones by day, and for the look's floor their own year (./stones/day.ts).
   const own = floorDays(told?.days);
   if (gift)

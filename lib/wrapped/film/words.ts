@@ -13,31 +13,43 @@ export const runsRight = (text: string): boolean => RIGHT.test(/\p{L}/u.exec(tex
 
 type Wide = (text: string) => number;
 
+/** What parts one fact from the next on a line. */
+const DOT = /\s·\s/;
+
 /**
- * Words in lines no wider than `most`, and as even as they can be in as few lines as they need. They part at their spaces;
- * one that binds (between "St." and the name) holds two words together.
+ * Words in lines no wider than `most`: in as few as they need, and those as even as they can be. They part at their spaces;
+ * one that binds (between "St." and the name) holds two words together. Facts parted by a dot stay whole where they can,
+ * and no line begins or ends with the dot.
  */
 export function linesOf(text: string, most: number, wide: Wide): string[] {
-  const words = text.split(/[ \n\t]+/).filter(Boolean);
-  const inLines = (width: number): string[] => {
-    const lines: string[] = [];
-    for (const word of words) {
-      const longer = lines.length ? `${lines[lines.length - 1]} ${word}` : word;
-      if (lines.length && wide(longer) <= width) lines[lines.length - 1] = longer;
-      else lines.push(word);
+  const facts = text.split(DOT);
+  const whole = facts.length > 1 && facts.every((f) => wide(f) <= most);
+  const [parts, between] = whole ? [facts, " · "] : [text.replace(new RegExp(DOT, "g"), "\u00a0· ").split(/[ \n\t]+/).filter(Boolean), " "];
+  /** From one of them on, in so many lines: the lines, and how uneven they are (the sum of their squares). */
+  type Set = { lines: string[]; uneven: number };
+  const known = new Map<string, Set | null>();
+  const set = (from: number, lines: number): Set | null => {
+    if (!lines) return from === parts.length ? { lines: [], uneven: 0 } : null;
+    const key = `${from}.${lines}`;
+    const had = known.get(key);
+    if (had !== undefined) return had;
+    let best: Set | null = null;
+    for (let to = from + 1; to <= parts.length; to++) {
+      const line = parts.slice(from, to).join(between);
+      const w = wide(line);
+      // A word longer than the line has it to itself.
+      if (w > most && to > from + 1) break;
+      const rest = set(to, lines - 1);
+      if (rest && (!best || w * w + rest.uneven < best.uneven)) best = { lines: [line, ...rest.lines], uneven: w * w + rest.uneven };
     }
-    return lines;
+    known.set(key, best);
+    return best;
   };
-  const few = inLines(most).length;
-  if (few < 2) return inLines(most);
-  // The narrowest measure that needs no more lines.
-  let [low, high] = [most / few, most];
-  for (let i = 0; i < 12; i++) {
-    const middle = (low + high) / 2;
-    if (inLines(middle).length > few) low = middle;
-    else high = middle;
+  for (let lines = 1; lines <= parts.length; lines++) {
+    const all = set(0, lines);
+    if (all) return all.lines;
   }
-  return inLines(high);
+  return [];
 }
 
 export type Letters = { size: number; weight: number; family: string; color: string; line: number; /** Closer together, in parts of their size. */ track?: number };
