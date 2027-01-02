@@ -1,6 +1,6 @@
 # The last look at Android 123
 
-**May Ven go on using Android 123, cut from `4c0e71b0bb74c23a7660e5b9c9eecf0f2f30a18c`: yes.** Nothing in it should make him stop, and nothing in it is worse than in 122 but finds 7 and 8, which are small. (January 2, 2027, 01:17 UTC. All fifteen rows are through.) The build went to him before this check, at his word (`../../v2.1/build-123.md`), so the word here is for two things: whether he may go on using it, and what 124 should hold.
+**May Ven go on using Android 123, cut from `4c0e71b0bb74c23a7660e5b9c9eecf0f2f30a18c`: yes.** Nothing in it should make him stop. Worse than in 122 are finds 7 and 8 alone and, in German at midday, find 2: all three small. (January 2, 2027, 01:17 UTC. All fifteen rows are through.) The build went to him before this check, at his word (`../../v2.1/build-123.md`), so the word here is for two things: whether he may go on using it, and what 124 should hold.
 
 **For 124.** Mended on the branch already: finds 2 and 5, the phone on its side in 4, and Today's share button on Abba Isaac's days. Open, small, and worth taking along: 7 and 8, both new in 123, both only where one word is long. Open and old: the smallest phone with the largest letters in 4, and 6, which is for the pages' own step.
 
