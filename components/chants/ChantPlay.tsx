@@ -5,8 +5,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { clock, Transport, type Step } from "@/components/player/Transport";
 import { VolumeControl } from "@/components/player/VolumeControl";
-import { Pause } from "@/components/ui/icons/Pause";
-import { Play } from "@/components/ui/icons/Play";
 import { Repeat } from "@/components/ui/icons/Repeat";
 import { Slider } from "@/components/ui/Slider";
 import { cn } from "@/lib/cn";

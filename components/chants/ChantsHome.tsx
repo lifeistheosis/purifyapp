@@ -168,7 +168,7 @@ function Stage({ row, language, due }: { row: ChantHomeRow; language: string | n
         <div className="chants-named">
           <div className="min-w-0 flex-1">
             <h2 id="chants-featured" className="text-title-sm text-ink">
-              <Link href={href} className="chants-name">
+              <Link href={href} className="chants-name hit-44">
                 {title}
                 <ChevronRight size={18} className="inline-block shrink-0 align-[-0.12em] text-quiet rtl:-scale-x-100" />
               </Link>
@@ -237,7 +237,7 @@ function WallChant({ row, language, first }: { row: ChantHomeRow; language: stri
         <ChantIcon cover={row.cover} size="tile" first={first} className="h-full w-full rounded-[inherit]" />
         <NewGlow href={page} />
       </span>
-      <span className="min-w-0">
+      <span className="chants-tile-said">
         <span className="chants-tile-name">{t(chantTitleKey(row.key))}</span>
         <span className="ui-line mt-px block">
           <NewFirst href={page} runsOn>

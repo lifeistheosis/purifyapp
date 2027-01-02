@@ -92,20 +92,29 @@
  height: calc(104px * var(--letters, 1));
 }
 
-/* Every other chant. */
+/* Every other chant: two to a row, or one where the phone's letters are too large for two. */
 .chants-more {
  margin-top: calc(var(--spacing) * 8);
 }
 .chants-wall {
+ --in-row: 2;
  display: grid;
- grid-template-columns: repeat(2, minmax(0, 1fr));
+ grid-template-columns: repeat(auto-fill, minmax(max((100% - var(--gap) * (var(--in-row) - 1) - 1px) / var(--in-row), 120px * var(--letters, 1)), 1fr));
  gap: calc(var(--spacing) * 5) var(--gap);
  margin-top: var(--gap);
 }
+/* The icon over its words; in a tile wider than half of the screen, beside them. The larger the letters, the more of it is
+   theirs. */
 .chants-tile {
- display: grid;
- gap: calc(var(--spacing) * 2);
- align-content: start;
+ display: flex;
+ flex-wrap: wrap;
+ gap: calc(var(--spacing) * 2) var(--gap);
+ align-items: center;
+}
+.chants-tile > * {
+ min-width: 0;
+ max-width: 100%;
+ flex: 1 1 calc((52vw - 100%) * 999);
 }
 .chants-tile-icon {
  position: relative;
@@ -113,11 +122,20 @@
  aspect-ratio: 4 / 5;
  border-radius: 14px;
 }
+.chants-tile > .chants-tile-said {
+ flex-grow: calc(var(--letters, 1) * var(--letters, 1));
+}
 .chants-tile-name {
  display: block;
  font-size: 17px;
  font-weight: 600;
  line-height: 1.3;
+}
+/* Only a word longer than its whole line is ever parted. */
+.chants-name,
+.chants-tile-name {
+ overflow-wrap: anywhere;
+ hyphens: auto;
 }
 
 /* A picture that comes later than its page (ChantIcon.tsx): never half of it, and then on the app's motion. */
@@ -133,15 +151,10 @@
  }
 }
 
-/* Two to a row, the last one alone lies on its side, with its words beside it. */
+/* Two to a row: the last one alone has the row to itself. */
 @media (max-width: 767.98px) and (orientation: portrait) {
  .chants-wall > :last-child:nth-child(odd) {
   grid-column: 1 / -1;
- }
- .chants-wall > :last-child:nth-child(odd) .chants-tile {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--gap);
-  align-items: center;
  }
 }
 
@@ -173,7 +186,7 @@
   height: 100%;
  }
  .chants-wall {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  --in-row: 5;
  }
 }
 @media (min-width: 768px) {
