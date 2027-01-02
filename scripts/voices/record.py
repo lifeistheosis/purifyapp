@@ -158,6 +158,9 @@ def spoken_plainly(text):
 CLAUSE_END = re.compile(r"""(?<=[.:;?!])\s|(?<=[.:;?!][”’"')])\s|(?<=[.:;?!][”’"')][”’"')])\s|(?<=—)(?=\S)""")
 # The rest a voice takes inside a verse read clause by clause, by what the clause ends with.
 CLAUSE_PAUSE = {",": 0.26, ":": 0.36, ";": 0.36, "—": 0.36, ".": 0.45, "?": 0.45, "!": 0.45}
+# The small words a reader may take a breath before, where a clause has no mark of its own, and that breath.
+TURNS = set("and or nor but for against unto that which who whom whose when where because if as than with from by in into upon through until before after".split())
+BREATH = 0.12
 
 
 def clauses(text):
@@ -190,6 +193,29 @@ def at_commas(text):
         else:
             out.append(bit)
     return with_rests(out)
+
+
+def at_turn(text):
+    """A clause with no mark to cut at, cut once: before a small word between two comings of one word, which is where these
+    models leap from the first to the second and lose all between ("wrath against the day of wrath", Charlotte's Romans
+    2:5, 2027-01-02), or of two that end alike ("accusing or else excusing"). Of several such places, the one that parts
+    the longest word from its second coming, and then the nearest to the middle. Never fewer than two words alone."""
+    bits = spoken(text).split()
+    plain = [re.sub(r"[^a-z]", "", b.lower()) for b in bits]
+    ends = [w[-5:] for w in plain]
+    best = None
+    for i in range(2, len(bits) - 1):
+        if plain[i] not in TURNS:
+            continue
+        twice = (set(ends[:i]) & set(ends[i:])) - {""}
+        if not twice:
+            continue
+        rank = (max(len(w) for w in twice), -abs(i - len(bits) / 2))
+        if best is None or rank > best[0]:
+            best = (rank, i)
+    if best is None:
+        return with_rests([" ".join(bits)])
+    return [(" ".join(bits[: best[1]]), BREATH), *with_rests([" ".join(bits[best[1] :])])]
 
 
 def with_rests(parts):
@@ -443,10 +469,11 @@ class HeardBack:
     """Every verse heard back by speech recognition (HEARING_MODEL) before it is laid in its recording. A model of the
     new kind can drop, slur or add words, which Scripture cannot have. A take with a word lost or added (lost_words), or
     with a long hiss inside it (without_hiss), is spoken again with a new seed, up to three times, and one with a word
-    heard as another word once more; a verse that is still not whole is spoken clause by clause, and a clause that is not,
-    comma by comma, each heard back the same way, since what these models lose is a phrase that comes twice in one breath
-    (George's Romans 2:1, "for wherein thou judgest another", 2027-01-02). The take heard best is kept. The report lists
-    what was never heard whole (`misses`) and the words heard as others (`others`), for a person to listen to."""
+    heard as another word once more; a verse that is still not whole is spoken clause by clause, a clause that is not,
+    comma by comma, and what is left, in two or three breaths (at_turn), each heard back the same way, since what these
+    models lose is a phrase that comes twice in one breath (George's Romans 2:1, "for wherein thou judgest another",
+    2027-01-02). The take heard best is kept. The report lists what was never heard whole (`misses`), the words heard as
+    others (`others`) and the verses spoken in parts (`inParts`), for a person to listen to."""
 
     TRIES = 3
 
@@ -455,7 +482,7 @@ class HeardBack:
 
         self.engine = engine
         self.asr = WhisperModel(pinned(HEARING_MODEL), device="cpu", compute_type="int8", cpu_threads=threads or 0)
-        self.misses, self.others = [], []
+        self.misses, self.others, self.in_parts = [], [], []
 
     def heard(self, samples):
         import numpy as np
@@ -483,7 +510,7 @@ class HeardBack:
                 break
         return best[0][0], best[1], best[2], best[3]
 
-    def whole(self, text, voice, cuts=(clauses, at_commas)):
+    def whole(self, text, voice, cuts=(clauses, at_commas, at_turn, at_turn)):
         """The best take of these words in one breath, or, where words are lost in every one, in smaller and smaller parts."""
         take = self.best_take(text, voice)
         for i, cut in enumerate(cuts):
@@ -503,6 +530,8 @@ class HeardBack:
 
     def speak(self, text, voice, attempt=0):
         lost, other, audio, said = self.whole(text, voice)
+        if " | " in said:
+            self.in_parts.append(said)
         if lost:
             self.misses.append({"text": text, "heard": said, "wrong": lost})
         elif other:
@@ -911,10 +940,10 @@ def cmd_record(a):
             kept += 1
             continue
         if hasattr(voice_engine, "misses"):
-            voice_engine.misses, voice_engine.others = [], []
+            voice_engine.misses, voice_engine.others, voice_engine.in_parts = [], [], []
         row = record_item(voice_engine, item, out, kind_of_file, a.batches)
         if hasattr(voice_engine, "misses"):
-            row["notHeard"], row["heardAsOthers"] = voice_engine.misses, voice_engine.others
+            row["notHeard"], row["heardAsOthers"], row["inParts"] = voice_engine.misses, voice_engine.others, voice_engine.in_parts
         if upload:
             put(out / f"{local}.mp3", which, f"{key}.mp3")
             put(out / f"{local}.json", which, f"{key}.json")

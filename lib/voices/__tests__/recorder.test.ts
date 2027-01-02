@@ -263,7 +263,7 @@ class Loses:
         self.now = w if i is None else w[:i] + w[i + 1 + w[i+1:].index("judgest"):]
         if "nobody" in w: self.now = w[:-1]
         return R.array("f", [0.5] * (R.SR // 10) * len(self.now))
-e = Loses(); h = R.HeardBack.__new__(R.HeardBack); h.engine = e; h.misses = []; h.others = []; h.heard = lambda samples: " ".join(e.now)
+e = Loses(); h = R.HeardBack.__new__(R.HeardBack); h.engine = e; h.misses = []; h.others = []; h.in_parts = []; h.heard = lambda samples: " ".join(e.now)
 verse = "O man, whosoever thou art that judgest: for wherein thou judgest another, thou condemnest thyself."
 audio = h.speak(verse, "george"); whole = list(e.said); e.said = []
 plain = h.speak("There is no respect of persons with God.", "george"); once = len(e.said)
@@ -291,7 +291,7 @@ class Hisses:
         lost = 0 < i < len(text) - 1
         self.now = R.plain_words(text[:i]) if lost else w
         return R.array("f", tone(0.3 * len(self.now), 0.2) + (tone(5, 0.012) if lost else []))
-e = Hisses(); h = R.HeardBack.__new__(R.HeardBack); h.engine = e; h.misses = []; h.others = []; h.heard = lambda samples: " ".join(e.now)
+e = Hisses(); h = R.HeardBack.__new__(R.HeardBack); h.engine = e; h.misses = []; h.others = []; h.in_parts = []; h.heard = lambda samples: " ".join(e.now)
 audio = h.speak("Do you commit adultery? You who abhor idols, do you rob temples?", "george")
 inner = R.array("f", tone(1, 0.2) + tone(2, 0.012) + tone(1, 0.2)); breath = R.array("f", tone(1, 0.2) + tone(0.6, 0.012) + tone(1, 0.2) + tone(0.3, 0.012))
 print(json.dumps({"seconds": len(audio) / R.SR, "misses": h.misses, "last": e.said[-2:], "inner": R.without_hiss(inner)[1], "breath": [R.without_hiss(breath)[1], len(R.without_hiss(breath)[0]) == len(breath)], "parts": R.at_commas("Yes, you who abhor idols, do you rob temples?")}))`;
@@ -308,6 +308,32 @@ print(json.dumps({"seconds": len(audio) / R.SR, "misses": h.misses, "last": e.sa
     expect(said.parts.map(([p]) => p)).toEqual(["Yes, you who abhor idols,", "do you rob temples?"]);
   });
 
+  it("takes a breath between two comings of one word where a clause has no mark to cut at, and says so (N35)", () => {
+    // As Charlotte's Romans 2:4 and 2:5 were, 2027-01-02: from a word she leapt to its second coming.
+    const code = `import json,sys; sys.path.insert(0, ${JSON.stringify(path.join(ROOT, "scripts", "voices"))}); import record as R
+class Leaps:
+    def __init__(self): self.said = []
+    def speak(self, text, voice, attempt=0):
+        self.said.append(text); w = R.plain_words(text)
+        for word in ("wrath", "and"):
+            if w.count(word) > 1: i = w.index(word); w = w[:i] + w[i + 1 + w[i+1:].index(word):]
+        self.now = w
+        return R.array("f", [0.5] * (R.SR // 10) * len(w))
+e = Leaps(); h = R.HeardBack.__new__(R.HeardBack); h.engine = e; h.misses = []; h.others = []; h.in_parts = []; h.heard = lambda samples: " ".join(e.now)
+h.speak("treasurest up unto thyself wrath against the day of wrath and revelation of the righteous judgment of God;", "charlotte"); five = e.said[-2:]
+h.speak("Or despisest thou the riches of his goodness and forbearance and longsuffering;", "charlotte"); four = e.said[-2:]
+print(json.dumps({"five": five, "four": four, "misses": h.misses, "parts": len(h.in_parts), "none": R.at_turn("There is no respect of persons with God."), "alike": [p for p, _ in R.at_turn("and their thoughts amongst themselves accusing or else excusing them)")]}))`;
+    const r = spawnSync(python as string, ["-c", code], { encoding: "utf8" });
+    expect(r.status, r.stderr).toBe(0);
+    const said = JSON.parse(r.stdout) as { five: string[]; four: string[]; misses: unknown[]; parts: number; none: unknown[]; alike: string[] };
+    expect(said.five).toEqual(["treasurest up unto thyself wrath", "against the day of wrath and revelation of the righteous judgment of God;"]);
+    expect(said.four).toEqual(["Or despisest thou the riches of his goodness and forbearance", "and longsuffering;"]);
+    expect(said.misses).toEqual([]);
+    expect(said.parts).toBe(2);
+    expect(said.none).toHaveLength(1);
+    expect(said.alike).toEqual(["and their thoughts amongst themselves accusing", "or else excusing them)"]);
+  });
+
   it("cuts every verse of the New Testament into clauses without losing a mark of it, in both English Bibles (N35)", () => {
     const code = `import json,sys; sys.path.insert(0, ${JSON.stringify(path.join(ROOT, "scripts", "voices"))}); import record as R
 wrong = []
@@ -316,7 +342,7 @@ for b in R.bible_books():
     for n in range(1, b["chapters"] + 1):
         for t in ("kjv", "web"):
             for v in R.bible_chapter(f"{b['slug']}/{n}", t)["verses"]:
-                for cut in (R.clauses, R.at_commas):
+                for cut in (R.clauses, R.at_commas, R.at_turn):
                     parts = [p for p, _ in cut(v["text"])]
                     if "".join(parts).replace(" ", "") != R.spoken(v["text"]).replace(" ", "") or any(R.words(p) == 0 for p in parts): wrong.append([b["slug"], n, t, v["n"]])
 print(json.dumps([wrong, R.spoken_plainly("O man, THIS IS JESUS THE KING: O LORD")]))`;
