@@ -57,6 +57,15 @@ export type GrantedBadge = (typeof GRANTED_BADGES)[number];
 export const EARNED_BADGES = ["psalter", "gospels", "lent", "first_share", "streak_7", "streak_40", "streak_100"] as const;
 export type EarnedBadgeId = (typeof EARNED_BADGES)[number];
 
+/** The runs of days, the longest first. Who holds one has held each after it, and a profile is sent the longest alone. */
+const RUNS: readonly BadgeId[] = ["streak_100", "streak_40", "streak_7"];
+
+/** What practice can still earn a reader who holds these, those they keep off their profile among them. */
+export function stillToEarn(held: readonly BadgeId[]): EarnedBadgeId[] {
+  const run = RUNS.findIndex((id) => held.includes(id));
+  return EARNED_BADGES.filter((id) => !held.includes(id) && (run < 0 || !RUNS.includes(id, run)));
+}
+
 export function isGrantedBadge(v: unknown): v is GrantedBadge {
   return typeof v === "string" && (GRANTED_BADGES as readonly string[]).includes(v);
 }

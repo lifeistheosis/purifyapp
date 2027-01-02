@@ -15,6 +15,7 @@ import { describe, expect, it } from "vitest";
 import { MessagesProvider } from "@/components/i18n/MessagesProvider";
 import { TodaySayingCard } from "@/components/today/TodaySayingCard";
 import { getMessages } from "@/lib/i18n";
+import { getSaint } from "@/lib/saints/saints";
 import { litSpan } from "@/lib/share/verseCard";
 import { SAINT_FACES } from "@/lib/today/saintFaces";
 import { allSayings, sayingForDay, sayingQuote } from "@/lib/today/saying";
@@ -102,7 +103,7 @@ describe("the saying as a picture", () => {
 
   it("names St Antony's page for his sayings, where his cover is his face, and no page for the Abbas who have none", () => {
     for (const s of allSayings()) {
-      if (/Antony/.test(s.attribution)) expect(s.speaker, s.text).toBe("anthony-the-great");
+      if (/Anthony/.test(s.attribution)) expect(s.speaker, s.text).toBe("anthony-the-great");
       else expect(s.speaker, s.text).toBeUndefined();
       if (s.speaker) expect(s.speaker in SAINT_FACES, s.speaker).toBe(true);
     }
@@ -142,6 +143,12 @@ describe("the saying as a picture", () => {
     const html = draw(createElement(TodaySayingCard, { saying: allSayings()[0] }));
     expect(html).toMatch(/<button(?=[^>]*data-saying-share="")(?=[^>]*aria-label="Share as a picture")/);
     expect(html).toContain('data-cite="father"');
-    expect(html).toContain("St. Antony the Great");
+    expect(html).toContain("St. Anthony the Great");
+  });
+
+  it("names a Father as his own page does, here and in the list of what a reader learns", () => {
+    // "St. Antony" stood in that list beside "St. Anthony" everywhere else (January 2, 2027).
+    const his = getSaint("anthony-the-great")!.name;
+    for (const s of allSayings().filter((s) => s.speaker)) expect([his, "Abba Anthony, as Abba Isaac tells it"], s.text).toContain(s.attribution);
   });
 });

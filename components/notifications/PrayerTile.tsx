@@ -116,7 +116,7 @@ export function PrayerTile({
         {on ? (
           <label className="hour-time">
             {words}
-            <ChevronDown size={16} />
+            <ChevronDown size={16} className="hour-arrow" />
             <input
               ref={field}
               type="time"

@@ -1,6 +1,6 @@
 import type { BoardMessage } from "@/lib/whatsNew/board";
 import { readMachineRow, type MachineVerseRow, type VerseOfDayEntry } from "@/lib/today/verseOfDay.types";
-import { readVerseSound } from "@/lib/today/verseSound";
+import { readVerseSound, verseSoundName } from "@/lib/today/verseSound";
 
 /**
  * Content packs: what the apps can learn from the website without a store
@@ -367,11 +367,22 @@ export function packsTrusted(p: Packs, appRelease: string, builtAt: string | und
  * The verse table a card shows: the build's window, with the pack's days in
  * front of it. Days the pack does not cover keep the build's entry, so a
  * pack of two months leaves the rest of a long window untouched.
+ *
+ * A verse's own recording (lib/today/verseSound.ts) belongs to its words, not
+ * to whoever sent the day: a website that is older than the app knows nothing
+ * of it, and its day says none. Where the build has those very words read, its
+ * sound stays, or the card would lose its voice two seconds after it opened
+ * (found on Android 130).
  */
 export function mergeVerseTable(
   bundled: Record<string, VerseOfDayEntry>,
   pack: VerseOfDayPack | undefined | null,
 ): Record<string, VerseOfDayEntry> {
   if (!pack) return bundled;
-  return { ...bundled, ...pack.days };
+  const read = new Map(Object.values(bundled).flatMap((day) => (day.sound ? [[verseSoundName(day), day.sound] as const] : [])));
+  const days = Object.entries(pack.days).map(([key, day]) => {
+    const sound = day.sound ?? read.get(verseSoundName(day));
+    return [key, sound ? { ...day, sound } : day] as const;
+  });
+  return { ...bundled, ...Object.fromEntries(days) };
 }

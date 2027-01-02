@@ -273,7 +273,7 @@ describe("the Desert Fathers' saying, as a band of its own", () => {
     const said = words(band);
     expect(said).toContain(en["today.sayingEyebrow"]);
     expect(said).toContain("Wherefore fear them not, but rather ever breathe Christ, and trust Him. Live as though dying daily.");
-    expect(said).toContain("St. Antony the Great");
+    expect(said).toContain("St. Anthony the Great");
     expect(band).toMatch(/<a data-cite="father"[^>]*href="\/saints\/anthony-the-great\/life-of-antony#p-2-93"/);
     expect(band).toMatch(/<button(?=[^>]*data-saying-share="")(?=[^>]*aria-haspopup="dialog")/);
     // On his side the source line keeps clear of the share mark at the corner.

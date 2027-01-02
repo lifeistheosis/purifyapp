@@ -14,7 +14,7 @@ export const metadata = {
 export default function WrappedPage() {
   return (
     <>
-      <MobileTopBar titleKey="wrappedNew.name" back backFallback="/account" />
+      <MobileTopBar title={metadata.title} back backFallback="/account" />
       <Wrapped purify={inPurify()} mayLeave={iconsThatLeave()} />
     </>
   );

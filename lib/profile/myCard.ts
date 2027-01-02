@@ -4,6 +4,7 @@ import { useEffect, useSyncExternalStore } from "react";
 
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
 
+import type { BadgeId } from "./badges";
 import { fetchMyProfile } from "./client";
 import { PATRON_EVENT, type PatronChange } from "./patronEvent";
 import { patronFor } from "./patrons";
@@ -31,7 +32,10 @@ import { keptName, nameFacts, shownName, type Named } from "./readerName";
  */
 
 export type MyCard = Pick<PublicProfile, "handle" | "name" | "avatar" | "status" | "cosmetics" | "badges" | "patronSaint" | "tier"> &
-  Partial<Pick<PublicProfile, "clergy">>;
+  Partial<Pick<PublicProfile, "clergy">> & {
+    /** Every badge they hold, those they keep off their profile among them: none of these is called still to earn. */
+    holds?: BadgeId[];
+  };
 
 const CACHE_KEY = "purify.myCard";
 const REREAD_MS = 10 * 60_000;
@@ -69,6 +73,7 @@ export function cardOf(profile: MyProfile | MyCard): MyCard {
     patronSaint: profile.patronSaint,
     tier: profile.tier,
     clergy: profile.clergy ?? null,
+    holds: "holds" in profile ? profile.holds : undefined,
   };
 }
 
@@ -79,7 +84,7 @@ function readKept(): Kept | null {
     const k = JSON.parse(raw) as Partial<Kept>;
     if (typeof k.uid !== "string" || typeof k.at !== "number" || !k.card || typeof k.card !== "object") return null;
     const card = k.card as Partial<MyCard>;
-    if (typeof card.name !== "string" || !card.cosmetics || !Array.isArray(card.badges)) return null;
+    if (typeof card.name !== "string" || !card.cosmetics || !Array.isArray(card.badges) || !Array.isArray(card.holds ?? [])) return null;
     return { uid: k.uid, at: k.at, card: cardOf(card as MyCard) };
   } catch {
     return null;
@@ -103,7 +108,7 @@ function writeKept(next: Kept) {
 
 function keep(uid: string, profile: MyProfile) {
   unanswered = false;
-  const next = { uid, card: cardOf(profile), at: Date.now() };
+  const next = { uid, card: { ...cardOf(profile), holds: (profile.allBadges ?? profile.badges).map((b) => b.id) }, at: Date.now() };
   writeKept(next);
   emit(next);
 }
@@ -192,7 +197,8 @@ export function useMyCard({ fresh = false }: { fresh?: boolean } = {}): MyCard |
       const read = keptFor(user);
       if (read) emit(read);
     }
-    const age = kept ? Date.now() - kept.at : Infinity;
+    // One kept by a version that did not write down all they hold is asked for again.
+    const age = kept?.card.holds ? Date.now() - kept.at : Infinity;
     if (age >= (fresh ? JUST_NOW_MS : REREAD_MS)) ask(uid);
   }, [fresh]);
 

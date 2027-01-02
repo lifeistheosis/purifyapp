@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { LOCALES } from "@/lib/i18n/locales";
@@ -66,6 +66,16 @@ describe("Purify Wrapped in every language", () => {
       const same = own.filter((key) => theirs[key] === english[key] && !/^wrappedNew\.(feast|kept|stop|given\.amens)\b/.test(key));
       expect(same, code).toEqual([]);
     }
+  });
+
+  it("says that its name is English wherever it is drawn on a page", () => {
+    // In an aria-label and in the film it is a string. On an Arabic page it stood as Arabic (the gate's Arabic walk of Android 130).
+    const drawn = ["app", "components"]
+      .flatMap((dir) => readdirSync(dir, { recursive: true, encoding: "utf8" }).map((f) => `${dir}/${f}`))
+      .filter((f) => f.endsWith(".tsx"))
+      .filter((f) => /(>\s*\{t\("wrappedNew\.name"\)\}|(?<![-\w])(label|title|titleKey)=(\{t\()?"wrappedNew\.name")/.test(readFileSync(f, "utf8")));
+    expect(drawn).toEqual(["components/wrapped/WrappedName.tsx"]);
+    expect(readFileSync("components/wrapped/WrappedName.tsx", "utf8")).toMatch(/<span lang="en" dir="ltr">\s*\{t\("wrappedNew\.name"\)\}/);
   });
 
   it("names a month as it begins a sentence: in Greek too, which writes it otherwise in a date", () => {
