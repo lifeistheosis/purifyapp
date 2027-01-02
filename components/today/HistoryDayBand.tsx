@@ -8,6 +8,9 @@ import { isNativeClient } from "@/lib/platform/native";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ArrivingImage } from "@/components/ui/ArrivingImage";
 
+/** Remembered, and not kept: these three stand with their date alone until Theology has its words for them. */
+const DATE_ALONE: readonly string[] = ["great-schism-1054", "sack-of-constantinople-1204", "fall-of-constantinople"];
+
 /**
  * This day in Church history (1.9, U9; his yes of 2026-11-09 to "one card
  * under the day's saints, with the event's picture, on the days an event
@@ -24,16 +27,17 @@ import { ArrivingImage } from "@/components/ui/ArrivingImage";
 export function HistoryDayBand({ event }: { event: HistoryEventMeta }) {
   const { t } = useTranslate();
   const picture = eventPicture(event, isNativeClient());
-  const kept = event.calendar && event.calendar.basis !== "gregorian";
+  const kept = event.calendar && event.calendar.basis !== "gregorian" && !DATE_ALONE.includes(event.slug);
   return (
     <Link
       href={`/history/${event.slug}`}
       data-today-band="history"
-      className="ui-card p-0 press-card relative block min-h-[124px] w-full overflow-hidden text-start"
+      className="ui-card press-card relative block w-full overflow-hidden p-0 text-start sm:min-h-[168px]"
     >
       {picture ? (
         <>
-          <span aria-hidden className="pointer-events-none absolute inset-y-0 end-0 w-[54%] overflow-hidden">
+          {/* On a phone the picture stands over its words, wide: beside them a long word ran onto it ("Excommunications", up to Christ's hand). */}
+          <span aria-hidden className="pointer-events-none relative block aspect-[3/2] overflow-hidden sm:absolute sm:inset-y-0 sm:end-0 sm:aspect-auto sm:w-[54%]">
             {picture.preview ? (
               <span className="absolute inset-0 scale-110 bg-cover bg-center blur-md" style={{ backgroundImage: `url(${picture.preview})` }} />
             ) : null}
@@ -46,13 +50,13 @@ export function HistoryDayBand({ event }: { event: HistoryEventMeta }) {
               style={{ objectPosition: picture.focus ?? "50% 35%" }}
             />
           </span>
-          <span aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-r from-night-deep from-[54%] to-transparent to-[78%] rtl:bg-gradient-to-l" />
+          <span aria-hidden className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-night-deep from-[54%] to-transparent to-[78%] sm:block rtl:bg-gradient-to-l" />
         </>
       ) : null}
-      <span className={picture ? "relative block max-w-[58%] px-4 py-3.5" : "relative block px-4 py-3.5"}>
-        <span className="block font-sans text-caption font-semibold text-paper/55">{t("study.history.onThisDay")}</span>
-        <span className="mt-0.5 block font-heading text-lede font-semibold leading-tight text-paper">{event.title}</span>
-        <span className="mt-1 block font-sans text-caption leading-snug text-paper/55">
+      <span className={picture ? "relative block break-words p-5 sm:max-w-[58%]" : "relative block break-words p-5"}>
+        <span className="ui-line block">{t("study.history.onThisDay")}</span>
+        <span className="ui-heading mt-1 block">{event.title}</span>
+        <span className="ui-line mt-1 block">
           {event.displayDate}
           {kept ? ` ${t("study.commemoratedToday")}` : null}
         </span>
