@@ -43,7 +43,8 @@ export function fit(wrapped: HTMLElement): void {
       (head, all) => {
         put("--head", head);
         put("--fit", all);
-        return say.offsetTop + say.offsetHeight + foot;
+        // A word wider than its line has no room either.
+        return say.scrollWidth > say.clientWidth + 1 ? Infinity : say.offsetTop + say.offsetHeight + foot;
       },
       {
         room: words.clientHeight + 1,

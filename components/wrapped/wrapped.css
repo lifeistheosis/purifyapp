@@ -136,12 +136,18 @@ html[dir="rtl"] .wrapped .ui-track b {
 .wrapped-words[data-long] {
  touch-action: pan-y;
 }
+.wrapped-words[data-long] .wrapped-head {
+ overflow-wrap: break-word;
+}
 .wrapped-head {
  font-size: calc(28px * var(--fit, 1) * var(--head, 1));
  font-weight: 600;
  line-height: 1.16;
  letter-spacing: -0.02em;
  text-wrap: balance;
+ /* A word is not cut: the head gives way as a whole (./fit.ts). */
+ hyphens: manual;
+ overflow-wrap: normal;
 }
 .wrapped-line {
  margin-top: calc(var(--spacing) * 2);
