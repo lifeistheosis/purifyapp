@@ -205,7 +205,9 @@ export type TrackOption<T extends string> = {
 
 /**
  * A choice: one of a few, the chosen one in the accent. Null when never
- * answered: then none is. More than three wrap into rows of `cols`.
+ * answered: then none is. More than three wrap into rows of `cols`. A part is
+ * never narrower than its longest word, and they take a second row only where
+ * the words do not stand beside each other (German on a small phone).
  */
 export function Track<T extends string>({
   value,
@@ -227,7 +229,7 @@ export function Track<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className={cn("ui-choice", cols && cols < options.length && "grid")}
+      className={cn("ui-choice", cols && cols < options.length ? "grid" : "flex-wrap")}
       data-faces={faces ? "" : undefined}
       style={cols && cols < options.length ? { gridTemplateColumns: choiceColumns(cols, options.map((o) => o.label)) } : undefined}
     >
@@ -238,6 +240,7 @@ export function Track<T extends string>({
           role="radio"
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
+          className="min-w-min"
         >
           {o.face ?? o.label}
         </button>

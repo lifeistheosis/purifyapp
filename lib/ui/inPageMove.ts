@@ -84,8 +84,12 @@ export type MoveParts = {
    * gone before what comes is read, as on a page switch, so no two titles stand over each other; between the two the screen
    * is `ground`. "quick": the same where there is no one ground to show (a sheet over a page): the two pass into each other in
    * the fast duration.
+   *
+   * "carried": as "still", while a thing goes across the page on the base duration, slow enough for the eye to go with it: a
+   * thing taken out of its niche up into the arch of the users' Vault, and the one that stood there back to its own (N86).
+   * The first two of `glides` are those two, and they are drawn over whatever they pass.
    */
-  rest?: "still" | "through" | "quick";
+  rest?: "still" | "through" | "quick" | "carried";
   /** With "through": the color the page stands on there, or a dark page in a light look would flash light between the two. */
   ground?: string;
   /**

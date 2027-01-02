@@ -108,6 +108,8 @@ export const SCREENS = [
   "invite",
   // The reader's own.
   "account-settings",
+  // The users' Vault (N86): what a reader has earned, read and kept. By name alone, as all of these.
+  "vault",
   "saved",
   "journal",
   "settings",
@@ -241,6 +243,7 @@ const RULES: readonly (readonly [string, ScreenKey])[] = [
 
   ["/account", "you"],
   ["/account/**", "account-settings"],
+  ["/vault", "vault"],
   ["/saved", "saved"],
   ["/journal", "journal"],
   // The page the journal is written on (1.9, Fable round 3): the journal's own.

@@ -36,7 +36,7 @@ const KEPT: Record<string, { lines: string[]; why: string }> = {
   "components/councils/CouncilFathers.tsx": { lines: ["whitespace-nowrap font-sans text-[10.5px]"], why: "a Father's chip" },
   "components/onboarding/ClergySteps.tsx": { lines: ["rounded-[4px] border"], why: "a step's tag, in its box" },
   "components/campaigns/CampaignPictures.tsx": { lines: ["absolute inset-x-0 bottom-0"], why: "a picture's name, over its tile" },
-  "components/settings/FirstFocus.tsx": { lines: ["absolute inset-x-2.5 bottom-2"], why: "a focus's name over its 90 by 110 picture, held to 4.5:1 by its wash" },
+  "components/settings/FirstFocus.tsx": { lines: ["relative px-2.5 pb-2"], why: "a focus's name over its picture, 90 by 110 or as wide as its longest word, held to 4.5:1 by its wash" },
 };
 
 function files(dir: string): string[] {

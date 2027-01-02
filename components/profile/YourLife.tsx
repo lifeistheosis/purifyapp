@@ -7,6 +7,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { PlusLock } from "@/components/billing/PlusMark";
 import { useLearnSheets } from "@/components/learn/LearnSheets";
 import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
+import { VaultDoor } from "@/components/usersVault/VaultDoor";
 import { KeptShelf } from "@/components/you/KeptShelf";
 import { KeptVerse } from "@/components/you/KeptVerse";
 import { LifeKept } from "@/components/you/LifeKept";
@@ -22,7 +23,7 @@ import { useLearning } from "@/lib/remember/useLearning";
  * A computer has no You: /account sends a signed-in reader to their profile, which said the days in the old red flame
  * and four counts (verses, paragraphs, notes, bookmarks) that he had already sent away on a phone ("it just doesn't
  * feel that useful", 2026-10-17). What You holds on a phone had no page at all here. So its pieces stand here, each
- * once and only when there is something in it: the week, where they left off, a verse kept, the shelf, their own books,
+ * once and only when there is something in it: the week, the door to their Vault, where they left off, a verse kept, the shelf, their own books,
  * journal and Florilegium.
  */
 export function YourLife() {
@@ -55,6 +56,8 @@ export function YourLife() {
   return (
     <div className="space-y-11 [--font-heading:var(--font-sans)]" data-your-life="">
       <LifeKept feed={feed} journal={journal} />
+
+      <VaultDoor />
 
       {pickUp.length ? (
         <section aria-labelledby="life-left-off">

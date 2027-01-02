@@ -3605,7 +3605,7 @@ html[data-input="pointer"] *:focus-visible:not(input, textarea, select, [content
    second mark round it, as on a new post's title over its underline. Its
    own way is held to the standard (the palette's ink, no ring, never gold or
    red) by lib/ui/__tests__/fieldFocus.test.ts. */
-:where(html[data-input="pointer"]) :where(input, textarea, select, [contenteditable="true"]):where([class*="focus:bg-"], [class*="focus:border-"], [class*="focus-visible:bg-"], [class*="focus-visible:border-"]):focus-visible {
+:where(html[data-input="pointer"]) :where(input, textarea, select, [contenteditable="true"]):where(.ui-field, [class*="focus:bg-"], [class*="focus:border-"], [class*="focus-visible:bg-"], [class*="focus-visible:border-"]):focus-visible {
  outline: none;
 }
 /* Arabic and Urdu hang lower than the one line a shortened title has, and `truncate` cut their tails off: the day's "اليوم"
@@ -6642,7 +6642,7 @@ body[data-overlay-open="1"] .testers-mark { display: none; }/* ── Settings: 
 }
 .set-focus-card {
  flex: none;
- width: 90px;
+ min-width: 90px;
  height: 110px;
  border-radius: 14px;
 }
@@ -8476,10 +8476,10 @@ html[data-reading-mode="parchment"]:has(.tf) [data-appnav][data-bar-covers] {
    switching between days on the calendar?"). The page is not cross-faded: what changed outside the parts named (the
    chosen day's ring) is shown at once, and the parts named move in the fast duration. A day chosen on the computer's
    month took 0.4s to settle, every part of the page dissolving into itself to move a ring and one panel. */
-:root[data-in-page-rest="still"]::view-transition-old(root) {
+:root:is([data-in-page-rest="still"], [data-in-page-rest="carried"])::view-transition-old(root) {
  display: none;
 }
-:root[data-in-page-rest="still"]::view-transition-new(root) {
+:root:is([data-in-page-rest="still"], [data-in-page-rest="carried"])::view-transition-new(root) {
  animation: none;
 }
 :root[data-in-page-rest="still"]::view-transition-group(*),
@@ -8490,11 +8490,23 @@ html[data-reading-mode="parchment"]:has(.tf) [data-appnav][data-bar-covers] {
 /* Its part changes through, not across: the old words leave in the instant duration and the new come in after
    them, so two days' lines never stand over each other (seen in a still of the first try, 2026-12-17: the new
    day's fast a line shorter, every line under it read twice, a line apart). */
-:root[data-in-page-rest="still"]::view-transition-old(in-page-grows-1) {
+:root:is([data-in-page-rest="still"], [data-in-page-rest="carried"])::view-transition-old(in-page-grows-1) {
  animation: in-page-rest-out var(--duration-instant) var(--ease-house) both;
 }
-:root[data-in-page-rest="still"]::view-transition-new(in-page-grows-1) {
+:root:is([data-in-page-rest="still"], [data-in-page-rest="carried"])::view-transition-new(in-page-grows-1) {
  animation: in-page-rest-in 160ms var(--ease-house) 60ms both;
+}
+/* "carried": the same, while a thing goes across the page on the base duration, slow enough for the eye to go with it (a
+   thing of the users' Vault taken out of its niche into the arch, N86). It and the one that goes back in its stead pass over
+   everything that stands between, and under the page's own bars. */
+:root[data-in-page-rest="carried"]::view-transition-group(in-page-glides-1),
+:root[data-in-page-rest="carried"]::view-transition-group(in-page-glides-2) {
+ z-index: 1;
+}
+:root[data-in-page-rest="carried"]::view-transition-group(tab-bar),
+:root[data-in-page-rest="carried"]::view-transition-group(foot-player),
+:root[data-in-page-rest="carried"]::view-transition-group(app-nav) {
+ z-index: 2;
 }
 @keyframes in-page-rest-out {
  from { opacity: 1; }
