@@ -126,7 +126,7 @@ const QUESTIONS: QA[] = [
  <T k="faq.roadmap.a" />{" "}
  <a
  href="/account"
- className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper"
+ className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink"
  >
  <T k="ui.accountPage" />
  </a>{" "}
@@ -145,7 +145,7 @@ const QUESTIONS: QA[] = [
  </p>
  <p>
  <T k="faq.free.a2" />{" "}
- <Link href="/pricing" className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper">
+ <Link href="/pricing" className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink">
  <T k="premium.seePlus" />
  </Link>
  </p>
@@ -167,7 +167,7 @@ const QUESTIONS: QA[] = [
  a: (
  <p>
  <T k="faq.gift.a" />{" "}
- <Link href="/give" className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper">
+ <Link href="/give" className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink">
  <T k="faq.gift.link" />
  </Link>
  </p>
@@ -204,7 +204,7 @@ const QUESTIONS: QA[] = [
  </p>
  <p>
  <T k="faq.data.counts" />{" "}
- <Link href="/privacy" className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper">
+ <Link href="/privacy" className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink">
  <T k="ui.privacyPage" />
  </Link>
  .
@@ -224,7 +224,7 @@ const QUESTIONS: QA[] = [
  <T k="ui.forFeedbackEmail" />{" "}
  <a
  href={`mailto:${SUPPORT_EMAIL}`}
- className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper"
+ className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink"
  >
  {SUPPORT_EMAIL}
  </a>

@@ -82,11 +82,11 @@ describe("a Father's work in the apps, before its text has come", () => {
     expect(head).toMatch(/leading-\[1\.08\][^"]*"/);
     expect(head).toContain('"text-[40px] min-[380px]:text-[44px]"');
     expect(head).toContain("mt-1.5 block font-sans text-ui");
-    expect(head).toContain("mt-5 block h-px w-7 bg-paper/25");
+    expect(head).toContain("mt-5 block h-px w-7 bg-line");
     expect(html).toContain('class="mb-5 text-center"');
     expect(html).toContain('class="relative block font-heading font-semibold text-[40px] leading-[1.08] min-[380px]:text-[44px]"');
     expect(html).toContain('class="relative mt-1.5 block font-sans text-ui"');
-    expect(html).toContain('class="mx-auto mt-5 block h-px w-7 bg-paper/25"');
+    expect(html).toContain('class="mx-auto mt-5 block h-px w-7 bg-line"');
     // Each line holds its own line box (an empty line in that type), with the bar laid in it,
     // centred without a transform (nothing that could read as moving on the still path).
     expect(html).toMatch(/text-\[44px\]"> <div class="sk sk-strong absolute inset-0 m-auto/);

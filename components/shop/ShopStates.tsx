@@ -44,7 +44,7 @@ function Bone({ className }: { className?: string }) {
       rounded="rounded-lg"
       // bg kept at the shop's exact shade rather than the shared weights,
       // so consolidating the primitive changes no pixels.
-      className={cn("border border-paper/8 bg-paper/[0.04]", className)}
+      className={cn("border border-line bg-fill", className)}
     />
   );
 }
@@ -124,7 +124,7 @@ export function ShopDetailSkeleton({ picture = null, carry }: { picture?: { url:
       <div className="mt-4 gap-10 md:grid md:grid-cols-[minmax(0,1fr)_360px]">
         <div>
           {picture ? (
-            <div className="shop-vitrine relative aspect-square w-full overflow-hidden rounded-2xl ring-1 ring-inset ring-paper/[0.07]">
+            <div className="shop-vitrine relative aspect-square w-full overflow-hidden rounded-2xl ring-1 ring-inset ring-line">
               <div data-carry-into={carry} className="absolute inset-0">
                 <Image
                   src={picture.url}
@@ -197,7 +197,7 @@ export function ShopError({
   const now = silent && tries > 0 ? t("auth.noSignal") : said;
   return (
     <div className="mx-auto max-w-[520px] px-5 py-16 text-center">
-      <p role={silent ? "status" : undefined} data-no-signal={silent ? "" : undefined} className="grid text-balance font-sans text-ui text-paper/70 leading-[1.6]">
+      <p role={silent ? "status" : undefined} data-no-signal={silent ? "" : undefined} className="grid text-balance font-sans text-ui text-quiet leading-[1.6]">
         {silent ? (
           <>
             <span aria-hidden="true" className="invisible col-start-1 row-start-1">
@@ -247,10 +247,10 @@ export function ShopSignInPrompt({
   const { t } = useTranslate();
   return (
     <div className="mx-auto w-full max-w-[680px] px-5 pt-10 md:px-8 md:pt-14">
-      <h1 lang={titleLang} dir={textDir(titleLang)} className="text-heading text-paper">
+      <h1 lang={titleLang} dir={textDir(titleLang)} className="text-heading text-ink">
         {title}
       </h1>
-      <p lang={bodyLang} dir={textDir(bodyLang)} className="mt-4 font-serif text-body text-paper/70 leading-[1.65]">
+      <p lang={bodyLang} dir={textDir(bodyLang)} className="mt-4 font-serif text-body text-quiet leading-[1.65]">
         {body}
       </p>
       <div className="mt-6 flex gap-3">

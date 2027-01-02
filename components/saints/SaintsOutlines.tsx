@@ -32,7 +32,7 @@ export function SaintsRouteOutline() {
   if (kind === "saint") return <SaintOutline />;
   if (kind === "web") return <SaintWebOutline />;
   if (kind === "reader") return <ReaderOutline />;
-  return <div aria-hidden className="min-h-[100svh] bg-night" />;
+  return <div aria-hidden className="min-h-[100svh] bg-page" />;
 }
 
 // Mirrors app/(app)/saints/page.tsx: masthead, search field, then the page in
@@ -45,7 +45,7 @@ export function SaintsOutline() {
   return (
     // Padding must track app/(app)/saints/page.tsx exactly, or the masthead
     // jumps when the real content swaps in.
-    <section className="bg-night px-5 md:px-8 pt-8 pb-12 md:py-24">
+    <section className="bg-page px-5 md:px-8 pt-8 pb-12 md:py-24">
       <div className="mx-auto max-w-[1200px] w-full cascade">
         <Skeleton weight="strong" className="h-3 w-20" />
         <Skeleton weight="strong" className="mt-4 h-12 md:h-14 w-72" />
@@ -57,7 +57,7 @@ export function SaintsOutline() {
         />
 
         {/* The big card: the icon (160 by 216), the name and the life. */}
-        <div className="mt-10 rounded-xl border border-white/8 p-6 md:p-8 flex flex-col sm:flex-row items-start gap-6 md:gap-8">
+        <div className="mt-10 rounded-xl border border-line p-6 md:p-8 flex flex-col sm:flex-row items-start gap-6 md:gap-8">
           <Skeleton weight="mid" rounded="rounded-lg" className="h-[216px] w-[160px] shrink-0" />
           <div className="min-w-0 w-full flex-1 space-y-3">
             <Skeleton weight="faint" className="h-3 w-24" />
@@ -98,7 +98,7 @@ export function SaintsOutline() {
  */
 export function SaintOutline() {
   return (
-    <div className="bg-night px-5 md:px-8">
+    <div className="bg-page px-5 md:px-8">
       <div className="mx-auto w-full max-w-[1100px]">
         <div className="cascade pb-6 pt-6 md:grid md:grid-cols-[220px_minmax(0,1fr)] md:items-end md:gap-10 md:pb-10 md:pt-14 lg:grid-cols-[240px_minmax(0,1fr)]">
           <div className="flex justify-center md:block">
@@ -145,7 +145,7 @@ export function SaintWebOutline() {
     { left: "50%", top: 302 },
   ];
   return (
-    <div className="saint-web-outline bg-night px-5 md:px-8">
+    <div className="saint-web-outline bg-page px-5 md:px-8">
       <div className="mx-auto w-full max-w-[1100px] pt-4 md:pt-14">
         <div className="cascade flex gap-[7px]">
           {[40, 72, 64].map((w, i) => (
@@ -182,7 +182,7 @@ export function ReaderOutline() {
   return (
     <>
       <MobileTopBar plates back backFallback="/reading" />
-      <section className="min-h-[100svh] bg-night px-5 md:px-8 under-plates md:pt-16">
+      <section className="min-h-[100svh] bg-page px-5 md:px-8 under-plates md:pt-16">
         <div className="mx-auto w-full max-w-[1100px]">
           <div className="cascade flex flex-col items-center pt-4 md:pt-6">
             <Skeleton weight="mid" rounded="rounded-[10px]" className="h-[210px] w-[160px]" />

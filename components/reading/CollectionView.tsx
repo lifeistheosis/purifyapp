@@ -55,7 +55,7 @@ export function CollectionView({
           <div
             data-plan-picture="saint"
             data-carry-into={cover?.src}
-            className="cover-head-picture under-topbar relative -mx-5 overflow-hidden bg-night-soft md:mx-0"
+            className="cover-head-picture under-topbar relative -mx-5 overflow-hidden bg-night-soft md:mx-0 pointer-events-none"
           >
             <CoverArt
               src={cover?.drawn ?? null}
@@ -64,7 +64,7 @@ export function CollectionView({
               className="absolute inset-0 h-full w-full"
               style={cover ? { objectPosition: `50% ${cover.focusY}%` } : undefined}
             />
-            <div aria-hidden className="cover-head-shade" />
+            <div aria-hidden className="cover-head-shade pointer-events-none" />
           </div>
           <div className="cover-head-words relative">
             <h1 id="collection-title" className="text-balance text-heading leading-[1.1] text-paper">

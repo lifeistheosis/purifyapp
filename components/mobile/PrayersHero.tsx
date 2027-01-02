@@ -63,11 +63,11 @@ export function PrayersHero({ children }: { children?: ReactNode }) {
           />
         ) : null}
         {/* Under the bar, so its name and buttons read on the picture. */}
-        <div aria-hidden className="prayers-hero-shade-top absolute inset-x-0 top-0 bg-gradient-to-b from-night/90 to-transparent md:hidden" />
+        <div aria-hidden className="prayers-hero-shade-top absolute inset-x-0 top-0 bg-gradient-to-b from-night/90 to-transparent md:hidden pointer-events-none" />
         {/* The picture melts into the page below the verse. */}
         <div
           aria-hidden
-          className="absolute inset-x-0 bottom-0 h-[232px] bg-gradient-to-b from-night/0 via-night/85 via-55% to-night"
+          className="absolute inset-x-0 bottom-0 h-[232px] bg-gradient-to-b from-night/0 via-night/85 via-55% to-night pointer-events-none"
         />
       </div>
 

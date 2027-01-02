@@ -1,0 +1,50 @@
+{
+  "slug": "tatiana-of-rome",
+  "minutes": 1,
+  "cards": [
+    {
+      "title": "St. Tatiana of Rome",
+      "day": "January 12",
+      "text": "Her father is a consul of Rome, and he has a secret. He is a Christian, and he teaches his daughter to love Christ.",
+      "gloss": "Consul: one of the two highest officers of Rome"
+    },
+    {
+      "text": "She chooses not to marry, but to belong to Christ alone. The Church makes her a deaconess. She fasts, prays, and cares for the sick and the poor.",
+      "gloss": "Deaconess: a woman set apart to serve in the Church"
+    },
+    {
+      "scene": "columns",
+      "text": "The emperor is sixteen. Ulpian, who rules for him, hunts down Christians. Tatiana is taken to the temple of Apollo, to offer sacrifice to the idol."
+    },
+    {
+      "text": "She prays to Christ instead. The Church tells that the earth shook, the idol broke to pieces, and part of the temple came down."
+    },
+    {
+      "text": "They hurt her eyes. She prays for the men who do it. She asks the Lord to open the eyes of their hearts."
+    },
+    {
+      "text": "He does. They see angels around her. Eight of them kneel, and ask her to forgive them. They say that they too believe in Christ, and are killed for it."
+    },
+    {
+      "scene": "prison",
+      "text": "Day after day she is tortured. Night after night she prays in her cell, and by morning her wounds are healed. They let a hungry lion loose on her. It licks her feet."
+    },
+    {
+      "text": "They lock her in the temple of Zeus. On the third day the priests open the door. Their idol lies broken on the floor, and she is joyfully praising Christ."
+    },
+    {
+      "text": "She is beheaded. Her father dies with her, because he taught her to love Christ. He has no secret any more."
+    },
+    {
+      "title": "Take this with you today",
+      "text": "She prayed for the men who hurt her, and eight of them believed. Jesus says: “Bless them that curse you, and pray for them which despitefully use you.”",
+      "gloss": "Despitefully use you: treat you cruelly",
+      "cite": { "kind": "scripture", "book": "luke", "chapter": 6, "from": 28 }
+    }
+  ],
+  "doors": {
+    "orthodox": { "label": "Read her life", "href": "/saints/tatiana-of-rome" },
+    "learning": { "label": "What is a deacon?", "href": "/dictionary#deacon" },
+    "new": { "label": "Read what Jesus said", "href": "/bible/luke/6#v27" }
+  }
+}

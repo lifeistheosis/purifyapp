@@ -99,24 +99,24 @@ export function RequestsClient() {
   return (
     <div className="mx-auto w-full max-w-[680px] px-5 pb-8 md:px-8 lg:max-w-[1200px]">
       <header className="pt-6 md:pt-14">
-        <h1 className="text-title leading-[1.12] text-paper">
+        <h1 className="text-title leading-[1.12] text-ink">
           {t("shop.yourIconRequests")}
         </h1>
       </header>
       <div className="lg:mt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-5">
         <div>
           <Link href="/shop/request" className="ui-card ui-row press-card mb-[18px] mt-4 lg:hidden">
-            <span aria-hidden className="shop-well grid size-9 shrink-0 place-items-center rounded-full text-paper">
+            <span aria-hidden className="shop-well grid size-9 shrink-0 place-items-center rounded-full text-ink">
               <Plus size={18} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block font-sans text-body font-semibold text-paper">{t("shop.newRequest")}</span>
+              <span className="block font-sans text-body font-semibold text-ink">{t("shop.newRequest")}</span>
               <span className="block font-sans text-ui leading-[1.35] text-quiet">{t("shop.tellUsWhoYouRe")}</span>
             </span>
             <ChevronRight size={16} className="shrink-0 text-quiet rtl:-scale-x-100" />
           </Link>
           {requests.length === 0 ? (
-            <p className="mt-6 font-serif text-body leading-[1.65] text-paper/65 lg:mt-0">{t("shop.noRequestsYetWhenYou")}</p>
+            <p className="mt-6 font-serif text-body leading-[1.65] text-quiet lg:mt-0">{t("shop.noRequestsYetWhenYou")}</p>
           ) : (
             <ul className="space-y-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0">
               {requests.map((r) => (
@@ -127,8 +127,8 @@ export function RequestsClient() {
         </div>
         {wide ? (
           <aside className="ui-card hidden p-[18px] lg:block" aria-label={t("shop.requestAnIcon")}>
-            <h2 className="text-title-sm leading-tight text-paper">{t("shop.requestAnIcon")}</h2>
-            <p className="mt-1 font-sans text-detail leading-snug text-paper/60">{t("shop.tellUsWhoYouRe")}</p>
+            <h2 className="text-title-sm leading-tight text-ink">{t("shop.requestAnIcon")}</h2>
+            <p className="mt-1 font-sans text-detail leading-snug text-quiet">{t("shop.tellUsWhoYouRe")}</p>
             <div className="mt-3.5">
               <RequestIconForm signedIn onSent={reload} />
             </div>
@@ -159,28 +159,28 @@ function RequestCard({ request: r, email }: { request: ShopIconRequest; email: s
       <div className="flex items-start gap-3.5 p-3.5">
         <RequestIcon src={saint?.icon ?? null} width={62} height={82} className="rounded-[10px]" />
         <div className="min-w-0 flex-1">
-          <p className="font-heading text-body font-semibold leading-[1.28] text-paper">{r.subject}</p>
-          {details ? <p className="mt-[3px] font-sans text-caption leading-snug text-paper/60">{details}</p> : null}
+          <p className="font-heading text-body font-semibold leading-[1.28] text-ink">{r.subject}</p>
+          {details ? <p className="mt-[3px] font-sans text-caption leading-snug text-quiet">{details}</p> : null}
           <p className="mt-2.5 flex items-center gap-2.5">
             <LifeMarks life={life} />
-            <span className="font-sans text-detail font-semibold text-paper">
+            <span className="font-sans text-detail font-semibold text-ink">
               {t(REQUEST_WORD_KEY[life.word])}
             </span>
           </p>
-          <p className="mt-[3px] font-sans text-detail text-paper/60">{t("shop.requestAsked", { date: day(r.created_at) })}</p>
+          <p className="mt-[3px] font-sans text-detail text-quiet">{t("shop.requestAsked", { date: day(r.created_at) })}</p>
         </div>
       </div>
       {life.door === "icons" && saint ? (
         <Link
           href={saintShopHref(saint.slug)}
-          className="flex min-h-11 items-center gap-2 border-t border-paper/[0.09] px-3.5 py-2.5 font-sans text-detail font-semibold text-paper"
+          className="flex min-h-11 items-center gap-2 border-t border-line px-3.5 py-2.5 font-sans text-detail font-semibold text-ink"
         >
           {t("shop.requestSeeIcons", { saint: saintShortName(saint.name) })}
-          <ChevronRight size={15} className="shrink-0 text-paper/40 rtl:-scale-x-100" />
+          <ChevronRight size={15} className="shrink-0 text-quiet rtl:-scale-x-100" />
         </Link>
       ) : null}
       {life.door === "email" && email ? (
-        <p className="flex items-center gap-2 border-t border-paper/[0.09] px-3.5 py-2.5 font-sans text-detail text-paper/70">
+        <p className="flex items-center gap-2 border-t border-line px-3.5 py-2.5 font-sans text-detail text-quiet">
           <MailGlyph size={16} className="shrink-0" />
           <span className="min-w-0 break-words">{t("shop.requestAnswerInEmail", { address: email })}</span>
         </p>

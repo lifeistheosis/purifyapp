@@ -31,7 +31,7 @@ const nothing: Found = {
   name: null,
   joined: null,
   days: [],
-  prayers: [],
+  prayed: 0,
   finished: [],
   kept: { verses: 0, marks: 0, notes: 0, saints: 0, verse: null },
   patron: null,
@@ -83,8 +83,32 @@ describe("the story of Purify Wrapped", () => {
     const one = yearOf({ ...nothing, joined: "2026-12-30", days: ["2026-12-30"] }, NEW);
     expect(ids(tell(anybody, one, {}))).toEqual(["open", "badge", "came", "ours", "months", "now", "next", "last"]);
     // One or two prayers are not counted out to anybody.
-    const few = yearOf({ ...nothing, joined: "2026-12-30", days: ["2026-12-30", "2026-12-31"], prayers: ["2026-12-30", "2026-12-31"] }, NEW);
+    const few = yearOf({ ...nothing, joined: "2026-12-30", days: ["2026-12-30", "2026-12-31"], prayed: 2 }, NEW);
     expect(ids(tell(anybody, few, {}))).not.toContain("prayed");
+  });
+
+  it("names four of the books they finished, and counts the rest", () => {
+    const line = (n: number) => {
+      const finished = Array.from({ length: n }, (_, i) => ({ title: `Book ${i + 1}`, day: "2026-08-01" }));
+      return tell(anybody, yearOf({ ...nothing, joined: "2026-07-01", finished }, NEW), {}).find((s) => s.id === "finished")!.beats[0].words!.line;
+    };
+    expect(line(1)).toBe("Book 1");
+    expect(line(5)).toBe("Book 1 · Book 2 · Book 3 · Book 4 · Book 5");
+    expect(line(9)).toBe("Book 1 · Book 2 · Book 3 · Book 4 · 5 more");
+  });
+
+  it("shows six of their badges, and counts the rest", () => {
+    const earned = ["psalter", "gospels", "lent", "first_share", "streak_100", "streak_40", "streak_7", "early_reader"] as const;
+    const beat = (n: number) => tell(anybody, yearOf({ ...nothing, joined: "2026-07-01", badges: earned.slice(0, n) }, NEW), {}).find((s) => s.id === "badges")!.beats[0];
+    expect(beat(6).words!.line).not.toContain("more");
+    expect(beat(8).words!.line).toMatch(/ · 2 more$/);
+    for (const n of [1, 6, 8]) expect(beat(n).over).toHaveLength(Math.min(6, n));
+  });
+
+  it("tells who cannot reach their own year Purify's, and where theirs is", () => {
+    const story = storyOf({ year: null, away: true, who: anybody, purify, pictures: {} }, say);
+    expect(ids(story)).toEqual(ids(tell(anybody, null)));
+    for (const words of [story[0].beats[1].words!, story.at(-1)!.beats[0].words!]) expect(words.line).toBe(WORDS["wrappedNew.away"]);
   });
 
   it("gives the badge of the first year to an account of that year alone", () => {
@@ -137,12 +161,14 @@ describe("the story of Purify Wrapped", () => {
     const aims = ["saints", "fathers", "gospels", "councils", "history", "beliefs", "liturgy", "feasts", "prayer", "quiet", "study", null] as const;
     const everyFeast = yearOf({ ...nothing, joined: "2026-05-21", days: ["2026-05-21", "2026-05-31", "2026-08-06", "2026-08-15", "2026-09-08", "2026-09-14", "2026-11-21", "2026-12-25"], patron: "catherine-of-alexandria", badges: ["psalter"] }, NEW);
     const named = { ...everyFeast, name: "Anna" };
-    for (const year of [null, named, { ...everyFeast, first: false }, ...MADE_UP.map((m) => madeUp[m].year)])
+    const books = Array.from({ length: 7 }, (_, i) => ({ title: `Book ${i}` }));
+    for (const year of [null, named, { ...everyFeast, first: false, finished: books }, ...MADE_UP.map((m) => madeUp[m].year)])
       for (const background of backgrounds)
         for (const aim of aims)
           for (const returning of [true, false])
             for (const level of ["practicing", "inquirer"] as const)
               for (const pictures of [all, {}]) storyOf({ year, who: whoOf({ background, level, returning, aim }), purify, pictures }, listening);
+    storyOf({ year: null, away: true, who: madeUp.none.who, purify, pictures: {} }, listening);
     waiting(listening);
     const page = /^wrappedNew\.(name|close|stop|goOn|door|opens|again|try\..*)$/;
     const unsaid = Object.keys(WORDS).filter((k) => k.startsWith("wrappedNew.") && !page.test(k) && !said.has(k));

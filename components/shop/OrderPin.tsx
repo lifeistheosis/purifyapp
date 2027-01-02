@@ -35,9 +35,9 @@ export function OrderPin({ order }: { order: BuyerOrder }) {
     >
       <PiecePhoto photo={piecePhoto(order.items[0]?.product ?? null)} sizes="38px" className="rounded-lg" style={{ width: 38, height: 48 }} />
       <span className="min-w-0 flex-1">
-        <span className="block font-sans text-body font-semibold text-paper">
+        <span className="block font-sans text-body font-semibold text-ink">
           {first}
-          {more ? <span className="font-medium text-paper/60"> {tn("shop.andMore", more)}</span> : null}
+          {more ? <span className="font-medium text-quiet"> {tn("shop.andMore", more)}</span> : null}
         </span>
         <span className="mt-[3px] flex items-center gap-[7px]">
           <span aria-hidden className="shop-mark" data-size="sm" data-state={stateOf(order)} />
@@ -75,35 +75,35 @@ export function OrderSide({ order, now }: { order: BuyerOrder; now: number }) {
   const day = (d: Date) => shortDay(d.toISOString());
   return (
     <section aria-label={t("shop.yourOrder")}>
-      <p className="mb-2 font-sans text-detail font-semibold text-paper/60">{t("shop.yourOrder")}</p>
+      <p className="mb-2 font-sans text-detail font-semibold text-quiet">{t("shop.yourOrder")}</p>
       <div className="ui-card">
         <div className="flex items-start gap-3">
           <PiecePhoto photo={piecePhoto(order.items[0]?.product ?? null)} sizes="56px" className="rounded-[11px]" style={{ width: 56, height: 70 }} />
           <div className="min-w-0 flex-1">
-            <p className="font-sans text-detail font-medium tracking-[0.06em] tabular-nums text-paper/50">{orderConfirmationNumber(order.id)}</p>
-            <p className="mt-0.5 font-heading text-body font-semibold leading-snug text-paper">
+            <p className="font-sans text-detail font-medium tracking-[0.06em] tabular-nums text-quiet">{orderConfirmationNumber(order.id)}</p>
+            <p className="mt-0.5 font-heading text-body font-semibold leading-snug text-ink">
               {first}
-              {more ? <span className="font-medium text-paper/60"> {tn("shop.andMore", more)}</span> : null}
+              {more ? <span className="font-medium text-quiet"> {tn("shop.andMore", more)}</span> : null}
             </p>
-            <p className="mt-0.5 font-sans text-caption text-paper/60">
+            <p className="mt-0.5 font-sans text-caption text-quiet">
               {t("shop.placed")} {day(new Date(order.created_at))} · {formatPrice(order.total_cents, order.currency)}
             </p>
           </div>
         </div>
-        <p className="mt-3.5 font-sans text-ui font-semibold text-paper">
+        <p className="mt-3.5 font-sans text-ui font-semibold text-ink">
           {t(STATUS_KEY[word])}
         </p>
         <div className="mt-2.5">
           <MarksRow order={order} />
         </div>
         {estimate && !estimate.late ? (
-          <p className="mt-2.5 font-sans text-detail text-paper/80">
+          <p className="mt-2.5 font-sans text-detail text-ink">
             {t("shop.shipEstimate", { from: day(estimate.from), to: day(estimate.to) })}
           </p>
         ) : null}
         <Link
           href={`/shop/orders/detail?id=${order.id}`}
-          className="mt-3.5 flex min-h-11 items-center justify-between border-t border-paper/[0.09] pt-3 font-sans text-detail font-semibold text-paper"
+          className="mt-3.5 flex min-h-11 items-center justify-between border-t border-line pt-3 font-sans text-detail font-semibold text-ink"
         >
           {t("shop.viewTheOrder")}
           <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />

@@ -52,14 +52,14 @@ export function ContactForm({ defaultEmail = "" }: { defaultEmail?: string }) {
   if (ticketNumber) {
     return (
       <div className="ui-card text-center">
-        <p className="font-heading font-semibold text-title text-paper">Message received</p>
-        <p className="mt-2 font-sans text-detail text-paper/70">
+        <p className="font-heading font-semibold text-title text-ink">Message received</p>
+        <p className="mt-2 font-sans text-detail text-quiet">
           We&rsquo;ll reply by email shortly. Your ticket number is
         </p>
-        <p className="mt-2 font-sans text-title-sm font-semibold tracking-wide text-paper">
+        <p className="mt-2 font-sans text-title-sm font-semibold tracking-wide text-ink">
           {ticketNumber}
         </p>
-        <p className="mt-3 font-sans text-caption text-paper/55">
+        <p className="mt-3 font-sans text-caption text-quiet">
           Keep this number. We&rsquo;ll reply to {email}.
         </p>
       </div>
@@ -68,7 +68,7 @@ export function ContactForm({ defaultEmail = "" }: { defaultEmail?: string }) {
 
   const field =
     "ui-field mt-1";
-  const label = "font-sans text-caption font-medium text-paper/70";
+  const label = "font-sans text-caption font-medium text-quiet";
 
   return (
     <form onSubmit={submit} className="space-y-4">
@@ -120,7 +120,7 @@ export function ContactForm({ defaultEmail = "" }: { defaultEmail?: string }) {
         />
       </label>
       {error ? (
-        <p role="alert" className="font-sans text-caption text-crimson-soft">
+        <p role="alert" className="font-sans text-caption text-red">
           {error}
         </p>
       ) : null}

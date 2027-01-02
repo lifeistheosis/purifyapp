@@ -142,7 +142,7 @@ export function ProductVideo({ src, poster = null }: { src: string; poster?: str
 
       {!started ? (
         <button type="button" onClick={() => void toggle()} aria-label={t("prayers.play")} className="absolute inset-0 grid place-items-center">
-          <span className="grid size-16 place-items-center rounded-full bg-night/60 text-paper ring-1 ring-inset ring-paper/25 backdrop-blur-md">
+          <span className="grid size-16 place-items-center rounded-full bg-night/60 text-ink ring-1 ring-inset ring-line backdrop-blur-md">
             <Play size={26} centered />
           </span>
         </button>
@@ -151,7 +151,7 @@ export function ProductVideo({ src, poster = null }: { src: string; poster?: str
           className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-night/90 via-night/45 to-transparent px-1.5 pb-1.5 pt-12 ${fade}`}
           style={{ opacity: shown ? 1 : 0, pointerEvents: shown ? "auto" : "none" }}
         >
-          <div className="flex items-center gap-0.5 text-paper">
+          <div className="flex items-center gap-0.5 text-ink">
             <button
               type="button"
               onClick={() => void toggle()}
@@ -160,7 +160,7 @@ export function ProductVideo({ src, poster = null }: { src: string; poster?: str
             >
               {playing ? <Pause size={18} /> : <Play size={18} centered />}
             </button>
-            <span className="hidden w-10 shrink-0 text-center font-sans text-caption tabular-nums text-paper/90 @min-[280px]:block">{clock(time)}</span>
+            <span className="hidden w-10 shrink-0 text-center font-sans text-caption tabular-nums text-ink @min-[280px]:block">{clock(time)}</span>
             <input
               type="range"
               min={0}
@@ -176,13 +176,13 @@ export function ProductVideo({ src, poster = null }: { src: string; poster?: str
                 "[&::-webkit-slider-runnable-track]:h-[3px] [&::-webkit-slider-runnable-track]:rounded-full " +
                 "[&::-webkit-slider-runnable-track]:bg-[linear-gradient(to_right,var(--color-paper)_var(--filled),color-mix(in_oklab,var(--color-paper),transparent_68%)_var(--filled))] " +
                 "[&::-webkit-slider-thumb]:-mt-[5.5px] [&::-webkit-slider-thumb]:size-3.5 [&::-webkit-slider-thumb]:appearance-none " +
-                "[&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-paper " +
-                "[&::-moz-range-track]:h-[3px] [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-paper/30 " +
-                "[&::-moz-range-progress]:h-[3px] [&::-moz-range-progress]:rounded-full [&::-moz-range-progress]:bg-paper " +
-                "[&::-moz-range-thumb]:size-3.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-paper"
+                "[&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-ink " +
+                "[&::-moz-range-track]:h-[3px] [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-line " +
+                "[&::-moz-range-progress]:h-[3px] [&::-moz-range-progress]:rounded-full [&::-moz-range-progress]:bg-ink " +
+                "[&::-moz-range-thumb]:size-3.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-ink"
               }
             />
-            <span className="hidden w-10 shrink-0 text-center font-sans text-caption tabular-nums text-paper/70 @min-[280px]:block">{clock(length)}</span>
+            <span className="hidden w-10 shrink-0 text-center font-sans text-caption tabular-nums text-quiet @min-[280px]:block">{clock(length)}</span>
             <button
               type="button"
               onClick={sound}

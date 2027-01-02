@@ -237,7 +237,7 @@ describe("the four pages' look", () => {
     expect(code(SHELVES)).toContain('className="ui-row relative');
     expect(code(WAYS[2].page)).toContain('className="ui-row relative');
     // A card is its picture or its words, each taller than 44px; the note's link is in a sentence.
-    expect(code(WAYS[2].page)).toContain('className="underline decoration-paper/30 underline-offset-4 hover:text-paper"');
+    expect(code(WAYS[2].page)).toContain('className="underline decoration-quiet underline-offset-4 hover:text-ink"');
   });
 
   it("arrives in reading order after the route's fade, and stays still with Purify's motion off", () => {

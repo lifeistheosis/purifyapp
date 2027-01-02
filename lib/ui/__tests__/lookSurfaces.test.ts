@@ -267,8 +267,8 @@ describe("the shop's feast card and its doors stand on the shop's own surfaces",
 
   it("every store's door, EIKON's too: the shop's surfaces, and its hairline drawn in the palette's ink", () => {
     const door = uncomment(read("components/shop/StoreDoor.tsx"));
-    expect(door).toContain('"shop-feature text-paper ring-1 ring-inset ring-paper/12 hover:ring-paper/30"');
-    expect(door).toContain('eikon ? "shop-vitrine ring-1 ring-inset ring-paper/[0.06]" : "shop-vitrine"');
+    expect(door).toContain('"shop-feature text-ink ring-1 ring-inset ring-line hover:ring-quiet"');
+    expect(door).toContain('eikon ? "shop-vitrine ring-1 ring-inset ring-line" : "shop-vitrine"');
     expect(door).toContain("color-mix(in srgb, var(--color-paper) 55%, transparent)");
     expect(door).not.toMatch(/dark-island|bg-\[#|rgba?\(/);
   });

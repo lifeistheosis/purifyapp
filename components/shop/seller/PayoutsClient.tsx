@@ -123,7 +123,7 @@ export function PayoutsClient() {
 
   if (loading) {
     return (
-      <p className="mt-6 font-sans text-ui text-paper/55">
+      <p className="mt-6 font-sans text-ui text-quiet">
         {t("shop.payoutsChecking")}
       </p>
     );
@@ -131,7 +131,7 @@ export function PayoutsClient() {
 
   if (!view) {
     return (
-      <p role="alert" className="mt-6 font-sans text-ui text-crimson-soft">
+      <p role="alert" className="mt-6 font-sans text-ui text-red">
         {error ?? t("shop.payoutsCouldntLoad")}
       </p>
     );
@@ -140,10 +140,10 @@ export function PayoutsClient() {
   if (!view.configured) {
     return (
       <div className="ui-card mt-6">
-        <p className="font-sans text-ui font-semibold text-paper">
+        <p className="font-sans text-ui font-semibold text-ink">
           {t("shop.payoutsUnconfiguredTitle")}
         </p>
-        <p className="mt-1.5 font-serif text-body text-paper/70 leading-[1.6]">
+        <p className="mt-1.5 font-serif text-body text-quiet leading-[1.6]">
           {t("shop.payoutsUnconfiguredBody")}
         </p>
       </div>
@@ -151,7 +151,6 @@ export function PayoutsClient() {
   }
 
   const copy = COPY[view.status];
-  const ready = view.status === "ready";
   // Built outside the JSX: a template literal inside it reads as hardcoded
   // copy to the i18n ratchet, and a percentage is a number either way.
   const commissionLabel =
@@ -164,20 +163,16 @@ export function PayoutsClient() {
   return (
     <div className="mt-6 space-y-5">
       <div
-        className={
-          ready
-            ? "ui-card"
-            : "ui-card"
-        }
+        className="ui-card"
       >
-        <p className="font-sans text-ui font-semibold text-paper">
+        <p className="font-sans text-ui font-semibold text-ink">
           {t(copy.title)}
         </p>
-        <p className="mt-1.5 font-serif text-body text-paper/70 leading-[1.6]">
+        <p className="mt-1.5 font-serif text-body text-quiet leading-[1.6]">
           {t(copy.body)}
         </p>
         {error ? (
-          <p role="alert" className="mt-3 font-sans text-detail text-crimson-soft">
+          <p role="alert" className="mt-3 font-sans text-detail text-red">
             {error}
           </p>
         ) : null}
@@ -193,18 +188,18 @@ export function PayoutsClient() {
 
       <dl className="grid grid-cols-2 gap-4">
         <div className="ui-card">
-          <dt className="font-sans text-caption font-semibold text-paper/55">
+          <dt className="font-sans text-caption font-semibold text-quiet">
             {t("shop.payoutsCanTakePayment")}
           </dt>
-          <dd className="mt-2 font-sans text-ui text-paper">
+          <dd className="mt-2 font-sans text-ui text-ink">
             {view.chargesEnabled ? t("shop.payoutsYes") : t("shop.payoutsNotYet")}
           </dd>
         </div>
         <div className="ui-card">
-          <dt className="font-sans text-caption font-semibold text-paper/55">
+          <dt className="font-sans text-caption font-semibold text-quiet">
             {t("shop.payoutsToYourBank")}
           </dt>
-          <dd className="mt-2 font-sans text-ui text-paper">
+          <dd className="mt-2 font-sans text-ui text-ink">
             {view.payoutsEnabled ? t("shop.payoutsYes") : t("shop.payoutsNotYet")}
           </dd>
         </div>
@@ -212,13 +207,13 @@ export function PayoutsClient() {
 
       {commissionLabel ? (
         <div className="ui-card">
-          <p className="font-sans text-caption font-semibold text-paper/55">
+          <p className="font-sans text-caption font-semibold text-quiet">
             {t("shop.payoutsYourCommission")}
           </p>
-          <p className="mt-2 font-heading font-semibold text-heading text-paper">
+          <p className="mt-2 font-heading font-semibold text-heading text-ink">
             {commissionLabel}
           </p>
-          <p className="mt-1.5 font-serif text-body text-paper/70 leading-[1.6]">
+          <p className="mt-1.5 font-serif text-body text-quiet leading-[1.6]">
             {t("shop.payoutsCommissionNote")}
           </p>
         </div>

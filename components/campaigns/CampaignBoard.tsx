@@ -66,13 +66,13 @@ export function CampaignBoard() {
   const shown = ofKind(all, chosen);
 
   return (
-    <section data-campaign-board="" className="bg-night px-5 pb-12 pt-6 md:px-8 md:py-14">
+    <section data-campaign-board="" className="bg-page px-5 pb-12 pt-6 md:px-8 md:py-14">
       <div className="mx-auto w-full max-w-[640px]">
         <header>
-          <h1 id={BOARD_TITLE} className="text-title leading-[1.1] text-paper">
+          <h1 id={BOARD_TITLE} className="text-title leading-[1.1] text-ink">
             {t("community.prayerCampaigns")}
           </h1>
-          <p className="mt-3 max-w-[58ch] font-serif text-ui italic leading-[1.5] text-paper/70">{t("shop.prayWithTheFaithfulFor")}</p>
+          <p className="mt-3 max-w-[58ch] font-serif text-ui italic leading-[1.5] text-quiet">{t("shop.prayWithTheFaithfulFor")}</p>
           <Link
             href="/campaigns/new"
             className="ui-quiet ui-on mt-5"
@@ -83,7 +83,7 @@ export function CampaignBoard() {
         </header>
 
         <div className="mt-9 flex min-h-11 items-center gap-3">
-          <h2 id="board-asked" className="min-w-0 flex-1 text-detail text-paper/80">
+          <h2 id="board-asked" className="min-w-0 flex-1 text-detail text-ink">
             {t("campaigns.newlyAsked")}
           </h2>
           {kinds.length > 1 ? (
@@ -112,7 +112,7 @@ export function CampaignBoard() {
               <SkeletonList rows={4} />
             </div>
           ) : board.state !== "ok" ? (
-            <p role="alert" className="font-sans text-detail leading-relaxed text-paper/70">
+            <p role="alert" className="font-sans text-detail leading-relaxed text-quiet">
               {t("campaigns.loadFailed")}{" "}
               <button
                 type="button"
@@ -120,13 +120,13 @@ export function CampaignBoard() {
                   // Asked again behind the line (Updates 93).
                   setVersion((v) => v + 1);
                 }}
-                className="hit-44 font-semibold text-paper underline underline-offset-4"
+                className="hit-44 font-semibold text-ink underline underline-offset-4"
               >
                 {t("community.tryAgain")}
               </button>
             </p>
           ) : board.campaigns.length === 0 ? (
-            <p className="font-sans text-detail leading-relaxed text-paper/70">{t("campaigns.newlyAskedNone")}</p>
+            <p className="font-sans text-detail leading-relaxed text-quiet">{t("campaigns.newlyAskedNone")}</p>
           ) : (
             <div className="ui-group" role="group" aria-labelledby="board-asked" data-board-kind={chosen ?? "all"}>
               {shown.map((c) => (
@@ -163,7 +163,7 @@ export function CampaignBoard() {
           </Link>
         </div>
 
-        <p className="mt-9 border-t border-paper/10 pt-5 font-sans text-caption leading-[1.6] text-paper/70">{t("shop.campaignsAreThePrayersOf")}</p>
+        <p className="mt-9 border-t border-line pt-5 font-sans text-caption leading-[1.6] text-quiet">{t("shop.campaignsAreThePrayersOf")}</p>
       </div>
     </section>
   );

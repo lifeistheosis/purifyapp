@@ -123,7 +123,7 @@ export function GalleryBand({
   const face = (
     <>
       {/* The shade's own colour, the page's ground, under everything. */}
-      <span aria-hidden className="absolute inset-0 bg-night" />
+      <span aria-hidden className="absolute inset-0 bg-night pointer-events-none" />
       {/* The picture as one layer: the card's grey (what shows before the
           picture comes), the preview and the picture, faded along the start
           by the shade's own figures as a mask; gone whole if the picture

@@ -99,7 +99,7 @@ const QUESTIONS_DE: QA[] = [
  <T k="faq.roadmap.a" />{" "}
  <a
  href="/account"
- className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper"
+ className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink"
  >
  <T k="ui.accountPage" />
  </a>{" "}
@@ -125,7 +125,7 @@ const QUESTIONS_DE: QA[] = [
  <T k="faq.data.counts" />{" "}
  <a
  href="/privacy"
- className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper"
+ className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink"
  >
  <T k="ui.privacyPage" />
  </a>
@@ -145,7 +145,7 @@ const QUESTIONS_DE: QA[] = [
  <T k="ui.fRRCkmeldungSchreib" />{" "}
  <a
  href={`mailto:${SUPPORT_EMAIL}`}
- className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper"
+ className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink"
  >
  {SUPPORT_EMAIL}
  </a>

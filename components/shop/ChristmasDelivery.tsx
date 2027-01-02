@@ -26,17 +26,17 @@ export function ChristmasDelivery({ products, className }: { products: readonly 
   return (
     <section aria-labelledby="shop-delivery" data-christmas-delivery="" className={className}>
       <div className="flex items-start gap-3">
-        <span className="-my-1 flex h-[17px] shrink-0 items-center text-paper/70">
+        <span className="-my-1 flex h-[17px] shrink-0 items-center text-quiet">
           <Truck size={18} aria-hidden />
         </span>
         <div className="flex min-w-0 flex-col gap-3">
-          <h2 id="shop-delivery" className="shop-ink text-detail leading-[1.4] text-paper">
+          <h2 id="shop-delivery" className="shop-ink text-detail leading-[1.4] text-ink">
             {t("shop.deliveryTitle")}
           </h2>
           {days.map((d) => {
             const line = deliveryLine(d);
             return (
-              <p key={d.which} className="shop-ink text-balance font-sans text-detail leading-[1.4] text-paper/70">
+              <p key={d.which} className="shop-ink text-balance font-sans text-detail leading-[1.4] text-quiet">
                 {t(line.key, { day: day(d.day), a: line.names?.[0] ?? "", b: line.names?.[1] ?? "", count: String(line.count) })}
               </p>
             );

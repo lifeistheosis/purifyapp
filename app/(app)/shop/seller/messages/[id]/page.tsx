@@ -38,18 +38,18 @@ export default async function SellerConversationPage({
     <div className="max-w-[760px] pb-16">
       <Link
         href="/shop/seller/messages"
-        className="inline-flex items-center gap-1 font-sans text-detail font-medium text-paper/60 hover:text-paper"
+        className="inline-flex items-center gap-1 font-sans text-detail font-medium text-quiet hover:text-ink"
       >
         <ChevronLeft size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
         Messages
       </Link>
-      <h1 className="mt-3 text-title text-paper">
+      <h1 className="mt-3 text-title text-ink">
         {conv.subject}
       </h1>
       {conv.order_id ? (
         <Link
           href={`/shop/seller/orders/${conv.order_id}`}
-          className="mt-1 inline-flex items-center gap-1 font-sans text-detail font-medium text-paper"
+          className="mt-1 inline-flex items-center gap-1 font-sans text-detail font-medium text-ink"
         >
           View the order
           <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />

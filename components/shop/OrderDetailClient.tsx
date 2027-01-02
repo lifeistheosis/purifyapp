@@ -96,7 +96,7 @@ export function OrderDetailClient() {
   if (!data || !data.order) {
     return (
       <div className="mx-auto max-w-[520px] px-5 py-20 text-center">
-        <h1 className="text-title text-paper">{t("shop.orderNotFound")}</h1>
+        <h1 className="text-title text-ink">{t("shop.orderNotFound")}</h1>
         <Link
           href="/shop/orders"
           className="ui-quiet mt-6"
@@ -111,7 +111,7 @@ export function OrderDetailClient() {
     <div className="mx-auto w-full max-w-[680px] px-5 pb-12 md:px-8 lg:grid lg:max-w-[1200px] lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start lg:gap-8 lg:pt-10">
       {wide && rail.data ? (
         <aside className="hidden lg:block" aria-label={t("shop.yourOrders")}>
-          <p className="mb-4 font-heading text-title font-semibold leading-tight text-paper">{t("shop.yourOrders")}</p>
+          <p className="mb-4 font-heading text-title font-semibold leading-tight text-ink">{t("shop.yourOrders")}</p>
           <OrdersList orders={rail.data.orders} now={rail.data.now} rail currentId={data.order.id} />
         </aside>
       ) : null}
@@ -159,14 +159,14 @@ function OrderPage({
       <header className="flex items-start gap-3.5 pt-5 md:pt-10 lg:pt-0">
         <OrderPieces items={order.items} width={order.items.length > 1 ? 60 : 70} height={88} rounded="rounded-2xl" />
         <div className="min-w-0 flex-1">
-          <p className="font-sans text-detail font-medium tracking-[0.06em] tabular-nums text-paper/50">
+          <p className="font-sans text-detail font-medium tracking-[0.06em] tabular-nums text-quiet">
             {orderConfirmationNumber(order.id)}
           </p>
-          <h1 className="mt-0.5 text-title-sm leading-[1.18] text-paper">
+          <h1 className="mt-0.5 text-title-sm leading-[1.18] text-ink">
             {first}
-            {more ? <span className="font-medium text-paper/60"> {tn("shop.andMore", more)}</span> : null}
+            {more ? <span className="font-medium text-quiet"> {tn("shop.andMore", more)}</span> : null}
           </h1>
-          <p className="mt-1 font-sans text-detail text-paper/60">
+          <p className="mt-1 font-sans text-detail text-quiet">
             {t("shop.placed")} {placed} · {formatPrice(order.total_cents, order.currency)} · {storeName}
           </p>
         </div>
@@ -187,7 +187,7 @@ function OrderPage({
             ) : null}
             <Link
               href="/shop/policies#returns"
-              className="ui-card tap-press flex min-h-[74px] flex-col items-center justify-center gap-[7px] px-1.5 text-center font-sans text-detail font-semibold leading-tight text-paper/90"
+              className="ui-card tap-press flex min-h-[74px] flex-col items-center justify-center gap-[7px] px-1.5 text-center font-sans text-detail font-semibold leading-tight text-ink"
             >
               <ReturnsGlyph size={20} />
               {t("shop.returns")}
@@ -225,8 +225,8 @@ function OrderPage({
 
           {address.length ? (
             <section aria-label={t("shop.shipTo")} className="mt-5">
-              <p className="mb-2 px-1 font-sans text-detail font-semibold text-paper/60">{t("shop.shipTo")}</p>
-              <p className="px-1 font-sans text-detail leading-relaxed text-paper/80">
+              <p className="mb-2 px-1 font-sans text-detail font-semibold text-quiet">{t("shop.shipTo")}</p>
+              <p className="px-1 font-sans text-detail leading-relaxed text-ink">
                 {address.map((l, i) => (
                   <span key={i} className="block">
                     {l}
@@ -238,12 +238,12 @@ function OrderPage({
 
           {reviewable.length ? (
             <section aria-label={t("shop.reviewYourPurchase")} className="ui-card mt-5">
-              <h2 className="text-title-sm text-paper">{t("shop.reviewYourPurchase")}</h2>
-              <p className="mt-1 font-sans text-caption text-paper/55">{t("shop.shareAnHonestReviewTo")}</p>
+              <h2 className="text-title-sm text-ink">{t("shop.reviewYourPurchase")}</h2>
+              <p className="mt-1 font-sans text-caption text-quiet">{t("shop.shareAnHonestReviewTo")}</p>
               <ul className="mt-3 space-y-2.5">
                 {reviewable.map((item, i) => (
                   <li key={i} className="flex items-center justify-between gap-3">
-                    <p className="min-w-0 truncate font-sans text-detail text-paper/80">{item.title}</p>
+                    <p className="min-w-0 truncate font-sans text-detail text-ink">{item.title}</p>
                     <Link
                       href={productHref(item.product!, native, "#reviews")}
                       className="tap-press ui-quiet shrink-0"
@@ -290,7 +290,7 @@ function Tile({
       onClick={onClick}
       className={cn(
         "ui-card tap-press flex min-h-[74px] flex-col items-center justify-center gap-[7px] px-1.5 text-center font-sans text-detail font-semibold leading-tight",
-        pressed ? "text-paper ring-1 ring-paper/50" : "text-paper/90",
+        pressed ? "text-ink ring-1 ring-quiet" : "text-ink",
       )}
     >
       {icon}
@@ -305,7 +305,7 @@ function Parcel({ order }: { order: BuyerOrder }) {
   const price = (c: number) => formatPrice(c, order.currency);
   return (
     <section aria-label={t("shop.items")}>
-      <p className="mb-2 px-1 font-sans text-detail font-semibold text-paper/60">{t("shop.items")}</p>
+      <p className="mb-2 px-1 font-sans text-detail font-semibold text-quiet">{t("shop.items")}</p>
       <ul className="ui-group divide-y divide-line">
         {orderLines(order).map((line, i) => {
           if (line.kind === "item") {
@@ -314,8 +314,8 @@ function Parcel({ order }: { order: BuyerOrder }) {
               <li key={i} className="flex items-center gap-3 px-3.5 py-3">
                 <PiecePhoto photo={piecePhoto(item?.product ?? null)} sizes="40px" className="rounded-[9px]" style={{ width: 40, height: 50 }} />
                 <div className="min-w-0 flex-1">
-                  <p className="font-sans text-ui font-semibold leading-snug text-paper">{line.title}</p>
-                  <p className="mt-0.5 font-sans text-caption tabular-nums text-paper/60">
+                  <p className="font-sans text-ui font-semibold leading-snug text-ink">{line.title}</p>
+                  <p className="mt-0.5 font-sans text-caption tabular-nums text-quiet">
                     {line.quantity} · {price(line.cents)}
                   </p>
                 </div>
@@ -331,10 +331,10 @@ function Parcel({ order }: { order: BuyerOrder }) {
               key={line.kind}
               className={cn(
                 "flex min-h-[52px] items-center justify-between gap-3 px-3.5 py-3 font-sans",
-                line.kind === "total" ? "text-ui font-semibold text-paper" : "text-detail text-paper/80",
+                line.kind === "total" ? "text-ui font-semibold text-ink" : "text-detail text-ink",
               )}
             >
-              <span className={line.kind === "total" ? undefined : "text-paper/60"}>{label}</span>
+              <span className={line.kind === "total" ? undefined : "text-quiet"}>{label}</span>
               <span className="tabular-nums">{value}</span>
             </li>
           );

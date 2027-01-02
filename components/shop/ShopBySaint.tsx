@@ -76,7 +76,7 @@ export function ShopBySaint({
                 imageClassName="transition-transform duration-500 ease-house group-hover:scale-[1.06] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
               />
               <span className="pt-3">
-                <span lang="en" dir="ltr" className="shop-ink line-clamp-2 hyphens-auto break-words font-sans text-caption font-semibold leading-[1.2] text-paper md:text-detail">
+                <span lang="en" dir="ltr" className="shop-ink line-clamp-2 hyphens-auto break-words font-sans text-caption font-semibold leading-[1.2] text-ink md:text-detail">
                   {saint.shortName}
                 </span>
               </span>

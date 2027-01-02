@@ -38,12 +38,12 @@ export function RatingStars({
             key={i}
             size={13}
             filled={i <= filled}
-            className={i <= filled ? "text-paper" : "text-paper/30"}
+            className={i <= filled ? "text-ink" : "text-quiet"}
           />
         ))}
       </span>
       {showCount ? (
-        <span className="font-sans text-caption text-paper/55">
+        <span className="font-sans text-caption text-quiet">
           {avg != null ? `${avg.toFixed(1)} (${count})` : t("shop.noReviewsYet")}
         </span>
       ) : null}

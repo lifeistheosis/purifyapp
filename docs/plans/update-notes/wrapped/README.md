@@ -1,4 +1,4 @@
-# Purify Wrapped (N85)
+# Purify 2026 Wrapped (N85)
 
 The chat "Purify Wrapped" builds it, straight on the branch. His words: `../notes.md`, N85. What an account and a phone can tell of a year: `../community/account/README.md`.
 
@@ -44,7 +44,7 @@ A tap goes on, a tap at the start side goes back, a finger held stops it. What a
 
 What is an icon, a cross, a badge or a verse is never built of our stones: it stands over them, whole, and the wall is laid round it. A finger that rests on the wall lifts the stones under it, and turns the wall a little.
 
-No account, or nothing of 2026 to tell: 1, then 13 to 18. Whole and beautiful, and nobody is told that something is missing.
+No account, or nothing of 2026 to tell: 1, then 13 to 18. Whole and beautiful, and nobody is told that something is missing. A phone without a connection, where the year was never opened before, plays the same, and says that the reader's own is kept with their account; "Try again" at the end asks for it.
 
 ## What changes for whom
 
@@ -61,7 +61,7 @@ No account, or nothing of 2026 to tell: 1, then 13 to 18. Whole and beautiful, a
 | | |
 |---|---|
 | The page | `/wrapped/`, over the whole screen |
-| The dates, and the year in its name | One file: `lib/wrapped/dates.ts`. 2026's days from May 19, open from July 1, 2027. **The name says 2026 until Ven says 2027** |
+| The dates, and the year in its name | One file: `lib/wrapped/dates.ts`. 2026's days, open from July 1, 2027. Its name is **Purify 2026 Wrapped** (Ven's tap, January 2) |
 | It plays once by itself | The account remembers it, as it remembers the Christmas look. No table |
 | Again | From Settings and from the users' Vault |
 | Put together | On the phone, from the reader's own rows and from what the phone keeps. Nothing is sent, nothing is stored |

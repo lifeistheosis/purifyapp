@@ -12,11 +12,11 @@ export function PolicyText({ text }: { text: string }) {
       {paragraphs.map((para, i) => (
         <p
           key={i}
-          className="mt-3 first:mt-0 font-serif text-body text-paper/70 leading-[1.65]"
+          className="mt-3 first:mt-0 font-serif text-body text-quiet leading-[1.65]"
         >
           {para.split(/(\*\*[^*]+\*\*)/g).map((part, j) =>
             part.startsWith("**") && part.endsWith("**") ? (
-              <strong key={j} className="font-semibold text-paper/90">
+              <strong key={j} className="font-semibold text-ink">
                 {part.slice(2, -2)}
               </strong>
             ) : (

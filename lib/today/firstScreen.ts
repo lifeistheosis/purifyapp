@@ -9,12 +9,13 @@
 import { CHURCHES } from "@/lib/calendar/churches";
 import { churchDayOf, type ChurchDay } from "@/lib/calendar/churchDay";
 import type { CourseOrder } from "@/lib/calendar/course";
-import { shiftForStyle, type CalStyle, type PaschaReckoning, type ReadingRef } from "@/lib/calendar/orthodox";
+import { shiftForStyle, type CalStyle, type Commemoration, type PaschaReckoning, type ReadingRef } from "@/lib/calendar/orthodox";
 import { paschaReckoningFor } from "@/lib/calendar/pascha";
 import { fastView, type FastingRule } from "@/lib/onboarding/space";
 import type { HourRuleId } from "@/lib/prayers/ruleForHour";
 import type { SaintBrief } from "@/lib/saints/brief";
 import { dayLead, greatFeastOn } from "@/lib/today/greeting";
+import { saintPicture } from "@/lib/today/saintFaces";
 
 /* ── The pictures ── */
 
@@ -77,16 +78,82 @@ export function firstFastKey(day: Pick<ChurchDay, "fast">, rule: FastingRule): s
   return plain ? "today.fastPlain.label" : `calendar.fast.${day.fast.ruleId}.label`;
 }
 
-/** Whom the day is of, in the row under Begin: not on a great feast, which is the title already. */
-/** `feast`: a feast of the day; with no saint of its own the row calls it that, as the Community does (FeastPlate.tsx). */
-export type FirstSaint = { name: string; href: string; feast: boolean; saint: SaintBrief | null };
+/**
+ * The days that have an icon of their own in the app beside their saints', by the calendar's name of each: an icon of the
+ * very thing the day keeps, never of something like it. `href`: the page that tells of it, or the calendar's day.
+ */
+export const DAY_ICONS: Readonly<Record<string, { src: string; href: string }>> = {
+  "Synaxis of the Three Holy Hierarchs": { src: "/icons/prayer/three-hierarchs.v2.jpg", href: "/calendar" },
+  "Holy Glorious and All-Praised Leaders of the Apostles Peter and Paul": { src: "/history/media/missions-of-apostle-paul.v1.jpg", href: "/calendar" },
+  "Commemoration of the Second Ecumenical Council": { src: "/covers/councils/first-constantinople.v1.jpg", href: "/councils/first-constantinople" },
+  // One of the six, with its Fathers about the throne: Dionisius's Council of Ephesus.
+  "Holy Fathers of the Six Ecumenical Councils": { src: "/covers/councils/ephesus-ferapontov.v1.jpg", href: "/councils" },
+  "Vladimir Icon of the Theotokos": { src: "/icons/prayer/theotokos-of-vladimir.jpg", href: "/saints/theotokos" },
+  // Hers, as the calendar's own file joins her other forefeast to her page.
+  "Forefeast of the Annunciation": { src: "/icons/prayer/theotokos-of-vladimir.jpg", href: "/saints/theotokos" },
+  "Forefeast of the Nativity of the Theotokos": { src: "/icons/prayer/theotokos-of-vladimir.jpg", href: "/saints/theotokos" },
+};
 
+/** Whom the day is of, in the row under Begin: not on a great feast, which is the title already. */
+export type FirstSaint = {
+  name: string;
+  href: string;
+  /** A feast of the day; with no saint of its own the row calls it that, as the Community does (FeastPlate.tsx). */
+  feast: boolean;
+  saint: SaintBrief | null;
+  /** The day's own icon (DAY_ICONS), where no saint's page brings one. */
+  icon: string | null;
+  /** The feast of the day, named over the saint who stands for it; or the saint the calendar names first, named after him. */
+  above: string | null;
+  also: string | null;
+  /** What is said of him under his name: his title, or the calendar's own line where he has no page to take one from. */
+  line: string | null;
+};
+
+const SMALL = new Set(["a", "and", "at", "by", "for", "from", "her", "his", "in", "of", "on", "the", "their", "with"]);
+const wordsOf = (s: string) => (s.toLowerCase().match(/\p{L}+/gu) ?? []).filter((w) => !SMALL.has(w));
+/** His title, unless his name has said it already ("St. Macarius the Great of Egypt", "Of Egypt"): then the next one he has. */
+function titleOf(name: string, titles: string): string | null {
+  const said = new Set(wordsOf(name));
+  return titles.split(" · ").find((title) => !wordsOf(title).every((w) => said.has(w))) ?? null;
+}
+/** The calendar's own line, as one that stands by itself: "Tamer of the lion, †475". One that carries the name on ("and his wife Priscilla") stays as it is. */
+const lineOf = (note: string | undefined) => (note ? (/^(?:and|at|by|for|from|in|of|on|under|who|whose|with)\b/.test(note) ? note : note[0].toUpperCase() + note.slice(1)) : null);
+
+/**
+ * The row's place is large, so who has an icon stands in it: whom the calendar names first, if there is one of him or of
+ * his feast; else the first of the day's others who has one, with the feast named over him, or the first saint after him.
+ * So January 1 is St. Basil the Great under the Circumcision of Our Lord. Where the app has no icon of anyone kept that
+ * day, the row is the calendar's first in words alone, and no plate stands empty (January 2, 2027: Android 124 showed a
+ * large plate with a cross on more than half the days of the year).
+ */
 export function firstSaint(day: ChurchDay, style: CalStyle, reckoning: PaschaReckoning): FirstSaint | null {
   const lead = dayLead(day, shiftForStyle(day.today, style), reckoning);
-  if (!lead || lead.kind === "great-feast") return null;
-  const saint = day.headlineSaint;
-  return { name: lead.name, href: saint ? `/saints/${saint.slug}` : "/calendar", feast: lead.kind === "feast", saint };
+  const first = day.headline;
+  if (!first || !lead || lead.kind === "great-feast") return null;
+  const other = pictured(first) ? undefined : day.commemorations.find(pictured);
+  if (!other) return rowOf(first);
+  return { ...rowOf(other), ...(lead.kind === "feast" ? { above: first.name } : { also: first.name }) };
 }
+
+const pictured = (c: Commemoration) => saintPicture(c.saint, false) !== null || c.name in DAY_ICONS;
+
+function rowOf(c: Commemoration): FirstSaint {
+  const own = saintPicture(c.saint, false) ? undefined : DAY_ICONS[c.name];
+  return {
+    name: c.name,
+    href: c.saint ? `/saints/${c.saint.slug}` : (own?.href ?? "/calendar"),
+    feast: c.kind === "feast" || own !== undefined,
+    saint: c.saint ?? null,
+    icon: own?.src ?? null,
+    above: null,
+    also: null,
+    line: c.saint ? titleOf(c.name, c.saint.epithet) : lineOf(c.note),
+  };
+}
+
+/** One row of the page, told from another. */
+export const rowKey = (s: FirstSaint) => [s.href, s.name, s.above ?? "", s.also ?? ""].join("|");
 
 /** The readings the row has room for: an Epistle and a Gospel, and in Lent the three of the Old Testament. */
 export const FIRST_READINGS = 3;
@@ -133,7 +200,7 @@ export function firstRows(days: readonly string[]): FirstRows {
         const day = churchDayOf(noonOf(ymd), style, order);
         if (saintsAt) {
           const saint = firstSaint(day, style, reckoning);
-          saintsAt.push(saint ? place(rows.saints, `${saint.href}|${saint.name}`, saint) : -1);
+          saintsAt.push(saint ? place(rows.saints, rowKey(saint), saint) : -1);
         }
         // Which day it is goes with the readings: a tap on one begins that day's walk.
         const key = [...day.readings, ...day.ordinaryReadings, ...day.commemorationReadings].map((r) => r.label).join("|");

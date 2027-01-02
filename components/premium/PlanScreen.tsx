@@ -190,7 +190,7 @@ export function PlanView({ plan }: { plan: ClientPlan }) {
         />
         <div
           aria-hidden
-          className="absolute inset-0"
+          className="absolute inset-0 pointer-events-none"
           style={{
             background:
               "radial-gradient(75% 55% at 50% 0%, rgba(255,255,255,0.14), rgba(255,255,255,0) 72%), linear-gradient(to bottom, rgb(16 16 19 / 0.5) 0%, rgb(16 16 19 / 0) 30%, rgb(16 16 19 / 0.45) 62%, var(--color-night) 100%)",
@@ -198,7 +198,7 @@ export function PlanView({ plan }: { plan: ClientPlan }) {
         />
         <div
           aria-hidden
-          className="absolute inset-0 hidden sm:block"
+          className="absolute inset-0 hidden sm:block pointer-events-none"
           style={{ background: "linear-gradient(to right, var(--color-night), transparent 16%, transparent 84%, var(--color-night))" }}
         />
         <div className="reveal-rise absolute inset-x-0 bottom-2 px-5 md:px-8" style={delay(0)}>

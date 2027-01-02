@@ -15,7 +15,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 
 const field =
   "ui-field";
-const labelCls = "font-sans text-caption font-semibold text-paper/60";
+const labelCls = "font-sans text-caption font-semibold text-quiet";
 
 type MediaRow = { url: string; alt: string };
 
@@ -131,8 +131,8 @@ export function ListingForm({
       className="space-y-8"
     >
       <section className="space-y-5">
-        <h2 className="text-title text-paper">{t("shop.photos")}</h2>
-        <p className="font-sans text-detail text-paper/60">
+        <h2 className="text-title text-ink">{t("shop.photos")}</h2>
+        <p className="font-sans text-detail text-quiet">
           {t("shop.uploadYourOwnPhotos")}
         </p>
         {media.map((m, i) => (
@@ -169,7 +169,7 @@ export function ListingForm({
             <button
               type="button"
               onClick={() => setMedia((rows) => rows.filter((_, j) => j !== i))}
-              className="hit-44 self-end pb-3 font-sans text-detail font-medium text-paper/55 hover:text-paper"
+              className="hit-44 self-end pb-3 font-sans text-detail font-medium text-quiet hover:text-ink"
             >
               {t("prayers.diptychs.remove")}
             </button>
@@ -187,7 +187,7 @@ export function ListingForm({
       </section>
 
       <section className="space-y-5">
-        <h2 className="text-title text-paper">{t("shop.theIcon")}</h2>
+        <h2 className="text-title text-ink">{t("shop.theIcon")}</h2>
         <label className="block space-y-1.5">
           <span className={labelCls}>{t("shop.title")}</span>
           <input dir="auto"
@@ -304,16 +304,16 @@ export function ListingForm({
             type="checkbox"
             name="imageIsRepresentative"
             defaultChecked={product?.image_is_representative ?? true}
-            className="mt-1 h-4 w-4 rounded border-paper/30 bg-night accent-paper"
+            className="mt-1 h-4 w-4 rounded border-quiet bg-page accent-ink"
           />
-          <span className="font-sans text-detail text-paper/70">
+          <span className="font-sans text-detail text-quiet">
             {t("shop.thePhotoShowsARepresentative")}
           </span>
         </label>
       </section>
 
       <section className="space-y-5">
-        <h2 className="text-title text-paper">
+        <h2 className="text-title text-ink">
           {t("shop.priceAvailability")}
         </h2>
         <div className="grid gap-5 sm:grid-cols-2">
@@ -387,7 +387,7 @@ export function ListingForm({
       </section>
 
       {error ? (
-        <p role="alert" className="font-sans text-detail text-crimson-soft">
+        <p role="alert" className="font-sans text-detail text-red">
           {error}
         </p>
       ) : null}
@@ -444,13 +444,13 @@ export function ListingForm({
           </>
         ) : null}
         {!storeLive ? (
-          <p className="font-sans text-caption text-paper/55">
+          <p className="font-sans text-caption text-quiet">
             {t("shop.publishingUnlocksWhenYourStore")}
           </p>
         ) : null}
       </div>
       {editing ? (
-        <p className="font-sans text-caption text-paper/55">
+        <p className="font-sans text-caption text-quiet">
           {t("shop.pauseListingHint")}
         </p>
       ) : null}
@@ -506,15 +506,15 @@ function PhotoInput({ onUploaded }: { onUploaded: (url: string) => void }) {
           const file = e.target.files?.[0];
           if (file) void upload(file);
         }}
-        className="block w-full font-sans text-detail text-paper/70 file:mr-3 file:min-h-[44px] file:rounded-pill file:border file:border-paper/20 file:bg-transparent file:px-4 file:font-sans file:text-ui file:font-semibold file:text-paper"
+        className="block w-full font-sans text-detail text-quiet file:mr-3 file:min-h-[44px] file:rounded-pill file:border file:border-line file:bg-transparent file:px-4 file:font-sans file:text-ui file:font-semibold file:text-ink"
       />
       {busy ? (
-        <p className="font-sans text-eyebrow text-paper/50">
+        <p className="font-sans text-eyebrow text-quiet">
           {t("shop.uploadingPhoto")}
         </p>
       ) : null}
       {error ? (
-        <p role="alert" className="font-sans text-eyebrow text-crimson-soft">
+        <p role="alert" className="font-sans text-eyebrow text-red">
           {error}
         </p>
       ) : null}

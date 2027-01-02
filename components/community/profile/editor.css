@@ -60,6 +60,7 @@
  .pe-ring {
   position: absolute;
   inset: -4px;
+  pointer-events: none;
   border: 2px solid var(--accent);
   border-radius: 18px;
   animation: pf-fade var(--duration-fast) var(--ease-house) backwards;

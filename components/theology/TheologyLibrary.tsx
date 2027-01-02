@@ -172,7 +172,7 @@ export function CouncilFilm({ councils }: { councils: FilmCouncil[] }) {
                 // (lib/ui/routeMotion.ts). It fills the card, so the card is drawn as it was.
                 <span data-carry={c.picture.src} className="absolute inset-0 overflow-hidden rounded-[inherit]">
                   {c.picture.preview ? (
-                    <span aria-hidden className="absolute inset-0 scale-110 bg-cover bg-center blur-md" style={{ backgroundImage: `url(${c.picture.preview})` }} />
+                    <span aria-hidden className="absolute inset-0 scale-110 bg-cover bg-center blur-md pointer-events-none" style={{ backgroundImage: `url(${c.picture.preview})` }} />
                   ) : null}
                   {/* The council's picture, whole over its preview (build 85, note 52): the app's own file first (./CouncilPicture.tsx). */}
                   <CouncilPicture src={c.picture.src} avif={c.picture.avif} credit={c.picture.credit} focus={c.picture.focus} className="absolute inset-0 h-full w-full object-cover" />
