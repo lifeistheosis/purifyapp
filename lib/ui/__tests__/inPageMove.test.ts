@@ -284,12 +284,17 @@ describe("the places that move", () => {
     expect(css).toMatch(/:root\[data-in-page\]::view-transition-group\(\*\),\s*:root\[data-in-page\]::view-transition-old\(\*\),\s*:root\[data-in-page\]::view-transition-new\(\*\) \{\s*animation-duration: var\(--duration-base\);\s*animation-timing-function: var\(--ease-house\);/);
     expect(css).toMatch(/::view-transition-group\(in-page-grows-1\),\s*::view-transition-group\(in-page-grows-2\) \{\s*overflow: clip;/);
     // A move whose rest stands still: the page shown at once, the parts named in the fast duration.
-    expect(css).toMatch(/:root\[data-in-page-rest="still"\]::view-transition-old\(root\) \{\s*display: none;/);
-    expect(css).toMatch(/:root\[data-in-page-rest="still"\]::view-transition-new\(root\) \{\s*animation: none;/);
+    expect(css).toMatch(/:root:is\(\[data-in-page-rest="still"\], \[data-in-page-rest="carried"\]\)::view-transition-old\(root\) \{\s*display: none;/);
+    expect(css).toMatch(/:root:is\(\[data-in-page-rest="still"\], \[data-in-page-rest="carried"\]\)::view-transition-new\(root\) \{\s*animation: none;/);
     expect(css).toMatch(/:root\[data-in-page-rest="still"\]::view-transition-group\(\*\),\s*:root\[data-in-page-rest="still"\]::view-transition-old\(\*\),\s*:root\[data-in-page-rest="still"\]::view-transition-new\(\*\) \{\s*animation-duration: var\(--duration-fast\);/);
     // Its part changes through, not across: the old out first, the new after it.
-    expect(css).toMatch(/:root\[data-in-page-rest="still"\]::view-transition-old\(in-page-grows-1\) \{\s*animation: in-page-rest-out var\(--duration-instant\) var\(--ease-house\) both;/);
-    expect(css).toMatch(/:root\[data-in-page-rest="still"\]::view-transition-new\(in-page-grows-1\) \{\s*animation: in-page-rest-in 160ms var\(--ease-house\) 60ms both;/);
+    expect(css).toMatch(/:root:is\(\[data-in-page-rest="still"\], \[data-in-page-rest="carried"\]\)::view-transition-old\(in-page-grows-1\) \{\s*animation: in-page-rest-out var\(--duration-instant\) var\(--ease-house\) both;/);
+    expect(css).toMatch(/:root:is\(\[data-in-page-rest="still"\], \[data-in-page-rest="carried"\]\)::view-transition-new\(in-page-grows-1\) \{\s*animation: in-page-rest-in 160ms var\(--ease-house\) 60ms both;/);
+    // A thing carried across a page that stands still (the users' Vault, N86): on the base duration, over all it passes, and
+    // under the page's own bars. The fast duration of "still" is not its own.
+    expect(css).toMatch(/:root\[data-in-page-rest="carried"\]::view-transition-group\(in-page-glides-1\),\s*:root\[data-in-page-rest="carried"\]::view-transition-group\(in-page-glides-2\) \{\s*z-index: 1;/);
+    expect(css).toMatch(/:root\[data-in-page-rest="carried"\]::view-transition-group\(tab-bar\),\s*:root\[data-in-page-rest="carried"\]::view-transition-group\(foot-player\),\s*:root\[data-in-page-rest="carried"\]::view-transition-group\(app-nav\) \{\s*z-index: 2;/);
+    expect(css).not.toMatch(/"carried"\][^{]*\{[^}]*duration-fast/);
     // A move that brings another page of words: what leaves is gone before what comes is read, over the page's own ground. In
     // a sheet the two pass into each other, in the fast duration.
     expect(css).toMatch(/:root:is\(\[data-in-page-rest="through"\], \[data-in-page-rest="quick"\]\)::view-transition-old\(\*\),\s*:root:is\(\[data-in-page-rest="through"\], \[data-in-page-rest="quick"\]\)::view-transition-new\(\*\) \{\s*animation-duration: var\(--duration-fast\);/);

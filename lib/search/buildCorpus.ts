@@ -119,6 +119,7 @@ export const STATIC_PAGES: SearchItem[] = [
   { id: "page-catechism", ...said("catechism.eyebrow", "Today's Catechism"), href: "/catechism", group: "Other", keywords: "questions answers learn faith quiz" },
   { id: "page-plans", ...said("plans.title", "Reading plans"), href: "/plans", group: "Reading", keywords: "plan schedule daily reading" },
   { id: "page-journal", ...said("journal.title", "Your journal"), href: "/journal", group: "Other", keywords: "notes diary write reflection" },
+  { id: "page-vault", ...said("vaultNew.title", "Your Vault"), href: "/vault", group: "Other", keywords: "badges badge medals streak days earned finished read looks keepsakes achievements stats collection inventory" },
   { id: "page-saved", ...said("study.saved.eyebrow", "Your saved"), href: "/saved", group: "Other", keywords: "bookmarks highlights favourites favorites saved verses" },
   { id: "page-florilegium", ...said("study.florilegium.title", "The Florilegium"), href: "/florilegium", group: "Reading", keywords: "gather collect quotes passages collection" },
   { id: "page-fasting", ...said("today.fastEyebrow", "The Fast"), href: "/fasting", group: "Other", keywords: "fasting lent wine oil fish rule" },

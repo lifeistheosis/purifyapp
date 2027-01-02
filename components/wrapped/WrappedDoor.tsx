@@ -1,8 +1,8 @@
 "use client";
 
 // The way back to Purify Wrapped (N85): the year laid in the look's own two colors, by the same hand as the scenes. It
-// stands from the day the story opens (lib/wrapped/dates.ts). Its place is the reader's Vault; a build for Ven's own phone
-// has it on You as well. Settings has the same way as a row of its own.
+// stands from the day the story opens (lib/wrapped/dates.ts). Its place is the reader's Vault
+// (components/usersVault/VaultPage.tsx). Settings has the same way as a row of its own.
 
 import Link from "next/link";
 import { useEffect, useRef, useSyncExternalStore } from "react";

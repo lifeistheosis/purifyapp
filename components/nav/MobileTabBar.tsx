@@ -223,6 +223,9 @@ export function MobileTabBar() {
         p.startsWith("/reading/books/") ||
         p === "/saved" ||
         p.startsWith("/saved/") ||
+        // The users' Vault (N86), whose door is on You.
+        p === "/vault" ||
+        p.startsWith("/vault/") ||
         // The Florilegium is Saved's first row (1.8): it lit no tab at all.
         p === "/florilegium" ||
         p.startsWith("/florilegium/") ||

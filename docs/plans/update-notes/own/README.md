@@ -7,7 +7,7 @@ Notes N12, N13, N72 and N86, built straight on the branch by [`all-in.md`](../al
 | N12, the Florilegium | Built, January 2 |
 | N13, the journal | Built, January 2 |
 | N72, the page of Purify Plus | Built, January 2 |
-| N86, the users' Vault | Next |
+| N86, the users' Vault | Built, January 2 |
 
 `checks/samples.mjs` is the made-up reader's own pages (four gatherings, word for word from our library, and some months of a journal), so each page can be photographed as it stands after some months.
 
@@ -94,3 +94,29 @@ The order he locked on October 27 (the library first) changed because of this no
 - The privacy policy still says "Remember the verse's schedule". It is legal text, so it waits for his yes.
 - The website's comparison of plans keeps his approved words "Remember a verse" and "Custom collections & Florilegium".
 - The new short lines under the tiles stand in English in the other languages until Admin's chat brings them.
+
+## N86, the users' Vault
+
+His words: "this is going to go alongside their little collection, I guess, of things they can view. We should call it something. Don't call it achievements, because achievements is too small. Maybe inventory ... there's their achievements, their stats, the books they've read, the books they've saved, the 2026 Christmas, right? The 2026 recap, just things of that nature ... Something like an inventory system where they can keep track of all that stuff." Then its name, by voice: the Vault. On the screen "Your Vault". There was nothing of it in Android 123.
+
+**What it is.** A vault, as the word says: an arch of stone, and it is built of the reader's own days. Each day they were here is one stone, laid from the ground up, left and right in turn. The three hundred and sixty-fifth closes the crown. A day missed takes nothing away. In the arch stands one thing, the newest they have. The rest wait under it, each in a niche of its own. Tap one and it goes up into the arch, and the one that stood there goes back.
+
+| What | Why |
+|---|---|
+| One stone for each day, and the whole arch stands there faintly from the first day | It is theirs at a glance, and it only ever grows. No run to lose, no count of what is missing |
+| The stones laid since they were last here go in before their eyes. The first time all of them rise | The joy of opening it, and a reason to come back that asks for nothing |
+| One thing large, and the rest small around it | It is a thing to take in the hand, not a list |
+| A badge turns over: on its back their own first name and the month it came | It was given to them, and not to everybody |
+| A book can be opened again, a plan too, a look put on, a walk walked again | Everything there does something |
+| What their own practice can still bring stands at the end of its row, faint, and says how it comes | It shows a way, and never what they lack |
+| Their figures: the longest run of days, lines known by heart, catechisms finished, verses marked. Each only when there is one | His "stats". Nothing of prayer: never which one, never how many |
+| Four windows at the foot: the Florilegium, the journal, what they saved, their books, each with its newest picture | "the books they've saved", and the two pages that are theirs already |
+| Purify Wrapped stands in it, from the day it opens | His "2026 recap" |
+| The 2026 Christmas stands among their looks, with its month, and can be put on | His "2026 Christmas" |
+| "Only you can see this page." | His note says private unless he says otherwise |
+
+**The way in.** One card on You, right under the days: the same arch, small, with the same thing in it. A tap, and the arch itself grows into the page; Back, and it goes home. The card stands for a new reader too, with one line of what it is for. A computer has no You, so the same card stands on the reader's own page there. It is found in Search too. Wrapped's card left You for it.
+
+**What it is made of.** Nothing new is kept in the account and there is no new table. The days, the plans read to their end and the badges come from the account, asked for at most every ten minutes and then only for the last weeks; the rest is on the phone. It stands whole at the tap and without a signal. A reader without Plus sees on one line that what they keep lives on the device and that Plus carries it, with nothing to press. Who is not signed in has the days of the phone, and the way to sign in.
+
+**Names.** In code and papers "the users' Vault" (`lib/usersVault`, `components/usersVault`); "the Vault" alone stays his name for unused work.
