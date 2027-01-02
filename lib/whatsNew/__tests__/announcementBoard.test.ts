@@ -103,9 +103,9 @@ describe("What's new opens on the update itself", () => {
     const settings = read("components/settings/SettingsClient.tsx");
     const about = settings.slice(settings.indexOf("function AboutSection("), settings.indexOf("function SignOutSection("));
     expect(settings).toContain('const DISCORD_INVITE = "https://discord.gg/VzBYYUsNJ6";');
-    expect(about).toContain('<LinkRow href={DISCORD_INVITE} external icon={<Discord size={17} />} label={t("settings.joinDiscord")} />');
+    expect(about).toContain('<LinkRow href={DISCORD_INVITE} external icon={<Discord size={20} />} label={t("settings.joinDiscord")} />');
     // An outside link opens apart, as every outside link of the app does.
-    expect(read("components/settings/LitPanel.tsx")).toContain('<a href={href} target="_blank" rel="noopener noreferrer" className="set-row set-link">');
+    expect(read("components/settings/LitPanel.tsx")).toContain('<a href={href} target="_blank" rel="noopener noreferrer" className="ui-row">');
     for (const f of CATALOGS) for (const k of ["whatsnew.about.title", "whatsnew.about.body", "whatsnew.about.discord"]) expect(catalog(f), `${f} ${k}`).not.toHaveProperty([k]);
   });
 

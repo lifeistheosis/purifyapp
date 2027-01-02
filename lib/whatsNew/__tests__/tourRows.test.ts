@@ -38,9 +38,11 @@ describe("an update's tour is its New rows", () => {
   it("finds something to outline on each page: data-tour, by the row's own address", () => {
     const source = [...screens("app"), ...screens("components")].map((f) => fs.readFileSync(path.join(ROOT, f), "utf8")).join("\n");
     for (const s of tour.steps) {
-      // Once on its page; at a door, once on the phone's page and once on the computer's.
-      const want = DOORS[s.target] ? 2 : 1;
-      expect(source.split(`tour="${s.target}"`).length - 1, `mark what is new on ${s.route}: data-tour="${s.target}"`).toBe(want);
+      // Once on its page; at a door, once on the phone's page and once on the computer's. Settings is one page for both.
+      const want = DOORS[s.target] && s.route !== "/settings" ? 2 : 1;
+      // Said plainly, or by a row that is drawn in two places and is the update's in one (tour={tray ? undefined : "..."}).
+      const at = s.target.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      expect([...source.matchAll(new RegExp(`tour=(?:"${at}"|\\{[^{}]*"${at}"\\})`, "g"))].length, `mark what is new on ${s.route}: data-tour="${s.target}"`).toBe(want);
     }
   });
 

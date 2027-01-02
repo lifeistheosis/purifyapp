@@ -162,9 +162,9 @@ describe("where it is shown", () => {
 
   it("and kept in Settings, behind a row of its own", () => {
     const settings = read("components/settings/SettingsClient.tsx");
-    expect(settings).toContain("<WidgetSection />");
+    expect(settings).toContain("<WidgetRow />");
     expect(settings).toContain("<WidgetTipSheet");
-    // The section is not drawn where there is no widget.
+    // The row is not drawn where there is no widget.
     expect(settings).toMatch(/const platform = useWidgetPlatform\(\);[\s\S]{0,120}if \(!platform\) return null;/);
   });
 });

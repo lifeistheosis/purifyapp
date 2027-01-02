@@ -154,7 +154,7 @@ Flat: a piece is seen by its ground. Nothing has a gradient, a glow or an inner 
 | The rest of Today (N34), Prayers (N25) | Heading, tile, group, row: four kinds of card become one. No word runs over an icon, Christ's face least of all |
 | A book's reviews (N24), a post (N44) | A card: a round face of 40, the name 17 / 600, the day 15 quiet, the words 17, its actions as icon buttons. What a reader gives a book, stars or a gentler word, is his to choose; if stars, `ink` and `line` |
 | Pray together, Talk together, and the filter (N44) | A choice, and chips |
-| Settings (N10) | Groups of rows, with the switch, the slider and the choice. No glow, no card inside a card |
+| Settings (N10, N11, N40) | One page of groups of rows, with the switch, the slider and the choice. The looks as small pages. A page of its own only for the account, Your space and the downloads; Security is one list, and each form is a sheet. No glow, no card inside a card. Built |
 | Widgets (N71) | The same values from `lib/looks/roles.json`: a widget cannot read the stylesheet |
 
 ## 6. A press, and how things move

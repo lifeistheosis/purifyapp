@@ -17,7 +17,7 @@
 // the page and does not arrive under the reader's eyes; the sheet opens once
 // the list has come.
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { PatronChooser } from "@/components/profile/PatronChooser";
@@ -101,17 +101,25 @@ export function usePatronChoice(): PatronChoice {
 }
 
 /** The chooser and the line that says it saved. `tray`: the saint as a row of the tray; `waiting`: the list has not come. */
-export function PatronSelect({ choice, tray = false, waiting = false }: { choice: PatronChoice; tray?: boolean; waiting?: boolean }) {
+export function PatronSelect({ choice, tray = false, waiting = false, icon = null }: { choice: PatronChoice; tray?: boolean; waiting?: boolean; icon?: ReactNode }) {
   const { t } = useTranslate();
   return (
     <>
-      <PatronChooser patrons={choice.patrons} value={choice.value} named={choice.named} onChoose={choice.choose} label={t("patron.title")} tray={tray} waiting={waiting} />
-      <p aria-live="polite" className={tray ? "px-4 font-sans text-caption" : "font-sans text-caption"}>
-        {choice.saved ? <span className="mt-2 block text-paper/55">{t("patron.saved")}</span> : null}
-        {choice.error ? <span className="mt-2 block text-red-300">{t("email.prefs.error")}</span> : null}
+      <PatronChooser patrons={choice.patrons} value={choice.value} named={choice.named} onChoose={choice.choose} label={t("patron.title")} tray={tray} waiting={waiting} icon={icon} />
+      <p aria-live="polite" className={tray || icon ? "px-4 font-sans text-ui" : "font-sans text-ui"}>
+        {choice.saved ? <span className="block pb-3 text-quiet">{t("patron.saved")}</span> : null}
+        {choice.error ? <span className="block pb-3 text-red">{t("email.prefs.error")}</span> : null}
       </p>
     </>
   );
+}
+
+/**
+ * What the device already knows of the reader's saint (one chosen, or none), until the website has answered. Drawn for
+ * none too: the line under the reader's name that invites them to choose leads here.
+ */
+export function patronShown(choice: PatronChoice, kept: { slug: string; name: string } | null): PatronChoice {
+  return choice.state === "ready" ? choice : { ...choice, value: kept?.slug ?? "", named: kept?.name ?? null };
 }
 
 export function PatronSaintPicker() {
@@ -126,13 +134,9 @@ export function PatronSaintPicker() {
     box.current?.scrollIntoView({ block: "center", behavior: prefersReducedMotion() ? "auto" : "smooth" });
   }, [choice.state]);
 
-  // What the device already knows of the reader's saint (one chosen, or
-  // none), until the website has answered. Drawn for none too: the line
-  // under the reader's name that invites them to choose leads here.
   const ready = choice.state === "ready";
   if (choice.state === "signed-out" || (!ready && !card)) return null;
-  const kept = card?.patronSaint ?? null;
-  const shown: PatronChoice = ready ? choice : { ...choice, value: kept?.slug ?? "", named: kept?.name ?? null };
+  const shown = patronShown(choice, card?.patronSaint ?? null);
 
   return (
     <section id={PATRON_ANCHOR} ref={box} className="scroll-mt-24">

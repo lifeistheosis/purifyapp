@@ -203,9 +203,9 @@ describe("the page and its way in", () => {
     const settings = read("components/settings/SettingsClient.tsx");
     expect(settings).toContain('label={t("ui.readingMode")} description={modeName} href="/settings/reading-mode/"');
     const panel = read("components/settings/LitPanel.tsx");
-    expect(panel).toContain('<Link href={href} className="set-lab set-link">');
+    expect(panel).toMatch(/\{href \? \(\s*<Link href=\{href\} className="ui-row">/);
     // A chevron from the app's own icons, turned for a reader of Arabic.
-    expect(panel).toMatch(/<ChevronRight[^>]*className="set-chev rtl:-scale-x-100"/);
+    expect(panel).toMatch(/<ChevronRight[^>]*className="rtl:-scale-x-100"/);
     // The Bible's own sheet has the same way in, at the head of its shelf, a finger tall.
     const chips = read("components/reader/ReadingModeChips.tsx");
     expect(chips).toContain('href="/settings/reading-mode/"');
@@ -223,7 +223,7 @@ describe("the page and its way in", () => {
     expect(decls(".look-tile")["border-radius"]).toBe("14px");
     expect(decls(".look")["scroll-snap-align"]).toBe("start");
     // The row's head is a target of its own: 44px or more.
-    expect(Number.parseInt(decls("a.set-lab.set-link")["min-height"], 10)).toBeGreaterThanOrEqual(44);
+    expect(Number.parseInt(decls(".ui-row")["min-height"], 10)).toBeGreaterThanOrEqual(44);
   });
 
   it("moves nothing of its own: no keyframes, and its tiles' motion is Settings', which reduced motion stills", () => {

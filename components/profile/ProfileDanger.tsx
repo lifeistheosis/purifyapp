@@ -9,7 +9,11 @@ import { NotConfirmedError, expectOk } from "@/lib/api/expectOk";
 import { createClient } from "@/lib/supabase/client";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { ChevronDown } from "@/components/ui/icons/ChevronDown";
+import { Section } from "@/components/settings/LitPanel";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { Close } from "@/components/ui/icons/Close";
+import { Erase } from "@/components/ui/icons/Erase";
+import { SignOut } from "@/components/ui/icons/SignOut";
 
 /**
  * Sign out, clear local data, delete account. Wraps each destructive action
@@ -78,151 +82,67 @@ export function ProfileDanger({ signedIn }: { signedIn: boolean }) {
   }
 
   return (
-    // The id is where Settings' "Delete account" row lands
-    // (/account/data#danger); scroll-mt clears the bar fixed to a phone's top.
-    <section id="danger" className="mt-12 scroll-mt-24">
-      <details className="ui-card p-0 group transition-colors">
-        <summary className="cursor-pointer list-none px-5 py-3.5 flex items-center justify-between">
-          <span className="flex items-baseline gap-3">
-            <span className="font-sans text-caption font-semibold text-paper/55">
-              {t("ui.dangerZone")}
-            </span>
-            <span className="font-sans text-caption text-paper/45">
-              {t("ui.signOutClearLocalDelete")}
-            </span>
-          </span>
-          <span
-            aria-hidden
-            className="text-paper/40 group-open:rotate-180 transition-transform motion-reduce:transition-none duration-200 text-caption"
-          >
-            <ChevronDown size={14} className="block" />
-          </span>
-        </summary>
-
-        <div className="px-5 pb-5 pt-2 space-y-5">
-          {signedIn && (
-            <Row title={t("common.signOut")} body={t("ui.dangerSignOutBody")}>
-              {/* /signout, not a POST to /api/auth/signout. The dedicated
-                  page already handles the native case correctly with a client
-                  signOut({ scope: "local" }); the form POST simply died at
-                  https://localhost and left the reader signed in on an error
-                  page. Two sign-out affordances, and only one worked. */}
-              <Link
-                href="/signout"
-                className="ui-quiet"
-              >
-                {t("common.signOut")}
-              </Link>
-            </Row>
-          )}
-
-          <Row
-            title={t("ui.clearLocalDataOnThis")}
-            body={t("ui.dangerClearLocalBody")}
-          >
-            {!confirmClear ? (
-              <button
-                type="button"
-                onClick={() => setConfirmClear(true)}
-                className="ui-quiet"
-              >
-                {t("ui.clearLocalData")}
-              </button>
-            ) : (
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={clearLocal}
-                  className="ui-quiet text-red"
-                >
-                  {t("ui.yesWipeLocal")}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirmClear(false)}
-                  className="min-h-11 font-sans text-detail text-paper/55 hover:text-paper transition-colors px-3 py-2"
-                >
-                  {t("common.cancel")}
-                </button>
-              </div>
-            )}
-          </Row>
-
-          {signedIn && (
-            <Row
-              title={t("account.deleteAccount")}
-              body={t("ui.dangerDeleteAccountBody")}
-            >
-              {!confirmDelete ? (
-                <button
-                  type="button"
-                  onClick={() => setConfirmDelete(true)}
-                  className="ui-quiet text-red"
-                >
-                  {t("ui.deleteAccount")}
-                </button>
-              ) : (
-                <div>
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      onClick={deleteAccount}
-                      disabled={deleting}
-                      className="ui-quiet text-red"
-                    >
-                      {deleting
-                        ? t("ui.deletingAccount")
-                        : t("ui.yesDeleteForever")}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setConfirmDelete(false)}
-                      disabled={deleting}
-                      className="min-h-11 font-sans text-detail text-paper/55 hover:text-paper transition-colors px-3 py-2 disabled:opacity-60"
-                    >
-                      {t("common.cancel")}
-                    </button>
-                  </div>
-                  {deleteError && (
-                    <p
-                      role="alert"
-                      className="mt-3 font-sans text-caption text-crimson-soft"
-                    >
-                      {deleteError}
-                    </p>
-                  )}
-                </div>
-              )}
-            </Row>
-          )}
+    // The id is where Settings' "Delete account" row lands (/account/data#danger).
+    <Section id="danger" title={t("ui.dangerZone")}>
+      {signedIn ? (
+        // /signout, not a POST to /api/auth/signout. The dedicated page already handles the native case correctly with a
+        // client signOut({ scope: "local" }); the form POST simply died at https://localhost and left the reader signed
+        // in on an error page. Two sign-out affordances, and only one worked.
+        <Link href="/signout" className="ui-row">
+          <SignOut />
+          <Said name={t("common.signOut")} line={t("securityNew.signOut")} />
+        </Link>
+      ) : null}
+      <button type="button" onClick={() => setConfirmClear(true)} className="ui-row">
+        <Erase size={20} />
+        <Said name={t("ui.clearLocalDataOnThis")} line={t("securityNew.clear")} />
+      </button>
+      {signedIn ? (
+        <div>
+          <button type="button" onClick={() => setConfirmDelete(true)} disabled={deleting} className="ui-row text-red disabled:opacity-45" data-delete-account="">
+            <Close size={20} className="text-red" />
+            <Said name={deleting ? t("ui.deletingAccount") : t("account.deleteAccount")} line={t("securityNew.delete")} />
+          </button>
+          {deleteError ? (
+            <p role="alert" className="ui-line px-4 pb-4 text-red">
+              {deleteError}
+            </p>
+          ) : null}
         </div>
-      </details>
-    </section>
+      ) : null}
+      <ConfirmDialog
+        open={confirmClear}
+        title={t("ui.clearLocalDataOnThis")}
+        description={t("securityNew.clear")}
+        confirmLabel={t("ui.yesWipeLocal")}
+        cancelLabel={t("common.cancel")}
+        destructive
+        onCancel={() => setConfirmClear(false)}
+        onConfirm={clearLocal}
+      />
+      <ConfirmDialog
+        open={confirmDelete}
+        title={t("account.deleteAccount")}
+        description={t("securityNew.delete")}
+        confirmLabel={t("ui.yesDeleteForever")}
+        cancelLabel={t("common.cancel")}
+        destructive
+        pending={deleting}
+        onCancel={() => setConfirmDelete(false)}
+        onConfirm={() => {
+          setConfirmDelete(false);
+          void deleteAccount();
+        }}
+      />
+    </Section>
   );
 }
 
-function Row({
-  title,
-  body,
-  children,
-}: {
-  title: string;
-  body: string;
-  children: React.ReactNode;
-}) {
+function Said({ name, line }: { name: string; line: string }) {
   return (
-    <div
-      className="ui-card flex flex-col justify-between gap-4 md:flex-row md:items-start"
-    >
-      <div className="min-w-0">
-        <p className="font-sans text-ui font-semibold text-paper leading-tight">
-          {title}
-        </p>
-        <p className="mt-1 font-sans text-caption text-paper/65 leading-[1.55] max-w-[560px]">
-          {body}
-        </p>
-      </div>
-      <div className="shrink-0">{children}</div>
-    </div>
+    <span className="ui-words">
+      <span className="break-words">{name}</span>
+      <small>{line}</small>
+    </span>
   );
 }

@@ -3,6 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { ButtonRow } from "@/components/settings/LitPanel";
+import { Sheet } from "@/components/ui/Sheet";
+import { Blocked } from "@/components/ui/icons/Blocked";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import {
   listBlockedReaders,
@@ -32,17 +35,23 @@ import { deviceDateLocale } from "@/lib/i18n/deviceDates";
  * never a user id. The route resolves authors server-side and the client is
  * never handed one, which is the same rule the public feed follows.
  *
+ * ── A row, and its list in a sheet (2.3, his note 40) ────────────────────
+ *
+ * Most readers have blocked nobody, and the page gave them a whole card that
+ * said so. The row says how many; the names and the way back are in its sheet.
+ *
  * ── Unblocking asks first ──────────────────────────────────────────────
  *
  * Lifting a block brings that person's posts and replies back into the feed,
  * which for somebody blocked for a reason is not a small thing to do by
  * mis-tap. So it confirms, the same as blocking now does.
  */
-export function BlockedReadersCard() {
+export function BlockedRow() {
   const { t, tn } = useTranslate();
   // null while loading; "error" when the list could not be read, which must
   // never be shown as an empty list.
   const [blocks, setBlocks] = useState<BlockedReader[] | "error" | null>(null);
+  const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState<BlockedReader | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -55,7 +64,7 @@ export function BlockedReadersCard() {
   useEffect(() => {
     // Resolved here with .then rather than by calling load(), so the state
     // write happens in the promise callback and never synchronously in the
-    // effect. `alive` stops a response that lands after the card unmounts.
+    // effect. `alive` stops a response that lands after the row unmounts.
     // load() stays for the Try again button, which is an event, not an effect.
     let alive = true;
     void listBlockedReaders().then((list) => {
@@ -81,77 +90,54 @@ export function BlockedReadersCard() {
     }
   }
 
-  return (
-    <section className="ui-card">
-      <h2 className="text-title-sm text-paper mb-1">
-        {t("community.blockedTitle")}
-      </h2>
-      <p className="font-sans text-detail text-paper/60 mb-5 leading-[1.55]">
-        {t("community.blockedHint")}
-      </p>
+  const says =
+    blocks === null ? "\u00a0" : blocks === "error" ? t("community.blockedLoadFailed") : blocks.length === 0 ? t("community.blockedNone") : tn("community.blockedCount", blocks.length);
 
-      {blocks === null ? (
-        <p className="font-sans text-detail text-paper/45">{t("community.blockedLoading")}</p>
-      ) : blocks === "error" ? (
-        <div>
-          <p className="font-sans text-detail text-crimson-soft">
-            {t("community.blockedLoadFailed")}
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              // Asked again behind the card (Updates 93).
-              void load();
-            }}
-            className="inline-flex min-h-[44px] items-center font-sans text-detail font-semibold text-gold-pale hover:text-paper"
-          >
-            {t("community.tryAgain")}
-          </button>
-        </div>
-      ) : blocks.length === 0 ? (
-        <p className="font-sans text-detail text-paper/45">{t("community.blockedNone")}</p>
-      ) : (
-        <>
-          <p className="mb-3 font-sans text-caption text-paper/45">
-            {tn("community.blockedCount", blocks.length)}
-          </p>
-          <ul className="ui-group divide-y divide-line">
+  return (
+    <div>
+      <ButtonRow icon={<Blocked />} label={t("community.blockedTitle")} description={says} opens expanded={open} onClick={() => setOpen(true)} />
+      <Sheet open={open} onClose={() => setOpen(false)} title={t("community.blockedTitle")} desktop lead={<p className="ui-line pb-4">{t("community.blockedHint")}</p>} bodyClassName="px-5 pb-6">
+        {Array.isArray(blocks) && blocks.length > 0 ? (
+          <ul className="ui-group">
             {blocks.map((b) => (
-              <li key={b.id} className="flex items-center justify-between gap-4 px-4 py-3">
-                <div className="min-w-0">
-                  <p className="truncate font-sans text-detail font-semibold text-paper">
-                    {b.blocked_name}
-                  </p>
-                  <p className="font-sans text-caption text-paper/45">
-                    {t("community.blockedOn", {
-                      date: new Date(b.created_at).toLocaleDateString(deviceDateLocale(), {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                      }),
-                    })}
-                  </p>
+              <li key={b.id}>
+                <div className="ui-row">
+                  <span className="ui-words">
+                    <span className="truncate">{b.blocked_name}</span>
+                    <small>
+                      {t("community.blockedOn", {
+                        date: new Date(b.created_at).toLocaleDateString(deviceDateLocale(), {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        }),
+                      })}
+                    </small>
+                  </span>
+                  <button type="button" onClick={() => setConfirming(b)} disabled={pending} aria-label={t("community.unblockAria", { name: b.blocked_name })} className="ui-quiet ui-small hit-44">
+                    {t("community.unblock")}
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setConfirming(b)}
-                  disabled={pending}
-                  aria-label={t("community.unblockAria", { name: b.blocked_name })}
-                  className="ui-quiet ui-small hit-44 shrink-0"
-                >
-                  {t("community.unblock")}
-                </button>
               </li>
             ))}
           </ul>
-        </>
-      )}
-
-      {error ? (
-        <p role="alert" className="mt-3 font-sans text-detail text-crimson-soft">
-          {error}
-        </p>
-      ) : null}
+        ) : (
+          <>
+            <p className="ui-line text-ink">{blocks === null ? t("community.blockedLoading") : says}</p>
+            {/* Asked again behind the sheet (Updates 93). */}
+            {blocks === "error" ? (
+              <button type="button" onClick={() => void load()} className="ui-quiet mt-3">
+                {t("community.tryAgain")}
+              </button>
+            ) : null}
+          </>
+        )}
+        {error ? (
+          <p role="alert" className="ui-line mt-3 text-red">
+            {error}
+          </p>
+        ) : null}
+      </Sheet>
 
       <ConfirmDialog
         open={confirming !== null}
@@ -162,6 +148,6 @@ export function BlockedReadersCard() {
         onConfirm={() => confirming && void unblock(confirming)}
         onCancel={() => setConfirming(null)}
       />
-    </section>
+    </div>
   );
 }

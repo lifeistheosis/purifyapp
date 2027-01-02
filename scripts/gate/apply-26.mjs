@@ -237,7 +237,7 @@ async function closeSheet(page, sel, lang) {
 
 /** A palette's tile, by the name a reader reads under it. */
 const tileNamed = (page, scope, lang, key) =>
-  scope.locator(".set-mode").filter({ has: page.locator(".set-mode-name", { hasText: exact(t(lang, key)) }) }).first();
+  scope.locator(".look, .set-mode").filter({ has: page.locator(".look-name > span, .set-mode-name", { hasText: exact(t(lang, key)) }) }).first();
 
 /** Tap a palette's tile: html must wear it, the check must stand on it, and the tile must not jump under the finger. */
 async function tapPalette(c, page, tile, want, part) {
@@ -358,7 +358,7 @@ async function partModes(c, page) {
     return fail(c, "land: the shelf", 'no [data-family="land"] on the screen');
   }
   await page.waitForTimeout(1200);
-  const shelf = await land.evaluate((el) => [...el.querySelectorAll(".set-mode")].map((b) => ({ id: b.querySelector("[data-palette]")?.getAttribute("data-palette"), name: b.querySelector(".set-mode-name")?.textContent?.trim() })));
+  const shelf = await land.evaluate((el) => [...el.querySelectorAll(".look")].map((b) => ({ id: b.querySelector("[data-tile]")?.getAttribute("data-tile"), name: b.querySelector(".look-name > span")?.textContent?.trim() })));
   const desert = await page.locator('[data-palette="desert"]').count();
   const ids = shelf.map((s) => s.id).join(", ");
   if (ids === "athos, forest, jordan" && desert === 0) pass(c, "land: athos, forest, jordan, no desert", `${shelf.map((s) => `${s.id} (${s.name})`).join(", ")}`);
