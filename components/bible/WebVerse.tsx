@@ -15,7 +15,7 @@
 import { Fragment, startTransition, useEffect, useRef, useState, type MouseEvent, type MutableRefObject, type ReactNode } from "react";
 
 import { loadInterlinear, loadStrongs, loadWebGreek, peekInterlinear, peekStrongs, peekWebGreek } from "@/lib/bible/chapterData";
-import type { ChapterInterlinear } from "@/lib/bible/chapterExtras";
+import type { OpenedInterlinear } from "@/lib/bible/interlinearColumns";
 import type { Token } from "@/lib/bible/load";
 import type { StrongsEntry } from "@/lib/bible/strongs";
 import { appChaptersOf, webWordParts, type WebGreekBook } from "@/lib/bible/webGreek";
@@ -91,7 +91,7 @@ const appChaptersFor = (file: WebGreekBook, wanted: readonly number[]) => [...ne
 function webGreekPage(
   file: WebGreekBook,
   wanted: readonly number[],
-  byApp: Map<number, ChapterInterlinear | null>,
+  byApp: Map<number, OpenedInterlinear | null>,
   strongs: Record<string, StrongsEntry> | null,
 ): WebGreekPage {
   const out = new Map<number, Map<number, WebGreekVerse>>();
