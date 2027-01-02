@@ -126,12 +126,12 @@ export function SignUpForm() {
   if (sentTo) {
     return (
       <div className="ui-card">
-        <p className="font-sans text-caption font-semibold text-gold mb-2">
+        <p className="font-sans text-caption font-semibold text-accent mb-2">
           {t("signup.checkInbox")}
         </p>
-        <p className="font-serif text-body text-paper/90 leading-[1.65]">
+        <p className="font-serif text-body text-ink leading-[1.65]">
           {t("ui.weSentAConfirmationLink")}{" "}
-          <span className="font-semibold text-paper">{sentTo}</span>
+          <span className="font-semibold text-ink">{sentTo}</span>
           {t("ui.openItOnAnyDevice")}
         </p>
       </div>
@@ -143,10 +143,10 @@ export function SignUpForm() {
       <div>
         <label
           htmlFor="signup-name"
-          className="font-sans text-caption font-medium text-paper/75 block mb-1.5"
+          className="font-sans text-caption font-medium text-quiet block mb-1.5"
         >
           {t("common.displayName")}{" "}
-          <span className="text-paper/45">{t("ui.parenOptional")}</span>
+          <span className="text-quiet">{t("ui.parenOptional")}</span>
         </label>
         <input dir="auto"
           id="signup-name"
@@ -162,7 +162,7 @@ export function SignUpForm() {
       <div>
         <label
           htmlFor="signup-email"
-          className="font-sans text-caption font-medium text-paper/75 block mb-1.5"
+          className="font-sans text-caption font-medium text-quiet block mb-1.5"
         >
           {t("common.email")}
         </label>
@@ -201,16 +201,16 @@ export function SignUpForm() {
             onChange={(e) => agree(e.target.checked)}
             data-mock-allow="target"
             data-mock-why="its reach is the 44 by 44 square round it, inside its label: a tap anywhere there ticks it"
-            className="h-[18px] w-[18px] accent-gold"
+            className="h-[18px] w-[18px] accent-[var(--accent)]"
           />
         </span>
-        <span className="font-sans text-caption leading-[1.5] text-paper/70">
+        <span className="font-sans text-caption leading-[1.5] text-quiet">
           {t("ui.iAgreeToThe")}{" "}
-          <LegalLink doc="terms" className="text-paper underline underline-offset-2">
+          <LegalLink doc="terms" className="text-ink underline underline-offset-2">
             {t("ui.termsOfServiceX")}
           </LegalLink>{" "}
           {t("ui.and")}{" "}
-          <LegalLink doc="privacy" className="text-paper underline underline-offset-2">
+          <LegalLink doc="privacy" className="text-ink underline underline-offset-2">
             {t("ui.privacyPolicyX")}
           </LegalLink>
           .
@@ -225,14 +225,14 @@ export function SignUpForm() {
       </button>
       {/* Under the button, so nothing moves under the finger that pressed it (fresh eyes M6). */}
       {error ? (
-        <p role="alert" className="font-sans text-detail text-crimson-soft">{error}</p>
+        <p role="alert" className="font-sans text-detail text-red">{error}</p>
       ) : null}
 
-      <p className="text-center font-sans text-caption text-paper/55">
+      <p className="text-center font-sans text-caption text-quiet">
         {t("signup.alreadyHaveOnePrefix")}{" "}
         <Link
           href={withNext("/signin", target)}
-          className="text-paper hover:underline underline-offset-2"
+          className="text-ink hover:underline underline-offset-2"
         >
           {t("ui.signInArrow")}
         </Link>
@@ -242,8 +242,8 @@ export function SignUpForm() {
           in a page that runs right to left starts from the right: in Arabic and Urdu it was carried off the screen and
           only the line was left (seen on the export, 2026-11-11). */}
       <div data-or-line="" className="relative my-3 flex justify-center">
-        <span className="absolute inset-x-0 top-1/2 h-px bg-paper/12" />
-        <span className="relative bg-night px-3 text-caption text-paper/45">
+        <span className="absolute inset-x-0 top-1/2 h-px bg-line" />
+        <span className="relative bg-page px-3 text-caption text-quiet">
           {t("notFound.or")}
         </span>
       </div>

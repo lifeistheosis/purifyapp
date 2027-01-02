@@ -228,13 +228,13 @@ export function OAuthButtons({
           Conspicuous notice adjacent to the action is what makes continuing
           count as agreeing; the same words placed underneath would not. */}
       {showTermsNotice ? (
-        <p className="mb-3 font-sans text-caption leading-[1.5] text-paper/55">
+        <p className="mb-3 font-sans text-caption leading-[1.5] text-quiet">
           {t("signin.byContinuingYouAgreeToOur")}{" "}
-          <LegalLink doc="terms" className="text-paper/80 underline decoration-paper/30 underline-offset-2 hover:decoration-paper/60">
+          <LegalLink doc="terms" className="text-ink underline decoration-paper/30 underline-offset-2 hover:decoration-paper/60">
             {t("shop.terms")}
           </LegalLink>{" "}
           {t("ui.and")}{" "}
-          <LegalLink doc="privacy" className="text-paper/80 underline decoration-paper/30 underline-offset-2 hover:decoration-paper/60">
+          <LegalLink doc="privacy" className="text-ink underline decoration-paper/30 underline-offset-2 hover:decoration-paper/60">
             {t("ui.privacyPolicyX")}
           </LegalLink>
           .
@@ -271,17 +271,17 @@ export function OAuthButtons({
         ) : null}
       </div>
       {disabled && disabledHint ? (
-        <p className="mt-2 font-sans text-caption leading-[1.5] text-paper/50">
+        <p className="mt-2 font-sans text-caption leading-[1.5] text-quiet">
           {disabledHint}
         </p>
       ) : null}
       {notice ? (
-        <p role="status" className="mt-3 font-sans text-caption text-paper/70 leading-[1.5]">
+        <p role="status" className="mt-3 font-sans text-caption text-quiet leading-[1.5]">
           {notice}
         </p>
       ) : null}
       {error ? (
-        <p className="mt-3 font-sans text-caption text-crimson-soft leading-[1.5]">
+        <p className="mt-3 font-sans text-caption text-red leading-[1.5]">
           {error}
         </p>
       ) : null}
@@ -291,7 +291,7 @@ export function OAuthButtons({
 
 /** The official Google "G" (the geometry Google's own sign-in buttons use;
  *  required branding for a Google sign-in control). Crisp at 18px. */
-function GoogleGlyph() {
+export function GoogleGlyph() {
   return (
     <svg
       width="18"
@@ -321,7 +321,7 @@ function GoogleGlyph() {
 }
 
 /** Apple mark for the sign-in control (glyph from Bootstrap Icons, MIT). */
-function AppleGlyph() {
+export function AppleGlyph() {
   return (
     <svg
       width="16"

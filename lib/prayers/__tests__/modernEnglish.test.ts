@@ -245,7 +245,7 @@ describe("the choice, in Settings' Prayers", () => {
     expect(at).toBeGreaterThan(settings.indexOf('<Section id="reading"'));
     expect(at).toBeLessThan(settings.indexOf('<Section id="calendar"'));
     const section = settings.slice(at, settings.indexOf("</Section>", at));
-    expect(section).toMatch(/<PrayingHands size=\{18\} \/>/);
+    expect(section).toMatch(/<PrayingHands size=\{20\} \/>/);
     expect(section).toMatch(/value: "traditional"[\s\S]*value: "modern"/);
     expect(section).toMatch(/onChange=\{pickPrayerEnglish\}/);
     const en = read<Record<string, string>>("lib/i18n/messages/en.json");

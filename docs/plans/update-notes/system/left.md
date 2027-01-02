@@ -16,3 +16,6 @@ A place the one design does not settle by itself: it needs a new layout, or a pi
 | Discord's card, in its four ways | Discord's colors, and the gold of the framed one | Step 5 |
 | The website's bar and foot | The menu's ring, the social marks' round plates and the language's box. Both stand on the front page, which does not move | Step 5 |
 | A word alone that is pressed ("Cancel", "See all", "Remove") | It has no ground. The one design has a quiet button, and two grounds side by side are too much beside a full one | Step 5 |
+| The words of the old Security and Settings (`ui.signInFasterByLinking`, `ui.whyCanTIUnlink`, `ui.setAPasswordInThe`, `ui.connectedAccounts` and their like) | Nothing says them any more. They stay in the 21 catalogs until the old names are cleared, in one go | Step 6 |
+| The website's account on a computer, the page Data | The reader's font, size, calendar and mark stand there a second time, in the old boxes (`components/profile/ProfileSettings.tsx`). No app shows it | Step 6 |
+| Delete account | It is asked in a window now, with the same two words on its buttons. What it does is as it was | Step 5e |

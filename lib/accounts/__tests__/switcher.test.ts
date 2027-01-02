@@ -258,7 +258,10 @@ describe("where the switcher is wired in", () => {
   const rows = settings.slice(settings.indexOf("function AccountRows("), settings.indexOf("\nfunction ", settings.indexOf("function AccountRows(") + 10));
 
   it("Settings draws the accounts first, signed in and signed out", () => {
-    expect(section.match(/<AccountRows current=/g)?.length).toBe(2);
+    expect(section.match(/<AccountRows current=/g)?.length).toBe(1);
+    // Signed out the accounts kept here stand over Sign in: on Your account's page, and at the head of Settings.
+    expect(settings).toMatch(/function SignedOutRows\(\) \{[\s\S]*?<AccountRows current=\{null\} \/>\s*<LinkRow href="\/signin\?next=\/settings"/);
+    expect(settings.match(/<SignedOutRows \/>/g)?.length).toBe(2);
     expect(section.indexOf("<AccountRows current={{")).toBeLessThan(section.indexOf('href="/account/profile"'));
     // The email stands once, on the account's own row, not again under Profile.
     expect(section).not.toMatch(/description=\{reader\.email/);
@@ -269,7 +272,7 @@ describe("where the switcher is wired in", () => {
     expect(rows).toMatch(/const way = switchWay\(target\);/);
     expect(rows).toMatch(/await switchTo\(target\)/);
     expect(rows).toMatch(/router\.push\(signInHref\(target\.email\)\)/);
-    expect(rows).toMatch(/href=\{addAccountHref\(\)\} icon=\{<Plus size=\{17\} \/>\} label=\{t\("settings\.addAccount"\)\}/);
+    expect(rows).toMatch(/href=\{addAccountHref\(\)\} icon=\{[\s\S]{0,80}<Plus size=\{20\} \/>[\s\S]{0,20}\} label=\{t\("settings\.addAccount"\)\}/);
     expect(rows).toMatch(/disabled=\{busy\}/);
   });
 

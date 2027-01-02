@@ -1,21 +1,14 @@
 "use client";
 
-// The material Settings is made of (1.8): the owner's pick A of round 3,
-// "Lit panels" (Homebase/boards/purify-master/variants/r3-01-settings, locked
-// 2026-10-30), from his note 9 of build 80: the screen "feels vibe coded,
-// like clicking buttons on a screen", and he wanted more texture and depth.
-//
-//   - Each group is a raised panel lit from above, with a fine grain.
-//   - Each row is led by its own glyph on a lit plate.
-//   - Every choice is a carved track, the chosen one raised and glowing.
-//   - On and off is a switch.
-//
-// Every change is still one tap. The look is app/globals.css, "Settings: lit
-// panels", on the page's tokens, so every palette carries it.
+// What Settings is made of, and every screen that holds switches as it does (Notifications, a campaign, a name's card).
+// From 2.3 (his notes 10, 11 and 40: "settings page full redesign") it is the one design's own pieces and nothing beside
+// them (docs/plans/update-notes/system/pieces.md): a group of rows, each led by its plain icon, with its switch or its
+// chevron at the end, and a choice under its row. No plate under an icon, no glow, no card inside a card.
 
 import Link from "next/link";
 import { createContext, useContext, type ReactNode, type Ref } from "react";
 
+import { NewGlow, NewUntilOpened } from "@/components/library/NewMarks";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { cn } from "@/lib/cn";
 
@@ -29,44 +22,49 @@ export function Section({
   id,
   title,
   hint,
+  under = false,
   children,
 }: {
   /** Lets the app-wide search open this screen at the section: its rows for
    *  settings point at /settings#<id> (lib/search/buildCorpus.ts). */
   id?: string;
-  /** Left out for a group that is one row and says what it is: Sign out. */
+  /** Left out for a group whose rows say what they are. */
   title?: ReactNode;
   hint?: ReactNode;
+  /** A second group under the same heading. */
+  under?: boolean;
   children: ReactNode;
 }) {
   const named = useContext(PageNamed);
   const head = title && title !== named ? title : null;
   return (
     // scroll-mt clears the bar fixed to the top of a phone.
-    <section id={id} className="mt-7 scroll-mt-24 first:mt-0">
-      {head ? <h2 className="set-h">{head}</h2> : null}
-      {hint ? <p className="set-hint">{hint}</p> : null}
+    <section id={id} className={cn(under ? "mt-3" : "mt-9", "scroll-mt-24 first:mt-0")}>
+      {head ? <h2 className="ui-heading px-1">{head}</h2> : null}
+      {hint ? <p className={cn("ui-line px-1", head && "mt-1")}>{hint}</p> : null}
       <div className={cn("ui-group", (head || hint) && "mt-3")}>{children}</div>
     </section>
   );
 }
 
-/** A row's glyph, on its lit plate. Decoration: the row's words name it. */
-export function Plate({ children }: { children: ReactNode }) {
+/** What a row says: its name, and a line under it. */
+function Words({ label, description }: { label: ReactNode; description?: ReactNode }) {
   return (
-    <span aria-hidden className="set-plate">
-      {children}
+    <span className="ui-words">
+      <span className="break-words">{label}</span>
+      {description ? <small>{description}</small> : null}
     </span>
   );
 }
 
+const Forward = () => <ChevronRight size={16} className="rtl:-scale-x-100" />;
+
 /**
- * A row: its plate, its name and a line under it, and what it holds. A
- * switch sits beside the name (`control`); a track, the pages or the cards
- * go under it (`children`), and under those, in italic, what the choice
- * means (`sub`). With `href` the row's head is also the way to a screen of
- * its own, with the chevron a LinkRow has, while what it holds stays here
- * (the reading modes, 1.9).
+ * A row: its icon, its name and a line under it, and what it holds. A switch
+ * stands at its end (`control`); a choice, the looks or the pictures stand
+ * under it (`children`), and under those what the choice means (`sub`). With
+ * `href` the row is also the way to a screen of its own, while what it holds
+ * stays here (the reading modes, 1.9).
  */
 export function Row({
   icon,
@@ -91,34 +89,29 @@ export function Row({
   /** The row is what an update's tour lights on this page: the page's own address (lib/whatsNew/tour.ts, tourOfRows). */
   tour?: string;
 }) {
-  const head = (
-    <>
-      {icon ? <Plate>{icon}</Plate> : null}
-      <span className="block min-w-0 flex-1">
-        <span className="set-label">{label}</span>
-        {description ? <span className="set-desc">{description}</span> : null}
-      </span>
-    </>
-  );
   return (
-    <div ref={rowRef} data-tour={tour} className="set-row">
+    <div ref={rowRef} data-tour={tour} data-row="">
       {href ? (
-        <Link href={href} className="set-lab set-link">
-          {head}
-          <ChevronRight size={15} className="set-chev rtl:-scale-x-100" />
+        <Link href={href} className="ui-row">
+          {icon}
+          <Words label={label} description={description} />
+          <Forward />
         </Link>
       ) : (
-        <div className="set-lab">
-          {icon ? <Plate>{icon}</Plate> : null}
-          <div className="min-w-0 flex-1">
-            <p className="set-label">{label}</p>
-            {description ? <p className="set-desc">{description}</p> : null}
-          </div>
+        <div className="ui-row">
+          {icon}
+          <Words label={label} description={description} />
+          {tour ? <NewUntilOpened href={tour} className="font-sans text-ui" /> : null}
           {control}
         </div>
       )}
-      {children}
-      {sub ? <p className="set-sub">{sub}</p> : null}
+      {tour ? <NewGlow href={tour} /> : null}
+      {children || sub ? (
+        <div className="px-4 pb-4 pt-0.5">
+          {children}
+          {sub ? <p className="ui-line mt-2.5">{sub}</p> : null}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -130,6 +123,7 @@ export function LinkRow({
   label,
   description,
   external = false,
+  children,
 }: {
   href: string;
   icon?: ReactNode;
@@ -137,26 +131,26 @@ export function LinkRow({
   description?: ReactNode;
   /** A place outside Purify (the Discord): opened apart, as every outside link of the app is. */
   external?: boolean;
+  /** Between the words and the chevron: the mark of what is new. */
+  children?: ReactNode;
 }) {
   const inside = (
-    <div className="set-lab">
-      {icon ? <Plate>{icon}</Plate> : null}
-      <div className="min-w-0 flex-1">
-        <p className="set-label">{label}</p>
-        {description ? <p className="set-desc">{description}</p> : null}
-      </div>
-      <ChevronRight size={15} className="set-chev rtl:-scale-x-100" />
-    </div>
+    <>
+      {icon}
+      <Words label={label} description={description} />
+      {children}
+      <Forward />
+    </>
   );
   if (external) {
     return (
-      <a href={href} target="_blank" rel="noopener noreferrer" className="set-row set-link">
+      <a href={href} target="_blank" rel="noopener noreferrer" className="ui-row">
         {inside}
       </a>
     );
   }
   return (
-    <Link href={href} className="set-row set-link">
+    <Link href={href} className="ui-row">
       {inside}
     </Link>
   );
@@ -169,23 +163,34 @@ export function ButtonRow({
   description,
   onClick,
   disabled = false,
+  opens = false,
+  expanded,
+  buttonRef,
+  ...data
 }: {
   icon?: ReactNode;
   label: ReactNode;
   description?: ReactNode;
   onClick: () => void;
   disabled?: boolean;
-}) {
+  /** It opens a sheet over the page. */
+  opens?: boolean;
+  expanded?: boolean;
+  buttonRef?: Ref<HTMLButtonElement>;
+} & { [data: `data-${string}`]: string | undefined }) {
   return (
-    <button type="button" onClick={onClick} disabled={disabled} className="set-row set-link w-full text-start">
-      <span className="set-lab">
-        {icon ? <Plate>{icon}</Plate> : null}
-        <span className="min-w-0 flex-1">
-          <span className="set-label">{label}</span>
-          {description ? <span className="set-desc">{description}</span> : null}
-        </span>
-        <ChevronRight size={15} className="set-chev rtl:-scale-x-100" />
-      </span>
+    <button
+      ref={buttonRef}
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      {...(opens ? { "aria-haspopup": "dialog" as const, "aria-expanded": expanded } : {})}
+      {...data}
+      className="ui-row disabled:opacity-45"
+    >
+      {icon}
+      <Words label={label} description={description} />
+      <Forward />
     </button>
   );
 }
@@ -198,8 +203,8 @@ export type TrackOption<T extends string> = {
 };
 
 /**
- * A carved track of choices, one of them raised and lit. Null when never
- * answered: then none is raised. More than three wrap into rows of `cols`.
+ * A choice: one of a few, the chosen one in the accent. Null when never
+ * answered: then none is. More than three wrap into rows of `cols`.
  */
 export function Track<T extends string>({
   value,
@@ -250,7 +255,7 @@ export function Switch({ on, onChange, label, disabled }: { on: boolean; onChang
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!on)}
-      className="ui-switch"
+      className="ui-switch shrink-0"
     />
   );
 }

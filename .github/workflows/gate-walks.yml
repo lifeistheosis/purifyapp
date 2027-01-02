@@ -31,6 +31,10 @@ on:
         description: "The walks to run, as a JSON list. Empty: all of actions/steps.json."
         type: string
         required: false
+      test_build:
+        description: "Walk it as a build for Ven's own phone is cut: with what waits, and with the pictures the website does not have yet."
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -81,7 +85,11 @@ jobs:
       # the gate's export always is (scripts/gate/export.mjs).
       - name: Cut the export
         working-directory: tree
-        run: node scripts/gate/export.mjs --platform android
+        env:
+          TEST_BUILD: ${{ inputs.test_build }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$TEST_BUILD" = "true" ]; then node scripts/gate/export.mjs --platform android --test-build; else node scripts/gate/export.mjs --platform android; fi
       - name: Pack the export
         run: tar -C tree -czf out.tgz out
       - uses: actions/upload-artifact@v4

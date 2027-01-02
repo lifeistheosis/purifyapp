@@ -1,7 +1,11 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { Section } from "@/components/settings/LitPanel";
+import { Download } from "@/components/ui/icons/Download";
+import { Repeat } from "@/components/ui/icons/Repeat";
+import { Share } from "@/components/ui/icons/Share";
 import { takeAway } from "@/lib/share/takeAway";
 
 /** What a reader takes along: every entry of Purify's but this phone's own notifications, which are no other phone's. */
@@ -128,53 +132,36 @@ export function ProfileData({
   }
 
   return (
-    <section className="ui-card mt-10">
-      <p className="font-sans text-caption font-semibold text-paper/55 mb-2">
-        {t("ui.yourData")}
-      </p>
-      <p className="font-sans text-detail text-paper/65 leading-[1.55] mb-5 max-w-[560px]">
-        {t("ui.takeWhatYouVeMade")}
-      </p>
-      <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          onClick={doExport}
-          disabled={busy !== "idle"}
-          className="ui-quiet ui-on"
-        >
-          {busy === "export" ? t("ui.exporting") : t("ui.export")}
-        </button>
-        <button
-          type="button"
-          onClick={() => fileRef.current?.click()}
-          disabled={busy !== "idle"}
-          className="ui-quiet"
-        >
-          {busy === "import" ? t("ui.importing") : t("ui.importEllipsis")}
-        </button>
-        <input
-          ref={fileRef}
-          type="file"
-          accept="application/json"
-          onChange={doImport}
-          className="hidden"
-        />
-        {withSync && (
-          <button
-            type="button"
-            onClick={doSync}
-            disabled={busy !== "idle"}
-            className="ui-quiet"
-          >
-            {busy === "sync" ? t("ui.syncing") : t("ui.syncNow")}
-          </button>
-        )}
-        {msg && (
-          <p className="font-sans text-detail text-paper/65 leading-[1.55]">
-            {msg}
-          </p>
-        )}
-      </div>
-    </section>
+    <Section title={t("ui.yourData")} hint={t("ui.takeWhatYouVeMade")}>
+      <ActionRow icon={<Share size={20} />} onClick={doExport} disabled={busy !== "idle"}>
+        {busy === "export" ? t("ui.exporting") : t("ui.export")}
+      </ActionRow>
+      <ActionRow icon={<Download size={20} />} onClick={() => fileRef.current?.click()} disabled={busy !== "idle"}>
+        {busy === "import" ? t("ui.importing") : t("ui.importEllipsis")}
+      </ActionRow>
+      {withSync ? (
+        <ActionRow icon={<Repeat size={20} />} onClick={doSync} disabled={busy !== "idle"}>
+          {busy === "sync" ? t("ui.syncing") : t("ui.syncNow")}
+        </ActionRow>
+      ) : null}
+      <input ref={fileRef} type="file" accept="application/json" onChange={doImport} className="hidden" />
+      {msg ? (
+        <p role="status" className="ui-line px-4 pb-4">
+          {msg}
+        </p>
+      ) : null}
+    </Section>
+  );
+}
+
+/** A row that does what it says, here. */
+function ActionRow({ icon, onClick, disabled, children }: { icon: ReactNode; onClick: () => void; disabled: boolean; children: ReactNode }) {
+  return (
+    <button type="button" onClick={onClick} disabled={disabled} className="ui-row disabled:opacity-45">
+      {icon}
+      <span className="ui-words">
+        <span className="break-words">{children}</span>
+      </span>
+    </button>
   );
 }
