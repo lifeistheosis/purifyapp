@@ -145,6 +145,9 @@ export type Quote = {
  */
 const waits = (icon: string): string | undefined => (process.env.NEXT_PUBLIC_TEST_BUILD === "1" ? icon : undefined);
 
+/** A work that waits for a priest's word, in the same build alone (./waitingWorks.ts has the list, and what to do on his Yes). */
+const waitsForAWord = (work: Work): Work[] => (process.env.NEXT_PUBLIC_TEST_BUILD === "1" ? [work] : []);
+
 export const SAINTS: Saint[] = [
  {
  slug: "theotokos",
@@ -475,20 +478,20 @@ export const SAINTS: Saint[] = [
  iconUrl: "/saints/icons/athanasius-the-great.v4.jpg",
  name: "St. Athanasius the Great",
  epithet: "Patriarch of Alexandria · Pillar of Orthodoxy",
- born: "c. 296 (Alexandria)",
+ born: "c. 297 (Alexandria)",
  reposed: "May 2, 373",
  feastDays: ["January 18", "May 2"],
  see: "Alexandria",
  shortBio:
  "The fearless defender of the Council of Nicaea against the Arian heresy, exiled five times for his confession that the Son is consubstantial with the Father.",
  life: [
- "Born in Alexandria around 296, Athanasius was raised in a Christian household and educated in the classical curriculum of his city. While still a young man he wrote two companion treatises, Against the Heathen and On the Incarnation, that already showed the mind which would shape the century: that the Word through whom all things were made had entered His own creation to remake it from within.",
- "As a young deacon he accompanied his bishop, Alexander, to the First Ecumenical Council at Nicaea in 325. There the priest Arius taught that the Son was a creature, that there was once when He was not. Athanasius saw at once what was at stake: if the Son is not true God of true God, then He cannot make us partakers of God, and no one is saved. The Council confessed the Son to be of one essence with the Father, and that word became the labor of Athanasius's life.",
- "On Alexander's repose in 328, Athanasius, barely thirty, was elevated to the patriarchal throne of Alexandria. He would hold it for forty-five years, but spend seventeen of them in exile.",
- "Five times he was driven from his see by emperors who sought peace with the Arian party: to Trier, to Rome, to the desert of the Egyptian monks, and to the catacombs and house-roofs of his own city. Each time he returned, and each time he taught the same thing: that if the Son is not what the Father is, no man is saved. From his pen in those years came the Four Discourses Against the Arians, the Defence of the Nicene Definition, and On the Councils, the great arsenal of Nicene theology.",
- "In the Egyptian desert he found not only refuge but friendship. He knew St. Anthony the Great, and after the hermit's repose he wrote the Life of Antony, the book that carried the monastic ideal across the whole Empire and set countless souls, Augustine among them, on the path to God.",
- "Against him stood the power of emperors and the eloquence of the learned; for him stood the Scriptures, the monks, and the faith of the simple. Twice St. Anthony himself came down from the mountain to stand publicly at his side. The age would later remember the lonely struggle in a single phrase: Athanasius against the world.",
- "He outlived nearly every emperor who exiled him. He reposed in peace in Alexandria on May 2, 373, having seen the faith of Nicaea publicly confirmed once more before his death. The Church keeps him as the Pillar of Orthodoxy and a Father of the Fathers, and reads his treatise On the Incarnation still as the clearest brief statement of why God became man.",
+ "Athanasius was born in Alexandria about 297, into a Christian family. He had the schooling of his city, and he gave himself still more to the Scriptures. The Church tells that he once played with other children by the sea, and that they made him their bishop. St. Alexander, the Patriarch, watched from a window while the boy baptized his playmates. He sent for the children and their parents, and found that it had been done just as it is done in church. From then on he cared for the boy himself, and in time made him a reader, and then his deacon.",
+ "While he was still young he wrote two books that belong together, Against the Heathen and On the Incarnation. They say what he would say all his life: the Word of God, through whom all things were made, came into His own creation to make it new from within.",
+ "In 325 he went with his bishop to the First Ecumenical Council, at Nicaea. Arius, a priest of their own city, taught that the Son of God had been made, and that there was a time when He was not. No one at the Council was more zealous for the truth than the deacon Athanasius. He saw what was at stake: if the Son is not true God, He cannot make us partakers of God. The Council confessed that the Son is of one essence with the Father, and so we say in the Creed to this day. From then on the Arians hated him.",
+ "St. Alexander died in 328, and the people asked for Athanasius with one voice. He said that he was not worthy of it, and gave way only because they would have nobody else. He was their bishop for almost forty-five years, and spent more than seventeen of them in exile.",
+ "Five times emperors drove him from his city, most often because the Arians had their ear. He was sent to Trier, he found shelter in Rome, he lived hidden among the monks of Egypt for six years, he fled up the Nile from Julian, who had gone back to the pagan gods, and under Valens he hid for four months in a tomb of his family. One night in 356 soldiers surrounded the church where he kept vigil with his people. He sat down on his throne and had a psalm read, and he would not go before they were safe.",
+ "Through all of it he went on writing: the Four Discourses Against the Arians, On the Nicene Definition, On the Councils. The monks were his friends. Once St. Anthony himself came down from his mountain to Alexandria, and told the people to have nothing to do with the Arians. After Anthony's death Athanasius wrote his Life, and it carried the way of the monks across the whole Empire. St. Augustine tells in his Confessions how the story of Anthony reached him, shortly before he turned to God.",
+ "Later ages said it in one line: Athanasius against the world. In the end his people would not be without him, and Valens let him stay. He had peace for the last seven years of his life, and died in Alexandria on May 2, 373. The Church keeps that day, and on January 18 she remembers him together with St. Cyril, a later bishop of the same city. On the Incarnation is read to this day by people who ask why God became man.",
  ],
  quotes: [
  {
@@ -570,6 +573,15 @@ export const SAINTS: Saint[] = [
  blurb:
  "Athanasius's life of his friend St. Anthony the Great: the call of the Gospel, the long warfare in the tombs and the desert, and the wisdom by which the desert was made a city. The book that carried monasticism across the world.",
  topics: ["Monasticism", "Asceticism", "Spiritual Warfare", "Desert", "Prayer"],
+ },
+ {
+ slug: "athanasius-in-the-witnesses",
+ title: "St. Athanasius in the Witnesses' Words",
+ subtitle: "Socrates and Theodoret",
+ year: "c. 440 to 450",
+ blurb:
+ "The boy whom the other children made their bishop, the night when soldiers surrounded his church, in his own words, the boat that he had turned round on the Nile, and his rest. As two Church historians of the next century tell it, in the public-domain English of the Nicene and Post-Nicene Fathers.",
+ topics: ["Courage", "Arianism", "Church History", "Exile"],
  },
  ],
  disciples: [
@@ -8351,10 +8363,13 @@ export const SAINTS: Saint[] = [
     feastDays: ["January 3"],
     pronoun: "his",
     shortBio:
-      "The last of the Twelve, a prophet after the return from the captivity, whose book is the burden of the word of the Lord to Israel: the priests who bring polluted bread to the altar, the messenger the Lord sends to survey the way before him, and Elias the Thesbite, sent before the great and glorious day of the Lord. The Book of Saints knows no particulars of his life; tradition makes him of Sapha, of the tribe of Zabulon.",
-    entrySource:
-      "The Book of Malachi, in Brenton's Septuagint (1851); The Book of Saints (1921), under Malachi",
-    life: [],
+      "The last of the prophets of the Old Testament, some four hundred years before Christ. His short book calls God's people back to Him, and promises the messenger who will go before the Lord. The Gospel of Mark opens with this promise.",
+    life: [
+      "Malachi is the last of the prophets of the Old Testament. He lived some four hundred years before Christ was born, when God's people had come home from Babylon. To the Fathers he is the seal of the prophets. His name means messenger, or angel, and the Church tells that he was called so for the goodness people saw in him.",
+      "His book is short, and much of it is a conversation. God speaks, and His people answer back. He tells them that He has loved them, and they ask how. He asks where the honor is that is due to a father. The priests lay blind, lame and sick animals on His altar, and He tells them to try such a gift on their own ruler. Men leave the wives of their youth. Workers are cheated of their wages, and widows and orphans are wronged.",
+      "And still He calls them: “Return to me, and I will return to you, saith the Lord Almighty.” He says that from the rising of the sun to its setting His name is great among the nations. He promises a messenger who will go before Him, and then the Lord Himself, who will come suddenly into His temple. For those who fear His name the Sun of righteousness will rise, with healing in His wings.",
+      "Four hundred years later the Gospel of Mark opens with this promise of the messenger, and the Lord says that it was written of John the Baptist. Near the end of Malachi's book stands the promise of Elijah, who will turn the hearts of fathers to their children before the great day of the Lord. The Church hears in Malachi both the coming of Christ and the Last Judgment. She keeps his day on January 3, between the birth of Christ and His baptism.",
+    ],
     works: [
       {
         slug: "the-prophecy-of-malachi",
@@ -8426,15 +8441,23 @@ export const SAINTS: Saint[] = [
     slug: "george-the-chozebite",
     iconUrl: waits("/saints/icons/george-the-chozebite.jpg"),
     name: "St. George the Chozebite",
-    epithet: "Of the seventh century",
-    reposed: "7th century",
+    epithet: "Monk of Choziba",
+    born: "6th century (Cyprus)",
+    reposed: "7th century (Choziba)",
     feastDays: ["January 8"],
     pronoun: "his",
     shortBio:
-      "St. George, called the Chozebite, who reposed in the seventh century, as the Church's calendar records. No account of his life in public-domain English has been found, so his page holds only what the calendar keeps.",
-    entrySource:
-      "The Church's calendar, January 8",
-    life: [],
+      "A boy of Cyprus who ran away to be a monk, and lived at Choziba, above a gorge between Jerusalem and the Jordan, when the Persians took the holy city in 614. He dressed in rags and lived on scraps, and his disciple Antony wrote down what he had seen and heard.",
+    life: [
+      "George was born on Cyprus in the sixth century, to devout parents of modest means. His elder brother Heraclides had already gone to the Holy Land and become a monk near the Jordan. When both parents died, an uncle took the boy in, and wanted him to marry his only daughter. George longed for his brother's life. He left everything, slipped away from the island, prayed at the holy places in Jerusalem, and went down to the Jordan to find him.",
+      "He was too young to have a beard, and by the rule of the Fathers such a boy was not kept in a laura, where each monk has his own cell. So Heraclides took him up to Choziba, the monastery of the Mother of God. There he was soon made a monk, and given to an old monk who was hard and quick to anger. One day the old man sent him for water, hid his robe while he was still in the stream, and then slapped him for being slow. At once the old man's hand withered. He fell down before the boy, asked his forgiveness, and begged him to pray. George took him by the hand, the two prayed at the tombs of the saints, and the hand was healed. From that day the old man was gentle. Everyone marveled, and George, afraid of growing proud, left in secret and went down to his brother.",
+      "The brothers lived together for many years. They cooked nothing for themselves unless a guest came, drank no wine, and lived on what was left over from others. They had a palm tree that bore no fruit, and Heraclides wanted to cut it down. George pleaded for it, and from then on it bore more than all the others. A farmer of Jericho, who was dear to them, came one day with a basket of first fruits for them to bless. Under the fruit lay the body of his only son, a small child. Heraclides was troubled. George asked him to pray with him in faith: if God did not will it, they would tell the father that they were only sinners. They prayed with tears, and the child lived. They told his father to say nothing of it to anyone.",
+      "Heraclides died at about seventy. George mourned for him and stayed on in their cell, loved by all, and was made a deacon. One day he opened his door and found a lion lying there. He nudged it with his foot and told it to make way. It growled like a friend, wagged its tail, and would not get up. So he reminded it of the psalm, that the Lord has broken the teeth of the lions, and told it to open its mouth and let him see. It opened wide, and he felt its teeth with his hand. Then the lion rose and went its way.",
+      "When the abbot died, the laura was torn by a quarrel over who should follow him. George prayed to be shown where God wanted him to go, and in a vision he was told to return to Choziba, where he had become a monk. There he lived in the cells, until the Persians came. He sewed his clothes out of rags, and asked for the scraps that were wiped from the tables, greens or beans or bones. He ground them, shaped them into balls, and dried them in the sun, and that was his food.",
+      "In 614 the Persians came against Jerusalem, and the monks fled and hid. Raiders whom Antony calls Saracens searched the gorge, and found George with many others. They killed an old monk, Stephen the Syrian, who was about a hundred, and led the rest away as captives. When they saw how poor and thin George was, and how reverent, God moved them. They gave him a basket full of bread and a jug of water, and let him go wherever he liked. He stayed by the Jordan until the army had passed with its captives, went up to the holy city, and in time came back to Choziba. From then on he lived in the monastery itself, with the brothers.",
+      "Antony had become his disciple before the war. He had wanted to leave for another desert, and George told him that a monk looks for a way to live, and not for a place. Antony stayed. On his last evening George asked for him, but Antony was busy with guests. George sent him word not to be sad, but to finish his work: he would wait. It was near midnight when Antony came. The old man embraced and blessed him, turned to the east, and died in peace. Antony wrote down what he had seen and heard, and that is how we know it.",
+      "The Orthodox Church in America remembers George as the abbot of Choziba, and has him born late in the sixth century. Antony never calls him abbot, and by his account George was past forty well before the Persians came, so he was born earlier. The Church keeps his day on January 8, and her verse for him says that he sowed with tears, and now reaps with gladness.",
+    ],
     works: [],
   },
 
@@ -8442,15 +8465,16 @@ export const SAINTS: Saint[] = [
     slug: "domnica-of-constantinople",
     iconUrl: "/saints/icons/domnica-of-constantinople.jpg",
     name: "St. Domnica of Constantinople",
-    epithet: "Of the fifth century",
+    epithet: "Nun of Constantinople",
     reposed: "About 474",
     feastDays: ["January 8"],
     pronoun: "her",
     shortBio:
-      "St. Domnica of Constantinople, who reposed about 474, as the Church's calendar records. No account of her life in public-domain English has been found, so her page holds only what the calendar keeps.",
-    entrySource:
-      "The Church's calendar, January 8",
-    life: [],
+      "She came to Constantinople from Carthage, in the days of Theodosius the Great, was baptized there by Patriarch Nectarius, and lived as a nun into old age. She healed the sick, and because of her many in the city began to think of their souls.",
+    life: [
+      "Domnica came to Constantinople from Carthage, in the days of the emperor Theodosius the Great. There Patriarch Nectarius baptized her, and she entered a monastery of women.",
+      "She lived a strict life there for many years, and God gave her great gifts. The Church tells that she healed the sick, had power over the forces of nature, and foretold what was to come. People of the great city who saw it began to care for their souls and for the life that does not end. She died in old age. The Church keeps her day on January 8.",
+    ],
     works: [],
   },
 
@@ -8458,16 +8482,29 @@ export const SAINTS: Saint[] = [
     slug: "polyeuctus-of-melitene",
     iconUrl: "/saints/icons/polyeuctus-of-melitene.jpg",
     name: "St. Polyeuctus of Melitene",
-    epithet: "Martyr · Centurion at Melitene",
-    reposed: "250 or 259 (Melitene)",
+    epithet: "Martyr · Soldier at Melitene",
+    reposed: "Between 250 and 259 (Melitene)",
     feastDays: ["January 9"],
     pronoun: "his",
     shortBio:
-      "A Roman officer at Melitene on the Euphrates, a centurion of the Legio Fulminata, who became a Christian and was beheaded for it, under Decius in 250 or under Valerian in 259; the calendar gives 259. His cult was kept at Melitene before 377, and Gregory of Tours knew him as venerated at Constantinople as the avenger of perjury. His Acts profess to be written by his friend Nearchus, who saw him die.",
-    entrySource:
-      "A Dictionary of Christian Biography IV (1887), under Polyeuctus; The Book of Saints (1921), under Polyeucte; the Church's calendar, January 9",
-    life: [],
+      "A Roman soldier at Melitene, in the Armenia of that time, and the dearest friend of Nearchus, who was a Christian. He was not yet baptized when he tore up the emperor's order and broke the idols, and he was beheaded. The Church says that he was baptized in his own blood.",
+    life: [
+      "Polyeuctus was a soldier at Melitene, in the Armenia of that time, in the 250s. His dearest friend was a fellow soldier, Nearchus. They were not brothers by birth, but they loved each other as if they were. Nearchus was a Christian. Polyeuctus lived a good life, but he was not one yet.",
+      "Then the emperor ordered everyone to sacrifice to the idols, and whoever refused was to die. Nearchus wept and would not say why. When his friend kept asking, he told him. It was not death that he feared. He feared that Polyeuctus would obey the order, and that they would be parted for ever. Then Polyeuctus told him what he had seen, and the Church tells it as a dream: Christ had come to him, taken his soiled cloak from him, and clothed him in one as bright as light.",
+      "He was not yet baptized, and he asked whether Christ would receive him. Nearchus reminded him of the thief on the cross. So Polyeuctus went and tore up the emperor's order. When twelve idols were carried past him to the temple, he threw them to the ground and broke them.",
+      "Felix, the man who had to enforce the order, was the father of his wife, Paulina. He wept, and urged Polyeuctus to obey. Paulina, the mother of his children, came running in tears, and he asked her to believe in Christ with him. He was beheaded, and his last words were for Nearchus: he said farewell, and asked his friend not to forget the joy that was theirs. He had never been baptized with water. The Church says that he was baptized in his own blood.",
+      "He was the first martyr of Melitene. When the persecutions were over, a church was built there in his name, and in it the parents of St. Euthymius the Great prayed for a child. In the East and in the West he is honored as the patron of vows and treaties. The Church keeps his day on January 9.",
+    ],
     works: [
+      ...waitsForAWord({
+        slug: "acts-of-polyeuctus",
+        title: "The Acts of St. Polyeuctus",
+        subtitle: "Read on his day, with the record of Nearchus, his friend",
+        year: "3rd and 4th centuries",
+        blurb:
+          "A sermon for his day, and the old record that was read with it: the tears of his friend Nearchus, how Christ came to him, their talk of the thief on the cross, the idols he broke, and his last words. The whole of it, in the public-domain English of F. C. Conybeare (1896), made from the Armenian, and from the Greek where the Armenian breaks off.",
+        topics: ["Martyrdom", "Love", "Persecution", "Baptism"],
+      }),
       {
         slug: "martyrdom-of-polyeuctus",
         title: "The Martyrdom of St. Polyeuctus",
@@ -8530,16 +8567,21 @@ export const SAINTS: Saint[] = [
     slug: "theodosius-the-cenobiarch",
     iconUrl: "/saints/icons/theodosius-the-cenobiarch.jpg",
     name: "St. Theodosius the Cenobiarch",
-    epithet: "Abbot · Founder of a communal monastery near Jerusalem",
+    epithet: "Abbot · Father of monks who live together",
     born: "About 423 (Marissus in Cappadocia)",
     reposed: "January 11, 529",
     feastDays: ["January 11"],
     pronoun: "his",
     shortBio:
-      "A Cappadocian, son of Proaeresius and Eulogia, born about 423, who went to Jerusalem in 451, lived in a cave nearby, and then built a great monastery near Jerusalem, from which he was called the Cenobiarch. When he denounced the teaching of Eutyches, the emperor Anastasius drove him into exile, and he was restored at the emperor's death in 518. He died on January 11, 529, aged 105.",
-    entrySource:
-      "A Dictionary of Christian Biography IV (1887), under Theodosius (22); The Book of Saints (1921), under Theodosius; Baring-Gould, The Lives of the Saints I (1897), January 11",
-    life: [],
+      "A Cappadocian with a beautiful voice, who lived for thirty years in a cave near Bethlehem, and then built a monastery where as many as seven hundred monks of many nations lived as one, with houses for strangers, for the sick and for the dying. He stood up for the Councils against an emperor, and died at a hundred and five.",
+    life: [
+      "Theodosius was born in Cappadocia in 423. His parents were devout. He had a beautiful voice, and read and sang in church. He prayed that God would show him the way, and set out for the Holy Land. On the road he visited St. Simeon the Stylite, who lived on top of a pillar. Simeon blessed him, and foretold that one day he would be a shepherd of others.",
+      "He learned to live as a monk from an elder named Longinus. Later, afraid of being praised, he withdrew to a cave. The Church tells that the wise men spent a night in it when they came to worship the newborn Christ. For thirty years he stayed there, fasting and praying, and in all that time he did not eat bread. Others came to live as he did. At first he meant to take only six or seven, but he could not bring himself to turn anyone away, and in the end the cave could hold no more.",
+      "He asked God to show him where to build. Then he put cold coals and incense into a censer and walked out into the desert, and at one place the coals caught fire by themselves. There he built a monastery. As many as seven hundred monks came to live in it, from many nations. They sang in their own tongues, Greek, Georgian and Armenian among them, and came together in the great church for Holy Communion. He was set over all the monks of Palestine who lived a common life, and that is what his name means: cenobiarch, the head of those who live together.",
+      "He built a house for strangers, houses for the sick, and one for the dying. In a year of famine a great crowd came to the gate. He told his monks to let everyone in. They were upset, for they knew how little there was. But when they went to the bakery they found it full of bread.",
+      "When the emperor Anastasius turned against the Fourth Ecumenical Council and pressed the Orthodox to follow him, he sent Theodosius a large gift of money. Theodosius gave all of it to the poor. Then the emperor sent him a statement of faith to sign, and Theodosius wrote back that he was ready to die for the faith of the Church. The emperor held back for a while, and then began again. So Theodosius, an old man of about ninety, went up to Jerusalem, stood before the people in church, and cried out: “If any one receives not the four general councils as the four gospels, let him be anathema.” The emperor punished him for it, by one account with prison, by another with banishment. But the emperor died soon after, and Theodosius came home.",
+      "He was humble to the end. When two of his monks were at odds, he threw himself at their feet, and would not get up until they had made peace. He died in 529, at a hundred and five, and was buried in the cave where he had begun. The Church keeps his day on January 11.",
+    ],
     works: [
       {
         slug: "life-of-theodosius",
@@ -8557,15 +8599,18 @@ export const SAINTS: Saint[] = [
     slug: "tatiana-of-rome",
     iconUrl: "/saints/icons/tatiana-of-rome.jpg",
     name: "St. Tatiana of Rome",
-    epithet: "Martyr · Deaconess",
-    reposed: "226 or 227 (Rome)",
+    epithet: "Martyr · Deaconess of Rome",
+    reposed: "Between 222 and 235 (Rome)",
     feastDays: ["January 12"],
     pronoun: "her",
     shortBio:
-      "A Christian woman of Rome, cast to the wild beasts in the amphitheatre in the reign of the emperor Alexander Severus, preserved from them, and in the end beheaded, in 227 by The Book of Saints' reckoning; the calendar calls her a deaconess and gives 226.",
-    entrySource:
-      "The Book of Saints (1921), under Tatiana; the Church's calendar, January 12",
-    life: [],
+      "A deaconess of Rome, the daughter of a consul who was a Christian in secret. She prayed for the men who tortured her, and eight of them believed. She was beheaded in the reign of Alexander Severus, and her father was put to death with her.",
+    life: [
+      "Tatiana came from a Roman family of high rank. Her father was consul three times, and a Christian in secret. He brought his daughter up to love God and His Church. Once grown, she chose not to marry, but to belong to Christ alone, and she was made a deaconess. She prayed and fasted, cared for the sick, and helped those in need.",
+      "Alexander Severus ruled Rome at sixteen, and the power lay with his regent Ulpian, who persecuted the Christians. Tatiana was taken to Apollo's temple and told to sacrifice. The Church tells that as she prayed the earth shook, and the idol broke to pieces. She was cruelly tortured, and through it she prayed that the Lord would open the hearts of the men who did it. Eight of them believed. They fell on their knees and asked her to forgive them, and they were put to death for Christ.",
+      "The Church tells that angels healed her wounds in prison, that a hungry lion let loose on her only licked her feet, and that fire did not harm her. At last the temple of Zeus was made her prison. When its priests came on the third day, they found the idol broken on the floor, and Tatiana praising Christ with joy. She was beheaded, and her father was put to death with her, because he had taught her to love Christ.",
+      "Her relics are kept today in the cathedral of St. Demetrius at Craiova, in Romania. The Church keeps her day on January 12.",
+    ],
     works: [],
   },
 
@@ -8573,15 +8618,19 @@ export const SAINTS: Saint[] = [
     slug: "hermylas-and-stratonicus",
     iconUrl: "/saints/icons/hermylas-and-stratonicus.jpg",
     name: "Sts. Hermylas and Stratonicus",
-    epithet: "Martyrs of Singidunum (Belgrade)",
-    reposed: "315 (the Danube at Singidunum)",
+    epithet: "Deacon and prison guard · Martyrs of Singidunum (Belgrade)",
+    reposed: "Between 311 and 324 (the Danube at Singidunum)",
     feastDays: ["January 13"],
     pronoun: "their",
     shortBio:
-      "Hermylas, a deacon of Singidunum, now Belgrade, denounced as a Christian under the emperor Licinius, and Stratonicus: his servant in The Book of Saints, and in Baring-Gould the jailer and secret disciple who confessed Christ at the sight of his friend's tortures. Both were tortured and drowned in the Danube in 315; three days later Christians recovered their bodies and buried them a little way from the city.",
-    entrySource:
-      "The Book of Saints (1921), under Hermylas and Stratonicus; Baring-Gould, The Lives of the Saints I (1897), January 13; A Dictionary of Christian Biography III (1882), under Hermylus",
-    life: [],
+      "Hermylas was a deacon at Singidunum, now Belgrade. Stratonicus was a guard at his prison, his friend, and a Christian in secret. When he wept at his friend's sufferings, he said that he was a Christian too, and the two were thrown into the Danube together.",
+    life: [
+      "Hermylas was a deacon at Singidunum, the city that is now Belgrade, early in the fourth century. The Church tells that he and his friend Stratonicus were Slavs. When the emperor Licinius persecuted the Christians, Hermylas was arrested and cruelly tortured, and he would not sacrifice to the idols. He said that he would worship only the true God.",
+      "He prayed for strength to bear it. The Church tells that a voice answered him: in three days his sufferings would end, and his reward would be great. Even the men who tortured him fell down, afraid, and led him back to prison.",
+      "One of the guards at the prison, Stratonicus, was his friend, and a Christian in secret. The next day he had to see Hermylas tortured again, and he could not help him. Tears ran down his face. Other soldiers saw it and told the emperor, who asked him whether Hermylas was his friend. He did not lie. He said that he was, and that he was a Christian too, for he feared only God, who made heaven and earth. He was beaten in his turn, and he begged Hermylas to pray to Christ for him.",
+      "The day after, Hermylas was condemned to be drowned. Licinius asked Stratonicus whether he wished to die with him. He did, he answered, for friends who share misfortune must share the good things too, and nothing could be sweeter than to suffer for Christ. Their Acts tell that they went to the river with the song of the angels at Christ's birth: Glory to God in the highest, and on earth peace, good will toward men. They were put into one net and drowned in the Danube. Christians found their bodies on the bank on the third day, and laid them together in one place near the city.",
+      "Later their heads were kept in Hagia Sophia, in Constantinople, where Anthony, a pilgrim from Russia, saw them in 1200. The Church keeps their day on January 13.",
+    ],
     works: [],
   },
 

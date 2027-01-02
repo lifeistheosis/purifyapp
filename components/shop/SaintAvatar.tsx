@@ -44,7 +44,7 @@ export function SaintAvatar({
     <span
       aria-hidden
       className={cn(
-        "relative block shrink-0 overflow-hidden rounded-full bg-night-soft ring-1 ring-inset ring-paper/[0.08]",
+        "relative block shrink-0 overflow-hidden rounded-full bg-card ring-1 ring-inset ring-line",
         className,
       )}
     >

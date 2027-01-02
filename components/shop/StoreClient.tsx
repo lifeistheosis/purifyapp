@@ -34,10 +34,10 @@ function ProductGrid({
   return (
     <section aria-label={title} className="mt-10">
       <div className="mb-5 flex items-baseline justify-between gap-3">
-        <h2 className="text-title md:text-heading text-paper">
+        <h2 className="text-title md:text-heading text-ink">
           {title}
         </h2>
-        <span className="font-sans text-caption text-paper/45">
+        <span className="font-sans text-caption text-quiet">
           {products.length} {products.length === 1 ? "icon" : "icons"}
         </span>
       </div>
@@ -93,7 +93,7 @@ export function StoreClient({ slug }: { slug: string }) {
   if (!data) {
     return (
       <div className="mx-auto max-w-[520px] px-5 py-20 text-center">
-        <h1 className="text-heading text-paper">
+        <h1 className="text-heading text-ink">
           {t("shop.storeNotFound")}
         </h1>
         <Link
@@ -145,10 +145,10 @@ export function StoreClient({ slug }: { slug: string }) {
       {/* Unmissable, because everything below it is invisible to buyers. */}
       {data.preview ? (
         <div className="ui-card mt-6 py-4">
-          <p className="font-sans text-ui font-semibold text-paper">
+          <p className="font-sans text-ui font-semibold text-ink">
             {t("shop.previewBannerTitle")}
           </p>
-          <p className="mt-1 font-serif text-body text-paper/75 leading-[1.55]">
+          <p className="mt-1 font-serif text-body text-quiet leading-[1.55]">
             {t("shop.previewBannerBody")}
           </p>
           <Link
@@ -160,16 +160,16 @@ export function StoreClient({ slug }: { slug: string }) {
         </div>
       ) : null}
       <header className="pt-12 text-center md:pt-20">
-        <h1 className="text-display-sm md:text-display tracking-[0.14em] text-paper">
+        <h1 className="text-display-sm md:text-display tracking-[0.14em] text-ink">
           {store.public_name.toUpperCase()}
         </h1>
         {store.tagline ? (
-          <p className="mt-3 font-serif text-lede italic text-paper/70">
+          <p className="mt-3 font-serif text-lede italic text-quiet">
             {store.tagline}
           </p>
         ) : null}
         {store.description ? (
-          <p className="mx-auto mt-5 max-w-[560px] font-serif text-body text-paper/70 leading-[1.65]">
+          <p className="mx-auto mt-5 max-w-[560px] font-serif text-body text-quiet leading-[1.65]">
             {store.description}
           </p>
         ) : null}
@@ -201,7 +201,7 @@ export function StoreClient({ slug }: { slug: string }) {
                 key={chip}
                 className="inline-flex items-center gap-1.5 rounded-pill bg-fill px-3 py-1.5 font-sans text-caption text-quiet"
               >
-                <span aria-hidden className="text-paper">✓</span>
+                <span aria-hidden className="text-ink">✓</span>
                 {chip}
               </li>
             ))}
@@ -247,7 +247,7 @@ export function StoreClient({ slug }: { slug: string }) {
           </section>
         ) : (
           <div className="mt-12 text-center">
-            <p className="font-serif text-body text-paper/60">
+            <p className="font-serif text-body text-quiet">
               {t("shop.nothingHereMatchesThoseFilters")}
             </p>
             <button
@@ -268,18 +268,18 @@ export function StoreClient({ slug }: { slug: string }) {
       )}
 
       <section aria-label={t("shop.howItWorks")} className="ui-card mt-14">
-        <h2 className="text-title text-paper">
+        <h2 className="text-title text-ink">
           {t("shop.how")} {store.public_name} {t("shop.works")}
         </h2>
         {store.operational_disclosure ? (
-          <p className="mt-3 font-serif text-body text-paper/70 leading-[1.65]">
+          <p className="mt-3 font-serif text-body text-quiet leading-[1.65]">
             {store.operational_disclosure}
           </p>
         ) : null}
         <div className="mt-5 grid gap-6 md:grid-cols-2">
           {store.shipping_policy_md ? (
             <div>
-              <h3 className="text-caption text-paper/60">
+              <h3 className="text-caption text-quiet">
                 {t("shop.shipping")}
               </h3>
               <div className="mt-3">
@@ -289,7 +289,7 @@ export function StoreClient({ slug }: { slug: string }) {
           ) : null}
           {store.return_policy_md ? (
             <div>
-              <h3 className="text-caption text-paper/60">
+              <h3 className="text-caption text-quiet">
                 {t("shop.returns")}
               </h3>
               <div className="mt-3">
@@ -312,8 +312,8 @@ export function StoreClient({ slug }: { slug: string }) {
         storeName={store.public_name}
       />
 
-      <footer className="mt-10 border-t border-white/8 pt-6 pb-4">
-        <p className="font-sans text-caption text-paper/60">
+      <footer className="mt-10 border-t border-line pt-6 pb-4">
+        <p className="font-sans text-caption text-quiet">
           {store.ownership_disclosure}
         </p>
       </footer>

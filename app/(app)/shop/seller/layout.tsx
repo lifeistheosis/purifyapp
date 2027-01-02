@@ -29,7 +29,7 @@ export default async function SellerLayout({
   if (ctx.state === "signed_out") {
     return (
       <GatePanel title="Seller console">
-        <p className="font-serif text-body text-paper/70 leading-[1.65]">
+        <p className="font-serif text-body text-quiet leading-[1.65]">
           Sign in with your seller account to manage orders, messages, and
           listings.
         </p>
@@ -46,7 +46,7 @@ export default async function SellerLayout({
   if (ctx.state === "not_seller") {
     return (
       <GatePanel title="Sell on Purify">
-        <p className="font-serif text-body text-paper/70 leading-[1.65]">
+        <p className="font-serif text-body text-quiet leading-[1.65]">
           This account doesn&rsquo;t have a store yet. Selling on Purify starts
           with an application: every merchant is reviewed by hand before a
           store opens.
@@ -72,7 +72,7 @@ export default async function SellerLayout({
   if (ctx.seller.status !== "active") {
     return (
       <GatePanel title="Store suspended">
-        <p className="font-serif text-body text-paper/70 leading-[1.65]">
+        <p className="font-serif text-body text-quiet leading-[1.65]">
           Your seller account is currently{" "}
           {ctx.seller.status === "suspended" ? "suspended" : "closed"}. Existing
           orders remain visible to buyers; nothing new can be listed or sold.
@@ -85,7 +85,7 @@ export default async function SellerLayout({
   return (
     <div className="mx-auto w-full max-w-[1200px] px-5 md:px-8">
       <header className="pt-8 md:pt-12">
-        <p className="font-sans text-caption font-semibold text-paper/60">
+        <p className="font-sans text-caption font-semibold text-quiet">
           Seller console
         </p>
       </header>
@@ -106,7 +106,7 @@ function GatePanel({
 }) {
   return (
     <div className="mx-auto w-full max-w-[680px] px-5 pt-10 md:px-8 md:pt-14">
-      <h1 className="text-heading text-paper">{title}</h1>
+      <h1 className="text-heading text-ink">{title}</h1>
       <div className="mt-4">{children}</div>
     </div>
   );

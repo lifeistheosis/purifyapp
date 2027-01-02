@@ -155,14 +155,14 @@ export function ExitIntent() {
         <div className="mb-3 flex cursor-grab touch-none select-none justify-center py-2 active:cursor-grabbing" {...grab}>
           <span aria-hidden className="ui-handle" />
         </div>
-        <h2 id="exit-intent-title" className="text-balance text-title-sm leading-tight text-paper">
+        <h2 id="exit-intent-title" className="text-balance text-title-sm leading-tight text-ink">
           {t("shop.exitTitle")}
         </h2>
-        <p className="mx-auto mt-3 max-w-[34ch] text-pretty font-sans text-ui leading-[1.55] text-paper/70">
+        <p className="mx-auto mt-3 max-w-[34ch] text-pretty font-sans text-ui leading-[1.55] text-quiet">
           {state === "joined" ? t("shop.exitJoined") : who.signedIn ? t("shop.exitBody") : t("shop.exitSignupBody")}
         </p>
         {state === "error" ? (
-          <p role="alert" className="mt-3 font-sans text-caption text-crimson-soft">
+          <p role="alert" className="mt-3 font-sans text-caption text-red">
             {t("shop.exitError")}
           </p>
         ) : null}

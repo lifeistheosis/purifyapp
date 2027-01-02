@@ -1,0 +1,45 @@
+{
+  "slug": "gregory-of-nyssa",
+  "minutes": 1,
+  "cards": [
+    {
+      "title": "St. Gregory of Nyssa",
+      "day": "January 10",
+      "text": "His sister is dying, and he talks to her about his own troubles. He tells it of himself, in the book that he wrote about her."
+    },
+    {
+      "scene": "forest",
+      "text": "Gregory is a bishop in Cappadocia, in what is now Turkey. Some months ago he lost his brother, St. Basil the Great. Now he travels to his eldest sister, Macrina. He has not seen her for about eight years."
+    },
+    {
+      "text": "They were hard years. Men who denied that Christ is truly God accused him falsely, took his church from him, and drove him from place to place."
+    },
+    {
+      "text": "Macrina leads a house of nuns. She lies on a board on the floor, burning with fever. She thanks God for bringing him, hides her pain, and tries to be cheerful."
+    },
+    {
+      "text": "He tells her his troubles: how the emperor banished him, and how the churches call him from one struggle to the next. Then she asks him something."
+    },
+    {
+      "text": "The next evening a lamp is brought in. She wants to sing the evening hymn, but her voice is gone. Her lips move, and she makes the sign of the Cross. He writes that she “closed her life and her prayer together.”",
+      "cite": { "kind": "work", "saint": "macrina-the-younger", "work": "life-of-macrina", "section": 21, "paragraph": 3 }
+    },
+    {
+      "scene": "constantinople",
+      "text": "In 381 the bishops meet at Constantinople. Gregory is one of those who lead, and there the Creed is completed. Later he is called the Father of Fathers.",
+      "gloss": "Creed: the Church’s words for what she believes"
+    },
+    {
+      "title": "Take this with you today",
+      "text": "This is what Macrina asked him: “Churches summon you as an ally and director, and do you not see the grace of God in it all?”",
+      "gloss": "An ally and director: one who helps and guides",
+      "cite": { "kind": "work", "saint": "macrina-the-younger", "work": "life-of-macrina", "section": 19, "paragraph": 4 },
+      "by": "St. Macrina, to St. Gregory of Nyssa"
+    }
+  ],
+  "doors": {
+    "orthodox": { "label": "Read what she said to him", "href": "/saints/macrina-the-younger/life-of-macrina#p-19-3" },
+    "learning": { "label": "Read his life, 2 min", "href": "/saints/gregory-of-nyssa" },
+    "new": { "label": "Read the Creed", "href": "/prayers/creed" }
+  }
+}

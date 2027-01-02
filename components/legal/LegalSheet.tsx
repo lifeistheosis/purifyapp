@@ -130,8 +130,8 @@ export function LegalSheet({ doc, open, onClose }: { doc: LegalDoc; open: boolea
     <Sheet open={open} onClose={onClose} title={title} desktop fill layer="over-all" panelClassName="md:max-w-[720px]" bodyClassName="px-5 pb-10 pt-2">
       {text && text.doc === shown && "failed" in text ? (
         // Only on the website, offline before the text was ever fetched: the page itself, in a tab of its own.
-        <p className="pt-4 font-sans text-ui text-paper/75">
-          <a href={LEGAL_HREF[shown]} target="_blank" rel="noreferrer" className="text-paper underline underline-offset-2">
+        <p className="pt-4 font-sans text-ui text-quiet">
+          <a href={LEGAL_HREF[shown]} target="_blank" rel="noreferrer" className="text-ink underline underline-offset-2">
             {title}
           </a>
         </p>
@@ -145,7 +145,7 @@ export function LegalSheet({ doc, open, onClose }: { doc: LegalDoc; open: boolea
           // Privacy Policy their English or German, the shop's the reader's.
         >
           {lang === "en" && locale !== "en" ? <TranslationDisclaimer /> : null}
-          {Body ? <Body lang={lang ?? "en"} /> : <p className="pt-4 font-sans text-ui text-paper/55">{t("common.loading")}</p>}
+          {Body ? <Body lang={lang ?? "en"} /> : <p className="pt-4 font-sans text-ui text-quiet">{t("common.loading")}</p>}
         </div>
       )}
     </Sheet>

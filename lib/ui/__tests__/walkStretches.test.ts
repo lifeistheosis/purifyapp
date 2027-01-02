@@ -230,15 +230,15 @@ describe("the transition walk", () => {
     expect(outside).toEqual([]);
     // The stretches are there to be outside of: the walking phone's, a phone of its own for a slow page and for
     // motion reduced, and the locked door's.
-    expect(body.match(/await walkOn\(/g)).toHaveLength(22);
+    expect(body.match(/await walkOn\(/g)).toHaveLength(21);
     expect(body.match(/await stretch\(/g)).toHaveLength(3);
     expect(body.match(/await lockedOn\(/g)).toHaveLength(2);
   });
 
   it("begins a stretch from its own page when the one before did not leave the reader there", () => {
     expect(body).toContain('await through(page, "/prayers/", "/prayers/hours/");');
-    // Prayers' four after the first two: its rule's link, each half of the rule's tile, a picture tile, the tab.
-    expect(body.match(/await at\(page, "\/prayers\/"\);/g)).toHaveLength(4);
+    // Prayers' three after the first two: its rule's link, the icon in its middle, the tab.
+    expect(body.match(/await at\(page, "\/prayers\/"\);/g)).toHaveLength(3);
     expect(body.match(/await at\(page, "\/florilegium\/", 1200\);/g)).toHaveLength(2);
     // And leaves nothing held on the phone for the next: a picture kept from coming is let through again.
     expect(body).toMatch(/\} finally \{\s*if \(signal === "with no signal"\) await page\.unroute\("https:\/\/purifyapp\.net\/covers\/saints\/\*\*", none\)\.catch\(\(\) => \{\}\);/);

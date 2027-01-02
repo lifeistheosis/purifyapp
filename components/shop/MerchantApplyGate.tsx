@@ -37,13 +37,13 @@ export function MerchantApplyGate() {
 
   if (state === "loading") {
     return (
-      <p className="mt-5 font-sans text-caption text-paper/45">{t("common.loading")}</p>
+      <p className="mt-5 font-sans text-caption text-quiet">{t("common.loading")}</p>
     );
   }
   if (state === "unresolved") {
     return (
       <div className="ui-card mt-5">
-        <p className="font-serif text-body text-paper/70 leading-[1.65]">
+        <p className="font-serif text-body text-quiet leading-[1.65]">
           {t("ui.weCouldnTConfirmYour")}
         </p>
         <button
@@ -68,7 +68,7 @@ export function MerchantApplyGate() {
   }
   return (
     <div className="ui-card mt-5">
-      <p className="font-serif text-body text-paper/70 leading-[1.65]">
+      <p className="font-serif text-body text-quiet leading-[1.65]">
         {t("shop.applicationsAreTiedToA")}
       </p>
       <Link

@@ -2497,9 +2497,10 @@ await section(26, async () => {
 // The owner's pick A of r3-20, "Straight into the book" (his note 65: "just
 // go straight into the book when you click the Bible"): the Bible tab opens
 // the chapter the reader left, at the verse, and John 1 with nothing read;
-// the chapter's title and the name on its pill open one books sheet (the
-// search, both Testaments as one list, the book being read open at its
-// chapters, today's readings, the plans and the journal at its foot); and
+// the chapter's title and the name on its pill open one picker (since 2.1
+// components/bible/picker/, his note 4: the picked book on top with its icon,
+// both Testaments as one list, the picked book's chapters beside it, one
+// field for a book or a verse, today's readings at its foot); and
 // /bible stays the whole list, its picture, the day's readings and every
 // book, the two Testaments side by side, with no switch between them. And his note 68: the verse a reader stopped at is
 // kept, leaving by any tap writes nothing, and a landing keeps its verse.
@@ -2599,57 +2600,82 @@ await section(27, async () => {
     must(opened?.book === "john" && opened?.chapter === 1 && opened?.verse === 1, `the place is John 1 from its top (${JSON.stringify(opened)})`);
     await page.screenshot({ path: path.join(SHOTS, "bible-tab-first.png") });
 
-    // The books from the title: the sheet opens on John, John 1 lit.
+    // The picker from the title (note 4): John on top with its icon, every book beside its chapters, John 1 lit.
+    const PICKER = "[data-books-sheet] [data-open-book]";
+    const picker = () =>
+      page.evaluate(() => {
+        const d = document.querySelector("[data-books-sheet]")?.closest("[role=dialog]");
+        if (!d) return null;
+        const list = d.querySelector("[data-books-sheet]");
+        const chapters = d.querySelector("[data-book-chapters]");
+        const seen = (el, box) => {
+          const r = el?.getBoundingClientRect();
+          const b = box?.getBoundingClientRect();
+          return !!r && !!b && r.top >= b.top - 1 && r.bottom <= b.bottom + 1;
+        };
+        const open = list.querySelector("[data-open-book]");
+        const lit = chapters?.querySelector("[aria-current='page']");
+        return {
+          title: d.getAttribute("aria-label"),
+          name: d.querySelector("h2")?.textContent.trim() ?? "",
+          icon: [...d.querySelectorAll(".bp-icon img")].every((i) => i.complete && i.naturalWidth > 0),
+          field: !!d.querySelector("[data-search-field] input"),
+          version: !!d.querySelector("[data-books-version]"),
+          headings: [...list.querySelectorAll("h3")].map((h) => h.textContent.trim()),
+          switch: d.querySelectorAll("[role=tablist], [role=tab]").length,
+          books: list.querySelectorAll("[data-book]").length,
+          open: open?.getAttribute("data-book") ?? null,
+          openSeen: seen(open, list),
+          chapters: chapters?.getAttribute("data-book-chapters") ?? null,
+          count: chapters?.querySelectorAll("ol button").length ?? 0,
+          lit: lit?.textContent?.trim() ?? null,
+          litSeen: seen(lit, chapters),
+          beside: !!chapters && chapters.getBoundingClientRect().left >= list.getBoundingClientRect().right - 1,
+          doors: [...d.querySelectorAll("[data-books-doors] a")].map((a) => ({ href: a.getAttribute("href"), text: a.textContent.trim() })),
+        };
+      });
     await tap(page.locator("[data-title-books]"));
-    await page.waitForFunction(() => document.querySelector("[data-books-sheet]"), null, { timeout: 10000 }).catch(() => {});
+    await page.waitForFunction((s) => document.querySelector(s), PICKER, { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(700);
-    const sheet = await page.evaluate(() => {
-      const d = document.querySelector("[data-books-sheet]")?.closest("[role=dialog]");
-      if (!d) return null;
-      const open = d.querySelector("[data-open-book]");
-      const lit = d.querySelector("[aria-current='page']");
-      const body = d.querySelector("[data-books-sheet]").parentElement.getBoundingClientRect();
-      const grid = open?.nextElementSibling?.getBoundingClientRect();
-      return {
-        title: d.getAttribute("aria-label"),
-        search: !!d.querySelector("[data-bible-search-open]"),
-        headings: [...d.querySelectorAll("[data-books-sheet] h2")].map((h) => h.textContent.trim()),
-        switch: d.querySelectorAll("[role=tablist], [role=tab]").length,
-        books: d.querySelectorAll("[data-book]").length,
-        open: open?.getAttribute("data-book") ?? null,
-        lit: lit?.textContent?.trim() ?? null,
-        litGlow: lit ? getComputedStyle(lit).boxShadow : "",
-        gridShown: !!grid && grid.top >= body.top - 1 && grid.bottom <= body.bottom + 1,
-        doors: [...d.querySelectorAll("[data-books-doors] a")].map((a) => ({ href: a.getAttribute("href"), text: a.textContent.trim() })),
-        gold: d.querySelectorAll("[class*='gold']").length,
-      };
-    });
-    must(!!sheet && sheet.title === `${en["bible.books.john"]} 1` && sheet.search, `the title opens the books sheet, named for the chapter, with the Bible's search (${sheet?.title})`);
-    must(!!sheet && sheet.headings.join(" | ") === `${en["bible.theOldTestament"]} | ${en["bible.theNewTestament"]}` && sheet.switch === 0 && sheet.books === 78, `both Testaments as one list, all 78 books, and no switch (${sheet?.headings.join(" | ")}; ${sheet?.books} books; ${sheet?.switch} tabs)`);
-    must(!!sheet && sheet.open === "john" && sheet.lit === "1" && sheet.gridShown, `opened at John, its chapters whole on the screen, the one being read lit (${sheet?.open}, ${sheet?.lit})`);
-    must(!!sheet && /rgba?\(255, 255, 255/.test(sheet.litGlow) && sheet.gold === 0, `lit white with its soft glow, and nothing gold (${sheet?.litGlow})`);
-    must(
-      !!sheet && sheet.doors.length === 3 && /^\/bible\/[a-z0-9-]+\/\d+\/?#v\d+$/.test(sheet.doors[0].href) && sheet.doors[0].text === en["readingsFlow.startLabel"] && bare(sheet.doors[1].href) === "/plans" && sheet.doors[1].text === en["plans.title"] && bare(sheet.doors[2].href) === "/journal" && sheet.doors[2].text === en["journal.title"],
-      `at its foot today's readings, the plans and the journal (${sheet?.doors.map((d) => `${d.text} ${d.href}`).join(", ")})`,
-    );
+    const sheet = await picker();
+    must(!!sheet && sheet.title === `${en["bible.books.john"]} 1` && sheet.name === en["bible.books.john"] && sheet.icon && sheet.field && sheet.version, `the title opens the picker on John, its icon there, with one field and the version (${sheet?.title}; ${sheet?.name})`);
+    must(!!sheet && sheet.headings.join(" | ") === `${en["bible.oldTestamentShort"]} | ${en["bible.newTestamentShort"]}` && sheet.switch === 0 && sheet.books === 78, `both Testaments as one list, all 78 books, and no switch (${sheet?.headings.join(" | ")}; ${sheet?.books} books; ${sheet?.switch} tabs)`);
+    must(!!sheet && sheet.open === "john" && sheet.openSeen && sheet.chapters === "john" && sheet.count === 21 && sheet.beside && sheet.lit === "1" && sheet.litSeen, `John picked in the list and its 21 chapters beside it, the one being read lit (${sheet?.open}, ${sheet?.count}, ${sheet?.lit})`);
+    must(!!sheet && sheet.doors.length === 1 && /^\/bible\/[a-z0-9-]+\/\d+\/?#v\d+$/.test(sheet.doors[0].href) && sheet.doors[0].text.startsWith(en["readingsFlow.startLabel"]), `at its foot today's readings alone (${sheet?.doors.map((d) => `${d.text} ${d.href}`).join(", ")})`);
     await page.screenshot({ path: path.join(SHOTS, "bible-books-sheet.png") });
 
-    // Another book opens its grid in its place, and a chapter goes there.
+    // Another book lays its chapters beside the list, and a chapter goes there.
     await tap(page.locator("[data-books-sheet] [data-book='romans']"));
     await page.waitForTimeout(500);
-    await tap(page.locator("[data-books-sheet] [data-open-book] + ul li").nth(7));
+    const romans = await picker();
+    must(romans?.name === en["bible.books.romans"] && romans.chapters === "romans" && romans.count === 16 && romans.lit === null, `a tap on Romans names it on top and lays its 16 chapters beside the list, none lit (${romans?.name}, ${romans?.count}, ${romans?.lit})`);
+    await tap(page.locator(`[data-book-chapters='romans'] button[aria-label="${en["bible.chapterN"].replace("{n}", "8")}"]`));
     await page.waitForFunction(() => location.pathname.startsWith("/bible/romans/8"), null, { timeout: 15000 }).catch(() => {});
-    must((await where(page)).path.startsWith("/bible/romans/8"), `Romans opens at its chapters, and 8 goes to Romans 8 (${(await where(page)).path})`);
+    must((await where(page)).path.startsWith("/bible/romans/8"), `and 8 goes to Romans 8 (${(await where(page)).path})`);
 
     // And from the pill's name, the same sheet, now on Romans 8.
     await versesDrawn(page);
     await page.waitForTimeout(900);
     const pillName = en["bible.pickChapterCurrentAria"].replace("{book}", en["bible.books.romans"]).replace("{chapter}", "8");
     await tap(page.locator(`[data-reader-pill] button[aria-label="${pillName}"]`));
-    await page.waitForFunction(() => document.querySelector("[data-books-sheet] [data-open-book]"), null, { timeout: 10000 }).catch(() => {});
+    await page.waitForFunction((s) => document.querySelector(s), PICKER, { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(600);
-    const fromPill = await page.evaluate(() => ({ open: document.querySelector("[data-books-sheet] [data-open-book]")?.getAttribute("data-book") ?? null, lit: document.querySelector("[data-books-sheet] [aria-current='page']")?.textContent?.trim() ?? null }));
-    must(fromPill.open === "romans" && fromPill.lit === "8", `the pill's name opens the same sheet, on Romans 8 (${fromPill.open} ${fromPill.lit})`);
+    const fromPill = await picker();
+    must(fromPill?.open === "romans" && fromPill.lit === "8", `the pill's name opens the same picker, on Romans 8 (${fromPill?.open} ${fromPill?.lit})`);
+    // The field: where the reader was first, then the verse that is typed, and a tap lands on it.
+    await tap(page.locator("[role=dialog] [data-search-field] input"));
+    await page.waitForTimeout(500);
+    const was = await page.evaluate(() => [...document.querySelectorAll("[data-book-found] li")].map((li) => li.textContent.replace(/\s+/g, " ").trim()));
+    must(was.length > 0 && was[0].startsWith(`${en["bible.books.john"]} 1`), `the field, before a word, shows where the reader was (${was.join(" | ")})`);
+    await page.keyboard.type("jn 3 16");
+    await page.waitForTimeout(300);
+    const hit = page.locator("[data-book-hit]").first();
+    must((await hit.textContent().catch(() => "")).includes(`${en["bible.books.john"]} 3:16`), `"jn 3 16" finds John 3:16 (${squeeze(await hit.textContent().catch(() => ""))})`);
+    await tap(hit);
+    await page.waitForFunction(() => location.pathname.startsWith("/bible/john/3") && document.getElementById("v16"), null, { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(1200);
+    const landed = await atLine(page, 16);
+    must((await where(page)).path.startsWith("/bible/john/3") && landed.off !== null && Math.abs(landed.off) < 420, `and a tap lands on it (${(await where(page)).path}, the verse ${landed.off}px from the line)`);
     await page.keyboard.press("Escape");
     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
@@ -3085,13 +3111,12 @@ await section(46, async () => {
   /**
    * The bar over a page's picture as it stands now: whether the picture's
    * foot has gone up past the bar's, whether the page marked the bar solid
-   * (components/mobile/barOverPicture.ts), and the bar's ground. One observer
-   * turns the bar for You's Ladder and Prayers' Pantocrator both.
+   * (components/mobile/barOverPicture.ts), and the bar's ground.
    */
   const barNow = (page) =>
     page.evaluate(() => {
       const bar = document.querySelector("[data-route-content] [data-tab-topbar]") ?? document.querySelector("[data-tab-topbar]");
-      const picture = document.querySelector("[data-you-hero] .you-hero-picture, .prayers-hero-picture");
+      const picture = document.querySelector("[data-you-hero] .you-hero-picture");
       const ground = bar ? getComputedStyle(bar).backgroundColor : "";
       return {
         y: Math.round(scrollY),
@@ -3099,9 +3124,9 @@ await section(46, async () => {
         room: Math.max(0, Math.round(document.scrollingElement.scrollHeight - innerHeight)),
         passed: !!bar && !!picture && picture.getBoundingClientRect().bottom <= bar.getBoundingClientRect().bottom + 0.5,
         // Since 1.9 the bar is solid again as soon as the words standing on the picture reach it
-        // (the reader's name on You, the verse on Prayers), so two names never cross.
+        // (the reader's name), so two names never cross.
         reached: (() => {
-          const words = document.querySelector("[data-you-words], [data-prayers-words]");
+          const words = document.querySelector("[data-you-words]");
           return !!bar && !!words && words.getBoundingClientRect().top < bar.getBoundingClientRect().bottom;
         })(),
         solid: document.documentElement.hasAttribute("data-bar-solid"),
@@ -3236,25 +3261,6 @@ await section(46, async () => {
     must(shelf.tiles[0]?.text.startsWith("1") && shelf.all.startsWith(en["common.seeAll"]) && shelf.all.endsWith("2"), `each with its count, and See all with the total ("${shelf.tiles[0]?.text}"; "${shelf.all}")`);
     must(shelf.broken === 0, `no cover is a broken picture with no signal (${shelf.broken})`);
     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
-    await ctx.close();
-  }
-
-  {
-    // Prayers' Pantocrator, which the same observer serves: clear over the
-    // picture at the top, solid once it has gone up under the bar, and clear
-    // again back at the top.
-    const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
-    await go(page, "/prayers/");
-    await page.waitForFunction(() => !!document.querySelector(".prayers-hero-picture"), null, { timeout: 20000 }).catch(() => {});
-    await page.waitForTimeout(1200);
-    const at = await barNow(page);
-    const on = await scrollOn(page);
-    const back = await scrollOn(page, 0);
-    must(
-      at.clear && !at.solid && on.passed && on.solid && !on.clear && back.clear && !back.solid,
-      `Prayers' bar too: clear over its picture, solid once it has gone, clear again at the top (${at.ground}, then ${on.ground} at ${on.y}, then ${back.ground})`,
-    );
-    must(errors.length === 0, `Prayers: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
 
@@ -4146,38 +4152,31 @@ await section(34, async () => {
   const home = await page.evaluate(() => {
     const root = document.querySelector("[data-route-content]");
     const featured = root?.querySelector("section[aria-labelledby=chants-featured]");
-    const all = root?.querySelector("section[aria-labelledby=chants-all]");
     return {
       text: root?.innerText ?? "",
       featured: featured
         ? {
             title: (featured.querySelector("h2")?.textContent ?? "").trim(),
             cover: featured.querySelector("[data-cover]")?.getAttribute("data-cover") ?? null,
-            buttons: [...featured.querySelectorAll("button")].map((b) => (b.textContent ?? "").trim()),
+            plays: featured.querySelectorAll("button").length,
           }
         : null,
-      rows: [...(root?.querySelectorAll("section[aria-labelledby^=chants-row-]") ?? [])].map((s) => ({
-        heading: (s.querySelector("[role=heading]")?.textContent ?? "").trim(),
-        chants: s.querySelectorAll("a[href*='/chants/']").length,
-      })),
-      all: all ? all.querySelectorAll("li a[href*='/chants/']").length : 0,
+      // Each icon on the wall under it, by the chant it opens (2.2, N15; components/chants/ChantsHome.tsx).
+      wall: [...(root?.querySelectorAll(".chants-wall a[href*='/chants/']") ?? [])].map((a) => new URL(a.href).pathname.split("/")[2]),
+      pills: root?.querySelectorAll(".ui-chip, .ui-choice").length ?? 0,
       covers: [...(root?.querySelectorAll("[data-cover]") ?? [])].map((c) =>
         c.getAttribute("data-cover") === "img" ? Boolean(c.querySelector("img")) : Boolean(c.querySelector("svg line")),
       ),
     };
   });
-  const anthemTitle = en["chants.item.prayerRopeAnthem.title"];
   must(
     Boolean(home.featured) && (home.featured.cover === "img" || home.featured.title === en["chants.item.paschalCanon.title"]),
     `the Chants home opens on a chant with a cover, or on the Paschal Canon in its season (${home.featured ? `${home.featured.title}, ${home.featured.cover}` : "nothing at the top"})`,
   );
-  if (home.featured?.title === anthemTitle) must(["English", "Français", "العربية"].every((l) => home.featured.buttons.includes(l)), "with the Anthem's three versions to choose between");
+  must(home.featured?.plays === 1 && home.pills === 0, `with one Play, and no pill on the page (${home.featured?.plays ?? 0} buttons, ${home.pills} pills)`);
   must(home.text.includes(en["chants.needsConnection"]), "and with no signal it says they play with a connection");
-  must(home.rows.length > 0 && home.rows.every((r) => r.chants > 0), `every row drawn holds a chant, none empty (${home.rows.map((r) => `${r.heading} ${r.chants}`).join(", ") || "no rows"})`);
-  // 2.1 (the shelves, his yes of 2026-12-12): the All chants list left; each chant stands once, the one at
-  // the top on no shelf (components/chants/ChantsHome.tsx).
-  const placed = home.rows.reduce((n, r) => n + r.chants, 0) + (home.featured ? 1 : 0);
-  must(home.all === 0 && placed === library.length, `every chant stands once, the one at the top and the shelves (${placed} of ${library.length}${home.all ? `; and an All chants list of ${home.all}` : ""})`);
+  const placed = new Set(home.wall).size + (home.featured ? 1 : 0);
+  must(home.wall.length > 0 && new Set(home.wall).size === home.wall.length && placed === library.length, `every chant stands once, the one at the top and the icons under it (${placed} of ${library.length})`);
   must(home.covers.length > 0 && home.covers.every(Boolean), `no cover is an empty box: each is an icon or the plate's cross (${home.covers.filter(Boolean).length} of ${home.covers.length})`);
   await page.screenshot({ path: path.join(SHOTS, "chants-home-phone.png"), fullPage: true });
 
@@ -7986,476 +7985,205 @@ await section(47, async () => {
     await ctx.close();
   }
 });
-// ---- 48. Prayers: Practices and the prayer book (1.8, note 72; 2.0, each thing once).
-// The owner's pick of r3-26 for this part of the Prayers tab, a mix
-// (2026-10-31): "A, the icon tiles. C, one prayer book." (Homebase/boards/
-// purify-master/variants/r3-26-prayers-practices). Cut in 2.0 at his word of
-// 2026-12-05, "yes to all" (docs/plans/v2.0/prayers-phone/, each thing once):
-// Practices are three tiles in their icons, two across, the Hours two rows
-// tall and wearing the icon of the Hour the clock is in, lit and named, in a
-// cut of their own that stays sharp (lib/prayers/iconCrops.ts, tallTileCrop);
-// Today's tile and Your rule's are gone (the rule stands at the head). Three
-// across on a tablet in the apps. Under them one prayer book: chapters I to IV
-// opening one at a time onto a page of prayers run by dotted leaders to their
-// length, a shut chapter naming what is in it, and none of the Hours, the
-// Akathists or the Jesus Prayer, which stand above it. One search on the
-// screen, the bar's magnifier, turned to Prayers. Drawn at 9:41 in the
-// morning, as the sheet was, so the Hour is the Third; then at noon, in the
-// afternoon and at night. Measured at 360 and 390, on the five everyday
-// palettes, with motion on and off, and on a tablet.
-// lib/prayers/__tests__/prayersHome.test.ts holds the source.
+// ---- 48. Prayers: the day's three, the four ways and the prayer book (2.1, N25).
+// His words with Android 122 in his hand, "prayer section for redesigns and revamp in design" and "i want a full
+// redesign". What he saw there: words across Christ's face, the Evening prayers twice, four kinds of card and a
+// description cut off. So on the page a phone holds: no word stands on an icon, each prayer is offered once, every name
+// is whole, and the hour's prayer has its name and its one Begin on the first screen. Then what a finger does: a wing
+// tapped, or the icons drawn across, turns the three and moves nothing else; the icon in the middle opens its prayer and
+// lands in that page's head; Back finds the three as they were left. At three hours, at 360 and 390, with motion off, and
+// on a tablet. The source is held by lib/prayers/__tests__/{prayersHome,trip,book}.test.ts.
 await section(48, async () => {
-  console.log("\n48. Prayers: Ways to pray and the prayer book");
+  console.log("\n48. Prayers: the day's three, the four ways and the prayer book");
   const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
-  const min = (n) => en["prayers.approxMin.other"].replace("{count}", String(n));
-  const NINE_FORTY_ONE = new Date("2026-10-31T09:41:00");
-  // Ways to pray from 2.1 (round 12, 5, his yes of 2026-12-20): the Hours, the Jesus Prayer on its rope, the
-  // chants, the Akathists and Learn to pray. The akathists' tile opens the one akathist itself while there is one
-  // (lib/prayers/akathists.ts, AKATHISTS_HREF). The chants' tile wears the first chant's cover, which the website
-  // serves and the walk refuses: null here, its tile on its own plate.
-  const TILES = ["/prayers/hours", "/prayers/prayer-rope", "/chants", "/prayers/akathists/theotokos", "/prayers/learning"];
-  const ICONS = ["/icons/prayer/pentecost.jpg", "/art/rope/black-wool/arc/lit-tile.webp", null, "/icons/prayer/theotokos-of-vladimir.jpg", "/icons/prayer/three-hierarchs.v2.jpg"];
-  /** What stands above the book, and so is never in it (2.0, each thing once). */
-  const ABOVE = ["/prayers/hours", "/prayers/akathists/theotokos", "/prayers/jesus-prayer"];
-  const opened = async (page) => {
+  const HOURS = { morning: "2026-10-31T09:41:00", midday: "2026-10-31T12:30:00", evening: "2026-10-31T19:30:00" };
+  const ICON = { morning: "anastasis", midday: "crucifixion", evening: "christ-pantocrator" };
+  /** The same icon of Christ, cut wide for the head of a page (lib/prayers/serviceArt.ts). */
+  const WIDE = { evening: "/sections/prayers.v4.jpg" };
+  const ORDER = Object.keys(HOURS);
+  const WAYS = ["/prayers/learning", "/prayers/prayer-rope", "/chants", "/prayers/hours"];
+  /** The two beside the one in the middle: the one before it in the day, then the one after. */
+  const beside = (id) => [ORDER[(ORDER.indexOf(id) + 2) % 3], ORDER[(ORDER.indexOf(id) + 1) % 3]];
+
+  const opened = async (page, when) => {
+    await page.clock.setFixedTime(new Date(HOURS[when]));
     await go(page, "/prayers/");
-    // The Hours wear the Hour's icon once the page has read the clock.
-    await page.waitForFunction(() => !!document.querySelector('[data-ways-to-pray] a[href*="/prayers/hours"] img') && !!document.querySelector("[data-prayer-book] [data-chapter]"), null, { timeout: 20000 }).catch(() => {});
+    await page.waitForFunction((part) => document.querySelector("[data-trip]")?.getAttribute("data-now") === part, when, { timeout: 20000 }).catch(() => {});
     await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(1200);
+    await page.waitForTimeout(900);
   };
-  /** Brings the tiles into view and waits for their pictures, which are asked for as they near the screen. */
-  const tilesInView = async (page) => {
-    await page.evaluate(() => document.querySelector("[data-ways-to-pray]")?.scrollIntoView({ block: "start" }));
-    await page.evaluate(() => window.scrollBy(0, -70));
-    await page.waitForFunction(() => [...document.querySelectorAll("[data-ways-to-pray] a img")].filter((i) => i.hasAttribute("data-arrived") && i.getClientRects().length > 0).length >= 4, null, { timeout: 10000 }).catch(() => {});
-    await page.waitForTimeout(500);
-  };
-  const tiles = (page) =>
-    page.evaluate(() =>
-      // What the phone shows: the computer's own copy of the page (2.0, d12e7d75) stands hidden beside it.
-      [...document.querySelectorAll("[data-ways-to-pray] a")].filter((a) => a.getClientRects().length > 0).map((a) => {
-        const r = a.getBoundingClientRect();
-        const img = a.querySelector("img");
-        // How far past its own pixels the picture is drawn on a phone of three
-        // pixels to the point: it covers the tile, then is drawn closer.
-        let past3x = null;
-        if (img?.naturalWidth) {
-          const zoom = new DOMMatrixReadOnly(getComputedStyle(img).transform === "none" ? undefined : getComputedStyle(img).transform).a;
-          past3x = (Math.max(img.offsetWidth, (img.offsetHeight * img.naturalWidth) / img.naturalHeight) * zoom * 3) / img.naturalWidth;
-        }
-        return {
-          href: a.getAttribute("href"),
-          lit: a.hasAttribute("data-lit"),
-          name: a.querySelector("h3")?.textContent?.trim() ?? null,
-          line: a.querySelector("p")?.textContent?.trim() ?? null,
-          left: Math.round(r.left),
-          top: Math.round(r.top),
-          width: Math.round(r.width),
-          height: Math.round(r.height),
-          src: img?.getAttribute("src") ?? null,
-          arrived: !!img?.hasAttribute("data-arrived") && img.naturalWidth > 0,
-          past3x,
-          shadow: getComputedStyle(a).boxShadow,
-        };
-      }),
-    );
-  /** The chapters as they stand: which is open, what a shut one names, its page's height. */
-  const chapters = (page) =>
-    page.evaluate(() =>
-      // The book a reader sees: the page has a second for a computer, hidden on a phone (d12e7d75, 2026-11-29).
-      [...([...document.querySelectorAll("[data-prayer-book]")].find((b) => b.getClientRects().length > 0)?.querySelectorAll("[data-chapter]") ?? [])].map((s) => {
-        const b = s.querySelector("button[data-chapter-at]");
-        const leaf = document.getElementById(b?.getAttribute("aria-controls") ?? "");
-        return {
-          id: s.getAttribute("data-chapter"),
-          open: b?.getAttribute("aria-expanded") === "true",
-          says: (b?.innerText ?? "").replace(/\s+/g, " ").trim(),
-          top: Math.round(b?.getBoundingClientRect().top ?? -1),
-          height: Math.round(leaf?.getBoundingClientRect().height ?? -1),
-          inert: !!leaf?.hasAttribute("inert"),
-          rows: leaf ? [...leaf.querySelectorAll("a")].map((a) => ({ href: a.getAttribute("href"), text: a.innerText.replace(/\s+/g, " ").trim(), lit: a.hasAttribute("data-lit"), ornament: !!a.querySelector(".book-leader"), end: (() => {
-            // How far the length stands from the chevron: at the row's end, nothing between them but the gap.
-            const l = a.querySelector("[data-book-length]")?.getBoundingClientRect();
-            const v = a.querySelector("svg")?.getBoundingClientRect();
-            return l && v ? Math.round(Math.max(v.left - l.right, l.left - v.right)) : null;
-          })(), plate: a.querySelector("img")?.getAttribute("src") ?? null })) : [],
-          planned: leaf?.querySelector("p")?.innerText?.replace(/\s+/g, " ").trim() ?? null,
-        };
-      }),
-    );
-
-  for (const size of [{ width: 360, height: 740 }, { width: 390, height: 844 }]) {
-    const w = `${size.width}px`;
-    const { ctx, page, errors } = await open({ ...size, phone: true });
-    await page.clock.setFixedTime(NINE_FORTY_ONE);
-    await opened(page);
-    await tilesInView(page);
-
-    // Practices: three tiles in their icons, two across, the Hours two rows
-    // tall and lit. Across the page's own column, as the book under them and every section are:
-    // the app's root is 17px, so its gutters (px-5) are 21.25px and the
-    // grid's gap (gap-3) 12.75px, where the sheet drew 20 and 12 (build 87's
-    // walk measured 167.4 at 390 against the sheet's 169).
-    const t = await tiles(page);
-    const col = await page.evaluate(() => {
-      const grid = [...document.querySelectorAll("[data-ways-to-pray] a")].find((a) => a.getClientRects().length > 0)?.parentElement;
-      const book = [...document.querySelectorAll("[data-prayer-book]")].find((b) => b.getClientRects().length > 0)?.getBoundingClientRect();
-      const r = grid?.getBoundingClientRect();
-      return grid && r && book ? { left: r.left, width: r.width, gap: parseFloat(getComputedStyle(grid).columnGap), book: [book.left, book.width] } : null;
-    });
-    const each = col ? (col.width - col.gap) / 2 : -1;
-    must(t.length === 5 && t.map((x) => bare(x.href)).join(" ") === TILES.join(" "), `${w}: Ways to pray are the Hours, the Jesus Prayer, the chants, the Akathists and Learn to pray; Today's tile and Your rule's are gone (${t.map((x) => bare(x.href)).join(", ")})`);
-    // Two across: the Hours two rows tall in the first column, the Jesus Prayer and the chants beside them, then
-    // the Akathists and Learn to pray side by side.
-    must(
-      !!col &&
-        Math.abs(col.book[0] - col.left) <= 0.5 &&
-        Math.abs(col.book[1] - col.width) <= 0.5 &&
-        t.length === 5 &&
-        t[0].top === t[1].top &&
-        t[1].left === t[2].left &&
-        t[0].left < t[1].left &&
-        t[2].top >= t[1].top + t[1].height &&
-        Math.abs(t[0].top + t[0].height - (t[2].top + t[2].height)) <= 1 &&
-        t[3].left === t[0].left &&
-        t[4].left === t[1].left &&
-        t[3].top === t[4].top &&
-        t[3].top >= t[0].top + t[0].height &&
-        t.every((x) => Math.abs(x.width - each) <= 1) &&
-        t[0].height >= t[1].height + t[2].height,
-      `${w}: two across the page's column, the book's (${col ? `${col.width.toFixed(1)}px from ${col.left.toFixed(2)}, gap ${col.gap}` : "no grid"}), each ${each.toFixed(1)}px wide, the Hours two rows tall beside two (${t.map((x) => `${x.width}x${x.height} at ${x.left},${x.top}`).join("; ")})`,
-    );
-    must(
-      t.map((x) => x.name).join("|") === [en["ui.theHours"], en["prayers.jesusPrayer"], en["chants.title"], en["prayers.akathists"], en["ui.learnToPray"]].join("|"),
-      `${w}: each named (${t.map((x) => x.name).join(", ")})`,
-    );
-    // The Hours name no Hour and none is lit: Pray now, above, says what the hour brings (each thing once).
-    must(
-      t.map((x) => x.line ?? "").join("|") === [en["ui.sanctifyTheDay"], en["prayers.rope.title"], "", en["ui.hymnsOfPraise"], en["ui.aBeginnersPath"]].join("|") && t.every((x) => !x.lit),
-      `${w}: each its line, the Hours their own, and none lit (${t.map((x) => `${x.line ?? "-"}${x.lit ? " lit" : ""}`).join(" | ")})`,
-    );
-    const pictured = t.filter((_, i) => ICONS[i] !== null);
-    must(t.every((x, i) => ICONS[i] === null || (x.src === ICONS[i] && x.arrived)), `${w}: each wears its picture, the Hours the Third Hour's Pentecost, every one arrived (${t.map((x) => `${x.src}${x.arrived ? "" : " not arrived"}`).join(", ")})`);
-    must(pictured.every((x) => x.past3x !== null && x.past3x <= 1.4), `${w}: no picture drawn more than 1.4 times past its own pixels on a phone at 3x (${pictured.map((x) => x.past3x?.toFixed(2)).join(", ")})`);
-    if (size.width === 390) await page.screenshot({ path: path.join(SHOTS, "prayers-practices-390.png") });
-
-    // The prayer book: its chapters by name (2.1, round 12, 6: no numeral before them), the daily rule open, the rest
-    // shut and naming what is in them.
-    const c = await chapters(page);
-    const chapterNames = ["prayers.category.daily", "prayers.category.dailyLife", "saints.theChurchYear", "prayers.category.devotional"].map((k) => en[k]);
-    must(
-      c.map((x) => x.id).join(", ") === "daily, daily-life, church-year, devotional" && c.every((x, i) => x.says.startsWith(chapterNames[i])),
-      `${w}: one book, its chapters by name with no numeral before them (${c.map((x) => x.says.slice(0, 26)).join(" | ")})`,
-    );
-    must(c.map((x) => x.open).join(" ") === "true false false false" && c.slice(1).every((x) => x.inert && x.height === 0), `${w}: the daily rule open at first, the others shut and out of reach (${c.map((x) => `${x.id} ${x.open ? "open" : "shut"} ${x.height}px${x.inert ? " inert" : ""}`).join(", ")})`);
-    const daily = c[0]?.rows ?? [];
-    must(
-      daily.map((r) => bare(r.href)).join(" ") === "/prayers/morning /prayers/midday /prayers/evening /prayers/creed /prayers/today",
-      `${w}: the daily rule's page: its prayers, then Today's prayer (${daily.map((r) => bare(r.href)).join(", ")})`,
-    );
-    must(
-      daily.slice(0, 5).every((r) => !r.ornament) &&
-        daily.slice(0, 4).every((r) => r.end !== null && r.end <= 12) &&
-        daily[4]?.end === null &&
-        daily[0]?.text.includes(min(8)) &&
-        daily[1]?.text.includes(min(5)) &&
-        daily[4]?.text.includes(en["notFound.todaysPrayer"]),
-      `${w}: each prayer its name and its length, a quiet figure at the row's end with no dotted leader, "${en["prayers.rule.morning.title"]}  ${min(8)}" (from the chevron ${daily.map((r) => r.end).join(", ")})`,
-    );
-    // Each thing once (2.0): the Hours, the Akathists and the Jesus Prayer stand above the book, never in it.
-    const inBook = c.flatMap((x) => x.rows.map((r) => bare(r.href)));
-    must(
-      ABOVE.every((href) => !inBook.includes(href)),
-      `${w}: the book holds none of what stands above it, the Hours, the Akathists or the Jesus Prayer (${inBook.filter((href) => ABOVE.includes(href)).join(", ") || "none"})`,
-    );
-    must(
-      c[1]?.says.includes(en["prayers.rule.upon-waking.title"]) && c[2]?.says.includes(en["prayers.rule.pascha.title"]) && c[3]?.says.includes(en["prayers.rule.repentance.title"]) && !c[3]?.says.includes(en["prayers.akathists"]),
-      `${w}: a shut chapter names what is in it ("${c[3]?.says ?? ""}")`,
-    );
-
-    // Devotional opened by a tap: the daily rule above it shuts at once and
-    // the chapter is not jumped away from the finger; its page folds open
-    // under it, and since 1.9 (build 89 note 8) the screen glides with the
-    // fold, so the page ends in sight above the tab bar, its title never
-    // under the header. Watched a frame at a time from the tap.
-    await page.evaluate(() => document.querySelector('[data-prayer-book] button[data-chapter-at="3"]')?.scrollIntoView({ block: "center" }));
-    await page.waitForTimeout(400);
-    const was = (await chapters(page))[3]?.top ?? -1;
-    const watching = page.evaluate(
-      () =>
-        new Promise((done) => {
-          const tops = [];
-          const at = [];
-          const t0 = performance.now();
-          const step = () => {
-            const b = document.querySelector('[data-prayer-book] button[data-chapter-at="3"]');
-            if (b) {
-              tops.push(Math.round(b.getBoundingClientRect().top));
-              at.push(performance.now());
-            }
-            if (performance.now() - t0 < 900) requestAnimationFrame(step);
-            else done({ tops, at });
-          };
-          requestAnimationFrame(step);
-        }),
-    );
-    await tap(page.locator('[data-prayer-book]:visible button[data-chapter-at="3"]'));
-    const { tops, at: when } = await watching;
-    await page.waitForTimeout(200);
-    const c2 = await chapters(page);
-    const iv = c2[3];
-    must(c2.map((x) => x.open).join(" ") === "false false false true" && c2[0].height === 0 && c2[0].inert, `${w}: one chapter at a time: Devotional open, the daily rule shut (${c2.map((x) => `${x.id} ${x.open ? "open" : "shut"}`).join(", ")})`);
-    // A glide, not a jump: the chapter only ever goes up, a frame at a time,
-    // no faster than the fold it follows opens (its first frame, the fastest,
-    // grows 77px), where the jump build 87 found was 278px in one frame. Each
-    // step is weighed by its frame's length: a frame the walk's machine let
-    // slip to 33ms carried two frames' glide (91px at 360px in the gate's walk
-    // of 2026-12-04, 56px a frame at most when it kept time).
-    const steps = tops.slice(1).map((t, i) => Math.round((t - tops[i]) * Math.min(1, 16.7 / Math.max(1, when[i + 1] - when[i]))));
-    must(
-      Math.abs(tops[0] - was) <= 80 && steps.every((d) => d <= 2) && Math.max(0, ...steps.map((d) => -d)) <= 80,
-      `${w}: the tapped chapter never jumps as the page above it shuts and its own opens: it glides up a frame at a time, the largest move ${Math.max(0, ...steps.map((d) => -d))}px (from ${was}px: ${tops.slice(0, 8).join(", ")} ... ${tops[tops.length - 1]}px)`,
-    );
-    const sight = await page.evaluate(() => {
-      const b = document.querySelector('[data-prayer-book] button[data-chapter-at="3"]');
-      const leaf = document.getElementById(b?.getAttribute("aria-controls") ?? "");
-      const bar = document.querySelector("[data-tab-bar]")?.getBoundingClientRect();
-      const head = document.querySelector("[data-mobile-topbar]")?.getBoundingClientRect();
-      return { title: Math.round(b?.getBoundingClientRect().top ?? -1), end: Math.round(leaf?.getBoundingClientRect().bottom ?? -1), bar: Math.round(bar?.top ?? window.innerHeight), roof: Math.round(head?.bottom ?? 0) };
-    });
-    must(sight.end <= sight.bar && sight.title >= sight.roof, `${w}: the screen followed the page as it opened: it ends in sight above the tab bar (${sight.end}px, the bar at ${sight.bar}px) and its title is under the header (${sight.title}px, the header's foot at ${sight.roof}px)`);
-    must(
-      !!iv &&
-        iv.height > 150 &&
-        iv.rows.map((r) => bare(r.href)).join(" ") === "/prayers/repentance /prayers/protection /prayers/pre-communion /prayers/thanksgiving /prayers/departed" &&
-        iv.planned === null,
-      `${w}: Devotional's page is Psalm 50, the prayers of protection, before and after Communion and for the departed, and names nothing planned; the akathist stands above, in Practices (${iv?.rows.map((r) => bare(r.href)).join(", ")}${iv?.planned ? `; "${iv.planned}"` : ""})`,
-    );
-    if (size.width === 390) await page.screenshot({ path: path.join(SHOTS, "prayers-book-devotional-390.png") });
-
-    // Folded, not flicked. Since Gate 2.0 a chapter's fold is a change inside
-    // the page (lib/ui/inPageMove.ts, PrayerBookContents.tsx): the page is
-    // changed at once under a picture of it, and the picture is moved on the
-    // house curve, the page opening wiped to its length (in-page-grows-*), the
-    // chapters below gliding. The page's own height is whole from the first
-    // frame, so the walk reads the move (2026-12-04: the gate's walk read the
-    // height and found a jump the reader never sees).
-    const frames = await page.evaluate(
-      () =>
-        new Promise((done) => {
-          const b = document.querySelector('[data-prayer-book] button[data-chapter-at="1"]');
-          const leaf = document.getElementById(b?.getAttribute("aria-controls") ?? "");
-          if (!b || !leaf) return done({ inPage: 0, grows: [], last: 0 });
-          let inPage = 0;
-          const grows = new Set();
-          const t0 = performance.now();
-          b.click();
-          const step = () => {
-            if (document.documentElement.hasAttribute("data-in-page")) inPage += 1;
-            for (const a of document.getAnimations()) {
-              const pe = a.effect?.pseudoElement ?? "";
-              if (pe.startsWith("::view-transition-group(in-page-grows")) grows.add(Math.round(Number(a.effect.getTiming().duration)));
-            }
-            if (performance.now() - t0 < 500) requestAnimationFrame(step);
-            else done({ inPage, grows: [...grows], last: Math.round(leaf.getBoundingClientRect().height) });
-          };
-          requestAnimationFrame(step);
-        }),
-    );
-    must(
-      frames.inPage >= 3 && frames.grows.length > 0 && frames.grows.every((ms) => ms >= 200 && ms <= 340) && frames.last > 100,
-      `${w}: with motion on a chapter folds open as a change inside the page, wiped to its length over a third of a second at the most (${frames.inPage} frames moving, ${frames.grows.join(", ") || "no"} ms, ${frames.last}px)`,
-    );
-
-    // A prayer followed from an opened chapter, and Back: the chapter stands open still, its row where the thumb left it.
-    const waking = '[data-prayer-book]:visible [data-open] a[href*="/prayers/upon-waking"]';
-    await page.locator(waking).evaluate((a) => a.scrollIntoView({ block: "center" }));
-    await page.waitForTimeout(600);
-    const left = await page.locator(waking).evaluate((a) => a.getBoundingClientRect().top);
-    await tap(page.locator(waking));
-    await page.waitForFunction(() => location.pathname.startsWith("/prayers/upon-waking"), null, { timeout: 15000 }).catch(() => {});
-    await page.waitForTimeout(800);
-    await page.goBack();
-    await page.waitForFunction(() => !!document.querySelector("[data-prayer-book] button[data-chapter-at]") && location.pathname === "/prayers/", null, { timeout: 15000 }).catch(() => {});
-    await page.waitForTimeout(1200);
-    const c3 = await chapters(page);
-    const again = await page.locator(waking).evaluate((a) => a.getBoundingClientRect().top, null, { timeout: 5000 }).catch(() => -9999);
-    must(c3.map((x) => x.open).join(" ") === "false true false false" && Math.abs(again - left) <= 2, `${w}: back from "Upon waking" its chapter stands open and the row where it was left (${c3.map((x) => (x.open ? "open" : "shut")).join(", ")}; ${Math.round(left)}px, then ${Math.round(again)}px)`);
-
-    // One search: no field on the page, and the bar's magnifier opens turned to Prayers.
-    const fields = await page.evaluate(() => [...document.querySelectorAll("[data-search-door], input[type=search]")].filter((e) => e.getClientRects().length > 0 && e.getBoundingClientRect().width > 0).length);
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await page.waitForTimeout(400);
-    await tap(page.locator(`[data-route-content] [data-tab-topbar] button[aria-label="${en["search.open"]}"]`).first());
-    await page.waitForFunction(() => !!document.querySelector("[data-search-screen] [data-door][aria-pressed='true']"), null, { timeout: 10000 }).catch(() => {});
-    const turned = await page.evaluate(() => document.querySelector("[data-search-screen] [data-door][aria-pressed='true']")?.getAttribute("data-door") ?? null);
-    must(fields === 0 && turned === "prayers", `${w}: one search: no field on the page (${fields}), and the bar's magnifier opens turned to Prayers (${turned})`);
-    await page.keyboard.press("Escape");
-    await page.waitForTimeout(500);
-
-    const out = await page.evaluate(sticksOut);
-    must(out.length === 0, `${w}: nothing past the screen's edge${out.length ? ": " + out.join(" | ") : ""}`);
-    must(errors.length === 0, `${w}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
-    await ctx.close();
-  }
-
-  // With Purify's motion off, a chapter simply opens.
-  {
-    const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true, set: { "purify.motion": "off" } });
-    await page.clock.setFixedTime(NINE_FORTY_ONE);
-    await opened(page);
-    const still = await page.evaluate(
-      () =>
-        new Promise((done) => {
-          const b = document.querySelector('[data-prayer-book] button[data-chapter-at="2"]');
-          const leaf = document.getElementById(b?.getAttribute("aria-controls") ?? "");
-          if (!b || !leaf) return done(null);
-          b.click();
-          requestAnimationFrame(() =>
-            requestAnimationFrame(() => {
-              const first = Math.round(leaf.getBoundingClientRect().height);
-              setTimeout(() => done({ motion: document.documentElement.dataset.motion ?? "", first, last: Math.round(leaf.getBoundingClientRect().height), duration: getComputedStyle(leaf).transitionDuration }), 500);
-            }),
-          );
-        }),
-    );
-    must(!!still && still.motion === "reduce" && still.duration === "0s" && still.first > 40 && still.first === still.last, `with motion off a chapter opens whole at once (${still ? `${still.motion}, ${still.duration}, ${still.first}px then ${still.last}px` : "no chapter"})`);
-    must(errors.length === 0, `motion off: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
-    await ctx.close();
-  }
-
-  // The five everyday palettes: the tiles' words over the picture on the
-  // page's own ground, the book's words on its page, the lit tile's glow
-  // stepping aside on Parchment, and nothing gold.
-  const { default: sharp } = await import("sharp");
-  const lumOf = async (page, clip) => {
-    const { data, info } = await sharp(await page.screenshot({ clip })).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-    let sum = 0;
-    for (let i = 0; i < data.length; i += info.channels) sum += 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
-    return sum / (data.length / info.channels);
-  };
-  for (const palette of ["default", "parchment", "black", "candlelight", "monastery"]) {
-    const free = ["default", "parchment", "black"].includes(palette);
-    const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true, set: free ? { "purify.reader.theme": palette } : {} });
-    await page.clock.setFixedTime(NINE_FORTY_ONE);
-    await opened(page);
-    // Candlelight and Monastery are Plus palettes: worn here as the palette controller wears them.
-    if (!free) await page.evaluate((p) => document.documentElement.setAttribute("data-reading-mode", p), palette);
-    await tilesInView(page);
-    const seen = await page.evaluate(() => {
-      const cv = document.createElement("canvas");
-      cv.width = cv.height = 1;
-      const g = cv.getContext("2d", { willReadFrequently: true });
-      const rgb = (c) => {
-        g.clearRect(0, 0, 1, 1);
-        g.fillStyle = "rgba(0, 0, 0, 0)";
-        g.fillStyle = c;
-        g.fillRect(0, 0, 1, 1);
-        return [...g.getImageData(0, 0, 1, 1).data];
-      };
-      const lum = ([r, gg, b]) => 0.2126 * r + 0.7152 * gg + 0.0722 * b;
+  /** The head of the page as it stands. */
+  const three = (page) =>
+    page.evaluate(() => {
       const box = (el) => {
-        const r = el?.getBoundingClientRect();
-        return r ? { x: r.left, y: r.top, width: r.width, height: r.height } : null;
+        const r = el.getBoundingClientRect();
+        return { x: r.left, y: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height };
       };
-      const hours = document.querySelector('[data-ways-to-pray] a[href*="/prayers/hours"]');
-      const book = document.querySelector("[data-prayer-book]");
-      const name = book?.querySelector("button[aria-expanded='true'] span:not([aria-hidden]) > span");
-      const row = book?.querySelector("[data-open] a span.font-serif");
-      // Gold, amber or yellow anywhere on the two, pictures aside.
-      const gold = [...document.querySelectorAll("[data-ways-to-pray] *, [data-prayer-book], [data-prayer-book] *")]
-        .filter((el) => el.tagName !== "IMG")
-        .flatMap((el) => {
-          const s = getComputedStyle(el);
-          return [s.color, s.backgroundColor, s.borderTopColor].map(rgb).filter(([r, gg, b, a]) => a > 25 && r > 140 && r - b > 70 && gg - b > 35);
-        }).length;
+      const trip = document.querySelector("[data-trip]");
+      const lit = trip?.getAttribute("data-lit") ?? null;
+      const panels = [...(trip?.querySelectorAll("[data-panel]") ?? [])].map((a) => {
+        const img = a.querySelector("img");
+        return { id: a.getAttribute("data-panel"), href: a.getAttribute("href"), src: img?.getAttribute("src") ?? "", in: !!img?.complete && img.naturalWidth > 0, ...box(a) };
+      });
+      const says = trip?.querySelector(`.ph-says > [data-of="${lit}"]`);
+      const begin = says?.querySelector("a");
+      // Every word drawn at the head of the page, by its own ink: nothing may stand on an icon.
+      const words = [];
+      const walk = document.createTreeWalker(document.querySelector(".ph-open") ?? document.body, NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        if (!n.textContent.trim()) continue;
+        const s = getComputedStyle(n.parentElement);
+        if (s.visibility === "hidden" || Number(s.opacity) === 0) continue;
+        const range = document.createRange();
+        range.selectNodeContents(n);
+        for (const r of range.getClientRects()) if (r.width > 1) words.push({ text: n.textContent.trim().slice(0, 30), x: r.left, y: r.top, r: r.right, b: r.bottom });
+      }
+      const tabs = document.querySelector("[data-tab-bar] > div")?.getBoundingClientRect();
       return {
-        mode: document.documentElement.dataset.readingMode ?? "default",
-        hours: box(hours),
-        hoursName: lum(rgb(getComputedStyle(hours?.querySelector("h3") ?? document.body).color)),
-        glow: /rgba\(255, 255, 255, 0\.2\)/.test(hours ? getComputedStyle(hours).boxShadow : ""),
-        book: box(book),
-        bookName: lum(rgb(getComputedStyle(name ?? document.body).color)),
-        leaf: box(book?.querySelector("[data-open] .book-leaf")),
-        rowName: lum(rgb(getComputedStyle(row ?? document.body).color)),
-        gold,
+        at: location.pathname,
+        y: Math.round(scrollY),
+        lit,
+        now: trip?.getAttribute("data-now") ?? null,
+        panels,
+        words,
+        name: says?.querySelector("h2")?.textContent?.trim() ?? null,
+        line: says?.querySelector("p")?.innerText?.replace(/\s+/g, " ").trim() ?? null,
+        begin: begin ? { text: begin.innerText.trim(), href: begin.getAttribute("href"), ...box(begin) } : null,
+        beside: [...(trip?.querySelectorAll(".ph-side") ?? [])].map((p) => [...p.children].find((s) => getComputedStyle(s).visibility !== "hidden")?.textContent?.trim() ?? null),
+        tabs: tabs?.height ? tabs.top : innerHeight,
       };
     });
-    const where = `${palette}`;
-    must(seen.mode === palette, `${where}: the palette is worn (${seen.mode})`);
-    if (seen.hours && seen.book && seen.leaf) {
-      // Under the Hours' line: the shade over the picture's foot.
-      const foot = await lumOf(page, { x: Math.round(seen.hours.x + seen.hours.width * 0.2), y: Math.round(seen.hours.y + seen.hours.height - 8), width: Math.round(seen.hours.width * 0.6), height: 5 });
-      must(Math.abs(seen.hoursName - foot) >= 100, `${where}: a tile's name stands clear of the shade under it (words ${Math.round(seen.hoursName)}, ground ${Math.round(foot)})`);
-      must(!seen.glow, `${where}: no tile lit or glowing on Ways to pray (2.1, round 12, 5)`);
-      await page.evaluate(() => document.querySelector("[data-prayer-book]")?.scrollIntoView({ block: "start" }));
-      await page.evaluate(() => window.scrollBy(0, -70));
-      await page.waitForTimeout(500);
-      const at = await page.evaluate(() => {
-        const b = document.querySelector("[data-prayer-book]")?.getBoundingClientRect();
-        const l = document.querySelector("[data-prayer-book] [data-open] .book-leaf")?.getBoundingClientRect();
-        return b && l ? { book: { x: b.left, y: b.top, width: b.width }, leaf: { x: l.left, y: l.top, width: l.width, height: l.height } } : null;
-      });
-      if (at) {
-        // The card's top margin, and the page's foot under its last row.
-        const card = await lumOf(page, { x: Math.round(at.book.x + at.book.width * 0.3), y: Math.round(at.book.y + 1), width: Math.round(at.book.width * 0.4), height: 3 });
-        const well = await lumOf(page, { x: Math.round(at.leaf.x + at.leaf.width * 0.3), y: Math.round(at.leaf.y + at.leaf.height - 4), width: Math.round(at.leaf.width * 0.4), height: 3 });
-        must(Math.abs(seen.bookName - card) >= 100 && Math.abs(seen.rowName - well) >= 100, `${where}: the book's words stand clear of its card and of the open page (chapter ${Math.round(seen.bookName)} on ${Math.round(card)}, prayer ${Math.round(seen.rowName)} on ${Math.round(well)})`);
-      } else must(false, `${where}: the book's open page is on the screen`);
-    } else must(false, `${where}: the Hours' tile and the book are on the page`);
-    must(seen.gold === 0, `${where}: nothing gold, amber or yellow on Ways to pray or the book (${seen.gold})`);
-    await page.screenshot({ path: path.join(SHOTS, `prayers-book-${palette}.png`) });
-    await tilesInView(page);
-    await page.screenshot({ path: path.join(SHOTS, `prayers-practices-${palette}.png`) });
+  const onIcons = (t) => t.words.filter((w) => t.panels.some((p) => Math.min(w.r, p.r) - Math.max(w.x, p.x) > 1 && Math.min(w.b, p.b) - Math.max(w.y, p.y) > 1)).map((w) => `"${w.text}"`);
+  const middle = (t) => t.panels.find((p) => p.id === t.lit);
+  const settled = (page) => page.waitForTimeout(700);
+
+  for (const [size, hours] of [[{ width: 390, height: 844 }, ORDER], [{ width: 360, height: 740 }, ["morning"]]]) {
+    for (const when of hours) {
+      const where = `${size.width}px, ${when}`;
+      const { ctx, page, errors } = await open({ ...size, phone: true });
+      await opened(page, when);
+      const t = await three(page);
+      const mid = middle(t);
+      const title = en[`prayers.rule.${when}.title`];
+      must(t.lit === when && t.name === title && t.line?.startsWith(en["prayers.timeline.now"]), `${where}: the hour's prayer is the one in the middle, said as now ("${t.name}", "${t.line}")`);
+      must(
+        t.panels.length === 3 && t.panels.every((p) => p.in && p.src.includes(ICON[p.id])) && !!mid && Math.abs((mid.x + mid.r) / 2 - size.width / 2) <= 1 && t.panels.filter((p) => p !== mid).every((p) => p.h < mid.h * 0.5 && p.x >= -0.5 && p.r <= size.width + 0.5),
+        `${where}: its icon whole in the middle and the other two beside it, all three in (${t.panels.map((p) => `${p.id} ${Math.round(p.w)}x${Math.round(p.h)}`).join(", ")})`,
+      );
+      must(t.beside.join("|") === beside(when).map((id) => en[`prayers.timeline.part.${id}`]).join("|"), `${where}: each of the two named under it (${t.beside.join(", ")})`);
+      const over = onIcons(t);
+      must(t.words.length > 6 && over.length === 0, `${where}: no word stands on an icon${over.length ? `: ${over.join(", ")}` : ` (${t.words.length} lines read)`}`);
+      must(t.begin?.text === en["today.prayNow.begin"] && bare(t.begin.href) === `/prayers/${when}#begin` && t.begin.b <= t.tabs && t.begin.h >= 48, `${where}: its name and one Begin on the first screen, above the tab bar (Begin ends at ${Math.round(t.begin?.b ?? -1)}, the bar at ${Math.round(t.tabs)})`);
+      await page.screenshot({ path: path.join(SHOTS, `prayers-${when}-${size.width}.png`) });
+
+      // A wing tapped: it comes to the middle, and nothing else on the page moves.
+      const [, next] = beside(when);
+      await tap(page.locator(`[data-trip] [data-panel="${next}"]`));
+      await settled(page);
+      const turned = await three(page);
+      must(turned.at === t.at && turned.lit === next && turned.name === en[`prayers.rule.${next}.title`] && !turned.line?.startsWith(en["prayers.timeline.now"]), `${where}: a tap on ${next} brings it to the middle, and opens nothing ("${turned.name}", "${turned.line}")`);
+      must(turned.y === t.y && Math.abs(turned.begin.y - t.begin.y) <= 1 && Math.abs(turned.begin.h - t.begin.h) <= 1 && onIcons(turned).length === 0, `${where}: and nothing under it moves (Begin at ${Math.round(t.begin.y)}, then ${Math.round(turned.begin.y)})`);
+
+      // A finger across the icons: the same, the other way.
+      if (size.width === 390 && when === "morning") {
+        const cdp = await ctx.newCDPSession(page);
+        const at = { x: 195, y: Math.round((mid.y + mid.b) / 2) };
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [at] });
+        for (let i = 1; i <= 8; i++) {
+          await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: at.x + i * 14, y: at.y }] });
+          await page.waitForTimeout(16);
+        }
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+        await settled(page);
+        const drawn = await three(page);
+        must(drawn.lit === when && drawn.at === t.at && Math.abs(middle(drawn).x - mid.x) <= 1, `${where}: a finger drawn across brings the morning back to the middle, and opens nothing (${drawn.lit})`);
+        await tap(page.locator(`[data-trip] [data-panel="${next}"]`));
+        await settled(page);
+      }
+
+      // The one in the middle opens its prayer, its own icon at that page's head; Back finds the three as they were left.
+      await tap(page.locator(`[data-trip] [data-panel="${next}"]`));
+      await page.waitForFunction((to) => location.pathname.startsWith(to), `/prayers/${next}`, { timeout: 15000 }).catch(() => {});
+      await page.waitForTimeout(900);
+      const head = await page.evaluate(() => ({ at: location.pathname, icon: [...document.querySelectorAll("[data-prayer-head-picture] img")].find((i) => i.getClientRects().length)?.getAttribute("src") ?? null }));
+      must(bare(head.at) === `/prayers/${next}` && (!!head.icon?.includes(ICON[next]) || (!!head.icon && head.icon === WIDE[next])), `${where}: the icon in the middle opens its prayer, and stands at that page's head (${head.at}, ${head.icon})`);
+      await page.goBack();
+      await page.waitForFunction(() => /^\/prayers\/?$/.test(location.pathname) && !!document.querySelector("[data-trip]"), null, { timeout: 15000 }).catch(() => {});
+      await page.waitForTimeout(900);
+      const back = await three(page);
+      must(bare(back.at) === "/prayers" && back.lit === next && back.now === when, `${where}: back, the three stand as they were left (${back.lit} in the middle, ${back.now} the hour's)`);
+
+      const out = await page.evaluate(sticksOut);
+      must(out.length === 0, `${where}: nothing past the screen's edge${out.length ? ": " + out.join(" | ") : ""}`);
+      must(errors.length === 0, `${where}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+      await ctx.close();
+    }
+  }
+
+  /** Every picture and name under the head, each brought into view first. */
+  const under = async (page) => {
+    await page.evaluate(async () => {
+      for (const img of document.querySelectorAll(".ph-ways img, [data-prayer-book] img")) {
+        img.scrollIntoView({ block: "center" });
+        for (let i = 0; i < 40 && !(img.complete && img.naturalWidth); i++) await new Promise((r) => setTimeout(r, 50));
+      }
+    });
+    return page.evaluate(() => {
+      const one = (a, name) => {
+        const r = a.getBoundingClientRect();
+        const cut = [...a.querySelectorAll("h3, small, .ui-words")].filter((e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2 || getComputedStyle(e).textOverflow === "ellipsis").length;
+        const img = [...a.querySelectorAll("img")].at(-1);
+        return { href: a.getAttribute("href"), name, in: !!img?.complete && img.naturalWidth > 0, cut, x: Math.round(r.left), y: Math.round(r.top + scrollY), w: Math.round(r.width), h: Math.round(r.height) };
+      };
+      return {
+        ways: [...document.querySelectorAll(".ph-ways > a")].map((a) => one(a, a.querySelector("h3")?.textContent?.trim())),
+        groups: [...document.querySelectorAll("[data-prayer-book] h3")].map((h) => h.textContent.trim()),
+        rows: [...document.querySelectorAll("[data-prayer-book] a.ui-row")].map((a) => one(a, a.querySelector(".ui-words")?.firstChild?.textContent?.trim())),
+        every: [...document.querySelectorAll(".ph a[href]")].map((a) => a.getAttribute("href")),
+      };
+    });
+  };
+  for (const size of [{ width: 360, height: 740 }, { width: 820, height: 1180 }]) {
+    const where = `${size.width}px`;
+    const { ctx, page, errors } = await open({ ...size, phone: true });
+    await opened(page, "morning");
+    const u = await under(page);
+    const across = new Set(u.ways.map((w) => w.x)).size;
+    must(u.ways.map((w) => bare(w.href)).join(" ") === WAYS.join(" ") && u.ways.every((w) => w.in && w.cut === 0) && across === (size.width < 600 ? 2 : 4), `${where}: the four ways to pray, ${across} across, each with its drawing in and its words whole (${u.ways.map((w) => w.name).join(", ")})`);
+    must(u.groups.length === 6 && u.rows.length >= 15 && u.rows.every((r) => r.in && r.cut === 0 && r.h >= 52 && r.name), `${where}: the prayer book stands open, ${u.rows.length} prayers in ${u.groups.length} groups, every one with its icon and its whole name${u.rows.some((r) => !r.in || r.cut) ? `; not so: ${u.rows.filter((r) => !r.in || r.cut).map((r) => r.name).join(", ")}` : ""}`);
+    const twice = u.every.filter((h, i) => u.every.indexOf(h) !== i);
+    must(twice.length === 0, `${where}: each prayer is offered once (${twice.join(", ") || "none twice"})`);
+    const gone = u.every.map((h) => bare(h).split("#")[0]).filter((h) => builtAsNotFound(`${h}/`));
+    must(gone.length === 0, `${where}: and every one of the ${u.every.length} links has its page in this build${gone.length ? `; not: ${gone.join(", ")}` : ""}`);
+    if (size.width > 600) {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      const t = await three(page);
+      must(t.begin.x >= Math.max(...t.panels.map((p) => p.r)) - 1 && onIcons(t).length === 0, `${where}: on a tablet the icons stand at one side and the words at the other (the icons end at ${Math.round(Math.max(...t.panels.map((p) => p.r)))}, Begin starts at ${Math.round(t.begin.x)})`);
+      await page.screenshot({ path: path.join(SHOTS, "prayers-820.png") });
+    } else {
+      // One search: no field on the page, and the bar's magnifier opens turned to Prayers.
+      const fields = await page.evaluate(() => [...document.querySelectorAll("[data-search-door], input[type=search]")].filter((e) => e.getClientRects().length > 0 && e.getBoundingClientRect().width > 0).length);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(400);
+      await tap(page.locator(`[data-route-content] [data-tab-topbar] button[aria-label="${en["search.open"]}"]`).first());
+      await page.waitForFunction(() => !!document.querySelector("[data-search-screen] [data-door][aria-pressed='true']"), null, { timeout: 10000 }).catch(() => {});
+      const door = await page.evaluate(() => document.querySelector("[data-search-screen] [data-door][aria-pressed='true']")?.getAttribute("data-door") ?? null);
+      must(fields === 0 && door === "prayers", `${where}: one search: no field on the page (${fields}), and the bar's magnifier opens turned to Prayers (${door})`);
+    }
+    const out = await page.evaluate(sticksOut);
+    must(out.length === 0, `${where}: nothing past the screen's edge${out.length ? ": " + out.join(" | ") : ""}`);
     must(errors.length === 0, `${where}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
 
-  // Noon, the afternoon and the night: the Hours' tile wears the Hour the
-  // clock is in, in the tall tile's own cut (2.0). At noon that is the Sixth
-  // Hour's Crucifixion, which the two-across cut drew 1.74 times past its own
-  // pixels in the tall tile (2026-12-09); at night Compline, whose icon is the
-  // Vladimir Theotokos, the akathists' too (lib/prayers/serviceArt.ts).
-  for (const [at, hour, icon] of [["2026-10-31T12:30:00", "sixth-hour", "crucifixion.v2.jpg"], ["2026-10-31T15:30:00", "ninth-hour", "entombment.v2.jpg"], ["2026-10-31T21:30:00", "compline", "theotokos-of-vladimir.jpg"]]) {
-    const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
-    await page.clock.setFixedTime(new Date(at));
-    await opened(page);
-    await tilesInView(page);
-    const t = await tiles(page);
-    const title = en[`prayers.rule.${hour}.title`];
-    // The Hour's icon, and the Hours' own line: Pray now names the Hour (2.1, round 12, 5).
-    must(
-      t[0]?.src === `/icons/prayer/${icon}` && t[0]?.line === en["ui.sanctifyTheDay"] && !t[0]?.lit,
-      `at ${at.slice(11, 16)} the Hours wear ${hour}'s icon (${t[0]?.src}, "${t[0]?.line}"; ${title} is Pray now's)`,
-    );
-    const drawn = t.filter((x) => x.past3x !== null);
-    must(drawn.length >= 4 && drawn.every((x) => x.past3x <= 1.4), `at ${at.slice(11, 16)}: no picture drawn more than 1.4 times past its own pixels at 3x (${drawn.map((x) => x.past3x?.toFixed(2)).join(", ")})`);
-    await page.screenshot({ path: path.join(SHOTS, `prayers-practices-${hour}.png`) });
-    must(errors.length === 0, `at ${at.slice(11, 16)}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
-    await ctx.close();
-  }
-
-  // A tablet in the apps: three across the column, each one row tall (2.0).
-  // Larger than on a phone, so judged at a tablet's own density: every iPad
-  // draws two pixels to the point, as Android's tablets do near enough, where
-  // a phone draws three. At three the Akathists' Theotokos stood at 1.70.
+  // With Purify's motion off the three are simply there. What is pressed dims under the finger all the same.
   {
-    const { ctx, page, errors } = await open({ width: 820, height: 1180, phone: true });
-    await page.clock.setFixedTime(NINE_FORTY_ONE);
-    await opened(page);
-    await tilesInView(page);
-    const t = await tiles(page);
-    const out = await page.evaluate(sticksOut);
-    const past2x = (x) => (x.past3x === null ? null : (x.past3x * 2) / 3);
-    must(
-      t.length === 5 && t.slice(0, 3).every((x) => x.top === t[0].top && x.height === t[0].height) && t[3].top === t[4].top && t[3].top > t[0].top && t.every((x) => Math.abs(x.width - t[0].width) <= 1),
-      `820px: three across, each one row tall, five in two rows, ${t.map((x) => `${x.width}x${x.height}`).join(", ")}`,
-    );
-    const drawn = t.filter((x) => x.past3x !== null);
-    must(drawn.every((x) => past2x(x) <= 1.4) && out.length === 0, `820px: no picture drawn past 1.4 times its pixels at a tablet's 2x (${drawn.map((x) => past2x(x)?.toFixed(2)).join(", ")}), nothing past the edge${out.length ? ": " + out.join(" | ") : ""}`);
-    await page.screenshot({ path: path.join(SHOTS, "prayers-practices-820.png") });
-    must(errors.length === 0, `820px: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true, set: { "purify.motion": "off" } });
+    await opened(page, "morning");
+    await tap(page.locator('[data-trip] [data-panel="midday"]'));
+    const still = await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => done({ motion: document.documentElement.dataset.motion, lit: document.querySelector("[data-trip]")?.getAttribute("data-lit"), moving: document.getAnimations().filter((a) => a.effect?.target?.closest?.("[data-trip]") && a.animationName !== "press-dim").map((a) => `${a.transitionProperty ?? a.animationName} on ${a.effect.target.className || a.effect.target.tagName}`) }))));
+    must(still.motion === "reduce" && still.lit === "midday" && still.moving.length === 0, `with motion off the icon tapped is in the middle at once, and nothing glides (${still.motion}, ${still.lit}, ${still.moving.join("; ") || "nothing moving"})`);
+    must(errors.length === 0, `motion off: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
 });

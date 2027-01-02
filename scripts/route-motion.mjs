@@ -610,21 +610,17 @@ export async function checkRouteMotion({ film = null, scale = 1, tell = null } =
       if (film) await sheet(ctx, film, "back", r.stills);
     });
 
-    // A page that returns is not brought in again (lib/ui/routeMotion.ts,
-    // quietEntrance). Prayers' rule rises 8px into place half a second after
-    // the page is there, and until 1.9 it did so again on the way back: the
-    // page was moved 8px to meet its link while it was still held low, and
-    // was left 8px from where the reader had it once the rule rose. So: the
-    // picture, the verse and the rule are whole as the page comes back, and
-    // the page is where it was left (a part still on its way is not chased
-    // either, lib/ui/returnPlace.ts).
+    // A page that returns is where it was left, and nothing in it is brought
+    // in again (lib/ui/routeMotion.ts, quietEntrance). Until 1.9 Prayers'
+    // rule rose 8px into place on the way back too, and the page was left 8px
+    // from where the reader had it.
     await walkOn(["Prayers, left by its rule's link: back whole, not brought in again, and where it was left"], async ([name], page) => {
       await at(page, "/prayers/");
       await page.evaluate(() => window.scrollTo(0, 36));
       await sleep(page, 500);
       const rule = await page.evaluate(() => {
         const a = [...document.links].filter((x) => x.getAttribute("href") === "/prayers/personal/" && x.getClientRects().length)[0];
-        return a ? { down: Math.round(window.scrollY), top: Math.round(a.getBoundingClientRect().top), enters: Boolean(a.closest(".prayers-hero-in")) } : null;
+        return a ? { down: Math.round(window.scrollY), top: Math.round(a.getBoundingClientRect().top) } : null;
       });
       if (!rule) note(name, ["the page has no link to the reader's own rule to leave by"], "/prayers/");
       else {
@@ -632,123 +628,58 @@ export async function checkRouteMotion({ film = null, scale = 1, tell = null } =
         const there = judge(r, { old: "route-leave", fresh: "route-settle", to: "/prayers/personal" });
         r = await walk(page, "prayers-rule-back", () => page.locator(chevron).first().click());
         const home = [...there, ...judge(r, { old: "route-sink", fresh: "route-arrive", to: "/prayers" })];
-        // The page is back, and its rule's entrance would be a second from over had it begun again.
-        const entering = await page.evaluate(() => {
-          const parts = [...document.querySelectorAll(".prayers-hero-img, .prayers-hero-in")];
-          const playing = parts.flatMap((el) => el.getAnimations().filter((a) => a.playState === "running" && Number.isFinite(a.effect?.getComputedTiming().endTime)).map((a) => a.animationName ?? "an animation"));
-          return { parts: parts.length, playing };
-        });
-        if (entering.parts < 3) home.push(`the page has ${entering.parts} of its three parts that are brought in, so the walk proves nothing`);
-        if (entering.playing.length) home.push(`brought in again on the way back: ${entering.playing.join(", ")}`);
-        // Past the rule's own entrance (460ms held, 600ms rising) and the whole of the watch.
+        const playing = await page.evaluate(() => (document.querySelector(".ph")?.getAnimations({ subtree: true }) ?? []).filter((a) => a.playState === "running").map((a) => a.animationName ?? a.transitionProperty ?? "an animation"));
+        if (playing.length) home.push(`brought in again on the way back: ${playing.join(", ")}`);
+        // The whole of the watch.
         await sleep(page, 2800);
         const now = await page.evaluate(() => {
           const a = [...document.links].filter((x) => x.getAttribute("href") === "/prayers/personal/" && x.getClientRects().length)[0];
           return { down: Math.round(window.scrollY), top: a ? Math.round(a.getBoundingClientRect().top) : null };
         });
-        if (!rule.enters) home.push("the link is not in the part of the page that is brought in, so the walk proves nothing");
         if (Math.abs(now.down - rule.down) > 2) home.push(`the page came back ${now.down}px down, and was left ${rule.down}px down`);
         if (now.top === null || Math.abs(now.top - rule.top) > 2) home.push(`the link came back ${now.top}px from the top, and was left ${rule.top}px from it`);
         note(name, home, `${r.from} to ${r.to}, ${now.down}px down (was ${rule.down}px), the link ${now.top}px from the top (was ${rule.top}px)`);
       }
     });
-    // Your rule's tile wears the half its page opens on, so its picture
-    // travels into the head of that page, and back into the tile (1.9; the
-    // arbiter's call of 2026-11-11, "let Your rule's tile wear the half the
-    // page will open on (morning or evening), so one picture travels").
-    // Until then the tile wore the Pantocrator at every hour, the head the
-    // half's own icon, and nothing travelled. Both halves, each chosen as a
-    // reader's is: by the rule kept on the device (lib/prayers/myRule.ts,
-    // openingPart), so the walk says the same at any hour.
-    for (const half of ["evening", "morning"]) {
-      await walkOn(
-        [`Your rule's tile, the ${half} half: its picture travelling into the head of its page`, `Your rule's tile, the ${half} half: back, the picture back in its tile`],
-        async ([going, coming], page) => {
-          await at(page, "/prayers/");
-          await page.evaluate((h) => {
-            const names = [{ kind: "names" }];
-            localStorage.setItem("purify.prayers.mine", JSON.stringify({ v: 1, morning: h === "morning" ? names : [], evening: h === "evening" ? names : [], minutes: { morning: 0, evening: 0 }, updatedAt: "" }));
-            window.dispatchEvent(new CustomEvent("purify:my-rule"));
-          }, half);
-          await sleep(page, 600);
-          const tile = await page.evaluate((h) => {
-            for (const el of document.querySelectorAll("[data-walk-tile]")) el.removeAttribute("data-walk-tile");
-            const picture = document.querySelector(`a[href="/prayers/personal/"] [data-carry="rule:${h}"]`);
-            const a = picture?.closest("a");
-            if (!a) return null;
-            a.scrollIntoView({ block: "center" });
-            a.setAttribute("data-walk-tile", "");
-            return { icon: picture.querySelector("img")?.getAttribute("src") ?? "", wears: [...document.querySelectorAll('a[href="/prayers/personal/"] [data-carry]')].map((el) => el.getAttribute("data-carry")) };
-          }, half);
-          if (!tile) {
-            note(going, [`no tile on Prayers wears the ${half} half's picture`], "/prayers/");
-            return;
-          }
-          await sleep(page, 500);
-          r = await walk(page, `rule-${half}`, () => page.locator("[data-walk-tile]").first().click(), { film });
-          const into = judge(r, { old: "route-leave", fresh: "route-settle", to: "/prayers/personal", carried: true });
-          const head = await page.evaluate(() => {
-            const on = document.querySelector(".rule-head-img[data-on]");
-            return {
-              part: on?.getAttribute("data-part") ?? null,
-              takes: [...document.querySelectorAll("[data-carry-into]")].map((el) => el.getAttribute("data-carry-into")),
-              top: Math.round(window.scrollY),
-              // The icon under the picture that arrived: whole, and not fading in again now the name is given back.
-              icon: on ? { opacity: Number(getComputedStyle(on).opacity), fading: on.getAnimations().filter((a) => a.playState === "running").length } : null,
-              titles: [...document.querySelectorAll("h1")].filter((h) => h.getClientRects().length).length,
-            };
-          });
-          if (head.part !== half) into.push(`the page opened on its ${head.part} half, and the tile wore the ${half} half`);
-          if (head.takes.length !== 1 || head.takes[0] !== `rule:${half}`) into.push(`the head takes ${JSON.stringify(head.takes)}, not the one picture of the ${half} half`);
-          if (head.top > 2) into.push(`the page opened ${head.top}px down, not at its top`);
-          if (!head.icon || head.icon.opacity < 0.99 || head.icon.fading) into.push(`the head's icon is not simply there once the picture has landed: ${JSON.stringify(head.icon)}`);
-          if (head.titles !== 1) into.push(`the page shows ${head.titles} names, not one`);
-          // The head's words stand on the picture, and a picture in flight is drawn over the page it arrives on: unless
-          // they are pictured apart, over it, the name is covered until the picture lands and then appears at once.
-          if (!r.pictured[0]?.apart?.includes("::view-transition-new(rule-words)")) into.push("the head's words are not pictured apart, over the picture arriving under them");
-          note(going, into, `${r.from} to ${r.to}, the tile in ${tile.icon}`);
-          if (film) await sheet(ctx, film, `rule-${half}`, r.stills);
-          r = await walk(page, `rule-${half}-back`, () => page.locator(chevron).first().click(), { film });
-          const out = judge(r, { old: "route-sink", fresh: "route-arrive", to: "/prayers", carried: true });
-          if (!r.pictured[0]?.apart?.includes("::view-transition-old(rule-words)")) out.push("the head's words are not pictured apart as the picture leaves from under them");
-          note(coming, out, `${r.from} to ${r.to}`);
-          if (film) await sheet(ctx, film, `rule-${half}-back`, r.stills);
-          await sleep(page, 600);
-        },
-      );
-    }
-
-    // A picture tile (Practices' Akathists): its shade, its name and its
-    // line stand on its picture. Until 1.9 they were under the picture as it
-    // travelled: gone in the first frame on the way out, and on the way back
-    // the picture arrived bare and the words stood on it only when the
-    // change was over, all at once (the film, 2026-11-11). They are pictured
-    // apart from it now, over it (lib/ui/routeMotion.ts, wear).
+    // The day's icon that stands in the middle of Prayers travels into the
+    // head of its prayer's page, and back into its place among the three
+    // (2.1, N25; components/prayers/home/Trip.tsx). Whichever the hour lit,
+    // so the walk says the same at any hour.
     await walkOn(
-      ["a picture tile: its picture travels to its page, and its words are gone as it lifts", "a picture tile: back, its words standing on the picture as it lands"],
+      ["the icon in the middle of Prayers: travelling into the head of its prayer's page", "the icon in the middle of Prayers: back, in its place among the three"],
       async ([going, coming], page) => {
         await at(page, "/prayers/");
-        // The walks after this one meet Prayers as a reader with no rule does.
-        await page.evaluate(() => {
-          localStorage.removeItem("purify.prayers.mine");
-          window.dispatchEvent(new CustomEvent("purify:my-rule"));
-        });
         await page.evaluate(() => window.scrollTo(0, 0));
-        await sleep(page, 300);
-        const practice = 'a.ui-card[href^="/prayers/akathists"]';
-        if (!(await page.locator(practice).count())) note(going, ["Prayers has no Akathists tile to tap"], "/prayers/");
-        else {
-          await page.locator(practice).first().scrollIntoViewIfNeeded();
-          await sleep(page, 700);
-          r = await walk(page, "tile", () => page.locator(practice).first().click(), { film });
-          note(going, judge(r, { old: "route-leave", fresh: "route-settle", to: "/prayers/akathists/theotokos", carried: true, over: { way: "out", things: 3 } }), `${r.from} to ${r.to}`);
-          if (film) await sheet(ctx, film, "tile", r.stills);
-          r = await walk(page, "tile-back", () => page.locator(chevron).first().click(), { film });
-          note(coming, judge(r, { old: "route-sink", fresh: "route-arrive", to: "/prayers", carried: true, over: { way: "back", things: 3 } }), `${r.from} to ${r.to}`);
-          if (film) await sheet(ctx, film, "tile-back", r.stills);
-          await page.evaluate(() => window.scrollTo(0, 0));
-          await sleep(page, 300);
+        await sleep(page, 500);
+        const lit = await page.evaluate(() => {
+          const trip = document.querySelector("[data-trip]");
+          const a = trip?.querySelector(`[data-panel="${trip.getAttribute("data-lit")}"]`);
+          return a ? { id: a.getAttribute("data-panel"), href: a.getAttribute("href"), icon: a.querySelector("img")?.getAttribute("src") ?? "", top: Math.round(a.getBoundingClientRect().top) } : null;
+        });
+        if (!lit) {
+          note(going, ["Prayers has no icon in its middle"], "/prayers/");
+          return;
         }
+        r = await walk(page, "trip", () => page.locator(`[data-trip] [data-panel="${lit.id}"]`).click(), { film });
+        const into = judge(r, { old: "route-leave", fresh: "route-settle", to: lit.href, carried: true });
+        const head = await page.evaluate(() => {
+          const img = [...document.querySelectorAll("[data-prayer-head-picture] img")].find((i) => i.getClientRects().length);
+          return { icon: img?.getAttribute("src") ?? null, opacity: img ? Number(getComputedStyle(img).opacity) : 0, top: Math.round(window.scrollY), titles: [...document.querySelectorAll("h1")].filter((h) => h.getClientRects().length).length };
+        });
+        // The evening's icon of Christ has a wide cut of its own for a page's head (lib/prayers/serviceArt.ts).
+        if (head.icon !== lit.icon && !(lit.id === "evening" && head.icon === "/sections/prayers.v4.jpg")) into.push(`the head stands under ${head.icon}, and the icon tapped is ${lit.icon}`);
+        if (head.opacity < 0.99) into.push("the head's icon is not simply there once the picture has landed");
+        if (head.top > 2) into.push(`the page opened ${head.top}px down, not at its top`);
+        if (head.titles !== 1) into.push(`the page shows ${head.titles} names, not one`);
+        note(going, into, `${r.from} to ${r.to}, with ${lit.icon}`);
+        if (film) await sheet(ctx, film, "trip", r.stills);
+        r = await walk(page, "trip-back", () => page.locator(chevron).first().click(), { film });
+        const out = judge(r, { old: "route-sink", fresh: "route-arrive", to: "/prayers", carried: true });
+        const home = await page.evaluate((id) => ({ lit: document.querySelector("[data-trip]")?.getAttribute("data-lit"), top: Math.round(document.querySelector(`[data-trip] [data-panel="${id}"]`)?.getBoundingClientRect().top ?? -1) }), lit.id);
+        if (home.lit !== lit.id || Math.abs(home.top - lit.top) > 2) out.push(`${home.lit} is in the middle, ${home.top}px down; ${lit.id} was left there, ${lit.top}px down`);
+        note(coming, out, `${r.from} to ${r.to}`);
+        if (film) await sheet(ctx, film, "trip-back", r.stills);
+        await sleep(page, 600);
       },
     );
 
@@ -1087,12 +1018,13 @@ export async function checkRouteMotion({ film = null, scale = 1, tell = null } =
       );
     }
 
-    // The Florilegium (build 89 notes 6 and 12). A starter's tile carries its
-    // picture to the head of the page it opens, and back. The Song of the
-    // Theotokos, whose icon the apps carry, so there is a picture with no
-    // network.
+    // The Florilegium (build 89 notes 6 and 12; made new for 2.1). A whole
+    // passage's cover carries its picture to the head of the page it opens, and
+    // back; its name stands under it, so nothing leaves or lands over the
+    // picture. The Song of the Theotokos, whose icon the apps carry, so there
+    // is a picture with no network.
     await walkOn(
-      ["a starter: its tile's picture travelling to the head of its page", "a starter: back, the picture back in its tile with its name on it as it lands"],
+      ["a starter: its tile's picture travelling to the head of its page", "a starter: back, the picture back in its tile"],
       async ([going, coming], page) => {
         await go(page, "/florilegium/");
         await sleep(page, 1200);
@@ -1100,32 +1032,33 @@ export async function checkRouteMotion({ film = null, scale = 1, tell = null } =
         r = await walk(page, "starter", () => page.locator('a[data-starter="magnificat"]').first().click(), { film });
         note(
           going,
-          judge(r, { old: "route-leave", fresh: "route-settle", to: "/florilegium/begin/magnificat", carried: true, over: { way: "out", things: 2 } }),
+          judge(r, { old: "route-leave", fresh: "route-settle", to: "/florilegium/begin/magnificat", carried: true }),
           `${r.from} to ${r.to}`,
         );
         if (film) await sheet(ctx, film, "starter", r.stills);
         r = await walk(page, "starter-back", () => page.locator(chevron).first().click(), { film });
-        note(coming, judge(r, { old: "route-sink", fresh: "route-arrive", to: "/florilegium", carried: true, over: { way: "back", things: 2 } }), `${r.from} to ${r.to}`);
+        note(coming, judge(r, { old: "route-sink", fresh: "route-arrive", to: "/florilegium", carried: true }), `${r.from} to ${r.to}`);
         if (film) await sheet(ctx, film, "starter-back", r.stills);
       },
     );
 
     // A gathering: in the apps, one page for all of them, which one named in
-    // its query. A page of its own, so opening it moves, and so does the way back.
+    // its query. A page of its own, so opening it moves, and so does the way
+    // back, and the faces on its tile grow into its head.
     await walkOn(
       ["a gathering in the apps: a page of its own, so it moves", "a gathering: back to the Florilegium"],
       async ([going, coming], page) => {
         await at(page, "/florilegium/", 1200);
         await nothingLocked(page);
         r = await walk(page, "gathering", () => page.locator('a[data-gathering="walk-gathering"]').first().click(), { film });
-        const opened = judge(r, { old: "route-leave", fresh: "route-settle", to: "/florilegium/gathering" });
+        const opened = judge(r, { old: "route-leave", fresh: "route-settle", to: "/florilegium/gathering", carried: true });
         const named = await page.evaluate(() => new URLSearchParams(location.search).get("g"));
         if (named !== "walk-gathering") opened.push(`the gathering named in the address is "${named}", not the one tapped`);
         if (!(await page.locator("[data-gathering-page]").count())) opened.push("the gathering's page did not draw");
         note(going, opened, `${r.from} to ${r.to}?g=${named}`);
         if (film) await sheet(ctx, film, "gathering", r.stills);
         r = await walk(page, "gathering-back", () => page.locator(chevron).first().click());
-        note(coming, judge(r, { old: "route-sink", fresh: "route-arrive", to: "/florilegium" }), `${r.from} to ${r.to}`);
+        note(coming, judge(r, { old: "route-sink", fresh: "route-arrive", to: "/florilegium", carried: true }), `${r.from} to ${r.to}`);
       },
     );
 
@@ -1163,10 +1096,10 @@ export async function checkRouteMotion({ film = null, scale = 1, tell = null } =
       }
     });
 
-    // A gathering kept from a starter wears the starter's picture in its row
+    // A gathering kept from a starter wears the starter's picture on its tile
     // (1.9, F1), and the picture travels to the head of its page, and back.
     await walkOn(
-      ["a gathering kept from a starter: its row's picture travelling to the head of its page", "a gathering kept from a starter: back, the picture back in its row"],
+      ["a gathering kept from a starter: its tile's picture travelling to the head of its page", "a gathering kept from a starter: back, the picture back in its tile"],
       async ([going, coming], page) => {
         await at(page, "/florilegium/", 1200);
         await nothingLocked(page);

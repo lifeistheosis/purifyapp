@@ -35,7 +35,7 @@ describe("1. You says the streak once", () => {
       expect(bars.length, file).toBeGreaterThan(0);
       for (const bar of bars) expect(bar, file).toContain("streak={false}");
     }
-    for (const file of ["components/today/TodayMobileV3.tsx", "components/mobile/PrayersMobile.tsx", "app/(app)/bible/page.tsx", "components/mobile/DiscoverMobile.tsx"]) {
+    for (const file of ["components/today/TodayMobileV3.tsx", "components/prayers/home/PrayersHome.tsx", "app/(app)/bible/page.tsx", "components/mobile/DiscoverMobile.tsx"]) {
       expect(read(file), file).not.toContain("streak={false}");
     }
   });
@@ -71,24 +71,6 @@ describe("19. You: Learn by heart as a row", () => {
       expect(words["you.verse.learnRow"].length, file).toBeGreaterThan(0);
       expect(words["you.verse.learnRow"], file).not.toContain("\u2014");
     }
-  });
-});
-
-describe("6. The prayer book as a plain list", () => {
-  it("its parts by name, with no numeral before them", () => {
-    const book = read("components/prayers/PrayerBookContents.tsx");
-    expect(book).not.toMatch(/\.numeral\b|font-serif text-ui font-medium italic/);
-    expect(read("lib/prayers/book.ts")).not.toMatch(/NUMERALS|numeral:/);
-  });
-
-  it("each prayer its name, and its minutes a quiet figure at the row's end, with no dotted leader", () => {
-    const book = read("components/prayers/PrayerBookContents.tsx");
-    // Its name, and nothing over it.
-    expect(book).toContain('<span className="flex-1 font-heading text-body font-semibold leading-[1.3] text-paper/92">{title}</span>');
-    // A new prayer says New there until it is opened (2.1).
-    expect(book.replace(/\s+/g, " ")).toContain('<NewUntilOpened href={href} className="ms-auto shrink-0 font-sans text-ui tabular-nums text-quiet"> {length ? <span data-book-length="">{length}</span> : null} </NewUntilOpened>');
-    expect(book).not.toMatch(/book-leader|\bLeader\b/);
-    expect(read("app/globals.css")).not.toContain(".book-leader");
   });
 });
 
@@ -156,7 +138,7 @@ describe("16. The Fast: past days as marks", () => {
     expect(page).toContain('<ul className="grid grid-cols-7 gap-y-2">');
     expect(page).toContain("{[...recent].reverse().map((r) => {");
     expect(page).toContain("<FastGlyph kind={r.kind} size={14} />");
-    expect(page).toContain('m ? "bg-paper/15" : "ring-1 ring-paper/15",');
+    expect(page).toContain('m ? "bg-line" : "ring-1 ring-line",');
     expect(page).toContain("{r.date.getDate()}");
     // The fast is not named on every day: only in the day a tap opens (and in Today's card).
     const marks = page.slice(page.indexOf('<ul className="grid grid-cols-7'), page.indexOf("</ul>", page.indexOf('<ul className="grid grid-cols-7')));
@@ -294,33 +276,6 @@ describe("7. Settings: Reading on the page, the rest as rows", () => {
   });
 });
 
-describe("5. Prayers in four parts", () => {
-  const page = read("components/mobile/PrayersMobile.tsx");
-
-  it("Your rule at the head, then Pray now with the hour's one prayer, then Ways to pray, then the prayer book", () => {
-    const at = (s: string) => {
-      const i = page.indexOf(s);
-      expect(i, s).toBeGreaterThan(-1);
-      return i;
-    };
-    const order = ["<RuleToday", '<T k="today.prayNow.eyebrow" />', '<T k="prayers.waysToPray" />', '<T k="prayers.bookTitle" />'].map(at);
-    expect(order).toEqual([...order].sort((a, b) => a - b));
-    expect(page).toContain('<PrayNow variant="mobile" hourOnly leaveOut={["jesus-prayer"]} />');
-    // The heart's card, the chants' shelf and Practices are gone from the phone: each now a tile.
-    expect(page).not.toMatch(/prayers\.heart\.|<ChantsDoor|ui\.practices|data-practices/);
-  });
-
-  it("Pray now with hourOnly is the hour's one prayer: nothing to pick up again, no second", () => {
-    const now = read("components/prayers/PrayNow.tsx");
-    expect(now).toContain("const last = hourOnly ? undefined : recents.find((r) => !leaveOut.includes(r.id));");
-    expect(now).toContain("max: hourOnly ? 1 : SLOTS - cards.length,");
-  });
-
-  it("Ways to pray has its name in every language", () => {
-    for (const [file, words] of catalogs()) expect(typeof words["prayers.waysToPray"], file).toBe("string");
-  });
-});
-
 describe("2. Discover's doors as tiles, and Arrange sections", () => {
   // The tiles took their own pictures on 2026-12-24 (his word: "can you make this design the standard?") and the
   // wide box with its line inside on 2026-12-27 (note 66), which the computer keeps; the phone's stand as a wall
@@ -345,7 +300,7 @@ describe("2. Discover's doors as tiles, and Arrange sections", () => {
     // A word longer than the tile is wide wraps inside it.
     expect(tiles).toMatch(/data-tile-name="" className="relative min-w-0 text-balance break-words hyphens-auto /);
     // Never an empty box while its picture comes: the tiny preview, blurred, under it.
-    expect(tiles).toMatch(/door\.preview \? \(\s*<span aria-hidden className="printed absolute inset-0 scale-110 bg-cover bg-center blur-md"/);
+    expect(tiles).toMatch(/door\.preview \? \(\s*<span aria-hidden className="printed absolute inset-0 scale-110 bg-cover bg-center blur-md pointer-events-none"/);
     // In the reader's own order, laid before the first paint by the list's own script.
     expect(tiles).toMatch(/useSyncExternalStore\(subscribeOrder, \(\) => readOrder\(first\)\.join\("\\n"\), \(\) => firstKey\)/);
     expect(read("lib/discover/doorOrder.ts")).toContain("[data-door-tiles]");

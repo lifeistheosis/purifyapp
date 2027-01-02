@@ -7,6 +7,8 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import type { FlorilegiumItem } from "@/lib/florilegium/florilegium";
+import { gatheringPictures, passagePicture } from "@/lib/florilegium/pictures";
 import { STARTERS, starterItems, starterOf, starterPicture, starterReference } from "@/lib/florilegium/starters";
 
 const read = (rel: string) => fs.readFileSync(path.resolve(__dirname, "../../..", rel), "utf8");
@@ -56,10 +58,10 @@ describe("the starters", () => {
 });
 
 describe("the first page", () => {
-  it("gives the naming field its own id, so its label is its own and not the page's title", () => {
-    expect(HUB).toContain('htmlFor="florilegium-name"');
-    expect(HUB).toContain('id="florilegium-name"');
-    expect(HUB).not.toContain('id="florilegium-title"');
+  it("has one heading, and a field that is named by what it asks for", () => {
+    expect(HUB).not.toContain("<h1");
+    const name = read("components/florilegium/NameSheet.tsx");
+    expect(name).toContain('aria-label={t("study.florilegium.nameThisGathering")}');
   });
 
   it("says synced only after the server took the collections or handed them over", () => {
@@ -83,8 +85,6 @@ describe("the first page", () => {
 // What a reader would notice if this broke: the Theotokos's icon on a
 // gathering that is not her song, or a kept starter back under the plain book.
 describe("a gathering kept from a starter", () => {
-  const ROW = read("components/florilegium/GatheringRow.tsx");
-  const DETAIL = read("components/florilegium/FlorilegiumDetail.tsx");
   const kept = (id: string) => {
     const s = STARTERS.find((x) => x.id === id)!;
     return { s, items: starterItems(s, "Book") };
@@ -110,27 +110,12 @@ describe("a gathering kept from a starter", () => {
     expect(starterOf({ items: items.map((i) => ({ ...i, chapter: 2 })) })).toBeUndefined();
   });
 
-  it("wears the starter's own picture on its row, and the check while a line goes in", () => {
-    expect(starterPicture(kept("magnificat").s).src).toBeTruthy();
-    // The picture stays while a line goes in, so nothing before the name moves; the check stands at the row's end.
-    expect(ROW).toContain("const starter = starterOf(f);");
-    expect(ROW).toContain("const picture = starter ? starterPicture(starter) : null;");
-    expect(ROW).toContain("<CoverArt src={picture.src} fallback={picture.fallback} size={72}");
-    expect(ROW).toContain('{gathered ? <Check size={18} className="shrink-0 text-paper" /> : null}');
-    // Every other gathering wears nothing before its name: a row has no icon tile (1.9, the fifteen screens, rule 4).
-    expect(ROW).not.toContain("FLOR_PLATE");
-  });
-
-  it("carries the picture from its row on the first page to the head of its own page, under its own key", () => {
-    expect(ROW).toContain("export const gatheringCarry = (id: string) => `gathering:${id}`;");
-    // Only where the row is a place to go: in the sheet that picks a gathering it is a choice.
-    expect(ROW).toContain("data-carry={carry ? gatheringCarry(f.id) : undefined}");
-    expect(HUB).toContain("<GatheringRowBody f={f} carry />");
-    expect(read("components/florilegium/FlorilegiumPickerSheet.tsx")).not.toMatch(/<GatheringRowBody[^>]*\bcarry\b/);
-    expect(DETAIL).toContain("data-carry-into={gatheringCarry(f.id)}");
-    // Not the picture's address, which the starter's own tile on the same page travels under.
-    expect(ROW).not.toContain("data-carry={picture.src}");
-    // The booklet is the reader's words: the picture stays off the printed page.
-    expect(DETAIL).toMatch(/data-carry-into=\{gatheringCarry\(f\.id\)\}\s+className="[^"]*\bprint:hidden\b/);
+  it("wears the picture it was offered under, and no other", () => {
+    // pictures.test.ts holds the rest of a gathering's cover; starterPicture is the one Today and You draw.
+    for (const s of STARTERS) {
+      const cover = gatheringPictures({ items: starterItems(s, "Book").map((item, i) => ({ ...item, id: String(i), addedAt: i }) as FlorilegiumItem) }, false);
+      expect(cover.map((p) => p.key), s.id).toEqual([passagePicture(s, false)?.key]);
+      expect(starterPicture(s).src, s.id).toBe(cover[0].src);
+    }
   });
 });

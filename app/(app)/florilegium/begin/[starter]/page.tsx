@@ -32,7 +32,11 @@ export default async function StarterRoute({ params }: { params: Params }) {
   return (
     <>
       <MobileTopBar titleKey={s.nameKey} back backFallback="/florilegium" revealTitleOn="florilegium-title" />
-      <StarterPage id={s.id} />
+      <section data-florilegium-page="passage" className="px-5 pb-12 pt-4 md:px-8 md:py-14">
+        <div className="mx-auto w-full max-w-[640px]">
+          <StarterPage id={s.id} />
+        </div>
+      </section>
     </>
   );
 }

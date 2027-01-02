@@ -61,7 +61,7 @@ function Explain({ label, children }: { label: string; children: ReactNode }) {
         <Info size={20} />
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} title={label} desktop openFull>
-        <div className="pb-1 pt-1 font-sans text-detail leading-relaxed text-paper/85">{children}</div>
+        <div className="pb-1 pt-1 font-sans text-detail leading-relaxed text-ink">{children}</div>
       </Sheet>
     </>
   );
@@ -111,11 +111,11 @@ function ActionRow({
         {trailing}
       </div>
       {note ? (
-        <p aria-live="polite" className="mt-2.5 font-sans text-caption leading-snug text-paper/55">
+        <p aria-live="polite" className="mt-2.5 font-sans text-caption leading-snug text-quiet">
           {note}
         </p>
       ) : null}
-      {why ? <p data-saint-ask-why="" className="mt-1 font-sans text-caption leading-snug text-paper/55">{why}</p> : null}
+      {why ? <p data-saint-ask-why="" className="mt-1 font-sans text-caption leading-snug text-quiet">{why}</p> : null}
     </div>
   );
 }
@@ -124,10 +124,10 @@ function RequestExplainer() {
   const { t } = useTranslate();
   return (
     <>
-      <p className="mb-2 font-semibold text-paper">{t("saints.bump.requesting")}</p>
+      <p className="mb-2 font-semibold text-ink">{t("saints.bump.requesting")}</p>
       <p>
         {t("saints.bump.requestExplainer1")}{" "}
-        <em className="text-paper">{t("saints.bump.requestQuote")}</em>
+        <em className="text-ink">{t("saints.bump.requestQuote")}</em>
       </p>
       <p className="mt-2">{t("saints.bump.requestExplainer2")}</p>
     </>
@@ -138,11 +138,11 @@ function CompleteExplainer() {
   const { t } = useTranslate();
   return (
     <>
-      <p className="mb-2 font-semibold text-paper">{t("saints.bump.fullyPublished")}</p>
+      <p className="mb-2 font-semibold text-ink">{t("saints.bump.fullyPublished")}</p>
       <p>{t("saints.bump.completeExplainer1")}</p>
-      <p className="mt-2 text-paper/65">
+      <p className="mt-2 text-quiet">
         {t("saints.bump.completeExplainer2")}{" "}
-        <Link href={websiteHref("/support/contact")} className="text-paper underline-offset-4 hover:underline">
+        <Link href={websiteHref("/support/contact")} className="text-ink underline-offset-4 hover:underline">
           {t("saints.bump.letUsKnow")}
         </Link>
         .

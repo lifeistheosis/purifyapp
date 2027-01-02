@@ -220,7 +220,7 @@ describe("a saint's own words", () => {
 describe("a quotation inside a saint's life", () => {
   it("names where it stands, and the words are there, or says they are not", () => {
     const entries = Object.entries(LIFE_QUOTES).flatMap(([slug, list]) => list.map((q) => ({ slug, q })));
-    expect(entries.length).toBe(5);
+    expect(entries.length).toBe(7);
     for (const { slug, q } of entries) {
       const life = SAINTS.find((s) => s.slug === slug)!.life.join("\n");
       expect(life.includes(q.words), `${slug}: ${q.words}`).toBe(true);
@@ -318,7 +318,7 @@ describe("a line the interface gave to the Fathers", () => {
       }
       for (const key of h.where) expect(/the Fathers/i.test(EN[key]), key).toBe(false);
     }
-    for (const file of ["components/mobile/PrayersMobile.tsx", "app/(app)/prayers/page.tsx", "components/prayers/PrayersTodayClient.tsx"]) {
+    for (const file of ["components/prayers/home/PrayersHome.tsx", "app/(app)/prayers/page.tsx", "components/prayers/PrayersTodayClient.tsx"]) {
       expect(fs.readFileSync(path.join(ROOT, file), "utf8"), file).not.toContain('cite={{ kind: "untraced" }}');
     }
   });

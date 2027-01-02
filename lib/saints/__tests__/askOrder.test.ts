@@ -28,7 +28,7 @@ describe("what an ask does, said under its count", () => {
   it("stands under the count where readers can ask, and not on a saint fully published", () => {
     const button = read("components/saints/BumpButton.tsx");
     expect(button.match(/why=\{t\("saints\.ask\.order"\)\}/g)).toHaveLength(2);
-    expect(button).toContain('{why ? <p data-saint-ask-why="" className="mt-1 font-sans text-caption leading-snug text-paper/55">{why}</p> : null}');
+    expect(button).toContain('{why ? <p data-saint-ask-why="" className="mt-1 font-sans text-caption leading-snug text-quiet">{why}</p> : null}');
     const complete = button.slice(button.indexOf("if (complete) {"), button.indexOf("if (!liveSignedIn) {"));
     expect(complete).not.toContain("saints.ask.order");
   });

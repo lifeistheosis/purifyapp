@@ -10,6 +10,7 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 
+import { TEST_BUILD } from "@/lib/build/testBuild";
 import type { TapPart } from "@/lib/errors/useTapPart";
 
 import heads from "./heads.json";
@@ -22,11 +23,18 @@ export type StoryHead = {
   hook: string;
   /** What it leaves with the reader, for the rest of the day. */
   kept: string;
+  /** Where those words stand, when they are not the saint's own. */
+  from?: string;
+  /** It quotes a book (lib/saints/waitingWorks.ts), or opens out of an icon (`iconWaits`), that waits for a priest's word: so it opens in a build for Ven's own phone alone. */
+  waits?: boolean;
 };
 const HEADS: Readonly<Record<string, StoryHead>> = Object.fromEntries(Object.entries(heads).map(([slug, head]) => [slug, { slug, ...head }]));
 
 /** What is said of a saint's story before it is opened, or null where none is written. */
-export const storyOf = (slug: string | null | undefined): StoryHead | null => (slug ? (HEADS[slug] ?? null) : null);
+export const storyOf = (slug: string | null | undefined): StoryHead | null => {
+  const head = slug ? HEADS[slug] : undefined;
+  return head && (!head.waits || TEST_BUILD) ? head : null;
+};
 
 const PARTS = new Map<string, TapPart<SaintStory>>();
 /** The story itself, as a part of the screen that a tap asks for (lib/errors/useTapPart.ts). */

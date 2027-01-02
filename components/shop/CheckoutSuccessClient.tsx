@@ -61,7 +61,7 @@ export function CheckoutSuccessClient() {
         :where([data-motion="reduce"]) .purify-check { animation: none; stroke-dashoffset: 0; }
       `}</style>
 
-      <div className="purify-pop mx-auto flex h-20 w-20 items-center justify-center rounded-full border-2 border-paper/60 bg-paper/10">
+      <div className="purify-pop mx-auto flex h-20 w-20 items-center justify-center rounded-full border-2 border-quiet bg-fill">
         <svg
           viewBox="0 0 40 40"
           className="h-10 w-10"
@@ -80,22 +80,22 @@ export function CheckoutSuccessClient() {
       </div>
 
       <div className="purify-rise purify-rise-1">
-        <p className="mt-6 font-sans text-caption font-semibold text-paper/60">
+        <p className="mt-6 font-sans text-caption font-semibold text-quiet">
           {t("shop.purifyShop")}
         </p>
-        <h1 className="mt-3 text-heading md:text-display-sm text-paper">
+        <h1 className="mt-3 text-heading md:text-display-sm text-ink">
           {t("study.thankYou")}
         </h1>
       </div>
 
       <div className="purify-rise purify-rise-2">
-        <p className="mt-4 font-serif text-lede text-paper/70 leading-[1.65]">
+        <p className="mt-4 font-serif text-lede text-quiet leading-[1.65]">
           {t("shop.yourOrderIsConfirmedA")}
         </p>
         {order ? (
-          <p className="mt-3 font-sans text-caption text-paper/60">
+          <p className="mt-3 font-sans text-caption text-quiet">
             {t("shop.confirmationNumber")}{" "}
-            <span className="font-semibold tracking-wide text-paper/80">
+            <span className="font-semibold tracking-wide text-ink">
               {orderConfirmationNumber(order)}
             </span>
           </p>
@@ -160,9 +160,9 @@ function FollowUpOffer({ orderId }: { orderId: string }) {
   return (
     <div className="purify-rise purify-rise-3 mx-auto mt-12 max-w-[420px] text-start">
       {added ? (
-        <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-sans text-detail text-paper/75">
+        <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-sans text-detail text-quiet">
           {t("shop.addedToCart")}
-          <Link href="/shop/cart" className="inline-flex min-h-11 items-center font-semibold text-paper underline underline-offset-4">
+          <Link href="/shop/cart" className="inline-flex min-h-11 items-center font-semibold text-ink underline underline-offset-4">
             {t("shop.viewCartCheckOut")}
           </Link>
         </p>

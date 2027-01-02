@@ -260,17 +260,36 @@ shows an empty card.
 
 ## 5. iPhone
 
-Still the Night look of 1.6, with the Mosaic pictures in
-`docs/vault/widgets-night`, until they are drawn on the same design.
-
 A WidgetKit extension (`ios/App/PurifyWidgets`), its own App ID and
 provisioning profile, and an App Group shared with the app
 (`group.net.purifyapp.purify`). It reads its own copy of the day table and the
-App Group's UserDefaults. Lock screen widgets (iOS 16+): the streak ring, the
-verse, the days to the next fast, and the saint. It cannot be built on the
-Windows PC: it is proven by a CI build the owner starts and a walk on his
-phone. Apple's side (App ID, App Group, profile) is set up by the owner; the
-steps are in `docs/IOS_BUILD_SETUP.md`.
+App Group's UserDefaults. Apple's side (App ID, App Group, profile) is set up
+by the owner; the steps are in `docs/IOS_BUILD_SETUP.md`.
+
+**The faces are Android's, by the same measures.** A change to one is a change
+to the other, and `lib/widget/__tests__/iosFaces.test.ts` holds the two to the
+same words and the same pictures.
+
+- `HomeFaces.swift`: the eight faces, each saying what a tap opens, what
+  VoiceOver hears, and laying itself out with a `Pen`.
+- `WidgetPen.swift`: the pen, as `WidgetPen.java` and `WidgetArt.java`. It
+  leaves a list of marks, each at its place in points. Neither file knows
+  SwiftUI, so both are compiled and looked at on any machine (section 7).
+- `WidgetMoment.swift`, `WidgetStore.swift`, `WidgetTimeline.swift`: what a
+  widget shows at one moment, where it is read from, and when it turns over.
+- `HomeViews.swift` shows the marks. It is what only the phone knows: the app's
+  own letters (`DMSans-*.ttf`, the same files as Android's) or Apple's where
+  ours lack one, the drawings printed in the look's two colors, the icons cut
+  to their frame.
+- Where the phone tints its widgets (iOS 18 and newer) every part is white, as
+  strong as its job asks, and an icon stays as it is. Where it takes the ground
+  away (StandBy, an iPad's lock screen) a face wears Dark.
+- WidgetKit draws nothing of a widget whose picture holds more pixels than the
+  widget does. Every picture is cut to its box and made a little under it.
+- Every family comes small, medium and large. Rotating turns every twenty
+  minutes, as its entries change: iOS lets no widget move by itself.
+- The lock screen's (`LockViews.swift`): the streak ring, the verse, the days
+  to the next fast, and the saint, in the system's own glass.
 
 ## 6. Remember the verse (1.9)
 
@@ -286,8 +305,8 @@ verse. It shows today's face from the
   the reference stands large in the words' place; answered, the whole verse
   with the check and when it comes back. A verse too long for the card gives
   way to its reference alone.
-- iPhone (`RememberWidget`): small and medium the same way, and the lock
-  screen's rectangle: the reference over the verse at its step, or the line.
+- iPhone (`RememberWidget`): the same face, and the lock screen's rectangle:
+  the reference over the verse at its step, or the line.
 - A reader without Plus sees the same widget: the card on Today shows every
   reader the verse at its step, and the lock on checking the words is in the
   app. The widget never mentions Plus.
@@ -299,3 +318,11 @@ verse. It shows today's face from the
 Android's own engine (Robolectric's, with its real graphics), from the code that
 ships and from what the app's own code hands over, at any size, day, look,
 language and letter size. Its README says how.
+
+Its folder `iphone/` does the same for the iPhone: the two Swift files that lay
+a face out are compiled for this machine, and a browser measures and draws the
+letters. `sweep.mjs` asks Today and the countdown of every fast rule, every
+feast and the longest names, in every language, and tells what is cut or stands
+outside. What only Apple's own code can show (`HomeViews.swift`) is photographed
+in Apple's simulator on GitHub's Mac: the iOS workflow with `widgets` ticked. It
+signs, sends and publishes nothing.

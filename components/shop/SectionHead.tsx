@@ -13,7 +13,7 @@ export function SectionHead({ id, title, end }: { id?: string; title: ReactNode;
   return (
     // 16 under it on a phone and 24 on a computer, to its pieces (docs/plans/shop/front-page.md, "The scale").
     <div className="flex items-end justify-between gap-4 px-5 pb-4 tab:px-0 tab:pb-6">
-      <h2 id={id} className="shop-ink text-title-sm leading-tight text-paper tab:text-title tab:leading-[1.15]">
+      <h2 id={id} className="shop-ink text-title-sm leading-tight text-ink tab:text-title tab:leading-[1.15]">
         {title}
       </h2>
       {/* What stands at the line's end keeps its 44px for a finger without making the line taller. */}
@@ -27,7 +27,7 @@ export function SeeAll({ href, children }: { href: string; children: ReactNode }
   return (
     <Link
       href={href}
-      className="hit-44 inline-flex min-h-11 shrink-0 items-center font-sans text-detail font-medium text-paper/60 transition-colors hover:text-paper motion-reduce:transition-none"
+      className="hit-44 inline-flex min-h-11 shrink-0 items-center font-sans text-detail font-medium text-quiet transition-colors hover:text-ink motion-reduce:transition-none"
     >
       {children}
     </Link>

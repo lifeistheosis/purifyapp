@@ -2,9 +2,9 @@
 
 What it carries, and what each row waits for: `../next-push.md`. This folder holds the tree.
 
-**The tree:** `8d421fc2c4e97ca06967afbd51511eb4e25bc024`, fifteen rows on the live `main` of January 1 (`74e1dd3ae`), dated January 2. The proof: `proof.txt`. The checker's list: `check-list.md`.
+**The tree:** `08ea4dbda0ac55c12ad60c61509f0c1d897cb0c6`, sixteen rows on the live `main` of January 1 (`74e1dd3ae`), dated January 2. The proof: `proof.txt`. The checker's list: `check-list.md`.
 
-**The checker's word: yes, to this very tree** (January 2, 01:14 UTC, `check.md`), dated January 2. Pushed on another day its dates and so its id are made anew, and it is proved and read again. The push itself after 12:00 UTC on January 2, at Ven's typed word.
+**The checker's word: yes, to this very tree** (January 2, 03:17 UTC, `check.md`), dated January 2. Pushed on another day its dates and so its id are made anew, and it is proved and read again. The push itself after 12:00 UTC on January 2, at Ven's typed word.
 
 | File | What it is |
 |---|---|

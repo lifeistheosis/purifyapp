@@ -1,0 +1,61 @@
+{
+  "slug": "john-the-baptist",
+  "minutes": 1,
+  "cards": [
+    {
+      "title": "St. John the Forerunner",
+      "day": "January 7",
+      "text": "Three times they ask who he is, and three times he says who he is not. Yesterday the Church told how Christ was baptized. Today she honors John the Baptist, who baptized Him.",
+      "gloss": "Forerunner: one who goes ahead to make the way ready"
+    },
+    {
+      "scene": "judea",
+      "text": "John, a priest’s son, lives in the desert, wears camel’s hair, and eats locusts and wild honey."
+    },
+    {
+      "scene": "jordan",
+      "text": "God’s word comes to him. By the river Jordan he tells everyone to turn back to God. All Judea comes to be baptized."
+    },
+    {
+      "text": "Then Jesus comes too. John tries to stop Him: “I have need to be baptized of thee, and comest thou to me?” But he does as Jesus asks, and baptizes Him.",
+      "gloss": "Of thee: by you",
+      "cite": { "kind": "scripture", "book": "matthew", "chapter": 3, "from": 14 },
+      "shown": { "kind": "scripture", "href": "/bible/matthew/3#v14", "book": "matthew", "reference": "3:14", "translation": "kjv" }
+    },
+    {
+      "text": "The heavens open. The Holy Spirit comes down like a dove, and a voice from heaven says: “This is my beloved Son, in whom I am well pleased.”",
+      "cite": { "kind": "scripture", "book": "matthew", "chapter": 3, "from": 17 },
+      "shown": { "kind": "scripture", "href": "/bible/matthew/3#v17", "book": "matthew", "reference": "3:17", "translation": "kjv" }
+    },
+    {
+      "text": "Priests come from Jerusalem. Is he the Christ? No. Elijah? No. That prophet? No. Then who is he? “I am the voice of one crying in the wilderness, Make straight the way of the Lord, as said the prophet Esaias.”",
+      "gloss": "That prophet: the one Moses said would come. Esaias: Isaiah",
+      "cite": { "kind": "scripture", "book": "john", "chapter": 1, "from": 23 },
+      "shown": { "kind": "scripture", "href": "/bible/john/1#v23", "book": "john", "reference": "1:23", "translation": "kjv" }
+    },
+    {
+      "text": "Two days later he sees Jesus walking by, and says: “Behold the Lamb of God!” Two of his own disciples hear it and follow Jesus. One is Andrew, Peter’s brother.",
+      "gloss": "Lamb of God: the One who takes away the sin of the world",
+      "cite": { "kind": "scripture", "book": "john", "chapter": 1, "from": 36 },
+      "shown": { "kind": "scripture", "href": "/bible/john/1#v36", "book": "john", "reference": "1:36", "translation": "kjv" }
+    },
+    {
+      "scene": "prison",
+      "text": "He tells King Herod: you may not have your brother’s wife. For this he is killed in prison. Jesus has said of him: “Among them that are born of women there hath not risen a greater than John the Baptist ...”",
+      "cite": { "kind": "scripture", "book": "matthew", "chapter": 11, "from": 11 },
+      "shown": { "kind": "scripture", "href": "/bible/matthew/11#v11", "book": "matthew", "reference": "11:11", "translation": "kjv" }
+    },
+    {
+      "title": "Take this with you today",
+      "text": "Before his arrest, his disciples tell him that everyone now goes to Jesus. John says his joy is full: “He must increase, but I must decrease.”",
+      "cite": { "kind": "scripture", "book": "john", "chapter": 3, "from": 30 },
+      "shown": { "kind": "scripture", "href": "/bible/john/3#v30", "book": "john", "reference": "3:30", "translation": "kjv" },
+      "by": "John 3:30"
+    }
+  ],
+  "doors": {
+    "orthodox": { "label": "Read the Gospels on him", "href": "/saints/john-the-baptist/selected-passages" },
+    "learning": { "label": "Read his life", "href": "/saints/john-the-baptist" },
+    "new": { "label": "Read it in the Gospel", "href": "/bible/john/1#v19" }
+  }
+}

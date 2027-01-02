@@ -21,12 +21,9 @@ describe("a rule's source, said once for each run", () => {
     expect(sourceOnce([])).toEqual([]);
   });
 
-  it("is how Your rule and the day's checklist write their rows", () => {
+  it("is how Your rule writes its rows", () => {
     const builder = read("components/prayers/mine/MyRuleBuilder.tsx");
     expect(builder).toContain('const says = sourceOnce(rule[p].map((item) => (item.kind === "prayer" ? item.rule : null)));');
     expect(builder).toContain('says[i] ? t("prayers.mine.fromRule", { rule: ruleNameOf(item.rule) }) : null');
-    const checklist = read("components/prayers/RuleToday.tsx");
-    expect(checklist).toContain("const says = sourceOnce(shown.map(");
-    expect(checklist).toContain('return says ? t("prayers.mine.fromRule", { rule: ruleName(row.fromRule) }) : "";');
   });
 });

@@ -37,14 +37,14 @@ describe("Buy now and the box stay under the finger when the agreement is asked 
   const buyNow = BAR.indexOf("onClick={startCheckout}");
   const box = BAR.indexOf("ref={agreeRef}");
   // The line the reader sees: the one element inked as an error.
-  const line = BAR.indexOf("text-crimson-soft");
+  const line = BAR.indexOf("text-red");
 
   it("reads the bar, Buy now, the box and the line", () => {
     expect(BAR).toContain('"fixed inset-x-0 bottom-0 ');
     expect(buyNow).toBeGreaterThan(0);
     expect(box).toBeGreaterThan(buyNow);
     expect(line).toBeGreaterThan(0);
-    expect(BAR.indexOf("text-crimson-soft", line + 1), "one line for what a tap says").toBe(-1);
+    expect(BAR.indexOf("text-red", line + 1), "one line for what a tap says").toBe(-1);
   });
 
   it("on a phone the line stands at the bar's head, before Buy now and the box", () => {

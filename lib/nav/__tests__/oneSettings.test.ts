@@ -251,12 +251,12 @@ describe("the account's screens on a phone", () => {
     // has another home on a phone is the desktop's only.
     const data = code(`${SIGNED}/data/page.tsx`);
     expect(data).toMatch(
-      /<div className="hidden md:contents native-md-hidden"[^>]*>\s*<ProfileSettings \/>\s*<PushOptIn \/>\s*<CommunityPushSwitch \/>\s*<EmailPreferences \/>\s*<\/div>/,
+      /<div className="hidden md:contents native-md-hidden"[^>]*>\s*<ProfileSettings \/>\s*<PushOptIn \/>\s*<AlertSwitches \/>\s*<EmailPreferences \/>\s*<\/div>/,
     );
     expect(data).not.toContain("PatronSaintPicker");
-    // Reminders, Community's switch beside them (1.8), and email: the Notifications screen.
+    // Reminders, the other alerts beside them (N55), and email: the Notifications screen.
     const notifications = code(`${SIGNED}/notifications/page.tsx`);
-    expect(notifications).toMatch(/<PushOptIn \/>\s*<AlertSwitches[^>]*\/>\s*<EmailPreferences \/>/);
+    expect(notifications).toMatch(/<PushOptIn \/>\s*<AlertSwitches[^>]*\/>\s*<EmailPreferences[^>]*\/>/);
     // The patron saint: the Profile screen, on a phone; the left column, beside every section, on a computer.
     expect(code("components/profile/ProfileTabClient.tsx")).toMatch(/\{wide \? null : \(\s*<div className="space-y-4 md:hidden native-md-block">\s*\{awaited \? \(\s*outlines\s*\) : \(\s*<>\s*<ReaderCard whole \/>\s*<KeepTray \/>\s*<\/>\s*\)\}/);
     expect(code("components/account/AccountFrame.tsx").match(/<KeepTray \/>/g)).toHaveLength(1);
@@ -296,7 +296,7 @@ describe("Security (2.3, his note 40: \"full security design revamp\")", () => {
     expect(password.indexOf("signInWithPassword({")).toBeGreaterThan(0);
     expect(password.indexOf("signInWithPassword({")).toBeLessThan(password.indexOf("updateUser({"));
     expect(password).toContain('supabase.rpc("mark_password_set")');
-    expect(code(`${dir}/SignOutEverywhereRow.tsx`)).toContain('signOut({ scope: "global" })');
+    expect(code(`${dir}/SignOutEverywhereRow.tsx`)).toContain("signOutEverywhere(createClient().auth, isNativeClient())");
     expect(code("components/profile/ProfileDevices.tsx")).toContain("await expectOk(res);");
     // Lifting a block asks first; a mute does not.
     expect(code(`${dir}/BlockedRow.tsx`)).toContain("onClick={() => setConfirming(b)}");

@@ -18,7 +18,7 @@
 //   5. Today's account card, back from a sign-in, and the reminders in
 //      Settings, on the same silent phone: each says it did not work and
 //      offers the tap again. In Settings that is the switch of the prayer that
-//      was tapped, and its own row says so.
+//      was tapped, and a line under the two says so.
 //
 // The phone's own code is stood in for (a browser has none): its question is
 // answered yes, and its request for an address is left unanswered. A session
@@ -216,6 +216,8 @@ for (const testers of [false, true]) {
     "purify:level": "inquirer",
     "purify:fasting-rule": "hidden",
     "purify:week": JSON.stringify({ at: 1, day: today, passed: 0 }),
+    // Today shows one card at a time (January 2, 2027): the kept day's own is put away, as a reader can.
+    "purify:week.away": today,
     "purify:keep": "in",
     ...SIGNED_IN,
     ...TESTERS,
@@ -246,13 +248,14 @@ for (const testers of [false, true]) {
 {
   const { ctx, page } = await phone({ "purify:onboarded": "99", ...SIGNED_IN });
   await go(page, "/account/notifications");
-  const prayer = (name) => page.getByRole("switch", { name: `Prayer reminders: ${name}`, exact: true });
-  const evening = prayer("Evening");
+  const prayer = (name) => page.getByRole("switch", { name, exact: true });
+  const evening = prayer("Evening prayer");
   const there = await evening.waitFor({ timeout: 30000 }).then(() => true, () => false);
-  say(there && (await prayer("Morning").count()) === 1, "Settings: a switch for each prayer is there for a signed-in reader");
+  say(there && (await prayer("Morning prayer").count()) === 1, "Settings: a switch for each prayer is there for a signed-in reader");
   if (there) {
-    await evening.evaluate((el) => el.closest("section")?.setAttribute("data-walk", "reminders"));
-    const box = page.locator('[data-walk="reminders"]');
+    const box = page.locator("#reminders");
+    // The phone is read first: a switch that is still waiting for it takes no tap.
+    await page.waitForFunction(() => document.querySelector('#reminders [role="switch"]:not([aria-disabled])'), null, { timeout: 15000 }).catch(() => {});
     await evening.click();
     const said = box.getByText("Reminders could not be turned on just now.");
     await said.waitFor({ timeout: 25000 }).catch(() => {});
@@ -261,7 +264,7 @@ for (const testers of [false, true]) {
     if (STILLS) {
       await page.waitForTimeout(600);
       await box.screenshot({ path: path.join(STILLS, "6-settings-failed.png") });
-      say(printMockCheck(await checkMock(page, '[data-walk="reminders"]'), "6-settings-failed.png"), "the house's rules on 6-settings-failed.png");
+      say(printMockCheck(await checkMock(page, "#reminders"), "6-settings-failed.png"), "the house's rules on 6-settings-failed.png");
     }
   }
   await ctx.close();

@@ -392,7 +392,7 @@ describe("the bar that wears it", () => {
   const rules = (name: string) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => [m[1].trim().replace(/\s+/g, " "), m[2]] as const).filter(([s]) => s.includes(name));
 
   it("has its ground and its line as two layers behind the row, and turns on no class for a scroll", () => {
-    expect(bar).toContain('data-bar-ground="" className="absolute inset-x-0 -bottom-px top-0 -z-10 bg-night/85"');
+    expect(bar).toContain('data-bar-ground="" className="absolute inset-x-0 -bottom-px top-0 -z-10 bg-night/85 pointer-events-none"');
     expect(bar).toContain('data-bar-line="" className="absolute inset-x-0 -bottom-px -z-10 border-b border-white/8"');
     // The line after the ground, or it lies under it.
     expect(bar.indexOf("data-bar-line")).toBeGreaterThan(bar.indexOf("data-bar-ground"));

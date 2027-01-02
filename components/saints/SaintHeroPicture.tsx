@@ -38,6 +38,8 @@ import { PictureCredit } from "./PictureCredit";
  * fades in at the top as the page opens (`.saint-icon-in`, still on the
  * motion switch), nine wide by ten tall on a phone, the shape the design
  * drew, with a deeper shade under the bar and the name set over its foot.
+ * It takes no touch: under a name on one line its melted foot, where nothing
+ * of it is seen, lies over the doors (2.1).
  *
  * THE CARD'S ICON LANDS ON THE ICON (1.9, P2; the arbiter's call of
  * 2026-11-11: "where the saint's page shows his icon anywhere, the card's
@@ -159,8 +161,8 @@ export function SaintHeroPicture({
         ref={box}
         data-saint-hero="picture"
         className={cn(
-          "saint-icon-in under-topbar relative -mx-5 aspect-[9/10] max-h-[70svh] overflow-hidden",
-          "md:mx-0 md:mt-0 md:aspect-[4/5] md:max-h-none md:w-full md:rounded-[14px] md:ring-1 md:ring-inset md:ring-paper/10",
+          "saint-icon-in under-topbar pointer-events-none relative -mx-5 aspect-[9/10] max-h-[70svh] overflow-hidden",
+          "md:mx-0 md:mt-0 md:aspect-[4/5] md:max-h-none md:w-full md:rounded-[14px] md:ring-1 md:ring-inset md:ring-line",
           !failed && "picture-melt",
         )}
       >
@@ -178,7 +180,7 @@ export function SaintHeroPicture({
             data-hero-stand-in=""
             data-carry-into={iconUrl}
             className={cn(
-              "hero-stand-in absolute inset-0 m-auto h-[240px] max-h-[70%] w-auto rounded-[10px] ring-1 ring-paper/10",
+              "hero-stand-in absolute inset-0 m-auto h-[240px] max-h-[70%] w-auto rounded-[10px] ring-1 ring-line",
               shown ? "opacity-0" : "opacity-100",
             )}
           />
@@ -239,7 +241,7 @@ export function SaintHeroPicture({
         // picture it travels to the icon that stands in for it, above; never
         // into the wide picture, which is another picture with the name over it.
         data-carry-into={iconUrl}
-        className="h-[260px] w-auto rounded-[12px] ring-1 ring-paper/10 md:h-[300px]"
+        className="h-[260px] w-auto rounded-[12px] ring-1 ring-line md:h-[300px]"
       />
       <PictureCredit src={iconUrl} />
     </figure>

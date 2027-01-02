@@ -282,7 +282,7 @@ export function GiftBox({
       data-again={failed ? "" : undefined}
       data-tight={tight ? "" : undefined}
       data-leaving={leaving && !onPage ? "" : undefined}
-      className="giftbox dark-island fixed inset-0 z-[100] bg-night font-sans text-paper"
+      className="giftbox dark-island fixed inset-0 z-[100] bg-page font-sans text-ink"
       onClick={hurry}
       onKeyDown={keepIn}
     >
@@ -299,11 +299,11 @@ export function GiftBox({
             data-mock-why="the box is a thing, and stands the same in every language"
           >
             <TiedBox card={fit?.card ?? null} pose={fit?.pose ?? { x: 0, y: 0, s: 1 }} phase={phase} cardRef={card}>
-              <p className="relative text-ui font-semibold text-paper/68" dir="auto">
+              <p className="relative text-ui font-semibold text-quiet" dir="auto">
                 {who}
               </p>
               <p className="relative mt-2 text-title font-semibold leading-[34px] tracking-[-0.015em]">{plan}</p>
-              <p className="relative mt-2 text-body leading-6 text-paper/72" style={{ visibility: until ? undefined : "hidden" }}>
+              <p className="relative mt-2 text-body leading-6 text-quiet" style={{ visibility: until ? undefined : "hidden" }}>
                 {lasts}
               </p>
               {said ? (
@@ -317,7 +317,7 @@ export function GiftBox({
                     : said}
                 </p>
               ) : null}
-              <p className="relative mt-7 text-ui text-paper/68">{t("giftBox.free")}</p>
+              <p className="relative mt-7 text-ui text-quiet">{t("giftBox.free")}</p>
             </TiedBox>
           </div>
           <div className="giftbox-name" style={{ top: fit?.name }}>
@@ -325,7 +325,7 @@ export function GiftBox({
               {who}
             </h2>
             {/* Always laid out, unseen until it is needed. A new element then, so a screen reader is told. */}
-            <p key={String(failed)} ref={sorry} role={failed ? "alert" : undefined} className="giftbox-sorry text-ui text-paper/75">
+            <p key={String(failed)} ref={sorry} role={failed ? "alert" : undefined} className="giftbox-sorry text-ui text-quiet">
               {t("cardGift.errGeneric")}
             </p>
           </div>
@@ -341,13 +341,13 @@ export function GiftBox({
               {t("cardGift.open")}
             </button>
           )}
-          <p role="status" className="giftbox-wait text-ui text-paper/75">
+          <p role="status" className="giftbox-wait text-ui text-quiet">
             {slow && phase !== "open" ? <span>{t("orderGift.opening")}</span> : null}
           </p>
         </div>
       </div>
       {shown ? null : (
-        <button type="button" aria-label={t("common.close")} disabled={asked} onClick={leave} className="giftbox-x inline-flex h-11 w-11 items-center justify-center rounded-full text-paper/70">
+        <button type="button" aria-label={t("common.close")} disabled={asked} onClick={leave} className="giftbox-x inline-flex h-11 w-11 items-center justify-center rounded-full text-quiet">
           <Close size={20} />
         </button>
       )}

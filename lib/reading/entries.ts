@@ -354,6 +354,7 @@ export const ENTRIES: Readonly<Record<WorkKey, ReadingEntry>> = {
     themes: [],
     review: R,
   },
+  "athanasius-the-great/athanasius-in-the-witnesses": { by: null, about: "athanasius-the-great", form: "life", scope: "selections", themes: [], review: R },
   "athanasius-the-great/life-of-antony": {
     by: "athanasius-the-great",
     about: "anthony-the-great",
@@ -1425,6 +1426,8 @@ export const ENTRIES: Readonly<Record<WorkKey, ReadingEntry>> = {
   "anastasius-the-persian/martyrdom-of-anastasius": { by: null, about: "anastasius-the-persian", form: "life", scope: "complete", themes: [], review: R },
   "clement-of-ancyra/martyrdom-of-clement-of-ancyra": { by: null, about: "clement-of-ancyra", form: "life", scope: "complete", themes: [], review: R },
   "cyrus-and-john/martyrdom-of-cyrus-and-john": { by: null, about: "cyrus-and-john", form: "life", scope: "complete", themes: [], review: R },
+  // It waits for a priest's word, and no reader's room shows it until then (lib/saints/waitingWorks.ts).
+  "polyeuctus-of-melitene/acts-of-polyeuctus": { by: null, about: "polyeuctus-of-melitene", form: "life", scope: "complete", themes: [], review: R },
   "polyeuctus-of-melitene/martyrdom-of-polyeuctus": { by: null, about: "polyeuctus-of-melitene", form: "life", scope: "complete", themes: [], review: R },
   // Ten great saints (docs/plans/saints/README.md).
   "demetrius-of-thessalonica/martyrdom-of-demetrius": { by: null, about: "demetrius-of-thessalonica", form: "life", scope: "selections", themes: [], review: R },

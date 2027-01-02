@@ -359,7 +359,7 @@ export function OrderGiftClient() {
       ) : (
         homeLink
       )}
-      {native ? null : <p className="gift-hint text-paper/55">{t("orderGift.appHint")}</p>}
+      {native ? null : <p className="gift-hint text-quiet">{t("orderGift.appHint")}</p>}
     </>
   );
 
@@ -372,17 +372,17 @@ export function OrderGiftClient() {
       ? t("orderGift.metaOrder", { duration: months(focus.months), number: focus.number })
       : t("orderGift.metaYours");
     foot = until ? (
-      <div className="flex items-baseline justify-between gap-3 font-sans text-detail text-paper/70">
+      <div className="flex items-baseline justify-between gap-3 font-sans text-detail text-quiet">
         <span>{t("orderGift.yoursUntil")}</span>
-        <b className="font-heading text-[17px] font-semibold text-paper">{day(until)}</b>
+        <b className="font-heading text-[17px] font-semibold text-ink">{day(until)}</b>
       </div>
     ) : (
-      <p className="font-sans text-detail text-paper/70">{t("orderGift.successBodyNoDate")}</p>
+      <p className="font-sans text-detail text-quiet">{t("orderGift.successBodyNoDate")}</p>
     );
     action = wayOn;
   } else if (!state || !state.signedIn) {
     meta = t("orderGift.metaEvery", { duration: months(nowMonths || 1) });
-    foot = <p className="font-sans text-detail leading-[1.5] text-paper/70">{t("orderGift.signedOutBody")}</p>;
+    foot = <p className="font-sans text-detail leading-[1.5] text-quiet">{t("orderGift.signedOutBody")}</p>;
     if (state && !state.signedIn) {
       action = (
         <Link href="/signin?next=/gift" className={PILL}>
@@ -399,7 +399,7 @@ export function OrderGiftClient() {
       ? t("orderGift.metaOrder", { duration: months(focus.months), number: focus.number })
       : t("orderGift.metaEvery", { duration: months(nowMonths || 1) });
     foot = (
-      <p className="font-sans text-detail leading-[1.5] text-paper/70">
+      <p className="font-sans text-detail leading-[1.5] text-quiet">
         {plus.pro
           ? t("orderGift.proBody")
           : plus.until
@@ -412,15 +412,15 @@ export function OrderGiftClient() {
     meta = t("orderGift.metaOrder", { duration: months(focus.months), number: focus.number });
     if (focus.claimed) {
       foot = (
-        <p className="font-sans text-detail leading-[1.5] text-paper/70">
+        <p className="font-sans text-detail leading-[1.5] text-quiet">
           {focus.mine ? t("orderGift.claimedEarlier") : t("orderGift.errAlready")}
         </p>
       );
     } else if (!focus.delivered) {
-      foot = <p className="font-sans text-detail leading-[1.5] text-paper/70">{t("orderGift.onItsWayBody")}</p>;
+      foot = <p className="font-sans text-detail leading-[1.5] text-quiet">{t("orderGift.onItsWayBody")}</p>;
     } else {
       foot = (
-        <p className="font-sans text-detail leading-[1.5] text-paper/70">
+        <p className="font-sans text-detail leading-[1.5] text-quiet">
           {opening ? t("orderGift.opening") : t("orderGift.readyBody")}
         </p>
       );
@@ -440,7 +440,7 @@ export function OrderGiftClient() {
   } else {
     meta = t("orderGift.metaEvery", { duration: months(nowMonths || 1) });
     foot = (
-      <p className="font-sans text-detail leading-[1.5] text-paper/70">
+      <p className="font-sans text-detail leading-[1.5] text-quiet">
         {busy === "number" ? t("orderGift.opening") : t("orderGift.noneBody")}
       </p>
     );
@@ -454,11 +454,11 @@ export function OrderGiftClient() {
   const look = revealing ? "reveal" : lit ? "lit" : opening ? "opening" : undefined;
 
   return (
-    <section data-gift={look} className="gift-page min-h-[calc(100dvh-72px)] bg-night pb-32">
+    <section data-gift={look} className="gift-page min-h-[calc(100dvh-72px)] bg-page pb-32">
       {/* The card from the parcel, in the light. The real print files. The
           glow stays on once the gift is theirs; the burst is the reveal's
           soft pool of light from behind the card (no rays: CLAUDE.md). */}
-      <div className="gift-stage under-topbar" aria-hidden>
+      <div className="gift-stage under-topbar pointer-events-none" aria-hidden>
         <div className="gift-lights">
           <div className="gift-light" />
           <div className="gift-glow" />
@@ -471,19 +471,19 @@ export function OrderGiftClient() {
       </div>
 
       <div className="relative mx-auto w-full max-w-md px-[18px]">
-        <p id="gift-caption" className="gift-caption text-paper/62">{t("orderGift.caption")}</p>
+        <p id="gift-caption" className="gift-caption text-quiet">{t("orderGift.caption")}</p>
 
         {/* The ticket: the gift above its torn line, the stub below. */}
         <div className="ui-group mt-4">
           <div>
             <div className="flex items-center gap-4 px-[18px] pb-4 pt-[18px]">
               <div className="min-w-0 flex-1">
-                <p className="gift-eyebrow text-paper/62">{t("orderGift.eyebrow")}</p>
-                <h1 id="gift-title" className="gift-title mt-[7px] text-[30px] leading-[1.05] text-paper">
+                <p className="gift-eyebrow text-quiet">{t("orderGift.eyebrow")}</p>
+                <h1 id="gift-title" className="gift-title mt-[7px] text-[30px] leading-[1.05] text-ink">
                   {t("orderGift.title")}
                 </h1>
                 {state || loadError ? (
-                  <p className="mt-1 font-sans text-detail leading-[1.45] text-paper/60">{meta}</p>
+                  <p className="mt-1 font-sans text-detail leading-[1.45] text-quiet">{meta}</p>
                 ) : (
                   <Skeleton className="mt-2 h-4 w-48" />
                 )}
@@ -500,14 +500,14 @@ export function OrderGiftClient() {
               {/* What the stub said while the gift was being opened, leaving
                   as the reveal begins. */}
               {revealing ? (
-                <p className="gift-foot-was font-sans text-detail leading-[1.5] text-paper/70" aria-hidden>
+                <p className="gift-foot-was font-sans text-detail leading-[1.5] text-quiet" aria-hidden>
                   {t("orderGift.opening")}
                 </p>
               ) : null}
               <div ref={footRef} className="gift-foot-now">
                 {loadError && !state ? (
                   <div className="flex items-center justify-between gap-3">
-                    <p className="font-sans text-detail text-paper/70">{t("orderGift.loadError")}</p>
+                    <p className="font-sans text-detail text-quiet">{t("orderGift.loadError")}</p>
                     <button
                       type="button"
                       disabled={retrying}
@@ -535,7 +535,7 @@ export function OrderGiftClient() {
         {action ? <div className="gift-after mt-4">{action}</div> : null}
 
         {message ? (
-          <p role="alert" className="mt-4 text-center font-sans text-ui text-paper/80">
+          <p role="alert" className="mt-4 text-center font-sans text-ui text-ink">
             {message}
           </p>
         ) : null}
@@ -557,7 +557,7 @@ export function OrderGiftClient() {
                       <span className="set-label">{t("orderGift.orderLine", { number: o.number })}</span>
                       <span className="set-desc">{t("orderGift.planLine", { duration: months(o.months) })}</span>
                     </span>
-                    <span className="shrink-0 font-sans text-detail font-semibold text-paper/55">
+                    <span className="shrink-0 font-sans text-detail font-semibold text-quiet">
                       {o.claimed
                         ? o.mine
                           ? t("orderGift.claimedYours")
@@ -581,7 +581,7 @@ export function OrderGiftClient() {
             <p className="set-hint">{t("orderGift.otherBody")}</p>
             <div className="ui-card mt-2.5">
               <div>
-                <label className="block font-sans text-detail font-semibold text-paper/80">
+                <label className="block font-sans text-detail font-semibold text-ink">
                   {t("orderGift.numberLabel")}
                   <input
                     className="gift-field"
@@ -595,7 +595,7 @@ export function OrderGiftClient() {
                     maxLength={40}
                   />
                 </label>
-                <label className="mt-3 block font-sans text-detail font-semibold text-paper/80">
+                <label className="mt-3 block font-sans text-detail font-semibold text-ink">
                   {t("orderGift.zipLabel")}
                   <input
                     className="gift-field"

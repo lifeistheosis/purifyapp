@@ -16,13 +16,13 @@ import type { CouncilBook, ShelfCouncil } from "@/lib/councils/books";
 export function CouncilShelves({ shelves }: { shelves: { council: ShelfCouncil; books: CouncilBook[] }[] }) {
   const { t } = useTranslate();
   return (
-    <article data-council-shelves="" className="bg-night px-5 pb-24 pt-5 md:px-8 md:pt-14">
+    <article data-council-shelves="" className="bg-page px-5 pb-24 pt-5 md:px-8 md:pt-14">
       <div className="mx-auto w-full max-w-[1100px]">
         <header>
-          <h1 id="shelves-title" className="text-heading leading-[1.08] text-balance text-paper md:text-display-sm">
+          <h1 id="shelves-title" className="text-heading leading-[1.08] text-balance text-ink md:text-display-sm">
             {t("reading.surface.councils")}
           </h1>
-          <p className="mt-3 max-w-[46ch] font-sans text-body leading-[1.55] text-paper/70">{t("reading.surface.councilsBlurb")}</p>
+          <p className="mt-3 max-w-[46ch] font-sans text-body leading-[1.55] text-quiet">{t("reading.surface.councilsBlurb")}</p>
         </header>
         {shelves.map(({ council, books }) => (
           <CoverRow
@@ -36,7 +36,7 @@ export function CouncilShelves({ shelves }: { shelves: { council: ShelfCouncil; 
                 <span lang="en" dir="ltr" className="truncate">
                   {council.byname}
                 </span>
-                <ChevronRight size={15} className="shrink-0 self-center text-paper/45 rtl:-scale-x-100" />
+                <ChevronRight size={15} className="shrink-0 self-center text-quiet rtl:-scale-x-100" />
               </Link>
             }
           >

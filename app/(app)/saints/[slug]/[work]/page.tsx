@@ -116,7 +116,7 @@ export default async function WritingPage({ params }: { params: Params }) {
       <ReadingModeController />
 
       {/* The page starts under the plates (globals.css, .under-plates). */}
-      <section className="bg-night px-5 md:px-8 under-plates md:pt-16">
+      <section className="bg-page px-5 md:px-8 under-plates md:pt-16">
         <div className="mx-auto max-w-[1100px] w-full">
           {/* The book opens on its cover (1.9): over the head of the chapter
               it opens on, where the cover tapped in the reading room

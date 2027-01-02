@@ -79,14 +79,4 @@ describe("the head of You", () => {
     const cls = /<div ref=\{words\} data-you-words="" className="([^"]+)"/.exec(hero)![1].split(" ");
     expect(cls.sort()).toEqual(["-mt-3", "pt-3"]);
   });
-
-  it("has its twin on Prayers: the bar is handed the verse standing on the Pantocrator", () => {
-    // The same fault, measured the same day: from 130px of scroll "Pray without ceasing." stood in the clear
-    // bar's band, then "Your rule" after it, until the picture's foot had gone 230px later.
-    const prayers = code("components/mobile/PrayersHero.tsx");
-    expect(prayers).toMatch(/const words = useRef<HTMLQuoteElement>\(null\);\s*useBarOverPicture\(picture, words\);/);
-    // The verse itself is watched, and stays a quotation with its source under it.
-    expect(prayers).toMatch(/<blockquote ref=\{words\} data-prayers-words="" className="-mt-3 pt-3">/);
-    expect(prayers).toMatch(/<\/blockquote>\s*<figcaption /);
-  });
 });

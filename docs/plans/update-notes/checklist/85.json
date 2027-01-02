@@ -1,19 +1,63 @@
 {
-  "shots": [
-    { "say": "New: 2026, laid stone by stone. The door to it is first on You", "open": "/wrapped/", "do": [["tap", "^A full year"]], "film": [2400, 3600, 4700, 6400], "old": null },
-    {
-      "say": "New: the badge of the first year, as it is laid",
-      "open": "/wrapped/",
-      "do": [["tap", "^A full year"], ["wait", 1500], ["at", 300, 500], ["at", 300, 500]],
-      "film": [700, 1500, 2300, 4200],
-      "old": null
-    },
-    {
-      "say": "New: every number is the reader's own. Here the longest run, a knot for each day",
-      "open": "/wrapped/",
-      "do": [["tap", "^A full year"], ["wait", 1500], ["at", 300, 500], ["at", 300, 500], ["at", 300, 500], ["at", 300, 500], ["at", 300, 500], ["at", 300, 500], ["at", 300, 500], ["at", 300, 500], ["at", 300, 500]],
-      "film": [700, 1500, 2300, 4600],
-      "old": null
-    }
-  ]
+ "shots": [
+  {
+   "say": "New: 2026, laid stone by stone. The door to it is first on You",
+   "open": "/wrapped/",
+   "do": [
+    [
+     "tap",
+     "^A full year"
+    ]
+   ],
+   "film": [
+    2400,
+    3600,
+    4700,
+    6400
+   ],
+   "old": null
+  },
+  {
+   "say": "New: every number is the reader's own. Here the longest run, a knot for each day",
+   "open": "/wrapped/",
+   "do": [
+    [
+     "tap",
+     "^A full year"
+    ],
+    [
+     "scene",
+     "run"
+    ]
+   ],
+   "film": [
+    700,
+    1500,
+    2300,
+    4400
+   ],
+   "old": null
+  },
+  {
+   "say": "New: at the end the stones turn the wall to white marble, and the year lies on it, a black stone for each day. The look \"2026 Marble\" is theirs, for the whole app",
+   "open": "/wrapped/",
+   "do": [
+    [
+     "tap",
+     "^A full year"
+    ],
+    [
+     "scene",
+     "gift"
+    ]
+   ],
+   "film": [
+    800,
+    1700,
+    3900,
+    7600
+   ],
+   "old": null
+  }
+ ]
 }

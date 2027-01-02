@@ -424,7 +424,7 @@ export function WebCard({
         >
           <WebAvatar node={node} size={46} className="saint-web-card-face" />
           <span className="min-w-0 flex-1">
-            <span lang="en" dir="ltr" className="block font-heading font-semibold leading-[1.25] text-paper rtl:text-right" style={{ fontSize: `calc(${cardNameSize(name)}px / var(--letters, 1))` }}>
+            <span lang="en" dir="ltr" className="block font-heading font-semibold leading-[1.25] text-ink rtl:text-right" style={{ fontSize: `calc(${cardNameSize(name)}px / var(--letters, 1))` }}>
               {name}
             </span>
             {/* The short face is SHORT_CARD_H tall whatever the phone's letters are, so its words keep their size; the tall one's grow. */}
@@ -432,13 +432,13 @@ export function WebCard({
             {/* On a phone the folded card says the years alone: the years and the kinds ran past its
                 edge at 360 ("c. 361–c. 408 · History · In…", 2.1, the fifty, 38), and the tall card
                 and the web's own key name the kinds. A saint with no years keeps the kinds here. */}
-            <span className="mt-[5px] block truncate font-sans text-detail font-medium leading-4 text-paper/80" style={{ fontSize: "calc(13px / var(--letters, 1))", lineHeight: "calc(16px / var(--letters, 1))" }}>
+            <span className="mt-[5px] block truncate font-sans text-detail font-medium leading-4 text-ink" style={{ fontSize: "calc(13px / var(--letters, 1))", lineHeight: "calc(16px / var(--letters, 1))" }}>
               {years ? <span>{years}</span> : null}
               {/* The dot takes the line's own ink: at 30 percent it read 1.76:1 on Light and no more than 2.2 anywhere. */}
               {years && kinds.length ? <span aria-hidden className="mx-[7px] max-md:hidden">·</span> : null}
               {kinds.map((k, i) => (
                 <span key={k} className={cn("whitespace-nowrap", i > 0 && "ms-[9px]", years && "max-md:hidden")}>
-                  <WebLineMark line={FILTER_LINE[k]} className="me-[5px] text-paper/70" />
+                  <WebLineMark line={FILTER_LINE[k]} className="me-[5px] text-quiet" />
                   {t(FILTER_LABEL[k])}
                 </span>
               ))}
@@ -461,8 +461,8 @@ export function WebCard({
             >
               <WebAvatar node={node} size={54} className="saint-web-card-face" />
               <div className="min-w-0 flex-1">
-                <h2 lang="en" dir="ltr" className="text-body leading-[1.22] text-paper rtl:text-right">{name}</h2>
-                {years ? <p className="mt-[5px] font-sans text-detail font-medium text-paper/60">{years}</p> : null}
+                <h2 lang="en" dir="ltr" className="text-body leading-[1.22] text-ink rtl:text-right">{name}</h2>
+                {years ? <p className="mt-[5px] font-sans text-detail font-medium text-quiet">{years}</p> : null}
               </div>
               <button
                 ref={lessRef}
@@ -486,7 +486,7 @@ export function WebCard({
                 const headLang = tie.kind === "life" || tie.kind === "teacher" || tie.kind === "disciple" ? undefined : "en";
                 const head = (
                   <>
-                    <WebLineMark line={lineStyle(tie.kind)} className="mt-[5px] text-paper/70" />
+                    <WebLineMark line={lineStyle(tie.kind)} className="mt-[5px] text-quiet" />
                     <span lang={headLang} dir={textDir(headLang)} className="min-w-0">
                       {heading}
                     </span>
@@ -499,20 +499,20 @@ export function WebCard({
                         <Link
                           href={href}
                           prefetch={false}
-                          className="hit-44 flex items-start gap-2 font-sans text-detail font-semibold leading-4 text-paper/60 underline-offset-4 hover:text-paper hover:underline"
+                          className="hit-44 flex items-start gap-2 font-sans text-detail font-semibold leading-4 text-quiet underline-offset-4 hover:text-ink hover:underline"
                         >
                           {head}
                           <ChevronRight size={11} className="mt-0.5 shrink-0 text-quiet rtl:-scale-x-100" />
                         </Link>
                       ) : (
-                        <p className="flex items-start gap-2 font-sans text-detail font-semibold leading-4 text-paper/60">{head}</p>
+                        <p className="flex items-start gap-2 font-sans text-detail font-semibold leading-4 text-quiet">{head}</p>
                       )
                     ) : null}
                     <p
                       lang="en"
                       dir="ltr"
                       className={cn(
-                        "mt-[5px] text-paper/85",
+                        "mt-[5px] text-ink",
                         tie.kind === "life" ? "font-serif text-ui italic leading-[1.46]" : "font-sans text-ui leading-[1.45]",
                       )}
                     >
@@ -598,8 +598,8 @@ export function WebCard({
       >
         <span aria-hidden className="saint-web-grab saint-web-grab-small" />
         <WebAvatar node={node} size={18} className="saint-web-handle-face" />
-        <span lang="en" dir="ltr" className="min-w-0 font-sans text-detail font-semibold leading-[1.2] text-paper">{short}</span>
-        <ChevronDown size={14} className="shrink-0 rotate-180 text-paper/50" />
+        <span lang="en" dir="ltr" className="min-w-0 font-sans text-detail font-semibold leading-[1.2] text-ink">{short}</span>
+        <ChevronDown size={14} className="shrink-0 rotate-180 text-quiet" />
       </button>
     </>
   );

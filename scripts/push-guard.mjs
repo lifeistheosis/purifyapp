@@ -25,6 +25,12 @@
 //    typecheck, eslint on the changed files, and the unit tests that import
 //    them (vitest related). The checks read the working
 //    tree, so the tree has to be exactly the commit being pushed.
+//    A second try is shorter (2027-01-02: with fifteen chats on one branch, finished pages were turned away up to five
+//    times, each after all of this, because somebody else's push landed meanwhile). The last commit that passed here is
+//    remembered in the clone; when the next push differs from it only by what came in from others, the types are
+//    checked whole again, and lint and tests only where the two meet: a test runs when it reaches both what this push
+//    changes and what came in. Every other test reads exactly what it read when it passed (secondTry). A push to main
+//    never takes this shorter way.
 // 4. PURIFY_SKIP_GUARD=1 skips the checks with a loud warning: an emergency,
 //    at the overseer's word only. It never lifts the refusal of main,
 //    the private check or the check on the apps in readers' hands.
@@ -37,8 +43,9 @@
 // decides is a pure function, and lib/build/__tests__/pushGuard.test.ts
 // imports this file as it is; git and the checks run only from main() below.
 
-import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -62,6 +69,17 @@ export const LINK_TESTS = ["lib/seo/__tests__/internalLinks.test.ts", "lib/seo/_
  * ruin our actual workflow"). Those pages are docs, so without this a push of them alone would soften a rule unseen.
  */
 export const RULES_TEST = "lib/build/__tests__/guardrails.test.ts";
+
+/** What holds the words of all languages together: asked on every second try, since new words alone wake no other test there. */
+export const WORDS_TESTS = ["lib/i18n/__tests__/catalogs.test.ts"];
+
+/** Runs the unit tests that reach a change, in one run however long the list is. */
+export const RELATED = "scripts/lib/related-tests.mjs";
+
+/** A change to one of these can turn any check: then a second try is a first one. */
+const STARTS_OVER = /^(?:package(?:-lock)?\.json|tsconfig\.json|(?:vitest|eslint|next)\.config\.\w+|scripts\/push-guard\.mjs|scripts\/lib\/related-tests\.mjs)$/;
+/** A catalog of the app's words. */
+const WORDS = /^lib\/i18n\/messages\/[^/]+\.json$/;
 
 /** The packages the checks run, each proved installed by its package.json. */
 export const TOOLS = ["typescript", "eslint", "vitest", "next"];
@@ -279,6 +297,42 @@ export function decide({ pushes, env, imported = () => false, installed = true, 
 }
 
 /**
+ * Whether a JSON of words only gained some: every old key still says what it said, so what a test found in it still holds.
+ * @param {string} before
+ * @param {string} after
+ */
+export function onlyGained(before, after) {
+  try {
+    const [was, is] = [JSON.parse(before), JSON.parse(after)];
+    return Object.entries(was).every(([key, value]) => JSON.stringify(is[key]) === JSON.stringify(value));
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * What a push still has to answer for, when a commit has already passed every check in this clone. Pure.
+ * @param {Check} plan what this push checks on a first try
+ * @param {Array<{ file: string, gained?: boolean }> | null} since the files in which that commit and this one differ, mine and
+ *   others' alike (gained: words were only added to it); null when nothing has passed here yet
+ * @returns {{ lint: string[], related: string[], since: string[], rules: boolean } | null} null: check from the start.
+ *   Otherwise lint these files, run the tests that reach both a file of `related` and one of `since`, and the rules' own test
+ *   when a page of the rules is among what either side changed.
+ */
+export function secondTry(plan, since) {
+  if (!since || since.some(({ file }) => STARTS_OVER.test(file))) return null;
+  const moved = new Set(since.map(({ file }) => file));
+  // Not one file of it stood here when the checks passed: that is new work, not the same work once more.
+  if ([...plan.lint, ...plan.related].every((f) => moved.has(f))) return null;
+  return {
+    lint: plan.lint.filter((f) => moved.has(f)),
+    related: plan.related,
+    since: since.filter(({ file, gained }) => TRACED.test(file) && !gained).map(({ file }) => file),
+    rules: plan.rules || since.some(({ file }) => isRules(file)),
+  };
+}
+
+/**
  * The last lines of a check's output, enough to see why it failed.
  * @param {string} text
  * @param {number} [count]
@@ -456,6 +510,46 @@ function run(step, { root, env }) {
   return false;
 }
 
+/**
+ * Runs lanes of checks side by side, each lane one after the other, and stops them all at the first failure.
+ * @param {Array<Array<{ name: string, command: string, args: string[], shell?: boolean, reproduce: string, hint?: (output: string) => string | null }>>} lanes
+ * @param {{ root: string, env: NodeJS.ProcessEnv }} where
+ */
+async function runSideBySide(lanes, { root, env }) {
+  /** @type {Set<import("node:child_process").ChildProcess>} */
+  const running = new Set();
+  let failed = false;
+  const one = (/** @type {(typeof lanes)[0][0]} */ step) =>
+    new Promise((/** @type {(ok: boolean) => void} */ done) => {
+      const started = Date.now();
+      const child = spawn(step.command, step.args, { cwd: root, env, shell: step.shell ?? false });
+      running.add(child);
+      let output = "";
+      child.stdout.on("data", (d) => (output += d));
+      child.stderr.on("data", (d) => (output += d));
+      const end = (/** @type {boolean} */ ok) => {
+        running.delete(child);
+        if (failed) return done(false);
+        say(`  ${step.name} ... ${ok ? "ok" : "FAILED"} (${seconds(Date.now() - started)})`);
+        if (ok) return done(true);
+        failed = true;
+        for (const other of running) other.kill();
+        for (const line of tail(output)) say(`    ${line}`);
+        say(`push guard: refused at "${step.name}". To see it again: ${step.reproduce}`);
+        const hint = step.hint?.(output);
+        if (hint) say(hint);
+        done(false);
+      };
+      child.on("error", (error) => ((output += String(error)), end(false)));
+      child.on("close", (code) => end(code === 0));
+    });
+  const lane = async (/** @type {(typeof lanes)[0]} */ steps) => {
+    for (const step of steps) if (failed || !(await one(step))) return false;
+    return true;
+  };
+  return (await Promise.all(lanes.map(lane))).every(Boolean);
+}
+
 /** Where a check runs: the root of the repository, with nothing git set for the hook. */
 function whereChecksRun(/** @type {string} */ root) {
   const env = { ...process.env };
@@ -478,21 +572,25 @@ function rulesHold(/** @type {string} */ root) {
 }
 
 /**
- * The checks of an app push, in order, stopping at the first failure.
+ * The checks of an app push, stopping at the first failure: in order on a first try, side by side on a second.
  * @param {Check} plan
  * @param {string} root
+ * @param {ReturnType<typeof secondTry>} [second] what is left to ask, when this clone has passed before
  */
-export function runChecks(plan, root) {
+export async function runChecks(plan, root, second = null) {
   const where = whereChecksRun(root);
   const node = process.execPath;
   const vitest = binOf(root, "vitest", "vitest");
   const win = process.platform === "win32";
   const started = Date.now();
-
-  if (!run({ name: "stylesheet tests", command: node, args: [vitest, "run", ...STYLESHEET_TESTS], reproduce: `npx vitest run ${STYLESHEET_TESTS.join(" ")}` }, where)) return false;
-  if (!run({ name: "links and sitemap", command: node, args: [vitest, "run", ...LINK_TESTS], reproduce: `npx vitest run ${LINK_TESTS.join(" ")}` }, where)) return false;
-  if (plan.rules && !rulesHold(root)) return false;
-  if (nextTypesMissing(root) && !run({ name: "next typegen (its types were missing)", command: node, args: [binOf(root, "next", "next"), "typegen"], reproduce: "npx next typegen" }, where)) return false;
+  const passed = () => (say(`push guard: every check passed (${seconds(Date.now() - started)}).`), true);
+  /** The unit tests that reach a file of every one of these lists. */
+  const reaching = (/** @type {string} */ name, /** @type {string[][]} */ reach) => {
+    const asked = path.join(mkdtempSync(path.join(os.tmpdir(), "push-guard-")), "asked.json");
+    process.once("exit", () => rmSync(path.dirname(asked), { recursive: true, force: true }));
+    writeFileSync(asked, JSON.stringify({ root, reach }));
+    return { name, command: node, args: [path.join(root, RELATED), asked], reproduce: again(`npx vitest related --run --passWithNoTests ${reach[reach.length - 1].join(" ")}`, "npm run test:unit") };
+  };
   const typecheck = {
     name: "typecheck",
     command: win ? "npm run typecheck" : "npm",
@@ -506,23 +604,62 @@ export function runChecks(plan, root) {
         : null;
     },
   };
+  const eslint = binOf(root, "eslint", "eslint");
+  const linting = (/** @type {string[]} */ files) =>
+    batches(files).map((group) => ({ name: `eslint (${plural(group.length, "file")})`, command: node, args: [eslint, "--no-warn-ignored", ...group], reproduce: again(`npx eslint --no-warn-ignored ${group.join(" ")}`, "npm run lint") }));
+
+  if (second) {
+    if (nextTypesMissing(root) && !run({ name: "next typegen (its types were missing)", command: node, args: [binOf(root, "next", "next"), "typegen"], reproduce: "npx next typegen" }, where)) return false;
+    const quick = [...STYLESHEET_TESTS, ...LINK_TESTS, ...WORDS_TESTS, ...(second.rules ? [RULES_TEST] : [])];
+    const tests = [
+      { name: "styles, links and words", command: node, args: [vitest, "run", ...quick], reproduce: `npx vitest run ${quick.join(" ")}` },
+      ...(second.related.length && second.since.length ? [reaching("unit tests where the two meet", [second.related, second.since])] : []),
+    ];
+    return (await runSideBySide([[typecheck], linting(second.lint), tests], where)) && passed();
+  }
+
+  if (!run({ name: "stylesheet tests", command: node, args: [vitest, "run", ...STYLESHEET_TESTS], reproduce: `npx vitest run ${STYLESHEET_TESTS.join(" ")}` }, where)) return false;
+  if (!run({ name: "links and sitemap", command: node, args: [vitest, "run", ...LINK_TESTS], reproduce: `npx vitest run ${LINK_TESTS.join(" ")}` }, where)) return false;
+  if (plan.rules && !rulesHold(root)) return false;
+  if (nextTypesMissing(root) && !run({ name: "next typegen (its types were missing)", command: node, args: [binOf(root, "next", "next"), "typegen"], reproduce: "npx next typegen" }, where)) return false;
   if (!run(typecheck, where)) return false;
 
-  const eslint = binOf(root, "eslint", "eslint");
-  for (const group of batches(plan.lint)) {
-    const shown = `npx eslint --no-warn-ignored ${group.join(" ")}`;
-    if (!run({ name: `eslint (${plural(group.length, "file")})`, command: node, args: [eslint, "--no-warn-ignored", ...group], reproduce: again(shown, "npm run lint") }, where)) return false;
-  }
+  for (const step of linting(plan.lint)) if (!run(step, where)) return false;
   if (!plan.lint.length) say("  eslint ... no changed script or source file");
 
-  for (const group of batches(plan.related)) {
-    const shown = `npx vitest related --run --passWithNoTests ${group.join(" ")}`;
-    if (!run({ name: `unit tests related to ${plural(group.length, "file")}`, command: node, args: [vitest, "related", "--run", "--passWithNoTests", ...group], reproduce: again(shown, "npm run test:unit") }, where)) return false;
-  }
+  if (plan.related.length && !run(reaching(`unit tests related to ${plural(plan.related.length, "file")}`, [plan.related]), where)) return false;
   if (!plan.related.length) say("  unit tests ... no changed file that a test can import");
+  return passed();
+}
 
-  say(`push guard: every check passed (${seconds(Date.now() - started)}).`);
-  return true;
+/** Where this clone keeps the last commit that passed: inside .git, so it is never committed and each worktree has its own. */
+const passFile = (/** @type {string} */ root) => path.resolve(root, gitOut(["rev-parse", "--git-path", "push-guard-passed"], root).trim());
+
+/** Remembers that every check has passed on this commit. Nothing hangs on it: without it the next try is a first one. */
+function rememberPass(/** @type {string} */ sha, /** @type {string} */ root) {
+  try {
+    writeFileSync(passFile(root), `${sha}\n`);
+  } catch {
+    // The next push checks from the start.
+  }
+}
+
+/**
+ * The files in which the last commit that passed here and this one differ, and whether a catalog among them only gained
+ * words. Null when nothing has passed here yet, or when that commit is gone. The two are laid side by side as they stand,
+ * so it is the same for a merge and for a rebase.
+ * @param {string} head
+ * @param {string} root
+ */
+function sincePass(head, root) {
+  try {
+    const sha = readFileSync(passFile(root), "utf8").trim();
+    if (!/^[0-9a-f]{40,64}$/.test(sha) || git(["cat-file", "-e", `${sha}^{commit}`], root).status !== 0) return null;
+    const show = (/** @type {string} */ at, /** @type {string} */ file) => git(["show", `${at}:${file}`], root).stdout ?? "";
+    return byNul(gitOut(["diff", "--name-only", "-z", "--no-renames", sha, head], root)).map((file) => ({ file, gained: WORDS.test(file) && onlyGained(show(sha, file), show(head, file)) }));
+  } catch {
+    return null;
+  }
 }
 
 /** git hands the refs on stdin; a person running this by hand gets told how. */
@@ -591,7 +728,18 @@ export async function main(args) {
       }
       return plan.kind === "allow" || rulesHold(root) ? 0 : 1;
     }
-    return runChecks(plan, root) ? 0 : 1;
+    const head = gitOut(["rev-parse", "HEAD"], root).trim();
+    // main is the website: it is checked from the start each time.
+    const since = pushes.some((p) => p.remoteRef === MAIN_REF) ? null : sincePass(head, root);
+    if (since && !since.length) {
+      say("push guard: this very commit has passed every check here already, so it goes at once.");
+      return 0;
+    }
+    const second = secondTry(plan, since);
+    if (second) say(`push guard: a second try. This work passed here before and ${plural(since?.length ?? 0, "file")} changed since: the types whole, the rest where the two meet.`);
+    if (!(await runChecks(plan, root, second))) return 1;
+    rememberPass(head, root);
+    return 0;
   } catch (error) {
     say(`push guard: refused, because it could not finish: ${error instanceof Error ? error.message : String(error)}`);
     say("A guard that cannot check lets nothing through. If this is the guard's own fault, tell the overseer.");

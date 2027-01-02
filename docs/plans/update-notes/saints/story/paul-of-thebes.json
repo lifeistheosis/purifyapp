@@ -1,0 +1,51 @@
+{
+  "slug": "paul-of-thebes",
+  "minutes": 1,
+  "cards": [
+    {
+      "title": "St. Paul of Thebes",
+      "day": "January 15",
+      "text": "He ran away to wait until it was over, and stayed ninety-one years. The Church calls him the first hermit.",
+      "gloss": "Hermit: someone who lives alone with God"
+    },
+    {
+      "text": "Egypt, about the year 250. Christians are hunted. Paul is young and rich, and his parents are dead. His sister’s husband wants his money, and plans to betray him."
+    },
+    {
+      "scene": "palms",
+      "text": "Paul escapes into the mountains, and finds a cave with a spring and a palm tree. The tree feeds and clothes him. He comes to love the place, and stays to pray."
+    },
+    {
+      "scene": "desert",
+      "text": "Years later St. Anthony, now ninety, thinks that no monk in the desert is like him. At night God tells him: there is one better than you. Go and see him."
+    },
+    {
+      "text": "Paul hears someone coming, and bars his door. Anthony, who has seen a wolf go in, lies there for hours: “You welcome beasts: why not a man?” Paul smiles, and opens. They embrace, and thank God.",
+      "cite": { "kind": "work", "saint": "paul-of-thebes", "work": "life-of-paulus-the-first-hermit", "section": 9, "paragraph": 0 }
+    },
+    {
+      "text": "Then the man who has lived alone so long asks: “Tell me therefore, I pray you, how fares the human race?”",
+      "gloss": "I pray you: please. How fares the human race: how are people doing",
+      "cite": { "kind": "work", "saint": "paul-of-thebes", "work": "life-of-paulus-the-first-hermit", "section": 10, "paragraph": 0 }
+    },
+    {
+      "text": "For sixty years a raven has brought Paul half a loaf every day. Today it brings a whole one. Until evening each wants the other to break it. At last they pull it apart together."
+    },
+    {
+      "text": "Paul knows that he will die soon. He sends Anthony for a cloak to be buried in. When Anthony returns, Paul has died on his knees, his hands lifted up."
+    },
+    {
+      "text": "Anthony has nothing to dig with. St. Jerome writes that two lions came, and dug the grave."
+    },
+    {
+      "title": "Take this with you today",
+      "text": "When the whole loaf came, Paul said: “the Lord truly loving, truly merciful, has sent us a meal.”",
+      "cite": { "kind": "work", "saint": "paul-of-thebes", "work": "life-of-paulus-the-first-hermit", "section": 10, "paragraph": 0 }
+    }
+  ],
+  "doors": {
+    "orthodox": { "label": "Read his Life, by St. Jerome", "href": "/saints/paul-of-thebes/life-of-paulus-the-first-hermit" },
+    "learning": { "label": "Read how the two met", "href": "/saints/paul-of-thebes/life-of-paulus-the-first-hermit#p-9-0" },
+    "new": { "label": "A prayer before a meal", "href": "/prayers/before-meals" }
+  }
+}

@@ -2,10 +2,12 @@ import "server-only";
 import fs from "node:fs";
 import path from "node:path";
 
+import { TEST_BUILD } from "@/lib/build/testBuild";
 import type { ShownCite } from "@/lib/citations/cite";
 import { shownCouncil, shownWork } from "@/lib/citations/shown";
 import { COUNCILS } from "@/lib/councils/councils";
 import { ENTRIES } from "@/lib/reading/entries";
+import { WAITING_WORKS } from "@/lib/saints/waitingWorks";
 
 /**
  * "Who said it" (1.8, the owner's word of 2026-10-24). A reader pastes a
@@ -79,6 +81,8 @@ function corpus(): Para[] {
   const out: Para[] = [];
   for (const [key, entry] of Object.entries(ENTRIES)) {
     if (entry.form === "retelling") continue;
+    // A work that waits for a priest's word is not found either, but in a build for Ven's own phone.
+    if (!TEST_BUILD && (WAITING_WORKS as readonly string[]).includes(key)) continue;
     const [saint, work] = key.split("/");
     let file: { sections: Sec[] };
     try {

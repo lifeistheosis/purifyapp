@@ -204,21 +204,9 @@ export function useFlorilegia() {
     [],
   );
 
-  const removeItem = useCallback(
-    (florilegiumId: string, itemId: string) => {
-      const next = readAll().map((f) =>
-        f.id === florilegiumId
-          ? {
-              ...f,
-              items: f.items.filter((i) => i.id !== itemId),
-              updatedAt: Date.now(),
-            }
-          : f,
-      );
-      writeAll(next);
-    },
-    [],
-  );
+  const removeItems = useCallback((florilegiumId: string, itemIds: readonly string[]) => takeOut(florilegiumId, itemIds), []);
+
+  const putBack = useCallback((florilegiumId: string, was: readonly FlorilegiumItem[]) => putItemsBack(florilegiumId, was), []);
 
   const setItemNote = useCallback(
     (florilegiumId: string, itemId: string, note: string) => {
@@ -245,9 +233,31 @@ export function useFlorilegia() {
     rename,
     remove,
     addItem,
-    removeItem,
+    removeItems,
+    putBack,
     setItemNote,
   };
+}
+
+/** Lines taken out of a gathering, in one write: a passage gathered verse by verse goes as the one thing it is. */
+function takeOut(florilegiumId: string, itemIds: readonly string[]): void {
+  const gone = new Set(itemIds);
+  writeAll(readAll().map((f) => (f.id === florilegiumId ? { ...f, items: f.items.filter((i) => !gone.has(i.id)), updatedAt: Date.now() } : f)));
+}
+
+/**
+ * Undo after lines were taken out (N12): the gathering's lines as they stood, each under its own id, so that a copy the
+ * server holds is the same line and never a second one. What the reader gathered or wrote in between stays.
+ */
+export function putItemsBack(florilegiumId: string, was: readonly FlorilegiumItem[]): void {
+  writeAll(
+    readAll().map((f) => {
+      if (f.id !== florilegiumId) return f;
+      const now = new Map(f.items.map((i) => [i.id, i]));
+      const had = new Set(was.map((i) => i.id));
+      return { ...f, items: [...f.items.filter((i) => !had.has(i.id)), ...was.map((i) => now.get(i.id) ?? i)], updatedAt: Date.now() };
+    }),
+  );
 }
 
 /**
@@ -257,8 +267,7 @@ export function useFlorilegia() {
  * is the journal's notebook that bears its name (lib/journal/gatherings.ts),
  * so the pages written in it are moved to the new name. They stay where they
  * are only when another gathering still bears the old one, since they are
- * that gathering's too. No screen renames a gathering yet; the rule is here
- * for the day one does, and lib/florilegium/__tests__/renamePages.test.ts
+ * that gathering's too. lib/florilegium/__tests__/gatheringPages.test.ts
  * holds it.
  */
 export function renameFlorilegium(id: string, title: string, description?: string): void {

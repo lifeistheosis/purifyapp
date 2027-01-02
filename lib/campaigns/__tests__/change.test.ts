@@ -77,7 +77,7 @@ describe("the screens", () => {
   it("reach the same menu on a computer, where the phone's top bar is not drawn", () => {
     // On the website at 768px and wider the top bar with its ••• is hidden (MobileTopBar, md:hidden), and
     // until 2.0 no creator on a computer could reach Edit, End or anything of the menu, nor a reader Report.
-    expect(page).toMatch(/<div data-campaign-menu-desktop="" className="absolute end-4 top-4 hidden md:block native-md-hidden">\s*<CampaignMenuButton \/>/);
+    expect(page).toMatch(/<div data-campaign-menu-desktop="" className="pointer-events-auto absolute end-4 top-4 hidden md:block native-md-hidden">\s*<CampaignMenuButton \/>/);
   });
 
   it("read the campaign again once it is saved, so the page shows what the server holds", () => {
@@ -103,7 +103,7 @@ describe("the screens", () => {
     expect(sheet).toContain('<div role="radiogroup" aria-labelledby="campaign-change-icon"');
     expect(sheet).toContain("{BANNER_ICONS.map((slug) => {");
     expect(sheet).toContain("aria-checked={picture === slug}");
-    expect(sheet).toContain('picture === slug ? "border-paper" : "border-transparent"');
+    expect(sheet).toContain('picture === slug ? "border-ink" : "border-transparent"');
     expect(sheet).toContain("const banner = picture === campaignIcon(campaign.for_whom) ? null : picture;");
   });
 

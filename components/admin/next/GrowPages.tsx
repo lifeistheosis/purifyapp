@@ -170,7 +170,7 @@ const SCREENS: Record<"discover" | "today" | "pricing", { name: string; picture:
     picture: discover,
     taps: [
       { name: "Saints", x: 27, y: 36, share: 31 },
-      { name: "Reading", x: 73, y: 36, share: 14 },
+      { name: "Library", x: 73, y: 36, share: 14 },
       { name: "Orthodox History", x: 27, y: 50, share: 12 },
       { name: "Councils", x: 73, y: 50, share: 4 },
       { name: "Theology", x: 27, y: 64, share: 9 },

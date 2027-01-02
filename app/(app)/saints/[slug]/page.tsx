@@ -208,7 +208,7 @@ export default async function SaintPage({ params }: { params: Params }) {
   // under his title until his word of 2026-12-26: it "doesn't really fit".
   const actions = (
     <>
-      <ShareButton title={saint.name} round className="border-0 bg-transparent text-paper/70 hover:text-paper" />
+      <ShareButton title={saint.name} round className="border-0 bg-transparent text-quiet hover:text-ink" />
       <BookmarkSaintButton slug={saint.slug} name={saint.name} variant="bar" />
     </>
   );
@@ -238,7 +238,7 @@ export default async function SaintPage({ params }: { params: Params }) {
         overlay={Boolean(hero)}
         trailing={actions}
       />
-      <section className="bg-night px-5 md:px-8">
+      <section className="bg-page px-5 md:px-8">
         <SaintInReadersLanguage slug={saint.slug}>
         <div className="mx-auto w-full max-w-[1100px]">
           <SaintHero saint={effectiveSaint} hero={heroPicture} />

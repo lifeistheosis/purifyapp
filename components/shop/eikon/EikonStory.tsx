@@ -64,7 +64,7 @@ export function EikonStory({ product }: { product: ShopProductFull }) {
     // reader's own palette: a piece looks the same wherever it stands. On the near-black it had, a black piece melted
     // into it once the light behind it was gone (round 1's checker, 2026-12-27).
     // Where the page has room at its sides, it has the plate's own corners.
-    <div className="shop-vitrine relative -mx-5 overflow-clip text-paper md:-mx-8 min-[1101px]:rounded-2xl">
+    <div className="shop-vitrine relative -mx-5 overflow-clip text-ink md:-mx-8 min-[1101px]:rounded-2xl">
       {/* 1. The piece. */}
       {/* On a phone the buy bar is fixed along the foot of the screen, so
           the first frame is sized to the space above it, not the whole
@@ -80,10 +80,10 @@ export function EikonStory({ product }: { product: ShopProductFull }) {
             <Image src={hero.media_url} alt={hero.alt_text} fill priority sizes="380px" className="object-contain" />
           </div>
         </div>
-        <h1 className="relative mt-7 max-w-[22ch] text-balance text-title leading-tight text-paper md:mt-10 md:text-display-sm">
+        <h1 className="relative mt-7 max-w-[22ch] text-balance text-title leading-tight text-ink md:mt-10 md:text-display-sm">
           {product.title}
         </h1>
-        {hook ? <p className="relative mt-4 max-w-[36ch] text-pretty font-serif text-lede italic text-paper/80">{hook}</p> : null}
+        {hook ? <p className="relative mt-4 max-w-[36ch] text-pretty font-serif text-lede italic text-ink">{hook}</p> : null}
         <div aria-hidden className="relative mt-12 hidden h-10 w-px md:block" style={{ background: "linear-gradient(color-mix(in srgb, var(--color-paper) 45%, transparent), transparent)" }} />
       </section>
 
@@ -93,8 +93,8 @@ export function EikonStory({ product }: { product: ShopProductFull }) {
           <dl className="relative mx-auto grid w-full max-w-[560px] gap-10">
             {facts.map((f) => (
               <div key={f.term} className="eikon-rise text-center">
-                <dt className="font-sans text-caption text-paper/75">{f.term}</dt>
-                <dd className="mt-2 text-balance font-heading font-semibold text-title leading-snug text-paper">{f.value}</dd>
+                <dt className="font-sans text-caption text-quiet">{f.term}</dt>
+                <dd className="mt-2 text-balance font-heading font-semibold text-title leading-snug text-ink">{f.value}</dd>
               </div>
             ))}
           </dl>
@@ -120,10 +120,10 @@ export function EikonStory({ product }: { product: ShopProductFull }) {
       {/* 4. The close: the page carries on into the buy bar below. */}
       <section className="relative px-6 pb-20 pt-16 text-center">
         <div aria-hidden className="mx-auto h-px w-24" style={{ background: "linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-paper) 40%, transparent), transparent)" }} />
-        <p className="eikon-rise mt-10 font-sans text-title tabular-nums tracking-[0.06em] text-paper">
+        <p className="eikon-rise mt-10 font-sans text-title tabular-nums tracking-[0.06em] text-ink">
           {formatPrice(product.price_cents)}
         </p>
-        <p className="mt-2 font-serif text-detail italic text-paper/75">{product.store.public_name}</p>
+        <p className="mt-2 font-serif text-detail italic text-quiet">{product.store.public_name}</p>
       </section>
     </div>
   );

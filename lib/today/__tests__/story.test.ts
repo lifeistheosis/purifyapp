@@ -10,8 +10,11 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { Cite } from "@/lib/citations/cite";
 import { shownCite } from "@/lib/citations/shown";
+import { iconWaits } from "@/lib/saints/iconRights";
+import { SAINTS } from "@/lib/saints/saints";
+import { WAITING_WORKS } from "@/lib/saints/waitingWorks";
 import { storyOf, storyPart, warmStory } from "@/lib/today/stories";
-import { hookOf, keptOf, lastWordsOf, type SaintStory, type StoryCard } from "@/lib/today/stories/words";
+import { fromOf, hookOf, keptOf, lastWordsOf, quotesWaiting, type SaintStory, type StoryCard } from "@/lib/today/stories/words";
 
 const json = (file: string) => JSON.parse(fs.readFileSync(file, "utf8"));
 const TOLD = "lib/today/stories/told";
@@ -74,7 +77,7 @@ describe("a saint's story, held to its books", () => {
     for (const slug of slugs) {
       const theirs = json(`docs/plans/update-notes/saints/story/${slug}.json`) as SaintStory;
       const ours = told(slug);
-      expect({ slug: ours.slug, minutes: ours.minutes, doors: ours.doors }, slug).toEqual({ slug, minutes: theirs.minutes, doors: theirs.doors });
+      expect({ slug: ours.slug, minutes: ours.minutes, waits: ours.waits, doors: ours.doors }, slug).toEqual({ slug, minutes: theirs.minutes, waits: theirs.waits, doors: theirs.doors });
       // `shown` is written from `cite`, and whose the last words are from the card: here alone.
       const bare = (c: StoryCard) => Object.fromEntries(Object.entries(c).filter(([k]) => k !== "shown" && k !== "by"));
       expect(ours.cards.map(bare), slug).toEqual(theirs.cards.map(bare));
@@ -87,7 +90,32 @@ describe("a saint's story, held to its books", () => {
   it("says of each, before it is opened, what the story itself says: the minutes, the first sentence and the words it leaves", () => {
     const heads = json("lib/today/stories/heads.json");
     expect(Object.keys(heads)).toEqual([...slugs].sort());
-    for (const slug of slugs) expect(heads[slug], slug).toEqual({ minutes: told(slug).minutes, hook: hookOf(told(slug)), kept: keptOf(told(slug)) });
+    for (const slug of slugs) expect(heads[slug], slug).toEqual({ minutes: told(slug).minutes, hook: hookOf(told(slug)), kept: keptOf(told(slug)), ...(fromOf(told(slug)) ? { from: fromOf(told(slug)) } : {}), ...(told(slug).waits ? { waits: true } : {}) });
+  });
+
+  it("waits where a book it quotes, or the icon it opens out of, waits for a priest's word: a reader's Today has no door to it, and his own test build has", async () => {
+    for (const slug of slugs) {
+      const waits = quotesWaiting(told(slug)) || iconWaits(slug);
+      expect(Boolean(told(slug).waits), slug).toBe(waits);
+      expect(storyOf(slug) === null, slug).toBe(waits);
+      // A tap opens it out of his icon, so without one the tap would do nothing.
+      if (!waits) expect(SAINTS.find((s) => s.slug === slug)?.iconUrl, slug).toBeTruthy();
+    }
+    const [key] = WAITING_WORKS;
+    if (key) {
+      const [saint, work] = key.split("/");
+      const { doors } = told("anthony-the-great");
+      const quoting: StoryCard = { text: "“Amen.”", cite: { kind: "work", saint, work, section: 1, paragraph: 0 } };
+      expect(quotesWaiting({ cards: [quoting], doors })).toBe(true);
+      expect(quotesWaiting({ cards: [{ text: "Amen." }], doors: { ...doors, new: { label: "Read", href: `/saints/${key}#p-1-0` } } })).toBe(true);
+      expect(quotesWaiting({ cards: [{ text: "Amen." }], doors })).toBe(false);
+    }
+    vi.resetModules();
+    vi.stubEnv("NEXT_PUBLIC_TEST_BUILD", "1");
+    const his = await import("@/lib/today/stories");
+    for (const slug of slugs) expect(his.storyOf(slug), slug).not.toBeNull();
+    vi.unstubAllEnvs();
+    vi.resetModules();
   });
 
   it("leaves its last words under the name where a glance takes them in, else its first sentence still", () => {
@@ -99,6 +127,13 @@ describe("a saint's story, held to its books", () => {
     // One card, of a saint of whom little is known.
     expect(lastWordsOf(of("She gave all she had. The Church keeps her day."))).toBeNull();
     expect(keptOf(of("She gave all she had. The Church keeps her day."))).toBe("She gave all she had.");
+    // A verse under his name alone would be heard as his own words, so its place stands after it; his own need none.
+    const said = (by: string | undefined, words = "He said “Go in peace.”") => ({ cards: [{ title: "St. Anthony the Great", text: "He asked." }, { text: words, ...(by ? { by } : {}) }] });
+    expect(fromOf(said("Luke 7:50"))).toBe("Luke 7:50");
+    expect(fromOf(said("St. Anthony the Great"))).toBeNull();
+    expect(fromOf(said(undefined))).toBeNull();
+    // The first sentence stands there still: it is nobody's quotation.
+    expect(fromOf(said("Luke 7:50", long))).toBeNull();
     // The one card is the end as well: its door and the next step stand on it.
     expect(fs.readFileSync("components/today/SaintStory.tsx", "utf8")).toContain('const kind = at === last ? "end" : at === 0 ? "cover" : alone ? "alone" : "told";');
   });

@@ -19,7 +19,6 @@ const SHOWN: Record<string, string> = {
   "components/onboarding/RoadCards.tsx": "account.publicBody",
   "lib/onboarding/useWeekHold.ts": "account.publicBody",
   "components/you/YouIdentity.tsx": "streak.onEveryDevice",
-  "components/prayers/PrayersDesktop.tsx": "ui.syncLockedBody",
   "app/(app)/saved/page.tsx": "ui.syncLockedBody",
 };
 

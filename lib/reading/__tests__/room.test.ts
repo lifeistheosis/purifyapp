@@ -35,6 +35,17 @@ const FILES = [
   "components/reading/FilterSheet.tsx",
   "components/reading/FeaturedWork.tsx",
   "components/reading/CoverRow.tsx",
+  // The Library's front page (N24).
+  "components/reading/OpenBook.tsx",
+  "components/reading/useDesk.ts",
+  "components/reading/TimeShelf.tsx",
+  "components/reading/SeasonCard.tsx",
+  "components/reading/Feelings.tsx",
+  "components/reading/Fathers.tsx",
+  "components/reading/Places.tsx",
+  "components/reading/ThemesPage.tsx",
+  "components/reading/TraditionsPage.tsx",
+  "components/covers/BookPicture.tsx",
   "components/reading/BookHeader.tsx",
   "components/reading/MoreLikeThis.tsx",
   "components/covers/WorkCover.tsx",
@@ -54,7 +65,8 @@ const FILES = [
 describe("the reading room", () => {
   it("is one screen at every width, built from the room's cards, with no word looked up on the server", () => {
     const page = code(ROOM);
-    expect(page).toContain("<ReadingRoom room={buildRoom(IS_STATIC_EXPORT)}");
+    expect(page).toContain("const room = buildRoom(IS_STATIC_EXPORT);");
+    expect(page).toContain("<ReadingRoom room={room} front={libraryFront(IS_STATIC_EXPORT)} places={places} />");
     expect(page).not.toMatch(/\bgetMessages\b|\bt\(\s*m\s*,|native-md-hidden/);
     for (const gone of ["components/mobile/ReadingMobile.tsx", "components/reading/ContinueReading.tsx", "components/reading/NextRead.tsx"]) {
       expect(existsSync(join(root, gone)), gone).toBe(false);
@@ -80,13 +92,13 @@ describe("the reading room", () => {
     const room = code("components/reading/ReadingRoom.tsx");
     expect(room).toContain("useSpace()");
     expect(room).toContain('level === "inquirer" || level === "learning"');
-    const home = room.slice(room.indexOf("<FeaturedWork"));
-    const order = ["{beginner ? firstReads : null}", 'id="short"', "<FeelingsRow", 'id="life"', "{beginner ? null : firstReads}", 'id="passions"'];
+    const home = room.slice(room.indexOf("<OpenBook"));
+    const order = ["<OpenBook", 'id="new"', "{beginner ? firstReads : null}", "<TimeShelf", "<SeasonCard", "<Feelings", "<Fathers", "{beginner ? null : firstReads}", "<Places"];
     const at = order.map((s) => home.indexOf(s));
     for (const [i, s] of order.entries()) expect(at[i], s).toBeGreaterThan(-1);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
-    // The row by feeling opens the collections, and the room carries none of their passages.
-    expect(code("components/reading/FeelingsRow.tsx")).toContain("collectionHref(door.slug)");
+    // A feeling is answered in the room by one passage, written into the page by the server; the rest wait on its own page.
+    expect(code("components/reading/Feelings.tsx")).toContain("collectionHref(v.slug)");
     expect(room).not.toMatch(/from "@\/lib\/reading\/collections"/);
   });
 
@@ -114,8 +126,21 @@ describe("the reading room", () => {
     expect(cover).toMatch(/data-cover-words=""[^>]*absolute inset-x-0 bottom-0/);
     expect(cover).toContain("motion-safe:transition-opacity");
     expect(cover).toMatch(/<div\s+aria-hidden\s+data-cover=""\s+className=\{/);
-    for (const file of ["components/reading/CoverRow.tsx", "components/reading/ReadingSearch.tsx"]) {
-      expect(code(file), file).toContain('className="sr-only"');
+  });
+
+  // N24: "Ven showed a thin line across the cover where its shading starts", and his word of 2026-10-17: "there's no actual
+  // card around the image ... it's simply the image". The Library's covers carry no words, so they need no shading.
+  it("draws the Library's covers as the picture alone, and every title beside one, whole", () => {
+    const picture = code("components/covers/BookPicture.tsx");
+    expect(picture).toContain('"relative block aspect-[4/5] shrink-0 overflow-hidden bg-fill"');
+    expect(picture).not.toMatch(/\bring-|\bborder\b|\bborder-|shadow|gradient|data-cover-words/);
+    for (const file of ["CoverRow", "ReadingSearch", "OpenBook", "SeasonCard", "Feelings", "Fathers", "Places", "ThemesPage"]) {
+      // Nothing is cut off with dots: no line is clamped and none is truncated.
+      expect(code(`components/reading/${file}.tsx`), file).not.toMatch(/\btruncate\b|line-clamp/);
+    }
+    for (const file of ["CoverRow", "ReadingSearch", "OpenBook", "SeasonCard"]) {
+      expect(code(`components/reading/${file}.tsx`), file).toContain("<BookPicture");
+      expect(code(`components/reading/${file}.tsx`), file).not.toContain("<WorkCover");
     }
   });
 });
@@ -148,10 +173,18 @@ describe("the room's pictures (1.8, the owner's note 13 of build 80)", () => {
     expect(cover).toMatch(/setTimeout\(\(\) => setBare\(src\), HOLD_MS\)/);
   });
 
-  it("hold every cover the rows and the search's grid draw", () => {
-    expect(code("components/reading/CoverRow.tsx")).toMatch(/<WorkCover\b[^>]*\beager=\{near\}\s+hold="self"/);
-    // The grid's first screen is asked for at once, so it waits HOLD_MS at most.
-    expect(code("components/reading/ReadingSearch.tsx")).toMatch(/<WorkCover\b[^>]*size="grid" eager=\{i < FIRST_SCREEN\} hold="self"/);
+  it("hold every cover a shelf draws, and ask at once for those the search opens on", () => {
+    expect(code("components/reading/CoverRow.tsx")).toMatch(/<BookPicture\b[^>]*\beager=\{near\} hold\b/);
+    expect(code("components/covers/BookPicture.tsx")).toContain('data-cover-held={hold && !arrived ? "" : undefined}');
+    // The search's rows stand on plates, so a row is there before its picture.
+    expect(code("components/reading/ReadingSearch.tsx")).toMatch(/<BookPicture\b[^>]*eager=\{i < FIRST_SCREEN\}/);
+  });
+
+  // React holds a page switch for an image with no onLoad prop (Gate 6c): the open book's first picture is that one.
+  it("wait for the open book's picture before the room is shown", () => {
+    const rules = code("components/covers/useCoverPicture.ts");
+    expect(rules).toMatch(/\.addEventListener\("load"/);
+    expect(code("components/reading/OpenBook.tsx")).toContain("priority={i === 0}");
   });
 
   // Gate 6c (the motion walk at CPU 4x, 2026-11-17): the stage waited for its
@@ -210,11 +243,11 @@ describe("the room's pictures (1.8, the owner's note 13 of build 80)", () => {
     }
   });
 
-  it("ask for the first pictures as the room is drawn: the day's book first, then the first covers of the row under it", () => {
+  it("ask for the open book's picture as the room is drawn", () => {
     const room = code("components/reading/ReadingRoom.tsx");
     expect(room).toContain('import { preload } from "react-dom";');
     expect(room).toMatch(/preload\(avif \?\? cover\.src, \{ as: "image"/);
-    expect(room).toMatch(/if \(!open\) \{\s*warm\(featuredCard\?\.cover, true\);\s*for \(const c of \(beginner \? begin : short\)\.slice\(0, FIRST_SEEN\)\) warm\(c\.cover\);/);
+    expect(room).toContain("if (!open) warm(leaves[0]?.card.cover);");
   });
 });
 
@@ -237,7 +270,7 @@ describe("a book's page", () => {
 
   it("has the chapter's head as its one heading, no box round the words, and the next chapter under the last line", () => {
     const head = code("components/saints/WorkHead.tsx");
-    expect(head).toContain('<h1 className="text-paper">');
+    expect(head).toContain('<h1 className="text-ink">');
     expect(head).toContain("onClick={openWorkContents}");
     const reader = code("components/saints/WritingReader.tsx");
     expect(reader).not.toMatch(/<h1\b/);
@@ -245,7 +278,7 @@ describe("a book's page", () => {
     expect(reader).toContain("<KeepReading next={next} onGo={go} />");
     expect(reader).not.toContain("<details");
     // One chapter drawn at a time: no accordion, no box with a border round each.
-    expect(reader).not.toMatch(/rounded-md border border-paper\/10 bg-paper\/\[0\.02\]/);
+    expect(reader).not.toMatch(/rounded-md border border-line bg-ink\/\[0\.02\]/);
     expect(code("components/reading/BookHeader.tsx")).toContain('id={heading === "h1" ? "work-title" : undefined}');
   });
 

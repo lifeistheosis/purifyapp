@@ -112,7 +112,7 @@ describe("c. the wide calendar", () => {
   it("draws a fast's name toward the page's ink on Light and the light looks, 4.5:1 on every ground it stands on there", () => {
     // The chosen day names its fast in the page's own ink (FastFact), its drawing in the tone; the
     // month's line of marks names each fast in its words, the icon keeping the pure tone.
-    expect(page).toContain('<p className="font-sans text-ui font-semibold leading-snug text-paper">');
+    expect(page).toContain('<p className="font-sans text-ui font-semibold leading-snug text-ink">');
     expect(grid).toContain('className="fast-words inline-flex items-center gap-1.5"');
     expect(grid).toContain("<Icon size={14} style={{ color: `rgb(${FAST_META[kind].rgb})` }} />");
 
@@ -168,7 +168,7 @@ describe("c. the wide calendar", () => {
   });
 
   it("draws the month's feast names in the red whole, which the light looks' darker grounds need", () => {
-    expect(cell).toContain('cell.hasFeast ? "rubric" : "text-paper/60"');
+    expect(cell).toContain('cell.hasFeast ? "rubric" : "text-quiet"');
   });
 });
 
@@ -176,14 +176,6 @@ describe("d. the wide journal", () => {
   it("gives the prompt under Nothing written yet 44px to the touch", () => {
     // Redrawn for build 95 (note 4): the prompt is the one row in a group, 52px tall at the least, with its pen.
     expect(read("components/journal/JournalClient.tsx")).toMatch(/<div className="ui-group mt-3">[\s\S]{0,260}className="ui-row"/);
-  });
-});
-
-describe("e. Prayers' banner on a tablet", () => {
-  it("is taller across the column, the verse lower by as much, and the icon cut about his face", () => {
-    expect(read("components/mobile/PrayersHero.tsx")).toContain('className="prayers-hero-img h-full w-full object-cover object-[50%_20%] md:object-[50%_52%]"');
-    const css = CSS.replace(/\/\*[\s\S]*?\*\//g, "");
-    expect(css).toMatch(/@media \(min-width: 768px\) \{\s*\.prayers-hero-picture \{\s*height: 26\.375rem;\s*\}\s*\.prayers-hero-verse \{\s*padding-top: 15\.5rem;\s*\}\s*\}/);
   });
 });
 

@@ -10,8 +10,10 @@ import { nativePlugin, type NativePluginBox } from "@/lib/platform/nativePlugin"
  * asks every placed widget to draw again. Android keeps them in its
  * SharedPreferences `PurifyWidget`, the iPhone in the App Group's
  * UserDefaults. On Android the same plugin also answers whether the phone
- * shows Purify's notifications at all (phoneNotificationsEnabled), the one
- * other thing the app has to ask its own native code.
+ * shows Purify's notifications at all (phoneNotificationsEnabled), and opens
+ * the page of the phone's settings where that is changed
+ * (openNotificationSettings): the two other things the app has to ask its
+ * own native code.
  *
  * Three rules, each for a reason:
  *
@@ -51,6 +53,8 @@ type WidgetBridgePlugin = {
   update(options: { entries: Record<string, string | null> }): Promise<unknown>;
   /** Android only (WidgetBridgePlugin.java); an iPhone or an older build has none. */
   notificationsEnabled(): Promise<{ enabled?: unknown }>;
+  /** Android only: Purify's page of notifications in the phone's own settings. */
+  openNotificationSettings(): Promise<unknown>;
 };
 
 /** What the plugin has taken, key by key, in this app session. */
@@ -102,6 +106,16 @@ export async function phoneNotificationsEnabled(): Promise<boolean | null> {
     return typeof enabled === "boolean" ? enabled : null;
   } catch {
     return null;
+  }
+}
+
+/** Opens Purify's page of notifications in an Android phone's settings (lib/push/phoneSettings.ts). Never throws. */
+export async function openNotificationSettings(): Promise<void> {
+  if (!isNativeClient()) return;
+  try {
+    await (await loadPlugin())?.api.openNotificationSettings();
+  } catch {
+    // A build from before the bridge knew the way: nothing opens.
   }
 }
 

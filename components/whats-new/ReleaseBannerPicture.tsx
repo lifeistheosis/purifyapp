@@ -7,7 +7,7 @@ import type { ReleaseBanner } from "@/lib/whatsNew/banner";
  */
 export function ReleaseBannerPicture({ banner, carry, label }: { banner: ReleaseBanner; carry: { from?: string; into?: string }; label?: boolean }) {
   return (
-    <span data-carry={carry.from} data-carry-into={carry.into} className="relative block aspect-[16/9] w-full overflow-hidden bg-night-soft">
+    <span data-carry={carry.from} data-carry-into={carry.into} className="relative block aspect-[16/9] w-full overflow-hidden bg-card">
       <picture>
         <source type="image/avif" srcSet={banner.avif} />
         <img

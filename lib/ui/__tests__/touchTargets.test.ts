@@ -170,12 +170,18 @@ function* cssFiles(dir: string): Generator<string> {
   }
 }
 const CSS_HEIGHT = new Map<string, number>();
-for (const css of cssFiles(join(ROOT, "app"))) {
-  const text = readFileSync(css, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-  for (const m of text.matchAll(/(?:^|[}\s])\.([A-Za-z][\w-]*)\s*\{([^{}]*)\}/g)) {
-    const h = /(?:^|;)\s*(?:min-)?height\s*:\s*(\d+(?:\.\d+)?)px/.exec(m[2]);
-    if (h) CSS_HEIGHT.set(m[1], Math.max(Number.isNaN(CSS_HEIGHT.get(m[1])) ? 0 : CSS_HEIGHT.get(m[1]) ?? 0, Number(h[1])));
-    else if (/(?:^|;)\s*padding(?:-block|-top|-bottom)?\s*:/.test(m[2]) && !CSS_HEIGHT.has(m[1])) CSS_HEIGHT.set(m[1], NaN);
+// A page's own stylesheet stands beside its component since 2.1 (docs/plans/update-notes/all-in.md): its own classes are read
+// too, and a piece it seats in its page (`.bf .ui-row { min-height: 64px }`) keeps the height pieces.css gives it.
+for (const dir of SCAN_DIRS) {
+  const house = dir === "app" ? null : new Set(CSS_HEIGHT.keys());
+  for (const css of cssFiles(join(ROOT, dir))) {
+    const text = readFileSync(css, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const m of text.matchAll(/(?:^|[}\s])\.([A-Za-z][\w-]*)\s*\{([^{}]*)\}/g)) {
+      if (house?.has(m[1])) continue;
+      const h = /(?:^|;)\s*(?:min-)?height\s*:\s*(\d+(?:\.\d+)?)px/.exec(m[2]);
+      if (h) CSS_HEIGHT.set(m[1], Math.max(Number.isNaN(CSS_HEIGHT.get(m[1])) ? 0 : CSS_HEIGHT.get(m[1]) ?? 0, Number(h[1])));
+      else if (/(?:^|;)\s*padding(?:-block|-top|-bottom)?\s*:/.test(m[2]) && !CSS_HEIGHT.has(m[1])) CSS_HEIGHT.set(m[1], NaN);
+    }
   }
 }
 
@@ -664,7 +670,7 @@ describe("touch targets", () => {
     expect(wordsOnly(" {inner} ", new Set(), "const inner = (\n  <div className=\"flex\">")).toBe(false);
     expect(wordsOnly(" {s.title} ", new Set(), "const inner = (\n  <div>")).toBe(true);
     // A name it cannot read is not taken for a line of words; an arbitrary value's CSS is no name.
-    expect(unread("FLOR_ROW", new Map())).toBe(true);
+    expect(unread("ROW", new Map())).toBe(true);
     expect(unread("item(on)", new Map())).toBe(true);
     expect(unread('cn(PILL, "px-4")', new Map([["PILL", "min-h-11"]]))).toBe(false);
     expect(unread("hover:text-paper [transition-duration:var(--duration-fast)]", new Map())).toBe(false);
@@ -672,7 +678,7 @@ describe("touch targets", () => {
 
   it("reads a class string imported from the app's own modules, and a height the house's stylesheets give a class", () => {
     expect(fileConstants('import { CARD, PILL } from "@/components/ui/Graphite";').get("PILL")).toContain("ui-quiet");
-    expect(fileConstants('import { FLOR_ROW } from "@/components/florilegium/florStyle";').get("FLOR_ROW")).toContain("ui-row");
+    expect(fileConstants('import { PREMIUM_CTA } from "@/components/premium/PremiumUI";').get("PREMIUM_CTA")).toContain("ui-full");
     // The pieces are as tall as a finger or taller.
     for (const [piece, tall] of [["ui-full", 52], ["ui-quiet", 44], ["ui-icon", 44], ["ui-row", 52], ["ui-chip", 44], ["ui-switch", 44], ["ui-field", 52]] as const) expect(CSS_HEIGHT.get(piece), piece).toBe(tall);
     expect(readFileSync(join(ROOT, "app", "pieces.css"), "utf8")).toMatch(/\.ui-choice > li > \* \{[^}]*min-width: 44px;\s*min-height: 44px;/);

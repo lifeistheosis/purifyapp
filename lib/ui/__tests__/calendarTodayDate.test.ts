@@ -70,15 +70,15 @@ const PALETTES: [string, string | null, string | null][] = [
 
 describe("today's date on the calendar's month", () => {
   it("is set in the page's own ink on a day with no feast, and takes no colour from the day's tone", () => {
-    expect(CELL).toContain('cell.hasFeast ? "rubric" : cell.isToday ? "text-paper" : "text-paper/85"');
+    expect(CELL).toContain('cell.hasFeast ? "rubric" : "text-ink"');
     expect(CELL).not.toMatch(/color:\s*`rgb\(\$\{rgb\}\)`/);
     // The ring keeps the day's tone.
     expect(CELL).toContain("outline outline-2 outline-offset-[-2px] outline-[rgb(var(--tone)/0.7)]");
   });
 
   it("reads 4.5:1 or more on every palette and look, on each ground", () => {
-    // Nineteen until the season's look, 2026 Christmas (2.0).
-    expect(PALETTES).toHaveLength(20);
+    // Nineteen until the season's look, 2026 Christmas (2.0), and twenty until 2026 Marble (N85).
+    expect(PALETTES).toHaveLength(21);
     for (const [name, mode, look] of PALETTES) {
       const selectors = [look && `html[data-look="${look}"]`, mode && `html[data-reading-mode="${mode}"]`, ":root", "@theme"].filter(Boolean) as string[];
       const ink = rgbOf(token(selectors, "color-paper"));

@@ -20,6 +20,7 @@ import { NoteItemInput } from "@/lib/whatsNew/patchNoteShape";
 import { rowPictures } from "@/lib/whatsNew/rowPictures";
 import { NOTE_FORM, boardOf, headOf, itemKey, itemLine, normaliseItems, type NoteLine } from "@/lib/whatsNew/updateHierarchy";
 import { CURRENT_VERSION, compareVersions, featureRelease } from "@/lib/whatsNew/version";
+import { waitingParts } from "../../../scripts/lib/waiting-words.mjs";
 
 const read = (p: string) => fs.readFileSync(path.join(process.cwd(), p), "utf8");
 const LANGS = fs.readdirSync(path.join(process.cwd(), "lib/i18n/messages")).filter((f) => f.endsWith(".json"));
@@ -97,9 +98,11 @@ describe("every note from 2.1 is in the one form", () => {
       if (event) expect(row.title).toBe(event.title);
       const prayer = RULES.find((r) => r.href === row.href);
       if (prayer) expect([row.title, row.say?.[0]]).toEqual([prayer.title, `prayers.rule.${prayer.id}.title`]);
-      // Said in the reader's language, in every one: the number is said by library.newCount.
+      // Said in the reader's language, in every one: the number is said by library.newCount. A word still on its way
+      // into them (lib/i18n/waiting/) is said in English until then, and no store build is made while one is left.
       for (const [i, key] of (row.say ?? []).entries()) {
         if (!/^\d+ new$/.test([row.title, row.text][i] ?? "")) expect(CATALOGS["en.json"][key], `${row.title} ${key}`).toBe([row.title, row.text][i]);
+        if (waitingParts().some((part) => key.startsWith(`${part}.`))) continue;
         for (const lang of LANGS) expect(CATALOGS[lang][key], `${lang} ${key}`).toBeTruthy();
       }
     }

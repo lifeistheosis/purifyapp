@@ -1,14 +1,20 @@
 // Holds a saint's story to the books it quotes, before a person checks it and after each mend:
-//   node docs/plans/update-notes/saints/story/check.mjs [--write] [<slug> ...]      (every story in this folder without one)
+//   node docs/plans/update-notes/saints/story/check.mjs [--write] [<slug> ...]   (every story in this folder without one)
 //
 // 1. Each quotation on a card stands letter by letter in the book its "cite" names, and ends as the book does. A cut is
 //    shown by three dots, so a full stop that is not the book's own is found.
 // 2. Each quotation in the paper's table "Where each fact stands" stands at the place it names: "Life 10: ...",
 //    "Malachi 1:2: ...". A name is a book of the Bible, or one of the paper's own list ("- **Life**: ... `data/...json`").
-//    A church's page is held too where it is saved (OCA=<folder with all-MM-DD.html>); else its words are named as unread.
+//    A church's page is held too where it is saved (OCA=<folder with all-MM-DD.html, and troparia-MM-DD.html for its
+//    hymns>); else its words are named as unread.
 // 3. The form: one to ten cards, 45 words at most, a scene from the shelf and only once, the minutes by the app's own
 //    measure, every explained word on its card, and the same words in the paper and in the file the app takes.
-// 4. --write writes the paper's "The words" from that file, with the app's own line under each quotation.
+// 4. The first line is short enough for its place on Today. The last card leaves words in quotation marks that can stand
+//    alone, and says whose they are where they are not his own and not Scripture ("by"). Each of the three doors opens a
+//    page that is there, says its minutes right, and stands so in the paper.
+// 5. --write writes the paper's "The words" from that file, with the app's own line under each quotation.
+//
+// A story without a fault, and read by one who did not write it, goes into the app with `node scripts/stories.mjs <slug>`.
 //
 // It cannot see whether a fact is true, whose words they are, or whether a cut changes the sense: a person does that.
 
@@ -21,6 +27,8 @@ process.chdir(ROOT);
 await import(join(ROOT, "scripts/lib/register-alias.mjs"));
 const { shownCite } = await import("@/lib/citations/shown");
 const { getBook } = await import("@/lib/bible/books");
+const { SAINTS } = await import("@/lib/saints/saints");
+const { readingMinutes } = await import("@/lib/bible/readability");
 
 const SHELVES = [join(HERE, "../../system/today/scenes"), join(HERE, "scenes"), join(ROOT, "public/covers/scenes")];
 const json = (path) => JSON.parse(readFileSync(path, "utf8"));
@@ -64,15 +72,17 @@ function wrong(quote, book, whole = true) {
     if (at < 0) return `not so in the book: "${part}"`;
     from = at + part.length;
   }
-  return !whole || cut || /[.?!]$/.test(parts.at(-1)) ? null : "its end is cut, and no dots say so";
+  // “Not far,” says he: the book closes its own quotation after the comma too.
+  const closed = /,$/.test(parts.at(-1)) && /^['"]/.test(text.slice(from));
+  return !whole || cut || closed || /[.?!]$/.test(parts.at(-1)) ? null : "its end is cut, and no dots say so";
 }
 
-/** A day's page of the Orthodox Church in America, where it is saved, as plain text. */
-function churchPage(day) {
-  const file = process.env.OCA && join(process.env.OCA, `all-${day}.html`);
+/** A day's page of the Orthodox Church in America, where it is saved, as plain text: its lives, or its hymns. */
+function churchPage(day, what) {
+  const file = process.env.OCA && join(process.env.OCA, `${what === "troparia" ? "troparia" : "all"}-${day}.html`);
   if (!file || !existsSync(file)) return null;
   const signs = { amp: "&", quot: '"', nbsp: " ", lt: "<", gt: ">", ldquo: '"', rdquo: '"', lsquo: "'", rsquo: "'", mdash: "—", ndash: "–" };
-  return readFileSync(file, "utf8").replace(/<[^>]+>/g, " ").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(n)).replace(/&(\w+);/g, (m, n) => signs[n] ?? m);
+  return readFileSync(file, "utf8").replace(/<\/?(?:a|b|em|i|span|strong|sup)\b[^>]*>/g, "").replace(/<[^>]+>/g, " ").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(n)).replace(/&(\w+);/g, (m, n) => signs[n] ?? m);
 }
 
 /** The paper's own list of sources: a name, and what the tool can read of it. */
@@ -80,18 +90,48 @@ function sourcesOf(paper) {
   const list = new Map();
   for (const [, name, rest] of paper.matchAll(/^- \*\*([^*]+)\*\*(.*)$/gm)) {
     const file = /`(data\/[^`]+\.json)`/.exec(rest)?.[1];
-    const day = /oca\.org\/saints\/(?:all-lives|lives)\/\d{4}\/(\d\d)\/(\d\d)/.exec(rest);
+    const day = /oca\.org\/saints\/(all-lives|lives|troparia)\/\d{4}\/(\d\d)\/(\d\d)/.exec(rest);
     if (file) {
       const all = json(join(ROOT, file)).sections;
       list.set(name, (place) => {
         if (!place) return all.flatMap((s) => s.paragraphs).join(" ");
-        const own = all.flatMap((s) => s.paragraphs).filter((p) => p.startsWith(`${place}. `));
+        // A numbered chapter runs on to the next number: what stands between belongs to it.
+        const list = all.flatMap((s) => s.paragraphs);
+        const from = list.findIndex((p) => p.startsWith(`${place}. `));
+        const to = list.findIndex((p, i) => i > from && /^\d+\. /.test(p));
+        const own = from < 0 ? [] : list.slice(from, to < 0 ? undefined : to);
         return (own.length ? own : (all.find((s) => String(s.n) === place)?.paragraphs ?? [])).join(" ");
       });
-    } else if (day) list.set(name, () => churchPage(`${day[1]}-${day[2]}`));
+    } else if (day) list.set(name, () => churchPage(`${day[2]}-${day[3]}`, day[1]));
     else list.set(name, () => null);
   }
   return list;
+}
+
+const terms = new Set(json(join(ROOT, "data/dictionary/terms.json")).terms.map((t) => t.id));
+/** What is wrong with a door, or null: it opens a page that is there, at the place it names, in the minutes it says. */
+function wrongDoor({ label, href }) {
+  const [path, at] = href.split("#");
+  const [, room, first, second] = path.split("/");
+  const minutes = /, (\d+) min$/.exec(label)?.[1];
+  if (path === "/dictionary") return terms.has(at) ? null : "no such word";
+  if (room === "bible") {
+    const chapter = join(ROOT, `data/bible/${first}/${second}.json`);
+    if (!existsSync(chapter)) return "no such chapter";
+    // The reader's page names each verse so (components/bible/VerseRow.tsx).
+    return !at || json(chapter).verses.some((v) => `v${v.n}` === at) ? null : "no such verse in it";
+  }
+  if (room === "prayers") return existsSync(join(ROOT, `data/prayers/rules/${first}.json`)) ? null : "no such prayer";
+  if (room !== "saints") return "a page this tool does not know";
+  const saint = SAINTS.find((x) => x.slug === first);
+  if (!saint) return "no such saint";
+  if (!second) {
+    if (/^Read (his|her|their) life/.test(label) && !saint.life?.length) return "the page tells no life yet";
+    return minutes && Number(minutes) !== readingMinutes(saint.life.join(" ")) ? `it takes ${readingMinutes(saint.life.join(" "))} min` : null;
+  }
+  if (!existsSync(join(ROOT, `data/saints/${first}/${second}.json`))) return "no such work";
+  const [, n, i] = /^p-(\d+)-(\d+)$/.exec(at ?? "") ?? [];
+  return !at || json(join(ROOT, `data/saints/${first}/${second}.json`)).sections.find((x) => x.n === Number(n))?.paragraphs[Number(i)] ? null : "no such place in it";
 }
 
 const written = (cards) =>
@@ -103,6 +143,7 @@ const written = (cards) =>
         `> ${c.text}`,
         ...(c.gloss ? [`> *${c.gloss}*`] : []),
         ...(c.cite ? [`> <sub>${lineOf(c.cite) ?? "NO SUCH PLACE"}</sub>`] : []),
+        ...(c.by ? [`> <sub>On the picture that is sent: ${c.by}</sub>`] : []),
         ...(c.scene ? [`> <sub>The picture: ${c.scene}</sub>`] : []),
       ].join("  \n"),
     )
@@ -117,7 +158,7 @@ let faults = 0;
 for (const slug of slugs) {
   const said = [];
   const fault = (where, what) => said.push(`  ${where}: ${what}`);
-  const { cards, minutes } = json(join(HERE, `${slug}.json`));
+  const { cards, minutes, doors = {} } = json(join(HERE, `${slug}.json`));
   const at = join(HERE, `${slug}.md`);
   let paper = readFileSync(at, "utf8");
   let quotes = 0;
@@ -129,6 +170,21 @@ for (const slug of slugs) {
   // lib/bible/readability.ts: 180 words a minute, one minute at least.
   if (minutes !== Math.max(1, Math.round(all / 180))) fault("the story", `${all} words are not ${minutes} min`);
   if (/[–—]/.test(JSON.stringify(cards))) fault("the story", "a long dash");
+
+  // lib/today/stories/index.ts: what stands on Today before the story is read, and after it.
+  const hook = /^.*?[.?!](?=\s|$)/.exec(cards[0].text)?.[0] ?? cards[0].text;
+  if (hook.length > 70) fault("card 1", `its first line has ${hook.length} letters, and Today has room for 70`);
+  const end = cards.at(-1);
+  const left = /“([^”]*)”(?!.*“)/.exec(end.text)?.[1];
+  if (!left) fault(`card ${cards.length}`, "it leaves no words in quotation marks");
+  else if (left.startsWith("...")) fault(`card ${cards.length}`, "its last words begin with dots, and they stand alone under his name");
+  if (end.cite?.kind === "work" && end.cite.saint !== slug && !end.by) fault(`card ${cards.length}`, 'whose words are these? ("by")');
+  for (const reader of ["orthodox", "learning", "new"]) {
+    const door = doors[reader];
+    const bad = door ? wrongDoor(door) : "no door";
+    if (bad) fault(`the door for ${reader}`, `${bad}${door ? ` (${door.href})` : ""}`);
+    if (door && !paper.includes(`| ${door.label} | \`${door.href}\` |`)) fault(`the door for ${reader}`, "the paper says another");
+  }
 
   cards.forEach((card, i) => {
     const where = `card ${i + 1}`;
@@ -143,7 +199,7 @@ for (const slug of slugs) {
     if (card.cite && !lineOf(card.cite)) fault(where, "its place is not in the app");
     // A mark that is straight, or has no partner, hides its quotation from the lines above.
     if (/["“”]/.test(card.text.replace(/“[^“”]*”/g, ""))) fault(where, "a quotation mark that is straight or stands alone");
-    for (const [, word] of (card.gloss ?? "").matchAll(/(?:^|\. )([^:.]+):/g)) if (!card.text.toLowerCase().includes(word.toLowerCase())) fault(where, `"${word}" is explained, and is not on the card`);
+    for (const [, word] of (card.gloss ?? "").matchAll(/(?:^|\. )([^:.]+):/g)) if (!`${card.title ?? ""} ${card.text}`.toLowerCase().includes(word.toLowerCase())) fault(where, `"${word}" is explained, and is not on the card`);
     if (card.scene) {
       if (!SHELVES.some((s) => existsSync(s) && readdirSync(s).some((f) => f.startsWith(`${card.scene}.v`)))) fault(where, `no scene "${card.scene}" on the shelf`);
       if (cards.findIndex((c) => c.scene === card.scene) !== i) fault(where, `the scene "${card.scene}" stands twice`);

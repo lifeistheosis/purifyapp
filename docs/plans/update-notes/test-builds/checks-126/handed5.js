@@ -1,0 +1,5 @@
+const out = {}; const a = S.a; 
+const p = await a.page.evaluate(() => { const e = [...document.querySelectorAll("main button, main [role=radio], main label")].find((e) => /^In the beginning was the Word\s+Light$/.test(e.innerText.trim())); if (!e) return null; e.scrollIntoView({ block: "center", inline: "center" }); return new Promise((r) => setTimeout(() => { const q = e.getBoundingClientRect(); r({ x: q.left + q.width / 2, y: q.top + q.height / 2 }); }, 400)); });
+out.p = p; if (p) { await S.press(a, p, 60, 1600); } out.look = await a.page.evaluate(() => { const w = window.__widgets; return { root: [document.documentElement.dataset.readingMode, document.documentElement.dataset.look], look: JSON.parse(w.look), pushes: window.__handed.slice(-3) }; }); await a.shot("handed-look");
+// a prayer finished: Begin on the evening page is far; read the store instead by keeping a day
+await L.go(a.page, "/prayers/morning/"); await L.sleep(1500); out.pray = (await S.btn(a)).slice(0, 14); return out;

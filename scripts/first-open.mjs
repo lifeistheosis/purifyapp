@@ -62,7 +62,7 @@ const FLOWS = [
   { tab: null, name: "Today", inner: { name: "Today: Begin (the prayers of the hour)", sel: '[data-route-content] a[href^="/prayers/"]', first: true, ahead: "/prayers/evening/" } },
   { tab: "/bible/john/1/", name: "Bible tab: John 1", inner: { name: "Bible: the next chapter (John 2)", sel: '[data-route-content] a[href="/bible/john/2/"]', last: true, scroll: true, ahead: "/bible/john/2/" } },
   { tab: "/discover/", name: "Discover tab", inner: { name: "Discover: Saints", sel: '[data-route-content] a[href="/saints/"]', first: true, ahead: "/saints/" } },
-  { tab: "/prayers/", name: "Prayers tab", inner: { name: "Prayers: Morning prayers", sel: '[data-route-content] a[href="/prayers/morning/"]', first: true, ahead: "/prayers/morning/" } },
+  { tab: "/prayers/", name: "Prayers tab", inner: { name: "Prayers: the hour's icon", sel: ["morning", "midday", "evening"].map((p) => `[data-trip][data-lit="${p}"] [data-panel="${p}"]`).join(", "), first: true, ahead: "/prayers/morning/" } },
   { tab: "/account/", name: "You tab", inner: { name: "You: Settings", sel: '[data-route-content] a[href="/settings/"]', first: true, ahead: "/settings/" } },
 ];
 

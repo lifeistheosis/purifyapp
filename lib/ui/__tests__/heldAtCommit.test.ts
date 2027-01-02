@@ -8,8 +8,7 @@
 // browser's scroll anchoring off, as WebKit (the iPhone, the iPad) has none,
 // the gate's walk, following the circle frame by frame, found it 41px from
 // the finger in that frame, for every one of days 1 to 5. The prayer book
-// answers in the commit, before paint (components/prayers/PrayerBookContents
-// .tsx), and passed the same walk.
+// then answered in the commit, before paint, and passed the same walk.
 //
 // This runs the hook with a stubbed window and a stand-in for React's hooks,
 // so a commit can be made to happen before any frame: after a tap, the page's

@@ -8,12 +8,21 @@ Each saint has two files here: `<slug>.json`, the cards as the app takes them, a
 
 1. **One to ten cards.** As many as we truly know, and no more: for a saint of whom only the name and the day are known, one or two.
 2. **One moment to a card,** 45 words at most, in the present tense, in words a child of twelve knows.
-3. **The first card gives a reason to tap,** and its first sentence stands alone under the saint's name on Today. **The last leaves one thing,** in the saint's own words where we have them, or the Church's hymn, or Scripture.
+3. **The first card gives a reason to tap,** and its first sentence, 70 letters at most, stands alone under the saint's name on Today. **The last leaves one thing,** in the saint's own words where we have them, or the Church's hymn, or Scripture. Words of 90 letters or fewer stay under his name for the rest of the day, without the card around them: so they have to be right alone. Another's words say whose they are (`by`). Where they say "him" of one whom only the card names, `"needsCard": true` on that card makes Today keep the first sentence.
 4. **Every fact has its source beside it** in the paper. Words in quotation marks are exact, and end as the book ends them. Where the whole saying fits, it stands whole. A cut shows three dots, and never takes away the reason of what is said. Each quotation names its place (`cite`), and the app writes its line under it.
 5. **What the Church hands down without a record** is told as that: "The Church tells that ..."
 6. **A death is named,** never shown or dwelt on.
 7. **Between the first card and the last** a card may take one scene from the shelf by its word, each once in a story. A card that is one quotation alone stands alone.
 8. **No lesson from us.** The saint says it.
+9. **A minute is 269 words or fewer,** and a story of a minute is the aim.
+
+**What the checks have taught us,** and what is asked of every card before it goes to one:
+- In each sentence, who is "he", and whose wife, hand or cloak is it? A reader takes the nearest name.
+- Where time passes, the card says so ("years later", "the next evening").
+- A strange act has its reason beside it (why he feels inside the lion's mouth).
+- A death is named as what it was.
+- A paper claims nothing that was not counted or opened ("the one hour that we have", "his page tells it").
+- Where sources differ, the paper says how, even when the card says less.
 
 ## The sources
 
@@ -23,7 +32,9 @@ Each saint has two files here: `<slug>.json`, the cards as the app takes them, a
 
 ## How one is made
 
-1. Write the cards (`<slug>.json`) and the table of facts (`<slug>.md`).
+1. Write the cards and the three doors after the last one (`<slug>.json`), and the table of facts (`<slug>.md`). The doors: for someone Orthodox, for someone learning, for someone new, each a saint's page or work, a word of the dictionary, a prayer or a chapter of the Bible, and one of them his own. A story that quotes or opens a book which waits for a priest's word (`lib/saints/waitingWorks.ts`), or whose saint's icon waits for one (`lib/saints/iconRights.ts`), has `"waits": true`: it stands in the test build alone with it.
 2. `node docs/plans/update-notes/saints/story/check.mjs --write <slug>` writes the words into the paper with the app's own line under each quotation, and holds every quotation to its book, letter by letter. It finds no fault.
 3. One who did not write it holds each card to its sources, mends what is not so, and reads the mended cards once more. His word stands at the head of the paper.
-4. It goes into the app (`lib/today/stories/`), with the three doors after the last card: for someone Orthodox, for someone learning, for someone new.
+4. `node scripts/stories.mjs <slug>` puts it into the app: `lib/today/stories/told/<slug>.json` and its line in `heads.json`. `npx vitest run lib/today` holds it there.
+
+**The scenes** are on the shelf in `lib/today/stories/scenes.ts`, each free and with its record (`docs/licensing/STORY_SCENES.md`). Those made for these stories have their tool and their records in `scenes/` here. A new one is looked at **large** before it goes in: a shepherd once had a rifle on his back, and a cell an icon whose face the flash had taken.

@@ -93,7 +93,7 @@ describe("how the word looks", () => {
       ["components/mobile/SoftTiles.tsx", "{label}"],
       ["components/theology/StudyShelves.tsx", "{study.title}"],
       ["components/settings/LitPanel.tsx", "<Words label={label}"],
-      ["components/prayers/PrayerBookContents.tsx", "{title}</span>"],
+      ["components/prayers/home/PrayersHome.tsx", "{t(way.nameKey)}"],
       ["app/(app)/heresies/page.tsx", "{h.name}"],
       ["app/(app)/topics/page.tsx", "{card.title}"],
       ["app/(app)/apologetics/page.tsx", "{answer.title}"],

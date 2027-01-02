@@ -5,7 +5,9 @@
 
 import type { BadgeId } from "@/lib/profile/badges";
 import { FIRST_DAY, NAME_YEAR, TOLD_YEAR } from "./dates";
+import { floorDays } from "./floor";
 import { arcade, dome, fewDays, months, road, ripples, rope, ROPE_CROSS } from "./stones/counted";
+import { yearFloor } from "./stones/day";
 import { crossAt, type Rect } from "./stones/figures";
 import type { Way } from "./stones/flight";
 import { firstYear, number, oneStone, year as yearPicture, type Picture } from "./stones/pictures";
@@ -20,6 +22,8 @@ export type Say = {
   locale: string;
   /** Read from the right: then a row of months begins there. */
   rtl: boolean;
+  /** A saint's name, as it stands inside a sentence. */
+  saint: (name: string) => string;
   /** "October 3", as it stands inside a sentence. */
   day: (day: string) => string;
   /** "October", and "O" for the foot of a row. */
@@ -56,6 +60,8 @@ export type Beat = {
   sweep?: boolean;
   /** A tick in the hand when the stones are set. */
   tick?: "light" | "medium";
+  /** It stands on a white page: before it the stones pave the whole wall, and a light turns it (./play.ts). */
+  day?: boolean;
   /** Nothing of it leaves the phone in the video unless the reader asks for it: their prayer is theirs (Matthew 6:5-6). */
   hidden?: boolean;
 };
@@ -77,16 +83,23 @@ const W = "wrappedNew.";
 const SHARP = 62;
 
 const between = " · ";
+/** "St." never ends a line, apart from the name it belongs to. */
+const whole = (text: string): string => text.replace(/\b(Sts?\.) /g, "$1\u00a0");
 
-export type Telling = { year: ReaderYear | null; who: Who; purify: InPurify; pictures: Pictures };
+export type Telling = {
+  year: ReaderYear | null;
+  /** There is a year with an account, and this phone could not reach it: Purify's own is told, and where theirs is. */
+  away?: boolean;
+  who: Who;
+  purify: InPurify;
+  pictures: Pictures;
+};
 
 /** The first stone. It falls at once, and lies there until the year has been put together. */
 const stone = (say: Say): Beat => ({ picture: oneStone(), way: "fall", ms: 1500, hold: 1300, tick: "light", words: { head: say.t(`${W}open.stone`) } });
 export const waiting = (say: Say): Scene[] => [{ id: "open", beats: [{ ...stone(say), hold: Infinity }] }];
-/** It could not be put together: the stone lies there still, and says what it needs. */
-export const away = (say: Say): Scene[] => [{ id: "open", beats: [{ ...stone(say), hold: Infinity, words: { head: say.t(`${W}away.head`), line: say.t(`${W}away.line`) } }] }];
 
-export function storyOf({ year, who, purify, pictures }: Telling, say: Say): Scene[] {
+export function storyOf({ year, away = false, who, purify, pictures }: Telling, say: Say): Scene[] {
   const { t, tn } = say;
   const way = wayOf(who);
   // Who came for quiet is given time.
@@ -94,13 +107,15 @@ export function storyOf({ year, who, purify, pictures }: Telling, say: Say): Sce
   const flight = (ms: number) => Math.round(ms * slow);
   const beat = (picture: Picture, head: string, more: Partial<Beat> & { line?: string; spoken?: string } = {}): Beat => {
     const { line, spoken, ...rest } = more;
-    return { picture, way, ms: flight(1900), hold: flight(3400), tick: "light", words: { head, line, spoken }, ...rest };
+    return { picture, way, ms: flight(1900), hold: flight(3400), tick: "light", words: { head: whole(head), line: line && whole(line), spoken }, ...rest };
   };
   /** An icon as it is, whole, in a wall laid round it. */
   const icon = ({ src, w, h }: Shown, alt: string): Pick<Beat, "picture" | "over"> => {
     const wide = (w * SHARP) / 100;
     return { picture: scenery.iconWall(w / h, wide), over: [{ kind: "icon", src, alt, at: scenery.iconPlace(w / h, wide) }] };
   };
+  /** The first of them by name, and how many more there are. */
+  const namesOf = (names: readonly string[], most: number): string => [...names.slice(0, most), ...(names.length > most ? [tn(`${W}more`, names.length - most)] : [])].join(between);
   const told = year?.came ? year : null;
   const scenes: Scene[] = [
     {
@@ -114,7 +129,7 @@ export function storyOf({ year, who, purify, pictures }: Telling, say: Say): Sce
           sweep: true,
           tick: "medium",
           spoken: String(NAME_YEAR),
-          line: told ? t(`${W}open.${told.first ? "first" : "since"}`) : t(`${W}open.oursLine`),
+          line: t(`${W}${told ? (told.first ? "open.first" : "open.since") : away ? "away" : "open.oursLine"}`),
         }),
       ],
     },
@@ -125,9 +140,9 @@ export function storyOf({ year, who, purify, pictures }: Telling, say: Say): Sce
   };
 
   if (told) {
-    if (told.first) scene("badge", beat(firstYear(TOLD_YEAR), t(`${W}badge.head`), { line: t(`${W}badge.line`), way: way === "gather" ? "ring" : way, ms: flight(2200), hold: flight(3900), sweep: true, tick: "medium" }));
+    if (told.first) scene("badge", beat(firstYear(TOLD_YEAR), t(`${W}badge.head`), { way: way === "gather" ? "ring" : way, ms: flight(2200), hold: flight(3900), sweep: true, tick: "medium" }));
     const { day, feast, saint } = told.came!;
-    const whose = feast ? t(`${W}came.feast`, { feast: t(`${W}feast.${feast}`) }) : saint ? t(`${W}came.saint`, { saint: saint.name }) : null;
+    const whose = feast ? t(`${W}came.feast`, { feast: t(`${W}feast.${feast}`) }) : saint ? t(`${W}came.saint`, { saint: say.saint(saint.name) }) : null;
     const seen = feast ? null : pictures.came;
     const aim = who.aim ? t(`${W}came.for.${who.aim}`) : null;
     scene(
@@ -174,10 +189,9 @@ export function storyOf({ year, who, purify, pictures }: Telling, say: Say): Sce
         else scene("run", beat(road(days), t(`${W}run.head`), { way: "walk", ms: flight(2400), line: tn(`${W}run.stones`, days, { day: say.day(from) }) }));
       },
       finished: () => {
-        const names = told.finished.map((f) => (f.plan ? t(`plans.${f.plan}.name`) : f.title));
+        const names = told.finished.map((f) => (f.plan ? t(`plans.${f.plan}.name`) : f.title!));
         // Four by name, and the rest as a number: the line stays one that is read at a glance.
-        const more = names.length > 5 ? names.splice(4).length : 0;
-        if (names.length) scene("finished", beat(scenery.scroll(), t(`${W}finished.head`), { line: [...names, ...(more ? [tn(`${W}finished.more`, more)] : [])].join(between) }));
+        if (names.length) scene("finished", beat(scenery.scroll(), t(`${W}finished.head`), { line: namesOf(names, names.length > 5 ? 4 : 5) }));
       },
       kept: () => {
         const { verses, marks, notes, saints, verse } = told.kept;
@@ -196,7 +210,7 @@ export function storyOf({ year, who, purify, pictures }: Telling, say: Say): Sce
       patron: () => {
         if (!told.patron || !pictures.patron) return;
         const { name, day: own, here } = told.patron;
-        scene("patron", beat(oneStone(), t(`${W}patron.head`, { saint: name }), { ...icon(pictures.patron, name), line: own ? t(`${W}patron.${here ? "here" : "day"}`, { day: say.day(own) }) : undefined }));
+        scene("patron", beat(oneStone(), t(`${W}patron.head`, { saint: say.saint(name) }), { ...icon(pictures.patron, name), line: own ? t(`${W}patron.${here ? "here" : "day"}`, { day: say.day(own) }) : undefined }));
       },
       given: () => {
         const { amens, words, greetings } = told.given;
@@ -213,8 +227,8 @@ export function storyOf({ year, who, purify, pictures }: Telling, say: Say): Sce
       badges: () => {
         const shown = told.badges.slice(0, 6);
         if (!shown.length) return;
-        const names = shown.map((id) => t(`profile.badge.${id}`));
-        scene("badges", beat(scenery.roundels(shown.length), t(`${W}badges.${shown.length > 1 ? "head" : "single"}`), { line: names.join(between), over: scenery.roundelPlaces(shown.length).map((at, i) => ({ kind: "medal", at, id: shown[i], name: names[i] })) }));
+        const names = told.badges.map((id) => t(`profile.badge.${id}`));
+        scene("badges", beat(scenery.roundels(shown.length), t(`${W}badges.${shown.length > 1 ? "head" : "single"}`), { line: namesOf(names, 6), over: scenery.roundelPlaces(shown.length).map((at, i) => ({ kind: "medal", at, id: shown[i], name: names[i] })) }));
       },
     };
     for (const part of orderOf(who)) parts[part]();
@@ -230,7 +244,7 @@ export function storyOf({ year, who, purify, pictures }: Telling, say: Say): Sce
       hold: 3600,
       sweep: true,
       tick: "medium",
-      line: t(`${W}ours.${who.faith}`, { day: say.day(FIRST_DAY) }),
+      line: t(`${W}ours.${who.faith === "unsaid" ? "orthodox" : who.faith}`, { day: say.day(FIRST_DAY) }),
       over: [{ kind: "cross", at: scenery.MARK_CROSS }],
     }),
   );
@@ -255,8 +269,23 @@ export function storyOf({ year, who, purify, pictures }: Telling, say: Say): Sce
     protestant: () => beat(scenery.openBook(), t(`${W}last.thanks`)),
     christian: () => beat(scenery.fish(), t(`${W}last.thanks`)),
     other: () => beat(scenery.lamp(), t(`${W}last.you`)),
+    unsaid: () => beat(scenery.lamp(), t(`${W}last.glory`)),
   }[who.faith]();
-  const line = who.returning ? "back" : who.faith === "orthodox" && who.goes ? "chrysostom" : who.faith === "other" ? "open" : "parish";
-  scene("last", { ...last, ms: flight(2600), sweep: true, tick: "medium", words: { ...last.words!, line: t(`${W}last.${line}`) } });
+  const line = away ? "away" : `last.${who.returning ? "back" : (who.faith === "orthodox" && who.goes) || who.faith === "unsaid" ? "chrysostom" : who.faith === "other" ? "open" : "parish"}`;
+  scene("last", { ...last, ms: flight(2600), sweep: true, tick: "medium", words: { ...last.words!, line: whole(t(`${W}${line}`)) } });
+
+  // And the look of 2026 is theirs: the same stones by day, and for its floor their own year (./stones/day.ts). Whose year
+  // could not be reached is asked for it again instead.
+  const own = floorDays(told?.days);
+  if (!away)
+    scene("gift", {
+      picture: yearFloor(own),
+      way: "pave",
+      ms: 3000,
+      hold: 4000,
+      day: true,
+      tick: "medium",
+      words: { head: t("earn.yours", { name: t(`${W}look.name`) }), line: t(`${W}look.${own ? "yours" : "ours"}`) },
+    });
   return scenes;
 }

@@ -1,4 +1,4 @@
-# Purify Wrapped (N85)
+# Purify 2026 Wrapped (N85)
 
 The chat "Purify Wrapped" builds it, straight on the branch. His words: `../notes.md`, N85. What an account and a phone can tell of a year: `../community/account/README.md`.
 
@@ -40,28 +40,55 @@ A tap goes on, a tap at the start side goes back, a finger held stops it. What a
 | 15 | **What is in the app today,** counted from its files | The number of its saints |
 | 16 | **Where it goes** | A ship on the water |
 | 17 | **The last picture,** their own | A church, loaves, an open book, a fish or a lamp |
-| 18 | **Keep it:** play again, Save, Share, and the look of 2026 | |
+| 18 | **Keep it:** the video of their year, with Share and Save | It plays in a window in the wall |
+| 19 | **The look of 2026 is theirs** | The white stones pave the whole wall, course upon course. A light goes up over it, the joints close, and it is a white page. On it lies their year in black, and its last days are still in the air. One tap wears it |
 
 What is an icon, a cross, a badge or a verse is never built of our stones: it stands over them, whole, and the wall is laid round it. A finger that rests on the wall lifts the stones under it, and turns the wall a little.
 
-No account, or nothing of 2026 to tell: 1, then 13 to 18. Whole and beautiful, and nobody is told that something is missing.
+No account, or nothing of 2026 to tell: 1, then 13 to 19. Whole and beautiful, and nobody is told that something is missing. A phone without a connection, where the year was never opened before, plays the same, and says that the reader's own is kept with their account; "Try again" at the end asks for it.
 
 ## What changes for whom
 
 | What they picked or did | What it changes |
 |---|---|
 | **Where they come from** | How they are spoken to, and the last picture: a domed church for the Orthodox, loaves and fish for a Catholic, an open book for a Protestant, a fish for another Christian, a lamp for everybody else. The prayer rope is only for who knows it. A word that only the Orthodox know has its meaning beside it |
+| **Nothing said about it** (an account from before the first steps asked, or "prefer not to say") | Nobody is guessed at. They are not told that they are new, nor where to go on a Sunday. Who picked their Church in Settings is Orthodox, by their own word |
 | **What they came for** (the first aim) | Which scene comes first after the badge, and **how the stones move**: they rise like incense (prayer), turn like pages (the Gospels, study), open like a ring on water (the saints), walk in ranks (the Fathers, the Councils), pour like sand (history), swing like a censer (the services, the feasts), fall like snow (quiet: slower, and fewer words) |
 | **How far along they are** | Somebody new has each thing said in plain words. Somebody who lives it does not |
 | **Their patron, their calendar** | The icon and its day. Feasts fall on their own dates, new or old |
 | **Their year** | Every number, and the picture of their days |
+
+## The look of 2026: "2026 Marble"
+
+His words: "some type of incentive ... a unique theme to unlock", "no free premium". The story is white stones on black. The look is the same stones by day.
+
+| Choice | Why |
+|---|---|
+| A white page, and **at the end of every page the floor of a year**: one stone for each day of 2026, black where the reader was here, grey where they were not, pale before Purify opened. The last days are still in the air, like a wave | No two readers have the same one, and nobody gets it another way. None of the other 22 looks is like it: they each carry a picture, this one carries a year |
+| It is drawn on the phone, from the reader's own days, and stays there | The days somebody was here are theirs. Another phone without them shows Purify's own first year |
+| Fewer than thirty days stand on Purify's own year | A pale floor with seven black stones would say "only" |
+| It is kept for good, on the phone and with the account, in a shelf of its own in Settings ("Kept"), as 2026 Christmas is | The same way, so nothing new has to be learned |
+| No Plus, no price, no date at which it ends | His word |
+
+It is given at the end of the story. Once the video is there, Save or Share, either one, gives it.
+
+### What the two stores say about a reward (read January 2, 2027)
+
+| Store | Its words | What it means here |
+|---|---|---|
+| Apple, [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/), last updated October 16, 2026, 3.2.2 (x) | "Apps must not force users to rate the app, review the app, download other apps, or other store-related actions in order to access functionality, content, or use of the app. Apps may otherwise incentivize users to take specific actions within apps (such as by completing a level or watching an ad)." | A free look for saving or sharing one's own video is allowed. Never for a rating, a review or a friend who installs |
+| Apple, 3.1.1 | "Apps may not use their own mechanisms to unlock content or functionality, such as license keys, ... QR codes" | The look is never sold, and no code opens it. The risk that is left: a reviewer may ask what it is. The answer is one line: free, a color theme, never for sale |
+| Google Play, [Ratings, Reviews, and Installs](https://support.google.com/googleplay/android-developer/answer/9898684?hl=en) | "Don't offer rewards or incentives for ratings or reviews." Its other lines are about installs of other apps | Saving and sharing are not named. Allowed |
+| Google Play, [Spam](https://support.google.com/googleplay/android-developer/answer/9899034?hl=en) | No messages "on behalf of the user without giving the user the ability to confirm the content and intended recipients" | The phone's own share sheet opens, and the reader picks whom it goes to. We post nothing ourselves |
+
+So four things hold: **Save alone is enough**, so nobody has to post anything. The reward is said before, in one plain line. It is never tied to a rating, a review or an install. And the file goes out through the phone's own sheet.
 
 ## Where it lives
 
 | | |
 |---|---|
 | The page | `/wrapped/`, over the whole screen |
-| The dates, and the year in its name | One file: `lib/wrapped/dates.ts`. 2026's days from May 19, open from July 1, 2027. **The name says 2026 until Ven says 2027** |
+| The dates, and the year in its name | One file: `lib/wrapped/dates.ts`. 2026's days, open from July 1, 2027. Its name is **Purify 2026 Wrapped** (Ven's tap, January 2) |
 | It plays once by itself | The account remembers it, as it remembers the Christmas look. No table |
 | Again | From Settings and from the users' Vault |
 | Put together | On the phone, from the reader's own rows and from what the phone keeps. Nothing is sent, nothing is stored |
@@ -69,12 +96,12 @@ No account, or nothing of 2026 to tell: 1, then 13 to 18. Whole and beautiful, a
 
 ## The order of the work
 
-1. This plan.
-2. The stones, and the first scene moving in the app.
-3. The reader's year, read from their rows and the phone.
-4. All the scenes, for every kind of reader.
-5. The video, Save and Share.
-6. The look of 2026.
+1. This plan. **Done.**
+2. The stones, and the first scene moving in the app. **Done.**
+3. The reader's year, read from their rows and the phone. **Done.**
+4. All the scenes, for every kind of reader. **Done.**
+5. The look of 2026, and how it is given. **Done.**
+6. The video, Save and Share.
 7. Once by itself, and again from Settings.
 8. The checks: all the looks, the largest letters, Arabic, a narrow phone, a phone on its side, an old phone, motion off, a screen reader.
 

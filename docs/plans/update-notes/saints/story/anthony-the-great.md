@@ -74,6 +74,14 @@ What the patch of Today takes up from here (`../../system/today/today.patch`, ma
 4. **Two descriptions for a reader who cannot see** (`alt`): in the tomb's far wall are "two small openings for the dead", not doorways. In the church the columns lead to "the icon screen", and no altar is seen.
 5. **The cave:** the record's note, in the table above, belongs in `STORY_SCENES.md`: it is what makes "on Mount Sinai" true. At its right edge a man sits in the dark, half cut. On a phone he looks like rock.
 
+## The doors after the last card
+
+| For someone | The words on it | Where it leads | Why |
+|---|---|---|---|
+| Orthodox | Read his Life by St. Athanasius | `/saints/anthony-the-great/life-of-antony#p-2-93` | It opens at his last words, which the card has just left |
+| learning | Read his life, 3 min | `/saints/anthony-the-great` | His page tells it short |
+| new | What is a monk? | `/dictionary#monastic` | The one word of the story a newcomer may not know |
+
 ## Where each fact stands
 
 - **Life**: St. Athanasius, *Life of Antony*; he knew him. In the app by chapter: `data/saints/anthony-the-great/life-of-antony.json`, from the Nicene and Post-Nicene Fathers, Second Series, volume IV (1892), translated by H. Ellershaw and edited by Archibald Robertson. The chapters used here were read on the printed page: [the scan](https://archive.org/details/cu31924096463454/page/n292), pages 195 to 220

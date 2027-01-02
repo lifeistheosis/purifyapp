@@ -12,9 +12,9 @@
 // Two ways it went wrong, each checked here for every place it could:
 //
 // 1. A still rule that weighs less than the motion it stills. `:where()`
-//    weighs nothing, so `:where([data-motion="reduce"]) .prayers-hero-in`
-//    weighs one class, and the entrance `.prayers-hero-verse.prayers-hero-in`
-//    two: the entrance won, and played.
+//    weighs nothing, so `:where([data-motion="reduce"]) .you-hero-in`
+//    weighs one class, and the entrance `.you-hero-who.you-hero-in` two: the
+//    entrance won, and played.
 // 2. A class list that moves a box with a transition (Tailwind's
 //    `transition`, `transition-transform`, `transition-[transform,...]`) and
 //    says nothing for the still path. The house's escape is
@@ -143,8 +143,8 @@ function stylesheet() {
 
 describe("the stylesheet's still rules", () => {
   it("count weight as the browser does", () => {
-    expect(weightOf(".prayers-hero-in")).toEqual([0, 1, 0]);
-    expect(weightOf(".prayers-hero-verse.prayers-hero-in")).toEqual([0, 2, 0]);
+    expect(weightOf(".you-hero-in")).toEqual([0, 1, 0]);
+    expect(weightOf(".you-hero-who.you-hero-in")).toEqual([0, 2, 0]);
     expect(weightOf(':where([data-motion="reduce"]) .a')).toEqual([0, 1, 0]);
     expect(weightOf(".a:has(.b:active)")).toEqual([0, 3, 0]);
     expect(weightOf("body[data-reader-away] .reader-dock")).toEqual([0, 2, 1]);

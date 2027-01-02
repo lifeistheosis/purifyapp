@@ -680,8 +680,9 @@ function pictureOf(link: Element | null | undefined): HTMLElement | null {
   return link.children.length === 0 ? (link.parentElement?.querySelector<HTMLElement>("[data-carry]") ?? null) : null;
 }
 
+/** What takes it: a head that is on the page. One kept for another width (a phone's, a computer's) is not drawn, and a picture has nowhere to land in it. */
 function takerOf(key: string): HTMLElement | null {
-  const all = [...document.querySelectorAll<HTMLElement>("[data-carry-into]")];
+  const all = [...document.querySelectorAll<HTMLElement>("[data-carry-into]")].filter((el) => typeof el.getClientRects !== "function" || el.getClientRects().length > 0);
   return (key ? all.find((el) => el.dataset.carryInto === key) : undefined) ?? all.find((el) => el.dataset.carryInto === "") ?? null;
 }
 

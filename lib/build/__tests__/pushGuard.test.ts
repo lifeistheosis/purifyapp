@@ -25,12 +25,16 @@ import {
   isRules,
   isZero,
   MAIN_REF,
+  onlyGained,
   parseUpdates,
   pushedFiles,
+  RELATED,
+  secondTry,
   SKIP_WARNING,
   STYLESHEET_TESTS,
   tail,
   TOOLS,
+  WORDS_TESTS,
 } from "@/scripts/push-guard.mjs";
 
 const ROOT = path.resolve(__dirname, "../../..");
@@ -190,6 +194,46 @@ describe("the decision", () => {
     expect(shown[0]).toBe("(the first 80 lines are cut)");
     expect(shown.at(-1)).toBe("line 200");
     expect(tail("one\ntwo\n")).toEqual(["one", "two"]);
+  });
+});
+
+// On 2027-01-02, with fifteen chats on one branch, finished pages were turned away up to five times, each after every check,
+// because somebody else's push landed meanwhile. What would go wrong if this broke: either that again, or a push whose work
+// and whose neighbours' work break each other goes through unasked.
+describe("a second try", () => {
+  const mine = { kind: "check" as const, lines: [], files: ["app/a.tsx", "lib/b.ts", "lib/data.json"], lint: ["app/a.tsx", "lib/b.ts"], related: ["app/a.tsx", "lib/b.ts", "lib/data.json"], rules: false };
+  const files = (...names: string[]) => names.map((file) => ({ file }));
+
+  it("asks lint and the tests only where this work and what came in since can meet", () => {
+    expect(secondTry(mine, files("lib/theirs.ts", "docs/page.md", "public/one.webp"))).toEqual({ lint: [], related: mine.related, since: ["lib/theirs.ts"], rules: false });
+  });
+
+  it("asks anew for a file of its own that was changed after the checks had passed", () => {
+    expect(secondTry(mine, files("lib/b.ts", "lib/theirs.ts"))).toMatchObject({ lint: ["lib/b.ts"], since: ["lib/b.ts", "lib/theirs.ts"] });
+  });
+
+  it("wakes no test for a catalog that only gained words, and every one of its tests for a word that changed", () => {
+    const en = "lib/i18n/messages/en.json";
+    expect(secondTry(mine, [{ file: en, gained: true }])?.since).toEqual([]);
+    expect(secondTry(mine, [{ file: en, gained: false }])?.since).toEqual([en]);
+    expect(onlyGained('{"a":"1","b":"2"}', '{"a":"1","c":"3","b":"2"}')).toBe(true);
+    expect(onlyGained('{"a":"1","b":"2"}', '{"a":"1","b":"two"}')).toBe(false);
+    expect(onlyGained('{"a":"1","b":"2"}', '{"a":"1"}')).toBe(false);
+    expect(onlyGained("", '{"a":"1"}')).toBe(false);
+  });
+
+  it("holds the rules to their own test when somebody else's page of them came in", () => {
+    expect(secondTry(mine, files("CLAUDE.md"))?.rules).toBe(true);
+  });
+
+  it("is a first one when nothing has passed here, when the work is new, and when what came in can turn any check", () => {
+    expect(secondTry(mine, null)).toBeNull();
+    expect(secondTry(mine, files("app/a.tsx", "lib/b.ts", "lib/data.json", "lib/theirs.ts"))).toBeNull();
+    for (const file of ["package.json", "package-lock.json", "tsconfig.json", "vitest.config.ts", "eslint.config.mjs", "scripts/push-guard.mjs", RELATED]) expect(secondTry(mine, files(file)), file).toBeNull();
+  });
+
+  it("finds the test runner and the words' test where it looks", () => {
+    for (const file of [RELATED, ...WORDS_TESTS]) expect(fs.existsSync(path.join(ROOT, file)), file).toBe(true);
   });
 });
 
@@ -359,6 +403,40 @@ if (asked !== "run lib/build/__tests__/guardrails.test.ts" || !strict) { console
     const skipped = r.guard(line(app), { PURIFY_SKIP_GUARD: "1" });
     expect(skipped.code).toBe(0);
     expect(skipped.said).toMatch(/PUSH GUARD SKIPPED/);
+  });
+});
+
+describe("the hook, once its checks have passed on a commit", () => {
+  // The tools only look installed here, so a check that starts cannot pass: what is let through was let through unasked.
+  const repo = scratchRepo();
+  const tools = Object.fromEntries(TOOLS.map((pkg) => [`node_modules/${pkg}/package.json`, "{}"]));
+  const first = repo.commit({ ".gitignore": "node_modules\n", "app/a.ts": "export const a = 1;\n" }, "start");
+  const work = repo.commit({ "app/a.ts": "export const a = 2;\n" }, "work");
+  for (const [file, text] of Object.entries(tools)) {
+    fs.mkdirSync(path.dirname(path.join(repo.dir, file)), { recursive: true });
+    fs.writeFileSync(path.join(repo.dir, file), text);
+  }
+  const passedOn = (sha: string) => fs.writeFileSync(path.join(repo.dir, ".git/push-guard-passed"), `${sha}\n`);
+  const line = (sha: string, ref = BRANCH) => `refs/heads/work ${sha} ${ref} ${first}\n`;
+
+  it("lets that very commit go at once, and never to main without asking everything", () => {
+    passedOn(work);
+    const again = repo.guard(line(work));
+    expect(again.said).toContain("this very commit has passed every check here already");
+    expect(again.code).toBe(0);
+    const main = repo.guard(line(work, MAIN_REF), { PURIFY_ALLOW_MAIN: "1" });
+    expect(main.said).not.toContain("this very commit");
+    expect(main.code).toBe(1);
+  });
+
+  it("takes the shorter way for the same work over newer neighbours, and the whole way for anything else", () => {
+    passedOn(work);
+    const merged = repo.commit({ "lib/theirs.ts": "export const theirs = 1;\n" }, "what came in");
+    expect(repo.guard(`refs/heads/work ${merged} ${BRANCH} ${first}\n`).said).toContain("a second try. This work passed here before and 1 file changed since");
+    passedOn(first);
+    expect(repo.guard(`refs/heads/work ${merged} ${BRANCH} ${first}\n`).said).not.toContain("a second try");
+    passedOn("f".repeat(40));
+    expect(repo.guard(`refs/heads/work ${merged} ${BRANCH} ${first}\n`).said).not.toContain("a second try");
   });
 });
 

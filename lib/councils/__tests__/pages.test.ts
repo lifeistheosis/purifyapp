@@ -102,7 +102,7 @@ describe("a council's page (C, at a glance)", () => {
   it("keeps its bar clear over the icon, and solid with the council's name once the name has gone up", () => {
     // Solid from its ordinal line, the head's first words (build 90 note 3, lib/ui/__tests__/clearBar.test.ts).
     expect(page).toMatch(/<MobileTopBar\s+title=\{c\.byname\}\s+back\s+backFallback="\/councils"\s+revealTitleOn="council-name"\s+solidFrom="council-ordinal"\s+overlay=\{Boolean\(picture\)\}/);
-    expect(code("components/councils/CouncilHero.tsx")).toMatch(/"saint-icon-in under-topbar relative -mx-5/);
+    expect(code("components/councils/CouncilHero.tsx")).toMatch(/"saint-icon-in under-topbar max-md:pointer-events-none relative -mx-5/);
     expect(code("components/councils/CouncilHero.tsx")).toContain('"picture-melt"');
   });
 
@@ -157,7 +157,7 @@ describe("a council's page (C, at a glance)", () => {
 
   it("draws the line between its facts as a divider allowed by name, on its logical side, never reversed in Arabic", () => {
     expect(page).toContain(`data-mock-allow="stripe"\n  data-mock-why="the line between a council's facts, side by side"`);
-    expect(page).toContain('sideBySide ? "grid-cols-2 divide-x divide-paper/8" : "grid-cols-1 divide-y divide-paper/8"');
+    expect(page).toContain('sideBySide ? "grid-cols-2 divide-x divide-line" : "grid-cols-1 divide-y divide-line"');
     expect(page).not.toContain("divide-x-reverse");
   });
 });

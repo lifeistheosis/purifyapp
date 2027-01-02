@@ -64,12 +64,12 @@ export function SetFinish({
     >
       <h2
         id={compact ? "set-finish-drawer" : "set-finish"}
-        className="flex items-center gap-2 text-detail text-paper"
+        className="flex items-center gap-2 text-detail text-ink"
       >
-        <PrayerRope size={16} className="shrink-0 text-paper" aria-hidden />
+        <PrayerRope size={16} className="shrink-0 text-ink" aria-hidden />
         {t("shop.setFinishTitle")}
       </h2>
-      <p className="mt-1 font-sans text-caption leading-[1.5] text-paper/65">{t("shop.setFinishBody", { percent })}</p>
+      <p className="mt-1 font-sans text-caption leading-[1.5] text-quiet">{t("shop.setFinishBody", { percent })}</p>
       <ul className="mt-2.5 space-y-2">
         {add.map((p) => {
           const image = p.media[0];
@@ -78,7 +78,7 @@ export function SetFinish({
               <Link
                 href={productHref(p, native)}
                 onClick={onOpenPiece}
-                className="shop-vitrine relative h-11 w-11 shrink-0 overflow-hidden rounded-lg ring-1 ring-inset ring-paper/[0.07]"
+                className="shop-vitrine relative h-11 w-11 shrink-0 overflow-hidden rounded-lg ring-1 ring-inset ring-line"
               >
                 {image ? (
                   // The picture travels into its page (pieceCarry, lib/ui/routeMotion.ts), but not out of a sheet
@@ -94,11 +94,11 @@ export function SetFinish({
                 onClick={onOpenPiece}
                 data-mock-allow="target"
                 data-mock-why="the piece's picture beside it, 44 by 44, opens the same page (WCAG 2.5.8's equivalent control)"
-                className="min-w-0 flex-1 break-words font-sans text-caption text-paper/80 hover:text-paper"
+                className="min-w-0 flex-1 break-words font-sans text-caption text-ink hover:text-ink"
               >
                 {p.title}
               </Link>
-              <span className="shrink-0 font-sans text-caption tabular-nums text-paper/60">
+              <span className="shrink-0 font-sans text-caption tabular-nums text-quiet">
                 {formatPrice(p.price_cents, p.currency)}
               </span>
             </li>

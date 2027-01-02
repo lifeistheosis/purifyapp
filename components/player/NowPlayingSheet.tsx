@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { startTransition, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { Reference } from "@/components/bible/Reference";
 import { WordsViewSwitch } from "@/components/chants/ChantWords";
@@ -15,7 +15,6 @@ import { useAmbienceLeaving, useAmbienceSheet } from "@/lib/ambience/sheet";
 import { usePlayerWords } from "@/lib/chants/play";
 import { useWordsPrefs } from "@/lib/chants/wordsPrefs";
 import { cn } from "@/lib/cn";
-import { BACKDROP_FILTER, bakesBackdrop, paintBackdrop, readBackdrop, type Backdrop } from "@/lib/player/backdrop";
 import { WORDS_BUILT_CLOSED, WORDS_SPANNED_NEAR, buildsLongWords, captionWordCount, verseOf } from "@/lib/player/captions";
 import { takeCarry } from "@/lib/player/carry";
 import { useSungLines } from "@/lib/player/clock";
@@ -44,8 +43,7 @@ import { OptionWord, PositionBar, optionClass } from "./Transport";
  *   - the picture large and everything else black, no colour washed out of
  *     the icon into the page (our icons are gold, and gold is out);
  *   - back 15 and forward 15, a sleep timer, and the Anthem's own repeats;
- *   - one smooth slide up and down, and no blur moving with it (a blurred
- *     layer in motion costs an Android phone its frames).
+ *   - one smooth slide up and down.
  *
  * 1.8, the owner's pick of 2026-10-27 (round 8,
  * Homebase/boards/purify-master/variants/08-player): two views, switched,
@@ -110,15 +108,8 @@ export function NowPlayingSheet() {
   const hasSrc = Boolean(audio.src);
   const [ready, setReady] = useState(false);
   const up = open && ready;
-  // Up and still: the slide has ended. The blurred picture behind it all is
-  // drawn only then, and taken away as soon as it goes down, so no blur ever
-  // moves (a blurred layer in motion costs an Android phone its frames).
+  // Up and still: the slide has ended. A long text's words are built only then.
   const [settled, setSettled] = useState(false);
-  // That picture read small while the player stands closed, for the canvas it
-  // is blurred into when shown (lib/player/backdrop.ts), so its first draw is
-  // a small picture and no filter; kept with the art it was read from.
-  const [bakes] = useState(bakesBackdrop);
-  const [backdrop, setBackdrop] = useState<{ art: string; made: Backdrop } | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const coverRef = useRef<HTMLDivElement>(null);
@@ -202,8 +193,8 @@ export function NowPlayingSheet() {
       return;
     }
     if (still()) {
-      // No slide to wait for: the soft picture comes two frames after the
-      // sheet, so drawing it is not in the tap's frame (Updates 98h: the two
+      // No slide to wait for: what comes once it is up comes two frames after
+      // the sheet, so making it is not in the tap's frame (Updates 98h: the two
       // in one frame made a 66.7ms one at a phone's speed).
       let second = 0;
       const first = requestAnimationFrame(() => {
@@ -219,46 +210,6 @@ export function NowPlayingSheet() {
     return () => clearTimeout(id);
   }, [up]);
   /* eslint-enable react-hooks/set-state-in-effect */
-
-  // The soft picture behind it all, read small from the cover while the
-  // player stands closed and the page is idle, and again whenever the cover's
-  // picture arrives or changes (a later load, or the plate after an error).
-  const art = audio.art;
-  useEffect(() => {
-    const holder = coverRef.current;
-    const slab = panelRef.current;
-    if (!ready || !art || !bakes || !holder || !slab) return;
-    let gone = false;
-    let wait = 0;
-    const idle = (cb: () => void) =>
-      typeof window.requestIdleCallback === "function" ? window.requestIdleCallback(cb, { timeout: 2000 }) : window.setTimeout(cb, 300);
-    const read = () => {
-      const img = holder.querySelector("img");
-      if (!img || !img.complete || img.naturalWidth === 0) return;
-      if (wait) (window.cancelIdleCallback ?? window.clearTimeout)(wait);
-      wait = idle(() => {
-        wait = 0;
-        void readBackdrop(img, { width: slab.offsetWidth, height: slab.offsetHeight }).then((made) => {
-          if (gone || !made) return made?.bitmap.close();
-          setBackdrop((prev) => {
-            prev?.made.bitmap.close();
-            return { art, made };
-          });
-        });
-      });
-    };
-    read();
-    holder.addEventListener("load", read, true);
-    return () => {
-      gone = true;
-      holder.removeEventListener("load", read, true);
-      if (wait) (window.cancelIdleCallback ?? window.clearTimeout)(wait);
-    };
-  }, [ready, art, bakes]);
-  const shownBackdrop = backdrop && backdrop.art === art ? backdrop.made : null;
-  const paintRef = useCallback((canvas: HTMLCanvasElement | null) => {
-    if (canvas && shownBackdrop) paintBackdrop(canvas, shownBackdrop);
-  }, [shownBackdrop]);
 
   // The mini player's picture carried up into the cover's place as the
   // screen rises (note 8): the house's way, a card carrying its picture into
@@ -446,40 +397,6 @@ export function NowPlayingSheet() {
           up ? "translate-y-0" : "translate-y-full md:translate-y-0 md:translate-x-full md:rtl:-translate-x-full",
         )}
       >
-        {/* The picture again, grey and soft, behind it all: drawn once the
-            slide has ended and faded in where it stands, taken away as the
-            slide down starts, so the blur never moves (build 98 note 8). Read
-            small before the tap and blurred into a small canvas, so drawing it
-            is no long frame (Updates 98h, lib/player/backdrop.ts); where a
-            canvas takes no filter, the cover under the filter, as before. */}
-        {audio.art && up && settled ? (
-          bakes ? (
-            shownBackdrop ? (
-              <canvas
-                ref={paintRef}
-                aria-hidden
-                className="now-playing-backdrop pointer-events-none absolute -inset-16 h-[calc(100%+8rem)] w-[calc(100%+8rem)] max-w-none"
-              />
-            ) : null
-          ) : (
-            <CoverArt
-              src={audio.art}
-              fallback={audio.artFallback}
-              size={440}
-              className="now-playing-backdrop pointer-events-none absolute -inset-16 h-[calc(100%+8rem)] w-[calc(100%+8rem)] max-w-none"
-              style={{ filter: BACKDROP_FILTER }}
-            />
-          )
-        ) : null}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(900px 520px at 20% -8%, rgba(255,255,255,0.06), transparent 68%), linear-gradient(180deg, rgba(11,11,14,0) 0%, rgba(11,11,14,0.55) 45%, var(--color-night, #0b0b0e) 82%)",
-          }}
-        />
-
         <div className="relative flex min-h-0 flex-1 flex-col px-7 pb-[calc(env(safe-area-inset-bottom,0px)+1rem)] pt-[calc(env(safe-area-inset-top,0px)+0.75rem)]">
           {/* Top: put it away, and the switch between the two views (the
               saint web's switch, round 1), or what this is when the track
@@ -613,7 +530,7 @@ export function NowPlayingSheet() {
                     rtl={audio.rtl}
                     spanNear={longWords ? WORDS_SPANNED_NEAR : undefined}
                     onSeek={seek}
-                    className="-mx-1 mt-2 min-h-0 flex-1 px-1"
+                    className="-mx-7 mt-2 min-h-0 flex-1 px-7"
                   />
                 ) : null}
               </div>

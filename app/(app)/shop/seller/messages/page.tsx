@@ -24,10 +24,10 @@ export default async function SellerMessagesPage() {
 
   return (
     <div className="max-w-[760px] pb-16">
-      <h1 className="text-heading text-paper">Messages</h1>
+      <h1 className="text-heading text-ink">Messages</h1>
 
       {conversations.length === 0 ? (
-        <p className="mt-4 font-serif text-body text-paper/65 leading-[1.65]">
+        <p className="mt-4 font-serif text-body text-quiet leading-[1.65]">
           No conversations yet. When a customer writes about an order or a
           listing, the thread appears here.
         </p>
@@ -42,14 +42,14 @@ export default async function SellerMessagesPage() {
                   className={cn(
                     "press-card flex items-center gap-4 rounded-lg border p-4",
                     unread
-                      ? "border-paper/35 bg-paper/[0.05]"
-                      : "border-paper/10 bg-night-soft/60",
+                      ? "border-quiet bg-fill"
+                      : "border-line bg-card",
                   )}
                 >
                   {unread ? (
                     <span
                       aria-label="Unread"
-                      className="h-2.5 w-2.5 shrink-0 rounded-full bg-paper"
+                      className="h-2.5 w-2.5 shrink-0 rounded-full bg-ink"
                     />
                   ) : (
                     <span aria-hidden className="h-2.5 w-2.5 shrink-0" />
@@ -57,13 +57,13 @@ export default async function SellerMessagesPage() {
                   <div className="min-w-0 flex-1">
                     <p
                       className={cn(
-                        "truncate font-sans text-ui text-paper",
+                        "truncate font-sans text-ui text-ink",
                         unread ? "font-semibold" : "font-medium",
                       )}
                     >
                       {c.subject}
                     </p>
-                    <p className="mt-0.5 font-sans text-caption text-paper/55">
+                    <p className="mt-0.5 font-sans text-caption text-quiet">
                       {c.order_id ? "About an order" : "General"} ·{" "}
                       {new Date(c.last_message_at).toLocaleDateString(undefined, {
                         month: "short",
