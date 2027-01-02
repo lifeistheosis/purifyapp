@@ -107,6 +107,32 @@ describe("a change inside a page", () => {
     expect(mod.isMovingInPage()).toBe(false);
   });
 
+  it("a part drawn anew elsewhere takes the name of what it was, so the one travels into the other (the Library's See all)", async () => {
+    const { started } = stubDocument();
+    // Three books on a shelf: the first two stand in the list that takes its place, and the third does not.
+    const shelf = [part(), part(), part()].map((el) => Object.assign(el, { isConnected: true }));
+    const list = [part(), part()];
+    const update = vi.fn(() => shelf.forEach((el) => Object.assign(el, { isConnected: false })));
+    mod.movePage(update, { glides: shelf, lands: () => [list[1], list[0], null] });
+    expect(list.map((el) => el.style.viewTransitionName)).toEqual(["", ""]);
+    await started[0].update();
+    expect(list[1].style.viewTransitionName).toBe(`${mod.GLIDES}1`);
+    expect(list[0].style.viewTransitionName).toBe(`${mod.GLIDES}2`);
+    started[0].finish();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(list.map((el) => el.style.viewTransitionName)).toEqual(["", ""]);
+  });
+
+  it("a part that stays keeps its own name: two of one name and the browser drops the move", async () => {
+    const { started } = stubDocument();
+    const stays = Object.assign(part(), { isConnected: true });
+    const again = part();
+    mod.movePage(vi.fn(), { glides: [stays], lands: () => [again] });
+    await started[0].update();
+    expect(stays.style.viewTransitionName).toBe(`${mod.GLIDES}1`);
+    expect(again.style.viewTransitionName).toBe("");
+  });
+
   it("a move whose rest stands still says so on the root while it is pictured, and no longer", async () => {
     const { started, attrs } = stubDocument();
     const panel = part();

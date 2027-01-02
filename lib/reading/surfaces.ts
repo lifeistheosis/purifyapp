@@ -55,14 +55,3 @@ export function findWork(
  href: `/saints/${saint.slug}/${work.slug}`,
  };
 }
-
-/**
- * Thematic collections, works tagged "Florilegium" (a curated chain of
- * patristic witnesses on one theme). Currently the essence-energies
- * florilegium; surfaces automatically as new ones are tagged.
- */
-export function collections(): FlatWork[] {
- return allWorks().filter((w) =>
- w.topics.some((tt) => tt.toLowerCase() === "florilegium"),
- );
-}

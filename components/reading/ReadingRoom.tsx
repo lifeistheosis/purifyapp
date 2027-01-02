@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { preload } from "react-dom";
+import { flushSync, preload } from "react-dom";
 
 import { ArtHead } from "@/components/art/ArtHead";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
@@ -14,27 +14,30 @@ import { NEW_RELEASE, useNewMarks } from "@/lib/library/newMarks";
 import { avifFor } from "@/lib/media/streamed";
 import { useSpace } from "@/lib/onboarding/useSpace";
 import { useCoversVersion } from "@/lib/readAloud/useCovers";
+import { arrivals } from "@/lib/reading/arrivals";
 import { ERA_IDS, LENGTH_IDS, THEME_IDS, TRADITION_IDS } from "@/lib/reading/catalog";
 import { useReadToItsEnd } from "@/lib/reading/finished";
 import { useReadingHistory } from "@/lib/reading/history";
 import type { LibraryFront } from "@/lib/reading/library";
 import { withPackedCovers } from "@/lib/reading/packedCovers";
 import { useReadingProgress } from "@/lib/reading/progress";
+import { isList, plain, rewrite, stepHere, stepInto } from "@/lib/reading/roomAddress";
 import { readingSeason } from "@/lib/reading/seasons";
 import { apart, beginRow, cardHref, featuredFor, pictureOf, seasonRow, type Card, type Filters, type Room } from "@/lib/reading/select";
+import { movePageUntil } from "@/lib/ui/inPageMove";
+import { answersReturn, arrived, returnBy } from "@/lib/ui/routeMotion";
 import { useMounted } from "@/lib/useMounted";
 
-import { CoverRow, CoverTile, cardMeta } from "./CoverRow";
+import { CoverRow, CoverTile, OpenList, cardMeta } from "./CoverRow";
 import { Fathers } from "./Fathers";
 import { Feelings } from "./Feelings";
 import { OpenBook } from "./OpenBook";
-import { Places, type LibraryPlace } from "./Places";
+import { Places, type LibraryBook, type LibraryPlace } from "./Places";
 import { ReadingSearch } from "./ReadingSearch";
+import { picturesInSight } from "./picturesInSight";
 import { SeasonCard } from "./SeasonCard";
 import { TimeShelf } from "./TimeShelf";
 import { useDesk } from "./useDesk";
-
-const KEYS = ["q", "theme", "author", "era", "length", "tradition"] as const;
 
 /** The filters a URL names, the unknown ones left out. */
 function filtersOf(params: URLSearchParams): Filters {
@@ -52,13 +55,12 @@ function filtersOf(params: URLSearchParams): Filters {
   return Object.fromEntries(Object.entries(f).filter(([, v]) => v !== undefined)) as Filters;
 }
 
-/** The search's address. An open search with nothing in it yet keeps an empty q, so it is still the search. */
-function urlOf(query: string, filters: Filters): string {
+/** What the list's address asks for. An open search with nothing in it yet keeps an empty q, so it is still the search. */
+function asked(query: string, filters: Filters): string {
   const p = new URLSearchParams();
   if (query || Object.keys(filters).length === 0) p.set("q", query);
   for (const [k, v] of Object.entries(filters)) if (v) p.set(k, v);
-  const s = p.toString();
-  return `${window.location.pathname}${s ? `?${s}` : ""}`;
+  return p.toString();
 }
 
 /**
@@ -96,12 +98,14 @@ function warm(cover: Card["cover"]) {
  * everyone else; and the rest of the Library as one list, the themes and the traditions in it with a page each (Places).
  * Fifteen shelves of covers stood here.
  *
- * Tapping the field turns the page into its search, in place (ReadingSearch.tsx).
+ * Tapping the field turns the page into its list, in place (ReadingSearch.tsx), and so does a See all, where the books on
+ * both screens go from the one to the other. The list begins at its top; one Back, or Cancel, and the front page stands
+ * again where it stood.
  *
  * Every word is the reader's language (no server string, the apps' export would freeze it in English). What depends on the
  * reader (the day, the history, the progress, the answer about how new they are) is worked out on the device.
  */
-export function ReadingRoom({ room: built, front, places }: { room: Room; front: LibraryFront; places: LibraryPlace[] }) {
+export function ReadingRoom({ room: built, front, places }: { room: Room; front: LibraryFront; places: (LibraryPlace | LibraryBook)[] }) {
   // 1.9, build 89 note 3: in the apps, the website's covers and doors' icons
   // once its covers pack is in place (lib/reading/packedCovers.ts).
   const placed = useCoversVersion();
@@ -118,45 +122,102 @@ export function ReadingRoom({ room: built, front, places }: { room: Room; front:
   const { level } = useSpace();
   const beginner = level === "inquirer" || level === "learning";
 
-  // The search: its words, its filters, and whether it is open.
+  // The list: its words, its filters, and whether it is open.
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<Filters>({});
   const [open, setOpen] = useState(false);
-  const pushed = useRef(false);
-  const written = useRef<string | null>(null);
+  const page = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  /** What the room shows, as its address asks for it: "" is the front page. */
+  const shown = useRef("");
+  /** How far down the front page stood as its list was opened over it. */
+  const stood = useRef(0);
+  /** A step the room took, until the router says it back: by then there may be words in the field. */
+  const taken = useRef<string | null>(null);
+  /** Where the page is to be seen from, once what it shows now is drawn. */
+  const from = useRef<number | null>(null);
+  const met = useRef(false);
 
-  const onAddress = useCallback((search: string) => {
-    // The address this room wrote itself: nothing to read back.
-    if (written.current !== null && search === written.current) return;
+  const draw = useCallback((search: string, top: number | null) => {
     const params = new URLSearchParams(search);
-    const any = KEYS.some((k) => params.has(k));
+    shown.current = search;
+    from.current = top;
     setQuery(params.get("q") ?? "");
     setFilters(filtersOf(params));
-    setOpen(any);
-    if (!any) pushed.current = false;
+    setOpen(isList(search));
   }, []);
+  useLayoutEffect(() => {
+    if (from.current === null) return;
+    window.scrollTo({ top: from.current, left: 0, behavior: "instant" });
+    from.current = null;
+    // A step back the app took is held as a picture of the list until the front page stands: it does now.
+    arrived();
+  }, [filters]);
+  useEffect(() => (open ? answersReturn() : undefined), [open]);
 
-  const write = useCallback((nextQuery: string, nextFilters: Filters, how: "push" | "replace") => {
-    const url = urlOf(nextQuery, nextFilters);
-    written.current = new URL(url, window.location.origin).searchParams.toString();
-    if (how === "push") window.history.pushState(window.history.state, "", url);
-    else window.history.replaceState(window.history.state, "", url);
-  }, []);
+  /** What the router says the address asks for: as the page opens, and at every step through history that stays on it. */
+  const onAddress = useCallback(
+    (search: string) => {
+      const said = taken.current;
+      const arriving = !met.current;
+      taken.current = null;
+      met.current = true;
+      // An address the room has answered already: nothing to read back.
+      if (search === shown.current || search === said) return;
+      if (isList(search)) {
+        stood.current = stepHere()?.top ?? 0;
+        // A page that opens has its place given back to it by the router's own (components/nav/ScrollResetBridge.tsx).
+        draw(search, arriving ? null : 0);
+        return;
+      }
+      // Left holding the caret, the field would not open the list at the next tap.
+      input.current?.blur();
+      draw(search, stood.current);
+    },
+    [draw],
+  );
 
+  /** The list opens over the front page, at its own top. */
+  const into = useCallback(
+    (search: string) => {
+      if (shown.current === search) return;
+      stood.current = window.scrollY;
+      taken.current = search;
+      stepInto(search, stood.current);
+      // In the page before anything is painted: never waiting for the router.
+      flushSync(() => draw(search, 0));
+    },
+    [draw],
+  );
   const openSearch = () => {
-    if (open) return;
-    setOpen(true);
-    pushed.current = true;
-    write(query, filters, "push");
+    if (!open) into(asked(query, filters));
   };
+  /** From a shelf's See all: the books that stand on both screens travel from the one to the other. */
+  const openList = useCallback(
+    (href: string) => {
+      const books = picturesInSight(page.current);
+      movePageUntil(() => into(plain(href)), Promise.resolve(), {
+        glides: [...books.values()],
+        lands: () => {
+          const now = picturesInSight(page.current);
+          return [...books.keys()].map((to) => now.get(to));
+        },
+      });
+    },
+    [into],
+  );
 
   // Typing writes the address a moment after the last key, not on every one.
   useEffect(() => {
     if (!open) return;
-    const timer = setTimeout(() => write(query, filters, "replace"), 250);
+    const timer = setTimeout(() => {
+      // Never over the front page's own address, where a step back has come first.
+      if (!isList(window.location.search)) return;
+      shown.current = asked(query, filters);
+      rewrite(shown.current);
+    }, 250);
     return () => clearTimeout(timer);
-  }, [open, query, filters, write]);
+  }, [open, query, filters]);
 
   const onFilter = (which: keyof Filters, value: string | undefined) => {
     setFilters((cur) => {
@@ -167,18 +228,17 @@ export function ReadingRoom({ room: built, front, places }: { room: Room; front:
   };
 
   const close = () => {
-    setQuery("");
-    setFilters({});
-    setOpen(false);
     input.current?.blur();
-    if (pushed.current) {
-      pushed.current = false;
-      written.current = null;
-      window.history.back();
-    } else {
-      written.current = "";
-      window.history.replaceState(window.history.state, "", window.location.pathname);
+    // The front page is behind it: Cancel is the same one step back.
+    if (stepHere()) {
+      returnBy(() => window.history.back());
+      return;
     }
+    // Opened by its address (a theme on a book's page): the front page takes its place.
+    movePageUntil(() => {
+      window.history.replaceState(null, "", window.location.pathname);
+      flushSync(() => draw("", 0));
+    }, Promise.resolve());
   };
 
   // The day's book, for the reader's own day and calendar.
@@ -209,7 +269,10 @@ export function ReadingRoom({ room: built, front, places }: { room: Room; front:
   const begin = useMemo(() => beginRow(room), [room]);
   // The works new since the update that this reader has not opened (lib/library/newMarks.ts).
   const marks = useNewMarks();
-  const fresh = useMemo(() => (marks.on ? [...cards.values()].filter((c) => marks.isNew(cardHref(c))) : []), [cards, marks]);
+  const fresh = useMemo(() => {
+    const now = marks.on ? [...cards.values()].filter((c) => marks.isNew(cardHref(c))).map((c) => c.key) : [];
+    return arrivals(now).flatMap((key) => cards.get(key) ?? []);
+  }, [cards, marks]);
   const seasonId = season ? (season.current ?? season.next) : null;
   const seasonal = useMemo(() => (seasonId ? seasonRow(room, seasonId) : []), [room, seasonId]);
 
@@ -226,7 +289,7 @@ export function ReadingRoom({ room: built, front, places }: { room: Room; front:
   );
 
   return (
-    <div className="bg-page">
+    <div ref={page} className="bg-page">
       {/* The room's one bar is the page's own (app/(app)/reading/page.tsx):
           Back and its name, as every page under Discover has. It wore a tab's
           bar here, under the apps' back bar, two bars (fresh eyes M3). */}
@@ -264,27 +327,29 @@ export function ReadingRoom({ room: built, front, places }: { room: Room; front:
           {open ? (
             <ReadingSearch room={room} query={query} filters={filters} onFilter={onFilter} />
           ) : (
-            <div data-reading-home="">
-              <OpenBook books={leaves} onTouch={touch} />
+            <OpenList.Provider value={openList}>
+              <div data-reading-home="">
+                <OpenBook books={leaves} onTouch={touch} />
 
-              {/* What is new since the update and not yet opened, first, so the Library's number leads to it
-                  (build 105 note 2); each keeps its own edge and word, and the shelf goes once all are opened. */}
-              {fresh.length ? (
-                <CoverRow id="new" title={t("library.newIn", { version: NEW_RELEASE })} eager>
-                  {fresh.map((c) => (
-                    <CoverTile key={c.key} card={c} meta={cardMeta(c, t)} underNew />
-                  ))}
-                </CoverRow>
-              ) : null}
+                {/* What is new since the update, first, so the Library's number leads to it (build 105 note 2); each keeps its
+                    own edge and word until it has been seen, and its place until the app is closed (lib/reading/arrivals.ts). */}
+                {fresh.length ? (
+                  <CoverRow id="new" title={t("library.newIn", { version: NEW_RELEASE })} eager>
+                    {fresh.map((c) => (
+                      <CoverTile key={c.key} card={c} meta={cardMeta(c, t)} underNew />
+                    ))}
+                  </CoverRow>
+                ) : null}
 
-              {beginner ? firstReads : null}
-              <TimeShelf room={room} eager />
-              {seasonId && seasonal.length >= 3 ? <SeasonCard season={seasonId} picks={seasonal} cards={cards} onTable={onTable} /> : null}
-              <Feelings voices={front.voices} day={today ? Math.floor(today.getTime() / 86_400_000) : 0} />
-              <Fathers fathers={front.fathers} />
-              {beginner ? null : firstReads}
-              <Places places={places} />
-            </div>
+                {beginner ? firstReads : null}
+                <TimeShelf room={room} eager />
+                {seasonId && seasonal.length >= 3 ? <SeasonCard season={seasonId} picks={seasonal} cards={cards} onTable={onTable} /> : null}
+                <Feelings voices={front.voices} day={today ? Math.floor(today.getTime() / 86_400_000) : 0} />
+                <Fathers fathers={front.fathers} />
+                {beginner ? null : firstReads}
+                <Places places={places} />
+              </div>
+            </OpenList.Provider>
           )}
         </div>
       </section>
