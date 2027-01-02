@@ -250,7 +250,8 @@ export function ImageCropSheet({
         // On what it is for it takes the picture's place at the top; alone it is a card of its own.
         place ? "absolute inset-x-0 top-0" : "relative mx-auto w-full rounded-[22px]",
         current && "cursor-grab active:cursor-grabbing",
-        shape === "avatar" && "max-w-[320px]",
+        // As large as it can be with the button under it still in sight, down to the shortest phone.
+        shape === "avatar" && "max-w-[max(160px,min(320px,calc(100dvh-380px)))]",
       )}
       style={{ aspectRatio: String(aspect) }}
     >
@@ -328,7 +329,7 @@ export function ImageCropSheet({
               <Plus size={20} aria-hidden="true" />
             </button>
           </div>
-          <p className="ui-caption text-center">{t("profile.cropHint")}</p>
+          <p className="ui-caption text-center [@media(max-height:600px)]:sr-only">{t("profile.cropHint")}</p>
           <button type="button" onClick={() => void confirm()} disabled={!ready || busy} className="ui-full mt-5 w-full">
             {shape === "avatar" ? t("profile.cropUsePhoto") : t("profile.cropUseBanner")}
           </button>

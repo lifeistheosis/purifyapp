@@ -4,7 +4,8 @@ import { launch, openApp, sleep } from "../../../system/checks/lib.mjs";
 
 const b = await launch();
 let bad = 0;
-const places = () => [...document.querySelectorAll(".pe-hold *, .pe-tools *, .pe-tile")].filter((e) => !e.closest("svg") && e.getClientRects().length).map((e) => {
+// Two things are the choice itself: the face stands smaller inside a frame than without one, and on a wide screen a theme ends in its own hem.
+const places = () => [...document.querySelectorAll(".pe-stage *, .pe-hold *, .pe-tile")].filter((e) => !e.closest("svg") && !e.matches(".pf-disc *, .pe-under") && e.getClientRects().length).map((e) => {
   const r = e.getBoundingClientRect();
   return `${e.tagName}.${String(e.className).slice(0, 24)}|${[r.left, r.top, r.width, r.height].map((x) => Math.round(x * 10) / 10)}`;
 });
