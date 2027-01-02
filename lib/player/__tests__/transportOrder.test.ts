@@ -20,8 +20,9 @@ describe("the transport row in every language", () => {
   it("keeps its order, back 15, Play, forward 15, next, whatever the page's direction", () => {
     const rows = [...transport.matchAll(/<div dir="ltr" \{\.\.\.TIME_ROW\} className=\{cn\("flex items-center justify-(center gap-10|between)"/g)];
     expect(rows.map((m) => m[1])).toEqual(["center gap-10", "between"]);
-    expect(transport.indexOf('onClick={() => onSkip(-15)}')).toBeLessThan(transport.indexOf("onClick={onToggle}"));
-    expect(transport.indexOf("onClick={onToggle}")).toBeLessThan(transport.indexOf("onClick={() => onSkip(15)}"));
+    expect(transport.indexOf("{skip(-15)}")).toBeGreaterThan(0);
+    expect(transport.indexOf("{skip(-15)}")).toBeLessThan(transport.indexOf("onClick={onToggle}"));
+    expect(transport.indexOf("onClick={onToggle}")).toBeLessThan(transport.indexOf("{skip(15)}"));
     expect(transport.indexOf("<StepButton step={steps.previous} back />")).toBeLessThan(transport.indexOf("{middle}\n      <StepButton step={steps.next} />"));
   });
 

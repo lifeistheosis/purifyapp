@@ -103,7 +103,8 @@ export function Transport({
 }: {
   playing: boolean;
   onToggle: () => void;
-  onSkip: (seconds: number) => void;
+  /** None for what is a few seconds long: nothing is drawn, and the places are kept. */
+  onSkip?: (seconds: number) => void;
   canPlay?: boolean;
   canSkip?: boolean;
   /** The list of recordings is still being read. */
@@ -115,17 +116,23 @@ export function Transport({
   className?: string;
 }) {
   const { t } = useTranslate();
-  const middle = (
-    <>
+  const skip = (by: -15 | 15) =>
+    onSkip ? (
       <button
         type="button"
-        onClick={() => onSkip(-15)}
+        onClick={() => onSkip(by)}
         disabled={!canSkip}
-        aria-label={t("player.back15")}
+        aria-label={t(by < 0 ? "player.back15" : "player.forward15")}
         className="tap-press grid h-12 w-12 place-items-center rounded-full text-ink hover:bg-fill disabled:opacity-35"
       >
-        <SkipGlyph back />
+        <SkipGlyph back={by < 0} />
       </button>
+    ) : (
+      <span aria-hidden className="h-12 w-12 shrink-0" />
+    );
+  const middle = (
+    <>
+      {skip(-15)}
       <button
         type="button"
         onClick={onToggle}
@@ -152,15 +159,7 @@ export function Transport({
           )}
         </span>
       </button>
-      <button
-        type="button"
-        onClick={() => onSkip(15)}
-        disabled={!canSkip}
-        aria-label={t("player.forward15")}
-        className="tap-press grid h-12 w-12 place-items-center rounded-full text-ink hover:bg-fill disabled:opacity-35"
-      >
-        <SkipGlyph />
-      </button>
+      {skip(15)}
     </>
   );
   // The row names the direction of time, not of reading, so it keeps its
