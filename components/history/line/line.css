@@ -447,6 +447,7 @@ html[dir="rtl"] .line-page .line-promise[dir="ltr"] {
 }
 .line-told {
  display: grid;
+ grid-template-columns: minmax(0, 1fr);
  gap: calc(var(--spacing) * 6);
  margin-top: calc(var(--spacing) * 6);
 }
@@ -454,6 +455,7 @@ html[dir="rtl"] .line-page .line-promise[dir="ltr"] {
  font-size: 17px;
  font-weight: 600;
  line-height: 1.3;
+ text-wrap: balance;
 }
 .line-told p {
  margin-top: 4px;
@@ -482,6 +484,14 @@ html[dir="rtl"] .line-page .line-promise[dir="ltr"] {
 }
 .line-whole-name {
  font-weight: 600;
+}
+/* With letters of 130% and more the words of both cards stand under their picture, as wide as the card. */
+.line-told .history-event,
+.line-whole {
+ flex-wrap: wrap;
+}
+:is(.line-told .history-event, .line-whole) > .ui-words {
+ flex-basis: min(100% - 16px - var(--spacing) * 3, max(0px, (var(--letters, 1) - 1.29) * 99999px));
 }
 
 /* The door to all of it on Orthodox History's front: Christ, and four Apostles on the branches of one vine. The trunk leaves

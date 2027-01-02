@@ -6917,8 +6917,9 @@ await section(42, async () => {
     must(one.bars === 1 && !one.backBar && one.h1s === 1, `${size.width}px: one bar, the page's own, and one heading (${one.bars} bar${one.bars === 1 ? "" : "s"}${one.backBar ? ", and the back bar" : ""}, ${one.h1s} h1)`);
     must(JSON.stringify(front.doors.map(bare)) === JSON.stringify(DOORS), `${size.width}px: eleven ages in the order of time, then today (${front.doors.length} doors${front.doors.map(bare).filter((d, i) => d !== DOORS[i]).slice(0, 2).map((d) => `, not ${d}`).join("")})`);
     must(front.ends.every((w) => w === front.list) && front.between.every((w) => w < front.list / 2), `${size.width}px: the beginning and today as wide as the page, the ages between them two to a row (${front.ends.join(", ")} of ${front.list}; ${Math.max(...front.between)})`);
-    must(front.starts < size.height * 0.45 && front.asks === 0, `${size.width}px: the history begins on the first screen, with nothing to choose before it (from ${front.starts}px of ${size.height}; ${front.asks} filters)`);
-    must(one.plates === 12 && one.empty === 0, `${size.width}px: with no signal every age still shows its picture, its own colours (${one.plates} pictures, ${one.empty} empty)`);
+    // A test build has the door From Christ to today over them (2.2, N17): Christ and four Apostles.
+    must(front.starts < size.height * (TEST_EXPORT ? 0.65 : 0.45) && front.asks === 0, `${size.width}px: the history begins on the first screen, with nothing to choose before it (from ${front.starts}px of ${size.height}; ${front.asks} filters)`);
+    must(one.plates === (TEST_EXPORT ? 17 : 12) && one.empty === 0, `${size.width}px: with no signal every age still shows its picture, its own colours (${one.plates} pictures, ${one.empty} empty)`);
     const out = await page.evaluate(sticksOut);
     must(out.length === 0, `${size.width}px: nothing past the screen's edge${out.length ? ": " + out.join(" | ") : ""}`);
     await page.screenshot({ path: path.join(SHOTS, `history-top-${size.width}.png`) });
@@ -7017,6 +7018,46 @@ await section(42, async () => {
     }));
     must(ignatius.path === "/history/martyrdom-of-ignatius/" && ignatius.plates === 1 && ignatius.previews === 1 && ignatius.broken === 0, `390px: an event whose picture the apps do not carry keeps its plate on the picture's own colours with no signal, nothing broken (${ignatius.path}: ${ignatius.plates} plates, ${ignatius.previews} on their colours, ${ignatius.broken} broken)`);
     must(errors.length === 0, `390px, St Ignatius: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+
+  // From Christ to today (2.2, N17), which waits for his priest (lib/history/linesOpen.ts): a test build brings the twelve
+  // Churches and the line of each, a store's build none of them.
+  const LINES = "/history/apostolic-succession";
+  const CHURCHES = ["jerusalem", "antioch", "alexandria", "rome", "constantinople", "cyprus", "greece", "georgia", "bulgaria", "serbia", "romania", "russia"];
+  const shipped = CHURCHES.filter((c) => ["html", "txt"].some((kind) => fs.existsSync(path.join(OUT, `${LINES.slice(1)}/${c}/index.${kind}`))));
+  must(shipped.length === (TEST_EXPORT ? CHURCHES.length : 0), TEST_EXPORT ? `a test build brings the lines of the twelve Churches (${shipped.length})` : `a store's build brings none of the lines his priest has not read (${shipped.join(", ") || "none"})`);
+  if (TEST_EXPORT) {
+    const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
+    // With no signal: every page opens, a man's among them by his query, no broken picture is seen and no frame is empty.
+    for (const [at, title] of [[`${LINES}/`, en["study.history.succession.fromChrist"]], [`${LINES}/russia/man/?who=nikon`, "Nikon"], [`${LINES}/constantinople/jeremias-ii/`, "Jeremias II"]]) {
+      await go(page, at);
+      await page.waitForFunction((t) => [...document.querySelectorAll("h1")].some((h) => h.textContent.trim() === t), title, { timeout: 20000 }).catch(() => {});
+      await page.waitForTimeout(800);
+      const seen = await page.evaluate(() => ({
+        h1s: [...document.querySelectorAll("h1")].map((h) => h.textContent.trim()),
+        broken: [...document.querySelectorAll("main img")].filter((i) => i.complete && i.naturalWidth === 0 && i.getClientRects().length > 0 && getComputedStyle(i).opacity !== "0").length,
+        empty: [...document.querySelectorAll(".history-plate")].filter((p) => !/url\(/.test(getComputedStyle(p).backgroundImage)).length,
+      }));
+      must(seen.h1s.length === 1 && seen.h1s[0] === title && seen.broken === 0 && seen.empty === 0, `390px, no signal: ${at} opens as "${title}", every picture on its own colours (${seen.h1s.join(", ") || "no heading"}; ${seen.broken} broken, ${seen.empty} empty)`);
+    }
+    // And no line breaks: the row of each man begins where the one before him ends, from Christ to the bishop of today.
+    const broken = [];
+    let men = 0;
+    for (const church of CHURCHES) {
+      await go(page, `${LINES}/${church}/`);
+      await page.waitForFunction(() => document.querySelectorAll(".line-way .line-one").length > 3, null, { timeout: 20000 }).catch(() => {});
+      await page.waitForTimeout(500);
+      const line = await page.evaluate(() => {
+        const rows = [...document.querySelectorAll(".line-way .line-one")];
+        const at = rows.map((r) => r.getBoundingClientRect());
+        return { men: rows.filter((r) => r.id).length, holes: rows.slice(1).filter((_, i) => Math.abs(at[i + 1].top - at[i].bottom) > 1).map((r) => r.id || r.dataset.is), past: document.documentElement.scrollWidth - innerWidth };
+      });
+      men += line.men;
+      if (line.men < 20 || line.holes.length || line.past > 0) broken.push(`${church}: ${line.men} bishops${line.holes.length ? `, apart at ${line.holes.slice(0, 2).join(", ")}` : ""}${line.past > 0 ? `, ${line.past}px past the edge` : ""}`);
+    }
+    must(broken.length === 0, `390px: the lines of the twelve Churches run on without a break, ${men} bishops${broken.length ? `: ${broken.join(" | ")}` : ""}`);
+    must(errors.length === 0, `390px, the lines: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
 
@@ -10332,7 +10373,7 @@ await section(60, async () => {
   console.log("\n60. English reads left to right under Arabic: the saints, history, the dictionary, What's New, parishes, the calendar, the Terms (build 90 note 4)");
   const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true, set: { "CapacitorStorage.purify_locale": "ar" } });
   const said = (out) => out.slice(0, 3).map((o) => `<${o.tag}> ${o.why}: "${o.words.slice(0, 40)}"`).join(" | ");
-  for (const at of ["/saints/", "/saints/alexander-of-alexandria/", "/saints/augustine-of-hippo/confessions/", "/history/", "/history/ages/imperial-conciliar/", "/history/alaska-mission/", "/dictionary/", "/whats-new/", "/parishes/", "/calendar/", "/terms/"]) {
+  for (const at of ["/saints/", "/saints/alexander-of-alexandria/", "/saints/augustine-of-hippo/confessions/", "/history/", ...(TEST_EXPORT ? ["/history/apostolic-succession/", "/history/apostolic-succession/georgia/"] : []), "/history/ages/imperial-conciliar/", "/history/alaska-mission/", "/dictionary/", "/whats-new/", "/parishes/", "/calendar/", "/terms/"]) {
     await go(page, at);
     await page.waitForTimeout(1500);
     const dir = await page.evaluate(() => document.documentElement.getAttribute("dir"));

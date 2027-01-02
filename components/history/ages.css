@@ -17,6 +17,7 @@
  color: var(--quiet);
  font-size: 15px;
  line-height: 1.4;
+ text-wrap: pretty;
 }
 .history-years {
  display: block;
@@ -138,6 +139,7 @@
  font-weight: 600;
  letter-spacing: -0.012em;
  line-height: 1.2;
+ text-wrap: balance;
 }
 .history-event {
  min-height: 88px;

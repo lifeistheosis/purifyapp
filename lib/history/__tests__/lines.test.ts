@@ -12,7 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { churchHref, CHURCHES, type ChurchId } from "@/lib/history/churches";
 import { eventBySlug } from "@/lib/history/events";
-import { christPicture, churchPicture, iconOf } from "@/lib/history/linePictures";
+import { christPicture, churchPicture, doorPicture, iconOf, ON_THE_DOOR } from "@/lib/history/linePictures";
 import { gapAfter, GAPS, GATHERED, lineOf, menOf, nearHim, saintOf, sourcesOf, sureKey } from "@/lib/history/lines";
 import { LINES_OPEN } from "@/lib/history/linesOpen";
 import { doorOf, doorView, manView } from "@/lib/history/lineViews";
@@ -101,7 +101,7 @@ describe("the years without a head", () => {
 
 describe("the faces on the line", () => {
   it("are there, each with what its frame holds until it comes", () => {
-    const shown = [christPicture(), ...CHURCHES.flatMap((c) => [churchPicture(c.id), churchPicture(c.id, true)])];
+    const shown = [christPicture(), ...CHURCHES.map((c) => churchPicture(c.id)), ...ON_THE_DOOR.map(doorPicture)];
     for (const { src, avif, preview } of shown) {
       expect(there(src), src).toBe(true);
       expect(there(avif!), avif).toBe(true);
@@ -115,6 +115,14 @@ describe("the faces on the line", () => {
         expect(b.saint, `${id} ${b.name}`).toBe(true);
         expect(there(icon.src), `${id} ${b.name}: ${icon.src}`).toBe(true);
       }
+  });
+
+  it("are every file of their two folders, so none lies there unused", () => {
+    const files = (dir: string) => fs.readdirSync(path.join(process.cwd(), "public/history/media", dir)).map((f) => `/history/media/${dir}/${f}`).sort();
+    const of = (pictures: { src: string; avif?: string }[]) => [...new Set(pictures.flatMap((p) => [p.src, ...(p.avif ? [p.avif] : [])]))].sort();
+    const inLines = CHURCHES.flatMap((c) => lineOf(c.id).flatMap((b) => iconOf(b) ?? []));
+    expect(files("churches")).toEqual(of([...CHURCHES.map((c) => churchPicture(c.id)), ...ON_THE_DOOR.map(doorPicture)]));
+    expect(files("line")).toEqual(of([christPicture(), ...inLines.filter((p) => p.src.includes("/media/line/"))]));
   });
 
   it("go to a saint's page only where that page shows the very same picture", () => {

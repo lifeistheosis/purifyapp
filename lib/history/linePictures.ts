@@ -28,11 +28,13 @@ const at = (name: string, kind: "avif" | "webp") => historyMediaSrc(`${HISTORY_M
  */
 export const christPicture = (): LinePicture => ({ src: at("line/christ.v1", "webp"), avif: at("line/christ.v1", "avif"), preview: TILE_PREVIEW["line/christ"] });
 
-/** The icon of the saint a Church began with; `small` is the cut for a place under 110 wide. */
-export const churchPicture = (id: ChurchId, small = false): LinePicture => {
-  const name = `churches/${id}${small ? "-s" : ""}.v1`;
-  return { src: at(name, "webp"), avif: at(name, "avif"), preview: TILE_PREVIEW[`churches/${id}`] };
-};
+const ofChurch = (id: ChurchId, file: string): LinePicture => ({ src: at(`churches/${file}.v1`, "webp"), avif: at(`churches/${file}.v1`, "avif"), preview: TILE_PREVIEW[`churches/${id}`] });
+/** The icon of the saint a Church began with. */
+export const churchPicture = (id: ChurchId) => ofChurch(id, id);
+
+/** The Churches whose saints stand beside Christ on the door to the lines (components/history/line/LinesDoor.tsx), each in a smaller cut. */
+export const ON_THE_DOOR = ["jerusalem", "antioch", "alexandria", "constantinople"] as const satisfies readonly ChurchId[];
+export const doorPicture = (id: (typeof ON_THE_DOOR)[number]) => ofChurch(id, `${id}-s`);
 
 /** What a Church's line needs to know of its own pictures, by the name each man's row shows. Two Churches may have a man of one name. */
 interface OfTheLine {

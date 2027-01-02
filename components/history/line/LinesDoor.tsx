@@ -6,24 +6,21 @@
 import Link from "next/link";
 
 import { T } from "@/components/i18n/T";
-import type { ChurchId } from "@/lib/history/churches";
-import { christPicture, churchPicture } from "@/lib/history/linePictures";
+import { christPicture, doorPicture, ON_THE_DOOR } from "@/lib/history/linePictures";
 import { CHURCHES_PAGE } from "@/lib/history/linesOpen";
 
 import { Framed } from "../Framed";
 
 import "./line.css";
 
-const FOUR: readonly ChurchId[] = ["jerusalem", "antioch", "alexandria", "constantinople"];
-
 export function LinesDoor() {
   return (
     <Link href={CHURCHES_PAGE} className="line-front tap-press" data-lines-door="">
       <span className="line-vine">
         <Framed {...christPicture()} carry="line:christ" first lead className="line-vine-christ" />
-        {FOUR.map((id) => (
+        {ON_THE_DOOR.map((id) => (
           <span key={id} className="line-vine-one">
-            <Framed {...churchPicture(id, true)} first className="line-vine-icon" />
+            <Framed {...doorPicture(id)} first className="line-vine-icon" />
           </span>
         ))}
       </span>
