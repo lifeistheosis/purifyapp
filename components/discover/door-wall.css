@@ -101,16 +101,25 @@
  text-align: center;
  text-wrap: balance;
  overflow-wrap: break-word;
- hyphens: auto;
+ hyphens: manual;
 }
 :is(:lang(ar), :lang(ur)) .door-name > [data-tile-name] {
  letter-spacing: normal;
 }
-/* A word longer than its window parts where its language parts it: at the soft hyphen the catalogs write in it, and on a
-   phone that knows the language by itself. */
+/* A name's word is cut by the phone when it is longer than its window, and never to even the two lines ("Histór-ia
+   Ortodoxa"). Where the phone cannot count a word's letters, none is. */
+@supports (hyphenate-limit-chars: 11 4 4) {
+ .door-name > [data-tile-name] {
+  hyphens: auto;
+  hyphenate-limit-chars: 11 4 4;
+ }
+}
+/* A word longer than its window parts where its language parts it: at the soft hyphen the catalogs write in it. Never by
+   the phone itself: with words it may cut, it evened the two lines by cutting one ("Великие хрис-тианские книги"), or left
+   the first line with one small word ("The / faith, explained"). */
 .door-line {
  overflow-wrap: break-word;
- hyphens: auto;
+ hyphens: manual;
  display: block;
  margin-top: 0.125rem;
  font-size: var(--text-caption);
