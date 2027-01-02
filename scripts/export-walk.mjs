@@ -12195,6 +12195,7 @@ await section(75, async () => {
 // been drawn before the list is measured; then every row is drawn, and it is
 // measured again.
 await section(76, async () => {
+  console.log("\n76. The saints' list is as long before its rows are drawn as after");
   for (const width of [320, 360, 412, 600, 768, 1024, 1280]) {
     const { ctx, page, errors } = await open({ width, height: 844, phone: true, set: { "purify.motion": "off" } });
     await go(page, "/");
@@ -12228,6 +12229,7 @@ await section(76, async () => {
 // one long timeline; since 2.2 of an age's page). A reader far down the page opens an event and comes Back: the row they
 // tapped stands where it stood under their thumb, with the browser's own anchoring and without it, as WebKit has none.
 await section(77, async () => {
+  console.log("\n77. Back into a deep row of an age lands it where the reader left it");
   for (const anchoring of [true, false]) {
     const how = anchoring ? "with the browser's anchoring" : "with no anchoring, as WebKit";
     const { ctx, page, errors } = await open({ width: 360, height: 640, phone: true, set: { "purify.motion": "off" } });
@@ -12267,6 +12269,7 @@ await section(77, async () => {
 // which ruins immersion") had no check: Today said the Nativity Fast three times (the star, the lead,
 // The Fast), and Discover, History and the reading room each showed two searches.
 await section(78, async () => {
+  console.log("\n78. Each thing once on a screen");
   const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
   // Every place a phrase is drawn and can be seen: text a screen reader alone hears does not count.
   const seen = (scope, phrase) =>
@@ -12743,6 +12746,7 @@ await section(82, async () => {
  * the computer's half of a page, which no app shows, is not drawn (276 of the 518 elements of Prayers were that).
  */
 await section(83, async () => {
+  console.log("\n83. A page arrives whole, and the tap is answered at once");
   const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
   const TAB = (h) => `[data-tab-bar] a[href="${h}"]`;
   const IN = (h) => `[data-route-content] a[href="${h}"]`;
