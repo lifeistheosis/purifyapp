@@ -391,7 +391,7 @@ function SavedPicture() {
 function SoundsPicture() {
   const [first, ...others] = AMBIENCE_TRACKS.slice(0, PART_SOUNDS);
   return (
-    <span className="absolute inset-0 flex gap-[2px]">
+    <span className="absolute inset-0 flex gap-[2px]" data-mock-allow="palette" data-mock-why="each photograph's own color, under it until it is drawn">
       <span className="relative min-w-0 flex-[1.7] overflow-hidden" style={{ backgroundColor: first.photo.ground }}>
         <ArrivingImage src={first.photo.src} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
       </span>
@@ -415,14 +415,15 @@ function ComparePicture() {
   const theirs = TRY_COMPARE_BIBLES.find((r) => r.bible === PART_COMPARE);
   if (!bible || !theirs) return null;
   return (
-    <span className={cn("grid flex-1", !large && "grid-cols-2")}>
-      <span className="flex flex-col px-4 py-5 ps-5">
+    // The line between the two pages is the gap between their grounds.
+    <span className={cn("grid flex-1 gap-px bg-line", !large && "grid-cols-2")}>
+      <span className="flex flex-col bg-fill px-4 py-5 ps-5">
         <span className="ui-caption block">{`${t(`bible.books.${TRY_COMPARE.book}`)} ${TRY_COMPARE.chapter}:${TRY_COMPARE.verse}`}</span>
         <span lang="en" dir="ltr" className={cn("mt-2 block text-[15px] leading-[1.5] text-ink", FONT_CLASSES[font])}>
           {TRY_COMPARE_ENGLISH}
         </span>
       </span>
-      <span className={cn("flex flex-col border-line px-4 py-5 pe-5", large ? "border-t" : "border-s")}>
+      <span className="flex flex-col bg-fill px-4 py-5 pe-5">
         <span className="ui-caption block">{theirs.at}</span>
         <span lang={bible.textLang} dir={textDir(bible.textLang)} style={GREEK} className="mt-2 block text-[16px] leading-[1.5] text-ink">
           {theirs.words}
