@@ -34,7 +34,7 @@
 | Jan 1 | He posts, in the order `node scripts/drop.mjs status` gives, `discord-appstore` among them. The cards' foot names iOS and Android only once Apple serves 2.1 (`foot` in `cards.json`, then draw them again) | Him |
 | Jan 1 | The email, at his yes, typed in the chat, once the letter's patch is live | Him |
 | When he posts it | Promo edit 8, "Facing East": the film is made, with the original audio, and with him since December 27, 14:55 UTC. It is kept in purify-ads, on `keep/edit-8-facing-east`. The posts board's Editor still holds the first cut, marked as replaced, until he says it may go. Before he posts, his priest sees the film with its sound. All of it: `docs/plans/promo-edits/edit-8/RECORD.md` | Him |
-| The board's next publish | The Vault's entries, all text and links: eight are written, fourteen are still to write. The list, with what each is, its dates and why it is kept: `docs/vault/README.md`. Then merge purify-ads `keep/vault-2-1-cards` into `ssm-online`. **First file the board's newer videos into its books:** on December 26 a publish would have dropped five from Posts until the next morning's count (they are named in that branch's commit) | Posts |
+| The board's next publish | The Vault's entries, all text and links: eight are written, the rest are still to write. The list, with what each is, its dates and why it is kept: `docs/vault/README.md`. Then merge purify-ads `keep/vault-2-1-cards` into `ssm-online`. **First file the board's newer videos into its books:** on December 26 a publish would have dropped five from Posts until the next morning's count (they are named in that branch's commit) | Posts |
 
 ## What misleads
 
