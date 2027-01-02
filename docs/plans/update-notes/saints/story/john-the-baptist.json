@@ -10,11 +10,11 @@
     },
     {
       "scene": "judea",
-      "text": "John, a priest's son, lives in the desert, wears camel's hair, and eats locusts and wild honey."
+      "text": "John, a priest’s son, lives in the desert, wears camel’s hair, and eats locusts and wild honey."
     },
     {
       "scene": "jordan",
-      "text": "God's word comes to him. By the river Jordan he tells everyone to turn back to God. All Judea comes to be baptized."
+      "text": "God’s word comes to him. By the river Jordan he tells everyone to turn back to God. All Judea comes to be baptized."
     },
     {
       "text": "Then Jesus comes too. John tries to stop Him: “I have need to be baptized of thee, and comest thou to me?” But he does as Jesus asks, and baptizes Him.",
@@ -31,13 +31,13 @@
       "cite": { "kind": "scripture", "book": "john", "chapter": 1, "from": 23 }
     },
     {
-      "text": "Two days later he sees Jesus walking by, and says: “Behold the Lamb of God!” Two of his own disciples hear it and follow Jesus. One is Andrew, Peter's brother.",
+      "text": "Two days later he sees Jesus walking by, and says: “Behold the Lamb of God!” Two of his own disciples hear it and follow Jesus. One is Andrew, Peter’s brother.",
       "gloss": "Lamb of God: the One who takes away the sin of the world",
       "cite": { "kind": "scripture", "book": "john", "chapter": 1, "from": 36 }
     },
     {
       "scene": "prison",
-      "text": "He tells King Herod: you may not have your brother's wife. For this he is killed in prison. Jesus has said of him: “Among them that are born of women there hath not risen a greater than John the Baptist ...”",
+      "text": "He tells King Herod: you may not have your brother’s wife. For this he is killed in prison. Jesus has said of him: “Among them that are born of women there hath not risen a greater than John the Baptist ...”",
       "cite": { "kind": "scripture", "book": "matthew", "chapter": 11, "from": 11 }
     },
     {

@@ -30,7 +30,7 @@
 > <sub>Luke 23:43, King James Version</sub>
 
 > **6**  
-> Polyeuctus tears up the emperor's order. Twelve idols are being carried to the temple. He throws them to the ground, and breaks them.  
+> Polyeuctus tears up the emperor’s order. Twelve idols are being carried to the temple. He throws them to the ground, and breaks them.  
 > <sub>The picture: columns</sub>
 
 > **7**  

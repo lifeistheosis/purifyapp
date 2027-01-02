@@ -1,5 +1,17 @@
 {
   "anthony-the-great": { "minutes": 2, "hook": "After a night of pain, he asked the Lord: where were You?", "kept": "“ever breathe Christ, and trust Him.”" },
+  "apostle-peter": { "minutes": 1, "hook": "On the night before his trial, Peter is fast asleep.", "kept": "On the night before his trial, Peter is fast asleep." },
+  "george-the-chozebite": { "minutes": 1, "hook": "A lion lies at his door, and he tells it to move.", "kept": "“They that sow in tears shall reap in joy.”", "from": "Psalms 125:5", "waits": true },
+  "gregory-of-nyssa": { "minutes": 1, "hook": "His sister is dying, and he talks to her about his own troubles.", "kept": "His sister is dying, and he talks to her about his own troubles." },
+  "hermylas-and-stratonicus": { "minutes": 1, "hook": "A prison guard weeps for his prisoner, and the soldiers see it.", "kept": "“Greater love hath no man than this, that a man lay down his life for his friends.”", "from": "John 15:13" },
   "john-the-baptist": { "minutes": 1, "hook": "Three times they ask who he is, and three times he says who he is not.", "kept": "“He must increase, but I must decrease.”", "from": "John 3:30" },
-  "prophet-malachi": { "minutes": 1, "hook": "God tells His people that He has loved them, and they ask: how?", "kept": "“Return to me, and I will return to you, saith the Lord Almighty.”", "from": "Malachi 3:7" }
+  "paul-of-thebes": { "minutes": 1, "hook": "He ran away to wait until it was over, and stayed ninety-one years.", "kept": "“the Lord truly loving, truly merciful, has sent us a meal.”" },
+  "polyeuctus-of-melitene": { "minutes": 1, "hook": "Two soldiers are like brothers, and only one is a Christian.", "kept": "“Farewell to thee, and forget not, my brother, the ineffable joy that is mine and thine.”", "waits": true },
+  "prophet-malachi": { "minutes": 1, "hook": "God tells His people that He has loved them, and they ask: how?", "kept": "“Return to me, and I will return to you, saith the Lord Almighty.”", "from": "Malachi 3:7" },
+  "prophet-micaiah": { "minutes": 1, "hook": "Four hundred prophets tell the king what he wants to hear.", "kept": "“As the Lord lives, whatsoever the Lord shall say to me, that will I speak.”", "from": "1 Kings 22:14" },
+  "sava-of-serbia": { "minutes": 1, "hook": "At seventeen the prince disappears.", "kept": "“For here have we no continuing city, but we seek one to come.”", "from": "Hebrews 13:14" },
+  "seraphim-of-sarov": { "minutes": 1, "hook": "At midnight the bears and wolves come to his hut, and wait.", "kept": "“Peace I leave with you, my peace I give unto you ...”", "from": "John 14:27" },
+  "tatiana-of-rome": { "minutes": 1, "hook": "Her father is a consul of Rome, and he has a secret.", "kept": "“Bless them that curse you, and pray for them which despitefully use you.”", "from": "Luke 6:28" },
+  "thaddeus-of-edessa": { "minutes": 1, "hook": "A sick king writes a letter to Jesus.", "kept": "“If we have forsaken that which was our own, how shall we take that which is another’s?”" },
+  "theodosius-the-cenobiarch": { "minutes": 1, "hook": "He takes cold coals into the desert, and waits for them to burn.", "kept": "He takes cold coals into the desert, and waits for them to burn." }
 }

@@ -32,7 +32,7 @@ const TOKEN = `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: UID, aud: "auth
 const SESSION = { access_token: TOKEN, refresh_token: "drawing", token_type: "bearer", expires_in: 3600, expires_at: 1_900_000_000, user: USER };
 const PLAIN = { bannerColor: null, bannerUrl: null, themePrimary: null, themeAccent: null, decoration: null, effect: null, nameColor: null, bannerMotion: null };
 const at = (id) => ({ id, at: "2026-12-01T00:00:00Z" });
-const PROFILE = {
+export const PROFILE = {
   handle: "catherine", name: NAME, avatar: PICTURE, verified: false, tier: "plus", joinedAt: "2026-03-02T00:00:00Z",
   bio: null, status: "Reading St. John's Gospel, slowly.", patronSaint: { slug: "catherine-of-alexandria", name: "St. Catherine of Alexandria" },
   favoriteVerse: { ref: "john/1/5", label: "John 1:5", href: "/bible/john/1/" }, cosmetics: PLAIN,

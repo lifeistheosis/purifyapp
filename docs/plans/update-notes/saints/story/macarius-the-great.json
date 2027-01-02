@@ -1,0 +1,47 @@
+{
+  "slug": "macarius-the-great",
+  "minutes": 1,
+  "cards": [
+    {
+      "title": "St. Macarius the Great",
+      "day": "January 19",
+      "text": "A monk comes home, and a thief is emptying his hut. The monk does not say it is his. He helps him."
+    },
+    {
+      "scene": "camel",
+      "text": "They load the camel, but it will not stand up. The monk finds one last thing inside and lays it on top. Brother, he says, the camel wanted this too."
+    },
+    {
+      "text": "This is Macarius, in Egypt, in the 300s. His wife died early. He cared for his parents as long as they lived, and then became a monk."
+    },
+    {
+      "text": "He is still young when a girl in the village is with child, and says it is his. The people beat him, and hang sooty pots round his neck.",
+      "gloss": "With child: going to have a baby"
+    },
+    {
+      "text": "He does not argue. Macarius, he tells himself, now you have a wife: work a little more. He weaves baskets day and night, and sends her the money."
+    },
+    {
+      "text": "When the child will not come, she tells the truth. Now the whole village wants to honor him, and ask his pardon. He is gone before they arrive."
+    },
+    {
+      "text": "Later his disciple insults a pagan priest on the road, and is beaten half dead. Then Macarius meets the same man, and greets him kindly."
+    },
+    {
+      "text": "What good do you see in me, the priest asks, that you greet me? He stays with Macarius, and becomes a monk."
+    },
+    {
+      "text": "As God covers the world, the monks say, so Macarius covers the faults he sees, as if he had not seen them. He dies at ninety."
+    },
+    {
+      "title": "Take this with you today",
+      "text": "Who needs a good word from you today? Macarius said: “An evil word maketh wicked even those who are good, and a good word maketh good even those who are wicked ...”",
+      "cite": { "kind": "work", "saint": "macarius-the-great", "work": "sayings-of-abba-macarius", "section": 3, "paragraph": 0 }
+    }
+  ],
+  "doors": {
+    "orthodox": { "label": "Read his sayings", "href": "/saints/macarius-the-great/sayings-of-abba-macarius" },
+    "learning": { "label": "Pray his prayer on waking", "href": "/prayers/upon-waking" },
+    "new": { "label": "Jesus on loving your enemies", "href": "/bible/matthew/5#v44" }
+  }
+}

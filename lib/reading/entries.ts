@@ -354,6 +354,7 @@ export const ENTRIES: Readonly<Record<WorkKey, ReadingEntry>> = {
     themes: [],
     review: R,
   },
+  "athanasius-the-great/athanasius-in-the-witnesses": { by: null, about: "athanasius-the-great", form: "life", scope: "selections", themes: [], review: R },
   "athanasius-the-great/life-of-antony": {
     by: "athanasius-the-great",
     about: "anthony-the-great",

@@ -1,0 +1,58 @@
+{
+  "slug": "prophet-micaiah",
+  "minutes": 1,
+  "cards": [
+    {
+      "title": "The Prophet Micaiah",
+      "day": "January 5",
+      "text": "Four hundred prophets tell the king what he wants to hear. One prophet is not there, and the king knows why.",
+      "gloss": "Prophet: someone who tells people what God says"
+    },
+    {
+      "text": "The king is Ahab of Israel, over eight hundred years before Christ. He wants a city back. Shall I go to war? he asks. Go, they all say, and God will give it to you."
+    },
+    {
+      "text": "Is there no prophet of the Lord here? asks his friend, the king of Judah. There is one, says Ahab, “but I hate him, for he does not speak good of me, but only evil ...”",
+      "cite": { "kind": "scripture", "book": "1-kings", "chapter": 22, "from": 8 },
+      "shown": { "kind": "scripture", "href": "/bible/1-kings/22#v8", "book": "1-kings", "reference": "22:8", "translation": "brenton" }
+    },
+    {
+      "text": "So Micaiah is sent for. On the way the messenger advises him: the others all said good things. Say something good too."
+    },
+    {
+      "text": "Two kings sit on their thrones at the city gate, the four hundred before them. Micaiah stands alone. Tell me the truth, says Ahab."
+    },
+    {
+      "scene": "flock",
+      "text": "Micaiah answers: “I saw all Israel scattered on the mountains as a flock without a shepherd ...” The shepherd is the king. He will not come back from the war.",
+      "cite": { "kind": "scripture", "book": "1-kings", "chapter": 22, "from": 17 },
+      "shown": { "kind": "scripture", "href": "/bible/1-kings/22#v17", "book": "1-kings", "reference": "22:17", "translation": "brenton" }
+    },
+    {
+      "scene": "prison",
+      "text": "Another prophet strikes Micaiah in the face. Ahab has him locked up, on bread and water, until he himself returns in peace. Micaiah says: “If thou return at all in peace, the Lord has not spoken by me.”",
+      "gloss": "By me: through me",
+      "cite": { "kind": "scripture", "book": "1-kings", "chapter": 22, "from": 28 },
+      "shown": { "kind": "scripture", "href": "/bible/1-kings/22#v28", "book": "1-kings", "reference": "22:28", "translation": "brenton" }
+    },
+    {
+      "text": "Ahab goes into battle dressed as somebody else. An arrow finds him all the same. At evening he is dead."
+    },
+    {
+      "text": "One man had told him the truth. The Church tells that Micaiah was set free, and later died a martyr.",
+      "gloss": "Martyr: someone who dies rather than deny God"
+    },
+    {
+      "title": "Take this with you today",
+      "text": "On the way he had answered the messenger: “As the Lord lives, whatsoever the Lord shall say to me, that will I speak.”",
+      "cite": { "kind": "scripture", "book": "1-kings", "chapter": 22, "from": 14 },
+      "shown": { "kind": "scripture", "href": "/bible/1-kings/22#v14", "book": "1-kings", "reference": "22:14", "translation": "brenton" },
+      "by": "1 Kings 22:14"
+    }
+  ],
+  "doors": {
+    "orthodox": { "label": "Read it in the Book of Kings", "href": "/saints/prophet-micaiah/micaiah-before-ahab" },
+    "learning": { "label": "Elijah before the same king", "href": "/bible/1-kings/18#v17" },
+    "new": { "label": "What Jesus says about fear", "href": "/bible/matthew/10#v26" }
+  }
+}

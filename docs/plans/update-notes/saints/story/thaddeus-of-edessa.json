@@ -1,0 +1,71 @@
+{
+  "slug": "thaddeus-of-edessa",
+  "minutes": 1,
+  "cards": [
+    {
+      "title": "St. Thaddeus of Edessa",
+      "day": "January 4",
+      "text": "A sick king writes a letter to Jesus. No doctor can heal him, and Jesus heals without medicine."
+    },
+    {
+      "text": "He is Abgar, king of Edessa, far from Jerusalem. He hears that people want to hurt Jesus, and offers Him a home: “I have a very small yet noble city which is great enough for us both.”",
+      "gloss": "Edessa: today Urfa, in Turkey",
+      "scene": "urfa",
+      "cite": {
+        "kind": "work",
+        "saint": "thaddeus-of-edessa",
+        "work": "the-abgar-documents",
+        "section": 8,
+        "paragraph": 0
+      }
+    },
+    {
+      "text": "Edessa kept the answer in its records: Jesus must first finish what He was sent to do. Then one of His disciples will come, and heal the king.",
+      "gloss": "Its records: Bishop Eusebius took both letters from there. They are not in the Bible"
+    },
+    {
+      "text": "The Church tells that the messenger tried to paint Jesus for the king, and could not. So Jesus washed and dried His face, and His image stayed on the cloth."
+    },
+    {
+      "text": "Jesus dies on the Cross, rises from the dead, and goes up to heaven. In Edessa the king still waits."
+    },
+    {
+      "text": "Then a disciple comes, and heals the sick. He is Thaddeus, one of the seventy whom Jesus sent out two by two. The Church remembers them all on January 4."
+    },
+    {
+      "text": "The king sends for him, and bows to the ground before him. The nobles are amazed. Only the king sees something wonderful in Thaddeus’s face."
+    },
+    {
+      "text": "The king believes. Thaddeus lays his hand on him in the name of Jesus, and the king is well. The next morning the whole city comes to hear who Jesus is."
+    },
+    {
+      "text": "The king offers Thaddeus gold and silver. He will not take it. The Church tells that he went on to other cities, and died in peace in Beirut."
+    },
+    {
+      "title": "Take this with you today",
+      "text": "About the gold he said: “If we have forsaken that which was our own, how shall we take that which is another’s?”",
+      "gloss": "Forsaken: left behind",
+      "cite": {
+        "kind": "work",
+        "saint": "thaddeus-of-edessa",
+        "work": "the-abgar-documents",
+        "section": 20,
+        "paragraph": 0
+      }
+    }
+  ],
+  "doors": {
+    "orthodox": {
+      "label": "Read the king’s letter",
+      "href": "/saints/thaddeus-of-edessa/the-abgar-documents#p-6-0"
+    },
+    "learning": {
+      "label": "What is an icon?",
+      "href": "/dictionary#icon"
+    },
+    "new": {
+      "label": "How Jesus sent out the seventy",
+      "href": "/bible/luke/10#v1"
+    }
+  }
+}

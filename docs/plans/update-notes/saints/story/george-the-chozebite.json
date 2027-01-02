@@ -1,6 +1,7 @@
 {
   "slug": "george-the-chozebite",
   "minutes": 1,
+  "waits": true,
   "cards": [
     {
       "title": "St. George the Chozebite",
@@ -16,10 +17,10 @@
       "text": "His brother finds him too young, and takes him to Choziba, a monastery above a gorge. A hard old monk sends him for water, hides his robe, then slaps him for being slow."
     },
     {
-      "text": "At once the old man's hand withers. He begs George to forgive him. They pray together, and it is healed. Everyone is amazed. George fears growing proud, and slips back to his brother."
+      "text": "At once the old man’s hand withers. He begs George to forgive him. They pray together, and it is healed. Everyone is amazed. George fears growing proud, and slips back to his brother."
     },
     {
-      "text": "Years later a lion lies at his door. He nudges it with his foot. It gives a friendly growl, wags its tail, and stays. A psalm says God broke the lions' teeth, so he feels inside its mouth. Then it leaves."
+      "text": "Years later a lion lies at his door. He nudges it with his foot. It gives a friendly growl, wags its tail, and stays. A psalm says God broke the lions’ teeth, so he feels inside its mouth. Then it leaves."
     },
     {
       "scene": "bread",
@@ -30,13 +31,13 @@
     },
     {
       "title": "Take this with you today",
-      "text": "George means farmer. The Church's verse for his day says he sowed with tears, and now reaps with gladness. It echoes a psalm: “They that sow in tears shall reap in joy.”",
+      "text": "George means farmer. The Church’s verse for his day says he sowed with tears, and now reaps with gladness. It echoes a psalm: “They that sow in tears shall reap in joy.”",
       "cite": { "kind": "scripture", "book": "psalms", "chapter": 125, "from": 5 }
     }
   ],
   "doors": {
     "orthodox": { "label": "Read his life", "href": "/saints/george-the-chozebite" },
     "learning": { "label": "Read his life", "href": "/saints/george-the-chozebite" },
-    "new": { "label": "Read the psalm", "href": "/bible/psalms/125" }
+    "new": { "label": "Jesus on those who mourn", "href": "/bible/matthew/5#v4" }
   }
 }

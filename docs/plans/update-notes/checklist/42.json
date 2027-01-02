@@ -1,0 +1,49 @@
+{
+  "shots": [
+    {
+      "say": "Choosing a frame: your card stays at the top, the choices beside each other under it",
+      "open": "/account/profile/edit/",
+      "do": [
+        [
+          "tap",
+          "css:[data-tool=\"frame\"]"
+        ],
+        [
+          "tap",
+          "css:.pe-tile:nth-of-type(4)"
+        ],
+        [
+          "down",
+          120
+        ]
+      ],
+      "old": {
+        "do": [
+          [
+            "down",
+            1250
+          ]
+        ]
+      }
+    },
+    {
+      "say": "New: Before and Now, one tap from one to the other",
+      "open": "/account/profile/edit/",
+      "do": [
+        [
+          "tap",
+          "css:[data-tool=\"theme\"]"
+        ],
+        [
+          "tap",
+          "css:.pe-tile:nth-of-type(7)"
+        ],
+        [
+          "tap",
+          "css:.pe-beside button"
+        ]
+      ],
+      "old": null
+    }
+  ]
+}

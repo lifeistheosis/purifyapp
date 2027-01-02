@@ -96,6 +96,16 @@ describe("what the phone shows of a face", () => {
     expect(views.match(/scale: scale \* (fit|drawingFit)\)/g)).toHaveLength(2);
   });
 
+  // Photographed on a Mac, 2027-01-02: where the phone tints its widgets, the three marks of "Remember the verse" stood all
+  // full in the small one, so it said three of three at the first.
+  it("tells how far a bar has come where the phone tints it, as it does in the look's own colors", () => {
+    expect(views).toMatch(/if dot \{ return line\(tone\) \}/);
+    expect(views).toMatch(/case \.line, \.fill, \.card: return Color\.white\.opacity\(0\.24\)\s*default: return words\(tone\)/);
+    // A bar is a mark by itself however long it is: both bars of the faces are five points high at the most.
+    expect(views).toContain("min(box.width, box.height) <= 5)");
+    expect(faces).toMatch(/headSize \* 0\.5, each, 4\), 2, i < step \? \.accent : \.line\)/);
+  });
+
   it("keeps its ink readable where the phone takes the ground away", () => {
     expect(views).toContain("look: onGround ? look : Palette(nil)");
   });

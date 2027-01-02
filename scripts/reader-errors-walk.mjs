@@ -285,7 +285,7 @@ const PLACES = [
   { name: "the invite on Parishes", path: "/parishes", tap: (page) => page.locator("[data-invite-friend]").first().tap() },
   { name: "a shared line in Community", path: "/community", tap: (page) => page.getByRole("button", { name: asPicture }).first().tap(), answers: { "/api/community/posts": { posts: [POST] } } },
   { name: "a verse of the Bible", path: "/bible/john/1", tap: verseAsPicture },
-  { name: "the favourite verse on a profile", path: "/account/profile/edit", tap: (page) => page.getByRole("button", { name: asPicture }).first().tap(), ...SIGNED_IN },
+  { name: "the favourite verse on a profile", path: "/account/profile", tap: (page) => page.getByRole("button", { name: asPicture }).first().tap(), ...SIGNED_IN },
   { name: "the atlas of the councils", path: "/councils", tap: (page) => page.locator(".atlas-door").first().tap(), opened: (page) => sheet(page).locator("svg, img, canvas").first() },
 ];
 
@@ -388,13 +388,15 @@ const WALKS = {
   /** Words half written in Community, sent nowhere yet, and "Share as a picture" tapped with its part gone: they went with
    *  the page, with no word said. The page stays with every one of them. */
   async words(must) {
-    const asked = async (name, path, write, kept) => {
+    const asked = async (name, path, write, kept, show = null) => {
       const { ctx, page, seen, drop, go, wall, line } = await open(SIGNED_IN);
       page.setDefaultTimeout(12_000);
       try {
         await go(path);
-        await page.getByRole("button", { name: asPicture }).first().waitFor({ state: "visible" });
+        if (!show) await page.getByRole("button", { name: asPicture }).first().waitFor({ state: "visible" });
         await write(page);
+        // Where the picture's button stands behind a tap of its own, after the words are written.
+        if (show) await show(page);
         drop();
         await page.getByRole("button", { name: asPicture }).first().tap();
         const told = await line();
@@ -445,12 +447,18 @@ const WALKS = {
       "a profile's status and About me",
       "/account/profile/edit",
       async (page) => {
+        await page.locator("#pe-part-words").tap();
         await status(page).tap();
         await page.keyboard.type("Reading John");
         await page.locator("textarea").first().tap();
         await page.keyboard.type("I sing in the choir.");
       },
       async (page) => (await status(page).inputValue()) === "Reading John" && (await page.locator("textarea").first().inputValue()) === "I sing in the choir.",
+      // The whole profile, as others see it: its verse is there.
+      async (page) => {
+        await page.locator(".pe-eye").tap();
+        await page.getByRole("button", { name: asPicture }).first().waitFor({ state: "visible" });
+      },
     );
   },
 
