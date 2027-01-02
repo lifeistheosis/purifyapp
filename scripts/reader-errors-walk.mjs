@@ -715,6 +715,24 @@ const WALKS = {
   async guide(must) {
     const { ctx, page, seen, go, wall } = await open();
     await go("/start/first-liturgy");
+    // A test build has the guide of 2.1, whose parts are pages (components/start/walk/WalkPage.tsx).
+    if (await page.locator("[data-walk-opening]").count()) {
+      const parts = [];
+      const on = page.locator("[data-walk-begin], [data-walk-next]");
+      for (let i = 0; i < 10 && (await on.count()) > 0 && (await wall()) === null; i++) {
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        await page.waitForTimeout(60);
+        const was = await page.evaluate(() => location.pathname);
+        await on.last().tap();
+        await page.waitForFunction((from) => location.pathname !== from && document.getElementById("walk-title"), was, { timeout: 6000 }).catch(() => {});
+        await page.waitForTimeout(400);
+        parts.push(await page.locator("#walk-title").innerText().catch(() => "nothing"));
+      }
+      must(parts.length === 7 && new Set(parts).size === 7 && (await wall()) === null, `${parts.length} pages, each Next tapped from the foot of the one before, and none is the wall (${parts.join(" | ")})`);
+      must(said(seen).length === 0, `and nothing is reported (${JSON.stringify(said(seen))})`);
+      await ctx.close();
+      return;
+    }
     const card = page.locator('section[aria-labelledby="liturgy-step-title"]');
     await card.locator("button").first().tap();
     await page.waitForTimeout(500);

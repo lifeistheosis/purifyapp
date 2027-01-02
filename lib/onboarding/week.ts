@@ -21,6 +21,8 @@
 //
 // Pure. What the device keeps of a week is ./state.ts (readWeek, writeWeek).
 
+import { TEST_BUILD } from "@/lib/build/testBuild";
+
 import type { Lean, Road } from "./road";
 import type { DayOneKey, Intent, Level } from "./space";
 
@@ -88,7 +90,8 @@ export const WEEK_STEPS: Readonly<Record<WeekStepKey, WeekStep>> = {
   readingPaths: dayOne("readingPaths", "/reading/paths"),
   councils: dayOne("councils", "/councils"),
   history: dayOne("history", "/history"),
-  startHere: dayOne("startHere", "/start"),
+  // Its seven questions wait for the priest (2.1, N31), so until then the line names the steps it has.
+  startHere: TEST_BUILD ? { ...dayOne("startHere", "/start"), bodyKey: "newcomer.week" } : dayOne("startHere", "/start"),
   theology: dayOne("theology", "/theology"),
   feasts: dayOne("feasts", "/calendar"),
   // Pages whose own words the catalogue already holds.

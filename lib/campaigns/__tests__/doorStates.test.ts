@@ -299,7 +299,7 @@ describe("the page that stands at a campaign's address", () => {
   it("the gate draws the campaign on a yes, waits while it asks, and says which of the two it is otherwise", () => {
     const gate = read("components/campaigns/CampaignsGate.tsx").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
     expect(gate).toMatch(
-      /if \(door === "open"\) return <>\{children\}<\/>;\s*if \(door === "asking"\) return <DoorAsking \/>;\s*if \(!campaignsInBuild\(\)\) return <NotFoundScreen \/>;\s*return <CampaignsClosed unreached=\{door === "unreached"\} \/>;/,
+      /if \(door === "open"\) return <>\{children\}<\/>;\s*if \(door === "asking"\) return <DoorAsking \/>;\s*if \(!campaignsInBuild\(\)\) return <NotFoundScreen \/>;\s*return \(\s*<>\s*\{bar\}\s*<CampaignsClosed unreached=\{door === "unreached"\} \/>\s*<\/>\s*\);/,
     );
     // While it asks, a door mounted by a page switch holds the page being left (Updates 90), and
     // past the hold's bound says it is loading: never the empty box 60% of the screen high it drew.

@@ -224,3 +224,29 @@ The builds' checker, on Android 127: where the bar's second row needs two lines 
 - **The speed's button keeps its place.** It was as wide as its words, and moved 23 px under the thumb at each press. Found on the way.
 
 **Proved on the app's own export** (`proof/dock.mjs`): in all 21 languages, at 320, 360, 390, 434 and on the side, with letters up to twice as large, the longest and the shortest names, every speed, the timer's minutes and Listen: each button answers over its whole height. All 23 looks in English and Arabic. Android 123's export fails it in 200 of 271 cards in English alone.
+
+### The Golden Chain's notes
+
+Saint Additions found five notes under St. Maximus' name that began "US; ", the end of MAXIMUS. So every note of the Catena Aurea on the four Gospels was read against the printed volumes of 1841 to 1845. January 2, `scripts/mend-catena-notes.mjs`.
+
+| What a reader met | The mend |
+|---|---|
+| **Another writer's words under a saint's name,** in 89 notes. Where the import could not read a name, the next paragraph stood on under the saint before it: the medieval Gloss under St. Jerome's, Titus of Bostra under St. Ambrose's | Each note ends where the book ends it |
+| **A saint's words without his name,** where that paragraph was another saint's | 35 notes come back under their own names, each at its verse |
+| A note that began with the end of a name, a stray mark, or the editor's own footnote | 15 begin with the saint's words, and 6 more name the work they come from |
+| A note that was nobody's, or not his | 7 leave. Three were ends of the word "congregation" |
+| **Misread words** of the web pages behind Luke and John, and fewer in Matthew and Mark: "Whoso eats My flash", "He was Clod", "for to site on My right hand" | 544, each by the printed word (`scripts/lib/catena-slips.mjs`) |
+
+**Whose words, and why:**
+
+- **St. Maximus.** The sermons at Matthew 3:1 and Luke 2:8 are of St. Maximus, bishop of Turin, two centuries before the Confessor. He is not in our calendar, so they leave. The notes on Luke out of "the Centuries" are the Confessor's and stay.
+- **"Not found in his works."** Where the book's own margin says so of a note the import had missed, it does not come in: Matthew 2:1 and Mark 5:6 (St. Gregory of Nyssa), 5:14 (St. Ambrose), 16:18 and Mark 2:7 (St. Cyril), Mark 9:5 (St. John Chrysostom).
+- **St. Jerome** has his words on Peter and the rock back at Matthew 16:13, out of a note of St. John Chrysostom's. The book gives them to him.
+
+**Left, by size:**
+
+- The pages behind Luke and John put "you" and "has" where the book prints "thee" and "hath". Nothing false in it, and not the edition's words. It can be put back by the same scans. Middling, after the pages of the notes.
+- The Golden Chain on the first verses of ten chapters (Matthew 1, 11, 14, 17, 18, 19, 21, 24, Mark 1, John 1) is not in the app. Small.
+- **His to say:** about twenty notes stand in the app though the book's margin says "not found in his works" (nine of St. Augustine's). They keep that mark in their source line today.
+
+**Proved:** the script runs twice with nothing left to do, and gives the same files from the old notes. `lib/bible/__tests__/catenaNotes.test.ts` fails on the old notes in five of its six parts; the sixth holds its own rules. Each mended word was found in the scans at its place, all but a dozen by the machine and those by eye.
