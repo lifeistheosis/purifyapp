@@ -13976,6 +13976,144 @@ await section(97, async () => {
   }
 });
 
+// Section 98: the page of Purify Plus (the update notes' N72), and what lies under its prices. On January 2, 2027, from 1024
+// wide, the price, the renewal line, Restore, Terms and Privacy stood see-through over the pictures of the parts. So every word
+// of the plans' foot is asked what its ground is, at the top of the page and with the parts passing: the foot's own while it is
+// held over them, or, where it stands in a column of its own, that column's. What the stores ask to see is in sight each time,
+// and from 1024 wide nothing stands over a part at all. Then the sheet a lock opens, over Today: the same, and under its last
+// line there is one plain ground down to its edge, inside its round corners. On a tablet the parts were seen there as a
+// hairline, and its foot stood out of the corners. The phone's store is stood in for (scripts/lib/phone-store.mjs),
+// and so is the reader (scripts/lib/phone-reader.mjs).
+await section(98, async () => {
+  console.log("\n98. The page of Purify Plus, and what lies under its prices");
+  const { phoneStore } = await import("./lib/phone-store.mjs");
+  const { default: sharp } = await import("sharp");
+  const { phoneReader } = await import("./lib/phone-reader.mjs");
+  const who = phoneReader(OUT);
+  // The stand-in is the store's plugin alone: the phone's others are not there to answer.
+  const faults = (errors) => errors.filter((e) => !/plugin is not implemented/.test(e));
+  const feet = (page) =>
+    page.evaluate(() => {
+      const dock = document.querySelector("[role=dialog] [data-plans-dock]") ?? document.querySelector("[data-plans-dock]");
+      if (!dock) return null;
+      const held = getComputedStyle(dock).position === "sticky";
+      const ground = (el) => {
+        const { backgroundColor: c, backgroundImage } = getComputedStyle(el);
+        const alpha = /(?:rgba\([^)]*,|\/)\s*([\d.]+)\)$/.exec(c);
+        return backgroundImage !== "none" || (c !== "transparent" && (!alpha || Number(alpha[1]) === 1));
+      };
+      const gone = (el) => {
+        for (let e = el; e && e !== dock; e = e.parentElement) if (Number(getComputedStyle(e).opacity) < 0.1) return true;
+        return false;
+      };
+      const through = [];
+      let words = 0;
+      const walker = document.createTreeWalker(dock, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const said = (n.textContent ?? "").trim();
+        if (!said || gone(n.parentElement)) continue;
+        const range = document.createRange();
+        range.selectNodeContents(n);
+        for (const r of range.getClientRects()) {
+          if (r.width < 2 || r.height < 2) continue;
+          for (const x of [r.left + 1, r.left + r.width / 2, r.right - 1]) {
+            const stack = document.elementsFromPoint(x, r.top + r.height / 2);
+            if (!stack.length || !dock.contains(stack[0])) continue;
+            words += 1;
+            const under = stack.find(ground);
+            if (!under || !(dock.contains(under) || (!held && under.contains(dock)))) through.push(`${said.slice(0, 24)} over ${under?.closest("[data-plus-feature]") ? "a part of Plus" : (under?.tagName.toLowerCase() ?? "nothing")}`);
+          }
+        }
+      }
+      const inSight = (el) => {
+        if (!el) return false;
+        const r = el.getBoundingClientRect();
+        const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return !!at && (el.contains(at) || at.contains(el));
+      };
+      const pay = dock.querySelector("[data-dock-pay]");
+      const asked = { price: pay?.querySelector("p"), restore: [...(pay?.querySelectorAll("button") ?? [])].at(-1), terms: pay?.querySelector('a[href*="terms"]'), privacy: pay?.querySelector('a[href*="privacy"]') };
+      const scope = dock.closest("[role=dialog]") ?? document;
+      const parts = [...scope.querySelectorAll("[data-plus-feature]")].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0);
+      const d = dock.getBoundingClientRect();
+      return {
+        held, words, through: [...new Set(through)],
+        unseen: Object.entries(asked).filter(([, el]) => !inSight(el)).map(([k]) => k),
+        price: /\$\d/.test(asked.price?.textContent ?? ""),
+        over: parts.filter((r) => r.left < d.right - 1 && r.right > d.left + 1).length,
+        first: parts[0] ? { w: Math.round(parts[0].width), whole: parts[0].bottom <= innerHeight } : null,
+      };
+    });
+  const reader = async (width, height) => {
+    const opened = await open({ width, height, phone: true, set: who.set });
+    await phoneStore()(opened.ctx);
+    await who.answer(opened.ctx);
+    const cdp = await opened.ctx.newCDPSession(opened.page);
+    await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 24, topMax: 24, bottom: 20, bottomMax: 20, left: 0, leftMax: 0, right: 0, rightMax: 0 } });
+    const { page } = opened;
+    const at = `${width}x${height}`;
+    const wide = width >= 1024;
+    const plans = () => page.waitForFunction(() => document.querySelectorAll("[data-plan-choice] [data-plan]").length === 2, null, { timeout: 9000 }).catch(() => {});
+    const look = async (where) => {
+      const f = await feet(page);
+      must(
+        !!f && f.words > 9 && f.through.length === 0 && f.unseen.length === 0 && f.price,
+        `${at}, ${where}: nothing is seen through the prices, and the price, Restore, Terms and Privacy are in sight (${f ? `${f.held ? "held over the parts" : "in its own column"}; ${f.words} places asked${f.through.length ? `; through: ${f.through.slice(0, 3).join(", ")}` : ""}${f.unseen.length ? `; not in sight: ${f.unseen.join(", ")}` : ""}` : "no plans"})`,
+      );
+      if (wide && f) must(!f.held && f.over === 0, `${at}, ${where}: the plans stand beside the parts, not over them (${f.over} parts under them)`);
+      return f;
+    };
+    return { ...opened, at, wide, plans, look };
+  };
+  for (const [width, height] of [[360, 640], [390, 844], [834, 1194], [1024, 1100], [1180, 820], [1280, 800]]) {
+    const { ctx, page, errors, at, wide, plans, look } = await reader(width, height);
+    await go(page, "/pricing/");
+    await plans();
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: path.join(SHOTS, `plus-page-${at}.png`) });
+    const first = await look("as it opens");
+    if (wide && first) must(first.first?.whole && first.first.w <= 600, `${at}: the first part is whole in sight, ${first.first?.w}px wide`);
+    await page.evaluate(() => window.scrollTo(0, 420));
+    await page.waitForTimeout(700);
+    await look("with the parts passing");
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await tap(page.getByRole("button", { name: /^(Purify )?Pro$/ }).first());
+    await plans();
+    await page.waitForTimeout(500);
+    await look("Pro");
+    must(faults(errors).length === 0, `no page errors${faults(errors).length ? ": " + faults(errors).slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+  for (const [width, height] of [[390, 844], [834, 1194], [1024, 1100], [1180, 820]]) {
+    const { ctx, page, errors, at, plans, look } = await reader(width, height);
+    await go(page, "/");
+    await tap(page.getByRole("button", { name: /^(Purify )?Plus$/ }).first());
+    await plans();
+    await page.waitForTimeout(1600);
+    await page.screenshot({ path: path.join(SHOTS, `plus-sheet-${at}.png`) });
+    await look("the sheet over Today");
+    const foot = await page.evaluate(() => {
+      const dock = document.querySelector("[role=dialog] [data-plans-dock]");
+      const panel = dock?.closest(".ui-sheet");
+      if (!panel) return null;
+      const [p, d] = [panel.getBoundingClientRect(), dock.getBoundingClientRect()];
+      const last = Math.max(...[...dock.querySelectorAll("[data-dock-pay] :is(a, button)")].map((e) => e.getBoundingClientRect().bottom));
+      const c = getComputedStyle(panel);
+      return { x: Math.max(d.left, p.left + 30), right: Math.min(d.right, p.right - 30), y: last, bottom: Math.min(p.bottom, innerHeight), card: p.bottom < innerHeight - 2, radius: Number.parseFloat(c.borderBottomLeftRadius), cut: c.overflowX !== "visible" };
+    });
+    if (foot) {
+      const clip = { x: Math.ceil(foot.x), y: Math.ceil(foot.y), width: Math.floor(foot.right) - Math.ceil(foot.x), height: Math.floor(foot.bottom - 2) - Math.ceil(foot.y) };
+      const { data, info } = await sharp(await page.screenshot({ clip })).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+      let most = 0;
+      for (let i = 0; i < data.length; i += 1) most = Math.max(most, Math.abs(data[i] - data[i % info.channels]));
+      must(most <= 3, `${at}: under the sheet's last line there is one plain ground down to its edge (${clip.height} points, ${most} of 255 between any two places)`);
+    }
+    must(!!foot && (!foot.card || (foot.radius > 0 && foot.cut)), `${at}: ${foot?.card ? "the sheet is a card, and its foot keeps inside its round corners" : "the sheet stands on the screen's foot"}`);
+    must(faults(errors).length === 0, `no page errors${faults(errors).length ? ": " + faults(errors).slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+});
+
 await browser.close();
 if (!everySection) console.log(`\nOnly the sections chosen were walked: ${walked.join(", ") || "none"}.`);
 console.log(failed ? `\n${failed} check(s) failed.` : "\nEvery check passed.");

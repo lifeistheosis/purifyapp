@@ -32,7 +32,9 @@ Why, for each choice:
   and who bills it stay right under the action, as the law on automatic renewal and the stores
   expect.
 - **Website only**: a phone is unchanged, and the apps keep their dock on every size (the apps'
-  screen goes through store review, so it is not changed without his word).
+  screen goes through store review, so it is not changed without his word). Since January 2, 2027 the
+  apps have the two columns too, from 1024 wide: their page was made anew at his word (the update
+  notes' N72, `docs/plans/update-notes/own/README.md`).
 
 Checked: `checkMock` passes on the card and the features (contrast, 44px targets, mirroring for
 Arabic, stripes, sparkle, rays, em dashes); no sideways scroll at 1024, 1280, 1440 or 1680; the
