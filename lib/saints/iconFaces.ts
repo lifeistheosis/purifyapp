@@ -28,6 +28,26 @@ export const ICON_FACES: Readonly<Record<string, number>> = {
   "apostle-mark.jpg": 2,
   // 308 by 800, standing in a bishop's vestments: his face about a sixth down (2.1).
   "apostle-james-brother-of-the-lord.jpg": 4,
+  // 450 by 600, standing small in a wide scene: his face a quarter down.
+  "antony-kauleas-of-constantinople.jpg": 0,
+  // 450 by 600, standing: his halo near the top edge.
+  "theodore-i-of-constantinople.jpg": 0,
+  // 450 by 600, a half-length: his face above the middle.
+  "flavian-of-constantinople.jpg": 0,
+  // 450 by 600, a half-length: his face above the middle.
+  "maximian-of-constantinople.jpg": 0,
+  // 480 by 600, two standing side by side: their halos near the top edge.
+  "onesiphorus-and-porphyrius.jpg": 0,
+  // 313 by 626, a drawing, standing: the halo near the top edge.
+  "george-the-chozebite.jpg": 0,
+  // 379 by 758, a drawing, standing: the halo near the top edge.
+  "irenarchus-and-the-seven-women.jpg": 0,
+  // 433 by 866, a drawing, standing: the halo near the top edge.
+  "lazarus-of-galesion.jpg": 0,
+  // 388 by 776, a drawing, standing: the halo near the top edge.
+  "macrina-the-younger.jpg": 0,
+  // 503 by 671, a drawing, standing: the halo near the top edge.
+  "nicander-and-hermas.jpg": 0,
   // 315 by 420, cut close to his head and shoulders: his face just above the middle.
   "demetrius-of-thessalonica.jpg": 40,
   // 315 by 420, cut close: his face at the middle.

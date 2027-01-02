@@ -39,7 +39,8 @@ function pictures(): { file: string; license: string; credit?: string; evidenceU
   for (const f of Object.values(FIGURES)) if (f) out.push(f);
   // The saints' own pictures, settled public domain or CC0, or a CC photograph of an old work (2026-11-11).
   for (const [file, row] of Object.entries(ICON_RIGHTS)) {
-    if (row.status === "verified") out.push({ file: `${ICONS_URL_PREFIX}${file}`, license: row.license, credit: row.credit, evidenceUrl: row.evidenceUrl });
+    // One that waits for somebody who knows icons is on no reader's page yet (lib/saints/__tests__/waitingIcons.test.ts).
+    if (row.status === "verified" && !row.waits) out.push({ file: `${ICONS_URL_PREFIX}${file}`, license: row.license, credit: row.credit, evidenceUrl: row.evidenceUrl });
   }
   // A local council's own picture (build 97 note 4).
   for (const own of Object.values(COUNCIL_PICTURES)) out.push({ file: own.hero, license: own.license, credit: own.credit, evidenceUrl: own.evidenceUrl });
