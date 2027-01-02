@@ -260,6 +260,23 @@ describe("what is written on the row", () => {
     expect(columnsFor(r({ plusUntil: at(91 * DAY) }), row, null, at(0))).toMatchObject({ plus_until: iso(91), plus_source: "gift" });
     const there = held({ plus_until: iso(50), plus_source: "gift", auto_renew: false });
     expect(columnsFor(r({}), there, "plus", at(0))).toEqual({});
+    // Only Pro has a later day: the row's name belongs to its day of Plus, and stays with it.
+    expect(columnsFor(r({ proUntil: at(20 * DAY), source: "google", renews: true }), held({ plus_until: iso(90), plus_source: "gift" }), null, at(0))).toEqual({ pro_until: iso(20) });
+  });
+
+  it("what was given too much before is taken back by who gave it: to what is so now, and never below what others left", () => {
+    const row = held({ plus_until: iso(90), pro_until: iso(90), plus_source: "gift", auto_renew: false });
+    const now = r({ plusUntil: at(50 * DAY), proUntil: at(20 * DAY) });
+    const days = (plus: number | null, pro: number | null) => ({ plus_until: plus === null ? null : iso(plus), pro_until: pro === null ? null : iso(pro) });
+    expect(columnsFor(now, row, "plus", at(0), days(40, 10))).toMatchObject(days(50, 20));
+    expect(columnsFor(now, row, "plus", at(0), days(60, 60))).toMatchObject(days(50, 60));
+    expect(columnsFor(now, row, "plus", at(0), days(null, null))).toMatchObject(days(50, 20));
+    expect(columnsFor(now, row, null, at(0), days(40, 10))).toMatchObject(days(50, 20));
+    expect(columnsFor(now, row, null, at(0), days(60, 60))).toMatchObject(days(60, 60));
+    expect(columnsFor(now, row, null, at(0), days(90, 90))).toEqual({});
+    // Nobody here has written yet: then all of it is what others left.
+    expect(columnsFor(now, row, "plus", at(0))).not.toHaveProperty("pro_until");
+    expect(columnsFor(now, row, null, at(0))).toEqual({});
   });
 
   it("Plus that was given for good keeps its day and its name, and only Pro has one beside it", () => {
@@ -267,6 +284,7 @@ describe("what is written on the row", () => {
     const pro = r({ proUntil: at(20 * DAY), plusUntil: null, source: "google" });
     expect(columnsFor(pro, good, "pro", at(0))).toMatchObject({ pro_until: iso(20), plus_source: "google" });
     expect(columnsFor(pro, good, "pro", at(0))).not.toHaveProperty("plus_until");
+    expect(columnsFor(pro, good, null, at(0))).toMatchObject({ pro_until: iso(20), plus_source: "google" });
     expect(columnsFor(pro, { ...good, plus_source: "google" }, "pro", at(21 * DAY))).toMatchObject({ plus_source: "legacy" });
   });
 });

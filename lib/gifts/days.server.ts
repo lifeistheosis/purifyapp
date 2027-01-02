@@ -13,7 +13,7 @@ import "server-only";
 // the way of those: what cannot be read or worked out leaves the word to them, and the hourly look puts the gift back.
 //
 // The word is kept before anything is worked out, and what is kept is read again after the row is written. So of two
-// words that come in one instant, one at least has seen both.
+// words that come in one instant, one at least has seen both; and whoever gave too much before it had, takes that back.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -25,7 +25,7 @@ import { sourceForStore } from "@/lib/billing/plusSource";
 import { forGood, writeGrant, type GrantColumns, type Written } from "@/lib/billing/webhookGrant";
 import { pageAll, pageAllIn } from "@/lib/supabase/pageAll";
 
-import { columnsFor, NOT_PASSED, olderPlan, passedBy, reckon, takenBefore, type Gift, type HeldRow, type Known, type Passed, type Reckoning, type Span, type Tier, type Word } from "./days";
+import { columnsFor, NOT_PASSED, olderPlan, passedBy, reckon, takenBefore, type Gift, type HeldDays, type HeldRow, type Known, type Passed, type Reckoning, type Span, type Tier, type Word } from "./days";
 
 /**
  * From when a gift counts. One that a store's word took before this stays as it is, until the owner has seen who lost
@@ -175,6 +175,9 @@ async function settle(admin: SupabaseClient, userId: string, atHand: AtHand | nu
   let known: Settled["known"] = null;
   let written: Settled["written"] = null;
   let seen = "";
+  /** What was written here last, and the two days as others had left them then. */
+  let wrote: Partial<GrantColumns> = {};
+  let was: HeldDays = { plus_until: null, pro_until: null };
   for (let turn = 0; turn < TURNS; turn += 1) {
     let member: Member;
     try {
@@ -184,6 +187,11 @@ async function settle(admin: SupabaseClient, userId: string, atHand: AtHand | nu
       return { known, written };
     }
     const first: HeldRow | null = known ? known.first : member.row;
+    const leftBy = (day: keyof HeldDays) => {
+      const is = member.row?.[day] ?? null;
+      return wrote[day] && is && ms(wrote[day]) === ms(is) ? was[day] : is;
+    };
+    const others: HeldDays = { plus_until: leftBy("plus_until"), pro_until: leftBy("pro_until") };
     const { words, unnamed } = wordsOf(member.events, atHand);
     known = { member, words, first };
     const news = [...member.events.map((e) => e.event_id), ...member.gifts.flatMap((g) => (g.claimed_at ? [g.id] : []))].join();
@@ -207,11 +215,13 @@ async function settle(admin: SupabaseClient, userId: string, atHand: AtHand | nu
     let moved = false;
     const w = await writeGrant(admin, userId, (row) => {
       moved = !sameRow(member.row, row);
-      return (columns = moved ? {} : columnsFor(r, { ...row, auto_renew: member.row?.auto_renew ?? null, billing_issue_at: member.row?.billing_issue_at ?? null }, atHand?.tier ?? null, now.getTime()));
+      return (columns = moved ? {} : columnsFor(r, { ...row, auto_renew: member.row?.auto_renew ?? null, billing_issue_at: member.row?.billing_issue_at ?? null }, atHand?.tier ?? null, now.getTime(), others));
     });
     if (w.error !== null) return { known, written: w };
     if (moved) continue;
     seen = news;
+    wrote = { ...wrote, ...columns };
+    was = others;
     written = { ...w, before: written ? written.before : w.before };
     if (Object.keys(columns).length) {
       const days = (left: number) => Math.round(left / 86_400) / 1000;

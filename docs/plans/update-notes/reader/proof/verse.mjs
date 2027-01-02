@@ -140,6 +140,23 @@ async function noConnection() {
   await p.ctx.close();
 }
 
+/** The website's list of days is older than the app and knows of no recordings: the card keeps its own voice (found by the checker on Android 130). */
+async function olderSite() {
+  const day = "2027-01-02", verse = DAYS.find(([d]) => d === day)[1];
+  // As the live website answers, its day without a sound, and marked so that it is seen to have taken the card.
+  const entry = { label: "Matthew 3:2 as sent", text: "Repent ye: for the kingdom of heaven is at hand.", href: `/bible/${verse.book}/${verse.chapter}#v${verse.verse}`, source: "gospel", book: verse.book, bookName: "Matthew", chapter: verse.chapter, verse: verse.verse };
+  const p = await today(day, { answers: { "/api/packs": { format: 1, release: "9.9", made: `${day}T23:00:00.000Z`, packs: { "verse-of-day": { schema: 1, days: { [day]: entry } } } } } });
+  const came = await until(p, () => /as sent/.test(document.querySelector(".vod").innerText), null, 15000);
+  await p.page.waitForTimeout(600);
+  await bring(p, ".vod", 300);
+  const long = await p.page.evaluate(() => document.querySelector(".vod-long")?.innerText ?? "");
+  must(came && long === "0:04", `the website's own day takes the card, and its voice stays (${came ? `it says ${long || "no time"}` : "the day never came"})`);
+  await tap(p, ".vod-voice", { after: 900 });
+  const s = await state(p);
+  must(s.phase === "reading" && s.src.startsWith("/audio/listen/verse/matthew-3-2-") && !s.bar, `and a tap still reads the verse alone (${s.src || "nothing"})`);
+  await p.ctx.close();
+}
+
 /** Motion off: nothing fades and nothing slides, and the words still light. */
 async function still() {
   const p = await today("2027-01-02", { calm: true, set: { "purify.motion": "off" } });
@@ -223,8 +240,9 @@ async function looks(l, w, h) {
 const pool = async (jobs, n = 4) => { await Promise.all(Array.from({ length: n }, async () => { while (jobs.length) await jobs.shift()(); })); };
 if (args.includes("--every")) await pool(ALL.map((l) => () => every(l)));
 else if (args.includes("--looks")) await pool(["en", "ar"].flatMap((l) => [[360, 780], [434, 964], [800, 1280], [1032, 1376]].map(([w, h]) => () => looks(l, w, h))));
+else if (args.includes("--older")) await olderSite();
 else if (args.includes("--one")) for (let i = Number(args[args.indexOf("--one") + 1] ?? 1); i > 0; i--) await oneVerse();
-else { await oneVerse(); await underIt(false); await underIt(true); await away(); await noConnection(); await still(); }
+else { await oneVerse(); await underIt(false); await underIt(true); await away(); await noConnection(); await still(); await olderSite(); }
 await browser.close();
 console.log(`${asked} asked, ${wrong} wrong`);
 process.exitCode = wrong ? 1 : 0;

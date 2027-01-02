@@ -12,7 +12,7 @@ import { LEARNED_WORDS_SENTENCES, LEARNED_WORDS_TRAVEL, cleanRememberSlice, merg
 const page = fs.readFileSync("components/legal/PrivacyText.tsx", "utf8").replace(/\s+/g, " ");
 
 const PLACE = { href: "/saints/anthony-the-great/life-of-antony#p-2-93", author: "St. Athanasius the Great", work: "Life of Antony", place: "§93" };
-const quote = { kind: "quote", key: "q:abcdefgh012345", text: "Let Christ be as the breath you breathe.", by: "St. Antony the Great", cite: PLACE, addedAt: 100 } as const;
+const quote = { kind: "quote", key: "q:abcdefgh012345", text: "Let Christ be as the breath you breathe.", by: "St. Anthony the Great", cite: PLACE, addedAt: 100 } as const;
 const own = { kind: "own", key: "own:abcdefgh0123", text: "Lord, have mercy.", addedAt: 200 } as const;
 const verse = { kind: "verse", key: "john/3/16", book: "john", chapter: 3, verse: 16, label: "John 3:16", addedAt: 300 } as const;
 

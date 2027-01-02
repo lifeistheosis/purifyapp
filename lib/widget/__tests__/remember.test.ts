@@ -171,14 +171,14 @@ describe("the faces the widget is handed", () => {
 
   // Build 93 note 11: a quote and the reader's own words, on the widget as on the card.
   const PLACE = { href: "/saints/anthony-the-great/life-of-antony#p-2-93", author: "St. Athanasius the Great", work: "Life of Antony", place: "§93" };
-  const quote: LearnItem = { kind: "quote", key: "q:abcdefgh012345", text: "Let Christ be as the breath you breathe.", by: "St. Antony the Great", cite: PLACE, addedAt: 5 };
+  const quote: LearnItem = { kind: "quote", key: "q:abcdefgh012345", text: "Let Christ be as the breath you breathe.", by: "St. Anthony the Great", cite: PLACE, addedAt: 5 };
   const own: LearnItem = { kind: "own", key: "own:abcdefgh0123", text: "Lord Jesus Christ, have mercy on me.", addedAt: 6 };
 
   it("names whose words a quote is where a verse names its place, and words the reader put in as added by them", () => {
     const chosenQuote = store({ items: { [quote.key]: quote, [own.key]: own }, chosen: { key: quote.key, at: 9 } });
     const faces = days(rememberFaces({ saved: [john], store: chosenQuote, today: TODAY, t }));
     // The one chosen is asked first, with its own words, never fetched.
-    expect(faces[TODAY]).toMatchObject({ ref: "St. Antony the Great", step: 1, line: "Say the missing words, then check." });
+    expect(faces[TODAY]).toMatchObject({ ref: "St. Anthony the Great", step: 1, line: "Say the missing words, then check." });
     expect(faces[TODAY].words).toBe(widgetVerse(quote.text, 1));
     const chosenOwn = store({ items: { [own.key]: own }, chosen: { key: own.key, at: 9 } });
     expect(days(rememberFaces({ saved: [], store: chosenOwn, today: TODAY, t }))[TODAY]).toMatchObject({ ref: "Added by you", step: 1 });

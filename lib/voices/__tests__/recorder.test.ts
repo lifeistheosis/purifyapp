@@ -145,6 +145,34 @@ describe.skipIf(!python)("the voices recorder's formats", () => {
     expect(fs.existsSync(path.join(tmp, "charlotte", "charlotte/read/obadiah/1.json"))).toBe(true);
   });
 
+  it("reads the World English Bible's chapters too, in its own words and verses and in a folder of their own (N35)", () => {
+    const web = (book: string, n: number) =>
+      (JSON.parse(fs.readFileSync(path.join(ROOT, "public", "bibles", "en-web", `${book}.json`), "utf8")) as { chapters: [number, string][][] }).chapters[n - 1];
+    const webOut = path.join(tmp, "web");
+    for (const [voice, folder] of [["george", "george/read/web"], ["af_heart", "read/web"]]) {
+      const r = record("record", "--engine", "stand-in", "--voice", voice, "--text", "web", "--chapter", "romans/14", "--out", webOut);
+      expect(r.status, r.stderr).toBe(0);
+      const t = JSON.parse(fs.readFileSync(path.join(webOut, folder, "romans/14.json"), "utf8")) as ReadAloudManifest;
+      // Twenty-six verses, where the King James has twenty-three.
+      expect(t.verses.map((v) => [v.n, v.text])).toEqual(web("romans", 14));
+      expect(t.verses).toHaveLength(26);
+      const where = JSON.parse(record("where", "--voice", voice, "--text", "web", "--chapter", "romans/14").stdout) as { key: string };
+      expect(where.key).toBe(`${folder}/romans/14`);
+    }
+    // Heart has not read it before, so hers may be recorded for the bucket; her King James's New Testament never again.
+    const planned = (text?: string) => {
+      const runFile = path.join(tmp, "run-web.json");
+      fs.writeFileSync(runFile, JSON.stringify({ run: 6, mode: "full", rtf: 3.3, shardHours: 3, work: [{ voice: "af_heart", ...(text ? { text } : {}), chapters: ["romans/2"] }] }));
+      return record("plan", "--run", runFile, "--batches", path.join(tmp, "batches"), "--out", path.join(tmp, "plan-web.json"));
+    };
+    expect(planned("web").status, planned("web").stderr).toBe(0);
+    expect(JSON.parse(fs.readFileSync(path.join(tmp, "plan-web.json"), "utf8")).shards[0].items).toMatchObject([{ voice: "af_heart", text: "web", id: "romans/2" }]);
+    expect(planned().status).not.toBe(0);
+    expect(planned("asv").stderr).toContain("not one of the Bibles that are read aloud");
+    // The runner has those words to read.
+    expect(fs.readFileSync(path.join(ROOT, ".github", "workflows", "voices-record.yml"), "utf8")).toMatch(/data\/bible\n\s+public\/bibles\/en-web\n/);
+  });
+
   it("plans one engine to a shard, each at its own speed, and the New Testament for every voice but Heart", () => {
     const runFile = path.join(tmp, "run-four.json");
     const rtf = { kokoro: 6, ming: 0.4, qwen: 0.26 };
@@ -206,17 +234,66 @@ describe.skipIf(!python)("the voices recorder's formats", () => {
       const code = `import json,sys; sys.path.insert(0, ${JSON.stringify(path.join(ROOT, "scripts", "voices"))}); import record as R; print(json.dumps(R.lost_words(${JSON.stringify(want.split(" "))}, ${JSON.stringify(heard.split(" "))})))`;
       const r = spawnSync(python as string, ["-c", code], { encoding: "utf8" });
       expect(r.status, r.stderr).toBe(0);
-      return JSON.parse(r.stdout) as [number, number];
+      return JSON.parse(r.stdout) as [number, number, [string, string][]];
     };
     // Psalm 117 (the Septuagint's), 2026-12-11: "for ever" heard as "forever" sent good takes back three times.
     const [share, gap] = compare("for his mercy endures for ever", "for his mercy endures forever");
     expect(gap).toBe(0);
     expect(share).toBeGreaterThan(0.99);
-    // A name misheard is a swap: nothing lost.
-    expect(compare("the house of aaron say", "the house of erin say")[1]).toBe(0);
+    // A name misheard is a swap, said as one: nothing lost.
+    expect(compare("the house of aaron say", "the house of erin say").slice(1)).toEqual([0, [["aaron", "erin"]]]);
     // Three words dropped, and a model talking on past its sentence, are what send a take back.
     expect(compare("o lord send now prosperity", "o prosperity")[1]).toBe(3);
     expect(compare("praise ye the lord", "praise ye the lord and all the people")[1]).toBe(4);
+    // George's Romans 2, 2027-01-02: what he lost, and what was only the recogniser's spelling.
+    expect(compare("o man whosoever thou art that judgest for wherein thou judgest another", "o man whosoever thou art that judgest another")[1]).toBe(4);
+    expect(compare("his goodness and forbearance and longsuffering", "his goodness and long suffering")[1]).toBeGreaterThan(0);
+    expect(compare("not knowing that the goodness of god leadeth thee", "knowing that the goodness of god leadeth thee")[1]).toBe(1);
+    expect(compare("thou that makest thy boast thou hast and doest honour", "thou that makes thy boast thou has and does honor")[1]).toBe(0);
+  });
+
+  it("speaks a verse clause by clause where a phrase of it is lost in one breath, and says which it never heard whole (N35)", () => {
+    // An engine that loses what stands between a word and its second coming, as George's did; the hearing is exact.
+    const code = `import json,sys; sys.path.insert(0, ${JSON.stringify(path.join(ROOT, "scripts", "voices"))}); import record as R
+class Loses:
+    def __init__(self): self.said = []
+    def speak(self, text, voice, attempt=0):
+        self.said.append(text); w = R.plain_words(text)
+        i = next((i for i, x in enumerate(w) if x == "judgest" and "judgest" in w[i+1:]), None)
+        self.now = w if i is None else w[:i] + w[i + 1 + w[i+1:].index("judgest"):]
+        if "nobody" in w: self.now = w[:-1]
+        return R.array("f", [0.5] * (R.SR // 10) * len(self.now))
+e = Loses(); h = R.HeardBack.__new__(R.HeardBack); h.engine = e; h.misses = []; h.others = []; h.heard = lambda samples: " ".join(e.now)
+verse = "O man, whosoever thou art that judgest: for wherein thou judgest another, thou condemnest thyself."
+audio = h.speak(verse, "george"); whole = list(e.said); e.said = []
+plain = h.speak("There is no respect of persons with God.", "george"); once = len(e.said)
+h.speak("The word nobody says.", "george")
+print(json.dumps({"whole": whole, "seconds": len(audio) / R.SR, "once": once, "misses": h.misses, "clauses": R.clauses(verse)}))`;
+    const r = spawnSync(python as string, ["-c", code], { encoding: "utf8" });
+    expect(r.status, r.stderr).toBe(0);
+    const said = JSON.parse(r.stdout) as { whole: string[]; seconds: number; once: number; misses: { text: string }[]; clauses: [string, number][] };
+    expect(said.clauses.map(([c]) => c)).toEqual(["O man, whosoever thou art that judgest:", "for wherein thou judgest another, thou condemnest thyself."]);
+    // Three tries of the whole, then each clause once: fifteen words, and the rest after a colon.
+    expect(said.whole).toHaveLength(5);
+    expect(said.seconds).toBeCloseTo(1.5 + 0.36, 1);
+    expect(said.once).toBe(1);
+    expect(said.misses.map((m) => m.text)).toEqual(["The word nobody says."]);
+  });
+
+  it("cuts every verse of the New Testament into clauses without losing a mark of it, in both English Bibles (N35)", () => {
+    const code = `import json,sys; sys.path.insert(0, ${JSON.stringify(path.join(ROOT, "scripts", "voices"))}); import record as R
+wrong = []
+for b in R.bible_books():
+    if b["testament"] != "NT": continue
+    for n in range(1, b["chapters"] + 1):
+        for t in ("kjv", "web"):
+            for v in R.bible_chapter(f"{b['slug']}/{n}", t)["verses"]:
+                parts = [p for p, _ in R.clauses(v["text"])]
+                if "".join(parts).replace(" ", "") != R.spoken(v["text"]).replace(" ", "") or any(R.words(p) == 0 for p in parts): wrong.append([b["slug"], n, t, v["n"]])
+print(json.dumps([wrong, R.spoken_plainly("O man, THIS IS JESUS THE KING: O LORD")]))`;
+    const r = spawnSync(python as string, ["-c", code], { encoding: "utf8" });
+    expect(r.status, r.stderr).toBe(0);
+    expect(JSON.parse(r.stdout)).toEqual([[], "Oh man, This Is Jesus The King: Oh Lord"]);
   });
 
   it("records his four voices alone: the voices he passed over are refused, and there is no private bucket to prove", () => {
@@ -294,7 +371,8 @@ describe("Heart's recording, as the go starts it", () => {
       expect(steps.some((s) => s.includes(`if: matrix.engine == '${engine}'`) && s.includes("pip install")), engine).toBe(true);
     }
     // What is installed on a runner is pinned.
-    for (const file of ["requirements.txt", "requirements-qwen.txt"]) {
+    for (const file of ["requirements.txt", "requirements-qwen.txt", "requirements-ming.txt"]) {
+      expect(workflow, file).toContain(`pip install ${file === "requirements.txt" ? "" : "-q "}-r scripts/voices/${file}`);
       const lines = fs.readFileSync(path.join(ROOT, "scripts", "voices", file), "utf8").split("\n").filter((l) => l && !/^(#|--)/.test(l));
       expect(lines.length, file).toBeGreaterThan(10);
       for (const l of lines) expect(l, file).toMatch(/^[A-Za-z0-9_.-]+(\[[a-z,]+\])?==\S+$/);
