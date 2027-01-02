@@ -6190,6 +6190,8 @@
   "community.compose.campaignsHint": "Кампања коју сте започели иде уз вашу објаву као њена картица.",
   "community.compose.noCampaigns": "Још нисте започели кампању коју сви могу да виде.",
   "community.err.campaign": "Та кампања не може да иде уз вашу објаву.",
+  "communityNew.noReplies": "Још нема одговора",
+  "communityNew.editingReply": "Мењате свој одговор",
   "plus.life.once": "{price} једнократно",
   "plus.life.left": "Преостало {left} од {places}",
   "plus.life.foundingLine": "Првих двадесет су чланови оснивачи, нумерисани заувек. Затим {price}.",

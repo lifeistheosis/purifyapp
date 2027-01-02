@@ -6090,6 +6090,8 @@
   "community.compose.campaignsHint": "آپ کی شروع کی ہوئی مہم آپ کی پوسٹ کے ساتھ اس کے کارڈ کے طور پر جاتی ہے۔",
   "community.compose.noCampaigns": "آپ نے ابھی تک ایسی کوئی مہم شروع نہیں کی جسے سب دیکھ سکیں۔",
   "community.err.campaign": "وہ مہم آپ کی پوسٹ کے ساتھ نہیں جا سکتی۔",
+  "communityNew.noReplies": "ابھی کوئی جواب نہیں",
+  "communityNew.editingReply": "آپ اپنے جواب میں ترمیم کر رہے ہیں",
   "plus.life.once": "{price} ایک بار",
   "plus.life.left": "{places} میں سے {left} باقی",
   "plus.life.foundingLine": "پہلے بیس بانی ارکان ہیں، جن کا نمبر ہمیشہ کے لیے ہے۔ اس کے بعد {price}۔",
