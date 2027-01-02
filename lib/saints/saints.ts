@@ -8354,12 +8354,12 @@ export const SAINTS: Saint[] = [
     feastDays: ["January 3"],
     pronoun: "his",
     shortBio:
-      "The last of the prophets of the Old Testament, some four hundred years before Christ. His short book calls God's people back to Him, and promises the messenger who will go before the Lord. The Gospel of Mark opens with his words.",
+      "The last of the prophets of the Old Testament, some four hundred years before Christ. His short book calls God's people back to Him, and promises the messenger who will go before the Lord. The Gospel of Mark opens with this promise.",
     life: [
-      "Malachi is the last of the prophets of the Old Testament. He lived some four hundred years before the birth of Christ, when God's people had come home from Babylon, and the Fathers call him the seal of the prophets. His name means messenger, or angel, and the Church tells that he was called so for the goodness people saw in him.",
-      "His book is short, and much of it is a conversation. God speaks, and His people answer back. He tells them that He has loved them, and they ask how. He asks where the honor is that is due to a father, and the priests lay blind and lame animals on His altar, which they would never dare to bring to their ruler. Men leave the wives of their youth. Workers are cheated of their wages, and widows and orphans are wronged.",
+      "Malachi is the last of the prophets of the Old Testament. He lived some four hundred years before Christ was born, when God's people had come home from Babylon. To the Fathers he is the seal of the prophets. His name means messenger, or angel, and the Church tells that he was called so for the goodness people saw in him.",
+      "His book is short, and much of it is a conversation. God speaks, and His people answer back. He tells them that He has loved them, and they ask how. He asks where the honor is that is due to a father. The priests lay blind, lame and sick animals on His altar, and He tells them to try such a gift on their own ruler. Men leave the wives of their youth. Workers are cheated of their wages, and widows and orphans are wronged.",
       "And still He calls them: “Return to me, and I will return to you, saith the Lord Almighty.” He says that from the rising of the sun to its setting His name is great among the nations. He promises a messenger who will go before Him, and then the Lord Himself, who will come suddenly into His temple. For those who fear His name the Sun of righteousness will rise, with healing in His wings.",
-      "Four hundred years later the Gospel of Mark opens with these words about the messenger, and the Lord says that they were written of John the Baptist. Near the end of the book stands the promise of Elijah, who will turn the hearts of fathers to their children before the great day of the Lord. The Church hears in Malachi both the coming of Christ and the Last Judgment. She keeps his day on January 3, between the birth of Christ and His baptism.",
+      "Four hundred years later the Gospel of Mark opens with this promise of the messenger, and the Lord says that it was written of John the Baptist. Near the end of Malachi's book stands the promise of Elijah, who will turn the hearts of fathers to their children before the great day of the Lord. The Church hears in Malachi both the coming of Christ and the Last Judgment. She keeps his day on January 3, between the birth of Christ and His baptism.",
     ],
     works: [
       {
@@ -8461,10 +8461,10 @@ export const SAINTS: Saint[] = [
     feastDays: ["January 8"],
     pronoun: "her",
     shortBio:
-      "She came from Carthage to Constantinople in the days of Theodosius the Great, was baptized there by Patriarch Nectarius, and lived as a nun to a great age. She healed the sick, and because of her many in the city began to think of their souls.",
+      "She came to Constantinople from Carthage, in the days of Theodosius the Great, was baptized there by Patriarch Nectarius, and lived as a nun into old age. She healed the sick, and because of her many in the city began to think of their souls.",
     life: [
       "Domnica came to Constantinople from Carthage, in the days of the emperor Theodosius the Great. There Patriarch Nectarius baptized her, and she entered a monastery of women.",
-      "She lived a strict life there for many years, and God gave her great gifts. She healed the sick, had power over the forces of nature, and foretold what was to come. People of the great city who saw it began to care for their souls and for the life that does not end. She died in old age. The Church keeps her day on January 8.",
+      "She lived a strict life there for many years, and God gave her great gifts. The Church tells that she healed the sick, had power over the forces of nature, and foretold what was to come. People of the great city who saw it began to care for their souls and for the life that does not end. She died in old age. The Church keeps her day on January 8.",
     ],
     works: [],
   },
@@ -8474,7 +8474,7 @@ export const SAINTS: Saint[] = [
     iconUrl: "/saints/icons/polyeuctus-of-melitene.jpg",
     name: "St. Polyeuctus of Melitene",
     epithet: "Martyr · Soldier at Melitene",
-    reposed: "250 or 259 (Melitene)",
+    reposed: "Between 250 and 259 (Melitene)",
     feastDays: ["January 9"],
     pronoun: "his",
     shortBio:
@@ -8591,16 +8591,15 @@ export const SAINTS: Saint[] = [
     iconUrl: "/saints/icons/tatiana-of-rome.jpg",
     name: "St. Tatiana of Rome",
     epithet: "Martyr · Deaconess of Rome",
-    born: "Rome",
-    reposed: "226 or 227 (Rome)",
+    reposed: "Between 222 and 235 (Rome)",
     feastDays: ["January 12"],
     pronoun: "her",
     shortBio:
-      "A deaconess of Rome, the daughter of a consul who was a Christian in secret. She prayed for the men who tortured her, and eight of them believed. She was beheaded in the reign of Alexander Severus, and her father with her.",
+      "A deaconess of Rome, the daughter of a consul who was a Christian in secret. She prayed for the men who tortured her, and eight of them believed. She was beheaded in the reign of Alexander Severus, and her father was put to death with her.",
     life: [
-      "Tatiana was born in Rome, in a family of high rank. Her father was consul three times, and a Christian in secret. He brought his daughter up to love God and the Church. When she was grown she chose not to marry, but to belong to Christ alone, and she was made a deaconess. She prayed and fasted, cared for the sick, and helped those in need.",
-      "Alexander Severus ruled Rome at sixteen, and the power lay with his regent Ulpian, who persecuted the Christians. Tatiana was brought into the temple of Apollo to sacrifice. She prayed, the earth shook, and the idol broke to pieces. She was cruelly tortured, and through it she prayed that the Lord would open the eyes of the men who did it. Eight of them believed. They fell on their knees and asked her to forgive them, and they too were put to death for Christ.",
-      "The Church tells that angels healed her wounds in prison, that a hungry lion let loose on her only licked her feet, and that fire did not harm her. At last she was shut up in the temple of Zeus. On the third day she was found there praising Christ with joy, and the idol lay broken on the floor. She was beheaded, and her father was put to death with her, because he had taught her to love Christ.",
+      "Tatiana came from a Roman family of high rank. Her father was consul three times, and a Christian in secret. He brought his daughter up to love God and His Church. Once grown, she chose not to marry, but to belong to Christ alone, and she was made a deaconess. She prayed and fasted, cared for the sick, and helped those in need.",
+      "Alexander Severus ruled Rome at sixteen, and the power lay with his regent Ulpian, who persecuted the Christians. Tatiana was taken to Apollo's temple and told to sacrifice. The Church tells that as she prayed the earth shook, and the idol broke to pieces. She was cruelly tortured, and through it she prayed that the Lord would open the hearts of the men who did it. Eight of them believed. They fell on their knees and asked her to forgive them, and they were put to death for Christ.",
+      "The Church tells that angels healed her wounds in prison, that a hungry lion let loose on her only licked her feet, and that fire did not harm her. At last the temple of Zeus was made her prison. When its priests came on the third day, they found the idol broken on the floor, and Tatiana praising Christ with joy. She was beheaded, and her father was put to death with her, because he had taught her to love Christ.",
       "Her relics are kept today in the cathedral of St. Demetrius at Craiova, in Romania. The Church keeps her day on January 12.",
     ],
     works: [],
@@ -8611,16 +8610,16 @@ export const SAINTS: Saint[] = [
     iconUrl: "/saints/icons/hermylas-and-stratonicus.jpg",
     name: "Sts. Hermylas and Stratonicus",
     epithet: "Deacon and prison guard · Martyrs of Singidunum (Belgrade)",
-    reposed: "315 (the Danube at Singidunum)",
+    reposed: "Between 311 and 324 (the Danube at Singidunum)",
     feastDays: ["January 13"],
     pronoun: "their",
     shortBio:
-      "Hermylas was a deacon at Singidunum, now Belgrade. Stratonicus was a guard at his prison, his friend, and a Christian in secret. When he wept at his friend's sufferings he was found out, and the two were thrown into the Danube together.",
+      "Hermylas was a deacon at Singidunum, now Belgrade. Stratonicus was a guard at his prison, his friend, and a Christian in secret. When he wept at his friend's sufferings, he said that he was a Christian too, and the two were thrown into the Danube together.",
     life: [
-      "Hermylas was a deacon at Singidunum, the city that is now Belgrade, when the emperor Licinius persecuted the Christians, in the first years of the fourth century. The Church tells that he and his friend Stratonicus were Slavs. He was arrested and cruelly tortured, and he would not sacrifice to the idols. He said that he would worship only the true God.",
-      "He prayed for strength to bear it. Then a voice was heard, which told him that in three days he would be set free, and that his reward would be great. Even the torturers fell to the ground in fear.",
-      "One of the guards at the prison, Stratonicus, was his friend, and a Christian in secret. When he saw what Hermylas suffered, he could not hold back his tears, and it came out that he was a Christian too. He was tortured with him. Then the two friends were put into one net and thrown into the Danube. On the third day Christians found them on the bank, and buried them near the city.",
-      "Later their heads were kept in Hagia Sophia, in Constantinople, where a pilgrim from Russia saw them in the year 1200. The Church keeps their day on January 13.",
+      "Hermylas was a deacon at Singidunum, the city that is now Belgrade, early in the fourth century. The Church tells that he and his friend Stratonicus were Slavs. When the emperor Licinius persecuted the Christians, Hermylas was arrested and cruelly tortured, and he would not sacrifice to the idols. He said that he would worship only the true God.",
+      "He prayed for strength to bear it. The Church tells that a voice answered him: in three days his sufferings would end, and his reward would be great. Even the men who tortured him fell down, afraid, and led him back to prison.",
+      "One of the guards at the prison, Stratonicus, was his friend, and a Christian in secret. When he saw what Hermylas suffered, he could not hold back his tears, and he said openly that he too was a Christian. He was tortured as well. Then the two friends were put into one net and thrown into the Danube, and so they died together. Christians found their bodies on the bank on the third day, and buried them near the city.",
+      "Later their heads were kept in Hagia Sophia, in Constantinople, where Anthony, a pilgrim from Russia, saw them in 1200. The Church keeps their day on January 13.",
     ],
     works: [],
   },

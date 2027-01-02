@@ -195,7 +195,7 @@ export const LIFE_SOURCES: Readonly<Record<string, readonly (readonly LifeSource
   ],
   // January (N52): the facts from the books named, the words ours.
   "prophet-malachi": [
-    ["oca0103"],
+    ["oca0103", "malachi"],
     ["malachi"],
     ["malachi"],
     ["malachi", "gospels", "oca0103"],
