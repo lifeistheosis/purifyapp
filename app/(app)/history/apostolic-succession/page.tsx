@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { PlainWords } from "@/components/clarity/PlainWords";
 import { SectionInfo } from "@/components/faq/SectionInfo";
 import { Churches } from "@/components/history/line/Churches";
 import { SuccessionLine } from "@/components/history/SuccessionLine";
@@ -40,6 +41,12 @@ function FromChristPage() {
             <p className="history-lead">
               <T k="study.history.succession.churches" />
             </p>
+            {/* What a bishop is, and why the line matters, for a reader who has not said that they know it (2.1, N39). */}
+            <PlainWords line="clarity.line.row">
+              <p className="ui-text line-plain">
+                <T k="clarity.line.says" />
+              </p>
+            </PlainWords>
           </header>
         }
       />

@@ -407,6 +407,14 @@ html[dir="rtl"] .line-page .line-promise[dir="ltr"] {
  margin-top: calc(var(--spacing) * 3);
 }
 
+/* What a bishop is, in plain words, under the name of the page over the twelve (components/clarity/PlainWords.tsx). */
+.line-lead .plain-words {
+ max-width: 600px;
+}
+.line-plain {
+ margin-top: calc(var(--spacing) * 3);
+}
+
 /* One man's page: the same line, seen close. */
 .line-man {
  --icon: max(52px, 64px / var(--letters, 1));
@@ -436,6 +444,7 @@ html[dir="rtl"] .line-page .line-promise[dir="ltr"] {
 .line-one[data-is="him"]::before {
  top: calc(var(--spacing) * 6 + 17px * var(--letters, 1) - var(--ring) / 2);
 }
+.line-lead h1,
 .line-him h1 {
  line-height: 1.2;
 }

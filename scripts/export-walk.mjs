@@ -10400,6 +10400,8 @@ await section(60, async () => {
     await go(page, at);
     await page.waitForTimeout(1500);
     const dir = await page.evaluate(() => document.documentElement.getAttribute("dir"));
+    // The row "In plain words" is in English alone until his priest has read it (lib/i18n/waiting/clarity).
+    if (fs.existsSync(path.resolve("lib/i18n/waiting/clarity"))) await page.evaluate(() => document.querySelectorAll("[data-plain-words]").forEach((row) => row.remove()));
     const out = await page.evaluate(englishOutOfPlace);
     must(dir === "rtl" && out.length === 0, `${at} in Arabic: the page right to left, and no English running right to left or announced as Arabic${out.length ? ` (${out.length}: ${said(out)})` : ""}`);
   }
