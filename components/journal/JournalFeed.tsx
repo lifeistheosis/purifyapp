@@ -30,6 +30,7 @@ import { Search } from "@/components/ui/icons/Search";
 import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
 import { usePaschaReckoning } from "@/lib/calendar/useChurch";
 import { gatheringHref } from "@/lib/florilegium/href";
+import { withCapital } from "@/lib/i18n/capital";
 import { dateLocale } from "@/lib/i18n/deviceDates";
 import { coverById } from "@/lib/journal/covers";
 import { pastDay } from "@/lib/journal/dayFace";
@@ -179,7 +180,7 @@ export function JournalFeed({
     if (day === today || day === yesterday) {
       try {
         const word = new Intl.RelativeTimeFormat(dateLocale(locale), { numeric: "auto" }).format(day === today ? 0 : -1, "day");
-        return word.charAt(0).toLocaleUpperCase(locale) + word.slice(1);
+        return withCapital(word, locale);
       } catch {
         /* its weekday, below */
       }
