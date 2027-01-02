@@ -246,6 +246,69 @@ describe("android widgets: the contract", () => {
     expect(widget("PurifyWidgetProvider")).toContain("views.setContentDescription(root, face.says);");
   });
 
+  // The builds' checker, on 126: from the 10th of a month on, a small card taller than wide showed "…" for the day's number.
+  it("never cuts a number: one that has a room of its own is measured for it", () => {
+    const today = code(widget("TodayWidgetProvider"));
+    expect(today).toContain("pen.figure(number, tall * 0.72f, pen.look.ink, room - across - 6)");
+    // The icon beside it leaves it half the card.
+    expect(today).toContain("tall = Math.min((pen.h - 2 * pad) * share, room * 0.5f / WidgetArt.SHAPE);");
+    expect(code(widget("WidgetPen"))).toMatch(/Words figure\([^)]*\) \{[^}]*while \(size > 9f && wide\(number, size, STRONG\) > Math\.floor\(width\) - 0\.5f\) size -= 0\.5f;/);
+    // The streak's ring leaves its count half the card too.
+    expect(code(widget("StreakWidgetProvider"))).toContain("Math.min(pen.h - 2 * pad, pen.w * 0.48f)");
+    expect(code(widget("StreakWidgetProvider"))).toContain("pen.figure(count, big, pen.look.red, room)");
+    // A number set by itself is as wide as it was measured, or one of the two small ones with room for three of them.
+    const set = [...code(allJava()).matchAll(/pen\.set\((?:number|count|figure|String\.valueOf\([^;]*?\)), ([^;]*)\);/g)].map((m) => m[1]);
+    const unmeasured = set.filter((args) => !args.includes("pen.wide("));
+    expect(unmeasured).toEqual(["22, WidgetPen.STRONG, pen.look.ink, room, 1", "size, WidgetPen.STRONG, ink, column, 1"]);
+  });
+
+  // The same check: in a narrow tall card the frame of My saint grew with the card and cut St. Nicholas' face in half.
+  it("never makes a frame narrower than an icon's face needs, whatever the card's shape", () => {
+    const art = code(widget("WidgetArt"));
+    expect(art).toContain("static final float SHAPE = 0.8f;");
+    expect(art).toContain("RectF frame = framed(room, file.getWidth() / (file.getHeight() * (1f - icon.from)));");
+    expect(art).toMatch(/float tall = room\.width\(\) \/ SHAPE;/);
+    // Nothing draws an icon but that one way.
+    expect(code(allJava()).match(/drawBitmap\(file, cut\(file, inside/g)).toHaveLength(1);
+  });
+
+  // Seen beside it: below 340 wide the week's list had no name on December 25, for the Nativity's own has 73 letters.
+  it("gives a long name of the week the room that shorter ones leave", () => {
+    const today = code(widget("TodayWidgetProvider"));
+    expect(today).toContain("WidgetFaces.share(tall, all);");
+    expect(today).toMatch(/pen\.fit\(saint, most\[1\], Math\.min\(most\[1\], 9\.5f\), WidgetPen\.STRONG, ink, room, 64, 4\)/);
+    expect(code(widget("WidgetFaces"))).toContain("for (int i = 0; i < rows.length; i++) rows[i] = Math.max(rows[i], even);");
+  });
+
+  it("turns a line after a hyphen where a word is wider than the card, and breaks no word", () => {
+    const pen = code(widget("WidgetPen"));
+    expect(pen).toContain("if (!words.broken || parts.length() == text.length()) return words;");
+    expect(pen).toMatch(/text\.toString\(\)\.replace\("-", "-" \+ TURN\)/);
+  });
+
+  // Found beside it: where a countdown to a feast is a tall column, its number stood on the icon itself.
+  it("stands an icon over the words where the card is a column, and never under them", () => {
+    for (const name of ["CountdownWidgetProvider", "MySaintWidgetProvider", "MosaicWidgetProvider"]) {
+      expect(code(widget(name)), name).toContain("WidgetFaces.slim(pen)");
+    }
+    expect(code(widget("CountdownWidgetProvider"))).toContain("foot - pad - size * 0.72f - 12), true);");
+  });
+
+  // The same check: with the phone's larger letters the quiet lines grew and the name and the number got smaller.
+  it("lets larger letters make nothing on a card smaller", () => {
+    expect(code(widget("PurifyWidgetProvider"))).toMatch(/pen\.roomFor\(face\);\s*face\.words\(pen\);/);
+    const pen = code(widget("WidgetPen"));
+    expect(pen).toContain("if (size == null || size < words.getValue() - 0.01f) return false;");
+    // Every word put down is counted, and none is drawn while a face is only tried.
+    expect(pen).toMatch(/void put\([^)]*\) \{\s*if \(only\(words\.layout\.getText\(\), words\.size\)\) return;/);
+    expect(pen).toMatch(/void middle\([^)]*\) \{\s*if \(only\(text, size\)\) return;/);
+  });
+
+  it("looks up the form of a word that follows its number, and keeps no rule for it", () => {
+    expect(code(widget("WidgetPieces"))).toContain('String form = form(context, "daysForms", count);');
+    expect(code(widget("MySaintWidgetProvider"))).toContain('WidgetPieces.form(context, "nameDayForms", days)');
+  });
+
   it("keeps the first widget's name, so a placed widget survives the update", () => {
     expect(read(MANIFEST)).toContain('android:name=".DayWidgetProvider"');
     expect(fs.existsSync(path.join(JAVA_DIR, "DayWidgetProvider.java"))).toBe(true);

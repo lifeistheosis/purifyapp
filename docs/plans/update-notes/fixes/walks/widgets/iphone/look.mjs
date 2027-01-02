@@ -2,7 +2,7 @@
 //   node --experimental-strip-types --no-warnings --import ./scripts/lib/register-alias.mjs docs/.../iphone/look.mjs new "2027-01-17 09:30:00" all s,m 8 [locale=ar look=roses letters=1.3 tint=1 ...]
 // Families as "@jobs.json" takes the shots from a file; ONLY=1 draws nothing and tells what is cut or stands outside. Sizes: faces.mjs. Letters Apple's own font draws (Greek, Cyrillic) stand in Inter here, Arabic and Georgian in DejaVu.
 import { spawn, execFileSync } from "node:child_process"; import { createInterface } from "node:readline"; import { createRequire } from "node:module"; import fs from "node:fs"; import path from "node:path"; import { shots } from "./faces.mjs";
-const H = path.dirname(new URL(import.meta.url).pathname), T = process.cwd(), R = `${process.env.RIG ?? "/home/user/rig"}/iphone`; const { chromium } = createRequire(`${T}/package.json`)("playwright");
+const H = path.dirname(new URL(import.meta.url).pathname), T = process.cwd(), R = `${process.env.RIG ?? "/home/user/rig"}/iphone`; const { chromium } = createRequire(`${T}/package.json`)("playwright"), sharp = createRequire(`${T}/package.json`)("sharp");
 const [name, when, fam, sizes, columns, ...kv] = process.argv.slice(2); const o = Object.fromEntries(kv.map((x) => { const i = x.indexOf("="), v = x.slice(i + 1); return [x.slice(0, i), /^[\[{\d]|^true$|^false$|^null$/.test(v) && !/^\d{4}-/.test(v) ? JSON.parse(v) : v]; })); const { letters = 1, ...rest } = o;
 const font = (w) => `${T}/android/app/src/main/res/font/dm_sans_${w}.ttf`; const own = new Set(JSON.parse(execFileSync("python3", ["-I", "-c", "import sys,json;from fontTools.ttLib import TTFont;print(json.dumps(sorted(TTFont(sys.argv[1]).getBestCmap())))", font("semibold")]).toString()));
 const data = (f) => `data:font/ttf;base64,${fs.readFileSync(f).toString("base64")}`; const inter = (w) => `/usr/share/fonts/opentype/inter/Inter-${w}.otf`;
@@ -35,6 +35,7 @@ const run = spawn(`${R}/look`, { stdio: ["pipe", "pipe", "inherit"] }); let job 
 for await (const line of createInterface({ input: run.stdout })) { const q = JSON.parse(line); let a;
   if (q.measure !== undefined) { const mine = [...q.measure].every((x) => own.has(x.codePointAt(0))); a = { width: await page.evaluate(([t, s, g, m]) => window.measure(t, s, g, m), [q.measure, q.size, q.strong, mine]), rise: q.size * (mine ? 0.992 : 0.952), fall: q.size * (mine ? 0.31 : 0.242), own: mine }; }
   else if (q.has !== undefined) a = { has: fs.existsSync(file(q.has)) };
+  else if (q.shape !== undefined) a = { shape: fs.existsSync(file(q.shape)) ? await sharp(file(q.shape)).metadata().then((m) => m.width / m.height) : 0 };
   else { if (q.marks) { if (!process.env.ONLY) for (const m of q.marks) if (m.path && !kept.has(m.path)) { kept.add(m.path); await page.evaluate(([p, u]) => window.keep(p, u), [m.path, `data:image/${m.path.split(".").pop()};base64,${fs.readFileSync(file(m.path)).toString("base64")}`]); }
       if (!process.env.ONLY) { const png = await page.evaluate(([w, hh, r]) => window.draw(w, hh, r, 22), [job.w, job.h, q]); fs.writeFileSync(`${out}/${job.name}.png`, Buffer.from(png.split(",")[1], "base64")); } said.push(`${job.name} -> ${q.target}: ${q.says.filter(Boolean).join(" / ")}`);
       // Nothing may stand outside the face, and nothing may end in dots.

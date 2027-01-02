@@ -246,8 +246,8 @@ function seasonOn(civil: Date, style: "new" | "old", reckoning: PaschaReckoning)
   }
   const md = monthDay(shiftForStyle(civil, style));
   if (md >= "12-25" || md <= "01-05") return { theme: "nativity", title: "Christ is born!", line: "Glorify Him!", ...feastIcon("nativity-of-christ") };
-  if (md >= "01-06" && md <= "01-14") return { theme: "theophany", title: "Theophany", line: "January 6" };
-  if (md >= "08-15" && md <= "08-23") return { theme: "dormition", title: "Dormition of the Theotokos", line: "August 15", ...feastIcon("dormition") };
+  if (md >= "01-06" && md <= "01-14") return { theme: "theophany", title: "Theophany", line: style === "old" ? "January 19" : "January 6" };
+  if (md >= "08-15" && md <= "08-23") return { theme: "dormition", title: "Dormition of the Theotokos", line: style === "old" ? "August 28" : "August 15", ...feastIcon("dormition") };
   return undefined;
 }
 

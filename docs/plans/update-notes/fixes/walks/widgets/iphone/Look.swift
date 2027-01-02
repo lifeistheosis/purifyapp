@@ -60,6 +60,7 @@ struct Look {
         setvbuf(stdout, nil, _IOLBF, 0)
         var known: [String: Measured] = [:]
         var there: [String: Bool] = [:]
+        var shapes: [String: CGFloat] = [:]
         let phone = Phone(
             measure: { text, size, strong in
                 let key = "\(size)\(strong)\(text)"
@@ -74,6 +75,12 @@ struct Look {
                 let found = ask(["has": path])["has"] as? Bool ?? false
                 there[path] = found
                 return found
+            },
+            shape: { path in
+                if let found = shapes[path] { return found }
+                let found = number(ask(["shape": path])["shape"])
+                shapes[path] = found
+                return found > 0 ? found : nil
             }
         )
         var job = ask(["ready": true])
