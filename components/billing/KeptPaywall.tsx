@@ -70,7 +70,8 @@ export function PlusHead({ name, line, children, className }: { name: string; li
   return (
     <header className={className} data-plus-head="">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <h1 className="text-[28px] leading-[1.15] text-ink">{name}</h1>
+        {/* Purify Plus and Purify Pro: names, in English in every language. */}
+        <h1 lang="en" dir="ltr" className="text-[28px] leading-[1.15] text-ink">{name}</h1>
         {large ? null : children}
       </div>
       <p className="ui-text mt-1 text-quiet">{line}</p>
@@ -170,10 +171,8 @@ export function PlusReviews({ className }: { className?: string }) {
               <blockquote lang="en" dir="ltr" className="mt-2 font-serif text-[16px] leading-[1.5] text-ink">
                 {`“${r.quote}”`}
               </blockquote>
-              <figcaption className="ui-caption mt-2">
-                <span lang="en" dir="ltr" className="font-semibold text-ink">
-                  {r.name}
-                </span>
+              <figcaption lang="en" dir="ltr" className="ui-caption mt-2">
+                <span className="font-semibold text-ink">{r.name}</span>
                 {" · "}
                 {STORE_NAME[r.store]}
               </figcaption>
