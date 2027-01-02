@@ -112,7 +112,8 @@ describe("as it is drawn", () => {
     state.picture = false;
     expect((await drawn("Pray with me", "Someone asks for your prayers.")).made).toBeNull();
     state.picture = true;
-    expect(read("components/community/pray/SharePrayer.tsx")).toMatch(/const went = card \? await shareImage\(.*\) : "failed";\n\s*if \(went === "failed" && \(await shareOut\(/);
+    // Nor where the phone has no room to hand a picture on.
+    expect(read("components/community/pray/SharePrayer.tsx")).toMatch(/const went = card \? await shareImage\(.*\) : "failed";\n\s*\/\/[^\n]*\n\s*if \(\(went === "failed" \|\| went === "full"\) && \(await shareOut\(/);
   });
 });
 

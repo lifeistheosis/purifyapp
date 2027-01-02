@@ -70,6 +70,7 @@ const EMPTY: Draft = {
 
 /** What was begun and not sent, for as long as the app is open. Never written on the phone: it is somebody's need. */
 let begun: { who: string | null; draft: Draft } | null = null;
+const keepBegun = (next: typeof begun) => void (begun = next);
 
 /** What has to be given, in the order it stands on the page. */
 export type Part = "name" | "kind" | "blessing" | "rules" | "terms";
@@ -105,7 +106,7 @@ export function useAsk() {
     setDraft((d) => ({ ...d, ...part }));
   };
   useEffect(() => {
-    begun = draft === EMPTY ? null : { who, draft };
+    keepBegun(draft === EMPTY ? null : { who, draft });
   }, [who, draft]);
 
   useEffect(() => {
@@ -217,7 +218,7 @@ export function useAsk() {
       const read = await askForCampaign(res.id);
       if (read.state === "ok") noteCampaign(read.campaign, who);
       void campaignUpkeep(true);
-      begun = null;
+      keepBegun(null);
       router.replace(`/campaigns/detail?id=${encodeURIComponent(res.id)}`);
       return;
     }

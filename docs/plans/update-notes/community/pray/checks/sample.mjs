@@ -1,6 +1,6 @@
 // Pray together, full, for the checks (system/checks/lib.mjs takes it as `answers`): made-up names and plain words, one of every standing a request can
 // have. It is alive: what is asked, changed, ended and taken down is kept and given back, as the server does. `o`: `empty`, `asked` (how many of
-// everyone's), `nine` ({tonight, last_night}, as the server may say it one day), `counts` (how many prayed, on a page).
+// everyone's), `nine` ({tonight, last_night}, as the server may say it one day), `counts` (how many prayed, on a page), `own` (what Sophia's is for).
 const id = (n) => `91a2d1e5-0000-4000-8000-0000000001${String(n).padStart(2, "0")}`;
 export const ID = { held: id(1), own: id(2), circle: id(3), maria: id(4), nicholas: id(5), thanks: id(6), exam: id(7), journey: id(8), persecuted: id(9), over: id(10), reposedOver: id(11), danger: id(12) };
 /** The day of the samples, January 2, 9:20 in New York. */
@@ -27,7 +27,7 @@ const MINE = () => [
 const CIRCLE = () => [row({ id: ID.circle, subject_name: "Lydia", intention: "comfort", ends_on: day(6), creator_name: "Thekla", creator_handle: "thekla", circle: { name: "St. Nina's parish" }, details: "Her first week without her mother." })];
 
 export function praying(o = {}) {
-  const all = o.empty ? [] : ROWS().slice(0, o.asked ?? 6), mine = o.empty || o.mine === false ? [] : MINE(), circle = o.empty || o.circle === false ? [] : CIRCLE(), log = [], joined = new Map(), at = { next: null, down: false };
+  const all = o.empty ? [] : ROWS().slice(0, o.asked ?? 6), mine = o.empty || o.mine === false ? [] : MINE().map((c) => (c.id === ID.own && o.own ? { ...c, intention: o.own } : c)), circle = o.empty || o.circle === false ? [] : CIRCLE(), log = [], joined = new Map(), at = { next: null, down: false };
   const over = row({ id: ID.reposedOver, subject_name: "Ambrose", for_whom: "departed", intention: "departed", days: 40, starts_on: day(-50), ends_on: day(-10), status: "memory_eternal", creator_name: "Basil", creator_handle: "basil" });
   const danger = { ...MINE()[0], id: ID.danger, subject_name: "Daniel", status: "held", starts_on: null, ends_on: null, safety: true, changeable: true };
   const find = (i) => [...mine, ...circle, ...all, over, danger].find((c) => c.id === i);

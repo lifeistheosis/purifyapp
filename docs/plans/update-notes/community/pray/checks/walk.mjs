@@ -164,6 +164,59 @@ const PARTS = {
     say(n, w.live.log.at(-1)?.do === "DELETE" && !(await names(w)).includes("For Peter"), "taken down, it is gone from the board", `${writes(w)}; ${(await names(w)).join(", ")}`);
     return w;
   },
+  // ── Words that may mean their writer is in danger: the line with the numbers stays, before Amen and after it
+  async danger(n) {
+    const w = await start(page(ID.danger));
+    const line = () => w.at("[data-campaign-safety=first]");
+    say(n, /call your local emergency number/.test((await w.text("[data-campaign-safety=first]")) ?? ""), "its writer is told where help is", await w.text("[data-campaign-safety=first]"));
+    await w.pic("danger");
+    await w.reach("[data-amen]", undefined, 1600);
+    const at = await line(), tabs = await w.at("[data-tab-bar]"), glory = await w.at("[data-pray-finish] h2");
+    say(n, Boolean(at) && at.top >= glory.bottom + 8 && at.bottom < tabs.top, "and it is still there, in sight, once the prayer is said", at ? `${Math.round(glory.bottom)}, ${Math.round(at.top)} to ${Math.round(at.bottom)} of ${Math.round(tabs.top)}` : "gone");
+    await w.pic("danger-amen");
+    return w;
+  },
+  // ── The icons one may choose, where the need's own is not one of the prayer book's eight
+  async icons(n) {
+    const w = await start(page(ID.own), {}, { own: "thanksgiving" });
+    await dots(w);
+    await w.tap("[data-pray-change]", undefined, 1000);
+    const tiles = await w.page.evaluate(() => [...document.querySelectorAll("[data-campaign-pictures-choice] [role=radio]")].map((e) => [e.getAttribute("aria-label"), e.getAttribute("aria-checked"), Math.round(e.getBoundingClientRect().width)]));
+    say(n, tiles.length === 9 && tiles[0][0] === "The Mystical Supper" && tiles[0][1] === "true" && tiles.every((x) => x[2] >= 44), "the one it wears stands first and is the chosen one", tiles.map((x) => x.join(" ")).join(", "));
+    await w.pic("icons");
+    return w;
+  },
+  // ── With the keys: into a sheet, round inside it, and back to what opened it
+  async tab(n) {
+    const w = await start(page(ID.maria));
+    const on = () => w.page.evaluate(() => { const e = document.activeElement; return { inside: Boolean(e?.closest("[role=dialog]")), name: e?.getAttribute("aria-label") ?? e?.textContent ?? "" }; });
+    await w.page.focus("[data-mobile-topbar] button[aria-haspopup=dialog]");
+    await w.page.keyboard.press("Enter");
+    await sleep(800);
+    const went = [await on()];
+    for (let k = 0; k < 12; k++) { await w.page.keyboard.press(k > 8 ? "Shift+Tab" : "Tab"); went.push(await on()); }
+    say(n, went.every((x) => x.inside), "twelve Tabs, and none leaves the sheet", [...new Set(went.map((x) => x.name.slice(0, 24)))].join(" | "));
+    await w.page.keyboard.press("Escape");
+    await sleep(800);
+    say(n, !(await w.at("[role=dialog]")) && /more/i.test((await on()).name), "Escape puts it away, and the keys are back on the three dots", (await on()).name);
+    await w.page.focus("[data-amen]");
+    await w.page.keyboard.press("Enter");
+    await sleep(1300);
+    say(n, (await on()).name === "Glory to God.", "Enter on Amen prays", (await on()).name);
+    return w;
+  },
+  // ── A page of it whose door is shut, or cannot be asked: a bar, a way back, and why
+  async shut(n) {
+    for (const [open_, state] of [[{ __status: 404 }, "closed"], [{ __status: 503 }, "unreached"]]) {
+      const live = praying();
+      const w = await open(page(ID.maria), { ...live, answers: { ...community(NOW), ...live.answers, "/api/campaigns/open": open_ } }, { day: DAY });
+      const words = await w.at("[data-campaigns-closed]"), bar = await w.at(back);
+      say(n, Boolean(await w.at(`[data-campaigns-closed=${state}]`)) && Boolean(bar) && bar.top > 40 && bar.top < 70 && !(await w.at("[data-pray-face]")), `${state}: said, under a bar with its way back`, `${await w.text("[data-campaigns-closed]")} (${Math.round(words?.top ?? 0)}, the bar at ${Math.round(bar?.top ?? 0)})`);
+      await w.pic(`door-${state}`);
+      if (state === "unreached") return w;
+      await w.ctx.close();
+    }
+  },
   // ── Asking: what is missing, each choice, and sent
   async ask(n) {
     const w = await start(PRAY);
