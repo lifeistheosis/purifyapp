@@ -37,9 +37,8 @@
 }
 /* Black on Dark, as he chose for the prayer's own screen, and in the light looks, where this screen is dark as Now playing
    is. The other dark looks keep their own ground, and the scenes fall into it. */
-html:not([data-reading-mode], [data-look]) .story.dark-island,
-html[data-reading-mode="parchment"] .story.dark-island {
- --page: #000;
+.story.story.dark-island {
+ --page: var(--stage);
 }
 html[dir="rtl"] .story {
  --in: right;

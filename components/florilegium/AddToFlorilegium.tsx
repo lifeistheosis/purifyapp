@@ -86,7 +86,7 @@ export function AddToFlorilegium({ item }: { item: FlorilegiumItemInput }) {
       >
         {t("study.gather")}
         {plusAllowed === false ? (
-          <span data-plus-pill="" className="rounded-pill border border-premium/40 bg-premium/[0.08] px-1.5 py-px font-sans text-caption font-semibold text-premium-ink">
+          <span data-plus-pill="" className="rounded-pill border border-premium/40 bg-premium/[0.08] px-1.5 py-px font-sans text-caption font-semibold text-ink">
             {t("settings.discordPlusPill")}
           </span>
         ) : null}

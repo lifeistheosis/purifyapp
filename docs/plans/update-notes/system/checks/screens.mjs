@@ -6,7 +6,7 @@ import { ID as ASKED, praying } from "../../community/pray/checks/sample.mjs";
 const to = (y) => async (page) => { await page.evaluate((y) => scrollTo({ top: y < 0 ? document.documentElement.scrollHeight : y, behavior: "instant" }), y); await sleep(500); };
 /** A true tap on the first visible control whose name matches. */
 export const tapName = (re) => async (page) => {
-  const m = await page.evaluate((re) => { const R = new RegExp(re, "i"); const e = [...document.querySelectorAll("button, a, [role=button], [role=tab]")].filter((e) => e.getClientRects().length && (R.test(e.getAttribute("aria-label") ?? "\u0000") || R.test(e.textContent.trim()))).sort((x, y) => x.textContent.length - y.textContent.length)[0]; if (!e) return null; const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; }, re);
+  const m = await page.evaluate((re) => { const R = new RegExp(re, "i"); const e = [...document.querySelectorAll("button, a, [role=button], [role=tab]")].filter((e) => e.getClientRects().length && !e.closest("[inert], [aria-hidden=true]") && (R.test(e.getAttribute("aria-label") ?? "\u0000") || R.test(e.textContent.trim()))).sort((x, y) => x.textContent.length - y.textContent.length)[0]; if (!e) return null; let q = e.getBoundingClientRect(); if (q.top + q.height / 2 > innerHeight - 100 && getComputedStyle(e.closest("nav") ?? e).position !== "fixed") { const at = scrollY; e.scrollIntoView({ block: "center" }); q = e.getBoundingClientRect(); if (getComputedStyle(e).position === "fixed") scrollTo(0, at); } return [q.left + q.width / 2, q.top + q.height / 2]; }, re);
   if (!m) throw new Error(`nothing says ${re}`);
   await page.touchscreen.tap(m[0], m[1]); await sleep(1300);
 };

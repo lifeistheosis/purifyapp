@@ -68,7 +68,7 @@ export function ChantCover({
   if (cover && ready && !failed) {
     const src = chantMediaUrl(cover.src);
     return (
-      <div data-cover="img" data-carry={carry} data-carry-into={carryInto} className={cn(box, "bg-night-soft ring-1 ring-inset ring-paper/10", className)}>
+      <div data-cover="img" data-carry={carry} data-carry-into={carryInto} className={cn(box, "bg-card ring-1 ring-inset ring-paper/10", className)}>
         <CoverPicture key={src} src={src} alt={cover.alt} eager={size === "hero"} picture={picture} onFail={fail} />
       </div>
     );

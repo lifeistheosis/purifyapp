@@ -139,7 +139,7 @@ export function SignOfTheCrossFigure({ className }: { className?: string }) {
         aria-label={t(CROSS_FIGURE_KEYS.figure)}
         data-play={play === "still" ? undefined : play}
         onAnimationEnd={onAnimationEnd}
-        className="sotc-svg text-paper"
+        className="sotc-svg text-ink"
       >
         <defs>
           <linearGradient id="sotc-fade-g" x1="0" y1="0" x2="0" y2="1">
@@ -226,7 +226,7 @@ export function SignOfTheCrossFigure({ className }: { className?: string }) {
         <button
           type="button"
           onClick={again}
-          className="tap-press absolute end-0 top-0 inline-flex min-h-11 items-center px-3 font-sans text-caption text-paper/60 hover:text-paper motion-reduce:hidden"
+          className="tap-press absolute end-0 top-0 inline-flex min-h-11 items-center px-3 font-sans text-caption text-paper/60 hover:text-ink motion-reduce:hidden"
         >
           {t(CROSS_FIGURE_KEYS.replay)}
         </button>

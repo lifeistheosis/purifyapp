@@ -14,7 +14,7 @@ export function ArtHead({ place, fallback = null, focus = "50% 45%" }: { place: 
   if (!useArt()) return <>{fallback}</>;
   const art = ART[place];
   return (
-    <figure data-art-head={place} className="dark-island art-drift relative mb-7 w-full overflow-hidden rounded-[22px] bg-night-soft">
+    <figure data-art-head={place} className="dark-island art-drift relative mb-7 w-full overflow-hidden rounded-[22px] bg-card">
       <span data-carry-into={carryKey(place)} className="relative block aspect-[16/9] w-full overflow-hidden">
         <picture>
           <source type="image/avif" srcSet={art.avif} />

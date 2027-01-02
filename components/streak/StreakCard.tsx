@@ -51,7 +51,7 @@ export function StreakCard({ className, layout = "stack" }: { className?: string
           layout === "row" && "lg:w-auto lg:shrink-0",
         )}
       >
-        <span className={cn("inline-flex shrink-0", state === "out" && "text-paper")}>
+        <span className={cn("inline-flex shrink-0", state === "out" && "text-ink")}>
           {view.atRisk ? (
             <LivingFlame size={46} tier={tierLevel(view.current)} fire="low" breaths={3} />
           ) : (

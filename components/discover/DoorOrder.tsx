@@ -413,7 +413,7 @@ export function DoorOrder({ doors }: { doors: Door[] }) {
           type="button"
           aria-haspopup="dialog"
           onClick={() => setArranging(true)}
-          className="tap-press inline-flex min-h-11 items-center gap-2 rounded-pill px-4 font-sans text-detail font-medium text-paper/75 hover:text-paper"
+          className="tap-press inline-flex min-h-11 items-center gap-2 rounded-pill px-4 font-sans text-detail font-medium text-paper/75 hover:text-ink"
         >
           <Grip size={18} className="shrink-0" />
           {t("discover.arrange")}

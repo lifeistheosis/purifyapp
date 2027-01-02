@@ -35,10 +35,10 @@ export default function AkathistsPage() {
   return (
     <>
       <MobileTopBar titleKey="prayers.akathists" back backFallback="/prayers" revealTitleOn="akathists-title" />
-      <section className="min-h-screen bg-night px-5 pb-16 pt-8 md:px-8 md:pt-14" aria-labelledby="akathists-title">
+      <section className="min-h-screen bg-page px-5 pb-16 pt-8 md:px-8 md:pt-14" aria-labelledby="akathists-title">
         <div className="mx-auto w-full max-w-[640px]">
           <header>
-            <h1 id="akathists-title" className="text-title leading-[1.12] text-paper md:text-heading">
+            <h1 id="akathists-title" className="text-title leading-[1.12] text-ink md:text-heading">
               <T k="prayers.akathists" />
             </h1>
             <p className="mt-4 max-w-[60ch] font-sans text-ui leading-[1.65] text-paper/70">
@@ -52,7 +52,7 @@ export default function AkathistsPage() {
                 <Link href={`/prayers/akathists/${a.slug}`} className="ui-row">
                   <ArtPlate id={`akathist-${a.slug}`} size="sm" />
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="font-heading text-body font-semibold leading-[1.3] text-paper">
+                    <span className="font-heading text-body font-semibold leading-[1.3] text-ink">
                       <T k={akathistTitleKey(a.slug)} />
                     </span>
                     <span className="mt-1 font-sans text-ui text-quiet">

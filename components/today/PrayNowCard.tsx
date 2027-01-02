@@ -74,7 +74,7 @@ export function PrayRail({ className }: { className?: string }) {
         <Link
           href="/prayers"
           // A line of words, 44 to the touch (.hit-44): the heading beside it taps nothing.
-          className="hit-44 tap-press inline-flex items-center gap-0.5 font-sans text-caption text-paper/55 hover:text-paper"
+          className="hit-44 tap-press inline-flex items-center gap-0.5 font-sans text-caption text-paper/55 hover:text-ink"
         >
           {t("common.seeAll")}
           <ChevronRight size={13} />
@@ -98,7 +98,7 @@ function Tile({ tile, hidden }: { tile: PrayCard; hidden: boolean }) {
   return (
     <Link href={tile.href} className={cn("ui-row", hidden && "invisible")}>
       <span className="min-w-0 flex-1">
-        <span className="block font-heading text-body font-semibold leading-[25px] text-paper">{t(tile.titleKey)}</span>
+        <span className="block font-heading text-body font-semibold leading-[25px] text-ink">{t(tile.titleKey)}</span>
         <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-sans text-ui leading-5 text-quiet">
           {tile.subKey ? <span>{t(tile.subKey)}</span> : tile.minutes != null ? <span>{t("today.minRead", { count: tile.minutes })}</span> : null}
           {tile.done ? <Prayed /> : null}

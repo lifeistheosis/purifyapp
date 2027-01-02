@@ -228,7 +228,7 @@ export function MobileVerseToolbar({
               type="button"
               onClick={() => handle("copyLink")}
               aria-label={state.copied ? t("common.linkCopied") : t(itemKeys.copyLink)}
-              className={cn(TOOL, state.copied && "text-emerald-300")}
+              className={cn(TOOL, state.copied && "text-green")}
             >
               {state.copied ? <Check size={19} /> : <LinkChain size={19} />}
             </button>
@@ -237,7 +237,7 @@ export function MobileVerseToolbar({
               onClick={() => handle("bookmark")}
               aria-label={state.bookmarked ? t("study.saved.removeBookmark") : t(bookmarkKey)}
               aria-pressed={state.bookmarked}
-              className={cn(TOOL, state.bookmarked && "text-paper")}
+              className={cn(TOOL, state.bookmarked && "text-ink")}
             >
               <Star size={19} filled={state.bookmarked} />
             </button>
@@ -246,7 +246,7 @@ export function MobileVerseToolbar({
               onClick={() => handle("note")}
               aria-label={state.hasNote ? t("bible.editNote") : t("bible.addNote")}
               aria-pressed={state.hasNote}
-              className={cn(TOOL, state.hasNote && "bg-paper/12 text-paper")}
+              className={cn(TOOL, state.hasNote && "bg-paper/12 text-ink")}
             >
               <Pen size={19} />
             </button>

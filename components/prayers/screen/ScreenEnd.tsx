@@ -83,7 +83,7 @@ export function ScreenEnd({ complete, wallLeft, sources, scroll, onDone }: Scree
         type="button"
         onClick={onDone}
         data-screen-done=""
-        className="ui-quiet tap-press min-h-[52px] w-full max-w-[360px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
+        className="ui-quiet tap-press min-h-[52px] w-full max-w-[360px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
       >
         {t("common.done")}
       </button>

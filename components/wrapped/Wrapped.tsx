@@ -148,7 +148,7 @@ export function Wrapped({ purify, mayLeave }: Props) {
 
   return (
     <>
-      <section className="min-h-screen bg-night px-5 pb-32 pt-8" aria-labelledby="wrapped-whose">
+      <section className="min-h-screen bg-page px-5 pb-32 pt-8" aria-labelledby="wrapped-whose">
         {TEST_BUILD ? (
           <div className="mx-auto w-full max-w-[560px]">
             <h1 id="wrapped-whose" className="ui-heading">

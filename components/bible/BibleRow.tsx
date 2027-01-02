@@ -94,7 +94,7 @@ export function BibleRow({
           className={cn("ui-row min-w-0 flex-1", !current && "hover:bg-paper/[0.04]")}
         >
           <span className="min-w-0 flex-1">
-            <span className="block font-sans text-body font-semibold text-paper">
+            <span className="block font-sans text-body font-semibold text-ink">
               {/* Its own direction inside, the row's alignment outside: the Arabic name reads right to left and starts where the others do. */}
               <span lang={bible.textLang} dir={textDir(bible.textLang)}>
                 {bible.title}
@@ -104,7 +104,7 @@ export function BibleRow({
               {note}
             </span>
           </span>
-          {current ? <Check size={18} className="shrink-0 text-paper" /> : null}
+          {current ? <Check size={18} className="shrink-0 text-ink" /> : null}
         </button>
         {!native ? null : downloading ? (
           <button type="button" onClick={() => cancelBibleDownload(bible.id)} aria-label={t("bible.downloads.stop")} className="me-1 shrink-0">
@@ -117,7 +117,7 @@ export function BibleRow({
             aria-controls={manageId}
             aria-label={t("bible.downloads.manageAria", { name: bible.title })}
             onClick={() => setManaging((m) => !m)}
-            className="tap-press me-1 grid h-11 w-11 shrink-0 place-items-center rounded-full text-paper/70 hover:bg-paper/[0.06] hover:text-paper"
+            className="tap-press me-1 grid h-11 w-11 shrink-0 place-items-center rounded-full text-paper/70 hover:bg-paper/[0.06] hover:text-ink"
           >
             <svg width={20} height={20} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
               <circle cx="5" cy="12" r="1.8" />

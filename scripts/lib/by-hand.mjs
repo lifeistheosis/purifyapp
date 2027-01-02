@@ -28,8 +28,12 @@ function walk(root, dir, out) {
   return out;
 }
 
-/** A comment is not a color. */
-const bare = (src) => src.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[^:"'])\/\/[^\n]*/g, "$1");
+/** A comment is not a color, and neither is black in a mask or a shadow: it says how much of a picture is seen, in every look. */
+const bare = (src) =>
+  src
+    .replace(/\/\*[\s\S]*?\*\//g, " ")
+    .replace(/(^|[^:"'])\/\/[^\n]*/g, "$1")
+    .replace(/\brgba?\(\s*0[\s,]+0[\s,]+0\b[^)]*\)|#000(?:000)?\b/gi, " ");
 
 /** Every file that colors by hand: how many shares, and how many colors of its own. */
 export function byHand(root = process.cwd()) {

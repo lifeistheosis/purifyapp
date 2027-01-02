@@ -133,7 +133,7 @@ export function ProfileHero({
               </button>
             </div>
             {error ? (
-              <p role="alert" className="max-w-[320px] font-sans text-caption leading-[1.45] text-crimson-soft">
+              <p role="alert" className="max-w-[320px] font-sans text-caption leading-[1.45] text-red">
                 {error}
               </p>
             ) : null}

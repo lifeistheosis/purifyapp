@@ -125,8 +125,12 @@ describe("the ground: only the words", () => {
   });
 
   it("is pure black on Dark, his pick, and on every other palette and look its own", () => {
-    expect(css).toMatch(/\nhtml:not\(\[data-reading-mode\], \[data-look\]\) \.prayer-screen \{\s*--color-night: #000;\s*\}/);
-    // Dark is the palette with neither: nothing else gives the screen a colour of its own.
+    expect(css).toMatch(/\n\.prayer-screen \{\s*--color-night: var\(--stage\);\s*\}/);
+    // Dark's stage is black, and every other look's is its own page (app/looks.css).
+    const stages = [...read("app/looks.css").matchAll(/\[data-tile="(\w+)"\] \{[^}]*--stage: ([^;]+);/g)].map((m) => [m[1], m[2]]);
+    expect(stages.length).toBeGreaterThan(20);
+    for (const [id, stage] of stages) expect(stage, id).toBe(id === "default" ? "#000000" : "var(--page)");
+    // Nothing else gives the screen a color of its own.
     const own = css.slice(css.indexOf("/* ── The prayer in a screen of its own"), css.indexOf("/* The chant at hand (components/player/ChantInBar.tsx)"));
     expect(own.match(/--color-night:/g)).toHaveLength(1);
   });

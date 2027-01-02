@@ -51,7 +51,7 @@ export function CommunityCardPreview({ className }: { className?: string }) {
         className={cn("flex items-center justify-between gap-4 px-4 py-3.5 motion-safe:transition-colors active:bg-paper/[0.04]", INDEX_LIST_LOOK, className)}
       >
         <span className="min-w-0">
-          <span className="block font-sans text-ui text-paper">{t("profile.accountLinkTitle")}</span>
+          <span className="block font-sans text-ui text-ink">{t("profile.accountLinkTitle")}</span>
           <span className="mt-0.5 block font-sans text-caption leading-[1.5] text-paper/55">{t("profile.accountLinkBody")}</span>
         </span>
         <Chevron className="text-quiet" />
@@ -78,7 +78,7 @@ export function CommunityCardPreview({ className }: { className?: string }) {
             <div role="list" aria-label={t("profile.badgesLabel")} className="mt-3.5 flex h-[29px] flex-wrap items-center gap-2.5 overflow-hidden">
               {badges.map((b) => (
                 <span key={b.id} role="listitem" className="shrink-0">
-                  <span role="img" aria-label={t(`profile.badge.${b.id}`)} className="you-mark grid size-[29px] place-items-center rounded-full text-paper" style={INK}>
+                  <span role="img" aria-label={t(`profile.badge.${b.id}`)} className="you-mark grid size-[29px] place-items-center rounded-full text-ink" style={INK}>
                     <Medal id={b.id} size={29} />
                   </span>
                 </span>

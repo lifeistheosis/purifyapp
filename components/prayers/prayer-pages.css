@@ -79,17 +79,13 @@
 }
 /* A way to pray opens under its own drawing, in the look's two colors (the four ways on Prayers, lib/prayers/ways.ts). */
 .prayer-drawing {
- --shade: var(--page);
- --lit: var(--ink);
+ --shade: var(--print-dark);
+ --lit: var(--print-light);
  position: relative;
  display: block;
  aspect-ratio: 16 / 9;
  overflow: hidden;
  border-radius: 22px;
-}
-html[data-reading-mode="parchment"] .prayer-drawing {
- --shade: var(--ink);
- --lit: var(--card);
 }
 .prayer-drawing img {
  position: absolute;

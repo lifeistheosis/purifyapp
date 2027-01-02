@@ -257,7 +257,7 @@ function NudgeSheet({
       />
       <div
         ref={panelRef}
-        className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[92dvh] max-w-lg flex-col rounded-t-[28px] border-t border-paper/15 bg-night shadow-float will-change-transform"
+        className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[92dvh] max-w-lg flex-col rounded-t-[28px] border-t border-paper/15 bg-page shadow-float will-change-transform"
       >
         <div className="flex cursor-grab touch-none select-none justify-center pb-2 pt-3 active:cursor-grabbing" {...grab}>
           <span aria-hidden className="block h-1.5 w-11 rounded-full bg-paper/25" />
@@ -286,7 +286,7 @@ function NudgeSheet({
           <p className="mt-5 font-sans text-caption font-semibold text-premium-ink [@media(max-height:550px)]:mt-1">
             {t("appNudge.eyebrow")}
           </p>
-          <h2 id={titleId} className="mt-2 text-balance text-title-sm leading-tight text-paper">
+          <h2 id={titleId} className="mt-2 text-balance text-title-sm leading-tight text-ink">
             {t("appNudge.title")}
           </h2>
           <p className="mx-auto mt-3 max-w-[34ch] text-pretty font-sans text-ui leading-[1.55] text-paper/70">
@@ -297,7 +297,7 @@ function NudgeSheet({
           <button
             type="button"
             onClick={onLookAround}
-            className="mt-2 inline-flex min-h-12 w-full items-center justify-center rounded-2xl font-sans text-ui font-medium text-paper/70 transition-colors hover:bg-paper/[0.05] hover:text-paper"
+            className="mt-2 inline-flex min-h-12 w-full items-center justify-center rounded-2xl font-sans text-ui font-medium text-paper/70 transition-colors hover:bg-paper/[0.05] hover:text-ink"
           >
             {t("appNudge.lookAround")}
           </button>

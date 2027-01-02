@@ -121,9 +121,9 @@ describe("the moment reminders turn on", () => {
   it("draws its heading exactly as the question does, so the glide never jumps", () => {
     const drawn = draw();
     expect(drawn).toContain('<p class="mb-3 font-sans text-caption text-premium-ink/85">');
-    expect(drawn).toContain('<h2 class="text-title leading-tight text-paper">');
+    expect(drawn).toContain('<h2 class="text-title leading-tight text-ink">');
     expect(FLOW).toContain('className="onboard-step-in mb-3 font-sans text-caption text-premium-ink/85"');
-    expect(FLOW).toContain('className="onboard-step-in text-title leading-tight text-paper"');
+    expect(FLOW).toContain('className="onboard-step-in text-title leading-tight text-ink"');
     // The body the leftovers draw is the question's body.
     expect(FLOW).toContain('className={`onboard-step-in mt-3 font-sans text-ui leading-[1.6] text-paper/70 ');
     expect(drawn).toContain('<p class="mt-3 font-sans text-ui leading-[1.6] text-paper/70">');
@@ -158,7 +158,7 @@ describe("the moment reminders turn on", () => {
     for (const c of cards) expect(c).not.toMatch(/\b(bg|from|to|border)-/);
     // The day's line and its marks are the prayers page's (DayTimeline).
     expect(draw()).toMatch(/class="ob-on-line absolute start-\[7px\] top-\[11px\] -bottom-\[27px\] w-px bg-paper\/15"/);
-    expect(draw()).toMatch(/class="ob-on-mark absolute start-\[3px\] top-\[6\.5px\] size-\[9px\] rounded-full bg-paper"/);
+    expect(draw()).toMatch(/class="ob-on-mark absolute start-\[3px\] top-\[6\.5px\] size-\[9px\] rounded-full bg-ink"/);
   });
 });
 

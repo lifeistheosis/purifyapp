@@ -90,7 +90,7 @@ export function ReadTogether({ pathId, state }: { pathId: string; state: Circles
   if (!state.signedIn) {
     return (
       <section aria-labelledby="together-title" className="mt-8 border-y border-paper/[0.07] py-5">
-        <h2 id="together-title" className="text-title-sm text-paper">{t("together.title")}</h2>
+        <h2 id="together-title" className="text-title-sm text-ink">{t("together.title")}</h2>
         <p className="mt-1 font-sans text-caption text-paper/55">
           <Link href={`/signin?next=/reading/paths/${pathId}`} className="underline underline-offset-4">
             {t("together.signIn")}
@@ -135,18 +135,18 @@ export function ReadTogether({ pathId, state }: { pathId: string; state: Circles
 
   return (
     <section aria-labelledby="together-title" className="mt-8 border-y border-paper/[0.07] py-5">
-      <h2 id="together-title" className="text-title-sm text-paper">{t("together.title")}</h2>
+      <h2 id="together-title" className="text-title-sm text-ink">{t("together.title")}</h2>
       {state.circles.length === 0 ? <p className="mt-1 max-w-[60ch] font-sans text-caption leading-[1.6] text-paper/55">{t("together.intro")}</p> : null}
 
       {state.circles.map((c) => (
         <div key={c.id} data-circle="" className="mt-4">
-          <p className="font-sans text-ui font-semibold text-paper">
+          <p className="font-sans text-ui font-semibold text-ink">
             {c.name} <span className="font-normal text-paper/50">· {t(KIND_KEY[c.kind])}</span>
           </p>
           <p className="mt-0.5 font-sans text-caption text-paper/60">{c.members.map((m) => m.name).join(", ")}</p>
           <div className="mt-2 flex flex-wrap items-center gap-2 font-sans text-caption text-paper/60">
             <span>
-              {t("together.code")} <span className="font-semibold tracking-[0.12em] text-paper">{c.inviteCode}</span>
+              {t("together.code")} <span className="font-semibold tracking-[0.12em] text-ink">{c.inviteCode}</span>
             </span>
             <button type="button" onClick={() => void copyText(c.inviteCode).then((ok) => setSaid(ok ? t("together.copied") : null))} className={pill}>
               {t("together.copy")}
@@ -175,7 +175,7 @@ export function ReadTogether({ pathId, state }: { pathId: string; state: Circles
           <input dir="auto" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder={t("together.name")} aria-label={t("together.name")} className={field} />
           <div role="radiogroup" aria-label={t("together.kind")} className="flex flex-wrap gap-2">
             {CIRCLE_KINDS.map((k) => (
-              <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)} className={`${pill} aria-checked:border-paper aria-checked:text-paper`}>
+              <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)} className={`${pill} aria-checked:border-ink aria-checked:text-ink`}>
                 {t(KIND_KEY[k])}
               </button>
             ))}

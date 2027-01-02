@@ -315,7 +315,7 @@ describe("the Desert Fathers' saying, as a band of its own", () => {
     );
     expect(band).toMatch(/^<article data-today-saying="" data-face="none"/);
     expect(band).not.toContain("<img");
-    expect(band).toMatch(/<span aria-hidden="true" data-band-cross="" class="inline-flex text-paper"><svg/);
+    expect(band).toMatch(/<span aria-hidden="true" data-band-cross="" class="inline-flex text-ink"><svg/);
     // The share mark goes up to the corner the face would have held.
     expect(band).toMatch(/<button[^>]*data-saying-share=""[^>]*class="[^"]*end-2\.5 top-2\.5/);
     expect(band).not.toContain("min-height");
@@ -432,7 +432,7 @@ describe("the saint's band in a right-to-left language", () => {
     const src = readFileSync(`${process.cwd()}/components/today/ChurchTodayRail.tsx`, "utf8");
     const at = src.indexOf("function SaintBand(");
     const band = src.slice(at, src.indexOf("const look =", at));
-    expect(band).toContain('"mt-0.5 block font-heading text-lede font-semibold leading-tight text-paper rtl:text-end"');
+    expect(band).toContain('"mt-0.5 block font-heading text-lede font-semibold leading-tight text-ink rtl:text-end"');
     expect(band).toMatch(/<span lang="en" dir="ltr" className="[^"]*text-paper\/55 rtl:text-end">\s*\{saint\.line\.plain\}/);
     // By the run's own end, never a side: Today sets no words left or right
     // (todayMirror.test.ts; the whole suite found rtl:text-right, Updates 33).

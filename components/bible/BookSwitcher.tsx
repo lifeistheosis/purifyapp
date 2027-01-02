@@ -169,8 +169,8 @@ export function BookSwitcher({ currentSlug }: { currentSlug: string }) {
                                 className={cn(
                                   "w-full flex min-h-11 items-center justify-between gap-3 rounded-md px-2.5 py-1.5 text-left font-sans text-detail transition-colors",
                                   isCurrent
-                                    ? "bg-paper/10 text-paper"
-                                    : "text-paper/85 hover:bg-paper/[0.06] hover:text-paper",
+                                    ? "bg-paper/10 text-ink"
+                                    : "text-paper/85 hover:bg-paper/[0.06] hover:text-ink",
                                 )}
                               >
                                 <span className="truncate font-heading font-semibold">{t(`bible.books.${b.slug}`)}</span>

@@ -41,7 +41,7 @@ export function KeepPlus({ open, ends, onKeep, onClose }: { open: boolean; ends:
               onClick={onClose}
               className={cn(
                 "inline-flex h-11 w-11 items-center justify-center rounded-full transition-opacity active:opacity-70",
-                christmas ? "bg-night/55 text-paper" : "text-paper/70",
+                christmas ? "bg-night/55 text-ink" : "text-paper/70",
               )}
             >
               <Close size={16} />
@@ -68,7 +68,7 @@ export function KeepPlus({ open, ends, onKeep, onClose }: { open: boolean; ends:
       }
     >
       <div className="pb-1 pt-4 text-center" data-keep-plus>
-        <p className="mx-auto max-w-[320px] text-balance font-sans text-[26px] font-semibold leading-8 tracking-[-0.01em] text-paper">{title}</p>
+        <p className="mx-auto max-w-[320px] text-balance font-sans text-[26px] font-semibold leading-8 tracking-[-0.01em] text-ink">{title}</p>
         <p className="mx-auto mt-2 max-w-[320px] text-balance font-sans text-ui leading-6 text-paper/75">{t("plus.keep.body")}</p>
       </div>
     </Sheet>

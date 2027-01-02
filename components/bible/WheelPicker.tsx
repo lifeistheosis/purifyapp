@@ -189,7 +189,7 @@ export function WheelPicker({
                   key={c.id}
                   className={
                     "flex items-center justify-center whitespace-nowrap px-3 font-sans text-ui " +
-                    (i === at ? "font-semibold text-paper" : "text-paper/60")
+                    (i === at ? "font-semibold text-ink" : "text-paper/60")
                   }
                   style={{ height: ROW }}
                 >

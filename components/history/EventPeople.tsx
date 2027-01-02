@@ -36,7 +36,7 @@ export function EventPeople({ people }: { people: EventPerson[] }) {
             ) : null}
             <PictureCreditNote src={saint?.iconUrl} />
             <span className="min-w-0 flex-1">
-              <span lang="en" dir="ltr" className="block font-sans text-ui font-semibold leading-snug text-paper rtl:text-right">{person.name}</span>
+              <span lang="en" dir="ltr" className="block font-sans text-ui font-semibold leading-snug text-ink rtl:text-right">{person.name}</span>
               <span lang="en" dir="ltr" className="mt-0.5 block font-sans text-detail leading-[1.5] text-paper/60">{person.role}</span>
             </span>
             {saint ? <ChevronRight size={15} className="shrink-0 text-paper/40 rtl:-scale-x-100" /> : null}
@@ -47,7 +47,7 @@ export function EventPeople({ people }: { people: EventPerson[] }) {
             {saint ? (
               <Link
                 href={`/saints/${saint.slug}`}
-                className="tap-press flex min-h-16 items-center gap-3 py-3 hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
+                className="tap-press flex min-h-16 items-center gap-3 py-3 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
               >
                 {body}
               </Link>

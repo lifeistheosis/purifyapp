@@ -56,8 +56,14 @@ describe("the Saints page in three layers", () => {
     const row = read("components/saints/SaintRow.tsx");
     expect(row).toContain('<ul data-saint-rows="" className="-mx-3 grid grid-cols-1 gap-y-1 md:grid-cols-2 lg:grid-cols-3">');
     expect(row).toContain('<li key={s.slug} className="cv-row">');
-    // Measured with every row drawn at five widths and two sizes of letters (app/globals.css, .cv-row).
-    expect(read("app/globals.css")).toMatch(/\n\.cv-row \{\n contain-intrinsic-size: auto calc\(70px \* var\(--letters, 1\)\);\n\}\n/);
+    // The mean of the rows with every one drawn, in steps of the width (app/globals.css, .cv-row).
+    const css = read("app/globals.css");
+    expect(css).toMatch(/\n\.cv-row \{\n --room: 71px;\n contain-intrinsic-size: auto calc\(var\(--room\) \* var\(--letters, 1\)\);\n\}\n/);
+    const steps = [...css.matchAll(/@media \((min|max)-width: ([\d.]+)px\) \{\n \.cv-row \{\n {2}--room: (\d+)px;/g)].map((m) => [m[1], Number(m[2]), Number(m[3])] as const);
+    const room = (width: number) => steps.filter(([side, at]) => (side === "min" ? width >= at : width <= at)).at(-1)?.[2] ?? 71;
+    for (const [width, mean] of [[320, 79.5], [340, 75.2], [360, 73], [390, 69.6], [434, 67.1], [600, 65.8], [768, 74.2], [820, 70.6], [900, 67.8], [1024, 82], [1100, 78.1], [1180, 73.1], [1280, 70.6], [1920, 70.6]]) {
+      expect(Math.abs(room(width) - mean) / mean, `${width} wide`).toBeLessThan(0.045);
+    }
   });
 
   // St. Theophilus of Antioch's row said "Feast" and nothing after it (found by Posts, 2026-12-25).

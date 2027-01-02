@@ -35,7 +35,7 @@ import { paschaCount } from "@/lib/today/greeting";
 const NBSP = "\u00A0";
 
 const FOCUS =
-  "rounded-sm focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-4";
+  "rounded-sm focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-4";
 
 /**
  * The short register, for the masthead. The FULL rule text lives in the
@@ -104,7 +104,7 @@ export function TodayMasthead({ day }: { day: ChurchDay | null }) {
 
           {/* Both spans hold a non-breaking space before the day resolves, so
               the heading is never empty and the masthead never shifts. */}
-          <h1 id="today-dateline" className="title-in mt-2.5 text-title leading-[1.04] text-paper sm:text-heading lg:text-display-sm xl:text-display">
+          <h1 id="today-dateline" className="title-in mt-2.5 text-title leading-[1.04] text-ink sm:text-heading lg:text-display-sm xl:text-display">
             <span className="block">{weekday}</span>
             <span className="block text-paper/60">{civil}</span>
           </h1>
@@ -131,7 +131,7 @@ export function TodayMasthead({ day }: { day: ChurchDay | null }) {
                   FAST_DOT[day.fast.kind],
                 )}
               />
-              <span className="font-heading font-semibold text-lede text-paper transition-colors duration-200 group-hover:text-gold">
+              <span className="font-heading font-semibold text-lede text-ink transition-colors duration-200 group-hover:text-accent">
                 {t(FAST_SHORT_KEY[day.fast.kind])}
               </span>
             </Link>

@@ -95,8 +95,8 @@ export function DesktopInstallCTA({
         className={cn(
           "font-sans text-ui leading-none font-medium whitespace-nowrap inline-flex items-center justify-center rounded-pill transition-[background-color,color,box-shadow,transform,translate,scale] motion-reduce:transition-none duration-200 ease-out cursor-pointer",
           variant === "inverse"
-            ? "bg-paper text-on-paper hover:bg-paper/90"
-            : "bg-old-ink text-paper hover:bg-old-ink/90",
+            ? "bg-accent text-on-paper hover:bg-paper/90"
+            : "bg-old-ink text-ink hover:bg-old-ink/90",
           "px-8 py-4 active:scale-[0.98] sm:col-start-1 sm:row-start-1",
           className,
         )}
@@ -111,7 +111,7 @@ export function DesktopInstallCTA({
           className={cn(
             "font-sans transition-colors",
             downloadBeside
-              ? "inline-flex items-center justify-center whitespace-nowrap rounded-pill bg-night px-8 py-4 text-ui font-medium leading-none text-paper ring-1 ring-inset ring-paper/25 hover:bg-night/85 max-xl:[&:lang(ka)]:px-5 sm:col-start-2 sm:row-start-1"
+              ? "inline-flex items-center justify-center whitespace-nowrap rounded-pill bg-page px-8 py-4 text-ui font-medium leading-none text-ink ring-1 ring-inset ring-paper/25 hover:bg-night/85 max-xl:[&:lang(ka)]:px-5 sm:col-start-2 sm:row-start-1"
               : "justify-self-center text-caption text-paper/55 underline decoration-paper/25 underline-offset-4 hover:text-paper/85 hover:decoration-paper/50 sm:col-start-1 sm:row-start-2",
           )}
         >

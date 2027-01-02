@@ -42,7 +42,7 @@ export default async function CouncilShelfPage({ params }: { params: Params }) {
         back
         backFallback={`/councils/${c.slug}`}
         center={
-          <span className="truncate font-sans text-ui font-semibold leading-tight text-paper">
+          <span className="truncate font-sans text-ui font-semibold leading-tight text-ink">
             <T k="nav.reading" />
           </span>
         }

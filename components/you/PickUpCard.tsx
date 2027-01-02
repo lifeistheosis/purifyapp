@@ -205,7 +205,7 @@ export function PickUpCard({ rows, className }: { rows: readonly PickUpRow[]; cl
             </span>
             {/* A place's name is read whole, on as many lines as it needs: cut to one line, "Morning prayers"
                 read "Morning Pray..." and a work "Homilies on the Gospel..." (checkMock's cut, round 3). */}
-            <span className="mt-[5px] block font-heading text-title-sm font-semibold leading-[1.15] text-paper [overflow-wrap:anywhere]">{first.title}</span>
+            <span className="mt-[5px] block font-heading text-title-sm font-semibold leading-[1.15] text-ink [overflow-wrap:anywhere]">{first.title}</span>
             {first.detail ? <span className="mt-0.5 block font-sans text-caption text-paper/55">{first.detail}</span> : null}
             <span className="mt-[5px] block font-sans text-detail text-paper/60">{first.note}</span>
             {first.far !== null ? (
@@ -229,7 +229,7 @@ export function PickUpCard({ rows, className }: { rows: readonly PickUpRow[]; cl
             {/* As wide as its longest word at the least: with a phone's larger letters the note gives way and wraps, where it
                 kept all its width and broke the name inside a word. The small line asks for no room of its own. */}
             <span className="flex-1">
-              <span className="block break-words font-sans text-body font-semibold leading-[1.3] text-paper">{r.title}</span>
+              <span className="block break-words font-sans text-body font-semibold leading-[1.3] text-ink">{r.title}</span>
               {r.detail ? <span className="mt-0.5 line-clamp-2 font-sans text-ui text-quiet">{r.detail}</span> : null}
             </span>
             <span className="text-end font-sans text-caption tabular-nums text-paper/50">{r.note}</span>
@@ -257,7 +257,7 @@ export function PickUpWide({ rows, className }: { rows: readonly PickUpRow[]; cl
       >
         <Cover subject={first.cover} width={108} height={144} className="rounded-[12px]" />
         <span className="min-w-0 flex-1">
-          <span className="block font-heading text-title font-semibold leading-[1.15] text-paper [overflow-wrap:anywhere]">{first.title}</span>
+          <span className="block font-heading text-title font-semibold leading-[1.15] text-ink [overflow-wrap:anywhere]">{first.title}</span>
           {first.detail ? <span className="mt-1 block font-sans text-detail text-paper/60">{first.detail}</span> : null}
           <span className="mt-1.5 block font-sans text-ui text-paper/65">{first.note}</span>
           {first.far !== null ? (
@@ -281,7 +281,7 @@ export function PickUpWide({ rows, className }: { rows: readonly PickUpRow[]; cl
             >
               <Cover subject={r.cover} width={42} height={56} className="rounded-[8px]" />
               <span className="min-w-0 flex-1">
-                <span className="block font-sans text-body font-semibold leading-[1.3] text-paper [overflow-wrap:anywhere]">{r.title}</span>
+                <span className="block font-sans text-body font-semibold leading-[1.3] text-ink [overflow-wrap:anywhere]">{r.title}</span>
                 {r.detail ? <span className="mt-0.5 block font-sans text-ui leading-[1.35] text-quiet">{r.detail}</span> : null}
                 <span className="mt-0.5 block font-sans text-ui leading-[1.35] tabular-nums text-quiet">{r.note}</span>
               </span>

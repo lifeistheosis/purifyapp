@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 // works in the native local-first export (no server session or data reads).
 export default function CommunityPage() {
   return (
-    <section className="min-h-[calc(100dvh-72px)] bg-night">
+    <section className="min-h-[calc(100dvh-72px)] bg-page">
       <CommunityClient />
     </section>
   );

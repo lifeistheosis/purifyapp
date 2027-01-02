@@ -23,7 +23,7 @@ const KIND: Readonly<Record<ReadingRef["kind"], string>> = {
   ot: "bible.kindOtLong",
 };
 /** What a line under a quiet label is set in: the saint's name, a reading's place. */
-const LINE = `${TRIM} font-sans text-[15px] leading-[1.4] text-paper lg:text-[16px]`;
+const LINE = `${TRIM} font-sans text-[15px] leading-[1.4] text-ink lg:text-[16px]`;
 
 /** The day, quiet under the picture: its date and its fast, its saint, and its readings, each opening its own page. */
 export async function FrontDays({ messages, locale }: { messages: Messages; locale: string }) {

@@ -103,7 +103,7 @@ export function FirstLiturgyGuide() {
   const back = stepBefore(plan, step);
 
   return (
-    <section className="bg-night px-5 pb-16 md:px-8" aria-labelledby="liturgy-step-title">
+    <section className="bg-page px-5 pb-16 md:px-8" aria-labelledby="liturgy-step-title">
       {/* When the guide is today's step of a reader's first week (2.0, off for readers), finishing
           it keeps the day (the owner's yes of 2026-11-23): its own last page, which keeps the
           reader's checklist and day. This draws nothing (components/onboarding/DayFrame.tsx). */}
@@ -270,7 +270,7 @@ function GuideProgress({
       ref={row}
       data-guide-progress
       data-under-bar=""
-      className="group sticky top-12 below-topbar z-20 -mx-5 bg-night px-5 pb-2 pt-3 md:top-[72px] md:-mx-8 md:px-8"
+      className="group sticky top-12 below-topbar z-20 -mx-5 bg-page px-5 pb-2 pt-3 md:top-[72px] md:-mx-8 md:px-8"
     >
       <div aria-hidden className="h-[3px] w-full overflow-hidden rounded-full bg-paper/10">
         <div
@@ -293,7 +293,7 @@ function GuideProgress({
           type="button"
           onClick={onParts}
           aria-haspopup="dialog"
-          className="tap-press -me-2 inline-flex min-h-11 shrink-0 items-center rounded-pill px-3 font-sans text-caption font-semibold text-paper/75 hover:text-paper"
+          className="tap-press -me-2 inline-flex min-h-11 shrink-0 items-center rounded-pill px-3 font-sans text-caption font-semibold text-paper/75 hover:text-ink"
         >
           {t(WORDS.ui.parts.key)}
         </button>
@@ -323,7 +323,7 @@ function GuideFooter({
         <button
           type="button"
           onClick={() => onGo(back)}
-          className="tap-press -ms-2 inline-flex min-h-11 items-center gap-1 rounded-pill px-3 font-sans text-ui font-semibold text-paper/70 hover:text-paper"
+          className="tap-press -ms-2 inline-flex min-h-11 items-center gap-1 rounded-pill px-3 font-sans text-ui font-semibold text-paper/70 hover:text-ink"
         >
           <ChevronLeft size={16} className="rtl:-scale-x-100" />
           {t("common.back")}

@@ -18,7 +18,7 @@ export default function JournalPage() {
   return (
     <>
       <MobileTopBar titleKey="journal.title" back backFallback="/bible" revealTitleOn="journal-title" />
-      <section className="min-h-screen bg-night px-5 pb-16 pt-8 md:px-8 md:pt-14" aria-labelledby="journal-title">
+      <section className="min-h-screen bg-page px-5 pb-16 pt-8 md:px-8 md:pt-14" aria-labelledby="journal-title">
         {/* Wide enough on a computer for the notebooks at the side and the
             page in its column of 720px (1.9, JOURNAL.md); the journal keeps
             to one column of 760px when there are no notebooks. */}

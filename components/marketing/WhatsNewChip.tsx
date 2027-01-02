@@ -61,10 +61,10 @@ export function WhatsNewChip({ version, tagline }: { version: string; tagline: s
       style={{ animationDelay: "120ms" }}
       className="hero-copy-in group inline-flex items-center gap-2 rounded-pill border border-paper/20 bg-paper/[0.06] px-3 py-1.5 mb-7 hover:bg-paper/10 hover:border-paper/35 transition-colors duration-150"
     >
-      <span className="font-sans text-caption sm:text-detail text-paper/85 group-hover:text-paper transition-colors">
+      <span className="font-sans text-caption sm:text-detail text-paper/85 group-hover:text-ink transition-colors">
         {isUnseen && (
           <>
-            <span data-new-mark="" className="font-semibold text-paper">
+            <span data-new-mark="" className="font-semibold text-ink">
               {t("library.new")}
             </span>
             {" · "}
@@ -72,7 +72,7 @@ export function WhatsNewChip({ version, tagline }: { version: string; tagline: s
         )}
         {version} · {tagline}
       </span>
-      <ChevronRight size={14} aria-hidden className="shrink-0 text-paper/55 transition-colors group-hover:text-paper rtl:-scale-x-100" />
+      <ChevronRight size={14} aria-hidden className="shrink-0 text-paper/55 transition-colors group-hover:text-ink rtl:-scale-x-100" />
     </Link>
   );
 }

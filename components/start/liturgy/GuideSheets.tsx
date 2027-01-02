@@ -20,7 +20,7 @@ import { STEP_IDS, pathFor, type LiturgyPlan, type StepId } from "@/lib/start/li
 
 import { stepName, type OpenWhy } from "./names";
 
-const DOOR = "tap-press inline-flex min-h-11 items-center gap-1 font-sans text-ui font-semibold text-paper hover:underline hover:underline-offset-4";
+const DOOR = "tap-press inline-flex min-h-11 items-center gap-1 font-sans text-ui font-semibold text-ink hover:underline hover:underline-offset-4";
 
 /**
  * What a line rests on: why, in the reader's words, then the source's own.
@@ -115,7 +115,7 @@ export function PartsSheet({
                 <span aria-hidden className="w-5 shrink-0 text-end font-sans text-caption font-semibold tabular-nums text-paper/50">
                   {i + 1}
                 </span>
-                <span className={cn("min-w-0 flex-1 font-sans text-ui", here ? "font-semibold text-paper" : "text-paper/80")}>
+                <span className={cn("min-w-0 flex-1 font-sans text-ui", here ? "font-semibold text-ink" : "text-paper/80")}>
                   {stepName(step, t)}
                 </span>
                 {read ? <Check size={16} className="shrink-0 text-paper/50" /> : null}
@@ -139,7 +139,7 @@ export function SourcesSheet({ open, onClose }: { open: boolean; onClose: () => 
       <ul className="divide-y divide-paper/[0.07]">
         {SOURCE_LIST.map((source) => (
           <li key={source.id} className="py-3.5">
-            <p className="font-sans text-ui font-semibold leading-snug text-paper">{t(source.label.key)}</p>
+            <p className="font-sans text-ui font-semibold leading-snug text-ink">{t(source.label.key)}</p>
             <p lang="en" dir="ltr" className="mt-1 font-sans text-caption leading-[1.5] text-paper/55">
               {source.edition}
             </p>

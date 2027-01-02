@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 // too. The route answers 404 to anyone who does not moderate.
 export default function ModeratePage() {
   return (
-    <section className="min-h-[calc(100dvh-72px)] bg-night">
+    <section className="min-h-[calc(100dvh-72px)] bg-page">
       <ModerationClient />
     </section>
   );

@@ -198,7 +198,7 @@ export function ChantPicker({
                         them ("The Prayer Rope Anthem" was cut to an ellipsis there in
                         English and Arabic; Updates 2, walking the gate's third run,
                         2026-11-11). It is there from the first frame, so it moves nothing. */}
-                    <span className="block font-sans text-ui font-semibold leading-snug text-paper text-balance break-words">{title}</span>
+                    <span className="block font-sans text-ui font-semibold leading-snug text-ink text-balance break-words">{title}</span>
                     {/* The version (where there is one alone) and its length, then whether
                         it plays now or why it cannot, whole, wrapping where a phone needs
                         it (the arbiter, 2026-11-11). Its room is kept from the first
@@ -222,7 +222,7 @@ export function ChantPicker({
                   {/* The chosen one carries a check, drawn in as it is picked; the
                       rest carry nothing (1.7.1: the white dot in a white disc
                       read as stock UI). The slot stays, so nothing shifts. */}
-                  <span aria-hidden className="grid size-5 shrink-0 place-items-center text-paper">
+                  <span aria-hidden className="grid size-5 shrink-0 place-items-center text-ink">
                     {isSelected ? <Check size={20} strokeWidth={2.2} className="check-draw" /> : null}
                   </span>
                 </button>
@@ -286,11 +286,11 @@ export function ChantPicker({
         }}
         className="ui-row mt-3"
       >
-        <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] bg-paper/[0.06] text-paper">
+        <span aria-hidden className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] bg-paper/[0.06] text-ink">
           <Sound size={20} />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block font-sans text-body font-semibold leading-[1.3] text-paper">{t("ambience.title")}</span>
+          <span className="block font-sans text-body font-semibold leading-[1.3] text-ink">{t("ambience.title")}</span>
           <span className="mt-0.5 block font-sans text-ui leading-[1.35] text-quiet break-words">
             {t("ambience.peal")} · {t("ambience.bell")} · {t("ambience.rain")}
           </span>
@@ -390,11 +390,11 @@ export function AskCard({ onChoose, onDismiss }: { onChoose: () => void; onDismi
           shown ? "opacity-100" : "translate-y-6 opacity-0",
         )}
       >
-        <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] bg-paper/[0.08] text-paper">
+        <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-[12px] bg-paper/[0.08] text-ink">
           <Note size={19} />
         </span>
         <span className="flex-1">
-          <span className="block font-sans text-ui font-semibold leading-tight text-paper">{t("chant.ask.title")}</span>
+          <span className="block font-sans text-ui font-semibold leading-tight text-ink">{t("chant.ask.title")}</span>
           <span className="mt-0.5 block font-sans text-caption leading-snug text-paper/60">{t("chant.ask.body")}</span>
         </span>
         {/* The two together: where a phone's larger letters leave a word of the question no room, both go down a line. */}

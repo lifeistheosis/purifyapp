@@ -52,7 +52,7 @@ export function HighlightLegend({ book, chapter }: { book: string; chapter: numb
         <button
           type="button"
           onClick={() => setNaming(true)}
-          className="tap-press hit-44 -me-2 inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-pill px-2 font-sans text-caption font-semibold text-paper/70 hover:text-paper active:bg-paper/10"
+          className="tap-press hit-44 -me-2 inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-pill px-2 font-sans text-caption font-semibold text-paper/70 hover:text-ink active:bg-paper/10"
         >
           <Pen size={13} />
           {t("bible.highlightNames.open")}

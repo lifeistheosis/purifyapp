@@ -126,7 +126,7 @@ describe("the land's relief, in greys", () => {
     const paper = luminance([0xd4, 0xd4, 0xd8]);
     expect((paper + 0.05) / (GROUND_LIGHTEST + 0.002 + 0.05)).toBeGreaterThanOrEqual(4.5);
     // The title takes the full paper on it, where four fifths would not read.
-    expect(STAGE).toMatch(/relief \? "text-paper" : "text-paper\/80"/);
+    expect(STAGE).toMatch(/relief \? "text-ink" : "text-paper\/80"/);
     // On the Light palette the board keeps the night's colours for every reader, as the house's set pieces do: the board is a thing on the table.
     expect(STAGE).toMatch(/"dark-island",\s*\)/);
     expect(STAGE).not.toContain('relief && "dark-island"');

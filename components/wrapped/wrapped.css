@@ -37,9 +37,8 @@ html:has(.wrapped) {
  scrollbar-gutter: auto;
 }
 /* Black on Dark and in the light looks, as a saint's story is; the other dark looks keep their own ground. */
-html:not([data-reading-mode], [data-look]) .wrapped.dark-island,
-html[data-reading-mode="parchment"] .wrapped.dark-island {
- --page: #000;
+.wrapped.wrapped.dark-island {
+ --page: var(--stage);
 }
 /* A tap and a finger are the whole screen's, and the phone's own bar reads the page's color behind the stones
    (components/native/statusBar.ts). */

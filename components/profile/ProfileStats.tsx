@@ -64,7 +64,7 @@ export function ProfileStats() {
               {/* The number leads, its mark beside it: the same four facts in about
                   two thirds of the height (2026-11-29). */}
               <span className="min-w-0">
-                <span className="block font-sans text-display-sm font-bold leading-none tabular-nums tracking-[-0.02em] text-paper">
+                <span className="block font-sans text-display-sm font-bold leading-none tabular-nums tracking-[-0.02em] text-ink">
                   {it.value}
                 </span>
                 <span className="mt-2 block font-sans text-detail leading-[1.4] text-paper/65">{it.label}</span>
@@ -86,7 +86,7 @@ export function ProfileStats() {
           <ul className={catechisms > 0 ? "mt-1 flex flex-col gap-0.5" : "mt-4 flex flex-col gap-0.5"}>
             {completed.map((c) => (
               <li key={c.slug} className="font-serif text-detail text-paper/60">
-                <Link href="/catechism/collections" className="inline-flex min-h-11 items-center hover:text-paper transition-colors [transition-duration:var(--duration-fast)] motion-reduce:transition-none pointer-fine:min-h-0">
+                <Link href="/catechism/collections" className="inline-flex min-h-11 items-center hover:text-ink transition-colors [transition-duration:var(--duration-fast)] motion-reduce:transition-none pointer-fine:min-h-0">
                   {t("catechism.collections.completedLine", { name: c.name })}
                 </Link>
               </li>

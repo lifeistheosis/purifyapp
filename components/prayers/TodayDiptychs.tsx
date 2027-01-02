@@ -58,7 +58,7 @@ export function TodayDiptychs({
         </TodayHeading>
         <Link
           href="/prayers/names"
-          className="inline-flex min-h-11 items-center gap-1 rounded-sm font-sans text-caption text-paper/60 transition-colors duration-200 hover:text-paper focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-4"
+          className="inline-flex min-h-11 items-center gap-1 rounded-sm font-sans text-caption text-paper/60 transition-colors duration-200 hover:text-ink focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-4"
         >
           {t("prayers.diptychs.manage")}
           <ChevronRight size={13} className="shrink-0 rtl:-scale-x-100" />
@@ -71,7 +71,7 @@ export function TodayDiptychs({
         {namedays.map((e) => (
           <li
             key={`l-${e.id}`}
-            className="flex items-baseline gap-2 font-sans text-ui text-paper"
+            className="flex items-baseline gap-2 font-sans text-ui text-ink"
           >
             <span dir="auto" className="font-semibold">{e.name}</span>
             <span className="text-caption text-paper/60">
@@ -82,7 +82,7 @@ export function TodayDiptychs({
         {memorials.map(({ entry, day }) => (
           <li
             key={`m-${entry.id}`}
-            className="flex items-baseline gap-2 font-sans text-ui text-paper"
+            className="flex items-baseline gap-2 font-sans text-ui text-ink"
           >
             <span dir="auto" className="font-semibold">{entry.name}</span>
             <span className="text-caption text-paper/60">
@@ -93,7 +93,7 @@ export function TodayDiptychs({
         {anniversaries.map(({ entry, years }) => (
           <li
             key={`d-${entry.id}`}
-            className="flex items-baseline gap-2 font-sans text-ui text-paper"
+            className="flex items-baseline gap-2 font-sans text-ui text-ink"
           >
             <span dir="auto" className="font-semibold">{entry.name}</span>
             {/* The ordinal used to be built inline as "st"/"nd"/"rd"/"th",
@@ -110,7 +110,7 @@ export function TodayDiptychs({
           ? soulSaturday.departed
               .filter((e) => !memorials.some((m) => m.entry.id === e.id) && !anniversaries.some((a) => a.entry.id === e.id))
               .map((e) => (
-                <li key={`s-${e.id}`} dir="auto" className="font-sans text-ui font-semibold text-paper">
+                <li key={`s-${e.id}`} dir="auto" className="font-sans text-ui font-semibold text-ink">
                   {e.name}
                 </li>
               ))
