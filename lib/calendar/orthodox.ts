@@ -478,14 +478,14 @@ function parseFeastString(s: string): { month: number; day: number } | null {
 const PROFILED = profiledSaints as SaintBrief[];
 const PROFILED_BY_SLUG = new Map(PROFILED.map((s) => [s.slug, s]));
 
-// Build once: { "0-27": [john-chrysostom], ... } where key is "month-day".
+// Build once: { "01-27": [john-chrysostom], ... }, keyed by "MM-DD" as the corpus is.
 const FEAST_INDEX: Map<string, SaintBrief[]> = (() => {
  const idx = new Map<string, SaintBrief[]>();
  for (const s of PROFILED) {
  for (const fd of s.feastDays ?? []) {
  const parsed = parseFeastString(fd);
  if (!parsed) continue;
- const key = `${parsed.month}-${parsed.day}`;
+ const key = `${String(parsed.month + 1).padStart(2, "0")}-${String(parsed.day).padStart(2, "0")}`;
  if (!idx.has(key)) idx.set(key, []);
  idx.get(key)!.push(s);
  }
@@ -495,9 +495,7 @@ const FEAST_INDEX: Map<string, SaintBrief[]> = (() => {
 
 /** All saints in our index commemorated on this calendar date, in brief. */
 export function feastsOn(date: Date): SaintBrief[] {
- const d = startOfDayUtc(date);
- const key = `${d.getUTCMonth()}-${d.getUTCDate()}`;
- return FEAST_INDEX.get(key) ?? [];
+ return corpusDays(startOfDayUtc(date)).flatMap((key) => FEAST_INDEX.get(key) ?? []);
 }
 
 // ----- Daily commemorations (the full corpus, ~366 days) -----
@@ -547,6 +545,19 @@ export function formatReposeNote(note: string | undefined): string | undefined {
   .replace(/(^|\s|\()\+\s?(?=\p{L})/gu, "$1† ");
 }
 
+/**
+ * The days of the corpus that a day reads. February 29 is St. John Cassian's
+ * alone, and in a year without one the Churches keep him on the 28th, with the
+ * saints of that day (the OCA's calendar, February 28, 2027). Until 2027-01-02
+ * his line said so and nothing did it: three years in four nobody met him.
+ */
+function corpusDays(fixed: Date): string[] {
+ const key = mmdd(fixed);
+ if (key !== "02-28") return [key];
+ const leap = new Date(Date.UTC(fixed.getUTCFullYear(), 1, 29)).getUTCMonth() === 1;
+ return leap ? [key] : [key, "02-29"];
+}
+
 const DAVID_JOSEPH_JAMES = "Righteous David the King, Joseph the Betrothed, and James the Brother of the Lord";
 
 /**
@@ -586,7 +597,7 @@ function keptWithTheNativity(civil: Date, fixed: Date): Commemoration | null {
 export function commemorationsOn(date: Date, style: CalStyle): Commemoration[] {
  const civil = startOfDayUtc(date);
  const fixed = shiftForStyle(civil, style);
- const entries: Commemoration[] = (DAILY[mmdd(fixed)] ?? []).map((c) => {
+ const entries: Commemoration[] = corpusDays(fixed).flatMap((key) => DAILY[key] ?? []).map((c) => {
  const saint = c.slug ? PROFILED_BY_SLUG.get(c.slug) : undefined;
  return { ...c, note: formatReposeNote(c.note), saint };
  });

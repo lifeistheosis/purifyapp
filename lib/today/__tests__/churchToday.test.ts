@@ -7,12 +7,13 @@ import { describe, expect, it, vi } from "vitest";
 // the saint with his words whole beside his face, the fast, and the readings
 // as one card, the saints' readings folded into one line under the day's and
 // Read all and Listen at its foot; the Desert Fathers' saying as a band of the
-// same kind. Drawn on the sheet's four real days of the app's own calendar:
+// same kind. Drawn on the sheet's real days of the app's own calendar:
 // Friday 13 November 2026, St John Chrysostom; Saturday 31 October, three
-// readings for the saints and Abba Isaac's saying; Wednesday 28 October, St
-// Antony's saying; Thursday 29 October, Abba Moses' (Monday 2 November was
-// his day until November's saints had their pages, 1.9: the saying stands
-// only on a day whose saint has none). And Sunday 25 October, no
+// readings for the saints; Wednesday 7 October, Abba Isaac's saying;
+// Wednesday 28 October, St Antony's; Thursday 29 October, Abba Moses'. The
+// saying stands only on a day whose saint has no page: Abba Moses had Monday
+// 2 November until November's saints had theirs (1.9), and Abba Isaac 31
+// October until its line named St Stachys (2.1). And Sunday 25 October, no
 // fast, and Saturday 21 November, a great feast. Only the reader's day, the
 // Nativity path's line and the reader's fasting setting are set here.
 
@@ -78,6 +79,7 @@ function draw(
 const day = (iso: string) => new Date(`${iso}T12:00:00Z`);
 const NOV_13 = day("2026-11-13");
 const OCT_31 = day("2026-10-31");
+const OCT_7 = day("2026-10-07");
 const OCT_28 = day("2026-10-28");
 const OCT_29 = day("2026-10-29");
 const OCT_25 = day("2026-10-25");
@@ -282,7 +284,7 @@ describe("the Desert Fathers' saying, as a band of its own", () => {
   it("stands Abba Moses and Abba Isaac beside their words with the owner's picks of sheet r3-22, the icons the app carries", () => {
     for (const [d, who, file] of [
       [OCT_29, "Abba Moses", "moses-the-black.v2.jpg"],
-      [OCT_31, "Abba Isaac", "fathers-of-sinai.jpg"],
+      [OCT_7, "Abba Isaac", "fathers-of-sinai.jpg"],
     ] as const) {
       const band = element(draw(d), "data-today-saying", "article");
       // Both face us, so each stands at the band's end.
@@ -297,7 +299,7 @@ describe("the Desert Fathers' saying, as a band of its own", () => {
 
   it("gives a speaker with no face the app may show the cross where he would stand, never a stand-in", () => {
     // Abba Isaac's saying as it would stand were there no picture for the Fathers.
-    const isaac = sayingForDay(OCT_31)!;
+    const isaac = sayingForDay(OCT_7)!;
     expect(isaac.attribution).toBe("Abba Isaac");
     const band = provide(
       createElement(SpeakerBand, {
