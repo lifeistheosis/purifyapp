@@ -50,7 +50,7 @@
 | For someone | The words on it | Where it leads | Why |
 |---|---|---|---|
 | Orthodox | Read his sayings | `/saints/macarius-the-great/sayings-of-abba-macarius` | Seventeen of them, with the camel and the priest whole |
-| learning | Pray his prayer on waking | `/prayers/upon-waking#first-words` | “O Lord, cleanse me”: the Church’s morning prayers have it under his name ([St. Tikhon’s prayer book on the OCA’s site](https://www.oca.org/PDF/Music/Daily/morning-evening-prayers.pdf), "by Saint Macarius the Great"). The address opens the page at this prayer, since the page does not name him yet |
+| learning | Pray his prayer on waking | `/prayers/upon-waking#first-words` | “O Lord, cleanse me”: the Church’s morning prayers have it under his name ([St. Tikhon’s prayer book on the OCA’s site](https://www.oca.org/files/PDF/Music/Daily/morning-evening-prayers.pdf), "by Saint Macarius the Great"). The address opens the page at this prayer, since the page does not name him yet |
 | new | Jesus on loving your enemies | `/bible/matthew/5#v44` | He took in the man who had beaten his disciple (44), and had greeted one who was not of his own (47) |
 
 ## Where each fact stands

@@ -1,0 +1,3 @@
+.look-tile { container-type: inline-size; }
+.look-name { font-size: calc(clamp(13px / var(--letters, 1), (100cqw - 22px) / (var(--longest, 1) + 0.2) / var(--letters, 1), 13px) * K); }
+.look:has(.look-check) .look-name, .look[aria-pressed="true"] .look-name { font-size: calc(clamp(13px / var(--letters, 1), (100cqw - 43px) / (var(--longest, 1) + 0.2) / var(--letters, 1), 13px) * K); }

@@ -45,7 +45,17 @@ Rules that hold for every one:
 - Icons: only those with cleared rights (`rightsCleared` in the data). The
   rest fall back to the text version.
 - A card too small for everything drops its least line first. No word is cut
-  and none ends in dots.
+  and none ends in dots. A number is made smaller until it stands
+  (`WidgetPen.figure`), and never has dots either.
+- An icon's frame is never narrower than four to five, whatever the card's
+  shape: where a card is tall and narrow the frame stands lower, and the words
+  have what is left. A picture wider than it is tall keeps its whole width.
+- Larger letters on the phone make nothing on a card smaller, and leave out
+  nothing. Before a face is drawn it is tried at the reader's letter size and
+  at smaller ones, and wears the largest at which every word is there and none
+  is smaller than at ordinary letters (`WidgetPen.roomFor`).
+- In the week's list a long name takes the room that shorter ones leave, so a
+  feast is never the line without a name.
 
 ## 1. What the build bakes: `widget-day-table.json`, version 3
 
@@ -173,13 +183,19 @@ filled in, so a widget never formats a sentence:
   `eveningMinutes`, `prayedToday`, `afterMorning` ("Midday prayers at 11
   am"), `afterMidday` ("Evening prayers at 5 pm"), `afterEvening` ("Morning
   prayers tomorrow"), `dayStreak`, `keepIt` ("Pray or read today to keep
-  it."), `keptToday`, `coming`, `days`, `day` (after the number one only), `today0` (what a countdown says on the
+  it."), `keptToday`, `coming`, `days`, `day` (after the number one only), `forms`,
+  `daysForms` and `nameDayForms` (below), `today0` (what a countdown says on the
   day itself), `nextUpdate`, `soon`, `mySaint`, `nameDayToday`,
   `nameDayIn` (with `{n}` for the number of days; with `monthDays` the only
   places a widget fills), `chooseSaint`, `openToRefresh`, `openForStreak`,
   `rememberTitle` (1.9, the card's name, "Remember the verse"),
   `begin` (the button on Pray now), `rememberNone` (1.9, "Save a verse to remember it here.", for a reader
   with no verse saved).
+- A word that follows its number: `forms` holds one digit for each number of
+  days from 0 to 366, the place of its form in `daysForms` ("день|дня|дней")
+  and in `nameDayForms`, each joined with `|`. A widget looks the form up and
+  knows no rule of its own. Past 366, or with a build that does not hand them
+  over, it says `days`, `day` and `nameDayIn`.
 - Dates: `weekdaysNarrow` ("W"), `weekdaysShort`, `weekdaysLong`, `monthsLong`,
   `monthsShort` and `monthDays` (a day of each month as the language writes it,
   "January {d}", "{d} января"; the widget fills `{d}`), each one string joined

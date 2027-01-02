@@ -290,6 +290,62 @@ export const LIFE_SOURCE_BOOKS = {
     publicDomain: false,
     at: "https://www.oca.org/saints/all-lives/2027/01/20",
   },
+  oca0121: {
+    name: "The Orthodox Church in America, Lives of the Saints, January 21",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/01/21",
+  },
+  oca0123: {
+    name: "The Orthodox Church in America, Lives of the Saints, January 23",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/01/23",
+  },
+  // Columns 67 to 110, by its chapters: 2 to 6 his youth, the palace and the monastery; 18 the ship.
+  maximuslife: {
+    name: "The Life of St. Maximus the Confessor, by a writer who is not named (Migne, Patrologia Graeca 90, columns 67 to 110), in Greek",
+    publicDomain: true,
+    at: "https://archive.org/details/bim_early-english-books-1641-1700_patrologiae-cursus-completus-_1860_90",
+  },
+  // His two hearings, columns 109 to 130: 1 the false charge, 6 the evening question, 8 the peace, 13 his age.
+  maximustrial: {
+    name: "The record of the trial of St. Maximus (Migne, Patrologia Graeca 90, columns 109 to 130), in Greek",
+    publicDomain: true,
+    at: "https://archive.org/details/bim_early-english-books-1641-1700_patrologiae-cursus-completus-_1860_90",
+  },
+  // Columns 135 to 172: 2 and 16 to 18 the bishop, 25 to 29 the offer, 33 the sentence.
+  maximusexile: {
+    name: "The record of the talks of St. Maximus in exile, with the sentence of 662 (Migne, Patrologia Graeca 90, columns 135 to 172), in Greek",
+    publicDomain: true,
+    at: "https://archive.org/details/bim_early-english-books-1641-1700_patrologiae-cursus-completus-_1860_90",
+  },
+  // Columns 171 to 178: 2 the bed of twigs, 4 the day foretold, 5 the lights.
+  anastasiusletter: {
+    name: "Anastasius, who was exiled with St. Maximus, Letter to Theodosius of Gangra (Migne, Patrologia Graeca 90, columns 171 to 178), in Latin",
+    publicDomain: true,
+    at: "https://archive.org/details/bim_early-english-books-1641-1700_patrologiae-cursus-completus-_1860_90",
+  },
+  // Column 287 who was present, 325 Adam’s will.
+  maximuspyrrhus: {
+    name: "St. Maximus the Confessor, The Dispute with Pyrrhus (Migne, Patrologia Graeca 91, columns 287 to 354), in Greek",
+    publicDomain: true,
+    at: "https://archive.org/details/bim_early-english-books-1641-1700_1860_91",
+  },
+  // The prayer before the Cross, column 65.
+  maximuscup: {
+    name: "St. Maximus the Confessor, On the words “Father, if it be possible, let the cup pass from me” (Migne, Patrologia Graeca 91, columns 65 to 70), in Greek",
+    publicDomain: true,
+    at: "https://archive.org/details/bim_early-english-books-1641-1700_1860_91",
+  },
+  matthew26: {
+    name: "The Gospel of St. Matthew (26:39), King James Version",
+    publicDomain: true,
+    at: "https://purifyapp.net/bible/matthew/26",
+  },
+  definition681: {
+    name: "The Definition of the Sixth Ecumenical Council, translated by Henry R. Percival (1900)",
+    publicDomain: true,
+    at: "https://purifyapp.net/councils/third-constantinople/the-definition-of-faith",
+  },
 } as const satisfies Record<string, LifeSourceBook>;
 
 export type LifeSourceKey = keyof typeof LIFE_SOURCE_BOOKS;
@@ -422,6 +478,14 @@ export const LIFE_SOURCES: Readonly<Record<string, readonly (readonly LifeSource
     ["paradise", "oca0119"],
     ["socrates", "oca0119"],
     ["oca0119", "migne65", "palladius17"],
+  ],
+  "maximus-the-confessor": [
+    ["oca0121", "maximuslife"],
+    ["oca0121", "maximustrial", "maximuspyrrhus", "maximuscup", "matthew26"],
+    ["oca0121", "maximuslife", "maximustrial"],
+    ["maximusexile", "maximustrial", "oca0121"],
+    ["oca0121", "maximusexile", "anastasiusletter"],
+    ["oca0123", "definition681", "oca0121"],
   ],
 };
 

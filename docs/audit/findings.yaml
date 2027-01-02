@@ -2909,7 +2909,17 @@ findings:
       comes beside it, in either order, writes no day (lastDayOf). Proved in
       the unit tests and in the free week's rehearsal, which fail on the live
       code. Not live: it changes who has access, so it waits for his word.
-    evidence: app/api/billing/revenuecat/route.ts; lib/billing/webhookGrant.ts (lastDayOf); lib/billing/__tests__/revenuecatRoute.test.ts ("keeps what they pay for through the store's days of grace"); docs/plans/v2.1/free-week/rehearsal.test.ts (troubleInTheWeek, troubleAtTheEnd, troubleAllAlong)
+      The same day, a hole in that mend, found by the website's checker and
+      closed in a second commit. A card that is never mended ends with a word
+      (EXPIRATION) that names the month that was paid, days back. Written over
+      the last day of the grace it was too old for the letter about an end,
+      which never went, and "a month on" came early. Now an end after a failed
+      charge never moves behind what was given, nor past the moment it is told,
+      and renewal turned off or on in those days writes no day (dayOn). The
+      letter goes once, the morning after. A refund, and a plan whose charges
+      went through, are as before. Not looked at: a change of plan
+      (PRODUCT_CHANGE) inside those days, which is as it was.
+    evidence: app/api/billing/revenuecat/route.ts; lib/billing/webhookGrant.ts (lastDayOf, dayOn); lib/billing/__tests__/revenuecatRoute.test.ts ("keeps what they pay for through the store's days of grace"); lib/billing/__tests__/givenPro.test.ts ("a card that fails and is never mended"); docs/plans/v2.1/free-week/rehearsal.test.ts (troubleInTheWeek, troubleAtTheEnd, troubleAllAlong, neverMended, proNeverMended)
     action: with the next push of the website, at his word. F-53's waiting patch (docs/plans/v2.1/desktop/gift-days/days-are-safe.patch) touches the same route and no longer applies to the branch by itself (lib/ops/maintenance.ts), so it is laid over this one by hand
     safe_to_automate: false
     review: owner

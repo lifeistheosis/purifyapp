@@ -1,0 +1,122 @@
+diff --git a/components/prayers/PrayerRope.tsx b/components/prayers/PrayerRope.tsx
+index 8548fcf0a..8a1c65d6c 100644
+--- a/components/prayers/PrayerRope.tsx
++++ b/components/prayers/PrayerRope.tsx
+@@ -69,6 +69,7 @@ import {
+   type RopeLook,
+ } from "@/lib/prayers/rope";
+ import { glide, handOver, pace } from "@/lib/prayers/ropeGlide";
++import { letGo, ropePicture, type RopePicture } from "@/lib/prayers/ropePicture";
+ import { haptic, useReducedMotion } from "@/lib/ui/motion";
+ 
+ import { RopeEndLamp } from "./RopeEndLamp";
+@@ -396,7 +397,7 @@ function RopeView({ place, handY, reduced, skin, computer }: { place: number | n
+   const box = useRef<HTMLDivElement>(null);
+   const dark = useRef<HTMLCanvasElement>(null);
+   const lit = useRef<HTMLCanvasElement>(null);
+-  const art = useRef<{ dark: HTMLImageElement; lit: HTMLImageElement } | null>(null);
++  const art = useRef<{ dark: RopePicture; lit: RopePicture } | null>(null);
+   const at = useRef(place ?? 0);
+   const speed = useRef(0);
+   const keeps = useRef(pace());
+@@ -450,18 +451,18 @@ function RopeView({ place, handY, reduced, skin, computer }: { place: number | n
+     }
+   }, [skin, computer]);
+ 
+-  // The skin's two pictures, decoded before the first drawing, so the rope arrives whole.
++  // The skin's two pictures, read before the first drawing, so the rope arrives whole, and let go when the view leaves.
+   useEffect(() => {
+     let live = true;
+-    const load = (src: string) => {
+-      const picture = new Image();
+-      picture.src = src;
+-      return picture.decode().then(() => picture);
+-    };
++    let held: RopePicture[] = [];
+     // A computer takes its own, larger pictures, so the rope drawn half as large again stays sharp.
+-    void Promise.all([load(ropeArcArt(skin, "dark", computer)), load(ropeArcArt(skin, "lit", computer))]).then(
++    void Promise.all([ropePicture(ropeArcArt(skin, "dark", computer)), ropePicture(ropeArcArt(skin, "lit", computer))]).then(
+       ([d, l]) => {
+-        if (!live) return;
++        held = [d, l];
++        if (!live) {
++          held.forEach(letGo);
++          return;
++        }
+         art.current = { dark: d, lit: l };
+         draw();
+       },
+@@ -469,6 +470,8 @@ function RopeView({ place, handY, reduced, skin, computer }: { place: number | n
+     );
+     return () => {
+       live = false;
++      art.current = null;
++      held.forEach(letGo);
+     };
+   }, [skin, computer, draw]);
+ 
+@@ -551,7 +554,7 @@ function RopeView({ place, handY, reduced, skin, computer }: { place: number | n
+  */
+ type ArcPlace = { apexX: number; hy: number; zoom: number; scale: number; maxF: number; width: number; behind: boolean };
+ 
+-function drawArcPiece(g: CanvasRenderingContext2D, picture: HTMLImageElement, pass: RopeArcPass, piece: string, k: number, place: ArcPlace) {
++function drawArcPiece(g: CanvasRenderingContext2D, picture: RopePicture, pass: RopeArcPass, piece: string, k: number, place: ArcPlace) {
+   const list = pass.sprites[piece];
+   if (!list || k < pass.from - 1 || k > pass.to + 1) return;
+   const { x, y, f } = ropeArcAt(k, place.apexX, place.hy, place.zoom);
+diff --git a/components/prayers/RopeUpClose.tsx b/components/prayers/RopeUpClose.tsx
+index a39b0662c..7974217b1 100644
+--- a/components/prayers/RopeUpClose.tsx
++++ b/components/prayers/RopeUpClose.tsx
+@@ -21,23 +21,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
+ import { cn } from "@/lib/cn";
+ import { UP_CLOSE_FRAMES, UP_CLOSE_FRAMINGS, upCloseFrame, upCloseFraming, type UpCloseFraming } from "@/lib/prayers/rope";
+ import { glide, handOver, pace, upCloseStrips } from "@/lib/prayers/ropeGlide";
++import { letGo, ropePicture, type RopePicture } from "@/lib/prayers/ropePicture";
+ 
+ import { RopeEndLamp } from "./RopeEndLamp";
+ 
+-type Picture = ImageBitmap | HTMLImageElement;
+-
+-async function load(src: string): Promise<Picture> {
+-  if (typeof createImageBitmap === "function") {
+-    const res = await fetch(src);
+-    if (!res.ok) throw new Error(`${src}: ${res.status}`);
+-    return createImageBitmap(await res.blob());
+-  }
+-  const img = new Image();
+-  img.src = src;
+-  await img.decode();
+-  return img;
+-}
+-
+ /**
+  * `travel` counts the knots the rope has moved on (one a tap); `ended` is the rope's end, where the rope fades with its
+  * last knot in the light and Purify's cross is lit where it was held.
+@@ -100,11 +87,14 @@ export function RopeUpClose({ travel, ended, reduced, skin }: { travel: number;
+   // The loop's pictures, decoded once for this skin and framing, and let go when the view leaves.
+   useEffect(() => {
+     let live = true;
+-    let held: Picture[] = [];
+-    Promise.all(Array.from({ length: UP_CLOSE_FRAMES }, (_, i) => load(upCloseFrame(skin, framing, i))))
++    let held: RopePicture[] = [];
++    Promise.all(Array.from({ length: UP_CLOSE_FRAMES }, (_, i) => ropePicture(upCloseFrame(skin, framing, i))))
+       .then((all) => {
+         held = all;
+-        if (!live) return;
++        if (!live) {
++          held.forEach(letGo);
++          return;
++        }
+         pictures.current = all;
+         setReady(true);
+         draw();
+@@ -116,7 +106,7 @@ export function RopeUpClose({ travel, ended, reduced, skin }: { travel: number;
+       live = false;
+       pictures.current = null;
+       setReady(false);
+-      for (const p of held) if ("close" in p) p.close();
++      held.forEach(letGo);
+     };
+   }, [skin, framing, draw]);
+ 

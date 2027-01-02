@@ -176,6 +176,7 @@ function WidgetSync() {
           ...words,
           streak: view.ready ? view.current : null,
           nameDayIn: facts?.daysToNameDay ?? null,
+          calendarStyle: style,
           rule,
         });
         await pushWidgetState(

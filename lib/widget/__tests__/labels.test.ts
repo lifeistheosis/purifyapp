@@ -75,6 +75,8 @@ describe("the labels in the contract", () => {
     for (const [key, word] of Object.entries(labels)) {
       if (key === "nameDayIn") {
         expect(word.match(/\{[^}]*\}/g), `${code} ${key}`).toEqual(["{n}"]);
+      } else if (key === "nameDayForms") {
+        for (const form of word.split("|")) expect(form.match(/\{[^}]*\}/g), `${code} ${key}`).toEqual(["{n}"]);
       } else if (key === "monthDays") {
         expect(word.split("|").map((month) => month.match(/\{[^}]*\}/g)), `${code} ${key}`).toEqual(Array(12).fill(["{d}"]));
       } else {
@@ -200,7 +202,52 @@ describe("the name day", () => {
   });
 });
 
+// The builds' checker, on 126: under a countdown stood "4 дней".
+describe("a word that follows its number", () => {
+  /** What a widget says after `n`, as both phones look it up (WidgetPieces.java, form; WidgetStore.swift, form). */
+  const said = (code: LocaleCode, n: number, key: "daysForms" | "nameDayForms" = "daysForms") => {
+    const labels = labelsIn(code);
+    return labels[key].split("|")[Number(labels.forms[n])];
+  };
+
+  it("has the number's own form, in the languages that have more than two", () => {
+    expect([1, 2, 4, 5, 11, 21, 22, 40, 101, 104].map((n) => said("ru", n))).toEqual(
+      ["день", "дня", "дня", "дней", "дней", "день", "дня", "дней", "день", "дня"]);
+    expect([1, 3, 5, 21, 22].map((n) => said("uk", n))).toEqual(["день", "дні", "днів", "день", "дні"]);
+    expect([1, 2, 21, 25].map((n) => said("sr", n))).toEqual(["дан", "дана", "дан", "дана"]);
+    expect([1, 2, 19, 20, 101].map((n) => said("ro", n))).toEqual(["zi", "zile", "zile", "de zile", "zile"]);
+    expect([3, 10, 11, 99, 100].map((n) => said("ar", n))).toEqual(["أيام", "أيام", "يومًا", "يومًا", "يوم"]);
+    // The Arabic for one day and for two says the number itself: beside a number stands the plain word.
+    expect([1, 2].map((n) => said("ar", n))).toEqual(["يوم", "يوم"]);
+    expect(said("ru", 3, "nameDayForms")).toBe("Именины через {n} дня");
+    expect(said("ru", 57, "nameDayForms")).toBe("Именины через {n} дней");
+  });
+
+  it.each(CODES)("is the app's own word for every number of days to a year, in %s", (code) => {
+    const labels = labelsIn(code);
+    const { tn } = speaking(code);
+    expect(labels.forms).toMatch(/^[0-5]{367}$/);
+    for (let n = 1; n <= 366; n++) {
+      const word = tn("streak.days", n);
+      if (word.includes(String(n))) expect(`${n} ${said(code, n)}`, `${code} ${n}`).toBe(word);
+      else expect(said(code, n), `${code} ${n}`).toBe(labels.day);
+      expect(said(code, n, "nameDayForms"), `${code} ${n}`).toBe(tn("widget.nameDayIn", n));
+    }
+  });
+});
+
 describe("the dates", () => {
+  // The builds' checker, on 126: the Prayer corner said "Theophany, January 6" on January 19, beside a widget that said January 19.
+  it("tell a feast on the calendar the reader keeps", () => {
+    expect(labelsIn("en")["season.theophany.line"]).toBe("January 6");
+    expect(labelsIn("en")["season.dormition.line"]).toBe("August 15");
+    expect(labelsIn("en", { calendarStyle: "old" })["season.theophany.line"]).toBe("January 19");
+    expect(labelsIn("ru", { calendarStyle: "old" })["season.theophany.line"]).toBe("19 января");
+    expect(labelsIn("en", { calendarStyle: "old" })["season.dormition.line"]).toBe("August 28");
+    // And the app tells them which one that is.
+    expect(readFileSync("components/native/WidgetBridgeSync.tsx", "utf8")).toMatch(/widgetLabels\(\{[^}]*calendarStyle: style,/);
+  });
+
   it("are the device's names, Sunday and January first", () => {
     const labels = labelsIn("en");
     expect(labels.weekdaysShort).toBe("Sun|Mon|Tue|Wed|Thu|Fri|Sat");

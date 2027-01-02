@@ -145,6 +145,10 @@ public class MosaicWidgetProvider extends PurifyWidgetProvider {
             float tall = foot - pad;
             // Smaller than this an icon is a stamp: the words have the card.
             if (tall < 32) return;
+            if (WidgetFaces.slim(pen)) {
+                WidgetArt.icon(pen, icon, pen.box(pad, pad, Math.min(room, tall * WidgetArt.SHAPE), tall), 0.42f);
+                return;
+            }
             float across = Math.min(tall * 0.82f, room * 0.7f);
             WidgetArt.icon(pen, icon, pen.box(pen.w - pad - across, pad, across, tall), 0.42f);
             float mark = Math.min(tall * 0.46f, large ? 64 : 34);

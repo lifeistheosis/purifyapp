@@ -53,12 +53,28 @@ final class WidgetPieces {
     }
 
     /**
-     * The word after a count: the app's "day" for exactly one and "days" for
-     * any other number (docs/WIDGETS.md). Labels handed over before the app
-     * carried "day" keep their own "days" for one as well, rather than an
-     * English word among the reader's own, as the iPhone widgets do.
+     * The form of a word that this number takes, "4 дня" and "5 дней": one of
+     * the "|"-joined forms the app hands over, by the digit it gives each
+     * number of days (docs/WIDGETS.md, `forms`), or "" when it gave none.
+     */
+    static String form(Context context, String key, int count) {
+        String each = WidgetData.label(context, "forms", "");
+        if (count < 0 || count >= each.length()) return "";
+        String[] forms = WidgetData.label(context, key, "").split("\\|");
+        int at = each.charAt(count) - '0';
+        return at >= 0 && at < forms.length ? forms[at] : "";
+    }
+
+    /**
+     * The word after a count, in the form the number takes. Labels handed over
+     * before the app carried the forms have "day" for exactly one and "days"
+     * for any other number, and those before "day" keep their own "days" for
+     * one as well, rather than an English word among the reader's own, as the
+     * iPhone widgets do.
      */
     static String daysWord(Context context, int count) {
+        String form = form(context, "daysForms", count);
+        if (!form.isEmpty()) return form;
         String days = WidgetData.label(context, "days", "days");
         if (count != 1) return days;
         return WidgetData.label(context, "day", "days".equals(days) ? "day" : days);
