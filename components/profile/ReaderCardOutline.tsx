@@ -1,17 +1,34 @@
+import { ProfileBand } from "@/components/community/profile/ProfileHead";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { cn } from "@/lib/cn";
+import type { Cosmetics } from "@/lib/profile/cosmetics";
+
+/** The cloth of a reader who has chosen none: what stands there until theirs is known. */
+const NONE: Cosmetics = { bannerColor: null, bannerUrl: null, themePrimary: null, themeAccent: null, decoration: null, effect: null };
 
 /**
  * The reader's card and the tray under it, while nothing is known of them on this device yet: their first visit from
  * it (lib/profile/myCard.ts, useMyCardAwaited). Each stands in for one piece at that piece's own height, so what is
  * under it does not move when it comes: the card's as a reader with a status and badges has it, the tray's always.
  */
-export function CardOutline() {
+export function CardOutline({ whole = false }: { whole?: boolean }) {
   return (
-    <div aria-hidden data-profile-outline="card" className="ui-card flex h-[337px] flex-col items-center pt-8">
-      <Skeleton weight="mid" rounded="rounded-full" className="size-[88px]" />
-      <Skeleton weight="strong" className="mt-6 h-6 w-36" />
-      <Skeleton weight="faint" className="mt-3 h-3.5 w-24" />
-      <Skeleton weight="faint" className="mt-3.5 h-3.5 w-52" />
+    <div aria-hidden data-profile-outline="card" data-lies={whole ? undefined : ""} className={cn("pf-ground overflow-hidden", whole ? "pf-whole" : "rounded-[22px]")}>
+      <div className="pf-head" data-size={whole ? "full" : "card"}>
+        <ProfileBand cosmetics={NONE} still />
+        <div className="pf-row">
+          <span className="pf-disc">
+            <Skeleton weight="mid" rounded="rounded-full" className="size-full" />
+          </span>
+        </div>
+        <div className="pf-words">
+          <Skeleton weight="strong" className="h-8 w-40" />
+          <Skeleton weight="faint" className="mt-2 h-4 w-28" />
+          <Skeleton weight="faint" className="mt-4 h-4 w-60 max-w-full" />
+        </div>
+      </div>
+      <div className="mt-4 h-10" />
+      <div className={whole ? "h-2" : "h-5"} />
     </div>
   );
 }

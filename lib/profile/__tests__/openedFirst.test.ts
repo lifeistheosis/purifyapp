@@ -12,7 +12,8 @@ import { HOUSE_EASE, HOUSE_MS, ROW_OPENS, followShown, followingNow, openRow, st
 
 const read = (f: string) => fs.readFileSync(path.join(process.cwd(), f), "utf8");
 const viewer = read("components/community/profile/ProfileViewer.tsx");
-const card = read("components/community/profile/ProfileCard.tsx");
+const head = read("components/community/profile/ProfileHead.tsx");
+const css = read("components/community/profile/profile.css");
 const feed = read("components/community/CommunityClient.tsx");
 const walk = read("scripts/profile-open-walk.mjs");
 
@@ -63,10 +64,10 @@ describe("a status line the feed did not know opens instead of pushing", () => {
     expect(animate).not.toHaveBeenCalled();
   });
 
-  it("the face wraps a late status in the opening row; the viewer says when it is late", () => {
-    expect(card).toMatch(/<ArrivingRow arrives=\{statusArrives \|\| statusHeld\} held=\{statusHeld\}>/);
-    expect(card).toMatch(/<div ref=\{openRowOnMount\} data-opening-row data-profile-status className=\{cn\("grid[^"]*"[^}]*\)\}>\s*<div className="min-h-0 overflow-hidden/);
-    expect(card).toMatch(/const openRowOnMount = \(el: HTMLDivElement \| null\) => \{\s*openRow\(el\);\s*\};/);
+  it("the head wraps a late status in the opening row; the viewer says when it is late", () => {
+    expect(head).toContain("<Opens when={statusArrives && !statusHeld}>");
+    expect(head).toMatch(/<div ref=\{openRowOnMount\} data-opening-row className="grid"[^>]*>\s*<div className="min-h-0 overflow-hidden/);
+    expect(head).toMatch(/const openRowOnMount = \(el: HTMLDivElement \| null\) => \{\s*openRow\(el\);\s*\};/);
     expect(viewer).toMatch(/statusArrives=\{statusLate\}/);
     expect(viewer).toMatch(/setStatusLate\(way === "late"\)/);
   });
@@ -100,26 +101,24 @@ describe("a status the feed's server did not say keeps its place", () => {
     expect(viewer).toMatch(/statusHeld=\{statusHeld\}/);
   });
 
-  it("the face keeps one line's place, empty or with the line opening inside it", () => {
-    expect(card).toMatch(/\{profile\.status \|\| statusHeld \? \(\s*<ArrivingRow arrives=\{statusArrives \|\| statusHeld\} held=\{statusHeld\}>/);
-    expect(card).toMatch(/if \(held && !children\) return <div data-profile-status aria-hidden className="min-h-\[30px\] w-full" \/>;/);
-    expect(card).toMatch(/data-opening-row data-profile-status className=\{cn\("grid w-full justify-items-center", held && "min-h-\[30px\]"\)\}/);
-    // The place is one status line and the space above it: 9px, then a line of 15 at 1.4.
-    const named = card.match(/compact \? "text-detail" : "text-(ui)",\s*statusArrives \|\| statusHeld/)?.[1];
-    const size = Number(read("app/globals.css").match(new RegExp(`--text-${named}: (\\d+)px;`))?.[1]);
-    const leading = Number(card.match(/px-3\.5 font-sans leading-\[([\d.]+)\]/)?.[1]);
-    const above = Number(card.match(/overflow-hidden pt-\[(\d+)px\]/)?.[1]);
-    expect(above + size * leading).toBeGreaterThan(29.5);
-    expect(above + size * leading).toBeLessThanOrEqual(30);
+  it("the head keeps one line's place, empty or with the line fading in inside it", () => {
+    expect(head).toContain('className={cn("pf-status ui-text", statusHeld && "pf-fade pf-status-place")}');
+    expect(head).toMatch(/\) : statusHeld \? \(\s*<div data-profile-status="" aria-hidden className="pf-status-place" \/>/);
+    // The place is one status line and the space above it: 8px, then a line of 17 at the text's own leading.
+    const held = Number(/\.pf-status-place \{\s*min-height: (\d+)px;/.exec(css)?.[1]);
+    const above = Number(/\.pf-status \{[^}]*padding-top: (\d+)px;/.exec(css)?.[1]);
+    const text = /\.ui-text \{([^}]*)\}/.exec(read("app/pieces.css"))?.[1] ?? "";
+    const line = Number(/font-size: (?:var\(--text-[\w-]+\)|(\d+)px)/.exec(text)?.[1] ?? 17) * Number(/line-height: ([\d.]+)/.exec(text)?.[1]);
+    expect(held - (above + line)).toBeGreaterThanOrEqual(-1);
+    expect(held - (above + line)).toBeLessThanOrEqual(1);
   });
 });
 
-describe("with motion off the card stands at its full height from the first frame", () => {
-  it("on a phone its least height is its most, so the profile coming never changes it", () => {
+describe("the card stands at its full height from the first frame", () => {
+  it("motion on or off, so the profile coming never changes it", () => {
     const panel = viewer.match(/data-profile-card\s+className=\{cn\(\s*"([^"]+)"/)?.[1] ?? "";
-    expect(panel).toContain("max-h-[92dvh]");
-    expect(panel).toContain("motion-reduce:min-h-[92dvh]");
-    expect(panel).toContain("md:motion-reduce:min-h-0");
+    expect(panel).toContain("h-[92dvh]");
+    expect(panel).not.toMatch(/max-h|min-h|motion-reduce/);
   });
 });
 
