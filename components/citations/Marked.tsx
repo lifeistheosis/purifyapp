@@ -99,7 +99,7 @@ export function SourceList({
       {/* A sans label: the heading rule in globals.css sets Lora on every
           heading, so the face is set here. */}
       {labelledBy ? null : (
-        <Heading id={id} className="text-caption text-quiet">
+        <Heading id={id} className="text-caption leading-snug text-quiet">
           <T k="cite.sources" />
         </Heading>
       )}
