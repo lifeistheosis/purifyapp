@@ -18,6 +18,8 @@ import type { SaintStory } from "./words";
 
 export type StoryHead = {
   slug: string;
+  /** The day it tells of, in the calendar's own writing ("01-17"). */
+  day: string;
   minutes: number;
   /** The story's first sentence, under the name until it is read. */
   hook: string;
@@ -25,7 +27,7 @@ export type StoryHead = {
   kept: string;
   /** Where those words stand, when they are not the saint's own. */
   from?: string;
-  /** It quotes a book that waits for a priest's word (lib/saints/waitingWorks.ts), so it opens in a build for Ven's own phone alone. */
+  /** It quotes a book (lib/saints/waitingWorks.ts), or opens out of an icon (`iconWaits`), that waits for a priest's word: so it opens in a build for Ven's own phone alone. */
   waits?: boolean;
 };
 const HEADS: Readonly<Record<string, StoryHead>> = Object.fromEntries(Object.entries(heads).map(([slug, head]) => [slug, { slug, ...head }]));
@@ -34,6 +36,17 @@ const HEADS: Readonly<Record<string, StoryHead>> = Object.fromEntries(Object.ent
 export const storyOf = (slug: string | null | undefined): StoryHead | null => {
   const head = slug ? HEADS[slug] : undefined;
   return head && (!head.waits || TEST_BUILD) ? head : null;
+};
+
+/**
+ * His story on Today: on the day it tells of alone. Several saints are kept more than once in a year (St. Athanasius on January
+ * 18 and on May 2, the Forerunner on five days), and on another of them the first card would say a date that is not today's.
+ * `day` is the day of his calendar ("01-17"), which a reader of the old one comes to thirteen days later. On his own page his
+ * story opens on any day (`storyOf`).
+ */
+export const storyOn = (slug: string | null | undefined, day: string | null | undefined): StoryHead | null => {
+  const head = storyOf(slug);
+  return head?.day === day ? head : null;
 };
 
 const PARTS = new Map<string, TapPart<SaintStory>>();

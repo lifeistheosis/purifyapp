@@ -692,6 +692,24 @@ describe("Pro that is over, on top of a Plus they paid for", () => {
     },
     { how: "is taken back after five days", over: async (bought) => (later(5), takenBack(bought)) },
     {
+      how: "cannot be charged again, and is over when the store's days of grace are",
+      over: async (bought, pro) => {
+        const grace = bought.expiration_at_ms + 7 * DAY;
+        vi.setSystemTime(bought.expiration_at_ms + 60_000);
+        Object.assign(their("pro"), { ends: grace, renews: false });
+        await word(bought, "BILLING_ISSUE", { grace_period_expiration_at_ms: grace });
+        await word(bought, "CANCELLATION", { cancel_reason: "BILLING_ERROR" });
+        // In those days Pro is theirs, and nobody asks what is left without it.
+        expect(row()).toMatchObject({ plus_source: pro.word, pro_until: iso(grace) });
+        expect(world.tables.admin_activity_log?.map((r) => r.action) ?? []).not.toContain("plus.after_pro");
+        their("pro").ends = bought.expiration_at_ms;
+        vi.setSystemTime(grace + 60_000);
+        forget();
+        await word(bought, "EXPIRATION");
+        return bought.expiration_at_ms;
+      },
+    },
+    {
       how: "was a free week they did not go on with",
       first: () => ({ period_type: "TRIAL", expiration_at_ms: Date.now() + 7 * DAY }),
       over: async (bought) => {

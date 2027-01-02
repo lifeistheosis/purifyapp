@@ -37,9 +37,9 @@ export function StudyContents({ slug, parts, end }: { slug: string; parts: Conte
 
   return (
     <section data-study-contents="" aria-labelledby="study-contents" className="mt-6">
-      <h2 id="study-contents" className="flex items-center gap-2.5 text-caption text-paper/55">
+      <h2 id="study-contents" className="flex items-center gap-2.5 text-caption text-quiet">
         {t("saints.contents")}
-        <span aria-hidden className="h-px flex-1 bg-paper/10" />
+        <span aria-hidden className="h-px flex-1 bg-line" />
       </h2>
       <ol className="relative mt-2">
         {parts.map((part, i) => {
@@ -48,14 +48,14 @@ export function StudyContents({ slug, parts, end }: { slug: string; parts: Conte
           return (
             <li key={n} data-part-state={state} className="relative flex min-h-[52px] items-center gap-[13px] py-1.5">
               {i < total - 1 ? <span aria-hidden data-done={state === "read" ? "" : undefined} className="path-line top-1/2 -bottom-1/2" /> : null}
-              <span aria-hidden data-state={state} className="path-node font-sans text-[11px] font-bold text-paper/70">
+              <span aria-hidden data-state={state} className="path-node font-sans text-[11px] font-bold text-quiet">
                 {state === "read" ? <Check size={13} strokeWidth={2.4} /> : state === "ahead" ? n : null}
               </span>
               {/* A part's own heading is English; in its place the reader's words ("Part 2"), with the page. */}
               <span
                 lang={part.heading ? "en" : undefined}
                 dir={textDir(part.heading ? "en" : undefined)}
-                className={`min-w-0 flex-1 font-heading text-ui font-semibold leading-[1.28] rtl:text-right ${state === "next" ? "text-paper" : "text-paper/86"}`}
+                className="min-w-0 flex-1 font-heading text-ui font-semibold leading-[1.28] text-ink rtl:text-right"
               >
                 {part.heading || t("paths.part", { n, total })}
               </span>
@@ -66,7 +66,7 @@ export function StudyContents({ slug, parts, end }: { slug: string; parts: Conte
         {end.passages > 0 ? (
           <li data-part-state="end" className="relative flex min-h-[44px] items-center gap-[13px] py-1.5">
             <span aria-hidden className="w-[22px] shrink-0" />
-            <span className="min-w-0 flex-1 font-sans text-detail text-paper/55">{t("study.theology.fromTheFathers")}</span>
+            <span className="min-w-0 flex-1 font-sans text-detail text-quiet">{t("study.theology.fromTheFathers")}</span>
             <Faces fathers={end.fathers} count={end.passages} />
           </li>
         ) : null}
@@ -93,7 +93,7 @@ function Faces({ fathers, count }: { fathers: ContentsFather[]; count: number })
           <FatherFace key={f.key} father={f} size={26} />
         ))}
       </span>
-      <span className="font-sans text-detail font-semibold tabular-nums text-paper/55">{count}</span>
+      <span className="font-sans text-detail font-semibold tabular-nums text-quiet">{count}</span>
       <span lang="en" dir="ltr" className="sr-only">
         {fathers.map((f) => f.name).join(", ")}
       </span>

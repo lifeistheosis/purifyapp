@@ -89,7 +89,9 @@ export function SaintFace({
   };
   return (
     <picture className="contents">
-      {avif ? <source type="image/avif" srcSet={avif} /> : null}
+      {/* Hidden: with its <picture> taking no box of its own, a bare source is a part of the plate it stands in, and in a grid
+          it takes a row. The cross of Today's plate stood 26px too high beside it and fell as it went (the gate on 124). */}
+      {avif ? <source type="image/avif" srcSet={avif} className="hidden" /> : null}
       <img
         key={key ?? undefined}
         ref={ref}

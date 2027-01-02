@@ -23,10 +23,10 @@
 > <sub>The picture: choziba</sub>
 
 > **4**  
-> At once the old man's hand withers. He begs George to forgive him. They pray together, and it is healed. Everyone is amazed. George fears growing proud, and slips back to his brother.
+> At once the old man’s hand withers. He begs George to forgive him. They pray together, and it is healed. Everyone is amazed. George fears growing proud, and slips back to his brother.
 
 > **5**  
-> Years later a lion lies at his door. He nudges it with his foot. It gives a friendly growl, wags its tail, and stays. A psalm says God broke the lions' teeth, so he feels inside its mouth. Then it leaves.
+> Years later a lion lies at his door. He nudges it with his foot. It gives a friendly growl, wags its tail, and stays. A psalm says God broke the lions’ teeth, so he feels inside its mouth. Then it leaves.
 
 > **6**  
 > Back at Choziba, he lives in rags, on scraps from the tables. In 614 war comes. Raiders lead the monks away. They see how poor he is, and God moves them: they give him bread and water, and let him go.  
@@ -36,7 +36,7 @@
 > On his last evening he asks for Antony, who is busy with guests. George sends him word: do not be sad, finish your work, I will wait for you. Near midnight Antony comes. George embraces him, blesses him, and dies in peace.
 
 > **8 · Take this with you today**  
-> George means farmer. The Church's verse for his day says he sowed with tears, and now reaps with gladness. It echoes a psalm: “They that sow in tears shall reap in joy.”  
+> George means farmer. The Church’s verse for his day says he sowed with tears, and now reaps with gladness. It echoes a psalm: “They that sow in tears shall reap in joy.”  
 > <sub>Psalms 125:5, Brenton's Septuagint</sub>
 
 269 words, 1 minute to read by the app's own measure, 180 words a minute.
@@ -47,7 +47,7 @@
 |---|---|---|---|
 | Orthodox | Read his life | `/saints/george-the-chozebite` | His page tells it now from the same old Life |
 | learning | Read his life | `/saints/george-the-chozebite` | |
-| new | Read the psalm | `/bible/psalms/125` | Six short verses, and the last card's words stand in them |
+| new | Jesus on those who mourn | `/bible/matthew/5#v4` | "Blessed are they that mourn: for they shall be comforted." The psalm's own hope, in the words of Jesus. The psalm is 125 in the Septuagint and 126 in most other Bibles, and a door opens in the reader's own Bible: this chapter has one number in all of them |
 
 ## Where each fact stands
 

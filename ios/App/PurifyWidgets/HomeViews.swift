@@ -123,10 +123,11 @@ struct Paint {
         return Color.white.opacity(tone == .quiet ? 0.7 : 1)
     }
 
-    /// A plate lies under words, so it is faint where all is white; a dot says something by itself.
+    /// A plate lies under words, so it is faint where all is white; a dot or a bar says something by itself, and the part of
+    /// it that is not filled yet stands back, as a line does.
     func plate(_ tone: Tone, dot: Bool) -> Color {
         if plain { return Color(rgb: look[tone]) }
-        if dot { return words(tone) }
+        if dot { return line(tone) }
         switch tone {
         case .ink, .accent, .red, .green: return Color.white.opacity(0.3)
         case .line: return Color.white.opacity(0.2)
@@ -166,7 +167,7 @@ struct MarkView: View {
             LineOfWords(line: line, color: paint.words(line.tone))
         case .block(let box, let corner, let tone):
             RoundedRectangle(cornerRadius: min(corner, box.width / 2, box.height / 2), style: .continuous)
-                .fill(paint.plate(tone, dot: max(box.width, box.height) <= 12))
+                .fill(paint.plate(tone, dot: max(box.width, box.height) <= 12 || min(box.width, box.height) <= 5))
                 .standing(in: box)
         case .edge(let box, let corner, let width, let tone):
             RoundedRectangle(cornerRadius: corner, style: .continuous)

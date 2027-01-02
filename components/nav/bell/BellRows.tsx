@@ -59,7 +59,7 @@ export function Mark({ item }: { item: FeedItem }) {
       <Truck size={17} />
     );
   return (
-    <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-paper/[0.07] text-paper/80">
+    <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-fill text-ink">
       {glyph}
     </span>
   );
@@ -111,7 +111,7 @@ function Quiet({ item }: { item: FeedItem }) {
   const when = relativeTime(item.at, locale);
   const after = useAfter(item);
   return (
-    <span className="mt-0.5 line-clamp-2 font-sans text-caption text-paper/50">
+    <span className="mt-0.5 line-clamp-2 font-sans text-caption text-quiet">
       {when}
       {after ? (
         <>
@@ -129,12 +129,12 @@ export function FeedRow({ item, onOpen, onRemove }: { item: FeedItem; onOpen: ()
     <>
       <Mark item={item} />
       <span className="min-w-0 flex-1">
-        <span className={cn("block font-sans text-detail leading-snug", item.fresh ? "text-paper" : "text-paper/70")}>
+        <span className={cn("block font-sans text-detail leading-snug", item.fresh ? "text-ink" : "text-quiet")}>
           <Line item={item} />
         </span>
         <Quiet item={item} />
         {item.notice?.kind === "removed" ? (
-          <span className="mt-0.5 block font-sans text-caption text-paper/60">
+          <span className="mt-0.5 block font-sans text-caption text-quiet">
             <NoticeAppeal n={item.notice} />
           </span>
         ) : null}
@@ -143,7 +143,7 @@ export function FeedRow({ item, onOpen, onRemove }: { item: FeedItem; onOpen: ()
   );
   const external = item.href?.startsWith("https://") ?? false;
   return (
-    <SwipeRow onRemove={onRemove} removeLabel={t("common.remove")} className="border-t border-paper/[0.06] first:border-t-0">
+    <SwipeRow onRemove={onRemove} removeLabel={t("common.remove")} className="border-t border-line first:border-t-0">
       {item.kind === "clergy" ? (
         // No page of its own: it opens the welcome again, over whatever page the bell was on.
         <button
@@ -191,9 +191,9 @@ function PinnedCard({
     banner ? (
       <ReleaseBannerPicture banner={banner} carry={{ from: BANNER_CARRY }} />
     ) : item.picture ? (
-      <span className="relative block aspect-[16/9] w-full overflow-hidden bg-night-soft">
+      <span className="relative block aspect-[16/9] w-full overflow-hidden bg-card">
         <img src={item.picture.src} alt="" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
-        <span aria-hidden className="absolute bottom-2 start-2 grid h-7 w-7 place-items-center rounded-full bg-night/80 text-paper">
+        <span aria-hidden className="absolute bottom-2 start-2 grid h-7 w-7 place-items-center rounded-full bg-page text-ink">
           <Play size={13} />
         </span>
       </span>
@@ -202,8 +202,8 @@ function PinnedCard({
     <>
       <span className="dark-island block">{picture}</span>
       <span className="block px-3 pb-3 pt-2.5">
-        <span className="block font-sans text-caption text-paper/55">{eyebrow}</span>
-        <span className={cn("mt-0.5 line-clamp-2 block font-sans text-detail font-semibold leading-snug", item.fresh ? "text-paper" : "text-paper/75")}>{title}</span>
+        <span className="block font-sans text-caption text-quiet">{eyebrow}</span>
+        <span className={cn("mt-0.5 line-clamp-2 block font-sans text-detail font-semibold leading-snug", item.fresh ? "text-ink" : "text-quiet")}>{title}</span>
       </span>
     </>
   );

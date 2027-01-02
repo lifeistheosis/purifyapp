@@ -627,6 +627,12 @@ html[data-look="nightsky"],
  /* What comes up from below, on the scrim. What it stands on is a value of the look (scripts/looks-css.mjs): in the three grey
     looks the page's own dark, with a fine line along its top (his word, 2027-01-01: "I kinda liked the darker contrast"), in
     every other one the card's color. A window stands on the same. */
+ .ui-sheet,
+ .ui-window,
+ .ui-menu {
+  /* What a row that slides away lies on (components/ui/SwipeRow.tsx): it covers the word behind it. */
+  --under: var(--sheet-on);
+ }
  .ui-sheet {
   border-top: 1px solid var(--sheet-edge);
   border-radius: 28px 28px 0 0;

@@ -2602,6 +2602,10 @@ findings:
       word, never too few. A refunded plan that a late renewal brings back stays
       as today. About fifteen lines and their tests, over gift-door.patch, whose
       write can be told to write nothing.
+      2027-01-02: smaller by the mend of F-75, and not closed. The cancellation
+      that comes with a failed card writes no day any more, and the failed card
+      itself writes the day the store's grace ends. So a late one leaves them
+      with Plus to that day, where it took everything at once.
     evidence: app/api/billing/revenuecat/route.ts (no event's own time is looked at before the write); docs/plans/v2.1/desktop/gift/check/breaking.mjs, part "moves"
     action: built in F-53's patch (docs/plans/v2.1/desktop/gift-days/days-are-safe.patch), together with F-63. A late word says only what no newer word of the same plan has said, and what is owed is worked out from all of them, so a refund that came first keeps its day too. Its checker, then the owner's typed yes to the push
     safe_to_automate: false
@@ -2879,6 +2883,57 @@ findings:
       catalogs have already.
     evidence: components/premium/PlanScreen.tsx (billing, SOURCE_KEY); docs/plans/v2.1/desktop/gift-days/trial/waits.mjs, part "kinds"
     action: with F-67, for the website and the next build of the apps
+    safe_to_automate: false
+    review: owner
+
+  - id: F-75
+    title: A member whose card fails loses Plus at once, while the store still gives them days
+    area: billing
+    severity: P2
+    confidence: confirmed
+    status: corrected-unverified
+    status_notes: >-
+      Found 2027-01-02 by the chat that saw the free week out, live today and
+      older than the week. When a renewal cannot be charged, RevenueCat names
+      the end of the month that was paid, already past, and in a field of its
+      own (grace_period_expiration_at_ms) the day to which the store still gives
+      them what they pay for. The webhook read the first alone. So Plus stopped
+      at the first failed charge, and the next morning's job wrote "Your Plus
+      has ended" to a member whom our own email of the day before had told that
+      nothing was lost. A member who held a plan when the free week began was
+      spared by their waiting seven days, which then stood in for the grace,
+      but where the store's days are longer than those seven the letter still
+      went, and the window "Your free Plus ends" was shown to them, who pay.
+      Mended on the branch: a failed charge writes the last day of the grace,
+      or the past day where the store gives none, and the cancellation that
+      comes beside it, in either order, writes no day (lastDayOf). Proved in
+      the unit tests and in the free week's rehearsal, which fail on the live
+      code. Not live: it changes who has access, so it waits for his word.
+    evidence: app/api/billing/revenuecat/route.ts; lib/billing/webhookGrant.ts (lastDayOf); lib/billing/__tests__/revenuecatRoute.test.ts ("keeps what they pay for through the store's days of grace"); docs/plans/v2.1/free-week/rehearsal.test.ts (troubleInTheWeek, troubleAtTheEnd, troubleAllAlong)
+    action: with the next push of the website, at his word. F-53's waiting patch (docs/plans/v2.1/desktop/gift-days/days-are-safe.patch) touches the same route and no longer applies to the branch by itself (lib/ops/maintenance.ts), so it is laid over this one by hand
+    safe_to_automate: false
+    review: owner
+
+  - id: F-76
+    title: A member whose renewal is told late is written to that their Plus has ended
+    area: billing/email
+    severity: P2
+    confidence: confirmed
+    status: corrected-unverified
+    status_notes: >-
+      Found 2027-01-02 by the chat that saw the free week out, live today and
+      older than the week. A renewal is told after it is charged, and Google
+      Play can tell it hours after the day it was due. The daily job runs at
+      11:00 UTC. A plan that was due in the hours before, and whose word comes
+      after, read as ended, and a member who had just paid was told so. Mended
+      on the branch: while a plan is set to renew, "Your Plus has ended" waits
+      a day for the store's word, and then goes as it goes to anybody. Where
+      they turned renewal off, or it is not known, nothing waits. Left as it is:
+      in the hours before the word comes the row itself is past its day, so the
+      tools of Plus are closed to them until then. Not live: it waits for his
+      word, with F-75.
+    evidence: lib/email/lifecyclePlan.ts (plus_ended); lib/email/__tests__/lifecyclePlan.test.ts ("gives a plan that renews a day for the store's word of it"); docs/plans/v2.1/free-week/rehearsal.test.ts (toldLate)
+    action: with the next push of the website, at his word
     safe_to_automate: false
     review: owner
 

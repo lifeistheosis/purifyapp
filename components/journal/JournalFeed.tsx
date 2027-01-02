@@ -1,26 +1,24 @@
 "use client";
 
 // The journal's list (1.7, the owner's note 23: "entries by day in one calm
-// list (the words first, the date small)").
+// list (the words first, the date small)"; drawn new for N13 of the update
+// notes): every day something was written on, as a leaf of its own
+// (components/journal/DayLeaf.tsx), the newest first. Today's own line and its
+// picture stand at the page's head (components/journal/TodayPage.tsx), so here
+// today is the word alone.
 //
-// The day's groups under Today, Yesterday or the weekday, each past day
-// headed as a diary's page is (1.9, docs/1.9-build/JOURNAL.md): the weekday in
-// Lora, then its date, its feast or saints and its fast, by the reader's
-// calendar (lib/journal/churchDay.ts). Today's own line is on today's page
-// above the list (components/journal/TodayPage.tsx), so here today is the
-// word alone. In each,
-// every entry's words first in Lora, then one small line: what kind it is,
-// what it is about, the time. A tap opens it in the writing sheet; a swipe
-// takes it away, with Undo. Above the list the kinds to filter by and, once
-// there are more than five entries, a search. No gold: the reference that
-// used to lead each note in the premium ink now follows the words, small.
+// Over the leaves one row and no more, and only when there is something to
+// choose between: the search, folded into a round button until it is asked
+// for, the kinds, and the notebooks. What was written before begins right
+// under it.
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 
 import { PlusMark } from "@/components/billing/PlusMark";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { KIND_KEY } from "@/components/journal/JournalComposer";
+import { DayLeaf, type LeafPage } from "@/components/journal/DayLeaf";
 import { useVerseCardLabel } from "@/components/journal/PageBlocks";
 import { SearchField } from "@/components/search/SearchField";
 import { ChipScroller } from "@/components/ui/ChipScroller";
@@ -29,19 +27,20 @@ import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { ClosedBook } from "@/components/ui/icons/ClosedBook";
 import { Flower } from "@/components/ui/icons/Flower";
 import { Search } from "@/components/ui/icons/Search";
-import { SwipeRow } from "@/components/ui/SwipeRow";
 import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
 import { usePaschaReckoning } from "@/lib/calendar/useChurch";
 import { gatheringHref } from "@/lib/florilegium/href";
 import { dateLocale } from "@/lib/i18n/deviceDates";
-import { churchDayLine, dayFromKey } from "@/lib/journal/churchDay";
 import { coverById } from "@/lib/journal/covers";
-import { gatheringOf } from "@/lib/journal/gatherings";
-import { pageText, parsePage } from "@/lib/journal/page";
+import { pastDay } from "@/lib/journal/dayFace";
 import type { JournalSource } from "@/lib/journal/entries";
 import { byDay, filterKind, journalChips, localDayKey, type JournalFilter, type JournalItem } from "@/lib/journal/feed";
-import { matchesQuery } from "@/lib/saved/feed";
+import { gatheringOf } from "@/lib/journal/gatherings";
+import { pageText, parsePage } from "@/lib/journal/page";
 import { useSpace } from "@/lib/onboarding/useSpace";
+import { useIsNative } from "@/lib/platform/native";
+import { matchesQuery } from "@/lib/saved/feed";
+import { useRowsNow } from "@/lib/ui/useRowsNow";
 
 /** Each chip's name, a closed map of literal keys. */
 const FILTER_KEY: Record<JournalFilter, string> = {
@@ -53,12 +52,15 @@ const FILTER_KEY: Record<JournalFilter, string> = {
 
 /** The search shows once there are more entries than this. */
 const SEARCH_ABOVE = 5;
+/** How many days are drawn as the page opens: what the first screen shows, and one more. */
+const FIRST_DAYS = 4;
 
 /** One of the reader's gatherings, as the journal knows it: where it opens, its name, and how many lines it keeps. */
 export type JournalGathering = { id: string; name: string; lines: number };
 
 export function JournalFeed({
   items,
+  hrefOf,
   onOpen,
   onRemove,
   sourceLabel,
@@ -68,15 +70,19 @@ export function JournalFeed({
   notebook: chosenBook,
   onNotebook,
   railShown = false,
+  kept = null,
+  between,
 }: {
   items: JournalItem[];
-  onOpen: (item: JournalItem) => void;
+  /** Where a page opens, and what is done as it does. Without them the pages are only to look at. */
+  hrefOf?: (item: JournalItem) => string;
+  onOpen?: (item: JournalItem) => void;
   onRemove: (item: JournalItem) => void;
   sourceLabel: (source: JournalSource) => string;
   /**
    * Searching the journal is Plus's (1.9, docs/1.9-build/JOURNAL.md). Given,
-   * the field stands at rest with the Plus mark and this opens the upgrade
-   * sheet named for the journal: shown, never hidden.
+   * the search wears the Plus mark and this opens the upgrade sheet named for
+   * the journal: shown, never hidden.
    */
   onSearchLocked?: () => void;
   /** Plus: the notebooks the pages name, each a chip that shows its pages. */
@@ -91,17 +97,24 @@ export function JournalFeed({
   /** The notebook shown, when the journal holds it (a computer's side column chooses it too). */
   notebook?: string | null;
   onNotebook?: (notebook: string | null) => void;
-  /** On a computer the notebooks are at the side: the chips leave them to it. */
+  /** Where there is room for them the notebooks are at the side: the chips leave them to it. */
   railShown?: boolean;
+  /** The page just kept, by its key in the list: its check is drawn. */
+  kept?: string | null;
+  /** What the journal itself brings, after the first day and only while nothing is chosen or searched for. */
+  between?: ReactNode;
 }) {
   const { t, tn, locale } = useTranslate();
   // No fast set on a Catholic's or a Protestant's day (lib/onboarding/road.ts, fastApplies).
   const { fastApplies } = useSpace();
+  const native = useIsNative();
   const [chosen, setChosen] = useState<JournalFilter>("all");
   const [ownBook, setOwnBook] = useState<string | null>(null);
   const book = onNotebook ? (chosenBook ?? null) : ownBook;
   const setBook = onNotebook ?? setOwnBook;
+  const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState("");
+  const field = useRef<HTMLInputElement>(null);
   const chips = useMemo(() => journalChips(items), [items]);
   const filter = chips.includes(chosen) ? chosen : "all";
 
@@ -109,10 +122,8 @@ export function JournalFeed({
   // its verse cards named, for the list and its search. A verse's note is its
   // words alone.
   const verseLabel = useVerseCardLabel();
-  // The list shows the writer's own words; a verse card is named in the small
-  // line under them, so a reference never reads as the writer's words.
   const pages = useMemo(() => {
-    const out = new Map<string, { title: string; text: string; cards: string[]; all: string; notebook?: string; sans?: boolean; cover?: string }>();
+    const out = new Map<string, LeafPage>();
     for (const i of items) {
       if (!i.record) {
         out.set(i.key, { title: "", text: i.body, cards: [], all: i.body });
@@ -122,7 +133,8 @@ export function JournalFeed({
       const words = pageText({ ...page, blocks: page.blocks.filter((b) => b.type !== "verse") }, verseLabel);
       const cards = page.blocks.flatMap((b) => (b.type === "verse" ? [verseLabel(b)] : []));
       const all = [pageText(page, verseLabel), page.notebook, ...(page.tags ?? [])].filter(Boolean).join("\n");
-      out.set(i.key, { title: page.title, text: words, cards, all, notebook: page.notebook, sans: page.style?.font === "sans", cover: coverById(page.cover)?.src });
+      const cover = coverById(page.cover);
+      out.set(i.key, { title: page.title, text: words, cards, all, notebook: page.notebook, sans: page.style?.font === "sans", cover: cover ? { id: cover.id, src: cover.src } : undefined });
     }
     return out;
     // verseLabel is remade each render; the book names behind it follow t.
@@ -132,15 +144,18 @@ export function JournalFeed({
   const notebook = book && notebooks.includes(book) ? book : null;
   const gathering = gatheringOf(notebook, gatherings);
   const shown = useMemo(() => {
-    const kind = filterKind(items, filter).filter((i) => !notebook || pages.get(i.key)?.notebook === notebook);
-    if (!query.trim()) return kind;
-    return kind.filter((i) => {
-      const p = pages.get(i.key);
-      return matchesQuery([p?.title, p?.all ?? i.body, i.prompt?.text, i.source ? sourceLabel(i.source) : null].filter(Boolean).join(" "), query);
-    });
-  }, [items, filter, query, sourceLabel, pages, notebook]);
+    // A search reads the whole journal, whatever was chosen before it.
+    if (searching && query.trim()) {
+      return items.filter((i) => {
+        const p = pages.get(i.key);
+        return matchesQuery([p?.title, p?.all ?? i.body, i.prompt?.text, i.source ? sourceLabel(i.source) : null].filter(Boolean).join(" "), query);
+      });
+    }
+    return filterKind(items, filter).filter((i) => !notebook || pages.get(i.key)?.notebook === notebook);
+  }, [items, filter, searching, query, sourceLabel, pages, notebook]);
 
   const groups = useMemo(() => byDay(shown), [shown]);
+  const drawn = useRowsNow(groups.length, FIRST_DAYS);
   // Today and yesterday by the reader's own calendar, read once: noon of the
   // day before, so a day with a clock change still has a yesterday.
   const [now] = useState(() => new Date());
@@ -149,56 +164,27 @@ export function JournalFeed({
 
   const [style] = useCalendarStyleDefault();
   const reckoning = usePaschaReckoning();
-  // Each past day's line: its date, then what the Church keeps on it.
-  const lines = useMemo(() => {
-    const out = new Map<string, string>();
-    for (const g of groups) {
-      const date = g.day === today ? null : dayFromKey(g.day);
-      if (!date) continue;
-      let when = "";
-      try {
-        when = new Intl.DateTimeFormat(dateLocale(locale), {
-          month: "long",
-          day: "numeric",
-          ...(date.getFullYear() === now.getFullYear() ? {} : { year: "numeric" }),
-        }).format(date);
-      } catch {
-        when = g.day;
-      }
-      const church = churchDayLine(date, style, reckoning);
-      const fast = fastApplies && church.fast ? t(`calendar.fast.${church.fast.ruleId}.label`) : null;
-      out.set(g.day, [when, church.headline, fast].filter(Boolean).join(" · "));
-    }
-    return out;
-  }, [groups, today, locale, now, style, reckoning, t, fastApplies]);
+  // Each past day: its date, then whom the Church keeps on it, as Today names them.
+  const days = useMemo(() => new Map(groups.slice(0, drawn).map((g) => [g.day, g.day === today ? null : pastDay(g.day, style, reckoning, native)])), [groups, drawn, today, style, reckoning, native]);
 
-  const weekdayOf = (day: string) => {
-    const date = dayFromKey(day);
-    if (!date) return day;
+  const say = (date: Date, o: Intl.DateTimeFormatOptions) => {
     try {
-      return new Intl.DateTimeFormat(dateLocale(locale), { weekday: "long" }).format(date);
+      const thisYear = date.getUTCFullYear() === now.getFullYear();
+      return new Intl.DateTimeFormat(dateLocale(locale), { ...o, ...(thisYear || !o.month ? {} : { year: "numeric" }), timeZone: "UTC" }).format(date);
     } catch {
-      return day;
+      return "";
     }
   };
-
-  const dayName = (day: string, relative = true) => {
-    if (day === "undated") return t("journal.undated");
-    if (relative && (day === today || day === yesterday)) {
+  const nameOf = (day: string, date: Date | undefined) => {
+    if (day === today || day === yesterday) {
       try {
         const word = new Intl.RelativeTimeFormat(dateLocale(locale), { numeric: "auto" }).format(day === today ? 0 : -1, "day");
         return word.charAt(0).toLocaleUpperCase(locale) + word.slice(1);
       } catch {
-        /* the date, below */
+        /* its weekday, below */
       }
     }
-    const [y, m, d] = day.split("-").map(Number);
-    const thisYear = y === now.getFullYear();
-    try {
-      return new Intl.DateTimeFormat(dateLocale(locale), { weekday: "long", month: "long", day: "numeric", ...(thisYear ? {} : { year: "numeric" }) }).format(new Date(y, m - 1, d));
-    } catch {
-      return day;
-    }
+    return date ? say(date, { weekday: "long" }) : t("journal.undated");
   };
   const timeOf = (iso: string | null) => {
     if (!iso) return "";
@@ -208,155 +194,131 @@ export function JournalFeed({
       return "";
     }
   };
+  const lineOf = (item: JournalItem, page: LeafPage | undefined) =>
+    [page?.notebook ?? "", item.source ? sourceLabel(item.source) : "", ...(page?.cards.slice(0, 2) ?? []), timeOf(item.at)].filter(Boolean);
+
+  const openSearch = () => {
+    // The field and its cursor in the tap itself: an iPhone brings its keyboard for nothing later.
+    flushSync(() => setSearching(true));
+    field.current?.focus({ preventScroll: true });
+  };
+  const canSearch = items.length > SEARCH_ABOVE;
+  const tools = canSearch || chips.length > 2 || notebooks.length > 0;
 
   return (
     // data-print-part: what Print or save as PDF prints (1.9, lib/ui/printPart.ts).
     <div data-print-part="">
-      <p role="heading" aria-level={1} className="hidden font-heading text-title font-semibold print:block">
-        {t("journal.title")}
-      </p>
-      {chips.length > 1 || notebooks.length > 0 ? (
-        <div data-print-hide="">
-          <ChipScroller label={t("journal.filtersLabel")} className="mt-6" gap="gap-2">
-            {chips.map((c) => (
-              <FilterChip
-                key={c}
-                active={filter === c && (c !== "all" || !notebook)}
+      <p className="hidden font-sans text-title font-semibold print:block">{t("journal.title")}</p>
+      {tools ? (
+        <div data-print-hide="" data-journal-tools="" className="mb-3 flex min-h-[52px] items-center">
+          {searching ? (
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              <SearchField inputRef={field} value={query} onChange={setQuery} placeholder={t("journal.search")} className="flex-1" />
+              <button
+                type="button"
+                data-journal-search-end=""
                 onClick={() => {
-                  setChosen(c);
-                  if (c === "all") setBook(null);
+                  setSearching(false);
+                  setQuery("");
                 }}
+                className="tap-press inline-flex min-h-11 shrink-0 items-center font-sans text-ui font-semibold text-ink"
               >
-                {t(FILTER_KEY[c])}
-              </FilterChip>
-            ))}
-            {/* Plus: a notebook is a chip that shows its pages; on a computer
-                they are at the side instead (JournalClient's NotebookRail).
-                Its name stands on one line. These chips are not the row's own
-                children (the wrapper below is there only to step aside for
-                the side column), so the row's rule that no chip is squeezed
-                did not reach them: with enough chips to scroll, a notebook of
-                three words stood on three lines in its pill. Found drawing a
-                gathering's chip, 2026-11-11. */}
-            <span className={railShown ? "contents md:hidden native-md-contents" : "contents"}>
-              {notebooks.map((n) => (
-                <FilterChip key={`nb-${n}`} active={notebook === n} onClick={() => setBook(notebook === n ? null : n)}>
-                  <span data-journal-notebook={gatheringOf(n, gatherings) ? "gathering" : "notebook"} className="inline-flex max-w-[15rem] items-center gap-1.5 whitespace-nowrap">
-                    {gatheringOf(n, gatherings) ? <Flower size={14} className="shrink-0" /> : <ClosedBook size={14} className="shrink-0" />}
-                    {/* The reader's own name for it: one line, and cut only when it is longer than a chip should be. */}
-                    <span dir="auto" data-mock-allow="cut" data-mock-why="a reader's own name for a notebook or a gathering, cut to one line in a chip" className="min-w-0 truncate">
-                      {n}
+                {t("common.cancel")}
+              </button>
+            </div>
+          ) : (
+            <ChipScroller label={t("journal.filtersLabel")} className="min-w-0 flex-1" gap="gap-2" bleed="phone">
+              {canSearch ? (
+                <button type="button" aria-label={t("journal.search")} data-journal-search={onSearchLocked ? "locked" : ""} onClick={onSearchLocked ?? openSearch} className="ui-chip px-2.5">
+                  <Search size={18} />
+                  {onSearchLocked ? <PlusMark className="px-0" /> : null}
+                </button>
+              ) : null}
+              {chips.length > 2 || notebooks.length > 0
+                ? chips.map((c) => (
+                    <FilterChip
+                      key={c}
+                      active={filter === c && (c !== "all" || !notebook)}
+                      onClick={() => {
+                        setChosen(c);
+                        if (c === "all") setBook(null);
+                      }}
+                    >
+                      {t(FILTER_KEY[c])}
+                    </FilterChip>
+                  ))
+                : null}
+              {/* Plus: a notebook is a chip that shows its pages; where there is
+                  room they are at the side instead (JournalClient's NotebookRail).
+                  Its name stands on one line. These chips are not the row's own
+                  children (the wrapper below is there only to step aside for
+                  the side column), so the row's rule that no chip is squeezed
+                  did not reach them: with enough chips to scroll, a notebook of
+                  three words stood on three lines in its pill. Found drawing a
+                  gathering's chip, 2026-11-11. */}
+              <span className={railShown ? "contents [@media(min-width:768px)_and_(min-height:700px)]:hidden" : "contents"}>
+                {notebooks.map((n) => (
+                  <FilterChip key={`nb-${n}`} active={notebook === n} onClick={() => setBook(notebook === n ? null : n)}>
+                    <span data-journal-notebook={gatheringOf(n, gatherings) ? "gathering" : "notebook"} className="inline-flex max-w-[15rem] items-center gap-1.5 whitespace-nowrap">
+                      {gatheringOf(n, gatherings) ? <Flower size={14} className="shrink-0" /> : <ClosedBook size={14} className="shrink-0" />}
+                      {/* The reader's own name for it: one line, and cut only when it is longer than a chip should be. */}
+                      <span dir="auto" data-mock-allow="cut" data-mock-why="a reader's own name for a notebook or a gathering, cut to one line in a chip" className="min-w-0 truncate">
+                        {n}
+                      </span>
                     </span>
-                  </span>
-                </FilterChip>
-              ))}
-            </span>
-          </ChipScroller>
+                  </FilterChip>
+                ))}
+              </span>
+            </ChipScroller>
+          )}
         </div>
       ) : null}
 
       {/* The notebook shown is a gathering's: the way to its lines, over its
           pages, named as the gathering is, with how many lines it keeps. */}
-      {gathering ? (
-        <div data-print-hide="">
-          <Link
-            href={gatheringHref(gathering.id)}
-            data-journal-gathering=""
-            className="tap-press mt-3 flex min-h-11 w-full min-w-0 items-center gap-2 font-sans text-caption font-semibold text-paper/70 hover:text-paper"
-          >
-            <Flower size={15} aria-hidden className="shrink-0" />
-            <span
-              dir="auto"
-              data-mock-allow="cut"
-              data-mock-why="a reader's own name for a gathering, cut to one line where the journal leads to it"
-              className="min-w-0 truncate"
-            >
-              {gathering.name}
-            </span>
-            <span aria-hidden className="shrink-0 text-paper/45">
-              ·
-            </span>
-            <span className="shrink-0 whitespace-nowrap tabular-nums text-paper/60">{tn("study.florilegium.lineCount", gathering.lines)}</span>
-            <ChevronRight size={14} aria-hidden className="ms-auto shrink-0 rtl:-scale-x-100" />
-          </Link>
-        </div>
+      {gathering && !searching ? (
+        <Link href={gatheringHref(gathering.id)} data-print-hide="" data-journal-gathering="" className="ui-card ui-row mb-3">
+          <Flower size={22} />
+          <span className="ui-words">
+            <bdi>{gathering.name}</bdi>
+            <small>{tn("study.florilegium.lineCount", gathering.lines)}</small>
+          </span>
+          <ChevronRight size={16} className="rtl:-scale-x-100" />
+        </Link>
       ) : null}
 
-      {items.length > SEARCH_ABOVE ? (
-        // The journal filters itself in place, in the app's one field (1.8, r3-12).
-        <div data-print-hide="">
-          {onSearchLocked ? (
-            <button
-              type="button"
-              onClick={onSearchLocked}
-              data-journal-search="locked"
-              className="search-field search-door tap-press mt-5 flex h-[52px] w-full min-w-0 items-center gap-2.5 rounded-[14px] ps-[15px] pe-3 text-start"
-            >
-              <Search size={19} className="search-glass shrink-0" />
-              <span className="min-w-0 flex-1 truncate font-sans text-body text-paper/45">{t("journal.search")}</span>
-              <PlusMark className="shrink-0" />
-            </button>
-          ) : (
-            <SearchField value={query} onChange={setQuery} placeholder={t("journal.search")} className="mt-5" />
-          )}
-        </div>
-      ) : null}
+      <div className="space-y-3">
+        {groups.slice(0, drawn).map((g, i) => {
+          const day = days.get(g.day) ?? null;
+          const isToday = g.day === today;
+          return [
+            <DayLeaf
+              key={g.day}
+              id={g.day}
+              name={nameOf(g.day, day?.date)}
+              inFull={isToday ? say(new Date(`${today}T12:00:00Z`), { weekday: "long", month: "long", day: "numeric" }) : undefined}
+              when={day ? say(day.date, { month: "long", day: "numeric" }) : null}
+              day={day}
+              fast={day?.fast && fastApplies ? t(`calendar.fast.${day.fast.ruleId}.label`) : null}
+              lazy={i > 1}
+              items={g.items}
+              pages={pages}
+              kept={kept}
+              hrefOf={hrefOf}
+              onOpen={onOpen}
+              onRemove={onRemove}
+              lineOf={lineOf}
+            />,
+            i === 0 && between && filter === "all" && !notebook && !searching ? (
+              <div key="between" data-print-hide="" data-journal-between="" className="space-y-3">
+                {between}
+              </div>
+            ) : null,
+          ];
+        })}
+      </div>
 
-      {groups.map((g) => (
-        <section key={g.day} aria-labelledby={`journal-day-${g.day}`} className="mt-8">
-          {/* A heading by role, the day's name in Lora (every h1 to h6 is, globals.css). */}
-          <p id={`journal-day-${g.day}`} role="heading" aria-level={2} data-journal-day="" className="font-heading text-title-sm font-semibold leading-[1.25] text-paper">
-            {g.day === "undated" ? dayName(g.day) : g.day === today || g.day === yesterday ? dayName(g.day) : weekdayOf(g.day)}
-            {/* On paper "Today" means nothing a week later: the date beside it (1.9). */}
-            {g.day === today ? <span className="hidden print:inline">{`, ${dayName(g.day, false)}`}</span> : null}
-          </p>
-          {lines.get(g.day) ? (
-            <p data-journal-day-line="" className="mt-1 text-pretty font-sans text-caption leading-[1.45] text-paper/70">
-              {lines.get(g.day)}
-            </p>
-          ) : null}
-          <ul className="mt-1 divide-y divide-paper/8 border-b border-paper/8">
-            {g.items.map((item) => (
-              <SwipeRow key={item.key} onRemove={() => onRemove(item)} removeLabel={t("common.remove")}>
-                <button type="button" onClick={() => onOpen(item)} data-journal-entry="" className="ui-row">
-                  <span className="block min-w-0 flex-1">
-                    {item.prompt ? <span dir="auto" className="block font-sans text-ui text-quiet">{item.prompt.text}</span> : null}
-                    {pages.get(item.key)?.title ? (
-                      <span
-                        dir="auto"
-                        data-journal-entry-title=""
-                        className={`block ${pages.get(item.key)?.sans ? "font-sans" : "font-serif"} text-[19px] font-semibold leading-[1.3] text-paper${item.prompt ? " mt-1" : ""}`}
-                      >
-                        {pages.get(item.key)?.title}
-                      </span>
-                    ) : null}
-                    {pages.get(item.key)?.text ? (
-                      <span
-                        dir="auto"
-                        className={`block whitespace-pre-line line-clamp-4 ${pages.get(item.key)?.sans ? "font-sans" : "font-serif"} text-body leading-[1.6] text-paper/90 print:line-clamp-none${item.prompt || pages.get(item.key)?.title ? " mt-1" : ""}`}
-                      >
-                        {pages.get(item.key)?.text}
-                      </span>
-                    ) : null}
-                    <span className="mt-1.5 line-clamp-2 font-sans text-ui text-quiet">
-                      {[t(KIND_KEY[item.kind]), pages.get(item.key)?.notebook ?? null, item.source ? sourceLabel(item.source) : null, ...(pages.get(item.key)?.cards.slice(0, 2) ?? []), timeOf(item.at)]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </span>
-                  </span>
-                  {/* A page with a cover shows it (build 95 note 6): the picture a reader chose is part of how the page is found again. Decoration here; the sheet names it. */}
-                  {pages.get(item.key)?.cover ? (
-                    // eslint-disable-next-line @next/next/no-img-element -- a file the apps carry; the export has no image server
-                    <img src={pages.get(item.key)?.cover} alt="" loading="lazy" data-journal-entry-cover="" className="mt-0.5 size-14 shrink-0 rounded-[12px] object-cover object-[50%_22%] print:hidden" />
-                  ) : null}
-                </button>
-              </SwipeRow>
-            ))}
-          </ul>
-        </section>
-      ))}
-
-      {shown.length === 0 && items.length > 0 ? <p className="mt-8 font-sans text-ui text-paper/60">{t("journal.noMatch")}</p> : null}
+      {shown.length === 0 && items.length > 0 ? <p className="ui-line mt-5">{t("journal.noMatch")}</p> : null}
     </div>
   );
 }

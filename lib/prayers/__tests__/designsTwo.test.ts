@@ -19,7 +19,7 @@ describe("a prayer's page", () => {
   const head = read("components/prayers/service/ServiceHeader.tsx");
 
   it("opens on its icon from the screen's top on a phone, melting into the page, and keeps the plate from a tablet up", () => {
-    expect(head).toContain('<div data-prayer-head-picture="" data-carry-into="" className="under-topbar relative -mx-5 -mt-8 w-[calc(100%+2.5rem)] md:hidden">');
+    expect(head).toContain('<div data-prayer-head-picture="" data-carry-into="" className="under-topbar pointer-events-none relative -mx-5 -mt-8 w-[calc(100%+2.5rem)] md:hidden">');
     expect(head).toMatch(/<img src=\{head\.src\}[^>]*className="picture-melt aspect-\[4\/5\] max-h-\[62svh\] w-full object-cover"/);
     expect(head).toContain('<ArtPlate id={artId} size="md" head className="hidden md:block" />');
     // The name stands on the icon's foot.
@@ -49,7 +49,9 @@ describe("a prayer's page", () => {
     // Two or three, they share the row evenly, a finger's height, with no ground or edge of their own.
     const css = read("app/globals.css");
     const rule = css.slice(css.indexOf(".prayer-action {"), css.indexOf("}", css.indexOf(".prayer-action {")));
-    expect(rule).toMatch(/flex: 1 1 0%;[^}]*min-width: 0;/);
+    expect(rule).toMatch(/flex: 1 1 0%;[^}]*min-width: max-content;/);
+    // With the largest letters in German "Save" lay over Share's mark: the row breaks where the words do not fit it.
+    expect(actions).toContain('<div data-service-quiet="" className="mt-2 flex flex-wrap gap-2">');
     expect(rule).toContain("min-height: 44px;");
     expect(rule).not.toMatch(/background|box-shadow|border:/);
     expect(css).not.toContain(".prayer-tile");

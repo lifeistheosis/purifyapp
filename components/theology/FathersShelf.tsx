@@ -26,7 +26,7 @@ export function FathersShelf({ fathers }: { fathers: { slug: string; name: strin
   if (fathers.length === 0) return null;
   return (
     <section className="mt-7">
-      <h3 className="text-body leading-tight text-paper">{t("study.theology.fathersInStudies")}</h3>
+      <h3 className="text-body leading-tight text-ink">{t("study.theology.fathersInStudies")}</h3>
       <ul className="no-scrollbar -mx-5 mt-3 flex gap-1.5 overflow-x-auto px-5 pb-1 md:mx-0 md:px-0">
         {fathers.map((f) => {
           const picture = onDevice ? fatherPicture({ saintSlug: f.slug, iconUrl: f.iconUrl }, native) : null;
@@ -36,13 +36,13 @@ export function FathersShelf({ fathers }: { fathers: { slug: string; name: strin
                 {/* Cut about his face, as FatherFace cuts it (1.9); a picture is not mirrored.
                     Over the house's plate, so a Father with no cleared picture, or whose
                     picture cannot come, is the plate, never a letter (build 93 note 1). */}
-                <span dir="ltr" data-carry={picture ? f.iconUrl || undefined : undefined} className="theology-face relative size-[52px] overflow-hidden rounded-full bg-night-soft">
+                <span dir="ltr" data-carry={picture ? f.iconUrl || undefined : undefined} className="theology-face relative size-[52px] overflow-hidden rounded-full bg-card">
                   <FacePlate size="disc" />
                   {picture ? (
                     <SaintFace key={picture.src} picture={picture} zoom={1.4} across={COVER_FACES[f.slug]?.[0]} className="relative" />
                   ) : null}
                 </span>
-                <span lang="en" dir="ltr" className="line-clamp-2 max-w-full text-center font-sans text-[10.5px] font-semibold leading-tight text-paper/70">
+                <span lang="en" dir="ltr" className="line-clamp-2 max-w-full text-center font-sans text-[10.5px] font-semibold leading-tight text-quiet">
                   {medallionName(f.name)}
                 </span>
               </Link>

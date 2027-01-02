@@ -250,7 +250,7 @@ describe("one look and it is done", () => {
     // Its own page says so in grey, never the red of a notice (his word, 2026-12-18).
     const onPage = src.slice(src.indexOf("export function NewOnPage"), src.indexOf("\n}\n", src.indexOf("export function NewOnPage")));
     expect(onPage).toContain('data-new-opened=""');
-    expect(onPage).toContain("bg-paper/45");
+    expect(onPage).toContain("bg-quiet");
     expect(onPage).not.toMatch(/crimson/);
   });
 });

@@ -91,7 +91,6 @@ export default function TryJournal({ row }: TryProps) {
 
         <JournalFeed
           items={items}
-          onOpen={() => {}}
           onRemove={(item) => setItems((was) => was.filter((i) => i.key !== item.key))}
           sourceLabel={sourceLabel}
         />

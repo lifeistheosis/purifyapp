@@ -68,6 +68,7 @@ import {
   type RopeArcPass,
   type RopeLook,
 } from "@/lib/prayers/rope";
+import { finishedSomething } from "@/lib/review/store";
 import { glide, handOver, pace } from "@/lib/prayers/ropeGlide";
 import { letGo, ropePicture, type RopePicture } from "@/lib/prayers/ropePicture";
 import { haptic, useReducedMotion } from "@/lib/ui/motion";
@@ -123,6 +124,8 @@ export function PrayerRope() {
     countRef.current = n;
     setCount(n);
     setTravel((x) => x + 1);
+    // A whole rope: nothing comes here, and on a calm page afterwards the store's own window may (components/review/ReviewHost.tsx).
+    if (ropeDone(n, choice.knotCount)) finishedSomething("rope");
   }, [choice.knotCount]);
 
   const pick = (patch: Partial<{ knotCount: KnotCount; line: string }>) => {

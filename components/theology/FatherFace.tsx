@@ -48,7 +48,7 @@ export function FatherFace({
     <span
       aria-hidden
       dir="ltr"
-      className={`theology-face relative block shrink-0 overflow-hidden rounded-full bg-night-soft ${className ?? ""}`}
+      className={`theology-face relative block shrink-0 overflow-hidden rounded-full bg-card ${className ?? ""}`}
       style={{ width: size, height: size }}
     >
       <FacePlate size="disc" />

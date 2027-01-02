@@ -67,7 +67,7 @@ async function loadPassages(page: SearchItem): Promise<Passage[]> {
   }
 }
 
-const ROW = "tap-press flex min-h-11 w-full min-w-0 items-center gap-3 rounded-xl px-2 py-1.5 text-start font-sans text-ui text-paper hover:bg-paper/[0.06]";
+const ROW = "tap-press flex min-h-11 w-full min-w-0 items-center gap-3 rounded-[10px] px-2 py-1.5 text-start font-sans text-ui text-ink hover:bg-fill";
 
 function iconFor(page: SearchItem) {
   if (workAt(page.href)) return <Quill size={18} />;
@@ -93,17 +93,17 @@ export function quoteFrom(page: Pick<SearchItem, "href" | "group">): From {
   return "lives";
 }
 
-/** A group's name in the sheet: the small line, and the Plus mark where the group is Plus's. */
+/** A group's name in the sheet, and the Plus mark where the group is Plus's. */
 function GroupName({ name, mark = false }: { name: string; mark?: boolean }) {
   return (
-    <p role="heading" aria-level={3} className="flex min-h-9 items-center gap-2 px-1 font-sans text-caption font-semibold text-paper/55">
+    <p role="heading" aria-level={3} className="ui-heading flex items-center gap-2">
       {name}
       {mark ? <PlusMark /> : null}
     </p>
   );
 }
 
-/** The sheet's row: a name, one line, the chevron; a hairline between rows (.). */
+/** The sheet's row: a name, one line, the chevron; a hairline between rows (.ui-group). */
 const SHEET_ROW = "ui-row min-w-0";
 
 export function LibraryQuote({
@@ -191,12 +191,12 @@ export function LibraryQuote({
       <div data-quote-passages="" className={inSheet ? undefined : "px-3 pt-1"}>
         {inSheet ? (
           // The page the passages are from, whole: the sheet's own chevron is the way back to the results.
-          <p data-quote-from="" className="px-1 pb-2 font-sans text-detail font-semibold leading-[1.4] text-paper/85">
+          <p data-quote-from="" className="ui-text px-1 pb-2 font-semibold">
             {page.sublabel && workAt(page.href) ? `${page.sublabel}, ${page.label}` : page.label}
           </p>
         ) : (
           <button type="button" onPointerDown={(e) => e.preventDefault()} onClick={() => setPage(null)} className={ROW}>
-            <ChevronLeft size={18} className="shrink-0 text-paper/80 rtl:-scale-x-100" />
+            <ChevronLeft size={18} className="shrink-0 rtl:-scale-x-100" />
             <span className="min-w-0 flex-1 truncate">{page.sublabel && workAt(page.href) ? `${page.sublabel}, ${page.label}` : page.label}</span>
             <span className="sr-only">{t("common.back")}</span>
           </button>
@@ -204,9 +204,9 @@ export function LibraryQuote({
         <SearchField value={find} onChange={setFind} placeholder={t("journal.page.quoteFind")} />
         <ul className={cn("mt-1", !inSheet && "max-h-[38vh] overflow-y-auto")}>
           {passages === null ? (
-            <li className="flex min-h-11 items-center px-2 font-sans text-ui text-paper/80">{t("common.loading")}</li>
+            <li className="ui-line flex min-h-11 items-center px-2">{t("common.loading")}</li>
           ) : shown.length === 0 ? (
-            <li className="flex min-h-11 items-center px-2 font-sans text-ui text-paper/80">{t("search.nothingFound", { query: find || page.label })}</li>
+            <li className="ui-line flex min-h-11 items-center px-2">{t("search.nothingFound", { query: find || page.label })}</li>
           ) : (
             shown.map((p, i) => (
               <li key={`${p.anchor ?? ""}-${i}`}>
@@ -218,10 +218,10 @@ export function LibraryQuote({
                     const block = passageQuote(page, p);
                     if (block) onPick(block);
                   }}
-                  className="tap-press block min-h-11 w-full rounded-xl px-2 py-2 text-start hover:bg-paper/[0.06]"
+                  className="tap-press block min-h-11 w-full rounded-[10px] px-2 py-2 text-start hover:bg-fill"
                 >
                   {/* Whole: what the reader reads here is what lands, word for word. */}
-                  <span dir="auto" data-mock-allow="emdash" data-mock-why="a passage of the library, as its edition prints it" className="block font-serif text-body leading-[1.55] text-paper">
+                  <span dir="auto" data-mock-allow="emdash" data-mock-why="a passage of the library, as its edition prints it" className="block font-serif text-body leading-[1.55] text-ink">
                     {p.text}
                   </span>
                 </button>
@@ -250,19 +250,19 @@ export function LibraryQuote({
           data-quote-own=""
           onPointerDown={(e) => e.preventDefault()}
           onClick={onOwn}
-          className="tap-press mt-1 inline-flex min-h-11 items-center px-1 font-sans text-detail font-semibold text-paper/70 underline underline-offset-4 hover:text-paper"
+          className="ui-quiet tap-press mt-3"
         >
           {t("journal.page.quoteOwn")}
         </button>
         {verses.length > 0 ? (
-          <section data-quote-group="scripture" className="mt-1">
+          <section data-quote-group="scripture" className="mt-5">
             <GroupName name={t("bible.eyebrow")} />
-            <ul>
+            <ul className="ui-group mt-3">
               {verses.map((b) => (
                 <li key={`${b.book}-${b.chapter}-${b.from}`}>
                   <button type="button" onPointerDown={(e) => e.preventDefault()} onClick={() => onPick(b)} className={SHEET_ROW}>
-                    <span className="min-w-0 flex-1 font-sans text-ui font-semibold text-paper">{verseLabel(b)}</span>
-                    <ChevronRight aria-hidden size={14} className="shrink-0 text-paper/50 rtl:-scale-x-100" />
+                    <span className="ui-words">{verseLabel(b)}</span>
+                    <ChevronRight aria-hidden size={16} className="rtl:-scale-x-100" />
                   </button>
                 </li>
               ))}
@@ -270,17 +270,17 @@ export function LibraryQuote({
           </section>
         ) : null}
         {groups.map((g) => (
-          <section key={g.id} data-quote-group={g.id} className="mt-3">
+          <section key={g.id} data-quote-group={g.id} className="mt-5">
             <GroupName name={t(g.key)} mark={locked} />
-            <ul>
+            <ul className="ui-group mt-3">
               {g.pages.map((p) => (
                 <li key={p.id}>
                   <button type="button" data-quote-page={p.href} onPointerDown={(e) => e.preventDefault()} onClick={() => open(p)} className={SHEET_ROW}>
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-sans text-ui font-semibold leading-tight text-paper">{p.label}</span>
-                      {p.sublabel ? <span className="mt-0.5 block font-sans text-caption text-paper/60">{p.sublabel}</span> : null}
+                    <span className="ui-words">
+                      {p.label}
+                      {p.sublabel ? <small>{p.sublabel}</small> : null}
                     </span>
-                    <ChevronRight aria-hidden size={14} className="shrink-0 text-paper/50 rtl:-scale-x-100" />
+                    <ChevronRight aria-hidden size={16} className="rtl:-scale-x-100" />
                   </button>
                 </li>
               ))}
@@ -288,7 +288,7 @@ export function LibraryQuote({
           </section>
         ))}
         {q.trim().length >= 2 && verses.length === 0 && groups.length === 0 && items.length > 0 ? (
-          <p aria-live="polite" className="mt-3 px-1 font-sans text-detail leading-[1.5] text-paper/70">
+          <p aria-live="polite" className="ui-line mt-3 px-1">
             {t("search.nothingFound", { query: q.trim() })}
           </p>
         ) : null}
@@ -309,7 +309,7 @@ export function LibraryQuote({
         {verses.map((b) => (
           <li key={`${b.book}-${b.chapter}-${b.from}`}>
             <button type="button" onPointerDown={(e) => e.preventDefault()} onClick={() => onPick(b)} className={ROW}>
-              <Book size={18} className="shrink-0 text-paper/80" />
+              <Book size={18} className="shrink-0" />
               <span className="min-w-0 flex-1"><span className="line-clamp-2">{verseLabel(b)}</span></span>
             </button>
           </li>
@@ -317,10 +317,10 @@ export function LibraryQuote({
         {pages.map((p) => (
           <li key={p.id}>
             <button type="button" data-quote-page={p.href} onPointerDown={(e) => e.preventDefault()} onClick={() => open(p)} className={ROW}>
-              <span className="shrink-0 text-paper/80">{iconFor(p)}</span>
+              <span className="shrink-0">{iconFor(p)}</span>
               <span className="min-w-0 flex-1 leading-tight">
                 <span className="line-clamp-2">{p.label}</span>
-                {p.sublabel ? <span className="line-clamp-2 text-detail text-paper/80">{p.sublabel}</span> : null}
+                {p.sublabel ? <span className="ui-caption line-clamp-2">{p.sublabel}</span> : null}
               </span>
               {locked && quoteNeedsPlus(p.href) ? <PlusMark className="shrink-0" /> : null}
             </button>
@@ -328,7 +328,7 @@ export function LibraryQuote({
         ))}
         <li>
           <button type="button" data-quote-own="" onPointerDown={(e) => e.preventDefault()} onClick={onOwn} className={ROW}>
-            <ChatBubble size={18} className="shrink-0 text-paper/80" />
+            <ChatBubble size={18} className="shrink-0" />
             <span className="min-w-0 flex-1">{t("journal.page.quoteOwn")}</span>
           </button>
         </li>

@@ -14,7 +14,8 @@ process.chdir(ROOT);
 await import("./lib/register-alias.mjs");
 const { shownCite } = await import("@/lib/citations/shown");
 const { getBook } = await import("@/lib/bible/books");
-const { fromOf, hookOf, keptOf, quotesWaiting } = await import("@/lib/today/stories/words");
+const { dayOf, fromOf, hookOf, keptOf, quotesWaiting } = await import("@/lib/today/stories/words");
+const { iconWaits } = await import("@/lib/saints/iconRights");
 
 const FROM = "docs/plans/update-notes/saints/story";
 const TOLD = "lib/today/stories/told";
@@ -30,10 +31,13 @@ const slugs = asked.length ? asked : readdirSync(FROM).filter((f) => f.endsWith(
 for (const slug of slugs) {
   const story = json(`${FROM}/${slug}.json`);
   if (story.slug !== slug) throw new Error(`${slug}: the file says "${story.slug}"`);
-  // A book that waits for a priest's word is neither quoted nor opened to a reader before it.
-  const waiting = quotesWaiting(story);
-  if (waiting !== Boolean(story.waits)) throw new Error(`${slug}: ${waiting ? 'it leans on a book that waits for a priest: "waits": true belongs in its file' : 'nothing it leans on waits any more: take "waits" out of its file'}`);
+  // A book that waits for a priest's word is neither quoted nor opened to a reader before it, and a story opens out of its
+  // saint's icon: where that waits for somebody who knows icons, the story waits with it.
+  const waiting = quotesWaiting(story) || iconWaits(slug);
+  if (waiting !== Boolean(story.waits)) throw new Error(`${slug}: ${waiting ? 'its icon, or a book it leans on, waits for a priest: "waits": true belongs in its file' : 'nothing it leans on waits any more: take "waits" out of its file'}`);
   for (const reader of ["orthodox", "learning", "new"]) if (!story.doors?.[reader]?.label || !story.doors[reader].href) throw new Error(`${slug}: no door for "${reader}" after the last card`);
+  // Today tells it on that day alone: he may be kept on others too.
+  if (!dayOf(story)) throw new Error(`${slug}: the first card names no day ("day": "January 17")`);
   // It stands alone under his name on Today, in two lines on a small phone.
   if (hookOf(story).length > 70) throw new Error(`${slug}: the first sentence has ${hookOf(story).length} letters, and at most 70 stand under the name: "${hookOf(story)}"`);
   const last = story.cards.length - 1;
@@ -52,6 +56,6 @@ for (const slug of slugs) {
 }
 
 const told = existsSync(TOLD) ? readdirSync(TOLD).filter((f) => f.endsWith(".json")).sort() : [];
-const heads = told.map((f) => [f.slice(0, -5), json(`${TOLD}/${f}`)]).map(([slug, story]) => `  "${slug}": ${line({ minutes: story.minutes, hook: hookOf(story), kept: keptOf(story), ...(fromOf(story) ? { from: fromOf(story) } : {}), ...(story.waits ? { waits: true } : {}) })}`);
+const heads = told.map((f) => [f.slice(0, -5), json(`${TOLD}/${f}`)]).map(([slug, story]) => `  "${slug}": ${line({ day: dayOf(story), minutes: story.minutes, hook: hookOf(story), kept: keptOf(story), ...(fromOf(story) ? { from: fromOf(story) } : {}), ...(story.waits ? { waits: true } : {}) })}`);
 writeFileSync(HEADS, `{\n${heads.join(",\n")}\n}\n`);
 console.log(`${told.length} in lib/today/stories/heads.json`);

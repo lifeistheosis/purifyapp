@@ -14,6 +14,11 @@
       "say": "New: when you place one, you see each choice as it will look",
       "picture": "fixes/frames/n71-choose.webp",
       "old": null
+    },
+    {
+      "say": "The same eight on the iPhone, in Dark and in Parchment",
+      "picture": "fixes/frames/n71-iphone.webp",
+      "old": null
     }
   ]
 }

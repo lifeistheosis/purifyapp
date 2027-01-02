@@ -48,6 +48,8 @@ import Link from "next/link";
 import { LICENCE_PAGES } from "@/lib/credits/licencePages";
 import { WebOnly } from "@/components/platform/PlatformGate";
 
+import "./focus.css";
+
 /** Where a mark in a book's introduction leads: its source, under the introduction. */
 const INTRO_SOURCE = "intro-source-";
 
@@ -88,7 +90,7 @@ const INTRO_SOURCE = "intro-source-";
  * arriving one after another (globals.css, "The page"). What stood above the
  * title until 1.7 (the row of pills, the search, the chapter strip), the top
  * bar's own buttons and the reader's settings are in the ••• sheet
- * (ReaderMoreSheet); the floating pill at the foot turns the chapter, says
+ * (ReaderSheet); the floating pill at the foot turns the chapter, says
  * the verse and the minutes left, and holds Listen. The plates, the pill
  * and, in the apps, the tab bar step away as the reader reads on and come
  * back on a scroll up (lib/ui/scrollAway.ts). The words are Large for a
@@ -280,7 +282,7 @@ export function ChapterScreen({
                         note 25): the computer's place for the phone's sound
                         button on the chapter's pill. */}
                     <AmbienceButton variant="toolbar" />
-                    <ReaderSettingsMenu showInterlinear={greekOffered} startSize={BIBLE_START_SIZE} />
+                    <ReaderSettingsMenu startSize={BIBLE_START_SIZE} />
                     {greekOffered && <InterlinearToggle />}
                     <ReaderFocusButton />
                   </div>

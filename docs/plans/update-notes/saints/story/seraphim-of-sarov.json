@@ -1,0 +1,51 @@
+{
+  "slug": "seraphim-of-sarov",
+  "minutes": 1,
+  "cards": [
+    {
+      "title": "St. Seraphim of Sarov",
+      "day": "January 2",
+      "text": "At midnight the bears and wolves come to his hut, and wait. Inside, a monk is praying. When he has finished, he feeds them bread from his hand."
+    },
+    {
+      "scene": "forest",
+      "text": "He is Seraphim, and this is a forest in Russia, more than two hundred years ago. With his abbot’s blessing he lives here alone, with a garden, a beehive and the Gospels.",
+      "gloss": "Abbot: the head of a monastery"
+    },
+    {
+      "text": "For a thousand days and nights he prays on a rock, with little rest, his hands raised: “God be merciful to me a sinner.”",
+      "cite": { "kind": "scripture", "book": "luke", "chapter": 18, "from": 13 }
+    },
+    {
+      "text": "Three robbers come for money. Seraphim lays down his axe: he remembers what Jesus said of the sword. They beat him, and leave him for dead. In his hut they find only icons and a few potatoes.",
+      "gloss": "What Jesus said of the sword: all who take it will die by it"
+    },
+    {
+      "text": "The doctors wonder that he is alive. The Mother of God appears to him and heals him, but he stays bent over. He forgives the robbers, and asks that nobody punish them.",
+      "gloss": "The Mother of God: Mary, the mother of Jesus"
+    },
+    {
+      "text": "Later he goes back to the monastery, shuts his door and keeps silent for many years. Then the Mother of God tells him to open it to everyone."
+    },
+    {
+      "text": "He is seventy-one, and now anyone may come. In every season he greets each one the same way: Christ is risen, my joy!",
+      "gloss": "Christ is risen: what Orthodox Christians say to each other at Pascha, the feast of His rising from the dead"
+    },
+    {
+      "text": "A little girl tells her friends: he only looks old. Inside he is a child like us."
+    },
+    {
+      "text": "On January 2, 1833, the monks find him on his knees before the Mother of God’s icon. He has died praying."
+    },
+    {
+      "title": "Take this with you today",
+      "text": "Gain a peaceful spirit, he taught, and thousands around you will be saved. Jesus says: “Peace I leave with you, my peace I give unto you ...”",
+      "cite": { "kind": "scripture", "book": "john", "chapter": 14, "from": 27 }
+    }
+  ],
+  "doors": {
+    "orthodox": { "label": "Read what he taught", "href": "/saints/seraphim-of-sarov/spiritual-instructions" },
+    "learning": { "label": "He was an elder: what is that?", "href": "/dictionary#elder" },
+    "new": { "label": "Where his prayer comes from", "href": "/bible/luke/18#v9" }
+  }
+}

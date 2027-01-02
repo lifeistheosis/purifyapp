@@ -18,5 +18,6 @@
     "commit ad181074d",
     "docs/plans/update-notes/fixes/patches/devices.patch",
     "docs/plans/v2.1/desktop/after-january-1/dates.patch"
-  ]
+  ],
+  "tree": "08ea4dbda0ac55c12ad60c61509f0c1d897cb0c6"
 }

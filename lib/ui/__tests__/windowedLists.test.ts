@@ -13,10 +13,11 @@ import { describe, expect, it } from "vitest";
  * every card and nothing above can change size ... and the same @supports
  * for any other list that windows the same way").
  *
- * Two lists draw only the rows near the screen (`content-visibility:
+ * Three lists draw only the rows near the screen (`content-visibility:
  * auto`) and give every other row a height to stand in for it: the saints'
- * rows (their cards until 2026-12-18) and Community's posts (History's rows
- * were a third, drawn whole since 2026-11-12). A row is seldom the height it is
+ * rows (their cards until 2026-12-18), Community's posts, and the contents of
+ * a book of sixty chapters or more (N24: six hundred names in a sheet that
+ * opens under a finger; History's rows were drawn so until 2026-11-12). A row is seldom the height it is
  * given. A reader whom Back has returned deep into the list has every row
  * above still undrawn, and each one that draws in as they scroll up changes
  * by its own difference. A browser that anchors its scroll moves the page by
@@ -105,13 +106,14 @@ function windowed(): Found[] {
 describe("a list that draws only the rows near the screen", () => {
   const found = windowed();
 
-  it("is one of two, each named: a third is thought about before it is added here", () => {
+  it("is one of three, each named: a fourth is thought about before it is added here", () => {
     // History's timeline was a third until 2026-11-12: its rows are of four
     // heights, so no one room stood in for them, and a row a reader was taken
     // to moved as the rows round it drew (lib/history/__tests__/rowRoom.test.ts).
     expect(found.map((f) => `${f.file} ${f.what}`).sort()).toEqual([
       "app/globals.css .cv-row",
       "components/community/CommunityClient.tsx supports-[overflow-anchor:auto]:[content-visibility:auto]",
+      "components/reading/front.module.css .far li",
     ]);
   });
 

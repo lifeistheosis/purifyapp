@@ -88,9 +88,9 @@ export function PlansClient({ minutes }: { minutes: Record<string, number> }) {
     <div className="mt-6 pb-16">
       {/* 1.9 (s4-05): yesterday missed is offered back, never a broken streak. */}
       {catching !== null ? (
-        <p className="mb-3 font-sans text-detail font-semibold text-paper/80">{t("plans.catchUp", { streak: tn("plans.streak", catching) })}</p>
+        <p className="mb-3 font-sans text-detail font-semibold text-ink">{t("plans.catchUp", { streak: tn("plans.streak", catching) })}</p>
       ) : streak > 0 ? (
-        <p className="mb-3 font-sans text-detail font-semibold text-paper/80">{tn("plans.streak", streak)}</p>
+        <p className="mb-3 font-sans text-detail font-semibold text-ink">{tn("plans.streak", streak)}</p>
       ) : null}
 
       {current ? (
@@ -110,7 +110,7 @@ export function PlansClient({ minutes }: { minutes: Record<string, number> }) {
       {tiles.length > 0 ? (
         <section aria-labelledby={current || seasonPlan ? "plans-more" : undefined} aria-label={current || seasonPlan ? undefined : t("plans.title")} className={cn((current || seasonPlan) && "mt-8")}>
           {current || seasonPlan ? (
-            <h2 id="plans-more" className="text-caption text-paper/55">
+            <h2 id="plans-more" className="text-caption text-quiet">
               {t("plans.more")}
             </h2>
           ) : null}
@@ -147,8 +147,8 @@ export function PlansClient({ minutes }: { minutes: Record<string, number> }) {
                         className="plan-tile-picture absolute inset-0 h-full w-full"
                       />
                     </span>
-                    <span className="relative block font-sans text-ui font-semibold leading-tight text-paper">{t(`plans.${plan.id}.name`)}</span>
-                    <span className="relative mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 font-sans text-caption text-paper/70">
+                    <span className="relative block font-sans text-ui font-semibold leading-tight text-ink">{t(`plans.${plan.id}.name`)}</span>
+                    <span className="relative mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 font-sans text-caption text-quiet">
                       {where}
                       {locked ? <span className={cn(PREMIUM_CHIP, "px-2")}>{t("study.purifyPlus")}</span> : null}
                     </span>
@@ -190,19 +190,19 @@ function ContinueCard({
   const total = plan.days.length;
   return (
     <section aria-labelledby="plans-continue" data-plans-continue="" className="ui-card">
-      <p className="font-sans text-caption font-semibold text-paper/55">{t("plans.dayOf", { day: next + 1, total })}</p>
-      <h2 id="plans-continue" className="mt-1 text-title-sm leading-snug text-paper">
+      <p className="font-sans text-caption font-semibold text-quiet">{t("plans.dayOf", { day: next + 1, total })}</p>
+      <h2 id="plans-continue" className="mt-1 text-title-sm leading-snug text-ink">
         <Link href={`/plans/${plan.id}`} className="hit-44 hover:underline">
           {t(`plans.${plan.id}.name`)}
         </Link>
       </h2>
-      <p className="mt-1 font-sans text-caption text-paper/55">
+      <p className="mt-1 font-sans text-caption text-quiet">
         {minutes ? `${reading(next)} · ${t("plans.minutesADay", { min: minutes })}` : reading(next)}
       </p>
       {/* No zero as a first sight (round 1's rule, build 97 note 7): the bar from the first day read. */}
       {read > 0 ? (
-        <span aria-hidden className="mt-4 block h-1 overflow-hidden rounded-full bg-paper/10">
-          <span className="block h-full rounded-full bg-paper/80" style={{ width: `${Math.round((read / total) * 100)}%` }} />
+        <span aria-hidden className="mt-4 block h-1 overflow-hidden rounded-full bg-line">
+          <span className="block h-full rounded-full bg-ink" style={{ width: `${Math.round((read / total) * 100)}%` }} />
         </span>
       ) : null}
       <button
@@ -254,13 +254,13 @@ function SeasonCard({
         </span>
         <div className="p-5">
           {date ? (
-            <p className="font-sans text-caption font-semibold text-paper/55">{t("plans.season.begins", { date })}</p>
+            <p className="font-sans text-caption font-semibold text-quiet">{t("plans.season.begins", { date })}</p>
           ) : null}
-          <h2 id="plans-season" className={cn("text-title-sm leading-snug text-paper", date && "mt-1")}>
+          <h2 id="plans-season" className={cn("text-title-sm leading-snug text-ink", date && "mt-1")}>
             {t(`plans.${plan.id}.name`)}
           </h2>
-          <p className="mt-1 font-sans text-detail leading-[1.55] text-paper/70">{t(`plans.${plan.id}.body`)}</p>
-          <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 font-sans text-caption text-paper/50">
+          <p className="mt-1 font-sans text-detail leading-[1.55] text-quiet">{t(`plans.${plan.id}.body`)}</p>
+          <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 font-sans text-caption text-quiet">
             {minutes ? `${tn("plans.days", plan.days.length)} · ${t("plans.minutesADay", { min: minutes })}` : tn("plans.days", plan.days.length)}
             {locked ? <span className={PREMIUM_CHIP}>{t("study.purifyPlus")}</span> : null}
           </p>

@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { NO_ROOM, roomUnder, sheetTakes, type ScrollBox } from "@/lib/ui/sheetGesture";
+import { NO_ROOM, roomUnder, sheetTakes, sweepTakes, type ScrollBox } from "@/lib/ui/sheetGesture";
 
 /**
  * Build 97 note 8, the owner on the Plus preview's Ambience page: "when you
@@ -99,6 +99,34 @@ describe("who takes the gesture", () => {
     expect(sheetTakes({ dy: 7, room: NO_ROOM, bodyTop: 0, atHalf: true })).toBe(true);
     expect(sheetTakes({ dy: -7, room: NO_ROOM, bodyTop: 0, atHalf: true })).toBe(true);
     expect(sheetTakes({ dy: -7, room: NO_ROOM, bodyTop: 0, atHalf: false })).toBe(false);
+  });
+});
+
+// The reader's settings (his note 23 of 2026-12-29): a shelf of looks swept sideways in a sheet that is pulled up and down.
+describe("a row in the sheet that is swept sideways (data-sheet-sweep)", () => {
+  const SLOP = 6;
+
+  it("says nothing until the finger has gone far enough to say", () => {
+    expect(sweepTakes(0, 0, SLOP)).toBeNull();
+    expect(sweepTakes(5, -5, SLOP)).toBeNull();
+  });
+
+  it("is the row's when the finger sets out along it, slanted or not, and the sheet's when it sets out up or down", () => {
+    expect(sweepTakes(9, 0, SLOP)).toBe(true);
+    expect(sweepTakes(-9, 7, SLOP)).toBe(true);
+    expect(sweepTakes(2, -8, SLOP)).toBe(false);
+    expect(sweepTakes(-7, 8, SLOP)).toBe(false);
+    // As far one way as the other: the sheet's, as everywhere in it.
+    expect(sweepTakes(7, 7, SLOP)).toBe(false);
+  });
+
+  it("is asked once: a gesture that is the row's stays the row's to its end, and the other goes on to the sheet's own rule", () => {
+    const hook = fs.readFileSync(path.join(process.cwd(), "lib/ui/useDraggableSheet.ts"), "utf8");
+    const start = hook.slice(hook.indexOf("const onStart = (e: TouchEvent)"), hook.indexOf("const onMove = (e: TouchEvent)"));
+    const move = hook.slice(hook.indexOf("const onMove = (e: TouchEvent)"), hook.indexOf("const onEnd = ()"));
+    expect(start).toContain('asks = !!(e.target as Element | null)?.closest?.("[data-sheet-sweep]");');
+    expect(move).toMatch(/if \(row === null\) return;\s*asks = false;\s*if \(row\) \{\s*tracking = false;\s*return;\s*\}/);
+    expect(move.indexOf("sweepTakes(")).toBeLessThan(move.indexOf("sheetTakes("));
   });
 });
 

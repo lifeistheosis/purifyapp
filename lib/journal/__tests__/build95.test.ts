@@ -43,14 +43,15 @@ describe("the journal's page for the day arrives whole", () => {
     expect(today).not.toMatch(/useChurchDay\(\)/);
   });
 
-  it("holds no stand-in of another height for the frame before", () => {
-    expect(today).not.toMatch(/min-h-\[200px\]/);
-    expect(today).toMatch(/if \(!day\) return null;/);
+  it("keeps the room of its line before the day is known, and bakes no date of its own in", () => {
+    // The line of what is in the journal has its height before it has its words.
+    expect(today).toMatch(/data-journal-count="" className="[^"]*min-h-\[21px\]/);
+    expect(today).not.toContain("new Date()");
   });
 
   it("reads the day's highlights with the day, not a frame after it", () => {
-    expect(today).not.toMatch(/useEffect/);
-    expect(today).not.toMatch(/setHighlights/);
+    const from = code(read("components/journal/BeginFrom.tsx"));
+    for (const src of [today, from]) expect(src).not.toMatch(/useEffect|setHighlights/);
   });
 
   it("bakes no date into the export: on the server there is no day", () => {
@@ -205,39 +206,52 @@ describe("the keyboard comes only from the reader's tap where they write", () =>
 });
 
 /**
- * The journal's page, redrawn in the approved look (note 4, "needs to be
- * refined + smoother"): it opens as a chapter does, today's page stands on
- * the night, the question of an empty journal is a row to tap, and Write
- * stands on the house's fade, out of the keyboard's way.
+ * The journal's page, drawn new (N13 of the update notes: what was written
+ * before started too low). It opens on the day and the words already in it,
+ * and what there is to write about is where a reader looks for it. Until then
+ * it opened as a chapter does (a mark, its name in the middle, a line in
+ * italics, a short rule), with the day's readings in a card and Write as a
+ * pill over the first entry.
  */
-describe("the journal's page in the approved look", () => {
+describe("the journal's page", () => {
   const client = code(read("components/journal/JournalClient.tsx"));
   const today = code(read("components/journal/TodayPage.tsx"));
+  const begin = code(read("components/journal/BeginFrom.tsx"));
   const write = code(read("components/journal/WriteButton.tsx"));
+  const page = code(read("components/journal/JournalWritePage.tsx"));
 
-  it("opens as a chapter opens: the mark, its name, one line in italics, the short rule", () => {
-    expect(client).toMatch(/<header className="text-center">\s*<PurifyMark aria-hidden size=\{22\}/);
-    expect(client).toMatch(/<h1 id="journal-title" className="page-open-title [^"]*text-heading/);
-    expect(client).toMatch(/className="page-open-sub [^"]*italic[^"]*">\{t\("journal\.lede"\)\}/);
-    expect(client).toContain('className="page-open-rule mx-auto mt-5 block h-px w-7 bg-paper/25"');
+  it("is headed by its name and the day, with whom the day is of beside them, and no mark, rule or italics", () => {
+    expect(today).toMatch(/<h1 id="journal-title" className="text-title /);
+    expect(today).toContain("<DayPlate number=");
+    expect(client + today).not.toMatch(/PurifyMark|page-open-|italic|ui-card|dark-island/);
   });
 
-  it("today's page is the house's card, in every look", () => {
-    expect(today).toMatch(/className="ui-card /);
-    expect(today).not.toContain("dark-island");
+  it("puts nothing between Write and what was written but the one row of choices", () => {
+    // The plan's question and what was written on this day come after the first leaf.
+    expect(client).toMatch(/<JournalFeed[\s\S]*?between=\{between\}/);
+    const feed = code(read("components/journal/JournalFeed.tsx"));
+    expect(feed.indexOf("<DayLeaf")).toBeLessThan(feed.indexOf('data-journal-between=""'));
+    // What there is to write about is not drawn over it: the journal shows it only when nothing is in it.
+    expect(client.match(/<BeginFrom/g)).toHaveLength(1);
+    expect(client.slice(client.indexOf("items.length === 0 ? ("), client.indexOf("<JournalFeed"))).toContain("<BeginFrom opens onBegin={beginFrom} />");
   });
 
-  it("an empty journal's question is a row to tap, in the house's tray, with the pen", () => {
-    const empty = client.slice(client.indexOf('data-journal-empty=""'), client.indexOf("<JournalFeed"));
-    expect(empty).toMatch(/<div className="ui-group /);
-    expect(empty).toMatch(/className="ui-row"/);
-    expect(empty).toContain("<Pen size={18} />");
+  it("what there is to write about is a list of rows, each with a face or the pen, on a page with nothing on it", () => {
+    expect(begin).toContain('<ul className="ui-group mt-3">');
+    expect(begin).toContain('className="ui-row"');
+    expect(begin).toContain("<Pen size={20} />");
+    expect(begin).toContain("<SourceMark picture={bookPicture(r.book, native)} book />");
+    expect(page).toContain("<BeginFrom onBegin={beginFrom} />");
   });
 
-  it("Write floats over the page with no fade under it, and stands down for the keyboard", () => {
+  it("Write stands in the head; a round pen takes its place once the head has gone, and stands down for the keyboard and for Undo", () => {
     expect(write).not.toMatch(/-fade|--pill-lift|gradient/);
     expect(write).toContain("now-playing-lift over-player pointer-events-none fixed inset-x-0 bottom-0 z-[50]");
-    expect(write).toMatch(/if \(keyboard\) return null;/);
+    expect(write).toContain("const shown = away && !keyboard && !hidden;");
+    expect(client).toContain("hidden={!!entry}");
+    // Out of sight it takes no finger, no key and no reader's ear.
+    expect(write).toContain("aria-hidden={!shown}");
+    expect(write).toContain("tabIndex={shown ? undefined : -1}");
     // Still the journal's one way to write, and still not Plus's.
     expect(write.match(/data-journal-write=""/g)).toHaveLength(1);
     expect(write).not.toMatch(/PlusMark/);
@@ -248,11 +262,14 @@ describe("the journal's page in the approved look", () => {
  * Note 6: "visuals aren't really that good. even the image system". A page's
  * picture is its cover (Plus, from the verified artwork the apps carry). It
  * was chosen at the foot of the notebook's panel, from 60px squares, and shown
- * as a flat strip cut through the middle of the icon, and nowhere else.
+ * as a flat strip cut through the middle of the icon; until N13 of the update
+ * notes, as a band from edge to edge that cut the face in half.
  */
 describe("the page's picture", () => {
   const blocks = code(read("components/journal/PageBlocks.tsx"));
   const feed = code(read("components/journal/JournalFeed.tsx"));
+  const leaf = code(read("components/journal/DayLeaf.tsx"));
+  const cover = code(read("components/journal/PageCover.tsx"));
 
   it("has a row of its own in More, with Plus's mark for a reader without Plus, and promises it to no one", () => {
     const more = blocks.slice(blocks.indexOf('data-page-more=""'), blocks.indexOf('role="toolbar"'));
@@ -266,24 +283,46 @@ describe("the page's picture", () => {
     expect(panel).toContain('role="radiogroup"');
     expect(panel).toMatch(/className="no-scrollbar -mx-3 mt-1 flex snap-x gap-2 overflow-x-auto/);
     expect(panel).toMatch(/h-\[112px\] w-\[88px\] shrink-0 snap-start/);
-    expect(panel).toContain('current === c.id ? "border-paper" : "border-transparent"');
+    expect(panel).toContain('current === c.id ? "border-ink" : "border-transparent"');
     // Each is named for a screen reader by what it shows, from the rights registry.
     expect(panel).toContain("aria-label={c.alt}");
     // And it is no longer at the foot of the notebook's panel.
     expect(blocks.slice(blocks.indexOf("function PropsPanel("), blocks.indexOf("function CoverPanel("))).not.toMatch(/<CoverPanel|COVERS\.map/);
   });
 
-  it("stands at the page's head, rounded as the app's cards are, cut from where an icon's face is, and credited", () => {
-    const head = blocks.slice(blocks.indexOf('data-page-cover=""'), blocks.indexOf('data-journal-title=""'));
-    expect(head).toContain('className="block h-44 w-full rounded-[18px] object-cover object-[50%_22%]"');
+  it("stands whole beside the title, its cut at the face, and is credited", () => {
+    const head = blocks.slice(blocks.indexOf('data-page-head=""'), blocks.indexOf("{page.blocks.map("));
+    expect(head.indexOf("<TitleField")).toBeLessThan(head.indexOf("<PageCover"));
+    expect(head).toContain("grid-cols-[minmax(0,1fr)_auto]");
     expect(head).toContain("{cover.credit}");
-    expect(head).toContain("alt={cover.alt}");
+    expect(cover).toContain("alt={cover.alt}");
+    // Upright, as an icon is, and no wider than its own pixels carry.
+    expect(cover).toMatch(/aspect-\[4\/5\] w-\[120px\]/);
+    expect(cover).toContain("iconFace(cover.src)");
   });
 
-  it("shows on its page in the journal's list", () => {
-    expect(feed).toContain("cover: coverById(page.cover)?.src");
-    expect(feed).toMatch(/data-journal-entry-cover="" className="[^"]*size-14 shrink-0 rounded-\[12px\] object-cover/);
-    // The row is still one button, the words first.
-    expect(feed).toMatch(/data-journal-entry="" className="ui-row"/);
+  it("is carried from its page's row in the journal to the page, and back", () => {
+    expect(leaf).toContain("data-carry={coverCarry(page.cover.id)}");
+    expect(cover).toContain("data-carry-into={carried ? coverCarry(cover.id) : undefined}");
+    expect(blocks).toContain("<PageCover cover={cover} carried={onPage}");
+    // A picture is carried only from inside a link (lib/ui/routeMotion.ts).
+    expect(leaf).toMatch(/<Link href=\{href\} onClick=\{onClick\} data-journal-entry=""/);
+  });
+
+  it("shows on its page in the journal's list, after the words", () => {
+    expect(feed).toContain("const cover = coverById(page.cover);");
+    expect(leaf.indexOf("{page.text}")).toBeLessThan(leaf.indexOf('data-journal-entry-cover=""'));
+    expect(leaf).toMatch(/h-\[90px\] w-\[72px\] shrink-0 overflow-hidden rounded-\[10px\]/);
+  });
+
+  it("the title takes the lines it needs, and is never cut by its field", () => {
+    const title = blocks.slice(blocks.indexOf("function TitleField("), blocks.indexOf("function TextBlock("));
+    expect(title).toContain("<textarea");
+    expect(title).toContain("useWholeField(title)");
+    // One line of words all the same: Return goes on to the words, and a pasted line's end is a space.
+    expect(title).toContain('if (e.key !== "Enter") return;');
+    expect(title).toContain('.replace(/\\s*[\\r\\n]+\\s*/g, " ")');
+    // And a field grows again when its own width changes (the phone turned, a cover laid beside it).
+    expect(blocks).toContain("if (el.clientWidth === width) return;");
   });
 });

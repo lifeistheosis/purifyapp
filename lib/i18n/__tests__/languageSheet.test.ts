@@ -65,8 +65,8 @@ describe("the sheet's rows", () => {
   it("check the reader's own in the house's fill, never in gold letters, and bring it into view as the sheet opens", () => {
     expect(list).toContain("aria-selected={active}");
     expect(list).toContain('active && "bg-fill"');
-    expect(list).toContain('{active ? <Check size={18} className="shrink-0 text-paper" /> : null}');
-    expect(list).not.toMatch(/\btext-gold\b/);
+    expect(list).toContain('{active ? <Check size={18} className="shrink-0 text-ink" /> : null}');
+    expect(list).not.toMatch(/\btext-accent\b/);
     expect(list).toContain("ref={placeList}");
     expect(list).toMatch(/const row = el\?\.querySelector<HTMLElement>\('\[aria-selected="true"\]'\);[\s\S]*?scroller\.scrollTop = /);
     // Opened full, as the books sheet is: at its lower rest a sheet's body does not scroll, and the row could not be brought up.

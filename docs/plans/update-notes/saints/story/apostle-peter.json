@@ -9,7 +9,7 @@
     },
     {
       "text": "He was a fisherman until Jesus called him. Now he tells everyone that Jesus is risen. King Herod has already killed the Apostle James. Peter is next.",
-      "gloss": "King Herod: here Herod Agrippa"
+      "gloss": "King Herod: Herod Agrippa, not the Herod of the Christmas story"
     },
     {
       "text": "Outside, his friends do the one thing they can: “prayer was made without ceasing of the church unto God for him.”",
@@ -18,7 +18,7 @@
     },
     {
       "scene": "prison",
-      "text": "A light shines in the cell. An angel strikes his side, and wakes him: “Arise up quickly.” The chains fall from his hands.",
+      "text": "A light shines in the cell. An angel strikes Peter’s side, and wakes him: “Arise up quickly.” The chains fall from his hands.",
       "cite": { "kind": "scripture", "book": "acts", "chapter": 12, "from": 7 }
     },
     {
@@ -31,19 +31,21 @@
       "cite": { "kind": "scripture", "book": "acts", "chapter": 12, "from": 11 }
     },
     {
-      "text": "He goes to the house of Mary, Mark's mother, where many are praying. He knocks. A girl, Rhoda, knows his voice. She is so glad that she runs to tell them, and leaves him outside."
+      "text": "He goes to the house of Mary, Mark’s mother, where many are praying. He knocks. A girl, Rhoda, knows his voice. She is so glad that she runs to tell them, and leaves him outside."
     },
     {
-      "text": "They tell her that she is mad. Peter goes on knocking. They open, and there he is."
+      "text": "They tell her that she is mad. Peter goes on knocking. They open, and there he is.",
+      "gloss": "Mad: out of her mind"
     },
     {
-      "text": "Christians kept the chains. The sick who came to them in faith were healed. One was sent to Rome, and a church was built for it. Today the Church honors them."
+      "text": "Christians kept the chains. The Church tells that the sick who came to them in faith were healed. One chain was sent to Rome, and placed in a new church of St. Peter. Today the Church honors these chains."
     },
     {
       "title": "Take this with you today",
       "text": "That night he could sleep. Later he wrote to Christians in trouble: “Casting all your care upon him; for he careth for you.”",
-      "gloss": "Careth for you: cares for you",
-      "cite": { "kind": "scripture", "book": "1-peter", "chapter": 5, "from": 7 }
+      "gloss": "Upon him: upon God. Careth for you: cares for you",
+      "cite": { "kind": "scripture", "book": "1-peter", "chapter": 5, "from": 7 },
+      "needsCard": true
     }
   ],
   "doors": {

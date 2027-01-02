@@ -46,7 +46,7 @@ describe("a part of the website's code that did not come", () => {
     const screen = read("app/error.tsx");
     expect(screen).toContain("reloadMends(error)");
     expect(screen).toContain("mendByReload(error, () => here)");
-    expect(screen).toMatch(/if \(reloading\) return <main className="min-h-screen bg-night" aria-busy="true" \/>;/);
+    expect(screen).toMatch(/if \(reloading\) return <main className="min-h-screen bg-page" aria-busy="true" \/>;/);
   });
 
   it("tells the server which build a move comes from, on the website only", () => {

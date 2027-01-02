@@ -66,11 +66,11 @@ export function DiscordFirstRun() {
         id="discord-first-run-title"
         role="heading"
         aria-level={2}
-        className="font-sans text-ui font-semibold leading-snug text-paper"
+        className="font-sans text-ui font-semibold leading-snug text-ink"
       >
         {t("discordAsk.title")}
       </p>
-      <p id="discord-first-run-body" className="mt-1.5 font-sans text-detail leading-[1.55] text-paper/70">
+      <p id="discord-first-run-body" className="mt-1.5 font-sans text-detail leading-[1.55] text-quiet">
         {t("discordAsk.body")}
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -84,7 +84,7 @@ export function DiscordFirstRun() {
         <button
           type="button"
           onClick={() => answer(false)}
-          className="min-h-11 rounded-pill px-4 font-sans text-detail font-medium text-paper/70 transition-colors hover:bg-paper/10 hover:text-paper"
+          className="min-h-11 rounded-pill px-4 font-sans text-detail font-medium text-quiet transition-colors hover:bg-fill hover:text-ink"
         >
           {t("discordAsk.notNow")}
         </button>

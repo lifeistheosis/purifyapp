@@ -65,7 +65,7 @@ describe("drawn before the first paint, so nothing turns under the reader", () =
     expect(reader).toContain(`data-flow-default={flowable ? (proseByDefault(book) ? "prose" : "lines") : undefined}`);
     expect(reader).not.toContain("useReadingFlow");
     // The switch says what the page shows, and turning it sets <html> at once.
-    expect(read("components/bible/ReaderSettingsMenu.tsx")).toContain("const paragraphs = paragraphsIn(flow.paragraphs, book);");
+    expect(read("components/bible/ReaderSheet.tsx")).toContain("const paragraphs = paragraphsIn(flow.paragraphs, book);");
     expect(read("lib/reader/readingFlow.ts")).toContain(`document.documentElement.setAttribute(PARAGRAPHS_ATTR, on ? "on" : "off");`);
   });
 });

@@ -116,8 +116,8 @@ describe("a text's name, read aloud", () => {
 describe("the text's own picture, read aloud", () => {
   it("is On the Incarnation's cover, St. Athanasius's icon, where its page shows it", () => {
     const saint = getSaint("athanasius-the-great")!;
-    expect(bookPage(saint, "on-the-incarnation", true)?.header.card.cover?.src).toBeTruthy();
-    expect(read("components/saints/WritingReader.tsx")).toMatch(/art=\{about\?\.header\.card\.cover\?\.src \?\? null\}/);
+    expect(bookPage(saint, "on-the-incarnation", true)?.book.cover?.src).toBeTruthy();
+    expect(read("components/saints/WritingReader.tsx")).toMatch(/art=\{about\?\.book\.cover\?\.src \?\? null\}/);
     expect(read("components/saints/WritingReader.tsx")).toMatch(/by=\{sec\.voiceAuthor \?\? saint\.name\}\s*art=\{art\}/);
   });
 

@@ -307,12 +307,12 @@ export function PressToCopy() {
           ref={pillHere}
           data-press-pill=""
           className={
-            "press-pill-in pointer-events-auto inline-flex h-12 max-w-full items-stretch overflow-hidden rounded-full border bg-night font-sans text-detail font-semibold shadow-float transition-colors duration-150 " +
-            (copied ? "border-emerald-500/60 text-emerald-300" : "border-paper/20 text-paper")
+            "press-pill-in pointer-events-auto inline-flex h-12 max-w-full items-stretch overflow-hidden rounded-full border bg-page font-sans text-detail font-semibold shadow-float transition-colors duration-150 " +
+            (copied ? "border-green text-green" : "border-line text-ink")
           }
         >
           {/* With Save beside them the three sit closer, so "Quote in journal" stays whole at 360px. */}
-          <button type="button" onClick={onCopy} disabled={copied} className={"tap-press inline-flex items-center gap-2.5 active:bg-night-soft " + (savable ? "px-4" : "px-6")}>
+          <button type="button" onClick={onCopy} disabled={copied} className={"tap-press inline-flex items-center gap-2.5 active:bg-card " + (savable ? "px-4" : "px-6")}>
             {copied ? <Check size={18} /> : <Copy size={18} />}
             <span aria-live="polite">{copied ? t("common.copied") : t("common.copy")}</span>
           </button>
@@ -322,7 +322,7 @@ export function PressToCopy() {
               onClick={onQuote}
               data-press-quote={locked ? "locked" : ""}
               data-mock-allow="stripe" data-mock-why="the line between Copy and Quote in journal"
-              className={"tap-press inline-flex min-w-0 items-center gap-2 border-s border-paper/15 active:bg-night-soft " + (savable ? "pe-5 ps-4" : "pe-6 ps-5")}
+              className={"tap-press inline-flex min-w-0 items-center gap-2 border-s border-line active:bg-card " + (savable ? "pe-5 ps-4" : "pe-6 ps-5")}
             >
               {locked ? <PlusLock size={14} /> : <Pen size={18} className="shrink-0" />}
               <span className="min-w-0 truncate">{t("journal.quote.inJournal")}</span>
@@ -336,7 +336,7 @@ export function PressToCopy() {
               aria-label={saved ? t("study.saved.removeBookmark") : t("prayers.reader.bookmarkPrayer")}
               data-press-save=""
               data-mock-allow="stripe" data-mock-why="the line before Save, a prayer's own action in the hold's pill"
-              className="tap-press inline-flex shrink-0 items-center border-s border-paper/15 px-4 active:bg-night-soft"
+              className="tap-press inline-flex shrink-0 items-center border-s border-line px-4 active:bg-card"
             >
               <Bookmark size={18} filled={saved} />
             </button>

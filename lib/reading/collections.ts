@@ -5,7 +5,7 @@ import { workHref } from "./workHref";
  * The Purify collections (1.8): passages gathered on one subject, each copied
  * letter for letter from a text the app already carries, with its exact place
  * and an address that opens it there. The room's row by feeling opens them
- * (lib/reading/feelings.ts, components/reading/FeelingsRow.tsx), and each has
+ * (lib/reading/feelings.ts, components/reading/Feelings.tsx), and each has
  * its own calm page (app/(app)/reading/collections/[slug]).
  *
  * WHAT A PASSAGE IS. Scripture is whole verses of the app's own Bible, the

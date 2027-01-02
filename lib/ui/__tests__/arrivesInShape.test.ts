@@ -44,9 +44,14 @@ function classesAt(html: string, marker: string): string[] {
   return /class="([^"]*)"/.exec(tag)?.[1].split(/\s+/) ?? [];
 }
 
-async function workBeforeItsText(): Promise<string> {
+/** What stands over the chapter: the book's own page, as a book opens at its beginning, or its small cover (useOpening). */
+const opening = vi.hoisted(() => ({ stands: "place" as "front" | "place" }));
+vi.mock("@/components/saints/useWorkPlace", () => ({ useOpening: () => opening.stands }));
+
+async function workBeforeItsText(stands: "front" | "place" = "place"): Promise<string> {
   const { LazyWritingReader } = await import("@/components/saints/LazyWritingReader");
   const saint = { slug: "gregory-the-dialogist", name: "St. Gregory the Great" } as Parameters<typeof LazyWritingReader>[0]["saint"];
+  opening.stands = stands;
   return renderToStaticMarkup(createElement(LazyWritingReader, { saint, work: "morals-on-the-book-of-job" }));
 }
 
@@ -70,27 +75,24 @@ describe("a Father's work in the apps, before its text has come", () => {
     for (const c of ["pb-24", "safe-pb-reader", "font-serif", "leading-[1.6]"]) expect(outer, c).toContain(c);
     // The chapter's column (WritingReader's section: mx-auto w-full max-w-[680px]).
     // The column grows with the window on a computer since 2.0 (36em of the reader's size), in both.
-    expect(reader).toMatch(/className="mx-auto w-full max-w-\[680px\] xl:max-w-\[36em\] scroll-mt-24"/);
-    expect(html).toMatch(/class="mx-auto min-h-\[70vh\] w-full max-w-\[680px\] xl:max-w-\[36em\]"/);
+    expect(reader).toContain('className={`mx-auto w-full max-w-[680px] xl:max-w-[36em] scroll-mt-24 ${front ? "pt-10" : ""}`}');
+    expect(html).toMatch(/class="mx-auto min-h-\[70vh\] w-full max-w-\[680px\] xl:max-w-\[36em\] "/);
+    // Under the book's own page the text begins a step lower, in both (N24).
+    expect(await workBeforeItsText("front")).toMatch(/class="mx-auto min-h-\[70vh\] w-full max-w-\[680px\] xl:max-w-\[36em\] pt-10"/);
   });
 
   it("sets the head's lines in WorkHead's own type, so its words come where the bars stood", async () => {
     const html = await workBeforeItsText();
     const head = code("components/saints/WorkHead.tsx");
-    // WorkHead: the header's foot, the name's size and leading, the chapter's line, the rule.
-    expect(head).toContain('className="mb-5 text-center"');
-    expect(head).toMatch(/leading-\[1\.08\][^"]*"/);
-    expect(head).toContain('"text-[40px] min-[380px]:text-[44px]"');
-    expect(head).toContain("mt-1.5 block font-sans text-ui");
-    expect(head).toContain("mt-5 block h-px w-7 bg-line");
-    expect(html).toContain('class="mb-5 text-center"');
-    expect(html).toContain('class="relative block font-heading font-semibold text-[40px] leading-[1.08] min-[380px]:text-[44px]"');
-    expect(html).toContain('class="relative mt-1.5 block font-sans text-ui"');
-    expect(html).toContain('class="mx-auto mt-5 block h-px w-7 bg-line"');
+    // WorkHead: the header's foot, the book's name small, the chapter's name large, the rule (N24).
+    for (const line of ['className="mb-6 text-center"', "page-open-sub ui-line hit-44 mx-auto mb-1 block", '"text-title-sm" : "text-title"', "mt-5 block h-px w-7 bg-line"]) expect(head).toContain(line);
+    for (const line of ['class="mb-6 text-center"', 'class="ui-line relative mb-1 block"', 'class="relative block font-sans text-title font-semibold"', 'class="mx-auto mt-5 block h-px w-7 bg-line"']) expect(html).toContain(line);
     // Each line holds its own line box (an empty line in that type), with the bar laid in it,
     // centred without a transform (nothing that could read as moving on the still path).
-    expect(html).toMatch(/text-\[44px\]"> <div class="sk sk-strong absolute inset-0 m-auto/);
-    expect(html).toMatch(/text-ui"> <div class="sk sk-mid absolute inset-0 m-auto/);
+    expect(html).toMatch(/text-title font-semibold"> <div class="sk sk-strong absolute inset-0 m-auto/);
+    expect(html).toMatch(/mb-1 block"> <div class="sk sk-mid absolute inset-0 m-auto/);
+    // Under the book's own page its name stands there already, and not again.
+    expect(await workBeforeItsText("front")).not.toContain('class="ui-line relative mb-1 block"');
   });
 });
 

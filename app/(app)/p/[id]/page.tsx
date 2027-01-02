@@ -36,7 +36,7 @@ export default async function SharedJournalPage({ params }: { params: Params }) 
   const shared = await getSharedPage(id);
   if (!shared) notFound();
   return (
-    <section className="min-h-[calc(100dvh-72px)] bg-night px-5 py-10 md:py-16">
+    <section className="min-h-[calc(100dvh-72px)] bg-page px-5 py-10 md:py-16">
       <SharedPageView shared={shared} />
     </section>
   );

@@ -58,8 +58,8 @@ export function PremiumNavCta({
     "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-pill font-sans text-ui font-semibold transition-[background,border-color,color] duration-150 motion-reduce:transition-none",
     fullWidth ? "flex w-full px-5 py-3" : "px-5 py-2.5",
     activated
-      ? "border border-paper/15 bg-paper/[0.05] text-paper/90 hover:border-paper/30 hover:bg-paper/10 hover:text-paper"
-      : cn("premium-pill", active && "ring-1 ring-paper/40"),
+      ? "border border-line bg-fill text-ink hover:border-quiet"
+      : cn("premium-pill", active && "ring-1 ring-quiet"),
   );
   const inner = activated ? (
     <>

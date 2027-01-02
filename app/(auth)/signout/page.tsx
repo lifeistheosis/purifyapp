@@ -90,10 +90,10 @@ export default function SignOutPage() {
 
   return (
     <div className="text-center">
-      <h1 className="text-title text-paper leading-tight mb-2">
+      <h1 className="text-title text-ink leading-tight mb-2">
         {t("ui.signingYouOut")}
       </h1>
-      <p className="font-serif text-ui text-paper/75">
+      <p className="font-serif text-ui text-quiet">
         {t("ui.oneMomentWeAreTaking")}
       </p>
     </div>

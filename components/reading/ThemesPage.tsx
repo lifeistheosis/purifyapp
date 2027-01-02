@@ -27,9 +27,9 @@ const NAMES: Record<ThemeGroup, string> = {
 export function ThemesPage({ groups }: { groups: ThemeGroupShown[] }) {
   const { t, tn } = useTranslate();
   return (
-    <section className="bg-night px-5 pb-16 pt-4 md:px-8 md:pt-12">
+    <section className="bg-page px-5 pb-16 pt-4 md:px-8 md:pt-12">
       <div className="mx-auto w-full max-w-[1100px]">
-        <h1 className="hidden text-heading leading-tight text-paper md:block native-md-hidden">{t("reading.work.themes")}</h1>
+        <h1 className="hidden text-heading leading-tight text-ink md:block native-md-hidden">{t("reading.work.themes")}</h1>
         <div className="md:grid md:grid-cols-2 md:gap-x-5">
           {groups.map(({ group, themes }, i) => (
             <section key={group} aria-labelledby={`themes-${group}`} className={i === 0 ? "md:mt-8" : "mt-8"}>

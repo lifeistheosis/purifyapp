@@ -49,11 +49,23 @@ export const LIFE_QUOTES: Readonly<Record<string, readonly { words: string; cite
   "prophet-malachi": [
     { words: "Return to me, and I will return to you, saith the Lord Almighty.", cite: { kind: "scripture", book: "malachi", chapter: 3, from: 7 } },
   ],
+  "thaddeus-of-edessa": [
+    {
+      words: "If we have forsaken that which was our own, how shall we take that which is another’s?",
+      cite: { kind: "work", saint: "thaddeus-of-edessa", work: "the-abgar-documents", section: 20, paragraph: 0 },
+    },
+  ],
+  "prophet-micaiah": [
+    { words: "As the Lord lives, whatsoever the Lord shall say to me, that will I speak.", cite: { kind: "scripture", book: "1-kings", chapter: 22, from: 14 } },
+  ],
   "theodosius-the-cenobiarch": [
     {
       words: "If any one receives not the four general councils as the four gospels, let him be anathema.",
       cite: { kind: "work", saint: "theodosius-the-cenobiarch", work: "life-of-theodosius", section: 1, paragraph: 2 },
     },
+  ],
+  "macarius-the-great": [
+    { words: "Great strength hath gone forth from these hands.", cite: { kind: "work", saint: "macarius-the-great", work: "sayings-of-abba-macarius", section: 4, paragraph: 0 } },
   ],
 };
 

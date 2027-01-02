@@ -82,11 +82,11 @@ export function LeafPage({
   // are one block of it, and say so together.
   const both = line && nameLang && nameLang === lineLang ? nameLang : undefined;
   return (
-    <section data-leaf-page={kind} className="bg-night px-5 pb-10 pt-6 md:px-8 md:py-14">
+    <section data-leaf-page={kind} className="bg-page px-5 pb-10 pt-6 md:px-8 md:py-14">
       <article className="cascade cascade-tight mx-auto w-full max-w-[640px]">
         {/* On a computer, the way back up to the list; a phone has the bar's. */}
-        <p className="mb-5 hidden font-sans text-detail font-semibold text-paper/55 md:block native-md-hidden">
-          <Link href={up.href} className="hover:text-paper">
+        <p className="mb-5 hidden font-sans text-detail font-semibold text-quiet md:block native-md-hidden">
+          <Link href={up.href} className="hover:text-ink">
             <T k={up.label} />
           </Link>
         </p>
@@ -102,12 +102,12 @@ export function LeafPage({
               data-leaf-name=""
               lang={nameLang}
               dir={textDir(nameLang)}
-              className="text-title leading-[1.1] text-balance text-paper rtl:text-right hyphens-auto break-words"
+              className="text-title leading-[1.1] text-balance text-ink rtl:text-right hyphens-auto break-words"
             >
               {name}
             </h1>
             {line ? (
-              <p data-leaf-line="" lang={lineLang} dir={textDir(lineLang)} className="mt-1.5 font-sans text-detail leading-[1.4] text-paper/55 rtl:text-right">
+              <p data-leaf-line="" lang={lineLang} dir={textDir(lineLang)} className="mt-1.5 font-sans text-detail leading-[1.4] text-quiet rtl:text-right">
                 {line}
               </p>
             ) : null}
@@ -123,7 +123,7 @@ export function LeafPage({
 /** A leaf page's mark where there is no picture: its kind's glyph, lit, as a way's page wears its own. */
 export function LeafGlyph({ icon: Glyph, carry }: { icon: Icon; /** The name the row's mark travels under. */ carry?: string }) {
   return (
-    <span aria-hidden data-leaf-mark="glyph" data-carry-into={carry} className="theology-glyph shrink-0 text-paper">
+    <span aria-hidden data-leaf-mark="glyph" data-carry-into={carry} className="theology-glyph shrink-0 text-ink">
       <Glyph size={32} />
     </span>
   );
@@ -167,7 +167,7 @@ export function LeafPart({
 /** What a leaf page says of itself at its end: small, under a hairline, as the lists close. */
 export function LeafNote({ children }: { children: ReactNode }) {
   return (
-    <div data-leaf-note="" className="mt-10 space-y-3 border-t border-paper/8 pt-5 font-sans text-detail leading-[1.6] text-paper/55">
+    <div data-leaf-note="" className="mt-10 space-y-3 border-t border-line pt-5 font-sans text-detail leading-[1.6] text-quiet">
       {children}
     </div>
   );

@@ -4019,6 +4019,9 @@ function toKey(src: string): string {
     : src;
 }
 
+/** Whether the saint's picture waits for somebody who knows icons: then a reader has none of him, and nothing that opens out of it. */
+export const iconWaits = (slug: string): boolean => Object.entries(ICON_RIGHTS).some(([file, row]) => row.waits === true && file.replace(/(\.v\d+)?\.jpg$/, "") === slug);
+
 /** Settled rights for an icon, or null when it is still in the debt. */
 export function iconRightsFor(src: string): IconRights | null {
   return ICON_RIGHTS[toKey(src)] ?? null;

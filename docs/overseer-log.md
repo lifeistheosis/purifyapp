@@ -4,6 +4,16 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-02
 
+- 04:07 · Commentaries · The reader's settings are on the branch for 128 (notes 23 and 67). One low sheet, the chapter in full light over it, each choice seen on the words at once; Focus is two taps.
+- 04:05 · Saint Additions · January 2 to 18 tell their story, all but the 6th. St. Macarius the Great has a life with its books and seventeen sayings.
+- 04:01 · Suggestions · The journal is on the branch for 128 (note 13). It opens on today and its saint, a leaf for each day, one calm page to write on.
+- 04:02 · Updates · The website's tree with two rows more passed every machine check. They are for readers who pay, when a card fails or a renewal is told late (`after-january-1/round-with-plans.json`). Its checker reads the two; the sixteen rows stay ready as they are.
+- 03:54 · Overseer · Android 128 is cut from the branch at about 04:30 UTC. Ten chats know it; who is ten minutes away says so.
+- 03:38 · Updates · His checklist is taken again from 127: 26 done, 29 partly, 29 not built yet, 3 not app work.
+- 03:25 · Checker · Android 126 is checked: yes (`test-builds/check-126.md`). Fifteen finds, the worst two widget sizes; all passed on.
+- 03:24 · Overseer · Android 127 is with Ven (`build-127.md`): Prayers, Chants, the Library's first page, the Bible's picker, the profile, the Florilegium, his own 2026. The gate walks the same commit (run 53240491132).
+- 03:20 · Overseer · The push guard has a second try: a push turned away only because another landed first takes about a minute.
+- 03:17 · Checker · The website's next update passed its check: yes to the tree 08ea4dbda0ac, sixteen rows (`after-january-1/check.md`). It waits for Ven's typed word.
 - 02:17 · Ven · A new chat for the free week's end: everyone back tonight, nobody who pays touched, no letter about it and no window in the app.
 - 02:24 · Updates · Android 126 is on the download page (78e891e24, run 53234493907): the whole Purify Wrapped and the eight widgets drawn anew.
 - 02:36 · Updates · 126 is right and Ven has it: held file for file against our own export, 24 pages and all 88 screens of the Wrapped opened at his size.

@@ -24,8 +24,17 @@
 | St. Ephraim the Syrian | 19 hymns on the Nativity, and a short retelling | The Nisibene Hymns, 15 hymns for the Epiphany, *The Pearl*, three homilies | [NPNF II 13](https://ccel.org/ccel/schaff/npnf213) |
 | St. Isaac the Syrian | 4,503 words | The *Mystic Treatises*, whole | Wensinck, 1923 |
 | St. Photius the Great | 1,137 words | The first volume of the *Bibliotheca*, whole | Freese, 1920 |
+| St. Macarius the Great | Palladius and Socrates on him, and seventeen sayings | The *Fifty Spiritual Homilies*, whole | A. J. Mason, S.P.C.K., 1921. Its scan is still to be opened |
 | St. Moses the Ethiopian | Nothing | His sayings in the *Paradise of the Fathers* | Budge, 1907 |
 | St. Nino of Georgia | Nothing | What Socrates (I.20) and Sozomen (II.7) tell, and her Life | Both histories in [NPNF II 2](https://ccel.org/ccel/schaff/npnf202); Wardrop, 1900 |
+
+## Laid in since this list was made
+
+| The saint | The work | What it is | Its record |
+|---|---|---|---|
+| St. Polyeuctus | *The Acts of St. Polyeuctus* | Whole, in English from the Armenian (1896). **Waits for a priest**, in Ven's test build alone | `docs/editorial/ingest-review/saint-additions.md` |
+| St. Athanasius the Great | *St. Athanasius in the Witnesses' Words* | Six passages of Socrates and Theodoret (1890 and 1892) | The same |
+| St. Macarius the Great | *Sayings of Abba Macarius* | Seventeen sayings from Budge's *Paradise of the Holy Fathers* (1907) | The same |
 
 ## Still to look for
 

@@ -134,6 +134,12 @@ export function otherCouncilBooks(slug: string, native: boolean): CouncilBook[] 
     .filter((b): b is CouncilBook => b !== null);
 }
 
+/** More like a council's document, at its end and in About this book (N24): its council's others, else the other councils'. */
+export function booksLike(c: Council, documentSlug: string, native: boolean): CouncilBook[] {
+  const own = councilBooks(c, native).filter((b) => b.key !== `councils/${c.slug}/${documentSlug}`);
+  return (own.length > 1 ? own : [...own, ...otherCouncilBooks(c.slug, native)]).slice(0, 8);
+}
+
 /** Every council's shelf, in order: the page the other councils' See all opens. */
 export function allShelves(native: boolean, focusOf: (slug: string) => string): { council: ShelfCouncil; books: CouncilBook[] }[] {
   const { seven, local } = councilsInOrder();

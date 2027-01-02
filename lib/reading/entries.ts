@@ -354,6 +354,7 @@ export const ENTRIES: Readonly<Record<WorkKey, ReadingEntry>> = {
     themes: [],
     review: R,
   },
+  "athanasius-the-great/athanasius-in-the-witnesses": { by: null, about: "athanasius-the-great", form: "life", scope: "selections", themes: [], review: R },
   "athanasius-the-great/life-of-antony": {
     by: "athanasius-the-great",
     about: "anthony-the-great",
@@ -1022,6 +1023,20 @@ export const ENTRIES: Readonly<Record<WorkKey, ReadingEntry>> = {
       t("humility", "The figs, the villager's alphabet, the two old men and obedience", { sections: [[6, 6]], best: true }),
       t("work", "Palm leaves twisted into ropes until the sixth hour", { sections: [[5, 5]] }),
       t("death", "Blessed art thou, for thou didst weep over thyself; no commemoration but the Offering", { sections: [[8, 8]] }),
+    ],
+    review: R,
+  },
+
+  "macarius-the-great/sayings-of-abba-macarius": {
+    by: "macarius-the-great",
+    form: "sayings",
+    scope: "selections",
+    themes: [
+      t("avarice", "He helps the thief load the camel, and carry", { sections: [[2, 2]] }),
+      t("love", "The kind greeting that made a pagan priest a monk; he covered the faults he saw; the honeycakes from Alexandria", { sections: [[3, 3], [8, 8]] }),
+      t("watchfulness", "Flee in this manner: the hand upon the mouth, and the cell", { sections: [[5, 5]] }),
+      t("humility", "Satan with the scythe: the one thing in which Macarius conquers him", { sections: [[6, 6]] }),
+      t("marriage", "Two married women who had not quarrelled in twelve years under one roof", { sections: [[7, 7]] }),
     ],
     review: R,
   },
