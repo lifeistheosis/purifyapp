@@ -181,7 +181,9 @@ html[data-input="keyboard"] .hour-field:focus-visible {
 .hour-pair[data-live] .hour-picture {
  transition: opacity 320ms var(--ease-house), transform 320ms var(--ease-house);
 }
-:where([data-motion="reduce"]) .hour-pair[data-live] :is(.hour-picture, .hour-sky::before) {
+/* Each on a line of its own: a ::before inside :is() is dropped by every browser. */
+:where([data-motion="reduce"]) .hour-pair[data-live] .hour-picture,
+:where([data-motion="reduce"]) .hour-pair[data-live] .hour-sky::before {
  transition: none;
 }
 /* The next feast or fast, as a leaf of the calendar before its name (./ChurchDays.tsx): the month over the day. It grows with
