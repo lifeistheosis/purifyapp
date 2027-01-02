@@ -264,6 +264,24 @@ export const SCENES = {
     record: "https://www.loc.gov/pictures/item/2019708715/",
     rights: LOC,
   },
+  storm: {
+    file: "/covers/scenes/storm.v1.jpg",
+    alt: "A great wave breaks white on a dark open sea.",
+    line: "A breaking wave, 1900 to 1910",
+    credit: "Detroit Publishing Company; Library of Congress",
+    focus: 52,
+    record: "https://www.loc.gov/pictures/item/2016811665/",
+    rights: LOC,
+  },
+  ephesus: {
+    file: "/covers/scenes/ephesus.v1.jpg",
+    alt: "The ruins of an old theater and a long street beyond it, with a carved stone lying in front.",
+    line: "The theater at Ephesus, 1911",
+    credit: "Underwood and Underwood; Library of Congress",
+    focus: 52,
+    record: "https://www.loc.gov/pictures/item/2009632273/",
+    rights: LOC,
+  },
 } as const satisfies Record<string, Scene>;
 
 export type SceneWord = keyof typeof SCENES;
