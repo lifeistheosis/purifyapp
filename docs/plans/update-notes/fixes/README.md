@@ -277,3 +277,16 @@ for both, the two small pictures go first and then the letters come down, never 
 (`components/ui/BarSwitch.tsx`, `lib/ui/barSwitchFit.ts`). Walked in the browser at 360, 390 and 434 wide with letters at 100,
 130 and 200: no word cut in any language, where the old code cut one in each (`walks/switch.mjs`,
 `frames/switch-before-after.webp`). Test: `lib/ui/__tests__/barSwitchFit.test.ts`.
+
+**A strip of cut letters under the reading bar** (John 3, Listen). Cause: the mini player got the tabs' own ground behind it
+with N38, and the reader's dock, which stands in its place on a page that is read aloud, did not. It has the same now: solid
+in the 12 px over the tabs, gone by the card's middle, and it goes as the card draws in to its pill (`.reader-dock-seat`).
+Seen in Dark, Parchment and Rose (`walks/dock.mjs`, `frames/dock-before-after.webp`). Test:
+`lib/bible/__tests__/readerDock.test.ts`.
+
+**The first week's card cut a long word of its title** with the phone's larger letters. Cause: the title is made small enough
+for its longest word, and the phone then makes it larger. That size is divided by the phone's now (`--letters`), and the
+width of a word is reckoned by its script and its wide letters, since "Commencez" had always had a little less than it needs.
+All 630 names a card can have, on a wide picture and a narrow one: of 1,260, 50 were cut at 434 and 160 at 360 with letters at
+130; none now, at 100, 130 and 200 (`walks/weekletters.mjs`, `walks/word-widths.mjs`). At normal letters the longest
+few names are smaller than they were, by a pixel at most. Tests: `lib/onboarding/__tests__/weekPicture.test.ts`.

@@ -1588,6 +1588,28 @@ body[data-reader-away] .reader-dock,
 html.reader-focus .reader-dock {
  height: 52px;
 }
+/* No cut words between the card and the tabs: the mini player's seat (above), under this card too. It is the card's alone,
+   and goes as the card draws in to its pill. */
+.reader-dock-seat {
+ position: absolute;
+ inset-inline: 0;
+ bottom: -12px;
+ height: calc(1.75rem + 12px);
+ background-image: linear-gradient(to top, var(--color-night) 12px, transparent);
+ pointer-events: none;
+ transition: opacity var(--reader-turn) var(--reader-away-ease);
+}
+body[data-reader-away] .reader-dock-seat,
+html.reader-focus .reader-dock-seat {
+ opacity: 0;
+ transition: opacity calc(var(--reader-turn) * 0.43) var(--reader-away-ease);
+}
+body[data-reader-away] [data-reader-dock]:has(.reader-dock-card :focus-visible) .reader-dock-seat {
+ opacity: 1;
+}
+:where([data-motion="reduce"]) .reader-dock-seat {
+ transition: none;
+}
 .reader-dock-ground {
  height: var(--reader-dock-card-h, 112px);
  border-radius: 24px;
@@ -6858,8 +6880,9 @@ html[data-reading-mode="parchment"] .ob-on-mark {
 }
 .week-card-line { font-size: 15px; line-height: 1.35; color: var(--quiet); }
 /* 22px, and smaller only where the name's own longest word would be cut in two (--longest, its width in em). It ends where
-   its picture begins to be seen (--name-to): at 56% of the card beside an icon, at 62% beside a wide drawing. */
-.week-card-title { width: calc(var(--name-to) - 20px); font-size: min(22px, calc((var(--name-to) - 20px) / var(--longest, 1))); line-height: 1.16; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: break-word; }
+   its picture begins to be seen (--name-to): at 56% of the card beside an icon, at 62% beside a wide drawing. The phone makes
+   the letters larger after this is worked out, and the card stays as wide, so that word's size is divided by it (--letters). */
+.week-card-title { width: calc(var(--name-to) - 20px); font-size: min(22px, calc((var(--name-to) - 20px) / var(--longest, 1) / var(--letters, 1))); line-height: 1.16; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: break-word; }
 .week-card-line + .week-card-title { margin-top: 5px; }
 .week-card-after { margin-top: 6px; }
 .week-card-go { display: flex; align-items: center; gap: 4px; margin-top: 14px; font-size: 16px; font-weight: 600; }
