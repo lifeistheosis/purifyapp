@@ -11,7 +11,7 @@ import type { Section, WritingContent } from "@/lib/saints/load";
 import { SAINTS } from "@/lib/saints/saints";
 import { getCouncil } from "@/lib/councils/councils";
 
-import { markOf, placeOf, scriptureHref, scriptureReference, type Cite, type ShownCite, type WorkCite } from "./cite";
+import { markBeyond, markOf, placeOf, scriptureHref, scriptureReference, type Cite, type ShownCite, type WorkCite } from "./cite";
 
 export { markOf, placeOf };
 
@@ -100,13 +100,14 @@ export function shownWork(c: Omit<WorkCite, "kind">): Extract<ShownCite, { kind:
   // it ("Gregory, Oration XLIII (Funeral Oration on ...), 20"): what is left is
   // the number the book is cited by, "Oration XLIII, 20".
   const cited = given?.includes(` (${title}`) ? given.replace(/ \([^()]*\)(?=, )/, "").replace(/^\p{Lu}\p{L}+, /u, "") : given;
-  const mark = markOf(paragraph);
+  const at = cited ?? placeOf(section.title);
+  const mark = markBeyond(at, markOf(paragraph));
   return {
     kind: "father",
     href,
     author,
     work: title,
-    place: cited ?? placeOf(section.title),
+    place: at,
     ...(mark ? { mark } : {}),
     ...(edition && !cited ? { edition } : {}),
   };

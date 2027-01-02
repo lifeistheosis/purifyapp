@@ -458,4 +458,12 @@ One from the machine check and two of the checker's on Android 130. Each was wal
 | "Benachrichtigungen" ran under the close of its sheet | One word, longer than its row with the phone's letters at 1.5 | The title is smaller only where its longest word has no room. Everywhere else it is as it was |
 | A word of the dictionary opened from Search left Back alone in the bar, the field 9,500 px up | The page had no bar of its own, and the apps' plain one left Search out because the page has a field | It has one. Once the page's own name has gone up, the name and Search stand in the bar: one search on a screen, wherever you are |
 
+**And number 12 of `test-builds/check-130.md`, in the line that names a source** (`walks/source-line.mjs`):
+
+| What was wrong | Cause | Now |
+|---|---|---|
+| "pp. 144-" and under it "146" | The line wrote the place as plain text | Ranges of pages, with their "pp.", and of verses are whole in every source line, and on the reading room's collections |
+| "10, tr. W. H. Fremantle (NPNF II 6, 1893), §10" | Paulus the First Hermit is cited by the sections its edition numbers, and the line added the number again | Said once. The same stood in nine of St. Gregory the Theologian's orations and eight short lives: 409 of the library's 42,964 places. "Sermon 21, §21" stays, since a chapter's number is not a section's |
+| "parted for ever" in the story of January 9 | The app writes "forever" | "parted forever", in the story and on his page |
+
 **Found beside them:** the dictionary's "See" borrowed the word for a bishop's see, so German read "Sitz" and Arabic "the chair". It has a word of its own now (`readOn.see`), in English until Admin's chat has put it into the twenty. The heresies page does the same in its note ("See the Councils for the doctrine each error called forth"): told to Theology, whose page it is.
