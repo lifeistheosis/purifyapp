@@ -1,0 +1,7 @@
+{
+  "shots": [
+    { "say": "Chants as it opens: one chant, its whole icon, its first words, one Play. No pills", "open": "/chants/" },
+    { "say": "Further down: every other chant, an icon each", "open": "/chants/", "do": [["down", 720]] },
+    { "say": "The languages are a list, each by its own name, none cut off", "open": "/chants/", "do": [["tap", "^all languages"]], "old": { "do": [] } }
+  ]
+}

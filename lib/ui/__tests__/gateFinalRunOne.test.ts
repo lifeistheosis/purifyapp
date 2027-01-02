@@ -58,26 +58,18 @@ describe("the pricing hero's eyebrow, over the scribe", () => {
   });
 });
 
-describe("the florilegium's starter tiles", () => {
-  it("draw the reference under a starter's name 4.5:1 or more on Light and on every light look", () => {
-    const share = Number(
-      /<p data-carry-over="" className="relative mt-1 font-sans text-caption leading-\[1\.35\] text-paper\/(\d+)">\{reference\}<\/p>/.exec(code("components/florilegium/FlorilegiaHub.tsx"))?.[1] ?? 0,
-    );
-    // Under "Psalms 50:1-19", the least kind of the four, on the picture's melted foot, where
-    // the quiet reads 3.95 to 4.45:1: so it is the ink.
-    const GROUND: [string, string, Rgb][] = [
-      ["Light", "parchment", [209, 199, 174]],
-      ["Jordan", "jordan", [194, 208, 204]],
-      // Patmos stood here (213, 214, 216) until it came out of the looks on 2026-11-13.
-      ["Blush", "blush", [217, 196, 199]],
-      ["Roses", "rose", [210, 202, 186]],
-      ["Lavender", "lavender", [204, 196, 213]],
-      ["Olive", "olive", [200, 199, 181]],
-      ["Stone", "stone", [195, 192, 183]],
-      ["Linen", "linen", [213, 210, 203]],
-    ];
-    for (const [name, look, ground] of GROUND) {
-      expect(onGround(word(look, share), 1, ground), `${name}, at ${share} percent`).toBeGreaterThanOrEqual(4.5);
+describe("the florilegium's tiles", () => {
+  it("stand their names and their facts under the picture, on the page's own ground, and never on the picture", () => {
+    for (const [file, picture] of [
+      ["components/florilegium/WholePassages.tsx", "<Laid "],
+      ["components/florilegium/GatheringTile.tsx", "<GatheringCover "],
+    ]) {
+      const src = code(file);
+      const tile = src.slice(src.indexOf("<Link"), src.indexOf("</Link>"));
+      const art = tile.slice(tile.indexOf("<span data-carry="), tile.indexOf("</span>"));
+      expect(art, file).toContain(picture);
+      expect(art, file).not.toMatch(/\bt\(|\btn\(|f\.title/);
+      expect(tile.slice(tile.indexOf("</span>")), file).toMatch(/text-ink/);
     }
   });
 });

@@ -3,7 +3,6 @@
 import { useSyncExternalStore } from "react";
 
 import { openNowPlaying } from "@/lib/player/sheet";
-import type { CaptionSource } from "@/lib/prayers/persistentAudioStore";
 import { currentSrc, play, setLoopMode, setTrack, usePersistentAudio } from "@/lib/prayers/persistentAudioStore";
 
 import { clearedNow } from "./clearedClient";
@@ -54,9 +53,13 @@ export function artistOf(variant: Pick<ChantIndexVariant, "performer" | "label" 
   return [variant.setting, variant.label].filter(Boolean).join(" · ");
 }
 
-/** Captions from the timing file alone: its words are the Church's, held line for line by the data test. */
-export function captionsFromTiming(timing: ChantTiming): CaptionSource {
-  return timing.lines.map((l) => ({ time: l.at, end: l.end, text: l.text }));
+/**
+ * The words in a timing file: the Church's, held line for line by the data test, and since 2.2 (N49) each line's sound
+ * and English with it (timing.server.ts). So a chant begun on the Chants home, by the player's own next or under a
+ * prayer reads as one begun on its own page does.
+ */
+export function wordsOfTiming(timing: ChantTiming): ChantLine[] {
+  return timing.lines.map(({ text, translit, en }) => ({ text, ...(translit ? { translit } : {}), ...(en ? { en } : {}) }));
 }
 
 /**
@@ -66,7 +69,7 @@ export function captionsFromTiming(timing: ChantTiming): CaptionSource {
  * a chant's page does: the English with them, and the switch on the player's
  * Words screen stays when the player steps to the next version (2026-12-03).
  * Only what the pages carry already; a chant whose page was not opened plays
- * with its timing file's words, as before.
+ * with the words in its timing file (wordsOfTiming).
  */
 const seenWords = new Map<string, Map<string, { lines: ChantLine[]; timing?: ChantTiming }>>();
 
@@ -110,11 +113,11 @@ export function playChant(req: PlayRequest): void {
   void loadTiming(req.variant.timing).then((timing) => {
     // Gone, or another recording chosen since the tap: nothing to hand over.
     if (!timing || currentSrc() !== src) return;
-    if (lines) keepPlayerWords({ src, lines, timing, label: req.variant.label, language: req.variant.language });
-    const captions = lines ? captionsFor(lines, timing, req.prefs) : captionsFromTiming(timing);
+    const words = lines ?? wordsOfTiming(timing);
+    keepPlayerWords({ src, lines: words, timing, label: req.variant.label, language: req.variant.language });
     // Still the same recording: setTrack with the same address keeps the
     // playback where it is and only hands over the words.
-    setTrack(src, { ...meta, captions });
+    setTrack(src, { ...meta, captions: captionsFor(words, timing, req.prefs) });
   });
 }
 
@@ -124,10 +127,9 @@ export function playChant(req: PlayRequest): void {
  * owner: "allow the user to change the lyric mode on here"): the words as
  * sung, their sound, or each word over its sound, by the same switch and the
  * same kept choice as on the chant's page (lib/chants/wordsPrefs.ts), so the
- * two always agree. Kept only when the words came with the recording: a
- * chant's page hands them over, and the player's own steps and Pray with
- * chant find them where that chant's page was opened (rememberChantWords);
- * otherwise only the timing file's words play, which have no sound written out.
+ * two always agree. A chant's page hands its words over, the player's own
+ * steps and Pray with chant find them where that page was opened
+ * (rememberChantWords), and every other start has its timing file's.
  */
 export type PlayerWords = { src: string; lines: ChantLine[]; timing: ChantTiming; label: string; language: string };
 

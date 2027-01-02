@@ -198,7 +198,9 @@ export const OWN_HEADER_PATTERNS: RegExp[] = [
   // A chant's own page (1.8, sheet r3-18 B, the owner's pick of 2026-10-31):
   // its bar clear over the chant's icon, as a saint's is, with the way back
   // and Share, solid with the chant's name once the name has gone up under
-  // it. It leads back to Chants. Not Chants itself, which keeps the back bar.
+  // it. It leads back to Chants. Chants itself wears its own bar too (2.2),
+  // as Orthodox History does, its name in it once the heading has gone.
+  /^\/chants$/,
   /^\/chants\/[^/]+$/,
   // Prayer campaigns (1.9): the board, a campaign's own page (its bar
   // clear over its picture, as a saint's is, with the way back and the •••),

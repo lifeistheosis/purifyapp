@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 
 import { chantNeighbours } from "@/lib/chants/neighbours";
 import { chantIndex } from "@/lib/chants/registry.server";
-import { SHELVES, baseLanguage, followOn, homeShelves, languagesIn, shelfOf, shelfRows, sungIn } from "@/lib/chants/shelves";
+import { SHELVES, baseLanguage, followOn, homeWall, languagesIn, shelfOf, shelfRows, sungIn } from "@/lib/chants/shelves";
 import { chantHref, openedInLanguage, stepHref } from "@/lib/chants/neighbours";
 
 const index = chantIndex();
@@ -28,22 +28,23 @@ describe("the shelves", () => {
     expect(SHELVES.map((s) => en[`chants.shelf.${s.id}`])).toEqual(["Mother of God", "Psalms", "Pascha", "Lent and the Judgement", "Prayer"]);
   });
 
-  it("say each chant once on the home: the chant at the top stands on none of them", () => {
+  it("say each chant once on the home: the chant at the top stands on the wall under it no more", () => {
     for (const featured of [null, ...slugs]) {
-      const shown = homeShelves(index, { featured, language: null }).flatMap((s) => s.rows.map((r) => r.slug));
+      const shown = homeWall(index, { featured, language: null }).map((r) => r.slug);
       expect(new Set(shown).size, String(featured)).toBe(shown.length);
       if (featured) expect(shown).not.toContain(featured);
       expect(shown.length + (featured ? 1 : 0)).toBe(slugs.length);
+      // In the shelves' own order, the order a chant is followed in.
+      const order = SHELVES.flatMap((x) => [...x.chants] as string[]).filter((c) => c !== featured);
+      expect(shown).toEqual(order);
     }
   });
 
-  it("keep only what is sung in the language chosen, and draw no shelf with nothing on it", () => {
+  it("keep only what is sung in the language chosen", () => {
     for (const language of languagesIn(index, "en")) {
-      const shelves = homeShelves(index, { featured: null, language });
-      for (const s of shelves) {
-        expect(s.rows.length).toBeGreaterThan(0);
-        for (const r of s.rows) expect(r.variants.some((v) => baseLanguage(v.language) === language), `${r.slug} in ${language}`).toBe(true);
-      }
+      const wall = homeWall(index, { featured: null, language });
+      expect(wall.length).toBeGreaterThan(0);
+      for (const r of wall) expect(r.variants.some((v) => baseLanguage(v.language) === language), `${r.slug} in ${language}`).toBe(true);
     }
     // Serbian in either script is one language: Psalm 135's Srpski and the Judgement's Српски.
     expect(index.filter((r) => sungIn(r, "sr")).map((r) => r.slug).sort()).toEqual(["psalm-135", "terrifying-judgement"]);

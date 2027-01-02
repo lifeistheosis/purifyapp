@@ -24,8 +24,8 @@
  * the server and on the device.
  */
 
-/** More covers than the library has; past this a cover simply arrives again. */
-export const MAX_KEPT = 12;
+/** More covers than the library has (six chants, each with its square, its whole icon and its tile since 2.2); past this a cover simply arrives again. */
+export const MAX_KEPT = 20;
 
 const kept = new Map<string, string>();
 const asking = new Set<string>();

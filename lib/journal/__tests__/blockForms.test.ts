@@ -83,9 +83,8 @@ describe("each wears the mark of what it is: its tool's own glyph (build 93 note
     expect(verse).not.toMatch(/<Quill|<ChatBubble/);
   });
 
-  it("a Father's words wear the Quill, as a gathered line of a Father does", () => {
+  it("a Father's words wear the Quill", () => {
     expect(father).toContain('<Quill size={15} aria-hidden className="shrink-0 text-paper/70" />');
-    expect(read("components/florilegium/FlorilegiumDetail.tsx")).toContain("<Quill size={15} aria-hidden");
     expect(father).not.toMatch(/<Book |<ChatBubble/);
   });
 

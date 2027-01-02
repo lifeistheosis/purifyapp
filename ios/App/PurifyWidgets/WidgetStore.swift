@@ -1,7 +1,7 @@
 import Foundation
 
 // What every Purify widget reads (docs/WIDGETS.md is the contract): the day
-// table the build bakes, and the seven values the app hands over through the
+// table the build bakes, and the eight values the app hands over through the
 // App Group. Nothing here works out anything about the Church's calendar. The
 // build did that for every civil day, in both reckonings, with the app's own
 // code; a widget looks up today's key and picks a side.
@@ -50,6 +50,9 @@ struct DayTableEntry: Decodable {
 struct ChurchDay: Decodable {
     let saint: String?
     let note: String?
+    /// The day's icon in the app's bundle, where its rights are recorded, and its empty headroom (lib/widget/pictures.ts).
+    let icon: String?
+    let from: Double?
     let fastLabel: String?
     let fastKind: String?
     let fastRule: String?
@@ -69,11 +72,15 @@ struct DaySeason: Decodable {
     let theme: String?
     let title: String?
     let line: String?
+    let icon: String?
+    let from: Double?
 }
 
 struct DayCountdown: Decodable {
     let name: String?
     let date: String?
+    let icon: String?
+    let from: Double?
     /// Counted by the build from that civil day; a widget never subtracts.
     let days: Int?
 }
@@ -159,6 +166,8 @@ struct HandedStreak: Decodable {
     let week: [Bool]?
     /// The civil day the app wrote this, YYYY-MM-DD.
     let on: String?
+    /// How the app draws this reader's flame (lib/streak/flames.ts).
+    let flame: HandedFlame?
 }
 
 struct HandedPrayed: Decodable {
@@ -171,7 +180,10 @@ struct HandedPatron: Decodable {
     let slug: String?
     let name: String?
     let nameDay: String?
+    /// The name day after that one, for a phone whose app has not been opened since the first went by.
+    let nameDayAfter: String?
     let icon: String?
+    let from: Double?
 }
 
 struct HandedUpdate: Decodable {
@@ -199,7 +211,7 @@ struct HandedRememberDay: Decodable {
     let done: Bool?
 }
 
-/// The seven keys, as the WidgetBridge plugin stored them. A value that cannot
+/// The eight keys, as the WidgetBridge plugin stored them. A value that cannot
 /// be read is treated as absent, and every widget has a plain line for that.
 struct Handed {
     let calendarStyle: String
@@ -209,6 +221,7 @@ struct Handed {
     let patron: HandedPatron?
     let update: HandedUpdate?
     let remember: HandedRemember?
+    let look: HandedLook?
 
     static func read() -> Handed {
         let shared = UserDefaults(suiteName: purifyAppGroup)
@@ -223,7 +236,8 @@ struct Handed {
             prayed: decode(HandedPrayed.self, shared?.string(forKey: "prayed")),
             patron: decode(HandedPatron.self, shared?.string(forKey: "patron")),
             update: decode(HandedUpdate.self, shared?.string(forKey: "update")),
-            remember: decode(HandedRemember.self, shared?.string(forKey: "remember"))
+            remember: decode(HandedRemember.self, shared?.string(forKey: "remember")),
+            look: decode(HandedLook.self, shared?.string(forKey: "look"))
         )
     }
 
@@ -358,6 +372,14 @@ enum CivilDay {
         let from = calendar.startOfDay(for: start)
         let to = calendar.startOfDay(for: end)
         return calendar.dateComponents([.day], from: from, to: to).day
+    }
+
+    /// The civil day's own number, one more each midnight here: what a picture that changes by the day is picked by.
+    static func number(_ date: Date) -> Int {
+        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(identifier: "UTC") ?? utc.timeZone
+        return Int(((utc.date(from: parts)?.timeIntervalSince1970 ?? 0) / 86_400).rounded(.down))
     }
 
     /// 0 for Sunday.

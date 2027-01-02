@@ -122,7 +122,6 @@ const NAMED: Named = {
   "components/whats-new/ReleaseBannerPicture.tsx: bg-black/25": "a veil over the update's picture, a shade under the words that follow it (his note 56 again, 2026-12-25: \"its too bright\")",
   "components/onboarding/RoadCards.tsx: #101013": LM_HERO,
   "components/onboarding/OnboardingFlow.tsx: #101013": LM_HERO,
-  "components/player/NowPlayingSheet.tsx: rgba(11,11,14,0.55)": SCRIM,
   "components/billing/KeptPaywall.tsx: rgb(16 16 19 / 0.4)": SCRIM,
   "components/premium/PlanScreen.tsx: rgb(16 16 19 / 0.5)": SCRIM,
   "components/premium/PlanScreen.tsx: rgb(16 16 19 / 0.45)": SCRIM,

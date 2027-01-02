@@ -5,7 +5,7 @@ import WidgetKit
 /// docs/WIDGETS.md, each one entry in the widget gallery, in the Night look of
 /// the approved mock. The lock screen widgets (iOS 16 and newer) belong to
 /// the families they show: the streak ring to Streak, the verse to Verse, the
-/// days to the next fast to What is coming, the saint and the fast to Today.
+/// days to the next fast to Countdown, the saint and the fast to Today.
 @main
 struct PurifyWidgetBundle: WidgetBundle {
     var body: some Widget {
@@ -28,8 +28,8 @@ struct PurifyWidgetBundle: WidgetBundle {
 // placed on iOS 16 keeps its place after the phone moves to iOS 17.
 //
 // contentMarginsDisabled: from iOS 17 the system pads every widget by itself.
-// The mock's own padding is applied instead (WidgetLook.swift, card), so a
-// widget looks the same on every iOS.
+// A face keeps its own space inside its edge (Pen.pad), so it looks the same
+// on every iOS.
 
 struct VerseWidget: Widget {
     var body: some WidgetConfiguration {
@@ -42,7 +42,7 @@ struct VerseWidget: Widget {
                 PurifyWidgetView(entry: entry)
             }
             .configurationDisplayName("Verse of the Day")
-            .description("The day's verse, the same one the Today screen shows.")
+            .description("The day's verse, alone or with a picture.")
             .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular])
             .contentMarginsDisabled()
         }
@@ -53,7 +53,7 @@ struct VerseWidget: Widget {
             PurifyWidgetView(entry: entry)
         }
         .configurationDisplayName("Verse of the Day")
-        .description("The day's verse, the same one the Today screen shows.")
+        .description("The day's verse, alone or with a picture.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular])
     }
 }
@@ -69,8 +69,8 @@ struct TodayWidget: Widget {
                 PurifyWidgetView(entry: entry)
             }
             .configurationDisplayName("Today in the Church")
-            .description("The day's saint and fast, in your calendar.")
-            .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline])
+            .description("The saint and the fast of the day, the week, or a card that turns by itself.")
+            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular, .accessoryInline])
             .contentMarginsDisabled()
         }
         return StaticConfiguration(
@@ -80,8 +80,8 @@ struct TodayWidget: Widget {
             PurifyWidgetView(entry: entry)
         }
         .configurationDisplayName("Today in the Church")
-        .description("The day's saint and fast, in your calendar.")
-        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline])
+        .description("The saint and the fast of the day, the week, or a card that turns by itself.")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular, .accessoryInline])
     }
 }
 
@@ -95,8 +95,8 @@ struct PrayNowWidget: Widget {
                 PurifyWidgetView(entry: entry)
             }
             .configurationDisplayName("Pray now")
-            .description("The prayers of the hour: morning, midday, evening.")
-            .supportedFamilies([.systemSmall, .systemMedium])
+            .description("The prayers of this hour, one tap to begin.")
+            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
             .contentMarginsDisabled()
         }
         return StaticConfiguration(
@@ -106,8 +106,8 @@ struct PrayNowWidget: Widget {
             PurifyWidgetView(entry: entry)
         }
         .configurationDisplayName("Pray now")
-        .description("The prayers of the hour: morning, midday, evening.")
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .description("The prayers of this hour, one tap to begin.")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }
 
@@ -122,8 +122,8 @@ struct StreakWidget: Widget {
                 PurifyWidgetView(entry: entry)
             }
             .configurationDisplayName("Streak")
-            .description("Your streak and this week.")
-            .supportedFamilies([.systemSmall, .accessoryCircular])
+            .description("Your streak and the week, as a number or a ring.")
+            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryCircular])
             .contentMarginsDisabled()
         }
         return StaticConfiguration(
@@ -133,8 +133,8 @@ struct StreakWidget: Widget {
             PurifyWidgetView(entry: entry)
         }
         .configurationDisplayName("Streak")
-        .description("Your streak and this week.")
-        .supportedFamilies([.systemSmall, .accessoryCircular])
+        .description("Your streak and the week, as a number or a ring.")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryCircular])
     }
 }
 
@@ -148,9 +148,9 @@ struct CountdownWidget: Widget {
             ) { entry in
                 PurifyWidgetView(entry: entry)
             }
-            .configurationDisplayName("What is coming")
-            .description("The days to the next fast, great feast or Purify update.")
-            .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular])
+            .configurationDisplayName("Countdown")
+            .description("Days to the next fast, the next great feast, or the next Purify update.")
+            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryCircular])
             .contentMarginsDisabled()
         }
         return StaticConfiguration(
@@ -159,9 +159,9 @@ struct CountdownWidget: Widget {
         ) { entry in
             PurifyWidgetView(entry: entry)
         }
-        .configurationDisplayName("What is coming")
-        .description("The days to the next fast, great feast or Purify update.")
-        .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular])
+        .configurationDisplayName("Countdown")
+        .description("Days to the next fast, the next great feast, or the next Purify update.")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryCircular])
     }
 }
 
@@ -175,8 +175,8 @@ struct MySaintWidget: Widget {
                 PurifyWidgetView(entry: entry)
             }
             .configurationDisplayName("My saint")
-            .description("Your patron saint and your name day.")
-            .supportedFamilies([.systemSmall, .systemMedium])
+            .description("Your patron saint and the days to your name day.")
+            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
             .contentMarginsDisabled()
         }
         return StaticConfiguration(
@@ -186,8 +186,8 @@ struct MySaintWidget: Widget {
             PurifyWidgetView(entry: entry)
         }
         .configurationDisplayName("My saint")
-        .description("Your patron saint and your name day.")
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .description("Your patron saint and the days to your name day.")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }
 
@@ -201,9 +201,9 @@ struct MosaicWidget: Widget {
             ) { entry in
                 PurifyWidgetView(entry: entry)
             }
-            .configurationDisplayName("Mosaic")
-            .description("The season's mosaic, the cross or the lampada.")
-            .supportedFamilies([.systemSmall, .systemMedium])
+            .configurationDisplayName("Prayer corner")
+            .description("The season, the cross, or the lampada.")
+            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
             .contentMarginsDisabled()
         }
         return StaticConfiguration(
@@ -212,9 +212,9 @@ struct MosaicWidget: Widget {
         ) { entry in
             PurifyWidgetView(entry: entry)
         }
-        .configurationDisplayName("Mosaic")
-        .description("The season's mosaic, the cross or the lampada.")
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .configurationDisplayName("Prayer corner")
+        .description("The season, the cross, or the lampada.")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }
 
@@ -232,7 +232,7 @@ struct RememberWidget: Widget {
             }
             .configurationDisplayName("Remember the verse")
             .description("A verse you saved, to say from memory.")
-            .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular])
+            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular])
             .contentMarginsDisabled()
         }
         return StaticConfiguration(
@@ -243,6 +243,6 @@ struct RememberWidget: Widget {
         }
         .configurationDisplayName("Remember the verse")
         .description("A verse you saved, to say from memory.")
-        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular])
     }
 }

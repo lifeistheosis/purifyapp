@@ -21,13 +21,10 @@ const HALO = [
   "0 0 6px color-mix(in srgb, var(--color-night) 80%, transparent)",
 ];
 
-describe("the florilegium's starters (fail 10)", () => {
-  it("stand each name on the house's close halo, where a name of two lines climbs into its picture", () => {
-    // "The Song of the Theotokos" read 3.58:1 on Candlelight and "The Prologue of John" 3.93 on Stone at 800 and 1032.
-    const hub = read("components/florilegium/FlorilegiaHub.tsx");
-    const tile = /<ul className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4" data-florilegium-starters="">[\s\S]*?<\/ul>/.exec(hub)?.[0] ?? "";
-    expect(tile).toContain('<h3 data-carry-over="" className="relative text-body leading-[1.15] text-paper words-halo">');
-    // The halo is the house's own, drawn in the page's ground on every palette.
+describe("the house's close halo (fail 10)", () => {
+  it("is drawn in the page's ground on every palette, for a word that stands on a picture", () => {
+    // "The Song of the Theotokos" read 3.58:1 on Candlelight and "The Prologue of John" 3.93 on Stone at 800 and 1032. Those
+    // names stand under their pictures now (gateFinalRunOne.test.ts holds them there); the halo is the other screens'.
     const css = read("app/globals.css");
     const halo = /\.words-halo \{([^}]*)\}/.exec(css)?.[1] ?? "";
     for (const layer of HALO) expect(halo).toContain(layer);
