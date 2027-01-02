@@ -1,4 +1,3 @@
-import type { ChapterInterlinear } from "./chapterExtras";
 import type { CrossRefItem } from "./crossRefShape";
 import type { ChapterCommentary } from "./load";
 import type { StrongsEntry } from "./strongs";
@@ -6,7 +5,7 @@ import { booksPointedTo, unpackCrossRefs, type CrossRefWords, type StoredCrossRe
 import { fetchWorkSection } from "@/lib/saints/writingClient";
 import { cutSpan, type NoteSpan } from "@/lib/saints/writingParts";
 
-import { unpackInterlinear, type PackedInterlinear } from "./interlinearPack";
+import { unpackColumns, type InterlinearColumns, type OpenedInterlinear } from "./interlinearColumns";
 import type { WebGreekBook } from "./webGreek";
 
 /**
@@ -74,11 +73,10 @@ const interlinearPath = (book: string, chapter: number) => `/bible-data/interlin
 const webGreekPath = (book: string) => `/bible-data/web-greek/${book}.json`;
 
 /** The Greek beside a chapter, or null when it has none or could not be read. */
-export function loadInterlinear(book: string, chapter: number): Promise<ChapterInterlinear | null> {
-  // The file packs each word as a short array (1.9, lib/bible/interlinearPack.ts).
-  return read<ChapterInterlinear>(interlinearPath(book, chapter), false, (raw) =>
-    unpackInterlinear(raw as PackedInterlinear),
-  );
+export function loadInterlinear(book: string, chapter: number): Promise<OpenedInterlinear | null> {
+  // The website's file packs each word as a short array (1.9, lib/bible/interlinearPack.ts); the apps' has a verse in
+  // columns (lib/bible/interlinearColumns.ts), its English words put to it by whoever has the verse (englishOf).
+  return read<OpenedInterlinear>(interlinearPath(book, chapter), false, (raw) => unpackColumns(raw as InterlinearColumns));
 }
 
 /**
@@ -86,8 +84,8 @@ export function loadInterlinear(book: string, chapter: number): Promise<ChapterI
  * the ••• sheet's reading ahead, lib/bible/warmInterlinear.ts, or an earlier
  * visit to the chapter); null when either is still to be read.
  */
-export function peekChapterGreek(book: string, chapter: number): { lines: ChapterInterlinear; strongs: Record<string, StrongsEntry> } | null {
-  const lines = peek<ChapterInterlinear>(interlinearPath(book, chapter));
+export function peekChapterGreek(book: string, chapter: number): { lines: OpenedInterlinear; strongs: Record<string, StrongsEntry> } | null {
+  const lines = peek<OpenedInterlinear>(interlinearPath(book, chapter));
   const strongs = peek<Record<string, StrongsEntry>>(STRONGS);
   return lines && strongs ? { lines, strongs } : null;
 }
@@ -96,8 +94,8 @@ export function peekChapterGreek(book: string, chapter: number): { lines: Chapte
 export function peekWebGreek(book: string): WebGreekBook | null {
   return peek<WebGreekBook>(webGreekPath(book));
 }
-export function peekInterlinear(book: string, chapter: number): ChapterInterlinear | null {
-  return peek<ChapterInterlinear>(interlinearPath(book, chapter));
+export function peekInterlinear(book: string, chapter: number): OpenedInterlinear | null {
+  return peek<OpenedInterlinear>(interlinearPath(book, chapter));
 }
 export function peekStrongs(): Record<string, StrongsEntry> | null {
   return peek<Record<string, StrongsEntry>>(STRONGS);
