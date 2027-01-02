@@ -16,7 +16,7 @@ index fa4c4f9ceeaefad4856cdcd2f3c3ec3d4f4c12de..71b685741261fc523ac73ab964f132f7
  # Master flag. Unset or 0 = every /shop route returns 404 and no shop UI
  # entry points render, so the marketplace can sit merged-but-dark until
 diff --git a/app/api/billing/revenuecat/route.ts b/app/api/billing/revenuecat/route.ts
-index cc9c516d8071dffdca5821a55edb4f07e628e468..a25d5c27c7c0efdcdb544e694b02e42aa134ef9e 100644
+index cc9c516d8071dffdca5821a55edb4f07e628e468..794c5bde258c50299c426bd2cda1fb14e5fa7bfd 100644
 --- a/app/api/billing/revenuecat/route.ts
 +++ b/app/api/billing/revenuecat/route.ts
 @@ -1,6 +1,6 @@
@@ -32,7 +32,7 @@ index cc9c516d8071dffdca5821a55edb4f07e628e468..a25d5c27c7c0efdcdb544e694b02e42a
  import { keepPlusEvent, type RcWebhookEvent } from "@/lib/billing/plusEvents";
  import { planKind } from "@/lib/eikonBox/contents";
 +import { NOT_PASSED } from "@/lib/gifts/days";
-+import { afterWord, countsFrom } from "@/lib/gifts/days.server";
++import { afterWord, countsFrom, openedSince } from "@/lib/gifts/days.server";
  
  export const runtime = "nodejs";
  export const dynamic = "force-dynamic";
@@ -85,7 +85,7 @@ index cc9c516d8071dffdca5821a55edb4f07e628e468..a25d5c27c7c0efdcdb544e694b02e42a
    if (!isUuid) {
      return NextResponse.json({ ok: true, skipped: "non-account user" });
    }
-@@ -150,32 +163,50 @@ export async function POST(req: NextRequest) {
+@@ -150,32 +163,58 @@ export async function POST(req: NextRequest) {
    const admin = createAdminClient();
    const now = new Date();
  
@@ -108,7 +108,8 @@ index cc9c516d8071dffdca5821a55edb4f07e628e468..a25d5c27c7c0efdcdb544e694b02e42a
 +  // writes the columns of its own plan alone all the same. One that gives no day
 +  // writes none, and one that comes late says only what no newer word of the same
 +  // plan has said (F-62, F-63).
-+  const told = kept !== null && giftsCount !== null ? await afterWord(admin, appUserId, event, kept, giftsCount, now) : null;
++  const ask = async (at: Date) => (kept !== null && giftsCount !== null ? afterWord(admin, appUserId, event, kept, giftsCount, at) : null);
++  let told = await ask(now);
 +  const passed = told?.passed ?? NOT_PASSED;
    const says = (row: HeldPlans): Partial<GrantColumns> => {
      lastDay = dayOn(row, event, isPro, now);
@@ -120,7 +121,14 @@ index cc9c516d8071dffdca5821a55edb4f07e628e468..a25d5c27c7c0efdcdb544e694b02e42a
 -  const looksFirst = isPro || type === "EXPIRATION" || lastDay === null;
 -  const written = await writeGrant(admin, appUserId, looksFirst ? says : grantColumns({ isPro, until: plusUntil, source }));
 +  const looksFirst = isPro || type === "EXPIRATION" || type === "PRODUCT_CHANGE" || lastDay === null || passed.day;
-+  const written = told?.written ?? (await writeGrant(admin, appUserId, looksFirst ? says : grantColumns({ isPro, until: plusUntil, source })));
++  let written = told?.written ?? (await writeGrant(admin, appUserId, looksFirst ? says : grantColumns({ isPro, until: plusUntil, source })));
++  // A gift that they open in this very moment is marked before its days are written, and the last to write has to have
++  // seen it. So whoever wrote as ever looks once more, and with a gift there the word is worked out again.
++  if (told?.opened && !told.written && written.error === null && (await openedSince(admin, appUserId, told.opened))) {
++    told = await ask(new Date());
++    // What comes after this goes by their row as the word found it, and not by what was written a moment ago.
++    if (told?.written) written = told.written.error === null ? { ...told.written, before: written.before } : told.written;
++  }
    if (written.error !== null) {
      console.error("[revenuecat] entitlements not written", written.error);
      // 500 → RevenueCat retries with backoff, which is what we want on a
@@ -147,7 +155,7 @@ index cc9c516d8071dffdca5821a55edb4f07e628e468..a25d5c27c7c0efdcdb544e694b02e42a
  
    // Nobody pays twice (2.0, his words of 2026-11-30; lib/premium/lifetimeBilling.ts),
    // and nobody's own payment is taken for a second one (audit F-58).
-@@ -220,17 +251,17 @@ export async function POST(req: NextRequest) {
+@@ -220,17 +259,17 @@ export async function POST(req: NextRequest) {
    const paidIn = storeOfSource(source);
    /** One period of Pro, whichever event speaks of it. */
    const proKey = String(event.purchased_at_ms ?? event.event_timestamp_ms ?? event.expiration_at_ms);
@@ -170,6 +178,69 @@ index cc9c516d8071dffdca5821a55edb4f07e628e468..a25d5c27c7c0efdcdb544e694b02e42a
      const start = Number(event.purchased_at_ms ?? event.event_timestamp_ms);
      const end = Number(event.expiration_at_ms);
      if (Number.isFinite(start) && Number.isFinite(end) && end > start) {
+diff --git a/app/api/gifts/claim/route.ts b/app/api/gifts/claim/route.ts
+index 293cd7841a9049b127832d10743779b543b47faf..cddcd0252f5a7581627e35418bd997dad2691c9b 100644
+--- a/app/api/gifts/claim/route.ts
++++ b/app/api/gifts/claim/route.ts
+@@ -2,9 +2,10 @@ import { NextResponse } from "next/server";
+ import { z } from "zod";
+ 
+ import { corsPreflight, corsRoute } from "@/lib/api/cors";
+-import { writeGrant, type HeldPlans } from "@/lib/billing/webhookGrant";
++import { writeGrant, type HeldPlans, type Written } from "@/lib/billing/webhookGrant";
+ import { createAdminClient } from "@/lib/supabase/admin";
+ import { createClientFromRequest } from "@/lib/supabase/server";
++import { holdsGift } from "@/lib/gifts/days.server";
+ import { computeGiftGrant, giftColumns, mayBeThere, type GiftGrant } from "@/lib/gifts/grant";
+ import { ipKey, rateLimited } from "@/lib/security/ratelimit";
+ 
+@@ -60,8 +61,8 @@ async function handlePOST(req: Request) {
+ 
+   // Looked at before the gift is taken: while their plan cannot be read, it is not opened and still waits, so a member's
+   // own time is never counted as none.
+-  const readPlan = () => admin.from("entitlements").select("plus_until, plus_source, pro_until, updated_at").eq("user_id", user.id).maybeSingle();
+-  const { error: planError } = await readPlan();
++  const readPlan = () => admin.from("entitlements").select("plus_until, plus_source, pro_until, updated_at, auto_renew, billing_issue_at").eq("user_id", user.id).maybeSingle();
++  const { data: before, error: planError } = await readPlan();
+   if (planError) {
+     console.error("[gifts] the plan could not be read, so the gift was not opened", planError.message);
+     return NextResponse.json({ error: "Claim failed." }, { status: 500 });
+@@ -114,6 +115,9 @@ async function handlePOST(req: Request) {
+   // stands at that moment. So a plan bought as the gift is opened stays whole, with the gift's days after it, and one
+   // refunded then does not come back (audit F-66).
+   //
++  // Once. A store's word that is worked out at this moment counts every gift that is marked, and this one is. So where
++  // their row is no longer as this tap first found it, it is asked whether the days are there already (audit F-53).
++  //
+   // The days are theirs, or the gift still waits (audit F-54): what failed is tried once more. The first try may have
+   // landed all the same. Where its dates may be there, they stand, a second write of them adds nothing, and the log
+   // names the gift.
+@@ -124,11 +128,22 @@ async function handlePOST(req: Request) {
+     console.warn(`[gifts] an answer was lost: the days of gift ${parsed.giftId} for ${user.id} may be there, so they are not added again`);
+     return true;
+   };
+-  const write = () =>
+-    writeGrant(admin, user.id, (row) => {
+-      grant = there(lost, row) ? lost : computeGiftGrant(row, gift.tier, gift.days);
++  /** Their row when it last held nothing of this gift. */
++  let without: HeldPlans | null = before;
++  const changed = (row: HeldPlans) => (["plus_until", "pro_until", "plus_source"] as const).some((is) => row[is] !== (without?.[is] ?? null));
++  const write = async (looks = 3): Promise<Written> => {
++    let ask = false;
++    const written = await writeGrant(admin, user.id, (row) => {
++      const stays = there(lost, row) ? lost : null;
++      ask = !stays && looks > 0 && changed(row);
++      if (ask) return {};
++      grant = stays ?? computeGiftGrant(row, gift.tier, gift.days);
+       return giftColumns(grant, row);
+     });
++    if (!ask || !written.row || (await holdsGift(admin, user.id, parsed.giftId, before, written.row))) return written;
++    without = written.row;
++    return write(looks - 1);
++  };
+   let written = await write();
+   if (written.error !== null) {
+     lost = grant;
 diff --git a/lib/billing/__tests__/givenPro.test.ts b/lib/billing/__tests__/givenPro.test.ts
 index c553ba4ad5a0b9fb10a0696b73fb5db05cfba249..2436b817022255cd3e7074889f5a17acc55c7990 100644
 --- a/lib/billing/__tests__/givenPro.test.ts
@@ -586,10 +657,10 @@ index 52507e42f389c80a81ed718ea4d5ee2959048c33..1a84fbf944e18e537605fc38e384d169
        readRows(admin, errors),
 diff --git a/lib/gifts/__tests__/days.test.ts b/lib/gifts/__tests__/days.test.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..2bbc76295ad6f17479101f44deab6fc5e51180b1
+index 0000000000000000000000000000000000000000..b9b73da5f7360d4a6a6f9b37c35df8f7b9b30ae4
 --- /dev/null
 +++ b/lib/gifts/__tests__/days.test.ts
-@@ -0,0 +1,470 @@
+@@ -0,0 +1,475 @@
 +// A gift's day is used only on a day that nobody paid for (audit F-53). The rule by itself: each line of its table, and
 +// then whole made-up lives, held against a truth that is counted hour by hour (madeUpLives.ts).
 +
@@ -680,6 +751,11 @@ index 0000000000000000000000000000000000000000..2bbc76295ad6f17479101f44deab6fc5
 +    expect(says(20, [bought, refunded, word("EXPIRATION", 20, { end: day(20), reason: "CUSTOMER_SUPPORT" })])).toMatchObject({ plus: 110, left: { plus: 90 }, name: "gift" });
 +    // Whichever of the two is told first, and whatever day the refund names.
 +    expect(says(20, [bought, word("EXPIRATION", 20, { reason: "CUSTOMER_SUPPORT" }), refunded])).toMatchObject({ plus: 110 });
++    // Given back in the second it was bought, or dated ahead of that: not a day of it was paid for, and the Pro is over all the same.
++    for (const end of [day(20), day(19.9999)]) {
++      const pro = { tier: "pro" as const, start: day(20), shop: "stripe" };
++      expect(says(20.1, [word("INITIAL_PURCHASE", 20, { ...pro, end: day(385) }), word("EXPIRATION", 20, { ...pro, end, reason: "CUSTOMER_SUPPORT" })])).toMatchObject({ plus: 100, pro: 20, name: "gift" });
++    }
 +  });
 +
 +  it("when a renewal was due and nobody told us, the gift runs, and has those days back if they were paid for", () => {
@@ -1062,10 +1138,10 @@ index 0000000000000000000000000000000000000000..2bbc76295ad6f17479101f44deab6fc5
 +});
 diff --git a/lib/gifts/__tests__/daysWebhook.test.ts b/lib/gifts/__tests__/daysWebhook.test.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..a2a0d5e81ccfa71b8f830d91ae8c971598041624
+index 0000000000000000000000000000000000000000..6d42ddc85e600c2d293c451c715b61b0e8645b7a
 --- /dev/null
 +++ b/lib/gifts/__tests__/daysWebhook.test.ts
-@@ -0,0 +1,1253 @@
+@@ -0,0 +1,1497 @@
 +// A gift's days, through the real doors (audit F-53): the store's webhook, the gift box, and the hourly look, on a
 +// database kept in memory (madeUpDatabase.ts). Around them stands a RevenueCat that answers in the shape of its own API
 +// reference. Every member is made up, and nothing leaves this machine.
@@ -1373,20 +1449,264 @@ index 0000000000000000000000000000000000000000..a2a0d5e81ccfa71b8f830d91ae8c9715
 +    expect(refused).toBeLessThanOrEqual(Math.ceil(LIVES / 500));
 +  });
 +
-+  it("a gift opened in the very moment a store writes is never less than all of its days, and the next word has it right", async () => {
-+    for (const seed of seeds()) {
-+      const r = dice(seed);
++  it("a gift opened among them, or two: as if each had come after the other, never less for a moment, and its days once", async () => {
++    const wrong: string[] = [];
++    let refused = 0;
++    for (const seed of seeds(Math.ceil(LIVES / 2))) {
++      const made = { ...life(seed), week: null };
++      const r = dice(seed ^ 0x2c1b3c6d);
 +      afresh();
-+      const db = database();
-+      given(1);
++      const waiting = made.gifts.map((g, n) => ({ ...g, n }));
++      for (let i = 0; i < made.told.length; ) {
++        const some = made.told.slice(i, (i += r.int(1, 2)));
++        const now = at((some.at(-1) as Life["told"][number]).at);
++        vi.setSystemTime(now);
++        const taps = waiting.filter((g) => at(g.at) <= now).slice(0, 2);
++        for (const g of taps) {
++          waiting.splice(waiting.indexOf(g), 1);
++          database().write("gifts", null, { id: gift(g.n), user_id: MEMBER, tier: g.tier, days: g.days });
++        }
++        const words = some.map((x) => () => send(x.event));
++        const opens = taps.map((g) => () => tap(g.n));
++        const jobs: (() => Promise<{ status: number }>)[] = [...words, ...opens];
++        // A plan that went to another account is counted by a word that saw it go, or at the next look.
++        if (taps.length && !some.some((x) => x.event.type === "TRANSFER")) {
++          const start = database();
++          const right: Stands[] = [];
++          // Two words that cross before either has seen the gift are written as ever: the last of them stands, as if the other had not come yet.
++          for (const told of some.length > 1 ? [some, ...some.map((x) => [x])] : [some]) {
++            const paid = addUp([...made.told.slice(0, i - some.length), ...told].map((x) => x.event));
++            for (const order of orders([...told.map((x) => words[some.indexOf(x)]), ...opens])) {
++              world.db = start.copy();
++              for (const job of order) expect((await job()).status).toBe(200);
++              const is = stands();
++              right.push(is);
++              // Or the word knew already of a gift that waits for their plan to end, and its days then went on top. Once: not where the word had counted it.
++              for (const some of orders(taps).flatMap((all) => all.map((_, n) => all.slice(0, n + 1))))
++                if (some.every((g) => Math.abs(is[g.tier] - paid[g.tier]) < 0.001)) right.push(some.reduce((x, g) => onTop(x, g, (now - BEGINS) / HOUR), is));
++            }
++          }
++          for (let n = 0; n < 4; n += 1) {
++            world.db = start.copy();
++            // In every other one an answer is lost on the way: of the marking, or of the days.
++            let lose = n % 2 ? r.int(1, 4) : 0;
++            database().before = ({ does }) => (does === "update" && (lose -= 1) === 0 ? "lost" : null);
++            const answers = await atOnce(database(), r, jobs);
++            works();
++            for (const [k, { status }] of answers.entries()) {
++              if (status === 200) continue;
++              // Refused, a store's word comes again, and a gift that still waits is tapped again.
++              refused += 1;
++              expect((await jobs[k]()).status).toBe(200);
++            }
++            const is = stands();
++            if (!right.some((x) => alike(x, is))) wrong.push(`life ${seed}, word ${i}, ${taps.map((g) => `${g.tier} ${g.days}`).join(" and ")} beside ${some.map((x) => x.event.type).join(" and ")}: ${JSON.stringify(is)}, and not ${right.map((x) => JSON.stringify(x)).filter((x, k, all) => all.indexOf(x) === k).join(" or ")}`);
++          }
++          world.db = start;
++        }
++        for (const job of jobs) await job();
++        world.after.length = 0;
++      }
++    }
++    expect(wrong).toEqual([]);
++    expect(refused).toBeGreaterThan(0);
++  });
++});
++
++type Stands = { plus: number; pro: number; name: unknown; renews: unknown };
++const stands = (): Stands => {
++  world.after.length = 0;
++  const hour = (is: string | null | undefined) => (is ? hourOf(is) : 0);
++  return { plus: hour(row()?.plus_until), pro: hour(row()?.pro_until), name: row()?.plus_source, renews: row()?.auto_renew };
++};
++/** A gift's days on top of what stands, as the box writes them. */
++const onTop = (x: Stands, { tier, days }: { tier: string; days: number }, now: number): Stands => {
++  const until = Math.max(now, x.pro, tier === "pro" ? 0 : x.plus) + days * 24;
++  return { plus: Math.max(x.plus, until), pro: tier === "pro" ? until : x.pro, name: "gift", renews: x.renews };
++};
++/** The same to a few seconds: a gift begins with the second it is marked in, or with the moment its days are written. */
++const alike = (a: Stands, b: Stands) => Math.abs(a.plus - b.plus) < 0.001 && Math.abs(a.pro - b.pro) < 0.001 && a.name === b.name && a.renews === b.renews;
++const tap = (n: number) => claim(json("/api/gifts/claim", { giftId: gift(n) }));
++
++describe("a gift opened in the very moment a store writes", () => {
++  /** The word is there, whole, right ahead of the tap's own reading of the row it will write on: the gift is marked by then. */
++  const amid = (job: () => Promise<unknown>) => {
++    let marked = false;
++    let once = false;
++    database().before = async ({ table, does }) => {
++      if (table === "gifts" && does === "update") marked = true;
++      else if (marked && !once && table === "entitlements") {
++        once = true;
++        await job();
++      }
++      return null;
++    };
++  };
++
++  it("a Pro that was given, as a year of Plus is bought: 90 days of Pro and not 180, which no later word of Plus would take back", async () => {
++    given(1, { tier: "pro" });
++    vi.setSystemTime(day(0));
++    amid(() => tell("INITIAL_PURCHASE", 0, { to: 365 }));
++    expect((await tap(1)).status).toBe(200);
++    works();
++    expect(says()).toEqual({ plus: 365, pro: 90, name: "google", renews: true });
++    await tell("CANCELLATION", 40, { to: 365, cancel_reason: "UNSUBSCRIBE" });
++    expect(says()).toMatchObject({ plus: 365, pro: 90 });
++  });
++
++  it("a plan that is renewed: the days go on top as ever, and the box names the last of them", async () => {
++    given(1);
++    await tell("INITIAL_PURCHASE", 0);
++    vi.setSystemTime(day(30));
++    amid(() => tell("RENEWAL", 30, { from: 30, to: 60 }));
++    const said = (await (await tap(1)).json()) as { ok: boolean; plusUntil: string };
++    works();
++    expect({ ok: said.ok, until: onDay(said.plusUntil) }).toEqual({ ok: true, until: 150 });
++    await tell("RENEWAL", 60, { from: 60, to: 90 });
++    await tell("EXPIRATION", 90, { from: 60, to: 90, expiration_reason: "UNSUBSCRIBE" });
++    expect(says()).toMatchObject({ plus: 180, name: "gift", renews: false });
++  });
++
++  it("a plan from before the words were kept, and a Pro bought beside it: the gift stands behind both, once", async () => {
++    given(1);
++    vi.setSystemTime(day(0));
++    holds({ plus_until: iso(200), plus_source: "google", auto_renew: false });
++    amid(() => tell("INITIAL_PURCHASE", 0, { tier: "pro", store: "RC_BILLING", to: 30 }));
++    expect((await tap(1)).status).toBe(200);
++    works();
++    expect(says()).toMatchObject({ plus: 290, pro: 30 });
++  });
++
++  it("a plan that is refunded: the gift's days are there at once, and not when the look comes by", async () => {
++    for (const tier of ["plus", "pro"] as const) {
++      afresh();
++      given(1, { tier });
 +      await tell("INITIAL_PURCHASE", 0);
-+      vi.setSystemTime(day(30));
-+      const store = word("RENEWAL", 30, { from: 30, to: 60 });
-+      await atOnce(db, r, [() => send(store), () => claim(json("/api/gifts/claim", { giftId: gift(1) }))]);
-+      world.after.length = 0;
-+      expect(says().plus, `seed ${seed}`).toBeGreaterThanOrEqual(60);
-+      await tell("CANCELLATION", 40, { from: 30, to: 60, cancel_reason: "UNSUBSCRIBE" });
-+      expect(says(), `seed ${seed}`).toMatchObject({ plus: 150, name: "gift", renews: false });
++      vi.setSystemTime(day(10));
++      // The word has read that they have no gift, and is about to write.
++      meanwhile("entitlements", "update", () => tap(1));
++      await tell("EXPIRATION", 10, { to: 10, expiration_reason: "CUSTOMER_SUPPORT" });
++      works();
++      expect(says(), tier).toMatchObject({ plus: 100, pro: tier === "pro" ? 100 : null, name: "gift" });
++    }
++  });
++
++  it("whether a gift was opened meanwhile cannot be read: the word is taken all the same, and the look puts the days back", async () => {
++    given(1);
++    await tell("INITIAL_PURCHASE", 0);
++    vi.setSystemTime(day(10));
++    let written = false;
++    database().before = async ({ table, does }) => {
++      if (table === "entitlements" && does === "update" && !written) {
++        written = true;
++        works();
++        await tap(1);
++        fails("gifts", "read");
++      }
++      return null;
++    };
++    expect((await tell("EXPIRATION", 10, { to: 10, expiration_reason: "CUSTOMER_SUPPORT" })).status).toBe(200);
++    works();
++    expect(says()).toMatchObject({ plus: 10, name: "google" });
++    await looks(10.1);
++    expect(says()).toMatchObject({ plus: 100, name: "gift" });
++  });
++
++  it("what it comes to the second time cannot be written: the word is asked for again", async () => {
++    given(1);
++    await tell("INITIAL_PURCHASE", 0);
++    vi.setSystemTime(day(10));
++    let n = 0;
++    database().before = async ({ table, does }) => {
++      if (table !== "entitlements" || does !== "update") return null;
++      if ((n += 1) === 1) await tap(1);
++      return n > 3 ? { message: "made-up failure" } : null;
++    };
++    const { event, status } = await tell("EXPIRATION", 10, { to: 10, expiration_reason: "CUSTOMER_SUPPORT" });
++    expect(status).toBe(500);
++    works();
++    expect(says()).toMatchObject({ plus: 10 });
++    expect(await deliver(event)).toBe(200);
++    expect(says()).toMatchObject({ plus: 100, name: "gift" });
++  });
++
++  it("a Pro that is refunded, and a Plus beneath it that goes on: the row still says that it renews", async () => {
++    await tell("INITIAL_PURCHASE", 0, { to: 365 });
++    await tell("INITIAL_PURCHASE", 1, { tier: "pro", store: "RC_BILLING", from: 1, to: 31 });
++    given(1);
++    vi.setSystemTime(day(10));
++    meanwhile("entitlements", "update", () => tap(1));
++    await tell("EXPIRATION", 10, { tier: "pro", store: "RC_BILLING", from: 1, to: 10, expiration_reason: "CUSTOMER_SUPPORT" });
++    works();
++    expect(says()).toMatchObject({ plus: 365, pro: 10, name: "google", renews: true });
++  });
++
++  it("a Pro that ends, over a Plus that RevenueCat alone still knows of: that Plus is theirs from then on, and nobody has to be told", async () => {
++    // Bought before the words were kept, and written over by the Pro, as it was until December 27.
++    stores.push({ at: 0, event: word("INITIAL_PURCHASE", 0, { to: 300 }) });
++    await tell("INITIAL_PURCHASE", 1, { tier: "pro", store: "RC_BILLING", from: 1, to: 10 });
++    expect(says()).toMatchObject({ plus: 10, pro: 10 });
++    given(1, { tier: "pro" });
++    vi.setSystemTime(day(10));
++    meanwhile("entitlements", "update", () => tap(1));
++    await tell("EXPIRATION", 10, { tier: "pro", store: "RC_BILLING", from: 1, to: 10, expiration_reason: "UNSUBSCRIBE" });
++    works();
++    expect(says()).toMatchObject({ plus: 300, pro: 100, name: "google", renews: true });
++    expect(world.owner).toEqual([]);
++  });
++
++  it("a Pro that is given back in the second it was bought is off the row, beside a gift of Plus", async () => {
++    given(1);
++    await opens(0);
++    await tell("INITIAL_PURCHASE", 5, { tier: "pro", from: 5, to: 370 });
++    expect(says()).toMatchObject({ pro: 370 });
++    await tell("EXPIRATION", 5.0001, { tier: "pro", from: 5, to: 5, expiration_reason: "CUSTOMER_SUPPORT" });
++    expect(says()).toMatchObject({ plus: 90, pro: 5, name: "gift", renews: false });
++  });
++
++  it("a Plus that he gave by hand, which no rule knows of: another gift opened in that moment, and both are there", async () => {
++    given(1);
++    given(2, { days: 30 });
++    vi.setSystemTime(day(0));
++    holds({ plus_until: iso(200), plus_source: "comp" });
++    amid(() => tap(2));
++    expect((await tap(1)).status).toBe(200);
++    works();
++    expect(says()).toMatchObject({ plus: 320, name: "gift" });
++  });
++
++  it("a row that changes each time it is looked at: it is asked three times, and then the days go on top of what stands", async () => {
++    given(1);
++    vi.setSystemTime(day(0));
++    let looked = 0;
++    database().before = async ({ table, does }) => {
++      if (table !== "entitlements" || does !== "read") return null;
++      if ((looked += 1) > 20) throw new Error("it is asked without end");
++      database().write("entitlements", database().rows("entitlements")[0] ?? null, { user_id: MEMBER, plus_until: iso(looked), plus_source: "comp" });
++      return null;
++    };
++    expect((await tap(1)).status).toBe(200);
++    works();
++    expect(says()).toMatchObject({ plus: looked + 90, name: "gift" });
++  });
++
++  it("where nobody can say whether they are there, the days are added as ever", async () => {
++    // Nothing of theirs can be read but the row; the switch is off; he gives them Plus by hand in that moment.
++    const none = { message: "made-up failure" };
++    for (const how of ["unread", "off", "by hand"] as const) {
++      afresh();
++      if (how === "off") process.env.GIFT_DAYS = "off";
++      given(1);
++      vi.setSystemTime(day(0));
++      const byHand = async () => void database().write("entitlements", null, { user_id: MEMBER, plus_until: iso(30), plus_source: "comp" });
++      amid(how === "by hand" ? byHand : () => tell("INITIAL_PURCHASE", 0));
++      const ahead = database().before;
++      if (how === "unread") database().before = async (what) => (what.table === "plus_events" && what.does === "read" && row() ? none : ahead(what));
++      expect((await tap(1)).status, how).toBe(200);
++      works();
++      expect(says(), how).toMatchObject({ plus: 120, name: "gift" });
++      // With the switch off nobody counts a gift, so nobody is asked.
++      if (how === "off") expect(database().asked.plus_weeks).toBeUndefined();
 +    }
 +  });
 +});
@@ -2954,10 +3274,10 @@ index 0000000000000000000000000000000000000000..554d3d0488a2feb3637acf86e961459f
 +export { MEMBER };
 diff --git a/lib/gifts/days.server.ts b/lib/gifts/days.server.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..ec08eafebd0c00cfd1312f4c87f378c315ce3b81
+index 0000000000000000000000000000000000000000..3ba87f1bbb30400ddb40066aaf9df10e7764af96
 --- /dev/null
 +++ b/lib/gifts/days.server.ts
-@@ -0,0 +1,330 @@
+@@ -0,0 +1,371 @@
 +import "server-only";
 +
 +// A gift's days, read and written (the rule is lib/gifts/days.ts; audit F-53).
@@ -2974,6 +3294,8 @@ index 0000000000000000000000000000000000000000..ec08eafebd0c00cfd1312f4c87f378c3
 +//
 +// The word is kept before anything is worked out, and what is kept is read again after the row is written. So of two
 +// words that come in one instant, one at least has seen both; and whoever gave too much before it had, takes that back.
++// A gift is marked as opened before its days are written, so the same holds for one that is opened in that instant: the
++// word looks for it once more (openedSince), and the gift box asks whether the word has counted it (holdsGift).
 +
 +import type { SupabaseClient } from "@supabase/supabase-js";
 +
@@ -3206,11 +3528,13 @@ index 0000000000000000000000000000000000000000..ec08eafebd0c00cfd1312f4c87f378c3
 +  again: boolean;
 +  /** For a row that the rule wrote: the stores whose Plus is among the kept words. */
 +  plusIn: ReadonlySet<string> | null;
++  /** The opened gifts that it was worked out with. Null: nothing was. */
++  opened: ReadonlySet<string> | null;
 +};
 +
 +/** A store's word about a member's plan has come, and `kept` says whether it was kept. */
 +export async function afterWord(admin: SupabaseClient, userId: string, event: RcWebhookEvent & { entitlement_ids?: string[] | null }, kept: KeepOutcome, since: number, now: Date = new Date()): Promise<AfterWord> {
-+  const asEver: AfterWord = { written: null, passed: NOT_PASSED, again: false, plusIn: null };
++  const asEver: AfterWord = { written: null, passed: NOT_PASSED, again: false, plusIn: null, opened: null };
 +  const row = kept === "kept" || kept === "failed" ? plusEventRow(event, now.getTime()) : null;
 +  if (!row) return asEver;
 +  const tier: Tier = (event.entitlement_ids ?? []).includes("pro") ? "pro" : "plus";
@@ -3220,12 +3544,49 @@ index 0000000000000000000000000000000000000000..ec08eafebd0c00cfd1312f4c87f378c3
 +  const { member, words, first } = known;
 +  const held = member.row;
 +  const passed = passedAt(words.find((w) => w.id === row.event_id), words, first);
++  const opened = new Set(member.gifts.flatMap((g) => (g.claimed_at ? [g.id] : [])));
 +  if (written) {
-+    return { written, passed, again: kept === "failed" && member.gifts.some((g) => g.claimed_at), plusIn: new Set(words.flatMap((w) => (w.tier === "plus" && w.shop ? [w.shop] : []))) };
++    return { written, passed, again: kept === "failed" && opened.size > 0, plusIn: new Set(words.flatMap((w) => (w.tier === "plus" && w.shop ? [w.shop] : []))), opened };
 +  }
 +  // Plus that was given for good has no last day, and a store's word about Plus names none.
-+  if (tier === "plus" && held && forGood(held)) return { ...asEver, passed, written: { row: held, before: held, error: null } };
-+  return { ...asEver, passed };
++  if (tier === "plus" && held && forGood(held)) return { ...asEver, passed, opened, written: { row: held, before: held, error: null } };
++  return { ...asEver, passed, opened };
++}
++
++/**
++ * Their row was written as ever. Was a gift opened meanwhile, one that is not in `opened`? What was written may have
++ * taken its days, and the word is worked out once more.
++ */
++export async function openedSince(admin: SupabaseClient, userId: string, opened: ReadonlySet<string>): Promise<boolean> {
++  const { data, error } = await admin.from("gifts").select("id").eq("user_id", userId).not("claimed_at", "is", null).returns<{ id: string }[]>();
++  if (error) console.warn(`[gifts] whether ${userId} opened a gift in that moment could not be read, so it waits for the next look: ${error.message}`);
++  return !error && data.some((g) => !opened.has(g.id));
++}
++
++/**
++ * Whether the row of somebody who opens a gift holds its days already. Whoever works a row out counts every gift that is
++ * marked, and this one was, a moment ago. `before`: their row ahead of that. `row`: as it stands now, and it has changed.
++ *
++ * It does, where it says what is theirs with this gift, and without it they would have less. Anything else was written
++ * by somebody who did not count it, or the gift waits for a plan to end: then its days go on top, as ever. So they do
++ * where nothing can be read, and a gift is never less than all of its days.
++ */
++export async function holdsGift(admin: SupabaseClient, userId: string, giftId: string, before: HeldRow | null, row: HeldDays): Promise<boolean> {
++  const since = countsFrom();
++  if (since === null) return false;
++  try {
++    const member = (await read(admin, [userId])).get(userId) as Member;
++    const { words, unnamed } = wordsOf(member.events, null);
++    const gift = member.gifts.find((g) => g.id === giftId);
++    if (!gift || unnamed) return false;
++    const lastDay = (gifts: GiftRow[]) => reckon(knownOf({ ...member, gifts }, words, before, since), Date.now())[gift.tier === "pro" ? "proUntil" : "plusUntil"];
++    const held = lastDay(member.gifts);
++    const is = orNull(row[gift.tier === "pro" ? "pro_until" : "plus_until"]);
++    return held !== null && is !== null && Math.abs(is - held) < 60_000 && held !== lastDay(member.gifts.filter((g) => g !== gift));
++  } catch (e) {
++    console.warn(`[gifts] whether gift ${giftId} of ${userId} is counted already could not be read, so its days are added: ${(e as Error).message}`);
++    return false;
++  }
 +}
 +
 +/** A Plus that he gave by hand still runs. No store knows of it, so the look leaves it alone. A free week has the same name, and its own last day. */
@@ -3290,10 +3651,10 @@ index 0000000000000000000000000000000000000000..ec08eafebd0c00cfd1312f4c87f378c3
 +}
 diff --git a/lib/gifts/days.ts b/lib/gifts/days.ts
 new file mode 100644
-index 0000000000000000000000000000000000000000..bcb16a0e9fa79db1c059ffec19f7688749220f5a
+index 0000000000000000000000000000000000000000..9d2136035bb6ad4869c8fc3bc1a053c0d7570dbc
 --- /dev/null
 +++ b/lib/gifts/days.ts
-@@ -0,0 +1,517 @@
+@@ -0,0 +1,519 @@
 +// A gift's days are never lost to a store (audit F-53).
 +//
 +//   A gift's day is used only on a day that nobody paid for.
@@ -3641,7 +4002,9 @@ index 0000000000000000000000000000000000000000..bcb16a0e9fa79db1c059ffec19f76887
 +  const waits = goesOn.length > 0;
 +  const lastPaid = end(paid);
 +  const lastGiven = Math.max(plusEnds, proEnds);
-+  const proUntil = goesOn.some((p) => p.tier === "pro") ? end(pro) : Math.max(end(pro), proEnds);
++  // A Pro that was given back in the second it was bought has no day that was paid for. It is over all the same.
++  const endOfPro = end([...pro, ...plans.filter((p) => p.tier === "pro")]);
++  const proUntil = goesOn.some((p) => p.tier === "pro") ? endOfPro : Math.max(endOfPro, proEnds);
 +  const free = covered.filter((p) => p.start <= now);
 +  const plusUntil = waits ? lastPaid : Math.max(lastPaid, lastGiven, end(free.filter((p) => p.end < Infinity)));
 +

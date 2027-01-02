@@ -88,6 +88,11 @@ describe("the table of the plan", () => {
     expect(says(20, [bought, refunded, word("EXPIRATION", 20, { end: day(20), reason: "CUSTOMER_SUPPORT" })])).toMatchObject({ plus: 110, left: { plus: 90 }, name: "gift" });
     // Whichever of the two is told first, and whatever day the refund names.
     expect(says(20, [bought, word("EXPIRATION", 20, { reason: "CUSTOMER_SUPPORT" }), refunded])).toMatchObject({ plus: 110 });
+    // Given back in the second it was bought, or dated ahead of that: not a day of it was paid for, and the Pro is over all the same.
+    for (const end of [day(20), day(19.9999)]) {
+      const pro = { tier: "pro" as const, start: day(20), shop: "stripe" };
+      expect(says(20.1, [word("INITIAL_PURCHASE", 20, { ...pro, end: day(385) }), word("EXPIRATION", 20, { ...pro, end, reason: "CUSTOMER_SUPPORT" })])).toMatchObject({ plus: 100, pro: 20, name: "gift" });
+    }
   });
 
   it("when a renewal was due and nobody told us, the gift runs, and has those days back if they were paid for", () => {

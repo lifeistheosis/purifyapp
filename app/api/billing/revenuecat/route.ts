@@ -10,7 +10,7 @@ import { sourceForStore } from "@/lib/billing/plusSource";
 import { keepPlusEvent, type RcWebhookEvent } from "@/lib/billing/plusEvents";
 import { planKind } from "@/lib/eikonBox/contents";
 import { NOT_PASSED } from "@/lib/gifts/days";
-import { afterWord, countsFrom } from "@/lib/gifts/days.server";
+import { afterWord, countsFrom, openedSince } from "@/lib/gifts/days.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -176,7 +176,8 @@ export async function POST(req: NextRequest) {
   // writes the columns of its own plan alone all the same. One that gives no day
   // writes none, and one that comes late says only what no newer word of the same
   // plan has said (F-62, F-63).
-  const told = kept !== null && giftsCount !== null ? await afterWord(admin, appUserId, event, kept, giftsCount, now) : null;
+  const ask = async (at: Date) => (kept !== null && giftsCount !== null ? afterWord(admin, appUserId, event, kept, giftsCount, at) : null);
+  let told = await ask(now);
   const passed = told?.passed ?? NOT_PASSED;
   const says = (row: HeldPlans): Partial<GrantColumns> => {
     lastDay = dayOn(row, event, isPro, now);
@@ -185,7 +186,14 @@ export async function POST(req: NextRequest) {
     return isPro ? proColumns({ until: plusUntil, source }, row, now) : grantColumns({ isPro, until: plusUntil, source });
   };
   const looksFirst = isPro || type === "EXPIRATION" || type === "PRODUCT_CHANGE" || lastDay === null || passed.day;
-  const written = told?.written ?? (await writeGrant(admin, appUserId, looksFirst ? says : grantColumns({ isPro, until: plusUntil, source })));
+  let written = told?.written ?? (await writeGrant(admin, appUserId, looksFirst ? says : grantColumns({ isPro, until: plusUntil, source })));
+  // A gift that they open in this very moment is marked before its days are written, and the last to write has to have
+  // seen it. So whoever wrote as ever looks once more, and with a gift there the word is worked out again.
+  if (told?.opened && !told.written && written.error === null && (await openedSince(admin, appUserId, told.opened))) {
+    told = await ask(new Date());
+    // What comes after this goes by their row as the word found it, and not by what was written a moment ago.
+    if (told?.written) written = told.written.error === null ? { ...told.written, before: written.before } : told.written;
+  }
   if (written.error !== null) {
     console.error("[revenuecat] entitlements not written", written.error);
     // 500 → RevenueCat retries with backoff, which is what we want on a

@@ -13,6 +13,7 @@ import { overlayOwnsBack } from "@/lib/platform/useAndroidBack";
 import { outlinesForgotten } from "@/lib/ui/outlineLeave";
 import { arrived, beginNav, browserStepDone, canMove, carryIn, dropReturn, endNav, isReturning, liftFrom, moveOf, namedByQuery, noteBrowserStep, noteNav, pageOf, pageOpened, quietEntrance, returnBy, samePage, takeNav, tourCarries } from "@/lib/ui/routeMotion";
 import { endRouteExit } from "@/lib/ui/routeTransition";
+import { answerTapsWhileMoving } from "@/lib/ui/tapWhileMoving";
 import { useMounted } from "@/lib/useMounted";
 
 // On the server there is no layout to read and useLayoutEffect only warns
@@ -118,6 +119,9 @@ export function RouteTransition() {
 
   // A page drawn from here on comes by a switch (components/nav/RouteFade.tsx, lib/ui/useRowsNow.ts).
   useEffect(() => pageOpened(), []);
+
+  // A tap made while the page still moves is answered (lib/ui/tapWhileMoving.ts).
+  useEffect(() => answerTapsWhileMoving(), []);
 
   useEffect(() => {
     // Before the router's own listener (a child's effects run before its
