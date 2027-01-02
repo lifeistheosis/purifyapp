@@ -3,7 +3,7 @@
 // full stop, 23 with it). Held here: every English line of the catalog, the English that stands beside its key in code, and a
 // line a reader gathered before, which is shown with the full stop while what they kept stays as it was.
 
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
@@ -32,6 +32,12 @@ describe("a saint's name has its full stop", () => {
       expect(lines.filter((line) => WITHOUT.test(line)), file).toEqual([]);
     }
     expect(HISTORY_ERAS.filter((era) => WITHOUT.test(JSON.stringify(era)))).toEqual([]);
+  });
+
+  it("on a chant's own page: what it is, whose it is and where its words come from", () => {
+    const chants = readdirSync("data/chants").filter((f) => f.endsWith(".json"));
+    expect(chants).toContain("agni-parthene.json");
+    expect(chants.filter((f) => WITHOUT.test(read(`data/chants/${f}`)))).toEqual([]);
   });
 
   it("in a line a reader gathered before it was written so, and what they kept stays as it was", () => {
