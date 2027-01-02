@@ -43,7 +43,7 @@ export function TitleTranslation({ currentSlug, configuredLicensed = [] }: { cur
         aria-haspopup="dialog"
         aria-label={t("bible.switchTranslationCurrentAria", { name: label })}
         onClick={() => openBooks("versions")}
-        className="tap-press inline-flex min-h-11 items-center gap-[5px] px-3 font-sans text-ui text-paper/55 hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
+        className="tap-press inline-flex min-h-11 items-center gap-[5px] px-3 font-sans text-ui text-paper/55 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
       >
         <span dir="auto">{label}</span>
         <ChevronDown size={17} aria-hidden className="text-paper/50" />

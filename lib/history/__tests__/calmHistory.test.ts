@@ -260,7 +260,7 @@ describe("an event's page", () => {
     expect(head).not.toMatch(/<ShareButton|<BookmarkEventButton/);
     const bar = article.slice(article.indexOf("export function EventBarActions"), article.indexOf("export function EventArticle"));
     expect(bar).toMatch(/<ShareButton[^>]*\bround\b[\s\S]*<BookmarkEventButton/);
-    expect(bar).toContain('className="border-0 bg-transparent text-paper/70 hover:text-paper"');
+    expect(bar).toContain('className="border-0 bg-transparent text-paper/70 hover:text-ink"');
     const save = code("components/history/BookmarkEventButton.tsx");
     // The top bar's one plate, h-11 w-11 (components/nav/topPlate.ts, build 89 note 15).
     expect(save).toContain("`tap-press ${TOP_PLATE} ");

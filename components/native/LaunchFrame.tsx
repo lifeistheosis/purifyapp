@@ -56,9 +56,9 @@ export function LaunchFrame() {
       {/* The intro's pace, before the cover, so the cover is never in the page
           on the wrong one. */}
       <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: INTRO_PACE_AT_FIRST_PAINT }} />
-      <div data-launch-frame="" aria-hidden="true" className="dark-island fixed inset-0 z-[200] overflow-hidden bg-night">
+      <div data-launch-frame="" aria-hidden="true" className="dark-island fixed inset-0 z-[200] overflow-hidden bg-page">
         {/* Everything that lifts away together when the cover goes. */}
-        <div data-launch-stage="" className="absolute inset-0 text-paper">
+        <div data-launch-stage="" className="absolute inset-0 text-ink">
           {/* Each star from the line's start, so the sky turns with the page
               in Arabic, as the welcome flow's and the tour's skies do. The
               splash is up until the reader's language is on the page
@@ -67,7 +67,7 @@ export function LaunchFrame() {
             {HORIZON_STARS.map((s) => (
               <i
                 key={`${s.left}${s.top}`}
-                className="absolute rounded-full bg-paper"
+                className="absolute rounded-full bg-ink"
                 style={{ insetInlineStart: s.left, top: s.top, width: s.size, height: s.size, opacity: s.opacity, ["--star-at" as string]: `${s.delay}ms` }}
               />
             ))}

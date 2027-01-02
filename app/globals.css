@@ -10354,8 +10354,7 @@ html[data-place-focus] [data-work-reader] [data-place]:not([data-focus]) {
    it on the export. */
 .prayer-light,
 .prayer-light-breath {
- --prayer-pool: 6%;
- --prayer-breath: 3%;
+ display: var(--prayer-glow);
  position: fixed;
  z-index: 0;
  inset: 0;
@@ -10375,22 +10374,7 @@ html[data-place-focus] [data-work-reader] [data-place]:not([data-focus]) {
 :where([data-motion="reduce"]) .prayer-light-breath {
  animation: none;
 }
-html[data-reading-mode="monastery"] .prayer-light,
-html[data-reading-mode="monastery"] .prayer-light-breath {
- --prayer-pool: 5%;
- --prayer-breath: 2%;
-}
-html[data-reading-mode="councils"] .prayer-light,
-html[data-reading-mode="councils"] .prayer-light-breath,
-html[data-reading-mode="cappadocian"] .prayer-light,
-html[data-reading-mode="cappadocian"] .prayer-light-breath {
- --prayer-pool: 3.5%;
- --prayer-breath: 1.5%;
-}
-html[data-reading-mode="parchment"] .prayer-light,
-html[data-reading-mode="parchment"] .prayer-light-breath,
-html[data-look] .prayer-light,
-html[data-look] .prayer-light-breath,
+/* Which look has it, and how much: lib/looks (scripts/looks-css.mjs, GLOW). A fast on Candlelight has its own light. */
 html[data-candle-season] .prayer-light,
 html[data-candle-season] .prayer-light-breath {
  display: none;
@@ -10624,46 +10608,8 @@ html.is-native .safe-pb:has(.rope-page) {
    shares, drawn at the least that reads (Faint text on every palette), so
    any step back would take them under. lib/prayers/__tests__/prayerLight.test.ts
    does the arithmetic for every palette. */
-[data-prayer-reader] {
- --prayer-rest: 0.58;
- --prayer-unlit: 0.7;
-}
-html[data-reading-mode="parchment"] [data-prayer-reader] {
- --prayer-rest: 0.8;
- --prayer-unlit: 0.86;
-}
-html[data-reading-mode="candlelight"] [data-prayer-reader] {
- --prayer-rest: 0.68;
- --prayer-unlit: 0.78;
-}
-html[data-reading-mode="monastery"] [data-prayer-reader],
-html[data-reading-mode="councils"] [data-prayer-reader],
-html[data-reading-mode="cappadocian"] [data-prayer-reader] {
- --prayer-rest: 0.62;
- --prayer-unlit: 0.74;
-}
-/* A look's two steps (1.9, build 90 note 8). Until then a look took Dark's
-   steps or Light's and its picture was never asked. Each has been asked
-   then: how far back may the closing line (the ink at
-   85%) step and still stand at 4.6:1 anywhere above the place the look's
-   foot begins? The dark looks answered between 57 and 61 percent (nine of
-   them when this was asked: Fire was still one), Incense asking the most,
-   so they step back as far as Monastery, a little less than Dark. Light's own steps hold on the light looks; Blush asks a little
-   more of its ink.
-   A line inside the foot is held to nothing here. The foot is the look's
-   picture drawn over the page's last lines, which go quiet into it by the
-   look's own design, and a step that kept them whole there would take the
-   lit line's contrast from the whole screen to do it.
-   The first rule weighs nothing (:where), so Light's own rule above still
-   answers for a light look, and Blush's own rule below answers last. */
-:where(html[data-look]) [data-prayer-reader] {
- --prayer-rest: 0.62;
- --prayer-unlit: 0.74;
-}
-html[data-look="blush"] [data-prayer-reader] {
- --prayer-rest: 0.83;
- --prayer-unlit: 0.89;
-}
+/* Each look says its two steps (scripts/looks-css.mjs, STEP). Each was asked how far back the closing line may stand and still
+   read at 4.6:1 above the place where the look's foot begins; a line in the foot is held to nothing here. */
 :where([data-motion="full"]) [data-prayer-reader] [data-step] > * {
  transition: opacity 420ms var(--ease-house);
 }
@@ -10714,8 +10660,8 @@ html[data-look="blush"] [data-prayer-reader] {
  visibility: hidden;
 }
 /* Pure black on Dark, his pick of 2026-12-28. Every other palette, and every look, keeps its own ground. */
-html:not([data-reading-mode], [data-look]) .prayer-screen {
- --color-night: #000;
+.prayer-screen {
+ --color-night: var(--stage);
 }
 html.is-native .prayer-screen {
  --prayer-bar-foot: calc(var(--inset-top) + 4px + 2.75rem);

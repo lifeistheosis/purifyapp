@@ -104,7 +104,7 @@ export function ServiceHeader({
               onBegin();
             }}
             data-kept={again || undefined}
-            className="ui-full tap-press prayer-begin focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
+            className="ui-full tap-press prayer-begin focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           >
             {t(again ? "prayers.prayAgain" : "today.prayNow.begin")}
           </button>

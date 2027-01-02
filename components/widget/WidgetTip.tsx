@@ -86,7 +86,7 @@ export function WidgetTipSheet({
             >
               {i + 1}
             </span>
-            <span className="font-sans text-ui leading-[1.5] text-paper">{t(key)}</span>
+            <span className="font-sans text-ui leading-[1.5] text-ink">{t(key)}</span>
           </li>
         ))}
       </ol>
@@ -134,7 +134,7 @@ export function WidgetTipCard({ className }: { className?: string }) {
               <p className="font-sans text-caption font-semibold text-paper/55">
                 {t("widgetTip.eyebrow")}
               </p>
-              <p id="widget-tip-title" className="mt-2 font-heading text-title-sm font-semibold leading-tight text-paper">
+              <p id="widget-tip-title" className="mt-2 font-heading text-title-sm font-semibold leading-tight text-ink">
                 {t("widgetTip.title")}
               </p>
               <p className="mt-1.5 font-sans text-detail leading-[1.55] text-paper/65">{t("widgetTip.body")}</p>
@@ -143,7 +143,7 @@ export function WidgetTipCard({ className }: { className?: string }) {
               type="button"
               onClick={retire}
               aria-label={t("onboard.nudge.dismiss")}
-              className="-mr-2 -mt-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-paper/50 transition-colors hover:text-paper"
+              className="-mr-2 -mt-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-paper/50 transition-colors hover:text-ink"
             >
               <Close size={14} />
             </button>

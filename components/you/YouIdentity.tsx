@@ -40,11 +40,11 @@ import { shownName } from "@/lib/profile/readerName";
 /** Who is here: not known yet, nobody, or a reader with a name. */
 export type YouWho = { state: "unknown" } | { state: "out" } | { state: "in"; id: string; name: string };
 
-const NAME = "words-halo block truncate font-heading text-title font-semibold leading-[1.15] text-paper";
+const NAME = "words-halo block truncate font-heading text-title font-semibold leading-[1.15] text-ink";
 // The ink itself, not nine tenths of it: "Optional", the word under Sign in since the sign-in lines
 // were rewritten, stands on a lighter part of the Ladder than the line it replaced, and at 90 percent
 // it measured 4.40:1 on Candlelight (scripts/words-on-pictures.mjs, 2026-11-11; 4.99:1 at the ink).
-const UNDER = "words-halo mt-1 flex items-center gap-1.5 font-sans text-detail text-paper";
+const UNDER = "words-halo mt-1 flex items-center gap-1.5 font-sans text-detail text-ink";
 
 function Chevron({ size = 13 }: { size?: number }) {
   return <ChevronLeft size={size} aria-hidden className="shrink-0 -scale-x-100 opacity-70 rtl:scale-x-100" />;

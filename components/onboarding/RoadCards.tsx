@@ -111,7 +111,7 @@ function TipCard({
         <div className="min-w-0 flex-1">
           {eyebrow ? <p className="font-sans text-caption font-semibold text-paper/55">{eyebrow}</p> : null}
           {mark ? <p>{mark}</p> : null}
-          <p id={id} className={cn("font-heading text-title-sm font-semibold leading-tight text-paper", (eyebrow || mark) && "mt-2")}>
+          <p id={id} className={cn("font-heading text-title-sm font-semibold leading-tight text-ink", (eyebrow || mark) && "mt-2")}>
             {title}
           </p>
           {body ? <p className="mt-1.5 font-sans text-detail leading-[1.55] text-paper/65">{body}</p> : null}
@@ -129,7 +129,7 @@ function TipCard({
           // in one frame and the verse of the day jumped 178px up (Gate 2.0).
           onClick={(e) => movePage(onClose, { grows: [e.currentTarget.closest("[data-road-card]")] })}
           aria-label={t("onboard.nudge.dismiss")}
-          className="-me-2 -mt-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-paper/50 transition-colors hover:text-paper"
+          className="-me-2 -mt-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-paper/50 transition-colors hover:text-ink"
         >
           <Close size={14} />
         </button>
@@ -366,7 +366,7 @@ function SecondChance({ onDone }: { onDone: () => void }) {
       aria-modal="true"
       aria-label={t("onboard.background.title")}
       data-second-chance=""
-      className={`lm-hero fixed inset-0 z-[100] flex flex-col overflow-y-auto text-paper safe-pb-edge ${exiting ? "ob-exit" : "fs-in"}`}
+      className={`lm-hero fixed inset-0 z-[100] flex flex-col overflow-y-auto text-ink safe-pb-edge ${exiting ? "ob-exit" : "fs-in"}`}
       style={{ background: "radial-gradient(120% 55% at 50% 0%, rgba(255,255,255,0.05) 0%, transparent 55%), #101013" }}
     >
       <WhereFromSky />
@@ -375,7 +375,7 @@ function SecondChance({ onDone }: { onDone: () => void }) {
           type="button"
           onClick={() => leave(null)}
           aria-label={t("onboard.nudge.dismiss")}
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-paper/60 transition-colors hover:text-paper"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-paper/60 transition-colors hover:text-ink"
         >
           <Close size={16} />
         </button>

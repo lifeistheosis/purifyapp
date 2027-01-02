@@ -37,7 +37,7 @@ import type { BadgeId } from "@/lib/profile/badges";
 import { patronFor } from "@/lib/profile/patrons";
 
 /** The name and the line under it, on the page's own ground. */
-export const NAME_ON_PAGE = "block break-words font-heading text-title font-semibold leading-[1.15] text-paper";
+export const NAME_ON_PAGE = "block break-words font-heading text-title font-semibold leading-[1.15] text-ink";
 export const LINE_ON_PAGE = "mt-1 flex items-center gap-1.5 font-sans text-detail text-paper/70";
 
 /** The Pro cross draws its ring in the crimson token: beside a reader's own name it is the ink. */
@@ -135,7 +135,7 @@ function PatronLine({ patron, line, className }: { patron: { slug: string; name:
           width={22}
           height={22}
           decoding="async"
-          className="dark-island size-[22px] shrink-0 rounded-full border border-paper/20 bg-night-soft object-cover object-top"
+          className="dark-island size-[22px] shrink-0 rounded-full border border-paper/20 bg-card object-cover object-top"
         />
       ) : null}
       <span lang="en" dir="ltr" className="min-w-0 leading-snug [overflow-wrap:break-word] rtl:text-right">
@@ -161,7 +161,7 @@ function ReaderBadges({ ids }: { ids: readonly BadgeId[] | null }) {
     <span role="list" aria-label={t("profile.badgesLabel")} data-you-badges="" className="mt-3 flex h-[29px] flex-wrap items-center gap-2.5 overflow-hidden">
       {ids.map((id) => (
         <span key={id} role="listitem" className="shrink-0">
-          <span role="img" aria-label={t(`profile.badge.${id}`)} className="you-mark grid size-[29px] place-items-center rounded-full text-paper" style={INK}>
+          <span role="img" aria-label={t(`profile.badge.${id}`)} className="you-mark grid size-[29px] place-items-center rounded-full text-ink" style={INK}>
             <Medal id={id} size={29} />
           </span>
         </span>

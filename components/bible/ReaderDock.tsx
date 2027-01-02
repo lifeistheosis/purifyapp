@@ -296,7 +296,7 @@ export function ReaderDock({
                     <GlideName text={trackName} />
                     <span aria-hidden className="mt-2 block h-[3px] overflow-hidden rounded-full bg-paper/15">
                       <span
-                        className="block h-full origin-left rounded-full bg-paper rtl:origin-right"
+                        className="block h-full origin-left rounded-full bg-ink rtl:origin-right"
                         style={{ transform: `scaleX(${played})` }}
                       />
                     </span>
@@ -332,7 +332,7 @@ export function ReaderDock({
                       aria-haspopup="dialog"
                       onClick={onPick}
                       aria-label={pickLabel}
-                      className="reader-dock-name tap-press hit-44 flex min-h-8 min-w-0 items-center px-1 text-start font-semibold leading-tight text-paper"
+                      className="reader-dock-name tap-press hit-44 flex min-h-8 min-w-0 items-center px-1 text-start font-semibold leading-tight text-ink"
                       style={widest}
                     >
                       {/* One run of words: the number follows the name's last word, on whichever line that stands. */}
@@ -343,7 +343,7 @@ export function ReaderDock({
                     </button>
                   ) : (
                     // A text with no parts to turn: its name alone, in the chapter's place.
-                    <span lang={nameLang} dir={textDir(nameLang)} className="reader-dock-name flex min-h-8 min-w-0 items-center px-1 text-start font-semibold leading-tight text-paper [overflow-wrap:anywhere]" style={widest}>
+                    <span lang={nameLang} dir={textDir(nameLang)} className="reader-dock-name flex min-h-8 min-w-0 items-center px-1 text-start font-semibold leading-tight text-ink [overflow-wrap:anywhere]" style={widest}>
                       {name}
                     </span>
                   )}
@@ -354,7 +354,7 @@ export function ReaderDock({
                   <button
                     type="button"
                     onClick={listenNow}
-                    className="tap-press hit-44 flex min-h-8 shrink-0 items-center gap-1.5 rounded-pill px-2 font-semibold text-paper"
+                    className="tap-press hit-44 flex min-h-8 shrink-0 items-center gap-1.5 rounded-pill px-2 font-semibold text-ink"
                   >
                     <Headphones size={16} className={cn("shrink-0", busy && "motion-safe:animate-pulse")} />
                     {t("readAloud.listen")}
@@ -384,7 +384,7 @@ export function ReaderDock({
                       aria-label={`${t("player.speed")}: ${speed}`}
                       className={cn(
                         "tap-press hit-44 grid min-h-8 shrink-0 place-items-center rounded-pill px-2 tabular-nums *:[grid-area:1/1]",
-                        audio.rate === 1 ? "text-paper/60" : "text-paper",
+                        audio.rate === 1 ? "text-paper/60" : "text-ink",
                       )}
                     >
                       {/* The room of the longest speed, at every speed: as wide as "1×", the button went down a line at
@@ -401,7 +401,7 @@ export function ReaderDock({
                   aria-label={timerLabel}
                   className={cn(
                     "tap-press hit-44 flex min-h-8 shrink-0 items-center gap-1.5 rounded-pill px-2",
-                    sleep.kind === "off" ? "text-paper/60" : "text-paper",
+                    sleep.kind === "off" ? "text-paper/60" : "text-ink",
                   )}
                 >
                   <Timer size={16} className="shrink-0" />
@@ -436,7 +436,7 @@ export function ReaderDock({
               >
                 {audio.playing ? <Pause size={16} /> : <Play size={16} centered />}
               </button>
-              <span aria-hidden className="flex items-baseline gap-1 font-sans text-detail tabular-nums text-paper">
+              <span aria-hidden className="flex items-baseline gap-1 font-sans text-detail tabular-nums text-ink">
                 <span>{clock(audio.currentTime)}</span>
                 {total ? <span className="text-paper/55">{total}</span> : null}
               </span>
@@ -493,7 +493,7 @@ function DockArrow({ target, label, back }: { target: DockStep; label: string; b
       </span>
     );
   }
-  const className = "hit-44 inline-flex size-8 shrink-0 items-center justify-center text-paper/85 hover:text-paper";
+  const className = "hit-44 inline-flex size-8 shrink-0 items-center justify-center text-paper/85 hover:text-ink";
   if ("onGo" in target) {
     return (
       <button type="button" onClick={target.onGo} aria-label={label} className={className}>

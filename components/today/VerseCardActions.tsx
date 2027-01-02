@@ -337,7 +337,7 @@ function SheetItem({ label, onClick }: { label: string; onClick: () => void }): 
     <button
       type="button"
       onClick={onClick}
-      className="w-full rounded-md px-3 py-3 text-start font-sans text-ui text-paper hover:bg-paper/[0.05] transition-colors"
+      className="w-full rounded-md px-3 py-3 text-start font-sans text-ui text-ink hover:bg-paper/[0.05] transition-colors"
     >
       {label}
     </button>

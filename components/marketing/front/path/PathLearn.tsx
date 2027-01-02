@@ -74,7 +74,7 @@ export function PathLearn({ index, long, alts }: { index: number; long: boolean;
           <button
             type="button"
             onClick={next}
-            className="tap-press inline-flex min-h-11 items-center rounded-pill px-5 font-sans text-[15px] font-medium text-paper ring-1 ring-inset ring-paper/25 transition-colors hover:bg-paper/[0.08] motion-reduce:transition-none"
+            className="tap-press inline-flex min-h-11 items-center rounded-pill px-5 font-sans text-[15px] font-medium text-ink ring-1 ring-inset ring-paper/25 transition-colors hover:bg-paper/[0.08] motion-reduce:transition-none"
           >
             {t("common.next")}
           </button>

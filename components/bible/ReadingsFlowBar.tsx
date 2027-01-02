@@ -76,7 +76,7 @@ export function ReadingsFlowBar({ book, chapter }: { book: string; chapter: numb
             <path d="M5 12.5l4.4 4.4L19 7.2" />
           </svg>
         </span>
-        <p role="status" className="min-w-0 flex-1 font-sans text-ui font-semibold text-paper">
+        <p role="status" className="min-w-0 flex-1 font-sans text-ui font-semibold text-ink">
           {t("readingsFlow.finished")}
         </p>
       </Shell>
@@ -95,7 +95,7 @@ export function ReadingsFlowBar({ book, chapter }: { book: string; chapter: numb
         <p className="font-sans text-caption text-paper/55">
           {t("readingsFlow.of", { n: flow.at + 1, total: flow.items.length })} · {kindName(item)}
         </p>
-        <p className="truncate font-sans text-ui font-semibold text-paper">{referenceIn(item.label, item.places[0].book, books)}</p>
+        <p className="truncate font-sans text-ui font-semibold text-ink">{referenceIn(item.label, item.places[0].book, books)}</p>
       </div>
       <button
         type="button"

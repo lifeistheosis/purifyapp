@@ -70,7 +70,7 @@ function Words({ name, feast, quiet = false }: { name: string; feast: string | n
       <span
         lang={lang}
         dir={textDir(lang)}
-        className={cn("block font-sans text-body font-semibold leading-[1.3] rtl:text-right", quiet ? "text-paper/80" : "text-paper")}
+        className={cn("block font-sans text-body font-semibold leading-[1.3] rtl:text-right", quiet ? "text-paper/80" : "text-ink")}
       >
         {name}
       </span>
@@ -201,7 +201,7 @@ export function PatronChooser({
         >
           <SaintIcon saint={{ name: p.name, iconUrl: p.icon ?? undefined }} size="xs" />
           <Words name={p.name} feast={p.feast} />
-          {on ? <Check size={18} aria-hidden className="shrink-0 text-paper" /> : null}
+          {on ? <Check size={18} aria-hidden className="shrink-0 text-ink" /> : null}
         </button>
       </li>
     );
@@ -248,7 +248,7 @@ export function PatronChooser({
                 <span
                   lang="en"
                   dir="ltr"
-                  className="mt-1 block font-sans text-body font-semibold leading-[1.3] text-paper rtl:text-right"
+                  className="mt-1 block font-sans text-body font-semibold leading-[1.3] text-ink rtl:text-right"
                 >
                   {chosen.name}
                 </span>
@@ -308,7 +308,7 @@ export function PatronChooser({
                 >
                   <NonePlate />
                   <Words name={t("patron.none")} feast={null} quiet />
-                  {!value ? <Check size={18} aria-hidden className="shrink-0 text-paper" /> : null}
+                  {!value ? <Check size={18} aria-hidden className="shrink-0 text-ink" /> : null}
                 </button>
               </li>
             </ul>

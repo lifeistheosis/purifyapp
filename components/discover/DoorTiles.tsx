@@ -87,7 +87,7 @@ export function DoorTiles({ doors }: { doors: TileDoor[] }) {
                 <span className="tile-foot absolute inset-x-0 bottom-0 block px-5 pb-[18px]">
                   <span className="flex items-end">
                     {/* A word longer than the tile is wide (Georgian's, Greek's) wraps inside it, never runs off. */}
-                    <span data-tile-name="" className="relative min-w-0 text-balance break-words hyphens-auto font-sans text-title-sm font-semibold leading-[1.15] tracking-[-0.015em] text-paper">
+                    <span data-tile-name="" className="relative min-w-0 text-balance break-words hyphens-auto font-sans text-title-sm font-semibold leading-[1.15] tracking-[-0.015em] text-ink">
                       {door.title}
                       {door.badge}
                     </span>

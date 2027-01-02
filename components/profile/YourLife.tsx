@@ -111,13 +111,13 @@ export function YourLife() {
   );
 }
 
-const END = "tap-press hit-44 inline-flex shrink-0 items-center gap-1.5 font-sans text-detail font-semibold text-paper/75 hover:text-paper";
+const END = "tap-press hit-44 inline-flex shrink-0 items-center gap-1.5 font-sans text-detail font-semibold text-paper/75 hover:text-ink";
 
 /** A section's one short heading, and at its end the one way on. */
 export function Head({ id, children, end }: { id?: string; children: ReactNode; end?: ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-4 px-1">
-      <h2 id={id} className="text-title-sm leading-tight text-paper">
+      <h2 id={id} className="text-title-sm leading-tight text-ink">
         {children}
       </h2>
       {end}

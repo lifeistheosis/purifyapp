@@ -746,12 +746,11 @@ html[data-reading-mode="parchment"] .tf[data-part="evening"] .print {
 /* A tile: its picture, melting into the ground its name stands on. */
 .tile {
  --ground: var(--shade);
- --lit: var(--ink);
+ --lit: var(--print-light);
  background: var(--ground);
 }
 html[data-reading-mode="parchment"] .tile {
  --ground: var(--card);
- --lit: var(--card);
 }
 html[data-reading-mode="parchment"] .tile .tile-picture {
  -webkit-mask-image: linear-gradient(to top, transparent 4%, rgb(0 0 0 / 0.05) 22%, rgb(0 0 0 / 0.16) 34%, rgb(0 0 0 / 0.36) 46%, rgb(0 0 0 / 0.72) 60%, #000 76%);
@@ -777,13 +776,10 @@ html:is([data-reading-mode="black"], [data-reading-mode="candlelight"]) .tile .p
 /* The first week's card (his Yes of January 1, 2027): on the card's own color, its second line quiet, its marks filled in
    the accent on the hairline's color. Its drawing melts into the card in every look; an icon stands as it is. */
 .week-card.week-card {
- --lit: var(--ink);
+ --lit: var(--print-light);
  border-radius: 22px;
  background: var(--card);
  color: var(--ink);
-}
-html[data-reading-mode="parchment"] .week-card {
- --lit: var(--card);
 }
 .week-card-line.week-card-line {
  color: var(--quiet);
@@ -833,12 +829,8 @@ html:is([data-look], [data-reading-mode]:not([data-reading-mode="black"], [data-
  color: var(--on);
 }
 .tf-pic .print {
- --shade: var(--page);
- --lit: var(--ink);
-}
-html[data-reading-mode="parchment"] .tf-pic .print {
- --shade: var(--ink);
- --lit: var(--page);
+ --shade: var(--print-dark);
+ --lit: var(--print-melt);
 }
 .tf[data-part="feast"] .print {
  display: none;

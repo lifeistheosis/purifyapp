@@ -86,7 +86,7 @@ export function StreakSavedHost() {
         <span className="inline-flex pt-7 [--wait:0.45s]">
           <LivingFlame size={96} tier={tierLevel(view.current)} fire="kept" />
         </span>
-        <p className="relative mt-5 font-heading font-semibold text-title-sm leading-tight text-paper">{t("streak.savedTitle")}</p>
+        <p className="relative mt-5 font-heading font-semibold text-title-sm leading-tight text-ink">{t("streak.savedTitle")}</p>
         <p className="relative mt-2 font-sans text-ui text-paper/75">{tn("streak.savedBody", view.current)}</p>
         <button
           type="button"

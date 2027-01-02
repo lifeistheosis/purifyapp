@@ -58,10 +58,10 @@ export function WeekStrip({ strip, catches = false, className }: { strip: StripD
             )}
             aria-label={d.state === "missed" ? longDay(d.date) : t(LABEL[d.state], { day: longDay(d.date) })}
           >
-            <span aria-hidden className={cn("font-sans text-caption font-semibold", last ? "text-paper" : "text-paper/50")}>
+            <span aria-hidden className={cn("font-sans text-caption font-semibold", last ? "text-ink" : "text-paper/50")}>
               {weekday(d.date)}
             </span>
-            <span aria-hidden className={cn("flex h-7 items-end", d.state === "missed" && "text-paper")}>
+            <span aria-hidden className={cn("flex h-7 items-end", d.state === "missed" && "text-ink")}>
               {last && catches ? <LivingFlame size={24} fire="kept" /> : <StreakFlame size={d.state === "kept" ? 24 : 22} state={FLAME[d.state]} />}
             </span>
           </li>

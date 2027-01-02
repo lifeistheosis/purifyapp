@@ -601,8 +601,8 @@ export function SelectionTools() {
                   style={{ left: first.left - 3 - 22, top: first.top - 30 }}
                 >
                   <span aria-hidden className="mx-auto flex h-[30px] w-11 flex-col items-center">
-                    <span className="h-3 w-3 rounded-full bg-paper" />
-                    <span className="w-0.5 flex-1 bg-paper" />
+                    <span className="h-3 w-3 rounded-full bg-ink" />
+                    <span className="w-0.5 flex-1 bg-ink" />
                   </span>
                 </button>
                 <button
@@ -613,8 +613,8 @@ export function SelectionTools() {
                   style={{ left: last.right + 3 - 22, top: last.bottom - 14 }}
                 >
                   <span aria-hidden className="mx-auto flex h-[30px] w-11 flex-col items-center">
-                    <span className="w-0.5 flex-1 bg-paper" />
-                    <span className="h-3 w-3 rounded-full bg-paper" />
+                    <span className="w-0.5 flex-1 bg-ink" />
+                    <span className="h-3 w-3 rounded-full bg-ink" />
                   </span>
                 </button>
               </>
@@ -655,22 +655,22 @@ export function SelectionTools() {
                   {!whole && !mark && !many ? (
                     <div className="flex items-center justify-center gap-1 px-2 pt-0.5">
                       {canSentence && sentence ? (
-                        <button type="button" onClick={act(() => widen(sentence))} className="min-h-11 rounded-pill px-3 font-sans text-caption text-paper/70 hover:text-paper active:bg-paper/10">
+                        <button type="button" onClick={act(() => widen(sentence))} className="min-h-11 rounded-pill px-3 font-sans text-caption text-paper/70 hover:text-ink active:bg-paper/10">
                           {t("saints.words.sentence")}
                         </button>
                       ) : null}
-                      <button type="button" onClick={act(() => sel && widen(wholeSpan(sel.text)))} className="min-h-11 rounded-pill px-3 font-sans text-caption text-paper/70 hover:text-paper active:bg-paper/10">
+                      <button type="button" onClick={act(() => sel && widen(wholeSpan(sel.text)))} className="min-h-11 rounded-pill px-3 font-sans text-caption text-paper/70 hover:text-ink active:bg-paper/10">
                         {t("saints.words.paragraph")}
                       </button>
                     </div>
                   ) : null}
                   <div aria-hidden className="mx-3 my-1.5 h-px bg-paper/10" />
                   <div className="flex items-center justify-between">
-                    <button type="button" onClick={act(copyWords)} aria-label={copied === "words" ? t("common.copied") : t("bible.copyAsQuote")} className={cn(TOOL, copied === "words" && "text-emerald-300")}>
+                    <button type="button" onClick={act(copyWords)} aria-label={copied === "words" ? t("common.copied") : t("bible.copyAsQuote")} className={cn(TOOL, copied === "words" && "text-green")}>
                       {copied === "words" ? <Check size={19} /> : <Copy size={19} />}
                     </button>
                     {sel.host.dataset.mkLink ? (
-                      <button type="button" onClick={act(copyLink)} aria-label={copied === "link" ? t("common.linkCopied") : t("saints.copyParagraphLink")} className={cn(TOOL, copied === "link" && "text-emerald-300")}>
+                      <button type="button" onClick={act(copyLink)} aria-label={copied === "link" ? t("common.linkCopied") : t("saints.copyParagraphLink")} className={cn(TOOL, copied === "link" && "text-green")}>
                         {copied === "link" ? <Check size={19} /> : <LinkChain size={19} />}
                       </button>
                     ) : null}
@@ -682,7 +682,7 @@ export function SelectionTools() {
                     >
                       <Picture size={19} />
                     </button>
-                    <button type="button" onClick={act(toggleKeep)} aria-label={kept ? t("saints.words.unkeep") : t("saints.words.keep")} aria-pressed={kept} className={cn(TOOL, kept && "text-paper")}>
+                    <button type="button" onClick={act(toggleKeep)} aria-label={kept ? t("saints.words.unkeep") : t("saints.words.keep")} aria-pressed={kept} className={cn(TOOL, kept && "text-ink")}>
                       <Star size={19} filled={kept} />
                     </button>
                     <button
@@ -690,7 +690,7 @@ export function SelectionTools() {
                       onClick={act(() => setMode("note"))}
                       aria-label={note ? t("bible.editNote") : t("bible.addNote")}
                       aria-pressed={!!note}
-                      className={cn(TOOL, note && "bg-paper/12 text-paper")}
+                      className={cn(TOOL, note && "bg-paper/12 text-ink")}
                     >
                       <Pen size={19} />
                     </button>

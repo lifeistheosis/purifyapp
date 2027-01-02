@@ -74,10 +74,10 @@ export function GreekLine({
                     className={cn(
                       "font-[inherit] inline border-b border-dotted transition-colors duration-150 cursor-pointer text-left rounded-[3px]",
                       gMatched
-                        // text-paper, not text-white: the token follows the palette, so the
+                        // text-ink, not text-white: the token follows the palette, so the
                         // matched word stays legible on the light ground too.
-                        ? "border-transparent text-paper px-[1px]"
-                        : "border-paper/25 hover:border-paper/70 hover:text-paper",
+                        ? "border-transparent text-ink px-[1px]"
+                        : "border-paper/25 hover:border-paper/70 hover:text-ink",
                     )}
                     style={
                       gMatched

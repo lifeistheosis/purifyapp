@@ -93,7 +93,7 @@ export function PrayerStep({
   const refrain = active?.refrain ?? prayer.refrain;
   // The marks belong to the prayer's own text, not to another wording.
   const stanzas = text ? stanzasOf(text, active ? [] : (prayer.cross ?? [])) : [];
-  const lineClass = cn(lineFont(font), LINE_SIZE[size], "text-paper");
+  const lineClass = cn(lineFont(font), LINE_SIZE[size], "text-ink");
   const leading = { lineHeight: leadingValue ?? 1.5 };
   // Saving one prayer is a long hold on its words (1.9, build 89 note 7): the
   // hold's pill (components/native/PressToCopy.tsx) reads these and offers

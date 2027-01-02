@@ -27,7 +27,7 @@ function Column() {
  */
 function BibleOutline() {
   return (
-    <div className="pf bf min-h-[100svh] bg-night">
+    <div className="pf bf min-h-[100svh] bg-page">
       <MobileHeader titleKey="nav.bible" info="bible" quietPlus />
       <div className="pf-in">
         <div className="pf-row">

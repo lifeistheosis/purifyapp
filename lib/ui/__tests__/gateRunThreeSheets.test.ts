@@ -66,7 +66,7 @@ describe("Pray with chant's switch", () => {
 
   it("says each chant's name whole in its list, wrapping on a phone 320 wide rather than cut", () => {
     const sheet = code("components/player/PrayWithChant.tsx");
-    expect(sheet).toContain('<span className="block font-sans text-ui font-semibold leading-snug text-paper text-balance break-words">{title}</span>');
+    expect(sheet).toContain('<span className="block font-sans text-ui font-semibold leading-snug text-ink text-balance break-words">{title}</span>');
     expect(sheet).not.toMatch(/truncate[^"]*">\{title\}/);
   });
 });

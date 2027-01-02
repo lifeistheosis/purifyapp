@@ -74,12 +74,9 @@ html.is-native .come {
  height: 100%;
 }
 /* Its dark is the page's own, in a light look its light, so that it melts into the page. */
-html:not([data-reading-mode="parchment"]) .come-head {
- --shade: var(--page);
- --lit: var(--ink);
-}
-html[data-reading-mode="parchment"] .come-head {
- --lit: var(--page);
+.come-head {
+ --shade: var(--print-dark);
+ --lit: var(--print-melt);
 }
 .come-scene[data-scene="church"] {
  transform-origin: 50.5% 79%;

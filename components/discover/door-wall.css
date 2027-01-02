@@ -201,12 +201,8 @@
 /* Its dark is the page's own, in a light look its light, so that it melts into the page on every side. */
 html .door-wall > [data-place="great"] .door-frame {
  --ground: transparent;
-}
-html:not([data-reading-mode="parchment"]) .door-wall > [data-place="great"] .door-frame {
- --shade: var(--page);
-}
-html[data-reading-mode="parchment"] .door-wall > [data-place="great"] .door-frame {
- --lit: var(--page);
+ --shade: var(--print-dark);
+ --lit: var(--print-melt);
 }
 /* No taller than the drawing is sharp: a wide one is 15rem high at the width of the screen. */
 [data-place="great"] .door-picture {

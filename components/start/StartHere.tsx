@@ -34,7 +34,7 @@ import { FirstLiturgyCard } from "./FirstLiturgyCard";
 export function StartHere() {
   const icon = sectionMedia("prayers");
   return (
-    <section className="bg-night px-5 pb-16 pt-8 md:px-8 md:pt-14">
+    <section className="bg-page px-5 pb-16 pt-8 md:px-8 md:pt-14">
       <div className="mx-auto w-full max-w-[720px]">
         <header className="flex flex-col items-center text-center">
           {/* Silver Night's head for this place (2.0, components/art/ArtHead.tsx); the prayers' icon everywhere else. */}
@@ -49,14 +49,14 @@ export function StartHere() {
               width={icon.width}
               height={icon.height}
               decoding="async"
-              className="h-auto w-[min(168px,44vw)] rounded-[14px] bg-night-soft ring-1 ring-inset ring-paper/10"
+              className="h-auto w-[min(168px,44vw)] rounded-[14px] bg-card ring-1 ring-inset ring-paper/10"
             />
               ) : null
             }
           />
           <h1
             id="start-title"
-            className="mt-7 text-display-sm leading-[1.08] text-paper md:text-display"
+            className="mt-7 text-display-sm leading-[1.08] text-ink md:text-display"
           >
             <T k="start.title" />
           </h1>
@@ -90,7 +90,7 @@ export function StartHere() {
                   {i + 1}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-heading text-body font-semibold leading-[1.3] text-paper/90 motion-safe:transition-colors group-hover:text-paper">
+                  <span className="block font-heading text-body font-semibold leading-[1.3] text-paper/90 motion-safe:transition-colors group-hover:text-ink">
                     <T k={step.titleKey} />
                   </span>
                   <span className="mt-1 block font-sans text-ui leading-[1.35] text-quiet">

@@ -164,7 +164,7 @@ export function ReadAloudPillButton({
       data-tour="listen"
       onClick={toggle}
       aria-label={word}
-      className="ui-quiet ui-on ms-1 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper min-[390px]:px-4"
+      className="ui-quiet ui-on ms-1 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink min-[390px]:px-4"
     >
       {playing ? (
         <Pause size={14} className="shrink-0" />

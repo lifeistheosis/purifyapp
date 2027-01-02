@@ -18,7 +18,7 @@ import { useTurn } from "./useTurn";
 const MEANT_MS = 90;
 
 /** The one named: smaller than what the piece says, and white, as what is in hand is. */
-const NAME = "font-sans text-[17px] font-medium leading-[1.35] text-paper lg:text-[20px] lg:tracking-[-0.01em]";
+const NAME = "font-sans text-[17px] font-medium leading-[1.35] text-ink lg:text-[20px] lg:tracking-[-0.01em]";
 
 /** In a phone's row: to its middle, whole. */
 const toMiddle = (face: Element) => face.scrollIntoView({ inline: "center", block: "nearest", behavior: scrollBehavior() });

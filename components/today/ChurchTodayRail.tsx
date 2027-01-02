@@ -195,7 +195,7 @@ export function ChurchTodayRail({ row = false, said = false }: { row?: boolean; 
           The simpler rule reads every fast day the same way, so it has none.
           Under the first screen, whose line has named it, only what it adds. */}
       {said ? null : (
-        <span className="mt-0.5 flex items-center gap-2 font-heading text-lede font-semibold leading-[25px] text-paper">
+        <span className="mt-0.5 flex items-center gap-2 font-heading text-lede font-semibold leading-[25px] text-ink">
           {!plain && FAST_META[fast.kind].Icon ? <FastGlyph kind={fast.kind} /> : null}
           <span className="min-w-0">{plain ? t("today.fastPlain.label") : t(`calendar.fast.${fast.ruleId}.label`)}</span>
         </span>
@@ -237,7 +237,7 @@ export function ChurchTodayRail({ row = false, said = false }: { row?: boolean; 
         <li key={i}>
           {/* The kind is said, not drawn: the band shows the references alone. */}
           <span className="sr-only">{kindOf(r)}</span>
-          <Link href={chapterOf(r)} className="tap-press inline-block font-heading text-body font-semibold leading-snug text-paper">
+          <Link href={chapterOf(r)} className="tap-press inline-block font-heading text-body font-semibold leading-snug text-ink">
             {reference(r)}
           </Link>
         </li>
@@ -284,7 +284,7 @@ export function ChurchTodayRail({ row = false, said = false }: { row?: boolean; 
               <span className={cn("flex items-center gap-2.5 pb-3.5", showFast ? "border-t border-paper/8 pt-[11px]" : "pt-3.5")}>
                 <span className="min-w-0 flex-1">
                   {fastNamed ? null : <span className="mb-0.5 block font-sans text-caption leading-[1.3] text-paper/50">{t("today.nativity.label")}</span>}
-                  <span className="block font-heading text-ui font-semibold leading-[1.3] text-paper">{path.value}</span>
+                  <span className="block font-heading text-ui font-semibold leading-[1.3] text-ink">{path.value}</span>
                 </span>
                 <ChevronRight size={16} className="shrink-0 text-quiet rtl:-scale-x-100" />
               </span>
@@ -325,7 +325,7 @@ export function ChurchTodayRail({ row = false, said = false }: { row?: boolean; 
                   <li key={i} className="border-b border-paper/[0.06]">
                     <Link href={chapterOf(r)} className="ui-row">
                       <span className="w-[54px] shrink-0 font-sans text-caption leading-[1.3] text-paper/50">{kindOf(r)}</span>
-                      <span className="min-w-0 flex-1 font-heading text-ui font-semibold leading-[1.35] text-paper">{reference(r)}</span>
+                      <span className="min-w-0 flex-1 font-heading text-ui font-semibold leading-[1.35] text-ink">{reference(r)}</span>
                       <ChevronRight size={15} className="shrink-0 text-quiet rtl:-scale-x-100" />
                     </Link>
                   </li>
@@ -566,7 +566,7 @@ function SaintBand({ saint, row = false }: { saint: BandSaint; row?: boolean }) 
           className={
             saint.quiet
               ? "mt-1 block font-sans text-ui italic text-paper/55"
-              : "mt-0.5 block font-heading text-lede font-semibold leading-tight text-paper rtl:text-end"
+              : "mt-0.5 block font-heading text-lede font-semibold leading-tight text-ink rtl:text-end"
           }
         >
           {saint.name}

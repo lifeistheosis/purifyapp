@@ -101,7 +101,7 @@ export function HebrewWords({
                 onClick={(e) => onOpen(s, word.replace(/[()]/g, ""), e.currentTarget)}
                 aria-label={t("bible.lookUpWord", { word: word.replace(/[()]/g, "") })}
                 className={cn(
-                  "font-[inherit] inline cursor-pointer rounded-[3px] border-b border-dotted border-paper/25 transition-colors duration-150 hover:border-paper/70 hover:text-paper",
+                  "font-[inherit] inline cursor-pointer rounded-[3px] border-b border-dotted border-paper/25 transition-colors duration-150 hover:border-paper/70 hover:text-ink",
                   written && "text-paper/60",
                 )}
                 {...(written ? { "data-hebrew-written": "" } : {})}

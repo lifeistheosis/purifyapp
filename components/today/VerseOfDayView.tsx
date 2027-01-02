@@ -137,7 +137,7 @@ export function VerseOfDayView({
       {machine && (
         <div lang={machine.language} dir={textDir(machine.language)} className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <p className="ui-line">{translated ? machine.note : machine.original}</p>
-          <button type="button" onClick={() => setEnglish((open) => !open)} className="hit-44 -my-2 py-2 font-sans text-detail font-semibold text-paper">
+          <button type="button" onClick={() => setEnglish((open) => !open)} className="hit-44 -my-2 py-2 font-sans text-detail font-semibold text-ink">
             {english ? machine.showTranslation : machine.showOriginal}
           </button>
         </div>

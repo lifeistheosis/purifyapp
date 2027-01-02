@@ -264,7 +264,7 @@ function WordAnchored({
  type="button"
  onClick={onClose}
  aria-label={t("common.close")}
- className="hit-44 absolute top-2 end-2 h-7 w-7 rounded-full text-paper/60 hover:bg-paper/10 hover:text-paper flex items-center justify-center text-ui"
+ className="hit-44 absolute top-2 end-2 h-7 w-7 rounded-full text-paper/60 hover:bg-paper/10 hover:text-ink flex items-center justify-center text-ui"
  >
  <Close size={13} />
  </button>
@@ -272,7 +272,7 @@ function WordAnchored({
  {/* The word itself. Its line follows the page, so its room from the Close is
      on the end side in Arabic too; the Greek in it reads left to right.
      Never bold: the face's bold has most capitals and eight small letters, and a word came out in two weights. */}
- <p className="text-title-sm text-paper leading-tight pe-7">
+ <p className="text-title-sm text-ink leading-tight pe-7">
  <span {...scriptOf(script)} style={GREEK}>
  {token.w}
  </span>
@@ -307,7 +307,7 @@ function WordDetails({
  <span
  {...scriptOf(script)}
  style={{ fontFamily: "var(--font-greek), serif" }}
- className="text-body text-paper"
+ className="text-body text-ink"
  >
  {entry.l}
  </span>
@@ -318,7 +318,7 @@ function WordDetails({
 
  {/* The plain meaning first, in the size the page is read in (N60). */}
  {plain ? (
- <p lang="en" dir="ltr" className="mt-3 font-sans text-body text-paper leading-[1.5]">
+ <p lang="en" dir="ltr" className="mt-3 font-sans text-body text-ink leading-[1.5]">
  {plain}
  </p>
  ) : null}
@@ -442,7 +442,7 @@ function WordSheet({ token, entry, plain, onClose, onWordStudy, english, script 
         <div className="flex items-start justify-between gap-3 px-5 pb-1">
           <div className="min-w-0 pt-1">
             {english ? <p className="font-sans text-caption text-paper/55">{english}</p> : null}
-            <p {...scriptOf(script)} style={GREEK} className="text-title-sm leading-tight text-paper">
+            <p {...scriptOf(script)} style={GREEK} className="text-title-sm leading-tight text-ink">
               {token.w}
             </p>
           </div>
@@ -450,7 +450,7 @@ function WordSheet({ token, entry, plain, onClose, onWordStudy, english, script 
             type="button"
             onClick={dismiss}
             aria-label={t("common.close")}
-            className="-me-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-paper/60 hover:bg-paper/10 hover:text-paper"
+            className="-me-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-paper/60 hover:bg-paper/10 hover:text-ink"
           >
             <Close size={14} />
           </button>

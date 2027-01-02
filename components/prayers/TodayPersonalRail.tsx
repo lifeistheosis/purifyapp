@@ -24,7 +24,7 @@ import { useBookmarks } from "@/lib/bookmarks";
 import { TodayHeading } from "@/components/prayers/TodayHeading";
 
 const FOCUS =
-  "rounded-sm focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-4";
+  "rounded-sm focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-4";
 
 /**
  * A hairline row, not a card. The page already has exactly one filled
@@ -51,7 +51,7 @@ function RailRow({
       <span className="block font-sans text-caption font-semibold text-paper/60">
         {eyebrow}
       </span>
-      <span className="mt-0.5 block truncate font-heading font-semibold text-lede text-paper leading-tight transition-colors duration-200 group-hover:text-gold">
+      <span className="mt-0.5 block truncate font-heading font-semibold text-lede text-ink leading-tight transition-colors duration-200 group-hover:text-accent">
         {title}
       </span>
       {sub ? (

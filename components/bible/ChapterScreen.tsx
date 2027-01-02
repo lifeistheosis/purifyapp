@@ -208,7 +208,7 @@ export function ChapterScreen({
     <ReaderPrefsProvider>
       <ReaderFocusController />
       {topBar}
-      <div className="bg-night flex">
+      <div className="bg-page flex">
         <ChapterKeyNav slug={slug} chapter={chapter} />
         <VerseFocusFlash />
         {/* Today's readings, one after another (1.7). */}
@@ -338,7 +338,7 @@ export function ChapterScreen({
                     the title only brings back the way out of focus. */}
                 <header id="chapter-title" className="mb-5 text-center">
                   <div className="relative">
-                    <h1 className="text-paper">
+                    <h1 className="text-ink">
                       <span className="page-open-title block text-balance break-words text-[40px] leading-[1.08] min-[380px]:text-[44px]">
                         <T k={`bible.books.${slug}`} />
                       </span>{" "}
@@ -381,7 +381,7 @@ export function ChapterScreen({
                         <a
                           key={p.id}
                           href={`#v${p.verse}`}
-                          className="underline decoration-paper/25 underline-offset-4 hover:text-paper hover:decoration-paper/60"
+                          className="underline decoration-paper/25 underline-offset-4 hover:text-ink hover:decoration-paper/60"
                         >
                           <T k={`bible.passages.${p.id}`} /> {chapter}:{p.verse}
                         </a>
@@ -479,7 +479,7 @@ export function ChapterScreen({
                     red-tinted box until 1.7. */}
                 {showsHint && (
                   <p className="page-open-after mb-6 lg:hidden native-md-block font-sans text-detail leading-[1.55] text-paper/70" data-bible-hint="">
-                    <span className="font-semibold text-paper"><T k="bible.readWithFathers" /></span>{" "}
+                    <span className="font-semibold text-ink"><T k="bible.readWithFathers" /></span>{" "}
                     <T k="bible.commentaryHint1" />{" "}
                     <span className="font-semibold text-comment"><T k="bible.commentaryHintRed" /></span>{" "}
                     <T k="bible.commentaryHint2" />
@@ -543,7 +543,7 @@ export function ChapterScreen({
                     <Link
                       href={LICENCE_PAGES[downloaded.bible.id]}
                       data-licence-link={downloaded.bible.id}
-                      className="inline-flex min-h-11 items-center font-sans text-eyebrow text-paper/55 underline underline-offset-2 decoration-paper/30 hover:text-paper"
+                      className="inline-flex min-h-11 items-center font-sans text-eyebrow text-paper/55 underline underline-offset-2 decoration-paper/30 hover:text-ink"
                     >
                       <T k="credits.gpl.link" />
                     </Link>

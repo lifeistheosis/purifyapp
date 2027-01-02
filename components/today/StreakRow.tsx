@@ -126,7 +126,7 @@ function Rope({ view, className, children, onPicture = false }: { view: StreakVi
             hidden={view.current === 0}
             className={cn(
               "shrink-0 font-sans text-title-sm font-bold leading-none tabular-nums",
-              view.keptToday ? "text-paper" : view.current > 0 ? "text-paper/85" : "text-paper/50",
+              view.keptToday ? "text-ink" : view.current > 0 ? "text-paper/85" : "text-paper/50",
             )}
           >
             {tn("streak.days", view.current)}

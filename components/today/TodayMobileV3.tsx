@@ -49,7 +49,7 @@ export function TodayMobileV3() {
       {/* Whole, as every page is (2.1, "A page arrives whole" in app/globals.css): Today sits outside the (app) group, so
           it has no `.route-fade` over it and says so itself. Its parts used to come in one after another, each time it
           was opened. */}
-      <div data-arrives-whole="" className="flex flex-col bg-night">
+      <div data-arrives-whole="" className="flex flex-col bg-page">
         <MobileHeader titleKey="nav.today" />
 
         {/* The first screen, "The hour" (his pick of 2026-12-27), the website's own: the picture, the day and its fast,

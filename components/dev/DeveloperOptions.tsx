@@ -19,7 +19,7 @@ export function DeveloperOptions() {
 
   return (
     <section className="mx-auto w-full max-w-[640px] px-5 pb-16 pt-8" aria-labelledby="developer-title">
-      <h1 id="developer-title" className="text-title leading-[1.12] text-paper">
+      <h1 id="developer-title" className="text-title leading-[1.12] text-ink">
         Developer options
       </h1>
       <p className="mt-2 font-sans text-detail leading-[1.6] text-paper/55">
@@ -101,7 +101,7 @@ function ToggleRow({
   return (
     <div className="flex items-center gap-4 px-4 py-3.5">
       <div className="min-w-0 flex-1">
-        <p className="font-sans text-ui text-paper">{label}</p>
+        <p className="font-sans text-ui text-ink">{label}</p>
         {hint ? (
           <p className="mt-0.5 font-sans text-caption leading-snug text-paper/55">
             {hint}

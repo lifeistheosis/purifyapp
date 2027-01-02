@@ -61,7 +61,7 @@ type BlockAt = { slug: string; title: string; sectionN: number; paragraphIdx: nu
 function Block({ block, at }: { block: EssayBlock; at?: BlockAt }) {
   switch (block.kind) {
     case "heading":
-      return <h3 className="pt-2 text-lede leading-snug text-paper">{block.text}</h3>;
+      return <h3 className="pt-2 text-lede leading-snug text-ink">{block.text}</h3>;
     case "blockquote": {
       // Where the app carries the words (its Bible, the library, a council's
       // document), the line every quotation has, which opens them (1.8);
@@ -152,7 +152,7 @@ function Part({
 }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="history-part mt-12">
-      <h2 id={`${id}-title`} className="text-title-sm leading-tight text-paper md:text-title">
+      <h2 id={`${id}-title`} className="text-title-sm leading-tight text-ink md:text-title">
         <T k={titleKey} />
       </h2>
       <div className="mt-5">{children}</div>
@@ -162,7 +162,7 @@ function Part({
 
 function Subhead({ k }: { k: string }) {
   return (
-    <h3 className="mt-10 text-lede leading-snug text-paper">
+    <h3 className="mt-10 text-lede leading-snug text-ink">
       <T k={k} />
     </h3>
   );
@@ -187,7 +187,7 @@ function SourceList({ labelKey, sources }: { labelKey: string; sources: SourceCi
                   href={s.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="underline decoration-paper/25 underline-offset-4 hover:text-paper hover:decoration-paper/60"
+                  className="underline decoration-paper/25 underline-offset-4 hover:text-ink hover:decoration-paper/60"
                 >
                   {s.label}
                 </a>
@@ -255,7 +255,7 @@ export function EventHeader({ meta }: { meta: HistoryEventMeta }) {
         id="event-title"
         lang="en"
         dir="ltr"
-        className="mt-2 text-heading leading-[1.1] text-paper text-balance md:text-display-sm"
+        className="mt-2 text-heading leading-[1.1] text-ink text-balance md:text-display-sm"
       >
         {meta.title}
       </h1>
@@ -281,7 +281,7 @@ export function EventBarActions({ meta }: { meta: HistoryEventMeta }) {
         title={meta.title}
         text={meta.preview}
         round
-        className="border-0 bg-transparent text-paper/70 hover:text-paper"
+        className="border-0 bg-transparent text-paper/70 hover:text-ink"
       />
       <BookmarkEventButton
         event={{ slug: meta.slug, title: meta.title, shortTitle: meta.shortTitle, displayDate: meta.displayDate }}
@@ -375,7 +375,7 @@ export function EventArticle({
           <T k="study.history.howSure" />
         </h3>
         <p className="mt-2 font-sans text-ui leading-[1.6] text-paper/85">
-          <span className="font-semibold text-paper">
+          <span className="font-semibold text-ink">
             <T k={certaintyKey(meta.certainty, "label")} />.
           </span>{" "}
           <T k={certaintyKey(meta.certainty, "gloss")} />

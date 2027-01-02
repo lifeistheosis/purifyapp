@@ -68,7 +68,7 @@ function Heading({ id, title, body }: { id: string; title: string; body?: string
       <p className="onboard-step-in mb-3 font-sans text-caption text-premium-ink/85" style={{ animationDelay: "70ms" }}>
         {t("onboard.level.eyebrow")}
       </p>
-      <h2 id={id} className="onboard-step-in text-title leading-tight text-paper" style={{ animationDelay: "130ms" }}>
+      <h2 id={id} className="onboard-step-in text-title leading-tight text-ink" style={{ animationDelay: "130ms" }}>
         {title}
       </h2>
       {body ? (
@@ -127,7 +127,7 @@ function Row({
       style={rises ? { animationDelay: `${300 + index * 40}ms` } : undefined}
     >
       <span className="min-w-0 flex-1">
-        <span lang={lang} dir={textDir(lang)} className="block font-sans text-ui font-semibold text-paper">
+        <span lang={lang} dir={textDir(lang)} className="block font-sans text-ui font-semibold text-ink">
           {title}
         </span>
         {sub ? <span className="mt-0.5 block font-sans text-caption leading-[1.45] text-paper/60">{sub}</span> : null}
@@ -160,7 +160,7 @@ function SearchField({ value, onChange, label }: { value: string; onChange: (v: 
 /** The way on, held at the foot of a phone over a fade of the page's ground, as "What are you looking for?" holds it. */
 function Foot({ children }: { children: ReactNode }) {
   return (
-    <div className="ob-foot pointer-events-none sticky z-10 -mx-6 mt-auto bg-gradient-to-b from-transparent to-night to-45% px-6 pt-10 md:static md:mx-0 md:mt-8 md:bg-none md:p-0">
+    <div className="ob-foot pointer-events-none sticky z-10 -mx-6 mt-auto bg-gradient-to-b from-transparent to-page to-45% px-6 pt-10 md:static md:mx-0 md:mt-8 md:bg-none md:p-0">
       <div className="pointer-events-auto">{children}</div>
     </div>
   );
@@ -446,7 +446,7 @@ function ParishSearch({ jurisdiction, parish, onPick, onContinue, list: given }:
           className="onboard-step-in mt-4 flex items-start gap-2.5 rounded-xl border border-paper/15 bg-paper/[0.03] px-3.5 py-2.5"
           style={{ animationDelay: "220ms" }}
         >
-          <span className="mt-px shrink-0 rounded-[4px] border border-paper/45 px-1.5 py-0.5 font-sans text-[10.5px] font-bold tracking-[0.08em] text-paper">
+          <span className="mt-px shrink-0 rounded-[4px] border border-paper/45 px-1.5 py-0.5 font-sans text-[10.5px] font-bold tracking-[0.08em] text-ink">
             {t("onboard.clergy.sample")}
           </span>
           <p className="font-sans text-caption leading-[1.5] text-paper/70">{t("onboard.clergy.sampleNote")}</p>
@@ -481,8 +481,8 @@ function ParishSearch({ jurisdiction, parish, onPick, onContinue, list: given }:
         type="button"
         aria-pressed={typing}
         onClick={() => onPick(typing ? null : { kind: "typed", name: "", place: "" })}
-        className={`mt-3 inline-flex min-h-11 items-center self-start rounded-pill px-1 font-sans text-detail underline decoration-paper/30 underline-offset-[3px] transition-colors hover:text-paper ${
-          typing ? "text-paper" : "text-paper/70"
+        className={`mt-3 inline-flex min-h-11 items-center self-start rounded-pill px-1 font-sans text-detail underline decoration-paper/30 underline-offset-[3px] transition-colors hover:text-ink ${
+          typing ? "text-ink" : "text-paper/70"
         }`}
       >
         {t("onboard.clergy.notListed")}

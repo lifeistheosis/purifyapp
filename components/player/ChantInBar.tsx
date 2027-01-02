@@ -41,7 +41,7 @@ export function ChantInBar() {
         haptic("light");
         openChantAtHand();
       }}
-      className={`${TOP_PLATE} chant-in-bar text-paper/70 hover:text-paper focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-2`}
+      className={`${TOP_PLATE} chant-in-bar text-paper/70 hover:text-ink focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2`}
     >
       <Note {...TOP_ICON} />
     </button>

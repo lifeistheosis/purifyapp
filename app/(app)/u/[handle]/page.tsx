@@ -40,7 +40,7 @@ export default async function SharedProfilePage({ params }: { params: Params }) 
   const profile = await sharedProfile(handle);
   if (!profile) notFound();
   return (
-    <section className="min-h-[calc(100dvh-72px)] bg-night px-5 py-10 md:py-16">
+    <section className="min-h-[calc(100dvh-72px)] bg-page px-5 py-10 md:py-16">
       <SharedProfile profile={profile} />
     </section>
   );

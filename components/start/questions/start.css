@@ -77,15 +77,11 @@
 }
 /* Our own drawing, the last of the seven, in the look's two colors (components/ui/Print.tsx). */
 .start-drawing {
- --shade: var(--page);
- --lit: var(--ink);
+ --shade: var(--print-dark);
+ --lit: var(--print-light);
  position: relative;
  display: block;
  overflow: hidden;
-}
-html[data-reading-mode="parchment"] .start-drawing {
- --shade: var(--ink);
- --lit: var(--card);
 }
 .start-drawing.prayer-icon {
  position: absolute;

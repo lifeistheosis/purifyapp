@@ -116,7 +116,7 @@ export function StreakHero({ view, size = 84, was, over = false }: { view: Strea
     <div className="flex flex-col items-center text-center">
       <span className="streak-fire" style={{ height: size }}>
         {view.current === 0 ? (
-          <StreakFlame size={size} state="out" className="text-paper" />
+          <StreakFlame size={size} state="out" className="text-ink" />
         ) : (
           <>
             {grew && !over ? <Lights key="old" flame={old} size={size} fire="gone" /> : null}

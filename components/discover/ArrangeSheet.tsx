@@ -43,7 +43,7 @@ export function ArrangeSheet({
   const { t } = useTranslate();
   const base = useId();
   const arrow =
-    "tap-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-paper/80 hover:text-paper disabled:opacity-35";
+    "tap-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-paper/80 hover:text-ink disabled:opacity-35";
 
   return (
     <Sheet
@@ -85,7 +85,7 @@ export function ArrangeSheet({
               aria-labelledby={name}
               className="flex min-h-14 items-center gap-1 border-b border-paper/10 last:border-b-0"
             >
-              <span id={name} className="min-w-0 flex-1 truncate font-sans text-ui font-medium text-paper">
+              <span id={name} className="min-w-0 flex-1 truncate font-sans text-ui font-medium text-ink">
                 {row.name}
               </span>
               <button

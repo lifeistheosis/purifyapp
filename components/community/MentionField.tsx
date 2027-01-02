@@ -195,7 +195,7 @@ export function MentionField(
               }}
               className={cn(
                 "cursor-pointer px-4 py-2.5 font-sans text-detail",
-                i === active ? "bg-paper/[0.09] text-paper" : "text-paper/80",
+                i === active ? "bg-paper/[0.09] text-ink" : "text-paper/80",
               )}
             >
               @{h}

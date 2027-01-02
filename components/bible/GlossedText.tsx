@@ -58,7 +58,7 @@ export function GlossedText({
               // not as a control that happens to sit in one.
               className={
                 "cursor-help border-b border-dotted border-paper/35 bg-transparent p-0 font-inherit text-inherit leading-inherit transition-colors hover:border-paper/70 " +
-                (open === i ? "border-gold/70 text-paper" : "")
+                (open === i ? "border-gold/70 text-ink" : "")
               }
             >
               {part.text}

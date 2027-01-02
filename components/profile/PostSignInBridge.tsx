@@ -101,7 +101,7 @@ export function PostSignInBridge() {
       className="ui-card mt-6 flex items-start gap-4"
     >
       <div className="min-w-0 flex-1">
-        <p className="font-sans text-caption font-semibold text-gold mb-2">
+        <p className="font-sans text-caption font-semibold text-accent mb-2">
           {t("ui.welcomeYourLocalDataIs")}
         </p>
         <p className="font-serif text-body text-paper/90 leading-[1.65]">
@@ -112,7 +112,7 @@ export function PostSignInBridge() {
         type="button"
         onClick={dismiss}
         aria-label={t("translationDisclaimer.dismiss")}
-        className="hit-44 shrink-0 h-9 w-9 inline-flex items-center justify-center rounded-pill text-paper/65 hover:text-paper"
+        className="hit-44 shrink-0 h-9 w-9 inline-flex items-center justify-center rounded-pill text-paper/65 hover:text-ink"
       >
         ✕
       </button>

@@ -20,7 +20,7 @@ const DOORS = 12;
  */
 function DiscoverOutline() {
   return (
-    <div className="bg-night">
+    <div className="bg-page">
       {/* Header strip: the title, the Premium pill, search and the bell. */}
       <div className="safe-pt">
         <div className="flex h-[calc(3.75rem+1px)] items-center justify-between gap-3 px-5">

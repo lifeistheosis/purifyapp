@@ -78,7 +78,7 @@ function sources(dir: string): string[] {
 const FILES = [...sources("app"), ...sources("components")];
 const ADMIN = (f: string) => /(^|\/)(app|components)\/admin\//.test(f);
 
-/** The fills a field with a placeholder class sits on: its own bg-paper share, beside the page and a card. */
+/** The fills a field with a placeholder class sits on: its own bg-ink share, beside the page and a card. */
 const FILLS = (() => {
   const fills = new Set<number>([0.04]);
   for (const f of FILES) {
@@ -165,7 +165,7 @@ describe("words stepped back, on every palette", () => {
   it("the day's hours not current step back in their words, never by fading the row (his pick, Lifted)", () => {
     const timeline = read("components/prayers/DayTimeline.tsx");
     expect(timeline).not.toContain("opacity-70");
-    expect(timeline).toContain('on ? "text-paper" : quiet ? "text-paper/70" : "text-paper/85"');
+    expect(timeline).toContain('on ? "text-ink" : quiet ? "text-paper/70" : "text-paper/85"');
     expect(timeline).toContain('quiet && !on ? "text-paper/70" : "text-paper/80"');
     expect(shortOf((look) => look.quiet, "an hour that waits")).toEqual([]);
   });
