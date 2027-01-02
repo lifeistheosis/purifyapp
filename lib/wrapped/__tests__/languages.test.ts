@@ -49,6 +49,15 @@ describe("Purify Wrapped in every language", () => {
     }
   });
 
+  it.each(CODES)("parts nothing in %s at a line's end that belongs together", (code) => {
+    for (const line of linesIn(code)) {
+      // "St." and the name, a number and what it counts ("41 amens", and in Arabic "posts and replies: 7").
+      expect(line).not.toMatch(/\bSts?\. |\d \p{L}|: \d/u);
+      // A name and its ending ("Purify-ის"), a verb and its pronoun ("sauve-la").
+      expect(line).not.toMatch(/\p{L}-\p{L}/u);
+    }
+  });
+
   it("leaves no line of it in English but its name", () => {
     const own = Object.keys(english).filter((key) => key.startsWith("wrappedNew.") && !key.startsWith("wrappedNew.try.") && key !== "wrappedNew.name");
     for (const code of CODES.filter((c) => c !== "en")) {

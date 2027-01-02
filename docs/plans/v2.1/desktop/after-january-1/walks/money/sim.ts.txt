@@ -1,0 +1,57 @@
+// sim.ts : a small RevenueCat. A made-up customer's plans, what the store gives them and until when, and the words RevenueCat sends about it.
+// Written from RevenueCat's own pages alone (event types and fields, event flows, sample events, grace periods, Google Play renewal extensions, refunds), not from our code.
+export const H = 3_600_000, D = 24 * H, SEC = 1000;
+export const iso = (t: number) => new Date(t).toISOString();
+export const months = (t: number, n: number) => { const d = new Date(t); const day = d.getUTCDate(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + n); const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(); d.setUTCDate(Math.min(day, last)); return d.getTime(); };
+export type Ev = { n: number; sub: string; type: string; at: number; until: number | null; grace: number | null; reason: string | null; plan: "plus" | "pro"; body: Record<string, unknown>; late: number; again: number[]; key?: string };
+export type State = { at: number; status: string; renewal: string; periodEnd: number; endsAt: number; gives: boolean };
+let count = 0;
+export class Sub {
+  paidFrom = 0; paidTo = 0; graceTo: number | null = null; renews = true; trial = false; over = false; issue = false;
+  access: { from: number; to: number }[] = []; states: State[] = [];
+  constructor(public who: Reader, public id: string, public store: "PLAY_STORE" | "APP_STORE" | "RC_BILLING", public plan: "plus" | "pro", public o: { months?: number; family?: boolean; sandbox?: boolean; carriesPlus?: boolean } = {}) {}
+  get len() { return this.o.months ?? 1; }
+  get product() { return this.store === "PLAY_STORE" ? (this.plan === "pro" ? "purify_pro:monthly" : "purify_plus:monthly") : `${this.plan}_${this.len === 12 ? "yearly" : "monthly"}`; }
+  word(type: string, at: number, until: number | null, more: Record<string, unknown> = {}): Ev {
+    const n = ++this.who.n;
+    const e: Ev = { n, sub: this.id, type, at, until, grace: (more.grace_period_expiration_at_ms as number) ?? null, reason: (more.cancel_reason ?? more.expiration_reason ?? null) as string | null, plan: this.plan, late: 0, again: [],
+      body: { id: `ev-${this.who.i}-${n}-${++count}`, type, app_user_id: this.who.id, original_app_user_id: this.who.id, aliases: [this.who.id], store: this.store, environment: this.o.sandbox ? "SANDBOX" : "PRODUCTION", product_id: this.product, entitlement_ids: this.plan === "pro" ? (this.o.carriesPlus ? ["plus", "pro"] : ["pro"]) : ["plus"], entitlement_id: null, period_type: this.trial ? "TRIAL" : "NORMAL", price: 0, currency: "USD", price_in_purchased_currency: 0, takehome_percentage: 0.85, is_family_share: !!this.o.family, purchased_at_ms: this.paidFrom, event_timestamp_ms: at, expiration_at_ms: until, transaction_id: `tx-${this.id}-${n}`, original_transaction_id: `tx-${this.id}`, ...more } };
+    this.who.events.push(e); this.who.fresh.push(e); return e;
+  }
+  note(at: number) { const gives = !this.over; this.states.push({ at, gives, status: this.over ? "expired" : this.graceTo !== null ? "in_grace_period" : this.trial ? "trialing" : "active", renewal: this.renews ? "will_renew" : "will_not_renew", periodEnd: this.graceTo ?? this.paidTo, endsAt: this.graceTo ?? this.paidTo }); }
+  get last() { return this.access[this.access.length - 1]; }
+  buy(at: number, trialDays = 0) { this.trial = trialDays > 0; this.paidFrom = at; this.paidTo = this.trial ? at + trialDays * D : months(at, this.len); this.over = false; this.renews = true; this.graceTo = null; this.access.push({ from: at, to: this.paidTo }); this.note(at); this.who.truth(at); return this.word("INITIAL_PURCHASE", at + 2 * SEC, this.paidTo, { price: this.trial ? 0 : 4.99, price_in_purchased_currency: this.trial ? 0 : 4.99 }); }
+  /** Charged as it fell due; RevenueCat tells it `told` later (or earlier: the App Store charges up to a day before). */
+  renew(told = 20 * SEC) { const due = this.paidTo, was = this.trial; this.trial = false; this.paidFrom = due; this.paidTo = months(due, this.len); this.last.to = this.paidTo; this.renews = true; this.issue = false; this.note(due + told); return this.word("RENEWAL", due + told, this.paidTo, { price: 4.99, price_in_purchased_currency: 4.99, is_trial_conversion: was }); }
+  /** The charge fails as it falls due. `days` of grace, or null where the store gives none: then it is over at once. */
+  fail(days: number | null, told = 30 * SEC): { issue: Ev; off: Ev; over?: Ev } {
+    const due = this.paidTo; this.issue = true; this.graceTo = days === null ? null : due + days * D; this.last.to = this.graceTo ?? due; this.renews = false;
+    const at = due + told;
+    const issue = this.word("BILLING_ISSUE", at, due, { grace_period_expiration_at_ms: this.graceTo });
+    const off = this.word("CANCELLATION", at + 1, due, { cancel_reason: "BILLING_ERROR" });
+    if (days === null) { this.over = true; this.note(at); return { issue, off, over: this.word("EXPIRATION", at + 2, due, { expiration_reason: "BILLING_ERROR" }) }; }
+    this.note(at); return { issue, off };
+  }
+  /** The card is mended. In the days of grace the month stays where it was; after them a new one begins that day. */
+  recover(at: number) { const inGrace = this.graceTo !== null && at <= this.graceTo; const was = this.trial; this.trial = false; this.paidFrom = inGrace ? this.paidTo : at; this.paidTo = months(this.paidFrom, this.len); if (inGrace) this.last.to = this.paidTo; else this.access.push({ from: at, to: this.paidTo }); this.graceTo = null; this.issue = false; this.renews = true; this.over = false; this.note(at); return this.word("RENEWAL", at + 2 * SEC, this.paidTo, { price: 4.99, price_in_purchased_currency: 4.99, is_trial_conversion: was }); }
+  /** It is over. `names`: the day the word carries, which RevenueCat's pages leave open after a grace. */
+  expire(at: number, names: "paid" | "grace" | "now", reason = "BILLING_ERROR") { const day = names === "paid" ? this.paidTo : names === "grace" ? this.graceTo ?? this.paidTo : at; this.last.to = Math.min(this.last.to, at); this.over = true; this.renews = false; this.graceTo = null; this.note(at); return this.word("EXPIRATION", at, day, { expiration_reason: reason }); }
+  unsubscribe(at: number, reason = "UNSUBSCRIBE") { this.renews = false; this.note(at); return this.word("CANCELLATION", at, this.paidTo, { cancel_reason: reason }); }
+  resubscribe(at: number) { this.renews = true; this.note(at); return this.word("UNCANCELLATION", at, this.paidTo); }
+  lapse(told = 15 * SEC) { return this.expire(this.paidTo + told, "paid", "UNSUBSCRIBE"); }
+  refund(at: number) { const a = at - 15 * 60 * SEC; this.last.to = at; this.over = true; this.renews = false; this.graceTo = null; this.paidTo = a; this.note(at); return [this.word("CANCELLATION", at, a, { cancel_reason: "CUSTOMER_SUPPORT", price: -4.99, price_in_purchased_currency: -4.99 }), this.word("EXPIRATION", at + 1, a, { expiration_reason: "CUSTOMER_SUPPORT" })]; }
+  pause(at: number) { this.word("SUBSCRIPTION_PAUSED", at, this.paidTo, { auto_resume_at_ms: this.paidTo + 30 * D }); }
+  extend(at: number, to: number) { this.paidTo = to; this.last.to = to; this.over = false; this.note(at); return this.word("SUBSCRIPTION_EXTENDED", at, to); }
+  /** An immediate change of plan, paid for that day. */
+  change(at: number, len: number) { const old = this.paidTo; const first = this.word("PRODUCT_CHANGE", at, old, { new_product_id: `${this.plan}_yearly` }); this.o = { ...this.o, months: len }; this.trial = false; this.paidFrom = at; this.paidTo = months(at, len); if (at <= this.last.to) this.last.to = this.paidTo; else this.access.push({ from: at, to: this.paidTo }); this.graceTo = null; this.issue = false; this.renews = true; this.over = false; this.note(at); return [first, this.word(this.store === "PLAY_STORE" ? "INITIAL_PURCHASE" : "RENEWAL", at + 1, this.paidTo, { price: 49, price_in_purchased_currency: 49 })]; }
+  stateAt(t: number) { let s: State | null = null; for (const x of this.states) if (x.at <= t) s = x; return s; }
+}
+export type Act = { at: number; what: "gift" | "comp" | "life" | "legacy"; tier?: "plus" | "pro"; days?: number };
+export class Reader {
+  n = 0; events: Ev[] = []; fresh: Ev[] = []; subs: Sub[] = []; acts: Act[] = []; id: string; mail: string; optIn: boolean; first = Infinity;
+  /** Called by the run when the server turns a plan off or gives its money back. */
+  onCancel?: (s: Sub, at: number) => void; onRefund?: (s: Sub, at: number) => void;
+  constructor(public i: number, public story: string, public order: string, public week: boolean) { this.id = `00000000-0000-4000-8000-${String(i + 1).padStart(12, "0")}`; this.mail = `r${i}@lab.test`; this.optIn = i % 2 === 0; }
+  truth(at: number) { this.first = Math.min(this.first, at); }
+  sub(store: Sub["store"], plan: Sub["plan"] = "plus", o: Sub["o"] = {}) { const s = new Sub(this, `s${this.i}-${this.subs.length}`, store, plan, o); this.subs.push(s); return s; }
+}
