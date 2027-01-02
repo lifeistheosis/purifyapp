@@ -345,8 +345,8 @@ describe("components/bible/ChapterScreen.tsx", () => {
       "ChapterEnd",
       "ChapterDiscussions",
       // The computer's translation popover and Reader pill (1.7). A phone
-      // has neither: the round Aa and ••• buttons over the page open the
-      // settings and the rest (1.8, MobileReaderActions, from the page).
+      // has neither: the round ••• button over the page opens one sheet with
+      // both (2.1, ReaderSheet, from the page).
       "TranslationSwitcher",
       "ReaderSettingsMenu",
       // The computer's own row: its search, the Greek and Listen. On a phone

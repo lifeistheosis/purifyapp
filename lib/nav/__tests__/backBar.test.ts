@@ -240,12 +240,13 @@ describe("NativeBackBar exclusions vs the tree", () => {
   it("the journal's writing page draws its own bar on every path", () => {
     // The scan counts <JournalWritePage /> as a bar (1.9, Fable round 3). Its
     // head is its own: the way back, the day and Done, with no search in it,
-    // so it is not a MobileTopBar. It is drawn before the page being written
-    // is read and after, and its way back has a floor.
+    // so it is not a MobileTopBar. It is drawn on the server too, where the
+    // page being written is not known, and its way back has a floor.
     const source = read(path.join(process.cwd(), "components", "journal", "JournalWritePage.tsx"))
       .replace(/\/\*[\s\S]*?\*\//g, "")
       .replace(/^\s*\/\/.*$/gm, "");
-    expect(source).toContain("return first ? <Writing first={first} /> : <Head />;");
+    expect(source).toContain("return mounted ? <Opened /> : <Head />;");
+    expect(source).toContain("return <Writing first={first} fromVerse={openedFromVerse(search.toString())} />;");
     const writing = source.slice(source.indexOf("function Writing("));
     expect(writing).toMatch(/return \(\s*<>\s*<Head onBack=\{back\} onDone=\{done\}/);
     const head = source.slice(source.indexOf("function Head("), source.indexOf("function Writing("));

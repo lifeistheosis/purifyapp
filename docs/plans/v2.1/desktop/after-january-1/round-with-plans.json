@@ -1,0 +1,24 @@
+{
+  "what": "The same push with two rows more, found while the end of the free week was proved (January 2): who pays keeps Plus through the store's days of grace (audit F-75, F-76), and two counts more in the owner's own numbers. It takes the place of round.json once its tree is proved and checked; until then round.json stands as it is.",
+  "base": "74e1dd3ae2a8ace587cf71479e33e15486be01b2",
+  "of": [
+    "docs/plans/update-notes/fixes/patches/phone-leaves.patch",
+    "docs/plans/update-notes/fixes/patches/icons-kept.patch",
+    "docs/plans/update-notes/fixes/patches/policy-reports.patch",
+    "docs/plans/update-notes/system/today/heads.patch",
+    "docs/plans/update-notes/admin/notice-names.patch",
+    "docs/plans/update-notes/admin/quiet-night.patch",
+    "docs/plans/update-notes/admin/came-back.patch",
+    "docs/plans/update-notes/admin/switch-words.patch",
+    "docs/plans/v2.1/desktop/after-january-1/languages-counted.patch",
+    "docs/plans/update-notes/admin/languages-page.patch",
+    "commit 9ed0568cd",
+    "docs/plans/update-notes/prayers/about-company.patch",
+    "docs/plans/update-notes/prayers/small-lines.patch",
+    "commit ad181074d",
+    "docs/plans/update-notes/fixes/patches/devices.patch",
+    "commit 9b1d4999c",
+    "commit b4333b72e",
+    "docs/plans/v2.1/desktop/after-january-1/dates.patch"
+  ]
+}

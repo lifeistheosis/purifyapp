@@ -44,7 +44,8 @@ describe("a Father's words keep their edition's dashes, and say so", () => {
     expect(paragraphs).toBeGreaterThan(0);
     expect(sections.slice(paragraphs, sections.indexOf("</div>", paragraphs))).toContain("s.paragraphs.map");
     expect(sections).toContain('<ul className="space-y-4" data-mock-allow="emdash" data-mock-why="the edition\'s own notes, as it prints them">');
-    const framing = sections.slice(sections.indexOf("{s.framing && ("), sections.indexOf("{s.citation && ("));
+    const framing = sections.slice(sections.indexOf("{s.framing && ("), sections.indexOf("{s.citation && "));
+    expect(framing).toContain("saints.editorsNote");
     expect(framing).not.toContain("data-mock-allow");
   });
 

@@ -1,0 +1,17 @@
+/* Focus is the text alone (note 67: "focus mode, just the text"). The app's bars, the reader's buttons and the pill leave by
+   app/globals.css ("Reader focus mode"); this is the rest, in the chapter itself. "Before you read" and the line that says what
+   the red numbers open are away; a number the Fathers comment on is as quiet as the one beside it, without its dot, and a tap
+   on it still opens them. */
+html.reader-focus :is([data-before-you-read], [data-bible-hint]) {
+  display: none !important;
+}
+html.reader-focus [data-fathers-mark] :is(a, button) {
+  color: var(--quiet);
+}
+html.reader-focus [data-fathers-mark] sup {
+  font-weight: 500;
+}
+/* A chapter's first verse has its mark after its words, and it is the dot alone. */
+html.reader-focus :is([data-fathers-dot], [data-fathers-mark][data-after]) {
+  display: none;
+}

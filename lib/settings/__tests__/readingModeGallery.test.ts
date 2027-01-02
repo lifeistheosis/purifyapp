@@ -206,11 +206,8 @@ describe("the page and its way in", () => {
     expect(panel).toMatch(/\{href \? \(\s*<Link href=\{href\} className="ui-row">/);
     // A chevron from the app's own icons, turned for a reader of Arabic.
     expect(panel).toMatch(/<ChevronRight[^>]*className="rtl:-scale-x-100"/);
-    // The Bible's own sheet has the same way in, at the head of its shelf, a finger tall.
-    const chips = read("components/reader/ReadingModeChips.tsx");
-    expect(chips).toContain('href="/settings/reading-mode/"');
-    expect(chips).toContain('t("common.seeAll")');
-    expect(chips).toMatch(/data-all-modes=""\s*className="[^"]*\bmin-h-11\b/);
+    // The reader's own sheet has no way in, because it has every look on its own shelf (2.1, his note 23).
+    expect(read("components/reader/settings/Looks.tsx")).not.toContain("/settings/reading-mode");
   });
 
   it("is a shelf of pictures swept sideways, not a row of pills", () => {

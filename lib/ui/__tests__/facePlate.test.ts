@@ -101,8 +101,14 @@ describe("every frame a saint's face is drawn in", () => {
     },
   };
 
+  // Drawn over a day's number on the same ground, a leaf of the calendar: what stands there when a day has no icon.
+  const DAY_NUMBER: Record<string, RegExp> = {
+    "components/journal/DayPlate.tsx": /overflow-hidden bg-fill[\s\S]*\{number\}<\/span>\s*\{picture \? <SaintFace /,
+  };
+
   it("stands on the plate, or is known to draw no frame", () => {
     const files = facesDrawn();
+    for (const [f, number] of Object.entries(DAY_NUMBER)) expect(fs.readFileSync(path.join(ROOT, f), "utf8"), f).toMatch(number);
     expect(files.length).toBeGreaterThanOrEqual(7);
     for (const [f, own] of Object.entries(OWN_PLATE)) {
       expect(fs.readFileSync(path.join(ROOT, f), "utf8"), f).toMatch(own.cross);
@@ -110,7 +116,7 @@ describe("every frame a saint's face is drawn in", () => {
       expect(css, f).toMatch(own.plate);
       expect(css, f).toMatch(/\n\.tf-cross \{\s*color: var\(--quiet\);/);
     }
-    const missing = files.filter((f) => !FRAMELESS[f] && !OWN_PLATE[f] && !fs.readFileSync(path.join(ROOT, f), "utf8").includes("<FacePlate"));
+    const missing = files.filter((f) => !FRAMELESS[f] && !OWN_PLATE[f] && !DAY_NUMBER[f] && !fs.readFileSync(path.join(ROOT, f), "utf8").includes("<FacePlate"));
     expect(missing, "a face's frame with no FacePlate (components/ui/CrossPlate.tsx) shows an empty round when it has no picture").toEqual([]);
     for (const f of Object.keys(FRAMELESS)) expect(files, `${f} no longer draws a face; take it off FRAMELESS`).toContain(f);
   });

@@ -17,30 +17,10 @@ import { SearchDoor } from "@/components/search/SearchField";
  * components/search/CommandPalette.tsx). Opened from here it starts on the
  * Bible's door, with the Bible's own line on what can be typed.
  *
- * `layer` is the field in the reader's ••• sheet
- * (components/bible/ReaderMoreSheet.tsx), and `onNavigate` closes that sheet
- * as the search opens, so nothing is left under the search when it closes.
+ * It stands over the chapter on a computer. On a phone and a tablet the same
+ * search is the second tile of the reader's ••• sheet
+ * (components/bible/ReaderSheet.tsx).
  */
-export function BibleSearch({
-  className,
-  layer = false,
-  onNavigate,
-}: {
-  className?: string;
-  /** The field in the reader's ••• sheet. */
-  layer?: boolean;
-  /** Called as the search opens: the sheet it stood in closes. */
-  onNavigate?: () => void;
-}) {
-  const door = (
-    <SearchDoor place="bible" placeholderKey="bible.searchAria" onOpen={onNavigate} className={layer ? undefined : className} />
-  );
-  // In the ••• sheet it keeps the mark the walk finds it by.
-  return layer ? (
-    <div data-bible-search-open="" className={className}>
-      {door}
-    </div>
-  ) : (
-    door
-  );
+export function BibleSearch({ className }: { className?: string }) {
+  return <SearchDoor place="bible" placeholderKey="bible.searchAria" className={className} />;
 }

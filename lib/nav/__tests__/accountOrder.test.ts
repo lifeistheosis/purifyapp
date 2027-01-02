@@ -39,7 +39,7 @@ describe("the names a reader carries, on Prayers", () => {
 describe("the Reader's panel on a computer", () => {
   it("scrolls in itself, held to the room under its button", () => {
     const menu = code("components/bible/ReaderSettingsMenu.tsx");
-    expect(menu).toMatch(/className="ui-window rounded-\[22px\] absolute right-0 z-50 mt-2 w-80 overflow-y-auto overscroll-contain scrollbar-panel /);
+    expect(menu).toMatch(/className="ui-window rounded-\[22px\] absolute right-0 z-50 mt-2 w-\[360px\] overflow-y-auto overscroll-contain scrollbar-panel /);
     expect(menu).toContain("style={maxHeight ? { maxHeight } : undefined}");
     expect(menu).toContain("setMaxHeight(Math.max(240, Math.floor(window.innerHeight - top - 16)));");
   });
@@ -81,8 +81,17 @@ describe("the reader on a computer", () => {
     expect(css).toContain("@supports not selector(::-webkit-scrollbar) {\n .scrollbar-panel {\n  scrollbar-width: thin;");
   });
 
-  it("is wide enough for the palettes' names in four columns (\"Cappadocia\" over \"n\" at w-72)", () => {
-    expect(code("components/bible/ReaderSettingsMenu.tsx")).toContain("absolute right-0 z-50 mt-2 w-80");
+  it("is wide enough for six looks to a row, each more than a finger wide", () => {
+    expect(code("components/bible/ReaderSettingsMenu.tsx")).toContain("absolute right-0 z-50 mt-2 w-[360px]");
+    const css = code("components/reader/settings/settings.css");
+    const grid = css.slice(css.indexOf(".rs-shelf[data-grid] {"), css.indexOf("}", css.indexOf(".rs-shelf[data-grid] {")));
+    expect(grid).toContain("grid-template-columns: repeat(6, minmax(0, 1fr));");
+    expect(grid).toContain("gap: 8px;");
+    expect(grid).toContain("padding-inline: 0;");
+    // The scrollbar's own room is taken out of the margin it stands in, so both sides are of a width.
+    expect(css).toContain("@supports selector(::-webkit-scrollbar) {\n  [data-reader-menu-panel] {\n    padding-inline-end: 10px;");
+    // The panel, less its edge and its two sides: five gaps between six.
+    expect((360 - 2 - 2 * 20 - 5 * 8) / 6).toBeGreaterThanOrEqual(44);
   });
 });
 

@@ -92,7 +92,7 @@ export function ReaderSizeControl({
  * that turns into a scroll of the page changes nothing. The keys move it as
  * a slider's do.
  */
-function SizeSlider({
+export function SizeSlider({
   at,
   names,
   label,

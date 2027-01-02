@@ -16,7 +16,7 @@ import { ReaderPill } from "./ReaderPill";
  * (the plumbing verses and saints' sections use, so it shows on /saved and
  * syncs when signed in).
  *
- * Phones and tablets save from the reader's ••• sheet (ReaderMoreSheet, 1.8):
+ * Phones and tablets save from the reader's ••• sheet (ReaderSheet, 1.8):
  * the toolbar is the website's on a wide screen only.
  *
  * Saving says so in the app's one bar at the foot, "Saved to bookmarks", with

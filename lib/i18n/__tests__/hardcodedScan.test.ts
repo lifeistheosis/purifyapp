@@ -38,7 +38,7 @@ describe("the hardcoded-string scan", () => {
       `const sideBySide = facts.length === 2 && facts.every((f) => f.value.length <= SHORT_FACT);`,
       // components/onboarding/ClergySteps.tsx: a function's type.
       `function ParishFields({ typed, onPick, nameRef }: { typed: WrittenParish; onPick: (parish: ParishAnswer) => void; nameRef?: Ref<HTMLInputElement> }) {`,
-      // components/reading/FeaturedWork.tsx: an arrow, then a generic.
+      // The reading room's old stage: an arrow, then a generic.
       "const part = (name: string) => el.querySelector<HTMLElement>(`[data-stage-part=\"${name}\"]`);",
     ];
     for (const line of code) expect(texts(line), line).toEqual([]);

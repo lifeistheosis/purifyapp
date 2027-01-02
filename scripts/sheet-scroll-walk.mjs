@@ -151,7 +151,7 @@ async function walkWindow(page, cdp, sel, name) {
 {
   const { ctx, page, cdp, to } = await open({ shell: false });
   await to("/journal/");
-  const pen = page.locator("[data-journal-today] li button").first();
+  const pen = page.locator("[data-journal-write]:visible").first();
   await pen.waitFor({ timeout: 60000 }).catch(() => {});
   if (await pen.count()) {
     await page.waitForTimeout(1200);

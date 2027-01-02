@@ -23,7 +23,7 @@ import { momentDue, momentSeen } from "@/lib/streak/moment";
 import { FLAME_STEPS, flameOf, nextStep, type Flame } from "@/lib/streak/steps";
 import { useStreak, type StreakView } from "@/lib/streak/useStreak";
 import { firstReadings, firstSaint, ymdOf } from "@/lib/today/firstScreen";
-import { OPEN_STORY, storyOf, useStoryRead } from "@/lib/today/stories";
+import { OPEN_STORY, storyOn, useStoryRead } from "@/lib/today/stories";
 import { useReducedMotion } from "@/lib/ui/motion";
 import { LivingFlame, type Fire } from "./LivingFlame";
 import { StreakFlame } from "./StreakFlame";
@@ -245,7 +245,8 @@ function useNext(keptToday: boolean, onClose: () => void): { label: string; href
   // Whoever stands in the large place on Today (lib/today/firstScreen.ts): his story opens there.
   const [style] = useCalendarStyleDefault();
   const reckoning = usePaschaReckoning();
-  const story = storyOf(day && firstSaint(day, style, reckoning)?.saint?.slug);
+  const his = day && firstSaint(day, style, reckoning);
+  const story = storyOn(his?.saint?.slug, his?.on);
   const [read] = useStoryRead(story?.slug ?? null, day ? ymdOf(day.today) : "");
   const prayer = useHourPrayer();
   const prays = kept(prayer.id) ? null : { label: prayer.label, href: prayer.href, onClick: onClose };

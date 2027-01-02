@@ -5,35 +5,36 @@
     {
       "title": "St. Athanasius the Great",
       "day": "January 18",
-      "text": "A boy plays bishop on the beach, and baptizes his playmates. From a window the Patriarch of Alexandria is watching.",
-      "gloss": "Patriarch: the first bishop of a great Church"
+      "text": "A boy plays bishop on the beach, and baptizes his playmates. From a window the Patriarch of Alexandria watches.",
+      "gloss": "Patriarch: the chief bishop of a great Church"
     },
     {
       "scene": "shore",
-      "text": "He sends for them. The boy has said the words exactly as in church. From that day the Patriarch looks after him. His name is Athanasius."
+      "text": "He sends for them. The boy, Athanasius, has said every word as in church. From that day, the Church tells, the Patriarch looks after him."
     },
     {
-      "text": "He becomes the Patriarch’s deacon. In the same city a priest, Arius, teaches that the Son of God is not truly God, but was made.",
+      "text": "Years later he is the Patriarch’s deacon. A priest there, Arius, teaches that the Son of God is not truly God, but was made.",
       "gloss": "Deacon: he helps the bishop and the priest in church"
     },
     {
-      "text": "In 325 the Church answers at Nicaea, in the Creed we still say: Christ is true God, of one essence with the Father. No one there fights harder for it than Athanasius.",
-      "gloss": "Nicaea: today Iznik, in Turkey, where bishops from the whole Church met"
+      "text": "In 325 the Church answers at Nicaea, in words our Creed still has: the Son is true God, not made, of one essence with the Father. No one there defends this like Athanasius.",
+      "gloss": "Nicaea: today Iznik, in Turkey, where bishops from the whole Church met. Of one essence: Christ, the Son of God, is fully God with the Father"
     },
     {
-      "text": "The Patriarch dies, and the people want Athanasius. He says he is not worthy. They make him bishop all the same."
+      "text": "The Patriarch dies, and the people want Athanasius. He says he is not worthy. He is made bishop anyway."
     },
     {
-      "text": "Five times emperors drive him from his city. One night soldiers surround his church. He sits down, has a psalm read, and the people answer: “For His mercy endureth for ever.”",
+      "text": "Arius has powerful friends. Five times emperors drive Athanasius from his city. One night soldiers surround his church. He stays, has a psalm read, and all answer: “For His mercy endureth for ever.”",
+      "gloss": "Endureth: lasts",
       "cite": { "kind": "work", "saint": "athanasius-the-great", "work": "athanasius-in-the-witnesses", "section": 2, "paragraph": 1 }
     },
     {
-      "text": "The soldiers break in. “It is better,” he says, “for me to meet the danger alone, than for any of you to be hurt.” When most are safe, monks lead him out, through the soldiers, unseen.",
+      "text": "The soldiers break in. “It is better,” he tells his people, “for me to meet the danger alone, than for any of you to be hurt.” When most have left, monks lead him unseen through the soldiers.",
       "cite": { "kind": "work", "saint": "athanasius-the-great", "work": "athanasius-in-the-witnesses", "section": 2, "paragraph": 1 }
     },
     {
-      "scene": "nile",
-      "text": "Another emperor wants him dead. He flees up the Nile, an officer close behind, and has his boat turned round. “How far off is Athanasius?” calls the officer. “Not far,” says Athanasius, and goes home.",
+      "scene": "sail",
+      "text": "Later a pagan emperor wants him dead. Athanasius flees up the Nile, then turns his boat to meet the officer chasing him. “How far off is Athanasius?” calls the officer. “Not far,” says Athanasius, and gets away.",
       "cite": { "kind": "work", "saint": "athanasius-the-great", "work": "athanasius-in-the-witnesses", "section": 4, "paragraph": 0 }
     },
     {
@@ -41,7 +42,7 @@
     },
     {
       "title": "Take this with you today",
-      "text": "When he had to flee again, his people trembled. He said: “It is a cloud which soon vanishes away.”",
+      "text": "When he fled up the Nile, his people trembled. He said: “It is a cloud which soon vanishes away.”",
       "cite": { "kind": "work", "saint": "athanasius-the-great", "work": "athanasius-in-the-witnesses", "section": 4, "paragraph": 0 }
     }
   ],

@@ -7,20 +7,20 @@
 // words come from the server's Bible; a library quote arrives as a plain
 // quote, cited, without the library's mark (lib/journal/share.ts).
 //
-// Drawn as the app draws a page since build 95 (note 6, part 3, his yes of
-// 2026-11-13 about 20:47 UTC): Scripture is a raised card, the house's own
-// (.ui-card), its place at its head in the reading face; a quote stays
-// on the page, in italics, set in past the speech mark, never raised and never
+// Drawn as the app draws a page (components/journal/PageBlocks.tsx): Scripture
+// is a raised card, the house's own (.ui-card), its place at its head; a quote
+// stays on the page, set in past the speech mark, never raised and never
 // boxed. A library quote is a plain quote here, so it is drawn as one: a
 // raised card would claim the library for words nobody checked. The cover
-// stands at the page's head, rounded as the app's cards are, its cut taken
-// from high in the frame, where an icon's faces are.
+// stands whole beside the title (components/journal/PageCover.tsx).
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { useLargeLetters } from "@/components/florilegium/LineBand";
 import { useVerseCardLabel } from "@/components/journal/PageBlocks";
+import { PageCover } from "@/components/journal/PageCover";
 import { Book } from "@/components/ui/icons/Book";
 import { Candle } from "@/components/ui/icons/Candle";
 import { ChatBubble } from "@/components/ui/icons/ChatBubble";
@@ -55,6 +55,7 @@ export function SharedPageView({ shared }: { shared: SharedPage }) {
   const label = useVerseCardLabel();
   const { page } = shared;
   const cover = coverById(page.cover);
+  const large = useLargeLetters();
   const font = page.style?.font === "sans" ? "font-sans" : "font-serif";
   const align = page.style?.align === "center" ? "text-center" : "text-start";
   const date = new Date(shared.createdAt);
@@ -70,7 +71,7 @@ export function SharedPageView({ shared }: { shared: SharedPage }) {
     switch (b.type) {
       case "text":
         return (
-          <p key={i} dir="auto" className={cn("whitespace-pre-line text-body leading-[1.7] text-paper/90", font, align)}>
+          <p key={i} dir="auto" className={cn("whitespace-pre-line text-body leading-[1.7] text-ink", font, align)}>
             {b.color ? (
               <span data-hl-color={b.color} style={highlightVars(b.color)} className="box-decoration-clone rounded-[4px] bg-[var(--hl-verse)] px-[3px] -mx-[3px] py-[0.1em]">
                 {b.text}
@@ -90,23 +91,23 @@ export function SharedPageView({ shared }: { shared: SharedPage }) {
         return (
           <figure key={i} data-shared-verse="" className="ui-card pt-2">
             <figcaption>
-              <Link href={href} className="inline-flex min-h-11 min-w-0 items-center gap-2 font-heading text-body font-semibold leading-tight text-paper">
-                <Book size={16} aria-hidden className="shrink-0 text-paper/70" />
+              <Link href={href} className="inline-flex min-h-11 min-w-0 items-center gap-2 font-sans text-body font-semibold leading-tight text-ink">
+                <Book size={18} aria-hidden className="shrink-0 text-quiet" />
                 <span className="min-w-0">{label(b)}</span>
               </Link>
             </figcaption>
             {verses.length ? (
-              <blockquote dir="auto" className="font-serif text-body leading-[1.7] text-paper/90">
+              <blockquote dir="auto" className="font-serif text-body leading-[1.7] text-ink">
                 {verses.map(({ v, words }) => (
                   <span key={v}>
-                    {many ? <sup className="me-1 font-sans text-[11px] font-semibold text-paper/70">{v}</sup> : null}
+                    {many ? <sup className="me-1 font-sans text-[11px] font-semibold text-quiet">{v}</sup> : null}
                     {`${words} `}
                   </span>
                 ))}
               </blockquote>
             ) : (
               // A card past the ones whose words are fetched (SHARED_VERSE_CARDS), or whose words could not be had: the way to them.
-              <Link href={href} className="-mt-1.5 inline-flex min-h-11 items-center font-sans text-detail text-paper/70 underline underline-offset-4 hover:text-paper">
+              <Link href={href} className="ui-line -mt-1.5 inline-flex min-h-11 items-center underline underline-offset-4">
                 {t("saved.openToRead")}
               </Link>
             )}
@@ -116,18 +117,18 @@ export function SharedPageView({ shared }: { shared: SharedPage }) {
       case "quote":
         return (
           <figure key={i} data-shared-quote="">
-            <blockquote dir="auto" className={cn("whitespace-pre-line ps-[23px] italic text-body leading-[1.7] text-paper", font)}>{b.text}</blockquote>
+            <blockquote dir="auto" className={cn("whitespace-pre-line ps-[23px] text-body leading-[1.7] text-ink", font)}>{b.text}</blockquote>
             {b.by ? (
               <figcaption className="-mt-1 flex min-h-11 items-center gap-2">
-                <ChatBubble size={15} aria-hidden className="shrink-0 text-paper/55" />
-                <span dir="auto" className="min-w-0 font-sans text-body text-paper/85">{b.by}</span>
+                <ChatBubble size={15} aria-hidden className="shrink-0 text-quiet" />
+                <span dir="auto" className="min-w-0 font-sans text-body text-ink">{b.by}</span>
               </figcaption>
             ) : null}
           </figure>
         );
       case "heading":
         return (
-          <h2 key={i} dir="auto" className={cn("text-title-sm leading-[1.3] text-paper", font, align)}>
+          <h2 key={i} dir="auto" className={cn("ui-heading", align)}>
             {b.text}
           </h2>
         );
@@ -136,21 +137,21 @@ export function SharedPageView({ shared }: { shared: SharedPage }) {
           <ul key={i} className="space-y-1.5">
             {b.items.map((item, k) => (
               <li key={k} className="flex items-center gap-3">
-                <span aria-hidden className={cn("grid h-[22px] w-[22px] shrink-0 place-items-center rounded-md border", item.done ? "border-accent bg-accent text-on" : "border-paper/45 text-transparent")}>
+                <span aria-hidden className={cn("grid h-[22px] w-[22px] shrink-0 place-items-center rounded-md border", item.done ? "border-accent bg-accent text-on" : "border-line text-transparent")}>
                   <Check size={15} strokeWidth={2.6} />
                 </span>
-                <span dir="auto" className={cn("text-body leading-[1.5]", font, item.done ? "text-paper/70 line-through decoration-paper/45" : "text-paper")}>{item.text}</span>
+                <span dir="auto" className={cn("text-body leading-[1.5]", font, item.done ? "text-quiet line-through" : "text-ink")}>{item.text}</span>
               </li>
             ))}
           </ul>
         );
       case "divider":
         return b.style === "line" ? (
-          <hr key={i} className="border-0 border-t border-paper/25" />
+          <hr key={i} className="border-0 border-t border-line" />
         ) : b.style === "dots" ? (
           <div key={i} aria-hidden className="flex justify-center gap-3 py-2">
             {[0, 1, 2].map((d) => (
-              <span key={d} className="block size-1 rounded-full bg-paper/60" />
+              <span key={d} className="block size-1 rounded-full bg-quiet" />
             ))}
           </div>
         ) : (
@@ -159,8 +160,8 @@ export function SharedPageView({ shared }: { shared: SharedPage }) {
       case "callout":
         return (
           <div key={i} className="ui-card flex items-start gap-3">
-            <span className="mt-0.5 shrink-0 text-paper/85">{CALLOUT[b.icon]}</span>
-            <p dir="auto" className={cn("min-w-0 whitespace-pre-line text-body leading-[1.65] text-paper", font)}>{b.text}</p>
+            <span className="mt-0.5 shrink-0 text-ink">{CALLOUT[b.icon]}</span>
+            <p dir="auto" className={cn("min-w-0 whitespace-pre-line text-body leading-[1.65] text-ink", font)}>{b.text}</p>
           </div>
         );
       default:
@@ -170,18 +171,17 @@ export function SharedPageView({ shared }: { shared: SharedPage }) {
 
   return (
     <article data-shared-page="" className="mx-auto max-w-[720px]">
-      {cover ? (
-        <figure data-shared-cover="">
-          {/* eslint-disable-next-line @next/next/no-img-element -- a file of the site's own */}
-          <img src={cover.src} alt={cover.alt} className="block h-48 w-full rounded-[18px] object-cover object-[50%_22%]" />
-          <figcaption className="mt-1.5 px-1 font-sans text-detail text-paper/70">{cover.credit}</figcaption>
-        </figure>
-      ) : null}
-      <p className="mt-6 font-sans text-caption text-paper/70">{[when, church.headline].filter(Boolean).join(" · ")}</p>
-      {page.title ? <h1 dir="auto" className={cn("mt-2 text-title leading-[1.15] text-paper", font, align)}>{page.title}</h1> : null}
+      <header className={cn("flex items-start gap-4", large && "flex-col")}>
+        <div className="min-w-0 flex-1">
+          <p className="ui-line">{[when, church.headline].filter(Boolean).join(" · ")}</p>
+          {page.title ? <h1 dir="auto" className={cn("mt-2 text-title leading-[1.15] text-ink", align)}>{page.title}</h1> : null}
+          {cover ? <p className="ui-caption mt-3">{cover.credit}</p> : null}
+        </div>
+        {cover ? <PageCover cover={cover} /> : null}
+      </header>
       <div className="mt-6 space-y-4">{page.blocks.map(block)}</div>
-      <footer className="mt-10 flex flex-wrap items-center gap-3 border-t border-paper/10 pt-4">
-        <p className="min-w-0 flex-1 font-sans text-caption text-paper/70">{t("journal.share.made")}</p>
+      <footer className="mt-10 flex flex-wrap items-center gap-3 border-t border-line pt-4">
+        <p className="ui-caption min-w-0 flex-1">{t("journal.share.made")}</p>
         <ReportButton id={shared.id} />
       </footer>
     </article>
@@ -192,16 +192,16 @@ export function SharedPageView({ shared }: { shared: SharedPage }) {
 function ReportButton({ id }: { id: string }) {
   const { t } = useTranslate();
   const [state, setState] = useState<"idle" | "sending" | "done" | "signin" | "failed">("idle");
-  if (state === "done") return <p className="font-sans text-caption text-paper/70">{t("profile.reportedNotice")}</p>;
+  if (state === "done") return <p className="ui-caption">{t("profile.reportedNotice")}</p>;
   if (state === "signin")
     return (
-      <Link href={`/signin?next=/p/${id}`} className="inline-flex min-h-11 items-center font-sans text-detail font-semibold text-paper/85 underline underline-offset-4">
+      <Link href={`/signin?next=/p/${id}`} className="ui-quiet">
         {t("common.signIn")}
       </Link>
     );
   return (
     <span className="flex items-center gap-3">
-      {state === "failed" ? <span className="font-sans text-caption text-paper/70">{t("community.reportFailed")}</span> : null}
+      {state === "failed" ? <span className="ui-caption">{t("community.reportFailed")}</span> : null}
       <button
         type="button"
         disabled={state === "sending"}

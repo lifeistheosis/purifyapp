@@ -1,6 +1,7 @@
 import { T } from "@/components/i18n/T";
 import { ListenHere } from "@/components/reading/ListenHere";
 import { listenId, listenTitle } from "@/lib/listen/texts";
+import { onlyWhereItIsPrinted } from "@/lib/councils/edition";
 import { councilPicture } from "@/lib/councils/page";
 import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
 import { MarkHost } from "@/components/reading/MarkHost";
@@ -12,7 +13,7 @@ import { textDir } from "@/lib/i18n/textDir";
  * A council's document's sections as its page draws them (1.8): each one a
  * page of the room's reader, opened by its number (#s3) from a quotation
  * elsewhere in the app, with the editor's note above the conciliar text, the
- * source's eyebrow, the paragraphs the reader's place is kept by, and the
+ * line the document itself has over a part, the paragraphs the reader's place is kept by, and the
  * notes below.
  *
  * Drawn by the page, which writes the English, and by the device, which sets
@@ -40,10 +41,10 @@ export function CouncilSections({ content, lang, council }: { content: CouncilDo
         <section key={s.n} id={`s${s.n}`} data-council-part={s.n} className="mx-auto max-w-[680px] xl:max-w-[36em] scroll-mt-24">
           {s.framing && (
             <div className="mb-8">
-              <p className="font-sans text-caption font-semibold text-quiet mb-2">
+              <p className="ui-caption mb-1 font-semibold">
                 <T k="saints.editorsNote" />
               </p>
-              <p lang={text} dir={textDir(text)} className="font-sans text-ui md:text-body text-quiet leading-[1.65] italic">
+              <p lang={text} dir={textDir(text)} className="ui-line">
                 {s.framing}
               </p>
               {content.review && (
@@ -53,11 +54,11 @@ export function CouncilSections({ content, lang, council }: { content: CouncilDo
               )}
             </div>
           )}
-          {s.citation && (
-            <p lang={text} dir={textDir(text)} className="font-sans text-caption text-quiet font-semibold mb-4">
+          {s.citation && !onlyWhereItIsPrinted(s.citation) ? (
+            <p lang={text} dir={textDir(text)} className="ui-line mb-4">
               {s.citation}
             </p>
-          )}
+          ) : null}
           {/* The section read aloud, where it has a recording (1.9): the English, as it was recorded. */}
           {text === "en" ? (
             <ListenHere
