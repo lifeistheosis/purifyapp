@@ -10,6 +10,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { LookTiles, TOOLS, type LookDraft, type Tool } from "@/components/community/profile/EditorLook";
+import { SaveStrip, type StripLine } from "@/components/community/profile/SaveStrip";
 import { MessagesProvider } from "@/components/i18n/MessagesProvider";
 import en from "@/lib/i18n/messages/en.json";
 import { BADGE_ORDER, STANDING_BADGES } from "@/lib/profile/badges";
@@ -71,7 +72,11 @@ describe("the card, while a reader chooses", () => {
 
   it("says itself in few words on a low screen and in the largest letters", () => {
     expect(stageFor(320, 568).low).toBe(true);
-    expect(stageFor(390, 844, 1.35)).toMatchObject({ low: false, large: false });
+    expect(stageFor(390, 844, 1.35)).toMatchObject({ low: false, tight: false, large: false });
+    // The same letters on a lower phone leave the choices no room under the whole card: while its look is chosen it says the
+    // name alone. What is typed in Words is still on it.
+    expect(stageFor(360, 780, 1.35)).toMatchObject({ low: true, tight: true, large: false });
+    expect(stageFor(360, 780, 1.15)).toMatchObject({ low: false, tight: false, large: false });
     expect(stageFor(390, 844, 1.6)).toMatchObject({ low: true, large: true });
   });
 
@@ -173,6 +178,30 @@ describe("the choices", () => {
       const html = tiles(tool, { effect: "incense", bannerMotion: "aurora", decoration: "candle" });
       for (const m of html.matchAll(/<[^>]*class="[^"]*\bpf-band\b[^"]*"[^>]*>/g)) expect(m[0], tool).toContain("data-still");
     }
+  });
+});
+
+describe("the strip at the foot, over the choices", () => {
+  const strip = (line: StripLine) =>
+    renderToStaticMarkup(
+      createElement(MessagesProvider, { locale: "en", messages: words } as Parameters<typeof MessagesProvider>[0], createElement(SaveStrip, { line }, createElement("button", { type: "button" }, "Unlock"))),
+    );
+  const said = (html: string) => /<p role="status" class="([^"]*)">([^<]*)</.exec(html)!;
+
+  it("takes one row while Plus pieces alone are on, and still says it to a screen reader", () => {
+    const html = strip({ text: words["profile.tryingNote"], tone: "unsaved", brief: true });
+    expect(said(html)[1]).toBe("sr-only");
+    expect(said(html)[2]).toBe(words["profile.tryingNote"]);
+    expect(html).toContain("Unlock");
+  });
+
+  it("says what is unsaved, or what went wrong, in words", () => {
+    expect(said(strip({ text: words["profile.unsaved"], tone: "unsaved" }))[1]).not.toContain("sr-only");
+    expect(said(strip({ text: "No", tone: "error" }))[1]).not.toContain("sr-only");
+  });
+
+  it("is never wider than itself: at the largest letters a button's words go over two lines", () => {
+    expect(strip({ text: "x", tone: "unsaved", brief: true })).toMatch(/<div class="[^"]*\bmin-w-0 max-w-full\b[^"]*"><button/);
   });
 });
 

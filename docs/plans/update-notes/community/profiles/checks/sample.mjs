@@ -32,7 +32,14 @@ const sheet = (o) => ({ day: DAY, answers: answers(o), wait: 3200 });
 /** The editor after these taps, in turn: a tool's id, a tile's place in its set (from 0), or a part's id after "#". */
 const edited = (...taps) => async (page) => {
   for (const x of taps) {
-    if (typeof x === "number") await page.locator(".pe-tile").nth(x).tap();
+    if (typeof x === "number") {
+      // As a finger does it: the tile is brought into the room between the held card and the bar at the foot first.
+      await page.locator(".pe-tile").nth(x).evaluate((e) => {
+        const t = e.getBoundingClientRect(), from = document.querySelector(".pe-hold").getBoundingClientRect().bottom, to = innerHeight - 96;
+        if (t.top < from || t.bottom > to) scrollBy({ top: t.top - from - 12, behavior: "instant" });
+      });
+      await page.locator(".pe-tile").nth(x).tap();
+    }
     else if (x.startsWith("#")) await page.locator(`#pe-part-${x.slice(1)}`).tap();
     else if (x.startsWith("@")) await page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), Number(x.slice(1)));
     else await page.locator(`[data-tool="${x}"]`).tap();

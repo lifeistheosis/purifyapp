@@ -226,7 +226,7 @@ export function ProfileEditor() {
   // Before or Now, once the reader has asked for either: both stand at rest and at once. A new choice plays again.
   const [beside, setBeside] = useState<"before" | "now" | null>(null);
   const [whole, setWhole] = useState(false);
-  // Asked for again, after it could not be had.
+  // Asked for again, after it could not be had: behind this card, which only the answer takes away.
   const [tries, setTries] = useState(0);
   // Whether Community's notifications arrive anywhere: its switch says on only where they do.
   const reach = useAlertsReach();
@@ -285,14 +285,7 @@ export function ProfileEditor() {
         <div className="grid justify-items-center gap-4 py-10 text-center">
           <p className="ui-line">{state === "unavailable" ? t("profile.notOpenYet") : t("profile.loadFailed")}</p>
           {state === "error" ? (
-            <button
-              type="button"
-              className="ui-quiet"
-              onClick={() => {
-                setState("loading");
-                setTries((n) => n + 1);
-              }}
-            >
+            <button type="button" className="ui-quiet" onClick={() => setTries((n) => n + 1)}>
               {t("error.tryAgain")}
             </button>
           ) : null}
@@ -418,6 +411,7 @@ export function ProfileEditor() {
       !((k === "themePrimary" || k === "themeAccent") && themeTried) &&
       JSON.stringify(draft[k]) !== JSON.stringify(saved[k]),
   );
+  const onlyTrying = dirty && trying && !freeDirty;
 
   function errorText(code: string | null): string {
     switch (code) {
@@ -616,7 +610,15 @@ export function ProfileEditor() {
   const shownAs = before ? past : preview;
   const strip = photoBusy
     ? ({ tone: "unsaved", text: t("community.uploadingPhoto") } as const)
-    : (message ?? (dirty ? ({ tone: "unsaved", text: ahead.length > 0 ? ahead.join("\n") : trying ? t("profile.tryingNote") : t("profile.unsaved") } as const) : null));
+    : (message ??
+      (dirty
+        ? ({
+            tone: "unsaved",
+            text: ahead.length > 0 ? ahead.join("\n") : trying ? t("profile.tryingNote") : t("profile.unsaved"),
+            // Only Plus pieces on: the line over them has said what saving them takes. And large letters need the room for the choices.
+            brief: ahead.length === 0 && (stage.tight || (onlyTrying && stage.way !== "wide")),
+          } as const)
+        : null));
 
   return (
     <>
@@ -628,7 +630,7 @@ export function ProfileEditor() {
         about={<ProfileRest profile={{ ...shownAs, private: false }} />}
         actions={
           lookChanged ? (
-            <div role="group" aria-label={t("bible.compare")} className="ui-choice pe-beside pf-fade">
+            <div role="group" aria-label={t("bible.compare")} className="ui-choice pe-beside pf-fade" data-mock-allow="gold" data-mock-why="it stands on the reader's card, in the colors of the theme they chose">
               <button type="button" aria-pressed={before} onClick={() => setBeside("before")}>
                 {t("profileNew.before")}
               </button>
@@ -661,7 +663,7 @@ export function ProfileEditor() {
             }}
             dayOf={dayOf}
             // Once something of Plus is tried on, the strip at the foot has the same button.
-            onUnlock={dirty && trying && !freeDirty ? null : () => upgrade.open("profile")}
+            onUnlock={onlyTrying ? null : () => upgrade.open("profile")}
           />
         ) : part === "words" ? (
           <div className="pe-groups">
@@ -927,8 +929,8 @@ export function ProfileEditor() {
             {t("profile.reset")}
           </button>
         ) : null}
-        {dirty && trying && !freeDirty ? (
-          <button type="button" onClick={() => upgrade.open("profile")} className={"tap-press ui-quiet ui-on"}>
+        {onlyTrying ? (
+          <button type="button" onClick={() => upgrade.open("profile")} className="tap-press ui-quiet ui-on">
             {t("profile.plusUnlock")}
           </button>
         ) : savable ? (
@@ -1057,7 +1059,7 @@ function Bench({
   const surface = card ? profileSurface(card.cosmetics) : null;
   const names: Record<Part, string> = { look: t("picture.tab.look"), words: t("picture.tab.words"), share: t("profileNew.privacy") };
   return (
-    <div ref={root} className="pe" data-way={stage.way} data-part={part} data-large={stage.large ? "" : undefined} aria-busy={waiting || undefined}>
+    <div ref={root} className="pe" data-way={stage.way} data-part={part} data-large={stage.large || (stage.tight && part === "look") ? "" : undefined} aria-busy={waiting || undefined}>
       {/* The phone's bar names the page; the website's header does not. */}
       <div className="pe-title hidden md:block native-md-hidden">
         <h1 className="text-title text-ink">{t("profile.editTitle")}</h1>
@@ -1113,7 +1115,7 @@ function Bench({
             </>
           ) : null}
           {onWhole && stage.way !== "wide" ? (
-            <button type="button" onClick={onWhole} aria-label={t("profile.previewing")} data-over="" className="ui-icon pe-eye">
+            <button type="button" onClick={onWhole} aria-label={t("profile.previewing")} data-over="" className="ui-icon pe-eye" data-mock-allow="palette" data-mock-why="the design's own button over a picture: half black and white on every look">
               <Eye size={20} />
             </button>
           ) : null}

@@ -215,7 +215,14 @@ export function ProfileHead({
         <Name id={nameAs === "h2" ? "profile-name" : undefined} className="pf-name" {...(nameAs === "p" ? { role: "heading", "aria-level": 2 } : {})}>
           {/* A gilded name is a ground cut to its letters: room under the line, or the foot of a g is cut with it. A long
               name of one word goes over lines. */}
-          <span {...READERS_WORDS} className={cn("-mb-[0.15em] min-w-0 max-w-full pb-[0.15em] [overflow-wrap:anywhere]", nameColorClass(profile.cosmetics.nameColor))}>{profile.name}</span>
+          <span
+            {...READERS_WORDS}
+            className={cn("-mb-[0.15em] min-w-0 max-w-full pb-[0.15em] [overflow-wrap:anywhere]", nameColorClass(profile.cosmetics.nameColor))}
+            data-mock-allow={profile.cosmetics.nameColor ? "gold" : undefined}
+            data-mock-why={profile.cosmetics.nameColor ? "the color a Plus member chose for their name (lib/profile/cosmetics.ts)" : undefined}
+          >
+            {profile.name}
+          </span>
           {profile.clergy ? <ClergySeal mark={profile.clergy.rank ?? "clergy"} size={22} /> : null}
         </Name>
         {at || afterHandle ? (

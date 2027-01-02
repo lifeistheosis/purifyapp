@@ -19,8 +19,11 @@ import { cn } from "@/lib/cn";
 import { useIsNative } from "@/lib/platform/native";
 import { prefersReducedMotion } from "@/lib/ui/motion";
 
-/** What it says, and which of the three it is. */
-export type StripLine = { text: string; tone: "unsaved" | "ok" | "error" };
+/**
+ * What it says, and which of the three it is. `brief`: the buttons say it alone, and the words are for a screen reader:
+ * a strip of one row, so the choices over it keep their room.
+ */
+export type StripLine = { text: string; tone: "unsaved" | "ok" | "error"; brief?: boolean };
 
 const TONE = { unsaved: "text-paper/70", ok: "text-paper/80", error: "text-rose-300" } as const;
 
@@ -39,14 +42,14 @@ export function SaveStrip({
   const { t } = useTranslate();
   const native = useIsNative();
   const said = line?.text ?? null;
-  // The words drawn: the live ones, or the last while the strip goes.
-  const [drawn, setDrawn] = useState<StripLine | null>(line);
+  // What is drawn: the live words and buttons, or the last ones while the strip goes, so that it leaves whole.
+  const [drawn, setDrawn] = useState<(StripLine & { buttons?: ReactNode }) | null>(line && { ...line, buttons: children });
   const [leaving, setLeaving] = useState(false);
   const [was, setWas] = useState<string | null>(said);
   if (said !== was) {
     setWas(said);
     if (line) {
-      setDrawn(line);
+      setDrawn({ ...line, buttons: children });
       setLeaving(false);
     } else if (prefersReducedMotion()) setDrawn(null);
     else setLeaving(true);
@@ -64,13 +67,15 @@ export function SaveStrip({
   const motion = leaving
     ? "pointer-events-none motion-safe:animate-[undo-out_200ms_cubic-bezier(0.4,0,1,1)_forwards]"
     : "pointer-events-auto motion-safe:animate-[undo-in_220ms_cubic-bezier(0.22,1,0.36,1)_backwards]";
+  const { brief, tone, text } = line ?? drawn;
   const words = (
     // Beside the buttons, and over them where the phone's letters leave no room for both.
-    <p role="status" className={cn("min-w-[min(100%,calc(84px*var(--letters,1)))] flex-1 whitespace-pre-line font-sans text-detail", TONE[drawn.tone])}>
-      {drawn.text}
+    <p role="status" className={brief ? "sr-only" : cn("min-w-[min(100%,calc(84px*var(--letters,1)))] flex-1 whitespace-pre-line font-sans text-detail", TONE[tone])}>
+      {text}
     </p>
   );
-  const actions = <div className="ms-auto flex shrink-0 items-center gap-2">{children}</div>;
+  // No wider than the strip: with the largest letters a button's words go over two lines.
+  const actions = <div className={cn("flex min-w-0 max-w-full items-center gap-2", brief ? "-ms-2.5 flex-1 justify-between" : "ms-auto")}>{line ? children : drawn.buttons}</div>;
 
   if (native) {
     return (
