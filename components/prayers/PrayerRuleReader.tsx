@@ -71,6 +71,7 @@ import { ServiceHeader } from "@/components/prayers/service/ServiceHeader";
 import { PrayerStep } from "@/components/prayers/service/PrayerStep";
 import { RuleEnd } from "@/components/prayers/service/RuleEnd";
 import { goToPrayer, useLitLine } from "@/components/prayers/service/useLitLine";
+import { NotYetLine } from "@/components/prayers/screen/NotYetLine";
 import { PrayerScreen, type PrayerScreenHandle } from "@/components/prayers/screen/PrayerScreen";
 import { WhileOpen, useOverThis } from "@/components/prayers/screen/over";
 import { usePassedSteps } from "@/components/prayers/service/usePassedSteps";
@@ -344,6 +345,7 @@ export function PrayerRuleReader({
     return v === key ? undefined : v;
   }
 
+  const notInYourLanguage = locale !== "en" && locale !== contentLocale;
   // The page in two parts (2.1, his note 83): its head, with the one way in, and the prayer itself, from its first word
   // to its end. The page of build 121 is the two, one under the other.
   const head = (
@@ -368,7 +370,7 @@ export function PrayerRuleReader({
           : undefined
       }
       contentLang={contentLocale}
-      notInYourLanguage={locale !== "en" && locale !== contentLocale}
+      notInYourLanguage={notInYourLanguage}
     />
   );
   const prayers = rule.prayers.map((p, i) => (
@@ -452,7 +454,17 @@ export function PrayerRuleReader({
           onPassed={passed}
           icon={serviceHeadArt(artId ?? rule.id)}
           end={{ complete: allDone, wallLeft, sources: sources.length ? sourceRows : null }}
-          before={afterHead}
+          // Over another page its head is not seen, and what it says of the words comes first here.
+          before={
+            over && notInYourLanguage ? (
+              <>
+                <NotYetLine ruleId={rule.id} />
+                {afterHead}
+              </>
+            ) : (
+              afterHead
+            )
+          }
           prayers={prayers}
         />
       </>
