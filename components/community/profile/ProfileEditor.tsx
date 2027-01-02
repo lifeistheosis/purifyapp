@@ -126,6 +126,19 @@ const PLUS_KEYS: readonly (keyof LookDraft)[] = ["decoration", "effect", "nameCo
 /** What Before and Now are about. */
 const LOOK_KEYS: readonly (keyof LookDraft)[] = [...PLUS_KEYS, "bannerColor", "picture", "themePrimary", "themeAccent"];
 
+/** The longest a picture just sent is waited for. */
+const IN_HAND_MS = 5000;
+
+/** A picture from the website, loaded, so that it takes the place of the one from this device with nothing between the two. */
+const inHand = (url: string) =>
+  new Promise<void>((done) => {
+    const img = new Image();
+    img.referrerPolicy = "no-referrer";
+    img.onload = img.onerror = () => done();
+    img.src = url;
+    window.setTimeout(done, IN_HAND_MS);
+  });
+
 /** How long "Saved." is said, as the florilegium says its own (components/florilegium/AddToFlorilegium.tsx). */
 const SAID_MS = 2400;
 
@@ -216,6 +229,8 @@ export function ProfileEditor() {
   const [bannerBusy, setBannerBusy] = useState(false);
   // A picture being placed before it is saved (ImageCropSheet).
   const [crop, setCrop] = useState<{ file: File; shape: CropShape; open: boolean } | null>(null);
+  // One just placed: on the card at once, from this device, while the website is still taking it in.
+  const [coming, setComing] = useState<{ shape: CropShape; url: string } | null>(null);
   const photoRef = useRef<HTMLInputElement>(null);
   const bannerRef = useRef<HTMLInputElement>(null);
   const stage = useStage();
@@ -375,7 +390,9 @@ export function ProfileEditor() {
       bannerMotion: draft.bannerMotion,
     };
   };
-  const cosmetics = cosmeticsOf(draft);
+  const comingFace = coming?.shape === "avatar" ? coming.url : null;
+  const comingBanner = coming?.shape === "banner" ? coming.url : null;
+  const cosmetics: Cosmetics = comingBanner ? { ...cosmeticsOf(draft), bannerUrl: comingBanner } : cosmeticsOf(draft);
   const patron = draft.patronSaint
     ? (patrons.find((p) => p.slug === draft.patronSaint) ??
       (profile.patronSaint?.slug === draft.patronSaint ? profile.patronSaint : null))
@@ -383,6 +400,7 @@ export function ProfileEditor() {
   const preview: PublicProfile = {
     ...profile,
     name,
+    avatar: comingFace ?? profile.avatar,
     handle: handle || profile.handle,
     status: draft.status.trim() || null,
     bio: draft.bio.trim() || null,
@@ -578,8 +596,13 @@ export function ProfileEditor() {
   async function changePhoto(file: File) {
     setPhotoBusy(true);
     setMessage(null);
+    const here = URL.createObjectURL(file);
+    setComing({ shape: "avatar", url: here });
     const res = await uploadAvatar(file);
+    if (res.ok && res.url) await inHand(res.url);
     setPhotoBusy(false);
+    setComing(null);
+    URL.revokeObjectURL(here);
     if (res.ok && res.url) {
       const url = res.url;
       setProfile((p) => (p ? { ...p, avatar: url } : p));
@@ -594,15 +617,20 @@ export function ProfileEditor() {
     if (!subscribed) return upgrade.open("profile");
     setBannerBusy(true);
     setMessage(null);
+    setBeside(null);
+    const here = URL.createObjectURL(file);
+    setComing({ shape: "banner", url: here });
     const res = await uploadBanner(file);
+    if (res.ok && res.profile?.saved.bannerUrl) await inHand(res.profile.saved.bannerUrl);
     setBannerBusy(false);
+    setComing(null);
+    URL.revokeObjectURL(here);
     if (!res.ok) return setMessage({ tone: "error", text: res.error || errorText(res.code) });
     if (!res.profile) return;
     setProfile(res.profile);
     rememberMyCard(res.profile);
     setSaved((s) => (s ? { ...s, picture: true } : s));
     setDraft((d) => (d ? { ...d, picture: true } : d));
-    setBeside(null);
   }
 
   const counter = (n: number, max: number) => (
@@ -627,7 +655,7 @@ export function ProfileEditor() {
       <Bench
         {...bench}
         card={shownAs}
-        photo={subscribed && Boolean(profile.saved.bannerUrl)}
+        photo={subscribed && Boolean(comingBanner ?? profile.saved.bannerUrl)}
         // Your own card shows all of it even while it is private: the preview shows what you are hiding.
         about={<ProfileRest profile={{ ...shownAs, private: false }} />}
         actions={
@@ -651,14 +679,14 @@ export function ProfileEditor() {
           <LookTiles
             key={tool}
             tool={tool}
-            draft={draft}
+            draft={comingBanner ? { ...draft, picture: true } : draft}
             set={set}
             cosmetics={cosmetics}
-            face={{ name, url: profile.avatar }}
+            face={{ name, url: preview.avatar }}
             subscribed={subscribed}
             badges={choosable}
             picture={{
-              url: subscribed ? profile.saved.bannerUrl : null,
+              url: subscribed ? (comingBanner ?? profile.saved.bannerUrl) : null,
               busy: bannerBusy,
               onChoose: () => (subscribed ? bannerRef.current?.click() : upgrade.open("profile")),
               onBack: () => set({ picture: true, bannerColor: saved.bannerColor }),
@@ -951,6 +979,7 @@ export function ProfileEditor() {
         open={crop?.open ?? false}
         file={crop?.file ?? null}
         shape={crop?.shape ?? "avatar"}
+        place={crop?.shape === "banner" ? (frame) => <OnTheCard profile={preview}>{frame}</OnTheCard> : undefined}
         onCancel={() => setCrop((c) => (c ? { ...c, open: false } : c))}
         onConfirm={(cropped) => {
           const shape = crop?.shape;
@@ -1146,6 +1175,19 @@ function Bench({
             children
           )}
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** A banner being placed, on the card it is for: under the hem and the face that will stand on it. */
+function OnTheCard({ profile, children }: { profile: PublicProfile; children: ReactNode }) {
+  const surface = profileSurface(profile.cosmetics);
+  return (
+    <div className={cn("pe-placing", surfaceClass(surface))} style={surface.style}>
+      {children}
+      <div aria-hidden>
+        <ProfileHead profile={{ ...profile, status: null, cosmetics: { ...profile.cosmetics, bannerUrl: null } }} size="card" nameAs="p" still />
       </div>
     </div>
   );

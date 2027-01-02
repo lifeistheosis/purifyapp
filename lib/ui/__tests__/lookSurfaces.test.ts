@@ -83,7 +83,6 @@ type Named = Record<string, string>;
 const PICTURE = "a picture with colours of its own, not a surface the palette paints";
 const SHARE_PICTURE = "a picture the server draws for other sites to show (a share card, the app's icon): it has no palette";
 const WELL = "a well a shade below what it sits on: see-through black, so it takes the palette's or the look's own colour beneath it (Light softens it, app/globals.css)";
-const DIM = "the dim behind a sheet or a photograph, which stays dark on every palette";
 const SCRIM = "a picture's scrim, fading into the page's own night (var(--color-night)), so the words over the picture are read";
 const LM_HERO = "Dark's own ground under lm-hero, which every look and Light paint over (app/globals.css, the lm-* surfaces)";
 const EIKON_ROOM =
@@ -106,7 +105,6 @@ const NAMED: Named = {
   "components/bible/VerseRow.tsx: rgba(183,176,163,0.45)": "a matched word's pill in the verse: a warm grey that reads on every palette, with the palette's own ink on it (its own note)",
   "components/bible/GreekLine.tsx: rgba(183,176,163,0.45)": "a matched Greek word's pill beside the verse (VerseRow's own, taken out with the Greek line in 2.0): a warm grey that reads on every palette, with the palette's own ink on it",
   "components/calendar/PhoneCalendar.tsx: rgb(${meta.rgb} / 0.13)": "the fast's own tone, the Church's register, laid thin over the page",
-  "components/profile/ImageCropSheet.tsx: bg-black": "the ground a photograph is cropped on: " + DIM,
   "components/councils/DocumentsDoor.tsx: to-black/75": "a picture's scrim, so the words over the picture are read",
   "components/whats-new/ReleaseBannerPicture.tsx: bg-black/25": "a veil over the update's picture, a shade under the words that follow it (his note 56 again, 2026-12-25: \"its too bright\")",
   "components/onboarding/RoadCards.tsx: #101013": LM_HERO,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Sheet } from "@/components/ui/Sheet";
@@ -24,6 +24,10 @@ export type { CropShape };
  * Place a picture before it becomes your photo or your banner: drag to move
  * it, pinch, scroll or slide to zoom, then keep exactly what the frame shows.
  *
+ * A banner is moved on the card it is for (`place`, N41: "what it's changing in
+ * realtime"): the hem and the face that will stand on it stand on it here, so
+ * nothing that matters is put behind them.
+ *
  * The crop happens here, in the browser, and only the result is uploaded:
  * a 512px square for a photo (drawn as a circle everywhere, so the circle is
  * marked over the square), 1500 by 500 for a banner. That also means a phone
@@ -43,6 +47,7 @@ export function ImageCropSheet({
   open,
   file,
   shape,
+  place,
   onCancel,
   onConfirm,
 }: {
@@ -50,6 +55,8 @@ export function ImageCropSheet({
   /** The picture to place. Kept while the sheet closes, so it slides away whole. */
   file: File | null;
   shape: CropShape;
+  /** What the picture is for, drawn round the frame it is moved in. */
+  place?: (frame: ReactNode) => ReactNode;
   onCancel: () => void;
   /** The cropped picture, ready to upload. */
   onConfirm: (cropped: File) => void;
@@ -221,6 +228,54 @@ export function ImageCropSheet({
         }
       : undefined;
   const ready = Boolean(current && box && view) && !failed && !tooBig;
+  const zoom = view?.zoom ?? 1;
+
+  const frame = (
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- a 2D position has no native control; arrows and +/- work from the keyboard
+    <div
+      ref={measure}
+      data-sheet-nodrag
+      data-crop-frame={shape}
+      role="application"
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the photo's position is operated from the keyboard here: arrows move it, plus and minus zoom
+      tabIndex={0}
+      aria-label={t("profile.cropArea")}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerEnd}
+      onPointerCancel={onPointerEnd}
+      onKeyDown={onKeyDown}
+      className={cn(
+        "touch-none select-none overflow-hidden bg-fill outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ink",
+        // On what it is for it takes the picture's place at the top; alone it is a card of its own.
+        place ? "absolute inset-x-0 top-0" : "relative mx-auto w-full rounded-[22px]",
+        current && "cursor-grab active:cursor-grabbing",
+        shape === "avatar" && "max-w-[320px]",
+      )}
+      style={{ aspectRatio: String(aspect) }}
+    >
+      {current && imgStyle ? (
+        // A blob of the reader's own file, drawn at a computed size:
+        // next/image has nothing to optimise here.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={current.url}
+          alt=""
+          draggable={false}
+          className="pointer-events-none absolute left-0 top-0 max-w-none"
+          style={imgStyle}
+        />
+      ) : null}
+      {shape === "avatar" ? (
+        // The circle the photo is shown in, everything outside it dimmed.
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-full"
+          style={{ boxShadow: "0 0 0 999px rgb(0 0 0 / 0.55)", outline: "1px solid rgb(255 255 255 / 0.5)" }}
+        />
+      ) : null}
+    </div>
+  );
 
   return (
     <Sheet
@@ -230,113 +285,55 @@ export function ImageCropSheet({
       desktop
       openFull
     >
-      <div className="space-y-4 pt-1">
-        {failed || tooBig ? (
-          <p className="ui-card font-sans text-detail text-paper/75">
-            {t("profile.cropFailed")}
-          </p>
-        ) : (
-          <>
-            {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- a 2D position has no native control; arrows and +/- work from the keyboard */}
-            <div
-              ref={measure}
-              data-sheet-nodrag
-              role="application"
-              // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the photo's position is operated from the keyboard here: arrows move it, plus and minus zoom
-              tabIndex={0}
-              aria-label={t("profile.cropArea")}
-              onPointerDown={onPointerDown}
-              onPointerMove={onPointerMove}
-              onPointerUp={onPointerEnd}
-              onPointerCancel={onPointerEnd}
-              onKeyDown={onKeyDown}
-              className={cn(
-                "relative mx-auto touch-none select-none overflow-hidden rounded-xl bg-black outline-none focus-visible:ring-2 focus-visible:ring-paper/60",
-                current ? "cursor-grab active:cursor-grabbing" : "",
-                shape === "avatar" ? "w-full max-w-[300px]" : "w-full",
-              )}
-              style={{ aspectRatio: String(aspect) }}
+      {failed || tooBig ? (
+        // Nothing to place: the sheet's own button closes it.
+        <p role="alert" className="ui-card ui-text">
+          {t("profile.cropFailed")}
+        </p>
+      ) : (
+        <div className="pt-1">
+          {place ? place(frame) : frame}
+          <div className="mt-3 flex items-center gap-1">
+            <button
+              type="button"
+              aria-label={t("profile.zoomOut")}
+              onClick={() => zoomAt((z) => z / 1.25)}
+              disabled={!ready || zoom <= 1}
+              className="ui-icon shrink-0 disabled:text-quiet"
             >
-              {current && imgStyle ? (
-                // A blob of the reader's own file, drawn at a computed size:
-                // next/image has nothing to optimise here.
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={current.url}
-                  alt=""
-                  draggable={false}
-                  className="pointer-events-none absolute left-0 top-0 max-w-none"
-                  style={imgStyle}
-                />
-              ) : null}
-              {shape === "avatar" ? (
-                // The circle the photo is shown in, everything outside it dimmed.
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 rounded-full"
-                  style={{ boxShadow: "0 0 0 999px rgb(0 0 0 / 0.55)", outline: "1px solid rgb(255 255 255 / 0.5)" }}
-                />
-              ) : (
-                <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-inset ring-white/40" />
-              )}
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                aria-label={t("profile.zoomOut")}
-                onClick={() => zoomAt((z) => z / 1.25)}
-                disabled={!ready || (view?.zoom ?? 1) <= 1}
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-pill text-xl text-paper/70 hover:text-paper disabled:opacity-40"
-              >
-                <Minus size={18} aria-hidden="true" />
-              </button>
-              <input
-                type="range"
-                min={1}
-                max={MAX_ZOOM}
-                step={0.01}
-                value={view?.zoom ?? 1}
-                disabled={!ready}
-                aria-label={t("profile.cropZoom")}
-                onChange={(e) => {
-                  const z = Number(e.target.value);
-                  zoomAt(() => z);
-                }}
-                className="h-11 min-w-0 flex-1 accent-[var(--color-paper)]"
-              />
-              <button
-                type="button"
-                aria-label={t("profile.zoomIn")}
-                onClick={() => zoomAt((z) => z * 1.25)}
-                disabled={!ready || (view?.zoom ?? 1) >= MAX_ZOOM}
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-pill text-xl text-paper/70 hover:text-paper disabled:opacity-40"
-              >
-                <Plus size={18} aria-hidden="true" />
-              </button>
-            </div>
-            <p className="text-center font-sans text-caption text-paper/50">{t("profile.cropHint")}</p>
-          </>
-        )}
-
-        <div className="flex items-center justify-end gap-2 pt-1">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="inline-flex h-11 items-center rounded-pill px-5 font-sans text-ui font-medium text-paper/70 hover:text-paper"
-          >
-            {t("common.cancel")}
-          </button>
-          <button
-            type="button"
-            onClick={() => void confirm()}
-            disabled={!ready || busy}
-            className="ui-quiet ui-on"
-          >
+              <Minus size={20} aria-hidden="true" />
+            </button>
+            <input
+              type="range"
+              min={1}
+              max={MAX_ZOOM}
+              step={0.01}
+              value={zoom}
+              disabled={!ready}
+              aria-label={t("profile.cropZoom")}
+              onChange={(e) => {
+                const z = Number(e.target.value);
+                zoomAt(() => z);
+              }}
+              className="picture-range min-w-0 flex-1"
+              style={{ "--filled": `${((zoom - 1) / (MAX_ZOOM - 1)) * 100}%` } as CSSProperties}
+            />
+            <button
+              type="button"
+              aria-label={t("profile.zoomIn")}
+              onClick={() => zoomAt((z) => z * 1.25)}
+              disabled={!ready || zoom >= MAX_ZOOM}
+              className="ui-icon shrink-0 disabled:text-quiet"
+            >
+              <Plus size={20} aria-hidden="true" />
+            </button>
+          </div>
+          <p className="ui-caption text-center">{t("profile.cropHint")}</p>
+          <button type="button" onClick={() => void confirm()} disabled={!ready || busy} className="ui-full mt-5 w-full">
             {shape === "avatar" ? t("profile.cropUsePhoto") : t("profile.cropUseBanner")}
           </button>
         </div>
-      </div>
+      )}
     </Sheet>
   );
 }

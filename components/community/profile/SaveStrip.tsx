@@ -25,7 +25,7 @@ import { prefersReducedMotion } from "@/lib/ui/motion";
  */
 export type StripLine = { text: string; tone: "unsaved" | "ok" | "error"; brief?: boolean };
 
-const TONE = { unsaved: "text-paper/70", ok: "text-paper/80", error: "text-rose-300" } as const;
+const TONE = { unsaved: "text-quiet", ok: "text-ink", error: "text-red" } as const;
 
 export function SaveStrip({
   line,
@@ -106,7 +106,7 @@ export function SaveStrip({
       aria-label={t("profile.saveBar")}
       data-foot-bar=""
       className={cn(
-        "fixed inset-x-0 bottom-[calc(var(--now-playing-h)+env(safe-area-inset-bottom,0px))] z-40 border-t border-paper/10 bg-night px-5 py-2 md:bottom-0",
+        "fixed inset-x-0 bottom-[calc(var(--now-playing-h)+env(safe-area-inset-bottom,0px))] z-40 border-t border-line bg-page px-5 py-2 md:bottom-0",
         motion,
       )}
     >

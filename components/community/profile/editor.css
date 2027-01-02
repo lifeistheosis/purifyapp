@@ -389,6 +389,24 @@
   padding-inline: 12px;
  }
 
+ /* A banner being placed (components/profile/ImageCropSheet.tsx), on the card it is for: its frame lies at the top where the
+    cloth would, three to one, and the hem and the face stand on it. They take no touch: a finger on the face moves the picture. */
+ .pe-placing {
+  position: relative;
+  overflow: hidden;
+  padding-bottom: calc(var(--spacing) * 5);
+  border-radius: 22px;
+ }
+ .pe-placing > [aria-hidden] {
+  position: relative;
+  pointer-events: none;
+ }
+ .pe-placing .pf-cloth {
+  min-height: 0;
+  max-height: none;
+  visibility: hidden;
+ }
+
  /* ── How it stands ──────────────────────────────────────────────── */
  /* Larger than half of the screen it would hide what is chosen: it goes up with the page. */
  .pe[data-loose] :is(.pe-stage, .pe-hold) {

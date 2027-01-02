@@ -172,6 +172,8 @@ for (const [name, cosmetics] of [["plain", { bannerColor: "#7d1d27" }], ["everyt
 {
   const { page, cdp, ctx } = await opened("/account/profile/edit/", {});
   await settled(page);
+  // In the quiet after a start the app readies the code of its other pages (lib/nav/readyAhead.ts). That is not the editor's.
+  await sleep(14000);
   const touch = finger(cdp), ask = await beside(cdp), bench = (await page.locator(".pe-tools").count()) > 0;
   for (const [name, old, tool] of [["banner", "Banner color", "banner"], ["frame", "Avatar frame", "frame"], ["effect", "Profile effect", "effect"], ["motion", "Animated banner", "motion"]]) {
     let tile;

@@ -146,6 +146,8 @@ const petal = (fine: boolean, P: Curve, w: number, back: boolean, p = 1.3, q = 0
   );
 };
 
+// Drawn and shown nowhere until a priest has read it; a reader who wears the lilies sees them as they were (docs/plans/update-notes/community/profiles/README.md).
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function lilies(fine: boolean): Art {
   const R0 = 49.2;
   // An open lily, a little from above: three petals behind, the gold anthers, three in front.
