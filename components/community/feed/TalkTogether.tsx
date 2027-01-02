@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { tabsWithClergy } from "@/lib/community/clergyActive";
 import { purifyOwn } from "@/lib/community/feedRows";
 import { feedSliders, feedTabs, type FeedFilter } from "@/lib/community/halves";
+import type { PostWriter } from "@/lib/community/newPost";
 import type { CommunityPost } from "@/lib/community/types";
 import type { MyProfile } from "@/lib/profile/publicProfile";
 
@@ -33,6 +34,7 @@ export function TalkTogether({
   me,
   known,
   profile,
+  writer,
   onAvatar,
   onProfile,
   groupId,
@@ -45,6 +47,9 @@ export function TalkTogether({
   stands,
   clergyActive,
   about,
+  onAboutHeard,
+  onPosted,
+  fresh,
   giftSent,
 }: {
   me: Me;
@@ -52,6 +57,8 @@ export function TalkTogether({
   known: boolean;
   /** The reader's own profile: null until it is read. */
   profile: MyProfile | null;
+  /** The reader as a post of theirs shows them; null while signed out. */
+  writer: PostWriter | null;
   onAvatar: (url: string) => void;
   /** Opens the reader's own profile. */
   onProfile: (profile: MyProfile) => void;
@@ -68,8 +75,13 @@ export function TalkTogether({
   stands: boolean;
   /** How many of the verified clergy answered lately; null when that is not known. */
   clergyActive: number | null;
-  /** The chapter a reader came from to start a conversation about it. */
+  /** The chapter a reader came from to start a conversation about it, until the writing page has opened on it. */
   about: string | null;
+  onAboutHeard: () => void;
+  /** They have posted, and it stands in the feed from now on. */
+  onPosted: (post: CommunityPost) => void;
+  /** The post they have just sent, while it comes in. */
+  fresh: string | null;
   /** They are back from giving Plus. */
   giftSent: boolean;
 }) {
@@ -110,16 +122,17 @@ export function TalkTogether({
         </div>
       ) : null}
 
-      {known && me ? (
+      {known && me && writer ? (
         <Composer
+          key={groupId ?? "all"}
           me={me}
+          writer={writer}
           groupId={groupId}
-          decoration={profile?.cosmetics.decoration ?? null}
-          tier={profile?.tier ?? null}
           onOpenProfile={profile ? () => onProfile(profile) : undefined}
-          onPosted={feed.reload}
+          onPosted={onPosted}
           onAvatarChanged={onAvatar}
           about={about}
+          onAboutHeard={onAboutHeard}
           asking={filter === "questions"}
         />
       ) : known ? (
@@ -173,10 +186,10 @@ export function TalkTogether({
               {!ownList ? null : (filter === "following" ? feed.following : feed.questions) === undefined ? (
                 <FeedWaiting posts={2} />
               ) : (
-                <PostList key={filter} posts={other} empty={t(filter === "following" ? "community.followingEmpty" : "community.questionsEmpty")} card={card} />
+                <PostList key={filter} posts={other} empty={t(filter === "following" ? "community.followingEmpty" : "community.questionsEmpty")} card={card} fresh={fresh} />
               )}
               <PutAside aside={ownList}>
-                <PostList posts={readers} kind={kind} empty={t(kind ? "community.filterEmpty" : "community.quietHereBody")} card={card} />
+                <PostList posts={readers} kind={kind} empty={t(kind ? "community.filterEmpty" : "community.quietHereBody")} card={card} fresh={fresh} />
               </PutAside>
             </>
           )}

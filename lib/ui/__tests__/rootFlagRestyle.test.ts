@@ -162,7 +162,6 @@ const THE_BAR_ITSELF: Record<string, { file: string[] }> = {
 const IN_NO_FOOT_BAR: Record<string, string> = {
   "[data-plates-row]": "the top bar's plates (components/nav/MobileTopBar.tsx), at the top of the screen",
   ".saint-doors-pin": "a saint's doors, pinned under the top bar (components/saints/SaintDoors.tsx)",
-  ".compose-fold": "the compose page's fold at its top (components/community/ComposePage.tsx)",
   "[data-launch-frame]": "the launch picture over the whole screen, before the app is drawn",
   "[data-launch-stage]": "the launch picture over the whole screen, before the app is drawn",
   ".chant-in-bar": "the chant control in the top bar's plates (components/player/ChantInBar.tsx, drawn by MobileTopBar)",

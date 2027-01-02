@@ -8193,23 +8193,18 @@ await section(49, async () => {
     await ctx.close();
   }
 });
-// ---- 47. Making a post in Community, a page of its own (1.8).
-// The owner's pick of r3-24, "B, a page of its own" (his note 69 of build 86,
-// "So I want this create a post screen revamped"): the open form left the
-// feed for a page over everything, the kind's picture at its head, the kinds
-// as a saint's page's doors, who reads it and Post at the thumb, riding the
-// keyboard (components/community/ComposePage.tsx). lib/community/compose.ts
-// holds what each way in opens on, and its test holds the rules; this is the
-// built app opening it all four ways a reader can (the feed, a parish group,
-// Start a conversation under a Bible chapter, the Ask a Priest tab), signed
-// in as the walk's stand-in reader with no network, so the feed says it
-// could not load while the row and the page, which are the device's own,
-// are all there.
+// ---- 47. Making a post in Community, a page of its own (1.8; the page of 2.1, his note 45).
+// "a better community system. (i.e making post, liking, commenting, emoji reactions to a post, etc)". The page is the
+// writer's own (components/community/write/): one bar with the way out and Post, the kinds, who reads it, and the words
+// on the page's own ground. No picture at its head and no foot, so nothing on it moves while a reader writes, and what
+// is written waits in the feed's field until it is posted. lib/community/compose.ts holds what each way in opens on, and
+// its test the rules; this is the built app opening it all four ways a reader can (the feed, a parish group, Start a
+// conversation under a Bible chapter, the Ask a Priest tab), signed in as the walk's stand-in reader with no network, so
+// the feed says it could not load while the field and the page, which are the device's own, are all there.
 //
-// A headless browser has no keyboard, so one is stood in, raised and lowered
-// by hand (window.__keyboard), apart from the focus: a phone gives the field
-// its focus at once and then slides its keyboard up over a moment, and while
-// it does nothing on the page may move but the foot, which rides up on it.
+// A headless browser has no keyboard, so one is stood in, raised and lowered by hand (window.__keyboard), apart from the
+// focus: a phone gives the field its focus at once and then slides its keyboard up over a moment, and while it does
+// nothing on the page may move.
 await section(47, async () => {
   console.log("\n47. Making a post in Community, a page of its own");
   const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
@@ -8263,7 +8258,7 @@ await section(47, async () => {
   // The page as it stands: what it opened on, and where its parts are.
   const measure = (page) =>
     page.evaluate(() => {
-      const root = document.querySelector("[data-compose-page]");
+      const root = document.querySelector("[data-write-page]:not([data-leaving])");
       if (!root) return null;
       const box = (sel) => {
         const el = root.querySelector(sel);
@@ -8272,27 +8267,26 @@ await section(47, async () => {
         return { top: Math.round(r.top), bottom: Math.round(r.bottom) };
       };
       const text = (sel) => (root.querySelector(sel)?.textContent ?? "").replace(/\s+/g, " ").trim();
-      const words = root.querySelector("[data-compose-words] textarea");
+      const words = root.querySelector(".write-words");
       const send = root.querySelector("[data-compose-send]");
       return {
-        kind: root.getAttribute("data-compose-kind"),
-        folded: root.hasAttribute("data-folded"),
-        title: text("[data-compose-title]"),
-        picture: root.querySelector("[data-compose-picture] img")?.getAttribute("src") ?? "",
-        doors: [...root.querySelectorAll("[data-compose-door]")].map((b) => `${b.getAttribute("data-compose-door")}${b.getAttribute("aria-pressed") === "true" ? "*" : ""}`).join(" "),
+        says: root.getAttribute("aria-label"),
+        doors: [...root.querySelectorAll("[data-compose-door]")].map((b) => `${b.getAttribute("data-compose-door")}${b.getAttribute("aria-checked") === "true" ? "*" : ""}`).join(" "),
+        // Each of the kinds whole: none is cut at its own edge.
+        cut: [...root.querySelectorAll("[data-compose-door]")].filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent),
         audience: text("[data-compose-audience]"),
         send: text("[data-compose-send]"),
         sendOn: Boolean(send) && !send.disabled,
         about: text("[data-compose-about]"),
         card: text("[data-compose-card]"),
-        note: Boolean(root.querySelector("[data-compose-note]")),
-        head: box("[data-compose-title]"),
-        doorsBox: box("[data-compose-doors]"),
-        field: box("[data-compose-field]"),
-        words: box("[data-compose-words]"),
-        foot: box("[data-compose-foot]"),
+        note: Boolean(root.querySelector("[data-compose-note]")?.closest("[data-open]")),
+        bar: box(".write-bar"),
+        kinds: box("[data-compose-kinds]"),
+        title: box(".write-title"),
+        words: box(".write-words"),
+        frame: box(".write-frame"),
         sendBox: box("[data-compose-send]"),
-        strip: box("[data-compose-strip]"),
+        size: [".write-title", ".write-words"].map((sel) => parseFloat(getComputedStyle(root.querySelector(sel) ?? root).fontSize)),
         writing: Boolean(words) && document.activeElement === words,
         draft: words?.value ?? "",
         visible: Math.round(window.visualViewport.height),
@@ -8304,18 +8298,21 @@ await section(47, async () => {
         })(),
       };
     });
-  const opened = (page) => page.waitForFunction(() => !!document.querySelector("[data-compose-page]"), null, { timeout: 10000 }).then(() => page.waitForTimeout(800), () => {});
+  const opened = (page) => page.waitForFunction(() => !!document.querySelector("[data-write-page]"), null, { timeout: 10000 }).then(() => page.waitForTimeout(800), () => {});
+  const gone = (page) => page.evaluate(() => !document.querySelector("[data-write-page]") && document.body.dataset.overlayOpen !== "1");
   const shut = async (page) => {
     await tap(page.locator("[data-compose-close]"));
-    await page.waitForTimeout(500);
-    return page.evaluate(() => !document.querySelector("[data-compose-page]") && document.body.dataset.overlayOpen !== "1");
+    await page.waitForTimeout(600);
+    return gone(page);
   };
   const row = (page) => page.waitForFunction(() => !!document.querySelector('[data-composer] [data-compose-open="field"]'), null, { timeout: 20000 }).then(
     () => page.evaluate(() => (document.querySelector('[data-compose-open="field"]')?.textContent ?? "").trim()),
     () => null,
   );
-  const tops = (m) => ["head", "doorsBox", "field", "words"].map((k) => `${k} ${m?.[k]?.top ?? "?"}`).join(", ");
-  const held = (a, b) => ["head", "doorsBox", "field", "words"].every((k) => a?.[k] && b?.[k] && Math.abs(a[k].top - b[k].top) <= 1);
+  const PARTS = ["bar", "kinds", "title", "words"];
+  const tops = (m) => PARTS.map((k) => `${k} ${m?.[k]?.top ?? "?"}`).join(", ");
+  const held = (a, b) => PARTS.every((k) => a?.[k] && b?.[k] && Math.abs(a[k].top - b[k].top) <= 1);
+  const SAID = "Reading John 3 tonight.";
 
   for (const [width, height] of [[390, 844], [360, 740]]) {
     const where = `${width}x${height}`;
@@ -8323,58 +8320,62 @@ await section(47, async () => {
     await page.addInitScript(handKeyboard);
     await go(page, "/community/");
 
-    // 1. The feed: the folded row stays, and its field opens the page on a discussion.
+    // 1. The feed: its one field opens the page on a discussion.
     const asks = await row(page);
-    must(asks === en["community.composePrompt"], `${where}, the feed: the folded row stays, its field asking "${asks ?? "no row"}"`);
+    must(asks === en["community.composePrompt"], `${where}, the feed: its field asks "${asks ?? "no row"}"`);
     await tap(page.locator('[data-compose-open="field"]'));
     await opened(page);
     const rest = await measure(page);
     must(
-      Boolean(rest) && rest.kind === "discussion" && rest.title === en["community.composeTitle"] && rest.doors === "discussion* question share" && !rest.folded,
-      `${where}, the feed: its field opens a page of its own on a discussion, three doors under its head (${rest ? `${rest.kind}, "${rest.title}", ${rest.doors}` : "no page"})`,
+      Boolean(rest) && rest.says === en["community.composeTitle"] && rest.doors === "discussion* question share" && rest.cut.length === 0,
+      `${where}, the feed: its field opens a page of its own on a discussion, three kinds at its head, each whole (${rest ? `"${rest.says}", ${rest.doors}${rest.cut.length ? `, cut: ${rest.cut}` : ""}` : "no page"})`,
     );
-    must(rest?.picture === "/discover/tiles/chat.webp", `${where}: Pentecost at its head (${rest?.picture || "none"})`);
     must(
       rest?.audience === en["community.postingPublicly"] && rest.send === en["community.post"] && !rest.sendOn,
-      `${where}: who reads it beside Post at the foot, Post waiting for words ("${rest?.audience}", "${rest?.send}")`,
+      `${where}: who reads it under the writer's name, and Post waiting for words ("${rest?.audience}", "${rest?.send}")`,
     );
     must(Boolean(rest?.overlay) && rest.tabBar !== "showing", `${where}: over everything, the tab bar stepped aside behind it (${rest?.tabBar})`);
     must(Boolean(rest?.writing), `${where}: the words have the cursor as it opens`);
+    must(rest?.size[0] === 22 && rest.size[1] === 17, `${where}: the title is written larger than the words, as the card will have it (${rest?.size.join(" and ")} px)`);
     if (width === 390) await page.screenshot({ path: path.join(SHOTS, "compose-feed.png") });
 
-    // The keyboard comes: nothing on the page moves, and the foot rides up on it.
+    // The keyboard comes: nothing on the page moves, and the page ends where the keyboard begins.
     const stood = await page.evaluate(() => typeof window.__keyboard === "function" && window.visualViewport.height === innerHeight);
     must(stood, `${where}: the keyboard is stood in, and down`);
     const down = await measure(page);
     await page.evaluate((px) => window.__keyboard(px), KEYBOARD);
     await page.waitForTimeout(600);
     const up = await measure(page);
-    must(held(down, up), `${where}: nothing moves as the keyboard comes, the title, the doors, the title field and the words where they were (${tops(down)}; then ${tops(up)})`);
+    must(held(down, up), `${where}: nothing moves as the keyboard comes, the bar, the kinds, the title and the words where they were (${tops(down)}; then ${tops(up)})`);
     must(
-      Boolean(down?.foot && up?.foot) && Math.abs(down.foot.bottom - down.inner) <= 1 && up.visible <= up.inner - KEYBOARD + 1 && Math.abs(up.foot.bottom - up.visible) <= 1 && up.sendBox.bottom <= up.visible,
-      `${where}: who reads it and Post ride up on the keyboard (the foot's end ${down?.foot?.bottom} of ${down?.inner}, then ${up?.foot?.bottom} on a keyboard from ${up?.visible})`,
+      Boolean(down?.frame && up?.frame) && Math.abs(down.frame.bottom - down.inner) <= 1 && up.visible <= up.inner - KEYBOARD + 1 && Math.abs(up.frame.bottom - up.visible) <= 1,
+      `${where}: the page ends where the keyboard begins (${down?.frame?.bottom} of ${down?.inner}, then ${up?.frame?.bottom} on a keyboard from ${up?.visible})`,
     );
-    must(Boolean(up?.words) && up.words.top < up.foot.top - 20, `${where}: the words are still in view above it (at ${up?.words?.top}, the foot from ${up?.foot?.top})`);
+    must(Boolean(up?.words && up.sendBox) && up.words.top < up.visible - 60 && up.sendBox.bottom < up.kinds.top, `${where}: the words and Post are both in view over it (the words at ${up?.words?.top}, Post to ${up?.sendBox?.bottom})`);
     if (width === 390) await page.screenshot({ path: path.join(SHOTS, "compose-keyboard.png") });
 
-    // The first words fold the head: the doors pin as a slim row under the bar, the words under it.
-    await page.keyboard.type("Reading John 3 tonight.");
-    await page.waitForTimeout(1000);
+    // The first words light Post, and move nothing.
+    await page.keyboard.type(SAID);
+    await page.waitForTimeout(600);
     const typed = await measure(page);
-    must(
-      Boolean(typed?.folded && typed.strip && typed.words) && typed.words.top >= typed.strip.bottom - 1 && typed.foot.bottom <= typed.visible + 1 && typed.sendOn,
-      `${where}: the first words fold the head under the bar, the words below it and Post lit on the keyboard (${typed?.folded ? "folded" : "not folded"}, the row to ${typed?.strip?.bottom}, the words from ${typed?.words?.top})`,
-    );
+    must(Boolean(typed?.sendOn) && held(up, typed), `${where}: the first words light Post and move nothing (${tops(typed)})`);
     if (width === 390) await page.screenshot({ path: path.join(SHOTS, "compose-typed.png") });
     await page.evaluate(() => window.__keyboard(0));
     must(await shut(page), `${where}: its close button puts it away, and the feed is back`);
+
+    // What was written waits, in the field and on the page, through a close and through the app being closed.
+    must((await row(page)) === SAID, `${where}: what was written waits in the field ("${await row(page)}")`);
+    await go(page, "/");
+    await go(page, "/community/");
+    must((await row(page)) === SAID, `${where}: and the next time the app is opened ("${await row(page)}")`);
     await tap(page.locator('[data-compose-open="field"]'));
     await opened(page);
     const again = await measure(page);
-    must(again?.draft === "Reading John 3 tonight.", `${where}: closing keeps the draft for the next opening ("${again?.draft ?? "no page"}")`);
+    must(again?.draft === SAID, `${where}: and is on the page again ("${again?.draft ?? "no page"}")`);
     await page.keyboard.press("Escape");
-    await page.waitForTimeout(500);
-    must(await page.evaluate(() => !document.querySelector("[data-compose-page]")), `${where}: Escape closes it too`);
+    await page.waitForTimeout(600);
+    must(await gone(page), `${where}: Escape closes it too`);
+    must(await page.evaluate(() => document.activeElement?.getAttribute("data-compose-open") === "field"), `${where}: and the field has the focus again`);
 
     if (width === 390) {
       // Share a line: the newest line gathered stands as the card it becomes in the feed. One way in
@@ -8386,10 +8387,11 @@ await section(47, async () => {
       await page.waitForTimeout(400);
       const share = await measure(page);
       must(
-        share?.kind === "share" && share.title === en["community.shareALine"] && share.picture === "/premium/scribe.v1.webp" && share.doors === "discussion question share*",
-        `the page's Share a line turns it to Share a line, under St Prochorus writing (${share ? `${share.kind}, ${share.picture}, ${share.doors}` : "no page"})`,
+        share?.doors === "discussion question share*" && share.says === en["community.shareALine"],
+        `the page's Share a line turns it to Share a line (${share ? `"${share.says}", ${share.doors}` : "no page"})`,
       );
       must(Boolean(share?.card.includes(JOHN_3_16.slice(0, 40)) && share.card.includes("John 3:16")) && share.sendOn, `the newest line stands as its card, Post lit ("${share?.card.slice(0, 50) ?? ""}")`);
+      must(share?.draft === SAID, "with what was written still under it");
       await tap(page.locator('[data-compose-line="walk-gal-6-2"]'));
       await page.waitForTimeout(400);
       const picked = await measure(page);
@@ -8397,7 +8399,7 @@ await section(47, async () => {
       await page.screenshot({ path: path.join(SHOTS, "compose-share.png") });
       must(await shut(page), "and closing it brings back the feed");
 
-      // The Ask a Priest chip: a question, under the Three Hierarchs, sent as Ask.
+      // The Ask a Priest chip: a question, sent as Ask; what was begun as something else is not in it.
       await tap(page.getByRole("button", { name: en["community.filterQuestions"], exact: true }).first());
       await page.waitForTimeout(700);
       const askRow = await row(page);
@@ -8405,25 +8407,22 @@ await section(47, async () => {
       await tap(page.locator('[data-compose-open="field"]'));
       await opened(page);
       const ask = await measure(page);
-      must(
-        ask?.kind === "question" && ask.title === en["community.askAPriest"] && ask.doors === "discussion question* share" && ask.picture === "/icons/prayer/three-hierarchs.v2.jpg",
-        `it opens on a question under the Three Hierarchs (${ask ? `${ask.kind}, "${ask.title}", ${ask.picture}` : "no page"})`,
-      );
-      must(Boolean(ask?.note) && ask.send === en["community.askSend"] && ask.audience === en["community.postingPublicly"], `its note under the seal, Ask at the thumb, and public as before ("${ask?.send}", "${ask?.audience}")`);
+      must(ask?.doors === "discussion question* share" && ask.says === en["community.askAPriest"] && ask.draft === "", `it opens on a question of its own (${ask ? `"${ask.says}", ${ask.doors}` : "no page"})`);
+      must(Boolean(ask?.note) && ask.send === en["community.askSend"] && ask.audience === en["community.postingPublicly"], `its note under the seal, sent as Ask, and public as before ("${ask?.send}", "${ask?.audience}")`);
       await page.screenshot({ path: path.join(SHOTS, "compose-ask.png") });
       must(await shut(page), "and it closes back to the questions");
 
-      // A parish group: two doors, the group's own words; the post goes to the group alone.
+      // A parish group: two kinds, the group's own words; the post goes to the group alone.
       await go(page, "/");
       await go(page, `/community/#group-${GROUP}`);
       const groupRow = await row(page);
-      must(groupRow === en["community.composePromptGroup"], `a parish group: the row asks "${groupRow ?? "no row"}"`);
+      must(groupRow === en["community.composePromptGroup"], `a parish group: its field asks "${groupRow ?? "no row"}", and nothing of the feed's waits in it`);
       await tap(page.locator('[data-compose-open="field"]'));
       await opened(page);
       const group = await measure(page);
       must(
-        group?.kind === "discussion" && group.title === en["community.composeTitleGroup"] && group.doors === "discussion* share" && group.audience === en["community.postingToGroup"],
-        `it opens with two doors and the group's words ("${group?.title}", ${group?.doors}, "${group?.audience}")`,
+        group?.says === en["community.composeTitleGroup"] && group.doors === "discussion* share" && group.audience === en["community.postingToGroup"],
+        `it opens with two kinds and the group's words ("${group?.says}", ${group?.doors}, "${group?.audience}")`,
       );
       await page.screenshot({ path: path.join(SHOTS, "compose-group.png") });
       must(await shut(page), "and closes back to the group's conversation");
@@ -8444,12 +8443,8 @@ await section(47, async () => {
       const chapter = await measure(page);
       const aboutJohn = en["community.aboutChapter"].replace("{chapter}", "John 3");
       must(
-        chapter?.kind === "discussion" && chapter.about === aboutJohn && chapter.title === en["community.composeTitle"],
+        chapter?.doors.startsWith("discussion*") && chapter.about === aboutJohn && chapter.says === en["community.composeTitle"] && chapter.draft === "",
         `Start a conversation under John 3 opens the page on a discussion about it ("${chapter?.about ?? "no page"}")`,
-      );
-      must(
-        Boolean(chapter?.picture) && (chapter.picture.endsWith("/covers/john.v1.jpg") || chapter.picture === "/sections/bible.jpg"),
-        `St John's cover at its head, or with no signal the plate the apps carry (${chapter?.picture || "none"})`,
       );
       await page.screenshot({ path: path.join(SHOTS, "compose-chapter.png") });
       const landed = await shut(page);

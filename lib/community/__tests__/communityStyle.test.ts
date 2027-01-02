@@ -1,9 +1,8 @@
 // How Community is drawn and how it moves (1.8, the owner's pick of r3-02):
-// the raised half slides between Pray together and Talk together, the picture
-// at the head of the page a post is written on fades in behind its name, and
-// with Purify's motion off both simply stand. Every light is white, and on
-// Parchment, where white cannot glow, the plain ink. The CSS sits beside the
-// feature's own (the fold), not at the foot of the file.
+// the raised half slides between Pray together and Talk together, and with
+// Purify's motion off it simply stands. What floats or is pressed stands on
+// the look's own colors. The CSS sits beside the feature's own (the fold),
+// not at the foot of the file.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -44,43 +43,21 @@ describe("the switch", () => {
 
 });
 
-// The head of the page a post is written on (components/community/ComposePage.tsx). Until 2.1 Pray together opened under it
-// too, and its section was laid over the picture's foot: that picture went by his Yes of 2026-12-26.
-describe("the picture at the head", () => {
-  it("fades in behind the name, and with motion off it is simply there", () => {
-    expect(css).toMatch(/@keyframes community-picture-in \{\s*from \{\s*opacity: 0;\s*transform: scale\(1\.04\);\s*\}\s*\}/);
-    expect(bodies(".community-head-img")).toMatch(/animation:\s*community-picture-in 900ms var\(--ease-house\) backwards;/);
-    expect(bodies(':where([data-motion="reduce"]) .community-head-img')).toMatch(/animation:\s*none;/);
-  });
-
-  it("melts into the page's own ground, on every palette", () => {
-    const shade = bodies(".community-head-shade");
-    expect(shade).toContain("var(--page) 96%");
-    // One rule for every look: in a light one it is laid deeper, by --light.
-    expect(css).not.toMatch(/\] \.community-head-shade/);
-    expect(shade).toContain("calc(55% + 27% * var(--light))");
-  });
-});
-
-describe("the lights", () => {
+describe("the colors", () => {
   it("are white, never gold or yellow", () => {
     expect(block).not.toMatch(/gold|#d4af37|#c9a25a|yellow/i);
   });
 
-  it("hold no shadow under the name on paper", () => {
-    expect(bodies(".community-on-picture .community-head-title")).toMatch(/text-shadow: 0 2px 18px rgb\(0 0 0 \/ calc\(0\.8 - 0\.8 \* var\(--light\)\)\);/);
-  });
-
   it("stands on the look's own card, fill and line, which every WebView can draw", () => {
-    for (const [sel, sheet] of [[".community-clergy-answer", css], [".community-tray", feed], [".reply-box", feed]]) {
-      const body = bodies(sel, sheet);
+    for (const sel of [".community-tray", ".reply-box"]) {
+      const body = bodies(sel, feed);
       expect(body, sel).toMatch(/var\(--(?:card|fill|line|accent|quiet|ink)\)/);
       expect(body, sel).not.toMatch(/background[^;]*color-mix\(/);
     }
   });
 
   it("each colour mix has a plain value before it, for a WebView without color-mix", () => {
-    for (const sel of [".verified-tick-disc", ".community-head-shade"]) {
+    for (const sel of [".verified-tick-disc"]) {
       const body = bodies(sel);
       const mix = body.indexOf("color-mix(");
       expect(mix, sel).toBeGreaterThan(-1);

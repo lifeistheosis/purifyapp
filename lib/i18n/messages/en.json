@@ -6475,6 +6475,8 @@
   "prayNew.addOneHint": "One that you asked for and everyone can see.",
   "prayNew.addNone": "You have no prayer request that everyone can see.",
   "prayNew.errAttach": "That prayer request can't go with this post.",
+  "writeNew.posted": "Posted",
+  "writeNew.changesKept": "Not saved yet. Your changes are kept.",
   "sectionFaq.all": "All questions",
   "sectionFaq.title.prayers": "About Prayers",
   "sectionFaq.title.saints": "About the Saints",

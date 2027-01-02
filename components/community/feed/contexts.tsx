@@ -42,5 +42,15 @@ export function ForStaff({ children }: { children: (who: Standing) => ReactNode 
   return children(useContext(StandingContext));
 }
 
-/** Says one plain line at the foot of the screen, in the app's own toast: a save that failed, a thing done. */
-export const SayContext = createContext<(line: string) => void>(() => {});
+/** Says one plain line at the foot of the screen, in the app's own toast: a save that failed, a thing done. `go` is the way to what it speaks of. */
+export type Say = (line: string, go?: { label: string; href: string }) => void;
+export const SayContext = createContext<Say>(() => {});
+
+/**
+ * What a like and the candle do for a reader who is signed out (2.1, note 45):
+ * say that it takes an account, with the way there. They did nothing and said
+ * nothing (the check of Android 130, find 4). Given the post it was pressed
+ * on, for the way back. Null while somebody is signed in, and until it is
+ * known who reads.
+ */
+export const SignInAskContext = createContext<((postId?: string) => void) | null>(null);

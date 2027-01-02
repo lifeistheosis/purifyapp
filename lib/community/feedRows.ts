@@ -1,5 +1,6 @@
 // The rows of a list of posts: what is Purify's own over them, which posts are seen, and where each stands among them.
 
+import type { FeedFilter } from "./halves";
 import type { CommunityPost } from "./types";
 
 /**
@@ -14,6 +15,12 @@ export function purifyCard(post: { pinned_at?: string | null; category?: string 
 export function purifyOwn(posts: readonly CommunityPost[]): CommunityPost[] {
   const pinned = posts.filter((p) => Boolean(p.pinned_at) && !p.removed_by_author);
   return [...pinned.filter((p) => p.category === "feast"), ...pinned.filter((p) => p.category !== "feast")];
+}
+
+/** Whether what is shown under this filter has the post in it. A question stands under Discussion too: it is one. */
+export function shownUnder(filter: FeedFilter, post: Pick<CommunityPost, "kind" | "category">): boolean {
+  if (filter === "following") return false;
+  return filter === "questions" ? post.category === "question" : filter === "all" || post.kind === filter;
 }
 
 export type FeedRow = {

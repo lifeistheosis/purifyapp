@@ -9,9 +9,11 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { campaignHref } from "@/lib/campaigns/href";
-import { KIND_LABEL } from "@/lib/campaigns/model";
+import { KIND_LABEL, type PublicCampaign } from "@/lib/campaigns/model";
 import { iconOfNeed, needRow } from "@/lib/campaigns/need";
 import { standingLabel } from "@/lib/campaigns/words";
+import { postInput } from "@/lib/community/newPost";
+import type { FlorilegiumItem } from "@/lib/florilegium/florilegium";
 import { cappedApi } from "@/lib/supabase/__tests__/cappedApi";
 
 import { aPost, attr, card, en, tags, words } from "./drawn";
@@ -160,9 +162,14 @@ describe("the screens", () => {
   const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
   it("offer the writer's own campaigns under the words, in the feed only, where campaigns are open to them", () => {
-    const compose = read("components/community/ComposePage.tsx");
-    expect(compose).toContain("{campaignsOpen && !inGroup ? <PostCampaignPick picked={attached} onPick={setAttached} /> : null}");
-    expect(compose.match(/campaignId: attached\?\.id \?\? null/g)).toHaveLength(2);
+    const write = read("components/community/write/NewPost.tsx");
+    expect(write).toContain("{campaignsOpen && !inGroup ? <PostCampaignPick key={draft.id} picked={draft.attached ?? null} onPick={(attached) => change({ attached })} /> : null}");
+    // It goes with the reader's own words and with a line they share.
+    const draft = { id: "a", group: null, kind: "discussion" as const, title: "", body: "A few words.", chapter: null, line: null, attached: { id: HERS } as PublicCampaign, at: 0 };
+    const line: FlorilegiumItem = { id: "l", addedAt: 0, kind: "scripture", text: "Jesus wept.", reference: "John 11:35", book: "john", chapter: 11, verse: 35 };
+    expect(postInput(draft, null)).toMatchObject({ kind: "discussion", campaignId: HERS });
+    expect(postInput({ ...draft, kind: "share" }, line)).toMatchObject({ kind: "scripture", campaignId: HERS });
+    expect(postInput({ ...draft, attached: null }, null)).toMatchObject({ campaignId: null });
     const pick = read("components/community/PostCampaignPick.tsx");
     expect(pick).toContain('return c.status !== "held" && !c.circle && c.days !== null;');
     // Under its row, in the page: a sheet opened from the composer stood behind it (walked 2026-11-29).

@@ -18,6 +18,7 @@ import { resetScrollResetForTests } from "@/lib/ui/scrollReset";
 
 import { forgetAsked } from "../feedAsk";
 import { forgetFeed } from "../feedMemory";
+import { forgetLeft } from "../leftWords";
 import { forgetMarks } from "../marks";
 import type { ReactionState } from "../reactions";
 import { RESPONSE_KINDS, type ResponseKind } from "../responses";
@@ -132,7 +133,7 @@ export function freshServer(): void {
   waits.clear();
 }
 // Nothing of one test's reader, or of where their page stood, is kept for the next.
-atTheEnd.push(forgetFeed, forgetAsked, forgetMarks, resetRouteMotionForTests, resetInPageMoveForTests, resetReturnPlaceForTests, resetScrollResetForTests);
+atTheEnd.push(forgetFeed, forgetAsked, forgetMarks, forgetLeft, resetRouteMotionForTests, resetInPageMoveForTests, resetReturnPlaceForTests, resetScrollResetForTests);
 
 /** Community, open at this address. `before` is done while the page is still empty. */
 export async function community(address = "/community/", before: () => void | Promise<void> = () => {}): Promise<El> {

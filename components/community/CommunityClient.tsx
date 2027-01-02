@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { CommunityBell } from "@/components/community/CommunityBell";
 import { CommunityHead } from "@/components/community/CommunityHead";
 import { MyProfileCard, PlusProfileNudge, useSideColumn } from "@/components/community/CommunitySide";
-import { PostOpenerContext, ProfileOpenerContext, SayContext, StandingContext, type PostOpener, type Standing } from "@/components/community/feed/contexts";
+import { PostOpenerContext, ProfileOpenerContext, SayContext, StandingContext, type PostOpener, type Say, type Standing } from "@/components/community/feed/contexts";
 import { DoingsProvider } from "@/components/community/feed/doings";
 import { PostCard } from "@/components/community/feed/PostCard";
 import { FIRST_SCREEN_POSTS } from "@/components/community/feed/PostList";
@@ -13,6 +13,7 @@ import { PostPlace } from "@/components/community/feed/PostPage";
 import { asRow, TalkTogether } from "@/components/community/feed/TalkTogether";
 import { useAddressAsks } from "@/components/community/feed/useAddressAsks";
 import { useFeed } from "@/components/community/feed/useFeed";
+import { useFresh } from "@/components/community/feed/useFresh";
 import { useMe } from "@/components/community/feed/useMe";
 import { useProfiles } from "@/components/community/feed/useProfiles";
 import { PrayBoard } from "@/components/community/pray/PrayBoard";
@@ -28,8 +29,10 @@ import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault"
 import { cn } from "@/lib/cn";
 import { feastShownTo } from "@/lib/community/feastText";
 import { noteFeedDown } from "@/lib/community/feedMemory";
+import { shownUnder } from "@/lib/community/feedRows";
 import { ASK_HASH, halfFromHash, halfShown, hashForHalf, prayDoor, type CommunityHalf, type FeedFilter } from "@/lib/community/halves";
 import type { CommunityNotification } from "@/lib/community/inbox";
+import { postWriter } from "@/lib/community/newPost";
 import { notificationTarget } from "@/lib/community/notificationTarget";
 import { patched } from "@/lib/community/patches";
 import { sortPinnedFirst } from "@/lib/community/pinning";
@@ -130,8 +133,8 @@ function CommunityScreen({
 }) {
   const { t } = useTranslate();
   const { me, known, profile, setAvatar } = useMe();
-  const { entry, offer, undo } = useUndo();
-  const say = useCallback((label: string) => offer({ label, restore: () => {}, only: true }), [offer]);
+  const { entry, offer, undo, dismiss } = useUndo();
+  const say = useCallback<Say>((label, go) => offer({ label, restore: () => {}, ...(go ? { go } : { only: true }) }), [offer]);
 
   // ── The door to Pray together ────────────────────────────────────────────
   // Where Pray together is not open for this reader there is nothing behind its door: the switch is not drawn, an address
@@ -150,7 +153,7 @@ function CommunityScreen({
   // ── What is shown, and the post that is open over it ─────────────────────
   const [filter, setFilter] = useState<FeedFilter>(() => (bySwitch && hashFor("/community") === ASK_HASH ? "questions" : "all"));
   const [open, setOpen] = useState<string | null>(null);
-  const { giftSent, about } = useAddressAsks(() => setFilter("questions"));
+  const { giftSent, about, aboutHeard } = useAddressAsks(() => setFilter("questions"));
   // Ask a Priest only while there is a priest to ask (2.1, the fifty, 32): undefined while asked.
   const clergy = useClergyActive();
   const stands = useAskStands(clergy);
@@ -248,7 +251,18 @@ function CommunityScreen({
   // ── What is done to a post ───────────────────────────────────────────────
   const [editing, setEditing] = useState<{ post: CommunityPost; open: boolean; n: number } | null>(null);
   const stopEditing = useCallback(() => setEditing((e) => (e ? { ...e, open: false } : e)), []);
-  const { patch, markDeleted, reload } = feed;
+  const { patch, markDeleted, posted, reload } = feed;
+  // One they have just sent stands in the feed as the page it was written on goes down, and the feed shows what it stands in.
+  const writer = useMemo(() => me && postWriter(me, profile, moderator), [me, profile, moderator]);
+  const { fresh, arrive } = useFresh();
+  const onPosted = useCallback(
+    (post: CommunityPost) => {
+      posted(post);
+      setFilter((f) => (shownUnder(f, post) ? f : "all"));
+      arrive(post.id);
+    },
+    [posted, arrive],
+  );
   const onCounted = useCallback(
     (postId: string, n: number) => {
       const post = fed.get(postId);
@@ -276,6 +290,7 @@ function CommunityScreen({
           <PostOpenerContext.Provider value={openCard}>
             <DoingsProvider
               signedIn={me !== null}
+              signedOut={known && me === null}
               onPatch={patch}
               onDeleted={onDeleted}
               onTagged={feed.onTagged}
@@ -315,6 +330,7 @@ function CommunityScreen({
                         me={me}
                         known={known}
                         profile={profile}
+                        writer={writer}
                         onAvatar={setAvatar}
                         onProfile={viewOwn}
                         groupId={groupId}
@@ -327,6 +343,9 @@ function CommunityScreen({
                         stands={stands}
                         clergyActive={clergy?.active ?? null}
                         about={about}
+                        onAboutHeard={aboutHeard}
+                        onPosted={onPosted}
+                        fresh={fresh}
                         giftSent={giftSent}
                       />
                     )}
@@ -372,8 +391,18 @@ function CommunityScreen({
                 onBlocked={reload}
               />
               <ProfileHoverCard target={profiles.hovered} onOpen={openProfile} onKeep={profiles.keep} onLeave={profiles.leave} />
-              {editing ? <EditPost key={editing.n} post={editing.post} open={editing.open} onSaved={(postId, saved) => patch(postId, { saved })} onClose={stopEditing} /> : null}
-              <UndoBar entry={entry} onUndo={undo} />
+              {editing && me ? (
+                <EditPost
+                  key={editing.n}
+                  uid={me.id}
+                  post={editing.post}
+                  open={editing.open}
+                  onSaved={(postId, saved) => patch(postId, { saved })}
+                  onClose={stopEditing}
+                  onLeft={() => say(t("writeNew.changesKept"))}
+                />
+              ) : null}
+              <UndoBar entry={entry} onUndo={undo} onGo={dismiss} />
             </DoingsProvider>
           </PostOpenerContext.Provider>
         </StandingContext.Provider>

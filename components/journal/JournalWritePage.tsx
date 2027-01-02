@@ -37,7 +37,7 @@
 //                written scrolls clear of it.
 //
 // A page for writing only: it holds the screen as Community's page for making
-// a post does (components/community/ComposePage.tsx, lib/ui/overlay.ts), so
+// a post does (components/community/write/WriteLayer.tsx, lib/ui/overlay.ts), so
 // the tab bar and the floating pills step aside while it is open, with the
 // keyboard up or down, and come back as the reader leaves.
 //

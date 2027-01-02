@@ -26,7 +26,7 @@ let owners = 0;
 // sheet opened over another, the legal sheet over a purchase sheet; build 90
 // note 1). Every listener hears the button, so each asks whether it is on top
 // before it acts, and one press closes one thing. A parent that already steps
-// aside while its child is open (ComposePage, VerseFocus) is simply not here.
+// aside while its child is open (the writing page of Community, VerseFocus) is simply not here.
 const stack: symbol[] = [];
 
 /** Whether `me` is the overlay a press of Back belongs to. */

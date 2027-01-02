@@ -58,7 +58,7 @@ export function living(now, o = {}) {
   const KINDS = ["amen", "praying", "glory"], FIELD = { amen: "amen_count", praying: "praying_count", glory: "glory_count" };
   const out = {
     "/api/community/posts": (u, q) => {
-      if (q.method() === "POST") return write(u, q, (b) => { const p = { ...none, ...who("Catherine"), id: fresh.shift(), kind: b.kind ?? "discussion", title: b.title || null, body: b.body || null, category: b.category ?? null, chapter_ref: b.chapterRef ?? null, created_at: stamp(), edited_at: null }; posts.splice(posts.findIndex((x) => !x.pinned_at), 0, p); own.add(p.id); threads.set(p.id, []); return { ok: true, id: p.id }; });
+      if (q.method() === "POST") return write(u, q, (b) => { const p = { ...none, ...who("Catherine"), id: fresh.shift(), kind: b.kind ?? "discussion", title: b.title || null, body: b.body || null, category: b.category ?? null, chapter_ref: b.chapterRef ?? null, created_at: stamp(), edited_at: null, ...(b.kind && b.kind !== "discussion" ? o.library?.(b) : null) }; posts.splice(posts.findIndex((x) => !x.pinned_at), 0, p); own.add(p.id); threads.set(p.id, []); return { ok: true, id: p.id }; });
       const one = u.searchParams.get("post"), kind = u.searchParams.get("category");
       return { posts: posts.filter((p) => (one ? p.id === one : !kind || p.category === kind)), nextCursor: null, hasMore: false };
     },

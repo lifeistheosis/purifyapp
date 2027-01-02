@@ -86,7 +86,6 @@ const DRAWN = [
   // Who is asked for on Pray together (2.1, N46): each row's icon, on the board, a profile and a post. Here stood the prayer
   // wall, of whose pictures he said it (build 85, note 52).
   "components/community/pray/PersonRow.tsx",
-  "components/community/ComposePage.tsx",
   "components/community/profile/ProfileCard.tsx",
   // N41: a member's own banner picture, over the cloth.
   "components/community/profile/ProfileHead.tsx",
@@ -322,11 +321,6 @@ describe("nothing moves when a picture comes", () => {
     // saint at 72 by 96 on a computer (2.1, docs/plans/v2.1/calendar-revamp/).
     expect(code("components/calendar/PhoneCalendar.tsx")).toContain('"relative h-14 w-[42px] shrink-0 overflow-hidden rounded-md bg-fill ring-1 ring-inset ring-line",');
     expect(code("components/calendar/PhoneCalendar.tsx")).toContain('first && "lg:h-24 lg:w-[72px]",');
-  });
-
-  it("keeps the entrance of a post's head on its frame, apart from the picture's arrival", () => {
-    // Community's own head had the same until 2.1, when its picture went (his Yes of 2026-12-26).
-    expect(code("components/community/ComposePage.tsx")).toMatch(/<span key=\{head\.picture\} className="community-head-img absolute inset-0">\s*<Picture src=\{head\.picture\}/);
   });
 
   it("lets a card's dimming and its picture's fade share one transition", () => {

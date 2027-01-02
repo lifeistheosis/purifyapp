@@ -17,19 +17,20 @@ import "./write.css";
 export const WRITE_OUT_MS = 300;
 
 /**
- * The page a reader writes on, over Community (2.1): one bar with the way out,
- * what is being written and the one button that sends it, and under it nothing
- * but the words, on the page's own ground.
+ * The page a reader writes on, over Community (2.1): one bar with the way out
+ * and the one button that sends it, and under it nothing but the words, on the
+ * page's own ground.
  *
  * It comes up from the foot whole, as a sheet does, and goes down the same
  * way. It is as tall as what the keyboard leaves of the screen (lib/ui/
  * viewport.ts), so as the keyboard comes nothing on it moves. The page behind
  * is held still, and the bars at the foot step aside (lib/ui/overlay.ts).
  * Escape and Android's Back close it; Tab goes round it and never out to what
- * is behind.
+ * is behind; and the button it was opened from has the focus again when it goes.
  */
 export function WriteLayer({
   open,
+  label,
   title,
   send,
   canSend,
@@ -41,8 +42,10 @@ export function WriteLayer({
   children,
 }: {
   open: boolean;
-  /** What is being written, in the bar. */
-  title: string;
+  /** What is being written, to a screen reader. */
+  label: string;
+  /** The same in the bar, where the page does not say it itself. */
+  title?: string;
   /** What the one button says. */
   send: string;
   canSend: boolean;
@@ -50,14 +53,16 @@ export function WriteLayer({
   onClose: () => void;
   /** A question stands over the page, and answers Escape and Back itself. */
   asking?: boolean;
-  /** What takes the focus as it opens, inside the tap, where a phone raises its keyboard for it. */
-  first: RefObject<HTMLElement | null>;
+  /** What takes the focus as it opens, inside the tap, where a phone raises its keyboard for it. Null where something is chosen first: the way out has it. */
+  first: RefObject<HTMLElement | null> | null;
   /** Why it was not sent: under the bar, over the words. */
   error?: string | null;
   children: ReactNode;
 }) {
   const { t } = useTranslate();
   const root = useRef<HTMLDivElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
+  const from = useRef<Element | null>(null);
   const frame = useVisibleFrame();
 
   // Drawn from the opening until it has gone back down off the screen. Adjusted while rendering, so the first frame of
@@ -73,9 +78,6 @@ export function WriteLayer({
   }
   useEffect(() => {
     if (!leaving) return;
-    // The keyboard goes down with the page, not after it.
-    const focused = document.activeElement;
-    if (focused instanceof HTMLElement && root.current?.contains(focused)) focused.blur();
     const timer = window.setTimeout(() => {
       setDrawn(false);
       setLeaving(false);
@@ -93,12 +95,31 @@ export function WriteLayer({
     };
   }, [open]);
 
+  // As it opens, and not as what is written changes under it: which one is first is the opening's.
+  const opens = useRef(first);
+  useLayoutEffect(() => {
+    opens.current = first;
+  });
   useLayoutEffect(() => {
     if (!open) return;
-    const el = first.current;
+    from.current = document.activeElement;
+    const el = opens.current?.current ?? close.current;
     el?.focus({ preventScroll: true });
     if (el instanceof HTMLTextAreaElement) el.setSelectionRange(el.value.length, el.value.length);
-  }, [open, first]);
+  }, [open]);
+  // And as it closes, the button it was opened from has the focus again, so the keyboard goes down with the page. Where
+  // no button had it (an iPhone gives a tapped one none), the words only let go of it. In a plain effect: React puts the
+  // focus back where it was at the end of the commit that a layout effect is put away in.
+  useEffect(() => {
+    if (!open) return;
+    const page = root.current;
+    return () => {
+      const writing = document.activeElement;
+      const back = from.current;
+      if (back instanceof HTMLElement && back.isConnected) back.focus({ preventScroll: true });
+      if (writing instanceof HTMLElement && writing === document.activeElement && page?.contains(writing)) writing.blur();
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -122,13 +143,13 @@ export function WriteLayer({
 
   if (!drawn || typeof document === "undefined") return null;
   return createPortal(
-    <div ref={root} role="dialog" aria-modal="true" aria-label={title} data-write-page="" data-leaving={leaving ? "" : undefined} className="write-page">
+    <div ref={root} role="dialog" aria-modal="true" aria-label={label} data-write-page="" data-leaving={leaving ? "" : undefined} className="write-page">
       <div className="write-frame" style={frame ? { top: frame.top, height: frame.height } : undefined}>
         <div className="write-bar">
-          <button type="button" onClick={onClose} aria-label={t("common.close")} className="ui-icon tap-press">
+          <button ref={close} type="button" data-compose-close="" onClick={onClose} aria-label={t("common.close")} className="ui-icon tap-press">
             <Close size={20} />
           </button>
-          <p className="min-w-0 flex-1 truncate text-center font-sans text-body font-semibold text-ink">{title}</p>
+          <p className="min-w-0 flex-1 text-balance text-center font-sans text-body font-semibold leading-tight text-ink">{title}</p>
           <button type="button" data-compose-send="" disabled={!canSend} onClick={onSend} className="ui-quiet ui-small ui-on hit-44 tap-press">
             {send}
           </button>
