@@ -211,6 +211,7 @@ export function NotificationsButton({ desktop = false }: { desktop?: boolean } =
         aria-haspopup="dialog"
         aria-expanded={open}
         data-tour="bell"
+        data-bar-button=""
         className={
           "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-pill transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2 text-ink"
         }

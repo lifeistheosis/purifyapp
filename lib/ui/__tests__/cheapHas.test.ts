@@ -33,6 +33,21 @@ describe("a rule on what a group holds names its own class", () => {
     expect(classes).toEqual([]);
   });
 
+  it("knows the six that had every button of a page worked out again when anything entered it (January 2, 2027)", () => {
+    const why = (selector: string) => dearSelectors(`${selector} { color: red; }`).map((d) => d.why);
+    for (const dear of [
+      "html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] > button",
+      "html:has(.you-hero):not([data-bar-solid]) [data-tab-topbar] h1",
+      'html[data-reading-mode="parchment"]:has(.tf) [data-mobile-topbar][data-overlay]:not([data-solid]) :is(a, button)',
+      "main:has(.rope-page) ~ [data-app-chrome] footer",
+      ".group:has(:focus-visible) .row>button",
+    ])
+      expect(why(dear), dear).toEqual(["tag"]);
+    // The same in a class of Tailwind's: `[.group:has(…)_&>button]:…`.
+    const classes = ["app", "components", "lib"].flatMap(files).filter((f) => /\[[^\]\s"'`]*:has\([^\s"'`]*\)[_>+~&]*[a-z][a-z0-9]*\]:/.test(readFileSync(join(ROOT, f), "utf8")));
+    expect(classes).toEqual([]);
+  });
+
   it("knows the ones that made the bell's sheet lag under the finger (December 28, 2026)", () => {
     const why = (selector: string) => dearSelectors(`${selector} { color: red; }`).map((d) => d.why);
     expect(why('.rule-head:has(> .rule-head-picture[style*="view-transition-name"]) > .rule-head-words')).toEqual(["style"]);
@@ -43,7 +58,9 @@ describe("a rule on what a group holds names its own class", () => {
     for (const cheap of [
       ".rule-head:has(> .rule-head-picture[data-carrying]) > .rule-head-words",
       "html.is-native .fs-from > div:not(:has(.ob-says)) > .ob-wf-on",
-      "html:has(.you-hero) [data-tab-actions] > button",
+      "html:has(.you-hero) [data-tab-actions] > [data-bar-button]",
+      "html:has(.x) body::before",
+      "[data-tab-actions] > button",
       "html[data-look]:has([data-no-room]) body::after",
       ".a:has(.b) :is(.c, [data-d])",
       '.a[style*="x"] > .b',

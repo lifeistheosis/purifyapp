@@ -104,11 +104,30 @@ describe("what it names in a cloud machine", () => {
     write(path.join(f, "visuals", "v6", "cut.mp4"), "x".repeat(3 * 1048576));
     write(path.join(f, "node_modules", "dep", "index.js"));
     write(path.join(f, "old.txt"), "x", DAYS + 2);
-    expect(looseState(f, Date.now() - DAYS * DAY)).toEqual({ files: 2, bytes: 9 + 3 * 1048576 });
+    expect(looseState(f, Date.now() - DAYS * DAY)).toEqual({ files: 2, bytes: 9 + 3 * 1048576, whole: true });
     write(path.join(home, "handoff.md"), "the log\n");
     const r = check({ home, env: CLOUD });
     expect(r.lines).toEqual([`- ${path.join(home, "handoff.md")}: changed in ${DAYS} days, in no repository`, `- ${f}: 2 files changed in ${DAYS} days (3 MB), in no repository`]);
     fs.rmSync(f, { recursive: true }); fs.rmSync(path.join(home, "handoff.md"));
+  });
+
+  it("says so when a folder is too big to be read whole, and never gives a part as if it were all", () => {
+    const f = path.join(home, "pictures");
+    for (let n = 0; n < 12; n++) write(path.join(f, `run-${n}`, "look.png"));
+    const r = check({ home, env: CLOUD, most: 15 });
+    expect(looseState(f, 0, 15)).toMatchObject({ whole: false });
+    expect(r.block).toBe(true);
+    expect(r.lines[0]).toMatch(/^- .*pictures: at least \d+ files? changed .* too big to be read whole \(15 entries were\)/);
+    // (nothing new among what was read is no word that nothing is new)
+    expect(check({ home, env: CLOUD, most: 5 }).lines[0]).toMatch(/pictures: nothing new found so far.*too big to be read whole/);
+    expect(check({ home, env: CLOUD }).lines[0]).toMatch(/pictures: 12 files changed/);
+    fs.rmSync(f, { recursive: true });
+  });
+  it("reads a folder to its very bottom", () => {
+    const f = path.join(home, "deep");
+    write(path.join(f, ...Array.from({ length: 14 }, (_, n) => `d${n}`), "kept.md"));
+    expect(looseState(f, 0)).toMatchObject({ files: 1, whole: true });
+    fs.rmSync(f, { recursive: true });
   });
 
   it("passes over a repository in the middle of a native build: its set-aside trees are never counted", () => {
