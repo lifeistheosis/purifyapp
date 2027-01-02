@@ -94,7 +94,7 @@ export function ComePage() {
   return (
     <article className="come" data-at={yes ? "door" : undefined} data-walk={walk || undefined} data-come={read?.kind ?? "reading"}>
       <ComeHead />
-      <header className="come-words">
+      <header data-carry-over="" className="come-words">
         <p id="come-first" className="come-from">
           {closed ? t("invite.sheet") : invitation?.name ? t("come.from", { name: invitation.name }) : t("come.you")}
         </p>

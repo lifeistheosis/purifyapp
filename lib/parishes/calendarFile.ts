@@ -55,7 +55,7 @@ export function calendarFile(i: Invitation, { title, note, made }: { title: stri
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     "BEGIN:VEVENT",
-    `UID:${i.day.replace(/-/g, "")}-${i.hour.replace(":", "")}-invitation@purifyapp.net`,
+    `UID:${i.day.replace(/-/g, "")}-${i.hour.replace(":", "")}.invitation.purifyapp.net`,
     `DTSTAMP:${made.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "")}`,
     `DTSTART:${from}`,
     `DTEND:${to}`,

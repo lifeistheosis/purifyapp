@@ -13,7 +13,7 @@ const SCENES = [
  */
 export function ComeHead() {
   return (
-    <div aria-hidden className="come-head under-topbar pointer-events-none" data-carry-into={carryKey("parish")}>
+    <div aria-hidden className="come-head under-topbar pointer-events-none" data-carry-into={carryKey("parish")} data-mock-allow="mirror" data-mock-why="a picture, which stands as it was drawn in every language">
       {SCENES.map(({ id, src }) => (
         <div key={id} className="come-scene" data-scene={id}>
           <Print src={`${src}.webp`} avif={`${src}.avif`} />

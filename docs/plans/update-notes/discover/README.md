@@ -99,3 +99,48 @@ On a phone six times slower than a desk, from the finger's lift, the middle of t
 | Wanted: opens, closes and shows results smoothly | Done: measured on an older phone's speed too |
 | Open: which other bugs Ven sees | Not asked. Each one found is in the first table |
 | Test search on both phones before redesigning it | The Android app's own export, with a keyboard on the screen, and the iPhone's engine on a computer. No real phone has had it before the build |
+
+## Come with me on Sunday (N28)
+
+![The picture of Android 123, then the page of the one who invites, the friend's page, and after the friend's yes](come.webp)
+
+**What it is.** Two pages in place of a picture. The reader fills in the day, the hour and the church, and sends a link. The friend opens a page: who asks, when, where, and one answer, "I'll come". Under it is what happens there and what to know before, and Purify. **In a test build alone**, until his priest has read its words (`come-words.md`).
+
+| Choice | Why |
+|---|---|
+| The first screen is the question and one answer | Whoever opens it may never have been in an Orthodox church, and wonders one thing: shall I go |
+| The church of Find a parish stands far off on its hill. At the yes it comes near, until its door stands open | The answer is a moment of its own. Both are his own drawings, and the lit door is the same point in both, so one walks into the other |
+| What happens there is three windows with the hour beside each, in the order the friend meets them | It is not a service explained, it is a morning told. Most words are the guide's own, which his priest reads once |
+| After the yes: tell the friend, and add it to the calendar | That is what keeps a promise. Nothing is sent by itself |
+| The page of the one who invites is the friend's page with blanks | They see what they send. The days are the two Sundays ahead, by date: "next Sunday" is two days to two people |
+| No hour is chosen for them the first time | A wrong hour brings a friend late |
+| The church, the place and the name stay on the phone | The next invitation is one tap |
+| Sent, the reader is asked to put the friend's name among the names they pray for | An invitation is more than a link |
+| On the website alone, Purify itself at the foot, with the friend's own store | It is how a friend meets Purify, after their question is answered and never before |
+
+**Nothing of it is kept by us.** All of it stands in the link after the #, which a browser sends to nobody. A walk of the built app reads every request and finds no word of it. The day after, the page is closed and shows none of what was written. A link that lost a part says so, by two letters that seal it.
+
+**In the code.** `lib/parishes/come.ts` (the invitation, its link, and the two memories), `calendarFile.ts`, `comeSwitch.ts` (the one switch); `components/parishes/come/` (`ComePage.tsx` the friend's, `InviteMaker.tsx` the reader's, `come.css`); `/come` and `/parishes/invite`.
+
+**Proved.** On the built app: section 94 of its walk, both phones and the day after, 20 checks. 22 looks with pixels, every word of both pages over its rule. Arabic, the largest letters, 360 wide, a phone on its side, strong contrast. The website at a phone's and a computer's width. The walk to the door loses no frame on a processor six times slower, and with motion off it stands at the door at once. The card's picture grows into the page's head and back, the title and the bar over it. The iPhone's engine, in Dark and in Light. Where it is no test build, both addresses answer 404 and the card opens the picture sheet of today.
+
+**Not proved.** The calendar and the share sheet on a real iPhone.
+
+### The day it opens for everyone
+
+1. His priest's yes to `come-words.md`, and Ven's to the page.
+2. `come.*` into the 21 languages, and `lib/i18n/waiting/come` away.
+3. `COME_OPEN` in `lib/parishes/comeSwitch.ts`; `come.testLink` and `SENT_TO` away.
+4. The picture sheet (`InvitePicture`, `lib/parishes/invite.ts`) to the Vault.
+5. `scripts/reader-errors-walk.mjs`, which taps the old button, and the entry of section 85.
+6. The website first: a link sent from an app opens there.
+
+### His note, line by line
+
+| Line | |
+|---|---|
+| "all it doesn't is makes a image. I don't like that" | Done: two pages, no image |
+| "could be actualized way better than just a photo" | Done |
+| "actualized in a way that can benefit purify more" | Done: the friend meets Purify, and each invitation is one tap for the next |
+| His Yes of January 1: a first name at most, nothing kept by us, closed the day after | Kept |
+| Its words wait for his priest | Written out in one list, `come-words.md`. A test build alone shows them |

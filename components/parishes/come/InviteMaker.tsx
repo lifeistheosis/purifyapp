@@ -14,6 +14,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { TEST_BUILD } from "@/lib/build/testBuild";
 import { useToday } from "@/lib/calendar/useToday";
+import { withCapital } from "@/lib/i18n/capital";
 import { dateLocale } from "@/lib/i18n/deviceDates";
 import { clockLine, clockParts } from "@/lib/notifications/clock";
 import { HOURS, LONGEST, NOTHING, invitationOf, keep, messageOf, packed, readKept, sundaysAhead, titleKey, typed, type Invitation, type Kept } from "@/lib/parishes/come";
@@ -99,11 +100,11 @@ function Maker({ kept }: { kept: Kept }) {
   return (
     <article className="come" data-maker="" data-at={sent ? "door" : undefined} data-walk={walk || undefined}>
       <ComeHead />
-      <header className="come-words">
+      <header data-carry-over="" className="come-words">
         <h1 id="come-title" ref={title} tabIndex={-1} className="come-title outline-none">
           {t(sent ? "come.sent" : titleKey(day ?? "2027-01-10"))}
         </h1>
-        <p className="ui-line mx-auto mt-1 max-w-[34ch]">{t(sent ? (sent.copied ? "come.copied" : "come.sentNames") : "invite.body")}</p>
+        <p className="ui-line mx-auto mt-1 max-w-[34ch] text-balance">{t(sent ? (sent.copied ? "come.copied" : "come.sentNames") : "invite.body")}</p>
       </header>
       {sent ? (
         <Finish invitation={sent.invitation} onAgain={again} />
@@ -175,7 +176,7 @@ function DayWords({ day, locale }: { day: string | null; locale: string }) {
   const weekday = new Intl.DateTimeFormat(lang, { weekday: "long" }).format(dateOf(day));
   return (
     <>
-      <small>{weekday.charAt(0).toLocaleUpperCase(lang) + weekday.slice(1)}</small>
+      <small>{withCapital(weekday, lang)}</small>
       <span>{new Intl.DateTimeFormat(lang, { month: "short", day: "numeric" }).format(dateOf(day))}</span>
     </>
   );

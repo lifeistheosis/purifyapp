@@ -128,6 +128,11 @@ html[data-reading-mode="parchment"] .come-head {
  mask-image: var(--melt);
 }
 
+/* While the card's picture grows into the head, the bar stands over it, as the words do (data-carry-over, lib/ui/routeMotion.ts). */
+[data-mobile-topbar]:has(+ .come > .come-head[data-carrying]) {
+ view-transition-name: carried-over-2;
+}
+
 /* Two states of one place, laid on each other: as high as the higher, so nothing under them moves when they change. */
 .come-swap {
  display: grid;
@@ -371,15 +376,22 @@ html[data-reading-mode="parchment"] .come-head {
  font-weight: 400;
  line-height: 1.2;
 }
-/* The phone's own calendar and clock lie unseen over the part that opens them. */
+/* With large letters the last part takes a line of its own, and none is pushed off the screen. */
+.come-blank > .ui-choice {
+ flex-wrap: wrap;
+}
+.come-blank > .ui-choice > * {
+ min-width: max-content;
+}
+/* The phone's own calendar and clock lie unseen over the part that opens them, its clear edge with it. */
 .come-pick {
  position: relative;
 }
 .come-pick > input {
  position: absolute;
- inset: 0;
- width: 100%;
- height: 100%;
+ inset: -3px;
+ width: calc(100% + 6px);
+ height: calc(100% + 6px);
  border: 0;
  padding: 0;
  opacity: 0;

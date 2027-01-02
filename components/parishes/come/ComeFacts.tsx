@@ -2,6 +2,7 @@
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ArrowUpRight } from "@/components/ui/icons/ArrowUpRight";
+import { withCapital } from "@/lib/i18n/capital";
 import { dateLocale } from "@/lib/i18n/deviceDates";
 import { clockLine } from "@/lib/notifications/clock";
 import { mapLink, type Invitation } from "@/lib/parishes/come";
@@ -16,15 +17,14 @@ export function ComeFacts({ invitation }: { invitation: Invitation }) {
   const lang = dateLocale(locale);
   const day = dateOf(invitation.day);
   const weekday = new Intl.DateTimeFormat(lang, { weekday: "long" }).format(day);
-  const capital = (word: string) => word.charAt(0).toLocaleUpperCase(lang) + word.slice(1);
-  const when = [capital(weekday), clockLine(invitation.hour, locale)].join(" · ");
+  const when = [withCapital(weekday, lang), clockLine(invitation.hour, locale)].join(" · ");
   const month = new Intl.DateTimeFormat(lang, { month: "short" }).format(day);
   const number = new Intl.DateTimeFormat(lang, { day: "numeric" }).format(day);
   return (
     <section data-come-facts="" className="ui-group mt-5">
       <div className="come-facts">
         <p className="come-date">
-          <small>{capital(month)}</small>
+          <small>{withCapital(month, lang)}</small>
           <b>{number}</b>
         </p>
         <div className="come-place">
