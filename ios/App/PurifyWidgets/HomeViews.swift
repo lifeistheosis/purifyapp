@@ -314,6 +314,7 @@ extension Phone {
     /// This phone. A face asks for the same word many times as it looks for its size, so an answer is kept.
     static var this: Phone {
         var known: [String: Measured] = [:]
+        var shapes: [String: CGFloat] = [:]
         return Phone(
             measure: { text, size, strong in
                 let key = "\(size) \(strong) \(text)"
@@ -322,7 +323,13 @@ extension Phone {
                 known[key] = found
                 return found
             },
-            has: { AppPicture.address($0).map { FileManager.default.fileExists(atPath: $0.path) } ?? false }
+            has: { AppPicture.address($0).map { FileManager.default.fileExists(atPath: $0.path) } ?? false },
+            shape: { path in
+                if let found = shapes[path] { return found }
+                guard let size = AppPicture.size(path) else { return nil }
+                shapes[path] = size.width / size.height
+                return size.width / size.height
+            }
         )
     }
 }
@@ -361,6 +368,18 @@ enum AppPicture {
     static func address(_ path: String) -> URL? {
         guard path.hasPrefix("public/"), !path.contains("..") else { return nil }
         return Bundle.main.bundleURL.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent(path)
+    }
+
+    /// How wide and how high a picture is, by its file's own head, and nil where the app has none.
+    static func size(_ path: String) -> CGSize? {
+        guard let url = address(path),
+              let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+              let about = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let wide = (about[kCGImagePropertyPixelWidth] as? NSNumber)?.doubleValue,
+              let high = (about[kCGImagePropertyPixelHeight] as? NSNumber)?.doubleValue,
+              wide > 0, high > 0
+        else { return nil }
+        return CGSize(width: wide, height: high)
     }
 
     /// An icon, as it is: cut to its frame with the face in it, and never stretched.
@@ -433,17 +452,16 @@ enum AppPicture {
     }
 
     /// The file cut to the box's shape with `focus` as near its middle as the picture allows, on a canvas a little under the box's pixels.
-    private static func cut(_ path: String, to size: CGSize, focus: CGPoint, headroom: CGFloat, scale: CGFloat) -> CGContext? {
-        let width = Int((size.width * scale).rounded())
-        let height = Int((size.height * scale).rounded())
+    private static func cut(_ path: String, to box: CGSize, focus: CGPoint, headroom: CGFloat, scale: CGFloat) -> CGContext? {
+        let width = Int((box.width * scale).rounded())
+        let height = Int((box.height * scale).rounded())
         guard width > 0, height > 0,
               let url = address(path),
-              let source = CGImageSourceCreateWithURL(url as CFURL, nil),
-              let about = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
-              let wide = (about[kCGImagePropertyPixelWidth] as? NSNumber)?.doubleValue,
-              let high = (about[kCGImagePropertyPixelHeight] as? NSNumber)?.doubleValue,
-              wide > 0, high > 0
+              let file = size(path),
+              let source = CGImageSourceCreateWithURL(url as CFURL, nil)
         else { return nil }
+        let wide = Double(file.width)
+        let high = Double(file.height)
 
         // Read at about the size it is drawn at, and never past the file's own.
         let shown = high * Double(1 - headroom)

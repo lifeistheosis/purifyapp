@@ -67,7 +67,8 @@ public class MySaintWidgetProvider extends PurifyWidgetProvider {
         if (days < 0) return WidgetData.label(context, "openToRefresh", "Open Purify to refresh");
         if (days == 0) return WidgetData.label(context, "nameDayToday", "Name day today");
         String english = days == 1 ? "Name day in {n} day" : "Name day in {n} days";
-        return WidgetData.label(context, "nameDayIn", english).replace("{n}", String.valueOf(days));
+        String form = WidgetPieces.form(context, "nameDayForms", days);
+        return (form.isEmpty() ? WidgetData.label(context, "nameDayIn", english) : form).replace("{n}", String.valueOf(days));
     }
 
     static final class SaintFace extends WidgetFace {
@@ -111,7 +112,8 @@ public class MySaintWidgetProvider extends PurifyWidgetProvider {
                 pen.put(says, start, top);
                 return;
             }
-            if (WidgetFaces.tiny(pen)) {
+            boolean slim = WidgetFaces.slim(pen);
+            if (WidgetFaces.tiny(pen) && !slim) {
                 // The smallest card is the icon itself, as one hangs on a wall. Its name is heard, and is a tap away.
                 float across = Math.min(pen.w - 2 * pad, (pen.h - 2 * pad) * 0.84f);
                 if (WidgetArt.icon(pen, icon, pen.box((pen.w - across) / 2, pad, across, pen.h - 2 * pad), 0.28f)) return;
@@ -125,6 +127,16 @@ public class MySaintWidgetProvider extends PurifyWidgetProvider {
             foot -= says.height() + (large ? 16 : 8);
             // The icon stands upright, as icons do, at the end of the card's head; what the card is for stands before it.
             float tall = foot - pad;
+            if (slim) {
+                WidgetPen.Words over = pen.fit(eyebrow, 13, 9.5f, WidgetPen.REGULAR, pen.look.quiet, room, 20, 1);
+                float head = over.height() + 8;
+                // What the card is for goes before the icon does.
+                if (!over.whole() || tall - head < room / WidgetArt.SHAPE) head = 0;
+                float across = Math.min(room, (tall - head) * WidgetArt.SHAPE);
+                if (WidgetArt.icon(pen, icon, pen.box(pad, pad + head, across, tall - head), 0.28f) && head == 0) return;
+                if (over.whole()) pen.put(over, pad, pad);
+                return;
+            }
             float across = Math.min(tall * 0.82f, room * 0.62f);
             float left = room;
             if (WidgetArt.icon(pen, icon, pen.box(pen.w - pad - across, pad, across, tall), 0.28f)) left = room - across - 8;

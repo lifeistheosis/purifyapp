@@ -54,9 +54,14 @@ describe("the extension", () => {
 describe("the two phones' faces", () => {
   it("ask for the same words", () => {
     const android = new Set([...java.matchAll(/\blabel\((?:context|c), "([\w.]+)"/g)].map((m) => m[1]));
-    const iphone = new Set([...(faces + views + read(`${IOS}WidgetMoment.swift`)).matchAll(/\btext\("([\w.]+)"/g)].map((m) => m[1]));
+    const swift = faces + views + read(`${IOS}WidgetMoment.swift`);
+    const iphone = new Set([...swift.matchAll(/\btext\("([\w.]+)"/g), ...read(`${IOS}WidgetStore.swift`).matchAll(/\btable\["([\w.]+)"\]/g)].map((m) => m[1]));
     expect(android.size).toBeGreaterThan(20);
     for (const key of android) expect([...iphone], key).toContain(key);
+    // And for the same words that come in the form of their number.
+    const forms = (src: string) => [...new Set([...src.matchAll(/\bform\((?:context, )?"(\w+)"/g)].map((m) => m[1]))].sort();
+    expect(forms(java)).toEqual(["daysForms", "nameDayForms"]);
+    expect(forms(swift)).toEqual(forms(java));
   });
 
   it("draw the same pictures, and each is in the app", () => {
@@ -71,6 +76,38 @@ describe("the two phones' faces", () => {
   it("wear the look and nothing of their own: no color is written in a face", () => {
     expect(faces).not.toMatch(/0x[0-9A-Fa-f]{6}|#[0-9A-Fa-f]{6}|Color\(/);
     expect(views).not.toMatch(/Color\.(?!white\b)[a-z]+|design: \.serif/);
+  });
+});
+
+// The builds' checker, on 126, of Android's: the same code stands here, so it has the same mends.
+describe("a face on the iPhone, as on Android", () => {
+  const swift = (name: string) => readFileSync(`ios/App/PurifyWidgets/${name}.swift`, "utf8");
+
+  it("never cuts a number", () => {
+    expect(faces).toContain("pen.figure(number, tall * 0.72, .ink, width: room - across - 6)");
+    expect(faces).toContain("tall = min((pen.h - 2 * pad) * share, room * 0.5 / FramedIcon.shape)");
+    expect(faces).toContain("pen.figure(count, min(64, pen.h * 0.42), .red, width: room)");
+    expect(pen).toContain("while size > 9 && wide(number, size, strong: true) > width { size -= 0.5 }");
+  });
+
+  it("never makes a frame narrower than an icon's face needs", () => {
+    expect(pen).toContain("static let shape: CGFloat = 0.8");
+    expect(pen).toContain("let frame = FramedIcon.frame(in: room, picture: shape / (1 - icon.headroom))");
+  });
+
+  it("gives a long name of the week the room that shorter ones leave", () => {
+    expect(faces).toContain("tall = Pen.share(tall, all)");
+    expect(faces).toMatch(/pen\.fit\(that\.saint, most\.1, min\(most\.1, 9\.5\), strong: true, ink, width: room, height: 64, lines: 4\)/);
+  });
+
+  it("lets larger letters make nothing on a card smaller", () => {
+    expect(faces).toMatch(/pen\.roomFor\(self\)\s*picture\(pen\)\s*words\(pen\)/);
+    expect(pen).toContain("if plain.allSatisfy({ (larger[$0.key] ?? 0) >= $0.value - 0.01 }) {");
+  });
+
+  it("looks up the form of a word that follows its number", () => {
+    expect(swift("WidgetMoment")).toContain('if let form = words.form("daysForms", count) { return form }');
+    expect(faces).toContain('moment.words.form("nameDayForms", days)');
   });
 });
 

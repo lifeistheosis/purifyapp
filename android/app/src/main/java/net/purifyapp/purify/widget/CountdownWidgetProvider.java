@@ -121,10 +121,10 @@ public class CountdownWidgetProvider extends PurifyWidgetProvider {
             }
         }
 
-        /** The feast's icon at the card's end, so tall. Gives back its width, or 0 when it could not be read. */
-        private float icon(WidgetPen pen, float pad, float tall) {
-            float across = tall * 0.8f;
-            return WidgetArt.icon(pen, icon, pen.box(pen.w - pad - across, pad, across, tall), 0.42f) ? across : 0;
+        /** The feast's icon at the card's end, or at its start over the words, so tall. Gives back its width, or 0 when it could not be read. */
+        private float icon(WidgetPen pen, float pad, float tall, boolean first) {
+            float across = tall * WidgetArt.SHAPE;
+            return WidgetArt.icon(pen, icon, pen.box(first ? pad : pen.w - pad - across, pad, across, tall), 0.42f) ? across : 0;
         }
 
         @Override
@@ -135,7 +135,7 @@ public class CountdownWidgetProvider extends PurifyWidgetProvider {
             float room = pen.w - 2 * pad;
             float beside = room;
             if (!icon.none() && wide) {
-                room = beside = room - icon(pen, pad, pen.h - 2 * pad) - 16;
+                room = beside = room - icon(pen, pad, pen.h - 2 * pad, false) - 16;
             } else if (wide) {
                 room = beside = pen.w * 0.58f - pad;
             }
@@ -147,8 +147,11 @@ public class CountdownWidgetProvider extends PurifyWidgetProvider {
                 if (run > 0) pen.block(pen.box(pad, foot - tall, Math.max(tall, room * run), tall), tall / 2, pen.look.accent);
                 foot -= tall + (wide || large ? 10 : 7);
             }
-            boolean stands = icon.none() && !wide;
-            float most = pen.h * (large ? 0.3f : stands ? 0.25f : 0.34f);
+            boolean drawn = icon.none() && !wide;
+            // On a card far taller than wide the icon stands over the figure, which has no room beside it.
+            boolean slim = !icon.none() && WidgetFaces.slim(pen);
+            boolean stands = drawn || slim;
+            float most = pen.h * (large ? 0.3f : drawn ? 0.25f : 0.34f);
             float letters = large ? 28 : wide ? Math.min(21, pen.h * 0.15f) : 18;
             WidgetPen.Words title = pen.fit(name, letters, 11.5f, WidgetPen.STRONG, pen.look.ink, room, most, large ? 4 : 3);
             // A long name takes its date's room too, and the smallest card has the name alone.
@@ -163,15 +166,18 @@ public class CountdownWidgetProvider extends PurifyWidgetProvider {
             pen.put(title, pad, foot - title.height());
             foot -= title.height();
             if (stands) foot -= large ? 8 : 5;
-            if (!icon.none() && !wide) {
-                // The icon stands clear above the name, and gives way to it where there is no room for both.
-                float tall = Math.min(pen.h * (large ? 0.52f : 0.46f), foot - pad - 6);
-                if (tall >= 34) beside = room - icon(pen, pad, tall) - 8;
+            // Under a drawing the figure stands on its title; beside one, or by an icon, it takes the card's head.
+            float size = slim ? Math.min(66, pen.h * 0.2f)
+                    : stands ? pen.h * (large ? 0.24f : counted ? 0.3f : 0.2f)
+                    : Math.min(large ? 120 : 84, (foot - pad) * (counted ? 1.06f : 0.62f));
+            if (slim) {
+                icon(pen, pad, Math.min(room / WidgetArt.SHAPE, foot - pad - size * 0.72f - 12), true);
+            } else if (!icon.none() && !wide) {
+                // The icon stands clear above the name, and gives way to it where there is no room for both, and to the figure half the card.
+                float tall = Math.min(Math.min(pen.h * (large ? 0.52f : 0.46f), room * 0.5f / WidgetArt.SHAPE), foot - pad - 6);
+                if (tall >= 34) beside = room - icon(pen, pad, tall, false) - 8;
             }
 
-            // Under a drawing the figure stands on its title; beside one, or by an icon, it takes the card's head.
-            float size = stands ? pen.h * (large ? 0.24f : counted ? 0.3f : 0.2f)
-                    : Math.min(large ? 120 : 84, (foot - pad) * (counted ? 1.06f : 0.62f));
             while (size > 14 && pen.wide(figure, size, WidgetPen.STRONG) > beside) size -= 1;
             WidgetPen.Words big = pen.set(figure, size, WidgetPen.STRONG, pen.look.ink, pen.wide(figure, size, WidgetPen.STRONG) + 4, 1);
             // A figure has no tail and little head, so its own height is what stands in the room, and not its line's.
@@ -184,7 +190,7 @@ public class CountdownWidgetProvider extends PurifyWidgetProvider {
             float left = pad + beside - start;
             if (pen.wide(unit, s, WidgetPen.REGULAR) > left + 2) return;
             // Over the drawing's foot the quiet color would be too faint.
-            WidgetPen.Words word = pen.set(unit, s, WidgetPen.REGULAR, stands ? pen.look.ink : pen.look.quiet, left + 6, 1);
+            WidgetPen.Words word = pen.set(unit, s, WidgetPen.REGULAR, drawn ? pen.look.ink : pen.look.quiet, left + 6, 1);
             pen.put(word, start, base - word.layout.getLineBaseline(0));
         }
     }

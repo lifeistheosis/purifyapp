@@ -22,6 +22,12 @@ The picker's pictures are the same drawings at two thirds, as webp: `today:day`,
 
 To draw an older commit's widgets for a "before", give `build.sh` that tree and call its provider's `draw(context, 7, variant, wide)` in `Rig.java`.
 
+**What a picture does not say by itself** is asked by `whole/`. After `build.sh`, run `whole/build.sh`; then, from the repository:
+
+- `whole/sizes.sh <job.json> <out dir> "<date time>" > a.txt` names every word of every drawing with its size, and what the builds' checker's probe finds cut or outside (`test-builds/checks-126/widgets/`, where `langs.mjs` writes the job for 21 languages). `whole/smaller.py a.txt b.txt all` tells what is smaller or gone in the second run: ordinary letters against larger ones, or before a change against after it.
+- `whole/year.sh <name>`, then `whole/names.py $RIG/out/<name>.year.txt`: every day of the table, and the days on which a card leaves out a saint it should name. Nothing is cut there, so neither the probe nor one day's picture shows it.
+- `whole/odd.mjs` writes a job for any face at any size.
+
 What it cannot show: a launcher of its own (each places and pads a widget in its own way).
 
 ## The iPhone's (`iphone/`)

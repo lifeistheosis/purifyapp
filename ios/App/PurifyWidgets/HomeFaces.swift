@@ -20,6 +20,7 @@ extension Face {
 
     /// The face as marks, at the pen's own size.
     func drawn(_ pen: Pen) -> [Mark] {
+        pen.roomFor(self)
         picture(pen)
         words(pen)
         return pen.marks
@@ -241,7 +242,8 @@ struct DayFace: Face {
         var tall: CGFloat = 24
         var words: Pen.Words?
         for share: CGFloat in pen.tiny ? [] : [0.44, 0.37, 0.3] {
-            tall = (pen.h - 2 * pad) * share
+            // The icon takes half the card's width at the most, so that the day's number has the other half.
+            tall = min((pen.h - 2 * pad) * share, room * 0.5 / FramedIcon.shape)
             words = name(foot - fast - 5 - (pad + tall + 8), least: 12)
             if words?.whole == true { break }
         }
@@ -257,7 +259,7 @@ struct DayFace: Face {
             }
         }
         pen.fast(day, badge, pad, foot: foot, size: 12)
-        let across = tall * 0.8
+        let across = tall * FramedIcon.shape
         let weekday = moment.weekdayShort(moment.date)
         if low {
             // One line for the day, so that the name has the rest.
@@ -272,7 +274,8 @@ struct DayFace: Face {
                 pen.block(pen.box(pen.w - pad - mark, base - mark - 1, mark, mark), mark / 2, pen.fastTone(day))
             }
         } else {
-            pen.put(pen.set(number, tall * 0.72, strong: true, .ink, width: room - across - 6, lines: 1), pad, pad - tall * 0.08)
+            let figure = pen.figure(number, tall * 0.72, .ink, width: room - across - 6)
+            pen.put(figure, pad, pad - figure.size * 0.11)
             let when = pen.fit(weekday, 13, 10, .quiet, width: room - across - 6, height: 16, lines: 1)
             pen.put(when, pad, pad + tall - when.height)
             if badge == nil && !moment.fastBadge.isEmpty {
@@ -286,20 +289,26 @@ struct DayFace: Face {
 
     private func large(_ pen: Pen) {
         let pad: CGFloat = 20
-        let tall = pen.h * 0.5
-        let across = min(tall * 0.8, pen.w * 0.44)
-        plate(pen, pen.box(pad, pad, across, tall))
-        let start = pad + across + 16
-        let room = pen.w - start - pad
-        pen.put(pen.set(number, 72, strong: true, .ink, width: room, lines: 1), start, pad - 8)
-        let when = pen.fit(moment.weekdayLong(moment.date) + "\n" + moment.monthLong(moment.date), 17, 12, .quiet, width: room, height: 60, lines: 3)
-        pen.put(when, start, pad + 66)
         let foot = pen.h - pad
         let badge = pen.fastWords(moment.fastBadge, width: pen.w - 2 * pad, size: 15)
         pen.fast(day, badge, pad, foot: foot, size: 15)
         let fast = badge?.height ?? 0
+        // The icon is half the card, and lower where the day's name is long: as low as the day's own words beside it.
+        var tall: CGFloat = 0
+        var name = pen.fit(saint, 28, 15, strong: true, .ink, width: pen.w - 2 * pad, height: 0, lines: 4)
+        for share: CGFloat in [0.5, 0.45, 0.4] {
+            tall = min(pen.h * 0.5, max(104, pen.h * share))
+            name = pen.fit(saint, 28, share == 0.5 ? 15 : 12, strong: true, .ink, width: pen.w - 2 * pad, height: foot - fast - 10 - (pad + tall + 14), lines: 4)
+            if name.whole { break }
+        }
+        let across = min(tall * 0.8, pen.w * 0.44)
+        plate(pen, pen.box(pad, pad, across, tall))
+        let start = pad + across + 16
+        let room = pen.w - start - pad
+        pen.put(pen.figure(number, 72, .ink, width: room), start, pad - 8)
+        let when = pen.fit(moment.weekdayLong(moment.date) + "\n" + moment.monthLong(moment.date), 17, 12, .quiet, width: room, height: 60, lines: 3)
+        pen.put(when, start, pad + 66)
         let top = pad + tall + 14
-        let name = pen.fit(saint, 28, 15, strong: true, .ink, width: pen.w - 2 * pad, height: foot - fast - 10 - top, lines: 4)
         pen.put(name, pad, top)
         note(pen, 15, pad, top + name.height + 4, pen.w - 2 * pad, foot - fast - 10)
     }
@@ -371,25 +380,49 @@ struct WeekFace: Face {
     private func list(_ pen: Pen) {
         let side: CGFloat = 12
         let pad: CGFloat = 20
-        let step = (pen.h - 2 * side) / 7
-        let column: CGFloat = 58
-        for (i, that) in moment.week.enumerated() {
-            let top = side + CGFloat(i) * step
+        let mark: CGFloat = 7
+        let all = pen.h - 2 * side
+        let week = moment.week
+        let step = all / CGFloat(week.count)
+        let size = min(24, step * 0.5)
+        // As wide as the widest day of the seven, number and name.
+        let widest = week.map { pen.wide(String(CivilDay.dayOfMonth($0.date)), size, strong: true) + 7 + pen.wide(moment.weekdayShort($0.date), 12, strong: false) }
+        let column = min(max(50, widest.max() ?? 50), pen.w * 0.3)
+        let from = pad + column + 10
+        let room = pen.w - from - pad - mark - 10
+        // A name too long for a seventh of the card takes what shorter ones leave: the Nativity's own has 73 letters.
+        var saints: [Pen.Words?] = []
+        var tall: [CGFloat] = []
+        for most: (CGFloat, CGFloat) in [(16, 12), (16, 10.5), (13, 9.5), (11.5, 9.5), (10.5, 8.5)] {
+            let set = week.map { that -> Pen.Words in
+                let ink: Tone = that.isToday ? .on : .ink
+                let name = pen.fit(that.saint, most.0, min(most.0, 11.5), strong: true, ink, width: room, height: step - 2, lines: 2)
+                return name.stands(step) ? name : pen.fit(that.saint, most.1, min(most.1, 9.5), strong: true, ink, width: room, height: 64, lines: 4)
+            }
+            saints = set
+            tall = set.map { max(size * 1.25, $0.whole ? $0.height + 3 : 0) }
+            if tall.reduce(0, +) <= all { break }
+        }
+        // Where not even that stands, the longest is left out, and never today's.
+        while tall.reduce(0, +) > all, let longest = tall.indices.dropFirst().max(by: { tall[$0] < tall[$1] }), saints[longest] != nil {
+            saints[longest] = nil
+            tall[longest] = size * 1.25
+        }
+        tall = Pen.share(tall, all)
+        var top = side
+        for (i, that) in week.enumerated() {
             let ink: Tone = that.isToday ? .on : .ink
-            if that.isToday { pen.block(pen.box(side, top, pen.w - 2 * side, step), 14, .accent) }
+            if that.isToday { pen.block(pen.box(side, top, pen.w - 2 * side, tall[i]), 14, .accent) }
             let number = String(CivilDay.dayOfMonth(that.date))
-            let size = min(24, step * 0.5)
             let figure = pen.set(number, size, strong: true, ink, width: column, lines: 1)
-            let base = top + step / 2 + size * 0.35
+            let base = top + tall[i] / 2 + size * 0.35
             pen.put(figure, pad, base - figure.base)
             let start = pad + pen.wide(number, size, strong: true) + 5
             let name = pen.fit(moment.weekdayShort(that.date), 12, 9, that.isToday ? .on : .quiet, width: pad + column - start, height: 18, lines: 1)
             pen.put(name, start, base - name.base)
-            let from = pad + column + 10
-            let mark: CGFloat = 7
-            let saint = pen.fit(that.saint, 16, 11.5, strong: true, ink, width: pen.w - from - pad - mark - 10, height: step - 2, lines: 2)
-            if saint.stands(step) { pen.put(saint, from, top + (step - saint.height) / 2) }
-            if that.isFast { pen.block(pen.box(pen.w - pad - mark, top + (step - mark) / 2, mark, mark), mark / 2, that.isToday ? .on : .red) }
+            if let saint = saints[i], saint.whole { pen.put(saint, from, top + (tall[i] - saint.height) / 2) }
+            if that.isFast { pen.block(pen.box(pen.w - pad - mark, top + (tall[i] - mark) / 2, mark, mark), mark / 2, that.isToday ? .on : .red) }
+            top += tall[i]
         }
     }
 }
@@ -720,10 +753,11 @@ struct StreakFace: Face {
         let whole = count + " " + label
         var name = pen.fit(whole, large ? 24 : 17, 11, strong: true, .ink, width: pen.w - 2 * pad, height: 40, lines: 1)
         if !name.whole { name = pen.stand(whole, large ? 24 : 17, 11, strong: true, .ink, width: pen.w - 2 * pad, height: 40, lines: 2) }
-        let size = wide ? pen.h - 2 * pad : min(pen.w - 2 * pad, foot - name.height - 8 - pad)
+        // Beside the words the ring leaves them half the card, and so stands lower than the card where that is nearly square.
+        let size = wide ? min(pen.h - 2 * pad, pen.w * 0.48) : min(pen.w - 2 * pad, foot - name.height - 8 - pad)
         let left = wide ? (pen.rtl ? pen.w - pad - size : pad) : (pen.w - size) / 2
         let weight = max(6, size * 0.085)
-        let middle = CGPoint(x: left + size / 2, y: pad + size / 2)
+        let middle = CGPoint(x: left + size / 2, y: (wide ? (pen.h - size) / 2 : pad) + size / 2)
         let gap: CGFloat = 17
         for i in 0..<7 {
             let kept = i < streak.week.count && streak.week[i]
@@ -738,7 +772,7 @@ struct StreakFace: Face {
         }
         let start = pad + size + 18
         let room = pen.w - pad - start
-        let number = pen.set(count, min(64, pen.h * 0.42), strong: true, .red, width: room, lines: 1)
+        let number = pen.figure(count, min(64, pen.h * 0.42), .red, width: room)
         let says = pen.stand(label, 19, 12, strong: true, .ink, width: room, height: 44, lines: 2)
         let keep = pen.fit(line, 14, 11, .quiet, width: room, height: 38, lines: 2)
         let keeps = keep.whole && number.height + says.height + 2 + keep.height <= pen.h - 2 * pad + 8
@@ -822,7 +856,7 @@ struct ComingFace: Face {
 
     /// The feast's icon at the card's end, so tall. Gives back its width, or 0 when it could not be read.
     private func icon(_ pen: Pen, _ pad: CGFloat, _ tall: CGFloat) -> CGFloat {
-        let across = tall * 0.8
+        let across = tall * FramedIcon.shape
         return pen.icon(icon, pen.box(pen.w - pad - across, pad, across, tall), face: 0.42) ? across : 0
     }
 
@@ -864,8 +898,8 @@ struct ComingFace: Face {
         foot -= title.height
         if stands { foot -= large ? 8 : 5 }
         if !icon.isNone && !wide {
-            // The icon stands clear above the name, and gives way to it where there is no room for both.
-            let tall = min(pen.h * (large ? 0.52 : 0.46), foot - pad - 6)
+            // The icon stands clear above the name, and gives way to it where there is no room for both, and to the figure half the card.
+            let tall = min(pen.h * (large ? 0.52 : 0.46), room * 0.5 / FramedIcon.shape, foot - pad - 6)
             if tall >= 34 { beside = room - icon(pen, pad, tall) - 8 }
         }
         figure(pen, pad, foot, beside, stands: stands, counted: counted)
@@ -931,7 +965,8 @@ struct SaintFace: Face {
             } else if days == 0 {
                 line = moment.words.text("nameDayToday", "Name day today")
             } else {
-                line = moment.words.text("nameDayIn", days == 1 ? "Name day in {n} day" : "Name day in {n} days").replacingOccurrences(of: "{n}", with: String(days))
+                let form = moment.words.form("nameDayForms", days) ?? moment.words.text("nameDayIn", days == 1 ? "Name day in {n} day" : "Name day in {n} days")
+                line = form.replacingOccurrences(of: "{n}", with: String(days))
             }
         } else {
             line = ""
