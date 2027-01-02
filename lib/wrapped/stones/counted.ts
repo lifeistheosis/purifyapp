@@ -74,16 +74,17 @@ export const domeSlabs = (days: number): { slabs: Slab[]; few: boolean } => {
 /** Days lie in a ground of their own while they are too few to close a dome by themselves. */
 export const fewDays = (days: number): boolean => domeSlabs(days).few;
 
-/** The days of a year, ring upon ring as in a dome: the first at its top, and on with the clock. It is whole, however many. */
-export const dome = (days: number): Picture =>
+/** The days of a year, ring upon ring as in a dome: the first at its top, and on with the clock. It is whole, however many.
+ *  `counted`: their number stands in its middle. Without it there is dark marble. */
+export const dome = (days: number, counted = true): Picture =>
   both(
-    `dome-${days}`,
+    `dome-${days}${counted ? "" : "-plain"}`,
     (hand) => {
       const { slabs, few } = domeSlabs(days);
       const size = sizeFor(String(days), { family: hand.family }, 112, 62);
-      const middle: Figure = { letters: { text: String(days), cx: CX, base: 210 + size * 0.35, size }, grain: finer(size, hand) * 0.9, gap: 3.4 };
-      if (!few) return composed([middle], hand.family);
-      return composed([{ d: round(CX, 210, 176), tones: MARBLE.pale }, { d: round(CX, 210, 167), tones: MARBLE.dark, gap: 2.2 }, ...holes(slabs), middle], hand.family);
+      const middle: Figure[] = counted ? [{ letters: { text: String(days), cx: CX, base: 210 + size * 0.35, size }, grain: finer(size, hand) * 0.9, gap: 3.4 }] : [];
+      if (!few) return composed(counted ? middle : [{ d: round(CX, 210, 64), tones: MARBLE.dark }], hand.family);
+      return composed([{ d: round(CX, 210, 176), tones: MARBLE.pale }, { d: round(CX, 210, 167), tones: MARBLE.dark, gap: 2.2 }, ...holes(slabs), ...middle], hand.family);
     },
     (pile) => putSlabs(pile, domeSlabs(days).slabs),
   );
