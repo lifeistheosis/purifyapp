@@ -21,9 +21,9 @@ const ROW =
 import { usePartWords } from "./partWords";
 
 /**
- * A work's contents, as the Bible's books sheet (1.8, the owner's pick A of
- * r3-29; components/bible/MobileChapterSheet.tsx), opened by the chapter's
- * title and the pill's name:
+ * A work's contents (1.8, the owner's pick A of r3-29), drawn as the Bible's
+ * books were until 2.1 (now components/bible/picker/), opened by the
+ * chapter's title and the pill's name:
  *
  *  - About this book at the top: the book's page, its cover, what it is and
  *    More like this (components/saints/AboutBook.tsx). Under it Share, the

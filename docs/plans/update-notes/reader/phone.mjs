@@ -130,6 +130,39 @@ export const files = () => {
   });
   if (window.Capacitor) put(); else document.addEventListener("DOMContentLoaded", () => window.Capacitor && put(), { once: true });
 };
+/** A stand-in for the phone's own App plugin (`init: shell`), so that its Back can be pressed: as test-builds/checks-123/lib.mjs, by the checker of Android 123. */
+export const shell = () => {
+  const subs = [];
+  const add = (o) => {
+    if (!o || o.__app) return o;
+    o.__app = 1;
+    o.PluginHeaders = [...(o.PluginHeaders ?? []), { name: "App", methods: [{ name: "addListener" }, { name: "removeListener", rtype: "promise" }, { name: "getInfo", rtype: "promise" }, { name: "getState", rtype: "promise" }, { name: "getLaunchUrl", rtype: "promise" }, { name: "exitApp", rtype: "promise" }] }];
+    const callback = o.nativeCallback, promise = o.nativePromise;
+    o.nativeCallback = function (plugin, method, x, cb) {
+      if (plugin !== "App") return callback?.apply(this, arguments);
+      const id = `cb${subs.length}`;
+      subs.push({ id, ev: x?.eventName, cb, live: true });
+      return id;
+    };
+    o.nativePromise = async function (plugin, method, x) {
+      if (plugin !== "App") { if (promise) return promise.apply(this, arguments); throw new Error("plugin is not implemented"); }
+      if (method === "removeListener") { const s = subs.find((q) => q.id === x?.callbackId); if (s) s.live = false; return; }
+      if (method === "getInfo") return { version: "2.1", build: "0" };
+      return method === "getState" ? { isActive: true } : method === "getLaunchUrl" ? undefined : {};
+    };
+    return o;
+  };
+  window.Capacitor = add(window.Capacitor ?? {});
+  // Told to whoever listens, with whether there is a page behind this one; where nobody listens the shell steps back itself.
+  window.__back = () => {
+    const can = navigation.canGoBack, l = subs.filter((s) => s.live && s.ev === "backButton");
+    l.forEach((s) => s.cb({ canGoBack: can }));
+    if (!l.length && can) history.back();
+    return { can, heard: l.length };
+  };
+};
+/** The phone's Back, pressed (needs `init: shell`). */
+export async function pressBack(p, { after = 900 } = {}) { const r = await p.page.evaluate(() => window.__back()); await p.page.waitForTimeout(after); return r; }
 /** Opens one of the Bibles a reader downloads, as they do: the list, its row, and the chapter in it. Needs `init: files`. */
 export async function inBible(p, name) {
   await tap(p, 'button[aria-haspopup="dialog"]:has-text("KJV")', { after: 1200 });

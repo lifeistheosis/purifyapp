@@ -15,7 +15,6 @@ import {
   getNewTestamentCategories,
   getOldTestamentCategories,
   localBookNames,
-  referenceIn,
   type BookCategory,
 } from "@/lib/bible/books";
 import { FIRST_PLACE, bibleTabHref, placeHref, readLastRead, subscribeLastRead, type LastRead } from "@/lib/bible/lastRead";
@@ -25,6 +24,7 @@ import { useCourseOrder } from "@/lib/calendar/useChurch";
 import { useChurchDay } from "@/lib/calendar/useChurchDay";
 import { useSavedBooks } from "@/lib/readAloud/offline";
 import { flowItemOf, goToReading, hrefOf, startReadingsFlow, type FlowItem } from "@/lib/readings/flow";
+import { placesIn } from "@/lib/readings/placesIn";
 
 import "@/components/page/frame.css";
 import "./front.css";
@@ -79,14 +79,6 @@ const KIND: Record<FlowItem["kind"], string> = {
   gospel: "bible.kindGospelLong",
   ot: "bible.kindOtLong",
 };
-
-/**
- * A reading's places, each with its book in the reader's language. Most have one. The Gospel of Holy Thursday has five, out of
- * three Gospels, and each keeps its line.
- */
-function placesIn(item: FlowItem, books: Readonly<Record<string, string>>): string[] {
-  return item.label.split("; ").map((part) => item.places.map((p) => referenceIn(part, p.book, books)).find((named) => named !== part) ?? part);
-}
 
 /**
  * The day's readings, in the order the Church reads them. Begin opens the first and leads on through the others, and a tap on one
