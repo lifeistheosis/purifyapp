@@ -13,6 +13,7 @@
 
 import { useSyncExternalStore } from "react";
 
+import { TEST_BUILD } from "@/lib/build/testBuild";
 import { withCapital } from "@/lib/i18n/capital";
 import { dateLocale } from "@/lib/i18n/deviceDates";
 
@@ -72,6 +73,8 @@ export type LiturgyPlan = {
   wentSaid: string | null;
   /** The chosen day "Did you go?" was answered for, "I went" or "Not yet": it is asked once a day chosen. */
   askedFor: string | null;
+  /** How far the reader has come in the guide of 2.1 (./walk.ts): a part's number, or one past the last at its end. 0: not begun. */
+  reached: number;
 };
 
 export const EMPTY_PLAN: LiturgyPlan = Object.freeze({
@@ -87,6 +90,7 @@ export const EMPTY_PLAN: LiturgyPlan = Object.freeze({
   went: null,
   wentSaid: null,
   askedFor: null,
+  reached: 0,
 }) as LiturgyPlan;
 
 export const LITURGY_PLAN_KEY = "purify:firstLiturgy";
@@ -132,6 +136,7 @@ export function parsePlan(raw: string | null): LiturgyPlan {
     went: typeof data.went === "string" && DAY.test(data.went) ? data.went : null,
     wentSaid: typeof data.wentSaid === "string" && DAY.test(data.wentSaid) ? data.wentSaid : null,
     askedFor: typeof data.askedFor === "string" && DAY.test(data.askedFor) ? data.askedFor : null,
+    reached: typeof data.reached === "number" && Number.isInteger(data.reached) && data.reached > 0 ? data.reached : 0,
   };
 }
 
@@ -207,6 +212,25 @@ export function goToStep(step: StepId): LiturgyPlan {
     furthest: Math.max(p.furthest, STEP_IDS.indexOf(step)),
     done: p.done || step === "ready",
   }));
+}
+
+/** A page of the guide of 2.1 opened, by its number (./walk.ts). `end` is its last: a reader who gets there has read it through. */
+export function reachPart(n: number, end: number): void {
+  const plan = readPlan();
+  if (n >= end && !plan.done) goToStep("ready");
+  if (n > plan.reached) updatePlan((p) => ({ ...p, reached: n }));
+}
+
+/**
+ * Where the guide opens from Today: at its end for who has read it through, where their day and their checklist stand (./walk.ts,
+ * READY; in a test build alone, until the priest has read the guide of 2.1).
+ */
+export const guideHref = (plan: LiturgyPlan): string => (TEST_BUILD && plan.done ? "/start/first-liturgy/you-are-ready" : "/start/first-liturgy");
+
+/** A line of the checklist ticked by what the reader did. */
+export function check(id: CheckId): void {
+  if (readPlan().checked.includes(id)) return;
+  toggleCheck(id);
 }
 
 export function toggleCheck(id: CheckId): LiturgyPlan {

@@ -816,11 +816,15 @@ console.log("\n  The guide's day (the seventh day, Your first Liturgy)");
     check(opened.path.replace(/\/$/, "") === GUIDE && !opened.frame && !opened.week && /"at":6/.test(opened.kept ?? ""), "the guide wears nothing of the week, and opening it kept nothing", `the guide shows the frame: ${opened.frame}, the week's words: ${opened.week}; the week is ${opened.kept}`);
 
     // Walk the guide as a reader does: say yes, choose a kind of church, then on through each part to its last page.
+    // A test build has the guide of 2.1, whose parts are pages and not places in one (components/start/walk/WalkPage.tsx).
+    const anew = (await page.locator("[data-walk-opening]").count()) > 0;
+    const place = () => page.evaluate((pages) => (pages ? location.pathname.replace(/\/$/, "").split("/").pop() : location.hash || "#intro"), anew);
+    const LAST = anew ? "you-are-ready" : "#ready";
     const cards = [];
     for (let i = 0; i < 14; i++) {
-      const at = await page.evaluate(() => location.hash || "#intro");
+      const at = await place();
       cards.push(at);
-      if (at === "#ready") break;
+      if (at === LAST) break;
       const asks = page.locator('main [role="radio"]');
       if ((await asks.count()) && !(await page.locator('main [role="radio"][aria-checked="true"]').count())) {
         await asks.first().scrollIntoViewIfNeeded();
@@ -830,7 +834,7 @@ console.log("\n  The guide's day (the seventh day, Your first Liturgy)");
       // The card's one lit button: the answer on the first card, Next on the others. A card with
       // none is a card that did not come (2026-11-23: "After the Liturgy" was "Something went wrong"
       // when it was opened from the foot of the card before it).
-      const on = page.locator("main section button.ui-full, main section button.ui-quiet.ui-on").last();
+      const on = anew ? page.locator("[data-walk-begin], [data-walk-next]").last() : page.locator("main section button.ui-full, main section button.ui-quiet.ui-on").last();
       if (!(await on.count())) {
         fault(`the guide's card at ${at} offers no way on; the page says "${(await page.evaluate(() => document.querySelector("main").innerText)).replace(/\s+/g, " ").slice(0, 90)}"`);
         break;
@@ -839,15 +843,15 @@ console.log("\n  The guide's day (the seventh day, Your first Liturgy)");
       await on.tap();
       await page.waitForTimeout(1100);
       // Short of its last page, the day is not kept.
-      const mid = await page.evaluate(() => ({ hash: location.hash, kept: localStorage.getItem("purify:week") }));
-      if (mid.hash !== "#ready" && !/"at":6/.test(mid.kept ?? "")) {
-        fault(`the day was kept at ${mid.hash}, short of the guide's last page: ${mid.kept}`);
+      const mid = { at: await place(), kept: await page.evaluate(() => localStorage.getItem("purify:week")) };
+      if (mid.at !== LAST && !/"at":6/.test(mid.kept ?? "")) {
+        fault(`the day was kept at ${mid.at}, short of the guide's last page: ${mid.kept}`);
         break;
       }
     }
     await page.waitForTimeout(800);
     const done = await ownEndPage(page);
-    check(done.hash === "#ready" && cards.length >= 8, `the guide walked to its own last page, card by card (${cards.length - 1} cards before it)`, `the walk ended at ${done.hash} after ${cards.join(", ")}`);
+    check(cards.at(-1) === LAST && cards.length >= 8, `the guide walked to its own last page, card by card (${cards.length - 1} cards before it)`, `the walk ended at ${cards.at(-1)} after ${cards.join(", ")}`);
     check(new RegExp(`"at":7,"day":"${DAY}","passed":0`).test(done.kept ?? ""), "its last page keeps the day, the week's seventh, and no card before it did", `at the guide's last page the week is ${done.kept}`);
     check(!done.frame && !done.week, "with nothing of the week drawn on it", `the guide's last page shows the frame: ${done.frame}, the week's words: ${done.week}`);
     await still(page, "guide-1-ready");
