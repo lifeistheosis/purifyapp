@@ -110,9 +110,9 @@ export function partOfSection(index: WorkIndex, n: number): number | null {
   return place < 0 ? null : partOfPlace(index, place);
 }
 
-/** A section's words as one text: what a note's span is counted in. */
+/** A section's words as one text: what a note's span is counted in. An empty slot (a footnote taken out, a paragraph that stands elsewhere now) is no part of it. */
 export function sectionText(section: Pick<PartSection, "paragraphs">): string {
-  return section.paragraphs.join("\n\n");
+  return section.paragraphs.filter((p) => p.trim()).join("\n\n");
 }
 
 /** [where the note starts in its section's text, how many characters it is]. */
