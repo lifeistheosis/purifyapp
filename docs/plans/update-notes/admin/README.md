@@ -415,13 +415,15 @@ January 2, 2027. By `all-in.md` each chat writes its new words in English alone,
 | `communityNew` | A post's own page (N44) | 2 |
 | `plusNew` | The page of Purify Plus (N72) | 16. Two more are a test build's own look at Plus as a member, and stay English |
 | `learnNew` | "What will you learn?" (N32) | 3 |
+| `ambienceNew` | Ambience: ten sounds, two side by side (N36) | 25 |
 
 Each part was written for its place on the screen, in the words the pages round it already use, and **read a second time** by a fresh reader who knew only the lines and their places. Each thing such a reader found was weighed, and most were taken. Wrapped was read as a whole story, from its first card to its last, in each language. The two lines of Community were not read a second time: they are words that stand on other pages already.
 
-**Still to come:** `come`, "Come with me" (N28). Its 33 lines are written in all twenty languages and read twice, and lie in `come-languages.json`: they go in once his priest has read the English, and a line he changes is written anew first. And the lines of Wrapped that his priest may change (`../wrapped/for-his-priest.md`).
+**Still to come:** `come`, "Come with me" (N28). Its 33 lines are written in all twenty languages and read twice, and lie in `come-languages.json`: they go in once his priest has read the English, and a line he changes is written anew first. And the lines of Wrapped that his priest may change (`../wrapped/for-his-priest.md`). `newcomer` ("Start here" and the first Liturgy, N31 and N27) and `clarity` (the councils in plain words, N39) come after his priest too: their own chat says when.
 
 **Worth knowing:**
 
+- **The wooden board of Mount Athos has its own Church name** where readers know it: "τάλαντο" in Greek, "било" in Russian and Ukrainian, "клепало" in Serbian and Bulgarian, "toacă" in Romanian, "ناقوس" in Arabic, "simandre" in French, "simandro" in Italian. Elsewhere it is a wooden board, as in English.
 - **A line that tells a reader which button to press names it by the word on it** in that language ("Hold a verse, then Study, then Gather"). When such a button gets another name, the line goes with it: `florNew.howBibleLine` and `florNew.howFathersLine` quote `bible.strip.study`, `bible.gatherToFlorilegium` and `study.gather`.
 - **No native speaker has read them.** They are menus and short lines, no prayer and no Scripture. The ones I would show a native reader first: **Georgian, Nepali and Filipino**, then Urdu. What I would ask them:
   - Nepali: "ब्याज" is our word for a badge, and it is also the word for interest on a loan (15 lines). Would "बिल्ला" be better?
@@ -430,7 +432,7 @@ Each part was written for its place on the screen, in the words the pages round 
   - Greek: "Ο προστάτης άγιός σας" stands before a woman saint's name too.
 - **A reader's own gathering has one word in each language,** on the Florilegium's page, on the Plus page and in Study: "recopilación" in Spanish, "tipon" in Filipino, "kumpulan" in Indonesian, "сборник" in Russian, "збірка" in Ukrainian. Each had two or three. The sets of questions and the themes keep their own word.
 - **Georgian has no capital letters.** The code raised a line's first letter in every language, and in Georgian that gave an old letter which many phones draw as an empty box. One place raises it now (`lib/i18n/capital.ts`), it leaves Georgian alone, and a test keeps every other file from doing it by hand. In Greek the month that opens a sentence has its plain form now.
-- **Four languages speak to the reader in one way now** (January 2). Each had mixed two, so one page was warm and the next one formal. The voice is the one that most of that language's own lines had already:
+- **Every language speaks to the reader in one way now** (January 2). Twelve had mixed two, so one page was warm and the next one formal. The voice is the one that most of that language's own lines had already:
 
   | | The reader is | Lines brought to it |
   |---|---|---|
@@ -438,10 +440,19 @@ Each part was written for its place on the screen, in the words the pages round 
   | Romanian | "tu" | 400 |
   | Hungarian | "te" | 235 |
   | Greek | "εσείς", the polite form | 120 |
+  | Spanish | "tú" | 104 |
+  | Bulgarian | "вие", the polite form | 94 |
+  | Serbian | "ви", the polite form | 88 |
+  | Georgian | "თქვენ", the polite form | 72 |
+  | Turkish | "siz", the polite form | 70 |
+  | Filipino | "ka" | 59 |
+  | Ukrainian | "ви", the polite form | 27 |
+  | Indonesian | "Anda", the polite form | 4 |
 
-  Each line was read a second time, old beside new. **What stays formal:** the page that greets a priest who has just been verified. **What was not touched:** prayers, Scripture, hymns, and the shop's page of shipping and returns, which is legal text. In Greek three of its lines say "you" the warm way, and in Romanian and Hungarian seven and six the formal way: a mend of their own, at Ven's word. The line of the sign-up page that leads to the terms says the same as before. A test holds all four, with each exception by name and reason (`lib/i18n/__tests__/oneVoice.test.ts`).
+  French, Italian, Polish, Portuguese, Russian, Nepali and Urdu had one voice already, and Arabic has no such pair of words. The first four were asked for; the other eight were found while those were being read, and are the same mend.
+
+  Each line was read a second time by somebody else, old beside new. **What stays formal:** the page that greets a priest who has just been verified. **What stays short:** a button in Bulgarian, Serbian and Turkish is one bare command ("Отвори", "Kaydet"), as those languages word their buttons. **What was not touched:** prayers, Scripture, hymns, and the shop's page of shipping and returns, which is legal text. In Greek three of its lines say "you" the warm way, and in Romanian and Hungarian seven and six the formal way: a mend of their own, at Ven's word. The line of the sign-up page that leads to the terms says the same as before. A test holds nineteen languages, with each exception by name and reason (`lib/i18n/__tests__/oneVoice.test.ts`). What no test can tell apart (Spanish "su" is "your" and "their") was read by eye. **Not yet looked at on a screen.**
 - **Wrong words mended with them:** the sign-up page in Romanian promised "the series of prayers" where the English says highlights; the ambassador's page in Hungarian said a paused link counts nothing "while it is resumed".
-- **Still mixed, and small:** the guide to a first Liturgy in Spanish and Filipino speaks formally where the rest of those languages does not. In Ukrainian, Bulgarian, Serbian, Russian and Georgian it is a handful of lines each.
 - **How long ago something was** ("this minute", "3 hours ago") is said by the phone or the browser itself. The Chromium of this machine knows no such words in Georgian and Nepali, and says them in English: the Florilegium's "Last synced", a post's age. To look at once on a real phone.
 - **The Lord's Prayer** has its name in each language from that Church's own prayer book, and no word of the prayer itself was written by us.
 - **Older lines mended on the way:** in Arabic the line under a book's title mixed its order, in three places; in Turkish the Great Fast had two names; "About" on a prayer's page said "About the chant" in five languages and has a key of its own now (`prayers.reader.about`); "Cappadocian" is the place's own name in Russian and Ukrainian, which fits its tile; a book's page counted its chapters as English does, so 86 of them had the wrong ending in Russian, Ukrainian and Polish (now by each language's own rule, and a test holds it for every page); Greek minutes broke onto two lines in the Library's time picker and are "λ." now.

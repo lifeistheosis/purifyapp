@@ -113,7 +113,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { asAndroidShell, checkSells, readerWords, sellsOnAndroid } from "./lib/sells-plus.mjs";
-import { go } from "./lib/shell-server.mjs";
+import { go, ORIGIN } from "./lib/shell-server.mjs";
 import { keepVerdicts, saidVerdict, sumOf, walkingOn } from "./lib/stretches.mjs";
 import { openPhone } from "./mock-check.mjs";
 
@@ -434,6 +434,14 @@ async function slowWalk(page, selector, ms) {
     await page.unroute(scripts, gate);
   }
   return { from, to: await pathOf(page), pictured: await seen(page), frames: await page.evaluate(() => window.__outlineSeen.frames), held, ms };
+}
+
+/** The app opened at a page, and rested for as long as the outlines take to come in. `go` comes by way of Today: by then the tab bar has
+ *  fetched the other tabs whole, and none of them is slow. */
+async function openHere(page, to) {
+  await page.goto(`${ORIGIN}${to}`, { waitUntil: "load", timeout: 120000 });
+  await page.waitForFunction(() => typeof window.next?.router?.push === "function", null, { timeout: 30000 });
+  await sleep(page, 1200);
 }
 
 /** What a slow page's walk must have been: `judge`, and what became of the outline. */
@@ -966,7 +974,7 @@ export async function checkRouteMotion({ film = null, scale = 1, tell = null } =
         } else {
           r = await walk(page, "council-book", () => page.locator("[data-walk-target]").first().click(), { film });
           const faults = judge(r, { old: "route-leave", fresh: "route-settle", to: decree.href, carried: "alone" });
-          if (!(await page.locator("[data-opening-cover] [data-cover]").count())) faults.push("the document's page has no cover at its head");
+          if (!(await page.locator("[data-book-front] [data-about-book]").count())) faults.push("the document's page has no cover at its head");
           note(going, faults, `${r.from} to ${r.to}`);
           if (film) await sheet(ctx, film, "council-book", r.stills);
           r = await walk(page, "council-book-back", () => page.locator(chevron).first().click());
@@ -1205,7 +1213,8 @@ export async function checkRouteMotion({ film = null, scale = 1, tell = null } =
         await page.locator(bookRow).first().scrollIntoViewIfNeeded();
         await sleep(page, 600);
         r = await walk(page, "bible-row", () => page.locator(bookRow).first().click());
-        const leaving = judge(r, { old: "route-leave", fresh: "route-settle", to: "/bible/1-kings/1" });
+        // A chapter comes in where it will stand (lib/ui/routeMotion.ts, moveOf: his N3).
+        const leaving = judge(r, { old: "route-leave", fresh: "route-arrive", to: "/bible/1-kings/1" });
         // A chapter turned inside the reader: not a step.
         const turned = await page.evaluate(() => {
           const a = [...document.links].find((x) => x.getAttribute("href") === "/bible/1-kings/2/");
@@ -1390,8 +1399,7 @@ export async function checkRouteMotion({ film = null, scale = 1, tell = null } =
         const fresh = await openPhone({ scale, browser });
         await fresh.ctx.addInitScript(watchTransitions);
         try {
-          await go(fresh.page, "/prayers/");
-          await sleep(fresh.page, 1200);
+          await openHere(fresh.page, "/prayers/");
           const slow = await slowWalk(fresh.page, '[data-tab-bar] a[href="/discover/"]', ms);
           note(
             name,
@@ -1426,8 +1434,7 @@ export async function checkRouteMotion({ film = null, scale = 1, tell = null } =
     // simply there, with nothing left of the outline over the page.
     await stretch(["with motion reduced, a page that is slow to come is simply there, and so is its outline before it"], async ([name]) => {
       if (!still) throw new Error("the phone with motion reduced never opened");
-      await go(still.page, "/prayers/");
-      await sleep(still.page, 1200);
+      await openHere(still.page, "/prayers/");
       const slow = await slowWalk(still.page, '[data-tab-bar] a[href="/discover/"]', 700);
       const quiet = [];
       const shown = slow.frames.find((f) => f.outline);
