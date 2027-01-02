@@ -14,6 +14,7 @@ import { SaveStrip } from "@/components/community/profile/SaveStrip";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ImageCropSheet, type CropShape } from "@/components/profile/ImageCropSheet";
 import { PatronChooser } from "@/components/profile/PatronChooser";
+import { HeadOutline } from "@/components/profile/ReaderCardOutline";
 import { READER_PICTURE } from "@/components/profile/ReaderIdentity";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Eye } from "@/components/ui/icons/Eye";
@@ -123,7 +124,7 @@ const PARISH_MAX = 80;
 /** Plus, whatever their value (the banner and the theme are Plus only outside the greys). */
 const PLUS_KEYS: readonly (keyof LookDraft)[] = ["decoration", "effect", "nameColor", "bannerMotion", "hiddenBadges"];
 /** What Before and Now are about. */
-const LOOK_KEYS: readonly (keyof LookDraft)[] = [...PLUS_KEYS, "bannerColor", "themePrimary", "themeAccent"];
+const LOOK_KEYS: readonly (keyof LookDraft)[] = [...PLUS_KEYS, "bannerColor", "picture", "themePrimary", "themeAccent"];
 
 /** How long "Saved." is said, as the florilegium says its own (components/florilegium/AddToFlorilegium.tsx). */
 const SAID_MS = 2400;
@@ -143,6 +144,7 @@ function draftFrom(p: MyProfile): Draft {
     verseChapter: chapter,
     verseVerse: verse,
     bannerColor: p.saved.bannerColor,
+    picture: p.subscribed && Boolean(p.saved.bannerUrl),
     themePrimary: p.saved.themePrimary,
     themeAccent: p.saved.themeAccent,
     decoration: p.saved.decoration,
@@ -224,6 +226,8 @@ export function ProfileEditor() {
   // Before or Now, once the reader has asked for either: both stand at rest and at once. A new choice plays again.
   const [beside, setBeside] = useState<"before" | "now" | null>(null);
   const [whole, setWhole] = useState(false);
+  // Asked for again, after it could not be had.
+  const [tries, setTries] = useState(0);
   // Whether Community's notifications arrive anywhere: its switch says on only where they do.
   const reach = useAlertsReach();
 
@@ -260,7 +264,7 @@ export function ProfileEditor() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [tries]);
 
   // "Saved." is said for a moment and leaves; what went wrong stays until the reader's next change.
   useEffect(() => {
@@ -277,11 +281,27 @@ export function ProfileEditor() {
 
   if (state !== "ready" || !profile || !draft || !saved) {
     if (state !== "loading") {
-      return <p className="ui-line py-10 text-center">{state === "unavailable" ? t("profile.notOpenYet") : t("profile.loadFailed")}</p>;
+      return (
+        <div className="grid justify-items-center gap-4 py-10 text-center">
+          <p className="ui-line">{state === "unavailable" ? t("profile.notOpenYet") : t("profile.loadFailed")}</p>
+          {state === "error" ? (
+            <button
+              type="button"
+              className="ui-quiet"
+              onClick={() => {
+                setState("loading");
+                setTries((n) => n + 1);
+              }}
+            >
+              {t("error.tryAgain")}
+            </button>
+          ) : null}
+        </div>
+      );
     }
     return (
       <>
-        <Bench {...bench} card={kept} waiting>
+        <Bench {...bench} card={kept} photo={Boolean(kept?.cosmetics.bannerUrl)} waiting>
           {part === "look" ? (
             <div aria-hidden className="pe-tiles pe-waits">
               {Array.from({ length: 8 }, (_, i) => (
@@ -351,7 +371,7 @@ export function ProfileEditor() {
         : { primary: null, accent: null };
     return {
       bannerColor: bannerKept ? (nearestGrey(draft.bannerColor)?.primary ?? null) : normalizeHex(draft.bannerColor),
-      bannerUrl: subscribed ? profile.saved.bannerUrl : null,
+      bannerUrl: draft.picture ? profile.saved.bannerUrl : null,
       themePrimary: theme.primary,
       themeAccent: theme.accent,
       decoration: draft.decoration,
@@ -476,7 +496,10 @@ export function ProfileEditor() {
       if (draft.bannerMotion !== saved.bannerMotion) patch.bannerMotion = draft.bannerMotion;
       if (draft.hiddenBadges.join(",") !== saved.hiddenBadges.join(",")) patch.hiddenBadges = draft.hiddenBadges;
     }
-    const nothingElse = Object.keys(patch).length === 0;
+    // A cloth chosen in the place of the reader's own picture: the picture is let go as the cloth is saved.
+    const pictureOff = saved.picture && !draft.picture;
+    const unpatched = Object.keys(patch).length === 0;
+    const nothingElse = unpatched && !pictureOff;
     if (nothingElse && !nameChanged) {
       // Only spaces were typed, or the name was emptied: the one kept stands in the field again.
       if (draft.name !== saved.name) setDraft({ ...draft, name: saved.name });
@@ -502,6 +525,22 @@ export function ProfileEditor() {
         setSaving(false);
         setMessage(trying ? { tone: "ok", text: t("profile.savedFreeParts"), stays: UNDO_MS } : { tone: "ok", text: t("profile.saved") });
         return;
+      }
+    }
+    if (pictureOff) {
+      const off = await removeBanner();
+      if (!off.ok) {
+        setSaving(false);
+        return setMessage({ tone: "error", text: errorText(off.code) });
+      }
+      // Gone by itself, as the name is saved by itself.
+      const bare = off.profile ?? { ...profile, name, saved: { ...profile.saved, bannerUrl: null }, cosmetics: { ...profile.cosmetics, bannerUrl: null } };
+      setProfile(bare);
+      setSaved({ ...saved, name, picture: false });
+      rememberMyCard(bare);
+      if (unpatched) {
+        setSaving(false);
+        return setMessage({ tone: "ok", text: t("profile.saved") });
       }
     }
     const res = await saveMyProfile(patch);
@@ -554,14 +593,20 @@ export function ProfileEditor() {
     } else setMessage({ tone: "error", text: res.error ?? t("community.photoFailed") });
   }
 
-  async function changeBanner(file: File | null) {
+  /** A picture is sent as it is placed, so it is on the card, and kept, at once; a cloth in its place waits for Save. */
+  async function changeBanner(file: File) {
     if (!subscribed) return upgrade.open("profile");
     setBannerBusy(true);
     setMessage(null);
-    const res = file ? await uploadBanner(file) : await removeBanner();
+    const res = await uploadBanner(file);
     setBannerBusy(false);
     if (!res.ok) return setMessage({ tone: "error", text: res.error || errorText(res.code) });
-    if (res.profile) setProfile(res.profile);
+    if (!res.profile) return;
+    setProfile(res.profile);
+    rememberMyCard(res.profile);
+    setSaved((s) => (s ? { ...s, picture: true } : s));
+    setDraft((d) => (d ? { ...d, picture: true } : d));
+    setBeside(null);
   }
 
   const counter = (n: number, max: number) => (
@@ -578,6 +623,7 @@ export function ProfileEditor() {
       <Bench
         {...bench}
         card={shownAs}
+        photo={subscribed && Boolean(profile.saved.bannerUrl)}
         // Your own card shows all of it even while it is private: the preview shows what you are hiding.
         about={<ProfileRest profile={{ ...shownAs, private: false }} />}
         actions={
@@ -608,10 +654,10 @@ export function ProfileEditor() {
             subscribed={subscribed}
             badges={choosable}
             picture={{
-              url: cosmetics.bannerUrl,
+              url: subscribed ? profile.saved.bannerUrl : null,
               busy: bannerBusy,
               onChoose: () => (subscribed ? bannerRef.current?.click() : upgrade.open("profile")),
-              onRemove: () => void changeBanner(null),
+              onBack: () => set({ picture: true, bannerColor: saved.bannerColor }),
             }}
             dayOf={dayOf}
             // Once something of Plus is tried on, the strip at the foot has the same button.
@@ -926,6 +972,7 @@ function Bench({
   onTool,
   tools,
   card,
+  photo = false,
   waiting = false,
   still = false,
   about,
@@ -942,6 +989,8 @@ function Bench({
   onTool: (tool: Tool) => void;
   tools: readonly Tool[];
   card: PublicProfile | MyCard | null;
+  /** The reader has a banner picture of their own, on the card or a tap away. */
+  photo?: boolean;
   waiting?: boolean;
   /** Nothing plays: the card is being compared with itself. */
   still?: boolean;
@@ -1017,6 +1066,7 @@ function Bench({
       <div ref={held} data-under-bar="" className="pe-stage">
         <div
           data-profile-community="editor"
+          data-photo={photo ? "" : undefined}
           className={cn("pe-card", surface ? surfaceClass(surface) : "pf-ground")}
           style={{ ...surface?.style, "--pe-band": `${stage.band}px` } as CSSProperties}
         >
@@ -1043,9 +1093,12 @@ function Bench({
               }
             />
           ) : (
-            <div aria-label={t("profile.loading")} className="px-4 pb-4 pt-10">
-              <SkeletonList rows={2} />
-            </div>
+            <>
+              <p role="status" className="sr-only">
+                {t("profile.loading")}
+              </p>
+              <HeadOutline size={low ? "low" : "card"} round={low ? undefined : stage.face} />
+            </>
           )}
           {/* The one change that a head does not show: the medals that will be seen, in their order. */}
           {part === "look" && tool === "badges" && card && stage.way !== "wide" ? (

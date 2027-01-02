@@ -142,7 +142,7 @@ describe("a dashed box", () => {
   it("is gone from the four places no walk reaches, each with a whole fine edge", () => {
     // No color: since N42 the profile's None is a tile like the others, the plain cloth of the look, not an empty ring.
     for (const part of ["ProfileEditor.tsx", "EditorLook.tsx", "PieceTile.tsx", "editor.css"]) expect(read(`components/community/profile/${part}`), part).not.toMatch(/dashed|dotted/);
-    expect(read("components/community/profile/EditorLook.tsx").match(/label=\{none\}/g)).toHaveLength(3);
+    expect(read("components/community/profile/EditorLook.tsx").match(/label=\{none\}|cloth\(null, none\)|tile\("none", none,/g)?.length).toBeGreaterThanOrEqual(4);
     expect(read("components/shop/OrdersClient.tsx")).toContain('<li className="ui-card flex items-center gap-3 px-3 py-2.5">');
     expect(read("components/desktop/DiscordPreviewCard.tsx")).toContain('request ? "border-white/10 bg-[#1b1c1f]" : "border-white/15 bg-[#111214]",');
     expect(tsxCode(read("components/community/CommunityClient.tsx"))).not.toMatch(/border-dashed|border-dotted/);

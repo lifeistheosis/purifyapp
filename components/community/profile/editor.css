@@ -231,8 +231,9 @@
   overflow: hidden;
   padding: 10px calc(var(--spacing) * 4) 0;
  }
- /* Their own picture is cut three to one, and is chosen whole. */
- .pe-card .pf-head:not([data-size="low"]) .pf-band[data-pictured] .pf-cloth {
+ /* Their own picture is cut three to one, and is chosen whole. Where there is one a cloth takes its height, so that
+    nothing moves under the finger that goes from one to the other. */
+ .pe-card[data-photo] .pf-head:not([data-size="low"]) .pf-cloth {
   height: auto;
   aspect-ratio: 3 / 1;
  }
@@ -456,4 +457,11 @@
  margin-inline: calc(var(--spacing) * -4);
  padding-inline: 8px;
  border-bottom: 1px solid var(--line);
+}
+/* With motion off a choice is there, or is not. */
+html[data-motion="reduce"] :is(.pe-ring, .pe-set, .pe-groups) {
+ animation: none;
+}
+html[data-motion="reduce"] :is(.pe-swatch, .pe-under, .pe-tools > button) {
+ transition: none;
 }

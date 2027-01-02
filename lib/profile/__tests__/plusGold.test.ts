@@ -232,7 +232,7 @@ describe("the editor", () => {
   it("offers the greys to everyone, and tries the Church's colours on like a Plus option", () => {
     // The banner's and the theme's, each before the line that parts what is free from what comes with Plus.
     expect(choices.match(/GREYS\.map\(\(g\) =>/g)).toHaveLength(2);
-    expect(choices).toContain("{BANNER_COLORS.map((c) => (");
+    expect(choices).toContain("{BANNER_COLORS.map((c) => cloth(");
     expect(choices.indexOf("GREYS.map((g) =>")).toBeLessThan(choices.indexOf("BANNER_COLORS.map((c) =>"));
     expect(src).toContain("plusBannerChanged(a, b) ||");
     expect(src).toContain("plusThemeChanged(a, b) ||");

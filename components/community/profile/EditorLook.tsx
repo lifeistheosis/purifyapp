@@ -45,6 +45,8 @@ import { tabForKey } from "@/lib/ui/sectionTabs";
 /** What of a draft is its look (ProfileEditor.tsx). */
 export type LookDraft = {
   bannerColor: string | null;
+  /** Whether the reader's own picture is on the band. A cloth chosen takes its place, and it comes back with a tap until the choice is saved. */
+  picture: boolean;
   themePrimary: string | null;
   themeAccent: string | null;
   decoration: string | null;
@@ -157,7 +159,8 @@ export function LookTiles({
   subscribed: boolean;
   /** The badges that may be kept off. */
   badges: readonly { id: string }[];
-  picture: { url: string | null; busy: boolean; onChoose: () => void; onRemove: () => void };
+  /** The reader's own banner picture, as the website has it, the way to send another, and the way back to this one. */
+  picture: { url: string | null; busy: boolean; onChoose: () => void; onBack: () => void };
   /** Under a season's name: that it is here, or its day. */
   dayOf: (id: string) => { day: string; spoken?: string };
   /** To Plus, or nothing while the strip at the foot offers it. */
@@ -211,29 +214,33 @@ export function LookTiles({
   if (tool === "banner") {
     const known = GREYS.some((g) => g.primary === draft.bannerColor) || BANNER_COLORS.some((c) => c.hex === draft.bannerColor);
     const own = known ? null : draft.bannerColor;
+    // The reader's own picture lies over the cloth, so while it is on no cloth is the one chosen, and a cloth tapped takes
+    // its place on the card at once. The picture waits on its own tile, a tap away, until the choice is saved.
+    const cloth = (color: string | null, label: string) => (
+      <PieceTile key={color ?? "none"} high={68} on={!draft.picture && (draft.bannerColor || null) === color} label={label} plate={plate} onClick={() => set({ bannerColor: color, picture: false })}>
+        {band({ bannerColor: color })}
+      </PieceTile>
+    );
     return (
       <div role="radiogroup" aria-label={t(WHOLE.banner)} className="pe-set">
         {sets(
           <>
-            <PieceTile high={68} on={!draft.bannerColor} label={none} plate={plate} onClick={() => set({ bannerColor: null })}>
-              {band({ bannerColor: null })}
-            </PieceTile>
-            {GREYS.map((g) => (
-              <PieceTile key={g.id} high={68} on={draft.bannerColor === g.primary} label={t(`profile.color.${g.id}`)} plate={plate} onClick={() => set({ bannerColor: g.primary })}>
-                {band({ bannerColor: g.primary })}
-              </PieceTile>
-            ))}
+            {cloth(null, none)}
+            {GREYS.map((g) => cloth(g.primary, t(`profile.color.${g.id}`)))}
           </>,
           <>
-            {BANNER_COLORS.map((c) => (
-              <PieceTile key={c.id} high={68} on={draft.bannerColor === c.hex} label={t(`profile.color.${c.id}`)} plate={plate} onClick={() => set({ bannerColor: c.hex })}>
-                {band({ bannerColor: c.hex })}
-              </PieceTile>
-            ))}
-            <OwnColor high={68} on={own !== null} label={`${t("profile.customColor")}${plus}`} value={draft.bannerColor ?? NO_BANNER} plate={plate} onChange={(hex) => set({ bannerColor: normalizeHex(hex) })}>
+            {BANNER_COLORS.map((c) => cloth(c.hex, t(`profile.color.${c.id}`)))}
+            <OwnColor high={68} on={own !== null && !draft.picture} label={`${t("profile.customColor")}${plus}`} value={draft.bannerColor ?? NO_BANNER} plate={plate} onChange={(hex) => set({ bannerColor: normalizeHex(hex), picture: false })}>
               {own ? band({ bannerColor: own }) : undefined}
             </OwnColor>
-            <PieceTile as="toggle" high={68} on={Boolean(picture.url)} label={picture.busy ? t("profile.bannerUploading") : t("profile.bannerPicture")} plate={plate} onClick={picture.onChoose}>
+            <PieceTile
+              as="toggle"
+              high={68}
+              on={draft.picture}
+              label={picture.busy ? t("profile.bannerUploading") : t("profile.bannerPicture")}
+              plate={plate}
+              onClick={picture.url && !draft.picture ? picture.onBack : picture.onChoose}
+            >
               {picture.url ? (
                 // The reader's own upload, as it lies on their band.
                 <ArrivingImage src={picture.url} referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover" />
@@ -243,10 +250,10 @@ export function LookTiles({
             </PieceTile>
           </>,
         )}
-        {picture.url ? (
+        {draft.picture ? (
           <div className="pe-plus">
             <p className="ui-caption">{t("profile.bannerHint")}</p>
-            <button type="button" onClick={picture.onRemove} disabled={picture.busy} className="ui-quiet">
+            <button type="button" onClick={() => set({ picture: false })} disabled={picture.busy} className="ui-quiet">
               {t("profile.bannerRemove")}
             </button>
           </div>
