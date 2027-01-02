@@ -64,27 +64,50 @@ export function wordsHeightOf(el: HTMLTextAreaElement, upTo: number = el.value.l
   return height;
 }
 
+/** What the keys may take of a screen, at the most: a phone's keyboard with its row of words and its row of figures. */
+const KEYS_AT_MOST = 0.45;
+
+/** Where a field stands in its sheet, from the sheet's top edge; `under` is what stands under the body (a foot row, the panel's padding). */
+type FieldInSheet = { fieldTop: number; fieldBottom: number; wordsHeight: number; under: number };
+
+/** The least a sheet stands above the keys, for the line being written to show whole. */
+const leastFor = ({ under, ...field }: FieldInSheet) => scrollForWritingLine({ ...field, scrollerBottom: 0 }) + under;
+
 /**
- * How tall a sheet that stands on the keyboard (Sheet `keyboard`) is held as
- * the keyboard comes, or null to let it rise to its cap as before. For the
- * living's sheet is 733px, taller than the 544 a 300px keyboard leaves at 390
- * by 844, so its edge rose from 110.6 to 12.8 in one frame and the name field
- * from 266 to 168.5 (build 97, the sheets' rest). Now its edge stays where it
- * stood while the line being written still shows under it, by the same rule
- * the body keeps (scrollForWritingLine): the panel ends at the keyboard and its
- * body scrolls. It rides up only when the field would be covered.
+ * Whether a sheet that stands on the keyboard (Sheet `keyboard`) goes up with the keys, step by step, or keeps its edge while
+ * they come. Asked once, at their first step, when nobody knows yet how tall they will be: so against more than any
+ * keyboard takes. `height` is the panel at rest, `foot` where it stood, from the top of the window.
  *
- * `height` is the panel at rest before the keyboard, `rise` how far the
- * keyboard moved the foot up; the field is measured from the panel's top edge,
- * `under` is what stands under the body (a foot row, the panel's padding).
+ * It goes with them when all of it will stand above them (a name and its button), or when they would cover its field and it
+ * has to go up all the same. Only a tall sheet whose field stands high in it keeps its edge.
+ *
+ * Until 2027-01-02 every step was asked alone. That was right while the keys came in one; since build 98 the Android app
+ * brings them in a step for every frame, so a short sheet kept its edge while its field still showed and let go in the one
+ * frame it would not: "Begin a new gathering" went from 669 to 444 in it, and a note's sheet was held a second time half way,
+ * with its Save under the keys (docs/plans/update-notes/own/checks/keyboard.mjs).
  */
-export function heldHeight({ height, rise, fieldTop, fieldBottom, wordsHeight, under }: { height: number; rise: number; fieldTop: number; fieldBottom: number; wordsHeight: number; under: number }): number | null {
-  const held = height - rise;
-  return scrollForWritingLine({ fieldTop, fieldBottom, wordsHeight, scrollerBottom: held - under }) === 0 ? held : null;
+export function goesWithKeys({ height, foot, ...field }: FieldInSheet & { height: number; foot: number }): boolean {
+  const left = height - foot * KEYS_AT_MOST;
+  return height <= foot * (1 - KEYS_AT_MOST) || left < leastFor(field);
 }
 
-/** Keep a sheet's body still while the keyboard comes. Returns the way to stop. */
-export function holdFieldOnKeyboard(body: HTMLElement): () => void {
+/**
+ * How tall a sheet that keeps its edge is, as the keys come: it ends where they begin, and its body scrolls. For the
+ * living's sheet is 733px, taller than the 544 a 300px keyboard leaves at 390 by 844, so its edge rose from 110.6 to 12.8
+ * in one frame and the name field from 266 to 168.5 (build 97, the sheets' rest). `rise` is how far the keys have moved its
+ * foot up. Where they are taller than any reckoned with, the line being written stays above them and the edge goes up as
+ * far as that asks, a step with each of theirs.
+ */
+export function heldHeight({ height, rise, ...field }: FieldInSheet & { height: number; rise: number }): number {
+  return Math.min(height, Math.max(height - rise, leastFor(field)));
+}
+
+/**
+ * Keep a sheet's body still while the keyboard comes. Returns the way to stop. `toGo` says how far below its resting place
+ * the sheet is drawn at this moment: while it still rises its field is under the keys and will not be, and the body
+ * scrolled the field up under the sheet's head and back again in between (2027-01-02, a gathering's name, up to 117px).
+ */
+export function holdFieldOnKeyboard(body: HTMLElement, toGo: () => number = () => 0): () => void {
   const vv = window.visualViewport;
   let anchor = body.scrollTop;
   let until = 0;
@@ -101,7 +124,7 @@ export function holdFieldOnKeyboard(body: HTMLElement): () => void {
       fieldBottom: box.bottom,
       wordsHeight: el instanceof HTMLTextAreaElement ? wordsHeightOf(el, el.selectionEnd) : box.height,
       // The body's foot, or the keyboard's top where it lies over the page (a phone's browser).
-      scrollerBottom: Math.min(body.getBoundingClientRect().bottom, vv ? vv.offsetTop + vv.height : window.innerHeight),
+      scrollerBottom: Math.min(body.getBoundingClientRect().bottom, (vv ? vv.offsetTop + vv.height : window.innerHeight) + toGo()),
     };
   };
   const holding = () => !finger && performance.now() <= until;
