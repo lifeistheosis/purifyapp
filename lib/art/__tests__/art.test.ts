@@ -39,13 +39,11 @@ describe("Silver Night's pictures", () => {
   });
 
   it("the Plus pages show our own library to every reader, whether the rest of the set is lit or not (his yes, 2026-12-27)", () => {
-    for (const file of ["components/premium/PlanScreen.tsx", "components/billing/KeptPaywall.tsx"]) {
-      const src = read(file);
-      expect(src, file).toContain("src={ART.plus.webp}");
-      expect(src, file).toContain("width={ART.plus.width}");
-      expect(src, file).toContain("height={ART.plus.height}");
-      expect(src, file).not.toMatch(/useArt|ART_LIVE|premium\/scribe/);
-    }
+    // Drawn once, in the card that says why Plus exists (KeptCard), and that card stands on every page of Plus.
+    const card = read("components/billing/KeptPaywall.tsx");
+    for (const own of ["src={ART.plus.webp}", "width={ART.plus.width}", "height={ART.plus.height}"]) expect(card, own).toContain(own);
+    for (const file of ["components/premium/PlanScreen.tsx", "components/billing/PlusPaywall.tsx", "components/billing/UpgradeModal.tsx"]) expect(read(file), file).toContain("<KeptCard");
+    for (const file of ["components/premium/PlanScreen.tsx", "components/billing/KeptPaywall.tsx", "components/billing/PlusPaywall.tsx"]) expect(read(file), file).not.toMatch(/useArt|ART_LIVE|premium\/scribe/);
   });
 
   it("a place's head takes the picture under the place's own name", () => {

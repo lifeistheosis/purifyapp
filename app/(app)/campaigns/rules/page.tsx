@@ -16,7 +16,7 @@ export default function CampaignRulesPage() {
   // open for: see app/(app)/campaigns/page.tsx.
   if (!campaignsInBuild()) notFound();
   return (
-    <CampaignsGate>
+    <CampaignsGate bar={<MobileTopBar titleKey="community.prayTogether" back backFallback="/community#pray" />}>
       <MobileTopBar titleKey="campaigns.rules.title" back backFallback="/community#pray" revealTitleOn={RULES_TITLE} />
       <CampaignRules />
     </CampaignsGate>

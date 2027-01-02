@@ -18,7 +18,7 @@ export const metadata = {
 export default function OwnPrayersPage() {
   if (!campaignsInBuild()) notFound();
   return (
-    <CampaignsGate>
+    <CampaignsGate bar={<MobileTopBar titleKey="community.prayTogether" back backFallback="/community#pray" />}>
       <MobileTopBar titleKey="community.prayTogether" back backFallback="/community#pray" />
       <section className="bg-page px-5 pb-10 pt-4 md:px-8 md:pt-10">
         <div className="mx-auto w-full max-w-[1060px]">

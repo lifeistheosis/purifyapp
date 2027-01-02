@@ -12,6 +12,7 @@ import { ACCOUNT_QUOTES } from "@/lib/councils/accountQuotes";
 import { named } from "@/components/saints/SaintNames";
 import { MobileTopBar } from "@/components/nav/MobileTopBar";
 import { ShareButton } from "@/components/ui/ShareButton";
+import { isPictureLow } from "@/lib/ui/pictureLow";
 import { CouncilHero } from "@/components/councils/CouncilHero";
 import { CouncilFathers } from "@/components/councils/CouncilFathers";
 import { CouncilWords } from "@/components/councils/CouncilWords";
@@ -149,7 +150,7 @@ export default async function CouncilProfilePage({
  </p>
 
  {/* The head: the icon, and the name over its foot. */}
- {picture ? <CouncilHero picture={picture} focus={councilFocus(c.slug)} /> : null}
+ {picture ? <CouncilHero picture={picture} focus={councilFocus(c.slug)} low={isPictureLow(`/councils/${c.slug}`)} /> : null}
  <header className={cn("saint-head-in", picture ? "relative -mt-24 md:mt-6" : "pt-8 md:pt-0")}>
  {/* Over the icon's foot the kicker wears the house's soft edge of the
      page's ground, in the full ink, and the line under the name takes 80 on

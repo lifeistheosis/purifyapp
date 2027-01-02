@@ -18,7 +18,7 @@
 // (lib/you/you.ts, verseForDay), starred or highlighted. Its words are the
 // ones kept on the device, or read once from the website and kept
 // (lib/saved/verseWords.ts). A tap on the verse opens it in its chapter;
-// "Learn by heart" opens Remember the verse for it (./PractiseSheet.tsx); Share
+// "Learn by heart" opens the practice of it (components/learn/LearnSheets.tsx); Share
 // sends it as a picture, the way Today's verse is sent (lib/share).
 //
 // Since build 93 note 11 the reader chooses what stands here, and changes it
@@ -26,15 +26,15 @@
 // want. Also allow a learn the quote ... or a custom verse"): a verse, a quote
 // from a text the app carries, or their own words (lib/remember/items.ts).
 // While nothing is chosen the day picks a kept verse, as before. "Change"
-// under the words opens the sheet that chooses (components/learn/
-// ChooseSheet.tsx). A quote opens its place in the book and is shared with
+// under the words opens what to learn (components/learn/Choose.tsx). A quote
+// opens its place in the book and is shared with
 // the place it stands at; the reader's own words are named as theirs, link
 // nowhere, and are not sent out as a picture in Purify's look. A reader who
 // has kept nothing yet is shown the way in, since their own words need no
 // kept verse.
 
 import Link from "next/link";
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 
 import { PlusLock } from "@/components/billing/PlusMark";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
@@ -74,7 +74,8 @@ export function KeptVerse({
   const { t } = useTranslate();
   const locked = usePlusFeatures() === false;
   const { chosen } = useLearning();
-  const learn = useLearnSheets();
+  const card = useRef<HTMLElement>(null);
+  const learn = useLearnSheets({ card });
   // What the reader chose; with nothing chosen, the day's kept verse.
   const item = useMemo<LearnItem | null>(
     () =>
@@ -116,6 +117,7 @@ export function KeptVerse({
       if (!picture) return say("today.verse.couldNotMakePicture");
       const outcome = await shareImage(picture, cardFileName(words.name), item.kind === "quote" ? `${words.text}\n${[words.name, where].filter(Boolean).join(", ")}` : words.name);
       if (outcome === "saved") say("today.verse.pictureSaved");
+      if (outcome === "full") say("bible.downloads.failedSpace");
       if (outcome === "failed") say("today.verse.couldNotMakePicture");
     } catch {
       say("today.verse.couldNotMakePicture");
@@ -166,7 +168,7 @@ export function KeptVerse({
   );
 
   return (
-    <section data-you-verse={item.kind} aria-labelledby={wide ? "life-verse" : "you-verse-title"} className={className}>
+    <section ref={card} data-you-verse={item.kind} aria-labelledby={wide ? "life-verse" : "you-verse-title"} className={className}>
       <div className={cn("ui-card p-0 relative overflow-hidden text-center", wide && "h-full min-h-[300px]")}>
         <div className={cn("relative", wide && "flex h-full min-h-[inherit] flex-col")}>
           {href ? (

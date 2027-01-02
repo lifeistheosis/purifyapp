@@ -1,0 +1,34 @@
+/* A row that answers and opens for more, and a note behind a small button (components/plain/PlainRow.tsx). */
+.plain-row > summary,
+.plain-note > summary {
+ cursor: pointer;
+ list-style: none;
+}
+.plain-row > summary::-webkit-details-marker,
+.plain-note > summary::-webkit-details-marker {
+ display: none;
+}
+/* The line between two rows is the group's own (app/pieces.css); a <summary> is asked for it here. */
+.plain-row + .plain-row > summary > .ui-words::before {
+ content: "";
+}
+.plain-more {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr);
+ justify-items: start;
+ gap: calc(var(--spacing) * 3);
+ padding: 0 calc(var(--spacing) * 4) calc(var(--spacing) * 4);
+}
+.plain-note-words {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr);
+ justify-items: start;
+ gap: calc(var(--spacing) * 3);
+ margin-top: calc(var(--spacing) * 3);
+}
+:is(.plain-row, .plain-note)[open] > summary > svg {
+ transform: rotate(180deg);
+}
+:where([data-motion="full"]) :is(.plain-row, .plain-note) > summary > svg {
+ transition: transform 240ms var(--ease-house);
+}

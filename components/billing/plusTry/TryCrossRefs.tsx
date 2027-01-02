@@ -48,9 +48,9 @@ export default function TryCrossRefs({ row }: TryProps) {
     <>
       <TryWindow label={t(row.name)} tall>
         <div className="px-5 pb-16 pt-5">
-          <p className="font-sans text-ui font-semibold text-paper">{t("bible.crossRefsFor", { reference: reference(verse) })}</p>
+          <p className="font-sans text-ui font-semibold text-ink">{t("bible.crossRefsFor", { reference: reference(verse) })}</p>
           {/* The app's own English verse: it says so and runs left to right in every language (TryBible.tsx). */}
-          <p lang="en" dir="ltr" className="mt-2 font-serif text-body leading-[1.6] text-paper/85">
+          <p lang="en" dir="ltr" className="mt-2 font-serif text-body leading-[1.6] text-ink">
             {johnVerse(verse)}
           </p>
           {refs ? (
@@ -58,7 +58,7 @@ export default function TryCrossRefs({ row }: TryProps) {
               <CrossRefList items={items} />
             </div>
           ) : refs === null ? (
-            <p className="mt-4 font-sans text-detail text-paper/55">{t("bible.wordStudyFailed")}</p>
+            <p className="mt-4 font-sans text-detail text-quiet">{t("bible.wordStudyFailed")}</p>
           ) : (
             <div aria-hidden className="mt-5 space-y-3">
               <Skeleton className="h-4 w-1/3" weight="faint" />

@@ -23,7 +23,7 @@ export default function PrayerRequestPage() {
   return (
     // Whom it is for is read from the address, on the device.
     <ArrivalBoundary>
-      <CampaignsGate>
+      <CampaignsGate bar={<MobileTopBar titleKey="community.prayTogether" back backFallback={HOME} />}>
         <PrayerPage
           bar={<MobileTopBar titleKey="community.prayTogether" back backFallback={HOME} revealTitleOn="pray-name" trailing={<CampaignMenuButton />} />}
           plainBar={<MobileTopBar titleKey="community.prayTogether" back backFallback={HOME} />}

@@ -515,12 +515,14 @@ describe("the tab bar steps away on the reading screens, and on the apps' long p
     // (r3-29 A, "As the Bible reads") a Father's work and a council's
     // document, each chapter as the Bible's page; and since build 98 note 2
     // a life and an event, while their foot pill stands (TextPill's screen,
-    // "make the listen system the same as the Bible listening system").
+    // "make the listen system the same as the Bible listening system");
+    // and since 2.1 (N27) a part of Your first Liturgy, which is read under
+    // its plan of the church, so the words have the room the bars leave.
     const mounts = execFileSync("git", ["grep", "-l", "useScrollAway();", "--", "app", "components", "lib"], { cwd: root, encoding: "utf8" })
       .split("\n")
       .filter(Boolean)
       .filter((f) => !f.includes("__tests__"));
-    expect(mounts.sort()).toEqual([SCREEN, "components/theology/StudyReader.tsx", "components/saints/WritingReader.tsx", "components/councils/CouncilReader.tsx", "components/reading/TextPill.tsx"].sort());
+    expect(mounts.sort()).toEqual([SCREEN, "components/theology/StudyReader.tsx", "components/saints/WritingReader.tsx", "components/councils/CouncilReader.tsx", "components/reading/TextPill.tsx", "components/start/walk/WalkPage.tsx"].sort());
   });
 
   it("brings what stands on it to the foot while it is away, in the apps alone, as focus mode does", () => {

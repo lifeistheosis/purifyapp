@@ -162,7 +162,6 @@ describe("the one Settings", () => {
       "account.tabs.profile",
       "account.tabs.security",
       "settings.notifications",
-      "settings.notificationsHint",
       "settings.showSupporterMark",
       "settings.showSupporterMarkHint",
       "settings.storage",

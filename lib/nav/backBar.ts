@@ -58,7 +58,9 @@ export const OWN_HEADER_PATTERNS: RegExp[] = [
   // Start here and Your first Liturgy (1.7): phone pages with their own bar,
   // whose way back has a floor (Discover, and Start here).
   /^\/start$/,
-  /^\/start\/first-liturgy$/,
+  // The seven questions of Start here, and the guide's parts (2.1, N31 and N27): each the page before it, one step on.
+  /^\/start\/[^/]+$/,
+  /^\/start\/first-liturgy\/[^/]+$/,
   // "Come with me on Sunday" (N28): the friend's page and the page of the one who invites. The bar starts clear over the
   // church and takes the page's name as its heading goes up under it; back leads home, and to Find a parish.
   /^\/come$/,

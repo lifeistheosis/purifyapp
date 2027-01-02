@@ -26,17 +26,22 @@
 // someone who was refunded. A failed charge shortens it to the day the store
 // gives them to mend it, not to the day before it, and what is said of that plan
 // afterwards does not take those days back (lastDayOf, dayOn, audit F-75).
-// Preserving gifted days across a renewal is a genuinely different problem,
-// because a gift and a subscription both land in one plus_until column and
-// nothing records which days came from where (audit F-53). It is not solved
-// here.
+//
+// A gift and a subscription both land in one plus_until column, so the days of a
+// member with a gift are worked out from what is kept of both, and never from
+// the column (audit F-53, lib/gifts/days.ts). What is here writes everybody
+// else's.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { storeOfSource } from "@/lib/premium/lifetimeBilling";
 
-/** The columns an event speaks for. Pro is a superset of Plus, so a Pro event says both days, and the same one. */
-export type GrantColumns = { plus_until: string; plus_source: string; pro_until?: string };
+/**
+ * The columns an event speaks for. Pro is a superset of Plus, so a Pro event says both days, and the same one. Where a
+ * member's days are worked out from everything that is kept, the renewal and the failed card are said with them
+ * (lib/gifts/days.ts).
+ */
+export type GrantColumns = { plus_until: string; plus_source: string; pro_until?: string; auto_renew?: boolean | null; billing_issue_at?: string | null };
 
 /**
  * @param isPro  does this event carry the `pro` entitlement?
@@ -90,13 +95,21 @@ export type HeldPlans = { plus_until: string | null; plus_source: string | null;
  * letter about an end goes to who lost it in the last two days, so it never went, and "a month on" came early.
  *
  * So the day on the row stands once it has passed: that is when they lost it. Still ahead, the store ended it sooner,
- * and the end is the moment of the word. It is never later than that. Any other word gives the day it names (lastDayOf).
+ * and the end is the moment of the word. It is never later than that.
+ *
+ * A change of plan (PRODUCT_CHANGE) names the last day of the plan they leave, which has been on the row since that plan
+ * was paid for. The payment for the new one comes beside it, and can be the first to land. So it gives its day only where
+ * the row has an earlier one: written over the new plan's, a year just paid for went back to the month (audit F-79).
+ *
+ * Any other word gives the day it names (lastDayOf).
  */
 export function dayOn(row: HeldPlans, event: Parameters<typeof lastDayOf>[0] & { expiration_reason?: unknown }, isPro: boolean, now: Date): number | null {
   const named = lastDayOf(event);
-  if (named === null || event.type !== "EXPIRATION" || !(row.billing_issue_at || event.expiration_reason === "BILLING_ERROR")) return named;
-  const said = Math.min(event.event_timestamp_ms ?? Infinity, now.getTime());
-  return Math.min(said, Math.max(named, Date.parse((isPro ? row.pro_until : row.plus_until) ?? "") || 0));
+  if (named === null) return null;
+  const stands = Date.parse((isPro ? row.pro_until : row.plus_until) ?? "") || 0;
+  if (event.type === "PRODUCT_CHANGE") return named > stands ? named : null;
+  if (event.type !== "EXPIRATION" || !(row.billing_issue_at || event.expiration_reason === "BILLING_ERROR")) return named;
+  return Math.min(event.event_timestamp_ms ?? Infinity, now.getTime(), Math.max(named, stands));
 }
 
 /** A last day from here on has no end to speak of: Plus given for good to readers from before the paywall (scripts/grandfather-plus.mjs), and Plus for life. */

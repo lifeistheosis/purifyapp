@@ -3,6 +3,7 @@
 import { useId, type ReactNode } from "react";
 
 import { Check } from "@/components/ui/icons/Check";
+import { onRadioKeys } from "@/lib/ui/radioKeys";
 
 /**
  * One choice among a few, each a line to tick: how long a prayer is asked
@@ -40,13 +41,7 @@ export function TickLines<T extends string | number>({
             // One stop for the keyboard: the ticked line, or the first.
             tabIndex={on || (value === null && i === 0) ? 0 : -1}
             onClick={() => onChange(o.id)}
-            onKeyDown={(e) => {
-              const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
-              if (!step) return;
-              e.preventDefault();
-              const lines = e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="radio"]');
-              lines?.[(i + step + options.length) % options.length]?.focus();
-            }}
+            onKeyDown={(e) => onRadioKeys(e, options.length, i, () => {})}
             className="ui-row"
           >
             <span aria-hidden className="ui-check" data-on={on ? "" : undefined}>

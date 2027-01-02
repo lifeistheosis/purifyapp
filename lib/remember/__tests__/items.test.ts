@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { ITEMS_MAX, OWN_MAX, cleanItem, cleanItems, isGone, kindOfKey, mergeItems, ownItem, quoteItem, quoteKey, verseItem, type KeptItem, type LearnItem } from "../items";
-import { answer, askedOn, choose, chosenKey, dropItem, dueItem, keepItem, learnablesOf, rememberStore, textOf, verseKey, type SavedVerse } from "../schedule";
+import { answer, askedOn, choose, chosenKey, dropItem, dueItem, keepItem, learnablesOf, putItemBack, rememberStore, textOf, verseKey, type SavedVerse } from "../schedule";
 
 // What a reader learns besides their saved verses (build 93 note 11): a
 // verse by its place, a quote from a text the app carries, their own words.
@@ -153,5 +153,42 @@ describe("the one the reader chose", () => {
     expect(kept.entries[own.key]).toBeUndefined();
     expect(textOf(own.key)).toBeNull();
     expect(learnablesOf([], kept.items)).toEqual([]);
+  });
+
+  it("comes back whole with Undo: its words, how far along it is, the choice, and the day's answer", () => {
+    const own = ownItem("Lord, have mercy.", 5)!;
+    keepItem(own);
+    answer(own.key, true, "2026-11-11");
+    const before = rememberStore();
+    const taken = dropItem(own.key)!;
+    const gone = rememberStore().items[own.key];
+    expect(isGone(gone)).toBe(true);
+    putItemBack(taken);
+    const after = rememberStore();
+    expect(after.entries).toEqual(before.entries);
+    expect(after.answeredKey).toBe(own.key);
+    expect(chosenKey()).toBe(own.key);
+    expect(textOf(own.key)).toBe(own.text);
+    // Added again later than it was taken off, so a phone that heard the one hears the other.
+    const back = after.items[own.key] as LearnItem;
+    expect(back.addedAt).toBeGreaterThan((gone as { gone: number }).gone);
+    expect(mergeItems({ [own.key]: gone }, after.items)[own.key]).toEqual(back);
+  });
+
+  it("does not take the choice back from what the reader chose since", () => {
+    const own = ownItem("Lord, have mercy.", 5)!;
+    keepItem(own);
+    const taken = dropItem(own.key)!;
+    choose(john.key);
+    putItemBack(taken);
+    expect(chosenKey()).toBe(john.key);
+  });
+
+  it("has nothing to give back for what is not there, or is gone already", () => {
+    expect(dropItem("o:nothing")).toBeNull();
+    const own = ownItem("Lord, have mercy.", 5)!;
+    keepItem(own);
+    expect(dropItem(own.key)).not.toBeNull();
+    expect(dropItem(own.key)).toBeNull();
   });
 });

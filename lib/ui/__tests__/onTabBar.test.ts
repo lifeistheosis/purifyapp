@@ -98,10 +98,30 @@ describe("what stands on the tab bar goes with it (his note 52)", () => {
     // The cart's waits under the foot by `translate` while the page's own button is in view.
     expect(code("components/shop/CartClient.tsx")).toContain('checkoutVisible ? "translate-y-full" : "on-tab-bar translate-y-0"');
     expect(code("components/eikonBox/EikonBoxBridge.tsx")).toContain('className="on-tab-bar fixed inset-x-0 bottom-0');
-    expect(code("components/billing/PlusPaywall.tsx")).toMatch(/className=\{cn\("paywall-in sticky [^"]*", side && SIDE_CARD, "on-tab-bar"\)\}/);
+    expect(code("components/billing/PlusPaywall.tsx")).toContain('const HELD = "sticky z-10 mt-8 on-tab-bar [@media(max-height:600px)]:static";');
     // The plans have a flat foot: their ground runs to the screen's edge, and no further, or the page would grow.
     expect(body("[data-plans-dock].on-tab-bar::after")).toContain("height: calc(var(--inset-bottom, 0px) + var(--now-playing-h) + 0.375rem + 1px);");
     expect(body("body[data-bars-screen][data-bars-away] [data-plans-dock].on-tab-bar::after")).toContain("opacity: 1;");
+  });
+
+  it("the plans step back behind their button with it, under the same finger, and what the stores ask to see stays (the update notes' N72)", () => {
+    const dock = code("components/billing/KeptPaywall.tsx");
+    const plans = '[data-dock-held] [data-dock-plans]:not([data-said]):not([data-dock-keys])';
+    // By `translate` and `opacity` alone, so lib/ui/followFinger.ts can hold them under the finger and nothing is laid out again.
+    const moves = new RegExp(`\\n ${plans.replace(/[[\]()]/g, "\\$&")} \\{([^}]*)\\}`).exec(css)?.[1] ?? "";
+    expect(moves.replace(/\s+/g, " ").trim()).toBe("translate: 0 calc(var(--plans-back, 0) * (100% - 1.375rem)); transition: translate var(--plans-turn, var(--reader-back-duration) var(--ease-house));");
+    // With the tab bar in the apps' page; in a sheet and on the website, where no bar moves, by the same rule from their own scroll.
+    expect(css).toMatch(/body\[data-bars-screen\]\[data-bars-away\] \.on-tab-bar\[data-dock-held\],\s*\[data-dock-held\]\[data-dock-away\] \{\s*--plans-back: 1;\s*--plans-turn: var\(--reader-away-duration\) var\(--reader-away-ease\);/);
+    expect(dock).toContain("at = stepAway(at, page.scrollTop, true);");
+    expect(dock).toContain("} else if (isNativeClient()) {");
+    // Where they step back a finger reaches the page under them, and the button and its small print are still to be pressed.
+    expect(css).toMatch(/\[data-dock-held\] :is\(\[data-dock-pay\], \[data-dock-plans\]\[data-said\], \[data-dock-plans\]\[data-dock-keys\]\) \{\s*pointer-events: auto;/);
+    // Not with large letters, where the dock stands at the page's end, nor under a word said over the button, nor for a keyboard.
+    expect(dock).toContain('data-dock-held={large ? undefined : ""}');
+    expect(dock).toContain("said={Boolean(note)}");
+    expect(dock).toContain('e.currentTarget.toggleAttribute("data-dock-keys", byKeyboard(e.target))');
+    // No `:has()` here: it made every small change of a style weigh the whole page (lib/ui/__tests__/cheapHas.test.ts).
+    expect(css.slice(css.indexOf("[data-plans-dock].on-tab-bar::after"), css.indexOf("\n.paywall-choice {"))).not.toContain(":has(");
   });
 
   it("stays where it is while a keyboard's focus keeps the tab bar in sight", () => {

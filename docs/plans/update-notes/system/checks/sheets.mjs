@@ -3,11 +3,12 @@
 import { launch, openApp, shot, sheet, sleep, still, PICS } from "./lib.mjs"; import { tapName } from "./screens.mjs";
 /** id, address, and the taps one after another: a name (a RegExp's text), or a selector in square brackets. */
 export const SHEETS = [
-  ["translation", "/bible/john/1/", "^KJV$"], ["chapters", "/bible/john/1/", "chapter 1\\b.*(pick|choose|change)|(pick|choose|change).*chapter"], ["reader", "/bible/john/1/", "^more actions$", "Reader settings"], ["verse", "/bible/john/1/", "[data-verse-words]"],
+  ["translation", "/bible/john/1/", "^KJV$"], ["chapters", "/bible/john/1/", "chapter 1\\b.*(pick|choose|change)|(pick|choose|change).*chapter"], ["reader", "/bible/john/1/", "^more actions$"], ["verse", "/bible/john/1/", "[data-verse-words]"],
   ["picture", "/account/", "^Share$", "picture"], ["streak", "/", "^4$|streak"], ["bell", "/", "^notifications"], ["question", "/account/", "^change$"],
-  ["church", "/settings/calendar/", "Orthodox Church in America"], ["patron", "/settings/calendar/", "St. Catherine"], ["language", "/settings/language/", "^English$"], ["delete", "/settings/data/", "^Delete account$"], ["signout", "/settings/account/", "^Sign out$"],
+  ["church", "/settings/calendar/", "Orthodox Church in America"], ["patron", "/settings/calendar/", "St. Catherine"], ["language", "/settings/", "^Language"], ["delete", "/settings/data/", "^Delete account$"], ["signout", "/settings/account/", "^Sign out$"],
   ["rope", "/prayers/prayer-rope/", "^Your rope$"], ["ambience", "/prayers/prayer-rope/", "^Ambience$"], ["gathering", "/florilegium/", "^Begin a new gathering$"], ["write", "/journal/", "^Write$"], ["post", "/community/", "^more|options"], ["filter", "/community/", "[role=tablist] ~ button, [role=tablist] + * button"], ["compose", "/community/", "Start a discussion"],
   ["era", "/history/", "^Filter$"], ["about", "/prayers/", "^about|^what|^info"], ["day", "/calendar/", "^(Friday, )?December 25|^25"], ["saint", "/saints/amphilochius-of-iconium/web/", "^St. Cyril|Cyril of Jerusalem"], ["search", "/", "^search"], ["edit", "/account/profile/edit/", "Favorite verse|^John$"],
+  ["learn", "/", "[data-learn-card] [data-learn-change]"], ["practice", "/", "[data-learn-card] [data-learn-change]", "[data-learn-row]"],
 ];
 const [tag, looks, size = "434x964", cols = "6", ids] = process.argv.slice(2); const [wh, lang = "en", letters] = size.split(":"); const [w, h] = wh.split("x").map(Number);
 const q = []; for (const s of SHEETS) if (!ids || ids.split(",").includes(s[0])) for (const look of looks.split(",")) q.push({ s, look, name: `${tag}-${s[0]}-${look}` });

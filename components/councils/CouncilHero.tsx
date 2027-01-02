@@ -27,7 +27,16 @@ import type { EventPicture } from "@/lib/history/media";
  * app's motion on), for every reader since 1.9 (the owner's "I want images
  * on for everyone"); it was Plus's Immersive History before.
  */
-export function CouncilHero({ picture, focus }: { picture: EventPicture; focus: string }) {
+export function CouncilHero({
+  picture,
+  focus,
+  low = false,
+}: {
+  picture: EventPicture;
+  focus: string;
+  /** A Father's face stands where the bar's buttons do: the picture begins lower on a phone (lib/ui/pictureLow.ts). */
+  low?: boolean;
+}) {
   const ref = useRef<HTMLImageElement>(null);
   const [arrived, setArrived] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -50,6 +59,7 @@ export function CouncilHero({ picture, focus }: { picture: EventPicture; focus: 
         "saint-icon-in under-topbar max-md:pointer-events-none relative -mx-5 aspect-[39/25] overflow-hidden bg-page",
         "md:mx-0 md:aspect-[16/7] md:rounded-[14px] md:ring-1 md:ring-inset md:ring-line",
         "picture-melt",
+        low && "picture-low-room",
       )}
     >
       {picture.preview ? (
@@ -88,6 +98,7 @@ export function CouncilHero({ picture, focus }: { picture: EventPicture; focus: 
               "absolute inset-0 h-full w-full object-cover motion-safe:transition-opacity motion-safe:duration-500 motion-safe:ease-out",
               arrived ? "opacity-100" : "opacity-0",
               "history-pan",
+              low && "picture-low [--reach:42px]",
             )}
             style={{ objectPosition: focus }}
           />

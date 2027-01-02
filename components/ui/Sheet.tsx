@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
 import { useEscape } from "@/lib/ui/escape";
+import { useKeepFocus } from "@/lib/ui/keepFocus";
 import { isNativeClient } from "@/lib/platform/native";
 import { lockBodyScroll, setOverlayOpen, unlockBodyScroll } from "@/lib/ui/overlay";
 import { Close } from "@/components/ui/icons/Close";
@@ -174,6 +175,11 @@ export function Sheet({
   // thing, as the phone's Back below (lib/ui/escape.ts).
   useEscape(mounted, onClose);
 
+  // The keys and a screen reader go into it, stay in it, and come back to what
+  // opened it (lib/ui/keepFocus.ts).
+  const root = useRef<HTMLDivElement>(null);
+  useKeepFocus(mounted, root);
+
   // Android hardware back closes the sheet rather than navigating away. The
   // sheet has no browser history of its own, so without this back feels stuck.
   useAndroidBack(mounted, onClose);
@@ -188,6 +194,8 @@ export function Sheet({
   // modal sheet covers the app chrome the way a modal should.
   return createPortal(
     <div
+      ref={root}
+      tabIndex={-1}
       className={
         // native-md-block: inside the native shell a sheet is the only picker
         // there is, at every width. Without it a tablet lost the chapter grid,

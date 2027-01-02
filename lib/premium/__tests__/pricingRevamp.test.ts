@@ -18,9 +18,11 @@ describe("Pro as it is sold", () => {
   });
 
   it("is what both paywalls sell, while the member's own plan screen still shows what is coming", () => {
-    expect(read("components/billing/PlusPaywall.tsx")).toContain("{PRO_SOLD_ROWS.map((row) => (");
+    expect(read("components/billing/PlusPaywall.tsx")).toContain("<ProRows rows={PRO_SOLD_ROWS} />");
     expect(read("components/premium/PlanCards.tsx")).toContain("PRO_SOLD_ROWS.map((r) => ({ id: r.id, title: r.name, sub: r.body }))");
-    expect(read("components/premium/PlanScreen.tsx")).toContain("? PRO_ROWS.map((r) =>");
+    expect(read("components/premium/PlanScreen.tsx")).toContain("<ProRows rows={PRO_ROWS} />");
+    // A coming one says so, wherever it is shown.
+    expect(read("components/billing/KeptPaywall.tsx")).toContain("{row.soon ? <SoonPill label={t(SOON_LABEL)} /> : null}");
   });
 });
 

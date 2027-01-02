@@ -34,7 +34,13 @@ xcrun simctl boot "$DEVICE" || true; xcrun simctl bootstatus "$DEVICE" -b
 xcrun simctl install "$DEVICE" "$LOOK"
 # The widget reads the pictures from the app it lies in, two folders up. This app lies in none, so they are put where it looks.
 AT="$(dirname "$(dirname "$(xcrun simctl get_app_container "$DEVICE" "$ID" app)")")"; cp -R "$APP/public" "$AT/public"
-xcrun simctl launch "$DEVICE" "$ID" > /dev/null; DATA="$(xcrun simctl get_app_container "$DEVICE" "$ID" data)/Documents"
-for _ in $(seq 1 900); do [ -f "$DATA/said.txt" ] && break; sleep 2; done
-rm -rf "$AT/public"; cp -R "$DATA/." "$OUT/"; cat "$OUT/said.txt" || { echo "::error::The little app said nothing in half an hour."; exit 1; }
+PID="$(xcrun simctl launch "$DEVICE" "$ID" | sed 's/.*: //')"; echo "The little app: $PID"; DATA="$(xcrun simctl get_app_container "$DEVICE" "$ID" data)/Documents"
+# It is a program of the Mac's own, so it is seen to stop: then the face it stood at, and what it said, are told at once.
+for _ in $(seq 1 900); do [ -f "$DATA/said.txt" ] && break; if [[ "$PID" =~ ^[0-9]+$ ]] && ! kill -0 "$PID" 2> /dev/null; then sleep 10; break; fi; sleep 2; done
+rm -rf "$AT/public"; cp -R "$DATA/." "$OUT/"
+if [ ! -f "$OUT/said.txt" ]; then
+  echo "::error::The little app stopped at: $(tail -1 "$OUT/so-far.txt")"
+  cp "$HOME"/Library/Logs/DiagnosticReports/Look* "$OUT/" 2> /dev/null || true; grep -h "atal error\|\"termination\"" "$OUT"/Look*.ips 2> /dev/null | head -5 || true; exit 1
+fi
+rm -f "$OUT/so-far.txt"; cat "$OUT/said.txt"
 if grep -q "NO PICTURE\|MISSING" "$OUT/said.txt"; then echo "::error::A face without its picture, or letters that are not there."; exit 1; fi

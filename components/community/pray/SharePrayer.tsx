@@ -28,7 +28,8 @@ export function SharePrayer({ icon, line, url, onSay }: { icon: HeadIcon; line: 
     try {
       const card = sharesPictures() ? await import("@/lib/share/prayCard").then((m) => m.prayCard({ icon, title, line, family, dir: textDir(locale) })).catch(() => null) : null;
       const went = card ? await shareImage(card, "pray-with-me.png", `${title}. ${line}\n${link}`) : "failed";
-      if (went === "failed" && (await shareOut({ title, text: line, url: link })) === "copied") onSay(t("common.linkCopied"));
+      // No picture was made, or the phone has no room to hand one on: the link goes alone.
+      if ((went === "failed" || went === "full") && (await shareOut({ title, text: line, url: link })) === "copied") onSay(t("common.linkCopied"));
     } finally {
       setBusy(false);
     }

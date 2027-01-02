@@ -45,3 +45,12 @@ carried dense inscription bands and rows of border saints).
 `dormition-of-the-theotokos-mounted.jpg` above, cut for the first screen of Today, with a clear headroom over the board (150 and
 250 pixels) into which its first 110 and 72 rows melt. So Christ's face stands below the bar's buttons on every phone. The same
 cuts without it, `v1`, are kept in the repository's history at `419bd40d1`.
+
+## Today's own, from the museum itself
+
+| The app's file | Source | License |
+|---|---|---|
+| public/today/theophany.v1.webp | The Baptism of Christ, the Trebizond Gospels, Constantinople, mid 12th century. The Walters Art Museum, W.531, fol. 59v: [its page](https://art.thewalters.org/object/W.531.59V/), opened on January 2, 2027 | CC0 |
+
+Cut from the museum's file, nothing enlarged, drawn or toned (`docs/plans/update-notes/saints/theophany/README.md`). It stands on
+Today in a build for Ven's own phone alone, until a priest has looked at it once (`lib/today/firstScreen.ts`, `FEAST_PICTURES`).

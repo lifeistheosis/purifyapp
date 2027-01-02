@@ -31,7 +31,14 @@ const inThePageHtml = () => false;
  * A build with no campaigns in it at all keeps that page: there the address
  * does lead nowhere.
  */
-export function CampaignsGate({ children }: { children: ReactNode }) {
+export function CampaignsGate({
+  bar,
+  children,
+}: {
+  /** The bar over a door that is not open, with the way back: the page's own stands behind the door. */
+  bar: ReactNode;
+  children: ReactNode;
+}) {
   const door = useCampaignsDoor();
   // Mounted by a page switch, not woken from the page's HTML (whose first
   // render must match it), and fixed at the first render: only a switch is
@@ -47,7 +54,12 @@ export function CampaignsGate({ children }: { children: ReactNode }) {
   if (door === "open") return <>{children}</>;
   if (door === "asking") return <DoorAsking />;
   if (!campaignsInBuild()) return <NotFoundScreen />;
-  return <CampaignsClosed unreached={door === "unreached"} />;
+  return (
+    <>
+      {bar}
+      <CampaignsClosed unreached={door === "unreached"} />
+    </>
+  );
 }
 
 /**
