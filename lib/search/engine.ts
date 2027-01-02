@@ -20,7 +20,7 @@
 import { findable, normalize, ranked, type Findable } from "./match";
 import { DOOR_KINDS, GROUP_DOOR, doorOf, type DoorId, type KindId } from "./places";
 import type { SearchItem } from "./types";
-import { pastTitle, wordsOf } from "./words";
+import { isLittle, pastTitle, wordsOf } from "./words";
 
 /** The theology library's own kinds, as app/theology-search.json writes them. */
 export type TheologySectionName = "Doctrine" | "Topics" | "Heresies" | "Apologetics" | "Councils" | "Fathers";
@@ -249,8 +249,13 @@ export function hitParts(text: string, query: string): { text: string; hit: bool
     }
   };
   light(q, false);
-  // Found by its words and not by its letters ("saint nicholas" in "St. Nicholas"): each word is lit where it begins one.
-  if (!spans.length) for (const w of pastTitle(wordsOf(query))) light(w, true);
+  // Found by its words and not by its letters ("saint nicholas" in "St. Nicholas"): each word is lit where it begins one,
+  // and of a question ("what is confession") only the words that name something.
+  if (!spans.length) {
+    const typed = pastTitle(wordsOf(query));
+    const named = typed.filter((w) => !isLittle(w));
+    for (const w of named.length ? named : typed) light(w, true);
+  }
   spans.sort((a, b) => a.at - b.at);
   const parts: { text: string; hit: boolean }[] = [];
   let cursor = 0;
@@ -278,7 +283,7 @@ const WORD = /[\p{L}\p{N}]+(?:['’][\p{L}]+)?/gu;
 export function vocabulary(rows: readonly SearchRow[]): Vocabulary {
   const vocab: Vocabulary = new Map();
   for (const row of rows) {
-    const text = `${row.label} ${row.line ?? ""}`;
+    const text = `${row.label} ${row.line ?? ""} ${(row.names ?? []).join(" ")} ${row.keywords ?? ""}`;
     for (const match of text.matchAll(WORD)) {
       const shown = match[0].toLocaleLowerCase();
       if (shown.length < 3 || /^\d+$/.test(shown)) continue;
@@ -291,38 +296,88 @@ export function vocabulary(rows: readonly SearchRow[]): Vocabulary {
   return vocab;
 }
 
+/** Letters taken for one another by their sound. */
+const ALIKE: readonly string[] = ["aeiouy", "ckqx", "csz", "bv", "fvp", "dt", "gj", "mn"];
+/** And those a name may begin with either of: Catherine and Katherine, Zion and Sion. */
+const BEGINS: readonly string[] = ["ck", "sz", "fp", "gj", "bv", "iy"];
+/** And by the thumb, which lands beside the letter it meant. */
+const KEYS: readonly string[] = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
+
+const isLatin = (c: string) => c >= "a" && c <= "z";
+const among = (sets: readonly string[], a: string, b: string) => sets.some((set) => set.includes(a) && set.includes(b));
+const keyOf = (c: string) => KEYS.flatMap((row, y) => (row.includes(c) ? [[row.indexOf(c) + y / 2, y]] : []))[0];
+
+function besideOnKeys(a: string, b: string): boolean {
+  const [[ax, ay], [bx, by]] = [keyOf(a), keyOf(b)];
+  return Math.abs(ax - bx) <= 1 && Math.abs(ay - by) <= 1;
+}
+
 /**
- * How many single changes (a letter added, dropped, changed, or two side by
- * side swapped) turn one word into the other, or `max + 1` once it is past
- * `max`.
+ * How great a slip turns the library's word into the one typed, or Infinity
+ * where it is another word and no slip: a letter swapped with its neighbour,
+ * doubled, dropped or added, or taken for one that sounds like it or lies
+ * beside it. One such slip for a word of five letters or fewer, two for a
+ * long one. In a short word almost any change makes another true word, so
+ * there a vowel, an h or the s of more than one may come or go, and no other
+ * letter; and of four letters none is changed for another.
+ *
+ * Until January 2027 any two changes would do, and a true word the library
+ * does not hold was mended into another: "hell" into "held", "wedding" into
+ * "reading", "refund" into "refused", "gold" into "God". A reader told that
+ * nothing was found knows more than one who is answered about something else.
+ * Outside the Latin letters nothing is known of which are alike, and any may be.
  */
-export function editDistance(a: string, b: string, max: number): number {
-  if (Math.abs(a.length - b.length) > max) return max + 1;
-  const rows: number[][] = [];
-  for (let i = 0; i <= a.length; i++) {
-    rows.push(new Array<number>(b.length + 1).fill(0));
-    rows[i][0] = i;
-  }
-  for (let j = 0; j <= b.length; j++) rows[0][j] = j;
+export function slip(typedWord: string, libraryWord: string): number {
+  const length = typedWord.length;
+  const max = length <= 5 ? 1 : length <= 7 ? 1.5 : 2;
+  const most = Math.ceil(max);
+  // The first letter is the one a hand gets right: with another it is another word.
+  const swapped = typedWord[0] === libraryWord[1] && typedWord[1] === libraryWord[0];
+  if (typedWord[0] !== libraryWord[0] && !swapped && !among(BEGINS, typedWord[0], libraryWord[0])) return Infinity;
+  // Two ways to write one sound are no slip at all: "Serafim".
+  const a = typedWord.replace(/ph/g, "f");
+  const b = libraryWord.replace(/ph/g, "f");
+  if (Math.abs(a.length - b.length) > most) return Infinity;
+  const comesOrGoes = (s: string, i: number) => {
+    if (s[i] === s[i - 1] || s[i] === s[i + 1] || (s[i] === "s" && i === s.length - 1)) return 0.5;
+    return length > 5 || !isLatin(s[i]) || s[i] === "h" || (length > 4 && "aeiouy".includes(s[i])) ? 1 : 2;
+  };
+  const isTakenFor = (x: string, y: string) => {
+    if (x === y) return 0;
+    if (!isLatin(x) || !isLatin(y)) return 1;
+    if (among(ALIKE, x, y)) return length > 4 ? 1 : 2;
+    return length > 5 && besideOnKeys(x, y) ? 1.2 : 2;
+  };
+  const inA = Array.from(a, (_, i) => comesOrGoes(a, i));
+  const inB = Array.from(b, (_, j) => comesOrGoes(b, j));
+  let before: number[] = [];
+  let above = [0];
+  for (const cost of inB) above.push(above[above.length - 1] + cost);
   for (let i = 1; i <= a.length; i++) {
-    let best = Infinity;
+    const row = [above[0] + inA[i - 1]];
+    let least = row[0];
     for (let j = 1; j <= b.length; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      let d = Math.min(rows[i - 1][j] + 1, rows[i][j - 1] + 1, rows[i - 1][j - 1] + cost);
-      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d = Math.min(d, rows[i - 2][j - 2] + 1);
-      rows[i][j] = d;
-      if (d < best) best = d;
+      // No path that far off the straight one is cheap enough to matter.
+      let d = Infinity;
+      if (Math.abs(i - j) <= most * 2) {
+        d = Math.min(above[j] + inA[i - 1], row[j - 1] + inB[j - 1], above[j - 1] + isTakenFor(a[i - 1], b[j - 1]));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d = Math.min(d, before[j - 2] + 1);
+      }
+      row.push(d);
+      if (d < least) least = d;
     }
-    if (best > max) return max + 1;
+    // A swap reaches back a row, and may yet take one from it.
+    if (least > max + 1) return Infinity;
+    before = above;
+    above = row;
   }
-  return rows[a.length][b.length];
+  return above[b.length] <= max ? above[b.length] : Infinity;
 }
 
 /**
  * The words as the library spells them, when one is a letter or two off
  * ("chrystostom" gives "chrysostom"), or null when every word is the
- * library's own or none is near. One change for a word of five letters or
- * fewer, two for a longer one; the nearest wins, then the most used.
+ * library's own or none is near. The least slip wins, then the most used.
  */
 export function nearSpelling(vocab: Vocabulary, query: string): string | null {
   let changed = false;
@@ -330,14 +385,14 @@ export function nearSpelling(vocab: Vocabulary, query: string): string | null {
   if (!words.length) return null;
   const fixed = words.map((word) => {
     const key = normalize(word);
-    if (key.length < 4 || vocab.has(key) || /\d/.test(key)) return word;
-    const max = key.length <= 5 ? 1 : 2;
+    if (key.length < 4 || vocab.has(key) || isLittle(key) || /\d/.test(key)) return word;
     let best: { word: string; d: number; n: number } | null = null;
+    // The letters it may begin with, asked first: they let nine words in ten go at once.
+    const begins = key[0] + key[1] + BEGINS.filter((set) => set.includes(key[0])).join("");
     for (const [candidate, v] of vocab) {
-      if (Math.abs(candidate.length - key.length) > max) continue;
-      const d = editDistance(key, candidate, max);
-      if (d > max) continue;
-      if (!best || d < best.d || (d === best.d && v.n > best.n)) best = { word: v.word, d, n: v.n };
+      if (!begins.includes(candidate[0])) continue;
+      const d = slip(key, candidate);
+      if (d !== Infinity && (!best || d < best.d || (d === best.d && v.n > best.n))) best = { word: v.word, d, n: v.n };
     }
     if (!best) return word;
     changed = true;

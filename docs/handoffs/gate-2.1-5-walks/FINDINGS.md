@@ -135,3 +135,23 @@ Runs 52107165394 (`8c84d4a1c`, whole), 52127165378 (`cb1075f42`, stopped at 73 o
 - **The sixth depth map** was late again in one run of three. Section 70 walked alone asks for all six.
 - **A job can hang at GitHub's own checkout**: the third part of the unit tests stood there for 48 minutes, then ran and passed.
   No other job can be started again while it stands.
+
+## The walk's known lines: why each failed on GitHub alone (January 2, 2027)
+
+They were read as the machine's in every gate since 2.1-4. Each has a cause, and the walk asks as strictly as it did:
+
+- **The Bible's name in Arabic at 360px (32), and Discover's names "parted by the letter" (93):** the browser. Playwright's own
+  one there fits each letter to whole pixels, so words stand up to 6% wider than any phone draws them. `scripts/export-walk.mjs`
+  starts it with `--font-render-hinting=none`, and then it measures as a phone does. **The other walks do not yet:** a word that
+  one of them calls cut, by a few pixels and on GitHub alone, is this.
+- **The fragment's highlight (57):** the two taps of a double tap were sent one after the other, each waited for, and came too
+  slowly to be one. They go together now (`doubleTap`).
+- **The step that reads a folder GitHub does not have (21):** the build's own copy of the router's files is packed with the export
+  now (`.github/workflows/gate-walks.yml`).
+- **The sixth depth map (70):** a picture of the journey asks for its depth map once it is decoded, and the walk gave that a quarter
+  of a second. It waits for the asking now.
+- **A prayer's page with "0 Begin" (92):** the hour. The walk prays the hour's prayer first; in the morning that is the very prayer
+  whose page it then opens, so its button says "Pray again".
+
+To see such a thing before GitHub does: `WALK_SLOW=4` walks with every page's processor four times slower, and `TZ=Asia/Tokyo` at
+another hour.

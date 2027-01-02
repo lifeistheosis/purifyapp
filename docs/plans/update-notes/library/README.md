@@ -52,6 +52,14 @@ was opened stays whole behind the page that goes, and a long name in a row is ne
 changes its order while the reader is away. What was read moves down on another day, or the next time the app is opened
 (`lib/reading/visit.ts`).
 
+## The pages that were lost from a book
+
+St. John Chrysostom's Homilies on St. Matthew said "the complete ninety homilies" and showed 86. Four had lost their
+beginning and ran on inside the one before, and 28 places had lost up to three pages of the print. They are back, word for
+word from the scan of the printed page, all ninety homilies, each in its own place; a reader's place, highlight and note
+stand on the words they stood on. What was lost, where it was read and how a place is held: `restored/README.md`. The other
+volumes of the same series are laid against their scans now; nothing of theirs is changed before the order is settled.
+
 ## Page 3: Ambience (over the Bible, a book, and the full player)
 
 | What | Why | Where |

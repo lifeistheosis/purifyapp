@@ -1,0 +1,19 @@
+{
+  "shots": [
+    {
+      "say": "The verse of the day has its own small player: Play, the shape of the voice that reads this very verse, and how long it is",
+      "open": "/",
+      "day": "2027-01-02",
+      "do": [["see", ".vod-verse"], ["wait", 700]],
+      "old": { "do": [["words", "Repent ye"], ["wait", 700]] }
+    },
+    {
+      "say": "One tap, and it reads the one sentence alone, each word lit as it is said. Before, it opened the whole chapter",
+      "open": "/",
+      "day": "2027-01-02",
+      "do": [["see", ".vod-verse"], ["wait", 700], ["touch", "css:.vod-voice"]],
+      "film": [350, 1500, 2900, 6200],
+      "old": { "do": [["words", "Repent ye"], ["wait", 700], ["tap", "^listen$"], ["wait", 2600]], "film": null }
+    }
+  ]
+}

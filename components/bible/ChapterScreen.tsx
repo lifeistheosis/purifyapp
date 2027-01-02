@@ -20,6 +20,7 @@ import { ListenButton, ReadAloudFollow } from "@/components/bible/ReadAloud";
 import { GreekNumberingNote } from "@/components/bible/GreekNumberingNote";
 import { HebrewChapterNote } from "@/components/bible/HebrewNote";
 import { InterlinearToggle } from "@/components/bible/InterlinearToggle";
+import { LazyStudyRail } from "@/components/bible/LazyStudyRail";
 import { MobileChapterPill } from "@/components/bible/MobileChapterPill";
 import { ReaderSettingsMenu } from "@/components/bible/ReaderSettingsMenu";
 import { AmbienceButton } from "@/components/player/AmbienceButton";
@@ -74,8 +75,9 @@ const INTRO_SOURCE = "intro-source-";
  *    mounted in here would be one that check cannot see.
  *  - `reader`, the verses. The public-domain reader in the apps, and on the
  *    website a licensed translation when one is chosen.
- *  - `rail`, the Fathers beside the text on a wide screen. The apps fetch
- *    them when the rail is first seen; the website writes them into the page.
+ *  - `rail`, the Fathers beside the text on a wide screen. The website writes
+ *    them into the page; the apps' page says "fetched", and the screen reads
+ *    them when the rail is first seen (LazyStudyRail.tsx).
  *
  * The last two stay the server's so that an app never carries the code of
  * the pair it does not use. Whatever else belongs to a chapter's screen goes
@@ -158,8 +160,8 @@ export function ChapterScreen({
   /** The phone's bar over the chapter. The page mounts it; see below. */
   topBar: ReactNode;
   reader: ReactNode;
-  /** Null for a book with no commentary at all: the rail is not drawn. */
-  rail: ReactNode;
+  /** Null for a book with no commentary at all: the rail is not drawn. "fetched" where the page carries none of its notes. */
+  rail: ReactNode | "fetched";
 }) {
   const slug = book.slug;
   // A Bible the reader downloaded (1.9, lib/bible/downloads/): the chapter in
@@ -174,7 +176,8 @@ export function ChapterScreen({
   // chapter it numbers apart from the app's has no rail: the Fathers' notes
   // follow the app's numbers and would stand at the wrong verses, or on the
   // wrong psalm (2.0, suggestions.md item 29; lib/bible/numberedApart.ts).
-  const railShown = downloaded?.bible.psalms === "hebrew" && numberedApart(slug, chapter) ? null : rail;
+  const fathers = rail === "fetched" ? <LazyStudyRail book={slug} chapter={chapter} empty={!hasChapterCommentary} /> : rail;
+  const railShown = downloaded?.bible.psalms === "hebrew" && numberedApart(slug, chapter) ? null : fathers;
   // The Interlinear switch, where it changes the page: over the English where
   // its Greek or Hebrew stands, over the World English Bible where a chapter of
   // its book has the Greek, and over no other downloaded Bible (2.0;

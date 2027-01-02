@@ -22,6 +22,12 @@
 //
 // Add a check here when a page learns to fetch something it used to carry
 // (AGENTS.md, "A page carries what it shows").
+//
+// Wait for the thing, never for a time: GitHub's machine is slower than yours.
+// WALK_SLOW=4 walks with every page's processor four times slower, so that a
+// question which hangs on a fixed moment fails here first. TZ=Asia/Tokyo and the
+// like walk at another hour, for what the clock decides. WALK_DEBUG=1 says why
+// a tap failed.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -31,6 +37,7 @@ import { dearSelectors } from "./lib/dear-selectors.mjs";
 import { blankPrepaint } from "./lib/prepaint-words.mjs";
 import { IPAD_UA, NATIVE_UA, ORIGIN, go, inBundle, payloadBytes, serveLikeTheShell } from "./lib/shell-server.mjs";
 import { englishOutOfPlace } from "./rtl-walk.mjs";
+import { waitingLine } from "./lib/waiting-words.mjs";
 import { LONG_HEADING_LANGUAGES, LONG_HEADING_PAGES } from "../lib/ui/longHeadings.ts";
 
 const argv = process.argv.slice(2);
@@ -81,6 +88,7 @@ async function open({ width, height, phone, scale = phone ? 2 : 1, set = {}, loc
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
+  if (process.env.WALK_SLOW) await (await ctx.newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: Number(process.env.WALK_SLOW) });
   return { ctx, page, asked: log.asked, missing: log.missing, errors };
 }
 const data = (asked) => asked.filter((p) => p.startsWith("/bible-data/"));
@@ -268,6 +276,18 @@ async function doubleTap(page, at) {
   const up = { type: "touchEnd", touchPoints: [] };
   await Promise.all([down, up, down, up].map((touch) => cdp.send("Input.dispatchTouchEvent", touch)));
   await cdp.detach();
+}
+
+/**
+ * The English on a page in Arabic that runs right to left or is announced as Arabic (build 90 note 4). In a test build a new
+ * line of the app's own may still wait for its other languages (lib/i18n/waiting): it is counted apart, and no other is let by.
+ */
+const waits = TEST_EXPORT ? waitingLine() : () => false;
+async function englishOut(page) {
+  const all = await page.evaluate(englishOutOfPlace);
+  const out = all.filter((o) => !waits(o.words));
+  const some = all.length - out.length;
+  return { out, waiting: some ? ` (in this test build ${some} ${some === 1 ? "line waits for its" : "lines wait for their"} other languages)` : "" };
 }
 
 // The export writes every address with a closing slash (next.config.ts,
@@ -1316,10 +1336,12 @@ await section(17, async () => {
   must(glow.length === 0, `the verse card stands on the page's flat ground, no light behind it or round its cross (${glow.join("; ") || "none"})`);
   const [, vodBook, vodChapter] = /^\/bible\/([a-z0-9-]+)\/(\d+)/.exec(seen.href) ?? [];
   const heard = recorded.includes(`${vodBook}/${vodChapter}`);
-  const wantActions = [en["common.save"], ...(heard ? [en["readAloud.listen"]] : []), en["common.share"], en["today.verse.moreActions"]];
+  // Its own small player first (2.2): a day with a recording of its own sentence shows that voice's shape, any other is heard out of its chapter.
+  const own = (await card.locator(".vod-wave").count()) > 0;
+  const wantActions = [...(own || heard ? [en["readAloud.listen"]] : []), en["common.save"], en["common.share"], en["today.verse.moreActions"]];
   must(
     JSON.stringify(seen.actions) === JSON.stringify(wantActions),
-    `the verse card's actions are ${wantActions.join(", ")}, Listen ${heard ? "with" : "without"} a recording of ${vodBook} ${vodChapter} (${seen.actions.join(", ") || "none"})`,
+    `the verse card's actions are ${wantActions.join(", ")}, ${own ? "with a recording of the verse alone" : heard ? `with a recording of ${vodBook} ${vodChapter}` : "with nothing recorded"} (${seen.actions.join(", ") || "none"})`,
   );
   must(!seen.clamped, "and its verse is whole, never cut to a few lines");
 
@@ -10281,9 +10303,9 @@ await section(58, async () => {
     await go(page, at);
     await page.waitForTimeout(1500);
     const dir = await page.evaluate(() => document.documentElement.getAttribute("dir"));
-    const out = await page.evaluate(englishOutOfPlace);
+    const { out, waiting } = await englishOut(page);
     const shown = out.slice(0, 3).map((o) => `<${o.tag}> ${o.why}: "${o.words.slice(0, 40)}"`).join(" | ");
-    must(dir === "rtl" && out.length === 0, `${at} in Arabic: the page right to left, and no English running right to left or announced as Arabic${out.length ? ` (${out.length}: ${shown})` : ""}`);
+    must(dir === "rtl" && out.length === 0, `${at} in Arabic: the page right to left, and no English running right to left or announced as Arabic${out.length ? ` (${out.length}: ${shown})` : waiting}`);
   }
   must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
   await ctx.close();
@@ -10361,8 +10383,8 @@ await section(59, async () => {
         must(got.turned.length === 0, `Arabic reader, ${p.to}: no Arabic set left to right or announced in another language${got.turned.length ? `: ${got.turned.slice(0, 3).join(" | ")}` : ""}`);
         // The pages the split mends whole; What's New's notes and a saint's life are note 4's, in its own walk.
         if (!["/whats-new/", "/saints/alexander-of-alexandria/"].includes(p.to)) {
-          const out = await page.evaluate(englishOutOfPlace);
-          must(out.length === 0, `Arabic reader, ${p.to}: every line of English runs left to right and says it is English (${out.length}${out.length ? `: ${out.slice(0, 2).map((o) => `<${o.tag}> ${o.why} "${o.words.slice(0, 30)}"`).join(" | ")}` : ""})`);
+          const { out, waiting } = await englishOut(page);
+          must(out.length === 0, `Arabic reader, ${p.to}: every line of English runs left to right and says it is English${waiting} (${out.length}${out.length ? `: ${out.slice(0, 2).map((o) => `<${o.tag}> ${o.why} "${o.words.slice(0, 30)}"`).join(" | ")}` : ""})`);
         }
       }
       if (locale === "en") must(!got.anyGerman && !got.note, `English reader, ${p.to}: as before, English, no note`);
@@ -10390,8 +10412,8 @@ await section(60, async () => {
     await go(page, at);
     await page.waitForTimeout(1500);
     const dir = await page.evaluate(() => document.documentElement.getAttribute("dir"));
-    const out = await page.evaluate(englishOutOfPlace);
-    must(dir === "rtl" && out.length === 0, `${at} in Arabic: the page right to left, and no English running right to left or announced as Arabic${out.length ? ` (${out.length}: ${said(out)})` : ""}`);
+    const { out, waiting } = await englishOut(page);
+    must(dir === "rtl" && out.length === 0, `${at} in Arabic: the page right to left, and no English running right to left or announced as Arabic${out.length ? ` (${out.length}: ${said(out)})` : waiting}`);
   }
   must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
   await ctx.close();
@@ -11521,7 +11543,7 @@ await section(70, async () => {
   // Down the whole journey, from just above its board to its end, a short
   // scroll at a time, noting each picture on the board as it comes: a fixed
   // number of scrolls stopped five steps short (2026-12-13).
-  const throughTheBoard = async (page) => {
+  const throughTheBoard = async (page, fromWebsite = []) => {
     const seen = { plates: 0, pictures: new Set(), uncredited: 0, broken: 0, empty: 0, scenes: 0, cards: 0, under: 0 };
     const span = await page.evaluate(() => {
       const r = document.querySelector("[data-journey]").getBoundingClientRect();
@@ -11549,6 +11571,17 @@ await section(70, async () => {
           { timeout: 2500 },
         )
         .catch(() => {});
+      // A picture with a depth map (its figure holds a canvas) asks for it only once it is decoded itself: on a slower
+      // machine that is later than any fixed moment, and the sixth was "not asked for" in one gate of three, 130's the last.
+      const wanted = () =>
+        page.evaluate(() =>
+          [...document.querySelectorAll("[data-journey-plate]:not([aria-hidden])")]
+            .filter((f) => f.querySelector("canvas"))
+            .map((f) => [...f.querySelectorAll("img")].find((i) => !i.src.startsWith("data:")))
+            .filter((i) => i?.naturalWidth > 0)
+            .map((i) => new URL(i.src).pathname.replace(/\.\w+$/, ".depth.webp")),
+        );
+      for (const end = Date.now() + 4000; Date.now() < end && (await wanted()).some((map) => !fromWebsite.includes(map)); ) await page.waitForTimeout(50);
       await page.waitForTimeout(250);
       const now = await page.evaluate(() =>
         [...document.querySelectorAll("[data-journey-plate]")].map((f) => {
@@ -11610,7 +11643,7 @@ await section(70, async () => {
     const kind = await page.evaluate(() => ({ journey: !!document.querySelector("[data-journey]"), thread: !!document.querySelector("[data-event-thread]") }));
     must(kind.journey && !kind.thread, `the Fall of Constantinople is the journey in the apps, as on the website (${kind.journey ? "the journey" : "no journey"}${kind.thread ? ", and a Thread too" : ""})`);
     const webgl = await page.evaluate(() => !!document.createElement("canvas").getContext("webgl"));
-    const seen = await throughTheBoard(page);
+    const seen = await throughTheBoard(page, fromWebsite);
     const own = ["/history-grounds.json", "/history-relief/constantinople-relief-land.webp", "/history-relief/constantinople-relief-sea.webp"];
     const ownGot = own.filter((f) => asked.includes(f) && !missing.includes(f));
     must(ownGot.length === own.length, `its ground and its reliefs are the app's own files (${ownGot.length} of ${own.length}${own.filter((f) => !ownGot.includes(f)).map((f) => `, not ${f}`).join("")})`);
@@ -11619,11 +11652,9 @@ await section(70, async () => {
     // The tab bar floats over the screen's foot in the apps: the board stops above it (app/globals.css,
     // --board-foot), so the step's words are never under it (the first export's picture had them there).
     must(seen.cards > 0 && seen.under <= 0, `each step's words stand above the tab bar (${seen.cards} cards seen, ${seen.under > 0 ? `${seen.under}px under it at most` : `the lowest ${-seen.under}px above it`})`);
-    // Six of them have a depth map (lib/history/media.ts, DEPTH_MAPS). One the website has not got yet a test build has
-    // inside it, and asks itself for it (lib/media/carried.ts): build 130 asked for five.
+    // Six of them have a depth map (lib/history/media.ts, DEPTH_MAPS).
     const depths = new Set(fromWebsite.filter((f) => f.endsWith(".depth.webp")));
-    const inside = TEST_EXPORT ? asked.filter((f) => /\/fall-of-constantinople-[^/]*\.depth\.webp$/.test(f) && !missing.includes(f) && !depths.has(f)) : [];
-    must(depths.size + new Set(inside).size === 6, `the Plus look asks the website for the six pictures' depth maps, as for the pictures (${depths.size} asked${inside.length ? `, ${new Set(inside).size} carried in this test build` : ""}${depths.size === 6 ? "" : ": " + [...depths].map((f) => f.replace(/^.*fall-of-constantinople-|\.v1\.depth\.webp$/g, "")).join(", ")})`);
+    must(depths.size === 6, `the Plus look asks the website for the six pictures' depth maps, as for the pictures (${depths.size} asked${depths.size === 6 ? "" : ": " + [...depths].map((f) => f.replace(/^.*fall-of-constantinople-|\.v1\.depth\.webp$/g, "")).join(", ")})`);
     must(!webgl || seen.scenes > 0, webgl ? `and a picture moves as a scene with the reader's scroll, drawn from the website's picture (${seen.scenes} times seen)` : "the walk's browser has no WebGL, so the scene is not judged here (a phone's has)");
     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
@@ -12448,8 +12479,9 @@ await section(80, async () => {
         rec.ready = performance.now();
         rec.moving = [...new Set(document.getAnimations().map((a) => a.effect?.pseudoElement ?? "").filter(Boolean))];
         const grid = document.querySelector("[data-mock-why=\"the month grid's lines\"]");
+        // On a computer the chosen day is the one with a line drawn round it, whichever color the look gives the line.
         const marked = grid && grid.getBoundingClientRect().width > 0
-          ? [...grid.querySelectorAll("a")].filter((a) => /outline-paper\/55/.test(a.className))
+          ? [...grid.querySelectorAll("a")].filter((a) => { const s = getComputedStyle(a); return s.outlineStyle === "solid" && parseFloat(s.outlineWidth) >= 2; })
           : [...document.querySelectorAll('a[aria-current="true"]')].filter((a) => a.getBoundingClientRect().width > 0);
         rec.marked = [...new Set(marked.map((a) => a.getAttribute("href")?.match(/d=([\d-]+)/)?.[1]))];
       }, () => {});
@@ -12607,57 +12639,110 @@ await section(81, async () => {
 });
 
 // ---- 82. How you feel: a feeling's picture travels into its page and back (2.1, his yes of 2026-12-20).
-// The reading room's How you feel row: a feeling's card carries its icon into the head of the feeling's page, its
-// name and fade pictured over it while it does, and Back carries the head into the card it came from
-// (lib/ui/routeMotion.ts, data-carry and data-carry-over; components/reading/FeelingsRow.tsx). Every page switch
-// is a transition (his word, 2026-11-10); with the reader's Motion off nothing moves.
+// Until N24 each feeling was a card with its picture in the Library, and the picture went from it into the head of the
+// feeling's page. Now a Father answers the feeling chosen where it is chosen (components/reading/Feelings.tsx), so nothing
+// there has a picture to send; the pictures stand at the foot of a feeling's page, beside the other feelings' names, and
+// from there each goes into the head of its own page, and comes back to its row (components/covers/BookPicture.tsx,
+// data-carry; lib/ui/routeMotion.ts). Every page switch is a transition (his word, 2026-11-10); with the reader's Motion
+// off nothing moves.
 await section(82, async () => {
-  console.log("\n82. How you feel: a feeling's picture travels into its page and back");
+  console.log("\n82. How you feel: a Father answers where it is chosen, and a feeling's picture travels into its page and back");
   const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
   const watch = () => {
     const vt = document.startViewTransition?.bind(document);
     window.__moves = [];
-    if (vt) document.startViewTransition = (cb) => {
+    if (vt && !window.__watched) document.startViewTransition = (cb) => {
       const rec = { moving: [] };
       window.__moves.push(rec);
       const t = vt(cb);
       t.ready.then(() => { rec.moving = [...new Set(document.getAnimations().map((a) => a.effect?.pseudoElement ?? "").filter(Boolean))]; }, () => {});
       return t;
     };
+    window.__watched = true;
   };
   const moves = (page) => page.evaluate(() => (window.__moves ?? []).flatMap((m) => m.moving));
+  const named = (moved) => [...new Set(moved.filter((x) => /group\((carried|root)/.test(x)))].join(" ") || "nothing";
+  const row = '[data-reading-row="feelings"]';
+  /** What the Library's row says: the feeling chosen, its door, and how tall the answer stands. */
+  const says = (page) =>
+    page.evaluate((row) => {
+      const at = document.querySelector(row);
+      const open = [...at.querySelectorAll("figure")].filter((f) => getComputedStyle(f).visibility !== "hidden" && Number(getComputedStyle(f).opacity) > 0.5);
+      return {
+        chosen: [...at.querySelectorAll('button[aria-pressed="true"]')].map((b) => b.textContent.trim()).join(", "),
+        answers: open.length,
+        words: open[0]?.querySelector("blockquote, p")?.textContent?.trim() ?? "",
+        door: open[0]?.querySelector('a[href*="/reading/collections/"]')?.getAttribute("href") ?? "",
+        height: Math.round(at.getBoundingClientRect().height),
+      };
+    }, row);
+  // The app's own Back, in the bar: the browser's own steps through history are its to picture, and the app
+  // pictures none of them (lib/ui/routeMotion.ts, noteBrowserStep).
+  const back = (page) => page.locator(`[data-mobile-topbar] [aria-label="${en["nav.back"]}"]`).filter({ visible: true }).first().tap();
+  const pageIs = (page) => new URL(page.url()).pathname.replace(/\/$/, "");
   for (const still of [false, true]) {
     const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true, set: still ? { "purify.motion": "off" } : {} });
     const label = still ? "Motion off" : "Motion on";
     await go(page, "/reading/");
-    const door = page.locator("a[href*='/reading/collections/grief']").filter({ has: page.locator("[data-carry]") }).first();
-    await door.waitFor({ timeout: 20000 }).catch(() => {});
-    if (!(await door.count())) {
-      must(false, `${label}: the reading room has a How you feel card for Grief with its picture`);
+    await page.waitForSelector(`${row} button[aria-pressed]`, { timeout: 20000 }).catch(() => {});
+    // Another feeling than the day's, which stands open and first: the next in the row.
+    const chip = page.locator(`${row} button[aria-pressed="false"]`).first();
+    if (!(await chip.count())) {
+      must(false, `${label}: the Library has a row of feelings to choose from`);
       await ctx.close();
       continue;
     }
-    await door.scrollIntoViewIfNeeded();
+    await chip.scrollIntoViewIfNeeded();
     await page.waitForTimeout(600);
+    const day = await says(page);
+    const name = (await chip.textContent())?.trim() ?? "";
+    await chip.tap();
+    await page.waitForTimeout(600);
+    const chosen = await says(page);
+    must(chosen.chosen === name && chosen.answers === 1 && chosen.words.length > 20 && chosen.words !== day.words && chosen.height === day.height, `${label}: ${name} chosen, a Father answers it there, and nothing under it moves (${chosen.chosen || "none"} chosen, ${chosen.answers} answer, ${day.height} then ${chosen.height}px)`);
     await page.evaluate(watch);
-    await door.tap();
-    await page.waitForURL(/\/reading\/collections\/grief/, { timeout: 20000 }).catch(() => {});
+    await page.locator(`${row} figure a[href="${chosen.door}"]`).filter({ visible: true }).first().tap();
+    await page.waitForURL((u) => u.pathname === chosen.door, { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(1200);
+    const head = () =>
+      page.evaluate(() => {
+        const at = document.querySelector("[data-collection-head]");
+        const picture = at?.querySelector("[data-carry-into] img");
+        return { name: at?.querySelector("h1")?.textContent?.trim() ?? "", picture: !!picture && picture.getBoundingClientRect().width > 100 };
+      });
+    const opened = await moves(page);
+    if (still) must(opened.length === 0, `${label}: its page opens with nothing moving (${named(opened)})`);
+    else must(opened.includes("::view-transition-group(root)"), `${label}: its page opens as every page does (${named(opened)})`);
+    const first = await head();
+    must(first.picture && first.name === name, `${label}: and stands with its picture at its head and its name (${first.name || "no name"}${first.picture ? "" : ", no picture"})`);
+
+    // At its foot the other feelings, each with its picture.
+    const from = pageIs(page);
+    const other = page.locator("[data-collection] a[data-feeling]").first();
+    await other.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(600);
+    const next = (await other.getAttribute("href"))?.replace(/\/$/, "") ?? "";
+    await page.evaluate(() => (window.__moves = []));
+    await other.tap();
+    await page.waitForURL((u) => u.pathname.replace(/\/$/, "") === next, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(1200);
     const into = await moves(page);
-    const landed = await page.evaluate(() => !!document.querySelector("[data-carry-into]") && !!document.querySelector("h1")?.textContent?.trim());
-    if (still) must(into.length === 0, `${label}: Grief opens with nothing moving (${into.join(" ") || "nothing"})`);
-    else must(into.includes("::view-transition-group(carried)"), `${label}: the card's picture travels into the head of Grief's page (${into.filter((x) => /carried|root/.test(x)).join(" ") || "nothing"})`);
-    must(landed, `${label}: Grief's page stands with its picture at its head and its name`);
-    // The app's own Back, in the bar: the browser's own steps through history are its to picture, and the app
-    // pictures none of them (lib/ui/routeMotion.ts, noteBrowserStep).
-    await page.evaluate(watch);
-    await page.locator(`[data-mobile-topbar] [aria-label="${en["nav.back"]}"]`).filter({ visible: true }).first().tap();
+    const second = await head();
+    if (still) must(into.length === 0, `${label}: another feeling opens from its foot with nothing moving (${named(into)})`);
+    else must(into.includes("::view-transition-group(carried-cover)"), `${label}: another feeling's picture travels from its foot into the head of its own page (${named(into)})`);
+    must(pageIs(page) === next && second.picture && second.name !== name && second.name !== "", `${label}: and that page stands with its picture and its name (${second.name || "no name"}${second.picture ? "" : ", no picture"})`);
+    await page.evaluate(() => (window.__moves = []));
+    await back(page);
+    await page.waitForURL((u) => u.pathname.replace(/\/$/, "") === from, { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(1200);
+    const home = await moves(page);
+    if (still) must(home.length === 0, `${label}: Back returns with nothing moving (${named(home)})`);
+    else must(home.includes("::view-transition-group(carried-cover)"), `${label}: Back in the bar carries the head into the row it came from (${named(home)})`);
+    await back(page);
     await page.waitForURL((u) => u.pathname.replace(/\/$/, "") === "/reading", { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(1200);
-    const back = await moves(page);
-    if (still) must(back.length === 0, `${label}: Back returns with nothing moving (${back.join(" ") || "nothing"})`);
-    else must(back.includes("::view-transition-group(carried)"), `${label}: Back in the bar carries the head into the card it came from (${back.filter((x) => /carried|root/.test(x)).join(" ") || "nothing"})`);
-    must(new URL(page.url()).pathname.replace(/\/$/, "") === "/reading", `${label}: Back is the reading room again (${new URL(page.url()).pathname})`);
+    const again = pageIs(page) === "/reading" ? await says(page) : null;
+    must(again?.chosen === name && again.words === chosen.words, `${label}: and Back again is the Library, with ${name} still chosen and answered (${again ? again.chosen || "none" : pageIs(page)})`);
     must(errors.length === 0, `${label}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
@@ -13514,8 +13599,12 @@ await section(92, async () => {
   await go(page, "/prayers/morning/");
   await page.waitForSelector("[data-prayer-still] > header button", { timeout: 20000 });
   await page.waitForTimeout(1500);
-  const still = await page.evaluate(() => ({ scrolls: document.documentElement.scrollHeight - innerHeight, begins: [...document.querySelectorAll("main a, main button")].filter((b) => b.textContent.trim() === "Begin" && getComputedStyle(b).visibility !== "hidden").length, once: document.querySelectorAll('[id="creed"]').length }));
-  must(still.scrolls <= 0 && still.begins === 1 && still.once === 1, `its own page is one still screen with one Begin (scrolls ${still.scrolls} px, ${still.begins} Begin, the Creed in it ${still.once} time)`);
+  // The hour's prayer was prayed to its end a moment ago. Walked in the morning that is this one, and its button says so.
+  const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
+  const begins = [en["today.prayNow.begin"], en["prayers.prayAgain"]];
+  const word = begins[said.kept.some((k) => k.includes(".morning.")) ? 1 : 0];
+  const still = await page.evaluate((begins) => ({ scrolls: document.documentElement.scrollHeight - innerHeight, begins: [...document.querySelectorAll("main a, main button")].filter((b) => begins.includes(b.textContent.trim()) && getComputedStyle(b).visibility !== "hidden").map((b) => b.textContent.trim()), once: document.querySelectorAll('[id="creed"]').length }), begins);
+  must(still.scrolls <= 0 && still.begins.length === 1 && still.begins[0] === word && still.once === 1, `its own page is one still screen with one button that begins, "${word}" (scrolls ${still.scrolls} px, ${still.begins.join(" and ") || "none"}, the Creed in it ${still.once} time)`);
   await beginPrayer(page);
   await page.keyboard.press("Escape");
   await page.waitForTimeout(900);
@@ -13591,7 +13680,6 @@ await section(92, async () => {
     await back.ctx.close();
   }
 
-  const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
   // The day's "Pray with chant?" on the still page (the tap walk's find, 2026-12-28): its card lay over Chant and Ambience,
   // the control it asks about, at most phones' measure. Nearer than 8 px to a button it does not come, and the
   // day is not spent (at his phone's measure the two outlines touched); where it has room it comes as before. Looked at every

@@ -142,7 +142,8 @@ describe("the chapter page", () => {
     // In the apps it is a file. On the website it stays in the page, where a
     // search engine reads the Fathers beside the chapter.
     expect(page).toContain("commentary={IS_STATIC_EXPORT ? undefined : commentary}");
-    expect(page).toContain('<LazyStudyRail key="rail" book={book} chapter={chapterNum} empty={!hasChapterCommentary} />');
+    expect(page).toContain('IS_STATIC_EXPORT ? "fetched" : <StudyRail key="rail" commentary={commentary} />');
+    expect(fs.readFileSync(path.join(ROOT, "components/bible/ChapterScreen.tsx"), "utf8")).toContain('rail === "fetched" ? <LazyStudyRail book={slug} chapter={chapter} empty={!hasChapterCommentary} /> : rail;');
   });
 
   it("is a tenth of what it was for the heaviest chapter", async () => {

@@ -96,7 +96,9 @@ console.log("\n2. The day: the tour opens by itself");
     await page.screenshot({ path: path.join(SHOTS, "0.png") });
     await offer.locator(".tour-see").tap({ timeout: 5000 }).catch(() => {});
   }
-  // The pages the tour goes to: a new thing's own, or the one its door stands on (lib/whatsNew/tour.ts, DOORS).
+  // The pages the tour goes to: a new thing's own, or the one its door stands on (lib/whatsNew/tour.ts, DOORS). Two of 2.1's
+  // are rows of Settings, which is one page now: "/settings/calendar" leads to the place "calendar" on it, and the row that
+  // is outlined has to stand in that very place (lib/settings/parts.ts, MOVED_PARTS).
   const been = new Set();
   let last = "";
   for (const [i, row] of came ? stops.entries() : []) {
@@ -117,6 +119,7 @@ console.log("\n2. The day: the tour opens by itself");
         stop: root.dataset.tourStop ?? "",
         path: location.pathname.replace(/(.)\/$/, "$1"),
         leads: link ? new URL(link.href).pathname.replace(/(.)\/$/, "$1") : "",
+        place: thing?.closest("section[id]") ? `${location.pathname.replace(/\/$/, "")}/${thing.closest("section[id]").id}` : "",
         count: document.querySelector(".tour-count")?.textContent.trim() ?? "",
         // Eight pixels: words with no edge of their own are outlined that far outside them.
         round: Boolean(box) && root.hasAttribute("data-ring") && line.w > 8 && line.h > 8 && line.x >= box.left - 9 && line.y >= box.top - 9 && line.x + line.w <= box.right + 9 && line.y + line.h <= box.bottom + 9,
@@ -127,7 +130,7 @@ console.log("\n2. The day: the tour opens by itself");
     }, row.href);
     last = at?.stop ?? last;
     if (at) been.add(at.path);
-    must(at?.stop === row.href && (at.path === row.href || at.leads === row.href), `stop ${i + 1} of ${stops.length} shows ${row.href}, on ${at?.path}`);
+    must(at?.stop === row.href && [at.path, at.leads, at.place].includes(row.href), `stop ${i + 1} of ${stops.length} shows ${row.href}, on ${at?.path}${at?.place ? `, at its place "${at.place.split("/").at(-1)}"` : ""}`);
     must(Boolean(at) && at.round && at.foot <= at.bar, "it outlines what is new, clear of the bar");
     must(Boolean(at) && at.count.includes(String(i + 1)) && at.count.includes(String(stops.length)), `and the bar says where it stands (${at?.count})`);
     await page.screenshot({ path: path.join(SHOTS, `${i + 1}.png`) });

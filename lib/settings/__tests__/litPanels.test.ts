@@ -302,9 +302,9 @@ describe("first focus", () => {
     expect([...drawn.matchAll(/<span aria-hidden="true" class="set-focus-wash [^"]*to-night\/90 pointer-events-none"/g)]).toHaveLength(INTENTS.length);
     // The name as the arithmetic below takes it: 12px type at 1.2, 8px up from the card's foot. A label inside its
     // picture, it keeps 12px under the 13px floor of 2.1 (lib/ui/__tests__/textFloor.test.ts).
-    const names = [...drawn.matchAll(/<span class="(absolute inset-x-2\.5 bottom-2 [^"]*)">/g)].map((m) => m[1].split(" "));
+    const names = [...drawn.matchAll(/<span class="(relative px-2\.5 pb-2 [^"]*)">/g)].map((m) => m[1].split(" "));
     expect(names).toHaveLength(INTENTS.length);
-    for (const cls of names) expect(cls).toEqual(expect.arrayContaining(["bottom-2", "text-[12px]", "leading-[1.2]"]));
+    for (const cls of names) expect(cls).toEqual(expect.arrayContaining(["pb-2", "text-[12px]", "leading-[1.2]"]));
     const height = parseFloat(decls(".set-focus-card").height);
     const top = (height - 8 - 3 * 12 * 1.2) / height;
 
@@ -365,7 +365,9 @@ describe("the material", () => {
         label: "Count",
       }),
     );
-    expect(drawn).toMatch(/^<div role="radiogroup" aria-label="Count" class="ui-choice">/);
+    expect(drawn).toMatch(/^<div role="radiogroup" aria-label="Count" class="ui-choice flex-wrap">/);
+    // No part is narrower than its longest word, and they take a second row where the words do not fit beside each other.
+    expect(drawn.match(/class="min-w-min"/g)).toHaveLength(3);
     expect([...drawn.matchAll(/role="radio" aria-checked="(true|false)"/g)].map((m) => m[1])).toEqual(["false", "true", "false"]);
     // Never answered: none raised.
     const none = draw(createElement(Track<"a">, { value: null, options: [{ value: "a", label: "One" }], onChange: () => {}, label: "Count" }));

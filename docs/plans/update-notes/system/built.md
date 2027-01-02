@@ -396,6 +396,12 @@ Six shared rules made the browser work out every button or title of a page again
 - **`checks/sheets.mjs`** tapped by old names, and seven did not open. Six open now (the taps are in `checks/taps.mjs`); a verse opens by a hold, as Ven chose. The seventh, a picture to share from You, is made by the live website and cannot be drawn by the check.
 - **`scripts/route-motion.mjs`**: a chapter comes in where it stands (his N3), which the walk did not know; a page that is slow to come was walked after the tab bar had fetched it, so it never was slow; a council's document opens at its title page. `ONLY="<words of a walk>"` takes one walk. What is left red are the Library's own four walks, which look for the Library before N24: its chat knows.
 
+### Names that fit, and one line around a field (January 2)
+
+- **"Your space".** In German, Russian and Greek a long name was cut at the edge of its picture card ("Kirchengeschich"). A card is as wide as its name's longest word now, and 90 at the least, so English looks as it did. The choices over it ("Strenge Regel, Vereinfachte Regel, Ausgeblendet") give the long word more room, and take a second row only where the words do not stand side by side. In 21 languages at 360, on the five pages of Settings with such choices: every word stands inside its part.
+- **A field in use** wore two lines on the same pixel, the old one over the new. It has one.
+- **The rows of a list with a search** (your parish, your patron saint) were 39 high; they are 44 and more. Both found by Community's chat.
+
 ### Each page, as it lands
 
 The app's export at the branch's `f0d840f5e4`, January 2. `checks/landed.mjs`, `checks/unseen.mjs`, `checks/wrap.mjs`, `checks/wide.mjs`.
