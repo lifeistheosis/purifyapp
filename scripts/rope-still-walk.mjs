@@ -38,6 +38,9 @@ const PHONES = [
   [390, 844, 47, 34],
   [412, 915, 36, 24],
   [768, 1024, 24, 20],
+  // On its side: as wide as a tablet and not half as tall.
+  [844, 390, 0, 21],
+  [964, 434, 0, 21],
 ];
 /** The longest words the page must hold: each language that runs long, and one that reads from the right. */
 const TONGUES = ["en", "de", "el", "ka", "ar"];
@@ -110,9 +113,10 @@ if (!MOTION) {
       const foot = a.barTop;
       const low = a.items.filter(([, b]) => b > foot);
       const lines = a.items.map(([t, b]) => [t, b]).sort((p, q) => p[0] - q[0]);
-      // The smallest phones there are, in a long language or with the player open: the page may be drawn up, and then its
-      // last control must come clear of the bar.
-      if (phone[0] < 360 && a.over2 && a.over <= 0) {
+      say(lines[0][0] >= a.headBottom, `${name}: the first words start at ${lines[0][0]}, under the top bar's ${a.headBottom}`);
+      // The smallest phones there are, in a long language or with the player open, and a phone on its side: the page may be
+      // drawn up, and then its last control must come clear of the bar.
+      if ((phone[0] < 360 || phone[0] > phone[1]) && a.over2 && a.over <= 0) {
         const end = await page.evaluate(() => { const s = document.querySelector("[data-prayer-rope]"); s.scrollTop = 9999; return Math.round([...s.querySelectorAll("button")].at(-1).getBoundingClientRect().bottom); });
         say(end <= a.barTop, `${name}: too much for this screen, so it may be drawn up: its last control comes to ${end} of ${a.barTop}`);
         await ctx.close();

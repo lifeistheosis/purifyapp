@@ -539,15 +539,50 @@ export function standsOn(looks: Gaze, rtl = false): BandSide {
  */
 export const BAND_PORTRAIT = { minHeight: 216, zoom: 1.45, eye: 0.33, across: { right: 0.78, left: 0.2 } } as const;
 
+/** The rows of faces in an icon of many: where the heads of each begin and end, 0 to 1 down the picture. */
+export type FaceRows = readonly (readonly [number, number])[];
+
 /**
  * Icons of many, with Christ at their head. On a band each stands from its own top, so He is whole: placed by a face in
- * its first row, the icon of the Fathers of Sinai lost His head beside every saying of Abba Isaac's.
+ * its first row, the icon of the Fathers of Sinai lost His head beside every saying of Abba Isaac's. Each with its rows
+ * of faces, read off the icon, so that the share button stands on none of them (placePortrait).
  */
-const FROM_ITS_TOP: ReadonlySet<string> = new Set(["fathers-of-sinai.jpg"]);
+const FROM_ITS_TOP: Readonly<Record<string, FaceRows>> = {
+  "fathers-of-sinai.jpg": [
+    [0.027, 0.08],
+    [0.233, 0.269],
+    [0.412, 0.448],
+    [0.587, 0.628],
+    [0.768, 0.804],
+  ],
+};
 
 /** The point a band places a picture by: the speaker's face, or the top of an icon of many. */
 export function bandPoint(src: string, point: readonly [number, number]): readonly [number, number] {
-  return FROM_ITS_TOP.has(src.split(/[?#]/)[0].split("/").pop() ?? "") ? [point[0], 0] : point;
+  return faceRows(src) ? [point[0], 0] : point;
+}
+
+/** The rows of faces of an icon of many, or null for one speaker's own portrait. */
+export function faceRows(src: string): FaceRows | null {
+  return FROM_ITS_TOP[src.split(/[?#]/)[0].split("/").pop() ?? ""] ?? null;
+}
+
+/** The band's round share button (components/today/SpeakerBand.tsx), in its corner over the picture: its size, and how far it stands from the foot. */
+export const SHARE_SPOT = { size: 30, foot: 10 } as const;
+
+/**
+ * The height, as near as can be to `height`, at which an icon of many that stands from its top has no face under the
+ * share button: a few percent less or more of it, and the button is over the robes between two rows of heads. In its
+ * corner it lay on the last face of the fourth row (January 4, 2027, at 434 wide and on every tablet).
+ */
+function clearOfShare(height: number, band: number, rows: FaceRows): number {
+  const from = band - SHARE_SPOT.foot - SHARE_SPOT.size - 2;
+  const to = band - SHARE_SPOT.foot + 2;
+  // A hair's play, for a height that is set to end a row just where the button begins.
+  const clear = (h: number) => rows.every(([a, b]) => b * h <= from + 0.01 || a * h >= to - 0.01);
+  if (clear(height)) return height;
+  const near = rows.flatMap(([a, b]) => [from / b, to / a]).filter((h) => h >= band && clear(h));
+  return near.sort((p, q) => Math.abs(p - height) - Math.abs(q - height))[0] ?? height;
 }
 
 /**
@@ -557,16 +592,18 @@ export function bandPoint(src: string, point: readonly [number, number]): readon
  * the band from top to foot and reaches the band's edge on his side, so the
  * face is never cut and no ground shows past him. A long saying makes a tall
  * band: the picture then grows only until it is as wide as the band, so his
- * face does not grow with the words.
+ * face does not grow with the words. An icon of many (`rows`) is sized a little, so that the share button hides no face.
  */
 export function placePortrait(
   box: { width: number; height: number },
   point: readonly [number, number],
   side: BandSide,
   aspect = 0.8,
+  rows: FaceRows | null = null,
 ): { left: number; top: number; width: number; height: number } {
   const { width: W, height: H } = box;
-  const height = Math.max(H, Math.min(H * BAND_PORTRAIT.zoom, W / aspect));
+  const covers = Math.max(H, Math.min(H * BAND_PORTRAIT.zoom, W / aspect));
+  const height = rows ? clearOfShare(covers, H, rows) : covers;
   const width = height * aspect;
   const left = BAND_PORTRAIT.across[side] * W - point[0] * width;
   const top = BAND_PORTRAIT.eye * H - point[1] * height;

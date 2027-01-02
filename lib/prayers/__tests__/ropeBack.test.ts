@@ -438,6 +438,15 @@ describe("the rope's page holds still (his words on build 115)", () => {
     expect(screen).toContain('s.toggleAttribute("data-rope-over", end - words.offsetTop > room.clientHeight + 1);');
   });
 
+  it("starts under the bar on a phone on its side, where what does not fit goes down and never up behind the bar", () => {
+    // 768 wide and wider the column is centred, and a phone on its side (964 by 434) is as wide: the name of the prayer and
+    // its words stood above the page, where nothing brings them down (January 1, 2027).
+    const wide = css.slice(css.indexOf("/* The rope's page on a computer"), css.indexOf("/* The words and the controls alike stand on the halo there"));
+    const column = /\n \.rope-words \{([^}]*)\}/.exec(wide)![1];
+    expect([...column.matchAll(/align-content: ([^;]+);/g)].at(-1)![1]).toBe("safe center");
+    expect(column).toMatch(/grid-template-rows: minmax\(0\.75rem, 2\.5rem\) auto/);
+  });
+
   it("closes its spaces up together on a short screen, and the frame keeps no room of its own under it", () => {
     expect(page).toContain("grid-template-rows: minmax(0.75rem, 4rem) auto minmax(0.5rem, 0.75rem) auto minmax(0.75rem, 2.5rem) auto minmax(0.375rem, 1.5rem) auto minmax(0.5rem, 3rem) auto minmax(0, 1fr);");
     expect(page).toContain("@container rope (max-height: 31rem)");

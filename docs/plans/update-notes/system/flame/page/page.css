@@ -9,23 +9,27 @@ body { margin: 0; background: #000; color: #fff; }
 /* The app's sheet leaves 15 in 100 of a phone's height free. This window is shorter than a phone, so here it leaves the top bar free. */
 .app [role="dialog"] > .contents > div { max-height: calc(100% - 60px); }
 
-.tray { box-sizing: border-box; display: grid; gap: 8px; width: 100%; max-width: 434px; margin-inline: auto; padding: 10px 16px; font: 400 15px/1.3 "DM Sans", system-ui, sans-serif; }
+.tray { box-sizing: border-box; display: grid; gap: 8px; width: 100%; max-width: 434px; margin-inline: auto; padding: 10px 16px; font: 400 15px/20px "DM Sans", system-ui, sans-serif; }
 .tray button { margin: 0; border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .tray button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .tray-choice { display: flex; border-radius: 14px; background: #232323; }
 .tray-choice > button { flex: 1 1 auto; min-height: 44px; border-radius: 14px; padding: 4px 8px; font-weight: 600; transition: background-color 0.16s, color 0.16s; }
-.tray-choice small { display: block; color: #a0a0a4; font-size: 13px; font-weight: 400; }
+.tray-choice small { display: block; color: #a0a0a4; font-size: 13px; line-height: 17px; font-weight: 400; }
 .tray-choice > button:has(small) { min-height: 52px; }
 .tray-choice > button[aria-pressed="true"] { background: #fff; color: #000; }
 .tray-choice > button[aria-pressed="true"] small { color: #565656; }
 .tray-flames { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
-.tray-flames > button { display: grid; justify-items: center; gap: 3px; min-height: 52px; border-radius: 14px; padding-block: 4px; color: #a0a0a4; font-size: 13px; font-variant-numeric: tabular-nums; }
+.tray-flames > button { display: grid; justify-items: center; gap: 3px; min-height: 52px; border-radius: 14px; padding-block: 4px; color: #a0a0a4; font-size: 13px; line-height: 17px; font-variant-numeric: tabular-nums; }
 .tray-flames > button > span { display: flex; height: 26px; align-items: flex-end; }
 .tray-flames > button[aria-pressed="true"] { background: #232323; color: #fff; }
 .tray-still { margin: 0; color: #a0a0a4; }
 .tray .tray-still > button { display: block; min-height: 44px; color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
-@media (min-width: 760px) {
+@media (max-width: 389px) {
+ .tray { padding-inline: 10px; }
+ .tray-choice > button { padding-inline: 4px; white-space: nowrap; }
+}
+@media (min-width: 842px) {
  #page { grid-template: minmax(0, 1fr) / 434px 360px; justify-content: center; align-items: center; column-gap: 48px; }
  .app { height: min(100%, 860px); border-radius: 22px; }
 }

@@ -16,6 +16,7 @@ import {
   APP_ONLY_ICONS,
   BAND_PORTRAIT,
   bandPoint,
+  faceRows,
   COVER_FACES,
   DESERT_FATHERS,
   ICON_FOCUS,
@@ -229,6 +230,31 @@ describe("the speaker on a band", () => {
     }
     // One man's portrait is placed by his face, as before.
     expect(bandPoint("/covers/authors/anthony-the-great.v1.jpg", [0.5, 0.3])).toEqual([0.5, 0.3]);
+  });
+
+  // On January 4, 2027 the round button lay on the last face of the fourth row, on every tablet, and at 434 its edge did.
+  it("has no face of an icon of many under the share button, at any width and for any length of saying", () => {
+    const band = fs.readFileSync(path.join(process.cwd(), "components/today/SpeakerBand.tsx"), "utf8");
+    expect(band).toContain("size-[30px]");
+    expect(band).toContain('side ? "bottom-2.5 right-2.5"');
+    const src = "/saints/icons/fathers-of-sinai.jpg";
+    const rows = faceRows(src)!;
+    expect(rows.length).toBe(5);
+    const covered: string[] = [];
+    let most = 0;
+    for (let width = 300; width <= 900; width += 2)
+      for (let height = 216; height <= 470; height++) {
+        const was = placePortrait({ width, height }, bandPoint(src, [0.46, 0.29]), "right", 618 / 800);
+        const p = placePortrait({ width, height }, bandPoint(src, [0.46, 0.29]), "right", 618 / 800, rows);
+        if (p.top !== 0 || p.height < height || p.left + p.width < width - 0.01) covered.push(`${width}x${height} does not cover the band`);
+        if (rows.some(([a, b]) => b * p.height > height - 40 && a * p.height < height - 10)) covered.push(`${width}x${height}`);
+        most = Math.max(most, Math.abs(p.height / was.height - 1));
+      }
+    expect(covered).toEqual([]);
+    // It is the same icon to the eye: never an eighth larger or smaller than it was.
+    expect(most).toBeLessThan(0.125);
+    // One speaker's own portrait is not touched.
+    expect(faceRows("/covers/authors/anthony-the-great.v1.jpg")).toBeNull();
   });
 
   it("stops growing once it is as wide as the band, so a long saying does not make a giant of him", () => {

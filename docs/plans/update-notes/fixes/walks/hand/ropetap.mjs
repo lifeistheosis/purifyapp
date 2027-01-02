@@ -1,0 +1,4 @@
+import { launch, his, sleep } from "./lib.mjs"; const b = await launch();
+for (const [w, h, z] of [[360, 640, 200], [360, 640, 150], [964, 434, 100]]) { const a = await his(b, "/prayers/prayer-rope/", { reader: null, w, h, wait: 1800, ...(w > h ? { top: 0, foot: 21 } : {}) }); await a.page.evaluate((z) => { document.documentElement.style.setProperty("-webkit-text-size-adjust", `${z}%`); document.querySelector(".rope-page").scrollTop = 9999; }, z); await sleep(900); await a.page.evaluate(() => { document.querySelector(".rope-page").scrollTop = 9999; }); await sleep(300); const n = () => a.page.evaluate(() => document.querySelector(".rope-number").innerText); const row = [];
+ for (let y = 110; y < h - 105; y += 40) { const o = await n(); const x = w - 24; await a.t.down(x, y); await sleep(40); await a.t.up(); await sleep(250); row.push(`${y}:${(await n()) !== o ? "knot" : "-"}`); } console.log(w, h, z, row.join(" ")); await a.ctx.close(); }
+await b.close();

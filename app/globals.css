@@ -12815,10 +12815,13 @@ html.is-native .safe-pb:has(.rope-page) {
  .rope-page {
   --rope-bar: 73px;
  }
- /* The column in the middle of the room, as the computer's still has it. */
+ /* The column in the middle of the room, as the computer's still has it. Safe: a phone on its side is as wide and has not
+    the height, and there the column starts at the top and is drawn up. Centred, its first words stood above the page,
+    behind the bar, where no finger brings them down. */
  .rope-words {
   align-content: center;
-  grid-template-rows: minmax(0, 2.5rem) auto 0.75rem auto minmax(0.75rem, 2.5rem) auto minmax(0.5rem, 1.5rem) auto minmax(0.75rem, 3rem) auto;
+  align-content: safe center;
+  grid-template-rows: minmax(0.75rem, 2.5rem) auto 0.75rem auto minmax(0.75rem, 2.5rem) auto minmax(0.5rem, 1.5rem) auto minmax(0.75rem, 3rem) auto;
  }
  [data-rope-look="side"] {
   --rope-column: max(2rem, 50vw - 406px);
