@@ -131,7 +131,7 @@ export function MobileTopBar({
    */
   solidFrom?: string;
   /** Start clear over the page's picture, on a phone. Needs `revealTitleOn`. */
-  overlay?: boolean;
+  overlay?: boolean | "day";
   /** A control in the middle of the bar, in place of the title. */
   center?: React.ReactNode;
   /** No bar: the way back and the page's buttons on round plates over the page. */
@@ -319,7 +319,7 @@ export function MobileTopBar({
       data-mobile-topbar
       // What stands at the top of the screen (lib/ui/readingPlace.ts).
       data-screen-edge="top"
-      data-overlay={overlay && revealTitleOn ? "" : undefined}
+      data-overlay={overlay && revealTitleOn ? (overlay === "day" ? "day" : "") : undefined}
       // `topbar-safe` (globals.css) pads the bar below the iOS notch on the
       // WEB (viewport-fit=cover puts content under it); the native shell has
       // its own inset handling, so the rule is scoped to non-native. Its

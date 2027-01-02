@@ -1,6 +1,6 @@
 # Now
 
-One screen, rewritten when the state changes. 2027-01-02, 05:20 UTC.
+One screen, rewritten when the state changes. 2027-01-02, 06:02 UTC.
 
 **The goal:** `docs/plans/goal-5k.md`, by about the end of February 2027.
 
@@ -14,8 +14,8 @@ His tap, January 1, 14:00 UTC: **2.1 goes to no store before all of his notes ar
 
 | By | What | Whose |
 |---|---|---|
-| Now | Android 128 is with Ven since January 2, 04:44 UTC (`docs/plans/v2.1/build-128.md`): his rule, a chant's and a book's own page, the journal, the profile's editor, the Wrapped's video. The gate walks it (run 53249670542); the checker is session_01VuYTwbByZycQJV9hWMgsqn | Updates |
-| Now | 130, a test build (`test_build`): Community, Search, and each page that lands. With every build the checklist is taken again (`docs/plans/update-notes/checklist/`) | All sections |
+| Now | Android 130 is with Ven since January 2, 05:58 UTC (`docs/plans/v2.1/build-130.md`): Community, Search, the Hours, Learn to pray, the Wrapped by itself. The gate walks it (run 53256080110); the checker is session_01VuYTwbByZycQJV9hWMgsqn | Updates |
+| Now | 131, a test build (`test_build`): the full player, the Plus page, and each page that lands. With every build the checklist is taken again (`docs/plans/update-notes/checklist/`) | All sections |
 | Jan 2 | January's fasts: his priest's word and his typed yes, in the Overseer's chat. The website first | His |
 | At the end | The whole gate, both builds, the seven things of `docs/PHONE-WALK.md` on both phones, his page of steps (`docs/plans/v2.1/store-forms/steps.mjs`) | Updates, then him |
 | Jan 31 | Great Lent, his Yes (`docs/plans/update-notes/lent/great-lent.md`): each section's part. The apps have it if 2.1 goes to the stores by March 5 | Four sections |
@@ -26,7 +26,7 @@ His tap, January 1, 14:00 UTC: **2.1 goes to no store before all of his notes ar
 
 **The January update is live since 19:14 UTC** (`docs/plans/v2.1/desktop/before-january/live.md`), its three icons for everyone since 20:27.
 
-**The next push** is proved and has its checker's yes (`docs/plans/v2.1/desktop/after-january-1/check.md`); more rows for readers who pay may join it. January 2 after 12:00 UTC, at a new typed word: `docs/plans/v2.1/desktop/next-push.md`. **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`), the front page's small things (`docs/plans/v2.1/desktop/front-page/live.md`).
+**The next push**, with the rows for readers who pay, is proved and has its checker's yes (`docs/plans/v2.1/desktop/after-january-1/check.md`). January 2 after 12:00 UTC, at a new typed word: `docs/plans/v2.1/desktop/next-push.md`. **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`), the front page's small things (`docs/plans/v2.1/desktop/front-page/live.md`).
 
 His older notes, 1 to 85: `docs/plans/his-notes.md`.
 
