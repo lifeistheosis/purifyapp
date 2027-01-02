@@ -373,7 +373,6 @@ January 2, 2027. Settings, Notifications (`/account/notifications`). In the firs
 **What waits:**
 
 - **His typed yes to the privacy page's sentence** (part 6). Until then a browser on the website brings Community, Shop and Updates only beside a prayer, as it does today, and says so. The apps bring each by itself (`lib/push/alerts.ts`, `forAlertsAlone`). With his yes: lay `switches-privacy.patch`, and take that line and `notices.withPrayer` out.
-- **Eight new lines** stand in English (`notices.` in `en.json`). The other twenty languages are Admin's next job.
 - **Settings' row** can say when the prayers come: `useNotificationsLine()` (`lib/notifications/line.ts`). The builder's.
 
 **Found on the way, and mended:** opening this one page decoded the reader's whole sign-in 71 times, and read all that the app keeps on the device each time. So did the page before it. It is taken apart once now, and again only when it changes (`lib/supabase/localSession.ts`). Every page that asks who the reader is gains by it.
@@ -391,3 +390,26 @@ January 2, 2027. Settings, Notifications (`/account/notifications`). In the firs
 | Types, lint and the whole suite, 02:47 UTC | Types and lint clean. 20,802 tests pass; two fail, and neither is of this page: they look for the class names of before `9dfdfe9eb` (told to the fixes' chat) |
 
 **Not seen:** the page on a phone in the hand, and a notification that arrives. The first test build cut after it is for that.
+
+## 11. The new pages in the other twenty languages
+
+January 2, 2027. By `all-in.md` each chat writes its new words in English alone, and Admin writes the other twenty languages when the page is pushed. A store build is refused while a part waits (`lib/i18n/waiting/`).
+
+| Part | Of what | Lines |
+|---|---|---|
+| `notices` | Settings, Notifications (N55) | 8 |
+| `securityNew` | Settings, Security (N40) | 5 |
+| `pickerNew` | The Bible's picker (N4) | 4 |
+| `widgetsNew` | The verse's widget with a picture (N71) | 1 |
+| `todayNew` | Today: the saint's story, the streak's steps (N33, N21) | 24 |
+| `chantsNew` | Chants' first screen (N15) | 2 |
+| `florNew` | The Florilegium (N12) | 10 |
+| **Still to come:** `wrappedNew` | Purify Wrapped (N85), when its words rest | about 125 |
+
+Each part was written for its place on the screen, in the words the pages round it already use, and read a second time by a fresh reader who knew only the lines and their places. About a third of what that reader found in the first five parts, and nearly all in the last two, was taken.
+
+**Worth knowing:**
+
+- **A line that tells a reader which button to press names it by the word on it** in that language ("Hold a verse, then Study, then Gather"). When such a button gets another name, the line goes with it: `florNew.howBibleLine` and `florNew.howFathersLine` quote `bible.strip.study`, `bible.gatherToFlorilegium` and `study.gather`.
+- **No native speaker has read them.** They are menus and short lines, no prayer and no Scripture. The ones I would show a native reader first: **Georgian, Nepali and Filipino**, then Urdu.
+- **Found beside the work:** the Florilegium's older lines speak to the reader formally in Hungarian and Romanian, and the newer ones do not. It was so before. A small job of its own.
