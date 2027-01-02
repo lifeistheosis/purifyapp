@@ -85,34 +85,43 @@ describe("the journal is headed by the Church's day", () => {
   const feed = read("components/journal/JournalFeed.tsx");
   const client = read("components/journal/JournalClient.tsx");
   const composer = read("components/journal/JournalComposer.tsx");
+  const begin = read("components/journal/BeginFrom.tsx");
+  const leaf = read("components/journal/DayLeaf.tsx");
+  const face = read("lib/journal/dayFace.ts");
 
-  it("today's page: the weekday in Lora, the day's line, the readings and today's highlights", () => {
+  it("the head: the date, its feast or saints and its fast, and whom the day is of beside them", () => {
     expect(today).toContain("useChurchDayAtOnce()");
-    // The weekday in the house's heading face, as a chapter's name is (build 95, the approved look).
-    expect(today).toMatch(/font-heading text-heading[^"]*text-paper"/);
-    // Write is the journal's one button, always in reach: not drawn here twice.
-    expect(today).not.toContain('t("journal.write")');
-    expect(today).toContain("day.readings.map");
-    expect(today).toContain('type: "reading"');
-    expect(today).toContain("highlightedToday(");
-    // Each thing of the day is a whole row to tap, at least 44px tall.
-    expect(today).toMatch(/"ui-row"/);
-    // The house's own icons, never a typed character.
-    expect(today).toMatch(/from "@\/components\/ui\/icons\/Pen"/);
-    // Nothing physical: the row reads from the start in Arabic and Urdu.
+    // The reader's day is held at noon in UTC (lib/calendar/useToday.ts), so it is said in UTC too.
+    expect(today).toContain('timeZone: "UTC"');
+    expect(today).toContain("dayFace(");
+    expect(today).toContain('data-journal-today-line=""');
+    // Nothing physical: the head reads from the start in Arabic and Urdu.
     expect(today).not.toMatch(/\btext-left\b|\bml-|\bmr-|\bpl-|\bpr-/);
-    expect(client).toContain("<TodayPage onWriteFrom=");
+    // Write is the journal's own, handed to the head, so it is drawn once.
+    expect(today).not.toContain('t("journal.write")');
+    expect(client).toMatch(/<TodayPage line=\{line\}>\s*<WriteButton /);
   });
 
-  it("each past day: its weekday, then its date, feast and fast", () => {
+  it("what there is to write about: the day's readings whole, and the verses highlighted today", () => {
+    expect(begin).toContain("day.readings.map");
+    expect(begin).toContain('type: "reading" as const');
+    expect(begin).toContain("highlightedToday(");
+    expect(begin).toContain("referenceIn(r.label, r.book, books)");
+    // Each is a whole row to tap, with the house's own pen and never a typed character.
+    expect(begin).toContain('className="ui-row"');
+    expect(begin).toMatch(/from "@\/components\/ui\/icons\/Pen"/);
+  });
+
+  it("each past day is a leaf: its weekday, then its date, feast and fast, with its saint", () => {
     // On the reader's calendar and Pascha (the Western for the Orthodox Church of Finland).
-    expect(feed).toContain("churchDayLine(date, style, reckoning)");
+    expect(feed).toContain("pastDay(g.day, style, reckoning, native)");
     expect(feed).toContain("useCalendarStyleDefault()");
     expect(feed).toContain("usePaschaReckoning()");
-    expect(feed).toMatch(/data-journal-day="" className="font-heading/);
-    expect(feed).toContain("data-journal-day-line");
-    // Today's line is on today's page; the list does not say it twice.
-    expect(feed).toContain("g.day === today ? null : dayFromKey(g.day)");
+    expect(face).toContain("churchDayLine(date, style, reckoning)");
+    expect(leaf).toContain('data-journal-day=""');
+    expect(leaf).toContain('data-journal-day-line=""');
+    // Today's line and its saint are the head's; the list does not say them twice.
+    expect(feed).toContain("g.day === today ? null : pastDay(");
   });
 
   it("a page begun from a reading names it, and opens it in the Bible", () => {

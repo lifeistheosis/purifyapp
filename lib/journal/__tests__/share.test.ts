@@ -155,7 +155,7 @@ describe("the shared page", () => {
     expect(button).toMatch(/<ConfirmDialog\s+open=\{asking\}\s+title=\{t\("journal\.share\.stopTitle"\)\}\s+description=\{t\("journal\.share\.stopBody"\)\}\s+confirmLabel=\{t\("journal\.share\.stop"\)\}\s+cancelLabel=\{t\("common\.cancel"\)\}\s+destructive/);
     expect(button).toContain('apiFetch(`/api/journal/share?recordId=${encodeURIComponent(recordId)}`, { method: "DELETE" })');
     // Its control reaches 44px, as every control does.
-    expect(button).toMatch(/data-journal-stop-sharing=""\s+className="tap-press ms-auto inline-flex min-h-11/);
+    expect(button).toMatch(/data-journal-stop-sharing=""\s+className="ui-quiet ui-small hit-44 tap-press ms-auto/);
     // Every language has its words.
     for (const lang of ["en", "ar", "bg", "de", "el", "es", "fil", "fr", "hu", "id", "it", "ka", "ne", "pl", "pt", "ro", "ru", "sr", "tr", "uk", "ur"]) {
       const words = JSON.parse(read(`lib/i18n/messages/${lang}.json`)) as Record<string, string>;

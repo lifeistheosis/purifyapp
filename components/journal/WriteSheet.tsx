@@ -28,16 +28,18 @@ import { useUpgradeModal } from "@/components/billing/UpgradeModal";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { LibraryQuote } from "@/components/journal/LibraryQuote";
 import { useVerseCardLabel, VerseFinder } from "@/components/journal/PageBlocks";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Sheet } from "@/components/ui/Sheet";
 import { Check } from "@/components/ui/icons/Check";
 import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Close } from "@/components/ui/icons/Close";
 import { useFlorilegia } from "@/lib/florilegium/florilegium";
-import { COVERS, coverById } from "@/lib/journal/covers";
+import { COVERS, coverById, type Cover } from "@/lib/journal/covers";
 import { notebookChoices } from "@/lib/journal/gatherings";
 import { cleanNotebook, cleanTags, emptyQuoteAt, NOTEBOOK_MAX, TAG_MAX, TAGS_MAX, verseAt, type PageBlock } from "@/lib/journal/page";
 import { cn } from "@/lib/cn";
+import { iconFace } from "@/lib/saints/iconFaces";
 
 import type { JournalShare } from "./SharePageButton";
 import type { PageEditor } from "./usePage";
@@ -46,8 +48,6 @@ export type WriteSheetView = "menu" | "verse" | "quote" | "cover" | "highlight" 
 
 const TRAY = "ui-group";
 const ROW = "ui-row";
-/** A field with no box: the words on the sheet's own ground, a hairline under them. */
-const FIELD = "block h-12 w-full border-b border-paper/15 bg-transparent font-sans text-body text-paper placeholder:text-paper/55 focus:outline-none";
 
 export function WriteSheet({
   open,
@@ -57,6 +57,7 @@ export function WriteSheet({
   notebooks,
   locked,
   share = null,
+  onRemove,
 }: {
   open: boolean;
   /** The view it opens on: the rows, or one row's own (the page's notebook line opens Notebook). */
@@ -69,6 +70,8 @@ export function WriteSheet({
   locked: boolean;
   /** A saved page's sharing (components/journal/SharePageButton.tsx), where it can be shared. */
   share?: JournalShare | null;
+  /** A kept page may be taken away from here. The list does it with a swipe, which a finger has to find (N13 of the update notes). */
+  onRemove?: () => void;
 }) {
   const { t } = useTranslate();
   const upgrade = useUpgradeModal();
@@ -82,6 +85,7 @@ export function WriteSheet({
     if (open) setView(start);
   }
   const [naming, setNaming] = useState<string | null | undefined>(undefined);
+  const [removing, setRemoving] = useState(false);
   // Quote has a step of its own inside it (a page's passages): the sheet's one way back takes that step first.
   const [stepBack, setStepBack] = useState<(() => void) | null>(null);
   const onStep = useCallback((back: (() => void) | null) => setStepBack(() => back), []);
@@ -128,14 +132,14 @@ export function WriteSheet({
           aria-label={t("common.back")}
           onPointerDown={(e) => e.preventDefault()}
           onClick={() => (stepBack ? stepBack() : setView("menu"))}
-          className="tap-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-pill text-paper/80 hover:text-paper"
+          className="ui-icon tap-press shrink-0"
         >
           <ChevronLeft size={20} strokeWidth={1.8} className="rtl:-scale-x-100" />
         </button>
       ) : null}
-      <p className={cn("min-w-0 flex-1 truncate font-sans text-ui font-semibold text-paper", view === "menu" && "ps-2")}>{NAMES[view]}</p>
-      <button type="button" aria-label={t("common.close")} onClick={onClose} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-pill text-paper/65 hover:text-paper">
-        <Close size={16} />
+      <p className={cn("ui-heading min-w-0 flex-1", view === "menu" && "ps-3")}>{NAMES[view]}</p>
+      <button type="button" aria-label={t("common.close")} onClick={onClose} className="ui-icon shrink-0 text-quiet">
+        <Close size={18} />
       </button>
     </div>
   );
@@ -152,7 +156,7 @@ export function WriteSheet({
               <ul className={TRAY}>
                 <Row name={NAMES.verse} line={t("journal.page.versePlaceholder")} onClick={() => setView("verse")} />
                 <Row name={NAMES.quote} line={t("study.theology.searchLibrary")} onClick={() => setView("quote")} />
-                <Row name={NAMES.cover} line={cover ? cover.alt : t("journal.page.noCover")} cut={!!cover} mark={locked} onClick={plus(() => setView("cover"))} />
+                <Row name={NAMES.cover} line={cover ? undefined : t("journal.page.noCover")} picture={cover} mark={locked} onClick={plus(() => setView("cover"))} />
                 <Row name={NAMES.highlight} line={t("journal.page.highlightHint")} onClick={() => setView("highlight")} />
                 <Row
                   name={NAMES.more}
@@ -197,6 +201,15 @@ export function WriteSheet({
                   onChange={(v) => plus(() => editor.setStyle({ align: v as "start" | "center" }))()}
                 />
               </ul>
+              {onRemove ? (
+                <ul className={TRAY}>
+                  <li>
+                    <button type="button" data-write-sheet-remove="" onPointerDown={(e) => e.preventDefault()} onClick={() => setRemoving(true)} className={cn(ROW, "text-red")}>
+                      <span className="ui-words">{t("journalNew.removePage")}</span>
+                    </button>
+                  </li>
+                </ul>
+              ) : null}
             </div>
           ) : null}
 
@@ -249,7 +262,7 @@ export function WriteSheet({
                     editor.setCover(undefined);
                     onClose();
                   }}
-                  className="tap-press mb-1 inline-flex min-h-11 items-center px-1 font-sans text-detail font-semibold text-paper/70 underline underline-offset-4 hover:text-paper"
+                  className="ui-quiet tap-press mb-3"
                 >
                   {t("journal.page.noCover")}
                 </button>
@@ -269,10 +282,10 @@ export function WriteSheet({
                       editor.setCover(c.id);
                       onClose();
                     }}
-                    className={cn("tap-press aspect-[4/5] overflow-hidden rounded-[14px] border-2", page.cover === c.id ? "border-paper" : "border-transparent")}
+                    className={cn("tap-press aspect-[4/5] overflow-hidden rounded-[14px] border-2", page.cover === c.id ? "border-ink" : "border-transparent")}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element -- a file the apps carry */}
-                    <img src={c.src} alt="" loading="lazy" className="h-full w-full object-cover object-[50%_22%]" />
+                    <img src={c.src} alt="" loading="lazy" className="h-full w-full object-cover" style={{ objectPosition: `50% ${iconFace(c.src)}%` }} />
                   </button>
                 ))}
               </div>
@@ -298,7 +311,7 @@ export function WriteSheet({
               </div>
             ) : (
               // Nothing written to mark yet: the row says so where its colours would open.
-              <p data-page-highlight-none="" aria-live="polite" className="flex min-h-11 items-center px-1 font-sans text-detail font-semibold leading-[1.5] text-paper/85">
+              <p data-page-highlight-none="" aria-live="polite" className="ui-text flex min-h-11 items-center">
                 {t("journal.page.highlightNone")}
               </p>
             )
@@ -318,6 +331,20 @@ export function WriteSheet({
         </div>
       </Sheet>
       <HighlightNamesSheet open={naming !== undefined} focusId={naming ?? null} onClose={() => setNaming(undefined)} />
+      <ConfirmDialog
+        open={removing}
+        title={t("journalNew.removeTitle")}
+        description={t("journalNew.removeBody")}
+        confirmLabel={t("common.remove")}
+        cancelLabel={t("common.cancel")}
+        destructive
+        onConfirm={() => {
+          setRemoving(false);
+          onClose();
+          onRemove?.();
+        }}
+        onCancel={() => setRemoving(false)}
+      />
     </>
   );
 }
@@ -328,13 +355,16 @@ function Row({
   line,
   mark = false,
   cut = false,
+  picture,
   onClick,
 }: {
   name: string;
   line?: string;
   mark?: boolean;
-  /** The line says what is chosen now (the notebook's name, the tags, what the cover shows): kept to one line. */
+  /** The line is the reader's own (the notebook's name, the tags): cut after two lines. */
   cut?: boolean;
+  /** What is chosen now, shown in place of a line: the page's cover. */
+  picture?: Cover | null;
   onClick: () => void;
 }) {
   return (
@@ -346,24 +376,28 @@ function Row({
         onClick={onClick}
         className={ROW}
       >
-        <span className="min-w-0 flex-1">
+        <span className="ui-words">
           {/* The mark stands beside the name, so the line under it keeps the row's whole width. */}
-          <span className="flex min-w-0 items-center gap-2 font-sans text-ui font-semibold text-paper">
+          <span className="flex min-w-0 items-center gap-2">
             <span className="min-w-0">{name}</span>
             {mark ? <PlusMark className="shrink-0" /> : null}
           </span>
           {line ? (
-            <span
+            <small
               dir="auto"
               data-mock-allow={cut ? "cut" : undefined}
-              data-mock-why={cut ? "what is chosen now (a notebook's name, the tags, what the cover shows), kept to one line in a row" : undefined}
-              className={cn("mt-0.5 block font-sans text-caption text-paper/60", cut && "truncate")}
+              data-mock-why={cut ? "a reader's own notebook and tags, cut after two lines in a row; the whole of them open with a tap" : undefined}
+              className={cn(cut && "line-clamp-2")}
             >
               {line}
-            </span>
+            </small>
           ) : null}
         </span>
-        <ChevronRight aria-hidden size={14} className="shrink-0 text-paper/50 rtl:-scale-x-100" />
+        {picture ? (
+          // eslint-disable-next-line @next/next/no-img-element -- a file the apps carry
+          <img src={picture.src} alt={picture.alt} className="h-11 w-9 shrink-0 rounded-[10px] object-cover" style={{ objectPosition: `50% ${iconFace(picture.src)}%` }} />
+        ) : null}
+        <ChevronRight aria-hidden size={16} className="rtl:-scale-x-100" />
       </button>
     </li>
   );
@@ -385,11 +419,11 @@ function TrackRow({
 }) {
   return (
     <li>
-      <div className="flex min-h-[56px] items-center gap-3 px-2.5 py-2">
-        <span className="flex min-w-0 flex-1 items-center gap-2 font-sans text-ui font-semibold text-paper">
+      <div className="ui-row">
+        <span className="flex min-w-0 flex-1 items-center gap-2">
           <span className="min-w-0">{name}</span>
           {/* The mark's padlock alone: beside a track there is no room for its words, and the rows over it say them. */}
-          {mark ? <PlusLock size={13} className="text-paper/60" /> : null}
+          {mark ? <PlusLock size={13} className="text-quiet" /> : null}
         </span>
         <div role="radiogroup" aria-label={name} className="ui-choice w-[168px] shrink-0">
           {options.map((o) => (
@@ -432,17 +466,17 @@ function NotebookView({ editor, notebooks }: { editor: PageEditor; notebooks: re
   );
   const choice = (name: string, label: ReactNode, on: boolean) => (
     <li key={name || "none"}>
-      <button type="button" role="radio" aria-checked={on} data-page-notebook-choice="" onClick={() => editor.setNotebook(name)} className={cn(ROW, "min-h-12")}>
-        <span dir="auto" data-mock-allow="cut" data-mock-why="a reader's own name for a notebook or a gathering, cut to one line in a row" className="min-w-0 flex-1 truncate font-sans text-ui font-semibold text-paper">
-          {label}
+      <button type="button" role="radio" aria-checked={on} data-page-notebook-choice="" onClick={() => editor.setNotebook(name)} className={ROW}>
+        <span className="ui-words">
+          <bdi>{label}</bdi>
         </span>
-        {on ? <Check aria-hidden size={18} className="shrink-0 text-paper" /> : null}
+        {on ? <Check aria-hidden size={20} className="shrink-0 text-ink" /> : null}
       </button>
     </li>
   );
   return (
     <div data-page-props-panel="">
-      <label className="block px-1">
+      <label className="block">
         <span className="sr-only">{t("journal.page.notebook")}</span>
         <input dir="auto"
           type="text"
@@ -450,7 +484,7 @@ function NotebookView({ editor, notebooks }: { editor: PageEditor; notebooks: re
           maxLength={NOTEBOOK_MAX}
           onChange={(e) => editor.setNotebook(cleanNotebook(e.target.value) ? e.target.value : "")}
           placeholder={t("journal.page.notebookPlaceholder")}
-          className={FIELD}
+          className="ui-field"
         />
       </label>
       {offered.length > 0 || current ? (
@@ -477,7 +511,7 @@ function TagsView({ editor }: { editor: PageEditor }) {
   return (
     <div data-page-tags-panel="">
       {tags.length < TAGS_MAX ? (
-        <label className="block px-1">
+        <label className="block">
           <span className="sr-only">{t("journal.page.addTag")}</span>
           <input dir="auto"
             type="text"
@@ -493,12 +527,12 @@ function TagsView({ editor }: { editor: PageEditor }) {
             }}
             onBlur={() => (tag.trim() ? addTag() : undefined)}
             placeholder={t("journal.page.addTag")}
-            className={FIELD}
+            className="ui-field"
           />
         </label>
       ) : null}
       {tags.length > 0 ? (
-        <div className="mt-3 flex flex-wrap gap-2 px-1">
+        <div className="mt-3 flex flex-wrap gap-2">
           {tags.map((x) => (
             <button
               key={x}

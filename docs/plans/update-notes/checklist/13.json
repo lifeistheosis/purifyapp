@@ -1,0 +1,50 @@
+{
+  "shots": [
+    {
+      "say": "Your journal: today and its saint at the top, one button to write, and what you wrote begins on the first screen. Each day has its saint",
+      "open": "/journal/",
+      "store": {
+        "purify:journal": "[{\"id\":\"10000000-0000-4000-8000-000000000001\",\"kind\":\"prayer\",\"body\":\"# Before the day\\n\\nLord, bless the work of my hands today, and keep my tongue from anger. Remember my mother on the road.\",\"createdAt\":\"2027-01-02T12:00:00.000Z\",\"updatedAt\":\"2027-01-02T12:00:00.000Z\"},{\"id\":\"10000000-0000-4000-8000-000000000002\",\"kind\":\"reflection\",\"body\":\"# The first page of the year\\n\\n[[notebook Nativity 2026]]\\n[[cover john-chrysostom.v2.jpg]]\\n\\nWe stayed after the Liturgy and sang together until the candles were low. I want to keep this evening. Father said the year belongs to God before it belongs to us, and I have thought of it all the way home.\\n\\n[[verse john 1:14]]\",\"createdAt\":\"2027-01-02T02:07:00.000Z\",\"updatedAt\":\"2027-01-02T02:07:00.000Z\"},{\"id\":\"10000000-0000-4000-8000-000000000003\",\"kind\":\"question\",\"body\":\"That I would be less afraid to be seen praying.\",\"createdAt\":\"2026-12-30T01:14:00.000Z\",\"updatedAt\":\"2026-12-30T01:14:00.000Z\",\"prompt\":{\"key\":\"john:4:0\",\"text\":\"What do you thirst for, and where have you looked for it?\"},\"source\":{\"type\":\"plan-day\",\"planId\":\"john\",\"day\":3,\"label\":\"Day 4: John 4\"}},{\"id\":\"10000000-0000-4000-8000-000000000004\",\"kind\":\"reflection\",\"body\":\"# Christmas morning\\n\\n[[notebook Nativity 2026]]\\n\\nSnow on the church steps, and the children louder than the bells. Christ is born.\",\"createdAt\":\"2026-12-25T14:21:00.000Z\",\"updatedAt\":\"2026-12-25T14:21:00.000Z\"},{\"id\":\"10000000-0000-4000-8000-000000000005\",\"kind\":\"prayer\",\"body\":\"For Nicholas, who starts again on Monday. Give him patience, and friends who pray.\",\"createdAt\":\"2026-12-16T03:28:00.000Z\",\"updatedAt\":\"2026-12-16T03:28:00.000Z\"},{\"id\":\"10000000-0000-4000-8000-000000000006\",\"kind\":\"reflection\",\"body\":\"# Fasting, the second week\\n\\nIt is easier to keep from meat than from judging.\\n\\n- [x] Call my brother\\n- [ ] Give away the coat\",\"createdAt\":\"2026-11-24T11:35:00.000Z\",\"updatedAt\":\"2026-11-24T11:35:00.000Z\"},{\"id\":\"10000000-0000-4000-8000-000000000007\",\"kind\":\"reflection\",\"body\":\"# An evening in the garden\\n\\n[[cover nektarios-of-aegina.v2.jpg]]\\n\\nRead aloud to my daughter until she slept, and then went on reading for myself.\",\"createdAt\":\"2026-10-20T00:42:00.000Z\",\"updatedAt\":\"2026-10-20T00:42:00.000Z\"}]",
+        "purify:bible:john:1:14": "{\"note\":\"The verse our priest keeps coming back to.\",\"noteAt\":\"2026-12-27T13:00:00.000Z\"}",
+        "purify:bible:psalms:50:10": "{\"note\":\"A clean heart is asked for, not made by trying.\",\"noteAt\":\"2026-12-03T02:00:00.000Z\"}",
+        "purify:plans": "{\"john\":{\"startedOn\":\"2026-12-27\",\"done\":{\"0\":\"2026-12-27\",\"1\":\"2026-12-28\",\"2\":\"2026-12-29\",\"3\":\"2026-12-30\",\"4\":\"2026-12-31\",\"5\":\"2027-01-01\"}}}"
+      },
+      "day": "2027-01-02",
+      "time": "09:20"
+    },
+    {
+      "say": "A page you kept, opened from the list: its picture travels with it, and the date is the day you wrote it",
+      "open": "/journal/",
+      "do": [
+        [
+          "tap",
+          "first page of the year"
+        ],
+        [
+          "wait",
+          1300
+        ]
+      ],
+      "store": {
+        "purify:journal": "[{\"id\":\"10000000-0000-4000-8000-000000000001\",\"kind\":\"prayer\",\"body\":\"# Before the day\\n\\nLord, bless the work of my hands today, and keep my tongue from anger. Remember my mother on the road.\",\"createdAt\":\"2027-01-02T12:00:00.000Z\",\"updatedAt\":\"2027-01-02T12:00:00.000Z\"},{\"id\":\"10000000-0000-4000-8000-000000000002\",\"kind\":\"reflection\",\"body\":\"# The first page of the year\\n\\n[[notebook Nativity 2026]]\\n[[cover john-chrysostom.v2.jpg]]\\n\\nWe stayed after the Liturgy and sang together until the candles were low. I want to keep this evening. Father said the year belongs to God before it belongs to us, and I have thought of it all the way home.\\n\\n[[verse john 1:14]]\",\"createdAt\":\"2027-01-02T02:07:00.000Z\",\"updatedAt\":\"2027-01-02T02:07:00.000Z\"},{\"id\":\"10000000-0000-4000-8000-000000000003\",\"kind\":\"question\",\"body\":\"That I would be less afraid to be seen praying.\",\"createdAt\":\"2026-12-30T01:14:00.000Z\",\"updatedAt\":\"2026-12-30T01:14:00.000Z\",\"prompt\":{\"key\":\"john:4:0\",\"text\":\"What do you thirst for, and where have you looked for it?\"},\"source\":{\"type\":\"plan-day\",\"planId\":\"john\",\"day\":3,\"label\":\"Day 4: John 4\"}},{\"id\":\"10000000-0000-4000-8000-000000000004\",\"kind\":\"reflection\",\"body\":\"# Christmas morning\\n\\n[[notebook Nativity 2026]]\\n\\nSnow on the church steps, and the children louder than the bells. Christ is born.\",\"createdAt\":\"2026-12-25T14:21:00.000Z\",\"updatedAt\":\"2026-12-25T14:21:00.000Z\"},{\"id\":\"10000000-0000-4000-8000-000000000005\",\"kind\":\"prayer\",\"body\":\"For Nicholas, who starts again on Monday. Give him patience, and friends who pray.\",\"createdAt\":\"2026-12-16T03:28:00.000Z\",\"updatedAt\":\"2026-12-16T03:28:00.000Z\"},{\"id\":\"10000000-0000-4000-8000-000000000006\",\"kind\":\"reflection\",\"body\":\"# Fasting, the second week\\n\\nIt is easier to keep from meat than from judging.\\n\\n- [x] Call my brother\\n- [ ] Give away the coat\",\"createdAt\":\"2026-11-24T11:35:00.000Z\",\"updatedAt\":\"2026-11-24T11:35:00.000Z\"},{\"id\":\"10000000-0000-4000-8000-000000000007\",\"kind\":\"reflection\",\"body\":\"# An evening in the garden\\n\\n[[cover nektarios-of-aegina.v2.jpg]]\\n\\nRead aloud to my daughter until she slept, and then went on reading for myself.\",\"createdAt\":\"2026-10-20T00:42:00.000Z\",\"updatedAt\":\"2026-10-20T00:42:00.000Z\"}]",
+        "purify:bible:john:1:14": "{\"note\":\"The verse our priest keeps coming back to.\",\"noteAt\":\"2026-12-27T13:00:00.000Z\"}",
+        "purify:bible:psalms:50:10": "{\"note\":\"A clean heart is asked for, not made by trying.\",\"noteAt\":\"2026-12-03T02:00:00.000Z\"}",
+        "purify:plans": "{\"john\":{\"startedOn\":\"2026-12-27\",\"done\":{\"0\":\"2026-12-27\",\"1\":\"2026-12-28\",\"2\":\"2026-12-29\",\"3\":\"2026-12-30\",\"4\":\"2026-12-31\",\"5\":\"2027-01-01\"}}}"
+      },
+      "day": "2027-01-02",
+      "time": "09:20"
+    },
+    {
+      "say": "A new page: write at once, or begin from today's Epistle, its Gospel or a question",
+      "open": "/journal/write/",
+      "store": {
+        "purify:journal": "[{\"id\":\"10000000-0000-4000-8000-000000000001\",\"kind\":\"prayer\",\"body\":\"# Before the day\\n\\nLord, bless the work of my hands today, and keep my tongue from anger. Remember my mother on the road.\",\"createdAt\":\"2027-01-02T12:00:00.000Z\",\"updatedAt\":\"2027-01-02T12:00:00.000Z\"},{\"id\":\"10000000-0000-4000-8000-000000000002\",\"kind\":\"reflection\",\"body\":\"# The first page of the year\\n\\n[[notebook Nativity 2026]]\\n[[cover john-chrysostom.v2.jpg]]\\n\\nWe stayed after the Liturgy and sang together until the candles were low. I want to keep this evening. Father said the year belongs to God before it belongs to us, and I have thought of it all the way home.\\n\\n[[verse john 1:14]]\",\"createdAt\":\"2027-01-02T02:07:00.000Z\",\"updatedAt\":\"2027-01-02T02:07:00.000Z\"},{\"id\":\"10000000-0000-4000-8000-000000000003\",\"kind\":\"question\",\"body\":\"That I would be less afraid to be seen praying.\",\"createdAt\":\"2026-12-30T01:14:00.000Z\",\"updatedAt\":\"2026-12-30T01:14:00.000Z\",\"prompt\":{\"key\":\"john:4:0\",\"text\":\"What do you thirst for, and where have you looked for it?\"},\"source\":{\"type\":\"plan-day\",\"planId\":\"john\",\"day\":3,\"label\":\"Day 4: John 4\"}},{\"id\":\"10000000-0000-4000-8000-000000000004\",\"kind\":\"reflection\",\"body\":\"# Christmas morning\\n\\n[[notebook Nativity 2026]]\\n\\nSnow on the church steps, and the children louder than the bells. Christ is born.\",\"createdAt\":\"2026-12-25T14:21:00.000Z\",\"updatedAt\":\"2026-12-25T14:21:00.000Z\"},{\"id\":\"10000000-0000-4000-8000-000000000005\",\"kind\":\"prayer\",\"body\":\"For Nicholas, who starts again on Monday. Give him patience, and friends who pray.\",\"createdAt\":\"2026-12-16T03:28:00.000Z\",\"updatedAt\":\"2026-12-16T03:28:00.000Z\"},{\"id\":\"10000000-0000-4000-8000-000000000006\",\"kind\":\"reflection\",\"body\":\"# Fasting, the second week\\n\\nIt is easier to keep from meat than from judging.\\n\\n- [x] Call my brother\\n- [ ] Give away the coat\",\"createdAt\":\"2026-11-24T11:35:00.000Z\",\"updatedAt\":\"2026-11-24T11:35:00.000Z\"},{\"id\":\"10000000-0000-4000-8000-000000000007\",\"kind\":\"reflection\",\"body\":\"# An evening in the garden\\n\\n[[cover nektarios-of-aegina.v2.jpg]]\\n\\nRead aloud to my daughter until she slept, and then went on reading for myself.\",\"createdAt\":\"2026-10-20T00:42:00.000Z\",\"updatedAt\":\"2026-10-20T00:42:00.000Z\"}]",
+        "purify:bible:john:1:14": "{\"note\":\"The verse our priest keeps coming back to.\",\"noteAt\":\"2026-12-27T13:00:00.000Z\"}",
+        "purify:bible:psalms:50:10": "{\"note\":\"A clean heart is asked for, not made by trying.\",\"noteAt\":\"2026-12-03T02:00:00.000Z\"}",
+        "purify:plans": "{\"john\":{\"startedOn\":\"2026-12-27\",\"done\":{\"0\":\"2026-12-27\",\"1\":\"2026-12-28\",\"2\":\"2026-12-29\",\"3\":\"2026-12-30\",\"4\":\"2026-12-31\",\"5\":\"2027-01-01\"}}}"
+      },
+      "day": "2027-01-02",
+      "time": "09:20"
+    }
+  ]
+}

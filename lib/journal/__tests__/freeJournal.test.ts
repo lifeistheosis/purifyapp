@@ -37,20 +37,22 @@ describe("what Plus adds is shown, never hidden", () => {
   const feed = read("components/journal/JournalFeed.tsx");
 
   it("From this day: a note is waiting, with the Plus mark, and the sheet named for the journal", () => {
-    const locked = client.slice(client.indexOf('data-journal-remembered="locked"'), client.indexOf(") : remembered.length > 0 ? ("));
+    expect(client).toContain('onLocked={locked ? () => upgrade.open("journal") : undefined}');
+    const day = read("components/journal/FromThisDay.tsx");
+    const locked = day.slice(day.indexOf('data-journal-remembered="locked"'), day.indexOf('data-journal-remembered=""'));
     expect(locked).toContain("<PlusMark />");
-    expect(locked).toContain('upgrade.open("journal")');
     expect(locked).toContain('t("journal.fromThisDayPlus")');
-    // A row to tap, 44px or more.
-    expect(locked).toMatch(/<button[\s\S]*?className="[^"]*\bmin-h-11\b/);
+    // The whole card is the way to it, 44px or more.
+    expect(locked).toMatch(/<button[\s\S]*?onClick=\{onLocked\}[\s\S]*?className="[^"]*\bmin-h-11\b/);
   });
 
-  it("the journal's search: the field at rest, with the Plus mark", () => {
+  it("the journal's search: folded into its button, with the Plus mark beside the glass", () => {
     expect(client).toContain('onSearchLocked={locked ? () => upgrade.open("journal") : undefined}');
-    const lockedSearch = feed.slice(feed.indexOf('data-journal-search="locked"'), feed.indexOf("<SearchField"));
-    expect(lockedSearch).toContain("<PlusMark");
-    expect(lockedSearch).toContain("h-[52px]");
-    expect(lockedSearch).toContain('t("journal.search")');
+    const button = feed.slice(feed.indexOf("data-journal-search={"), feed.indexOf("chips.length > 2 || notebooks.length > 0\n"));
+    expect(button).toContain("onClick={onSearchLocked ?? openSearch}");
+    expect(button).toContain("{onSearchLocked ? <PlusMark");
+    // It is named for a reader who hears the page.
+    expect(feed).toMatch(/<button type="button" aria-label=\{t\("journal\.search"\)\} data-journal-search=/);
   });
 
   it("printing stays free: what a reader wrote is theirs to keep", () => {

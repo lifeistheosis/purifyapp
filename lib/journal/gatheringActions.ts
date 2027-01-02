@@ -45,6 +45,15 @@ export function askJournalPage(id: string): void {
   }
 }
 
+/** The kept page the journal is asked to open, only looked at: the writing page is whole in its first frame. */
+export function askedJournalPage(): string | null {
+  try {
+    return window.sessionStorage.getItem(JOURNAL_PAGE_KEY) || null;
+  } catch {
+    return null;
+  }
+}
+
 /** Read once, as the journal opens: the kept page it was asked to open, if any. */
 export function takeJournalPage(): string | null {
   try {
