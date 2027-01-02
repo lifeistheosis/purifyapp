@@ -2,6 +2,7 @@
 // over its whole height, whatever the language, the book's name, the speed, the timer, the width and the size of the letters.
 //
 //   READER_OUT=<export> node dock.mjs [en,de,…] [--css <a rule to lay over the export>] [--all]
+//   READER_OUT=<export> node dock.mjs [en,ar] --looks      the card at rest in every look, on a phone and on a tablet
 //
 // By itself it walks every language on 1 Thessalonians 3, read aloud, at 320, 360, 390 and 434 wide and on the phone's side, with
 // the usual letters, a third larger and twice as large. In the card stand in turn the New Testament's longest names and its
@@ -10,6 +11,7 @@
 // pill. About a minute and a half for all 21.
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { browser, phone, ROOT, shot, tap } from "../phone.mjs";
 
 const args = process.argv.slice(2);
@@ -130,8 +132,27 @@ async function walk(l) {
   console.log(`${bad.length ? "WRONG" : "ok   "} ${l}, the card at most ${tall["360 1"]} tall at 360 (${tall["360 2"]} with letters twice as large), ${tall["434 1"]} at 434${bad.length ? `: ${bad.length}, such as ${bad.slice(0, args.includes("--all") ? 999 : 3).map(([k, v]) => `\n        ${k}: ${v}`).join("")}` : ""}`);
 }
 
+/** The card at rest in every look: its words, its marks and its buttons, as the house's checker measures them. */
+async function looks(l, w, h) {
+  const { checkMock, EVERY } = await import(pathToFileURL(path.join(ROOT, "scripts/mock-check.mjs")).href);
+  const t = words(l), p = await phone("/bible/1-thessalonians/3/", { scale: 1, l, w, h, calm: true, set: { "purify.motion": "off" }, ready: "#v1" });
+  await tap(p, p.page.locator(`[data-reader-pill] button[aria-label=${JSON.stringify(t["readAloud.listen"])}]`).first(), { after: 1800 });
+  await p.page.waitForSelector("[data-reader-dock] .reader-dock-card", { timeout: 15000 });
+  await tap(p, p.page.locator(`[data-reader-dock] .reader-dock-card button[aria-label^=${JSON.stringify(`${t["player.speed"]}: `)}]`).first(), { after: 400 });
+  // The voice stands, so that the page does not follow it and draw the card in to its pill while this measures.
+  await p.page.evaluate(() => { window.__player.pause(); document.body.removeAttribute("data-reader-away"); }); await p.page.waitForTimeout(500);
+  const r = await checkMock(p.page, "[data-reader-dock]", { palettes: EVERY, pixels: true });
+  const bad = [...new Set(r.failures.map((f) => (typeof f === "string" ? f : JSON.stringify(f))))];
+  await p.ctx.close();
+  asked += EVERY.length; wrong += bad.length;
+  console.log(`${bad.length ? "WRONG" : "ok   "} ${l} ${w}x${h}: ${EVERY.length} looks${bad.length ? `: ${bad.length}\n        ${bad.slice(0, 6).map((b) => b.slice(0, 260)).join("\n        ")}` : ""}`);
+}
+
 const left = [...langs];
-await Promise.all(Array.from({ length: 4 }, async () => { while (left.length) await walk(left.shift()); }));
+if (args.includes("--looks")) {
+  const jobs = (args[0].startsWith("--") ? ["en", "ar"] : langs).flatMap((l) => [[360, 780], [390, 844], [800, 1280], [1032, 1376]].map(([w, h]) => [l, w, h]));
+  await Promise.all(Array.from({ length: 4 }, async () => { while (jobs.length) await looks(...jobs.shift()); }));
+} else await Promise.all(Array.from({ length: 4 }, async () => { while (left.length) await walk(left.shift()); }));
 await browser.close();
 console.log(`${asked} cards looked at, ${wrong} with a fault`);
 process.exitCode = wrong ? 1 : 0;
