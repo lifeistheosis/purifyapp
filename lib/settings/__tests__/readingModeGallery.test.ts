@@ -8,6 +8,8 @@ import { describe, expect, it } from "vitest";
 import { MessagesProvider } from "@/components/i18n/MessagesProvider";
 import { GalleryShelves } from "@/components/settings/ReadingModeGallery";
 import { getMessages } from "@/lib/i18n";
+import { LOCALES } from "@/lib/i18n/locales";
+import { longestWord } from "@/lib/onboarding/longestWord";
 import { FREE_THEMES, READING_THEMES, THEME_FAMILIES, isFreeTheme, themesOfFamily, type ReadingTheme } from "@/lib/reader/readingModes";
 
 /**
@@ -232,5 +234,26 @@ describe("the page and its way in", () => {
     const next = css.indexOf("/* ── ", from + 1);
     const section = css.slice(from, next > 0 ? next : undefined);
     expect(section).not.toMatch(/@keyframes|animation:/);
+  });
+});
+
+// The builds' checker, on 123: with larger letters a look's name of one long word was cut at its tile's edge, in 17 of 21 languages.
+describe("a look's name in its tile", () => {
+  it("tells the tile how wide its longest word is, in every language", () => {
+    for (const { code: locale } of LOCALES) {
+      const tiles = [...shelves({}, locale).matchAll(/<span class="look-tile"[^>]*style="--longest:([\d.]+)"[\s\S]*?class="look-name"><span>([^<]*)</g)];
+      expect(tiles.length, locale).toBeGreaterThan(20);
+      for (const [, longest, name] of tiles) expect(Number(longest), `${locale}: ${name}`).toBe(longestWord(name.replaceAll("&#x27;", "'").replaceAll("&amp;", "&")));
+    }
+  });
+
+  it("grows with the phone's letters as far as that word stands whole beside the check, and never under 13px", () => {
+    expect(decls(".look-tile")["container-type"]).toBe("inline-size");
+    expect(CSS).toMatch(/@supports \(width: 1cqw\) \{\s*\.look-name \{\s*--beside: 22px;\s*font-size: clamp\(13px \/ var\(--letters, 1\), \(100cqw - var\(--beside\)\) \/ \(var\(--longest, 1\) \+ 0\.2\) \/ var\(--letters, 1\), 13px\);\s*\}\s*\.look-name:has\(\.look-check\) \{\s*--beside: 43px;/);
+    // An older phone that cannot measure the tile keeps the plain size.
+    expect(CSS).toMatch(/\.look-name \{[^}]*font-size: 13px;/);
+    // 22 is the name's own padding, and 43 that, the gap and the check.
+    expect(decls(".look-name").padding).toBe("4px 11px");
+    expect(decls(".look-name").gap).toBe("6px");
   });
 });

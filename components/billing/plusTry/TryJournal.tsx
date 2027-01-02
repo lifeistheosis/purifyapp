@@ -72,18 +72,18 @@ export default function TryJournal({ row }: TryProps) {
     <TryWindow label={t(row.name)} tall>
       <div className="px-5 pb-16 pt-6">
         <header>
-          <h3 className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-title leading-[1.12] text-paper">
+          <h3 className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-title leading-[1.12] text-ink">
             {t("journal.title")}
             <ExampleTag />
           </h3>
-          <p className="mt-2 font-sans text-detail leading-[1.6] text-paper/55">{t("journal.lede")}</p>
+          <p className="mt-2 font-sans text-detail leading-[1.6] text-quiet">{t("journal.lede")}</p>
         </header>
 
         {remembered ? (
-          <section aria-label={t("journal.fromThisDay")} className="mt-6 border-y border-paper/10 py-4">
-            <p className="font-sans text-caption font-semibold text-paper/60">{t("journal.fromThisDay")}</p>
-            <p lang="en" dir="ltr" className="mt-2 line-clamp-3 whitespace-pre-line font-serif text-body leading-[1.6] text-paper/90">{remembered.text}</p>
-            <p className="mt-1 font-sans text-caption text-paper/50">
+          <section aria-label={t("journal.fromThisDay")} className="mt-6 border-y border-line py-4">
+            <p className="font-sans text-caption font-semibold text-quiet">{t("journal.fromThisDay")}</p>
+            <p lang="en" dir="ltr" className="mt-2 line-clamp-3 whitespace-pre-line font-serif text-body leading-[1.6] text-ink">{remembered.text}</p>
+            <p className="mt-1 font-sans text-caption text-quiet">
               {[`${books[ex.book] ?? t(`bible.books.${ex.book}`)} ${ex.chapter}:${ex.verse}`, monthAgoWords, remembered.author].filter(Boolean).join(" · ")}
             </p>
           </section>

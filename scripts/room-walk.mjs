@@ -49,7 +49,6 @@ if (!fs.existsSync(path.join(OUT, "index.html"))) throw new Error(`no native exp
 /** What covers the room by design: its selector, and why. */
 const BY_DESIGN = [
   [".dark-island", "a set piece that is dark by design; on a dark look it is the page's own colour"],
-  [".step-body", "the page that rises over a step's own room, on Theology's path"],
 ];
 
 /** What a screen draws over, or cuts out of, its room. Runs in the page. */

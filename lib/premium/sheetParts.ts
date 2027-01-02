@@ -6,10 +6,10 @@
 // reviews and the plans, about 700 pieces: at a phone's speed the tap held
 // the phone 0.18 to 0.22s, 0.2 to 0.32s the first time, before it began to rise.
 //
-// It now rises with what its first screen shows, the picture, the first two
-// parts and the plans, and the rest is drawn once it has risen, a few parts at
-// a time, each once the last is drawn and the phone is free; the reviews come
-// with the last parts. The commentary sheet's way (lib/bible/sheetCards.ts,
+// It now rises with what its first screen shows, the first two parts and the
+// plans, and the rest is drawn once it has risen, a few parts at a time, each
+// once the last is drawn and the phone is free; the library and the reviews
+// come with the last parts. The commentary sheet's way (lib/bible/sheetCards.ts,
 // build 102 note 4). The tap is lighter; the parts below the first screen
 // arrive while the reader is still reading the top.
 
@@ -20,8 +20,8 @@ import { SHEET_RISE_MS } from "@/lib/ui/useDraggableSheet";
 
 /**
  * The parts the sheet rises with. At 390x844 and 412x915 its first screen
- * shows the first part and the top of the second between the picture and the
- * plans; on a computer the right column shows the first two.
+ * shows the first tile and the top of the second above the plans, both as
+ * wide as the sheet; on a computer the right column shows the same two.
  */
 export const FIRST_PARTS = 2;
 

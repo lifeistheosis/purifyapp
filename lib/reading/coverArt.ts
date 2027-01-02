@@ -200,15 +200,15 @@ export const COVER_ART: Readonly<Record<string, CoverArt>> = {
   "anastasia-the-pharmakolytria": bundled("anastasia-the-pharmakolytria.jpg", 20),
   "barbara-the-great-martyr": bundled("barbara-the-great-martyr.jpg", 22),
   "boniface-of-tarsus": bundled("boniface-of-tarsus.jpg", 16),
-  chrysogonus: bundled("chrysogonus.jpg", 25),
+  chrysogonus: waits(bundled("chrysogonus.v2.jpg", 30), bundled("chrysogonus.jpg", 25)),
   // November's saints whose own picture came on 2026-11-11, the print for
   // their day in the Russian Lives of the Saints (lib/saints/iconRights.ts).
   // Their books wore another saint of their text until then.
   "acepsimas-joseph-and-aithalas": bundled("acepsimas-joseph-and-aithalas.jpg", 17),
   "patrobas-hermas-linus-gaius-and-philologus": bundled("patrobas-hermas-linus-gaius-and-philologus.jpg", 17),
   "erastus-olympas-rodion-sosipater-quartus-and-tertius": bundled("erastus-olympas-rodion-sosipater-quartus-and-tertius.jpg", 22),
-  "proclus-of-constantinople": bundled("proclus-of-constantinople.jpg", 30),
-  "amphilochius-of-iconium": bundled("amphilochius-of-iconium.jpg", 30),
+  "proclus-of-constantinople": waits(bundled("proclus-of-constantinople.v2.jpg", 32), bundled("proclus-of-constantinople.jpg", 30)),
+  "amphilochius-of-iconium": waits(bundled("amphilochius-of-iconium.v2.jpg", 24), bundled("amphilochius-of-iconium.jpg", 30)),
   "frumentius-of-axum": bundled("frumentius-of-axum.jpg", 30),
   // Brollo's fresco of 1886 at Nova Cerkev (lib/saints/iconRights.ts): his face high in the picture.
   "victorinus-of-pettau": bundled("victorinus-of-pettau.jpg", 15),
@@ -218,7 +218,7 @@ export const COVER_ART: Readonly<Record<string, CoverArt>> = {
   "marcellus-of-the-unsleeping-ones": bundled("marcellus-of-the-unsleeping-ones.jpg", 28),
   "philemon-apollonius-and-arrianus": bundled("philemon-apollonius-and-arrianus.jpg", 15),
   "sabbas-the-sanctified": bundled("sabbas-the-sanctified.jpg", 25),
-  "sebastian-and-companions": bundled("sebastian-and-companions.jpg", 28),
+  "sebastian-and-companions": waits(bundled("sebastian-and-companions.v2.jpg", 14), bundled("sebastian-and-companions.jpg", 28)),
   "theodore-the-branded": bundled("theodore-the-branded.jpg", 25),
   "thyrsus-leucius-and-callinicus": bundled("thyrsus-leucius-and-callinicus.jpg", 13),
   "anysia-of-thessaloniki": bundled("anysia-of-thessaloniki.v2.jpg", 30),

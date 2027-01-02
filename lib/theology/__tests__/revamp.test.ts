@@ -4,8 +4,9 @@
 // INDEX.md; his note 47 of build 80). C's structure: the path of nine in the
 // Creed's order, a head by the reader's own answer to Familiarity, a step,
 // the library after the ninth and Go deeper, a study one part at a time.
-// B's images: each icon whole in its own light, a step as a room over its
-// icon, a Father's words over his portrait, his words as picture cards.
+// B's images: each icon whole, and a Father's words as picture cards. Since
+// 2.1 a step and a study open under their subject's icon, whole on the page
+// with no word and no button on it (./heads.test.ts has the head itself).
 //
 // What a reader would notice if this broke: the same hub for everyone, a
 // subject's icon cropped, the search pill floating back over the hub, a
@@ -49,7 +50,7 @@ const STEP_PAGE = "app/(app)/theology/path/[subject]/page.tsx";
 const STEP = "components/theology/StepView.tsx";
 const DOCTRINE = "app/(app)/theology/[topic]/page.tsx";
 const TOPIC = "components/theology/TopicReader.tsx";
-const COVER = "components/theology/StudyCover.tsx";
+const BEGIN = "components/theology/StudyBegin.tsx";
 const CONTENTS = "components/theology/StudyContents.tsx";
 const READ_PAGE = "app/(app)/theology/[topic]/read/page.tsx";
 const READER = "components/theology/StudyReader.tsx";
@@ -152,23 +153,19 @@ describe("a subject's icon, whole in its own light (B)", () => {
   });
 });
 
-describe("a step, as a room over its icon (B) with C's line", () => {
-  it("is a page of its own for each of the nine, its bar clear over the room", () => {
+describe("a step, under its icon (B) with C's line", () => {
+  it("is a page of its own for each of the nine, its icon whole at the head and its place on the path over the name", () => {
     const page = code(STEP_PAGE);
     expect(page).toContain("export const dynamicParams = false;");
     expect(page).toContain("THEOLOGY_SUBJECTS.map((s) => ({ subject: s.id }))");
-    // Solid from the step's kicker, the head's first words (build 90 note 3, lib/ui/__tests__/clearBar.test.ts).
-    expect(page).toMatch(/<MobileTopBar title=\{step\.title\} back backFallback="\/theology" revealTitleOn="step-title" solidFrom="step-kicker" overlay/);
-    expect(page).toContain('id="step-title"');
-    expect(page).toContain('className="step-room saint-icon-in"');
-    expect(page).toContain('className="step-body relative z-[1] ');
+    expect(page).toContain('<MobileTopBar title={step.title} back backFallback="/theology" revealTitleOn="step-title" searchPlace="theology" />');
+    expect(page).toMatch(/<T k="study\.theology\.byFaith" \/> ·[\s\S]*?<T k="readingsFlow\.of" replacements=\{\{ n: step\.n, total: steps\.length \}\} \/>/);
   });
 
-  it("keeps the icon behind the page on a phone only, and the page rises over it on its own ground", () => {
-    const phone = css.slice(css.indexOf("@media (max-width: 767.98px) {\n .step-room {"));
-    expect(phone).toMatch(/^@media \(max-width: 767\.98px\) \{\n \.step-room \{\n  position: fixed;/);
-    expect(rule(".step-room")).toContain("position: relative;");
-    expect(rule(".step-body")).toContain("background-color: var(--color-night);");
+  it("has each part's node on the line beside its heading, not over it", () => {
+    // The node had a position of its own, which beat the one its row gives it: it stood over the heading and off the line.
+    expect(code(STEP)).toContain('className="path-node absolute start-0 top-0"');
+    expect(rule(".path-node")).not.toMatch(/position:/);
   });
 
   it("reads the question first, then the studies, the errors and the councils, the next lit, Up next at its end", () => {
@@ -181,26 +178,29 @@ describe("a step, as a room over its icon (B) with C's line", () => {
   });
 });
 
-describe("a doctrine's page: B's cover, C's before you read", () => {
-  it("opens on a Father's words over his portrait, the subject's icon whole behind them", () => {
+describe("a doctrine's page: its icon, a Father's words, C's before you read", () => {
+  it("has a Father's words by his portrait, never on his face", () => {
     const topic = code(TOPIC);
     expect(topic).toContain("const epigraph = passages[epigraphIndex(passages, body.epigraph)] ?? null;");
-    expect(topic).toContain("<StudyCover");
-    const cover = code(COVER);
-    expect(cover).toContain('className="study-cover saint-icon-in under-topbar ');
-    expect(cover).toMatch(/<WholeIcon src=\{subject\.src\}/);
-    expect(cover).toMatch(/data-card-words=""\s*className="post-fold doctrine-shadow /);
+    expect(topic).toContain("{epigraph ? <StudyWords passage={epigraph} /> : null}");
+    const words = code("components/theology/StudyWords.tsx");
+    expect(words).toMatch(/<figcaption>[\s\S]*?<SaintFace [\s\S]*?<\/figcaption>\s*<blockquote[\s\S]*?data-card-words=""\s*className="post-fold font-serif"/);
   });
 
-  it("says how long the study is, its parts and its Fathers, then its parts with their Fathers by face, then Begin", () => {
+  it("says how long the study is, its parts and its Fathers, then Begin, or Continue at the part the reader reached", () => {
     const topic = code(TOPIC);
-    expect(topic).toContain('<T k="bible.minRead" replacements={{ minutes }} />');
-    expect(topic).toContain('<T k="study.theology.partCount" count={parts.length} />');
-    expect(topic).toContain('<T k="study.theology.fatherCount" count={fathers.length} />');
+    expect(topic).toContain('<T key="min" k="bible.minRead" replacements={{ minutes }} />');
+    expect(topic).toContain('<T key="parts" k="study.theology.partCount" count={parts.length} />');
+    expect(topic).toContain('<T key="fathers" k="study.theology.fatherCount" count={fathers.length} />');
+    const begin = code(BEGIN);
+    expect(begin).toContain("href={`/theology/${slug}/read#part-${resume}`}");
+    expect(begin).toContain('begun ? `${t("common.continue")} · ${t("paths.part", { n: resume, total })}` : t("onboard.day1.open")');
+  });
+
+  it("lists its parts, each a way into the reading, with its Fathers by face", () => {
     const contents = code(CONTENTS);
-    expect(contents).toContain("href={`/theology/${slug}/read#part-${resume}`}");
-    expect(contents).toContain('begun ? t("common.continue") : t("onboard.day1.open")');
-    expect(contents).toContain('t("paths.part", { n: resume, total })');
+    expect(contents).toContain("<Link href={`/theology/${slug}/read#part-${n}`} className=\"ui-row\">");
+    expect(contents).toContain("<Faces fathers={part.fathers} />");
     expect(contents).toContain('t("study.theology.fromTheFathers")');
   });
 
@@ -212,7 +212,7 @@ describe("a doctrine's page: B's cover, C's before you read", () => {
   });
 });
 
-describe("a study read one part at a time (C) on the icon's light (B)", () => {
+describe("a study read one part at a time (C)", () => {
   it("is a page of its own for each study, every part in it, one shown", () => {
     const page = code(READ_PAGE);
     expect(page).toContain("export const dynamicParams = false;");
@@ -221,7 +221,8 @@ describe("a study read one part at a time (C) on the icon's light (B)", () => {
     const reader = code(READER);
     expect(reader).toContain("hidden={n !== part}");
     expect(reader).toContain('className="part-segment w-full"');
-    expect(reader).toContain('className="reader-light"');
+    // On the page's own ground: no light lies behind the words.
+    expect(reader).not.toMatch(/backgroundImage|blur/);
   });
 
   it("sets the part's Fathers as a deck at its end; the last part closes with the councils, the rest of the Fathers and who curated it", () => {
@@ -330,7 +331,7 @@ describe("the revamp's words", () => {
   });
 
   it("reuse the catalogs' own words for everything else the screens say", () => {
-    const used = [HUB, STEP, CONTENTS, READER, DECK, COVER, "components/theology/PathRead.tsx", "components/theology/PathPlates.tsx"]
+    const used = [HUB, STEP, CONTENTS, READER, DECK, BEGIN, "components/theology/StudyWords.tsx", "components/theology/PathRead.tsx", "components/theology/PathPlates.tsx"]
       .map(code)
       .join("\n");
     const keys = [...used.matchAll(/\btn?\("([a-zA-Z0-9_.]+)"/g)].map((m) => m[1]);
@@ -345,7 +346,8 @@ describe("the revamp's words", () => {
 describe("the revamp's own files", () => {
   it("carry no em dash", () => {
     const files = [
-      HUB_PAGE, HUB, PLATES, STEP_PAGE, STEP, DOCTRINE, TOPIC, COVER, CONTENTS, READ_PAGE, READER, DECK, ICON,
+      HUB_PAGE, HUB, PLATES, STEP_PAGE, STEP, DOCTRINE, TOPIC, BEGIN, CONTENTS, READ_PAGE, READER, DECK, ICON,
+      "components/theology/TheologyHead.tsx", "components/theology/StudyWords.tsx", "components/theology/study.css",
       "components/theology/PathMedal.tsx", "components/theology/PathRead.tsx", "components/theology/FatherFace.tsx",
       "components/theology/PassageTools.tsx", "components/theology/RecentStudies.tsx", "components/theology/StudyPartText.tsx",
       "components/theology/TheologyLibrary.tsx", "components/theology/useFolds.ts", "lib/theology/path.ts", "lib/theology/parts.ts",

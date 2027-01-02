@@ -3,7 +3,9 @@
     {
       "say": "All eight on a phone's home screen, on January 3, in Dark",
       "picture": "fixes/frames/n71-after.webp",
-      "old": { "picture": "fixes/frames/n71-before.webp" }
+      "old": {
+        "picture": "fixes/frames/n71-before.webp"
+      }
     },
     {
       "say": "New: they wear the look you chose. Here Light, in the evening",
@@ -29,6 +31,13 @@
       "say": "New in 130: small cards on January 9 and 10, and My saint tall and narrow",
       "picture": "fixes/frames/n71-small.webp",
       "old": null
+    },
+    {
+      "say": "New: on a day without an icon the large card says the date once, on both phones",
+      "picture": "fixes/frames/n71-large.webp",
+      "old": {
+        "picture": "fixes/frames/n71-large-before.webp"
+      }
     }
   ]
 }

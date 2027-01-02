@@ -1,66 +1,44 @@
+import { Fragment, type ReactNode } from "react";
 import Link from "next/link";
-import type { CSSProperties } from "react";
 
 import type { TheologyBody } from "@/lib/theology/load";
 import { getTopicMeta } from "@/lib/theology/topics";
 import { epigraphIndex, fatherGroups, type DeckPassage } from "@/lib/theology/page";
 import { subjectOf } from "@/lib/theology/subjectsFilled";
-import { stepNumeral } from "@/lib/theology/path";
 import { studyPassages } from "@/lib/theology/passages";
 import { THEOLOGY_SUBJECTS } from "@/lib/theology/subjects";
 import type { RelatedGroups } from "@/lib/theology/relations";
-import { hasAnyRelated } from "@/lib/theology/relations";
 import type { HistoryEventMeta } from "@/lib/history/events";
 import { T } from "@/components/i18n/T";
-import { ArrivingImage } from "@/components/ui/ArrivingImage";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
-import { HaloedHead } from "@/components/ui/icons/HaloedHead";
-import { Timer } from "@/components/ui/icons/Timer";
-import { TimelineList } from "@/components/ui/icons/TimelineList";
-import { ViewInHistory } from "@/components/history/ViewInHistory";
 
-import { RelatedRail } from "./RelatedRail";
 import { LearnSetDoor } from "@/components/learn/LearnSetDoor";
+import { NewOnPage } from "@/components/library/NewMarks";
+import { scriptureHref } from "@/lib/bible/parseReferences";
+
+import { GROUP_LABEL, RelatedMark, relatedRows } from "./RelatedRail";
+import { StudyBegin } from "./StudyBegin";
+import { StudyContents, type ContentsFather } from "./StudyContents";
+import { StudyWords } from "./StudyWords";
+import { TheologyHead } from "./TheologyHead";
 
 /** The theology pages whose cited lines make a set (lib/remember/sets.ts). */
 const TOPIC_SETS: Readonly<Record<string, string>> = { "essence-energies": "energies", "the-theotokos": "theotokos" };
-import { StudyContents, type ContentsFather } from "./StudyContents";
-import { StudyCover } from "./StudyCover";
-import { scriptureHref } from "@/lib/bible/parseReferences";
-import { NewOnPage } from "@/components/library/NewMarks";
-
-/** The light behind a study that belongs to no subject: Rublev's Trinity, Theology's own tile. */
-const FALLBACK_COVER = { src: "/discover/tiles/theology.v2.webp" };
 
 /**
- * A doctrine's own page (1.8, round 3 r3-13): the owner's pick of
- * 2026-10-30, a hybrid of B and C, "I like the images that are on B, but I
- * like C's design" (Homebase/boards/purify-master/variants/
- * r3-13-theology-revamp, row 4).
+ * A doctrine's own page (1.8, round 3 r3-13, the owner's hybrid of B and C: "I like the images that are on B, but I like C's
+ * design"; its head made anew in 2.1). From a tablet up, the head at one side and the rest at the other.
  *
- *   B's cover     a Father's words over his portrait, the study's epigraph,
- *                 with Read where it's from and Share as a picture
- *                 (components/theology/StudyCover.tsx).
- *   C's head      the study's subject and its step on the path, the title
- *                 and its line, then how long it is, how many parts it has
- *                 and how many Fathers it quotes.
- *   C's contents  its parts, and the Fathers each brings by face as they
- *                 stand in the text, then Begin, which reads it one part at a
- *                 time (/theology/<slug>/read, components/theology/
- *                 StudyReader.tsx).
+ *   The head      the icon of its subject, whole, with nothing on it; the subject and its place on the path; the name, its one
+ *                 sentence, how long it is, how many parts and Fathers; and Begin, which reads it one part at a time
+ *                 (/theology/<slug>/read, components/theology/StudyReader.tsx), or Continue at the part the reader reached.
+ *   The words     a Father's, the study's epigraph, by his portrait, with Read where it's from and Share as a picture.
+ *   Contents      its parts, each a way into the reading, and the Fathers each brings by face.
  *   Scripture     the verses the study leans on, as rows into the Bible.
- *   Related       the related studies by their titles, the study in Orthodox
- *                 History, and the rest of Theology it touches, as rows.
+ *   Related       the related studies by their titles, the study in Orthodox History, and the rest of Theology it touches.
  *
- * Round 3's doors (The study, The Fathers, Scripture, Related) and the deck
- * of the Fathers as a place to browse are gone, as C draws the page: the
- * study and the Fathers' words are read together now, each passage where the
- * study rests on it (lib/theology/parts.ts). Scripture and Related, which
- * stood behind two of the doors, are kept as the page's foot.
+ * The study and the Fathers' words are read together, each passage where the study rests on it (lib/theology/parts.ts).
  */
-/** The id of a doctrine's first words, which the page's bar reads (app/(app)/theology/[topic]/page.tsx). */
-export const DOCTRINE_FIRST_WORDS = "doctrine-first";
-
 export function TopicReader({
   body,
   groups,
@@ -74,98 +52,67 @@ export function TopicReader({
 }) {
   const { passages, placed } = studyPassages(body);
   const epigraph = passages[epigraphIndex(passages, body.epigraph)] ?? null;
+  // Every study has a subject (lib/theology/__tests__/subjects.test.ts); one that had none would stand under the Trinity's icon.
   const subject = subjectOf("studies", body.slug);
   const n = subject ? THEOLOGY_SUBJECTS.findIndex((s) => s.id === subject.id) + 1 : 0;
   const minutes = getTopicMeta(body.slug)?.estimatedMinutes;
   const fathers = fatherGroups(passages.map((p) => ({ saintSlug: p.saintSlug, author: p.author })));
   const parts = placed.parts.map((part) => ({ heading: part.heading, fathers: facesOf(part.passages, passages), passages: part.passages.length }));
+  const facts = [<T key="parts" k="study.theology.partCount" count={parts.length} />];
+  if (minutes) facts.unshift(<T key="min" k="bible.minRead" replacements={{ minutes }} />);
+  if (fathers.length > 0) facts.push(<T key="fathers" k="study.theology.fatherCount" count={fathers.length} />);
 
   return (
-    <article className="mx-auto w-full max-w-[760px]">
-      <header className="relative">
-        {/* On a computer, the way back up to Theology; a phone has the bar's. */}
-        <p className="mb-4 hidden font-sans text-detail font-semibold text-quiet md:block native-md-hidden">
-          <Link href="/theology" className="hover:text-ink">
-            <T k="nav.discoverMenu.theology" />
-          </Link>
+    <article className="prayer-two">
+      <TheologyHead
+        id="doctrine-title"
+        picture={(subject ?? THEOLOGY_SUBJECTS[0]).picture}
+        title={body.title}
+        line={body.subtitle}
+        over={
+          <>
+            {subject ? (
+              <Link href={`/theology/path/${subject.id}`} data-study-step="" className="study-step tap-press hover:text-ink">
+                <span>
+                  <span lang="en" dir="ltr">
+                    {subject.title}
+                  </span>{" "}
+                  ·{" "}
+                  <span className="whitespace-nowrap">
+                    <T k="readingsFlow.of" replacements={{ n, total: THEOLOGY_SUBJECTS.length }} />
+                  </span>
+                </span>
+                <ChevronRight size={14} className="rtl:-scale-x-100" />
+              </Link>
+            ) : null}
+            {/* New in the library, until the reader has been here (build 102 note 5). */}
+            <NewOnPage />
+          </>
+        }
+      >
+        <p data-study-stats="" className="prayer-line">
+          {facts.map((fact, i) => (
+            <Fragment key={i}>
+              {i > 0 ? " · " : null}
+              <span className="whitespace-nowrap">{fact}</span>
+            </Fragment>
+          ))}
         </p>
+        <StudyBegin slug={body.slug} total={parts.length} />
+      </TheologyHead>
 
-        {/* The head's first words, whichever comes first, name the place the
-            bar over the picture turns solid (build 90 note 3): the epigraph,
-            else the path's step, else the name itself. */}
-        <StudyCover subject={subject ? { src: subject.picture.src } : FALLBACK_COVER} passage={epigraph} firstId={epigraph ? DOCTRINE_FIRST_WORDS : undefined} />
-
-        {/* The step's link is 44 tall in its own box (the gate's first run
-            measured 26, 2026-11-11): the room it gained is taken from the
-            space over it and under it, so the head stands where it stood. */}
-        <div className={`saint-head-in ${subject ? "mt-[19px]" : "mt-7"}`} style={{ "--i": 1 } as CSSProperties}>
-          {subject ? (
-            <Link
-              href={`/theology/path/${subject.id}`}
-              id={epigraph ? undefined : DOCTRINE_FIRST_WORDS}
-              data-study-step=""
-              className="tap-press inline-flex min-h-11 max-w-full items-center gap-[9px] font-sans text-caption font-semibold text-quiet hover:text-ink"
-            >
-              <span aria-hidden className="block size-6 shrink-0 overflow-hidden rounded-full bg-fill ring-1 ring-line">
-                {/* Whole or not yet at all (build 85, note 52). */}
-                <ArrivingImage src={subject.picture.src} className="h-full w-full object-cover" style={{ objectPosition: subject.picture.focus ?? "50% 30%" }} />
-              </span>
-              <span className="truncate">
-                {stepNumeral(n)} · {subject.title} · <T k="readingsFlow.of" replacements={{ n, total: THEOLOGY_SUBJECTS.length }} />
-              </span>
-            </Link>
-          ) : null}
-          {/* New in the library, until the reader has been here (build 102 note 5). */}
-          <NewOnPage className="mb-2 mt-1" />
-          {/* The study is written in English; its labels are the reader's (build 90 note 4). */}
-          <h1
-            id="doctrine-title"
-            lang="en"
-            dir="ltr"
-            className={`${subject ? "mt-[3px]" : "mt-3"} text-title leading-[1.12] text-balance text-ink md:text-display-sm`}
-          >
-            {body.title}
-          </h1>
-          {body.subtitle ? (
-            <p lang="en" dir="ltr" className="mt-2 font-serif text-[14.5px] italic leading-[1.45] text-quiet md:text-read">
-              {body.subtitle}
-            </p>
-          ) : null}
-        </div>
-
-        {/* How long it is, how many parts, how many Fathers. */}
-        <div
-          data-study-stats=""
-          data-mock-allow="stripe"
-          data-mock-why="the lines between the study's three figures"
-          className="ui-card saint-head-in mt-5 flex items-stretch p-0"
-          style={{ "--i": 2 } as CSSProperties}
-        >
-          {minutes ? (
-            <span className="flex min-h-[54px] min-w-0 flex-1 items-center justify-center gap-2 px-2 text-center font-sans text-detail font-semibold leading-tight text-ink">
-              <Timer size={17} className="shrink-0 text-quiet" />
-              <T k="bible.minRead" replacements={{ minutes }} />
-            </span>
-          ) : null}
-          <span className="flex min-h-[54px] min-w-0 flex-1 items-center justify-center gap-2 border-s border-line px-2 text-center font-sans text-detail font-semibold leading-tight text-ink first:border-s-0">
-            <TimelineList size={17} className="shrink-0 text-quiet" />
-            <T k="study.theology.partCount" count={parts.length} />
-          </span>
-          {fathers.length > 0 ? (
-            <span className="flex min-h-[54px] min-w-0 flex-1 items-center justify-center gap-2 border-s border-line px-2 text-center font-sans text-detail font-semibold leading-tight text-ink">
-              <HaloedHead size={17} className="shrink-0 text-quiet" />
-              <T k="study.theology.fatherCount" count={fathers.length} />
-            </span>
-          ) : null}
-        </div>
-      </header>
-
-      <StudyContents slug={body.slug} parts={parts} end={{ fathers: facesOf(placed.end, passages), passages: placed.end.length }} />
-
-      <ScripturePart body={body} />
-      {/* The page's own lines to learn by heart (2.0, docs/plans/v2.0/learn-sets.md): at the end of the study, before the ways elsewhere. */}
-      {TOPIC_SETS[body.slug] ? <LearnSetDoor set={TOPIC_SETS[body.slug]} className="mt-10" /> : null}
-      <RelatedPart body={body} groups={groups} events={events} />
+      <div className="prayer-two-rest">
+        {epigraph ? <StudyWords passage={epigraph} /> : null}
+        <StudyContents slug={body.slug} parts={parts} end={{ fathers: facesOf(placed.end, passages), passages: placed.end.length }} />
+        <ScripturePart body={body} />
+        {/* The page's own lines to learn by heart (2.0, docs/plans/v2.0/learn-sets.md): at the end of the study, before the ways elsewhere. */}
+        {TOPIC_SETS[body.slug] ? (
+          <div className="ui-group">
+            <LearnSetDoor set={TOPIC_SETS[body.slug]} />
+          </div>
+        ) : null}
+        <RelatedPart body={body} groups={groups} events={events} />
+      </div>
     </article>
   );
 }
@@ -186,28 +133,22 @@ function ScripturePart({ body }: { body: TheologyBody }) {
   const refs = body.scripture ?? [];
   if (refs.length === 0) return null;
   return (
-    <section data-study-scripture="" className="mt-10">
-      <PartLabel count={refs.length}>
+    <section data-study-scripture="">
+      <h2 className="ui-heading">
         <T k="study.theology.scriptureCrossRefs" />
-      </PartLabel>
-      <ul className="ui-group mt-2 overflow-hidden py-1">
+      </h2>
+      <ul className="ui-group mt-3">
         {refs.map((s, i) => (
           <li key={i}>
             <Link
               href={scriptureHref(s.bibleRef ?? s.ref)}
               className="ui-row"
             >
-              <span className="min-w-0 flex-1">
-                <span lang="en" dir="ltr" className="block font-sans text-body font-semibold text-ink rtl:text-right">
-                  {s.ref}
-                </span>
-                {s.note ? (
-                  <span lang="en" dir="ltr" className="mt-1 block font-serif text-ui leading-[1.35] text-quiet rtl:text-right">
-                    {s.note}
-                  </span>
-                ) : null}
+              <span lang="en" dir="ltr" className="ui-words rtl:text-right">
+                {s.ref}
+                {s.note ? <small>{s.note}</small> : null}
               </span>
-              <ChevronRight size={14} className="mt-1 shrink-0 text-quiet rtl:-scale-x-100" />
+              <ChevronRight size={16} className="rtl:-scale-x-100" />
             </Link>
           </li>
         ))}
@@ -217,63 +158,67 @@ function ScripturePart({ body }: { body: TheologyBody }) {
 }
 
 /**
- * Related: the studies it leads to by their titles, the study in Orthodox
- * History, and the rest of Theology it touches, each kind named once over
- * its rows. A study the curated relations name as well is listed once.
+ * Related, as one list: the studies it leads to, its account in Orthodox History, and the rest of Theology it touches, each
+ * with what kind of thing it is under its name. A study the curated relations name as well is listed once.
  */
 function RelatedPart({ body, groups, events }: { body: TheologyBody; groups: RelatedGroups; events: HistoryEventMeta[] }) {
   const studies = body.related ?? [];
-  const rest: RelatedGroups = { ...groups, doctrine: groups.doctrine.filter((l) => !studies.includes(l.slug)) };
-  if (studies.length === 0 && events.length === 0 && !hasAnyRelated(rest)) return null;
+  const rest = relatedRows({ ...groups, doctrine: groups.doctrine.filter((l) => !studies.includes(l.slug)) });
+  if (studies.length + events.length + rest.length === 0) return null;
   return (
-    <section data-study-related="" className="mt-10">
-      <PartLabel count={null}>
+    <section data-study-related="">
+      <h2 className="ui-heading">
         <T k="study.related" />
-      </PartLabel>
-      {studies.length > 0 ? (
-        <div className="mt-2">
-          <PartLabel count={studies.length}>
-            <T k="study.doctrine" />
-          </PartLabel>
-          <ul className="ui-group mt-2 overflow-hidden py-1">
-            {studies.map((slug) => {
-              const minutes = getTopicMeta(slug)?.estimatedMinutes;
-              return (
-                <li key={slug}>
-                  <Link href={`/theology/${slug}`} className="ui-row">
-                    <span lang="en" dir="ltr" className="min-w-0 flex-1 font-heading text-ui font-semibold leading-[1.25] text-ink rtl:text-right">
-                      {/* The study's own title. This printed the slug ("council
-                          of florence") until build 80. */}
-                      {getTopicMeta(slug)?.title ?? slug.replace(/-/g, " ")}
-                    </span>
-                    {minutes ? (
-                      <span className="shrink-0 font-sans text-caption tabular-nums text-quiet">
-                        <T k="bible.minRead" replacements={{ minutes }} />
-                      </span>
-                    ) : null}
-                    <ChevronRight size={14} className="shrink-0 text-quiet rtl:-scale-x-100" />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ) : null}
-      {/* A study argues from the sources; the account says what happened.
-          Rendered only when a curated event actually cites this topic, so
-          it can never be an empty shell (same contract as saints). */}
-      <ViewInHistory events={events} />
-      <RelatedRail groups={rest} bare />
+      </h2>
+      <ul className="ui-group mt-3">
+        {studies.map((slug) => {
+          const meta = getTopicMeta(slug);
+          return (
+            <RelatedRow key={slug} href={`/theology/${slug}`} name={meta?.title ?? slug.replace(/-/g, " ")}>
+              <T k="study.doctrine" />
+              {meta?.estimatedMinutes ? (
+                <>
+                  {" · "}
+                  <T k="bible.minRead" replacements={{ minutes: meta.estimatedMinutes }} />
+                </>
+              ) : null}
+            </RelatedRow>
+          );
+        })}
+        {/* A study argues from the sources; the account says what happened. */}
+        {events.map((e) => (
+          <RelatedRow key={e.slug} href={`/history/${e.slug}`} name={e.title}>
+            <T k="saints.inOrthodoxHistory" />
+            {" · "}
+            <span lang="en" dir="ltr" className="whitespace-nowrap">
+              {e.displayDate}
+            </span>
+          </RelatedRow>
+        ))}
+        {rest.map(({ g, link }) => (
+          <RelatedRow key={link.href} href={link.href} name={link.label} mark={<RelatedMark group={g} link={link} />}>
+            <T k={GROUP_LABEL[g]} />
+          </RelatedRow>
+        ))}
+      </ul>
     </section>
   );
 }
 
-/** A part's name over its rows, in sentence case, with how many there are. */
-function PartLabel({ children, count }: { children: React.ReactNode; count: number | null }) {
+function RelatedRow({ href, name, mark, children }: { href: string; name: string; mark?: ReactNode; /** What kind of thing it is. */ children: ReactNode }) {
   return (
-    <h2 className="flex items-baseline justify-between px-1 text-caption text-quiet">
-      {children}
-      {count !== null ? <span className="text-detail font-semibold normal-case tracking-normal tabular-nums text-quiet">{count}</span> : null}
-    </h2>
+    <li>
+      <Link href={href} className="ui-row">
+        {mark}
+        <span className="ui-words">
+          {/* A study's, a saint's and a council's name is English (build 90 note 4). */}
+          <span lang="en" dir="ltr" className="rtl:text-right">
+            {name}
+          </span>
+          <small>{children}</small>
+        </span>
+        <ChevronRight size={16} className="rtl:-scale-x-100" />
+      </Link>
+    </li>
   );
 }

@@ -23,7 +23,7 @@ import movableReadings from "@/data/calendar/movable-readings.json";
 import { orthodoxPascha, paschaOf, paschaReckoningFor, type PaschaReckoning } from "@/lib/calendar/pascha";
 import { courseListing, coursePosition, type CourseOrder } from "@/lib/calendar/course";
 import { readCourseOrder } from "@/lib/calendar/churchChoice";
-import { bookSlug, dayFromListing, officialDay, type OfficialDay, type OfficialReading, type ProperReadings } from "@/lib/calendar/officialReadings";
+import { bookSlug, dayFromListing, officialDay, SEASON_DAY, type OfficialDay, type OfficialReading, type ProperReadings } from "@/lib/calendar/officialReadings";
 import { getBook } from "@/lib/bible/books";
 import { writesDatesIn } from "@/lib/i18n/deviceDates";
 
@@ -628,6 +628,8 @@ export type ReadingRef = {
  to: number;
  /** Human-readable reference, e.g. "Matthew 11:27-30". */
  label: string;
+ /** Beside the day's own, and no saint's: a Saturday's or a Sunday's near Nativity or Theophany, or for the departed. */
+ season?: true;
 };
 
 const READINGS: Record<string, ReadingRef[]> = dailyReadings as Record<
@@ -893,7 +895,8 @@ function answerFrom(day: OfficialDay | null, date: Date, feastDay: string = mmdd
 
  // The mark of a Lenten weekday is its lesson at the Sixth Hour.
  const lessons = day.all.some((r) => /^6th Hour$/i.test(r.label)) ? refs(day.all.filter((r) => LENT_LESSON.test(r.label))) : [];
- return { readings: [...readings, ...lessons], ordinary, proper: others.flatMap(pair) };
+ const proper = others.flatMap((p) => (SEASON_DAY.test(p.whose) || /^Departed/i.test(p.whose) ? pair(p).map((r) => ({ ...r, season: true as const })) : pair(p)));
+ return { readings: [...readings, ...lessons], ordinary, proper };
 }
 
 /**

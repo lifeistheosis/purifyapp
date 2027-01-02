@@ -137,7 +137,9 @@ describe("tomorrow's heads-up", () => {
     state.tasks = [step("submit", { dueOn: "2026-11-22" }), step("web", { waits: "step" })];
     const t = await readToday({} as never, SUNDAY_0730, desk(), "brief");
     expect(t.needs.map((n) => n.text)).toEqual(["drop:2.1:m:submit"]);
-    expect(t.tomorrow).toEqual(["drop:2.1:m:web"]);
+    expect(t.tomorrow).toEqual([{ text: "drop:2.1:m:web", when: null, rule: "drop:2.1:m:web" }]);
+    // The rule goes with each line: by it the brief and the phone say the thing in their own words (needWords.ts).
+    expect(t.needs[0].rule).toBe("drop:2.1:m:submit");
   });
 
   it("does not say one whose own file says that it waits", async () => {

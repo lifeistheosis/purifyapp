@@ -3,7 +3,6 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { goalHitEmail } from "@/lib/email/goalHit";
-import { KIT_ASSETS } from "@/lib/email/kitLetters";
 import { sendEmailOnce } from "@/lib/email/ledger";
 import { SITE_URL } from "@/lib/site";
 
@@ -64,8 +63,7 @@ export async function sendGoalMail(admin: SupabaseClient, now: Date = new Date()
     const tier = tierOfLevel(level);
     const { subject, html } = goalHitEmail(
       { level, tier, name: step.name, amount: aWeek(step.weeklyCents), date: masthead.format(now) },
-      { admin: `${SITE_URL}/admin` },
-      { ...KIT_ASSETS, mark: `${SITE_URL}/email/level-${tier}.png` },
+      { admin: `${SITE_URL.replace(/\/$/, "")}/admin` },
     );
     const result = await sendEmailOnce(admin, { dedupeKey: `goal_hit:${step.id}:${step.weeklyCents}`, kind: "goal_hit", userId: null, to, subject, html });
     if (result.status === "sent") sent.push(step.id);

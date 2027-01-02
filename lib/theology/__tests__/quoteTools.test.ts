@@ -10,8 +10,8 @@
 // deck of B's picture cards, and along the foot of the card in view stand its
 // three actions as the sheet draws them: Read where it's from, Gather and
 // Share, on one line, evenly spaced, or on two where they are wider than the
-// card (2026-11-10). The cover's words (a Father's over his portrait) carry
-// Read where it's from and Share as a picture.
+// card (2026-11-10). The words a study opens with (./StudyWords.tsx, a
+// Father's by his portrait) carry Read where it's from and Share.
 //
 // This reads the source; the built page is measured in the walk (the deck's
 // [data-quote-tools] row: its three boxes and the gaps between them).
@@ -34,7 +34,7 @@ const code = (p: string) =>
     .replace(/^\s*\/\/.*$/gm, "");
 
 const deck = code("components/theology/PassageDeck.tsx");
-const cover = code("components/theology/StudyCover.tsx");
+const words = code("components/theology/StudyWords.tsx");
 const tools = code("components/theology/PassageTools.tsx");
 const gather = code("components/florilegium/AddToFlorilegium.tsx");
 
@@ -137,18 +137,17 @@ describe("a passage's three actions", () => {
   });
 });
 
-describe("a study's cover", () => {
-  it("carries Read where it's from and Share as a picture under his words", () => {
-    expect(cover).toMatch(/data-quote-tools=""[\s\S]*?<ReadSource[\s\S]*?data-quote-share=""/);
-    expect(cover).toContain('t("today.saintWords.readSource")');
-    expect(cover).toContain('t("today.verse.shareAsPicture")');
+describe("the Father's words a study opens with", () => {
+  it("carry Read where it's from and Share, which opens them as a picture", () => {
+    expect(words).toMatch(/data-quote-tools=""[\s\S]*?<ReadSource[\s\S]*?data-quote-share=""/);
+    expect(words).toContain('t("today.saintWords.readSource")');
+    expect(words).toContain('t("common.share")');
+    expect(words).toContain("<PassagePicture passage={passage} open={sharing}");
   });
 
   it("shares only a portrait whose rights are recorded, never a carried icon", () => {
     expect(tools).toMatch(/SAINT_FACES\[slug\][\s\S]*?portraitLook\(plainPictureUrl\(coverFile\(slug\), native\)/);
     expect(tools).not.toMatch(/portraitLook\([^)]*iconUrl/);
-    // The cover asks for his portrait alone: a carried icon, a standing figure, is too narrow to fill it.
-    expect(cover).toContain("saintPicture({ slug: passage.saintSlug }, native)");
   });
 
   it("opens the words where they stand in the app, else the public-domain page in a new tab", () => {

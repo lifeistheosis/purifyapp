@@ -4,7 +4,10 @@
 //
 // What a reader would notice if this broke: gold back on a premium screen
 // (he called even the antique gold "vibe coded yellow"), a free trial promised
-// that the store will not give, or a feature poster that does nothing.
+// that the store will not give, or a part of Plus that does nothing when it is
+// tapped. The posters that answered his note in 1.7.2 (FeatureShowcase.tsx)
+// are the tiles of the update notes' N72 (components/billing/PlusParts.tsx):
+// scrolled through, each one opens, and each leads on to the next.
 
 import fs from "node:fs";
 
@@ -15,12 +18,13 @@ const code = (p: string) => fs.readFileSync(p, "utf8");
 /** The premium surfaces: the kit, the apps' paywall, the sheet, Your plan, the web pages and the Plus cards. */
 const SURFACES = [
   "components/premium/PremiumUI.tsx",
-  "components/premium/FeatureShowcase.tsx",
+  "components/premium/PlanCards.tsx",
   "components/premium/PlanScreen.tsx",
   "components/premium/PlanStatus.tsx",
   "components/billing/PlusPaywall.tsx",
   "components/billing/UpgradeModal.tsx",
   "components/billing/KeptPaywall.tsx",
+  "components/billing/PlusParts.tsx",
   "components/billing/WebPaywall.tsx",
   "app/(app)/pricing/page.tsx",
   "app/(app)/premium/page.tsx",
@@ -57,14 +61,14 @@ describe("the premium surfaces", () => {
     // compose sheet and the last card of the first steps, so its file stays too.
     expect(fs.existsSync("public/premium/scribe.v1.webp")).toBe(true);
     for (const file of SURFACES) expect(code(file), file).not.toContain("/premium/scribe");
-    for (const file of ["components/billing/KeptPaywall.tsx", "components/premium/PlanScreen.tsx"]) {
-      expect(code(file), file).toContain("src={ART.plus.webp}");
-    }
+    // Drawn once, in the card that says why Plus exists, and that card stands on each: nothing is written over the picture since
+    // N72, where the page's own ground rose over its foot so a light look's headline would not be ink on black.
+    expect(code("components/billing/KeptPaywall.tsx")).toContain("src={ART.plus.webp}");
+    expect(code("components/billing/KeptPaywall.tsx")).not.toContain("PAGE_RISES");
     expect(fs.existsSync("public/art/plus.v2.webp")).toBe(true);
-    // The library is dark: the page rises over its foot in every look, or a light look's headline is ink on black.
-    expect(code("components/billing/KeptPaywall.tsx")).toContain('<div className="absolute inset-0" style={{ background: PAGE_RISES }} />');
-    expect(code("components/billing/PlusPaywall.tsx")).toContain("<KeptHero");
-    expect(code("components/billing/UpgradeModal.tsx")).toContain("<KeptHero");
+    for (const file of ["components/premium/PlanScreen.tsx", "components/billing/PlusPaywall.tsx", "components/billing/UpgradeModal.tsx"]) {
+      expect(code(file), file).toContain("<KeptCard");
+    }
     // A carried picture: the export keeps it (scripts/native-build.mjs sets aside only the streamed folders).
     expect(code("scripts/native-build.mjs")).not.toMatch(/\["public", "(?:premium|art)"\]/);
   });
@@ -91,41 +95,33 @@ describe("the apps' paywall", () => {
   });
 });
 
-describe("the feature posters", () => {
-  const showcase = code("components/premium/FeatureShowcase.tsx");
+describe("the parts of Plus, scrolled through and opened", () => {
+  const tiles = code("components/billing/PlusParts.tsx");
+  const tryIt = code("components/billing/PlusTry.tsx");
 
-  it("each open, in the shared movable sheet, to say what the feature does", () => {
-    expect(showcase).toContain('aria-haspopup="dialog"');
-    expect(showcase).toContain("onClick={() => setAt(i)}");
-    expect(showcase).toContain("<Sheet");
-    expect(showcase).toContain("item.sub");
+  it("each open from the whole tile, into the part itself, working", () => {
+    expect(tiles).toContain("<button type=\"button\" onClick={(e) => onTry(row.id, e.currentTarget)} data-plus-try-open={row.id} className={TILE}>");
+    for (const file of ["components/billing/PlusPaywall.tsx", "components/premium/PlanScreen.tsx", "components/billing/UpgradeModal.tsx"]) {
+      expect(code(file), file).toMatch(/<PlusParts [^>]*onTry=\{tryer\.start\}/);
+    }
   });
 
-  it("step to the posters on either side, so all of them can be read in turn", () => {
-    expect(showcase).toContain("setAt(at - 1)");
-    expect(showcase).toContain("setAt(at + 1)");
-    expect(showcase).toContain("{at + 1} / {items.length}");
+  it("lead from one on to the next, so all of them can be read in turn", () => {
+    expect(tryIt).toMatch(/onNext\(next\.id\)/);
+    for (const file of ["components/billing/PlusPaywall.tsx", "components/premium/PlanScreen.tsx", "components/billing/UpgradeModal.tsx"]) {
+      expect(code(file), file).toContain("onNext={tryer.start}");
+    }
   });
 
-  it("scroll sideways in a row that fades where it goes on", () => {
-    expect(showcase).toContain("<ScrollRail");
+  it("stand whole on the page, one under another, and never in a row to be slid past", () => {
+    // The fourteen posters stood in a row that scrolled sideways, one of them in sight at a time.
+    expect(tiles).not.toContain("<ScrollRail");
+    expect(tiles).toContain('<ul className={cn("grid gap-3", !large && "grid-cols-2", className)}');
   });
 
-  it("stand on Your plan, where they also lead to the feature", () => {
+  it("open on Your plan as the member's own, with the way to the real thing", () => {
     const plan = code("components/premium/PlanScreen.tsx");
-    expect(plan).toMatch(/<FeatureShowcase[^>]*\bowned\b/);
-  });
-
-  it("gave way on the paywall to the features in depth (1.8, the owner's R2)", () => {
-    // His locked design shows each feature with its working picture and what
-    // it does as the reader scrolls, so nothing has to be opened to be read.
-    // From round 3 of the fifteen screens the page shows each part as it
-    // looks (components/billing/PlusParts.tsx); the sheet shows them too when
-    // no lock leads it, and keeps the rows where a lock's own row leads.
-    const paywall = code("components/billing/PlusPaywall.tsx");
-    expect(paywall).toContain("<PlusParts");
-    expect(code("components/billing/UpgradeModal.tsx")).toContain("<PlusFeatureRows");
-    expect(code("components/billing/UpgradeModal.tsx")).toContain("<PlusParts");
-    expect(paywall).not.toContain("<FeatureShowcase");
+    expect(plan).toContain("const tryer = usePlusTry(null, list, true);");
+    expect(plan).toMatch(/<PlusTryPage\s+owned\b/);
   });
 });

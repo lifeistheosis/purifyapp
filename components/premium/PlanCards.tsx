@@ -39,7 +39,7 @@ export function PlanCards() {
 
   return (
     <>
-      <div className="mx-auto mb-8 w-full max-w-[300px] md:mb-10">
+      <div className="mb-3 w-full max-w-[300px] md:mb-5">
         <SegmentedSwitch<Period>
           label={t("premium.plansHeading")}
           idBase="plan-period"
@@ -57,7 +57,7 @@ export function PlanCards() {
         id={`plan-period-panel-${period}`}
         aria-labelledby={`plan-period-tab-${period}`}
         data-plan-cards=""
-        className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-y-0"
+        className="grid gap-3 lg:gap-x-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-y-0"
       >
         {/* Standard */}
         <PlanCard tone="plain">
@@ -79,7 +79,7 @@ export function PlanCards() {
             </div>
             {/* At the card's foot, and never closer than 24px to the last line above it. */}
             <div className="pt-6 lg:mt-auto">
-              <p className="border-t border-paper/8 pt-4 font-sans text-caption text-paper/62">
+              <p className="border-t border-line pt-4 font-sans text-caption text-quiet">
                 <T k="premium.freeFoot" />
               </p>
             </div>
@@ -99,7 +99,7 @@ export function PlanCards() {
             </div>
             {/* The yearly saving and the free days, said once, beside the way to take them: under the
                 price they left the other cards' prices standing over an empty row on a computer. */}
-            <p className="mt-3 text-center font-sans text-caption leading-relaxed text-paper/65">
+            <p className="mt-3 text-center font-sans text-caption leading-relaxed text-quiet">
               <PlusTrialLine />
             </p>
             <TileList columns={2} items={PLUS_ITEM_KEYS.map((k) => ({ id: k.id, title: k.title }))} />
@@ -163,21 +163,21 @@ function PlanCard({ tone, id, children }: { tone: Tone; id?: string; children: R
 function PlanHead({ name, badge }: { name: ReactNode; badge?: ReactNode }) {
   return (
     <div className="flex flex-wrap content-start items-center gap-x-3 gap-y-2">
-      <h3 className="text-title leading-tight text-paper">{name}</h3>
+      <h3 className="text-title leading-tight text-ink">{name}</h3>
       {badge && <span className={PREMIUM_CHIP}>{badge}</span>}
     </div>
   );
 }
 
 function PlanLine({ children }: { children: ReactNode }) {
-  return <p className="mt-2 font-sans text-ui leading-relaxed text-paper/70">{children}</p>;
+  return <p className="mt-2 font-sans text-ui leading-relaxed text-quiet">{children}</p>;
 }
 
 function PriceBlock({ amount, sub }: { amount: ReactNode; sub: ReactNode }) {
   return (
     <p className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1" data-plan-price="">
-      <span className="font-sans text-heading font-bold tracking-[-0.02em] tabular-nums text-paper">{amount}</span>
-      <span className="font-sans text-ui text-paper/65">{sub}</span>
+      <span className="font-sans text-heading font-bold tracking-[-0.02em] tabular-nums text-ink">{amount}</span>
+      <span className="font-sans text-ui text-quiet">{sub}</span>
     </p>
   );
 }
@@ -189,7 +189,7 @@ function CheckList({ keys }: { keys: string[] }) {
       {keys.map((key) => (
         <li key={key} className="flex gap-3">
           <PlusCheck size={15} className="mt-[3px]" />
-          <span className="font-sans text-ui leading-snug text-paper/90">
+          <span className="font-sans text-ui leading-snug text-ink">
             <T k={key} />
           </span>
         </li>
@@ -210,11 +210,11 @@ function TileList({ items, columns = 1 }: { items: { id: string; title: string; 
         <li key={item.id} className={cn("flex gap-3.5", item.sub ? "items-start" : "items-center")}>
           <FeatureTile id={item.id} />
           <span className="min-w-0">
-            <span className="block font-sans text-ui font-semibold leading-snug text-paper">
+            <span className="block font-sans text-ui font-semibold leading-snug text-ink">
               <T k={item.title} />
             </span>
             {item.sub ? (
-              <span className="mt-0.5 block font-sans text-caption leading-[1.5] text-paper/65">
+              <span className="mt-0.5 block font-sans text-caption leading-[1.5] text-quiet">
                 <T k={item.sub} />
               </span>
             ) : null}

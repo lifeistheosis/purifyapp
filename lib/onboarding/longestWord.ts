@@ -1,5 +1,6 @@
 /**
- * How wide the widest word of a name is, in em of the first week's card's own letters (app/globals.css, .week-card-title).
+ * How wide the widest word of a name is, in em of the first week's card's own letters (app/globals.css, .week-card-title);
+ * a look's name in its tile asks it too (app/pieces.css, .look-name).
  * The name is 22px, or as much larger as the phone makes its letters, and smaller only where that word would be cut in two:
  * "Excommunications" on a phone 360 wide, "Commencez" with the phone's largest letters. Each script has its own width of a
  * letter and a little that does not grow with the word, since a short word may be all wide letters. Measured over every name

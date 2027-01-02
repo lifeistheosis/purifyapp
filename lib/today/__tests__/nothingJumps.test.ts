@@ -1,6 +1,7 @@
 // Three things on Today that jumped in one frame (the gate's motion walk on Android 124, run 53229448159, January 2, 2027),
-// and one that cut to black (the same walk, on the next build). Each of these fails on the code it walked. What a browser sees of them is measured by
-// docs/plans/update-notes/system/checks/jumps.mjs, on an export.
+// one that cut to black (the same walk, on the next build), and the answers on the verse to learn, which no walk taps. Each of these
+// fails on the code before it. What a browser sees of them is measured by docs/plans/update-notes/system/checks/jumps.mjs and
+// turns.mjs, on an export.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -45,7 +46,24 @@ describe("nothing on Today jumps", () => {
     }
     expect(acts).toContain('glide(change, { moves: partsAfter(acts.current), opens: () => [document.querySelector("[data-learn-card]")] })');
     // The card the move looks for is the one Today draws.
-    expect(code("components/today/RememberCard.tsx")).toContain('<section data-learn-card=""');
+    expect(code("components/today/RememberCard.tsx")).toMatch(/<section [^>]*data-learn-card=""/);
+  });
+
+  it("I know it, and Not yet: the verse's card comes to its new height, and what stands after it makes room", () => {
+    const card = code("components/today/RememberCard.tsx");
+    // On the card itself: the answer and all that it changes are made inside the one that moves.
+    const reply = card.slice(card.indexOf("onReply={(knew) => {"), card.indexOf("onLocked={"));
+    const [, moved, parts] = /movePage\(\s*\(\) => \{([\s\S]*?)\n {12}\},\s*\{([^}]*)\},\s*\);/.exec(reply) ?? [];
+    for (const change of ["setKnewKey(", "answer(", "setFinished("]) {
+      expect(reply.split(change).length - 1, change).toBe(1);
+      expect(moved, `${change} outside the move`).toContain(change);
+    }
+    expect(parts).toContain("grows: [card.current], glides: [...piecesBefore(card.current), ...partsAfter(card.current), ...stuckOver(card.current)]");
+    // In the sheet over it: the card behind changes too, and on a tablet and a computer that page is seen beside the sheet.
+    expect(code("components/learn/LearnSheets.tsx")).toContain("glide(change, { moves: [...piecesBefore(card?.current), ...partsAfter(card?.current)], opens: () => [card?.current] })");
+    expect(code("components/learn/Practise.tsx")).toMatch(/settle\(\(\) => \{\s*const entry = answer\(/);
+    expect(code("components/learn/LearnSheet.tsx")).toContain("onDaily={() => settle(() => choose(null))}");
+    for (const file of ["components/today/RememberCard.tsx", "components/you/KeptVerse.tsx"]) expect(code(file), file).toContain("useLearnSheets({ card })");
   });
 
   it("Begin, on the card of the question that was skipped: its screen comes up over Today by a fade, as the first steps do", () => {

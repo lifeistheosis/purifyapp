@@ -65,7 +65,7 @@ export type ReaderEnd = {
 
 /**
  * Reading a study (1.8, round 3 r3-13): C's "one part at a time" in the
- * owner's hybrid of B and C, on B's "the icon's light". The study's parts as
+ * owner's hybrid of B and C, on the page's own ground. The study's parts as
  * a bar of segments under the page's bar, the one in view lit, each a tap
  * away; the part's own words, and at its end the Fathers it rests on, as a
  * deck (components/theology/PassageDeck.tsx); then Up next, the next part,
@@ -85,7 +85,6 @@ export function StudyReader({
   title,
   headings,
   panels,
-  light,
   end,
 }: {
   slug: string;
@@ -94,8 +93,6 @@ export function StudyReader({
   headings: string[];
   /** Each part's words and its deck, drawn on the server. */
   panels: ReactNode[];
-  /** The study's subject's icon, whose light the words lie on. */
-  light: string;
   end: ReaderEnd;
 }) {
   const { t } = useTranslate();
@@ -117,9 +114,6 @@ export function StudyReader({
 
   return (
     <div data-study-reader="" className="relative">
-      {/* The subject's icon in grey: the light the page lies on. */}
-      <span aria-hidden className="reader-light" style={{ backgroundImage: `url(${light})` }} />
-
       {/* On a computer, the study's name, the way back to it, and where the reader is; a phone's bar says both. */}
       <header className="relative mb-4 hidden md:block native-md-hidden">
         <h1 lang="en" dir="ltr" className="text-title-sm leading-tight text-ink">
@@ -167,8 +161,7 @@ export function StudyReader({
                 id={`study-part-${n}`}
                 lang={heading ? "en" : undefined}
                 dir={textDir(heading ? "en" : undefined)}
-                // On the subject's light: a step stronger on the dimmest palettes (globals.css, .reader-part-heading).
-                className="reader-part-heading text-detail leading-snug text-quiet"
+                className="text-detail leading-snug text-quiet"
               >
                 {heading || t("paths.part", { n, total })}
               </h2>

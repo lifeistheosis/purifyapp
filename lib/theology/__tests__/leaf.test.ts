@@ -144,27 +144,27 @@ describe("the head is the row that was tapped, grown", () => {
 
   it("an error wears the scroll and its century, an answer the shield and its length, the Creed the book", () => {
     const heresy = code(HERESY);
-    expect(heresy).toContain("mark={<LeafGlyph icon={Scroll} carry={`heresy:${h.slug}`} />}");
+    expect(heresy).toContain("mark={<LeafGlyph icon={Scroll} />}");
     expect(heresy).toMatch(/name=\{h\.name\}\s+nameLang="en"\s+line=\{h\.era\}\s+lineLang="en"/);
     // The list's row wears no icon tile (1.9, the fifteen screens, rule 4), so nothing is carried from it:
     // the house's page transition runs as for any link.
     expect(code("app/(app)/heresies/page.tsx")).not.toContain("data-carry={`heresy:${h.slug}`}");
 
     const reader = code(READER);
-    expect(reader).toContain("mark={<LeafGlyph icon={Shield} carry={`answer:${body.slug}`} />}");
+    expect(reader).toContain("mark={<LeafGlyph icon={Shield} />}");
     expect(reader).toContain('line={minutes ? <T k="bible.minRead" replacements={{ minutes }} /> : undefined}');
     expect(code(ANSWER)).toContain("<ApologeticsReader body={body} minutes={meta.estimatedMinutes} groups={groups} />");
     // The list's card wears no icon tile (1.9, the fifteen screens, rule 4), so nothing is carried from it.
     expect(code("app/(app)/apologetics/page.tsx")).not.toContain("data-carry={`answer:${answer.slug}`}");
 
     const creed = code(CREED);
-    expect(creed).toContain('mark={<LeafGlyph icon={Codex} carry="creed:lines" />}');
+    expect(creed).toContain('mark={<LeafGlyph icon={Codex} />}');
     expect(creed).toContain('name={<T k="creed.title" />}');
     // The Creed's row wears no icon tile (rule 4), so nothing is carried from it.
     expect(code("components/theology/TheologyLibrary.tsx")).not.toContain('data-carry="creed:lines"');
 
     // A glyph is lit at the head as a way's own page lights its own.
-    expect(code(FRAME)).toMatch(/data-leaf-mark="glyph" data-carry-into=\{carry\} className="theology-glyph shrink-0 text-ink">\s*<Glyph size=\{32\} \/>/);
+    expect(code(FRAME)).toMatch(/data-leaf-mark="glyph" className="theology-glyph shrink-0 text-ink">\s*<Glyph size=\{32\} \/>/);
     // Each name a mark travels under has a kind the stylesheet can tell (lib/ui/routeMotion.ts).
     for (const key of ["topic:theosis", "heresy:arianism", "answer:atheism", "creed:lines"]) expect(kindOf(key), key).toBe(key.split(":")[0]);
   });
@@ -429,8 +429,10 @@ describe("an answer", () => {
 describe("what a page leads to", () => {
   it("is one part named in Lora over one tray, each row with its mark and its kind", () => {
     const rail = code(RAIL);
-    expect(rail).toContain('<LeafPart id="related-title" title={title} count={rows.length} data-related="">');
+    expect(rail).toContain('<LeafPart id="related-title" title={title} count={relatedRows(groups).length} data-related="">');
     expect(rail).toContain("const rows = ORDER.flatMap((g) => groups[g].map((link) => ({ g, link })));");
+    // What has a picture comes after what has none, so the names stand in two even columns.
+    expect(rail).toContain("return [...rows.filter((r) => !pictured(r)), ...rows.filter(pictured)];");
     expect(rail).toContain('className="ui-row"');
     expect(rail).toContain("<RelatedMark group={g} link={link} />");
     expect(rail).toContain("<T k={GROUP_LABEL[g]} />");
@@ -445,13 +447,11 @@ describe("what a page leads to", () => {
     }
   });
 
-  it("leaves a doctrine's own rows as they were approved", () => {
-    const rail = code(RAIL);
-    // r3-13's rows: each kind named once over its tray, no mark.
-    expect(rail).toContain('<aside className="mt-8">');
-    expect(rail).toContain('className="ui-group');
-    expect(code("components/theology/TopicReader.tsx")).toContain("<RelatedRail groups={rest} bare />");
-    // And these three are the pages that draw the new form.
+  it("is drawn the same way on a doctrine's own page, in one list with its studies and its account in Orthodox History", () => {
+    const study = code("components/theology/TopicReader.tsx");
+    expect(study).toMatch(/<ul className="ui-group mt-3">\s*\{studies\.map\([\s\S]*?\{events\.map\([\s\S]*?\{rest\.map\(/);
+    expect(study).toContain("mark={<RelatedMark group={g} link={link} />}");
+    expect(study).toContain("<T k={GROUP_LABEL[g]} />");
     for (const file of [TOPIC, HERESY, READER]) expect(code(file), file).toMatch(/<RelatedRail groups=\{(?:related|groups)\}(?: title=\{<T k="study\.apologetics\.goDeeper" \/>\})? \/>/);
   });
 });

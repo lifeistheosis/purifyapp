@@ -7,16 +7,21 @@ type Call = Record<string, unknown> & { did: string };
 const calls: Call[] = [];
 let platform = "android";
 let refuses: (did: string, args: Record<string, unknown>) => boolean = () => false;
+/** What the phone says when it refuses. */
+let why = "refused";
 const plugin = (did: string) => async (args: Record<string, unknown>) => {
   calls.push({ did, ...args });
-  if (refuses(did, args)) throw new Error(`${did} refused`);
+  if (refuses(did, args)) throw new Error(`'${did}' failed with: ${why}`);
   return { uri: `file:///cache/${String(args.path ?? args.to)}` };
 };
 vi.mock("@/lib/platform/native", () => ({ nativePlatform: () => platform, isNativeClient: () => platform !== "web" }));
 vi.mock("@capacitor/filesystem", () => ({
   Directory: { Cache: "CACHE", ExternalStorage: "EXTERNAL_STORAGE" },
-  Filesystem: { writeFile: plugin("write"), appendFile: plugin("append"), mkdir: plugin("mkdir"), copy: plugin("copy") },
+  Filesystem: { writeFile: plugin("write"), appendFile: plugin("append"), mkdir: plugin("mkdir"), copy: plugin("copy"), deleteFile: plugin("delete") },
 }));
+// A browser's download: in the apps' web view the same click is made, and nothing is written.
+const downloads: string[] = [];
+vi.mock("@/lib/ui/downloadFile", () => ({ downloadFile: (_: Blob, name: string) => downloads.push(name) > 0 }));
 vi.mock("@capacitor/share", () => ({ Share: { share: plugin("share") } }));
 // Node has no FileReader. This one reads as a browser's does.
 vi.stubGlobal(
@@ -41,8 +46,10 @@ const did = () => calls.map((c) => c.did);
 beforeEach(() => {
   vi.resetModules();
   calls.length = 0;
+  downloads.length = 0;
   platform = "android";
   refuses = () => false;
+  why = "refused";
 });
 
 describe("a file into the phone", () => {
@@ -112,9 +119,51 @@ describe("Share", () => {
   });
 
   it("says so when the sheet was closed", async () => {
-    vi.doMock("@capacitor/share", () => ({ Share: { share: async () => Promise.reject(new Error("Share canceled")) } }));
     const { shareFile } = await load();
+    why = "Share canceled";
+    refuses = (d) => d === "share";
     expect(await shareFile(film(), "a.mp4", "", "video/mp4")).toBe("dismissed");
-    vi.doUnmock("@capacitor/share");
+  });
+});
+
+describe("where nothing could be written", () => {
+  const NO_ROOM = "write failed: ENOSPC (No space left on device)";
+
+  it("a phone with no room is told so, and half a file is taken away again", async () => {
+    const { saveFile, shareFile } = await load();
+    why = NO_ROOM;
+    refuses = (d) => d === "append";
+    expect(await saveFile(film(), "a.mp4", "video/mp4")).toBe("full");
+    expect(calls.at(-1)).toMatchObject({ did: "delete", path: "a.mp4", directory: "CACHE" });
+    expect(await shareFile(film(), "a.mp4", "", "video/mp4")).toBe("full");
+    expect(did()).not.toContain("share");
+    expect(downloads).toEqual([]);
+  });
+
+  it("and so is one whose gallery has none, where the part that came there goes", async () => {
+    const { saveFile, shareFile } = await load();
+    const blob = film();
+    why = NO_ROOM;
+    refuses = (d) => d === "copy";
+    expect(await saveFile(blob, "a.mp4", "video/mp4")).toBe("full");
+    expect(calls.filter((c) => c.did === "copy")).toHaveLength(1);
+    expect(calls.at(-1)).toMatchObject({ did: "delete", path: "Movies/Purify/a.mp4", directory: "EXTERNAL_STORAGE" });
+    // It is in the app's own cache, so it can still be handed to another app.
+    expect(await shareFile(blob, "a.mp4", "", "video/mp4")).toBe("shared");
+  });
+
+  it("an app never says saved of a download that its web view does not make", async () => {
+    const { saveFile, shareFile, saveImage } = await load();
+    for (platform of ["android", "ios"]) {
+      refuses = (d) => d === "write";
+      expect(await saveFile(film(), "a.mp4", "video/mp4")).toBe("failed");
+      expect(await saveImage(new Blob(["x"]), "a.png", "John 1:5")).toBe("failed");
+      refuses = (d) => d === "share";
+      expect(await shareFile(film(), "b.mp4", "", "video/mp4")).toBe("failed");
+    }
+    expect(downloads).toEqual([]);
+    platform = "web";
+    expect(await saveFile(film(), "a.mp4", "video/mp4")).toBe("saved");
+    expect(downloads).toEqual(["a.mp4"]);
   });
 });

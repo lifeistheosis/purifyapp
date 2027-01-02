@@ -1,27 +1,35 @@
 "use client";
 
-// Learn by heart's two sheets as one thing a card opens (build 93 note 11):
-// the practise sheet for what is being learned (components/you/
-// PractiseSheet.tsx), and the sheet that chooses it (./ChooseSheet.tsx).
-// "Change" in the first leads to the second, and taking something up in the
-// second leads to the first, so a reader can switch what they learn at any
-// time, from You's card and from Today's alike.
+// Learn by heart as one thing a card opens (build 93 note 11; drawn anew for note 32): "Learn by heart" on You, "Change" on
+// Today, a set's door at the foot of its page. What opens is one sheet (./LearnSheet.tsx): what to learn, and the learning
+// of it, each a tap from the other. The sheet and the quotes it offers come at that tap, so no page carries them.
 
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode, type RefObject } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { PractiseSheet, type PractiseText } from "@/components/you/PractiseSheet";
+import { openedByTap } from "@/components/ui/openedByTap";
 import { localBookNames } from "@/lib/bible/books";
-import type { LearnItem } from "@/lib/remember/items";
+import { exported } from "@/lib/errors/exported";
+import type { LearnItem, QuotePlace } from "@/lib/remember/items";
 import { learnName } from "@/lib/remember/useLearning";
 import { useVerseWords } from "@/lib/saved/verseWords";
+import { glide } from "@/lib/ui/glide";
+import { partsAfter, piecesBefore } from "@/lib/ui/inPageMove";
 
-import { ChooseSheet } from "./ChooseSheet";
-
-type View = { kind: "practise"; item: LearnItem } | { kind: "choose"; start?: { set: string } } | null;
+const LearnSheet = openedByTap(() => import("./LearnSheet").then((m) => exported(m, "LearnSheet")));
 
 /**
- * An item's words as the practise sheet takes them. A verse's are the ones
+ * What is practised: its key in the schedule, the name it goes by (a verse's
+ * reference, whose words a quote is, "Added by you"), and its words. A quote
+ * brings the place it stands at.
+ */
+export type PractiseText = { key: string; kind: LearnItem["kind"]; name: string; text: string; cite?: QuotePlace };
+
+/** What a card asks the sheet for: to choose, with a page's own set first where one offers it, or to practise this. */
+export type LearnAsked = { view: "choose"; set?: string } | { view: "practise"; item: LearnItem };
+
+/**
+ * An item's words as the practice takes them. A verse's are the ones
  * kept on the device, or read once from the website and kept; a quote's and
  * the reader's own are the item itself.
  */
@@ -43,69 +51,35 @@ export function useLearnText(item: LearnItem | null): { text: PractiseText | nul
   }, [item, t, words.text, words.status]);
 }
 
-export function useLearnSheets({ desktop = false }: { desktop?: boolean } = {}): {
-  /** Open the practise sheet for this. */
+export function useLearnSheets({
+  desktop = false,
+  card,
+}: {
+  desktop?: boolean;
+  /** The card it was opened from, which shows what is learned: it changes behind the sheet with what is answered there. */
+  card?: RefObject<HTMLElement | null>;
+} = {}): {
+  /** Open the sheet on the practice of this. */
   practise: (item: LearnItem) => void;
-  /** Open the sheet that chooses. */
+  /** Open it on what to learn. */
   change: () => void;
   /** Open it from a page that offers its set (2.0): on the sets, that one first. */
   offer: (set: string) => void;
-  /** The sheets themselves: draw this once, anywhere in the card. */
+  /** The sheet itself: draw this once, anywhere in the card. */
   sheets: ReactNode;
 } {
-  const [view, setView] = useState<View>(null);
-  // What was practised last stays in its sheet while the sheet goes down.
-  const [last, setLast] = useState<LearnItem | null>(null);
-  const practise = useCallback((item: LearnItem) => {
-    setLast(item);
-    setView({ kind: "practise", item });
+  // Each asking is a new one, so the sheet begins anew; what was asked last stays in it while it goes down.
+  const [asked, setAsked] = useState<LearnAsked | null>(null);
+  const [open, setOpen] = useState(false);
+  const ask = useCallback((next: LearnAsked) => {
+    setAsked(next);
+    setOpen(true);
   }, []);
-  const change = useCallback(() => setView({ kind: "choose" }), []);
-  const offer = useCallback((set: string) => setView({ kind: "choose", start: { set } }), []);
-  const close = useCallback(() => setView(null), []);
-  return {
-    practise,
-    change,
-    offer,
-    sheets: <Sheets view={view} last={last} desktop={desktop} onClose={close} onChange={change} onTake={practise} />,
-  };
-}
-
-function Sheets({
-  view,
-  last,
-  desktop,
-  onClose,
-  onChange,
-  onTake,
-}: {
-  view: View;
-  last: LearnItem | null;
-  desktop: boolean;
-  onClose: () => void;
-  onChange: () => void;
-  onTake: (item: LearnItem) => void;
-}) {
-  const { t } = useTranslate();
-  const { text, status } = useLearnText(view?.kind === "practise" ? view.item : last);
-  return (
-    <>
-      <PractiseSheet
-        open={view?.kind === "practise"}
-        onClose={onClose}
-        verse={text}
-        // A verse whose words have not come: said in the sheet, where its tiles would be.
-        waiting={text ? null : t(status === "missing" ? "remember.offline" : "common.loading")}
-        onChange={onChange}
-        desktop={desktop}
-      />
-      <ChooseSheet
-        open={view?.kind === "choose"}
-        onClose={onClose}
-        onTake={onTake}
-        desktop={desktop}
-        start={view?.kind === "choose" ? view.start : undefined}
-      />
-    </>
-  );
+  const practise = useCallback((item: LearnItem) => ask({ view: "practise", item }), [ask]);
+  const change = useCallback(() => ask({ view: "choose" }), [ask]);
+  const offer = useCallback((set: string) => ask({ view: "choose", set }), [ask]);
+  const close = useCallback(() => setOpen(false), []);
+  // On a tablet and a computer the page is seen beside the sheet: its card comes to its new height, and what follows it makes room.
+  const settle = (change: () => void) => glide(change, { moves: [...piecesBefore(card?.current), ...partsAfter(card?.current)], opens: () => [card?.current] });
+  return { practise, change, offer, sheets: asked ? <LearnSheet open={open} asked={asked} desktop={desktop} settle={settle} onClose={close} /> : null };
 }

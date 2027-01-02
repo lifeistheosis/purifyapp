@@ -23,6 +23,6 @@ describe("a doctrine's related studies", () => {
 
   it("are shown by that title", () => {
     const src = fs.readFileSync(path.join(process.cwd(), "components/theology/TopicReader.tsx"), "utf8");
-    expect(src).toContain("getTopicMeta(slug)?.title");
+    expect(src).toMatch(/const meta = getTopicMeta\(slug\);[\s\S]*?name=\{meta\?\.title \?\? /);
   });
 });

@@ -24,7 +24,7 @@ A test build for Ven's own phone, not for a store. The two for the stores stay 1
 | Your rule, those you pray for as a page of its own, and a prayer's own page, each with its own icon whole and nothing on it | N25 | `../update-notes/prayers/README.md` |
 | The one design, step 6b: the top bar, the sheets, the bell, the languages, Theology, the Creed, the catechism, the reading plans, sign-in | N57, N14 | `../update-notes/system/built.md` |
 | Today: nothing is thrown out of its place on coming back; a saint's story opens on its own day alone; a story for every day from January 2 to 19 but January 6 | N33, N52 | `../update-notes/system/today/README.md`, `../update-notes/saints/README.md` |
-| The newest pages in twenty languages besides English | N80 | `../languages.md` |
+| The newest pages in twenty languages besides English | N80 | `../../languages.md` |
 | The largest letters on a prayer's page, the sign-in page's foot, the store's own window for a rating (silent on Android, and in a test build) | the fixes, N73 | `../update-notes/fixes/README.md` |
 
 ## Read before he was told
@@ -57,7 +57,18 @@ saved and shared the film with a phone's own gallery and its own sheet.
 
 **The unit tests on its own commit:** 20,976 passed, 10 skipped, none failed (two halves, 04:32 to 04:38 UTC).
 
-The gate on the same commit (run 53249670542) and the builds' checker, who goes over to it from 127. Their word is written here when it stands.
+**The gate on the same commit** (run 53249670542, 04:47 to 06:20 UTC, 83 of its 84 walks with a record): 5,836 controls tapped, 37 failed.
+Beside 127's run 100 of its lines are the same, 44 new, 268 gone.
+
+- **One real fault in two places, 32 of the 37:** Back from a book in the Library's rows of lives, and from a canon to the list of a council's
+  canons, did not stand where the finger had left it. Mended in 130 (`a031961ce`); tried again on 130's own file: both stand to the pixel.
+- **One more, small and real:** on a phone 360 wide, in German and Georgian, with a chant playing, the prayer rope's last button
+  ("Deine Gebetsschnur") stands 13 px under the bottom bar. Without a chant it does not, and not at Ven's size. Still so in 130; with the fixes.
+- **No faults:** the two parts of the day on Prayers that rise as they are chosen (4 lines), the row of looks in Arabic (mirrored, looked at),
+  and what the walks ask of pages that have been built anew since: a book's contents, its title page, a prayer's own page, Settings' old addresses.
+
+**The builds' checker** has walked all of 128's new pages but the Wrapped's film and 2026 Marble: yes to each, sixteen small finds with the
+fixes, none of them in Ven's way. Its page: `../update-notes/test-builds/check-128.md`, when it stands.
 
 ## His steps
 

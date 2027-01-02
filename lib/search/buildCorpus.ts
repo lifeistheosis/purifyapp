@@ -261,6 +261,8 @@ export async function buildSearchCorpus(): Promise<SearchItem[]> {
     // Prayers tab's search showed them so before it opened this one, 1.8).
     const titleKey = `prayers.rule.${r.id}.title`;
     const descriptionKey = `prayers.rule.${r.id}.description`;
+    // The registry's English stays findable in every language, and so does what the West calls an Hour.
+    const asked = [MESSAGES[titleKey] && MESSAGES[titleKey] !== r.title ? r.title : null, r.byname].filter(Boolean).join(" ");
     items.push({
       id: `rule-${r.id}`,
       label: MESSAGES[titleKey] || r.title,
@@ -269,8 +271,7 @@ export async function buildSearchCorpus(): Promise<SearchItem[]> {
       ...(r.description && MESSAGES[descriptionKey] ? { sublabelKey: descriptionKey } : {}),
       href: r.href,
       group: "Prayers",
-      // The registry's English stays findable in every language.
-      ...(MESSAGES[titleKey] && MESSAGES[titleKey] !== r.title ? { keywords: r.title } : {}),
+      ...(asked ? { keywords: asked } : {}),
     });
   }
 

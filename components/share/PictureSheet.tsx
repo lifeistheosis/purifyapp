@@ -254,6 +254,7 @@ function Choices({
         const copied = carriesLink && (await putOnClipboard(caption).catch(() => false));
         setStatus(copied ? `${t("today.verse.pictureSaved")} · ${t("common.linkCopied")}` : t("today.verse.pictureSaved"));
       }
+      else if (outcome === "full") setStatus(t("bible.downloads.failedSpace"));
       else if (outcome === "failed") setStatus(t("today.verse.couldNotMakePicture"));
     } catch {
       setStatus(t("today.verse.couldNotMakePicture"));

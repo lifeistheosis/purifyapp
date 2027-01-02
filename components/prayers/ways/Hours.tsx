@@ -56,7 +56,8 @@ export function HoursList() {
           name={t(titleKey)}
           facts={[
             id === now ? t("prayers.hoursIndex.nowMark") : null,
-            hour === undefined ? null : t("prayers.timeline.around", { time: clock.format(new Date(2000, 0, 1, hour)) }),
+            // The line begins with a capital, in the words themselves: Georgian's capitals are empty boxes on many phones.
+            hour === undefined ? null : t(id === now ? "prayers.timeline.around" : "prayers.hoursIndex.around", { time: clock.format(new Date(2000, 0, 1, hour)) }),
             minutes ? t("today.minRead", { count: minutes }) : null,
           ]}
           done={now && kept(id) ? t("shop.prayedToday") : null}

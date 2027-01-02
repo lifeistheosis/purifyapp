@@ -1,6 +1,7 @@
 {
   "shots": [
-    { "say": "The verse to learn, on Today", "open": "/", "do": [["see", ".learn, .lm-card"], ["wait", 700]], "day": "2027-01-02", "time": "09:20" },
-    { "say": "Its words shown, and the two answers", "open": "/", "do": [["see", ".learn, .lm-card"], ["tap", "^Show the words$"], ["wait", 900]], "day": "2027-01-02", "time": "09:20" }
+    { "say": "The verse to learn, on Today", "open": "/", "do": [["see", ".learn, .lm-card"], ["wait", 700]], "old": { "do": [["words", "^Remember the verse"], ["wait", 700]] }, "day": "2027-01-02", "time": "09:20" },
+    { "say": "Change opens the sheet: one field, what you are learning as cards, and the four sets by their icons", "open": "/", "do": [["see", ".learn, .lm-card"], ["tap", "css:[data-learn-change]"], ["wait", 1200]], "old": { "do": [["see", ".learn, .lm-card"], ["tap", "^Change$"], ["wait", 1200]] }, "day": "2027-01-02", "time": "09:20" },
+    { "say": "A tap on a card: the verse to practise, read whole first and then hidden", "open": "/", "do": [["see", ".learn, .lm-card"], ["tap", "css:[data-learn-change]"], ["wait", 1000], ["tap", "css:[data-learn-row]"], ["wait", 1200]], "old": { "do": [["see", ".learn, .lm-card"], ["tap", "^Show the words$"], ["wait", 900]] }, "day": "2027-01-02", "time": "09:20" }
   ]
 }

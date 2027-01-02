@@ -125,7 +125,7 @@ describe("the verse to learn's Show the words, at the tap", () => {
   it("keeps the keyboard's place: on the first of the two answers, then on the line that says when it comes back", () => {
     const src = read("components/today/RememberCard.tsx");
     expect(src).toContain('rowRef.current?.querySelector<HTMLButtonElement>("button")?.focus();');
-    expect(src).toContain("if (back) statusRef.current?.focus();");
+    expect(src).toContain("if (back) statusRef.current?.focus({ preventScroll: true });");
     // Answered, the row is gone: nothing is left there to tap.
     expect(card("en", true, "Comes back tomorrow")).not.toContain("learn-acts");
   });

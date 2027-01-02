@@ -3,7 +3,7 @@
 // 2026-11-10). The motion walk on the export of 2a273a46 (Updates 37) found
 // 27 cards whose picture stood on the page they opened with no View
 // Transition carrying it: Theology's nine path plates and the medal of where
-// the reader left off, into the step's room; the seven councils from the
+// the reader left off, into the step's head; the seven councils from the
 // councils' page and from Theology's library, into the council's head; and
 // the Fathers in the studies, into their own pages. Each card's picture now
 // wears data-carry, and the head of the page it opens takes it with
@@ -21,10 +21,12 @@ import { describe, expect, it } from "vitest";
 
 const code = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), "utf8");
 
-describe("Theology's path: the plate and the medal go into the step's room", () => {
-  it("each plate wears its step's picture, and the room of the step's page takes it", () => {
+describe("Theology's path: the plate and the medal go into the step's head", () => {
+  it("each plate wears its step's picture, and the head of the step's page takes it", () => {
     expect(code("components/theology/PathPlates.tsx")).toContain('<span data-state={state} data-carry={s.picture.src} className="path-plate">');
-    expect(code("app/(app)/theology/path/[subject]/page.tsx")).toContain('<div aria-hidden data-step-room="" data-carry-into={step.picture.src} className="step-room saint-icon-in">');
+    expect(code("app/(app)/theology/path/[subject]/page.tsx")).toMatch(/<TheologyHead\s+id="step-title"\s+picture=\{step\.picture\}/);
+    // By its address: a Father's face that led to a study never lands in another icon.
+    expect(code("components/theology/TheologyHead.tsx")).toContain("<StageIcon icon={picture} data-carry-into={picture.src} />");
   });
 
   it("the medal of where the reader left off carries the same picture, only where it is asked to", () => {

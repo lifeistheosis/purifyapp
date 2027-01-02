@@ -2,6 +2,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { isTableAbsent } from "@/lib/admin/tableAbsent";
 
+import { lastDayOf } from "./webhookGrant";
+
 /**
  * Every RevenueCat event, kept (1.9, admin item A2, Edgar's yes of
  * 2026-11-09): a purchase, a renewal, a cancel, an expiry, a failed charge, a
@@ -10,11 +12,15 @@ import { isTableAbsent } from "@/lib/admin/tableAbsent";
  * could not say who joined or left, which trials paid, or what Plus brought
  * in on a day. The table is supabase/migrations/20261110002920_plus_events.sql.
  *
- * Best effort, always. Keeping the event never changes what RevenueCat is
- * told: a missing table, a slow database or a malformed event is a warning in
- * the log, never a failed delivery (a failed delivery is retried, and a
- * retried purchase is the one thing the webhook must never cause). A retried
- * delivery is kept once: the event's own id is unique in the table.
+ * Best effort: a missing table, a slow database or a malformed event is a
+ * warning in the log. A retried delivery is kept once: the event's own id is
+ * unique in the table.
+ *
+ * A gift's days are worked out from these rows (audit F-53, lib/gifts/days.ts).
+ * So an account's word is kept before anything else is done with it, and for a
+ * member with a gift that still has days, a word that could not be kept is
+ * asked for again. For everybody else keeping it changes nothing that
+ * RevenueCat is told.
  *
  * What a row holds is the privacy line Edgar approved (2026-11-09, and as it
  * reads from his yes to 68 on 2026-11-10): "When you buy or renew a
@@ -48,6 +54,11 @@ export type RcWebhookEvent = {
   event_timestamp_ms?: unknown;
   purchased_at_ms?: unknown;
   expiration_at_ms?: unknown;
+  /** BILLING_ISSUE only: to when the store still gives them what they pay for, while it tries the charge again. */
+  grace_period_expiration_at_ms?: unknown;
+  /** TRANSFER only: the ids that lose the purchase, and those that get it. */
+  transferred_from?: unknown;
+  transferred_to?: unknown;
 };
 
 /** One row of public.plus_events, as the webhook writes it. */
@@ -73,10 +84,11 @@ export type PlusEventRow = {
 
 /**
  * Events that say nothing about a membership or its money: the dashboard's
- * test button, a purchase moving between two ids, an alias, an experiment,
- * a web invoice (the purchase it bills arrives as its own event), and virtual
- * currency. Anything else is kept, a type RevenueCat adds later included; the
- * admin counts only the types it knows (lib/admin/plusHistory.ts).
+ * test button, an alias, an experiment, a web invoice (the purchase it bills
+ * arrives as its own event), and virtual currency. Anything else is kept, a
+ * type RevenueCat adds later included; the admin counts only the types it
+ * knows (lib/admin/plusHistory.ts). A purchase that moves between two accounts
+ * is kept for each of them (movedRows).
  */
 const NOT_KEPT = new Set([
   "TEST",
@@ -136,8 +148,37 @@ export function plusEventRow(event: RcWebhookEvent, now: number = Date.now()): P
     reason: text(event.cancel_reason, 64) ?? text(event.expiration_reason, 64),
     event_at: moment(event.event_timestamp_ms) ?? new Date(now).toISOString(),
     purchased_at: moment(event.purchased_at_ms),
-    expires_at: moment(event.expiration_at_ms),
+    // A failed charge runs to the last day that the store gives them to mend it. No other word of theirs names that day.
+    expires_at: moment(type === "BILLING_ISSUE" ? lastDayOf(event as Parameters<typeof lastDayOf>[0]) : event.expiration_at_ms),
   };
+}
+
+/** The reason on a TRANSFER: a plan of theirs went to another account, or one came here from there. */
+export const MOVED_AWAY = "TRANSFERRED_FROM";
+export const MOVED_HERE = "TRANSFERRED_TO";
+
+/**
+ * A purchase that moves to another account, as a row for each account it
+ * leaves and each it comes to. It names a store, and no product and no day.
+ */
+function movedRows(event: RcWebhookEvent, now: number): PlusEventRow[] {
+  const id = text(event.id, 180);
+  const base = plusEventRow({ type: "MOVE", id: event.id, store: event.store, environment: event.environment, event_timestamp_ms: event.event_timestamp_ms }, now);
+  if (!id || !base) return [];
+  const accounts = (ids: unknown) => [...new Set((Array.isArray(ids) ? ids : []).flatMap((x) => (typeof x === "string" && UUID.test(x) ? [x.toLowerCase()] : [])))];
+  const from = accounts(event.transferred_from);
+  const to = accounts(event.transferred_to);
+  // An account on both sides keeps what it has.
+  const side = (ids: string[], others: string[], name: string, reason: string) =>
+    ids.filter((user) => !others.includes(user)).map((user_id, i) => ({ ...base, event_id: `${id}:${name}${i ? `:${i + 1}` : ""}`, user_id, type: "TRANSFER", reason }));
+  return [...side(from, to, "from", MOVED_AWAY), ...side(to, from, "to", MOVED_HERE)];
+}
+
+/** Every row an event becomes. Pure. */
+export function plusEventRows(event: RcWebhookEvent, now: number = Date.now()): PlusEventRow[] {
+  if (event.type === "TRANSFER") return movedRows(event, now);
+  const row = plusEventRow(event, now);
+  return row ? [row] : [];
 }
 
 export type KeepOutcome = "kept" | "not kept" | "no table" | "failed";
@@ -147,34 +188,38 @@ const ABSENT_FOR_MS = 10 * 60_000;
 let absentUntil = 0;
 
 /**
- * Keep one event. Never throws, and never waits on anything but the one
- * write. `db` is a factory so a client that cannot be made (no service key on
- * this server) is a warning here, not an error in the webhook.
+ * Keep one event. Never throws, and never waits on anything but its write (a
+ * move is a write for each account). `db` is a factory so a client that cannot
+ * be made (no service key on this server) is a warning here, not an error in
+ * the webhook.
  */
 export async function keepPlusEvent(
   db: () => SupabaseClient,
   event: RcWebhookEvent,
   now: number = Date.now(),
 ): Promise<KeepOutcome> {
-  const row = plusEventRow(event, now);
-  if (!row) return "not kept";
+  const rows = plusEventRows(event, now);
+  if (!rows.length) return "not kept";
   if (now < absentUntil) return "no table";
   try {
     const client = db();
     const write = (r: PlusEventRow) => client.from("plus_events").upsert(r, { onConflict: "event_id", ignoreDuplicates: true });
-    let { error } = await write(row);
-    // An account deleted before RevenueCat's last word on it (an expiry, a
-    // refund): the money still moved, so the event is kept, linked to no one.
-    if (error?.code === "23503" && row.user_id) ({ error } = await write({ ...row, user_id: null }));
-    if (!error) return "kept";
-    if (isTableAbsent(error)) {
-      absentUntil = now + ABSENT_FOR_MS;
-      return "no table";
+    for (const row of rows) {
+      let { error } = await write(row);
+      // An account deleted before RevenueCat's last word on it (an expiry, a
+      // refund): the money still moved, so the event is kept, linked to no one.
+      if (error?.code === "23503" && row.user_id) ({ error } = await write({ ...row, user_id: null }));
+      if (!error) continue;
+      if (isTableAbsent(error)) {
+        absentUntil = now + ABSENT_FOR_MS;
+        return "no table";
+      }
+      console.warn(`[revenuecat] event ${row.type} not kept: ${error.message}`);
+      return "failed";
     }
-    console.warn(`[revenuecat] event ${row.type} not kept for the admin: ${error.message}`);
-    return "failed";
+    return "kept";
   } catch (e) {
-    console.warn(`[revenuecat] event not kept for the admin: ${(e as Error).message}`);
+    console.warn(`[revenuecat] event not kept: ${(e as Error).message}`);
     return "failed";
   }
 }
