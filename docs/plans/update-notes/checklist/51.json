@@ -1,0 +1,7 @@
+{
+  "shots": [
+    { "say": "New: St. Vincent of Zaragoza. Fourteen saints of Spain and Portugal have a page now, each in English and in Spanish. His icon was painted in 1499, and is yours alone until your priest has looked", "open": "/saints/vincent-of-zaragoza/", "old": null },
+    { "say": "New: St. Eulalia of Barcelona, as somebody who reads Spanish meets her", "open": "/saints/eulalia-of-barcelona/", "lang": "es", "old": null },
+    { "say": "Today in Spanish", "open": "/", "lang": "es" }
+  ]
+}

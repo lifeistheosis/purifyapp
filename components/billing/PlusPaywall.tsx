@@ -133,7 +133,7 @@ const DOCK_BOTTOM: CSSProperties = {
  */
 const HELD = "sticky z-10 mt-8 on-tab-bar [@media(max-height:600px)]:static";
 
-/** The foot's classes, where it stands: held, or in the computer's side card. */
+/** The foot's classes, where it stands: held, or in the side card of a wide screen. */
 function useHeld(): string {
   const side = useSideCard();
   const large = useLargeLetters();
@@ -389,21 +389,16 @@ export function TierScreen({
   const list = useRef<HTMLElement>(null);
   const tryer = usePlusTry(null, list, owned !== null);
   useAndroidBack(tryer.row !== null, tryer.back);
-  const wide = place === "web";
   const wordFirst = word || owned === "pro" || (owned === "plus" && tier === "plus");
 
   // Keyed: with the list or with a part open it is the one dock. Drawn anew, its picture faded out while the tile grew, and the
   // tiles beside it were seen over the plans and the button for a tenth of a second.
-  const foot = (
-    <Foot key="foot" wide={wide}>
-      {children}
-    </Foot>
-  );
+  const foot = <Foot key="foot">{children}</Foot>;
   // A part being tried (r3-07 A): its screen in place of the list, the plans still held at the foot.
   if (tier === "plus" && tryer.row) {
     return (
       <PaywallScreen>
-        <Beside wide={wide} trying>
+        <Beside trying>
           <div className={cn(MAIN, "grow")}>
             <TryingOnScreen tryer={tryer} owned={owned !== null} />
           </div>
@@ -415,7 +410,7 @@ export function TierScreen({
 
   return (
     <PaywallScreen>
-      <Beside wide={wide}>
+      <Beside>
         <div className={MAIN}>
           <PlusHead
             className="px-5 pt-5"
@@ -445,44 +440,45 @@ export function TierScreen({
   );
 }
 
-/** The page's own column: a phone's width on a phone, and the left of the two on the website's computer page. Its last part takes what room is left (`grow`), so the dock is at the screen's foot over a short page too. */
+/** The page's own column: a phone's width on a phone, and the left of the two on a wide screen. Its last part takes what room is left (`grow`), so the dock is at the screen's foot over a short page too. */
 const MAIN = "mx-auto w-full max-w-[600px] lg:col-start-1 lg:max-w-none";
 
 /**
- * On a computer, the website's plans stand beside the features (2.0; his word
- * of 2026-11-30 on /pricing at 1680px: "the bottom takes up a lot of space and
+ * On a wide screen the plans stand beside the features (2.0; his word of
+ * 2026-11-30 on /pricing at 1680px: "the bottom takes up a lot of space and
  * you cant really see what's going on in the middle of the screen. ensure pc
  * has a optimized design for this one specifically"). From lg up the screen is
  * two columns: the name, the parts and what readers say on one side, and the
  * screen's last part (the plans, or a word where nothing is sold) on the
  * other, a card held under the bar while the parts scroll, so nothing stands
- * over them. Below lg, and in the apps, both wrappers are `contents` and the
- * screen is the phone's: the plans held at the bottom.
+ * over them. Below lg both wrappers are `contents` and the screen is the
+ * phone's: the plans held at the bottom. On the website since 2.0, and on a
+ * tablet in the apps since the update notes' N72, as their sheet of Plus is:
+ * there the page was one column with the phone's plans over its middle.
  */
 const SideCard = createContext(false);
 
-/** Whether this part stands in the computer's side card (the website, lg and up): PlansDock and PaywallFoot take its frame. */
+/** Whether this part stands in the side card of a wide screen (lg and up): PlansDock and PaywallFoot take its frame. */
 const useSideCard = () => useContext(SideCard);
 
-/** The side card's frame on a computer: the dock's own ground, round on every corner, nothing held to the bottom. */
+/** The side card's frame: the dock's own ground, round on every corner, nothing held to the bottom. */
 const SIDE_CARD = "lg:static lg:mx-0 lg:mt-0 lg:rounded-[22px] lg:border-0 lg:bg-card lg:px-6 lg:pb-3 lg:pt-6";
 
-/** The screen's two columns on a computer, and nothing at all on a phone. `trying`: a part is open, so the plans step back (KeptPaywall, DockFrame). */
-function Beside({ wide, trying = false, children }: { wide: boolean; trying?: boolean; children: ReactNode }) {
+/** The two columns of a wide screen, and nothing at all on a phone. `trying`: a part is open, so the plans step back (KeptPaywall, DockFrame). */
+function Beside({ trying = false, children }: { trying?: boolean; children: ReactNode }) {
   return (
     <div
-      data-paywall-beside={wide ? "" : undefined}
+      data-paywall-beside=""
       data-plus-trying={trying ? "" : undefined}
-      className={cn("contents", wide && "lg:grid lg:grid-cols-[minmax(0,600px)_380px] lg:items-start lg:justify-center lg:gap-x-12 lg:px-8 lg:pb-16")}
+      className="contents lg:grid lg:grid-cols-[minmax(0,600px)_380px] lg:items-start lg:justify-center lg:gap-x-12 lg:px-8 lg:pb-16"
     >
       {children}
     </div>
   );
 }
 
-/** The screen's last part: on the website's computer page the right column, under the bar (72px) by its own gap from the first frame, so the card does not move when the page starts to scroll. */
-function Foot({ wide, children }: { wide: boolean; children: ReactNode }) {
-  if (!wide) return <>{children}</>;
+/** The screen's last part: on a wide screen the right column, under the bar (72px) by its own gap from the first frame, so the card does not move when the page starts to scroll. */
+function Foot({ children }: { children: ReactNode }) {
   return (
     <div data-paywall-side="" className="contents lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-6 lg:block">
       <SideCard.Provider value>{children}</SideCard.Provider>
@@ -567,6 +563,7 @@ export function ReadyBottom({
 }: ReadyProps) {
   const { t, locale } = useTranslate();
   const held = useHeld();
+  const aside = useSideCard();
   const tierName = t(tier === "pro" ? "profile.badge.pro" : "plus.sheet.title");
   const tierAvailable = Boolean(offers.monthly || offers.yearly);
   const sellingThisTier = tierAvailable && !(tier === "plus" && plusOwned);
@@ -607,6 +604,7 @@ export function ReadyBottom({
     <PlansDock
       className={held}
       style={DOCK_BOTTOM}
+      aside={aside}
       keepClassName={place === "web" ? "max-lg:hidden" : KEEP_IN_DOCK}
       offers={offers}
       plan={selected}
@@ -658,7 +656,7 @@ export function ReadyBottom({
 /** The dock while the store is asked, where the plans will stand. */
 export function WaitingFoot({ place }: { place: BuyPlace }) {
   const held = useHeld();
-  return <PlansWaiting place={place} className={held} style={DOCK_BOTTOM} keepClassName={place === "web" ? "max-lg:hidden" : KEEP_IN_DOCK} />;
+  return <PlansWaiting place={place} className={held} style={DOCK_BOTTOM} aside={useSideCard()} keepClassName={place === "web" ? "max-lg:hidden" : KEEP_IN_DOCK} />;
 }
 
 /**
@@ -670,7 +668,7 @@ export function PaywallFoot({ held = false, children }: { held?: boolean; childr
   const foot = useHeld();
   if (held) {
     return (
-      <div className={cn("rounded-t-[22px] border-t border-line bg-card px-5 pb-2 pt-5", foot, side && "lg:pb-6")} style={DOCK_BOTTOM} data-plans-dock="">
+      <div className={cn("rounded-t-[22px] border-t border-line bg-card px-5 pb-2 pt-5", foot, side && "lg:pb-6")} style={DOCK_BOTTOM} data-plans-dock="" data-dock-aside={side ? "" : undefined}>
         <div className="mx-auto w-full max-w-[520px]">{children}</div>
       </div>
     );

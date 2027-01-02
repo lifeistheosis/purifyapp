@@ -10,7 +10,7 @@ import { chosenName, keptName, nameFacts, shownName } from "@/lib/profile/reader
 import { getSaint } from "@/lib/saints/saints";
 import { censorName, handleIsBlocked } from "@/lib/moderation/server";
 import { isColumnAbsent } from "@/lib/supabase/columnAbsent";
-import { STANDING_BADGES, deriveBadges, parted, shownBadges } from "./badges";
+import { STANDING_BADGES, deriveBadges, parted, shownBadges, type BadgeId } from "./badges";
 import { isClergyRank, type MyClergy } from "./clergy";
 import { subscriptionTier, visibleCosmetics, type Cosmetics } from "./cosmetics";
 import { earnedBadges } from "./earned";
@@ -150,6 +150,8 @@ export async function loadProfileRow(
   return (data as unknown as ProfileRow | null) ?? null;
 }
 
+const NO_LOOKS: Cosmetics = { bannerColor: null, bannerUrl: null, themePrimary: null, themeAccent: null, decoration: null, effect: null, nameColor: null, bannerMotion: null };
+
 export function savedCosmetics(row: ProfileRow): Cosmetics {
   return {
     bannerColor: row.banner_color,
@@ -240,7 +242,8 @@ async function verseWords(ref: string): Promise<string | null> {
 
 /**
  * The whole profile. `subscribed` is the paid state, whatever the reader
- * shows; `profile.tier` is what they show (Settings can hide the mark).
+ * shows; `tier` is the mark they show beside their name (Settings can hide it),
+ * and `profile.tier` says it where its badge stands on the profile.
  */
 export async function buildProfile(
   admin: SupabaseClient,
@@ -250,6 +253,7 @@ export async function buildProfile(
   profile: PublicProfile;
   saved: Cosmetics;
   subscribed: boolean;
+  tier: PublicProfile["tier"];
   /** Every badge, before the reader's own choice of which to show. */
   allBadges: ReturnType<typeof deriveBadges>;
   clergyRow: ClergyRow | null;
@@ -309,6 +313,9 @@ export async function buildProfile(
   // community (team, moderator, clergy, verified), and nothing else. A
   // Plus reader may keep others off it; the standing ones always show.
   const { known, later } = parted(isPrivate ? badges.filter((b) => STANDING_BADGES.includes(b.id)) : shownBadges(badges, row.hidden_badges, paid !== null));
+  // A badge's day stands where the profile says that day too: Early Reader's is the day they joined, First share's the first post's.
+  const dated = (id: BadgeId) => !(id === "early_reader" && row.hide_joined === true) && !(id === "first_share" && row.hide_posts === true);
+  const looks = visibleCosmetics(saved, paid !== null);
   const reading =
     row.show_now_reading === true && row.now_reading_at && now.getTime() - new Date(row.now_reading_at).getTime() < NOW_READING_MS
       ? chapterRef(row.now_reading, (slug) => getBook(slug)?.name ?? null)
@@ -319,15 +326,15 @@ export async function buildProfile(
     name: who.name,
     avatar: who.avatar,
     verified,
-    tier: shown,
+    tier: known.some((b) => b.id === shown) ? shown : null,
     joinedAt: row.hide_joined === true || isPrivate ? null : row.joined_at,
     bio: isPrivate ? null : row.bio,
     status: isPrivate ? null : row.status_text,
     patronSaint: !isPrivate && saint ? { slug: saint.slug, name: saint.name } : null,
     favoriteVerse: verse && { ...verse, text: verseText },
-    cosmetics: visibleCosmetics(saved, paid !== null),
-    // Since when they are here stands on a badge only where the profile says it too.
-    badges: row.hide_joined === true ? known.map((b) => (b.id === "early_reader" ? { ...b, since: null } : b)) : known,
+    // A private profile is a name and a picture, and wears what those two wear everywhere in Community.
+    cosmetics: isPrivate ? { ...NO_LOOKS, decoration: looks.decoration, nameColor: looks.nameColor } : looks,
+    badges: known.map((b) => (dated(b.id) ? b : { ...b, since: null })),
     laterBadges: later,
     posts,
     parish: isPrivate ? null : (row.parish ?? null),
@@ -353,7 +360,7 @@ export async function buildProfile(
     // to everyone, runs against "on prayer, no figures". The streak lives on
     // Today and You; its badges stay, as prayer rope medals with no number.
   };
-  return { profile, saved, subscribed: paid !== null, allBadges: badges, clergyRow: clergyData };
+  return { profile, saved, subscribed: paid !== null, tier: shown, allBadges: badges, clergyRow: clergyData };
 }
 
 type ClergyRow = {
@@ -388,6 +395,7 @@ export async function buildMyProfile(admin: SupabaseClient, row: ProfileRow): Pr
   return {
     ...built.profile,
     private: row.profile_private === true,
+    tier: built.tier,
     saved: built.saved,
     subscribed: built.subscribed,
     handleChangedAt: row.handle_changed_at,

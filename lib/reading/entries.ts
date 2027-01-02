@@ -304,10 +304,11 @@ export const AUTHOR_META: Readonly<Record<string, MetaRow>> = {
   "andrew-of-crete": { traditions: ["greek"], era: "councils" },
   // Saints of Spain and Portugal (docs/plans/update-notes/saints/hispanic-saints.md).
   "vincent-of-zaragoza": { traditions: ["latin"], era: "early" },
-  "fructuosus-of-tarragona": { traditions: ["latin"], era: "early" },
-  "hermenegild": { traditions: ["latin"], era: "councils" },
   "leander-of-seville": { traditions: ["latin"], era: "councils" },
+  "melania-the-elder": { traditions: ["latin", "desert"], era: "councils" },
+  "fructuosus-of-tarragona": { traditions: ["latin"], era: "early" },
   "pacian-of-barcelona": { traditions: ["latin"], era: "councils" },
+  "hermenegild": { traditions: ["latin"], era: "councils" },
 };
 
 /**
@@ -1490,8 +1491,6 @@ export const ENTRIES: Readonly<Record<WorkKey, ReadingEntry>> = {
     ],
     review: R,
   },
-  "fructuosus-of-tarragona/acts-of-fructuosus": { by: null, about: "fructuosus-of-tarragona", form: "life", scope: "complete", themes: [], review: R },
-  "hermenegild/gregory-on-hermenegild": { by: "gregory-the-dialogist", about: "hermenegild", form: "life", scope: "selections", themes: [], review: R },
   "leander-of-seville/letters-of-gregory-to-leander": {
     by: "gregory-the-dialogist",
     about: "leander-of-seville",
@@ -1503,6 +1502,17 @@ export const ENTRIES: Readonly<Record<WorkKey, ReadingEntry>> = {
     ],
     review: R,
   },
+  "melania-the-elder/life-of-melania-the-elder": {
+    by: null,
+    about: "melania-the-elder",
+    form: "life",
+    scope: "selections",
+    themes: [
+      t("almsgiving", "For thirty-seven years she gives to churches, monasteries, strangers and prisoners at her own cost", { sections: [[2, 2]] }),
+    ],
+    review: R,
+  },
+  "fructuosus-of-tarragona/acts-of-fructuosus": { by: null, about: "fructuosus-of-tarragona", form: "life", scope: "complete", themes: [], review: R },
   "pacian-of-barcelona/discourse-on-baptism": { by: "pacian-of-barcelona", form: "homilies", scope: "complete", themes: [], review: R },
   "pacian-of-barcelona/exhortation-to-repentance": {
     by: "pacian-of-barcelona",
@@ -1522,6 +1532,7 @@ export const ENTRIES: Readonly<Record<WorkKey, ReadingEntry>> = {
     ],
     review: R,
   },
+  "hermenegild/gregory-on-hermenegild": { by: "gregory-the-dialogist", about: "hermenegild", form: "life", scope: "selections", themes: [], review: R },
 };
 
 /**

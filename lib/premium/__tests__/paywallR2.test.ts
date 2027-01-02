@@ -187,18 +187,18 @@ describe("the plans, held at the bottom", () => {
 
   // His word of 2026-11-30 on /pricing at 1680px: "the bottom takes up a lot of space and you cant
   // really see what's going on in the middle of the screen. ensure pc has a optimized design for this
-  // one specifically". Drawn for his yes: docs/plans/v2.0/pricing-desktop/.
-  it("stand beside the features on a computer, on the website alone, held under the bar and never over them", () => {
+  // one specifically". Drawn for his yes: docs/plans/v2.0/pricing-desktop/. On a tablet in the apps too since the update notes'
+  // N72: there the page was one column, and the phone's plans stood over the middle of it.
+  it("stand beside the features on a wide screen, on the website and in the apps, held under the bar and never over them", () => {
     const screen = bare("components/billing/PlusPaywall.tsx");
-    // Both the list and a feature being tried, with the plans (or a word) as the side, and on the website alone.
-    expect(screen).toContain('const wide = place === "web";');
-    expect(screen.match(/<Beside wide=\{wide\}(?: trying)?>/g)).toHaveLength(2);
-    expect(screen.match(/<Foot key="foot" wide=\{wide\}>/g)).toHaveLength(1);
+    // Both the list and a feature being tried, with the plans (or a word) as the side, wherever the page is drawn.
+    expect(screen.match(/<Beside(?: trying)?>/g)).toHaveLength(2);
+    expect(screen.match(/<Foot key="foot">/g)).toHaveLength(1);
+    expect(screen).not.toMatch(/\bwide\b/);
     expect(screen).toMatch(/\{wordFirst \? foot : null\}[\s\S]*\{wordFirst \? null : foot\}/);
-    // Two columns from lg up, and the phone's screen below it: every wrapper is `contents` there, and in the apps at every width.
-    expect(screen).toContain('className={cn("contents", wide && "lg:grid lg:grid-cols-[minmax(0,600px)_380px]');
+    // Two columns from lg up, and the phone's screen below it: every wrapper is `contents` there.
+    expect(screen).toContain('className="contents lg:grid lg:grid-cols-[minmax(0,600px)_380px]');
     expect(screen).toContain('className="contents lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-6 lg:block"');
-    expect(screen).toContain("if (!wide) return <>{children}</>;");
     // In the card, the dock and the word where nothing is sold take its frame, and nothing is held to the bottom.
     expect(screen).toContain('const SIDE_CARD = "lg:static lg:mx-0 lg:mt-0 lg:rounded-[22px] lg:border-0 lg:bg-card');
     expect(screen).toMatch(/export function PaywallFoot[\s\S]{0,200}const side = useSideCard\(\);[\s\S]{0,800}side && SIDE_CARD/);

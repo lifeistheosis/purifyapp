@@ -67,8 +67,8 @@ const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath
 /** Every document any context asked for, and any page's own .html: section 11 reads them. */
 const everyDocument = [];
 const everyPageFile = [];
-async function open({ width, height, phone, set = {}, locale, userAgent = NATIVE_UA }) {
-  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: phone ? 2 : 1, colorScheme: "dark", ...(locale ? { locale } : {}), ...(phone ? { isMobile: true, hasTouch: true, userAgent } : {}) });
+async function open({ width, height, phone, scale = phone ? 2 : 1, set = {}, locale, userAgent = NATIVE_UA }) {
+  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, colorScheme: "dark", ...(locale ? { locale } : {}), ...(phone ? { isMobile: true, hasTouch: true, userAgent } : {}) });
   await ctx.addInitScript((values) => { for (const [k, v] of Object.entries(values)) window.localStorage.setItem(k, v); }, { "purify:onboarded": "99", "purify:whatsNewSeen": "99", ...set });
   // What scrolls: the prayer's own screen while one stands, and otherwise the page.
   await ctx.addInitScript(() => { window.__room = () => document.querySelector("[data-prayer-screen][data-open] [data-prayer-screen-body]") ?? document.documentElement; });
@@ -749,7 +749,7 @@ await section(12, async () => {
   };
   const pill = () => page.evaluate(() => {
     const d = [...document.querySelectorAll("[role=dialog]")].find((x) => x.getAttribute("aria-label") === "Actions for this text");
-    return d ? { buttons: [...d.querySelectorAll("button")].map((b) => (b.innerText || "").trim()).filter(Boolean), held: document.querySelectorAll("[data-held]").length } : null;
+    return d ? { buttons: [...d.querySelectorAll("button")].map((b) => (b.innerText || "").trim()).filter(Boolean), held: document.querySelectorAll("[data-press-held]").length } : null;
   });
   const selected = () => page.evaluate(() => String(window.getSelection() ?? ""));
 
@@ -810,7 +810,7 @@ await section(12, async () => {
       const norm = (t) => t.replace(/\r/g, "").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
       must(norm(clip) === norm(prayer.words), `Copy puts the whole prayer on the clipboard (${clip.length} characters, the prayer is ${prayer.words.length}: "${clip.slice(0, 44).replace(/\n/g, " ")}")`);
       await page.waitForTimeout(1600);
-      const gone = await page.evaluate(() => ({ pill: [...document.querySelectorAll("[role=dialog]")].some((x) => x.getAttribute("aria-label") === "Actions for this text"), held: document.querySelectorAll("[data-held]").length }));
+      const gone = await page.evaluate(() => ({ pill: [...document.querySelectorAll("[role=dialog]")].some((x) => x.getAttribute("aria-label") === "Actions for this text"), held: document.querySelectorAll("[data-press-held]").length }));
       must(!gone.pill && gone.held === 0, `and the pill puts itself away (${gone.pill ? "still up" : "gone"}, ${gone.held} still marked)`);
     }
   }
@@ -4576,17 +4576,31 @@ await section(35, async () => {
   }, en["ambience.title"]);
   must(Boolean(button) && button.beforeListen && button.height >= 40 && button.popup === "dialog", `the sound button is on the chapter pill, just before Listen at its end (${button ? `${button.width}x${button.height}, before Listen ${button.beforeListen}` : "none"})`);
 
-  // It opens the ambience sheet: the three sounds as large tiles.
+  // It opens the ambience sheet, drawn anew in 2.1 (N36): the chosen sound's picture on its stage, and every sound small
+  // under it. A build for Ven's own phone has ten of them, any other the six he has heard (lib/ambience/ambience.ts).
   await page.locator(`[aria-label='Chapter switcher'] button[aria-label="${en["ambience.title"]}"]`).first().tap().catch(() => {});
   await page.waitForFunction((t) => [...document.querySelectorAll("[role=dialog]")].some((d) => d.getAttribute("aria-label") === t), en["ambience.title"], { timeout: 8000 }).catch(() => {});
   await page.waitForTimeout(700);
   const sheet = await page.evaluate((t) => {
     const d = [...document.querySelectorAll("[role=dialog]")].find((x) => x.getAttribute("aria-label") === t);
     if (!d) return null;
-    return [...d.querySelectorAll("button[aria-pressed]")].map((b) => ({ text: (b.textContent ?? "").trim(), h: Math.round(b.getBoundingClientRect().height) }));
+    const whole = (img) => Boolean(img?.complete && img.naturalWidth > 0);
+    const stage = d.querySelector("[data-ambience-stage]");
+    return {
+      stage: stage ? { h: Math.round(stage.getBoundingClientRect().height), whole: whole(stage.querySelector("img")) } : null,
+      play: d.querySelector("[data-ambience-play]")?.getAttribute("data-ambience-play") ?? null,
+      sounds: [...d.querySelectorAll("button[data-ambience-tile]")].map((b) => ({ id: b.dataset.ambienceTile, name: b.getAttribute("aria-label"), word: (b.textContent ?? "").trim(), whole: whole(b.querySelector("img")), h: Math.round(b.getBoundingClientRect().height) })),
+    };
   }, en["ambience.title"]);
-  const sounds = [en["ambience.rain"], en["ambience.birds"], en["ambience.bell"]];
-  must(Boolean(sheet) && sounds.every((n) => sheet.some((t) => t.text.startsWith(n) && t.h >= 100)), `the ambience sheet shows the three sounds as large tiles (${sheet ? sheet.map((t) => `${t.text} ${t.h}px`).join(", ") : "no sheet"})`);
+  const sounds = ["bell", "peal", "rain", "sea", "wind", "birds"];
+  must(
+    Boolean(sheet?.stage) && sheet.stage.whole && sheet.stage.h >= 140 && sheet.play !== null,
+    `the ambience sheet opens on its stage, a picture whole, with the one button that plays it (${sheet?.stage ? `${sheet.stage.h}px tall, ${sheet.stage.whole ? "whole" : "not drawn"}, ${sheet.play}` : "no stage"})`,
+  );
+  must(
+    Boolean(sheet) && [6, 10].includes(sheet.sounds.length) && sounds.every((id) => sheet.sounds.some((s) => s.id === id && s.name === en[`ambience.${id}`])) && sheet.sounds.every((s) => s.whole && s.word && s.h >= 44),
+    `and every sound under it, small, its picture whole and one word (${sheet ? sheet.sounds.map((s) => `${s.word} ${s.h}px${s.whole ? "" : " no picture"}`).join(", ") : "no sheet"})`,
+  );
   await page.screenshot({ path: path.join(SHOTS, "ambience-sheet-390.png") });
   await page.keyboard.press("Escape");
   await page.waitForTimeout(700);
@@ -9076,8 +9090,9 @@ await section(50, async () => {
       return found;
     });
   const { default: sharp } = await import("sharp");
-  for (const width of [320, 360, 375, 390, 434]) {
-    const { ctx, page, errors } = await opened({ "sb-walk-auth-token": session }, { width, height: 740 });
+  // Each as sharp as a phone of that width is. At 2.8 and this height the tab bar's line falls between two of its pixels.
+  for (const [width, scale] of [[320, 2], [360, 3], [375, 2], [390, 3], [434, 2.8125]]) {
+    const { ctx, page, errors } = await opened({ "sb-walk-auth-token": session }, { width, height: 748, scale });
     PEOPLE[LONG.handle] = LONG;
     await ctx.route(/\/api\/profile\/me/, (route) => route.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify({ ok: true, state: "ok", profile: MINE }) }));
     const past = {};
@@ -9089,9 +9104,29 @@ await section(50, async () => {
       await page.locator(`#pe-part-${part}`).tap({ timeout: 20000 });
       await page.waitForTimeout(500);
       past[`the editor, ${part}`] = await pastTheSide(page);
+      if (part !== "words" || width !== 390) continue;
+      // What is written passes under the card that is held. A saint's icon has a level of its own in its row, and passed over it.
+      const over = await page.evaluate(async () => {
+        const held = document.querySelector(".pe-stage").getBoundingClientRect(), found = new Set();
+        const pictures = [...document.querySelectorAll("#pe-panel img, #pe-panel [data-cover]")].filter((e) => e.getBoundingClientRect().width > 20);
+        for (let y = 0; y < document.documentElement.scrollHeight - innerHeight; y += 16) {
+          window.scrollTo({ top: y, behavior: "instant" });
+          await new Promise((go) => requestAnimationFrame(go));
+          for (const e of pictures) {
+            const b = e.getBoundingClientRect(), at = [b.left + b.width / 2, b.top + b.height / 2];
+            if (at[1] < held.top + 4 || at[1] > held.bottom - 4) continue;
+            e.style.pointerEvents = "auto";
+            if (!document.elementFromPoint(...at)?.closest(".pe-stage")) found.add(e.alt || e.tagName);
+            e.style.pointerEvents = "";
+          }
+        }
+        window.scrollTo({ top: 0, behavior: "instant" });
+        return { pictures: pictures.length, found: [...found] };
+      });
+      must(over.pictures > 0 && over.found.length === 0, `what is written passes under the card that is held, its pictures too (${over.pictures} looked at${over.found.length ? `, over it: ${over.found.join(", ")}` : ""})`);
     }
-    // Something is changed, so the bar with Save stands over the tab bar: nothing of the choices that pass behind it shows in
-    // the 8px between the two. Their names stood there cut in half.
+    // Something is changed, so the bar with Save stands over the tab bar: nothing of the choices that pass behind it shows
+    // between the two, the tab bar's line with it. Their names stood there cut in half, and then their tops along the line.
     await page.locator("#pe-part-look").tap();
     await page.locator(".pe-tile").nth(1).evaluate((e) => e.click());
     await page.waitForSelector("[data-foot-bar] [role=status]", { timeout: 5000 });
@@ -9100,11 +9135,49 @@ await section(50, async () => {
     for (const down of [0, 30, 60, 90, 120]) {
       await page.evaluate((to) => window.scrollTo({ top: to, behavior: "instant" }), down);
       await page.waitForTimeout(120);
-      const bar = await page.evaluate(() => { const r = document.querySelector("[data-foot-bar] > div").getBoundingClientRect(); return { x: r.left, y: r.bottom + 1, width: r.width, height: 6 }; });
-      const { channels } = await sharp(await page.screenshot({ clip: bar })).removeAlpha().stats();
-      under.push(Math.max(...channels.map((c) => c.max - c.min)));
+      const bar = await page.evaluate(() => { const r = document.querySelector("[data-foot-bar] > div > div").getBoundingClientRect(); return { x: r.left, y: r.bottom + 1, width: r.width, height: 9 }; });
+      const { data: px, info } = await sharp(await page.screenshot({ clip: bar })).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+      // Row by row: each is one color from side to side, and the line is a row of its own.
+      let most = 0;
+      for (let y = 0; y < info.height; y++) {
+        const row = px.subarray(y * info.width * info.channels, (y + 1) * info.width * info.channels);
+        for (let c = 0; c < info.channels; c++) {
+          let low = 255, high = 0;
+          for (let i = c; i < row.length; i += info.channels) { if (row[i] < low) low = row[i]; if (row[i] > high) high = row[i]; }
+          most = Math.max(most, high - low);
+        }
+      }
+      under.push(most);
     }
     must(Math.max(...under) <= 24, `${width}px: nothing of the page shows between the Save bar and the tab bar (${under.join(", ")})`);
+    // Left with that unsaved, it waits: with the app closed meanwhile, and by Back within it. Put back, it waits no more. The
+    // page went away with it, without a word (the check of Android 128, find 6).
+    if (width === 390) {
+      const stands = async () => {
+        await page.waitForSelector(".pe-tile[aria-checked=true]", { timeout: 20000 });
+        await page.waitForTimeout(700);
+        return page.evaluate(() => `${document.querySelector(".pe-tile[aria-checked=true] [data-piece-name]").textContent}, ${document.querySelector("[data-foot-bar] [role=status]") ? "to be saved" : "as it is"}`);
+      };
+      const edit = () => page.locator('main a[href^="/account/profile/edit"]').first().tap({ timeout: 20000 });
+      const said = [await stands()];
+      await page.reload();
+      said.push(await stands());
+      await go(page, "/account/profile/");
+      await edit();
+      said.push(await stands());
+      await page.goBack();
+      await edit();
+      said.push(await stands());
+      if (said.at(-1).endsWith("to be saved")) await page.locator("[data-foot-bar] button").first().tap();
+      const put = [await stands()];
+      await page.goBack();
+      await edit();
+      put.push(await stands());
+      must(
+        said[0].endsWith("to be saved") && said.every((x) => x === said[0]) && put.every((x) => x === put[0] && x.endsWith("as it is") && x.split(",")[0] !== said[0].split(",")[0]),
+        `left unsaved, a choice waits on the card with its bar: ${said.join(" | ")}; put back, it does not: ${put.join(" | ")}`,
+      );
+    }
     await show(page, LONG.handle);
     past["the sheet"] = await pastTheSide(page);
     const all = Object.entries(past).filter(([, v]) => v.length).map(([k, v]) => `${k}: ${v.slice(0, 3).join(", ")}`);
@@ -11788,14 +11861,15 @@ await section(75, async () => {
   const there = seven.filter((p) => fs.existsSync(path.join(OUT, p)));
   must(seven.length === 7 && there.length === 7, `the export carries the seven councils' pictures (${there.length} of ${seven.length} in out/)`);
 
+  // In a test build each is a card under its question (section 98), held to the same.
   // Each of the seven bands brought into view in turn, so the four below the
   // first screen are asked for, then read: its picture's layer, the picture
   // drawn and from where, and what lies where the picture would be.
   const bands = async (page) => {
-    await page.waitForSelector("#councils-title ~ ul > li > a", { timeout: 20000 });
-    const count = await page.locator("#councils-title ~ ul > li > a").count();
+    await page.waitForSelector("#councils-title ~ :is(ul, ol) > li > a", { timeout: 20000 });
+    const count = await page.locator("#councils-title ~ :is(ul, ol) > li > a").count();
     for (let i = 0; i < count; i++) {
-      await page.evaluate((k) => document.querySelectorAll("#councils-title ~ ul > li > a")[k].scrollIntoView({ block: "center", behavior: "instant" }), i);
+      await page.evaluate((k) => document.querySelectorAll("#councils-title ~ :is(ul, ol) > li > a")[k].scrollIntoView({ block: "center", behavior: "instant" }), i);
       await page.waitForTimeout(350);
     }
     await page.waitForTimeout(1200);
@@ -11803,7 +11877,7 @@ await section(75, async () => {
     for (let i = 0; i < count; i++) {
       out.push(
         await page.evaluate((k) => {
-          const a = document.querySelectorAll("#councils-title ~ ul > li > a")[k];
+          const a = document.querySelectorAll("#councils-title ~ :is(ul, ol) > li > a")[k];
           a.scrollIntoView({ block: "center", behavior: "instant" });
           const layer = a.querySelector("[data-band-picture]");
           const img = layer?.querySelector("img") ?? null;
@@ -11823,8 +11897,8 @@ await section(75, async () => {
             layer: !!layer,
             drawn: !!img && img.complete && img.naturalWidth > 0,
             src: img?.currentSrc ?? "",
-            named: (a.querySelector("h2")?.textContent ?? "").trim().length > 0 && (a.querySelector(".line-clamp-2")?.textContent ?? "").trim().length > 0,
-            bare: !!at && a.contains(at) && !at.closest("[data-band-picture]") && seen(at) === ground,
+            named: (a.querySelector("h2, .council-card-asks")?.textContent ?? "").trim().length > 0 && (a.querySelector(".line-clamp-2, small")?.textContent ?? "").trim().length > 0,
+            bare: !!at && a.contains(at) && !at.closest("[data-band-picture]") && (seen(at) === ground || (a.matches(".council-card") && seen(at) === getComputedStyle(a).backgroundColor)),
             under: at ? `${at.tagName.toLowerCase()}${at.closest("[data-band-picture]") ? " in the picture's layer" : ""} ${seen(at)}` : "nothing",
           };
         }, i),
@@ -13898,6 +13972,282 @@ await section(97, async () => {
     await page.waitForFunction((word) => document.querySelector("[data-walk-begin]")?.textContent?.startsWith(word), en["common.continue"], { timeout: 15000 }).catch(() => {});
     const on = await page.evaluate(() => ({ says: document.querySelector("[data-walk-begin]")?.textContent ?? "", to: document.querySelector("[data-walk-begin]")?.getAttribute("href") ?? "" }));
     must(on.says.startsWith(en["common.continue"]) && on.to.replace(/\/$/, "").endsWith(PARTS[2]), `who stopped in part 3 goes on there ("${on.says}", ${on.to})`);
+    await ctx.close();
+  }
+});
+
+// 98. The councils in plain words (2.1, N39), in a test build alone until his priest has read them. The list says what a council
+// is and asks the question each of the seven answered; a council's page begins with the short answer; a hard word opens its note
+// under the paragraph, one at a time, and the text above it never moves; and the row "In plain words" puts all of it away, for
+// every council at once. It is on for everyone, and off for who has said that they are Orthodox.
+// lib/clarity/__tests__/notes.test.ts holds the source.
+await section(98, async () => {
+  console.log("\n98. The councils in plain words");
+  const ONE = "/councils/first-nicaea/";
+  const read = (page) =>
+    page.evaluate(() => ({
+      row: document.querySelector("[data-plain-words]")?.dataset.plainWords ?? "",
+      answer: document.querySelector("[data-council-plain]")?.textContent?.trim().length ?? 0,
+      words: document.querySelectorAll("[data-hard-word]").length,
+      notes: document.querySelectorAll(".hard-note").length,
+      wide: document.documentElement.scrollWidth - innerWidth,
+      waits: /review/i.test(document.querySelector("main")?.textContent ?? ""),
+    }));
+  const turned = (page, to) => page.waitForFunction((t) => document.querySelector("[data-plain-words]")?.dataset.plainWords === t, to, { timeout: 15000 }).catch(() => {});
+
+  for (const [width, height, phone, lang, letters] of [
+    [390, 844, true],
+    [360, 740, true],
+    [844, 390, true],
+    [834, 1194, true],
+    [390, 844, true, "ar"],
+    [390, 844, true, null, "1.5"],
+  ]) {
+    const set = { ...(lang ? { "purify:locale": lang } : {}), ...(letters ? { "purify:textscale": letters } : {}) };
+    const { ctx, page, errors } = await open({ width, height, phone, set });
+    const at = `${width}x${height}${lang ? `, ${lang}` : ""}${letters ? `, letters at ${letters}` : ""}`;
+    await go(page, "/councils/");
+    if (!(await page.locator("[data-council-card]").count())) {
+      console.log("  --  not a test build: the councils' list is the old one (section 75)");
+      await ctx.close();
+      return;
+    }
+    const list = await page.evaluate(() => ({
+      asks: [...document.querySelectorAll("[data-council-card] .council-card-asks")].map((e) => e.textContent.trim()),
+      over: [...document.querySelectorAll("[data-council-card]")].filter((a) => {
+        const words = a.querySelector(".council-card-words").getBoundingClientRect();
+        const picture = a.querySelector(".council-card-picture").getBoundingClientRect();
+        return words.left < picture.right - 1 && words.right > picture.left + 1 && words.top < picture.bottom - 1 && words.bottom > picture.top + 1;
+      }).length,
+      rows: [...document.querySelectorAll("[data-council-row]")].filter((a) => a.querySelector(".ui-words small")?.textContent.trim()).length,
+      wide: document.documentElement.scrollWidth - innerWidth,
+    }));
+    must(list.asks.length === 7 && new Set(list.asks).size === 7 && list.over === 0 && list.rows === 12 && list.wide <= 0, `${at}: the seven are seven questions, no word on an icon, and the twelve local ones say what each was about (${list.asks.length}, ${list.over} over, ${list.rows}, ${list.wide}px over)`);
+    await page.screenshot({ path: path.join(SHOTS, `councils-plain-${width}${lang ?? ""}${letters ?? ""}.png`) });
+
+    await tap(page.locator('[data-council-card="first-nicaea"]'));
+    await page.waitForFunction((to) => location.pathname === to && document.querySelector("[data-council-plain]"), ONE, { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(900);
+    const first = await read(page);
+    must(first.row === "on" && first.answer > 200 && first.words > 15 && first.notes === 0 && first.wide <= 0 && !first.waits, `${at}: a council begins with its short answer, and its hard words are marked, none of them open (${first.answer} letters, ${first.words} words, ${first.wide}px over)`);
+
+    // A word opens its note under its own paragraph, and the word stays where it was under the finger.
+    const word = page.locator("[data-hard-word]").nth(2);
+    await word.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    await page.waitForTimeout(400);
+    const from = await word.evaluate((e) => e.getBoundingClientRect().top);
+    await word.click({ position: { x: 8, y: 8 } });
+    await page.waitForSelector(".hard-note", { timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(900);
+    const open1 = await word.evaluate((e) => {
+      const note = document.querySelector(".hard-note");
+      const mine = document.getElementById(e.getAttribute("aria-controls"));
+      const box = note?.getBoundingClientRect();
+      return { top: e.getBoundingClientRect().top, open: e.getAttribute("aria-expanded"), n: document.querySelectorAll(".hard-note").length, mine: Boolean(mine && note && mine.contains(note)), seen: Boolean(box && box.bottom <= innerHeight && box.top > 0), wide: document.documentElement.scrollWidth - innerWidth };
+    });
+    must(open1.open === "true" && open1.n === 1 && open1.mine && Math.abs(open1.top - from) <= (open1.seen ? 400 : 1) && open1.seen && open1.wide <= 0, `${at}: a hard word opens its note under its own paragraph, whole on the screen (${open1.n} open, the word moved ${Math.round(open1.top - from)}px)`);
+    await page.screenshot({ path: path.join(SHOTS, `councils-note-${width}${lang ?? ""}${letters ?? ""}.png`) });
+    await word.click({ position: { x: 8, y: 8 } });
+    await page.waitForFunction(() => !document.querySelector(".hard-note"), null, { timeout: 5000 }).catch(() => {});
+    must((await read(page)).notes === 0, `${at}: a second tap puts it away`);
+
+    // The switch puts all of it away, and the next council knows.
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.waitForTimeout(300);
+    await tap(page.locator("[data-plain-words] [role=switch]"));
+    await turned(page, "off");
+    await page.waitForTimeout(700);
+    const off = await read(page);
+    must(off.row === "off" && off.answer === 0 && off.words === 0 && off.wide <= 0, `${at}: the switch leaves the account alone, with no mark in it (${off.row}, ${off.answer} letters, ${off.words} words)`);
+    await go(page, "/councils/gangra/");
+    await turned(page, "off");
+    const next = await read(page);
+    must(next.row === "off" && next.words === 0, `${at}: and the next council knows (${next.row}, ${next.words} words)`);
+    must(errors.length === 0, `${at}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+
+  // Whoever has said that they are Orthodox has the account alone, and can ask for the plain words with one tap.
+  {
+    const { ctx, page } = await open({ width: 390, height: 844, phone: true, set: { "purify:level": "practicing" } });
+    await go(page, ONE);
+    await turned(page, "off");
+    await page.waitForTimeout(500);
+    const was = await read(page);
+    await tap(page.locator("[data-plain-words] [role=switch]"));
+    await turned(page, "on");
+    await page.waitForTimeout(700);
+    const now = await read(page);
+    must(was.row === "off" && was.answer === 0 && was.words === 0 && now.row === "on" && now.answer > 200 && now.words > 15, `a reader who is Orthodox has the account alone, and one tap explains it (${was.words}, then ${now.words} words)`);
+    await ctx.close();
+  }
+
+  // Every council's page has its words, and a note's own door opens the page it names.
+  {
+    const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
+    await go(page, "/councils/");
+    const all = await page.evaluate(() => [...document.querySelectorAll("[data-council-card], [data-council-row]")].map((a) => a.getAttribute("href")));
+    const bare = [];
+    for (const href of all) {
+      await go(page, href);
+      await turned(page, "on");
+      await page.waitForTimeout(150);
+      const r = await read(page);
+      if (r.words < 3 || r.wide > 0 || r.waits) bare.push(`${href}: ${r.words} words, ${r.wide}px over${r.waits ? ", speaks of a review" : ""}`);
+    }
+    must(all.length === 19 && bare.length === 0, `all nineteen councils have their hard words marked, and none says that a text awaits review (${bare.slice(0, 3).join("; ") || all.length})`);
+    await go(page, ONE);
+    await turned(page, "on");
+    const word = page.locator('[data-hard-word="arianism"]');
+    await word.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    await page.waitForTimeout(300);
+    await word.click();
+    const door = page.locator(".hard-note a");
+    await door.waitFor({ timeout: 5000 }).catch(() => {});
+    const to = (await door.getAttribute("href").catch(() => null)) ?? "";
+    await page.waitForTimeout(700);
+    await tap(door);
+    await page.waitForFunction((t) => t && location.pathname.startsWith(t), to, { timeout: 15000 }).catch(() => {});
+    must(to.length > 1 && new URL(page.url()).pathname.startsWith(to), `a note's door opens the page that says more (${to})`);
+    must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+});
+
+// Section 99: the page of Purify Plus (the update notes' N72), and what lies under its prices. On January 2, 2027, from 1024
+// wide, the price, the renewal line, Restore, Terms and Privacy stood see-through over the pictures of the parts. So every word
+// of the plans' foot is asked what its ground is, at the top of the page and with the parts passing: the foot's own while it is
+// held over them, or, where it stands in a column of its own, that column's. What the stores ask to see is in sight each time,
+// and from 1024 wide nothing stands over a part at all. Then the sheet a lock opens, over Today: the same, and under its last
+// line there is one plain ground down to its edge, inside its round corners. On a tablet the parts were seen there as a
+// hairline, and its foot stood out of the corners. The phone's store is stood in for (scripts/lib/phone-store.mjs),
+// and so is the reader (scripts/lib/phone-reader.mjs).
+await section(99, async () => {
+  console.log("\n98. The page of Purify Plus, and what lies under its prices");
+  const { phoneStore } = await import("./lib/phone-store.mjs");
+  const { default: sharp } = await import("sharp");
+  const { phoneReader } = await import("./lib/phone-reader.mjs");
+  const who = phoneReader(OUT);
+  // The stand-in is the store's plugin alone: the phone's others are not there to answer.
+  const faults = (errors) => errors.filter((e) => !/plugin is not implemented/.test(e));
+  const feet = (page) =>
+    page.evaluate(() => {
+      const dock = document.querySelector("[role=dialog] [data-plans-dock]") ?? document.querySelector("[data-plans-dock]");
+      if (!dock) return null;
+      const held = getComputedStyle(dock).position === "sticky";
+      const ground = (el) => {
+        const { backgroundColor: c, backgroundImage } = getComputedStyle(el);
+        const alpha = /(?:rgba\([^)]*,|\/)\s*([\d.]+)\)$/.exec(c);
+        return backgroundImage !== "none" || (c !== "transparent" && (!alpha || Number(alpha[1]) === 1));
+      };
+      const gone = (el) => {
+        for (let e = el; e && e !== dock; e = e.parentElement) if (Number(getComputedStyle(e).opacity) < 0.1) return true;
+        return false;
+      };
+      const through = [];
+      let words = 0;
+      const walker = document.createTreeWalker(dock, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const said = (n.textContent ?? "").trim();
+        if (!said || gone(n.parentElement)) continue;
+        const range = document.createRange();
+        range.selectNodeContents(n);
+        for (const r of range.getClientRects()) {
+          if (r.width < 2 || r.height < 2) continue;
+          for (const x of [r.left + 1, r.left + r.width / 2, r.right - 1]) {
+            const stack = document.elementsFromPoint(x, r.top + r.height / 2);
+            if (!stack.length || !dock.contains(stack[0])) continue;
+            words += 1;
+            const under = stack.find(ground);
+            if (!under || !(dock.contains(under) || (!held && under.contains(dock)))) through.push(`${said.slice(0, 24)} over ${under?.closest("[data-plus-feature]") ? "a part of Plus" : (under?.tagName.toLowerCase() ?? "nothing")}`);
+          }
+        }
+      }
+      const inSight = (el) => {
+        if (!el) return false;
+        const r = el.getBoundingClientRect();
+        const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return !!at && (el.contains(at) || at.contains(el));
+      };
+      const pay = dock.querySelector("[data-dock-pay]");
+      const asked = { price: pay?.querySelector("p"), restore: [...(pay?.querySelectorAll("button") ?? [])].at(-1), terms: pay?.querySelector('a[href*="terms"]'), privacy: pay?.querySelector('a[href*="privacy"]') };
+      const scope = dock.closest("[role=dialog]") ?? document;
+      const parts = [...scope.querySelectorAll("[data-plus-feature]")].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0);
+      const d = dock.getBoundingClientRect();
+      return {
+        held, words, through: [...new Set(through)],
+        unseen: Object.entries(asked).filter(([, el]) => !inSight(el)).map(([k]) => k),
+        price: /\$\d/.test(asked.price?.textContent ?? ""),
+        over: parts.filter((r) => r.left < d.right - 1 && r.right > d.left + 1).length,
+        first: parts[0] ? { w: Math.round(parts[0].width), whole: parts[0].bottom <= innerHeight } : null,
+      };
+    });
+  const reader = async (width, height) => {
+    const opened = await open({ width, height, phone: true, set: who.set });
+    await phoneStore()(opened.ctx);
+    await who.answer(opened.ctx);
+    const cdp = await opened.ctx.newCDPSession(opened.page);
+    await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 24, topMax: 24, bottom: 20, bottomMax: 20, left: 0, leftMax: 0, right: 0, rightMax: 0 } });
+    const { page } = opened;
+    const at = `${width}x${height}`;
+    const wide = width >= 1024;
+    const plans = () => page.waitForFunction(() => document.querySelectorAll("[data-plan-choice] [data-plan]").length === 2, null, { timeout: 9000 }).catch(() => {});
+    const look = async (where) => {
+      const f = await feet(page);
+      must(
+        !!f && f.words > 9 && f.through.length === 0 && f.unseen.length === 0 && f.price,
+        `${at}, ${where}: nothing is seen through the prices, and the price, Restore, Terms and Privacy are in sight (${f ? `${f.held ? "held over the parts" : "in its own column"}; ${f.words} places asked${f.through.length ? `; through: ${f.through.slice(0, 3).join(", ")}` : ""}${f.unseen.length ? `; not in sight: ${f.unseen.join(", ")}` : ""}` : "no plans"})`,
+      );
+      if (wide && f) must(!f.held && f.over === 0, `${at}, ${where}: the plans stand beside the parts, not over them (${f.over} parts under them)`);
+      return f;
+    };
+    return { ...opened, at, wide, plans, look };
+  };
+  for (const [width, height] of [[360, 640], [390, 844], [834, 1194], [1024, 1100], [1180, 820], [1280, 800]]) {
+    const { ctx, page, errors, at, wide, plans, look } = await reader(width, height);
+    await go(page, "/pricing/");
+    await plans();
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: path.join(SHOTS, `plus-page-${at}.png`) });
+    const first = await look("as it opens");
+    if (wide && first) must(first.first?.whole && first.first.w <= 600, `${at}: the first part is whole in sight, ${first.first?.w}px wide`);
+    await page.evaluate(() => window.scrollTo(0, 420));
+    await page.waitForTimeout(700);
+    await look("with the parts passing");
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await tap(page.getByRole("button", { name: /^(Purify )?Pro$/ }).first());
+    await plans();
+    await page.waitForTimeout(500);
+    await look("Pro");
+    must(faults(errors).length === 0, `no page errors${faults(errors).length ? ": " + faults(errors).slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+  for (const [width, height] of [[390, 844], [834, 1194], [1024, 1100], [1180, 820]]) {
+    const { ctx, page, errors, at, plans, look } = await reader(width, height);
+    await go(page, "/");
+    await tap(page.getByRole("button", { name: /^(Purify )?Plus$/ }).first());
+    await plans();
+    await page.waitForTimeout(1600);
+    await page.screenshot({ path: path.join(SHOTS, `plus-sheet-${at}.png`) });
+    await look("the sheet over Today");
+    const foot = await page.evaluate(() => {
+      const dock = document.querySelector("[role=dialog] [data-plans-dock]");
+      const panel = dock?.closest(".ui-sheet");
+      if (!panel) return null;
+      const [p, d] = [panel.getBoundingClientRect(), dock.getBoundingClientRect()];
+      const last = Math.max(...[...dock.querySelectorAll("[data-dock-pay] :is(a, button)")].map((e) => e.getBoundingClientRect().bottom));
+      const c = getComputedStyle(panel);
+      return { x: Math.max(d.left, p.left + 30), right: Math.min(d.right, p.right - 30), y: last, bottom: Math.min(p.bottom, innerHeight), card: p.bottom < innerHeight - 2, radius: Number.parseFloat(c.borderBottomLeftRadius), cut: c.overflowX !== "visible" };
+    });
+    if (foot) {
+      const clip = { x: Math.ceil(foot.x), y: Math.ceil(foot.y), width: Math.floor(foot.right) - Math.ceil(foot.x), height: Math.floor(foot.bottom - 2) - Math.ceil(foot.y) };
+      const { data, info } = await sharp(await page.screenshot({ clip })).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+      let most = 0;
+      for (let i = 0; i < data.length; i += 1) most = Math.max(most, Math.abs(data[i] - data[i % info.channels]));
+      must(most <= 3, `${at}: under the sheet's last line there is one plain ground down to its edge (${clip.height} points, ${most} of 255 between any two places)`);
+    }
+    must(!!foot && (!foot.card || (foot.radius > 0 && foot.cut)), `${at}: ${foot?.card ? "the sheet is a card, and its foot keeps inside its round corners" : "the sheet stands on the screen's foot"}`);
+    must(faults(errors).length === 0, `no page errors${faults(errors).length ? ": " + faults(errors).slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
 });

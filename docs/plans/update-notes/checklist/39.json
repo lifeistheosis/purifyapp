@@ -1,0 +1,7 @@
+{
+  "shots": [
+    { "say": "The councils: each of the seven is one plain question under its icon, where it was a line of doctrine cut off in the middle", "open": "/councils/" },
+    { "say": "A council opened: the question, the answer and why it matters come first. One switch, \"In plain words\", puts them away", "open": "/councils/first-nicaea/" },
+    { "say": "A word with dots under it opens a short note where it stands", "open": "/councils/first-nicaea/", "do": [["see", "[data-hard-word=\"homoousios\"]"], ["wait", 500], ["tap", "css:[data-hard-word=\"homoousios\"]"], ["wait", 1000]], "old": null }
+  ]
+}

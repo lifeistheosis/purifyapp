@@ -1,0 +1,5 @@
+{
+  "shots": [
+    { "say": "A sound tapped: its small painting grows up into the large one, and nothing else on the page moves. In 123 the tiles were thrown down under your finger", "open": "/bible/john/1/", "do": [["tap", "^ambience$"], ["touch", "^rain"]], "film": [40, 140, 260, 700], "slow": 10 }
+  ]
+}

@@ -142,6 +142,8 @@ const DECIDES_A_DAY_PART: string[] = [
   "lib/prayers/dayTimeline.ts",
   // Your rule (1.7): Pray my rule opens the part the hour calls for.
   "components/prayers/mine/MyRuleBuilder.tsx",
+  // Ambience (2.1): the sound a reader who has had none yet finds on the stage.
+  "lib/ambience/stage.ts",
 ];
 
 /**
@@ -150,6 +152,8 @@ const DECIDES_A_DAY_PART: string[] = [
  */
 const ANOTHER_QUESTION: Record<string, string> = {
   "lib/prayers/useHour.ts": "Hands the reader's hour on to the screens that decide by it, each on the list above. Decides nothing.",
+  "components/player/AmbienceSheet.tsx": "Hands the reader's hour to lib/ambience/stage.ts, on the list above. Decides nothing.",
+  "lib/ambience/warmPhotos.ts": "The same, for the picture to have ready. Decides nothing.",
   "lib/rhythm/useDailyRhythm.ts":
     "Which rule a mark is filed under, split at noon on purpose. See the header of ruleForHour.ts.",
   "lib/streak/useStreak.ts":

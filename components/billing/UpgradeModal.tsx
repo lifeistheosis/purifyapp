@@ -31,7 +31,7 @@ import { cn } from "@/lib/cn";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { emitEntitlementsChanged } from "@/lib/entitlements/refresh";
-import { isNativeClient, useIsNative } from "@/lib/platform/native";
+import { useIsNative } from "@/lib/platform/native";
 import { HOLD_MS } from "@/lib/ui/inPageMove";
 import { useLargeLetters } from "@/lib/ui/largeLetters";
 import { firstPlan, type Plan, type PlusOffers } from "@/lib/billing/offers";
@@ -507,11 +507,13 @@ function UpgradeSheet({
       // columns: why and the plans held on the left, the features and the reviews on the right,
       // scrolling on their own. Centred in the screen. A phone keeps the sheet as it was.
       panelClassName={cn(
-        // What is held at the sheet's foot stands on the same ground down to the glass, under the home bar too.
+        // What is held at the sheet's foot stands on the same ground down to the glass, under the home bar too. It reaches a
+        // point up behind the foot: where the sheet's height is no whole number of the screen's dots, the parts were seen between
+        // the two as a hairline. From lg the plans stand in a column of their own, and nothing is held at the foot.
         !large &&
-          "before:pointer-events-none before:absolute before:inset-x-0 before:bottom-0 before:h-[env(safe-area-inset-bottom,0px)] before:bg-card [--sheet-ground:var(--card)] [@media(max-height:600px)]:before:hidden",
-        // On the website's tablet width it is a card with round corners, and what is held at its foot keeps inside them.
-        !isNativeClient() && "md:overflow-hidden",
+          "before:pointer-events-none before:absolute before:inset-x-0 before:bottom-0 before:h-[calc(env(safe-area-inset-bottom,0px)+1px)] before:bg-card [--sheet-ground:var(--card)] [@media(max-height:600px)]:before:hidden lg:before:hidden",
+        // From a tablet's width it is a card with round corners, and what is held at its foot keeps inside them.
+        "md:overflow-hidden",
         !done && "lg:max-w-[1000px] lg:h-[min(700px,calc(100%-3rem))] lg:max-h-none lg:bottom-[max(1.5rem,calc(50%-350px))]",
         tryer.row && "max-h-[calc(100dvh-env(safe-area-inset-top,0px)-0.75rem)]",
       )}
@@ -587,6 +589,7 @@ function UpgradeSheet({
               "sticky bottom-0 z-10 -mx-5 mt-5 [@media(max-height:600px)]:static lg:static lg:col-start-1 lg:row-start-2 lg:mx-0 lg:mt-3",
               large && "static",
             )}
+            aside
             keepClassName={KEEP_IN_DOCK}
             offers={canBuyHere ? offers : null}
             plan={plan}

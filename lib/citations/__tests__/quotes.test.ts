@@ -302,7 +302,9 @@ describe("a quotation inside a council's account", () => {
     }
     expect(missing).toEqual([]);
     const page = fs.readFileSync(path.join(ROOT, "app/(app)/councils/[slug]/page.tsx"), "utf8");
-    expect(page).toContain("marked(para, sources, ACCOUNT_SOURCE)");
+    // Every paragraph of the account goes through the one reader of its words, which sets the source numbers first.
+    expect(page).toContain("marked(text, sources, ACCOUNT_SOURCE)");
+    expect(page).toContain("const life = c.life.map(words);");
     expect(page).toContain('<SourceList id="account-sources"');
   });
 });
