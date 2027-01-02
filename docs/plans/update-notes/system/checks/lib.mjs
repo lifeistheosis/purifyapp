@@ -39,7 +39,7 @@ const PROFILE = {
   badges: [at("early_reader"), at("first_share"), at("streak_7")], posts: [], parish: null, private: false, postsHidden: false, nameDay: null, nowReading: null, clergy: null, links: [],
   saved: PLAIN, subscribed: true, handleChangedAt: null,
   settings: { parish: null, private: false, hidePosts: false, hideJoined: false, showNowReading: false, calendar: "new", pushCommunity: false, showStreak: false },
-  nextNameDay: "2027-11-25", allBadges: [at("early_reader"), at("first_share"), at("streak_7")], hiddenBadges: [], socialLinks: [],
+  nextNameDay: { today: false, date: "2027-11-25" }, allBadges: [at("early_reader"), at("first_share"), at("streak_7")], hiddenBadges: [], socialLinks: [],
   clergyRequest: { status: "none", rank: null, jurisdiction: null, parish: null, note: null },
 };
 
