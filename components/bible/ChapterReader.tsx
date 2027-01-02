@@ -36,6 +36,7 @@ import { CandleVeil } from "@/components/reader/CandleVeil";
 import { useCandlelightWorn } from "@/components/theme/useWornPalette";
 import { cn } from "@/lib/cn";
 import { reportNowReading } from "@/lib/profile/client";
+import { useOpenKept } from "@/lib/ui/openKept";
 import { useUndo } from "@/lib/ui/useUndo";
 import { UndoBar } from "@/components/ui/UndoBar";
 
@@ -178,16 +179,22 @@ export function ChapterReader({
   // Cross-references are Plus: shown to everyone, opened for Plus, and the
   // upgrade sheet named for them for everyone else
   // (lib/entitlements/usePlusFeatures.ts). Read when one is opened.
+  // Left by one of their links, they stand open at it again on Back (N66): a
+  // reader goes through them one by one, and until 2.1 the second began at the
+  // verse again.
   const [refsVerse, setRefsVerse] = useState<number | null>(null);
+  const keptRefs = useOpenKept<{ verse: number; from: string } | null>("linked verses", null);
+  const [refsFrom, setRefsFrom] = useState<string | undefined>(undefined);
   const [readRefs, setReadRefs] = useState<Read<Record<number, CrossRefItem[]>>>(null);
   const refs = readRefs?.key === key ? readRefs.data : null;
   const upgrade = useUpgradeModal();
   // The Greek word study, Plus the same way (components/bible/useWordStudy.tsx).
   const { openStudy, sheet: studySheet } = useWordStudy(testament === "OT" ? "ot" : "nt");
-  const openRefs = (n: number) => {
+  const openRefs = (n: number, from?: string) => {
     void plusFeaturesNow().then(async (ok) => {
       if (ok === false) {
-        upgrade.open("crossrefs");
+        // Nobody asked for them on the way back: they only stand where they stood.
+        if (!from) upgrade.open("crossrefs");
         return;
       }
       if (!refs) {
@@ -197,9 +204,18 @@ export function ChapterReader({
         if (!data) return;
         setReadRefs({ key: `${book}/${chapter}`, data });
       }
+      setRefsFrom(from);
       setRefsVerse(n);
     });
   };
+  const cameBackTo = useRef(keptRefs.begin);
+  useEffect(() => {
+    const open = cameBackTo.current;
+    cameBackTo.current = null;
+    if (open) openRefs(open.verse, open.from);
+    // Once, as the chapter opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <>
       <article
@@ -264,7 +280,15 @@ export function ChapterReader({
         chapter={chapter}
         verse={refsVerse}
         items={refsVerse !== null ? (refs?.[refsVerse] ?? []) : []}
-        onClose={() => setRefsVerse(null)}
+        from={refsFrom}
+        onClose={() => {
+          keptRefs.keep(null);
+          setRefsVerse(null);
+        }}
+        onLeave={(from) => {
+          if (refsVerse !== null) keptRefs.keep({ verse: refsVerse, from });
+          setRefsVerse(null);
+        }}
       />
       {has.size > 0 && (
         <CommentarySheetHost opener={sheet} book={book} bookName={bookName} chapter={chapter} commentary={commentary} />

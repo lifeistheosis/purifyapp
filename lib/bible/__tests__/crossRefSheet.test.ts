@@ -82,8 +82,23 @@ describe("the cross-references' sheet", () => {
     // The sheet draws on a portal once it has mounted, so a server render shows
     // none of it: its source is read instead.
     const sheet = fs.readFileSync(path.join(ROOT, "components/bible/CrossRefSheet.tsx"), "utf8");
-    expect(sheet).toMatch(/<Sheet[\s\S]*?<CrossRefList items=\{items\} onLeave=\{onClose\} \/>[\s\S]*?<\/Sheet>/);
+    expect(sheet).toMatch(/<Sheet[\s\S]*?<CrossRefList items=\{items\} from=\{from\} onLeave=\{onLeave\} \/>[\s\S]*?<\/Sheet>/);
     const preview = fs.readFileSync(path.join(ROOT, "components/billing/plusTry/TryCrossRefs.tsx"), "utf8");
     expect(preview).toContain("<CrossRefList items={items} />");
+  });
+
+  // N66: "Back returns with the list shut, so the second link starts over."
+  it("stands open again on Back at the one the reader left by, and stays shut once they shut it", () => {
+    const chapter = fs.readFileSync(path.join(ROOT, "components/bible/ChapterReader.tsx"), "utf8");
+    // Left by a link: kept with the verse, for a step back through history alone (lib/ui/openKept.ts).
+    expect(chapter).toContain('useOpenKept<{ verse: number; from: string } | null>("linked verses", null)');
+    expect(chapter).toMatch(/onLeave=\{\(from\) => \{\s*if \(refsVerse !== null\) keptRefs\.keep\(\{ verse: refsVerse, from \}\);/);
+    expect(chapter).toMatch(/onClose=\{\(\) => \{\s*keptRefs\.keep\(null\);/);
+    expect(chapter).toMatch(/const open = cameBackTo\.current;[\s\S]{0,120}if \(open\) openRefs\(open\.verse, open\.from\);/);
+    // A reader whose Plus has ended meanwhile is not met by the page about Plus for going back.
+    expect(chapter).toContain('if (!from) upgrade.open("crossrefs");');
+    // Each place is found by a name of its own, which the link they left by and the row they come back to both say.
+    const out = render("en");
+    for (const item of ITEMS) expect(out).toContain(`data-linked="${item.book}-${item.chapter}-${item.verse}"`);
   });
 });

@@ -7,11 +7,17 @@
 // (Nestle 1904, the Septuagint), where the chapter pairs verse for verse; then
 // each Bible that can be downloaded, at the place it numbers the verse (the
 // Synodal's Psalm 50:3 for the English's 50:1), read from the phone in the
-// apps and from the website in a browser. A Bible not on the phone says so,
-// and where to get it; a verse that could not be placed surely in a Bible's
+// apps and from the website in a browser. A Bible not on the phone downloads
+// from its own row (N65; until then the row only said where to get it, and on
+// a new phone seven of nine said so), and its words stand there as soon as it
+// has come; a verse that could not be placed surely in a Bible's
 // numbering says that, rather than show a verse that may be the wrong one
 // (lib/bible/compare.ts). Licensed translations are not compared: their terms
 // are not settled for it.
+//
+// The reader's own Bible comes first, then those on the phone and those in
+// their language (compareOrder). The order is settled as the sheet opens: a
+// Bible that has just come stays where it was asked for.
 //
 // Drawn as the cross-references are (components/bible/CrossRefSheet.tsx): each
 // edition's name in the Plus ink over its words, the credit under the list.
@@ -19,13 +25,15 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { SaveOfflineMark } from "@/components/player/SaveOffline";
 import { Sheet } from "@/components/ui/Sheet";
 import { SkeletonText } from "@/components/ui/Skeleton";
 import { getBook } from "@/lib/bible/books";
 import { loadInterlinear } from "@/lib/bible/chapterData";
-import { loadCompareMap, placeIn, placeLabel, sameNumber, wordsAt } from "@/lib/bible/compare";
-import { DOWNLOADABLE_BIBLES, hasBook, type DownloadableBible } from "@/lib/bible/downloads/catalog";
-import { readBibleBook, useBibles } from "@/lib/bible/downloads/store";
+import { compareOrder, loadCompareMap, placeIn, placeLabel, sameNumber, wordsAt } from "@/lib/bible/compare";
+import { DOWNLOADABLE_BIBLES, hasBook, megabytes, type DownloadableBible } from "@/lib/bible/downloads/catalog";
+import { readBibleChoice } from "@/lib/bible/downloads/choice";
+import { cancelBibleDownload, downloadBible, FAILED_WORDS, readBibleBook, savedBibles, useBibles } from "@/lib/bible/downloads/store";
 import { TRANSLATIONS } from "@/lib/bible/translations";
 import { isNativeClient } from "@/lib/platform/native";
 import { textDir } from "@/lib/i18n/textDir";
@@ -35,7 +43,6 @@ export type CompareRow =
   | { state: "loading" }
   | { state: "words"; words: string; at: string | null }
   | { state: "unplaced" }
-  | { state: "absent" }
   | { state: "unread" };
 
 const GREEK = { fontFamily: "var(--font-greek), serif" } as const;
@@ -58,11 +65,12 @@ export function CompareSheet({
   /** The verse as the page shows it in English. */
   words: string;
 }) {
-  const { t } = useTranslate();
+  const { t, locale } = useTranslate();
   const { saved } = useBibles();
   const testament = getBook(book)?.testament === "NT" ? "NT" : "OT";
   const english = TRANSLATIONS.find((x) => x.id === (getBook(book)?.source === "brenton-lxx-pd" ? "lxx-brenton" : "kjv"));
-  const bibles = useMemo(() => DOWNLOADABLE_BIBLES.filter((b) => hasBook(b, book)), [book]);
+  const [own] = useState(() => ({ chosen: readBibleChoice(), saved: Object.keys(savedBibles()), language: locale }));
+  const bibles = useMemo(() => compareOrder(DOWNLOADABLE_BIBLES.filter((b) => hasBook(b, book)), own), [book, own]);
   // Each result is kept with the verse it belongs to, so a sheet opened on
   // another verse shows its own as loading until they come.
   const key = `${book}:${chapter}:${verse}`;
@@ -97,7 +105,7 @@ export function CompareSheet({
   }, [open, key, book, chapter, verse, bibles, saved, native]);
 
   const greekWords = greek?.key === key ? greek.text : null;
-  const rowOf = (b: DownloadableBible): CompareRow => (!onPhone(b) ? { state: "absent" } : found.key === key ? (found.rows[b.id] ?? { state: "loading" }) : { state: "loading" });
+  const rowOf = (b: DownloadableBible): CompareRow => (found.key === key ? (found.rows[b.id] ?? { state: "loading" }) : { state: "loading" });
 
   return (
     <Sheet open={open} onClose={onClose} title={t("bible.compareFor", { reference })} desktop bodyClassName="px-5 pb-6 pt-1">
@@ -113,9 +121,7 @@ export function CompareSheet({
             </p>
           </li>
         ) : null}
-        {bibles.map((b) => (
-          <CompareBibleRow key={b.id} bible={b} row={rowOf(b)} />
-        ))}
+        {bibles.map((b) => (onPhone(b) ? <CompareBibleRow key={b.id} bible={b} row={rowOf(b)} /> : <CompareDownloadRow key={b.id} bible={b} />))}
       </ol>
       <p className="mt-4 font-sans text-caption text-paper/45">{t("bible.compareCredit")}</p>
     </Sheet>
@@ -156,8 +162,45 @@ export function CompareBibleRow({ bible, row }: { bible: DownloadableBible; row:
         </p>
       ) : (
         <p className="mt-1 font-sans text-detail leading-[1.5] text-paper/60">
-          {row.state === "absent" ? t("bible.compare.absent") : row.state === "unplaced" ? t("bible.compare.unplaced") : t("bible.compare.unread")}
+          {row.state === "unplaced" ? t("bible.compare.unplaced") : t("bible.compare.unread")}
         </p>
+      )}
+    </li>
+  );
+}
+
+/** A Bible that is not on the phone yet: what it is and how big, and it downloads where the finger is, as in the list of Bibles (./BibleRow.tsx). */
+function CompareDownloadRow({ bible }: { bible: DownloadableBible }) {
+  const { t, locale } = useTranslate();
+  const { downloads } = useBibles();
+  const progress = downloads[bible.id] ?? null;
+  const downloading = progress?.state === "downloading";
+  const size = megabytes(bible.bytes, locale);
+  const say = t("bible.downloads.downloadAria", { name: bible.title, size });
+  const note = downloading
+    ? t("bible.downloads.downloading", { percent: Math.floor((progress.done / Math.max(progress.total, 1)) * 100) })
+    : progress?.state === "failed"
+      ? t(FAILED_WORDS[progress.reason])
+      : `${t(`bible.translationNote.${bible.id}`)} · ${size}`;
+  const download = () => void downloadBible(bible.id);
+  return (
+    <li className="flex items-center gap-1" data-compare-row={bible.id} data-compare-download={progress?.state ?? "rest"}>
+      <button type="button" disabled={downloading} aria-label={say} onClick={download} className="tap-press min-w-0 flex-1 py-3.5 text-start">
+        <span className="block font-sans text-detail font-semibold text-premium-ink">
+          <span lang={bible.textLang} dir={textDir(bible.textLang)}>
+            {bible.title}
+          </span>
+        </span>
+        <span aria-live={downloading ? "polite" : undefined} className="mt-1 block font-sans text-detail leading-[1.5] text-quiet">
+          {note}
+        </span>
+      </button>
+      {downloading ? (
+        <button type="button" onClick={() => cancelBibleDownload(bible.id)} aria-label={t("bible.downloads.stop")} className="-me-2 shrink-0">
+          <SaveOfflineMark look="saving" share={progress.done / Math.max(progress.total, 1)} label={t("bible.downloads.stop")} />
+        </button>
+      ) : (
+        <SaveOfflineMark look="save" onClick={download} label={say} className="-me-2" />
       )}
     </li>
   );

@@ -68,6 +68,16 @@ export function appVerseOf(
   return null;
 }
 
+/**
+ * The Bibles in the order Compare shows them (N65: "the World English Bible stands last", under six a reader of English cannot
+ * read): the one they read in, then those on their phone, then those in their own language, then the rest as the list of Bibles
+ * has them.
+ */
+export function compareOrder<B extends { id: string; language: string }>(bibles: readonly B[], own: { chosen: string | null; saved: readonly string[]; language: string }): B[] {
+  const rank = (b: B) => (b.id === own.chosen ? 0 : own.saved.includes(b.id) ? 1 : b.language === own.language ? 2 : 3);
+  return bibles.map((b, at) => ({ b, at, rank: rank(b) })).sort((x, y) => x.rank - y.rank || x.at - y.at).map((x) => x.b);
+}
+
 /** "50:3", or "1:14-15" for one verse in two. */
 export function placeLabel(place: ComparePlace): string {
   return place.last > place.first ? `${place.chapter}:${place.first}-${place.last}` : `${place.chapter}:${place.first}`;

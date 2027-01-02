@@ -6,7 +6,7 @@ import fs from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-import { placeIn, placeLabel, sameNumber, wordsAt, type CompareMap } from "../compare";
+import { compareOrder, placeIn, placeLabel, sameNumber, wordsAt, type CompareMap } from "../compare";
 import { DOWNLOADABLE_BIBLES } from "../downloads/catalog";
 import type { BibleBookFile } from "../downloads/store";
 
@@ -74,6 +74,29 @@ describe("Compare in a verse's Study", () => {
 
   it("has a map for every Bible a reader can download, each loaded on its own", () => {
     for (const b of DOWNLOADABLE_BIBLES) expect(lib).toContain(`"${b.id}": () => import("@/data/bibles/maps/${b.id}.json")`);
+  });
+
+  // N65: on a new phone seven of the nine rows said "Not on this device. Download it from the list of Bibles", with no button.
+  it("downloads a Bible that is not on the phone from its own row, says how far it has come, and stops it there", () => {
+    const download = sheet.slice(sheet.indexOf("function CompareDownloadRow("));
+    expect(download).toContain("downloadBible(bible.id)");
+    expect(download).toContain("cancelBibleDownload(bible.id)");
+    expect(download).toContain('t("bible.downloads.downloading"');
+    expect(download).toContain("t(FAILED_WORDS[progress.reason])");
+    // Its words come by themselves once it is here: the sheet reads each Bible the phone has, whenever that changes.
+    expect(sheet).toMatch(/\}, \[open, key, book, chapter, verse, bibles, saved, native\]\);/);
+    expect(sheet).not.toContain("bible.compare.absent");
+  });
+
+  it("puts the reader's own Bible first, then those on the phone, then their language's, and the rest as the list has them", () => {
+    const all = DOWNLOADABLE_BIBLES;
+    const ids = (own: Parameters<typeof compareOrder>[1]) => compareOrder(all, own).map((b) => b.id);
+    const rest = (...first: string[]) => [...first, ...all.map((b) => b.id).filter((id) => !first.includes(id))];
+    expect(ids({ chosen: null, saved: [], language: "en" })).toEqual(rest("en-web"));
+    expect(ids({ chosen: null, saved: [], language: "fr" })).toEqual(all.map((b) => b.id));
+    expect(ids({ chosen: "sr-danicic-karadzic", saved: ["ru-synodal", "sr-danicic-karadzic"], language: "es" })).toEqual(rest("sr-danicic-karadzic", "ru-synodal", "es-reina-valera-1909"));
+    // Settled as the sheet opens, so a row never leaves the finger that has just asked for it.
+    expect(sheet).toContain("const [own] = useState(() => ({ chosen: readBibleChoice(), saved: Object.keys(savedBibles()), language: locale }));");
   });
 
   it("credits the Copenhagen Alliance under the verses, and compares no licensed translation", () => {
