@@ -52,8 +52,8 @@ describe("the fast is not set on a Catholic's or a Protestant's day", () => {
     expect(card).toContain("{fastApplies ? <span aria-hidden className={`inline-block h-1.5 w-1.5");
     expect(card).toMatch(/\{fastApplies \? \(\s*<>\s*\{t\(`calendar\.fast\.\$\{day\.fast\.ruleId\}\.label`\)\}/);
     // The journal's day lines.
-    expect(read("components/journal/TodayPage.tsx")).toContain("const fasting = fastApplies && (");
-    expect(read("components/journal/JournalFeed.tsx")).toContain("const fast = fastApplies && church.fast ?");
+    expect(read("components/journal/TodayPage.tsx")).toContain("const fasting = fastApplies && !!day && (");
+    expect(read("components/journal/JournalFeed.tsx")).toContain("fast={day?.fast && fastApplies ? t(");
     // Settings: no fasting rule to choose.
     expect(read("components/settings/SettingsClient.tsx")).toMatch(/\{fastApplies \? \(\s*<Row icon=\{<Wheat/);
   });

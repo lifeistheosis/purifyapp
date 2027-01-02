@@ -152,7 +152,7 @@ export function SharePageButton({ share }: { share: JournalShare }) {
       data-journal-share=""
       aria-label={copied ? t("common.linkCopied") : named}
       title={ready.left === null ? undefined : t("journal.share.left", { count: ready.left })}
-      className="tap-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-pill text-paper/80 hover:text-paper disabled:opacity-50"
+      className="tap-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-pill text-ink disabled:opacity-50"
     >
       {copied ? <Check size={20} /> : <Share size={20} />}
       <span aria-live="polite" className="sr-only">
@@ -169,14 +169,14 @@ export function SharedPageLine({ share }: { share: JournalShare }) {
   if (!share.ready || share.ready.shared === 0) return null;
   return (
     <>
-      <p className="mt-3 flex min-w-0 items-center gap-3 font-sans text-caption text-paper/60" data-journal-shared="">
+      <p className="ui-line mt-3 flex min-w-0 items-center gap-3" data-journal-shared="">
         <span className="min-w-0">{t("journal.share.sharedLine")}</span>
         <button
           type="button"
           onClick={() => setAsking(true)}
           disabled={share.busy}
           data-journal-stop-sharing=""
-          className="tap-press ms-auto inline-flex min-h-11 shrink-0 items-center px-3 font-semibold text-paper/80 underline underline-offset-4 hover:text-paper disabled:opacity-50"
+          className="ui-quiet ui-small hit-44 tap-press ms-auto shrink-0 disabled:opacity-50"
         >
           {t("journal.share.stop")}
         </button>

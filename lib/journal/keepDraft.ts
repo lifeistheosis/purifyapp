@@ -59,3 +59,8 @@ export function openKeeping(next: JournalDraft): JournalDraft {
   carryOut(step.keep);
   return step.open;
 }
+
+/** The page `openKeeping` would open, only looked at: nothing is kept and nothing is written. */
+export function wouldOpen(next: JournalDraft): JournalDraft {
+  return openOver(readDraft(), next, KEPT).open;
+}
