@@ -190,6 +190,21 @@ export function useVerseRangeWords(book: string, chapter: number, from: number, 
   return states;
 }
 
+/** A verse's words once they are known: kept, read now as a row's are, or null when they cannot be had. For a card that comes whole, with its words in it. */
+export function verseWordsWhenHere(book: string, chapter: number, verse: number): Promise<string | null> {
+  const key = verseKey(book, chapter, verse);
+  if (stateOf(key).status !== "loading") return Promise.resolve(stateOf(key).text);
+  return new Promise((here) => {
+    const stop = subscribe(() => {
+      const state = stateOf(key);
+      if (state.status === "loading") return;
+      stop();
+      here(state.text);
+    });
+    want(book, chapter, verse);
+  });
+}
+
 /** The words kept for a verse, now, without asking the network. */
 export function keptWordsOf(book: string, chapter: number, verse: number): string | null {
   const key = verseKey(book, chapter, verse);

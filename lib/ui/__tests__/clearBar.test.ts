@@ -71,8 +71,6 @@ const NAME_FIRST: Record<string, string> = {
 const FIRST_WORDS: Record<string, { file: string; drawn: RegExp }> = {
   "app/(app)/prayers/today/page.tsx": { file: "components/today/FirstScreen.tsx", drawn: /<p ref=\{line\} id="today-first-line"/ },
   "app/(app)/councils/[slug]/page.tsx": { file: "app/(app)/councils/[slug]/page.tsx", drawn: /<p id="council-ordinal"[^>]*>\s*<T k=\{ordinalKey\(c\)\} \/>/ },
-  "app/(app)/theology/path/[subject]/page.tsx": { file: "app/(app)/theology/path/[subject]/page.tsx", drawn: /<p\s+id="step-kicker"[\s\S]*?\{stepNumeral\(step\.n\)\}/ },
-  "app/(app)/theology/[topic]/page.tsx": { file: "components/theology/TopicReader.tsx", drawn: /firstId=\{epigraph \? DOCTRINE_FIRST_WORDS : undefined\}[\s\S]*?id=\{epigraph \? undefined : DOCTRINE_FIRST_WORDS\}/ },
   // The friend's page: who invites stands above "Come with me on Sunday" (N28).
   "app/(app)/come/page.tsx": { file: "components/parishes/come/ComePage.tsx", drawn: /<p id="come-first" className="come-from">/ },
   // The gift's caption under the cards comes before its ticket's eyebrow and name.
@@ -85,8 +83,8 @@ const FIRST_WORDS: Record<string, { file: string; drawn: RegExp }> = {
 
 describe("a bar that starts clear over a picture turns solid at the head's first words", () => {
   it("finds the clear-bar pages", () => {
-    // A saint, a council, a doctrine, a path, a chant, a campaign, a plan. The prayers' pages have none since 2.1 (N25):
-    // their icon stands whole on the page, and nothing lies on it.
+    // Today, a saint, a council, a campaign, a plan, the gifts. The prayers' pages (2.1, N25), and a study and a step of
+    // Theology's path since, have none: their icon stands whole on the page, and nothing lies on it.
     expect(clearBars().length).toBeGreaterThanOrEqual(7);
   });
 
@@ -104,8 +102,6 @@ describe("a bar that starts clear over a picture turns solid at the head's first
       const where = FIRST_WORDS[file];
       expect(read(where.file), `${file}: its first words in ${where.file}`).toMatch(where.drawn);
     }
-    // The doctrine's epigraph takes the id on the figure that holds it.
-    expect(read("components/theology/StudyCover.tsx")).toMatch(/<figure ref=\{words\} id=\{firstId\} data-study-epigraph=""/);
   });
 
   it("a page named here still draws a clear bar", () => {

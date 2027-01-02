@@ -31,7 +31,7 @@ export type TheologySubject = {
   title: string;
   /** One plain sentence: what the subject is. */
   line: string;
-  picture: { src: string; alt: string; credit: string; focus?: string };
+  picture: { src: string; /** Its own pixels. */ width: number; height: number; alt: string; credit: string; focus?: string };
   /** data/topics slugs: the focused question, answered. */
   topics: string[];
   /** data/theology slugs: the long studies. */
@@ -47,6 +47,8 @@ export const THEOLOGY_SUBJECTS: TheologySubject[] = [
     line: "One God, the Father, the Son and the Holy Spirit, one in essence and undivided.",
     picture: {
       src: "/theology/subjects/trinity.jpg",
+      width: 640,
+      height: 794,
       alt: "The Holy Trinity, the three angels at Abraham's table, by St Andrei Rublev",
       credit: "The Holy Trinity · St Andrei Rublev, about 1425 · Public domain",
     },
@@ -61,6 +63,8 @@ export const THEOLOGY_SUBJECTS: TheologySubject[] = [
     line: "The eternal Son, who became man for our salvation, one Person in two natures.",
     picture: {
       src: "/icons/prayer/christ-pantocrator.v3.jpg",
+      width: 749,
+      height: 1463,
       alt: "Christ Pantocrator, the icon of Christ as Almighty, St Catherine's Monastery, Sinai",
       credit: "Christ Pantocrator · Sinai, 6th century · Public domain",
     },
@@ -75,6 +79,8 @@ export const THEOLOGY_SUBJECTS: TheologySubject[] = [
     line: "Mary, who gave birth to God in the flesh, ever-virgin and honoured above all creation.",
     picture: {
       src: "/icons/prayer/theotokos-of-vladimir.jpg",
+      width: 456,
+      height: 681,
       alt: "The Theotokos of Vladimir, the Mother of God holding Christ",
       credit: "The Theotokos of Vladimir · Constantinople, early 12th century · Public domain",
     },
@@ -89,6 +95,8 @@ export const THEOLOGY_SUBJECTS: TheologySubject[] = [
     line: "The one Church the Spirit gathers at Pentecost, kept in the faith of the Apostles.",
     picture: {
       src: "/icons/prayer/pentecost.jpg",
+      width: 595,
+      height: 800,
       alt: "The Descent of the Holy Spirit on the Apostles",
       credit: "Pentecost · Russian icon, 1420s · Public domain",
     },
@@ -103,6 +111,8 @@ export const THEOLOGY_SUBJECTS: TheologySubject[] = [
     line: "The Eucharist and the Divine Liturgy, where the Church becomes what she is.",
     picture: {
       src: "/theology/subjects/mystical-supper.jpg",
+      width: 575,
+      height: 780,
       alt: "The Mystical Supper, Christ with the twelve at table",
       credit: "The Mystical Supper · Kirillo-Belozersky Monastery, 1497 · Public domain",
     },
@@ -117,6 +127,8 @@ export const THEOLOGY_SUBJECTS: TheologySubject[] = [
     line: "God became man so that man might share in the life of God, by grace.",
     picture: {
       src: "/icons/prayer/anastasis.jpg",
+      width: 542,
+      height: 800,
       alt: "The Anastasis, Christ raising Adam and Eve from the tombs",
       credit: "The Anastasis · Russian icon, about 1500 · Public domain",
       focus: "50% 40%",
@@ -132,6 +144,8 @@ export const THEOLOGY_SUBJECTS: TheologySubject[] = [
     line: "Because the Word was seen in the flesh, he and his saints are honoured in their images.",
     picture: {
       src: "/theology/subjects/triumph-of-orthodoxy.jpg",
+      width: 640,
+      height: 814,
       alt: "The Triumph of Orthodoxy, the restoration of the icons in 843",
       credit: "The Triumph of Orthodoxy · about 1375 to 1425 · Public domain",
       focus: "50% 15%",
@@ -147,6 +161,8 @@ export const THEOLOGY_SUBJECTS: TheologySubject[] = [
     line: "The Bible as the Church received it, read with the Fathers who handed it down.",
     picture: {
       src: "/icons/prayer/three-hierarchs.v2.jpg",
+      width: 585,
+      height: 728,
       alt: "The Three Hierarchs, Saints Basil, Gregory the Theologian and John Chrysostom",
       credit: "The Three Hierarchs · Novgorod · Public domain",
       focus: "50% 12%",
@@ -162,6 +178,8 @@ export const THEOLOGY_SUBJECTS: TheologySubject[] = [
     line: "Christ will come again in glory to judge the living and the dead.",
     picture: {
       src: "/theology/subjects/last-judgment.jpg",
+      width: 640,
+      height: 892,
       alt: "The Last Judgment, Christ enthroned with the saints, the river of fire below",
       credit: "The Last Judgment · Russian icon, first half of the 16th century · Public domain",
     },

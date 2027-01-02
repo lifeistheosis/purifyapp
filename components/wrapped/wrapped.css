@@ -29,6 +29,10 @@
  -webkit-user-select: none;
  -webkit-touch-callout: none;
 }
+/* A computer's page keeps a strip at its edge for the scrollbar (app/globals.css), and the wall would end before it. */
+html:has(.wrapped) {
+ scrollbar-gutter: auto;
+}
 /* Black on Dark and in the light looks, as a saint's story is; the other dark looks keep their own ground. */
 html:not([data-reading-mode], [data-look]) .wrapped.dark-island,
 html[data-reading-mode="parchment"] .wrapped.dark-island {

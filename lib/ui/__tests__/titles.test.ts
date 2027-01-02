@@ -14,7 +14,7 @@ const files = ["app", "components"]
   .filter((f) => f.endsWith(".tsx") && !/__tests__|admin/.test(f));
 
 /** A book's cover, a day's or a reader's own page: a title there is part of a picture, or in the face its writer chose. */
-const OWN = new Set(["components/covers/WorkCover.tsx", "components/theology/StudyCover.tsx", "components/theology/PassageDeck.tsx", "components/journal/JournalFeed.tsx"]);
+const OWN = new Set(["components/covers/WorkCover.tsx", "components/theology/PassageDeck.tsx", "components/journal/JournalFeed.tsx"]);
 
 describe("a title", () => {
   it("has its face, its weight and its closeness from the one rule, and no class of its own", () => {

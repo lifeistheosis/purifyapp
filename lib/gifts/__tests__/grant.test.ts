@@ -41,6 +41,17 @@ describe("computeGiftGrant — a gift extends, never truncates", () => {
     expect(giftColumns(g, row)).toEqual({ plus_until: g.plusUntil, plus_source: "gift" });
   });
 
+  it("a Plus gift begins after a Pro that runs, and after a Plus that runs longer (audit F-53)", () => {
+    const day = (n: number) => new Date(NOW.getTime() + n * 86_400_000).toISOString();
+    const given = (row: { plus_until: string | null; pro_until: string | null }) => computeGiftGrant(row, "plus", 30, NOW).plusUntil;
+    // They turned their Pro off, 52 days of it are left, and the Plus they had before it is over.
+    expect(given({ plus_until: day(-9), pro_until: day(52) })).toBe(day(82));
+    expect(given({ plus_until: null, pro_until: day(52) })).toBe(day(82));
+    expect(given({ plus_until: day(52), pro_until: day(52) })).toBe(day(82));
+    expect(given({ plus_until: day(80), pro_until: day(52) })).toBe(day(110));
+    expect(given({ plus_until: day(-9), pro_until: day(-1) })).toBe(day(30));
+  });
+
   it("a Pro gift stacks on remaining Pro time and carries Plus with it", () => {
     const g = computeGiftGrant(
       { plus_until: "2026-08-01T00:00:00Z", pro_until: "2026-09-01T00:00:00Z" },

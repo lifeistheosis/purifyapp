@@ -88,7 +88,6 @@ function facesDrawn(): string[] {
 describe("every frame a saint's face is drawn in", () => {
   // Drawn with no frame of their own, so nothing empty can stand there; each with its reason.
   const FRAMELESS: Record<string, string> = {
-    "components/theology/StudyCover.tsx": "a study's cover: the whole icon of its subject always stands under his portrait",
     "components/today/ChurchTodayRail.tsx": "the day's saint's band: his face melts into its side, and a saint with no face has a band of words alone",
   };
 

@@ -3,6 +3,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { emailsByUserId } from "@/lib/admin/users";
+import { lookAtGifts } from "@/lib/gifts/days.server";
 import { pageAllIn, pageAllSettled } from "@/lib/supabase/pageAll";
 
 import { readBudget } from "./budget";
@@ -442,6 +443,8 @@ async function readRecentCancels(admin: SupabaseClient, now: Date, errors: strin
 
 export async function runLifecycle(admin: SupabaseClient, now: Date = new Date()): Promise<LifecycleReport> {
   const errors: string[] = [];
+  // First what is left of the gifts of those whose plan has ended, so that nobody with days left is told that they have none.
+  await lookAtGifts(admin, now).catch((e) => errors.push(`the days of gifts could not be looked at: ${(e as Error).message}`));
   const [{ rows, renewalStateKnown }, { openDrops, claimedBy }, accounts, ordersMissingAddress, deliveredOrders, reviewAsks, trials, cancels] =
     await Promise.all([
       readRows(admin, errors),

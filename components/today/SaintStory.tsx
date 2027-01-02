@@ -22,6 +22,7 @@ import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Close } from "@/components/ui/icons/Close";
 import { Share } from "@/components/ui/icons/Share";
 import { cn } from "@/lib/cn";
+import { creditLine, saintPictureCredit } from "@/lib/credits/saintPictures";
 import { useTapPart } from "@/lib/errors/useTapPart";
 import { avifFor, streamedUrl } from "@/lib/media/streamed";
 import type { ReaderType } from "@/lib/onboarding/readerType";
@@ -99,7 +100,7 @@ type Opened = {
   from: { box: DOMRect | null; carried: boolean };
   /** What the last card opens goes by who is reading. */
   reader: ReaderType;
-  /** What comes after his story: the day's Gospel. */
+  /** What comes after his story: his own Gospel, or the day's (lib/today/firstScreen.ts, `gospelAfterStory`). */
   next: { label: string; href: string; onClick?: () => void } | null;
   /** The last card was reached. */
   onRead: () => void;
@@ -138,6 +139,8 @@ function Cards({ story, picture, iconUrl, from, reader, next, onRead, onClose }:
   const scenes = useMemo(() => [...new Set(story.cards.slice(0, far + 3).flatMap((c) => c.scene ?? []))], [story, far]);
   // Until its picture has arrived, and with no signal, his icon stands in the scene's place.
   const scene = card.scene && here.includes(card.scene) ? card.scene : null;
+  // A picture whose licence asks that its maker be named says so where it stands large, once.
+  const credit = at === 0 ? saintPictureCredit(file?.src) : null;
   const door = story.doors[reader];
   // The words it leaves with the reader, to send as a picture: whole where the app's own checked sayings have them, else as
   // they stand on the card, with whose they are and where they are written.
@@ -220,8 +223,10 @@ function Cards({ story, picture, iconUrl, from, reader, next, onRead, onClose }:
   }, [at, still]);
 
   const tap = (e: MouseEvent<HTMLElement>) => {
-    // The line under a quotation: the book opens in the story's place.
-    if ((e.target as Element).closest("a")) {
+    const on = e.target as Element;
+    if (on.closest("button")) return;
+    // The line under a quotation, and the maker's under a picture: what it names opens in the story's place.
+    if (on.closest("a")) {
       left = { slug: story.slug, at };
       onClose();
       return;
@@ -240,6 +245,7 @@ function Cards({ story, picture, iconUrl, from, reader, next, onRead, onClose }:
       tabIndex={-1}
       data-card={kind}
       data-scene={scene ?? undefined}
+      data-made={credit ? "" : undefined}
       className="story dark-island"
     >
       <Scenes words={scenes} seen={scene} onHere={(word) => setHere((was) => [...was, word])} />
@@ -282,8 +288,16 @@ function Cards({ story, picture, iconUrl, from, reader, next, onRead, onClose }:
           ) : null}
         </div>
       </div>
-      <div className="story-foot">
+      {/* Its foot answers as the stage does, and the words that say to tap with it: on the last card alone it holds buttons. */}
+      <div role="presentation" className="story-foot" onClick={kind === "end" ? undefined : tap}>
         {kind === "cover" ? <p className="story-quiet">{t("todayNew.tap")}</p> : null}
+        {credit ? (
+          <p className="story-made">
+            <Link href="/credits" prefetch={false} onClick={kind === "end" ? onClose : undefined}>
+              <span>{creditLine(credit, t)}</span>
+            </Link>
+          </p>
+        ) : null}
         {scene ? (
           <p lang="en" dir="ltr" className="story-source">
             {SCENES[scene].line}

@@ -14,6 +14,9 @@
 //   * A Plus gift NEVER touches pro_until. Comp clears the other tier so the
 //     grant is exactly what the admin picked; a gift is additive and must not
 //     silently demote a Pro member who is handed a Plus gift.
+//   * And it begins after a Pro that runs, since Pro is Plus too: a gift's day
+//     is used only on a day they had nothing (audit F-53). Counted from an older
+//     Plus that is over, the box named a day weeks too early.
 //   * Only the gift's own days are written, and each only where it is later
 //     than the one that stands on the row at that moment (giftColumns). A plan
 //     bought as the gift is opened is never written away (audit F-66).
@@ -64,7 +67,7 @@ export function computeGiftGrant(
     return { proUntil: proEnd, plusUntil: proEnd };
   }
 
-  const plusBase = latest(nowMs, row?.plus_until);
+  const plusBase = latest(latest(nowMs, row?.plus_until), row?.pro_until);
   return { plusUntil: new Date(plusBase + span).toISOString(), proUntil: null };
 }
 

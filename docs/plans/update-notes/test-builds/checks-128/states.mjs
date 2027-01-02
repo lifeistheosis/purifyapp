@@ -1,0 +1,17 @@
+// The new pages of Android 128, each in every state a thumb can bring it to. do: what is pressed to get there.
+import fs from "node:fs"; import * as L from "../lib.mjs"; import { TWELVE } from "./mine12.mjs";
+const J = JSON.parse(fs.readFileSync("/home/user/chk/n8/journal.json", "utf8"));
+const into = (sel, o = {}) => async (a) => { const m = await a.page.evaluate(([s, re]) => { const e = [...document.querySelectorAll(s)].find((x) => x.checkVisibility?.({ visibilityProperty: true }) !== false && x.getBoundingClientRect().height > 2 && (!re || new RegExp(re, "i").test(`${x.getAttribute("aria-label") ?? ""} ${x.innerText}`))); if (!e) return null; e.scrollIntoView({ block: "center", behavior: "instant" }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, [sel, o.re ?? null]); if (!m) throw new Error(`no ${sel} ${o.re ?? ""}`); await L.sleep(250); await a.t.down(m.x, m.y); await L.sleep(60); await a.t.up(0); await L.sleep(o.wait ?? 1100); };
+const type = (w) => async (a) => { await a.page.keyboard.type(w, { delay: 40 }); await L.sleep(900); };
+const mine = { store: { "purify.prayers.mine": TWELVE, "purify.intentions.living": JSON.stringify([{ id: "a", name: "Ksenia", pinned: true }, { id: "b", name: "Élise" }, { id: "c", name: "سمعان" }]), "purify.intentions.departed": JSON.stringify([{ id: "d", name: "Иоанн" }]) } };
+const book = "/saints/john-of-damascus/exact-exposition-of-the-orthodox-faith/"; const ROWS = "#mine-panel-morning [data-step-open]";
+export const STATES = {
+  rule: { at: "/prayers/personal/#morning", ...mine }, "rule-row": { at: "/prayers/personal/#morning", ...mine, do: [into(ROWS)] }, "rule-add": { at: "/prayers/personal/#morning", ...mine, do: [into("[data-mine-add]")] },
+  names: { at: "/prayers/names/", ...mine }, "names-one": { at: "/prayers/names/", ...mine, do: [into("main li button, main [data-name-open]")] },
+  prayer: { at: "/prayers/midday/" }, creed: { at: "/prayers/creed/" }, hour: { at: "/prayers/hours/first-hour/" }, morning: { at: "/prayers/morning/" },
+  chant: { at: "/chants/psalm-135/" }, "chant-about": { at: "/chants/psalm-135/", do: [into("main [role=tablist] [role=tab]:nth-of-type(2)")] }, "chant-play": { at: "/chants/psalm-135/", do: [into("[data-chant-control=dock] button", { wait: 2600 })] },
+  book: { at: book }, "book-chapters": { at: book, do: [into("[data-book-front] .ui-group > button")] },
+  journal: { at: "/journal/", store: J, reader: "plus" }, "journal-write": { at: "/journal/", store: J, reader: "plus", do: [into("main a[href*='journal/'], main li button, main li a")] }, "journal-plus": { at: "/journal/", store: J, reader: "plus", do: [into("main a[href*='journal/'], main li button, main li a"), into("[data-journal-add]")] },
+  settings: { at: "/bible/romans/8/", do: [into("[data-mobile-topbar] button[aria-haspopup]:last-of-type, [data-mobile-topbar] button:last-of-type")] },
+  notices: { at: "/account/notifications/", reader: "catherine", plugs: true }, edit: { at: "/account/profile/edit/", reader: "catherine" }, "edit-theme": { at: "/account/profile/edit/", reader: "catherine", do: [into("#pe-tool-theme"), into("#pe-tiles .pe-tile:nth-of-type(3)")] }, "edit-words": { at: "/account/profile/edit/", reader: "catherine", do: [into("#pe-part-words")] }, "edit-share": { at: "/account/profile/edit/", reader: "catherine", do: [into("#pe-part-share")] },
+};

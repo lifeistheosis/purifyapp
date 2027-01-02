@@ -300,7 +300,7 @@ export type OfficialDay = {
 };
 
 /** The calendar's names for the days around Nativity and Theophany. */
-const SEASON_DAY = /^(Sunday|Saturday) (Before|After)$/i;
+export const SEASON_DAY = /^(Sunday|Saturday) (Before|After)$/i;
 
 type Listed = [ref: string, label: string | null];
 const TABLE = (official as unknown as { days: Record<string, Listed[]> }).days;

@@ -51,6 +51,8 @@ export async function memberCredit(admin: SupabaseClient, userId: string, now: D
       .from("plus_events")
       .select("period_type")
       .eq("user_id", userId)
+      // A plan that moved between two accounts says nothing of its period.
+      .neq("type", "TRANSFER")
       .order("event_at", { ascending: false })
       .limit(1)
       .maybeSingle(),

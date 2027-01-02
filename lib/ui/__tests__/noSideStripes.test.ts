@@ -205,7 +205,6 @@ const DIVIDERS: Divider[] = [
   { file: "components/native/PressToCopy.tsx", has: "border-s border-line px-4", why: "the line before Save, a prayer's own action in the hold's pill", screen: true },
   { file: "components/shop/ShopSubTabs.tsx", has: "border-s border-line", why: "the line between the shop's tabs and the cart", screen: true },
   { file: "components/bible/BookChapterSidebar.tsx", has: "border-r border-white/8", why: "the line between the computer's chapter list and the page", screen: true },
-  { file: "components/theology/TopicReader.tsx", has: "gap-2 border-s border-line", why: "the lines between the study's three figures", screen: true },
   { file: "app/(app)/councils/[slug]/page.tsx", has: "grid-cols-2 divide-x divide-line", why: "the line between a council's facts, side by side", screen: true },
   // Shapes drawn while a page loads: no words in them, nothing for checkMock to read.
   { file: "app/(app)/bible/[book]/[chapter]/loading.tsx", has: "border-r border-white/8", why: "the line between the computer's chapter list and the page, while it loads" },

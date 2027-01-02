@@ -451,7 +451,8 @@ export function morningMail(
   today: string,
 ): {
   subject: string;
-  lines: { text: string; when: string | null; run: boolean }[];
+  /** `rule` is the rule that put it there, a run's own family, or null for what a person put there (needWords.ts). */
+  lines: { text: string; when: string | null; run: boolean; rule: string | null }[];
   ready: { text: string; tab: string }[];
 } | null {
   const mine = tasks.filter((t) => t.status === "open" && t.dueOn <= today && waitsOnHim(t));
@@ -470,6 +471,7 @@ export function morningMail(
     text: r.line,
     run: r.tasks.length > 1,
     when: r.tasks.length > 1 ? null : r.since === today ? "today" : `since ${day(r.since)}`,
+    rule: r.tasks.length > 1 ? r.key : r.tasks[0].ruleKey,
   }));
   const named = lines.length > 0 ? lines.map((l) => l.text) : ready.map((r) => r.text);
   const first = named[0].replace(": ", ", ");
