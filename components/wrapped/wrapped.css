@@ -148,7 +148,7 @@ html[dir="rtl"] .wrapped .ui-track b {
  color: var(--quiet);
  font-size: calc(17px * var(--fit, 1));
  line-height: 1.45;
- text-wrap: pretty;
+ text-wrap: balance;
 }
 /* What is done in a scene: one full button, or what stands in its place once the look is worn. */
 .wrapped-end {
@@ -176,6 +176,7 @@ html[dir="rtl"] .wrapped .ui-track b {
  font-size: calc(17px * var(--fit, 1));
  line-height: 1.3;
  text-align: start;
+ text-wrap: balance;
 }
 .wrapped-out {
  display: flex;

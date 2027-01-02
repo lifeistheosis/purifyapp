@@ -191,7 +191,8 @@ describe("the RevenueCat webhook", () => {
     for (const word of [
       { type: "BILLING_ISSUE", grace_period_expiration_at_ms: null },
       { type: "BILLING_ISSUE" },
-      { type: "CANCELLATION", cancel_reason: "UNSUBSCRIBE" },
+      // They turn it off while the month still runs. Said once it is over, it ends nothing (lastDayOf).
+      { type: "CANCELLATION", cancel_reason: "UNSUBSCRIBE", event_timestamp_ms: EXPIRES - 5 * 86_400_000 },
       { type: "CANCELLATION", cancel_reason: "CUSTOMER_SUPPORT" },
       { type: "EXPIRATION", expiration_reason: "BILLING_ERROR" },
       // The field belongs to a failed charge alone: no other word is made longer by it.

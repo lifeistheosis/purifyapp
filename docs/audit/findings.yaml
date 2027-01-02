@@ -2919,9 +2919,18 @@ findings:
       letter goes once, the morning after. That holds too where the store gives
       up sooner, where they leave within those days, and where the word comes
       days late or twice. A refund, and a plan whose charges went through, are
-      as before. Not looked at: a change of plan (PRODUCT_CHANGE) inside those
-      days, which is as it was. What is left of it: F-77.
-    evidence: app/api/billing/revenuecat/route.ts; lib/billing/webhookGrant.ts (lastDayOf, dayOn); lib/billing/__tests__/revenuecatRoute.test.ts ("keeps what they pay for through the store's days of grace"); lib/billing/__tests__/givenPro.test.ts ("a card that fails and is never mended"); docs/plans/v2.1/free-week/rehearsal.test.ts (troubleInTheWeek, troubleAtTheEnd, troubleAllAlong, neverMended, proNeverMended)
+      as before. What is left of it: F-77.
+      A third commit, the same day, again after the website's checker: a change
+      of plan (PRODUCT_CHANGE) inside those days names the month that was paid
+      as well. For the next charge, it took the days of grace at once. For a
+      year paid for there and then, it landed after the payment, and the past
+      day stood over the year, for months where nothing asked RevenueCat again.
+      Now no word about what comes next (a change of plan, renewal turned off or
+      on again) gives a day that was over already when it was said (lastDayOf).
+      It needs neither the row nor the mark of the failed charge, so the order
+      in which the words land does not matter. Such a day ahead is written as
+      before. The three commits go together.
+    evidence: app/api/billing/revenuecat/route.ts; lib/billing/webhookGrant.ts (lastDayOf, dayOn); lib/billing/__tests__/revenuecatRoute.test.ts ("keeps what they pay for through the store's days of grace"); lib/billing/__tests__/givenPro.test.ts ("a card that fails and is never mended"); lib/billing/__tests__/webhookGrant.test.ts ("the day a word gives"); docs/plans/v2.1/free-week/rehearsal.test.ts (troubleInTheWeek, troubleAtTheEnd, troubleAllAlong, neverMended, proNeverMended, changesInGrace, yearInGrace)
     action: with the next push of the website, at his word. F-53's waiting patch (docs/plans/v2.1/desktop/gift-days/days-are-safe.patch) touches the same route and no longer applies to the branch by itself (lib/ops/maintenance.ts), so it is laid over this one by hand
     safe_to_automate: false
     review: owner

@@ -82,6 +82,9 @@ const TOLD = {
   // And never mended: the store gives up when its days are over, and its word of that names the month that was paid.
   neverMended: [["INITIAL_PURCHASE", "2026-11-29T09:00:00Z", "2026-12-29T09:00:00Z", PLAY], ...failed("2026-12-29T09:01:00Z", "2026-12-29T09:00:00Z", "2027-01-05T09:00:00Z", PLAY), ["EXPIRATION", "2027-01-05T09:03:00Z", "2026-12-29T09:00:00Z", { ...PLAY, expiration_reason: "BILLING_ERROR" }]],
   proNeverMended: [["INITIAL_PURCHASE", "2026-11-30T10:00:00Z", "2026-12-30T10:00:00Z", PRO], ...failed("2026-12-30T10:01:00Z", "2026-12-30T10:00:00Z", "2027-01-06T10:00:00Z", PRO), ["EXPIRATION", "2027-01-06T10:03:00Z", "2026-12-30T10:00:00Z", { ...PRO, expiration_reason: "BILLING_ERROR" }]],
+  // Another plan chosen in those days: for the next charge, or a year paid for at once. The word of the change names the month that was paid, over by then, and lands after the payment.
+  changesInGrace: [["INITIAL_PURCHASE", "2026-11-30T12:00:00Z", "2026-12-30T12:00:00Z", APPLE], ...failed("2026-12-30T12:01:00Z", "2026-12-30T12:00:00Z", "2027-01-15T12:00:00Z", APPLE), ["PRODUCT_CHANGE", "2027-01-03T08:00:00Z", "2026-12-30T12:00:00Z", APPLE]],
+  yearInGrace: [["INITIAL_PURCHASE", "2026-11-30T13:00:00Z", "2026-12-30T13:00:00Z", PLAY], ...failed("2026-12-30T13:01:00Z", "2026-12-30T13:00:00Z", "2027-01-06T13:00:00Z", PLAY), ["INITIAL_PURCHASE", "2027-01-04T10:00:00Z", "2028-01-04T10:00:00Z", PLAY], ["PRODUCT_CHANGE", "2027-01-04T10:41:00Z", "2026-12-30T13:00:00Z", PLAY]],
   // A renewal that Google Play tells two and a half hours after the day it was due, with the day's emails in between.
   toldLate: [["INITIAL_PURCHASE", "2026-12-05T10:00:00Z", "2027-01-05T10:00:00Z", PLAY], ["RENEWAL", "2027-01-05T12:30:00Z", "2027-02-05T10:00:00Z", PLAY]],
   // They left by themselves and their plan ran out in the week: seven days of their own began then.
@@ -124,7 +127,7 @@ function theirs(w: Payer, at: string, week: boolean): string {
   if (!said.length) return week ? say(at < "2027-01-02T04:59" ? "Plus" : "NO PLUS", "comp", "2027-01-02T04:59") : say("NO PLUS", null);
   const day = { plus: "", pro: "" };
   for (const [type, , until, more] of said) {
-    if (type === "EXPIRATION") continue; // It is over: no new day, and none of the store's days of grace taken back.
+    if (type === "EXPIRATION" || type === "PRODUCT_CHANGE") continue; // It is over, or something else comes next: no new day, and none that they have is taken back.
     const last = more?.grace_period_expiration_at_ms ? new Date(Number(more.grace_period_expiration_at_ms)).toISOString() : until;
     day[String(more?.entitlement_ids ?? "").includes("pro") ? "pro" : "plus"] = last;
   }
@@ -178,7 +181,9 @@ async function open(withTimer: boolean) {
   const asPg = (cmd: string) => execFileSync("su", ["postgres", "-s", "/bin/sh", "-c", cmd], { stdio: "pipe" });
   asPg(`${BIN}/initdb -D ${dir}/data -A trust -U supabase_admin >/dev/null`);
   fs.appendFileSync(`${dir}/data/postgresql.conf`, `\ntimezone = 'UTC'\nmax_worker_processes = 20\n${withTimer ? "shared_preload_libraries = 'pg_cron'\ncron.database_name = 'postgres'\ncron.use_background_workers = on\n" : ""}`);
-  fs.writeFileSync(`${dir}/clock`, "+0");
+  // It starts before everything that is told here, and not at the real hour: the timer's own process is begun again by the
+  // clock, so once the real week was over (January 2, 05:00 UTC) it waited for an hour that had not come, and never fired.
+  fs.writeFileSync(`${dir}/clock`, ((RealDate.parse("2025-12-31T00:00:00Z") - RealDate.now()) / 1000).toFixed(3));
   fs.chmodSync(`${dir}/clock`, 0o666);
   asPg(`LD_PRELOAD=/usr/lib/x86_64-linux-gnu/faketime/libfaketime.so.1 FAKETIME_TIMESTAMP_FILE=${dir}/clock FAKETIME_NO_CACHE=1 FAKETIME_DONT_FAKE_MONOTONIC=1 ${BIN}/pg_ctl -D ${dir}/data -o "-p ${DB} -k ${dir} -c listen_addresses=''" -l ${dir}/log -w start >/dev/null`);
   // As Supabase sets a project up: the owner has the public schema and no more, and what they make is open by default.
@@ -504,6 +509,8 @@ describe("the free week, from December 25 to February 6", () => {
       "2027-01-02T04:41 troubleAtTheEnd: Your Plus renewal did not go through",
       "2027-01-02T04:58 boughtInItsLastMinute: Your Purify membership is active",
       "2027-01-02T04:59 boughtAsItEnded: Your Purify membership is active",
+      // The thanks for the year they bought, and no word after it about the month that is over.
+      "2027-01-04T10:00 yearInGrace: Your Purify membership is active",
       "2027-01-04T11:00 onTrial: Your free trial of Plus ends on January 5, 2027",
       // A card that was never mended: once, the morning after the store gave up. In the week they have seven days of their own first.
       ...(week ? [] : ["2027-01-05T11:00 neverMended: Your Plus has ended", "2027-01-06T11:00 proNeverMended: Your Pro has ended"]),
