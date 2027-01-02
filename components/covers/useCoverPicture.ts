@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from "r
 
 import { avifFor } from "@/lib/media/streamed";
 
+import { isWarm } from "./warmCovers";
+
 /** How long a failed picture waits before it is asked for once more. */
 const RETRY_MS = 2500;
 
@@ -25,7 +27,7 @@ export const HOLD_MS = 1200;
  * images), so that one is listened for on the element itself, and the page arrives with its book open in it.
  */
 export function useCoverPicture(src: string | null, { asked, first = false, onArrive }: { asked: boolean; first?: boolean; onArrive?: () => void }) {
-  const [loaded, setLoaded] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState<string | null>(() => (isWarm(src) ? src : null));
   const [gone, setGone] = useState<string | null>(null);
   const [retry, setRetry] = useState<string | null>(null);
   const [resting, setResting] = useState<string | null>(null);

@@ -27,6 +27,7 @@ import {
   RETURN_HOLD_MS,
   SETTLE_MS,
   TOUR_ON_ATTR,
+  answersReturn,
   arrived,
   beginNav,
   browserStepDone,
@@ -303,6 +304,29 @@ describe("a step back", () => {
     await Promise.resolve();
     expect(started[0].skipped).toBe(true);
     expect(released).toBe(true);
+  });
+
+  it("holds the picture for a page that answers the step itself, though its path stays (the Library's list)", async () => {
+    const { started } = stubDocument({ motion: "full" });
+    const closed = answersReturn();
+    returnBy(() => {});
+    const held = started[0].update() as Promise<void>;
+    let released = false;
+    void held.then(() => {
+      released = true;
+    });
+    // The bridge finds the same path, before the router has told the room, and would have dropped the picture.
+    dropReturn();
+    await Promise.resolve();
+    expect(released).toBe(false);
+    // The room draws its front page. Whoever asks after it finds the list closed, and the picture on its way.
+    closed();
+    expect(arrived()).toBe(true);
+    dropReturn();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(released).toBe(true);
+    expect(started[0].skipped).toBe(false);
   });
 
   it("is still taken when the browser refuses the transition, or never runs its update", async () => {

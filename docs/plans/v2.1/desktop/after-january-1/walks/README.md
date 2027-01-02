@@ -2,7 +2,7 @@
 
 What looked at the trees of `../check.md`, kept for the next one. Beside them stand those of January 1 (`../../before-january/walks/`), which also weigh and time a page.
 
-**To use them.** They name one room, `/home/user/checker`. Copy `../../made-up-house/` there as `house` and both folders of walks as `tests`, link `tests/node_modules` to a built tree's, and start the house by its own page. Two trees are built twice: as the live website is (`scripts/gate/website.mjs`, ports 3100 and 3101) and with the made-up house behind them (`next-h` and `live-h`, ports 3102 and 3103, by `rig/up.sh`). Then:
+**To use them.** They name one room, `/home/user/checker`. Lay `../../made-up-house/` at `/home/user/house` and link it into the room as `house`, copy both folders of walks there as `tests`, link `tests/node_modules` to a built tree's, and start the house by its own page. Two trees are built twice: as the live website is (`scripts/gate/website.mjs`, ports 3100 and 3101) and with the made-up house behind them (`next-h` and `live-h`, ports 3102 and 3103, by `rig/up.sh`). Then:
 
 ```
 bash tests/setup.sh                     throwaway keys for the stand-in, and the two apps' own code out of their commits
@@ -36,4 +36,37 @@ Four phone pages at once at the most, and never beside a build. Nothing in them 
 | `r12-ask.mjs <path> <times> <width>` | KB without pictures, load after load: links fetched ahead come and go by chance, so go by the middle |
 | `sheet.py <out> <columns> <scale> <pictures>` | One sheet of many pictures |
 
-Not here: the walks of rows 3 and 6, and of who may open his panel.
+## The members who pay: `money/`
+
+A small RevenueCat on this machine. `sim.ts.txt` is written from RevenueCat's own pages and not from our code: a made-up member's plans, what the store gives them and until when, and the words RevenueCat says of it. `go.sh` makes a database from a tree's own migrations, with a clock of its own, tells that tree's own route every word in the order of time, and runs the letters' job of every morning. Then each row, hour by hour, and each letter are held against what the store gave.
+
+It wants the made-up house's files at `/home/user/house`, PostgREST at `/home/user/tools/postgrest/postgrest`, and `libfaketime` (apt). It reaches nobody, stops nothing and takes nothing away: give each run a new name and three free ports.
+
+```
+cd docs/plans/v2.1/desktop/after-january-1/walks/money && HERE=$PWD
+STORIES=1 bash go.sh live1 /home/user/live 54350 &        the live tree, the first set
+STORIES=1 bash go.sh new1 /home/user/next 54360           the new tree, the same lives
+cd /home/user/checker/money                               what they held lies here, in out/
+python3 $HERE/own.py live1 new1                           both judged, and set beside each other
+python3 $HERE/show.py out/live1.json out/new1.json 'to a year' 3      three lives, line by line
+```
+
+| `STORIES` | Made-up lives | What happens in them | Takes |
+|---|---|---|---|
+| 1 | 4,466 | A charge that fails, its words in every order; renewals told late; trials; money given back; Pro alone and over Plus | 4 min |
+| 2 | 1,644 | In the days of grace: another plan, two plans at once, a gift, a trial of Pro | 2 min |
+| 3 | 2,070 | The end told late, twice, or after they came back; in the days of grace a word about what comes next | 3 min |
+| 4 | 3,500 | Random lives, others with `SEED=<n>`: A in the stores' own orders, B with late words, C with gifts, D with a second plan | 8 min |
+| 5 | 1,020 | Changes of plan, and renewal off and on, where no card failed | 1 min |
+
+**The hour of a push:** `BEFORE=/home/user/live SWITCH=2027-01-02T13:30:00Z SHIFT=-18` before `go.sh`. The live code answers until then and the new one after it, over one database.
+
+**Good to know.** Two words in the same second are a coin toss on either tree. A run ends 40 days after its last word, so a part of a set (`ONLY=<regex>`) hears fewer late letters than the whole. `own.py` goes by a life's own name; `read.py`, `show.py`, `asks.py` and `groups.py` (set 4's four kinds apart) go by its number and want the same set on both sides. The lives stand around the free week of Christmas 2026: for another season its days are in `run.test.ts.txt` and at the top of each set.
+
+`http.mjs`, `norow.mjs` and `digest.mjs` ask two built sites with the made-up house behind them, the live one on 3104 and the new one on 3105: the same words at the real address with what `/plan` then shows, the first word about a member without a row, and the two counts of the owner's digest beside the database's own. Serve the two by `rig/serve.sh`, with these before it:
+
+```
+export REVENUECAT_WEBHOOK_SECRET=made-up OWNER_DIGEST_TOKEN=made-up-made-up-made-up-made-up-made-up-made-up-
+```
+
+Not here: some walks, those of rows 3 and 6 and of who may open his panel among them.

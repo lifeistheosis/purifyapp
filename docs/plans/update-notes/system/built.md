@@ -367,4 +367,14 @@ The bar over every page, the sheets, the language, the bell, the picture to shar
 | Types, lint | 0 errors |
 | The app's export, the website's build, `scripts/apps-compat.mjs` | Pass |
 
-**Not looked at:** a phone; the shop's own pictures, which come from the website; the EIKON box with a box in it, which the app keeps as "Opening soon"; a chant while it sings; Wrapped's scenes.
+**Not looked at:** a phone; the shop's own pictures, which come from the website; the EIKON box with a box in it, which the app keeps as "Opening soon".
+
+### Each page, as it lands
+
+The app's export at the branch's `f0d840f5e4`, January 2. `checks/landed.mjs`, `checks/unseen.mjs`, `checks/wrap.mjs`, `checks/wide.mjs`.
+
+| Page | Looks and widths | |
+|---|---|---|
+| The Hours, Learn to pray, a lesson (the Sign of the Cross) | All 23 looks at 434; Roses at 768, 964 by 434, 1280, 1920, in Arabic and at twice the letters | They hold |
+| Purify 2026 Wrapped, its eleven scenes | Dark, Roses, Councils | They hold: black in Dark and in the light looks, the look's own ground in the other dark ones |
+| A chant while it sings | Dark, Candlelight, Councils, Night sky, Light, Christmas, Marble, Roses | It holds |

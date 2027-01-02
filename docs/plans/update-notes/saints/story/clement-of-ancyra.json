@@ -1,0 +1,51 @@
+{
+  "slug": "clement-of-ancyra",
+  "minutes": 1,
+  "cards": [
+    {
+      "title": "St. Clement of Ancyra",
+      "day": "January 23",
+      "text": "A dying mother asks her son for one favor. You will be led before kings because of Christ, she says. Stand firm. She kisses him, and dies."
+    },
+    {
+      "scene": "ancyra",
+      "text": "The Church tells this of Clement, a boy of about twelve in Ancyra. His father is long dead. Sophia, a rich woman with no children, takes him in as her son.",
+      "gloss": "Ancyra: today Ankara, the capital of Turkey"
+    },
+    {
+      "text": "Then comes a famine. Parents who have no food put their children out on the road. Clement gathers them up, and brings them home.",
+      "gloss": "Famine: a time when there is not enough to eat"
+    },
+    {
+      "scene": "bread",
+      "text": "Sophia feeds and clothes the children, and Clement teaches them about God. The woman who had no children now has a house full."
+    },
+    {
+      "text": "At twenty he is bishop of Ancyra, and still he teaches the children himself.",
+      "gloss": "Bishop: the chief shepherd of the Christians of a place"
+    },
+    {
+      "text": "Then the emperor turns against the Christians. No wonder you think like a child, the governor mocks, you live with children. God hides His wisdom from the wise, Clement answers, and shows it to children."
+    },
+    {
+      "text": "For twenty-eight years, the Church tells, he is led from prison to prison, and tortured. Agathangelus, whom he baptized in Rome, goes with him, and dies first. Clement stands firm."
+    },
+    {
+      "text": "One winter night Sophia, old now, comes to the prison with the children she is raising. They take off his chains, dress him in white, and lead him to church with many lights."
+    },
+    {
+      "text": "Take heart, he tells the Christians there, peace is near. One Sunday, during the Liturgy, soldiers break in, and kill him at the altar. Sophia buries him."
+    },
+    {
+      "title": "Take this with you today",
+      "text": "Christ once set a child among His disciples, and said: “whoso shall receive one such little child in my name receiveth me.”",
+      "gloss": "Whoso: whoever. Receiveth: receives",
+      "cite": { "kind": "scripture", "book": "matthew", "chapter": 18, "from": 5 }
+    }
+  ],
+  "doors": {
+    "orthodox": { "label": "Read his life", "href": "/saints/clement-of-ancyra" },
+    "learning": { "label": "What is the Divine Liturgy?", "href": "/dictionary#divine-liturgy" },
+    "new": { "label": "Read what Jesus said of children", "href": "/bible/matthew/18#v1" }
+  }
+}

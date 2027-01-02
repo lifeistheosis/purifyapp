@@ -234,6 +234,18 @@
  height: 2px;
  background: var(--line);
 }
+/* Other books take the place of those on it: the shelf is drawn along (drawAlong.ts), and its edges are the page's. */
+.shelf[data-drawn-along] {
+ overflow: hidden;
+ overflow: clip visible;
+}
+.shelf[data-drawn-along] > div {
+ will-change: transform;
+}
+.shelf > [data-going] {
+ position: absolute;
+ inset: 0 0 auto;
+}
 .tile {
  width: var(--book);
 }
@@ -285,19 +297,6 @@
  .results > li > a > span::before {
   content: none !important;
  }
-}
-
-/* ---- What changes in its place: one thing for another, in one step of the app's own ---- */
-.change {
- animation: change 200ms var(--ease-house) both;
-}
-@keyframes change {
- from {
-  opacity: 0;
- }
-}
-:global([data-motion="reduce"]) .change {
- animation: none;
 }
 
 /* ---- How you feel ---- */

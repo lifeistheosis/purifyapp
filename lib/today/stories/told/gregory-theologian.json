@@ -1,0 +1,57 @@
+{
+  "slug": "gregory-theologian",
+  "minutes": 1,
+  "cards": [
+    {
+      "title": "St. Gregory the Theologian",
+      "day": "January 25",
+      "text": "The ship is full of water, and Gregory has never been baptized. That frightens him most. If I live, Lord, I am Yours.",
+      "gloss": "Baptized: in the water a person dies and rises with Christ, and enters the Church. In those days many put it off"
+    },
+    {
+      "text": "It is about 350. A bishop’s son, he is sailing to school in Athens. Before he was born his mother, Nonna, promised him to God."
+    },
+    {
+      "scene": "storm",
+      "text": "At home his parents dream of it, and pray. On board a boy thinks he sees Gregory’s mother walk on the sea and pull the ship to land. The storm dies."
+    },
+    {
+      "text": "In Athens his friend is St. Basil. They know two streets: to church, and to school. “We seemed to have one soul, inhabiting two bodies.”",
+      "cite": { "kind": "work", "saint": "gregory-theologian", "work": "funeral-oration-on-basil", "section": 20, "paragraph": 1 },
+      "shown": { "kind": "father", "href": "/saints/gregory-theologian/funeral-oration-on-basil#p-20-1", "author": "St. Gregory the Theologian", "work": "Funeral Oration on the Great S. Basil, Bishop of Cæsarea in Cappadocia", "place": "Gregory, Oration XLIII (Funeral Oration on the Great S. Basil, Bishop of Cæsarea in Cappadocia), 20" }
+    },
+    {
+      "text": "Home again, Gregory is baptized, and wants quiet with God. His father makes him a priest against his will. Afraid, he runs away. By Pascha he is back.",
+      "gloss": "Afraid: he feels unfit to lead others to God. Pascha: the feast of Christ’s rising from the dead, also called Easter"
+    },
+    {
+      "scene": "constantinople",
+      "text": "At fifty he is called to Constantinople. Those who hold its churches say Christ is not truly God. He makes a house his church, and calls it Resurrection.",
+      "gloss": "Constantinople: the emperor’s city, today Istanbul. Resurrection: there the true faith is to rise again"
+    },
+    {
+      "text": "Father, Son and Holy Spirit are one God, he preaches. One Pascha night a crowd breaks in with stones. Let us forgive them, he writes.",
+      "gloss": "One God: in three Persons. The city is angry, because people think that he brings in many gods"
+    },
+    {
+      "text": "He lies ill. Weeping, a young man falls at his feet: he had meant to kill him. God keep you, says Gregory. You are mine now. Live worthy of God."
+    },
+    {
+      "text": "Gregory becomes archbishop, and bishops quarrel over him. The Church is a ship in a storm, he says, and I am Jonah. Throw me into the sea. He goes home.",
+      "gloss": "Jonah: the prophet whom sailors threw into the sea to calm a storm"
+    },
+    {
+      "title": "Take this with you today",
+      "text": "The Church calls him the Theologian. He said: “For we ought to think of God even more often than we draw our breath ...”",
+      "gloss": "Theologian: one who speaks of God",
+      "cite": { "kind": "work", "saint": "gregory-theologian", "work": "first-theological-oration", "section": 105, "paragraph": 0 },
+      "shown": { "kind": "father", "href": "/saints/gregory-theologian/first-theological-oration#p-105-0", "author": "St. Gregory the Theologian", "work": "The First Theological Oration. A Preliminary Discourse Against the Eunomians", "place": "Chapter 5", "edition": "NPNF II 7" },
+      "by": "St. Gregory the Theologian"
+    }
+  ],
+  "doors": {
+    "orthodox": { "label": "“Christ is born, glorify ye Him”: his words", "href": "/saints/gregory-theologian/oration-on-the-nativity#p-1-0" },
+    "learning": { "label": "What the Church means by the Trinity", "href": "/dictionary#trinity" },
+    "new": { "label": "The storm, and the man in the sea: Jonah 1", "href": "/bible/jonah/1" }
+  }
+}
