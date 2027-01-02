@@ -87,7 +87,7 @@ export function SaveStrip({
     </p>
   );
   // No wider than the strip: with the largest letters the buttons stand one over the other, and ran out of it in German.
-  const actions = <div className={cn("flex min-w-0 max-w-full flex-wrap items-center gap-x-2", brief ? "-ms-2.5 flex-1 justify-between" : "ms-auto justify-end")}>{line ? children : drawn.buttons}</div>;
+  const actions = <div className={cn("flex min-w-0 max-w-full flex-wrap items-center gap-x-2", brief ? cn("flex-1 justify-between", !native && "-ms-2.5") : "ms-auto justify-end")}>{line ? children : drawn.buttons}</div>;
 
   if (native) {
     return (
@@ -106,7 +106,7 @@ export function SaveStrip({
             page's shows their tops along it. The strip's own box goes as far, so a tap between the two takes none of them. */}
         <div className={cn("relative -mb-3 max-w-md pb-3", atEnd ? "me-0 ms-auto" : "mx-auto", motion)}>
           <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 top-1/2 bg-page" />
-          <div className="relative flex min-h-14 flex-wrap items-center gap-x-3 rounded-[18px] bg-card py-1.5 pe-1.5 ps-4 shadow-float ring-1 ring-inset ring-line">
+          <div className={cn("relative flex min-h-14 flex-wrap items-center gap-x-3 rounded-[18px] bg-card py-1.5 pe-1.5 shadow-float ring-1 ring-inset ring-line", brief ? "ps-1.5" : "ps-4")}>
             {words}
             {actions}
           </div>
