@@ -6090,6 +6090,8 @@
   "community.compose.campaignsHint": "Кампания, която сте започнали, се прикачва към публикацията ви като карта.",
   "community.compose.noCampaigns": "Още не сте започнали кампания, която всички могат да видят.",
   "community.err.campaign": "Тази кампания не може да се прикачи към публикацията ви.",
+  "communityNew.noReplies": "Все още няма отговори",
+  "communityNew.editingReply": "Редактирате отговора си",
   "plus.life.once": "{price} еднократно",
   "plus.life.left": "Остават {left} от {places}",
   "plus.life.foundingLine": "Първите двадесет са Членове основатели, номерирани завинаги. След това {price}.",

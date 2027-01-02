@@ -101,7 +101,7 @@ describe("Today on a computer", () => {
 
   it("takes the head's own prayer out of its column (Morning prayers once), and a part left empty out of the row", () => {
     expect(today).toContain("const held = useHeldRuleId();");
-    expect(today).toContain("<DayTimeline variant=\"day\" columns={wide} held={held ?? null}");
+    expect(today).toContain("<DayTimeline columns={wide} held={held ?? null}");
     const timeline = read("components/prayers/DayTimeline.tsx");
     expect(timeline).toContain('held === slot.id && "lg:hidden"');
     expect(timeline).toContain("const allHeld = columns && held !== null && slots.every((s) => s.id === held);");
@@ -117,7 +117,7 @@ describe("Today on a computer", () => {
     const rule = read("components/prayers/TodayHourRule.tsx");
     expect(rule).toContain("export function useHeldRuleId(): string | null | undefined {");
     expect(rule).toContain("if (hour === null) return undefined;");
-    expect(today).toContain('<DayTimeline variant="day" columns={wide} held={held ?? null} waiting={held === undefined}');
+    expect(today).toContain('<DayTimeline columns={wide} held={held ?? null} waiting={held === undefined}');
     const timeline = read("components/prayers/DayTimeline.tsx");
     expect(timeline).toContain('columns && waiting && "lg:invisible"');
     // The Church's day keeps the row's shape while it loads, so nothing under it moves when the day lands.

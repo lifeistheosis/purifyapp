@@ -16,7 +16,8 @@ import { requestQuoteFocus, takeQuoteFocus, takeQuoteLanding } from "@/lib/readi
  *
  * "See all" on /reading/ was the router's soft visit to the same page, and the
  * room turned into its list in one frame (51% at 195ms). Now it opens in
- * place through the house's in-page move (lib/ui/inPageMove.ts).
+ * place through the house's in-page move (lib/ui/inPageMove.ts), and since
+ * January 2027 the room makes the change itself (lib/reading/roomAddress.ts).
  */
 const ROOT = join(__dirname, "..", "..", "..");
 const read = (p: string) => readFileSync(join(ROOT, p), "utf8");
@@ -61,19 +62,23 @@ describe("a page opened to light a quotation lands once", () => {
 
 describe("See all opens the room's list in place", () => {
   const src = read("components/reading/CoverRow.tsx");
+  const room = read("components/reading/ReadingRoom.tsx");
 
-  it("a See all that is a query on the room moves in place, held until the list is drawn", () => {
-    expect(src).toContain("onClick={(e) => openListInPlace(e, seeAll)}");
-    const fn = src.slice(src.indexOf("export function openListInPlace"), src.indexOf("/** Whether a row is about to be seen"));
-    expect(fn).toMatch(/if \(!href\.startsWith\("\?"\) \|\| e\.defaultPrevented \|\| e\.button > 0 \|\| e\.metaKey \|\| e\.ctrlKey \|\| e\.shiftKey \|\| e\.altKey\) return;/);
-    expect(fn).toContain("e.preventDefault();");
-    // A state of null, so the router hears the address and the room reads it.
-    expect(fn).toContain('movePageUntil(() => window.history.pushState(null, "", href), awaitArrival(SEE_ALL_ARRIVED));');
+  it("a door to one of the room's own lists is opened by the room, and is a link anywhere else", () => {
+    const fn = src.slice(src.indexOf("export function useOpenList"), src.indexOf('/** "See all", beside a shelf'));
+    expect(fn).toMatch(/if \(!open \|\| !href\?\.startsWith\("\?"\) \|\| e\.defaultPrevented \|\| e\.button > 0 \|\| e\.metaKey \|\| e\.ctrlKey \|\| e\.shiftKey \|\| e\.altKey\) return;/);
+    expect(fn).toMatch(/e\.preventDefault\(\);\s*open\(href\);/);
+    // Every one of them: a shelf's, the season's, and a Father's face.
+    expect(src).toContain("{seeAll ? <SeeAll href={seeAll} /> : null}");
+    expect(read("components/reading/SeasonCard.tsx")).toContain("<SeeAll href={`?theme=${season}`} />");
+    expect(read("components/reading/Fathers.tsx")).toContain("useOpenList(to)");
   });
 
-  it("the rows say the list has come as they leave, in the change that draws it", () => {
-    expect(src).toContain("useLayoutEffect(() => () => arrive(SEE_ALL_ARRIVED), []);");
-    // And the room does draw its list in the rows' place (components/reading/ReadingRoom.tsx).
-    expect(read("components/reading/ReadingRoom.tsx")).toMatch(/\{open \? \(\s*<ReadingSearch [^>]*\/>\s*\) : \(\s*<div data-reading-home="">/);
+  it("the room moves into it itself, never held for the router, and its books travel from the shelf to their rows", () => {
+    // Until January 2027 the picture was held until the router had drawn the list, for 320ms at most: past that, on a slow
+    // phone, the list came in one frame (54% of the screen at 279ms in Android 127).
+    expect(room).toMatch(/movePageUntil\(\(\) => into\(plain\(href\)\), Promise\.resolve\(\), \{\s*glides: \[\.\.\.books\.values\(\)\],\s*lands: /);
+    expect(room).toContain("<OpenList.Provider value={openList}>");
+    expect(room).toMatch(/\{open \? \(\s*<ReadingSearch [^>]*\/>\s*\) : \(/);
   });
 });

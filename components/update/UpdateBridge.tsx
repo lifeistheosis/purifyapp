@@ -75,11 +75,11 @@ export function UpdateBridge() {
       openFull
       bodyClassName="space-y-5"
     >
-      <p className="font-serif text-body leading-[1.7] text-paper/85">
+      <p className="font-serif text-body leading-[1.7] text-ink">
         {t("update.body")}
       </p>
 
-      <p className="font-sans text-caption text-paper/60">
+      <p className="font-sans text-caption text-quiet">
         {t("update.versions", {
           installed: status.installed,
           latest: status.latestName,
@@ -105,7 +105,7 @@ export function UpdateBridge() {
         <button
           type="button"
           onClick={close}
-          className="ui-quiet w-full focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-4"
+          className="ui-quiet w-full focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-4"
         >
           {t("update.later")}
         </button>

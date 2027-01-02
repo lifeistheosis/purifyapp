@@ -6090,6 +6090,8 @@
   "community.compose.campaignsHint": "Başlattığınız bir kampanya, gönderinizle birlikte onun kartı olarak gider.",
   "community.compose.noCampaigns": "Henüz herkesin görebileceği bir kampanya başlatmadınız.",
   "community.err.campaign": "O kampanya gönderinizle birlikte gidemez.",
+  "communityNew.noReplies": "Henüz yanıt yok",
+  "communityNew.editingReply": "Yanıtınızı düzenliyorsunuz",
   "plus.life.once": "{price} tek seferlik",
   "plus.life.left": "{places} yerden {left} kaldı",
   "plus.life.foundingLine": "İlk yirmi kişi, numarası kalıcı olan Kurucu Üyelerdir. Sonrasında {price}.",

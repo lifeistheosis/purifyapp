@@ -6090,6 +6090,8 @@
   "community.compose.campaignsHint": "Ένα αίτημα που ξεκινήσατε συνοδεύει την ανάρτησή σας ως κάρτα της.",
   "community.compose.noCampaigns": "Δεν έχετε ξεκινήσει ακόμη αίτημα που να μπορούν να το δουν όλοι.",
   "community.err.campaign": "Αυτό το αίτημα δεν μπορεί να συνοδεύσει την ανάρτησή σας.",
+  "communityNew.noReplies": "Δεν υπάρχουν ακόμη απαντήσεις",
+  "communityNew.editingReply": "Επεξεργασία της απάντησής σας",
   "plus.life.once": "{price} εφάπαξ",
   "plus.life.left": "Απομένουν {left} από {places}",
   "plus.life.foundingLine": "Τα πρώτα είκοσι είναι Ιδρυτικά Μέλη, με αριθμό για πάντα. Έπειτα {price}.",

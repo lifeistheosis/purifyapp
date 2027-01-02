@@ -31,7 +31,11 @@
  *     the reader was; lib/ui/returnPlace.ts puts them back on the link they
  *     had tapped.
  *   - A link to a place on a page (#post-…, #v11, #s4). The router scrolls
- *     to it.
+ *     to it. A name the page does not have is no place on it: a study's part
+ *     (#part-2), a prayer that opens over its page (#begin). The router then
+ *     leaves the scroll as the page before it stood, and Begin on a study
+ *     opened its first part 445 to 784px down (the check of Android 127), so
+ *     such a page starts at its top like any other.
  *   - A page that puts the reader back where they left off (a Father's work,
  *     lib/reader/position). It scrolls after this does, and wins.
  *
@@ -123,6 +127,19 @@ export function cameBack(): boolean {
   }
 }
 
+/** Whether the address names a place that this page has, which the router scrolls to. */
+function namesAPlace(): boolean {
+  const said = window.location.hash.slice(1);
+  if (!said) return false;
+  let name = said;
+  try {
+    name = decodeURIComponent(said);
+  } catch {
+    // Not an encoded name: asked for as it stands.
+  }
+  return document.getElementById(name) !== null || document.getElementsByName(name).length > 0;
+}
+
 /** Hands scroll anchoring back to the browser. Safe to call at any time. */
 export function endScrollHold(): void {
   releaseHold?.();
@@ -137,7 +154,7 @@ export function onRouteCommitted(): "reset" | "traversal" | "hash" | "none" {
   const back = takeTraversal();
   arrival = { path: currentPath(), back };
   if (back) return "traversal";
-  if (window.location.hash) return "hash";
+  if (namesAPlace()) return "hash";
 
   endScrollHold();
   const root = document.documentElement;

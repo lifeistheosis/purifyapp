@@ -87,7 +87,7 @@ function names(entry: string, el: { classes: Set<string>; attrs: Set<string> }):
 describe("the tab bar on a look", () => {
   it("is drawn solid, pinned in the apps by .tab-topbar and not by the sticky class", () => {
     const bar = tabBar();
-    expect(bar.classes.has("bg-night")).toBe(true);
+    expect(bar.classes.has("bg-page")).toBe(true);
     expect(bar.classes.has("tab-topbar")).toBe(true);
     expect(bar.attrs.has("data-tab-topbar")).toBe(true);
     expect(bar.classes.has("sticky")).toBe(false);

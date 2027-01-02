@@ -164,7 +164,7 @@ describe("the ways in", () => {
   it("the Library leads to it, first in its list of places", () => {
     // Continue reading's See all led here until the Library was rebuilt (N24) and the book in hand lay open at its head.
     const page = read("app/(app)/reading/page.tsx");
-    expect(/const places: LibraryPlace\[\] = \[\s*\{ href: "([^"]+)", labelKey: "([^"]+)"/.exec(page)?.slice(1)).toEqual(["/reading/books", "reading.books.title"]);
+    expect(/const places: \(LibraryPlace \| LibraryBook\)\[\] = \[\s*\{ href: "([^"]+)", labelKey: "([^"]+)"/.exec(page)?.slice(1)).toEqual(["/reading/books", "reading.books.title"]);
   });
 
   it("You leads to it, first of the reader's own rows", () => {

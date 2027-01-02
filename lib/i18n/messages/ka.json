@@ -6090,6 +6090,8 @@
   "community.compose.campaignsHint": "თქვენ მიერ დაწყებული კამპანია პოსტს ბარათად დაერთვის.",
   "community.compose.noCampaigns": "ჯერ არ დაგიწყიათ კამპანია, რომელსაც ყველა ხედავს.",
   "community.err.campaign": "ეს კამპანია თქვენს პოსტს ვერ დაერთვის.",
+  "communityNew.noReplies": "პასუხები ჯერ არ არის",
+  "communityNew.editingReply": "თქვენი პასუხის რედაქტირება",
   "plus.life.once": "{price} ერთჯერადად",
   "plus.life.left": "დარჩა {left} {places}-დან",
   "plus.life.foundingLine": "პირველი ოცი დამფუძნებელი წევრია, სამუდამოდ დანომრილი. შემდეგ {price}.",

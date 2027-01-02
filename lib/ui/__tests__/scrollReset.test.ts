@@ -19,7 +19,7 @@ import {
 
 type Listener = () => void;
 
-function stubBrowser(hash = "", pathname = "/discover/") {
+function stubBrowser(hash = "", pathname = "/discover/", names: string[] = []) {
   const listeners = new Map<string, Set<Listener>>();
   const style = new Map<string, string>();
   const scrolls: [number, number][] = [];
@@ -39,6 +39,8 @@ function stubBrowser(hash = "", pathname = "/discover/") {
     },
   };
   const doc = {
+    getElementById: (id: string) => (names.includes(id) ? {} : null),
+    getElementsByName: () => [],
     documentElement: {
       style: {
         setProperty: (k: string, v: string) => void style.set(k, v),
@@ -119,10 +121,26 @@ describe("scroll reset on a forward navigation", () => {
   });
 
   it("leaves a link to a place on a page to the router", () => {
-    const b = stubBrowser("#post-123");
+    const b = stubBrowser("#post-123", "/community/", ["post-123"]);
     expect(onRouteCommitted()).toBe("hash");
     expect(b.scrolls).toEqual([]);
     expect(b.style.has("overflow-anchor")).toBe(false);
+  });
+
+  it("starts at its top a page that has no such place: a study's part, a prayer that opens over its page", () => {
+    // Begin on a study opened its first part as far down as the study's own page stood, 445 to 784px (the check of Android 127).
+    for (const [hash, pathname] of [["#part-1", "/theology/filioque/read/"], ["#begin", "/prayers/morning/"], ["#morning", "/prayers/personal/"], ["#%", "/prayers/"]]) {
+      resetScrollResetForTests();
+      const b = stubBrowser(hash, pathname, ["study-part-1", "begin-again"]);
+      expect(onRouteCommitted(), hash).toBe("reset");
+      expect(b.scrolls, hash).toEqual([[0, 0]]);
+    }
+  });
+
+  it("finds a place whose name is not in English letters", () => {
+    const b = stubBrowser(`#${encodeURIComponent("Γένεσις")}`, "/bible/", ["Γένεσις"]);
+    expect(onRouteCommitted()).toBe("hash");
+    expect(b.scrolls).toEqual([]);
   });
 
   it("a second navigation during the hold starts a fresh one, and one release ends it", () => {

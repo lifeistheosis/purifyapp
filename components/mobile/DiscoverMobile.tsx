@@ -223,7 +223,7 @@ export function DiscoverMobile({ nonce }: { nonce?: string } = {}) {
         <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: PLACES_PREPAINT }} />
       </div>
 
-      <p className="mt-10 text-center font-serif italic text-detail text-paper/45 leading-[1.55]">
+      <p className="mt-10 text-center font-serif italic text-detail text-quiet leading-[1.55]">
         <T k="ui.throughThePrayersOfOur" />
         <br />
         <T k="ui.lordJesusChristOurGod" />

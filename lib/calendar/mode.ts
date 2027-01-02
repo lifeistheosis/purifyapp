@@ -8,8 +8,8 @@ import {
 
 /**
  * The liturgical mode of a day: the one fact the Domestic Church Matrix and
- * the Catechumen Corner colour themselves by (`data-mode` on a `.lit-surface`
- * root; the tokens live in app/globals.css). Spec:
+ * the Catechumen Corner colour themselves by (`data-mode` on its
+ * root). Spec:
  * docs/design/family-matrix-and-catechumen-corner.md, section 1.3.
  *
  * This module authors nothing. It reads the same two facts the month grid
