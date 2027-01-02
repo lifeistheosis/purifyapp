@@ -15,14 +15,14 @@ import { TILE_PREVIEWS } from "@/lib/discover/tilePreviews.generated";
 export const COMMUNITY_PICTURE = "/discover/tiles/chat.webp";
 
 /**
- * The head of Community (1.8, the owner's pick of r3-02, "B with A's top"):
- * the page's name, the bell, and the one switch, Pray together and Talk
- * together.
+ * The head of Community: the page's name, the bell, and the one switch, Pray
+ * together and Talk together (2.1, note 44: the one design's page name and
+ * choice).
  *
- * In Pray together it is A's head: the Pentecost icon fades in behind the
- * name and melts into the page (app/globals.css, "Community: Pray together
- * and Talk together"), and the campaign running now sits under the switch
- * (PrayTogether), gone when none runs. Talk together is B's plain head.
+ * In Pray together the Pentecost icon fades in behind the name and melts into
+ * the page (app/globals.css, "Community: Pray together and Talk together"), and
+ * the campaign running now sits under the switch (PrayTogether), gone when none
+ * runs. Talk together is the plain head.
  *
  * The switch is not drawn in a group's thread, which is a conversation of
  * its own with its own way back out; and since 1.9 it is the door to Pray
@@ -82,20 +82,21 @@ export function CommunityHead({
         </div>
       ) : null}
 
-      <header className="relative mx-auto w-full max-w-[720px] px-5 pt-8 md:pt-12 lg:max-w-[1060px]">
-        <div className="flex items-start justify-between gap-3">
-          <h1 className="community-head-title text-heading leading-[1.1] text-paper">{t("community.title")}</h1>
+      <header className="relative mx-auto w-full max-w-[720px] px-5 pt-5 md:pt-10 lg:max-w-[1060px]">
+        <div className="flex min-h-[44px] items-center justify-between gap-3">
+          <h1 className="community-head-title text-title text-ink">{t("community.title")}</h1>
           {bell}
         </div>
         {door === "open" ? (
-          <div className={cn("mt-4 lg:max-w-[720px]", arrives && "community-door-arrives")}>
+          // On a computer as wide as the posts under it: the reader's own card and the room before it are left clear.
+          <div className={cn("mt-3 lg:me-[calc(300px+var(--spacing)*10)]", arrives && "community-door-arrives")}>
             <PrayTalkSwitch half={half} onChoose={onChoose} idBase={idBase} />
           </div>
         ) : door === "none" ? null : (
           // The switch's place, and nothing in it: the same two measures the
-          // switch and its wrapper wear (mt-4 above, h-[52px]), so the two
-          // are one size whatever the reader's text size makes of a rem.
-          <div aria-hidden data-door-place={door} className="community-door-place mt-4 h-[52px]" />
+          // switch and its wrapper wear (mt-3 above, 44px), so the two are one
+          // size whatever the reader's text size makes of a rem.
+          <div aria-hidden data-door-place={door} className="community-door-place mt-3 h-[44px]" />
         )}
       </header>
     </div>

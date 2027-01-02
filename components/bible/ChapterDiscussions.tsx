@@ -9,6 +9,7 @@ import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Sheet } from "@/components/ui/Sheet";
 import { fetchCommunityPosts } from "@/lib/community/client";
 import { communityEnabled } from "@/lib/community/flags";
+import { postHref } from "@/lib/community/postAddress";
 import { timeAgo, type CommunityPost } from "@/lib/community/types";
 import { useOnceBelow } from "@/lib/ui/useOnceBelow";
 
@@ -104,7 +105,7 @@ export function ChapterDiscussions({ book, bookName, chapter }: { book: string; 
             <li key={p.id}>
               {/* No well: the border holds the card. */}
               <Link
-                href={`/community#post-${p.id}`}
+                href={postHref(p.id)}
                 className="flex items-start gap-3 rounded-[14px] bg-fill p-3"
               >
                 <CommunityAvatar name={p.author_name} url={p.author_avatar} size={32} />

@@ -6123,6 +6123,8 @@
   "community.compose.campaignsHint": "A campaign you started goes with your post as its card.",
   "community.compose.noCampaigns": "You have not started a campaign that everyone can see yet.",
   "community.err.campaign": "That campaign can't go with your post.",
+  "communityNew.noReplies": "No replies yet",
+  "communityNew.editingReply": "Editing your reply",
   "sectionFaq.all": "All questions",
   "sectionFaq.title.prayers": "About Prayers",
   "sectionFaq.title.saints": "About the Saints",

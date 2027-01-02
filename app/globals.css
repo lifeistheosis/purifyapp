@@ -7967,63 +7967,7 @@ html[data-input="keyboard"] .search-door:focus-visible {
  animation: none;
 }
 
-/* ── What a notification points at (components/community, 1.5.2) ───────
-   A tapped notification brings its post into view and, in an open thread, the
-   reply it was about. Each is lit in the shop's gold for a couple of seconds:
-   a ring that arrives at once and a wash under it, both fading out, so the
-   eye lands on the thing and the thing then goes back to being the page.
-
-   Two pseudo-elements whose opacity is all that moves, so it runs on the
-   compositor. The ring is inset: a post card is `content-visibility: auto`,
-   which clips anything drawn outside its own box. No fill mode, so nothing is
-   left behind when it ends. Under the motion switch the ring simply stands
-   until the class is taken away. */
-@keyframes notify-wash {
- 0% { opacity: 0; }
- 14% { opacity: 0.13; }
- 100% { opacity: 0; }
-}
-@keyframes notify-ring {
- 0% { opacity: 0; }
- 14% { opacity: 0.9; }
- 100% { opacity: 0; }
-}
-.notify-lit {
- position: relative;
-}
-.notify-lit::before,
-.notify-lit::after {
- content: "";
- position: absolute;
- inset: 0;
- border-radius: inherit;
- pointer-events: none;
- opacity: 0;
-}
-/* For a row with no box of its own (a reply in a thread): the light reaches
-   past the words instead of the row growing padding and shifting the thread. */
-.notify-lit-loose::before,
-.notify-lit-loose::after {
- inset: -6px -8px;
- border-radius: 12px;
-}
-.notify-lit::before {
- background: var(--color-premium);
- animation: notify-wash 2.6s var(--ease-house) 0.12s;
-}
-.notify-lit::after {
- box-shadow: inset 0 0 0 2px var(--color-premium);
- animation: notify-ring 2.6s var(--ease-house) 0.12s;
-}
-:where([data-motion="reduce"]) .notify-lit::before {
- animation: none;
-}
-:where([data-motion="reduce"]) .notify-lit::after {
- animation: none;
- opacity: 0.6;
-}
-
-/* ── A long message, folded (components/community, 1.8) ───────────────
+/* ── A long passage, folded (components/theology; Community's own in 1.8) ───────
    The owner's note 19 of build 80: folded, a long message ran its
    paragraphs and lists together into one block, which undid the way the
    writer laid it out. That was on purpose: the fold was a line clamp, and a
@@ -8034,8 +7978,8 @@ html[data-input="keyboard"] .search-door:focus-visible {
    a soft fade over its last line and a half instead of an ellipsis, so a cut
    on a blank line reads as well as one mid-sentence. The fade is drawn only
    where the words run past the fold (data-cut, measured in
-   CommunityClient.tsx), and it is a mask on the words, not a colour laid over
-   them, so it melts into whatever card the message is on, on every palette.
+   components/theology/useFolds.ts), and it is a mask on the words, not a colour
+   laid over them, so it melts into whatever card they are on, on every palette.
    A browser without the lh unit counts the lines in ems. */
 .post-fold {
  overflow: hidden;
@@ -8061,101 +8005,9 @@ html[data-input="keyboard"] .search-door:focus-visible {
  transition: none;
 }
 
-/* The open word over Talk together's feed has a rule under it. It is ::before:
-   ::after is .hit-44's, which gives a short word ("All", 18px wide) its 44px
-   to a finger (docs/1.9-build/notes/gate-run-1.md). */
-.community-tab[aria-selected="true"]::before {
- content: "";
- position: absolute;
- inset-inline: 0;
- bottom: -1px;
- height: 2px;
- border-radius: 2px;
- background: var(--color-paper);
-}
-/* Amen, Praying and Glory to God, in a small tray over the row: the owner's
-   pick of r3-30, A, with the lit candle of r3-30b (note 80 of build 86: the
-   praying figure opened them inside the row, so the row grew a line and every
-   post under it moved). The candle opens it (ResponseButtons). It is drawn at
-   the top of the page, fixed over the candle, never inside the post: a post
-   is content-visibility: auto, which clips what spills out of its box. A
-   raised surface lit from above, with a fine grain, a hairline and a long
-   soft shadow, its caret on the candle's middle (--caret, measured); stood
-   under the row when a bar covers the room over it, the caret points up. A
-   reply's tray is one size smaller. Plain values first, for a WebView without
-   color-mix (Android before 111). It rises out of the candle in 180ms, and
-   with Purify's motion off it is simply there. */
-.community-tray {
- --tray-caret: 13px;
- --tray-rise: 6px;
- border: 1px solid rgb(255 255 255 / 0.14);
- box-shadow: var(--shadow-float);
- border-color: var(--line);
- background: var(--card);
-}
-.community-tray[data-response-tray="reply"] {
- --tray-caret: 11px;
-}
-/* The caret: a square turned on its point, its two outer edges the tray's
-   hairline, its face the tray's own ground where it joins. --caret is
-   measured from the tray's outer edge, and this is placed inside its 1px
-   hairline, so the hairline comes off. */
-.community-tray::after {
- content: "";
- position: absolute;
- left: calc(var(--caret, 50%) - var(--tray-caret) / 2 - 1px);
- bottom: calc(var(--tray-caret) / -2);
- width: var(--tray-caret);
- height: var(--tray-caret);
- transform: rotate(45deg);
- border: 0 solid rgb(255 255 255 / 0.14);
- border-right-width: 1px;
- border-bottom-width: 1px;
- pointer-events: none;
- border-color: var(--line);
- background: var(--card);
-}
-.community-tray[data-below]::after {
- top: calc(var(--tray-caret) / -2);
- bottom: auto;
- border-width: 1px 0 0 1px;
-}
-/* The three: the words a little under full white, the reader's own lit. */
-.community-tray-choice {
- color: var(--color-paper);
- color: color-mix(in srgb, var(--color-paper) 88%, transparent);
-}
-.community-tray-choice[aria-pressed="true"] {
- color: var(--color-paper);
-}
-@keyframes community-tray-in {
- from {
-  opacity: 0;
-  transform: translateY(var(--tray-rise)) scale(0.94);
- }
-}
-/* backwards, not both: once it has arrived the tray is its own again, so a
-   press on one of the three is not held off by a finished animation. */
-.community-tray[data-placed] {
- transform-origin: var(--caret, 50%) 100%;
- animation: community-tray-in 180ms var(--ease-house) backwards;
-}
-.community-tray[data-below] {
- --tray-rise: -6px;
- transform-origin: var(--caret, 50%) 0;
-}
-:where([data-motion="reduce"]) .community-tray[data-placed] {
- animation: none;
-}
-
 .verified-tick-disc {
  fill: #a9abb3;
  fill: color-mix(in srgb, var(--color-paper) 62%, var(--color-night));
-}
-
-/* The rail a thread hangs from, under the writer's picture. */
-.community-rail {
- background: var(--line);
 }
 
 /* The clergy answer in a question's thread, standing first in its own light. */
@@ -8169,8 +8021,8 @@ html[data-input="keyboard"] .search-door:focus-visible {
    (lib/community/halves.ts, prayDoor). While it waits, the switch's place is
    kept, with nothing in it, so the page under it does not move when the
    switch comes. Its size is not written here: the place wears the same two
-   utilities the switch and its wrapper wear (CommunityHead: mt-4 and
-   h-[60px]), because a rem is 17px on a phone and 16px elsewhere, and a
+   utilities the switch and its wrapper wear (CommunityHead: mt-3 and
+   h-[44px]), because a rem is 17px on a phone and 16px elsewhere, and a
    size written in px here stood a pixel off the switch. A switch that comes
    into a kept place fades in. A place kept for nothing closes, on the house
    curve. With motion off, each is simply so.

@@ -61,6 +61,7 @@ export const READY_AHEAD_PAGES = [
   "/prayers/evening/",
   "/saints/", // Discover's first tile
   "/settings/", // You's way to Settings
+  "/community/", // Discover's people (2.1, note 44: "less laggy"); its question to the server waits for the tap (askAhead.ts)
 ] as const;
 
 /**

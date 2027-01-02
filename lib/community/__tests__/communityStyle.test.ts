@@ -13,13 +13,16 @@ import { describe, expect, it } from "vitest";
 const root = join(__dirname, "..", "..", "..");
 const read = (p: string) => readFileSync(join(root, p), "utf8").replace(/\r\n/g, "\n");
 const raw = read("app/globals.css");
-const css = raw.replace(/\/\*[\s\S]*?\*\//g, "");
+const bare = (sheet: string) => sheet.replace(/\/\*[\s\S]*?\*\//g, "");
+const css = bare(raw);
+/** The feed's own sheet, where a post, the candle's tray and the reply field are drawn. */
+const feed = bare(read("components/community/feed/feed.css"));
 
 /** Every body of a rule whose selector list is exactly `selector`, together. */
-function bodies(selector: string): string {
+function bodies(selector: string, sheet = css): string {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const re = new RegExp(`(^|[{};])\\s*${escaped}\\s*\\{([^}]*)\\}`, "g");
-  return [...css.matchAll(re)].map((m) => m[2]).join("\n");
+  return [...sheet.matchAll(re)].map((m) => m[2]).join("\n");
 }
 
 /** Community's block, from its heading to the next section's. */
@@ -68,15 +71,13 @@ describe("the lights", () => {
     expect(block).not.toMatch(/gold|#d4af37|#c9a25a|yellow/i);
   });
 
-  it("hold no shadow under the name on paper, and keep the open word's rule", () => {
+  it("hold no shadow under the name on paper", () => {
     expect(bodies(".community-on-picture .community-head-title")).toMatch(/text-shadow: 0 2px 18px rgb\(0 0 0 \/ calc\(0\.8 - 0\.8 \* var\(--light\)\)\);/);
-    // The open word's rule is ::before (::after is .hit-44's, the word's 44px to a finger).
-    expect(bodies('.community-tab[aria-selected="true"]::before')).toMatch(/background/);
   });
 
   it("stands on the look's own card, fill and line, which every WebView can draw", () => {
-    for (const sel of [".community-rail", ".community-clergy-answer"]) {
-      const body = bodies(sel);
+    for (const [sel, sheet] of [[".community-clergy-answer", css], [".community-tray", feed], [".reply-box", feed]]) {
+      const body = bodies(sel, sheet);
       expect(body, sel).toMatch(/var\(--(?:card|fill|line|accent|quiet|ink)\)/);
       expect(body, sel).not.toMatch(/background[^;]*color-mix\(/);
     }
@@ -89,6 +90,12 @@ describe("the lights", () => {
       expect(mix, sel).toBeGreaterThan(-1);
       const prop = body.slice(0, mix).split(";").pop()!.split(":")[0].trim();
       expect(body.slice(0, body.lastIndexOf(`${prop}:`)), `${sel}: a plain ${prop} first`).toContain(`${prop}:`);
+    }
+    // In the feed's own sheet every mix, should one come.
+    for (const [, sel, body] of feed.matchAll(/([^{};]+)\{([^{}]*color-mix\([^{}]*)\}/g)) {
+      const mix = body.split(";").findIndex((line) => line.includes("color-mix("));
+      const prop = body.split(";")[mix].split(":")[0].trim();
+      expect(body.split(";").slice(0, mix).some((line) => line.trim().startsWith(`${prop}:`)), `${sel.trim()}: a plain ${prop} first`).toBe(true);
     }
   });
 });

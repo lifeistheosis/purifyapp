@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { searchesItself, shouldShowBack } from "@/lib/nav/backBar";
+import { backFloor, searchesItself, shouldShowBack } from "@/lib/nav/backBar";
 import { SectionInfo } from "@/components/faq/SectionInfo";
 import { TOP_BACK, TOP_BAR, TOP_ICON } from "@/components/nav/topPlate";
 import { SearchTrigger } from "@/components/search/SearchTrigger";
@@ -92,7 +92,7 @@ export function NativeBackBar() {
       // On a long page it steps aside as every other top bar does (lib/ui/scrollAway.ts).
       data-back-bar=""
     >
-      <button type="button" data-bar-part="" onClick={() => goBack(router, "/")} aria-label={t("nav.back")} className={TOP_BACK}>
+      <button type="button" data-bar-part="" onClick={() => goBack(router, backFloor(pathname, window.location.search))} aria-label={t("nav.back")} className={TOP_BACK}>
         <ChevronLeft {...TOP_ICON} className="rtl:-scale-x-100" />
       </button>
       <div data-bar-part="" className="ms-auto flex shrink-0 items-center gap-0.5">

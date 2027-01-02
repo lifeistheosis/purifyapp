@@ -409,12 +409,13 @@ const WALKS = {
       await ctx.close();
     };
     const said1 = "Thank you for asking. We keep Wednesdays and Fridays.";
-    const reply = (page) => page.locator(`#post-${POST.id} [data-reply-box] textarea`).first();
+    // A post's answers are written on its own page (2.1): the card's third button opens it, at the field.
+    const reply = (page) => page.locator("[data-post-page] [data-reply-box] textarea").first();
     await asked(
       "a reply half written",
       "/community",
       async (page) => {
-        await page.locator(`#post-${POST.id} button[aria-controls$="-replies"]`).first().tap();
+        await page.locator(`article[data-post="${POST.id}"] .post-actions > button`).last().tap();
         await reply(page).tap();
         await page.keyboard.type(said1);
       },

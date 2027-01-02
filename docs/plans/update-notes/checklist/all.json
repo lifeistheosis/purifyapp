@@ -26,7 +26,7 @@
  "39": {"shots": [{"say": "The Ecumenical Councils", "open": "/councils/"}, {"say": "One council", "open": "/councils/first-nicaea/", "do": [["down", 560]]}]},
  "41": {"shots": [{"say": "Your Community profile", "open": "/account/profile/edit/"}]},
  "42": {"shots": [{"say": "Further down, where you choose: the card is out of sight", "open": "/account/profile/edit/", "do": [["down", 1250]]}]},
- "43": {"shots": [{"say": "The form for clergy", "open": "/account/profile/edit/", "do": [["words", "^verified clergy$"], ["tap", "css:[id*=clergy] button"], ["wait", 700]]}]},
+ "43": {"shots": [{"say": "The form for clergy", "open": "/account/profile/edit/", "do": [["tap", "^privacy$"], ["wait", 700], ["words", "^verified clergy$"], ["tap", "css:[id*=clergy] button"], ["wait", 700]], "old": {"do": [["words", "^verified clergy$"], ["tap", "css:[id*=clergy] button"], ["wait", 700]]}}]},
  "44": {"shots": [{"say": "Talk together", "open": "/community/", "answers": {"/api/campaigns/open": {"open": true, "parts": {"many": true, "pictures": false}}, "/api/campaigns": {"campaigns": []}, "/api/campaigns/circles": {"circles": [], "campaigns": []}}, "do": [["tap", "^talk together$"], ["wait", 700]]}]},
  "45": {"shots": [{"say": "Under a post: like, candle, replies", "open": "/community/", "do": [["down", 330]]}]},
  "46": {"shots": [{"say": "Pray together", "open": "/community/", "answers": {"/api/campaigns/open": {"open": true, "parts": {"many": true, "pictures": false}}, "/api/campaigns": {"campaigns": []}, "/api/campaigns/circles": {"circles": [], "campaigns": []}}, "do": [["tap", "^pray together$"], ["wait", 900]]}]},
