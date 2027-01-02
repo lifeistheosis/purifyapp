@@ -2,7 +2,7 @@
 
 **Collected January 1 and 2, 2027, and read again on January 2 by one who had not written it.** The second reader opened the page named for each row of the first two lists and of “Near to these lands”, and held the last table to both forms of the bishops’ list, day by day. What was not read again stands at the end.
 
-**For Ven and his priest.** Nothing here is in the app yet, except who is marked so. The questions for a priest are below.
+**For Ven and his priest.** Since January 2, 2027 fourteen saints of the first list have a page of their own, in English and in Spanish, besides those who had one already: the last column says who. Each has its sheet in `hispanic/`: where the sources lie, and what is sure. The questions for a priest are below.
 
 ## The short answer
 
@@ -18,12 +18,12 @@ Each stands on the calendar of at least one canonical Church. “The bishops” 
 | Saint | Day | Where | Died | Who keeps the day | In the app |
 |---|---|---|---|---|---|
 | St. Theodosius the Great | January 17 | Emperor. Born and brought up in Spain, says [Theodoret, Church History V 5](https://www.newadvent.org/fathers/27025.htm) | 395 | [OCA](https://www.oca.org/saints/all-lives/2027/01/17), [Greece](https://apostoliki-diakonia.gr/eortologio/january/17-january/) | page |
-| St. Fructuosus, Bishop of Tarragona, with his deacons Augurius and Eulogius | January 21 | Tarragona | 259 | [OCA](https://www.oca.org/saints/all-lives/2027/01/21), the bishops | no |
+| St. Fructuosus, Bishop of Tarragona, with his deacons Augurius and Eulogius | January 21 | Tarragona | 259 | [OCA](https://www.oca.org/saints/all-lives/2027/01/21), the bishops | page |
 | Sts. Theophilus, Saturninus and Revocatus, martyrs | February 6 | Spain. The page names no town | between 249 and 251 | [Greece](https://apostoliki-diakonia.gr/eortologio/february/6-february/) | no |
-| St. Leander, Bishop of Seville | February 27 (the bishops: March 13) | Seville. In his day the Goths came back to the faith of Nicaea | about 600 | [OCA](https://www.oca.org/saints/all-lives/2027/02/27), [Greece](https://apostoliki-diakonia.gr/eortologio/february/27-february/), the bishops | no |
-| St. Pacian, Bishop of Barcelona | March 9 | Barcelona | about 390 | [Greece](https://apostoliki-diakonia.gr/eortologio/march/9-march/), the bishops | no |
-| St. Eulogius of Córdoba, priest and martyr, with St. Leocritia | March 11 (the bishops: St. Leocritia March 15) | Córdoba | 859 | [Greece](https://apostoliki-diakonia.gr/eortologio/march/11-march/), the bishops | no |
-| St. Martin, Archbishop of Braga | March 20 | Braga, Portugal. Born in Pannonia, today Hungary | about 580 | [Moscow](https://orthochristian.com/118409.html), the bishops | no |
+| St. Leander, Bishop of Seville | February 27 (the bishops: March 13) | Seville. In his day the Goths came back to the faith of Nicaea | about 600 | [OCA](https://www.oca.org/saints/all-lives/2027/02/27), [Greece](https://apostoliki-diakonia.gr/eortologio/february/27-february/), the bishops | page |
+| St. Pacian, Bishop of Barcelona | March 9 | Barcelona | about 390 | [Greece](https://apostoliki-diakonia.gr/eortologio/march/9-march/), the bishops | page |
+| St. Eulogius of Córdoba, priest and martyr, with St. Leocritia | March 11 (the bishops: St. Leocritia March 15) | Córdoba | 859 | [Greece](https://apostoliki-diakonia.gr/eortologio/march/11-march/), the bishops | page |
+| St. Martin, Archbishop of Braga | March 20 | Braga, Portugal. Born in Pannonia, today Hungary | about 580 | [Moscow](https://orthochristian.com/118409.html), the bishops | page |
 | St. Isidore, Bishop of Seville | April 4 | Seville | 636 | [OCA](https://www.oca.org/saints/all-lives/2027/04/04), [Greece](https://apostoliki-diakonia.gr/eortologio/april/4-april/), the bishops | page |
 | Sts. Agapius and Secundinus, bishops and martyrs | April 29 | Born in Spain. Bishops in Numidia, in Africa, and martyred there | 259 | [Greece](https://apostoliki-diakonia.gr/eortologio/april/29-april/) | no |
 | Sts. Isidore, Elias and Paul, martyrs | April 30 (the bishops: April 17) | Córdoba | 856 | [Greece](https://apostoliki-diakonia.gr/eortologio/april/30-april/), the bishops | no |
@@ -32,20 +32,20 @@ Each stands on the calendar of at least one canonical Church. “The bishops” 
 | Sts. Epitacius, Bishop of Tui, and Basil, Bishop of Braga | May 23 | Tui, in Galicia, and Braga, Portugal | 1st century | [Greece](https://apostoliki-diakonia.gr/eortologio/may/23-may/) | no |
 | St. Justus, Bishop of Urgell | May 28 | Urgell, in Catalonia | after 527 (the bishops: about 550) | [Greece](https://apostoliki-diakonia.gr/eortologio/may/28-may/), the bishops | no |
 | Sts. John, Voto and Felix, hermits | May 29 | San Juan de la Peña, in the Pyrenees | 8th century | [Greece](https://apostoliki-diakonia.gr/eortologio/may/29-may/), the bishops | no |
-| St. Isaac of Córdoba, monk and martyr | June 3 | Córdoba | 851 (Greece: 852) | [Greece](https://apostoliki-diakonia.gr/eortologio/june/3-june/), the bishops | no |
+| St. Isaac of Córdoba, monk and martyr | June 3 | Córdoba | 851 (Greece: 852) | [Greece](https://apostoliki-diakonia.gr/eortologio/june/3-june/), the bishops | page |
 | Sts. Peter the priest, Walabonsus the deacon, Sabinian, Wistremund, Habentius and Jeremiah, martyrs | June 7 | Córdoba | 851 | [Greece](https://apostoliki-diakonia.gr/eortologio/june/7-june/), the bishops | no |
-| St. Melania the Elder | June 8 | Of a Spanish house. Rome, Egypt and Jerusalem | 410 | [Greece](https://apostoliki-diakonia.gr/eortologio/june/8-june/), the bishops | no |
+| St. Melania the Elder | June 8 | Of a Spanish house. Rome, Egypt and Jerusalem | 410 | [Greece](https://apostoliki-diakonia.gr/eortologio/june/8-june/), the bishops | page |
 | Sts. Cyriacus and Paula, martyrs | June 18 | Málaga | 305 | [Greece](https://apostoliki-diakonia.gr/eortologio/june/18-june/) | no |
 | St. Lawrence the Archdeacon | August 10 | Martyred in Rome. The bishops count him among the saints of Spain. His birth in Huesca is a tradition | 258 | [OCA](https://www.oca.org/saints/all-lives/2027/08/10), [Greece](https://apostoliki-diakonia.gr/eortologio/august/10-avgoustou/), the bishops | page |
-| St. Eulalia of Barcelona | August 22 (the bishops: February 12 in Spanish, August 22 in Russian) | Barcelona | early 4th century | [OCA](https://www.oca.org/saints/all-lives/2027/08/22), [Moscow](https://orthochristian.com/118409.html), the bishops | no |
+| St. Eulalia of Barcelona | August 22 (the bishops: February 12 in Spanish, August 22 in Russian) | Barcelona | early 4th century | [OCA](https://www.oca.org/saints/all-lives/2027/08/22), [Moscow](https://orthochristian.com/118409.html), the bishops | page |
 | St. Hosius, Bishop of Córdoba | August 27 | Córdoba | 359 | [OCA](https://www.oca.org/saints/all-lives/2027/08/27), [Moscow](https://orthochristian.com/118409.html), the bishops | page |
 | Sts. Xanthippe and Polyxena | September 23 | Spain, in the days of the Apostles | 1st century | [OCA](https://www.oca.org/saints/all-lives/2027/09/23), [Greece](https://apostoliki-diakonia.gr/eortologio-agion?month=september) | named on the day |
-| St. Hermenegild, martyr | November 1 | Prince of the Goths in Spain. He would not take communion from an Arian bishop | 585 (the OCA: 586) | [OCA](https://www.oca.org/saints/all-lives/2027/11/01), [Moscow](https://orthochristian.com/118409.html), the bishops | no |
-| St. Vincent of Zaragoza (Saragossa), deacon and martyr | November 11 (Greece: January 22) | Zaragoza and Valencia | 304 | [OCA](https://www.oca.org/saints/all-lives/2027/11/11), [Greece](https://apostoliki-diakonia.gr/eortologio/january/22-january/), [Moscow](https://orthochristian.com/118409.html), the bishops | no |
-| St. Emilian (Millán) of Cogolla | November 12 | La Rioja | 574 | [Moscow](https://orthochristian.com/118409.html), the bishops | no |
-| Sts. Acisclus and Victoria of Córdoba | November 17 (the bishops in Spanish: November 18) | Córdoba | 3rd century | [Moscow](https://orthochristian.com/118409.html) (St. Victoria alone), the bishops | no |
-| St. Leocadia of Toledo | December 9 | Toledo | about 304 | [Moscow](https://orthochristian.com/118409.html), the bishops | no |
-| St. Daniel, in the schema Stephen (Dunila) | December 17 | A Spaniard. Monk in Rome. He died in Egypt, held for his faith | about 945 (the bishops), or [about 955](https://archive.org/details/boletnrealacad5556realuoft/page/n441) | [OCA](https://www.oca.org/saints/all-lives/2027/12/17), the bishops | no |
+| St. Hermenegild, martyr | November 1 | Prince of the Goths in Spain. He would not take communion from an Arian bishop | 585 (the OCA: 586) | [OCA](https://www.oca.org/saints/all-lives/2027/11/01), [Moscow](https://orthochristian.com/118409.html), the bishops | page |
+| St. Vincent of Zaragoza (Saragossa), deacon and martyr | November 11 (Greece: January 22) | Zaragoza and Valencia | 304 | [OCA](https://www.oca.org/saints/all-lives/2027/11/11), [Greece](https://apostoliki-diakonia.gr/eortologio/january/22-january/), [Moscow](https://orthochristian.com/118409.html), the bishops | page |
+| St. Emilian (Millán) of Cogolla | November 12 | La Rioja | 574 | [Moscow](https://orthochristian.com/118409.html), the bishops | page |
+| Sts. Acisclus and Victoria of Córdoba | November 18 (the old books of Spain, and the heading of the bishops in Russian: November 17) | Córdoba | 3rd century | [Moscow](https://orthochristian.com/118409.html) (St. Victoria alone), the bishops | page |
+| St. Leocadia of Toledo | December 9 | Toledo | about 304 | [Moscow](https://orthochristian.com/118409.html), the bishops | page |
+| St. Daniel, in the schema Stephen (Dunila) | December 17 | A Spaniard. Monk in Rome. He died in Egypt, held for his faith | about 945 (the bishops), or [about 955](https://archive.org/details/boletnrealacad5556realuoft/page/n441) | [OCA](https://www.oca.org/saints/all-lives/2027/12/17), the bishops | page |
 | The martyrs of Córdoba, 72 in all | in the bishops’ list each on his own day | Córdoba | 9th and 10th centuries | [Moscow](https://orthochristian.com/118409.html), the bishops | no |
 
 ## The second list: not certain, and why
@@ -82,7 +82,7 @@ Each stands on the calendar of at least one canonical Church. “The bishops” 
 
 ## What a priest is asked
 
-1. **Which day stands where the Churches differ?** St. Leander: February 27, or March 13. St. Vincent: November 11, or January 22. St. Eulalia of Barcelona: August 22, or February 12 (the OCA’s page also speaks of December 10). Sts. Acisclus and Victoria: November 17, or 18. Sts. Isidore, Elias and Paul: April 17, or 30. The Seven Apostolic Men: May 1, or 15.
+1. **Which day stands where the Churches differ?** St. Leander: February 27, or March 13. St. Vincent: November 11, or January 22. St. Eulalia of Barcelona: August 22, or February 12 (the OCA’s page also speaks of December 10). Sts. Acisclus and Victoria: November 18, which the app has and both notes of the bishops recommend, or 17. Sts. Isidore, Elias and Paul: April 17, or 30. The Seven Apostolic Men: May 1, or 15.
 2. **Is the bishops’ list enough by itself?** Most of its saints stand on no other calendar that was read here. So it is with St. Damasus, Pope of Rome, and with St. Eulalia of Mérida.
 3. **How are the saints told whom historians doubt?** They are St. Victoria, St. Eulalia of Barcelona, the Seven Apostolic Men, and Sts. Xanthippe and Polyxena, who are known, so far as we found, from one old book alone, [their Acts](https://ccel.org/ccel/s/schaff/anf09/cache/anf09.txt), in English in the Ante-Nicene Fathers, volume 9.
 4. **How is St. Hermenegild told?** St. Gregory the Great calls him a martyr for the faith. St. Isidore and John of Biclaro, who lived in Spain in those years, write of his war against his father and do not call him a martyr.
