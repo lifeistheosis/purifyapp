@@ -322,6 +322,13 @@ languages, 434 and 360 wide, letters at 100, 130, 150 and 200, each with and wit
 `lib/settings/__tests__/readingModeGallery.test.ts` fail on the code before. "Каппадокийская" itself is a shorter word since
 `7d31262b83`.
 
+**The foot of a letter cut off in Arabic and Urdu**, in every tab's title ("اليوم"), every page's name in its bar and the names
+under the tabs (found beside the looks, January 2). Cause: `truncate` hides what stands outside a line, and these letters hang
+lower than a tight line. In these two languages a shortened line is cut at its side alone now (`app/globals.css`). Sixteen
+pages in both languages, 360 wide: no box moved, a long name still ends in dots (`walks/hand/artail.mjs`), and of the cut
+lines on eleven pages one is left that is seen, a caption of two lines on Theology's front page, by a pixel
+(`walks/hand/arink.mjs`). Test: `lib/ui/__tests__/rtlOwnSide.test.ts`.
+
 ## Two for 127, found on Android 126
 
 **Life, Writings, Web and Hymns answered only on their lower edge** on the page of every saint who has a wide picture, twelve
