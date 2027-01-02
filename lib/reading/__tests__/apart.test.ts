@@ -215,9 +215,9 @@ for (const native of [false, true]) {
   });
 }
 
-describe("Continue", () => {
-  it("is drawn through apart, so the reader's own books part as every row's do", () => {
+describe("the books in hand, on the table under the open book", () => {
+  it("are drawn through apart, so the reader's own books part as every row's do", () => {
     const room = readFileSync(join(ROOT, "components/reading/ReadingRoom.tsx"), "utf8");
-    expect(room).toMatch(/return apart\(out, \(o\) => pictureOf\(o\.card\)\);/);
+    expect(room).toMatch(/return apart\(out, pictureOf\);/);
   });
 });

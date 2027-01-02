@@ -96,6 +96,9 @@ export const SCREENS = [
   "reading-council",
   // Your books (2.0): every book of the Fathers begun, each where it was left.
   "reading-books",
+  // The Library's two lists (N24): every theme, and the traditions.
+  "reading-themes",
+  "reading-traditions",
   "start",
   "first-liturgy",
   // The reader's own.
@@ -214,6 +217,8 @@ const RULES: readonly (readonly [string, ScreenKey])[] = [
   ["/who-said-it", "who-said-it"],
   ["/reading", "reading"],
   ["/reading/books", "reading-books"],
+  ["/reading/themes", "reading-themes"],
+  ["/reading/traditions", "reading-traditions"],
   ["/reading/collections/*", "reading-collection"],
   ["/reading/paths", "reading-paths"],
   ["/reading/paths/*", "reading-path"],
