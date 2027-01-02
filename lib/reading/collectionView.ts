@@ -80,7 +80,8 @@ function headCover(src: string, focusY: number, native: boolean): NonNullable<Co
   return { src, focusY, drawn: avif, fallback: src.startsWith(SITE_URL) ? src : `${SITE_URL}${src}` };
 }
 
-function shown(p: Passage): ShownPassage {
+/** One passage with the line that says where it stands: a collection's, and the one the Library's front page shows. */
+export function shown(p: Passage): ShownPassage {
   const cite = shownCite(
     p.kind === "scripture"
       ? { kind: "scripture", book: p.book, chapter: p.chapter, from: p.from, ...(p.to !== undefined ? { to: p.to } : {}) }

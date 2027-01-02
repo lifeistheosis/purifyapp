@@ -1,5 +1,5 @@
-// What a reader opened on a page is open still when they come back to it (../openKept.ts): a chapter of the prayer
-// book, and "Every day of the plan". Before, Back found the chapter shut and the daily rule open in its place.
+// What a reader opened on a page is open still when they come back to it (../openKept.ts): "Every day of the plan", for
+// one. Before, Back found it shut. The prayer book had chapters that opened until 2.1 (N25): all of it stands open now.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createElement, type ComponentProps } from "react";
@@ -12,7 +12,6 @@ vi.mock("next/navigation", async (original) => ({ ...(await original<object>()),
 
 import { MessagesProvider } from "@/components/i18n/MessagesProvider";
 import { PlanPath } from "@/components/plans/PlanPath";
-import { PrayerBookContents } from "@/components/prayers/PrayerBookContents";
 import en from "@/lib/i18n/messages/en.json";
 import { READING_PLANS } from "@/lib/plans/plans";
 import { keepOpen, openKept, resetOpenKeptForTests } from "../openKept";
@@ -45,14 +44,6 @@ describe("what a reader had open", () => {
 });
 
 describe("the pages draw it so from the first", () => {
-  it("the prayer book's chapter", () => {
-    const open = () => [...draw(createElement(PrayerBookContents, { hourNow: null })).matchAll(/data-chapter-at="(\d)" aria-expanded="true"/g)].map((m) => m[1]).join();
-    keepOpen("/here/ prayer-book", 1);
-    expect(open()).toBe("0");
-    at.back = true;
-    expect(open()).toBe("1");
-  });
-
   it("every day of the plan", () => {
     const plan = READING_PLANS[0];
     const days = () => (draw(createElement(PlanPath, { plan, progress: undefined, today: 0, justRead: null, bookName: (s) => s, onToggle: () => {} })).match(/data-plan-day=/g) ?? []).length;
@@ -63,7 +54,6 @@ describe("the pages draw it so from the first", () => {
   });
 
   it("and each tap is kept", () => {
-    expect(readFileSync(join(process.cwd(), "components/prayers/PrayerBookContents.tsx"), "utf8")).toContain("keepOpen(next.at);");
     expect(readFileSync(join(process.cwd(), "components/plans/PlanPath.tsx"), "utf8")).toMatch(/keep\(!all\);\s*setAll\(!all\);/);
   });
 });

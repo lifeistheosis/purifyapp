@@ -102,9 +102,9 @@ const DRAWN = [
   "components/theology/CouncilPicture.tsx",
   "components/theology/WholeIcon.tsx",
   "components/prayers/ArtPlate.tsx",
-  // Prayers' Practices in their icons and the prayer book's plates (1.8, note 72).
   "components/mobile/SoftTiles.tsx",
-  "components/prayers/PrayerBookContents.tsx",
+  // Prayers' four ways and the prayer book's icons. Its three icons are in the page's first paint (READY_PICTURES), plain.
+  "components/prayers/home/PrayersHome.tsx",
   "components/desktop/DiscordModes.tsx",
   "components/player/PrayWithChant.tsx",
   "components/onboarding/LookingFor.tsx",

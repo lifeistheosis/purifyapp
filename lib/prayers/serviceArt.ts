@@ -67,14 +67,6 @@ export const WIDE_CUTS: Readonly<Record<string, { src: string; width: number; he
 };
 
 /**
- * The name a half's picture travels under, from Your rule's tile on Prayers
- * into the head of the page it opens and back (1.9; lib/ui/routeMotion.ts,
- * "A picture that leads to its own page"). A name of its own kind, not the
- * picture's address: the tile wears the icon in the cut his sheet drew for
- * it, and the head the same icon in its wide cut, which for the Pantocrator
- * is another file of the same painting (WIDE_CUTS above).
- */
-/**
  * The copy a prayer page's head draws across a phone's width (2.1, designs-2, his yes of 2026-12-18): the
  * widest the app carries for the page's icon, and where in it the face is, so the crop keeps it. The plate's
  * copies are 456 to 749 pixels wide, about two times short of a phone's width at its density; the two wide
@@ -85,6 +77,14 @@ export function serviceHeadArt(id: string): { src: string; focus: string } {
   return wide ? { src: wide.src, focus: wide.focus } : { src: serviceArt(id).src, focus: "50% 0%" };
 }
 
+/** The name a prayer's icon travels under, from Prayers into the head of its page and back (2.1, N25). */
+export const prayerCarry = (id: string): string => `prayer:${id}`;
+
+/**
+ * The name a half's picture travels under into the head of Your rule and back (1.9; lib/ui/routeMotion.ts, "A picture
+ * that leads to its own page"). A name of its own kind, not the picture's address: the head wears the icon in its wide
+ * cut, which for the Pantocrator is another file of the same painting (WIDE_CUTS above).
+ */
 export function ruleCarry(part: "morning" | "evening"): string {
   return `rule:${part}`;
 }

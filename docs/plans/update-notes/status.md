@@ -6,9 +6,9 @@ His word, January 1, 2027: "I want to make it clear I want every single note acc
 
 | State | How many | Which | What it means |
 |---|---|---|---|
-| Finished | 22 | 1, 2, 3, 5, 6, 7, 8, 10, 11, 19, 20, 21, 22, 26, 30, 34, 38, 40, 60, 63, 80, 82 | The work is done. What is in the app's code is in Android 124, cut January 2. |
-| Partly in | 17 | 14, 32, 33, 47, 51, 52, 53, 54, 55, 56, 57, 59, 61, 71, 81, 84, 85 | Some of it is in the code, live, or ready for the next update. The rest is named. |
-| Being built now | 31 | 4, 12, 13, 15, 16, 17, 18, 23, 24, 25, 27, 28, 29, 31, 35, 36, 37, 39, 41, 42, 43, 44, 46, 49, 50, 58, 70, 72, 73, 86, 87 | Its chat has begun. It is in no build yet, and comes with one of the next. |
+| Finished | 23 | 1, 2, 3, 5, 6, 7, 8, 10, 11, 19, 20, 21, 22, 26, 30, 34, 38, 40, 60, 63, 80, 82, 87 | The work is done. What is in the app's code is in Android 124, cut January 2. |
+| Partly in | 18 | 14, 24, 32, 33, 47, 51, 52, 53, 54, 55, 56, 57, 59, 61, 71, 81, 84, 85 | Some of it is in the code, live, or ready for the next update. The rest is named. |
+| Being built now | 29 | 4, 12, 13, 15, 16, 17, 18, 23, 25, 27, 28, 29, 31, 35, 36, 37, 39, 41, 42, 43, 44, 46, 49, 50, 58, 70, 72, 73, 86 | Its chat has begun. It is in no build yet, and comes with one of the next. |
 | Drawn, not built yet | 0 |  | He saw the drawing and said yes. |
 | Ready, waits for his priest | 1 | 74 | Written or built. Nothing of it reaches a reader before his priest has read it. |
 | In the app, gets better | 9 | 45, 48, 62, 64, 65, 66, 67, 68, 69 | It stands in the app today. What each needs is written down. |
@@ -43,7 +43,7 @@ His word, January 1, 2027: "I want to make it clear I want every single note acc
 | 21 | The streak: closer steps and a button | Finished | Done, in Android 124: closer steps, one white button, the dark sheet you asked for, and the flame that moves. | Nothing. What he says of it on his phone is mended at once. | Suggestions | `system/today/README.md`, `system/system.md` |
 | 22 | The bars hide and show smoothly | Finished | Mended: they follow your finger, both ways. | How it feels on his phone. | Updates | `1c1a5a80d` |
 | 23 | The reader's settings | Being built now | Next in its chat, after the picker. | Fewer steps, each change seen on the chapter at once, the same switches as Settings. The stray grey bars under the reading modes go. | Commentaries | `reader/README.md` |
-| 24 | The reading room, with reviews | Being built now | Being built now, with "This helped me" in place of stars. | Laid on the design after step 5. From his pictures: chapters have no names, the title stands twice, a thin line crosses the cover. Reviews want report and block first (N58). | Commentaries | `docs/plans/reading-room/README.md` |
+| 24 | The reading room, with reviews | Partly in | The Library's first page is new, in the next build: a book that lies open and turns. Each book's own page comes next, with every chapter by its name. | A book's own page (built, in its checks). Then a book's end with "This helped me" and a few words: what other readers wrote wants report and block first (N58) and a place in the database, at his typed yes. Then the cards for names and hard words. | Commentaries | `6b78a67d`, `library/README.md`, `docs/plans/reading-room/README.md` |
 | 25 | Prayers, full redesign | Being built now | Being rebuilt from the start now. One clock for the prayers is in already. | The page. No words over Christ's face, each prayer once, one kind of card, nothing cut off. | Theology | `fec0338c4`, `prayers/prayers.md` |
 | 26 | Discover, too dark for testers | Finished | New in Android 125: one great picture and a wall of windows. Ten of twelve doors on your first screen. | His own look at it on his phone. | Suggestions | `6bb8f656f`, `5b9394915`, `discover/README.md` |
 | 27 | Your first Liturgy, full revamp | Being built now | Next in its chat, after Prayers. Readers see it after your priest. | Nine passages for his priest. Then the page, drawn on the design. | Theology | `prayers/newcomer.md`, `prayers/newcomer-words.md` |
@@ -106,7 +106,7 @@ His word, January 1, 2027: "I want to make it clear I want every single note acc
 | 84 | Right to left on every screen | Partly in | The design and the new fixes are checked in Arabic. Again on every page. | Each page as it comes, in Arabic and Urdu. | Everyone | `system/system.md`, `system/built.md` |
 | 85 | Purify Wrapped | Partly in | Every scene plays in Android 126, with made-up readers. Your own real year comes with 127. Then the video, Save and Share, and the look of 2026. | The video with Save and Share, the look of 2026, once by itself for each account. His priest reads the personal words, and the privacy page gets its line at his typed yes. "The day of Holy Apostle Thomas" wants its "the". | A chat of its own, by July 1 | `bd71dc771`, `270d57ca1`, `wrapped/README.md` |
 | 86 | The users' Vault | Being built now | Next in its chat, after the Plus page. Everything it will hold exists already. Private. | Drawn after Community's pages. | Suggestions | `community/account/README.md` |
-| 87 | "Library" in place of Reading | Being built now | Being built now, with the new Library. | Every place that says Reading, in 21 languages. Old links still open it. | Commentaries | `reader/README.md` |
+| 87 | "Library" in place of Reading | Finished | Reading is the Library, everywhere and in all 21 languages. Old links still open it. | His own look at it on his phone. | Commentaries | `6b78a67d`, `library/README.md` |
 
 ## Every "Open" line of his, and what became of it
 

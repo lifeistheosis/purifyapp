@@ -45,7 +45,7 @@ const PAGES: Record<string, { name: string; in: string }> = {
   "/parishes": { name: "parishes.title", in: "components/parishes/ParishFinderList.tsx" },
   "/plans": { name: "plans.title", in: "app/(app)/plans/page.tsx" },
   "/pricing": { name: "plus.badge", in: "components/support/SupportBody.tsx" },
-  "/prayers": { name: "nav.prayers", in: "components/mobile/PrayersMobile.tsx" },
+  "/prayers": { name: "nav.prayers", in: "app/(app)/prayers/page.tsx" },
   "/prayers/akathists": { name: "prayers.akathists", in: "app/(app)/prayers/akathists/page.tsx" },
   "/prayers/evening": { name: "prayers.rule.evening.title", in: "app/(app)/prayers/evening/page.tsx" },
   "/prayers/hours": { name: "ui.theHours", in: "app/(app)/prayers/hours/page.tsx" },
@@ -73,7 +73,8 @@ const PAGES: Record<string, { name: string; in: string }> = {
 /** Words that are not their page's name, each with its reason: the English of the link, after the page it opens. */
 const NOT_A_NAME: Record<string, string> = {
   "/bible All books": "the list of the books, said the same as the way back to it from a chapter (his yes of 2026-12-14)",
-  "/prayers/today Today's prayer": "its name on Prayers and in the search, which its bar wears in the apps; on the website it is the top bar's Today",
+  "/discover See all": "the last line of the footer's column headed Discover, which names the page (N87: the column was headed The Library, and Reading took that name)",
+  "/prayers/today Today's prayer": "its name in the search, which its bar wears in the apps; on the website it is the top bar's Today",
 };
 
 /** Where the links stand, of the footer, the menus and the search's own list of pages, and how each is written there. */

@@ -9,14 +9,15 @@ import { PrayerRuleReader, type Rule } from "./PrayerRuleReader";
 /**
  * Every language a prayer rule is written in besides English, each its own
  * file beside the English (`rules/morning.de.json`), loaded on the device when
- * the reader's language is one of them (1.9; the Morning and Evening Rules and
- * the Creed have German). lib/i18n/__tests__/serverLocale.test.ts holds every
+ * the reader's language is one of them (1.9; the Morning and Evening Rules, the
+ * Creed and the Lord's Prayer have German). lib/i18n/__tests__/serverLocale.test.ts holds every
  * such file to a row here, so a new translation cannot sit unread.
  */
 export const RULE_FILES: Readonly<Record<string, Loaders<Rule>>> = {
   "rules/morning.json": { de: () => import("@/data/prayers/rules/morning.de.json").then((m) => m.default as unknown as Rule) },
   "rules/evening.json": { de: () => import("@/data/prayers/rules/evening.de.json").then((m) => m.default as unknown as Rule) },
   "rules/creed.json": { de: () => import("@/data/prayers/rules/creed.de.json").then((m) => m.default as unknown as Rule) },
+  "rules/lords-prayer.json": { de: () => import("@/data/prayers/rules/lords-prayer.de.json").then((m) => m.default as unknown as Rule) },
 };
 
 /**
