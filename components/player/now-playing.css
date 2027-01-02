@@ -1,0 +1,346 @@
+/* The full player (components/player/NowPlayingSheet.tsx; 2.2, N49, Ven: "i want a better music player system also. what
+   shows, how it shows it, the visual aspect, etc", "so yes full revamp").
+
+   One picture, whole, as large as the screen gives it; what it is; where it is; five controls; a row of choices. Words,
+   pressed, sends the picture to the corner and gives its room to the words. Nothing under the middle moves for it.
+
+   Dark in every look, as a player is (.dark-island puts Dark's eleven roles back inside it). On a wide screen it is a card
+   beside the page; on a phone on its side the picture has one half and the rest the other.
+
+   Nothing here sets `visibility: visible`. The player stands built while it is closed, unseen by its root's visibility
+   (app/globals.css, .now-playing-closed), and a part that set its own would show through it. */
+.np-scrim {
+ position: absolute;
+ inset: 0;
+ display: none;
+ background: var(--scrim);
+ opacity: 0;
+ transition: opacity 300ms var(--ease-house);
+}
+[data-now-playing][data-up] > .np-scrim {
+ opacity: 1;
+}
+/* Up and still, the screen's own corners are the player's ground: its round ones are for the way. */
+.np-behind {
+ position: absolute;
+ inset: 0;
+ background: var(--page);
+ visibility: hidden;
+}
+[data-now-playing][data-settled]:not([data-pulled]) > .np-behind {
+ visibility: inherit;
+}
+/* On its way it has the fine edge every sheet has: on a dark page its ground is the page's own, and what it covered was cut
+   by nothing one could see. Up, its edge is the screen's. */
+.np-panel {
+ /* The phone's own edges: the apps name them, a browser gives its own. */
+ --top-edge: var(--inset-top, env(safe-area-inset-top, 0px));
+ --foot-edge: var(--inset-bottom, env(safe-area-inset-bottom, 0px));
+ position: absolute;
+ inset: 0;
+ overflow: hidden auto;
+ overscroll-behavior: contain;
+ border-top: 1px solid var(--line);
+ border-radius: 28px 28px 0 0;
+ background: var(--page);
+ color: var(--ink);
+ font-family: var(--font-sans);
+ transform: translateY(100%);
+ transition: transform 380ms var(--ease-house);
+}
+[data-now-playing][data-up] > .np-panel {
+ transform: none;
+}
+[data-now-playing][data-settled]:not([data-pulled]) > .np-panel {
+ border-top-color: transparent;
+}
+
+/* As tall as the screen, and taller where the letters need it: then it scrolls, and the picture keeps 140. */
+.np-face {
+ --side: calc(var(--spacing) * 5);
+ position: relative;
+ display: grid;
+ min-height: 100%;
+ grid-template:
+  "top" auto
+  "art" minmax(calc(140px + var(--spacing) * 6), 1fr)
+  "said" auto
+  "foot" auto / minmax(0, 1fr);
+ padding: calc(var(--top-edge) + 4px) var(--side) calc(var(--foot-edge) + 12px);
+}
+
+/* Put away at one end, what else it does at the other, and, over the words, the picture and its name between them. */
+.np-top {
+ display: flex;
+ min-height: 54px;
+ grid-area: top;
+ align-items: center;
+ gap: calc(var(--spacing) * 2);
+ margin-inline: -10px;
+ touch-action: none;
+}
+.np-top > .ui-icon {
+ flex: none;
+}
+.np-head {
+ display: flex;
+ min-width: 0;
+ flex: 1;
+ align-items: center;
+ gap: calc(var(--spacing) * 3);
+ text-align: start;
+ touch-action: none;
+}
+.np-small {
+ width: calc(50px * var(--ratio));
+ height: 50px;
+ flex: none;
+ border-radius: 10px;
+}
+.np-head-words {
+ min-width: 0;
+ flex: 1;
+}
+.np-head-words > :last-child:not(:first-child) {
+ display: block;
+ margin-top: 2px;
+ color: var(--quiet);
+ font-size: 13px;
+ line-height: 1.3;
+}
+
+/* The picture: as large as its room, at its own shape. */
+.np-art {
+ display: flex;
+ min-height: 0;
+ grid-area: art;
+ align-items: center;
+ justify-content: center;
+ margin-block: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+ container-type: size;
+ touch-action: none;
+}
+.np-picture {
+ max-width: 100%;
+ height: 100%;
+ flex: none;
+ aspect-ratio: var(--ratio);
+ border-radius: 22px;
+}
+/* A browser before container sizes keeps its height and is cut at the sides where the room is narrow (iOS 15). */
+@supports (width: 1cqh) {
+ .np-picture {
+  width: min(100cqw, calc(100cqh * var(--ratio)));
+  height: auto;
+ }
+}
+.np-panel[data-scrolls] :is(.np-top, .np-head, .np-art, .np-said) {
+ touch-action: auto;
+}
+:is(.np-art, .np-top) img {
+ -webkit-user-drag: none;
+ user-select: none;
+}
+
+.np-said {
+ display: flex;
+ min-width: 0;
+ touch-action: none;
+ grid-area: said;
+ align-items: center;
+ justify-content: space-between;
+ gap: calc(var(--spacing) * 3);
+}
+.np-name {
+ overflow-wrap: anywhere;
+ font-size: 28px;
+ line-height: 1.18;
+}
+/* A long name is set a size down, so the picture keeps its room. */
+.np-name[data-long] {
+ font-size: 22px;
+ line-height: 1.24;
+}
+.np-name svg {
+ display: inline-block;
+ margin-inline-start: 2px;
+ color: var(--quiet);
+ vertical-align: -0.1em;
+}
+.np-by {
+ margin-top: 2px;
+}
+
+.np-foot {
+ min-width: 0;
+ grid-area: foot;
+ padding-top: calc(var(--spacing) * 1);
+}
+.np-controls {
+ margin-top: calc(var(--spacing) * 1);
+}
+.np-options {
+ display: grid;
+ align-items: start;
+ margin: calc(var(--spacing) * 3) -8px 0;
+ container-type: inline-size;
+ grid-auto-columns: minmax(0, 1fr);
+ grid-auto-flow: column;
+}
+/* One choice: its mark over a word, quiet; on, ink, and its mark on a ground of its own (Transport.tsx, optionClass). */
+.np-option {
+ display: flex;
+ min-width: 0;
+ min-height: 44px;
+ flex-direction: column;
+ align-items: center;
+ gap: 2px;
+ color: var(--quiet);
+ font-family: var(--font-sans);
+ font-size: 13px;
+ font-weight: 500;
+ line-height: 1.2;
+ text-align: center;
+}
+.np-option > :first-child {
+ box-sizing: content-box;
+ width: 22px;
+ height: 22px;
+ padding: 5px 11px;
+ border-radius: 14px;
+ transition: background-color 200ms var(--ease-house);
+}
+.np-option > .np-figure {
+ width: auto;
+ min-width: 22px;
+ font-size: 15px;
+ font-weight: 700;
+ line-height: 22px;
+ font-variant-numeric: tabular-nums;
+}
+.np-option-word {
+ max-width: 100%;
+ hyphens: auto;
+ overflow-wrap: anywhere;
+}
+/* With the phone's larger letters they grow as far as the longest of the row's words has room in its share (--of choices,
+   --longest letters), so none is broken to be larger. The phone makes the letters larger after this is worked out. */
+@supports (width: 1cqi) {
+ .np-option-word {
+  font-size: calc(clamp(13px, 100cqi / var(--of) / var(--longest) / 0.6, 13px * var(--letters, 1)) / var(--letters, 1));
+ }
+}
+.np-option.np-on {
+ color: var(--ink);
+}
+.np-option.np-on > :first-child {
+ background: var(--fill);
+}
+@media (hover: hover) {
+ .np-option:hover {
+  color: var(--ink);
+ }
+}
+
+/* The words have the picture's room and the name's, and the whole width. */
+.np-words {
+ position: absolute;
+ display: flex;
+ flex-direction: column;
+ grid-area: art-start / art-start / said-end / art-end;
+ inset: 0 calc(var(--side) * -1);
+}
+.np-words > .words-view {
+ flex: none;
+ padding-inline: var(--side);
+}
+.np-words > .np-lines {
+ min-height: 0;
+ flex: 1;
+ padding-inline: var(--side);
+}
+
+/* One of the two at a time. Each stands where it stands; the picture alone goes between them (pictureFlight.ts). */
+:is(.np-head, .np-art, .np-said, .np-words) {
+ transition: opacity 260ms var(--ease-house) 60ms, visibility 0s;
+}
+.np-face:not([data-words]) :is(.np-head, .np-words),
+.np-face[data-words] :is(.np-art, .np-said) {
+ opacity: 0;
+ visibility: hidden;
+ transition: opacity 180ms var(--ease-house), visibility 0s linear 180ms;
+}
+
+/* A phone on its side: the picture, or the words, at the start, and everything else beside it. */
+@media (orientation: landscape) and (max-height: 560px) {
+ .np-face {
+  column-gap: calc(var(--spacing) * 8);
+  grid-template:
+   "art top" auto
+   "art said" minmax(0, 1fr)
+   "art foot" auto / minmax(0, 5fr) minmax(0, 6fr);
+  padding-inline: max(var(--side), env(safe-area-inset-left, 0px)) max(var(--side), env(safe-area-inset-right, 0px));
+ }
+ .np-top {
+  justify-content: space-between;
+ }
+ .np-head {
+  display: none;
+ }
+ .np-art {
+  margin-block: calc(var(--spacing) * 2) 0;
+ }
+ .np-words {
+  grid-area: art-start / art-start / art-end / art-end;
+  inset: 0;
+ }
+ .np-words > :is(.words-view, .np-lines) {
+  padding-inline: 0;
+ }
+ .np-face[data-words] .np-said {
+  opacity: 1;
+  visibility: inherit;
+ }
+ .np-options {
+  margin-top: var(--spacing);
+ }
+}
+
+/* A wide screen: a card beside the page, which stays in sight, dimmed. It comes from the side it stands at. */
+@media (min-width: 768px) and (min-height: 561px) {
+ .np-scrim {
+  display: block;
+ }
+ .np-behind {
+  display: none;
+ }
+ .np-panel {
+  inset-block: calc(var(--top-edge) + max(12px, 100% - var(--top-edge) - var(--foot-edge) - 892px)) calc(var(--foot-edge) + 12px);
+  inset-inline: auto 12px;
+  width: 440px;
+  border-top: 0;
+  border-radius: 28px;
+  background: var(--card);
+  box-shadow: var(--shadow-float);
+  transform: translateX(calc(100% + 24px));
+ }
+ html[dir="rtl"] .np-panel {
+  transform: translateX(calc(-100% - 24px));
+ }
+ html[dir="rtl"] [data-now-playing][data-up] > .np-panel {
+  transform: none;
+ }
+ .np-face {
+  padding-block: 12px calc(var(--spacing) * 5);
+ }
+ :is(.np-top, .np-head, .np-art, .np-said) {
+  touch-action: auto;
+ }
+}
+
+:where([data-motion="reduce"]) :is(.np-scrim, .np-panel, .np-option > :first-child),
+:where([data-motion="reduce"]) :is(.np-head, .np-art, .np-said, .np-words),
+:where([data-motion="reduce"]) .np-face:not([data-words]) :is(.np-head, .np-words),
+:where([data-motion="reduce"]) .np-face[data-words] :is(.np-art, .np-said) {
+ transition: none;
+}

@@ -59,7 +59,11 @@ python3 $HERE/show.py out/live1.json out/new1.json 'to a year' 3      three live
 | 4 | 3,500 | Random lives, others with `SEED=<n>`: A in the stores' own orders, B with late words, C with gifts, D with a second plan | 8 min |
 | 5 | 1,020 | Changes of plan, and renewal off and on, where no card failed | 1 min |
 
-**The hour of a push:** `BEFORE=/home/user/live SWITCH=2027-01-02T13:30:00Z SHIFT=-18` before `go.sh`. The live code answers until then and the new one after it, over one database.
+**The hour of a push.** The live code answers until then and the new one after it, over one database: 2,125 of the first set's lives, in the middle of their plans, in 2 min. `SHIFT` moves them back in days; the lives that `ONLY` leaves out would begin before their accounts do.
+
+```
+BEFORE=/home/user/live SWITCH=2027-01-02T13:30:00Z SHIFT=-18 ONLY='^(?!Plus for life|E Plus given).*\| week$' bash go.sh push1 /home/user/next 54370
+```
 
 **Good to know.** Two words in the same second are a coin toss on either tree. A run ends 40 days after its last word, so a part of a set (`ONLY=<regex>`) hears fewer late letters than the whole. `own.py` goes by a life's own name; `read.py`, `show.py`, `asks.py` and `groups.py` (set 4's four kinds apart) go by its number and want the same set on both sides. The lives stand around the free week of Christmas 2026: for another season its days are in `run.test.ts.txt` and at the top of each set.
 

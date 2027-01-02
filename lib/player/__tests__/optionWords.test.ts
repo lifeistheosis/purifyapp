@@ -61,11 +61,13 @@ describe("the words under the player's marks", () => {
 
   it("are what the row shows, while each button keeps its full name for a screen reader", () => {
     const sheet = read("components/player/NowPlayingSheet.tsx");
-    for (const mark of ["loop", "speed", "sleep", "read"]) expect(sheet).toContain(`<OptionWord>{t("player.option.${mark}")}</OptionWord>`);
+    for (const mark of ["loop", "speed", "sleep"]) expect(sheet).toContain(`<OptionWord>{t("player.option.${mark}")}</OptionWord>`);
     expect(sheet).toContain('aria-label={`${t("prayers.audio.loop")}: ${loopLabel}`}');
     expect(sheet).toContain('aria-label={`${t("player.speed")}: ${speed}`}');
     expect(sheet).toContain('aria-label={t("player.sleep")}');
-    expect(sheet).toContain('aria-label={audio.title ? `${t("player.read")}: ${audio.title}` : t("player.read")}');
+    // Read went from the row in 2.2 (N49): it is the name itself, and a row behind •••, in full.
+    expect(sheet).toContain('aria-label={`${t("player.read")}: ${name}`}');
+    expect(read("components/player/PlayerMore.tsx")).toContain('<span className="ui-words">{t("player.read")}</span>');
     const ambience = read("components/player/AmbienceButton.tsx");
     expect(ambience).toContain('<OptionWord>{t("player.option.ambience")}</OptionWord>');
     expect(ambience).toContain('const label = track ? t("ambience.playingAria", { sound: t(track.labelKey) }) : t("ambience.title");');

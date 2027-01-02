@@ -36,9 +36,11 @@
 }
 
 /* Where the words go under the box's top and foot. */
+/* In the player a small picture stands right over them: a line on its way out is gone before it comes to its foot. The
+   first line stands lower than the fade (LiveCaptions.tsx, pt-5). */
 [data-sung-look="player"] {
- -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 36px, #000 calc(100% - 64px), transparent 100%);
- mask-image: linear-gradient(180deg, transparent 0, #000 36px, #000 calc(100% - 64px), transparent 100%);
+ -webkit-mask-image: linear-gradient(180deg, transparent 6px, #000 30px, #000 calc(100% - 64px), transparent 100%);
+ mask-image: linear-gradient(180deg, transparent 6px, #000 30px, #000 calc(100% - 64px), transparent 100%);
 }
 [data-sung-look="page"] {
  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 20px, #000 calc(100% - 40px), transparent 100%);
@@ -76,18 +78,21 @@
 [data-sung-main][data-sung-latin] {
  font-family: var(--font-sans);
 }
-[data-sung="off"] [data-sung-main] {
+/* While there is singing every line is quiet, and in the line being sung each word turns to ink as it is sung. */
+:is([data-sung="lit"], [data-sung="off"]) [data-sung-main] {
  color: var(--quiet);
 }
-/* The line being sung: its words wait, and each turns as it is sung. */
-[data-sung-word] {
- transition: color 180ms var(--ease-house), text-shadow 320ms var(--ease-house);
-}
-[data-sung="lit"] [data-sung-word] {
- color: var(--quiet);
-}
-[data-sung="lit"] [data-sung-word]:is([data-sung-word="on"], [data-sung-word="now"]) {
+[data-sung-word]:is([data-sung-word="on"], [data-sung-word="now"]) {
  color: var(--ink);
+}
+/* And it is quiet again once its line is over. */
+[data-sung="off"] [data-sung-word]:is([data-sung-word="on"], [data-sung-word="now"]) {
+ color: var(--quiet);
+}
+/* A word that has been sung turns by itself, there and back. No other word does: it takes its line's color, and a turning of
+   its own began again at each frame of the line's, for a thousand words at once as the player opened on a chapter. */
+[data-sung-word]:where([data-sung-word="on"], [data-sung-word="now"]) {
+ transition: color 180ms var(--ease-house), text-shadow 320ms var(--ease-house);
 }
 /* The word being held has a soft light while the voice holds it, on a dark ground alone (the song's own; it stays until Ven
    says, docs/plans/update-notes/system/left.md). On paper a white light cannot be seen. */

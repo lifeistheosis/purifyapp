@@ -39,8 +39,13 @@ describe("a line of the words, and Now Playing's top row", () => {
 
   it("stands its top row by start and end, so the row mirrors in Arabic", () => {
     const sheet = read("components/player/NowPlayingSheet.tsx");
+    const face = read("components/player/now-playing.css").replace(/\/\*[\s\S]*?\*\//g, "");
     expect(sheet).not.toMatch(/(^|[\s"'`])-?[mp][lr]-[\d[]/m);
-    expect(sheet).toContain('className="tap-press -ms-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-paper hover:bg-paper/[0.06]"');
-    expect(sheet.match(/<SaveOffline src=\{audio\.src\} className="-me-2\.5" \/>/g)).toHaveLength(2);
+    // By start and end in its stylesheet too. The phone's own notch at its side is a side of the glass, whatever the language.
+    expect(face.replace(/env\(safe-area-inset-(left|right)/g, "")).not.toMatch(/\b(left|right)\b/);
+    // Close and ••• are the design's own round buttons, 44 to a finger, the row's edge as far out on one side as on the other.
+    expect(sheet.match(/className="ui-icon"/g)).toHaveLength(2);
+    expect(face).toMatch(/\.np-top \{[^}]*margin-inline: -10px;/);
+    expect(sheet.match(/<SaveOffline src=\{audio\.src\} className="-me-2\.5" \/>/g)).toHaveLength(1);
   });
 });

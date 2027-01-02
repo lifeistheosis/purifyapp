@@ -134,12 +134,12 @@ above, under the same rights, 1469 KB for the twelve. Cut and looked at on 2027-
 
 | File | Chants | Cut from | The cut |
 | --- | --- | --- | --- |
-| `public/audio/art/whole/david.v1.webp` | Psalm 135 | The same Commons file as `david.v1.jpg`, asked for again on 2027-01-02: 4000 by 1513, sha1 `7564330b` and on, as the API gives it | 1000 by 1250 from 1500 px in and 44 down: his crown whole, his face in the middle, his scroll and the hand that holds it; 185 KB, the tile 70 |
-| `public/audio/art/whole/vladimir.v1.webp` | Agni Parthene | `public/covers/saints/theotokos.v1.jpg` (`SAINT_HEROES.md`), 1088 by 1360 | The whole of it; 231 KB, the tile 80 |
-| `public/audio/art/whole/david-lagoudera.v1.webp` | Psalm 117 | `public/covers/davidLagoudera.v1.jpg` (`READ_COVERS.md`), 1024 by 1024 | 819 by 1024 from 89 px in; 94 KB, the tile 50 |
-| `public/audio/art/whole/anastasis.v1.webp` | The Paschal Canon | `public/audio/art/anastasis.v1.jpg`, 640 by 640 | 512 by 640 from 77 px in: Christ, Adam and Eve whole; 68 KB, the tile 64, at the same size |
-| `public/audio/art/whole/last-judgment.v1.webp` | The Terrifying Judgement | `public/theology/subjects/last-judgment.jpg` (`SECTION_MEDIA.md`), 640 by 892 | Its top 640 by 800; 138 KB, the tile 97 |
-| `public/audio/art/whole/trinity.v1.webp` | The Prayer Rope Anthem | `public/shop/media/holy-trinity-rublev-mounted.jpg` (`SHOP_MEDIA.md`), 964 by 1200 | 960 by 1200 from 2 px in, the whole board; 295 KB, the tile 97 |
+| `public/covers/chants/david.v1.webp` | Psalm 135 | The same Commons file as `david.v1.jpg`, asked for again on 2027-01-02: 4000 by 1513, sha1 `7564330b` and on, as the API gives it | 1000 by 1250 from 1500 px in and 44 down: his crown whole, his face in the middle, his scroll and the hand that holds it; 185 KB, the tile 70 |
+| `public/covers/chants/vladimir.v1.webp` | Agni Parthene | `public/covers/saints/theotokos.v1.jpg` (`SAINT_HEROES.md`), 1088 by 1360 | The whole of it; 231 KB, the tile 80 |
+| `public/covers/chants/david-lagoudera.v1.webp` | Psalm 117 | `public/covers/davidLagoudera.v1.jpg` (`READ_COVERS.md`), 1024 by 1024 | 819 by 1024 from 89 px in; 94 KB, the tile 50 |
+| `public/covers/chants/anastasis.v1.webp` | The Paschal Canon | `public/audio/art/anastasis.v1.jpg`, 640 by 640 | 512 by 640 from 77 px in: Christ, Adam and Eve whole; 68 KB, the tile 64, at the same size |
+| `public/covers/chants/last-judgment.v1.webp` | The Terrifying Judgement | `public/theology/subjects/last-judgment.jpg` (`SECTION_MEDIA.md`), 640 by 892 | Its top 640 by 800; 138 KB, the tile 97 |
+| `public/covers/chants/trinity.v1.webp` | The Prayer Rope Anthem | `public/shop/media/holy-trinity-rublev-mounted.jpg` (`SHOP_MEDIA.md`), 964 by 1200 | 960 by 1200 from 2 px in, the whole board; 295 KB, the tile 97 |
 
 Two candidates were looked at and not used. The Walters Greek Resurrection
 (`public/shop/media/anastasis-pascha-icon.jpg`, `SHOP_MEDIA.md`) has two
