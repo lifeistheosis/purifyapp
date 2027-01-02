@@ -38,7 +38,9 @@ function inside(row: ts.JsxElement): { words: boolean; whole: boolean; text: boo
   };
   const child = (k: ts.Node): void => {
     if (ts.isJsxFragment(k)) k.children.forEach(child);
-    else if (ts.isJsxExpression(k)) k.expression && expression(k.expression);
+    else if (ts.isJsxExpression(k)) {
+      if (k.expression) expression(k.expression);
+    }
     else if (ts.isJsxElement(k) || ts.isJsxSelfClosingElement(k)) {
       const open = ts.isJsxElement(k) ? k.openingElement : k;
       if (has(classOf(open), "ui-words") || has(classOf(open), "flex-1")) out.words = true;

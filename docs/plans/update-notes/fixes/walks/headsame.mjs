@@ -1,0 +1,8 @@
+// A prayer's still page at ordinary sizes: where its parts stand, for two exports to be laid side by side.
+import { launch, openApp, go } from "/home/user/checks/app.mjs";
+const b = await launch(); const out = [];
+const jobs = []; for (const [w, h] of [[434, 964], [390, 844], [360, 640], [320, 568], [844, 390]]) for (const letters of [1, 1.3]) for (const [lang, palette] of [["en", null], ["de", "parchment"]]) jobs.push({ w, h, letters, lang, palette });
+await Promise.all([0, 1, 2, 3].map(async () => { while (jobs.length) { const j = jobs.shift(); const { ctx, page } = await openApp(b, j); for (const p of ["/prayers/midday/", "/prayers/morning/", "/prayers/hours/sixth-hour/", "/prayers/akathists/theotokos/"]) { await go(page, p).catch(() => {}); await page.waitForSelector("[data-prayer-still] > header button", { timeout: 9000 }).catch(() => {}); await page.waitForTimeout(700);
+  const r = await page.evaluate(() => { const y = (s) => { const q = document.querySelector(s)?.getBoundingClientRect(); return q ? [q.top, q.bottom].map((n) => Math.round(n * 10) / 10) : null; }; const H = "[data-prayer-still] > header "; return { icon: y(H + ".under-topbar"), img: y(H + ".under-topbar > img"), name: y(H + "h1"), begin: y(H + "[data-service-actions] > button"), row: [...document.querySelectorAll(H + "[data-service-quiet] > *")].map((e) => { const q = e.getBoundingClientRect(); return [q.left, q.right, q.top].map(Math.round); }), pray: y(H + "[role=group]"), over: document.scrollingElement.scrollHeight - innerHeight }; });
+  out.push(`${j.w}x${j.h} ${j.letters} ${j.lang} ${p} ${JSON.stringify(r)}`); } await ctx.close(); } }));
+console.log(out.sort().join("\n")); await b.close();

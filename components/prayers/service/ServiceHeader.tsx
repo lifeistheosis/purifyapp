@@ -143,7 +143,7 @@ export function ServiceHeader({
         >
           {t("today.prayNow.begin")}
         </button>
-        <div data-service-quiet="" className="mt-2 flex gap-2">
+        <div data-service-quiet="" className="mt-2 flex flex-wrap gap-2">
           {onBookmark ? (
             <button
               type="button"

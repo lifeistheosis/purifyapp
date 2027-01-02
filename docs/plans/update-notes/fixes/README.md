@@ -327,3 +327,11 @@ would have caught this one and Your rule's both.
 **"In Orthodox history" ran off the screen** on the saints' pages and the councils' (`frames/history-row-before-after.webp`). Cause: in a row nothing gives way but its words, and this
 row's words were not marked as such, so a long event stood on one line. The row a deacon or a priest opens to ask for his mark
 had the same fault and has the same mend. Test: `lib/ui/__tests__/rowsBreak.test.ts` reads every row of the app.
+
+## The largest letters, on the Midday prayers and the rope
+
+With letters at 200 on a screen of 360 by 640, "Chant" and "Ambience" lay half under the tab bar on a prayer's page and the page did not move; in German, French and Russian its last line too. The page's head had a greatest height, so that its icon would give way: once the words alone were taller, they ran past it and the page never knew. The head has a least height now and the icon grows into what the words leave, and where the words are longer than the screen the page is longer and moves (`lib/prayers/__tests__/prayerPages.test.ts`). Four prayers at five sizes, at 100 and 130, in English and in German in Parchment, before and after (`walks/headsame.mjs`): at ordinary letters, from 360 wide up, every part stands where it stood. On 320 by 568 in German the last line lay under the bar at ordinary letters too, and does not now.
+
+In the same pictures "Speichern" lay over Share's mark, and the two halves of Pray with ran off both sides in German. Each row breaks now where its words do not fit (`lib/prayers/__tests__/designsTwo.test.ts`).
+
+The rope's three buttons were mended with the website of December 28: looked at again in four languages at 130 and 200, each can be drawn clear of the bar (`walks/big.mjs`), and a real finger draws the page up without counting a knot (`walks/finger.mjs`).

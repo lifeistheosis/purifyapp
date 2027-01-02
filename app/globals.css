@@ -12055,17 +12055,19 @@ html.is-native .prayer-screen {
  html.is-native [data-prayer-still] .under-topbar {
   margin-top: calc(-5rem - var(--inset-top));
  }
- /* And all of it shows. The icon gives the height that a small phone, a name of two lines or a look's picture needs, so
-    the last row, Pray with, stands clear of the tab bar and of the picture. */
+ /* And all of it shows. The icon takes what height the words leave it, so on a small phone, under a name of two lines or in
+    a look's picture, the last row, Pray with, stands clear of the tab bar and of the picture. The head is never held
+    shorter than its words: with the largest letters it is longer than the screen, and the page moves. */
  [data-prayer-still] > header {
-  max-height: calc(100svh - 5.6rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - var(--prayer-foot-h));
+  min-height: calc(100svh - 5.6rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - var(--prayer-foot-h));
  }
  [data-prayer-still] > header > * {
   flex-shrink: 0;
  }
  [data-prayer-still] > header > .under-topbar {
-  flex: 0 1 calc(min(125vw, 62svh) + 2rem);
+  flex: 1 0 34svh;
   min-height: 34svh;
+  max-height: calc(min(125vw, 62svh) + 2rem);
  }
  [data-prayer-still] .under-topbar > img {
   aspect-ratio: auto;
@@ -12077,10 +12079,11 @@ html.is-native .prayer-screen {
  }
 }
 /* One still screen, in the apps: the page is as long as what it shows. It had a whole screen's height under the bar's own,
-   and scrolled with nothing to see. The website keeps its foot under a whole screen. */
+   and scrolled with nothing to see. What is left at the foot is less than the head leaves free there, so it shows only where
+   the words are longer than the screen. The website keeps its foot under a whole screen. */
 html.is-native section:has([data-prayer-still]) {
  min-height: 0;
- padding-bottom: 0;
+ padding-bottom: 0.4rem;
 }
 /* The end's own words, in the app's sans, with no line over them: the page has them in the reader's letters under a rule. */
 .prayer-screen [data-rule-end] {
@@ -13373,7 +13376,8 @@ body[data-sheet-up] .journal-add {
   display: flex;
   min-height: 44px;
   flex: 1 1 0%;
-  min-width: 0;
+  /* Never narrower than its own words: in the largest letters the row breaks, and no word runs into the next. */
+  min-width: max-content;
   align-items: center;
   justify-content: center;
   gap: 6px;
