@@ -69,7 +69,7 @@ export function BookList({ picked, onPick }: { picked: string; onPick: (slug: st
                       onClick={() => onPick(b.slug)}
                       className="bp-book"
                     >
-                      <span>{t(`bible.books.${b.slug}`)}</span>
+                      {t(`bible.books.${b.slug}`)}
                       <SavedBookMark book={b.slug} />
                     </button>
                   </li>

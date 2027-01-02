@@ -79,13 +79,21 @@ describe("the picker", () => {
     for (const tall of [".bp-version", ".bp-cancel", ".bp-all", ".bp-passage"]) expect(Number(/min-height: (\d+)px;/.exec(rule(tall))?.[1]), tall).toBeGreaterThanOrEqual(44);
   });
 
+  it("is laid by start and end, never by left and right, so that Arabic is its mirror", () => {
+    expect(css).not.toMatch(/\b(?:left|right)\b/);
+    // Four sides at once are left and right.
+    for (const [, sides] of css.matchAll(/(?:padding|margin|inset|border-radius): ([^;]+);/g)) expect(sides.replace(/\([^()]*(?:\([^()]*\)[^()]*)*\)/g, "x").split(/\s+/).length, sides).toBeLessThan(4);
+  });
+
   it("is drawn in the look's own colors, and nothing in it bounces or moves with motion off", () => {
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsl|oklch/i);
     expect(all).not.toMatch(/\bgold\b|text-paper|bg-paper/);
     // Only place and opacity move, on the house's curve.
     for (const [, what] of css.matchAll(/transition: ([^;]+);/g)) expect(what === "none" || /^transform \d+ms var\(--ease-house\)$/.test(what), what).toBe(true);
     for (const [, what] of css.matchAll(/animation: ([^;]+);/g)) expect(what === "none" || /^bp-(in|fade) 200ms var\(--ease-house\) backwards$/.test(what), what).toBe(true);
-    for (const moving of [".bp-in", ".bp-comes", ".bp-found", ".bp-tab"]) expect(new RegExp(`data-motion="reduce"\\]\\)[^{]*\\${moving}\\b[^{]*\\{\\s*(?:animation|transition): none;`).test(css), moving).toBe(true);
+    // Each is stilled under the very selector that moves it: a weaker one would lose to it.
+    const still = [...css.matchAll(/:where\(\[data-motion="reduce"\]\) ([^{]+) \{\s*(?:animation|transition): none;/g)].map((m) => m[1]).join(" ");
+    for (const [, selector] of css.matchAll(/\n(\.bp-[^{\n]+) \{\s*(?:animation|transition): (?!none)/g)) expect(still, selector).toContain(selector);
     expect(picker).toContain("prefersReducedMotion()");
   });
 
