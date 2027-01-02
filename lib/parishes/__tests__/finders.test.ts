@@ -8,7 +8,8 @@
 // `verifiedOn` is the record of when.
 //
 // The second half holds the page to what it was built to be: links out and
-// nothing more. No map, no location, nothing loaded from the sites it names.
+// nothing more. No location is asked, and nothing is loaded from the sites it
+// names; its maps are the app's own drawings (lands.test.ts).
 
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
@@ -147,6 +148,7 @@ describe("the groups", () => {
 describe("the page", () => {
   const page = read("app", "(app)", "parishes", "page.tsx");
   const list = read("components", "parishes", "ParishFinderList.tsx");
+  const lands = read("components", "parishes", "lands", "ParishLands.tsx");
 
   it("stays a page the apps can ship", () => {
     // The static export has no server: a cookie or a session read here bakes
@@ -154,6 +156,7 @@ describe("the page", () => {
     const sources = {
       "page.tsx": withoutComments(page),
       "ParishFinderList.tsx": withoutComments(list),
+      "ParishLands.tsx": withoutComments(lands),
     };
     for (const [name, src] of Object.entries(sources)) {
       expect(src, name).not.toMatch(/cookies\(|headers\(|force-dynamic/);
@@ -162,8 +165,8 @@ describe("the page", () => {
   });
 
   it("is links out and nothing more", () => {
-    // No map, no location, nothing of theirs running inside Purify.
-    const code = withoutComments(page) + withoutComments(list);
+    // No location asked, no one's map service, nothing of theirs running inside Purify.
+    const code = withoutComments(page) + withoutComments(list) + withoutComments(lands);
     expect(code).not.toMatch(/geolocation/i);
     expect(code).not.toMatch(/<iframe|<script|next\/script/i);
   });
@@ -171,15 +174,14 @@ describe("the page", () => {
   it("leads on to the guide to a first Liturgy, in the words the first week's card says it in", () => {
     // Four roads end their first week here, and the page led nowhere inside
     // Purify (docs/plans/onboarding-2.0.md, "Where the roads end"). One way
-    // on, and no word written for it: the week's own card for the guide.
+    // on, and no word written for it: the name the week's own card gives it.
     const code = withoutComments(list);
     expect(code).toContain('href="/start/first-liturgy"');
     expect(code.match(/href="\/start\/first-liturgy"/g)).toHaveLength(1);
     expect(code).toContain('<T k="onboard.day1.firstLiturgy.title" />');
-    expect(code).toContain('<T k="onboard.day1.firstLiturgy.body" />');
-    // Before the directories and the line about leaving, which is said of them.
-    expect(code.indexOf('href="/start/first-liturgy"')).toBeLessThan(code.indexOf('<T k="parishes.leaving" />'));
-    expect(code.indexOf('<T k="parishes.leaving" />')).toBeLessThan(code.indexOf("<RegionOrder"));
+    // Before the lands and their directories; the line about leaving is said of these, and stands at their foot.
+    expect(code.indexOf('href="/start/first-liturgy"')).toBeLessThan(code.indexOf("<ParishLands"));
+    expect(code).toContain('foot={<T k="parishes.leaving" />}');
     // The guide leads back here, so each door leads to the other.
     expect(read("components", "start", "liturgy", "GuideSteps.tsx")).toContain('href: "/parishes"');
   });
@@ -204,9 +206,8 @@ describe("the words", () => {
     ["parishes.title", ["components", "parishes", "ParishFinderList.tsx"]],
     ["parishes.intro", ["components", "parishes", "ParishFinderList.tsx"]],
     ["parishes.leaving", ["components", "parishes", "ParishFinderList.tsx"]],
-    ["nav.discover", ["components", "parishes", "ParishFinderList.tsx"]],
+    ["parishes.title", ["app", "(app)", "parishes", "page.tsx"]],
     ["onboard.day1.firstLiturgy.title", ["components", "parishes", "ParishFinderList.tsx"]],
-    ["onboard.day1.firstLiturgy.body", ["components", "parishes", "ParishFinderList.tsx"]],
   ];
 
   it("has English for everything the page and its ways in say", () => {

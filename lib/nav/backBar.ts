@@ -65,6 +65,8 @@ export const OWN_HEADER_PATTERNS: RegExp[] = [
   // church and takes the page's name as its heading goes up under it; back leads home, and to Find a parish.
   /^\/come$/,
   /^\/parishes\/invite$/,
+  // Find a parish (N29): its own bar, which takes the page's name as the list goes up under it. Back leads to Discover.
+  /^\/parishes$/,
   // The walkthroughs (1.7): phone pages with their own bar, whose way back
   // leads up, to Discover, to the walkthroughs, and from a chapter to its walk.
   /^\/walkthroughs$/,
