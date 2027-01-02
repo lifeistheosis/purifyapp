@@ -10,6 +10,7 @@
 import path from "node:path";
 
 import { PICS, TREE, launch, openApp, sheet, shot, sleep, still } from "../../system/checks/lib.mjs";
+import { journal } from "../../own/checks/samples.mjs";
 import { notificationAnswers, remindersOn, withThePhone } from "./phone-part.mjs";
 
 const { checkMock, EVERY } = await import(`${TREE}/scripts/mock-check.mjs`);
@@ -77,6 +78,11 @@ const STOPS = {
   prayer: { to: "/prayers/lent-ephrem/" },
   editor: { to: "/account/profile/edit/", act: async (page) => { for (const at of ['[data-tool="theme"]', ".pe-tile:nth-of-type(7)"]) { await page.locator(at).first().evaluate((el) => el.click()); await sleep(1200); } await still(page); } },
   "editor-who": { to: "/account/profile/edit/", act: tap("#pe-part-share") },
+  // The journal, filled with its own checks' made-up pages.
+  journal: { to: "/journal/", o: { day: "2027-01-02", time: "09:20", store: journal() } },
+  "journal-write": { to: "/journal/write/", o: { day: "2027-01-02", time: "09:20", store: journal() } },
+  "journal-more": { to: "/journal/", o: { day: "2027-01-02", time: "09:20", store: journal() }, act: async (page) => { await tap("a[data-journal-entry]")(page); await tap("[data-journal-add]")(page); await page.evaluate(() => { const at = document.querySelector("[data-write-sheet-remove]"); at?.scrollIntoView({ block: "end" }); }); await sleep(600); await still(page); }, part: '[role="dialog"]' },
+  "journal-remove": { to: "/journal/", o: { day: "2027-01-02", time: "09:20", store: journal() }, act: async (page) => { await tap("a[data-journal-entry]")(page); await tap("[data-journal-add]")(page); await page.locator("[data-write-sheet-remove]").first().evaluate((el) => el.click()); await sleep(1200); await still(page); }, part: '[role="alertdialog"], [role="dialog"]' },
 };
 
 const want = (process.argv[2] ?? "all") === "all" ? Object.keys(STOPS) : process.argv[2].split(",");

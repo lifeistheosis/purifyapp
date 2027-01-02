@@ -409,9 +409,10 @@ January 2, 2027. By `all-in.md` each chat writes its new words in English alone,
 | `prayersNew` | Prayers (N25) | 8 |
 | `profileNew` | The profile's editor (N41, N42) | 5 |
 | `prayers.rule.lords-prayer` | The Lord's Prayer, its name and its line (N25) | 2 |
+| `journalNew` | The journal (N13) | 8 |
 | **Still to come:** `wrappedNew` | Purify Wrapped (N85) | about 131, and 19 more for its video |
 
-Each part was written for its place on the screen, in the words the pages round it already use. The first seven were read a second time by a fresh reader who knew only the lines and their places: about a third of what that reader found in the first five, and nearly all in the next two, was taken. The last four have not been read a second time yet.
+Each part was written for its place on the screen, in the words the pages round it already use. The first seven were read a second time by a fresh reader who knew only the lines and their places: about a third of what that reader found in the first five, and nearly all in the next two, was taken. The last five have not been read a second time yet.
 
 **Worth knowing:**
 
