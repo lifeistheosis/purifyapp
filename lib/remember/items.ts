@@ -38,7 +38,7 @@ export type LearnQuote = {
   key: string;
   /** The words as the book prints them. */
   text: string;
-  /** Whose words they are, as the app names him where it shows them: "St. Antony the Great". */
+  /** Whose words they are, as the app names him where it shows them: "St. Anthony the Great". */
   by: string;
   cite: QuotePlace;
   addedAt: number;

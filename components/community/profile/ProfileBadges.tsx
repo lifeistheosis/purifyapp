@@ -17,8 +17,9 @@ import { Shield } from "@/components/ui/icons/Shield";
 import { Sun } from "@/components/ui/icons/Sun";
 import { PurifyMark } from "@/components/ui/PurifyMark";
 import { cn } from "@/lib/cn";
-import { EARNED_BADGES, STANDING_BADGES, type BadgeId, type EarnedBadge } from "@/lib/profile/badges";
+import { STANDING_BADGES, stillToEarn, type BadgeId, type EarnedBadge } from "@/lib/profile/badges";
 import { recordDate } from "@/lib/profile/dates";
+import { useMyCard, useMyCardAwaited } from "@/lib/profile/myCard";
 
 /**
  * Profile badges as a case of medals (1.8, r3-28 A, the owner's pick for
@@ -217,19 +218,11 @@ export function Medal({ id, size = 56, lit = false, className }: { id: BadgeId; 
  * The card under the case holds every badge's words in one cell, the lit one's shown, so it is as tall as its longest
  * badge whichever is lit, and nothing under it moves at a tap (build 95 note 12).
  */
-/**
- * `toEarn`, on a reader's own profile alone: after the badges they hold, the ones
- * their own practice can still earn, quiet (the medal unlit and faint, the name
- * fainter), each saying what earns it when chosen (2.1, the fifty, 31, his yes of
- * 2026-12-14: only the badges held were shown, so nobody knew what else there
- * was). The badges the team grants, and the standing ones, are never offered.
- */
-export function MedalCase({ badges: held0, initial = null, toEarn = false }: { badges: EarnedBadge[]; initial?: BadgeId | null; toEarn?: boolean }) {
+export function MedalCase({ badges: held0, initial = null, toEarn = [] }: { badges: EarnedBadge[]; initial?: BadgeId | null; toEarn?: readonly BadgeId[] }) {
   const { t, locale } = useTranslate();
   const [picked, setPicked] = useState<BadgeId | null>(null);
-  const earned = new Set<BadgeId>(held0.map((b) => b.id));
-  const notYet = (id: BadgeId) => !earned.has(id);
-  const badges: EarnedBadge[] = toEarn ? [...held0, ...EARNED_BADGES.filter((id) => !earned.has(id)).map((id) => ({ id, since: null }))] : held0;
+  const notYet = (id: BadgeId) => toEarn.includes(id);
+  const badges: EarnedBadge[] = [...held0, ...toEarn.map((id) => ({ id, since: null }))];
   if (badges.length === 0) {
     return <p className="ui-line">{t("profile.noBadges")}</p>;
   }
@@ -276,4 +269,20 @@ export function MedalCase({ badges: held0, initial = null, toEarn = false }: { b
       </div>
     </div>
   );
+}
+
+/**
+ * A reader's own case: after the badges on their profile, the ones their own practice can still earn, quiet (the medal
+ * unlit and faint, the name fainter), each saying what earns it when chosen (2.1, the fifty, 31, his yes of 2026-12-14:
+ * only the badges held were shown, so nobody knew what else there was). The badges the team grants, and the standing ones,
+ * are never offered.
+ *
+ * What they hold is their own card's to say: a profile tells of the longest run of days alone, it leaves out what they keep
+ * off it, and a private one tells of hardly any.
+ */
+export function MyMedalCase({ badges }: { badges: EarnedBadge[] }) {
+  const awaited = useMyCardAwaited();
+  const card = useMyCard();
+  const holds = card?.holds ?? card?.badges.map((b) => b.id) ?? [];
+  return <MedalCase badges={badges} toEarn={awaited ? [] : stillToEarn([...badges.map((b) => b.id), ...holds])} />;
 }

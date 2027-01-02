@@ -277,14 +277,14 @@ export const WALK_PEOPLE: Readonly<Record<WalkPersonId, WalkPerson>> = {
       {
         claim: "A deacon of Edessa in the fourth century",
         from: [
-          profile("ephraim-the-syrian", "serving as a deacon in the local church"),
-          profile("ephraim-the-syrian", "He reposed at Edessa on June 9, 373"),
+          profile("ephraim-the-syrian", "Ephraim came to Edessa, today Urfa, lived in a cell on a hill beside it, and was a deacon of its church"),
+          profile("ephraim-the-syrian", "That was in 373, on June 9 by the chronicle of Edessa"),
         ],
       },
-      { claim: "he wrote nearly everything in verse", from: [profile("ephraim-the-syrian", "He wrote almost everything in verse")] },
+      { claim: "he wrote nearly everything in verse", from: [profile("ephraim-the-syrian", "nearly everything else he wrote is in verse, even his sermons")] },
       {
         claim: "the Church honours him as the Harp of the Spirit",
-        from: [profile("ephraim-the-syrian", "He is honoured as 'the Harp of the Spirit'")],
+        from: [profile("ephraim-the-syrian", "Deacon of Edessa · Harp of the Spirit"), profile("ephraim-the-syrian", "Ephraim the harp of the Spirit")],
       },
       {
         claim: "The prayer that bears his name is prayed throughout Great Lent at the weekday services, with a prostration after each of its three petitions",
@@ -398,15 +398,19 @@ export const WALK_PEOPLE: Readonly<Record<WalkPersonId, WalkPerson>> = {
     facts: [
       {
         claim: "The people named him Golden-Mouth for his preaching",
-        from: [profile("john-chrysostom", "whom the people called Chrysostom, 'Golden-Mouth'")],
+        from: [profile("john-chrysostom", "whom the Church calls Chrysostom, golden mouth, for his preaching")],
       },
       {
         claim: "and he died in exile in 407",
-        from: [profile("john-chrysostom", "The second exile killed him. Sent on foot through the Armenian highlands in the winter of 407, he died at Comana")],
+        from: [
+          profile("john-chrysostom", "in June 404 the emperor sent him away for good"),
+          profile("john-chrysostom", "In 407 he was ordered farther still"),
+          profile("john-chrysostom", "He died on September 14"),
+        ],
       },
       {
         claim: "The Divine Liturgy most often served in Orthodox churches bears his name",
-        from: [profile("john-chrysostom", "the author of the Divine Liturgy most often served in Orthodox churches")],
+        from: [profile("john-chrysostom", "the Liturgy usually served bears his name")],
       },
       {
         claim: "and his Paschal homily is read at the Paschal Vigil in every Orthodox church",

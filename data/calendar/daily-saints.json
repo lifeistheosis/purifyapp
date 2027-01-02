@@ -31,7 +31,7 @@
     {
       "name": "Martyr Gordius",
       "slug": "gordius-of-caesarea",
-      "note": "soldier of Caesarea, +ca. 320"
+      "note": "centurion of Caesarea, +ca. 320"
     }
   ],
   "01-04": [
@@ -84,9 +84,9 @@
       "note": "Roman soldier of Melitene, +259"
     },
     {
-      "name": "St. Philip, Metropolitan of Moscow",
+      "name": "Hieromartyr Philip, Metropolitan of Moscow",
       "slug": "philip-of-moscow",
-      "note": "martyred under Ivan IV"
+      "note": "martyred under Ivan the Terrible, +1569"
     }
   ],
   "01-10": [
@@ -105,7 +105,7 @@
     {
       "name": "St. Theodosius the Cenobiarch",
       "slug": "theodosius-the-cenobiarch",
-      "note": "founder of the first communal monastery in Palestine, +529"
+      "note": "head of the communal monasteries of Palestine, +529"
     }
   ],
   "01-12": [
@@ -210,7 +210,7 @@
       "note": "first bishop of Ephesus, +96"
     },
     {
-      "name": "St. Anastasius the Persian",
+      "name": "Venerable-martyr Anastasius the Persian",
       "slug": "anastasius-the-persian",
       "note": "+628"
     }
@@ -275,7 +275,7 @@
     {
       "name": "Unmercenaries Cyrus and John",
       "slug": "cyrus-and-john",
-      "note": "physicians and martyrs of Alexandria, +311"
+      "note": "healers and martyrs of Alexandria, +311"
     }
   ],
   "02-01": [
@@ -338,8 +338,8 @@
   ],
   "02-09": [
     {
-      "name": "St. Nicephorus, Patriarch of Constantinople",
-      "note": "+828"
+      "name": "Martyr Nicephorus of Antioch",
+      "note": "+ca. 260"
     }
   ],
   "02-10": [
@@ -413,8 +413,8 @@
   ],
   "02-19": [
     {
-      "name": "Apostle Archippus",
-      "note": "of the Seventy"
+      "name": "Apostles Archippus and Philemon of the Seventy, and Apphia",
+      "note": "of Colossae"
     }
   ],
   "02-20": [
@@ -436,8 +436,9 @@
   ],
   "02-22": [
     {
-      "name": "Uncovering of the Relics of the Martyrs of Eugenius",
-      "kind": "feast"
+      "name": "Uncovering of the Relics of the Martyrs at the Gate of Eugenius",
+      "kind": "feast",
+      "note": "in Constantinople"
     }
   ],
   "02-23": [
@@ -488,7 +489,7 @@
     {
       "name": "St. John Cassian the Roman",
       "slug": "john-cassian",
-      "note": "writer on the eight thoughts, +435 (kept Feb 29 leap, Feb 28 otherwise)"
+      "note": "writer on the eight evil thoughts, +ca. 435"
     }
   ],
   "03-01": [
@@ -499,7 +500,7 @@
   ],
   "03-02": [
     {
-      "name": "Hieromartyr Hesychius the Senator",
+      "name": "Martyr Hesychius the Senator",
       "note": "of Antioch, +4th c."
     }
   ],
@@ -698,7 +699,7 @@
   ],
   "03-31": [
     {
-      "name": "St. Hypatius, Bishop of Gangra",
+      "name": "Hieromartyr Hypatius, Bishop of Gangra",
       "note": "father of the First Ecumenical Council, +ca. 326"
     }
   ],
@@ -717,7 +718,7 @@
   ],
   "04-03": [
     {
-      "name": "St. Nicetas the Confessor of the Studion",
+      "name": "St. Nicetas the Confessor, Abbot of Medikion",
       "note": "+824"
     }
   ],
@@ -823,6 +824,11 @@
     {
       "name": "St. Theodore Trichinas",
       "note": "of Constantinople, +400"
+    },
+    {
+      "name": "Translation of the Relics of St. Nikolaj Velimirović of Žiča",
+      "note": "in the year 1991",
+      "slug": "nikolaj-velimirovic"
     }
   ],
   "04-21": [
@@ -915,7 +921,7 @@
     },
     {
       "name": "Translation of the Relics of Sts. Boris and Gleb",
-      "note": "the first Russian saints, passion-bearers, +1015"
+      "note": "passion-bearers; in the years 1072 and 1115"
     }
   ],
   "05-03": [
@@ -948,17 +954,13 @@
     },
     {
       "name": "St. Hilary the Wonderworker",
-      "note": "abbot, +476"
+      "note": "recluse and priest"
     }
   ],
   "05-05": [
     {
       "name": "Great-martyr Irene of Magedon",
-      "note": "Apostolic Age"
-    },
-    {
-      "name": "Ven. Micah of Radonezh",
-      "note": "disciple of St. Sergius, +1385"
+      "note": "a king’s daughter"
     }
   ],
   "05-06": [
@@ -969,6 +971,10 @@
     {
       "name": "Martyr Barbarus the Myrrh-gusher",
       "note": "the former robber, +9th c."
+    },
+    {
+      "name": "Ven. Micah of Radonezh",
+      "note": "disciple of St. Sergius, +1385"
     }
   ],
   "05-07": [
@@ -990,7 +996,7 @@
     {
       "name": "Apostle and Evangelist John the Theologian",
       "kind": "feast",
-      "note": "his repose at Ephesus",
+      "note": "the holy dust of his tomb at Ephesus",
       "slug": "apostle-john"
     },
     {
@@ -1101,10 +1107,6 @@
       "note": "disciple of Pachomius the Great, +368"
     },
     {
-      "name": "St. Nicholas Velimirović of Žiča",
-      "note": "Serbian theologian and confessor, +1956"
-    },
-    {
       "name": "St. Brendan the Navigator",
       "note": "Irish abbot, +577"
     }
@@ -1204,10 +1206,6 @@
       "kind": "feast"
     },
     {
-      "name": "Hieromartyr Therapon, Bishop of Sardis",
-      "note": "+259"
-    },
-    {
       "name": "St. Innocent, Archbishop of Kherson",
       "slug": "innocent-of-kherson",
       "note": "+1857"
@@ -1234,7 +1232,11 @@
     },
     {
       "name": "St. John the Russian, Confessor",
-      "note": "of Evia, +1730"
+      "note": "slave in Cappadocia, +1730; his relics are on Evia"
+    },
+    {
+      "name": "Hieromartyr Therapon, Bishop of Sardis",
+      "note": "+3rd c."
     }
   ],
   "05-28": [
@@ -1264,8 +1266,8 @@
   ],
   "05-30": [
     {
-      "name": "St. Isaac the Confessor, Abbot of Dalmatia",
-      "note": "+383"
+      "name": "St. Isaac the Confessor",
+      "note": "founder of the Dalmatus monastery in Constantinople, +383"
     },
     {
       "name": "Righteous Macrina the Elder",
@@ -1285,7 +1287,7 @@
   "06-01": [
     {
       "name": "Martyr Justin the Philosopher",
-      "note": "the first apologist, +166",
+      "note": "early apologist, +ca. 165",
       "slug": "justin-martyr"
     },
     {
@@ -1346,8 +1348,8 @@
       "note": "+4th c."
     },
     {
-      "name": "St. Hilarion the New, Abbot of Dalmatia",
-      "note": "confessor, +845"
+      "name": "St. Hilarion the New",
+      "note": "abbot of the Dalmatus monastery in Constantinople, +845"
     }
   ],
   "06-07": [
@@ -1375,7 +1377,7 @@
     {
       "name": "St. Cyril of Alexandria",
       "slug": "cyril-of-alexandria",
-      "note": "his repose, +444"
+      "note": "+444"
     },
     {
       "name": "St. Cyril, Abbot of Belozersk",
@@ -1396,7 +1398,8 @@
     {
       "name": "Apostles Bartholomew and Barnabas",
       "kind": "feast",
-      "note": "of the Twelve and the Seventy"
+      "note": "of the Twelve and the Seventy",
+      "slug": "apostle-bartholomew"
     },
     {
       "name": "Icon of the Theotokos 'It Is Truly Meet'",
@@ -1447,7 +1450,7 @@
     {
       "name": "St. Augustine of Hippo",
       "slug": "augustine-of-hippo",
-      "note": "Blessed Augustine, Doctor of Grace, +430"
+      "note": "Blessed Augustine, Bishop of Hippo, +430"
     },
     {
       "name": "St. Jerome of Stridon",
@@ -1471,8 +1474,8 @@
       "note": "Persian envoys martyred at Constantinople, +362"
     },
     {
-      "name": "Ven. Hypatius, Abbot of Rufinianus",
-      "note": "+446"
+      "name": "Ven. Hypatius, Abbot of Rufinianae",
+      "note": "near Chalcedon, +446"
     }
   ],
   "06-18": [
@@ -1581,6 +1584,7 @@
   "06-28": [
     {
       "name": "Translation of Relics of Unmercenaries Cyrus and John",
+      "slug": "cyrus-and-john",
       "kind": "feast"
     },
     {
@@ -1667,7 +1671,7 @@
   "07-06": [
     {
       "name": "St. Sisoes the Great of Egypt",
-      "note": "the Desert Father weeping over Adam, +429"
+      "note": "hermit in the cave of St. Anthony, +429"
     },
     {
       "name": "Martyrs Marinus and Martha of Rome",
@@ -1703,10 +1707,6 @@
     {
       "name": "Hieromartyr Cyril, Bishop of Gortyna",
       "note": "+3rd c."
-    },
-    {
-      "name": "The Holy Fathers of the Third Ecumenical Council at Ephesus",
-      "note": "+431; the Council of the Theotokos against Nestorius"
     }
   ],
   "07-10": [
@@ -1722,7 +1722,7 @@
   "07-11": [
     {
       "name": "Great-martyr Euphemia the All-Praised",
-      "note": "her relics confirmed Chalcedon, +304"
+      "note": "her miracle at the Council of Chalcedon, 451"
     },
     {
       "name": "Equal-to-Apostles Olga, Princess of Kiev",
@@ -1736,7 +1736,7 @@
       "note": "+ca. 115"
     },
     {
-      "name": "Ven. Michael of Maleon",
+      "name": "Ven. Michael Maleinos",
       "note": "+962"
     }
   ],
@@ -1784,7 +1784,7 @@
     },
     {
       "name": "The Holy Fathers of the Fourth Ecumenical Council at Chalcedon",
-      "note": "+451; the Council of the two natures against Eutyches"
+      "note": "in the year 451; the Council of the two natures against Eutyches"
     }
   ],
   "07-17": [
@@ -1818,18 +1818,18 @@
       "name": "Uncovering of the Relics of St. Seraphim of Sarov",
       "slug": "seraphim-of-sarov",
       "kind": "feast",
-      "note": "+1903"
+      "note": "in the year 1903"
     },
     {
-      "name": "Ven. Dius, Abbot of Antioch",
-      "note": "+430"
+      "name": "Ven. Dius, Abbot in Constantinople",
+      "note": "born in Antioch, +430"
     }
   ],
   "07-20": [
     {
       "name": "Prophet Elijah the Tishbite",
       "kind": "feast",
-      "note": "+9th c. BC"
+      "note": "taken up alive to heaven, 9th c. BC"
     },
     {
       "name": "Ven. Abramius of Galich",
@@ -1916,7 +1916,8 @@
   "07-28": [
     {
       "name": "Apostles and Deacons Prochorus, Nicanor, Timon, and Parmenas",
-      "note": "of the Seventy"
+      "note": "of the Seventy",
+      "slug": "prochorus-the-deacon"
     },
     {
       "name": "Smolensk Icon of the Theotokos 'Hodegetria'",
@@ -1935,11 +1936,11 @@
   ],
   "07-30": [
     {
-      "name": "Apostles Silas, Silvanus, Crescens, and Andronicus",
+      "name": "Apostles Silas, Silvanus, Crescens, Epenetus, and Andronicus",
       "note": "of the Seventy"
     },
     {
-      "name": "Martyr Valentine, Bishop of Interamna",
+      "name": "Hieromartyr Valentine, Bishop of Interamna",
       "note": "+273"
     }
   ],
@@ -1978,8 +1979,8 @@
   ],
   "08-03": [
     {
-      "name": "Saints Isaac, Dalmatus, and Faustus of the Studion",
-      "note": "+4-5th c.",
+      "name": "Sts. Isaac, Dalmatus, and Faustus",
+      "note": "abbots of the Dalmatus monastery in Constantinople, 4th-5th c.",
       "slug": "dalmatus-of-constantinople"
     },
     {
@@ -1991,7 +1992,7 @@
   "08-04": [
     {
       "name": "Seven Sleepers of Ephesus",
-      "note": "+250 (and awakened ca. 446)",
+      "note": "sealed in a cave ca. 250, awakened ca. 446",
       "slug": "seven-sleepers-of-ephesus"
     },
     {
@@ -2141,7 +2142,7 @@
       "slug": "myron-of-cyzicus"
     },
     {
-      "name": "Martyrs Straton, Philip, and Eutychian",
+      "name": "Martyrs Straton, Philip, Eutychian, and Cyprian",
       "note": "of Nicomedia"
     }
   ],
@@ -2194,8 +2195,8 @@
       "slug": "agathonicus-of-nicomedia"
     },
     {
-      "name": "Martyr Anthusa and her servants",
-      "note": "+5th c."
+      "name": "Hieromartyr Athanasius, Ven. Anthusa, and her servants",
+      "note": "Charisimus and Neophytus, +3rd c."
     },
     {
       "name": "Virgin Martyr Eulalia of Barcelona",
@@ -2210,7 +2211,7 @@
       "note": "disciple of the disciple of John, +ca. 202"
     },
     {
-      "name": "Hieromartyr Lupus",
+      "name": "Martyr Lupus",
       "note": "slave of Demetrius of Thessaloniki, +306",
       "slug": "lupus-of-thessaloniki"
     }
@@ -2226,9 +2227,9 @@
       "slug": "peter-of-moscow"
     },
     {
-      "name": "St. Cosmas of Aetolia, Equal-to-the-Apostles",
+      "name": "Hieromartyr Cosmas of Aetolia, Equal-to-the-Apostles",
       "slug": "cosmas-of-aetolia",
-      "note": "preacher of the Greek enslavement, +1779"
+      "note": "preacher to the Greeks under Ottoman rule, +1779"
     }
   ],
   "08-25": [
@@ -2351,7 +2352,7 @@
   ],
   "09-04": [
     {
-      "name": "Hieromartyr Babylas, Patriarch of Antioch",
+      "name": "Hieromartyr Babylas, Bishop of Antioch",
       "note": "+251"
     },
     {
@@ -2360,7 +2361,7 @@
       "note": "+1531 BC"
     },
     {
-      "name": "Martyr Hermione, daughter of the Apostle Philip",
+      "name": "Martyr Hermione, daughter of Philip the Deacon",
       "slug": "hermione-of-ephesus",
       "note": "+117"
     }
@@ -2417,6 +2418,10 @@
     {
       "name": "St. Joseph of Volotsk",
       "note": "abbot of Volokolamsk, +1515"
+    },
+    {
+      "name": "The Holy Fathers of the Third Ecumenical Council at Ephesus",
+      "note": "in the year 431; the Council of the Theotokos against Nestorius"
     }
   ],
   "09-10": [
@@ -2433,7 +2438,7 @@
   "09-11": [
     {
       "name": "St. Theodora of Alexandria",
-      "note": "the desert ammas, +5th c."
+      "note": "the penitent, +5th c."
     },
     {
       "name": "Sts. Sergius and Herman of Valaam",
@@ -2464,11 +2469,6 @@
     {
       "name": "Universal Exaltation of the Honorable and Life-Giving Cross",
       "kind": "feast"
-    },
-    {
-      "name": "St. Sofian of Antim",
-      "slug": "sofian-of-antim",
-      "note": "abbot of Antim, iconographer and confessor, +2002"
     }
   ],
   "09-15": [
@@ -2493,6 +2493,11 @@
       "name": "St. Ludmila of Bohemia",
       "slug": "ludmila-of-bohemia",
       "note": "grandmother of St. Wenceslaus, +927"
+    },
+    {
+      "name": "St. Sofian of Antim",
+      "slug": "sofian-of-antim",
+      "note": "abbot of Antim, iconographer and confessor, +2002"
     }
   ],
   "09-17": [
@@ -2518,7 +2523,7 @@
   "09-19": [
     {
       "name": "Martyrs Trophimus, Sabbatius, and Dorymedon",
-      "note": "of Antioch, +276"
+      "note": "of Synada in Phrygia, +ca. 276"
     },
     {
       "name": "Right-believing Prince Theodore of Smolensk and his sons",
@@ -2538,7 +2543,8 @@
   "09-21": [
     {
       "name": "Apostle Quadratus of the Seventy",
-      "note": "early apologist, +130"
+      "note": "early apologist, +ca. 130",
+      "slug": "quadratus-the-apologist"
     },
     {
       "name": "St. Demetrius, Metropolitan of Rostov",
@@ -2547,8 +2553,12 @@
   ],
   "09-22": [
     {
-      "name": "Hieromartyr Phocas the Gardener of Sinope",
+      "name": "Hieromartyr Phocas, Bishop of Sinope",
       "note": "+117"
+    },
+    {
+      "name": "Martyr Phocas the Gardener",
+      "note": "of Sinope"
     },
     {
       "name": "Prophet Jonah",
@@ -2682,14 +2692,14 @@
     {
       "name": "Sts. Guriah and Barsanuphius, Hierarchs of Kazan",
       "note": "+1563 and +1576"
-    }
-  ],
-  "10-05": [
+    },
     {
       "name": "St. Dumitru Stăniloae",
       "slug": "dumitru-staniloae",
       "note": "priest, theologian, editor of the Romanian Philokalia, +1993"
-    },
+    }
+  ],
+  "10-05": [
     {
       "name": "Martyr Charitina of Amisus",
       "note": "+304"
@@ -2713,8 +2723,8 @@
   ],
   "10-07": [
     {
-      "name": "Martyrs Sergius and Bacchus the Romans",
-      "note": "of Syria, +296"
+      "name": "Martyrs Sergius and Bacchus",
+      "note": "Roman officers martyred in Syria, +296"
     },
     {
       "name": "Martyr Polychronius the Presbyter",
@@ -2740,7 +2750,7 @@
     },
     {
       "name": "Righteous Abraham the Patriarch and his nephew Lot",
-      "note": "+ca. 2000 BC"
+      "note": "ca. 2000 BC"
     }
   ],
   "10-10": [
@@ -2781,7 +2791,7 @@
     {
       "name": "St. Symeon the New Theologian",
       "slug": "symeon-the-new-theologian",
-      "note": "translation of relics, +1022"
+      "note": "+1022; kept here since March 12 falls in Great Lent"
     }
   ],
   "10-13": [
@@ -2796,8 +2806,8 @@
   ],
   "10-14": [
     {
-      "name": "Hieromartyr Cosmas of Maiuma the Hymnographer",
-      "note": "+776"
+      "name": "St. Cosmas the Hymnographer, Bishop of Maiuma",
+      "note": "+8th c."
     },
     {
       "name": "St. Parasceva of Tirnova",
@@ -2821,7 +2831,7 @@
   "10-16": [
     {
       "name": "Martyr Longinus the Centurion",
-      "note": "the centurion at the Cross, +1st c."
+      "note": "who stood at the Cross, +1st c."
     }
   ],
   "10-17": [
@@ -2830,8 +2840,8 @@
       "note": "first of the Twelve, +8th c. BC"
     },
     {
-      "name": "Venerable-martyr Andrew of Crete the Just",
-      "note": "iconophile, +767"
+      "name": "Venerable-martyr Andrew of Crete",
+      "note": "defender of the holy icons, +767"
     }
   ],
   "10-18": [
@@ -2885,9 +2895,9 @@
       "note": "the deliverance of Moscow, 1612"
     },
     {
-      "name": "Seven Youths (Sleepers) of Ephesus",
+      "name": "Seven Sleepers of Ephesus",
       "slug": "seven-sleepers-of-ephesus",
-      "note": "+ca. 250"
+      "note": "sealed in a cave ca. 250, awakened ca. 446"
     }
   ],
   "10-23": [
@@ -2982,8 +2992,9 @@
   ],
   "10-31": [
     {
-      "name": "Apostles Amplias, Urban, Narcissus, Apelles, and Aristobulus",
-      "note": "of the Seventy"
+      "name": "Apostles Stachys, Amplias, Urban, Narcissus, Apelles, and Aristobulus",
+      "note": "of the Seventy",
+      "slug": "apostle-stachys"
     },
     {
       "name": "Martyr Epimachus of Egypt",
@@ -3050,7 +3061,7 @@
   ],
   "11-05": [
     {
-      "name": "Saints Galaction and Episteme",
+      "name": "Martyrs Galaction and Episteme",
       "slug": "galaction-and-episteme",
       "note": "of Emesa, +253"
     },
@@ -3098,14 +3109,14 @@
       "slug": "nektarios-of-aegina"
     },
     {
-      "name": "Saints Onesiphorus and Porphyrius",
+      "name": "Martyrs Onesiphorus and Porphyrius",
       "slug": "onesiphorus-and-porphyrius",
-      "note": "+ca. 284"
+      "note": "of Ephesus, +ca. 300"
     },
     {
       "name": "St. Matrona of Constantinople",
       "slug": "matrona-of-constantinople",
-      "note": "ammas, +ca. 492"
+      "note": "abbess, +ca. 492"
     }
   ],
   "11-10": [
@@ -3190,9 +3201,9 @@
       "note": "Elder of Neamț, translator of the Slavonic Philokalia, +1794"
     },
     {
-      "name": "Confessors Gurias, Samonas, and Habibus",
+      "name": "Martyrs and Confessors Gurias, Samonas, and Habib",
       "slug": "gurias-samonas-and-habib",
-      "note": "of Edessa, +ca. 322"
+      "note": "of Edessa, +4th c."
     }
   ],
   "11-16": [
@@ -3275,9 +3286,9 @@
   ],
   "11-22": [
     {
-      "name": "Apostle Philemon and Apphia of the Seventy",
+      "name": "Apostles Philemon and Archippus of the Seventy, and Apphia",
       "slug": "philemon-and-apphia",
-      "note": "recipients of Paul's letter"
+      "note": "recipients of Paul’s letter to Philemon"
     },
     {
       "name": "Right-believing Prince Michael of Tver",
@@ -3717,7 +3728,7 @@
     {
       "name": "14,000 Holy Innocents Slain by Herod in Bethlehem",
       "slug": "holy-innocents",
-      "note": "+1 BC"
+      "note": "at the birth of Christ"
     },
     {
       "name": "Ven. Marcellus, Abbot of the Unsleeping Ones",

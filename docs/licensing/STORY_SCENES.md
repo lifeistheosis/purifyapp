@@ -40,6 +40,7 @@ The pictures on the cards of a saint's story on Today (N33): old photographs of 
 | `ephesus` | "Theatre at Ephesus (N.W.) where the mob cheered for Diana". Underwood and Underwood. Cut from one half of a stereograph. Two men stand and sit to the left, outside the cut, which is never made wider to the left | copyright 1911 | LC-DIG-stereo-1s40017 | https://www.loc.gov/pictures/item/2009632273/ |
 | `waves` | "[Surf at Otter Cliffs, Mt. Desert Island, Me.]". Detroit Publishing Company. The card leaves out the place, since the story plays on another sea | between 1895 and 1910 | LC-DIG-det-4a16774 | https://www.loc.gov/pictures/item/2016807318/ |
 | `ancyra` | "Vue d'Angora (Ancyre)". Photograph by Jules Delbet, plate 69 of volume 2 of Exploration archéologique de la Galatie et de la Bithynie, Paris 1862 to 1872. He took it on the journey of 1861. A minaret stands further right on the print, outside the cut | 1861, printed by 1872 | LC-DIG-ppmsca-22250 | https://www.loc.gov/pictures/item/2009631562/ |
+| `antioch` | "Antioch (Antakiyeh) and environs. City wall on summit of Mt. Silpius". American Colony Photo Department, Jerusalem. A man stands small and in the shade at the foot of the wall, to the left | approximately 1900 to 1920 | LC-DIG-matpc-02195, its left half | https://www.loc.gov/pictures/item/2019695871/ |
 
 **Looked at and left out,** so that nobody looks again:
 

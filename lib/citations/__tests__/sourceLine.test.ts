@@ -14,8 +14,10 @@ import { describe, expect, it } from "vitest";
 import { SourceList, marked } from "@/components/citations/Marked";
 import { SourceLine } from "@/components/citations/SourceLine";
 import { MessagesProvider } from "@/components/i18n/MessagesProvider";
-import { citeWords, type ShownCite } from "@/lib/citations/cite";
+import { citeWords, markBeyond, wordsUnderLine, type ShownCite } from "@/lib/citations/cite";
+import { shownCite, shownWork, workFile } from "@/lib/citations/shown";
 import { getMessages } from "@/lib/i18n";
+import { SAINTS } from "@/lib/saints/saints";
 
 type ProviderProps = Parameters<typeof MessagesProvider>[0];
 const render = (cite: ShownCite, code = "en") =>
@@ -54,6 +56,29 @@ describe("the line under a quotation", () => {
     expect(seen(render(scripture, "de"))).toBe(`${de["bible.books.john"]} 3:16, ${de["reading.collection.kjv"]}`);
   });
 
+  it("keeps a range of pages or verses whole where the line wraps, and says the same letters", () => {
+    // "pp. 144-" and under it "146", in the story of January 9 (the builds' checker on Android 130).
+    const acts: ShownCite = { kind: "father", href: "/saints/polyeuctus-of-melitene/acts-of-polyeuctus#p-5-1", author: "", work: "The Acts of St. Polyeuctus", place: "pp. 144-146, tr. F. C. Conybeare (1896)" };
+    expect(render(acts)).toContain('<span class="whitespace-nowrap">pp. 144-146,</span>');
+    expect(seen(render(acts))).toBe("The Acts of St. Polyeuctus, pp. 144-146, tr. F. C. Conybeare (1896)");
+    expect(render({ ...father, place: "Homily 32, Matthew 9:27-30" })).toContain('<span class="whitespace-nowrap">9:27-30,</span>');
+    expect(render({ ...scripture, reference: "13:4-7" } as ShownCite)).toContain('<span class="whitespace-nowrap">13:4-7</span>');
+    expect(render({ kind: "text", author: "A", work: "B", place: "pp. 5-6", edition: "C" })).toContain('<span class="whitespace-nowrap">pp. 5-6,</span>');
+  });
+
+  it("says a section's number once, and keeps it beside a chapter or a verse of the same number", () => {
+    expect(markBeyond("10, tr. W. H. Fremantle (NPNF II 6, 1893)", "§10")).toBeUndefined();
+    expect(markBeyond("Gregory, Oration VII (Panegyric on His Brother S. Cæsarius), 24", "§24")).toBeUndefined();
+    expect(markBeyond("St. Irenaeus, Against Heresies III.3.3, tr. Alexander Roberts and W. H. Rambaut (ANF 1, 1885)", "§3")).toBeUndefined();
+    for (const [place, mark] of [["Sermon 21", "§21"], ["Book I, Chapter 1", "§1"], ["Homily 15, Matthew 5:1, 2", "§2"], ["Eusebius, Church History II.1.2-4", "§2"], ["Eusebius, Church History II.23", "§23"], ["10, tr. A", "§1"]])
+      expect(markBeyond(place, mark), place).toBe(mark);
+    expect(shownWork({ saint: "gregory-theologian", work: "funeral-oration-on-basil", section: 20, paragraph: 0 })?.mark).toBeUndefined();
+    const paulus = shownCite({ kind: "work", saint: "paul-of-thebes", work: "life-of-paulus-the-first-hermit", section: 10, paragraph: 0 });
+    expect(citeWords(paulus!, (k) => k)).toBe("St. Jerome, The Life of Paulus the First Hermit, 10, tr. W. H. Fremantle (NPNF II 6, 1893)");
+    // The words over the line still leave the number to it.
+    expect(wordsUnderLine("10. At break of day", paulus)).toBe("At break of day");
+  });
+
   it("names a work no one signed by its title alone, and a text the library lacks with no link", () => {
     expect(seen(render({ ...father, author: "" }))).toBe("Confessions, Book I, Chapter 1, §1, tr. Pusey");
     const text = render({ kind: "text", author: "Tertullian", work: "The Chaplet (De Corona)", place: "Chapter 3", edition: "tr. Thelwall, ANF 3" });
@@ -73,6 +98,32 @@ describe("the line under a quotation", () => {
     expect(seen(untraced)).toBe("Not yet traced to its source");
     expect(untraced).not.toContain("href=");
     for (const code of ["ru", "ar", "ka"]) expect(seen(render({ kind: "untraced" }, code))).toBe(getMessages(code)["cite.untraced"]);
+  });
+});
+
+describe("the place inside a book", () => {
+  const line = (saint: string, work: string, section: number) => shownWork({ saint, work, section, paragraph: 0 });
+
+  it("says the title of an oration once, and the number it is cited by", () => {
+    expect(line("gregory-theologian", "funeral-oration-on-basil", 20)).toMatchObject({
+      author: "St. Gregory the Theologian",
+      work: "Funeral Oration on the Great S. Basil, Bishop of Cæsarea in Cappadocia",
+      place: "Oration XLIII, 20",
+    });
+    // Its full title is longer than the one on its cover.
+    expect(line("gregory-theologian", "in-defence-of-his-flight", 1)?.place).toBe("Oration II, 1");
+  });
+
+  it("says no book's title a second time", () => {
+    const twice: string[] = [];
+    for (const s of SAINTS) {
+      for (const w of s.works) {
+        const first = workFile(s.slug, w.slug)?.sections?.[0];
+        const shown = first ? line(s.slug, w.slug, first.n) : null;
+        if (shown && shown.place.includes(`(${shown.work}`)) twice.push(`${s.slug}/${w.slug}: ${shown.place}`);
+      }
+    }
+    expect(twice).toEqual([]);
   });
 });
 

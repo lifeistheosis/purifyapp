@@ -193,7 +193,7 @@ export const AUTHOR_META: Readonly<Record<string, MetaRow>> = {
   // November's saints (1.9): the saints of the month's Lives in the witnesses' words.
   "patrobas-hermas-linus-gaius-and-philologus": { traditions: [], era: "apostolic" },
   "erastus-olympas-rodion-sosipater-quartus-and-tertius": { traditions: [], era: "apostolic" },
-  "onesiphorus-and-porphyrius": { traditions: [], era: "apostolic" },
+  "onesiphorus-and-porphyrius": { traditions: [], era: "early" },
   "philemon-and-apphia": { traditions: [], era: "apostolic" },
   // 2.0 (the owner's word, 2026-12-04): the Twelve, whose page carries the Didache.
   "the-twelve-apostles": { traditions: [], era: "apostolic" },
@@ -1313,7 +1313,7 @@ export const ENTRIES: Readonly<Record<WorkKey, ReadingEntry>> = {
   "patrobas-hermas-linus-gaius-and-philologus/their-names-in-scripture": { by: null, about: "patrobas-hermas-linus-gaius-and-philologus", form: "scripture", scope: "selections", themes: [], review: R },
   "paul-the-confessor/life-of-paul-the-confessor": { by: null, about: "paul-the-confessor", form: "life", scope: "selections", themes: [], review: R },
   "erastus-olympas-rodion-sosipater-quartus-and-tertius/their-names-in-scripture": { by: null, about: "erastus-olympas-rodion-sosipater-quartus-and-tertius", form: "scripture", scope: "selections", themes: [], review: R },
-  "onesiphorus-and-porphyrius/onesiphorus-in-scripture": { by: "apostle-paul", about: "onesiphorus-and-porphyrius", form: "scripture", scope: "selections", themes: [], review: R },
+  "onesiphorus-and-porphyrius/onesiphorus-in-scripture": { by: "apostle-paul", form: "scripture", scope: "selections", themes: [], review: R },
   "gurias-samonas-and-habib/acts-of-gurias-samonas-and-habib": { by: null, about: "gurias-samonas-and-habib", form: "life", scope: "complete", themes: [], review: R },
   "gregory-the-wonderworker/life-of-gregory-the-wonderworker": { by: null, about: "gregory-the-wonderworker", form: "life", scope: "selections", themes: [], review: R },
   // His own writings, the four ANF 6 counts as acknowledged (push 2).
@@ -1502,13 +1502,13 @@ export const ENTRIES: Readonly<Record<WorkKey, ReadingEntry>> = {
     ],
     review: R,
   },
-  "melania-the-elder/life-of-melania-the-elder": {
+  "melania-the-elder/palladius-on-melania": {
     by: null,
     about: "melania-the-elder",
     form: "life",
     scope: "selections",
     themes: [
-      t("almsgiving", "For thirty-seven years she gives to churches, monasteries, strangers and prisoners at her own cost", { sections: [[2, 2]] }),
+      t("almsgiving", "She gives all she has to churches, strangers and prisoners for thirty-seven years", { sections: [[2, 2]] }),
     ],
     review: R,
   },

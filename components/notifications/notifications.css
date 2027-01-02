@@ -113,7 +113,7 @@ html[data-reading-mode="parchment"] .hour-tile[data-on] > .ui-switch::before {
  font-size: 15px;
  letter-spacing: 0;
 }
-.hour-time > svg {
+.hour-arrow {
  flex: none;
  color: var(--quiet);
 }
@@ -137,9 +137,10 @@ html[data-reading-mode="parchment"] .hour-tile[data-on] > .ui-switch::before {
   font-size: 13px;
  }
 }
-/* A mouse writes in the browser's own field, whose parts have to be seen. */
+/* A mouse writes in the browser's own field, whose parts have to be seen. Only a time that can be set stands in a <label>. */
 @media (hover: hover) and (pointer: fine) {
- .hour-time:has(> .hour-field) > :is(.hour-clock, svg) {
+ label.hour-time > .hour-clock,
+ .hour-arrow {
   display: none;
  }
  .hour-field {

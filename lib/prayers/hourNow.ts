@@ -7,6 +7,8 @@
 // pick of r3-26) without carrying the services to know which one it is.
 // hours.ts reads its hours from here, so there is one list.
 
+import { MORNING_FROM_HOUR } from "@/lib/prayers/ruleForHour";
+
 export const HOUR_STARTS = [
   { slug: "first-hour", approxHour: 6 },
   { slug: "third-hour", approxHour: 9 },
@@ -18,10 +20,14 @@ export const HOUR_STARTS = [
 export type HourSlug = (typeof HOUR_STARTS)[number]["slug"];
 
 /**
- * Which Hour is "now" by the user's local clock? Returns the closest
- * canonical hour ≤ the current hour, or "first-hour" before sunrise.
+ * Which Hour is "now" by the reader's own clock: the last that has begun.
+ * Through the night until four it is still Compline, as Today and Prayers
+ * have the Evening prayers until then (./ruleForHour.ts). From four it is the
+ * First Hour, the next to come, prayed at sunrise. Until January 2, 2027 it
+ * was the First Hour from midnight, when the page beside it said Evening.
  */
 export function currentHourSlug(localHour: number): HourSlug {
+  if (localHour < MORNING_FROM_HOUR) return "compline";
   let chosen: HourSlug = HOUR_STARTS[0].slug;
   for (const h of HOUR_STARTS) {
     if (localHour >= h.approxHour) chosen = h.slug;

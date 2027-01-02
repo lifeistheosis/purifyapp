@@ -28,10 +28,14 @@ const nameWords = (name: string): string =>
 const IN_SAYINGS = new Map<string, string | null>(allSayings().map((s) => [s.attribution, s.speaker ?? null]));
 const BY_NAME = new Map([...Object.keys(FATHER_ICONS), ...Object.keys(COVER_FACES)].map((slug) => [nameWords(slug), slug]));
 
-/** The page of the saint a quote is under, by the name on the quote alone; null where the app has no picture of him. */
+/**
+ * The page of the saint a quote is under, by the name on the quote alone; null where the app has no picture of him. A saying
+ * kept before January 2, 2027 has St. Anthony's name as the old translation of his Life has it, Antony.
+ */
 export function speakerOf(by: string): string | null {
-  const said = IN_SAYINGS.get(by);
-  return said !== undefined ? said : (BY_NAME.get(nameWords(by)) ?? null);
+  const name = by.replace("Antony", "Anthony");
+  const said = IN_SAYINGS.get(name);
+  return said !== undefined ? said : (BY_NAME.get(nameWords(name)) ?? null);
 }
 
 /** The face beside a Father's words. */

@@ -11,7 +11,7 @@ import type { Section, WritingContent } from "@/lib/saints/load";
 import { SAINTS } from "@/lib/saints/saints";
 import { getCouncil } from "@/lib/councils/councils";
 
-import { markOf, placeOf, scriptureHref, scriptureReference, type Cite, type ShownCite, type WorkCite } from "./cite";
+import { markBeyond, markOf, placeOf, scriptureHref, scriptureReference, type Cite, type ShownCite, type WorkCite } from "./cite";
 
 export { markOf, placeOf };
 
@@ -95,14 +95,19 @@ export function shownWork(c: Omit<WorkCite, "kind">): Extract<ShownCite, { kind:
   // already, gives the rest of it: "pp. 54-57, tr. W. K. Lowther Clarke".
   const author = authorOf(c.saint, c.work);
   const whole = !d && section.citation && /\d/.test(section.citation) ? section.citation : null;
-  const cited = whole && [author, title].reduce((said, name) => (name && said.startsWith(`${name}, `) ? said.slice(name.length + 2) : said), whole);
-  const mark = markOf(paragraph);
+  const given = whole && [author, title].reduce((said, name) => (name && said.startsWith(`${name}, `) ? said.slice(name.length + 2) : said), whole);
+  // St. Gregory the Theologian's say the title over in brackets, and him before
+  // it ("Gregory, Oration XLIII (Funeral Oration on ...), 20"): what is left is
+  // the number the book is cited by, "Oration XLIII, 20".
+  const cited = given?.includes(` (${title}`) ? given.replace(/ \([^()]*\)(?=, )/, "").replace(/^\p{Lu}\p{L}+, /u, "") : given;
+  const at = cited ?? placeOf(section.title);
+  const mark = markBeyond(at, markOf(paragraph));
   return {
     kind: "father",
     href,
     author,
     work: title,
-    place: cited ?? placeOf(section.title),
+    place: at,
     ...(mark ? { mark } : {}),
     ...(edition && !cited ? { edition } : {}),
   };

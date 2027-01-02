@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { EARNED_BADGES } from "../badges";
+import { EARNED_BADGES, stillToEarn } from "../badges";
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
@@ -16,9 +16,20 @@ describe("the badges still to earn", () => {
   it("offers the earnable ones alone, after the held ones, on the reader's own profile", () => {
     expect(EARNED_BADGES).toContain("streak_7");
     expect(EARNED_BADGES).not.toContain("team");
-    expect(medals).toContain("const badges: EarnedBadge[] = toEarn ? [...held0, ...EARNED_BADGES.filter((id) => !earned.has(id)).map((id) => ({ id, since: null }))] : held0;");
-    expect(read("components/community/profile/ProfileViewer.tsx")).toContain("<MedalCase badges={profile.badges} toEarn={mine} />");
+    expect(medals).toContain("const badges: EarnedBadge[] = [...held0, ...toEarn.map((id) => ({ id, since: null }))];");
+    expect(read("components/community/profile/ProfileViewer.tsx")).toContain("{mine ? <MyMedalCase badges={profile.badges} /> : <MedalCase badges={profile.badges} />}");
     expect(read("components/community/profile/SharedProfile.tsx")).toContain("<MedalCase badges={profile.badges} />");
+    expect(stillToEarn([])).toEqual(EARNED_BADGES);
+  });
+
+  it("never calls still to earn what the reader holds: a shorter run of days, a badge kept off the profile, a private one's", () => {
+    // The website sends the longest run alone: a reader of forty days was told that seven were not yet earned.
+    expect(stillToEarn(["streak_40"])).toEqual(["psalter", "gospels", "lent", "first_share", "streak_100"]);
+    expect(stillToEarn(["streak_7"])).toEqual(["psalter", "gospels", "lent", "first_share", "streak_40", "streak_100"]);
+    expect(stillToEarn(["streak_100", "psalter"])).toEqual(["gospels", "lent", "first_share"]);
+    // What they hold is their own card's to say (myCardAwaited.test.ts).
+    expect(medals).toContain("const holds = card?.holds ?? card?.badges.map((b) => b.id) ?? [];");
+    expect(medals).toContain("toEarn={awaited ? [] : stillToEarn([...badges.map((b) => b.id), ...holds])}");
   });
 
   it("draws them quiet, and says what earns each and that it is not yet earned", () => {

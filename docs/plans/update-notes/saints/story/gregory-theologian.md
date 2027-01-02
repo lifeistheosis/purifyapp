@@ -22,7 +22,7 @@
 
 > **4**  
 > In Athens his friend is St. Basil. They know two streets: to church, and to school. “We seemed to have one soul, inhabiting two bodies.”  
-> <sub>St. Gregory the Theologian, Funeral Oration on the Great S. Basil, Bishop of Cæsarea in Cappadocia, Gregory, Oration XLIII (Funeral Oration on the Great S. Basil, Bishop of Cæsarea in Cappadocia), 20</sub>
+> <sub>St. Gregory the Theologian, Funeral Oration on the Great S. Basil, Bishop of Cæsarea in Cappadocia, Oration XLIII, 20</sub>
 
 > **5**  
 > Home again, Gregory is baptized, and wants quiet with God. His father makes him a priest against his will. Afraid, he runs away. By Pascha he is back.  

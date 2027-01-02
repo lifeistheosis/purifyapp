@@ -612,19 +612,20 @@ export const SAINTS: Saint[] = [
  iconUrl: "/saints/icons/john-chrysostom.v2.jpg",
  name: "St. John Chrysostom",
  epithet: "Archbishop of Constantinople · Golden-Mouth",
- born: "c. 349 (Antioch)",
- reposed: "September 14, 407",
+ born: "c. 347 (Antioch)",
+ reposed: "September 14, 407 (Comana in Pontus)",
  feastDays: ["November 13", "January 27", "January 30"],
  see: "Constantinople",
  shortBio:
- "The greatest preacher of the Church, who spoke without notes for hours and whom the people called Chrysostom, 'Golden-Mouth', for the sweetness and force of his words.",
+ "The archbishop of Constantinople whom the Church calls Chrysostom, golden mouth, for his preaching. He told even the palace the truth, was sent into exile, and died on the road.",
  life: [
- "Born in Antioch around 349 to a noble family, John was reared by his widowed mother Anthusa, who refused remarriage in order to give her son a Christian upbringing. He studied rhetoric under the famous pagan teacher Libanius, who is said to have wished John would succeed him 'if the Christians had not stolen him.'",
- "After his mother's repose he withdrew to the mountains outside Antioch to practice asceticism, spending two of those years in a cave learning the Scriptures by heart. The harshness of the regime broke his health, and he returned to the city, was ordained deacon, then presbyter, and for twelve years preached the homilies that fill fifteen volumes of his collected works.",
- "It was at Antioch, in the Lent of 387, that he became the voice of a terrified city. When the people, crushed by a new tax, had thrown down and broken the statues of the emperor Theodosius and dreaded his vengeance, John preached the twenty-one Homilies on the Statues, holding the city together with the fear of God and the hope of mercy until imperial pardon came. The people never forgot it, and it was there that the name Golden-Mouth fastened to him.",
- "In 397 he was seized, almost kidnapped, and brought to Constantinople to be made archbishop of the capital. He gave away the silver of the patriarchate, fed the poor, and from the pulpit rebuked the luxury of the court. The empress Eudoxia, whose vanity he had publicly named, twice procured his exile.",
- "The second exile killed him. Sent on foot through the Armenian highlands in the winter of 407, he died at Comana in Pontus on September 14, his last words: 'Glory to God for all things.'",
- "Thirty-one years later, in 438, his relics were brought home to Constantinople in triumph, and the emperor Theodosius II laid his face upon the coffin to beg forgiveness for the wrong his parents had done the saint. The Church numbers him with St. Basil the Great and St. Gregory the Theologian as one of the Three Hierarchs, and keeps him as the author of the Divine Liturgy most often served in Orthodox churches to this day.",
+ "John was born in Antioch in Syria, about the year 347. His father, an army commander, died soon afterward. His mother, Anthusa, a widow at twenty, never married again, and raised her son as a Christian. He learned public speaking from Libanius, a famous pagan. As Libanius lay dying, he was asked who should take his place. John, he said, if the Christians had not taken him.",
+ "He was baptized at about twenty, and longed to live as a monk. His mother, he writes in On the Priesthood, sat down beside him on the bed where she had borne him, and wept: “do not plunge me into a second widowhood”. He stayed, and went only after her death. He lived four years in the mountains with an old monk, then two alone in a cave, where he studied the Scriptures and hardly slept. It ruined his health, and he had to come home.",
+ "In Antioch he became a deacon in 381 and a priest in 386, and for twelve years he explained the Scriptures to the people. In 387 a crowd, angry about a new tax, pulled down the statues of the emperor and the empress. The city waited in fear. All through that Lent John comforted the people and called them to change their lives, until their old bishop, Flavian, came back before Pascha with the emperor’s pardon.",
+ "In 397 he was chosen to be archbishop of Constantinople. The people of Antioch would never have let him go, so the governor asked John to meet him outside the walls, took him into his carriage, and handed him to the emperor’s officers. In the capital John cut the bishop’s own expenses and gave the money to hospitals. He taught the people to pray at night, sent out missionaries, and told even the court what was wrong there.",
+ "When the empress Eudoxia wanted a widow’s last land, John took the widow’s side. In 403 a council of his enemies deposed him, and Eudoxia’s husband, the emperor Arcadius, sent him away. That night the earth shook. The frightened empress called him back. His own hands, she wrote, had baptized her children. People in boats, with torches, came to meet him. But in June 404 the emperor sent him away for good, to Cucusus, a lonely place in Armenia. More than two hundred letters from his exile survive.",
+ "In 407 he was ordered farther still, to Pityus on the Black Sea. For three months soldiers hurried him on, ill as he was, through rain and heat. At Comana they spent the night by the grave of the martyr Basiliscus, who appeared to John and said that tomorrow they would be together. The next day he could go no farther. He put on white clothes, gave his own away, received Holy Communion, and said what he always said: Glory to God for all things. He died on September 14, and was buried beside the martyr.",
+ "On January 27, 438, his body was brought home. The Church tells that nobody could move the coffin until Eudoxia’s son, the emperor Theodosius II, wrote John a letter asking his pardon. Again people in boats, with torches, covered the sea. The emperor laid his forehead on the coffin and prayed for his parents, who had done wrong without knowing it. In the church, it is told, the dead man was heard to say: Peace be to all. Hundreds of his homilies survive, and the Liturgy usually served bears his name. His day is November 13, because he died on the feast of the Cross. His return is kept on January 27, and on January 30 he is honored with St. Basil the Great and St. Gregory the Theologian.",
  ],
  works: [
  {
@@ -1249,18 +1250,20 @@ export const SAINTS: Saint[] = [
  iconUrl: "/saints/icons/ignatius-of-antioch.v2.jpg",
  name: "St. Ignatius of Antioch",
  epithet: "Bishop of Antioch · Disciple of the Theologian · Apostolic Father",
- born: "c. 35",
- reposed: "c. 108 (Rome)",
- feastDays: ["December 20"],
+ born: "1st century",
+ reposed: "December 20, c. 107 (Rome)",
+ feastDays: ["December 20", "January 29"],
  see: "Antioch",
  shortBio:
- "A disciple of the Apostle John and second bishop of Antioch, who was taken in chains to Rome to be killed by wild beasts in the Colosseum, and wrote seven letters along the road that have shaped the Church ever since.",
+ "The second bishop of Antioch, taken in chains to Rome and killed there by wild beasts. On the way he wrote seven letters, which we still have.",
  life: [
- "Ignatius is one of the small handful of figures who form the visible bridge from the apostolic generation to the Church of the Fathers. The tradition names him a disciple of the Apostle John, alongside the younger Polycarp of Smyrna, and identifies him with the child whom the Lord set in the midst of the disciples and said, 'Whosoever shall humble himself as this little child, the same is greatest in the kingdom of heaven.' From this comes his second name, Theophorus, the God-bearer.",
- "He was formed by John in the years the Apostle spent at Ephesus and in the cities of Asia, and the Johannine cast of his thought is unmistakable in his letters: the eternity of the Word, the unity of the Father and the Son, the Eucharist as the flesh of the Lord, the Church as the body that abides in the Vine. Where Polycarp would carry the apostolic teaching forward as a quiet pastor for sixty years, Ignatius carried it forward as a fierce bishop and finally as a martyr in chains.",
- "He succeeded the Apostle Peter and Evodius as bishop of Antioch, the city where the disciples were first called Christians. For some forty years he led the Antiochene church through the last decades of the apostolic generation.",
- "In the persecution under the emperor Trajan he was condemned to die at Rome. Bound and guarded by ten soldiers whom he called 'ten leopards', he was taken overland through Asia Minor. At each stop the local churches sent delegations to comfort him, and he wrote to them in return: to the Ephesians, the Magnesians, the Trallians, the Romans, the Philadelphians, the Smyrneans, and to Polycarp of Smyrna, his fellow disciple of John.",
- "He was martyred in the Colosseum, devoured by lions, around the year 108. The seven letters are the earliest patristic writings outside the New Testament, and witness to the eucharistic theology, the threefold ministry of bishop, presbyter, and deacon, and the unity of the Church around her bishop. Through Ignatius and Polycarp, and through Polycarp's own disciple Irenaeus of Lyons, the chain from John to the Fathers is visible at every link.",
+ "Ignatius was bishop of Antioch, today Antakya in Turkey, where the disciples of Christ were first called Christians. He was the second; Evodius had been the first. St. John Chrysostom says that apostles had laid their hands on the head of Ignatius. The Church tells that he and St. Polycarp of Smyrna were disciples of St. John the Theologian. In every letter he calls himself Theophorus, the God-bearer, for he carried God in his heart. A later tradition says that he was the child whom Christ once took in His arms, though Chrysostom says that he had never seen the Lord.",
+ "An old historian tells that Ignatius once saw angels singing to the Holy Trinity, one choir answering the other, and taught his own church to sing so. From Antioch this way of singing came to all the churches.",
+ "About the year 107, under the emperor Trajan, he was condemned to die by the wild beasts in Rome. The Church tells that he went before the emperor of his own will, to turn the danger from his people, and that Trajan could not bring him to sacrifice to the idols. Ten soldiers took him, by land and by sea, chained to him day and night. He called them ten leopards, who only grew worse when treated well. But in city after city Christians came to meet him, even from places off his road.",
+ "At Smyrna he was with St. Polycarp, its bishop. Three other bishops came to see him there, and he wrote to their churches, in Ephesus, Magnesia and Tralles, and to the Christians of Rome. From Troas he wrote to the churches of Philadelphia and Smyrna, and to Polycarp, whom he told to stand firm like an anvil under the blows. By then he had heard that his own church had peace again. Polycarp kept the letters, and sent them to the Christians of Philippi when they asked.",
+ "These letters show what the Church believed while people who had known the apostles were still alive. Christ was truly born, truly died and truly rose; if not, Ignatius asks, why am I in chains? The Eucharist is the flesh of our Savior, and the medicine of immortality. There is one altar and one bishop, with his priests and deacons. Ignatius is the first we know of who wrote of the catholic Church, as the Creed does: it is wherever Jesus Christ is. He asks that widows not be forgotten nor slaves despised, and that cruelty be answered with gentleness.",
+ "The Christians of Rome might have saved him, but he wrote and begged them not to. He was seeking Christ, who died for us and rose again, and he wanted to be a Christian in truth, not only in name. He was the wheat of God, he said, and the teeth of the beasts would make him the pure bread of Christ. He had been a bishop for years, and he wrote: “Now I begin to be a disciple.”",
+ "In Rome, before the whole city, he was given to the beasts. Christians gathered his bones, and he went home. City after city, says Chrysostom, took him on its shoulders and sang, all the way to Antioch, which had sent out a bishop and was given back a martyr. At his tomb outside the city gate, nearly three hundred years later, Chrysostom told the people that whoever was downcast, or ill, or deep in sin, should come there with faith and go home with joy. Later Ignatius was brought into the city, and at last to Rome, to the church of St. Clement. The Church keeps the day of his death on December 20, and his return on January 29.",
  ],
  quotes: [
  {
@@ -1413,7 +1416,7 @@ export const SAINTS: Saint[] = [
  },
  {
  slug: "augustine-of-hippo",
- byname: "Doctor of Grace",
+ byname: "Blessed Augustine",
  iconUrl: "/saints/icons/augustine-of-hippo.v2.jpg",
  name: "St. Augustine of Hippo",
  epithet: "Bishop of Hippo · Blessed Augustine",
@@ -1848,7 +1851,7 @@ export const SAINTS: Saint[] = [
  slug: "paisios-the-athonite",
  byname: "Elder of the Holy Mountain",
  name: "St. Paisios the Athonite",
- epithet: "Hieromonk of Mount Athos · Elder of Panagouda",
+ epithet: "Monk of Mount Athos · Elder of Panagouda",
  born: "July 25, 1924 (Farasa, Cappadocia)",
  reposed: "July 12, 1994 (Souroti, near Thessaloniki)",
  feastDays: ["July 12"],
@@ -2981,7 +2984,7 @@ export const SAINTS: Saint[] = [
  epithet: "Patriarch of Alexandria · Father of Nicaea · Bishop of St. Athanasius",
  born: "c. 250",
  reposed: "April 17, 328 (Alexandria)",
- feastDays: ["May 29", "August 30"],
+ feastDays: ["May 29"],
  see: "Alexandria",
  shortBio:
  "Patriarch of Alexandria who deposed the presbyter Arius in 318, gathered the local synod that anathematized his teaching, and led the anti-Arian party at the First Ecumenical Council in 325. The bishop who ordained the young deacon Athanasius and brought him to Nicaea.",
@@ -2990,7 +2993,7 @@ export const SAINTS: Saint[] = [
  "Around the year 318, Alexander preached in his cathedral on the eternity of the Word and on the equal honour due to Father, Son, and Holy Spirit. Arius accused him of crypto-Sabellianism, and began to teach, both in his own church and in letters to the bishops of the East, that the Son was a creature, the first and highest, but a creature: \"there was when He was not.\" Alexander gathered a synod of the bishops of Egypt and Libya, examined the doctrine, deposed Arius from the priesthood, and sent encyclical letters to the bishops of the world warning against his teaching.",
  "Arius found refuge in Asia Minor and his powerful old fellow-student Eusebius of Nicomedia took up his cause. By 324 the controversy had divided the Eastern half of the empire. When Constantine summoned the Council of Nicaea in 325, Alexander travelled there with his young deacon Athanasius, who had been by his side throughout the controversy and would carry the Nicene Faith forward for the next half-century.",
  "At Nicaea Alexander led the anti-Arian party. The Synodal Letter from the Council, sent back to the church of Alexandria, is in effect a report to his see of what had been done in his name and in the name of his presbytery. He returned to Alexandria in glory and lived for not quite three more years, dying on April 17, 328. On his deathbed he named Athanasius as his successor, a recommendation the bishops of Egypt ratified within weeks.",
- "He is remembered as the bishop who saw the question, gave it its first canonical answer, and gave the Church the man who would carry that answer through fifty years of struggle. The Greek tradition keeps his memory on May 29; the Coptic and several other Eastern traditions on August 30.",
+ "He is remembered as the bishop who saw the question, gave it its first canonical answer, and gave the Church the man who would carry that answer through fifty years of struggle. The Church keeps his memory on May 29.",
  ],
  quotes: [
  {
@@ -3371,7 +3374,7 @@ export const SAINTS: Saint[] = [
  },
  {
  slug: "theophylact-of-ohrid",
- byname: "The Bulgarian",
+ byname: "Theophylact of Bulgaria",
  iconUrl: "/saints/icons/theophylact-of-ohrid.v2.jpg",
  name: "St. Theophylact of Ohrid",
  epithet: "Archbishop of Ohrid · Explainer of the Gospels",
@@ -3400,16 +3403,19 @@ export const SAINTS: Saint[] = [
  iconUrl: "/saints/icons/ephraim-the-syrian.v2.jpg",
  name: "St. Ephraim the Syrian",
  epithet: "Deacon of Edessa · Harp of the Spirit",
- born: "c. 306 (Nisibis)",
+ born: "Early 4th century (Nisibis)",
  reposed: "June 9, 373 (Edessa)",
  feastDays: ["January 28"],
  shortBio:
- "The fourth-century Syriac father whose verse-homilies and hymns gave the Eastern Church one of its earliest and most enduring voices in praise of the Incarnation, the Cross, and the Resurrection.",
+ "The deacon of Edessa who wrote true words to tunes that people loved, and died after feeding the city in a famine. The Church prays the prayer that bears his name all through Great Lent.",
  life: [
- "Ephraim was born around the year 306 at Nisibis in Mesopotamia, on the frontier between the Roman empire and Persia. He was raised in the Christian faith and from his youth was attached to the bishop of Nisibis, St. James, who took him as a disciple and brought him to the First Ecumenical Council at Nicaea in 325 as part of his retinue.",
- "He served the church at Nisibis through three successive bishops and three Persian sieges of the city. After the Roman cession of Nisibis to the Persians in 363 he withdrew with most of the Christian population to Edessa, on the Roman side of the new border, where he spent the last ten years of his life teaching, writing, and serving as a deacon in the local church.",
- "Ephraim is the principal Father of the Syriac-speaking East. He wrote almost everything in verse: hundreds of hymns (madrashe) and verse-homilies (memre) on the Nativity, the Crucifixion, Pascha, the Faith, the Church, Paradise, the Transfiguration, and many more. His verse is dense with biblical typology, lyrical in its meditation, and theologically precise; the Syriac Church sings it to this day, and the Greek and Slavonic traditions received much of it under his name in translation.",
- "He reposed at Edessa on June 9, 373, ministering to victims of a famine. The Greek Church celebrates his memory on January 28; the Syriac and Western traditions on June 9. He is honoured as 'the Harp of the Spirit' for the lyrical theology by which the East was first catechised in song.",
+ "Ephraim was born early in the fourth century at Nisibis, then on the edge of the Roman Empire, today Nusaybin in Turkey. His parents, plain people who had confessed Christ before a judge, taught him the faith. But the Confession handed down as his says what he was like when young: he insulted people and hit them, was hard on strangers and on the poor, and fought over things of no worth. He was almost sure that everything happens by chance.",
+ "The Church tells how that changed. Wolves tore a flock in the night while its shepherd lay drunk, and Ephraim, his guest, was put in prison as the thief. In his sleep he was told to think over what he had done. He remembered a poor man’s cow, which he had once driven out at night for spite, and which a wild animal had killed. After almost seventy days he was free, and he no longer believed in chance. He went to the hermits in the mountains.",
+ "His bishop was St. James of Nisibis, who, the Church tells, took him to the Council of Nicaea in 325. Three times the Persians besieged the city, and three times it held out. We still have Ephraim’s hymns about the siege of 350. But in 363, after a lost war, the emperor gave Nisibis to the Persians, and its Christians left. Ephraim came to Edessa, today Urfa, lived in a cell on a hill beside it, and was a deacon of its church. When a town wanted him for its bishop, he ran to the market place, dragged his clothes about and ate there like a madman, until they let him be.",
+ "The Syrians loved the songs of Harmonius, who had put false teachings to beautiful music. Ephraim studied how they were made, and wrote true words to the same tunes. Theodoret, a bishop of the next century, calls them a delight and a medicine, and Ephraim the harp of the Spirit. He also wrote commentaries on the Scriptures, but nearly everything else he wrote is in verse, even his sermons. Soon some churches read his writings aloud after the Bible.",
+ "He had been quick to anger, but as a monk, it is said, he never showed it. Once, when he had fasted long, the man who brought his supper dropped the dish and was full of shame. Take heart, said Ephraim: since the food is not coming to us, we will go to the food. And he sat down beside the pieces and ate.",
+ "In his last year a famine came to Edessa. Ephraim left his cell and asked the rich how they could let the poor die around them. They said they knew nobody to trust with their money. What do you think of me? he asked, and they trusted him. One of his hymns for Christ’s birth says, “In this day in which the Rich became poor for our sakes, let the rich man make the poor man share with him at his table.” He set up about three hundred beds in the public porches, fed the hungry, nursed the sick and buried the dead. When the famine was over he went back to his cell, and a month later he died.",
+ "That was in 373, on June 9 by the chronicle of Edessa. In the Testament handed down as his he asks to be buried in his coat, among strangers and the brokenhearted, so that Christ, when He comes, may embrace him there and raise him with them. His day is January 28. On the weekdays of Great Lent Orthodox Christians bow to the ground and pray the prayer that bears his name, asking to see their own sins and not to judge a brother.",
  ],
  quotes: [
  {
@@ -4086,7 +4092,7 @@ export const SAINTS: Saint[] = [
     epithet: "Priest and Theologian · Confessor",
     born: "November 16, 1903 (Vlădeni, Transylvania)",
     reposed: "October 5, 1993 (Bucharest)",
-    feastDays: ["October 5"],
+    feastDays: ["October 4"],
     shortBio:
       "The Transylvanian priest counted among the foremost Orthodox theologians of the twentieth century, who translated and annotated the Romanian Philokalia and suffered imprisonment under the communist regime.",
     life: [
@@ -4122,7 +4128,7 @@ export const SAINTS: Saint[] = [
     epithet: "Archimandrite of Antim Monastery · Iconographer and Confessor",
     born: "October 7, 1912 (Cuconeștii Vechi, Bessarabia)",
     reposed: "September 14, 2002 (Bucharest)",
-    feastDays: ["September 14"],
+    feastDays: ["September 16"],
     shortBio:
       "The abbot and master iconographer of the Antim Monastery in Bucharest, a gentle confessor who endured years in the communist prisons and adorned the churches of Romania and beyond with his frescoes.",
     life: [
@@ -4548,7 +4554,7 @@ export const SAINTS: Saint[] = [
     epithet: "Bishop of Poitiers · Confessor against Arianism",
     born: "c. 310 (Poitiers, Gaul)",
     reposed: "c. 367 (Poitiers)",
-    feastDays: ["January 14"],
+    feastDays: ["January 13"],
     pronoun: "his",
     shortBio:
       "A pagan philosopher who read his way to Christ through the Scriptures, became bishop of his own city, and was exiled to Asia Minor for refusing to condemn St Athanasius. In exile he learned the Greek theology of the Trinity and brought it back to the Latin West.",
@@ -4556,7 +4562,7 @@ export const SAINTS: Saint[] = [
       "Hilary was born at Poitiers in Gaul about the year 310, into a pagan family of standing, and was educated in philosophy. He has left an account of how the reading of the Scriptures, and above all the opening of the Gospel of St John, brought him to faith. He was baptized as a grown man and not long after, though married and a layman, was chosen bishop of the city.",
       "When the emperor Constantius pressed the bishops of the West to condemn St Athanasius, Hilary refused, and was banished to Phrygia about the year 356. The exile proved a gift: in the East he read the Greek Fathers in their own tongue and came to understand the Arian controversy from the inside.",
       "There he wrote On the Trinity, twelve books setting out the consubstantiality of the Son in Latin for the first time with the full weight of the Greek argument behind it. His commentary on St Matthew, written earlier, is the oldest surviving Latin commentary on that Gospel.",
-      "He returned to Gaul and reposed at Poitiers about the year 367. For his stand and his teaching the West called him the Athanasius of the West, and the Orthodox Church keeps his memory on the fourteenth of January.",
+      "He returned to Gaul and reposed at Poitiers about the year 367. For his stand and his teaching the West called him the Athanasius of the West, and the Orthodox Church keeps his memory on the thirteenth of January.",
     ],
     works: [],
   },
@@ -4773,7 +4779,7 @@ export const SAINTS: Saint[] = [
     slug: "john-of-shanghai",
     name: "St. John of Shanghai and San Francisco",
     byname: "The Wonderworker",
-    epithet: "Bishop of Shanghai and San Francisco · Wonderworker of the diaspora",
+    epithet: "Archbishop of Shanghai and San Francisco · Wonderworker of the diaspora",
     iconUrl: "/saints/icons/john-of-shanghai.jpg",
     born: "1896 (Kharkov province, Russia)",
     reposed: "July 2, 1966 (Seattle)",
@@ -5450,7 +5456,7 @@ export const SAINTS: Saint[] = [
     iconUrl: "/saints/icons/dalmatus-of-constantinople.jpg",
     byname: "Isaac, Dalmatus and Faustus",
     name: "Sts. Isaac, Dalmatus and Faustus",
-    epithet: "Founders of the Dalmatian monastery at Constantinople · Confessors",
+    epithet: "Abbots of the Dalmatus monastery at Constantinople · Confessors",
     reposed: "Isaac c. 383; Dalmatus c. 440; Faustus 5th century",
     feastDays: ["August 3"],
     pronoun: "their",
@@ -6546,23 +6552,23 @@ export const SAINTS: Saint[] = [
     slug: "onesiphorus-and-porphyrius",
     iconUrl: waits("/saints/icons/onesiphorus-and-porphyrius.jpg"),
     name: "Sts. Onesiphorus and Porphyrius",
-    epithet: "Apostle of the Seventy, and martyr",
-    reposed: "1st century",
+    epithet: "Martyrs of Ephesus",
+    reposed: "Under Diocletian, 284 to 305 (Ephesus)",
     feastDays: ["November 9"],
     pronoun: "their",
     shortBio:
-      "Onesiphorus, of whom St. Paul wrote that he often refreshed him, was not ashamed of his chain, and sought him out diligently at Rome; and Porphyrius, whom the Church keeps with him.",
+      "Two Christians of Ephesus, put to death for Christ when the emperor Diocletian persecuted the Church. They were beaten and burned, and in the end wild horses dragged them to their death over stony ground. Other Christians gathered up what was left of them and buried it with reverence.",
     entrySource:
-      "2 Timothy 1:16-18 and 4:19 (King James Version); the Church's calendar, November 9",
+      "The Orthodox Church in America, Lives of the Saints, November 9, whose facts are theirs and the words ours",
     life: [],
     works: [
       {
         slug: "onesiphorus-in-scripture",
-        title: "St. Onesiphorus in Scripture",
-        subtitle: "Where St. Paul writes of him",
+        title: "St. Onesiphorus, the Friend of St. Paul",
+        subtitle: "An older saint of the same name, in Scripture",
         year: "1st century",
         blurb:
-          "The verses of St. Paul's Second Epistle to Timothy that tell of Onesiphorus and his house.",
+          "Another man than the martyr of November 9: the Apostle Onesiphorus, one of the Seventy. St. Paul writes of him to Timothy. The Church keeps him on September 7 and December 8.",
         topics: ["Scripture", "Love"],
       },
     ],
@@ -6801,7 +6807,7 @@ export const SAINTS: Saint[] = [
     slug: "gurias-samonas-and-habib",
     iconUrl: "/saints/icons/gurias-samonas-and-habib.jpg",
     name: "Sts. Gurias, Samonas and Habib",
-    epithet: "Confessors of Edessa",
+    epithet: "Martyrs and Confessors of Edessa",
     reposed: "4th century (Edessa)",
     feastDays: ["November 15"],
     pronoun: "their",
@@ -8508,7 +8514,7 @@ export const SAINTS: Saint[] = [
       "A Roman soldier at Melitene, in the Armenia of that time, and the dearest friend of Nearchus, who was a Christian. He was not yet baptized when he tore up the emperor's order and broke the idols, and he was beheaded. The Church says that he was baptized in his own blood.",
     life: [
       "Polyeuctus was a soldier at Melitene, in the Armenia of that time, in the 250s. His dearest friend was a fellow soldier, Nearchus. They were not brothers by birth, but they loved each other as if they were. Nearchus was a Christian. Polyeuctus lived a good life, but he was not one yet.",
-      "Then the emperor ordered everyone to sacrifice to the idols, and whoever refused was to die. Nearchus wept and would not say why. When his friend kept asking, he told him. It was not death that he feared. He feared that Polyeuctus would obey the order, and that they would be parted for ever. Then Polyeuctus told him what he had seen, and the Church tells it as a dream: Christ had come to him, taken his soiled cloak from him, and clothed him in one as bright as light.",
+      "Then the emperor ordered everyone to sacrifice to the idols, and whoever refused was to die. Nearchus wept and would not say why. When his friend kept asking, he told him. It was not death that he feared. He feared that Polyeuctus would obey the order, and that they would be parted forever. Then Polyeuctus told him what he had seen, and the Church tells it as a dream: Christ had come to him, taken his soiled cloak from him, and clothed him in one as bright as light.",
       "He was not yet baptized, and he asked whether Christ would receive him. Nearchus reminded him of the thief on the cross. So Polyeuctus went and tore up the emperor's order. When twelve idols were carried past him to the temple, he threw them to the ground and broke them.",
       "Felix, the man who had to enforce the order, was the father of his wife, Paulina. He wept, and urged Polyeuctus to obey. Paulina, the mother of his children, came running in tears, and he asked her to believe in Christ with him. He was beheaded, and his last words were for Nearchus: he said farewell, and asked his friend not to forget the joy that was theirs. He had never been baptized with water. The Church says that he was baptized in his own blood.",
       "He was the first martyr of Melitene. When the persecutions were over, a church was built there in his name, and in it the parents of St. Euthymius the Great prayed for a child. In the East and in the West he is honored as the patron of vows and treaties. The Church keeps his day on January 9.",
@@ -8540,8 +8546,8 @@ export const SAINTS: Saint[] = [
     iconUrl: "/saints/icons/philip-of-moscow.jpg",
     name: "St. Philip, Metropolitan of Moscow",
     byname: "Philip Kolicheff",
-    epithet: "Martyr · Once hegumen of Solovetsky",
-    reposed: "16th century (Tver)",
+    epithet: "Hieromartyr · Once abbot of Solovetsky",
+    reposed: "December 23, 1569 (Tver)",
     feastDays: ["January 9"],
     see: "Moscow",
     pronoun: "his",
@@ -8910,17 +8916,24 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "cyrus-and-john",
-    iconUrl: "/saints/icons/cyrus-and-john.jpg",
+    iconUrl: waits("/saints/icons/cyrus-and-john.v2.jpg", "/saints/icons/cyrus-and-john.jpg"),
     name: "Sts. Cyrus and John",
     epithet: "Unmercenaries · Martyrs of Alexandria",
-    reposed: "311 or 312 (Alexandria)",
-    feastDays: ["January 31"],
+    reposed: "January 31, c. 311 (near Alexandria)",
+    feastDays: ["January 31", "June 28"],
+    born: "Alexandria (Cyrus); Edessa (John)",
     pronoun: "their",
     shortBio:
-      "Cyrus, a physician of Alexandria, and John, who went to Canopus to console a woman, Athanasia, and her three daughters, tortured there for Christ; they were seized and tortured themselves, and beheaded. The Book of Saints calls John a Syrian and puts their death at Alexandria in 312, in the last stage of the persecution under Diocletian and his colleagues; Baring-Gould calls him an Arabian. The calendar calls them unmercenaries and gives 311.",
-    entrySource:
-      "The Book of Saints (1921), under Cyrus and John; Baring-Gould, The Lives of the Saints I (1897), January 31; the Church's calendar, January 31",
-    life: [],
+      "A doctor of Alexandria who took no money, and a soldier who left everything and joined him. They went to a mother and her three girls, in prison for Christ, and died with them.",
+    life: [
+      "Cyrus was a doctor in Alexandria, the great city of Egypt, and took no money from the sick. For this the Church calls him and his companion John Unmercenaries; the Greek word means without silver. At a sickbed, the old Lives tell, he did not speak of Galen and Hippocrates, the famous doctors, but of the prophets and the apostles. He wanted to heal the soul as well, and through him many pagans came to believe in Christ.",
+      "Then the emperor Diocletian began his great persecution. Cyrus was denounced, and the governor ordered him seized. He left the city, as the Lord had told His disciples to do when they are hunted, and went to Arabia, on the border of Egypt. There he put on the dress of a monk. He no longer used medicine, and healed by prayer alone.",
+      "John was a soldier of rank from Edessa, today Urfa in Turkey. When the persecution began he gave up his riches and his position and went to Jerusalem. There he heard of Cyrus. He looked for him in Alexandria, found him in Arabia, and stayed to live the same life. St. Sophronius of Jerusalem marveled at these two: one had stretched out his hands to pray, the other to the bow and the spear; one had healed the sick, the other had wounded the healthy. Only Christ, he says, could make them one.",
+      "At Canopus, near Alexandria, a Christian named Athanasia was arrested with her three daughters. Theoctiste was fifteen years old, Theodota thirteen and Eudoxia eleven. Cyrus was afraid for the girls, because they were so young, and because their mother might not bear to see them suffer. So he went to them, and John with him. They told the girls not to be afraid, and reminded them of the Lord’s promise to whoever holds out to the end.",
+      "Syrianus, the governor, had the two men seized as well. He offered them honors if they would turn to the gods, and when they would not, he had them tortured before the eyes of the girls and their mother. None of the six gave way. Athanasia and her daughters were beheaded, and so were Cyrus and John. It was January 31, about the year 311. Christians laid them in the church of St. Mark, the women in one coffin and the two men in another.",
+      "About a hundred years later the sick of that country, even Christians, were going to a pagan shrine at Menouthis for healing. St. Cyril, the bishop of Alexandria, wanted to give them the help of true martyrs. An angel, the Church tells, led him to Cyrus and John. In a short homily he says himself what he had learned for certain: when the holy virgins suffered, two men, a monk and a soldier, stood by them to give them courage, and laid down their own lives for Christ. Their bones lay together, and no one could tell the one from the other. So he took both to a church at Menouthis. Nothing was sold there, he said, for Christ had told those He sent to heal: “freely ye have received, freely give.”",
+      "Many were healed there. One was St. Sophronius, whose doctors had told him that he would go blind, and in thanks he wrote down seventy of the miracles. The place took the name of Abba Cyrus, today Abukir. Later the relics were taken to Rome. When the sick are anointed, the priest names Cyrus and John in his prayer, and people who cannot sleep ask them for help. The Church keeps their day, with St. Athanasia and her daughters, on January 31, and the moving of their relics on June 28.",
+    ],
     works: [
       {
         slug: "martyrdom-of-cyrus-and-john",
@@ -8928,7 +8941,7 @@ export const SAINTS: Saint[] = [
         subtitle: "As Alban Butler tells it",
         year: "1756 to 1759",
         blurb:
-          "Alban Butler's short notice of the physician of Alexandria and the Arabian who went to strengthen Athanasia and her three daughters in their torments, and were beheaded after them. In public-domain English.",
+          "Alban Butler's short notice of the physician of Alexandria and his companion John, who went to strengthen Athanasia and her three daughters in their torments, and were beheaded after them. In public-domain English.",
         topics: ["Martyrdom", "Courage"],
       },
     ],
@@ -8959,7 +8972,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "apostle-onesimus",
-    iconUrl: "/saints/icons/apostle-onesimus.jpg",
+    iconUrl: waits("/saints/icons/apostle-onesimus.v2.jpg", "/saints/icons/apostle-onesimus.jpg"),
     name: "St. Onesimus the Apostle",
     epithet: "Apostle of the Seventy · Bishop of Byzantium, by tradition",
     reposed: "1st century",
@@ -10601,12 +10614,12 @@ export const SAINTS: Saint[] = [
     ],
     works: [
       {
-        slug: "life-of-melania-the-elder",
-        title: "The Life of St. Melania the Elder",
-        subtitle: "As Palladius tells it",
+        slug: "palladius-on-melania",
+        title: "Palladius on St. Melania",
+        subtitle: "From the Paradise of the Holy Fathers",
         year: "About 420",
         blurb:
-          "Palladius, who knew her, tells how a rich young widow left Rome for the desert, served bishops and monks in exile, kept an open house in Jerusalem for twenty-seven years, and read every book seven or eight times. In the public-domain English of 1918.",
+          "Palladius, who traveled with her, tells how a rich young widow left Rome for the desert, fed the exiled fathers, kept an open house in Jerusalem for twenty-seven years, and read every book seven or eight times. In the public-domain English of 1907.",
         topics: ["Monasticism", "Almsgiving", "Hospitality", "Desert Fathers"],
       },
     ],
