@@ -122,10 +122,17 @@ describe("the card stands at its full height from the first frame", () => {
   });
 });
 
-describe("the open walk reads each row of the face as what it is", () => {
-  it("names the status by its mark (or its italic on the main web), and two rows never share a name", () => {
-    expect(walk).toMatch(/const isStatus = \(el\) => el\.hasAttribute\("data-profile-status"\) \|\| el\.classList\.contains\("italic"\);/);
+describe("the open walk reads each row of the head as what it is", () => {
+  it("names the picture, Follow's row and the status by their marks, and two rows never share a name", () => {
+    expect(walk).toMatch(/const isStatus = \(el\) => el\.hasAttribute\("data-profile-status"\) \|\| el\.querySelector\("\[data-profile-status\]"\) !== null;/);
+    expect(walk).toMatch(/add\("picture", cardEl\.querySelector\("\.pf-disc"\)\);/);
+    expect(walk).toMatch(/const actionsEl = cardEl\.querySelector\("\.pf-acts"\);/);
     expect(walk).toMatch(/add\(parts\[key\] \? `\$\{key\}#\$\{i\}` : key, el\);/);
-    expect(walk).not.toMatch(/el\.classList\.contains\("italic"\) \? "status" : "handle"/);
+    // The marks it looks for are the head's own.
+    const head = read("components/community/profile/ProfileHead.tsx");
+    for (const mark of ['className="pf-disc"', 'className="pf-acts"', 'data-profile-status=""', 'className="pf-handle ui-line"']) expect(head, mark).toContain(mark);
+  });
+  it("asks for one height of the sheet, from its first frame", () => {
+    expect(walk).toMatch(/if \(!WEB && r\.heightChanges > 0\) failures\.push\(/);
   });
 });

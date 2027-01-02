@@ -590,31 +590,31 @@ export function ProfileViewer({
                   <>
                     {/* They fade in where the loading lines stood. */}
                     {parts.includes("about") ? (
-                      <div className={cn("grid gap-3", ARRIVE)}>
+                      <div className={cn("pf-says", ARRIVE)}>
                         <ProfileAbout profile={profile} onNavigate={onClose} onPicture={onPicture} />
                       </div>
                     ) : null}
-                    {/* Below the first screen: built once the card has risen. */}
+                    {/* Most often below the first screen: built once the card has risen, and come as the words above them did. */}
                     {risen && parts.includes("badges") ? (
-                      <section className="pf-part" aria-labelledby="profile-badges">
+                      <section className={cn("pf-part", ARRIVE)} aria-labelledby="profile-badges">
                         <h3 id="profile-badges" className="ui-heading">{t("profile.tabBadges")}</h3>
                         <MedalCase badges={profile.badges} toEarn={mine} />
                       </section>
                     ) : null}
                     {risen && parts.includes("posts") ? (
-                      <section className="pf-part" aria-labelledby="profile-posts">
+                      <section className={cn("pf-part", ARRIVE)} aria-labelledby="profile-posts">
                         <h3 id="profile-posts" className="ui-heading">{t("profile.tabPosts")}</h3>
                         {postList}
                       </section>
                     ) : null}
                     {risen && campaigns.length > 0 ? (
-                      <section className="pf-part" aria-labelledby="profile-campaigns">
+                      <section className={cn("pf-part", ARRIVE)} aria-labelledby="profile-campaigns">
                         <h3 id="profile-campaigns" className="ui-heading">{t("profile.tabCampaigns")}</h3>
                         <ProfileCampaigns campaigns={campaigns} onOpen={onClose} />
                       </section>
                     ) : null}
                     {risen && mutuals.length > 0 && !profile.private ? (
-                      <section className="pf-part" aria-labelledby="profile-common">
+                      <section className={cn("pf-part", ARRIVE)} aria-labelledby="profile-common">
                         <h3 id="profile-common" className="ui-heading !mb-0">{t("profile.tabCommon")}</h3>
                         <p className="ui-line mb-3">{t("profile.commonHint")}</p>
                         <ul className="ui-group">

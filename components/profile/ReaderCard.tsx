@@ -57,7 +57,7 @@ export function ReaderCard({ whole = false, className }: { whole?: boolean; clas
         }
       />
       {badges.length ? (
-        <div role="list" aria-label={t("profile.badgesLabel")} className="mt-4 flex flex-wrap gap-2 px-5">
+        <div role="list" aria-label={t("profile.badgesLabel")} className="mt-4 flex flex-wrap gap-2 px-[var(--side)]">
           {badges.map((b) => (
             <span key={b.id} role="listitem" aria-label={t(`profile.badge.${b.id}`)} className="shrink-0">
               <Medal id={b.id} size={40} />

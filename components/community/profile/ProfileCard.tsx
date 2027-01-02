@@ -104,7 +104,7 @@ export function PatronCard({ patron, onNavigate }: { patron: { slug: string; nam
         ) : null}
       </span>
       <PictureCreditNote src={facts?.icon} />
-      <span className="min-w-0 flex-1">
+      <span className="pf-saint-words">
         <span className="ui-caption block">{t("profile.patronSaint")}</span>
         <span className="ui-heading mt-1 block">{patron.name}</span>
         {/* Its line is kept while the name day is read, so nothing moves when it comes. */}

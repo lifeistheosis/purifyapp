@@ -9,6 +9,8 @@
 @layer components {
  .pf-ground {
   --pf-ground: var(--page);
+  /* The space at each side: the head, and what is under it, keep one edge. */
+  --side: calc(var(--spacing) * 5);
   /* What goes on under a sheet pulled past its top (app/globals.css, data-sheet-grounded). */
   --sheet-ground: var(--pf-ground);
   background-color: var(--pf-ground);
@@ -22,7 +24,6 @@
 
  .pf-head {
   --m: 124px;
-  --side: calc(var(--spacing) * 5);
   position: relative;
  }
  .pf-head[data-size="card"] {
@@ -185,7 +186,7 @@
   min-height: 58px;
   align-items: flex-end;
   padding-block: 18px 9px;
-  padding-inline: calc(var(--spacing) * 5) calc(var(--spacing) * 16);
+  padding-inline: var(--side) calc(var(--spacing) * 16);
   border-bottom: 1px solid var(--line);
   background: var(--pf-ground);
   color: var(--ink);
@@ -203,11 +204,18 @@
  /* What is under the head. */
  .pf-body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: calc(var(--spacing) * 3);
-  padding: calc(var(--spacing) * 5) calc(var(--spacing) * 5) calc(var(--spacing) * 8);
+  padding: calc(var(--spacing) * 5) var(--side) calc(var(--spacing) * 8);
  }
  .pf-body > * {
   min-width: 0;
+ }
+ /* What a profile says of them, one card under the other: as wide as the profile, whatever the letters' size. */
+ .pf-says {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--spacing) * 3);
  }
  .pf-part {
   padding-top: calc(var(--spacing) * 5);
@@ -217,9 +225,16 @@
  }
  .pf-saint {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: calc(var(--spacing) * 4);
+  gap: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
   padding: calc(var(--spacing) * 3);
+ }
+ /* Beside his icon, and under it where the phone's letters are too large for the room there. */
+ .pf-saint-words {
+  flex: 1 1 0;
+  min-width: calc(108px * var(--letters, 1));
+  overflow-wrap: anywhere;
  }
  .pf-icon {
   position: relative;
@@ -274,11 +289,13 @@
 /* The reader's own page on a phone: the head lies to both edges, under the bar. On a wider screen it is a card. Outside the
    layers, since the space a list keeps between its parts (space-y-4) is a later layer's and would take the margin back. */
 .pf-whole {
- margin: calc(var(--spacing) * -6) calc(var(--spacing) * -5) calc(var(--spacing) * 4);
+ --side: calc(var(--spacing) * 4);
+ margin: calc(var(--spacing) * -6) calc(var(--spacing) * -4) calc(var(--spacing) * 4);
  overflow: hidden;
 }
 @media (min-width: 768px) {
  .pf-whole {
+  --side: calc(var(--spacing) * 5);
   margin: 0 0 calc(var(--spacing) * 4);
   border-radius: 22px;
  }
