@@ -146,7 +146,9 @@ describe("the one Settings", () => {
     // "/plan" for a reader who holds Plus or Pro alone: the door the phone's bar held as a pill until 2.1.
     expect(hrefsOf("AccountSection")).toEqual(["/account/profile", "/account/security", "/plan"]);
     expect(hrefsOf("DeviceSection")).toEqual(["/account/export"]);
-    expect(hrefsOf("AboutSection")).toEqual(["/privacy", "/support", "/whats-new", "/about", "/account/developer"]);
+    expect(hrefsOf("AboutSection")).toEqual(["/privacy", "/support", "/whats-new", "/wrapped", "/about", "/account/developer"]);
+    // Purify 2026 Wrapped (N85) from the day it opens, and in a build for Ven's own phone: components/wrapped/.
+    expect(source).toMatch(/\{wrapped \? <LinkRow href="\/wrapped"/);
     expect(hrefsOf("SignOutSection")).toEqual(["/signout", "/account/data#danger"]);
     const all = [...source.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
     expect(new Set(all).size).toBe(all.length);

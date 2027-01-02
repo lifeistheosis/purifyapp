@@ -97,6 +97,9 @@ export function longestRun(days: readonly string[]): { from: string; days: numbe
   return null;
 }
 
+/** There is a day of that year to tell of them. */
+export const hasDay = ({ joined, days }: Found): boolean => [joined, ...days].some((day) => !!day && isTold(day));
+
 export function yearOf(found: Found, calendar: Calendar): ReaderYear {
   const days = [...new Set(found.days)].filter(isTold).sort();
   const here = new Set(days);
