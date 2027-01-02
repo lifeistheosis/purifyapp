@@ -1,0 +1,5 @@
+// zoom.mjs to.png left top width height w  files... : one piece of several pictures, side by side (numbers in points of the phone, the picture's own sharpness read from its width)
+import { createRequire } from "node:module"; const require = createRequire("/home/user/w/c2/package.json"); const sharp = require("sharp");
+const [to, l, t, w, h, W, ...files] = process.argv.slice(2); const out = []; const base = +(process.env.BASE ?? 434);
+for (const f of files) { const m = await sharp(f).metadata(); const k = m.width / base; const cut = await sharp(f).extract({ left: Math.round(l * k), top: Math.round(t * k), width: Math.min(Math.round(w * k), m.width - Math.round(l * k)), height: Math.min(Math.round(h * k), m.height - Math.round(t * k)) }).resize({ width: +W }).png().toBuffer(); out.push(cut); }
+const hs = await Promise.all(out.map((b) => sharp(b).metadata())); const H = Math.max(...hs.map((m) => m.height)); await sharp({ create: { width: out.length * (+W + 8) + 8, height: H + 16, channels: 3, background: "#7d5b7b" } }).composite(out.map((b, i) => ({ input: b, left: 8 + i * (+W + 8), top: 8 }))).png().toFile(to); console.log(to);

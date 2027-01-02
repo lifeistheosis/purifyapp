@@ -11,23 +11,27 @@
 // never null: React lets a text it wrote be another by then, and throws the page away over one where it wrote none.
 
 import Link from "next/link";
-import { useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 
 import { Reference } from "@/components/bible/Reference";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { useBarOverPicture } from "@/components/mobile/barOverPicture";
 import { PrayerDoorLink } from "@/components/prayers/screen/PrayerDoorLink";
 import { SaintFace } from "@/components/today/SaintFace";
+import { SaintStory } from "@/components/today/SaintStory";
 import { useKeptToday } from "@/components/today/PrayNowCard";
 import { PictureCreditNote } from "@/components/saints/PictureCredit";
-import { FacePlate } from "@/components/ui/CrossPlate";
+import { Cross } from "@/components/ui/icons/Cross";
+import { Play } from "@/components/ui/icons/Play";
 import { localBookNames, referenceIn } from "@/lib/bible/books";
 import type { ReadingRef } from "@/lib/calendar/orthodox";
 import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
 import { usePaschaReckoning } from "@/lib/calendar/useChurch";
 import { useChurchDay, type ChurchDay } from "@/lib/calendar/useChurchDay";
+import { cn } from "@/lib/cn";
 import { dateLocale } from "@/lib/i18n/deviceDates";
 import { getLocale } from "@/lib/i18n/locales";
+import { readerTypeOf } from "@/lib/onboarding/readerType";
 import { useSpace } from "@/lib/onboarding/useSpace";
 import { isNativeClient } from "@/lib/platform/native";
 import { hourPrayer } from "@/lib/prayers/hourPrayer";
@@ -37,13 +41,18 @@ import { useHour } from "@/lib/prayers/useHour";
 import { useMyRule } from "@/lib/prayers/useMyRule";
 import { useNameDayToday } from "@/lib/profile/useNameDayToday";
 import { dayWalk, goToReading, hrefOf, leadsOn, startReadingsFlow } from "@/lib/readings/flow";
+import { listenParts, startListening } from "@/lib/readings/listen";
+import { isEngraving } from "@/lib/saints/engravings";
+import { useStreak } from "@/lib/streak/useStreak";
 import { FIRST_AT, FIRST_ID, firstAt } from "@/lib/today/firstPaint";
-import { HOUR_PICTURES, firstFastKey, firstFeast, firstReadings, firstRows, firstSaint, type FirstPicture, type FirstSaint } from "@/lib/today/firstScreen";
+import { HOUR_PICTURES, firstFastKey, firstFeast, firstReadings, firstRows, firstSaint, ymdOf, type FirstPicture, type FirstSaint } from "@/lib/today/firstScreen";
 import { paschaCount } from "@/lib/today/greeting";
-import { COVER_FACES, iconPoint, saintPicture } from "@/lib/today/saintFaces";
+import { saintPicture } from "@/lib/today/saintFaces";
+import { OPEN_STORY, storyOf, useStoryRead, warmStory } from "@/lib/today/stories";
 import { useFirstName } from "@/lib/today/useFirstName";
 import { useIsoLayoutEffect } from "@/lib/ui/useIsoLayoutEffect";
 
+import "./engraved.css";
 import "./first-screen.css";
 
 const GREETING = { morning: "today.greetingMorning", afternoon: "today.greetingAfternoon", evening: "today.greetingEvening" } as const;
@@ -74,6 +83,7 @@ function Screen({ app, days, onTurned }: { app: boolean; days?: readonly string[
   const kept = useKeptToday();
   const name = useFirstName(!app);
   const nameDay = useNameDayToday();
+  const { atRisk } = useStreak();
   const screen = useRef<HTMLElement>(null);
   const picture = useRef<HTMLDivElement>(null);
   const line = useRef<HTMLParagraphElement>(null);
@@ -168,6 +178,15 @@ function Screen({ app, days, onTurned }: { app: boolean; days?: readonly string[
                     <Dot />
                     {t("shop.prayedToday")}
                   </span>
+                  {/* From 6 pm with the day not kept: Begin is what keeps the flame, so it is said here, once (N21). */}
+                  {app && atRisk ? (
+                    <span data-flame="">
+                      <span data-dot="">
+                        <Dot />
+                      </span>
+                      {t("todayNew.keepsFlame")}
+                    </span>
+                  ) : null}
                 </span>
               </p>
             </div>
@@ -237,7 +256,7 @@ function Day({ day, saint, days }: { day: ChurchDay | null; saint: FirstSaint | 
   return (
     <div data-f="day" data-held={waiting ? "" : undefined} className="tf-day" suppressHydrationWarning>
       {saints.map(({ key, row }, i) => (
-        <Saint key={key} saint={row} at={i} hidden={waiting} />
+        <Saint key={key} saint={row} at={i} hidden={waiting} day={day} />
       ))}
       {readings.map((r, i) => (
         <Readings key={r.key} list={r.row} day={r.day} at={i} hidden={waiting} />
@@ -248,39 +267,117 @@ function Day({ day, saint, days }: { day: ChurchDay | null; saint: FirstSaint | 
 
 const readingsKey = (day: ChurchDay) => [...day.readings, ...day.ordinaryReadings, ...day.commemorationReadings].map((r) => r.label).join("|");
 
-function Saint({ saint, at, hidden }: { saint: FirstSaint; at: number; hidden: boolean }) {
+/**
+ * His place on Today (N33): his icon in a plate, his name, and under it the first line of his story, which opens over the
+ * screen. With no story written yet, the line is his title and the tap opens his page, as before; with no page, the name
+ * alone stands beside the cross. Once the story is read its ring is quiet, and what it left with the reader stands in the
+ * line's place for the rest of the day.
+ */
+function Saint({ saint, at, hidden, day }: { saint: FirstSaint; at: number; hidden: boolean; day: ChurchDay | null }) {
   const { t } = useTranslate();
+  const { level, background } = useSpace();
   const native = isNativeClient();
+  const plate = useRef<HTMLSpanElement>(null);
+  const [from, setFrom] = useState<{ box: DOMRect | null; carried: boolean } | null>(null);
   const picture = saintPicture(saint.saint, native);
-  const face = saint.saint ? COVER_FACES[saint.saint.slug] : undefined;
+  const story = storyOf(saint.saint?.slug);
+  const [read, markRead] = useStoryRead(story ? story.slug : null, day ? ymdOf(day.today) : "");
+  // The streak's sheet opens it too, when the day's prayer is done.
+  const told = story !== null && !hidden;
+  const own = saint.saint?.iconUrl;
+  // Out of the place it has on Today, with the picture that stands there: with no connection, the one the app carries.
+  const open = useCallback(
+    () => setFrom({ box: plate.current?.getBoundingClientRect() ?? null, carried: own !== undefined && plate.current?.querySelector("img")?.getAttribute("src") === own }),
+    [own],
+  );
+  useEffect(() => {
+    if (!told) return;
+    window.addEventListener(OPEN_STORY, open);
+    return () => window.removeEventListener(OPEN_STORY, open);
+  }, [told, open]);
+  // Its words are fetched once the page stands still, so the tap finds them.
+  const warm = told ? story.slug : null;
+  useEffect(() => {
+    if (!warm) return;
+    const soon = window.setTimeout(() => warmStory(warm), 1200);
+    return () => window.clearTimeout(soon);
+  }, [warm]);
+  // His title, unless his name has said it already ("St. Macarius the Great of Egypt", "Of Egypt").
+  const title = saint.saint?.epithet?.split(" · ").find((part) => !saint.name.toLowerCase().includes(part.toLowerCase()));
+  const walk = day ? dayWalk(day) : [];
+  const gospel = day ? firstReadings(day).findIndex((r) => r.kind === "gospel") : -1;
   return (
-    <Link href={saint.href} data-saint={at} hidden={hidden} className="tf-saint" suppressHydrationWarning>
-      {/* His picture travels into his page, to the icon it shows, as every saint's does (lib/ui/routeMotion.ts). */}
-      <span className="tf-face" data-carry={picture ? saint.saint?.iconUrl || undefined : undefined}>
-        <FacePlate size="disc" />
-        {picture ? (
-          <SaintFace
-            picture={picture}
-            // His face at the middle: of his cover, or of an icon it was found in by eye. Any other icon is a figure
-            // whose head is near its top.
-            {...(picture.kind === "cover" || iconPoint(picture.src) ? { centred: { cover: face ? ([face[0], face[1]] as const) : null } } : { zoom: 1.7 })}
-            // Unseen rows ask for nothing; the website's comes at the size of the circle.
-            lazy
-            width={native ? undefined : 256}
-            className="absolute inset-0"
-          />
-        ) : null}
-        <PictureCreditNote src={picture?.src ?? null} />
-      </span>
-      <span className="tf-part">
-        <span className="tf-label">{t(saint.feast && !saint.saint ? "calendar.feastAria" : "today.saintEyebrow")}</span>
-        <span className="tf-white">
-          <span lang="en" dir="ltr">
-            {saint.name}
+    <>
+      <Link
+        href={saint.href}
+        data-saint={at}
+        data-story={story ? (read ? "read" : "new") : undefined}
+        hidden={hidden}
+        className="tf-saint tap-press"
+        onClick={
+          story
+            ? (e) => {
+                e.preventDefault();
+                open();
+              }
+            : undefined
+        }
+        suppressHydrationWarning
+      >
+        {/* His picture travels into his page, to the icon it shows, as every saint's does (lib/ui/routeMotion.ts). */}
+        <span className="tf-plate">
+          <span ref={plate} className={cn("tf-icon", picture && isEngraving(picture.src) && "engraved")} data-carry={picture && !story ? saint.saint?.iconUrl || undefined : undefined}>
+            <Cross size={44} aria-hidden className="tf-cross" />
+            {picture ? <SaintFace picture={picture} lazy width={native ? undefined : 256} className="absolute inset-0" /> : null}
+            <PictureCreditNote src={picture?.src ?? null} />
           </span>
         </span>
-      </span>
-    </Link>
+        <span className="tf-tale">
+          <span className="tf-label">
+            {t(saint.feast && !saint.saint ? "calendar.feastAria" : "today.saintEyebrow")}
+            {story ? (
+              <>
+                <Dot />
+                {t("today.minRead", { count: story.minutes })}
+              </>
+            ) : null}
+          </span>
+          <span lang="en" dir="ltr" className="tf-name">
+            {saint.name}
+          </span>
+          {story || title ? (
+            <span lang="en" dir="ltr" className="tf-hook" data-said={read || undefined}>
+              {story ? (read ? story.kept : story.hook) : title}
+            </span>
+          ) : null}
+        </span>
+      </Link>
+      {story && from && picture ? (
+        <SaintStory
+          slug={story.slug}
+          picture={picture}
+          iconUrl={own}
+          from={from}
+          reader={readerTypeOf(level, background)}
+          next={
+            walk[gospel]
+              ? {
+                  label: t("todayNew.thenGospel"),
+                  href: hrefOf(walk[gospel]),
+                  onClick: leadsOn(walk)
+                    ? () => {
+                        startReadingsFlow(walk);
+                        goToReading(gospel);
+                      }
+                    : undefined,
+                }
+              : null
+          }
+          onRead={markRead}
+          onClose={() => setFrom(null)}
+        />
+      ) : null}
+    </>
   );
 }
 
@@ -291,6 +388,10 @@ function Readings({ list, day, at, hidden }: { list: ReadingRef[]; day: ChurchDa
   const books = localBookNames(t);
   // A tap on one begins the day's readings as one walk, at that one, as "Read all" does from the first.
   const walk = dayWalk(day);
+  // The same passages read aloud, only the verses read today (lib/readings/listen.ts).
+  const parts = listenParts(walk, (item) => ({ title: referenceIn(item.label, item.places[0].book, books), artist: t(KIND[item.kind]) }));
+  // With no connection and the book not saved nothing can play: a line under the readings says so.
+  const [unheard, setUnheard] = useState(false);
   return (
     <div data-readings={at} hidden={hidden} className="tf-readings" suppressHydrationWarning>
       {list.map((r, i) => (
@@ -313,6 +414,21 @@ function Readings({ list, day, at, hidden }: { list: ReadingRef[]; day: ChurchDa
           </span>
         </Link>
       ))}
+      {parts.length ? (
+        <button
+          type="button"
+          aria-label={t("readAloud.listen")}
+          onClick={() => void startListening(parts).then((came) => came !== "replaced" && setUnheard(came === "unheard"))}
+          className="tf-listen tap-press"
+        >
+          <Play size={16} className="translate-x-px" data-mock-allow="mirror" data-mock-why="a play mark points right in every language, as media controls do" />
+        </button>
+      ) : null}
+      {unheard ? (
+        <p role="status" className="tf-unheard">
+          {t("chants.needsConnection")}
+        </p>
+      ) : null}
     </div>
   );
 }

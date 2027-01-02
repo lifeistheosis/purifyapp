@@ -50,10 +50,21 @@ describe("the one value every switch shows", () => {
 
   it("is written by the Settings switch through the same field as Edit profile", () => {
     const sw = source("components", "profile", "CommunityPushSwitch.tsx");
-    expect(sw).toContain("saveMyProfile({ pushCommunity: next })");
+    expect(sw).toContain('await turnAlert("pushCommunity", next)');
+    expect(source("lib", "push", "alerts.ts")).toContain("await saveMyProfile({ [alert]: on })");
     expect(sw).toContain("communityPushOn(r.profile)");
     expect(source("components", "community", "profile", "ProfileEditor.tsx")).toContain("patch.pushCommunity = draft.pushCommunity");
     expect(source("app", "api", "profile", "me", "route.ts")).toContain("patch.push_community = p.pushCommunity");
+  });
+
+  it("says on only where it also arrives, in Settings and in Edit profile", () => {
+    // It reached only a device whose prayer reminders were on, and said "on" wherever the profile did.
+    expect(source("components", "profile", "CommunityPushSwitch.tsx")).toContain('state.kind === "ready" && state.on && reach === true');
+    const editor = source("components", "community", "profile", "ProfileEditor.tsx");
+    expect(editor).toContain("on={draft.pushCommunity && reach === true}");
+    expect(editor).toContain("onChange={(v) => void turnCommunity(v)}");
+    // The device is brought at the tap, before the choice is put in the draft.
+    expect(editor).toMatch(/const came = await bringForAlert\(\);\s*if \(!came\.ok\) return [^\n]+\n\s*\}\s*set\(\{ pushCommunity: on \}\);/);
   });
 
   it("stands beside the reminders, on the phone's Notifications screen and the computer's Data tab", () => {
@@ -72,7 +83,8 @@ describe("the one value every switch shows", () => {
     // Never at a guess (build 105 note 1): while the reader's own setting is read, Settings' card
     // shows what was last read here, unchangeable until the answer is in, or the switch's room
     // alone; the welcome's row waits for its answer.
-    expect(sw).toContain('if (state.kind === "loading" && variant === "row") return null;');
+    expect(sw).toContain('const waiting = state.kind === "loading" || reach === null;');
+    expect(sw).toContain('if (waiting && variant === "row") return null;');
     expect(sw).toMatch(/waiting && kept === undefined \? \(\s*<Skeleton /);
     expect(sw).toContain("disabled={busy || waiting}");
   });

@@ -32,7 +32,7 @@
 // place's name for the choice as the small line, his name and his feast, and
 // what choosing him does said in the sheet.
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { FeastDays } from "@/components/saints/FeastDays";
@@ -104,7 +104,10 @@ export function PatronChooser({
   named,
   tray = false,
   waiting = false,
+  icon = null,
 }: {
+  /** As a row of Settings: this leads it, its name is the choice's, and the saint's icon stands at its end. */
+  icon?: ReactNode;
   /** The saint as a row of the tray on the reader's own page: the tray's ground and edge, and the sheet says what choosing him does. */
   tray?: boolean;
   /** The list has not come yet (or cannot, with no signal): the saint is shown, and the sheet waits. */
@@ -216,10 +219,27 @@ export function PatronChooser({
         onClick={waiting ? undefined : openSheet}
         className={cn(
           "ui-row",
-          tray ? "gap-4 p-4 hover:bg-paper/[0.03]" : "gap-3 rounded-[14px] bg-fill p-2 pe-3",
+          icon ? "py-2" : tray ? "gap-4 p-4 hover:bg-paper/[0.03]" : "gap-3 rounded-[14px] bg-fill p-2 pe-3",
         )}
       >
-        {chosen ? <SaintIcon saint={{ name: chosen.name, iconUrl: chosen.icon ?? undefined }} size={tray ? "sm" : "xs"} /> : <NonePlate tray={tray} />}
+        {icon ? (
+          <>
+            {icon}
+            <span className="ui-words">
+              {label}
+              {chosen ? (
+                <small>
+                  <bdi lang="en" dir="ltr">{chosen.name}</bdi>
+                </small>
+              ) : waiting ? null : (
+                <small>{t("patron.none")}</small>
+              )}
+            </span>
+            {chosen ? <SaintIcon saint={{ name: chosen.name, iconUrl: chosen.icon ?? undefined }} size="xs" /> : null}
+          </>
+        ) : (
+          <>
+            {chosen ? <SaintIcon saint={{ name: chosen.name, iconUrl: chosen.icon ?? undefined }} size={tray ? "sm" : "xs"} /> : <NonePlate tray={tray} />}
         {tray ? (
           <span className="min-w-0 flex-1">
             <span className="block font-sans text-caption font-semibold text-paper/55">{label}</span>
@@ -247,6 +267,8 @@ export function PatronChooser({
         ) : (
           <Words name={t("patron.none")} feast={null} quiet />
         )}
+          </>
+        )}
         <ChevronRight size={15} aria-hidden className="shrink-0 text-quiet rtl:-scale-x-100" />
       </button>
 
@@ -258,7 +280,7 @@ export function PatronChooser({
         desktop
         lead={
           <div className="pb-3 pt-1">
-            {tray ? <p className="mb-3 px-1 font-sans text-caption leading-[1.5] text-paper/60">{t("patron.hint")}</p> : null}
+            {tray || icon ? <p className="ui-line mb-3 px-1">{t("patron.hint")}</p> : null}
             <SearchField value={query} onChange={type} placeholder={t("patron.search")} inputRef={field} />
           </div>
         }

@@ -1,0 +1,7 @@
+{
+  "shots": [
+    { "say": "The saint of the day, with the first line of their story", "open": "/", "day": "2027-01-17", "time": "09:20" },
+    { "say": "New: a tap tells the story. Nine cards, a tap for the next", "open": "/", "do": [["tap", "Anthony the Great"], ["wait", 1800], ["at", 380, 520], ["wait", 1400], ["at", 380, 520], ["wait", 1600]], "day": "2027-01-17", "time": "09:20", "old": null },
+    { "say": "New: the same story on his own page, on any day", "open": "/saints/anthony-the-great/", "do": [["see", ".saint-head-in"], ["wait", 600]], "old": null }
+  ]
+}

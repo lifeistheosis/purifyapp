@@ -1,0 +1,6 @@
+{
+  "shots": [
+    { "say": "Under the day's picture: one card that asks, the day's verse, a verse to learn, one word", "open": "/", "do": [["down", 820], ["wait", 900]], "day": "2027-01-02", "time": "09:20" },
+    { "say": "The page's end", "open": "/", "do": [["end"], ["wait", 900]], "day": "2027-01-02", "time": "09:20" }
+  ]
+}

@@ -93,7 +93,7 @@ export default async function PrayersTodayPage() {
       />
       <PrayersTodayClient
         first={IS_STATIC_EXPORT ? null : await firstOnWebsite()}
-        verse={<VerseOfDayCard headingId="today-verse" moreBeside />}
+        verse={<VerseOfDayCard headingId="today-verse" />}
       />
       {/* The look's sign: the website's Today is a place of its top bar, as the apps' first tab is, which has its own. */}
       {IS_STATIC_EXPORT ? null : <span aria-hidden className="page-end" />}

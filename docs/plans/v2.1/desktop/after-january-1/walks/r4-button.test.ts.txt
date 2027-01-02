@@ -1,0 +1,19 @@
+import { it } from "vitest"; import fs from "node:fs";
+import { placePortrait, bandPoint, faceRows, sayingFace, standsOn } from "@/lib/today/saintFaces";
+// Every face of the icon as I read them off it myself (0 to 1, across and down): the last of each row, and the one before it. Not the maker's rows.
+const LAST = [[0.868, 0.036, 0.078], [0.896, 0.240, 0.266], [0.893, 0.415, 0.446], [0.889, 0.590, 0.621], [0.884, 0.772, 0.802]] as const;
+const BEFORE = [[0.750, 0.034, 0.074], [0.797, 0.235, 0.266], [0.791, 0.420, 0.450], [0.787, 0.588, 0.622], [0.784, 0.772, 0.802]] as const;
+// The whole of each row as I read it on the icon, hood to chin, every column: a little wider than any one face.
+const MINE = [[0.030, 0.079], [0.234, 0.268], [0.413, 0.448], [0.588, 0.626], [0.770, 0.804]] as const;
+it("no band of any size has a face under the button", () => {
+  const src = "/saints/icons/fathers-of-sinai.jpg"; const rows = faceRows(src)!; const face = sayingFace({ attribution: "St. Isaac of Nineveh", text: "" } as never, false); console.log("rows", JSON.stringify(rows), "| a saying's face", JSON.stringify(face)?.slice(0, 200));
+  const aspect = 618 / 800; const bad: string[] = [], grow: Record<string, number> = {}; let n = 0, cutTop = 0, gapRight = 0, short = 0, worst = 9e9, all = 9e9, rowsHit = 0, least = 1, most = 1;
+  for (const side of ["right", "left"] as const) for (let W = 300; W <= 1100; W += 4) for (let H = 216; H <= 640; H += 1) {
+    n++; const pt = bandPoint(src, face!.point as [number, number]); const a = placePortrait({ width: W, height: H }, pt, side, aspect, rows), z = placePortrait({ width: W, height: H }, pt, side, aspect, null);
+    if (a.top < -0.01) cutTop++; if (side === "right" ? a.left + a.width < W - 0.01 : a.left > 0.01) gapRight++; if (a.height < H - 0.01) short++;
+    const k = a.height / z.height; least = Math.min(least, k); most = Math.max(most, k);
+    // the disc: 30 px, 10 px from the foot and from the side; a face: the last two of each row, as boxes about 4% wide
+    const y0 = H - 40, y1 = H - 10; for (const [t, b] of MINE) { const T = a.top + t * a.height, B = a.top + b * a.height; const gap = Math.max(T - y1, y0 - B); all = Math.min(all, gap); if (gap < 0) rowsHit++; } const x0 = side === "right" ? W - 40 : 10, x1 = x0 + 30;
+    for (const [fx, t, b] of [...LAST, ...BEFORE]) { const L = a.left + (fx - 0.02) * a.width, R = a.left + (fx + 0.02) * a.width, T = a.top + t * a.height, B = a.top + b * a.height; if (R > x0 && L < x1) { const gap = Math.max(T - y1, y0 - B); worst = Math.min(worst, gap); if (gap < -0.5) { const key = `${side} ${W}x${H}`; if (bad.length < 12) bad.push(`${key} face at ${fx} overlaps by ${(-gap).toFixed(1)} px`); grow[side] = (grow[side] ?? 0) + 1; } } } }
+  console.log(JSON.stringify({ n, bad: grow, first: bad, cutTop, gapRight, short, least: +least.toFixed(3), most: +most.toFixed(3), worst: +worst.toFixed(2), anyFaceInAnyColumn: { nearest: +all.toFixed(2), under: rowsHit } }, null, 1));
+});

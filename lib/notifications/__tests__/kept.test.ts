@@ -92,8 +92,11 @@ describe("the page stands whole from its first frame", () => {
 
   it("keeps each answer, and each change the reader makes", () => {
     expect(push).toContain("keepNotifications({ reminders: now });");
-    expect(push.match(/settle\(\{ kind: /g)?.length).toBeGreaterThanOrEqual(4);
-    expect(community).toContain("if (saved.ok) keepNotifications({ community: now });");
+    // What is said anywhere in the card is said through settle, which keeps it: the page's first answer, and settle.
+    expect(push).toMatch(/function settle\(next: KeptReminders\) \{\s*setState\(next\);\s*keepNotifications\(\{ reminders: next \}\);/);
+    expect(push.match(/\bsetState\(/g)).toHaveLength(2);
+    // What is kept is what the switch shows once both answers are in: asked for, and arriving.
+    expect(community).toMatch(/if \(read\) keepNotifications\(\{ community: on \}\);\s*\}, \[read, on\]\);/);
     expect(email).toContain("keepNotifications({ email: saved });");
   });
 });

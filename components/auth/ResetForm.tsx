@@ -76,7 +76,7 @@ export function ResetForm() {
       </button>
       {/* Under the button, so nothing moves under the finger that pressed it (fresh eyes M6). */}
       {error ? (
-        <p role="alert" className="font-sans text-detail text-crimson-soft">{error}</p>
+        <p role="alert" className="font-sans text-detail text-red">{error}</p>
       ) : null}
     </form>
   );

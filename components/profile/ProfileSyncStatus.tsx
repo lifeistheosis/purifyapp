@@ -7,6 +7,7 @@ import { syncJournal } from "@/lib/sync/journal";
 import { syncKept } from "@/lib/sync/kept";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { useUpgradeModal } from "@/components/billing/UpgradeModal";
+import { Section } from "@/components/settings/LitPanel";
 import { askClientEntitlements } from "@/lib/entitlements/client";
 import { onEntitlementsChanged } from "@/lib/entitlements/refresh";
 import { deviceDateLocale } from "@/lib/i18n/deviceDates";
@@ -167,53 +168,22 @@ export function ProfileSyncStatus() {
   }
 
   return (
-    <section className="mt-6">
-      <p className="font-sans text-caption font-semibold text-paper/55 mb-4">
-        {t("ui.crossDeviceSync")}
-      </p>
-      <div className="ui-card px-5 py-4 flex items-center justify-between gap-4 flex-wrap">
-        <div className="min-w-0">
-          <p className="font-sans text-detail text-paper">
-            {locked ? (
-              <span className="font-semibold">{t("ui.syncKeptOnThisDevice")}</span>
-            ) : (
-              <>
-                <span className="text-paper/55">{t("ui.lastSynced")} </span>
-                <span className="font-semibold tabular-nums">
-                  {relativeShort(last, t, tn)}
-                </span>
-              </>
-            )}
-          </p>
-          {locked && (
-            <p className="mt-1.5 font-sans text-caption text-paper/55 leading-[1.45] max-w-[46ch]">
-              {t("ui.syncLockedBody")}
-            </p>
-          )}
-          {!locked && err && (
-            <p className="mt-1.5 font-sans text-caption text-crimson-soft leading-[1.45]">
+    <Section title={t("ui.crossDeviceSync")}>
+      <div className="ui-row">
+        <span className="ui-words">
+          <span className="break-words tabular-nums">{locked ? t("ui.syncKeptOnThisDevice") : `${t("ui.lastSynced")} ${relativeShort(last, t, tn)}`}</span>
+          {locked ? <small>{t("ui.syncLockedBody")}</small> : null}
+          {!locked && err ? (
+            <small className="text-red">
               {t("ui.lastAttemptFailed")} {err}
-            </p>
-          )}
-          {!locked && !err && last && (
-            <p className="mt-1 font-sans text-caption text-paper/45">
-              {t("ui.yourHighlightsNotesAndBookmarksXX")}
-            </p>
-          )}
-        </div>
-        <button
-          type="button"
-          onClick={syncNow}
-          disabled={busy}
-          className={
-            locked
-              ? "ui-quiet shrink-0"
-              : "ui-quiet shrink-0"
-          }
-        >
+            </small>
+          ) : null}
+          {!locked && !err && last ? <small>{t("ui.yourHighlightsNotesAndBookmarksXX")}</small> : null}
+        </span>
+        <button type="button" onClick={syncNow} disabled={busy} className="ui-quiet ui-small hit-44 shrink-0">
           {locked ? t("ui.syncSeePlus") : busy ? t("ui.syncing") : t("ui.syncNow")}
         </button>
       </div>
-    </section>
+    </Section>
   );
 }

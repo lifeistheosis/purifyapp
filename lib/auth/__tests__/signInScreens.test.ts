@@ -101,7 +101,7 @@ describe("the sign-in screens", () => {
     for (const file of ["SignInForm", "SignUpForm", "ForgotForm", "ResetForm", "SetPasswordForm"]) {
       const src = code(`components/auth/${file}.tsx`);
       const button = src.indexOf('type="submit"');
-      const error = src.indexOf('<p role="alert" className="font-sans text-detail text-crimson-soft">{error}</p>');
+      const error = src.indexOf('<p role="alert" className="font-sans text-detail text-red">{error}</p>');
       expect(button, file).toBeGreaterThan(-1);
       expect(error, file).toBeGreaterThan(button);
     }

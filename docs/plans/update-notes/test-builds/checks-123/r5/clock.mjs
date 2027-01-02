@@ -1,0 +1,27 @@
+// One clock, by eye and by what the app hands over: every screen at each hour, for each kind of reader.
+// node clock.mjs <hours: 2027-01-02T03:59:00-05:00,...> <readers: none,morning,both,evening> [tz]
+import * as L from "../lib.mjs"; import { WITH_PLUGS } from "../plugs.mjs";
+const [hours, readers, tz = "America/New_York", lang = "en", name = "h"] = process.argv.slice(2);
+const P = (rule, prayer) => ({ kind: "prayer", rule, prayer });
+const own = { none: null, morning: { morning: [P("morning", "trisagion"), { kind: "names" }], evening: [], minutes: { morning: 6, evening: 0 } }, evening: { morning: [], evening: [{ kind: "names" }], minutes: { morning: 0, evening: 7 } }, both: { morning: [{ kind: "names" }], evening: [{ kind: "names" }], minutes: { morning: 6, evening: 7 } } };
+const b = await L.launch(); const jobs = []; for (const h of hours.split(",")) for (const r of readers.split(",")) jobs.push([h, r]);
+const links = (page) => page.evaluate(() => { const d = [...document.querySelectorAll("[role=dialog], dialog")].filter((e) => e.checkVisibility?.() !== false).at(-1); const root = d ?? document.querySelector("main") ?? document.body; return [...root.querySelectorAll("a[href*='/prayers/'], a[href*='/chants/prayer-rope']")].filter((e) => e.getClientRects().length && e.checkVisibility?.({ visibilityProperty: true, opacityProperty: true })).map((e) => `${e.getAttribute("href").replace(/^.*\/prayers/, "").replace(/\/$/, "")} «${e.innerText.replace(/\s+/g, " ").trim().slice(0, 60)}»`); });
+const head = (page) => page.evaluate(() => (document.querySelector("h1")?.innerText ?? "").replace(/\s+/g, " "));
+const out = [];
+async function one([h, r]) {
+  const store = own[r] ? { "purify.prayers.mine": JSON.stringify({ v: 1, ...own[r], updatedAt: "2026-12-30T08:00:00.000Z" }) } : {};
+  const a = await L.open(b, "/", { day: h, tz, lang, store, init: WITH_PLUGS, wait: 2200, scale: 1 }); const { page } = a; const row = { h: h.slice(0, 16), r };
+  try {
+    row.clock = await page.evaluate(() => new Date().toString().slice(0, 33)); row.greet = await page.evaluate(() => /(good (morning|afternoon|evening)[^|]{0,20}|Guten [A-Za-z]+|صباح [^|]{0,12}|مساء [^|]{0,12})/i.exec((document.querySelector("main") ?? document.body).innerText.replace(/\n+/g, "|"))?.[0] ?? ""); row.today = (await links(page)).slice(0, 5); await a.shot(`r5/${name}-${h.slice(5, 16).replace(/[-:T]/g, "")}-${r}-today`);
+    await L.sleep(2200); row.w = await page.evaluate(() => { const l = JSON.parse(window.__widgets.labels ?? "{}"); return Object.fromEntries(["morning", "morningPrayers", "morningMinutes", "afterMorning", "midday", "middayPrayers", "middayMinutes", "afterMidday", "evening", "eveningPrayers", "eveningMinutes", "afterEvening"].map((k) => [k, l[k]])); });
+    const flame = await page.evaluate(() => { const e = [...document.querySelectorAll("button")].find((x) => x.querySelector("svg") && /streak|Your days|in a row|Serie|days? kept/i.test(x.getAttribute("aria-label") ?? "") && x.getClientRects().length); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }); if (flame) { await a.t.down(flame.x, flame.y); await L.sleep(60); await a.t.up(0); await L.sleep(1100); row.streak = (await links(page)).slice(0, 3); await a.back(800); } else row.streak = "no flame found";
+    await L.go(page, "/prayers/"); await L.sleep(1800); row.prayers = (await links(page)).slice(0, 5); await a.shot(`r5/${name}-${h.slice(5, 16).replace(/[-:T]/g, "")}-${r}-prayers`);
+    await L.go(page, "/prayers/today/"); await L.sleep(1600); row.page = (await links(page)).slice(0, 3); row.pageWords = await page.evaluate(() => (document.querySelector("main") ?? document.body).innerText.replace(/\n+/g, " | ").slice(0, 200));
+    const doors = {}; if (h === hours.split(",")[0]) { for (const w of ["morning", "midday", "evening"]) { await page.evaluate((u) => window.__say("appUrlOpen", { url: u }), `net.purifyapp.purify://widget/pray/${w}`); await L.sleep(900); doors[`widget ${w}`] = await page.evaluate(() => location.pathname); await L.go(page, "/"); await L.sleep(300); }
+    for (const w of ["morning", "evening"]) { const n = await page.evaluate((u) => window.__tapped(u), `/prayers/${w}`); await L.sleep(900); doors[`reminder ${w}`] = `${await page.evaluate(() => location.pathname)} (${n})`; await L.go(page, "/"); await L.sleep(300); } }
+    row.doors = doors; row.err = { said: a.said.filter((x) => !/Failed to load resource/.test(x)), failed: a.failed };
+  } catch (e) { row.broke = String(e.message ?? e).slice(0, 300); } await a.ctx.close(); out.push(row); }
+const queue = [...jobs]; await Promise.all([0, 1].map(async () => { while (queue.length) await one(queue.shift()); })); await b.close();
+out.sort((x, y) => (x.r + x.h).localeCompare(y.r + y.h)); L.fs.writeFileSync(`/home/user/chk/r5/${name}.json`, JSON.stringify(out, null, 1));
+for (const x of out) console.log(`\n## ${x.r} ${x.h} (${x.clock}) ${x.broke ?? ""}\n greet ${x.greet}\n today ${x.today?.join("; ")}\n streak ${[x.streak].flat().join("; ")}\n prayers ${x.prayers?.join("; ")}\n page ${x.page?.join("; ")} || ${x.pageWords}\n doors ${JSON.stringify(x.doors)}\n err ${JSON.stringify(x.err)}`);
+const seen = {}; for (const x of out) { const k = `${x.r} ${JSON.stringify(x.w)}`; seen[k] = (seen[k] ?? 0) + 1; } console.log("\nwidgets:"); for (const [k, n] of Object.entries(seen)) console.log(n, k);

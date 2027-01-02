@@ -51,4 +51,13 @@ describe("the phone's words for blocked notifications", () => {
     expect(optIn).toMatch(/native\s*\?\s*t\("onboard\.reminders\.blockedPhone"\)\s*:\s*t\("ui\.notificationsAreBlockedAtThe"\)/);
     expect(optIn).toMatch(/native\s*\?\s*t\("onboard\.reminders\.unsupported"\)\s*:\s*t\("ui\.yourBrowserDoesNotSupport"\)/);
   });
+
+  it("are what the tapped switch itself says, for a prayer and for an alert", () => {
+    const why = source("lib", "push", "alerts.ts");
+    expect(why).toContain('return native ? "onboard.reminders.blockedPhone" : "ui.notificationsAreBlockedAtThe";');
+    expect(why).toContain('return native ? "onboard.reminders.unsupported" : "ui.yourBrowserDoesNotSupport";');
+    for (const key of ["onboard.reminders.blockedPhone", "ui.notificationsAreBlockedAtThe", "onboard.reminders.unsupported", "ui.yourBrowserDoesNotSupport", "profile.followFailed", "prayers.push.failed"]) {
+      for (const lang of LANGS) expect(catalog(lang)[key], `${lang} ${key}`).toBeTruthy();
+    }
+  });
 });

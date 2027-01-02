@@ -87,7 +87,7 @@ describe("the page it lands on", () => {
 
 describe("the card and the tab", () => {
   it("asks Supabase to send its own page's reader to the same place", () => {
-    expect(read("components/account/security/ChangeEmailCard.tsx")).toMatch(/emailRedirectTo: `\$\{authOrigin\(\)\}\/email\/change`/);
+    expect(read("components/account/security/EmailRow.tsx")).toMatch(/emailRedirectTo: `\$\{authOrigin\(\)\}\/email\/change`/);
   });
 
   it("names both addresses when it sends, and the waiting change", () => {

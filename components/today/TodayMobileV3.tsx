@@ -1,20 +1,17 @@
 import { MobileHeader } from "@/components/mobile/MobileHeader";
 import { UpgradeModalProvider } from "@/components/billing/UpgradeModal";
 import { VerseOfDayCard } from "./VerseOfDayCard";
-import { PrayRail } from "./PrayNowCard";
-import { ChurchTodayRail } from "./ChurchTodayRail";
 import { RememberCard } from "./RememberCard";
-import { FlorilegiumLineCard } from "./FlorilegiumLineCard";
+import { WordCard } from "./WordCard";
+import { FastPathCard } from "./FastPathCard";
 import { FirstScreen } from "./FirstScreen";
 import { FirstStepsNudge } from "@/components/onboarding/FirstStepsNudge";
 import { KeepCard, PlusIntroCard, SecondChanceCard } from "@/components/onboarding/RoadCards";
-import { StreakAtRisk } from "@/components/streak/StreakAtRisk";
 import { CatechismCard } from "@/components/catechism/CatechismCard";
 import { WidgetTipCard } from "@/components/widget/WidgetTip";
 import { FirstLiturgyReminder } from "./FirstLiturgyReminder";
 import { NameDayCard } from "./NameDayCard";
 import { TodayDiptychs } from "@/components/prayers/TodayDiptychs";
-import { T } from "@/components/i18n/T";
 
 /**
  * Mobile-only Today shell (v6.10 rework; Beta 2.3 i18n pass; 1.7 layout).
@@ -64,24 +61,19 @@ export function TodayMobileV3() {
             rest of the page no longer plays. */}
         <div className="cascade cascade-tight cascade-rise px-5 pt-4 pb-8 md:mx-auto md:w-full md:max-w-[760px] lg:max-w-[880px]">
 
-          {/* A new reader's step for today, right under the readings while one is up. */}
-          <div className="mt-4">
+          {/* One card that asks, never two: a new reader's step for today; else the day of a fast's path; else the account and
+              the reminders after a first step; else one question for a reader who skipped them; else what Plus is. The
+              first that stands is the only one shown. Each decides for itself and renders nothing otherwise, so the page holds no gap. */}
+          <div className="one-ask">
             <FirstStepsNudge />
+            <FastPathCard />
+            <KeepCard />
+            <SecondChanceCard />
+            <PlusIntroCard />
           </div>
 
-          {/* The streak stands at the top right of the bar (2.0, his word of
-              2026-12-05), so its rope leaves Today (each thing once) and keeps
-              the You tab. From 6 pm, a streak going and today not kept, the
-              evening card still asks for the day. It waits while the Day 1
-              card shows (his pick B of round 6, "Day 1 alone"). */}
-          <StreakAtRisk className="mt-4" waitsForDayOne />
-
-          {/* The roads (1.9, off for readers: lib/onboarding/flags.ts). After
-              a first step, the account and the reminders in one offer; and
-              for a reader who skipped the questions, one of them, a day on. */}
-          <KeepCard className="mt-4" />
-          <SecondChanceCard className="mt-4" />
-          <PlusIntroCard className="mt-4" />
+          {/* The streak is the flame in the bar; from 6 pm, with the day not kept, the line under Begin says what Begin
+              keeps (N21). Its evening card stood here. */}
 
           {/* Your name day (1.8): the patron's icon, name and words, on that
               day only, above the day's word because it is the reader's. */}
@@ -99,7 +91,7 @@ export function TodayMobileV3() {
               block and displaces it. That sheet portals to <body> now, so this
               is defence in depth: kept because the card is the obvious place
               for the next inline overlay, and the failure is silent. */}
-          <div className="rise-none mt-4">
+          <div className="rise-none my-9">
             <VerseOfDayCard />
           </div>
 
@@ -115,31 +107,11 @@ export function TodayMobileV3() {
           <FirstLiturgyReminder className="mt-4" />
           <CatechismCard className="mt-4" />
 
-          {/* Pray (1.8, his pick B of round 13, "The hour, large"): the hour's
-              prayer as one card, then the rest of the day's rule and the
-              Prayer Rope Anthem as small tiles. */}
-          <PrayRail className="mt-8" />
-
-          {/* The "Explore" grid stood here: four tiles to /prayers, /bible,
-              /saints and /calendar. Two were the same href as a tab 200px
-              below it and the other two lit the Discover tab, so it restated
-              the tab bar and called Bible "Scripture" while the tab said
-              "Bible". The tab bar is the navigation. */}
-
-          {/* The Church today (1.8, his pick B of round 12, "Bands"): the
-              saint with his face, the fast as marks, the readings over a
-              manuscript, then the rest of the day as rows. */}
-          <p className="mt-8 mb-3 font-sans text-caption text-paper/55">
-            <T k="today.churchToday" />
-          </p>
-          <ChurchTodayRail said />
-
-          {/* A saved verse to say from memory, once a day (1.7, Plus). */}
-          <RememberCard className="mt-6" />
-
-          {/* A line from the reader's own florilegium, one a day in turn
-              (1.9). Nothing while they have gathered nothing. */}
-          <FlorilegiumLineCard className="mt-4" />
+          {/* A verse to say from memory (1.7, Plus), and one word of a Father: from the reader's own Florilegium where they
+              have gathered any. "Pray" and "The Church today" stood here (N34): the hour's prayer is Begin and the rest are
+              one tap away in Prayers; the saint, the fast and the readings stand on the first screen, once. */}
+          <RememberCard className="mt-4" />
+          <WordCard className="mt-4" />
 
           {/* The widget tip: once, in a shell that has a widget, after a
               reader's second day. Under the Church's day because that is what

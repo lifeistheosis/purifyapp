@@ -2,17 +2,29 @@
 
 Each is its own file, made over the branch and over `origin/main`. After a patch goes in, `node scripts/page-dates.mjs` gives the page its new day: the push guard asks for it on a push to `main`.
 
-## Where each stands, January 2, 2027, 00:45 UTC
+## Where each stands, January 2, 2027, 01:10 UTC
 
 | The patch | What it is | Where it stands |
 |---|---|---|
 | `seraphim`, `seraphim-more`, `malachi`, `anthony`, `xenia` | Four saints of January, made true | **Live** with the website's January update. Looked at on [St. Seraphim's](https://purifyapp.net/saints/seraphim-of-sarov), [the Prophet Malachi's](https://purifyapp.net/saints/prophet-malachi), [St. Anthony's](https://purifyapp.net/saints/anthony-the-great) and [St. Xenia's](https://purifyapp.net/saints/xenia-of-rome) pages |
-| `new-icons.patch` | The first pictures of thirteen saints | Ready. Waits for his priest's look (`icons-for-a-priest.pdf`), then for Ven's tap |
-| `lighter-icons.patch` | Nine icons at the size a screen draws them | Ready, for the same round |
-| `life-of-antony.patch` | One word of a Father's book, as it is printed | Ready, for any round |
+| `new-icons.patch` | The first pictures of thirteen saints | **On the branch, for Ven's own test build alone.** He shows them to his priest on his phone (`icons-for-a-priest.pdf` is the same on paper). Then his tap, then "When the priest has said Yes" below |
+| `lighter-icons.patch` | Nine icons at the size a screen draws them | **On the branch** since January 2 |
+| `life-of-antony.patch` | One word of a Father's book, as it is printed | **On the branch** since January 2 |
 | `old-icons-nine.patch` | January 1, 2027. Old icons for nine saints, in place of today's pictures | **Not laid on.** Ven said No on January 1, 19:32 UTC. Kept since each picture is found, proved and cut, should he ever ask for one |
 | `old-icons-drawn.patch` | January 1, 2027. Drawings of about 1600 for eight saints | **Not laid on.** Ven said "Wait for an icon" on January 1, 19:32 UTC. Kept since the drawing is still the only old free picture found of each |
 | `old-icons.patch` | January 1, 2027. The two before it in one, all seventeen | **Not laid on,** by the same two answers. Kept since the halves cannot lie on each other, and this one shows how they go together |
+
+**How the thirteen wait.** Their pictures, their rights and their round faces are on the branch. A build for Ven's own phone shows them (`NEXT_PUBLIC_TEST_BUILD=1`, `../all-in.md`). A build for a store and the website do not: the saint's page, the lists, the journal's covers and the credits leave them out, and `lib/saints/__tests__/waitingIcons.test.ts` holds each of these. An app's export for his phone was built and looked at on January 2, 01:05 UTC.
+
+**When the priest has said Yes,** for each saint of whom he says it:
+
+1. `lib/saints/saints.ts`: `waits("/saints/icons/<slug>.jpg")` becomes the address alone.
+2. `lib/saints/iconRights.ts`: the row loses `waits: true`.
+3. `lib/saints/__tests__/everySaintAPicture.test.ts`: the saint leaves `WAITING`. `waitingIcons.test.ts` loses the saint too, and goes with the last one.
+4. `node --experimental-strip-types scripts/emit-saint-briefs.mjs` writes the short list again.
+5. `docs/1.9-build/ICON-PERMISSIONS.md`: the note that no letter is needed, for the five who had one asked for. Its words are in `new-icons.patch`.
+
+A picture he says No to leaves the branch, and its saint goes back to the list of those looked for.
 
 **Three of these pictures have one more new name.** The branch names them `anthony-the-great.v3.jpg`, `prophet-malachi.v3.jpg` and `xenia-of-rome.v3.jpg` since January 1, 20:02 UTC (`cf6d50491`, the fixes): the same pictures, to the last byte. The live website keeps `.v2` until its next push. Where a patch below says `.v2` of one of the three, it is `.v3` now, and the next picture of any of them would be `.v4`.
 
@@ -148,18 +160,27 @@ All are public domain or CC0, so none needs a name beside it: each old address l
 
 ## Room for them: nine icons at the size a screen draws them
 
-**`lighter-icons.patch`.** Nine pictures were larger than any screen draws them: up to 800 high, where a phone draws 728. At 640 high they weigh 601 KB less, under the same names. Beside each other at a phone's own pixels no difference was seen. So with the thirteen in, the apps are 40 KB lighter than today, and not 561 KB heavier. Not touched: St. John Chrysostom, St. Justinian and the Fathers of Sinai, which posts and shared pictures draw larger. It lies on alone, in any order, and cannot be taken off with `-R` (the old pictures are in git).
+**`lighter-icons.patch`, on the branch since January 2.** Nine pictures were larger than any screen draws them: up to 800 high, where a phone draws 728. At 640 high they weigh 601 KB less, under the same names. Beside each other at a phone's own pixels no difference was seen. So with the thirteen in, the apps are 40 KB lighter than today, and not 561 KB heavier. Not touched: St. John Chrysostom, St. Justinian and the Fathers of Sinai, which posts and shared pictures draw larger. It lies on alone, in any order, and cannot be taken off with `-R` (the old pictures are in git).
 
 ## One word of the Life of Antony
 
 **`life-of-antony.patch`.** The app's *Life of Antony*, chapter 3, says that he did not turn back "to his own palace". The book says "to his own **place**": [page 196](https://archive.org/details/cu31924096463454/page/n293) of the Nicene and Post-Nicene Fathers, Second Series, volume IV. He was a farmer's son, and had no palace. The same text stands on two pages, St. Anthony's and St. Athanasius's, so the patch mends both files, one word in each.
 
 - Found by the one who checked his story in cards. Then the app's whole Life was laid beside the scan by machine: no sentence is missing or added, and one more letter differs, in chapter 57. The app has "thou shalt see", where the book printed "thou shall see". That one is left.
-- It lies on the branch and on `origin/main`. With it in, the 2,776 tests of the saints, the citations, the reading and the library pass (January 2, 2027, 00:39 UTC).
+- It is on the branch since January 2, and lies on `origin/main`. With it in, the 2,776 tests of the saints, the citations, the reading and the library pass (January 2, 2027, 00:39 UTC).
 
 ## The sheet for one who knows icons
 
 **`icons-for-a-priest.pdf`: the thirteen, on three sides**, in the look of the other papers for his priest (`../prayers/README.md`): each picture, its saint and day, what it is, how he is named on it, its page, and Yes, No and a line. The nine and the eight were on an earlier print of January 1 and are out since his answers. To print it again, lay `new-icons.patch` on and run `node docs/plans/update-notes/saints/icons-for-a-priest.mjs`. It takes names, days and addresses from the app's own record, and stops at a picture without its rights.
+
+## Checked, January 2, 2027, 01:05 UTC, on the branch
+
+The thirteen in the test build alone, the nine lighter ones and the one word, together:
+
+- Typecheck 0 errors. Lint clean. **The whole unit suite: 20,574 tests pass, none fails.**
+- **The app's export as his own build is cut** (`node scripts/gate/export.mjs --platform android --allow-dirty --test-build`): done, and the thirteen stand in it. The short list of saints, written anew for that build, is back as it was.
+- Looked at in it, at 390 wide: St. Macrina, St. George the Chozebite, St. Arsacius with the photographer named under him, Sts. Nicander and Hermas, and the credits.
+- **Not run:** the website's build and the walk of the whole app.
 
 ## Checked, January 1, 2027, 19:55 UTC
 

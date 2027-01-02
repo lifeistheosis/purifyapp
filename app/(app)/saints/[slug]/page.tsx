@@ -7,6 +7,7 @@ import { SaintHero } from "@/components/saints/SaintHero";
 import { SaintStudyRail } from "@/components/saints/SaintStudyRail";
 import { ContentShell } from "@/components/layout/ContentShell";
 import { SaintDoors, type SaintDoorPanels } from "@/components/saints/SaintDoors";
+import { SaintStoryRow } from "@/components/saints/SaintStoryRow";
 import { SaintLife } from "@/components/saints/SaintLife";
 import { SaintWritings } from "@/components/saints/SaintWritings";
 import { MiraclesSection } from "@/components/saints/MiraclesSection";
@@ -243,6 +244,7 @@ export default async function SaintPage({ params }: { params: Params }) {
           <SaintHero saint={effectiveSaint} hero={heroPicture} />
           <SaintNotInLanguage />
           <ContentShell rail={<SaintStudyRail saint={effectiveSaint} />}>
+            <SaintStoryRow slug={saint.slug} iconUrl={saint.iconUrl} />
             <SaintDoors
               doors={doors}
               panels={panels}
