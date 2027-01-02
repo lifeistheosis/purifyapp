@@ -1,83 +1,93 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+// A gathering (update notes, N12): its cover across the head, grown out of the tile it was opened from; its name, and what
+// can be done with the whole of it; then its lines, a card each (./LineCard.tsx). The cover is made of the faces of those who
+// speak in it (lib/florilegium/pictures.ts), so no gathering is without one.
+//
+// A line taken out goes with the lines under it gliding up, and comes back at Undo. A reader without Plus reads the whole of
+// what they kept here and is given no button that changes it (`readOnly`, ./FlorilegiumGate.tsx).
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { textDir } from "@/lib/i18n/textDir";
-import { CoverArt } from "@/components/player/CoverArt";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { Book } from "@/components/ui/icons/Book";
 import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
+import { More } from "@/components/ui/icons/More";
+import { Pen } from "@/components/ui/icons/Pen";
 import { Quill } from "@/components/ui/icons/Quill";
+import { Share } from "@/components/ui/icons/Share";
+import { Sheet } from "@/components/ui/Sheet";
+import { UndoBar } from "@/components/ui/UndoBar";
 import { cn } from "@/lib/cn";
-import { florilegiumAsText, itemSource } from "@/lib/florilegium/asText";
-import {
-  useFlorilegia,
-  type FlorilegiumItem,
-} from "@/lib/florilegium/florilegium";
+import { florilegiumAsText } from "@/lib/florilegium/asText";
+import { useFlorilegia, type Florilegium, type FlorilegiumItem } from "@/lib/florilegium/florilegium";
 import { hideGathering, showGathering } from "@/lib/florilegium/gatheringNow";
+import { groupLines, type Gathered, type VerseItem } from "@/lib/florilegium/groupLines";
+import { gatheringPictures, linePicture } from "@/lib/florilegium/pictures";
 import { writeInGathering } from "@/lib/journal/gatheringActions";
 import { lineBlock } from "@/lib/journal/gatherings";
-import { lineHref } from "@/lib/florilegium/href";
-import { starterOf, starterPicture } from "@/lib/florilegium/starters";
+import { goBack } from "@/lib/nav/goBack";
 import { useIsNative } from "@/lib/platform/native";
+import { useCoversVersion } from "@/lib/readAloud/useCovers";
 import { shareText } from "@/lib/share/shareImage";
+import { movePage } from "@/lib/ui/inPageMove";
 import { printPart } from "@/lib/ui/printPart";
+import { useUndo } from "@/lib/ui/useUndo";
 import { useMounted } from "@/lib/useMounted";
 
-import { FLOR_FIELD, FLOR_H1, FLOR_KICKER, FLOR_QUIET, FLOR_ROW, FLOR_TITLE, FLOR_TRAY } from "./florStyle";
+import { GatheringCover, headShape } from "./Cover";
+import { FLOR_TITLE } from "./florStyle";
 import { GatheringPages } from "./GatheringPages";
-import { gatheringCarry } from "./GatheringRow";
+import { gatheringCarry } from "./GatheringTile";
+import { HowToGather } from "./HowToGather";
+import { LineCard, PassageCard } from "./LineCard";
+import { LinePicture } from "./LinePicture";
+import { LineSheet, type OpenLine } from "./LineSheet";
+import { NameSheet } from "./NameSheet";
+import { PassageSheet } from "./PassageSheet";
 
-// On the server there is no layout to read and useLayoutEffect only warns
-// (the same choice components/nav/RouteTransition.tsx makes).
+// Before the browser draws, where there is one: the bar takes the gathering's name in the same frame as the page.
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-/**
- * One gathering: its name, and its lines set to read (1.9, build 89 note 12,
- * the owner of the Florilegium: "entire design revamped. I just don't like
- * that"). Local-first via useFlorilegia.
- *
- * It was a small label over a giant title over an outlined count, a second
- * way back under the bar's own, and every line a boxed card with an icon
- * tile. Now it is a page of a commonplace book: the name in Lora with what
- * it is and how many lines it keeps under it, then each line on its own
- * type (ItemCard), a hairline between two, and at the foot the one thing to
- * do with the whole of it.
- *
- * Handed on (1.9, s5-05: "share a florilegium as a page or a booklet,
- * citations kept exact"): on the website, Print or save as PDF prints the
- * gathering alone as a booklet (lib/ui/printPart.ts); in the apps, Share
- * hands its words to the phone's share sheet, each line as it was kept with
- * its source (lib/florilegium/asText.ts).
- *
- * `readOnly`: a reader whose Plus has lapsed (rec 10): the gathering's lines
- * and notes to read, with no note added, no line removed, nothing handed on
- * and no Delete; the Plus card stands under it (FlorilegiumGate).
- */
+/** Words longer than this take the whole width of their card: beside a face they would stand twelve lines tall. */
+const BESIDE_A_FACE = 170;
+
+/** The cards, and for each whether it is the one that shows its voice large: the first of each, when it is short enough. */
+function cardsOf(items: readonly FlorilegiumItem[], native: boolean) {
+  const seen = new Set<string>();
+  return groupLines(items).map((g) => {
+    const picture = linePicture(g.kind === "line" ? g.item : g.verses[0], native);
+    const large = g.kind === "line" && picture !== null && !seen.has(picture.key) && g.item.text.length <= BESIDE_A_FACE;
+    if (picture && large) seen.add(picture.key);
+    return { g, picture, large };
+  });
+}
+
 export function FlorilegiumDetail({ id, readOnly = false }: { id: string; readOnly?: boolean }) {
   const { t, tn } = useTranslate();
   const native = useIsNative();
   const router = useRouter();
-  const { florilegia, remove, removeItem, setItemNote } = useFlorilegia();
-  const f = useMemo(
-    () => florilegia.find((x) => x.id === id),
-    [florilegia, id],
-  );
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const mounted = useMounted();
-  // Kept from a starter: it wears the starter's picture (lib/florilegium/starters.ts).
-  const starter = f ? starterOf(f) : undefined;
-  const picture = starter ? starterPicture(starter) : null;
+  const { florilegia, remove, rename, removeItems, putBack, setItemNote } = useFlorilegia();
+  // A gathering just deleted stays drawn while the page goes back, so the reader never sees it say it is gone.
+  const [deleted, setDeleted] = useState<Florilegium | undefined>(undefined);
+  const f = useMemo(() => florilegia.find((x) => x.id === id) ?? deleted, [florilegia, id, deleted]);
+  // Not kept between draws: the books' covers can change while the page is open.
+  useCoversVersion();
+  const cards = f ? cardsOf(f.items, native) : [];
+  const faces = f ? gatheringPictures(f, native) : [];
+  const head = headShape(faces.length);
+  const list = useRef<HTMLUListElement>(null);
+  const undo = useUndo();
+  const [line, setLine] = useState<OpenLine | null>(null);
+  const [passage, setPassage] = useState<readonly VerseItem[] | null>(null);
+  const [sharing, setSharing] = useState<FlorilegiumItem | null>(null);
+  const [more, setMore] = useState(false);
+  const [naming, setNaming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
-  // The bar over the page takes this gathering's name, and only the
-  // gathering knows which it is (lib/florilegium/gatheringNow.ts). A layout
-  // effect, so on a plain arrival the name is with the bar before the page
-  // is painted. In a transition React keeps it until the transition is
-  // over, and the bar is made so that nothing is seen of the wait
-  // (components/florilegium/GatheringBar.tsx).
   const openId = f?.id;
   const openTitle = f?.title;
   useIsoLayoutEffect(() => {
@@ -86,264 +96,165 @@ export function FlorilegiumDetail({ id, readOnly = false }: { id: string; readOn
     return () => hideGathering(openId);
   }, [openId, openTitle]);
 
-  // The gatherings are the device's own, so a server, and the first draw
-  // that must agree with it, know none: nothing is said until the device has
-  // been read. After that an unknown id is a genuine miss (deleted on
-  // another device, or a stale link): said gently, with the way back, never
-  // a hard 404 inside a client component.
   if (!f) {
+    // On the server, and before the device's own gatherings are read, there is nothing to say yet.
     if (!mounted) return null;
     return (
       <div className="pt-6 text-center" data-gathering-gone="">
-        {/* The page's heading, for a screen reader. A gathering's page is headed by the gathering's own name;
-            this one has none, and the name in the bar over it is for the eye alone (aria-hidden,
-            components/nav/MobileTopBar.tsx). Unseen, so the page looks as it did. */}
         <h1 className="sr-only">{t("study.florilegium.title")}</h1>
-        <p className="font-serif text-read italic leading-[1.5] text-paper/70">{t("study.florilegium.gone")}</p>
-        <Link
-          href="/florilegium"
-          className="ui-quiet mt-6"
-        >
+        <p className="ui-text text-quiet">{t("study.florilegium.gone")}</p>
+        <Link href="/florilegium" className="ui-quiet tap-press mt-5">
           {t("study.florilegium.backToYours")}
         </Link>
       </div>
     );
   }
 
+  const takeOut = (ids: readonly string[]) => {
+    const was = f.items;
+    const card = list.current?.querySelector(`[data-card="${CSS.escape(ids[0])}"]`) ?? list.current;
+    movePage(() => removeItems(f.id, ids), { grows: [card] });
+    undo.offer({ label: t("saved.removed"), restore: () => movePage(() => putBack(f.id, was), { grows: [list.current] }) });
+  };
+  const write = (item: FlorilegiumItem | null) => {
+    if (writeInGathering(f.title, item ? lineBlock(item) : null)) router.push("/journal/");
+  };
+  const tools = readOnly ? null : { more: setLine, note: (item: FlorilegiumItem) => setLine({ item, note: true }) };
+
+  const card = ({ g, picture, large }: { g: Gathered; picture: ReturnType<typeof linePicture>; large: boolean }) =>
+    g.kind === "line" ? (
+      <LineCard item={g.item} picture={picture} large={large} onMore={tools ? () => tools.more({ item: g.item }) : undefined} onNote={tools ? () => tools.note(g.item) : undefined} />
+    ) : (
+      <PassageCard
+        verses={g.verses}
+        picture={picture}
+        onMore={tools ? () => setPassage(g.verses) : undefined}
+        onVerse={tools ? (item) => tools.more({ item }) : undefined}
+        onNote={tools ? tools.note : undefined}
+      />
+    );
+
   return (
     <div data-gathering-page={f.id}>
-      {/* On a computer, the way back to the gatherings; a phone has the bar's. */}
       <p className="mb-6 hidden md:block native-md-hidden">
-        <Link href="/florilegium" className="inline-flex items-center font-sans text-detail font-semibold text-paper/55 transition-colors hover:text-paper">
-          <ChevronLeft size={16} className="me-1.5 shrink-0 rtl:-scale-x-100" />
+        <Link href="/florilegium" className="inline-flex items-center gap-1.5 text-ui font-semibold text-quiet transition-colors hover:text-ink">
+          <ChevronLeft size={16} className="shrink-0 rtl:-scale-x-100" />
           {t("study.florilegium.backToYours")}
         </Link>
       </p>
 
-      {/* What the booklet prints: the name, its line, and the lines (1.9). */}
       <div data-print-part="">
-        <header className={picture ? "flex items-center gap-4" : undefined}>
-          {/* Kept from a starter: its picture, which the row carried in (GatheringRow.tsx). Not in the booklet, which is the reader's words. */}
-          {picture ? (
-            <span
-              aria-hidden
-              data-gathering-picture=""
-              data-carry-into={gatheringCarry(f.id)}
-              className="relative block aspect-[4/5] w-[72px] shrink-0 overflow-hidden rounded-[12px] bg-night-soft print:hidden"
-            >
-              <CoverArt src={picture.src} fallback={picture.fallback} size={144} className="absolute inset-0 h-full w-full" />
-              <span className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-paper/10" />
-            </span>
-          ) : null}
-          <div className="min-w-0">
-            {/* The reader's own words, and lines in whatever language they were gathered in: each reads its own way (dir="auto"), as a kept verse does on You. */}
-            <h1 id={FLOR_TITLE} dir="auto" className={cn(FLOR_H1, "text-balance")}>
-              {f.title}
-            </h1>
-            <p className={FLOR_KICKER}>
-              {f.description ? `${f.description} · ` : null}
-              <span className="tabular-nums">{tn("study.florilegium.lineCount", f.items.length)}</span>
-            </p>
-          </div>
+        <header>
+          <span data-carry-into={gatheringCarry(f.id)} className={cn("relative block overflow-hidden rounded-[22px] print:hidden", head.className)}>
+            <GatheringCover pictures={faces} frame={head.frame} className="absolute inset-0" mark={56} />
+          </span>
+          <h1 id={FLOR_TITLE} dir="auto" className="mt-5 text-balance break-words text-title leading-[1.12] text-ink">
+            {f.title}
+          </h1>
+          <p className="ui-line mt-1">
+            {f.description ? <span dir="auto">{f.description} · </span> : null}
+            <span className="tabular-nums">{f.items.length > 0 ? tn("study.florilegium.lineCount", f.items.length) : t("florNew.noLines")}</span>
+          </p>
+          {readOnly ? null : (
+            <div className="mt-4 flex flex-wrap items-center gap-2" data-gathering-tools="" data-print-hide="">
+              <button type="button" onClick={() => write(null)} data-gathering-write="" className="ui-quiet tap-press">
+                <Quill size={18} />
+                {t("study.florilegium.writePage")}
+              </button>
+              {f.items.length > 0 ? (
+                <button type="button" onClick={native ? () => void shareText(f.title, florilegiumAsText(f)) : printPart} data-gathering-share="" className="ui-quiet tap-press">
+                  {native ? <Share size={18} /> : null}
+                  {t(native ? "common.share" : "journal.print")}
+                </button>
+              ) : null}
+              <button type="button" aria-haspopup="dialog" aria-label={`${t("journal.page.more")}: ${f.title}`} onClick={() => setMore(true)} data-gathering-more="" className="ui-icon tap-press bg-fill">
+                <More size={20} />
+              </button>
+            </div>
+          )}
         </header>
 
-        {f.items.length === 0 ? (
-          <p className="mt-7 max-w-[52ch] font-serif text-body italic leading-[1.6] text-paper/70">{t("study.nothingGatheredYetAsYou")}</p>
-        ) : (
-          <ul className="mt-4" data-gathering-lines="">
-            {f.items.map((item) => (
-              <li key={item.id} className="border-t border-paper/8 first:border-t-0">
-                <ItemCard
-                  item={item}
-                  readOnly={readOnly}
-                  onRemove={() => removeItem(f.id, item.id)}
-                  onNote={(note) => setItemNote(f.id, item.id, note)}
-                  onWrite={() => {
-                    // A page in this gathering, with this line as its card (lib/journal/gatherings.ts).
-                    if (writeInGathering(f.title, lineBlock(item))) router.push("/journal/");
-                  }}
-                />
+        {cards.length > 0 ? (
+          <ul ref={list} className="mt-6 grid gap-3" data-gathering-lines="">
+            {cards.map((c) => (
+              <li key={c.g.key} data-card={c.g.key} className="min-w-0">
+                {card(c)}
               </li>
             ))}
           </ul>
-        )}
+        ) : null}
       </div>
 
-      {/* The journal's pages written in this gathering, and the way to write one (build 93 note 19; GatheringPages.tsx). */}
-      <GatheringPages title={f.title} readOnly={readOnly} />
-
-      {readOnly ? null : (
-        <div className="mt-8" data-gathering-tools="">
-          {f.items.length > 0 ? (
-            <div className={FLOR_TRAY}>
-              {native ? (
-                <button type="button" onClick={() => void shareText(f.title, florilegiumAsText(f))} className={FLOR_ROW}>
-                  <span className="min-w-0 flex-1 font-heading text-body font-semibold leading-[1.3] text-paper">{t("common.share")}</span>
-                </button>
-              ) : (
-                <button type="button" onClick={printPart} className={FLOR_ROW}>
-                  <span className="min-w-0 flex-1 font-heading text-body font-semibold leading-[1.3] text-paper">{t("journal.print")}</span>
-                </button>
-              )}
-            </div>
-          ) : null}
-          <button
-            type="button"
-            onClick={() => setConfirmingDelete(true)}
-            className="tap-press mt-3 inline-flex min-h-11 items-center rounded-pill px-3.5 font-sans text-detail font-semibold text-paper/60 transition-colors hover:bg-crimson/15 hover:text-crimson-soft"
-          >
-            {t("study.florilegium.deleteThis")}
-          </button>
-        </div>
-      )}
-
-      <ConfirmDialog
-        open={confirmingDelete}
-        title={t("study.florilegium.deleteConfirm")}
-        description={t("study.florilegium.deleteDescription")}
-        confirmLabel={t("common.delete")}
-        cancelLabel={t("study.florilegium.keepIt")}
-        destructive
-        onCancel={() => setConfirmingDelete(false)}
-        onConfirm={() => {
-          setConfirmingDelete(false);
-          remove(f.id);
-          if (typeof window !== "undefined") {
-            window.location.assign("/florilegium");
-          }
-        }}
-      />
-    </div>
-  );
-}
-
-/**
- * One gathered line as its gathering shows it: the words on their own type,
- * in the size the app reads at, never in a box and never beside a rule
- * (CLAUDE.md, "No side stripes"); under them where they are from, with the
- * mark of the Scriptures or of a Father, which opens the place; then the
- * reader's own note. Also what the Plus page's preview of the Florilegium
- * draws (components/billing/plusTry/TryFlorilegium.tsx).
- */
-export function ItemCard({
-  item,
-  onRemove,
-  onNote,
-  onWrite,
-  readOnly = false,
-  textLang,
-}: {
-  item: FlorilegiumItem;
-  onRemove: () => void;
-  onNote: (note: string) => void;
-  /** Begin a journal page in this gathering with this line as its card (build 93 note 19). Left out where there is no gathering to write in: the Plus page's preview. */
-  onWrite?: () => void;
-  /** To read only: no note added or changed, nothing removed, no page begun (rec 10). */
-  readOnly?: boolean;
-  /**
-   * The language the gathered words are known to be in: the Plus screen's
-   * preview, whose lines are the app's English. A gathering's own lines record
-   * no language, so they read as they are written (dir="auto"), as a kept verse
-   * does on You (build 90 note 4). A Father's source is the same English; a
-   * verse's reference is in the reader's language.
-   */
-  textLang?: string;
-}) {
-  const { t } = useTranslate();
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(item.note ?? "");
-
-  const source = itemSource(item);
-  // A verse opens at the verse, not at its chapter's first line (build 93 note 19; lib/florilegium/href.ts).
-  const href = lineHref(item);
-  const mark = item.kind === "scripture" ? <Book size={15} aria-hidden className="shrink-0 text-paper/55" /> : <Quill size={15} aria-hidden className="shrink-0 text-paper/55" />;
-  const SOURCE = "inline-flex min-h-11 min-w-0 items-center gap-2 font-sans text-caption font-semibold text-paper/65";
-  const said = textLang ? { lang: textLang, dir: textDir(textLang) } : { dir: "auto" as const };
-  const sourceSaid = item.kind === "father" ? said : { dir: "auto" as const };
-
-  return (
-    <article data-gathered-line={item.kind} className="pb-2 pt-5">
-      <blockquote {...said} className="font-serif text-[17px] leading-[1.7] text-paper/90">
-        {item.text}
-      </blockquote>
-
-      <div className="mt-1.5 flex flex-wrap items-center gap-x-2">
-        {href ? (
-          <Link href={href} className={cn(SOURCE, "transition-colors hover:text-paper")}>
-            {mark}
-            <span {...sourceSaid} className="min-w-0">{source}</span>
-          </Link>
-        ) : (
-          <p className={SOURCE}>
-            {mark}
-            <span {...sourceSaid} className="min-w-0">{source}</span>
-          </p>
-        )}
-        {!editing && !readOnly && (
-          // The line's things to do, at the row's end. With three of them a narrow
-          // phone or a long language has no room on one line: they go under the
-          // source, and wrap among themselves before any name is cut.
-          <span className="ms-auto flex max-w-full flex-wrap items-center justify-end" data-gathered-tools="" data-print-hide="">
-            <button type="button" onClick={() => setEditing(true)} className={FLOR_QUIET}>
-              {item.note ? t("bible.editNote") : t("bible.addNote")}
-            </button>
-            {/* After the note's button, which the Florilegium's own mock finds as the line's first. */}
-            {onWrite ? (
-              <button type="button" onClick={onWrite} data-gathered-write="" className={FLOR_QUIET}>
-                {t("study.florilegium.writePage")}
-              </button>
-            ) : null}
-            <button type="button" onClick={onRemove} className={FLOR_QUIET}>
-              {t("prayers.diptychs.remove")}
-            </button>
-          </span>
-        )}
-      </div>
-
-      {editing ? (
-        <div className="mb-3 mt-2" data-print-hide="">
-          <textarea
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            rows={3}
-            // eslint-disable-next-line jsx-a11y/no-autofocus
-            autoFocus
-            dir="auto"
-            aria-label={t("bible.yourNote")}
-            placeholder={t("study.florilegium.notePlaceholder")}
-            className={cn(FLOR_FIELD, "py-3 font-serif text-detail leading-[1.6]")}
-          />
-          <div className="mt-2.5 flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                onNote(draft);
-                setEditing(false);
-              }}
-              className="ui-quiet ui-on"
-            >
-              {t("study.florilegium.saveNote")}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setDraft(item.note ?? "");
-                setEditing(false);
-              }}
-              className={FLOR_QUIET}
-            >
-              {t("common.cancel")}
-            </button>
-          </div>
-        </div>
-      ) : item.note ? (
-        <div className="ui-card mb-3 mt-1.5" data-gathered-note="">
-          <p className="font-sans text-caption font-semibold text-paper/60">{t("bible.yourNote")}</p>
-          <p dir="auto" className="mt-1 font-serif text-detail leading-[1.6] text-paper/85">
-            {item.note}
-          </p>
+      {cards.length === 0 && !readOnly ? (
+        <div className="mt-8">
+          <HowToGather />
         </div>
       ) : null}
-    </article>
+
+      <GatheringPages title={f.title} />
+
+      {readOnly ? null : (
+        <>
+          <LineSheet
+            open={line}
+            onClose={() => setLine(null)}
+            onNote={(item, note) => movePage(() => setItemNote(f.id, item.id, note), { grows: [list.current?.querySelector(`[data-card="${CSS.escape(item.id)}"]`)] })}
+            onWrite={write}
+            onShare={setSharing}
+            onRemove={(item) => takeOut([item.id])}
+          />
+          <PassageSheet verses={passage} onClose={() => setPassage(null)} onRemove={(verses) => takeOut(verses.map((v) => v.id))} />
+          <LinePicture item={sharing} onClose={() => setSharing(null)} />
+          <Sheet open={more} onClose={() => setMore(false)} title={f.title} desktop bodyClassName="pt-1">
+            <ul className="ui-group">
+              <li>
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  data-gathering-rename=""
+                  onClick={() => {
+                    setMore(false);
+                    setNaming(true);
+                  }}
+                  className="ui-row"
+                >
+                  <Pen size={20} />
+                  <span className="flex-1">{t("florNew.rename")}</span>
+                </button>
+              </li>
+            </ul>
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              data-gathering-delete=""
+              onClick={() => {
+                setMore(false);
+                setDeleting(true);
+              }}
+              className="ui-quiet tap-press mt-3 w-full text-red"
+            >
+              {t("study.florilegium.deleteThis")}
+            </button>
+          </Sheet>
+          <NameSheet open={naming} was={f.title} onClose={() => setNaming(false)} onName={(name) => rename(f.id, name, f.description)} />
+          <ConfirmDialog
+            open={deleting}
+            title={t("study.florilegium.deleteConfirm")}
+            description={t("study.florilegium.deleteDescription")}
+            confirmLabel={t("common.delete")}
+            cancelLabel={t("study.florilegium.keepIt")}
+            destructive
+            onCancel={() => setDeleting(false)}
+            onConfirm={() => {
+              setDeleting(false);
+              setDeleted(f);
+              remove(f.id);
+              goBack(router, "/florilegium");
+            }}
+          />
+          <UndoBar entry={undo.entry} onUndo={undo.undo} />
+        </>
+      )}
+    </div>
   );
 }

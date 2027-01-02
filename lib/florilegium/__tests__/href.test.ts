@@ -48,7 +48,7 @@ describe("a gathering's address", () => {
 
   it("is the one way every screen opens a gathering", async () => {
     const fs = await import("node:fs");
-    for (const file of ["components/florilegium/FlorilegiaHub.tsx", "components/today/FlorilegiumLineCard.tsx"]) {
+    for (const file of ["components/florilegium/FlorilegiaHub.tsx", "components/florilegium/GatheringTile.tsx", "components/florilegium/StarterPage.tsx", "components/today/FlorilegiumLineCard.tsx"]) {
       const src = fs.readFileSync(file, "utf8");
       expect(src, file).not.toMatch(/\/florilegium\/\$\{/);
       expect(src, file).toContain("gatheringHref(");
@@ -78,14 +78,13 @@ describe("where a gathered line opens", () => {
     expect(lineHref(said)).toBeNull();
   });
 
-  it("is the one place that writes that address: the gathering's page and Today's card both draw from it", async () => {
+  it("is the one place that writes that address: a gathering's cards, a line's sheet and Today's card all draw from it", async () => {
     const fs = await import("node:fs");
-    const page = fs.readFileSync("components/florilegium/FlorilegiumDetail.tsx", "utf8");
-    const card = fs.readFileSync("components/today/FlorilegiumLineCard.tsx", "utf8");
-    expect(page).toContain("const href = lineHref(item);");
-    expect(card).toContain("href: lineHref(item),");
-    // Neither writes a Bible address of its own any more.
-    for (const src of [page, card]) expect(src).not.toMatch(/`\/bible\/\$\{item\.book\}/);
+    for (const file of ["components/florilegium/LineCard.tsx", "components/florilegium/LineSheet.tsx", "components/today/FlorilegiumLineCard.tsx"]) {
+      const src = fs.readFileSync(file, "utf8");
+      expect(src, file).toContain("lineHref(");
+      expect(src, file).not.toMatch(/`\/bible\/\$\{/);
+    }
   });
 });
 

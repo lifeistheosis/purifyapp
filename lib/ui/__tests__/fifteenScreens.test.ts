@@ -226,8 +226,8 @@ describe("Found by checkMock on the round 1 export (Updates 29)", () => {
 });
 
 describe("A row: a name, one line, the chevron; no icon tile", () => {
-  /** The house's row in a list: the tray's row, and the Florilegium's. */
-  const ROW = /className=\{?[^>]*?(theology-row|FLOR_ROW)/;
+  /** The house's row in a list: the tray's row. */
+  const ROW = /className=\{?[^>]*?theology-row/;
 
   it("has no icon tile in any list row", () => {
     const found: string[] = [];
@@ -239,7 +239,7 @@ describe("A row: a name, one line, the chevron; no icon tile", () => {
         if (!ROW.test(open)) continue;
         const end = src.indexOf(`</${m[1]}>`, at);
         const body = src.slice(at, end < 0 ? undefined : end);
-        if (/theology-plate|FLOR_PLATE/.test(body)) found.push(`${file}:${src.slice(0, at).split("\n").length}`);
+        if (/theology-plate/.test(body)) found.push(`${file}:${src.slice(0, at).split("\n").length}`);
       }
     }
     expect(found).toEqual([]);

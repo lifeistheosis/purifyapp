@@ -1,59 +1,42 @@
 "use client";
 
+// The pages of the journal written in a gathering (2.1: a gathering is a notebook too), at the foot of it. Only when there
+// are some: "Write a page" stands at the head, and an empty list with one button in it said it twice (update notes, N12).
+// Opened from here, a page comes back here.
+
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { useVerseCardLabel } from "@/components/journal/PageBlocks";
-import { cn } from "@/lib/cn";
+import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { dateLocale } from "@/lib/i18n/deviceDates";
 import { useJournalRecords } from "@/lib/journal/entries";
-import { askJournalPage, writeInGathering } from "@/lib/journal/gatheringActions";
+import { askJournalPage } from "@/lib/journal/gatheringActions";
 import { pagesIn } from "@/lib/journal/gatherings";
 
-import { FLOR_FACT, FLOR_H2, FLOR_ROW, FLOR_TRAY } from "./florStyle";
-
-/**
- * A gathering's journal pages, under its lines (1.9, build 93 note 19, the
- * owner on 2026-11-11: "I want the Florigelium and the notebook system like
- * intertwined").
- *
- * A gathering's notebook is the journal's notebook that bears its name
- * (lib/journal/gatherings.ts): the pages a reader has written there are
- * listed here, newest first, each a row that opens it in the journal, and the
- * last row begins a new one in this gathering. Drawn as the Florilegium's
- * first page draws the reader's gatherings: a part's name in Lora, one raised
- * tray, a row for each and the thing to do as its last row
- * (FlorilegiaHub.tsx).
- *
- * `readOnly`, a reader whose Plus has lapsed: the pages they wrote are theirs
- * to open, and nothing new is begun here; with no pages there is nothing to
- * show. Not in the booklet, which is the gathering's lines.
- */
-export function GatheringPages({ title, readOnly = false }: { title: string; readOnly?: boolean }) {
+export function GatheringPages({ title }: { title: string }) {
   const { t, locale } = useTranslate();
   const router = useRouter();
   const records = useJournalRecords();
   const verseLabel = useVerseCardLabel();
   const pages = useMemo(() => pagesIn(title, records, verseLabel), [title, records, verseLabel]);
-  if (readOnly && pages.length === 0) return null;
-
+  if (pages.length === 0) return null;
   const day = (iso: string) => {
     try {
-      return new Intl.DateTimeFormat(dateLocale(locale), { month: "short", day: "numeric" }).format(new Date(iso));
+      return new Intl.DateTimeFormat(dateLocale(locale), { month: "long", day: "numeric" }).format(new Date(iso));
     } catch {
       return "";
     }
   };
-  /** A page's words on one line, as its row shows them. */
+  /** One line of the page's words: its own breaks would end the row early. */
   const line = (words: string) => words.replace(/\s+/g, " ").trim();
-
   return (
-    <section aria-labelledby="gathering-pages" data-gathering-pages="" data-print-hide="" className="mt-9">
-      <h2 id="gathering-pages" className={FLOR_H2}>
+    <section aria-labelledby="gathering-pages" data-gathering-pages="" data-print-hide="" className="mt-8">
+      <h2 id="gathering-pages" className="ui-heading">
         {t("study.florilegium.pages")}
       </h2>
-      <ul className={cn(FLOR_TRAY, "mt-2.5")}>
+      <ul className="ui-group mt-3">
         {pages.map((p) => (
           <li key={p.id}>
             <button
@@ -63,42 +46,18 @@ export function GatheringPages({ title, readOnly = false }: { title: string; rea
                 askJournalPage(p.id);
                 router.push("/journal/");
               }}
-              className={FLOR_ROW}
+              className="ui-row"
             >
-              <span className="min-w-0 flex-1">
-                {/* The writer's own words, read their own way and rightly cut to one line in a list. */}
-                <span
-                  dir="auto"
-                  data-mock-allow="cut"
-                  data-mock-why="a reader's own title or words, cut to one line in a list of their pages"
-                  className="block truncate font-heading text-body font-semibold leading-[1.3] text-paper"
-                >
+              <span className="ui-words">
+                <span dir="auto" data-mock-allow="cut" data-mock-why="a reader's own title or words, cut after two lines in a list of their pages" className="line-clamp-2">
                   {p.title || line(p.words)}
                 </span>
-                {p.title && p.words ? (
-                  <span dir="auto" className="mt-0.5 block truncate font-sans text-detail text-paper/65">
-                    {line(p.words)}
-                  </span>
-                ) : null}
+                <small>{day(p.at)}</small>
               </span>
-              <span className={FLOR_FACT}>{day(p.at)}</span>
+              <ChevronRight size={16} className="rtl:-scale-x-100" />
             </button>
           </li>
         ))}
-        {readOnly ? null : (
-          <li>
-            <button
-              type="button"
-              data-gathering-write=""
-              onClick={() => {
-                if (writeInGathering(title, null)) router.push("/journal/");
-              }}
-              className={FLOR_ROW}
-            >
-              <span className="min-w-0 flex-1 font-heading text-body font-semibold leading-[1.3] text-paper">{t("study.florilegium.writeHere")}</span>
-            </button>
-          </li>
-        )}
       </ul>
     </section>
   );

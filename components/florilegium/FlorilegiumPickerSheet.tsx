@@ -1,84 +1,71 @@
 "use client";
 
+// "Gather into" (1.7), the one way a line is gathered, from a verse and from a Father's passage alike
+// (./AddToFlorilegium.tsx). Redrawn with the page (update notes, N12): what is being gathered stands over the list with the
+// face of him who said it; a new gathering is the first row, where a reader looks for it; each gathering wears its cover. A
+// reader with no gathering yet is asked for a name and nothing else.
+//
+// One tap keeps the line (his word, build 89). Until then the sheet closed in the same instant, so the reader never saw where
+// the line went: now the row takes a check and its count goes up by one, for `SHOWN_MS`, and then the sheet goes.
+//
+// Words the phone keeps (useFlorilegia), so this works signed out and with no connection. The Plus gate is upstream, where
+// the action is offered.
+
 import { useEffect, useRef, useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { Check } from "@/components/ui/icons/Check";
+import { Plus } from "@/components/ui/icons/Plus";
 import { Sheet } from "@/components/ui/Sheet";
-import { Book } from "@/components/ui/icons/Book";
-import { Quill } from "@/components/ui/icons/Quill";
 import { cn } from "@/lib/cn";
 import { itemSource } from "@/lib/florilegium/asText";
-import {
-  useFlorilegia,
-  type FlorilegiumItemInput,
-} from "@/lib/florilegium/florilegium";
+import { useFlorilegia, type FlorilegiumItemInput } from "@/lib/florilegium/florilegium";
+import { gatheringPictures, linePicture } from "@/lib/florilegium/pictures";
+import { useIsNative } from "@/lib/platform/native";
+import { useCoversVersion } from "@/lib/readAloud/useCovers";
 
-import { FLOR_FIELD, FLOR_QUIET, FLOR_ROW, FLOR_TRAY } from "./florStyle";
-import { GatheringRowBody } from "./GatheringRow";
+import { GatheringCover, SourceMark } from "./Cover";
+import { wordsSaid } from "./LineBand";
 
-/** How long the sheet stays to show where the line went, before it closes itself. */
+/** How long the sheet shows where the line went before it closes. */
 const SHOWN_MS = 750;
 
-/**
- * The sheet that picks the gathering a line goes into (1.9, drawn with the
- * Florilegium's redesign, build 89 notes 6 and 12, so the whole of it reads
- * as one). The one way to gather, wherever a line is gathered from: a verse's
- * tools in the Bible (components/bible/VerseRow.tsx), and the Gather button
- * under a Father's passage (AddToFlorilegium.tsx), which opened a small menu
- * of its own until now, one that ran off the edge of a phone's screen.
- *
- * It is the shared Sheet (components/ui/Sheet.tsx), so it follows the finger
- * and its backdrop dims in step, like every pop-up card; above md it floats
- * as a capped card. It has a field, so it stands on the keyboard while one
- * is up (`keyboard`).
- *
- *   the line      what is being gathered, as it will stand in its
- *                 gathering: the words on their own type, and where they are
- *                 from under them.
- *   the choice    the reader's gatherings, the rows the Florilegium's first
- *                 page lists them in (GatheringRow.tsx). A tap gathers the
- *                 line into that one.
- *   a new one     the tray's last row, which opens the naming field in
- *                 place, as it does on the first page.
- *
- * Once a line is gathered the sheet stays a moment to show it: the row it
- * went into wears the check, and counts one more line. Then it closes
- * itself. Nothing else told a reader in the Bible that anything had
- * happened.
- */
-export function FlorilegiumPickerSheet({
-  open,
-  item,
-  onClose,
-  onGathered,
-}: {
+type Props = {
   open: boolean;
-  /** The line to gather. Null is allowed so callers can keep the sheet
-   * mounted and set the item at open time. */
+  /** What is being gathered; the caller's source line, unchanged. */
   item: FlorilegiumItemInput | null;
   onClose: () => void;
-  /** The line has gone into the gathering of this name. */
+  /** A gathering took it: its name, for the button that opened the sheet (./AddToFlorilegium.tsx). */
   onGathered?: (name: string) => void;
-}) {
-  const { t } = useTranslate();
+};
+
+export function FlorilegiumPickerSheet(props: Props) {
+  // A chapter of the Bible holds one of these under every verse: until it is opened it is nothing at all.
+  const [opened, setOpened] = useState(props.open);
+  if (props.open && !opened) setOpened(true);
+  return opened ? <Picker {...props} /> : null;
+}
+
+function Picker({ open, item, onClose, onGathered }: Props) {
+  const { t, tn } = useTranslate();
+  const native = useIsNative();
+  useCoversVersion();
   const { florilegia, create, addItem } = useFlorilegia();
-  const [naming, setNaming] = useState(false);
+  // With no gathering yet there is nothing to choose from: only a name to give.
+  const [naming, setNaming] = useState(open && florilegia.length === 0);
   const [title, setTitle] = useState("");
-  // The gathering the line has just gone into, while the sheet shows it.
   const [into, setInto] = useState<string | null>(null);
   const closing = useRef<number | null>(null);
-
-  // Every opening starts at the list, not at a name left half typed.
+  // Open a second time it starts clean: no check left standing on the gathering the last line went to.
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
     if (open) {
-      setNaming(false);
+      setNaming(florilegia.length === 0);
       setTitle("");
       setInto(null);
     }
   }
-
   useEffect(
     () => () => {
       if (closing.current !== null) window.clearTimeout(closing.current);
@@ -86,7 +73,7 @@ export function FlorilegiumPickerSheet({
     [],
   );
 
-  /** Gathered: say so to the caller, show it, and close after a moment. */
+  /** The line is in. The reader is shown where, then the sheet goes. */
   function gathered(id: string, name: string) {
     onGathered?.(name);
     setNaming(false);
@@ -99,7 +86,7 @@ export function FlorilegiumPickerSheet({
   }
 
   function gatherInto(florilegiumId: string, name: string) {
-    // One line goes into one gathering: a second tap while the sheet shows the first does nothing.
+    // A second tap while the first is being shown would gather it twice.
     if (into !== null) return;
     if (item) addItem(florilegiumId, item);
     gathered(florilegiumId, name);
@@ -108,9 +95,6 @@ export function FlorilegiumPickerSheet({
   function createAndGather(e: React.FormEvent) {
     e.preventDefault();
     if (into !== null) return;
-    // An unnamed gathering is named in the reader's language, as the first
-    // page names one: the store keeps the title it is given, and its own
-    // fallback is English.
     const name = title.trim() || t("study.florilegium.untitled");
     const id = create(name);
     if (item) addItem(id, item);
@@ -118,74 +102,79 @@ export function FlorilegiumPickerSheet({
     gathered(id, name);
   }
 
-  const Mark = item?.kind === "scripture" ? Book : Quill;
-
   return (
-    <Sheet open={open} onClose={onClose} title={t("study.florilegium.gatherInto")} desktop keyboard bodyClassName="px-5 pb-6 pt-1">
+    <Sheet open={open} onClose={onClose} title={t(naming ? "study.florilegium.nameNewGathering" : "study.florilegium.gatherInto")} desktop keyboard bodyClassName="pt-1">
       {item ? (
-        <figure className="mb-4" data-gather-line="">
-          <blockquote dir="auto" className="line-clamp-3 font-serif text-ui leading-[1.6] text-paper/90">
-            {item.text}
-          </blockquote>
-          <figcaption className="mt-1.5 flex items-center gap-2 font-sans text-caption font-semibold text-paper/65">
-            <Mark size={15} aria-hidden className="shrink-0 text-paper/55" />
-            <span dir="auto" className="min-w-0 truncate">
+        <figure className="ui-card flex items-start gap-3 p-3.5" data-gather-line="">
+          <SourceMark picture={linePicture(item, native)} book={item.kind === "scripture"} />
+          <div className="min-w-0 flex-1">
+            <blockquote {...wordsSaid(item)} className="line-clamp-2 font-serif text-ui leading-[1.5] text-ink" data-mock-allow="cut" data-mock-why="the words being gathered, named and not read: two lines tell which they are">
+              {item.text}
+            </blockquote>
+            <figcaption {...(item.kind === "father" ? wordsSaid(item) : { dir: "auto" as const })} className="ui-caption mt-1">
               {itemSource(item)}
-            </span>
-          </figcaption>
+            </figcaption>
+          </div>
         </figure>
       ) : null}
-
-      {/* Said aloud when the line has gone in: the row's count is the only other sign. */}
       <p className="sr-only" aria-live="polite">
         {into !== null ? t("study.florilegium.gatheredInto", { name: florilegia.find((f) => f.id === into)?.title ?? "" }) : ""}
       </p>
-
-      <ul className={FLOR_TRAY} data-gather-into="">
-        {florilegia.length === 0 ? <li className="px-4 py-3 font-sans text-ui leading-[1.35] text-quiet">{t("study.florilegium.youHaveNone")}</li> : null}
-        {florilegia.map((f) => (
-          <li key={f.id}>
-            <button type="button" onClick={() => gatherInto(f.id, f.title)} data-gather-row={f.id} data-gathered={into === f.id ? "" : undefined} className={FLOR_ROW}>
-              <GatheringRowBody f={f} gathered={into === f.id} />
+      {naming ? (
+        <form onSubmit={createAndGather} className="mt-4" data-florilegium-naming="">
+          <input
+            dir="auto"
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            aria-label={t("study.florilegium.nameNewGathering")}
+            placeholder={t("study.florilegium.namePlaceholder")}
+            maxLength={80}
+            // eslint-disable-next-line jsx-a11y/no-autofocus -- the sheet, or the reader's own tap, asked for a name and nothing else
+            autoFocus
+            enterKeyHint="done"
+            className="ui-field w-full"
+          />
+          <button type="submit" className="ui-full tap-press mt-3 w-full">
+            {t("study.gather")}
+          </button>
+          {florilegia.length > 0 ? (
+            <button type="button" onClick={() => setNaming(false)} className="ui-quiet tap-press mt-3 w-full">
+              {t("nav.back")}
+            </button>
+          ) : null}
+        </form>
+      ) : (
+        <ul className="ui-group mt-3" data-gather-into="">
+          <li>
+            <button type="button" onClick={() => setNaming(true)} data-florilegium-begin="" className="ui-row">
+              <span aria-hidden className="ui-plate grid place-items-center bg-fill text-ink">
+                <Plus size={20} />
+              </span>
+              <span className="flex-1">{t("study.florilegium.beginNew")}</span>
             </button>
           </li>
-        ))}
-        <li>
-          {naming ? (
-            <form onSubmit={createAndGather} className="px-2 pb-2.5 pt-3.5" data-florilegium-naming="">
-              <label htmlFor="picker-new-name" className="block font-sans text-caption font-semibold text-paper/60">
-                {t("study.florilegium.nameNewGathering")}
-              </label>
-              <input dir="auto"
-                id="picker-new-name"
-                type="text"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder={t("study.florilegium.namePlaceholder")}
-                maxLength={80}
-                // eslint-disable-next-line jsx-a11y/no-autofocus
-                autoFocus
-                className={cn(FLOR_FIELD, "mt-2 min-h-12 py-2.5 font-sans text-ui")}
-              />
-              <div className="mt-3 flex flex-wrap gap-2">
-                <button
-                  type="submit"
-                  className="ui-quiet ui-on"
-                >
-                  {t("study.gather")}
+          {florilegia.map((f) => {
+            const here = into === f.id;
+            return (
+              <li key={f.id}>
+                <button type="button" onClick={() => gatherInto(f.id, f.title)} data-gather-row={f.id} data-gathered={here ? "" : undefined} className="ui-row">
+                  <GatheringCover pictures={gatheringPictures(f, native, 1)} frame={1} className="ui-plate" mark={20} />
+                  <span className="ui-words">
+                    <span dir="auto" className="line-clamp-2" data-mock-allow="cut" data-mock-why="a reader's own name for a gathering, after two lines">
+                      {f.title}
+                    </span>
+                    <small className="tabular-nums">{f.items.length > 0 ? tn("study.florilegium.lineCount", f.items.length) : t("florNew.noLines")}</small>
+                  </span>
+                  <span aria-hidden data-on="" className={cn("ui-check transition-opacity duration-200", here ? "opacity-100" : "opacity-0")}>
+                    <Check size={14} />
+                  </span>
                 </button>
-                <button type="button" onClick={() => setNaming(false)} className={cn(FLOR_QUIET, "px-3.5 text-ui font-medium text-paper/70")}>
-                  {t("nav.back")}
-                </button>
-              </div>
-            </form>
-          ) : (
-            <button type="button" onClick={() => setNaming(true)} data-florilegium-begin="" className={FLOR_ROW}>
-              <span className="min-w-0 flex-1 font-heading text-body font-semibold leading-[1.3] text-paper">{t("study.florilegium.beginNew")}</span>
-            </button>
-          )}
-        </li>
-      </ul>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </Sheet>
   );
 }

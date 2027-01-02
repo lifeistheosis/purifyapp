@@ -83,12 +83,12 @@ function KeptReadOnly({ gate, detailId }: { gate: ReactNode; detailId?: string }
     return (
       <div data-florilegium-read-only="">
         <FlorilegiumDetail id={detailId} readOnly />
-        {gate}
+        <div className="mt-8">{gate}</div>
       </div>
     );
   }
   return (
-    <div data-florilegium-read-only="">
+    <div data-florilegium-read-only="" className="grid gap-8 [&>*]:min-w-0">
       {gate}
       <FlorilegiaHub readOnly />
     </div>

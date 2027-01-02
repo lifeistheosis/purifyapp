@@ -874,10 +874,8 @@ describe("a picture that leads to its own page", () => {
     expect(pictureTile).toMatch(/<p data-carry-over="" className=\{cn\("tile-line /);
     // Beside the picture, in the same card: that is where the helper looks.
     expect(pictureTile.indexOf("data-carry={picture}")).toBeLessThan(pictureTile.indexOf('data-carry-over=""'));
-    // A starter's tile on the Florilegium: its name, and whichever line stands under it.
-    const hub = read("components/florilegium/FlorilegiaHub.tsx");
-    expect(hub).toMatch(/<h3 data-carry-over="" className="relative text-body/);
-    expect(hub.match(/<p data-carry-over="" className="relative mt-1/g) ?? []).toHaveLength(2);
+    // The Florilegium's tiles have nothing on their pictures to bring in: their words stand under them.
+    for (const file of ["components/florilegium/GatheringTile.tsx", "components/florilegium/WholePassages.tsx"]) expect(read(file), file).not.toContain(OVER_ATTR);
 
     const css = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
     const each = (side: string) => OVER.map((name) => `::view-transition-${side}(${name}):only-child`).join(",\n");
@@ -985,9 +983,12 @@ describe("a picture that leads to its own page", () => {
     // Out of a card.
     // Under the picture's own address, or a name the tile is given (Your rule's, below).
     has("components/mobile/SoftTiles.tsx", "data-carry={carry ?? picture}");
-    // A starter's tile on the Florilegium, into the head of its own page (notes 6 and 12).
-    has("components/florilegium/FlorilegiaHub.tsx", "<span data-carry={picture.src}");
-    has("components/florilegium/StarterPage.tsx", "data-carry-into={picture.src}");
+    // A gathering's tile, and a whole passage's, into the head of its own page, each under a name of its own: two gatherings
+    // of one saint have one picture between them.
+    has("components/florilegium/GatheringTile.tsx", "<span data-carry={gatheringCarry(f.id)}");
+    has("components/florilegium/FlorilegiumDetail.tsx", "data-carry-into={gatheringCarry(f.id)}");
+    has("components/florilegium/WholePassages.tsx", "<span data-carry={passageCarry(s.id)}");
+    has("components/florilegium/StarterPage.tsx", "data-carry-into={passageCarry(starter.id)}");
     has("components/saints/SaintIcon.tsx", "data-carry={saint.iconUrl || undefined}");
     has("components/theology/TheologyLibrary.tsx", "data-carry={`way:${w.key}`}");
     // Into a page.
