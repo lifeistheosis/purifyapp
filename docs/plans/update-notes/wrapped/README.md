@@ -40,7 +40,7 @@ A tap goes on, a tap at the start side goes back, a finger held stops it. What a
 | 15 | **What is in the app today,** counted from its files | The number of its saints |
 | 16 | **Where it goes** | A ship on the water |
 | 17 | **The last picture,** their own | A church, loaves, an open book, a fish or a lamp |
-| 18 | **Keep it:** the video of their year, with Share and Save | It plays in a window in the wall |
+| 18 | **Keep it:** the video of their year, with Share and Save | A wall is laid round a window, and in it they watch their film being made. Then it plays there, as often as they like; a tap opens it over the whole screen |
 | 19 | **The look of 2026 is theirs** | The white stones pave the whole wall, course upon course. A light goes up over it, the joints close, and it is a white page. On it lies their year in black, and its last days are still in the air. One tap wears it |
 
 What is an icon, a cross, a badge or a verse is never built of our stones: it stands over them, whole, and the wall is laid round it. A finger that rests on the wall lifts the stones under it, and turns the wall a little.
@@ -70,7 +70,34 @@ His words: "some type of incentive ... a unique theme to unlock", "no free premi
 | It is kept for good, on the phone and with the account, in a shelf of its own in Settings ("Kept"), as 2026 Christmas is | The same way, so nothing new has to be learned |
 | No Plus, no price, no date at which it ends | His word |
 
-It is given at the end of the story. Once the video is there, Save or Share, either one, gives it.
+It is given at the end of the story: Save or Share, either one, gives it, and the story goes on to it by itself. Who has it already sees it there without doing anything.
+
+## The film
+
+Their year again, for others to see: 1080 by 1920, thirty pictures a second, under 52 seconds, silent. **It is made on the phone, while they look on, and nothing of it is sent anywhere.**
+
+| Choice | Why |
+|---|---|
+| The same stones, drawn by the same hand, twice as fast | It stands between other things on somebody's phone |
+| It says "I": "My longest run of days", "I came on June 9." | The reader is the one who shares it |
+| Its first picture is laid when it begins: 2026, in full | That is what a chat shows of a video before anybody plays it |
+| Its last words are purifyapp.net, and its foot says Purify 2026 Wrapped | Who sees it can find the way |
+| How many times they prayed is left out, and one switch puts it in | "Take heed that ye do not your alms before men" (Matthew 6:1, 5-6). It is theirs to decide. Which prayer it was is in no film |
+| No sound | A chant in it would need its singers' yes for every place it may be sent to |
+
+**What may leave the phone in it.** The saint's icon stands in the film only where its source and its licence are on record as free (`data` of `lib/saints/iconRights.ts`, 200 and more of them) and where it is not on the list of pictures held in Greece or Italy (`lib/marketing/heritagePictures.ts`). Otherwise the film shows the leaf of the saint's day, with the name. The Nativity is the Royal Collection's, free and on record.
+
+| Which phone | How it is made |
+|---|---|
+| Android with a web view from 2021 on, iPhone from iOS 17 on | By the phone's own encoder, in a worker beside the page: the screen stays smooth |
+| An iPhone with iOS 16.4 to 16.7 | The same, on the page |
+| Older | Recorded as it plays, which takes as long as the film does |
+| One that can do none of these | A picture of 2026 in their name instead, with the same Share and Save, and the look as well |
+| A slow phone | 720 by 1280, so that it is not waited for |
+
+**Save** puts it into the phone's gallery at once, in an album called Purify (Android 11 and later). On an iPhone, and on an older Android, Save opens the phone's own sheet, which has "Save Video". **Share** opens that sheet with the file in it, and no words beside it: some apps would take the words and leave the video.
+
+**Proved in the app's own build:** the film is made in the worker, plays, opens large, and comes out as a file (H.264 High, 30 pictures a second). Each way in the table was walked with the one before it taken away. **Only a phone in the hand can show** that the gallery has it and that the sheet opens with it: here both were answered by a stand-in.
 
 ### What the two stores say about a reward (read January 2, 2027)
 
@@ -101,7 +128,7 @@ So four things hold: **Save alone is enough**, so nobody has to post anything. T
 3. The reader's year, read from their rows and the phone. **Done.**
 4. All the scenes, for every kind of reader. **Done.**
 5. The look of 2026, and how it is given. **Done.**
-6. The video, Save and Share.
+6. The video, Save and Share. **Done.**
 7. Once by itself, and again from Settings.
 8. The checks: all the looks, the largest letters, Arabic, a narrow phone, a phone on its side, an old phone, motion off, a screen reader.
 

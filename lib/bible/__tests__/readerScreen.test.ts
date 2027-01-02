@@ -683,7 +683,7 @@ describe("focus mode", () => {
     expect(exit).toMatch(/motion-safe:transition-opacity/);
     expect(exit).toMatch(/pointercancel/);
     // Escape still leaves focus, from the controller, unless a sheet stands over the text: that press closes the sheet
-    // (lib/reader/__tests__/focusText.test.ts).
+    // (lib/bible/__tests__/focusText.test.ts).
     expect(prefs).toMatch(/if \(e\.key === "Escape" && !isPageCovered\(\)\) setFocus\(false\);/);
   });
 

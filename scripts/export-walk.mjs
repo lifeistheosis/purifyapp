@@ -963,10 +963,10 @@ await section(13, async () => {
   const has = (text, words) => words.every((w) => text.toLowerCase().includes(w.toLowerCase()));
   const ENGINE = /failed to fetch|load failed|networkerror|net::err/i;
 
-  // 1.7: the readings are rows of the Church today list, each named by its
-  // kind; "Today's Readings" is only said on a day with none.
-  const today = await reads("/", ["Verse of the Day", "The Church today", "Gospel"]);
-  must(has(today, ["Verse of the Day", "The Church today", "Gospel"]), "Today draws its verse and its readings");
+  // Each thing on it is asked for by itself in section 23.
+  const TODAY = ["Begin", "Epistle", "Gospel", "Verse of the Day"];
+  const today = await reads("/", TODAY);
+  must(has(today, TODAY), "Today draws its prayer, its readings and its verse");
   // A prayer's words are read where a reader reads them: in its own screen, at Begin (2.1).
   const rule = await reads("/prayers/morning/", ["In the name of the Father"], () => beginPrayer(page));
   must(has(rule, ["In the name of the Father"]), "the Morning Rule opens with its prayers");
@@ -1823,151 +1823,187 @@ await section(22, async () => {
     await ctx.close();
   }
 });
-// ---- 23. The owner's answers of 2026-10-12 (1.6).
-// A great feast's readings lead and the day's own go under them, labelled
-// (lib/calendar/orthodox.ts, FEAST_LEADS). And the lines whose English he
-// approved that day, Start here and Find a parish, are in the reader's
-// language, where until then they were English in every language on purpose.
+// ---- 23. Today, and what a reader must be able to do there (2.1, his notes 5, 32, 33 and 34: components/today/FirstScreen.tsx
+// and the cards under it). One question for each thing, asked with no network, by the thing itself: a tap, and where it
+// leads. Until January 2, 2027 this section asked for the page before it (three bands under "The Church today"), and the
+// questions that no longer had a page to ask hid what the new one did. Begin itself is asked in sections 39 and 92.
 await section(23, async () => {
-  console.log("\n23. A great feast's readings lead, and the approved lines are in Greek");
+  console.log("\n23. Today: what a reader must be able to do there");
   const words = (code) => JSON.parse(fs.readFileSync(path.resolve(`lib/i18n/messages/${code}.json`), "utf8"));
   const en = words("en");
-  const el = { ...en, ...words("el") };
-  const fold = (s) => String(s).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-
-  // The Entry of the Theotokos, a Saturday in 2026: the calendar lists the
-  // Saturday's pair and the feast's.
-  {
-    const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
-    await page.clock.setFixedTime(new Date("2026-11-21T10:30:00"));
-    await go(page, "/");
-    await page.waitForFunction(() => document.querySelector('a[href*="/bible/"][href*="#v"]'), null, { timeout: 20000 }).catch(() => {});
-    await page.waitForTimeout(900);
-    // 1.8 (the owner's pick B of round 12, "Bands", and round 3 r3-21 A): the
-    // feast's pair leads and the day's own pair follows it under "For the
-    // day": since 2.1 the feast's in the first screen's row, the day's in The
-    // Church today.
-    const card = await page.evaluate(() => ["#today-first", "[data-church-today]"].map((at) => document.querySelector(at)?.innerText ?? "").join(" ").replace(/\s+/g, " "));
-    const order = ["Hebrews 9:1-7", "Luke 10:38-42; 11:27-28", en["bible.readForDay"], "Galatians 1:3-10", "Luke 9:57-62"].map((w) => card.indexOf(w));
-    must(
-      order.every((at) => at >= 0) && order.every((at, i) => i === 0 || at > order[i - 1]),
-      `on the Entry of the Theotokos, Today gives the feast's Epistle and Gospel, then "${en["bible.readForDay"]}" and the Saturday's`,
-    );
-    must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    /** Today on a day, by the clock on the wall, once its day's row stands. */
+  const todayOn = async (at, set = {}) => {
+    const opened = await open({ width: 390, height: 844, phone: true, set });
+    await opened.page.clock.setFixedTime(new Date(at));
+    await go(opened.page, "/");
+    await opened.page.locator("#today-first [data-readings]:visible").first().waitFor({ state: "visible", timeout: 20000 }).catch(() => {});
+    await opened.page.waitForTimeout(900);
+    return opened;
+  };
+  const closed = async ({ ctx, errors }, what) => {
+    must(errors.length === 0, `${what}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
-  }
-
-  // An ordinary day has no such second group.
-  {
-    const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
-    await page.clock.setFixedTime(new Date("2026-11-13T10:30:00"));
-    await go(page, "/");
-    await page.waitForFunction(() => document.querySelector('a[href*="/bible/"][href*="#v"]'), null, { timeout: 20000 }).catch(() => {});
-    await page.waitForTimeout(900);
-    const text = await page.evaluate(() => document.body.textContent ?? "");
-    must(!text.includes(en["bible.readForDay"]), `and on an ordinary day nothing is headed "${en["bible.readForDay"]}"`);
-
-    // The Church today as bands (1.8, the owner's pick B of round 12), on St
-    // John Chrysostom's day, as round 3 r3-21 A has them ("The face beside
-    // the words"): his words whole beside his face, the readings as one card
-    // with his two readings folded into one line and Read all and Listen at
-    // its foot, the Nativity path at the fast's foot in the week before the
-    // fast, the fast in words, and Pascha's count under his name in the day's
-    // lead (1.9's fifteen screens moved it off the date line). His face is his cover
-    // portrait on the website; this walk has no network, so it must be the
-    // picture the app carries for him, the Hosios Loukas mosaic (round 3
-    // sheet r3-23), placed by its face on the side his cover would stand, and
-    // never a broken picture or the cross.
-    await page.waitForFunction(() => { const img = document.querySelector('[data-today-band="saint"] img[data-face-shown]'); return !!img && img.complete && img.naturalWidth > 0 && img.getAttribute("src") === "/saints/icons/john-chrysostom.v2.jpg"; }, null, { timeout: 10000 }).catch(() => {});
-    const bands = await page.evaluate(() => {
-      const rail = document.querySelector("[data-church-today]");
-      const saint = rail?.querySelector('[data-today-band="saint"]');
-      const fold = rail?.querySelector("[data-saints-fold]");
-      const all = rail?.querySelector("[data-read-all]");
+  };
+  const at = (page) => page.evaluate(() => location.pathname.replace(/(.)\/$/, "$1") + location.hash);
+  const arrives = (page, to) => page.waitForFunction((to) => location.pathname.replace(/(.)\/$/, "$1") + location.hash === to, to, { timeout: 15000 }).catch(() => {});
+  /** What the first screen says and where each thing on it leads, as a reader sees it. */
+  const first = (page) =>
+    page.evaluate(() => {
+      const seen = (sel) => [...document.querySelectorAll(`#today-first ${sel}`)].filter((e) => e.getClientRects().length);
+      const text = (e) => (e?.innerText ?? "").replace(/\s+/g, " ").trim();
+      const bare = (a) => (a?.getAttribute("href") ?? "").replace(/(.)\/(?=$|[?#])/, "$1");
+      const saint = seen(".tf-saint")[0];
+      const face = saint?.querySelector(".tf-icon img");
+      const cross = saint?.querySelector(".tf-cross");
+      const over = face && cross ? [face, cross].map((e) => e.getBoundingClientRect()) : null;
       return {
-        order: [...(rail?.querySelectorAll("[data-today-band]") ?? [])].map((b) => b.getAttribute("data-today-band")),
-        saint: (saint?.textContent ?? "").replace(/\s+/g, " "),
-        words: (saint?.querySelector("[data-band-words]")?.textContent ?? "").trim(),
-        face: saint?.getAttribute("data-face") ?? null,
-        shown: (() => { const img = saint?.querySelector("img[data-face-shown]"); return img ? { src: img.getAttribute("src"), ok: img.complete && img.naturalWidth > 0 } : null; })(),
-        cross: !!saint?.querySelector("[data-band-cross]"),
-        tour: saint?.getAttribute("data-tour") ?? "",
-        share: !!saint?.querySelector("[data-saint-share]"),
-        source: saint?.querySelector("[data-cite]")?.getAttribute("href") ?? "",
-        page: saint?.querySelector("a.today-band-link")?.getAttribute("href") ?? "",
-        broken: [...(rail?.querySelectorAll("img") ?? [])].filter((i) => i.complete && i.naturalWidth === 0 && i.getClientRects().length > 0).map((i) => i.getAttribute("src")),
-        // The fast in words, never in pills (1.9, the fifteen screens: ChurchTodayRail's fastBody).
-        pills: rail?.querySelectorAll("[data-fast-mark]").length ?? 0,
-        fastWords: (rail?.querySelector('[data-today-band="fast"]')?.textContent ?? "").replace(/\s+/g, " ").trim(),
-        // Named once, in the first screen's own row (components/today/FirstScreen.tsx).
-        read: ["/bible/1-thessalonians/5", "/bible/luke/13"].every((to) => !!document.querySelector(`#today-first a[href*="${to}"]`) && !rail?.querySelector(`[data-today-band="readings"] a[href*="${to}"]:not([data-read-all])`)),
-        path: rail?.querySelector('[data-today-band="fast"] [data-nativity-path]')?.getAttribute("href") ?? "",
-        fold: fold ? { line: (fold.textContent ?? "").replace(/\s+/g, " ").trim(), open: fold.getAttribute("aria-expanded") } : null,
-        all: all ? { words: (all.textContent ?? "").trim(), href: all.getAttribute("href") ?? "" } : null,
-        listen: !!rail?.querySelector("[data-listen]"),
-        // The count to Pascha stands on the day's line, over the greeting (components/today/FirstScreen.tsx).
-        under: (document.getElementById("today-first-line")?.innerText ?? "").replace(/\s+/g, " ").trim(),
+        line: text(seen("#today-first-line")[0]),
+        doors: seen("#today-first-line a").map(bare),
+        title: text(seen("#today-dateline")[0]),
+        titleDoor: bare(seen('[data-f="feast-door"]')[0]),
+        saint: saint ? { text: text(saint), href: bare(saint), story: saint.getAttribute("data-story") } : null,
+        face: face ? { src: face.getAttribute("src"), ok: face.complete && face.naturalWidth > 0, whole: !!over && over[0].width >= over[1].width && over[0].height >= over[1].height && Number(getComputedStyle(face).opacity) === 1 } : null,
+        readings: seen(".tf-part").map((a) => ({ text: text(a), href: bare(a) })),
+        broken: [...document.querySelectorAll("main img")].filter((i) => i.complete && i.naturalWidth === 0 && i.getAttribute("src") && i.getClientRects().length).map((i) => i.getAttribute("src")),
       };
     });
-    must(bands.order.join(",") === "saint,fast,readings", `The Church today is three bands, the saint, the fast and the readings (${bands.order.join(", ")})`);
-    must(bands.saint.includes("St. John Chrysostom") && bands.words === "“Let no one fear death, for the Saviour's death hath set us free.”", `the saint's band names him and sets his words whole (${bands.words.slice(0, 70) || bands.saint.slice(0, 70)})`);
-    must(
-      bands.face === "right" && bands.shown?.src === "/saints/icons/john-chrysostom.v2.jpg" && bands.shown.ok && !bands.cross && bands.broken.length === 0,
-      `with no signal his face is the mosaic the app carries, on his side of the band, and nothing is broken (${bands.shown?.src ?? "no picture"}, side ${bands.face}${bands.broken.length ? "; broken: " + bands.broken.join(", ") : ""})`,
-    );
-    must(bands.share && /^\/saints\/john-chrysostom\/paschal-homily\/?#p-1-4$/.test(bands.source) && /^\/saints\/john-chrysostom\/?$/.test(bands.page) && bands.tour === "quote-picture", `with Share as a picture, the source line at the homily (${bands.source || "none"}), his page from the band (${bands.page || "none"}), and the tour's mark on it`);
-    must(bands.pills === 0 && bands.fastWords.includes(en["calendar.fast.not.wineOil"]), `the Friday's fast is in words, never pills: wine and oil, and no fish or meat ("${bands.fastWords.slice(0, 120)}", ${bands.pills} pills)`);
-    must(/^\/reading\/paths\/nativity\/?$/.test(bands.path), `the Nativity path stands at the foot of the fast in the week before it (${bands.path || "none"})`);
-    must(bands.read, "the first screen opens 1 Thessalonians 5 and Luke 13, and the readings band does not name them again");
-    must(bands.fold?.line === `${en["bible.readForCommemoration"]} · 2 more` && bands.fold.open === "false", `his two readings are one line, shut ("${bands.fold?.line ?? "none"}")`);
-    must(bands.all?.words === "Read all 4" && bands.all.href.includes("/bible/1-thessalonians/5") && bands.listen, `Read all 4 walks from the day's Epistle, and Listen is beside it (${bands.all?.words ?? "none"}, ${bands.all?.href ?? ""})`);
-    // 170 days out: no count before the Triodion (2.1, the fifty, 12, his yes of 2026-12-14).
-    must(bands.under !== "" && !bands.under.includes("until Pascha"), `no count to Pascha on the day's line 170 days out, before the Triodion ("${bands.under}")`);
-    // The readings band's start corners are as dark as its shade, with no
-    // line of the manuscript round them: the shade lay over the page and was
-    // clipped to the curve on its own (found with the owner's build 80 note
-    // 1). ChurchTodayRail.tsx and .today-readings-picture in globals.css;
-    // lib/ui/__tests__/pictureCorners.test.ts holds the source.
-    try {
-      await page.evaluate(() => document.querySelector('[data-today-band="readings"]')?.scrollIntoView({ block: "center" }));
-      await page.waitForFunction(() => { const img = document.querySelector('[data-today-band="readings"] img'); return !!img && img.complete && img.naturalWidth > 0; }, null, { timeout: 10000 }).catch(() => {});
-      await page.waitForTimeout(300);
-      const lift = await cornerLift(page, '[data-today-band="readings"]', ["top-start", "bottom-start"]);
-      must(lift.lift <= 4, `the readings band's start corners are as dark as its shade, with no line of the page round them (${lift.lift} levels over the band inside along the curve, ${lift.most} at its lightest; 1.8's markup measured 16)`);
-    } catch (e) {
-      must(false, `the readings band's corners could not be measured: ${firstLine(e)}`);
+  /** The day's readings as the bar at a reading's foot walks them: each name in turn, and how the last one ends. */
+  const walkOn = async (page) => {
+    const bar = page.locator('[data-screen-edge="bottom"]').filter({ hasText: /\d+ of \d+/ }).first();
+    const names = [];
+    for (let i = 0; i < 12; i += 1) {
+      await bar.waitFor({ state: "visible", timeout: 15000 }).catch(() => {});
+      const [count = "", name = ""] = await bar.locator("p").allInnerTexts().catch(() => []);
+      if (!names.some((n) => n.count === count && n.name === name)) names.push({ count, name });
+      const next = bar.getByRole("button", { name: /^Next: / });
+      if (!(await next.count())) return { names, done: (await bar.getByRole("button", { name: en["readingsFlow.done"], exact: true }).count()) === 1 };
+      if (!(await tap(next))) break;
+      await page.waitForTimeout(1500);
     }
+    return { names, done: false };
+  };
 
-    // His two readings open in place under the line.
-    await tap(page.locator("[data-saints-fold]"));
-    await page.waitForTimeout(500);
-    const opened = await page.evaluate(() => {
-      const fold = document.querySelector("[data-saints-fold]");
-      const body = fold ? document.getElementById(fold.getAttribute("aria-controls") ?? "") : null;
-      const rows = [...(body?.querySelectorAll("a") ?? [])].map((a) => ({ href: a.getAttribute("href") ?? "", tall: a.getBoundingClientRect().height }));
-      return { open: fold?.getAttribute("aria-expanded"), inert: body?.hasAttribute("inert") ?? true, rows };
-    });
+  // ---- A great feast: the Entry of the Theotokos, a Saturday in 2026.
+  {
+    const day = await todayOn("2026-11-21T10:30:00");
+    const { page } = day;
+    const s = await first(page);
+    must(s.title === "Entrance of the Most Holy Theotokos into the Temple" && s.titleDoor === "/saints/theotokos" && s.saint === null, `on a great feast the feast is the page's title and opens its own page, and no saint stands beside it ("${s.title}", ${s.titleDoor || "no door"})`);
+    must(s.readings.map((r) => r.href).join(" ") === "/bible/hebrews/9#v1 /bible/luke/10#v38", `its Epistle and Gospel stand on the first screen (${s.readings.map((r) => r.text).join(", ") || "none"})`);
+    await tap(page.locator("#today-first .tf-part:visible").first());
+    await arrives(page, "/bible/hebrews/9#v1");
+    const walk = await walkOn(page);
     must(
-      opened.open === "true" && !opened.inert && opened.rows.length === 2 && opened.rows[0].href.includes("/bible/hebrews/7") && opened.rows[1].href.includes("/bible/john/10") && opened.rows.every((r) => r.tall >= 43),
-      `a tap on the line opens Hebrews 7 and John 10 in place, each a 44px row (${opened.rows.map((r) => `${r.href} ${Math.round(r.tall)}px`).join(", ") || "none"})`,
+      walk.names.map((n) => n.name).join(" | ") === "Hebrews 9:1-7 | Luke 10:38-42; 11:27-28 | Galatians 1:3-10 | Luke 9:57-62" && walk.names[0].count.startsWith("1 of 4") && walk.done,
+      `a tap on it begins the day's readings, the feast's pair and then the Saturday's, and the last of them ends in "${en["readingsFlow.done"]}" (${walk.names.map((n) => n.name).join(" | ") || "no bar"})`,
     );
+    await closed(day, "on a great feast");
+  }
 
-    // The share mark makes the picture, from the band itself.
-    await tap(page.locator("[data-saint-share]"));
-    await page.waitForFunction(() => !!document.querySelector('[role="dialog"]'), null, { timeout: 10000 }).catch(() => {});
-    must(await page.evaluate(() => !!document.querySelector('[role="dialog"]')), "the share mark on his band opens the picture sheet");
+  // ---- An ordinary day with a saint: St. John Chrysostom, a Friday, in the week before the Nativity Fast.
+  {
+    const day = await todayOn("2026-11-13T10:30:00");
+    const { page } = day;
+    const s = await first(page);
+    must(s.doors.join(" ") === "/calendar /fasting" && s.line.includes(en["today.fastPlain.label"]), `the day's line opens the calendar and the fast's own page, and says the Friday's fast in words ("${s.line}", ${s.doors.join(", ")})`);
+    must(s.line !== "" && !s.line.includes("until Pascha"), `no count to Pascha 170 days out, before the Triodion ("${s.line}")`);
+    must(s.saint?.text.includes("St. John Chrysostom") && s.saint.text.includes("Golden-Mouth") && s.saint.href === "/saints/john-chrysostom" && s.saint.story === null, `the day's saint stands under Begin with his name and his title, and opens his page ("${s.saint?.text ?? "nobody"}", ${s.saint?.href ?? ""})`);
+    must(s.face?.src === "/saints/icons/john-chrysostom.v2.jpg" && s.face.ok && s.face.whole && s.broken.length === 0, `with no signal his picture is the icon the app carries, whole and over the cross, and no picture on the page is broken (${s.face?.src ?? "no picture"}${s.broken.length ? "; broken: " + s.broken.join(", ") : ""})`);
+    must(s.readings.map((r) => r.href).join(" ") === "/bible/1-thessalonians/5#v9 /bible/luke/13#v31", `the day's Epistle and Gospel open at their verses (${s.readings.map((r) => r.text).join(", ") || "none"})`);
+    must(!(await page.evaluate(() => document.body.textContent ?? "")).includes(en["bible.readForDay"]), `nothing is headed "${en["bible.readForDay"]}"`);
+
+    // Listen, beside them: what is not saved needs a connection, and the page says so where it was asked.
+    await tap(page.getByRole("button", { name: en["readAloud.listen"] }).first());
+    await page.locator(".tf-unheard:visible").first().waitFor({ state: "visible", timeout: 15000 }).catch(() => {});
+    must((await page.locator(".tf-unheard:visible").count()) === 1, `Listen, with no connection, says "${en["chants.needsConnection"]}" under the readings`);
+
+    // One card asks at a time: in the week before the fast, its path.
+    const asks = await page.evaluate(() => [...document.querySelectorAll(".one-ask a, .one-ask button")].filter((e) => e.getClientRects().length).map((e) => (e.getAttribute("href") ?? e.textContent ?? "").replace(/(.)\/$/, "$1")));
+    must(asks.join(" ") === "/reading/paths/nativity", `in the week before the Nativity Fast the one card that asks opens its path (${asks.join(", ") || "no card"})`);
+
+    // The verse of the day: its four buttons.
+    const verse = page.locator(".vod-acts");
+    const learn = page.locator("[data-learn-card]");
+    must((await verse.getByRole("button").count()) >= 3 && (await learn.count()) === 0, `the verse of the day has its buttons under it, and nothing to learn before one is kept (${await verse.getByRole("button").count()} buttons)`);
+    const save = verse.getByRole("button", { name: en["common.save"], exact: true });
+    await tap(save);
+    await learn.first().waitFor({ state: "visible", timeout: 8000 }).catch(() => {});
+    must((await learn.count()) === 1 && (await page.evaluate(() => /bible-verse/.test(localStorage.getItem("purify:bookmarks") ?? ""))), "Save keeps the verse, and the card that asks it from memory comes under it");
+    await tap(verse.getByRole("button", { name: en["common.share"], exact: true }));
+    await page.locator('[role="dialog"]').first().waitFor({ state: "visible", timeout: 10000 }).catch(() => {});
+    must((await page.locator('[role="dialog"]:visible').count()) === 1, "Share makes a picture of it");
     await page.keyboard.press("Escape");
     await page.waitForFunction(() => !document.querySelector('[role="dialog"]'), null, { timeout: 5000 }).catch(() => {});
     await page.waitForTimeout(400);
-    if (inBundle(OUT, "/saints/john-chrysostom/paschal-homily/")) {
-      await tap(page.locator('[data-today-band="saint"] [data-cite]'));
-      await page.waitForFunction(() => location.pathname.startsWith("/saints/john-chrysostom/paschal-homily"), null, { timeout: 15000 }).catch(() => {});
-      must(await page.evaluate(() => location.pathname.startsWith("/saints/john-chrysostom/paschal-homily") && location.hash === "#p-1-4"), "and the source line under his words opens the homily at those words");
-    }
-    must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
-    await ctx.close();
+
+    // The word at the page's foot: its picture, and the book it stands in.
+    const word = page.locator("[data-today-saying]");
+    must((await word.count()) === 1, "one word of the Fathers ends the page");
+    await tap(word.locator("[data-saying-share]"));
+    await page.locator('[role="dialog"]').first().waitFor({ state: "visible", timeout: 10000 }).catch(() => {});
+    must((await page.locator('[role="dialog"]:visible').count()) === 1, "its share mark makes a picture of it");
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.querySelector('[role="dialog"]'), null, { timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(400);
+    const source = bare(await word.locator("[data-cite]").first().getAttribute("href").catch(() => ""));
+    if (source && inBundle(OUT, slashed(source.split("#")[0]))) {
+      await tap(word.locator("[data-cite]").first());
+      await arrives(page, source);
+      must((await at(page)) === source, `the line under it opens the book at those words (${source})`);
+    } else must(false, `the word at the page's foot says where it stands, in a book the app carries (${source || "no line"})`);
+    await closed(day, "on an ordinary day");
   }
 
+  // ---- His readings come after the day's: the walk behind the Epistle has all four.
+  {
+    const day = await todayOn("2026-11-13T10:30:00");
+    const { page } = day;
+    await tap(page.locator("#today-first .tf-part:visible").first());
+    await arrives(page, "/bible/1-thessalonians/5#v9");
+    const walk = await walkOn(page);
+    must(walk.names.length === 4 && walk.names[2].name.startsWith("Hebrews 7") && walk.names[3].name.startsWith("John 10") && walk.done, `the day's readings lead on to the saint's own, Hebrews 7 and John 10 (${walk.names.map((n) => n.name).join(" | ") || "no bar"})`);
+    await closed(day, "through the day's readings");
+  }
+
+  // ---- A saint who tells his story: St. Anthony, on January 17.
+  {
+    const day = await todayOn("2027-01-17T09:20:00");
+    const { page } = day;
+    const s = await first(page);
+    const head = JSON.parse(fs.readFileSync("lib/today/stories/heads.json", "utf8"))["anthony-the-great"];
+    const cards = JSON.parse(fs.readFileSync("lib/today/stories/told/anthony-the-great.json", "utf8")).cards;
+    must(s.saint?.story === "new" && s.saint.text.includes(head.hook), `his story's first line stands under his name ("${s.saint?.text ?? "nobody"}")`);
+    await tap(page.locator("#today-first .tf-saint:visible").first());
+    const story = page.locator('.story[role="dialog"]');
+    await story.waitFor({ state: "visible", timeout: 10000 }).catch(() => {});
+    const count = () => story.locator('.story-top [role="img"]').getAttribute("aria-label", { timeout: 3000 }).catch(() => "");
+    const opened = await count();
+    for (let i = 1; i < cards.length; i += 1) {
+      await page.touchscreen.tap(330, 420);
+      await page.waitForTimeout(450);
+    }
+    const end = await story.evaluate((e) => ({ kind: e.getAttribute("data-card"), doors: [...e.querySelectorAll(".story-foot a")].map((a) => a.textContent.trim()) })).catch(() => null);
+    must(opened === `1 / ${cards.length}` && (await count()) === `${cards.length} / ${cards.length}` && end?.kind === "end", `a tap tells it over Today, and a tap at the side turns each of its ${cards.length} cards (${opened || "no story"}, then ${await count()})`);
+    must(end?.doors.length === 2 && end.doors[1] === en["todayNew.thenGospel"], `its last card opens one book, and the day's Gospel after it (${end?.doors.join(", ") || "no doors"})`);
+    await tap(story.locator(".story-close"));
+    await story.waitFor({ state: "detached", timeout: 5000 }).catch(() => {});
+    const after = await first(page);
+    must((await story.count()) === 0 && after.saint?.story === "read" && after.saint.text.includes(head.kept), `closed, Today keeps what it left with the reader ("${after.saint?.text ?? "nobody"}")`);
+    await closed(day, "through a saint's story");
+  }
+
+  // ---- The same saint on another of his days: the story names the first one, so it is not told here.
+  {
+    const day = await todayOn("2027-07-19T09:20:00");
+    const s = await first(day.page);
+    must(s.saint?.href === "/saints/seraphim-of-sarov" && s.saint.story === null, `on July 19 St. Seraphim's row opens his page, for his story tells of January 2 (${s.saint?.text ?? "nobody"})`);
+    await closed(day, "on a saint's second day");
+  }
+
+  // ---- The lines whose English he approved on 2026-10-12, Start here and Find a parish, are in the reader's language: until
+  // then they were English in every language on purpose.
+  const el = { ...en, ...words("el") };
+  const fold = (s) => String(s).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
   {
     const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true, locale: "el-GR" });
     const told = (keys) => keys.filter((k) => el[k] && el[k] !== en[k]);
@@ -4199,11 +4235,11 @@ await section(34, async () => {
   must(home.covers.length > 0 && home.covers.every(Boolean), `no cover is an empty box: each is an icon or the plate's cross (${home.covers.filter(Boolean).length} of ${home.covers.length})`);
   await page.screenshot({ path: path.join(SHOTS, "chants-home-phone.png"), fullPage: true });
 
-  // A chant's own page (1.8, sheet r3-18, the owner's pick of 2026-10-31: "a
-  // mix of A and B. I want the player to be at the bottom, like how A has
-  // it"): B's page, the icon across the top with the name and who sings it on
-  // it, the doors Words, About and Versions, the words as sung leading; and
-  // A's player docked at the foot, over the tab bar, never under it. Every
+  // A chant's own page (2.2, N49; components/chants/ChantPage.tsx): the icon
+  // whole, its name and who sings it under it, one button at the foot over the
+  // tab bar and never under it, then Words and About, the language it is sung
+  // in, and the words in the page itself. Begun, it folds to the singing
+  // (scripts/gate/chant-follow.mjs walks that, with its recording). Every
   // control keeps its place from the first frame (the owner's note 61): its
   // box is recorded on every frame from the first one the page draws, and
   // once everything has answered it must be where it was. Frames count only
@@ -4226,13 +4262,13 @@ await section(34, async () => {
         return {
           back: box(named(labels.back)),
           share: box(named(labels.share)),
-          icon: box(q("header [data-cover]")),
+          icon: box(q(".chant-picture")),
           name: box(q('[data-chant-control="name"]')),
-          doors: box(q('[data-chant-control="doors"]')),
+          doors: box(q(".chant-row")),
           switch: box(q('[data-chant-control="words-view"]')),
           words: box(q("[data-sung-look=page]")),
           dock: box(q('[data-chant-control="dock"]')),
-          play: box(q(`[data-chant-control="dock"] button[aria-label="${labels.play}"]`)),
+          play: box(q(".chant-begin")),
         };
       };
       window.__chantSeen = seen;
@@ -4242,7 +4278,7 @@ await section(34, async () => {
       const tick = () => {
         if (window.__chantWatch !== watch) return;
         const here = location.pathname.replace(/\/$/, "") === at;
-        if (here && document.querySelectorAll('[data-route-content] [data-chant-control="doors"]').length === 1) frames.push(seen());
+        if (here && document.querySelectorAll("[data-route-content] .chant-row").length === 1) frames.push(seen());
         if (++n < 300) requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
@@ -4279,18 +4315,19 @@ await section(34, async () => {
     Boolean(psalmFoot.dock) && psalmFoot.dock.top >= 0 && (psalmFoot.tabs === null || psalmFoot.dock.bottom <= psalmFoot.tabs),
     `the player is docked over the tab bar, never under it (dock ${psalmFoot.dock ? `${psalmFoot.dock.top} to ${psalmFoot.dock.bottom}` : "none"}, tab bar from ${psalmFoot.tabs ?? "none"})`,
   );
-  must(psalmFoot.scrolls <= 1, `with Words open the page is the screen: only the words scroll (${psalmFoot.scrolls}px past it)`);
-  const psalm = await page.evaluate((play) => ({
+  must(psalmFoot.scrolls > 100, `and the words are the page's own, read on down it (${psalmFoot.scrolls}px past the screen)`);
+  const psalm = await page.evaluate(() => ({
     title: document.querySelector("[data-route-content] h1")?.textContent?.trim() ?? "",
     tabs: [...document.querySelectorAll("[data-route-content] [role=tab]")].map((t) => (t.textContent ?? "").trim()),
-    parts: [...document.querySelectorAll('[data-route-content] [data-chant-control="words-view"] [role=radio]')].map((r) => `${(r.textContent ?? "").trim()}${r.disabled ? " (grey)" : ""}`),
+    parts: document.querySelectorAll('[data-route-content] [data-chant-control="words-view"] [role=radio]').length,
+    language: document.querySelector("[data-route-content] button.chant-language")?.textContent?.trim() ?? "",
     dock: document.querySelector('[data-route-content] [data-chant-control="dock"]')?.innerText ?? "",
-    play: document.querySelector(`[data-route-content] [data-chant-control="dock"] button[aria-label="${play}"]`)?.disabled ?? null,
-  }), en["prayers.play"]);
-  must(psalm.title === en["chants.item.psalm135.title"], `the page is named on the icon (${psalm.title})`);
-  must(psalm.tabs.join("|") === [en["chants.tab.words"], en["chants.tab.about"], en["chants.tab.versions"]].join("|"), `with the doors Words, About and Versions (${psalm.tabs.join(", ")})`);
-  must(psalm.parts.join("|") === `English|${en["chants.words.translit"]} (grey)|${en["chants.words.both"]} (grey)`, `the switch on the English words, its sound and both greyed, never taken away (${psalm.parts.join(", ")})`);
-  must(psalm.play === true && psalm.dock.includes(en["chants.needsConnection"]), `and Play waits in the dock for a connection, saying so (${psalm.dock.replace(/\s+/g, " ").trim()})`);
+    play: document.querySelector("[data-route-content] .chant-begin")?.disabled ?? null,
+  }));
+  must(psalm.title === en["chants.item.psalm135.title"], `the page is named under its icon (${psalm.title})`);
+  must(psalm.tabs.join("|") === [en["chants.tab.words"], en["chants.tab.about"]].join("|") && psalm.language === "English", `with its two parts, Words and About, and the language it is sung in (${psalm.tabs.join(", ")}; ${psalm.language})`);
+  must(psalm.parts === 0, `and no switch over words whose sound is not written out (${psalm.parts} parts)`);
+  must(psalm.play === true && psalm.dock.trim() === en["chants.needsConnection"], `and its one button waits for a connection, saying so (${psalm.dock.replace(/\s+/g, " ").trim()})`);
   // Note 78: the lines drawn are the lines the app's own timing file times,
   // read from the bundle with no signal.
   const drawnLines = await page.evaluate(() => document.querySelectorAll("[data-route-content] [data-sung-look=page] ol > li").length);
@@ -4301,19 +4338,20 @@ await section(34, async () => {
   must(timedLines !== null && drawnLines === timedLines, `its English words drawn are the lines its bundled timing times (${drawnLines} drawn, ${timedLines ?? "no file"} timed)`);
   await page.screenshot({ path: path.join(SHOTS, "chants-psalm-135-phone.png") });
 
-  // Each of its four versions, chosen in Versions: the words take the English's
-  // place, and nothing else moves (note 61: choosing Ελληνικά moved Share 43px).
+  // Each of its four versions, chosen in the list its language opens: the words
+  // take the English's place, and no control moves (note 61: choosing Ελληνικά
+  // moved Share 43px). The switch stands over the words whose sound is written out.
   for (const [label, sound] of [["العربية", true], ["Ελληνικά", true], ["Srpski", false], ["English", false]]) {
-    await page.getByRole("tab", { name: en["chants.tab.versions"] }).tap().catch(() => {});
-    await page.waitForTimeout(400);
-    await tap(page.locator("[data-route-content] #chant-panel-versions li button[aria-pressed]", { hasText: label }).first());
+    await tap(page.locator("[data-route-content] button.chant-language").first());
     await page.waitForTimeout(700);
+    await tap(page.locator("[role=dialog] .ui-row[aria-pressed]", { hasText: label }).first());
+    await page.waitForTimeout(1100);
     const now = await chantNow();
     const parts = await page.evaluate(() => [...document.querySelectorAll('[data-route-content] [data-chant-control="words-view"] [role=radio]')].map((r) => r.disabled));
     const door = await page.evaluate(() => location.hash);
-    const changed = now && firstFrame ? moved(firstFrame, now, ["back", "share", "icon", "doors", "switch", "words", "dock", "play"]) : ["nothing measured"];
+    const changed = now && firstFrame ? moved(firstFrame, now, ["back", "share", "icon", "doors", "dock", "play"]) : ["nothing measured"];
     must(door === "" && changed.length === 0, `${label}: back on Words with every control where it was (${changed.join("; ") || "held"})`);
-    must(parts.length === 3 && parts[1] === !sound && parts[2] === !sound, `${label}: its sound and both ${sound ? "offered" : "greyed"} (${parts.join(", ")})`);
+    must(sound ? parts.length === 3 && !parts.some(Boolean) : parts.length === 0, `${label}: its sound and both ${sound ? "offered" : "not spoken of"} (${parts.length} parts)`);
   }
 
   // About, kept in the address, and the way back out.
@@ -4369,7 +4407,7 @@ await section(34, async () => {
   await page.screenshot({ path: path.join(SHOTS, "chants-canon-phone.png") });
 
   // The Anthem's page: its name, the words on the page with no signal, its
-  // three versions in Versions, each naming who sings it or that nobody is known.
+  // three versions in their list, each naming who sings it or that nobody is known.
   await watchChant("/chants/prayer-rope-anthem");
   await go(page, "/chants/prayer-rope-anthem/");
   await page.waitForTimeout(2000);
@@ -4377,16 +4415,18 @@ await section(34, async () => {
   const anthem = await page.evaluate(() => ({
     title: document.querySelector("[data-route-content] h1")?.textContent?.trim() ?? "",
     lines: document.querySelectorAll("[data-route-content] [data-sung-look=page] ol > li").length,
-    versions: [...document.querySelectorAll("[data-route-content] #chant-panel-versions li")].map((li) => (li.innerText ?? "").replace(/\s+/g, " ").trim()),
   }));
-  must(anthem.title === en["chants.item.prayerRopeAnthem.title"], `the Anthem's page is named (${anthem.title})`);
-  must(anthem.lines === 24, `the English words on the page, all 24 lines, with no signal (${anthem.lines})`);
-  must(anthem.versions.length === 3 && anthem.versions.every((v) => v.includes(en["chants.performerUnknown"])), `three versions, each saying no singer is known, none invented (${anthem.versions.length})`);
   if (anthemFrames[0]) {
     const changed = moved(anthemFrames[0], anthemFrames.at(-1));
     must(changed.length === 0, `and nothing moves after its first frame (${changed.join("; ") || "held"})`);
   }
   await page.screenshot({ path: path.join(SHOTS, "chants-anthem-phone.png") });
+  await tap(page.locator("[data-route-content] button.chant-language").first());
+  await page.waitForTimeout(700);
+  anthem.versions = await page.evaluate(() => [...document.querySelectorAll("[role=dialog] .ui-row[aria-pressed]")].map((row) => (row.innerText ?? "").replace(/\s+/g, " ").trim()));
+  must(anthem.title === en["chants.item.prayerRopeAnthem.title"], `the Anthem's page is named (${anthem.title})`);
+  must(anthem.lines === 24, `the English words on the page, all 24 lines, with no signal (${anthem.lines})`);
+  must(anthem.versions.length === 3 && anthem.versions.every((v) => v.includes(en["chants.performerUnknown"])), `three versions, each saying no singer is known, none invented (${anthem.versions.length})`);
   must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
   await ctx.close();
 });
@@ -11751,7 +11791,7 @@ await section(78, async () => {
         if (r.width < 2 || r.height < 2) continue;
         places.add(el);
       }
-      return [...places].map((el) => (el.closest("[data-today-band]")?.getAttribute("data-today-band") ?? (el.closest("#today-first") ? "lead" : el.tagName.toLowerCase())));
+      return [...places].map((el) => (el.closest("#today-first-line") ? "the day's line" : el.closest(".one-ask") ? "the card that asks" : el.tagName.toLowerCase()));
     }, phrase);
 
   // Today on a day of the Nativity Fast: 14 December 2026, its thirtieth day.
@@ -11759,19 +11799,18 @@ await section(78, async () => {
     const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
     await page.clock.setFixedTime(new Date("2026-12-14T10:30:00"));
     await go(page, "/");
-    await page.waitForFunction(() => !!document.querySelector('#today-first [data-f="fast-is"]:not([hidden])') && !!document.querySelector('[data-church-today] [data-today-band="fast"]'), null, { timeout: 20000 }).catch(() => {});
+    await page.waitForFunction(() => !!document.querySelector('#today-first [data-f="fast-is"]:not([hidden])') && !!document.querySelector(".one-ask a"), null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(900);
     const content = page.locator("[data-route-content]").first();
-    // Once, and in one place: the day's line, over the greeting. The Fast's band says only what the line does not
-    // ("On weekdays, except Wednesday and Friday."), his word "do recommended" on the walk's own finding.
+    // Once, and in one place: the day's line, over the greeting. The card that offers the fast's path does not say it again.
     const fast = await seen(content, "Nativity Fast");
-    must(fast.length === 1 && fast[0] === "lead", `Today names the Nativity Fast once, on the day's line (${fast.join(", ") || "nowhere"})`);
+    must(fast.length === 1 && fast[0] === "the day's line", `Today names the Nativity Fast once, on the day's line (${fast.join(", ") || "nowhere"})`);
     const lead = ((await page.locator("#today-first").first().innerText().catch(() => "")) ?? "").replace(/\s+/g, " ");
     must(!lead.includes("until Pascha"), "no count to Pascha in December, before the Triodion");
-    // The generic check: no line of three words or more stands twice on the screen's lead and its Church today.
-    const lines = await page.evaluate(() =>
-      [...document.querySelectorAll("#today-first, [data-church-today]")]
-        .flatMap((el) => (el instanceof HTMLElement ? el.innerText : "").split("\n"))
+    // The generic check: no line of three words or more stands twice on the page.
+    const lines = await content.evaluate((root) =>
+      root.innerText
+        .split("\n")
         .map((l) => l.replace(/\s+/g, " ").trim())
         .filter((l) => l.split(" ").length >= 3),
     );
@@ -12454,7 +12493,7 @@ await section(86, async () => {
     try {
       const cdp = await ctx.newCDPSession(page);
       const on = (name) => page.locator(`[data-first-steps="${name}"]`);
-      const foot = () => page.locator("[data-first-steps] [data-first-screen] button.bg-paper:not(.ob-pill):visible").last();
+      const foot = () => page.locator("[data-first-steps] [data-first-screen] button.ui-full:visible").last();
       const look = async (name) => {
         step = name;
         await on(name.split(",")[0]).waitFor({ state: "visible", timeout: 25000 });

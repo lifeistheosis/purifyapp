@@ -7,7 +7,7 @@ My record, for the Overseer and the next chat. His notes N60 to N69, N50, N54, N
 | | Note | Where | Stands at |
 |---|---|---|---|
 | 1 | N4, the book and chapter picker | "The pages", below | On the branch, January 2 |
-| 2 | N23 with N67, the reader's settings and focus mode | "The pages" | Next |
+| 2 | N23 with N67, the reader's settings and focus mode | "The pages", below | On the branch, January 2 |
 | 3 | N50, the verse of the day read alone | `verse-alone.md` | Proved for all 113 verses; its small player is to build |
 | 4 | N35, a choice of voice | `voices.md`, not written yet | After N50 |
 | 5 | N61, N62, N64, N65, N66, N68, N69, and the World English Bible level with the King James's | Part 1, below | After N35 |
@@ -109,7 +109,6 @@ In John 1:1 Strong's line ends with "the Divine Expression (i.e. Christ)". Dodso
 
 | What | Whose |
 |---|---|
-| Stray grey bars at the right edge under the reading modes' sixth look (N23) | Mine, with N23 |
 | With Interlinear on, a tapped Greek word lights no English where the King James numbers the form and not the word: ἦν lights no "was" | Mine, small, after patch 1 |
 | 99 chapters of the Old Testament have no Greek beside them (Joshua, the Maccabees, Job, Jeremiah, Daniel and ten other books) | Mine, large |
 | "Every place it appears" lights the Greek word and not the English one | Mine, small |
@@ -154,3 +153,40 @@ His words, December 29: "i want the Bible book & chapter design revamped/remade"
 **Seen on the way:** no sheet of the app holds a keyboard inside it (`components/ui/Sheet.tsx`): Tab walks the page behind. The design's builder has it.
 
 The old sheet, `components/bible/MobileChapterSheet.tsx`, is in git at `5e7cdf35a`.
+
+### N23 with N67. The reader's settings, and Focus
+
+His words, December 29: "better reader settings design and function". The tool he said yes to on December 31: "focus mode, with just the text and nothing else."
+
+![The settings in Android 123 and now, and a look tried on the chapter; then Focus in both, and the largest letters](img/n23-settings.jpg)
+
+| His line | |
+|---|---|
+| Fewer steps | **Done.** The size is two taps away, where it was three. Focus two, where it was four. Any look but the first five is two taps away, where it was six |
+| Changes visible on the chapter right away | **Done.** One low sheet, and nothing darkened over it: about eight lines of the chapter stand in full light, and each change is on them as it is tapped |
+| The same controls as the main Settings page | **Done.** Its slider, its switches, and its small pages of the looks |
+| The text size takes two sheets; the second covers the chapter and blurs it | **Gone.** There is one sheet |
+| On and off are shown as the word "Off" | **Gone.** They are switches |
+| Night reading and Candlelight at night overlap | **Parted.** Night reading stays here. Candlelight at night is a time of the day and not a way to read, so it is chosen in Settings alone |
+| A stray row of small grey bars at the right edge | **Gone,** with the shelf it stood on |
+| N67: just the text and nothing else | **Done.** "Before you read", the line about the red numbers, their red and their dots leave with the bars. A tap on a quiet number still opens the Fathers |
+| N67 goes with N22, the top bar that hides | That bar is the fixes'. Focus takes it away whole |
+
+**What it is, and why.**
+
+- **The chapter is the preview.** The sheet stands as high as what is changed most and no higher. Where the chapter's title would fill what is left, the page goes to the words as the sheet rises, and back as it leaves. When the letters grow, the verse at the top stays at the top.
+- **First, what you do with the chapter: four tiles.** Focus, Search, the version, Bookmark. They were rows of a list under "Reader settings"; now the thing and its one word are seen at once.
+- **The letters are drawn and not named.** A small A and a large one with the slider between them, three faces that each write "Aa", and three spacings drawn as lines. No headings: the chapter over them says what each one does. A screen reader hears every name.
+- **Every look on one shelf,** a small page with its own sign. The one you wear is in sight as the sheet opens. A tap tries it on the whole app, or for a reader without Plus opens what Plus has.
+- **What is seldom changed is under the fold:** pulled up, the sheet has the Greek, Night reading, Paragraphs, Keep scrolling and Settings.
+- **The sounds left the sheet.** Their button is in the bar at the chapter's foot, and now beside the reading voice too. Each thing once.
+- **A book of the Library has the same sheet,** without the tiles. Its chat may take the pieces into its own •••.
+- **What he gives up:** Candlelight at night is one step further, and the three faces have no names on the screen.
+
+**Proved on the app's own export** (`proof/settings.mjs`): used with a finger at his size on Romans 2, John 1, Romans 8, a Father's book and a chapter read aloud, with the phone's Back; all 23 looks by their pixels, with Plus and without, in English and Arabic; letters at 130, 160 and 200%; a phone on its side, and tablets both ways; motion off.
+
+**An older phone.** With the processor six times slower the sheet stands 399 ms after the tap, where Android 123's stood after 241: it holds more. It was 481 until the sheet rose with only the looks it shows; the other fourteen come once it stands, past the shelf's edge, so nothing seen moves (`useRisen.ts`).
+
+**Seen on the way, for the whole app.** A rule that asks the page what it holds (`html:has(…)`) and ends in a bare `button`, `a` or `h1` makes the browser style every button of the page again whenever anything is put in or taken out. A chapter has two for each verse, so each sheet that opened there styled 210 elements too many, about five times over. Four places ask so: `app/globals.css` (the bar over the picture), `components/discover/door-wall.css`, `components/today/first-screen.css` and the bell's rows (`BellPanel.tsx`). The cure is a name on those buttons in place of the tag, in all four at once, for one alone keeps the cost. Tried on the export, the tap styles 260 elements in place of 422. Told to the design's builder, whose files they are.
+
+The two old sheets, `components/bible/ReaderMoreSheet.tsx` and the shelf `components/reader/ReadingModeChips.tsx`, are in git at `f887e4972`.

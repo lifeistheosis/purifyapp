@@ -17,6 +17,10 @@
 //
 // No color is written here or beside it: a page is [data-tile], and the look's
 // own block answers for it (app/looks.css).
+//
+// The sheet rises with the looks it shows, and the rest are drawn once it
+// stands (looksAtFirst): all of them were nearly half of what the tap had to
+// draw, and an older phone held the finger for it.
 
 import { useLayoutEffect, useRef, useState } from "react";
 
@@ -28,13 +32,14 @@ import { useEarnedPalettes } from "@/components/reader/useEarnedPalettes";
 import { usePalettePick } from "@/components/reader/usePalettePick";
 import { cn } from "@/lib/cn";
 import type { EarnedPalettes } from "@/lib/reader/earned";
-import { LOOK_GROUPS, type Look } from "@/lib/reader/lookShelf";
+import { LOOK_GROUPS, looksAtFirst, shelfUpTo, type Look } from "@/lib/reader/lookShelf";
 import { isCollectionTheme } from "@/lib/reader/readingModes";
 import { inSightBy } from "@/lib/settings/modeRow";
 import { scrollBehavior } from "@/lib/ui/motion";
 import { useScrollTicks } from "@/lib/ui/scrollTicks";
 
 import { SPECIMEN } from "./Letters";
+import { useRisen } from "./useRisen";
 
 export function Looks({
   grid = false,
@@ -49,6 +54,7 @@ export function Looks({
   const [goal, setGoal] = useState<keyof EarnedPalettes | null>(null);
   const [pointed, setPointed] = useState<string | null>(null);
   const shelf = useRef<HTMLDivElement>(null);
+  const risen = useRisen();
   useScrollTicks(shelf);
 
   // The look that is worn, whole and in sight, with the one before it beside it: as the sheet opens it is there already,
@@ -143,7 +149,7 @@ export function Looks({
       ) : null}
       {/* Sideways is the shelf's, up and down the sheet's (lib/ui/sheetGesture.ts, sweepTakes). */}
       <div ref={shelf} role="group" aria-label={t("ui.readingMode")} className="rs-shelf" data-grid={grid ? "" : undefined} data-sheet-sweep="">
-        {LOOK_GROUPS.map((group) => (
+        {(grid || risen ? LOOK_GROUPS : shelfUpTo(looksAtFirst(worn))).map((group) => (
           <div key={group.id} role="presentation" className="rs-family" data-season-shelf={group.id === "season" ? "" : undefined}>
             {group.looks.map(page)}
           </div>

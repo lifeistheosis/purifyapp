@@ -6,6 +6,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
+import en from "@/lib/i18n/messages/en.json";
 import { SAINTS } from "@/lib/saints/saints";
 import { sayingWith } from "@/lib/today/saying";
 import { storyOf } from "@/lib/today/stories";
@@ -49,6 +50,16 @@ describe("N34: nothing stands twice on Today", () => {
   it("asks for one thing at a time: of the cards that ask, the first that stands is the only one seen", () => {
     expect(page).toMatch(/<div className="one-ask">\s*<FirstStepsNudge \/>\s*<FastPathCard \/>\s*<KeepCard \/>\s*<SecondChanceCard \/>\s*<PlusIntroCard \/>\s*<\/div>/);
     expect(read("components/today/first-screen.css")).toMatch(/\.one-ask:empty,\s*\.one-ask > :not\(:first-child\):not\(\[role="dialog"\]\) \{\s*display: none;/);
+  });
+
+  it("names the fast once: its card says it only where the day's line has not", () => {
+    const card = code("components/today/FastPathCard.tsx");
+    expect(card).toContain('const named = firstFastKey(day, fasting)?.startsWith("calendar.fast.nativity");');
+    expect(card).toContain('eyebrow={named ? undefined : t("today.nativity.label")}');
+    // So much of a key says it: every line of the fast names it, and no other line does.
+    const lines = Object.entries(en as Record<string, string>).filter(([key]) => /^calendar\.fast\.\w+\.label$/.test(key));
+    expect(lines.length).toBeGreaterThan(8);
+    for (const [key, line] of lines) expect(line.includes("Nativity Fast"), key).toBe(key.startsWith("calendar.fast.nativity"));
   });
 
   it("but never hides what a card opens over the page: in Android 124 the skipped question never came, and the page stayed locked", () => {

@@ -10,6 +10,15 @@ export type Hand = { family: string; pitch: number; most: number };
 /** A picture, laid step by step so that the screen is never held. `key` names it: what was laid once is kept. */
 export type Picture = { key: string; steps: (hand: Hand) => Generator<void, Laid, void> };
 
+const LAID = new Map<string, Map<string, Laid>>();
+/** All that one hand has laid so far, by its key. The screen and the film share it: nothing is laid twice. */
+export function laidBy({ pitch, most }: Hand): Map<string, Laid> {
+  const hand = `${pitch}.${most}`;
+  const all = LAID.get(hand) ?? new Map<string, Laid>();
+  LAID.set(hand, all);
+  return all;
+}
+
 const CX = BOX.w / 2;
 
 const drawn = (key: string, layers: (hand: Hand) => Layer[], grain = 1): Picture => ({
