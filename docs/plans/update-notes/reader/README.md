@@ -2,23 +2,19 @@
 
 My record, for the Overseer and the next chat. His notes N60 to N69, N50, N54, N51, N35 and N87, in his own words: `../notes.md`. Begun January 1, 2027.
 
-| Part | Note | Paper | Stands at |
+**Since January 2 the pages are built straight on the branch** (`../all-in.md`): "The pages" at the foot of this record says of each what he asked, what is done, and why it looks as it does.
+
+| | Note | Where | Stands at |
 |---|---|---|---|
-| 1 | N60 to N69, the ten reader tools | This page | Done, January 1. Both patches are on the branch |
-| 2 | N50, the verse of the day read alone | `verse-alone.md` | Done, January 1. The two cut verses go to his ear |
-| 3 | N60, a plain meaning first | `plain-meaning.md` | His Yes January 1, 16:01 UTC. Built: `patches/plain-meaning.patch`, for the chat of the fixes |
-| 4 | N54 and N51, the Bibles | `bibles.md`: the one table for Ven stands first | Done, January 1. `patches/almeida.patch` goes to the chat of the fixes. `patches/guard-bibles.patch`, the push guard's narrow door for it, waits for Ven's yes. `patches/renew-bible.patch` brings a mended Bible to a phone that holds the old one, and waits for nothing |
-| 5 | N4, N23 and N48: the book and chapter picker, and the reader's settings, drawn on the one design | `../system/` | When the one design is built |
-| 6 | N36, Ambience: the sheet on the one design, six new pictures, and four new sounds he hears first (a fire, a night with crickets, a stream, the wooden board that calls monks to prayer) | To come | His Yes January 1, 16:02 UTC. After part 5 |
-| 7 | February's verses of the day, and Lent's forty lines and questions | `../lent/forty-days.md` | By January 31 |
-| 8 | The 116 titles over the Portuguese Psalms; the Italian Diodati made ready and offered to nobody | `bibles.md` | With part 7 |
-| 9 | The World English Bible's Study, level with the King James's | `patches/` | After part 8 |
-| 10 | N35, a choice of voice | `voices.md`, not written yet | After part 9 |
-| 11 | N87, the Library | `library.md`, not written yet | With the reading room |
+| 1 | N4, the book and chapter picker | "The pages", below | On the branch, January 2 |
+| 2 | N23 with N67, the reader's settings and focus mode | "The pages" | Next |
+| 3 | N50, the verse of the day read alone | `verse-alone.md` | Proved for all 113 verses; its small player is to build |
+| 4 | N35, a choice of voice | `voices.md`, not written yet | After N50 |
+| 5 | N61, N62, N64, N65, N66, N68, N69, and the World English Bible level with the King James's | Part 1, below | After N35 |
+| 6 | February's verses of the day, and Lent's forty lines and questions | `../lent/forty-days.md` | By January 31 |
+| 7 | The 116 titles over the Portuguese Psalms; the Italian Diodati made ready and offered to nobody | `bibles.md` | With part 6 |
 
-**Parts 1 to 4 are done. The rest rests** since January 1, by the Overseer's order of 16:31 UTC on the week's pace: the one design comes first.
-
-No page is drawn. What was broken is mended in `patches/`, and the chat of the fixes lays them: app code goes on the branch by that chat alone.
+**Done before:** the ten tools walked (part 1), N60 with its plain meaning (`plain-meaning.md`), N54 and N51, the Bibles (`bibles.md`), all on the branch. The Library (N24, N87) and Ambience (N36, N37) went to a chat of their own on January 2.
 
 ## 1. The ten tools
 
@@ -126,3 +122,35 @@ In John 1:1 Strong's line ends with "the Divine Expression (i.e. Christ)". Dodso
 | `pictures.mjs` | Takes the pictures of `img/`. A white ring is the finger |
 | `proof/` | The checks behind each claim |
 | `sound/` | Two verses of the day, cut to be heard alone |
+
+## The pages
+
+### N4. The book and chapter picker
+
+His words, December 29: "i want the Bible book & chapter design revamped/remade". On January 2, with Android 123: "I do remember putting certain things to be changed, as in fully revamped, and on this build I unfortunately still see it the same."
+
+![On Hebrews 11, Android 123 and the new one; then Ephesians, in both; then the field, before a word is typed](img/n4-picker.jpg)
+
+| His line | |
+|---|---|
+| The picker that slides up: a search bar on top, a long list of books, chapters as boxes, a row of three at the foot | **Remade whole.** `components/bible/picker/` |
+| "Open: what he wants it to feel like or change first" | He has not said. One way was chosen, and he sees it in the build |
+
+**What it is, and why.**
+
+- **The book is on top with its icon, its name and who wrote it.** One look says where you are. The icon is the one Listen shows for that book, so a book has one face in the whole app; where it has none, our drawing of the open Bible stands.
+- **Every book on one side, its chapters on the other.** Before, a book opened in the middle of the list and pushed the rest down. Now nothing opens, closes or jumps: two taps reach any chapter of the Bible, and the eye never looks for where the list went.
+- **The picked book lies on a tab of the chapters' own ground,** and the tab glides to the next book. The two sides read as one thing without a word.
+- **The chapters are plain numbers, a finger wide.** Boxes round 150 psalms are 150 boxes. The one you are in is filled.
+- **It remembers the verse you left each book at.** That chapter is filled when you come back to the book, and a tap on it goes to the verse. Kept on the phone alone (`lib/bible/bookPlaces.ts`).
+- **One line says what the book is about, and when it was written.** They are the words each book's first chapter has shown since 1.7 ("Before you read", `data/bible/intros/facts.json`), in English. They were drafted by us, and his priest's read of them is still open.
+- **The Psalms stand in the twenty kathismata,** as the Church prays them.
+- **One field finds a book, a chapter or a verse,** as a thumb writes it: "rom 8 28", "ps 23", "8". It is the app's one search reading it, so the two never disagree, and its last row takes the same words to that search. Before a word is typed it shows the last five places you were.
+- **The version stands beside the field,** and turns this same sheet.
+- **Today's readings keep the foot.** The plans and the journal left it: they stand on the Bible's own page, one Back away. This is what he gives up.
+
+**Proved on the app's own export** (`proof/picker.mjs`): 30 things done with a finger at his size, with the phone's Back; all 22 looks by their pixels at 360, 434, 800 and 1032 wide and in Arabic; letters at 130, 160 and 200%; a phone on its side; motion off. On a processor six times slower it opens as Android 123's does, and a tap on a book answers in 80 ms where that one took 99 to 134.
+
+**Seen on the way:** no sheet of the app holds a keyboard inside it (`components/ui/Sheet.tsx`): Tab walks the page behind. The design's builder has it.
+
+The old sheet, `components/bible/MobileChapterSheet.tsx`, is in git at `5e7cdf35a`.
