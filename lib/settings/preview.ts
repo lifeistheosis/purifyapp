@@ -10,5 +10,10 @@ type Chapter = { verses: { n: number; text: string }[] };
 /** The opening of John 1, the first four verses: enough to fill a small page. */
 export const JOHN_1_OPENING: readonly { n: number; text: string }[] = (john as Chapter).verses.slice(0, 4);
 
+/** Any verse of John 1 by its number, from the same file: for a picture that shows one (components/billing/PlusParts.tsx). */
+export function johnVerse(n: number): string {
+  return (john as Chapter).verses.find((v) => v.n === n)?.text ?? "";
+}
+
 /** John 1's book and chapter, for the words a preview names it by (bible.books.john, bible.chapterN). */
 export const PREVIEW_CHAPTER = 1;

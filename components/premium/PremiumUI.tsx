@@ -1,20 +1,11 @@
-// The pieces every premium surface shares: the paywall (/pricing, web and the
-// apps' screen), the /premium showcase, the /plan screen and the upgrade
-// sheet. Written 2026-09-28 with the premium redesign, so the four stop being
-// four designs: one set of feature marks keyed by the plan's feature ids
-// (lib/premium/plans.ts), one feature row, one primary action.
+// The small pieces every premium surface shares: the paywall (/pricing, the website's and the apps' screen), the table of
+// plans at /premium, a member's plan at /plan and the upgrade sheet. Written 2026-09-28 so the four stop being four designs:
+// one set of feature marks keyed by the plan's feature ids (lib/premium/plans.ts), one primary action.
 //
-// 1.7.2, the owner's pick of three paywall directions ("B is the best",
-// 2026-10-19): no gold anywhere. He had called even the antique gold "vibe
-// coded yellow". The set pieces are black, lit from above, the action is
-// white with a soft light under it, and the features stand as small posters
-// that open (components/premium/FeatureShowcase.tsx), the reading room's
-// manner. The Premium pill in the bars keeps its own look (app/globals.css
-// .premium-pill) until he says.
-//
-// Type is DM Sans and Lora only. Never the ornate DM Serif Display:
-// it has been taken back off the app's surfaces twice, and the owner asked
-// that the premium redesign not use it.
+// No gold anywhere since 1.7.2 (he had called even the antique gold "vibe coded yellow"), and since the update notes' N72 no
+// light and no black poster either: every color is one of the design's own (app/pieces.css). Each part of Plus is shown as a
+// tile (components/billing/PlusParts.tsx); the marks below stand where there is no picture to show. The Plus button in the
+// bars keeps its own look (app/globals.css, .premium-pill) until he says.
 //
 // No hooks and no "use client": server pages (/premium, /pricing) and client
 // screens (the paywall, /plan, the sheet) render the same components.
@@ -38,7 +29,7 @@ export const PREMIUM_CHIP = "inline-flex items-center rounded-pill bg-fill px-2.
 /** A check: "this is yours". */
 export function PlusCheck({ size = 16, className }: { size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden className={cn("shrink-0 text-paper/85", className)}>
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden className={cn("shrink-0", className)}>
       <path d="M20 6 L9 17 L4 12" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
@@ -229,70 +220,17 @@ const ICONS: Record<string, ReactNode> = {
 /** A feature's mark in its tile. Unknown ids fall back to the layers mark. */
 export function FeatureTile({ id, className }: { id: string; className?: string }) {
   return (
-    <span
-      aria-hidden
-      className={cn(
-        "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-paper/[0.06] text-paper/85 ring-1 ring-inset ring-paper/[0.12]",
-        className,
-      )}
-    >
+    <span aria-hidden className={cn("ui-plate inline-flex shrink-0 items-center justify-center bg-fill text-ink", className)}>
       {ICONS[id] ?? ICONS["everything-plus"]}
     </span>
   );
 }
 
-/** One feature: its mark, its title (with Coming soon when promised, not live), and a line of what it is. */
-/** A feature as a row draws it: its words may be a catalog island (<T>), as the Plus page's are. */
-export type FeatureRowItem = { id: string; title: React.ReactNode; sub: React.ReactNode; soon?: boolean };
-
-export function FeatureRow({ item, soonLabel }: { item: FeatureRowItem; soonLabel: React.ReactNode }) {
-  return (
-    <li className="flex items-start gap-3.5">
-      <FeatureTile id={item.id} />
-      <span className="min-w-0 pt-0.5">
-        <span className="block font-sans text-ui font-semibold leading-snug text-paper">
-          {item.title}
-          {item.soon ? <SoonPill label={soonLabel} /> : null}
-        </span>
-        <span className="mt-0.5 block font-sans text-caption leading-[1.5] text-paper/60">{item.sub}</span>
-      </span>
-    </li>
-  );
-}
-
-export function FeatureList({
-  items,
-  soonLabel,
-  columns = 1,
-  className,
-}: {
-  items: FeatureRowItem[];
-  soonLabel: React.ReactNode;
-  columns?: 1 | 2;
-  className?: string;
-}) {
-  return (
-    <ul className={cn("grid gap-4", columns === 2 && "sm:grid-cols-2 sm:gap-x-6", className)}>
-      {items.map((item) => (
-        <FeatureRow key={item.id} item={item} soonLabel={soonLabel} />
-      ))}
-    </ul>
-  );
-}
-
-/** A feature's mark alone, at any size: the poster's, the opened poster's. */
+/** A feature's mark alone, at any size. */
 export function FeatureMark({ id, size = 26, className }: { id: string; size?: number; className?: string }) {
   return (
     <span aria-hidden className={cn("inline-flex", className)} style={{ ["--mark" as string]: `${size}px` }}>
       <span className="contents [&>svg]:h-[var(--mark)] [&>svg]:w-[var(--mark)]">{ICONS[id] ?? ICONS["everything-plus"]}</span>
     </span>
   );
-}
-
-/** Where each poster is lit from, in turn, so no two neighbours are lit alike (as the reading room's doors are). */
-const POSTER_LIGHT = ["50%", "38%", "62%"];
-
-/** A poster's ground: black with a pool of light, lit from its place in the row. */
-export function posterGround(i: number, spread = 85, ground = "#0b0b0e"): string {
-  return `radial-gradient(${spread}% 70% at ${POSTER_LIGHT[i % POSTER_LIGHT.length]} 34%, rgba(255,255,255,0.15), rgba(255,255,255,0.04) 55%, rgba(255,255,255,0) 80%), ${ground}`;
 }

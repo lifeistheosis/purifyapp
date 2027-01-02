@@ -1,327 +1,155 @@
 "use client";
 
-// The Plus paywall as the owner locked it (1.8): round 10 merged, "kept by
-// those it helps, then the features working, then the plans", refined and
-// locked as R2 on 2026-10-27 (boards/purify-master/variants/10b-paywall.png):
-// the features in depth as you scroll, the plans and the button held at the
-// bottom, and the billed price the big number with what it comes to a month
-// small beside it, which is what App Review looks for.
+// The pieces the page of Purify Plus is made of, wherever it stands: the upgrade sheet a lock opens
+// (components/billing/UpgradeModal.tsx), the apps' full screen at /pricing (components/billing/PlusPaywall.tsx), the
+// website's /pricing (components/billing/WebPaywall.tsx) and a member's own plan (components/premium/PlanScreen.tsx).
 //
-// Four parts, shared by the three places the paywall stands: the upgrade
-// sheet a lock opens (components/billing/UpgradeModal.tsx), the apps' full
-// screen at /pricing (components/billing/PlusPaywall.tsx) and the website's
-// /pricing (components/billing/WebPaywall.tsx).
+//   PaywallScreen  the screen's ground, dark in every look.
+//   PlusHead       the page's name and one quiet line, with the choice of Plus or Pro at its end.
+//   PlusParts      what a reader gets, each part a tile that shows it (its own file, ./PlusParts.tsx).
+//   ProRows        what Pro adds, as rows, with the terms of the EIKON Box.
+//   KeptCard       why Plus exists, in his words of 1.8, "Purify is kept by those it helps", under our own picture of the
+//                  library (public/art/plus.v2.webp).
+//   PlusReviews    two or three of the stores' own reviews, word for word, after the parts and before the plans
+//                  (lib/premium/paywallReviews.ts).
+//   PlansDock      the plans, the price, the trial, the button and the small print, held at the bottom while the rest
+//                  scrolls.
 //
-//   KeptHero         our own picture of the library (public/art/plus.v2.webp;
-//                    the scribe of St Prochorus's icon stood here until
-//                    2.1), and why Plus exists:
-//                    "Purify is kept by those it helps", with the app's own
-//                    line under it (plus.footer).
-//   PlusFeatureRows  every Plus feature, each with a small working picture,
-//                    in the app's own words (lib/premium/plusRows.ts), and
-//                    since r3-07 A each ending in Try it: the feature's own
-//                    screen for a moment (components/billing/PlusTry.tsx).
-//   PlusReviews      two or three of the stores' own reviews, word for word,
-//                    after the features and before the plans (the owner's
-//                    second round, 2026-10-28; lib/premium/paywallReviews.ts).
-//   PlansDock        the plans, the price, the trial, the button and the
-//                    small print, held at the bottom while the rows scroll.
+// Drawn anew for the update notes' N72 (his words, December 31: "a revamped purify plus paywall page"). Since 1.8 the page
+// opened on the library with words laid over it, and the parts of Plus stood under it as a long grey list. What changed in the
+// order: the parts come first, each shown, because the note asks for what a reader gets; the library and his words follow them,
+// whole, with nothing written over the picture. What did not change: every word he locked, every legal line, and how a plan is
+// chosen, priced and bought.
 //
-// Every figure in the dock is the store's (lib/billing/offers.ts): the price
-// it bills, the month a year comes to, the trial it grants this reader, and
-// so the button's own words, "Start 7 days free" only where the store gives
-// this reader seven days. None is written here. "Kept by those it helps" is
-// the headline and its line, as the design draws it; the reviews are real
-// ones, quoted as written, and there are no reader counts.
+// Every figure in the dock is the store's (lib/billing/offers.ts): the price it bills, the month a year comes to, the trial it
+// grants this reader, and so the button's own words, "Start 7 days free" only where the store gives this reader seven days.
+// None is written here. The reviews are real ones, quoted as written, and there are no reader counts.
 //
-// Black, white and grey (the owner, 2026-10-28: "that yellow is vibe
-// coded"): where something must stand out, the chosen plan and the feature a
-// reader came for, it is white with a soft white glow.
+// Flat, in the one design's own colors: no light behind a thing, no shade over a picture, no gold.
 
 import { ART } from "@/lib/art/art";
 import Link from "next/link";
-import { useId, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode, type RefObject } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { LegalLink } from "@/components/legal/LegalLink";
 import { STORE_NAME, Stars } from "@/components/marketing/storeBits";
-import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { FeatureMark, PREMIUM_CTA, SoonPill } from "@/components/premium/PremiumUI";
+import { Check } from "@/components/ui/icons/Check";
 import { offeredPlans, savingsPct, type Plan, type PlusOffers, type TrialPeriod } from "@/lib/billing/offers";
 import { cn } from "@/lib/cn";
 import { dateLocale } from "@/lib/i18n/deviceDates";
 import type { LocaleCode } from "@/lib/i18n/locales";
 import { paywallReviews } from "@/lib/premium/paywallReviews";
+import { PRO_TERMS, SOON_LABEL, type ProRow } from "@/lib/premium/plusRows";
 import { UPGRADE_CREDIT_CENTS, dollars, type LifetimeQuote } from "@/lib/premium/lifetime";
-import { plusRowsLedBy, rowLeads, rowsHere } from "@/lib/premium/plusRows";
-import { useDesktopApp } from "@/lib/desktop/useDesktopApp";
-import { LegalLink } from "@/components/legal/LegalLink";
+import { useLargeLetters } from "@/lib/ui/largeLetters";
+import { END_PX, stepAway, type Away } from "@/lib/ui/scrollAway";
+
+/* ── The screen and its head ─────────────────────────────────────────────── */
+
+/** The whole screen, wherever it stands: dark on every palette. */
+export function PaywallScreen({ children }: { children: ReactNode }) {
+  // No safe-pt here: the app layout's <main> already pads past the status
+  // bar, and stacking a second inset opened a dead band above the hero
+  // (owner report, 2026-07-12 screenshot).
+  //
+  // min-h-full, NOT min-h-[100dvh], and it is the same mistake one level down.
+  // This renders inside <main class="flex-1 safe-pt safe-pb">, which on native
+  // already reserves the status bar at the top and the tab bar plus home
+  // indicator at the bottom. Demanding a full viewport INSIDE that padding
+  // makes the page 100dvh plus roughly 150px, so the screen always scrolls and
+  // the buy button is always below the fold, on every phone, no matter how
+  // short the copy is. That is the primary call to action on the only screen
+  // that asks anyone for money.
+  //
+  // `full` resolves against the padded content box instead, which is what
+  // "fill the screen" actually means here. Where the parent has no definite
+  // height it degrades to auto, which is harmless: the content is what sizes
+  // the page, and nothing is pushed off it. Since 1.8 the action is held at
+  // the bottom besides (the plans dock is sticky), so it is in view however
+  // far the features go.
+  //
+  // A dark island: the screen is black on every palette, Parchment's too. And no look draws its picture at the foot here
+  // (data-no-room, app/globals.css): it lay over the terms and Restore, which have to be read beside the button.
+  return <div data-no-room="" className="dark-island flex min-h-full flex-col bg-page text-ink">{children}</div>;
+}
+
+/** The page's name and its line, with the choice of Plus or Pro (`children`) at the end of the name's own line, or under it where the two do not fit. */
+export function PlusHead({ name, line, children, className }: { name: string; line: ReactNode; children?: ReactNode; className?: string }) {
+  return (
+    <header className={className} data-plus-head="">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <h1 className="font-sans text-[28px] font-semibold leading-[1.15] tracking-[-0.015em] text-ink">{name}</h1>
+        {children}
+      </div>
+      <p className="ui-text mt-1 text-quiet">{line}</p>
+    </header>
+  );
+}
+
+/* ── What Pro adds ───────────────────────────────────────────────────────── */
+
+/**
+ * What Pro adds, in the reader's language (lib/premium/plusRows.ts,
+ * PRO_ROWS: the plan's own rows, held to lib/premium/plans.ts by a test), each
+ * with its mark. No picture of a Box: what is in one is never promised. Where
+ * Pro is sold the rows are the ones that exist today (PRO_SOLD_ROWS); a
+ * member's plan shows what is coming too, marked `soon` with its pill. Every
+ * unmarked row is a REAL, live entitlement. The EIKON Box's terms stand under
+ * them, as they always have.
+ */
+export function ProRows({ rows }: { rows: readonly ProRow[] }) {
+  const { t } = useTranslate();
+  return (
+    <>
+      <ul className="ui-group" aria-label={t("profile.badge.pro")}>
+        {rows.map((row) => (
+          <li key={row.id} data-plus-feature={row.id} className="flex gap-4 p-5">
+            <span aria-hidden className="ui-plate grid shrink-0 place-items-center bg-fill text-ink">
+              <FeatureMark id={row.id} size={24} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="ui-heading block">
+                {t(row.name)}
+                {row.soon ? <SoonPill label={t(SOON_LABEL)} /> : null}
+              </span>
+              <span className="ui-line mt-1 block">{t(row.body)}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="ui-caption mt-4">{t(PRO_TERMS)}</p>
+    </>
+  );
+}
 
 /* ── The library, and why ────────────────────────────────────────────────── */
 
 /**
- * The library at night and one reader walking in it, falling into the page
- * (2.1, at his yes of 2026-12-27). Carried in the apps (public/art), so it is
- * there the moment the screen is. `crop` says where the picture stands in its
- * box, so that the walker is clear of the words.
+ * "Purify is kept by those it helps", under the library at night and one reader walking in it (2.1, at his yes of
+ * 2026-12-27). The picture is whole, and the words stand under it, never on it. Carried in the apps (public/art). `fills` is
+ * the wide sheet on a computer, where the picture takes what the plans under it leave of the column.
  */
-export function LibraryPicture({ className, crop = "inset-0 h-full object-bottom", children }: { className?: string; crop?: string; children?: ReactNode }) {
+export function KeptCard({ fills = false, className }: { fills?: boolean; className?: string }) {
+  const { t } = useTranslate();
   return (
-    <div aria-hidden className={cn("relative overflow-hidden", className)}>
+    <section data-plus-kept="" className={cn("ui-card overflow-hidden p-0", fills && "flex min-h-0 flex-col", className)}>
       {/* eslint-disable-next-line @next/next/no-img-element -- carried in the apps, served as it is. */}
       <img
         src={ART.plus.webp}
         alt=""
         width={ART.plus.width}
         height={ART.plus.height}
+        loading="lazy"
         decoding="async"
-        fetchPriority="high"
-        className={cn("paywall-glow-in absolute w-full object-cover", crop)}
+        className={cn("block w-full bg-fill object-cover", fills ? "min-h-0 flex-1 object-[50%_70%]" : "h-auto")}
       />
-      <div
-        className="absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(75% 60% at 50% 0%, rgba(255,255,255,0.14), rgba(255,255,255,0) 72%), linear-gradient(to bottom, rgb(16 16 19 / 0.4) 0%, rgb(16 16 19 / 0) 26%, rgb(16 16 19 / 0) 34%, var(--color-night) 92%)",
-        }}
-      />
-      <div
-        className="absolute inset-0 hidden sm:block"
-        style={{ background: "linear-gradient(to right, var(--color-night), transparent 16%, transparent 84%, var(--color-night))" }}
-      />
-      {children}
-    </div>
-  );
-}
-
-/**
- * The sheet's strip is low and its words stand on the lower half, so on a phone
- * the picture is drawn larger than the strip, from its foot: the walker above
- * the words in every language, and beside the aisle's middle, away from where a
- * line begins (from the other side in Arabic and Urdu). On a computer the
- * strip is tall enough for the whole aisle.
- */
-const SHEET_CROP = "inset-x-0 -top-[40%] h-[140%] object-[8%_50%] rtl:object-[92%_50%] lg:inset-0 lg:h-full lg:object-[50%_60%] lg:rtl:object-[50%_60%]";
-
-/**
- * The page rises over the picture's foot before the words begin. On a light look the
- * sheet is paper and its words are ink, which the dark library under them would hide.
- */
-const PAGE_RISES = "linear-gradient(to top, var(--color-night) 24px, color-mix(in srgb, var(--color-night) 68%, transparent) 92px, transparent 160px)";
-
-/**
- * "Purify is kept by those it helps", over the library. In the sheet it runs
- * from edge to edge of the sheet; on the apps' screen it is held to a phone's
- * width. `eyebrow` names the plan above it where nothing else on the screen
- * does (the apps' screen; the sheet's own title bar says Purify Plus).
- */
-export function KeptHero({
-  place,
-  eyebrow,
-  heading: Heading = "h2",
-  className,
-}: {
-  place: "sheet" | "screen";
-  eyebrow?: string;
-  heading?: "h1" | "h2";
-  /** Where it stands in its place (2.0: the left of the computer's wide paywall, components/billing/UpgradeModal.tsx). */
-  className?: string;
-}) {
-  const { t } = useTranslate();
-  const sheet = place === "sheet";
-  return (
-    <div className={cn("relative", sheet ? "-mx-5" : "mx-auto w-full max-w-[600px]", className)}>
-      {/* On a computer, where the sheet's paywall is wide (2.0), the picture fills what the plans
-          leave of the column, so the plans stand whole at any height of screen. */}
-      <LibraryPicture className={sheet ? "h-[196px] lg:h-auto lg:min-h-[120px] lg:flex-1" : "h-[min(36svh,288px)]"} crop={sheet ? SHEET_CROP : undefined}>
-        {sheet ? <div className="absolute inset-0" style={{ background: PAGE_RISES }} /> : null}
-      </LibraryPicture>
-      <div className={cn("relative -mt-[88px] px-5", !sheet && "mx-auto max-w-[520px] sm:px-6")}>
-        {eyebrow ? (
-          // Over the picture's foot: at 70 percent of the ink "Purify Plus" read 4.47:1 on
-          // Candlelight there (the gate's final run, 2026-11-12); at 75 it is 4.85:1 at its least
-          // on the five palettes and the seventeen looks.
-          <p className="paywall-in font-sans text-caption font-semibold text-paper/80 [text-shadow:0_1px_8px_rgba(0,0,0,0.6)]" style={{ animationDelay: "80ms" }}>
-            {eyebrow}
-          </p>
-        ) : null}
-        <Heading
-          className="paywall-in paywall-title max-w-[340px] text-balance font-heading text-[26px] font-semibold leading-[1.12] text-paper"
-          style={{ animationDelay: "120ms" }}
-        >
-          {t("plus.kept.title")}
-        </Heading>
-        {/* Where the title takes one line (Arabic), this line rises onto the
-            picture's foot. */}
-        <p
-          className="paywall-in mt-2 max-w-[420px] font-sans text-[13.5px] leading-[1.45] text-paper/80"
-          style={{ animationDelay: "200ms" }}
-        >
-          {t("plus.footer")}
-        </p>
+      <div className="p-5">
+        <h2 className="ui-heading text-balance">{t("plus.kept.title")}</h2>
+        <p className="ui-line mt-1">{t("plus.footer")}</p>
       </div>
-    </div>
-  );
-}
-
-/* ── The features, in depth ──────────────────────────────────────────────── */
-
-/**
- * A feature's small picture: the Greek word itself, a reading page's "Aa",
- * or the feature's mark, every one on the same grey tile. The owner's note
- * 39 of build 80: "the A is black and everything else is gray", the
- * Candlelight row's tile stood on Candlelight's own black. Candlelight
- * itself is now one tap away, in that row's live look.
- */
-function FeaturePicture({ id }: { id: string }) {
-  const box = "grid h-[66px] w-[66px] shrink-0 place-items-center overflow-hidden rounded-[14px] bg-paper/[0.08] text-paper";
-  if (id === "word-study") {
-    return (
-      <span aria-hidden className={box}>
-        <span lang="grc" dir="ltr" className="font-serif text-[19px] font-semibold">
-          λόγος
-        </span>
-      </span>
-    );
-  }
-  if (id === "reading-modes") {
-    return (
-      <span aria-hidden className={box}>
-        <span className="font-serif text-[26px]">Aa</span>
-      </span>
-    );
-  }
-  return (
-    <span aria-hidden className={cn(box, "text-paper/85")}>
-      <FeatureMark id={id} size={26} />
-    </span>
-  );
-}
-
-/**
- * One feature, with its picture. `lit` is the one a reader came for: white,
- * softly glowing. With `onTry` it ends in Try it (r3-07 A): the feature's
- * own screen, for a moment, in the Plus page (components/billing/PlusTry.tsx),
- * and a tap anywhere on the row does the same.
- *
- * The rows no longer rise in one after another. The owner's photo of build
- * 80 (his note 39) shows a tall empty gap where the fifth row stands, Listen
- * offline: the last of the five that rose in turn, each from nothing, and the
- * only one wholly below the sheet's fold when it opens, which is the likeliest
- * reason its entrance was never painted. The list rises as one block now
- * (PlusFeatureRows), so no row's showing waits on an animation of its own.
- */
-export function FeatureRow({
-  id,
-  name,
-  body,
-  soon,
-  keep,
-  lit = false,
-  onTry,
-  children,
-}: {
-  id: string;
-  name: string;
-  body: string;
-  soon?: string;
-  keep?: string | null;
-  lit?: boolean;
-  /** Try this feature: the row ends in Try it. */
-  onTry?: () => void;
-  children?: ReactNode;
-}) {
-  const { t } = useTranslate();
-  const nameId = useId();
-  return (
-    <li
-      data-plus-feature={id}
-      data-lit={lit ? "" : undefined}
-      className={cn(
-        "relative flex items-center gap-3.5 rounded-[18px] p-3 ring-1 ring-inset",
-        lit ? "bg-paper/[0.07] ring-paper/50" : "bg-paper/[0.035] ring-paper/[0.08]",
-        onTry && "has-[button:active]:bg-paper/[0.07]",
-      )}
-    >
-      <FeaturePicture id={id} />
-      <div className="min-w-0 flex-1">
-        <p id={nameId} className="font-sans text-[15px] font-semibold leading-snug text-paper">
-          {name}
-          {soon ? <SoonPill label={soon} /> : null}
-        </p>
-        <p className="mt-0.5 font-sans text-[13px] leading-[1.4] text-paper/60">{body}</p>
-        {children}
-        {keep ? <p className="mt-1.5 font-sans text-caption leading-[1.45] text-paper/45">{keep}</p> : null}
-        {onTry ? (
-          // The whole row is the button's (its ::after covers the row), and
-          // it is named with the feature, so "Try it" is never said alone.
-          // The mock checker measures a control by its own box, 20px tall
-          // here, and cannot see a reach drawn by ::after: the allowance
-          // tells it, with the reason (scripts/mock-check.mjs, "target").
-          <button
-            type="button"
-            onClick={onTry}
-            aria-describedby={nameId}
-            data-plus-try-open={id}
-            data-mock-allow="target"
-            data-mock-why="the whole row is this button's: its ::after covers the row, which is taller than 44px"
-            className="mt-1.5 inline-flex cursor-pointer items-center gap-0.5 font-sans text-[13px] font-semibold text-paper after:absolute after:inset-0 after:rounded-[18px] after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-paper/70"
-          >
-            {t("plus.try.open")}
-            <ChevronRight size={14} className="rtl:-scale-x-100" />
-          </button>
-        ) : null}
-      </div>
-    </li>
-  );
-}
-
-/**
- * Every Plus feature, in depth (lib/premium/plusRows.ts). The one a lock
- * opened the sheet on leads, lit, in the words the sheet has always had for
- * that lock: its headline, what it does, and what stays free beside it. With
- * none, the free core is said once under the list, as the sheet always said it.
- *
- * With `onTry`, every row ends in Try it (r3-07 A, the owner's notes 8 and
- * 39: every one of them, in depth). The list rises in as one block.
- */
-export function PlusFeatureRows({
-  lead,
-  onTry,
-  upTo,
-  className,
-}: {
-  lead?: string | null;
-  /** Try a feature (components/billing/PlusTry.tsx): called from the tap itself. */
-  onTry?: (id: string) => void;
-  /** Draw only the first `upTo` rows (the upgrade sheet as it rises, lib/premium/sheetParts.ts); the line under the list comes with the last. */
-  upTo?: number;
-  className?: string;
-}) {
-  const { t } = useTranslate();
-  const desktopApp = useDesktopApp();
-  const rows = rowsHere(plusRowsLedBy(lead), { desktopApp });
-  const ledBy = rowLeads(lead, { desktopApp });
-  const all = upTo === undefined || upTo >= rows.length;
-  return (
-    <div className={className}>
-      <ul className="paywall-in flex flex-col gap-2.5" style={{ animationDelay: "280ms" }} aria-label={t("plus.sheet.title")}>
-        {(all ? rows : rows.slice(0, upTo)).map((row, i) => {
-          const lit = ledBy && i === 0;
-          const name = lit && row.title ? t(row.title) : t(row.name);
-          return (
-            <FeatureRow
-              key={row.id}
-              id={row.id}
-              name={name}
-              body={t(row.body)}
-              lit={lit}
-              keep={lit && row.keep ? t(row.keep) : null}
-              onTry={onTry ? () => onTry(row.id) : undefined}
-            />
-          );
-        })}
-      </ul>
-    </div>
+    </section>
   );
 }
 
@@ -329,9 +157,9 @@ export function PlusFeatureRows({
 
 /**
  * Two or three of the stores' own reviews (lib/premium/paywallReviews.ts),
- * quiet, after the features and before the plans: each with the stars its
- * reviewer gave, the name as the store shows it, and the store. The words are
- * the reviewer's, as written, and they are a quotation in English: marked as
+ * after the parts and before the plans: each with the stars its reviewer
+ * gave, the name as the store shows it, and the store. The words are the
+ * reviewer's, as written, and they are a quotation in English: marked as
  * English, and set left to right on every page, Arabic and Urdu too, so the
  * marks stay where the reviewer put them. Only the stars' label is the
  * reader's language. No title and no month, to keep them quiet.
@@ -341,23 +169,18 @@ export function PlusReviews({ className }: { className?: string }) {
   const reviews = paywallReviews();
   if (reviews.length === 0) return null;
   return (
-    <div className={className} data-plus-reviews="">
-      <p className="font-sans text-caption font-semibold text-paper/55">{t("home.reviews.title")}</p>
-      <ul
-        aria-label={t("home.reviews.region")}
-        className="mt-2 divide-y divide-paper/[0.07] rounded-[18px] bg-paper/[0.025] px-3.5 ring-1 ring-inset ring-paper/[0.06]"
-      >
+    <section className={className} data-plus-reviews="">
+      <h2 className="ui-heading">{t("home.reviews.title")}</h2>
+      <ul aria-label={t("home.reviews.region")} className="ui-group mt-3 divide-y divide-line">
         {reviews.map((r) => (
-          <li key={r.id} data-plus-review={r.id} className="py-3">
+          <li key={r.id} data-plus-review={r.id} className="p-5">
             <figure dir="ltr">
-              <span className="block opacity-70">
-                <Stars label={t("home.apps.outOfFive", { rating: r.stars.toFixed(1) })} count={r.stars} outOf={5} size={11} tone="ink" />
-              </span>
-              <blockquote lang="en" dir="ltr" className="mt-1.5 font-serif text-[13.5px] leading-[1.5] text-paper/75">
+              <Stars label={t("home.apps.outOfFive", { rating: r.stars.toFixed(1) })} count={r.stars} outOf={5} size={13} tone="ink" />
+              <blockquote lang="en" dir="ltr" className="mt-2 font-serif text-[16px] leading-[1.5] text-ink">
                 {`“${r.quote}”`}
               </blockquote>
-              <figcaption className="mt-1.5 font-sans text-[13px] leading-snug text-paper/45">
-                <span lang="en" dir="ltr" className="font-semibold text-paper/65">
+              <figcaption className="ui-caption mt-2">
+                <span lang="en" dir="ltr" className="font-semibold text-ink">
                   {r.name}
                 </span>
                 {" · "}
@@ -367,7 +190,7 @@ export function PlusReviews({ className }: { className?: string }) {
           </li>
         ))}
       </ul>
-    </div>
+    </section>
   );
 }
 
@@ -392,7 +215,6 @@ function percentWords(pct: number, locale: LocaleCode): string {
   }
 }
 
-/** Yearly and Monthly, the chosen one white and softly lit; the year carries what it saves. */
 /**
  * Plus for life on the website's Plus tab (2.0; his words of 2026-11-30,
  * docs/plans/v2.0/founding-lifetime.md): a third choice beside Monthly and
@@ -406,37 +228,79 @@ export type LifeDock = {
   onBuy: () => void;
 };
 
-function PlanSwitch({
+/** A plan's own frame: the chosen one is ringed in the accent and carries the check. */
+const planFrame = (on: boolean) =>
+  cn(
+    "paywall-choice flex min-h-11 min-w-0 flex-col items-stretch rounded-[14px] bg-fill px-3.5 pb-3 pt-2.5 text-start",
+    on ? "shadow-[inset_0_0_0_2px_var(--accent)]" : "shadow-[inset_0_0_0_1px_var(--line)]",
+  );
+
+/** One plan: its name, what it bills as the big number, and under it what a year comes to a month and what it saves. */
+function PlanFace({ name, price, small, save, on, alone = false }: { name: string; price: string | null; small?: string | null; save?: string | null; on: boolean; alone?: boolean }) {
+  return (
+    <>
+      <span className="flex items-center justify-between gap-2">
+        <span className="min-w-0 font-sans text-[15px] font-semibold leading-[1.3] text-ink">{name}</span>
+        {alone ? null : (
+          <span aria-hidden className="ui-check size-[22px] shrink-0" data-on={on ? "" : undefined}>
+            <Check size={14} strokeWidth={2.8} />
+          </span>
+        )}
+      </span>
+      {price ? <span className="mt-1 block text-balance font-sans text-[20px] font-bold leading-[1.15] tracking-[-0.01em] text-ink tabular-nums">{price}</span> : null}
+      {small || save ? (
+        <span className="ui-caption mt-1 flex flex-wrap gap-x-2 tabular-nums">
+          {small ? <span>{small}</span> : null}
+          {save ? <span className="font-semibold text-ink">{save}</span> : null}
+        </span>
+      ) : null}
+    </>
+  );
+}
+
+/**
+ * The plans side by side, each with its own price in sight (Plus for life a third on the website). Until the update notes'
+ * N72 the two names stood in a switch and only the chosen one's price was shown, so a reader had to tap to compare. Where a
+ * phone's letters are a quarter larger or more, one under another.
+ */
+function PlanChoice({
+  offers,
   plans,
   plan,
   onPlan,
   save,
   life,
 }: {
+  offers: PlusOffers;
   plans: Plan[];
   plan: Plan;
   onPlan: (p: Plan) => void;
   save: string | null;
-  life?: Pick<LifeDock, "on" | "onPick">;
+  life?: Pick<LifeDock, "on" | "onPick" | "quote">;
 }) {
   const { t } = useTranslate();
-  // Three choices share the row with Plus for life: Yearly, which carries its
-  // saving, is given the room for its whole name (checkMock's cut rule, 360 wide).
-  // With two, the row is halved, and Yearly grows past its half where its
-  // whole name needs it: a phone cut it in fourteen of the 21 languages.
-  // Monthly keeps its whole name too, and at a phone's larger letters stands
-  // under Yearly where the two no longer fit side by side (2.1).
-  const choice = (on: boolean, wide = false, whole = false) =>
-    cn(
-      "paywall-choice flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-pill px-2 font-sans text-[14.5px] font-semibold",
-      wide ? "flex-[1.8]" : "flex-1",
-      whole && "min-w-fit",
-      life && "px-1 text-[13.5px]",
-      on ? "bg-accent text-on" : "text-quiet hover:text-ink",
+  const large = useLargeLetters();
+  const faces = plans.map((p) => {
+    const offer = offers[p];
+    return {
+      p,
+      name: t(p === "yearly" ? "plus.plan.yearly" : "plus.plan.monthly"),
+      price: offer ? t(p === "yearly" ? "plus.perYear" : "plus.perMonth", { price: offer.price }) : null,
+      small: p === "yearly" && offer?.perMonth ? t("plus.perMonth", { price: offer.perMonth }) : null,
+      save: p === "yearly" && save ? t("plus.plan.save", { pct: save }) : null,
+    };
+  });
+  // One plan alone is no choice: its price, said.
+  if (faces.length === 1 && !life) {
+    return (
+      <div data-plan={faces[0].p} className={planFrame(false)}>
+        <PlanFace {...faces[0]} on alone />
+      </div>
     );
+  }
   return (
-    <div className={cn("flex gap-1 bg-paper/[0.04] p-1 ring-1 ring-inset ring-paper/10", life ? "rounded-pill" : "flex-wrap rounded-[26px]")}>
-      {plans.map((p) => {
+    <div data-plan-choice="" className={cn("grid gap-2.5", large ? "grid-cols-1" : life ? "grid-cols-3 gap-2" : "grid-cols-2")}>
+      {faces.map(({ p, ...face }) => {
         const on = p === plan && !life?.on;
         return (
           <button
@@ -447,56 +311,39 @@ function PlanSwitch({
               onPlan(p);
             }}
             aria-pressed={on}
-            className={choice(on, !!life && p === "yearly" && !!save, !life && !!save)}
+            data-plan={p}
+            className={cn(planFrame(on), life && "px-3")}
           >
-            <span className="truncate">{t(p === "yearly" ? "plus.plan.yearly" : "plus.plan.monthly")}</span>
-            {p === "yearly" && save ? (
-              <span
-                className={cn(
-                  "paywall-choice shrink-0 whitespace-nowrap rounded-pill py-0.5 text-[11px] font-bold",
-                  life ? "px-1.5" : "px-2",
-                  on ? "bg-on text-accent" : "bg-accent text-on",
-                )}
-              >
-                {t("plus.plan.save", { pct: save })}
-              </span>
-            ) : null}
+            <PlanFace {...face} on={on} />
           </button>
         );
       })}
       {life ? (
-        <button type="button" onClick={() => life.onPick(true)} aria-pressed={life.on} className={choice(life.on)}>
-          <span className="truncate">{t("plus.plan.life")}</span>
+        <button type="button" onClick={() => life.onPick(true)} aria-pressed={life.on} data-plan="life" className={cn(planFrame(life.on), "px-3")}>
+          <PlanFace
+            name={t("plus.plan.life")}
+            price={t("plus.life.once", { price: dollars(life.quote.youPay) })}
+            small={life.quote.foundingLeft > 0 ? t("plus.life.left", { left: life.quote.foundingLeft, places: life.quote.foundingPlaces }) : null}
+            on={life.on}
+          />
         </button>
       ) : null}
     </div>
   );
 }
 
-/** Plus for life, chosen: the price once, the founders' places or the credit, and what it is. */
+/** Plus for life, chosen: the founders' places or the credit, and what it is. Its price stands in its own card. */
 function LifePlan({ quote }: { quote: LifetimeQuote }) {
   const { t } = useTranslate();
   const founding = quote.foundingLeft > 0;
   return (
-    <div data-life-plan="">
-      <div className="mt-3 flex items-baseline justify-between gap-3">
-        <p className="font-sans text-[20px] font-bold leading-tight tracking-[-0.01em] text-paper tabular-nums">
-          {t("plus.life.once", { price: dollars(quote.youPay) })}
-        </p>
-        {founding ? (
-          <p className="shrink-0 font-sans text-[13px] text-paper/65 tabular-nums">
-            {t("plus.life.left", { left: quote.foundingLeft, places: quote.foundingPlaces })}
-          </p>
-        ) : null}
-      </div>
-      <p className="mt-0.5 font-sans text-[13px] leading-snug text-paper/70">
-        {founding
-          ? t("plus.life.foundingLine", { price: dollars(quote.cents) })
-          : quote.credit
-            ? t("plus.life.creditLine", { credit: dollars(UPGRADE_CREDIT_CENTS[quote.credit]) })
-            : t("plus.life.line")}
-      </p>
-    </div>
+    <p data-life-plan="" className="ui-caption mt-3 text-center">
+      {founding
+        ? t("plus.life.foundingLine", { price: dollars(quote.cents) })
+        : quote.credit
+          ? t("plus.life.creditLine", { credit: dollars(UPGRADE_CREDIT_CENTS[quote.credit]) })
+          : t("plus.life.line")}
+    </p>
   );
 }
 
@@ -510,10 +357,57 @@ export type BuyPlace = "store" | "web";
 export function StaysFree({ className }: { className?: string }) {
   const { t } = useTranslate();
   return (
-    <p data-dock-keep="" className={cn("text-center font-sans text-[13px] leading-[1.45] text-paper/65", className)}>
+    <p data-dock-keep="" className={cn("ui-caption text-balance text-center", className)}>
       {t("plus.general.keep")}
     </p>
   );
+}
+
+/**
+ * The dock's frame, in two parts on one ground, flat, with a fine line along its top and nothing seen through it: the plans
+ * (`plans`) over the button, its small print and its links (`pay`). On a phone the plans step back behind the button while
+ * the reader goes down through the parts, and while one is being tried, so what a reader gets has the screen; they are back
+ * at the first scroll up, at the end and at the top. On a page they go with the tab bar, under the same finger
+ * (app/globals.css, [data-dock-plans]); in a sheet, whose scroll moves no bar, by the same rule (useSheetAway). What the
+ * stores ask to see is in `pay` and never leaves: the price with its period, that it renews, Restore, the terms and the
+ * privacy page. `said` is a word the reader has to see over the button: then the plans stay. From lg up the frame is the
+ * caller's own card and the two parts have no ground of theirs.
+ */
+function DockFrame({ plans, pay, said = false, waiting = false, className, style }: { plans: ReactNode; pay: ReactNode; said?: boolean; waiting?: boolean; className?: string; style?: CSSProperties }) {
+  const large = useLargeLetters();
+  const frame = useSheetAway();
+  return (
+    <div ref={frame} className={className} style={style} data-plans-dock="" data-dock-held={large ? undefined : ""} data-plans-waiting={waiting ? "" : undefined} aria-busy={waiting || undefined}>
+      <div data-dock-plans="" data-said={said ? "" : undefined} className="rounded-t-[22px] border-t border-line bg-card px-5 pb-3 pt-4 lg:rounded-none lg:border-0 lg:bg-transparent lg:px-0 lg:pt-0">
+        <div className="mx-auto w-full max-w-[520px]">{plans}</div>
+      </div>
+      {/* It lies a hair over the plans' foot, so the page never shows between the two at a fraction of a point. */}
+      <div data-dock-pay="" className="relative -mt-0.5 bg-card px-5 pb-2 pt-0.5 lg:mt-0 lg:bg-transparent lg:px-0 lg:pb-0 lg:pt-0">
+        <div className="mx-auto w-full max-w-[520px]">{pay}</div>
+      </div>
+    </div>
+  );
+}
+
+/** In a sheet: whether the plans have stepped back, from the sheet's own scroll and the app's one rule of it (lib/ui/scrollAway.ts, stepAway). Nothing is drawn again: the answer is an attribute, written as it changes. */
+function useSheetAway(): RefObject<HTMLDivElement | null> {
+  const frame = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const dock = frame.current;
+    let room = dock?.closest(".ui-sheet") ? (dock.parentElement ?? null) : null;
+    while (room && !/auto|scroll/.test(getComputedStyle(room).overflowY)) room = room.parentElement;
+    if (!dock || !room) return;
+    const scroller = room;
+    let at: Away = { away: false, run: 0, y: scroller.scrollTop };
+    const onScroll = () => {
+      at = stepAway(at, scroller.scrollTop, true);
+      const atEnd = scroller.scrollTop >= scroller.scrollHeight - scroller.clientHeight - END_PX;
+      dock.toggleAttribute("data-dock-away", at.away && !atEnd);
+    };
+    scroller.addEventListener("scroll", onScroll, { passive: true });
+    return () => scroller.removeEventListener("scroll", onScroll);
+  }, []);
+  return frame;
 }
 
 /**
@@ -522,8 +416,8 @@ export function StaysFree({ className }: { className?: string }) {
  *
  * The billed price is the big number and what a year comes to a month the
  * small one, both as the store formats them. The trial is said only when the
- * store grants it to this reader, and then the action says it too: "Start 7
- * days free", the owner's pick B on sheet 3 of his second round (2026-10-28),
+ * store grants it to this reader, in the action and in the small print: "Start
+ * 7 days free", the owner's pick B on sheet 3 of his second round (2026-10-28),
  * in the store's length and the reader's language; with no trial it says
  * "Join Plus". With no offers (signed out, no billing, the store did not
  * answer) no price is shown at all, never a remembered one, and the action
@@ -588,11 +482,10 @@ export function PlansDock({
   const pct = offers ? savingsPct(offers) : null;
   const save = pct != null ? percentWords(pct, locale) : null;
   const yearly = plan === "yearly";
-  const billed = chosen ? t(yearly ? "plus.perYear" : "plus.perMonth", { price: chosen.price }) : null;
   const trial = chosen?.trial ? trialWords(chosen.trial, tn, locale) : null;
   // The store's own trial, when it grants this reader one, in the button too.
   const join = trial ? t("plus.cta.trial", { trial }) : t(tier === "pro" ? "plus.cta.joinPro" : "plus.cta.join");
-  const action = cn(PREMIUM_CTA, "mt-3.5 w-full");
+  const action = cn(PREMIUM_CTA, "w-full");
   // What the action commits to, in the store's own price, that it renews
   // until cancelled, then how it is billed and that it can be cancelled: the
   // line every selling state of the paywall carries.
@@ -604,92 +497,111 @@ export function PlansDock({
   const cancel = place === "store" ? t("plus.billedThroughStore") : chosen ? t("plus.billedOnWeb") : null;
   const renews = terms || cancel ? t("plus.fine.renews") : null;
   // 44 by 44 to the touch, however short the word ("Terms" is 34px wide).
-  const links = "inline-flex min-h-11 min-w-11 items-center justify-center transition-colors hover:text-paper";
+  const links = "inline-flex min-h-11 min-w-11 items-center justify-center transition-colors hover:text-ink motion-reduce:transition-none";
+  const shown = offers !== null && (plans.length > 0 || life !== undefined);
 
   return (
-    <div
-      className={cn("rounded-t-[26px] border-t border-paper/10 bg-night-soft px-5 pt-4", className)}
+    <DockFrame
+      className={className}
       style={style}
-      data-plans-dock=""
-    >
-      <div className="mx-auto w-full max-w-[520px]">
-        {plans.length > 1 || life ? <PlanSwitch plans={plans} plan={plan} onPlan={onPlan} save={save} life={life} /> : null}
-
-        {life && lifeOn ? <LifePlan quote={life.quote} /> : null}
-
-        {!lifeOn && chosen && billed ? (
-          <>
-            <div className={cn("flex items-baseline justify-between gap-3", plans.length > 1 && "mt-3")}>
-              <p className="font-sans text-[20px] font-bold leading-tight tracking-[-0.01em] text-paper tabular-nums">{billed}</p>
-              {yearly && chosen.perMonth ? (
-                <p className="shrink-0 font-sans text-[13px] text-paper/55 tabular-nums">{t("plus.perMonth", { price: chosen.perMonth })}</p>
-              ) : null}
-            </div>
-            <p className="mt-0.5 font-sans text-[13px] leading-snug text-paper/70">
-              {trial
-                ? t(yearly ? "plus.plan.trialYearly" : "plus.plan.trialMonthly", { trial })
-                : t(yearly ? "plus.plan.billedYearly" : "plus.plan.billedMonthly")}
-            </p>
-          </>
-        ) : null}
-
-        {note}
-
-        <StaysFree className={cn((plans.length > 1 || life || (!lifeOn && chosen && billed) || note) && "mt-3.5", keepClassName)} />
-
-        {href ? (
-          <Link href={href} onClick={onNavigate} className={action}>
-            {join}
-          </Link>
-        ) : life && lifeOn ? (
-          <button type="button" onClick={life.onBuy} disabled={busy !== null} className={action}>
-            {busy === "buy" ? t("plus.opening") : t(life.quote.foundingLeft > 0 ? "plus.life.ctaFounding" : "plus.life.cta")}
-          </button>
-        ) : (
-          <button type="button" onClick={onBuy} disabled={!chosen || busy !== null} className={action}>
-            {busy === "buy" ? t("plus.opening") : join}
-          </button>
-        )}
-
-        {/* The small print stands just under the button's soft white glow,
-            which lights the dock's ground under its first line: at 45 (each
-            palette's faint floor) "Renews automatically until you cancel"
-            read 4.23 to 4.37:1 there on Dark, True black, Candlelight and
-            Monastery (build 95, the Discover walk). At 65 it holds 4.5:1 on
-            every palette and look, by the pixels; at 62 Candlelight still
-            read 4.37. The words are the same. */}
-        {lifeOn ? (
-          // One payment: nothing renews, so no renewal line; what it is, and who bills it.
-          <p className="mt-2 text-center font-sans text-[13px] leading-[1.45] text-paper/65">{t("plus.life.fine")}</p>
-        ) : terms || cancel ? (
-          <p className="mt-2 text-center font-sans text-[13px] leading-[1.45] text-paper/65">
-            {[terms, renews, cancel].filter(Boolean).join(" ")}
-          </p>
-        ) : null}
-
-        <div className="mt-0.5 flex flex-wrap items-center justify-center gap-x-4 font-sans text-[13px] font-semibold text-paper/55">
-          {onRestore ? (
-            <button type="button" onClick={onRestore} disabled={busy !== null} className={cn(links, "disabled:opacity-50")}>
-              {busy === "restore" ? t("plus.restoring") : t("plus.restore")}
+      said={Boolean(note)}
+      plans={
+        <>
+          {offers && shown ? <PlanChoice offers={offers} plans={plans} plan={plan} onPlan={onPlan} save={save} life={life} /> : null}
+          {life && lifeOn ? <LifePlan quote={life.quote} /> : null}
+          {note}
+          <StaysFree className={cn((shown || note) && "mt-3", keepClassName)} />
+        </>
+      }
+      pay={
+        <>
+          {href ? (
+            <Link href={href} onClick={onNavigate} className={action}>
+              {join}
+            </Link>
+          ) : life && lifeOn ? (
+            <button type="button" onClick={life.onBuy} disabled={busy !== null} className={action}>
+              {busy === "buy" ? t("plus.opening") : t(life.quote.foundingLeft > 0 ? "plus.life.ctaFounding" : "plus.life.cta")}
             </button>
+          ) : (
+            <button type="button" onClick={onBuy} disabled={!chosen || busy !== null} className={action}>
+              {busy === "buy" ? t("plus.opening") : join}
+            </button>
+          )}
+
+          {lifeOn ? (
+            // One payment: nothing renews, so no renewal line; what it is, and who bills it.
+            <p className="ui-caption mt-2.5 text-balance text-center">{t("plus.life.fine")}</p>
+          ) : terms || cancel ? (
+            <p className="ui-caption mt-2.5 text-balance text-center">{[terms, renews, cancel].filter(Boolean).join(" ")}</p>
           ) : null}
-          <LegalLink doc="terms" className={links}>
-            {t("shop.terms")}
-          </LegalLink>
-          <LegalLink doc="privacy" className={links}>
-            {t("footer.privacy")}
-          </LegalLink>
-          {more}
-        </div>
-      </div>
-    </div>
+
+          <div className="ui-caption flex flex-wrap items-center justify-center gap-x-4 font-semibold">
+            {onRestore ? (
+              <button type="button" onClick={onRestore} disabled={busy !== null} className={cn(links, "disabled:opacity-50")}>
+                {busy === "restore" ? t("plus.restoring") : t("plus.restore")}
+              </button>
+            ) : null}
+            <LegalLink doc="terms" className={links}>
+              {t("shop.terms")}
+            </LegalLink>
+            <LegalLink doc="privacy" className={links}>
+              {t("footer.privacy")}
+            </LegalLink>
+            {more}
+          </div>
+        </>
+      }
+    />
+  );
+}
+
+/**
+ * The dock while the store is being asked: its own room, with what is already known in it (what stays free, that a plan
+ * renews and can be cancelled, the terms), and a quiet place where each plan and the button will stand. So the page comes
+ * whole and nothing in it moves when the prices come. Before, the apps drew nothing at all until the store had answered.
+ */
+export function PlansWaiting({ place, className, style, keepClassName }: { place: BuyPlace; className?: string; style?: CSSProperties; keepClassName?: string }) {
+  const { t } = useTranslate();
+  const large = useLargeLetters();
+  const quiet = "animate-pulse rounded-[14px] bg-fill motion-reduce:animate-none";
+  const links = "inline-flex min-h-11 min-w-11 items-center justify-center";
+  return (
+    <DockFrame
+      waiting
+      className={className}
+      style={style}
+      plans={
+        <>
+          <div aria-hidden className={cn("grid gap-2.5", large ? "grid-cols-1" : "grid-cols-2")}>
+            <span className={cn(quiet, "h-[92px]")} />
+            <span className={cn(quiet, "h-[92px]")} />
+          </div>
+          <StaysFree className={cn("mt-3", keepClassName)} />
+        </>
+      }
+      pay={
+        <>
+          <div aria-hidden className={cn(quiet, "h-[52px]")} />
+          <p className="ui-caption mt-2.5 text-balance text-center">{`${t("plus.fine.renews")} ${t(place === "store" ? "plus.billedThroughStore" : "plus.billedOnWeb")}`}</p>
+          <div className="ui-caption flex flex-wrap items-center justify-center gap-x-4 font-semibold">
+            <LegalLink doc="terms" className={links}>
+              {t("shop.terms")}
+            </LegalLink>
+            <LegalLink doc="privacy" className={links}>
+              {t("footer.privacy")}
+            </LegalLink>
+          </div>
+        </>
+      }
+    />
   );
 }
 
 /** A message in the dock: a failure, or a restore that found nothing. */
 export function DockNote({ children }: { children: ReactNode }) {
   return (
-    <p role="alert" className="mt-3 text-center font-sans text-caption leading-relaxed text-crimson-soft">
+    <p role="alert" className="mt-3 text-center font-sans text-[15px] leading-[1.4] text-red">
       {children}
     </p>
   );

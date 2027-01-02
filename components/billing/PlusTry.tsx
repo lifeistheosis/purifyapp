@@ -2,24 +2,26 @@
 
 // Purify Plus, try each feature: the owner's pick A of r3-07, "a live look"
 // (locked 2026-10-30; boards/purify-master/variants/r3-07-plus-try.png, his
-// notes 8 and 39 of build 80). Every row of the Plus page ends in Try it,
-// and Try it turns the page into that feature's own screen for a moment: the
-// real one, working (lib/premium/plusTry.ts says what each shows and why).
+// notes 8 and 39 of build 80). Every tile of the Plus page opens that
+// feature's own screen for a moment: the real one, working
+// (lib/premium/plusTry.ts says what each shows and why). Since the update
+// notes' N72 the tile grows into it and folds back into its place.
 //
 // Three pieces, for the three places the Plus page stands (the upgrade
 // sheet, the apps' /pricing and the website's):
 //
 //   usePlusTry     which feature is being tried, Next, and the way back.
-//   PlusTryHead    the arrow back to the list, the feature's name and
-//                  "Preview": in the sheet it is the sheet's own title bar.
+//   PlusTryHead    the feature's name, "Preview", and the way back to the
+//                  list: in the sheet it is the sheet's own title bar.
 //   PlusTryPage    the feature's screen in its window, a sound's minute, and
-//                  under it what stays free (or the sound and its minute)
-//                  with Next: the following feature, without going back.
+//                  under it what it does, what stays free (or the sound and
+//                  its minute), and Next: the following one, without going back.
 //
 // The plans stay held at the foot the whole time: each place keeps its dock
 // under the page. Each feature's screen is its own file (./plusTry), read the
 // first time it is tried, so the Plus page costs nothing more until then.
 
+import Link from "next/link";
 import { createElement, useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode, type RefObject } from "react";
 import { flushSync } from "react-dom";
 
@@ -33,11 +35,12 @@ import { useAmbience } from "@/lib/ambience/player";
 import { cn } from "@/lib/cn";
 import { exported } from "@/lib/errors/exported";
 import { useTapPart, type TapPart } from "@/lib/errors/useTapPart";
+import { PLUS_PLACES } from "@/lib/premium/plusPlaces";
 import { nextTryRow, trySoundOf } from "@/lib/premium/plusTry";
 import { beginTry, endTrySound, useTrySound } from "@/lib/premium/plusTrySound";
 import { plusRowsLedBy, rowsHere, type PlusRow } from "@/lib/premium/plusRows";
 import { useDesktopApp } from "@/lib/desktop/useDesktopApp";
-import { HOLD_MS, canMoveInPage, movePage } from "@/lib/ui/inPageMove";
+import { HOLD_MS, canMoveInPage, movePage, stuckOver } from "@/lib/ui/inPageMove";
 
 import { TryWindow } from "./plusTry/TryKit";
 
@@ -110,25 +113,13 @@ function FeatureScreen({ of, onGone, ...props }: TryProps & { of: TryScreen; onG
 /** The rows that can be tried: for the tests, which hold it to every row of the list. */
 export const TRY_PREVIEW_IDS: readonly string[] = Object.keys(PREVIEWS);
 
-/**
- * One feature's live preview, as Try it shows it, for a place other than the
- * Plus page: Your plan's posters (components/premium/FeatureShowcase.tsx,
- * build 89 note 12), where the reader has the feature (`owned`). His word:
- * "I want each one visualized, explained". Null for a row with none; one
- * that does not come gives way (`onGone`).
- */
-export function TryPreview({ row, owned = false, onGone }: { row: PlusRow; owned?: boolean; onGone: () => void }) {
-  const preview = PREVIEWS[row.id];
-  return preview ? <FeatureScreen key={row.id} of={preview} row={row} owned={owned} onGone={onGone} /> : null;
-}
-
 export type PlusTry = {
   /** The row being tried, or null for the list. */
   row: PlusRow | null;
   /** The row Next leads to, or null at the end of the list. */
   next: PlusRow | null;
-  /** Try a row: call it from the tap itself, so a sound may start. */
-  start: (id: string) => void;
+  /** Try a row: call it from the tap itself, so a sound may start. `from` is the tile that was tapped: it grows into the screen. */
+  start: (id: string, from?: HTMLElement | null) => void;
   /** Back to the list, at the row that was tried. */
   back: () => void;
 };
@@ -140,43 +131,72 @@ export type PlusTry = {
  *
  * `list` is the element the rows stand in: back puts the tried row in view.
  */
-export function usePlusTry(lead: string | null | undefined, list: RefObject<HTMLElement | null>): PlusTry {
+export function usePlusTry(lead: string | null | undefined, list: RefObject<HTMLElement | null>, owned = false): PlusTry {
   const [id, setId] = useState<string | null>(null);
   const tried = useRef<string | null>(null);
-  // The list and a feature's screen are two pages of one: Try it, Next and
-  // the way back cross-fade as a change inside the page (lib/ui/inPageMove.ts),
-  // the screen read first so it comes whole (HOLD_MS at the most).
-  const start = useCallback((next: string) => {
+  // The list and a feature's screen are two pages of one. A tile grows into the screen's window and folds back into its
+  // place, as a card's picture is carried into the page it opens; Next cross-fades (lib/ui/inPageMove.ts). The screen is
+  // read first so it comes whole (HOLD_MS at the most).
+  const start = useCallback((next: string, from?: HTMLElement | null) => {
     void Promise.race([readTryScreen(next), new Promise((resolve) => setTimeout(resolve, HOLD_MS))]).then(() =>
-      movePage(() => {
-        beginTry(next);
+      moveToTry(from, () => {
+        if (!owned) beginTry(next);
         tried.current = next;
         setId(next);
       }),
     );
-  }, []);
+  }, [owned]);
   const back = useCallback(() => {
     endTrySound();
     const was = tried.current;
     tried.current = null;
-    if (!canMoveInPage()) {
-      setId(null);
-      if (was) bringRowBack(list, was);
-      return;
-    }
-    movePage(() => {
-      // Drawn now, so the row is put back in view in the same change.
-      flushSync(() => setId(null));
-      if (was) list.current?.querySelector<HTMLElement>(`[data-plus-feature="${CSS.escape(was)}"]`)?.scrollIntoView({ block: "center" });
-    });
+    moveFromTry(list, was, () => setId(null));
   }, [list]);
   // Leaving the screen ends the sound with it.
   useEffect(() => () => endTrySound(), []);
   return useTryRows(lead, id, start, back);
 }
 
+/** The screen's window, which a tile grows into. */
+const tryWindow = () => document.querySelector<HTMLElement>("[data-plus-try] [data-plus-try-window]");
+
+/**
+ * What stands over the page while a tile grows or folds: the bars at its head (in the sheet, the sheet's own) and the plans at
+ * its foot, each in its own picture, so the tile passes under them.
+ */
+const standing = (from: Element | null): Element[] => {
+  const sheet = from?.closest(".ui-sheet");
+  const over = [...stuckOver(from), ...(sheet?.firstElementChild ? [sheet.firstElementChild] : []), ...(sheet ?? document).querySelectorAll("[data-plans-dock]")];
+  return over.filter((el) => !from?.contains(el));
+};
+
+/** The change that opens a feature's screen: out of its tile where one was tapped, and across from another feature's screen. */
+export function moveToTry(from: HTMLElement | null | undefined, open: () => void): void {
+  if (!from || !canMoveInPage()) return movePage(open);
+  movePage(open, { grows: [from], glides: standing(from), into: tryWindow });
+}
+
+/** The way back: the list again, at the row that was tried, its screen folding into the row's own tile. */
+export function moveFromTry(list: RefObject<HTMLElement | null>, was: string | null, close: () => void): void {
+  const tile = () => (was ? (list.current?.querySelector<HTMLElement>(`[data-plus-feature="${CSS.escape(was)}"]`) ?? null) : null);
+  if (!canMoveInPage()) {
+    close();
+    if (was) bringRowBack(list, was);
+    return;
+  }
+  const from = tryWindow();
+  movePage(
+    () => {
+      // Drawn now, so the row is put back in view in the same change.
+      flushSync(close);
+      tile()?.scrollIntoView({ block: "center" });
+    },
+    from ? { grows: [from], glides: standing(from), into: () => tile()?.firstElementChild } : {},
+  );
+}
+
 /** The row being tried and the one after it, in the order the list shows them. */
-export function useTryRows(lead: string | null | undefined, id: string | null, start: (id: string) => void, back: () => void): PlusTry {
+export function useTryRows(lead: string | null | undefined, id: string | null, start: PlusTry["start"], back: () => void): PlusTry {
   const desktopApp = useDesktopApp();
   const rows = useMemo(() => rowsHere(plusRowsLedBy(lead), { desktopApp }), [lead, desktopApp]);
   const row = id ? (rows.find((r) => r.id === id) ?? null) : null;
@@ -197,53 +217,55 @@ export function bringRowBack(list: RefObject<HTMLElement | null>, id: string): v
 }
 
 /**
- * The preview's title bar: the arrow back to the list, the feature's name
- * with "Preview" under it, and in the sheet its close. In the sheet it stands
- * in the sheet's own title bar, under the handle that still drags it.
+ * The name of the part that is open, and the way out of it. In the sheet it stands in the sheet's own title bar, under the
+ * handle that still drags it: the arrow back to the parts, the name with "Preview" under it, and the sheet's close. On the page
+ * it is the page's own name, and what closes it is a close: the top bar's arrow is the one arrow on the screen, and it leaves
+ * the page, so a second one beside it said the same and did another thing.
  *
- * The name takes two lines before it is cut (1.9): one line cut "Candlelight
- * and Monastery reading" to "Candlelight and Monastery rea..." on a phone,
- * and the longer languages cut more.
+ * The name is never cut: it takes the lines it needs (1.9 gave it two, when one line cut "Candlelight and Monastery reading" on
+ * a phone), and has the whole width between the buttons, which keep to its first line.
  *
- * The name stands over "Preview" and has the bar's whole width between the
- * way back and the close (1.9, Admin's pick A of 2026-11-10). "Preview" stood
- * beside the name and did not give way, so the name had 120 to 130px on a
- * 360-wide phone: "Nineteen reading modes" was cut there in Greek and in
- * Georgian, and in seven languages at 320. The way back and the close keep
- * to the bar's middle however tall the name makes it.
+ * For a reader who has it (`owned`, their plan) it is no preview, and the name stands alone.
  */
-export function PlusTryHead({ name, onBack, onClose }: { name: string; onBack: () => void; onClose?: () => void }) {
+export function PlusTryHead({ name, onBack, onClose, owned = false }: { name: string; onBack: () => void; onClose?: () => void; owned?: boolean }) {
   const { t } = useTranslate();
+  if (!onClose) {
+    return (
+      <div className="flex items-start gap-3 pb-4" data-plus-try-head="">
+        <div className="min-w-0 flex-1 pt-1">
+          <h1 className="text-balance font-sans text-[28px] font-semibold leading-[1.15] tracking-[-0.015em] text-ink">{name}</h1>
+          {owned ? null : <p className="ui-line mt-1">{t("profile.previewing")}</p>}
+        </div>
+        <button type="button" onClick={onBack} aria-label={t("common.close")} className="tap-press ui-icon shrink-0 bg-fill text-ink">
+          <Close size={18} />
+        </button>
+      </div>
+    );
+  }
   return (
     <div className="flex items-center gap-1.5 pb-2 pe-2 ps-1.5" data-plus-try-head="">
-      <button type="button" onClick={onBack} aria-label={t("common.back")} className="tap-press grid h-11 w-11 shrink-0 place-items-center rounded-full">
-        <span className="grid size-9 place-items-center rounded-full bg-paper/[0.06] text-paper ring-1 ring-inset ring-paper/[0.12]">
-          <ChevronLeft size={18} className="rtl:-scale-x-100" />
-        </span>
+      <button type="button" onClick={onBack} aria-label={t("common.back")} className="tap-press ui-icon shrink-0">
+        <ChevronLeft size={22} className="rtl:-scale-x-100" />
       </button>
       <div className="min-w-0 flex-1">
-        <p className="line-clamp-2 font-sans text-ui font-semibold leading-tight text-paper">{name}</p>
-        <span className="mt-0.5 block font-sans text-[13px] font-medium leading-tight text-paper/50">{t("profile.previewing")}</span>
+        <p className="font-sans text-[17px] font-semibold leading-tight text-ink">{name}</p>
+        {owned ? null : <span className="ui-caption mt-0.5 block leading-tight">{t("profile.previewing")}</span>}
       </div>
-      {onClose ? (
-        <button
-          type="button"
-          aria-label={t("common.close")}
-          onClick={onClose}
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-pill text-paper/65 hover:text-paper"
-        >
-          <Close size={16} />
-        </button>
-      ) : null}
+      <button type="button" aria-label={t("common.close")} onClick={onClose} className="ui-icon shrink-0 text-quiet hover:text-ink">
+        <Close size={18} />
+      </button>
     </div>
   );
 }
 
 /**
- * The feature's own screen, then (for a sound) its minute passing, then one
- * line: what stays free, or the sound and its minute, and Next. `head` stands
+ * The feature's own screen, then (for a sound) its minute passing, then what
+ * it does, what stays free, or the sound and its minute, and Next. `head` stands
  * above it where the place has no title bar of its own (the apps' screen).
  * A screen that does not come leads back to the list (`onGone`).
+ *
+ * `owned`, on the plan of a reader who has Plus (build 89 note 12, his word: "I want each one visualized, explained"): the
+ * same screen with no lock and no minute, and under it the way to the real thing where it has a page (lib/premium/plusPlaces.ts).
  */
 export function PlusTryPage({
   row,
@@ -251,17 +273,20 @@ export function PlusTryPage({
   onNext,
   onGone,
   head,
+  owned = false,
 }: {
   row: PlusRow;
   next: PlusRow | null;
   onNext: (id: string) => void;
   onGone: () => void;
   head?: ReactNode;
+  owned?: boolean;
 }) {
   const { t } = useTranslate();
   const preview = PREVIEWS[row.id];
   const top = useRef<HTMLDivElement>(null);
-  const sound = trySoundOf(row.id);
+  const sound = owned ? null : trySoundOf(row.id);
+  const place = owned ? PLUS_PLACES[row.id] : undefined;
 
   // Each feature opens at its top, and so does the page around it.
   useEffect(() => {
@@ -271,34 +296,33 @@ export function PlusTryPage({
   return (
     <div ref={top} data-plus-try={row.id} className="scroll-mt-[calc(env(safe-area-inset-top,0px)+0.75rem)] pb-1">
       {head}
-      {preview ? <FeatureScreen key={row.id} of={preview} row={row} onGone={onGone} /> : null}
+      {preview ? <FeatureScreen key={row.id} of={preview} row={row} owned={owned} onGone={onGone} /> : null}
       {sound ? <TryMinute /> : null}
-      <div className="mt-2.5 flex items-start justify-between gap-3">
-        {sound ? (
-          // The sound's line in the room of the longest: every sound's line stands in the same place,
-          // unseen, so a name that takes two lines where Rain's took one grows nothing as it begins (the
-          // strip's tile moved 13.3px under the finger at 390 as the sea began; Updates 28's walk).
-          <p data-try-sound-line="" className="grid min-w-0 font-sans text-[13px] leading-[1.4] text-paper/60">
-            <span className="col-start-1 row-start-1">
-              <SoundLine fallback={sound} />
-            </span>
-            <SoundLineRoom />
-          </p>
-        ) : (
-          <p className="min-w-0 font-sans text-[13px] leading-[1.4] text-paper/60">{row.keep ? t(row.keep) : null}</p>
-        )}
-        {next ? (
-          <button
-            type="button"
-            onClick={() => onNext(next.id)}
-            data-plus-try-next={next.id}
-            className="tap-press -my-3 inline-flex min-h-11 shrink-0 items-center gap-0.5 font-sans text-[13px] font-semibold text-paper"
-          >
-            {t("plus.try.next", { feature: t(next.name) })}
-            <ChevronRight size={13} className="rtl:-scale-x-100" />
-          </button>
-        ) : null}
-      </div>
+      <p className="ui-line mt-4 text-ink">{t(row.body)}</p>
+      {sound ? (
+        // The sound's line in the room of the longest: every sound's line stands in the same place,
+        // unseen, so a name that takes two lines where Rain's took one grows nothing as it begins (the
+        // strip's tile moved 13.3px under the finger at 390 as the sea began; Updates 28's walk).
+        <p data-try-sound-line="" className="ui-caption mt-1.5 grid min-w-0">
+          <span className="col-start-1 row-start-1">
+            <SoundLine fallback={sound} />
+          </span>
+          <SoundLineRoom />
+        </p>
+      ) : row.keep && !owned ? (
+        <p className="ui-caption mt-1.5">{t(row.keep)}</p>
+      ) : null}
+      {place ? (
+        <Link href={place} data-plus-place={row.id} className="tap-press ui-full mt-5 w-full">
+          {t("plusNew.open")}
+        </Link>
+      ) : null}
+      {next ? (
+        <button type="button" onClick={() => onNext(next.id)} data-plus-try-next={next.id} className={cn("tap-press ui-quiet w-full", place ? "mt-3" : "mt-4")}>
+          {t("plus.try.next", { feature: t(next.name) })}
+          <ChevronRight size={16} className="shrink-0 rtl:-scale-x-100" />
+        </button>
+      ) : null}
     </div>
   );
 }
@@ -339,10 +363,10 @@ function TryMinute() {
   // the line starts where the minute is, not at its beginning.
   const behind = minute.startedAt ? Math.max(0, now - minute.startedAt) : 0;
   return (
-    <div aria-hidden className="plus-try-minute relative mt-3.5 h-0.5 overflow-hidden rounded-full bg-paper/15">
+    <div aria-hidden className="plus-try-minute relative mt-3.5 h-0.5 overflow-hidden rounded-full bg-line">
       <span
         key={minute.startedAt}
-        className={cn("plus-try-minute-fill absolute inset-0 origin-left rounded-full bg-paper rtl:origin-right", minute.ended && "is-ended")}
+        className={cn("plus-try-minute-fill absolute inset-0 origin-left rounded-full bg-ink rtl:origin-right", minute.ended && "is-ended")}
         style={{ animationDelay: `-${behind}ms` }}
       />
     </div>

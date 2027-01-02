@@ -37,10 +37,10 @@ export default function TryMark({ row }: TryProps) {
     <>
       <TryWindow label={t(row.name)}>
         <div className="px-4 pb-16 pt-5">
-          <article className="rounded-2xl border border-paper/10 bg-night-soft p-4">
+          <article className="rounded-2xl border border-line bg-card p-4">
             <div className="flex items-center gap-3">
               <CommunityAvatar name={name} url={picture} />
-              <span className="flex min-w-0 items-center gap-1 font-sans text-ui font-semibold text-paper">
+              <span className="flex min-w-0 items-center gap-1 font-sans text-ui font-semibold text-ink">
                 <span className="truncate">{name}</span>
                 <SupporterMark tier={on ? "plus" : null} />
               </span>
@@ -48,16 +48,16 @@ export default function TryMark({ row }: TryProps) {
             </div>
             {/* The app's own English verse, so it says so and runs left to right in every language, as the page of
                 Scripture in the previews does (TryBible.tsx): in Arabic and Urdu its full stop stood at its start. */}
-            <p lang="en" dir="ltr" className="mt-3 font-serif text-body leading-[1.6] text-paper/90">
+            <p lang="en" dir="ltr" className="mt-3 font-serif text-body leading-[1.6] text-ink">
               {johnVerse(POST_VERSE)}
             </p>
-            <p className="mt-1.5 font-sans text-caption text-paper/50">{reference(POST_VERSE)}</p>
+            <p className="mt-1.5 font-sans text-caption text-quiet">{reference(POST_VERSE)}</p>
           </article>
         </div>
       </TryWindow>
 
       {/* As Settings asks it: the question, then On and Off. */}
-      <p className="mt-4 font-sans text-ui font-semibold text-paper">{t("settings.showSupporterMark")}</p>
+      <p className="mt-4 font-sans text-ui font-semibold text-ink">{t("settings.showSupporterMark")}</p>
       <TrySwitch
         label={t("settings.showSupporterMark")}
         value={on ? "on" : "off"}

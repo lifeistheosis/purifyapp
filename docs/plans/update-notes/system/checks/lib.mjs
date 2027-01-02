@@ -162,6 +162,7 @@ export async function openApp(b, to, o = {}) {
   const said = [];
   await serveLikeTheShell(ctx, OUT, {});
   const asked = await asReader(ctx, now, o);
+  if (o.before) await o.before(ctx); // what else stands in this phone before the app opens: its store (own/checks/phone-store.mjs)
   const page = await ctx.newPage();
   if (o.ios15) await page.route((u) => u.origin === ORIGIN && u.pathname.endsWith(".css"), (r) => r.fulfill({ status: 200, contentType: "text/css", body: onIos15(fs.readFileSync(path.join(OUT, path.normalize(new URL(r.request().url()).pathname)), "utf8")) }));
   page.on("pageerror", (e) => said.push(`THROWN ${String(e.stack ?? e).slice(0, 300)}`));

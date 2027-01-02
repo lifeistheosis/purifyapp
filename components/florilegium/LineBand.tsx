@@ -8,7 +8,7 @@
 // quarter larger or more, takes the whole width for its words, and who said it stands small at the foot.
 
 import Link from "next/link";
-import { useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { FacePortrait } from "@/components/today/FacePortrait";
@@ -18,25 +18,14 @@ import type { SourcePicture } from "@/lib/florilegium/pictures";
 import { getLocale } from "@/lib/i18n/locales";
 import { textDir } from "@/lib/i18n/textDir";
 import { standsOn } from "@/lib/today/saintFaces";
-import { onPhoneLetters } from "@/lib/ui/phoneLetters";
+import { useLargeLetters } from "@/lib/ui/largeLetters";
 
 import { SourceMark } from "./Cover";
 
 /** Words longer than this are set a step smaller, as on Today. */
 export const LONG_WORDS = 90;
 
-// Read from where it is written (lib/ui/phoneTextSize.ts), never as a computed style: every card asks, and each asking would
-// have the whole page's styles worked out anew while it opens.
-const letters = () => Number(document.documentElement.style.getPropertyValue("--letters")) || 1;
-
-/** Whether the phone's letters are so large that two things no longer stand side by side. */
-export function useLargeLetters(): boolean {
-  return useSyncExternalStore(
-    onPhoneLetters,
-    () => letters() >= 1.25,
-    () => false,
-  );
-}
+export { useLargeLetters };
 
 /** Who said it and where: the two lines a source is, for a Father and for a verse. */
 export const sourceOf = (item: FlorilegiumItem | FlorilegiumItemInput): { name: string; work: string | null } =>

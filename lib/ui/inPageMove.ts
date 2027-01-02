@@ -75,6 +75,13 @@ export type MoveParts = {
    * cross-fades (his word, 2026-12-17: "can we optimize the switching between days on the calendar?").
    */
   rest?: "still";
+  /**
+   * What the first part that grows has become, asked for once the change is made: a tile that opens into another thing in
+   * the same page (a part of Plus into its own screen, components/billing/PlusTry.tsx) and back again. It wears the same
+   * name, so the browser moves the one box into the other, as a card's picture is carried into the page it opens. Null when
+   * it is not there: the tile then folds away with the rest.
+   */
+  into?: () => Element | null | undefined;
 };
 
 /** On the root while a move whose rest stands still is pictured (MoveParts.rest). */
@@ -316,6 +323,15 @@ function picture(update: () => unknown, parts: MoveParts, fallback: () => void):
   ending = transition.finished.then(undress, undress);
 }
 
+/** The part's name handed on to what it has become (MoveParts.into): taken off the old one, which may still be in the page. */
+function handOn(parts: MoveParts): void {
+  const to = parts.into?.() as HTMLElement | null | undefined;
+  if (!to) return;
+  for (const el of worn) if (el !== to && el.style.viewTransitionName === GROWS[0]) el.style.viewTransitionName = "";
+  to.style.viewTransitionName = GROWS[0];
+  if (!worn.includes(to)) worn.push(to);
+}
+
 /** Make a change inside the page now, moved as a page switch is where motion is on. */
 export function movePage(update: () => void, parts: MoveParts = {}): void {
   if (!canMoveInPage()) {
@@ -328,7 +344,14 @@ export function movePage(update: () => void, parts: MoveParts = {}): void {
     done = true;
     update();
   };
-  picture(() => flushSync(once), parts, once);
+  picture(
+    () => {
+      flushSync(once);
+      handOn(parts);
+    },
+    parts,
+    once,
+  );
 }
 
 /**

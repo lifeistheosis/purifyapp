@@ -23,29 +23,29 @@ export default function PremiumPage() {
 }
 
 /*
- * Redrawn 2026-09-28 with the premium redesign, in the language of the
- * paywall beside it (/pricing): graphite cards warmed with the owner's antique
- * gold, every paid feature with its own mark, prices in DM Sans, and no DM
- * Serif Display anywhere, at the owner's request.
+ * The three plans side by side, for a visitor who wants to compare them: the page that sells Plus, in the apps and on the
+ * website, is /pricing (his yes of 2026-12-14, "point all Plus links to one page"). Its cards are his calls of 2026-11-29
+ * (components/premium/PlanCards.tsx). Drawn in the one design with the update notes' N72: the page's name and its line at the
+ * start of the page as on every other, flat cards, no light, no pill.
  */
 function PremiumView() {
   return (
-    <div className="bg-page">
+    <div className="bg-page pb-16 md:pb-24">
       {/* Recognizes a signed-in subscriber; renders nothing for free users. */}
       <CurrentPlanBanner />
-      {/* Hero */}
-      <section className="relative overflow-hidden px-5 pb-10 pt-16 md:px-8 md:pb-14 md:pt-24">
-        <div className="relative mx-auto max-w-[820px] text-center">
-          <p className="mb-4 inline-flex items-center gap-2 font-sans text-detail font-semibold text-quiet">
+
+      <header className="px-5 pt-5 md:px-8 md:pt-12">
+        <div className="mx-auto max-w-[1120px]">
+          <p className="ui-caption font-semibold">
             <T k="plus.badge" />
           </p>
-          <h1 className="text-display-sm leading-[1.05] text-ink md:text-display">
+          <h1 className="mt-1 max-w-[560px] text-balance font-sans text-[28px] font-semibold leading-[1.15] tracking-[-0.015em] text-ink">
             <T k="premium.h1" />
           </h1>
-          <p className="mx-auto mt-6 max-w-[620px] font-sans text-body leading-relaxed text-quiet md:text-lede">
+          <p className="ui-text mt-2 max-w-[620px] text-quiet">
             <T k="premium.lede" />
           </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-5 flex flex-wrap gap-2.5">
             {/* Each glides to its plan (components/ui/GlideLink.tsx): a plain
                 link jumped there at once (Gate 2.0). */}
             <GlideLink href="#plus" className={PREMIUM_CTA}>
@@ -58,45 +58,31 @@ function PremiumView() {
             </GlideLink>
           </div>
         </div>
-      </section>
+      </header>
 
       {/* The plans */}
-      <section className="px-5 pb-6 md:px-8">
+      <section className="px-5 pt-8 md:px-8 md:pt-12">
         <div className="mx-auto max-w-[1120px]">
-          <div className="mb-8 text-center md:mb-10">
-            <h2 className="text-title text-ink"><T k="premium.plansHeading" /></h2>
-            <p className="mx-auto mt-3 max-w-[520px] font-sans text-ui text-quiet"><T k="premium.plansSub" /></p>
-          </div>
+          <h2 className="ui-heading"><T k="premium.plansHeading" /></h2>
+          <p className="ui-line mb-4 mt-1"><T k="premium.plansSub" /></p>
 
           <PlanCards />
 
-          <p className="mt-6 text-center font-sans text-caption leading-[1.6] text-quiet"><T k={PRO_TERMS} /></p>
+          <p className="mt-4 font-sans text-caption leading-[1.6] text-quiet"><T k={PRO_TERMS} /></p>
+          <p className="ui-caption mt-3"><T k="plus.promise.supporters" /></p>
         </div>
       </section>
 
-      {/* Plus promise + support */}
-      <section className="px-5 pb-20 md:px-8 md:pb-28">
-        <div className="mx-auto max-w-[820px]">
-          <p className="mx-auto max-w-[640px] text-center font-sans text-caption leading-[1.7] text-quiet">
-            <T k="plus.promise.supporters" />
-          </p>
-
-          <div
-            className="dark-island ui-card mt-10 text-center"
-          >
-            <div className="flex justify-center">
-              <LampMark />
-            </div>
-            <p className="mt-4 font-heading text-title font-semibold text-ink"><T k="premium.supportKicker" /></p>
-            <p className="mx-auto mt-3 max-w-[460px] font-sans text-ui leading-relaxed text-quiet">
-              <T k="premium.supportLine" />
-            </p>
-            <Link href="/support" className={cn(PREMIUM_GHOST, "mt-6")}>
-              <T k="premium.supportCta" />
-              <ArrowRight />
-            </Link>
-            <p className="mt-4 font-sans text-caption text-quiet"><T k="premium.supportFoot" /></p>
-          </div>
+      {/* A gift, for a reader who wants neither plan */}
+      <section className="px-5 pt-8 md:px-8">
+        <div className="ui-card mx-auto max-w-[1120px]">
+          <h2 className="ui-heading"><T k="premium.supportKicker" /></h2>
+          <p className="ui-line mt-1 max-w-[620px]"><T k="premium.supportLine" /></p>
+          <Link href="/support" className={cn(PREMIUM_GHOST, "mt-4")}>
+            <T k="premium.supportCta" />
+            <ArrowRight />
+          </Link>
+          <p className="ui-caption mt-3"><T k="premium.supportFoot" /></p>
         </div>
       </section>
     </div>
@@ -104,15 +90,6 @@ function PremiumView() {
 }
 
 /* ── Marks ─────────────────────────────────────────────────────────── */
-
-function LampMark() {
-  return (
-    <svg width={30} height={30} viewBox="0 0 24 24" aria-hidden>
-      <path d="M12 3c2.5 3 4 5 4 7.5a4 4 0 1 1-8 0C8 8.5 9.5 6 12 3z" fill="#eaeaec" fillOpacity="0.9" />
-      <path d="M12 8.5c1 1.1 1.5 2 1.5 3a1.5 1.5 0 1 1-3 0c0-1 0.5-1.9 1.5-3z" fill="#131315" fillOpacity="0.6" />
-    </svg>
-  );
-}
 
 function ArrowRight() {
   return (

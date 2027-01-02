@@ -1,193 +1,223 @@
 "use client";
 
-// Each part of Plus, shown as it looks (1.9, the fifteen screens' round 3).
-// The fresh eyes' finding on the Plus page: "A good opening picture, then
-// eight identical boxed cards, each an icon tile, a paragraph and 'Try it'."
-// The direction: "show each part of Plus as it looks: a reading mode worn, a
-// journal cover, the Greek beside a verse".
+// What a reader gets from Plus, each part shown and said plainly (the update notes' N72, his words: "a revamped purify plus
+// paywall page"). Before, the parts stood one under another between hairlines, a long grey page under a picture that said
+// nothing of them. Now they stand as a wall of tiles: the picture of each is the part itself, made from the app's own
+// component or file for it, and under it its name and one short line.
 //
-// So under the library each part stands as a specimen of itself, made from the
-// app's own component or picture for it, with its name and its one line under
-// it in the rows' own keys (lib/premium/plusRows.ts), one under another with
-// a hairline between and no box around any:
+//   Word study          John 1:1 in the Greek beside the English, the studied word marked
+//   the reading modes   three looks' own pages, edge to edge
+//   Cross-references    a verse of John 1 and the places it echoes, from the chapter's own file
+//   the journal         three of the covers its picker offers
+//   Listen offline      a saved recording's cover, and its check
+//   Ambience            the sounds' photographs
+//   Compare             Psalm 50:1 in the app's English and the Greek Church's text, each at its own place
+//   the plans           the days of one, those read filled
+//   Remember the verse  John 1:5 with its longer words left blank
+//   the Florilegium     two Fathers' faces, as a gathering wears them
+//   every device        a verse marked in the highlight's own gold
+//   history             the Thread's own map, and where one council went
+//   the profile         the reader's own picture in a frame
+//   the mark            the mark by the reader's name
 //
-//   Word study          John 1:1 in the Greek beside the English, from the
-//                       chapter's own file, the studied word marked
-//   the reading modes   a look's own tile (LookTile), three of the
-//                       palettes Plus adds, side by side
-//   Cross-references    a verse of John 1 and the places it echoes, from the
-//                       chapter's own file
-//   the journal         three of the covers its picker offers, as it draws them
-//   Listen offline      a saved recording's row: its cover, the player's own
-//                       line and the check
-//   Ambience            the sounds' photographs, as the sheet's tiles wear them
-//   Compare             Psalm 50:1 in the app's English and the Greek
-//                       Church's text, each at its own place
-//   the profile         the avatar in three of its frames
-//   the mark            the mark by a name, as Community shows it
-//
-// A part with no honest specimen (the plans, Remember the verse, the
-// Florilegium, every device, history) stands plainly: its name and its line,
-// with no icon tile. The specimens differ in shape because the things differ.
-//
-// The whole piece is the way to try it, where the row ended in "Try it"
-// before: one button, named by the part, as tall as the piece. A specimen is
-// a picture of the part and is hidden from a screen reader; the name and the
-// line are what it reads. What each specimen shows is said, and held to the
-// app's data, in lib/premium/plusParts.ts.
-//
-// The upgrade sheet (components/billing/UpgradeModal.tsx) shows these parts
-// too when no lock leads it, as from the header's Plus button, so both doors
-// to Plus show the same. Opened by a lock, it keeps its rows
-// (PlusFeatureRows): there the lock's own feature leads, lit, in the lock's
-// words.
+// A tap opens the part: its tile grows into its own screen, working (components/billing/PlusTry.tsx). A picture is hidden
+// from a screen reader; the name and the line are what it reads. What each picture shows is said, and held to the app's data,
+// in lib/premium/plusParts.ts. The upgrade sheet (components/billing/UpgradeModal.tsx) shows the same tiles: opened by a lock,
+// that lock's part stands first and wide, in the lock's own words, with what stays free beside it.
 
+import Link from "next/link";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 
-import { ChantCover } from "@/components/chants/ChantCover";
 import { CommunityAvatar } from "@/components/community/CommunityAvatar";
 import { SupporterMark } from "@/components/community/SupporterMark";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { AmbiencePhoto } from "@/components/player/AmbiencePhoto";
+import { FeatureMark } from "@/components/premium/PremiumUI";
 import { BIBLE_START_SIZE, FONT_CLASSES, useReaderPrefs } from "@/components/reader/ReaderPrefs";
 import { LookTile } from "@/components/settings/ReadingModePages";
 import { ArrivingImage } from "@/components/ui/ArrivingImage";
+import { Bookmark } from "@/components/ui/icons/Bookmark";
 import { Check } from "@/components/ui/icons/Check";
-import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { AMBIENCE_TRACKS } from "@/lib/ambience/ambience";
 import { loadInterlinear } from "@/lib/bible/chapterData";
 import { unpackCrossRefs, type StoredCrossRefs } from "@/lib/bible/crossRefPack";
 import { crossRefNumbers, type CrossRefItem } from "@/lib/bible/crossRefShape";
 import { DOWNLOADABLE_BIBLES } from "@/lib/bible/downloads/catalog";
-import { chantTitleKey } from "@/lib/chants/names";
+import { highlightVars } from "@/lib/bible/highlightColors";
 import { cn } from "@/lib/cn";
 import { useDesktopApp } from "@/lib/desktop/useDesktopApp";
 import { textDir } from "@/lib/i18n/textDir";
 import {
   PART_COMPARE,
   PART_COVERS,
-  PART_FRAMES,
+  PART_FATHERS,
+  PART_LINES,
+  PART_MARKED,
   PART_MODES,
   PART_OFFLINE,
+  PART_PLACES,
+  PART_PLAN,
   PART_REFS,
   PART_SOUNDS,
   PART_WORD,
-  isPartSpecimen,
-  type PartSpecimen,
+  tileSizes,
+  type TileSize,
 } from "@/lib/premium/plusParts";
-import { PLUS_ROWS, rowsHere, type PlusRow } from "@/lib/premium/plusRows";
+import { plusRowsLedBy, rowLeads, rowsHere, type PlusRow } from "@/lib/premium/plusRows";
+import { TRY_REMEMBER_VERSE, TRY_THREAD } from "@/lib/premium/plusTry";
 import { TRY_COMPARE, TRY_COMPARE_BIBLES, TRY_COMPARE_ENGLISH } from "@/lib/premium/tryCompare";
 import { DECORATIONS } from "@/lib/profile/cosmetics";
 import { useMyPicture } from "@/lib/profile/myPicture";
 import { READING_THEMES } from "@/lib/reader/readingModes";
-import { JOHN_1_OPENING, PREVIEW_CHAPTER } from "@/lib/settings/preview";
+import { stepWords } from "@/lib/remember/blanks";
+import { johnVerse } from "@/lib/settings/preview";
+import { useLargeLetters } from "@/lib/ui/largeLetters";
+import { useRowsNow } from "@/lib/ui/useRowsNow";
 import { familyOf } from "@/lib/ui/warmFaces";
 
 /** The Greek in the Bible's Greek face, as the reader sets it. */
 const GREEK = { fontFamily: "var(--font-greek), serif" } as const;
 
-/** A specimen's small line: the house's (round 1). */
-const SMALL = "font-sans text-caption font-semibold text-paper/55";
+/** Where the journal's covers and the Fathers' icons are kept (public/saints/icons, carried in the apps). */
+const ICONS_AT = "/saints/icons/";
 
-/** Where the journal's covers are kept (public/saints/icons, carried in the apps). */
-const COVERS_AT = "/saints/icons/";
+/** The tiles the page draws as it opens: two screens of them. The rest come once it has opened (lib/ui/useRowsNow.ts). */
+const AT_ONCE = 8;
 
 /**
- * Every part of Plus, one under another. `onTry` is Try it: the feature's own
- * screen for a moment (components/billing/PlusTry.tsx), called from the tap.
- * The list rises in as one block, as the rows it replaces did.
+ * Every part of Plus. `onTry` opens one: its own screen for a moment, called from the tap itself with the tile that was
+ * tapped, so the one can grow into the other. `hrefFor` makes the tiles doors instead, for a reader who has Plus.
  */
 export function PlusParts({
+  lead,
   onTry,
+  hrefFor,
+  onLeave,
   upTo,
   className,
 }: {
-  onTry?: (id: string) => void;
-  /** Draw only the first `upTo` parts (the upgrade sheet as it rises, lib/premium/sheetParts.ts); the line under the list comes with the last. */
+  /** The lock the sheet was opened by: its part first, wide, in the lock's words. */
+  lead?: string | null;
+  onTry?: (id: string, tile: HTMLElement) => void;
+  hrefFor?: (id: string) => string | undefined;
+  /** Called as a door is opened (the sheet closes). */
+  onLeave?: () => void;
+  /** Draw only the first `upTo` tiles (the upgrade sheet as it rises, lib/premium/sheetParts.ts). */
   upTo?: number;
   className?: string;
 }) {
   const { t } = useTranslate();
   const desktopApp = useDesktopApp();
-  const rows = rowsHere(PLUS_ROWS, { desktopApp });
-  const all = upTo === undefined || upTo >= rows.length;
+  const large = useLargeLetters();
+  const rows = rowsHere(plusRowsLedBy(lead), { desktopApp });
+  const led = rowLeads(lead, { desktopApp });
+  const sizes = tileSizes(rows.map((r) => r.id), led);
+  const now = useRowsNow(rows.length, AT_ONCE);
   return (
-    <div className={className}>
-      <ul className="paywall-in divide-y divide-paper/10" style={{ animationDelay: "280ms" }} aria-label={t("plus.sheet.title")} data-plus-parts="">
-        {(all ? rows : rows.slice(0, upTo)).map((row) => (
-          <PlusPart key={row.id} row={row} onTry={onTry ? () => onTry(row.id) : undefined} />
-        ))}
-      </ul>
-    </div>
+    <ul className={cn("grid gap-3", !large && "grid-cols-2", className)} aria-label={t("plus.sheet.title")} data-plus-parts="">
+      {rows.slice(0, Math.min(upTo ?? rows.length, now)).map((row, i) => (
+        <PlusTile key={row.id} row={row} size={sizes[i]} led={led && i === 0} large={large} onTry={onTry} href={hrefFor?.(row.id)} onLeave={onLeave} />
+      ))}
+    </ul>
   );
 }
 
-/** One part: its specimen where it has one, its name, its line, and the chevron of a piece that opens. */
-function PlusPart({ row, onTry }: { row: PlusRow; onTry?: () => void }) {
+/**
+ * Two small tiles on one line share the height of their pictures, so their names stand level: the picture and the words are two
+ * rows of the page's own grid (a subgrid). Where the browser has none (iOS 15), each tile is as tall as its own words ask.
+ */
+const LEVEL =
+  "supports-[grid-template-rows:subgrid]:row-span-2 supports-[grid-template-rows:subgrid]:grid supports-[grid-template-rows:subgrid]:grid-rows-subgrid supports-[grid-template-rows:subgrid]:gap-y-0";
+const PLAIN = cn("ui-card flex h-full w-full flex-col overflow-hidden p-0", LEVEL);
+const TILE = cn("press-card text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink", PLAIN);
+
+/** One part: its picture, its name and its line. The one a lock was for says what the lock has always said, and what stays free. */
+function PlusTile({
+  row,
+  size,
+  led,
+  large,
+  onTry,
+  href,
+  onLeave,
+}: {
+  row: PlusRow;
+  size: TileSize;
+  led: boolean;
+  /** One to a line, whatever its size. */
+  large: boolean;
+  onTry?: (id: string, tile: HTMLElement) => void;
+  href?: string;
+  onLeave?: () => void;
+}) {
   const { t } = useTranslate();
-  const piece = (
+  const wide = size === "wide" || large;
+  const tile = (
     <>
-      {isPartSpecimen(row.id) ? <Specimen id={row.id} /> : null}
-      <span className="flex items-center gap-3">
-        <span className="min-w-0 flex-1">
-          <span className="block font-heading text-title-sm font-semibold leading-[1.2] text-paper">{t(row.name)}</span>
-          <span className="mt-1.5 block font-sans text-detail leading-[1.5] text-paper/65">{t(row.body)}</span>
-        </span>
-        {onTry ? <ChevronRight size={18} className="shrink-0 text-paper/45 rtl:-scale-x-100" /> : null}
+      <TilePicture id={row.id} wide={wide} low={led} />
+      <span className={cn("flex flex-1 flex-col", wide ? "px-5 pb-5 pt-4" : "px-4 pb-4 pt-3")}>
+        <span className={cn("block text-balance", wide ? "ui-heading" : "ui-text font-semibold leading-[1.25]")}>{led && row.title ? t(row.title) : t(row.name)}</span>
+        <span className={cn("mt-1 block", wide ? "ui-line" : "ui-caption")}>{led ? t(row.body) : t(PART_LINES[row.id])}</span>
+        {led && row.keep ? <span className="ui-caption mt-2 block">{t(row.keep)}</span> : null}
+        {led && onTry ? <span className="ui-quiet ui-small mt-4 self-start bg-card">{t("plus.try.open")}</span> : null}
       </span>
     </>
   );
   return (
-    <li data-plus-feature={row.id} data-plus-part={isPartSpecimen(row.id) ? "specimen" : "plain"}>
-      {onTry ? (
-        <button
-          type="button"
-          onClick={onTry}
-          data-plus-try-open={row.id}
-          className="press-card block w-full py-7 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
-        >
-          {piece}
+    <li data-plus-feature={row.id} data-plus-tile={size} data-lead={led ? "" : undefined} className={cn("min-w-0", LEVEL, size === "wide" && !large && "col-span-2")}>
+      {href ? (
+        <Link href={href} onClick={onLeave} data-plus-door={row.id} className={TILE}>
+          {tile}
+        </Link>
+      ) : onTry ? (
+        <button type="button" onClick={(e) => onTry(row.id, e.currentTarget)} data-plus-try-open={row.id} className={TILE}>
+          {tile}
         </button>
       ) : (
-        <div className="py-7">{piece}</div>
+        <div className={PLAIN}>{tile}</div>
       )}
     </li>
   );
 }
 
-const SPECIMENS: Readonly<Record<PartSpecimen, () => ReactNode>> = {
-  "word-study": WordSpecimen,
-  "reading-modes": ModesSpecimen,
-  "cross-refs": RefsSpecimen,
-  journal: CoversSpecimen,
-  offline: SavedSpecimen,
-  ambience: SoundsSpecimen,
-  compare: CompareSpecimen,
-  profile: FramesSpecimen,
-  "supporter-mark": MarkSpecimen,
+type Picture = (is: { wide: boolean }) => ReactNode;
+
+/** Each part's picture, by its row's id. */
+const PICTURES: Readonly<Record<string, Picture>> = {
+  "word-study": WordPicture,
+  "reading-modes": LooksPicture,
+  "cross-refs": RefsPicture,
+  journal: CoversPicture,
+  offline: SavedPicture,
+  ambience: SoundsPicture,
+  compare: ComparePicture,
+  plans: PlanPicture,
+  remember: RememberPicture,
+  florilegium: FathersPicture,
+  sync: MarkedPicture,
+  "immersive-history": MapPicture,
+  profile: FramePicture,
+  "supporter-mark": MarkPicture,
+  "discord-frames": DiscordPicture,
 };
 
-/** A part's specimen: a picture of it, over its name. Hidden from a screen reader, and never in the way of the tap. */
-function Specimen({ id }: { id: PartSpecimen }) {
-  const Drawn = SPECIMENS[id];
+/** The ids drawn here: for the tests, which hold them to every row of the list. */
+export const PART_PICTURE_IDS: readonly string[] = Object.keys(PICTURES);
+
+/** A part's picture, over its name. Hidden from a screen reader, and never in the way of the tap. `low`: the part a lock was for, whose words and its Try have to stand in the sheet's first screen with it. */
+function TilePicture({ id, wide, low = false }: { id: string; wide: boolean; low?: boolean }) {
+  const Drawn = PICTURES[id];
   return (
-    <span aria-hidden data-plus-specimen={id} className="pointer-events-none mb-5 block empty:hidden">
-      <Drawn />
+    <span aria-hidden data-plus-specimen={id} className={cn("pointer-events-none relative flex flex-col overflow-hidden bg-fill", wide && !low ? "min-h-[172px]" : "min-h-[132px]")}>
+      {Drawn ? <Drawn wide={wide} /> : null}
     </span>
   );
 }
 
-/** A verse of John 1, in the app's own words (lib/settings/preview.ts, the Bible's own file). */
-function johnVerse(n: number): string {
-  return JOHN_1_OPENING.find((v) => v.n === n)?.text ?? "";
-}
-
 /**
- * A chapter's file, asked for once the page is up (app/bible-data, carried in
- * the apps and read from the page's own origin): undefined while it comes,
- * null if it could not be read.
+ * A file the page shows a piece of, asked for once the page is up (app/bible-data, carried in the apps and read from the
+ * page's own origin): undefined while it comes, null if it could not be read.
  */
-function useChapterFile<T>(load: () => Promise<T | null>): T | null | undefined {
+function useFileOf<T>(load: () => Promise<T | null>): T | null | undefined {
   const [file, setFile] = useState<T | null | undefined>(undefined);
   useEffect(() => {
     let live = true;
@@ -199,7 +229,7 @@ function useChapterFile<T>(load: () => Promise<T | null>): T | null | undefined 
     return () => {
       live = false;
     };
-    // The loaders below are fixed: one chapter, asked for once.
+    // The loaders below are fixed: one file, asked for once.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return file;
@@ -226,7 +256,7 @@ function useFaceFor(words: string): boolean {
     const family = familyOf("--font-greek")?.split(",")[0]?.trim();
     if (!fonts?.load || !family) return done();
     try {
-      void fonts.load(`21px ${family}`, words).then(done, done);
+      void fonts.load(`22px ${family}`, words).then(done, done);
     } catch {
       // A font string the browser cannot read: the words are drawn in what there is.
       return done();
@@ -240,49 +270,51 @@ function useFaceFor(words: string): boolean {
   return ready;
 }
 
-/** Word study: the verse in the Greek, the studied word marked, and the app's English under it. */
-function WordSpecimen() {
+/** Word study: the verse in the Greek, the studied word marked, and the app's English under it. With no Greek to be had, the word alone. */
+function WordPicture() {
   const { font } = useReaderPrefs(BIBLE_START_SIZE);
-  const greek = useChapterFile(loadGreek);
+  const greek = useFileOf(loadGreek);
   const line = greek?.text[PART_WORD.verse] ?? "";
   const faceReady = useFaceFor(line);
-  // With no Greek to show there is no specimen: the part stands plainly.
-  if (greek === null) return null;
   const word = greek?.tokens[PART_WORD.verse]?.find((token) => token.s === PART_WORD.strongs)?.w ?? null;
   const pieces = word ? line.split(word) : [line];
   return (
-    <>
-      {/* The verse's room on a phone while the file and its face come, so nothing under it moves: three lines, the
-          most John 1:1 takes at 360 to 390px (two at 412), the verse in the middle of it (Gate 2.1-3, finding C:
-          two lines were kept, the verse took three, and what stood under it moved a line as it arrived). */}
-      <span className="flex min-h-[4.65em] flex-col justify-center text-[21px] leading-[1.55] sm:min-h-[1.55em]">
-        <span lang="grc" dir="ltr" style={GREEK} className={cn("block text-paper", !faceReady && "invisible")}>
-          {pieces.map((piece, i) => (
-            <span key={i}>
-              {i > 0 ? <span className="underline decoration-paper/45 decoration-1 underline-offset-[6px]">{word}</span> : null}
-              {piece}
-            </span>
-          ))}
-        </span>
+    <span className="flex flex-1 flex-col justify-center px-5 py-5">
+      {/* The verse's room on a phone while the file and its face come, so nothing under it moves: three lines, the most
+          John 1:1 takes at 360 to 434 wide, the verse in the middle of it (Gate 2.1-3, finding C). */}
+      <span className="flex min-h-[4.5em] flex-col justify-center text-[22px] leading-[1.5] sm:min-h-[3em]">
+        {greek === null ? (
+          <span lang="grc" dir="ltr" style={GREEK} className="block text-[44px] leading-[1.2] text-ink">
+            {PART_WORD.lemma}
+          </span>
+        ) : (
+          <span lang="grc" dir="ltr" style={GREEK} className={cn("block text-ink", !faceReady && "invisible")}>
+            {pieces.map((piece, i) => (
+              <span key={i}>
+                {i > 0 ? <span className="underline decoration-quiet decoration-2 underline-offset-[7px]">{word}</span> : null}
+                {piece}
+              </span>
+            ))}
+          </span>
+        )}
       </span>
-      <span lang="en" dir="ltr" className={cn("mt-2.5 block text-ui leading-[1.6] text-paper/65", FONT_CLASSES[font])}>
+      <span lang="en" dir="ltr" className={cn("mt-3 block text-[15px] leading-[1.5] text-quiet", FONT_CLASSES[font])}>
         {johnVerse(PART_WORD.verse)}
       </span>
-    </>
+    </span>
   );
 }
 
-/** The reading modes: three looks Plus adds, each as the tile a reader picks it by. */
-function ModesSpecimen() {
+/** The reading modes: three looks Plus adds, each a page of its own in its own colors, edge to edge. */
+function LooksPicture() {
   const { t } = useTranslate();
   const { font } = useReaderPrefs(BIBLE_START_SIZE);
   return (
-    // Three across the narrowest phone.
-    <span className="flex gap-2.5" style={{ "--look-w": "min(112px, calc((100% - 20px) / 3))", "--look-h": "176px", "--look-type": "15px" } as CSSProperties}>
+    <span className="flex flex-1 items-stretch" style={{ "--look-h": "204px", "--look-type": "15px" } as CSSProperties}>
       {PART_MODES.map((id) => {
         const mode = READING_THEMES.find((m) => m.id === id);
         return (
-          <span key={id} className="look">
+          <span key={id} className="look min-w-0 [&>.look-tile]:h-full [&>.look-tile]:rounded-none! [&>.look-tile]:after:hidden" style={{ width: "auto", flex: "1 1 0" }}>
             <LookTile id={id} name={(mode?.labelKey ? t(mode.labelKey) : mode?.label) ?? ""} font={font} />
           </span>
         );
@@ -297,96 +329,211 @@ const loadRefs = (): Promise<Record<number, CrossRefItem[]> | null> =>
     .then((r) => (r.ok ? (r.json() as Promise<StoredCrossRefs>) : null))
     .then((packed) => (packed ? unpackCrossRefs(packed, () => null) : null));
 
-/** Cross-references: a verse, and the places it echoes. */
-function RefsSpecimen() {
+/** Cross-references: the places a verse echoes; where there is the room, the verse over them. */
+function RefsPicture({ wide }: { wide: boolean }) {
   const { t } = useTranslate();
   const { font } = useReaderPrefs(BIBLE_START_SIZE);
-  const refs = useChapterFile(loadRefs);
+  const refs = useFileOf(loadRefs);
   const places = refs?.[PART_REFS.verse]?.slice(0, PART_REFS.most) ?? [];
-  if (refs === null || (refs && places.length === 0)) return null;
   const reference = `${t(`bible.books.${PART_REFS.book}`)} ${PART_REFS.chapter}:${PART_REFS.verse}`;
   return (
-    <>
-      <span lang="en" dir="ltr" className={cn("block text-lede leading-[1.5] text-paper/90", FONT_CLASSES[font])}>
-        {johnVerse(PART_REFS.verse)}
-      </span>
-      <span className={cn(SMALL, "mt-3 block")}>{t("bible.crossRefsFor", { reference })}</span>
-      {/* A line's room while the file comes. */}
-      <span className="mt-1 flex min-h-[21px] flex-wrap gap-x-4 gap-y-1 font-sans text-ui text-paper/85">
+    <span className={cn("flex flex-1 flex-col justify-center py-4", wide ? "px-5" : "px-4")}>
+      <span className="ui-caption block">{reference}</span>
+      {wide || (refs !== undefined && places.length === 0) ? (
+        <span lang="en" dir="ltr" className={cn("mt-1 block text-[17px] leading-[1.45] text-ink", FONT_CLASSES[font])}>
+          {johnVerse(PART_REFS.verse)}
+        </span>
+      ) : null}
+      {/* The lines' room while the file comes. */}
+      <span className={cn("mt-2 flex font-sans text-[15px] font-semibold leading-[1.35] text-ink", wide ? "min-h-[21px] flex-wrap gap-x-5 gap-y-1" : "min-h-[69px] flex-col gap-1 empty:hidden")}>
         {places.map((place, i) => (
-          <span key={i} className="whitespace-nowrap">{`${t(`bible.books.${place.book}`)} ${crossRefNumbers(place)}`}</span>
+          <span key={i} className="underline decoration-quiet decoration-1 underline-offset-4">{`${t(`bible.books.${place.book}`)} ${crossRefNumbers(place)}`}</span>
         ))}
       </span>
-    </>
+    </span>
   );
 }
 
-/** The journal: three of its covers, at the size and cut its cover picker draws them (components/journal/PageBlocks.tsx). */
-function CoversSpecimen() {
+/** The journal: three of the covers a page of it may wear, side by side. */
+function CoversPicture() {
   return (
-    <span className="flex gap-2.5">
+    <span className="absolute inset-0 flex gap-[2px]">
       {PART_COVERS.map((file) => (
-        <span key={file} className="relative h-[112px] w-[88px] shrink-0 overflow-hidden rounded-[14px] bg-paper/[0.07]">
-          <ArrivingImage src={`${COVERS_AT}${file}`} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-[50%_22%]" />
+        <span key={file} className="relative min-w-0 flex-1 overflow-hidden bg-line">
+          <ArrivingImage src={`${ICONS_AT}${file}`} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover object-[50%_22%]" />
         </span>
       ))}
     </span>
   );
 }
 
-/** Listen offline: a saved recording's row, its cover, the player's own line for it, and the check. */
-function SavedSpecimen() {
-  const { t } = useTranslate();
-  if (!PART_OFFLINE) return null;
+/** Listen offline: a saved recording's cover, and the check it wears once it is kept. */
+function SavedPicture() {
   return (
-    <span className="flex items-center gap-3.5">
-      <ChantCover cover={{ src: PART_OFFLINE.cover, alt: "" }} size="thumb" className="w-14 shrink-0 rounded-[10px]" />
-      <span className="min-w-0 flex-1 font-sans text-ui font-semibold leading-[1.4] text-paper">
-        {t("player.offline.saved", { book: t(chantTitleKey(PART_OFFLINE.key)) })}
+    <span className="absolute inset-0 flex">
+      {PART_OFFLINE ? (
+        <span className="relative min-w-0 flex-[2.2] overflow-hidden bg-line">
+          <ArrivingImage src={PART_OFFLINE.cover} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+        </span>
+      ) : null}
+      <span className="grid flex-1 place-items-center">
+        <span className="ui-check size-9" data-on="">
+          <Check size={20} strokeWidth={2.4} />
+        </span>
       </span>
-      <Check size={18} className="shrink-0 text-paper" />
     </span>
   );
 }
 
-/** Ambience: the first sounds, each in its photograph over its name, as the ambience sheet's tiles are. */
-function SoundsSpecimen() {
-  const { t } = useTranslate();
+/** Ambience: the first sounds' photographs, the rain large and the two others beside it. */
+function SoundsPicture() {
+  const [first, ...others] = AMBIENCE_TRACKS.slice(0, PART_SOUNDS);
   return (
-    <span className="flex gap-2">
-      {AMBIENCE_TRACKS.slice(0, PART_SOUNDS).map((track) => (
-        // Upright, as the sheet's tiles are: the picture over the name, which keeps two lines' room so a long one is whole.
-        <span key={track.id} className="flex h-[112px] min-w-0 flex-1 flex-col overflow-hidden rounded-[12px] bg-paper/[0.05] ring-1 ring-inset ring-paper/10">
-          <AmbiencePhoto track={track} className="" />
-          <span className="block min-h-[2.3em] px-2.5 pb-2.5 pt-1 font-sans text-[13px] font-semibold leading-[1.15] text-paper [overflow-wrap:anywhere]">{t(track.labelKey)}</span>
-        </span>
-      ))}
+    <span className="absolute inset-0 flex gap-[2px]">
+      <span className="relative min-w-0 flex-[1.7] overflow-hidden" style={{ backgroundColor: first.photo.ground }}>
+        <ArrivingImage src={first.photo.src} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
+        {others.map((track) => (
+          <span key={track.id} className="relative min-h-0 flex-1 overflow-hidden" style={{ backgroundColor: track.photo.ground }}>
+            <ArrivingImage src={track.photo.src} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+          </span>
+        ))}
+      </span>
     </span>
   );
 }
 
-/** Compare: one verse in the app's English and in the Greek Church's text, each at the place its own numbering puts it. */
-function CompareSpecimen() {
+/** Compare: one verse in the app's English and in the Greek Church's text, two pages side by side, each at the place its own numbering puts it. */
+function ComparePicture() {
   const { t } = useTranslate();
   const { font } = useReaderPrefs(BIBLE_START_SIZE);
+  const large = useLargeLetters();
   const bible = DOWNLOADABLE_BIBLES.find((b) => b.id === PART_COMPARE);
   const theirs = TRY_COMPARE_BIBLES.find((r) => r.bible === PART_COMPARE);
   if (!bible || !theirs) return null;
-  const psalms = t(`bible.books.${TRY_COMPARE.book}`);
   return (
-    <>
-      <span className={cn(SMALL, "block")}>{`${psalms} ${TRY_COMPARE.chapter}:${TRY_COMPARE.verse}`}</span>
-      <span lang="en" dir="ltr" className={cn("mt-1 block text-ui leading-[1.6] text-paper/90", FONT_CLASSES[font])}>
-        {TRY_COMPARE_ENGLISH}
+    <span className={cn("grid flex-1", !large && "grid-cols-2")}>
+      <span className="flex flex-col px-4 py-5 ps-5">
+        <span className="ui-caption block">{`${t(`bible.books.${TRY_COMPARE.book}`)} ${TRY_COMPARE.chapter}:${TRY_COMPARE.verse}`}</span>
+        <span lang="en" dir="ltr" className={cn("mt-2 block text-[15px] leading-[1.5] text-ink", FONT_CLASSES[font])}>
+          {TRY_COMPARE_ENGLISH}
+        </span>
       </span>
-      <span className={cn(SMALL, "mt-3.5 block")}>
-        <span lang={bible.textLang} dir={textDir(bible.textLang)}>{bible.title}</span>
-        {` · ${theirs.at}`}
+      <span className={cn("flex flex-col border-line px-4 py-5 pe-5", large ? "border-t" : "border-s")}>
+        <span className="ui-caption block">{theirs.at}</span>
+        <span lang={bible.textLang} dir={textDir(bible.textLang)} style={GREEK} className="mt-2 block text-[16px] leading-[1.5] text-ink">
+          {theirs.words}
+        </span>
       </span>
-      <span lang={bible.textLang} dir={textDir(bible.textLang)} style={GREEK} className="mt-1 block text-[16px] leading-[1.6] text-paper/90">
-        {theirs.words}
+    </span>
+  );
+}
+
+/** The plans: one of them by its name, and its days, those read filled. */
+function PlanPicture({ wide }: { wide: boolean }) {
+  const { t } = useTranslate();
+  return (
+    <span className={cn("flex flex-1 flex-col justify-center gap-3 py-4", wide ? "px-5" : "px-4")}>
+      <span className="block font-sans text-[15px] font-semibold leading-[1.3] text-ink">{t(`plans.${PART_PLAN.id}.name`)}</span>
+      <span className="grid w-full max-w-[200px] grid-cols-7 gap-[6px]">
+        {Array.from({ length: PART_PLAN.days }, (_, i) => (
+          <span key={i} className={cn("aspect-square rounded-full", i < PART_PLAN.read ? "bg-accent" : "shadow-[inset_0_0_0_1.5px_var(--quiet)]")} />
+        ))}
       </span>
-    </>
+    </span>
+  );
+}
+
+/** Remember the verse: the verse with its longer words left blank, as its card on Today leaves them. */
+function RememberPicture({ wide }: { wide: boolean }) {
+  const { font } = useReaderPrefs(BIBLE_START_SIZE);
+  return (
+    <span className={cn("flex flex-1 items-center py-4", wide ? "px-5" : "px-4")}>
+      <span lang="en" dir="ltr" className={cn("block text-[16px] leading-[1.7] text-ink", FONT_CLASSES[font])}>
+        {stepWords(johnVerse(TRY_REMEMBER_VERSE), 1).map((w, i) => (
+          <span key={i}>
+            {i ? " " : null}
+            {w.lead}
+            {w.blank ? <span className="rounded-[6px] bg-line px-1 text-transparent">{w.word}</span> : w.word}
+            {w.tail}
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
+/** The Florilegium: two Fathers' faces side by side, as the cover of a gathering of their lines is. */
+function FathersPicture() {
+  return (
+    <span className="absolute inset-0 flex gap-[2px]">
+      {PART_FATHERS.map(({ file, point: [x, y] }) => (
+        <span key={file} className="relative min-w-0 flex-1 overflow-hidden bg-line">
+          <ArrivingImage
+            src={`${ICONS_AT}${file}`}
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 h-full w-full scale-[1.3] object-cover"
+            style={{ objectPosition: `${x * 100}% ${y * 60}%`, transformOrigin: `${x * 100}% ${y * 80}%` }}
+          />
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** Every device: a verse the reader marked, in the highlight's own gold, and the bookmark at its side. */
+function MarkedPicture({ wide }: { wide: boolean }) {
+  const { font } = useReaderPrefs(BIBLE_START_SIZE);
+  return (
+    <span className={cn("flex flex-1 flex-col justify-center gap-2.5 py-4", wide ? "px-5" : "px-4")}>
+      <span lang="en" dir="ltr" className={cn("block text-[16px] leading-[1.6] text-ink", FONT_CLASSES[font])}>
+        <span data-hl-color="gold" style={highlightVars("gold") as CSSProperties} className="box-decoration-clone rounded-[6px] bg-[var(--hl-verse)]">
+          {johnVerse(PART_MARKED.verse)}
+        </span>
+      </span>
+      <Bookmark size={20} className="text-quiet" />
+    </span>
+  );
+}
+
+const loadLand = (): Promise<string | null> =>
+  fetch("/history-land.json")
+    .then((r) => (r.ok ? (r.json() as Promise<{ land?: string }>) : null))
+    .then((d) => d?.land ?? null);
+
+/** The piece of the history map the tile shows, in the map's own units: from Italy to Constantinople. */
+const MAP = { x: 3226, y: 366, w: 408, h: 184 } as const;
+/** A point on a screen, in the map's units, at the width of a phone's tile. */
+const UNIT = MAP.w / 391;
+
+/** History: the Thread's own map, and where one council went, the last of its places marked as the map marks where the reader stands. */
+function MapPicture() {
+  const land = useFileOf(loadLand);
+  const places = PART_PLACES.map((name) => TRY_THREAD.steps.map((s) => s.place).find((p) => p?.name === name) ?? (TRY_THREAD.home?.name === name ? TRY_THREAD.home : null)).filter((p) => p !== null && p !== undefined);
+  return (
+    <svg viewBox={`${MAP.x} ${MAP.y} ${MAP.w} ${MAP.h}`} preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
+      {land ? <path d={land} className="fill-line" /> : null}
+      {places.map((p, i) => {
+        const last = i === places.length - 1;
+        const east = p.x > MAP.x + MAP.w / 2;
+        return (
+          <g key={p.name}>
+            <circle cx={p.x} cy={p.y} r={(last ? 6.5 : 4) * UNIT} className={last ? "fill-accent" : "fill-quiet"} />
+            <text
+              x={p.x + (east ? -10 : 12) * UNIT}
+              y={p.y + 4.5 * UNIT}
+              textAnchor={east ? "end" : "start"}
+              fontSize={13 * UNIT}
+              className="fill-ink font-sans font-semibold"
+            >
+              {p.name}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
   );
 }
 
@@ -397,32 +544,35 @@ function useMe(): { name: string; picture: string | null } {
   return me.state === "in" ? { name: me.name, picture: me.picture } : { name: t("nav.you"), picture: null };
 }
 
-/** The profile: the avatar in the first of its frames, each with its name. */
-function FramesSpecimen() {
-  const { t } = useTranslate();
+/** The profile: the reader's own picture in a frame. */
+function FramePicture() {
   const me = useMe();
   return (
-    <span className="flex gap-6">
-      {DECORATIONS.slice(0, PART_FRAMES).map((frame) => (
-        <span key={frame} className="flex flex-col items-center gap-2.5">
-          <CommunityAvatar name={me.name} url={me.picture} size={56} decoration={frame} ring={1} />
-          <span className="font-sans text-caption text-paper/65">{t(`profile.frameName.${frame}`)}</span>
-        </span>
-      ))}
+    <span className="grid flex-1 place-items-center">
+      <CommunityAvatar name={me.name} url={me.picture} size={76} decoration={DECORATIONS[2]} />
     </span>
   );
 }
 
-/** The mark: by a name, as a post in Community carries it. */
-function MarkSpecimen() {
+/** The mark: by the reader's name, as a post in Community carries it. */
+function MarkPicture() {
   const me = useMe();
   return (
-    <span className="flex items-center gap-3">
-      <CommunityAvatar name={me.name} url={me.picture} />
-      <span className="flex min-w-0 items-center gap-1 font-sans text-ui font-semibold text-paper">
+    <span className="flex flex-1 items-center justify-center gap-2 px-4">
+      <CommunityAvatar name={me.name} url={me.picture} size={40} />
+      <span className="flex min-w-0 items-center gap-1 font-sans text-[17px] font-semibold text-ink">
         <span className="truncate">{me.name}</span>
         <SupporterMark tier="plus" />
       </span>
+    </span>
+  );
+}
+
+/** The Windows app's Discord status: the portrait, ringed. */
+function DiscordPicture() {
+  return (
+    <span className="grid flex-1 place-items-center text-ink">
+      <FeatureMark id="discord-frames" size={56} />
     </span>
   );
 }

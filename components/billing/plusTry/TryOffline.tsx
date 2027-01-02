@@ -78,8 +78,8 @@ export default function TryOffline({ row }: TryProps) {
         />
         <div className="mt-5 flex w-full max-w-[300px] items-end justify-between gap-3">
           <div className="min-w-0">
-            <p className="font-heading text-[22px] font-semibold leading-tight text-paper">{`${name} ${TRY_CHAPTER.chapter}`}</p>
-            {figureName ? <p className="mt-1 truncate font-sans text-detail text-paper/55">{figureName}</p> : null}
+            <p className="font-heading text-[22px] font-semibold leading-tight text-ink">{`${name} ${TRY_CHAPTER.chapter}`}</p>
+            {figureName ? <p className="mt-1 truncate font-sans text-detail text-quiet">{figureName}</p> : null}
           </div>
           {phase.look === "saving" ? (
             <SaveOfflineMark look="saving" share={total ? done / total : 0} label={t("player.offline.saving", { done, total })} className="-me-2.5" />
@@ -100,13 +100,13 @@ export default function TryOffline({ row }: TryProps) {
             />
           )}
         </div>
-        <p role="status" className="mt-3 flex min-h-11 flex-wrap items-center justify-center gap-x-2 text-center font-sans text-caption text-paper/60">
+        <p role="status" className="mt-3 flex min-h-11 flex-wrap items-center justify-center gap-x-2 text-center font-sans text-caption text-quiet">
           {line ? <span>{line}</span> : null}
           {phase.look === "saved" && phase.open ? (
             <button
               type="button"
               onClick={() => setPhase({ look: "save" })}
-              className="tap-press hit-44 px-1 font-semibold text-paper/85 underline-offset-4 hover:underline"
+              className="tap-press hit-44 px-1 font-semibold text-ink underline-offset-4 hover:underline"
             >
               {t("player.offline.remove")}
             </button>

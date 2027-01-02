@@ -70,13 +70,13 @@ export default function TryDiscord({ row }: TryProps) {
       <TryWindow label={t(row.name)}>
         <div className="pb-14 pt-2">
           <DiscordPreviewCard request={request} status={null} example on origin={isNativeClient() ? SITE_URL : ""} />
-          <p className="px-5 font-sans text-caption leading-[1.5] text-paper/55">
+          <p className="px-5 font-sans text-caption leading-[1.5] text-quiet">
             {t("settings.discordSeasonToday", { color: t(`settings.discordColor.${today.color}`), reason: t(`desktop.presence.season.${today.reason}`) })}
           </p>
         </div>
       </TryWindow>
 
-      <div role="radiogroup" aria-label={t("settings.discordColors")} className="plus-try-track mt-3.5 flex justify-between gap-1 rounded-pill p-1.5">
+      <div role="radiogroup" aria-label={t("settings.discordColors")} className="mt-3.5 flex justify-between gap-1 rounded-[14px] bg-fill p-1.5">
         {SEASON_COLORS.map((c) => (
           <button
             key={c}
@@ -87,7 +87,7 @@ export default function TryDiscord({ row }: TryProps) {
             onClick={() => setChosen(c === today.color ? null : c)}
             className={cn(
               "paywall-choice grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 p-[3px]",
-              color === c ? "border-paper" : "border-transparent",
+              color === c ? "border-ink" : "border-transparent",
             )}
           >
             <span aria-hidden className="block h-full w-full rounded-full" style={{ background: SWATCH[c] }} />
@@ -95,7 +95,7 @@ export default function TryDiscord({ row }: TryProps) {
         ))}
       </div>
 
-      <p className="mt-4 font-sans text-ui font-semibold text-paper">{t("settings.discordGilded")}</p>
+      <p className="mt-4 font-sans text-ui font-semibold text-ink">{t("settings.discordGilded")}</p>
       <TrySwitch
         label={t("settings.discordGilded")}
         value={gilded ? "on" : "off"}

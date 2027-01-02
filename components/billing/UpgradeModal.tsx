@@ -12,12 +12,14 @@ import {
   useState,
 } from "react";
 
-import { DockNote, KeptHero, PlansDock, PlusFeatureRows, PlusReviews, LibraryPicture } from "@/components/billing/KeptPaywall";
+import { DockNote, KeptCard, PlansDock, PlusReviews } from "@/components/billing/KeptPaywall";
 import { PlusParts } from "@/components/billing/PlusParts";
-import { PlusTryHead, PlusTryPage, TRY_PREVIEW_IDS, bringRowBack, useTryRows } from "@/components/billing/PlusTry";
+import { PlusTryHead, PlusTryPage, TRY_PREVIEW_IDS, moveFromTry, moveToTry, readTryScreen, useTryRows, type PlusTry } from "@/components/billing/PlusTry";
 import { PREMIUM_CTA } from "@/components/premium/PremiumUI";
+import { Check } from "@/components/ui/icons/Check";
 import { useDesktopApp } from "@/lib/desktop/useDesktopApp";
-import { PLUS_ROWS, rowLeads, rowsHere } from "@/lib/premium/plusRows";
+import { PLUS_PLACES } from "@/lib/premium/plusPlaces";
+import { PLUS_ROWS, rowsHere } from "@/lib/premium/plusRows";
 import { useSheetParts } from "@/lib/premium/sheetParts";
 import { beginTry, endTrySound } from "@/lib/premium/plusTrySound";
 import { countBought, countLock } from "@/lib/analytics/lockCount";
@@ -30,6 +32,8 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { emitEntitlementsChanged } from "@/lib/entitlements/refresh";
 import { useIsNative } from "@/lib/platform/native";
+import { HOLD_MS } from "@/lib/ui/inPageMove";
+import { useLargeLetters } from "@/lib/ui/largeLetters";
 import { firstPlan, type Plan, type PlusOffers } from "@/lib/billing/offers";
 import {
   billingAvailable,
@@ -85,17 +89,18 @@ import {
  * that when sources disagree you write no price at all. A store-supplied price
  * cannot disagree with the store.
  *
- * DRAWN (1.8) as the owner locked the paywall on 2026-10-27, round 10 R2
- * (components/billing/KeptPaywall.tsx): "Purify is kept by those it helps"
- * over the library, then every Plus feature in depth, the one the lock was
- * for first and lit in the words this sheet always had for it (its
- * headline, its body, what stays free), then the plans held at the bottom:
- * Yearly and Monthly, the billed price large and the month it comes to
- * small, the trial when the store grants it, the button, the small print,
- * Restore purchases (the apps), Terms and Privacy. The plan a reader picks
- * is the one bought; it was always the year before, with no choice shown.
- * "Not now" went with the redraw: the sheet's own close, a tap outside it,
- * a pull down and Back all still close it.
+ * DRAWN anew for the update notes' N72 (his words, 2026-12-31: "a revamped
+ * purify plus paywall page"), from the pieces the page at /pricing is made
+ * of (components/billing/KeptPaywall.tsx): every part of Plus a tile that
+ * shows it, the one the lock was for first and wide, in the words this sheet
+ * always had for it (its headline, its body, what stays free), then why Plus
+ * exists under our picture of the library, what readers say, and the plans
+ * held at the bottom: Yearly and Monthly side by side, each with the price it
+ * bills, the trial when the store grants it, the button, the small print,
+ * Restore purchases (the apps), Terms and Privacy. The plan a reader picks is
+ * the one bought. The order he locked as R2 on 2026-10-27 had the library
+ * first and the features as rows under it. The sheet's own close, a tap
+ * outside it, a pull down and Back all still close it.
  *
  * The owner's second round (2026-10-28, "add every single thing we left
  * out"): the button says "Start 7 days free" when the store grants this
@@ -104,11 +109,11 @@ import {
  * and two or three of the stores' own reviews, word for word, stand between
  * the features and the plans.
  *
- * Try each feature (r3-07, his pick A, 2026-10-30): every row ends in Try
- * it, and the sheet becomes that feature's own screen for a moment
- * (components/billing/PlusTry.tsx), its title bar the way back, Next on to
- * the following feature, the plans still held at the foot. A preview shows
- * and never grants: entitlements are the server's alone.
+ * Try each feature (r3-07, his pick A, 2026-10-30): a tap on a tile grows it
+ * into that feature's own screen for a moment (components/billing/PlusTry.tsx),
+ * the sheet's title bar the way back, Next on to the following feature, the
+ * plans still held at the foot. A preview shows and never grants:
+ * entitlements are the server's alone.
  */
 
 /** Which lock the reader just met. Chooses which feature leads the sheet, lit, and its words; nothing else. */
@@ -223,11 +228,12 @@ export function UpgradeModalProvider({
   }, []);
 
   const tryFeature = useCallback(
-    (id: string) => {
+    (id: string, from?: HTMLElement | null) => {
       // A feature's Try it opened, with the lock the sheet opened on (1.9, lib/analytics/moreCounting.ts).
       countPlusStep(feature ?? "general", "tried");
+      // In the tap itself, so a sound may start; its screen is read before the tile grows into it (HOLD_MS at the most).
       beginTry(id);
-      setTrying(id);
+      void Promise.race([readTryScreen(id), new Promise((resolve) => setTimeout(resolve, HOLD_MS))]).then(() => moveToTry(from, () => setTrying(id)));
     },
     [feature],
   );
@@ -433,25 +439,11 @@ export function UpgradeModalProvider({
   );
 }
 
-/** The Plus tools a new subscriber is shown the way to, in the order of
- *  the Plus list (lib/premium/plans.ts). */
-const UNLOCKED: { key: string; href: string }[] = [
-  { key: "plus.active.crossrefs", href: "/bible/john/1" },
-  { key: "plus.active.wordstudy", href: "/bible/john/1" },
-  { key: "plus.active.journal", href: "/journal" },
-  { key: "plus.active.plans", href: "/plans" },
-  { key: "plus.active.modes", href: "/bible/john/1" },
-  { key: "plus.active.florilegium", href: "/florilegium" },
-];
-
 /**
- * The sheet itself, as the owner locked the paywall (1.8, round 10 R2):
- * "Purify is kept by those it helps" over our own picture of the library,
- * then every Plus feature in depth with the one this lock was for first and
- * lit, then what readers say in the stores, then the plans and the action
- * held at the bottom of the sheet while the rest scrolls under them
- * (components/billing/KeptPaywall.tsx). The sheet's own title bar names
- * Purify Plus and closes it. No gold, and the only stars are the reviewers'.
+ * The sheet itself: what a reader gets, each part a tile that shows it, the one this lock was for first; why Plus exists;
+ * what readers say in the stores; and the plans and the action held at the bottom of the sheet while the rest scrolls under
+ * them (components/billing/KeptPaywall.tsx). The sheet's own title bar names Purify Plus and closes it. No gold, and the
+ * only stars are the reviewers'.
  */
 function UpgradeSheet({
   feature,
@@ -484,27 +476,20 @@ function UpgradeSheet({
   onClose: () => void;
   /** The feature being tried, by its row's id (r3-07 A). */
   trying: string | null;
-  onTry: (id: string) => void;
+  onTry: PlusTry["start"];
   onLeaveTry: () => void;
 }) {
   const { t } = useTranslate();
   const done = phase === "active";
   const list = useRef<HTMLDivElement>(null);
-  // A lock's own row leads, lit in the lock's words. Opened by the header's
-  // Plus button, or by anything else no row leads, the sheet shows the Plus
-  // page's own parts instead (round 3 of the fifteen screens), so both doors
-  // to Plus show the same.
+  const large = useLargeLetters();
   const desktopApp = useDesktopApp();
-  const ledBy = rowLeads(feature, { desktopApp });
   // The first screen's parts at the tap, the rest once the sheet has risen
   // (build 103 note 3: the whole sheet drawn in the tap held it still).
   const partsTotal = rowsHere(PLUS_ROWS, { desktopApp }).length;
   const parts = useSheetParts(feature !== null && !done, partsTotal);
   const allParts = parts >= partsTotal;
-  const tryer = useTryRows(feature, done ? null : trying, onTry, () => {
-    onLeaveTry();
-    if (trying) bringRowBack(list, trying);
-  });
+  const tryer = useTryRows(feature, done ? null : trying, onTry, () => moveFromTry(list, trying, onLeaveTry));
 
   return (
     <Sheet
@@ -523,59 +508,45 @@ function UpgradeSheet({
       // columns: why and the plans held on the left, the features and the reviews on the right,
       // scrolling on their own. Centred in the screen. A phone keeps the sheet as it was.
       panelClassName={cn(
+        // What is held at the sheet's foot stands on the same ground down to the glass, under the home bar too.
+        !large &&
+          "before:pointer-events-none before:absolute before:inset-x-0 before:bottom-0 before:h-[env(safe-area-inset-bottom,0px)] before:bg-card [--sheet-ground:var(--card)] [@media(max-height:600px)]:before:hidden",
         !done && "lg:max-w-[1000px] lg:h-[min(700px,calc(100%-3rem))] lg:max-h-none lg:bottom-[max(1.5rem,calc(50%-350px))]",
         tryer.row && "max-h-[calc(100dvh-env(safe-area-inset-top,0px)-0.75rem)]",
       )}
       // No padding under the body: the plans stand on its bottom edge.
       bodyClassName={
         done
-          ? "px-5 pb-6 pt-1"
-          : "px-5 pt-1 !pb-0 lg:grid lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)_auto] lg:gap-x-10 lg:overflow-hidden lg:px-8 lg:!pb-6"
+          ? "px-5 !pb-0 pt-1"
+          : "px-5 pt-1 !pb-0 lg:grid lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)_auto] lg:gap-x-8 lg:overflow-hidden lg:px-6 lg:!pb-5"
       }
     >
       {done ? (
         <>
-          {/* The library as a short strip, the walker in the middle of it. */}
-          <LibraryPicture className="-mx-5 h-[148px]" crop="inset-0 h-full object-[50%_72%]" />
-          <h2 className="mt-1 text-title-sm leading-tight text-paper md:text-title">
-            {t("plus.active.title")}
-          </h2>
-          <p className="mt-3 font-sans text-ui leading-[1.65] text-paper/75">
-            {t("plus.active.body")}
-          </p>
-          {/* What was just unlocked, each a way straight to it, so nobody
-              pays and forgets what for (2026-09-30). */}
-          <p className="mt-5 font-sans text-detail font-semibold text-paper">{t("plus.active.unlocked")}</p>
-          <ul className="mt-2 divide-y divide-paper/10 border-y border-paper/10">
-            {UNLOCKED.map((u) => (
-              <li key={u.key}>
-                <Link
-                  href={u.href}
-                  onClick={onClose}
-                  className="flex min-h-11 items-center justify-between gap-3 py-2 font-sans text-ui text-paper/85 transition-colors hover:text-paper"
-                >
-                  {t(u.key)}
-                  <svg aria-hidden viewBox="0 0 16 16" className="h-4 w-4 shrink-0 text-paper/45">
-                    <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <button type="button" onClick={onClose} className={cn(PREMIUM_CTA, "mt-6 w-full")}>
-            {t("plus.active.back")}
-          </button>
+          {/* A finish is a moment of its own (.claude/rules/design.md): the check draws itself, and then everything that was
+              just opened stands as the same tiles, each now a door to the real thing, so nobody pays and forgets what for
+              (2026-09-30). */}
+          <div className="flex flex-col items-center pt-3 text-center">
+            <span aria-hidden className="grid size-[72px] place-items-center rounded-full bg-accent text-on">
+              <Check size={38} strokeWidth={2.4} className="check-draw finish-draw" />
+            </span>
+            <h2 className="mt-5 text-balance font-sans text-[28px] font-semibold leading-[1.15] tracking-[-0.015em] text-ink">{t("plus.active.title")}</h2>
+            <p className="ui-text mt-2 text-balance text-quiet">{t("plus.active.body")}</p>
+          </div>
+          <h3 className="ui-heading mt-8">{t("plus.active.unlocked")}</h3>
+          <PlusParts hrefFor={(id) => PLUS_PLACES[id]} onLeave={onClose} className="mt-3" />
+          <div className="sticky bottom-0 -mx-5 mt-5 border-t border-line bg-card px-5 pb-4 pt-4">
+            <button type="button" onClick={onClose} className={cn(PREMIUM_CTA, "w-full")}>
+              {t("plus.active.back")}
+            </button>
+          </div>
         </>
       ) : (
-        <>
-          {/* Kept by those it helps: the library, the headline and the app's
-              own line, plus.footer, which used to close the sheet. On a
-              computer it holds the left above the plans, a feature tried
-              too; on a phone it gives way to the feature tried. */}
-          <KeptHero
-            place="sheet"
-            className={cn("lg:col-start-1 lg:row-start-1 lg:mx-0 lg:flex lg:h-full lg:min-h-0 lg:flex-col lg:overflow-hidden lg:rounded-2xl lg:pb-1", tryer.row && "max-lg:hidden")}
-          />
+        // `data-plus-trying`: a part is open, so the plans step back (KeptPaywall, DockFrame).
+        <div className="contents" data-plus-trying={tryer.row ? "" : undefined}>
+          {/* Why Plus exists, in his words, under our picture of the library. On a computer it holds the left above the
+              plans, a feature tried too; on a phone it follows the parts. */}
+          <KeptCard fills className="hidden lg:col-start-1 lg:row-start-1 lg:flex" />
           {/* The right on a computer, scrolling on its own; on a phone, the sheet's own flow. */}
           <div className="scrollbar-panel lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:pb-6 lg:pe-2">
             {tryer.row ? (
@@ -583,34 +554,37 @@ function UpgradeSheet({
               <PlusTryPage row={tryer.row} next={tryer.next} onNext={tryer.start} onGone={tryer.back} />
             ) : (
               <>
-                {/* The features working, in depth: the one this lock was for
-                    first, lit, with what stays free beside it, each ending in
-                    Try it (r3-07 A). With no lock leading, each part as it
-                    looks, as the Plus page shows them (PlusParts). */}
-                {/* Until every part stands, the list holds a screen's height,
-                    so the sheet rises at the height it keeps. */}
+                {/* What a reader gets, each part a tile that shows it: the one this lock was for first and wide, in the lock's
+                    own words, with what stays free beside it. Until every part stands, the list holds a screen's height, so
+                    the sheet rises at the height it keeps. */}
                 <div ref={list} className={allParts ? undefined : "min-h-[100dvh]"}>
-                  {ledBy ? (
-                    <PlusFeatureRows lead={feature} upTo={parts} onTry={tryer.start} className="mt-4 lg:mt-1" />
-                  ) : (
-                    <PlusParts upTo={parts} onTry={tryer.start} className="mt-4 lg:mt-1" />
-                  )}
+                  <PlusParts lead={feature} upTo={parts} onTry={tryer.start} className="mt-1" />
                 </div>
 
-                {/* What readers say: the stores' own reviews, word for word, after the last part. */}
-                {allParts ? <PlusReviews className="mt-6" /> : null}
+                {/* Then why Plus exists (on a computer it stands at the left), and what readers say: the stores' own reviews,
+                    word for word. */}
+                {allParts ? (
+                  <>
+                    <KeptCard className="mt-8 lg:hidden" />
+                    <PlusReviews className="mt-8" />
+                  </>
+                ) : null}
               </>
             )}
           </div>
 
-          {/* The plans, held at the bottom while the features scroll, and
-              while a feature is tried. The price is whatever the store just
+          {/* The plans, held at the bottom while the parts scroll, and while
+              one is tried; at the sheet's end where a phone's letters or its
+              side leave too little room. The price is whatever the store just
               said; when the store did not answer, no price is shown at all
               rather than a remembered one, and the action goes to /pricing.
               The store's small print (plus.billedThroughStore) stands in the
               apps whatever happens, as it always has. */}
           <PlansDock
-            className="sticky bottom-0 z-10 -mx-5 mt-5 pb-1 lg:static lg:col-start-1 lg:row-start-2 lg:mx-0 lg:mt-6 lg:pb-0"
+            className={cn(
+              "sticky bottom-0 z-10 -mx-5 mt-5 [@media(max-height:600px)]:static lg:static lg:col-start-1 lg:row-start-2 lg:mx-0 lg:mt-3",
+              large && "static",
+            )}
             offers={canBuyHere ? offers : null}
             plan={plan}
             onPlan={onPlan}
@@ -636,13 +610,13 @@ function UpgradeSheet({
               // Pro and the full page, beside a buy button only: without one
               // the action itself already goes to /pricing.
               canBuyHere ? (
-                <Link href="/pricing" onClick={onClose} className="inline-flex min-h-11 items-center transition-colors hover:text-paper">
+                <Link href="/pricing" onClick={onClose} className="inline-flex min-h-11 items-center transition-colors hover:text-ink motion-reduce:transition-none">
                   {t("plus.seeAllPlans")}
                 </Link>
               ) : null
             }
           />
-        </>
+        </div>
       )}
     </Sheet>
   );

@@ -19,18 +19,19 @@
 // only when the store says this reader may have it (lib/billing/revenuecat.ts,
 // freeTrialPeriod).
 //
-// DRAWN (1.8) as the owner locked the Plus paywall on 2026-10-27, round 10
-// refined as R2 (boards/purify-master/variants/10b-paywall.png): "Purify is
-// kept by those it helps" over our own picture of the library, then
-// the features in depth as you scroll, each with a small working picture,
-// then the plans and the button held at the bottom the whole time, the billed
-// price the big number and what it comes to a month the small one
-// (components/billing/KeptPaywall.tsx, shared with the upgrade sheet). Before
-// it (1.7.2, his pick B) the features stood as posters in a row and the two
-// plans side by side. No gold, no star: the screen is dark on every palette
-// (a dark island), as the paywall always was. The picture is carried in the
-// apps (public/premium); it is the reading room's cover of St Prochorus made
-// black and white (docs/licensing/COVER_ICONS.md).
+// DRAWN anew for the update notes' N72 (his words, 2026-12-31: "a revamped
+// purify plus paywall page"). The page's name and the choice of Plus or Pro,
+// then what a reader gets, every part of it a tile that shows it and opens
+// (components/billing/PlusParts.tsx), then why Plus exists in his own words
+// under our picture of the library, what readers say in the stores, and the
+// plans and the button held at the bottom the whole time
+// (components/billing/KeptPaywall.tsx, shared with the upgrade sheet). The
+// order he locked as R2 on 2026-10-27 had the library first. The same page
+// stands in every state since then: while the store is being asked, signed
+// out, where the store cannot sell, and for a member, whose tiles open what
+// they have. Before, a member and a reader whose store did not answer met the
+// library and a line, and nothing of Plus at all. No gold, no star: the
+// screen is dark on every palette (a dark island), as the paywall always was.
 //
 // The owner's second round (2026-10-28, "add every single thing we left
 // out"): every line on this screen in the reader's language, the states
@@ -61,15 +62,20 @@ import { presentCustomerCenter } from "@/lib/billing/revenuecatUi";
 import { createClient } from "@/lib/supabase/client";
 import { nativePlatform, useIsNative } from "@/lib/platform/native";
 import { NO_OFFERS, firstPlan, type Plan, type PlusOffers } from "@/lib/billing/offers";
-import { PRO_SOLD_ROWS, PRO_TERMS, SOON_LABEL } from "@/lib/premium/plusRows";
+import { PRO_SOLD_ROWS } from "@/lib/premium/plusRows";
+import { readLocalSessionUser } from "@/lib/supabase/localSession";
+import { useLargeLetters } from "@/lib/ui/largeLetters";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { dayInSentence } from "@/lib/i18n/deviceDates";
 import {
   DockNote,
-  FeatureRow,
-  KeptHero,
+  KeptCard,
+  PaywallScreen,
   PlansDock,
+  PlansWaiting,
+  PlusHead,
   PlusReviews,
+  ProRows,
   StaysFree,
   type BuyPlace,
   type LifeDock,
@@ -115,6 +121,20 @@ function onAppStore(): boolean {
 const DOCK_BOTTOM: CSSProperties = {
   bottom: "calc(var(--inset-bottom, 0px) + var(--tab-bar-h, 0px) + var(--now-playing-h, 0px))",
 };
+
+/**
+ * What is held at the foot while the page scrolls. Not where it would take half the room or more: a phone on its side, or
+ * letters a quarter larger and up. There it stands at the page's end. on-tab-bar: down to the foot as the apps' tab bar
+ * goes, and up with it (app/globals.css).
+ */
+const HELD = "sticky z-10 mt-8 on-tab-bar [@media(max-height:600px)]:static";
+
+/** The foot's classes, where it stands: held, or in the computer's side card. */
+function useHeld(): string {
+  const side = useSideCard();
+  const large = useLargeLetters();
+  return cn(HELD, large && "static", side && SIDE_CARD);
+}
 
 export function PlusPaywall() {
   const isNative = useIsNative();
@@ -261,200 +281,193 @@ export function PlusPaywall() {
   }, []);
 
   // Web renders nothing; the website draws its own (WebPaywall.tsx).
-  if (!isNative || phase === "loading") return null;
+  if (!isNative) return null;
 
-  if (phase === "signed-out") {
-    return <SignedOutScreen />;
-  }
-
-  if (phase === "unavailable") {
-    return (
-      <PaywallScreen>
-        <KeptHero place="screen" eyebrow={t("plus.sheet.title")} heading="h1" />
-        <PaywallFoot>
-          <p className="mx-auto max-w-[320px] text-center font-sans text-ui leading-relaxed text-paper/65">
-            {t("plus.screen.unavailable")}
-          </p>
-        </PaywallFoot>
-      </PaywallScreen>
+  let foot: ReactNode;
+  if (phase === "signed-out" || (phase === "loading" && !readLocalSessionUser())) {
+    // A phone that holds no session has nobody signed in: said at once, before the store is asked.
+    foot = <SignedOutFoot place="store" />;
+  } else if (phase === "loading") {
+    foot = <WaitingFoot place="store" />;
+  } else if (phase === "unavailable") {
+    foot = (
+      <PaywallFoot>
+        <p className="ui-line">{t("plus.screen.unavailable")}</p>
+      </PaywallFoot>
+    );
+  } else if (phase === "subscribed") {
+    foot = <ProOwnedFoot onManage={onManage} />;
+  } else {
+    foot = (
+      <ReadyBottom
+        place="store"
+        tier={tier}
+        offers={offers}
+        selected={selected}
+        onSelect={setSelected}
+        plusOwned={active === "plus"}
+        plusEndsOn={endsOn}
+        busy={busy}
+        note={note}
+        onSubscribe={onSubscribe}
+        onRestore={onRestore}
+        onManage={onManage}
+      />
     );
   }
 
-  if (phase === "subscribed") {
-    return (
-      <PaywallScreen>
-        <KeptHero place="screen" eyebrow={t("profile.badge.pro")} heading="h1" />
-        <ProOwnedFoot onManage={onManage} />
-      </PaywallScreen>
-    );
-  }
-
-  // ── ready ───────────────────────────────────────────────────────────────
+  // One page in every state, so nothing on it is drawn again when the store answers.
   return (
-    <PaywallReadyView
-      place="store"
+    <TierScreen
       tier={tier}
       onTier={onTier}
-      offers={offers}
-      selected={selected}
-      onSelect={setSelected}
-      plusOwned={active === "plus"}
-      plusEndsOn={endsOn}
-      busy={busy}
-      note={note}
-      onSubscribe={onSubscribe}
-      onRestore={onRestore}
-      onManage={onManage}
-    />
+      place="store"
+      owned={phase === "subscribed" ? "pro" : active === "plus" ? "plus" : null}
+      word={phase === "unavailable"}
+    >
+      {foot}
+    </TierScreen>
   );
 }
 
 /**
- * The screen with Plus and Pro side by side: the library and why, the switch,
- * the tier's features in depth (with the supporters' promise under Plus on
- * the website, where /pricing has always carried it), and what readers say.
- * `children` stands at the bottom: the plans, or a word where nothing is
- * sold. The apps' ready screen and every state of the website's /pricing
- * draw it.
+ * The screen with Plus and Pro: the page's name and the switch, the tier's
+ * parts (with the supporters' promise under Plus on the website, where
+ * /pricing has always carried it), why Plus exists, and what readers say.
+ * `children` stands at the bottom: the plans, or the way to sign in. Where
+ * nothing is sold on this tab, because the reader has it (`owned`) or the
+ * store cannot sell (`word`), it is a word, and stands first, under the name.
+ * The apps' screen and the website's /pricing draw it in every state.
  */
 export function TierScreen({
   tier,
   onTier,
   place,
+  owned = null,
+  word = false,
   children,
 }: {
   tier: Tier;
   onTier: (t: Tier) => void;
   place: BuyPlace;
+  /** What the reader has: its parts open as theirs, with no lock and no minute, and with the way to the real thing. */
+  owned?: Tier | null;
+  /** Nothing can be sold here now: `children` is a word, not an action. */
+  word?: boolean;
   children: ReactNode;
 }) {
   const { t } = useTranslate();
   const list = useRef<HTMLElement>(null);
-  const tryer = usePlusTry(null, list);
+  const tryer = usePlusTry(null, list, owned !== null);
   useAndroidBack(tryer.row !== null, tryer.back);
+  const wide = place === "web";
+  const wordFirst = word || owned === "pro" || (owned === "plus" && tier === "plus");
 
-  // A Plus feature being tried (r3-07 A): its screen in place of the list,
-  // the plans still held at the foot.
+  // A part being tried (r3-07 A): its screen in place of the list, the plans still held at the foot.
   if (tier === "plus" && tryer.row) {
     return (
       <PaywallScreen>
-        <Beside wide={place === "web"} side={children}>
-          <TryingOnScreen tryer={tryer} />
+        <Beside wide={wide} trying>
+          <div className={MAIN}>
+            <TryingOnScreen tryer={tryer} owned={owned !== null} />
+          </div>
+          <Foot wide={wide}>{children}</Foot>
         </Beside>
       </PaywallScreen>
     );
   }
 
+  const foot = <Foot wide={wide}>{children}</Foot>;
   return (
     <PaywallScreen>
-      <Beside wide={place === "web"} side={children}>
-        <KeptHero place="screen" eyebrow={t(tier === "pro" ? "profile.badge.pro" : "plus.sheet.title")} heading="h1" />
-
-        {/* The gift of Plus, in its Christmas season, on the website alone (./GiftDoor.tsx says why). */}
-        {place === "web" && tier === "plus" ? (
-          <GiftDoor className="paywall-in mx-auto mt-4 w-full max-w-[520px] px-5" style={{ animationDelay: "230ms" }} />
-        ) : null}
-
-        {/* Plus / Pro */}
-        <div className="paywall-in mx-auto mt-5 w-full max-w-[520px] px-5" style={{ animationDelay: "260ms" }}>
-          <TierSwitch tier={tier} onSwitch={onTier} />
+      <Beside wide={wide}>
+        <div className={MAIN}>
+          <PlusHead
+            className="px-5 pt-5"
+            name={t(tier === "pro" ? "profile.badge.pro" : "plus.sheet.title")}
+            line={t(tier === "pro" ? "premium.proLede" : "premium.plusLede")}
+          >
+            <TierSwitch tier={tier} onSwitch={onTier} />
+          </PlusHead>
+          {/* The gift of Plus, in its Christmas season, on the website alone (./GiftDoor.tsx says why). */}
+          {place === "web" && tier === "plus" ? <GiftDoor className="mt-5 px-5" /> : null}
         </div>
 
-        {/* Each part of Plus as it looks (round 3 of the fifteen screens,
-            components/billing/PlusParts.tsx): a specimen of the part, its name
-            and its line in the app's own words, the whole piece the way to try
-            it. Pro keeps its rows, with the terms of the EIKON Box under them;
-            every word in the reader's language. Then what readers say, before
-            the plans. */}
-        <section ref={list} className="mx-auto mt-4 w-full max-w-[520px] px-5">
-          {tier === "pro" ? <ProRows /> : <PlusParts onTry={tryer.start} />}
-          {tier === "plus" && place === "web" ? (
-            <p className="mt-3 font-sans text-caption leading-[1.5] text-paper/45">{t("plus.promise.supporters")}</p>
-          ) : null}
-          <PlusReviews className="mt-6" />
+        {wordFirst ? foot : null}
+
+        {/* Each part of Plus, shown (components/billing/PlusParts.tsx): the whole tile the way to try it. Pro keeps its
+            rows, with the terms of the EIKON Box under them. Then why Plus exists, and what readers say, before the plans. */}
+        <section ref={list} className={cn(MAIN, "px-5 pt-5")}>
+          {tier === "pro" ? <ProRows rows={PRO_SOLD_ROWS} /> : <PlusParts onTry={tryer.start} />}
+          {tier === "plus" && place === "web" ? <p className="ui-caption mt-4">{t("plus.promise.supporters")}</p> : null}
+          <KeptCard className="mt-8" />
+          <PlusReviews className="mt-8" />
         </section>
+
+        {wordFirst ? null : foot}
       </Beside>
     </PaywallScreen>
   );
 }
+
+/** The page's own column: a phone's width on a phone, and the left of the two on the website's computer page. */
+const MAIN = "mx-auto w-full max-w-[600px] lg:col-start-1 lg:max-w-none";
 
 /**
  * On a computer, the website's plans stand beside the features (2.0; his word
  * of 2026-11-30 on /pricing at 1680px: "the bottom takes up a lot of space and
  * you cant really see what's going on in the middle of the screen. ensure pc
  * has a optimized design for this one specifically"). From lg up the screen is
- * two columns: the library, the switch, the features and what readers say on
- * one side, and the screen's last part (the plans, or a word where nothing is
- * sold) on the other, a card held under the bar while the features scroll, so
- * nothing stands over them. Below lg, and in the apps, both wrappers are
- * `contents` and the screen is the phone's: the plans held at the bottom.
+ * two columns: the name, the parts and what readers say on one side, and the
+ * screen's last part (the plans, or a word where nothing is sold) on the
+ * other, a card held under the bar while the parts scroll, so nothing stands
+ * over them. Below lg, and in the apps, both wrappers are `contents` and the
+ * screen is the phone's: the plans held at the bottom.
  */
 const SideCard = createContext(false);
 
 /** Whether this part stands in the computer's side card (the website, lg and up): PlansDock and PaywallFoot take its frame. */
 const useSideCard = () => useContext(SideCard);
 
-/** The side card's frame on a computer: the dock's own ground and edge, round on every corner, nothing held to the bottom. */
-const SIDE_CARD = "lg:static lg:mt-0 lg:rounded-[26px] lg:border lg:border-paper/10 lg:bg-night-soft lg:px-6 lg:pb-3 lg:pt-6";
+/** The side card's frame on a computer: the dock's own ground, round on every corner, nothing held to the bottom. */
+const SIDE_CARD = "lg:static lg:mx-0 lg:mt-0 lg:rounded-[22px] lg:border-0 lg:bg-card lg:px-6 lg:pb-3 lg:pt-6";
 
-function Beside({ wide, side, children }: { wide: boolean; side: ReactNode; children: ReactNode }) {
-  if (!wide) {
-    return (
-      <>
-        {children}
-        {side}
-      </>
-    );
-  }
+/** The screen's two columns on a computer, and nothing at all on a phone. `trying`: a part is open, so the plans step back (KeptPaywall, DockFrame). */
+function Beside({ wide, trying = false, children }: { wide: boolean; trying?: boolean; children: ReactNode }) {
   return (
-    <div data-paywall-beside="" className="contents lg:grid lg:grid-cols-[minmax(0,600px)_380px] lg:items-start lg:justify-center lg:gap-x-12 lg:px-8 lg:pb-16">
-      <div className="contents lg:block lg:min-w-0">{children}</div>
-      {/* Under the bar (72px) by its own gap, from the first frame: the card does not move when the page starts to scroll. */}
-      <div data-paywall-side="" className="contents lg:sticky lg:top-24 lg:mt-6 lg:block">
-        <SideCard.Provider value>{side}</SideCard.Provider>
-      </div>
+    <div
+      data-paywall-beside={wide ? "" : undefined}
+      data-plus-trying={trying ? "" : undefined}
+      className={cn("contents", wide && "lg:grid lg:grid-cols-[minmax(0,600px)_380px] lg:items-start lg:justify-center lg:gap-x-12 lg:px-8 lg:pb-16")}
+    >
+      {children}
     </div>
   );
 }
 
-/** The apps' screen signed out: the features to try, what readers say, then the way to sign in. */
-function SignedOutScreen() {
-  const { t } = useTranslate();
-  const list = useRef<HTMLElement>(null);
-  const tryer = usePlusTry(null, list);
-  useAndroidBack(tryer.row !== null, tryer.back);
+/** The screen's last part: on the website's computer page the right column, under the bar (72px) by its own gap from the first frame, so the card does not move when the page starts to scroll. */
+function Foot({ wide, children }: { wide: boolean; children: ReactNode }) {
+  if (!wide) return <>{children}</>;
   return (
-    <PaywallScreen>
-      {tryer.row ? (
-        <TryingOnScreen tryer={tryer} />
-      ) : (
-        <>
-          <KeptHero place="screen" eyebrow={t("plus.sheet.title")} heading="h1" />
-          {/* The same features the ready phase shows, and what readers say,
-              so the screen sells the thing before asking for a sign-in. */}
-          <section ref={list} className="mx-auto mt-5 w-full max-w-[520px] px-5">
-            <PlusParts onTry={tryer.start} />
-            <PlusReviews className="mt-6" />
-          </section>
-        </>
-      )}
-      <SignedOutFoot place="store" />
-    </PaywallScreen>
+    <div data-paywall-side="" className="contents lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-6 lg:block">
+      <SideCard.Provider value>{children}</SideCard.Provider>
+    </div>
   );
 }
 
-/** A feature tried on the full screen: its title bar (no close: the screen is the page), then its screen. */
-function TryingOnScreen({ tryer }: { tryer: PlusTry }) {
+/** A part open on the full screen: its name and its close, then its screen. */
+function TryingOnScreen({ tryer, owned }: { tryer: PlusTry; owned: boolean }) {
   const { t } = useTranslate();
   if (!tryer.row) return null;
   return (
-    <div className="mx-auto w-full max-w-[520px] px-5 pt-2">
+    <div className="px-5 pt-5">
       <PlusTryPage
         row={tryer.row}
         next={tryer.next}
         onNext={tryer.start}
         onGone={tryer.back}
-        head={<PlusTryHead name={t(tryer.row.name)} onBack={tryer.back} />}
+        owned={owned}
+        head={<PlusTryHead name={t(tryer.row.name)} onBack={tryer.back} owned={owned} />}
       />
     </div>
   );
@@ -490,7 +503,7 @@ type ReadyProps = {
  */
 export function PaywallReadyView({ onTier, ...ready }: ReadyProps & { onTier: (t: Tier) => void }) {
   return (
-    <TierScreen tier={ready.tier} onTier={onTier} place={ready.place ?? "store"}>
+    <TierScreen tier={ready.tier} onTier={onTier} place={ready.place ?? "store"} owned={ready.plusOwned ? "plus" : null}>
       <ReadyBottom {...ready} />
     </TierScreen>
   );
@@ -518,7 +531,7 @@ export function ReadyBottom({
   life,
 }: ReadyProps) {
   const { t, locale } = useTranslate();
-  const side = useSideCard();
+  const held = useHeld();
   const tierName = t(tier === "pro" ? "profile.badge.pro" : "plus.sheet.title");
   const tierAvailable = Boolean(offers.monthly || offers.yearly);
   const sellingThisTier = tierAvailable && !(tier === "plus" && plusOwned);
@@ -544,9 +557,7 @@ export function ReadyBottom({
     // This tier's packages aren't live (offering dark / store hiccup).
     return (
       <PaywallFoot>
-        <p className="mx-auto max-w-[320px] text-center font-sans text-ui leading-relaxed text-paper/65">
-          {t("plus.screen.tierUnavailable", { tier: tierName })}
-        </p>
+        <p className="ui-line">{t("plus.screen.tierUnavailable", { tier: tierName })}</p>
         {message ? <DockNote>{message}</DockNote> : null}
         <FooterRow onRestore={onRestore} busy={busy} />
       </PaywallFoot>
@@ -557,9 +568,8 @@ export function ReadyBottom({
   // time the features scroll.
   const dock = (
     <PlansDock
-      // on-tab-bar: down to the foot as the apps' tab bar goes, and up with it (app/globals.css).
-      className={cn("paywall-in sticky z-10 mt-6 pb-2", side && SIDE_CARD, "on-tab-bar")}
-      style={{ ...DOCK_BOTTOM, animationDelay: "420ms" }}
+      className={held}
+      style={DOCK_BOTTOM}
       keepClassName={place === "web" ? "max-lg:hidden" : undefined}
       offers={offers}
       plan={selected}
@@ -567,18 +577,19 @@ export function ReadyBottom({
       tier={tier}
       place={place}
       busy={busy}
+      // Nothing to say is no note at all: the plans step back behind the button only where no word stands over it.
       note={
-        <>
-          {tier === "pro" && plusOwned ? (
-            <p className="mt-3 text-center font-sans text-caption leading-relaxed text-paper/55">{both}</p>
-          ) : null}
-          {tier === "plus" && givenEndsOn ? (
-            <p data-given-ends="" className="mx-auto mt-3 max-w-[340px] text-balance text-center font-sans text-detail leading-relaxed text-paper/75">
-              {t("plus.screen.endsOn", { day: dayInSentence(givenEndsOn, locale) })}
-            </p>
-          ) : null}
-          {message ? <DockNote>{message}</DockNote> : null}
-        </>
+        message || (tier === "pro" && plusOwned) || (tier === "plus" && givenEndsOn) ? (
+          <>
+            {tier === "pro" && plusOwned ? <p className="ui-caption mt-3 text-balance text-center">{both}</p> : null}
+            {tier === "plus" && givenEndsOn ? (
+              <p data-given-ends="" className="ui-line mt-3 text-balance text-center">
+                {t("plus.screen.endsOn", { day: dayInSentence(givenEndsOn, locale) })}
+              </p>
+            ) : null}
+            {message ? <DockNote>{message}</DockNote> : null}
+          </>
+        ) : null
       }
       onBuy={onSubscribe}
       onRestore={onRestore}
@@ -592,7 +603,7 @@ export function ReadyBottom({
   // of a phone's page, the title included (2.1's website, 2026-12-26).
   return (
     <>
-      <StaysFree className="mx-auto mt-6 max-w-[520px] px-5 lg:hidden" />
+      <StaysFree className="mx-auto mt-8 max-w-[520px] px-5 lg:hidden" />
       {dock}
     </>
   );
@@ -600,44 +611,27 @@ export function ReadyBottom({
 
 /* ── layout pieces ───────────────────────────────────────────────────────── */
 
-/** The whole screen: black on every palette. */
-export function PaywallScreen({ children }: { children: ReactNode }) {
-  // No safe-pt here: the app layout's <main> already pads past the status
-  // bar, and stacking a second inset opened a dead band above the hero
-  // (owner report, 2026-07-12 screenshot).
-  //
-  // min-h-full, NOT min-h-[100dvh], and it is the same mistake one level down.
-  // This renders inside <main class="flex-1 safe-pt safe-pb">, which on native
-  // already reserves the status bar at the top and the tab bar plus home
-  // indicator at the bottom. Demanding a full viewport INSIDE that padding
-  // makes the page 100dvh plus roughly 150px, so the screen always scrolls and
-  // the buy button is always below the fold, on every phone, no matter how
-  // short the copy is. That is the primary call to action on the only screen
-  // that asks anyone for money.
-  //
-  // `full` resolves against the padded content box instead, which is what
-  // "fill the screen" actually means here. Where the parent has no definite
-  // height it degrades to auto, which is harmless: the content is what sizes
-  // the page, and nothing is pushed off it. Since 1.8 the action is held at
-  // the bottom besides (the plans dock is sticky), so it is in view however
-  // far the features go.
-  //
-  // A dark island: the screen is black on every palette, Parchment's too. And no look draws its picture at the foot here
-  // (data-no-room, app/globals.css): it lay over the terms and Restore, which have to be read beside the button.
-  return <div data-no-room="" className="dark-island flex min-h-full flex-col bg-night text-paper">{children}</div>;
+/** The dock while the store is asked, where the plans will stand. */
+export function WaitingFoot({ place }: { place: BuyPlace }) {
+  const held = useHeld();
+  return <PlansWaiting place={place} className={held} style={DOCK_BOTTOM} keepClassName={place === "web" ? "max-lg:hidden" : undefined} />;
 }
 
-/** The screen's last part where nothing is sold: a word, the way to manage, the small print. */
-export function PaywallFoot({ children }: { children: ReactNode }) {
+/**
+ * The screen's last part where there are no plans: a word and the way to manage, as a card of the page; or, `held`, the one
+ * action there is (sign in, get the app), at the foot where the plans would stand.
+ */
+export function PaywallFoot({ held = false, children }: { held?: boolean; children: ReactNode }) {
   const side = useSideCard();
-  return (
-    <div
-      className={cn("paywall-in mx-auto mt-6 w-full max-w-[520px] px-5 pb-[calc(env(safe-area-inset-bottom,0px)+1.25rem)]", side && SIDE_CARD, side && "lg:pb-6")}
-      style={{ animationDelay: "420ms" }}
-    >
-      {children}
-    </div>
-  );
+  const foot = useHeld();
+  if (held) {
+    return (
+      <div className={cn("rounded-t-[22px] border-t border-line bg-card px-5 pb-2 pt-5", foot, side && "lg:pb-6")} style={DOCK_BOTTOM} data-plans-dock="">
+        <div className="mx-auto w-full max-w-[520px]">{children}</div>
+      </div>
+    );
+  }
+  return <div className={cn("ui-card mx-auto mt-5 w-[calc(100%-var(--spacing)*10)] max-w-[560px]", side && SIDE_CARD, side && "lg:w-auto lg:max-w-none lg:pb-6")}>{children}</div>;
 }
 
 /**
@@ -651,21 +645,20 @@ export function BilledLine({ place }: { place: BuyPlace }) {
     place === "web"
       ? t("plus.billedOnWeb")
       : t(onAppStore() ? "plus.screen.billedApple" : "plus.screen.billedGoogle");
-  return <p className="mt-3 text-center font-sans text-caption text-paper/50">{`${t("plus.fine.renews")} ${billed}`}</p>;
+  return <p className="ui-caption mt-2.5 text-balance text-center">{`${t("plus.fine.renews")} ${billed}`}</p>;
 }
 
 /** Signed out: Plus and Pro follow the account, so the way on is to sign in. */
 export function SignedOutFoot({ place }: { place: BuyPlace }) {
   const { t } = useTranslate();
   return (
-    <PaywallFoot>
-      <p className="mx-auto max-w-[320px] text-center font-sans text-ui leading-relaxed text-paper/70">
-        {t("plus.screen.signedOut")}
-      </p>
-      <Link href="/signin?next=/pricing" onClick={() => markAccountFrom("plus")} className={cn(PREMIUM_CTA, "mt-5 w-full")}>
+    <PaywallFoot held>
+      <p className="ui-line text-balance text-center">{t("plus.screen.signedOut")}</p>
+      <Link href="/signin?next=/pricing" onClick={() => markAccountFrom("plus")} className={cn(PREMIUM_CTA, "mt-3 w-full")}>
         {t("plus.screen.signIn")}
       </Link>
       <BilledLine place={place} />
+      <FooterRow busy={null} />
     </PaywallFoot>
   );
 }
@@ -697,11 +690,9 @@ export function PlusOwnedFoot({
   const day = endsOn ? dayInSentence(endsOn, locale) : null;
   return (
     <PaywallFoot>
-      <p className="text-center font-heading text-title-sm font-semibold text-paper">{t("plus.screen.plusTitle")}</p>
-      <p className="mx-auto mt-2 max-w-[300px] text-center font-sans text-ui leading-relaxed text-paper/65">
-        {day ? t("plus.screen.endsOn", { day }) : t("plus.screen.plusBody")}
-      </p>
-      <button type="button" onClick={onManage} className={cn(PREMIUM_GHOST, "mt-5 w-full")}>
+      <h2 className="ui-heading">{t("plus.screen.plusTitle")}</h2>
+      <p className="ui-line mt-1">{day ? t("plus.screen.endsOn", { day }) : t("plus.screen.plusBody")}</p>
+      <button type="button" onClick={onManage} className={cn(PREMIUM_GHOST, "mt-4 w-full")}>
         {day ? t("plus.screen.keepIt") : t("ui.manageSubscription")}
       </button>
       {life}
@@ -721,17 +712,9 @@ export function LifeOwnedFoot({ foundingNumber, waiting = false }: { foundingNum
   return (
     <PaywallFoot>
       <div data-life-owned="" aria-live="polite">
-        <p className="text-center font-heading text-title-sm font-semibold text-paper">
-          {waiting ? t("plus.life.thanksTitle") : t("plus.life.ownedTitle")}
-        </p>
-        {foundingNumber && !waiting ? (
-          <p className="mt-1 text-center font-sans text-[13px] font-semibold text-paper/70 tabular-nums">
-            {t("plus.life.founder", { n: foundingNumber })}
-          </p>
-        ) : null}
-        <p className="mx-auto mt-2 max-w-[320px] text-center font-sans text-ui leading-relaxed text-paper/65">
-          {waiting ? t("plus.life.waiting") : t("plus.life.ownedBody")}
-        </p>
+        <h2 className="ui-heading">{waiting ? t("plus.life.thanksTitle") : t("plus.life.ownedTitle")}</h2>
+        {foundingNumber && !waiting ? <p className="ui-line mt-1 font-semibold text-ink tabular-nums">{t("plus.life.founder", { n: foundingNumber })}</p> : null}
+        <p className="ui-line mt-1">{waiting ? t("plus.life.waiting") : t("plus.life.ownedBody")}</p>
       </div>
       <FooterRow busy={null} />
     </PaywallFoot>
@@ -742,8 +725,8 @@ export function LifeOwnedFoot({ foundingNumber, waiting = false }: { foundingNum
 export function LifeUpgrade({ youPay, credit, founding, busy, onBuy }: { youPay: string; credit: string | null; founding: boolean; busy: boolean; onBuy: () => void }) {
   const { t } = useTranslate();
   return (
-    <div data-life-upgrade="" className="mt-7 text-center">
-      <p className="mx-auto max-w-[320px] font-sans text-[13px] leading-snug text-paper/70">
+    <div data-life-upgrade="" className="mt-5 border-t border-line pt-5">
+      <p className="ui-line">
         {founding
           ? t("plus.life.upgradeFounding", { price: youPay })
           : credit
@@ -762,18 +745,16 @@ export function ProOwnedFoot({ onManage }: { onManage: () => void }) {
   const { t } = useTranslate();
   return (
     <PaywallFoot>
-      <p className="text-center font-heading text-title font-semibold text-paper">{t("plus.screen.proTitle")}</p>
-      <p className="mx-auto mt-3 max-w-[300px] text-center font-sans text-ui leading-relaxed text-paper/65">
-        {t("plus.screen.proBody")}
-      </p>
-      <button type="button" onClick={onManage} className={cn(PREMIUM_GHOST, "mt-6 w-full")}>
+      <h2 className="ui-heading">{t("plus.screen.proTitle")}</h2>
+      <p className="ui-line mt-1">{t("plus.screen.proBody")}</p>
+      <button type="button" onClick={onManage} className={cn(PREMIUM_GHOST, "mt-4 w-full")}>
         {t("ui.manageSubscription")}
       </button>
     </PaywallFoot>
   );
 }
 
-/** Plus and Pro: the chosen one white, softly lit, as the chosen plan is. */
+/** Plus and Pro, at the end of the page's name; the page's whole width where a phone's letters are larger. */
 function TierSwitch({
   tier,
   onSwitch,
@@ -782,8 +763,9 @@ function TierSwitch({
   onSwitch: (t: Tier) => void;
 }) {
   const { t } = useTranslate();
+  const large = useLargeLetters();
   return (
-    <div className="ui-choice">
+    <div className={cn("ui-choice", large ? "w-full" : "w-[152px]")}>
       {(["plus", "pro"] as const).map((x) => {
         const on = tier === x;
         return (
@@ -802,33 +784,6 @@ function TierSwitch({
   );
 }
 
-/**
- * What Pro adds, in depth like the Plus features, in the reader's language
- * (lib/premium/plusRows.ts, PRO_ROWS: the plan's own rows, held to
- * lib/premium/plans.ts by a test). Perks marked `soon` (Studio Audio) carry
- * the coming-soon pill; every unmarked row is a REAL, live entitlement. The
- * EIKON Box's terms stand under them, as they always have.
- */
-function ProRows() {
-  const { t } = useTranslate();
-  return (
-    <>
-      <ul className="flex flex-col gap-2.5" aria-label={t("profile.badge.pro")}>
-        {PRO_SOLD_ROWS.map((row) => (
-          <FeatureRow
-            key={row.id}
-            id={row.id}
-            name={t(row.name)}
-            body={t(row.body)}
-            soon={row.soon ? t(SOON_LABEL) : undefined}
-          />
-        ))}
-      </ul>
-      <p className="mt-3 font-sans text-caption leading-relaxed text-paper/45">{t(PRO_TERMS)}</p>
-    </>
-  );
-}
-
 /** Restore purchases (where the store can) | Terms | Privacy, where nothing is sold on the tab. */
 export function FooterRow({
   onRestore,
@@ -839,21 +794,21 @@ export function FooterRow({
 }) {
   const { t } = useTranslate();
   return (
-    <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 font-sans text-caption text-paper/55">
+    <div className="ui-caption mt-1 flex flex-wrap items-center justify-center gap-x-6 font-semibold">
       {onRestore ? (
         <button
           type="button"
           onClick={onRestore}
           disabled={busy !== null}
-          className="min-h-11 hover:text-paper disabled:opacity-50"
+          className="min-h-11 hover:text-ink disabled:opacity-50"
         >
           {busy === "restore" ? t("plus.restoring") : t("plus.restore")}
         </button>
       ) : null}
-      <LegalLink doc="terms" className="inline-flex min-h-11 min-w-11 items-center justify-center hover:text-paper">
+      <LegalLink doc="terms" className="inline-flex min-h-11 min-w-11 items-center justify-center hover:text-ink">
         {t("shop.terms")}
       </LegalLink>
-      <LegalLink doc="privacy" className="inline-flex min-h-11 min-w-11 items-center justify-center hover:text-paper">
+      <LegalLink doc="privacy" className="inline-flex min-h-11 min-w-11 items-center justify-center hover:text-ink">
         {t("footer.privacy")}
       </LegalLink>
     </div>
