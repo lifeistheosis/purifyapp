@@ -55,7 +55,7 @@ export default async function HeresiesIndexPage() {
               <T k="study.everyEcumenicalCouncilIsDefined" />
             </p>
             <p>
-              <T k="saints.see" />{" "}
+              <T k="readOn.see" />{" "}
               <Link href="/councils" className="underline decoration-quiet underline-offset-4 hover:text-ink">
                 <T k="study.heresies.theCouncilsLink" />
               </Link>{" "}

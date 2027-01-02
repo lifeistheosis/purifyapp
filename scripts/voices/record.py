@@ -84,12 +84,16 @@ VOICES = {
     "ryan": {"engine": "qwen", "speaker": "ryan", "prefix": "ryan/"},
 }
 ENGINES = ("kokoro", "ming", "qwen")
+# The Bibles that are read aloud, and each one's folder among the chapters: the King James the app carries, and since
+# N35 the World English Bible (public/bibles/en-web/, public domain), which the apps' readers download.
+TEXTS = {"kjv": "", "web": "web/"}
 # The new engines' models and code, pinned: each is fetched at exactly this revision.
 MING_MODEL = ("inclusionAI/Ming-3.0-tts-0.5B", "ffd36ab5764c39c7e5565dfed66a3aeeced58ab9")
 MING_CODE = ("https://github.com/inclusionAI/Ming-3.0-tts.git", "c88c023ea6ccc08fd1e7a1d289cb6246c21deff1")
 QWEN_MODEL = ("Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice", "0c0e3051f131929182e2c023b9537f8b1c68adfe")
-# What hears every sentence back (HeardBack): faster-whisper's base.en, MIT.
-HEARING_MODEL = ("Systran/faster-whisper-base.en", "3d3d5dee26484f91867d81cb899cfcf72b96be6c")
+# What hears every verse back (HeardBack): faster-whisper's small.en, MIT. The base model, used until 2027-01-02, missed a
+# lost phrase it should have caught (George's Romans 2:4).
+HEARING_MODEL = ("Systran/faster-whisper-small.en", "d1d751a5f8271d482d14ca55d9e2deeebbae577f")
 NEW_TESTAMENT = "new-testament"
 OLD_TESTAMENT = "old-testament"
 
@@ -103,9 +107,21 @@ def bible_books():
     return json.loads((ROOT / "data" / "bible" / "books.json").read_text(encoding="utf-8"))
 
 
-def bible_chapter(ref):
+def bible_chapter(ref, text="kjv"):
     book, n = parse_chapter(ref)
+    if text == "web":
+        # As the app keeps it: for each chapter, its verses as [number, words]. Its verses are its own (its Romans 14 has
+        # 26, where the King James has those three at the end of 16).
+        chapters = json.loads((ROOT / "public" / "bibles" / "en-web" / f"{book}.json").read_text(encoding="utf-8"))["chapters"]
+        return {"verses": [{"n": v, "text": words} for v, words in chapters[n - 1]]}
     return json.loads((ROOT / "data" / "bible" / book / f"{n}.json").read_text(encoding="utf-8"))
+
+
+def text_of(work):
+    text = work.get("text", "kjv")
+    if text not in TEXTS:
+        raise SystemExit(f"{text!r} is not one of the Bibles that are read aloud ({', '.join(TEXTS)})")
+    return text
 
 
 def parse_chapter(ref):
@@ -129,6 +145,53 @@ def words(text):
 def spoken(text):
     """What the voice is handed: the text as written, its ligatures and wide forms made plain."""
     return " ".join(unicodedata.normalize("NFKC", text).split())
+
+
+def spoken_plainly(text):
+    """The same for Ming and Qwen, which take a word alone for its letters: George read "O man" as "ohsee man" (Romans
+    2:1 and 2:3, 2027-01-02). So the O that calls upon someone is written Oh, and a word all in capitals as a name."""
+    text = re.sub(r"\bO\b(?![’'])", "Oh", spoken(text))
+    return re.sub(r"\b[A-Z]{2,}\b", lambda m: m.group(0).capitalize(), text)
+
+
+# Where a clause ends: after its stop and the quotation marks that close on it, or after a dash.
+CLAUSE_END = re.compile(r"""(?<=[.:;?!])\s|(?<=[.:;?!][”’"')])\s|(?<=[.:;?!][”’"')][”’"')])\s|(?<=—)(?=\S)""")
+# The rest a voice takes inside a verse read clause by clause, by what the clause ends with.
+CLAUSE_PAUSE = {",": 0.26, ":": 0.36, ";": 0.36, "—": 0.36, ".": 0.45, "?": 0.45, "!": 0.45}
+
+
+def clauses(text):
+    """A verse in its own clauses, each with the rest after it: cut where a sentence or a part of one ends, and a clause
+    still longer than fourteen words at its commas, never leaving fewer than four words alone."""
+    parts = [p for p in CLAUSE_END.split(spoken(text)) if p.strip()]
+    out = []
+    for part in parts:
+        part = part.strip()
+        if words(part) <= 14:
+            out.append(part)
+            continue
+        run = ""
+        for bit in re.split(r"(?<=,)\s", part):
+            run = f"{run} {bit}".strip()
+            if words(run) >= 4:
+                out.append(run)
+                run = ""
+        if run:
+            out[-1:] = [f"{out[-1]} {run}"] if out and out[-1].endswith(",") else [*out[-1:], run]
+    ends = [re.sub(r"[”’\"')\s]+$", "", p)[-1:] for p in out]
+    return [(p, CLAUSE_PAUSE.get(e, 0.26)) for p, e in zip(out, ends)]
+
+
+def trim(samples, floor_db=-46.0, before=0.02, after=0.06):
+    """A take without the quiet it begins and ends with, so that the pause after a verse is the pause it is given."""
+    frame = SR // 100
+    loud = [max((abs(x) for x in samples[i : i + frame]), default=0.0) for i in range(0, len(samples), frame)]
+    top = max(loud, default=0.0)
+    heard = [i for i, x in enumerate(loud) if x > top * 10 ** (floor_db / 20)]
+    if not top or not heard:
+        return samples
+    first = max(0, heard[0] * frame - round(before * SR))
+    return samples[first : min(len(samples), (heard[-1] + 1) * frame + round(after * SR))]
 
 
 # --- The voice ----------------------------------------------------------------
@@ -226,7 +289,7 @@ class Ming:
         self.torch.manual_seed(1000 + attempt)
         with tempfile.TemporaryDirectory() as tmp:
             wav = Path(tmp) / "s.wav"
-            self.engine.synthesize(task="IP", text=spoken(text), language_id="English", controls={"ip": VOICES[voice]["ip"]}, output_path=str(wav))
+            self.engine.synthesize(task="IP", text=spoken_plainly(text), language_id="English", controls={"ip": VOICES[voice]["ip"]}, output_path=str(wav))
             y, rate = soundfile.read(str(wav), dtype="float32")
         if y.ndim > 1:
             y = y.mean(axis=1)
@@ -255,7 +318,7 @@ class Qwen:
         if not re.search(r"\w", text):
             return array("f")
         self.torch.manual_seed(1000 + attempt)
-        wavs, rate = self.engine.generate_custom_voice(text=spoken(text), language="English", speaker=VOICES[voice]["speaker"])
+        wavs, rate = self.engine.generate_custom_voice(text=spoken_plainly(text), language="English", speaker=VOICES[voice]["speaker"])
         if rate != SR:
             raise SystemExit(f"The model spoke at {rate} Hz, not {SR}")
         return as_samples(np.asarray(wavs[0], dtype=np.float32))
@@ -264,39 +327,56 @@ class Qwen:
 def plain_words(text):
     """Words to set side by side: lowercase letters only, each figure written as words (as the recogniser
     writes "a hundred and twenty" as 120)."""
-    import inflect
+    text = text.replace("’", "'")
+    if re.search(r"\d", text):
+        import inflect
 
-    said = inflect.engine()
-    text = re.sub(r"\d+", lambda m: " " + said.number_to_words(m.group(0), andword="") + " ", text.replace("’", "'"))
-    return re.findall(r"[a-z]+", text.lower())
+        said = inflect.engine()
+        text = re.sub(r"\d+", lambda m: " " + said.number_to_words(m.group(0), andword="") + " ", text)
+    return re.findall(r"[a-z]+", text.lower().replace("'", ""))
+
+
+# Old words the recogniser writes as today's: neither lost nor added.
+AS_TODAY = {"ye": "you", "hath": "has", "hast": "has", "saith": "says", "doth": "does", "dost": "does", "doeth": "does", "doest": "does", "art": "are", "shalt": "shall", "wilt": "will", "thine": "thy", "oh": "o"}
+# The small words that turn a sentence round. Each of them is heard, or the take is made again.
+TURNING = {"not", "no", "nor", "never", "none", "neither", "nothing", "without"}
 
 
 def lost_words(want, heard):
-    """How the words heard stand beside the words given: the share of the given letters heard, in order, and the
-    longest run of words lost or added (a skip, or a model talking on past its sentence). Letters, not words, for
-    the share, and a swap whose letters are the same counts for nothing, so the recogniser's own spellings ("for
-    ever" heard as "forever", Psalm 117 on 2026-12-11) do not send a sentence back; a misheard name is a swap,
-    and counts for neither."""
+    """How the words heard stand beside the words given: the share of the given letters heard, in order; how many words
+    were lost or added; and the words heard as other words, one for one, which is a name misheard or a word said wrongly.
+    Letters decide whether two runs of words are one sound, so the recogniser's own spellings count for nothing ("for
+    ever" heard as "forever", Psalm 117 on 2026-12-11; an old word written as today's): what counts is what is not there,
+    what was not asked for, and a "not" that is not heard."""
     import difflib
 
-    letters = difflib.SequenceMatcher(a="".join(want), b="".join(heard), autojunk=False)
-    share = sum(size for _, _, size in letters.get_matching_blocks()) / max(1, len("".join(want)))
-    gap = 0
-    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(a=want, b=heard, autojunk=False).get_opcodes():
-        if op in ("delete", "insert"):
-            gap = max(gap, (i2 - i1) + (j2 - j1))
-        elif op == "replace" and "".join(want[i1:i2]) != "".join(heard[j1:j2]):
-            gap = max(gap, abs((i2 - i1) - (j2 - j1)))
-    return share, gap
+    def sound(a, b):
+        return difflib.SequenceMatcher(a=a, b=b, autojunk=False)
+
+    want, heard = ([AS_TODAY.get(w, w) for w in side] for side in (want, heard))
+    share = sum(size for _, _, size in sound("".join(want), "".join(heard)).get_matching_blocks()) / max(1, len("".join(want)))
+    wrong, other = 0, []
+    for op, i1, i2, j1, j2 in sound(want, heard).get_opcodes():
+        a, b = "".join(want[i1:i2]), "".join(heard[j1:j2])
+        if op == "equal" or a == b:
+            continue
+        turned = (TURNING & set(want[i1:i2])) ^ (TURNING & set(heard[j1:j2]))
+        alike = op == "replace" and sound(a, b).ratio() >= 0.6 and abs(len(a) - len(b)) <= 3
+        if turned or not (alike or i2 - i1 == j2 - j1):
+            wrong += max(len(turned), i2 - i1, j2 - j1)
+        elif not alike:
+            other.append([" ".join(want[i1:i2]), " ".join(heard[j1:j2])])
+    return share, wrong, other
 
 
 class HeardBack:
-    """Every sentence heard back by speech recognition (HEARING_MODEL) before it is laid in its recording. A
-    model of the new kind can drop or slur words, which Scripture cannot have: a sentence with a run of two or
-    more words lost, or (eight words and more) under 85 percent of them heard, is spoken again with a new seed,
-    up to three times, and the take heard best is kept. What never passes is listed in the report for a person
-    to hear (docs/plans/v2.1/voices.md, the samples of 2026-12-11: every difference there was the
-    recogniser's own, a name misheard or a number written as figures)."""
+    """Every verse heard back by speech recognition (HEARING_MODEL) before it is laid in its recording. A model of the
+    new kind can drop, slur or add words, which Scripture cannot have. A take with a word lost or added (lost_words) is
+    spoken again with a new seed, up to three times, and one with a word heard as another word once more; a verse that is
+    still not whole is spoken clause by clause, each heard back the same way, since what these models lose is a phrase
+    that comes twice in one breath (George's Romans 2:1, "for wherein thou judgest another", 2027-01-02). The take heard
+    best is kept. The report lists what was never heard whole (`misses`) and the words heard as others (`others`), for a
+    person to listen to."""
 
     TRIES = 3
 
@@ -305,7 +385,7 @@ class HeardBack:
 
         self.engine = engine
         self.asr = WhisperModel(pinned(HEARING_MODEL), device="cpu", compute_type="int8", cpu_threads=threads or 0)
-        self.misses = []
+        self.misses, self.others = [], []
 
     def heard(self, samples):
         import numpy as np
@@ -313,27 +393,41 @@ class HeardBack:
         y = np.frombuffer(samples.tobytes(), dtype="<f4")
         # 24 kHz to the recogniser's 16 (two samples of three, linearly: enough to be heard right).
         y16 = np.interp(np.arange(0, len(y), 1.5), np.arange(len(y)), y).astype(np.float32)
-        segments, _ = self.asr.transcribe(y16, language="en", beam_size=5)
-        return " ".join(seg.text for seg in segments)
+        segments, _ = self.asr.transcribe(y16, language="en", beam_size=5, condition_on_previous_text=False)
+        return " ".join(seg.text.strip() for seg in segments)
+
+    def best_take(self, text, voice):
+        """The best of up to TRIES takes: words lost or added, words heard as others, the sound, and what was heard."""
+        want, best = plain_words(text), None
+        for tryno in range(self.TRIES):
+            samples = trim(self.engine.speak(text, voice, tryno))
+            if not want:
+                return 0, [], samples, ""
+            # A take far longer than its words (over a second a word, and ten seconds) talked on: not heard, made again.
+            said = "" if len(samples) / SR > max(10.0, 1.0 * len(want)) else self.heard(samples)
+            share, wrong, other = lost_words(want, plain_words(said))
+            if best is None or (wrong, len(other), 1 - share) < best[0]:
+                best = ((wrong, len(other), 1 - share), other, samples, said)
+            if not best[0][0] and (tryno or not other):
+                break
+        return best[0][0], best[1], best[2], best[3]
 
     def speak(self, text, voice, attempt=0):
-        want = plain_words(text)
-        best = None
-        for tryno in range(self.TRIES):
-            samples = self.engine.speak(text, voice, tryno)
-            if not want:
-                return samples
-            # A take far longer than its words (over a second a word, and ten seconds) talked on: not heard, made again.
-            if len(samples) / SR > max(10.0, 1.0 * len(want)):
-                share, gap = 0.0, len(want)
-            else:
-                share, gap = lost_words(want, plain_words(self.heard(samples)))
-            if best is None or (share, -gap) > (best[0], -best[1]):
-                best = (share, gap, samples, tryno)
-            if gap < 2 and (len(want) < 8 or share >= 0.85):
-                return samples
-        self.misses.append({"text": text, "heard": round(best[0], 3), "gap": best[1], "take": best[3] + 1})
-        return best[2]
+        lost, other, audio, said = self.best_take(text, voice)
+        parts = clauses(text) if lost else []
+        takes = [self.best_take(part, voice) for part, _ in parts] if len(parts) > 1 else []
+        if takes and sum(t[0] for t in takes) < lost:
+            lost, other, said = sum(t[0] for t in takes), [o for t in takes for o in t[1]], " | ".join(t[3] for t in takes)
+            audio = array("f")
+            for i, (take, (_, rest)) in enumerate(zip(takes, parts)):
+                audio.extend(take[2])
+                if i < len(takes) - 1:
+                    audio.extend(SILENCE * round(rest * SR))
+        if lost:
+            self.misses.append({"text": text, "heard": said, "wrong": lost})
+        elif other:
+            self.others.append({"text": text, "heard": said, "words": other})
+        return audio
 
 
 # --- Laying the sound out, and its timings ------------------------------------
@@ -360,8 +454,8 @@ def lay_out(units):
     return audio, spans, at
 
 
-def record_chapter(voice_engine, voice, ref):
-    chapter = bible_chapter(ref)
+def record_chapter(voice_engine, voice, ref, text="kjv"):
+    chapter = bible_chapter(ref, text)
     verses = chapter["verses"]
     audio, spans, seconds = lay_out([(voice_engine.speak(v["text"], voice), VERSE_PAUSE) for v in verses])
     rows = [{"n": v["n"], "at": a, "end": e, "text": v["text"]} for v, (a, e) in zip(verses, spans)]
@@ -486,8 +580,10 @@ def finish(audio, path, kind_of_file):
 
 def place(item):
     """Where the recording is written here, without its extension: as the app reads Heart's
-    (lib/readAloud/chapters.ts, lib/listen/recordings.ts), each new voice under its own name."""
-    return f"{VOICES[item['voice']]['prefix']}{'read' if item['kind'] == 'chapter' else 'listen'}/{item['id']}"
+    (lib/readAloud/chapters.ts, lib/listen/recordings.ts), each new voice under its own name, and
+    the chapters of the World English Bible in a folder of their own among them."""
+    kind = f"read/{TEXTS[text_of(item)]}" if item["kind"] == "chapter" else "listen/"
+    return f"{VOICES[item['voice']]['prefix']}{kind}{item['id']}"
 
 
 def target(item):
@@ -500,8 +596,9 @@ def target(item):
 
 def guard(item, mode):
     """Heart's New Testament is published and its timings are in the app: a new recording of it
-    would no longer match them, so it is only ever made to be measured, never uploaded."""
-    if item["voice"] == "af_heart" and item["kind"] == "chapter" and testament_of(parse_chapter(item["id"])[0]) == "NT" and mode != "dry":
+    would no longer match them, so it is only ever made to be measured, never uploaded. That is
+    the King James's; she has not read the World English Bible's before."""
+    if item["voice"] == "af_heart" and item["kind"] == "chapter" and text_of(item) == "kjv" and testament_of(parse_chapter(item["id"])[0]) == "NT" and mode != "dry":
         raise SystemExit(f"Heart's New Testament is already recorded ({item['id']}); it is never recorded again for the bucket.")
 
 
@@ -539,8 +636,10 @@ def put(path, which, key):
 # --- Plan -------------------------------------------------------------------------
 
 
-def chapter_item(voice, ref):
-    return {"voice": voice, "kind": "chapter", "id": ref, "words": sum(words(v["text"]) for v in bible_chapter(ref)["verses"])}
+def chapter_item(voice, ref, text="kjv"):
+    """One chapter to record. Its Bible is named where it is not the King James."""
+    other = {} if text == "kjv" else {"text": text}
+    return {"voice": voice, "kind": "chapter", "id": ref, **other, "words": sum(words(v["text"]) for v in bible_chapter(ref, text)["verses"])}
 
 
 def make_plan(run, batches_dir):
@@ -555,24 +654,25 @@ def make_plan(run, batches_dir):
         voice = work["voice"]
         if voice not in VOICES:
             raise SystemExit(f"{voice!r} is not one of the voices ({', '.join(sorted(VOICES))}): his picks of 2026-12-11")
+        text = text_of(work)
         for group in work.get("groups", []):
             if group in (NEW_TESTAMENT, OLD_TESTAMENT):
                 testament = "NT" if group == NEW_TESTAMENT else "OT"
                 for b in bible_books():
                     if b["testament"] == testament:
-                        items += [chapter_item(voice, f"{b['slug']}/{n}") for n in range(1, b["chapters"] + 1)]
+                        items += [chapter_item(voice, f"{b['slug']}/{n}", text) for n in range(1, b["chapters"] + 1)]
             elif group in groups:
                 items += [{"voice": voice, "kind": "batch", "id": b["id"], "words": b["words"]} for b in groups[group]]
             else:
                 raise SystemExit(f"No such group: {group!r}")
-        items += [chapter_item(voice, ref) for ref in work.get("chapters", [])]
+        items += [chapter_item(voice, ref, text) for ref in work.get("chapters", [])]
         for bid in work.get("batches", []):
             batch = json.loads((batches_dir / f"{bid}.json").read_text(encoding="utf-8"))
             items.append({"voice": voice, "kind": "batch", "id": bid, "words": batch["words"]})
     seen = set()
     for item in items:
         guard(item, mode)
-        key = (item["voice"], item["kind"], item["id"])
+        key = (item["voice"], item["kind"], text_of(item), item["id"])
         if key in seen:
             raise SystemExit(f"Named twice: {key}")
         seen.add(key)
@@ -658,7 +758,7 @@ def cmd_plan(a):
 def record_item(voice_engine, item, out, kind_of_file, batches_dir):
     started = time.time()
     if item["kind"] == "chapter":
-        audio, timings = record_chapter(voice_engine, item["voice"], item["id"])
+        audio, timings = record_chapter(voice_engine, item["voice"], item["id"], text_of(item))
         units = len(timings["verses"])
     else:
         batch = json.loads(Path(item.get("file") or Path(batches_dir) / f"{item['id']}.json").read_text(encoding="utf-8"))
@@ -671,7 +771,7 @@ def record_item(voice_engine, item, out, kind_of_file, batches_dir):
     path.parent.mkdir(parents=True, exist_ok=True)
     measured = finish(audio, path, kind_of_file)
     path.with_suffix(".json").write_text(json.dumps(timings) + "\n", encoding="utf-8")
-    return {"voice": item["voice"], "kind": item["kind"], "id": item["id"], "units": units, "seconds": timings["seconds"], "speakSeconds": round(spoke, 1), "rtf": round(timings["seconds"] / max(spoke, 1e-6), 2), "t0": round(started, 1), "t1": round(time.time(), 1), **measured}
+    return {"voice": item["voice"], "kind": item["kind"], "text": text_of(item), "id": item["id"], "units": units, "seconds": timings["seconds"], "speakSeconds": round(spoke, 1), "rtf": round(timings["seconds"] / max(spoke, 1e-6), 2), "t0": round(started, 1), "t1": round(time.time(), 1), **measured}
 
 
 def cmd_record(a):
@@ -688,7 +788,7 @@ def cmd_record(a):
     else:
         mode = "dry"
         model = a.model
-        items = [{"voice": a.voice, "kind": "chapter", "id": c} for c in a.chapter]
+        items = [{"voice": a.voice, "kind": "chapter", "text": a.text, "id": c} for c in a.chapter]
         for path in a.batch:
             batch = json.loads(Path(path).read_text(encoding="utf-8"))
             items.append({"voice": a.voice, "kind": "batch", "id": batch["id"], "file": path})
@@ -730,10 +830,11 @@ def cmd_record(a):
         if upload and in_bucket(which, f"{key}.mp3") and in_bucket(which, f"{key}.json"):
             kept += 1
             continue
-        heard_before = len(getattr(voice_engine, "misses", []))
+        if hasattr(voice_engine, "misses"):
+            voice_engine.misses, voice_engine.others = [], []
         row = record_item(voice_engine, item, out, kind_of_file, a.batches)
         if hasattr(voice_engine, "misses"):
-            row["notHeard"] = voice_engine.misses[heard_before:]
+            row["notHeard"], row["heardAsOthers"] = voice_engine.misses, voice_engine.others
         if upload:
             put(out / f"{local}.mp3", which, f"{key}.mp3")
             put(out / f"{local}.json", which, f"{key}.json")
@@ -742,7 +843,7 @@ def cmd_record(a):
         with report.open("a", encoding="utf-8") as f:
             f.write(json.dumps(row) + "\n")
         done += 1
-        print(f"{item['voice']} {item['id']}: {row['seconds']} s of sound in {row['speakSeconds']} s ({row['rtf']}x)", flush=True)
+        print(f"{item['voice']} {TEXTS[row['text']]}{item['id']}: {row['seconds']} s of sound in {row['speakSeconds']} s ({row['rtf']}x)", flush=True)
     if left:
         (out / f"left-{tag}.json").write_text(json.dumps(left) + "\n", encoding="utf-8")
     print(f"recorded {done}, already in the bucket {kept}, left for the next run {len(left)}")
@@ -900,6 +1001,7 @@ def main():
     rc.add_argument("--shard", type=int, default=0)
     rc.add_argument("--voice", choices=sorted(VOICES))
     rc.add_argument("--chapter", action="append", default=[])
+    rc.add_argument("--text", choices=list(TEXTS), default="kjv", help="the Bible the chapters are read from")
     rc.add_argument("--batch", action="append", default=[])
     rc.add_argument("--batches", default="listen-batches")
     rc.add_argument("--out", required=True)
@@ -920,6 +1022,7 @@ def main():
     wh = sub.add_parser("where")
     wh.add_argument("--voice", choices=sorted(VOICES), required=True)
     wh.add_argument("--chapter")
+    wh.add_argument("--text", choices=list(TEXTS), default="kjv")
     wh.add_argument("--batch")
     a = p.parse_args()
     if a.cmd == "plan":
@@ -933,7 +1036,7 @@ def main():
     elif a.cmd == "code":
         fetch_code(a.to)
     else:
-        item = {"voice": a.voice, "kind": "chapter" if a.chapter else "batch", "id": a.chapter or a.batch}
+        item = {"voice": a.voice, "kind": "chapter" if a.chapter else "batch", "text": a.text, "id": a.chapter or a.batch}
         which, key = target(item)
         print(json.dumps({"bucket": which, "key": key, "local": place(item)}))
 
