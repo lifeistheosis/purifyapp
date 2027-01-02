@@ -132,7 +132,7 @@ export const SCENES = {
   flock: {
     file: "/covers/scenes/flock.v1.jpg",
     alt: "A flock of sheep grazing close together on a bare hillside under a cloudy sky.",
-    line: "A shepherd's flock, 1898 to 1919",
+    line: "A shepherd’s flock, 1898 to 1919",
     credit: COLONY,
     focus: 42,
     record: "https://www.loc.gov/pictures/item/2019697084/",
