@@ -277,6 +277,8 @@ The iPhone's were still the old Night ones, with the walls of tiles. They are th
 
 **Looked at:** every face drawn from the widget's own code on this machine (`walks/widgets/iphone/`), at every size, in Dark, light looks, Arabic and the larger letters; and Today and the countdown on every fast rule, every feast and the longest names of the year, in 21 languages, at two letter sizes and four card sizes: 22,848 cards, no word cut and nothing outside its card. Tests: `lib/widget/__tests__/iosFaces.test.ts` (the two phones ask for the same words and the same pictures, and the project builds every file).
 
+**Built and photographed on a Mac** (GitHub's, January 2; nothing signed, nothing uploaded; the `widgets` job of `ios-release.yml`): 288 pictures from the widget's own SwiftUI, looked at one by one: Dark and Arabic in three sizes, Parchment, Russian, Nepali, larger letters and the phone's own tint in two, Greek and Georgian in the small (`frames/n71-iphone.webp`). One fault, and it is mended: where the phone tints its widgets, the three marks of "Remember the verse" stood all full on the small card, and the bar of the countdown hardly showed how far it had come. A bar counts as a mark by itself now, and what is not filled stands back. **Left:** an iPhone of his own, with a real home screen.
+
 ## Small mends for 125, found on Android 124
 
 **The player's switch cut its second word** ("Cover | Wor..."), on every chant and every reading. Cause: its two parts were

@@ -140,7 +140,7 @@ export function storyOf({ year, away = false, who, purify, pictures }: Telling, 
   };
 
   if (told) {
-    if (told.first) scene("badge", beat(firstYear(TOLD_YEAR), t(`${W}badge.head`), { line: t(`${W}badge.line`), way: way === "gather" ? "ring" : way, ms: flight(2200), hold: flight(3900), sweep: true, tick: "medium" }));
+    if (told.first) scene("badge", beat(firstYear(TOLD_YEAR), t(`${W}badge.head`), { way: way === "gather" ? "ring" : way, ms: flight(2200), hold: flight(3900), sweep: true, tick: "medium" }));
     const { day, feast, saint } = told.came!;
     const whose = feast ? t(`${W}came.feast`, { feast: t(`${W}feast.${feast}`) }) : saint ? t(`${W}came.saint`, { saint: say.saint(saint.name) }) : null;
     const seen = feast ? null : pictures.came;
