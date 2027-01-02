@@ -267,3 +267,13 @@ His words: "revamped home screen widgets", and "the verse remember design system
 **Tests:** `lib/widget/__tests__/androidContract.test.ts` holds the two sides together: no widget reads a word nobody writes, every picture named is in the app, every color comes from the look, no widget has a text view.
 
 **Left:** the iPhone's eight, next. "With a picture" stands in English until it is translated (`lib/i18n/waiting/widgetsNew`). Not seen on a real phone: a launcher of its own, which may pad a widget in its own way, and the rotating card's turning.
+
+## Small mends for 125, found on Android 124
+
+**The player's switch cut its second word** ("Cover | Wor..."), on every chant and every reading. Cause: its two parts were
+equal halves of a well as wide as its two words together (`.ui-choice`'s `flex: 1`), so the longer word had less than it
+needed: one word of the two was cut in all 21 languages. Each part is now as wide as its own word. Where the bar is too narrow
+for both, the two small pictures go first and then the letters come down, never under 13 px
+(`components/ui/BarSwitch.tsx`, `lib/ui/barSwitchFit.ts`). Walked in the browser at 360, 390 and 434 wide with letters at 100,
+130 and 200: no word cut in any language, where the old code cut one in each (`walks/switch.mjs`,
+`frames/switch-before-after.webp`). Test: `lib/ui/__tests__/barSwitchFit.test.ts`.
