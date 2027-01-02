@@ -51,8 +51,7 @@ import { textDir } from "@/lib/i18n/textDir";
  * the poster there but unseen, shadow and words with it, and fades the whole
  * poster in once its picture has loaded, so a reader never sees a grey box
  * and then a picture. `hold="parent"` leaves the waiting to the screen around
- * the cover (the day's book, components/reading/FeaturedWork.tsx), which
- * shows it when `onArrive` says. Either way a picture that cannot come stops
+ * the cover, which shows it when `onArrive` says. Either way a picture that cannot come stops
  * the wait at once, and the poster arrives with its plate; one slower than
  * HOLD_MS lets the plate come first, and then fades in over it, as an
  * unheld cover's does.

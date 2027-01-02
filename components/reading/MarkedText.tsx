@@ -21,6 +21,7 @@ export function MarkedText({
   marks,
   skip,
   names = true,
+  hush = 0,
 }: {
   text: string;
   marks?: readonly Mark[];
@@ -28,12 +29,28 @@ export function MarkedText({
   skip?: string;
   /** Whether saints named in the words are linked. */
   names?: boolean;
+  /**
+   * How many letters at the start are in the text and not on the page: the edition's "5." right under "Chapter 5"
+   * (lib/reading/incipit.ts, saidAgain). They stay in the words, so every mark keeps its place, and a copy is whole.
+   */
+  hush?: number;
 }) {
   const done = new Set<string>(skip ? [skip] : []);
   const cut = pieces(text, placeMarks(text, marks));
   const out: ReactNode[] = [];
+  let at = 0;
   cut.forEach((piece, i) => {
-    const words = names ? linked(piece.text, done, `${i}-`) : [piece.text];
+    const quiet = Math.max(0, Math.min(piece.text.length, hush - at));
+    at += piece.text.length;
+    const heard = piece.text.slice(quiet);
+    const words: ReactNode[] = names ? linked(heard, done, `${i}-`) : [heard];
+    if (quiet) {
+      words.unshift(
+        <span key={`${i}-number`} data-number="" className="sr-only">
+          {piece.text.slice(0, quiet)}
+        </span>,
+      );
+    }
     const top = piece.marks[0];
     if (!top) {
       out.push(...words);

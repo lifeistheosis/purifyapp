@@ -67,22 +67,22 @@ export function PracticeClient({
   const state = progressFor(p?.ids ?? [], collection.question_ids);
 
   return (
-    <section className={`${SECTION} bg-night min-h-[calc(100dvh-72px)]`}>
+    <section className={`${SECTION} bg-page min-h-[calc(100dvh-72px)]`}>
       <article className="mx-auto w-full max-w-[640px]">
-        <p className="font-sans text-caption text-gold/80">
+        <p className="font-sans text-caption text-quiet">
           {t("catechism.collections.practiceEyebrow")}
         </p>
-        <h1 className="mt-2 text-title md:text-heading leading-[1.15] text-paper">
+        <h1 className="mt-2 text-title md:text-heading leading-[1.15] text-ink">
           {collection.name}
         </h1>
         {state.total > 0 && (
-          <p className="mt-2 font-sans text-caption text-paper/60 tabular-nums">
+          <p className="mt-2 font-sans text-caption text-quiet tabular-nums">
             {tn("catechism.collections.marks", state.total, { done: state.done })}
           </p>
         )}
 
         {questions.length === 0 ? (
-          <p className="mt-8 font-serif italic text-body leading-[1.7] text-paper/55 max-w-[52ch]">
+          <p className="mt-8 font-serif italic text-body leading-[1.7] text-quiet max-w-[52ch]">
             {t("catechism.collections.noQuestions")}
           </p>
         ) : !mounted ? (
@@ -137,15 +137,15 @@ function Run({
     const score = stage.answers.filter((a) => a.correct).length;
     return (
       <div className="mt-8 rise-in">
-        <h2 className="text-title leading-[1.2] text-paper">
+        <h2 className="text-title leading-[1.2] text-ink">
           {t("catechism.doneTitle")}
         </h2>
-        <p className="mt-2 font-serif text-body text-paper/75">
+        <p className="mt-2 font-serif text-body text-quiet">
           {tn("catechism.collections.practiceDone", total, { score })}
         </p>
         {complete && (
           <>
-            <p className="mt-4 font-sans text-caption text-gold/85">
+            <p className="mt-4 font-sans text-caption text-quiet">
               {t("catechism.collections.completedMark")}
             </p>
             <ThemeRow themeId={collection.theme_id} />
@@ -155,13 +155,13 @@ function Run({
           <button
             type="button"
             onClick={onAgain}
-            className="font-sans text-caption text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 rounded-sm"
+            className="font-sans text-caption text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quiet rounded-sm"
           >
             {t("catechism.collections.again")}
           </button>
           <Link
             href="/catechism/collections"
-            className="font-sans text-caption text-paper/55 hover:text-paper transition-colors [transition-duration:var(--duration-fast)] motion-reduce:transition-none"
+            className="font-sans text-caption text-quiet hover:text-ink transition-colors [transition-duration:var(--duration-fast)] motion-reduce:transition-none"
           >
             {t("catechism.collections.back")}
           </Link>

@@ -36,9 +36,9 @@ export function OfflineBanner({ online }: { online?: boolean }) {
   return (
     <div
       role="status"
-      className="flex items-center gap-2 px-4 py-2 bg-night-soft border-b border-white/8 font-sans text-caption text-paper/60"
+      className="flex items-center gap-2 px-4 py-2 bg-card border-b border-line font-sans text-caption text-quiet"
     >
-      <span aria-hidden className="inline-block h-1.5 w-1.5 rounded-full bg-paper/40" />
+      <span aria-hidden className="inline-block h-1.5 w-1.5 rounded-full bg-quiet" />
       You&rsquo;re offline. Showing downloaded content.
     </div>
   );
@@ -47,7 +47,7 @@ export function OfflineBanner({ online }: { online?: boolean }) {
 /** Quiet "Available offline" marker for a resource that's been downloaded. */
 export function AvailableOfflineBadge() {
   return (
-    <span className="inline-flex items-center gap-1.5 font-sans text-caption text-paper/45">
+    <span className="inline-flex items-center gap-1.5 font-sans text-caption text-quiet">
       <svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
         <path d="M20 6 9 17l-5-5" />
       </svg>
@@ -68,8 +68,8 @@ export function NotDownloadedNotice({
   const canDownload = online === undefined ? detected : online;
   return (
     <div className="ui-card text-center">
-      <p className="font-heading font-semibold text-lede text-paper/75">Not downloaded yet</p>
-      <p className="mt-2 font-sans text-detail text-paper/45">
+      <p className="font-heading font-semibold text-lede text-quiet">Not downloaded yet</p>
+      <p className="mt-2 font-sans text-detail text-quiet">
         {canDownload
           ? "Connect to download this resource."
           : "You’re offline. This resource isn’t available yet — it will download when you’re back online."}
@@ -91,8 +91,8 @@ export function NotDownloadedNotice({
 export function SyncPendingBadge({ pending }: { pending: number }) {
   if (pending <= 0) return null;
   return (
-    <span className="inline-flex items-center gap-1.5 font-sans text-caption text-paper/55">
-      <span aria-hidden className="inline-block h-1.5 w-1.5 rounded-full bg-gold/70" />
+    <span className="inline-flex items-center gap-1.5 font-sans text-caption text-quiet">
+      <span aria-hidden className="inline-block h-1.5 w-1.5 rounded-full bg-quiet" />
       {pending} change{pending === 1 ? "" : "s"} waiting to sync
     </span>
   );

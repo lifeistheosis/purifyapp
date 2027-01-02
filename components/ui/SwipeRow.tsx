@@ -178,14 +178,14 @@ export function SwipeRow({
       <div
         ref={revealRef}
         aria-hidden
-        className="pointer-events-none absolute inset-y-0 end-0 flex w-full items-center justify-end bg-paper/10 pe-5 font-sans text-detail font-semibold text-paper"
+        className="pointer-events-none absolute inset-y-0 end-0 flex w-full items-center justify-end bg-fill pe-5 font-sans text-detail font-semibold text-ink"
         style={{ opacity: 0 }}
       >
         {removeLabel}
       </div>
       <div
         ref={slideRef}
-        className={cn("relative flex items-stretch bg-night [touch-action:pan-y]", rowClassName)}
+        className={cn("relative flex items-stretch bg-[var(--under,var(--page))] [touch-action:pan-y]", rowClassName)}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={(e) => release(e, false)}
@@ -200,7 +200,7 @@ export function SwipeRow({
           type="button"
           onClick={remove}
           disabled={disabled}
-          className="pointer-events-none absolute inset-y-0 end-1 my-auto inline-flex h-11 items-center rounded-pill bg-night px-3 font-sans text-caption font-semibold text-paper/65 opacity-0 transition-opacity hover:text-paper focus-visible:opacity-100 md:group-hover:pointer-events-auto md:group-hover:opacity-100"
+          className="pointer-events-none absolute inset-y-0 end-1 my-auto inline-flex h-11 items-center rounded-pill bg-[var(--under,var(--page))] px-3 font-sans text-caption font-semibold text-quiet opacity-0 transition-opacity hover:text-ink focus-visible:opacity-100 md:group-hover:pointer-events-auto md:group-hover:opacity-100"
         >
           {removeLabel}
         </button>

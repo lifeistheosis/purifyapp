@@ -28,7 +28,8 @@ import { THEME_LOOKS } from "@/lib/profile/look";
  *     on twelve of the twenty-two.
  *   - The reading room's feelings doors, the name over its saint's icon:
  *     "Hatred" 3.60:1 on Candlelight and 4.45 on Monastery, "Fear and worry"
- *     4.42 on Candlelight.
+ *     4.42 on Candlelight. (Since N24 a feeling's name stands beside its
+ *     picture, never over it.)
  *
  * Each mend was tried in the page first and measured on all twenty-two
  * before it was written, and the export was walked after. This holds each in
@@ -78,51 +79,6 @@ const code = (rel: string) =>
     .replace(/\{\s*\/\*[\s\S]*?\*\/\s*\}/g, "")
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/^\s*\/\/.*$/gm, "");
-
-/** The app's rem (app/globals.css, html font-size). */
-const REM = 17;
-
-/**
- * How dark a top-to-bottom fade of black is at `y` pixels down a box `height`
- * tall: its stops read as CSS reads them (a stop with no place is at the
- * start or the end; a place in %, px or rem).
- */
-function fadeAt(gradient: string, height: number, y: number): number {
-  const stops = [...gradient.matchAll(/rgba\(0,\s*0,\s*0,\s*([\d.]+)\)(?:\s+([\d.]+)(%|px|rem))?/g)].map((m, i, all) => {
-    const alpha = Number(m[1]);
-    if (m[2] === undefined) return { alpha, at: i === 0 ? 0 : i === all.length - 1 ? height : NaN };
-    const n = Number(m[2]);
-    return { alpha, at: m[3] === "%" ? (n / 100) * height : m[3] === "rem" ? n * REM : n };
-  });
-  expect(stops.every((s) => Number.isFinite(s.at)), gradient).toBe(true);
-  if (y <= stops[0].at) return stops[0].alpha;
-  for (let i = 1; i < stops.length; i++) {
-    const [a, b] = [stops[i - 1], stops[i]];
-    if (y <= b.at) return a.alpha + ((b.alpha - a.alpha) * (y - a.at)) / Math.max(1e-9, b.at - a.at);
-  }
-  return stops[stops.length - 1].alpha;
-}
-
-describe("the reading room's feelings doors", () => {
-  const row = code("components/reading/FeelingsRow.tsx");
-  const fade = /const FADE = "([^"]+)";/.exec(row)?.[1] ?? "";
-
-  it("lay their fade 60 percent dark where the words begin, at one line or two", () => {
-    expect(fade, "the doors' fade").not.toBe("");
-    // The words begin under the fade's own top padding, 3rem (pt-12), at any length of name.
-    // Pictured over the icon while the icon travels into the feeling's page (2.1, data-carry-over).
-    expect(row).toContain('<span data-carry-over="" className="absolute inset-x-0 bottom-0 flex flex-col items-center px-3 pb-3.5 pt-12 text-center" style={{ backgroundImage: FADE }}>');
-    // A door's words, as the walk measured them: a name of one line at 23px
-    // ("Hatred", 115.6px of fade) and of two ("Fear and worry", 140.9px).
-    // The sweep's fade was 44 and 36 percent dark there.
-    for (const height of [115.6, 140.9]) {
-      expect(fadeAt(fade, height, 3 * REM), `${height}px of fade, where its words begin`).toBeGreaterThanOrEqual(0.6);
-    }
-    // Clear where it begins, and as dark as a cover's at the foot.
-    expect(fadeAt(fade, 115.6, 0)).toBe(0);
-    expect(fadeAt(fade, 115.6, 115.6)).toBeGreaterThanOrEqual(0.85);
-  });
-});
 
 type Rgb = [number, number, number];
 const CSS = asWorn().replace(/\/\*[\s\S]*?\*\//g, "");

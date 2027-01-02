@@ -121,10 +121,10 @@ export function TheologyHub({
 
       <section aria-labelledby="theology-path" className="mt-7">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 id="theology-path" className="text-title-sm leading-tight text-paper">
+          <h2 id="theology-path" className="text-title-sm leading-tight text-ink">
             {t("study.theology.byFaith")}
           </h2>
-          {walked > 0 ? <span className="shrink-0 font-sans text-detail tabular-nums text-paper/55">{of}</span> : null}
+          {walked > 0 ? <span className="shrink-0 font-sans text-detail tabular-nums text-quiet">{of}</span> : null}
         </div>
         <p className="sr-only">{t("study.theology.byFaithLead")}</p>
         <PathPlates steps={steps} states={states} className="mt-3" />
@@ -132,8 +132,8 @@ export function TheologyHub({
 
       {/* The path's end, then Go deeper: the whole library after the ninth. */}
       <section id={deeper} aria-labelledby="go-deeper-title" className="mt-10 scroll-mt-20">
-        <p className="font-sans text-caption font-semibold text-paper/55">{t("discover.eyebrow")}</p>
-        <h2 id="go-deeper-title" className="mt-1.5 text-title-sm leading-tight text-paper">
+        <p className="font-sans text-caption font-semibold text-quiet">{t("discover.eyebrow")}</p>
+        <h2 id="go-deeper-title" className="mt-1.5 text-title-sm leading-tight text-ink">
           {t("study.apologetics.goDeeper")}
         </h2>
         <div className="mt-3.5">{slots.waysRows}</div>
@@ -158,19 +158,19 @@ function FirstStep({ steps, progress }: { steps: PathStep[]; progress: PathProgr
   const { step, done } = stepInHand(steps, progress);
   return (
     <section aria-labelledby="theology-head" data-path-head="first">
-      <p className="font-sans text-caption font-semibold text-paper/55">
+      <p className="font-sans text-caption font-semibold text-quiet">
         {fresh ? t("study.theology.byFaith") : t("prayers.today.whereYouLeftOff")}
       </p>
       {fresh ? (
-        <h2 className="mt-[7px] text-title leading-[1.12] text-balance text-paper">
+        <h2 className="mt-[7px] text-title leading-[1.12] text-balance text-ink">
           {t("study.theology.beginWhereChurchBegins")}
         </h2>
       ) : null}
       <div className="ui-card relative mt-4 overflow-hidden p-0">
         <WholeIcon src={step.picture.src} eager className="theology-card-picture h-[188px] w-full" />
         <div className="relative -mt-3.5 px-5 pb-5">
-          <p className="font-sans text-caption font-semibold text-paper/55">{t("readingsFlow.of", { n: step.n, total: steps.length })}</p>
-          <h3 id="theology-head" className="mt-0.5 text-title-sm leading-tight text-paper">
+          <p className="font-sans text-caption font-semibold text-quiet">{t("readingsFlow.of", { n: step.n, total: steps.length })}</p>
+          <h3 id="theology-head" className="mt-0.5 text-title-sm leading-tight text-ink">
             {step.title}
           </h3>
           {done ? null : <NextRow step={step} steps={steps} progress={progress} short />}
@@ -205,7 +205,7 @@ function WhereYouLeftOff({ steps, states, progress }: { steps: PathStep[]; state
   return (
     <section aria-labelledby="theology-head" data-path-head="resume">
       {fresh ? null : (
-        <p className="font-sans text-detail font-semibold text-paper/55">
+        <p className="font-sans text-detail font-semibold text-quiet">
           {done ? t("study.theology.byFaith") : t("prayers.today.whereYouLeftOff")}
         </p>
       )}
@@ -213,7 +213,7 @@ function WhereYouLeftOff({ steps, states, progress }: { steps: PathStep[]; state
         <Link href={`/theology/path/${step.id}`} className="relative flex items-center gap-[15px]">
           <PathMedal src={step.picture.src} focus={step.picture.focus} size={82} inner={66} states={states} carry={step.picture.src} />
           <span className="min-w-0">
-            <span className="block font-sans text-caption font-semibold text-paper/55">
+            <span className="block font-sans text-caption font-semibold text-quiet">
               {t("readingsFlow.of", { n: step.n, total: steps.length })}
               {read ? (
                 <>
@@ -222,7 +222,7 @@ function WhereYouLeftOff({ steps, states, progress }: { steps: PathStep[]; state
                 </>
               ) : null}
             </span>
-            <span id="theology-head" lang="en" dir="ltr" className="mt-[3px] block font-heading text-title-sm font-semibold leading-[1.15] text-paper rtl:text-right">
+            <span id="theology-head" lang="en" dir="ltr" className="mt-[3px] block font-heading text-title-sm font-semibold leading-[1.15] text-ink rtl:text-right">
               {step.title}
             </span>
           </span>
@@ -253,23 +253,23 @@ function NextRow({ step, steps, progress, short = false }: { step: PathStep; ste
     const read = step.reads[at];
     return (
       <Link href={read.href} data-next-read="" onClick={() => noteOpened(read, step.id)} className={ROW}>
-        <span className="theology-plate mt-px grid size-8 shrink-0 place-items-center rounded-[10px] text-paper/85">
+        <span className="theology-plate mt-px grid size-8 shrink-0 place-items-center rounded-[10px] text-ink">
           <KindIcon kind={read.kind} size={17} />
         </span>
         <span className="min-w-0 flex-1">
-          <span lang="en" dir="ltr" className="block font-heading text-ui font-semibold leading-[1.26] text-paper rtl:text-right">
+          <span lang="en" dir="ltr" className="block font-heading text-ui font-semibold leading-[1.26] text-ink rtl:text-right">
             {read.title}
           </span>
-          <span className="mt-0.5 block font-sans text-caption text-paper/52">
+          <span className="mt-0.5 block font-sans text-caption text-quiet">
             <ReadMeta read={read} progress={progress} />
           </span>
           {short && read.kind === "question" && step.short ? (
-            <span lang="en" dir="ltr" className="mt-[7px] block font-serif text-ui italic leading-[1.45] text-paper/80 rtl:text-right">
+            <span lang="en" dir="ltr" className="mt-[7px] block font-serif text-ui italic leading-[1.45] text-ink rtl:text-right">
               {step.short}
             </span>
           ) : null}
         </span>
-        <ChevronRight size={14} className="mt-2 shrink-0 text-paper/70 rtl:-scale-x-100" />
+        <ChevronRight size={14} className="mt-2 shrink-0 text-quiet rtl:-scale-x-100" />
       </Link>
     );
   }
@@ -282,12 +282,12 @@ function NextRow({ step, steps, progress, short = false }: { step: PathStep; ste
         <ArrivingImage src={next.picture.src} className="h-full w-full object-cover" style={{ objectPosition: next.picture.focus ?? "50% 30%" }} />
       </span>
       <span className="min-w-0 flex-1">
-        <span lang="en" dir="ltr" className="block font-heading text-ui font-semibold leading-[1.26] text-paper rtl:text-right">
+        <span lang="en" dir="ltr" className="block font-heading text-ui font-semibold leading-[1.26] text-ink rtl:text-right">
           {next.title}
         </span>
-        <span className="mt-0.5 block font-sans text-caption text-paper/52">{t("walk.upNext")}</span>
+        <span className="mt-0.5 block font-sans text-caption text-quiet">{t("walk.upNext")}</span>
       </span>
-      <ChevronRight size={14} className="mt-2 shrink-0 text-paper/70 rtl:-scale-x-100" />
+      <ChevronRight size={14} className="mt-2 shrink-0 text-quiet rtl:-scale-x-100" />
     </Link>
   );
 }
@@ -302,7 +302,7 @@ function FoldedPath({ steps, states, label }: { steps: PathStep[]; states: StepS
       <summary className="ui-card ui-row press-card cursor-pointer list-none [&::-webkit-details-marker]:hidden">
         <PathMedal src={step.picture.src} focus={step.picture.focus} size={44} inner={34} states={states} />
         <span className="min-w-0 flex-1">
-          <span className="block font-heading text-body font-semibold leading-[1.3] text-paper">{t("study.theology.byFaith")}</span>
+          <span className="block font-heading text-body font-semibold leading-[1.3] text-ink">{t("study.theology.byFaith")}</span>
           <span className="mt-0.5 block font-sans text-ui tabular-nums text-quiet">{label}</span>
         </span>
         <ChevronDown size={16} className="shrink-0 text-quiet transition-transform duration-300 ease-house group-open:rotate-180 motion-reduce:transition-none" />

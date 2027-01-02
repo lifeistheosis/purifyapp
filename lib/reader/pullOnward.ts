@@ -1,5 +1,5 @@
-// The turn to the next chapter at the end of one (the Bible's KeepScrolling,
-// a work's KeepReading) asks for a pull the reader means: a gesture that
+// The turn to the next chapter at the end of one (the Bible's, components/reader/WayOn.tsx,
+// and a book's, components/reading/PartEnd.tsx) asks for a pull the reader means: a gesture that
 // begins with the page already at its end. A fling that runs out at the end
 // does not turn the page.
 //

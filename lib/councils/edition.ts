@@ -12,3 +12,12 @@ export function editionOf(source: string): string {
   const cut = [source.indexOf(":"), source.indexOf(" (")].filter((i) => i > 0);
   return (cut.length ? source.slice(0, Math.min(...cut)) : source).replace(/[,.\s]+$/, "").trim();
 }
+
+/**
+ * Whether the line an edition sets over a section only says where it is printed: "(Greek xxxiv.)", "Found in Labbe". That
+ * is looked up, not read, and stands in About this book with the edition (N24, his yes of December 26, 2026). Any other is
+ * the document's own ("Cyprian, Liberalis, Caldonius, etc., to their brethren Januarius, etc. Greeting.") and stays over it.
+ */
+export function onlyWhereItIsPrinted(citation: string): boolean {
+  return /^(?:\(|Found in |Session )/.test(citation);
+}

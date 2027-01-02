@@ -45,6 +45,7 @@ export async function GET(req: NextRequest) {
   const day = 86_400_000;
   const now = Date.now();
   const iso = (ms: number) => new Date(ms).toISOString();
+  const d1 = iso(now - day);
   const d7 = iso(now - 7 * day);
   const d14 = iso(now - 14 * day);
   const d30 = iso(now - 30 * day);
@@ -56,8 +57,11 @@ export async function GET(req: NextRequest) {
     return n ?? 0;
   };
   const head = { count: "exact" as const, head: true };
-  const letter = async (kind: string) => {
-    const ended = (status: string) => count(admin.from("email_sends").select("id", head).eq("kind", kind).eq("status", status));
+  const letter = async (kind: string, since?: string) => {
+    const ended = (status: string) => {
+      const all = admin.from("email_sends").select("id", head).eq("kind", kind).eq("status", status);
+      return count(since ? all.gte("created_at", since) : all);
+    };
     const [sent, pending, skipped, failed] = await Promise.all([ended("sent"), ended("pending"), ended("skipped"), ended("failed")]);
     return { sent, pending, skipped, failed };
   };
@@ -67,7 +71,7 @@ export async function GET(req: NextRequest) {
       total, new7, newPrev7, new30,
       sessions7, sessionsPrev7,
       views7Rows,
-      subs, cancelling, billingIssue, orders, costs, cancelled30, uncancelled30, buckets, letters, plans,
+      subs, cancelling, billingIssue, orders, costs, cancelled30, uncancelled30, buckets, letters, letters1, weeksOver, plans,
     ] = await Promise.all([
       count(admin.from("profiles").select("id", head)),
       count(admin.from("profiles").select("id", head).gte("joined_at", d7)),
@@ -91,6 +95,8 @@ export async function GET(req: NextRequest) {
       // Traffic share (lib/admin/dayCounts.server.ts): 28 rows of numbers.
       readDayRows(dayKey(new Date(now - 28 * day)), 28).catch(() => null),
       Promise.all([letter("free_week_on"), letter("keep_plus")]).then(([on, ending]) => ({ free_week_on: on, keep_plus: ending })).catch(() => null),
+      Promise.all([letter("plus_ending", d1), letter("plus_ended", d1), letter("winback", d1)]).then(([plus_ending, plus_ended, winback]) => ({ plus_ending, plus_ended, winback })).catch(() => null),
+      count(admin.from("plus_weeks").select("user_id", head).eq("kind", "running").is("settled_at", null).lt("ends_at", nowIso)).catch(() => null),
       planCounts(admin).catch(() => null),
     ]);
 
@@ -127,6 +133,8 @@ export async function GET(req: NextRequest) {
       keep: cancelled30 === null || uncancelled30 === null ? null : { cancelled30, uncancelled30 },
       daily: buckets,
       letters,
+      letters1,
+      weeksOver,
       plans,
       sources: {
         revenuecat: !!process.env.REVENUECAT_V2_API_KEY && !!process.env.REVENUECAT_PROJECT_ID,

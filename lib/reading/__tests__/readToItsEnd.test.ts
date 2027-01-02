@@ -52,7 +52,8 @@ describe("the screens", () => {
     const foot = read("components/reading/MoreLikeThis.tsx");
     expect(room).toContain("if (!card || finished(key) || out.some((o) => o.key === card.key)) continue;");
     expect(pickUp).toContain("if (finished(key)) continue;");
-    expect(foot).toContain("const done = mounted && finished(workKey);");
+    // More like this stands at a book's own end now (N24), which says the book was read itself: the shelf asks nothing.
+    expect(foot).not.toContain("finished(");
     for (const screen of [room, pickUp, foot]) expect(screen).not.toMatch(/p\?\.done|\]\?\.done/);
   });
 

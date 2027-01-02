@@ -6,15 +6,12 @@ import { useState } from "react";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ChipScroller } from "@/components/ui/ChipScroller";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
-import { FatherFace } from "@/components/theology/FatherFace";
 import { cn } from "@/lib/cn";
 import { collectionHref, collectionNameKey } from "@/lib/reading/feelings";
 import type { FeelingVoice } from "@/lib/reading/library";
 
+import { PassageWords, SaidBy } from "./Passage";
 import css from "./library.module.css";
-
-/** A saying of no more letters than this is set larger. */
-const SHORT = 170;
 
 /** The feeling chosen last, kept while the app is open. */
 let chosen: string | null = null;
@@ -59,23 +56,11 @@ export function Feelings({ voices, day }: { voices: FeelingVoice[]; day: number 
       </ChipScroller>
       <div className={cn("ui-card mt-3", css.voices)}>
         {voices.map((v) => {
-          const p = v.passage;
-          const by = p.kind === "father" ? p : null;
           return (
             <figure key={v.slug} data-open={v.slug === open ? "" : undefined} className={css.voice}>
-              <blockquote lang="en" dir="ltr" data-short={p.text.length <= SHORT ? "" : undefined} className={css.voiceWords}>
-                {p.text}
-              </blockquote>
+              <PassageWords passage={v.passage} />
               <figcaption className="pt-4">
-                {by ? (
-                  <Link href={by.href} prefetch={false} className="flex items-center gap-3">
-                    <FatherFace father={p.face ? { slug: p.face.slug, name: "", iconUrl: p.face.iconUrl } : undefined} size={44} centred />
-                    <span lang="en" dir="ltr" className="min-w-0 flex-1 rtl:text-right">
-                      <span className="block font-sans text-ui font-semibold leading-[1.3] text-ink">{by.author}</span>
-                      <span className="ui-caption mt-0.5 block">{[by.work, by.place].filter(Boolean).join(", ")}</span>
-                    </span>
-                  </Link>
-                ) : null}
+                <SaidBy passage={v.passage} />
                 <Link href={collectionHref(v.slug)} prefetch={false} className="ui-quiet mt-4 w-full">
                   {tn("reading.collection.passages", v.count)}
                   <ChevronRight size={16} className="rtl:-scale-x-100" />

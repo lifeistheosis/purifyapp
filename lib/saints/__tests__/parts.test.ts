@@ -204,7 +204,7 @@ describe("the pill's width", () => {
     expect(pill).toMatch(/aria-hidden data-pill-width="" className="invisible col-start-1 row-start-1/);
     expect(pill).toMatch(/<span lang=\{nameLang\} dir=\{textDir\(nameLang\)\} className="col-start-1 row-start-1/);
     for (const reader of ["components/saints/WritingReader.tsx", "components/councils/CouncilReader.tsx"]) {
-      expect(fs.readFileSync(path.join(ROOT, reader), "utf8"), reader).toContain("<MobileWorkPill head={head} prev={prev} next={next} heads={heads} onGo={go} words={words} />");
+      expect(fs.readFileSync(path.join(ROOT, reader), "utf8"), reader).toContain("<MobileWorkPill head={head} prev={prev} next={next} heads={heads} onGo={go} words={words} waits={front} />");
     }
   });
 });

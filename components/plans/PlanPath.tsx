@@ -95,7 +95,7 @@ export function PlanPath({
       <li
         key={i}
         data-plan-day={isToday ? "today" : isRead ? "read" : "ahead"}
-        className={cn("flex items-center gap-1.5 rounded-[18px] py-1 pe-3", rise && "path-rise", isToday && "bg-night-soft ring-1 ring-inset ring-paper/10")}
+        className={cn("flex items-center gap-1.5 rounded-[18px] py-1 pe-3", rise && "path-rise", isToday && "bg-card ring-1 ring-inset ring-line")}
       >
         <button
           type="button"
@@ -108,19 +108,19 @@ export function PlanPath({
             aria-hidden
             className={cn(
               "grid h-7 w-7 place-items-center rounded-full border motion-safe:transition-colors",
-              isRead ? "border-paper/30 bg-paper/15 text-paper" : isToday ? "border-paper text-paper" : "border-paper/25",
+              isRead ? "border-quiet bg-line text-ink" : isToday ? "border-ink text-ink" : "border-line",
               isRead && i === justRead && "path-fill",
             )}
           >
-            {isRead ? <Check size={15} strokeWidth={2.2} /> : isToday ? <span className="block h-2 w-2 rounded-full bg-paper" /> : null}
+            {isRead ? <Check size={15} strokeWidth={2.2} /> : isToday ? <span className="block h-2 w-2 rounded-full bg-ink" /> : null}
           </span>
         </button>
         <Link href={hrefOfReading(plan.days[i][0])} className="flex min-h-14 min-w-0 flex-1 flex-col justify-center py-1.5">
-          <span className={cn("flex items-baseline gap-2 font-sans text-caption", isToday ? "font-semibold text-paper/70" : "text-paper/55")}>
+          <span className={cn("flex items-baseline gap-2 font-sans text-caption", isToday ? "font-semibold text-quiet" : "text-quiet")}>
             {t("paths.day", { n: i + 1 })}
             {isToday ? <span>{t("plans.today")}</span> : null}
           </span>
-          <span className={cn("mt-0.5 font-heading text-body font-semibold leading-snug [overflow-wrap:anywhere]", isToday ? "text-paper" : isRead ? "text-paper/70" : "text-paper/80")}>
+          <span className={cn("mt-0.5 font-heading text-body font-semibold leading-snug [overflow-wrap:anywhere]", isToday ? "text-ink" : isRead ? "text-quiet" : "text-ink")}>
             {dayLabel(plan.days[i], bookName)}
           </span>
         </Link>
@@ -139,7 +139,7 @@ export function PlanPath({
       data-mock-why="the sources above fold open at once with motion reduced; with motion on they fold open and the days move with them"
       className="mt-9"
     >
-      <p id="plan-path" role="heading" aria-level={2} className="font-sans text-ui font-semibold text-paper">
+      <p id="plan-path" role="heading" aria-level={2} className="font-sans text-ui font-semibold text-ink">
         {t("plans.path.title")}
       </p>
       <ol className="mt-2 -ms-2 space-y-1">{near.map((i) => row(i, true))}</ol>
@@ -152,7 +152,7 @@ export function PlanPath({
         }}
         aria-expanded={all}
         aria-controls={listId}
-        className="tap-press mt-3 inline-flex min-h-11 items-center gap-1.5 font-sans text-detail font-semibold text-paper/70 hover:text-paper"
+        className="tap-press mt-3 inline-flex min-h-11 items-center gap-1.5 font-sans text-detail font-semibold text-quiet hover:text-ink"
       >
         {t("plans.allDays")}
         <ChevronDown size={14} className={cn("motion-safe:transition-transform", all && "rotate-180")} />
@@ -161,7 +161,7 @@ export function PlanPath({
         <div id={listId} className="mt-2">
           {groups.map((g) => (
             <div key={`${g.book}-${g.days[0]}`} className="mt-4 first:mt-0">
-              {groups.length > 1 ? <p className="font-sans text-caption font-semibold text-paper/55">{bookName(g.book)}</p> : null}
+              {groups.length > 1 ? <p className="font-sans text-caption font-semibold text-quiet">{bookName(g.book)}</p> : null}
               <ol className="mt-1 -ms-2 space-y-1">{g.days.map((i) => row(i, false))}</ol>
             </div>
           ))}

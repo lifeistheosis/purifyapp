@@ -16,7 +16,7 @@ export const GROUPS = [
   ["A", "A look's own values", (r) => (own.test(r.sel) || /-island$/.test(r.sel)) && /--color-night|--color-paper|--surface-/.test(r.body)],
   ["B", "Shares of the ink, put right look by look", (r) => /text-paper\\?\//.test(r.sel) && !/placeholder/.test(r.sel) && !/group|hover/.test(r.body)],
   ["C", "A field's example words", S(/placeholder/)],
-  ["D", "The calendar: a day, its feast and its fast (waits for the calendar's own drawing)", (r) => /lit-surface|fast-|menaion|rubric|cal-|calendar/.test(r.sel) || (/--fast-|--lit-/.test(r.body) && !/--lit:/.test(r.body))],
+  ["D", "The calendar: a day, its feast and its fast (waits for the calendar's own drawing)", (r) => /lit-surface|fast-|menaion|rubric|cal-|calendar/.test(r.sel) || (/--fast-|--lit-|--ink-rubric/.test(r.body) && !/--lit:/.test(r.body))],
   ["E", "A card's ground, edge and shadow", S(/\.lm-|\.theology-tray|\.tile-|\.lm-violet/)],
   ["F", "A look's small page (Settings, Plus, a palette earned)", S(/\.set-mode|\.mp-|data-palette|data-swatch/)],
   ["G", "The mark under a chapter's name, and the Linen's stitch under the top bar", S(/page-open-rule|linen"\] \.tab-topbar/)],

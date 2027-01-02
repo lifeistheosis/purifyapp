@@ -167,11 +167,11 @@ export function ScrollEdge({
         "pointer-events-none absolute inset-y-0 flex w-20 items-center motion-safe:transition-opacity motion-safe:duration-200",
         side === "start"
           ? cn(
-              "-start-5 justify-start bg-gradient-to-r from-night via-night/80 to-transparent ps-1 rtl:bg-gradient-to-l",
+              "-start-5 justify-start bg-gradient-to-r from-page via-page/80 to-transparent ps-1 rtl:bg-gradient-to-l",
               bleed === "always" ? "md:-start-8 md:ps-3" : "md:start-0 md:ps-0",
             )
           : cn(
-              "-end-5 justify-end bg-gradient-to-l from-night via-night/80 to-transparent pe-1 rtl:bg-gradient-to-r",
+              "-end-5 justify-end bg-gradient-to-l from-page via-page/80 to-transparent pe-1 rtl:bg-gradient-to-r",
               bleed === "always" ? "md:-end-8 md:pe-3" : "md:end-0 md:pe-0",
             ),
         visible ? "opacity-100" : "opacity-0",

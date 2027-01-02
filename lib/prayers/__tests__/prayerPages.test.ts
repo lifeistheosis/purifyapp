@@ -68,6 +68,17 @@ describe("the pages under Prayers", () => {
     expect(SERVICE.length).toBeGreaterThanOrEqual(3);
   });
 
+  // Letters at 200 on 360 by 640 (2027-01-02): the still page's head had a greatest height, so its words ran past it unseen,
+  // "Chant" and "Ambience" lay under the tab bar and the page did not move; in German and Russian the last line too.
+  it("hold their head to a screen by its icon alone, so a page whose words are longer moves", () => {
+    const css = read("app/globals.css");
+    const head = css.slice(css.indexOf(" [data-prayer-still] > header {"), css.indexOf(" [data-prayer-still] .under-topbar > img {"));
+    expect(head).toMatch(/> header \{\s*min-height: calc\(100svh - /);
+    expect(head).not.toMatch(/> header \{[^}]*max-height/);
+    // The icon grows from its least height into what the words leave, and never past its own shape.
+    expect(head).toMatch(/> \.under-topbar \{\s*flex: 1 0 34svh;\s*min-height: 34svh;\s*max-height: calc\(min\(125vw, 62svh\) \+ 2rem\);/);
+  });
+
   it("each mount their own bar, which takes the page's name from a heading that is there", () => {
     // The prayer rope's screen holds still (2.1, his yes of 2026-12-19 to the drawing, rope-3d-2.md): a tap anywhere is
     // the next knot, nothing scrolls, so its bar holds its name from the first frame, as drawn and approved, an h1 on a

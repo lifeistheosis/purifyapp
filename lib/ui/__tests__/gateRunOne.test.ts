@@ -131,7 +131,6 @@ describe("words a reader can read", () => {
       ["components/start/StartHere.tsx", "w-8 shrink-0 text-center font-heading text-title"],
       ["components/start/liturgy/GuideSteps.tsx", "w-4 shrink-0 text-end font-semibold tabular-nums"],
       ["components/start/liturgy/GuideSheets.tsx", "w-5 shrink-0 text-end font-sans text-caption"],
-      ["app/(app)/councils/[slug]/[document]/page.tsx", '<p className="font-sans text-caption text-quiet'],
       ["components/account/ExportLibrary.tsx", '{t("ui.gathering")}'],
     ];
     for (const [file, mark] of lines) {

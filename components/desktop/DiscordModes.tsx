@@ -132,7 +132,7 @@ function Portrait({ saint }: { saint: SaintRecord }) {
       src={saint.iconUrl}
       width={44}
       height={58}
-      className="h-[58px] w-11 shrink-0 rounded-md border border-gold/40 object-cover object-top"
+      className="h-[58px] w-11 shrink-0 rounded-md border border-line object-cover object-top"
     />
   );
 }
@@ -153,8 +153,8 @@ function SwitchRow({
   return (
     <div className="flex items-center justify-between gap-4">
       <div className="min-w-0 flex-1">
-        <p className="font-sans text-ui text-paper">{label}</p>
-        {description ? <p className="mt-0.5 font-sans text-caption leading-[1.5] text-paper/55">{description}</p> : null}
+        <p className="font-sans text-ui text-ink">{label}</p>
+        {description ? <p className="mt-0.5 font-sans text-caption leading-[1.5] text-quiet">{description}</p> : null}
         {children}
       </div>
       <Switch on={on} label={label} onChange={onChange} />
@@ -297,7 +297,7 @@ export function DiscordModes() {
 
       {on ? (
         <div className="px-5 py-4">
-          <p className="mb-3 font-sans text-caption font-semibold text-paper/55">
+          <p className="mb-3 font-sans text-caption font-semibold text-quiet">
             {t("settings.discordWhat")}
           </p>
           <div role="radiogroup" aria-label={t("settings.discordWhat")} className="grid gap-2.5 sm:grid-cols-2">
@@ -312,29 +312,29 @@ export function DiscordModes() {
                   onClick={() => pickMode(mode)}
                   className={cn(
                     "flex min-h-[88px] items-start gap-3.5 rounded-xl border p-4 text-left transition-colors motion-reduce:transition-none",
-                    picked ? "border-gold/70 bg-gold/[0.08]" : "border-paper/12 bg-paper/[0.02] hover:bg-paper/[0.04]",
+                    picked ? "border-quiet bg-fill" : "border-line hover:bg-fill",
                   )}
                 >
                   <span
                     className={cn(
                       "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
-                      picked ? "bg-gold/15 text-gold" : "bg-paper/[0.06] text-paper/75",
+                      picked ? "bg-line text-accent" : "bg-fill text-quiet",
                     )}
                   >
                     <ModeIcon mode={mode} />
                   </span>
                   <span className="min-w-0">
                     <span className="flex items-center gap-2">
-                      <span className="font-heading text-lede font-semibold leading-tight text-paper">
+                      <span className="font-heading text-lede font-semibold leading-tight text-ink">
                         {t(`settings.discordMode.${mode}`)}
                       </span>
                       {mode === "plus" ? (
-                        <span className="rounded-pill bg-gold/85 px-2 py-0.5 font-sans text-caption font-semibold text-night">
+                        <span className="rounded-pill bg-accent px-2 py-0.5 font-sans text-caption font-semibold text-on">
                           {t("settings.discordPlusPill")}
                         </span>
                       ) : null}
                     </span>
-                    <span className="mt-1 block font-sans text-caption leading-[1.45] text-paper/60">
+                    <span className="mt-1 block font-sans text-caption leading-[1.45] text-quiet">
                       {mode === "plus" && plus.locked ? t("settings.discordPlusLocked") : t(`settings.discordModeHint.${mode}`)}
                     </span>
                   </span>
@@ -351,14 +351,14 @@ export function DiscordModes() {
             <div className="flex min-w-0 items-center gap-3.5">
               {patron.state === "ready" ? <Portrait saint={patron.saint} /> : null}
               <div className="min-w-0">
-                <p className="font-sans text-caption font-semibold text-paper/55">
+                <p className="font-sans text-caption font-semibold text-quiet">
                   {t("settings.discordPatronLabel")}
                 </p>
                 {patron.state === "ready" ? (
                   <>
-                    <p className="font-heading text-lede font-semibold text-paper">{patron.saint.name}</p>
+                    <p className="font-heading text-lede font-semibold text-ink">{patron.saint.name}</p>
                     {patron.nameDay ? (
-                      <p className="font-sans text-caption text-gold">
+                      <p className="font-sans text-caption text-accent">
                         {patron.nameDay.today
                           ? t("desktop.presence.nameDayToday")
                           : t("desktop.presence.nameDay", { date: patron.nameDay.date })}
@@ -366,7 +366,7 @@ export function DiscordModes() {
                     ) : null}
                   </>
                 ) : patron.state === "loading" ? null : (
-                  <p className="font-sans text-caption text-paper/70">
+                  <p className="font-sans text-caption text-quiet">
                     {patron.state === "signed-out" ? t("settings.discordPatronSignedOut") : t("settings.discordPatronNone")}
                   </p>
                 )}
@@ -381,7 +381,7 @@ export function DiscordModes() {
               </Link>
             ) : null}
           </div>
-          <p className="font-sans text-caption leading-[1.5] text-paper/55">{t("settings.discordNameDayHint")}</p>
+          <p className="font-sans text-caption leading-[1.5] text-quiet">{t("settings.discordNameDayHint")}</p>
         </div>
       ) : null}
 
@@ -390,7 +390,7 @@ export function DiscordModes() {
           <div className="flex items-center gap-3.5">
             {favorite ? <Portrait saint={favorite} /> : null}
             <div className="min-w-0 flex-1">
-              <p className="mb-1.5 font-sans text-caption font-semibold text-paper/55">
+              <p className="mb-1.5 font-sans text-caption font-semibold text-quiet">
                 {t("settings.discordFavoriteLabel")}
               </p>
               <SearchSelect
@@ -407,17 +407,17 @@ export function DiscordModes() {
           {favorite ? (
             quote ? (
               <figure className="ui-card">
-                <p className="font-sans text-caption font-semibold text-paper/55">
+                <p className="font-sans text-caption font-semibold text-quiet">
                   {t("settings.discordTodaysLine")}
                 </p>
-                <blockquote className="mt-1.5 font-serif text-body leading-[1.5] text-paper">{`“${quote.text}”`}</blockquote>
-                <figcaption className="mt-1 font-sans text-caption text-paper/55">{quote.source}</figcaption>
+                <blockquote className="mt-1.5 font-serif text-body leading-[1.5] text-ink">{`“${quote.text}”`}</blockquote>
+                <figcaption className="mt-1 font-sans text-caption text-quiet">{quote.source}</figcaption>
               </figure>
             ) : (
-              <p className="font-sans text-caption leading-[1.5] text-paper/55">{t("settings.discordNoQuote")}</p>
+              <p className="font-sans text-caption leading-[1.5] text-quiet">{t("settings.discordNoQuote")}</p>
             )
           ) : null}
-          <p className="font-sans text-caption leading-[1.5] text-paper/55">{t("settings.discordQuoteHint")}</p>
+          <p className="font-sans text-caption leading-[1.5] text-quiet">{t("settings.discordQuoteHint")}</p>
         </div>
       ) : null}
 
@@ -435,14 +435,14 @@ export function DiscordModes() {
             on={prefs.liveBar}
             onChange={(v) => setPrefs({ liveBar: v })}
           />
-          <p className="font-sans text-caption leading-[1.5] text-paper/55">{t("settings.discordReadingNote")}</p>
+          <p className="font-sans text-caption leading-[1.5] text-quiet">{t("settings.discordReadingNote")}</p>
         </div>
       ) : null}
 
       {on && prefs.mode === "plus" && !plus.locked ? (
         <div className="space-y-4 px-5 py-4">
           <div>
-            <p className="mb-2 font-sans text-caption font-semibold text-paper/55">
+            <p className="mb-2 font-sans text-caption font-semibold text-quiet">
               {t("settings.discordDressUp")}
             </p>
             <div role="radiogroup" aria-label={t("settings.discordDressUp")} className="flex flex-wrap gap-2">
@@ -486,13 +486,13 @@ export function DiscordModes() {
                     onClick={() => setPrefs({ season: c, followSeason: false })}
                     className={cn(
                       "flex h-11 w-11 items-center justify-center rounded-full border-2 p-[3px]",
-                      current === c ? "border-paper" : "border-transparent",
+                      current === c ? "border-ink" : "border-transparent",
                     )}
                   >
                     <span aria-hidden className="block h-full w-full rounded-full" style={{ background: SWATCH[c] }} />
                   </button>
-                  <span className="font-sans text-caption font-semibold text-paper">{t(`settings.discordColor.${c}`)}</span>
-                  <span className="font-sans text-eyebrow leading-[1.3] text-paper/55">{t(`settings.discordColorWhen.${c}`)}</span>
+                  <span className="font-sans text-caption font-semibold text-ink">{t(`settings.discordColor.${c}`)}</span>
+                  <span className="font-sans text-eyebrow leading-[1.3] text-quiet">{t(`settings.discordColorWhen.${c}`)}</span>
                 </div>
               );
             })}

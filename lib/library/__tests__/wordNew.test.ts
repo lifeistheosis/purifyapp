@@ -62,19 +62,19 @@ describe("New on a small line", () => {
 
 describe("New where the small fact has a narrow place", () => {
   it("stands in the fact's place until the thing is opened", () => {
-    expect(words(drawn(el(NewUntilOpened, { href: "/new", className: "text-paper/55", children: "~8 min" })))).toBe("New");
-    expect(drawn(el(NewUntilOpened, { href: "/opened", className: "text-paper/55", children: "~8 min" }))).toBe('<p><span class="text-paper/55">~8 min</span></p>');
-    expect(drawn(el(NewUntilOpened, { href: "/opened", className: "text-paper/55" }))).toBe("<p></p>");
+    expect(words(drawn(el(NewUntilOpened, { href: "/new", className: "text-quiet", children: "~8 min" })))).toBe("New");
+    expect(drawn(el(NewUntilOpened, { href: "/opened", className: "text-quiet", children: "~8 min" }))).toBe('<p><span class="text-quiet">~8 min</span></p>');
+    expect(drawn(el(NewUntilOpened, { href: "/opened", className: "text-quiet" }))).toBe("<p></p>");
   });
 });
 
 describe("how the word looks", () => {
   it("is plain and white, never a filled badge, and is said once", () => {
-    for (const node of [el(NewFirst, { href: "/new", children: "Feast April 25" }), el(NewUntilOpened, { href: "/new", className: "font-sans text-paper/55" })]) {
+    for (const node of [el(NewFirst, { href: "/new", children: "Feast April 25" }), el(NewUntilOpened, { href: "/new", className: "font-sans text-quiet" })]) {
       const html = drawn(node);
       expect(html.match(/data-new-mark/g)).toHaveLength(1);
-      expect(html).toMatch(/class="[^"]*\btext-paper\b(?!\/)[^"]*"[^>]*>New</);
-      expect(html).not.toMatch(/crimson|\bbg-|rounded|sr-only|text-paper\/55/);
+      expect(html).toMatch(/class="[^"]*\btext-ink\b(?!\/)[^"]*"[^>]*>New</);
+      expect(html).not.toMatch(/crimson|\bbg-|rounded|sr-only|text-quiet/);
     }
   });
 

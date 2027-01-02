@@ -84,8 +84,8 @@ export function TopicReader({
     <article className="mx-auto w-full max-w-[760px]">
       <header className="relative">
         {/* On a computer, the way back up to Theology; a phone has the bar's. */}
-        <p className="mb-4 hidden font-sans text-detail font-semibold text-paper/55 md:block native-md-hidden">
-          <Link href="/theology" className="hover:text-paper">
+        <p className="mb-4 hidden font-sans text-detail font-semibold text-quiet md:block native-md-hidden">
+          <Link href="/theology" className="hover:text-ink">
             <T k="nav.discoverMenu.theology" />
           </Link>
         </p>
@@ -104,9 +104,9 @@ export function TopicReader({
               href={`/theology/path/${subject.id}`}
               id={epigraph ? undefined : DOCTRINE_FIRST_WORDS}
               data-study-step=""
-              className="tap-press inline-flex min-h-11 max-w-full items-center gap-[9px] font-sans text-caption font-semibold text-paper/55 hover:text-paper"
+              className="tap-press inline-flex min-h-11 max-w-full items-center gap-[9px] font-sans text-caption font-semibold text-quiet hover:text-ink"
             >
-              <span aria-hidden className="block size-6 shrink-0 overflow-hidden rounded-full bg-paper/[0.05] ring-1 ring-paper/20">
+              <span aria-hidden className="block size-6 shrink-0 overflow-hidden rounded-full bg-fill ring-1 ring-line">
                 {/* Whole or not yet at all (build 85, note 52). */}
                 <ArrivingImage src={subject.picture.src} className="h-full w-full object-cover" style={{ objectPosition: subject.picture.focus ?? "50% 30%" }} />
               </span>
@@ -122,12 +122,12 @@ export function TopicReader({
             id="doctrine-title"
             lang="en"
             dir="ltr"
-            className={`${subject ? "mt-[3px]" : "mt-3"} text-title leading-[1.12] text-balance text-paper md:text-display-sm`}
+            className={`${subject ? "mt-[3px]" : "mt-3"} text-title leading-[1.12] text-balance text-ink md:text-display-sm`}
           >
             {body.title}
           </h1>
           {body.subtitle ? (
-            <p lang="en" dir="ltr" className="mt-2 font-serif text-[14.5px] italic leading-[1.45] text-paper/70 md:text-read">
+            <p lang="en" dir="ltr" className="mt-2 font-serif text-[14.5px] italic leading-[1.45] text-quiet md:text-read">
               {body.subtitle}
             </p>
           ) : null}
@@ -142,18 +142,18 @@ export function TopicReader({
           style={{ "--i": 2 } as CSSProperties}
         >
           {minutes ? (
-            <span className="flex min-h-[54px] min-w-0 flex-1 items-center justify-center gap-2 px-2 text-center font-sans text-detail font-semibold leading-tight text-paper">
-              <Timer size={17} className="shrink-0 text-paper/60" />
+            <span className="flex min-h-[54px] min-w-0 flex-1 items-center justify-center gap-2 px-2 text-center font-sans text-detail font-semibold leading-tight text-ink">
+              <Timer size={17} className="shrink-0 text-quiet" />
               <T k="bible.minRead" replacements={{ minutes }} />
             </span>
           ) : null}
-          <span className="flex min-h-[54px] min-w-0 flex-1 items-center justify-center gap-2 border-s border-line px-2 text-center font-sans text-detail font-semibold leading-tight text-paper first:border-s-0">
-            <TimelineList size={17} className="shrink-0 text-paper/60" />
+          <span className="flex min-h-[54px] min-w-0 flex-1 items-center justify-center gap-2 border-s border-line px-2 text-center font-sans text-detail font-semibold leading-tight text-ink first:border-s-0">
+            <TimelineList size={17} className="shrink-0 text-quiet" />
             <T k="study.theology.partCount" count={parts.length} />
           </span>
           {fathers.length > 0 ? (
-            <span className="flex min-h-[54px] min-w-0 flex-1 items-center justify-center gap-2 border-s border-line px-2 text-center font-sans text-detail font-semibold leading-tight text-paper">
-              <HaloedHead size={17} className="shrink-0 text-paper/60" />
+            <span className="flex min-h-[54px] min-w-0 flex-1 items-center justify-center gap-2 border-s border-line px-2 text-center font-sans text-detail font-semibold leading-tight text-ink">
+              <HaloedHead size={17} className="shrink-0 text-quiet" />
               <T k="study.theology.fatherCount" count={fathers.length} />
             </span>
           ) : null}
@@ -198,7 +198,7 @@ function ScripturePart({ body }: { body: TheologyBody }) {
               className="ui-row"
             >
               <span className="min-w-0 flex-1">
-                <span lang="en" dir="ltr" className="block font-sans text-body font-semibold text-paper rtl:text-right">
+                <span lang="en" dir="ltr" className="block font-sans text-body font-semibold text-ink rtl:text-right">
                   {s.ref}
                 </span>
                 {s.note ? (
@@ -241,13 +241,13 @@ function RelatedPart({ body, groups, events }: { body: TheologyBody; groups: Rel
               return (
                 <li key={slug}>
                   <Link href={`/theology/${slug}`} className="ui-row">
-                    <span lang="en" dir="ltr" className="min-w-0 flex-1 font-heading text-ui font-semibold leading-[1.25] text-paper/92 rtl:text-right">
+                    <span lang="en" dir="ltr" className="min-w-0 flex-1 font-heading text-ui font-semibold leading-[1.25] text-ink rtl:text-right">
                       {/* The study's own title. This printed the slug ("council
                           of florence") until build 80. */}
                       {getTopicMeta(slug)?.title ?? slug.replace(/-/g, " ")}
                     </span>
                     {minutes ? (
-                      <span className="shrink-0 font-sans text-caption tabular-nums text-paper/52">
+                      <span className="shrink-0 font-sans text-caption tabular-nums text-quiet">
                         <T k="bible.minRead" replacements={{ minutes }} />
                       </span>
                     ) : null}
@@ -271,9 +271,9 @@ function RelatedPart({ body, groups, events }: { body: TheologyBody; groups: Rel
 /** A part's name over its rows, in sentence case, with how many there are. */
 function PartLabel({ children, count }: { children: React.ReactNode; count: number | null }) {
   return (
-    <h2 className="flex items-baseline justify-between px-1 text-caption text-paper/55">
+    <h2 className="flex items-baseline justify-between px-1 text-caption text-quiet">
       {children}
-      {count !== null ? <span className="text-detail font-semibold normal-case tracking-normal tabular-nums text-paper/50">{count}</span> : null}
+      {count !== null ? <span className="text-detail font-semibold normal-case tracking-normal tabular-nums text-quiet">{count}</span> : null}
     </h2>
   );
 }

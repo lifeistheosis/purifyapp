@@ -297,7 +297,7 @@ function Choices({
           {t("common.share")}
         </button>
       </div>
-      <p role="status" aria-live="polite" className="mt-2 min-h-[18px] text-center font-sans text-caption text-paper/70">
+      <p role="status" aria-live="polite" className="mt-2 min-h-[18px] text-center font-sans text-caption text-quiet">
         {status}
       </p>
     </div>
@@ -319,7 +319,7 @@ function Choices({
           )}
         />
         {!fits ? (
-          <p role="status" className="absolute inset-x-6 top-1/2 -translate-y-1/2 text-center font-sans text-detail font-semibold text-paper">
+          <p role="status" className="absolute inset-x-6 top-1/2 -translate-y-1/2 text-center font-sans text-detail font-semibold text-ink">
             {t("picture.tooLong")}
           </p>
         ) : null}
@@ -392,7 +392,7 @@ function Choices({
                   {photo ? null : <Plus size={20} />}
                 </LookTile>
               </div>
-              {style.look === YOURS.id ? <p className="mt-3 text-center font-sans text-caption text-paper/55">{t("picture.photoNote")}</p> : null}
+              {style.look === YOURS.id ? <p className="mt-3 text-center font-sans text-caption text-quiet">{t("picture.photoNote")}</p> : null}
             </>
           )}
         </TabLayer>
@@ -408,8 +408,8 @@ function Choices({
                   onClick={() => change({ font })}
                   style={{ fontFamily: font === "serif" ? "var(--font-serif)" : "var(--font-sans)", fontWeight: font === "caps" ? 800 : 500 }}
                   className={cn(
-                    "tap-press h-12 flex-1 rounded-[14px] border text-[22px] text-paper",
-                    style.font === font ? "border-2 border-paper" : "border-paper/15",
+                    "tap-press h-12 flex-1 rounded-[14px] border text-[22px] text-ink",
+                    style.font === font ? "border-2 border-ink" : "border-line",
                   )}
                 >
                   {font === "caps" ? "AA" : "Aa"}
@@ -417,7 +417,7 @@ function Choices({
               ))}
             </div>
             <div className="mt-2 flex items-center gap-3">
-              <span aria-hidden className="font-sans text-caption text-paper/55">
+              <span aria-hidden className="font-sans text-caption text-quiet">
                 A
               </span>
               <input
@@ -431,7 +431,7 @@ function Choices({
                 className="picture-range flex-1"
                 style={{ "--filled": `${(style.size / (TEXT_SCALES.length - 1)) * 100}%` } as CSSProperties}
               />
-              <span aria-hidden className="font-sans text-base text-paper/55">
+              <span aria-hidden className="font-sans text-base text-quiet">
                 A
               </span>
             </div>
@@ -526,15 +526,15 @@ function LookTile({
     <button type="button" aria-pressed={on} onClick={onClick} className="tap-press flex w-[56px] shrink-0 flex-col items-center gap-1.5">
       <span
         className={cn(
-          "relative grid size-[50px] place-items-center overflow-hidden rounded-[14px] border text-paper/80",
-          on ? "border-2 border-paper" : "border-paper/15",
+          "relative grid size-[50px] place-items-center overflow-hidden rounded-[14px] border text-ink",
+          on ? "border-2 border-ink" : "border-line",
         )}
       >
         {drawn ? <canvas ref={ref} width={TILE * TILE_SCALE} height={TILE * TILE_SCALE} aria-hidden className="block size-full" /> : children}
       </span>
       {/* The name whole, on as many lines as it takes (Gate 2.1-3, finding A): the lead look is a Father's portrait,
           named under it, and "John of Damascus" in the tile's 56px ran to three lines, cut at two. */}
-      <span data-look-name="" className={cn("max-w-full break-words text-center font-sans text-[10.5px] leading-tight hyphens-auto", on ? "font-semibold text-paper" : "text-paper/60")}>{label}</span>
+      <span data-look-name="" className={cn("max-w-full break-words text-center font-sans text-[10.5px] leading-tight hyphens-auto", on ? "font-semibold text-ink" : "text-quiet")}>{label}</span>
     </button>
   );
 }
@@ -568,7 +568,7 @@ function QuoteLooks({
   }, []);
   return (
     <div data-quote-looks="">
-      <p id={`${id}-layout`} className="font-sans text-caption font-semibold text-paper/55">
+      <p id={`${id}-layout`} className="font-sans text-caption font-semibold text-quiet">
         {t("picture.layout")}
       </p>
       <div role="group" aria-labelledby={`${id}-layout`} className="mt-1.5 flex gap-2">
@@ -576,7 +576,7 @@ function QuoteLooks({
           <LayoutTile key={l} layout={l} words={words} quote={quote} style={style} on={layout === l} label={t(LAYOUT_KEYS[l])} onClick={() => onLayout(l)} />
         ))}
       </div>
-      <p id={`${id}-look`} className="mt-3 font-sans text-caption font-semibold text-paper/55">
+      <p id={`${id}-look`} className="mt-3 font-sans text-caption font-semibold text-quiet">
         {t("picture.tab.look")}
       </p>
       <div ref={row} role="group" aria-labelledby={`${id}-look`} className="no-scrollbar -mx-5 mt-1.5 flex gap-2.5 overflow-x-auto px-5 pb-1 pt-1">
@@ -628,7 +628,7 @@ function LayoutTile({
       onClick={onClick}
       className={cn(
         "tap-press flex min-h-[58px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[14px] border py-px font-sans text-[13px] font-semibold",
-        on ? "border-[1.5px] border-paper text-paper" : "border-paper/10 bg-linear-to-b from-paper/[0.07] to-paper/[0.025] text-paper/70",
+        on ? "border-[1.5px] border-ink text-ink" : "border-line bg-fill text-quiet",
       )}
     >
       <span className="block h-[33px] w-[28.5px] shrink-0 overflow-hidden rounded-[6px] bg-night-deep">
@@ -667,9 +667,9 @@ function Swatch({ look, on, label, onClick }: { look: QuoteLook; on: boolean; la
       >
         <canvas ref={ref} width={SWATCH * TILE_SCALE} height={SWATCH * TILE_SCALE} aria-hidden className="block size-full rounded-full" />
         {/* The hairline round it, over the drawing so a dark look keeps its edge on the dark sheet. */}
-        {on ? null : <span aria-hidden className="pointer-events-none absolute inset-0 rounded-full ring-1 ring-paper/20 ring-inset" />}
+        {on ? null : <span aria-hidden className="pointer-events-none absolute inset-0 rounded-full ring-1 ring-line ring-inset" />}
       </span>
-      <span className={cn("line-clamp-2 max-w-full break-words text-center font-sans text-[10px] leading-tight hyphens-auto", on ? "font-semibold text-paper" : "text-paper/60")}>{label}</span>
+      <span className={cn("line-clamp-2 max-w-full break-words text-center font-sans text-[10px] leading-tight hyphens-auto", on ? "font-semibold text-ink" : "text-quiet")}>{label}</span>
     </button>
   );
 }

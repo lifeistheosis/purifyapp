@@ -10,14 +10,16 @@ import { ReaderPrefsProvider, ReadingModeController } from "@/components/reader/
 import { CouncilSections } from "@/components/councils/CouncilSections";
 import { ReadingMarks } from "@/components/reading/SelectionToolsLazy";
 import { CouncilReaderHere, CouncilSourceHere } from "@/components/councils/CouncilTextHere";
-import { OpeningCover } from "@/components/reading/OpeningCover";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { LearnSetDoor } from "@/components/learn/LearnSetDoor";
 import { councilGivesLine } from "@/lib/remember/sets";
-import { documentMinutes } from "@/lib/councils/books";
-import { editionOf } from "@/lib/councils/edition";
+import { booksLike, documentMinutes } from "@/lib/councils/books";
+import { editionOf, onlyWhereItIsPrinted } from "@/lib/councils/edition";
 import { authorLine, councilPicture, cropOf, eraOfYear } from "@/lib/councils/page";
 import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
+import type { Book } from "@/lib/reading/book";
+import { linesOf } from "@/lib/reading/chapterLines";
+import { partsOf } from "@/lib/saints/parts";
 import { linkPreview } from "@/lib/seo/preview";
 
 export function generateStaticParams() {
@@ -60,13 +62,13 @@ export async function generateMetadata({
  * Since 1.8's round 6 it reads as the Bible reads (the owner's pick A of
  * r3-29): one section at a time as its own page, in the room's reader
  * (components/councils/CouncilReader.tsx), in the reader's own typeface and
- * size, with the Bible's pill and its books sheet as the contents, and its
- * place kept to the paragraph. The book's page (components/councils/
- * CouncilBookHeader.tsx: its cover, a window onto the council's icon; the
- * council and its year, to the council's page; Start reading, or Continue)
- * is About this book, a sheet from the contents and from •••. No bar: the
- * way back and ••• on round plates. The text is written into the page, each
- * section at its own address, which the quotations elsewhere in the app open.
+ * size, with the Bible's pill, and its place kept to the paragraph. Since N24
+ * it opens as every other book does, at a page of its own (components/reading/
+ * BookFront.tsx: its picture, a window onto the council's icon; the council
+ * and its year, to the council's page; what it is; its first sections by
+ * name), and About this book is the one all books have. No bar: the way back
+ * and ••• on round plates. The text is written into the page, each section at
+ * its own address, which the quotations elsewhere in the app open.
  */
 export default async function CouncilDocumentPage({
  params,
@@ -91,21 +93,26 @@ export default async function CouncilDocumentPage({
  const sections = content.sections.map((s) => ({ n: s.n, title: s.title }));
  const positionKey = `councils/${c.slug}`;
 
- const about = {
+ const book: Book = {
+  key: `councils/${c.slug}/${docRef.slug}`,
   title: content.title,
   subtitle: content.subtitle ?? docRef.subtitle,
-  blurb: docRef.blurb,
-  author: authorLine(c),
-  council: { href: `/councils/${c.slug}`, name: c.byname },
   cover: picture ? { src: picture.src, focusY: 30, crop: cropOf(c.slug, docRef.slug) } : undefined,
+  byline: "council",
+  author: authorLine(c),
+  authorHref: `/councils/${c.slug}`,
   minutes: documentMinutes(c.slug, docRef.slug),
   era: eraOfYear(c.year),
+  blurb: docRef.blurb,
   edition: editionOf(content.source),
-  positionKey,
-  docSlug: docRef.slug,
   first: content.sections[0]?.n ?? 1,
   total: content.sections.length,
+  ...(content.sections.length === 1 ? { one: true as const } : {}),
  };
+ // Its sections by name, and where each is printed.
+ const { heads, contents } = partsOf(sections, null, content.title);
+ const lines = linesOf(content.sections, heads, contents);
+ const places = Object.fromEntries(content.sections.flatMap((s) => (s.citation && onlyWhereItIsPrinted(s.citation) ? [[s.n, s.citation]] : [])));
 
  return (
  <ReaderPrefsProvider>
@@ -119,55 +126,43 @@ export default async function CouncilDocumentPage({
 
  <section className="bg-page px-5 md:px-8 under-plates md:pt-16">
  <div className="mx-auto max-w-[1100px] w-full">
- {/* The book opens on its cover (1.9): over the head of the section it
-     opens on, where the cover tapped on the council's shelf travels to
-     (components/reading/OpeningCover.tsx). The shelf's own card: the same
-     key, title, author line and window onto the council's icon
-     (lib/councils/books.ts, councilBook). */}
- <OpeningCover
-  owner={positionKey}
-  slug={docRef.slug}
-  first={about.first}
-  card={{ key: `councils/${c.slug}/${docRef.slug}`, title: docRef.title, author: about.author, cover: about.cover }}
- />
- {/* The document's own page (its cover, what it is, Start reading or
-     Continue) is About this book, a sheet over the section (r3-29 A). Over
-     the reader, for a reader in another language, the line that says the
-     text is English (components/i18n/StillInEnglish.tsx). */}
- <CouncilReaderHere docKey={`${c.slug}/${docRef.slug}`} positionKey={positionKey} docSlug={docRef.slug} page={`/councils/${c.slug}/${docRef.slug}`} title={content.title} sections={sections} about={about}>
+ {/* Its own page, where it is opened at its beginning, and the reader under it (components/councils/CouncilTextHere.tsx). */}
+ <CouncilReaderHere
+  docKey={`${c.slug}/${docRef.slug}`}
+  council={c.byname}
+  positionKey={positionKey}
+  docSlug={docRef.slug}
+  page={`/councils/${c.slug}/${docRef.slug}`}
+  title={content.title}
+  sections={sections}
+  lines={lines}
+  book={book}
+  source={content.source}
+  places={places}
+  like={booksLike(c, docRef.slug, IS_STATIC_EXPORT)}
+ >
  <CouncilSections content={content} council={{ slug: c.slug, name: c.byname }} />
  </CouncilReaderHere>
 
  {/* A document that gives the Seven Councils' set its line (2.0, docs/plans/v2.0/learn-sets.md): the way to learn it, at the end of the text. */}
  {councilGivesLine(c.slug, docRef.slug) ? (
-  <div className="mx-auto max-w-[680px] pb-8 pt-8">
+  <div data-council-foot="" className="mx-auto max-w-[680px] pb-8 pt-8 xl:max-w-[36em]">
   <LearnSetDoor set="councils" />
   </div>
  ) : null}
 
- <footer id="source" className="mx-auto max-w-[680px] scroll-mt-24 pt-8 border-t border-line">
- {/* 45, as the same line under a Father's work (components/saints/
-     WritingReader.tsx): at 40 it was 2.31:1 on Light and under 4.5:1 on
-     every palette (the pre-build gate's first run, gate-run-1.md). */}
- <p className="font-sans text-caption text-quiet">
+ {/* Where its words are from, and the way to the council's page, a whole target with room under it before the site's foot
+     (his word, 2026-11-29: "optimize the formatting on the buttons here"). In the apps the page ends here, and the end keeps
+     the reader's room for the work's pill (safe-pb-reader), as a Bible chapter's end does: without it the way to the
+     council's page stood under the pill at the very end, out of a finger's reach. */}
+ <footer id="source" data-council-foot="" className="mx-auto max-w-[680px] scroll-mt-24 pb-12 pt-4 safe-pb-reader md:pb-16 xl:max-w-[36em]">
+ <p className="ui-caption">
  <T k="prayers.reader.sourceLabel" /> <CouncilSourceHere docKey={`${c.slug}/${docRef.slug}`} english={content.source} />
  </p>
- {/* The way to the council's page, as the house's own button (his word, 2026-11-29:
-     "optimize the formatting on the buttons here"): a whole target, and room under it
-     before the site's foot, where the link stood on the foot's line. In the apps the
-     page ends here, and the end keeps the reader's room for the work's pill (safe-pb-
-     reader), as a Bible chapter's end does: without it the way to the council's page
-     stood under the pill at the very end (31px in the export at 390, 2026-11-29), out of
-     a finger's reach. */}
- <p className="mt-6 pb-12 md:pb-16 safe-pb-reader">
- <Link
-  href={`/councils/${c.slug}`}
-  className="tap-press inline-flex min-h-11 items-center gap-1.5 rounded-pill border border-line bg-fill ps-5 pe-4 font-sans text-ui font-semibold text-ink hover:border-quiet hover:bg-fill motion-safe:transition-colors"
- >
+ <Link href={`/councils/${c.slug}`} className="ui-quiet mt-6">
  <T k="councils.shelf.page" />
- <ChevronRight size={15} aria-hidden className="text-quiet rtl:-scale-x-100" />
+ <ChevronRight size={16} aria-hidden className="rtl:-scale-x-100" />
  </Link>
- </p>
  </footer>
  </div>
  </section>
