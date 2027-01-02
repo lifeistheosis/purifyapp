@@ -1,0 +1,6 @@
+// every See all of the Library, from where it stands on the screen: where does its list begin?
+const a = S.a; const out = [];
+await L.go(a.page, "/reading/"); await L.sleep(1600);
+const n = await a.page.evaluate(() => [...document.querySelectorAll("main a, [data-reading-home] a")].filter((x) => /^See all/.test(x.innerText.trim())).length);
+for (let i = 0; i < n; i++) { await L.go(a.page, "/reading/"); await L.sleep(1200); const m = await a.page.evaluate((i) => { const e = [...document.querySelectorAll("main a, [data-reading-home] a")].filter((x) => /^See all/.test(x.innerText.trim()))[i]; e.scrollIntoView({ block: "center", behavior: "instant" }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, href: e.getAttribute("href"), from: Math.round(scrollY) }; }, i); await L.sleep(500); await S.press(a, m, 60, 1700); const q = await a.page.evaluate(() => ({ url: location.pathname + location.search, y: Math.round(scrollY), field: document.querySelector("main input, [data-reading-search] input, input[type=search]")?.getBoundingClientRect().top })); out.push(`${m.href} pressed at ${m.from} -> ${q.url} begins at ${q.y}, the search field at ${Math.round(q.field)}`); }
+return out;

@@ -1,0 +1,10 @@
+// the Florilegium by thumb: the deck drawn, a line opened, its note written, shared as a picture, a gathering opened, a line taken out and put back, renamed, deleted and gone
+if (S.f) { try { await S.f.ctx.close(); } catch {} } const store = JSON.parse(L.fs.readFileSync("/home/user/chk/n7/flor.json", "utf8")); const a = S.f = await L.open(b, "/", { reader: "plus", store: { "purify:florilegia": JSON.stringify(store) }, wait: 3300, init: S.PLUGS }); const out = []; const P = (n) => a.shot(`n7/fl-${n}`);
+const sheet = () => a.page.evaluate(() => { const d = [...document.querySelectorAll("[role=dialog]")].filter((e) => e.checkVisibility()).at(-1); return d ? d.innerText.replace(/\s*\n+\s*/g, " | ").slice(0, 420) : null; });
+const kept = () => a.page.evaluate(() => JSON.parse(localStorage.getItem("purify:florilegia")).map((g) => `${g.title}: ${g.items.length}${g.items.some((i) => i.note) ? " notes " + g.items.filter((i) => i.note).length : ""}`).join("; "));
+await L.go(a.page, "/florilegium/"); await L.sleep(1700); await P("0"); out.push(await kept());
+// the deck, drawn on by a thumb: three times
+for (let i = 0; i < 3; i++) { await a.t.draw(330, 360, 90, 364, 180, 0); await L.sleep(900); } await P("1");
+out.push(await a.page.evaluate(() => { const d = [...document.querySelectorAll("[data-florilegium-hub] *")].find((e) => e.scrollWidth > e.clientWidth + 40 && /auto|scroll/.test(getComputedStyle(e).overflowX)); return d ? `deck at ${Math.round(d.scrollLeft)} of ${d.scrollWidth - d.clientWidth}` : "no deck that scrolls"; }));
+const line = await a.page.evaluate(() => { const e = [...document.querySelectorAll("[data-florilegium-hub] button")].find((x) => { const r = x.getBoundingClientRect(); return r.width > 180 && r.left > -20 && r.right < 460 && r.height > 120; }); const r = e?.getBoundingClientRect(); return r ? { x: r.left + r.width * 0.3, y: r.top + r.height * 0.4, n: e.getAttribute("aria-label") } : null; }); out.push(line); await S.press(a, line, 60, 1100); await P("2"); out.push(await sheet());
+return out;

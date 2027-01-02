@@ -31,8 +31,8 @@ type Translate = (key: string) => string;
 /** The year as it was last found, kept with the account's other things on this phone: seen again without a connection. */
 const KEY = "purify:wrapped.found";
 const WAIT_MS = 9000;
-/** A longer verse would not fit its leaf. */
-const VERSE_MAX = 260;
+/** A longer verse is small on its leaf, and gone before it is read. */
+const VERSE_MAX = 190;
 
 /** What came in time, or nothing. */
 const soon = <T>(what: Promise<T>, ms = WAIT_MS): Promise<T | undefined> => Promise.race([what.catch(() => undefined), new Promise<undefined>((done) => setTimeout(() => done(undefined), ms))]);
