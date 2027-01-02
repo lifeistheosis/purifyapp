@@ -3,10 +3,12 @@
 //   node docs/plans/update-notes/prayers/newcomer.mjs           what is wrong, and how much there is to read
 //   node docs/plans/update-notes/prayers/newcomer.mjs --write   the same, then newcomer-words.md anew
 //
-// Asked of it: a kept line is a line of en.json; a new one has a key of its own and breaks none of the rules of the words;
+// Asked of it: a kept line is a line of en.json; a new one has a key of its own under `newcomer.`, stands in en.json word for
+// word since January 2 (the pages wait behind the test build), and breaks none of the rules of the words;
 // every church word is explained in the line where it first stands, and those left out stand nowhere; every quotation is word
 // for word in the app's own file; every door opens; every line of the two pages as they are is kept, replaced or retired; and
-// no line that goes is used elsewhere, but where a new one is given for it (`beside`).
+// no line that goes is used elsewhere, but where a new one is given for it (`beside`), or where another page lives on by it
+// (`elsewhere`, with that page's file: such a line stays in the catalogs).
 
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -72,9 +74,11 @@ function rules(text, say) {
 function line(where, field, value) {
   const given = typeof value === "string" ? { key: value } : value;
   const say = (w) => wrong.push(`${where} ${field}: ${w}`);
-  const kept = Object.hasOwn(en, given.key);
+  const ours = given.key.startsWith("newcomer.");
+  const kept = !ours && Object.hasOwn(en, given.key);
   if (kept && given.text) say(`${given.key} is there already, and a changed line needs a key of its own`);
-  if (!kept && !given.text) say(`${given.key} is not in the English catalog`);
+  if (!kept && !given.text) say(`${given.key} has no words here`);
+  if (ours && en[given.key] !== given.text) say(`${given.key} says something else in the app`);
   for (const old of given.replaces ?? []) {
     if (!Object.hasOwn(en, old)) say(`replaces ${old}, which is not there`);
     gone.set(old, `now ${given.key}`);
@@ -127,7 +131,7 @@ for (const b of beside) {
   b.text ??= made.get(b.key);
   if (!b.text) { wrong.push(`${b.where}: no words`); continue; }
   rules(b.text, (w) => wrong.push(`${b.where}: ${w}`));
-  if (b.key && Object.hasOwn(en, b.key)) wrong.push(`${b.key} is there already, and a changed line needs a key of its own`);
+  if (b.key && en[b.key] !== b.text) wrong.push(`${b.key} says something else in the app`);
   if (b.key && made.has(b.key) && made.get(b.key) !== b.text) wrong.push(`${b.key} says two things`);
   if (b.key) made.set(b.key, b.text);
   for (const old of b.replaces ?? []) {
@@ -136,6 +140,7 @@ for (const b of beside) {
     gone.set(old, `now ${b.key}`);
   }
 }
+for (const key of Object.keys(en)) if (key.startsWith("newcomer.") && !made.has(key)) wrong.push(`${key} is in the app and not in these papers`);
 for (const key of Object.keys(retired)) {
   if (!Object.hasOwn(en, key)) wrong.push(`retired ${key} is not there`);
   if (used.has(key)) wrong.push(`${key} is retired and used`);
@@ -155,13 +160,15 @@ function look(dir) {
       for (const [, key] of readFileSync(join(REPO, at), "utf8").matchAll(/"(start\.[\w.]+)"/g)) {
         if (!gone.has(key)) continue;
         if (at.startsWith("scripts/")) walks.set(at, new Set([...(walks.get(at) ?? []), key]));
-        else if (!beside.some((b) => b.file === at && b.replaces?.includes(key))) wrong.push(`${key} goes, and ${at} uses it`);
+        else if (elsewhere[key] !== at && !beside.some((b) => b.file === at && b.replaces?.includes(key))) wrong.push(`${key} goes, and ${at} uses it`);
       }
     }
   }
 }
 for (const dir of ["app", "components", "lib", "scripts"]) look(dir);
-for (const [key, file] of Object.entries(elsewhere)) if (!readFileSync(join(REPO, file), "utf8").includes(`"${key}"`)) wrong.push(`${key} is no longer used in ${file}`);
+/** A file uses a key by its whole name, or by the part that it puts into one (`start.liturgy.${id}.body`). */
+const uses = (source, key) => source.includes(`"${key}"`) || (key.startsWith("start.liturgy.") && source.includes("start.liturgy.${") && source.includes(`"${key.split(".").slice(2, -1).join(".")}"`));
+for (const [key, file] of Object.entries(elsewhere)) if (!uses(readFileSync(join(REPO, file), "utf8"), key)) wrong.push(`${key} is no longer used in ${file}`);
 
 // How much there is to read, and how much the catalogs gain.
 const wordsNow = { start: 0, liturgy: 0 };
@@ -180,6 +187,7 @@ for (const p of made_) {
   }
 }
 const freshBytes = [...made.values()].reduce((a, t) => a + Buffer.byteLength(t), 0);
+for (const key of Object.keys(elsewhere)) gone.delete(key);
 const goneBytes = [...gone.keys()].reduce((a, k) => a + Buffer.byteLength(en[k] ?? ""), 0);
 const priest = made_.flatMap((p) => p.cards.flatMap((c) => [...(c.priest ? [{ p, c, lines: c.head, rests: c.rests }] : []), ...c.items.filter((i) => i.priest).map((i) => ({ p, c, lines: i.lines, rests: i.rests, quotes: i.quotes }))]));
 const priestWords = priest.reduce((a, x) => a + x.lines.filter((l) => !["door", "note", "short"].includes(l.field)).reduce((b, l) => b + count(l.text), 0), 0);

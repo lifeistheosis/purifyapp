@@ -79,9 +79,12 @@ export function SaintHeroPicture({
   name,
   iconUrl,
   hero,
+  low = false,
 }: {
   name: string;
   iconUrl?: string;
+  /** His face stands where the bar's buttons do: the picture begins lower on a phone (lib/ui/pictureLow.ts). */
+  low?: boolean;
   /** The hero's address (the website's, in the apps) and its pixels. */
   hero?: { src: string; width: number; height: number } | null;
 }) {
@@ -211,12 +214,14 @@ export function SaintHeroPicture({
               className={cn(
                 "absolute inset-0 h-full w-full object-cover object-top motion-safe:transition-opacity motion-safe:duration-500 motion-safe:ease-out",
                 shown ? "opacity-100" : "opacity-0",
+                low && "picture-low",
               )}
             />
           </picture>
         )}
         <div
           aria-hidden
+          data-bar-shade=""
           className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-night/80 to-transparent md:hidden"
         />
       </div>

@@ -7,8 +7,8 @@ Theology's record, for the Overseer and the next chat. Begun January 1, 2027. Hi
 | Note | Paper | In one line | Stands at |
 |---|---|---|---|
 | N25, Prayers | `prayers.md` | The day's three icons, four ways to pray, and the prayer book, all open | **Built whole, January 2** |
-| N31, New here? Start here | `newcomer.md`, every word in `newcomer-words.md` | Seven questions answered, where it gave seven tasks | Words done. To be built |
-| N27, Your first Liturgy | The same two | Ten short answers first; the kind of church and the day last | Words done. To be built |
+| N31, New here? Start here | `newcomer.md`, every word in `newcomer-words.md` | Seven questions answered, where it gave seven tasks | **Built whole, January 2,** in test builds alone: his priest reads the words first |
+| N27, Your first Liturgy | The same two | Ten short answers first; the kind of church and the day last | **Built whole, January 2,** in test builds alone: his priest reads the words first |
 | N39, a beginner's level, the councils first | `councils.md`, every hard word in `councils-notes.md` | One page, two depths | Words done. To be built |
 | One clock for the prayers | `clock.md` | Every screen and both widgets name the same prayer at every hour | Built, January 1 |
 | N16 and N17, Orthodox History | `history.md` | Held against his two notes | With "Theology: Chants, the player, Orthodox History" since January 2 |
@@ -71,12 +71,54 @@ Theology's record, for the Overseer and the next chat. Begun January 1, 2027. Hi
 - **Gone by his rule of no glow:** the grey light behind a study's words.
 - The councils' heads are the design's own (its step 6).
 
+### N31, New here? Start here
+
+> "and new here start here needs a full revamp"
+
+| The line | Done? |
+|---|---|
+| A full revamp | **Yes, in a test build.** It was a list of seven tasks. It is seven questions, each with its own icon and its own page. Everybody else keeps the old page until his priest has read the words |
+| A newcomer goes on with it, and does not read a list | **Yes.** An answer is one screen long, and the next question stands under it with its icon, which goes up into the next page |
+
+**What stands there now**
+
+1. **Seven questions.** "Who is Jesus Christ?" comes first and largest, with Begin. The other six are cards, each under the icon of what it asks about, whole. What was opened keeps a quiet check, on the phone alone. Nothing is counted.
+2. **An answer:** the icon, the question, a few plain lines, one page to read after it, and the next question. Back leads to the seven from any of them.
+3. **The end,** after the seventh: a ring closes, and the way on is a church near them, or Today.
+
+No drawing of ours stands at the top: his word of December 24, "no to the top pictures". The icons are old ones of the Church.
+
+### N27, Your first Liturgy
+
+> "your first liturgy system full revamp"
+
+| The line | Done? |
+|---|---|
+| The entire guide | **Yes, in a test build:** the opening, six parts and the end, each a page. Everybody else keeps the old guide until his priest has read the words |
+| It asked three things before it told one | **Gone.** It asks nothing until the end. The opening says what the Liturgy is and that anybody may come |
+
+**What stands there now**
+
+1. **The opening:** the icon of the Mystical Supper, one button, and the six parts, each open to be read alone. Who stopped goes on where they were. Who has read it through finds their day and their checklist behind the button.
+2. **Before you go:** ten questions with their short answers, all seen at once. A tap opens one for more.
+3. **When you get there, What you will notice, During the Liturgy: a plan of the church stays on the screen.** The words go by under it, and a numbered mark goes to the place they speak of. At the Gospel it walks the way the book is carried, out among the people and back through the middle doors. It is the one picture a stranger needs, and no page of words gives it: where am I, and where does this happen.
+4. **After the Liturgy,** and **Which kind of church is it?,** whose twelve kinds and their customs are as they were.
+5. **You are ready:** the check, the day, the reminder on Today, the checklist.
+
+**The plan is our own drawing,** of no one parish: the porch, the people's part, the icon screen with its three doors, the altar. It is to the east, at the right, in every language. What his priest looks at with the words: whether the places are right.
+
+**What left both pages, and why:** the seven tasks, of which two opened the wrong page; the question "Are you going?"; ten Church names that were explained once and never needed again. The old pages stay in the code behind the same switch, and in the store's builds.
+
+**Three pages live on by lines of the guide:** Today's reminder, the first week, and "Come with me on Sunday" (N28). Their keys are named in `newcomer-words.json` (`elsewhere`), and the check fails if one goes.
+
+**One line still tells of the old guide:** the first week's "… one card at a time" (`onboard.day1.firstLiturgy.body`). It is true of the store's app, so it changes when the new guide goes to everybody.
+
 ## What needs Ven, one at a time
 
 1. **The envelope for his priest,** by his own hand. It is with Ven since January 1, 20:02 UTC: January's nine fasts on one page, then these five papers in one file of twelve. **The risk of waiting:** parts 1 and 2 cannot be in 2.1 without his word, and Lent's days have to be right by March 15.
 2. **Answered: No** (January 1, 19:31 UTC). One sentence on the page for the priest, "A computer helps us to write them", of our short explanations. It stays off, and the page is right as it stands. The switch is out of `parish-page.mjs`, so the sentence cannot come back by accident.
 3. **Answered: Yes** (January 1, 19:31 UTC). The About page said that Purify is kept "by an independent steward, not a company". It says: "This work is kept by a company, Purify Orthodox LLC, and it is an Eastern Orthodox led project from top to bottom." Made: `about-company.patch`, below.
-4. **Each page as it is drawn:** the row that opens, Start here, the guide, a council, Prayers.
+4. **Each page, in the test build:** Prayers and what is behind it, Start here, the guide. The councils' level comes after them.
 
 Answered before them: **one clock for the prayers,** his Yes of January 1 (`../asks.md`). It is made: `clock.md`.
 
@@ -185,12 +227,14 @@ The Overseer's order of January 1, for the same push. It lies clean on the live 
 | `lent-fasts.mjs`, `parish-page.mjs`, the same way | One side each, or they fail. "30 quotations held", "14 held" |
 | Readers | For each of parts 1 and 2, one read as somebody who knows nothing of the Church, and another held every line against the Church's own texts. What they found is in the words |
 | The live site | The councils, Start here, the guide, Prayers and History opened on January 1, on a phone's width |
+| Start here and the guide, in a test build | `scripts/export-walk.mjs <build> --sections 96,97`: 99 questions right, at three widths, a phone on its side, a tablet, Arabic, and letters at 1.5. The plan keeps to the part that is read, all the way down, and each of its marks has its turn |
+| The same pages in the looks, on iOS 15, and with motion off | `system/checks/seen.mjs`, `cut.mjs`, `old.mjs`, `calm.mjs`: no word too faint in any look, none cut, iOS 15 draws them as a phone of today does, nothing moves with motion off |
 
-**Not checked:** none of the newcomer's words and of the councils' notes has been seen on a page, in another language or by a priest.
+**Not checked:** no priest has read the newcomer's words or the councils' notes, and neither is in another language yet: 99 lines wait in `lib/i18n/waiting/newcomer` for Admin's chat. The councils' notes have not been seen on a page.
 
 ## Next
 
-1. The pages behind Prayers, then Start here with Your first Liturgy, then the councils' level. All three stand behind `TEST_BUILD` until his priest has read their words; the pages behind Prayers do not.
+1. **The councils' level (N39),** on the same plain row as the guide's ten answers (`components/plain/PlainRow.tsx`). It stands behind `TEST_BUILD` until his priest has read its words, as Start here and the guide do.
 2. **The prayers in Spanish, Portuguese and Italian, for 2.1:** his word of January 1, in the Overseer's message. After the one design. None goes live before one native reader has read it, and Ven looks for one reader for each language.
 3. Lent's Sundays named by their saints, by January 31.
 4. **The line under an event that is no feast, before April 12, 2027,** the first day on which a reader meets it (Suggestions' find of January 1; `study.commemoratedToday`, in `components/today/HistoryDayBand.tsx` and `components/history/OnThisDayHistory.tsx`). I propose the date alone for the three, for good: "On this day" stands over it already, and no language needs a new word. Until then the Overseer's word is the same, and Suggestions' new Today does it. How: the event says for itself whether the Church keeps its day; the Julian date says only when it falls (`lib/history/events.ts`, `calendar.basis`). "Commemorated today" stays for May 11, the City's dedication, and September 24, the mission to Alaska, once each is found in a Church's own calendar.

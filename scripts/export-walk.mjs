@@ -56,6 +56,8 @@ const everySection = picked.size === 0 && fromSection === undefined;
 const chosen = (n) => everySection || picked.has(n) || (fromSection !== undefined && n >= Number(fromSection));
 
 const OUT = path.resolve(argv[0] ?? "out");
+/** A test build, which alone carries what waits for his priest (lib/build/testBuild.ts): the pages of Start here's questions. */
+const TEST_EXPORT = ["html", "txt"].some((kind) => fs.existsSync(path.join(OUT, `start/what-is-the-orthodox-church/index.${kind}`)));
 const SHOTS = path.resolve(".release-logs/walk");
 fs.mkdirSync(SHOTS, { recursive: true });
 
@@ -205,13 +207,15 @@ const onTheIcon = (page, selector) =>
       if (!el.contains(img) && seen(el) && meets(el.getBoundingClientRect())) over.push(el.getAttribute("aria-label") || el.textContent.trim().slice(0, 30) || el.tagName.toLowerCase());
     }
     const bar = document.querySelector("[data-mobile-topbar]")?.getBoundingClientRect().bottom ?? 0;
-    const stands = img.complete && img.naturalWidth > 0 && box.left >= 0 && box.right <= innerWidth && box.top >= bar - 1;
+    // A drawing in the look's two colors is a box with its picture in it (components/ui/Print.tsx).
+    const file = img.matches("img") ? img : img.querySelector("img");
+    const stands = file?.complete && file.naturalWidth > 0 && box.left >= 0 && box.right <= innerWidth && box.top >= bar - 1;
     return {
       src: img.getAttribute("src") ?? "",
       stands,
-      whole: stands && Math.abs(box.width / box.height - img.naturalWidth / img.naturalHeight) < 0.03,
+      whole: stands && Math.abs(box.width / box.height - file.naturalWidth / file.naturalHeight) < 0.03,
       over: [...new Set(over)],
-      says: `${Math.round(box.width)}x${Math.round(box.height)} of ${img.naturalWidth}x${img.naturalHeight}, from ${Math.round(box.top)} to ${Math.round(box.bottom)}, the bar to ${Math.round(bar)}`,
+      says: `${Math.round(box.width)}x${Math.round(box.height)} of ${file?.naturalWidth}x${file?.naturalHeight}, from ${Math.round(box.top)} to ${Math.round(box.bottom)}, the bar to ${Math.round(bar)}`,
     };
   }, selector);
 
@@ -1230,6 +1234,8 @@ await section(17, async () => {
   await page.waitForFunction(() => document.body.innerText.includes("Start here"), null, { timeout: 20000 }).catch(() => {});
   const door = await page.evaluate(() => !!document.querySelector('a[href^="/start"]'));
   must(door, "Discover has the way in to Start here");
+  // A test build has the seven questions in its place (section 96).
+  if (!TEST_EXPORT) {
   await go(page, "/start/");
   await page.waitForFunction(() => document.querySelectorAll("ol > li").length >= 7, null, { timeout: 20000 }).catch(() => {});
   const steps = await page.evaluate(() => [...document.querySelectorAll("ol > li a")].map((a) => a.getAttribute("href")));
@@ -1257,6 +1263,7 @@ await section(17, async () => {
   await page.waitForFunction(() => location.pathname.startsWith("/prayers/learning/"), null, { timeout: 15000 }).catch(() => {});
   const first = await page.evaluate(() => location.pathname);
   must(first.startsWith("/prayers/learning/what-is-prayer"), `the first step opens the first lesson (${first})`);
+  }
 
   await go(page, "/");
   const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
@@ -1511,7 +1518,7 @@ await section(20, async () => {
     "discover.tile.parishes", "nav.shop", "nav.community",
     "discover.tile.saintsBlurb", "discover.tile.readingBlurb", "discover.tile.historyBlurb", "discover.tile.councilsBlurb",
     "discover.tile.theologyBlurb", "discover.tile.chantsBlurb", "discover.tile.calendarBlurb", "discover.tile.walkthroughsBlurb",
-    "discover.tile.startBlurb", "discover.tile.parishesBlurb", "community.subtitle",
+    ...(TEST_EXPORT ? [] : ["discover.tile.startBlurb"]), "discover.tile.parishesBlurb", "community.subtitle",
   ]);
   must(discover.of >= 11 && discover.greek.length === discover.of, `Discover: ${discover.greek.length} of ${discover.of} lines are in Greek`);
   must(discover.english.length === 0, `and none is still in English${discover.english.length ? ": " + discover.english.join(", ") : ""}`);
@@ -2075,8 +2082,11 @@ await section(23, async () => {
       const text = fold(await page.evaluate(() => document.body.innerText));
       return { greek: told(keys).filter((k) => text.includes(fold(el[k]))).length, of: told(keys).length };
     };
-    const start = await read("/start/", ["start.title", "start.intro", "start.step.prayer.title", "start.step.cross.title", "start.step.cross.body", "start.step.parish.body", "start.closing"]);
-    must(start.of >= 6 && start.greek === start.of, `Start here, on a phone set to Greek: ${start.greek} of ${start.of} lines are in Greek`);
+    // In a test build its new words are English alone until his priest has read them (lib/i18n/waiting).
+    if (!TEST_EXPORT) {
+      const start = await read("/start/", ["start.title", "start.intro", "start.step.prayer.title", "start.step.cross.title", "start.step.cross.body", "start.step.parish.body", "start.closing"]);
+      must(start.of >= 6 && start.greek === start.of, `Start here, on a phone set to Greek: ${start.greek} of ${start.of} lines are in Greek`);
+    }
     const parishes = await read("/parishes/", ["parishes.title", "parishes.intro", "parishes.leaving", "parishes.region.northAmerica", "parishes.region.westernEurope"]);
     must(parishes.of >= 4 && parishes.greek === parishes.of, `Find a parish: ${parishes.greek} of ${parishes.of} lines are in Greek`);
     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
@@ -4940,7 +4950,8 @@ await section(37, async () => {
   };
   const scale = (t) => Number(/scaleX\(([\d.]+)\)/.exec(t ?? "")?.[1] ?? NaN);
 
-  for (const size of [{ width: 360, height: 740 }, { width: 390, height: 844 }]) {
+  // A test build has the guide of 2.1 in its place (section 97); everybody else has this one until his priest has read that.
+  for (const size of TEST_EXPORT ? [] : [{ width: 360, height: 740 }, { width: 390, height: 844 }]) {
     const { ctx, page, errors } = await open({ ...size, phone: true });
     await go(page, "/start/");
     await page.waitForFunction(() => !!document.querySelector('[data-route-content] a[href^="/start/first-liturgy"]'), null, { timeout: 20000 }).catch(() => {});
@@ -5055,7 +5066,7 @@ await section(37, async () => {
         door: c?.querySelector(guide)?.getAttribute("href") ?? null,
         afterVerse: !!(c && verse && verse.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING),
       };
-    }, linkTo("/start/first-liturgy"));
+    }, linkTo(TEST_EXPORT ? "/start/first-liturgy/you-are-ready" : "/start/first-liturgy"));
     must(card.text.includes(en["start.liturgy.title"]) && card.text.includes(en["start.liturgy.kind.greek.name"]) && card.text.includes("1 of 6 ready") && Boolean(card.door), `on the Wednesday before, Today holds the reminder, and its door to the guide (${card.door ?? "no door"}): ${card.text.slice(0, 80)}`);
     must(card.afterVerse, "under the day's word, so the verse stays first");
     await page.screenshot({ path: path.join(SHOTS, "liturgy-today-reminder.png") });
@@ -5077,7 +5088,7 @@ await section(37, async () => {
   }
 
   // A phone set to Greek: the guide is in Greek.
-  {
+  if (!TEST_EXPORT) {
     const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true, locale: "el-GR" });
     await go(page, "/start/first-liturgy/");
     await page.waitForFunction((w) => document.querySelector("#liturgy-step-title")?.textContent?.trim() === w, el["start.liturgy.intro.title"], { timeout: 20000 }).catch(() => {});
@@ -11885,7 +11896,7 @@ await section(75, async () => {
 // page"). The list draws only the rows near the screen and gives every other
 // row a height to stand in for it (app/globals.css, .cv-row). It was a list
 // of cards until 2026-12-18, whose room stepped with the width because a card
-// was as tall as its wrapped lines; a row is one height at every width (81px,
+// was as tall as its wrapped lines; a row is near one height at every width (70px,
 // measured at eight widths the day the rows came, the page in three layers),
 // and at the drawing's 68px the undrawn list was 15% short of itself. This
 // takes the measure again, on this export, because the number is the rows' of
@@ -13622,6 +13633,271 @@ await section(95, async () => {
     }
     must(wrong.length === 0, `${width}x${height}${lang ? ` (${lang})` : ""}: ${list.length} heads, each icon whole with nothing on it, the name clear of it, and a study's Begin on the first screen${wrong.length ? `; not so: ${wrong.join(" | ")}` : ""}`);
     must(errors.length === 0, `${width}x${height}${lang ? ` (${lang})` : ""}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+});
+
+// 96. Start here, as seven questions (2.1, N31), in a test build alone until his priest has read their words. Each question is a
+// card with its icon whole, Christ's first and on the page itself; each answer a page of its own, the icon whole at its head and
+// nothing on it, the question and the first lines on the first screen, one page to go on to, and the next question. Back leads to
+// the seven from any of them, and the last has an end.
+await section(96, async () => {
+  console.log("\n96. Start here, as seven questions");
+  if (!TEST_EXPORT) {
+    console.log("  not in this export: the words wait for his priest, and /start is the old page (section 17)");
+    return;
+  }
+  const slugs = fs.readdirSync(path.join(OUT, "start"), { withFileTypes: true }).filter((d) => d.isDirectory() && d.name !== "first-liturgy").map((d) => d.name);
+  must(slugs.length === 7, `the build carries a page for each of the seven (${slugs.length})`);
+  for (const { width, height, foot = 0, lang, letters } of [
+    { width: 390, height: 844 },
+    { width: 434, height: 964, foot: 24 },
+    { width: 360, height: 640, foot: 48 },
+    { width: 820, height: 1180 },
+    { width: 964, height: 434 },
+    { width: 390, height: 844, lang: "ar" },
+    { width: 390, height: 844, letters: 1.5 },
+  ]) {
+    const at = `${width}x${height}${lang ? ` (${lang})` : ""}${letters ? `, letters at ${letters}` : ""}`;
+    const { ctx, page, errors } = await open({ width, height, phone: true, ...(lang ? { set: { "CapacitorStorage.purify_locale": lang } } : {}) });
+    if (foot) {
+      const cdp = await ctx.newCDPSession(page);
+      await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 24, topMax: 24, bottom: foot, bottomMax: foot, left: 0, leftMax: 0, right: 0, rightMax: 0 } });
+    }
+    if (letters) await page.addInitScript((k) => document.documentElement?.style.setProperty("--letters", String(k)), letters);
+    await go(page, "/start/");
+    await page.waitForFunction(() => { const i = document.querySelector("[data-question] img"); return i?.complete && i.naturalWidth > 0; }, null, { timeout: 20000 }).catch(() => {});
+    const wall = await page.evaluate(() => {
+      const wrong = [];
+      const links = [...document.querySelectorAll("a[data-question]")];
+      for (const a of links) {
+        a.scrollIntoView({ block: "center" });
+        const card = a.getBoundingClientRect();
+        const pic = a.querySelector("[data-carry]").getBoundingClientRect();
+        const name = a.querySelector(".start-card-name").getBoundingClientRect();
+        const inside = (r) => r.left >= card.left - 1 && r.right <= card.right + 1 && r.top >= card.top - 1 && r.bottom <= card.bottom + 1;
+        if (!inside(pic) || !inside(name) || pic.height < 90) wrong.push(`${a.dataset.question}: ${Math.round(pic.width)}x${Math.round(pic.height)} in ${Math.round(card.width)}x${Math.round(card.height)}`);
+        if (!(name.top >= pic.bottom || name.left >= pic.right || name.right <= pic.left)) wrong.push(`${a.dataset.question}: its name lies on its picture`);
+      }
+      scrollTo(0, 0);
+      const begin = document.querySelector("a[data-question] .ui-quiet")?.getBoundingClientRect();
+      const tabs = document.querySelector("[data-tab-bar] > div")?.getBoundingClientRect().top ?? innerHeight;
+      return { n: links.length, first: links[0]?.dataset.question, box: getComputedStyle(links[0]).backgroundColor, begin: begin ? Math.round(begin.bottom) : -1, tabs: Math.round(tabs), wide: document.documentElement.scrollWidth - innerWidth, wrong };
+    });
+    must(wall.n === 7 && wall.first === "christ" && wall.wrong.length === 0 && wall.wide <= 0, `${at}: seven questions, Christ's first, each picture whole in its place and no word on it${wall.wrong.length ? `; not so: ${wall.wrong.join(" | ")}` : ""}`);
+    must(wall.box === "rgba(0, 0, 0, 0)" && wall.begin > 0 && wall.begin <= wall.tabs, `${at}: Christ's stands in no box, and its Begin is on the first screen (to ${wall.begin} of ${wall.tabs})`);
+    await page.screenshot({ path: path.join(SHOTS, `start-wall-${width}${lang ?? ""}${letters ?? ""}.png`) });
+
+    // From the first to the last by Next.
+    await tap(page.locator("a[data-question]").first());
+    await page.waitForFunction(() => document.querySelector("[data-question-page]"), null, { timeout: 15000 }).catch(() => {});
+    const wrong = [];
+    const seen = [];
+    for (let i = 0; i < 7; i++) {
+      await page.waitForFunction((n) => document.querySelectorAll("[data-question-page]").length === 1 && document.querySelector("[data-question-page]").dataset.questionPage !== n, seen.at(-1) ?? "", { timeout: 15000 }).catch(() => {});
+      await page.waitForFunction(() => { const p = document.querySelector("[data-prayer-icon]"); const i = p?.matches("img") ? p : p?.querySelector("img"); return i?.complete && i.naturalWidth > 0; }, null, { timeout: 15000 }).catch(() => {});
+      await page.waitForTimeout(700);
+      const icon = await onTheIcon(page, "[data-question-page] [data-prayer-icon]");
+      const head = await page.evaluate(() => {
+        const i = document.querySelector("[data-prayer-icon]").getBoundingClientRect();
+        const name = document.querySelector("h1").getBoundingClientRect();
+        const text = document.querySelector(".start-answer-words > p").getBoundingClientRect();
+        return {
+          id: document.querySelector("[data-question-page]").dataset.questionPage,
+          name: name.top >= i.bottom || name.left >= i.right || name.right <= i.left,
+          lines: Math.round(text.top + 48),
+          tabs: Math.round(document.querySelector("[data-tab-bar] > div")?.getBoundingClientRect().top ?? innerHeight),
+          door: Boolean(document.querySelector("[data-question-door]")),
+          next: Boolean(document.querySelector("[data-question-next]")),
+          end: Boolean(document.querySelector("[data-question-end]")),
+          wide: document.documentElement.scrollWidth - innerWidth,
+          top: scrollY,
+        };
+      });
+      seen.push(head.id);
+      if (!icon.stands || icon.over.length || !head.name || head.wide > 0 || head.top > 1 || !head.door || head.next === (i === 6) || head.end !== (i === 6)) wrong.push(`${head.id} ${icon.says}${icon.over.length ? `, on it ${icon.over.join(" ")}` : ""}${head.top > 1 ? `, opened ${head.top}px down` : ""}`);
+      if (!letters && head.lines > head.tabs) wrong.push(`${head.id}: its answer begins at ${head.lines - 48} of ${head.tabs}`);
+      if (i === 0 || i === 6) await page.screenshot({ path: path.join(SHOTS, `start-${head.id}-${width}${lang ?? ""}${letters ?? ""}.png`) });
+      if (i < 6) await tap(page.locator("a[data-question-next]").first());
+    }
+    must(new Set(seen).size === 7 && wrong.length === 0, `${at}: from the first question to the last by Next, each icon whole with nothing on it, its answer begun on the first screen, and one page to go on to${wrong.length ? `; not so: ${wrong.join(" | ")}` : ""}`);
+
+    // The end is seen, and then one step back is the seven, each with its check and Begin gone.
+    await page.locator("[data-question-end]").scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.querySelector("[data-question-end]")?.dataset.read === "true", null, { timeout: 5000 }).catch(() => {});
+    must(await page.evaluate(() => document.querySelector("[data-question-end]")?.dataset.read === "true"), `${at}: the last question's end closes its ring once it is on the screen`);
+    await page.goBack();
+    await page.waitForFunction(() => document.querySelectorAll("a[data-question]").length === 7, null, { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(600);
+    const back = await page.evaluate(() => ({ at: location.pathname, checks: document.querySelectorAll(".start-card-read").length, begin: document.querySelectorAll("a[data-question] .ui-quiet").length }));
+    must(/^\/start\/?$/.test(back.at) && back.checks === 7 && back.begin === 0, `${at}: one step back is the seven, each with its check (${back.at}, ${back.checks} checks)`);
+    must(errors.length === 0, `${at}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+});
+
+// 97. Your first Liturgy, made new (2.1, N27), in a test build alone until his priest has read its words. It asks nothing first:
+// its first page says what the Liturgy is, and has one button; then six parts, each a page of its own. Ten answers, seen at once.
+// What there is at the door, what is noticed and the service itself, each beside a plan of the church which stays on the screen
+// while its part is read, its mark on the thing being read. The kind of church last, and an end with the day and the checklist.
+await section(97, async () => {
+  console.log("\n97. Your first Liturgy, made new");
+  if (!TEST_EXPORT) {
+    console.log("  not in this export: the words wait for his priest, and the guide is the old one (section 37)");
+    return;
+  }
+  const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
+  const PARTS = ["before-you-go", "when-you-get-there", "what-you-will-notice", "during-the-liturgy", "after-the-liturgy", "which-church", "you-are-ready"];
+  const missing = PARTS.filter((slug) => !inBundle(OUT, `/start/first-liturgy/${slug}/`));
+  must(missing.length === 0, `the build carries a page for each of the six parts and for the end${missing.length ? `; not ${missing.join(", ")}` : ""}`);
+  const onPart = (page, slug) =>
+    page.waitForFunction((to) => location.pathname.replace(/\/$/, "").endsWith(to) && document.querySelectorAll("[data-walk-page]").length === 1 && document.querySelector("h1#walk-title"), slug, { timeout: 15000 }).catch(() => {});
+  for (const { width, height, foot = 0, lang, letters } of [
+    { width: 390, height: 844 },
+    { width: 434, height: 964, foot: 24 },
+    { width: 360, height: 640, foot: 48 },
+    { width: 820, height: 1180 },
+    { width: 964, height: 434 },
+    { width: 390, height: 844, lang: "ar" },
+    { width: 390, height: 844, letters: 1.5 },
+  ]) {
+    const at = `${width}x${height}${lang ? ` (${lang})` : ""}${letters ? `, letters at ${letters}` : ""}`;
+    const { ctx, page, errors } = await open({ width, height, phone: true, ...(lang ? { set: { "CapacitorStorage.purify_locale": lang } } : {}) });
+    if (foot) {
+      const cdp = await ctx.newCDPSession(page);
+      await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 24, topMax: 24, bottom: foot, bottomMax: foot, left: 0, leftMax: 0, right: 0, rightMax: 0 } });
+    }
+    if (letters) await page.addInitScript((k) => document.documentElement?.style.setProperty("--letters", String(k)), letters);
+    await go(page, "/start/first-liturgy/");
+    await page.waitForFunction(() => { const i = document.querySelector("img[data-prayer-icon]"); return i?.complete && i.naturalWidth > 0; }, null, { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(500);
+    const icon = await onTheIcon(page, "img[data-prayer-icon]");
+    const open_ = await page.evaluate(() => ({
+      begin: Math.round(document.querySelector("[data-walk-begin]")?.getBoundingClientRect().bottom ?? -1),
+      tabs: Math.round(document.querySelector("[data-tab-bar] > div")?.getBoundingClientRect().top ?? innerHeight),
+      parts: document.querySelectorAll("[data-walk-parts] a").length,
+      asks: document.querySelectorAll("[data-route-content] [role=radio]").length,
+      bars: document.querySelectorAll("[data-mobile-topbar]").length,
+      wide: document.documentElement.scrollWidth - innerWidth,
+    }));
+    must(icon.whole && icon.over.length === 0 && (letters || (open_.begin > 0 && open_.begin <= open_.tabs)) && open_.parts === 6 && open_.asks === 0 && open_.bars === 1 && open_.wide <= 0, `${at}: the first page has its icon whole, one button on the first screen, six parts, and asks nothing (${icon.says}; Begin to ${open_.begin} of ${open_.tabs}; ${open_.parts} parts, ${open_.asks} questions, ${open_.bars} bar)`);
+    await page.screenshot({ path: path.join(SHOTS, `walk-open-${width}${lang ?? ""}${letters ?? ""}.png`) });
+    await tap(page.locator("[data-walk-begin]"));
+    await onPart(page, PARTS[0]);
+    await page.waitForTimeout(600);
+
+    // Ten answers, all there without a tap, and one opened.
+    const rows = page.locator("[data-plain-row]");
+    const tall = await rows.nth(2).evaluate((e) => e.getBoundingClientRect().height);
+    await tap(rows.nth(2).locator("summary"));
+    await page.waitForTimeout(700);
+    const row = await rows.nth(2).evaluate((e) => ({ open: e.open, tall: e.getBoundingClientRect().height, more: e.querySelector(".plain-more")?.textContent?.trim().length ?? 0 }));
+    must((await rows.count()) === 10 && row.open && row.tall > tall + 30 && row.more > 60, `${at}: ten short answers, and a tap lets more down where it stands (${await rows.count()}, from ${Math.round(tall)} to ${Math.round(row.tall)}px)`);
+
+    // The three parts beside the plan: read down to the end, the plan is always on the screen, and every item has its turn.
+    const wrong = [];
+    for (const [i, slug] of PARTS.slice(1, 4).entries()) {
+      await tap(page.locator("[data-walk-next]"));
+      await onPart(page, slug);
+      await page.waitForTimeout(700);
+      const seen = new Set();
+      const off = [];
+      const room = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+      const step = Math.max(40, Math.round(room / 60));
+      for (let y = 0; y <= room + step; y += step) {
+        await page.evaluate((to) => scrollTo(0, to), Math.min(y, room));
+        await page.waitForTimeout(30);
+        const now = await page.evaluate(() => {
+          const plan = document.querySelector("[data-church-plan] svg").getBoundingClientRect();
+          const bar = document.querySelector("[data-mobile-topbar]").getBoundingClientRect();
+          const li = document.querySelector("[data-walk-item][data-here]");
+          const name = li?.querySelector("h2").getBoundingClientRect();
+          const box = li?.getBoundingClientRect();
+          return { id: li?.dataset.walkItem, n: document.querySelectorAll("[data-here]").length, plan: plan.top >= bar.bottom - 1 && plan.bottom <= innerHeight + 1, item: Boolean(box && box.bottom > bar.bottom && box.top < innerHeight), name: Math.round(name?.top ?? -1) };
+        });
+        seen.add(now.id);
+        if (!now.plan || now.n !== 1 || !now.item) off.push(`${y}: ${now.id}${now.plan ? "" : ", no plan"}${now.item ? "" : ", not on the screen"}`);
+      }
+      const all = await page.evaluate(() => [...document.querySelectorAll("[data-walk-item]")].map((li) => li.dataset.walkItem));
+      const numbers = await page.evaluate(() => document.querySelector(".plan-mark text").textContent);
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      if (room >= 24 && (seen.size !== all.length || numbers !== String(all.length))) off.push(`its turn: ${all.filter((id) => !seen.has(id)).join(", ") || `the mark says ${numbers}`}`);
+      if (wide > 0) off.push(`${wide}px too wide`);
+      if (off.length) wrong.push(`${slug}: ${off.slice(0, 3).join("; ")}`);
+      await page.screenshot({ path: path.join(SHOTS, `walk-${i + 2}-${width}${lang ?? ""}${letters ?? ""}.png`) });
+    }
+    must(wrong.length === 0, `${at}: in the three parts at the church the plan stays on the screen, and its mark keeps to the one being read, each in its turn${wrong.length ? `; not so: ${wrong.join(" | ")}` : ""}`);
+
+    await tap(page.locator("[data-walk-next]"));
+    await onPart(page, PARTS[4]);
+    await page.waitForTimeout(500);
+    await tap(page.locator("[data-walk-next]"));
+    await onPart(page, PARTS[5]);
+    await page.waitForTimeout(600);
+    const kinds = await page.locator("[data-walk-kind] [role=radio]").count();
+    await tap(page.locator("[data-walk-kind] [role=radio]").first());
+    await page.waitForFunction(() => document.querySelector("[data-walk-kind]")?.dataset.walkKind === "greek", null, { timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(700);
+    const kind = await page.evaluate(() => ({ id: document.querySelector("[data-walk-kind]")?.dataset.walkKind, customs: document.querySelectorAll(".walk-customs > li").length, left: document.querySelectorAll("[data-walk-kind] [role=radio]").length }));
+    must(kinds === 12 && kind.id === "greek" && kind.customs > 2 && kind.left === 0, `${at}: twelve kinds of church, and the chosen one alone with its customs under it (${kinds}, then ${kind.id}, ${kind.customs} customs)`);
+
+    await tap(page.locator("[data-walk-next]"));
+    await onPart(page, PARTS[6]);
+    await page.waitForFunction(() => document.querySelector(".walk-end")?.dataset.read === "true", null, { timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(900);
+    const boxes = page.getByRole("checkbox");
+    const list = await page.evaluate(() => ({ closed: document.querySelector(".walk-end")?.dataset.read === "true", on: [...document.querySelectorAll("[role=checkbox]")].map((b) => b.getAttribute("aria-checked")).join(","), wide: document.documentElement.scrollWidth - innerWidth }));
+    await page.screenshot({ path: path.join(SHOTS, `walk-ready-${width}${lang ?? ""}${letters ?? ""}.png`) });
+    must(list.closed && list.on === "false,false,false,false,true,false" && list.wide <= 0, `${at}: at the end the ring closes, and the checklist knows the Liturgy's part was read (${list.on})`);
+    await tap(page.getByRole("radio").nth(1));
+    await tap(boxes.first());
+    await page.waitForTimeout(500);
+
+    // One step back is the first page, read through: its checks, and the reader's own plan.
+    await page.goBack();
+    await page.waitForFunction(() => document.querySelector("[data-walk-opening]"), null, { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(700);
+    const back = await page.evaluate(() => ({ at: location.pathname.replace(/\/$/, ""), checks: document.querySelectorAll("[data-walk-parts] svg.mx-auto").length, plan: document.querySelector("[data-walk-plan]")?.textContent?.trim() ?? "" }));
+    must(back.at === "/start/first-liturgy" && back.checks === 6 && /2/.test(back.plan) && back.plan.length > 12, `${at}: one step back is the first page, every part with its check, and the reader's plan with its day (${back.at}, ${back.checks} checks, "${back.plan}")`);
+    must(errors.length === 0, `${at}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+
+  // Why: the source's own words, and a door to its page, opened on them.
+  {
+    const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
+    await go(page, `/start/first-liturgy/${PARTS[1]}/`);
+    await page.waitForFunction(() => document.querySelectorAll("[data-plain-note]").length >= 3, null, { timeout: 20000 }).catch(() => {});
+    const note = page.locator('[data-walk-item="icons"] [data-plain-note]');
+    await tap(note.locator("summary"));
+    await page.waitForTimeout(800);
+    const why = await note.evaluate((e) => ({ open: e.open, quote: e.querySelector("blockquote")?.textContent ?? "", href: e.querySelector("figure a")?.getAttribute("href") ?? "" }));
+    must(why.open && why.quote.includes("honour which is paid to the image passes on"), "why people kiss icons opens the Seventh Council's words where they stand");
+    await tap(note.locator("figure a"));
+    await page.waitForFunction(() => location.pathname.includes("/councils/second-nicaea/"), null, { timeout: 15000 }).catch(() => {});
+    must(new URL(page.url()).pathname.startsWith("/councils/second-nicaea/the-decree-on-the-holy-icons"), `and its door opens the decree itself (${new URL(page.url()).pathname})`);
+    must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+
+  // A reader who has read it through opens their plan from Today, and who is half way goes on there.
+  {
+    const plan = { v: 1, kind: "greek", date: "2026-10-18", step: "ready", furthest: 8, done: true, reached: 7, checked: ["time"], hiddenFor: null };
+    const { ctx, page } = await open({ width: 390, height: 844, phone: true, set: { "purify:firstLiturgy": JSON.stringify(plan) } });
+    await page.clock.setFixedTime(new Date("2026-10-14T10:30:00"));
+    await go(page, "/");
+    await page.waitForFunction(() => !!document.querySelector("#first-liturgy-reminder"), null, { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(600);
+    const door = await page.evaluate(() => document.querySelector("#first-liturgy-reminder")?.closest("section")?.querySelector("a")?.getAttribute("href") ?? "");
+    must(door.replace(/\/$/, "") === `/start/first-liturgy/${PARTS[6]}`, `Today's reminder opens the reader's own plan (${door || "no door"})`);
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await open({ width: 390, height: 844, phone: true, set: { "purify:firstLiturgy": JSON.stringify({ v: 1, reached: 3 }) } });
+    await go(page, "/start/first-liturgy/");
+    await page.waitForFunction((word) => document.querySelector("[data-walk-begin]")?.textContent?.startsWith(word), en["common.continue"], { timeout: 15000 }).catch(() => {});
+    const on = await page.evaluate(() => ({ says: document.querySelector("[data-walk-begin]")?.textContent ?? "", to: document.querySelector("[data-walk-begin]")?.getAttribute("href") ?? "" }));
+    must(on.says.startsWith(en["common.continue"]) && on.to.replace(/\/$/, "").endsWith(PARTS[2]), `who stopped in part 3 goes on there ("${on.says}", ${on.to})`);
     await ctx.close();
   }
 });

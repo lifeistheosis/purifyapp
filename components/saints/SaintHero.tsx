@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import type { Saint } from "@/lib/saints/saints";
 import { NewOnPage } from "@/components/library/NewMarks";
 import { heroTitle } from "@/lib/saints/page";
+import { isPictureLow } from "@/lib/ui/pictureLow";
 import { cn } from "@/lib/cn";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { BookmarkSaintButton } from "./BookmarkSaintButton";
@@ -44,10 +45,11 @@ export function SaintHero({ saint, hero }: Props) {
     <header
       className={cn(
         "pb-5 md:grid md:items-end md:gap-10 md:pb-10 md:pt-14",
+        hero && "saint-head",
         picture ? "md:grid-cols-[220px_minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,1fr)]" : "pt-8",
       )}
     >
-      {picture ? <SaintHeroPicture name={saint.name} iconUrl={saint.iconUrl} hero={hero} /> : null}
+      {picture ? <SaintHeroPicture name={saint.name} iconUrl={saint.iconUrl} hero={hero} low={isPictureLow(`/saints/${saint.slug}`)} /> : null}
       <div className={cn(hero ? "relative -mt-28 text-start md:mt-0" : "mt-6 text-center md:mt-0 md:text-start")}>
         <div className="saint-head-in relative" style={{ "--i": 1 } as CSSProperties}>
           {/* New in the library (build 102 note 5): in the gap above the name, out of the flow,

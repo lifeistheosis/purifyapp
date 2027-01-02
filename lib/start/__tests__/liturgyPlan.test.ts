@@ -58,6 +58,7 @@ describe("a stored plan", () => {
       went: null,
       wentSaid: null,
       askedFor: null,
+      reached: 0,
     });
     expect(parsePlan(JSON.stringify({ kind: "serbian", step: "nowhere", furthest: -3 }))).toMatchObject({
       kind: "serbian",

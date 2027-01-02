@@ -1,0 +1,7 @@
+{
+  "shots": [
+    { "say": "Your first Liturgy: what it is, one button, six parts. It asks nothing first", "open": "/start/first-liturgy/" },
+    { "say": "Before you go: ten short answers, all seen at once", "open": "/start/first-liturgy/before-you-go/", "old": { "open": "/start/first-liturgy/#before" } },
+    { "say": "During the Liturgy: a plan of the church stays on the screen while it is read, and the mark stands where it happens", "open": "/start/first-liturgy/during-the-liturgy/", "do": [["down", 560], ["wait", 900]], "old": { "open": "/start/first-liturgy/#during" } }
+  ]
+}

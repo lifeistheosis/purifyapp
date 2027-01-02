@@ -8775,13 +8775,11 @@ html.is-native .event-thread {
    because a card was as tall as its wrapped lines (from 314px at 320 wide to 249px at 767).
 
    The room an undrawn row is given has to be the row's own, or the page changes length as the rows draw in and the
-   scrollbar lies (lib/ui/returnPlace.ts returns a reader to the link they tapped whatever this number is). A row is
-   one height at every width: its icon is 64px and its padding 16px, and the name and the feast fit beside the icon
-   even when a long name takes two lines. Measured with every row drawn (2026-12-18, the branch, 342 saints, in
-   English), every row is 81px at 320, 360, 390, 412, 600, 768, 1024 and 1280 wide, but for one to three of 97px (a
-   name on three lines, or a row with its New mark). At the drawing's 68px the undrawn list was 15% short of itself
-   at every width, about 4,300px on a phone. The export walk's section 76 measures it on every export and fails past
-   5%.
+   scrollbar lies (lib/ui/returnPlace.ts returns a reader to the link they tapped whatever this number is). Measured
+   with every row drawn (January 2, 2027, 360 rows, in English), a row of the one design is 73px in the mean at 360
+   wide, 70 at 390 and 834, 67 at 434 and 964, and it grows with the phone's letters: 87 to 100 at 1.3 times, 130 to
+   139 at twice. The rows before it were 81, and with that number the undrawn list was 8 to 15% longer than itself.
+   The export walk's section 76 measures it on every export and fails past 5%.
 
    And the rows are windowed only where the browser holds the screen (1.9, the arbiter's word of 2026-11-11: "Window
    the cards only where the browser anchors the screen ... so a browser without anchoring (Safari, as far as we know)
@@ -8792,7 +8790,7 @@ html.is-native .event-thread {
    than 2px). So where the browser does not anchor every row is drawn.
    lib/ui/__tests__/windowedLists.test.ts holds every list that windows its rows to the same question. */
 .cv-row {
- contain-intrinsic-size: auto 81px;
+ contain-intrinsic-size: auto calc(70px * var(--letters, 1));
 }
 @supports (overflow-anchor: auto) {
  .cv-row {

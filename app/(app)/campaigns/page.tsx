@@ -26,7 +26,7 @@ export default function CampaignsPage() {
   // everyone campaigns are not open for.
   if (!campaignsInBuild()) notFound();
   return (
-    <CampaignsGate>
+    <CampaignsGate bar={<MobileTopBar titleKey="community.prayerCampaigns" back backFallback="/community#pray" />}>
       <MobileTopBar titleKey="community.prayerCampaigns" back backFallback="/community#pray" revealTitleOn={BOARD_TITLE} />
       <CampaignBoard />
     </CampaignsGate>

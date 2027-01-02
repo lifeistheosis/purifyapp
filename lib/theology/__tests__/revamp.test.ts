@@ -220,7 +220,9 @@ describe("a study read one part at a time (C)", () => {
     expect(page).toContain("subtitle={<ReaderPartLine total={placed.parts.length} />}");
     const reader = code(READER);
     expect(reader).toContain("hidden={n !== part}");
-    expect(reader).toContain('className="part-segment w-full"');
+    // Its segments are the one bar every reading in parts has (components/reading/PartSegments.tsx).
+    expect(reader).toContain("<PartSegments");
+    expect(code("components/reading/PartSegments.tsx")).toContain('className="part-segment w-full"');
     // On the page's own ground: no light lies behind the words.
     expect(reader).not.toMatch(/backgroundImage|blur/);
   });

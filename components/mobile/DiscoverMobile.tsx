@@ -7,6 +7,7 @@ import { DoorName } from "@/components/discover/DoorName";
 import type { TileDoor } from "@/components/discover/DoorTiles";
 import { GalleryBand } from "@/components/ui/GalleryBand";
 import { ART, carryKey, DOOR_ART } from "@/lib/art/art";
+import { TEST_BUILD } from "@/lib/build/testBuild";
 import { orderPrepaint } from "@/lib/discover/doorOrder";
 import { PLACES_PREPAINT } from "@/lib/discover/doorWall";
 import { TILE_PREVIEWS } from "@/lib/discover/tilePreviews.generated";
@@ -125,7 +126,8 @@ export function discoverEntries(): DiscoverEntry[] {
     {
       label: <T k="discover.tile.start" />,
       href: "/start",
-      blurb: <T k="discover.tile.startBlurb" />,
+      // Its seven questions wait for the priest (2.1, N31), so until then the line names the steps it has.
+      blurb: <T k={TEST_BUILD ? "newcomer.discover" : "discover.tile.startBlurb"} />,
     },
     {
       label: <T k="discover.tile.parishes" />,
