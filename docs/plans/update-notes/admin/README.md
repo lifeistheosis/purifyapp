@@ -411,12 +411,12 @@ January 2, 2027. By `all-in.md` each chat writes its new words in English alone,
 | `profileNew` | The profile's editor (N41, N42) | 5 |
 | `prayers.rule.lords-prayer` | The Lord's Prayer, its name and its line (N25) | 2 |
 | `journalNew` | The journal (N13) | 8 |
-| `wrappedNew` | Purify Wrapped (N85) | 146. Eleven more are the try-out's own, for Ven alone, and stay English |
+| `wrappedNew` | Purify Wrapped (N85) | 148, the three newest by its own chat and read here. 11 more are the try-out's own, for Ven alone, and stay English |
 | `communityNew` | A post's own page (N44) | 2 |
 
 Each part was written for its place on the screen, in the words the pages round it already use, and **read a second time** by a fresh reader who knew only the lines and their places. Each thing such a reader found was weighed, and most were taken. Wrapped was read as a whole story, from its first card to its last, in each language. The two lines of Community were not read a second time: they are words that stand on other pages already.
 
-**Still to come:** one line of Wrapped, under the first year's badge; and the lines his priest may change (`../wrapped/for-his-priest.md`).
+**Still to come:** the lines of Wrapped that his priest may change (`../wrapped/for-his-priest.md`).
 
 **Worth knowing:**
 
@@ -429,6 +429,7 @@ Each part was written for its place on the screen, in the words the pages round 
 - **Georgian has no capital letters.** The code raised a line's first letter in every language, and in Georgian that gave an old letter which many phones draw as an empty box. One place raises it now (`lib/i18n/capital.ts`), it leaves Georgian alone, and a test keeps every other file from doing it by hand. In Greek the month that opens a sentence has its plain form now.
 - **German speaks to the reader in two ways:** about 160 older lines say "Sie", and about 800 say "du" (the first steps, the prayers, the saints). It was so before. A small job of its own.
 - **Found beside the work:** the Florilegium's older lines speak to the reader formally in Hungarian and Romanian, and the newer ones do not. It was so before. A small job of its own.
+- **How long ago something was** ("this minute", "3 hours ago") is said by the phone or the browser itself. The Chromium of this machine knows no such words in Georgian and Nepali, and says them in English: the Florilegium's "Last synced", a post's age. To look at once on a real phone.
 - **The Lord's Prayer** has its name in each language from that Church's own prayer book, and no word of the prayer itself was written by us.
 - **Older lines mended on the way:** in Arabic the line under a book's title mixed its order, in three places; in Turkish the Great Fast had two names; "About" on a prayer's page said "About the chant" in five languages and has a key of its own now (`prayers.reader.about`); "Cappadocian" is the place's own name in Russian and Ukrainian, which fits its tile; a book's page counted its chapters as English does, so 86 of them had the wrong ending in Russian, Ukrainian and Polish (now by each language's own rule, and a test holds it for every page); Greek minutes broke onto two lines in the Library's time picker and are "λ." now.
 - **Left, and small:** the Library's "About this book" borrows the Bible's line, which in Arabic and Polish is the word for a book of Scripture. It wants a line of its own when the Library is next opened.
@@ -543,7 +544,7 @@ Not among them: the first email in a new look and the tests he presses for. They
 | Asked | Seen |
 |---|---|
 | The six emails at eight widths, 320 to 1440; in a mail app that counts no widths, one that shows no pictures, with letters a third larger, and with words as long as a reader can write | 108 drawings, nothing to mend (`walks/emails.mjs`), and looked at by eye |
-| Their words | Types, lint, and 3,208 tests in the folders they touch. New: the brief's letter, what needs him in words, the pieces, the two short letters |
+| Their words | Types, lint, and the whole suite: 21,588 tests, 1,811 files, none failed. New: the brief's letter, what needs him in words, the pieces, the two short letters |
 | The size | The week is the heaviest at 81 KB. Gmail cuts a letter at 102 |
 | The website with them in it | It builds. The new pictures carry the header that lets another site show them, and each address in the six emails opens its page of the built panel, seen with a made-up owner |
 
