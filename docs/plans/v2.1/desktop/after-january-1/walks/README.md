@@ -17,6 +17,8 @@ Four phone pages at once at the most, and never beside a build. Nothing in them 
 |---|---|
 | `samefiles.py <tree> <tree before>`, then `alldiff.py` | **Row 1's first step: every file the two builds wrote, held against each other**, with a part's name, its numbers and the build's id evened first. What is left is what changed for a reader |
 | `whole.py <port> <port before> <tree> <tree before> <addresses> <out.json> [cookie]` | Every address asked of both servers, and the whole page and its headers held: each tag, label, style and the data written beside it. `cookie` is a language: `purify_locale=de` |
+| `drawn.py <port> <port before> <out.json>` | Of the addresses `whole.py` names, which are drawn differently, and which only had their scripts cut otherwise |
+| `hyd-text.mjs <lang> <paths>` | The words the server wrote that the browser then changed: Georgian and Nepali dates on Today |
 | `pics.py` | Every picture of the site asked of both servers: its answer, its kind and how long it is kept |
 | `r11-screens.mjs <paths> <kinds> <looks>` | **Two trees beside each other, screen by screen as a reader scrolls, to the pixel and the word.** A picture of the whole page at once draws Today's picture wrong now and then, on either tree: go by screens. `DAY=2027-01-04` sets the day |
 | `r11-minute.mjs <kind> <look> [lang]` | A stranger's first minute in one sitting, by finger or mouse, on both trees. `WORDS=1` keeps each step's words. "at verse 2" under "Where you left off" is where a swipe came to rest |
