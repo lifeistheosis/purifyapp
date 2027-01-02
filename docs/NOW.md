@@ -14,8 +14,8 @@ His tap, January 1, 14:00 UTC: **2.1 goes to no store before all of his notes ar
 
 | By | What | Whose |
 |---|---|---|
-| Now | Android 124 is with Ven since January 2, 01:40 UTC (`docs/plans/v2.1/build-124.md`), his checklist of all 87 with it. The gate (run 53229448159) and the checker (session_01VuYTwbByZycQJV9hWMgsqn) are at work on it | Updates |
-| Now | 125: Settings, Notifications, the Wrapped's first scenes, a test build (`test_build`). Then a build as pages land, each with the checklist taken again (`docs/plans/update-notes/checklist/`) | All sections |
+| Now | Android 126 is with Ven since January 2, 02:36 UTC (`docs/plans/v2.1/build-126.md`): 124's Today, 125's Settings and Discover, the whole Wrapped, the widgets. The gate walks 124 (run 53229448159), then 126; the checker is session_01VuYTwbByZycQJV9hWMgsqn | Updates |
+| Now | 127: the picker, the profile, his own year, two stories, a test build (`test_build`). Then a build as pages land, each with the checklist taken again (`docs/plans/update-notes/checklist/`) | All sections |
 | Jan 2 | January's fasts: his priest's word and his typed yes, in the Overseer's chat. The website first | His |
 | At the end | The whole gate, both builds, the seven things of `docs/PHONE-WALK.md` on both phones, his page of steps (`docs/plans/v2.1/store-forms/steps.mjs`) | Updates, then him |
 | Tonight | The free week of Plus ends, 11:59 PM New York | |
