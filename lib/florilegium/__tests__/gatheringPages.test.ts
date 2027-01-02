@@ -68,6 +68,11 @@ describe("a gathered line begins a page", () => {
     for (const row of ["onWrite", "onShare", "onRemove"]) expect(sheet).toContain(`{${row} ? (`);
   });
 
+  it("its note is opened to be added to: the writing mark stands after the last letter", () => {
+    expect(sheet).toContain("field?.setSelectionRange(field.value.length, field.value.length)");
+    expect(sheet).toMatch(/<textarea\s*ref=\{toItsEnd\}\s*value=\{draft\}/);
+  });
+
   it("the page it begins is in this gathering, with the line as its card, and with none from the head's button", () => {
     expect(detail).toContain('if (writeInGathering(f.title, item ? lineBlock(item) : null)) router.push("/journal/");');
     expect(detail).toMatch(/onClick=\{\(\) => write\(null\)\} data-gathering-write=""/);

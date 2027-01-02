@@ -79,6 +79,20 @@ html[dir="rtl"] .story {
  overscroll-behavior: contain;
  cursor: pointer;
 }
+/* More of the card waits above or below: its words fade into that side. */
+.story-stage:is([data-above], [data-below]) {
+ --up: 0px;
+ --down: 0px;
+ --more: linear-gradient(to bottom, transparent, #000 var(--up), #000 calc(100% - var(--down)), transparent);
+ -webkit-mask-image: var(--more);
+ mask-image: var(--more);
+}
+.story-stage[data-above] {
+ --up: 28px;
+}
+.story-stage[data-below] {
+ --down: min(64px, 18%);
+}
 /* Whole, four by five. */
 .story-icon {
  flex: 0 1 auto;
@@ -428,10 +442,10 @@ html[dir="rtl"] .story {
   max-width: 42%;
   aspect-ratio: 4 / 5;
  }
+ /* In the middle by its margins: where the words are longer than the stage they begin at its head, and are all reached. */
  .story .story-words.story-words {
   flex: 1;
-  align-self: center;
-  margin-block: 0;
+  margin-block: auto;
  }
  /* Under the words stands all that is said at the foot; the picture's side is the picture's alone. */
  .story .story-foot > :not(.story-step) {
