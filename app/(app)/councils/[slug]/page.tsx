@@ -313,17 +313,17 @@ export default async function CouncilProfilePage({
  <h2 className="text-caption text-quiet mb-5">
  <T k="study.councils.historicalContext" />
  </h2>
- {/* A reader never sees that a text awaits review (content.md); gone for everyone with the plain words. */}
- {c.review && !TEST_BUILD && (
- <p className="-mt-2 mb-5 font-sans text-caption text-quiet">
- <T k="study.heresies.oursAwaitingReview" />
- </p>
- )}
  <div lang="en" dir="ltr" className="space-y-5 font-serif text-read md:text-read text-ink leading-[1.7]">
  {life.map((para, i) => (
  <p key={i}>{para}</p>
  ))}
  </div>
+ {/* An account of ours says who wrote it, at its end. One of the seven says it under its short answer (CouncilPlain). */}
+ {c.review ? (
+ <p className="mt-5 font-sans text-caption text-quiet">
+ <T k="study.heresies.oursAwaitingReview" />
+ </p>
+ ) : null}
  <SourceList id="account-sources" idPrefix={ACCOUNT_SOURCE} sources={sources} lang="en" heading="h3" className="mt-8 border-t border-line pt-6" />
  </div>
 

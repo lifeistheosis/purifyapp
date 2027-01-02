@@ -39,6 +39,10 @@ export function LocalCouncils({ local }: { local: Council[] }) {
           </div>
         ))}
       </div>
+      {/* Who wrote the list's own words, and from what: once, at their end. */}
+      <p className="ui-caption">
+        <T k="study.heresies.oursAwaitingReview" />
+      </p>
     </section>
   );
 }
