@@ -179,14 +179,6 @@ describe("d. the wide journal", () => {
   });
 });
 
-describe("e. Prayers' banner on a tablet", () => {
-  it("is taller across the column, the verse lower by as much, and the icon cut about his face", () => {
-    expect(read("components/mobile/PrayersHero.tsx")).toContain('className="prayers-hero-img h-full w-full object-cover object-[50%_20%] md:object-[50%_52%]"');
-    const css = CSS.replace(/\/\*[\s\S]*?\*\//g, "");
-    expect(css).toMatch(/@media \(min-width: 768px\) \{\s*\.prayers-hero-picture \{\s*height: 26\.375rem;\s*\}\s*\.prayers-hero-verse \{\s*padding-top: 15\.5rem;\s*\}\s*\}/);
-  });
-});
-
 describe("f. the saints' century timeline where it fits", () => {
   it("keeps each of its marks 44px across from 1024 wide, the gap between them gone", () => {
     const timeline = read("components/saints/CenturyTimeline.tsx");

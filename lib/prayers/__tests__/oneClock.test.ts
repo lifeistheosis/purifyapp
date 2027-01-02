@@ -6,9 +6,8 @@ import { renderToString } from "react-dom/server";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { MessagesProvider } from "@/components/i18n/MessagesProvider";
-import { PrayersMobile } from "@/components/mobile/PrayersMobile";
 import { DayTimeline } from "@/components/prayers/DayTimeline";
-import { PrayersDesktop } from "@/components/prayers/PrayersDesktop";
+import { PrayersHome } from "@/components/prayers/home/PrayersHome";
 import { keepDayLinks } from "@/components/streak/StreakSheet";
 import { FirstScreen } from "@/components/today/FirstScreen";
 import { PrayRail } from "@/components/today/PrayNowCard";
@@ -148,18 +147,14 @@ describe.each(READERS)("what a reader %s is told to pray, at every hour", (_, ru
     });
   });
 
-  it("Prayers, on the phone and on the computer: Pray now, under the reader's own rule", () => {
-    const own = t("prayers.mine.title");
-    const praying = t("today.prayNow.eyebrow");
-    hours((h) => {
-      for (const page of [PrayersMobile, PrayersDesktop]) {
-        const html = drawn(createElement(page, { chantCovers: [] }));
-        const from = html.indexOf(`>${praying}<`);
-        expect(from, `${h}:00`).toBeGreaterThan(0);
-        expect(doors(html.slice(from))[0], `${h}:00 ${page.name}`).toBe(`/prayers/${ruleIdForHour(h)}`);
-        // With no rule yet the head offers one; with one, it is read first and its names come with the prayer book.
-        expect(html.slice(0, from).includes(own), `${h}:00 ${page.name}`).toBe(rule.morning.length + rule.evening.length === 0);
-      }
+  it("Prayers, on every width: the one in the middle of the three, its name and its Begin", () => {
+    hours((h, now) => {
+      const html = drawn(createElement(PrayersHome));
+      expect(/<div class="ph-trip"[^>]*>/.exec(html)?.[0], `${h}:00`).toContain(`data-lit="${now.part}"`);
+      const lit = new RegExp(`<div data-of="${now.part}"><h2 class="ph-name">([^<]*)</h2>[\\s\\S]*?</a>`).exec(html)!;
+      expect([lit[1], ...doors(lit[0])], `${h}:00`).toEqual([t(now.titleKey), beginHref(now.href)]);
+      // The same prayer stands nowhere else on the page: its icon and its Begin.
+      expect(doors(html).filter((d) => d.replace(/#.*/, "") === now.href), `${h}:00`).toHaveLength(2);
     });
   });
 
@@ -300,10 +295,6 @@ describe("what no drawing here can ask, by its source", () => {
     expect(src).toContain("return RULE[ruleIdForHour(h)];");
     expect(src).toContain("todayRuleCard(mine, ruleIdForHour(hour))");
     for (const id of HOUR_RULES) expect(src).toContain(`href: "/prayers/${id}",\n    titleKey: "prayers.rule.${id}.title",\n    labelKey: "prayers.today.${id}RuleLabel",`);
-  });
-
-  it("is the half of the reader's own rule at the head of Prayers, whose names come after the page", () => {
-    for (const file of ["components/mobile/PrayersMobile.tsx", "components/prayers/PrayersDesktop.tsx"]) expect(source(file), file).toContain('const hourPart = hour === null ? "morning" : halfOf(ruleIdForHour(hour));');
   });
 
   it("is the day's mark, which any of the three keeps", () => {

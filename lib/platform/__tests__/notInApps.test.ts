@@ -24,7 +24,6 @@ describe("what the apps never show", () => {
 
   it("holds the computer's half of every page that has one", () => {
     for (const [page, half] of [
-      ["app/(app)/prayers/page.tsx", "<PrayersDesktop"],
       ["app/(app)/discover/page.tsx", "<DoorTiles wide"],
       ["app/(app)/account/(you)/page.tsx", "<UnsignedAccount />"],
       ["app/(app)/account/(signed)/data/page.tsx", "<ProfileSettings />"],

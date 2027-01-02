@@ -1,8 +1,9 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import en from "@/lib/i18n/messages/en.json";
+import { LESSONS } from "@/lib/prayers/learning";
 import { PRAYER_ROPE_GUIDE, SHOP_KINDS, isPrayerRope } from "../kinds";
 
 // A prayer rope's page leads to the prayer it is for (2.1, suggestions round 1, item 4; his yes of 2026-12-18: "I like
@@ -14,13 +15,9 @@ describe("a prayer rope's page, to the Jesus Prayer", () => {
     for (const other of ["beaded", "wooden", "jewelry", "textile", "cross"]) expect(isPrayerRope({ classification: other })).toBe(false);
   });
 
-  it("leads to the lesson Prayers' own Learn how to pray it opens", () => {
+  it("leads to the lesson on the Jesus Prayer, which Learn to pray holds", () => {
     expect(PRAYER_ROPE_GUIDE).toBe("/prayers/learning/jesus-prayer");
-    // Prayers on a computer says it beside the Jesus Prayer; on a phone, from 2.1 (round 12, 5), the lesson is in
-    // Learn to pray among the Ways to pray, and the Jesus Prayer's tile opens the rope.
-    const prayers = readFileSync(path.join(process.cwd(), "components/prayers/PrayersDesktop.tsx"), "utf8");
-    expect(prayers).toContain(`href="${PRAYER_ROPE_GUIDE}"`);
-    expect(existsSync(path.join(process.cwd(), "app/(app)/prayers/learning"))).toBe(true);
+    expect(LESSONS.map((l) => `/prayers/learning/${l.id}`)).toContain(PRAYER_ROPE_GUIDE);
   });
 
   it("says it in one line on the product page, under the rope's own words", () => {

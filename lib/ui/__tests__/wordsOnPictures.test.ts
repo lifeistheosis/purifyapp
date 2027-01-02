@@ -85,7 +85,6 @@ describe("the house's halo for words on a picture", () => {
 describe("the words that wear it, at the ink they were measured at", () => {
   // In the order each file writes them; a share of 100 is the ink itself.
   const WORN = [
-    { file: "components/mobile/PrayersHero.tsx", what: ["the verse", "its citation"], at: [100, 85] },
     // The line under the name went from 90 to the ink itself on 2026-11-11: "Optional", the word it holds
     // signed out since the sign-in lines were rewritten, measured 4.40:1 on Candlelight at 90 and 4.99:1 at 100.
     // Round 12 item 18 (2026-12-20): the line on where things are kept is gone; the line under the name says it.

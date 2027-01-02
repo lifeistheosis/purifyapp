@@ -1,0 +1,388 @@
+/*
+ * Prayers (2.1, N25): components/prayers/home/PrayersHome.tsx, one page for every width. It measures its own width (.ph) and
+ * not the screen's: the apps' tablet and the website's computer give it different room. An iPhone on iOS 15 cannot, and has
+ * the phone's one column, measured by the screen (--u).
+ */
+/* The apps' bar says the page's name, and on the website the page does, under the website's own bar. */
+html:not(.is-native) .ph-page > [data-tab-topbar],
+html.is-native .ph-title {
+ display: none;
+}
+.ph {
+ container: ph / inline-size;
+ width: 100%;
+ margin-inline: auto;
+ padding: 1.5rem 1.25rem 2.5rem;
+}
+/* On a tablet, the column the apps' bar stands in (components/mobile/MobileHeader.tsx). */
+@media (min-width: 768px) {
+ .ph {
+  max-width: 760px;
+ }
+ html:not(.is-native) .ph {
+  max-width: 1240px;
+  padding: 2.5rem 2rem 4rem;
+ }
+}
+@media (min-width: 1024px) {
+ .ph {
+  max-width: 880px;
+ }
+}
+.ph-in {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr);
+ row-gap: calc(var(--spacing) * 9);
+ color: var(--ink);
+ font-family: var(--font-sans);
+}
+.ph .ui-heading {
+ margin-bottom: calc(var(--spacing) * 3);
+}
+
+/* The day's three. */
+.ph-open {
+ /* One step of the stage: what an icon is drawn by (lib/prayers/trip.ts). As wide as the page lets it be, and no taller
+    than leaves the name and Begin on the first screen. */
+ --u: max(0.56px, min((100vw - 42.5px) / 391, (100vh - 420px) / 336, 1.15px));
+ --ahead: 1;
+ display: grid;
+ grid-template-columns: minmax(0, 1fr);
+ text-align: center;
+}
+@supports (width: 1cqi) {
+ .ph-open {
+  --u: max(0.56px, min(100cqi / 391, (100svh - 420px) / 336, 1.15px));
+ }
+}
+[dir="rtl"] .ph-open {
+ --ahead: -1;
+}
+.ph .ph-title {
+ margin-bottom: calc(var(--spacing) * 2);
+ font-size: 28px;
+ line-height: 1.15;
+ letter-spacing: -0.02em;
+}
+.ph-verse blockquote {
+ font-family: var(--font-serif);
+ font-size: 22px;
+ line-height: 1.3;
+ text-wrap: balance;
+}
+.ph-verse figcaption {
+ margin-top: 2px;
+ color: var(--quiet);
+ font-size: 13px;
+ line-height: 1.35;
+}
+.ph-stage {
+ position: relative;
+ height: calc(336 * var(--u));
+ margin-top: calc(var(--spacing) * 5);
+ touch-action: pan-y;
+ -webkit-user-select: none;
+ user-select: none;
+}
+.ph-panel {
+ --at: 0;
+ --size: 1;
+ position: absolute;
+ top: 50%;
+ left: 50%;
+ z-index: 2;
+ width: calc(var(--w) * var(--u));
+ height: calc(var(--h) * var(--u));
+ margin: calc(var(--h) * var(--u) / -2) 0 0 calc(var(--w) * var(--u) / -2);
+ border-radius: 14px;
+ transform: translate3d(calc(var(--at) * var(--ahead) * 153 * var(--u)), 0, 0) scale(var(--size));
+ -webkit-touch-callout: none;
+ -webkit-tap-highlight-color: transparent;
+}
+.ph-panel img {
+ display: block;
+ width: 100%;
+ height: 100%;
+ border-radius: inherit;
+ object-fit: cover;
+}
+.ph-panel[data-behind] {
+ z-index: 1;
+}
+[data-lit="morning"] .ph-panel[data-panel="evening"],
+[data-lit="midday"] .ph-panel[data-panel="morning"],
+[data-lit="evening"] .ph-panel[data-panel="midday"] {
+ --at: -1;
+ --size: 0.4;
+}
+[data-lit="morning"] .ph-panel[data-panel="midday"],
+[data-lit="midday"] .ph-panel[data-panel="evening"],
+[data-lit="evening"] .ph-panel[data-panel="morning"] {
+ --at: 1;
+ --size: 0.4;
+}
+[data-lit="morning"] .ph-panel[data-panel="morning"],
+[data-lit="midday"] .ph-panel[data-panel="midday"],
+[data-lit="evening"] .ph-panel[data-panel="evening"] {
+ z-index: 3;
+}
+:where([data-motion="full"]) .ph-panel {
+ transition: transform 360ms var(--ease-house);
+}
+/* While a finger draws them, they follow it. */
+.ph-trip[data-drawn] .ph-panel {
+ transition: none;
+}
+
+/* The name of a wing stands under it, and is said by the wing itself to a screen reader. All three names stand in each
+   place, so nothing is measured anew when they turn. */
+.ph-side {
+ position: absolute;
+ top: calc(50% + 67 * var(--u) + 7px);
+ left: calc(50% + (var(--at) * var(--ahead) * 153 - 43) * var(--u));
+ display: grid;
+ width: calc(86 * var(--u));
+ color: var(--quiet);
+ font-size: 13px;
+ line-height: 1.25;
+ pointer-events: none;
+}
+.ph-side[data-side="before"] {
+ --at: -1;
+}
+.ph-side[data-side="after"] {
+ --at: 1;
+}
+.ph-side > span {
+ display: inline-flex;
+ grid-area: 1 / 1;
+ flex-wrap: wrap;
+ align-items: center;
+ align-self: start;
+ justify-content: center;
+ gap: 0 3px;
+}
+.ph-says {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr);
+ margin-top: calc(var(--spacing) * 4);
+}
+/* Begin stands at one height under all three, however long a name is. */
+.ph-says > div {
+ display: grid;
+ grid-area: 1 / 1;
+ grid-template-rows: auto 1fr auto;
+ grid-template-columns: minmax(0, 1fr);
+}
+.ph-side > span,
+.ph-says > div {
+ opacity: 0;
+ visibility: hidden;
+}
+[data-lit="morning"] :is(.ph-says > [data-of="morning"], .ph-side[data-side="before"] > [data-of="evening"], .ph-side[data-side="after"] > [data-of="midday"]),
+[data-lit="midday"] :is(.ph-says > [data-of="midday"], .ph-side[data-side="before"] > [data-of="morning"], .ph-side[data-side="after"] > [data-of="evening"]),
+[data-lit="evening"] :is(.ph-says > [data-of="evening"], .ph-side[data-side="before"] > [data-of="midday"], .ph-side[data-side="after"] > [data-of="morning"]) {
+ opacity: 1;
+ visibility: inherit;
+}
+:where([data-motion="full"]) :is(.ph-side > span, .ph-says > div) {
+ transition: opacity 200ms var(--ease-house), visibility 200ms;
+}
+.ph .ph-name {
+ font-size: 28px;
+ line-height: 1.15;
+ letter-spacing: -0.02em;
+ text-wrap: balance;
+}
+.ph .ph-name:is(:lang(ar), :lang(ur)) {
+ line-height: 1.4;
+ letter-spacing: normal;
+}
+.ph-line {
+ margin-top: 4px;
+ color: var(--quiet);
+ font-size: 15px;
+ line-height: 1.4;
+}
+.ph-now {
+ display: none;
+}
+[data-now="morning"] [data-of="morning"] .ph-now,
+[data-now="midday"] [data-of="midday"] .ph-now,
+[data-now="evening"] [data-of="evening"] .ph-now {
+ display: inline;
+}
+.ph-kept {
+ color: var(--ink);
+ white-space: nowrap;
+}
+.ph-kept svg {
+ display: inline-block;
+ margin-inline-end: 4px;
+ vertical-align: -2px;
+}
+.ph-begin {
+ width: 100%;
+ margin-top: calc(var(--spacing) * 4);
+}
+/* Prayed today: it can be prayed again, and nothing asks for it. */
+.ph-begin[data-kept] {
+ background: var(--fill);
+ color: var(--ink);
+}
+.ph-rule {
+ margin-top: calc(var(--spacing) * 3);
+}
+
+/* The four ways to pray: one picture each, printed in the look's own colors, its name and a line under it on the card. Two
+   across; with a phone's letters at 130 percent and more one under the other (the width asked of a card steps up there). */
+.ph-ways {
+ --least: 34%;
+ --alone: 51%;
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(max(var(--least), min(var(--alone), (var(--letters, 1) - 1.28) * 100000px)), 1fr));
+ gap: calc(var(--spacing) * 3);
+}
+.ph-way.ph-way {
+ container: way / inline-size;
+ position: relative;
+ display: block;
+ overflow: hidden;
+ padding: 0;
+}
+.ph-way-pic {
+ --shade: var(--page);
+ --lit: var(--ink);
+ position: relative;
+ display: block;
+ aspect-ratio: 5 / 4;
+ overflow: hidden;
+}
+html[data-reading-mode="parchment"] .ph-way-pic {
+ --shade: var(--ink);
+ --lit: var(--card);
+}
+.ph-way-pic img {
+ position: absolute;
+ inset: 0;
+ width: 100%;
+ height: 100%;
+ object-fit: cover;
+}
+@container way (min-width: 300px) {
+ .ph-way-pic {
+  aspect-ratio: 16 / 9;
+ }
+}
+.ph-way-words {
+ display: grid;
+ gap: 2px;
+ padding: calc(var(--spacing) * 3) calc(var(--spacing) * 3.5) calc(var(--spacing) * 3.5);
+}
+.ph-way-words h3 {
+ font-size: 17px;
+ line-height: 1.25;
+}
+.ph-way-words small {
+ color: var(--quiet);
+ font-size: 15px;
+ line-height: 1.35;
+}
+
+/* The prayer book: every group open, in as many columns as have room. */
+.ph-book-head > .ph-search {
+ display: none;
+}
+.ph-book {
+ columns: 3 calc(18.4rem * var(--letters, 1));
+ column-gap: calc(var(--spacing) * 5);
+ margin-bottom: calc(var(--spacing) * -6);
+}
+.ph-group {
+ padding-bottom: calc(var(--spacing) * 6);
+ break-inside: avoid;
+}
+.ph-group > h3 {
+ padding-inline: calc(var(--spacing) * 4);
+ padding-bottom: calc(var(--spacing) * 2);
+ color: var(--quiet);
+ font-size: 15px;
+ line-height: 1.35;
+ letter-spacing: normal;
+}
+.ph-english {
+ margin-top: calc(var(--spacing) * 6);
+}
+.ph-english > p {
+ padding-inline-start: calc(var(--spacing) * 4);
+ padding-bottom: calc(var(--spacing) * 2);
+ font-size: 15px;
+}
+
+/* Wide: the icons at one side, the words at the other. */
+@container ph (min-width: 560px) {
+ .ph-open {
+  --u: max(0.5px, min(50cqi / 391, (100svh - 200px) / 336, 1.34px));
+  grid-template: "stage head" 1fr "stage says" auto "stage rule" 1fr / calc(391 * var(--u)) minmax(0, 25rem);
+  justify-content: space-between;
+  column-gap: calc(var(--spacing) * 8);
+  text-align: start;
+ }
+ .ph-trip {
+  display: contents;
+ }
+ .ph-stage {
+  grid-area: stage;
+  align-self: center;
+  margin-top: 0;
+ }
+ .ph-head {
+  grid-area: head;
+  align-self: end;
+ }
+ .ph-says {
+  grid-area: says;
+  margin-top: calc(var(--spacing) * 6);
+ }
+ .ph-rule {
+  grid-area: rule;
+ }
+ .ph-side {
+  text-align: center;
+ }
+ .ph-book-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 5);
+  margin-bottom: calc(var(--spacing) * 4);
+ }
+ .ph-book-head > .ui-heading {
+  margin-bottom: 0;
+ }
+ html:not(.is-native) .ph-book-head > .ph-search {
+  display: flex;
+  max-width: 22rem;
+ }
+ .ph-english {
+  max-width: 22rem;
+ }
+}
+@container ph (min-width: 660px) {
+ .ph-ways {
+  --least: 20%;
+  --alone: 34%;
+ }
+}
+@container ph (min-width: 960px) {
+ .ph-in {
+  row-gap: calc(var(--spacing) * 14);
+ }
+ .ph-open {
+  --u: max(0.5px, min(50cqi / 391, (100svh - 260px) / 336, 1.5px));
+  justify-content: space-evenly;
+ }
+ .ph .ph-title {
+  font-size: 34px;
+ }
+}

@@ -318,7 +318,7 @@ describe("a line the interface gave to the Fathers", () => {
       }
       for (const key of h.where) expect(/the Fathers/i.test(EN[key]), key).toBe(false);
     }
-    for (const file of ["components/mobile/PrayersMobile.tsx", "app/(app)/prayers/page.tsx", "components/prayers/PrayersTodayClient.tsx"]) {
+    for (const file of ["components/prayers/home/PrayersHome.tsx", "app/(app)/prayers/page.tsx", "components/prayers/PrayersTodayClient.tsx"]) {
       expect(fs.readFileSync(path.join(ROOT, file), "utf8"), file).not.toContain('cite={{ kind: "untraced" }}');
     }
   });

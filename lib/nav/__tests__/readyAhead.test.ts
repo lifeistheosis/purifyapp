@@ -9,6 +9,8 @@ import { describe, expect, it } from "vitest";
 
 import { ART, DOOR_ART } from "@/lib/art/art";
 import { sectionMedia } from "@/lib/media/sections";
+import { TRIP } from "@/lib/prayers/trip";
+import { WAYS } from "@/lib/prayers/ways";
 
 import { READY_AHEAD_PAGES, READY_PICTURES, RESUME_MS, namedInPayload, readyPages, readyPictures, type ReadyAheadEnv } from "../readyAhead";
 
@@ -162,7 +164,7 @@ describe("the pages and the places that start it", () => {
   });
 
   it("the pictures are ready before any page's code, each once, and one that fails is left to the page", async () => {
-    const all = Object.values(READY_PICTURES).flat();
+    const all = [...new Set(Object.values(READY_PICTURES).flat())];
     const { env, log } = fakeEnv({});
     const done = new Set<string>();
     expect(await readyPictures(done, { ...env, picture: async (a) => { await env.picture(a === all[0] ? `${a}?gone` : a!); } })).toBe(true);
@@ -175,16 +177,14 @@ describe("the pages and the places that start it", () => {
   });
 
   it("the pictures are the ones the pages draw: the registries' own addresses, and files the app carries", () => {
-    expect(READY_PICTURES["/prayers/"]?.[0]).toBe(sectionMedia("prayers")?.src);
+    // Prayers' three icons, and the two of the four ways that a phone's first screen reaches.
+    expect(READY_PICTURES["/prayers/"]).toEqual([...TRIP.map((p) => p.src), ...WAYS.slice(0, 2).map((w) => w.picture)]);
     expect(READY_PICTURES["/account/"]).toEqual([sectionMedia("you")?.src]);
     // Discover's, the ten on a phone's first screen, in the order the doors stand in.
     const doors = [...read("components/mobile/DiscoverMobile.tsx").matchAll(/href: "(\/[a-z]+)"/g)].map((m) => m[1]);
     expect(READY_PICTURES["/discover/"]).toEqual(doors.slice(0, 10).map((href) => ART[DOOR_ART[href]].avif));
     expect(read("components/discover/DoorTiles.tsx")).toMatch(/loading=\{i < 10 \? "eager" : "lazy"\}\s*decoding=\{i < 10 \? "sync" : "async"\}/);
-    expect(read("components/mobile/PrayersMobile.tsx")).toContain(`const ROPE_ART = "${READY_PICTURES["/prayers/"]?.[1]}";`);
     for (const address of Object.values(READY_PICTURES).flat()) expect(fs.existsSync(path.join(process.cwd(), "public", address!)), address).toBe(true);
-    // The rope's tile is drawn 167px wide: its own small picture, not the 1539px one of the rope's screen.
-    expect(fs.statSync(path.join(process.cwd(), "public/art/rope/black-wool/arc/lit-tile.webp")).size).toBeLessThan(60_000);
   });
 
   it("goes on by itself once a reader who tapped has been still: until 2.1 the first tap ended it for the visit", () => {
