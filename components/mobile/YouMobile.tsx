@@ -28,14 +28,17 @@
 //      under its knots one quiet line of what this week held
 //      (../you/LifeKept); with no day kept yet, nothing (2.1, his yes of
 //      2026-12-14: no "Start your streak").
-//   3. Where you left off: one card, the newest place large with its
+//   3. Your Vault, one card: the arch of their days with the newest thing
+//      they have in it, and everything else behind it (N86,
+//      ../usersVault/VaultDoor).
+//   4. Where you left off: one card, the newest place large with its
 //      cover and how far in, the two after it small (../you/PickUpCard).
-//   4. A verse you kept, on one flat ground, with Learn by heart
+//   5. A verse you kept, on one flat ground, with Learn by heart
 //      and Share as one bar at its foot (../you/KeptVerse).
-//   5. What you have kept, as a shelf of covers with their counts, See all
+//   6. What you have kept, as a shelf of covers with their counts, See all
 //      with the total (../you/KeptShelf).
-//   6. The catechisms seen through, in one quiet line.
-//   7. The reader's own rows, the lightest thing on the page: the journal,
+//   7. The catechisms seen through, in one quiet line.
+//   8. The reader's own rows, the lightest thing on the page: the journal,
 //      the Florilegium, and ONE door to Settings, which holds the account and
 //      everything else once. See the note at the list below.
 //
@@ -44,7 +47,7 @@
 // that "after a strong picture, a new reader meets three empty things in a
 // row: '0 days' again, the same card as on Today, then 'What will you learn?'
 // and 'Bookmark a verse to keep it here'". So a new reader meets the picture
-// with Sign in, ONE invitation in words, and the rows; the verse to learn and
+// with Sign in, the door to their Vault, and the rows; the verse to learn and
 // the shelf come once there is somewhere left off or something kept.
 //
 // The subscription is named once on this screen, by the pill in the bar,
@@ -69,7 +72,6 @@ import { useCompletionCount } from "@/lib/catechism/useCompletionCount";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { usePlusFeatures } from "@/lib/entitlements/usePlusFeatures";
 import { usePremiumTier } from "@/lib/entitlements/usePremiumTier";
-import { TEST_BUILD } from "@/lib/build/testBuild";
 import { eikonBoxEnabled } from "@/lib/eikonBox/flags";
 import { localBookNames } from "@/lib/bible/books";
 import { useJournal } from "@/lib/bible/journal";
@@ -85,7 +87,7 @@ import { useSavedHighlights } from "@/lib/saved/highlights";
 import { useSavedPassages, useSavedWords } from "@/lib/saved/passages";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { resolveUser } from "@/lib/supabase/resolveUser";
-import { WrappedDoor } from "@/components/wrapped/WrappedDoor";
+import { VaultDoor } from "@/components/usersVault/VaultDoor";
 import { verseOf } from "@/components/saved/SavedRow";
 import { verseForDay } from "@/lib/you/you";
 
@@ -302,8 +304,9 @@ export function YouMobile() {
   if (reader.state === "unknown") {
     return (
       <MobileShell header={<MobileHeader titleKey="nav.you" streak={false} />} hero={hero}>
-        {/* The card, the verse, the shelf, and the rows. */}
-        <Skeleton weight="mid" rounded="rounded-[22px]" className="h-[178px] w-full" />
+        {/* The Vault, the card, the verse, the shelf, and the rows. */}
+        <Skeleton weight="mid" rounded="rounded-[22px]" className="h-[150px] w-full" />
+        <Skeleton weight="mid" rounded="rounded-[22px]" className="mt-6 h-[178px] w-full" />
         <Skeleton weight="mid" rounded="rounded-[24px]" className="mt-6 h-[230px] w-full" />
         <div className="mt-6">
           <Skeleton weight="faint" className="h-3 w-28" />
@@ -316,8 +319,8 @@ export function YouMobile() {
 
   return (
     <MobileShell header={<MobileHeader titleKey="nav.you" streak={false} />} hero={hero}>
-      {/* In a build for Ven's own phone alone: a reader's own way back to it is in Settings and in their Vault (N85). */}
-      {TEST_BUILD ? <WrappedDoor className="mb-6" /> : null}
+      {/* Everything they have earned, read and kept, behind one door (N86). It stands for a new reader too: it is a place. */}
+      <VaultDoor className="mb-6" />
       <PickUpCard rows={pickUp} />
 
       {/* What the reader is learning by heart: the one they chose, else the day's kept verse, else the way in

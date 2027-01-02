@@ -15,12 +15,12 @@ Day: June 8 (the Church of Greece, and both lists of the bishops of Spain and Po
 
 ## An old English text, free of rights
 
-**The one on her page** is W. K. Lowther Clarke’s, made from the Greek: The Lausiac History of Palladius, London, SPCK, and New York, Macmillan, 1918, chapters 46, 54 and 55, pages 147 to 149 and 158 to 161: https://archive.org/details/lausiachistoryof00palluoft/page/n150 . It was read word for word against the pages by two readers. Budge’s, below, is typed and read too, and is kept beside it. It is not used, because it runs two groups of monks together.
-
-**Also good: Palladius in the English of E. A. Wallis Budge.** The Paradise or Garden of the Holy Fathers, volume I, London, Chatto and Windus, 1907, chapter 40, “Of the holy woman Melania the Great”, pages 156 to 160. Made from the Syriac. Budge died on November 23, 1934. The pages were looked at.
+**The one on her page** is E. A. Wallis Budge’s: The Paradise or Garden of the Holy Fathers, volume I, London, Chatto and Windus, 1907, chapter 40, “Of the holy woman Melania the Great”, pages 156 to 160. Made from the Syriac. Budge died on November 23, 1934. It was typed from the page pictures and read against a second scan. Where the Syriac runs two groups of monks together, its source line says so.
 
 - It begins here: https://archive.org/details/paradiseorgarden01anan/page/n237 . It ends here: https://archive.org/details/paradiseorgarden01anan/page/n241 . The title page: https://archive.org/details/paradiseorgarden01anan/page/n8 .
-- It is whole, clear and lively. A few names are bent by the Syriac, and “Publicola, her grandson” should be looked at beside the Greek.
+- It is whole, clear and lively. A few names are bent by the Syriac, and “Publicola, her grandson” is a younger son of Publicola in the Greek. The source line says so.
+
+**Kept beside it:** W. K. Lowther Clarke’s, made from the Greek: The Lausiac History of Palladius, London, SPCK, and New York, Macmillan, 1918, chapters 46, 54 and 55, pages 147 to 149 and 158 to 161: https://archive.org/details/lausiachistoryof00palluoft/page/n150 .
 
 One more:
 

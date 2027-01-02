@@ -275,7 +275,7 @@ export const COVER_ART: Readonly<Record<string, CoverArt>> = {
   "euthymius-the-great": waits(bundled("euthymius-the-great.v2.jpg", 8), bundled("euthymius-the-great.jpg", 18)),
   "anastasius-the-persian": bundled("anastasius-the-persian.jpg", 18),
   "clement-of-ancyra": waits(bundled("clement-of-ancyra.v2.jpg", 18), bundled("clement-of-ancyra.jpg", 18)),
-  "cyrus-and-john": bundled("cyrus-and-john.jpg", 20),
+  "cyrus-and-john": waits(bundled("cyrus-and-john.v2.jpg", 8), bundled("cyrus-and-john.jpg", 20)),
   "polyeuctus-of-melitene": waits(bundled("polyeuctus-of-melitene.v2.jpg", 18), bundled("polyeuctus-of-melitene.jpg", 18)),
   // The Prophet Micaiah (the arbiter's "Luyken", 2026-11-11): the scene of his
   // witness before the two kings, set on him and the kings.
