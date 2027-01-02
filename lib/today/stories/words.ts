@@ -28,6 +28,14 @@ export const quotesWaiting = (story: Pick<SaintStory, "cards" | "doors">): boole
       Object.values(story.doors).some(({ href }) => href.split("#")[0] === `/saints/${key}`),
   );
 
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+/** The day it tells of, as the calendar writes it ("01-17"): the one its first card names. Null where that card names none. */
+export const dayOf = (story: Pick<SaintStory, "cards">): string | null => {
+  const [, month = "", day = ""] = /^([A-Z][a-z]+) (\d{1,2})$/.exec(story.cards[0].day ?? "") ?? [];
+  const at = MONTHS.indexOf(month);
+  return at < 0 ? null : `${String(at + 1).padStart(2, "0")}-${day.padStart(2, "0")}`;
+};
+
 /** Two lines under his name on a phone. */
 const ONE_GLANCE = 90;
 

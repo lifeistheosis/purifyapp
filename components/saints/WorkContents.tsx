@@ -1,60 +1,45 @@
 "use client";
 
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { INDEX_LIST_LOOK } from "@/components/mobile/IndexRows";
+import { ChapterRow, widestLabel } from "@/components/reading/ChapterRows";
+import css from "@/components/reading/front.module.css";
 import { ShareWorkRow } from "@/components/reading/ShareWorkRow";
 import { Book } from "@/components/ui/icons/Book";
 import { ChevronDown } from "@/components/ui/icons/ChevronDown";
-import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Sheet } from "@/components/ui/Sheet";
 import { cn } from "@/lib/cn";
+import { numberSaid, type ChapterLine, type PartLine } from "@/lib/reading/chapterLines";
 import type { WorkShare } from "@/lib/reading/shareWork";
-import type { ContentsEntry, SectionHead } from "@/lib/saints/parts";
-import { scrollBehavior } from "@/lib/ui/motion";
-
-/** The sheet's own row: About this book, and Share under it. */
-const ROW =
-  "ui-row w-full text-start";
 
 import { usePartWords } from "./partWords";
 
+/** From this many chapters a book's contents can be searched. */
+const SEARCHED = 12;
+/** From this many rows only those near the screen are drawn. */
+const MANY = 60;
+
 /**
- * A work's contents (1.8, the owner's pick A of r3-29), drawn as the Bible's
- * books were until 2.1 (now components/bible/picker/), opened by the
- * chapter's title and the pill's name:
+ * A book's contents, over the chapter being read (1.8, his pick A of r3-29; anew with N24): every chapter by its name, with
+ * how long it takes, the one being read marked. Until now a numbered book was a grid of bare numbers, and The Abgar
+ * Documents twenty of them (his photo). They are the same rows its own page begins with (components/reading/ChapterRows.tsx).
  *
- *  - About this book at the top: the book's page, its cover, what it is and
- *    More like this (components/saints/AboutBook.tsx). Under it Share, the
- *    work itself to the phone's share sheet (1.9, build 95 note 15:
- *    components/reading/ShareWorkRow.tsx).
- *  - A work in two levels lists its larger parts as the Bible lists its
- *    books, "Conference 10 · 14 ch", the one being read opened at its
- *    chapters as a grid, the chapter being read filled with the
- *    page's ink, with its own title under the grid. A part the edition
- *    leaves out stands in its place, quiet: "Conference 12, Not in this
- *    edition". A tap on another part opens its grid in its place, and keeps
- *    the row where the finger is.
- *  - A work in one level is one grid, "Homily 15" lit.
- *  - A section known by its own title (a preface, a work whose parts are not
- *    numbered) is a row of its own.
- *  - A work of one section has nothing to choose, and no list: until build
- *    95 note 15 its empty list's border stood under About this book as a
- *    rule before nothing (The Paschal Homily, his first screenshot).
+ *  - A book in two levels lists its larger parts; a tap opens one at its chapters, in its place, and keeps the row where
+ *    the finger is. The one being read stands open. A part the edition leaves out says so. So do the long books whose
+ *    chapters stand inside their parts (the Confessions, On the Incarnation): a chapter there opens at its place.
+ *  - A long book is searched, by a chapter's name or its number.
+ *  - Over them, two small doors: About this book, and Share, the whole work to the phone's share sheet (1.9, build 95
+ *    note 15: components/reading/ShareWorkRow.tsx).
+ *  - A work of one part has nothing to choose, and no list.
  *
- * The names are the work's own (lib/saints/parts.ts), the same the head and
- * the pill say. Choosing closes the sheet and opens the chapter, in the same
- * page (its address, #sN): the works' parts as pages of their own would not
- * fit the apps' 240 MB. It rises as every sheet does; with motion off it is
- * simply there.
+ * Choosing closes the sheet and opens the chapter, in the same page (its address, #sN).
  */
 export function WorkContents({
   open,
   onClose,
   title,
-  entries,
-  heads,
+  lines,
   current,
   onGo,
   onAbout,
@@ -64,39 +49,45 @@ export function WorkContents({
   onClose: () => void;
   /** The work's title, the sheet's. */
   title: string;
-  entries: readonly ContentsEntry[];
-  heads: readonly SectionHead[];
-  /** The section being read. */
-  current: number;
-  onGo: (n: number) => void;
+  /** Its parts and chapters by name (lib/reading/chapterLines.ts). */
+  lines: readonly (ChapterLine | PartLine)[];
+  /** The part being read, and the paragraph of it; none while the book has not been begun. */
+  current: { n: number; paragraph: number } | null;
+  onGo: (n: number, i?: number) => void;
   /** About this book; none where the work has no book's page. */
   onAbout?: () => void;
   /** The work, as Share hands it on (lib/reading/shareWork.ts). */
   share?: WorkShare;
 }) {
-  const { t } = useTranslate();
+  const { t, tn } = useTranslate();
   const { say } = usePartWords();
-  const head = heads.find((h) => h.n === current) ?? null;
-  // The part whose chapters show. Each opening starts on the one being read.
-  const [openKey, setOpenKey] = useState<string | null>(head?.group ?? null);
+  const chapters = useMemo(() => lines.flatMap((l) => ("part" in l ? l.lines : [l])), [lines]);
+  const reading = useMemo(() => (current ? chapters.findLast((c) => c.n === current.n && (c.i ?? 0) <= current.paragraph) ?? null : null), [chapters, current]);
+  const group = lines.find((l): l is PartLine => "part" in l && reading !== null && l.lines.includes(reading))?.key ?? null;
+  // The part whose chapters show. Each opening starts on the one being read, with nothing searched.
+  const [openKey, setOpenKey] = useState<string | null>(group);
+  const [asked, setAsked] = useState("");
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
-    if (open) setOpenKey(head?.group ?? null);
+    if (open) {
+      setOpenKey(group);
+      setAsked("");
+    }
   }
 
   const list = useRef<HTMLDivElement | null>(null);
   const tapped = useRef<{ key: string; top: number } | null>(null);
 
-  // As the sheet opens: the part being read in the middle of what it shows.
+  // As the sheet opens: the chapter being read in the middle of what it shows.
   const placeList = useCallback((el: HTMLDivElement | null) => {
     list.current = el;
     const scroller = el?.parentElement;
-    const block = el?.querySelector<HTMLElement>("[data-open-part]")?.parentElement ?? el?.querySelector<HTMLElement>("[aria-current='page']");
-    if (!scroller || !block) return;
+    const row = el?.querySelector<HTMLElement>("[aria-current='page']");
+    if (!scroller || !row) return;
     const s = scroller.getBoundingClientRect();
-    const b = block.getBoundingClientRect();
-    scroller.scrollTop = Math.max(0, b.top - s.top + scroller.scrollTop - Math.max(0, (s.height - b.height) / 2));
+    const r = row.getBoundingClientRect();
+    scroller.scrollTop = Math.max(0, r.top - s.top + scroller.scrollTop - Math.max(0, (s.height - r.height) / 2));
   }, []);
 
   function toggle(key: string, row: HTMLElement) {
@@ -104,8 +95,8 @@ export function WorkContents({
     setOpenKey((now) => (now === key ? null : key));
   }
 
-  // A grid closing above the row would lift it from under the finger: put it
-  // back, then bring the opened grid into view if it runs past the foot.
+  // Chapters closing above the row would lift it from under the finger: put it back. The app brings what opened into view
+  // itself, in this sheet's own scroll (lib/ui/showOpened.ts).
   useLayoutEffect(() => {
     const was = tapped.current;
     tapped.current = null;
@@ -113,167 +104,121 @@ export function WorkContents({
     const row = was ? list.current?.querySelector<HTMLElement>(`[data-part="${was.key}"]`) : null;
     if (!was || !scroller || !row) return;
     scroller.scrollBy({ top: row.getBoundingClientRect().top - was.top, behavior: "instant" });
-    const grid = openKey === was.key ? row.nextElementSibling : null;
-    if (!grid) return;
-    const s = scroller.getBoundingClientRect();
-    const over = grid.getBoundingClientRect().bottom + 12 - s.bottom;
-    const room = row.getBoundingClientRect().top - s.top;
-    if (over > 0 && room > 0) scroller.scrollBy({ top: Math.min(over, room), behavior: scrollBehavior() });
   }, [openKey]);
 
-  function go(n: number) {
+  function go(n: number, i?: number) {
     onClose();
-    if (n !== current) onGo(n);
+    if (reading?.n !== n || reading.i !== i) onGo(n, i);
   }
 
-  const caption = head?.caption ?? null;
+  const digits = useMemo(() => widestLabel(chapters), [chapters]);
+  const words = asked.trim().toLowerCase();
+  const found = useMemo(() => {
+    if (!words) return null;
+    const number = /^\d+$/.test(words) ? Number(words) : null;
+    return chapters.filter((c) => c.label?.toLowerCase() === words || (number !== null && numberSaid(c.label ?? c.name) === number) || `${c.name} ${c.opens ?? ""}`.toLowerCase().includes(words));
+  }, [chapters, words]);
+  const far = chapters.length >= MANY ? css.far : undefined;
+
   const lead =
-    onAbout || share ? (
-      <div className="ui-group mb-2">
-        {onAbout ? (
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            data-about-book=""
-            onClick={() => {
-              onClose();
-              onAbout();
-            }}
-            className={ROW}
-          >
-            <Book size={22} />
-            <span className="ui-words">{t("bible.aboutThisBook")}</span>
-            <ChevronRight size={16} className="shrink-0 text-quiet rtl:-scale-x-100" />
-          </button>
+    onAbout || share || chapters.length >= SEARCHED ? (
+      <div className="grid gap-3 pb-3">
+        <div className={css.doors}>
+          {onAbout ? (
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              data-about-book=""
+              onClick={() => {
+                onClose();
+                onAbout();
+              }}
+              className="ui-quiet"
+            >
+              <Book size={20} className="shrink-0" />
+              <span>{t("bible.aboutThisBook")}</span>
+            </button>
+          ) : null}
+          {share ? <ShareWorkRow share={share} className="ui-quiet" onShared={onClose} /> : null}
+        </div>
+        {chapters.length >= SEARCHED ? (
+          <input
+            type="search"
+            dir="auto"
+            value={asked}
+            onChange={(e) => setAsked(e.target.value)}
+            placeholder={t("common.search")}
+            aria-label={t("common.search")}
+            enterKeyHint="search"
+            autoComplete="off"
+            className="ui-field"
+          />
         ) : null}
-        {share ? <ShareWorkRow share={share} className={ROW} onShared={onClose} /> : null}
       </div>
     ) : undefined;
-
-  /**
-   * A grid of chapters or parts, the one being read lit, its title under it.
-   * As many columns as fit at 44px or more each, never a fixed seven: seven
-   * were 41.5px wide on a 390px phone, under the 44px a finger needs (the
-   * walk of note 15, 2026-11-13; lib/reading/__tests__/shareWork.test.ts).
-   */
-  const grid = (id: string, cells: { n: number; label: number }[], name: (label: number) => string) => {
-    const lit = cells.find((c) => c.n === current);
-    return (
-      <div id={id} className="bg-fill px-3 pb-3.5 pt-1">
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(44px,1fr))] gap-1.5">
-          {cells.map((c) => {
-            const reading = c.n === current;
-            return (
-              <li key={`${c.n}`}>
-                <button
-                  type="button"
-                  aria-label={name(c.label)}
-                  aria-current={reading ? "page" : undefined}
-                  onClick={() => go(c.n)}
-                  className={cn(
-                    "h-11 w-full rounded-xl font-sans text-ui font-semibold tabular-nums motion-safe:transition-colors",
-                    reading
-                      ? "bg-accent text-on"
-                      : "bg-fill text-ink ring-1 ring-inset ring-line active:bg-line active:text-ink",
-                  )}
-                >
-                  {c.label}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-        {lit && caption ? (
-          <p lang="en" dir="ltr" data-contents-caption="" className="px-1 pt-3 font-serif text-ui italic leading-[1.4] text-quiet">
-            <span className="me-1.5 font-sans text-caption font-semibold not-italic text-quiet">{lit.label}</span>
-            {caption}
-          </p>
-        ) : null}
-      </div>
-    );
-  };
 
   return (
     <Sheet open={open} onClose={onClose} title={title} openFull desktop lead={lead}>
       <div ref={placeList} data-work-contents="">
-        {/* A work of one section lists nothing: no box, not even its border. */}
-        {entries.length ? (
-          <ul className={INDEX_LIST_LOOK}>
-            {entries.map((e, i) => {
-              const first = i === 0;
-              const line = first ? undefined : "border-t border-line";
-              if (e.kind === "row") {
-                const reading = e.n === current;
-                return (
-                  <li key={`row-${e.n}`} className={line}>
-                    <button
-                      type="button"
-                      aria-current={reading ? "page" : undefined}
-                      onClick={() => go(e.n)}
-                      className={cn(
-                        "flex min-h-[46px] w-full items-center gap-3 px-4 py-2.5 text-start motion-safe:transition-colors active:bg-fill",
-                        reading && "bg-fill",
-                      )}
-                    >
-                      <span lang="en" dir="ltr" className={cn("min-w-0 font-heading text-body leading-tight", reading ? "font-semibold text-ink" : "text-ink")}>
-                        {e.title}
-                      </span>
-                    </button>
-                  </li>
-                );
-              }
-              if (e.kind === "grid") {
-                return (
-                  <li key={`grid-${i}`} className={line}>
-                    {grid(`work-grid-${i}`, e.sections, (label) => {
-                      const h = heads.find((x) => x.n === e.sections.find((c) => c.label === label)?.n);
-                      return h ? say(h.pill.name) : String(label);
-                    })}
-                  </li>
-                );
-              }
-              if (e.omitted) {
-                return (
-                  <li key={e.key} className={line} data-omitted="">
-                    <div className="flex min-h-[46px] w-full items-center justify-between gap-3 px-4 py-2.5">
-                      <span className="min-w-0 font-heading text-body font-semibold leading-tight text-quiet">{say(e.name)}</span>
-                      <span className="shrink-0 font-sans text-caption text-quiet">{t("reading.part.notInEdition")}</span>
-                    </div>
-                  </li>
-                );
-              }
-              const isOpen = openKey === e.key;
-              const gridId = `work-part-${e.key.replace(/[^a-z0-9]/gi, "-")}`;
-              return (
-                <li key={e.key} className={line}>
-                  <button
-                    type="button"
-                    data-part={e.key}
-                    data-open-part={isOpen ? "" : undefined}
-                    aria-expanded={isOpen}
-                    aria-controls={isOpen ? gridId : undefined}
-                    onClick={(ev) => toggle(e.key, ev.currentTarget)}
-                    className={cn(
-                      "flex min-h-[46px] w-full items-center justify-between gap-3 px-4 py-2.5 text-start motion-safe:transition-colors active:bg-fill",
-                      isOpen && "bg-fill",
-                    )}
-                  >
-                    <span className="min-w-0 font-heading text-body font-semibold leading-tight text-ink">{say(e.name)}</span>
-                    <span className="inline-flex shrink-0 items-center gap-1.5 font-sans text-detail tabular-nums text-quiet">
-                      {e.sections.length} {t("bible.chAbbrev")}
-                      {isOpen ? <ChevronDown size={15} className="rotate-180" /> : null}
-                    </span>
-                  </button>
-                  {isOpen
-                    ? grid(gridId, e.sections, (label) => {
-                        const h = heads.find((x) => x.n === e.sections.find((c) => c.label === label)?.n);
-                        return h?.sub ? `${say(e.name)}, ${say(h.sub)}` : `${say(e.name)} ${label}`;
-                      })
-                    : null}
-                </li>
-              );
-            })}
-          </ul>
+        {/* A work of one part lists nothing: no group, not even its edge. */}
+        {chapters.length ? (
+          <div className="ui-group">
+            <ol className={far}>
+              {found
+                ? found.map((c) => <ChapterRow key={`${c.n}-${c.i}`} line={c} digits={digits} reading={c === reading} onGo={go} />)
+                : lines.flatMap((l) => {
+                    if (!("part" in l)) return [<ChapterRow key={`${l.n}-${l.i}`} line={l} digits={digits} reading={l === reading} onGo={go} />];
+                    if (l.omitted) {
+                      return [
+                        <li key={l.key} data-omitted="">
+                          <div className="ui-row">
+                            <span className="ui-words text-quiet">
+                              {say(l.part)}
+                              <small>{t("reading.part.notInEdition")}</small>
+                            </span>
+                          </div>
+                        </li>,
+                      ];
+                    }
+                    const shown = openKey === l.key;
+                    const inside = `part-${l.key}`;
+                    return [
+                      <li key={l.key}>
+                        <button
+                          type="button"
+                          data-part={l.key}
+                          aria-expanded={shown}
+                          aria-controls={inside}
+                          onClick={(e) => toggle(l.key, e.currentTarget)}
+                          className="ui-row w-full text-start"
+                        >
+                          <span className={cn("ui-words", shown && "font-semibold")}>
+                            {say(l.part)}
+                            <small className="font-normal">
+                              {l.title ? (
+                                <span lang="en" dir="ltr">
+                                  {l.title}
+                                </span>
+                              ) : null}
+                              {l.title ? " · " : null}
+                              {tn("libraryNew.chapters", l.lines.length)}
+                            </small>
+                          </span>
+                          <ChevronDown size={18} className={cn("motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-house", shown && "rotate-180")} />
+                        </button>
+                        {shown ? (
+                          <ol id={inside} className={css.within}>
+                            {l.lines.map((c) => (
+                              <ChapterRow key={`${c.n}-${c.i}`} line={c} digits={digits} reading={c === reading} onGo={go} />
+                            ))}
+                          </ol>
+                        ) : null}
+                      </li>,
+                    ];
+                  })}
+            </ol>
+            {found && !found.length ? <p className="ui-line px-5 py-4">{t("libraryNew.noChapter")}</p> : null}
+          </div>
         ) : null}
       </div>
     </Sheet>

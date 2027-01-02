@@ -73,6 +73,7 @@ export function ParagraphRow({
  cite,
  at,
  mark,
+ hush,
  workEnd,
  onQuickHighlight,
 }: {
@@ -95,6 +96,8 @@ export function ParagraphRow({
  at?: string;
  /** The number shown quietly before the words, where the text prints none of its own. */
  mark?: string;
+ /** How many letters at its start only say the chapter's number again, and are not drawn (lib/reading/incipit.ts, saidAgain). */
+ hush?: number;
  /** The work's last paragraph: read past its foot, and the reader's place is let go (lib/saints/paragraphInView.ts). */
  workEnd?: boolean;
  /** The section's Undo, offered when a double tap marks or unmarks the paragraph (build 90 note 10). */
@@ -401,7 +404,7 @@ onContextMenu={openContextMenu}
  "box-decoration-clone rounded-[4px] px-[3px] -mx-[3px] py-[0.1em] bg-[var(--hl-verse)] motion-safe:transition-[background-color] motion-safe:duration-200",
  )}
  >
- <MarkedText text={text} marks={ann.marks} skip={saintSlug} />
+ <MarkedText text={text} marks={ann.marks} skip={saintSlug} hush={hush} />
  </span>
  </p>
  {/* The paragraph's door for a keyboard and a screen reader (2.0): a mouse's click opens the menu

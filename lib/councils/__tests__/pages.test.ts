@@ -40,7 +40,6 @@ const FILES = [
   "components/councils/DocumentsDoor.tsx",
   "components/councils/CouncilShelf.tsx",
   "components/councils/CouncilShelves.tsx",
-  "components/councils/CouncilBookHeader.tsx",
   "components/councils/CouncilReader.tsx",
   "components/councils/CouncilWords.tsx",
   "components/councils/CouncilSections.tsx",
@@ -182,31 +181,30 @@ describe("a council's books in the reading room", () => {
     );
   });
 
-  it("opens each document in the room's reader, read as the Bible reads (r3-29 A): its own page behind About this book, the reader's own type, Start reading and Continue", () => {
+  it("opens each document in the room's reader, read as the Bible reads (r3-29 A): its own page first, then the reader's own type", () => {
     const page = code(DOCUMENT);
     expect(page).toContain("<ReaderPrefsProvider>");
     expect(page).toMatch(/<MobileTopBar plates back backFallback=\{`\/reading\/councils\/\$\{c\.slug\}`\} trailing=\{<MobileWorkActions \/>\} \/>/);
     expect(page).toContain("<MobileWorkProgressBar />");
     // The reader, in the reader's language (1.9): the page writes the English sections into it.
     // Its own page, for Share in its sheets (build 95 note 15, lib/reading/shareWork.ts).
-    expect(page).toContain("<CouncilReaderHere docKey={`${c.slug}/${docRef.slug}`} positionKey={positionKey} docSlug={docRef.slug} page={`/councils/${c.slug}/${docRef.slug}`} title={content.title} sections={sections} about={about}>");
+    const here = page.slice(page.indexOf("<CouncilReaderHere"), page.indexOf("</CouncilReaderHere>"));
+    for (const prop of ["docKey={`${c.slug}/${docRef.slug}`}", "positionKey={positionKey}", "docSlug={docRef.slug}", "page={`/councils/${c.slug}/${docRef.slug}`}", "title={content.title}", "sections={sections}", "lines={lines}", "book={book}"]) expect(here, prop).toContain(prop);
     expect(page).toContain("<CouncilSections content={content} council={{ slug: c.slug, name: c.byname }} />");
     expect(code("components/councils/CouncilTextHere.tsx")).toContain("<CouncilReader {...reader}>{children}</CouncilReader>");
     // Each section at its own address, which a quotation elsewhere opens, and its paragraphs places a return lands on.
     const sections = code("components/councils/CouncilSections.tsx");
     expect(sections).toContain("id={`s${s.n}`}");
     expect(sections).toContain("data-place={`${s.n}:${i}`}");
-    const header = code("components/councils/CouncilBookHeader.tsx");
-    expect(header).toContain('id={heading === "h1" ? "work-title" : undefined}');
-    expect(header).toContain("<StartReading saintSlug={positionKey} workSlug={docSlug} first={first} total={total} />");
+    // Since N24 it opens with the page of its own every book has, and ends as every book does.
+    expect(code("components/councils/CouncilTextHere.tsx")).toContain("<BookFront {...front} book={reader.book} lines={firstLines(reader.lines)} />");
     const reader = code("components/councils/CouncilReader.tsx");
-    expect(reader).toContain('<CouncilBookHeader {...about} heading="h2" />');
-    expect(reader).toContain("<WorkHead head={head} />");
-    expect(reader).toContain("<MobileWorkPill head={head} prev={prev} next={next} heads={heads} onGo={go} words={words} />");
+    expect(reader).toContain("<AboutBook ");
+    expect(reader).toContain("<WorkHead head={head} title={title} under={front} />");
+    expect(reader).toContain("<PartEnd ");
+    expect(reader).toContain("<MobileWorkPill head={head} prev={prev} next={next} heads={heads} onGo={go} words={words} waits={front} />");
     expect(reader).toContain("FONT_CLASSES[font]} ${SIZE_CLASSES[size]}");
     expect(reader).toContain("useKeepPlace(positionKey, docSlug, sections, null)");
-    // Start reading reads the place the reader keeps (components/reading/BookHeader.tsx).
-    expect(code("components/reading/BookHeader.tsx")).toContain("export function StartReading(");
   });
 
   it("ends on the way to the council's page, a whole button clear of the work's pill in the apps", () => {
@@ -216,8 +214,9 @@ describe("a council's books in the reading room", () => {
     // the page's last block keeps the reader's room (safe-pb-reader), as a Bible chapter's end does.
     const page = code(DOCUMENT);
     const foot = page.slice(page.indexOf('<footer id="source"'), page.indexOf("</footer>"));
-    expect(foot).toMatch(/<p className="mt-6 pb-12 md:pb-16 safe-pb-reader">\s*<Link\s+href=\{`\/councils\/\$\{c\.slug\}`\}/);
-    expect(foot).toMatch(/className="tap-press inline-flex min-h-11 items-center[^"]*rounded-pill[^"]*"/);
+    expect(foot).toMatch(/<footer id="source" data-council-foot="" className="[^"]*\bsafe-pb-reader\b[^"]*">/);
+    // The piece for every button that is not the page's one way on: 44 to the touch (app/pieces.css, .ui-quiet).
+    expect(foot).toMatch(/<Link href=\{`\/councils\/\$\{c\.slug\}`\} className="ui-quiet mt-6">/);
   });
 });
 

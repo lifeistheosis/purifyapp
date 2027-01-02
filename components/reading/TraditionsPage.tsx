@@ -10,9 +10,9 @@ import { CoverRow, CoverTile, cardMeta } from "./CoverRow";
 export function TraditionsPage({ shelves }: { shelves: { id: TraditionId; total: number; cards: TileCard[] }[] }) {
   const { t } = useTranslate();
   return (
-    <section className="bg-night px-5 pb-16 pt-4 md:px-8 md:pt-12">
+    <section className="bg-page px-5 pb-16 pt-4 md:px-8 md:pt-12">
       <div className="mx-auto w-full max-w-[1100px]">
-        <h1 className="hidden text-heading leading-tight text-paper md:block native-md-hidden">{t("libraryNew.traditions")}</h1>
+        <h1 className="hidden text-heading leading-tight text-ink md:block native-md-hidden">{t("libraryNew.traditions")}</h1>
         {shelves.map((row, i) => (
           <CoverRow
             key={row.id}

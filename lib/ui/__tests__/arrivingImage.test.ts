@@ -72,8 +72,6 @@ const HOOKED = [
   "components/prayers/PrayerIcon.tsx",
   "components/calendar/PhoneCalendar.tsx",
   "components/player/CoverArt.tsx",
-  "components/reading/FeaturedWork.tsx",
-  "components/councils/CouncilBookHeader.tsx",
   // CouncilFathers.tsx draws its faces through SaintFace, above (1.9, build 90 note 3).
   "components/councils/CouncilShelf.tsx",
   "components/settings/FirstFocus.tsx",
@@ -117,9 +115,6 @@ const OWN = [
   "components/saints/SaintHeroPicture.tsx",
   "components/covers/WorkCover.tsx",
   "components/walkthrough/NoteFigures.tsx",
-  "components/reading/FeaturedWork.tsx",
-  // 1.9, build 89 note 3: a feeling's door waits for its icon as a cover does.
-  "components/reading/FeelingsRow.tsx",
 ];
 
 describe("the rule, in one place", () => {
@@ -291,7 +286,7 @@ describe("an avatar as the server draws it", () => {
         picture: { kind: "cover", src: "/covers/authors/basil-the-great.v1.jpg", avif: "/covers/authors/basil-the-great.v1.avif", fallback: "/saints/icons/basil-the-great.jpg", focusY: 20 },
       }),
     );
-    expect(html).toMatch(/^<picture class="contents"><source type="image\/avif" srcSet="\/covers\/authors\/basil-the-great\.v1\.avif"\/><img src="\/covers\/authors\/basil-the-great\.v1\.jpg" alt="" aria-hidden="true" decoding="async" class="img-arrive h-full w-full object-cover"/);
+    expect(html).toMatch(/^<picture class="contents"><source type="image\/avif" srcSet="\/covers\/authors\/basil-the-great\.v1\.avif" class="hidden"\/><img src="\/covers\/authors\/basil-the-great\.v1\.jpg" alt="" aria-hidden="true" decoding="async" class="img-arrive h-full w-full object-cover"/);
     expect(html).not.toContain("data-arrived");
     expect(html).not.toMatch(/transition-opacity|duration-500/);
   });

@@ -22,6 +22,7 @@ import { useOwnPlayer } from "@/lib/player/pagePlayer";
 import { usePersistentAudio } from "@/lib/prayers/persistentAudioStore";
 
 import { usePartWords } from "./partWords";
+import { useBeforeTheWords } from "./useBeforeTheWords";
 import { WORK_HEAD_ID } from "./WorkHead";
 import { textDir } from "@/lib/i18n/textDir";
 
@@ -83,6 +84,7 @@ export function MobileWorkPill({
   heads,
   onGo,
   words,
+  waits = false,
 }: {
   head: SectionHead;
   prev: SectionHead | null;
@@ -92,10 +94,13 @@ export function MobileWorkPill({
   onGo: (n: number) => void;
   /** The chapter's words, paragraph by paragraph, for the minutes left. */
   words: readonly number[];
+  /** The book's own page stands over the chapter (components/reading/BookFront.tsx): it has its own way in and its own contents, and the pill waits for the words. */
+  waits?: boolean;
 }) {
   const { t } = useTranslate();
   const { pill, sayPill } = usePartWords();
-  const covered = useOverlayOpen();
+  const waiting = useBeforeTheWords(waits);
+  const covered = useOverlayOpen() || waiting;
   // Listen, as a chapter of the Bible listens (build 98 note 2): in the pill
   // beside the sound, reading the part shown (lib/listen/onPage.ts: a council
   // holds every section's), and no Listen in the page on a phone. While
