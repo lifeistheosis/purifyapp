@@ -15,7 +15,7 @@ import { useAmbienceLeaving, useAmbienceSheet } from "@/lib/ambience/sheet";
 import { usePlayerWords } from "@/lib/chants/play";
 import { useWordsPrefs } from "@/lib/chants/wordsPrefs";
 import { cn } from "@/lib/cn";
-import { WORDS_BUILT_CLOSED, WORDS_SPANNED_NEAR, buildsLongWords, captionWordCount, verseOf } from "@/lib/player/captions";
+import { WORDS_BUILT_CLOSED, buildsLongWords, captionWordCount, verseOf } from "@/lib/player/captions";
 import { useSungLines } from "@/lib/player/clock";
 import { closeNowPlaying, primeNowPlayingView, setPlayerView, useNowPlayingSheet } from "@/lib/player/sheet";
 import { useSleepTimer } from "@/lib/player/sleep";
@@ -116,8 +116,8 @@ export function NowPlayingSheet() {
   // tap and in each turn of its parts: 28,657 elements, a 454ms task (Updates
   // 98m, build 98 note 2). Built on Cover, the view most open on, they cost
   // the first open a 258ms task for words not shown, and every open, close and
-  // switch after it 120 to 230ms (CPU 1x, Updates 98n); now only the lines
-  // near the one being read are drawn a word a span (WORDS_SPANNED_NEAR).
+  // switch after it 120 to 230ms (CPU 1x, Updates 98n); only the lines near
+  // the one being read are drawn a word a span now (WORDS_SPANNED_NEAR).
   const longWords = useMemo(() => captionWordCount(audio.captions) > WORDS_BUILT_CLOSED, [audio.captions]);
   const [wordsFor, setWordsFor] = useState<typeof audio.captions>(null);
   useEffect(() => {
@@ -394,7 +394,6 @@ export function NowPlayingSheet() {
                   active={up && words && !covered && !ambienceLeaving}
                   look="player"
                   rtl={audio.rtl}
-                  spanNear={longWords ? WORDS_SPANNED_NEAR : undefined}
                   onSeek={seek}
                   className="np-lines"
                 />

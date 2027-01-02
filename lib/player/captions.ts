@@ -67,23 +67,25 @@ export function wordsOf(text: string): string[] {
 
 /**
  * The most words Now Playing builds while it stands closed (Updates 98m,
- * build 98 note 2). Its words view draws every word a span (LiveCaptions),
- * and built closed (note 8) it was made and styled in the tap that loaded the
- * text: the Four Discourses' first, 28,657 elements, a 454ms task in a work's
- * Listen tap. A chapter's words (Psalm 119, the longest, about 2,500) and a
+ * build 98 note 2). Built closed (note 8) they are made and styled in the tap
+ * that loaded the text: the Four Discourses' first, every word a span then,
+ * was 28,657 elements, a 454ms task in a work's Listen tap. A chapter's words
+ * (Psalm 119, the longest, about 2,500) and a
  * chant's stay built closed, so the player still opens on them at once; a
  * longer text's are built once the player is up and its slide has ended.
  */
 export const WORDS_BUILT_CLOSED = 3000;
 
 /**
- * A long text's words in Now Playing are a span each only near the line being
- * read: from the line before it to this many after (Updates 98n, build 98
- * note 2). Only that line lights word by word and has its sung word followed;
- * every other line is styled whole by its row, so a span there was never
- * touched. Drawn as one text, the Four Discourses' first part is about a
- * tenth of the 28,568 elements it was, and the clock's next line is already
- * spanned when it begins.
+ * Words lit as they are sung are a span each only near the line being sung:
+ * from the line before it to this many after (Updates 98n, build 98 note 2,
+ * for a long text; 2.2, N49, for a chapter and a chant too). Only that line
+ * lights word by word and has its sung word followed; every other line is
+ * styled whole by its row, so a span there was never touched. Drawn as one
+ * text, the Four Discourses' first part is about a tenth of the 28,568
+ * elements it was, and the first chapter of John a quarter of its 1,201, all
+ * of which were styled again as the player opened. The clock's next line has
+ * its spans when it begins.
  */
 export const WORDS_SPANNED_NEAR = 4;
 

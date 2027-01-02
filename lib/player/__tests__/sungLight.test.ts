@@ -23,6 +23,9 @@ const CSS = code("components/player/sung-words.css");
 const WORDS = code("components/player/LiveCaptions.tsx");
 const SHEET = code("components/player/NowPlayingSheet.tsx");
 
+/** A word that has been sung, held still or not. */
+const SUNG = '[data-sung-word]:is([data-sung-word="on"], [data-sung-word="now"])';
+
 /** Every rule of the words' own stylesheet: its selector and what it says. */
 const RULES = [...CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ on: m[1].trim().replace(/\s+/g, " "), says: m[2].trim() }));
 const says = (on: string) => RULES.filter((r) => r.on === on).map((r) => r.says).join("\n");
@@ -45,12 +48,24 @@ describe("a word lit as it is sung", () => {
 
   it("goes from quiet to ink, and the lines round it are quiet", () => {
     expect(says("[data-sung-main]")).toMatch(/(^|\s)color: var\(--ink\);/);
-    expect(says('[data-sung="off"] [data-sung-main]')).toBe("color: var(--quiet);");
-    expect(says('[data-sung="lit"] [data-sung-word]')).toBe("color: var(--quiet);");
-    expect(says('[data-sung="lit"] [data-sung-word]:is([data-sung-word="on"], [data-sung-word="now"])')).toBe("color: var(--ink);");
+    expect(says(':is([data-sung="lit"], [data-sung="off"]) [data-sung-main]')).toBe("color: var(--quiet);");
+    expect(says(SUNG)).toBe("color: var(--ink);");
+    expect(says(`[data-sung="off"] ${SUNG}`)).toBe("color: var(--quiet);");
     expect(says("[data-sung-under], [data-sung-gloss]")).toMatch(/(^|\s)color: var\(--quiet\);/);
     // A word's sound has no colour of its own: it stands at its word's strength.
     expect(says("[data-sung-sound]")).not.toMatch(/color/);
+  });
+
+  /*
+   * As the player opened on the first chapter of John, its lines turned from ink to quiet, and each of its 1,055 words
+   * had a turning of its own, which a browser begins again at every frame of the line's: 1,950 ms of styling on a phone
+   * six times slower than this machine, before the picture could rise. A word not sung yet takes its line's colour.
+   */
+  it("is the only word with a turning of its own", () => {
+    const turns = RULES.filter((r) => /transition/.test(r.says) && !/transition: none/.test(r.says));
+    expect(turns.map((r) => r.on)).toEqual(["[data-sung-main]", SUNG.replace(":is(", ":where(")]);
+    // Its mark is set in the tick its line is reached, and never taken away: a line that is over goes quiet with its words.
+    expect(WORDS).not.toMatch(/put\(el, ""\)/);
   });
 
   it("keeps a soft light while it is held, on that word alone, and none on a light page", () => {

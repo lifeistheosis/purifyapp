@@ -3,7 +3,7 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode, type RefObject } from "react";
 
 import { clockNow, subscribeClock } from "@/lib/player/clock";
-import { LONG_LINE, followWord, lineAt, lineParts, linesAreLong, wordAt, wordsOf, type CaptionLine } from "@/lib/player/captions";
+import { LONG_LINE, WORDS_SPANNED_NEAR, followWord, lineAt, lineParts, linesAreLong, wordAt, wordsOf, type CaptionLine } from "@/lib/player/captions";
 import { houseEase, seen, wakeClock } from "@/lib/player/wordsGlide";
 import { lineToMeet, singingStarted } from "@/lib/player/meetSinging";
 import { getAudioSnapshot, subscribeAudio, type CaptionSource } from "@/lib/prayers/persistentAudioStore";
@@ -25,8 +25,12 @@ import "./sung-words.css";
  *     grew and the rest moved round it until then, every row measured and
  *     carried at each line, and each word was given a strength of its own,
  *     which cut its light square at the word's edges. Now a word is marked
- *     when it changes, never once a frame, and two rows are drawn again when
+ *     when it changes, never once a frame, and a few rows are drawn again when
  *     the line does.
+ *   - A line's words are a piece each only near the line being sung, where
+ *     they light; every other line is its words as one text, drawn the same.
+ *     A chapter with a piece for every word was a thousand of them to style
+ *     again as the player opened, two seconds of it on an older phone (N49).
  *   - The box follows: the line being sung rises to a third of the way down,
  *     and a line longer than the box is followed row by row, unless the
  *     reader has just scrolled to look elsewhere.
@@ -65,7 +69,6 @@ export const LiveCaptions = memo(function LiveCaptions({
   lang,
   onSeek,
   footer,
-  spanNear,
   className,
 }: {
   /** Every line, as it is drawn: timed or not, the words are the words. */
@@ -88,13 +91,6 @@ export const LiveCaptions = memo(function LiveCaptions({
   onSeek?: (at: number) => void;
   /** Under the last line, in the same box: where the words come from. */
   footer?: ReactNode;
-  /**
-   * A long text (a Father's work, a life): a line's words are a span each
-   * only from the line before the one being read to this many after it, where
-   * they light and are followed; every other line is its words as one text,
-   * drawn the same (Updates 98n, build 98 note 2). Unset: every word a span.
-   */
-  spanNear?: number;
   className?: string;
 }) {
   const boxRef = useRef<HTMLDivElement>(null);
@@ -186,22 +182,22 @@ export const LiveCaptions = memo(function LiveCaptions({
 
   // The words of the line being sung, marked from the clock as each is
   // reached: `now` while it is held, `on` once it is sung (sung-words.css).
-  // The clock ticks once a frame; a mark is set only when it changes.
+  // The clock ticks once a frame; a mark is set only when it changes. A line
+  // that is over keeps its marks: its words turn quiet with it, and are marked
+  // anew in the tick it is reached again, before it is lit.
   useEffect(() => {
     if (!following) return;
     const put = (el: HTMLSpanElement | null, mark: string) => {
       if (el && el.dataset.sungWord !== mark) el.dataset.sungWord = mark;
     };
-    const wipe = (i: number) => wordRefs.current[i]?.forEach((el) => put(el, ""));
     let line = -1;
     let sung = -2;
     let held = -2;
     let head: HTMLSpanElement | null = null;
-    const unsubscribe = subscribeClock(() => {
+    return subscribeClock(() => {
       const t = clockNow();
       const cur = lineAt(lines, t);
       if (cur !== line) {
-        wipe(line);
         line = cur;
         sung = held = -2;
       }
@@ -212,7 +208,7 @@ export const LiveCaptions = memo(function LiveCaptions({
       const end = k >= 0 ? words[k].end : undefined;
       const now = typeof end === "number" && t > end ? -1 : k;
       const els = wordRefs.current[cur] ?? [];
-      // A long text's line reached by a seek gets its spans in the draw after: marked again then.
+      // A line reached by a seek gets its words' pieces in the draw after: marked again then.
       const first = els.find(Boolean) ?? null;
       if (k === sung && now === held && first === head) return;
       els.forEach((el, j) => put(el, j === now ? "now" : j <= k ? "on" : ""));
@@ -221,10 +217,6 @@ export const LiveCaptions = memo(function LiveCaptions({
       held = now;
       head = first;
     });
-    return () => {
-      unsubscribe();
-      wipe(line);
-    };
     // keepInSight reads refs only.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [following, lines]);
@@ -373,7 +365,7 @@ export const LiveCaptions = memo(function LiveCaptions({
             line={line}
             timed={timed ? lines[i] : null}
             state={current < 0 ? "rest" : i === current ? "lit" : "off"}
-            spanned={spanNear === undefined || (i >= at - 1 && i <= at + spanNear)}
+            spanned={i >= at - 1 && i <= at + WORDS_SPANNED_NEAR}
             onSeek={seekable ? onSeek : undefined}
             lang={lang}
             rows={rowRefs}
@@ -403,7 +395,7 @@ const Line = memo(function Line({
   /** The line with its words' times, once it has them. */
   timed: CaptionLine | null;
   state: "rest" | "lit" | "off";
-  /** A word a span, to light: else the same words as one text. */
+  /** A word a piece, to light: else the same words as one text. */
   spanned: boolean;
   onSeek?: (at: number) => void;
   lang?: string;
