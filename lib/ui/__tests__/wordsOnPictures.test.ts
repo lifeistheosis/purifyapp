@@ -143,34 +143,30 @@ describe("the words that wear it, at the ink they were measured at", () => {
 });
 
 describe("the Plus pill where the bar stands over a picture", () => {
-  it("lays its silver over the same plate as the bar's round buttons, over both pictures", () => {
+  it("lays its silver over the same plate as the bar's round buttons, over You's picture", () => {
     const plates = [...CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find((m) =>
-      m[1].includes("html:has(.prayers-hero):not([data-bar-solid]) [data-tab-actions] > button"),
+      m[1].includes("html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] > button"),
     );
     expect(plates, "the plates' rule").toBeDefined();
     const selectors = (plates?.[1] ?? "").split(",").map((s) => s.trim());
-    for (const hero of [".you-hero", ".prayers-hero"]) {
-      expect(selectors).toContain(`html:has(${hero}):not([data-bar-solid]) [data-tab-actions] .premium-pill`);
-    }
+    expect(selectors).toContain("html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] .premium-pill");
     expect(plates?.[2]).toMatch(/background-color: rgb\(16 16 19 \/ 0\.55\);\s*background-color: color-mix\(in srgb, var\(--color-night\) 55%, transparent\);/);
   });
 
-  // Gate 2.1-1, finding 2 (docs/handoffs/gate-2.1-1-walks/FINDINGS.md): over the Pantocrator the quiet pill of
-  // Prayers and the Bible stood bare, its word at 3.56:1 on Candlelight, and the bar's name "Prayers" read 4.33:1.
+  // Gate 2.1-1, finding 2 (docs/handoffs/gate-2.1-1-walks/FINDINGS.md): over Prayers' picture, which went with 2.1, the
+  // quiet pill stood bare, its word at 3.56:1 on Candlelight, and the bar's name read 4.33:1.
   it("lays the graphite pill, held or quiet, on the same plate", () => {
     const plates = [...CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find((m) =>
-      m[1].includes("html:has(.prayers-hero):not([data-bar-solid]) [data-tab-actions] > button"),
+      m[1].includes("html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] > button"),
     );
     const selectors = (plates?.[1] ?? "").split(",").map((s) => s.trim());
-    for (const hero of [".you-hero", ".prayers-hero"]) {
-      expect(selectors).toContain(`html:has(${hero}):not([data-bar-solid]) [data-tab-actions] [data-pill-plate]`);
-    }
+    expect(selectors).toContain("html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] [data-pill-plate]");
     expect(read("components/nav/MobilePremiumButton.tsx")).toContain('data-pill-plate={activated || quiet ? "" : undefined}');
   });
 
   it("gives the bar's name the close halo while the bar is clear over the picture, paper under the ink on Light", () => {
     const close = /0 0 1px color-mix\(in srgb, var\(--color-night\) 95%, transparent\),\s*0 0 1px color-mix\(in srgb, var\(--color-night\) 95%, transparent\),/;
-    for (const hero of [".you-hero", ".prayers-hero"]) {
+    for (const hero of [".you-hero"]) {
       const dark = [...CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find((m) =>
         m[1].split(",").map((s) => s.trim()).includes(`html:has(${hero}):not([data-bar-solid]) [data-tab-topbar] h1`),
       );

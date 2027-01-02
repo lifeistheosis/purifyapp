@@ -881,8 +881,7 @@ html[data-bible-onward-seen] p[data-onward-hint] {
  html:not(.is-native) [data-tab-topbar] :is(button, a, [data-tab-actions]) {
   display: none;
  }
- html:not(.is-native) .you-hero,
- html:not(.is-native) .prayers-hero {
+ html:not(.is-native) .you-hero {
   --hero-top: 0px;
  }
 }
@@ -2491,61 +2490,30 @@ html[data-reading-mode="parchment"] .saint-web-ring-on {
  background-image: repeating-linear-gradient(to bottom, color-mix(in srgb, var(--color-paper) 30%, transparent) 0 4px, transparent 4px 9px);
 }
 
-/* ── Prayers: the picture at the top (1.8) ──
-   The owner's merged pick of round 4 (2026-10-27): "the Pantocrator and the
-   verse fading in at the top, then your rule as a checklist"
-   (components/mobile/PrayersHero.tsx). On a phone the picture starts at the
-   top of the screen, under the tab bar: the hero is pulled up by the bar's
-   own height, MobileHeader's row and padding (2.75rem, and 0.5rem above and
-   below) and its hairline, and in the apps the status bar the bar pads for
-   (.tab-topbar above). lib/nav/__tests__/oneTopBar.test.ts holds those
-   classes, so a change to the bar's height is a change here too. On a tablet
-   the bar stays solid and the picture sits under it, in the column. The
-   Ladder at the top of You (1.8, note 71, .you-hero) runs under the bar the
-   same way, so it shares the bar's height and the clear bar below; its own
-   look is the You block, after .masthead-picture. */
-.you-hero,
-.prayers-hero {
+/* ── You: the picture at the top (1.8, note 71) ──
+   On a phone the Ladder starts at the top of the screen, under the tab bar: the
+   hero is pulled up by the bar's own height, MobileHeader's row and padding
+   (2.75rem, and 0.5rem above and below) and its hairline, and in the apps the
+   status bar the bar pads for (.tab-topbar above).
+   lib/nav/__tests__/oneTopBar.test.ts holds those classes, so a change to the
+   bar's height is a change here too. On a tablet the bar stays solid and the
+   picture sits under it, in the column. Its own look is the You block, after
+   .masthead-picture. Prayers opened so until 2.1 (N25). */
+.you-hero {
  --hero-top: calc(3.75rem + 1px);
 }
-html.is-native .you-hero,
-html.is-native .prayers-hero {
+html.is-native .you-hero {
  --hero-top: calc(3.75rem + 1px + var(--inset-top));
 }
 @media (min-width: 768px) {
- .prayers-hero,
- html.is-native .prayers-hero,
  .you-hero,
  html.is-native .you-hero {
   --hero-top: 0px;
  }
 }
 @media (max-width: 767.98px) {
- .prayers-hero,
  .you-hero {
   margin-top: calc(-1 * var(--hero-top));
- }
-}
-.prayers-hero-picture {
- height: calc(var(--hero-top) + 17.375rem);
-}
-.prayers-hero-shade-top {
- height: calc(var(--hero-top) + 2.5rem);
-}
-.prayers-hero-verse {
- padding-top: calc(var(--hero-top) + 6.5rem);
-}
-/* On a tablet the picture spans the column, 760 to 880 wide: at the phone's
-   17.375rem it was a strip of the halo and the hair, the face under the fade
-   (the store pictures' run, 2026-11-12). Taller there by 9rem, the verse
-   lower by as much, and the icon cut about his face (PrayersHero.tsx), so his
-   face stands in the frame as on the phone, the verse over its lower part. */
-@media (min-width: 768px) {
- .prayers-hero-picture {
-  height: 26.375rem;
- }
- .prayers-hero-verse {
-  padding-top: 15.5rem;
  }
 }
 
@@ -2556,8 +2524,8 @@ html.is-native .prayers-hero {
    Not a glow and not a box. It stays inside a line's own leading, six
    pixels at most, because a line that is clamped or truncated hides what
    overflows its box, and a wider halo was cut there into a dark rectangle
-   (seen on Discover's two-line card lines). Prayers' verse,
-   You's name and lines and Discover's card lines wear it, each at an ink
+   (seen on Discover's two-line card lines). You's name and
+   lines and Discover's card lines wear it, each at an ink
    share measured by the pixels behind it on all five palettes
    (scripts/words-on-pictures.mjs), and lib/ui/__tests__/wordsOnPictures.test.ts
    holds them. The plain values first are for a WebView without color-mix
@@ -2617,21 +2585,20 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
    the one bar on a phone is above, so the bar is clear from the first paint;
    a WebView without :has() keeps the solid bar. The plates are the page
    bar's above. The pill keeps its own silver while it sells, laid over the
-   same plate (the Themes chat's sweep: over the Pantocrator its word read
-   3.07:1 on Candlelight and 3.49:1 on Monastery, and on the plate 5.6:1 and
-   over); its graphite, held or quiet, stands on the plate (data-pill-plate,
+   same plate (the Themes chat's sweep: over a picture its word read 3.07:1 on
+   Candlelight and 3.49:1 on Monastery, and on the plate 5.6:1 and over); its
+   graphite, held or quiet, stands on the plate (data-pill-plate,
    MobilePremiumButton). The bar's name wears the close halo while the bar is
-   clear (Gate 2.1-1, finding 2: "Prayers" read 4.33:1 on Candlelight over
-   the Pantocrator's halo, and the bare quiet pill 3.56:1). It turns as a
-   page's bar does ("A bar over a picture fades", above).
+   clear (Gate 2.1-1, finding 2: a name read 4.33:1 on Candlelight over a
+   picture, and the bare quiet pill 3.56:1). It turns as a page's bar does
+   ("A bar over a picture fades", above).
    On the web the bar is not pinned, so it is lifted to stand over the
-   picture it covers. Phones only. Prayers' Pantocrator and, from note 71,
-   You's Ladder; Today's first screen (2.1), but not in Light, whose bar is
-   light over a picture that is night on every palette. */
+   picture it covers. Phones only. You's Ladder (note 71) and Today's first
+   screen (2.1), but not in Light, whose bar is light over a picture that is
+   night on every palette. */
 @media (max-width: 767.98px) {
  html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not([data-bar-solid]) [data-tab-topbar],
- html:has(.you-hero):not([data-bar-solid]) [data-tab-topbar],
- html:has(.prayers-hero):not([data-bar-solid]) [data-tab-topbar] {
+ html:has(.you-hero):not([data-bar-solid]) [data-tab-topbar] {
   background-color: transparent;
   border-bottom-color: transparent;
  }
@@ -2640,18 +2607,14 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
  html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not([data-bar-solid]) [data-tab-actions] [data-pill-plate],
  html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] [data-pill-plate],
  html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not([data-bar-solid]) [data-tab-actions] .premium-pill,
- html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] .premium-pill,
- html:has(.prayers-hero):not([data-bar-solid]) [data-tab-actions] [data-pill-plate],
- html:has(.prayers-hero):not([data-bar-solid]) [data-tab-actions] .premium-pill,
- html:has(.prayers-hero):not([data-bar-solid]) [data-tab-actions] > button {
+ html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] .premium-pill {
   border-radius: 9999px;
   /* For a WebView without color-mix (Android before 111). */
   background-color: rgb(16 16 19 / 0.55);
   background-color: color-mix(in srgb, var(--color-night) 55%, transparent);
  }
  html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not([data-bar-solid]) [data-tab-topbar] h1,
- html:has(.you-hero):not([data-bar-solid]) [data-tab-topbar] h1,
- html:has(.prayers-hero):not([data-bar-solid]) [data-tab-topbar] h1 {
+ html:has(.you-hero):not([data-bar-solid]) [data-tab-topbar] h1 {
   text-shadow: 0 0 1px rgb(16 16 19 / 0.95), 0 0 1px rgb(16 16 19 / 0.95), 0 0 3px rgb(16 16 19 / 0.9), 0 0 6px rgb(16 16 19 / 0.8);
   text-shadow:
    0 0 1px color-mix(in srgb, var(--color-night) 95%, transparent),
@@ -2660,8 +2623,7 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
    0 0 6px color-mix(in srgb, var(--color-night) 80%, transparent);
  }
  /* Paper under the ink on Light, an old WebView's too, as .words-halo's. */
- html[data-reading-mode="parchment"]:has(.you-hero):not([data-bar-solid]) [data-tab-topbar] h1,
- html[data-reading-mode="parchment"]:has(.prayers-hero):not([data-bar-solid]) [data-tab-topbar] h1 {
+ html[data-reading-mode="parchment"]:has(.you-hero):not([data-bar-solid]) [data-tab-topbar] h1 {
   text-shadow: 0 0 1px rgb(241 232 212 / 0.95), 0 0 1px rgb(241 232 212 / 0.95), 0 0 3px rgb(241 232 212 / 0.9), 0 0 6px rgb(241 232 212 / 0.8);
   text-shadow:
    0 0 1px color-mix(in srgb, var(--color-night) 95%, transparent),
@@ -2671,41 +2633,21 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
  }
 }
 
-/* The picture and the verse fade in as Prayers opens, the picture slowly and
-   from a little larger, then the verse, then the rule. 1.1s is past the
-   duration ladder's top on purpose: a full-screen picture arriving is the
-   one exception the ladder names. Filled backwards, so each is handed back
-   to transform: none when it lands. With motion off they are simply there. */
+/* How a picture at the top and the words on it come in, the picture slowly and
+   from a little larger: You's (.you-hero, the You block). 1.1s is past the
+   duration ladder's top on purpose: a full-screen picture arriving is the one
+   exception the ladder names. They were Prayers' first, and keep its name. */
 @keyframes prayers-picture-in {
  from { opacity: 0; transform: scale(1.04); }
 }
 @keyframes prayers-hero-in {
  from { opacity: 0; transform: translateY(8px); }
 }
-.prayers-hero-img {
- animation: prayers-picture-in 1100ms var(--ease-house) backwards;
-}
-.prayers-hero-verse.prayers-hero-in {
- animation: prayers-hero-in 800ms var(--ease-house) 280ms backwards;
-}
-.prayers-hero-rule.prayers-hero-in {
- animation: prayers-hero-in 600ms var(--ease-house) 460ms backwards;
-}
-/* Each still rule as heavy as its entrance. `:where()` weighs nothing, so a
-   still rule of one class lost to the entrance's two, and with motion reduced
-   the verse and the rule still rose (Gate 2.0, 2026-11-13;
-   lib/ui/__tests__/stillMeansStill.test.ts). */
-:where([data-motion="reduce"]) .prayers-hero-img,
-:where([data-motion="reduce"]) .prayers-hero-in,
-:where([data-motion="reduce"]) .prayers-hero-verse.prayers-hero-in,
-:where([data-motion="reduce"]) .prayers-hero-rule.prayers-hero-in {
- animation: none;
-}
 /* ── Your rule: the icon above, the steps below (1.8) ──
    The owner's pick A of round r3-27 (note 73 of build 86, "A with a rule";
    Homebase/boards/purify-master/variants/r3-27-your-rule.png): the page of
    Your rule, components/prayers/mine/. The part's own icon fills the top of
-   the screen under the clear bar and fades in, as on Prayers and a saint's
+   the screen under the clear bar and fades in, as on a saint's
    page (.under-topbar and .picture-melt above), with the page's name and
    Pray my rule on its lower half; Morning and Evening on a carved track, as
    Settings carves its choices (r3-01 A); the prayers as numbered steps on
@@ -3036,17 +2978,11 @@ html[data-reading-mode="parchment"] .rule-head-words > .rule-head-line {
  transition: none;
 }
 
-/* ── Prayers: Practices and the prayer book (1.8, note 72) ──
-   The owner's pick of r3-26, a mix (2026-10-31): "A, the icon tiles. C, one
-   prayer book." (Homebase/boards/purify-master/variants/
-   r3-26-prayers-practices). Practices are four tiles in their icons
-   (PictureTile, components/mobile/SoftTiles.tsx), the Hours lit by the
-   clock; under them one prayer book whose chapters open one at a time
-   (components/prayers/PrayerBookContents.tsx). Every surface is the ground
-   and the ink and their mixes, so it holds in every palette; what is lit
-   glows white, and the glow steps aside on Parchment, where white on paper
-   is no light. The rgb values come first for a WebView without color-mix
-   (Android before 111).
+/* ── A tile with its picture whole and its name on it (1.8, note 72) ──
+   PictureTile (components/mobile/SoftTiles.tsx). Every surface is the ground
+   and the ink and their mixes, so it holds in every palette. The rgb values
+   come first for a WebView without color-mix (Android before 111). Prayers'
+   practices were such tiles until 2.1 (N25).
 
    A picture tile's shade is the page's ground, laid over the picture's foot
    under the name; the words keep a soft shadow over the picture. On
@@ -3114,46 +3050,11 @@ html[data-reading-mode="parchment"] .tile-lit {
  box-shadow: 0 0 0 1.5px rgb(43 35 23 / 0.7);
  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--color-paper) 70%, transparent);
 }
-/* The lit point before "Now": a white light, the ink on Parchment. */
-.tile-dot {
- display: inline-block;
- width: 7px;
- height: 7px;
- margin-inline-end: 6px;
- vertical-align: 1px;
- border-radius: 9999px;
- background: var(--color-paper);
-}
-/* The prayer book: one card, its chapters parted by a hairline. Scroll
-   anchoring stays out of it, so the page that opens or shuts never moves the
-   chapter that was tapped on one engine and not on the other: the component
-   puts that chapter back under the finger itself, in Chromium as in WebKit,
-   which has no scroll anchoring. */
-.prayer-book {
- overflow-anchor: none;
-}
-.book-chapter + .book-chapter::before {
- content: "";
- position: absolute;
- inset-inline: 14px;
- top: 0;
- height: 1px;
- background: var(--line);
-}
-/* A chapter's page: a shallow well in the card, its rows on it. On Parchment
-   a warm shade a step into the paper, as the app's other wells are. */
-.book-leaf {
- background: var(--fill);
-}
-/* The row that is now, the Hours in the daily rule: its plate is ringed. */
-.book-lit .book-plate {
- box-shadow: 0 0 0 1.5px var(--card), 0 0 0 2.5px var(--quiet);
-}
-/* A chapter folds open onto its page in 240 ms on the house curve, its rows
-   rising a few pixels into place, as the saints' readings do on Today, and
-   its chevron turns. A chapter shut above the one tapped shuts at once
-   (data-snap), so the page can be put back under the finger before it is
-   painted. With motion off each simply opens and shuts. */
+/* A part folds open in 240 ms on the house curve, its rows rising a few pixels
+   into place, as the saints' readings do on Today: the sources of a plan's day
+   (components/plans/PlanTodayCard.tsx). One that is shut at once (data-snap)
+   lets the page be put back under the finger before it is painted. With motion
+   off it simply opens and shuts. */
 .book-fold {
  display: grid;
  grid-template-rows: 0fr;
@@ -3180,20 +3081,13 @@ html[data-reading-mode="parchment"] .tile-lit {
  transition: none;
 }
 /* Moved as a change inside the page, the picture does the folding
-   (lib/ui/inPageMove.ts, PrayerBookContents.tsx). */
+   (lib/ui/inPageMove.ts). */
 :root[data-in-page] .book-fold,
 :root[data-in-page] .book-page {
  transition: none;
 }
-.book-turn {
- transition: rotate 240ms var(--ease-house);
-}
-[aria-expanded="true"] > .book-turn {
- rotate: 180deg;
-}
 :where([data-motion="reduce"]) .book-fold,
-:where([data-motion="reduce"]) .book-page,
-:where([data-motion="reduce"]) .book-turn {
+:where([data-motion="reduce"]) .book-page {
  transition: none;
 }
 
@@ -9989,8 +9883,6 @@ html[data-reading-mode="parchment"]:has(.tf) [data-appnav][data-bar-covers] {
 .route-fade .page-open-words > *,
 .route-fade .saint-icon-in,
 .route-fade .saint-head-in,
-.route-fade .prayers-hero-img,
-.route-fade .prayers-hero-in,
 .route-fade .you-hero-img,
 .route-fade .you-hero-in,
 .route-fade .profile-top-in,

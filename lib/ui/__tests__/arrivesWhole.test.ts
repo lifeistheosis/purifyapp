@@ -23,8 +23,6 @@ const ENTRANCES = [
   ".page-open-words > *",
   ".saint-icon-in",
   ".saint-head-in",
-  ".prayers-hero-img",
-  ".prayers-hero-in",
   ".you-hero-img",
   ".you-hero-in",
   ".profile-top-in",
@@ -52,7 +50,7 @@ describe("the one rule", () => {
   });
 
   it("is said after every entrance it stills, which weigh as much as it does", () => {
-    for (const base of [".cascade > * {", ".title-in {", ".page-open-words > :nth-child(-n + 8) {", ".prayers-hero-verse.prayers-hero-in {", ".you-hero-who.you-hero-in {", ".saint-icon-in {", ".profile-top-in {", ".reveal-rise {", ".rise-in {", ".community-head-img {", "animation-name: cascade-rise-in;"]) {
+    for (const base of [".cascade > * {", ".title-in {", ".page-open-words > :nth-child(-n + 8) {", ".you-hero-who.you-hero-in {", ".saint-icon-in {", ".profile-top-in {", ".reveal-rise {", ".rise-in {", ".community-head-img {", "animation-name: cascade-rise-in;"]) {
       const last = css.lastIndexOf(`\n${base}`) >= 0 ? css.lastIndexOf(`\n${base}`) : css.lastIndexOf(base);
       expect(last, base).toBeGreaterThan(0);
       if (base !== ".profile-top-in {") expect(last, base).toBeLessThan(at);
