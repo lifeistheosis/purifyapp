@@ -31,6 +31,7 @@ import { dearSelectors } from "./lib/dear-selectors.mjs";
 import { blankPrepaint } from "./lib/prepaint-words.mjs";
 import { IPAD_UA, NATIVE_UA, ORIGIN, go, inBundle, payloadBytes, serveLikeTheShell } from "./lib/shell-server.mjs";
 import { englishOutOfPlace } from "./rtl-walk.mjs";
+import { waitingLine } from "./lib/waiting-words.mjs";
 import { LONG_HEADING_LANGUAGES, LONG_HEADING_PAGES } from "../lib/ui/longHeadings.ts";
 
 const argv = process.argv.slice(2);
@@ -268,6 +269,18 @@ async function doubleTap(page, at) {
   const up = { type: "touchEnd", touchPoints: [] };
   await Promise.all([down, up, down, up].map((touch) => cdp.send("Input.dispatchTouchEvent", touch)));
   await cdp.detach();
+}
+
+/**
+ * The English on a page in Arabic that runs right to left or is announced as Arabic (build 90 note 4). In a test build a new
+ * line of the app's own may still wait for its other languages (lib/i18n/waiting): it is counted apart, and no other is let by.
+ */
+const waits = TEST_EXPORT ? waitingLine() : () => false;
+async function englishOut(page) {
+  const all = await page.evaluate(englishOutOfPlace);
+  const out = all.filter((o) => !waits(o.words));
+  const some = all.length - out.length;
+  return { out, waiting: some ? ` (in this test build ${some} ${some === 1 ? "line waits for its" : "lines wait for their"} other languages)` : "" };
 }
 
 // The export writes every address with a closing slash (next.config.ts,
@@ -10250,9 +10263,9 @@ await section(58, async () => {
     await go(page, at);
     await page.waitForTimeout(1500);
     const dir = await page.evaluate(() => document.documentElement.getAttribute("dir"));
-    const out = await page.evaluate(englishOutOfPlace);
+    const { out, waiting } = await englishOut(page);
     const shown = out.slice(0, 3).map((o) => `<${o.tag}> ${o.why}: "${o.words.slice(0, 40)}"`).join(" | ");
-    must(dir === "rtl" && out.length === 0, `${at} in Arabic: the page right to left, and no English running right to left or announced as Arabic${out.length ? ` (${out.length}: ${shown})` : ""}`);
+    must(dir === "rtl" && out.length === 0, `${at} in Arabic: the page right to left, and no English running right to left or announced as Arabic${out.length ? ` (${out.length}: ${shown})` : waiting}`);
   }
   must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
   await ctx.close();
@@ -10330,8 +10343,8 @@ await section(59, async () => {
         must(got.turned.length === 0, `Arabic reader, ${p.to}: no Arabic set left to right or announced in another language${got.turned.length ? `: ${got.turned.slice(0, 3).join(" | ")}` : ""}`);
         // The pages the split mends whole; What's New's notes and a saint's life are note 4's, in its own walk.
         if (!["/whats-new/", "/saints/alexander-of-alexandria/"].includes(p.to)) {
-          const out = await page.evaluate(englishOutOfPlace);
-          must(out.length === 0, `Arabic reader, ${p.to}: every line of English runs left to right and says it is English (${out.length}${out.length ? `: ${out.slice(0, 2).map((o) => `<${o.tag}> ${o.why} "${o.words.slice(0, 30)}"`).join(" | ")}` : ""})`);
+          const { out, waiting } = await englishOut(page);
+          must(out.length === 0, `Arabic reader, ${p.to}: every line of English runs left to right and says it is English${waiting} (${out.length}${out.length ? `: ${out.slice(0, 2).map((o) => `<${o.tag}> ${o.why} "${o.words.slice(0, 30)}"`).join(" | ")}` : ""})`);
         }
       }
       if (locale === "en") must(!got.anyGerman && !got.note, `English reader, ${p.to}: as before, English, no note`);
@@ -10359,8 +10372,8 @@ await section(60, async () => {
     await go(page, at);
     await page.waitForTimeout(1500);
     const dir = await page.evaluate(() => document.documentElement.getAttribute("dir"));
-    const out = await page.evaluate(englishOutOfPlace);
-    must(dir === "rtl" && out.length === 0, `${at} in Arabic: the page right to left, and no English running right to left or announced as Arabic${out.length ? ` (${out.length}: ${said(out)})` : ""}`);
+    const { out, waiting } = await englishOut(page);
+    must(dir === "rtl" && out.length === 0, `${at} in Arabic: the page right to left, and no English running right to left or announced as Arabic${out.length ? ` (${out.length}: ${said(out)})` : waiting}`);
   }
   must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
   await ctx.close();
