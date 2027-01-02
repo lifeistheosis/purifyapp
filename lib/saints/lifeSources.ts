@@ -155,7 +155,7 @@ export const LIFE_SOURCE_BOOKS = {
   metaphrast0113: {
     name: "The Martyrdom of Sts. Hermylus and Stratonicus, in the collection of St. Symeon the Metaphrast (Migne, Patrologia Graeca 114), in Greek",
     publicDomain: true,
-    at: "https://archive.org/details/pg-114",
+    at: "https://archive.org/details/bim_early-english-books-1641-1700_patrologiae-cursus-completus-_1864_114",
   },
 } as const satisfies Record<string, LifeSourceBook>;
 
