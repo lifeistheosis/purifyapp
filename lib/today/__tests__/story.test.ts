@@ -50,8 +50,10 @@ describe("a saint's story, held to its books", () => {
           expect(at, `${where}: "${part}"`).toBeGreaterThanOrEqual(0);
           from = at + part.length;
         }
-        // It ends where a sentence of the book ends, or says that it does not.
-        expect(/[.?!]$|\.\.\.$/.test(plain(quote)), `${where}: its end`).toBe(true);
+        // It ends where a sentence of the book ends, or says that it does not. Or the book itself closes its speaker's words
+        // there, before it names him: "‘Not far,’ said Athanasius".
+        const closed = plain(quote).endsWith(",") && [`${plain(quote)}'`, `${plain(quote)}"`].some((end) => book.includes(end));
+        expect(closed || /[.?!]$|\.\.\.$/.test(plain(quote)), `${where}: its end`).toBe(true);
       }
   });
 
