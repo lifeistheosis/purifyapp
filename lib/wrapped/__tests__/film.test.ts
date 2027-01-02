@@ -17,14 +17,14 @@ const say = sayIn({ t, tn, locale: "en" });
 const purify = { saints: 361, works: 270, history: 42, languages: 21 };
 const icon = (src: string) => ({ src, w: 600, h: 750 });
 const pictures = { came: { ...icon("/came.webp"), leaves: icon("/came.webp") }, patron: { ...icon("/patron.webp"), leaves: icon("/patron.webp") }, nativity: icon("/nativity.webp") };
-const filmed = (who: (typeof MADE_UP)[number], open = false) => filmOf(storyOf({ ...madeUp[who], purify, pictures }, say), { open });
+const filmed = (who: (typeof MADE_UP)[number], counted = false) => filmOf(storyOf({ ...madeUp[who], purify, pictures }, say), { counted });
 
 describe("the film of Purify Wrapped", () => {
   it.each(MADE_UP)("is no longer than an app takes, one picture after the other (%s)", (who) => {
-    for (const open of [false, true]) {
-      const { shots, ms } = filmed(who, open);
+    for (const counted of [false, true]) {
+      const { shots, ms } = filmed(who, counted);
       expect(ms).toBeGreaterThan(20_000);
-      // A little more where the reader asked for what is theirs alone, and never as much as a minute.
+      // A little more with their numbers in it, and never as much as a minute.
       expect(ms).toBeLessThanOrEqual(56_000);
       // The first is laid when the film begins: a chat shows it before anybody plays it.
       expect(shots[0].from + shots[0].ms).toBe(0);
@@ -40,23 +40,33 @@ describe("the film of Purify Wrapped", () => {
     expect(filmed("none").shots.map((s) => s.line).filter((l) => months.includes(l ?? ""))).toEqual(months);
   });
 
-  it("holds how often they prayed and what they gave when they ask for it, and never otherwise", () => {
+  it("holds how many days they came, how often they prayed and what they gave when they ask for it, and never otherwise", () => {
     for (const who of ["full", "week", "other"] as const) {
-      const heads = (open: boolean) => filmed(who, open).shots.map((s) => s.head);
-      const theirs = ["prayed", ...(madeUp[who].year!.given.amens ? ["given"] : [])].map((k) => t(`wrappedNew.film.${k}`));
+      const year = madeUp[who].year!;
+      const shots = (counted: boolean) => filmed(who, counted).shots;
+      const theirs = ["days", "prayed", ...(year.run!.days > 2 ? ["run"] : []), ...(year.given.amens ? ["given"] : [])].map((k) => t(`wrappedNew.film.${k}`));
       for (const head of theirs) {
-        expect(heads(false)).not.toContain(head);
-        expect(heads(true).filter((h) => h === head)).toHaveLength(1);
+        expect(shots(false).map((s) => s.head)).not.toContain(head);
+        expect(shots(true).filter((s) => s.head === head)).toHaveLength(1);
       }
+      // The dome of their days stands in both, and has its number in one.
+      const dome = (counted: boolean) => shots(counted).filter((s) => s.picture.key.startsWith("dome-")).map((s) => [s.picture.key, s.head]);
+      expect(dome(false)).toEqual([[`dome-${year.days.length}-plain`, t("wrappedNew.film.stones")]]);
+      expect(dome(true)).toEqual([[`dome-${year.days.length}`, t("wrappedNew.film.days")]]);
+      // "Forty Days" is the name of a badge, and a number of days.
+      expect(shots(false).flatMap((s) => s.over).filter((o) => o.kind === "medal" && o.id.startsWith("streak_"))).toEqual([]);
+      if (year.badges.some((b) => b.startsWith("streak_"))) expect(shots(true).flatMap((s) => s.over).filter((o) => o.kind === "medal")).toHaveLength(year.badges.length);
+      // Nothing that is said without them holds a count of days or of prayers.
+      for (const { head, line = "" } of shots(false)) for (const n of [year.days.length, year.prayed, year.run!.days]) if (n > 9) expect(`${head} ${line}`.match(/\d+/g) ?? [], head).not.toContain(String(n));
       // Which prayer it was is said nowhere.
-      expect(heads(true)).not.toContain(t("wrappedNew.prayed.which"));
+      expect(shots(true).map((s) => s.head)).not.toContain(t("wrappedNew.prayed.which"));
     }
     expect(madeUp.full.year!.given.amens).toBeGreaterThan(0);
   });
 
   it("says nothing of the Church a reader is of, or that they are of none", () => {
     const words = (background: Parameters<typeof whoOf>[0]["background"], who: (typeof MADE_UP)[number]) => {
-      const { shots } = filmOf(storyOf({ ...madeUp[who], who: whoOf({ background, level: "practicing", returning: false, aim: "prayer" }), purify, pictures }, say), { open: true });
+      const { shots } = filmOf(storyOf({ ...madeUp[who], who: whoOf({ background, level: "practicing", returning: false, aim: "prayer" }), purify, pictures }, say), { counted: true });
       // Their longest run is a rope for one and a paved way for another: the same number, the same words over it.
       return { all: shots.flatMap((s) => [s.head, s.line ?? ""]).join(" | "), same: shots.slice(0, -1).map((s) => (s.head === t("wrappedNew.film.run") ? s.head : `${s.head} ${s.line}`)) };
     };

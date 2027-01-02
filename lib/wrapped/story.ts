@@ -56,6 +56,8 @@ export type Filmed = Pick<Words, "head" | "line"> & {
   /** What stands there instead, where the story's own may not leave the phone, or is too long for a film. */
   picture?: Picture;
   over?: readonly Over[];
+  /** And this instead, when the reader lets the film tell their numbers. */
+  counted?: Partial<Omit<Filmed, "counted">>;
 };
 
 /** One picture, how the stones come to it, and how long it stands. */
@@ -77,8 +79,8 @@ export type Beat = {
   framed?: boolean;
   /** It is in the film, and says this there. What has none is not in it. */
   film?: Filmed;
-  /** And not even then, unless the reader asks for it: how they prayed and what they gave is not done to be seen
-   *  (Matthew 6:1-6). */
+  /** And not even then, unless they let the film tell their numbers: how many days they came, how often they prayed and what
+   *  they gave is not done to be seen (Matthew 6:1-6). */
   hidden?: boolean;
 };
 
@@ -201,7 +203,7 @@ export function storyOf({ year, away = false, who, purify, pictures, gift, filml
       const long = told.days.length >= 20 && told.months.filter((m) => m.days).length > 2;
       scene(
         "days",
-        beat(dome(told.days.length), t(`${W}days.head`), { way: "count", ms: flight(Math.min(3600, 1700 + told.days.length * 9)), spoken: String(told.days.length), line: t(`${W}days.${fewDays(told.days.length) ? "large" : "line"}`), sweep: true, film: { head: t(`${W}film.days`) } }),
+        beat(dome(told.days.length), t(`${W}days.head`), { way: "count", ms: flight(Math.min(3600, 1700 + told.days.length * 9)), spoken: String(told.days.length), line: t(`${W}days.${fewDays(told.days.length) ? "large" : "line"}`), sweep: true, film: { head: t(`${W}film.stones`), picture: dome(told.days.length, false), counted: { head: t(`${W}film.days`), picture: dome(told.days.length) } } }),
         long
           ? beat(months(row.map((m) => m.days), row.map((m) => say.month(m.month, true))), t(`${W}months.head`, { month: say.month(top.month) }), { line: tn(`${W}months.line`, top.days), way: "pour", ms: flight(2200), film: { head: t(`${W}film.month`, { month: say.month(top.month) }), spare: 3 } })
           : null,
@@ -229,12 +231,13 @@ export function storyOf({ year, away = false, who, purify, pictures, gift, filml
               spoken: String(days),
               line: t(`${W}run.knots`, { day: say.day(from) }),
               over: [{ kind: "cross", at: crossAt(ROPE_CROSS.cx, ROPE_CROSS.top, ROPE_CROSS.high) }],
+              hidden: true,
               film: { head: t(`${W}film.run`), line: t(`${W}run.knots`, { day: say.day(from) }) },
             }),
           );
         else {
           const line = tn(`${W}run.stones`, days, { day: say.day(from) });
-          scene("run", beat(road(days), t(`${W}run.head`), { way: "walk", ms: flight(2400), line, film: { head: t(`${W}film.run`), line } }));
+          scene("run", beat(road(days), t(`${W}run.head`), { way: "walk", ms: flight(2400), line, hidden: true, film: { head: t(`${W}film.run`), line } }));
         }
       },
       finished: () => {
@@ -282,16 +285,23 @@ export function storyOf({ year, away = false, who, purify, pictures, gift, filml
         scene("given", beat(ripples(all), t(`${W}given.head`), { way: "ring", line, hidden: true, film: { head: t(`${W}film.given`), line } }));
       },
       badges: () => {
-        const shown = told.badges.slice(0, 6);
-        if (!shown.length) return;
-        const names = told.badges.map((id) => t(`profile.badge.${id}`));
+        if (!told.badges.length) return;
+        const name = (id: BadgeId) => t(`profile.badge.${id}`);
+        const laid = (ids: readonly BadgeId[]) => {
+          const shown = ids.slice(0, 6);
+          return { picture: scenery.roundels(shown.length), over: scenery.roundelPlaces(shown.length).map((at, i) => ({ kind: "medal" as const, at, id: shown[i], name: name(shown[i]) })) };
+        };
+        const filmed = (ids: readonly BadgeId[]) => ({ ...laid(ids), line: namesOf(ids.map(name), ids.length > 4 ? 3 : 4) });
+        // "Forty Days" is a number of days. And one badge alone is told in the app: "badges" is said of several.
+        const uncounted = told.badges.filter((id) => !id.startsWith("streak_"));
+        const { picture, over } = laid(told.badges);
         scene(
           "badges",
-          beat(scenery.roundels(shown.length), t(`${W}badges.${shown.length > 1 ? "head" : "single"}`), {
-            line: namesOf(names, 6),
-            over: scenery.roundelPlaces(shown.length).map((at, i) => ({ kind: "medal", at, id: shown[i], name: names[i] })),
-            // One alone is told in the app: "badges" is said of several.
-            film: names.length > 1 ? { head: t(`${W}film.badges`), line: namesOf(names, names.length > 4 ? 3 : 4) } : undefined,
+          beat(picture, t(`${W}badges.${told.badges.length > 1 ? "head" : "single"}`), {
+            line: namesOf(told.badges.map(name), 6),
+            over,
+            hidden: uncounted.length < 2,
+            film: told.badges.length > 1 ? { head: t(`${W}film.badges`), ...filmed(uncounted.length > 1 ? uncounted : told.badges), counted: filmed(told.badges) } : undefined,
           }),
         );
       },

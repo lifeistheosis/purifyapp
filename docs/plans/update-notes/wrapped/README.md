@@ -82,7 +82,7 @@ Their year again, for others to see: 1080 by 1920, thirty pictures a second, und
 | It says "I": "My longest run of days", "I came on June 9." | The reader is the one who shares it |
 | Its first picture is laid when it begins: 2026, in full | That is what a chat shows of a video before anybody plays it |
 | Its last words are purifyapp.net, and its foot says Purify 2026 Wrapped | Who sees it can find the way |
-| How many times they prayed and what they gave others are left out, and one switch puts them in | "Take heed that ye do not your alms before men" (Matthew 6:1-6). It is theirs to decide. Which prayer it was is in no film |
+| How many days they were here, their longest run, how many times they prayed and what they gave others are left out, and one switch puts them in: "Show my numbers". The dome of their days stands in it without its number | Ven's yes of January 1: "no number of days on it". "Take heed that ye do not your alms before men" (Matthew 6:1-6). It is theirs to decide. Which prayer it was is in no film |
 | No word in it says which Church they are of, or that they are of none | A file that is sent on says it to everybody. What the app says to a Catholic or a Protestant stays in the app; the film says "It opened on May 19." to all. Only the last picture is their own, and nothing explains it |
 | No sound | A chant in it would need its singers' yes for every place it may be sent to |
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import type { BadgeId } from "@/lib/profile/badges";
 import { dayOf } from "../floor";
 import { MADE_UP, madeUp } from "../madeUp";
 import { sayIn } from "../say";
@@ -180,9 +181,13 @@ describe("the story of Purify Wrapped", () => {
     expect(wordsOf(later)).not.toContain(WORDS["wrappedNew.open.first"]);
   });
 
-  it("keeps how often they prayed and what they gave out of what leaves the phone, until they ask for it", () => {
+  it("keeps their numbers out of what leaves the phone, until they ask for them", () => {
     for (const who of ["full", "week", "other"] as const)
-      for (const { id, beats } of storyOf({ ...madeUp[who], purify, pictures: {} }, say)) expect(beats.every((b) => b.hidden), id).toBe(id === "prayed" || id === "given");
+      for (const { id, beats } of storyOf({ ...madeUp[who], purify, pictures: {} }, say)) expect(beats.every((b) => b.hidden), id).toBe(["run", "prayed", "given"].includes(id));
+    // Badges of their days alone wait with them.
+    const badges = (...own: BadgeId[]) => tell(anybody, yearOf({ ...nothing, joined: "2026-07-01", badges: own }, NEW), {}).find((s) => s.id === "badges")!.beats[0];
+    expect(badges("streak_7", "streak_40")).toMatchObject({ hidden: true, film: { line: "Forty Days\u00a0· Seven Days" } });
+    expect(badges("psalter", "gospels", "streak_40")).toMatchObject({ hidden: false, film: { line: "Psalter\u00a0· Four Gospels", counted: { line: "Psalter\u00a0· Four Gospels\u00a0· Forty Days" } } });
   });
 
   it("speaks to each reader as who they are", () => {
@@ -239,7 +244,7 @@ describe("the story of Purify Wrapped", () => {
               for (const pictures of [free, {}]) storyOf({ year, who: whoOf({ background, level, returning, aim }), purify, pictures, gift: true }, listening);
     storyOf({ year: null, away: true, who: madeUp.none.who, purify, pictures: {} }, listening);
     waiting(listening);
-    const page = /^wrappedNew\.(name|close|stop|goOn|door|opens|stays|again|try\..*|look\.(hint|kept)|film\.(prayers|gave|both|making|made|line|headStill|oursStill))$/;
+    const page = /^wrappedNew\.(name|close|stop|goOn|door|opens|stays|again|try\..*|look\.(hint|kept)|film\.(numbers|making|made|line|headStill|oursStill))$/;
     const unsaid = Object.keys(WORDS).filter((k) => k.startsWith("wrappedNew.") && !page.test(k) && !said.has(k));
     expect(unsaid).toEqual([]);
   });
