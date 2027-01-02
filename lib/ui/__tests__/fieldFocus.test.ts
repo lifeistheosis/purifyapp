@@ -65,9 +65,9 @@ describe("a tapped field", () => {
 
   it("keeps only its own quiet focus where it has one, in the palette's ink", () => {
     // The arbiter's ruling of 2026-11-10: a field that lights its own fill or
-    // edge as it is reached keeps only that, not the fine edge as well.
+    // edge as it is reached keeps only that, not the fine edge as well. The one field (.ui-field) does.
     expect(css).toMatch(
-      /:where\(html\[data-input="pointer"\]\) :where\(input, textarea, select, \[contenteditable="true"\]\):where\(\[class\*="focus:bg-"\], \[class\*="focus:border-"\], \[class\*="focus-visible:bg-"\], \[class\*="focus-visible:border-"\]\):focus-visible \{\s*outline: none;/,
+      /:where\(html\[data-input="pointer"\]\) :where\(input, textarea, select, \[contenteditable="true"\]\):where\(\.ui-field, \[class\*="focus:bg-"\], \[class\*="focus:border-"\], \[class\*="focus-visible:bg-"\], \[class\*="focus-visible:border-"\]\):focus-visible \{\s*outline: none;/,
     );
     // After the fine edge, so it wins it at the same weight.
     expect(css.indexOf('[class*="focus:bg-"]')).toBeGreaterThan(css.indexOf(':where(html[data-input="pointer"]) :where(input:not('));

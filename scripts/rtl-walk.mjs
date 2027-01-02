@@ -30,6 +30,7 @@ import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 
 import { NATIVE_UA, go, serveLikeTheShell } from "./lib/shell-server.mjs";
+import { waitingLine } from "./lib/waiting-words.mjs";
 
 /**
  * The blocks of English on the page that run right to left or are announced
@@ -278,6 +279,9 @@ async function main() {
   const failures = [];
   const rows = [];
   let blocks = 0;
+  // In a test build a new line of the app's own may still wait for its other languages; no store build is made while one does.
+  const waits = waitingLine();
+  let waiting = 0;
   for (const lang of LANGS) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, colorScheme: "dark", isMobile: true, hasTouch: true, userAgent: NATIVE_UA });
     await ctx.addInitScript((l) => {
@@ -294,7 +298,9 @@ async function main() {
       try {
         await go(page, at, { timeout: 15000 });
         await page.waitForTimeout(1500);
-        const found = await page.evaluate(englishOutOfPlace);
+        const all = await page.evaluate(englishOutOfPlace);
+        const found = all.filter((f) => !waits(f.words));
+        waiting += all.length - found.length;
         blocks += found.length;
         for (const f of found) failures.push(`${lang} ${at}: <${f.tag}${f.cls ? `.${f.cls}` : ""}> ${f.why}: "${f.words}"`);
         for (const f of await page.evaluate(namesAwayFromMark)) rows.push(`${lang} ${at}: <${f.tag}${f.cls ? `.${f.cls}` : ""}> ${f.gap}px from the row's start: "${f.words}"`);
@@ -307,6 +313,7 @@ async function main() {
   await browser.close();
   console.log(failures.length ? `\n${blocks} block(s) of English out of place:` : "\nevery block of English reads left to right, and says it is English");
   for (const f of failures) console.log(`  ${f}`);
+  if (waiting) console.log(`\n${waiting} line(s) of the app's own wait for their other languages (lib/i18n/waiting), and are counted here alone`);
   console.log(rows.length ? `\n${rows.length} English name(s) at the far side of their row:` : "\nevery row's English name stands beside its mark");
   for (const f of rows) console.log(`  ${f}`);
   process.exit(failures.length || rows.length ? 1 : 0);
