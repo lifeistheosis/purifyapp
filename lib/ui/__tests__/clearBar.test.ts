@@ -64,12 +64,15 @@ const NAME_FIRST: Record<string, string> = {
   "app/(app)/prayers/today/loading.tsx": "Today's outline has no words: its bar looks to one unseen line, and stays clear",
   "app/(app)/saints/[slug]/page.tsx": "the saint's name opens the head (components/saints/SaintHero.tsx)",
   "app/(app)/campaigns/detail/page.tsx": "the campaign's title opens the head (components/campaigns/CampaignPage.tsx)",
+  "app/(app)/parishes/invite/page.tsx": "the invitation's title opens the head (components/parishes/come/InviteMaker.tsx)",
 };
 
 /** Where each named first words are drawn, and how the test finds the id there. */
 const FIRST_WORDS: Record<string, { file: string; drawn: RegExp }> = {
   "app/(app)/prayers/today/page.tsx": { file: "components/today/FirstScreen.tsx", drawn: /<p ref=\{line\} id="today-first-line"/ },
   "app/(app)/councils/[slug]/page.tsx": { file: "app/(app)/councils/[slug]/page.tsx", drawn: /<p id="council-ordinal"[^>]*>\s*<T k=\{ordinalKey\(c\)\} \/>/ },
+  // The friend's page: who invites stands above "Come with me on Sunday" (N28).
+  "app/(app)/come/page.tsx": { file: "components/parishes/come/ComePage.tsx", drawn: /<p id="come-first" className="come-from">/ },
   // The gift's caption under the cards comes before its ticket's eyebrow and name.
   "app/(app)/gift/page.tsx": { file: "components/gifts/OrderGiftClient.tsx", drawn: /<p id="gift-caption" className="gift-caption[^"]*">\{t\("orderGift\.caption"\)\}<\/p>/ },
   // The gift card's pages (2.0): the ticket's head, its eyebrow above the name, comes first.

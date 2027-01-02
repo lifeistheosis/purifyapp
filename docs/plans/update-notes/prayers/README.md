@@ -63,7 +63,7 @@ Theology's record, for the Overseer and the next chat. Begun January 1, 2027. Hi
 |---|---|
 | Holy Tradition, Vestments, the Johannine Comma, the Canon of Scripture: a button on a face | **Gone,** on all 25 studies and all nine steps of the path. The icon stands whole under the bar, and nothing lies on it |
 | On a tablet and on a phone's side a crown is cut, or words lie over a mouth | **Gone.** There the icon stands at one side and the words at the other |
-| The rule: the whole head, at 434, 390, 360, a tablet and the side | **Measured** by the walk on the app's export, on every one of them (`scripts/export-walk.mjs`, 94) |
+| The rule: the whole head, at 434, 390, 360, a tablet and the side | **Measured** by the walk on the app's export, on every one of them (`scripts/export-walk.mjs`, 95) |
 
 - **The same head as a prayer's page** (`components/theology/TheologyHead.tsx`, `components/prayers/prayer-pages.css`), so a page behind a door is one kind everywhere: icon, name, one line, one button.
 - **A study's Begin is on the first screen,** on the smallest phone too: there the icon gives way first. It stood under two screens of words.
