@@ -1,0 +1,100 @@
+import { D, H, SEC, Reader, type Ev, type Sub } from "./sim";
+const STORES = ["PLAY_STORE", "APP_STORE", "RC_BILLING"] as const;
+const SHORT: Record<string, string> = { PLAY_STORE: "play", APP_STORE: "apple", RC_BILLING: "web" };
+const HOURS = [4, 9, 10.97, 11.03, 16, 23.5];
+const WEEK = Date.UTC(2026, 11, 6) + Number(process.env.SHIFT ?? 0) * 86_400_000, NONE = Date.UTC(2027, 0, 25);
+/** When each of the two (or three) words that are sent at once comes in. */
+type Order = { name: string; put: (w: { issue: Ev; off: Ev; over?: Ev }) => void };
+const TWO: Order[] = [
+  { name: "in order", put: () => {} },
+  { name: "cancel first", put: (w) => { w.issue.late = 3 * SEC; } },
+  { name: "at once", put: (w) => { w.issue.key = w.off.key = `t${w.issue.n}`; w.issue.late = w.off.late = 0; } },
+  { name: "each twice", put: (w) => { w.issue.again = [2 * SEC]; w.off.again = [4 * SEC]; } },
+  { name: "issue 40 min late", put: (w) => { w.issue.late = 40 * 60 * SEC; } },
+  { name: "cancel 40 min late", put: (w) => { w.off.late = 40 * 60 * SEC; } },
+];
+const S = 3 * SEC;
+const THREE: Order[] = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]].map((p) => ({ name: `words ${p.map((x) => "ICX"[x]).join("")}`, put: (w) => { [w.issue, w.off, w.over!].forEach((e, i) => { e.late = p.indexOf(i) * S; }); } }));
+
+export function stories(): Reader[] {
+  const out: Reader[] = [];
+  const add = (story: string, order: string, week: boolean, tell: (r: Reader, start: number) => void) => {
+    const i = out.length; const r = new Reader(i, story, order, week);
+    const start = (week ? WEEK : NONE) + (i % 17) * D + HOURS[i % HOURS.length] * H; tell(r, start); out.push(r); return r;
+  };
+  for (const week of [true, false]) for (const store of STORES) {
+    const at = SHORT[store];
+    for (const grace of [3, 7, 16, 28]) for (const order of TWO) {
+      const failed = (r: Reader, start: number) => { const s = r.sub(store); s.buy(start); order.put(s.fail(grace)); return s; };
+      const name = (x: string) => `plus/${at}/grace ${grace}: ${x}`;
+      const then = (x: string, f: (s: Sub, due: number, end: number, r: Reader) => void) => add(name(x), order.name, week, (r, start) => { const s = failed(r, start); f(s, s.paidTo, s.graceTo!, r); });
+      then("mended after 12 h", (s, due) => { s.recover(due + 12 * H); s.renew(); });
+      then("mended after 2 days", (s, due) => { s.recover(due + 2 * D + 3 * H); s.renew(); });
+      then("mended in the last hour", (s, due, end) => { s.recover(end - H); s.renew(); });
+      then("mended 2 days after the grace", (s, due, end) => { if (store !== "PLAY_STORE") s.expire(end + 20 * SEC, "paid"); s.recover(end + 2 * D); s.renew(); });
+      then("over, names the grace day", (s, due, end) => { s.expire(end + 20 * SEC, "grace"); });
+      then("over, names the paid day", (s, due, end) => { s.expire(end + 20 * SEC, "paid"); });
+      if (store === "PLAY_STORE") for (const names of ["paid", "grace", "now"] as const) then(`account hold, then over, names ${names}`, (s, due, end) => { s.last.to = end; s.expire(end + 30 * D, names); s.last.to = end; });
+      then("they leave after 2 days", (s, due) => { s.expire(due + 2 * D, "paid", "UNSUBSCRIBE"); });
+      then("money back after 1 day", (s, due) => { s.refund(due + D); });
+      then("to a year after 2 days", (s, due) => { s.change(due + 2 * D, 12); });
+      then("buys Pro after 2 days", (s, due, end, r) => {
+        r.onCancel = (x, t) => { if (x === s && !s.over) { const e = s.expire(t + 5 * SEC, "paid", "UNSUBSCRIBE"); e.late = 0; } };
+        const p = r.sub("RC_BILLING", "pro"); p.buy(due + 2 * D); p.renew(); if (store === "APP_STORE") s.expire(end + 20 * SEC, "paid");
+      });
+      then("Plus for life after 2 days", (s, due, end, r) => { r.acts.push({ at: due + 2 * D, what: "life" }); s.expire(end + 20 * SEC, "paid"); });
+      then("a gift of 30 days after 2 days, then over", (s, due, end, r) => { r.acts.push({ at: due + 2 * D, what: "gift", tier: "plus", days: 30 }); s.expire(end + 20 * SEC, "paid"); });
+      then("given 30 days by hand after 2 days, then over", (s, due, end, r) => { r.acts.push({ at: due + 2 * D, what: "comp", tier: "plus", days: 30 }); s.expire(end + 20 * SEC, "paid"); });
+      then("a gift of 60 days before it, then over", (s, due, end, r) => { r.acts.push({ at: due - 5 * D, what: "gift", tier: "plus", days: 60 }); s.expire(end + 20 * SEC, "paid"); });
+    }
+    // The word of the failed charge comes after the word that it was mended (the retries of a delivery that failed: up to about 80 minutes).
+    for (const grace of [3, 16]) for (const late of ["issue", "off", "both"] as const) add(`plus/${at}/grace ${grace}: mended after 20 min, and told of the failure after that`, `${late} late`, week, (r, start) => { const s = r.sub(store); s.buy(start); const w = s.fail(grace); if (late !== "off") w.issue.late = 78 * 60 * SEC; if (late !== "issue") w.off.late = 79 * 60 * SEC; s.recover(s.paidTo + 20 * 60 * SEC); s.renew(); });
+    for (const order of THREE) {
+      add(`plus/${at}/no grace: over at once`, order.name, week, (r, start) => { const s = r.sub(store); s.buy(start); order.put(s.fail(null)); });
+      add(`plus/${at}/no grace: mended after 2 days`, order.name, week, (r, start) => { const s = r.sub(store); s.buy(start); order.put(s.fail(null)); s.recover(s.paidTo + 2 * D); s.renew(); });
+    }
+    // Renewals that are told late, and plans that just go on.
+    for (const plan of ["plus", "pro"] as const) for (const late of [-20 * H, 20 * SEC, 1.5 * H, 5 * H, 12 * H, 20 * H, 23 * H, 26 * H, 40 * H]) for (let k = 0; k < 3; k++) add(`${plan}/${at}/renewed, told ${late < 0 ? "a day before" : `${Math.round(late / H * 10) / 10} h after`}`, "in order", week, (r, start) => { const s = r.sub(store, plan); s.buy(start); s.renew(late); s.renew(); });
+    for (const o of [{ family: true }, { sandbox: true }, {}] as const) for (const order of TWO.slice(0, 3)) for (const plan of ["plus", "pro"] as const) {
+      const kind = "family" in o ? "family share" : "sandbox" in o ? "test money" : "a year";
+      const opt = kind === "a year" ? { months: 1, carriesPlus: true } : o;
+      for (const names of ["paid", "grace"] as const) add(`${plan}/${at}/${kind}, grace 7: over, names the ${names} day`, order.name, week, (r, start) => { const s = r.sub(store, plan, opt); s.buy(start); order.put(s.fail(7)); s.expire(s.graceTo! + 20 * SEC, names); });
+      add(`${plan}/${at}/${kind}, grace 7: mended after 2 days`, order.name, week, (r, start) => { const s = r.sub(store, plan, opt); s.buy(start); order.put(s.fail(7)); s.recover(s.paidTo + 2 * D); s.renew(); });
+    }
+    // Trials.
+    for (const grace of [null, 3, 16]) for (const order of grace === null ? THREE.slice(0, 2) : TWO.slice(0, 3)) {
+      add(`trial/${at}/card fails as it turns paid, ${grace === null ? "no grace" : `grace ${grace}`}: over`, order.name, week, (r, start) => { const s = r.sub(store); s.buy(start, 7); order.put(s.fail(grace)); if (grace !== null) s.expire(s.graceTo! + 20 * SEC, "paid"); });
+      add(`trial/${at}/card fails as it turns paid, ${grace === null ? "no grace" : `grace ${grace}`}: mended next day`, order.name, week, (r, start) => { const s = r.sub(store); s.buy(start, 7); order.put(s.fail(grace)); s.recover(s.paidTo + D); s.renew(); });
+    }
+    for (let k = 0; k < 4; k++) {
+      add(`trial/${at}/turns paid, told ${[0, 3, 14, 23][k]} h after`, "in order", week, (r, start) => { const s = r.sub(store); s.buy(start, 7); s.renew(20 * SEC + [0, 3, 14, 23][k] * H); s.renew(); });
+      add(`trial/${at}/turned off`, "in order", week, (r, start) => { const s = r.sub(store); s.buy(start, 7); s.unsubscribe(start + 2 * D); s.lapse(); });
+      add(`plus/${at}/turned off, runs out`, "in order", week, (r, start) => { const s = r.sub(store); s.buy(start); s.unsubscribe(start + 9 * D); s.lapse(); });
+      add(`plus/${at}/turned off and on again, renews`, "in order", week, (r, start) => { const s = r.sub(store); s.buy(start); s.unsubscribe(start + 9 * D); s.resubscribe(start + 12 * D); s.renew(); s.renew(); });
+      add(`plus/${at}/money back`, "in order", week, (r, start) => { const s = r.sub(store); s.buy(start); s.renew(); s.refund(s.paidFrom + 4 * D); });
+      add(`plus/${at}/renewed once, then the card fails, grace 16, mended after 3 days`, "in order", week, (r, start) => { const s = r.sub(store); s.buy(start); s.renew(); s.fail(16); s.recover(s.paidTo + 3 * D); s.renew(); });
+    }
+    if (store === "PLAY_STORE") {
+      add(`plus/play/paused, and comes back`, "in order", week, (r, start) => { const s = r.sub(store); s.buy(start); s.pause(start + 5 * D); s.expire(s.paidTo + 15 * SEC, "paid", "SUBSCRIPTION_PAUSED"); s.recover(s.paidTo + 30 * D); s.renew(); });
+      for (const h of [1, 9, 20]) {
+        add(`plus/play/put off ${h} h, then renewed`, "in order", week, (r, start) => { const s = r.sub(store); s.buy(start); const due = s.paidTo; s.extend(due + 90 * SEC, due + 24 * H); s.paidTo = due + h * H; s.renew(); });
+        add(`plus/play/put off ${h} h, then the card fails, grace 7, over`, "in order", week, (r, start) => { const s = r.sub(store); s.buy(start); const due = s.paidTo; s.extend(due + 90 * SEC, due + 24 * H); s.paidTo = due + h * H; s.fail(7); s.expire(s.graceTo! + 20 * SEC, "grace"); });
+      }
+    }
+  }
+  // Pro, alone and beside Plus.
+  for (const week of [true, false]) for (const store of ["PLAY_STORE", "RC_BILLING", "APP_STORE"] as const) for (const grace of [3, 7, 16]) for (const order of TWO) {
+    const at = SHORT[store];
+    for (const names of ["paid", "grace"] as const) add(`pro/${at}/grace ${grace}: over, names the ${names} day`, order.name, week, (r, start) => { const s = r.sub(store, "pro"); s.buy(start); order.put(s.fail(grace)); s.expire(s.graceTo! + 20 * SEC, names); });
+    add(`pro/${at}/grace ${grace}: mended after 2 days`, order.name, week, (r, start) => { const s = r.sub(store, "pro"); s.buy(start); order.put(s.fail(grace)); s.recover(s.paidTo + 2 * D); s.renew(); });
+    for (const names of ["paid", "grace"] as const) add(`pro/${at} on a year of Plus (web)/grace ${grace}: over, names the ${names} day`, order.name, week, (r, start) => { const y = r.sub("RC_BILLING", "plus", { months: 12 }); y.buy(start - 10 * D); r.onCancel = (x, t) => { if (x === y && y.renews) y.unsubscribe(t + 5 * SEC); }; const s = r.sub(store, "pro"); s.buy(start); order.put(s.fail(grace)); s.expire(s.graceTo! + 20 * SEC, names); });
+    add(`pro/${at} on a year of Plus (web)/grace ${grace}: mended after 2 days`, order.name, week, (r, start) => { const y = r.sub("RC_BILLING", "plus", { months: 12 }); y.buy(start - 10 * D); r.onCancel = (x, t) => { if (x === y && y.renews) y.unsubscribe(t + 5 * SEC); }; const s = r.sub(store, "pro"); s.buy(start); order.put(s.fail(grace)); s.recover(s.paidTo + 2 * D); s.renew(); });
+    add(`Plus (apple, never turned off) fails while Pro (${at}) runs/grace ${grace}: over`, order.name, week, (r, start) => { const y = r.sub("APP_STORE", "plus"); y.buy(start - 12 * D); const s = r.sub(store, "pro"); s.buy(start); order.put(y.fail(grace)); y.expire(y.graceTo! + 20 * SEC, "paid"); s.renew(); });
+    add(`Pro (${at}) fails, and Plus (apple, never turned off) renews in its grace ${grace}: mended`, order.name, week, (r, start) => { const y = r.sub("APP_STORE", "plus"); y.buy(start + D); const s = r.sub(store, "pro"); s.buy(start); order.put(s.fail(grace)); y.renew(); s.recover(s.paidTo + 2 * D); s.renew(); });
+    add(`Pro (${at}) fails, and Plus (apple, never turned off) renews in its grace ${grace}: over`, order.name, week, (r, start) => { const y = r.sub("APP_STORE", "plus"); y.buy(start + D); const s = r.sub(store, "pro"); s.buy(start); order.put(s.fail(grace)); y.renew(); s.expire(s.graceTo! + 20 * SEC, "paid"); y.renew(); });
+    add(`Plus for life, and their Pro (${at}) fails/grace ${grace}: over`, order.name, week, (r, start) => { r.acts.push({ at: start - 20 * D, what: "life" }); const s = r.sub(store, "pro"); s.buy(start); order.put(s.fail(grace)); s.expire(s.graceTo! + 20 * SEC, "paid"); });
+    add(`Plus for life, and an old Plus (${at}) fails/grace ${grace}: over`, order.name, week, (r, start) => { const s = r.sub(store); s.buy(start); r.acts.push({ at: start + 5 * D, what: "life" }); order.put(s.fail(grace)); s.expire(s.graceTo! + 20 * SEC, "paid"); });
+    add(`Pro given to 2030, and their Plus (${at}) fails/grace ${grace}: over`, order.name, week, (r, start) => { const s = r.sub(store); s.buy(start); r.acts.push({ at: start + 5 * D, what: "comp", tier: "pro", days: 1100 }); order.put(s.fail(grace)); s.expire(s.graceTo! + 20 * SEC, "paid"); });
+  }
+  return out;
+}

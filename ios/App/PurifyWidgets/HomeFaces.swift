@@ -301,13 +301,22 @@ struct DayFace: Face {
             name = pen.fit(saint, 28, share == 0.5 ? 15 : 12, strong: true, .ink, width: pen.w - 2 * pad, height: foot - fast - 10 - (pad + tall + 14), lines: 4)
             if name.whole { break }
         }
-        let across = min(tall * 0.8, pen.w * 0.44)
-        plate(pen, pen.box(pad, pad, across, tall))
-        let start = pad + across + 16
-        let room = pen.w - start - pad
-        pen.put(pen.figure(number, 72, .ink, width: room), start, pad - 8)
-        let when = pen.fit(moment.weekdayLong(moment.date) + "\n" + moment.monthLong(moment.date), 17, 12, .quiet, width: room, height: 60, lines: 3)
-        pen.put(when, start, pad + 66)
+        let says = moment.weekdayLong(moment.date) + "\n" + moment.monthLong(moment.date)
+        if icon.isNone {
+            // Without an icon the day's number takes its place: a calendar's leaf beside it would say the day twice.
+            let room = pen.w - 2 * pad
+            let when = pen.fit(says, 17, 12, .quiet, width: room, height: 60, lines: 3)
+            let figure = pen.figure(number, (tall - when.height) * 0.94, .ink, width: room)
+            pen.put(figure, pad, pad - figure.size * 0.11)
+            pen.put(when, pad, pad + tall - when.height)
+        } else {
+            let across = min(tall * 0.8, pen.w * 0.44)
+            plate(pen, pen.box(pad, pad, across, tall))
+            let start = pad + across + 16
+            let room = pen.w - start - pad
+            pen.put(pen.figure(number, 72, .ink, width: room), start, pad - 8)
+            pen.put(pen.fit(says, 17, 12, .quiet, width: room, height: 60, lines: 3), start, pad + 66)
+        }
         let top = pad + tall + 14
         pen.put(name, pad, top)
         note(pen, 15, pad, top + name.height + 4, pen.w - 2 * pad, foot - fast - 10)

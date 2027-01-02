@@ -77,6 +77,8 @@ export type Beat = {
   day?: boolean;
   /** It is their film in its wall, and takes all the room there is (scenery.FILM_FRAME). */
   framed?: boolean;
+  /** Something is done under its words: they begin as high as under the film, and the picture stands so much higher. */
+  raised?: boolean;
   /** It is in the film, and says this there. What has none is not in it. */
   film?: Filmed;
   /** And not even then, unless they let the film tell their numbers: how many days they came, how often they prayed and what
@@ -106,8 +108,16 @@ const SHARP = 62;
 const between = "\u00a0· ";
 /** A verse longer than this is not read in the time a picture of the film stands. */
 const FILM_VERSE = 125;
-/** "St." never ends a line, apart from the name it belongs to, and no number apart from what it counts. */
-const whole = (text: string): string => text.replace(/\b(Sts?\.) |(\d) (?=\p{L})/gu, "$1$2\u00a0");
+/** What belongs together stands on one line: "St." and the name, a number and what it counts, on whichever side of it, and a
+ *  name and the ending that some languages set to it with a hyphen ("Purify-ის"). */
+const whole = (text: string): string => text.replace(/\b(Sts?\.) |(\d) (?=\p{L})|(:) (?=\d)/gu, "$1$2$3\u00a0").replace(/(\p{L}-)(?=\p{L})/gu, "$1\u2060");
+const joined = <T extends Partial<Words>>(words: T): T => ({ ...words, ...(words.head && { head: whole(words.head) }), ...(words.line && { line: whole(words.line) }) });
+/** So all the words of a picture, on the screen and in the film. */
+const bound = ({ words, film, ...beat }: Beat): Beat => ({
+  ...beat,
+  words: words && joined(words),
+  film: film && { ...joined(film), counted: film.counted && joined(film.counted) },
+});
 /** How long words are on the screen before they have been read, with a look at the picture. A list of names is not read to
  *  its end, a verse is. */
 const readIn = (head: string, line = "", verse = ""): number => 900 + 45 * (head.length + Math.min(line.length, 100)) + 42 * verse.length;
@@ -129,7 +139,7 @@ export type Telling = {
 
 /** The first stone. It falls at once, and lies there until the year has been put together. */
 const stone = (say: Say): Beat => ({ picture: oneStone(), way: "fall", ms: 1500, hold: 1600, tick: "light", words: { head: say.t(`${W}open.stone`) } });
-export const waiting = (say: Say): Scene[] => [{ id: "open", beats: [{ ...stone(say), hold: Infinity }] }];
+export const waiting = (say: Say): Scene[] => [{ id: "open", beats: [bound({ ...stone(say), hold: Infinity })] }];
 
 export function storyOf({ year, away = false, who, purify, pictures, gift, filmless, picture }: Telling, say: Say): Scene[] {
   const { t, tn } = say;
@@ -138,11 +148,10 @@ export function storyOf({ year, away = false, who, purify, pictures, gift, filml
   const slow = who.aim === "quiet" ? 1.25 : 1;
   const flight = (ms: number) => Math.round(ms * slow);
   const beat = (picture: Picture, head: string, more: Partial<Beat> & { line?: string; spoken?: string } = {}): Beat => {
-    const { line, spoken, film, ms = flight(1900), hold = flight(3400), ...rest } = more;
+    const { line, spoken, ms = flight(1900), hold = flight(3400), ...rest } = more;
     const verse = rest.over?.find((o) => o.kind === "verse");
-    const bound = <T extends Pick<Words, "head" | "line">>(words: T): T => ({ ...words, head: whole(words.head), line: words.line && whole(words.line) });
     // The words come when the stones begin to lie, well before the last of them does.
-    return { picture, way, ms, hold: Math.max(hold, Math.round(readIn(head, line, verse?.text) * slow - ms * 0.4)), tick: "light", words: { ...bound({ head, line }), spoken }, film: film && bound(film), ...rest };
+    return { picture, way, ms, hold: Math.max(hold, Math.round(readIn(head, line, verse?.text) * slow - ms * 0.4)), tick: "light", words: { head, line, spoken }, ...rest };
   };
   /** An icon as it is, whole, in a wall laid round it. */
   const icon = ({ src, w, h }: Shown, alt: string): Pick<Beat, "picture" | "over"> => {
@@ -152,28 +161,25 @@ export function storyOf({ year, away = false, who, purify, pictures, gift, filml
   /** The first of them by name, and how many more there are. */
   const namesOf = (names: readonly string[], most: number): string => [...names.slice(0, most), ...(names.length > most ? [tn(`${W}more`, names.length - most)] : [])].join(between);
   const told = year?.came ? year : null;
-  const scenes: Scene[] = [
-    {
-      id: "open",
-      beats: [
-        stone(say),
-        beat(yearPicture(NAME_YEAR), told ? (told.name ? t(`${W}open.named`, { name: told.name }) : t(`${W}open.year`)) : t(`${W}open.ours`), {
-          way: "gather",
-          ms: 3000,
-          hold: 3000,
-          sweep: true,
-          tick: "medium",
-          spoken: String(NAME_YEAR),
-          line: t(`${W}${told ? (told.first ? "open.first" : "open.since") : away ? "away" : "open.oursLine"}`),
-          film: told ? { head: t(`${W}film.mine`) } : { head: t(`${W}open.ours`), line: t(`${W}open.oursLine`) },
-        }),
-      ],
-    },
-  ];
+  const scenes: Scene[] = [];
   const scene = (id: string, ...beats: (Beat | null)[]) => {
-    const own = beats.filter((b) => b !== null);
+    const own = beats.filter((b) => b !== null).map(bound);
     if (own.length) scenes.push({ id, beats: own });
   };
+  scene(
+    "open",
+    stone(say),
+    beat(yearPicture(NAME_YEAR), told ? (told.name ? t(`${W}open.named`, { name: told.name }) : t(`${W}open.year`)) : t(`${W}open.ours`), {
+      way: "gather",
+      ms: 3000,
+      hold: 3000,
+      sweep: true,
+      tick: "medium",
+      spoken: String(NAME_YEAR),
+      line: t(`${W}${told ? (told.first ? "open.first" : "open.since") : away ? "away" : "open.oursLine"}`),
+      film: told ? { head: t(`${W}film.mine`) } : { head: t(`${W}open.ours`), line: t(`${W}open.oursLine`) },
+    }),
+  );
 
   if (told) {
     if (told.first) {
@@ -355,10 +361,11 @@ export function storyOf({ year, away = false, who, purify, pictures, gift, filml
   const line = away ? "away" : `last.${who.returning ? "back" : (who.faith === "orthodox" && who.goes) || who.faith === "unsaid" ? "chrysostom" : who.faith === "other" ? "open" : "parish"}`;
   scene("last", {
     ...last,
+    raised: away,
     ms: flight(2600),
     sweep: true,
     tick: "medium",
-    words: { ...last.words!, line: whole(t(`${W}${line}`)) },
+    words: { ...last.words!, line: t(`${W}${line}`) },
     // "Thank you for being here" is ours to say, not theirs.
     film: { head: who.faith === "other" ? t(`${W}${told ? "film.mine" : "open.ours"}`) : last.words!.head, line: ADDRESS },
   });
@@ -377,8 +384,9 @@ export function storyOf({ year, away = false, who, purify, pictures, gift, filml
       ms: 3000,
       hold: 4000,
       day: true,
+      raised: true,
       tick: "medium",
-      words: { head: whole(t("earn.yours", { name: t(`${W}look.name`) })), line: t(`${W}look.${own ? "yours" : "ours"}`) },
+      words: { head: t("earn.yours", { name: t(`${W}look.name`) }), line: t(`${W}look.${own ? "yours" : "ours"}`) },
     });
   return scenes;
 }

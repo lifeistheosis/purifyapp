@@ -4506,6 +4506,16 @@ await section(35, async () => {
   const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
   const carriedJson = JSON.parse(fs.readFileSync(path.resolve("lib/media/carriedCovers.json"), "utf8"));
   const carriedList = [...carriedJson.covers.map((jpg) => jpg.replace(/\.jpg$/, ".avif")), ...carriedJson.jpegOnly].sort();
+  // A build for his own phone carries besides what the website does not have yet, and names it in its own code
+  // (NEXT_PUBLIC_CARRIED_TOO, lib/media/carried.ts). A store's names nothing (scripts/store-ready.mjs).
+  const chunks = path.join(OUT, "_next", "static", "chunks");
+  const alongside = fs
+    .readdirSync(chunks)
+    .filter((f) => f.endsWith(".js"))
+    .map((f) => /\.historyAvif\]\),[\w$]+=new Set\("([^"]*)"\.split\(" "\)/.exec(fs.readFileSync(path.join(chunks, f), "utf8"))?.[1])
+    .find((said) => said !== undefined);
+  must(alongside !== undefined, "the build says in its own code what it carries besides the list");
+  const notLive = (alongside ?? "").split(" ").filter((f) => f.startsWith("/covers/"));
   const shippedCovers = [];
   const listCovers = (dir, rel) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -4514,11 +4524,11 @@ await section(35, async () => {
     }
   };
   if (fs.existsSync(path.join(OUT, "covers"))) listCovers(path.join(OUT, "covers"), "/covers");
-  const moreCovers = shippedCovers.filter((f) => !carriedList.includes(f));
+  const moreCovers = shippedCovers.filter((f) => !carriedList.includes(f) && !notLive.includes(f));
   const missingCovers = carriedList.filter((f) => !shippedCovers.includes(f));
   must(
     moreCovers.length === 0 && missingCovers.length === 0,
-    `exactly the carried covers ship inside the app, ${carriedList.length} files, and every other cover stays on the website ` +
+    `exactly the carried covers ship inside the app, ${carriedList.length} files${notLive.length ? ` and the ${notLive.length} a test build brings because the website has none yet` : ""}, and every other cover stays on the website ` +
       `(${moreCovers.length ? `more: ${moreCovers.slice(0, 3).join(", ")}` : "none more"}; ${missingCovers.length ? `missing: ${missingCovers.slice(0, 3).join(", ")}` : "none missing"})`,
   );
   must(fs.existsSync(path.join(OUT, "sections", "bible.jpg")), "and the plate a cover falls back to does");
@@ -9062,6 +9072,7 @@ await section(50, async () => {
       }
       return found;
     });
+  const { default: sharp } = await import("sharp");
   for (const width of [320, 360, 375, 390, 434]) {
     const { ctx, page, errors } = await opened({ "sb-walk-auth-token": session }, { width, height: 740 });
     PEOPLE[LONG.handle] = LONG;
@@ -9076,6 +9087,21 @@ await section(50, async () => {
       await page.waitForTimeout(500);
       past[`the editor, ${part}`] = await pastTheSide(page);
     }
+    // Something is changed, so the bar with Save stands over the tab bar: nothing of the choices that pass behind it shows in
+    // the 8px between the two. Their names stood there cut in half.
+    await page.locator("#pe-part-look").tap();
+    await page.locator(".pe-tile").nth(1).evaluate((e) => e.click());
+    await page.waitForSelector("[data-foot-bar] [role=status]", { timeout: 5000 });
+    await page.waitForTimeout(500);
+    const under = [];
+    for (const down of [0, 30, 60, 90, 120]) {
+      await page.evaluate((to) => window.scrollTo({ top: to, behavior: "instant" }), down);
+      await page.waitForTimeout(120);
+      const bar = await page.evaluate(() => { const r = document.querySelector("[data-foot-bar] > div").getBoundingClientRect(); return { x: r.left, y: r.bottom + 1, width: r.width, height: 6 }; });
+      const { channels } = await sharp(await page.screenshot({ clip: bar })).removeAlpha().stats();
+      under.push(Math.max(...channels.map((c) => c.max - c.min)));
+    }
+    must(Math.max(...under) <= 24, `${width}px: nothing of the page shows between the Save bar and the tab bar (${under.join(", ")})`);
     await show(page, LONG.handle);
     past["the sheet"] = await pastTheSide(page);
     const all = Object.entries(past).filter(([, v]) => v.length).map(([k, v]) => `${k}: ${v.slice(0, 3).join(", ")}`);

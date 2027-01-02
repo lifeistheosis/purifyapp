@@ -1,0 +1,49 @@
+// The fifth set: changes of plan, and renewal off or on, where no card ever failed. The rule about a day that is already past when it is said reaches these too.
+import { D, H, SEC, months, Reader, type Ev, type Sub } from "./sim";
+const STORES = ["PLAY_STORE", "APP_STORE", "RC_BILLING"] as const;
+const SHORT: Record<string, string> = { PLAY_STORE: "play", APP_STORE: "apple", RC_BILLING: "web" };
+const HOURS = [4, 9, 10.97, 11.03, 16, 23.5];
+const WEEK = Date.UTC(2026, 11, 6) + Number(process.env.SHIFT ?? 0) * 86_400_000, NONE = Date.UTC(2027, 0, 25);
+const ORDERS = ["change first", "change after", "at once", "change 40 min late", "change 5 h late"] as const;
+type Order = (typeof ORDERS)[number];
+const put = (c: Ev, w: Ev, o: Order) => { if (o === "change first") w.late = 3 * SEC; if (o === "change after") c.late = 3 * SEC; if (o === "at once") { c.key = w.key = `c${w.n}`; w.at = c.at; } if (o === "change 40 min late") c.late = 40 * 60 * SEC; if (o === "change 5 h late") c.late = 5 * H; };
+/** The plan gives way to another product of the same store at once. `names`: the day the word of the change holds. */
+function becomes(r: Reader, old: Sub, plan: "plus" | "pro", at: number, len: number, names: "paid" | "now", o: Order): Sub {
+  const day = names === "paid" ? old.paidTo : at - 2 * SEC; const n = r.sub(old.store, plan, { months: len }); n.paidFrom = at; n.paidTo = months(at, len);
+  const c = old.word("PRODUCT_CHANGE", at, day, { new_product_id: n.product, price: 0, price_in_purchased_currency: 0 });
+  old.last.to = Math.min(old.last.to, at); old.over = true; old.renews = false; old.graceTo = null; old.note(at);
+  n.access.push({ from: at, to: n.paidTo }); n.note(at);
+  const w = n.word(old.store === "PLAY_STORE" ? "INITIAL_PURCHASE" : "RENEWAL", at + 1, n.paidTo, { price: 9, price_in_purchased_currency: 9, original_transaction_id: `tx-${old.id}` });
+  put(c, w, o); return n;
+}
+export function stories(): Reader[] {
+  const out: Reader[] = [];
+  const add = (story: string, order: string, week: boolean, tell: (r: Reader, start: number) => void) => { const i = out.length; const r = new Reader(i, story, order, week); const start = (week ? WEEK : NONE) + (i % 17) * D + HOURS[i % HOURS.length] * H; tell(r, start); out.push(r); };
+  for (const week of [true, false]) for (const store of STORES) for (const o of ORDERS) {
+    const at = SHORT[store];
+    for (const names of ["paid", "now"] as const) for (let k = 0; k < 3; k++) {
+      const day = names === "paid" ? "the paid day" : "the day of the change", when = [3, 10, 24][k];
+      add(`T1 plus/${at}: a year instead of a month, at once, after ${when} d, names ${day}`, o, week, (r, start) => { const s = r.sub(store, "plus"); s.buy(start); becomes(r, s, "plus", start + when * D, 12, names, o); });
+      add(`T2 plus/${at}: to Pro, at once, after ${when} d, names ${day}; Pro goes on`, o, week, (r, start) => { const s = r.sub(store, "plus"); s.buy(start); const p = becomes(r, s, "pro", start + when * D, 1, names, o); p.renew(); });
+      add(`T2 plus/${at}: to Pro, at once, after ${when} d, names ${day}; then Pro is left`, o, week, (r, start) => { const s = r.sub(store, "plus"); s.buy(start); const p = becomes(r, s, "pro", start + when * D, 1, names, o); p.unsubscribe(p.paidFrom + 9 * D); p.lapse(); });
+      if (store !== "APP_STORE") add(`T3 pro/${at}: to Plus, at once, after ${when} d, names ${day} (no store of ours does this)`, o, week, (r, start) => { const s = r.sub(store, "pro"); s.buy(start); const p = becomes(r, s, "plus", start + when * D, 1, names, o); p.renew(); });
+    }
+    // At the month's end: told when it is chosen, or late, after the payment that it was for.
+    for (const [said, late] of [["told at once", 0], ["told 40 min after the payment", 1], ["told 5 h after the payment", 2]] as const) for (const [from, to, len] of [["plus", "plus", 12], ["pro", "plus", 1], ["plus", "pro", 1], ["pro", "pro", 12]] as const) {
+      if (o !== "change first" && o !== "at once") continue;
+      add(`T4 ${from}/${at}: ${from === to ? "a year" : to} from the month's end, ${said}`, o, week, (r, start) => {
+        const s = r.sub(store, from); s.buy(start); const paid = s.paidTo;
+        const c = s.word("PRODUCT_CHANGE", late ? paid - 30 * 60 * SEC : start + 10 * D, paid, { new_product_id: `${to}_x`, price: 0, price_in_purchased_currency: 0 }); if (late) c.late = 30 * 60 * SEC + (late === 1 ? 40 * 60 * SEC : 5 * H);
+        const n = r.sub(store, to, { months: len }); n.paidFrom = paid; n.paidTo = months(paid, len); s.over = true; s.renews = false; s.note(paid); n.access.push({ from: paid, to: n.paidTo }); n.note(paid);
+        n.word("RENEWAL", paid + 20 * SEC, n.paidTo, { price: 9, price_in_purchased_currency: 9, original_transaction_id: `tx-${s.id}` });
+      });
+    }
+    // Renewal off or on, heard of only when the day is past.
+    if (o === "change first" || o === "at once") for (const plan of ["plus", "pro"] as const) for (const min of [1, 50, 600]) {
+      add(`T7 ${plan}/${at}: turned off at the last, heard ${min} min after the end, with the end`, o, week, (r, start) => { const s = r.sub(store, plan); s.buy(start); const end = s.paidTo; s.renews = false; s.note(end - 60 * SEC); const c = s.word("CANCELLATION", end + min * 60 * SEC, end, { cancel_reason: "UNSUBSCRIBE" }); const e = s.expire(end + min * 60 * SEC + 1, "paid", "UNSUBSCRIBE"); if (o === "at once") c.key = e.key = `u${e.n}`; s.last.to = end; });
+      add(`T8 ${plan}/${at}: off, and on again before the end, the "on" heard ${min} min after the renewal`, o, week, (r, start) => { const s = r.sub(store, plan); s.buy(start); s.unsubscribe(start + 9 * D); const end = s.paidTo; const u = s.resubscribe(end - 40 * 60 * SEC); u.late = (40 + min) * 60 * SEC; s.renew(); });
+      add(`T10 ${plan}/${at}: ended by hand in the store's console, said ${min} min later`, o, week, (r, start) => { const s = r.sub(store, plan); s.buy(start); const a = start + 12 * D; s.renews = false; s.over = true; s.last.to = a; s.paidTo = a; s.note(a); const c = s.word("CANCELLATION", a + 5 * SEC, a, { cancel_reason: "DEVELOPER_INITIATED" }); const e = s.word("EXPIRATION", a + 6 * SEC, a, { expiration_reason: "DEVELOPER_INITIATED" }); c.late = e.late = min * 60 * SEC; if (o === "at once") c.key = e.key = `h${e.n}`; });
+    }
+  }
+  return out;
+}

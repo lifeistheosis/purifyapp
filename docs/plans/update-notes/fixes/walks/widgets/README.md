@@ -40,4 +40,6 @@ The two files that lay a face out (`HomeFaces.swift`, `WidgetPen.swift`) know no
 
 Sizes, in points: `x` 141x141 and `X` 305x141 (the least, a small iPad's), `s` 158x158, `m` 338x158 and `l` 338x354 (a 6.1-inch phone), `S`, `M` and `L` a 6.9-inch one's.
 
+`SWIFTC=<compiler> bash iphone/types.sh` reads the part that shows them (`HomeViews.swift`, the lock screen, the timeline) without a Mac: `iphone/stubs/` stands in for Apple's frameworks. Two lines are to be expected, about `CTFont` and `UIFont`; any other is a mistake. A file named after it, such as `iphone/Photo.swift` by its whole path, is read with them.
+
 `iphone/photo.sh` photographs them in Apple's own simulator, and so runs only on a Mac: `.github/workflows/ios-release.yml` with `widgets` ticked. `photo.mjs` writes its list of shots, `Photo.swift` takes them with the extension's own `HomeViews.swift`.
