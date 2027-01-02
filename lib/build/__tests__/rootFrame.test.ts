@@ -295,9 +295,8 @@ describe("app/(app)/bible/[book]/[chapter]/page.tsx", () => {
         "components/bible/ChapterReader.tsx",
         "components/bible/LicensedChapterReader.tsx",
         "components/bible/ChapterScreen.tsx",
-        // The Fathers beside the text: fetched in the apps, written into the
-        // page on the website.
-        "components/bible/LazyStudyRail.tsx",
+        // The Fathers beside the text, written into the page on the website.
+        // The apps' screen fetches them itself.
         "components/bible/StudyRail.tsx",
         // The phone's round plates (1.8, a bar with no bar) and the buttons
         // they hold. A bar is mounted from a page or a layout:
@@ -357,6 +356,8 @@ describe("components/bible/ChapterScreen.tsx", () => {
       "BibleSearch",
       "InterlinearToggle",
       "ListenButton",
+      // The Fathers beside the text in the apps, fetched as the rail is seen.
+      "LazyStudyRail",
     ]) {
       expect(screen.split(`<${name}`).length - 1, name).toBe(1);
     }

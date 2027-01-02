@@ -32,7 +32,7 @@ describe("chapters numbered apart from the app's", () => {
 
   it("keeps the rail off a Hebrew-numbered Bible's chapter numbered apart, and nowhere else", () => {
     const screen = code("components/bible/ChapterScreen.tsx");
-    expect(screen).toContain('const railShown = downloaded?.bible.psalms === "hebrew" && numberedApart(slug, chapter) ? null : rail;');
+    expect(screen).toContain('const railShown = downloaded?.bible.psalms === "hebrew" && numberedApart(slug, chapter) ? null : fathers;');
     // The page draws the rail, and sets its columns, only through that.
     expect(screen).toContain("{railShown ? (");
     expect(screen).toContain('railShown && "lg:grid ');

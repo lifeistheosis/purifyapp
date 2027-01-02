@@ -1336,10 +1336,12 @@ await section(17, async () => {
   must(glow.length === 0, `the verse card stands on the page's flat ground, no light behind it or round its cross (${glow.join("; ") || "none"})`);
   const [, vodBook, vodChapter] = /^\/bible\/([a-z0-9-]+)\/(\d+)/.exec(seen.href) ?? [];
   const heard = recorded.includes(`${vodBook}/${vodChapter}`);
-  const wantActions = [en["common.save"], ...(heard ? [en["readAloud.listen"]] : []), en["common.share"], en["today.verse.moreActions"]];
+  // Its own small player first (2.2): a day with a recording of its own sentence shows that voice's shape, any other is heard out of its chapter.
+  const own = (await card.locator(".vod-wave").count()) > 0;
+  const wantActions = [...(own || heard ? [en["readAloud.listen"]] : []), en["common.save"], en["common.share"], en["today.verse.moreActions"]];
   must(
     JSON.stringify(seen.actions) === JSON.stringify(wantActions),
-    `the verse card's actions are ${wantActions.join(", ")}, Listen ${heard ? "with" : "without"} a recording of ${vodBook} ${vodChapter} (${seen.actions.join(", ") || "none"})`,
+    `the verse card's actions are ${wantActions.join(", ")}, ${own ? "with a recording of the verse alone" : heard ? `with a recording of ${vodBook} ${vodChapter}` : "with nothing recorded"} (${seen.actions.join(", ") || "none"})`,
   );
   must(!seen.clamped, "and its verse is whole, never cut to a few lines");
 

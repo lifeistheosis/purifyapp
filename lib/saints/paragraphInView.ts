@@ -97,13 +97,25 @@ export function paragraphAtReadingPlace(): { sectionN: number; paragraph: number
  */
 export function shareOfSection(sectionN: number, paragraph: number): number | null {
   if (typeof document === "undefined") return null;
-  let last = 0;
+  const drawn: number[] = [];
   for (const row of document.querySelectorAll<HTMLElement>(`[data-place^="${sectionN}:"]`)) {
     const place = parsePlace(row.getAttribute("data-place"));
-    if (place && place.sectionN === sectionN && place.paragraph > last) last = place.paragraph;
+    if (place && place.sectionN === sectionN) drawn.push(place.paragraph);
   }
-  if (last <= 0) return null;
-  return Math.min(Math.max(paragraph, 0), last) / (last + 1);
+  return shareAmong(drawn, paragraph);
+}
+
+/**
+ * A paragraph's share, by its turn among those drawn and not by its number: a
+ * homily whose lost pages are back goes from paragraph 5 to 78 (2.1,
+ * lib/saints/restoredPlaces.ts), and its reader has not read half of it
+ * between the two. Null for a section of one paragraph, which says nothing of
+ * how far into it a reader is. Pure, for its test.
+ */
+export function shareAmong(drawn: readonly number[], paragraph: number): number | null {
+  const numbers = [...new Set(drawn)].sort((a, b) => a - b);
+  if (numbers.length < 2) return null;
+  return Math.max(0, numbers.filter((n) => n <= paragraph).length - 1) / numbers.length;
 }
 
 /** The element a place lands on: the paragraph, else its section's top. */

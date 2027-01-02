@@ -8,8 +8,8 @@ My record, for the Overseer and the next chat. His notes N60 to N69, N50, N54, N
 |---|---|---|---|
 | 1 | N4, the book and chapter picker | "The pages", below | On the branch, January 2 |
 | 2 | N23 with N67, the reader's settings and focus mode | "The pages", below | On the branch, January 2 |
-| 3 | N50, the verse of the day read alone | `verse-alone.md` | Proved for all 113 verses; its small player is to build |
-| 4 | N35, a choice of voice | `voices.md`, not written yet | After N50 |
+| 3 | N50, the verse of the day read alone | "The pages", below; `verse-alone.md` says how it works | On the branch, January 2 |
+| 4 | N35, a choice of voice | `voices.md`, not written yet | Next |
 | 5 | N61, N62, N64, N65, N66, N68, N69, and the World English Bible level with the King James's | Part 1, below | After N35 |
 | 6 | February's verses of the day, and Lent's forty lines and questions | `../lent/forty-days.md` | By January 31 |
 | 7 | The 116 titles over the Portuguese Psalms; the Italian Diodati made ready and offered to nobody | `bibles.md` | With part 6 |
@@ -190,6 +190,38 @@ His words, December 29: "better reader settings design and function". The tool h
 **Seen on the way, for the whole app.** A rule that asks the page what it holds (`html:has(…)`) and ends in a bare `button`, `a` or `h1` makes the browser style every button of the page again whenever anything is put in or taken out. A chapter has two for each verse, so each sheet that opened there styled 210 elements too many, about five times over. Four places ask so: `app/globals.css` (the bar over the picture), `components/discover/door-wall.css`, `components/today/first-screen.css` and the bell's rows (`BellPanel.tsx`). The cure is a name on those buttons in place of the tag, in all four at once, for one alone keeps the cost. Tried on the export, the tap styles 260 elements in place of 422. The design's builder has them (January 2).
 
 The two old sheets, `components/bible/ReaderMoreSheet.tsx` and the shelf `components/reader/ReadingModeChips.tsx`, are in git at `f887e4972`.
+
+### N50. The verse of the day, read alone
+
+His words, December 29: "and better daily verse reading system rather then playing a section in the full entire book it has its own dedicated sentence played out. and smooth".
+
+![Android 123: the card, and after a tap on Play. Then the new one: the card, and the verse being read](img/n50-verse.jpg)
+
+| His line | |
+|---|---|
+| Its own dedicated sentence, and not a section of the whole book | **Done.** Each verse is read anew, alone, by the voice of the Bible read aloud: 3 to 12 seconds, a file of its own |
+| Smooth | **Done.** The voice comes about a seventh of a second after the finger. The words light as they are said. Nothing on the page moves |
+| The player says "Verse 22 of 33", stands at 2:34, offers 20 MB, shows the verses around it | **Gone.** The card is its player: Play, the shape of this voice, 0:04 |
+| Goes with N33, N35, N49 | Today's other lines are Suggestions', the voices come next, the large player is the Chants chat's |
+
+**What it is, and why.**
+
+- **The card is the player.** A verse lasts four seconds. A bar that rises at the foot for it, and a page that opens over Today, are more than the thing itself. So everything happens where the verse stands.
+- **The shape is this very voice,** drawn from the recording: two days never look alike, and the eye sees how long it is before it reads the number.
+- **The words wait quietly and turn to ink as each is said.** In the large letters of the card, that is the whole of "follow along". At rest every word is ink, since it is there to be read.
+- **Play comes first, and as wide as four buttons were before.** It is what most come for. Save, Share and the three dots stand beside it, each 44.
+- **A word said in between.** A chant or a chapter that was playing stops for the verse and goes on from there by itself. With nothing before it, nothing stays behind.
+- **Its own calm pace,** whatever speed a reader has set for whole chapters.
+- **The end is a moment:** the last word is said, the shape empties after it, and the card is at rest.
+- **What he gives up:** from this card there is no way into the large player any more. A tap on the verse opens its chapter, as before, and Listen stands there.
+
+**Three verses to come begin a word or two later than in the app readers have now,** because they now begin where the card does: January 2, 8 and 21 (`verse-alone.md`).
+
+**Proved on the app's own export** (`proof/verse.mjs`): by a finger from the tap to the end, eight times over, each word within one of the voice in every frame; paused and gone on; a chant playing and a chant waiting under it, given back to the second; left for another page while it reads, and come back to; no connection; motion off. All 23 looks at rest and half read, by their pixels, in English and Arabic, on phones and tablets. All 21 languages from 320 wide to a tablet, with letters up to twice as large, on the longest verse of the month.
+
+**An older phone.** With the processor six times slower the voice comes half a second after the finger, and Today opens as fast as Android 123's (627 ms, where that one took 785).
+
+**Not proved:** nobody has listened to the thirty recordings yet. A speech reader found every word of them.
 
 ### The plans' pages
 

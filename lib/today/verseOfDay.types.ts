@@ -5,6 +5,8 @@
 // between them and the key they agree on have to live somewhere neither
 // side is forbidden to import.
 
+import type { VerseSound } from "./verseSound";
+
 /**
  * The card's flat, render-ready shape: everything the Verse of the Day card
  * draws, and nothing else. Deliberately not the full `VerseOfDay` (which
@@ -36,6 +38,12 @@ export type VerseOfDayEntry = {
    * the shipped file, and the window is not made heavier for anyone.
    */
   machine?: Readonly<Record<string, MachineVerseRow>>;
+  /**
+   * The verse read alone (2.2, N50; lib/today/verseSound.ts): how long its own
+   * recording is, when each word is said, and the sound's shape. Left out for a
+   * verse that has none, which is heard out of its chapter.
+   */
+  sound?: VerseSound;
 };
 
 /** The editions the Verse of the Day's English comes from, as the Bible's own files name them. */
