@@ -24,6 +24,7 @@ export function WrappedOver({ over }: { over: Over }) {
         <path d={CROSS.d} fill="currentColor" />
       </svg>
     );
+  if (over.kind === "film") return <div className="wrapped-over" style={place} />;
   if (over.kind === "medal")
     return (
       <span className="wrapped-over" style={place} role="img" aria-label={over.name}>

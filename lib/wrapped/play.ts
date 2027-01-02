@@ -10,9 +10,9 @@ import { pavement } from "./stones/day";
 import { flatPainter, NO_DAWN, stonePainter, type StoneColors, type StonePainter } from "./stones/draw";
 import { eyeOf, type Stage } from "./stones/flight";
 import type { Laid } from "./stones/lay";
-import type { Hand, Picture } from "./stones/pictures";
+import { laidBy, type Hand, type Picture } from "./stones/pictures";
 import { BOX, placed } from "./stones/shapes";
-import { Wall } from "./stones/wall";
+import { leanOf, sweepOf, Wall } from "./stones/wall";
 
 /** The stones of a good phone, and of an old one: larger, and half as many. */
 export const HANDS = { full: { pitch: 6.4, most: 2600 }, few: { pitch: 8.8, most: 1400 } } as const;
@@ -30,19 +30,10 @@ export function roomOf(whole: { width: number; height: number }, box: { left: nu
   return { stage: { w: whole.width, h: whole.height, cx: x + (BOX.w / 2) * k, cy: y + 205 * k }, k, x, y, dpr };
 }
 
-/** How the whole wall is turned at a moment: a little, always, as if the reader shifted their weight; further in a flight. */
-export function leanOf(seconds: number, flight: number, side: 1 | -1): { yaw: number; pitch: number } {
-  const air = Math.sin(Math.PI * Math.min(1, Math.max(0, flight)));
-  return { yaw: 0.036 * Math.sin(seconds * 0.43) + 0.17 * air * side, pitch: 0.022 * Math.sin(seconds * 0.31 + 1) - 0.05 * air };
-}
-
 /** The stones pave the whole wall, and the light that turns it to another page goes up over it. */
 const PAVE_MS = 1700;
 const DAWN_MS = 720;
 const TURN_MS = PAVE_MS + DAWN_MS;
-
-/** Where the band of light is, so long after the stones were set. */
-export const sweepOf = (since: number): number => (since > 0 && since < 1200 ? -0.15 + (since / 1200) * 1.3 : -1);
 
 export type PlayOptions = {
   canvas: HTMLCanvasElement;
@@ -93,7 +84,7 @@ export class Play {
   private ticked = false;
   private ahead: Generator<void, Laid, void> | null = null;
   private aheadKey = "";
-  private readonly kept = new Map<string, Laid>();
+  private kept: Map<string, Laid>;
   /** How long the frames of a flight took, until there are enough of them to say whether this phone keeps up. */
   private took: number[] | null = [];
   readonly still: boolean;
@@ -101,6 +92,7 @@ export class Play {
   constructor(private readonly o: PlayOptions) {
     const base = o.slow ? HANDS.few : HANDS.full;
     this.hand = { ...base, family: o.family };
+    this.kept = laidBy(this.hand);
     const live = o.still ? null : stonePainter(o.canvas, base.most);
     // A canvas that was asked for WebGL gives no plain one, so a phone without it stands still from the start.
     this.painter = live ?? flatPainter(o.canvas) ?? { paint: () => {}, size: () => {}, color: () => {}, dispose: () => {} };
@@ -337,7 +329,7 @@ export class Play {
     this.took = null;
     if (middle < 27 || !this.room) return;
     this.hand = { ...HANDS.few, family: this.hand.family };
-    this.kept.clear();
+    this.kept = laidBy(this.hand);
     this.ahead = null;
     this.room = { ...this.room, dpr: 1 };
     this.wall.resize(Math.round(this.room.stage.w), Math.round(this.room.stage.h), this.room.stage);

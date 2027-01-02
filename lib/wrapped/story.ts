@@ -45,7 +45,18 @@ export type Over = { at: Rect } & (
   | { kind: "cross" }
   | { kind: "verse"; text: string; label: string }
   | { kind: "medal"; id: BadgeId; name: string }
+  /** Their film, as it is made and then as it plays (components/wrapped/WrappedFilm.tsx). */
+  | { kind: "film" }
 );
+
+/** What a picture says in the film. Others see it there, so the reader speaks in it themselves. */
+export type Filmed = Pick<Words, "head" | "line"> & {
+  /** Left out where the film would be too long: the higher, the sooner (./film/plan.ts). */
+  spare?: number;
+  /** What stands there instead, where the story's own may not leave the phone, or is too long for a film. */
+  picture?: Picture;
+  over?: readonly Over[];
+};
 
 /** One picture, how the stones come to it, and how long it stands. */
 export type Beat = {
@@ -62,7 +73,9 @@ export type Beat = {
   tick?: "light" | "medium";
   /** It stands on a white page: before it the stones pave the whole wall, and a light turns it (./play.ts). */
   day?: boolean;
-  /** Nothing of it leaves the phone in the video unless the reader asks for it: their prayer is theirs (Matthew 6:5-6). */
+  /** It is in the film, and says this there. What has none is not in it. */
+  film?: Filmed;
+  /** And not even then, unless the reader asks for it: their prayer is theirs (Matthew 6:5-6). */
   hidden?: boolean;
 };
 
@@ -73,16 +86,22 @@ export type Scene = { id: string; beats: Beat[] };
 export type InPurify = { saints: number; works: number; history: number; languages: number };
 
 /** A picture that is there, with how large it is: a wall is laid round it. */
-export type Shown = { src: string; w: number; h: number };
+export type Shown = { src: string; w: number; h: number; /** What may leave the phone in its place, in the film (./film/leaves.ts). */ leaves?: Shown };
 /** The pictures the story may show, by what they are for. Whichever could not be had is not there. */
 export type Pictures = { came?: Shown; patron?: Shown; nativity?: Shown };
 
 const W = "wrappedNew.";
+/** What the film ends on: where all of it is. */
+const ADDRESS = "purifyapp.net";
+/** A film is as wide against its height as a phone held upright. */
+const FILM_SHAPE = 9 / 16;
 
 /** An icon is not drawn past this many points wide for each of its own hundred pixels. */
 const SHARP = 62;
 
 const between = " · ";
+/** A verse longer than this is not read in the time a picture of the film stands. */
+const FILM_VERSE = 125;
 /** "St." never ends a line, apart from the name it belongs to. */
 const whole = (text: string): string => text.replace(/\b(Sts?\.) /g, "$1\u00a0");
 
@@ -93,13 +112,15 @@ export type Telling = {
   who: Who;
   purify: InPurify;
   pictures: Pictures;
+  /** The look of 2026 is theirs: from before, or since they saved or shared their film a moment ago. */
+  gift?: "had" | "now";
 };
 
 /** The first stone. It falls at once, and lies there until the year has been put together. */
 const stone = (say: Say): Beat => ({ picture: oneStone(), way: "fall", ms: 1500, hold: 1300, tick: "light", words: { head: say.t(`${W}open.stone`) } });
 export const waiting = (say: Say): Scene[] => [{ id: "open", beats: [{ ...stone(say), hold: Infinity }] }];
 
-export function storyOf({ year, away = false, who, purify, pictures }: Telling, say: Say): Scene[] {
+export function storyOf({ year, away = false, who, purify, pictures, gift }: Telling, say: Say): Scene[] {
   const { t, tn } = say;
   const way = wayOf(who);
   // Who came for quiet is given time.
@@ -130,6 +151,7 @@ export function storyOf({ year, away = false, who, purify, pictures }: Telling, 
           tick: "medium",
           spoken: String(NAME_YEAR),
           line: t(`${W}${told ? (told.first ? "open.first" : "open.since") : away ? "away" : "open.oursLine"}`),
+          film: told ? { head: t(`${W}film.mine`) } : { head: t(`${W}open.ours`), line: t(`${W}open.oursLine`) },
         }),
       ],
     },
@@ -140,15 +162,18 @@ export function storyOf({ year, away = false, who, purify, pictures }: Telling, 
   };
 
   if (told) {
-    if (told.first) scene("badge", beat(firstYear(TOLD_YEAR), t(`${W}badge.head`), { line: t(`${W}badge.line`), way: way === "gather" ? "ring" : way, ms: flight(2200), hold: flight(3900), sweep: true, tick: "medium" }));
+    if (told.first) scene("badge", beat(firstYear(TOLD_YEAR), t(`${W}badge.head`), { line: t(`${W}badge.line`), way: way === "gather" ? "ring" : way, ms: flight(2200), hold: flight(3900), sweep: true, tick: "medium", film: { head: t(`${W}film.first`) } }));
     const { day, feast, saint } = told.came!;
     const whose = feast ? t(`${W}came.feast`, { feast: t(`${W}feast.${feast}`) }) : saint ? t(`${W}came.saint`, { saint: say.saint(saint.name) }) : null;
     const seen = feast ? null : pictures.came;
     const aim = who.aim ? t(`${W}came.for.${who.aim}`) : null;
     scene(
       "came",
-      beat(scenery.dayLeaf(Number(day.slice(8))), t(`${W}came.head`, { day: say.day(day) }), { line: [aim, seen ? null : whose].filter(Boolean).join(" ") || undefined }),
-      seen && whose ? beat(oneStone(), whose, icon(seen, saint!.name)) : null,
+      beat(scenery.dayLeaf(Number(day.slice(8))), t(`${W}came.head`, { day: say.day(day) }), {
+        line: [aim, seen ? null : whose].filter(Boolean).join(" ") || undefined,
+        film: { head: t(`${W}film.came`, { day: say.day(day) }), line: (!seen?.leaves && whose) || undefined },
+      }),
+      seen && whose ? beat(oneStone(), whose, { ...icon(seen, saint!.name), film: seen.leaves && { head: whose, ...icon(seen.leaves, saint!.name) } }) : null,
     );
     if (told.days.length > 1) {
       const top = told.months.reduce((a, b) => (b.days > a.days ? b : a));
@@ -156,9 +181,9 @@ export function storyOf({ year, away = false, who, purify, pictures }: Telling, 
       const long = told.days.length >= 20 && told.months.filter((m) => m.days).length > 2;
       scene(
         "days",
-        beat(dome(told.days.length), t(`${W}days.head`), { way: "count", ms: flight(Math.min(3600, 1700 + told.days.length * 9)), spoken: String(told.days.length), line: t(`${W}days.${fewDays(told.days.length) ? "large" : "line"}`), sweep: true }),
+        beat(dome(told.days.length), t(`${W}days.head`), { way: "count", ms: flight(Math.min(3600, 1700 + told.days.length * 9)), spoken: String(told.days.length), line: t(`${W}days.${fewDays(told.days.length) ? "large" : "line"}`), sweep: true, film: { head: t(`${W}film.days`) } }),
         long
-          ? beat(months(row.map((m) => m.days), row.map((m) => say.month(m.month, true))), t(`${W}months.head`, { month: say.month(top.month) }), { line: tn(`${W}months.line`, top.days), way: "pour", ms: flight(2200) })
+          ? beat(months(row.map((m) => m.days), row.map((m) => say.month(m.month, true))), t(`${W}months.head`, { month: say.month(top.month) }), { line: tn(`${W}months.line`, top.days), way: "pour", ms: flight(2200), film: { head: t(`${W}film.month`, { month: say.month(top.month) }), spare: 3 } })
           : null,
       );
     }
@@ -168,7 +193,7 @@ export function storyOf({ year, away = false, who, purify, pictures }: Telling, 
         if (told.prayed < 3) return;
         scene(
           "prayed",
-          beat(number(String(told.prayed)), t(`${W}prayed.head`), { spoken: String(told.prayed), hidden: true }),
+          beat(number(String(told.prayed)), t(`${W}prayed.head`), { spoken: String(told.prayed), hidden: true, film: { head: t(`${W}film.prayed`) } }),
           beat(scenery.candle(), t(`${W}prayed.which`), { line: t(`${W}prayed.${who.faith === "other" ? "yours" : "god"}`), way: "rise", hidden: true }),
         );
       },
@@ -184,58 +209,82 @@ export function storyOf({ year, away = false, who, purify, pictures }: Telling, 
               spoken: String(days),
               line: t(`${W}run.knots`, { day: say.day(from) }),
               over: [{ kind: "cross", at: crossAt(ROPE_CROSS.cx, ROPE_CROSS.top, ROPE_CROSS.high) }],
+              film: { head: t(`${W}film.run`), line: t(`${W}run.knots`, { day: say.day(from) }) },
             }),
           );
-        else scene("run", beat(road(days), t(`${W}run.head`), { way: "walk", ms: flight(2400), line: tn(`${W}run.stones`, days, { day: say.day(from) }) }));
+        else {
+          const line = tn(`${W}run.stones`, days, { day: say.day(from) });
+          scene("run", beat(road(days), t(`${W}run.head`), { way: "walk", ms: flight(2400), line, film: { head: t(`${W}film.run`), line } }));
+        }
       },
       finished: () => {
         const names = told.finished.map((f) => (f.plan ? t(`plans.${f.plan}.name`) : f.title!));
         // Four by name, and the rest as a number: the line stays one that is read at a glance.
-        if (names.length) scene("finished", beat(scenery.scroll(), t(`${W}finished.head`), { line: namesOf(names, names.length > 5 ? 4 : 5) }));
+        const head = t(`${W}finished.head`);
+        if (names.length) scene("finished", beat(scenery.scroll(), head, { line: namesOf(names, names.length > 5 ? 4 : 5), film: { head, line: namesOf(names, 3) } }));
       },
       kept: () => {
         const { verses, marks, notes, saints, verse } = told.kept;
         const line = Object.entries({ verses, marks, notes, saints }).flatMap(([what, n]) => (n ? [tn(`${W}kept.${what}`, n)] : [])).join(between);
-        if (verse) scene("kept", beat(scenery.verseLeaf(), t(`${W}kept.head`), { line, over: [{ kind: "verse", at: scenery.VERSE_PLACE, ...verse }], hold: flight(4600) }));
-        else if (Math.max(verses, marks, notes, saints) > 2) scene("kept", beat(scenery.openBook(), t(`${W}kept.head`), { line }));
+        const film: Filmed = { head: t(`${W}film.kept`), line, ...(verse && verse.text.length > FILM_VERSE ? { picture: scenery.openBook(), over: [] } : {}) };
+        if (verse) scene("kept", beat(scenery.verseLeaf(), t(`${W}kept.head`), { line, over: [{ kind: "verse", at: scenery.VERSE_PLACE, ...verse }], hold: flight(4600), film }));
+        else if (Math.max(verses, marks, notes, saints) > 2) scene("kept", beat(scenery.openBook(), t(`${W}kept.head`), { line, film }));
       },
       feasts: () => {
         if (!told.feasts.length) return;
+        const names = told.feasts.map((f) => t(`${W}feast.${f}`));
+        const first = t(`${W}feasts.nativityLine`);
         scene(
           "feasts",
-          beat(arcade(told.feasts.length), t(`${W}feasts.${told.feasts.length > 1 ? "head" : "single"}`), { line: told.feasts.map((f) => t(`${W}feast.${f}`)).join(between), sweep: true, hold: flight(3900) }),
-          told.feasts.includes("nativity-of-christ") && pictures.nativity ? beat(oneStone(), t(`${W}feasts.nativity`), { ...icon(pictures.nativity, t(`${W}feast.nativity-of-christ`)), line: t(`${W}feasts.nativityLine`) }) : null,
+          beat(arcade(names.length), t(`${W}feasts.${names.length > 1 ? "head" : "single"}`), { line: names.join(between), sweep: true, hold: flight(3900), film: { head: t(`${W}film.feasts`), line: namesOf(names, names.length > 4 ? 3 : 4) } }),
+          told.feasts.includes("nativity-of-christ") && pictures.nativity
+            ? beat(oneStone(), t(`${W}feasts.nativity`), {
+                ...icon(pictures.nativity, t(`${W}feast.nativity-of-christ`)),
+                line: first,
+                film: { head: t(`${W}film.nativity`), line: first },
+              })
+            : null,
         );
       },
       patron: () => {
         if (!told.patron || !pictures.patron) return;
         const { name, day: own, here } = told.patron;
-        scene("patron", beat(oneStone(), t(`${W}patron.head`, { saint: say.saint(name) }), { ...icon(pictures.patron, name), line: own ? t(`${W}patron.${here ? "here" : "day"}`, { day: say.day(own) }) : undefined }));
+        // Where the icon may not leave the phone, the film shows the leaf of the saint's day.
+        const mine = { head: t(`${W}film.patron`, { saint: say.saint(name) }), line: own ? t(`${W}patron.day`, { day: say.day(own) }) : undefined };
+        const film = pictures.patron.leaves ? { ...mine, ...icon(pictures.patron.leaves, name) } : own ? { ...mine, picture: scenery.dayLeaf(Number(own.slice(8))), over: [] } : undefined;
+        scene("patron", beat(oneStone(), t(`${W}patron.head`, { saint: say.saint(name) }), { ...icon(pictures.patron, name), line: own ? t(`${W}patron.${here ? "here" : "day"}`, { day: say.day(own) }) : undefined, film }));
       },
       given: () => {
         const { amens, words, greetings } = told.given;
         const all = amens + words + greetings;
         if (!all) return;
-        scene(
-          "given",
-          beat(ripples(all), t(`${W}given.head`), {
-            way: "ring",
-            line: [amens && tn(`${W}given.amens`, amens), words && tn(`${W}given.words`, words), greetings && tn(`${W}given.greetings`, greetings)].filter(Boolean).join(between),
-          }),
-        );
+        const line = [amens && tn(`${W}given.amens`, amens), words && tn(`${W}given.words`, words), greetings && tn(`${W}given.greetings`, greetings)].filter(Boolean).join(between);
+        scene("given", beat(ripples(all), t(`${W}given.head`), { way: "ring", line, film: { head: t(`${W}film.given`), line } }));
       },
       badges: () => {
         const shown = told.badges.slice(0, 6);
         if (!shown.length) return;
         const names = told.badges.map((id) => t(`profile.badge.${id}`));
-        scene("badges", beat(scenery.roundels(shown.length), t(`${W}badges.${shown.length > 1 ? "head" : "single"}`), { line: namesOf(names, 6), over: scenery.roundelPlaces(shown.length).map((at, i) => ({ kind: "medal", at, id: shown[i], name: names[i] })) }));
+        scene(
+          "badges",
+          beat(scenery.roundels(shown.length), t(`${W}badges.${shown.length > 1 ? "head" : "single"}`), {
+            line: namesOf(names, 6),
+            over: scenery.roundelPlaces(shown.length).map((at, i) => ({ kind: "medal", at, id: shown[i], name: names[i] })),
+            // One alone is told in the app: "badges" is said of several.
+            film: names.length > 1 ? { head: t(`${W}film.badges`), line: namesOf(names, names.length > 4 ? 3 : 4) } : undefined,
+          }),
+        );
       },
     };
     for (const part of orderOf(who)) parts[part]();
   }
 
-  // And Purify's own first year: quick, each month in the picture it is remembered by.
-  const month = (m: number, picture: Picture, by: Way, more?: Partial<Beat>): Beat => beat(picture, t(`${W}month.${m}`), { way: by, ms: 1500, hold: 2500, line: t(`${W}month.${m}Line`, { month: say.month(m), day: say.day(`${TOLD_YEAR}-08-06`) }), ...more });
+  // And Purify's own first year: quick, each month in the picture it is remembered by. In a reader's own film as many of
+  // them as there is time for.
+  const month = (m: number, picture: Picture, by: Way, spare: number, more?: Partial<Beat>): Beat => {
+    const head = t(`${W}month.${m}`);
+    return beat(picture, head, { way: by, ms: 1500, hold: 2500, line: t(`${W}month.${m}Line`, { month: say.month(m), day: say.day(`${TOLD_YEAR}-08-06`) }), film: { head, line: say.month(m), spare }, ...more });
+  };
   scene(
     "ours",
     beat(scenery.mark(), t(`${W}ours.${told ? "head" : "mark"}`), {
@@ -246,20 +295,22 @@ export function storyOf({ year, away = false, who, purify, pictures }: Telling, 
       tick: "medium",
       line: t(`${W}ours.${who.faith === "unsaid" ? "orthodox" : who.faith}`, { day: say.day(FIRST_DAY) }),
       over: [{ kind: "cross", at: scenery.MARK_CROSS }],
+      film: { head: t(`${W}ours.${told ? "head" : "mark"}`), line: t(`${W}ours.orthodox`, { day: say.day(FIRST_DAY) }) },
     }),
   );
   scene(
     "months",
-    month(5, scenery.doors(), "walk"),
-    month(6, scenery.shelf(), "turn"),
-    month(7, scenery.lyre(), "ring"),
-    month(8, scenery.grapes(), "gather"),
-    month(9, scenery.screens(), "turn"),
-    month(10, scenery.bell(), "swing"),
-    month(11, scenery.quill(), "pour"),
-    month(12, scenery.snow(), "snow", { ms: 2100 }),
+    month(5, scenery.doors(), "walk", 5),
+    month(6, scenery.shelf(), "turn", 7),
+    month(7, scenery.lyre(), "ring", 8),
+    month(8, scenery.grapes(), "gather", 6),
+    month(9, scenery.screens(), "turn", 11),
+    month(10, scenery.bell(), "swing", 9),
+    month(11, scenery.quill(), "pour", 10),
+    month(12, scenery.snow(), "snow", 4, { ms: 2100 }),
   );
-  scene("now", beat(number(String(purify.saints)), t(`${W}now.head`), { way: "gather", spoken: String(purify.saints), line: [tn(`${W}now.works`, purify.works), tn(`${W}now.history`, purify.history), tn(`${W}now.languages`, purify.languages)].join(between) }));
+  const now = { head: t(`${W}now.head`), line: [tn(`${W}now.works`, purify.works), tn(`${W}now.history`, purify.history), tn(`${W}now.languages`, purify.languages)].join(between) };
+  scene("now", beat(number(String(purify.saints)), now.head, { way: "gather", spoken: String(purify.saints), line: now.line, film: now }));
   scene("next", beat(scenery.ship(), t(`${W}next.head`), { way: "ring", ms: 2200, line: t(`${W}next.line`) }));
 
   // The last picture is theirs: what somebody from where they come from knows at a glance.
@@ -272,12 +323,31 @@ export function storyOf({ year, away = false, who, purify, pictures }: Telling, 
     unsaid: () => beat(scenery.lamp(), t(`${W}last.glory`)),
   }[who.faith]();
   const line = away ? "away" : `last.${who.returning ? "back" : (who.faith === "orthodox" && who.goes) || who.faith === "unsaid" ? "chrysostom" : who.faith === "other" ? "open" : "parish"}`;
-  scene("last", { ...last, ms: flight(2600), sweep: true, tick: "medium", words: { ...last.words!, line: whole(t(`${W}${line}`)) } });
+  scene("last", {
+    ...last,
+    ms: flight(2600),
+    sweep: true,
+    tick: "medium",
+    words: { ...last.words!, line: whole(t(`${W}${line}`)) },
+    // "Thank you for being here" is ours to say, not theirs.
+    film: { head: who.faith === "other" ? t(`${W}${told ? "film.mine" : "open.ours"}`) : last.words!.head, line: ADDRESS },
+  });
+  // Whose year could not be reached is asked for it again instead.
+  if (away) return scenes;
 
-  // And the look of 2026 is theirs: the same stones by day, and for its floor their own year (./stones/day.ts). Whose year
-  // could not be reached is asked for it again instead.
+  // All of it as a film of their own, to keep and to send. Saved or shared, either one, and the look of 2026 is theirs.
+  const film = scenery.iconPlace(FILM_SHAPE);
+  scene(
+    "film",
+    beat(scenery.iconWall(FILM_SHAPE), t(`${W}film.${told ? "head" : "ours"}`), {
+      hold: Infinity,
+      over: [{ kind: "film", at: film }],
+      line: gift === "had" ? undefined : t(`${W}film.line`, { look: t(`${W}look.name`) }),
+    }),
+  );
+  // The same stones by day, and for the look's floor their own year (./stones/day.ts).
   const own = floorDays(told?.days);
-  if (!away)
+  if (gift)
     scene("gift", {
       picture: yearFloor(own),
       way: "pave",
