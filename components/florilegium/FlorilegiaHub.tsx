@@ -25,6 +25,7 @@ import { useIsNative } from "@/lib/platform/native";
 import { useCoversVersion } from "@/lib/readAloud/useCovers";
 import { todayKey } from "@/lib/rhythm/dayKey";
 import { movePage } from "@/lib/ui/inPageMove";
+import { useAfterOpening, useRowsNow } from "@/lib/ui/useRowsNow";
 import { useMounted } from "@/lib/useMounted";
 
 import { GatheringTile } from "./GatheringTile";
@@ -38,6 +39,8 @@ import { WholePassages } from "./WholePassages";
 
 /** The first tiles stand on the first screen, and their pictures come with the page. */
 const AT_ONCE = 4;
+/** What a phone shows of the page as it opens is drawn at once; the rest the moment after (lib/ui/useRowsNow.ts). */
+const phone = () => typeof window !== "undefined" && window.innerWidth < 700;
 
 export function FlorilegiaHub({ readOnly = false }: { readOnly?: boolean } = {}) {
   const { t } = useTranslate();
@@ -52,6 +55,8 @@ export function FlorilegiaHub({ readOnly = false }: { readOnly?: boolean } = {})
   const [sharing, setSharing] = useState<DeckLine | null>(null);
   const tiles = useRef<HTMLUListElement>(null);
   const lines = useMemo(() => (today ? deckLines(florilegia, todayKey(today)) : []), [florilegia, today]);
+  const drawn = useRowsNow(florilegia.length, phone() ? AT_ONCE : 24);
+  const after = useAfterOpening();
   const opened = useMemo(() => (open ? { item: open.item, gathering: { title: open.florilegium.title, href: gatheringHref(open.florilegium.id) } } : null), [open]);
 
   // The gatherings are on the device: the first drawing of a page opened by its address has none of them yet.
@@ -80,7 +85,7 @@ export function FlorilegiaHub({ readOnly = false }: { readOnly?: boolean } = {})
             data-florilegium-yours=""
             className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(min(100%,calc(148px*var(--letters,1))),1fr))] gap-3 md:grid-cols-[repeat(auto-fill,minmax(calc(190px*var(--letters,1)),1fr))]"
           >
-            {florilegia.map((f, i) => (
+            {florilegia.slice(0, drawn).map((f, i) => (
               <li key={f.id}>
                 <GatheringTile f={f} native={native} lazy={i >= AT_ONCE} />
               </li>
@@ -89,7 +94,8 @@ export function FlorilegiaHub({ readOnly = false }: { readOnly?: boolean } = {})
         </section>
       )}
 
-      {readOnly ? null : (
+      {/* With nothing gathered yet these stand on the first screen. */}
+      {readOnly || !(after || empty || !phone()) ? null : (
         <>
           <WholePassages florilegia={florilegia} native={native} />
           <HowToGather />

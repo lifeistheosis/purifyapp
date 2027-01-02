@@ -7,7 +7,7 @@ import { lineForDay } from "./todayLine";
 export type DeckLine = { item: FlorilegiumItem; florilegium: Florilegium; today: boolean };
 
 /** At most so many: a first look, not the whole of it. */
-export const DECK_MOST = 8;
+export const DECK_MOST = 6;
 
 /** Who a line is from, as the deck tells two voices apart. */
 const voice = (item: FlorilegiumItem) => (item.kind === "scripture" ? `book:${item.book}` : `father:${item.saintSlug ?? item.author}`);

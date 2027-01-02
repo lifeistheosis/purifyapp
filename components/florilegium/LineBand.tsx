@@ -25,7 +25,9 @@ import { SourceMark } from "./Cover";
 /** Words longer than this are set a step smaller, as on Today. */
 export const LONG_WORDS = 90;
 
-const letters = () => Number(getComputedStyle(document.documentElement).getPropertyValue("--letters")) || 1;
+// Read from where it is written (lib/ui/phoneTextSize.ts), never as a computed style: every card asks, and each asking would
+// have the whole page's styles worked out anew while it opens.
+const letters = () => Number(document.documentElement.style.getPropertyValue("--letters")) || 1;
 
 /** Whether the phone's letters are so large that two things no longer stand side by side. */
 export function useLargeLetters(): boolean {
@@ -86,6 +88,7 @@ export function LineBand({
   item,
   picture,
   small = false,
+  faceLater = false,
   eyebrow,
   fold,
   textLang,
@@ -96,6 +99,8 @@ export function LineBand({
   picture: SourcePicture | null;
   /** His face small at the foot, whatever picture there is of him: it stands large on the page already, or his words are long. */
   small?: boolean;
+  /** Its place is kept and his face is not drawn yet: the card is not on the screen. */
+  faceLater?: boolean;
   /** The quiet line over the words: the gathering they are kept in. */
   eyebrow?: ReactNode;
   /** The most lines the words take, where the card stands beside others. */
@@ -137,7 +142,7 @@ export function LineBand({
       data-mock-why="the portrait stands on the side the speaker looks from, in every language (lib/today/saintFaces.ts, standsOn)"
       className={cn("relative flex min-h-full flex-1", side && "min-h-[216px]")}
     >
-      {face && side ? (
+      {face && side && !faceLater ? (
         <FacePortrait
           key={face.key}
           face={{ src: face.src, avif: face.avif, point: face.point, fallback: face.fallback && item.kind === "father" ? { src: face.fallback.src, point: face.fallback.point } : null }}
@@ -163,6 +168,10 @@ export function LineBand({
     </div>
   );
 }
+
+/** What a button over a picture says of itself: the house's dark plate (app/pieces.css), the same in every look. */
+export const overPicture = (over: boolean) =>
+  over ? { "data-over": "", "data-mock-allow": "palette", "data-mock-why": "the dark plate of a button over a picture, the same in every look" } : {};
 
 /** A picture that is sharp at a card's height: the portraits and the books' covers. The carried icons are 250 to 575 pixels wide, and stand small. */
 export function standsLarge(picture: SourcePicture): boolean {

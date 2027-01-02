@@ -11,9 +11,10 @@
 // Words the phone keeps (useFlorilegia), so this works signed out and with no connection. The Plus gate is upstream, where
 // the action is offered.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { useFolds } from "@/components/theology/useFolds";
 import { Check } from "@/components/ui/icons/Check";
 import { Plus } from "@/components/ui/icons/Plus";
 import { Sheet } from "@/components/ui/Sheet";
@@ -105,17 +106,7 @@ function Picker({ open, item, onClose, onGathered }: Props) {
   return (
     <Sheet open={open} onClose={onClose} title={t(naming ? "study.florilegium.nameNewGathering" : "study.florilegium.gatherInto")} desktop keyboard bodyClassName="pt-1">
       {item ? (
-        <figure className="ui-card flex items-start gap-3 p-3.5" data-gather-line="">
-          <SourceMark picture={linePicture(item, native)} book={item.kind === "scripture"} />
-          <div className="min-w-0 flex-1">
-            <blockquote {...wordsSaid(item)} className="line-clamp-2 font-serif text-ui leading-[1.5] text-ink" data-mock-allow="cut" data-mock-why="the words being gathered, named and not read: two lines tell which they are">
-              {item.text}
-            </blockquote>
-            <figcaption {...(item.kind === "father" ? wordsSaid(item) : { dir: "auto" as const })} className="ui-caption mt-1">
-              {itemSource(item)}
-            </figcaption>
-          </div>
-        </figure>
+        <TheLine item={item} native={native} />
       ) : null}
       <p className="sr-only" aria-live="polite">
         {into !== null ? t("study.florilegium.gatheredInto", { name: florilegia.find((f) => f.id === into)?.title ?? "" }) : ""}
@@ -176,5 +167,25 @@ function Picker({ open, item, onClose, onGathered }: Props) {
         </ul>
       )}
     </Sheet>
+  );
+}
+
+/** The line being gathered, over the list: whose it is, and the first of its words. */
+function TheLine({ item, native }: { item: FlorilegiumItemInput; native: boolean }) {
+  const line = useRef<HTMLElement>(null);
+  useFolds(line, item.text);
+  return (
+    <figure ref={line} className="ui-card flex items-start gap-3 p-3.5" data-gather-line="">
+      <SourceMark picture={linePicture(item, native)} book={item.kind === "scripture"} />
+      <div className="min-w-0 flex-1">
+        {/* Two lines tell which words are being gathered; longer ones fade, as every fold does. */}
+        <blockquote {...wordsSaid(item)} data-card-words="" className="post-fold font-serif text-ui text-ink" style={{ lineHeight: 1.5, "--fold-lines": 2, "--fold-lead": 1.5 } as CSSProperties}>
+          {item.text}
+        </blockquote>
+        <figcaption {...(item.kind === "father" ? wordsSaid(item) : { dir: "auto" as const })} className="ui-caption mt-1">
+          {itemSource(item)}
+        </figcaption>
+      </div>
+    </figure>
   );
 }

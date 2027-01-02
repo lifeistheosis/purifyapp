@@ -34,6 +34,7 @@ import { useCoversVersion } from "@/lib/readAloud/useCovers";
 import { shareText } from "@/lib/share/shareImage";
 import { movePage } from "@/lib/ui/inPageMove";
 import { printPart } from "@/lib/ui/printPart";
+import { useAfterOpening, useRowsNow } from "@/lib/ui/useRowsNow";
 import { useUndo } from "@/lib/ui/useUndo";
 import { useMounted } from "@/lib/useMounted";
 
@@ -50,6 +51,9 @@ import { PassageSheet } from "./PassageSheet";
 
 // Before the browser draws, where there is one: the bar takes the gathering's name in the same frame as the page.
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
+/** The cards a phone shows under the head as the page opens, and a tablet. The rest are drawn the moment after (lib/ui/useRowsNow.ts). */
+const firstCards = () => (typeof window !== "undefined" && window.innerWidth < 700 ? 2 : 5);
 
 /** Words longer than this take the whole width of their card: beside a face they would stand twelve lines tall. */
 const BESIDE_A_FACE = 170;
@@ -80,6 +84,8 @@ export function FlorilegiumDetail({ id, readOnly = false }: { id: string; readOn
   const faces = f ? gatheringPictures(f, native) : [];
   const head = headShape(faces.length);
   const list = useRef<HTMLUListElement>(null);
+  const drawn = useRowsNow(cards.length, firstCards());
+  const opened = useAfterOpening();
   const undo = useUndo();
   const [line, setLine] = useState<OpenLine | null>(null);
   const [passage, setPassage] = useState<readonly VerseItem[] | null>(null);
@@ -183,7 +189,7 @@ export function FlorilegiumDetail({ id, readOnly = false }: { id: string; readOn
 
         {cards.length > 0 ? (
           <ul ref={list} className="mt-6 grid gap-3" data-gathering-lines="">
-            {cards.map((c) => (
+            {cards.slice(0, drawn).map((c) => (
               <li key={c.g.key} data-card={c.g.key} className="min-w-0">
                 {card(c)}
               </li>
@@ -198,9 +204,10 @@ export function FlorilegiumDetail({ id, readOnly = false }: { id: string; readOn
         </div>
       ) : null}
 
-      <GatheringPages title={f.title} />
+      {opened ? <GatheringPages title={f.title} /> : null}
 
-      {readOnly ? null : (
+      {/* Nothing is asked for before the page has opened: the sheets come with the rest of it. */}
+      {readOnly || !opened ? null : (
         <>
           <LineSheet
             open={line}

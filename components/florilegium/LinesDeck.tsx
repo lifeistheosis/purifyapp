@@ -14,8 +14,9 @@ import { Share } from "@/components/ui/icons/Share";
 import { cn } from "@/lib/cn";
 import type { DeckLine } from "@/lib/florilegium/deck";
 import { linePicture } from "@/lib/florilegium/pictures";
+import { useRowsNow } from "@/lib/ui/useRowsNow";
 
-import { LineBand, sourceOf } from "./LineBand";
+import { LineBand, overPicture, sourceOf } from "./LineBand";
 
 /** The most lines a card's words take before they fold: the cards share one height, and the first two covers under them stay on the screen. */
 const FOLD = 8;
@@ -23,6 +24,8 @@ const FOLD = 8;
 export function LinesDeck({ lines, native, onOpen, onShare }: { lines: readonly DeckLine[]; native: boolean; onOpen: (line: DeckLine) => void; onShare: (line: DeckLine) => void }) {
   const { t } = useTranslate();
   const root = useRef<HTMLUListElement>(null);
+  // The cards share one height, so all their words are there at once; the faces a phone does not show yet come after the page.
+  const faces = useRowsNow(lines.length, 2);
   const key = useMemo(() => lines.map((l) => l.item.id).join(" "), [lines]);
   useFolds(root, key);
   if (lines.length === 0) return null;
@@ -33,7 +36,7 @@ export function LinesDeck({ lines, native, onOpen, onShare }: { lines: readonly 
       data-florilegium-deck={lines.length}
       className={cn("no-scrollbar -mx-5 flex items-stretch gap-3 px-5 md:-mx-8 md:px-8", !one && "snap-x snap-mandatory scroll-px-5 overflow-x-auto overscroll-x-contain md:scroll-px-8")}
     >
-      {lines.map((line) => (
+      {lines.map((line, i) => (
         <li key={line.item.id} className={cn("flex shrink-0 snap-start", one ? "w-full max-w-[520px]" : "w-[min(calc(100%-28px),400px)]")}>
           <article data-deck-line={line.item.kind} className="ui-card today-band relative isolate flex w-full p-0">
             <button
@@ -48,6 +51,7 @@ export function LinesDeck({ lines, native, onOpen, onShare }: { lines: readonly 
               item={line.item}
               picture={linePicture(line.item, native)}
               fold={FOLD}
+              faceLater={i >= faces}
               eyebrow={
                 line.today ? (
                   t("nav.today")
@@ -64,7 +68,7 @@ export function LinesDeck({ lines, native, onOpen, onShare }: { lines: readonly 
                   aria-label={t("today.verse.shareAsPicture")}
                   onClick={() => onShare(line)}
                   data-deck-share=""
-                  data-over={over ? "" : undefined}
+                  {...overPicture(over)}
                   className="ui-icon tap-press relative z-[2]"
                 >
                   <Share size={20} />

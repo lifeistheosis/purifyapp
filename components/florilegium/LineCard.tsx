@@ -16,7 +16,7 @@ import { lineHref } from "@/lib/florilegium/href";
 import type { SourcePicture } from "@/lib/florilegium/pictures";
 
 import { SourceMark } from "./Cover";
-import { Leads, LineBand, SourceLink, sourceOf, wordsSaid } from "./LineBand";
+import { Leads, LineBand, overPicture, SourceLink, sourceOf, wordsSaid } from "./LineBand";
 
 /** A note beside a line, in the reader's own words: the app's sans, on the card's second ground. Touched, it is written on. */
 export function LineNote({ note, onEdit, className }: { note: string; onEdit?: () => void; className?: string }) {
@@ -45,7 +45,7 @@ export function LineNote({ note, onEdit, className }: { note: string; onEdit?: (
 function MoreButton({ name, over = false, onClick }: { name: string; over?: boolean; onClick: () => void }) {
   const { t } = useTranslate();
   return (
-    <button type="button" aria-haspopup="dialog" aria-label={`${t("journal.page.more")}: ${name}`} onClick={onClick} data-line-more="" data-print-hide="" data-over={over ? "" : undefined} className="ui-icon tap-press relative z-[1] shrink-0">
+    <button type="button" aria-haspopup="dialog" aria-label={`${t("journal.page.more")}: ${name}`} onClick={onClick} data-line-more="" data-print-hide="" {...overPicture(over)} className="ui-icon tap-press relative z-[1] shrink-0">
       <More size={20} />
     </button>
   );
