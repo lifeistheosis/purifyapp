@@ -66,6 +66,14 @@ describe("the chapter's pill", () => {
 });
 
 describe("the dock", () => {
+  // The pill carries the sound's button; the dock takes the pill's place the moment a chapter is read aloud. Until 2.1
+  // it showed the button only while a sound played already, so a reader listening could begin one only through the
+  // settings (his note 23 took it out of there) or the player. Now it stands where the pill had it.
+  it("keeps the sound's own button, a sound playing or not", () => {
+    expect(DOCK).toMatch(/<\/button>\s*<AmbienceButton variant="bar" \/>\s*<button\s+type="button"\s+onClick=\{toggle\}/);
+    expect(DOCK).not.toContain("useAmbience");
+  });
+
   it("stays in focus mode, where the plates' chapter goes", () => {
     const wrapper = DOCK.slice(DOCK.indexOf("data-reader-dock"), DOCK.indexOf("data-reader-dock") + 900);
     expect(wrapper).not.toContain("data-reader-chrome");

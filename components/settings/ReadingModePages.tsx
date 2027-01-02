@@ -4,9 +4,9 @@
 // its name, so each is shown as it really is (his note 9 of build 80). John 1
 // is drawn once on the screen, in the text size's preview (2.1, round 12, 7).
 //
-// The same palettes and the same Plus gate as the chips the Bible's own
-// settings keep (components/reader/ReadingModeChips.tsx): Dark, Light and True
-// black for every reader; Candlelight and Monastery with Plus, marked so only
+// The same palettes and the same Plus gate as the reader's own settings, which
+// hold every look on one shelf (components/reader/settings/Looks.tsx): Dark,
+// Light and True black for every reader; Candlelight and Monastery with Plus, marked so only
 // where the gate has said no. The other looks are chosen on a page of their
 // own, which this row's head opens (./ReadingModeGallery.tsx); a look that is
 // applied stands here too, so it can be seen and put down from Settings.
@@ -278,7 +278,6 @@ export function GoalTile({
   open,
   font,
   onToggle,
-  swatch = false,
   inside = false,
 }: {
   mode: ReadingMode;
@@ -286,7 +285,6 @@ export function GoalTile({
   open: boolean;
   font: ReaderFont;
   onToggle: () => void;
-  swatch?: boolean;
   /** How far the reader is, in the tile itself: on a row of tiles a line under two of them left the rest over an empty
    *  strip (his note 10: the gap under the reading modes). */
   inside?: boolean;
@@ -294,15 +292,8 @@ export function GoalTile({
   const { t } = useTranslate();
   const name = mode.labelKey ? t(mode.labelKey) : mode.label;
   return (
-    <button type="button" data-palette-goal={mode.id} aria-haspopup="dialog" aria-expanded={open} onClick={onToggle} className={swatch ? "set-mode" : "look tap-press"}>
-      {swatch ? (
-        <>
-          <Swatch id={mode.id} />
-          <span className="set-mode-name">{name}</span>
-        </>
-      ) : (
-        <LookTile id={mode.id} name={name} font={font} marks={inside ? <EarnMarks goal={mode.id as keyof EarnedPalettes} progress={progress} /> : null} />
-      )}
+    <button type="button" data-palette-goal={mode.id} aria-haspopup="dialog" aria-expanded={open} onClick={onToggle} className="look tap-press">
+      <LookTile id={mode.id} name={name} font={font} marks={inside ? <EarnMarks goal={mode.id as keyof EarnedPalettes} progress={progress} /> : null} />
       {inside ? null : <EarnMarks goal={mode.id as keyof EarnedPalettes} progress={progress} />}
     </button>
   );

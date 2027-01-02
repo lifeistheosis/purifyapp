@@ -4,52 +4,34 @@ import { useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { PrayWith } from "@/components/player/PrayWith";
-import { ArtPlate } from "@/components/prayers/ArtPlate";
+import { StageIcon } from "@/components/prayers/StageIcon";
 import { Sheet } from "@/components/ui/Sheet";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { Bookmark } from "@/components/ui/icons/Bookmark";
+import { Check } from "@/components/ui/icons/Check";
 import { Info } from "@/components/ui/icons/Info";
-import type { Rule } from "@/lib/prayers/types";
 import { textDir } from "@/lib/i18n/textDir";
-import { serviceHeadArt } from "@/lib/prayers/serviceArt";
+import { headIcon } from "@/lib/prayers/headIcon";
+import type { Rule } from "@/lib/prayers/types";
 
 /**
- * The head of a prayer page (1.7, the owner's note 16): the prayer's icon on
- * its dark plate, its name, how long it is, and the way in, on the first
- * screen of a phone, as a chant's page and a walked book's page begin.
+ * The head of a prayer's page, drawn anew for 2.1 (N25, Ven's word for the whole Prayers section: "i want a full redesign").
+ * From the top: the prayer's icon whole on the page, its name, one quiet line (how long it is, its parts and, once prayed,
+ * "Prayed today"), Begin, and under it what else can be done, each thing once. It is one still screen on a phone; where
+ * everything stands and how it fits: components/prayers/prayer-pages.css.
  *
- *  - Begin goes to the first prayer. It always begins: a prayer page keeps
- *    no place and offers no "continue" (the owner, 2026-10-16: no retention
- *    loops inside prayers).
- *  - Share, and the bookmark that keeps the whole rule in Saved, drawn as
- *    the app's icons, never as characters.
+ *  - The icon is the one its row wears in the prayer book (lib/prayers/headIcon.ts), and it is what flies here from there
+ *    (lib/ui/routeMotion.ts). Until 2.1 an icon lay under the clear bar and the name over its foot, so the buttons of the bar
+ *    and the letters stood on faces.
+ *  - Begin always begins: a prayer's page keeps no place and never says "continue" (the owner, 2026-10-16: no retention loops
+ *    inside prayers). Prayed today, it says "Pray again" and steps back; it clears today's ticks, so the prayer begins from
+ *    its top, and the day stays kept (his word of 2026-12-20: "Reset" read like undo).
+ *  - Save, Share and About are plain, each its mark beside its word, with no box (his yes of 2026-12-20: "the page has one
+ *    thing to do").
+ *  - Pray with: a chant for everyone, ambience with Plus (components/player/PrayWith.tsx).
+ *  - What the prayer is stands behind About on every screen (his note, 2026-12-23).
  *
- * Redrawn for 1.9 (build 89 note 7, his words: "I don't like the share
- * button like that. I don't like the bookmark button like that. And I don't
- * like the beginning button looking like that"): one way in, Begin, wide and
- * plain, and on either side of it the two quiet marks as one pair, Save and
- * Share, round, 44px, alike.
- *
- * Redrawn again for 2.1 (designs-2, his yes of 2026-12-18: "yes to both"): on
- * a phone the icon fills the head from the screen's top, under the clear bar
- * the route mounts (MobileTopBar overlay), and melts into the page, the name
- * standing on its foot; a tablet and a computer keep the plate. Begin stands
- * alone and wide. The count says "parts": one service made of its parts, not
- * prayers to choose from.
- *
- * And made plainer for 2.1 (round 12, 4, his yes of 2026-12-20: "the page has
- * one thing to do"): the name, then one quiet line (its length, its parts and,
- * once prayed, "Prayed today"), then Begin, and under it the page's quiet
- * actions as plain words beside their marks, with no box: Save, Share and, on
- * a phone, About (on a computer the words stand under the head). The line
- * that described the prayer under its name went; About holds what it is.
- *  - Pray with: chant for everyone, ambience with Plus (components/player/
- *    PrayWith.tsx).
- *  - What the prayer is and how it is prayed: on a phone in a sheet, so the
- *    head stays one screen; beside it on a computer.
- *
- * The page's one h1 is here; the slim bar above (MobileTopBar, mounted by
- * the route) takes the name once it has scrolled away.
+ * The page's one h1 is here; the bar above (MobileTopBar, mounted by the route) takes the name once it has scrolled away.
  */
 export function ServiceHeader({
   rule,
@@ -67,18 +49,15 @@ export function ServiceHeader({
   rule: Rule;
   title: string;
   titleId: string;
+  /** Whose icon it is (lib/prayers/headIcon.ts). */
   artId: string;
-  /** Kept today, on this device or another: the quiet done mark, never a count. */
+  /** Kept today, on this device or another: said once, never a count. */
   kept: boolean;
   bookmarked: boolean;
   /** Absent where the page cannot be kept whole in Saved. */
   onBookmark?: () => void;
   onBegin: () => void;
-  /**
-   * Takes back the day's mark, beside the mark itself: it stood under "The rule is complete for
-   * today", where a thumb rests after the last prayer, one stray tap from undoing the day (2.1, the
-   * fifty, 7, his yes of 2026-12-14). Absent before the page knows the day's marks.
-   */
+  /** Takes back today's ticks, for a prayer prayed again. Absent before the page knows the day's marks. */
   onReset?: () => void;
   /** The language the prayers' words are in. */
   contentLang: string;
@@ -87,106 +66,82 @@ export function ServiceHeader({
 }) {
   const { t, tn } = useTranslate();
   const [about, setAbout] = useState(false);
-  const head = serviceHeadArt(artId);
-  const meta = [
-    t("prayers.reader.aboutMin", { min: rule.estimatedMinutes }),
-    tn("prayers.reader.partCount", rule.prayers.length),
-    rule.jurisdiction,
+  const icon = headIcon(artId);
+  const again = kept && Boolean(onReset);
+  const facts = [
+    t("today.minRead", { count: rule.estimatedMinutes }),
+    // One prayer is no service made of parts.
+    rule.prayers.length > 1 ? tn("prayers.reader.partCount", rule.prayers.length) : "",
   ].filter(Boolean);
 
   return (
-    <header data-words-leave="" className="flex flex-col items-center text-center">
-      {/* The phone's head: the icon from the screen's top, under the clear bar (.under-topbar), melting into the
-          page (.picture-melt), as a chant's page does. The section's own padding is taken back so it runs edge
-          to edge. A tablet and a computer keep the plate. Whichever is shown takes the icon that led here, from Prayers
-          or from the Hours (lib/ui/routeMotion.ts). */}
-      <div data-prayer-head-picture="" data-carry-into="" className="under-topbar pointer-events-none relative -mx-5 -mt-8 w-[calc(100%+2.5rem)] md:hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element -- the app's own file, as ArtPlate draws it */}
-        <img src={head.src} alt="" fetchPriority="high" decoding="async" style={{ objectPosition: head.focus }} className="picture-melt aspect-[4/5] max-h-[62svh] w-full object-cover" />
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-night/80 to-transparent" />
+    <header className="prayer-head">
+      <div className="prayer-stage">
+        <StageIcon icon={icon} data-prayer-head-picture="" data-carry-into="" />
       </div>
-      <ArtPlate id={artId} size="md" head className="hidden md:block" />
-      <h1
-        id={titleId}
-        className="doctrine-shadow relative -mt-16 text-title leading-[1.12] text-paper text-balance md:mt-6 md:text-heading"
-      >
-        {title}
-      </h1>
-      {/* One quiet line: how long, how many parts and, once prayed, that it was, and Pray again, which clears today's
-          ticks so Begin starts from the top while the day stays kept (his word of 2026-12-20: "Reset" read like undo). */}
-      <p data-service-line="" className="doctrine-shadow relative mt-2 font-sans text-caption text-paper/50">
-        {meta.join(" · ")}
-        {kept ? (
-          <span data-rule-kept="">
-            {" · "}
-            {t("shop.prayedToday")}
-          </span>
-        ) : null}
-        {kept && onReset ? (
-          <>
-            <span aria-hidden>{" · "}</span>
-            <button type="button" onClick={onReset} data-rule-reset="" className="tap-press hit-44 font-medium text-paper/55 hover:text-paper">
-              {t("prayers.prayAgain")}
-            </button>
-          </>
-        ) : null}
-      </p>
+      <div className="prayer-head-words">
+        <h1 id={titleId} className="prayer-name">
+          {title}
+        </h1>
+        <p data-service-line="" className="prayer-line">
+          {facts.join(" · ")}
+          {kept ? (
+            <>
+              {" · "}
+              <span data-rule-kept="" className="prayer-kept">
+                <Check size={15} />
+                {t("shop.prayedToday")}
+              </span>
+            </>
+          ) : null}
+        </p>
 
-      {/* Begin alone, wide, the one white thing on the screen; under it the quiet actions as plain words
-          beside their marks, with no box (.prayer-action). Two or three, they share the row evenly: About is
-          the phone's (and a tablet's in the apps), as the words stand under the head on a computer. */}
-      <div data-service-actions="" className="mt-7 w-full max-w-[360px]">
-        <button
-          type="button"
-          onClick={onBegin}
-          className="ui-full w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
-        >
-          {t("today.prayNow.begin")}
-        </button>
-        <div data-service-quiet="" className="mt-2 flex flex-wrap gap-2">
-          {onBookmark ? (
-            <button
-              type="button"
-              onClick={onBookmark}
-              aria-pressed={bookmarked}
-              className="prayer-action tap-press"
-            >
-              <Bookmark size={18} filled={bookmarked} />
-              {/* Save and Saved, the Bible's own pair (ChapterBookmarkButton): near enough in width in every
-                  language that the mark and its word stay where the finger left them. "Bookmarked" ran 48px
-                  wider in English, and the two, centred in their share of the row, jumped 24px sideways at
-                  the tap (gate 2.1-4, the motion walk on six prayer pages). */}
-              <span>{bookmarked ? t("common.saved") : t("common.save")}</span>
-            </button>
-          ) : null}
-          <ShareButton title={title} action />
-          {rule.intro ? (
-            <button
-              type="button"
-              onClick={() => setAbout(true)}
-              aria-haspopup="dialog"
-              className="prayer-action tap-press"
-            >
-              <Info size={18} />
-              <span>{t("chants.tab.about")}</span>
-            </button>
-          ) : null}
+        <div data-service-actions="">
+          <button
+            type="button"
+            onClick={() => {
+              if (again) onReset?.();
+              onBegin();
+            }}
+            data-kept={again || undefined}
+            className="ui-full tap-press prayer-begin focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
+          >
+            {t(again ? "prayers.prayAgain" : "today.prayNow.begin")}
+          </button>
+          <div data-service-quiet="" className="prayer-head-quiet">
+            {onBookmark ? (
+              <button type="button" onClick={onBookmark} aria-pressed={bookmarked} className="prayer-action tap-press">
+                <Bookmark size={18} filled={bookmarked} />
+                {/* Save and Saved, the Bible's own pair (ChapterBookmarkButton): near enough in width in every
+                    language that the mark and its word stay where the finger left them. "Bookmarked" ran 48px
+                    wider in English, and the two, centred in their share of the row, jumped 24px sideways at
+                    the tap (gate 2.1-4, the motion walk on six prayer pages). */}
+                <span>{bookmarked ? t("common.saved") : t("common.save")}</span>
+              </button>
+            ) : null}
+            <ShareButton title={title} action />
+            {rule.intro ? (
+              <button
+                type="button"
+                onClick={() => setAbout(true)}
+                aria-haspopup="dialog"
+                className="prayer-action tap-press"
+              >
+                <Info size={18} />
+                <span>{t("prayers.reader.about")}</span>
+              </button>
+            ) : null}
+          </div>
         </div>
+
+        <PrayWith className="prayer-head-with" />
+
+        {notInYourLanguage ? <p className="prayer-head-tongue">{t("prayers.reader.notInYourLanguage")}</p> : null}
       </div>
 
-      <PrayWith className="mt-5 justify-center" />
-
-      {notInYourLanguage ? (
-        <p className="mt-3 font-sans text-caption text-paper/50">{t("prayers.reader.notInYourLanguage")}</p>
-      ) : null}
-
-      {/* The words about the prayer, behind About on every screen (his note, 2026-12-23: on a computer it opened
-          nothing). A computer had them under the head as well, set to the left of a page that is centred, so they
-          stood there and in the window: once is enough, and the page is its name, one quiet line and Begin, as he
-          chose it (round 12, 4). */}
       {rule.intro ? (
         <Sheet open={about} onClose={() => setAbout(false)} title={t("prayers.reader.aboutThis")} desktop>
-          <p lang={contentLang} dir={textDir(contentLang)} className="font-serif text-body leading-[1.75] text-paper/80">
+          <p lang={contentLang} dir={textDir(contentLang)} className="font-serif text-body leading-[1.75] text-ink">
             {rule.intro}
           </p>
         </Sheet>

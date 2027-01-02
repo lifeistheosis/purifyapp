@@ -79,12 +79,11 @@ describe("the end of a rule", () => {
     // stands beside the day's mark at the head of the page.
     expect(END).not.toContain('t("prayers.rope.reset")');
     const head = fs.readFileSync(path.join(process.cwd(), "components/prayers/service/ServiceHeader.tsx"), "utf8");
-    // In the head's one quiet line since 2.1 (round 12, 4).
-    expect(head).toMatch(/\{t\("shop\.prayedToday"\)\}\s*<\/span>\s*\) : null\}\s*\{kept && onReset \? \(/);
-    expect(head).toContain('data-rule-reset=""');
-    // Named Pray again from 2.1 (his word of 2026-12-20, through the overseer: rename it, keep its place), shown
-    // only once the prayer is prayed that day; "Reset" read like undo.
-    expect(head).toMatch(/data-rule-reset=""[^>]*>\s*\{t\("prayers\.prayAgain"\)\}\s*<\/button>/);
+    // The head's one button says Pray again once the prayer is prayed that day, in the quiet fill, and begins it from the
+    // top (2.1, N25): it stood in the quiet line as a word of its own, and "Reset" before it read like undo.
+    expect(head).toMatch(/onClick=\{\(\) => \{\s*if \(again\) onReset\?\.\(\);\s*onBegin\(\);\s*\}\}/);
+    expect(head).toContain('{t(again ? "prayers.prayAgain" : "today.prayNow.begin")}');
+    expect(head).toContain("data-kept={again || undefined}");
     expect(head).not.toContain('t("prayers.rope.reset")');
     const en = JSON.parse(fs.readFileSync(path.join(process.cwd(), "lib/i18n/messages/en.json"), "utf8"));
     expect(en["prayers.prayAgain"]).toBe("Pray again");

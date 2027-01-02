@@ -1,0 +1,4 @@
+import { launch, his } from "../lib.mjs"; const b = await launch(); const T = process.env.TAG;
+for (const [w, h] of [[434, 964], [390, 844], [360, 640]]) for (const p of ["/saints/apostle-peter/", "/councils/nicaea-325/", "/topics/"]) { const a = await his(b, p, { w, h, wait: 1500 });
+  const r = await a.page.evaluate(() => { const rows = [...document.querySelectorAll('a.ui-card.ui-row[href^="/history/"]')].filter((e) => e.checkVisibility()); rows[0]?.scrollIntoView({ block: "center", behavior: "instant" }); return { rows: rows.length, over: rows.filter((e) => [...e.children].some((c) => c.getBoundingClientRect().right > e.getBoundingClientRect().right + 0.5)).length }; });
+  console.log(T, w, p, JSON.stringify(r)); if (r.rows && w === 390) { await a.page.waitForTimeout(300); await a.page.screenshot({ path: `pics/hist-${T}-${p.split("/")[2]}.png`, scale: "css" }); } await a.ctx.close(); } await b.close();

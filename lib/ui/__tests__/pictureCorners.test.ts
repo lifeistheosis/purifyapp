@@ -24,12 +24,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { createElement } from "react";
-import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { SectionMasthead } from "@/components/mobile/SectionMasthead";
-import { sectionMedia } from "@/lib/media/sections";
 
 const ROOT = process.cwd();
 const read = (file: string) => fs.readFileSync(path.join(ROOT, file), "utf8").replace(/\r\n/g, "\n");
@@ -45,61 +41,9 @@ const rule = (selector: string) => {
   const at = css.indexOf(`\n${selector} {`);
   return at < 0 ? "" : css.slice(at, css.indexOf("}", at));
 };
-/** The class list of the first element in `html` that carries `marker`. */
-const classOf = (html: string, marker: string) => {
-  const at = html.indexOf(marker);
-  if (at < 0) return "";
-  const open = html.lastIndexOf("<", at);
-  return /class="([^"]*)"/.exec(html.slice(open, html.indexOf(">", at) + 1))?.[1] ?? "";
-};
 /** A mask's stops: how much shows, and where. */
 const stops = (mask: string) =>
   [...mask.matchAll(/rgb\(0 0 0(?: \/ ([\d.]+))?\)(?: (\d+)%)?/g)].map((m) => ({ shows: m[1] === undefined ? 1 : Number(m[1]), at: m[2] === undefined ? null : Number(m[2]) }));
-
-describe("the wide masthead (the Bible and You tabs)", () => {
-  for (const section of ["bible", "you"] as const) {
-    it(`lays the wash's colour under the ${section} picture and fades the picture into it, with nothing laid over it`, () => {
-      const media = sectionMedia(section);
-      expect(media && !media.portrait, `${section} is a wide plate`).toBe(true);
-      const html = renderToString(createElement(SectionMasthead, { section }));
-      // The plate still hides its overflow behind its round corners, and has
-      // no colour of its own under its edge: its inset hairline stays under
-      // the ground, as it stayed under the picture.
-      const figure = classOf(html, "<figure");
-      expect(figure).toContain("overflow-hidden");
-      expect(figure).toContain("rounded-[26px]");
-      expect(figure).toContain("ring-inset");
-      expect(figure).not.toMatch(/(^|\s)bg-/);
-      // The ground, then the picture with its mask, then the words.
-      const ground = html.indexOf('<span aria-hidden="true" class="absolute inset-0 bg-night pointer-events-none">');
-      const img = html.indexOf("<img");
-      expect(ground).toBeGreaterThan(-1);
-      expect(img).toBeGreaterThan(ground);
-      expect(classOf(html, "<img")).toBe("masthead-picture absolute inset-0 h-full w-full object-cover");
-      expect(html.match(/<img\b/g)?.length).toBe(1);
-      // No wash over the picture any more, in either direction.
-      expect(html).not.toMatch(/bg-gradient-to-|\bfrom-night\/|\bvia-night\/|\bto-night\//);
-    });
-  }
-
-  it("fades the picture with the wash's own figures, turned over", () => {
-    // The wash was the page's night at 95% at the foot, 45% at 26% of the
-    // way up and nothing from 58% up (from-night/95 from-0% via-night/45
-    // via-[26%] to-transparent to-[58%]). The picture now shows 5%, 55% and
-    // all of it at the same places.
-    const wash = [
-      { a: 0.95, at: 0 },
-      { a: 0.45, at: 26 },
-      { a: 0, at: 58 },
-    ];
-    const body = rule(".masthead-picture");
-    const mask = /-webkit-mask-image: linear-gradient\(to top, ([^;]+)\);/.exec(body)?.[1] ?? "";
-    expect(mask, "the prefixed form, for an Android WebView before 120").not.toBe("");
-    expect(body).toContain(` mask-image: linear-gradient(to top, ${mask});`);
-    expect(stops(mask)).toEqual(wash.map((w) => ({ shows: Number((1 - w.a).toFixed(2)), at: w.at })));
-    expect(body).not.toMatch(/animation|transition/);
-  });
-});
 
 describe("Today's readings band", () => {
   const rail = code("components/today/ChurchTodayRail.tsx");

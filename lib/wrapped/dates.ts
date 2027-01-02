@@ -15,6 +15,10 @@ export const NAME_YEAR = 2026;
 /** The day it opens for readers. In a build for Ven's own phone it is open now. */
 export const OPENS = "2027-07-01";
 
+/** The last day it plays by itself for who has not seen it. After that it is in Settings and the users' Vault, and the next
+ *  year's is on its way. */
+export const LAST_BY_ITSELF = "2027-12-31";
+
 /** `today` is the reader's own day, "2027-07-01". */
 export const isOpen = (today: string): boolean => TEST_BUILD || today >= OPENS;
 

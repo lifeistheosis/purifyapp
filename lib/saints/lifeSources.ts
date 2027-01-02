@@ -216,7 +216,7 @@ export const LIFE_SOURCE_BOOKS = {
   },
   // His years in exile: the table in the Chronicon Acephalum's notes, and the Prolegomena, sections 5 to 10.
   robertson: {
-    name: "Archibald Robertson, Prolegomena to St. Athanasius: Select Works and Letters (Nicene and Post-Nicene Fathers, Series 2, Volume 4, 1892)",
+    name: "Archibald Robertson, Prolegomena and introductions to St. Athanasius: Select Works and Letters (Nicene and Post-Nicene Fathers, Series 2, Volume 4, 1892)",
     publicDomain: true,
     at: "https://www.ccel.org/ccel/schaff/npnf204.html",
   },
@@ -241,6 +241,12 @@ export const LIFE_SOURCE_BOOKS = {
     publicDomain: true,
     at: "https://purifyapp.net/saints/athanasius-the-great/life-of-antony",
   },
+  // "The renewal of creation has been the work of the self-same Word that made it at the beginning" (1); "life may be engendered in it also" (44).
+  onTheIncarnation: {
+    name: "St. Athanasius, On the Incarnation, chapters 1 and 44",
+    publicDomain: true,
+    at: "https://purifyapp.net/saints/athanasius-the-great/on-the-incarnation",
+  },
   // "Athanasius contra mundum", and the page of Hooker it comes from: Lecture VII, page 279.
   stanley: {
     name: "A. P. Stanley, Lectures on the History of the Eastern Church (1861), Lecture VII",
@@ -251,6 +257,94 @@ export const LIFE_SOURCE_BOOKS = {
     name: "St. Augustine, Confessions, Book VIII",
     publicDomain: true,
     at: "https://purifyapp.net/saints/augustine-of-hippo/confessions",
+  },
+  oca0119: {
+    name: "The Orthodox Church in America, Lives of the Saints, January 19",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/01/19",
+  },
+  palladius17: {
+    name: "Palladius, The Lausiac History, chapter 17, translated by W. K. Lowther Clarke (1918)",
+    publicDomain: true,
+    at: "https://archive.org/details/lausiachistoryof00palluoft",
+  },
+  // Macarius of Egypt, 1: how he was slandered (columns 257 to 260); 19: how to pray (columns 269 and 270).
+  migne65: {
+    name: "The Sayings of the Fathers (Migne, Patrologia Graeca 65), in Greek",
+    publicDomain: true,
+    at: "https://archive.org/details/bim_early-english-books-1641-1700_patrologiae-cursus-completus-_1858_65",
+  },
+  paradise: {
+    name: "The Paradise of the Holy Fathers, Volume 2, translated from the Syriac by E. A. Wallis Budge (1907)",
+    publicDomain: true,
+    at: "https://archive.org/details/paradiseorgarden02anan",
+  },
+  // His Life by Cyril of Scythopolis, as St. Symeon worked it over: columns 595 to 734, by its chapters.
+  metaphrast0120: {
+    name: "The Life of St. Euthymius, in the collection of St. Symeon the Metaphrast (Migne, Patrologia Graeca 114), in Greek",
+    publicDomain: true,
+    at: "https://archive.org/details/bim_early-english-books-1641-1700_patrologiae-cursus-completus-_1864_114",
+  },
+  oca0120: {
+    name: "The Orthodox Church in America, Lives of the Saints, January 20",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/01/20",
+  },
+  oca0121: {
+    name: "The Orthodox Church in America, Lives of the Saints, January 21",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/01/21",
+  },
+  oca0123: {
+    name: "The Orthodox Church in America, Lives of the Saints, January 23",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/01/23",
+  },
+  // Columns 67 to 110, by its chapters: 2 to 6 his youth, the palace and the monastery; 18 the ship.
+  maximuslife: {
+    name: "The Life of St. Maximus the Confessor, by a writer who is not named (Migne, Patrologia Graeca 90, columns 67 to 110), in Greek",
+    publicDomain: true,
+    at: "https://archive.org/details/bim_early-english-books-1641-1700_patrologiae-cursus-completus-_1860_90",
+  },
+  // His two hearings, columns 109 to 130: 1 the false charge, 6 the evening question, 8 the peace, 13 his age.
+  maximustrial: {
+    name: "The record of the trial of St. Maximus (Migne, Patrologia Graeca 90, columns 109 to 130), in Greek",
+    publicDomain: true,
+    at: "https://archive.org/details/bim_early-english-books-1641-1700_patrologiae-cursus-completus-_1860_90",
+  },
+  // Columns 135 to 172: 2 and 16 to 18 the bishop, 25 to 29 the offer, 33 the sentence.
+  maximusexile: {
+    name: "The record of the talks of St. Maximus in exile, with the sentence of 662 (Migne, Patrologia Graeca 90, columns 135 to 172), in Greek",
+    publicDomain: true,
+    at: "https://archive.org/details/bim_early-english-books-1641-1700_patrologiae-cursus-completus-_1860_90",
+  },
+  // Columns 171 to 178: 2 the bed of twigs, 4 the day foretold, 5 the lights.
+  anastasiusletter: {
+    name: "Anastasius, who was exiled with St. Maximus, Letter to Theodosius of Gangra (Migne, Patrologia Graeca 90, columns 171 to 178), in Latin",
+    publicDomain: true,
+    at: "https://archive.org/details/bim_early-english-books-1641-1700_patrologiae-cursus-completus-_1860_90",
+  },
+  // Column 287 who was present, 325 Adam’s will.
+  maximuspyrrhus: {
+    name: "St. Maximus the Confessor, The Dispute with Pyrrhus (Migne, Patrologia Graeca 91, columns 287 to 354), in Greek",
+    publicDomain: true,
+    at: "https://archive.org/details/bim_early-english-books-1641-1700_1860_91",
+  },
+  // The prayer before the Cross, column 65.
+  maximuscup: {
+    name: "St. Maximus the Confessor, On the words “Father, if it be possible, let the cup pass from me” (Migne, Patrologia Graeca 91, columns 65 to 70), in Greek",
+    publicDomain: true,
+    at: "https://archive.org/details/bim_early-english-books-1641-1700_1860_91",
+  },
+  matthew26: {
+    name: "The Gospel of St. Matthew (26:39), King James Version",
+    publicDomain: true,
+    at: "https://purifyapp.net/bible/matthew/26",
+  },
+  definition681: {
+    name: "The Definition of the Sixth Ecumenical Council, translated by Henry R. Percival (1900)",
+    publicDomain: true,
+    at: "https://purifyapp.net/councils/third-constantinople/the-definition-of-faith",
   },
 } as const satisfies Record<string, LifeSourceBook>;
 
@@ -358,12 +452,40 @@ export const LIFE_SOURCES: Readonly<Record<string, readonly (readonly LifeSource
   ],
   "athanasius-the-great": [
     ["oca0502", "socrates"],
-    ["robertson"],
+    ["robertson", "onTheIncarnation"],
     ["oca0118", "oca0502", "socrates", "discourses"],
     ["oca0502", "robertson"],
     ["robertson", "socrates", "theodoret"],
     ["robertson", "lifeOfAntony", "oca0502", "confessions"],
     ["stanley", "socrates", "robertson", "oca0118", "oca0502"],
+  ],
+  "euthymius-the-great": [
+    ["metaphrast0120", "oca0120"],
+    ["metaphrast0120", "oca0120"],
+    ["metaphrast0120", "oca0120"],
+    ["metaphrast0120", "oca0120"],
+    ["oca0120", "metaphrast0120"],
+    ["metaphrast0120", "oca0120"],
+    ["metaphrast0120"],
+    ["oca0120", "metaphrast0120"],
+  ],
+  "macarius-the-great": [
+    ["oca0119", "palladius17"],
+    ["oca0119", "migne65"],
+    ["paradise", "oca0119"],
+    ["palladius17", "oca0119"],
+    ["palladius17"],
+    ["paradise", "oca0119"],
+    ["socrates", "oca0119"],
+    ["oca0119", "migne65", "palladius17"],
+  ],
+  "maximus-the-confessor": [
+    ["oca0121", "maximuslife"],
+    ["oca0121", "maximustrial", "maximuspyrrhus", "maximuscup", "matthew26"],
+    ["oca0121", "maximuslife", "maximustrial"],
+    ["maximusexile", "maximustrial", "oca0121"],
+    ["oca0121", "maximusexile", "anastasiusletter"],
+    ["oca0123", "definition681", "oca0121"],
   ],
 };
 

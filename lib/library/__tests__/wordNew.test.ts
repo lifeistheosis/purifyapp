@@ -56,7 +56,6 @@ describe("New on a small line", () => {
     const html = drawn(el(NewFirst, { href: "/new", runsOn: true, children: "Prayer rope" }));
     expect(words(html)).toBe("New · Prayer rope");
     expect(html).not.toContain("new-first");
-    expect(read("components/mobile/SoftTiles.tsx")).toMatch(/<NewFirst href=\{href\} runsOn>/);
   });
 });
 
@@ -89,8 +88,7 @@ describe("how the word looks", () => {
   it("stands under the name or beside it, never over it", () => {
     for (const [file, name] of [
       ["components/saints/SaintRow.tsx", "{saint.name}"],
-      ["components/chants/ChantRow.tsx", "{title}"],
-      ["components/mobile/SoftTiles.tsx", "{label}"],
+      ["components/chants/ChantRow.tsx", "{t(chantTitleKey(row.key))}"],
       ["components/theology/StudyShelves.tsx", "{study.title}"],
       ["components/settings/LitPanel.tsx", "<Words label={label}"],
       ["components/prayers/home/PrayersHome.tsx", "{t(way.nameKey)}"],

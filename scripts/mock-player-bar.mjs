@@ -36,8 +36,10 @@ async function answer(ctx) {
 const measure = (page) =>
   page.evaluate(() => {
     const box = (e) => (e ? e.getBoundingClientRect() : null);
-    const dock = box(document.querySelector(".chant-dock"));
-    const play = [...document.querySelectorAll(".chant-dock button")].find((b) => /^(Play|Pause)$/.test(b.getAttribute("aria-label") || ""));
+    // The page's one button until the chant is begun on a phone, then the player (2.2, N49).
+    const begin = [...document.querySelectorAll(".chant-begin")].find((b) => b.getClientRects().length);
+    const dock = box(begin ?? document.querySelector(".chant-player"));
+    const play = begin ?? [...document.querySelectorAll(".chant-player button")].find((b) => /^(Play|Pause)$/.test(b.getAttribute("aria-label") || ""));
     const p = box(play);
     const panel = box(document.querySelector("#chant-panel-words"));
     return {
@@ -51,7 +53,7 @@ const measure = (page) =>
 /** Whether the bar's first zone (the cover, the name, who sings it) is in sight. */
 const nowShown = (page) =>
   page.evaluate(() => {
-    const now = document.querySelector(".chant-dock > .dock-now");
+    const now = document.querySelector(".chant-player > .dock-now");
     if (!now) return null;
     const style = getComputedStyle(now);
     return style.display !== "none" && style.visibility === "visible" && Number(style.opacity) > 0.99;
@@ -66,7 +68,7 @@ const edges = (page) =>
       return { left: r.left + parseFloat(s.paddingLeft), right: r.right - parseFloat(s.paddingRight) };
     };
     const nav = document.querySelector('[data-screen-edge="top"] .max-w-\\[1240px\\]');
-    const dock = document.querySelector(".chant-dock");
+    const dock = document.querySelector(".chant-player");
     if (!nav || !dock) return { left: NaN, right: NaN };
     const a = content(nav);
     const b = content(dock);
@@ -79,7 +81,7 @@ function expect(what, ok) {
 }
 
 async function playHere(page) {
-  const play = page.locator('.chant-dock button[aria-label="Play"]').first();
+  const play = page.locator('.chant-begin:visible, .chant-player button[aria-label="Play"]:visible').first();
   await play.click();
   await sleep(4200);
 }
@@ -112,8 +114,8 @@ async function held(page, label, selector = ".chant-screen") {
 }
 
 // Short phones: the chant's name never under the top bar's buttons, at rest or folded while it
-// sings (the fold forced as the page sets it while it plays). Measured 2026-12-12: up to 69px into
-// the buttons before the icon and the name shared one cell (app/globals.css, .chant-head).
+// sings (the fold forced as the page sets it once the chant is begun). Measured 2026-12-12: up to
+// 69px into the buttons; the icon and the name stand under the bar since 2.2 (chant-page.css).
 {
   const { browser, page } = await openPhone({ scale: 1 });
   await answer(page.context());
@@ -133,7 +135,7 @@ async function held(page, label, selector = ".chant-screen") {
           return name ? Math.round(name.top - foot) : -999;
         });
       const rest = await gap();
-      await page.evaluate(() => document.querySelector(".chant-screen")?.setAttribute("data-singing", "true"));
+      await page.evaluate(() => document.querySelector(".chant-screen")?.setAttribute("data-begun", ""));
       await sleep(800);
       const sing = await gap();
       expect(`${slug} at ${w}x${h}: the name clear of the top bar's buttons (${rest}px at rest, ${sing}px singing)`, rest >= 8 && sing >= 8);
@@ -167,17 +169,15 @@ async function held(page, label, selector = ".chant-screen") {
   expect("the bar's content ends where the site bar's does", Math.abs(edge.right) <= 1);
   await shoot(page, "after-chant-computer-singing");
   await held(page, "the chant's page singing (1366, en)");
-  // Read on down: with Words open the page is the screen and only the words scroll in their own
-  // box (app/globals.css, .chant-screen). About runs longer and the page scrolls: the head goes
-  // up under the site bar, and the bar still says what plays.
-  await page.locator(".chant-doors button", { hasText: "About" }).first().click();
+  // Read on down, About in the words' place: the bar still says what plays.
+  await page.locator("#chant-tab-about").click();
   await sleep(700);
   await page.evaluate(() => {
     const head = document.querySelector(".chant-screen header");
     if (head) window.scrollBy({ top: head.getBoundingClientRect().bottom + 40, behavior: "instant" });
   });
   await sleep(900);
-  expect("with the head gone up, the bar says what plays", (await nowShown(page)) === true);
+  expect("read down over About, the bar says what plays", (await nowShown(page)) === true);
   // Under a phone's keyboard the bar steps away whole (html[data-keyboard="up"]), and what plays
   // goes with it: inherited, never said visible of itself (lib/ui/__tests__/rootFlagRestyle.test.ts).
   await page.evaluate(() => document.documentElement.setAttribute("data-keyboard", "up"));

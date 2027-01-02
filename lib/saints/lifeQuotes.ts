@@ -64,6 +64,12 @@ export const LIFE_QUOTES: Readonly<Record<string, readonly { words: string; cite
       cite: { kind: "work", saint: "theodosius-the-cenobiarch", work: "life-of-theodosius", section: 1, paragraph: 2 },
     },
   ],
+  "macarius-the-great": [
+    { words: "Great strength hath gone forth from these hands.", cite: { kind: "work", saint: "macarius-the-great", work: "sayings-of-abba-macarius", section: 4, paragraph: 0 } },
+  ],
+  "maximus-the-confessor": [
+    { words: "not as I will, but as thou wilt.", cite: { kind: "scripture", book: "matthew", chapter: 26, from: 39 } },
+  ],
 };
 
 /**

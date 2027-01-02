@@ -170,6 +170,7 @@ public abstract class PurifyWidgetProvider extends AppWidgetProvider {
         canvas.scale(sharpness, sharpness);
         WidgetPen pen = new WidgetPen(context, look, canvas, size.getWidth(), size.getHeight());
         if (!picture) {
+            pen.roomFor(face);
             face.words(pen);
         } else {
             face.picture(pen);

@@ -166,6 +166,7 @@ const RULES: readonly (readonly [string, ScreenKey])[] = [
   ["/prayers/evening", "evening-prayers"],
   ["/prayers/personal", "own-rule"],
   ["/prayers/personal/*", "own-rule"],
+  ["/prayers/names", "own-rule"],
   ["/prayers/hours", "hours"],
   ["/prayers/hours/*", "hour"],
   ["/prayers/akathists", "akathists"],

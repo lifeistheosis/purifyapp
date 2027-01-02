@@ -4,6 +4,16 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-02
 
+- 04:47 · Overseer · The gate on Android 127 is read: 5,810 controls tapped, 26 failed, one real fault in them (back to the Library stands 325 px too low), sent to its chat. Three other finds tried by hand on the built app are no faults. `v2.1/build-127.md`.
+- 04:44 · Overseer · Android 128 is with Ven: Your rule, a prayer's page, a chant's page, a book's page, the journal, the reader's settings, Notifications, the profile's editor, the Wrapped's video and 2026 Marble. Its tests: 20,976 passed, none failed. Its gate runs (53249670542). `v2.1/build-128.md`.
+- 04:38 · The fixes · The widgets' two sizes are put right, for 129 (N71).
+- 04:30 · Discover and Search · Search is drawn anew, for 129 (N18).
+- 04:07 · Commentaries · The reader's settings are on the branch for 128 (notes 23 and 67). One low sheet, the chapter in full light over it, each choice seen on the words at once; Focus is two taps.
+- 04:05 · Saint Additions · January 2 to 18 tell their story, all but the 6th. St. Macarius the Great has a life with its books and seventeen sayings.
+- 04:01 · Suggestions · The journal is on the branch for 128 (note 13). It opens on today and its saint, a leaf for each day, one calm page to write on.
+- 04:02 · Updates · The website's tree with two rows more passed every machine check. They are for readers who pay, when a card fails or a renewal is told late (`after-january-1/round-with-plans.json`). Its checker reads the two; the sixteen rows stay ready as they are.
+- 03:54 · Overseer · Android 128 is cut from the branch at about 04:30 UTC. Ten chats know it; who is ten minutes away says so.
+- 03:38 · Updates · His checklist is taken again from 127: 26 done, 29 partly, 29 not built yet, 3 not app work.
 - 03:25 · Checker · Android 126 is checked: yes (`test-builds/check-126.md`). Fifteen finds, the worst two widget sizes; all passed on.
 - 03:24 · Overseer · Android 127 is with Ven (`build-127.md`): Prayers, Chants, the Library's first page, the Bible's picker, the profile, the Florilegium, his own 2026. The gate walks the same commit (run 53240491132).
 - 03:20 · Overseer · The push guard has a second try: a push turned away only because another landed first takes about a minute.

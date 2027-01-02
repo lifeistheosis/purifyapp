@@ -682,8 +682,6 @@ describe("touch targets", () => {
     // The pieces are as tall as a finger or taller.
     for (const [piece, tall] of [["ui-full", 52], ["ui-quiet", 44], ["ui-icon", 44], ["ui-row", 52], ["ui-chip", 44], ["ui-switch", 44], ["ui-field", 52]] as const) expect(CSS_HEIGHT.get(piece), piece).toBe(tall);
     expect(readFileSync(join(ROOT, "app", "pieces.css"), "utf8")).toMatch(/\.ui-choice > li > \* \{[^}]*min-width: 44px;\s*min-height: 44px;/);
-    // .rule-med is sized by its contents (padding and no height): read as unknown, never as a line of words.
-    expect(Number.isNaN(CSS_HEIGHT.get("rule-med"))).toBe(true);
   });
 
   it("reads a height made of padding and a line of words", () => {
@@ -746,26 +744,23 @@ describe("touch targets", () => {
     ).toBeLessThanOrEqual(MAX_WRITTEN_SMALL_TARGETS);
   });
 
-  it("keeps the reader settings' chips 44 to the touch on a computer too", () => {
-    // The text size, font and spacing chips draw at 36 to 38px where the
+  it("keeps the reader settings' controls 44 to the touch on a computer too", () => {
+    // The text size, font and spacing chips drew at 36 to 38px where the
     // pointer is fine (a touch laptop or a tablet's browser at desktop width
-    // meets them with a finger). The count above cannot see them: the size
-    // chips' min-h-9 sits past its eight-line window. So they are named here
-    // (the arbiter's word, 2026-11-10): each carries .hit-44 there.
-    //
-    // The palettes were chips too, taking their height from padding, until
-    // build 93 note 4 made them a shelf of small pages
-    // (components/reader/ReadingModeChips.tsx). A page is 50px wide and 90px
-    // tall at the least (lib/reader/__tests__/readerShelf.test.ts holds the
-    // sizes), and the one link beside them is a finger tall.
+    // meets them with a finger), and were named here (the arbiter's word,
+    // 2026-11-10). From 2.1 (his note 23) they are the house's own pieces,
+    // the same in the phone's sheet and the computer's panel.
     const menu = readFileSync(join(ROOT, "components/bible/ReaderSettingsMenu.tsx"), "utf8");
-    const chips = readFileSync(join(ROOT, "components/reader/ReadingModeChips.tsx"), "utf8");
-    expect(menu).toMatch(/<(?:Track|SegmentedSwitch)\b|className="[^"]*\bui-choice\b/);
-    expect(menu).not.toMatch(/\b(?:min-h|h)-(?:[1-9]|10)(?![\w.-])[^"]*"[^>]*onClick/);
-    expect(chips).toContain("<ModeTile");
-    expect(chips).toMatch(/data-all-modes=""\s*className="[^"]*\bmin-h-11\b/);
-    // And no control of its own is written there under a finger's height.
-    expect(chips).not.toMatch(/\b(?:min-h|h)-(?:[1-9]|10|\[(?:[1-3]?\d|4[0-3])px\])(?![\w.-])/);
+    const letters = readFileSync(join(ROOT, "components/reader/settings/Letters.tsx"), "utf8");
+    const css = readFileSync(join(ROOT, "components/reader/settings/settings.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(letters.match(/className="ui-choice"/g)).toHaveLength(2);
+    expect(readFileSync(join(ROOT, "app/pieces.css"), "utf8")).toMatch(/\.ui-choice > :not\(li\),\s*\.ui-choice > li > \* \{[^}]*min-width: 44px;\s*min-height: 44px;/);
+    expect(css).toMatch(/\.rs-a \{[^}]*\bheight: 44px;/);
+    expect(css).toMatch(/\.rs-tile \{[^}]*\bmin-height: 64px;/);
+    // A look is 72 by 80 on a phone. On a computer it is six to a row, and a finger tall still.
+    expect(css).toMatch(/\.rs-shelf\[data-grid\] \.rs-page\.rs-page \{[^}]*\bheight: 56px;/);
+    // And no control of its own is written in the panel under a finger's height.
+    expect(menu).not.toMatch(/\b(?:min-h|h)-(?:[1-9]|10|\[(?:[1-3]?\d|4[0-3])px\])(?![\w.-])[^"]*"[^>]*onClick/);
   });
 
   it("reads a control by its own classes, and a child's height only where the control states none", () => {
@@ -838,8 +833,8 @@ describe("touch targets", () => {
     expect((verse.match(/^\s*TAP_TARGET,$/gm) ?? []).length).toBe(1);
     expect((verse.match(/^\s*TAP_TARGET_AFTER,$/gm) ?? []).length).toBe(1);
     // The squares' gap is the markers' own (0.375rem, spacing 1.5), and it is logical.
-    expect(verse).toContain('<span className="inline-flex items-baseline me-1.5 align-super">');
-    expect(verse).toContain('<span className="inline-flex items-baseline ms-1.5 align-super">');
+    expect(verse).toContain('<span className="inline-flex items-baseline me-1.5 align-super" data-fathers-mark={verse.n}>');
+    expect(verse).toContain('<span className="inline-flex items-baseline ms-1.5 align-super" data-fathers-mark={verse.n} data-after="">');
     const css = readFileSync(join(ROOT, "app", "globals.css"), "utf8");
     expect(css).toMatch(/\.hit-44\.hit-44-lead::after \{\s*inset-inline-end: -0\.375rem;\s*\}/);
     expect(css).toMatch(/\.hit-44\.hit-44-trail::after \{\s*inset-inline-start: -0\.375rem;\s*\}/);

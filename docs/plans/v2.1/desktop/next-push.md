@@ -4,6 +4,8 @@
 
 **The tree:** `after-january-1/round.json`, on `74e1dd3ae`: `08ea4dbda0ac55c12ad60c61509f0c1d897cb0c6`, sixteen rows, dated January 2. Proved whole and read by its checker: **yes** (January 2, 03:17 UTC). It waits for his typed word alone. Its proof and its list: `after-january-1/README.md`.
 
+**Two rows more may join it**, for readers who pay (the audit's F-75 and F-76) and two counts of his daily digest: `after-january-1/round-with-plans.json`, `390db7c911b83b74c5fbc34ee29ef6933be75ac0`, eighteen rows, ten files more and no other difference. Proved January 2, 04:02 UTC, every check yes; the same checker reads the two rows. At that yes it takes the place of the sixteen. Without it by 10:00 UTC the sixteen go up and these two come with the next push.
+
 ## What it carries
 
 | What | From | Waits for |

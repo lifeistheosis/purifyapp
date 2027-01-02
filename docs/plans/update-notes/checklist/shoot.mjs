@@ -35,6 +35,8 @@ const find = (page, words) => page.evaluate((words) => {
 async function finger(page, cdp, [what, a, b]) {
   const need = async () => { for (let i = 0; i < 12; i++) { const at = await find(page, a); if (at) return at; await sleep(250); } throw new Error(`nothing says "${a}"`); };
   if (what === "wait") return sleep(a);
+  // What takes its own time, as a film that is being made: until it is there, and no longer than so many milliseconds.
+  if (what === "until") { for (let t = 0; t < b; t += 500) { if (await page.evaluate((q) => !!document.querySelector(q), a)) return; await sleep(500); } throw new Error(`nothing is ${a}`); }
   if (what === "down") { await page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), a); return sleep(500); }
   if (what === "end") { for (let i = 0; i < 3; i++) { await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" })); await sleep(350); } return; }
   if (what === "see") { const ok = await page.evaluate((q) => { const e = document.querySelector(q); e?.scrollIntoView({ block: "center", behavior: "instant" }); return !!e; }, a); if (!ok) throw new Error(`nothing is ${a}`); return sleep(600); }
@@ -45,6 +47,8 @@ async function finger(page, cdp, [what, a, b]) {
   // Purify Wrapped plays by its own clock: go on until the scene that is meant has begun, and not one further.
   if (what === "scene") { for (let i = 0; i < 60; i++) { if (await page.evaluate((id) => document.querySelector(".wrapped")?.dataset.scene === id, a)) return; await page.touchscreen.tap(330, 520); await sleep(120); } throw new Error(`no scene ${a}`); }
   if (what === "tap") { const at = await need(); await page.touchscreen.tap(...at); return sleep(1300); }
+  // A tap a film begins with: the moments are counted from the finger itself.
+  if (what === "touch") { const at = await need(); await page.touchscreen.tap(...at); return; }
   if (what === "esc") { await page.keyboard.press("Escape"); return sleep(900); }
   if (what === "long") {
     const [x, y] = await need();
@@ -92,8 +96,13 @@ async function take({ n, i, s }) {
     }
     // The day is held still; from here its seconds go on, since a menu lets no tap in until it has stood a moment.
     await a.page.evaluate(() => { const t = Date.now(), from = performance.now(); Date.now = () => t + performance.now() - from; });
-    for (const step of s.do ?? []) await finger(a.page, a.cdp, step);
-    if (s.film) { await film(a.page, s.film, path.join(to, side, `${name}.webp`)); told.push({ name, ok: true }); return; }
+    const steps = s.do ?? [];
+    for (const [k, step] of steps.entries()) {
+      // A movement shorter than four photographs take: the page's own movements go so many times slower from the last finger on.
+      if (s.film && s.slow && k === steps.length - 1) { await a.cdp.send("Animation.enable"); await a.cdp.send("Animation.setPlaybackRate", { playbackRate: 1 / s.slow }); }
+      await finger(a.page, a.cdp, step);
+    }
+    if (s.film) { await film(a.page, s.film.map((ms) => ms * (s.slow ?? 1)), path.join(to, side, `${name}.webp`)); told.push({ name, ok: true }); return; }
     await still(a.page);
     const png = await a.page.screenshot();
     await sharp(png).resize({ width: WIDE }).webp({ quality: 82 }).toFile(path.join(to, side, `${name}.webp`));

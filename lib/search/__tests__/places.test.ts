@@ -1,27 +1,28 @@
-// Where the one search can be turned (1.8, the owner's pick of r3-12, "C,
-// with the mix of B"): its doors, each door's kinds, the names a caller may
-// give, and the one way to open it (lib/search/open.ts).
+// Where the one search can be turned: its doors, each door's kinds, the
+// names a caller may give, and the one way to open it (lib/search/open.ts).
 //
-// What a reader would notice if this broke: a door with no picture or a key
+// What a reader would notice if this broke: a window with no picture or a key
 // printed for its name; Theology's pill opening on Everything; the
 // dictionary's field opening anywhere but its words; a magnifier that opens
-// the wrong place for the page it is on.
+// the wrong place for the page it is on; a field at rest that says one thing
+// and the search it opens another.
 
 import fs from "node:fs";
 import path from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
 
-import { SEARCH_OPEN_EVENT, openSearch, placeOf } from "@/lib/search/open";
+import { SEARCH_OPEN_EVENT, openSearch, placeOf, wordsOf } from "@/lib/search/open";
 import {
   DOORS,
   DOOR_HINT,
   DOOR_KINDS,
   EVERYTHING,
   GROUP_DOOR,
-  GROUP_LABEL,
   KIND_LABEL,
   PLACES,
+  askOf,
+  chipsOf,
   placeForPath,
   turnFor,
 } from "@/lib/search/places";
@@ -37,16 +38,17 @@ describe("the doors", () => {
     expect(DOORS[0].picture).toBeUndefined();
     for (const door of DOORS) {
       expect(EN[door.labelKey], door.id).toBeTruthy();
-      if (door.picture) expect(fs.existsSync(path.join(ROOT, "public", door.picture)), door.picture).toBe(true);
+      if (door.id === "all") continue;
+      // A window cut small for it, and the part's own page.
+      expect(door.picture, door.id).toMatch(/^\/art\/window\/[a-z]+\.v\d+\.webp$/);
+      expect(fs.statSync(path.join(ROOT, "public", door.picture!)).size, door.picture).toBeLessThan(16_000);
+      expect(fs.existsSync(path.join(ROOT, "app/(app)", door.page!, "page.tsx")), door.page).toBe(true);
     }
     expect(new Set(DOORS.map((d) => d.id)).size).toBe(DOORS.length);
   });
 
   it("name their kinds and lines by keys English has", () => {
-    for (const key of [...Object.values(KIND_LABEL), ...Object.values(GROUP_LABEL), ...Object.values(DOOR_HINT)]) {
-      expect(EN[key], key).toBeTruthy();
-    }
-    for (const group of GROUP_ORDER) expect(GROUP_LABEL[group], group).toBeTruthy();
+    for (const key of [...Object.values(KIND_LABEL), ...Object.values(DOOR_HINT)]) expect(EN[key], key).toBeTruthy();
     for (const group of GROUP_ORDER) {
       const door = GROUP_DOOR[group];
       if (door) expect(DOORS.some((d) => d.id === door), group).toBe(true);
@@ -55,8 +57,21 @@ describe("the doors", () => {
 
   it("give Theology the library's own kinds in its own order, the dictionary after them", () => {
     expect(DOOR_KINDS.theology).toEqual([...THEOLOGY_SECTIONS.map((s) => s.toLowerCase()), "dictionary"]);
-    // No strip where a door holds one kind.
+    // No chips where a door holds one kind, and never one that says the door's own name again.
     for (const door of ["all", "bible", "history", "shop"] as const) expect(DOOR_KINDS[door]).toBeUndefined();
+    expect(chipsOf("saints")).toEqual(["writings"]);
+    for (const door of DOORS) for (const kind of chipsOf(door.id)) expect(EN[KIND_LABEL[kind]], kind).not.toBe(EN[door.labelKey]);
+  });
+
+  it("say in the field what the field at rest they are opened from says", () => {
+    const placed = ["components/bible/BibleSearch.tsx", "components/saints/SaintSearch.tsx", "components/dictionary/Dictionary.tsx", "components/prayers/PrayerSearch.tsx"];
+    for (const file of placed) {
+      const [, place] = /place="([a-z]+)"/.exec(fs.readFileSync(path.join(ROOT, file), "utf8")) ?? [];
+      const [, line] = /placeholderKey="([^"]+)"/.exec(fs.readFileSync(path.join(ROOT, file), "utf8")) ?? [];
+      expect(askOf(turnFor(place)), file).toBe(line);
+    }
+    for (const turn of Object.values(PLACES)) expect(EN[askOf(turn)], askOf(turn)).toBeTruthy();
+    expect(askOf(EVERYTHING)).toBe("search.ariaLabel");
   });
 });
 
@@ -108,10 +123,15 @@ describe("the one way to open it", () => {
     (globalThis as { window?: unknown }).window = target;
     const heard: (string | undefined)[] = [];
     target.addEventListener(SEARCH_OPEN_EVENT, (e) => heard.push(placeOf(e)));
+    const words: string[] = [];
+    target.addEventListener(SEARCH_OPEN_EVENT, (e) => words.push(wordsOf(e)));
     openSearch("theology");
     openSearch();
+    // The Bible's picker hands on the words typed there (components/bible/picker/BookPicker.tsx).
+    openSearch("bible", " love one another ");
     expect(SEARCH_OPEN_EVENT).toBe("purify:search-open");
-    expect(heard).toEqual(["theology", undefined]);
+    expect(heard).toEqual(["theology", undefined, "bible"]);
+    expect(words).toEqual(["", "", "love one another"]);
     // An event from anywhere else under the name reads as naming no place.
     expect(placeOf(new Event(SEARCH_OPEN_EVENT))).toBeUndefined();
     expect(placeOf(new CustomEvent(SEARCH_OPEN_EVENT, { detail: { place: 7 } }))).toBeUndefined();

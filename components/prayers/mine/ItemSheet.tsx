@@ -37,23 +37,21 @@ export function ItemSheet({
   onRemove: () => void;
 }) {
   const { t } = useTranslate();
-  const action =
-    "ui-quiet flex-1";
 
   return (
     <Sheet open={open} onClose={onClose} title={title} desktop>
-      {from ? <p className="font-sans text-caption text-paper/55">{from}</p> : null}
+      {from ? <p className="ui-line">{from}</p> : null}
       {words ? (
-        <p lang={lang} dir={textDir(lang)} className="mt-3 line-clamp-[12] whitespace-pre-line font-serif text-body leading-[1.7] text-paper/85">
+        <p lang={lang} dir={textDir(lang)} className="mt-3 line-clamp-[12] whitespace-pre-line font-serif text-body leading-[1.7] text-ink">
           {words}
         </p>
       ) : null}
       <div className="mt-5 flex gap-2">
-        <button type="button" disabled={!canUp} onClick={onUp} className={action}>
+        <button type="button" disabled={!canUp} onClick={onUp} className="ui-quiet flex-1">
           <ChevronDown size={15} className="shrink-0 rotate-180" />
           {t("prayers.mine.moveUp")}
         </button>
-        <button type="button" disabled={!canDown} onClick={onDown} className={action}>
+        <button type="button" disabled={!canDown} onClick={onDown} className="ui-quiet flex-1">
           <ChevronDown size={15} className="shrink-0" />
           {t("prayers.mine.moveDown")}
         </button>
@@ -61,7 +59,7 @@ export function ItemSheet({
       <button
         type="button"
         onClick={onRemove}
-        className="tap-press mt-2 inline-flex min-h-11 w-full items-center justify-center rounded-pill font-sans text-detail font-semibold text-paper/70 hover:text-paper"
+        className="ui-quiet tap-press mt-2 w-full"
       >
         {t("prayers.mine.remove")}
       </button>

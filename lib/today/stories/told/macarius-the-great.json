@@ -1,0 +1,50 @@
+{
+  "slug": "macarius-the-great",
+  "minutes": 1,
+  "cards": [
+    {
+      "title": "St. Macarius the Great",
+      "day": "January 19",
+      "text": "A monk comes home, and a thief is carrying off his things. The monk does not say they are his. He helps the thief."
+    },
+    {
+      "scene": "camel",
+      "text": "They load a camel, but it will not rise. The monk fetches one last thing. Brother, he says, the camel wanted this too. At his word it rises, walks a little, and lies down until all is unloaded."
+    },
+    {
+      "text": "This is Macarius, in Egypt, in the 300s. He cared for his parents until they died, then became a monk."
+    },
+    {
+      "text": "A village girl is expecting a baby, and says it is his. People mock and beat him, and hang sooty pots round his neck."
+    },
+    {
+      "text": "He does not argue. Macarius, he tells himself, you have a wife to feed now. Day and night he weaves baskets, and sends her the money."
+    },
+    {
+      "text": "The baby cannot be born until she tells the truth. Now the village wants to honor him, and ask his pardon. He runs from honor, and is gone."
+    },
+    {
+      "text": "In the desert he lives to be ninety. His monks say: as God covers the world, so Macarius covers the faults he sees, as if he had not seen them."
+    },
+    {
+      "text": "One day his disciple walks ahead, insults a pagan priest, and is beaten half dead. Macarius follows, not knowing, and greets the priest kindly.",
+      "gloss": "Pagan priest: a priest of the old gods"
+    },
+    {
+      "text": "What good have you seen in me, the priest asks, that you greet me? He tells him everything, and begs to be a monk. Macarius takes him in."
+    },
+    {
+      "title": "Take this with you today",
+      "text": "About that greeting Macarius said: “An evil word maketh wicked even those who are good, and a good word maketh good even those who are wicked ...”",
+      "gloss": "Maketh: makes",
+      "cite": { "kind": "work", "saint": "macarius-the-great", "work": "sayings-of-abba-macarius", "section": 3, "paragraph": 0 },
+      "shown": { "kind": "father", "href": "/saints/macarius-the-great/sayings-of-abba-macarius#p-3-0", "author": "St. Macarius the Great", "work": "Sayings of Abba Macarius", "place": "Budge, The Paradise of the Holy Fathers, vol. 2 (1907), Book I, saying 186" },
+      "by": "St. Macarius the Great"
+    }
+  ],
+  "doors": {
+    "orthodox": { "label": "Read his sayings", "href": "/saints/macarius-the-great/sayings-of-abba-macarius" },
+    "learning": { "label": "Pray his prayer on waking", "href": "/prayers/upon-waking#first-words" },
+    "new": { "label": "Jesus on loving your enemies", "href": "/bible/matthew/5#v44" }
+  }
+}

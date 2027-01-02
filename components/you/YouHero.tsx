@@ -26,7 +26,7 @@ import { sectionMedia } from "@/lib/media/sections";
  * The picture is the section's own, from the rights-checked registry
  * (lib/media/sections.ts), cut square for this box in 1.8 so it is sharp on
  * a 3x phone. It was a plate with its credit line under the bar
- * (SectionMasthead) until 1.8; the record stays in the registry and
+ * until 1.8; the record stays in the registry and
  * docs/licensing/SECTION_MEDIA.md. On a tablet the bar stays solid and the
  * picture sits under it, in the column.
  */

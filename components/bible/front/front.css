@@ -122,8 +122,8 @@ html:not(.is-native) .bf-today h2 {
  min-width: 8rem;
  padding: 0.25rem 1.75rem;
  border-radius: 999px;
- background: var(--color-paper);
- color: var(--color-night);
+ background: var(--accent);
+ color: var(--on);
  font-size: 17px;
  font-weight: 600;
 }

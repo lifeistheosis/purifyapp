@@ -184,12 +184,12 @@ describe("a fasting mark that is on", () => {
 });
 
 describe("a play mark in Arabic", () => {
-  it("is drawn centred on its own box on a chant's page and in the player, with no nudge to a side", () => {
+  it("is drawn centred on its own box in Chants and in the player, with no nudge to a side", () => {
     // As Prayers' own were (lib/prayers/__tests__/prayersMirror.test.ts): a play mark points right in every
     // language, so it is not turned, and a nudge to the right stayed on the right.
     const marks: [file: string, play: RegExp][] = [
       ["components/chants/ChantsHome.tsx", /<Play size=\{26\} centered \/>/],
-      ["components/chants/ChantVersions.tsx", /<Play size=\{18\} centered \/>/],
+      ["components/chants/ChantPlay.tsx", /<Play size=\{20\} centered \/>/],
       ["components/player/Transport.tsx", /<Play size=\{28\} centered \/>/],
     ];
     for (const [file, play] of marks) {
@@ -230,10 +230,6 @@ describe("no empty round frame", () => {
     expect(src).toMatch(/data-community-avatar=""\s*data-mock-allow="picture"\s*data-mock-why="a reader's face: their picture, or the first letter of their name where they have none, never empty"/);
   });
 
-  it("the play disc on a feature card says it is a sign, not a frame waiting for a picture", () => {
-    const src = code("components/mobile/SoftTiles.tsx");
-    expect(src).toMatch(/data-mock-allow="picture"\s*data-mock-why="the card's own sign \(a play mark\) on its disc, not a frame waiting for a picture"\s*className="shrink-0 inline-flex h-12 w-12 /);
-  });
 });
 
 describe("a reader's own words", () => {

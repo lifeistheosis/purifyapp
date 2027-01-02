@@ -1,0 +1,12 @@
+import { writeFileSync, readFileSync } from "node:fs";
+import { handed } from "./handed.mjs";
+const F = JSON.parse(readFileSync(new URL("./providers.json", import.meta.url)));
+const [out, day] = process.argv.slice(2); const shots = [];
+const add = (on, name, f, v, w, h, o = {}) => { if (on === day) shots.push({ name, provider: F[f], variant: v, w, h, letters: o.letters ?? 1, handed: handed({ today: day, ...o }) }); };
+add("2027-01-20", "1-day", "today", "day", 150, 230);
+add("2027-01-20", "2-saint", "mysaint", "default", 130, 250);
+add("2027-01-19", "3-corner", "mosaic", "season", 190, 190, { style: "old" });
+add("2027-01-20", "4-letters", "countdown", "fast", 336, 160, { letters: 1.3 });
+add("2027-01-03", "5-days", "countdown", "feast", 160, 160, { locale: "ru" });
+add("2027-12-20", "6-week", "today", "week", 300, 300);
+writeFileSync(out, JSON.stringify({ screen: "w411dp-h891dp-xxhdpi", shots })); console.log(shots.length);

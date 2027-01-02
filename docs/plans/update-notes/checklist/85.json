@@ -1,7 +1,7 @@
 {
  "shots": [
   {
-   "say": "New: 2026, laid stone by stone. The door to it is first on You",
+   "say": "New: their own 2026, laid stone by stone, and every number in it is theirs. The door to it is first on You",
    "open": "/wrapped/",
    "do": [
     [
@@ -18,7 +18,7 @@
    "old": null
   },
   {
-   "say": "New: every number is the reader's own. Here the longest run, a knot for each day",
+   "say": "New: at the end, a video of their year. The phone makes it while they look on; it plays again as often as they like, and goes to any app with Share, or into their gallery with Save",
    "open": "/wrapped/",
    "do": [
     [
@@ -27,19 +27,19 @@
     ],
     [
      "scene",
-     "run"
+     "film"
     ]
    ],
    "film": [
-    700,
-    1500,
-    2300,
-    4400
+    5000,
+    12000,
+    22000,
+    70000
    ],
    "old": null
   },
   {
-   "say": "New: at the end the stones turn the wall to white marble, and the year lies on it, a black stone for each day. The look \"2026 Marble\" is theirs, for the whole app",
+   "say": "New: saved or shared, and the look \"2026 Marble\" is theirs, for the whole app. The stones turn the wall to white marble, and the year lies on it, a black stone for each day",
    "open": "/wrapped/",
    "do": [
     [
@@ -48,14 +48,23 @@
     ],
     [
      "scene",
-     "gift"
+     "film"
+    ],
+    [
+     "until",
+     ".wrapped-window > video[data-there]",
+     150000
+    ],
+    [
+     "tap",
+     "css:.wrapped-out > .ui-quiet"
     ]
    ],
    "film": [
-    800,
-    1700,
-    3900,
-    7600
+    1400,
+    2400,
+    4600,
+    8200
    ],
    "old": null
   }

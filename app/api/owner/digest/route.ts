@@ -54,13 +54,16 @@ export async function GET(req: NextRequest) {
   const count = async (q: PromiseLike<{ count: number | null; error: { message: string } | null }>) => {
     const { count: n, error } = await q;
     if (error) throw new Error(error.message);
-    return n ?? 0;
+    // A head request for a table that is not there is answered without an error and without a count. That is not a 0.
+    if (n === null) throw new Error("A count was not read.");
+    return n;
   };
   const head = { count: "exact" as const, head: true };
   const letter = async (kind: string, since?: string) => {
     const ended = (status: string) => {
       const all = admin.from("email_sends").select("id", head).eq("kind", kind).eq("status", status);
-      return count(since ? all.gte("created_at", since) : all);
+      // A second try takes the row of the first, which keeps its created_at, so one that went out is known by sent_at.
+      return count(since ? all.gte(status === "sent" ? "sent_at" : "created_at", since) : all);
     };
     const [sent, pending, skipped, failed] = await Promise.all([ended("sent"), ended("pending"), ended("skipped"), ended("failed")]);
     return { sent, pending, skipped, failed };

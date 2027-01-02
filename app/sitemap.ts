@@ -150,6 +150,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...planIdParams().map((p) => `/prayers/${p.planId}`),
     "/prayers/prayer-rope",
     "/prayers/personal",
+    "/prayers/names",
     ...MY_RULE_PARTS.map((part) => `/prayers/personal/${part}`),
     "/prayers/hours",
     ...listHours().map((h) => `/prayers/hours/${h.slug}`),

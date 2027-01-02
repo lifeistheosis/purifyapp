@@ -27,6 +27,11 @@ describe("the word before each book", () => {
     expect(Object.keys(facts.books).sort()).toEqual([...slugs].sort());
   });
 
+  it("writes a saint as the saints' pages do, St. with its full stop", () => {
+    for (const [slug, f] of Object.entries(facts.books)) expect(`${f.by} ${f.when} ${f.about}`, slug).not.toMatch(/\bSt [A-Z]/);
+    expect(facts.books.hebrews.by).toBe("St. Paul, as the Church receives it");
+  });
+
   it("is plain text, with no em dash, no dash made of a spaced hyphen, no markdown", () => {
     for (const file of fs.readdirSync(DIR).filter((f) => f.endsWith(".md"))) {
       const text = fs.readFileSync(path.join(DIR, file), "utf8");

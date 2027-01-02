@@ -37,7 +37,14 @@ export function addressesOf({ slug, icon }: SaintSeen, native: boolean): (string
   return [large && avifFor(large, native), large, picture.avif, picture.src, icon];
 }
 
-export async function picturesOf(year: ReaderYear | null, native: boolean): Promise<Pictures> {
+const SMALL = "/saints/icons/";
+
+/** What a film shows of a saint: the icon the app carries itself, where that may leave the phone (./film/leaves.ts). */
+async function leavingOf({ icon }: SaintSeen, mayLeave: readonly string[]): Promise<Shown | undefined> {
+  return icon?.startsWith(SMALL) && mayLeave.includes(icon.slice(SMALL.length)) ? load(icon).catch(() => undefined) : undefined;
+}
+
+export async function picturesOf(year: ReaderYear | null, native: boolean, mayLeave: readonly string[]): Promise<Pictures> {
   if (!year) return {};
   const wanted: Record<keyof Pictures, (string | null)[] | null> = {
     came: year.came?.saint && !year.came.feast ? addressesOf(year.came.saint, native) : null,
@@ -51,7 +58,10 @@ export async function picturesOf(year: ReaderYear | null, native: boolean): Prom
       const addresses = wanted[key];
       if (!addresses) return;
       const got = (await Promise.race([first(addresses), late])) ?? (await first(addresses.slice(-1)).catch(() => undefined));
-      if (got) out[key] = got;
+      if (!got) return;
+      // The Nativity is a painting of the Royal Collection's, free, and on record (docs/licensing/SHOP_MEDIA.md).
+      const leaves = key === "nativity" ? got : await leavingOf(key === "patron" ? year.patron! : year.came!.saint!, mayLeave);
+      out[key] = { ...got, leaves };
     }),
   );
   return out;

@@ -81,8 +81,8 @@ describe("the library's search on the pages the four ways list", () => {
     expect(search).toContain("useOverlayOpen()");
     // It opens the app's one search, turned to Theology (1.8, the owner's
     // pick of r3-12), which reads the library's list.
-    expect(search).toContain('openSearch("theology")');
-    expect(code("components/search/CommandPalette.tsx")).toContain('"/theology-search.json"');
+    expect(search).toContain('openSearch("theology", undefined, e.currentTarget)');
+    expect(code("lib/search/library.ts")).toContain('"/theology-search.json"');
   });
 
   it("is a file in the apps' export, so the search works with no signal", () => {

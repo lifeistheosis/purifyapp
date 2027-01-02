@@ -19,6 +19,16 @@
       "say": "The same eight on the iPhone, in Dark and in Parchment",
       "picture": "fixes/frames/n71-iphone.webp",
       "old": null
+    },
+    {
+      "say": "New in 129: before and after. The day's number whole on a small tall card, every face whole, every name of the week there",
+      "picture": "fixes/frames/n71-mended.webp",
+      "old": null
+    },
+    {
+      "say": "New in 129: small cards on January 9 and 10, and My saint tall and narrow",
+      "picture": "fixes/frames/n71-small.webp",
+      "old": null
     }
   ]
 }

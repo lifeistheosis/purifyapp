@@ -169,8 +169,7 @@ export function useUpgradeModal(): Ctx {
         // trailingSlash:true, so the bundled file is /pricing/index.html; a raw
         // assignment to the bare string is unresolvable in the Capacitor shell,
         // which falls back to the root document and dumps the reader on Today.
-        // Reported by a member on 2026-07-31, and the comment in
-        // ReadingModeChips points at this line for the reason.
+        // Reported by a member on 2026-07-31.
         open: () => router.push("/pricing"),
       },
     [ctx, router],

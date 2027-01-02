@@ -64,6 +64,10 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
  *  - `lead` and `foot` (1.8, the Bible's books sheet, r3-20 A) stand still
  *    over and under the part that scrolls: a field the list scrolls under,
  *    and a row of doors at the sheet's foot.
+ *  - `rest` and `clear` (N23, the reader's settings): a sheet whose page is what
+ *    it changes. It opens only as high as `rest` says, and nothing darkens the
+ *    page over it, so each change is seen there as it is made. A tap on the page
+ *    still closes it.
  *  - `keyboard` (1.7.1, the highlight colours' names): a short sheet with a
  *    field in it. It keeps its own height, as any sheet does, and stands on
  *    the on-screen keyboard while one is up, in the same box `fill` uses, so
@@ -104,6 +108,10 @@ export function Sheet({
   fill = false,
   /** Its own height, standing on the keyboard: a short sheet with a field. */
   keyboard = false,
+  /** How high it stands when it opens, in px, in place of 60% of the screen. */
+  rest,
+  /** The page over it stays in full light. */
+  clear = false,
   /** In place of the title row and its close button. */
   header,
   /** Added to the panel's classes, after the defaults (a computer's width). */
@@ -124,6 +132,8 @@ export function Sheet({
   titleExtra?: React.ReactNode;
   fill?: boolean;
   keyboard?: boolean;
+  rest?: (panel: HTMLElement) => number;
+  clear?: boolean;
   header?: React.ReactNode;
   panelClassName?: string;
   lead?: React.ReactNode;
@@ -144,6 +154,7 @@ export function Sheet({
     onClose,
     reduced,
     half: openFull || fill || keyboard ? 1 : undefined,
+    rest,
     keyboardFoot: keyboard && frame ? frame.top + frame.height : null,
   });
   const keyboardUp =
@@ -195,7 +206,7 @@ export function Sheet({
         tabIndex={-1}
         aria-label={t("common.close")}
         onClick={onClose}
-        className="absolute inset-0 bg-[var(--scrim)]"
+        className={clear ? "absolute inset-0" : "absolute inset-0 bg-[var(--scrim)]"}
         style={{ opacity: 0 }}
       />
       {/* fill and keyboard: the panel stands in a box the size of what the
