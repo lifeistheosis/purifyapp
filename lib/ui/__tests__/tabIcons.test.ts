@@ -49,7 +49,7 @@ describe("the bar's five icons", () => {
   });
 
   it("are the bar's own: the drawings other screens use are where they were", () => {
-    for (const file of ["Sun", "User", "tab/BookOpen", "tab/OrthodoxCross", "tab/PrayingHands"]) {
+    for (const file of ["Sun", "User", "tab/PrayingHands"]) {
       expect(readFileSync(`components/ui/icons/${file}.tsx`, "utf8").length, file).toBeGreaterThan(200);
     }
   });

@@ -977,26 +977,38 @@ describe("a card that fails and is never mended", () => {
     expect(row()).toMatchObject({ plus_until: iso(grace), plus_source: shop.word, auto_renew: renewalFirst && week ? null : false, ...(plan === "pro" ? { pro_until: iso(grace) } : {}) });
     return { bought, grace };
   };
-  /** The row remembers the failed charge, and the word itself may give it as the reason. */
-  const givesUp = (bought: Row, plan: Sub["plan"], named: number, reason = true) => {
-    Object.assign(revenuecat.subs.find((s) => s.plan === plan)!, { ends: Date.now() - 1, renews: false });
-    return word(bought, "EXPIRATION", { expiration_at_ms: named, ...(reason ? { expiration_reason: "BILLING_ERROR" } : {}) });
+  /** It is over, as RevenueCat says it: the row remembers the failed charge, and the word itself may give it as the reason. */
+  const over = (bought: Row, plan: Sub["plan"], named: number, reason?: string, said = Date.now()) => {
+    Object.assign(revenuecat.subs.find((s) => s.plan === plan)!, { ends: said - 1, renews: false });
+    return word(bought, "EXPIRATION", { expiration_at_ms: named, event_timestamp_ms: said, ...(reason ? { expiration_reason: reason } : {}) });
   };
+  /** When it is over, in days: from the failed charge (`in`), or from the last day of grace (`after`). */
+  const ENDS: { how: string; in?: number; after?: number; leaves?: boolean }[] = [
+    { how: "given up when they are over", after: 0 }, { how: "told three days late", after: 3 }, { how: "told a month late", after: 30 },
+    { how: "given up after a day and a half", in: 1.5 }, { how: "given up after five days", in: 5 }, { how: "left by them after five days", in: 5, leaves: true },
+  ];
 
   it.each(STORIES)("$plan from $where, and $waits: to the last day the store gave and not one more, and the letter goes once, the morning after", async ({ plan, shop, week }) => {
-    for (const days of [3, 7, 16, 28]) for (const renewalFirst of [false, true]) for (const sooner of [false, true]) for (const names of ["the month that was paid", "the last day of grace"]) {
-      const story = `${days} days of grace, ${renewalFirst ? "renewal off" : "the failed charge"} told first, ${sooner ? "given up sooner" : "given up when they are over"}, naming ${names}`;
+    for (const days of [3, 7, 16, 28]) for (const renewalFirst of [false, true]) for (const end of ENDS) for (const names of ["the month that was paid", "the last day of grace"]) {
+      // The week that waits begins when the word comes, however late, so what is told late is followed without one.
+      if ((end.in ?? 0) >= days || (week && end.after)) continue;
+      const story = `${days} days of grace, ${renewalFirst ? "renewal off" : "the failed charge"} told first, ${end.how}, naming ${names}`;
       const { bought, grace } = await fails(plan, shop, days, week, renewalFirst);
       for (let n = 0; n < days - 1; n += 1) expect(morning(Date.now(), n), `${story}: while the store still gives them days`).toEqual([]);
-      vi.setSystemTime(sooner ? Date.now() + 1.5 * DAY : grace + 60_000);
-      const lost = sooner ? Date.now() : grace;
+      vi.setSystemTime(end.in ? Date.now() + end.in * DAY : grace + end.after! * DAY + 60_000);
+      const lost = end.in ? Date.now() : grace;
+      if (end.leaves) await word(bought, "CANCELLATION", { cancel_reason: "UNSUBSCRIBE" });
       // A week that waited begins with the end. What is left of one that has begun is theirs too, and the letter is for the end of that.
       const own = world.week === "waits" ? Date.now() + 7 * DAY : (world.week ?? 0);
-      const end = own > Date.now() ? own : lost;
-      await givesUp(bought, plan, names === "the last day of grace" ? grace : bought.expiration_at_ms, days > 7);
-      expect(row(), story).toMatchObject({ plus_until: iso(end), plus_source: end === lost ? shop.word : "comp", ...(plan === "pro" ? { pro_until: iso(lost) } : {}) });
-      for (let n = 0; Date.now() + (n + 1) * DAY < end; n += 1) expect(morning(Date.now(), n), `${story}: in the week of their own`).toEqual([]);
-      lettersFrom(end, story);
+      const last = own > Date.now() ? own : lost;
+      const said = Date.now();
+      for (const time of ["told once", "the same word again"]) {
+        await over(bought, plan, names === "the last day of grace" ? grace : bought.expiration_at_ms, end.leaves ? "UNSUBSCRIBE" : days > 7 ? "BILLING_ERROR" : undefined, said);
+        expect(row(), `${story}, ${time}`).toMatchObject({ plus_until: iso(last), plus_source: last === lost ? shop.word : "comp", ...(plan === "pro" ? { pro_until: iso(lost) } : {}) });
+        for (let n = 0; Date.now() + (n + 1) * DAY < last; n += 1) expect(morning(Date.now(), n), `${story}, ${time}: in the week of their own`).toEqual([]);
+        lettersFrom(last, `${story}, ${time}`);
+        vi.setSystemTime(Date.now() + 60_000);
+      }
     }
   });
 
@@ -1008,7 +1020,7 @@ describe("a card that fails and is never mended", () => {
       if (on) await word(bought, "UNCANCELLATION");
       expect(row()).toMatchObject({ plus_until: iso(grace), plus_source: shop.word, auto_renew: on });
       vi.setSystemTime(grace + 60_000);
-      await givesUp(bought, plan, bought.expiration_at_ms);
+      await over(bought, plan, bought.expiration_at_ms, "BILLING_ERROR");
       // A plan that is set to renew has a day more before the letter, for a renewal that is told late (F-76).
       lettersFrom(week ? Date.now() + 7 * DAY : grace, on ? "on again" : "off", on && !week ? 1 : 0);
     }

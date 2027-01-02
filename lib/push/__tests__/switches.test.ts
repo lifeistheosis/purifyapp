@@ -76,7 +76,7 @@ vi.mock("@/lib/api/client", () => ({
 
 import { bringForAlert, alertsReach, letGoIfIdle, turnAlert } from "../alerts";
 import { healWebPush } from "../client";
-import { deviceStatus, enableReminders, reminderTimes, remindersStatus, setReminder, updateReminderTimes } from "../reminders";
+import { changeWaits, deviceStatus, disableReminders, enableReminders, reminderTimes, remindersStatus, setReminder, updateReminderTimes } from "../reminders";
 
 const here = () => s.subscription?.endpoint ?? "";
 const row = () => {
@@ -297,6 +297,30 @@ describe("letting this browser go", () => {
     expect(s.log).toContain("browser let go");
     expect(s.rows.size).toBe(0);
     expect(await deviceStatus()).toBe("not-subscribed");
+  });
+
+  it("goes with no signal too: the browser itself stops, and the next visit does not show it on", async () => {
+    await setReminder("evening", true);
+    s.route = "offline";
+    await disableReminders();
+    expect(s.subscription).toBeNull();
+    expect(await remindersStatus()).toBe("not-subscribed");
+  });
+
+  it("says that one turned off with no signal waits, and sends it when there is one", async () => {
+    await setReminder("morning", true);
+    await setReminder("evening", true);
+    s.route = "offline";
+    await setReminder("evening", false);
+    expect(row()).toEqual({ morning: "07:00", evening: "21:00" });
+    expect(changeWaits()).toBe(true);
+    s.route = "ok";
+    await healWebPush();
+    expect(row()).toEqual({ morning: "07:00", evening: null });
+    expect(changeWaits()).toBe(false);
+    // Asked when the signal comes back, and not at the next visit alone.
+    const { readFileSync } = await import("node:fs");
+    expect(readFileSync("components/push/PushHealBridge.tsx", "utf8")).toContain('window.addEventListener("online", heal);');
   });
 
   it("stays for a prayer when the last alert goes off", async () => {

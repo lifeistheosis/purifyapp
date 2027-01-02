@@ -28,7 +28,7 @@ import "./door-wall.css";
  * it for a reader who has not said they are Orthodox (his words of 2026-12-24; lib/onboarding/readerType.ts).
  *
  * One thing moves with the finger: the great picture goes up slower than the page. The windows stand still, since
- * rows that moved under the thumb stuttered on his phone (components/reading/room.module.css).
+ * rows that moved under the thumb stuttered on his phone.
  */
 export function DoorWall({ doors }: { doors: TileDoor[] }) {
   const first = useMemo(() => doors.map((d) => d.href), [doors]);

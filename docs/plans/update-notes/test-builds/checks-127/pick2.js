@@ -1,0 +1,10 @@
+const a = S.a; const out = []; const P = (n) => a.shot(`n7/pk-${n}`);
+const at = () => a.page.evaluate(() => ({ url: location.pathname + location.search + location.hash, y: Math.round(scrollY), sheet: [...document.querySelectorAll("[role=dialog]")].filter((e) => e.checkVisibility()).at(-1)?.innerText.replace(/\s*\n+\s*/g, " | ").slice(0, 260) }));
+await a.page.evaluate(() => localStorage.setItem("purify:bible:places", JSON.stringify({ john: [3, 16, 36, 1798700000000], psalms: [50, 10, 21, 1798600000000], luke: [10, 27, 42, 1798500000000], genesis: [22, 8, 24, 1798400000000], "1-corinthians": [13, 4, 13, 1798300000000] })));
+const open = async () => { try { await a.tap("^Pick a chapter", { wait: 1200 }); } catch (e) { out.push(`OPEN ${e.message}`); } }; const field = async () => { try { await a.tap(".", { sel: ".bp-find input", wait: 900 }); } catch (e) { out.push(`FIELD ${e.message}`, await at()); await P("fail"); } };
+await L.go(a.page, "/bible/romans/8/"); await L.sleep(1600); await open(); await a.back(1000); out.push(["Back closes it", await at()]); await open();
+await a.tap("^Jude$", { wait: 900 }); out.push(["Jude", await at()]); await P("jude"); await a.tap("^1$|^Jude 1$|Chapter 1$", { wait: 1800 }); out.push(["its one chapter", await at()]);
+await open(); await field(); out.push(["the field, with places kept", await at()]); await P("places"); await a.tap("^John", { wait: 1900 }); out.push(["John, where I was", await at()]);
+out.push(["before", await at()]); await open(); out.push(["opened", await at()]); await field(); await a.page.keyboard.type("ps 50:3", { delay: 50 }); await L.sleep(800); out.push(["ps 50:3", await at()]); await P("ps"); await a.page.keyboard.press("Enter"); await L.sleep(2000); out.push(["Enter", await at()]);
+await open(); await field(); await a.page.keyboard.type("zzz", { delay: 50 }); await L.sleep(800); out.push(["zzz", await at()]); await P("zzz"); await a.back(900); out.push(["Back", await at()]); await a.back(900); out.push(["Back", await at()]);
+return out;

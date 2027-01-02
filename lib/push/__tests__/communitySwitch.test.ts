@@ -71,7 +71,7 @@ describe("the one value every switch shows", () => {
     const signed = join("app", "(app)", "account", "(signed)");
     // 2.1, the bell's revamp: the first row of the group of alerts, beside Shop and Updates
     // (components/profile/AlertSwitches.tsx), and the same group on a computer since N55.
-    expect(source(signed, "notifications", "page.tsx")).toMatch(/<PushOptIn \/>\s*<AlertSwitches[^>]*\/>/);
+    expect(source(signed, "notifications", "page.tsx")).toMatch(/<PushOptIn \/>\s*<ChurchDays[^>]*\/>\s*<AlertSwitches[^>]*\/>/);
     expect(source("components", "profile", "AlertSwitches.tsx")).toContain("<CommunityPushSwitch />");
     expect(source(signed, "data", "page.tsx")).toMatch(/<PushOptIn \/>\s*<AlertSwitches \/>/);
   });

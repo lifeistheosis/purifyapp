@@ -6,6 +6,10 @@
     <string name="custom_url_scheme">net.purifyapp.purify</string>
     <string name="push_channel_name">Reminders and news</string>
     <string name="push_channel_description">Prayer reminders you set, and news from Purify.</string>
+    <!-- Feasts and fasts, which the phone says by itself (N55,
+         MainActivity.createChurchDaysChannel). -->
+    <string name="church_days_channel_name">Feasts and fasts</string>
+    <string name="church_days_channel_description">The evening before each, by the calendar you keep.</string>
     <!-- The downloads' channel (1.9, build 95 note 23): quiet, a download's
          progress while it runs and its end (downloads/DownloadNoticePlugin). -->
     <string name="download_channel_name">Downloads</string>

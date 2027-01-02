@@ -73,14 +73,4 @@ describe("one h1 per mobile surface", () => {
     const src = fs.readFileSync(path.join(ROOT, H1_OWNER), "utf8");
     expect(OPENS_H1.test(codeOf(src))).toBe(true);
   });
-
-  it("SectionMasthead does not reintroduce one through its title prop", () => {
-    // The second h1 on Discover and Reading came from here. The plate keeps
-    // its eyebrow and its credit; the heading belongs to the header bar.
-    const src = fs.readFileSync(
-      path.join(ROOT, "components/mobile/SectionMasthead.tsx"),
-      "utf8",
-    );
-    expect(OPENS_H1.test(codeOf(src))).toBe(false);
-  });
 });

@@ -1,12 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { createElement } from "react";
-import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { profileSurface, surfaceClass } from "@/components/community/profile/ProfileHead";
-import { SectionMasthead } from "@/components/mobile/SectionMasthead";
 import { GREYS, THEMES, THEME_ACCENT_MAX_LUMINANCE, luminance, readableThemeAccent, readableThemeColor, type Cosmetics } from "@/lib/profile/cosmetics";
 import { asWorn, word } from "@/lib/looks/__tests__/asWorn";
 import { THEME_LOOKS } from "@/lib/profile/look";
@@ -23,9 +20,6 @@ import { THEME_LOOKS } from "@/lib/profile/look";
  *   - A saint's web, the faint line under a saint's name over the middle
  *     icon's light: "787" 3.75:1 on Monastery, 3.88 on Dark, and under 4.5
  *     on ten of the twenty-two, at St Adrian of Rome's web.
- *   - The Bible hub's picture credit, over the foot of the Codex page:
- *     3.58:1 on Monastery, 3.66 on Candlelight, 3.67 on Dark, and under 4.5
- *     on twelve of the twenty-two.
  *   - The reading room's feelings doors, the name over its saint's icon:
  *     "Hatred" 3.60:1 on Candlelight and 4.45 on Monastery, "Fear and worry"
  *     4.42 on Candlelight. (Since N24 a feeling's name stands beside its
@@ -41,36 +35,6 @@ import { THEME_LOOKS } from "@/lib/profile/look";
  */
 
 const ROOT = process.cwd();
-/** The class list of the first element in `html` that carries `marker`. */
-const classOf = (html: string, marker: string) => {
-  const at = html.indexOf(marker);
-  if (at < 0) return "";
-  const open = html.lastIndexOf("<", at);
-  return /class="([^"]*)"/.exec(html.slice(open, html.indexOf(">", at) + 1))?.[1] ?? "";
-};
-
-describe("the Bible hub's picture credit", () => {
-  it("stands below the picture, on the plate's own ground, however many lines it takes", () => {
-    const html = renderToString(createElement(SectionMasthead, { section: "bible" }));
-    // The plate keeps its shape: 16 by 9, the picture above and the credit at its foot.
-    expect(classOf(html, 'class="relative flex aspect-[16/9]')).toBe("relative flex aspect-[16/9] w-full flex-col");
-    // The picture in a box of its own, which ends where the credit begins: on
-    // a phone under 375 wide the credit takes two lines, and a fade under it
-    // would have to know that. Nothing of the picture is under its words.
-    const box = html.indexOf('<div class="relative min-h-0 flex-1">');
-    const img = html.indexOf("<img", box);
-    const credit = html.indexOf("<figcaption");
-    expect(box, "the picture's own box").toBeGreaterThan(-1);
-    expect(img).toBeGreaterThan(box);
-    expect(credit).toBeGreaterThan(img);
-    expect(html.slice(img, credit)).toMatch(/^<img [^>]*\/><\/div>$/);
-    // In the plate's flow at its foot, over the ground, not laid over the picture.
-    expect(classOf(html, "<figcaption")).toBe("relative px-4 pb-3 font-sans text-detail leading-snug text-paper/50");
-    // The picture itself and its fade as they were (lib/ui/__tests__/pictureCorners.test.ts holds those).
-    expect(classOf(html, "<img")).toBe("masthead-picture absolute inset-0 h-full w-full object-cover");
-  });
-});
-
 /** The code without its comments, so a note is not read as the page. */
 const code = (rel: string) =>
   fs
@@ -100,7 +64,7 @@ describe("a saint's web, the line under each name", () => {
   const share = Number(/(?:^|\s)text-paper\/(\d+)(?:\s|$)/.exec(tag)?.[1] ?? 100);
 
   it("is drawn by its one class wherever a saint stands, leaves in a glide, or is chosen", () => {
-    expect(tag, "the line's class").toContain("text-[10.5px]");
+    expect(tag, "the line's class").toContain("text-[calc(10.5px/var(--letters,1))]");
     expect(web.match(/className=\{cn\(TAG_CLASS, LABEL_SHADOW\)\}/g), "the web, the glide's ghosts, the chosen saint").toHaveLength(3);
   });
 
