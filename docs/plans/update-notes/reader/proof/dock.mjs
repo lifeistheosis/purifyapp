@@ -8,7 +8,7 @@
 // the usual letters, a third larger and twice as large. In the card stand in turn the New Testament's longest names and its
 // shortest, and what makes the row longer as a reader makes it: a press on the speed, the timer's minutes set in its own sheet,
 // and the next chapter, where Listen stands in the speed's place. Last, a name that changes while the card is drawn in to its
-// pill. About a minute and a half for all 21.
+// pill, and the speed's button, which stays under the thumb that presses it. Under two minutes for all 21.
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -116,6 +116,21 @@ async function walk(l) {
     asked++;
     const away = await p.page.evaluate(([a, b]) => window.__dock.away(a, b), [long, list[3]]);
     if (away.length) bad.push([`${l} 360, a name that changes while the card is drawn in`, away.join("; ")]);
+    // Once round the speeds, with the longest name and the shortest: the button stays under the thumb that presses it.
+    for (const [w, h] of SIZES.slice(0, 4)) for (const name of [long, t["bible.books.1-thessalonians"], list[3]]) {
+      await p.page.setViewportSize({ width: w, height: h });
+      const went = await p.page.evaluate(async ([label, name]) => {
+        window.__dock.put(name);
+        const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))), b = () => [...document.querySelectorAll("[data-reader-dock] .reader-dock-card button")].find((x) => (x.getAttribute("aria-label") ?? "").startsWith(label));
+        const at = () => { document.body.removeAttribute("data-reader-away"); const r = b().getBoundingClientRect(); return [r.left, r.top, r.width].map(Math.round).join(","); };
+        await frame(); const seen = [at()];
+        for (let i = 0; i < 5; i++) { b().click(); await frame(); seen.push(at()); }
+        return new Set(seen).size > 1 ? seen.join(" ") : "";
+      }, [`${t["player.speed"]}: `, name]);
+      asked++;
+      if (went) bad.push([`${l} ${w}, ${name}, the speed's button moves as it is pressed`, went]);
+    }
+    await p.page.setViewportSize({ width: 360, height: 780 }); await p.page.waitForTimeout(120);
     // A press on the speed, and the hour in the timer's own sheet.
     await tap(p, button(`${t["player.speed"]}: `, false), { after: 300 });
     await tap(p, button(t["player.sleep"]), { after: 900 });

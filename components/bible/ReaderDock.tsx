@@ -50,7 +50,7 @@ import { textDir } from "@/lib/i18n/textDir";
 import { noteCarryFrom } from "@/lib/player/carry";
 import { openNowPlaying } from "@/lib/player/sheet";
 import { minutesLeft, useSleepTimer } from "@/lib/player/sleep";
-import { nextSpeed, saveSpeed, speedText } from "@/lib/player/speed";
+import { SPEEDS, nextSpeed, saveSpeed, speedText } from "@/lib/player/speed";
 import { playingOf } from "@/lib/player/steps";
 import { pause, play, setRate, usePersistentAudio } from "@/lib/prayers/persistentAudioStore";
 import { emWidth } from "@/lib/reading/coverText";
@@ -230,6 +230,7 @@ export function ReaderDock({
   // Speed is a chapter read aloud's alone, as in Now Playing (lib/player/speed.ts).
   const speedShown = playingOf(audio.src)?.kind === "chapter";
   const speed = speedText(audio.rate, locale);
+  const longestSpeed = SPEEDS.map((s) => speedText(s, locale)).reduce((a, b) => (b.length > a.length ? b : a));
   const total = audio.duration > 0 ? `/ ${clock(audio.duration)}` : null;
   const timerMinutes = sleep.kind === "minutes" ? minutesLeft(sleep) : null;
   const timerLabel =
@@ -315,8 +316,9 @@ export function ReaderDock({
                   fit on one line, the controls go down a line and the card
                   grows with it. The two lines stand a finger apart (44px
                   from one to the next), so neither's buttons reach into the
-                  other's. */}
-              <div className="reader-dock-row mt-1.5 flex min-h-8 shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-2.5 font-sans text-ui">
+                  other's. The first arrow and the timer stand under the
+                  cover's edge and Play's, each with its own 8px round it. */}
+              <div className="reader-dock-row -mx-2 mt-1.5 flex min-h-8 shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-2.5 font-sans text-ui">
                 <span className="flex min-w-0 max-w-full items-center">
                   {turns ? <DockArrow target={prev} label={prevLabel} back /> : null}
                   {onPick ? (
@@ -362,11 +364,14 @@ export function ReaderDock({
                     }}
                     aria-label={`${t("player.speed")}: ${speed}`}
                     className={cn(
-                      "tap-press hit-44 flex min-h-8 shrink-0 items-center rounded-pill px-2 tabular-nums",
-                      audio.rate === 1 ? "text-paper/60" : "font-semibold text-paper",
+                      "tap-press hit-44 grid min-h-8 shrink-0 place-items-center rounded-pill px-2 tabular-nums *:[grid-area:1/1]",
+                      audio.rate === 1 ? "text-paper/60" : "text-paper",
                     )}
                   >
-                    {speed}
+                    {/* The room of the longest speed, at every speed: as wide as "1×", the button went down a line at
+                        "1.25×" on a small phone, away from the thumb that had pressed it. */}
+                    <span aria-hidden className="invisible font-semibold">{longestSpeed}</span>
+                    <span className={cn(audio.rate !== 1 && "font-semibold")}>{speed}</span>
                   </button>
                 ) : null}
                 <button

@@ -54,10 +54,17 @@ describe("the reader's dock, a book's name", () => {
   });
 
   it("sends the chapter's controls down a line when it needs the room, the controls as one group", () => {
-    expect(DOCK).toContain('<div className="reader-dock-row mt-1.5 flex min-h-8 shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-2.5 font-sans text-ui">');
+    expect(DOCK).toContain('<div className="reader-dock-row -mx-2 mt-1.5 flex min-h-8 shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-2.5 font-sans text-ui">');
     expect(DOCK).toContain('<span className="ms-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-x-2 gap-y-2.5">');
     // The two lines stand 44px apart at least (2rem and 0.625rem of the app's 17px), so the buttons of one never take the other's touch.
     expect((2 + 0.625) * 17).toBeGreaterThanOrEqual(44);
+  });
+
+  it("keeps the speed's button where it stands, whatever speed it says", () => {
+    // As wide as its own words, it went down a line with "1.25×" beside a long name at 360, from under the thumb (2027-01-02).
+    expect(DOCK).toContain("const longestSpeed = SPEEDS.map((s) => speedText(s, locale)).reduce((a, b) => (b.length > a.length ? b : a));");
+    expect(DOCK).toContain('<span aria-hidden className="invisible font-semibold">{longestSpeed}</span>');
+    expect(DOCK).toMatch(/"tap-press hit-44 grid min-h-8 [^"]*\btabular-nums \*:\[grid-area:1\/1\]"/);
   });
 
   it("is as tall as its own rows, whatever is measured: no height is set on the card or on what stands in it", () => {
