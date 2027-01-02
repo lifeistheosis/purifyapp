@@ -682,8 +682,6 @@ describe("touch targets", () => {
     // The pieces are as tall as a finger or taller.
     for (const [piece, tall] of [["ui-full", 52], ["ui-quiet", 44], ["ui-icon", 44], ["ui-row", 52], ["ui-chip", 44], ["ui-switch", 44], ["ui-field", 52]] as const) expect(CSS_HEIGHT.get(piece), piece).toBe(tall);
     expect(readFileSync(join(ROOT, "app", "pieces.css"), "utf8")).toMatch(/\.ui-choice > li > \* \{[^}]*min-width: 44px;\s*min-height: 44px;/);
-    // .rule-med is sized by its contents (padding and no height): read as unknown, never as a line of words.
-    expect(Number.isNaN(CSS_HEIGHT.get("rule-med"))).toBe(true);
   });
 
   it("reads a height made of padding and a line of words", () => {

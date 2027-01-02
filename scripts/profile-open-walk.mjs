@@ -83,6 +83,19 @@ async function realAnswer(url, reqHeaders) {
 }
 const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
 const wait = (ms) => new Promise((r) => setTimeout(r, Math.max(0, ms)));
+/**
+ * An export is measured with the answers it will have: this tree's website sends a favorite verse with its words (N47,
+ * lib/profile/server.ts), and until that is live the words are read here, before the tap, from the Bible's own address.
+ */
+async function withVerse(answer, url, headers) {
+  const body = JSON.parse(answer.body.toString("utf8"));
+  const verse = body.profile?.favoriteVerse;
+  if (!verse || verse.text !== undefined) return answer;
+  const [book, chapter, number] = verse.ref.split("/");
+  const words = await realAnswer(new URL(`/api/bible/verse?book=${book}&chapter=${chapter}&verse=${number}`, url).href, headers);
+  const said = words.status === 200 ? JSON.parse(words.body.toString("utf8")).verses : [];
+  return { ...answer, body: Buffer.from(JSON.stringify({ profile: { ...body.profile, favoriteVerse: { ...verse, text: said.map((v) => v.text).join(" ") || null } } })) };
+}
 // --follows-you plays a reader who follows the viewer: "Follows you" comes
 // with the standing, beside the @handle (build 97 note 6, Updates 71).
 const RELATION = { mine: false, following: false, followsYou: argv.includes("--follows-you"), mutuals: [], greeted: false, canGift: false, muted: false };
@@ -99,7 +112,8 @@ async function mainWeb(route) {
     return route.fulfill({ status: 200, headers: cors, contentType: "application/json", body: JSON.stringify({ relation: RELATION }) });
   }
   try {
-    const answer = await realAnswer(req.url(), req.headers());
+    const sent = await realAnswer(req.url(), req.headers());
+    const answer = !WEB && url.pathname === "/api/community/profile" && sent.status === 200 ? await withVerse(sent, url, req.headers()) : sent;
     if (held) await wait(started + FLOOR - Date.now());
     return route.fulfill({ ...answer, headers: { ...answer.headers, ...(WEB ? {} : cors) } });
   } catch {

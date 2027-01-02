@@ -6,6 +6,7 @@ import { oklchOf, rgbOfHex, rgbOfOklch } from "@/lib/ui/goldTone";
 /** What one cloth is woven in: its ground, the woven shape, the fine line, and the one bright thread. */
 export type Tones = { ground: string; shape: string; line: string; thread: string };
 
+/** One repeat of a drawing. Where a part of it has a name of its own, `~` stands for the drawing's name in the page (band.ts, `laid`). */
 export type Tile = { w: number; h: number; draw: string };
 
 export const TAU = Math.PI * 2;

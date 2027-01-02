@@ -141,10 +141,12 @@ public class StreakWidgetProvider extends PurifyWidgetProvider {
             String count = String.valueOf(streak.count);
             WidgetPen.Words name = wide ? null : pen.fit(count + " " + label, WidgetFaces.large(pen) ? 24 : 17, 11, WidgetPen.STRONG, pen.look.ink, pen.w - 2 * pad, 40, 1);
             if (name != null && !name.whole()) name = pen.stand(count + " " + label, WidgetFaces.large(pen) ? 24 : 17, 11, WidgetPen.STRONG, pen.look.ink, pen.w - 2 * pad, 40, 2);
-            float size = wide ? pen.h - 2 * pad : Math.min(pen.w - 2 * pad, foot - name.height() - 8 - pad);
+            // Beside the words the ring leaves them half the card, and so stands lower than the card where that is nearly square.
+            float size = wide ? Math.min(pen.h - 2 * pad, pen.w * 0.48f) : Math.min(pen.w - 2 * pad, foot - name.height() - 8 - pad);
             float left = wide ? (pen.rtl ? pen.w - pad - size : pad) : (pen.w - size) / 2;
             float weight = Math.max(6f, size * 0.085f);
-            RectF round = new RectF(left + weight / 2, pad + weight / 2, left + size - weight / 2, pad + size - weight / 2);
+            float high = wide ? (pen.h - size) / 2 : pad;
+            RectF round = new RectF(left + weight / 2, high + weight / 2, left + size - weight / 2, high + size - weight / 2);
             Paint part = new Paint(Paint.ANTI_ALIAS_FLAG);
             part.setStyle(Paint.Style.STROKE);
             part.setStrokeWidth(weight);
@@ -168,7 +170,7 @@ public class StreakWidgetProvider extends PurifyWidgetProvider {
             float start = pad + size + 18;
             float room = pen.w - pad - start;
             float big = Math.min(64f, pen.h * 0.42f);
-            WidgetPen.Words number = pen.set(count, big, WidgetPen.STRONG, pen.look.red, room, 1);
+            WidgetPen.Words number = pen.figure(count, big, pen.look.red, room);
             WidgetPen.Words says = pen.stand(label, 19, 12, WidgetPen.STRONG, pen.look.ink, room, 44, 2);
             WidgetPen.Words keep = pen.fit(line, 14, 11, WidgetPen.REGULAR, pen.look.quiet, room, 38, 2);
             boolean keeps = keep.whole() && number.height() + says.height() + 2 + keep.height() <= pen.h - 2 * pad + 8;

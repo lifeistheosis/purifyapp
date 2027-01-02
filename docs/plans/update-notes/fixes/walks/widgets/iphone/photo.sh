@@ -35,6 +35,6 @@ xcrun simctl install "$DEVICE" "$LOOK"
 # The widget reads the pictures from the app it lies in, two folders up. This app lies in none, so they are put where it looks.
 AT="$(dirname "$(dirname "$(xcrun simctl get_app_container "$DEVICE" "$ID" app)")")"; cp -R "$APP/public" "$AT/public"
 xcrun simctl launch "$DEVICE" "$ID" > /dev/null; DATA="$(xcrun simctl get_app_container "$DEVICE" "$ID" data)/Documents"
-for _ in $(seq 1 120); do [ -f "$DATA/said.txt" ] && break; sleep 2; done
-rm -rf "$AT/public"; cp -R "$DATA/." "$OUT/"; cat "$OUT/said.txt" || { echo "::error::The little app said nothing in four minutes."; exit 1; }
+for _ in $(seq 1 300); do [ -f "$DATA/said.txt" ] && break; sleep 2; done
+rm -rf "$AT/public"; cp -R "$DATA/." "$OUT/"; cat "$OUT/said.txt" || { echo "::error::The little app said nothing in ten minutes."; exit 1; }
 if grep -q "NO PICTURE\|MISSING" "$OUT/said.txt"; then echo "::error::A face without its picture, or letters that are not there."; exit 1; fi

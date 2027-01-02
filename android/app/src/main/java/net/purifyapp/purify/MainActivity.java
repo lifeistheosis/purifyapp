@@ -49,7 +49,11 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(DownloadNoticePlugin.class);
         // The phone's own voices for the player (1.9, build 95 note 25).
         registerPlugin(PurifySpeechPlugin.class);
+        // Feasts and fasts (N55): before the bridge and again after it, for
+        // the reason createChurchDaysChannel gives.
+        createChurchDaysChannel();
         super.onCreate(savedInstanceState);
+        createChurchDaysChannel();
         // The on-device content store of 1.5 (lib/content): about 33 MB that
         // every phone which installed 1.5 still held, for a layer switched off
         // on 2026-10-12 and read by no screen. The plugin that made it left
@@ -163,6 +167,38 @@ public class MainActivity extends BridgeActivity {
         }
         manager.createNotificationChannel(channel);
         if (old != null) manager.deleteNotificationChannel(OLD_PUSH_CHANNEL);
+    }
+
+    /** The channel the plugin of the phone's own notices posts to (@capacitor/local-notifications). Its name for it, not ours. */
+    static final String CHURCH_DAYS_CHANNEL = "default";
+
+    /**
+     * Feasts and fasts, a channel of their own (N55, lib/push/churchDays.ts),
+     * so a reader can change or shut these in the phone's settings and leave
+     * the rest as it is.
+     *
+     * The plugin makes this channel at every start, named "Default", with a
+     * sound and a badge on the icon. Android takes those two from whoever
+     * makes a channel first, and its name from whoever wrote it last.
+     * So ours is made before the plugin starts, without a badge, for the
+     * reason createPushChannel gives, and without a sound: at six on the eve
+     * of a feast many stand at Vespers. Once the plugin has started it is
+     * written again, and carries our name.
+     */
+    private void createChurchDaysChannel() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        NotificationManager manager = getSystemService(NotificationManager.class);
+        if (manager == null) return;
+        NotificationChannel channel = new NotificationChannel(
+            CHURCH_DAYS_CHANNEL,
+            getString(R.string.church_days_channel_name),
+            NotificationManager.IMPORTANCE_DEFAULT
+        );
+        channel.setDescription(getString(R.string.church_days_channel_description));
+        channel.setShowBadge(false);
+        channel.setSound(null, null);
+        channel.enableVibration(false);
+        manager.createNotificationChannel(channel);
     }
 
     /**

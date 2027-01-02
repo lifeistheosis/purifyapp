@@ -61,7 +61,8 @@ describe("the saints' webs (fail 4, the 119 webs)", () => {
     // 125 from 2026-12-19: one of the archangels added that day, named in other Lives.
     // 133 with the ten great saints (docs/plans/saints/README.md), named in the Lives and the history already here.
     // 136 from 2027-01-02: the lives of Malachi and St Polyeuctus (N52) name the Forerunner and St Euthymius.
-    expect(webs.length).toBe(136);
+    // 137 from 2027-01-02: the life of the Apostle Timothy (N52) names St Paul and St John the Theologian.
+    expect(webs.length).toBe(137);
     let long = 0;
     for (const web of webs) {
       const lines = web.nodes.map((n) => nameLines(nameOf(n)));
@@ -136,9 +137,9 @@ describe("the saints' webs (fail 4, the 119 webs)", () => {
 
   it("ink the web's names and the lines under them whole, in every look: they stand over the middle icon's light", () => {
     const web = fs.readFileSync(path.join(ROOT, "components/saints/web/WebConstellation.tsx"), "utf8");
-    expect(web).toContain('const NAME_CLASS = "mt-1.5 font-sans text-[11.5px] font-semibold leading-[1.22] text-ink";');
+    expect(web).toContain('const NAME_CLASS = "mt-1.5 font-sans text-[calc(11.5px/var(--letters,1))] font-semibold leading-[1.22] text-ink";');
     // Read whole since the final check (fail 5): no truncate, its own line height (lib/saints/__tests__/webTags.test.ts).
-    expect(web).toContain('const TAG_CLASS = "mt-0.5 max-w-full font-sans text-[10.5px] leading-[1.5] text-ink";');
+    expect(web).toContain('const TAG_CLASS = "mt-0.5 max-w-full font-sans text-[calc(10.5px/var(--letters,1))] leading-[1.5] text-ink";');
   });
 
   it("name every kind on the key whole, the track swiping where the parts do not fit", () => {

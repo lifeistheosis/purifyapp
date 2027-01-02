@@ -160,6 +160,45 @@ async function beginPrayer(page) {
   if (await tap(page.locator(`${PRAYER_HEAD} [data-service-actions] > button`).first())) await prayerStands(page);
 }
 
+/**
+ * The icon at the head of a page, and what lies on it: a word by its own ink, a button or a link by its box. Nothing may (2.1,
+ * N25: until then a prayer's name lay across Christ's mouth). Whole means every side of it on the screen, its own shape, and
+ * clear of the bar.
+ */
+const onTheIcon = (page, selector) =>
+  page.evaluate((sel) => {
+    const seen = (el) => {
+      for (let e = el; e; e = e.parentElement) {
+        const s = getComputedStyle(e);
+        if (s.visibility === "hidden" || s.display === "none" || Number(s.opacity) === 0) return false;
+      }
+      return true;
+    };
+    const img = [...document.querySelectorAll(sel)].find((i) => i.getClientRects().length && seen(i));
+    if (!img) return { src: "", whole: false, over: [], says: "no icon" };
+    const box = img.getBoundingClientRect();
+    const meets = (r) => r.width > 1 && r.height > 1 && Math.min(r.right, box.right) - Math.max(r.left, box.left) > 1 && Math.min(r.bottom, box.bottom) - Math.max(r.top, box.top) > 1;
+    const over = [];
+    const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = words.nextNode(); n; n = words.nextNode()) {
+      if (!n.textContent.trim() || !seen(n.parentElement)) continue;
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      if ([...range.getClientRects()].some(meets)) over.push(`"${n.textContent.trim().slice(0, 30)}"`);
+    }
+    for (const el of document.querySelectorAll("a, button")) {
+      if (!el.contains(img) && seen(el) && meets(el.getBoundingClientRect())) over.push(el.getAttribute("aria-label") || el.textContent.trim().slice(0, 30) || el.tagName.toLowerCase());
+    }
+    const bar = document.querySelector("[data-mobile-topbar]")?.getBoundingClientRect().bottom ?? 0;
+    const loaded = img.complete && img.naturalWidth > 0;
+    return {
+      src: img.getAttribute("src") ?? "",
+      whole: loaded && box.left >= 0 && box.right <= innerWidth && box.top >= bar - 1 && Math.abs(box.width / box.height - img.naturalWidth / img.naturalHeight) < 0.03,
+      over: [...new Set(over)],
+      says: `${Math.round(box.width)}x${Math.round(box.height)} of ${img.naturalWidth}x${img.naturalHeight}, from ${Math.round(box.top)} to ${Math.round(box.bottom)}, the bar to ${Math.round(bar)}`,
+    };
+  }, selector);
+
 // Wait for the page to stop moving: its place the same for six frames, or
 // `most` ms. A glide's length grows with its distance (Nicaea's account to its
 // Sources is about 1.6s at 360px, measured 2026-12-04), so a fixed wait reads
@@ -1006,26 +1045,26 @@ await section(14, async () => {
   // The tap waits for the button, so it also waits for Today to be drawn.
   const openSearch = async () => {
     await page.locator('button[aria-label="Search"]:visible').first().click();
-    await page.locator('[role="dialog"] input').waitFor({ timeout: 10000 });
+    await page.locator("[data-search-screen]:not([hidden]) input").waitFor({ timeout: 10000 });
   };
   // The rows on screen once one of them reads as expected (the list and the
   // reference reader are both fetched on first open, so the first answer
   // can be a moment behind the typing).
   const finds = async (query, expected) => {
-    await page.locator('[role="dialog"] input').fill(query);
+    await page.locator("[data-search-screen] input").fill(query);
     await page
       .waitForFunction(
-        (e) => [...document.querySelectorAll('[role="dialog"] button[data-idx]')].some((b) => b.innerText.includes(e)),
+        (e) => [...document.querySelectorAll("[data-search-screen] [data-idx]")].some((b) => b.innerText.includes(e)),
         expected,
         { timeout: 8000 },
       )
       .catch(() => {});
     return page.evaluate(() =>
-      [...document.querySelectorAll('[role="dialog"] button[data-idx]')].map((b) => b.innerText.replace(/\s*\n\s*/g, " / ")),
+      [...document.querySelectorAll("[data-search-screen] [data-idx]")].map((b) => b.innerText.trim().replace(/\s*\n\s*/g, " / ")),
     );
   };
   const tap = async (label) => {
-    await page.locator('[role="dialog"] button[data-idx]', { hasText: label }).first().click();
+    await page.locator("[data-search-screen] [data-idx]", { hasText: label }).first().click();
     await page.waitForTimeout(400);
   };
 
@@ -1049,9 +1088,9 @@ await section(14, async () => {
   await page.waitForFunction(() => location.pathname.startsWith("/settings") && document.body.innerText.includes("Calendar you follow"), null, { timeout: 15000 }).catch(() => {});
   await page.waitForTimeout(900);
   const settings = await page.evaluate(() => {
-    const row = [...document.querySelectorAll("p")].find((p) => p.textContent.trim() === "Calendar you follow");
+    const row = [...document.querySelectorAll("[data-route-content] :is(p, span, label)")].find((p) => p.textContent.trim() === "Calendar you follow" && p.getClientRects().length > 0);
     const top = row ? Math.round(row.getBoundingClientRect().top) : null;
-    return { at: location.pathname + location.hash, top, tall: innerHeight, open: !!document.querySelector('[role="dialog"] input') };
+    return { at: location.pathname + location.hash, top, tall: innerHeight, open: !!document.querySelector("[data-search-screen]:not([hidden])") };
   });
   must(settings.at.startsWith("/settings") && settings.top !== null && !settings.open, `the setting's row opens Settings (${settings.at})`);
   // Settings is three screens long on a phone and this one is in the middle.
@@ -4147,7 +4186,7 @@ await section(34, async () => {
 
   // The home (1.8, the six chants of 2026-10-30): the chant at the top has a
   // cover (the Prayer Rope Anthem, the one with an icon), except the Paschal
-  // Canon in its own season, Palm Sunday through Bright Week
+  // Canon on its own days, the night of Pascha through Bright Week
   // (lib/chants/select.ts); every row drawn holds a chant; every chant is in
   // All chants; and no cover is an empty box: a chant with none has the
   // plate, the cross glowing white (components/ui/CrossPlate.tsx).
@@ -5418,6 +5457,8 @@ await section(39, async () => {
       head.prayWith.length === 2 && head.prayWith[0] === en["prayers.prayWith.chant"] && [en["ambience.title"], en["prayers.prayWith.ambienceLocked"]].includes(head.prayWith[1]),
       `${size.width}px: Pray with, chant and ambience in one control (${head.prayWith.join(", ")})`,
     );
+    const hourIcon = await onTheIcon(page, "[data-prayer-head-picture]");
+    must(hourIcon.whole && hourIcon.over.length === 0, `${size.width}px: it stands whole, with no word and no button on it (${hourIcon.says}${hourIcon.over.length ? `; on it ${hourIcon.over.join(", ")}` : ""})`);
     await page.screenshot({ path: path.join(SHOTS, `prayers-hour-head-${size.width}.png`) });
     // Chant opens the Chants library's picker, and nothing comes over it: the
     // once-a-day "Pray with chant?" (1.6 seconds after a prayer opens,
@@ -5515,69 +5556,59 @@ await section(39, async () => {
     const next = await page.evaluate(() => document.querySelector("[data-learn-next]")?.textContent?.trim() ?? "");
     must(next === en["prayers.learning.next"].replace("{title}", "The Sign of the Cross"), `${size.width}px: and the way in names the next lesson (${next})`);
 
-    // Your rule: built from the morning rule, reordered, prayed through, kept.
-    // Since 1.8 the owner's pick A of r3-27 (note 73, "A with a rule"): the
-    // part's icon under the clear bar, a carved Morning and Evening switch,
-    // the prayers as numbered steps on a thread. Measured empty, then with a
-    // rule. #morning, so the part is the same whatever the walk's hour.
+    // Your rule, built from the morning rule, put in another order, prayed through and kept (2.1, N25: "i want a full
+    // redesign"): Morning or Evening on one switch, the half's own icon whole under it, the page's name, one line and one
+    // button; then the prayers as rows of one group, each with its number and its handle, and Add prayers the last of them.
+    // Until 2.1 the icon filled the top of the screen and the name lay across Christ's mouth. Measured empty, then with a
+    // rule. #morning, so the half is the same whatever the walk's hour.
     await go(page, "/prayers/personal/#morning");
-    await page.waitForFunction(() => !!document.querySelector("h1#mine-title") && !!document.querySelector("[data-rule-picture] img[data-on]"), null, { timeout: 20000 }).catch(() => {});
+    await page.waitForFunction(() => !!document.querySelector("h1#mine-title") && !!document.querySelector("[data-rule-icon] img[data-on]"), null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(1200);
     clean(`${size.width}px, Your rule`, await screen(page), await page.evaluate(sticksOut));
-    const ruleHead = () =>
-      page.evaluate(() => {
-        const box = document.querySelector("[data-rule-picture]");
-        const lit = box?.querySelector("img[data-on]");
-        const h1 = document.querySelector("h1#mine-title");
-        const bar = document.querySelector("[data-mobile-topbar]");
+    const ruleHead = async () => ({
+      ...(await page.evaluate(() => {
+        const says = document.querySelector(".rule-says > [data-on]");
         return {
-          part: box?.getAttribute("data-rule-picture") ?? "",
-          src: lit?.getAttribute("src") ?? "",
-          loaded: Boolean(lit && lit.complete && lit.naturalWidth > 0),
-          top: box ? Math.round(box.getBoundingClientRect().top) : null,
-          edges: box ? Math.round(box.getBoundingClientRect().left) === 0 && Math.round(box.getBoundingClientRect().right) === document.documentElement.clientWidth : false,
-          nameOnIt: Boolean(box && h1 && h1.getBoundingClientRect().top < box.getBoundingClientRect().bottom && h1.getBoundingClientRect().top > 0),
-          // Clear until the head's first words reach it (build 90 note 3: data-solid, not the name's data-revealed).
-          clearBar: Boolean(bar && bar.hasAttribute("data-overlay") && !bar.hasAttribute("data-solid")),
-          tabs: [...document.querySelectorAll('[role="tablist"] [role="tab"]')].map((tab) => `${tab.id}:${tab.getAttribute("aria-selected")}`),
-          pray: document.querySelector("[data-mine-pray]")?.getAttribute("href") ?? null,
-          meta: document.querySelector("[data-mine-pray-meta]")?.textContent?.trim() ?? "",
+          half: document.querySelector("[data-rule-icon]")?.getAttribute("data-rule-icon") ?? "",
+          tabs: [...document.querySelectorAll('[role="tablist"] [role="tab"]')].map((tab) => `${tab.id}:${tab.getAttribute("aria-selected")}`).join(" "),
+          pray: says?.querySelector("[data-mine-pray]")?.getAttribute("href") ?? null,
+          button: (says?.querySelector("a, button")?.textContent ?? "").trim(),
+          buttons: says?.querySelectorAll("a, button").length ?? 0,
+          line: (says?.querySelector("[data-rule-line]")?.textContent ?? "").trim(),
           hash: location.hash,
         };
-      });
+      })),
+      icon: await onTheIcon(page, "[data-rule-icon] img[data-on]"),
+    });
+    const onIt = (icon) => (icon.over.length ? `; on it ${icon.over.join(", ")}` : "");
     const empty = await ruleHead();
     must(
-      empty.part === "morning" && empty.src === "/icons/prayer/anastasis.jpg" && empty.loaded && empty.top !== null && empty.top <= 1 && empty.edges,
-      `${size.width}px: an empty Your rule opens on the morning's Anastasis, edge to edge from the screen's top, under the bar (${empty.src || "no picture"}, top ${empty.top})`,
+      empty.half === "morning" && empty.icon.src === "/icons/prayer/anastasis.jpg" && empty.icon.whole && empty.icon.over.length === 0,
+      `${size.width}px: an empty Your rule opens on the morning's icon of the Resurrection, whole, with no word and no button on it (${empty.icon.src || "no picture"}, ${empty.icon.says}${onIt(empty.icon)})`,
     );
-    must(empty.clearBar && empty.nameOnIt, `${size.width}px: the bar is clear over the icon, and the page's name stands on it`);
-    must(empty.tabs.join(" ") === "mine-tab-morning:true mine-tab-evening:false" && empty.pray === null, `${size.width}px: Morning and Evening on one switch, Morning chosen, and no Pray my rule for an empty part (${empty.tabs.join(" ")})`);
-    const ways = await page.evaluate(() => [...document.querySelectorAll("#mine-panel-morning [data-mine-ways] > button")].map((b) => (b.textContent ?? "").replace(/\s+/g, " ").trim()));
-    const startHead = await page.evaluate(() => document.querySelector("[data-mine-start]")?.textContent?.trim() ?? "");
-    // The part's start once, the head's pill (build 93 note 16), and the other way in below.
+    must(empty.tabs === "mine-tab-morning:true mine-tab-evening:false" && empty.pray === null, `${size.width}px: Morning and Evening on one switch, Morning chosen, and no Pray my rule for an empty half (${empty.tabs})`);
+    const under = await page.evaluate(() => [...document.querySelectorAll("#mine-panel-morning .ui-group > *")].map((el) => (el.textContent ?? "").replace(/\s+/g, " ").trim()));
+    // The half's start once, its one button (build 93 note 16), and the other way in below.
     must(
-      startHead === en["prayers.mine.startFromMorning"] && ways.length === 1 && ways[0].includes(en["prayers.mine.addOneByOne"]),
-      `${size.width}px: the empty part's start stands once, in the head, and Add prayers one by one below (${startHead || "no start"}; ${ways.join(" | ")})`,
+      empty.button === en["prayers.mine.startFromMorning"] && empty.buttons === 1 && empty.line === en["prayersNew.ruleLine"] && under.length === 1 && under[0].includes(en["prayers.mine.addOneByOne"]),
+      `${size.width}px: the empty half's start stands once, its one button, and Add prayers one by one below (${empty.button || "no start"}; ${under.join(" | ")})`,
     );
     await page.screenshot({ path: path.join(SHOTS, `prayers-mine-empty-${size.width}.png`), fullPage: true });
 
-    await tap(page.locator("[data-mine-start]"));
-    await page.waitForTimeout(700);
-    const rows = () => page.evaluate(() => [...document.querySelectorAll("#mine-panel-morning ol > li")].map((li) => li.querySelector("[data-step-title]")?.textContent?.trim() ?? ""));
+    await tap(page.locator(".rule-says > [data-on] [data-mine-start]"));
+    await page.waitForTimeout(900);
+    const rows = () => page.evaluate(() => [...document.querySelectorAll("#mine-panel-morning ol > li [data-step-title]")].map((title) => title.textContent?.trim() ?? ""));
     const built = await rows();
-    const thread = await page.evaluate(() => ({
-      nodes: [...document.querySelectorAll("#mine-panel-morning ol > li .rule-node")].map((n) => (n.textContent ?? "").trim()),
-      add: !!document.querySelector("#mine-panel-morning .rule-thread > [data-mine-add]"),
-      handles: document.querySelectorAll("#mine-panel-morning ol > li > button:last-child svg").length,
+    const list = await page.evaluate(() => ({
+      numbers: [...document.querySelectorAll("#mine-panel-morning ol > li .rule-number")].map((n) => (n.textContent ?? "").trim()).join(","),
+      last: !!document.querySelector("#mine-panel-morning .ui-group > [data-mine-add]:last-child"),
+      handles: document.querySelectorAll("#mine-panel-morning ol > li > [data-step-handle] svg").length,
     }));
     const withRule = await ruleHead();
-    must(built.length === 10 && withRule.pray !== null, `${size.width}px: starting from Morning prayers sets its ten prayers in the rule, and Pray my rule appears (${built.length} rows)`);
-    must(
-      thread.nodes.join(",") === "1,2,3,4,5,6,7,8,9,10" && thread.add && thread.handles === 10,
-      `${size.width}px: the prayers are numbered steps on one thread, a handle on each, Add prayers its last stop (${thread.nodes.join(",")})`,
-    );
-    const eightMin = en["prayers.mine.partMinutes"].replace("{part}", en["prayers.tabs.morning"]).replace("{min}", "8");
-    must(withRule.meta === eightMin, `${size.width}px: Pray my rule says the part and its length as the prayer book does, "${eightMin}" (${withRule.meta})`);
+    must(built.length === 10 && withRule.pray !== null && withRule.button === en["prayers.mine.pray"], `${size.width}px: starting from Morning prayers sets its ten prayers in the rule, and Pray my rule takes the start's place (${built.length} rows, "${withRule.button}")`);
+    must(list.numbers === "1,2,3,4,5,6,7,8,9,10" && list.last && list.handles === 10, `${size.width}px: the prayers are numbered rows of one group, a handle on each, Add prayers the last of them (${list.numbers})`);
+    const eightMin = `${en["today.minRead"].replace("{count}", "8")} · ${en["prayers.reader.prayerCount.other"].replace("{count}", "10")}`;
+    must(withRule.line === eightMin, `${size.width}px: and its line says its length as the prayer book does, "${eightMin}" (${withRule.line})`);
     await tap(page.locator("#mine-panel-morning ol > li").first().locator("[data-step-open]"));
     await page.waitForTimeout(900);
     await tap(page.locator("[role=dialog] button", { hasText: en["prayers.mine.moveDown"] }));
@@ -5586,18 +5617,48 @@ await section(39, async () => {
     await page.waitForTimeout(700);
     const moved = await rows();
     must(moved[0] === built[1] && moved[1] === built[0], `${size.width}px: Move down puts the first prayer second (${moved.slice(0, 2).join(", ")})`);
+    // And by a finger: held by its handle, a prayer is carried past the two under it and let go. Then carried back.
+    const carry = async (from, to) => {
+      await page.evaluate(() => document.querySelector("#mine-panel-morning ol > li:nth-child(2)")?.scrollIntoView({ block: "center", behavior: "instant" }));
+      await page.waitForTimeout(500);
+      const at = await page.evaluate(
+        ([a, b]) => {
+          const steps = [...document.querySelectorAll("#mine-panel-morning ol > li")];
+          const grip = steps[a].querySelector("[data-step-handle]").getBoundingClientRect();
+          return { x: Math.round(grip.left + grip.width / 2), y: Math.round(grip.top + grip.height / 2), by: Math.round(steps[b].getBoundingClientRect().top - steps[a].getBoundingClientRect().top) + (b > a ? 12 : -12) };
+        },
+        [from, to],
+      );
+      const cdp = await ctx.newCDPSession(page);
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: at.x, y: at.y }] });
+      for (let i = 1; i <= 12; i++) {
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: at.x, y: Math.round(at.y + (at.by * i) / 12) }] });
+        await page.waitForTimeout(24);
+      }
+      await page.waitForTimeout(120);
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await cdp.detach().catch(() => {});
+      await page.waitForTimeout(600);
+    };
+    await carry(0, 2);
+    const carried = await rows();
+    must(carried[0] === moved[1] && carried[1] === moved[2] && carried[2] === moved[0] && carried.length === 10, `${size.width}px: held by its handle and let go two rows down, a prayer stands third (${carried.slice(0, 3).join(", ")})`);
+    await carry(2, 0);
+    must((await rows()).join("|") === moved.join("|"), `${size.width}px: and carried back it stands first again`);
     await page.screenshot({ path: path.join(SHOTS, `prayers-mine-${size.width}.png`), fullPage: true });
-    // The switch crosses to the evening's Pantocrator, keeps the part in the address, and comes back.
+    // The switch crosses to the evening's Pantocrator, keeps the half in the address, and comes back.
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await page.waitForTimeout(300);
     await tap(page.locator("#mine-tab-evening"));
     await page.waitForTimeout(1000);
     const evening = await ruleHead();
     must(
-      evening.part === "evening" && evening.src === "/sections/prayers.v4.jpg" && evening.loaded && evening.hash === "#evening" && evening.pray === null,
-      `${size.width}px: Evening shows its own icon, the Pantocrator, and its empty part (${evening.src || "no picture"}, ${evening.hash})`,
+      evening.half === "evening" && evening.icon.src.startsWith("/icons/prayer/christ-pantocrator.") && evening.icon.whole && evening.icon.over.length === 0 && evening.hash === "#evening" && evening.pray === null && evening.button === en["prayers.mine.startFromEvening"],
+      `${size.width}px: Evening shows its own icon, the Pantocrator, whole and with nothing on it, and its empty half (${evening.icon.src || "no picture"}, ${evening.icon.says}${onIt(evening.icon)}; ${evening.hash})`,
     );
     await tap(page.locator("#mine-tab-morning"));
     await page.waitForTimeout(700);
-    await tap(page.locator("[data-mine-pray]"));
+    await tap(page.locator(".rule-says > [data-on] [data-mine-pray]"));
     // In a screen of its own it opens over Your rule, which stays where it is.
     await page.waitForFunction((over) => (over ? !!document.querySelector("[data-prayer-screen][data-open]") : location.pathname.startsWith("/prayers/personal/morning")) && document.querySelectorAll("[data-prayer-reader] section[id]").length > 0, PRAYER_SCREEN, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(800);
@@ -5616,13 +5677,16 @@ await section(39, async () => {
     await page.waitForTimeout(700);
     must((await kept(page, "mine-morning")).includes(await today(page)), `${size.width}px: praying it through keeps the day under mine-morning, which the streak reads`);
     await page.screenshot({ path: path.join(SHOTS, `prayers-mine-reader-${size.width}.png`) });
+    if (PRAYER_SCREEN) {
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(900);
+      const prayed = await ruleHead();
+      must(prayed.line.endsWith(en["shop.prayedToday"]) && prayed.button === en["prayers.prayAgain"], `${size.width}px: and Your rule under it says Prayed today, its button Pray again ("${prayed.line}", "${prayed.button}")`);
+    }
 
-    // Today leads with the reader's rule for the part the hour calls for: an
-    // evening part too, so either hour finds one. Since 1.9's fifteen screens
-    // the hour's prayer and its one white Begin are in the day's lead
-    // (components/today/FirstScreen.tsx since 2.1), and Pray under it lists the rest
-    // of the day's prayers, the day's rule for the hour first (it was the
-    // first card of Pray's own list in 1.8, the owner's pick B of round 13).
+    // Today leads with the reader's rule for the half the hour calls for: an evening half too, so either hour finds one.
+    // The hour's prayer and its one Begin are in the day's lead (components/today/FirstScreen.tsx); the rest of the day's
+    // prayers are on Prayers, and no list of them stands under it since 2.1.
     await page.evaluate(() => {
       const rule = JSON.parse(localStorage.getItem("purify.prayers.mine") ?? "{}");
       rule.evening = [{ kind: "prayer", rule: "evening", prayer: "trisagion" }];
@@ -5633,26 +5697,23 @@ await section(39, async () => {
     await page.waitForTimeout(1200);
     const first = await page.evaluate(() => {
       const a = document.querySelector("#today-first a[data-pray-hour]");
-      const tile = document.querySelector('section[aria-labelledby="today-pray"] ul > li:first-child a');
       // The hour's name stands beside its Begin, in the same block.
-      return { hour: Boolean(a), href: a?.getAttribute("href") ?? "", text: a?.closest(".tf-act")?.textContent ?? "", tile: tile?.getAttribute("href") ?? "" };
+      return { hour: Boolean(a), href: a?.getAttribute("href") ?? "", text: a?.closest(".tf-act")?.textContent ?? "" };
     });
     must(
       first.hour && first.href.startsWith("/prayers/personal/") && (first.text.includes(en["prayers.mine.morningTitle"]) || first.text.includes(en["prayers.mine.eveningTitle"])),
       `${size.width}px: Today's lead offers the reader's own rule as the hour's prayer (${first.href || "no Begin"})`,
     );
-    must(/^\/prayers\/(morning|evening)\/?$/.test(first.tile), `${size.width}px: and the day's rule for the hour is the first of Pray's list under it (${first.tile || "none"})`);
     await page.screenshot({ path: path.join(SHOTS, `prayers-today-mine-${size.width}.png`) });
     must(errors.length === 0, `${size.width}px: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
 
-  // Your rule's names (the owner's note 73, and r3-27 A): the living, the
-  // reposed and the prayer wall's names as rows of medallions; a repose
-  // written as a date; each wall name with the day it leaves; a name removed
-  // at once, with Undo and no browser box; In which prayers one row opening
-  // lines to tick; the lists' lines naming Today in words; the note at the
-  // foot naming the names.
+  // Those you pray for (2.1, N25), a page of its own, where the names stood under Your rule: its icon, St John the
+  // Forerunner, whole with nothing on it; the living, the reposed and the prayer wall's names, each a row with one line of
+  // what it is; a repose written as a date; each wall name with the day it leaves; a name removed at once, with Undo and no
+  // browser box; In which prayers one row opening lines to tick; the lists' lines naming Today in words; the note at the
+  // foot naming the names. A link kept to where they stood opens it.
   {
     const now = new Date().toISOString();
     const until = new Date(Date.now() + 3 * 86_400_000).toISOString();
@@ -5673,14 +5734,18 @@ await section(39, async () => {
       boxes++;
       void d.dismiss().catch(() => {});
     });
-    await go(page, "/prayers/personal/");
-    await page.waitForFunction(() => document.querySelectorAll("[data-medallion]").length >= 3, null, { timeout: 20000 }).catch(() => {});
-    await page.waitForTimeout(900);
+    await go(page, "/prayers/personal/#names");
+    await page.waitForFunction(() => /^\/prayers\/names\/?$/.test(location.pathname) && document.querySelectorAll("[data-name-row]").length >= 3, null, { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(1200);
+    must(bare(await page.evaluate(() => location.pathname)) === "/prayers/names", `a link kept to the names on Your rule opens their own page`);
+    clean("Those you pray for", await screen(page), await page.evaluate(sticksOut));
+    const forerunner = await onTheIcon(page, "[data-prayer-icon]");
+    must(forerunner.src === "/icons/prayer/whole/names.v1.webp" && forerunner.whole && forerunner.over.length === 0, `its icon stands whole, with no word and no button on it (${forerunner.says}${forerunner.over.length ? `; on it ${forerunner.over.join(", ")}` : ""})`);
     const lists = await page.evaluate(() =>
-      Object.fromEntries(["living", "departed", "wall"].map((k) => [k, [...document.querySelectorAll(`[data-names="${k}"] [data-medallion]`)].map((b) => (b.textContent ?? "").replace(/\s+/g, " ").trim())])),
+      Object.fromEntries(["living", "departed", "wall"].map((k) => [k, [...document.querySelectorAll(`[data-names="${k}"] [data-name-row]`)].map((b) => (b.querySelector(".ui-words")?.textContent ?? "").replace(/\s+/g, " ").trim())])),
     );
     const leaves = await page.evaluate((u) => new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(new Date(u)), until);
-    must(lists.living.length === 1 && lists.living[0].includes("Maria") && lists.living[0].includes("Mother"), `the living as medallions, each name with what it is (${lists.living.join(" | ")})`);
+    must(lists.living.length === 1 && lists.living[0].includes("Maria") && lists.living[0].includes("Mother"), `the living are rows, each name with what it is (${lists.living.join(" | ")})`);
     must(lists.departed.length === 1 && lists.departed[0].includes(`${en["prayers.diptychs.reposedLabel"]} Mar 4, 2019`), `a repose is written as a date, not as typed (${lists.departed.join(" | ")})`);
     must(
       lists.wall.length === 1 && lists.wall[0].includes("Anna") && lists.wall[0].includes(en["prayers.diptychs.wallUntil"].replace("{date}", leaves)),
@@ -5698,29 +5763,29 @@ await section(39, async () => {
     must(ticks.lines === 6 && ticks.on === 3 && ticks.pills === 0, `and opens the six prayers as lines to tick, three ticked, no pills (${ticks.lines} lines, ${ticks.on} ticked)`);
     await page.keyboard.press("Escape");
     await page.waitForTimeout(800);
-    await tap(page.locator('[data-names="living"] [data-medallion-add]'));
+    await tap(page.locator('[data-names="living"] [data-name-add]'));
     await page.waitForTimeout(900);
     const adding = await page.evaluate(() => document.querySelector("[role=dialog]")?.textContent ?? "");
     must(adding.includes(en["prayers.diptychs.livingIntro"]) && !adding.includes("/prayers/"), `adding a name, the living's line names Today in words, with no address`);
     await page.keyboard.press("Escape");
     await page.waitForTimeout(800);
-    await tap(page.locator('[data-names="living"] [data-medallion]').first());
+    await tap(page.locator('[data-names="living"] [data-name-row]').first());
     await page.waitForTimeout(900);
     await tap(page.locator("[role=dialog] [data-name-remove]"));
     await page.waitForTimeout(800);
     const gone = await page.evaluate(() => ({
-      living: document.querySelectorAll('[data-names="living"] [data-medallion]').length,
-      status: (document.querySelector('section[aria-labelledby="mine-names"] [role="status"]')?.textContent ?? "").replace(/\s+/g, " ").trim(),
+      living: document.querySelectorAll('[data-names="living"] [data-name-row]').length,
+      status: (document.querySelector("[data-undo-bar]")?.textContent ?? "").replace(/\s+/g, " ").trim(),
     }));
     must(
-      boxes === 0 && gone.living === 0 && gone.status.includes(en["prayers.mine.removed"].replace("{title}", "Maria")) && gone.status.includes(en["prayers.mine.undo"]),
+      boxes === 0 && gone.living === 0 && gone.status.includes(en["saved.removed"]) && gone.status.includes(en["common.undo"]),
       `removing a name takes it out at once, with Undo, and no browser box (${boxes} boxes, "${gone.status}")`,
     );
-    await tap(page.locator('section[aria-labelledby="mine-names"] [role="status"] button'));
+    await tap(page.locator("[data-undo-bar] button"));
     await page.waitForTimeout(700);
-    must((await page.evaluate(() => document.querySelectorAll('[data-names="living"] [data-medallion]').length)) === 1, `and Undo puts it back`);
-    const note = await page.evaluate((want) => [...document.querySelectorAll("p")].some((p) => (p.textContent ?? "").trim() === want), en["prayers.mine.deviceNote"]);
-    must(note, `the note at the page's foot names the names it speaks of ("${en["prayers.mine.deviceNote"].slice(0, 60)}...")`);
+    must((await page.evaluate(() => document.querySelectorAll('[data-names="living"] [data-name-row]').length)) === 1, `and Undo puts it back`);
+    const note = await page.evaluate((want) => [...document.querySelectorAll("p")].some((p) => (p.textContent ?? "").trim() === want), en["prayers.mine.namesNote"]);
+    must(note, `the note at the page's foot names the names it speaks of ("${en["prayers.mine.namesNote"].slice(0, 60)}...")`);
     await page.screenshot({ path: path.join(SHOTS, "prayers-mine-names-390.png"), fullPage: true });
     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
@@ -5736,12 +5801,12 @@ await section(39, async () => {
       set: { "purify.reader.theme": theme, "purify.prayers.mine": JSON.stringify({ v: 1, morning: [{ kind: "prayer", rule: "morning", prayer: "trisagion" }, { kind: "names" }], evening: [], minutes: { morning: 0, evening: 0 }, updatedAt: "" }) },
     });
     await go(page, "/prayers/personal/#morning");
-    await page.waitForFunction(() => !!document.querySelector("[data-rule-picture] img[data-on]") && document.querySelectorAll("#mine-panel-morning ol > li").length === 2, null, { timeout: 20000 }).catch(() => {});
+    await page.waitForFunction(() => !!document.querySelector("[data-rule-icon] img[data-on]") && document.querySelectorAll("#mine-panel-morning ol > li").length === 2, null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(1200);
     const drawn = await page.evaluate(() => {
       const warm = [];
       for (const el of document.querySelectorAll('section[aria-labelledby="mine-title"] *')) {
-        if (el.closest("[data-rule-picture]") || el.tagName === "IMG") continue;
+        if (el.tagName === "IMG") continue;
         const cs = getComputedStyle(el);
         for (const c of [cs.color, cs.backgroundColor, cs.borderTopColor]) {
           const m = /rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)/.exec(c);
@@ -5752,15 +5817,15 @@ await section(39, async () => {
       }
       return {
         mode: document.documentElement.dataset.readingMode ?? "",
-        steps: document.querySelectorAll("#mine-panel-morning ol > li .rule-node").length,
-        lit: !!document.querySelector('#mine-panel-morning .rule-node[data-lit]'),
-        track: !!document.querySelector('.rule-track [aria-selected="true"]'),
+        steps: [...document.querySelectorAll("#mine-panel-morning ol > li [data-step-title]")].map((title) => title.textContent?.trim() ?? ""),
+        // The chosen half is lit: its ground is not the other's.
+        lit: getComputedStyle(document.querySelector('[role="tab"][aria-selected="true"]')).backgroundColor !== getComputedStyle(document.querySelector('[role="tab"][aria-selected="false"]')).backgroundColor,
         warm: [...new Set(warm)].slice(0, 4),
       };
     });
     must(
-      drawn.steps === 2 && drawn.lit && drawn.track && drawn.warm.length === 0,
-      `Your rule in ${theme} (${drawn.mode || "default"}): the steps, the lit names step and the switch, nothing gold${drawn.warm.length ? ": " + drawn.warm.join(" | ") : ""}`,
+      drawn.steps.length === 2 && drawn.steps[1] === en["prayers.mine.names"] && drawn.lit && drawn.warm.length === 0,
+      `Your rule in ${theme} (${drawn.mode || "default"}): its two rows, the names one of them, and the chosen half lit, nothing gold (${drawn.steps.join(", ")}${drawn.warm.length ? "; " + drawn.warm.join(" | ") : ""})`,
     );
     await page.screenshot({ path: path.join(SHOTS, `prayers-mine-${theme}-390.png`) });
     must(errors.length === 0, `${theme}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
@@ -6990,35 +7055,36 @@ await section(43, async () => {
   }
 });
 // ---- 44. The one search opens still (build 87, the owner's notes 82 and 83).
-// Build 86 on his phone: the Bible's ••• sheet held two searches doing one
-// job (note 82), and "when you click search it leads you to this screen but
-// buggy" (note 83). Build 86's export, recorded frame by frame: the screen
-// drew "Search", Look in and the doors at its foot, held on the field by a
-// spacer over the title, and when the keyboard came up a moment after the tap
-// they all jumped up by the keyboard's height, leaving the top third of the
-// screen empty; on a first opening a place's kinds arrived with the lists and
-// pushed the recent searches down too. The screen stands from the top now,
-// and only the field rides the keyboard. The keyboard is stood in late, as a
-// phone's comes: up 150ms after the field takes the focus, down 150ms after
-// it lets go (one there from the first frame would hide a screen that moves
-// when it comes). Every frame is recorded from the first one the screen
-// draws, and its title, Look in, the doors and the recent searches must stay
-// where that frame put them while the keyboard comes and goes, as a chant
-// page's controls do (section 34). Each is opened from a place and must open
-// on it: Saints from its own field (the first opening, the lists not yet
-// in), then the Bible from the ••• sheet over John 2, whose chapters open on
-// the one being read at a book's start, middle and end, then Everything from
-// Today's bar.
+// Build 86 on his phone: "when you click search it leads you to this screen
+// but buggy": the screen jumped up by the keyboard's height as the keys came.
+// It was mended, and the search was made anew for his note 18 of Android 120
+// ("the universal search system is buggy and unoptimized. it needs a clean
+// smooth redesign"): the field stands at the top and never moves, and the
+// keys come up over the foot of a screen that keeps its height.
 //
-// Under the doors each place shows its own day, his pick B of r3-31: the
-// Bible today's readings, Saints who is commemorated today, Everything the
-// readings, the leading commemoration and the Hour in brief. The day comes
-// with the calendar on the first opening, a moment after the screen, so its
-// room is held from the first frame: the block must stand where the first
-// frame put it, and its rows must hold still once they are in. A reading
-// opens in the day's walk, as Today's do.
+// The keyboard is stood in late, as a phone's comes: up 150ms after the field
+// takes the focus, down 150ms after it lets go (one there from the first
+// frame would hide a screen that moves when it comes). Every frame is
+// recorded from the first one the screen draws, and each part of it must stay
+// where that frame put it while the keyboard comes and goes. Each is opened
+// from a place and must open on it: Saints from its own field (the first
+// opening, the lists not yet in), then the Bible from the ••• sheet over John
+// 2, then Everything from Today's bar.
+//
+// Each place shows its own day, his pick B of r3-31: the Bible today's
+// readings, Saints who is commemorated today, Everything the readings, the
+// leading commemoration and the Hour in brief. The day comes with the
+// calendar on the first opening, a moment after the screen, so its room is
+// held from the first frame: the block must stand where the first frame put
+// it, and its rows must hold still once they are in. A reading opens in the
+// day's walk, as Today's do.
+//
+// Then a word is typed a letter at a time: nobody is told that nothing was
+// found while the lists are read, the first answer stands at one height from
+// the first letter to the last, and the keyboard's Search key moves nothing.
+// An answer opens its page, and Back gives the answers back.
 // lib/search/__tests__/oneField.test.ts, lib/search/__tests__/day.test.ts
-// and lib/bible/__tests__/readerScreen.test.ts hold the source.
+// and lib/search/__tests__/searchMotion.test.ts hold the source.
 await section(44, async () => {
   console.log("\n44. The one search opens still");
   const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
@@ -7077,26 +7143,29 @@ await section(44, async () => {
       let n = 0;
       const tick = () => {
         if (window.__searchWatch !== watching) return;
-        const screen = document.querySelector("[data-search-screen]");
-        const body = screen?.querySelector("[data-search-body]");
+        const screen = document.querySelector("[data-search-screen]:not([hidden])");
+        // What the reader sees: the part of the library it is turned to, or the whole of it at rest.
+        const answered = Boolean(screen?.hasAttribute("data-found"));
+        const body = answered ? screen.querySelector("[data-search-found] [data-search-scroll]") : screen?.querySelector("[data-search-rest]");
         if (body) {
-          const title = body.querySelector("h2");
           const day = body.querySelector("[data-search-day]");
           const dayRows = [...(day?.querySelectorAll("[data-search-day-row]") ?? [])];
+          const first = body.querySelector("[data-idx]");
           frames.push({
             t: Math.round(performance.now()),
-            title: box(title),
-            look: box(title?.nextElementSibling),
-            doors: box(body.querySelector("[data-search-doors]")),
+            field: box(screen.querySelector("[data-search-top] .search-slot")),
+            look: box(answered ? screen.querySelector("[data-search-chips]") : body.querySelector("[data-search-doors]")),
             recent: box(body.querySelector("[data-search-recent]")),
             day: box(day),
-            dayLine: day?.querySelector("span")?.textContent ?? null,
+            dayLine: day?.querySelector("h2")?.textContent?.trim() ?? null,
             dayRows: dayRows.map(box).join(" | "),
             dayCount: dayRows.length,
-            dayText: dayRows.map((r) => [...r.querySelectorAll("span.block")].map((s) => (s.textContent ?? "").trim()).join(", ")).join(" | "),
-            lit: body.querySelector("[data-search-doors] [aria-pressed=true]")?.getAttribute("data-door") ?? null,
-            kinds: body.querySelectorAll("[data-search-kinds] [role=tab]").length,
-            dock: box(screen.querySelector("[data-search-dock]")),
+            dayText: dayRows.map((r) => (r.querySelector(".ui-words")?.innerText ?? "").trim().replace(/\s*\n\s*/g, ", ")).join(" | "),
+            lit: answered ? (screen.querySelector("[data-search-chips] [data-on]")?.getAttribute("data-door") ?? "all") : "all",
+            rows: body.querySelectorAll("[data-idx]").length,
+            first: box(first),
+            named: (first?.querySelector(".search-name")?.textContent ?? "").trim(),
+            said: [...body.querySelectorAll("[role=status]")].map((el) => (el.textContent ?? "").trim()).join(" | "),
             visible: Math.round(window.visualViewport.height),
           });
         }
@@ -7111,23 +7180,18 @@ await section(44, async () => {
     await page.waitForTimeout(1200);
     return page.evaluate(() => window.__searchFrames ?? []);
   };
-  const PARTS = ["title", "look", "doors", "recent", "day"];
+  const PARTS = ["field", "look", "recent", "day"];
   const still = (label, frames, door) => {
     const first = frames[0];
     const up = frames.filter((f) => f.visible <= TALL - KEYBOARD);
-    const foot = (f) => {
-      const [, top, , height] = (f?.dock ?? "").split(",").map(Number);
-      return top + height;
-    };
-    must(frames.length > 20 && PARTS.every((k) => Boolean(first?.[k])), `${label}: the search draws its title, Look in, the doors, the recent searches and the day's room in its first frame (${frames.length} frames${first ? `; missing: ${PARTS.filter((k) => !first[k]).join(", ") || "none"}` : ""})`);
+    must(frames.length > 20 && PARTS.every((k) => Boolean(first?.[k])), `${label}: the search draws its field, the library or its chips, the recent searches and the day's room in its first frame (${frames.length} frames${first ? `; missing: ${PARTS.filter((k) => !first[k]).join(", ") || "none"}` : ""})`);
     must(frames.length > 0 && frames.every((f) => f.lit === door), `${label}: opened from a place, it opens on that place (${[...new Set(frames.map((f) => f.lit))].join(", ") || "nothing"} lit)`);
-    const top = Number((first?.title ?? "").split(",")[1]);
-    must(Number.isFinite(top) && top <= 80, `${label}: "Search" stands at the top of the screen, not over the field (${Number.isFinite(top) ? `${top}px down` : "no title"})`);
-    must(up.length > 0 && Math.abs(foot(up.at(-1)) - up.at(-1).visible) <= 1 && frames.at(-1)?.visible === TALL, `${label}: the keyboard came up after the screen did, the field on it, and went (${up.length ? `field ends at ${foot(up.at(-1))} on a keyboard from ${up.at(-1).visible}` : "never came"}; ${frames.at(-1)?.visible ?? "?"} at the end)`);
+    const top = Number((first?.field ?? "").split(",")[1]);
+    must(Number.isFinite(top) && top <= 80, `${label}: the field stands at the top of the screen (${Number.isFinite(top) ? `${top}px down` : "no field"})`);
+    must(up.length > 0 && frames.at(-1)?.visible === TALL, `${label}: the keyboard came up after the screen did, and went (${up.length} frames with the keys up; ${frames.at(-1)?.visible ?? "?"} at the end)`);
     // The day's room may grow at its foot as its rows come in: a name is shown whole, and one of more
     // than one line makes its row taller (components/search/SearchRows.tsx, DayLine; the gate's
-    // confirm run, 2026-11-12). It is the last thing on the screen, so nothing moves for it; where it
-    // stands, and how wide, holds.
+    // confirm run, 2026-11-12). Where it stands, and how wide, holds.
     const held = (k, f) => (k === "day" ? (f[k] ?? "").split(",").slice(0, 3).join(",") : f[k]);
     const moved = frames.flatMap((f) => PARTS.filter((k) => held(k, f) !== held(k, first)).map((k) => `${k} ${first[k]} to ${f[k]} at +${f.t - first.t}ms`));
     must(moved.length === 0, `${label}: and nothing on it moves from its first frame while the keyboard comes and goes (${moved.slice(0, 3).join("; ") || `${frames.length} frames, every box held`})`);
@@ -7143,7 +7207,7 @@ await section(44, async () => {
     must(start >= 0 && moved.length === 0, `${label}: and its rows hold still once they are in (${moved.slice(0, 3).join(", ") || `${frames.length - Math.max(start, 0)} frames held`})`);
   };
   const closeSearch = async () => {
-    await tap(page.locator(`[data-search-dock] button[aria-label="${en["common.close"]}"]`));
+    await tap(page.locator(`[data-search-top] button[aria-label="${en["common.close"]}"]`));
     await page.waitForTimeout(600);
   };
 
@@ -7156,7 +7220,7 @@ await section(44, async () => {
   await tap(page.locator('[data-route-content] [data-search-door="saints"]').first());
   const saints = await comeAndGo();
   still("Saints", saints, "saints");
-  must((saints.at(-1)?.kinds ?? 0) > 0, `Saints: its kinds came with the lists, under the doors (${saints.at(-1)?.kinds ?? 0} tabs)`);
+  must((saints.at(-1)?.rows ?? 0) > 5, `Saints: no place opens empty: the saints themselves stand under their day (${saints.at(-1)?.rows ?? 0} rows, ${saints.at(-1)?.named ?? "none"} first)`);
   dayCame("Saints", saints, "prayers.today.commemoratedToday", 1);
   await page.screenshot({ path: path.join(SHOTS, "search-saints-412.png") });
   await closeSearch();
@@ -7203,7 +7267,7 @@ await section(44, async () => {
   await page.screenshot({ path: path.join(SHOTS, "search-bible-412.png") });
   // A reading of the day opens at its verse, in the day's walk, as Today's do.
   const from = await page.evaluate(() => location.pathname + location.hash);
-  await tap(page.locator("[data-search-day] [data-search-day-row]").first());
+  await tap(page.locator("[data-search-found] [data-search-day-row]").first());
   await page.waitForFunction((was) => location.pathname + location.hash !== was && location.hash.startsWith("#v"), from, { timeout: 15000 }).catch(() => {});
   await page.waitForTimeout(800);
   const walked = await page.evaluate(() => {
@@ -7213,12 +7277,12 @@ await section(44, async () => {
     } catch {
       /* none */
     }
-    return { at: location.pathname + location.hash, items: flow?.items?.length ?? 0, step: flow?.at ?? null, open: !!document.querySelector("[data-search-screen]") };
+    return { at: location.pathname + location.hash, items: flow?.items?.length ?? 0, step: flow?.at ?? null, open: !!document.querySelector("[data-search-screen]:not([hidden])") };
   });
   must(/^\/bible\/[^/]+\/\d+\/?#v\d+$/.test(walked.at) && walked.items > 0 && walked.step === 0 && !walked.open, `a reading of the day opens at its verse, the first step of the day's walk, and the search leaves (${walked.at}, ${walked.items} in the walk, at ${walked.step})`);
 
   // Everything, from Today's bar: the day in brief, the readings, the leading commemoration and the Hour.
-  if (await page.evaluate(() => !!document.querySelector("[data-search-screen]"))) await closeSearch();
+  if (await page.evaluate(() => !!document.querySelector("[data-search-screen]:not([hidden])"))) await closeSearch();
   await go(page, "/");
   await page.waitForTimeout(1500);
   await watch();
@@ -7228,6 +7292,49 @@ await section(44, async () => {
   dayCame("Everything", everything, "prayers.today.eyebrow", 3);
   await page.screenshot({ path: path.join(SHOTS, "search-everything-412.png") });
   await closeSearch();
+
+  // A word, a letter at a time, on a page just opened: the lists are not in when the first letter is.
+  await go(page, "/");
+  await page.waitForTimeout(600);
+  await watch();
+  await tap(page.locator(`button[aria-label="${en["search.open"]}"]:visible`).first());
+  await page.waitForSelector("[data-search-screen]:not([hidden]) input", { timeout: 10000 }).catch(() => {});
+  for (const letter of "nicholas") {
+    await page.keyboard.type(letter);
+    await page.waitForTimeout(130);
+  }
+  await page.waitForTimeout(700);
+  const typed = (await page.evaluate(() => window.__searchFrames ?? [])).filter((f) => f.first && f.rows > 0);
+  const stood = [...new Set(typed.map((f) => f.first))];
+  must(typed.length > 20 && /Nicholas/.test(typed.at(-1).named), `"nicholas" is answered by St. Nicholas first (${typed.at(-1)?.named ?? "nothing"})`);
+  must(stood.length === 1, `and the first answer stands at one height from the first letter to the last (${stood.join("; ") || "no answer"})`);
+  const told = await page.evaluate((nothing) => (window.__searchFrames ?? []).filter((f) => f.said.startsWith(nothing)).length, en["search.nothingFound"].split("{")[0]);
+  must(told === 0, `and nobody is told that nothing was found while the lists are read (${told} frames)`);
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(700);
+  const keyed = await page.evaluate(() => {
+    const frames = window.__searchFrames ?? [];
+    return { first: frames.at(-1)?.first ?? null, field: frames.at(-1)?.field ?? null, was: frames[0]?.field ?? null, focused: document.activeElement?.tagName === "INPUT" };
+  });
+  must(keyed.first === stood[0] && keyed.field === keyed.was && !keyed.focused, `the keyboard's Search key puts the keys away and moves nothing (the first answer ${keyed.first}, the field ${keyed.field})`);
+  await page.screenshot({ path: path.join(SHOTS, "search-nicholas-412.png") });
+  // An answer opens its page, the search gone with the page it lay over; Back gives the answers back.
+  await tap(page.locator("[data-search-screen] [data-idx]").first());
+  await page.waitForFunction(() => location.pathname.startsWith("/saints/") && !document.querySelector("[data-search-screen]:not([hidden])"), null, { timeout: 15000 }).catch(() => {});
+  const gone = await page.evaluate(() => ({ at: location.pathname, open: !!document.querySelector("[data-search-screen]:not([hidden])") }));
+  must(gone.at.startsWith("/saints/") && !gone.open, `the first answer opens its page, and the search leaves with the page it lay over (${gone.at})`);
+  await page.waitForTimeout(900);
+  await page.goBack().catch(() => {});
+  await page.waitForFunction(() => !!document.querySelector("[data-search-screen]:not([hidden]) [data-search-answers] [data-idx]"), null, { timeout: 15000 }).catch(() => {});
+  await page.waitForTimeout(500);
+  const back = await page.evaluate(() => ({
+    at: location.pathname,
+    words: document.querySelector("[data-search-screen]:not([hidden]) input")?.value ?? null,
+    first: (document.querySelector("[data-search-screen]:not([hidden]) [data-idx] .search-name")?.textContent ?? "").trim(),
+  }));
+  must(back.words === "nicholas" && back.first === typed.at(-1)?.named, `and Back gives the answers back, as they stood (${back.at}, "${back.words}", ${back.first || "no answer"})`);
+  await closeSearch();
+  must(await page.evaluate(() => !document.querySelector("[data-search-screen]:not([hidden])")), "and the arrow closes it");
   must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
   await ctx.close();
 });
@@ -7319,7 +7426,7 @@ await section(45, async () => {
     // In its language: the root says so, and the Saints tile wears its word.
     const saints = { ...en, ...words(code) }["discover.tile.saints"];
     const ready = await page
-      .waitForFunction(([c, w]) => document.documentElement.lang === c && document.querySelector('[data-door-tiles] > [data-door="/saints"] [data-tile-name]')?.textContent?.trim() === w, [code, saints], { timeout: 20000 })
+      .waitForFunction(([c, w]) => document.documentElement.lang === c && [...(document.querySelector('[data-door-tiles] > [data-door="/saints"] [data-tile-name] .door-last')?.childNodes ?? [])].find((n) => n.nodeType === Node.TEXT_NODE)?.data.trim() === w.split(" ").at(-1), [code, saints], { timeout: 20000 })
       .then(() => true, () => false);
     // A script's faces are asked for once its words are drawn.
     await page.evaluate(() => document.fonts.ready);
@@ -8068,8 +8175,6 @@ await section(48, async () => {
   const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
   const HOURS = { morning: "2026-10-31T09:41:00", midday: "2026-10-31T12:30:00", evening: "2026-10-31T19:30:00" };
   const ICON = { morning: "anastasis", midday: "crucifixion", evening: "christ-pantocrator" };
-  /** The same icon of Christ, cut wide for the head of a page (lib/prayers/serviceArt.ts). */
-  const WIDE = { evening: "/sections/prayers.v4.jpg" };
   const ORDER = Object.keys(HOURS);
   const WAYS = ["/prayers/learning", "/prayers/prayer-rope", "/chants", "/prayers/hours"];
   /** The two beside the one in the middle: the one before it in the day, then the one after. */
@@ -8175,8 +8280,9 @@ await section(48, async () => {
       await tap(page.locator(`[data-trip] [data-panel="${next}"]`));
       await page.waitForFunction((to) => location.pathname.startsWith(to), `/prayers/${next}`, { timeout: 15000 }).catch(() => {});
       await page.waitForTimeout(900);
-      const head = await page.evaluate(() => ({ at: location.pathname, icon: [...document.querySelectorAll("[data-prayer-head-picture] img")].find((i) => i.getClientRects().length)?.getAttribute("src") ?? null }));
-      must(bare(head.at) === `/prayers/${next}` && (!!head.icon?.includes(ICON[next]) || (!!head.icon && head.icon === WIDE[next])), `${where}: the icon in the middle opens its prayer, and stands at that page's head (${head.at}, ${head.icon})`);
+      const head = await page.evaluate(() => ({ at: location.pathname, icon: null }));
+      head.icon = await onTheIcon(page, "[data-prayer-head-picture]");
+      must(bare(head.at) === `/prayers/${next}` && head.icon.src.includes(ICON[next]) && head.icon.whole && head.icon.over.length === 0, `${where}: the icon in the middle opens its prayer, and stands at that page's head, whole, with nothing on it (${head.at}, ${head.icon.src}, ${head.icon.says}${head.icon.over.length ? `; on it ${head.icon.over.join(", ")}` : ""})`);
       await page.goBack();
       await page.waitForFunction(() => /^\/prayers\/?$/.test(location.pathname) && !!document.querySelector("[data-trip]"), null, { timeout: 15000 }).catch(() => {});
       await page.waitForTimeout(900);
@@ -8236,8 +8342,8 @@ await section(48, async () => {
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.waitForTimeout(400);
       await tap(page.locator(`[data-route-content] [data-tab-topbar] button[aria-label="${en["search.open"]}"]`).first());
-      await page.waitForFunction(() => !!document.querySelector("[data-search-screen] [data-door][aria-pressed='true']"), null, { timeout: 10000 }).catch(() => {});
-      const door = await page.evaluate(() => document.querySelector("[data-search-screen] [data-door][aria-pressed='true']")?.getAttribute("data-door") ?? null);
+      await page.waitForFunction(() => !!document.querySelector("[data-search-screen]:not([hidden]) [data-search-chips] [data-on]"), null, { timeout: 10000 }).catch(() => {});
+      const door = await page.evaluate(() => document.querySelector("[data-search-screen]:not([hidden]) [data-search-chips] [data-on]")?.getAttribute("data-door") ?? null);
       must(fields === 0 && door === "prayers", `${where}: one search: no field on the page (${fields}), and the bar's magnifier opens turned to Prayers (${door})`);
     }
     const out = await page.evaluate(sticksOut);
@@ -8317,7 +8423,8 @@ await section(50, async () => {
     bio: "Reader at our parish. Slowly learning Byzantine chant.",
     status: "Learning the Paschal Canon by heart",
     patronSaint: { slug: "herman-of-alaska", name: "St. Herman of Alaska" },
-    favoriteVerse: { ref: "matthew/5/8", label: "Matthew 5:8", href: "/bible/matthew/5#v8" },
+    // Its words with it, as the website sends them since 2.1; the free reader's come as they came before.
+    favoriteVerse: { ref: "matthew/5/8", label: "Matthew 5:8", href: "/bible/matthew/5#v8", text: "Blessed are the pure in heart: for they shall see God." },
     cosmetics: { ...none, bannerColor: "#1f3a6b", themePrimary: "#1f3a6b", themeAccent: "#0b1424", decoration: "candle", effect: "gold-dust", nameColor: "gilded", bannerMotion: "rays" },
     badges: [
       { id: "plus", since: null },
@@ -8327,6 +8434,8 @@ await section(50, async () => {
       { id: "early_reader", since: since("07-03") },
       { id: "translator", since: since("10-20") },
     ],
+    // First Year as the website sends it since 2.1, beside the list the store's apps read; the free reader's is worked out in the app.
+    laterBadges: [{ id: "first_year", since: null }],
     posts: [],
     parish: null,
     links: [],
@@ -8413,13 +8522,6 @@ await section(50, async () => {
       const alphaOf = (v) => (v === undefined ? 1 : v.endsWith("%") ? parseFloat(v) / 100 : parseFloat(v));
       const read = (text, where) => {
         if (!text || text === "none") return;
-        // A cloth is a drawing in the style itself (components/community/profile/art/): its own colors are read too.
-        for (const u of text.matchAll(/url\("data:image\/svg\+xml[^"]*"\)/g)) {
-          for (const m of decodeURIComponent(u[0]).matchAll(/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi)) {
-            const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join("") : m[1];
-            found.push({ where: `${where}, its drawing`, value: m[0], alpha: 1, ...lch(parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)) });
-          }
-        }
         for (const m of text.matchAll(/rgba?\(([\d.]+),?\s*([\d.]+),?\s*([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\)/g)) {
           const alpha = alphaOf(m[4]);
           if (alpha === 0) continue;
@@ -8474,7 +8576,8 @@ await section(50, async () => {
         themed: card?.classList.contains("theme-island") ?? false,
         top: card?.querySelector("[data-profile-top]")?.getAttribute("data-profile-top") ?? null,
         cloth: card?.querySelector(".pf-cloth > .pf-weave") ? cs(card.querySelector(".pf-cloth > .pf-weave")).backgroundColor : null,
-        woven: /^url\("data:image\/svg/.test(cs(card?.querySelector(".pf-cloth > .pf-weave"))?.backgroundImage ?? ""),
+        // Drawn in the page, and nothing of the sheet is a picture in a style, which is a page of its own to the browser (N47).
+        woven: (card?.querySelectorAll(".pf-cloth > .pf-weave pattern path").length ?? 0) > 2 && !all.some((el) => (cs(el).backgroundImage ?? "").includes("data:image/svg")),
         // The round stands half on the cloth: its middle is the hem's own.
         disc: disc ? { left: r(disc).left, size: r(disc).width, mid: r(disc).top + r(disc).height / 2 } : null,
         hem: hem ? { top: r(hem).top, bottom: r(hem).bottom } : null,
@@ -8584,7 +8687,7 @@ await section(50, async () => {
         const panel = document.querySelector(sel);
         const medal = panel?.querySelector('button [data-medal="streak_7"]');
         return {
-          medals: panel?.querySelectorAll("button [data-medal]").length ?? 0,
+          medals: [...(panel?.querySelectorAll("button [data-medal]") ?? [])].map((m) => m.getAttribute("data-medal")),
           pressed: panel?.querySelector('button[aria-pressed="true"] [data-medal]')?.getAttribute("data-medal") ?? null,
           // The knots are one ring of round dots (components/community/profile/ProfileBadges.tsx, dotted): as many as its length holds. The rim's own beads are finer, at 41.2.
           knots: medal ? [...medal.querySelectorAll('circle[stroke-dasharray]:not([r="41.2"])')].map((c) => Math.round((2 * Math.PI * c.r.baseVal.value) / parseFloat(c.getAttribute("stroke-dasharray").trim().split(/[\s,]+/)[1]))) : [],
@@ -8592,7 +8695,8 @@ await section(50, async () => {
           meaning: [...(panel?.querySelectorAll('[aria-live] > :not([aria-hidden="true"])') ?? [])].map((el) => el.textContent).join(" "),
         };
       }, CASE);
-      must(badges.medals === FREE.badges.length, `the badges are a case of ${FREE.badges.length} medals (${badges.medals})`);
+      const due = FREE.badges.flatMap((b) => (b.id === "early_reader" ? [b.id, "first_year"] : [b.id]));
+      must(badges.medals.join() === due.join(), `the badges are a case of ${due.length} medals, First Year after Early Reader (${badges.medals.join(", ")})`);
       must(badges.pressed === "streak_7" && badges.meaning.includes(en["profile.badgeAbout.streak_7"]), `the medal tapped is lit, and says what it means (${badges.pressed}: ${badges.meaning.slice(0, 60)})`);
       must(badges.knots.length > 0 && badges.knots.every((n) => n === 7) && badges.words === "", `Seven Days is a prayer rope of seven knots, with no number (${badges.knots.join(", ") || "no"} knots, words "${badges.words}")`);
       await page.screenshot({ path: path.join(SHOTS, "profile-free-badges.png") });
@@ -8834,6 +8938,65 @@ await section(50, async () => {
     must(errors.length === 0, `${theme}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
+
+  // ── No page of a profile is wider than its phone, with the longest words its fields take, and not one place to break
+  // them: in build 127 the editor stood 401 px wide on every narrower phone, its switches cut in half at the edge.
+  const session = JSON.stringify({ access_token: "walk", token_type: "bearer", user: { id: "00000000-0000-4000-8000-000000000000", email: "reader@example.com", created_at: "2026-01-01T00:00:00Z", identities: [], user_metadata: {} } });
+  const site = "konstantinopolitanische-gemeindebibliotheksverwaltung.example.com";
+  const LONG = {
+    ...PLUS,
+    handle: "konstantinopolitanopouls",
+    name: "Konstantinopolitanopoulos Archimandritopoulos-Papadimitriou",
+    status: "Konstantinopolitanische-Gemeindebibliotheksverwaltung-Ost-7",
+    bio: "Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft, and a few words more so that the field is full.",
+    parish: "Our Holy Mother Anastasia the Deliverer from Potions of Constantinople, Parish 12",
+    links: [{ kind: "website", label: site, href: `https://${site}/` }],
+  };
+  const MINE = {
+    ...LONG, saved: LONG.cosmetics, subscribed: true, handleChangedAt: null, allBadges: LONG.badges, hiddenBadges: [], socialLinks: [{ k: "website", v: `https://${site}/` }], nextNameDay: null,
+    settings: { parish: LONG.parish, private: false, hidePosts: false, hideJoined: false, showNowReading: false, calendar: "new", pushCommunity: false, showStreak: false },
+    clergyRequest: { status: "none", rank: null, jurisdiction: null, parish: null, note: null },
+  };
+  /** What an eye or a finger cannot reach: words, or a thing to tap, past the side of the screen and in nothing that moves sideways. */
+  const pastTheSide = (page) =>
+    page.evaluate(() => {
+      const root = document.querySelector("[data-profile-card]") ?? document.querySelector("main") ?? document.body;
+      const found = [];
+      for (const e of root.querySelectorAll("*")) {
+        if (e.closest("svg, [aria-hidden=true], .sr-only") || !e.getClientRects().length) continue;
+        const words = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+        if (!words && !e.matches("button, a[href], input, textarea, [role=switch], [role=radio], [role=tab]")) continue;
+        let moves = false;
+        for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowX) && p.scrollWidth > p.clientWidth + 1) moves = true;
+        if (moves) continue;
+        const range = document.createRange();
+        range.selectNodeContents(e);
+        const far = Math.max(...[e.getBoundingClientRect(), ...(words ? range.getClientRects() : [])].filter((b) => b.width).map((b) => Math.max(b.right - innerWidth, -b.left)));
+        if (far > 1) found.push(`${(e.getAttribute("aria-label") ?? e.textContent ?? "").trim().slice(0, 24) || e.tagName} by ${Math.round(far)}px`);
+      }
+      return found;
+    });
+  for (const width of [320, 360, 375, 390, 434]) {
+    const { ctx, page, errors } = await opened({ "sb-walk-auth-token": session }, { width, height: 740 });
+    PEOPLE[LONG.handle] = LONG;
+    await ctx.route(/\/api\/profile\/me/, (route) => route.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify({ ok: true, state: "ok", profile: MINE }) }));
+    const past = {};
+    await go(page, "/account/profile/");
+    await page.waitForSelector(".pf-head", { timeout: 20000 });
+    past["their own page"] = await pastTheSide(page);
+    await go(page, "/account/profile/edit/");
+    for (const part of ["look", "words", "share"]) {
+      await page.locator(`#pe-part-${part}`).tap({ timeout: 20000 });
+      await page.waitForTimeout(500);
+      past[`the editor, ${part}`] = await pastTheSide(page);
+    }
+    await show(page, LONG.handle);
+    past["the sheet"] = await pastTheSide(page);
+    const all = Object.entries(past).filter(([, v]) => v.length).map(([k, v]) => `${k}: ${v.slice(0, 3).join(", ")}`);
+    must(all.length === 0, `${width}px: a profile, its editor and its sheet are no wider than the phone, the longest words in them${all.length ? ` (${all.join(" | ")})` : ""}`);
+    must(errors.length === 0, `${width}px: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
 });
 // ---- 51. A Father's work read as the Bible reads (1.8, round 6).
 // The owner's note 79, "refine the books readers", and his pick A of r3-29,
@@ -8979,10 +9142,10 @@ await section(51, async () => {
     await ctx.close();
   }
 });
-// Build 89's notes 9, 13 and 14 (docs/1.9-build/notes/build-89.md), on the
+// Build 89's notes 9 and 13 (docs/1.9-build/notes/build-89.md), on the
 // built pages, reached inside the app as a reader reaches them.
 await section(52, async () => {
-  console.log("\n52. Your rule's first frame and its rows, and rows that keep their shade (build 89 notes 9, 13, 14)");
+  console.log("\n52. Your rule's first frame, and rows that keep their shade (build 89 notes 9 and 13)");
 
   // How much of the shadows inside each sideways row the row cuts, in px.
   const cuts = (page, selector) =>
@@ -9035,53 +9198,22 @@ await section(52, async () => {
     await go(page, "/prayers/personal/");
     await page.waitForSelector("#mine-tab-morning", { timeout: 20000 });
     await page.waitForTimeout(900);
-    const seen = await page.evaluate(() => ({
-      frames: window.__ruleFrames,
-      still: document.querySelector(".rule-track")?.hasAttribute("data-still") ?? null,
-    }));
-    const order = seen.frames.filter((f, i) => f !== seen.frames[i - 1]);
-    must(seen.frames.length > 0 && !seen.frames.includes(other) && seen.frames.at(-1) === want, `Your rule at ${hour}:00 opens on ${want}, and ${other} is never lit first (${order.join(" then ")})`);
-    must(seen.still === false, "once open, a reader's tap crosses again");
-
-    // Note 14: In which prayers is the same row as Add prayers one by one.
-    const rows = await page.evaluate((part) => {
-      const add = document.querySelectorAll(`#mine-panel-${part} [data-mine-ways] > button`)[0];
-      const where = document.querySelector("[data-remembered-in]");
-      const shape = (b) => {
-        const r = b.getBoundingClientRect();
-        const plate = b.querySelector(".rule-way-plate")?.getBoundingClientRect();
-        const label = b.querySelector(".set-label")?.getBoundingClientRect();
-        const chev = b.querySelector(".set-chev")?.getBoundingClientRect();
-        if (!plate || !label || !chev) return null;
-        return {
-          plate: `${Math.round(plate.width)}x${Math.round(plate.height)}`,
-          beside: plate.right <= label.left && chev.left >= label.right - 1,
-          level: Math.abs((chev.top + chev.bottom) / 2 - (r.top + r.bottom) / 2) < 4 && Math.abs((plate.top + plate.bottom) / 2 - (r.top + r.bottom) / 2) < 4,
-        };
-      };
-      return { add: add ? shape(add) : null, where: where ? shape(where) : null };
-    }, want);
-    must(
-      Boolean(rows.add && rows.where) && rows.where.beside && rows.where.level && rows.where.plate === rows.add.plate,
-      `In which prayers is drawn as Add prayers one by one: the plate at the start, the arrow at the end, on one line (${JSON.stringify(rows)})`,
-    );
+    const turned = () => page.evaluate(() => document.querySelector(".prayer-two")?.hasAttribute("data-turned") ?? null);
+    const frames = await page.evaluate(() => window.__ruleFrames);
+    const order = frames.filter((f, i) => f !== frames[i - 1]);
+    must(frames.length > 0 && !frames.includes(other) && frames.at(-1) === want, `Your rule at ${hour}:00 opens on ${want}, and ${other} is never lit first (${order.join(" then ")})`);
+    // The page arrives whole: nothing on it crosses before the reader's own tap, and from then on each tap does.
+    const arrived = await turned();
+    await tap(page.locator(`#mine-tab-${other}`));
+    await page.waitForTimeout(300);
+    must(arrived === false && (await turned()) === true, "nothing on it crosses as it arrives, and a reader's tap does");
     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
 
-  // Note 13: the doors of Search, and the reading room's rows, cut no shade.
+  // Note 13: the reading room's rows cut no shade. (Search's row of doors is a wall now, which scrolls nothing and cuts nothing; N18.)
   {
     const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
-    const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
-    await go(page, "/");
-    // The bar's magnifier, as a reader opens it (section 44 does the same).
-    await tap(page.locator(`button[aria-label="${en["search.open"]}"]:visible`).first());
-    await page.waitForSelector("[data-search-doors] .search-door-pic", { timeout: 20000 });
-    await page.waitForTimeout(500);
-    // What a row cuts is what reaches past its own edges.
-    const doors = await cuts(page, "[data-search-doors]");
-    must(doors.length === 1 && doors[0].top <= 1 && doors[0].bottom <= 1, `Search's Look in row cuts none of the doors' glow or shade (${doors[0] ? `${doors[0].top}px above, ${doors[0].bottom}px below` : "no row"})`);
-    await page.keyboard.press("Escape");
     await go(page, "/reading/");
     await page.waitForSelector("[data-reading-row] li", { timeout: 20000 });
     await page.waitForTimeout(500);
@@ -10602,11 +10734,13 @@ await section(68, async () => {
   // His words: "Switching from evening to morning is buggy in this situation."
   // Evening held a rule and Morning none: the Pray my rule row went with the
   // morning's emptiness, so the switch rose under his finger, the icon swapped
-  // at once, and "Nothing here yet" stood beside a dashed circle. Now the row
-  // stays, one height, an empty part's start in it; the icon crosses; the list
-  // comes in with the page's fade; nothing is dashed. The switch is measured
-  // every frame from a real tap, at the top of the page and scrolled as far
-  // as the switch can still be reached under the bar.
+  // at once, and "Nothing here yet" stood beside a dashed circle. Now both
+  // halves stand in the one place, an empty half's start where Pray my rule
+  // is; the icon crosses; the list comes in with the page's fade; nothing is
+  // dashed. The switch is measured every frame from a real tap, at the top of
+  // the page and scrolled as far as the switch can still be reached under the
+  // bar. Since 2.1 (N25) the switch is the first thing on the page, over the
+  // icon.
   const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
   const ro = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/ro.json"), "utf8"));
   const eveningIds = JSON.parse(fs.readFileSync(path.resolve("data/prayers/rules/evening.json"), "utf8")).prayers.map((p) => p.id);
@@ -10633,11 +10767,12 @@ await section(68, async () => {
   const state = (page) =>
     page.evaluate((nothingYet) => {
       const content = document.querySelector("[data-route-content]") ?? document.body;
-      const row = document.querySelector("[data-mine-action]");
-      const start = row?.querySelector("[data-mine-start]");
+      const says = document.querySelector(".rule-says > [data-on]");
+      const button = says?.querySelector("a, button");
+      const start = says?.querySelector("[data-mine-start]");
       const box = start?.getBoundingClientRect();
       const shown = document.querySelector('[role="tabpanel"]:not([hidden])');
-      const img = document.querySelector(".rule-head-img");
+      const img = document.querySelector("[data-rule-icon] img[data-on]");
       const dashed = [...content.querySelectorAll("*")]
         .filter((el) => {
           if (!el.getClientRects().length) return false;
@@ -10646,9 +10781,11 @@ await section(68, async () => {
         })
         .map((el) => `${el.tagName.toLowerCase()}.${String(el.className).split(" ")[0]}`);
       return {
-        part: document.querySelector("[data-rule-picture]")?.getAttribute("data-rule-picture") ?? "",
-        rowH: row ? Math.round(row.getBoundingClientRect().height) : 0,
-        pray: !!row?.querySelector("[data-mine-pray]"),
+        part: document.querySelector("[data-rule-icon]")?.getAttribute("data-rule-icon") ?? "",
+        // Where the half's one button ends, and how tall the place is that both halves have.
+        foot: button ? Math.round(button.getBoundingClientRect().bottom) : 0,
+        saysH: says ? Math.round(document.querySelector(".rule-says").getBoundingClientRect().height) : 0,
+        pray: !!says?.querySelector("[data-mine-pray]"),
         start: start ? { text: (start.textContent ?? "").trim(), right: Math.round(box.right), left: Math.round(box.left), h: Math.round(box.height), clipped: start.scrollWidth > start.clientWidth + 1 } : null,
         rows: shown ? shown.querySelectorAll("ol > li").length : 0,
         dashed,
@@ -10656,8 +10793,6 @@ await section(68, async () => {
         follow: shown ? getComputedStyle(shown).animationName : "",
         cross: img ? getComputedStyle(img).transitionDuration : "",
         width: document.documentElement.clientWidth,
-        // The row is h-12, three of the root's ems.
-        rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
       };
     }, en["prayers.mine.emptyPart"]);
   // A finger's tap: a touch where the control stands on the screen, nothing
@@ -10676,7 +10811,7 @@ await section(68, async () => {
     await cdp.detach().catch(() => {});
   };
   const settled = (page) =>
-    page.waitForFunction(() => !!document.querySelector("h1#mine-title") && !!document.querySelector("[data-rule-picture] img[data-on]") && !!document.querySelector('[role="tablist"]'), null, { timeout: 20000 }).catch(() => {});
+    page.waitForFunction(() => !!document.querySelector("h1#mine-title") && !!document.querySelector("[data-rule-icon] img[data-on]") && !!document.querySelector('[role="tablist"]'), null, { timeout: 20000 }).catch(() => {});
 
   for (const size of [{ width: 360, height: 740 }, { width: 390, height: 844 }, { width: 820, height: 1180 }]) {
     const w = `${size.width}x${size.height}`;
@@ -10686,7 +10821,7 @@ await section(68, async () => {
     await settled(page);
     await page.waitForTimeout(1400);
     const before = await state(page);
-    must(before.part === "evening" && before.pray && before.rows === eveningIds.length, `${w}: Evening holds its rule, Pray my rule in the head (${before.rows} prayers)`);
+    must(before.part === "evening" && before.pray && before.rows === eveningIds.length, `${w}: Evening holds its rule, Pray my rule under its name (${before.rows} prayers)`);
 
     // Evening to Morning, from the top of the page.
     await watch(page);
@@ -10695,11 +10830,11 @@ await section(68, async () => {
     const morning = await state(page);
     must(toMorning >= 0 && toMorning <= 1, `${w}: Evening to Morning, the switch never moves under the finger (${toMorning}px at most, every frame)`);
     must(
-      morning.part === "morning" && !morning.pray && morning.start?.text === en["prayers.mine.startFromMorning"] && morning.rowH === before.rowH,
-      `${w}: the empty morning's start stands where Pray my rule stood, the row one height (${morning.start?.text ?? "no start"}, ${morning.rowH}px against ${before.rowH}px)`,
+      morning.part === "morning" && !morning.pray && morning.start?.text === en["prayers.mine.startFromMorning"] && morning.foot === before.foot && morning.saysH === before.saysH,
+      `${w}: the empty morning's start stands where Pray my rule stood (${morning.start?.text ?? "no start"}, ending at ${morning.foot}px against ${before.foot}px, its place ${morning.saysH}px tall against ${before.saysH}px)`,
     );
     must(morning.dashed.length === 0 && !morning.nothingYet, `${w}: no dashed placeholder and no "Nothing here yet" (${morning.dashed.join(", ") || "none dashed"})`);
-    must(morning.follow === "page-open-fade" && morning.cross === "0.6s", `${w}: the icon crosses and the list comes in with the page's fade (${morning.cross}, ${morning.follow})`);
+    must(morning.follow === "page-open-fade" && morning.cross === "0.36s", `${w}: the icon crosses and the list comes in with the page's fade (${morning.cross}, ${morning.follow})`);
     must(morning.start && morning.start.h >= 44 && morning.start.left >= 0 && morning.start.right <= morning.width && !morning.start.clipped, `${w}: the start is 44 to the touch and whole on the screen (${morning.start?.h}px tall, ${morning.start?.left} to ${morning.start?.right} of ${morning.width})`);
     await page.screenshot({ path: path.join(SHOTS, `prayers-mine-switch-morning-${size.width}.png`) });
 
@@ -10723,12 +10858,11 @@ await section(68, async () => {
     must(deep >= 0 && deep <= 1, `${w}: scrolled ${scrolled}px, the switch just under the bar, Evening to Morning still never moves it (${deep}px at most)`);
 
     // The start, tapped where it stands: the morning's prayers, and still
-    // nothing moves. It stands in the head, above the switch, so first the
-    // page is brought back to it, as a reader would.
-    await page.locator("[data-mine-start]").scrollIntoViewIfNeeded();
+    // nothing moves.
+    await page.locator(".rule-says > [data-on] [data-mine-start]").scrollIntoViewIfNeeded();
     await page.waitForTimeout(700);
     await watch(page);
-    await finger(page, "[data-mine-start]");
+    await finger(page, ".rule-says > [data-on] [data-mine-start]");
     const started = await moved(page);
     const built = await state(page);
     must(started >= 0 && started <= 1 && built.pray && built.rows === 10, `${w}: the start sets the morning's ten prayers and Pray my rule takes its place, the switch still (${built.rows} prayers, ${started}px at most)`);
@@ -10736,8 +10870,8 @@ await section(68, async () => {
     await ctx.close();
   }
 
-  // Romanian's start is the longest, 39 letters: at 360 it takes two lines in
-  // its pill and stays whole on the screen, and the row keeps its height.
+  // Romanian's start is the longest, 39 letters: at 360 it stays whole in its
+  // button, on two lines where one does not hold it.
   {
     const { ctx, page, errors } = await open({ width: 360, height: 740, phone: true, set: { "CapacitorStorage.purify_locale": "ro", "purify.prayers.mine": rule } });
     await go(page, "/");
@@ -10746,8 +10880,8 @@ await section(68, async () => {
     await page.waitForTimeout(1400);
     const s = await state(page);
     must(
-      s.start?.text === ro["prayers.mine.startFromMorning"] && s.start.right <= s.width && s.start.left >= 0 && !s.start.clipped && s.start.h <= s.rowH && s.rowH === Math.round(3 * s.rem),
-      `360x740, Romanian: "${ro["prayers.mine.startFromMorning"]}" stands whole in its row (${s.start ? `${s.start.left} to ${s.start.right} of ${s.width}, ${s.start.h}px tall` : "no start: " + (s.part || "no part")}, the row ${s.rowH}px, its own 3rem)`,
+      s.start?.text === ro["prayers.mine.startFromMorning"] && s.start.right <= s.width && s.start.left >= 0 && !s.start.clipped && s.start.h >= 52 && s.start.h < s.saysH,
+      `360x740, Romanian: "${ro["prayers.mine.startFromMorning"]}" stands whole in its button (${s.start ? `${s.start.left} to ${s.start.right} of ${s.width}, ${s.start.h}px tall` : "no start: " + (s.part || "no part")}, its place ${s.saysH}px)`,
     );
     await page.screenshot({ path: path.join(SHOTS, `prayers-mine-switch-morning-ro-360.png`) });
     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
@@ -11151,11 +11285,11 @@ await section(72, async () => {
         lamp: !!end?.querySelector(".rule-complete-lamp svg"),
         moment: end?.hasAttribute("data-moment") ?? false,
         // 2.1 (the fifty, 7, his yes of 2026-12-14): Reset left the end, one stray tap from undoing
-        // the day, for a small place beside "Prayed today" at the top of the rule.
+        // the day. Named Pray again (his word of 2026-12-20: "Reset" read like undo), it is the one
+        // button of the prayer's own page once it is prayed today (N25).
         resetAtEnd: !!end?.querySelector("button"),
-        resetBySign: !!document.querySelector("[data-rule-reset]"),
-        // Named Pray again from 2.1 (his word of 2026-12-20: "Reset" read like undo).
-        resetSays: document.querySelector("[data-rule-reset]")?.textContent?.trim() ?? "",
+        again: document.querySelector("[data-service-actions] > button[data-kept]")?.textContent?.trim() ?? "",
+        prayed: document.querySelector("[data-service-line] [data-rule-kept]")?.textContent?.trim() ?? "",
         running: anims.filter((a) => a.playState === "running").length,
         forever: anims.filter((a) => a.effect?.getComputedTiming?.().iterations === Infinity).length,
         names: anims.map((a) => a.animationName ?? "").filter(Boolean),
@@ -11209,26 +11343,42 @@ await section(72, async () => {
     const during = await endState(page);
     const said = await answers(page);
     must(during.words === en["prayers.reader.complete"] && during.lamp && said.length === 1, `${w}: reaching the end completes the rule, and the end answers once, with the lampada and the closing line ("${during.words}", ${said.length} answer(s))`);
-    must(!during.resetAtEnd && during.resetBySign && during.resetSays === en["prayers.prayAgain"], `${w}: and Pray again stands beside "Prayed today" at the top, not under the end (${during.resetAtEnd ? "a button at the end" : "none at the end"}, ${during.resetBySign ? `"${during.resetSays}" at the top` : "none at the top"})`);
+    must(!during.resetAtEnd && during.again === en["prayers.prayAgain"] && during.prayed === en["shop.prayedToday"], `${w}: and the prayer's page says Prayed today and offers Pray again, with nothing to press under the end (${during.resetAtEnd ? "a button at the end" : "none at the end"}; "${during.prayed}", "${during.again}")`);
     await page.waitForTimeout(2200);
     const after = await endState(page);
     must(after.running === 0 && after.forever === 0, `${w}: the moment plays once and rests, nothing running after it and nothing that loops (${after.running} running, ${after.forever} forever; ${(said[0]?.names ?? []).join(", ")})`);
-    const kept = await page.evaluate(() => {
-      const d = new Date();
-      const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-      return JSON.parse(localStorage.getItem("purify.prayers.evening.dates") ?? "[]").includes(day);
-    });
-    must(kept, `${w}: the day is kept for Evening Prayers, which the streak reads`);
+    const dayKept = () =>
+      page.evaluate(() => {
+        const d = new Date();
+        const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        return JSON.parse(localStorage.getItem("purify.prayers.evening.dates") ?? "[]").filter((k) => k === day).length;
+      });
+    must((await dayKept()) === 1, `${w}: the day is kept for Evening Prayers, which the streak reads`);
     await page.screenshot({ path: path.join(SHOTS, `prayers-rule-end-${size.width}.png`) });
-    // Opened again, complete already: the end at rest, no moment.
+    // Opened again as it stands, by an address that names its beginning (Today's Begin): complete already, the end is at
+    // rest, no moment.
+    const toEnd = async () => {
+      await page.evaluate(() => window.__room().scrollTo({ top: window.__room().scrollHeight, behavior: "instant" }));
+      await page.waitForTimeout(900);
+    };
     await go(page, "/");
-    await go(page, "/prayers/evening/");
+    await go(page, PRAYER_SCREEN ? "/prayers/evening/#begin" : "/prayers/evening/");
     await page.waitForSelector("[data-prayer-reader] [data-step]", { timeout: 20000, state: "attached" });
-    await beginPrayer(page);
-    await page.evaluate(() => window.__room().scrollTo({ top: window.__room().scrollHeight, behavior: "instant" }));
-    await page.waitForTimeout(900);
+    if (PRAYER_SCREEN) await prayerStands(page);
+    await toEnd();
     const again = await endState(page);
     must(again.words === en["prayers.reader.complete"] && !again.moment && again.names.length === 0, `${w}: opened again, the end stands at rest and says it once more without moving (${again.names.length} animations)`);
+    // Pray again: from its first word, nothing ticked, and the day stays kept through it.
+    if (PRAYER_SCREEN) {
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(900);
+      await beginPrayer(page);
+      const fresh = await endState(page);
+      must(!fresh.words && (await dayKept()) === 1, `${w}: Pray again begins it anew, its end not answered yet, and the day stays kept`);
+      await listen(page);
+      await toEnd();
+      must((await answers(page)).length === 1 && (await endState(page)).words === en["prayers.reader.complete"] && (await dayKept()) === 1, `${w}: prayed through again it answers again, and the day is kept once`);
+    }
     must(errors.length === 0, `${w}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
@@ -13133,6 +13283,114 @@ await section(92, async () => {
     must(ask.errors.length === 0, `${where}: no page errors${ask.errors.length ? ": " + ask.errors.slice(0, 2).join(" | ") : ""}`);
     await ask.ctx.close();
   }
+});
+
+// ---- 93. Discover's doors, in every language of the app (January 2, 2027). With a word the phone may cut and two lines
+// to make even, it cut words that stand whole on a line ("Histo-ria ortodoxa", "Große christ-liche Bücher") and left a
+// small one alone ("The / faith, explained"): components/discover/door-wall.css. Each name and the line under it, in 21
+// languages at three widths: no word is cut that fits its window whole, one that does not is parted where its language parts
+// it (the soft hyphen its catalog writes there, since a phone does not know every language), and none of three letters or
+// fewer stands alone on a first or last line that has room for its neighbor. The number of what is new stands beside the
+// name's last word, or over its end where the word fills its window, and whole inside the window (the check of Android 126,
+// find 10: on a name of two lines it stood at the picture's far edge). Read twice: with the numbers the day has, and with
+// one of two figures on every door that can have one.
+await section(93, async () => {
+  const languages = fs.readdirSync("lib/i18n/messages").map((f) => f.replace(/\.json$/, ""));
+  const widths = [360, 390, 434];
+  console.log(`\n93. Discover's doors in ${languages.length} languages at ${widths.join(", ")}: no word cut that fits, no small word alone`);
+  const read = (each) => {
+    const wrong = [];
+    let read = 0;
+    let numbers = 0;
+    if (each) {
+      const made = document.querySelector(".door-wall [data-new-count]");
+      for (const last of document.querySelectorAll(".door-wall .door-last")) {
+        const own = last.querySelector("[data-new-count]") ?? last.appendChild(made.cloneNode(true));
+        own.textContent = "12";
+      }
+    }
+    for (const text of document.querySelectorAll(".door-wall > li :is([data-tile-name], .door-line)")) {
+      // Every letter of it, in whichever element it stands, and not the number's.
+      const walker = document.createTreeWalker(text, NodeFilter.SHOW_TEXT, (n) => (n.parentElement.closest("[data-new-count]") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT));
+      const letters = [];
+      while (walker.nextNode()) for (let i = 0; i < walker.currentNode.length; i++) letters.push([walker.currentNode, i]);
+      const data = letters.map(([n, i]) => n.data[i]).join("");
+      if (!letters.length || !text.getClientRects().length) continue;
+      read++;
+      const words = text.closest(".door-words");
+      const { paddingLeft, paddingRight } = getComputedStyle(words);
+      const room = words.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+      const range = document.createRange();
+      const at = (from, to) => { range.setStart(...letters[from]); range.setEnd(letters[to - 1][0], letters[to - 1][1] + 1); return range; };
+      const lines = [];
+      let y = null;
+      for (let i = 0; i < letters.length; i++) {
+        // The first letter of a line answers with the end of the line before it too: where it stands is its last box.
+        const r = [...at(i, i + 1).getClientRects()].filter((box) => box.width).at(-1);
+        if (!r) continue;
+        if (y === null || Math.abs(r.top - y) > r.height / 2) lines.push({ from: i, to: i });
+        y = r.top;
+        lines.at(-1).to = i + 1;
+      }
+      const number = text.querySelector("[data-new-count]");
+      const pill = number?.getBoundingClientRect();
+      if (pill?.width) {
+        numbers++;
+        const frame = text.closest(".door-frame").getBoundingClientRect();
+        const ends = [...at(data.search(/\S+\s*$/), letters.length).getClientRects()].filter((box) => box.width).at(-1);
+        const rtl = getComputedStyle(text).direction === "rtl";
+        const beside = rtl ? ends.left - pill.right : pill.left - ends.right;
+        const level = Math.abs((pill.top + pill.bottom) / 2 - (ends.top + ends.bottom) / 2);
+        const over = pill.bottom <= ends.top + 4 && pill.bottom >= ends.top - 24 && pill.left < ends.right + 24 && pill.right > ends.left - 24;
+        const whole = pill.left >= frame.left + 1 && pill.right <= frame.right - 1;
+        if (!whole || !((beside >= 2 && beside <= 12 && level <= 4) || over)) wrong.push(`the number away: ${data.replace(/\u00ad/g, "")} (${Math.round(beside)} beside, ${Math.round(level)} off its line${whole ? "" : ", cut by the window"})`);
+      }
+      if (lines.length < 2) continue;
+      // As wide as it is on one line of its own.
+      const before = text.style.cssText;
+      text.style.cssText += ";white-space:nowrap;hyphens:none";
+      const wide = (from, to) => at(from, to).getBoundingClientRect().width;
+      const say = lines.map((l) => data.slice(l.from, l.to).replace(/\u00ad/g, "").trim()).join(" / ");
+      for (const [n, { from }] of lines.entries()) {
+        if (!n || /[\s\u200b\-\u2010-\u2014/]$/.test(data.slice(0, from))) continue;
+        const start = from - /\S*$/.exec(data.slice(0, from))[0].length;
+        const end = from + /^\S*/.exec(data.slice(from))[0].length;
+        if (wide(start, end) <= room) wrong.push(`cut: ${say}`);
+        else if (data[from - 1] !== "\u00ad") wrong.push(`parted by the letter: ${say}`);
+      }
+      const small = (l) => data.slice(l.from, l.to).replace(/[^\p{L}\p{N}\s]/gu, "").trim().length <= 3;
+      const first = /^\s*\S+\s+\S+/.exec(data);
+      const last = /\S+\s+\S+\s*$/.exec(data);
+      const beside = pill?.width ? pill.width + 4 : 0;
+      // A name of two words has its number on the first line too, were it one line.
+      const all = first && !data.slice(first[0].length).trim();
+      if ((small(lines[0]) && first && wide(0, first[0].length) + (all ? beside : 0) <= room) || (small(lines.at(-1)) && last && wide(last.index, letters.length) + beside <= room)) wrong.push(`alone: ${say}`);
+      text.style.cssText = before;
+    }
+    return { wrong, read, numbers, lang: document.documentElement.lang };
+  };
+  const waiting = [...languages];
+  await Promise.all(Array.from({ length: 3 }, async () => {
+    for (let lang = waiting.shift(); lang; lang = waiting.shift()) {
+      const { ctx, page, errors } = await open({ width: widths[0], height: 780, phone: true, set: { "CapacitorStorage.purify_locale": lang } });
+      await go(page, "/discover/");
+      await page.waitForFunction((lang) => document.documentElement.lang === lang && document.querySelectorAll(".door-wall > li .door-line").length > 8, lang, { timeout: 20000 }).catch(() => {});
+      await page.evaluate(() => document.fonts.ready.then(() => true));
+      for (const width of widths) {
+        await page.setViewportSize({ width, height: 780 });
+        await page.waitForTimeout(150);
+        for (const each of [false, true]) {
+          // A page of its own for each width: what the second reading put on the doors goes with it.
+          if (each) await page.evaluate(() => (window.__wall = document.querySelector(".door-wall").innerHTML));
+          const got = await page.evaluate(read, each);
+          if (each) await page.evaluate(() => (document.querySelector(".door-wall").innerHTML = window.__wall));
+          must(got.lang === lang && got.read > 20 && got.numbers > (each ? 6 : 0) && got.wrong.length === 0, `${lang} at ${width}: ${got.read} names and lines, ${got.numbers} with a number${each ? " of two figures" : ""}${got.wrong.length ? `, ${got.wrong.length} of them wrong (${got.wrong.join("; ")})` : ""}${got.lang === lang ? "" : ` (the page said lang="${got.lang}")`}`);
+        }
+      }
+      must(errors.length === 0, `${lang}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+      await ctx.close();
+    }
+  }));
 });
 
 await browser.close();

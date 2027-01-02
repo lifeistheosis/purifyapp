@@ -1,0 +1,124 @@
+diff --git a/components/ui/MotionNotice.tsx b/components/ui/MotionNotice.tsx
+index 5553a5ae1..f88b2f6d2 100644
+--- a/components/ui/MotionNotice.tsx
++++ b/components/ui/MotionNotice.tsx
+@@ -20,6 +20,7 @@ import {
+   setMotionPreference,
+ } from "@/lib/ui/motion";
+ import { surfaceForPath } from "@/lib/ui/motionPreference";
++import { usePageCovered } from "@/lib/ui/overlay";
+ 
+ /** Set once the reader has answered, either way. */
+ export const MOTION_NOTICE_KEY = "purify.motion.notice";
+@@ -45,6 +46,9 @@ function remember() {
+ export function MotionNotice() {
+   const { t } = useTranslate();
+   const [show, setShow] = useState(false);
++  // It waits while a sheet stands open, where it lay over the sheet's own button: both keep them at the foot. It is
++  // spent by an answer alone, so it comes back once the sheet has gone.
++  const covered = usePageCovered();
+ 
+   useEffect(() => {
+     if (motionPlatform() !== "web") return;
+@@ -54,7 +58,7 @@ export function MotionNotice() {
+     return () => window.clearTimeout(timer);
+   }, []);
+ 
+-  if (!show) return null;
++  if (!show || covered) return null;
+ 
+   const close = (turnOn: boolean) => {
+     remember();
+diff --git a/lib/ui/__tests__/motionNoticeWaits.test.ts b/lib/ui/__tests__/motionNoticeWaits.test.ts
+index 59e5ad0ea..1640d8525 100644
+--- a/lib/ui/__tests__/motionNoticeWaits.test.ts
++++ b/lib/ui/__tests__/motionNoticeWaits.test.ts
+@@ -13,8 +13,9 @@ import { readFileSync } from "node:fs";
+ import { createRequire } from "node:module";
+ import { dirname, join } from "node:path";
+ 
+-import { describe, expect, it } from "vitest";
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+ 
++import { isPageCovered, setOverlayOpen, sheetLeaves, sheetRises } from "@/lib/ui/overlay";
+ import { dearSelectors } from "@/scripts/lib/dear-selectors.mjs";
+ 
+ const read = (file: string) => readFileSync(join(process.cwd(), file), "utf8");
+@@ -53,3 +54,46 @@ describe("the motion notice while a prayer stands", () => {
+     expect(NOTICE).toMatch(/const close = \(turnOn: boolean\) => \{\s*remember\(\);/);
+   });
+ });
++
++// A sheet keeps its button at its foot, and the card stands at the foot of the screen over everything: it lay on that
++// button (found on the website at January's update, 2027-01-01).
++describe("the motion notice while a sheet stands open", () => {
++  const body = { dataset: {} as Record<string, string> };
++  beforeEach(() => {
++    vi.stubGlobal("document", { body, documentElement: { style: {}, dataset: {} } });
++  });
++  afterEach(() => vi.unstubAllGlobals());
++
++  it("is not drawn, and comes back once the sheet has gone", () => {
++    expect(NOTICE).toMatch(/const covered = usePageCovered\(\);/);
++    expect(NOTICE).toMatch(/if \(!show \|\| covered\) return null;/);
++    expect(isPageCovered()).toBe(false);
++    // As a sheet does it (useDraggableSheet.ts, Sheet.tsx): it rises, raises the flag, begins to leave, and is gone.
++    const left = sheetRises();
++    setOverlayOpen(true);
++    expect(isPageCovered()).toBe(true);
++    left();
++    const gone = sheetLeaves();
++    expect(isPageCovered()).toBe(true);
++    setOverlayOpen(false);
++    gone();
++    expect(isPageCovered()).toBe(false);
++  });
++
++  it("so too for the sheets that never raise the overlay's flag, and with one sheet over another", () => {
++    const first = sheetRises();
++    const second = sheetRises();
++    expect(body.dataset.overlayOpen).toBeUndefined();
++    expect(isPageCovered()).toBe(true);
++    second();
++    expect(isPageCovered()).toBe(true);
++    first();
++    expect(isPageCovered()).toBe(false);
++  });
++
++  it("and every mark it reads is one it watches", () => {
++    const watched = /function subscribePageCover[\s\S]*?attributeFilter: \[([^\]]*)\]/.exec(read("lib/ui/overlay.ts"))?.[1];
++    expect(watched).toBe('"data-overlay-open", "data-sheet-up", "data-sheet-leaving"');
++    expect(read("lib/ui/useDraggableSheet.ts")).toContain("return open ? sheetRises() : sheetLeaves();");
++  });
++});
+diff --git a/lib/ui/overlay.ts b/lib/ui/overlay.ts
+index 204107c76..845042500 100644
+--- a/lib/ui/overlay.ts
++++ b/lib/ui/overlay.ts
+@@ -179,6 +179,26 @@ export function useOverlayOpen(): boolean {
+   return useSyncExternalStore(subscribeOverlay, isCovered, () => false);
+ }
+ 
++/**
++ * Something stands over the page: an overlay, or any sheet at all, the few that never raise the overlay flag among them
++ * (the shop's offer as a reader leaves), until it has gone. For a word that lies over everything and must not lie over
++ * their buttons (components/ui/MotionNotice.tsx).
++ */
++export function usePageCovered(): boolean {
++  return useSyncExternalStore(subscribePageCover, isPageCovered, () => false);
++}
++
++export function isPageCovered(): boolean {
++  return isOverlayOpen() || isSheetUp();
++}
++
++function subscribePageCover(onChange: () => void): () => void {
++  if (typeof document === "undefined") return () => {};
++  const mo = new MutationObserver(onChange);
++  mo.observe(document.body, { attributes: true, attributeFilter: ["data-overlay-open", "data-sheet-up", "data-sheet-leaving"] });
++  return () => mo.disconnect();
++}
++
+ /**
+  * Whether something covers the screen: an overlay open that is not a sheet on
+  * its way out. A sheet that has begun to leave gives the floating UI back at

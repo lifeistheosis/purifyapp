@@ -47,9 +47,9 @@ export function TheologySearch() {
         <button
           type="button"
           aria-haspopup="dialog"
-          onClick={() => {
+          onClick={(e) => {
             haptic("light");
-            openSearch("theology");
+            openSearch("theology", undefined, e.currentTarget);
           }}
           tabIndex={covered ? -1 : undefined}
           className={cn(

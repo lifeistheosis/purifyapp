@@ -140,8 +140,14 @@ describe("the ground: only the words", () => {
     expect(read("components/prayers/screen/ScreenEnd.tsx")).toContain("all.some((entry) => entry.isIntersecting)");
   });
 
-  it("shows the icon at the end only where the page has it large at its head", () => {
-    expect(css).toMatch(/@media \(min-width: 768px\), \(max-height: 500px\) \{\s+\.prayer-screen-icon \{\s+display: none;/);
+  it("brings the icon back at the end whole, where it stands on the page under it, so closing moves nothing (2.1, N25)", () => {
+    const own = read("components/prayers/prayer-pages.css");
+    const screen = read("components/prayers/screen/PrayerScreen.tsx");
+    expect(own).toMatch(/\.prayer-screen-icon \{[^}]*height: var\(--icon-h\);/);
+    expect(screen).toContain('document.querySelectorAll("img[data-prayer-icon]")');
+    expect(screen).toContain('[["--icon-h", there?.height], ["--icon-foot", there?.bottom]]');
+    // A phone on its side has no room for it over the candle.
+    expect(own).toMatch(/@media \(max-height: 500px\) \{[\s\S]*\.prayer-screen-icon \{\s+display: none;/);
   });
 
   it("never shades what scrolls: the words go into the ground's own edges, laid over them", () => {

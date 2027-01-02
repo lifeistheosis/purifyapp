@@ -131,6 +131,18 @@ struct FramedIcon {
 
     static let line: CGFloat = 1.5
     static let breath: CGFloat = 3
+    /// A frame's width for its height, at the least: four to five, which holds the face in every icon the app has of one saint.
+    static let shape: CGFloat = 0.8
+
+    /// The frame in its room. An icon keeps its upper part, where the face is,
+    /// and never loses its sides, where a face can stand too: in a room too
+    /// narrow for its height the frame is lower. A picture wider than it is
+    /// tall is of several saints side by side, and keeps its whole width.
+    static func frame(in room: CGRect, picture: CGFloat) -> CGRect {
+        let around = 2 * (line + breath)
+        let tall = picture > 1.1 ? (room.width - around) / picture + around : room.width / shape
+        return CGRect(x: room.minX, y: room.minY, width: room.width, height: min(room.height, tall))
+    }
 
     var inside: CGRect {
         frame.insetBy(dx: FramedIcon.line + FramedIcon.breath, dy: FramedIcon.line + FramedIcon.breath)
@@ -165,10 +177,11 @@ struct Measured {
     let own: Bool
 }
 
-/// What the pen asks of the phone: the letters' measure, and whether the app carries a picture.
+/// What the pen asks of the phone: the letters' measure, whether the app carries a picture, and how wide one is for its height.
 struct Phone {
     let measure: (_ text: String, _ size: CGFloat, _ strong: Bool) -> Measured
     let has: (_ path: String) -> Bool
+    let shape: (_ path: String) -> CGFloat?
 }
 
 final class Pen {
@@ -179,9 +192,12 @@ final class Pen {
     let h: CGFloat
     /// Whether the app's language runs from the right: a face then begins at the right edge.
     let rtl: Bool
-    /// The phone's own letter size, as far as a widget can follow it.
-    let letters: CGFloat
+    /// The phone's own letter size, as far as a widget can follow it, and no further than this card has room for (roomFor).
+    private(set) var letters: CGFloat
     private(set) var marks: [Mark] = []
+    private let language: String
+    /// The words put down, and the smallest size of each.
+    private var said: [String: CGFloat] = [:]
 
     init(phone: Phone, look: Palette, size: CGSize, language: String, letters: CGFloat) {
         self.phone = phone
@@ -189,7 +205,36 @@ final class Pen {
         w = size.width
         h = size.height
         rtl = ["ar", "ur", "he", "fa"].contains(String(language.prefix(2)))
+        self.language = language
         self.letters = max(0.9, min(1.3, letters))
+    }
+
+    /// Let the words follow the phone's letters as far as this card has room:
+    /// as far as nothing on it gets smaller, or has to go, for the rest to
+    /// grow. A widget's size is fixed, so a fast said in larger letters once
+    /// took its room from the saint's name.
+    func roomFor(_ face: Face) {
+        if letters <= 1 { return }
+        func tried(_ letters: CGFloat) -> [String: CGFloat] {
+            let pen = Pen(phone: phone, look: look, size: CGSize(width: w, height: h), language: language, letters: letters)
+            face.words(pen)
+            return pen.said
+        }
+        let plain = tried(1)
+        var size = letters
+        while size > 1.01 {
+            let larger = tried(size)
+            if plain.allSatisfy({ (larger[$0.key] ?? 0) >= $0.value - 0.01 }) {
+                letters = size
+                return
+            }
+            size -= 0.05
+        }
+        letters = 1
+    }
+
+    private func say(_ text: String, _ size: CGFloat) {
+        said[text] = min(said[text] ?? size, size)
     }
 
     // MARK: Words
@@ -248,6 +293,19 @@ final class Pen {
 
     func wide(_ text: String, _ size: CGFloat, strong: Bool) -> CGFloat {
         phone.measure(text, size, strong).width + spacing(size, strong) * size * CGFloat(text.count)
+    }
+
+    /// Rows of even height that fill `all` together; one that needs more than its share keeps what it needs.
+    static func share(_ rows: [CGFloat], _ all: CGFloat) -> [CGFloat] {
+        var even = all / CGFloat(max(1, rows.count))
+        for _ in rows {
+            let free = rows.filter { $0 <= even }.count
+            if free == 0 { break }
+            let next = (all - rows.filter { $0 > even }.reduce(0, +)) / CGFloat(free)
+            if next >= even - 0.01 { break }
+            even = next
+        }
+        return rows.map { max($0, even) }
     }
 
     /// A covered word is a run of "_", with the letter before it that the second step leaves.
@@ -371,7 +429,8 @@ final class Pen {
         // Measured once at one size, and again only where the letters' spacing changes.
         var unit: CGFloat = 0
         var spaced: CGFloat = .nan
-        var size = largest * letters
+        // The same steps at every letter size, so that a word is either as large as before or larger.
+        var size = largest + (largest * (letters - 1) * 2).rounded(.down) / 2
         while size > smallest {
             let now = spacing(size, strong)
             if now != spaced {
@@ -400,8 +459,16 @@ final class Pen {
         return words.whole ? words : fit(text, smallest, 8.5, strong: strong, tone, width: width, height: height, lines: lines + 1)
     }
 
+    /// A number in one line, as large as its room lets it stand: a number is never cut, and never ends in dots.
+    func figure(_ number: String, _ largest: CGFloat, _ tone: Tone, width: CGFloat) -> Words {
+        var size = largest
+        while size > 9 && wide(number, size, strong: true) > width { size -= 0.5 }
+        return set(number, size, strong: true, tone, width: width, lines: 1)
+    }
+
     /// Put words down with their start edge `start` in from the side the language begins at.
     func put(_ words: Words, _ start: CGFloat, _ top: CGFloat) {
+        say(words.rows.flatMap { $0 }.map { $0.pieces.map { $0.text }.joined() }.joined(separator: " "), words.size)
         var base = top + words.rise
         for row in words.rows {
             let reach = Pen.reach(row, words.space)
@@ -445,6 +512,7 @@ final class Pen {
 
     /// One line whose middle stands at `x`, measured from the left, its baseline at `base`.
     func middle(_ text: String, _ size: CGFloat, strong: Bool = false, _ tone: Tone, x: CGFloat, base: CGFloat) {
+        say(text, size)
         marks.append(.letters(Letters(text: text, x: x, y: base, hold: .middle, size: size, strong: strong, spacing: spacing(size, strong) * size,
                                       tone: tone, fromRight: Pen.runsFromRight(text), own: phone.measure(text, size, strong).own)))
     }
@@ -520,10 +588,11 @@ final class Pen {
         marks.append(.drawing(Drawing(path: path, box: box, focus: focus, melt: melt, from: from, to: to)))
     }
 
-    /// An icon in its frame. False when the app has no such file.
+    /// An icon in its frame, which fills the room or is lower than it (FramedIcon.frame). False when the app has no such file.
     @discardableResult
-    func icon(_ icon: WidgetIcon, _ frame: CGRect, face: CGFloat) -> Bool {
-        guard let path = icon.path, phone.has(path) else { return false }
+    func icon(_ icon: WidgetIcon, _ room: CGRect, face: CGFloat) -> Bool {
+        guard let path = icon.path, let shape = phone.shape(path) else { return false }
+        let frame = FramedIcon.frame(in: room, picture: shape / (1 - icon.headroom))
         let corner = min(14, frame.width * 0.16)
         edge(frame.insetBy(dx: FramedIcon.line / 2, dy: FramedIcon.line / 2), corner, width: FramedIcon.line, .ink)
         marks.append(.icon(FramedIcon(path: path, headroom: icon.headroom, frame: frame, corner: corner, face: face)))

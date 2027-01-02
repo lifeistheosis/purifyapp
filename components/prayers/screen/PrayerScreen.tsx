@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useCallback, useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react";
+import { startTransition, useCallback, useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type ReactNode, type Ref } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ChantMark } from "@/components/player/ChantMark";
@@ -15,6 +15,7 @@ import { cn } from "@/lib/cn";
 import { isNativeClient } from "@/lib/platform/native";
 import { useAndroidBack } from "@/lib/platform/useAndroidBack";
 import { lineAt } from "@/lib/prayers/easyScroll";
+import { headSize, type HeadIcon } from "@/lib/prayers/headIcon";
 import { askedBy } from "@/lib/prayers/screenDoors";
 import { openHere, prayerAt, prayerCame, prayerClosed, prayerOpened, type Place } from "@/lib/prayers/screenHistory";
 import { AT_START_PX, beginsAt } from "@/lib/prayers/screenMove";
@@ -26,6 +27,8 @@ import { lockBodyScroll, setOverlayOpen, sheetLeaves, sheetRises, unlockBodyScro
 import { HAIR_PX, LIT_AT, goToReadingPlace, placeIn, screenScroll, type Scroll } from "@/lib/ui/readingPlace";
 import { handTicks } from "@/lib/ui/scrollTicks";
 import { useIsoLayoutEffect } from "@/lib/ui/useIsoLayoutEffect";
+
+import "@/components/prayers/prayer-pages.css";
 
 /**
  * The prayer that was open as its reader was drawn anew: a rule is drawn again when its words in the reader's language, or
@@ -91,8 +94,8 @@ export function PrayerScreen({
   /** The day's marks are known. */
   ready: boolean;
   onPassed: (id: string) => void;
-  /** The icon at the head of the prayer's page (lib/prayers/serviceArt.ts). */
-  icon: { src: string; focus: string };
+  /** The icon at the head of the prayer's page. */
+  icon: HeadIcon;
   end: Omit<ScreenEndProps, "scroll" | "onDone">;
   /** What stands over the first prayer (the Hours' line on bowing). */
   before?: ReactNode;
@@ -188,9 +191,15 @@ export function PrayerScreen({
       if (!screen.current?.contains(had)) from.current = had instanceof HTMLElement ? had : null;
       startAt.current = at;
       arrives.current = !startsUp.current;
-      // The icon comes back at the end where it stood at the head of the page, to the pixel.
-      const head = document.querySelector<HTMLElement>("[data-prayer-still] .under-topbar")?.offsetHeight;
-      if (head) screen.current?.style.setProperty("--prayer-icon-h", `${head}px`);
+      // The icon comes back at the end where it stands on the page under this screen, to the pixel, so closing moves nothing:
+      // a prayer's page, Your rule, the middle of the day's three. Where it stands at one side there, or is partly out of
+      // sight, or there is none, it has the screen's own place (components/prayers/prayer-pages.css).
+      const there = [...document.querySelectorAll("img[data-prayer-icon]")].find((img) => img.getAttribute("src") === icon.src)?.getBoundingClientRect();
+      const same = there && there.top >= 0 && there.height > 120 && Math.abs(there.left + there.width / 2 - document.documentElement.clientWidth / 2) < 2;
+      for (const [name, px] of [["--icon-h", there?.height], ["--icon-foot", there?.bottom]] as const) {
+        if (same) screen.current?.style.setProperty(name, `${px}px`);
+        else screen.current?.style.removeProperty(name);
+      }
       if (step) setScroll(null);
       // Not laid out yet, where the tap came before the prayer (OverPage.tsx).
       screen.current?.removeAttribute("data-asleep");
@@ -200,7 +209,7 @@ export function PrayerScreen({
       setDrawn(true);
       setUp(true);
     },
-    [href, toStart],
+    [href, icon.src, toStart],
   );
   const close = useCallback(() => setUp(false), []);
   useImperativeHandle(ref, () => ({ open: () => open() }), [open]);
@@ -480,7 +489,7 @@ export function PrayerScreen({
       aria-label={up ? title : undefined}
       onKeyDown={keepFocus}
       onClickCapture={leaving}
-      style={groundStyle()}
+      style={{ ...groundStyle(), "--h": headSize(icon).h } as CSSProperties}
       className="prayer-screen"
     >
       <div ref={ground} aria-hidden className="prayer-screen-ground" />
@@ -506,7 +515,7 @@ export function PrayerScreen({
             word: it comes once the last of them has gone. Brought in once the screen stands still. */}
         {drawn && (settled || atEnd) ? (
           // eslint-disable-next-line @next/next/no-img-element -- the app's own file, as the page's head draws it
-          <img src={icon.src} alt="" decoding="async" style={{ objectPosition: icon.focus }} className="prayer-screen-icon picture-melt" />
+          <img src={icon.src} alt="" width={icon.width} height={icon.height} decoding="async" className="prayer-screen-icon" />
         ) : null}
       </div>
       <div ref={bar} className="prayer-screen-bar">

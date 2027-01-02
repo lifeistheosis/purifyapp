@@ -1,0 +1,4 @@
+import { launch, openApp, go } from "/home/user/checks/app.mjs";
+const b = await launch(); for (const lang of ["en", "de"]) { const { ctx, page } = await openApp(b, { w: 360, h: 640, lang, letters: 2 }); await go(page, "/prayers/midday/"); await page.waitForTimeout(2500);
+console.log(lang, JSON.stringify(await page.evaluate(() => { const out = []; let n = document.querySelector("[data-service-line]"); while (n) { const c = getComputedStyle(n), q = n.getBoundingClientRect(); out.push([n.tagName, n.id || (n.className?.slice?.(0, 90) ?? ""), Math.round(q.top), Math.round(q.bottom), n.scrollHeight, c.height, c.minHeight, c.paddingBottom, c.overflow, c.position]); n = n.parentElement; } return { out, doc: [document.documentElement.scrollHeight, innerHeight] }; }), null, 1)); await ctx.close(); }
+await b.close();

@@ -8,7 +8,7 @@ import type { FlorilegiumItemInput } from "./florilegium";
 export const FIRST_LINE: Extract<FlorilegiumItemInput, { kind: "father" }> = {
   kind: "father",
   text: "Let no one fear death, for the Saviour's death hath set us free.",
-  author: "St John Chrysostom",
+  author: "St. John Chrysostom",
   saintSlug: "john-chrysostom",
   work: "The Paschal Homily",
   href: "/saints/john-chrysostom/paschal-homily#p-1-4",

@@ -176,9 +176,10 @@ extension Moment {
         return CivilDay.days(from: date, to: when)
     }
 
-    /// The unit after a count. The contract carries only "days"; one day in
-    /// English is said properly, and "day" is read when the app sends it.
+    /// The unit after a count, in the form the number takes. What an app from
+    /// before the forms handed over has "day" for one and "days" for the rest.
     func unit(_ count: Int) -> String {
+        if let form = words.form("daysForms", count) { return form }
         let days = words.text("days", "days")
         if count != 1 { return days }
         return words.text("day", days == "days" ? "day" : days)

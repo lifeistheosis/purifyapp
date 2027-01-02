@@ -146,7 +146,9 @@ describe("the one Settings", () => {
     // "/plan" for a reader who holds Plus or Pro alone: the door the phone's bar held as a pill until 2.1.
     expect(hrefsOf("AccountSection")).toEqual(["/account/profile", "/account/security", "/plan"]);
     expect(hrefsOf("DeviceSection")).toEqual(["/account/export"]);
-    expect(hrefsOf("AboutSection")).toEqual(["/privacy", "/support", "/whats-new", "/about", "/account/developer"]);
+    expect(hrefsOf("AboutSection")).toEqual(["/privacy", "/support", "/whats-new", "/wrapped", "/about", "/account/developer"]);
+    // Purify 2026 Wrapped (N85) from the day it opens, and in a build for Ven's own phone: components/wrapped/.
+    expect(source).toMatch(/\{wrapped \? <LinkRow href="\/wrapped"/);
     expect(hrefsOf("SignOutSection")).toEqual(["/signout", "/account/data#danger"]);
     const all = [...source.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
     expect(new Set(all).size).toBe(all.length);
@@ -254,9 +256,9 @@ describe("the account's screens on a phone", () => {
       /<div className="hidden md:contents native-md-hidden"[^>]*>\s*<ProfileSettings \/>\s*<PushOptIn \/>\s*<AlertSwitches \/>\s*<EmailPreferences \/>\s*<\/div>/,
     );
     expect(data).not.toContain("PatronSaintPicker");
-    // Reminders, the other alerts beside them (N55), and email: the Notifications screen.
+    // Reminders, the Church's own days and the other alerts beside them (N55), and email: the Notifications screen.
     const notifications = code(`${SIGNED}/notifications/page.tsx`);
-    expect(notifications).toMatch(/<PushOptIn \/>\s*<AlertSwitches[^>]*\/>\s*<EmailPreferences[^>]*\/>/);
+    expect(notifications).toMatch(/<PushOptIn \/>\s*<ChurchDays[^>]*\/>\s*<AlertSwitches[^>]*\/>\s*<EmailPreferences[^>]*\/>/);
     // The patron saint: the Profile screen, on a phone; the left column, beside every section, on a computer.
     expect(code("components/profile/ProfileTabClient.tsx")).toMatch(/\{wide \? null : \(\s*<div className="space-y-4 md:hidden native-md-block">\s*\{awaited \? \(\s*outlines\s*\) : \(\s*<>\s*<ReaderCard whole \/>\s*<KeepTray \/>\s*<\/>\s*\)\}/);
     expect(code("components/account/AccountFrame.tsx").match(/<KeepTray \/>/g)).toHaveLength(1);

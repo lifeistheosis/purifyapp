@@ -24,7 +24,7 @@ export type IconCover = { src: string; whole?: string; alt?: string };
  * whose picture cannot be reached the plate with the cross, as a cover does (ChantCover.tsx).
  *
  * It comes with its page. `first` is for one the screen opens on: an <img> that is not lazy and has no onLoad prop is
- * one React waits for before it shows the page it is switching to (components/reading/FeaturedWork.tsx, ONE ARRIVAL), so
+ * one React waits for before it shows the page it is switching to (no onLoad prop), so
  * its arrival is heard on the element itself. One that comes later than its page is never seen half arrived: it stands
  * unseen until all of it is here, then comes in on the app's motion. One shown before in this visit is drawn from its
  * kept copy, in the first frame (lib/chants/keptCovers.ts).

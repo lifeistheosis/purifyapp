@@ -1,0 +1,7 @@
+{
+  "shots": [
+    { "say": "The magnifier grows into the field, and the library stands on eight windows", "open": "/discover/", "do": [["wait", 900], ["touch", "css:[data-search-opener], [data-tour='search']"]], "film": [8, 45, 110, 420], "slow": 10 },
+    { "say": "Typed: one list, best first, and the first answer larger", "open": "/discover/", "do": [["tap", "css:[data-search-opener], [data-tour='search']"], ["type", "nicholas"], ["wait", 1200]] },
+    { "say": "Back: the field goes into the magnifier again, and Discover stands as it was", "open": "/discover/", "do": [["tap", "css:[data-search-opener], [data-tour='search']"], ["wait", 1200], ["touch", "css:.search-back"]], "film": [8, 60, 130, 420], "slow": 10, "old": { "do": [["tap", "css:[data-search-opener], [data-tour='search']"], ["wait", 1200], ["touch", "^(close|cancel)$"]] } }
+  ]
+}

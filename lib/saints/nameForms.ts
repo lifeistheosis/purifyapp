@@ -73,6 +73,8 @@ export const KNOWN_FORMS: Record<string, string[]> = {
  * that in a text could mean another person, so none of these is linked.
  */
 const TYPED_FORMS: Record<string, string[]> = {
+  // The name most who are not Orthodox type.
+  "theotokos": ["Virgin Mary"],
   // St. John of Tobolsk, whose name he was given, was a John Maximovitch too.
   "john-of-shanghai": ["John Maximovitch"],
   "ephraim-the-syrian": ["Ephrem the Syrian"],

@@ -13,6 +13,12 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
+// What vitest's own command says before it begins (its prepareVitest). Without it a tool on the way calls this a developer's
+// machine ("development"), and a test that asks where a buyer is sent back to was red here alone.
+process.env.TEST = "true";
+process.env.VITEST = "true";
+process.env.NODE_ENV ??= "test";
+
 const { root, reach } = JSON.parse(readFileSync(process.argv[2], "utf8"));
 const { createVitest } = await import(pathToFileURL(createRequire(path.join(root, "package.json")).resolve("vitest/node")).href);
 const vitest = await createVitest("test", { root, run: true, watch: false, passWithNoTests: true });

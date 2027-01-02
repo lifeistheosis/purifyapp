@@ -1,0 +1,2 @@
+// crop.mjs <from.png|avif> <to.png> [x y w h] [scale] : a part of a picture, larger
+import { createRequire } from "node:module"; const require = createRequire("/home/user/w/g/"); const sharp = require("sharp"); const [from, to, x, y, w, h, s = "1"] = process.argv.slice(2); let p = sharp(from); if (w) p = p.extract({ left: +x, top: +y, width: +w, height: +h }); const m = await p.toBuffer({ resolveWithObject: true }); await sharp(m.data).resize(Math.round(m.info.width * +s)).png().toFile(to); console.log(to, m.info.width, m.info.height);

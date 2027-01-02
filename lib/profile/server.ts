@@ -3,13 +3,14 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { getBook } from "@/lib/bible/books";
+import { loadVerseRange } from "@/lib/bible/load";
 import { avatarSrc } from "@/lib/community/avatarSrc";
 import { dropHeldFeeds } from "@/lib/community/feedMemo";
 import { chosenName, keptName, nameFacts, shownName } from "@/lib/profile/readerName";
 import { getSaint } from "@/lib/saints/saints";
 import { censorName, handleIsBlocked } from "@/lib/moderation/server";
 import { isColumnAbsent } from "@/lib/supabase/columnAbsent";
-import { STANDING_BADGES, deriveBadges, shownBadges } from "./badges";
+import { STANDING_BADGES, deriveBadges, parted, shownBadges } from "./badges";
 import { isClergyRank, type MyClergy } from "./clergy";
 import { subscriptionTier, visibleCosmetics, type Cosmetics } from "./cosmetics";
 import { earnedBadges } from "./earned";
@@ -230,6 +231,13 @@ async function countOf(
   return error ? 0 : (count ?? 0);
 }
 
+/** What a verse says ("john/3/16"), as /api/bible/verse gives it; null where the Bible here has no such verse. */
+async function verseWords(ref: string): Promise<string | null> {
+  const [book, chapter, verse] = ref.split("/");
+  const found = await loadVerseRange(book, Number(chapter), Number(verse), Number(verse)).catch(() => null);
+  return found?.verses.map((v) => v.text).join(" ") || null;
+}
+
 /**
  * The whole profile. `subscribed` is the paid state, whatever the reader
  * shows; `profile.tier` is what they show (Settings can hide the mark).
@@ -250,8 +258,9 @@ export async function buildProfile(
   const saint = row.patron_saint ? getSaint(row.patron_saint) : null;
   const day = saint ? nameDay(saint.feastDays, row.calendar_reckoning, now) : null;
   const isPrivate = row.profile_private === true;
+  const verse = isPrivate ? null : verseRef(row.favorite_verse, (slug) => getBook(slug)?.name ?? null);
 
-  const [who, ent, verification, clergyRow, ambassador, granted, posts, earned, greetings, streak] = await Promise.all([
+  const [who, ent, verification, clergyRow, ambassador, granted, posts, earned, greetings, streak, verseText] = await Promise.all([
     identity(admin, row),
     admin.from("entitlements").select("plus_until, pro_until").eq("user_id", row.id).maybeSingle(),
     admin.from("user_verification").select("status").eq("user_id", row.id).maybeSingle(),
@@ -276,6 +285,7 @@ export async function buildProfile(
       : Promise.resolve(0),
     // 20261006. Before it, and before the reader's first visit after it, none.
     profileStreak(admin, row.id, now).catch(() => ({ current: 0, badge: null })),
+    verse ? verseWords(verse.ref) : Promise.resolve(null),
   ]);
 
   const paid = subscriptionTier(ent.data as { plus_until?: string | null; pro_until?: string | null } | null);
@@ -295,6 +305,10 @@ export async function buildProfile(
     granted: (granted.error ? [] : (granted.data ?? [])) as { badge: string; granted_at: string | null }[],
     earned: streak.badge ? [...earned, streak.badge] : earned,
   });
+  // A private profile keeps the badges that say who someone is to the
+  // community (team, moderator, clergy, verified), and nothing else. A
+  // Plus reader may keep others off it; the standing ones always show.
+  const { known, later } = parted(isPrivate ? badges.filter((b) => STANDING_BADGES.includes(b.id)) : shownBadges(badges, row.hidden_badges, paid !== null));
   const reading =
     row.show_now_reading === true && row.now_reading_at && now.getTime() - new Date(row.now_reading_at).getTime() < NOW_READING_MS
       ? chapterRef(row.now_reading, (slug) => getBook(slug)?.name ?? null)
@@ -310,14 +324,11 @@ export async function buildProfile(
     bio: isPrivate ? null : row.bio,
     status: isPrivate ? null : row.status_text,
     patronSaint: !isPrivate && saint ? { slug: saint.slug, name: saint.name } : null,
-    favoriteVerse: isPrivate ? null : verseRef(row.favorite_verse, (slug) => getBook(slug)?.name ?? null),
+    favoriteVerse: verse && { ...verse, text: verseText },
     cosmetics: visibleCosmetics(saved, paid !== null),
-    // A private profile keeps the badges that say who someone is to the
-    // community (team, moderator, clergy, verified), and nothing else. A
-    // Plus reader may keep others off it; the standing ones always show.
-    badges: isPrivate
-      ? badges.filter((b) => STANDING_BADGES.includes(b.id))
-      : shownBadges(badges, row.hidden_badges, paid !== null),
+    // Since when they are here stands on a badge only where the profile says it too.
+    badges: row.hide_joined === true ? known.map((b) => (b.id === "early_reader" ? { ...b, since: null } : b)) : known,
+    laterBadges: later,
     posts,
     parish: isPrivate ? null : (row.parish ?? null),
     private: isPrivate,
@@ -373,6 +384,7 @@ export async function buildMyProfile(admin: SupabaseClient, row: ProfileRow): Pr
   const built = await buildProfile(admin, { ...row, profile_private: false }, { posts: true, now });
   const saint = row.patron_saint ? getSaint(row.patron_saint) : null;
   const next = saint ? nameDay(saint.feastDays, row.calendar_reckoning, now) : null;
+  const all = parted(built.allBadges);
   return {
     ...built.profile,
     private: row.profile_private === true,
@@ -381,7 +393,8 @@ export async function buildMyProfile(admin: SupabaseClient, row: ProfileRow): Pr
     handleChangedAt: row.handle_changed_at,
     settings: profileSettings(row),
     nextNameDay: next && saint ? { date: next.date, saint: saint.name, today: next.today } : null,
-    allBadges: built.allBadges,
+    allBadges: all.known,
+    allLaterBadges: all.later,
     hiddenBadges: Array.isArray(row.hidden_badges) ? row.hidden_badges : [],
     socialLinks: storedLinks(row.social_links),
     clergyRequest: myClergy(built.clergyRow),

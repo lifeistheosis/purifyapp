@@ -1,6 +1,7 @@
 import "server-only";
 
 import { communityEnabled } from "@/lib/community/flags";
+import { wholeBadges } from "@/lib/profile/badges";
 import { handleProblem, normalizeHandle } from "@/lib/profile/handle";
 import type { PublicProfile } from "@/lib/profile/publicProfile";
 import { buildProfile, loadProfileRow } from "@/lib/profile/server";
@@ -19,5 +20,5 @@ export async function sharedProfile(raw: string): Promise<PublicProfile | null> 
   const row = await loadProfileRow(admin, { handle });
   if (!row || row === "unavailable") return null;
   const { profile } = await buildProfile(admin, row, { posts: false });
-  return profile;
+  return wholeBadges(profile);
 }

@@ -1,7 +1,7 @@
 {
  "shots": [
   {
-   "say": "New: their own 2026, laid stone by stone, and every number in it is theirs. The door to it is first on You",
+   "say": "New: their own 2026, laid stone by stone, and every number in it is theirs. It comes by itself once for each account, a few seconds after the app opens, and stays in Settings. On your phone the door to it is on You as well",
    "open": "/wrapped/",
    "do": [
     [
@@ -31,10 +31,10 @@
     ]
    ],
    "film": [
-    2600,
+    5000,
     12000,
-    20000,
-    28000
+    22000,
+    70000
    ],
    "old": null
   },

@@ -101,16 +101,33 @@
  text-align: center;
  text-wrap: balance;
  overflow-wrap: break-word;
- hyphens: auto;
+ hyphens: manual;
 }
 :is(:lang(ar), :lang(ur)) .door-name > [data-tile-name] {
  letter-spacing: normal;
 }
-/* A word longer than its window parts where its language parts it: at the soft hyphen the catalogs write in it, and on a
-   phone that knows the language by itself. */
+/* The name's last word, and beside it the number of what is new there. A word that fills its window has the number over its
+   end, and keeps its whole width: in one row with it the word was broken in two ("Bibliothe / k", "Богослови / е"). */
+.door-last {
+ display: inline-flex;
+ flex-wrap: wrap-reverse;
+ align-items: center;
+ justify-content: center;
+ column-gap: 0.25rem;
+ max-width: 100%;
+}
+.door-last > [data-new-count] {
+ margin-block: -0.125rem;
+ margin-inline-start: auto;
+ transform: none;
+}
+/* A word longer than its window parts where its language parts it: at the soft hyphen written in it, a name's by
+   lib/discover/parted.ts and a line's by its catalog. Never by the phone itself: with words it may cut, it evened the two
+   lines by cutting one ("Histo-ria ortodoxa", "Große christ-liche Bücher"), or left the first line with one small word
+   ("The / faith, explained"). */
 .door-line {
  overflow-wrap: break-word;
- hyphens: auto;
+ hyphens: manual;
  display: block;
  margin-top: 0.125rem;
  font-size: var(--text-caption);
@@ -118,6 +135,19 @@
  color: var(--quiet);
  text-align: center;
  text-wrap: balance;
+}
+
+/* Two words are wider than their window on a narrower phone alone, and part there alone: Georgian's "Christian" under 380,
+   and Hungarian's "parish" under 420. */
+@media (min-width: 380px) {
+ .door-wall > [data-door="/reading"] .door-line:lang(ka) {
+  hyphens: none;
+ }
+}
+@media (min-width: 420px) {
+ .door-wall > [data-door="/parishes"] [data-tile-name]:lang(hu) {
+  hyphens: none;
+ }
 }
 
 /* A window. */
@@ -148,6 +178,11 @@
 }
 [data-place="wide"] .door-name {
  justify-content: flex-start;
+ /* Two windows wide: every word of every name stands whole. */
+ hyphens: none;
+}
+[data-place="wide"] .door-name > [data-tile-name] {
+ hyphens: inherit;
 }
 [data-place="wide"] :is([data-tile-name], .door-line) {
  text-align: start;
@@ -265,8 +300,7 @@ html[data-reading-mode="parchment"] .door-wall > [data-place="great"] .door-fram
  }
 }
 
-/* The great picture goes up slower than the page. It alone: rows that moved under the thumb stuttered on a phone
-   (components/reading/room.module.css). */
+/* The great picture goes up slower than the page. It alone: rows that moved under the thumb stuttered on a phone. */
 @keyframes door-great-away {
  to {
   transform: translate3d(0, 18%, 0);

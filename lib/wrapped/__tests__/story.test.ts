@@ -53,6 +53,17 @@ describe("the story of Purify Wrapped", () => {
     }
   });
 
+  it("lets every picture stand until its words are read, and never parts a number from what it counts", () => {
+    for (const who of MADE_UP)
+      for (const b of beatsOf(storyOf({ ...madeUp[who], purify, pictures: all, gift: true }, say))) {
+        const { head, line = "" } = b.words!;
+        const verse = b.over?.find((o) => o.kind === "verse")?.text ?? "";
+        // Twenty-two letters a second. A list of names is looked over, not read.
+        expect(b.ms * 0.6 + b.hold, head).toBeGreaterThan(((head.length + Math.min(100, line.length) + verse.length) / 22) * 1000);
+        expect(`${head} ${line}`).not.toMatch(/\d \p{L}/u);
+      }
+  });
+
   it("keeps what stands over the stones inside its picture", () => {
     for (const who of MADE_UP)
       for (const b of beatsOf(storyOf({ ...madeUp[who], purify, pictures: { ...all, came: { src: "/wide.webp", w: 300, h: 200 } } }, say)))
@@ -95,7 +106,7 @@ describe("the story of Purify Wrapped", () => {
     const earned = ["psalter", "gospels", "lent", "first_share", "streak_100", "streak_40", "streak_7", "early_reader"] as const;
     const beat = (n: number) => tell(anybody, yearOf({ ...nothing, joined: "2026-07-01", badges: earned.slice(0, n) }, NEW), {}).find((s) => s.id === "badges")!.beats[0];
     expect(beat(6).words!.line).not.toContain("more");
-    expect(beat(8).words!.line).toMatch(/\u00a0· 2 more$/);
+    expect(beat(8).words!.line).toMatch(/\u00a0· 2\u00a0more$/);
     for (const n of [1, 6, 8]) expect(beat(n).over).toHaveLength(Math.min(6, n));
   });
 
@@ -140,7 +151,7 @@ describe("the story of Purify Wrapped", () => {
     const days = Array.from({ length: 40 }, (_, i) => dayOf(170 + i * 3));
     for (const [n, whose] of [[0, "ours"], [29, "ours"], [30, "yours"], [40, "yours"]] as const) {
       const { words, day, picture } = gift(days.slice(0, n));
-      expect(words).toEqual({ head: "2026 Marble is yours", line: WORDS[`wrappedNew.look.${whose}`] });
+      expect(words).toEqual({ head: "2026\u00a0Marble is yours", line: WORDS[`wrappedNew.look.${whose}`] });
       expect(day).toBe(true);
       expect(picture.key === yearFloor(null).key, `${n} days`).toBe(whose === "ours");
     }
@@ -226,7 +237,7 @@ describe("the story of Purify Wrapped", () => {
               for (const pictures of [free, {}]) storyOf({ year, who: whoOf({ background, level, returning, aim }), purify, pictures, gift: true }, listening);
     storyOf({ year: null, away: true, who: madeUp.none.who, purify, pictures: {} }, listening);
     waiting(listening);
-    const page = /^wrappedNew\.(name|close|stop|goOn|door|opens|again|try\..*|look\.(hint|kept)|film\.(prayers|making|made|line|headStill|oursStill))$/;
+    const page = /^wrappedNew\.(name|close|stop|goOn|door|opens|stays|again|try\..*|look\.(hint|kept)|film\.(prayers|making|made|line|headStill|oursStill))$/;
     const unsaid = Object.keys(WORDS).filter((k) => k.startsWith("wrappedNew.") && !page.test(k) && !said.has(k));
     expect(unsaid).toEqual([]);
   });

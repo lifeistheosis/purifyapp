@@ -1,6 +1,5 @@
-// How a prayer icon is cut to stand in a small box (1.8, note 72): the tiles of What's new, and the shared tile of
-// components/mobile/SoftTiles.tsx. Until 2.1 Prayers wore its icons so; it shows them whole now, and the prayer book's
-// rows wear small files of their own (./plates.ts).
+// How a prayer icon is cut to stand in a small box (1.8, note 72): the tiles of What's new. Until 2.1
+// Prayers wore its icons so; it shows them whole now, and the prayer book's rows wear small files of their own (./plates.ts).
 //
 // The icons are the app's own (public/icons/prayer, lib/prayers/icons.ts), painted taller than wide, so each is cut where
 // its meaning is: the faces, the Spirit's descent, the Cross.
@@ -13,12 +12,6 @@ import type { CSSProperties } from "react";
 export type Crop = {
   zoom: number;
   focus: string;
-  /**
-   * The picture is pale where a two-line name stands, so its tile's shade starts higher (app/globals.css,
-   * .tile-shade-deep). Gate 2.1-3, finding B: "Learn to pray" breaks onto two lines on a 360 to 390px phone, and its
-   * first line stood on the Hierarchs' white omophoria at 2.19:1 on Candlelight, under the 3:1 large words need.
-   */
-  deepShade?: true;
 };
 
 /** A tile two across, about 169 by 146 on a 390px phone. */
@@ -28,7 +21,7 @@ const TILE: Readonly<Record<string, Crop>> = {
   // Akathists, and Compline: the two faces, cheek to cheek.
   "theotokos-of-vladimir": { zoom: 1.12, focus: "42% 40%" },
   // Learn to pray: the three Hierarchs' heads and their omophoria.
-  "three-hierarchs": { zoom: 1.18, focus: "50% 9%", deepShade: true },
+  "three-hierarchs": { zoom: 1.18, focus: "50% 9%" },
   // Your rule, and the First Hour: the face of Christ in its halo.
   "christ-pantocrator": { zoom: 1.04, focus: "50% 21%" },
   // Your rule in its morning half (1.9): Christ in white, His hand to Adam's.

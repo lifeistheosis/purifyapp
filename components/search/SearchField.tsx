@@ -150,10 +150,10 @@ export function SearchDoor({
       type="button"
       aria-haspopup="dialog"
       data-search-door={place ?? "all"}
-      onClick={() => {
+      onClick={(e) => {
         haptic("light");
         onOpen?.();
-        openSearch(place ?? "all");
+        openSearch(place ?? "all", undefined, e.currentTarget);
       }}
       className={cn(
         "search-field search-door tap-press flex h-[52px] w-full min-w-0 items-center gap-2.5 rounded-[14px] ps-[15px] pe-4 text-start",

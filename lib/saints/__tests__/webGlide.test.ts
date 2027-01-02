@@ -496,8 +496,7 @@ describe("the screen that glides", () => {
   it("paints the glide itself: nothing in the style sheet eases a saint, a ring, a ghost or a light while it lasts", () => {
     const css = code("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
     expect(css).toMatch(/\.saint-web-canvas\[data-gliding\] \.saint-web-node,\s*\.saint-web-canvas\[data-gliding\] \.saint-web-ring,\s*\.saint-web-ghost,\s*\.saint-web-ghost \* \{\s*transition: none;/);
-    expect(css).toContain("opacity: calc(0.3 * var(--saint-web-arrive, 1));");
-    expect(css).toContain("opacity: calc(0.12 * var(--saint-web-arrive, 1));");
+    expect(css).toContain("opacity: calc((0.3 - 0.18 * var(--light)) * var(--saint-web-arrive, 1));");
     // The saint chosen in the new web takes his lit ring once the glide is done, on the ring's own fade.
     expect(css).toMatch(/\.saint-web-canvas\[data-gliding\] \.saint-web-node \.saint-web-ring-on \{\s*box-shadow: none;/);
     // The new web's key fades in, and is simply there with the motion off.

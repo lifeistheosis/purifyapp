@@ -22,6 +22,7 @@ import { goBack } from "@/lib/nav/goBack";
 import { isNativeClient } from "@/lib/platform/native";
 import { hasMarble } from "@/lib/reader/keepsakes";
 import { todayKey } from "@/lib/rhythm/dayKey";
+import { cameByItself, markPlayed, todayPage } from "@/lib/wrapped/byItself";
 import { isOpen } from "@/lib/wrapped/dates";
 import { gather } from "@/lib/wrapped/gather";
 import { MADE_UP, madeUp, type MadeUp } from "@/lib/wrapped/madeUp";
@@ -122,18 +123,27 @@ export function Wrapped({ purify, mayLeave }: Props) {
   const router = useRouter();
   // The day is the reader's own, and the page was made on another: not known until it is on their screen.
   const open = useSyncExternalStore(never, () => isOpen(todayKey()), () => null);
-  const [whose, setWhose] = useState<Whose | null>(TEST_BUILD ? null : "you");
+  // By itself it is their own that plays, at once, and Today that it came over.
+  const [byItself] = useState(cameByItself);
+  const [whose, setWhose] = useState<Whose | null>(TEST_BUILD && !byItself ? null : "you");
+  // Played from Settings first, it does not come by itself any more. (In a build for Ven's own phone it still does.)
+  useEffect(() => {
+    if (open && !TEST_BUILD) markPlayed();
+  }, [open]);
   const [closing, setClosing] = useState(false);
-  const leave = useCallback(() => setClosing(true), []);
+  // Back to where they were: the page's own way out. Only the list of made-up readers lies under the story.
+  const leave = useCallback(() => {
+    if (TEST_BUILD && !byItself) setClosing(true);
+    else goBack(router, byItself ? todayPage() : "/account");
+  }, [router, byItself]);
   useEffect(() => {
     if (!closing) return;
     const done = window.setTimeout(() => {
-      if (!TEST_BUILD) return goBack(router, "/account");
       setWhose(null);
       setClosing(false);
     }, LEAVES_MS);
     return () => window.clearTimeout(done);
-  }, [closing, router]);
+  }, [closing]);
 
   return (
     <>

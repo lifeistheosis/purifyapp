@@ -17,15 +17,19 @@ import "server-only";
 import { SAINTS } from "@/lib/saints/saints";
 import { COUNCILS } from "@/lib/councils/councils";
 import { APOLOGETICS_TOPICS } from "@/lib/apologetics/topics";
+import { STRUGGLES, type Struggle } from "@/lib/fathers/struggles";
+import { STRUGGLE_BLURB, STRUGGLE_TITLE } from "@/lib/fathers/struggleWords";
 import { HERESIES } from "@/lib/heresies/heresies";
 import { BOOKS, NAMED_PASSAGES, getBook } from "@/lib/bible/books";
 import { RULES } from "@/lib/prayers/rules";
 import { loadAllTopics } from "@/lib/topics/topics";
 import { publishedEvents } from "@/lib/history/events";
+import { FEELINGS, collectionHref, collectionIntroKey, collectionNameKey, type CollectionSlug } from "@/lib/reading/feelings";
 import { allWorks } from "@/lib/reading/surfaces";
 import { AKATHISTS_HREF, listAkathists } from "@/lib/prayers/akathists";
 import { LESSONS } from "@/lib/prayers/learning";
 import { READING_PLANS } from "@/lib/plans/plans";
+import { subjectsFilled } from "@/lib/theology/subjectsFilled";
 import { THEOLOGY_TOPICS } from "@/lib/theology/topics";
 import { DICTIONARY } from "@/lib/dictionary/terms";
 import { WALKTHROUGHS } from "@/lib/walkthroughs";
@@ -34,8 +38,9 @@ import { chantTitleKey, kindKey } from "@/lib/chants/names";
 import { walkthroughsEnabled } from "@/lib/walkthroughs/flags";
 import { shopEnabled } from "@/lib/shop/flags";
 import en from "@/lib/i18n/messages/en.json";
+import { WAYS } from "@/lib/prayers/ways";
 import { askedAs } from "@/lib/saints/nameForms";
-import { saintStandings } from "./standing";
+import { bookStanding, kindStanding, saintStandings } from "./standing";
 import type { SearchItem } from "./types";
 
 export type { SearchItem, SearchGroup } from "./types";
@@ -61,20 +66,28 @@ function said(key: string, fallback: string): { label: string; labelKey: string 
   return { label: say(key, fallback), labelKey: key };
 }
 
+/** The same for the line under a name. */
+function under(key: string, fallback: string): { sublabel: string; sublabelKey: string } {
+  return { sublabel: say(key, fallback), sublabelKey: key };
+}
+
 /**
  * The fixed pages, each by the key its own screen names itself with, so a row and its page say the same in every language
  * (his note 5; lib/nav/__tests__/oneName.test.ts). The admin's Live names a reader's page from them first
  * (lib/admin/pageNames.ts).
  */
 export const STATIC_PAGES: SearchItem[] = [
+  { id: "page-today", ...said("nav.today", "Today"), href: "/", group: "Other", keywords: "home front page daily readings saint of the day" },
+  { id: "page-bible", ...said("nav.bible", "Bible"), href: "/bible", group: "Bible", keywords: "scripture scriptures old new testament gospels read verses listen audio" },
+  { id: "page-prayers", ...said("nav.prayers", "Prayers"), href: "/prayers", group: "Prayers", keywords: "pray prayer book" },
   { id: "page-calendar", ...said("nav.calendar", "Calendar"), href: "/calendar", group: "Other", keywords: "church calendar feasts" },
   { id: "page-discover", ...said("nav.discover", "Discover"), href: "/discover", group: "Other" },
   // The Library (N87), still found by the name it had until then.
   { id: "page-reading", ...said("nav.reading", "Library"), href: "/reading", group: "Other", keywords: "reading reading room books fathers library" },
   // Chants (1.7), where the Kitchen was; each chant is a row of its own below.
-  { id: "page-chants", ...said("chants.title", "Chants"), href: "/chants", group: "Prayers", keywords: "chant hymn hymns music sung byzantine znamenny troparion kontakion psalm tone" },
+  { id: "page-chants", ...said("chants.title", "Chants"), href: "/chants", group: "Prayers", keywords: "chant hymn hymns music sung listen audio byzantine znamenny troparion kontakion psalm tone" },
   { id: "page-support", ...said("nav.supportPurify", "Support Purify"), href: "/support", group: "Other", keywords: "support plus shop" },
-  { id: "page-pricing", ...said("plus.sheet.title", "Purify Plus"), href: "/pricing", group: "Other", keywords: "pricing price app pass subscription free" },
+  { id: "page-pricing", ...said("plus.sheet.title", "Purify Plus"), href: "/pricing", group: "Other", keywords: "pricing price app pass subscription subscribe premium membership member free" },
   { id: "page-whats-new", ...said("nav.whatsNew", "What's new"), href: "/whats-new", group: "Other", keywords: "release notes changelog updates" },
   { id: "page-about", ...said("nav.about", "About"), href: "/about", group: "Other", keywords: "purify" },
   { id: "page-parishes", ...said("parishes.title", "Find a parish"), href: "/parishes", group: "Other", keywords: "church near me parish finder directory locator jurisdiction" },
@@ -91,8 +104,11 @@ export const STATIC_PAGES: SearchItem[] = [
   // The akathists' list, only while there is one to list: one akathist is found as itself (below, and
   // lib/prayers/akathists.ts, AKATHISTS_HREF; his word of 2026-12-11, no page for one thing).
   ...(AKATHISTS_HREF === "/prayers/akathists" ? [{ id: "page-akathists", ...said("prayers.akathists", "Akathists"), href: "/prayers/akathists", group: "Prayers" as const, keywords: "akathist hymn theotokos" }] : []),
+  { id: "page-rope", ...said("prayers.rope.title", "Prayer rope"), href: "/prayers/prayer-rope", group: "Prayers", keywords: "jesus prayer rope knots komboskini chotki komboloi lestovka beads count" },
+  { id: "page-bows", ...said("prayers.metany.title", "Bows and prostrations"), href: "/prayers/bows", group: "Prayers", keywords: "bow prostrate prostration metania metanoia kneel" },
   { id: "page-learning", ...said("ui.learnToPray", "Learn to pray"), href: "/prayers/learning", group: "Prayers", keywords: "beginner lessons how to pray new start here" },
-  { id: "page-personal", ...said("prayers.mine.title", "Your rule"), href: "/prayers/personal", group: "Prayers", keywords: "my rule own rule builder order prayers morning evening personal names living departed intentions pray for diptychs" },
+  { id: "page-personal", ...said("prayers.mine.title", "Your rule"), href: "/prayers/personal", group: "Prayers", keywords: "my rule own rule builder order prayers morning evening personal" },
+  { id: "page-names", ...said("prayers.mine.namesHeading", "Those you pray for"), href: "/prayers/names", group: "Prayers", keywords: "names living departed reposed intentions pray for diptychs commemorate list" },
   { id: "page-saints", ...said("nav.saints", "Saints"), href: "/saints", group: "Saints", keywords: "lives all the saints index" },
   { id: "page-catechism", ...said("catechism.eyebrow", "Today's Catechism"), href: "/catechism", group: "Other", keywords: "questions answers learn faith quiz" },
   { id: "page-plans", ...said("plans.title", "Reading plans"), href: "/plans", group: "Reading", keywords: "plan schedule daily reading" },
@@ -101,11 +117,21 @@ export const STATIC_PAGES: SearchItem[] = [
   { id: "page-florilegium", ...said("study.florilegium.title", "The Florilegium"), href: "/florilegium", group: "Reading", keywords: "gather collect quotes passages collection" },
   { id: "page-fasting", ...said("today.fastEyebrow", "The Fast"), href: "/fasting", group: "Other", keywords: "fasting lent wine oil fish rule" },
   { id: "page-theology", ...said("nav.discoverMenu.theology", "Theology"), href: "/theology", group: "Topics", keywords: "doctrine teaching" },
-  { id: "page-councils", ...said("councils.eyebrow", "The Ecumenical Councils"), href: "/councils", group: "Councils & Heresies", keywords: "council canons nicaea" },
+  { id: "page-creed", ...said("creed.title", "The Creed, line by line"), href: "/theology/creed", group: "Topics", keywords: "nicene creed symbol of faith i believe" },
+  // Its four ways in, each a page (components/theology/TheologyLibrary.tsx).
+  { id: "page-doctrine", ...said("study.doctrine", "Doctrine"), href: "/theology/doctrine", ...under("discover.tile.theology", "Theology"), group: "Topics", keywords: "dogma teaching beliefs", within: true },
+  { id: "page-foundations", ...said("discover.tile.topics", "Foundations"), href: "/topics", ...under("discover.tile.theology", "Theology"), group: "Topics", keywords: "basics beginner", within: true },
+  { id: "page-heresies", ...said("discover.tile.heresies", "Heresies"), href: "/heresies", ...under("discover.tile.theology", "Theology"), group: "Councils & Heresies", keywords: "heresy heretics errors condemned", within: true },
+  { id: "page-apologetics", ...said("discover.tile.apologetics", "Apologetics"), href: "/apologetics", ...under("discover.tile.theology", "Theology"), group: "Topics", keywords: "questions answers defense defence objections", within: true },
+  { id: "page-councils", ...said("councils.eyebrow", "The Ecumenical Councils"), href: "/councils", names: ["Councils"], group: "Councils & Heresies", keywords: "council canons nicaea" },
   { id: "page-history", ...said("nav.discoverMenu.history", "Orthodox History"), href: "/history", group: "History", keywords: "timeline church history" },
+  // Who passed the faith down, and from whom: a page beside the events.
+  { id: "page-succession", ...said("study.history.succession.bar", "Apostolic succession"), href: "/history/apostolic-succession", ...under("study.history.succession.title", "From Bartholomew back to Christ"), group: "History", keywords: "apostles bishops line unbroken patriarch bartholomew constantinople ordination" },
   { id: "page-community", ...said("nav.community", "Community"), href: "/community", group: "Other", keywords: "chat posts prayer wall people" },
-  { id: "page-faq", ...said("faq.eyebrow", "FAQ"), href: "/faq", group: "Other", keywords: "help questions answers" },
+  { id: "page-faq", ...said("faq.eyebrow", "FAQ"), href: "/faq", group: "Other", keywords: "help questions answers contact write to us" },
   { id: "page-privacy", ...said("privacy.eyebrow", "Privacy"), href: "/privacy", group: "Other", keywords: "data policy" },
+  { id: "page-terms", ...said("terms.eyebrow", "Terms of Service"), href: "/terms", group: "Other", keywords: "terms conditions rules agreement" },
+  { id: "page-credits", ...said("credits.title", "Photo credits"), href: "/credits", group: "Other", keywords: "pictures photographs paintings icons sources licenses licences attribution" },
 ];
 
 /**
@@ -125,7 +151,7 @@ const IN_SETTINGS = say("nav.settings", "Settings");
 const IN_ACCOUNT = say("settings.account", "Your account");
 const SETTINGS: SearchItem[] = [
   { id: "setting-all", label: IN_SETTINGS, labelKey: "nav.settings", href: "/settings", group: "Settings", keywords: "preferences options" },
-  { id: "setting-reading-mode", ...said("ui.readingMode", "Reading mode"), sublabel: IN_SETTINGS, sublabelKey: "nav.settings", href: "/settings#reading", group: "Settings", keywords: "theme dark mode light mode true black night candlelight monastery parchment appearance colours colors" },
+  { id: "setting-reading-mode", ...said("ui.readingMode", "Reading mode"), sublabel: IN_SETTINGS, sublabelKey: "nav.settings", href: "/settings#reading", group: "Settings", keywords: "theme themes looks dark mode light mode true black night candlelight monastery parchment appearance colours colors" },
   { id: "setting-reader-font", ...said("ui.readerFont", "Font"), sublabel: IN_SETTINGS, sublabelKey: "nav.settings", href: "/settings#text", group: "Settings", keywords: "reader font typeface serif sans letters" },
   { id: "setting-reader-size", ...said("ui.readerSize", "Text size"), sublabel: IN_SETTINGS, sublabelKey: "nav.settings", href: "/settings#text", group: "Settings", keywords: "reader size font size bigger smaller larger large" },
   { id: "setting-interlinear", ...said("ui.interlinearByDefault", "Interlinear by default"), sublabel: IN_SETTINGS, sublabelKey: "nav.settings", href: "/settings#text", group: "Settings", keywords: "greek hebrew original language word study" },
@@ -135,7 +161,7 @@ const SETTINGS: SearchItem[] = [
   { id: "setting-language", ...said("settings.language", "Language"), sublabel: IN_SETTINGS, sublabelKey: "nav.settings", href: "/settings#language", group: "Settings", keywords: "translate translation greek romanian filipino russian spanish idioma langue sprache" },
   // The account is the first group of the one Settings from 1.6, and its
   // screens are that group's rows: each result opens the screen its row does.
-  { id: "page-account", label: IN_ACCOUNT, labelKey: "settings.account", sublabel: IN_SETTINGS, sublabelKey: "nav.settings", href: "/settings/account", group: "Settings", keywords: "sign in sign out you me plus subscription" },
+  { id: "page-account", label: IN_ACCOUNT, labelKey: "settings.account", sublabel: IN_SETTINGS, sublabelKey: "nav.settings", href: "/settings/account", group: "Settings", keywords: "sign in sign out delete account you me plus subscription" },
   { id: "setting-profile", ...said("account.tabs.profile", "Profile"), sublabel: IN_ACCOUNT, sublabelKey: "settings.account", href: "/account/profile", group: "Settings", keywords: "name picture avatar patron saint community handle" },
   { id: "setting-security", ...said("account.tabs.security", "Security"), sublabel: IN_ACCOUNT, sublabelKey: "settings.account", href: "/account/security", group: "Settings", keywords: "password email sign in google apple sessions devices blocked muted" },
   { id: "setting-notifications", ...said("settings.notifications", "Notifications"), sublabel: IN_SETTINGS, sublabelKey: "nav.settings", href: "/account/notifications", group: "Settings", keywords: "push reminders prayer reminder alerts email" },
@@ -143,13 +169,42 @@ const SETTINGS: SearchItem[] = [
   // The journal and the Florilegium are in Settings to be chosen (build 93 note 9), so a search finds them there too.
 ];
 
+/** The books' other names, as readers type them: the Septuagint's, the West's, and a Gospel said in full. */
+const BOOK_NAMES: Readonly<Record<string, readonly string[]>> = {
+  "1-samuel": ["1 Kingdoms"],
+  "2-samuel": ["2 Kingdoms"],
+  "1-kings": ["3 Kingdoms"],
+  "2-kings": ["4 Kingdoms"],
+  "1-chronicles": ["1 Paralipomenon"],
+  "2-chronicles": ["2 Paralipomenon"],
+  psalms: ["Psalter"],
+  "song-of-solomon": ["Song of Songs", "Canticle of Canticles"],
+  sirach: ["Ecclesiasticus", "Wisdom of Sirach"],
+  matthew: ["Gospel of Matthew"],
+  mark: ["Gospel of Mark"],
+  luke: ["Gospel of Luke"],
+  john: ["Gospel of John"],
+  acts: ["Acts of the Apostles"],
+  revelation: ["Apocalypse"],
+};
+const ORDINAL = ["", "First", "Second", "Third"];
+
+/** And one with a number as it is said aloud: "First Corinthians". */
+function bookNames(slug: string, name: string): readonly string[] {
+  const n = /^(\d) (.+)$/.exec(name);
+  return [...(BOOK_NAMES[slug] ?? []), ...(n && ORDINAL[Number(n[1])] ? [`${ORDINAL[Number(n[1])]} ${n[2]}`] : [])];
+}
+
 export async function buildSearchCorpus(): Promise<SearchItem[]> {
   const items: SearchItem[] = [];
 
-  for (const b of BOOKS) {
+  for (const [at, b] of BOOKS.entries()) {
+    const names = bookNames(b.slug, b.name);
     items.push({
       id: `book-${b.slug}`,
       label: b.name,
+      ...(names.length ? { names } : {}),
+      standing: bookStanding(b.name, at),
       labelKey: `bible.books.${b.slug}`,
       sublabelKey: "bible.chapterCount",
       sublabelCount: b.chapters,
@@ -185,8 +240,9 @@ export async function buildSearchCorpus(): Promise<SearchItem[]> {
       sublabel: s.epithet,
       href: `/saints/${s.slug}`,
       group: "Saints",
+      keywords: s.byname || undefined,
       // His other names too: "Gregory Nazianzen", "Moses the Black", "Mother of God".
-      keywords: [s.byname, ...askedAs(s.slug)].filter(Boolean).join(" ") || undefined,
+      ...(askedAs(s.slug).length ? { names: askedAs(s.slug) } : {}),
       // The icon the saint's own page shows, so the search can draw the
       // saint by the face in it (1.8, r3-12: "the saints by their faces").
       ...(s.iconUrl ? { picture: s.iconUrl } : {}),
@@ -249,14 +305,22 @@ export async function buildSearchCorpus(): Promise<SearchItem[]> {
     });
   }
 
+  // A study wears the icon of the subject it belongs to, which is the light behind its own page
+  // (lib/theology/subjectsFilled.ts). A heresy does not: an icon never stands for one.
+  const subjects = subjectsFilled();
+  const iconOf = (kind: "topics" | "studies", slug: string): { picture?: string } => {
+    const subject = subjects.find((s) => s[kind].includes(slug));
+    return subject ? { picture: subject.picture.src } : {};
+  };
   const topics = await loadAllTopics();
   for (const t of topics) {
     items.push({
       id: `topic-${t.slug}`,
       label: t.title,
-      sublabel: "Topic",
+      ...under("discover.tile.topics", "Foundations"),
       href: `/topics/${t.slug}`,
       group: "Topics",
+      ...iconOf("topics", t.slug),
     });
   }
 
@@ -288,7 +352,7 @@ export async function buildSearchCorpus(): Promise<SearchItem[]> {
     items.push({
       id: `lesson-${l.id}`,
       label: l.title,
-      sublabel: "Learn to pray",
+      ...under("ui.learnToPray", "Learn to pray"),
       href: `/prayers/learning/${l.id}`,
       group: "Prayers",
       keywords: l.summary,
@@ -341,13 +405,20 @@ export async function buildSearchCorpus(): Promise<SearchItem[]> {
   // Who said it (1.8): find a quotation in the texts the app carries word for word.
   items.push({ id: "page-who-said-it", ...said("whoSaidIt.title", "Who said it?"), href: "/who-said-it", group: "Topics", keywords: "quote quotation fake real check source father saint said attributed find" });
   // The Fathers on everyday struggles (1.8): their own words on anxiety, anger, grief and the rest.
-  items.push({ id: "page-struggles", ...said("struggles.title", "The Fathers on everyday struggles"), href: "/fathers-on", group: "Topics", keywords: "anxiety worry anger grief loss death temptation lust loneliness alone despondency despair hope pride humility forgive forgiveness struggle help" });
+  items.push({ id: "page-struggles", ...said("struggles.title", "The Fathers on everyday struggles"), href: "/fathers-on", group: "Topics", keywords: "struggle struggling help feeling feelings emotions mental health" });
+  // Each of them by its own name too, and the Library's gatherings for how a reader feels: whoever types "anxiety" or
+  // "grief" is answered by what the Fathers say of it, and not by a page with that word somewhere in it (N18).
+  for (const topic of STRUGGLES) {
+    items.push({ id: `struggle-${topic}`, ...said(STRUGGLE_TITLE[topic], topic), ...under(STRUGGLE_BLURB[topic], ""), href: `/fathers-on/${topic}`, group: "Topics", keywords: STRUGGLE_WORDS[topic], within: true });
+  }
+  for (const { slug, label } of FEELINGS) {
+    items.push({ id: `feeling-${slug}`, ...said(collectionNameKey(slug), label), ...under(collectionIntroKey(slug), ""), href: collectionHref(slug), group: "Reading", keywords: FEELING_WORDS[slug], within: true });
+  }
   for (const d of DICTIONARY) {
     items.push({
       id: `dictionary-${d.id}`,
       label: d.term,
-      sublabel: say("dictionary.title", "Orthodox dictionary"),
-      sublabelKey: "dictionary.title",
+      ...under("dictionary.title", "Orthodox dictionary"),
       href: `/dictionary#${d.id}`,
       group: "Topics",
       keywords: [d.greek ?? "", ...(d.also ?? [])].join(" "),
@@ -360,10 +431,11 @@ export async function buildSearchCorpus(): Promise<SearchItem[]> {
     items.push({
       id: `theology-${t.slug}`,
       label: t.title,
-      sublabel: "Theology",
+      ...under("discover.tile.theology", "Theology"),
       href: `/theology/${t.slug}`,
       group: "Topics",
       keywords: t.subtitle,
+      ...iconOf("studies", t.slug),
     });
   }
 
@@ -374,7 +446,7 @@ export async function buildSearchCorpus(): Promise<SearchItem[]> {
     items.push({
       id: `apologetics-${a.slug}`,
       label: a.title,
-      sublabel: "Apologetics",
+      ...under("discover.tile.apologetics", "Apologetics"),
       href: `/apologetics/${a.slug}`,
       group: "Topics",
       keywords: a.subtitle,
@@ -397,7 +469,7 @@ export async function buildSearchCorpus(): Promise<SearchItem[]> {
     }
   }
   if (shopEnabled()) {
-    items.push({ id: "page-shop", ...said("nav.shop", "Shop"), href: "/shop", group: "Other", keywords: "eikon icons prayer ropes buy store" });
+    items.push({ id: "page-shop", ...said("nav.shop", "Shop"), href: "/shop", group: "Other", keywords: "eikon icons prayer ropes buy store cart basket order orders" });
   }
 
   items.push(...SETTINGS, ...STATIC_PAGES);
@@ -414,25 +486,49 @@ export async function buildSearchCorpus(): Promise<SearchItem[]> {
       seen.add(item.href);
       return true;
     })
-    .map((item) => (!item.picture && PAGE_PICTURES[item.href] ? { ...item, picture: PAGE_PICTURES[item.href] } : item));
+    .map((item) => {
+      const picture = item.picture ?? PAGE_PICTURES[item.href];
+      const standing = item.standing ?? kindStanding(item.id, item.href);
+      return { ...item, ...(picture ? { picture } : {}), ...(standing ? { standing } : {}) };
+    });
 }
 
+/** Other words for a struggle and for a feeling, as a reader would type them. */
+const STRUGGLE_WORDS: Readonly<Record<Struggle, string>> = {
+  anxiety: "anxious worried stress stressed panic fear afraid restless",
+  anger: "angry rage temper wrath",
+  grief: "grieving mourning mourn death died dying bereavement sorrow",
+  temptation: "tempted lust desire passions addiction habit",
+  loneliness: "lonely alone isolated",
+  despondency: "despair depressed depression hopeless sad sadness acedia",
+  pride: "proud humble vainglory ego",
+  forgiveness: "forgive forgiveness resentment grudge enemies",
+};
+const FEELING_WORDS: Readonly<Record<CollectionSlug, string>> = {
+  love: "charity loving neighbor neighbour",
+  anger: "angry rage temper wrath",
+  hatred: "hate hating enemies",
+  fear: "afraid scared anxious anxiety worried",
+  grief: "grieving mourning mourn loss death died sorrow",
+  despondency: "despair depressed depression hopeless sad sadness acedia",
+  envy: "jealous jealousy envious",
+  loneliness: "lonely alone isolated",
+};
+
 /**
- * A screen that is a door of Discover wears Discover's picture for it when
- * the search draws it as its top result (1.8, r3-12). The same files the
- * bands show (components/mobile/DiscoverMobile.tsx), all in the apps.
+ * A page of the app that has a drawing wears a window of it beside its name
+ * (scripts/art/build.mjs, WINDOWS). Every other row wears its part's
+ * (./places.ts, DOORS).
  */
 const PAGE_PICTURES: Readonly<Record<string, string>> = {
-  "/saints": "/discover/tiles/saints.webp",
-  "/reading": "/discover/tiles/reading.v2.webp",
-  "/history": "/discover/tiles/history.v2.webp",
-  "/councils": "/discover/tiles/councils.v2.webp",
-  "/theology": "/discover/tiles/theology.v2.webp",
-  "/chants": "/discover/tiles/chants.webp",
-  "/calendar": "/discover/tiles/calendar.v2.webp",
-  "/walkthroughs": "/discover/tiles/walkthroughs.webp",
-  "/shop": "/discover/tiles/shop.v2.webp",
-  "/community": "/discover/tiles/chat.webp",
-  "/start": "/discover/tiles/start.v2.webp",
-  "/parishes": "/discover/tiles/parishes.v2.webp",
+  "/reading": "/art/window/reading.v1.webp",
+  "/chants": "/art/window/chants.v1.webp",
+  "/calendar": "/art/window/calendar.v1.webp",
+  "/walkthroughs": "/art/window/walkthroughs.v1.webp",
+  "/community": "/art/window/chat.v1.webp",
+  "/start": "/art/window/start.v1.webp",
+  "/start/first-liturgy": "/art/window/start.v1.webp",
+  "/parishes": "/art/window/parish.v1.webp",
+  // The ways to pray wear the drawings they wear on Prayers.
+  ...Object.fromEntries(WAYS.filter((way) => way.href !== "/chants").map((way) => [way.href, way.picture])),
 };

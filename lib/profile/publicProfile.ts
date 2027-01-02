@@ -35,10 +35,13 @@ export type PublicProfile = {
   bio: string | null;
   status: string | null;
   patronSaint: { slug: string; name: string } | null;
-  favoriteVerse: { ref: string; label: string; href: string } | null;
+  /** With its words, so that a profile is drawn whole when it comes (N47). Absent in an answer from before they were sent along. */
+  favoriteVerse: { ref: string; label: string; href: string; text?: string | null } | null;
   /** What shows: Plus cosmetics are already blanked here when unsubscribed. */
   cosmetics: Cosmetics;
   badges: EarnedBadge[];
+  /** Badges of theirs the older apps cannot draw, sent beside the list. Read through `wholeBadges` (./badges.ts) alone. */
+  laterBadges?: EarnedBadge[];
   posts: ProfilePost[];
   /** The reader's parish, in their own words. */
   parish: string | null;
@@ -103,6 +106,8 @@ export type MyProfile = PublicProfile & {
   nextNameDay: { date: string; saint: string; today: boolean } | null;
   /** Every badge held, hidden ones included, for the editor's choice. */
   allBadges: EarnedBadge[];
+  /** Of those, the ones the older apps cannot draw (`laterBadges`). */
+  allLaterBadges?: EarnedBadge[];
   /** The badges the reader keeps off their profile (Plus). */
   hiddenBadges: string[];
   /** Their links as saved, for the editor's rows. */

@@ -324,3 +324,25 @@ The bar over every page, the sheets, the language, the bell, the picture to shar
 | The website's build, `scripts/apps-compat.mjs` | Pass |
 
 **Not looked at:** a phone; the undo bar and the picture sheet open; Discord's settings on a computer; the offline line; the other looks beyond those named.
+
+### 6c. The last old pieces, and one word for light
+
+- **`--light` is 1 in a light look and 0 in a dark one** (`app/looks.css`, from `lib/looks/roles.json`), and 0 in a piece that stays dark on a light page. A glow or a shadow that has to be fainter on paper says so with it, `calc(0.5 - 0.3 * var(--light))`. Each of those had a second rule for Light, and the looks that came after it took Light's brown.
+- **So one rule serves every look** for: the gift's light, its cards and its check; a look that was earned; the light behind a saint's web, behind a subject's icon and behind a study; the way on to the next chapter; the halo of words on a picture; the head of Community and of a new post; the knot of the prayer rope that waits; the ring round a reader on You; the two companies' marks at the website's foot.
+- **The tab bar's lit tab** is a value of the look (`--tab`): the red in 2026 Christmas, the ink in every other.
+- **The Bible's Begin is the look's own color**, as every main button. It was the ink, so it was green in 2026 Christmas where Today's is red.
+- **Gone, for no page showed it:** the old tiles with a name on their picture, the wide masthead, the book spine, the old rows and labels (`components/mobile/`, ten files), the Coming soon pages, two old marks, ten drawings, and the calendar's grain. Their rules went with them.
+
+| Proof | |
+|---|---|
+| By eye, in the app's export | The gift with its light, a look that was earned, a saint's web, a study, a new post and the Bible's front, in 8 looks at 434; the web and the study at 834, 964 by 434, 1280, in Arabic and at twice the letters, in Dark and Roses |
+| Pages other sections landed, looked at | The journal and its page to write, a book's own title page, a chant's new page, Your rule, Search, the Bible's picker and its settings, the profile's editor: each in all 23 looks at 434. They hold |
+| Rules that name a look | 110, from 159. What is left stands on pages others draw anew, or stays (`build.md`, step 6) |
+| The website's front page, 4 widths, no look and Roses (`front.mjs`) | The same, but for the foot's list of doors, which Discover's section changed |
+| The whole unit suite | 20,995 pass; one failed on a word of another section's page, made anew in the same hour, and is mended |
+| Types, lint | 0 errors |
+| The app's export, the website's build, `scripts/apps-compat.mjs` | Pass |
+
+**Found by looking, and mended:** at the largest letters the names in a saint's web lay over the next saint's face (they keep their drawn size now, and his card and page have them large); on a wide screen a study's share button had a plate beside a search button that had none.
+
+**Not looked at:** a phone; the ring round a reader on You and the prayer rope's waiting knot in each look; the gift on its real page, which needs a code (its markup was laid into the app's own build); a chant while it sings, Wrapped's scenes.

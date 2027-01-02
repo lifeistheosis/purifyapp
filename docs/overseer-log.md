@@ -4,6 +4,10 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-02
 
+- 04:47 · Overseer · The gate on Android 127 is read: 5,810 controls tapped, 26 failed, one real fault in them (back to the Library stands 325 px too low), sent to its chat. Three other finds tried by hand on the built app are no faults. `v2.1/build-127.md`.
+- 04:44 · Overseer · Android 128 is with Ven: Your rule, a prayer's page, a chant's page, a book's page, the journal, the reader's settings, Notifications, the profile's editor, the Wrapped's video and 2026 Marble. Its tests: 20,976 passed, none failed. Its gate runs (53249670542). `v2.1/build-128.md`.
+- 04:38 · The fixes · The widgets' two sizes are put right, for 129 (N71).
+- 04:30 · Discover and Search · Search is drawn anew, for 129 (N18).
 - 04:07 · Commentaries · The reader's settings are on the branch for 128 (notes 23 and 67). One low sheet, the chapter in full light over it, each choice seen on the words at once; Focus is two taps.
 - 04:05 · Saint Additions · January 2 to 18 tell their story, all but the 6th. St. Macarius the Great has a life with its books and seventeen sayings.
 - 04:01 · Suggestions · The journal is on the branch for 128 (note 13). It opens on today and its saint, a leaf for each day, one calm page to write on.
