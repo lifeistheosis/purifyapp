@@ -996,6 +996,10 @@ html[data-bible-onward-seen] p[data-onward-hint] {
 :where([data-motion="full"]) [data-mobile-topbar] [data-topbar-title][data-reveal] {
  transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1);
 }
+/* And its search, on a page with a field of its own under that name (the dictionary): one on the screen at a time. */
+[data-mobile-topbar]:not([data-revealed]) [data-search-late] {
+ visibility: hidden;
+}
 
 /* A bar over a picture fades to solid and back (his note 51, 2026-12-25, on build 118: "I want this top bar to fade
    in rather than instantly show"): a page's bar (above) and the tab bar ("The bar over the picture", below), its
@@ -6751,6 +6755,15 @@ body[data-bars-screen][data-bars-away] [data-plans-dock].on-tab-bar::after {
 :where([data-motion="reduce"]) [data-plans-dock].on-tab-bar::after,
 :where([data-motion="reduce"]) body[data-bars-screen][data-bars-away] [data-plans-dock].on-tab-bar::after {
  transition: none;
+}
+/* From a computer's width they stand in a card beside the parts of Plus: it rests on no bar and follows none. */
+@media (min-width: 1024px) {
+ [data-dock-aside].on-tab-bar::after {
+  content: none;
+ }
+ html.is-native:not(.reader-focus) body[data-bars-screen][data-bars-away] .on-tab-bar[data-dock-aside] {
+  translate: none;
+ }
 }
 
 /* While a part opens out of its tile or folds back, the dock is shown as it is, over what moves: its plans step back by their

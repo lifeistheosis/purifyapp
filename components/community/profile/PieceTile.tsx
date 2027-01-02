@@ -43,9 +43,9 @@ export function TileFace({ on, label, day, spoken, high, mark = "ring", plate, c
         ) : null}
       </span>
       {/* A hand wider than its plate on either side, so "Theophany dove" is one line on a phone. */}
-      <span data-piece-name="" className={cn("-mx-[5px] mt-2 self-stretch hyphens-auto break-words font-sans text-caption font-medium leading-[1.25]", on ? "text-paper" : "text-paper/80")}>{label}</span>
+      <span data-piece-name="" className="-mx-[5px] mt-2 self-stretch hyphens-auto break-words font-sans text-caption font-medium leading-[1.25] text-ink">{label}</span>
       {day ? (
-        <span className="mt-0.5 font-sans text-eyebrow leading-[1.3] text-paper/60">
+        <span className="mt-0.5 font-sans text-caption leading-[1.3] text-quiet">
           <span aria-hidden={spoken ? true : undefined}>{day}</span>
           {spoken ? <span className="sr-only">{spoken}</span> : null}
         </span>

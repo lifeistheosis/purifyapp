@@ -75,13 +75,15 @@ describe("a council's page (C, at a glance)", () => {
     const order = [
       "<CouncilHero",
       'id="council-name"',
+      // In a test build alone: how much is explained (2.1, N39).
+      "{TEST_BUILD ? <PlainWords>",
       "data-council-facts",
       "c.reception &&",
-      "<CouncilFathers fathers={fatherFaces(c, IS_STATIC_EXPORT)} />",
+      "<CouncilFathers",
       "<DocumentsDoor",
       '<T k="study.councils.defined" />',
       '<T k="study.councils.historicalContext" />',
-      '<T k="study.councils.opposingParties" />',
+      "<T k={OPPOSED} />",
       '<T k="study.councils.heresiesCondemned" />',
       "<ViewInHistory",
       "data-council-credit",

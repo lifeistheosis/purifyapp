@@ -63,12 +63,17 @@ fs.mkdirSync(SHOTS, { recursive: true });
 
 // A machine whose browser is not the one this Playwright downloads (a cloud
 // session's /opt/pw-browsers/chromium) names it in PW_CHROMIUM.
-const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
+//
+// Letters as wide as a phone draws them. The browser Playwright downloads fits
+// each letter to whole pixels, as no phone does, and a word in Latin, Greek or
+// Cyrillic letters came out 5 to 6 in a hundred wider: on GitHub eleven words
+// of build 130 were "cut" that stand whole on a phone (January 2, 2027).
+const browser = await chromium.launch({ args: ["--font-render-hinting=none"], ...(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}) });
 /** Every document any context asked for, and any page's own .html: section 11 reads them. */
 const everyDocument = [];
 const everyPageFile = [];
-async function open({ width, height, phone, set = {}, locale, userAgent = NATIVE_UA }) {
-  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: phone ? 2 : 1, colorScheme: "dark", ...(locale ? { locale } : {}), ...(phone ? { isMobile: true, hasTouch: true, userAgent } : {}) });
+async function open({ width, height, phone, scale = phone ? 2 : 1, set = {}, locale, userAgent = NATIVE_UA }) {
+  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, colorScheme: "dark", ...(locale ? { locale } : {}), ...(phone ? { isMobile: true, hasTouch: true, userAgent } : {}) });
   await ctx.addInitScript((values) => { for (const [k, v] of Object.entries(values)) window.localStorage.setItem(k, v); }, { "purify:onboarded": "99", "purify:whatsNewSeen": "99", ...set });
   // What scrolls: the prayer's own screen while one stands, and otherwise the page.
   await ctx.addInitScript(() => { window.__room = () => document.querySelector("[data-prayer-screen][data-open] [data-prayer-screen-body]") ?? document.documentElement; });
@@ -180,10 +185,14 @@ async function beginPrayer(page) {
 /**
  * The icon at the head of a page, and what lies on it: a word by its own ink, a button or a link by its box. Nothing may (2.1,
  * N25: until then a prayer's name lay across Christ's mouth). Whole means every side of it on the screen, its own shape, and
- * clear of the bar; a drawing may stand in a frame of another shape (`stands`).
+ * clear of the bar; a drawing may stand in a frame of another shape (`stands`). Read once its picture has come: the page
+ * stands before its picture's file does, and on a slower machine a lesson's icon was measured "of 0x0" (January 2, 2027).
  */
-const onTheIcon = (page, selector) =>
-  page.evaluate((sel) => {
+const onTheIcon = async (page, selector) => {
+  await page
+    .waitForFunction((sel) => [...document.querySelectorAll(sel)].some((i) => i.getClientRects().length && (i.matches("img") ? i : i.querySelector("img"))?.naturalWidth > 0), selector, { timeout: 8000 })
+    .catch(() => {});
+  return page.evaluate((sel) => {
     const seen = (el) => {
       for (let e = el; e; e = e.parentElement) {
         const s = getComputedStyle(e);
@@ -218,6 +227,7 @@ const onTheIcon = (page, selector) =>
       says: `${Math.round(box.width)}x${Math.round(box.height)} of ${file?.naturalWidth}x${file?.naturalHeight}, from ${Math.round(box.top)} to ${Math.round(box.bottom)}, the bar to ${Math.round(bar)}`,
     };
   }, selector);
+};
 
 // Wait for the page to stop moving: its place the same for six frames, or
 // `most` ms. A glide's length grows with its distance (Nicaea's account to its
@@ -491,22 +501,36 @@ await section(5, async () => {
   const payload = payloadBytes(OUT, work);
   must(payload > 0 && payload < 300_000, `the page is light (${Math.round(payload / 1024)} KB of payload; before 1.5.1 it was 4.2 MB)`);
   must(asked.includes("/saints-data/gregory-the-dialogist/morals-on-the-book-of-job.json"), "the work is read from its file");
-  // Since 1.8's round 6 (r3-29 A) a work reads as the Bible does: one book
-  // on the page at a time, "Book 1" where the Bible's book stands and the
-  // work under it, its text there to read; the contents (the pill's name)
-  // hold all 35, and a book chosen turns the page.
+  // Since 1.8's round 6 (r3-29 A) a work reads as the Bible does: one book on the page at a time, its text there to read,
+  // the contents hold all 35, and a book chosen turns the page. Since N24 (components/reading/BookFront.tsx) the book opens
+  // at its title page, its first chapters by name under it, and the head over the words names the part alone.
   const text = await page.evaluate(() => document.body.innerText);
-  const head = () => page.evaluate(() => document.querySelector("[data-work-head] h1")?.textContent?.replace(/\s+/g, " ").trim() ?? "");
-  const first = await head();
-  must(/^Book 1\b/.test(first) && /Morals on the Book of Job/i.test(first) && text.length > 20000, `the reader is drawn, Book 1 on its own page ("${first}", ${text.length} characters on the page)`);
-  await tap(page.locator("[data-work-pill] [data-pill-name]"));
-  await page.waitForTimeout(900);
-  const cells = await page.locator("[data-work-contents] button[aria-label]").count();
-  must(cells === 35, `the contents hold all 35 books (${cells})`);
-  await tap(page.locator("[data-work-contents] button", { hasText: /^35$/ }).first());
-  await page.waitForTimeout(1500);
-  const last = await head();
-  must(/^Book 35\b/.test(last), `a book chosen turns the page ("${last}")`);
+  const stands = () =>
+    page.evaluate(() => {
+      const head = [...document.querySelectorAll("[data-work-head]")];
+      return {
+        name: [...document.querySelectorAll("h1")].filter((h) => h.getClientRects().length).map((h) => h.textContent.replace(/\s+/g, " ").trim()),
+        parts: head.map((h) => (h.querySelector("[data-title-contents]")?.textContent ?? "").replace(/\s+/g, " ").trim()),
+      };
+    });
+  const first = await stands();
+  must(
+    first.name.join(" | ") === "Morals on the Book of Job" && first.parts.join(" | ") === "Book 1" && text.length > 20000,
+    `the reader is drawn: the book's name once, and Book 1 alone under it (${first.name.join(" | ")}; ${first.parts.join(" | ") || "no part"}; ${text.length} characters on the page)`,
+  );
+  await tap(page.locator("[data-book-front] button[aria-haspopup=dialog]", { hasText: "35" }));
+  await page.waitForSelector("[data-work-contents] [data-chapter-row]", { timeout: 10000 }).catch(() => {});
+  await page.waitForTimeout(500);
+  const rows = await page.locator("[data-work-contents] [data-chapter-row]").evaluateAll((all) => all.map((a) => [...a.querySelectorAll(".ui-words")].map((w) => w.textContent.trim()).join("")));
+  must(rows.length === 35 && rows.every((name) => /\p{L}{2}/u.test(name)), `the contents hold all 35 books, each by its name (${rows.length}: ${rows.slice(0, 2).join(", ")})`);
+  await tap(page.locator('[data-work-contents] [data-chapter-row="35"]'));
+  await page.waitForFunction(() => /^Book 35/.test(document.querySelector("[data-work-head] [data-title-contents]")?.textContent ?? ""), null, { timeout: 10000 }).catch(() => {});
+  await page.waitForTimeout(600);
+  const last = await stands();
+  must(
+    last.parts.join(" | ") === "Book 35" && last.name.length === 1 && last.name[0].startsWith("Morals on the Book of Job"),
+    `a book chosen turns the page, and its head says the book and the part (${last.name.join(" | ") || "no heading"})`,
+  );
   must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
   await page.screenshot({ path: path.join(SHOTS, "morals-phone.png") });
   await ctx.close();
@@ -1162,14 +1186,12 @@ await section(15, async () => {
 await section(16, async () => {
   console.log("\n16. A phone set to another language");
   const words = (code) => JSON.parse(fs.readFileSync(path.resolve(`lib/i18n/messages/${code}.json`), "utf8"));
-  const rowsFor = (page) =>
-    page.evaluate(() => [...document.querySelectorAll('[role="dialog"] button[data-idx]')].map((b) => b.innerText.replace(/\s*\n\s*/g, " / ")));
+  // The search is a screen of its own since N18 (section 14 asks the same of it in English).
+  const ROWS = "[data-search-screen]:not([hidden]) [data-idx]";
   const typed = async (page, query, expected) => {
-    await page.locator('[role="dialog"] input').fill(query);
-    await page
-      .waitForFunction((e) => [...document.querySelectorAll('[role="dialog"] button[data-idx]')].some((b) => b.innerText.includes(e)), expected, { timeout: 8000 })
-      .catch(() => {});
-    return rowsFor(page);
+    await page.locator("[data-search-screen] input").fill(query);
+    await page.waitForFunction(([rows, e]) => [...document.querySelectorAll(rows)].some((b) => b.innerText.includes(e)), [ROWS, expected], { timeout: 8000 }).catch(() => {});
+    return page.evaluate((rows) => [...document.querySelectorAll(rows)].map((b) => b.innerText.trim().replace(/\s*\n\s*/g, " / ")), ROWS);
   };
   const inTheBar = (page, word) =>
     page
@@ -1184,7 +1206,7 @@ await section(16, async () => {
     await go(page, "/");
     must(await inTheBar(page, el["nav.today"]), `a phone set to Greek opens in Greek (the tab reads "${el["nav.today"]}")`);
     await page.locator(`button[aria-label="${el["search.open"]}"]:visible`).first().click();
-    await page.locator('[role="dialog"] input').waitFor({ timeout: 10000 });
+    await page.locator("[data-search-screen]:not([hidden]) input").waitFor({ timeout: 10000 });
     const book = el["bible.books.john"];
     const verse = await typed(page, `${book} 3:16`, `${book} 3:16`);
     must(verse[0]?.startsWith(`${book} 3:16`), `a verse typed by the book's Greek name leads the results (${verse[0] ?? "nothing"})`);
@@ -1290,18 +1312,28 @@ await section(17, async () => {
   );
   must(!seen.clamped, "and its verse is whole, never cut to a few lines");
 
-  // A PNG says its own size in bytes 16 to 23.
+  // Inside the apps a picture goes into the app's own cache and from there to the phone's share sheet, and never to a
+  // download: their web view writes none, and a reader was told "Saved" of a file that was nowhere (N85, the check of
+  // Android 128; lib/share/toPhone.ts). With no phone here the plugins' own stand-ins keep the cache in the page's
+  // database, and ask the browser to share; it answers here. A PNG says its own size in bytes 16 to 23.
   const savePicture = async (sheet, label) => {
-    const saved = await Promise.all([
-      page.waitForEvent("download", { timeout: 20000 }),
-      sheet.getByRole("button", { name: en["common.save"], exact: true }).click(),
-    ]).then(([d]) => d).catch(() => null);
-    if (!saved) return null;
-    const to = path.join(SHOTS, `verse-picture-${label}.png`);
-    await saved.saveAs(to);
-    const png = fs.readFileSync(to);
+    await page.evaluate(() => { window.__shared = 0; navigator.share = async () => { window.__shared += 1; }; });
+    await sheet.getByRole("button", { name: en["common.save"], exact: true }).click().catch(() => {});
+    const shared = await page.waitForFunction(() => window.__shared === 1, null, { timeout: 20000 }).then(() => true, () => false);
+    const kept = shared && await page.evaluate(() => new Promise((resolve) => {
+      const disc = indexedDB.open("Disc");
+      disc.onerror = () => resolve(null);
+      disc.onsuccess = () => {
+        const files = disc.result.transaction("FileStorage").objectStore("FileStorage").getAll();
+        files.onerror = () => resolve(null);
+        files.onsuccess = () => resolve(files.result.filter((f) => f.type === "file" && f.path.startsWith("/CACHE/")).sort((a, b) => b.mtime - a.mtime)[0] ?? null);
+      };
+    }));
+    if (!kept) return null;
+    const png = Buffer.from(kept.content, "base64");
+    fs.writeFileSync(path.join(SHOTS, `verse-picture-${label}.png`), png);
     const isPng = png.subarray(1, 4).toString("latin1") === "PNG";
-    return { name: saved.suggestedFilename(), width: isPng ? png.readUInt32BE(16) : 0, height: isPng ? png.readUInt32BE(20) : 0, kb: Math.round(png.length / 1024) };
+    return { name: kept.path.replace("/CACHE/", ""), width: isPng ? png.readUInt32BE(16) : 0, height: isPng ? png.readUInt32BE(20) : 0, kb: Math.round(png.length / 1024) };
   };
   // Painted, and not only sized: its ground is solid where nothing was before.
   const previewIs = (w, h) =>
@@ -1330,21 +1362,22 @@ await section(17, async () => {
     `Share opens the verse picture: its tabs ${opened.tabs.join(", ") || "none"}, and ${opened.looks} looks`,
   );
   must(drawn, "and the picture is drawn as a story, 9 by 16");
-  const story = await savePicture(sheet, "story");
-  must(Boolean(story) && story.width === 1080 && story.height === 1920, `Save makes a PNG of a story's size (${story ? `${story.width} by ${story.height}, ${story.kb} KB` : "nothing came out"})`);
-  must(Boolean(story) && /^purify-[a-z0-9-]+\.png$/.test(story.name), `named for its verse (${story?.name ?? "none"})`);
   await page.screenshot({ path: path.join(SHOTS, "verse-picture-sheet.png") });
+  const story = await savePicture(sheet, "story");
+  must(Boolean(story) && story.width === 1080 && story.height === 1920, `Save hands the phone a PNG of a story's size (${story ? `${story.width} by ${story.height}, ${story.kb} KB` : "nothing came out"})`);
+  must(Boolean(story) && /^purify-[a-z0-9-]+\.png$/.test(story.name), `named for its verse (${story?.name ?? "none"})`);
+  must(await sheet.waitFor({ state: "hidden", timeout: 5000 }).then(() => true, () => false), "and the sheet is gone once the phone has it");
 
   // The Christ look in a square: the icon from the bundle above, the verse under it.
+  await tap(card.getByRole("button", { name: en["common.share"], exact: true }));
   await tap(sheet.getByRole("button", { name: en["picture.look.christ"], exact: true }));
   await tap(sheet.getByRole("tab", { name: en["ui.size"] }));
   await tap(sheet.getByRole("button", { name: new RegExp(`^${en["picture.shape.square"]}`) }));
   must(await previewIs(540, 540), "the Christ look as a square is drawn");
+  await page.screenshot({ path: path.join(SHOTS, "verse-picture-christ.png") });
   const square = await savePicture(sheet, "christ-square");
   must(Boolean(square) && square.width === 1080 && square.height === 1080, `and comes out a square (${square ? `${square.width} by ${square.height}, ${square.kb} KB` : "nothing came out"})`);
-  await page.screenshot({ path: path.join(SHOTS, "verse-picture-christ.png") });
-  await page.keyboard.press("Escape");
-  await page.waitForTimeout(700);
+  await sheet.waitFor({ state: "hidden", timeout: 5000 }).catch(() => {});
 
   // What the card's ••• offered stays one tap away, beside the three.
   await tap(card.getByRole("button", { name: en["today.verse.moreActions"] }));
@@ -1489,15 +1522,16 @@ await section(19, async () => {
 // (components/i18n/T.tsx). The unit test holds the source; this opens the
 // screens on a phone set to Greek and reads them.
 await section(20, async () => {
-  console.log("\n20. Discover and the reading room, on a phone set to Greek");
+  console.log("\n20. Discover and the Library, on a phone set to Greek");
   const words = (code) => JSON.parse(fs.readFileSync(path.resolve(`lib/i18n/messages/${code}.json`), "utf8"));
   const en = words("en");
   const el = { ...en, ...words("el") };
   // Only lines Greek has its own words for can show which language is drawn.
   const told = (keys) => keys.filter((k) => el[k] && el[k] !== en[k]);
   // A heading set in capitals is read back in capitals, and Greek capitals
-  // drop their accents, so both sides are compared without case or accent.
-  const fold = (s) => String(s).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  // drop their accents, so both sides are compared without case or accent. A
+  // long word carries the places where it may break (U+00AD, unseen in it).
+  const fold = (s) => String(s).normalize("NFD").replace(/[\p{M}\u00ad]/gu, "").toLowerCase();
   const read = async (page, to, keys) => {
     await go(page, to);
     const first = el[told(keys)[0]];
@@ -1505,7 +1539,8 @@ await section(20, async () => {
     await page.waitForTimeout(800);
     const text = fold(await page.evaluate(() => document.querySelector("[data-route-content]")?.innerText ?? document.body.innerText));
     const has = (w) => text.includes(fold(w));
-    return { greek: told(keys).filter((k) => has(el[k])), english: told(keys).filter((k) => has(en[k]) && !has(el[k])), of: told(keys).length };
+    const not = told(keys).filter((k) => !has(el[k]));
+    return { greek: told(keys).filter((k) => has(el[k])), english: not.filter((k) => has(en[k])), of: told(keys).length, not: not.length ? `; not on it: ${not.join(", ")}` : "" };
   };
   const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true, locale: "el-GR" });
 
@@ -1522,18 +1557,30 @@ await section(20, async () => {
     "discover.tile.theologyBlurb", "discover.tile.chantsBlurb", "discover.tile.calendarBlurb", "discover.tile.walkthroughsBlurb",
     ...(TEST_EXPORT ? [] : ["discover.tile.startBlurb"]), "discover.tile.parishesBlurb", "community.subtitle",
   ]);
-  must(discover.of >= 11 && discover.greek.length === discover.of, `Discover: ${discover.greek.length} of ${discover.of} lines are in Greek`);
+  must(discover.of >= 11 && discover.greek.length === discover.of, `Discover: ${discover.greek.length} of ${discover.of} lines are in Greek${discover.not}`);
   must(discover.english.length === 0, `and none is still in English${discover.english.length ? ": " + discover.english.join(", ") : ""}`);
 
   // 1.7: the reading room is rows of covers (the owner's note 18): their
-  // names, the passions on their row, and the rest of the library.
-  const reading = await read(page, "/reading/", [
-    "reading.row.begin", "reading.row.passions", "reading.row.virtues", "reading.row.life", "reading.row.short",
-    "reading.theme.gluttony", "reading.theme.anger", "reading.tradition.greek", "reading.tradition.latin",
-    "reading.row.alsoInLibrary", "reading.surface.councils", "reading.surface.councilsBlurb", "reading.surface.topics", "reading.surface.topicsBlurb",
-  ]);
-  must(reading.of >= 8 && reading.greek.length === reading.of, `the reading room: ${reading.greek.length} of ${reading.of} lines are in Greek`);
-  must(reading.english.length === 0, `and none is still in English${reading.english.length ? ": " + reading.english.join(", ") : ""}`);
+  // names, the passions on their row, and the rest of the library. 2.1 (N24):
+  // the passions, one by one, and the traditions have a page each, and a book
+  // has a title page.
+  const library = [
+    ["/reading/", 10, [
+      "libraryNew.today", "libraryNew.time", "reading.row.feelings", "reading.row.begin", "reading.theme.anger",
+      "reading.row.alsoInLibrary", "reading.row.passions", "reading.row.virtues", "reading.row.life", "reading.tradition.greek", "reading.tradition.latin",
+      "libraryNew.traditions", "reading.surface.councils", "reading.surface.councilsBlurb", "reading.surface.topics", "reading.surface.topicsBlurb",
+    ]],
+    ["/reading/themes/", 6, ["reading.row.passions", "reading.row.virtues", "reading.row.life", "reading.filter.seasons", "reading.theme.gluttony", "reading.theme.anger"]],
+    ["/reading/traditions/", 2, ["reading.tradition.greek", "reading.tradition.latin"]],
+    ["/saints/athanasius-the-great/on-the-incarnation/", 2, ["reading.work.start", "saints.contents"]],
+  ];
+  const inEnglish = [];
+  for (const [at, least, keys] of library) {
+    const said = await read(page, at, keys);
+    must(said.of >= least && said.greek.length === said.of, `the Library, ${at}: ${said.greek.length} of ${said.of} lines are in Greek${said.not}`);
+    inEnglish.push(...said.english.map((k) => `${at} ${k}`));
+  }
+  must(inEnglish.length === 0, `and none is still in English${inEnglish.length ? ": " + inEnglish.join(", ") : ""}`);
 
   // The heading alone since 2.1 (round 12, 14): "Lives and writings" no longer stands over it.
   const saints = await read(page, "/saints/", ["saints.h1"]);
@@ -1573,18 +1620,20 @@ await section(21, async () => {
   console.log("\n21. What every page carries");
   // The layout's and the head's own files leave the bundle since 1.9
   // (scripts/native-build.mjs, pruneRouterFiles), which keeps John 1's copies
-  // in .release-logs/router-files/ for this check. An older export still
-  // holds them beside the page.
+  // in .release-logs/router-files/ for this check, beside the export (the gate
+  // hands them over with it: .github/workflows/gate-walks.yml). An older
+  // export still holds them beside the page.
+  const KEPT = [path.join(path.dirname(OUT), ".release-logs", "router-files"), path.resolve(".release-logs/router-files")];
   const at = (file) => {
-    const inBundleFile = path.join(OUT, "bible", "john", "1", file);
-    return fs.readFileSync(fs.existsSync(inBundleFile) ? inBundleFile : path.resolve(".release-logs/router-files", file), "utf8");
+    const found = [path.join(OUT, "bible", "john", "1"), ...KEPT].map((dir) => path.join(dir, file)).find((f) => fs.existsSync(f));
+    return found ? fs.readFileSync(found, "utf8") : "";
   };
   const routerFiles = ["__next._index.txt", "__next._tree.txt", "__next._head.txt"].filter((f) => fs.existsSync(path.join(OUT, "bible", "john", "1", f)) || fs.existsSync(path.join(OUT, f)));
   must(routerFiles.length === 0, `no page carries the router files that only led to pruned segment files${routerFiles.length ? ": " + routerFiles.join(", ") : ""} (they were 7.0 MB packed)`);
   // One line of a payload per client component it names.
   const named = (text) => text.split("\n").filter((row) => /^[0-9a-f]+:I\[/.test(row)).map((row) => (row.match(/"([^"]*)"\]$/) ?? [])[1] ?? "");
   const layout = named(at("__next._index.txt"));
-  must(layout.includes("RootFrame") && layout.length <= 8, `the root layout's file names ${layout.length} components, the frame among them (it was 26)`);
+  must(layout.includes("RootFrame") && layout.length <= 8, `the root layout's file names ${layout.length} components, the frame among them (it was 26)${layout.length ? "" : `: the build's own copy of it is not in ${KEPT[0]}`}`);
   const page = at("index.txt");
   const inPage = named(page);
   must(inPage.includes("AppFrame") && !inPage.includes("MobileTabBar") && !inPage.includes("PrayerSyncBridge"), "a chapter names the two frames and not the parts inside them");
@@ -1592,8 +1641,7 @@ await section(21, async () => {
   // Next 16.4 writes no head file: the head's rows (its meta, then its title
   // with the manifest and icon links) are in the page's own payload, and are
   // read from there, whole, against the same three conditions.
-  const headFile = ["bible/john/1/__next._head.txt", "__next._head.txt"].some((f) => fs.existsSync(path.join(OUT, f))) || fs.existsSync(path.resolve(".release-logs/router-files", "__next._head.txt"));
-  const head = headFile ? at("__next._head.txt") : page.split("\n").filter((row) => /^[0-9a-f]+:\[\["\$","(title|meta)",/.test(row)).join("\n");
+  const head = at("__next._head.txt") || page.split("\n").filter((row) => /^[0-9a-f]+:\[\["\$","(title|meta)",/.test(row)).join("\n");
   // The manifest and icon links stay: Next writes those itself, from the files of those names.
   must(head.includes("John 1") && !/og:|twitter:|"keywords"|"canonical"|"description"|"author"/.test(head) && head.length < 2000, `its head is its title, with none of the website's link-preview tags (${(head.length / 1024).toFixed(1)} KB, it was 3.6 KB)`);
   const websiteOnly = ["opengraph-image.png", "sitemap.xml", "robots.txt", "llms.txt"].filter((f) => fs.existsSync(path.join(OUT, f)));
@@ -1607,7 +1655,7 @@ await section(21, async () => {
   // the rail, and the phone's round plates with the buttons they hold (1.8).
   const gone = ["ReaderPrefsProvider", "BookSwitcher", "TranslationSwitcher", "ChapterEnd", "BibleSearch", "BookChapterSidebar", "ChapterDiscussions"].filter((n) => inPage.includes(n));
   must(inPage.includes("ChapterScreen") && gone.length === 0, `a chapter names its screen and not the parts inside it${gone.length ? " (still named: " + gone.join(", ") + ")" : ""}`);
-  must(inPage.length <= 20, `it names ${inPage.length} client components in all (it was 38)`);
+  must(inPage.length <= 20, `it names ${inPage.length} client components in all (it was 38)${inPage.length <= 20 ? "" : `, 20 at most: ${inPage.join(", ")}`}`);
   must(page.length < 40 * 1024, `John 1 is ${(page.length / 1024).toFixed(1)} KB to read (it was 68.1 KB at 1.5.2, and 51.1 before the screen)`);
   // The fifth (2.1): the eight pre-paint scripts of app/layout.tsx run once,
   // from the front door's document; an inner page carries their tags and not
@@ -2372,12 +2420,24 @@ await section(24, async () => {
 // each is one path of strong lines; open, a solid shape. It also holds what
 // the owner asked for on 2026-10-13: the three-bar cross on Discover and
 // praying hands on Prayers.
+//
+// The word and its icon take one ink, as strong in the one as in the other:
+// at rest the look's quiet, open its own (the one design, January 2, 2027:
+// quiet is a color of the look and no longer seven tenths of the ink).
 await section(25, async () => {
   console.log("\n25. The bar's five icons at one size");
   const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
   const measure = () =>
-    page.evaluate(() =>
-      [...document.querySelectorAll("[data-tab-label]")].map((label) => {
+    page.evaluate(() => {
+      // A color of the look by its name, as the page draws it.
+      const named = (name) => {
+        const probe = document.body.appendChild(document.createElement("i"));
+        probe.style.color = `var(${name})`;
+        const color = getComputedStyle(probe).color;
+        probe.remove();
+        return color;
+      };
+      return [...document.querySelectorAll("[data-tab-label]")].map((label) => {
         const li = label.closest("li");
         const svg = li.querySelector("svg");
         const own = Number(svg.getAttribute("stroke-width") ?? "1");
@@ -2389,7 +2449,7 @@ await section(25, async () => {
           const left = shape.closest("g") ? 24 - b.x - b.width : b.x;
           [x0, y0, x1, y1] = [Math.min(x0, left - edge), Math.min(y0, b.y - edge), Math.max(x1, left + b.width + edge), Math.max(y1, b.y + b.height + edge)];
         }
-        const ink = (el) => Number(/^rgba\(.*, ([\d.]+)\)$|\/ ([\d.]+)\)$/.exec(getComputedStyle(el).color)?.slice(1).find(Boolean) ?? "1");
+        const ink = (el) => getComputedStyle(el).color;
         return {
           tab: label.textContent.trim(),
           lit: li.querySelector("a")?.dataset.tabLink === "lit",
@@ -2401,12 +2461,15 @@ await section(25, async () => {
           size: svg.getBoundingClientRect().width,
           solid: svg.querySelectorAll('path[fill="currentColor"]').length,
           weight: getComputedStyle(label).fontWeight,
-          ink: ink(li.querySelector("a")),
+          ink: ink(label),
+          icon: ink(svg),
+          quiet: named("--quiet"),
+          own: named("--tab"),
           paths: svg.querySelectorAll("path").length,
           first: svg.querySelector("path")?.getAttribute("d") ?? "",
         };
-      }),
-    );
+      });
+    });
   await go(page, "/");
   await page.waitForFunction(() => document.documentElement.dataset.launch === "ready", null, { timeout: 20000 }).catch(() => {});
   await page.waitForTimeout(1200);
@@ -2432,7 +2495,7 @@ await section(25, async () => {
   must([...idle, ...opened].every((g) => g.off < 0.75), `and every one is centred in its box (furthest off: ${fmt(Math.max(...[...idle, ...opened].map((g) => g.off)))} units)`);
   must(idle.every((g) => g.paths === 1 && g.solid === 0 && g.lines >= 2), `at rest each is one path of strong lines (${idle.map((g) => g.lines).join(", ")})`);
   must(opened.length === 5 && opened.every((g) => g.lit && (g.solid > 0 || g.lines >= 3)), `open each is a solid shape, the cross a stronger one (${opened.map((g) => (g.solid ? `${g.solid} filled` : `lines of ${g.lines}`)).join(", ")})`);
-  must([...idle, ...opened].every((g) => g.weight === "600") && idle.every((g) => Math.abs(g.ink - 0.7) < 0.02) && opened.every((g) => g.ink === 1), `the words are as strong as the icons, and both take one ink (${idle.map((g) => g.ink).join(", ")} at rest)`);
+  must([...idle, ...opened].every((g) => g.weight === "600" && g.icon === g.ink) && idle.every((g) => g.ink === g.quiet && g.quiet !== g.own) && opened.every((g) => g.ink === g.own), `the words are as strong as the icons, and both take one ink, quiet at rest and the look's own when open (${[...new Set(idle.map((g) => g.ink))].join(", ")} at rest, ${[...new Set(opened.map((g) => g.ink))].join(", ")} open)`);
   must(idle[2]?.first.startsWith("M12 2.9 V21.1 M9 6.4 H15 M4.8 10.7 H19.2 M8.5 15.4"), "Discover wears the three-bar cross, its lower bar falling to the right");
   must(idle[3]?.first.startsWith("M12 5.5 C12 4") && opened[3]?.paths === 4, "Prayers wears the praying hands, open two solid hands with their cuffs");
   await go(page, "/");
@@ -3606,6 +3669,9 @@ await section(31, async () => {
     // work's scroll may start, and only once. The reading line starts none,
     // as before, and nothing else starts one at all: a scroll the page makes
     // itself does not step the plates, the pill or the tab bar away.
+    // N24 (January 2, 2027): a book opens at its title page, where the line,
+    // empty, stood across the top as a stray one. It comes as the reader
+    // begins (its own opacity, once), and is filled from there.
     const bar = await page.evaluate(async () => {
       const fill = document.querySelector("[data-work-progress] [class*='origin-left']");
       const reading = fill?.closest("[data-work-progress]") ?? null;
@@ -3616,19 +3682,22 @@ await section(31, async () => {
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       }
       const scale = fill ? Number((getComputedStyle(fill).transform.match(/matrix\(([^,]+)/) || [])[1]) : NaN;
-      const want = window.scrollY / (document.documentElement.scrollHeight - innerHeight);
+      const chapter = document.querySelector("[data-book-front]") ? document.querySelector("[data-chapter]") : null;
+      const begins = chapter ? chapter.getBoundingClientRect().top + window.scrollY - innerHeight / 2 : 0;
+      const want = (window.scrollY - begins) / (document.documentElement.scrollHeight - innerHeight - begins);
       const isName = (el) => el instanceof Element && el.matches("[data-running-line]");
       const named = (r) => `${r.el.tagName?.toLowerCase() ?? "?"}.${String(r.el.className ?? "").split(" ")[0]} ${r.prop}`;
       return {
         found: Boolean(reading),
-        inBar: runs.filter((r) => reading?.contains(r.el)).length,
+        comes: runs.filter((r) => r.el === reading).map((r) => r.prop).join(", "),
+        inBar: runs.filter((r) => r.el !== reading && reading?.contains(r.el)).length,
         name: runs.filter((r) => isName(r.el)).length,
         others: runs.filter((r) => !reading?.contains(r.el) && !isName(r.el)).map(named),
         scale,
         want,
       };
     });
-    must(bar.found && bar.inBar === 0, `the reading bar starts no transition as the work scrolls (${bar.found ? bar.inBar : "no reading bar"})`);
+    must(bar.found && bar.inBar === 0 && bar.comes === "opacity", `the reading line comes once, as the reader begins, and its fill starts no transition as the work scrolls (${bar.found ? `${bar.comes || "never came"}; ${bar.inBar}` : "no reading line"})`);
     must(Math.abs(bar.scale - bar.want) < 0.01, `and its fill is where the reader is (${bar.scale.toFixed(3)} for ${bar.want.toFixed(3)})`);
     must(bar.others.length === 0 && bar.name <= 2, `nothing else on the page starts one but the running line over the pill, opening once as the chapter's head goes (${bar.name} for the line${bar.others.length ? "; also " + [...new Set(bar.others)].slice(0, 3).join(", ") + `, ${bar.others.length} in all` : ""})`);
     await ctx.close();
@@ -5180,7 +5249,7 @@ await section(38, async () => {
   // edge, and the reader's first swipe up on it opens it fully.
   const noteDown = (page) =>
     page.evaluate(() => {
-      const panel = document.querySelector("[role=dialog] [data-walk-note-sheet]")?.closest(".rounded-t-3xl");
+      const panel = document.querySelector("[role=dialog] [data-walk-note-sheet]")?.closest(".ui-sheet");
       if (!panel) return null;
       const t = getComputedStyle(panel).transform;
       return t === "none" ? 0 : Math.round(new DOMMatrixReadOnly(t).m42);
@@ -6536,29 +6605,27 @@ await section(40, async () => {
     await ctx.close();
   }
 });
-// ---- 41. The reading room, a Netflix for books (1.7).
+// ---- 41. The Library (1.7, the reading room, "a Netflix for books"; made new in 2.1, N24 and N87).
 // The owner's note 18 of 2026-10-16: a cover for every work, rows to swipe by
 // theme and by tradition, keywords and tags, and a book's page with its
-// cover, its facts, its chapters, Start reading and More like this.
+// cover, its facts, its chapters, Start reading and More like this. The same
+// is asked of the Library as it stands since N24: its front page, the themes
+// and the traditions on a page each, its search, a book's title page with its
+// record, and the whole on a tablet.
 // lib/reading/__tests__ hold the data and the source; this is how the built
 // app draws it. The walk has no network, so the covers the apps ask of the
 // website cannot load: each must fall back to its plate, never a broken
 // picture, and the icons the app carries must draw.
 await section(41, async () => {
-  console.log("\n41. The reading room");
+  console.log("\n41. The Library");
   const CARRIED = JSON.parse(fs.readFileSync(path.resolve("lib/media/carriedCovers.json"), "utf8")).covers;
   const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
   const GLYPHS = [0x2190, 0x2192, 0x203a, 0x2039, 0x2713, 0x2726, 0x2605, 0x2014].map((c) => String.fromCharCode(c));
   const PASSIONS = ["gluttony", "lust", "avarice", "anger", "sorrow", "acedia", "vainglory", "pride"].map((id) => en[`reading.theme.${id}`]);
   for (const p of ["/reading/", "/saints/john-cassian/institutes/", "/saints/athanasius-the-great/on-the-incarnation/"]) must(inBundle(OUT, p), `${p} is in the bundle`);
 
-  for (const size of [{ width: 360, height: 740 }, { width: 390, height: 844 }]) {
-    const { ctx, page, errors } = await open({ ...size, phone: true });
-    await go(page, "/reading/");
-    await page.waitForFunction(() => !!document.querySelector("[data-reading-row='passions'] li"), null, { timeout: 20000 }).catch(() => {});
-    await page.waitForFunction(() => document.querySelector("[data-featured]")?.getAttribute("data-featured") !== "pending", null, { timeout: 8000 }).catch(() => {});
-    await page.waitForTimeout(1500);
-    // Every picture on the page asked for: a cover loads as it nears the screen.
+  // Every picture on the page asked for: a cover loads as it nears the screen.
+  const toTheFoot = async (page) => {
     await page.evaluate(async () => {
       for (let y = 0; y < document.body.scrollHeight; y += 600) {
         window.scrollTo(0, y);
@@ -6567,11 +6634,28 @@ await section(41, async () => {
       window.scrollTo(0, 0);
     });
     await page.waitForTimeout(1500);
+  };
+  // The feast's icon over its readings (lib/reading/seasonPictures.ts): a picture the app carries, drawn at its own colors.
+  const SEASONS = [...fs.readFileSync(path.resolve("lib/reading/seasonPictures.ts"), "utf8").matchAll(/src: "(\/[^"]+)"/g)].map((m) => m[1]);
+  // The Library made new (N24, N87; docs/plans/update-notes/library/README.md): an open book at its head, and under it, in
+  // this order, what is new, the short reads he asked to see first, the season, how the reader feels, the Fathers, where to
+  // begin, and the rest as one list. The passions, the virtues and daily life, a shelf each until then, are the page of the
+  // themes, and the traditions are a page of theirs.
+  const ROWS = ["new", "short", "season", "feelings", "fathers", "begin", "library"];
+
+  for (const size of [{ width: 360, height: 740 }, { width: 390, height: 844 }]) {
+    const { ctx, page, errors } = await open({ ...size, phone: true });
+    await go(page, "/reading/");
+    await page.waitForFunction(() => !!document.querySelector("[data-reading-row='library'] li"), null, { timeout: 20000 }).catch(() => {});
+    // The day's words come from the book's own file.
+    await page.waitForFunction(() => !!document.querySelector("[data-open-book] [data-part='words'][data-open] blockquote[data-in]"), null, { timeout: 8000 }).catch(() => {});
+    await page.waitForTimeout(600);
+    await toTheFoot(page);
     const room = await page.evaluate(({ glyphs, carried }) => {
-      const rows = [...document.querySelectorAll("[data-reading-row]")].map((r) => r.getAttribute("data-reading-row"));
-      const passions = [...document.querySelectorAll("[data-reading-row='passions'] li")].map((li) => li.querySelector("[data-tile-label]")?.textContent?.trim() ?? "");
-      const tiles = document.querySelectorAll("[data-reading-row] li").length;
-      const imgs = [...document.querySelectorAll("[data-reading-row] img, [data-featured] img")];
+      const shown = (el) => !!el && el.getClientRects().length > 0;
+      const rows = [...document.querySelectorAll("[data-reading-row]")].filter(shown).map((r) => r.getAttribute("data-reading-row"));
+      const tiles = document.querySelectorAll("[data-reading-row] [data-shelf] li [data-cover]").length;
+      const imgs = [...document.querySelectorAll("[data-reading-row] img, [data-open-book] img")];
       const broken = imgs.filter((i) => i.complete && i.naturalWidth === 0 && i.getClientRects().length > 0).map((i) => i.getAttribute("src"));
       const pictures = imgs.map((i) => i.getAttribute("src") ?? "").filter((src) => !src.startsWith("/saints/icons/"));
       // The covers the apps carry (lib/media/carried.ts): drawn from the bundle, so with no network they load.
@@ -6579,25 +6663,34 @@ await section(41, async () => {
       const pathOf = (s) => (/^https?:/.test(s) ? new URL(s).pathname : s);
       const carriedShown = imgs.filter((i) => carried.includes(pathOf(i.getAttribute("src") ?? "")));
       const text = (document.querySelector("[data-route-content]") ?? document.body).innerText;
+      const book = document.querySelector("[data-open-book]");
       return {
         rows,
-        passions,
         tiles,
         broken,
         pictures,
         carriedShown: carriedShown.length,
         carriedUnloaded: carriedShown.filter((i) => !(i.complete && i.naturalWidth > 0)).map((i) => i.getAttribute("src")),
         carriedElsewhere: carriedShown.filter((i) => !(i.currentSrc.startsWith(location.origin + "/") && i.currentSrc.endsWith(".avif"))).map((i) => i.currentSrc),
-        featured: document.querySelector("[data-featured]")?.getAttribute("data-featured") ?? null,
+        book: {
+          key: book?.getAttribute("data-open-book") ?? null,
+          title: book?.querySelector("[data-part='name'][data-open] h2")?.textContent?.trim() ?? "",
+          words: book?.querySelector("[data-part='words'][data-open] blockquote")?.textContent?.trim() ?? "",
+          why: book?.querySelector("[data-part='words'][data-open] p")?.textContent?.trim() ?? "",
+          read: [...(book?.querySelectorAll("a[href]") ?? [])].filter((a) => a.textContent.trim()).map((a) => `${a.textContent.trim()} ${a.getAttribute("href")}`),
+        },
         // The page's own h1 names it: the tab's bar, or the one top bar (2.0) over a page that names itself.
         h1: (document.querySelector("[data-tab-topbar] h1") ?? [...document.querySelectorAll("h1")].find((h) => h.getClientRects().length > 0))?.textContent?.trim() ?? null,
         glyphs: glyphs.filter((g) => text.includes(g)),
       };
     }, { glyphs: GLYPHS, carried: CARRIED });
-    must(["begin", "passions", "virtues", "life", "tradition-greek", "tradition-latin", "tradition-desert", "short"].every((r) => room.rows.includes(r)), `${size.width}px: the rows are drawn (${room.rows.join(", ")})`);
-    must(room.passions.join("|") === PASSIONS.join("|"), `${size.width}px: the passions row is the eight, in Cassian's order (${room.passions.join(", ")})`);
-    must(room.tiles >= 60, `${size.width}px: covers to swipe (${room.tiles} on the rows)`);
-    must(Boolean(room.featured) && room.featured !== "pending", `${size.width}px: a book stands at the top for the day (${room.featured})`);
+    // "New in" is a shelf only while this reader has not met what is new.
+    must(room.rows.join(" ") === ROWS.filter((r) => r !== "new" || room.rows.includes(r)).join(" "), `${size.width}px: the front page is in its order, the short reads first (${room.rows.join(", ")})`);
+    must(room.tiles >= 24, `${size.width}px: covers to swipe (${room.tiles} on its shelves)`);
+    must(
+      !!room.book.key && room.book.title.length > 3 && room.book.why.length > 3 && room.book.words.length > 60 && room.book.read.length === 1 && room.book.read[0].startsWith(`${en["reading.featured.read"]} /`),
+      `${size.width}px: a book lies open at the top for the day, its own words on its page and one way into it (${room.book.key}: "${room.book.words.slice(0, 40)}"; ${room.book.read.join(", ") || "no way in"})`,
+    );
     must(room.broken.length === 0, `${size.width}px: no broken picture with no network: a cover the website holds falls back to its plate${room.broken.length ? ": " + room.broken.slice(0, 3).join(", ") : ""}`);
     // A settled picture is an icon the app carries, or a cover the website
     // serves from its covers (public/covers): a saint's own (authors/) and,
@@ -6610,6 +6703,7 @@ await section(41, async () => {
     // (lib/media/carried.ts): their address is the bundle's own, the file is in
     // the export itself, and one asked of the website is not settled.
     const settled = (src) => {
+      if (SEASONS.includes(src)) return fs.existsSync(path.join(OUT, src.slice(1))) && fs.existsSync(path.resolve("public", src.slice(1)));
       // A carried cover (2.1): its JPEG the website's, its AVIF in the export, drawn from there.
       const own = /^https?:/.test(src) ? new URL(src).pathname : src;
       if (CARRIED.includes(own)) return fs.existsSync(path.join(OUT, own.slice(1).replace(/\.jpg$/, ".avif"))) && fs.existsSync(path.resolve("public", own.slice(1)));
@@ -6627,7 +6721,8 @@ await section(41, async () => {
     if (size.width === 390) {
       // The search: words narrow the grid, a filter's sheet narrows it again,
       // and a result opens the work at the part its theme names.
-      await tap(page.locator("form[role=search] input"));
+      // The one on the page: the app's own search, unopened, has a field of the same kind on every page.
+      await tap(page.locator("form[role=search] input:visible"));
       await page.keyboard.type("Cassian");
       await page.waitForTimeout(900);
       const typed = await page.evaluate(() => ({ results: document.querySelectorAll("[data-reading-search] ul li a").length, q: new URL(location.href).searchParams.get("q") }));
@@ -6645,9 +6740,10 @@ await section(41, async () => {
       must(filtered.theme === "anger" && filtered.hrefs.map(bare).includes("/saints/john-cassian/institutes#s157"), `a theme narrows it again, each work opening at its part (${filtered.hrefs.join(", ")})`);
       await tap(page.locator(`[data-reading-search] ${linkTo("/saints/john-cassian/institutes#s157")}`).first());
       await page.waitForTimeout(2500);
+      // The book's name and its part small, the chapter large (components/saints/WorkHead.tsx).
       const landed = await page.evaluate(() => ({ path: location.pathname, hash: location.hash, title: document.querySelector("[data-work-head] h1")?.textContent?.replace(/\s+/g, " ").trim() ?? null }));
-      const book8 = en["reading.part.book"].replace("{n}", "8");
-      must(landed.path === "/saints/john-cassian/institutes/" && landed.hash === "#s157" && String(landed.title).startsWith(book8), `the result opens Cassian's Institutes at Book 8, on its own page (${landed.path}${landed.hash}, "${landed.title}")`);
+      const book8 = `The Institutes \u00b7 ${en["reading.part.book"].replace("{n}", "8")} ${en["reading.part.chapter"].replace("{n}", "1")}`;
+      must(landed.path === "/saints/john-cassian/institutes/" && landed.hash === "#s157" && landed.title === book8, `the result opens Cassian's Institutes at Book 8, on its own page (${landed.path}${landed.hash}, "${landed.title}")`);
       await page.goBack();
       await page.waitForTimeout(1800);
       const back = await page.evaluate(() => ({ search: !!document.querySelector("[data-reading-search]"), theme: new URL(location.href).searchParams.get("theme") }));
@@ -6657,38 +6753,85 @@ await section(41, async () => {
     await ctx.close();
   }
 
-  // A book's page: since 1.8's round 6 (r3-29 A) the work opens on its words,
-  // as the Bible does, and the book's page is About this book, from •••: the
-  // cover and its facts, the theme chips to the room, and more like it.
+  // The passions, the virtues and daily life (1.7, the owner's note 18: the passions on a row of their own, in Cassian's
+  // order), and the traditions: each a page since N24. A theme's row opens the Library at it.
+  {
+    const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
+    await go(page, "/reading/themes/");
+    await page.waitForSelector("#themes-passions", { timeout: 20000 }).catch(() => {});
+    await toTheFoot(page);
+    const themes = await page.evaluate(() => {
+      const names = (group) => [...(document.getElementById(`themes-${group}`)?.closest("section")?.querySelectorAll("li a") ?? [])].map((a) => ({ name: (a.querySelector(".ui-words")?.firstChild?.textContent ?? "").trim(), works: Number(/\d+/.exec(a.querySelector("small")?.textContent ?? "")?.[0] ?? 0) }));
+      const broken = [...document.querySelectorAll("[data-route-content] img")].filter((i) => i.complete && i.naturalWidth === 0 && i.getClientRects().length > 0).map((i) => i.getAttribute("src"));
+      return { passions: names("passions"), virtues: names("virtues").length, life: names("life").length, seasons: names("seasons").length, broken };
+    });
+    must(themes.passions.map((p) => p.name).join("|") === PASSIONS.join("|"), `the passions are the eight, in Cassian's order (${themes.passions.map((p) => p.name).join(", ")})`);
+    must(themes.virtues >= 4 && themes.life >= 4 && themes.seasons >= 4 && themes.broken.length === 0, `and with them the virtues, daily life and the seasons (${themes.virtues}, ${themes.life}, ${themes.seasons}), no picture broken${themes.broken.length ? ": " + themes.broken.slice(0, 3).join(", ") : ""}`);
+    await tap(page.locator(`#themes-passions ~ ul ${linkTo("/reading?theme=anger")}`));
+    await page.waitForFunction(() => document.querySelectorAll("[data-reading-search] ul li a").length > 0, null, { timeout: 10000 }).catch(() => {});
+    await page.waitForTimeout(600);
+    const anger = await page.evaluate(() => ({ at: location.pathname + location.search, works: document.querySelectorAll("[data-reading-search] ul li a").length }));
+    const told = themes.passions[PASSIONS.indexOf(en["reading.theme.anger"])]?.works;
+    must(anger.at === "/reading/?theme=anger" && anger.works >= 2 && anger.works === told, `a passion opens the Library at its works, as many as its row says (${anger.at}, ${anger.works} of ${told})`);
+    await go(page, "/reading/traditions/");
+    await page.waitForSelector("[data-reading-row] li", { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(600);
+    const shelves = await page.evaluate(() => [...document.querySelectorAll("[data-reading-row]")].map((r) => ({ id: r.getAttribute("data-reading-row"), covers: r.querySelectorAll("li [data-cover]").length })));
+    must(
+      ["tradition-greek", "tradition-latin", "tradition-desert"].every((id) => shelves.some((r) => r.id === id && r.covers >= 4)),
+      `by tradition, a shelf each: the Greek, the Latin and the desert among them (${shelves.map((r) => `${r.id} ${r.covers}`).join(", ")})`,
+    );
+    must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+
+  // A book's page: since N24 it opens at its title page, its picture beside its name, who wrote it and how long it is, and the
+  // one way in (components/reading/BookFront.tsx). About this book, from •••, is its record: the theme chips to the room, and
+  // more like it.
   {
     const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
     await go(page, "/saints/athanasius-the-great/on-the-incarnation/");
-    await page.waitForFunction(() => !!document.querySelector("[data-work-head] h1"), null, { timeout: 20000 }).catch(() => {});
+    await page.waitForFunction(() => !!document.querySelector("[data-book-front] h1") && !!document.querySelector("[data-work-head]"), null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(1500);
-    await tap(page.locator(`[data-plates] button[aria-label="${en["bible.moreActions"]}"]`));
-    await page.waitForTimeout(700);
-    await tap(page.locator("[role=dialog] button", { hasText: en["bible.aboutThisBook"] }).first());
-    await page.waitForFunction(() => !!document.querySelector("[data-about-sheet] [data-book-header]"), null, { timeout: 10000 }).catch(() => {});
-    await page.waitForTimeout(1800);
-    const book = await page.evaluate(() => {
-      const head = document.querySelector("[data-about-sheet] [data-book-header]");
+    const front = await page.evaluate(() => {
+      const head = document.querySelector("[data-book-front]");
+      const cover = head?.querySelector("[data-cover]")?.getBoundingClientRect();
+      const title = head?.querySelector("h1")?.getBoundingClientRect();
       return {
-        h1s: document.querySelectorAll("h1").length,
-        title: head?.querySelector("h2")?.textContent?.trim() ?? null,
+        h1s: [...document.querySelectorAll("h1")].map((h) => h.textContent.trim()),
         byline: head?.querySelector("[data-byline]")?.textContent?.trim() ?? null,
-        chips: head ? [...head.querySelectorAll("a:is([href^='/reading?theme='], [href^='/reading/?theme='])")].map((a) => a.getAttribute("href")) : [],
-        start: head ? [...head.querySelectorAll("a")].map((a) => a.textContent?.trim()) : [],
-        cover: !!head?.querySelector("[data-cover]"),
-        like: document.querySelectorAll("[data-more-like-this] li").length,
+        start: head?.querySelector("[data-start-reading]")?.textContent?.trim() ?? null,
+        picture: !!head?.querySelector("[data-cover] img") && !!cover && !!title && title.left > cover.right,
+        named: [...(head?.querySelectorAll("[data-chapter-row] .ui-words") ?? [])].map((w) => w.textContent.trim()),
         text: document.body.innerText.length,
       };
     });
-    must(book.h1s === 1 && book.title === "On the Incarnation" && book.cover, `About this book: its cover and its title, under the page's one heading (${book.h1s} h1, "${book.title}")`);
-    must(book.byline === "By St. Athanasius the Great", `it is by St Athanasius, as the text is his ("${book.byline}")`);
-    must(book.chips.map(bare).includes("/reading?theme=pascha") && book.start.includes(en["reading.work.start"]), `its themes lead to the room, and Start reading is there (${book.chips.join(", ")})`);
-    must(book.like >= 4 && book.text > 1500, `More like this follows (${book.like} works; ${book.text} characters on the page)`);
+    must(front.h1s.join(" | ") === "On the Incarnation" && front.picture, `a book opens at its title page: its picture beside its name, the page's one heading (${front.h1s.join(" | ") || "no heading"})`);
+    must(front.byline === "By St. Athanasius the Great", `it is by St Athanasius, as the text is his ("${front.byline}")`);
+    must(front.start === en["reading.work.start"] && front.named.length >= 4 && front.named.every((n) => /\p{L}{3}/u.test(n)) && front.text > 1500, `Start reading is there, and its first chapters by name ("${front.named[0]}"; ${front.text} characters on the page)`);
     await page.screenshot({ path: path.join(SHOTS, "book-page-390.png") });
-    await tap(page.locator(`[data-book-header] ${linkTo("/reading?theme=pascha")}`));
+    await tap(page.locator(`[data-plates] button[aria-label="${en["bible.moreActions"]}"]`));
+    await page.waitForTimeout(700);
+    await tap(page.locator("[role=dialog] button", { hasText: en["bible.aboutThisBook"] }).first());
+    await page.waitForFunction(() => !!document.querySelector("[data-about-sheet] h2"), null, { timeout: 10000 }).catch(() => {});
+    await page.waitForTimeout(1200);
+    const book = await page.evaluate(() => {
+      const sheet = document.querySelector("[data-about-sheet]");
+      return {
+        h1s: document.querySelectorAll("h1").length,
+        titles: [...(sheet?.querySelectorAll("h1, h2, h3, p") ?? [])].map((e) => e.textContent.trim()).filter((words) => words === "On the Incarnation").length,
+        byline: sheet?.querySelector("[data-byline]")?.textContent?.trim() ?? null,
+        chips: [...(sheet?.querySelectorAll("a:is([href^='/reading?theme='], [href^='/reading/?theme='])") ?? [])].map((a) => a.getAttribute("href")),
+        cover: !!sheet?.querySelector("[data-cover]"),
+        source: !!sheet?.querySelector("[data-book-source]")?.textContent?.includes("Nicene and Post-Nicene Fathers"),
+        like: sheet?.querySelectorAll("[data-more-like-this] li").length ?? 0,
+      };
+    });
+    must(book.h1s === 1 && book.titles === 1 && book.cover && book.byline === front.byline, `About this book: its picture and its name, once (${book.titles}), under the page's one heading, and who wrote it ("${book.byline}")`);
+    must(book.chips.map(bare).includes("/reading?theme=pascha") && book.source, `its themes lead to the room, and it says where its words are from (${book.chips.join(", ")})`);
+    must(book.like >= 4, `More like this follows (${book.like} works)`);
+    await page.screenshot({ path: path.join(SHOTS, "book-about-390.png") });
+    await tap(page.locator(`[data-about-sheet] ${linkTo("/reading?theme=pascha")}`));
     await page.waitForTimeout(2500);
     const room = await page.evaluate(() => ({
       path: location.pathname,
@@ -6704,14 +6847,14 @@ await section(41, async () => {
   {
     const { ctx, page } = await open({ width: 820, height: 1180, phone: true });
     await go(page, "/reading/");
-    await page.waitForFunction(() => document.querySelector("[data-featured]")?.getAttribute("data-featured") !== "pending", null, { timeout: 20000 }).catch(() => {});
+    await page.waitForFunction(() => !!document.querySelector("[data-open-book]"), null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(1200);
     const wide = await page.evaluate(() => {
-      const hero = document.querySelector("[data-featured]");
-      const cover = hero?.querySelector("a")?.getBoundingClientRect();
-      const title = hero?.querySelector("h2")?.getBoundingClientRect();
-      const tile = document.querySelector("[data-reading-row] li")?.getBoundingClientRect();
-      return { side: Boolean(cover && title && title.left > cover.right), tile: tile ? Math.round(tile.width) : 0 };
+      const book = document.querySelector("[data-open-book]");
+      const cover = book?.querySelector("[data-half='picture']")?.getBoundingClientRect();
+      const words = book?.querySelector("[data-half='words']")?.getBoundingClientRect();
+      const tile = document.querySelector("[data-reading-row] [data-shelf] li")?.getBoundingClientRect();
+      return { side: Boolean(cover && words && words.left >= cover.right - 1 && Math.abs(words.top - cover.top) < 2), tile: tile ? Math.round(tile.width) : 0 };
     });
     const out = await page.evaluate(sticksOut);
     must(wide.side && wide.tile >= 140 && out.length === 0, `820px: the day's book stands beside its words, covers ${wide.tile}px wide, nothing past the edge${out.length ? ": " + out.join(" | ") : ""}`);
@@ -9092,8 +9235,9 @@ await section(50, async () => {
       return found;
     });
   const { default: sharp } = await import("sharp");
-  for (const width of [320, 360, 375, 390, 434]) {
-    const { ctx, page, errors } = await opened({ "sb-walk-auth-token": session }, { width, height: 740 });
+  // Each as sharp as a phone of that width is. At 2.8 and this height the tab bar's line falls between two of its pixels.
+  for (const [width, scale] of [[320, 2], [360, 3], [375, 2], [390, 3], [434, 2.8125]]) {
+    const { ctx, page, errors } = await opened({ "sb-walk-auth-token": session }, { width, height: 748, scale });
     PEOPLE[LONG.handle] = LONG;
     await ctx.route(/\/api\/profile\/me/, (route) => route.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify({ ok: true, state: "ok", profile: MINE }) }));
     const past = {};
@@ -9105,9 +9249,29 @@ await section(50, async () => {
       await page.locator(`#pe-part-${part}`).tap({ timeout: 20000 });
       await page.waitForTimeout(500);
       past[`the editor, ${part}`] = await pastTheSide(page);
+      if (part !== "words" || width !== 390) continue;
+      // What is written passes under the card that is held. A saint's icon has a level of its own in its row, and passed over it.
+      const over = await page.evaluate(async () => {
+        const held = document.querySelector(".pe-stage").getBoundingClientRect(), found = new Set();
+        const pictures = [...document.querySelectorAll("#pe-panel img, #pe-panel [data-cover]")].filter((e) => e.getBoundingClientRect().width > 20);
+        for (let y = 0; y < document.documentElement.scrollHeight - innerHeight; y += 16) {
+          window.scrollTo({ top: y, behavior: "instant" });
+          await new Promise((go) => requestAnimationFrame(go));
+          for (const e of pictures) {
+            const b = e.getBoundingClientRect(), at = [b.left + b.width / 2, b.top + b.height / 2];
+            if (at[1] < held.top + 4 || at[1] > held.bottom - 4) continue;
+            e.style.pointerEvents = "auto";
+            if (!document.elementFromPoint(...at)?.closest(".pe-stage")) found.add(e.alt || e.tagName);
+            e.style.pointerEvents = "";
+          }
+        }
+        window.scrollTo({ top: 0, behavior: "instant" });
+        return { pictures: pictures.length, found: [...found] };
+      });
+      must(over.pictures > 0 && over.found.length === 0, `what is written passes under the card that is held, its pictures too (${over.pictures} looked at${over.found.length ? `, over it: ${over.found.join(", ")}` : ""})`);
     }
-    // Something is changed, so the bar with Save stands over the tab bar: nothing of the choices that pass behind it shows in
-    // the 8px between the two. Their names stood there cut in half.
+    // Something is changed, so the bar with Save stands over the tab bar: nothing of the choices that pass behind it shows
+    // between the two, the tab bar's line with it. Their names stood there cut in half, and then their tops along the line.
     await page.locator("#pe-part-look").tap();
     await page.locator(".pe-tile").nth(1).evaluate((e) => e.click());
     await page.waitForSelector("[data-foot-bar] [role=status]", { timeout: 5000 });
@@ -9116,11 +9280,49 @@ await section(50, async () => {
     for (const down of [0, 30, 60, 90, 120]) {
       await page.evaluate((to) => window.scrollTo({ top: to, behavior: "instant" }), down);
       await page.waitForTimeout(120);
-      const bar = await page.evaluate(() => { const r = document.querySelector("[data-foot-bar] > div").getBoundingClientRect(); return { x: r.left, y: r.bottom + 1, width: r.width, height: 6 }; });
-      const { channels } = await sharp(await page.screenshot({ clip: bar })).removeAlpha().stats();
-      under.push(Math.max(...channels.map((c) => c.max - c.min)));
+      const bar = await page.evaluate(() => { const r = document.querySelector("[data-foot-bar] > div > div").getBoundingClientRect(); return { x: r.left, y: r.bottom + 1, width: r.width, height: 9 }; });
+      const { data: px, info } = await sharp(await page.screenshot({ clip: bar })).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+      // Row by row: each is one color from side to side, and the line is a row of its own.
+      let most = 0;
+      for (let y = 0; y < info.height; y++) {
+        const row = px.subarray(y * info.width * info.channels, (y + 1) * info.width * info.channels);
+        for (let c = 0; c < info.channels; c++) {
+          let low = 255, high = 0;
+          for (let i = c; i < row.length; i += info.channels) { if (row[i] < low) low = row[i]; if (row[i] > high) high = row[i]; }
+          most = Math.max(most, high - low);
+        }
+      }
+      under.push(most);
     }
     must(Math.max(...under) <= 24, `${width}px: nothing of the page shows between the Save bar and the tab bar (${under.join(", ")})`);
+    // Left with that unsaved, it waits: with the app closed meanwhile, and by Back within it. Put back, it waits no more. The
+    // page went away with it, without a word (the check of Android 128, find 6).
+    if (width === 390) {
+      const stands = async () => {
+        await page.waitForSelector(".pe-tile[aria-checked=true]", { timeout: 20000 });
+        await page.waitForTimeout(700);
+        return page.evaluate(() => `${document.querySelector(".pe-tile[aria-checked=true] [data-piece-name]").textContent}, ${document.querySelector("[data-foot-bar] [role=status]") ? "to be saved" : "as it is"}`);
+      };
+      const edit = () => page.locator('main a[href^="/account/profile/edit"]').first().tap({ timeout: 20000 });
+      const said = [await stands()];
+      await page.reload();
+      said.push(await stands());
+      await go(page, "/account/profile/");
+      await edit();
+      said.push(await stands());
+      await page.goBack();
+      await edit();
+      said.push(await stands());
+      if (said.at(-1).endsWith("to be saved")) await page.locator("[data-foot-bar] button").first().tap();
+      const put = [await stands()];
+      await page.goBack();
+      await edit();
+      put.push(await stands());
+      must(
+        said[0].endsWith("to be saved") && said.every((x) => x === said[0]) && put.every((x) => x === put[0] && x.endsWith("as it is") && x.split(",")[0] !== said[0].split(",")[0]),
+        `left unsaved, a choice waits on the card with its bar: ${said.join(" | ")}; put back, it does not: ${put.join(" | ")}`,
+      );
+    }
     await show(page, LONG.handle);
     past["the sheet"] = await pastTheSide(page);
     const all = Object.entries(past).filter(([, v]) => v.length).map(([k, v]) => `${k}: ${v.slice(0, 3).join(", ")}`);
@@ -11804,14 +12006,15 @@ await section(75, async () => {
   const there = seven.filter((p) => fs.existsSync(path.join(OUT, p)));
   must(seven.length === 7 && there.length === 7, `the export carries the seven councils' pictures (${there.length} of ${seven.length} in out/)`);
 
+  // In a test build each is a card under its question (section 98), held to the same.
   // Each of the seven bands brought into view in turn, so the four below the
   // first screen are asked for, then read: its picture's layer, the picture
   // drawn and from where, and what lies where the picture would be.
   const bands = async (page) => {
-    await page.waitForSelector("#councils-title ~ ul > li > a", { timeout: 20000 });
-    const count = await page.locator("#councils-title ~ ul > li > a").count();
+    await page.waitForSelector("#councils-title ~ :is(ul, ol) > li > a", { timeout: 20000 });
+    const count = await page.locator("#councils-title ~ :is(ul, ol) > li > a").count();
     for (let i = 0; i < count; i++) {
-      await page.evaluate((k) => document.querySelectorAll("#councils-title ~ ul > li > a")[k].scrollIntoView({ block: "center", behavior: "instant" }), i);
+      await page.evaluate((k) => document.querySelectorAll("#councils-title ~ :is(ul, ol) > li > a")[k].scrollIntoView({ block: "center", behavior: "instant" }), i);
       await page.waitForTimeout(350);
     }
     await page.waitForTimeout(1200);
@@ -11819,7 +12022,7 @@ await section(75, async () => {
     for (let i = 0; i < count; i++) {
       out.push(
         await page.evaluate((k) => {
-          const a = document.querySelectorAll("#councils-title ~ ul > li > a")[k];
+          const a = document.querySelectorAll("#councils-title ~ :is(ul, ol) > li > a")[k];
           a.scrollIntoView({ block: "center", behavior: "instant" });
           const layer = a.querySelector("[data-band-picture]");
           const img = layer?.querySelector("img") ?? null;
@@ -11839,8 +12042,8 @@ await section(75, async () => {
             layer: !!layer,
             drawn: !!img && img.complete && img.naturalWidth > 0,
             src: img?.currentSrc ?? "",
-            named: (a.querySelector("h2")?.textContent ?? "").trim().length > 0 && (a.querySelector(".line-clamp-2")?.textContent ?? "").trim().length > 0,
-            bare: !!at && a.contains(at) && !at.closest("[data-band-picture]") && seen(at) === ground,
+            named: (a.querySelector("h2, .council-card-asks")?.textContent ?? "").trim().length > 0 && (a.querySelector(".line-clamp-2, small")?.textContent ?? "").trim().length > 0,
+            bare: !!at && a.contains(at) && !at.closest("[data-band-picture]") && (seen(at) === ground || (a.matches(".council-card") && seen(at) === getComputedStyle(a).backgroundColor)),
             under: at ? `${at.tagName.toLowerCase()}${at.closest("[data-band-picture]") ? " in the picture's layer" : ""} ${seen(at)}` : "nothing",
           };
         }, i),
@@ -13914,6 +14117,282 @@ await section(97, async () => {
     await page.waitForFunction((word) => document.querySelector("[data-walk-begin]")?.textContent?.startsWith(word), en["common.continue"], { timeout: 15000 }).catch(() => {});
     const on = await page.evaluate(() => ({ says: document.querySelector("[data-walk-begin]")?.textContent ?? "", to: document.querySelector("[data-walk-begin]")?.getAttribute("href") ?? "" }));
     must(on.says.startsWith(en["common.continue"]) && on.to.replace(/\/$/, "").endsWith(PARTS[2]), `who stopped in part 3 goes on there ("${on.says}", ${on.to})`);
+    await ctx.close();
+  }
+});
+
+// 98. The councils in plain words (2.1, N39), in a test build alone until his priest has read them. The list says what a council
+// is and asks the question each of the seven answered; a council's page begins with the short answer; a hard word opens its note
+// under the paragraph, one at a time, and the text above it never moves; and the row "In plain words" puts all of it away, for
+// every council at once. It is on for everyone, and off for who has said that they are Orthodox.
+// lib/clarity/__tests__/notes.test.ts holds the source.
+await section(98, async () => {
+  console.log("\n98. The councils in plain words");
+  const ONE = "/councils/first-nicaea/";
+  const read = (page) =>
+    page.evaluate(() => ({
+      row: document.querySelector("[data-plain-words]")?.dataset.plainWords ?? "",
+      answer: document.querySelector("[data-council-plain]")?.textContent?.trim().length ?? 0,
+      words: document.querySelectorAll("[data-hard-word]").length,
+      notes: document.querySelectorAll(".hard-note").length,
+      wide: document.documentElement.scrollWidth - innerWidth,
+      waits: /review/i.test(document.querySelector("main")?.textContent ?? ""),
+    }));
+  const turned = (page, to) => page.waitForFunction((t) => document.querySelector("[data-plain-words]")?.dataset.plainWords === t, to, { timeout: 15000 }).catch(() => {});
+
+  for (const [width, height, phone, lang, letters] of [
+    [390, 844, true],
+    [360, 740, true],
+    [844, 390, true],
+    [834, 1194, true],
+    [390, 844, true, "ar"],
+    [390, 844, true, null, "1.5"],
+  ]) {
+    const set = { ...(lang ? { "purify:locale": lang } : {}), ...(letters ? { "purify:textscale": letters } : {}) };
+    const { ctx, page, errors } = await open({ width, height, phone, set });
+    const at = `${width}x${height}${lang ? `, ${lang}` : ""}${letters ? `, letters at ${letters}` : ""}`;
+    await go(page, "/councils/");
+    if (!(await page.locator("[data-council-card]").count())) {
+      console.log("  --  not a test build: the councils' list is the old one (section 75)");
+      await ctx.close();
+      return;
+    }
+    const list = await page.evaluate(() => ({
+      asks: [...document.querySelectorAll("[data-council-card] .council-card-asks")].map((e) => e.textContent.trim()),
+      over: [...document.querySelectorAll("[data-council-card]")].filter((a) => {
+        const words = a.querySelector(".council-card-words").getBoundingClientRect();
+        const picture = a.querySelector(".council-card-picture").getBoundingClientRect();
+        return words.left < picture.right - 1 && words.right > picture.left + 1 && words.top < picture.bottom - 1 && words.bottom > picture.top + 1;
+      }).length,
+      rows: [...document.querySelectorAll("[data-council-row]")].filter((a) => a.querySelector(".ui-words small")?.textContent.trim()).length,
+      wide: document.documentElement.scrollWidth - innerWidth,
+    }));
+    must(list.asks.length === 7 && new Set(list.asks).size === 7 && list.over === 0 && list.rows === 12 && list.wide <= 0, `${at}: the seven are seven questions, no word on an icon, and the twelve local ones say what each was about (${list.asks.length}, ${list.over} over, ${list.rows}, ${list.wide}px over)`);
+    await page.screenshot({ path: path.join(SHOTS, `councils-plain-${width}${lang ?? ""}${letters ?? ""}.png`) });
+
+    await tap(page.locator('[data-council-card="first-nicaea"]'));
+    await page.waitForFunction((to) => location.pathname === to && document.querySelector("[data-council-plain]"), ONE, { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(900);
+    const first = await read(page);
+    must(first.row === "on" && first.answer > 200 && first.words > 15 && first.notes === 0 && first.wide <= 0 && !first.waits, `${at}: a council begins with its short answer, and its hard words are marked, none of them open (${first.answer} letters, ${first.words} words, ${first.wide}px over)`);
+
+    // A word opens its note under its own paragraph, and the word stays where it was under the finger.
+    const word = page.locator("[data-hard-word]").nth(2);
+    await word.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    await page.waitForTimeout(400);
+    const from = await word.evaluate((e) => e.getBoundingClientRect().top);
+    await word.click({ position: { x: 8, y: 8 } });
+    await page.waitForSelector(".hard-note", { timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(900);
+    const open1 = await word.evaluate((e) => {
+      const note = document.querySelector(".hard-note");
+      const mine = document.getElementById(e.getAttribute("aria-controls"));
+      const box = note?.getBoundingClientRect();
+      return { top: e.getBoundingClientRect().top, open: e.getAttribute("aria-expanded"), n: document.querySelectorAll(".hard-note").length, mine: Boolean(mine && note && mine.contains(note)), seen: Boolean(box && box.bottom <= innerHeight && box.top > 0), wide: document.documentElement.scrollWidth - innerWidth };
+    });
+    must(open1.open === "true" && open1.n === 1 && open1.mine && Math.abs(open1.top - from) <= (open1.seen ? 400 : 1) && open1.seen && open1.wide <= 0, `${at}: a hard word opens its note under its own paragraph, whole on the screen (${open1.n} open, the word moved ${Math.round(open1.top - from)}px)`);
+    await page.screenshot({ path: path.join(SHOTS, `councils-note-${width}${lang ?? ""}${letters ?? ""}.png`) });
+    await word.click({ position: { x: 8, y: 8 } });
+    await page.waitForFunction(() => !document.querySelector(".hard-note"), null, { timeout: 5000 }).catch(() => {});
+    must((await read(page)).notes === 0, `${at}: a second tap puts it away`);
+
+    // The switch puts all of it away, and the next council knows.
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.waitForTimeout(300);
+    await tap(page.locator("[data-plain-words] [role=switch]"));
+    await turned(page, "off");
+    await page.waitForTimeout(700);
+    const off = await read(page);
+    must(off.row === "off" && off.answer === 0 && off.words === 0 && off.wide <= 0, `${at}: the switch leaves the account alone, with no mark in it (${off.row}, ${off.answer} letters, ${off.words} words)`);
+    await go(page, "/councils/gangra/");
+    await turned(page, "off");
+    const next = await read(page);
+    must(next.row === "off" && next.words === 0, `${at}: and the next council knows (${next.row}, ${next.words} words)`);
+    must(errors.length === 0, `${at}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+
+  // Whoever has said that they are Orthodox has the account alone, and can ask for the plain words with one tap.
+  {
+    const { ctx, page } = await open({ width: 390, height: 844, phone: true, set: { "purify:level": "practicing" } });
+    await go(page, ONE);
+    await turned(page, "off");
+    await page.waitForTimeout(500);
+    const was = await read(page);
+    await tap(page.locator("[data-plain-words] [role=switch]"));
+    await turned(page, "on");
+    await page.waitForTimeout(700);
+    const now = await read(page);
+    must(was.row === "off" && was.answer === 0 && was.words === 0 && now.row === "on" && now.answer > 200 && now.words > 15, `a reader who is Orthodox has the account alone, and one tap explains it (${was.words}, then ${now.words} words)`);
+    await ctx.close();
+  }
+
+  // Every council's page has its words, and a note's own door opens the page it names.
+  {
+    const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
+    await go(page, "/councils/");
+    const all = await page.evaluate(() => [...document.querySelectorAll("[data-council-card], [data-council-row]")].map((a) => a.getAttribute("href")));
+    const bare = [];
+    for (const href of all) {
+      await go(page, href);
+      await turned(page, "on");
+      await page.waitForTimeout(150);
+      const r = await read(page);
+      if (r.words < 3 || r.wide > 0 || r.waits) bare.push(`${href}: ${r.words} words, ${r.wide}px over${r.waits ? ", speaks of a review" : ""}`);
+    }
+    must(all.length === 19 && bare.length === 0, `all nineteen councils have their hard words marked, and none says that a text awaits review (${bare.slice(0, 3).join("; ") || all.length})`);
+    await go(page, ONE);
+    await turned(page, "on");
+    const word = page.locator('[data-hard-word="arianism"]');
+    await word.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    await page.waitForTimeout(300);
+    await word.click();
+    const door = page.locator(".hard-note a");
+    await door.waitFor({ timeout: 5000 }).catch(() => {});
+    const to = (await door.getAttribute("href").catch(() => null)) ?? "";
+    await page.waitForTimeout(700);
+    await tap(door);
+    await page.waitForFunction((t) => t && location.pathname.startsWith(t), to, { timeout: 15000 }).catch(() => {});
+    must(to.length > 1 && new URL(page.url()).pathname.startsWith(to), `a note's door opens the page that says more (${to})`);
+    must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+});
+
+// Section 99: the page of Purify Plus (the update notes' N72), and what lies under its prices. On January 2, 2027, from 1024
+// wide, the price, the renewal line, Restore, Terms and Privacy stood see-through over the pictures of the parts. So every word
+// of the plans' foot is asked what its ground is, at the top of the page and with the parts passing: the foot's own while it is
+// held over them, or, where it stands in a column of its own, that column's. What the stores ask to see is in sight each time,
+// and from 1024 wide nothing stands over a part at all. Then the sheet a lock opens, over Today: the same, and under its last
+// line there is one plain ground down to its edge, inside its round corners. On a tablet the parts were seen there as a
+// hairline, and its foot stood out of the corners. The phone's store is stood in for (scripts/lib/phone-store.mjs),
+// and so is the reader (scripts/lib/phone-reader.mjs).
+await section(99, async () => {
+  console.log("\n98. The page of Purify Plus, and what lies under its prices");
+  const { phoneStore } = await import("./lib/phone-store.mjs");
+  const { default: sharp } = await import("sharp");
+  const { phoneReader } = await import("./lib/phone-reader.mjs");
+  const who = phoneReader(OUT);
+  // The stand-in is the store's plugin alone: the phone's others are not there to answer.
+  const faults = (errors) => errors.filter((e) => !/plugin is not implemented/.test(e));
+  const feet = (page) =>
+    page.evaluate(() => {
+      const dock = document.querySelector("[role=dialog] [data-plans-dock]") ?? document.querySelector("[data-plans-dock]");
+      if (!dock) return null;
+      const held = getComputedStyle(dock).position === "sticky";
+      const ground = (el) => {
+        const { backgroundColor: c, backgroundImage } = getComputedStyle(el);
+        const alpha = /(?:rgba\([^)]*,|\/)\s*([\d.]+)\)$/.exec(c);
+        return backgroundImage !== "none" || (c !== "transparent" && (!alpha || Number(alpha[1]) === 1));
+      };
+      const gone = (el) => {
+        for (let e = el; e && e !== dock; e = e.parentElement) if (Number(getComputedStyle(e).opacity) < 0.1) return true;
+        return false;
+      };
+      const through = [];
+      let words = 0;
+      const walker = document.createTreeWalker(dock, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const said = (n.textContent ?? "").trim();
+        if (!said || gone(n.parentElement)) continue;
+        const range = document.createRange();
+        range.selectNodeContents(n);
+        for (const r of range.getClientRects()) {
+          if (r.width < 2 || r.height < 2) continue;
+          for (const x of [r.left + 1, r.left + r.width / 2, r.right - 1]) {
+            const stack = document.elementsFromPoint(x, r.top + r.height / 2);
+            if (!stack.length || !dock.contains(stack[0])) continue;
+            words += 1;
+            const under = stack.find(ground);
+            if (!under || !(dock.contains(under) || (!held && under.contains(dock)))) through.push(`${said.slice(0, 24)} over ${under?.closest("[data-plus-feature]") ? "a part of Plus" : (under?.tagName.toLowerCase() ?? "nothing")}`);
+          }
+        }
+      }
+      const inSight = (el) => {
+        if (!el) return false;
+        const r = el.getBoundingClientRect();
+        const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return !!at && (el.contains(at) || at.contains(el));
+      };
+      const pay = dock.querySelector("[data-dock-pay]");
+      const asked = { price: pay?.querySelector("p"), restore: [...(pay?.querySelectorAll("button") ?? [])].at(-1), terms: pay?.querySelector('a[href*="terms"]'), privacy: pay?.querySelector('a[href*="privacy"]') };
+      const scope = dock.closest("[role=dialog]") ?? document;
+      const parts = [...scope.querySelectorAll("[data-plus-feature]")].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0);
+      const d = dock.getBoundingClientRect();
+      return {
+        held, words, through: [...new Set(through)],
+        unseen: Object.entries(asked).filter(([, el]) => !inSight(el)).map(([k]) => k),
+        price: /\$\d/.test(asked.price?.textContent ?? ""),
+        over: parts.filter((r) => r.left < d.right - 1 && r.right > d.left + 1).length,
+        first: parts[0] ? { w: Math.round(parts[0].width), whole: parts[0].bottom <= innerHeight } : null,
+      };
+    });
+  const reader = async (width, height) => {
+    const opened = await open({ width, height, phone: true, set: who.set });
+    await phoneStore()(opened.ctx);
+    await who.answer(opened.ctx);
+    const cdp = await opened.ctx.newCDPSession(opened.page);
+    await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 24, topMax: 24, bottom: 20, bottomMax: 20, left: 0, leftMax: 0, right: 0, rightMax: 0 } });
+    const { page } = opened;
+    const at = `${width}x${height}`;
+    const wide = width >= 1024;
+    const plans = () => page.waitForFunction(() => document.querySelectorAll("[data-plan-choice] [data-plan]").length === 2, null, { timeout: 9000 }).catch(() => {});
+    const look = async (where) => {
+      const f = await feet(page);
+      must(
+        !!f && f.words > 9 && f.through.length === 0 && f.unseen.length === 0 && f.price,
+        `${at}, ${where}: nothing is seen through the prices, and the price, Restore, Terms and Privacy are in sight (${f ? `${f.held ? "held over the parts" : "in its own column"}; ${f.words} places asked${f.through.length ? `; through: ${f.through.slice(0, 3).join(", ")}` : ""}${f.unseen.length ? `; not in sight: ${f.unseen.join(", ")}` : ""}` : "no plans"})`,
+      );
+      if (wide && f) must(!f.held && f.over === 0, `${at}, ${where}: the plans stand beside the parts, not over them (${f.over} parts under them)`);
+      return f;
+    };
+    return { ...opened, at, wide, plans, look };
+  };
+  for (const [width, height] of [[360, 640], [390, 844], [834, 1194], [1024, 1100], [1180, 820], [1280, 800]]) {
+    const { ctx, page, errors, at, wide, plans, look } = await reader(width, height);
+    await go(page, "/pricing/");
+    await plans();
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: path.join(SHOTS, `plus-page-${at}.png`) });
+    const first = await look("as it opens");
+    if (wide && first) must(first.first?.whole && first.first.w <= 600, `${at}: the first part is whole in sight, ${first.first?.w}px wide`);
+    await page.evaluate(() => window.scrollTo(0, 420));
+    await page.waitForTimeout(700);
+    await look("with the parts passing");
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await tap(page.getByRole("button", { name: /^(Purify )?Pro$/ }).first());
+    await plans();
+    await page.waitForTimeout(500);
+    await look("Pro");
+    must(faults(errors).length === 0, `no page errors${faults(errors).length ? ": " + faults(errors).slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+  for (const [width, height] of [[390, 844], [834, 1194], [1024, 1100], [1180, 820]]) {
+    const { ctx, page, errors, at, plans, look } = await reader(width, height);
+    await go(page, "/");
+    await tap(page.getByRole("button", { name: /^(Purify )?Plus$/ }).first());
+    await plans();
+    await page.waitForTimeout(1600);
+    await page.screenshot({ path: path.join(SHOTS, `plus-sheet-${at}.png`) });
+    await look("the sheet over Today");
+    const foot = await page.evaluate(() => {
+      const dock = document.querySelector("[role=dialog] [data-plans-dock]");
+      const panel = dock?.closest(".ui-sheet");
+      if (!panel) return null;
+      const [p, d] = [panel.getBoundingClientRect(), dock.getBoundingClientRect()];
+      const last = Math.max(...[...dock.querySelectorAll("[data-dock-pay] :is(a, button)")].map((e) => e.getBoundingClientRect().bottom));
+      const c = getComputedStyle(panel);
+      return { x: Math.max(d.left, p.left + 30), right: Math.min(d.right, p.right - 30), y: last, bottom: Math.min(p.bottom, innerHeight), card: p.bottom < innerHeight - 2, radius: Number.parseFloat(c.borderBottomLeftRadius), cut: c.overflowX !== "visible" };
+    });
+    if (foot) {
+      const clip = { x: Math.ceil(foot.x), y: Math.ceil(foot.y), width: Math.floor(foot.right) - Math.ceil(foot.x), height: Math.floor(foot.bottom - 2) - Math.ceil(foot.y) };
+      const { data, info } = await sharp(await page.screenshot({ clip })).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+      let most = 0;
+      for (let i = 0; i < data.length; i += 1) most = Math.max(most, Math.abs(data[i] - data[i % info.channels]));
+      must(most <= 3, `${at}: under the sheet's last line there is one plain ground down to its edge (${clip.height} points, ${most} of 255 between any two places)`);
+    }
+    must(!!foot && (!foot.card || (foot.radius > 0 && foot.cut)), `${at}: ${foot?.card ? "the sheet is a card, and its foot keeps inside its round corners" : "the sheet stands on the screen's foot"}`);
+    must(faults(errors).length === 0, `no page errors${faults(errors).length ? ": " + faults(errors).slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
 });

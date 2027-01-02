@@ -308,7 +308,7 @@ Watch, listen, and pray if you wish.
 |---|---|---|
 | New here? Start here, the seven questions | Who is Jesus Christ? (P) | John 1:1-14, where the Word is God and becomes flesh; 1 Corinthians 15:3-4; the Creed; for the year, History's own page on Pentecost |
 | New here? Start here, the seven questions | What is the Orthodox Church? (P) | Matthew 16:18 and 28:19; Ephesians 2:20; St. Clement of Rome, To the Corinthians 42; the study The Church is holy, whose first lines say that Christ founded it on the Apostles and is its head; the front page's own line, "The Orthodox Church is that same Church, continued to this day" (his yes of 2026-12-26, with his priest now), which here says whose belief it is; the History page on 1054 |
-| New here? Start here, the seven questions | What do Orthodox Christians believe? (P) | The Creed of 325 and 381; John 3:16-17; that God made the world out of goodness: St. John of Damascus, Exact Exposition II.2; for the three Persons and for catholic, the councils' own notes (councils-notes.json) |
+| New here? Start here, the seven questions | What do Orthodox Christians believe? (P) | The Creed of 325 and 381; John 3:16-17; that God made the world out of goodness: St. John of Damascus, Exact Exposition II.2; for the three Persons and for catholic, the councils' own notes (data/clarity/councils.json) |
 | New here? Start here, the seven questions | What are icons and saints? (P) | The decree of the Seventh Ecumenical Council, 787; the Third, 431, for the name Mother of God; the pages The Holy Icons (Christ can be pictured because he was seen), Icons and idolatry (the photograph is its own example) and Praying to the saints; the dictionary on Saint |
 | New here? Start here, the seven questions | How do Orthodox Christians pray? | Learn to pray: lesson 1's own "Stand for one minute in silence before God", and the morning and evening rules |
 | New here? Start here, the seven questions | What happens on a Sunday? (P) | Luke 22:19 and 1 Corinthians 11:24-25, "this do in remembrance of me"; Matthew 26:26-28; St. Justin Martyr, First Apology 66 and 67; the Divine Liturgy's own page |
@@ -326,7 +326,7 @@ Watch, listen, and pray if you wish.
 | Your first Liturgy, card 3, new | The icon screen and the altar | The present line, with what a visitor needs to know |
 | Your first Liturgy, card 3, new | The altar | The name of the plan's east end, from the part that says what the altar is |
 | Your first Liturgy, card 3, new | The priest | St. Basil, On the Holy Spirit 27.66; St. John of Damascus, Exact Exposition IV.12, who has more reasons; that priest and people pray together: St. John Chrysostom, Homily 18.3 on 2 Corinthians, on our Liturgy page |
-| Your first Liturgy, card 3, new | The singing | The guide's own customs on chant; for Theotokos, the councils' own note (councils-notes.json) and the Third Ecumenical Council |
+| Your first Liturgy, card 3, new | The singing | The guide's own customs on chant; for Theotokos, the councils' own note (data/clarity/councils.json) and the Third Ecumenical Council |
 | Your first Liturgy, card 3, new | Standing and sitting | The present line; St. Basil, On the Holy Spirit 27.66, and Canon 20 of Nicaea stand behind it |
 | Your first Liturgy, card 4 | It begins | The Liturgy's own opening words (Hapgood, 1906, p. 80) |
 | Your first Liturgy, card 4 | The readings | St. Justin, First Apology 67 |

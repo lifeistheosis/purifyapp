@@ -35,6 +35,8 @@ The Acts themselves were not found in English. The part on her is short, and we 
 
 **What the sources differ in:** Butler prints 1589 for the coming home of the relics. Baring-Gould has her beaten, and tells of a cross that she scratched on the prison wall. Neither is in the Acts as Flórez prints them.
 
+Her old hymn and Mass do speak of suffering in the body; the Acts as Flórez prints them do not. St. Cyprian of Carthage wrote that those who die in prison for Christ are martyrs too (Letter 12: https://archive.org/details/epistlesofscypri00cypruoft/page/n65 ), and the bishops call her a martyr. So the page calls her a martyr, and says why old books have “confessor”.
+
 **What historians doubt:** the Acts were written long after her, soon after 592 says the Russian note, and they are much like those of St. Vincent and others. The judge Dacian may have come from there. Prudentius, who sang of the martyrs of Spain about 400, does not name her (Baring-Gould). That she was honored in Toledo in the 600s is sure.
 
 ## An old icon whose rights are clear

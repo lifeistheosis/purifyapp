@@ -286,4 +286,14 @@ describe("one search on a phone's screen", () => {
     expect(code("app/(app)/reading/page.tsx")).toMatch(/<MobileTopBar[^>]*\bownSearch\b/);
     expect(code("components/nav/MobileTopBar.tsx")).toContain("{ownSearch ? null : searchPlace ? (");
   });
+
+  it("gives the dictionary's bar its name and its search once the page's own have gone up", () => {
+    // A word opened from the search stands thousands of pixels under the page's field (the builds' checker on 130).
+    expect(code("app/(app)/dictionary/page.tsx")).toContain(
+      '<MobileTopBar titleKey="dictionary.title" back backFallback="/discover" revealTitleOn="dictionary-title" searchPlace="dictionary" searchLate />',
+    );
+    expect(code("components/dictionary/Dictionary.tsx")).toContain('<h1 id="dictionary-title"');
+    expect(code("components/nav/MobileTopBar.tsx")).toContain('data-search-late={searchLate ? "" : undefined}');
+    expect(read("app/globals.css")).toMatch(/\[data-mobile-topbar\]:not\(\[data-revealed\]\) \[data-search-late\] \{\s*visibility: hidden;/);
+  });
 });

@@ -480,6 +480,13 @@ export const SAINT_GROUP_MEMBERSHIP: Record<string, SaintGroupId[]> = {
   "eulalia-of-barcelona": ["martyrs", "women"],
   "pacian-of-barcelona": ["hierarchs", "church-fathers"],
   "eulogius-of-cordoba": ["martyrs"],
+  "martin-of-braga": ["hierarchs"],
+  "isaac-of-cordoba": ["martyrs", "desert-monastics"],
+  "melania-the-elder": ["women", "desert-monastics"],
+  "emilian-of-cogolla": ["desert-monastics", "wonderworkers"],
+  "leocadia-of-toledo": ["martyrs", "women"],
+  "acisclus-and-victoria": ["martyrs", "women"],
+  "daniel-dunila": ["martyrs", "desert-monastics"],
 };
 
 export function groupsForSlug(slug: string): SaintGroupId[] {

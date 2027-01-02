@@ -237,8 +237,11 @@
   height: auto;
   aspect-ratio: 3 / 1;
  }
+ /* A level of its own under the card: what stands over its own row here, as a saint's icon does over its plate, passed over
+    the card too. */
  .pe-work {
   min-width: 0;
+  isolation: isolate;
  }
  /* The three parts of it, and the tools of the first. */
  .pe-parts {
@@ -325,25 +328,6 @@
  .pe-plus > p {
   flex: 1 1 calc(168px * var(--letters, 1));
  }
- /* A link: what it is, and its name with Remove beside it; on a narrow phone, and with the phone's larger letters, the name
-    has the line under it, where it had room for a letter or two (--letters, lib/ui/lettersPrepaint.ts). */
- .pe-link,
- .pe-link > div {
-  display: flex;
-  align-items: center;
-  gap: calc(var(--spacing) * 2);
- }
- .pe-link {
-  flex-wrap: wrap;
- }
- .pe-link > div {
-  flex: 1 1 calc(200px * var(--letters, 1));
-  min-width: 0;
- }
- .pe-link input {
-  flex: 1;
-  min-width: 0;
- }
  .pe-label {
   color: var(--ink);
   font-family: var(--font-sans);
@@ -406,6 +390,24 @@
  }
  .ui-choice.pe-beside > * {
   padding-inline: 12px;
+ }
+
+ /* A banner being placed (components/profile/ImageCropSheet.tsx), on the card it is for: its frame lies at the top where the
+    cloth would, three to one, and the hem and the face stand on it. They take no touch: a finger on the face moves the picture. */
+ .pe-placing {
+  position: relative;
+  overflow: hidden;
+  padding-bottom: calc(var(--spacing) * 5);
+  border-radius: 22px;
+ }
+ .pe-placing > [aria-hidden] {
+  position: relative;
+  pointer-events: none;
+ }
+ .pe-placing .pf-cloth {
+  min-height: 0;
+  max-height: none;
+  visibility: hidden;
  }
 
  /* ── How it stands ──────────────────────────────────────────────── */

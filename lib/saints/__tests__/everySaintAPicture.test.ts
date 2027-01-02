@@ -122,6 +122,13 @@ const WAITING: Record<string, string> = {
   "eulalia-of-barcelona": "search: no old icon of her with clear rights found yet",
   "pacian-of-barcelona": "search: no old icon of him with clear rights found yet",
   "eulogius-of-cordoba": "search: no old icon of him with clear rights found yet",
+  "martin-of-braga": "search: no old icon of him with clear rights found yet",
+  "isaac-of-cordoba": "search: no old icon of him with clear rights found yet",
+  "melania-the-elder": "search: no old icon of her with clear rights found yet",
+  "emilian-of-cogolla": "search: no old icon of him with clear rights found yet",
+  "leocadia-of-toledo": "search: no old icon of her with clear rights found yet",
+  "acisclus-and-victoria": "search: no old icon of them with clear rights found yet",
+  "daniel-dunila": "search: no old icon of him with clear rights found yet",
 };
 
 /** The saints whose pages have no picture: no entry of the saint names one (a saint may stand in the registry more than once). */

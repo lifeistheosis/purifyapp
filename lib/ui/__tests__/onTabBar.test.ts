@@ -102,6 +102,10 @@ describe("what stands on the tab bar goes with it (his note 52)", () => {
     // The plans have a flat foot: their ground runs to the screen's edge, and no further, or the page would grow.
     expect(body("[data-plans-dock].on-tab-bar::after")).toContain("height: calc(var(--inset-bottom, 0px) + var(--now-playing-h) + 0.375rem + 1px);");
     expect(body("body[data-bars-screen][data-bars-away] [data-plans-dock].on-tab-bar::after")).toContain("opacity: 1;");
+    // On a wide screen they are a card beside the parts: it rests on no bar, so it follows none.
+    expect(css).toMatch(
+      /@media \(min-width: 1024px\) \{\s*\[data-dock-aside\]\.on-tab-bar::after \{\s*content: none;\s*\}\s*html\.is-native:not\(\.reader-focus\) body\[data-bars-screen\]\[data-bars-away\] \.on-tab-bar\[data-dock-aside\] \{\s*translate: none;/,
+    );
   });
 
   it("the plans step back behind their button with it, under the same finger, and what the stores ask to see stays (the update notes' N72)", () => {

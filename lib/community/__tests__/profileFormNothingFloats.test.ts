@@ -47,7 +47,7 @@ describe("the profile form, with nothing floating", () => {
     const strip = read("components/community/profile/SaveStrip.tsx");
     const web = strip.slice(strip.lastIndexOf("  return (\n"));
     expect(web).toMatch(/data-foot-bar=""/);
-    expect(web).toMatch(/"fixed inset-x-0 [^"]*\bbg-night\b[^"]*"/);
+    expect(web).toMatch(/"fixed inset-x-0 [^"]*\bbg-page\b[^"]*"/);
     expect(web).not.toMatch(/rounded-|shadow-|inset-x-4/);
     expect(strip).not.toMatch(/backdrop-blur|bg-night(-soft)?\//);
   });

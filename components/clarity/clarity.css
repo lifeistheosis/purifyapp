@@ -1,0 +1,46 @@
+/* How much a page explains (2.1, N39): the row "In plain words", what it lets down, and a hard word with its note
+   (components/clarity/). */
+.plain-words {
+ margin-top: calc(var(--spacing) * 5);
+}
+.hard-word {
+ cursor: pointer;
+ text-decoration: underline dotted;
+ text-decoration-color: var(--quiet);
+ text-decoration-thickness: 1.5px;
+ text-underline-offset: 0.22em;
+ /* A finger's room above and under the word, which the lines do not feel. */
+ padding-block: 0.4em;
+}
+.hard-word:hover,
+.hard-word[aria-expanded="true"] {
+ text-decoration-color: var(--ink);
+}
+.hard-word[aria-expanded="true"] {
+ text-decoration-style: solid;
+}
+.hard-word:focus-visible {
+ outline: 2px solid var(--ink);
+ outline-offset: 2px;
+ border-radius: 2px;
+}
+.note-room,
+.hard-note {
+ display: block;
+}
+.hard-note {
+ display: grid;
+ justify-items: start;
+ gap: calc(var(--spacing) * 2);
+ margin-top: calc(var(--spacing) * 3);
+ font-family: var(--font-sans);
+ font-size: 17px;
+ line-height: 1.45;
+ color: var(--ink);
+}
+.hard-note-name {
+ font-weight: 600;
+}
+.hard-note > .ui-quiet {
+ margin-top: calc(var(--spacing) * 1);
+}

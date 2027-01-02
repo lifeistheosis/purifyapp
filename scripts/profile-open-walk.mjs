@@ -4,7 +4,8 @@
 // ensure its smooth and if a loading process needs to happen ensure that's
 // smooth too". This walk opens a reader's profile from Community the first
 // time in a cold run, at 390x844 with the CPU slowed four times (Updates 59's
-// way for note 3), from a post's author and from a reply's author, and takes
+// way for note 3), from a post's author, a name in its words, its picture and
+// a reply's author, and takes
 // every frame from the tap to 2.5s after: the card's edge, each part's box
 // against the card, what waits on the network, and the pictures. A jump is a
 // number. The main web's answers are real (read in Node, anonymously, GET
@@ -368,15 +369,25 @@ async function measure(label, target, probe = null) {
 
 const articles = page.locator("article");
 const count = await articles.count();
+// The new feed (N44) gives a post a head, and its replies a page of their own. The website has the old one until that is live.
+const anew = (await page.locator("article header").count()) > 0;
 // 1. A post's author, by the name beside the post.
 for (let i = 0; i < count; i++) {
-  const target = articles.nth(i).locator("p button").first();
+  const target = articles.nth(i).locator(anew ? "header button:not([aria-hidden=true])" : "p button").first();
   if (!(await target.count())) continue;
   await measure("a post's author", target);
   break;
 }
-// 2. A reply's author: open a post's replies, then the first reply's name.
-for (let i = 0; i < count; i++) {
+// A name in a post's words: nothing is known of them before the answer, so the card's outline stands, and then the whole of it.
+for (let i = 0; anew && i < count; i++) {
+  const target = articles.nth(i).locator(".post-words button").first();
+  if (!(await target.count())) continue;
+  await measure("a name in a post's words", target);
+  results.at(-1).unknown = true;
+  break;
+}
+// 2. A reply's author, in the old feed: open a post's replies, then the first reply's name.
+for (let i = 0; !anew && i < count; i++) {
   const toggle = articles.nth(i).locator("button[aria-expanded][aria-controls$='-replies']").first();
   if (!(await toggle.count())) continue;
   const words = (await toggle.innerText().catch(() => "")).trim();
@@ -422,6 +433,15 @@ for (let i = count - 1; i >= 0; i--) {
   });
   break;
 }
+// 4. A reply's author, in the new feed: on the page of a post that has replies. Last, as the feed is left for it.
+for (let i = 0; anew && i < count; i++) {
+  if (!/[1-9]/.test(await articles.nth(i).locator(".post-act").last().innerText().catch(() => ""))) continue;
+  await articles.nth(i).locator(".post-open").evaluate((el) => el.click());
+  const target = page.locator("[data-reply] button:not([aria-hidden=true])").first();
+  await target.waitFor({ timeout: 20000 });
+  await measure("a reply's author", target);
+  break;
+}
 await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
 await browser.close();
 
@@ -454,7 +474,7 @@ if (CHECK) {
       if (p.stepMax > MOVE && k !== "loading") failures.push(`${r.from}: ${k} moved ${p.stepMax}px in one frame at ${p.stepAt}ms`);
       if (p.firstAt > r.firstCardAt + 50 && p.firstStrength > 0.5 && MOTION !== "reduce") failures.push(`${r.from}: ${k} appeared at ${p.firstAt}ms at ${p.firstStrength} of its strength`);
     }
-    if (SIGNED_IN && r.parts?.follow && r.parts.follow.firstAt > r.firstCardAt + 50) failures.push(`${r.from}: Follow came ${r.parts.follow.firstAt - r.firstCardAt}ms after the card`);
+    if (SIGNED_IN && !r.unknown && r.parts?.follow && r.parts.follow.firstAt > r.firstCardAt + 50) failures.push(`${r.from}: Follow came ${r.parts.follow.firstAt - r.firstCardAt}ms after the card`);
     if (r.probe && (!r.probe.menuThere || r.probe.menuOpenedIn === null)) failures.push(`${r.from}: the menu did not answer while the profile loaded`);
     if (r.probe && SIGNED_IN && !r.probe.followThere) failures.push(`${r.from}: Follow was not there while the profile loaded`);
   }

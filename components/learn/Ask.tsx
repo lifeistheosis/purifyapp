@@ -12,6 +12,7 @@ import { SourceLine } from "@/components/citations/SourceLine";
 import { SourceMark } from "@/components/florilegium/Cover";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Close } from "@/components/ui/icons/Close";
+import { Reference } from "@/components/bible/Reference";
 import { apiFetch } from "@/lib/api/client";
 import { localBookNames, referenceIn } from "@/lib/bible/books";
 import { cn } from "@/lib/cn";
@@ -266,7 +267,7 @@ function Offered({ item, gently, onTake }: { item: LearnVerse; gently: (change: 
         <span data-learn-face={item.key} className="learn-mark">
           <SourceMark picture={learnPicture(item, native)} book />
         </span>
-        {referenceIn(item.label, item.book, localBookNames(t))}
+        <Reference>{referenceIn(item.label, item.book, localBookNames(t))}</Reference>
       </p>
       {words.text ? (
         <p className="learn-said" dir="auto">
