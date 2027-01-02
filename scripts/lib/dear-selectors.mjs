@@ -19,6 +19,12 @@
 //               the patron saint's sheet, pulled by a finger, 2,540 elements a move for a rule of the website's front
 //               page that ended in `> span` (December 28, 2026). This one needs no :has().
 //
+//   "sibling"   a step after a `+` or a `~` that names nothing (`* + *`, `+ :has(x)`). When an element comes or goes among
+//               others, the browser asks such a rule of everything under their parent. Under <body> that is the page: the
+//               Ambience sheet over Now Playing restyled 4,145 elements in the middle of its rise, as the sheet it was
+//               opened from left, for five such rules of five other places (January 2, 2027). `> :not(:first-child)` says
+//               what `> * + *` says, in `:where()` at its weight; `+ :where(li, .ui-row):has(x)` names its own.
+//
 // Read of the source by lib/ui/__tests__/cheapHas.test.ts, and of the built stylesheet, where Tailwind's own rules are
 // too, by scripts/export-walk.mjs, section 88.
 
@@ -72,6 +78,20 @@ function names(step, tags = true) {
   return (tags ? /[.#\w]/ : /[.#]/).test(own.replace(/\*/g, ""));
 }
 
+/** The steps of a selector that stand right after a `+` or a `~` of its own, never one inside brackets. */
+function afterSiblings(s) {
+  const found = [];
+  for (let i = 0; i < s.length; i++) {
+    if (s[i] === "\\") i++;
+    else if (s[i] === "(" || s[i] === "[") i = closes(s, i);
+    else if (s[i] === "+" || s[i] === "~") {
+      const next = steps(s.slice(i + 1))[0];
+      if (next) found.push(next);
+    }
+  }
+  return found;
+}
+
 /** Each dear selector of a stylesheet, and why it is dear. `&` stands for the rule it is nested in and is taken as named. */
 export function dearSelectors(css) {
   const found = [];
@@ -98,6 +118,10 @@ export function dearSelectors(css) {
       if ([parts, ...inner].some((p) => p.slice(0, -1).some((s) => s.includes(":has(")) && !names(p.at(-1).replaceAll("&", ".x")))) found.push({ why: "nameless", selector });
       else if (parts.slice(0, -1).some((s) => s.includes(":has(")) && !names(parts.at(-1).replaceAll("&", ".x"), false) && !/^(body|html)(?![-\w])/.test(parts.at(-1))) found.push({ why: "tag", selector });
     }
+  }
+  for (const [, head] of text.matchAll(/([^{};]*[+~][^{};]*)\{/g)) {
+    if (/^\s*@/.test(head)) continue;
+    for (const selector of list(head.trim())) if (afterSiblings(selector).some((step) => !names(step.replaceAll("&", ".x")))) found.push({ why: "sibling", selector });
   }
   return found;
 }

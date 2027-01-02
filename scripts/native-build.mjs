@@ -308,6 +308,11 @@ const STASH_PATHS = [
   // website (docs/plans/v2.1/suggestions/notes/72-orthodox-history/README.md).
   // Appended, for the reason above.
   ["public", "history", "line"],
+  // Ambience's four newer sounds (2.1, N36, lib/ambience/ambience.ts): on the
+  // website alone and asked for by the apps. The six older ones and every
+  // sound's picture stay in the apps, so they are there with no signal.
+  // Appended, for the reason above.
+  ["public", "audio", "ambience", "web"],
 ];
 
 // Setting them aside, putting them back, and what a stopped build left

@@ -986,12 +986,6 @@ html[data-bible-onward-seen] p[data-onward-hint] {
   mask-image: linear-gradient(to bottom, #000 42%, rgb(0 0 0 / 0.2) 74%, transparent 100%);
  }
 }
-/* An ambience sound's photograph (build 95, note 22), with its own colour under
-   it, melting into the tile's ground the plans' way: faded, never shaded over. */
-.ambience-tile-picture {
- -webkit-mask-image: linear-gradient(to bottom, #000 44%, rgb(0 0 0 / 0.55) 68%, rgb(0 0 0 / 0.16) 86%, transparent 100%);
- mask-image: linear-gradient(to bottom, #000 44%, rgb(0 0 0 / 0.55) 68%, rgb(0 0 0 / 0.16) 86%, transparent 100%);
-}
 /* The slim bar's name, held back until the page's own has gone. */
 [data-mobile-topbar] [data-topbar-title][data-reveal] {
  opacity: 0;
@@ -4838,16 +4832,6 @@ html[data-reading-mode="parchment"][data-look="linen"] { --fast-words-share: 71%
  }
 }
 
-@keyframes ambience-bar {
- 0%,
- 100% {
- transform: scaleY(0.35);
- }
- 50% {
- transform: scaleY(1);
- }
-}
-
 /* `halo-breathe` and `.cell-halo` were both removed here, along with the
    reduced-motion rule that suppressed the first.
 
@@ -7478,7 +7462,7 @@ html[data-input="keyboard"] .search-door:focus-visible {
 }
 
 /* Faces in a row that overlap, each ringed in the ground (a part's Fathers). */
-.face-stack > * + * {
+.face-stack > :where(:not(:first-child)) {
  margin-inline-start: -8px;
 }
 .face-stack > * {
@@ -11842,7 +11826,7 @@ body[data-sheet-up] .journal-add {
   border-end-start-radius: 20px;
   border-end-end-radius: 20px;
 }
-.ui-group :has(.lib-new-edge) + :has(.lib-new-edge) .lib-new-edge {
+.ui-group :has(.lib-new-edge) + :where(li, .ui-row, [data-row]):has(.lib-new-edge) .lib-new-edge {
   top: -2px;
   border-start-start-radius: 0;
   border-start-end-radius: 0;
@@ -11854,72 +11838,8 @@ body[data-sheet-up] .journal-add {
   border-end-end-radius: 0;
   clip-path: inset(0 0 2px 0);
 }
-.ui-group :has(.lib-new-edge) + :has(.lib-new-edge):has(+ * .lib-new-edge) .lib-new-edge {
+.ui-group :has(.lib-new-edge) + :where(li, .ui-row, [data-row]):has(.lib-new-edge):has(+ * .lib-new-edge) .lib-new-edge {
   clip-path: inset(2px 0 2px 0);
-}
-
-/* ── The ambience sheet, redrawn for 2.0 (build 102 note 1) ─────────────────
-   His word: "revamp the whole entire ambiance system in terms of how it looks
-   and the animations and yeah, the overall UI of the ambiance".
-   The stage (components/player/AmbienceSheet.tsx, AmbienceStage): the sound
-   playing as the place it is, its photograph wide across the sheet, faded at
-   its foot into the ground by a mask (never a wash laid over it, so its round
-   corners keep no bright line: lib/ui/__tests__/pictureCorners.test.ts). With
-   two sounds it parts into two halves on the house curve. While a sound
-   plays its picture drifts side to side at one slow, steady speed, and it
-   comes into focus as the sound begins; while it loads it rests, soft. No
-   pulse, no zoom that lands. Reduced motion holds every part still. */
-.amb-stage {
-  grid-template-columns: 1fr 0fr;
-}
-.amb-stage[data-two] {
-  grid-template-columns: 1fr 1fr;
-}
-.amb-pane-picture {
-  -webkit-mask-image: linear-gradient(to bottom, #000 46%, rgb(0 0 0 / 0.62) 72%, rgb(0 0 0 / 0.2) 91%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 46%, rgb(0 0 0 / 0.62) 72%, rgb(0 0 0 / 0.2) 91%, transparent 100%);
-}
-@keyframes amb-drift {
-  from {
-    transform: scale(1.1) translate3d(-2.6%, 0, 0);
-  }
-  to {
-    transform: scale(1.1) translate3d(2.6%, 0, 0);
-  }
-}
-.amb-drift {
-  transform: scale(1.1);
-  filter: blur(8px) brightness(0.8);
-}
-.amb-drift[data-sounding] {
-  filter: none;
-}
-:where([data-motion="full"]) .amb-stage {
-  transition: grid-template-columns 420ms var(--ease-house);
-}
-:where([data-motion="full"]) .amb-pane {
-  transition: opacity 320ms var(--ease-house);
-}
-:where([data-motion="full"]) .amb-drift {
-  transition: filter 700ms var(--ease-house);
-}
-:where([data-motion="full"]) .amb-drift[data-sounding] {
-  animation: amb-drift 38s linear infinite alternate;
-}
-/* A tile: its photograph fills it and melts into its ground at the foot,
-   where the name stands; playing, the photograph is lit a step. */
-.amb-tile-picture {
-  -webkit-mask-image: linear-gradient(to bottom, #000 34%, rgb(0 0 0 / 0.62) 58%, rgb(0 0 0 / 0.2) 80%, transparent 96%);
-  mask-image: linear-gradient(to bottom, #000 34%, rgb(0 0 0 / 0.62) 58%, rgb(0 0 0 / 0.2) 80%, transparent 96%);
-}
-.amb-tile .amb-tile-picture img {
-  filter: brightness(0.86) saturate(0.9);
-}
-.amb-tile[data-lit] .amb-tile-picture img {
-  filter: none;
-}
-:where([data-motion="full"]) .amb-tile .amb-tile-picture img {
-  transition: filter 400ms var(--ease-house);
 }
 
 /* A prayer page's three quiet actions under Begin: Save, Share and About, each its mark beside its word,

@@ -33,6 +33,36 @@ describe("a rule on what a group holds names its own class", () => {
     expect(classes).toEqual([]);
   });
 
+  it("no step after a + or a ~ that names nothing, in any stylesheet of the app or of a component", () => {
+    const sheets = ["app", "components"].flatMap(files).filter((f) => f.endsWith(".css"));
+    expect(sheets.length).toBeGreaterThan(10);
+    expect(sheets.flatMap((f) => dearSelectors(readFileSync(join(ROOT, f), "utf8")).filter((d) => d.why === "sibling").map((d) => `${f}: ${d.selector}`))).toEqual([]);
+  });
+
+  it("knows the ones that restyled the whole page as one sheet rose over another (January 2, 2027)", () => {
+    const why = (selector: string) => dearSelectors(`${selector} { color: red; }`).map((d) => d.why);
+    for (const dear of [
+      ".face-stack > * + *",
+      ".story-words > * + *",
+      ".ui-group > :is(ul, ol) > * + * > :is(.ui-words, .flex-1)::before",
+      ".ui-group :has(.lib-new-edge) + :has(.lib-new-edge) .lib-new-edge",
+      ".a > * ~ :not(:last-child)",
+      ".a > * + ::before",
+    ])
+      expect(why(dear), dear).toEqual(["sibling"]);
+    for (const cheap of [
+      ".face-stack > :where(:not(:first-child))",
+      ".ui-group :has(.lib-new-edge) + :where(li, .ui-row, [data-row]):has(.lib-new-edge) .lib-new-edge",
+      ".ui-group :has(.lib-new-edge):has(+ * .lib-new-edge) .lib-new-edge",
+      "main:has(.rope-page) ~ [data-app-chrome] [data-site-foot]",
+      ".a > li + li",
+      ".a:nth-child(2n + 1) > .b",
+      '[class~="x"] > .b',
+      ".peer\\+x > .b",
+    ])
+      expect(why(cheap), cheap).toEqual([]);
+  });
+
   it("knows the six that had every button of a page worked out again when anything entered it (January 2, 2027)", () => {
     const why = (selector: string) => dearSelectors(`${selector} { color: red; }`).map((d) => d.why);
     for (const dear of [

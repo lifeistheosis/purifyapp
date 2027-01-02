@@ -256,8 +256,8 @@ html[data-look="nightsky"],
  }
  .ui-group > :not(:first-child, .border-t) > :is(.ui-words, .flex-1)::before,
  .ui-group > :not(:first-child, .border-t) > :is(a, button, div, label):first-of-type > :is(.ui-words, .flex-1)::before,
- .ui-group > :is(ul, ol) > * + * > :is(.ui-words, .flex-1)::before,
- .ui-group > :is(ul, ol) > * + * > :is(a, button, div, label):first-of-type > :is(.ui-words, .flex-1)::before {
+ .ui-group > :is(ul, ol) > :where(:not(:first-child)) > :is(.ui-words, .flex-1)::before,
+ .ui-group > :is(ul, ol) > :where(:not(:first-child)) > :is(a, button, div, label):first-of-type > :is(.ui-words, .flex-1)::before {
   content: "";
  }
  /* A row: what leads it, its words, what ends it. Its words are the part that takes the room: `.ui-words`, or `flex-1` in

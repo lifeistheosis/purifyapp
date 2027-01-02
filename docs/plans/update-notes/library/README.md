@@ -45,3 +45,81 @@ the collections that stand in the app already; what is new is that one of them s
 
 **Wanted:** an Orthodox icon with clear rights for Theophany (from January 6), Great Lent and the Transfiguration. Until
 then those seasons show their readings with no picture.
+
+**Mended after Android 127,** from the checker's list and the Overseer's: Back lands where the reader was, the book that
+was opened stays whole behind the page that goes, and a long name in a row is never cut (`a031961c`). After 130: no list
+changes its order while the reader is away. What was read moves down on another day, or the next time the app is opened
+(`lib/reading/visit.ts`).
+
+## Page 3: Ambience (over the Bible, a book, and the full player)
+
+| What | Why | Where |
+|---|---|---|
+| The sound is a place: its painting stands large, whole, with nothing written on it | Six small photographs with a word on each were a list of files. One great picture is somewhere to sit and read | `components/player/AmbienceStage.tsx`, `ambience.module.css` |
+| Ten sounds, each a small painting, in two rows of five. The one that is tapped grows up into the large one | All of them are seen at once, and the one movement of the page is the choice itself | `components/player/AmbienceSheet.tsx`, `lib/ambience/stage.ts` |
+| A second sound comes in beside the first, which makes room. Each has its name and its own volume. A third takes the place of the one that began first | What his own picture shows, two sounds together, kept, and seen as two places side by side | the same |
+| One round button plays what was heard last, and stops everything | In 123 a sound was stopped by finding its tile again | the same |
+| Volume, balance and the timer are there from the first. Nothing opens, grows or goes | In 123 they came in at the first tap and threw the tiles 377 points down under the finger, then back. Now a tap moves the picture and nothing else | the same |
+| Six new pictures for the six sounds: old paintings, one quiet palette, of one century | His tap of January 1: new pictures. Bright photographs stood next to a dark app | `public/audio/ambience/art/`, `docs/licensing/AMBIENCE_PICTURES.md` |
+| Four new sounds: a fire, a night with crickets, a stream, and the wooden board that calls to prayer on Mount Athos | His "more ambience should be added" | `public/audio/ambience/web/`, `docs/licensing/audio-provenance.md` |
+| A line under each name says what is heard and where it was recorded | They are real places, and it is short | `lib/ambience/ambience.ts` |
+| On a computer, and on a phone on its side, the painting stands beside the sounds | One tall column was a phone's shape on a wide screen | `ambience.module.css` |
+
+**The four new sounds stand in his test build alone until he has heard them** (`waits` in `lib/ambience/ambience.ts`). Any
+other build shows the six, in one row, and it is the same sheet. They are fetched when they are played, so the apps do not
+grow by them. His Yes to a sound takes its `waits` away; a No takes the sound out.
+
+**What moves** is a picture that is drawn already, moved by a transform alone, so an old Android moves it without
+drawing it again. With motion off each picture is simply there.
+
+**Measured** on a processor four times slower, the same walk over Android 123 and over this
+(`scripts/ambience-open-walk.mjs`), four times each, the middle of the four. In a second and a half an even motion draws
+90 pictures: this is how many were lost, the longest stand still, and how often something jumped.
+
+| | 123 | This |
+|---|---|---|
+| The sheet opens over the Bible | 22 lost, 242 ms | 18 lost, 150 ms |
+| It closes | 25 lost, 125 ms | 23 lost, 125 ms |
+| A first sound | 28 lost, 133 ms, **30 jumps** | 29 lost, 133 ms, none |
+| A second with it | 43 lost, 217 ms, **24 jumps** | 29 lost, 125 ms, none |
+| One of the two stops | 23 lost, 142 ms, **29 jumps** | 20 lost, 117 ms, none |
+| The volume | 20 lost, 100 ms | 5 lost, 59 ms |
+| The timer | 30 lost, 167 ms | 17 lost, 142 ms |
+| The last one stops | 31 lost, 192 ms, **34 jumps** | 8 lost, 83 ms, none |
+
+From the touch to the first sight of the sheet both take about a fifth of a second: it opens as fast as 123 did, not
+faster, with ten sounds in it where there were six. Over the full player's picture and over Prayers they are level too.
+
+**Found on the way.** Five rules of the stylesheets said "what comes after anything". When a small sheet left the page,
+the browser read the whole page again for them, in the middle of the next sheet's rise: every sheet over every page paid
+for it. All five are written otherwise, they choose the same things as before, and a test refuses a new one
+(`scripts/lib/dear-selectors.mjs`, `lib/ui/__tests__/cheapHas.test.ts`).
+
+**With care:** the wooden board's picture was made on Mount Athos, and the sea's painter is Greek. Both are on the
+heritage list (`lib/marketing/heritagePictures.ts`): they stay in the app, and no store picture, post or advert shows
+them, nor this sheet with them in it.
+
+**Left the page:** the six photographs, Simonopetra over the sea among them, which was his own pick of November 13. They
+are kept in `kept/ambience-photos/`, with their rights, and have a row for the Vault.
+
+## His notes, line by line
+
+| Note | His words, or what stands under them | |
+|---|---|---|
+| N24 | "better reading room system" | Done: pages 1 and 2 |
+| N24 | "with reviews. ratings." | Not yet. In their place a reader says "This helped me" with a few words (his tap of January 1). Next, at a book's end. What others read of it needs a table and his yes, and waits for report and block (N58) |
+| N24 | "cleaner UI" | Done for the front page, a book, a feeling, the themes and the traditions. Left: the councils' shelves, Your books, the reading paths |
+| N24 | "new implementations" | Done: the book lies open where it was left, how long do you have, the day's book, a Father's answer to a feeling, the contents that is searched. Left: the cards for names and hard words |
+| N24 | The chapters have no heading and no names | Done: every chapter of every book has a name |
+| N24 | The title stands twice on the About sheet | Done: once |
+| N24 | The description is cut off with dots | Done: whole |
+| N24 | A thin line crosses the cover | Done: no title and no shade on a picture, so no line |
+| N24 | Open: who may say it, and which new features come first | To be asked with its first drawing |
+| N87 | "call it the library" | Done: everywhere in the app, in all 21 languages |
+| N87 | Old links still work | Done: the address stays |
+| N36 | "anbience design could be revamped" | Done |
+| N36 | "more ambience should be added" | Done in his test build: four. He hears each before any reader does |
+| N36 | "old ambience redesigned": the pictures, the sounds, or both | The pictures, his tap. The six recordings are true and free, and stay |
+| N36 | Bright photographs next to the app's dark look | Done: paintings in quiet color |
+| N37 | "slow and buggy and android" | Done: nothing is thrown about any more, and after the first sound every tap is smoother than in 123. It opens as fast as 123 did, not faster |
+| N37 | "just ensure its smooth" | Measured, above, on a slowed processor. Not yet on an older phone in the hand: his own shows it first |
