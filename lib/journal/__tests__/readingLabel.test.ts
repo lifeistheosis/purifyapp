@@ -35,7 +35,7 @@ const draw = (what: ReactElement, lang = "en") =>
 const rows = (day: ChurchDay, lang = "en") => {
   at.day = day;
   const out = draw(createElement(BeginFrom, { onBegin: () => {} }), lang);
-  return [...out.matchAll(/data-journal-from="reading"[\s\S]*?class="ui-words">([^<]*)<small>([^<]*)<\/small>/g)].map((m) => `${m[1]} · ${m[2]}`);
+  return [...out.matchAll(/data-journal-from="reading"[\s\S]*?class="ui-words">([^<]*)<small>([\s\S]*?)<\/small>/g)].map((m) => `${m[1]} · ${m[2].replace(/<[^>]+>/g, "")}`);
 };
 
 function Kept({ source }: { source: JournalSource }) {

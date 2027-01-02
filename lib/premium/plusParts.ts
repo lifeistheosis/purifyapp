@@ -10,6 +10,7 @@
 //
 // Pure, so the tests can hold it.
 
+import type { AmbienceId } from "@/lib/ambience/ambience";
 import type { BibleId } from "@/lib/bible/downloads/catalog";
 import { CHANT_SAVING } from "@/lib/chants/saving";
 import { TRY_CHAPTER, TRY_WORDS } from "@/lib/premium/plusTry";
@@ -81,8 +82,8 @@ export const PART_COVERS: readonly string[] = ["mary-magdalene.v3.jpg", "nichola
  */
 export const PART_OFFLINE = CHANT_SAVING === "plus" ? ({ slug: "prayer-rope-anthem", cover: "/audio/art/anthem.jpg" } as const) : null;
 
-/** Ambience: how many of the sounds' photographs stand in it: the three its line names, rain, morning birds and a bell. */
-export const PART_SOUNDS = 3;
+/** Ambience: the sounds whose paintings stand in it, the three its line names: rain, morning birds and a bell. None of the three is on the heritage list. */
+export const PART_SOUNDS: readonly AmbienceId[] = ["rain", "birds", "bell"];
 
 /** Compare: beside the app's English, the Greek Church's own text (lib/premium/tryCompare.ts). */
 export const PART_COMPARE: BibleId = "grc-lxx-patriarchal";

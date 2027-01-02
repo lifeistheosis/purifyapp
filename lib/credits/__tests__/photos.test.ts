@@ -19,7 +19,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { COUNCIL_PICTURES } from "@/lib/councils/pictures";
-import { CC_LICENCES, creditFor, isCcLicence, photoCredits } from "@/lib/credits/photos";
+import { CC_LICENCES, creditFor, deedOf, isCcLicence, photoCredits } from "@/lib/credits/photos";
 import { FIGURES } from "@/lib/readAloud/covers";
 import { COUNCIL_COVERS, FEELING_COVERS } from "@/lib/reading/authorCovers";
 import { COVER_ART, WORK_ART } from "@/lib/reading/coverArt";
@@ -65,6 +65,7 @@ describe("the photo credits", () => {
     for (const [name, deed] of Object.entries(CC_LICENCES)) {
       expect(name).toMatch(/^CC BY(-SA)? \d\.\d$/);
       expect(deed).toMatch(/^https:\/\/creativecommons\.org\/licenses\/by(-sa)?\/\d\.\d\/$/);
+      expect(deedOf(name as keyof typeof CC_LICENCES)).toBe(deed);
     }
   });
 
@@ -91,7 +92,7 @@ describe("the photo credits", () => {
     for (const key of ["credits.title", "credits.intro", "credits.by", "credits.source", "credits.cropped", "credits.none"]) {
       expect(page, key).toContain(`"${key}"`);
     }
-    expect(page).toContain("CC_LICENCES[c.licence]");
+    expect(page).toContain("href={deedOf(c.licence)}");
     // The English page leads there, and hands the German page, drawn on the
     // device from its own file (1.9, the reader's language in the apps),
     // whether to lead there too.

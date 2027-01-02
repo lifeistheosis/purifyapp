@@ -16,7 +16,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { AMBIENCE_TRACKS } from "@/lib/ambience/ambience";
+import { ALL_SOUNDS } from "@/lib/ambience/ambience";
 import { COUNCIL_PICTURES } from "@/lib/councils/pictures";
 import { HISTORY_EVENTS } from "@/lib/history/events";
 import { HERITAGE_PICTURES, heritageNamedIn } from "@/lib/marketing/heritagePictures";
@@ -63,12 +63,13 @@ describe("the heritage list", () => {
       if (picture.why) expect(picture.why.length, picture.named).toBeGreaterThan(60);
       else expect(note, picture.named).toContain(picture.named);
     }
-    // The note's 31 and the Joshua cover beside them; then the 27 of "Read again"; less St Anthony's wall painting, gone
-    // from the app since his page took the icon his books wear (January 2027).
-    expect(HERITAGE_PICTURES.filter((p) => !p.why).length).toBeGreaterThanOrEqual(58);
+    // The note's 31 and the Joshua cover beside them; then the 27 of "Read again"; less two gone from the app in January
+    // 2027: St Anthony's wall painting, since his page took the icon his books wear, and Simonos Petra, since the
+    // ambience sounds took new pictures.
+    expect(HERITAGE_PICTURES.filter((p) => !p.why).length).toBeGreaterThanOrEqual(57);
     const places = [
       ...["Dionysiou", "Stavronikita", "Protaton", "Hosios Loukas", "Nea Moni", "Loutraki", "Veria", "Loverdos", "Heraklion", "San Vitale", "Sant'Apollinare Nuovo", "Sancta Sanctorum"],
-      ...["Vatopedi", "Hilandar", "Simonos Petra", "Benaki Museum", "Byzantine and Christian Museum", "Ephorate of Antiquities", "Museum of Icons", "Biblioteca Estense", "Marciana", "Palazzo Medici Riccardi", "Arian Baptistery"],
+      ...["Vatopedi", "Hilandar", "Benaki Museum", "Byzantine and Christian Museum", "Ephorate of Antiquities", "Museum of Icons", "Biblioteca Estense", "Marciana", "Palazzo Medici Riccardi", "Arian Baptistery"],
     ];
     for (const place of places) {
       expect(note, place).toContain(place);
@@ -128,7 +129,6 @@ const ELSEWHERE: Readonly<Record<string, string>> = {
   "history/media/hesychast-councils.v1.jpg": "the Pushkin Museum, Moscow",
   "history/media/council-of-florence-pisanello.jpg": "the Louvre, Paris",
   "history/media/council-of-florence-woodcut.v2.jpg": "a printed book, of which there are many copies",
-  "audio/ambience/bell.jpg": "a chapel's bell gable in Euboea, photographed in 2016: its page names no monument and no age",
 };
 
 /** What a record says of the work, its address read as words: a file's name on Commons often names the place when nothing else does. */
@@ -149,7 +149,7 @@ function records(): { file: string; says: string }[] {
     }
     Object.values(value).forEach(walk);
   };
-  [AUTHOR_COVERS, COUNCIL_COVERS, FEELING_COVERS, WORK_COVERS, COVER_ART, WORK_ART, FIGURES, SAINT_HEROES, SECTION_MEDIA, COUNCIL_PICTURES, AMBIENCE_TRACKS, HISTORY_EVENTS, PRAYER_ICONS].forEach(walk);
+  [AUTHOR_COVERS, COUNCIL_COVERS, FEELING_COVERS, WORK_COVERS, COVER_ART, WORK_ART, FIGURES, SAINT_HEROES, SECTION_MEDIA, COUNCIL_PICTURES, ALL_SOUNDS, HISTORY_EVENTS, PRAYER_ICONS].forEach(walk);
   return out;
 }
 

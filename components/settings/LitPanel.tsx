@@ -11,6 +11,7 @@ import { createContext, useContext, type ReactNode, type Ref } from "react";
 import { NewGlow, NewUntilOpened } from "@/components/library/NewMarks";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { cn } from "@/lib/cn";
+import { choiceColumns } from "@/lib/ui/choiceColumns";
 
 /**
  * The name of the page a section stands on, where the page is one of Settings' parts (2.1, round 12, 7): the
@@ -228,7 +229,7 @@ export function Track<T extends string>({
       aria-label={label}
       className={cn("ui-choice", cols && cols < options.length && "grid")}
       data-faces={faces ? "" : undefined}
-      style={cols && cols < options.length ? { gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` } : undefined}
+      style={cols && cols < options.length ? { gridTemplateColumns: choiceColumns(cols, options.map((o) => o.label)) } : undefined}
     >
       {options.map((o) => (
         <button

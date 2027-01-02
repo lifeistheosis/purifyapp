@@ -262,8 +262,9 @@ describe("what each picture shows is the app's own", () => {
   });
 
   it("ambience, Compare and the plans: the sounds, the Bible and the plan the app has", () => {
-    // The three the line names are the three the picture shows, in its order.
-    expect(AMBIENCE_TRACKS.slice(0, PART_SOUNDS).map((s) => s.id)).toEqual(["rain", "birds", "bell"]);
+    // The three the line names are the three the picture shows, in its order, and every reader has them.
+    expect(PART_SOUNDS).toEqual(["rain", "birds", "bell"]);
+    for (const id of PART_SOUNDS) expect(AMBIENCE_TRACKS.some((s) => s.id === id && !s.waits), id).toBe(true);
     expect(DOWNLOADABLE_BIBLES.some((b) => b.id === PART_COMPARE)).toBe(true);
     expect(TRY_COMPARE_BIBLES.some((r) => r.bible === PART_COMPARE)).toBe(true);
     const plan = READING_PLANS.find((p) => p.id === PART_PLAN.id);

@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { allChapterParams } from "@/lib/bible/books";
 import { SAINTS } from "@/lib/saints/saints";
 import { COUNCILS } from "@/lib/councils/councils";
+import { AGES_WITH_PAGES } from "@/lib/history/ages";
 import { publishedEvents } from "@/lib/history/events";
 import { SITE_URL as SITE } from "@/lib/site";
 import { liveChants } from "@/lib/chants/registry.server";
@@ -117,7 +118,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
-  // History events (published only; drafts never route).
+  // The ages of Orthodox History (2.2), then its events (published only; drafts never route).
+  for (const age of AGES_WITH_PAGES) {
+    entries.push({ url: `${SITE}/history/ages/${age}`, changeFrequency: "monthly", priority: 0.6 });
+  }
   for (const e of publishedEvents()) {
     entries.push({
       url: `${SITE}/history/${e.slug}`,

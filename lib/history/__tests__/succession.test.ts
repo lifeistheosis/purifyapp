@@ -149,7 +149,7 @@ describe("the line's page", () => {
     // Its old slot stays, empty, so the entries after it keep their places.
     expect(build).toMatch(/\("yes this next build include everything and also include the lineage"\)\.[\s\S]{0,300}\n  null,\n/);
     const history = read("app/(app)/history/page.tsx");
-    expect(history).toContain('\n      <SuccessionDoor className="mt-5" />');
+    expect(history).toContain('\n        <SuccessionDoor className="mt-4" />\n        <HistoryFront />');
     expect(history).not.toContain("IS_STATIC_EXPORT");
     expect(read("app/sitemap.ts")).toContain("`${SITE}/history/apostolic-succession`");
   });

@@ -325,6 +325,25 @@
  .pe-plus > p {
   flex: 1 1 calc(168px * var(--letters, 1));
  }
+ /* A link: what it is, and its name with Remove beside it; on a narrow phone, and with the phone's larger letters, the name
+    has the line under it, where it had room for a letter or two (--letters, lib/ui/lettersPrepaint.ts). */
+ .pe-link,
+ .pe-link > div {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+ }
+ .pe-link {
+  flex-wrap: wrap;
+ }
+ .pe-link > div {
+  flex: 1 1 calc(200px * var(--letters, 1));
+  min-width: 0;
+ }
+ .pe-link input {
+  flex: 1;
+  min-width: 0;
+ }
  .pe-label {
   color: var(--ink);
   font-family: var(--font-sans);

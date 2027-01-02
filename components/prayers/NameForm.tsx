@@ -212,6 +212,19 @@ function NamedayChoice({ value, onChange }: { value: string; onChange: (mmdd: st
               onChange(mmdd);
             }}
           />
+          {value ? (
+            <button
+              type="button"
+              data-nameday-none=""
+              onClick={() => {
+                setMonth(null);
+                onChange("");
+              }}
+              className="ui-quiet tap-press mt-2.5 w-full"
+            >
+              {t("reading.filter.clear")}
+            </button>
+          ) : null}
         </div>
       ) : null}
     </div>

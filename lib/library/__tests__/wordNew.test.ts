@@ -101,7 +101,9 @@ describe("how the word looks", () => {
       expect(src.indexOf(name), file).toBeGreaterThan(0);
       expect(at, file).toBeGreaterThan(src.indexOf(name));
     }
-    // A history story's small line stands over its title for every story: the word is in that line, not over it.
-    expect(read("components/history/EventRow.tsx")).toMatch(/<p className="font-sans text-caption font-semibold text-paper\/60 tabular-nums">\s*<NewFirst/);
+    // A history event's small line is its date, under its title (over it where the event opens its age, large): the word
+    // stands first in that line.
+    expect(read("components/history/AgePieces.tsx")).toMatch(/<NewFirst href=\{`\/history\/\$\{event\.slug\}`\}>\s*<span lang="en" dir="ltr">\s*\{event\.displayDate\}/);
+    expect(read("components/history/AgePieces.tsx")).toMatch(/<small>\s*<EventDate event=\{event\} \/>/);
   });
 });
