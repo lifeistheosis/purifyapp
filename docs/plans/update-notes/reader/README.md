@@ -187,6 +187,40 @@ His words, December 29: "better reader settings design and function". The tool h
 
 **An older phone.** With the processor six times slower the sheet stands 399 ms after the tap, where Android 123's stood after 241: it holds more. It was 481 until the sheet rose with only the looks it shows; the other fourteen come once it stands, past the shelf's edge, so nothing seen moves (`useRisen.ts`).
 
-**Seen on the way, for the whole app.** A rule that asks the page what it holds (`html:has(…)`) and ends in a bare `button`, `a` or `h1` makes the browser style every button of the page again whenever anything is put in or taken out. A chapter has two for each verse, so each sheet that opened there styled 210 elements too many, about five times over. Four places ask so: `app/globals.css` (the bar over the picture), `components/discover/door-wall.css`, `components/today/first-screen.css` and the bell's rows (`BellPanel.tsx`). The cure is a name on those buttons in place of the tag, in all four at once, for one alone keeps the cost. Tried on the export, the tap styles 260 elements in place of 422. Told to the design's builder, whose files they are.
+**Seen on the way, for the whole app.** A rule that asks the page what it holds (`html:has(…)`) and ends in a bare `button`, `a` or `h1` makes the browser style every button of the page again whenever anything is put in or taken out. A chapter has two for each verse, so each sheet that opened there styled 210 elements too many, about five times over. Four places ask so: `app/globals.css` (the bar over the picture), `components/discover/door-wall.css`, `components/today/first-screen.css` and the bell's rows (`BellPanel.tsx`). The cure is a name on those buttons in place of the tag, in all four at once, for one alone keeps the cost. Tried on the export, the tap styles 260 elements in place of 422. The design's builder has them (January 2).
 
 The two old sheets, `components/bible/ReaderMoreSheet.tsx` and the shelf `components/reader/ReadingModeChips.tsx`, are in git at `f887e4972`.
+
+### The plans' pages
+
+The builds' checker, on Android 123 (`test-builds/gate-123.md`, find 6): on a tablet and on a phone's side "Acts in 28 days" and "The Nativity Fast" cut the face at the mouth. The rule for it: the whole head, no button and no word on it, at 434, 390 and 360, on a tablet and on the side.
+
+![The list and a plan in Android 123 and now, then the plan on a tablet and on a phone's side](img/plans-heads.jpg)
+
+| What was asked | |
+|---|---|
+| The whole head, on every screen | **Done.** All 16 heads of the list and the eight plans, at nine sizes from 320 to 1280 wide |
+| No button and no word on it | **Done.** The bar over the page is plain now, and the plan's name stands beside the picture |
+
+**What it is, and why.**
+
+- **One card for a plan.** The picture stands whole at its start, two wide by three tall, as an icon is, and the plan's name at its foot. It is the head of the plan's own page and the season's card on the list, so a tap carries the picture from one into the other, and Back carries it home.
+- **The picture is never cut to fit.** Each icon has its head written down by its place in it (`lib/plans/heads.ts`), and every frame is laid round that. Before, a wide strip was cut from a tall icon, and the name faded over what was left.
+- **A tile's picture is a square over its words,** and nothing fades into it: the kings' crowns and the beards are whole.
+- **A name is as large as its longest word allows.** In German and Hungarian a name ran past its tile and was cut, and in Georgian a word broke in two. Now a long word goes down to its own line whole, and is parted with a hyphen only where a whole line cannot hold it. All 21 languages, six sizes, letters up to twice as large (`components/plans/PlanName.tsx`).
+- **In Arabic a day's English notes run from the left,** so their full stop stands at the end.
+- **What it gives up:** the plan's own page has no wide picture at its top any more, and the first day stands about 60 px lower on a phone.
+
+**Proved on the app's own export** (`proof/plans.mjs`): `heads`, `words`, `hand` (taps, Back, a first day marked, motion off) and `looks` (all 23, in English and Arabic, on a phone, a tablet and the side, with the largest letters).
+
+### The reading bar
+
+The builds' checker, on Android 127: where the bar's second row needs two lines the card did not grow, and the speed and the sleep timer fell out of it, under the tabs. At 360 wide at once in Greek, Filipino, Hungarian, Georgian, Polish and Russian. The live site and the apps before it have it too.
+
+![The bar in Greek in Android 123 and now](img/reading-bar.jpg)
+
+- **The cause:** the card read its height from a value that is not handed down, and the value was written on its parent. So it stayed at 112 px whatever it held.
+- **The cure:** the card is as tall as its own rows. Nothing sets a height on it or in it, so it cannot happen with a longer word either.
+- **The speed's button keeps its place.** It was as wide as its words, and moved 23 px under the thumb at each press. Found on the way.
+
+**Proved on the app's own export** (`proof/dock.mjs`): in all 21 languages, at 320, 360, 390, 434 and on the side, with letters up to twice as large, the longest and the shortest names, every speed, the timer's minutes and Listen: each button answers over its whole height. All 23 looks in English and Arabic. Android 123's export fails it in 200 of 271 cards in English alone.
