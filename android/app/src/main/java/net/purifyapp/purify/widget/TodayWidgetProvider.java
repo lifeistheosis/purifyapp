@@ -90,12 +90,34 @@ public abstract class TodayWidgetProvider extends PurifyWidgetProvider {
             float room = pen.w - start - pad;
             WidgetPen.Words date = date(pen, room);
             float foot = pen.h - pad - 1;
-            float fast = WidgetFaces.fast(pen, day, start, foot, room, 13);
+            WidgetPen.Words badge = WidgetFaces.fastWords(pen, day, room, 13, 2);
+            float fast = badge == null ? 0 : badge.height();
             float top = pad + 1;
-            pen.put(date, start, top);
             top += date.height() + 4;
             WidgetPen.Words name = pen.fit(saint, 23, 13, WidgetPen.STRONG, pen.look.ink, room, foot - fast - 8 - top, 5);
             if (!name.whole()) name = pen.fit(saint, 13, 10.5f, WidgetPen.STRONG, pen.look.ink, room, foot - fast - 3 - top, 5);
+            if (!name.whole()) {
+                WidgetPen.Words line = WidgetFaces.fastWords(pen, day, room, 12, 1);
+                if (line != null && line.whole()) {
+                    badge = line;
+                    fast = line.height();
+                    name = pen.fit(saint, 15, 10.5f, WidgetPen.STRONG, pen.look.ink, room, foot - fast - 3 - top, 5);
+                }
+            }
+            // No room for both in words: the fast keeps its mark, beside the date, and the name stands whole.
+            if (!name.whole() && badge != null) {
+                badge = null;
+                fast = 0;
+                name = pen.fit(saint, 19, 10.5f, WidgetPen.STRONG, pen.look.ink, room, foot - top, 5);
+            }
+            if (badge != null) {
+                WidgetFaces.fast(pen, day, badge, start, foot, 13);
+            } else if (!WidgetData.fastBadge(pen.context, day).isEmpty()) {
+                float mark = 8;
+                date = date(pen, room - mark - 7);
+                pen.block(pen.box(start + Math.min(date.reach() + 7, room - mark), pad + 1 + (date.height() - mark) / 2, mark, mark), mark / 2, WidgetFaces.fastColor(pen.look, day));
+            }
+            pen.put(date, start, pad + 1);
             pen.put(name, start, top);
             note(pen, 13.5f, start, top + name.height() + 3, room, foot - fast - 8);
         }
@@ -157,6 +179,10 @@ public abstract class TodayWidgetProvider extends PurifyWidgetProvider {
                 pen.put(pen.set(number, tall * 0.72f, WidgetPen.STRONG, pen.look.ink, room - across - 6, 1), pad, pad - tall * 0.08f);
                 WidgetPen.Words when = pen.fit(WidgetFaces.weekday(context, now), 13, 10, WidgetPen.REGULAR, pen.look.quiet, room - across - 6, 16, 1);
                 pen.put(when, pad, pad + tall - when.height());
+                if (says == null && !WidgetData.fastBadge(pen.context, day).isEmpty()) {
+                    float mark = 8;
+                    pen.block(pen.box(pad + when.reach() + 6, pad + tall - (when.height() + mark) / 2, mark, mark), mark / 2, WidgetFaces.fastColor(pen.look, day));
+                }
                 if (!icon.none()) plate(pen, pen.box(pen.w - pad - across, pad, across, tall));
             }
             pen.put(name, pad, pad + tall + (tiny ? 2 : 8));
