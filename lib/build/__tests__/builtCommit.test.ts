@@ -34,7 +34,7 @@ describe.each(FILES)("%s builds the commit it is given", (file) => {
 
   it("checks that commit out in every job, and names it before anything of it is run", () => {
     const all = jobs(file);
-    expect(all).toHaveLength(file.includes("ios") ? 2 : 1);
+    expect(all).toHaveLength(file.includes("ios") ? 3 : 1);
     for (const job of all) {
       expect(job).toMatch(/^v4\n\s+with:\n\s+ref: \$\{\{ inputs\.tree \}\}\n/);
       // Nothing stands between the checkout and the step but the lines above.

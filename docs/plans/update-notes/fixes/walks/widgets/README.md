@@ -1,4 +1,6 @@
-# Android's widgets, seen without a phone
+# The widgets, seen without a phone
+
+Android's are below. The iPhone's are in `iphone/`, at the end.
 
 Draws every home screen widget from the code that ships, with Android 16's own engine (Robolectric's, with its real graphics), out of what the app's own code hands over. No emulator and no Android SDK. Made for Ven's note 71, January 2, 2027.
 
@@ -21,3 +23,15 @@ The picker's pictures are the same drawings at two thirds, as webp: `today:day`,
 To draw an older commit's widgets for a "before", give `build.sh` that tree and call its provider's `draw(context, 7, variant, wide)` in `Rig.java`.
 
 What it cannot show: a launcher of its own (each places and pads a widget in its own way).
+
+## The iPhone's (`iphone/`)
+
+The two files that lay a face out (`HomeFaces.swift`, `WidgetPen.swift`) know nothing of Apple's screens, so they are compiled for this machine with Swift for Linux. The program reads the same day table and the same hand-over as the widget, and leaves its marks; Chromium measures the letters for it and draws what it left.
+
+1. `iphone/build.sh` after every change to those files (`SWIFTC` names the compiler, from swift.org).
+2. `TZ=America/New_York node --experimental-strip-types --no-warnings --import ./scripts/lib/register-alias.mjs docs/plans/update-notes/fixes/walks/widgets/iphone/look.mjs <name> "<date time>" <families|all> <sizes> <columns> [look=parchment locale=ar letters=1.3 tint=1]` draws one sheet, `$RIG/iphone/out/<name>.png`.
+3. `ONLY=1 ... look.mjs sweep - @<file> - 8` with the file `iphone/sweep.mjs` writes: Today and the countdown on every fast rule, every feast and the longest names of the year, in 21 languages, with the phone's letters at 1 and 1.3, at four sizes. It draws nothing and says only what is wrong: `DOTS` a word cut, `OUT` a mark outside the card, `MARK` a fast shown by its mark alone.
+
+Sizes, in points: `x` 141x141 and `X` 305x141 (the least, a small iPad's), `s` 158x158, `m` 338x158 and `l` 338x354 (a 6.1-inch phone), `S`, `M` and `L` a 6.9-inch one's.
+
+`iphone/photo.sh` photographs them in Apple's own simulator, and so runs only on a Mac: `.github/workflows/ios-release.yml` with `widgets` ticked. `photo.mjs` writes its list of shots, `Photo.swift` takes them with the extension's own `HomeViews.swift`.
