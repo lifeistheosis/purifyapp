@@ -1,0 +1,458 @@
+/* The profile's editor (N41, N42; docs/plans/update-notes/community/profiles/README.md): the reader's card held in sight, and
+   under it or beside it the one part of it that is being chosen. On the look's eleven colors; the card's are its own.
+   How it stands is worked out once, in lib/profile/stage.ts, and said here as data-way. */
+@layer theme, base, components, utilities;
+
+@layer components {
+ /* ── A tile ─────────────────────────────────────────────────────── */
+ .pe-tiles {
+  --w: 72px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--w) * max(1, var(--letters, 1) * 0.86)), 1fr));
+  gap: calc(var(--spacing) * 4) calc(var(--spacing) * 2.5);
+ }
+ .pe-tiles[data-wide] {
+  --w: 98px;
+ }
+ .pe-tile {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  border-radius: 16px;
+  text-align: center;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+ }
+ .pe-swatch {
+  position: relative;
+  display: block;
+  width: 100%;
+  transition: transform var(--duration-fast) var(--ease-house);
+ }
+ .pe-tile:active .pe-swatch {
+  transform: scale(0.96);
+  transition-duration: 90ms;
+ }
+ :where([data-motion="reduce"]) .pe-tile:active .pe-swatch {
+  transform: none;
+ }
+ .pe-plate {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 14px;
+  color: var(--ink);
+ }
+ .pe-plate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--line);
+  pointer-events: none;
+ }
+ /* On the page a plate of the look's own stands as a card does. */
+ .pe-plate.pf-ground:not(.theme-island) {
+  --pf-ground: var(--card);
+ }
+ .pe-ring {
+  position: absolute;
+  inset: -4px;
+  border: 2px solid var(--accent);
+  border-radius: 18px;
+  animation: pf-fade var(--duration-fast) var(--ease-house) backwards;
+ }
+ .pe-off .pe-plate > * {
+  opacity: 0.36;
+ }
+ .pe-own-name {
+  overflow: hidden;
+  max-width: 100%;
+  padding-inline: 6px;
+  font-family: var(--font-sans);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+ }
+ /* A theme on a tile: the card in few strokes. */
+ .pe-mini {
+  position: absolute;
+  inset: 0;
+ }
+ .pe-mini-band {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 42px;
+ }
+ .pe-mini > i {
+  position: absolute;
+  border-radius: 999px;
+ }
+ .pe-mini-face {
+  position: absolute;
+  top: 20px;
+  inset-inline-start: 8px;
+  border-radius: 999px;
+  box-shadow: 0 0 0 3px var(--pf-ground);
+ }
+ .pe-mini-dot {
+  top: 47px;
+  inset-inline-end: 8px;
+  width: 22px;
+  height: 10px;
+  background: var(--accent);
+ }
+ .pe-mini-name {
+  top: 62px;
+  inset-inline-start: 9px;
+  width: 46%;
+  height: 6px;
+  background: var(--ink);
+ }
+ .pe-mini-line {
+  top: 74px;
+  inset-inline-start: 9px;
+  width: 68%;
+  height: 5px;
+  background: var(--quiet);
+ }
+ /* The reader's own two colors: a field over each half of the tile. */
+ .pe-two {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+ }
+ .pe-two > label {
+  position: relative;
+  cursor: pointer;
+ }
+ .pe-two > label > [aria-hidden] {
+  position: absolute;
+  inset-inline-end: 6px;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  margin-top: -10px;
+  border-radius: 999px;
+  box-shadow: 0 0 0 1.5px var(--ink);
+ }
+ .pe-two input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  opacity: 0;
+ }
+
+ /* ── The editor ─────────────────────────────────────────────────── */
+ .pe {
+  --pe-top: 3rem;
+  /* How tall the card is now: what is held under it stands at its foot (ProfileEditor.tsx). */
+  --pe-card: 0px;
+  padding-bottom: calc(var(--spacing) * 28);
+ }
+ html.is-native .pe {
+  --pe-top: calc(3rem + var(--inset-top));
+ }
+ @media (max-width: 767.98px) {
+  html:not(.is-native) .pe {
+   --pe-top: calc(3rem + env(safe-area-inset-top, 0px));
+  }
+ }
+ @media (min-width: 768px) {
+  html:not(.is-native) .pe {
+   --pe-top: 72px;
+  }
+ }
+ .pe-stage {
+  position: sticky;
+  top: var(--pe-top);
+  z-index: 10;
+  min-width: 0;
+ }
+ /* Its ground is a piece of its own, so that its foot can go with what is under it (lib/profile/cardGlide.ts). */
+ .pe-card.pf-ground {
+  position: relative;
+  z-index: 0;
+  overflow: hidden;
+  padding-bottom: 12px;
+  background: none;
+ }
+ .pe-under {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--pf-ground);
+  transition: background-color var(--duration-fast) var(--ease-house);
+ }
+ .pe-card .pf-head {
+  --side: calc(var(--spacing) * 4);
+ }
+ .pe-card .pf-cloth {
+  aspect-ratio: auto;
+  height: var(--pe-band);
+  min-height: 0;
+  max-height: none;
+ }
+ /* Low, the same cloth stands higher, and its foot is seen: it goes there whole. */
+ .pe-card .pf-head[data-size="low"] .pf-cloth {
+  height: var(--pe-band);
+ }
+ .pe-card .pf-head[data-size="low"] > .pf-band {
+  margin-top: calc(46px - var(--pe-band));
+ }
+ /* With the largest letters the card says the name alone, and keeps the room for Before and Now under it. */
+ .pe[data-large] .pe-card :is(.pf-handle, .pf-status) {
+  display: none;
+ }
+ .pe[data-large] .pe-card .pf-name > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+ }
+ .pe[data-large][data-part="look"] .pf-head[data-size="low"] {
+  grid-template-rows: auto auto 44px;
+ }
+ .pe[data-large] .pf-head[data-size="low"] .pf-acts {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  padding-top: 0;
+ }
+ .pe-medals {
+  display: flex;
+  min-height: 34px;
+  gap: 8px;
+  overflow: hidden;
+  padding: 10px calc(var(--spacing) * 4) 0;
+ }
+ /* Their own picture is cut three to one, and is chosen whole. */
+ .pe-card .pf-head:not([data-size="low"]) .pf-band[data-pictured] .pf-cloth {
+  height: auto;
+  aspect-ratio: 3 / 1;
+ }
+ .pe-work {
+  min-width: 0;
+ }
+ /* The three parts of it, and the tools of the first. */
+ .pe-parts {
+  margin-top: calc(var(--spacing) * 3);
+ }
+ .pe-parts > * {
+  padding-inline: 2px;
+ }
+ .pe-hold {
+  position: sticky;
+  top: calc(var(--pe-top) + var(--pe-card));
+  z-index: 9;
+  margin-top: calc(var(--spacing) * 1);
+  padding-block: calc(var(--spacing) * 2);
+  background: var(--page);
+ }
+ /* Seven on a phone of 360; in a longer language, or in larger letters, the row goes on past the edge. */
+ .pe-tools {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+ }
+ .pe-tools::-webkit-scrollbar {
+  display: none;
+ }
+ .pe-tools > button {
+  display: flex;
+  flex: 1 0 auto;
+  min-width: 46px;
+  min-height: 56px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 14px;
+  padding: 4px 3px;
+  color: var(--quiet);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  touch-action: manipulation;
+  transition: background-color var(--duration-fast) var(--ease-house), color var(--duration-fast) var(--ease-house);
+ }
+ .pe-tools > [aria-selected="true"] {
+  background: var(--fill);
+  color: var(--ink);
+ }
+ .pe-check {
+  position: absolute;
+  top: -7px;
+  inset-inline-end: -7px;
+  background: var(--page);
+  outline: 3px solid var(--page);
+ }
+ /* As tall as what is left of a phone's screen, so that a short set of choices does not let the page drop under a finger. */
+ .pe[data-way="stack"] .pe-choices {
+  min-height: calc(100vh - var(--pe-top) - var(--pe-card) - 190px);
+ }
+ .pe-waits {
+  padding-top: calc(var(--spacing) * 3);
+ }
+ .pe-waits > span {
+  height: 68px;
+  margin-bottom: 25px;
+  border-radius: 14px;
+  background: var(--card);
+ }
+ .pe-set {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--spacing) * 5);
+  padding-top: calc(var(--spacing) * 3);
+  animation: pf-fade var(--duration-fast) var(--ease-house) backwards;
+ }
+ .pe-plus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+ }
+ .pe-plus > p {
+  flex: 1 1 calc(168px * var(--letters, 1));
+ }
+ .pe-label {
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+ }
+ .pe-season {
+  display: grid;
+  gap: 2px;
+ }
+ /* The words and what is shared: one group under the other. */
+ .pe-groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--spacing) * 9);
+  padding-top: calc(var(--spacing) * 6);
+  animation: pf-fade var(--duration-fast) var(--ease-house) backwards;
+ }
+ .pe-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--spacing) * 4);
+ }
+ /* The saint's row is a field among fields, at their own edges. */
+ .pe-group .ui-row {
+  width: 100%;
+  margin-inline: 0;
+ }
+ .pe-said {
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.5;
+ }
+ /* On the card: another picture, the whole of it, and how it was before. */
+ .pe-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+ }
+ .pe-face > span {
+  position: absolute;
+  inset-inline-end: -5px;
+  bottom: -3px;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--ink);
+  box-shadow: 0 0 0 3px var(--pf-ground);
+ }
+ .pe-eye {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 8px;
+  z-index: 2;
+ }
+ .ui-choice.pe-beside > * {
+  padding-inline: 12px;
+ }
+
+ /* ── How it stands ──────────────────────────────────────────────── */
+ /* Larger than half of the screen it would hide what is chosen: it goes up with the page. */
+ .pe[data-loose] :is(.pe-stage, .pe-hold) {
+  position: static;
+ }
+ .pe:is([data-way="side"], [data-way="wide"]) {
+  display: grid;
+  grid-template-columns: minmax(0, 290px) minmax(0, 1fr);
+  align-items: start;
+  column-gap: calc(var(--spacing) * 6);
+ }
+ .pe:is([data-way="side"], [data-way="wide"]) .pe-card {
+  border-radius: 22px;
+  box-shadow: 0 0 0 1px var(--line);
+ }
+ .pe:is([data-way="side"], [data-way="wide"]) .pe-hold {
+  top: var(--pe-top);
+ }
+ .pe:is([data-way="side"], [data-way="wide"]) .pe-parts {
+  margin-top: 0;
+ }
+ .pe[data-way="side"] .pe-stage {
+  top: calc(var(--pe-top) + 8px);
+ }
+ .pe[data-way="wide"] {
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+ }
+ /* Both are held under the bar, so that the shorter stays beside the longer. */
+ .pe[data-way="wide"] :is(.pe-stage, .pe-work) {
+  position: sticky;
+  top: calc(var(--pe-top) + 20px);
+ }
+ /* While words are written, a card taller than the screen goes up until its foot shows: what is written stands there. */
+ .pe[data-way="wide"]:not([data-part="look"]) .pe-stage {
+  top: min(calc(var(--pe-top) + 20px), calc(100vh - var(--pe-card) - 20px));
+ }
+ .pe[data-way="wide"] .pe-card.pf-ground {
+  padding-bottom: 0;
+ }
+ .pe[data-way="wide"] .pe-card .pf-head {
+  --side: calc(var(--spacing) * 5);
+ }
+ .pe-title {
+  grid-column: 1 / -1;
+  margin-bottom: calc(var(--spacing) * 6);
+ }
+ @media (min-width: 1024px) {
+  .pe[data-way="wide"] {
+   grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+   column-gap: calc(var(--spacing) * 12);
+  }
+  .pe[data-way="wide"] .pe-tiles {
+   --w: 92px;
+  }
+  .pe[data-way="wide"] .pe-tiles[data-wide] {
+   --w: 124px;
+  }
+ }
+}
+
+/* On a phone the card lies to both edges, under the bar. Outside the layers, as .pf-whole is (profile.css). */
+.pe[data-way="stack"] > .pe-stage {
+ margin: calc(var(--spacing) * -6) calc(var(--spacing) * -4) 0;
+}
+.pe[data-way="stack"] .pe-hold {
+ margin-inline: calc(var(--spacing) * -4);
+ padding-inline: 8px;
+ border-bottom: 1px solid var(--line);
+}

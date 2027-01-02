@@ -26,10 +26,13 @@ const TONE = { unsaved: "text-paper/70", ok: "text-paper/80", error: "text-rose-
 
 export function SaveStrip({
   line,
+  atEnd = false,
   children,
 }: {
   /** What it says, or null when there is nothing to say: then it leaves. */
   line: StripLine | null;
+  /** In the apps, at the side where the choices are, off the card that stands beside them. */
+  atEnd?: boolean;
   /** Reset and Save, while there is something to save. */
   children?: ReactNode;
 }) {
@@ -62,11 +65,12 @@ export function SaveStrip({
     ? "pointer-events-none motion-safe:animate-[undo-out_200ms_cubic-bezier(0.4,0,1,1)_forwards]"
     : "pointer-events-auto motion-safe:animate-[undo-in_220ms_cubic-bezier(0.22,1,0.36,1)_backwards]";
   const words = (
-    <p role="status" className={cn("min-w-0 flex-1 whitespace-pre-line font-sans text-detail", TONE[drawn.tone])}>
+    // Beside the buttons, and over them where the phone's letters leave no room for both.
+    <p role="status" className={cn("min-w-[min(100%,calc(84px*var(--letters,1)))] flex-1 whitespace-pre-line font-sans text-detail", TONE[drawn.tone])}>
       {drawn.text}
     </p>
   );
-  const actions = <div className="flex shrink-0 items-center gap-2">{children}</div>;
+  const actions = <div className="ms-auto flex shrink-0 items-center gap-2">{children}</div>;
 
   if (native) {
     return (
@@ -81,7 +85,8 @@ export function SaveStrip({
       >
         <div
           className={cn(
-            "mx-auto flex min-h-14 max-w-md items-center gap-3 rounded-[18px] bg-card py-1.5 pe-1.5 ps-4 shadow-float ring-1 ring-inset ring-line",
+            "flex min-h-14 max-w-md flex-wrap items-center gap-x-3 rounded-[18px] bg-card py-1.5 pe-1.5 ps-4 shadow-float ring-1 ring-inset ring-line",
+            atEnd ? "me-0 ms-auto" : "mx-auto",
             motion,
           )}
         >
@@ -101,7 +106,7 @@ export function SaveStrip({
         motion,
       )}
     >
-      <div className="mx-auto flex w-full max-w-[640px] items-center justify-between gap-3">
+      <div className="mx-auto flex w-full max-w-[640px] flex-wrap items-center justify-between gap-x-3">
         {words}
         {actions}
       </div>

@@ -117,7 +117,6 @@ const NAMED: Named = {
   "components/bible/GreekLine.tsx: rgba(183,176,163,0.45)": "a matched Greek word's pill beside the verse (VerseRow's own, taken out with the Greek line in 2.0): a warm grey that reads on every palette, with the palette's own ink on it",
   "components/calendar/PhoneCalendar.tsx: rgb(${meta.rgb} / 0.13)": "the fast's own tone, the Church's register, laid thin over the page",
   "components/community/ActionMenu.tsx: bg-black/20": WELL,
-  "components/community/profile/ProfileEditor.tsx: bg-black/55": DIM,
   "components/profile/ImageCropSheet.tsx: bg-black": "the ground a photograph is cropped on: " + DIM,
   "components/councils/DocumentsDoor.tsx: to-black/75": "a picture's scrim, so the words over the picture are read",
   "components/whats-new/ReleaseBannerPicture.tsx: bg-black/25": "a veil over the update's picture, a shade under the words that follow it (his note 56 again, 2026-12-25: \"its too bright\")",
