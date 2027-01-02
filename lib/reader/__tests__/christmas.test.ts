@@ -216,7 +216,10 @@ describe("the look", () => {
   });
 
   it("makes the tab bar's lit tab red, in this look alone", () => {
-    expect(CSS).toContain('html[data-look="christmas2026"] [data-tab-link="lit"] {\n color: var(--color-festal);');
+    expect(CSS).toContain('[data-tab-link="lit"] {\n color: var(--tab);');
+    const tabs = [...fs.readFileSync(path.join(process.cwd(), "app/looks.css"), "utf8").matchAll(/\/\* (.+?) \*\/\n[^{]+\{[^}]*--tab: var\(--(\w+)\);/g)].map((m) => [m[1], m[2]]);
+    expect(tabs.length).toBeGreaterThan(20);
+    expect(tabs.filter(([, color]) => color !== "ink")).toEqual([["2026 Christmas", "accent"]]);
     expect(code("components/nav/MobileTabBar.tsx")).toContain('data-tab-link={active ? "lit" : ""}');
   });
 

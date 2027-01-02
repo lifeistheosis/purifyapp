@@ -293,7 +293,6 @@ describe("where the marks stand", () => {
       "components/chants/ChantRow.tsx",
       "components/reading/CoverRow.tsx",
       "components/history/EventRow.tsx",
-      "components/mobile/SoftTiles.tsx",
       "components/settings/LitPanel.tsx",
       "components/prayers/home/PrayersHome.tsx",
     ]) {

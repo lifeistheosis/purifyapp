@@ -87,6 +87,8 @@ What building it changed in this order, each the smallest change that keeps what
 
 **6. What is left.** O, the old names, the marks of step 2. Then the test that refuses a color or a share of one by hand: it begins with the list as it is (a share in 735 files, a color in 124) and only gets shorter. In the end `named.mjs` shows D and K alone.
 
+   **Changed, January 2.** Two kinds stay beside D and K. A rule that answers for every light look at once (`data-reading-mode="parchment"`, which each light look wears) is not a look by name: it stays where a picture is cut otherwise under a solid bar. And Night sky's own stars. What is left besides stands on pages that other sections draw anew (`../all-in.md`): it goes when each of them has landed.
+
 ## What goes, and what it was for
 
 Read a group before you take it out: `named.mjs --list L` prints each rule with the note over it, and his words stand in some. What he asked for in one look is kept, or goes into `left.md`.

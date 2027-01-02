@@ -50,8 +50,10 @@ describe("Pray together's head", () => {
 
   it("melts the icon into the page's own ground, on every palette", () => {
     const shade = bodies(".community-head-shade");
-    expect(shade).toContain("var(--color-night) 96%");
-    expect(bodies('html[data-reading-mode="parchment"] .community-head-shade')).toMatch(/#f1e8d4 96%/);
+    expect(shade).toContain("var(--page) 96%");
+    // One rule for every look: in a light one it is laid deeper, by --light.
+    expect(css).not.toMatch(/\] \.community-head-shade/);
+    expect(shade).toContain("calc(55% + 27% * var(--light))");
   });
 
   it("lays the section over the picture's foot, not under it", () => {
@@ -67,7 +69,7 @@ describe("the lights", () => {
   });
 
   it("hold no shadow under the name on paper, and keep the open word's rule", () => {
-    expect(bodies('html[data-reading-mode="parchment"] .community-on-picture .community-head-title')).toMatch(/text-shadow:\s*none;/);
+    expect(bodies(".community-on-picture .community-head-title")).toMatch(/text-shadow: 0 2px 18px rgb\(0 0 0 \/ calc\(0\.8 - 0\.8 \* var\(--light\)\)\);/);
     // The open word's rule is ::before (::after is .hit-44's, the word's 44px to a finger).
     expect(bodies('.community-tab[aria-selected="true"]::before')).toMatch(/background/);
   });

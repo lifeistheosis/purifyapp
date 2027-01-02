@@ -85,7 +85,7 @@ Their year again, for others to see: 1080 by 1920, thirty pictures a second, und
 | How many times they prayed is left out, and one switch puts it in | "Take heed that ye do not your alms before men" (Matthew 6:1, 5-6). It is theirs to decide. Which prayer it was is in no film |
 | No sound | A chant in it would need its singers' yes for every place it may be sent to |
 
-**What may leave the phone in it.** The saint's icon stands in the film only where its source and its licence are on record as free (`data` of `lib/saints/iconRights.ts`, 200 and more of them) and where it is not on the list of pictures held in Greece or Italy (`lib/marketing/heritagePictures.ts`). Otherwise the film shows the leaf of the saint's day, with the name. The Nativity is the Royal Collection's, free and on record.
+**What may leave the phone in it.** The saint's icon stands in the film only where its source and its licence are on record as free (`lib/saints/iconRights.ts`: more than 200 of them are) and where it is not on the list of pictures held in Greece or Italy (`lib/marketing/heritagePictures.ts`). Otherwise the film shows the leaf of the saint's day, with the name. The Nativity is the Royal Collection's, free and on record.
 
 | Which phone | How it is made |
 |---|---|
@@ -110,13 +110,34 @@ Their year again, for others to see: 1080 by 1920, thirty pictures a second, und
 
 So four things hold: **Save alone is enough**, so nobody has to post anything. The reward is said before, in one plain line. It is never tied to a rating, a review or an install. And the file goes out through the phone's own sheet.
 
+## It comes by itself, once
+
+His words: "a one- time event, and it sticks to the user's account, so it doesn't just replay every time they open the app."
+
+| Choice | Why |
+|---|---|
+| It plays over Today, once the reader has rested at its top for a moment: no finger on the glass, no window, no tour, not further down the page | It never takes the screen from somebody who has begun something. Who begins within twenty seconds is left alone until their next visit |
+| Before it opens, their account is asked whether it has played elsewhere, and their year is put together | Nobody is taken to an empty page. Without a connection it waits for another day |
+| That it has played is kept on the phone and in the account's own record: yes, and nothing more. No time, no device, no table of ours | It is how the account remembers which news was seen, and what the privacy page says of that |
+| From July 1 to December 31, 2027, by the phone's own day | After that the next year's is on its way. In Settings it stays |
+| A newcomer's first week is left alone | Everything is new to them then. They see it when the week is over |
+| With nobody signed in it is Purify's own year. When they sign in later, their own plays once as well, if there is anything to tell | They are two different stories |
+| It has its turn among the windows that open by themselves: after the tour and a saved day, before Keep Plus, a gift, and the store's rating window last of all. Never within a minute of another | One at a time |
+| On the website: on a computer, for who is signed in | In a phone's browser the website is there to bring people to the app |
+| It closes back to Today, and one line there says "Find it again in Settings." | They know where it is, and are told once |
+| A test build keeps it under a name of its own | July's is still to come on Ven's own phone |
+
+**What it cannot do.** An app older than the version that carries it cannot play it: that reader sees it on the website, once a push has put it there. The notification of July 1 is Admin's, at Ven's word that day.
+
+**Again:** a row in Settings, under What's new. The door for the users' Vault is ready (`components/wrapped/WrappedDoor.tsx`): their year laid in the colors of the look they wear. Both stand from the day it opens.
+
 ## Where it lives
 
 | | |
 |---|---|
 | The page | `/wrapped/`, over the whole screen |
 | The dates, and the year in its name | One file: `lib/wrapped/dates.ts`. 2026's days, open from July 1, 2027. Its name is **Purify 2026 Wrapped** (Ven's tap, January 2) |
-| It plays once by itself | The account remembers it, as it remembers the Christmas look. No table |
+| It plays once by itself | `lib/wrapped/byItself.ts` says for whom, `components/wrapped/WrappedByItself.tsx` waits for the moment |
 | Again | From Settings and from the users' Vault |
 | Put together | On the phone, from the reader's own rows and from what the phone keeps. Nothing is sent, nothing is stored |
 | In a test build | Open now, with a door on You, and with made-up readers to try |
@@ -129,7 +150,55 @@ So four things hold: **Save alone is enough**, so nobody has to post anything. T
 4. All the scenes, for every kind of reader. **Done.**
 5. The look of 2026, and how it is given. **Done.**
 6. The video, Save and Share. **Done.**
-7. Once by itself, and again from Settings.
+7. Once by itself, and again from Settings. **Done.** In the users' Vault when that page is built.
 8. The checks: all the looks, the largest letters, Arabic, a narrow phone, a phone on its side, an old phone, motion off, a screen reader.
 
 Each lands on the branch as soon as it is whole.
+
+## His words, line by line
+
+| He said | Where it stands |
+|---|---|
+| "Purify wrapped. That is the official term", and "Purify 2027 wrapped", "a 2026 recap" | **Done.** Its name is Purify 2026 Wrapped: his tap of January 2 |
+| "it drops July 1st" | **Done.** It opens by itself on July 1, 2027. One line in one file |
+| "I don't think it should be a local thing. I think it should be a website push" | **Another way.** The player and its words travel in the app, and it opens on the day by its date. So it works on every phone at once, and the year is put together on the phone, never on our side. What the website adds is what they gave others in Community, and the same pages for who reads there: both need his yes to a push before July |
+| "it sticks to the user's account, so it doesn't just replay every time they open the app" | **Done** |
+| "it gives them a badge, a first year badge" | **The scene is there, and the badge is on its way.** The chat of the profiles strikes it. Its line comes back into the scene the day it has landed |
+| "the animation should be insane, should be top tier", "cleanly, highly animated", "our own unique style" | **Done:** the stones |
+| "not only what they've done at Purify, but what we've done as Purify" | **Done:** scenes 2 to 12 are theirs, 13 to 16 are ours |
+| "how many times they prayed" | **Done:** scene 5 |
+| "the books they've read" | **Done:** scene 7. What can be told of 2026 is the reading plans and the works of the Fathers read to their end. A chapter of the Bible was kept nowhere before 2.1, so next year's tells them |
+| "how much time they spent on Purify, if that's tracked" | **Not told.** It is not tracked, and the privacy page promises so |
+| "if it's a new user ... all they're gonna receive is a ... recap on Purify" | **Done:** whole and beautiful, and nobody is told that something is missing |
+| "Purify's biggest highlights, its goals, its biggest months" | **Done:** the eight months, what is in the app today, where it goes |
+| "Don't bring up any revenue" | **Kept.** No money and no count of readers is in any scene or any file |
+| "Purify recap is going to be within the Purify wrapped" | **Done:** it begins at scene 13, "And this was Purify's." |
+| "unique to the user and the user's denomination, the user's activity ... think of it as like an onboarding ... Whatever the user picked, it's gonna change their experience on what it shows them, the animations it shows" | **Done:** "What changes for whom", above |
+| "at the very end, it should be a replayable video that the user can save, and the user should be able to share it on their any platform. So there's a share button" | **Done:** the film |
+| "some type of incentive ... a unique theme to unlock", "No free premium" | **Done:** 2026 Marble, for a save or a share. No Plus |
+| "every single year at the end of the year" | **The player is ready for it.** The next year needs its own months, its own look, and its dates |
+| The users' Vault holds "the 2026 recap" (N86) | **The door is ready.** It goes in when that page is built |
+
+## What waits for a yes
+
+**1. His priest** reads the personal words before July: [`for-his-priest.md`](for-his-priest.md). Ten questions first, then every line with who sees it. A test holds the page and the app to the same words (`lib/wrapped/__tests__/priest.test.ts`).
+
+**2. The privacy page's line, legal text: it waits for Ven's typed yes.** A paragraph of its own, under "Signed in", after the one on the news they have seen. Nothing of it is laid.
+
+> **Purify 2026 Wrapped.** Your year is put together on your own device, from what your account and the device already keep: the days you were here, how many prayers you checked off (never which), what you read to its end, what you kept, your patron saint and your badges. Our server counts one thing for it, and answers you alone: how much you gave others in the Community, never to whom. Nothing new about you is stored, except two marks with your account: that it has played, so no other device plays it again, and that its look is yours. The video is made on your device, and leaves it only when you save or share it.
+
+> **Purify 2026 Wrapped.** Dein Jahr wird auf deinem eigenen Gerät zusammengestellt, aus dem, was dein Konto und das Gerät ohnehin behalten: die Tage, an denen du hier warst, wie viele Gebete du abgehakt hast (nie, welche), was du bis zum Ende gelesen hast, was du aufbewahrt hast, dein Namenspatron und deine Abzeichen. Unser Server zählt dafür nur eines und antwortet nur dir: wie viel du anderen in der Community gegeben hast, nie, wem. Nichts Neues über dich wird gespeichert, außer zwei Vermerken in deinem Konto: dass es abgespielt wurde, damit kein anderes Gerät es noch einmal abspielt, und dass sein Look dir gehört. Das Video entsteht auf deinem Gerät und verlässt es nur, wenn du es speicherst oder teilst.
+
+**3. A push of the website** before July 1, for the address that counts what they gave (`/api/wrapped`). Without it that one scene is left out, and nothing else changes.
+
+## Where each number comes from
+
+| The number | From |
+|---|---|
+| The days, the longest run, the months | The days with a mark of theirs in 2026 (`prayer_completions`). Counted on the phone |
+| How many times they prayed | The same rows, without the day's marks, the plans and the readings. The database is asked for the number alone, never for which |
+| What they read to its end | The plans with their account, the works of the Fathers on the phone, each with its day in 2026 |
+| What they kept | The phone: saved verses, highlights, notes, saints, each with a day in 2026 |
+| What they gave | The website counts it for them alone: Amens, posts and answers that stand, greetings of 2026 |
+| Their badges | Those with a day in 2026, without the ones they keep off their profile |
+| What is in the app today | Counted from the app's own files when it is built (`lib/wrapped/purify.ts`) |

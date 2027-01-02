@@ -14,7 +14,7 @@
 //   Prayers        the English a reader prays in
 //   The calendar   the Church, the reckoning, the patron saint
 //   On this device the downloads, Export your library, the clicks, the widget, animations
-//   Purify         Privacy, Support Purify, What's new, About, the Discord
+//   Purify         Privacy, Support Purify, What's new, Purify 2026 Wrapped once it is open, About, the Discord
 //   Testers mode   admins alone (the server says who: app/api/admin/whoami)
 //
 // Every setting of one or two choices is here and is one tap. A page of its own is for what fills one: Your account,
@@ -53,6 +53,7 @@ import { Download } from "@/components/ui/icons/Download";
 import { Lampada } from "@/components/ui/icons/Lampada";
 import { Lock } from "@/components/ui/icons/Lock";
 import { Plus } from "@/components/ui/icons/Plus";
+import { Play } from "@/components/ui/icons/Play";
 import { PlusCheck } from "@/components/premium/PremiumUI";
 import { usePremiumTier } from "@/lib/entitlements/usePremiumTier";
 import { Share } from "@/components/ui/icons/Share";
@@ -107,6 +108,8 @@ import { useShowSupporterMark } from "@/lib/profile/useShowSupporterMark";
 import { READING_THEMES } from "@/lib/reader/readingModes";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { movePage } from "@/lib/ui/inPageMove";
+import { todayKey } from "@/lib/rhythm/dayKey";
+import { isOpen } from "@/lib/wrapped/dates";
 
 import { FirstFocus, useOnboardedAgain } from "./FirstFocus";
 import { ButtonRow, LinkRow, PageNamed, Row, Section, Switch, Track } from "./LitPanel";
@@ -366,12 +369,15 @@ const DISCORD_INVITE = "https://discord.gg/VzBYYUsNJ6";
 
 function AboutSection({ developer }: { developer: boolean }) {
   const { t } = useTranslate();
+  // From July 1, 2027, by the reader's own day (N85; lib/wrapped/dates.ts).
+  const wrapped = useSyncExternalStore(noSubscribe, () => isOpen(todayKey()), () => false);
   return (
     <Section id="about" title={t("settings.eyebrow")}>
       {/* No second line under these: each name says what it opens. */}
       <LinkRow href="/privacy" icon={<Shield size={20} />} label={t("footer.privacy")} />
       <LinkRow href="/support" icon={<Lampada size={20} />} label={t("nav.supportPurify")} />
       <LinkRow href="/whats-new" icon={<TimelineList size={20} />} label={t("nav.whatsNew")} />
+      {wrapped ? <LinkRow href="/wrapped" icon={<Play size={20} />} label={t("wrappedNew.name")} /> : null}
       <LinkRow href="/about" icon={<Info size={20} />} label={t("nav.about")} />
       <LinkRow href={DISCORD_INVITE} external icon={<Discord size={20} />} label={t("settings.joinDiscord")} />
       {developer ? <LinkRow href="/account/developer" icon={<Bolt size={20} strokeWidth={1.7} />} label={t("ui.developer")} /> : null}

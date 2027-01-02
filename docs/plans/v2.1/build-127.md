@@ -64,8 +64,24 @@ branch the same hour (`504150c5b`, `205fd92c8`). Nothing in the app is wrong by 
 editor of the Community profile is 401 px wide on every phone narrower than that (Ven's is 434). The six new pages are each new at a
 glance, and 761 of their controls answer on their whole height in Dark at his size.
 
-The gate on the same commit (run 53240491132), started 03:12 UTC, and the checker, who went over to it at 03:24 UTC. Their word is
-written here when it stands.
+**The gate on the same commit** (run 53240491132, 03:12 to 04:42 UTC, all 84 walks with a record but one): 5,810 controls tapped, 26 failed.
+Beside 124's run 306 of its lines are the same, 62 new, 80 gone.
+
+- **One real fault, 22 of the 26:** in the Library, back from a book in the rows of lives, the page stands some 325 px too low
+  (`/reading/`, both languages). With the Library's chat since 04:47 UTC.
+- The other four: on Prayers the side icons move under the finger. That is the design: the one that is tapped travels to the middle.
+- **Motion:** in the Library "See all", "5 min" and "20 min" change more than half the screen in one frame. With the same chat.
+- Tried by hand on the built app and no faults: Begin on Today (filmed: Today fades as the prayer rises, no empty frame); "Your Church" and
+  "Modern English" in What's new (each lands on its row in Settings, 174 px from the top; the walk asks for old addresses); Romanian at
+  360 wide in Your rule (two lines, whole).
+- Most of the other new lines ask for the Library and the Settings as they stood before 125.
+
+**The checker, to 04:44 UTC:** nothing that would stop Ven. Right: the verse to learn, the profile's editor, the Florilegium with and without Plus, the
+picker with larger letters and in Arabic, every door of the 222 saints' pages that have them, the Wrapped's own year, both new stories. Its finds, each
+with its chat: "Begin" on a treatise opens the reading page too far down (old, live too); the Paschal Canon stands first in Chants from Palm
+Sunday on (old, live too; to be mended before April 25); the Florilegium sends to a page that has no Gather; one thing with two names in
+three places; the head of "Fear and worry" cuts the Angel's head; the reading bar over a chapter on narrow phones (old). It writes
+`../update-notes/test-builds/check-127.md` and goes on with 128.
 
 ## His steps
 

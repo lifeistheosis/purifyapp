@@ -143,8 +143,10 @@
  --color-premium-soft: #c7c7cb;   /* eyebrows and small badges */
  --color-comment: #f2594e;        /* the red mark on a verse with commentary */
  --color-comment-hover: #ff7a6e;
- --color-social-ig: #f06292;      /* footer pills, brand hues */
- --color-social-reddit: #ff4500;
+ /* Two other companies' marks, and in a light look a shade of them that reads on paper: 4.7:1 and more on every one of
+    them under its own 7% tint, Stone the least kind (2026-11-29). */
+ --color-social-ig: color-mix(in srgb, #a82456 calc(100% * var(--light)), #f06292);
+ --color-social-reddit: color-mix(in srgb, #962a00 calc(100% * var(--light)), #ff4500);
  --color-on-paper: #49424e;       /* text on a paper-filled button */
 
  /* Gradient stops used in hero / feature cards */
@@ -2167,16 +2169,12 @@ html.is-native .saint-web-room {
 }
 /* The middle icon's light behind him: a grey from the icon's own lightness,
    never its hue (St Macarius's golden fresco lit the ground gold, the owner's
-   photo of build 84), so white light on the dark grounds. On Parchment a
-   white light cannot be seen: the icon is a soft ink shade there. */
+   photo of build 84), so white light on the dark grounds. In a light look a
+   white light cannot be seen: the icon is a soft ink shade there (--light). */
 .saint-web-light {
- filter: blur(52px) grayscale(1) brightness(1.15);
- opacity: calc(0.3 * var(--saint-web-arrive, 1));
+ filter: blur(52px) grayscale(1) brightness(calc(1.15 - 0.45 * var(--light)));
+ opacity: calc((0.3 - 0.18 * var(--light)) * var(--saint-web-arrive, 1));
  will-change: translate;
-}
-html[data-reading-mode="parchment"] .saint-web-light {
- filter: blur(52px) grayscale(1) brightness(0.7);
- opacity: calc(0.12 * var(--saint-web-arrive, 1));
 }
 /* The glide from one saint's web to another's (the build 80 note 55,
    lib/saints/webGlide.ts): each saint's place, size and fade, the threads and
@@ -2435,8 +2433,8 @@ html.is-native .saint-web-putback {
    status bar the bar pads for (.tab-topbar above).
    lib/nav/__tests__/oneTopBar.test.ts holds those classes, so a change to the
    bar's height is a change here too. On a tablet the bar stays solid and the
-   picture sits under it, in the column. Its own look is the You block, after
-   .masthead-picture. Prayers opened so until 2.1 (N25). */
+   picture sits under it, in the column. Its own look is the You block,
+   below. Prayers opened so until 2.1 (N25). */
 .you-hero {
  --hero-top: calc(3.75rem + 1px);
 }
@@ -2469,18 +2467,11 @@ html.is-native .you-hero {
    holds them. The plain values first are for a WebView without color-mix
    (Android before 111). */
 .words-halo {
- text-shadow: 0 0 1px rgb(16 16 19 / 0.95), 0 0 3px rgb(16 16 19 / 0.9), 0 0 6px rgb(16 16 19 / 0.8);
+ text-shadow: 0 0 1px var(--page), 0 0 3px var(--page), 0 0 6px var(--page);
  text-shadow:
-  0 0 1px color-mix(in srgb, var(--color-night) 95%, transparent),
-  0 0 3px color-mix(in srgb, var(--color-night) 90%, transparent),
-  0 0 6px color-mix(in srgb, var(--color-night) 80%, transparent);
-}
-html[data-reading-mode="parchment"] .words-halo {
- text-shadow: 0 0 1px rgb(241 232 212 / 0.95), 0 0 3px rgb(241 232 212 / 0.9), 0 0 6px rgb(241 232 212 / 0.8);
- text-shadow:
-  0 0 1px color-mix(in srgb, var(--color-night) 95%, transparent),
-  0 0 3px color-mix(in srgb, var(--color-night) 90%, transparent),
-  0 0 6px color-mix(in srgb, var(--color-night) 80%, transparent);
+  0 0 1px color-mix(in srgb, var(--page) 95%, transparent),
+  0 0 3px color-mix(in srgb, var(--page) 90%, transparent),
+  0 0 6px color-mix(in srgb, var(--page) 80%, transparent);
 }
 /* The same halo, closer at the letters, for small words whose strokes are
    thin (1.9, Gate 4b's fault A, mended by Updates 92). Under a stroke a
@@ -2491,20 +2482,12 @@ html[data-reading-mode="parchment"] .words-halo {
    under the letters almost whole and reaches no further than the first, so
    the line looks as it did. lib/ui/__tests__/wordsOnPictures.test.ts holds it. */
 .words-halo.words-halo-close {
- text-shadow: 0 0 1px rgb(16 16 19 / 0.95), 0 0 1px rgb(16 16 19 / 0.95), 0 0 3px rgb(16 16 19 / 0.9), 0 0 6px rgb(16 16 19 / 0.8);
+ text-shadow: 0 0 1px var(--page), 0 0 1px var(--page), 0 0 3px var(--page), 0 0 6px var(--page);
  text-shadow:
-  0 0 1px color-mix(in srgb, var(--color-night) 95%, transparent),
-  0 0 1px color-mix(in srgb, var(--color-night) 95%, transparent),
-  0 0 3px color-mix(in srgb, var(--color-night) 90%, transparent),
-  0 0 6px color-mix(in srgb, var(--color-night) 80%, transparent);
-}
-html[data-reading-mode="parchment"] .words-halo.words-halo-close {
- text-shadow: 0 0 1px rgb(241 232 212 / 0.95), 0 0 1px rgb(241 232 212 / 0.95), 0 0 3px rgb(241 232 212 / 0.9), 0 0 6px rgb(241 232 212 / 0.8);
- text-shadow:
-  0 0 1px color-mix(in srgb, var(--color-night) 95%, transparent),
-  0 0 1px color-mix(in srgb, var(--color-night) 95%, transparent),
-  0 0 3px color-mix(in srgb, var(--color-night) 90%, transparent),
-  0 0 6px color-mix(in srgb, var(--color-night) 80%, transparent);
+  0 0 1px color-mix(in srgb, var(--page) 95%, transparent),
+  0 0 1px color-mix(in srgb, var(--page) 95%, transparent),
+  0 0 3px color-mix(in srgb, var(--page) 90%, transparent),
+  0 0 6px color-mix(in srgb, var(--page) 80%, transparent);
 }
 
 /* The bar over the picture: clear, its round buttons on plates, until the
@@ -2544,22 +2527,14 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
  }
  html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not([data-bar-solid]) [data-tab-topbar] h1,
  html:has(.you-hero):not([data-bar-solid]) [data-tab-topbar] h1 {
-  text-shadow: 0 0 1px rgb(16 16 19 / 0.95), 0 0 1px rgb(16 16 19 / 0.95), 0 0 3px rgb(16 16 19 / 0.9), 0 0 6px rgb(16 16 19 / 0.8);
+  text-shadow: 0 0 1px var(--page), 0 0 1px var(--page), 0 0 3px var(--page), 0 0 6px var(--page);
   text-shadow:
    0 0 1px color-mix(in srgb, var(--color-night) 95%, transparent),
    0 0 1px color-mix(in srgb, var(--color-night) 95%, transparent),
    0 0 3px color-mix(in srgb, var(--color-night) 90%, transparent),
    0 0 6px color-mix(in srgb, var(--color-night) 80%, transparent);
  }
- /* Paper under the ink on Light, an old WebView's too, as .words-halo's. */
- html[data-reading-mode="parchment"]:has(.you-hero):not([data-bar-solid]) [data-tab-topbar] h1 {
-  text-shadow: 0 0 1px rgb(241 232 212 / 0.95), 0 0 1px rgb(241 232 212 / 0.95), 0 0 3px rgb(241 232 212 / 0.9), 0 0 6px rgb(241 232 212 / 0.8);
-  text-shadow:
-   0 0 1px color-mix(in srgb, var(--color-night) 95%, transparent),
-   0 0 1px color-mix(in srgb, var(--color-night) 95%, transparent),
-   0 0 3px color-mix(in srgb, var(--color-night) 90%, transparent),
-   0 0 6px color-mix(in srgb, var(--color-night) 80%, transparent);
- }
+
 }
 
 /* How a picture at the top and the words on it come in, the picture slowly and
@@ -2604,32 +2579,6 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
  background: var(--color-paper);
 }
 
-/* ── A tile with its picture whole and its name on it (1.8, note 72) ──
-   PictureTile (components/mobile/SoftTiles.tsx). Every surface is the ground
-   and the ink and their mixes, so it holds in every palette. The rgb values
-   come first for a WebView without color-mix (Android before 111). Prayers'
-   practices were such tiles until 2.1 (N25).
-
-   A picture tile's shade is the page's ground, laid over the picture's foot
-   under the name; the words keep a soft shadow over the picture. On
-   Parchment the shade is paper and the words the ink, so the paper lies
-   deeper under them than a dark shade needs to (ink on half a picture is
-   lost in it) and their shadow is a halo of the paper. On a phone whose letters are set larger the words stand
-   higher on the picture, and the shade rises with them (--letters, lib/ui/phoneTextSize.ts). */
-.tile-shade {
- --rise: calc((var(--letters, 1) - 1) * 50%);
- background: linear-gradient(180deg, transparent calc(26% - var(--rise)), rgb(16 16 19 / 0.82) 100%);
- background: linear-gradient(180deg, transparent calc(26% - var(--rise)), color-mix(in srgb, var(--color-night) 82%, transparent) calc(100% - var(--rise)));
-}
-/* On Candlelight the shade is a little deeper at the foot: over the Compline
-   icon (the Hours tile after nine at night) the name read 2.99:1 at 82%, and
-   large words need 3:1 (the gate's final run of 2026-11-12). */
-html[data-reading-mode="candlelight"] .tile-shade {
- background: linear-gradient(180deg, transparent calc(26% - var(--rise)), color-mix(in srgb, var(--color-night) 85%, transparent) calc(100% - var(--rise)));
-}
-html[data-reading-mode="parchment"] .tile-shade {
- background: linear-gradient(180deg, transparent calc(30% - var(--rise)), color-mix(in srgb, var(--color-night) 70%, transparent) calc(62% - 1.4 * var(--rise)), color-mix(in srgb, var(--color-night) 92%, transparent) 100%);
-}
 /* The prayer rope's hand light (components/prayers/PrayerRope.tsx; his yes of 2026-12-19, "beautiful"): the lit turn
    of the rope shows only in a soft band on the hand's line, level with the count, so a knot catches the light as it
    slides in and leaves it in shade. The band is the box itself, 128px above the line and as much below it
@@ -2639,42 +2588,10 @@ html[data-reading-mode="parchment"] .tile-shade {
  -webkit-mask-image: linear-gradient(180deg, transparent, rgb(0 0 0 / 0.15) 24px, rgb(0 0 0 / 0.5) 48px, rgb(0 0 0 / 0.85) 68px, #000 88px, #000 168px, rgb(0 0 0 / 0.85) 188px, rgb(0 0 0 / 0.5) 208px, rgb(0 0 0 / 0.15) 232px, transparent 256px);
  mask-image: linear-gradient(180deg, transparent, rgb(0 0 0 / 0.15) 24px, rgb(0 0 0 / 0.5) 48px, rgb(0 0 0 / 0.85) 68px, #000 88px, #000 168px, rgb(0 0 0 / 0.85) 188px, rgb(0 0 0 / 0.5) 208px, rgb(0 0 0 / 0.15) 232px, transparent 256px);
 }
-/* A tile whose picture is pale where a two-line name stands starts its shade higher (lib/prayers/iconCrops.ts,
-   deepShade). "Learn to pray" breaks onto two lines on a 360 to 390px phone, and its first line stood on the three
-   Hierarchs' white omophoria at 2.19:1 on Candlelight (Gate 2.1-3, finding B); with this it reads 4.08:1 there at
-   360px and 6.26:1 at 390. Parchment keeps its own wash, which already held it (4.43:1). */
-.tile-shade-deep,
-html[data-reading-mode="candlelight"] .tile-shade-deep {
- background: linear-gradient(180deg, transparent 14%, color-mix(in srgb, var(--color-night) 46%, transparent) 44%, color-mix(in srgb, var(--color-night) 86%, transparent) 100%);
-}
-.tile-name {
- text-shadow: 0 1px 8px rgb(0 0 0 / 0.6);
-}
-.tile-line {
- text-shadow: 0 1px 6px rgb(0 0 0 / 0.7);
-}
-html[data-reading-mode="parchment"] .tile-name,
-html[data-reading-mode="parchment"] .tile-line {
- text-shadow: 0 0 8px color-mix(in srgb, var(--color-night) 90%, transparent);
-}
-/* Candlelight's ink is the dimmest of the dark palettes. A tile's line, at
-   the 80 percent it is written in, read 4.28:1 on its picture where it runs
-   to two lines (Your rule's tile on Prayers, the gate's third run,
-   2026-11-11). There it is drawn at 88, about 4.9:1. A lit tile's line is
-   the whole ink already and is not touched. */
-html[data-reading-mode="candlelight"] :not([data-lit]) > .tile-line {
- color: color-mix(in srgb, var(--color-paper) 88%, transparent);
-}
-/* The tile that is now, the Hours in the Hour the clock is in: a ring of the
-   ink and a soft white glow; on Parchment the ring alone, and the paper's
-   own warm shadow. */
+/* The tile that is now, among the saints' groups (components/saints/SaintsBrowser.tsx): a ring of the ink. */
 .tile-lit {
  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.7);
- box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--color-paper) 70%, transparent);
-}
-html[data-reading-mode="parchment"] .tile-lit {
- box-shadow: 0 0 0 1.5px rgb(43 35 23 / 0.7);
- box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--color-paper) 70%, transparent);
+ box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ink) 70%, transparent);
 }
 /* A part folds open in 240 ms on the house curve, its rows rising a few pixels
    into place, as the saints' readings do on Today: the sources of a plan's day
@@ -3522,39 +3439,6 @@ html.is-native .shop-thread-end {
  animation: none;
 }
 
-/* The niche a section's icon stands in (components/mobile/SectionMasthead,
-   the portrait plate): the palette's raised surface with a warm light from
-   the side the icon is on, the same light the shop's vitrine gives a piece.
-   Tokens only, so it follows every palette, Light included. */
-.icon-niche {
- background:
-  radial-gradient(70% 95% at 86% 42%, color-mix(in srgb, var(--color-premium) 20%, transparent), transparent 70%),
-  linear-gradient(160deg, color-mix(in srgb, var(--color-paper) 6%, var(--color-night-soft)) 0%, var(--color-night-soft) 100%);
-}
-[dir="rtl"] .icon-niche {
- background:
-  radial-gradient(70% 95% at 14% 42%, color-mix(in srgb, var(--color-premium) 20%, transparent), transparent 70%),
-  linear-gradient(200deg, color-mix(in srgb, var(--color-paper) 6%, var(--color-night-soft)) 0%, var(--color-night-soft) 100%);
-}
-
-/* The wide plate's picture (components/mobile/SectionMasthead.tsx, the Bible
-   tab, and You's until note 71, 1.8): faded at its foot into a ground of the
-   page's night laid under it, by a mask with the wash's own figures, in
-   place of the wash that lay over it. The plate clips each layer to its
-   round corners on its own, so on a pixel the curve only partly covers, the
-   wash covered only part of the picture under it: a thin line of the picture
-   showed round the two foot corners, where the wash is darkest (the line the
-   owner's build 80 note 1 found on Discover's bands). Masked, the picture is
-   faded before it is clipped, so the edge is as dark as the wash. The
-   figures are how much of the picture shows, the wash's turned over: 5% at
-   the foot, 55% at 26% of the way up, all of it from 58% up (the wash was
-   95%, 45% and nothing). A mask reads only the alpha, so its black is no
-   colour on any palette. Nothing here moves. */
-.masthead-picture {
- -webkit-mask-image: linear-gradient(to top, rgb(0 0 0 / 0.05) 0%, rgb(0 0 0 / 0.55) 26%, rgb(0 0 0) 58%);
- mask-image: linear-gradient(to top, rgb(0 0 0 / 0.05) 0%, rgb(0 0 0 / 0.55) 26%, rgb(0 0 0) 58%);
-}
-
 /* ── You: the Ladder, then the day (1.8, note 71) ──
    The owner's pick A of r3-25 (2026-10-31, "A, the ladder, then the day";
    components/you/YouHero.tsx). The Ladder of Divine Ascent runs from the top
@@ -3585,7 +3469,7 @@ html.is-native .shop-thread-end {
  padding-top: calc(var(--hero-top) + 5.6rem);
 }
 .you-hero-ring {
- box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.85);
+ box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ink) 80%, transparent);
 }
 .you-hero-empty {
  background-color: rgb(255 255 255 / 0.04);
@@ -3596,9 +3480,6 @@ html.is-native .shop-thread-end {
 .you-mark {
  background: var(--fill);
  box-shadow: inset 0 0 0 1px var(--line);
-}
-html[data-reading-mode="parchment"] .you-hero-ring {
- box-shadow: 0 0 0 1.5px rgb(43 35 23 / 0.75);
 }
 /* The life kept at the Ladder's foot (components/you/LifeKept.tsx): the
    prayer rope and the week's line stand on the page itself, as Today's rope
@@ -4437,51 +4318,6 @@ html.is-native ::-webkit-scrollbar {
  --fast-fast: 170 170 176;
  --fast-free: 40 200 140;
  --fast-normal: 183 176 163;
-
- /* The colour the page darkens toward at its foot, and the sheen on a raised
-    card. Both were literal black and literal white, which is exactly what
-    stops working when the ground turns to parchment. */
- --menaion-vignette: 0 0 0;
-}
-
-/* Page surface: a faint radial vignette so the page feels like a lit room,
- layered over a low-opacity parchment grain (an SVG noise pattern). */
-.menaion-surface {
- position: relative;
- /* Grain, tone wash, and the vignette, as three layers of ONE background on
-    the element itself.
-
-    The grain used to be a `position: fixed; inset: 0` pseudo-element under
-    `mix-blend-mode: overlay`, and the season wash below was a second one.
-    Two full-viewport composited planes, blended, repainted for every scroll
-    frame, on the screen whose complaint was that scrolling stutters. Worse,
-    they bought nothing: `.menaion-surface > *` lifts the direct children to
-    z-index 1, and two of those children paint opaque backgrounds, so both
-    planes were completely hidden behind the readings band and the whole grid
-    block, which is most of the page. Cost on every frame, visible over the
-    hero only.
-
-    As background layers they scroll with the content, occlude correctly, and
-    cost one paint. `overlay` also had to go: against a near-black ground it
-    is close to a no-op in the shadows and only lifts where the pixel beneath
-    is already bright, so it was texturing the text rather than the field. A
-    flat low alpha does what the grain was for. */
- background-image:
- url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E"),
- radial-gradient(
- 120% 80% at 50% -10%,
- rgb(var(--tone, 183 176 163) / 0.06) 0%,
- transparent 55%
- ),
- radial-gradient(
- 80% 60% at 50% 120%,
- rgb(var(--menaion-vignette) / 0.35) 0%,
- transparent 60%
- );
-}
-.menaion-surface > * {
- position: relative;
- z-index: 1;
 }
 
 /* Rubricated red, small utility for feast-saint names, fast labels, and
@@ -4510,61 +4346,6 @@ html[data-reading-mode="parchment"][data-look="lavender"] { --fast-words-share: 
 html[data-reading-mode="parchment"][data-look="olive"] { --fast-words-share: 60%; }
 html[data-reading-mode="parchment"][data-look="stone"] { --fast-words-share: 54%; }
 html[data-reading-mode="parchment"][data-look="linen"] { --fast-words-share: 71%; }
-
-/* Kalendrium toggle, typographic header with a gold-underlined active
- state, used in the Old/New calendar style switcher. */
-.kalendrium-active {
- /* `var()`, not `rgb(var())`. --color-paper is a hex, so `rgb(#ffffff)` was
-    invalid and the browser dropped the whole declaration: the active toggle
-    has been inheriting its colour rather than setting it. The fallback never
-    fired either, because the variable IS defined, just not as a triplet.
-    Underline follows the accent token instead of a stale hard-typed warm
-    gold that stopped matching --color-gold when that went neutral. */
- color: var(--color-paper);
- font-weight: 600;
- border-bottom: 2px solid var(--color-gold-soft);
- padding-bottom: 2px;
-}
-
-/* Season-aware page tinting: when --season-tone is set on the page wrapper
- (via toneVars(seasonTone(currentSeason(today)))), it overlays the
- menaion vignette with the season's liturgical color. */
-.menaion-surface[data-season]::after {
- content: "";
- /* Absolute, not fixed. This was the second full-viewport fixed plane; see
-    the note on .menaion-surface. Anchored to the page it scrolls with the
-    content and paints once. `top: 0; height: 60vh` because the wash comes
-    from the top of the page and fades out well before the fold, so there is
-    no reason to keep a full-page layer alive for it. */
- position: absolute;
- inset: 0 0 auto 0;
- height: 60vh;
- pointer-events: none;
- z-index: 0;
- background: radial-gradient(
- 100% 65% at 50% 0%,
- rgb(var(--season-tone, 183 176 163) / 0.07) 0%,
- transparent 60%
- );
-}
-
-/* Hero cross entrance: a fade + slide-in from the right on first paint,
- timed to match the left-hand copy cascade. Pure CSS so it fires without
- client JS (and in background tabs).
- Used by components/marketing/HeroChristIcon.tsx (the hero cross). */
-@keyframes hero-cross-in {
- from { opacity: 0; transform: translateX(80px); }
- to { opacity: 1; transform: translateX(0); }
-}
-.hero-cross-in {
- animation: hero-cross-in 900ms var(--ease-house) both;
- animation-delay: 240ms;
-}
-:where([data-motion="reduce"]) .hero-cross-in {
- animation: none;
- opacity: 1;
- transform: none;
-}
 
 /* Hero copy entrance: a gentle fade + rise on first paint. Staggered via
  inline animation-delay on each element (badge first, then heading and
@@ -5341,7 +5122,6 @@ html[data-reading-mode="parchment"] {
     wrong on a light ground. The vignette is a warm grey of the paper's own
     ink, as light as the khaki it was (120 100 60) and with none of its gold
     (1.8, refinement 2). */
- --menaion-vignette: 110 100 84;
 
  /* Liturgical and fasting registers, darkened to hold contrast on paper.
     Same hues, same order, same meanings; only the luminance moves. The
@@ -5383,13 +5163,6 @@ html[data-reading-mode="parchment"] {
    A new surface with a literal dark background needs one or the other, or
    it breaks for every reader on Light, which is free. */
 
-/* Two other companies' marks, in a shade of their own that reads on paper: 4.7:1 and more on every light look under its
-   own 7% tint, Stone the least kind (2026-11-29). */
-html[data-reading-mode="parchment"] {
- --color-social-ig: #a82456;
- --color-social-reddit: #962a00;
-}
-
 /* The Premium pill, silver (1.8): on paper the sheen is a pale pearl, lit
    along its top edge, inside a hairline of the ink. A white glow cannot be
    seen on a light page, so the word is plain ink and the halo is a soft
@@ -5420,19 +5193,7 @@ html[data-reading-mode="parchment"] .lm-hero {
   linear-gradient(180deg, #f6efe0 0%, #f1e8d4 55%, #ebe1cb 100%) !important;
 }
 
-/* A white image drawn for a dark ground (the home page's cross): ink. */
-html[data-reading-mode="parchment"] .lm-invert {
- filter: invert(0.9) sepia(0.3) drop-shadow(0 8px 30px rgb(70 52 20 / 0.22));
-}
 
-/* Wells: bg-black/20 and /30 set a panel or a field a shade into a dark
-   page; on paper they turned grey mud under ink. A warm shade instead, of
-   the page's own ink (a khaki gold until refinement 2 of 1.8).
-   Heavier blacks are dim overlays behind a sheet and stay as they are. */
-html[data-reading-mode="parchment"] .bg-black\/20,
-html[data-reading-mode="parchment"] .bg-black\/30 {
- background-color: rgb(43 35 23 / 0.05);
-}
 /* Fields follow the page: a date or time picker forced to the dark scheme
    opened as a black panel over paper. */
 html[data-reading-mode="parchment"] :where(input, select, textarea) {
@@ -5441,12 +5202,6 @@ html[data-reading-mode="parchment"] :where(input, select, textarea) {
 
 html[data-reading-mode="parchment"] .dark-island :where(input, select, textarea) {
  color-scheme: dark;
-}
-html[data-reading-mode="parchment"] .dark-island .bg-black\/20 {
- background-color: rgb(0 0 0 / 0.2);
-}
-html[data-reading-mode="parchment"] .dark-island .bg-black\/30 {
- background-color: rgb(0 0 0 / 0.3);
 }
 
 /* A card painted in a reader's theme (components/community/profile/ProfileCard.tsx,
@@ -5464,17 +5219,6 @@ html[data-reading-mode="parchment"] .dark-island,
 /* A full-height hero is the page, so it is black. */
 html[data-reading-mode="black"] .lm-hero {
  background: #000000 !important;
-}
-
-/* The calendar lays a paper grain and two faint washes, the day's colour
-   and the season's, over its page. Here they would be the only lit pixels
-   of the ground, so the page stays black. Today's cell keeps its
-   ring in the day's tone: that is a mark, not the ground. */
-html[data-reading-mode="black"] .menaion-surface {
- background-image: none;
-}
-html[data-reading-mode="black"] .menaion-surface[data-season]::after {
- content: none;
 }
 
 /* A field's example words: the second voice (app/pieces.css), in the base
@@ -6754,7 +6498,8 @@ body[data-overlay-open="1"] .testers-mark { display: none; }/* ── Settings: 
  position: absolute;
  pointer-events: none;
 }
-/* Centred by its own margins, so it stands in the middle in Arabic too. */
+/* Centred by its own margins, so it stands in the middle in Arabic too. In a light look nothing glows: the light is a
+   fainter shade of the ink, as the gift's is, and no ember rises. */
 .earned-pool {
  inset-inline: 0;
  top: 50%;
@@ -6762,7 +6507,7 @@ body[data-overlay-open="1"] .testers-mark { display: none; }/* ── Settings: 
  height: 300px;
  margin: -150px auto 0;
  border-radius: 999px;
- background: radial-gradient(closest-side, color-mix(in srgb, var(--color-gold-pale) 22%, transparent) 0%, color-mix(in srgb, var(--color-gold-pale) 9%, transparent) 46%, transparent 100%);
+ background: radial-gradient(closest-side, color-mix(in srgb, var(--ink) calc(22% - 13% * var(--light)), transparent) 0%, color-mix(in srgb, var(--ink) calc(9% - 5% * var(--light)), transparent) 46%, transparent 100%);
  animation: earned-pool 1500ms var(--ease-house) both;
 }
 .earned-mandorla {
@@ -6772,7 +6517,7 @@ body[data-overlay-open="1"] .testers-mark { display: none; }/* ── Settings: 
  height: 216px;
  margin: -108px auto 0;
  border-radius: 50%;
- box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-gold-pale) 22%, transparent);
+ box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 20%, transparent);
  animation: earned-mandorla 1100ms var(--ease-house) 200ms both;
 }
 .earned-ember {
@@ -6781,7 +6526,7 @@ body[data-overlay-open="1"] .testers-mark { display: none; }/* ── Settings: 
  width: 3px;
  height: 3px;
  border-radius: 999px;
- background-color: var(--color-gold-pale);
+ background-color: color-mix(in srgb, var(--ink) calc(100% - 100% * var(--light)), transparent);
  opacity: 0;
  animation: earned-ember 1300ms cubic-bezier(0.3, 0.8, 0.4, 1) both;
 }
@@ -6894,16 +6639,6 @@ body[data-overlay-open="1"] .testers-mark { display: none; }/* ── Settings: 
 :where([data-motion="reduce"]) .earned-ember {
  animation: none;
  opacity: 0;
-}
-/* On Light and the light looks nothing glows: the light is a shade of ink, as the gift's is. */
-html[data-reading-mode="parchment"] .earned-pool {
- background: radial-gradient(closest-side, color-mix(in srgb, var(--color-paper) 9%, transparent) 0%, color-mix(in srgb, var(--color-paper) 4%, transparent) 46%, transparent 100%);
-}
-html[data-reading-mode="parchment"] .earned-mandorla {
- box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-paper) 20%, transparent);
-}
-html[data-reading-mode="parchment"] .earned-ember {
- display: none;
 }
 
 /* The verse's number, over the size's slider in Settings. */
@@ -7681,11 +7416,8 @@ html[data-input="keyboard"] .search-door:focus-visible {
  background-size: cover;
  background-position: center;
  filter: blur(22px) grayscale(1) brightness(1.15);
- opacity: 0.42;
+ opacity: calc(0.42 - 0.12 * var(--light));
  pointer-events: none;
-}
-html[data-reading-mode="parchment"] .whole-icon-light {
- opacity: 0.3;
 }
 .whole-icon-picture {
  position: absolute;
@@ -7892,11 +7624,8 @@ html[data-reading-mode="parchment"] .whole-icon-light {
  background-size: cover;
  background-position: center;
  filter: blur(48px) grayscale(1) brightness(1.15);
- opacity: 0.26;
+ opacity: calc(0.26 - 0.1 * var(--light));
  pointer-events: none;
-}
-html[data-reading-mode="parchment"] .reader-light {
- opacity: 0.16;
 }
 /* The part's own heading stands on that light. */
 .reader-part-heading {
@@ -8449,7 +8178,8 @@ html[data-reading-mode="parchment"] .reader-light {
    little larger, and melts into the page under the switch. 900ms is past the
    duration ladder's top on purpose, as the Prayers picture's is: a picture
    arriving behind the head is the exception the ladder names. With motion
-   off it is simply there. On a wide screen it fades at its sides too. */
+   off it is simply there. On a wide screen it fades at its sides too. In a
+   light look the icon is a watermark behind the ink of the name. */
 @keyframes community-picture-in {
  from {
   opacity: 0;
@@ -8460,20 +8190,17 @@ html[data-reading-mode="parchment"] .reader-light {
  animation: community-picture-in 900ms var(--ease-house) backwards;
 }
 .community-head-shade {
- background: linear-gradient(to bottom, rgb(16 16 19 / 0.55) 0%, rgb(16 16 19 / 0.25) 34%, rgb(16 16 19 / 0.72) 64%, #101013 96%);
+ background: linear-gradient(to bottom, transparent, var(--page) 96%);
  background: linear-gradient(
   to bottom,
-  color-mix(in srgb, var(--color-night) 55%, transparent) 0%,
-  color-mix(in srgb, var(--color-night) 25%, transparent) 34%,
-  color-mix(in srgb, var(--color-night) 72%, transparent) 64%,
-  var(--color-night) 96%
+  color-mix(in srgb, var(--page) calc(55% + 27% * var(--light)), transparent) 0%,
+  color-mix(in srgb, var(--page) calc(25% + 49% * var(--light)), transparent) calc(34% + 6% * var(--light)),
+  color-mix(in srgb, var(--page) calc(72% + 18% * var(--light)), transparent) calc(64% + 6% * var(--light)),
+  var(--page) 96%
  );
 }
 .community-on-picture .community-head-title {
- text-shadow: 0 2px 18px rgb(0 0 0 / 0.8);
-}
-html[data-reading-mode="parchment"] .community-on-picture .community-head-title {
- text-shadow: none;
+ text-shadow: 0 2px 18px rgb(0 0 0 / calc(0.8 - 0.8 * var(--light)));
 }
 @media (min-width: 768px) {
  .community-head-picture {
@@ -8483,11 +8210,6 @@ html[data-reading-mode="parchment"] .community-on-picture .community-head-title 
 }
 :where([data-motion="reduce"]) .community-head-img {
  animation: none;
-}
-
-/* On paper the icon is a watermark behind the ink of the name. */
-html[data-reading-mode="parchment"] .community-head-shade {
- background: linear-gradient(to bottom, rgb(241 232 212 / 0.82) 0%, rgb(241 232 212 / 0.74) 40%, rgb(241 232 212 / 0.9) 70%, #f1e8d4 96%);
 }
 
 /* ── Making a post: a page of its own (1.8) ──
@@ -8528,8 +8250,8 @@ html[data-reading-mode="parchment"] .community-head-shade {
 /* A round plate over the picture: the page's own night, see-through, no blur
    (a blurred layer over a picture repaints on every frame on Android). */
 .compose-plate {
- background-color: rgb(16 16 19 / 0.55);
- background-color: color-mix(in srgb, var(--color-night) 55%, transparent);
+ background-color: var(--page);
+ background-color: color-mix(in srgb, var(--page) 55%, transparent);
 }
 /* The bar's ground and title and the slim row under it, once the head has
    folded (the doors gone up under the bar), as on a saint's page: they fade
@@ -8585,10 +8307,6 @@ html[dir="rtl"] .compose-line[data-cut] {
 :where([data-motion="reduce"]) .compose-fold,
 :where([data-motion="reduce"]) [data-folded] .compose-fold {
  transition: none;
-}
-html[data-reading-mode="parchment"] .compose-plate {
- background-color: rgb(241 232 212 / 0.55);
- background-color: color-mix(in srgb, var(--color-night) 55%, transparent);
 }
 
 /* Route entrance. The in-app routes wrap their page content in
@@ -10469,12 +10187,9 @@ html[data-reading-mode="parchment"] .name-color-jordan:not(.dark-island *) { bac
  position: absolute;
  inset: -7px;
  border-radius: 9999px;
- background: radial-gradient(closest-side, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0));
+ background: radial-gradient(closest-side, color-mix(in srgb, var(--ink) calc(55% - 27% * var(--light)), transparent), transparent);
  pointer-events: none;
  animation: rope-pulse 2400ms ease-in-out infinite;
-}
-html[data-reading-mode="parchment"] .rope-knot-pulse::after {
- background: radial-gradient(closest-side, rgb(43 35 23 / 0.28), rgb(43 35 23 / 0));
 }
 @keyframes rope-pulse {
  0%, 100% { opacity: 0.2; transform: scale(0.8); }
@@ -11206,11 +10921,8 @@ html[data-candle-season] .prayer-light-breath {
    go quiet again. By opacity, never by colour: a colour is painted again on every frame, under the reader's finger, and
    made the pull slower than it was (docs/plans/v2.1/desktop/chapter-end/). Light's quiet ink is 70, as the shares above say. */
 [data-way-on] :is([data-way-line], svg) {
- opacity: 0.6;
+ opacity: calc(0.6 + 0.1 * var(--light));
  transition: opacity 450ms linear;
-}
-:where(html[data-reading-mode="parchment"]) [data-way-on] :is([data-way-line], svg) {
- opacity: 0.7;
 }
 html [data-way-on][data-end-held] :is([data-way-line], svg) {
  opacity: 1;
@@ -11773,13 +11485,6 @@ html[data-look] .lm-hero {
 html[data-look] .lm-hero[role="dialog"] {
  background: var(--color-night) !important;
 }
-/* A light look on Light's rules. Light's own surfaces are paper typed in as
-   cream; under a look each is the look's own paper, mixed from its tokens,
-   so no cream is left on a pink, a lilac or a white page. */
-html[data-look][data-reading-mode="parchment"] .community-head-shade {
- background: linear-gradient(to bottom, color-mix(in srgb, var(--color-night) 82%, transparent) 0%, color-mix(in srgb, var(--color-night) 74%, transparent) 40%, color-mix(in srgb, var(--color-night) 90%, transparent) 70%, var(--color-night) 96%);
-}
-
 html[data-look="dawn"] {
  --ink-rubric: 244 170 180;
 }
@@ -11816,10 +11521,10 @@ html[data-look="christmas2026"] {
  --ink-rubric: 176 29 43;
 }
 
-/* The tab bar's lit tab in Christmas red; its other two signs (the heavier
+/* The tab bar's lit tab: the ink, and the red in 2026 Christmas (--tab, app/looks.css). Its other two signs (the heavier
    label and stroke) stand as on every look. */
-html[data-look="christmas2026"] [data-tab-link="lit"] {
- color: var(--color-festal);
+[data-tab-link="lit"] {
+ color: var(--tab);
 }
 
 /* The shelf of the looks a reader keeps (components/settings/ReadingModeGallery.tsx):
@@ -12041,7 +11746,7 @@ html[data-look="linen"] {
  width: 440px;
  height: 380px;
  margin-inline-start: -220px;
- background: radial-gradient(closest-side, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0));
+ background: radial-gradient(closest-side, color-mix(in srgb, var(--ink) calc(13% - 7% * var(--light)), transparent), transparent);
 }
 /* The light that stays on once the gift is theirs. */
 .gift-glow {
@@ -12049,7 +11754,7 @@ html[data-look="linen"] {
  width: 520px;
  height: 440px;
  margin-inline-start: -260px;
- background: radial-gradient(closest-side, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0));
+ background: radial-gradient(closest-side, color-mix(in srgb, var(--ink) calc(16% - 11% * var(--light)), transparent), transparent);
  opacity: 0;
 }
 [data-gift="opening"] .gift-glow {
@@ -12059,13 +11764,7 @@ html[data-look="linen"] {
 [data-gift="lit"] .gift-glow {
  opacity: 1;
 }
-html[data-reading-mode="parchment"] .gift-light {
- background: radial-gradient(closest-side, rgb(0 0 0 / 0.06), rgb(0 0 0 / 0));
-}
-html[data-reading-mode="parchment"] .gift-glow {
- background: radial-gradient(closest-side, rgb(0 0 0 / 0.045), rgb(0 0 0 / 0));
-}
-/* The light from behind the card, a soft pool centred on the front card. */
+/* The light from behind the card, a soft pool centred on the front card. A light look has none. */
 .gift-burst {
  top: 244px;
  width: 320px;
@@ -12073,11 +11772,8 @@ html[data-reading-mode="parchment"] .gift-glow {
  margin-top: -160px;
  margin-inline-start: -174px;
  border-radius: 50%;
- background: radial-gradient(closest-side, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.16) 48%, rgb(255 255 255 / 0));
+ background: radial-gradient(closest-side, rgb(255 255 255 / calc(0.5 - 0.5 * var(--light))), rgb(255 255 255 / calc(0.16 - 0.16 * var(--light))) 48%, rgb(255 255 255 / 0));
  opacity: 0;
-}
-html[data-reading-mode="parchment"] .gift-burst {
- display: none;
 }
 .gift-card {
  position: absolute;
@@ -12086,13 +11782,8 @@ html[data-reading-mode="parchment"] .gift-burst {
  height: 157px;
  border-radius: 7px;
  box-shadow:
-  0 1px 1px rgb(0 0 0 / 0.4),
-  0 26px 40px -14px rgb(0 0 0 / 0.95);
-}
-html[data-reading-mode="parchment"] .gift-card {
- box-shadow:
-  0 1px 2px rgb(60 40 20 / 0.25),
-  0 22px 34px -16px rgb(60 40 20 / 0.45);
+  0 1px 1px rgb(0 0 0 / calc(0.4 - 0.2 * var(--light))),
+  0 26px 40px -14px rgb(0 0 0 / calc(0.95 - 0.6 * var(--light)));
 }
 /* How each lies on the table is the individual rotate, so the hold and the
    reveal can move a card (translate, rotate, scale) while its arrival with
@@ -12149,9 +11840,9 @@ html[data-reading-mode="parchment"] .gift-card {
  font-size: var(--text-caption);
  font-weight: 600;
 }
-:where(html:not([data-reading-mode="parchment"])) [data-gift="reveal"] .gift-title,
-:where(html:not([data-reading-mode="parchment"])) [data-gift="lit"] .gift-title {
- text-shadow: 0 0 22px rgb(255 255 255 / 0.32);
+[data-gift="reveal"] .gift-title,
+[data-gift="lit"] .gift-title {
+ text-shadow: 0 0 22px rgb(255 255 255 / calc(0.32 - 0.32 * var(--light)));
 }
 /* The torn line across the ticket, with its two bites out of the edge. */
 .gift-perf {
@@ -12185,11 +11876,8 @@ html[data-reading-mode="parchment"] .gift-card {
  background: var(--color-paper);
  color: var(--color-night);
  box-shadow:
-  0 0 16px rgb(255 255 255 / 0.6),
-  0 2px 4px rgb(0 0 0 / 0.5);
-}
-html[data-reading-mode="parchment"] .gift-check {
- box-shadow: 0 2px 4px rgb(0 0 0 / 0.2);
+  0 0 16px rgb(255 255 255 / calc(0.6 - 0.6 * var(--light))),
+  0 2px 4px rgb(0 0 0 / calc(0.5 - 0.3 * var(--light)));
 }
 /* The stub's one line is as tall as "Yours until" and its date, so the
    page below does not shift by a few pixels when the words change. */
@@ -12229,7 +11917,7 @@ html[data-reading-mode="parchment"] .gift-check {
 }
 @keyframes gift-title-lit {
  from { text-shadow: 0 0 0 rgb(255 255 255 / 0); }
- to { text-shadow: 0 0 22px rgb(255 255 255 / 0.32); }
+ to { text-shadow: 0 0 22px rgb(255 255 255 / calc(0.32 - 0.32 * var(--light))); }
 }
 @keyframes gift-rise-on {
  from { opacity: 0; translate: 0 8px; }
@@ -12261,7 +11949,7 @@ html[data-reading-mode="parchment"] .gift-check {
 :where([data-motion="full"]) [data-gift="reveal"] .gift-check-mark path {
  animation: check-draw 460ms var(--ease-house) 820ms backwards;
 }
-:where(html[data-motion="full"]:not([data-reading-mode="parchment"])) [data-gift="reveal"] .gift-title {
+:where([data-motion="full"]) [data-gift="reveal"] .gift-title {
  animation: gift-title-lit 900ms var(--ease-house) 520ms backwards;
 }
 :where([data-motion="full"]) [data-gift="reveal"] .gift-foot-was {

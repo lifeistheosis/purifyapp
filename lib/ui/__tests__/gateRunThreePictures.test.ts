@@ -135,22 +135,3 @@ describe("a study's reader: the part's heading on the subject's light", () => {
     for (const [id, look] of Object.entries(roles)) expect(ratio(look.quiet, look.page), id).toBeGreaterThanOrEqual(5.7);
   });
 });
-
-describe("a picture tile's line on Candlelight", () => {
-  const tiles = read("components/mobile/SoftTiles.tsx");
-
-  it("is drawn at 88 percent of the ink or more, where a tile is not lit", () => {
-    const at = share(rule('html[data-reading-mode="candlelight"] :not([data-lit]) > .tile-line'));
-    // Measured on the export: 4.28:1 at the 80 percent it is written in (Your rule's tile, its line on two lines).
-    expect(at).toBeGreaterThanOrEqual(88);
-    expect(at).toBeLessThan(100);
-  });
-
-  it("the rule reaches the line of a tile that is not lit, and no other", () => {
-    // The tile says when it is lit, and the line is the tile's own child.
-    expect(tiles).toContain("data-lit={lit || undefined}");
-    expect(tiles).toMatch(/<p data-carry-over="" className=\{cn\("tile-line relative mt-1 font-sans text-caption leading-\[1\.35\]", lit \? "text-paper" : "text-paper\/80"\)\}>\s*<NewFirst href=\{href\} runsOn>\s*\{sub\}\s*<\/NewFirst>\s*<\/p>\s*\) : \(\s*<NewUntilOpened href=\{href\} className="tile-line [^"]*" \/>\s*\)\}\s*<\/Tag>/);
-    // A lit tile's line is the whole ink already.
-    expect(CSS).not.toMatch(/html\[data-reading-mode="candlelight"\] \.tile-line\s*\{/);
-  });
-});

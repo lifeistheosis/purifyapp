@@ -24,10 +24,11 @@
  * "today" is no window but a card: the first week's on the website's Today (components/onboarding/WeekOnToday.tsx). It is
  * last but one, so anything due comes before it, and while it stands nothing comes up over it.
  * "review" is the store's own rating window (components/review/ReviewHost.tsx). It can wait for another day, so it is last.
+ * "wrapped" is a page: their year in Purify, which plays once by itself over Today (components/wrapped/WrappedByItself.tsx).
  *
  * In the order they come: what introduces Purify and its release first, then what is a reader's own, then what is offered.
  */
-const ORDER = ["questions", "tour", "store", "clergy", "saved", "keep", "gift", "today", "review"] as const;
+const ORDER = ["questions", "tour", "store", "clergy", "saved", "wrapped", "keep", "gift", "today", "review"] as const;
 export type OwnWindow = (typeof ORDER)[number];
 /** The website's word about the app: it keeps the minute, and waits for no one. */
 type OnTap = "app";
