@@ -306,4 +306,22 @@ there they lay over the tabs. Neither takes a touch now, and no shade or preview
 screen: 28 of them did. Touched down the middle of Evening every 3 px, on Android 124's own export: 7 of 15 changed the page
 before, 15 of 15 with the picture let go; with the shade alone let go it was still 7 (`walks/ruletap.mjs`). Every control of
 166 pages as a guest and 16 as a reader, 390 wide, at thirteen points each: no other lies under a shade
-(`walks/touch.mjs`). Test: `lib/ui/__tests__/shadesTakeNoTouch.test.ts`, which reads every screen and finds the next one.
+(`walks/touch.mjs`). Test: `lib/ui/__tests__/shadesTakeNoTouch.test.ts`, which reads every screen and finds the next one. It
+looked at shades alone; a picture did the same on the saints' pages, below.
+
+## Two for 127, found on Android 126
+
+**Life, Writings, Web and Hymns answered only on their lower edge** on the page of every saint who has a wide picture, twelve
+of them, the Mother of God, the apostles and the great Fathers (the checker of 126). Cause: the saint's picture ends in the
+page's own ground, where nothing of it is seen, and his name, his title and the doors are drawn up over that foot; under a name
+on one line the doors begin inside the picture, and it took their touch. No picture that stands under the top bar takes a
+touch now: a saint's, a council's, a prayer's, a study's, a campaign's and the gift's; those of Your rule, a plan and How you
+feel did not already. Pressed down the middle of every door every 3 px, at 434, 390 and 360 wide: on Android 124's export all
+36 pages had a dead part, 13 of 14 points on the most; none now (`walks/doors.mjs`). Then every control of 244 pages at the
+three widths, 4,800 at each: no other lies under a picture or a shade (`walks/touch.mjs`; the first walk asked 166 pages and
+met none of these saints). Test: `lib/ui/__tests__/shadesTakeNoTouch.test.ts` reads every such picture on every screen, so it
+would have caught this one and Your rule's both.
+
+**"In Orthodox history" ran off the screen** on the saints' pages and the councils' (`frames/history-row-before-after.webp`). Cause: in a row nothing gives way but its words, and this
+row's words were not marked as such, so a long event stood on one line. The row a deacon or a priest opens to ask for his mark
+had the same fault and has the same mend. Test: `lib/ui/__tests__/rowsBreak.test.ts` reads every row of the app.
