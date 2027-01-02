@@ -107,6 +107,8 @@ describe("the screens that draw a reading's reference", () => {
 
   it("draw a track's title through Reference in Now Playing", () => {
     const source = readFileSync(join(root, "components/player/NowPlayingSheet.tsx"), "utf8");
-    expect(source).toContain("<Reference>{audio.title}</Reference>");
+    expect(source).toMatch(/const name = audio\.title\b/);
+    // Where the name opens what is read, and where it is only said.
+    expect(source.match(/<Reference>\{name\}<\/Reference>/g)).toHaveLength(2);
   });
 });

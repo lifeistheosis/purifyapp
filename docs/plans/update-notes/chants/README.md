@@ -54,6 +54,8 @@ Mended with the player: **the words fade out above Play,** where they ended hard
 
 His words: "so yes full revamp", "the visual aspect", "usually, the play button would be in the middle", "the top is super big", "you can't actually see the incoming lyrics that well".
 
+![Android 123 above, and now: the small bar, the small bar drawn in, the full player, its words](player.webp)
+
 | What | Why | What it does for the reader |
 |---|---|---|
 | **The icon is whole and as large as the screen can give it.** A chant's is four by five, a book's saint a square, each at its own shape | It was a square cut from it, never wider than 340, with a shadow under it and the same picture again behind it, grey and blurred | They pray before the icon, and hear. One picture, and calm round it |
@@ -63,7 +65,7 @@ His words: "so yes full revamp", "the visual aspect", "usually, the play button 
 | **The line of time says the whole length from the first moment,** and when the recording cannot load it says why, there | It said 0:00 at both ends until the file had come, and nothing when it had not | No empty line, and no guessing |
 | **Play in the middle, large; 15 seconds and the next at its sides** | His own words for it | The thumb finds it unseen |
 | **Every choice is in one row under it, a mark over its word:** Words, Loop, Speed for the Bible, Ambience, Sleep. What is on stands on a ground of its own | Words was one of two tabs at the top, a thumb's reach away, and what was on differed from what was off by its shade alone | One row to know, and what is on is seen at once |
-| **Words: one press, and the same press gives the icon back.** The icon goes to the corner, the words take its whole room and the width of the screen | "Keep the two separate … Don't merge the two". Over the words stood the tabs, and under those a row with the name cut by dots | Eight to ten lines where there were five, and nothing under them has moved |
+| **Words: one press, and the same press gives the icon back.** The icon goes to the corner, the words take its whole room and the width of the screen | "Keep the two separate … Don't merge the two". Over the words stood the tabs, and under those a row with the name cut by dots | Fifteen lines of a chapter at once where there were ten, and nothing under them has moved |
 | Dark in every look | A player is used in the dark of a room, and an icon is bright on it | The same player whatever their look |
 | A tablet and a computer: a card beside the page, which stays in sight | The page they were on is still theirs | They read on while it plays |
 
@@ -93,6 +95,11 @@ Six icons whole, four wide by five high (`public/covers/chants/`), and a small c
 - **The words as they are sung** (`components/player/sung-words.css`, everywhere they stand): what is being sung is the page's ink and the rest its quiet, never a share of opacity. The soft light is on the one word at hand. The square edges he saw came from a light round each word's own box.
 - **New words:** `chantsNew.` in `en.json`, two of them, and the other twenty languages have them. A chant's page needed none.
 - **A chant's page:** `components/chants/ChantPage.tsx` and `chant-page.css`, its player `ChantPlay.tsx`, its words `ChantWords.tsx` and `words-view.css`, the list of languages `ChantVersions.tsx`. The movement is `lib/chants/fold.ts`: the page is changed at once, then each part is moved from where it stood to where it now stands.
+- **The full player:** `components/player/NowPlayingSheet.tsx` and `now-playing.css`; its buttons `Transport.tsx` and `PlayerSteps.tsx`, what is behind ••• `PlayerMore.tsx`, its picture `PlayingPicture.tsx`. One row of parts from the top to the foot: the bar, the picture's room, the name, the foot. The words take the room of the picture and the name together, so nothing under them has to move.
+- **The small bar:** `components/prayers/NowPlayingBar.tsx`, drawn in `app/globals.css` (`.mini-player-`), the ring round its button `PlayRing.tsx`. Drawn in, it is the same elements moved and scaled, never a second bar.
+- **The picture that goes along** (`pictureFlight.ts`, on `lib/ui/fly.ts`): one layer over the page, its shape and its corners worked out for every moment and played by the phone itself (the Web Animations API), by place and light alone. Turned back halfway it starts from where it is. The same file moves the icon on a chant's page.
+- **The finger that pulls the player away:** `lib/ui/pullDown.ts`. It lets go past a quarter of the way or at a flick, and never takes a scroll of the words for a pull.
+- **The line of time before the file has come:** the index of chants and the Bible's timings know how long each is (`seconds`, `lib/prayers/persistentAudioStore.ts`), and the file's own word takes its place when it is there.
 - **What plays, and how, is as it was:** the recordings and their timings, what plays in the background, the lock screen, and every file the apps in readers' hands stream.
 
 ## What was checked
@@ -138,6 +145,9 @@ Not checked: a phone in the hand, and an iPhone.
 
 | His line | |
 |---|---|
-| "what shows, how it shows it, the visual aspect" | Done on a chant's page. The full player and the small bar: next |
+| "what shows, how it shows it, the visual aspect" | Done: a chant's page, the full player, the small bar |
+| "so yes full revamp" | Done: all three are new, and what was in them is in them still |
 | "faint square edges around the glow on 'English' and on the first lit word" | Done: see "The words as they are sung" |
-| The little 15 in the two skip buttons (`../system/left.md`) | Next |
+| The little 15 in the two skip buttons (`../system/left.md`) | Done: 13 pixels, in the button's own ink, in the player and on a chant's page |
+| The words end hard on Play (Android 128) | Done: they fade out above it |
+| What stands under the words is written for us (Android 128) | Done: one or two plain sentences for a reader |

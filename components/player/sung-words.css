@@ -36,9 +36,11 @@
 }
 
 /* Where the words go under the box's top and foot. */
+/* In the player a small picture stands right over them: a line on its way out is gone before it comes to its foot. The
+   first line stands lower than the fade (LiveCaptions.tsx, pt-5). */
 [data-sung-look="player"] {
- -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 20px, #000 calc(100% - 64px), transparent 100%);
- mask-image: linear-gradient(180deg, transparent 0, #000 20px, #000 calc(100% - 64px), transparent 100%);
+ -webkit-mask-image: linear-gradient(180deg, transparent 6px, #000 30px, #000 calc(100% - 64px), transparent 100%);
+ mask-image: linear-gradient(180deg, transparent 6px, #000 30px, #000 calc(100% - 64px), transparent 100%);
 }
 [data-sung-look="page"] {
  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 20px, #000 calc(100% - 40px), transparent 100%);
