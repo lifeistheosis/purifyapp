@@ -34,7 +34,7 @@ const FOUND: Record<Exclude<MadeUp, "none">, Found> = {
     name: "Catherine",
     joined: "2026-06-09",
     days: fullDays,
-    prayers: fullDays.flatMap((d, i) => (i % 3 === 2 ? [d] : [d, d])),
+    prayed: 230,
     finished: [
       { plan: "psalter", day: "2026-11-02" },
       { plan: "gospels", day: "2026-12-27" },
@@ -48,7 +48,7 @@ const FOUND: Record<Exclude<MadeUp, "none">, Found> = {
     name: null,
     joined: "2026-12-20",
     days: week,
-    prayers: week.slice(1, 6),
+    prayed: 5,
     finished: [],
     kept: { verses: 2, marks: 0, notes: 0, saints: 3, verse: { text: "Come unto me, all ye that labour and are heavy laden, and I will give you rest.", label: "Matthew 11:28" } },
     patron: null,
@@ -59,7 +59,7 @@ const FOUND: Record<Exclude<MadeUp, "none">, Found> = {
     name: "Daniel",
     joined: "2026-10-06",
     days: otherDays,
-    prayers: otherDays.filter((_, i) => i % 4 === 0),
+    prayed: 16,
     finished: [{ plan: "john", day: "2026-10-27" }],
     kept: {
       verses: 18,
