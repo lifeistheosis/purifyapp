@@ -64,6 +64,16 @@ His icon stands on the first card and the last, as on his page (18th century, pu
 | 7 | Dunes in Egypt, about 1934 | [Library of Congress](https://www.loc.gov/item/2019707119/): "ca. 1934" |
 | 8 | Mosaic, Hagia Sophia, Constantinople, **10th century** | The editors of Dumbarton Oaks: "tenth century". Liz James, a historian of these mosaics: usually the tenth century, and not certain |
 
+## For Today
+
+What the patch of Today takes up from here (`../../system/today/today.patch`, made before the check):
+
+1. **The words:** `anthony-the-great.json` as it stands, in place of the patch's own. `minutes` is 2. The first sentence, which stands under his name on Today, is new: "After a night of pain, he asked the Lord: where were You?"
+2. **The source under each quotation:** the `cite` of each card that quotes. The type of a card needs the field.
+3. **Three lines of the shelf,** above: in `scenes.ts` and in `docs/licensing/STORY_SCENES.md`.
+4. **Two descriptions for a reader who cannot see** (`alt`): in the tomb's far wall are "two small openings for the dead", not doorways. In the church the columns lead to "the icon screen", and no altar is seen.
+5. **The cave:** the record's note, in the table above, belongs in `STORY_SCENES.md`: it is what makes "on Mount Sinai" true. At its right edge a man sits in the dark, half cut. On a phone he looks like rock.
+
 ## Where each fact stands
 
 "Life" is St. Athanasius, *Life of Antony*; he knew him. It is in the app already, by chapter (`data/saints/anthony-the-great/life-of-antony.json`), from the Nicene and Post-Nicene Fathers, Second Series, volume IV (1892), translated by H. Ellershaw and edited by Archibald Robertson. The chapters used here were read on the printed page: [the scan](https://archive.org/details/cu31924096463454/page/n292), pages 195 to 220. "OCA" is [the Orthodox Church in America, January 17](https://www.oca.org/saints/all-lives/2027/01/17), opened on January 1, 2027.
