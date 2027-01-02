@@ -25,18 +25,13 @@ describe("a rule on what a group holds names its own class", () => {
     expect(found).toEqual([]);
   });
 
-  it("no style asked inside :has() or before a bare last part, and no last part without a name after a :has(), in the app's stylesheets", () => {
-    const found = files("app").filter((f) => f.endsWith(".css")).flatMap((f) => dearSelectors(readFileSync(join(ROOT, f), "utf8")));
-    expect(found).toEqual([]);
+  it("no style asked inside :has() or before a bare last part, no last part without a name after a :has(), and no step after a + or a ~ that names nothing, in any stylesheet of the app or of a component", () => {
+    const sheets = ["app", "components"].flatMap(files).filter((f) => f.endsWith(".css"));
+    expect(sheets.length).toBeGreaterThan(10);
+    expect(sheets.flatMap((f) => dearSelectors(readFileSync(join(ROOT, f), "utf8")).map((d) => `${f}: ${d.selector} (${d.why})`))).toEqual([]);
     // The same two in a class of Tailwind's.
     const classes = ["app", "components", "lib"].flatMap(files).filter((f) => /has-\[[^\]\s"'`]*\[style|:has\([^)\s"'`]*\[style/.test(readFileSync(join(ROOT, f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "")));
     expect(classes).toEqual([]);
-  });
-
-  it("no step after a + or a ~ that names nothing, in any stylesheet of the app or of a component", () => {
-    const sheets = ["app", "components"].flatMap(files).filter((f) => f.endsWith(".css"));
-    expect(sheets.length).toBeGreaterThan(10);
-    expect(sheets.flatMap((f) => dearSelectors(readFileSync(join(ROOT, f), "utf8")).filter((d) => d.why === "sibling").map((d) => `${f}: ${d.selector}`))).toEqual([]);
   });
 
   it("knows the ones that restyled the whole page as one sheet rose over another (January 2, 2027)", () => {
