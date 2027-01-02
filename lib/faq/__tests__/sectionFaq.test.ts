@@ -118,7 +118,7 @@ describe("where the \"i\" stands", () => {
     const info = code("components/faq/SectionInfo.tsx");
     // The top's one round button and its one mark (components/nav/topPlate.ts: 44px, 20px on a 1.8 line).
     expect(info).toContain("<Info size={TOP_ICON.size} strokeWidth={TOP_ICON.strokeWidth} />");
-    expect(info).toContain("export const SECTION_INFO_BUTTON = `${TOP_PLATE} text-paper/70");
+    expect(info).toContain("export const SECTION_INFO_BUTTON = `${TOP_PLATE} text-quiet");
     expect(info).toContain("<Sheet open={open} onClose={() => setOpen(false)} title={title} desktop>");
     expect(info).toContain("aria-expanded={isOpen}");
     expect(info).toContain('href="/faq"');

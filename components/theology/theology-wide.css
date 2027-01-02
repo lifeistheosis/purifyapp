@@ -29,7 +29,7 @@ html.is-native .tw-first .pf-line {
  font-weight: 600;
  line-height: 1.15;
  letter-spacing: -0.03em;
- color: var(--color-paper);
+ color: var(--ink);
  text-wrap: balance;
 }
 /* The Creed's own room under it, so that its words end where the icons end. */
@@ -48,7 +48,7 @@ html.is-native .tw-first .pf-line {
  font-weight: 600;
  line-height: 1.25;
  letter-spacing: -0.02em;
- color: var(--color-paper);
+ color: var(--ink);
  text-wrap: balance;
 }
 .tw-on-line {
@@ -95,7 +95,7 @@ html.is-native .tw-first .pf-line {
 
 /* The step in hand, and the walked ones. A line round the first, no light; a check on the others, in the picture's own colours. */
 .tw-icon[data-here] {
- box-shadow: 0 0 0 3px var(--color-night), 0 0 0 5px var(--color-paper);
+ box-shadow: 0 0 0 3px var(--page), 0 0 0 5px var(--ink);
 }
 .tw-walked {
  position: absolute;
@@ -106,8 +106,8 @@ html.is-native .tw-first .pf-line {
  width: 26px;
  height: 26px;
  border-radius: 50%;
- background: var(--color-paper);
- color: var(--color-night);
+ background: var(--accent);
+ color: var(--on);
 }
 
 /* What is deeper: four doors in words, each with how many it holds and what it is. */
@@ -148,7 +148,7 @@ html.is-native .tw-first .pf-line {
  line-height: 1.25;
  min-height: 44px;
  margin-top: 0.5rem;
- color: var(--color-paper);
+ color: var(--ink);
  text-align: start;
  cursor: pointer;
 }

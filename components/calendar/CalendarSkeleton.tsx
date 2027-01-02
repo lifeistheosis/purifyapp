@@ -29,7 +29,7 @@ export function CalendarSkeleton() {
 
 function PhoneSkeleton() {
   return (
-    <div className="bg-night pb-10 md:mx-auto md:max-w-[680px] lg:hidden">
+    <div className="bg-page pb-10 md:mx-auto md:max-w-[680px] lg:hidden">
       <div className="flex items-center justify-between gap-3 px-5 pt-4">
         <Skeleton weight="mid" rounded="rounded-pill" className="h-[54px] w-[146px]" />
         <Skeleton weight="faint" rounded="rounded-pill" className="h-11 w-[78px]" />
@@ -47,7 +47,7 @@ function PhoneSkeleton() {
         <div className="grid grid-cols-7 pb-1.5" aria-hidden>
           {Array.from({ length: 7 }).map((_, i) => (
             <div key={i} className="flex h-4 items-center justify-center">
-              <div className="h-2.5 w-6 rounded bg-paper/10" />
+              <div className="h-2.5 w-6 rounded bg-fill" />
             </div>
           ))}
         </div>
@@ -57,7 +57,7 @@ function PhoneSkeleton() {
         <div className="grid grid-cols-7 gap-y-1" aria-hidden>
           {Array.from({ length: 35 }).map((_, i) => (
             <div key={i} className="flex h-12 justify-center pt-[3px]">
-              <div className="h-[30px] w-[30px] rounded-full bg-paper/[0.05]" />
+              <div className="h-[30px] w-[30px] rounded-full bg-line" />
             </div>
           ))}
         </div>
@@ -69,7 +69,7 @@ function PhoneSkeleton() {
         ))}
       </div>
 
-      <div className="mx-5 mt-6 border-t border-paper/10 pt-6">
+      <div className="mx-5 mt-6 border-t border-line pt-6">
         <Skeleton weight="strong" className="h-5 w-[78%]" />
         <div className="mt-4 flex items-start gap-3">
           <Skeleton weight="mid" rounded="rounded-full" className="h-10 w-10 shrink-0" />
@@ -89,7 +89,7 @@ function DesktopSkeleton() {
   // The page's own columns (PhoneCalendar.tsx at lg): 1200px wide with its
   // 32px sides, the month at 1.5 to the day's 1, 48px between them.
   return (
-    <div className="bg-night pb-10">
+    <div className="bg-page pb-10">
       <div className="mx-auto grid w-full max-w-[1200px] grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-x-12 px-8">
         <div className="col-span-2 flex items-center justify-between gap-3 pt-10">
           <Skeleton weight="mid" rounded="rounded-pill" className="h-[54px] w-[146px]" />
@@ -110,16 +110,16 @@ function DesktopSkeleton() {
               shorter, which is better than guessing the month before it
               has loaded. Deliberately not cascaded: a calendar reads as one
               object. */}
-          <div className="mt-4 grid grid-cols-7 border-t border-l border-paper/12">
+          <div className="mt-4 grid grid-cols-7 border-t border-l border-line">
             {Array.from({ length: 7 }).map((_, i) => (
-              <div key={i} className="border-r border-b border-paper/12 py-1.5" aria-hidden>
-                <div className="mx-auto h-2.5 w-6 rounded bg-paper/10" />
+              <div key={i} className="border-r border-b border-line py-1.5" aria-hidden>
+                <div className="mx-auto h-2.5 w-6 rounded bg-fill" />
               </div>
             ))}
           </div>
-          <div className="grid grid-cols-7 border-l border-paper/12">
+          <div className="grid grid-cols-7 border-l border-line">
             {Array.from({ length: 42 }).map((_, i) => (
-              <div key={i} className="aspect-square md:min-h-[84px] border-r border-b border-paper/12 bg-paper/[0.015]" aria-hidden />
+              <div key={i} className="aspect-square md:min-h-[84px] border-r border-b border-line" aria-hidden />
             ))}
           </div>
         </div>

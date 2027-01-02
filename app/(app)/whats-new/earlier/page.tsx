@@ -28,11 +28,11 @@ export default async function EarlierUpdatesPage() {
   return (
     <>
       <MobileTopBar titleKey="whatsnew.earlier" back backFallback="/whats-new" revealTitleOn="earlier-updates-title" />
-      <section className="bg-night px-5 py-10 md:px-8 md:py-24">
+      <section className="bg-page px-5 py-10 md:px-8 md:py-24">
         <article className="mx-auto w-full max-w-[760px]">
           <WhatsNewDisclaimer />
           <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3">
-            <h1 id="earlier-updates-title" className="text-title leading-[1.12] text-paper md:text-heading">
+            <h1 id="earlier-updates-title" className="text-title leading-[1.12] text-ink md:text-heading">
               <T k="whatsnew.earlier" />
             </h1>
             <ChangelogControls />
@@ -44,27 +44,27 @@ export default async function EarlierUpdatesPage() {
             {years.map((y, yi) => (
               <section key={y.key} aria-labelledby={`changelog-${y.key}`} className={yi > 0 ? "mt-10" : undefined}>
                 <h2 id={`changelog-${y.key}`} className="flex items-baseline gap-3 pb-2">
-                  <span lang="en" dir="ltr" className="font-sans text-ui font-semibold text-paper">
+                  <span lang="en" dir="ltr" className="font-sans text-ui font-semibold text-ink">
                     {y.label}
                   </span>
-                  <span className="font-sans text-caption text-paper/55">
+                  <span className="font-sans text-caption text-quiet">
                     <WhatsNewCount n={y.count} />
                   </span>
                 </h2>
                 {y.months.map((mo, mi) => (
-                  <details key={mo.key} open={yi === 0 && mi === 0} className="group/mo border-t border-paper/10">
+                  <details key={mo.key} open={yi === 0 && mi === 0} className="group/mo border-t border-line">
                     <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 py-3">
                       <span className="flex min-w-0 items-baseline gap-3">
-                        <span lang="en" dir="ltr" className="truncate font-sans text-detail font-semibold text-paper/90">
+                        <span lang="en" dir="ltr" className="truncate font-sans text-detail font-semibold text-ink">
                           {mo.label}
                         </span>
-                        <span className="font-sans text-caption text-paper/55">
+                        <span className="font-sans text-caption text-quiet">
                           <WhatsNewCount n={mo.entries.length} />
                         </span>
                       </span>
                       <span
                         aria-hidden
-                        className="text-eyebrow text-paper/55 transition-transform duration-200 group-open/mo:rotate-180 motion-reduce:transition-none"
+                        className="text-eyebrow text-quiet transition-transform duration-200 group-open/mo:rotate-180 motion-reduce:transition-none"
                       >
                         <ChevronDown size={12} className="block" />
                       </span>

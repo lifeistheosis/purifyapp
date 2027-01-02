@@ -9,6 +9,8 @@ import { useKeptToday } from "@/components/today/PrayNowCard";
 import { Check } from "@/components/ui/icons/Check";
 import { Sheet } from "@/components/ui/Sheet";
 import { readLastRead } from "@/lib/bible/lastRead";
+import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
+import { usePaschaReckoning } from "@/lib/calendar/useChurch";
 import { useChurchDay } from "@/lib/calendar/useChurchDay";
 import { dateLocale } from "@/lib/i18n/deviceDates";
 import { hourPrayer } from "@/lib/prayers/hourPrayer";
@@ -20,7 +22,7 @@ import { READINGS_RULE, dayWalk, hrefOf, leadsOn, goToReading, startReadingsFlow
 import { momentDue, momentSeen } from "@/lib/streak/moment";
 import { FLAME_STEPS, flameOf, nextStep, type Flame } from "@/lib/streak/steps";
 import { useStreak, type StreakView } from "@/lib/streak/useStreak";
-import { firstReadings, ymdOf } from "@/lib/today/firstScreen";
+import { firstReadings, firstSaint, ymdOf } from "@/lib/today/firstScreen";
 import { OPEN_STORY, storyOf, useStoryRead } from "@/lib/today/stories";
 import { useReducedMotion } from "@/lib/ui/motion";
 import { LivingFlame, type Fire } from "./LivingFlame";
@@ -240,7 +242,10 @@ function useNext(keptToday: boolean, onClose: () => void): { label: string; href
   const router = useRouter();
   const kept = useKeptToday();
   const day = useChurchDay();
-  const story = storyOf(day?.headlineSaint?.slug);
+  // Whoever stands in the large place on Today (lib/today/firstScreen.ts): his story opens there.
+  const [style] = useCalendarStyleDefault();
+  const reckoning = usePaschaReckoning();
+  const story = storyOf(day && firstSaint(day, style, reckoning)?.saint?.slug);
   const [read] = useStoryRead(story?.slug ?? null, day ? ymdOf(day.today) : "");
   const prayer = useHourPrayer();
   const prays = kept(prayer.id) ? null : { label: prayer.label, href: prayer.href, onClick: onClose };

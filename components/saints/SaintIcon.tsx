@@ -57,7 +57,7 @@ export function SaintIcon({
  <div
  className={cn(
  // A dark island, as the icon itself is, on every palette (the owner, 1.8).
- "dark-island shrink-0 relative rounded-md overflow-hidden border border-paper/20",
+ "dark-island shrink-0 relative rounded-md overflow-hidden border border-line",
  className,
  )}
  style={{ width: d.w, height: d.h }}

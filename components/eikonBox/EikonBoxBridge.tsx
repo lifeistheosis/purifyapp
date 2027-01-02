@@ -96,15 +96,15 @@ export function EikonBoxBridge() {
             type="button"
             onClick={dismiss}
             aria-label="Dismiss"
-            className="hit-44 -mt-1 -mr-1 h-7 w-7 shrink-0 rounded-pill text-paper/45 hover:text-paper"
+            className="hit-44 -mt-1 -mr-1 h-7 w-7 shrink-0 rounded-pill text-quiet hover:text-ink"
           >
             ×
           </button>
         </div>
-        <p className="mt-1.5 font-heading font-semibold text-lede text-paper leading-snug">
+        <p className="mt-1.5 font-heading font-semibold text-lede text-ink leading-snug">
           Where should your box go?
         </p>
-        <p className="mt-1 font-sans text-caption text-paper/60 leading-[1.55]">
+        <p className="mt-1 font-sans text-caption text-quiet leading-[1.55]">
           {drop.title} is set aside for you. Add your address once, and every box ships there.
         </p>
         <div className="mt-3 flex items-center gap-2">
@@ -118,7 +118,7 @@ export function EikonBoxBridge() {
           <button
             type="button"
             onClick={dismiss}
-            className="font-sans text-detail font-medium text-paper/55"
+            className="font-sans text-detail font-medium text-quiet"
           >
             Not now
           </button>

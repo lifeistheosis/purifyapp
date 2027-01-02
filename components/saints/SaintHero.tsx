@@ -57,13 +57,13 @@ export function SaintHero({ saint, hero }: Props) {
           </div>
           {/* His name stays English, and stands on the page's own side in Arabic and Urdu: beside his picture and over
               his title. Set left to right alone, it stood across the page from both on a computer. */}
-          <h1 id="saint-name" lang="en" dir="ltr" className={cn("text-title leading-[1.1] text-balance text-paper md:text-display", hero ? "rtl:text-right" : "md:rtl:text-right")}>
+          <h1 id="saint-name" lang="en" dir="ltr" className={cn("text-title leading-[1.1] text-balance text-ink md:text-display", hero ? "rtl:text-right" : "md:rtl:text-right")}>
             {saint.name}
           </h1>
           {/* His title alone under his name: the feast days are said once, in the facts of his Life and the
               computer's rail (his yes of 2026-12-14 to the minimalist batch, 5). */}
           {title ? (
-            <p className="mt-2 font-sans text-ui leading-snug text-paper/70">
+            <p className="mt-2 font-sans text-ui leading-snug text-quiet">
               <SaintHeroTitle english={title} />
             </p>
           ) : null}

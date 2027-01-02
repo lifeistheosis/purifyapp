@@ -16,96 +16,96 @@ const SECTION = "px-5 md:px-8 py-16 md:py-24";
 // the English structure section for section so cross-checking is easy.
 export function AboutDe({ credits }: { credits: boolean }) {
  return (
- <section className={`${SECTION} bg-night`}>
+ <section className={`${SECTION} bg-page`}>
  <article className="mx-auto max-w-[760px] w-full">
- <p className="font-sans text-detail font-semibold text-paper/55 mb-4">
+ <p className="font-sans text-detail font-semibold text-quiet mb-4">
  <T k="ui.ber" />
  </p>
- <h1 id="about-title" className="text-display-sm md:text-display leading-[1.05] text-paper">
+ <h1 id="about-title" className="text-display-sm md:text-display leading-[1.05] text-ink">
  <T k="ui.eineWohnungFRDas" />
  </h1>
 
  {/* §1 Manifest / Nordstern */}
- <p className="mt-10 font-sans text-caption font-semibold text-paper/55">
+ <p className="mt-10 font-sans text-caption font-semibold text-quiet">
  <T k="ui.derNordstern" />
  </p>
- <p className="mt-3 font-serif text-body text-paper/85 leading-[1.7]">
+ <p className="mt-3 font-serif text-body text-ink leading-[1.7]">
  <T k="ui.purifyIstEinOstkirchlichOrthodox" />
  </p>
- <p className="mt-4 font-serif text-body text-paper/85 leading-[1.7]">
+ <p className="mt-4 font-serif text-body text-ink leading-[1.7]">
  <T k="ui.dieGTtlicheLiturgieIst" />
  </p>
- <p className="mt-4 font-serif text-body text-paper/85 leading-[1.7]">
+ <p className="mt-4 font-serif text-body text-ink leading-[1.7]">
  <T k="about.prayingLife" />
  </p>
 
  {/* §2 Radikale Texttreue */}
- <p className="mt-12 font-sans text-caption font-semibold text-paper/55">
+ <p className="mt-12 font-sans text-caption font-semibold text-quiet">
  <T k="ui.worausEsGemachtIst" />
  </p>
- <h2 className="mt-2 text-title md:text-heading text-paper leading-[1.15]">
+ <h2 className="mt-2 text-title md:text-heading text-ink leading-[1.15]">
  <T k="ui.jederTextGenanntJedeQuelle" />
  </h2>
- <p className="mt-4 font-serif text-body text-paper/85 leading-[1.7]">
+ <p className="mt-4 font-serif text-body text-ink leading-[1.7]">
  <T k="ui.purifyVerbirgtNichtsDarBer" />
  </p>
- <ul className="mt-4 space-y-3 font-serif text-body text-paper/85 leading-[1.65] list-disc ps-6 marker:text-paper/35">
+ <ul className="mt-4 space-y-3 font-serif text-body text-ink leading-[1.65] list-disc ps-6 marker:text-quiet">
  <li>
- <strong className="text-paper"><T k="ui.altesTestament" /></strong><T k="ui.brentonsEnglischeSeptuagintaVon1851" />
+ <strong className="text-ink"><T k="ui.altesTestament" /></strong><T k="ui.brentonsEnglischeSeptuagintaVon1851" />
  </li>
  <li>
- <strong className="text-paper"><T k="ui.neuesTestament" /></strong><T k="ui.dieKingJamesBibelVon" />
+ <strong className="text-ink"><T k="ui.neuesTestament" /></strong><T k="ui.dieKingJamesBibelVon" />
  </li>
  <li>
- <strong className="text-paper"><T k="ui.griechisch" /></strong><T k="ui.nestle1904PolytonischMitStrong" />{" "}
+ <strong className="text-ink"><T k="ui.griechisch" /></strong><T k="ui.nestle1904PolytonischMitStrong" />{" "}
  <T k="about.plainMeanings" />
  </li>
  <li>
- <strong className="text-paper"><T k="ui.dieVTer" /></strong><T k="ui.schaffsAnteNiceneUndNicene" />
+ <strong className="text-ink"><T k="ui.dieVTer" /></strong><T k="ui.schaffsAnteNiceneUndNicene" />
  </li>
  <li>
- <strong className="text-paper"><T k="ui.tGlicheGebete" /></strong><T k="ui.derWortlautDenDasJordanville" />
+ <strong className="text-ink"><T k="ui.tGlicheGebete" /></strong><T k="ui.derWortlautDenDasJordanville" />
  </li>
  <li>
- <strong className="text-paper"><T k="ui.derKalender" /></strong><T k="ui.dieFestenFesteNachDer" />
+ <strong className="text-ink"><T k="ui.derKalender" /></strong><T k="ui.dieFestenFesteNachDer" />
  </li>
  </ul>
- <p className="mt-5 font-serif text-body text-paper/85 leading-[1.7]">
+ <p className="mt-5 font-serif text-body text-ink leading-[1.7]">
  <T k="ui.berNeunzigProzentDesTextschatzes" />
  </p>
- <p className="mt-4 font-serif text-body text-paper/85 leading-[1.7]">
+ <p className="mt-4 font-serif text-body text-ink leading-[1.7]">
  <T k="ui.woDieOrthodoxenJurisdiktionenIn" />
  </p>
 
  {/* §3 Ethischer Privatheitsbund */}
- <p className="mt-12 font-sans text-caption font-semibold text-paper/55">
+ <p className="mt-12 font-sans text-caption font-semibold text-quiet">
  <T k="ui.deinLeseLebenGehRt" />
  </p>
- <h2 className="mt-2 text-title md:text-heading text-paper leading-[1.15]">
+ <h2 className="mt-2 text-title md:text-heading text-ink leading-[1.15]">
  <T k="ui.einBundBerDiePrivatheit" />
  </h2>
- <p className="mt-4 font-serif text-body text-paper/85 leading-[1.7]">
+ <p className="mt-4 font-serif text-body text-ink leading-[1.7]">
  <T k="ui.wasDuMarkierstWasDu" />
  </p>
- <p className="mt-4 font-serif text-body text-paper/85 leading-[1.7]">
+ <p className="mt-4 font-serif text-body text-ink leading-[1.7]">
  <T k="ui.voreingestelltLebtAllDasAuf" />
  </p>
- <p className="mt-4 font-serif text-body text-paper/85 leading-[1.7]">
+ <p className="mt-4 font-serif text-body text-ink leading-[1.7]">
  <T k="about.syncLead" />{" "}
- <strong className="text-paper"><T k="about.syncPlus" /></strong><T k="about.syncRest" />{" "}
+ <strong className="text-ink"><T k="about.syncPlus" /></strong><T k="about.syncRest" />{" "}
  <Link
  href="/account"
- className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper"
+ className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink"
  >
  <T k="ui.account" />
  </Link>{" "}
  <T k="ui.andIsReversibleInEither" />
  </p>
- <p className="mt-4 font-serif text-body text-paper/85 leading-[1.7]">
+ <p className="mt-4 font-serif text-body text-ink leading-[1.7]">
  <T k="about.counts" />{" "}
  <Link
  href="/privacy"
- className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper"
+ className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink"
  >
  <T k="ui.privacyPage" />
  </Link>
@@ -113,22 +113,22 @@ export function AboutDe({ credits }: { credits: boolean }) {
  </p>
 
  {/* §4 Verwaltung und der Weg voraus */}
- <p className="mt-12 font-sans text-caption font-semibold text-paper/55">
+ <p className="mt-12 font-sans text-caption font-semibold text-quiet">
  <T k="ui.wieEsBewahrtWird" />
  </p>
- <h2 className="mt-2 text-title md:text-heading text-paper leading-[1.15]">
+ <h2 className="mt-2 text-title md:text-heading text-ink leading-[1.15]">
  <T k="ui.sendungsorientiertUnabhNgigGebaut" />
  </h2>
- <p className="mt-4 font-serif text-body text-paper/85 leading-[1.7]">
+ <p className="mt-4 font-serif text-body text-ink leading-[1.7]">
  <T k="ui.diesesWerkWirdVonEiner" />
  </p>
- <p className="mt-4 font-serif text-body text-paper/85 leading-[1.7]">
+ <p className="mt-4 font-serif text-body text-ink leading-[1.7]">
  <T k="ui.der" />{" "}
  <a
  href="https://discord.gg/VzBYYUsNJ6"
  target="_blank"
  rel="noopener noreferrer"
- className="text-link hover:text-paper underline underline-offset-2 decoration-link/35"
+ className="text-link hover:text-ink underline underline-offset-2 decoration-link/35"
  >
  <T k="ui.discordServerX" />
  </a>{" "}
@@ -137,94 +137,94 @@ export function AboutDe({ credits }: { credits: boolean }) {
  href="https://instagram.com/purifymylife"
  target="_blank"
  rel="noopener noreferrer"
- className="text-gold hover:text-paper underline underline-offset-2 decoration-gold/35"
+ className="text-accent hover:text-ink underline underline-offset-2 decoration-quiet"
  >
  <bdi>@purifymylife</bdi>
  </a>{" "}
  <T k="ui.sindFRDieGemeinschaft" />
  </p>
  {/* As the English page (app/(app)/about/page.tsx): the Support page's own words. */}
- <p className="mt-4 font-serif text-body text-paper/85 leading-[1.7]">
+ <p className="mt-4 font-serif text-body text-ink leading-[1.7]">
  <T k="support.lead" />{" "}
  <Link
  href="/support"
- className="text-gold underline decoration-gold/50 hover:decoration-gold underline-offset-2"
+ className="text-accent underline decoration-quiet hover:decoration-accent underline-offset-2"
  >
  <T k="nav.supportPurify" />
  </Link>
  </p>
 
  {/* §5 Mitarbeiter */}
- <p className="mt-12 font-sans text-caption font-semibold text-paper/55">
+ <p className="mt-12 font-sans text-caption font-semibold text-quiet">
  <T k="ui.leserDiePurifyMitgeprGt" />
  </p>
- <h2 className="mt-2 text-title md:text-heading text-paper leading-[1.15]">
+ <h2 className="mt-2 text-title md:text-heading text-ink leading-[1.15]">
  <T k="ui.mitwirkende" />
  </h2>
- <p className="mt-4 font-serif text-body text-paper/85 leading-[1.7]">
+ <p className="mt-4 font-serif text-body text-ink leading-[1.7]">
  <T k="ui.purifyIstRedaktionellKleinAber" />
  </p>
- <ul className="mt-4 space-y-3 font-serif text-body text-paper/85 leading-[1.65] list-disc ps-6 marker:text-paper/35">
+ <ul className="mt-4 space-y-3 font-serif text-body text-ink leading-[1.65] list-disc ps-6 marker:text-quiet">
  <li>
- <strong className="text-paper"><T k="ui.christosanesti" /></strong><T k="ui.dasFlorilegiumZurWesensEnergien" />
+ <strong className="text-ink"><T k="ui.christosanesti" /></strong><T k="ui.dasFlorilegiumZurWesensEnergien" />
  </li>
  </ul>
- <p className="mt-4 font-serif text-ui text-paper/55 leading-[1.65] italic">
+ <p className="mt-4 font-serif text-ui text-quiet leading-[1.65] italic">
  <T k="ui.wennDuEinZitatEine" />
  </p>
 
  {/* 1.9: the photographers some pictures are made from (lib/credits/photos.ts), once there is one to name. */}
  {credits ? (
- <p className="mt-4 font-sans text-ui text-paper/70">
- <Link href="/credits" className="hit-44 underline underline-offset-2 decoration-paper/30 hover:text-paper hover:decoration-paper">
+ <p className="mt-4 font-sans text-ui text-quiet">
+ <Link href="/credits" className="hit-44 underline underline-offset-2 decoration-quiet hover:text-ink hover:decoration-ink">
  <T k="credits.title" />
  </Link>
  </p>
  ) : null}
 
  {/* §5b Förderer */}
- <p className="mt-12 font-sans text-caption font-semibold text-paper/55">
+ <p className="mt-12 font-sans text-caption font-semibold text-quiet">
  <T k="ui.leserDiePurifyBekanntGemacht" />
  </p>
- <h2 className="mt-2 text-title md:text-heading text-paper leading-[1.15]">
+ <h2 className="mt-2 text-title md:text-heading text-ink leading-[1.15]">
  <T k="ui.fRderer" />
  </h2>
- <p className="mt-4 font-serif text-body text-paper/85 leading-[1.7]">
+ <p className="mt-4 font-serif text-body text-ink leading-[1.7]">
  <T k="ui.purifyHatKeinWerbebudgetUnd" />
  </p>
- <ul className="mt-4 space-y-3 font-serif text-body text-paper/85 leading-[1.65] list-disc ps-6 marker:text-paper/35">
+ <ul className="mt-4 space-y-3 font-serif text-body text-ink leading-[1.65] list-disc ps-6 marker:text-quiet">
  <li>
- <strong className="text-paper"><T k="ui.harrisonHill" /></strong> (
+ <strong className="text-ink"><T k="ui.harrisonHill" /></strong> (
  <a
  href="https://www.tiktok.com/@spyridons.ponder"
  target="_blank"
  rel="noopener noreferrer"
- className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper"
+ className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink"
  >
  <T k="ui.spyridonsPonder" />
  </a>
  <T k="ui.dafRDaErPurify" />
  </li>
  <li>
- <strong className="text-paper"><T k="ui.markos" /></strong> (
+ <strong className="text-ink"><T k="ui.markos" /></strong> (
  <a
  href="https://www.tiktok.com/@orthodoxyordeath2"
  target="_blank"
  rel="noopener noreferrer"
- className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper"
+ className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink"
  >
  <T k="ui.orthodoxyordeath2" />
  </a>{" "}
  <T k="ui.aufTiktokMonotheisticAristotelianAuf" />
  </li>
  </ul>
- <p className="mt-4 font-serif text-ui text-paper/55 leading-[1.65] italic">
+ <p className="mt-4 font-serif text-ui text-quiet leading-[1.65] italic">
  <T k="ui.wennDuPurifyIrgendwoGeteilt" />
  </p>
 
  {/* §6 Schluss-Doxologie */}
- <div className="mt-16 pt-10 border-t border-paper/10 text-center">
- <p className="font-serif italic text-title-sm md:text-title tracking-wide leading-[1.4] max-w-[560px] mx-auto text-gold">
+ <div className="mt-16 pt-10 border-t border-line text-center">
+ <p className="font-serif italic text-title-sm md:text-title tracking-wide leading-[1.4] max-w-[560px] mx-auto text-accent">
  <T k="ui.ehreSeiGottFR" />
  </p>
  </div>

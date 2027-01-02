@@ -9,12 +9,12 @@ import { T } from "@/components/i18n/T";
  */
 export function WalkSoon({ id, title }: { id: string; title: ReactNode }) {
   return (
-    <section className="bg-night px-5 pb-16 pt-8 md:px-8 md:pt-14" aria-labelledby={id}>
+    <section className="bg-page px-5 pb-16 pt-8 md:px-8 md:pt-14" aria-labelledby={id}>
       <div className="mx-auto w-full max-w-[680px]">
-        <h1 id={id} className="text-heading leading-[1.1] text-paper">
+        <h1 id={id} className="text-heading leading-[1.1] text-ink">
           {title}
         </h1>
-        <p className="mt-3 max-w-[56ch] font-sans text-body leading-[1.6] text-paper/70">
+        <p className="mt-3 max-w-[56ch] font-sans text-body leading-[1.6] text-quiet">
           <T k="walk.comingSoon" />
         </p>
       </div>

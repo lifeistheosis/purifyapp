@@ -55,7 +55,7 @@ export function CareNoteButton({
   return (
     <div data-mod-care={sent ? "sent" : ""} className="mt-3">
       {sent ? (
-        <p role="status" className="font-sans text-detail text-paper/75">
+        <p role="status" className="font-sans text-detail text-quiet">
           {t("mod.care.sent")}
         </p>
       ) : (

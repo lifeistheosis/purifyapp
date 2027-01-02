@@ -29,10 +29,12 @@ import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault"
 import { usePaschaReckoning } from "@/lib/calendar/useChurch";
 import { useChurchDay, type ChurchDay } from "@/lib/calendar/useChurchDay";
 import { cn } from "@/lib/cn";
+import { isolatedName } from "@/lib/credits/saintPictures";
 import { dateLocale } from "@/lib/i18n/deviceDates";
 import { getLocale } from "@/lib/i18n/locales";
 import { readerTypeOf } from "@/lib/onboarding/readerType";
 import { useSpace } from "@/lib/onboarding/useSpace";
+import { plainPictureUrl } from "@/lib/media/streamed";
 import { isNativeClient } from "@/lib/platform/native";
 import { hourPrayer } from "@/lib/prayers/hourPrayer";
 import { todayRuleCard } from "@/lib/prayers/myRule";
@@ -45,9 +47,9 @@ import { listenParts, startListening } from "@/lib/readings/listen";
 import { isEngraving } from "@/lib/saints/engravings";
 import { useStreak } from "@/lib/streak/useStreak";
 import { FIRST_AT, FIRST_ID, firstAt } from "@/lib/today/firstPaint";
-import { HOUR_PICTURES, firstFastKey, firstFeast, firstReadings, firstRows, firstSaint, ymdOf, type FirstPicture, type FirstSaint } from "@/lib/today/firstScreen";
+import { HOUR_PICTURES, firstFastKey, firstFeast, firstReadings, firstRows, firstSaint, rowKey, ymdOf, type FirstPicture, type FirstSaint } from "@/lib/today/firstScreen";
 import { paschaCount } from "@/lib/today/greeting";
-import { saintPicture } from "@/lib/today/saintFaces";
+import { saintPicture, type SaintPicture } from "@/lib/today/saintFaces";
 import { OPEN_STORY, storyOf, useStoryRead, warmStory } from "@/lib/today/stories";
 import { useFirstName } from "@/lib/today/useFirstName";
 import { useIsoLayoutEffect } from "@/lib/ui/useIsoLayoutEffect";
@@ -118,24 +120,24 @@ function Screen({ app, days, onTurned }: { app: boolean; days?: readonly string[
         <Picture picture={shown} rtl={getLocale(locale).dir === "rtl"} hold={picture} />
         <div className="tf-words">
           <div className="tf-in">
-            <p ref={line} id="today-first-line" className="tf-line">
+            <p ref={line} id="today-first-line" className="tf-line tf-things">
               <Link href="/calendar" data-f="date" className="hit-44" suppressHydrationWarning>
                 {known ? says(known.day.today, true) : ""}
               </Link>
               <span data-f="fast-is" hidden={!fastKey} suppressHydrationWarning>
-                <Dot />
+                <Between />
                 <Link href="/fasting" data-f="fast" className="hit-44" suppressHydrationWarning>
                   {fastKey ? t(fastKey) : ""}
                 </Link>
               </span>
               <span data-f="pascha-is" hidden={!pascha} suppressHydrationWarning>
-                <Dot />
+                <Between />
                 <span data-f="pascha" suppressHydrationWarning>
                   {pascha ? ("count" in pascha ? tn(pascha.key, pascha.count) : t(pascha.key)) : ""}
                 </span>
               </span>
               <span data-f="nameday" hidden={!known || !nameDay} suppressHydrationWarning>
-                <Dot />
+                <Between />
                 {t("profile.nameDayToday")}
               </span>
             </p>
@@ -198,6 +200,15 @@ function Screen({ app, days, onTurned }: { app: boolean; days?: readonly string[
   );
 }
 
+/** The dot before each thing on the day's line after the first: out of sight where the thing begins a line of its own. */
+function Between() {
+  return (
+    <span aria-hidden className="tf-dot">
+      ·
+    </span>
+  );
+}
+
 function Dot() {
   return (
     <>
@@ -251,7 +262,7 @@ function Day({ day, saint, days }: { day: ChurchDay | null; saint: FirstSaint | 
   const waiting = day === null;
   // Only the drawing the server made, and the one that wakes it, hold every day the page may be opened on.
   const rows = useMemo(() => (waiting && days ? firstRows(days) : null), [waiting, days]);
-  const saints = rows ? rows.saints : saint ? [{ key: `${saint.href}|${saint.name}`, row: saint }] : [];
+  const saints = rows ? rows.saints : saint ? [{ key: rowKey(saint), row: saint }] : [];
   const readings = rows ? rows.readings : day ? [{ key: readingsKey(day), row: firstReadings(day), day }] : [];
   return (
     <div data-f="day" data-held={waiting ? "" : undefined} className="tf-day" suppressHydrationWarning>
@@ -269,9 +280,10 @@ const readingsKey = (day: ChurchDay) => [...day.readings, ...day.ordinaryReading
 
 /**
  * His place on Today (N33): his icon in a plate, his name, and under it the first line of his story, which opens over the
- * screen. With no story written yet, the line is his title and the tap opens his page, as before; with no page, the name
- * alone stands beside the cross. Once the story is read its ring is quiet, and what it left with the reader stands in the
- * line's place for the rest of the day.
+ * screen. With no story written yet, the line is his title and the tap opens his page, as before. Once the story is read
+ * its ring is quiet, and what it left with the reader stands in the line's place for the rest of the day. Who stands here
+ * when the day's first name has no icon is settled in lib/today/firstScreen.ts; where nobody has one, there is no plate: the
+ * name and the calendar's own line on it, in words alone.
  */
 function Saint({ saint, at, hidden, day }: { saint: FirstSaint; at: number; hidden: boolean; day: ChurchDay | null }) {
   const { t } = useTranslate();
@@ -279,17 +291,17 @@ function Saint({ saint, at, hidden, day }: { saint: FirstSaint; at: number; hidd
   const native = isNativeClient();
   const plate = useRef<HTMLSpanElement>(null);
   const [from, setFrom] = useState<{ box: DOMRect | null; carried: boolean } | null>(null);
-  const picture = saintPicture(saint.saint, native);
+  const picture: SaintPicture | null = saint.icon ? { kind: "icon", src: plainPictureUrl(saint.icon, native), focusY: 0 } : saintPicture(saint.saint, native);
   const story = storyOf(saint.saint?.slug);
   const [read, markRead] = useStoryRead(story ? story.slug : null, day ? ymdOf(day.today) : "");
   // The streak's sheet opens it too, when the day's prayer is done.
   const told = story !== null && !hidden;
   const own = saint.saint?.iconUrl;
   // Out of the place it has on Today, with the picture that stands there: with no connection, the one the app carries.
-  const open = useCallback(
-    () => setFrom({ box: plate.current?.getBoundingClientRect() ?? null, carried: own !== undefined && plate.current?.querySelector("img")?.getAttribute("src") === own }),
-    [own],
-  );
+  const open = useCallback(() => {
+    const box = plate.current?.getBoundingClientRect();
+    setFrom({ box: box?.width ? box : null, carried: own !== undefined && plate.current?.querySelector("img")?.getAttribute("src") === own });
+  }, [own]);
   useEffect(() => {
     if (!told) return;
     window.addEventListener(OPEN_STORY, open);
@@ -302,8 +314,6 @@ function Saint({ saint, at, hidden, day }: { saint: FirstSaint; at: number; hidd
     const soon = window.setTimeout(() => warmStory(warm), 1200);
     return () => window.clearTimeout(soon);
   }, [warm]);
-  // His title, unless his name has said it already ("St. Macarius the Great of Egypt", "Of Egypt").
-  const title = saint.saint?.epithet?.split(" · ").find((part) => !saint.name.toLowerCase().includes(part.toLowerCase()));
   const walk = day ? dayWalk(day) : [];
   const gospel = day ? firstReadings(day).findIndex((r) => r.kind === "gospel") : -1;
   return (
@@ -325,14 +335,21 @@ function Saint({ saint, at, hidden, day }: { saint: FirstSaint; at: number; hidd
         suppressHydrationWarning
       >
         {/* His picture travels into his page, to the icon it shows, as every saint's does (lib/ui/routeMotion.ts). */}
-        <span className="tf-plate">
-          <span ref={plate} className={cn("tf-icon", picture && isEngraving(picture.src) && "engraved")} data-carry={picture && !story ? saint.saint?.iconUrl || undefined : undefined}>
-            <Cross size={44} aria-hidden className="tf-cross" />
-            {picture ? <SaintFace picture={picture} lazy width={native ? undefined : 256} className="absolute inset-0" /> : null}
-            <PictureCreditNote src={picture?.src ?? null} />
+        {picture ? (
+          <span className="tf-plate">
+            <span ref={plate} className={cn("tf-icon", isEngraving(picture.src) && "engraved")} data-carry={story ? undefined : saint.saint?.iconUrl || undefined}>
+              <Cross size={44} aria-hidden className="tf-cross" />
+              <SaintFace picture={picture} lazy width={native ? undefined : 256} className="absolute inset-0" />
+              <PictureCreditNote src={picture.src} />
+            </span>
           </span>
-        </span>
+        ) : null}
         <span className="tf-tale">
+          {saint.above ? (
+            <span lang="en" dir="ltr" className="tf-above">
+              {saint.above}
+            </span>
+          ) : null}
           <span className="tf-label">
             {t(saint.feast && !saint.saint ? "calendar.feastAria" : "today.saintEyebrow")}
             {story ? (
@@ -345,9 +362,14 @@ function Saint({ saint, at, hidden, day }: { saint: FirstSaint; at: number; hidd
           <span lang="en" dir="ltr" className="tf-name">
             {saint.name}
           </span>
-          {story || title ? (
+          {story || saint.line ? (
             <span lang="en" dir="ltr" className="tf-hook" data-said={read || undefined}>
-              {story ? (read ? story.kept : story.hook) : title}
+              {story ? (read ? story.kept : story.hook) : saint.line}
+            </span>
+          ) : null}
+          {saint.also ? (
+            <span className="tf-also">
+              <bdi>{t("todayNew.alsoToday", { name: isolatedName(saint.also) })}</bdi>
             </span>
           ) : null}
         </span>

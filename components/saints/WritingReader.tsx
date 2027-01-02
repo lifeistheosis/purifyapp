@@ -208,11 +208,11 @@ export function WritingReader({
  <SectionParagraphs saint={saint} content={content} sec={sec} cites={cites} art={about?.header.card.cover?.src ?? null} />
  </div>
  {sec.notes?.length ? (
- <aside aria-label={t("saints.notesOn", { title: sec.title })} className="mt-10 border-t border-paper/10 pt-6">
- <p className="mb-4 font-sans text-caption font-semibold text-paper/55">{t("saints.notes")}</p>
+ <aside aria-label={t("saints.notesOn", { title: sec.title })} className="mt-10 border-t border-line pt-6">
+ <p className="mb-4 font-sans text-caption font-semibold text-quiet">{t("saints.notes")}</p>
  <ul className="space-y-4">
  {sec.notes.map((note, i) => (
- <li key={i} className="font-sans text-ui leading-[1.55] text-paper/70">
+ <li key={i} className="font-sans text-ui leading-[1.55] text-quiet">
  {note}
  </li>
  ))}
@@ -231,8 +231,8 @@ export function WritingReader({
  <KeepReading next={next} onGo={go} />
  </section>
 
- <footer id="source" className="mx-auto max-w-[680px] xl:max-w-[36em] scroll-mt-24 border-t border-paper/8 pt-8">
- <p className="font-sans text-caption text-paper/45">
+ <footer id="source" className="mx-auto max-w-[680px] xl:max-w-[36em] scroll-mt-24 border-t border-line pt-8">
+ <p className="font-sans text-caption text-quiet">
  {t("prayers.reader.sourceLabel")} {content.source}
  </p>
  </footer>
@@ -307,20 +307,20 @@ type Cites = { divisions: WorkDivisions | null; author: string | null };
 function EditionLine({ line }: { line: SectionLine }) {
  if (line.kind === "lemma") {
  return (
- <p lang="en" dir="ltr" data-edition-line="lemma" className="py-0.5 text-paper/90 leading-[1.7]">
+ <p lang="en" dir="ltr" data-edition-line="lemma" className="py-0.5 text-ink leading-[1.7]">
  {line.text}
  </p>
  );
  }
  if (line.kind === "heading") {
  return (
- <p lang="en" dir="ltr" data-edition-line="heading" className="pt-4 first:pt-0 font-sans text-caption font-semibold text-paper/55">
+ <p lang="en" dir="ltr" data-edition-line="heading" className="pt-4 first:pt-0 font-sans text-caption font-semibold text-quiet">
  {line.text}
  </p>
  );
  }
  return (
- <p lang="en" dir="ltr" data-edition-line={line.kind} className={line.kind === "break" ? "font-sans text-caption text-paper/55 text-center" : "font-sans text-caption text-paper/55"}>
+ <p lang="en" dir="ltr" data-edition-line={line.kind} className={line.kind === "break" ? "font-sans text-caption text-quiet text-center" : "font-sans text-caption text-quiet"}>
  {line.text}
  </p>
  );
@@ -384,17 +384,17 @@ function SectionParagraphs({
  />
  {sec.framing && (
  <div className="mb-8">
- <p className="font-sans text-caption font-semibold text-paper/55 mb-2">
+ <p className="font-sans text-caption font-semibold text-quiet mb-2">
  {t("saints.editorsNote")}
  </p>
- <p lang="en" dir="ltr" className="font-sans text-ui md:text-body text-paper/70 leading-[1.65] italic">
+ <p lang="en" dir="ltr" className="font-sans text-ui md:text-body text-quiet leading-[1.65] italic">
 {houseWords(sec.framing)}
  </p>
  </div>
  )}
 
  {sec.citation && (
- <p lang="en" dir="ltr" className="font-sans text-caption font-semibold text-paper/70 mb-4">
+ <p lang="en" dir="ltr" className="font-sans text-caption font-semibold text-quiet mb-4">
 {houseWords(sec.citation)}
  </p>
  )}
@@ -450,12 +450,12 @@ function SectionParagraphs({
  return (
  <div key={i} id={`p-${sec.n}-${i}`} data-division="heading" data-place={`${sec.n}:${i}`} className="scroll-mt-24 pt-6 first:pt-0">
  {chapter !== null ? (
- <p className="font-sans text-caption font-semibold text-paper/55 mb-1.5">
+ <p className="font-sans text-caption font-semibold text-quiet mb-1.5">
  {t("saints.division.chapter", { n: chapter })}
  </p>
  ) : null}
  {/* A chapter's heading without its number, which stands over it; a summary that opens no chapter, whole. */}
-<p lang="en" dir="ltr" className="font-sans text-ui text-paper/55 leading-[1.55]">{houseWords(chapter !== null ? synopsisWords(p) : p)}</p>
+<p lang="en" dir="ltr" className="font-sans text-ui text-quiet leading-[1.55]">{houseWords(chapter !== null ? synopsisWords(p) : p)}</p>
  </div>
  );
  }
@@ -485,7 +485,7 @@ function SectionParagraphs({
  return (
  <div key={i} data-division="chapter" className="pt-4 first:pt-0">
  {heads.map((h) => (
- <p key={h.level} className="font-sans text-caption font-semibold text-paper/55 mb-2">
+ <p key={h.level} className="font-sans text-caption font-semibold text-quiet mb-2">
  {t("saints.division.chapter", { n: h.n })}
  </p>
  ))}

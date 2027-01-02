@@ -103,19 +103,19 @@ export function CategoryClient({ category }: { category: string }) {
             <div className="flex min-w-0 items-center gap-4">
               <SaintAvatar saint={saint} sizes="72px" className="size-14 md:size-[4.5rem]" />
               <div className="min-w-0">
-                <p className="font-sans text-caption font-semibold text-paper/55">{t("shop.shopBySaint")}</p>
-                <h1 className="text-balance text-title leading-[1.15] text-paper md:text-display-sm">
+                <p className="font-sans text-caption font-semibold text-quiet">{t("shop.shopBySaint")}</p>
+                <h1 className="text-balance text-title leading-[1.15] text-ink md:text-display-sm">
                   {saint.shortName}
                 </h1>
               </div>
             </div>
           ) : (
-            <h1 className="text-heading text-paper md:text-display-sm">
+            <h1 className="text-heading text-ink md:text-display-sm">
               {valid ? title : t("study.category")}
             </h1>
           )}
           {data && !loading ? (
-            <p aria-live="polite" className="font-sans text-caption text-paper/50">
+            <p aria-live="polite" className="font-sans text-caption text-quiet">
               {tn("shop.itemCount", shown.length)}
             </p>
           ) : null}
@@ -123,7 +123,7 @@ export function CategoryClient({ category }: { category: string }) {
         {saint ? (
           <Link
             href={`/saints/${saint.slug}`}
-            className="mt-2 inline-flex min-h-11 items-center gap-1 font-sans text-detail font-medium text-paper/70 transition-colors hover:text-paper motion-reduce:transition-none"
+            className="mt-2 inline-flex min-h-11 items-center gap-1 font-sans text-detail font-medium text-quiet transition-colors hover:text-ink motion-reduce:transition-none"
           >
             {t("shop.readTheLife")}
             <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
@@ -169,7 +169,7 @@ export function CategoryClient({ category }: { category: string }) {
 
       {data && data.length > 0 && shown.length === 0 && !loading ? (
         <div className="mt-10 text-center">
-          <p className="font-serif text-body text-paper/60">
+          <p className="font-serif text-body text-quiet">
             {t("shop.nothingMatchesThoseFilters")}
           </p>
           <button
@@ -183,9 +183,9 @@ export function CategoryClient({ category }: { category: string }) {
       ) : null}
 
       {data && data.length === 0 && !loading ? (
-        <p className="mt-8 font-serif text-body text-paper/60">
+        <p className="mt-8 font-serif text-body text-quiet">
           {t("shop.nothingHereYetIfYou")}{" "}
-          <Link href="/shop/request" className="text-paper underline underline-offset-4">
+          <Link href="/shop/request" className="text-ink underline underline-offset-4">
             {t("shop.requestIt")}
           </Link>{" "}
           {t("shop.andWeLlLookFor")}

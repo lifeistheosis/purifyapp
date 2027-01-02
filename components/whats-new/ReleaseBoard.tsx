@@ -99,7 +99,7 @@ function Part({ id, name, end, inCard, children }: { id: string; name: ReactNode
   return (
     <section data-release-part={id} className="min-w-0">
       <div className="flex items-center justify-between gap-4">
-        <Name className={cn("min-w-0 font-sans font-semibold leading-tight text-paper", inCard ? "text-ui" : "text-body")}>{name}</Name>
+        <Name className={cn("min-w-0 font-sans font-semibold leading-tight text-ink", inCard ? "text-ui" : "text-body")}>{name}</Name>
         {end}
       </div>
       {children}
@@ -130,15 +130,15 @@ function Rows({ lines, pictures }: { lines: readonly NoteLine[]; pictures: Recor
             {picture ? (
               <Thumb picture={picture} />
             ) : (
-              <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-[12px] bg-paper/[0.05] text-paper/75">
+              <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-[12px] bg-line text-quiet">
                 <Icon size={20} />
               </span>
             )}
             <span className="min-w-0 flex-1">
-              <span className="block font-sans text-ui font-semibold leading-snug text-paper">
+              <span className="block font-sans text-ui font-semibold leading-snug text-ink">
                 <Words k={line.say?.[0]}>{line.title ?? ""}</Words>
               </span>
-              <span className="mt-0.5 block text-pretty font-sans text-caption leading-[1.45] text-paper/60">
+              <span className="mt-0.5 block text-pretty font-sans text-caption leading-[1.45] text-quiet">
                 <Words k={line.say?.[1]}>{line.text}</Words>
               </span>
             </span>
@@ -148,9 +148,9 @@ function Rows({ lines, pictures }: { lines: readonly NoteLine[]; pictures: Recor
         return (
           <li key={`${line.title}`}>
             {line.href ? (
-              <Link href={line.href} className={cn("press-card hover:bg-paper/[0.04]", look)}>
+              <Link href={line.href} className={cn("press-card hover:bg-fill", look)}>
                 {row}
-                <ChevronRight size={16} aria-hidden className="shrink-0 text-paper/45 rtl:-scale-x-100" />
+                <ChevronRight size={16} aria-hidden className="shrink-0 text-quiet rtl:-scale-x-100" />
               </Link>
             ) : (
               <div className={look}>{row}</div>
@@ -169,7 +169,7 @@ function Thumb({ picture }: { picture: RowPicture }) {
   const src = "art" in picture ? picture.art.webp : picture.icon;
   const crop = "crop" in picture && picture.crop ? picture.crop : null;
   return (
-    <span aria-hidden className={cn("dark-island relative overflow-hidden bg-night-soft ring-1 ring-inset ring-paper/10", THUMB)}>
+    <span aria-hidden className={cn("dark-island relative overflow-hidden bg-card ring-1 ring-inset ring-line", THUMB)}>
       {/* The art's tiny preview, blurred, at once: never an empty frame while it comes. */}
       {TILE_PREVIEWS[src] ? <span className="absolute inset-0 scale-110 bg-cover bg-center blur-sm" style={{ backgroundImage: `url(${TILE_PREVIEWS[src].src})` }} /> : null}
       <ArrivingImage src={src} decoding="async" className={cn("absolute inset-0 h-full w-full object-cover", !("art" in picture) && !crop && "object-top")} style={crop ? cropStyle(crop) : undefined} />
@@ -181,7 +181,7 @@ function Lines({ lines }: { lines: readonly ShownLine[] }) {
   return (
     <ul lang="en" dir="ltr" data-mock-allow="mirror" data-mock-why="an update's lines are English, and read left to right under Arabic and Urdu (build 90 note 4)" className="mt-3 space-y-2">
       {lines.map((line) => (
-        <li key={line.text} className="text-pretty font-sans text-detail leading-[1.5] text-paper/75">
+        <li key={line.text} className="text-pretty font-sans text-detail leading-[1.5] text-quiet">
           {line.text}
           {line.pictures ? <BeforeAfter before={line.pictures.before} after={line.pictures.after} /> : null}
         </li>

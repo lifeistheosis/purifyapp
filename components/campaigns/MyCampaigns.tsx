@@ -44,18 +44,18 @@ export function MyCampaigns() {
   }, [version]);
 
   return (
-    <section data-my-campaigns="" className="bg-night px-5 pb-12 pt-6 md:px-8 md:py-14">
+    <section data-my-campaigns="" className="bg-page px-5 pb-12 pt-6 md:px-8 md:py-14">
       <div className="mx-auto w-full max-w-[640px]">
-        <h1 id={MINE_TITLE} className="text-title leading-[1.1] text-paper">
+        <h1 id={MINE_TITLE} className="text-title leading-[1.1] text-ink">
           {t("campaigns.mine.title")}
         </h1>
 
-        <h2 id="mine-carried" className="mt-8 text-detail text-paper/80">
+        <h2 id="mine-carried" className="mt-8 text-detail text-ink">
           {t("shop.campaignsYouArePraying")}
         </h2>
         <div className="mt-2">
           {carried.length === 0 ? (
-            <p className="font-sans text-detail leading-relaxed text-paper/70">{t("shop.youHaveNotJoinedA")}</p>
+            <p className="font-sans text-detail leading-relaxed text-quiet">{t("shop.youHaveNotJoinedA")}</p>
           ) : (
             <div className="ui-group" role="group" aria-labelledby="mine-carried">
               {carried.map((c) => (
@@ -65,7 +65,7 @@ export function MyCampaigns() {
           )}
         </div>
 
-        <h2 id="mine-started" className="mt-9 text-detail text-paper/80">
+        <h2 id="mine-started" className="mt-9 text-detail text-ink">
           {t("shop.campaignsYouStarted")}
         </h2>
         <div className="mt-2">
@@ -74,7 +74,7 @@ export function MyCampaigns() {
               <SkeletonList rows={2} />
             </div>
           ) : mine.state !== "ok" ? (
-            <p role="alert" className="font-sans text-detail leading-relaxed text-paper/70">
+            <p role="alert" className="font-sans text-detail leading-relaxed text-quiet">
               {t("campaigns.loadFailed")}{" "}
               <button
                 type="button"
@@ -82,20 +82,20 @@ export function MyCampaigns() {
                   // Asked again behind the line (Updates 93).
                   setVersion((v) => v + 1);
                 }}
-                className="hit-44 font-semibold text-paper underline underline-offset-4"
+                className="hit-44 font-semibold text-ink underline underline-offset-4"
               >
                 {t("community.tryAgain")}
               </button>
             </p>
           ) : !mine.signedIn ? (
-            <p className="font-sans text-detail leading-relaxed text-paper/70">
+            <p className="font-sans text-detail leading-relaxed text-quiet">
               {t("campaigns.mine.signIn")}{" "}
-              <Link href="/signin?next=/campaigns/mine" className="hit-44 font-semibold text-paper underline underline-offset-4">
+              <Link href="/signin?next=/campaigns/mine" className="hit-44 font-semibold text-ink underline underline-offset-4">
                 {t("common.signIn")}
               </Link>
             </p>
           ) : mine.started.length === 0 ? (
-            <p className="font-sans text-detail leading-relaxed text-paper/70">{t("shop.youHaveNotStartedA")}</p>
+            <p className="font-sans text-detail leading-relaxed text-quiet">{t("shop.youHaveNotStartedA")}</p>
           ) : (
             <div className="ui-group" role="group" aria-labelledby="mine-started">
               {mine.started.map((c) => (
@@ -106,10 +106,10 @@ export function MyCampaigns() {
         </div>
 
         <p className="mt-9 flex flex-wrap gap-x-5 font-sans text-detail font-semibold">
-          <Link href="/campaigns/new" className="hit-44 inline-flex min-h-11 items-center text-paper underline underline-offset-4">
+          <Link href="/campaigns/new" className="hit-44 inline-flex min-h-11 items-center text-ink underline underline-offset-4">
             {t("shop.startACampaign")}
           </Link>
-          <Link href="/campaigns/rules" className="hit-44 inline-flex min-h-11 items-center text-paper underline underline-offset-4">
+          <Link href="/campaigns/rules" className="hit-44 inline-flex min-h-11 items-center text-ink underline underline-offset-4">
             {t("campaigns.rules.title")}
           </Link>
         </p>

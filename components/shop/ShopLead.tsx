@@ -74,7 +74,7 @@ export function ShopLead({
             style={fit}
             className={cn(
               alone ? "text-[length:min(12cqi,56px,var(--lead-fit))]" : "text-[length:min(21.4cqi,56px,var(--lead-fit))]",
-              "shop-ink title-in text-balance hyphens-manual leading-[1.06] text-paper",
+              "shop-ink title-in text-balance hyphens-manual leading-[1.06] text-ink",
             )}
           >
             {title}
@@ -86,7 +86,7 @@ export function ShopLead({
             {t("shop.browseIcons")}
           </Link>
         </div>
-        <div className={cn("flex flex-col gap-3 text-balance font-sans text-detail leading-[1.4] text-paper/70", shipping ? "pt-3" : "tab:pt-3")}>
+        <div className={cn("flex flex-col gap-3 text-balance font-sans text-detail leading-[1.4] text-quiet", shipping ? "pt-3" : "tab:pt-3")}>
           {shipping ? (
             <p aria-hidden={unread || undefined} className={cn("shop-ink", unread && "invisible")}>
               {shipping}
@@ -105,23 +105,23 @@ export function ShopLead({
           {icon && image ? (
             <Link
               href={productHref(icon, native)}
-              className={cn(CELL, "group flex flex-col focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper")}
+              className={cn(CELL, "group flex flex-col focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink")}
             >
               <span className={cn(PLACE, "min-h-[30vw] flex-1")}>
                 <LeadPhoto key={image.media_url} src={image.media_url} carry={pieceCarry(icon.slug)} />
               </span>
               {/* The same words, sizes and spaces as a card's (ProductCard, `front`), level with New in's on a computer. */}
               <span className="flex flex-col gap-3 pt-3">
-                <span className="shop-ink block text-pretty font-sans text-[length:clamp(13px,3.6vw,14px)] font-medium leading-[1.3] text-paper transition-colors group-hover:text-paper/80 lg:text-body">
+                <span className="shop-ink block text-pretty font-sans text-[length:clamp(13px,3.6vw,14px)] font-medium leading-[1.3] text-ink transition-colors group-hover:text-ink lg:text-body">
                   <bdi>{icon.title}</bdi>
                 </span>
-                <span className="shop-ink flex flex-wrap items-baseline gap-x-2 font-sans text-ui font-semibold leading-[1.3] tabular-nums text-paper lg:text-body">
+                <span className="shop-ink flex flex-wrap items-baseline gap-x-2 font-sans text-ui font-semibold leading-[1.3] tabular-nums text-ink lg:text-body">
                   {formatPrice(icon.price_cents, icon.currency)}
                   {urgency?.label ? (
-                    <span className="text-caption font-medium text-paper/70">{urgency.level === "last" ? t("shop.lastOne") : tn("shop.onlyLeft", urgency.remaining ?? 0)}</span>
+                    <span className="text-caption font-medium text-quiet">{urgency.level === "last" ? t("shop.lastOne") : tn("shop.onlyLeft", urgency.remaining ?? 0)}</span>
                   ) : null}
                 </span>
-                <span className="shop-ink hidden min-w-0 items-baseline gap-1.5 font-sans text-caption leading-[1.35] text-paper/60 tab:flex">
+                <span className="shop-ink hidden min-w-0 items-baseline gap-1.5 font-sans text-caption leading-[1.35] text-quiet tab:flex">
                   <span aria-hidden className={cn("relative -top-px h-1.5 w-1.5 shrink-0 rounded-full", DOT[icon.inventory_status])} />
                   <span className="min-w-0 text-balance">{arrival.short}</span>
                 </span>

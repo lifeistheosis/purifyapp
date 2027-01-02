@@ -52,7 +52,7 @@ export function ReaderAvatar({
         referrerPolicy="no-referrer"
         onLoad={onArrive}
         onError={() => setFailed(shown)}
-        className="img-arrive absolute inset-0 h-full w-full rounded-full border border-paper/15 bg-paper/[0.06] object-cover"
+        className="img-arrive absolute inset-0 h-full w-full rounded-full border border-line bg-fill object-cover"
       />
       <InitialsAvatar name={name} size={size} className="img-arrive-under" />
     </span>

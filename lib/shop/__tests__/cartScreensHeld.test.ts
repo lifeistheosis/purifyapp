@@ -106,7 +106,7 @@ describe("start and end, not left and right", () => {
   it("the struck prices keep their space at the end side, and the steppers round at start and end", () => {
     for (const src of [cart, bump]) {
       expect(src).not.toMatch(/\bmr-1\.5\b/);
-      expect(src).toMatch(/\bme-1\.5 text-paper\/45 line-through\b/);
+      expect(src).toMatch(/\bme-1\.5 text-quiet line-through\b/);
     }
     for (const src of [cart, drawer]) {
       expect(src).not.toMatch(/\brounded-[lr]-pill\b/);
@@ -120,7 +120,7 @@ describe("the cart's colours on every palette", () => {
   // The green is the look's own in every look (app/pieces.css), so no word names a look for it.
   it("every green word is the look's green", () => {
     for (const [name, src] of [["CartClient", cart], ["OrderBump", bump]] as const) {
-      const lists = [...src.matchAll(/className="([^"]*\btext-emerald-300\b[^"]*)"/g)].map((m) => m[1]);
+      const lists = [...src.matchAll(/className="([^"]*\btext-green\b[^"]*)"/g)].map((m) => m[1]);
       expect(lists.length, name).toBeGreaterThan(0);
       expect(src, name).not.toContain("parchment]_&]:text-emerald");
     }

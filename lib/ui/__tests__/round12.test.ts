@@ -156,7 +156,7 @@ describe("16. The Fast: past days as marks", () => {
     expect(page).toContain('<ul className="grid grid-cols-7 gap-y-2">');
     expect(page).toContain("{[...recent].reverse().map((r) => {");
     expect(page).toContain("<FastGlyph kind={r.kind} size={14} />");
-    expect(page).toContain('m ? "bg-paper/15" : "ring-1 ring-paper/15",');
+    expect(page).toContain('m ? "bg-line" : "ring-1 ring-line",');
     expect(page).toContain("{r.date.getDate()}");
     // The fast is not named on every day: only in the day a tap opens (and in Today's card).
     const marks = page.slice(page.indexOf('<ul className="grid grid-cols-7'), page.indexOf("</ul>", page.indexOf('<ul className="grid grid-cols-7')));
@@ -345,7 +345,7 @@ describe("2. Discover's doors as tiles, and Arrange sections", () => {
     // A word longer than the tile is wide wraps inside it.
     expect(tiles).toMatch(/data-tile-name="" className="relative min-w-0 text-balance break-words hyphens-auto /);
     // Never an empty box while its picture comes: the tiny preview, blurred, under it.
-    expect(tiles).toMatch(/door\.preview \? \(\s*<span aria-hidden className="printed absolute inset-0 scale-110 bg-cover bg-center blur-md"/);
+    expect(tiles).toMatch(/door\.preview \? \(\s*<span aria-hidden className="printed absolute inset-0 scale-110 bg-cover bg-center blur-md pointer-events-none"/);
     // In the reader's own order, laid before the first paint by the list's own script.
     expect(tiles).toMatch(/useSyncExternalStore\(subscribeOrder, \(\) => readOrder\(first\)\.join\("\\n"\), \(\) => firstKey\)/);
     expect(read("lib/discover/doorOrder.ts")).toContain("[data-door-tiles]");

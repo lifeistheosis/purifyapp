@@ -7,7 +7,7 @@ export default function SessionsTabPage() {
   return (
     <div className="flex flex-col gap-6">
       <ProfileDevices />
-      <p className="font-sans text-caption text-paper/45 leading-[1.55]">
+      <p className="font-sans text-caption text-quiet leading-[1.55]">
         <T k="ui.forAGlobalSignOut" />
       </p>
     </div>

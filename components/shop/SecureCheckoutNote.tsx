@@ -13,7 +13,7 @@ import { cn } from "@/lib/cn";
 export function SecureCheckoutNote({ className }: { className?: string }) {
   const { t } = useTranslate();
   return (
-    <p className={cn("inline-flex items-center gap-1.5 font-sans text-caption text-paper/55", className)}>
+    <p className={cn("inline-flex items-center gap-1.5 font-sans text-caption text-quiet", className)}>
       <svg aria-hidden viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0">
         <rect x="3" y="7" width="10" height="7" rx="1.6" fill="none" stroke="currentColor" strokeWidth="1.4" />
         <path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />

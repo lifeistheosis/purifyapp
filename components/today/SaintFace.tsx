@@ -70,7 +70,8 @@ export function SaintFace({
   // The picture's height over its width, once it has come (a cover is cut four wide by five tall).
   const [tall, setTall] = useState(1.25);
   if (!src) return null;
-  const focusY = cover ? picture.focusY : ICON_FOCUS;
+  // The icon that stands in for a cover is cut as every icon is; the picture itself, where its own record says.
+  const focusY = at === 0 ? picture.focusY : ICON_FOCUS;
   // About his face where the portrait has him to one side; else about the middle.
   const fx = cover && across !== undefined ? across : null;
   const point = centred ? (cover ? centred.cover : iconPoint(src)) : null;

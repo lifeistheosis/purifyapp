@@ -34,10 +34,10 @@ export function InviteFriend() {
         className="ui-card ui-row mt-3 max-w-[64ch]"
       >
         <span className="min-w-0 flex-1">
-          <span className="block font-heading text-body font-semibold leading-[25px] text-paper">{t("invite.title")}</span>
+          <span className="block font-heading text-body font-semibold leading-[25px] text-ink">{t("invite.title")}</span>
           <span className="mt-1 block font-sans text-ui leading-5 text-quiet">{t("invite.body")}</span>
         </span>
-        <Share size={18} className="shrink-0 text-paper/45" />
+        <Share size={18} className="shrink-0 text-quiet" />
       </button>
       {sent ? (
         <PictureSheet

@@ -159,7 +159,7 @@ export function WorkContents({
   const grid = (id: string, cells: { n: number; label: number }[], name: (label: number) => string) => {
     const lit = cells.find((c) => c.n === current);
     return (
-      <div id={id} className="bg-paper/[0.05] px-3 pb-3.5 pt-1">
+      <div id={id} className="bg-fill px-3 pb-3.5 pt-1">
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(44px,1fr))] gap-1.5">
           {cells.map((c) => {
             const reading = c.n === current;
@@ -174,7 +174,7 @@ export function WorkContents({
                     "h-11 w-full rounded-xl font-sans text-ui font-semibold tabular-nums motion-safe:transition-colors",
                     reading
                       ? "bg-accent text-on"
-                      : "bg-paper/[0.04] text-paper/80 ring-1 ring-inset ring-paper/[0.09] active:bg-paper/[0.16] active:text-paper",
+                      : "bg-fill text-ink ring-1 ring-inset ring-line active:bg-line active:text-ink",
                   )}
                 >
                   {c.label}
@@ -184,8 +184,8 @@ export function WorkContents({
           })}
         </ul>
         {lit && caption ? (
-          <p lang="en" dir="ltr" data-contents-caption="" className="px-1 pt-3 font-serif text-ui italic leading-[1.4] text-paper/72">
-            <span className="me-1.5 font-sans text-caption font-semibold not-italic text-paper/50">{lit.label}</span>
+          <p lang="en" dir="ltr" data-contents-caption="" className="px-1 pt-3 font-serif text-ui italic leading-[1.4] text-quiet">
+            <span className="me-1.5 font-sans text-caption font-semibold not-italic text-quiet">{lit.label}</span>
             {caption}
           </p>
         ) : null}
@@ -201,7 +201,7 @@ export function WorkContents({
           <ul className={INDEX_LIST_LOOK}>
             {entries.map((e, i) => {
               const first = i === 0;
-              const line = first ? undefined : "border-t border-paper/[0.06]";
+              const line = first ? undefined : "border-t border-line";
               if (e.kind === "row") {
                 const reading = e.n === current;
                 return (
@@ -211,11 +211,11 @@ export function WorkContents({
                       aria-current={reading ? "page" : undefined}
                       onClick={() => go(e.n)}
                       className={cn(
-                        "flex min-h-[46px] w-full items-center gap-3 px-4 py-2.5 text-start motion-safe:transition-colors active:bg-paper/[0.04]",
-                        reading && "bg-paper/[0.05]",
+                        "flex min-h-[46px] w-full items-center gap-3 px-4 py-2.5 text-start motion-safe:transition-colors active:bg-fill",
+                        reading && "bg-fill",
                       )}
                     >
-                      <span lang="en" dir="ltr" className={cn("min-w-0 font-heading text-body leading-tight", reading ? "font-semibold text-paper" : "text-paper/85")}>
+                      <span lang="en" dir="ltr" className={cn("min-w-0 font-heading text-body leading-tight", reading ? "font-semibold text-ink" : "text-ink")}>
                         {e.title}
                       </span>
                     </button>
@@ -236,8 +236,8 @@ export function WorkContents({
                 return (
                   <li key={e.key} className={line} data-omitted="">
                     <div className="flex min-h-[46px] w-full items-center justify-between gap-3 px-4 py-2.5">
-                      <span className="min-w-0 font-heading text-body font-semibold leading-tight text-paper/45">{say(e.name)}</span>
-                      <span className="shrink-0 font-sans text-caption text-paper/45">{t("reading.part.notInEdition")}</span>
+                      <span className="min-w-0 font-heading text-body font-semibold leading-tight text-quiet">{say(e.name)}</span>
+                      <span className="shrink-0 font-sans text-caption text-quiet">{t("reading.part.notInEdition")}</span>
                     </div>
                   </li>
                 );
@@ -254,12 +254,12 @@ export function WorkContents({
                     aria-controls={isOpen ? gridId : undefined}
                     onClick={(ev) => toggle(e.key, ev.currentTarget)}
                     className={cn(
-                      "flex min-h-[46px] w-full items-center justify-between gap-3 px-4 py-2.5 text-start motion-safe:transition-colors active:bg-paper/[0.04]",
-                      isOpen && "bg-paper/[0.05]",
+                      "flex min-h-[46px] w-full items-center justify-between gap-3 px-4 py-2.5 text-start motion-safe:transition-colors active:bg-fill",
+                      isOpen && "bg-fill",
                     )}
                   >
-                    <span className="min-w-0 font-heading text-body font-semibold leading-tight text-paper">{say(e.name)}</span>
-                    <span className={cn("inline-flex shrink-0 items-center gap-1.5 font-sans text-detail tabular-nums", isOpen ? "text-paper/70" : "text-paper/45")}>
+                    <span className="min-w-0 font-heading text-body font-semibold leading-tight text-ink">{say(e.name)}</span>
+                    <span className="inline-flex shrink-0 items-center gap-1.5 font-sans text-detail tabular-nums text-quiet">
                       {e.sections.length} {t("bible.chAbbrev")}
                       {isOpen ? <ChevronDown size={15} className="rotate-180" /> : null}
                     </span>

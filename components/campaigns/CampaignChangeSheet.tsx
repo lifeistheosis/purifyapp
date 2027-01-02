@@ -12,8 +12,8 @@ import { campaignIcon, campaignPicture } from "@/lib/campaigns/words";
 import { cn } from "@/lib/cn";
 import { getPrayerIcon } from "@/lib/prayers/icons";
 
-const LABEL = "block font-sans text-detail font-semibold text-paper/80";
-const FIELD = "mt-2 block min-h-11 w-full rounded-[12px] bg-paper/[0.06] px-3 py-2.5 font-sans text-body leading-[24px] text-paper focus:outline-none";
+const LABEL = "block font-sans text-detail font-semibold text-ink";
+const FIELD = "mt-2 block min-h-11 w-full rounded-[12px] bg-fill px-3 py-2.5 font-sans text-body leading-[24px] text-ink focus:outline-none";
 
 /**
  * Editing a campaign, as its creator, whenever they open it (2.0; his word,
@@ -97,14 +97,14 @@ function ChangeForm({ campaign, onDone, onLate }: { campaign: PublicCampaign; on
   return (
     <>
       <div className="pb-1 pt-1" data-campaign-change="">
-        <p className="font-sans text-caption leading-relaxed text-paper/70">{t("campaigns.edit.note")}</p>
+        <p className="font-sans text-caption leading-relaxed text-quiet">{t("campaigns.edit.note")}</p>
 
         {/* Its title, as it was started: shown, never a field. */}
         <p className={`${LABEL} mt-4`}>{t("journal.page.title")}</p>
-        <p dir="auto" data-campaign-title-locked="" className="mt-1.5 break-words font-heading text-body font-semibold leading-[26px] text-paper">
+        <p dir="auto" data-campaign-title-locked="" className="mt-1.5 break-words font-heading text-body font-semibold leading-[26px] text-ink">
           {campaign.title}
         </p>
-        <p className="mt-1 font-sans text-caption leading-relaxed text-paper/70">{t("campaigns.edit.titleStays")}</p>
+        <p className="mt-1 font-sans text-caption leading-relaxed text-quiet">{t("campaigns.edit.titleStays")}</p>
 
         {/* Its icon: the prayer book's own, in the journal's own picker of covers
             (components/journal/WriteSheet.tsx), the chosen one edged. */}
@@ -124,7 +124,7 @@ function ChangeForm({ campaign, onDone, onLate }: { campaign: PublicCampaign; on
                 aria-label={icon.title}
                 disabled={late}
                 onClick={() => setPicture(slug)}
-                className={cn("tap-press aspect-[4/5] overflow-hidden rounded-[14px] border-2", picture === slug ? "border-paper" : "border-transparent")}
+                className={cn("tap-press aspect-[4/5] overflow-hidden rounded-[14px] border-2", picture === slug ? "border-ink" : "border-transparent")}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element -- a file the apps carry */}
                 <img src={icon.src} alt="" loading="lazy" className="h-full w-full object-cover object-[50%_22%]" />
@@ -134,7 +134,7 @@ function ChangeForm({ campaign, onDone, onLate }: { campaign: PublicCampaign; on
         </div>
 
         <label htmlFor="campaign-change-words" className={`${LABEL} mt-5`}>
-          {t("campaigns.new.words")} <span className="font-normal text-paper/70">({t("common.optional")})</span>
+          {t("campaigns.new.words")} <span className="font-normal text-quiet">({t("common.optional")})</span>
         </label>
         <textarea
           dir="auto"
@@ -148,7 +148,7 @@ function ChangeForm({ campaign, onDone, onLate }: { campaign: PublicCampaign; on
         />
 
         {error ? (
-          <p role="alert" data-campaign-change-error="" className="mt-3 font-sans text-detail text-crimson-soft">
+          <p role="alert" data-campaign-change-error="" className="mt-3 font-sans text-detail text-red">
             {error}
           </p>
         ) : null}

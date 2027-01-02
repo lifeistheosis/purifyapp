@@ -270,7 +270,7 @@ describe("a book's page", () => {
 
   it("has the chapter's head as its one heading, no box round the words, and the next chapter under the last line", () => {
     const head = code("components/saints/WorkHead.tsx");
-    expect(head).toContain('<h1 className="text-paper">');
+    expect(head).toContain('<h1 className="text-ink">');
     expect(head).toContain("onClick={openWorkContents}");
     const reader = code("components/saints/WritingReader.tsx");
     expect(reader).not.toMatch(/<h1\b/);
@@ -278,7 +278,7 @@ describe("a book's page", () => {
     expect(reader).toContain("<KeepReading next={next} onGo={go} />");
     expect(reader).not.toContain("<details");
     // One chapter drawn at a time: no accordion, no box with a border round each.
-    expect(reader).not.toMatch(/rounded-md border border-paper\/10 bg-paper\/\[0\.02\]/);
+    expect(reader).not.toMatch(/rounded-md border border-line bg-ink\/\[0\.02\]/);
     expect(code("components/reading/BookHeader.tsx")).toContain('id={heading === "h1" ? "work-title" : undefined}');
   });
 

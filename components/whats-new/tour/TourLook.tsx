@@ -194,7 +194,7 @@ export function TourBar({
         aria-labelledby={titleId}
         aria-describedby={storyId}
         data-tour-bar=""
-        className="border-t border-paper/8 bg-night safe-bottom-pad pointer-events-auto"
+        className="border-t border-line bg-page safe-bottom-pad pointer-events-auto"
       >
         <div aria-live="polite" className="sr-only">
           <p id={titleId}>

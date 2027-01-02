@@ -51,31 +51,31 @@ export function FirstWeekClient() {
   // left to right under Arabic and Urdu (build 90 note 4).
   return (
     <div lang="en" dir="ltr" className="mx-auto max-w-lg px-6 py-16">
-      <p className="font-sans text-caption font-semibold text-gold/80">Email</p>
+      <p className="font-sans text-caption font-semibold text-accent">Email</p>
       {!user || !signature ? (
         <>
-          <h1 className="mt-3 text-title text-paper">Your first week</h1>
-          <p className="mt-4 font-sans text-body leading-[1.6] text-paper/70">
+          <h1 className="mt-3 text-title text-ink">Your first week</h1>
+          <p className="mt-4 font-sans text-body leading-[1.6] text-quiet">
             This link does not carry your own code, so nothing can be turned on from here. Open the welcome email
             again and press Send it to me there.
           </p>
         </>
       ) : state === "done" ? (
         <>
-          <h1 className="mt-3 text-title text-paper">It is on its way</h1>
-          <p className="mt-4 font-sans text-body leading-[1.6] text-paper/70">
+          <h1 className="mt-3 text-title text-ink">It is on its way</h1>
+          <p className="mt-4 font-sans text-body leading-[1.6] text-quiet">
             The guide comes over your first week. Each email has a link at its foot that stops the rest.
           </p>
         </>
       ) : state === "refused" ? (
         <>
-          <h1 className="mt-3 text-title text-paper">Nothing was turned on</h1>
-          <p className="mt-4 font-sans text-body leading-[1.6] text-paper/70">{said}</p>
+          <h1 className="mt-3 text-title text-ink">Nothing was turned on</h1>
+          <p className="mt-4 font-sans text-body leading-[1.6] text-quiet">{said}</p>
         </>
       ) : (
         <>
-          <h1 className="mt-3 text-title text-paper">Send the first-week guide?</h1>
-          <p className="mt-4 font-sans text-body leading-[1.6] text-paper/70">
+          <h1 className="mt-3 text-title text-ink">Send the first-week guide?</h1>
+          <p className="mt-4 font-sans text-body leading-[1.6] text-quiet">
             Three short emails: the day after you joined, on the morning prayers; on your third day, on the calendar;
             and on your seventh, on keeping a verse. Each comes only if you have not done it yet. One press and it is
             on.
@@ -88,10 +88,10 @@ export function FirstWeekClient() {
           >
             {state === "busy" ? "Sending…" : "Send it to me"}
           </button>
-          {state === "error" && said ? <p className="mt-4 font-sans text-detail text-paper/80">{said}</p> : null}
+          {state === "error" && said ? <p className="mt-4 font-sans text-detail text-ink">{said}</p> : null}
         </>
       )}
-      <p className="mt-10 font-sans text-caption text-paper/50">
+      <p className="mt-10 font-sans text-caption text-quiet">
         <Link href="/account/notifications" className="underline underline-offset-2">
           Choose what email you get
         </Link>

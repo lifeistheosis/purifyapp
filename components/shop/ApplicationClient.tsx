@@ -94,17 +94,17 @@ export function ApplicationClient() {
   return (
     <div className="mx-auto w-full max-w-[680px] px-5 pb-8 md:px-8">
       <header className="pt-10 md:pt-14">
-        <p className="font-sans text-caption font-semibold text-paper/60">
+        <p className="font-sans text-caption font-semibold text-quiet">
           {t("shop.sellOnPurify")}
         </p>
-        <h1 className="mt-2 text-heading text-paper">
+        <h1 className="mt-2 text-heading text-ink">
           {t("shop.yourMerchantApplication")}
         </h1>
       </header>
 
       {!app ? (
         <div className="mt-8">
-          <p className="font-serif text-body text-paper/70 leading-[1.65]">
+          <p className="font-serif text-body text-quiet leading-[1.65]">
             {t("shop.youHavenTAppliedYet")}
           </p>
           <Link
@@ -118,17 +118,17 @@ export function ApplicationClient() {
         <div className="mt-8 space-y-6">
           <div className="ui-card">
             <div className="flex items-center justify-between gap-4">
-              <p className="font-heading font-semibold text-title text-paper">
+              <p className="font-heading font-semibold text-title text-ink">
                 {app.proposed_store_name}
               </p>
-              <span className="shrink-0 rounded-pill bg-fill px-3 py-1 font-sans text-caption font-semibold text-paper">
+              <span className="shrink-0 rounded-pill bg-fill px-3 py-1 font-sans text-caption font-semibold text-ink">
                 {STATUS_COPY[app.status].label}
               </span>
             </div>
-            <p className="mt-3 font-serif text-body text-paper/70 leading-[1.65]">
+            <p className="mt-3 font-serif text-body text-quiet leading-[1.65]">
               {STATUS_COPY[app.status].body}
             </p>
-            <p className="mt-3 font-sans text-caption text-paper/60">
+            <p className="mt-3 font-sans text-caption text-quiet">
               {t("shop.submitted")}{" "}
               {new Date(app.created_at).toLocaleDateString(deviceDateLocale(), {
                 month: "long",
@@ -140,17 +140,17 @@ export function ApplicationClient() {
           </div>
 
           <dl className="ui-card font-sans text-detail">
-            <div className="flex justify-between gap-6 border-b border-white/6 py-2">
-              <dt className="text-paper/60">{t("shop.sellerType")}</dt>
-              <dd className="text-paper/85">{app.seller_type.replace(/_/g, " ")}</dd>
+            <div className="flex justify-between gap-6 border-b border-line py-2">
+              <dt className="text-quiet">{t("shop.sellerType")}</dt>
+              <dd className="text-ink">{app.seller_type.replace(/_/g, " ")}</dd>
             </div>
-            <div className="flex justify-between gap-6 border-b border-white/6 py-2">
-              <dt className="text-paper/60">{t("shop.country")}</dt>
-              <dd className="text-paper/85">{app.country}</dd>
+            <div className="flex justify-between gap-6 border-b border-line py-2">
+              <dt className="text-quiet">{t("shop.country")}</dt>
+              <dd className="text-ink">{app.country}</dd>
             </div>
             <div className="flex justify-between gap-6 py-2">
-              <dt className="text-paper/60">{t("shop.contactEmail")}</dt>
-              <dd className="text-paper/85">{app.email}</dd>
+              <dt className="text-quiet">{t("shop.contactEmail")}</dt>
+              <dd className="text-ink">{app.email}</dd>
             </div>
           </dl>
         </div>

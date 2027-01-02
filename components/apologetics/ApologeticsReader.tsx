@@ -74,7 +74,7 @@ export function ApologeticsReader({
       line={minutes ? <T k="bible.minRead" replacements={{ minutes }} /> : undefined}
     >
       {body.subtitle ? (
-        <p lang="en" dir="ltr" data-answer-line="" className="mt-4 max-w-[58ch] font-serif text-ui italic leading-[1.5] text-paper/70">
+        <p lang="en" dir="ltr" data-answer-line="" className="mt-4 max-w-[58ch] font-serif text-ui italic leading-[1.5] text-quiet">
           {body.subtitle}
         </p>
       ) : null}
@@ -118,7 +118,7 @@ export function ApologeticsReader({
                   className="ui-row"
                 >
                   <span className="min-w-0 flex-1">
-                    <span lang="en" dir="ltr" className="block font-sans text-body font-semibold text-paper rtl:text-right">
+                    <span lang="en" dir="ltr" className="block font-sans text-body font-semibold text-ink rtl:text-right">
                       {s.ref}
                     </span>
                     {s.note ? (
@@ -156,14 +156,14 @@ function EssayPart({ block }: { block: EssayBlock }) {
   if (block.kind === "heading") {
     const level = block.level ?? 2;
     if (level === 2) return <h2 className={`pt-4 ${WAY_H2}`}>{block.text}</h2>;
-    return <h3 className="pt-2 text-ui leading-tight text-paper">{block.text}</h3>;
+    return <h3 className="pt-2 text-ui leading-tight text-ink">{block.text}</h3>;
   }
   if (block.kind === "blockquote") {
     // On its own type, with no rule beside it (CLAUDE.md, "No side stripes").
     return (
       <blockquote className={`ps-5 ${LEAF_WORDS}`}>
         {block.text}
-        {block.source ? <p className="mt-2 font-sans text-detail not-italic text-paper/55">{block.source}</p> : null}
+        {block.source ? <p className="mt-2 font-sans text-detail not-italic text-quiet">{block.source}</p> : null}
       </blockquote>
     );
   }
@@ -194,9 +194,9 @@ function QuotationCard({ q }: { q: Quotation }) {
       <div className="flex items-center gap-3">
         <FatherFace father={{ slug: saint?.slug, name: q.author, iconUrl: saint?.iconUrl }} size={34} />
         <div lang="en" dir="ltr" className="min-w-0 flex-1">
-          <p className="font-heading text-ui font-semibold leading-[1.25] text-paper/92">{q.author}</p>
+          <p className="font-heading text-ui font-semibold leading-[1.25] text-ink">{q.author}</p>
           {!placed && (q.work || q.reference) ? (
-            <p className="mt-0.5 font-sans text-caption italic leading-[1.4] text-paper/55">
+            <p className="mt-0.5 font-sans text-caption italic leading-[1.4] text-quiet">
               {q.work}
               {q.work && q.reference ? <> · </> : null}
               {q.reference ?? null}
@@ -213,17 +213,17 @@ function QuotationCard({ q }: { q: Quotation }) {
         </figcaption>
       ) : null}
       {q.gloss ? (
-        <p lang="en" dir="ltr" className="mt-2.5 font-sans text-detail leading-[1.6] text-paper/60">
+        <p lang="en" dir="ltr" className="mt-2.5 font-sans text-detail leading-[1.6] text-quiet">
           {q.gloss}
         </p>
       ) : null}
       {q.source ? (
-        <p className="mt-2.5 font-sans text-detail text-paper/60">
+        <p className="mt-2.5 font-sans text-detail text-quiet">
           <a
             href={q.source}
             target="_blank"
             rel="noopener noreferrer"
-            className="hit-44 underline decoration-paper/30 underline-offset-4 hover:text-paper"
+            className="hit-44 underline decoration-quiet underline-offset-4 hover:text-ink"
           >
             <T k="study.source" />
           </a>
