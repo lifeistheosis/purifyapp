@@ -35,8 +35,9 @@ export function WrappedOver({ over, children }: { over: Over; children?: ReactNo
         <Medal id={over.id} />
       </span>
     );
+  // A screen reader has it with the scene's words (./WrappedPlayer.tsx).
   return (
-    <figure className="wrapped-over wrapped-verse" style={place}>
+    <figure className="wrapped-over wrapped-verse" style={place} aria-hidden="true">
       {/* In the direction of its own language, whatever the app's is. */}
       <blockquote dir="auto" style={{ "--size": verseSize(over.text) } as CSSProperties}>
         {over.text}

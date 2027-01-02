@@ -103,8 +103,11 @@ const SHARP = 62;
 const between = "\u00a0· ";
 /** A verse longer than this is not read in the time a picture of the film stands. */
 const FILM_VERSE = 125;
-/** "St." never ends a line, apart from the name it belongs to. */
-const whole = (text: string): string => text.replace(/\b(Sts?\.) /g, "$1\u00a0");
+/** "St." never ends a line, apart from the name it belongs to, and no number apart from what it counts. */
+const whole = (text: string): string => text.replace(/\b(Sts?\.) |(\d) (?=\p{L})/gu, "$1$2\u00a0");
+/** How long words are on the screen before they have been read, with a look at the picture. A list of names is not read to
+ *  its end, a verse is. */
+const readIn = (head: string, line = "", verse = ""): number => 900 + 45 * (head.length + Math.min(line.length, 100)) + 42 * verse.length;
 
 export type Telling = {
   year: ReaderYear | null;
@@ -132,9 +135,11 @@ export function storyOf({ year, away = false, who, purify, pictures, gift, filml
   const slow = who.aim === "quiet" ? 1.25 : 1;
   const flight = (ms: number) => Math.round(ms * slow);
   const beat = (picture: Picture, head: string, more: Partial<Beat> & { line?: string; spoken?: string } = {}): Beat => {
-    const { line, spoken, film, ...rest } = more;
+    const { line, spoken, film, ms = flight(1900), hold = flight(3400), ...rest } = more;
+    const verse = rest.over?.find((o) => o.kind === "verse");
     const bound = <T extends Pick<Words, "head" | "line">>(words: T): T => ({ ...words, head: whole(words.head), line: words.line && whole(words.line) });
-    return { picture, way, ms: flight(1900), hold: flight(3400), tick: "light", words: { ...bound({ head, line }), spoken }, film: film && bound(film), ...rest };
+    // The words come when the stones begin to lie, well before the last of them does.
+    return { picture, way, ms, hold: Math.max(hold, Math.round(readIn(head, line, verse?.text) * slow - ms * 0.4)), tick: "light", words: { ...bound({ head, line }), spoken }, film: film && bound(film), ...rest };
   };
   /** An icon as it is, whole, in a wall laid round it. */
   const icon = ({ src, w, h }: Shown, alt: string): Pick<Beat, "picture" | "over"> => {
@@ -233,7 +238,7 @@ export function storyOf({ year, away = false, who, purify, pictures, gift, filml
         const { verses, marks, notes, saints, verse } = told.kept;
         const line = Object.entries({ verses, marks, notes, saints }).flatMap(([what, n]) => (n ? [tn(`${W}kept.${what}`, n)] : [])).join(between);
         const film: Filmed = { head: t(`${W}film.kept`), line, ...(verse && verse.text.length > FILM_VERSE ? { picture: scenery.openBook(), over: [] } : {}) };
-        if (verse) scene("kept", beat(scenery.verseLeaf(), t(`${W}kept.head`), { line, over: [{ kind: "verse", at: scenery.VERSE_PLACE, ...verse }], hold: flight(4600), film }));
+        if (verse) scene("kept", beat(scenery.verseLeaf(), t(`${W}kept.head`), { line, over: [{ kind: "verse", at: scenery.VERSE_PLACE, ...verse }], film }));
         else if (Math.max(verses, marks, notes, saints) > 2) scene("kept", beat(scenery.openBook(), t(`${W}kept.head`), { line, film }));
       },
       feasts: () => {
@@ -289,7 +294,7 @@ export function storyOf({ year, away = false, who, purify, pictures, gift, filml
   // them as there is time for.
   const month = (m: number, picture: Picture, by: Way, spare: number, more?: Partial<Beat>): Beat => {
     const head = t(`${W}month.${m}`);
-    return beat(picture, head, { way: by, ms: 1500, hold: 2500, line: t(`${W}month.${m}Line`, { month: say.month(m), day: say.day(`${TOLD_YEAR}-08-06`) }), film: { head, line: say.month(m), spare }, ...more });
+    return beat(picture, head, { way: by, ms: 1500, hold: 2400, line: t(`${W}month.${m}Line`, { month: say.month(m), day: say.day(`${TOLD_YEAR}-08-06`) }), film: { head, line: say.month(m), spare }, ...more });
   };
   scene(
     "ours",
@@ -354,7 +359,7 @@ export function storyOf({ year, away = false, who, purify, pictures, gift, filml
       hold: 4000,
       day: true,
       tick: "medium",
-      words: { head: t("earn.yours", { name: t(`${W}look.name`) }), line: t(`${W}look.${own ? "yours" : "ours"}`) },
+      words: { head: whole(t("earn.yours", { name: t(`${W}look.name`) })), line: t(`${W}look.${own ? "yours" : "ours"}`) },
     });
   return scenes;
 }
