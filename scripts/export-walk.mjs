@@ -9191,9 +9191,10 @@ await section(50, async () => {
     }
     await touch("touchEnd", strip + 320);
     await page.waitForTimeout(700);
-    // From the frame the finger lifted in: the very next frames go on at speed.
+    // From the frame the finger lifted in: the very next frames go on at speed. Two readings less than half a frame apart are
+    // one frame of the screen: a slow machine gives such, 4ms apart, and the card seemed to stop between them.
     const lift = await page.evaluate(() => window.__lift);
-    const all = (await frames()).filter((f) => f.top !== null);
+    const all = (await frames()).filter((f) => f.top !== null).reduce((kept, f) => (kept.length && f.t - kept.at(-1).t < 8 ? kept : [...kept, f]), []);
     const from = [all.filter((f) => f.t <= lift).pop(), ...all.filter((f) => f.t > lift)].filter(Boolean);
     const leaving = from.slice(1, 4).map((f, i) => f.top - from[i].top);
     const gone = await page.evaluate(() => !document.querySelector("[data-profile-card]"));
