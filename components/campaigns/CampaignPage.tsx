@@ -421,7 +421,7 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
             {/* The picture a campaign wears: its own first picture once a
                 moderator has cleared one, and otherwise the app's own icon of
                 its kind, so nobody feels they must post a photograph. */}
-            <div className="saint-icon-in under-topbar picture-melt relative -mx-5 aspect-[9/10] max-h-[70svh] overflow-hidden">
+            <div className="saint-icon-in under-topbar picture-melt pointer-events-none relative -mx-5 aspect-[9/10] max-h-[70svh] overflow-hidden">
               {headPicture ? (
                 <ArrivingImage key={headPicture.id} src={headPicture.url} alt={headPicture.alt ?? t("campaigns.pictureAlt")} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
               ) : icon ? (
@@ -430,7 +430,7 @@ function Opened({ first, bar }: { first: PublicCampaign; bar: ReactNode }) {
               <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-night/80 to-transparent" />
               {/* The ••• on a computer, where the phone's top bar is not drawn (2.0): the same menu, with Edit for
                   its creator and Report and Block for everyone else (his word, 2026-11-28: "on pc and mobile"). */}
-              <div data-campaign-menu-desktop="" className="absolute end-4 top-4 hidden md:block native-md-hidden">
+              <div data-campaign-menu-desktop="" className="pointer-events-auto absolute end-4 top-4 hidden md:block native-md-hidden">
                 <CampaignMenuButton />
               </div>
             </div>
