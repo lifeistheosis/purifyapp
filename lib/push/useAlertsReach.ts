@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { alertsReach } from "./alerts";
-import { DEVICE_EVENT } from "./reminders";
+import { onDeviceChange } from "./onDeviceChange";
 
 /**
  * Whether an alert that is on reaches this reader (./alerts.ts, alertsReach),
@@ -19,10 +19,10 @@ export function useAlertsReach(): boolean | null {
         if (alive) setReach(now);
       });
     read();
-    window.addEventListener(DEVICE_EVENT, read);
+    const stop = onDeviceChange(read);
     return () => {
       alive = false;
-      window.removeEventListener(DEVICE_EVENT, read);
+      stop();
     };
   }, []);
   return reach;

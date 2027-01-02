@@ -1,8 +1,8 @@
 # The word on the website's push after the January update
 
-**May the tree `8d421fc2c4e97ca06967afbd51511eb4e25bc024` go to readers: yes.** (01:14 UTC, January 2, 2027.) It is said for this very tree and no other. It is no "put it live": that is Ven's alone.
+**May the tree `08ea4dbda0ac55c12ad60c61509f0c1d897cb0c6` go to readers: yes.** (03:17 UTC, January 2, 2027.) It is said for this very tree and no other. It is no "put it live": that is Ven's alone.
 
-It is the tree `43fad33bd24eb0ad87c6f9b2d8743528772c0237`, which had my yes at 23:49 UTC on January 1, with a fifteenth row and new dates. What follows was seen on that one. What the fifteenth row changes, and how I looked at it, stands at the end.
+It is the tree `43fad33bd24eb0ad87c6f9b2d8743528772c0237`, which had my yes at 23:49 UTC on January 1, with a fifteenth row and new dates (`8d421fc2c4e97ca06967afbd51511eb4e25bc024`, my yes at 01:14 UTC), and with a sixteenth row. What follows was seen on the first of the three. What the fifteenth row changes, and how I looked at it, stands at the end, and the sixteenth after it.
 
 Checker: a fresh chat that built none of it and mends nothing. The tree was laid out from `round.json` and its name read back from its files, at the start and at the end: one commit on the live `main` (`74e1dd3ae`), with no SQL in it. It and the live website's own tree were built and served the same way, side by side. What a signed-in reader does was tried in the made-up house (`../made-up-house/README.md`). No notice, letter, post or order went to anyone real. The walks are kept in `walks/`.
 
@@ -64,3 +64,7 @@ Laid from `round.json` and its name read back from its files, before and after: 
 | **The button itself** | A finger and a mouse meet it, and the same sheet opens with the same picture | yes |
 
 Not looked at again: what the table above holds, since nothing of it changed.
+
+## The sixteenth row, and the word for `08ea4dbda0ac`
+
+Devices: the sign-out goes by the caller's own sign-in: yes.

@@ -14,6 +14,7 @@
 // MAX_CAMPAIGN_REMINDERS_PER_RUN below actually caps.
 
 import { campaignCopy, reminderCopy } from "./copy";
+import { NIGHT_BEGINS, NIGHT_ENDS } from "./times";
 
 export type ReminderKind = "morning" | "evening";
 
@@ -176,8 +177,9 @@ function timeIsDue(time: string, now: Date, tz: string): boolean {
  * and is told once when the night ends (lib/community/push.ts). A reader's own
  * prayer times are theirs at any hour, and nothing here touches them.
  */
-export const NIGHT_BEGINS = 22 * 60;
-export const NIGHT_ENDS = 7 * 60;
+const minuteOf = (hhmm: string): number => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
+const NIGHT_BEGINS_AT = minuteOf(NIGHT_BEGINS);
+const NIGHT_ENDS_AT = minuteOf(NIGHT_ENDS);
 
 /** How far back a night that is ending can reach: nine hours, and one more on the day the clocks go back inside it. */
 export const NIGHT_MAX_HOURS = 10;
@@ -203,12 +205,12 @@ export function isNight(date: Date, tz: string | null): boolean {
   if (!clockKnown(tz)) return false;
   const wall = nowInTz(date, tz);
   const minute = wall.getUTCHours() * 60 + wall.getUTCMinutes();
-  return minute >= NIGHT_BEGINS || minute < NIGHT_ENDS;
+  return minute >= NIGHT_BEGINS_AT || minute < NIGHT_ENDS_AT;
 }
 
 /** Whether the night of a device in `tz` ends in the run for the step `now` is in: once a day. */
 export function nightEnds(now: Date, tz: string | null): boolean {
-  return clockKnown(tz) && stepDue(NIGHT_ENDS, now, tz);
+  return clockKnown(tz) && stepDue(NIGHT_ENDS_AT, now, tz);
 }
 
 /**
