@@ -52,6 +52,13 @@ const SIGN = {
   linen: { ...plate("linen-head.svg", 62, "52px"), h: 52, mark: [`${file("linen-head.svg")} center / 168px 52px no-repeat`, "168px", "52px", "14px"] },
   forest: { ...plate("forest-cone.webp", 94), h: 150 },
   christmas2026: foot("christmas-2026.webp", "center bottom / 104% auto", 50),
+  // The floor of a year, whole and once (lib/wrapped/floor.ts). A reader who has their own stands on theirs: --floor, set by
+  // components/theme/KeepsakeSync.tsx on their phone.
+  marble2026: {
+    tile: `var(--floor, ${file("marble-2026.svg")}) right bottom / auto 100% no-repeat`,
+    end: `var(--floor, ${file("marble-2026.svg")}) center bottom / min(100%, 640px) auto no-repeat`, h: "min(44vw, 283px)", gap: 0,
+    mark: [`${file("marble-week.svg")} center / 84px 21px no-repeat`, "84px", "21px", "12px"],
+  },
   mosaic: { ...foot("mosaic.svg", "center bottom / 150px auto", 39), mark: [`${file("mosaic-rule.svg")} center / 112px 10px no-repeat`, "112px", "10px", "20px"] },
   damask: foot("damask.svg", "center bottom / 200px auto", 64),
   stone: foot("stone.svg", "center bottom / 190px auto", 52),

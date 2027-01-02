@@ -154,12 +154,14 @@ describe("the free palettes", () => {
     expect(isCollectionTheme("black")).toBe(false);
   });
 
-  it("lists exactly the free palettes: the three, and the season's look", () => {
+  it("lists exactly the free palettes: the three, and the two looks that are given", () => {
     // Two until 2026-10-10. The third is True black, added on purpose (see
     // the test above). A fourth is a pricing decision and wants the same:
     // the season's look is the fourth, by his word of 2026-12-06 ("allow
     // everyone (doesn't need plus) to have it on"; lib/reader/christmas.ts).
-    expect([...FREE_THEMES].sort()).toEqual(["black", "christmas2026", "default", "parchment"]);
+    // The look of 2026 is the fifth, by his word of 2027-01-02 ("a unique
+    // theme to unlock", "no free premium"; lib/reader/marble.ts).
+    expect([...FREE_THEMES].sort()).toEqual(["black", "christmas2026", "default", "marble2026", "parchment"]);
   });
 
   it("gives every reader somewhere to cycle to", () => {
@@ -189,13 +191,19 @@ describe("the free palettes", () => {
 // of each.
 // The season's look (2.0; his word, 2026-12-06, "call it 2026 Christmas"): one
 // look, free, over Light, in no family, shelved on its own (lib/reader/christmas.ts).
-describe("the season's look", () => {
-  it("is 2026 Christmas, the one season look, free, worn over Light, in no family", () => {
-    const season = READING_THEMES.filter((t) => t.season);
-    expect(season.map((t) => [t.id, t.label, t.look, t.family ?? null])).toEqual([["christmas2026", "2026 Christmas", "light", null]]);
-    expect(isFreeTheme("christmas2026")).toBe(true);
-    expect(isCollectionTheme("christmas2026")).toBe(false);
-    expect(themeAttributes("christmas2026")).toEqual({ mode: "parchment", look: "christmas2026" });
+// Beside it since January 2, 2027 the look of 2026, given for a Purify 2026 Wrapped saved or shared (lib/reader/marble.ts).
+describe("the looks that are given", () => {
+  it("are 2026 Christmas and 2026 Marble: free, worn over Light, in no family", () => {
+    const given = READING_THEMES.filter((t) => t.season);
+    expect(given.map((t) => [t.id, t.label, t.look, t.family ?? null])).toEqual([
+      ["christmas2026", "2026 Christmas", "light", null],
+      ["marble2026", "2026 Marble", "light", null],
+    ]);
+    for (const { id } of given) {
+      expect(isFreeTheme(id)).toBe(true);
+      expect(isCollectionTheme(id)).toBe(false);
+      expect(themeAttributes(id)).toEqual({ mode: "parchment", look: id });
+    }
   });
 });
 

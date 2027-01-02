@@ -135,7 +135,8 @@ describe("the keepsake: theirs for good", () => {
     expect(KEEPSAKE_META).toBe("purify_keepsake_christmas2026");
     expect(sync).toContain("supabase.auth.onAuthStateChange((_event, session) => {");
     expect(sync).toContain("if (session?.user) join(session.user.user_metadata);");
-    expect(sync).toMatch(/window\.setTimeout\(\(\) => \{[\s\S]*?\.updateUser\(\{ data: \{ \[KEEPSAKE_META\]: toAccount \} \}\)/);
+    expect(sync).toContain("const toAccount = joinKept(meta);");
+    expect(sync).toMatch(/window\.setTimeout\(\(\) => \{[\s\S]*?\.updateUser\(\{ data: toAccount \}\)/);
     // Mounted once, for the whole app, on the website and in the apps.
     expect(code("components/layout/RootFrame.tsx")).toContain("<KeepsakeSync />");
   });
@@ -202,7 +203,8 @@ describe("how the app is wired to it", () => {
     expect(gallery).toContain('data-season-shelf=""');
     expect(gallery).toContain('t("settings.seasonShelf")');
     expect(gallery).toContain('t("settings.keptShelf")');
-    expect(CSS).toContain('html:not([data-season="christmas"]):not([data-keepsakes~="christmas2026"]) [data-season-shelf] {\n display: none;');
+    // The shelf for who keeps a look, and on it each look for who keeps that one (2026 Marble stands there too, N85).
+    expect(CSS).toMatch(/html:not\(\[data-season="christmas"\]\):not\(\[data-keepsakes\]\) \[data-season-shelf\],\nhtml:not\(\[data-season="christmas"\]\):not\(\[data-keepsakes~="christmas2026"\]\) \[data-season-shelf\] \[data-kept="christmas2026"\],[^{]*\{\n display: none;/);
   });
 });
 

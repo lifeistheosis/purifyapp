@@ -18,7 +18,9 @@
 //     is looked at again when it could have changed: the page's parts come
 //     and go, a sheet slides in, the app comes back to the front. Only while
 //     a light palette is worn: on a dark one the marks are light, as they
-//     have always been, and nothing is watched.
+//     have always been, and nothing is watched but for one thing: a surface
+//     that is light on every palette (data-light-island, the white wall at the
+//     end of Purify 2026 Wrapped), which is the other way round.
 //
 // A reader on a dark palette pays for none of the watching, and neither does
 // any phone whose strip is the app's own.
@@ -126,7 +128,7 @@ export function followStatusBar(phone: BarPhone): () => void {
 
   const inset = () => probe.getBoundingClientRect().height;
   let room = inset();
-  const lightWorn = () => root.getAttribute("data-reading-mode") === "parchment";
+  const lightWorn = () => root.getAttribute("data-reading-mode") === "parchment" || document.querySelector("[data-light-island]") !== null;
 
   /** What the page shows at the middle of the bar's place. */
   const under = (): string | null => {
@@ -168,7 +170,8 @@ export function followStatusBar(phone: BarPhone): () => void {
     void draw(marks());
   };
   const lookSoon = () => {
-    if (stopped || settle !== null || place !== "page" || !lightWorn()) return;
+    // Dark marks left by a light surface that has gone are looked at once more.
+    if (stopped || settle !== null || place !== "page" || (!lightWorn() && drawn === "light")) return;
     settle = setTimeout(look, SETTLE_MS);
   };
 
