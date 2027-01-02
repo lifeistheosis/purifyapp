@@ -459,6 +459,8 @@ Each part was written for its place on the screen, in the words the pages round 
 - **How long ago something was** ("this minute", "3 hours ago") is said by the phone or the browser itself. The Chromium of this machine knows no such words in Georgian and Nepali, and says them in English: the Florilegium's "Last synced", a post's age. To look at once on a real phone.
 - **The Lord's Prayer** has its name in each language from that Church's own prayer book, and no word of the prayer itself was written by us.
 - **Older lines mended on the way:** in Arabic the line under a book's title mixed its order, in three places; in Turkish the Great Fast had two names; "About" on a prayer's page said "About the chant" in five languages and has a key of its own now (`prayers.reader.about`); "Cappadocian" is the place's own name in Russian and Ukrainian, which fits its tile; a book's page counted its chapters as English does, so 86 of them had the wrong ending in Russian, Ukrainian and Polish (now by each language's own rule, and a test holds it for every page); Greek minutes broke onto two lines in the Library's time picker and are "λ." now.
+- **"Its days are over" must never be said of a person.** When the days of a request in Pray together have run, the page says so under the name of the one who is prayed for. In most languages the same little word means "its" and "her" or "his", and in Polish and Russian the line read as the news that she had died. The second reader caught it before anyone saw it: each language now names the request ("Dni tej prośby minęły"). Whoever writes such a line again names the thing.
+- **On the page of heresies** the line "See the councils" borrowed the word for a bishop's see, so all twenty languages said "bishop's seat". It uses the verb now (`readOn.see`), and the words round its link read as one sentence in Serbian, Hungarian, Polish, Russian and Ukrainian.
 - **Left, and small:** the Library's "About this book" borrows the Bible's line, which in Arabic and Polish is the word for a book of Scripture. It wants a line of its own when the Library is next opened.
 - **"St." has its full stop in every English line of the catalog** (29 had none), on the first Liturgy's page, in the ages of history, and where the Florilegium names a line's author (`lib/saints/fullStop.ts`, with its test). A line gathered before is shown so and kept as it was. **The study pages, the dictionary and the history pages still write it both ways, in our own words.** Another job, by script, with every quotation left alone.
 
@@ -473,6 +475,10 @@ The sixth row of the page, with the next one on a leaf of the calendar. The phon
 - **In test builds alone.** `CHURCH_DAYS_HERE` (`lib/notifications/churchDaysKept.ts`) opens it, and a store build shows nothing of it.
 - **Its phone part is one commit by itself,** "Feasts and fasts, the phone's own part". A store build cut before the priest's word is cut without it.
 
+- **With no account too** (the checker's find 11 on build 130). The phone says these days by itself, so whoever holds it must reach their switch: turned on and then signed out, it went on saying them and nothing was left to stop it. In the apps, Settings has the row Notifications for a reader with no account as well, its line reads "Feasts and fasts", and the page holds that one switch and the way to sign in for the rest. Every other screen of the account still leads to sign in. One answer for the three places: `lib/notifications/withoutAccount.ts`.
+- **A store build takes back what a test build laid** (found by Community). Put on over a test build, it went on saying the days for the rest of the year. Now it takes them back once, as the app opens it.
+- **One rule of the page was dear on a computer** (found by the app's walk, section 88): it made the browser work out every drawing of a page again whenever anything on it came or went, 575 of them on Psalm 118. It names the two it means now.
+
 ### A switch says only what is so
 
 The checker's find 12 on build 126, and older than it: a reminder turned off with no signal said "off" and rang on. Looking for it, two more like it were found: the last reminder turned off with no signal was never told to the website again, on a phone and in a browser.
@@ -486,6 +492,7 @@ Now what was turned off or moved with no signal is kept, and goes up by itself w
 | Asked | Seen |
 |---|---|
 | Feasts and fasts turned on and off, by the Old Calendar, on a phone that says no, with its channel shut in the phone's settings, and after the evening has come | As they should be, in the app's own export with the phone stood in for (`walks/phone.mjs use`) |
+| The same with no account: from Settings with a finger, on and off, turned on before the reader signed out, a phone that says no, and the account's other screens | As they should be (`walks/phone.mjs alone`), and the house's rules hold in every look |
 | The year the phone is given | Held by tests to the app's own calendar on each day of fifty years, for both calendars and for Finland |
 | The phone's own part, in a real build | Run 129 of the Android builds (05:04 UTC, nothing published): it compiles and is signed. Nobody has installed it |
 | A switch turned off with no signal, and the signal back | It is off at once, the page says that it waits, and the website hears of it with nothing tapped. The same for the last one off |

@@ -7,11 +7,12 @@
 //   use    every switch with a finger: on, off, the time, the phone that says no and the way to its settings, a silent phone
 //   looks  the house's rules (checkMock, with pixels) on the page in all 22 looks, lit and dark and blocked
 //   see    pictures: all 22 looks, and the page in Arabic, in large letters, narrow, on its side, on a tablet, with motion off
+//   alone  a reader with no account (a test build alone): Settings' row, the days' switch, and the way to sign in
 //
 // The export is cut with `node scripts/gate/export.mjs --platform android [--test-build]`. How to read the rest: README.md.
 import path from "node:path";
 
-import { HIS, OUT, PICS, TREE, asReader, go, launch, serveLikeTheShell, NATIVE_UA, sheet, still } from "../../system/checks/lib.mjs";
+import { HIS, OUT, PICS, TREE, asReader, go, launch, openApp, serveLikeTheShell, NATIVE_UA, sheet, still } from "../../system/checks/lib.mjs";
 import { notificationAnswers, remindersOn, withThePhone } from "./phone-part.mjs";
 
 const PART = process.argv[2] ?? "use";
@@ -295,6 +296,95 @@ if (PART === "see") {
       await ctx.close();
     }
     await sheet(browser, some, path.join(PICS, `ways-${look}.png`), { cols: 4, w: 434, cap: 1400 });
+  }
+}
+
+if (PART === "alone") {
+  const DAYS = "Feasts and fasts";
+  /** The app as it stands on a phone where nobody is signed in. */
+  const nobody = async (to, { says = "granted", already = "prompt", store = {}, look = "default", lang = "en", ...o } = {}) => {
+    const r = await openApp(browser, to, { reader: null, plus: false, day: "2027-01-02", scale: 1, look, lang, store, before: (ctx, page) => (page ? null : withThePhone(ctx, { says, already })), ...o });
+    return { ...r, row: r.page.getByRole("switch", { name: DAYS, exact: true }), said: r.said.filter((x) => x.startsWith("THROWN")) };
+  };
+  const at = (page) => new URL(page.url()).pathname.replace(/\/$/, "");
+  const card = (page) => page.getByText("Notifications are off on this device");
+  {
+    console.log("\n== from Settings, with no account");
+    const { ctx, page, row, said, asked } = await nobody("/settings/");
+    const door = page.getByRole("link", { name: "Notifications" });
+    say((await door.count()) === 1 && (await door.innerText()).includes(DAYS), "Settings has the row, and its line says what is behind it");
+    await page.screenshot({ path: path.join(PICS, "alone-settings.png") });
+    await door.tap();
+    await row.waitFor({ timeout: 8000 }).catch(() => {});
+    await still(page);
+    say(at(page) === "/account/notifications" && (await page.getByRole("switch").count()) === 1 && !(await on(row)), "it opens the page with the one switch, off");
+    say((await page.getByRole("link", { name: "Sign in" }).count()) === 1 && (await page.getByText("Morning prayer").count()) === 0, "under it the way to sign in, and none of what needs an account");
+    await row.tap();
+    say((await becomes(row, true)) && (await phone(page)).laid.length === 18 && (await phone(page)).asked === 1, "on: the phone asks once, and holds the year");
+    await page.screenshot({ path: path.join(PICS, "alone-on.png") });
+    await row.tap();
+    say((await becomes(row, false)) && (await phone(page)).laid.length === 0, "off: it holds none of them");
+    say(!asked.some((x) => /\/api\/(push|profile\/me|email)/.test(x)), "and nothing was asked of an account");
+    say(said.length === 0, `nothing broke in the page${said.length ? `: ${said.join("; ")}` : ""}`);
+    await page.getByRole("link", { name: "Sign in" }).tap();
+    await page.waitForTimeout(1200);
+    say(at(page) === "/signin" && new URL(page.url()).searchParams.get("next") === "/account/notifications", "Sign in leads there, and back to this page after it");
+    await ctx.close();
+  }
+  {
+    console.log("\n== turned on, then signed out (find 11 of Android 130)");
+    const { ctx, page, row } = await nobody("/account/notifications/", { already: "granted", store: DAYS_ON });
+    await page.waitForFunction(() => window.__phone.laid.length > 0, null, { timeout: 8000 }).catch(() => {});
+    say((await becomes(row, true)) && (await phone(page)).laid.length === 18, "the switch stands there, on, as the phone keeps them");
+    await row.tap();
+    say((await becomes(row, false)) && (await phone(page)).laid.length === 0, "and one tap ends them");
+    await ctx.close();
+  }
+  {
+    console.log("\n== a phone that says no");
+    const { ctx, page, row } = await nobody("/account/notifications/", { says: "denied" });
+    say((await card(page).count()) === 0, "never asked: no card");
+    await row.tap();
+    await card(page).waitFor({ timeout: 8000 }).catch(() => {});
+    say((await becomes(row, false)) && (await card(page).count()) === 1, "asked and refused: off, and the card says why, once");
+    await page.screenshot({ path: path.join(PICS, "alone-says-no.png") });
+    await page.getByRole("button", { name: "Open settings", exact: true }).tap();
+    await page.waitForTimeout(300);
+    say((await phone(page)).settings === 1, "its button opens the phone's own settings");
+    await ctx.close();
+    const b = await nobody("/account/notifications/", { already: "denied", says: "denied" });
+    say((await card(b.page).count()) === 1, "opened again: the card stands there at once");
+    await b.ctx.close();
+  }
+  {
+    console.log("\n== the account's other screens");
+    for (const to of ["/account/security/", "/account/data/", "/account/profile/"]) {
+      const { ctx, page } = await nobody(to);
+      await page.waitForURL((u) => u.pathname.startsWith("/signin"), { timeout: 8000 }).catch(() => {});
+      say(at(page) === "/signin", `${to} still leads to sign in`);
+      await ctx.close();
+    }
+  }
+  {
+    console.log("\n== the house's rules");
+    for (const [name, o] of [["off", {}], ["on", { already: "granted", store: DAYS_ON }], ["blocked", { already: "denied", says: "denied" }]]) {
+      const { ctx, page } = await nobody("/account/notifications/", o);
+      const r = await checkMock(page, "main, #main", { palettes: EVERY, pixels: true });
+      say(r.failures.length === 0 && r.unmeasured.length === 0, `${name}: in ${EVERY.length} looks`);
+      if (r.failures.length || r.unmeasured.length) printMockCheck(r, name);
+      await ctx.close();
+    }
+    const files = [];
+    for (const [name, o] of [["Settings", { to: "/settings/" }], ["off", {}], ["on", { already: "granted", store: DAYS_ON }], ["blocked", { already: "denied", says: "denied" }], ["light", { look: "parchment", already: "granted", store: DAYS_ON }], ["arabic", { lang: "ar" }], ["greek, 360", { lang: "el", w: 360, h: 740, top: 24, foot: 24 }], ["letters 1.35", { letters: 1.35 }]]) {
+      const { to = "/account/notifications/", ...rest } = o;
+      const { ctx, page } = await nobody(to, rest);
+      say((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, `${name}: nothing runs over the width`);
+      const f = path.join(PICS, `alone-${name.replace(/\W+/g, "-")}.png`);
+      await page.screenshot({ path: f });
+      files.push([name, f]);
+      await ctx.close();
+    }
+    await sheet(browser, files, path.join(PICS, "alone.png"), { cols: 4, w: 434, cap: 964 });
   }
 }
 
