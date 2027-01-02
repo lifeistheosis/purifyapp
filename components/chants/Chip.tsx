@@ -2,7 +2,6 @@
 
 import type { ReactNode } from "react";
 
-import { cn } from "@/lib/cn";
 
 /**
  * A small choice that changes what is on the screen: a tradition that filters
@@ -27,10 +26,7 @@ export function Chip({
       onClick={onClick}
       aria-pressed={active}
       dir={dir}
-      className={cn(
-        "tap-press hit-44 inline-flex min-h-9 items-center rounded-pill border px-4 font-sans text-detail font-semibold motion-safe:transition-colors",
-        active ? "border-paper bg-paper text-night" : "border-paper/15 text-paper/70 hover:border-paper/35 hover:text-paper",
-      )}
+      className="ui-chip"
     >
       {children}
     </button>

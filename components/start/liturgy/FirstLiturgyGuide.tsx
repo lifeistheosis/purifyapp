@@ -336,7 +336,7 @@ function GuideFooter({
           type="button"
           onClick={() => onGo(next)}
           disabled={disabled}
-          className="tap-press inline-flex min-h-11 min-w-0 items-center gap-1.5 rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night disabled:opacity-40"
+          className="ui-quiet ui-on min-w-0"
         >
           <span className="truncate">{nextLabel}</span>
           <ChevronRight size={15} className="shrink-0 rtl:-scale-x-100" />

@@ -105,7 +105,7 @@ export function ChapterDiscussions({ book, bookName, chapter }: { book: string; 
               {/* No well: the border holds the card. */}
               <Link
                 href={`/community#post-${p.id}`}
-                className="flex items-start gap-3 rounded-xl border border-paper/10 p-3 transition-colors hover:border-paper/25"
+                className="flex items-start gap-3 rounded-[14px] bg-fill p-3"
               >
                 <CommunityAvatar name={p.author_name} url={p.author_avatar} size={32} />
                 <span className="min-w-0">
@@ -124,14 +124,14 @@ export function ChapterDiscussions({ book, bookName, chapter }: { book: string; 
         <div className="mt-4 flex flex-wrap gap-2">
           <Link
             href={`/community?about=${encodeURIComponent(ref)}#conversations`}
-            className="inline-flex min-h-11 items-center rounded-pill bg-paper px-5 font-sans text-detail font-semibold text-night"
+            className="ui-quiet ui-on"
           >
             {t("bible.discussedStart")}
           </Link>
           {answer.posts.length > SHOWN ? (
             <Link
               href="/community#conversations"
-              className="inline-flex min-h-11 items-center rounded-pill border border-paper/20 px-4 font-sans text-detail font-semibold text-paper/80 hover:border-paper/40"
+              className="ui-quiet"
             >
               {t("bible.discussedAll")}
             </Link>

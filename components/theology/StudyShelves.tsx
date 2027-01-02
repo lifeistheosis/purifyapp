@@ -51,7 +51,7 @@ export function StudyShelves({ shelves }: { shelves: StudyShelf[] }) {
     <>
       {shelves.map((shelf, at) => (
         <section key={shelf.id} data-study-shelf={shelf.id} aria-labelledby={`shelf-${shelf.id}`} className={at === 0 ? "mt-7" : "mt-8"}>
-          <Link href={`/theology/path/${shelf.id}`} className="tap-press flex items-center gap-3.5">
+          <Link href={`/theology/path/${shelf.id}`} className="ui-row">
             <span aria-hidden data-row-picture="" className="path-plate w-[56px] shrink-0">
               <WholeIcon src={shelf.picture} eager={at < 3} className="aspect-[4/5] w-full rounded-[3px]" />
             </span>
@@ -59,22 +59,22 @@ export function StudyShelves({ shelves }: { shelves: StudyShelf[] }) {
               <h2 id={`shelf-${shelf.id}`} lang="en" dir="ltr" className={`${WAY_H2} rtl:text-right`}>
                 {shelf.title}
               </h2>
-              <p lang="en" dir="ltr" className="mt-1 font-sans text-caption leading-[1.42] text-paper/55 rtl:text-right">
+              <p lang="en" dir="ltr" className="mt-1 font-sans text-ui leading-[1.35] text-quiet rtl:text-right">
                 {shelf.line}
               </p>
             </div>
-            <ChevronRight size={14} className="shrink-0 text-paper/45 rtl:-scale-x-100" />
+            <ChevronRight size={14} className="shrink-0 text-quiet rtl:-scale-x-100" />
           </Link>
 
           <ul className={`${WAY_TRAY} mt-3`}>
             {shelf.studies.map((study) => {
               const read = progress.read.includes(study.id);
               return (
-                <li key={study.id} className="theology-rule">
+                <li key={study.id}>
                   <Link
                     href={study.href}
                     data-read-state={read ? "read" : undefined}
-                    className="theology-row relative flex min-h-[60px] items-center gap-3 rounded-[14px] px-2.5 py-2.5 theology-row-leaves"
+                    className="ui-row relative"
                   >
                     {/* New in the library, until it is opened (build 102 note 5). */}
                     <NewGlow href={study.href} />
@@ -97,7 +97,7 @@ export function StudyShelves({ shelves }: { shelves: StudyShelf[] }) {
                         <span className="sr-only">{t("paths.read")}</span>
                       </>
                     ) : (
-                      <ChevronRight size={16} className="shrink-0 text-paper/55 rtl:-scale-x-100" />
+                      <ChevronRight size={16} className="shrink-0 text-quiet rtl:-scale-x-100" />
                     )}
                   </Link>
                 </li>

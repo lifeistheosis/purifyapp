@@ -87,7 +87,7 @@ describe("a shared page, drawn as the app draws a page (build 95 note 6, part 3)
 
   it("Scripture is a raised card, its place at its head", () => {
     const verse = figureOf(out, "But whosoever drinketh");
-    expect(verse).toContain("ui-group");
+    expect(verse).toContain("ui-card");
     expect(verse).not.toMatch(/\bborder\b/);
     expect(out.indexOf("John 4:14")).toBeLessThan(out.indexOf("But whosoever drinketh"));
     expect(out).toMatch(/font-heading text-body font-semibold[^"]*"[^>]*>(?:<svg[\s\S]*?<\/svg>)?<span class="min-w-0">John 4:14</);
@@ -106,7 +106,7 @@ describe("a shared page, drawn as the app draws a page (build 95 note 6, part 3)
   it("a card whose words were not had keeps its place and the way to the verse", () => {
     const html = render({ ...shared, verses: {} });
     const verse = figureOf(html, "John 4:14");
-    expect(verse).toContain("ui-group");
+    expect(verse).toContain("ui-card");
     expect(html).toContain("Open to read");
     expect(html).not.toMatch(/<blockquote[^>]*><\/blockquote>/);
   });

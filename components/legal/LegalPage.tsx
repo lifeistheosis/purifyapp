@@ -84,8 +84,8 @@ export function LegalPage({ doc, children }: { doc: LegalDoc; children: ReactNod
             </div>
             <ul className={`${WAY_TRAY} mt-2.5`}>
               {others.map((d) => (
-                <li key={d} className="theology-rule">
-                  <Link href={LEGAL_HREF[d]} className="theology-row flex min-h-[60px] items-center gap-3 rounded-[14px] px-2.5 py-2.5 theology-row-leaves">
+                <li key={d}>
+                  <Link href={LEGAL_HREF[d]} className="ui-row">
                     <span className="min-w-0 flex-1 font-heading text-body font-semibold leading-[1.3] text-paper">
                       <T k={LEGAL_TITLE_KEY[d]} />
                     </span>

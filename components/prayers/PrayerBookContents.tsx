@@ -310,19 +310,19 @@ function PrayerLine({ href, title, length }: { href: string; title: string; leng
     <li>
       <Link
         href={href}
-        className="relative flex min-h-11 items-center gap-2 rounded-[12px] px-3 py-2.5 transition-colors duration-150 hover:bg-paper/[0.04] active:bg-paper/[0.06] motion-reduce:transition-none"
+        className="ui-row relative"
       >
         {/* Two points inside the row: the rows stand edge to edge, and two new ones would touch (build 106 note 2). */}
         <NewGlow href={href} className="inset-[2px] rounded-[10px]" />
         {/* The length sits on the name's last line, and under the name where one long word needs the row (a phone's
             larger letters). */}
         <span className="flex min-w-0 flex-1 flex-wrap items-baseline-last gap-x-2">
-          <span className="flex-1 font-heading text-ui font-semibold leading-[1.25] text-paper/92">{title}</span>
-          <NewUntilOpened href={href} className="ms-auto shrink-0 font-sans text-detail tabular-nums text-paper/55">
+          <span className="flex-1 font-heading text-body font-semibold leading-[1.3] text-paper/92">{title}</span>
+          <NewUntilOpened href={href} className="ms-auto shrink-0 font-sans text-ui tabular-nums text-quiet">
             {length ? <span data-book-length="">{length}</span> : null}
           </NewUntilOpened>
         </span>
-        <ChevronRight size={13} className="shrink-0 text-paper/34 rtl:-scale-x-100" />
+        <ChevronRight size={13} className="shrink-0 text-quiet rtl:-scale-x-100" />
       </Link>
     </li>
   );
@@ -336,10 +336,7 @@ function IconRow({ href, name, line, art, lit = false }: { href: string; name: s
       <Link
         href={href}
         data-lit={lit || undefined}
-        className={cn(
-          "my-0.5 flex min-h-11 items-center gap-3 rounded-[14px] py-2 ps-2.5 pe-3 transition-colors duration-150 motion-reduce:transition-none",
-          lit ? "book-lit" : "hover:bg-paper/[0.04] active:bg-paper/[0.06]",
-        )}
+        className={cn("ui-row", lit && "book-lit")}
       >
         {/* The plate travels to the same icon on the page it opens, as the pieces' and the
             Practices tiles' do (lib/ui/routeMotion.ts, 1.9): the Hours' row into the plate of
@@ -362,10 +359,10 @@ function IconRow({ href, name, line, art, lit = false }: { href: string; name: s
           <span className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-paper/12" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className={cn("block font-heading text-ui font-semibold leading-[1.2]", lit ? "text-paper" : "text-paper/93")}>{name}</span>
-          <span className={cn("mt-0.5 block font-sans text-caption leading-[1.35]", lit ? "text-paper/85" : "text-paper/55")}>{line}</span>
+          <span className={cn("block font-heading text-body font-semibold leading-[1.3]", lit ? "text-paper" : "text-paper/93")}>{name}</span>
+          <span className={cn("mt-0.5 block font-sans text-ui leading-[1.35]", lit ? "text-paper/85" : "text-paper/55")}>{line}</span>
         </span>
-        <ChevronRight size={14} className={cn("shrink-0 rtl:-scale-x-100", lit ? "text-paper/80" : "text-paper/34")} />
+        <ChevronRight size={14} className="shrink-0 text-quiet rtl:-scale-x-100" />
       </Link>
     </li>
   );

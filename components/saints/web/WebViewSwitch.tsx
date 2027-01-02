@@ -5,7 +5,6 @@ import { useRef, useSyncExternalStore, type KeyboardEvent } from "react";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Graph } from "@/components/ui/icons/Graph";
 import { TimelineList } from "@/components/ui/icons/TimelineList";
-import { cn } from "@/lib/cn";
 import { hashFor, tabForKey, tabFromHash } from "@/lib/ui/sectionTabs";
 import { movePage } from "@/lib/ui/inPageMove";
 
@@ -86,7 +85,7 @@ export function WebViewSwitch({ idBase }: { idBase: string }) {
       ref={listRef}
       role="tablist"
       aria-label={t("saints.web.viewLabel")}
-      className="flex h-9 shrink-0 rounded-pill border border-paper/[0.12] bg-paper/[0.07] p-[3px]"
+      className="ui-choice shrink-0"
     >
       {WEB_VIEWS.map((v) => {
         const on = v === view;
@@ -101,11 +100,7 @@ export function WebViewSwitch({ idBase }: { idBase: string }) {
             tabIndex={on ? 0 : -1}
             onClick={() => choose(v)}
             onKeyDown={onKeyDown}
-            className={cn(
-              // hit-44: 44 to the touch, the switch's drawn height kept (app/globals.css).
-              "hit-44 tap-press flex items-center gap-1.5 whitespace-nowrap rounded-pill px-3 font-sans text-detail font-semibold motion-safe:transition-colors",
-              on ? "bg-paper text-night" : "text-paper/65 hover:text-paper",
-            )}
+            className="gap-1.5 whitespace-nowrap px-2.5"
           >
             {v === "web" ? <Graph size={15} /> : <TimelineList size={15} />}
             {t(v === "web" ? "saints.door.web" : "saints.web.timeline")}

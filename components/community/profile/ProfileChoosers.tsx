@@ -22,18 +22,15 @@ import { cn } from "@/lib/cn";
 import { SOCIAL_NETWORKS, networkName, type SocialNetwork } from "@/lib/profile/socialLinks";
 
 /** The patron chooser's row: lit with its check when it is the one chosen. */
-export const CHOICE_ROW = "flex min-h-12 w-full items-center gap-3 rounded-md border px-3 py-2 text-start motion-safe:transition-colors";
-export const CHOICE_LIT = "border-gold/45 bg-gold/15";
-export const CHOICE_QUIET = "border-transparent hover:bg-paper/[0.04] active:bg-paper/[0.04]";
 
 /** The form's field, as a row that opens a sheet: its words, and the chevron that says it opens. */
 const TRIGGER =
-  "tap-press flex h-11 w-full min-w-0 items-center justify-between gap-2 rounded-lg border border-paper/15 bg-night px-3.5 text-start font-sans text-ui text-paper";
+  "ui-field tap-press flex min-w-0 items-center justify-between gap-2 text-start";
 
 export function ChoiceRow({ on, onClick, children, ...rest }: { on: boolean; onClick: () => void; children: React.ReactNode } & Record<`data-${string}`, string>) {
   return (
     <li>
-      <button type="button" aria-current={on ? "true" : undefined} onClick={onClick} className={cn(CHOICE_ROW, on ? CHOICE_LIT : CHOICE_QUIET)} {...rest}>
+      <button type="button" aria-current={on ? "true" : undefined} onClick={onClick} className={cn("ui-row", on && "bg-fill")} {...rest}>
         {children}
         {on ? <Check size={18} aria-hidden className="ms-auto shrink-0 text-paper" /> : null}
       </button>
@@ -124,7 +121,7 @@ export function PlatformChooser({ value, onChoose }: { value: SocialNetwork; onC
         aria-label={`${t("profile.linkNetwork")}: ${name(value)}`}
         data-platform-choose={value}
         onClick={() => setOpen(true)}
-        className="tap-press inline-flex h-11 items-center gap-1.5 rounded-lg border border-paper/15 bg-night pe-2 ps-3 font-sans text-detail text-paper"
+        className="ui-quiet tap-press pe-2 ps-3"
       >
         <SocialLinkIcon kind={value} size={15} />
         <span>{name(value)}</span>

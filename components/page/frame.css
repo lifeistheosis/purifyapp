@@ -140,7 +140,7 @@ html[data-reading-mode="parchment"] .pf {
 }
 .pf-name {
  display: block;
- font-size: calc(20 * var(--px));
+ font-size: calc(22 * var(--px));
  font-weight: 600;
  line-height: 1.2;
  letter-spacing: -0.02em;

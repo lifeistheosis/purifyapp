@@ -346,10 +346,7 @@ function Choice({
             aria-pressed={value === k}
             aria-label={locked?.value === k ? locked.label : undefined}
             onClick={() => onPick(k)}
-            className={cn(
-              "tap-press inline-flex min-h-11 items-center gap-1.5 rounded-pill px-4 font-sans text-detail font-semibold",
-              value === k ? "bg-paper text-night" : "bg-paper/[0.07] text-paper/85",
-            )}
+            className="tap-press ui-chip"
           >
             {label}
             {locked?.value === k ? <PlusLock size={12} className="opacity-70" /> : null}

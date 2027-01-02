@@ -202,7 +202,7 @@ export function MobileWorkPill({
       <RunningLine head={head} words={words} />
       <div
         className={cn(
-          "reader-pill-in flex h-14 min-w-0 max-w-full items-center gap-0.5 rounded-pill border border-paper/10 bg-night-soft px-1.5 shadow-float",
+          "reader-pill-in flex h-14 min-w-0 max-w-full items-center gap-0.5 rounded-pill bg-card px-1.5 shadow-float ring-1 ring-inset ring-line",
           covered ? "pointer-events-none" : "pointer-events-auto",
         )}
       >
@@ -364,7 +364,7 @@ function RunningLine({ head, words }: { head: SectionHead; words: readonly numbe
         show && text ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
       )}
     >
-      <span className="max-w-full justify-self-center truncate rounded-pill border border-paper/10 bg-night-soft px-2.5 py-0.5 font-sans text-eyebrow font-medium leading-[1.35] tabular-nums text-paper/60">
+      <span className="max-w-full justify-self-center truncate rounded-pill bg-card px-2.5 py-0.5 font-sans text-caption font-medium leading-[1.35] tabular-nums text-quiet ring-1 ring-inset ring-line">
         {show && text ? text : shown}
       </span>
     </span>

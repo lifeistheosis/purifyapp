@@ -93,7 +93,7 @@ export function LessonEnd({
         ) : next ? (
           <Link
             href={`/prayers/learning/${next.id}`}
-            className="tap-press inline-flex min-h-12 max-w-full items-center gap-1.5 rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night"
+            className="ui-full max-w-full"
           >
             <span className="truncate">{t("prayers.learning.nextLessonNamed", { title: next.title })}</span>
             <ChevronRight size={15} className="shrink-0 rtl:-scale-x-100" />
@@ -103,7 +103,7 @@ export function LessonEnd({
             {allRead ? <p className="font-serif text-body text-paper">{t("prayers.learning.allRead")}</p> : null}
             <Link
               href="/prayers/personal"
-              className="tap-press inline-flex min-h-12 items-center gap-1.5 rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night"
+              className="ui-full"
             >
               {t("prayers.learning.makeYourRule")}
               <ChevronRight size={15} className="shrink-0 rtl:-scale-x-100" />

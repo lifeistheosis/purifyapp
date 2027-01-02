@@ -57,7 +57,7 @@ export function KeepPlus({ open, ends, onKeep, onClose }: { open: boolean; ends:
           <Link
             href="/pricing"
             onClick={onKeep}
-            className="inline-flex min-h-12 w-full items-center justify-center rounded-pill bg-paper px-6 font-sans text-[16px] font-semibold text-night transition-opacity active:opacity-85"
+            className="tap-press ui-full w-full"
           >
             {t("plus.screen.keepIt")}
           </Link>

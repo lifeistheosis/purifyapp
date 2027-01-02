@@ -251,7 +251,7 @@ function NoteForm({ note, onDone }: { note: OwnerNote; onDone: (saved: OwnerNote
         <button
           type="submit"
           disabled={busy}
-          className="inline-flex min-h-11 items-center rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night transition-opacity hover:opacity-90 disabled:opacity-50"
+          className="ui-quiet ui-on"
         >
           {busy ? "Saving" : "Save"}
         </button>

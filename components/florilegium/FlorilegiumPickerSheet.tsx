@@ -142,15 +142,15 @@ export function FlorilegiumPickerSheet({
       </p>
 
       <ul className={FLOR_TRAY} data-gather-into="">
-        {florilegia.length === 0 ? <li className="px-2.5 pb-1.5 pt-3 font-sans text-detail leading-[1.5] text-paper/60">{t("study.florilegium.youHaveNone")}</li> : null}
+        {florilegia.length === 0 ? <li className="px-4 py-3 font-sans text-ui leading-[1.35] text-quiet">{t("study.florilegium.youHaveNone")}</li> : null}
         {florilegia.map((f) => (
-          <li key={f.id} className="theology-rule">
+          <li key={f.id}>
             <button type="button" onClick={() => gatherInto(f.id, f.title)} data-gather-row={f.id} data-gathered={into === f.id ? "" : undefined} className={FLOR_ROW}>
               <GatheringRowBody f={f} gathered={into === f.id} />
             </button>
           </li>
         ))}
-        <li className="theology-rule">
+        <li>
           {naming ? (
             <form onSubmit={createAndGather} className="px-2 pb-2.5 pt-3.5" data-florilegium-naming="">
               <label htmlFor="picker-new-name" className="block font-sans text-caption font-semibold text-paper/60">
@@ -170,7 +170,7 @@ export function FlorilegiumPickerSheet({
               <div className="mt-3 flex flex-wrap gap-2">
                 <button
                   type="submit"
-                  className="tap-press inline-flex h-11 items-center rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night transition-colors hover:bg-paper/90"
+                  className="ui-quiet ui-on"
                 >
                   {t("study.gather")}
                 </button>

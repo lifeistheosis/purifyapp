@@ -19,7 +19,7 @@ import type { RunningCampaign } from "@/lib/community/runningCampaign";
  */
 export function CampaignCard({ campaign }: { campaign: RunningCampaign }) {
   return (
-    <article data-campaign-card="" className="community-campaign relative overflow-hidden rounded-[18px] border border-paper/[0.09] transition-colors hover:border-paper/[0.2]">
+    <article data-campaign-card="" className="community-campaign ui-group relative">
       {/* At least as tall as the picture is wide, so the picture stays square beside two lines. */}
       <div className="flex min-h-[92px] gap-3">
         <div className="relative w-[92px] shrink-0">
@@ -30,7 +30,6 @@ export function CampaignCard({ campaign }: { campaign: RunningCampaign }) {
             decoding="async"
             className="absolute inset-0 h-full w-full object-cover object-[44%_30%]"
           />
-          <span aria-hidden className="community-campaign-edge absolute inset-0" />
         </div>
         <div className="min-w-0 flex-1 self-center py-3">
           {campaign.eyebrow ? (

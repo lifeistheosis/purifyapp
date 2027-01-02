@@ -134,7 +134,7 @@ export function EventPartsNav({ parts }: { parts: EventPart[] }) {
         underMap && "pointer-events-none opacity-0",
       )}
     >
-      <ul className="no-scrollbar mx-auto grid max-w-[460px] grid-flow-col auto-cols-[minmax(max-content,1fr)] gap-1 overflow-x-auto rounded-pill border border-paper/10 p-1 md:mx-0">
+      <ul className="ui-choice no-scrollbar mx-auto max-w-[460px] overflow-x-auto md:mx-0">
         {parts.map((part) => {
           const on = part.id === current;
           return (
@@ -143,10 +143,7 @@ export function EventPartsNav({ parts }: { parts: EventPart[] }) {
                 href={`#${part.id}`}
                 onClick={(e) => go(e, part.id)}
                 aria-current={on ? "location" : undefined}
-                className={cn(
-                  "tap-press flex min-h-11 min-w-11 items-center justify-center whitespace-nowrap rounded-pill px-1 font-sans text-detail font-semibold motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper",
-                  on ? "bg-paper text-night" : "text-paper/65 hover:text-paper",
-                )}
+                className="tap-press shrink-0 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
               >
                 <span>{t(part.labelKey)}</span>
               </a>

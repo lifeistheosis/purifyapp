@@ -61,7 +61,7 @@ describe("19. You: Learn by heart as a row", () => {
   it("a row with a sheet behind it is a button drawn like the rows that open pages", () => {
     const rows = read("components/you/YouRows.tsx");
     expect(rows).toContain("{ href: string; onSelect?: never } | { onSelect: () => void; href?: never }");
-    expect(rows).toContain('<button type="button" onClick={it.onSelect} className={`${ROW} w-full text-start`}>');
+    expect(rows).toContain('<button type="button" onClick={it.onSelect} className={ROW}>');
     expect(rows).toContain("<Link href={it.href} className={ROW}>");
   });
 
@@ -84,9 +84,9 @@ describe("6. The prayer book as a plain list", () => {
   it("each prayer its name, and its minutes a quiet figure at the row's end, with no dotted leader", () => {
     const book = read("components/prayers/PrayerBookContents.tsx");
     // Its name, and nothing over it.
-    expect(book).toContain('<span className="flex-1 font-heading text-ui font-semibold leading-[1.25] text-paper/92">{title}</span>');
+    expect(book).toContain('<span className="flex-1 font-heading text-body font-semibold leading-[1.3] text-paper/92">{title}</span>');
     // A new prayer says New there until it is opened (2.1).
-    expect(book.replace(/\s+/g, " ")).toContain('<NewUntilOpened href={href} className="ms-auto shrink-0 font-sans text-detail tabular-nums text-paper/55"> {length ? <span data-book-length="">{length}</span> : null} </NewUntilOpened>');
+    expect(book.replace(/\s+/g, " ")).toContain('<NewUntilOpened href={href} className="ms-auto shrink-0 font-sans text-ui tabular-nums text-quiet"> {length ? <span data-book-length="">{length}</span> : null} </NewUntilOpened>');
     expect(book).not.toMatch(/book-leader|\bLeader\b/);
     expect(read("app/globals.css")).not.toContain(".book-leader");
   });

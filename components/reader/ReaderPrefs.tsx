@@ -343,7 +343,7 @@ export function ReaderFontSizeButton() {
       onClick={cycleSize}
       title={`Text size: ${sizeLabel}. Click to change.`}
       aria-label={`Text size: ${sizeLabel}. Click to change.`}
-      className="hit-44 inline-flex items-center gap-2 rounded-pill border border-paper/15 bg-paper/[0.04] hover:border-paper/30 hover:bg-paper/10 focus:outline-none focus:ring-2 focus:ring-paper/25 px-3 py-2 font-sans text-detail font-medium text-paper transition-colors"
+      className="ui-quiet ui-small hit-44"
     >
       <span className="font-sans text-caption font-semibold text-paper/55">
         {t("ui.size")}
@@ -383,7 +383,7 @@ export function ReaderFontFamilyButton() {
       onClick={cycleFont}
       title={`Font: ${fontLabel}. Click to change.`}
       aria-label={`Font: ${fontLabel}. Click to change.`}
-      className="hit-44 inline-flex items-center gap-2 rounded-pill border border-paper/15 bg-paper/[0.04] hover:border-paper/30 hover:bg-paper/10 focus:outline-none focus:ring-2 focus:ring-paper/25 px-3 py-2 font-sans text-detail font-medium text-paper transition-colors"
+      className="ui-quiet ui-small hit-44"
     >
       <span className="font-sans text-caption font-semibold text-paper/55">
         {t("ui.font")}
@@ -414,7 +414,7 @@ export function ReaderLeadingButton() {
       onClick={cycleLeading}
       title={`Line spacing: ${leadingLabel}. Click to change.`}
       aria-label={`Line spacing: ${leadingLabel}. Click to change.`}
-      className="hit-44 inline-flex items-center gap-2 rounded-pill border border-paper/15 bg-paper/[0.04] hover:border-paper/30 hover:bg-paper/10 focus:outline-none focus:ring-2 focus:ring-paper/25 px-3 py-2 font-sans text-detail font-medium text-paper transition-colors"
+      className="ui-quiet ui-small hit-44"
     >
       <span className="font-sans text-caption font-semibold text-paper/55">
         {t("ui.spacing")}
@@ -574,7 +574,7 @@ function FocusExit({ onExit }: { onExit: () => void }) {
           title={t("ui.exitFocusReadingEsc")}
           data-reader-exit
           className={cn(
-            "hit-44 inline-flex h-10 items-center gap-2 rounded-pill border border-paper/15 bg-night-soft px-4 font-sans text-detail font-medium text-paper/85 shadow-float hover:border-paper/35 hover:text-paper",
+            "ui-quiet shadow-float",
             "focus-visible:pointer-events-auto focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper",
             "motion-safe:transition-opacity motion-safe:duration-300",
             visible ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
@@ -749,12 +749,7 @@ export function ReaderThemeButton() {
       onClick={() => cycleTheme(allows)}
       title={`Reading mode: ${paletteName}. Click to change.`}
       aria-label={`Reading mode: ${paletteName}. Click to change.`}
-      className={cn(
-        "hit-44 inline-flex items-center gap-2 rounded-pill border px-3 py-2 font-sans text-detail font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-paper/25",
-        theme !== "default" && allows(theme)
-          ? "border-gold/55 bg-gold/15 text-paper"
-          : "border-paper/15 bg-paper/[0.04] text-paper hover:border-paper/30 hover:bg-paper/10",
-      )}
+      className="ui-quiet"
     >
       <ThemeGlyph />
       <span className="font-sans text-caption font-semibold text-paper/55">

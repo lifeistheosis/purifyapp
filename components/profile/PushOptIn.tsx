@@ -31,7 +31,7 @@ import { keepNotifications, useKeptNotifications, type KeptReminders } from "@/l
 
 /** The button that turns reminders on, and the same tap offered again. */
 const TURN_ON =
-  "inline-flex min-h-11 items-center rounded-pill border border-gold/40 bg-gold/[0.08] text-gold px-5 py-2 font-sans text-detail font-semibold hover:bg-gold/[0.14] transition-colors disabled:opacity-40";
+  "ui-quiet";
 
 type State =
   | { kind: "loading" }
@@ -180,7 +180,7 @@ export function PushOptIn() {
         disabled={waiting}
         onBlur={(e) => saveTime(which, e.currentTarget)}
         aria-label={t(`prayers.push.${which}`)}
-        className="set-time min-h-11 rounded-full bg-night-deep px-4 font-sans text-ui tabular-nums text-paper [color-scheme:dark] focus:outline-none"
+        className="ui-field w-auto tabular-nums"
       />
     ) : null;
 

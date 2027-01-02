@@ -216,7 +216,7 @@ export function ShopError({
         <button
           type="button"
           onClick={retry}
-          className="tap-press mt-6 inline-flex min-h-[44px] items-center rounded-pill border border-paper/25 px-6 font-sans text-ui font-semibold text-paper hover:border-paper/45"
+          className="ui-quiet mt-6"
         >
           {t("error.tryAgain")}
         </button>
@@ -256,7 +256,7 @@ export function ShopSignInPrompt({
       <div className="mt-6 flex gap-3">
         <Link
           href={`/signin?next=${encodeURIComponent(next)}`}
-          className="tap-press inline-flex min-h-[44px] items-center rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night"
+          className="ui-quiet ui-on"
         >
           {t("common.signIn")}
         </Link>

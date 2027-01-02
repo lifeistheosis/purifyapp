@@ -211,7 +211,7 @@ describe("the look's rules", () => {
   });
 
   it("make one button of what starts the tour and what moves it on", () => {
-    expect(BLOCK).toMatch(/\.tour-next,\s*\.tour-take \{\s*color: var\(--color-paper\);\s*background: color-mix\(in srgb, var\(--color-paper\) 12%, transparent\);/);
+    expect(BLOCK).toMatch(/\.tour-next,\s*\.tour-take \{\s*color: var\(--ink\);\s*background: var\(--fill\);/);
   });
 
   it("give every motion its escape under Purify's motion switch", () => {

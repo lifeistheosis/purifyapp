@@ -105,17 +105,19 @@ export function ReaderMoreSheet({
   return (
     <>
       <Sheet open={open} onClose={onClose} title={`${name} ${chapter}`}>
-        <div className="space-y-4 pt-1">
+        <div className="space-y-4">
           {/* The sheet's first row: the reader's settings, Aa's own sheet. */}
-          <SheetRow label={t("bible.readerSettings")} icon={<AaMark />} onClick={onSettings} />
+          <div className="ui-group">
+            <SheetRow label={t("bible.readerSettings")} icon={<AaMark />} onClick={onSettings} />
+          </div>
           {/* The one search, on the Bible first (note 82). */}
           <BibleSearch layer onNavigate={onClose} />
-          <div className="space-y-2.5">
+          <div className="ui-group">
             <SheetRow label={t("bible.translationLabel")} value={label} onClick={openTranslations} />
             {showInterlinear ? (
-              <ToggleRow on={greek} touch label={t("bible.interlinearGreek")} onClick={toggleGreek} />
+              <ToggleRow on={greek} label={t("bible.interlinearGreek")} onClick={toggleGreek} />
             ) : null}
-            <ToggleRow on={saved} touch label={t("bible.bookmarkThisChapter")} onClick={toggleSaved} />
+            <ToggleRow on={saved} label={t("bible.bookmarkThisChapter")} onClick={toggleSaved} />
           </div>
         </div>
       </Sheet>
@@ -173,16 +175,12 @@ function SheetRow({
       type="button"
       aria-haspopup="dialog"
       onClick={onClick}
-      className="inline-flex min-h-12 w-full items-center justify-between gap-3 rounded-pill border border-paper/15 bg-paper/[0.04] px-3.5 font-sans text-detail font-medium text-paper/85 hover:border-paper/30 hover:bg-paper/10"
+      className="ui-row w-full text-start"
     >
-      <span className="inline-flex min-w-0 items-center gap-2">
-        {icon}
-        <span className="truncate">{label}</span>
-      </span>
-      <span className="inline-flex min-w-0 shrink items-center gap-1 font-semibold">
-        {value ? <span className="truncate">{value}</span> : null}
-        <ChevronRight size={14} className="shrink-0 text-paper/55 rtl:-scale-x-100" />
-      </span>
+      {icon}
+      <span className="ui-words">{label}</span>
+      {value ? <span className="max-w-[45%] text-ui text-quiet">{value}</span> : null}
+      <ChevronRight size={16} className="shrink-0 text-quiet rtl:-scale-x-100" />
     </button>
   );
 }

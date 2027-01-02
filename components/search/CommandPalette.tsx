@@ -598,15 +598,15 @@ export function CommandPalette() {
       {fix && fixFound[0] ? (
         <>
           <Eyebrow label={t("search.didYouMean")} className="mx-5 mb-2.5 mt-[30px]" />
-          <div className="mx-4 rounded-[18px] border border-paper/[0.085] bg-paper/[0.035] px-3.5 pb-1.5 pt-3.5">
-            <button type="button" onClick={() => go(fixFound[0])} className="search-row -mx-1.5 flex w-[calc(100%+0.75rem)] items-center gap-3.5 rounded-[14px] px-1.5 py-1 text-start">
+          <div className="ui-group mx-4">
+            <button type="button" onClick={() => go(fixFound[0])} className="ui-row">
               {fixFound[0].group === "Saints" ? <Face src={fixFound[0].picture} name={fixFound[0].label} size={64} /> : null}
-              <span className="min-w-0">
-                <span className="block font-heading text-body font-semibold leading-[1.2] text-paper">{fixFound[0].label}</span>
-                {fixFound[0].sublabel ? <span className="mt-1 block truncate font-sans text-detail text-paper/55">{fixFound[0].sublabel}</span> : null}
+              <span className="min-w-0 flex-1">
+                <span className="block font-heading text-body font-semibold leading-[1.3] text-paper">{fixFound[0].label}</span>
+                {fixFound[0].sublabel ? <span className="mt-1 line-clamp-2 font-sans text-ui text-quiet">{fixFound[0].sublabel}</span> : null}
               </span>
             </button>
-            <div className="mt-2.5 border-t border-paper/[0.06] pt-1">
+            <div>
               <WordRow kind="complete" typed={fix} count={fixHere.length || fixFound.length} onSearch={() => searchFor(fix)} onFill={() => fill(fix)} />
             </div>
           </div>
@@ -812,7 +812,7 @@ export function CommandPalette() {
           "search-ground flex flex-col",
           phone
             ? "absolute inset-x-0 top-0 h-full"
-            : "relative max-h-[78vh] w-full max-w-[640px] overflow-hidden rounded-card border border-paper/12 shadow-float",
+            : "relative max-h-[78vh] w-full max-w-[640px] overflow-hidden ui-window",
         )}
         style={phone && frame ? { top: frame.top, height: frame.height } : undefined}
       >

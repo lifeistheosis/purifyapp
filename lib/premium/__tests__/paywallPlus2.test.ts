@@ -119,7 +119,7 @@ function dock(props: Partial<Parameters<typeof PlansDock>[0]> & { place: BuyPlac
 }
 /** The text of the action, whether it buys here (a button) or leads on (a link). */
 function action(out: string): string {
-  const m = /class="[^"]*min-h-\[50px\][^"]*"[^>]*>([^<]*)<\/(?:button|a)>/.exec(out);
+  const m = /class="[^"]*\bui-full\b[^"]*"[^>]*>([^<]*)<\/(?:button|a)>/.exec(out);
   return m?.[1] ?? "";
 }
 

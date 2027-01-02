@@ -323,8 +323,9 @@ function ownClasses(window: string, constants: Map<string, string>): string | nu
   return own;
 }
 
-/** A height of 44px or more that the control states for itself. */
+/** A height of 44px or more that the control states for itself, by a number or by a class the house's stylesheets make so tall (app/pieces.css). */
 function statesTall(classes: string): boolean {
+  if (classes.split(/[\s"'`]+/).some((c) => (CSS_HEIGHT.get(c) ?? 0) >= 44)) return true;
   if (/(?<![\w-])(?:min-)?h-(?:1[1-9]|[2-9]\d|\d{3}|full|screen|svh|dvh)\b/.test(classes)) return true;
   if (/(?<![\w-])size-(?:1[1-9]|[2-9]\d|\d{3})\b/.test(classes)) return true;
   for (const m of classes.matchAll(/(?<![\w-])(?:min-)?(?:h|size)-\[(\d+(?:\.\d+)?)(px|rem)\]/g)) {
@@ -383,6 +384,8 @@ function countSmallTargets(): {
         const upToNextTag = window.split(/<(?:button|a|Link)\b/).slice(0, 2).join(" ");
         if (!/className=/.test(upToNextTag)) continue;
         const stated = ownClasses(upToNextTag, constants);
+        // A part of the one choice, whose every part is 44 each way (app/pieces.css, .ui-choice > *).
+        if (lines.slice(Math.max(0, i - 8), i).some((line) => /\bui-choice\b/.test(line))) continue;
         // Drawn only for a fine pointer: a mouse's, whatever its size.
         if (stated !== null && mouseOnly(stated)) continue;
         const own = stated === null ? null : fingerClasses(stated);
@@ -668,8 +671,11 @@ describe("touch targets", () => {
   });
 
   it("reads a class string imported from the app's own modules, and a height the house's stylesheets give a class", () => {
-    expect(fileConstants('import { CARD, PILL } from "@/components/ui/Graphite";').get("PILL")).toContain("min-h-11");
-    expect(fileConstants('import { FLOR_ROW } from "@/components/florilegium/florStyle";').get("FLOR_ROW")).toContain("min-h-[60px]");
+    expect(fileConstants('import { CARD, PILL } from "@/components/ui/Graphite";').get("PILL")).toContain("ui-quiet");
+    expect(fileConstants('import { FLOR_ROW } from "@/components/florilegium/florStyle";').get("FLOR_ROW")).toContain("ui-row");
+    // The pieces are as tall as a finger or taller.
+    for (const [piece, tall] of [["ui-full", 52], ["ui-quiet", 44], ["ui-icon", 44], ["ui-row", 52], ["ui-chip", 44], ["ui-switch", 44], ["ui-field", 52]] as const) expect(CSS_HEIGHT.get(piece), piece).toBe(tall);
+    expect(readFileSync(join(ROOT, "app", "pieces.css"), "utf8")).toMatch(/\.ui-choice > li > \* \{[^}]*min-width: 44px;\s*min-height: 44px;/);
     // .rule-med is sized by its contents (padding and no height): read as unknown, never as a line of words.
     expect(Number.isNaN(CSS_HEIGHT.get("rule-med"))).toBe(true);
   });
@@ -748,7 +754,8 @@ describe("touch targets", () => {
     // sizes), and the one link beside them is a finger tall.
     const menu = readFileSync(join(ROOT, "components/bible/ReaderSettingsMenu.tsx"), "utf8");
     const chips = readFileSync(join(ROOT, "components/reader/ReadingModeChips.tsx"), "utf8");
-    expect(menu).toContain('touch ? "min-h-11 text-detail" : "hit-44 min-h-9 text-caption"');
+    expect(menu).toMatch(/<(?:Track|SegmentedSwitch)\b|className="[^"]*\bui-choice\b/);
+    expect(menu).not.toMatch(/\b(?:min-h|h)-(?:[1-9]|10)(?![\w.-])[^"]*"[^>]*onClick/);
     expect(chips).toContain("<ModeTile");
     expect(chips).toMatch(/data-all-modes=""\s*className="[^"]*\bmin-h-11\b/);
     // And no control of its own is written there under a finger's height.
@@ -799,7 +806,7 @@ describe("touch targets", () => {
     const composer = readFileSync(join(ROOT, "components/community/CommunityClient.tsx"), "utf8");
     expect((composer.match(/min-h-\[44px\]/g) ?? []).length).toBeGreaterThanOrEqual(1);
     expect(composer).not.toContain("min-h-[42px]");
-    expect(readFileSync(join(ROOT, "components/search/SearchRows.tsx"), "utf8")).toContain('className="search-row flex min-h-[44px] ');
+    expect(readFileSync(join(ROOT, "components/search/SearchRows.tsx"), "utf8")).toContain("ui-row");
   });
 
   it(`has no more than ${MAX_SMALL_TARGETS} interactive elements under 44px`, () => {

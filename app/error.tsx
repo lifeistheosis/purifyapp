@@ -80,13 +80,13 @@ export default function GlobalError({
               forgetWriting();
               reset();
             }}
-            className="rounded-pill border border-gold/55 bg-gold/15 hover:bg-gold/25 px-5 h-[44px] font-sans text-ui font-semibold text-paper transition-colors"
+            className="ui-quiet"
           >
             {t("error.tryAgain")}
           </button>
           <Link
             href="/"
-            className="rounded-pill border border-paper/15 bg-paper/[0.04] hover:bg-paper/10 px-5 h-[44px] inline-flex items-center font-sans text-ui font-medium text-paper/85 transition-colors"
+            className="ui-quiet"
           >
             {t("error.returnHome")}
           </Link>

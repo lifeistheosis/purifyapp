@@ -209,7 +209,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
         </p>
         <Link
           href="/shop"
-          className="tap-press mt-6 inline-flex min-h-[44px] items-center rounded-pill border border-paper/25 px-6 font-sans text-ui font-semibold text-paper hover:border-paper/45"
+          className="ui-quiet mt-6"
         >
           {t("shop.backToTheShop")}
         </Link>
@@ -335,7 +335,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
             {/* What a phone's slim buy bar leaves out, said once here:
                 what shipping costs, when it leaves, and who takes the card.
                 The sidebar says the same on md+. */}
-            <ul className="mt-5 divide-y divide-paper/8 rounded-2xl border border-paper/10 px-4 md:hidden">
+            <ul className="ui-group mt-5 divide-y divide-line px-4 md:hidden">
               <li className="flex items-center gap-3 py-3 font-sans text-detail text-paper/80">
                 <Truck size={18} className="shrink-0 text-paper" />
                 {shippingLabel}
@@ -371,7 +371,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
                     <li key={c.label}>
                       <Link
                         href={c.href}
-                        className="tap-press hit-44 inline-flex min-h-[36px] items-center rounded-pill border border-paper/30 bg-paper/[0.06] px-3.5 font-sans text-detail text-paper hover:border-paper/50"
+                        className="ui-quiet ui-small hit-44 tap-press"
                       >
                         {c.label}
                       </Link>
@@ -379,7 +379,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
                   ) : (
                     <li
                       key={c.label}
-                      className="inline-flex min-h-[36px] items-center rounded-pill border border-paper/15 px-3.5 font-sans text-detail text-paper/70"
+                      className="inline-flex min-h-[36px] items-center rounded-[10px] bg-fill px-3.5 font-sans text-ui text-quiet"
                     >
                       {c.label}
                     </li>

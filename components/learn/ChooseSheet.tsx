@@ -55,9 +55,9 @@ import { referencesIn } from "@/lib/search/references";
 type Kind = LearnItem["kind"] | "set";
 
 const FIELD =
-  "w-full rounded-[14px] border border-paper/10 bg-paper/[0.04] px-4 font-serif text-body leading-[1.6] text-paper placeholder:text-paper/55 focus:border-paper/30 focus:bg-paper/[0.06] focus:outline-none";
-const SOLID = "tap-press inline-flex h-11 items-center rounded-pill bg-paper px-5 font-sans text-caption font-semibold text-night disabled:opacity-50";
-const QUIET = "tap-press inline-flex h-11 items-center rounded-pill border border-paper/20 px-5 font-sans text-caption font-semibold text-paper/85 disabled:opacity-50";
+  "ui-field font-serif leading-[1.6] text-body";
+const SOLID = "ui-quiet ui-on";
+const QUIET = "ui-quiet";
 const HEAD = "font-sans text-caption font-semibold text-paper/55";
 const NOTE = "font-sans text-detail leading-[1.5] text-paper/60";
 
@@ -161,7 +161,7 @@ function Row({
       className={cn(
         "flex items-stretch",
         // The one that is lit is one rounded row; the others are parted by a straight line, with none over the first.
-        current ? "ui-card p-0" : !first && "border-t border-paper/[0.06]",
+        current ? "-mx-3 rounded-[14px] bg-fill px-3" : !first && "border-t border-paper/[0.06]",
       )}
     >
       <button
@@ -170,13 +170,13 @@ function Row({
         aria-pressed={current}
         disabled={!onTake}
         onClick={onTake}
-        className="flex min-h-[56px] min-w-0 flex-1 items-start gap-3 rounded-[14px] px-3 py-3 text-start active:bg-paper/[0.04]"
+        className="ui-row min-w-0 flex-1"
       >
         <span className="min-w-0 flex-1">
-          <span className="block font-sans text-detail font-semibold text-paper/85" {...(nameLang ? { lang: nameLang, dir: "ltr" } : {})}>
+          <span className="block font-sans text-body font-semibold text-paper/85" {...(nameLang ? { lang: nameLang, dir: "ltr" } : {})}>
             {name}
           </span>
-          <span className="mt-1 line-clamp-3 font-serif text-ui leading-[1.5] text-paper/75" {...(textLang ? { lang: textLang, dir: "ltr" } : { dir: "auto" })}>
+          <span className="mt-1 line-clamp-3 font-serif text-ui leading-[1.35] text-quiet" {...(textLang ? { lang: textLang, dir: "ltr" } : { dir: "auto" })}>
             {text}
           </span>
           {under}

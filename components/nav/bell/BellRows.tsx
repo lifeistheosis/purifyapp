@@ -111,7 +111,7 @@ function Quiet({ item }: { item: FeedItem }) {
   const when = relativeTime(item.at, locale);
   const after = useAfter(item);
   return (
-    <span className="mt-0.5 block truncate font-sans text-caption text-paper/50">
+    <span className="mt-0.5 line-clamp-2 font-sans text-caption text-paper/50">
       {when}
       {after ? (
         <>
@@ -207,7 +207,7 @@ function PinnedCard({
       </span>
     </>
   );
-  const look = "ui-group block min-h-11 transition-colors active:bg-fill";
+  const look = "ui-card block min-h-11 overflow-hidden p-0 transition-colors active:bg-fill";
   return item.href?.startsWith("https://") ? (
     <a href={item.href} target="_blank" rel="noopener noreferrer" onClick={onOpen} className={look}>
       {words}

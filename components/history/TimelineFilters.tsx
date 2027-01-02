@@ -55,8 +55,8 @@ function Choice({
       aria-pressed={active}
       title={title}
       className={cn(
-        "tap-press flex min-h-11 w-full items-center justify-between gap-2 rounded-[10px] px-3 text-start font-sans text-detail motion-safe:transition-colors",
-        active ? "bg-paper/[0.09] font-semibold text-paper" : "text-paper/75 hover:bg-paper/[0.05] hover:text-paper",
+        "tap-press flex min-h-11 w-full items-center justify-between gap-2 rounded-[14px] px-3 text-start font-sans text-ui font-semibold motion-safe:transition-colors",
+        active ? "bg-fill text-ink" : "text-quiet hover:text-ink",
       )}
     >
       <span className="min-w-0">{children}</span>
@@ -191,7 +191,7 @@ export function ActiveFilterChips({
           key={c.key}
           type="button"
           onClick={c.remove}
-          className="tap-press inline-flex min-h-11 items-center gap-1.5 rounded-pill border border-paper/25 px-3.5 font-sans text-detail font-semibold text-paper"
+          className="ui-quiet"
         >
           {c.label}
           <Close size={11} className="text-paper/60" aria-hidden />

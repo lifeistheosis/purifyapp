@@ -29,8 +29,8 @@ export function RecentStudies({ studies }: { studies: RecentStudy[] }) {
       </h3>
       <ul className="ui-group mt-2.5">
         {studies.map((s) => (
-          <li key={s.slug} className="theology-rule">
-            <Link href={`/theology/${s.slug}`} className="theology-row flex min-h-[56px] items-center gap-3 rounded-[14px] px-2 py-2 theology-row-leaves">
+          <li key={s.slug}>
+            <Link href={`/theology/${s.slug}`} className="ui-row">
               <FatherFace father={s.father} size={38} />
               <span lang="en" dir="ltr" className="min-w-0 flex-1 font-heading text-ui font-semibold leading-[1.26] text-paper/92 rtl:text-right">
                 {s.title}

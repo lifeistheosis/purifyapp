@@ -266,18 +266,18 @@ export function ChurchTodayRail({ row = false, said = false }: { row?: boolean; 
         {history ? <HistoryDayBand event={history} /> : null}
 
         {showFast && !path ? (
-          <Link href="/fasting" data-today-band="fast" className="ui-card tap-press flex items-center gap-3 px-4 py-3.5">
+          <Link href="/fasting" data-today-band="fast" className="ui-card ui-row">
             <span className="min-w-0 flex-1">{fastBody}</span>
-            <ChevronRight size={18} className="shrink-0 text-paper/55 rtl:-scale-x-100" />
+            <ChevronRight size={18} className="shrink-0 text-quiet rtl:-scale-x-100" />
           </Link>
         ) : path ? (
           // Two ways on from one band, each its own link: the fast, and the
           // path at its foot under a hairline.
           <div data-today-band="fast" className="ui-group">
             {showFast ? (
-              <Link href="/fasting" className="flex items-center gap-3 px-4 pb-3 pt-3.5 transition-colors active:bg-paper/[0.04] motion-reduce:transition-none">
+              <Link href="/fasting" className="ui-row">
                 <span className="min-w-0 flex-1">{fastBody}</span>
-                <ChevronRight size={18} className="shrink-0 text-paper/55 rtl:-scale-x-100" />
+                <ChevronRight size={18} className="shrink-0 text-quiet rtl:-scale-x-100" />
               </Link>
             ) : null}
             <Link href={path.href} data-nativity-path="" className="block px-4 transition-colors active:bg-paper/[0.04] motion-reduce:transition-none">
@@ -286,7 +286,7 @@ export function ChurchTodayRail({ row = false, said = false }: { row?: boolean; 
                   {fastNamed ? null : <span className="mb-0.5 block font-sans text-caption leading-[1.3] text-paper/50">{t("today.nativity.label")}</span>}
                   <span className="block font-heading text-ui font-semibold leading-[1.3] text-paper">{path.value}</span>
                 </span>
-                <ChevronRight size={16} className="shrink-0 text-paper/35 rtl:-scale-x-100" />
+                <ChevronRight size={16} className="shrink-0 text-quiet rtl:-scale-x-100" />
               </span>
             </Link>
           </div>
@@ -323,10 +323,10 @@ export function ChurchTodayRail({ row = false, said = false }: { row?: boolean; 
               <SaintsFold open={saintsOpen} onToggle={() => setSaintsOpen((was) => !was)} count={commemorationReadings.length}>
                 {commemorationReadings.map((r, i) => (
                   <li key={i} className="border-b border-paper/[0.06]">
-                    <Link href={chapterOf(r)} className="flex min-h-11 items-center gap-2.5 py-1.5">
+                    <Link href={chapterOf(r)} className="ui-row">
                       <span className="w-[54px] shrink-0 font-sans text-caption leading-[1.3] text-paper/50">{kindOf(r)}</span>
                       <span className="min-w-0 flex-1 font-heading text-ui font-semibold leading-[1.35] text-paper">{reference(r)}</span>
-                      <ChevronRight size={15} className="shrink-0 text-paper/35 rtl:-scale-x-100" />
+                      <ChevronRight size={15} className="shrink-0 text-quiet rtl:-scale-x-100" />
                     </Link>
                   </li>
                 ))}
@@ -339,7 +339,7 @@ export function ChurchTodayRail({ row = false, said = false }: { row?: boolean; 
                     href={hrefOf(walk[0])}
                     onClick={leadsOn(walk) ? () => startReadingsFlow(walk) : undefined}
                     data-read-all=""
-                    className="tap-press inline-flex min-h-11 items-center gap-2 rounded-pill border border-paper/22 bg-paper/[0.03] px-[18px] font-sans text-ui font-semibold text-paper"
+                    className="ui-quiet"
                   >
                     <Play size={13} className="shrink-0 rtl:-scale-x-100" />
                     {walk.length > 1 ? tn("today.readings.readAll", walk.length) : t("reading.featured.read")}
@@ -358,7 +358,7 @@ export function ChurchTodayRail({ row = false, said = false }: { row?: boolean; 
                       });
                     }}
                     data-listen=""
-                    className="tap-press inline-flex min-h-11 items-center gap-2 rounded-pill border border-paper/22 bg-paper/[0.03] px-[18px] font-sans text-ui font-semibold text-paper"
+                    className="ui-quiet"
                   >
                     <Headphones size={17} className="shrink-0" />
                     {t("readAloud.listen")}
@@ -579,7 +579,7 @@ function SaintBand({ saint, row = false }: { saint: BandSaint; row?: boolean }) 
       </span>
     </>
   );
-  const look = "ui-group relative block min-h-[124px] w-full text-start";
+  const look = "ui-card relative block min-h-[124px] w-full overflow-hidden p-0 text-start";
   if (saint.href) {
     return (
       <Link href={saint.href} data-today-band="saint" className={cn("press-card", look)}>

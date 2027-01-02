@@ -261,25 +261,23 @@ describe("the page as the owner picked it, r3-27 A", () => {
     // Until then neither part is lit, nothing about a part is said, and the
     // morning list holds its room unseen.
     expect(track).toContain("value: MyRulePart | null;");
-    expect(builder).toContain("<PartSwitch value={part} onChange={select} still={!arrived} />");
+    expect(builder).toContain("<PartSwitch value={part} onChange={select} />");
     expect(builder).toContain("part && has(part)");
     // Once arrived, a part's list follows each switch with the same fade (build 93 note 16).
     expect(builder).toContain('className={holding ? "invisible mt-5" : arrived ? "rule-panel-follow mt-5" : "rule-panel-arrive mt-5"}');
-    // Set with no cross-fade, the list arriving with the page's own fade, and
-    // still with motion off; a reader's tap keeps the cross.
-    expect(track).toContain('data-still={still ? "" : undefined}');
-    expect(block).toMatch(/\.rule-track\[data-still\] > button,\s*\.rule-track\[data-still\] > button::before \{\s*transition: none;/);
+    // Set with no cross-fade (the one choice has none), the list arriving with the page's own fade, and still with motion off.
+    expect(read("app/pieces.css")).not.toMatch(/\.ui-choice[^{]*\{[^}]*transition/);
     expect(block).toContain(".rule-panel-arrive {\n animation: page-open-fade");
     expect(block).toContain(':where([data-motion="reduce"]) :is(.rule-panel-arrive, .rule-panel-follow, .rule-action-follow) {\n animation: none;');
   });
 
-  it("sets Morning and Evening on a carved switch, a tablist kept in the address", () => {
+  it("sets Morning and Evening on the one choice, a tablist kept in the address", () => {
     expect(track).toContain('role="tablist"');
     expect(track).toContain("id={`mine-tab-${part}`}");
     expect(track).toContain("aria-controls={`mine-panel-${part}`}");
     expect(track).toContain("<Sun ");
     expect(track).toContain("<Lampada ");
-    expect(track).toContain('className="rule-track"');
+    expect(track).toContain('className="ui-choice"');
     expect(builder).toContain("window.history.replaceState(null, \"\", `${window.location.pathname}${window.location.search}#${next}`)");
     expect(builder).toContain("id={`mine-panel-${p}`}");
   });
@@ -303,7 +301,7 @@ describe("the page as the owner picked it, r3-27 A", () => {
     expect(ways).not.toContain("prayers.mine.startFromWhat");
     expect(builder.match(/t\("prayers\.mine\.startFromMorning"\)/g)).toHaveLength(1);
     // The row is the one shared row (build 89 note 14).
-    expect(code("components/prayers/mine/WayRow.tsx")).toContain('className="set-link rule-way flex w-full items-center gap-3 text-start"');
+    expect(code("components/prayers/mine/WayRow.tsx")).toContain('className="ui-row rule-way"');
     expect(ways).toContain('t("prayers.mine.addOneByOne")');
     expect(ways).toContain('t("prayers.mine.addOneByOneWhat")');
   });
@@ -377,11 +375,11 @@ describe("the page as the owner picked it, r3-27 A", () => {
   it("is black, white and grey in every palette, and still with motion off", () => {
     expect(block.length).toBeGreaterThan(2000);
     expect(block).not.toMatch(/gold|amber|yellow|#d8b25c|#cfa65a/i);
-    // Parchment and True black have their own lines.
-    expect(block).toContain('html[data-reading-mode="parchment"] .rule-node');
-    expect(block).toContain('html[data-reading-mode="black"] .rule-node');
+    // One line for every look: no look draws a step of its own.
+    expect(block).toMatch(/\.rule-node \{[^}]*box-shadow: inset 0 0 0 1\.5px var\(--line\);/);
+    expect(block).not.toMatch(/html\[data-[^{]*\.rule-(?:node|thread|line)/);
     // Each movement has its escape.
-    for (const moving of [".rule-head-img", ".rule-head-img[data-on]", ".rule-track > button", ".rule-track > button::before"]) {
+    for (const moving of [".rule-head-img", ".rule-head-img[data-on]"]) {
       expect(block, moving).toContain(`:where([data-motion="reduce"]) ${moving}`);
     }
   });
@@ -402,7 +400,7 @@ describe("switching Morning and Evening (build 93 note 16)", () => {
     .replace(/\/\*[\s\S]*?\*\//g, "");
 
   it("keeps the head's action row whatever the part holds, one height, so the switch below it never moves", () => {
-    expect(head).toContain('<div data-mine-action="" className="mt-4 flex h-12 flex-nowrap items-center">');
+    expect(head).toContain('<div data-mine-action="" className="mt-4 flex h-[52px] flex-nowrap items-center">');
     const row = head.slice(head.indexOf("data-mine-action"), head.indexOf("</header>"));
     // Pray my rule, an empty part's start, or nothing yet: all inside the row.
     expect(row).toContain("{pray ? (");
@@ -431,7 +429,7 @@ describe("switching Morning and Evening (build 93 note 16)", () => {
     // 44 to the touch; a long label (Romanian's has 39 letters) wraps inside
     // its pill rather than run off a phone's screen or lose its end.
     const pill = head.slice(head.indexOf("data-mine-start"), head.indexOf("{start.label}"));
-    expect(pill).toContain("min-h-12");
+    expect(pill).toContain("ui-full");
     expect(pill).toContain("min-w-0");
     expect(pill).not.toContain("shrink-0");
     expect(pill).not.toContain("truncate");

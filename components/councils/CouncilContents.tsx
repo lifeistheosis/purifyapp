@@ -54,7 +54,7 @@ export function CouncilContents({ parts }: { parts: CouncilPart[] }) {
         {parts.map((part, i) => (
           <li key={part.id} className="relative">
             {i < parts.length - 1 ? <span aria-hidden className="path-line top-1/2 -bottom-1/2" /> : null}
-            <a href={`#${part.id}`} onClick={(e) => goToPart(e, part.id)} className="press-card relative flex min-h-[48px] items-center gap-[13px] py-1.5">
+            <a href={`#${part.id}`} onClick={(e) => goToPart(e, part.id)} className="ui-row relative">
               <span aria-hidden data-state="ahead" className="path-node font-sans text-[11px] font-bold text-paper/70">
                 {i + 1}
               </span>

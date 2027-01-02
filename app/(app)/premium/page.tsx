@@ -3,7 +3,7 @@ import { T } from "@/components/i18n/T";
 import { PRO_TERMS } from "@/lib/premium/plusRows";
 import { CurrentPlanBanner } from "@/components/premium/PlanStatus";
 import { PlanCards } from "@/components/premium/PlanCards";
-import { PREMIUM_CTA, PREMIUM_GHOST, premiumCardBg } from "@/components/premium/PremiumUI";
+import { PREMIUM_CTA, PREMIUM_GHOST } from "@/components/premium/PremiumUI";
 import { GlideLink } from "@/components/ui/GlideLink";
 import { cn } from "@/lib/cn";
 
@@ -35,13 +35,6 @@ function PremiumView() {
       <CurrentPlanBanner />
       {/* Hero */}
       <section className="relative overflow-hidden px-5 pb-10 pt-16 md:px-8 md:pb-14 md:pt-24">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background: "radial-gradient(120% 70% at 50% 0%, rgba(255,255,255,0.08) 0%, transparent 55%)",
-          }}
-        />
         <div className="relative mx-auto max-w-[820px] text-center">
           <p className="mb-4 inline-flex items-center gap-2 font-sans text-detail font-semibold text-paper/55">
             <T k="plus.badge" />
@@ -89,8 +82,7 @@ function PremiumView() {
           </p>
 
           <div
-            className="dark-island mt-10 rounded-[28px] p-7 text-center ring-1 ring-inset ring-paper/10 md:p-9"
-            style={premiumCardBg("soft")}
+            className="dark-island ui-card mt-10 text-center"
           >
             <div className="flex justify-center">
               <LampMark />

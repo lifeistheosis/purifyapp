@@ -35,7 +35,7 @@ export default async function SellerLayout({
         </p>
         <Link
           href="/signin?next=/shop/seller"
-          className="tap-press mt-6 inline-flex min-h-[44px] items-center rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night"
+          className="ui-quiet ui-on mt-6"
         >
           Sign in
         </Link>
@@ -54,13 +54,13 @@ export default async function SellerLayout({
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
             href="/shop/sell"
-            className="tap-press inline-flex min-h-[44px] items-center rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night"
+            className="ui-quiet ui-on"
           >
             Learn about selling
           </Link>
           <Link
             href="/shop/sell/application"
-            className="tap-press inline-flex min-h-[44px] items-center rounded-pill border border-paper/25 px-6 font-sans text-ui font-semibold text-paper"
+            className="ui-quiet"
           >
             Check my application
           </Link>

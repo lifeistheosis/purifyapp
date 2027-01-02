@@ -3,6 +3,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import roles from "@/lib/looks/roles.json";
 import { asWorn } from "@/lib/looks/__tests__/asWorn";
 
 /**
@@ -82,125 +83,37 @@ function contrast(a: Rgb, b: Rgb): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-/** The ground the card is given, as the component writes it. */
-function cardGround(source: string): string {
-  const m = /const CARD_GROUND =\s*"([^"]+)"/.exec(source) ?? /backgroundImage:\s*"(linear-gradient\([^"]+)"/.exec(source);
-  if (!m) throw new Error("the card's ground is not where this test reads it");
-  return m[1];
-}
+describe("the confirm dialog's card follows the reader's look (found on a campaign's take-down question, 2026-11-11)", () => {
+  const card = /data-confirm-card=""\s*className="([^"]+)"/.exec(code)?.[1] ?? "";
 
-/** A gradient's two stops, on a palette: a colour typed in, or one of the palette's own by name. */
-function stops(gradient: string, tokens: Tokens): [Paint, Paint] {
-  const found: Paint[] = [];
-  const stop = /rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*([\d.]+)\s*\)|color-mix\(in srgb, var\(--color-([\w-]+)\) (\d+)%, transparent\)/g;
-  for (const m of gradient.matchAll(stop)) {
-    if (m[5]) {
-      const rgb = tokens[m[5]];
-      if (!rgb) throw new Error(`the palette has no --color-${m[5]}`);
-      found.push({ rgb, a: Number(m[6]) / 100 });
-    } else {
-      found.push({ rgb: [Number(m[1]), Number(m[2]), Number(m[3])], a: Number(m[4]) });
-    }
-  }
-  if (found.length !== 2) throw new Error(`two stops were expected in: ${gradient}`);
-  return [found[0], found[1]];
-}
-
-/**
- * The dialog's words on a palette, each against the ground under it, at the
- * top of the card and at its foot. Between the two the ground moves in a
- * straight line, so the least contrast is at one end or the other.
- */
-function words(gradient: string, tokens: Tokens, solid = 1): { name: string; least: number }[] {
-  const { night, paper, crimson, gold } = tokens;
-  // The page behind, then the card's own surface (solid now; 95% until 2026-11-11), then the gradient's stop.
-  const base = over({ rgb: tokens["night-soft"], a: solid }, night);
-  const ends = stops(gradient, tokens).map((s) => over(s, base));
-  const on = (ink: Paint, wash?: Paint) =>
-    Math.min(
-      ...ends.map((ground) => {
-        const under = wash ? over(wash, ground) : ground;
-        return contrast(over(ink, under), under);
-      }),
-    );
-  return [
-    { name: "the title", least: on({ rgb: paper, a: 1 }) },
-    { name: "the question", least: on({ rgb: paper, a: 0.7 }) },
-    { name: "Cancel", least: on({ rgb: paper, a: 0.85 }, { rgb: paper, a: 0.04 }) },
-    { name: "the act, a removal", least: on({ rgb: tokens["crimson-soft"], a: 1 }, { rgb: crimson, a: 0.1 }) },
-    { name: "the act, any other", least: on({ rgb: gold, a: 1 }, { rgb: gold, a: 0.15 }) },
-  ];
-}
-
-/** As it was typed until 2026-11-11. */
-const TYPED = "linear-gradient(180deg, rgba(29,29,32,0.65) 0%, rgba(16,16,19,0.95) 100%)";
-
-describe("the confirm dialog's card follows the reader's palette (found on a campaign's take-down question, 2026-11-11)", () => {
-  const ground = cardGround(code);
-
-  it("its ground is the palette's own night, by name, with no colour typed into it", () => {
-    expect(ground).toContain("var(--color-night-soft)");
-    expect(ground).toContain("var(--color-night)");
-    expect(ground).not.toMatch(/rgba?\(|#[0-9a-f]{3,8}\b/i);
-    // And the card is given that ground, over the palette's own surface.
-    expect(code).toMatch(/className="[^"]*\bbg-night-soft(?![\w/-])[^"]*"\s*style=\{\{[^}]*backgroundImage: CARD_GROUND,/);
-  });
-
-  it("the card is solid: nothing of the page under it shows through the question", () => {
-    const card = /data-confirm-card=""\s*className="([^"]+)"/.exec(code)?.[1] ?? "";
-    expect(card.split(/\s+/)).toContain("bg-night-soft");
-    // No surface at less than its whole, and nothing that thins the card itself.
-    expect(card).not.toMatch(/\bbg-[\w-]+\/|\bopacity-|\bbackdrop-/);
-  });
-
-  it("on Dark it is the ground it always was: the same two stops, mixed in sRGB as they were", () => {
-    const [top, foot] = stops(ground, DARK);
-    expect(top).toEqual({ rgb: [29, 29, 32], a: 0.65 });
-    expect(foot).toEqual({ rgb: [16, 16, 19], a: 0.95 });
-    expect(stops(TYPED, DARK)).toEqual([top, foot]);
-    // Stops made by color-mix are not the old kind of colour, and a gradient between such
-    // stops is mixed in Oklab unless it is told otherwise; told, Dark's card is unchanged.
-    expect(ground).toMatch(/^linear-gradient\(180deg in srgb, /);
+  it("is the one sheet, with no ground and no color typed into it", () => {
+    expect(card.split(/\s+/)).toContain("ui-sheet");
+    expect(code).not.toMatch(/linear-gradient|rgba?\(|#[0-9a-f]{3,8}\b/i);
+    // Solid: nothing of the page under it shows through the question.
+    expect(card).not.toMatch(/\bbg-|\bopacity-|\bbackdrop-/);
+    const pieces = readFileSync(join(process.cwd(), "app/pieces.css"), "utf8");
+    expect(pieces).toMatch(/\.ui-sheet[^{]*\{[^}]*background: var\(--sheet-on\);/);
   });
 
   it("the words this arithmetic reads are the words the dialog draws", () => {
-    expect(code).toMatch(/id="confirm-dialog-title"\s*className="[^"]*\btext-paper\b(?!\/)/);
-    expect(code).toMatch(/<p className="[^"]*\btext-paper\/70\b[^"]*">\s*\{description\}/);
-    expect(code).toMatch(/onClick=\{onCancel\}[\s\S]{0,80}className="[^"]*\bbg-paper\/\[0\.04\] text-paper\/85\b/);
-    expect(code).toContain('? "bg-crimson/[0.10] border-crimson/55 text-crimson-soft ');
-    expect(code).toContain(': "bg-gold/15 border-gold/50 text-gold ');
+    expect(code).toMatch(/id="confirm-dialog-title"\s*className="ui-heading"/);
+    expect(code).toMatch(/<p className="ui-text mt-2 text-quiet">\s*\{description\}/);
+    expect(code).toMatch(/onClick=\{onCancel\}[\s\S]{0,80}className="ui-quiet"/);
+    expect(code).toMatch(/className=\{`ui-quiet \$\{confirmAccent\}`\}/);
+    expect(code).toMatch(/\? "text-red"/);
+    expect(code).toMatch(/: "ui-on"/);
   });
 
-  for (const [palette, tokens] of PALETTES) {
-    it(`on ${palette}, the title, the question and both answers can be read: 4.5 to 1 at the least, top of the card to its foot`, () => {
-      for (const word of words(ground, tokens)) {
-        expect(word.least, `${word.name} on ${palette}: ${word.least.toFixed(2)}:1`).toBeGreaterThanOrEqual(4.5);
+  for (const [id, look] of Object.entries(roles)) {
+    it(`in ${id}, the title, the question and both answers can be read: 4.5 to 1 at the least`, () => {
+      // The sheet stands on the page's color in the three grey looks and on the card's in the rest: both are held.
+      for (const ground of [look.page, look.card]) {
+        expect(contrast(hex(look.ink), hex(ground)), "the title").toBeGreaterThanOrEqual(4.5);
+        expect(contrast(hex(look.quiet), hex(ground)), "the question").toBeGreaterThanOrEqual(4.5);
       }
+      expect(contrast(hex(look.ink), hex(look.fill)), "Cancel").toBeGreaterThanOrEqual(4.5);
+      expect(contrast(hex(look.red), hex(look.fill)), "the act, a removal").toBeGreaterThanOrEqual(4.5);
+      expect(contrast(hex(look.on), hex(look.accent)), "the act, any other").toBeGreaterThanOrEqual(4.5);
     });
   }
-
-  it("as it was typed, it failed on Light and nowhere else, as the drawing measured", () => {
-    const light = words(TYPED, PALETTES[1][1], 0.95);
-    // Every line of it, the red answer included.
-    for (const word of light.filter((w) => w.name !== "the act, any other")) {
-      expect(word.least, `${word.name}: ${word.least.toFixed(2)}:1`).toBeLessThan(2.1);
-    }
-    expect(light.find((w) => w.name === "Cancel")?.least).toBeLessThan(1.2);
-    for (const [palette, tokens] of PALETTES.filter(([name]) => name !== "Light")) {
-      for (const word of words(TYPED, tokens, 0.95)) {
-        expect(word.least, `${word.name} on ${palette}: ${word.least.toFixed(2)}:1`).toBeGreaterThanOrEqual(4.5);
-      }
-    }
-  });
-
-  it("a removal's red edge is the Church's red, which the checker knows by name: the dialog asks no leave of its own", () => {
-    // --color-crimson is one red on every palette by the house's own choice; the words beside it follow the palette.
-    expect(DARK.crimson).toEqual(PALETTES[1][1].crimson);
-    expect(DARK["crimson-soft"]).not.toEqual(PALETTES[1][1]["crimson-soft"]);
-    // The palette rule reads a colour that is the same on Dark and on Light as one typed in. For half an hour on
-    // 2026-11-11 this button carried its own allowance; the checker has allowed that red by name since (09749ef87),
-    // a border included, so there is one reason in one place.
-    expect(readFileSync(join(process.cwd(), "scripts/mock-check.mjs"), "utf8")).toContain("the Church's red (--color-crimson), one red on every palette by design");
-    expect(code).not.toContain("data-mock-allow");
-  });
 });

@@ -87,7 +87,7 @@ export function TodayPage({ onWriteFrom }: { onWriteFrom: (source: JournalSource
   const line = [date, day.headline?.name, fasting ? t(`calendar.fast.${day.fast.ruleId}.label`) : null].filter(Boolean).join(" · ");
 
   return (
-    <section aria-labelledby="journal-today" data-journal-today="" data-tour="journal-today" className="ui-card dark-island page-open-after relative mt-7 overflow-hidden px-5 pb-3 pt-5">
+    <section aria-labelledby="journal-today" data-journal-today="" data-tour="journal-today" className="ui-card page-open-after relative mt-7 overflow-hidden px-5 pb-3 pt-5">
       <p id="journal-today" role="heading" aria-level={2} className="font-heading text-heading font-semibold leading-[1.1] text-paper">
         {weekday}
       </p>
@@ -145,13 +145,13 @@ function DayRow({ first, icon, label, quote, onClick }: { first: boolean; icon: 
       type="button"
       onClick={onClick}
       className={
-        "tap-press flex min-h-[54px] w-full items-center gap-3 py-2 text-start" + (first ? "" : " border-t border-paper/10")
+        "ui-row" + (first ? "" : " border-t border-paper/10")
       }
     >
       <span className="grid size-[38px] shrink-0 place-items-center rounded-xl bg-paper/[0.08] text-paper/95">{icon}</span>
       <span className="min-w-0 flex-1">
-        <span className="block font-sans text-ui font-semibold text-paper/95">{label}</span>
-        {quote ? <span className="mt-0.5 line-clamp-2 block font-serif text-ui italic leading-[1.5] text-paper/75">{quote}</span> : null}
+        <span className="block font-sans text-body font-semibold text-paper/95">{label}</span>
+        {quote ? <span className="mt-0.5 line-clamp-2 block font-serif text-ui italic leading-[1.35] text-quiet">{quote}</span> : null}
       </span>
       <span className="shrink-0 text-paper/70">
         <Pen size={18} />

@@ -117,7 +117,7 @@ export function PrayWith({
     cn(
       "tap-press inline-flex min-h-11 items-center gap-1.5 rounded-pill px-4 font-sans text-detail font-semibold",
       "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper motion-safe:transition-colors",
-      on ? "bg-paper text-night" : "text-paper/80 hover:text-paper",
+      on ? "bg-accent text-on" : "text-paper/80 hover:text-paper",
     );
 
   return (

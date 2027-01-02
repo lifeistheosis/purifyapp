@@ -100,10 +100,10 @@ export function LibrarySheet({
     return (
       <li key={`${r.id}/${prayerId}`} className="flex items-center gap-3 py-2.5">
         <span className="flex min-w-0 flex-1 flex-col">
-          <span lang={r.lang} dir={textDir(r.lang)} className="truncate font-heading text-ui font-semibold text-paper">
+          <span lang={r.lang} dir={textDir(r.lang)} className="font-heading text-ui font-semibold text-paper">
             {title}
           </span>
-          <span className="truncate font-sans text-caption text-paper/50">
+          <span className="font-sans text-caption text-paper/50">
             {[withRule ? ruleName(r) : null, t("today.minRead", { count: minutes })].filter(Boolean).join(" · ")}
           </span>
         </span>
@@ -114,7 +114,7 @@ export function LibrarySheet({
           onClick={() => onToggle(item)}
           className={cn(
             "tap-press inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full motion-safe:transition-colors",
-            on ? "bg-paper text-night" : "text-paper/80 ring-1 ring-inset ring-paper/20 hover:text-paper",
+            on ? "bg-accent text-on" : "text-paper/80 ring-1 ring-inset ring-paper/20 hover:text-paper",
           )}
         >
           {on ? <Check size={17} /> : <Plus size={18} />}
@@ -164,7 +164,7 @@ export function LibrarySheet({
                 onClick={() => onToggle({ kind: "names" })}
                 className={cn(
                   "tap-press inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full motion-safe:transition-colors",
-                  namesOn ? "bg-paper text-night" : "text-paper/80 ring-1 ring-inset ring-paper/20 hover:text-paper",
+                  namesOn ? "bg-accent text-on" : "text-paper/80 ring-1 ring-inset ring-paper/20 hover:text-paper",
                 )}
               >
                 {namesOn ? <Check size={17} /> : <Plus size={18} />}
@@ -189,15 +189,15 @@ export function LibrarySheet({
                         aria-expanded={expanded}
                         aria-controls={`library-rule-${r.id}`}
                         onClick={() => setOpenRule(expanded ? null : r.id)}
-                        className="tap-press flex min-h-12 w-full items-center gap-3 py-2 text-start"
+                        className="ui-row"
                       >
                         <span className="flex min-w-0 flex-1 flex-col">
-                          <span className="truncate font-heading text-ui font-semibold text-paper">{ruleName(r)}</span>
-                          <span className="font-sans text-caption text-paper/50">
+                          <span className="line-clamp-2 font-heading text-body font-semibold text-paper">{ruleName(r)}</span>
+                          <span className="font-sans text-ui text-quiet">
                             {[tn("prayers.reader.prayerCount", r.rule.prayers.length), t("today.minRead", { count: r.rule.estimatedMinutes })].join(" · ")}
                           </span>
                         </span>
-                        <ChevronDown size={15} className={cn("shrink-0 text-paper/50 motion-safe:transition-transform", expanded && "rotate-180")} />
+                        <ChevronDown size={15} className={cn("shrink-0 text-quiet motion-safe:transition-transform", expanded && "rotate-180")} />
                       </button>
                       {expanded ? (
                         <div id={`library-rule-${r.id}`} className="pb-3 ps-3">
@@ -205,7 +205,7 @@ export function LibrarySheet({
                             type="button"
                             disabled={all}
                             onClick={() => onAddAll(items)}
-                            className="tap-press mb-1 inline-flex min-h-11 items-center gap-1.5 rounded-pill px-3 font-sans text-detail font-semibold text-paper/80 ring-1 ring-inset ring-paper/15 hover:text-paper disabled:opacity-40"
+                            className="ui-quiet mb-1"
                           >
                             {all ? <Check size={15} className="shrink-0" /> : <Plus size={15} className="shrink-0" />}
                             {all ? t("prayers.mine.allAdded") : t("prayers.mine.addAll")}

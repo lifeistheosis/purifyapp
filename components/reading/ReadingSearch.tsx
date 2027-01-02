@@ -7,7 +7,6 @@ import { WorkCover } from "@/components/covers/WorkCover";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ChipScroller } from "@/components/ui/ChipScroller";
 import { ChevronDown } from "@/components/ui/icons/ChevronDown";
-import { cn } from "@/lib/cn";
 import {
   ERAS,
   LENGTHS,
@@ -126,13 +125,10 @@ export function ReadingSearch({ room, query, filters, onFilter }: { room: Room; 
               aria-haspopup="dialog"
               aria-pressed={Boolean(value)}
               onClick={() => setSheet(which)}
-              className={cn(
-                "tap-press hit-44 inline-flex min-h-9 items-center gap-1.5 rounded-pill border px-4 font-sans text-detail font-semibold motion-safe:transition-colors",
-                value ? "border-paper bg-paper text-night" : "border-paper/15 text-paper/75 hover:border-paper/35 hover:text-paper",
-              )}
+              className="ui-chip"
             >
               <span className="max-w-[16ch] truncate">{value ?? t(key)}</span>
-              <ChevronDown size={13} className={value ? "text-night/60" : "text-paper/45"} />
+              <ChevronDown size={13} className={value ? undefined : "text-quiet"} />
             </button>
           );
         })}

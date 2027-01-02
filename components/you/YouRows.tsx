@@ -18,7 +18,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
+import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 
 /**
  * One row: where it goes, its name and a line under it. `mark` is
@@ -31,19 +31,17 @@ import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
  */
 export type YouRow = { label: string; hint?: string; mark?: ReactNode } & ({ href: string; onSelect?: never } | { onSelect: () => void; href?: never });
 
-const ROW = "set-link flex min-h-[58px] items-center gap-3 py-3 pe-3.5 ps-4 motion-safe:transition-colors";
+const ROW = "ui-row";
 
 function RowInside({ it }: { it: YouRow }) {
   return (
     <>
-      <div className="min-w-0 flex-1">
-        <p className="font-sans text-ui font-semibold leading-tight text-paper">{it.label}</p>
-        {it.hint ? <p className="mt-0.5 font-sans text-caption leading-snug text-paper/55">{it.hint}</p> : null}
-      </div>
-      {it.mark ?? null}
-      <span aria-hidden className="shrink-0 text-paper/30">
-        <ChevronLeft size={15} className="-scale-x-100 rtl:scale-x-100" />
+      <span className="ui-words">
+        {it.label}
+        {it.hint ? <small>{it.hint}</small> : null}
       </span>
+      {it.mark ?? null}
+      <ChevronRight size={16} aria-hidden className="rtl:-scale-x-100" />
     </>
   );
 }
@@ -51,16 +49,14 @@ function RowInside({ it }: { it: YouRow }) {
 export function YouRows({ items }: { items: readonly YouRow[] }) {
   return (
     <ul className="ui-group">
-      {items.map((it, i) => (
-        <li key={it.href ?? it.label} className="relative">
-          {/* The hairline between rows begins where the words do. */}
-          {i > 0 ? <span aria-hidden className="absolute inset-x-0 top-0 ms-4 h-px bg-paper/[0.065]" /> : null}
+      {items.map((it) => (
+        <li key={it.href ?? it.label}>
           {it.href !== undefined ? (
             <Link href={it.href} className={ROW}>
               <RowInside it={it} />
             </Link>
           ) : (
-            <button type="button" onClick={it.onSelect} className={`${ROW} w-full text-start`}>
+            <button type="button" onClick={it.onSelect} className={ROW}>
               <RowInside it={it} />
             </button>
           )}

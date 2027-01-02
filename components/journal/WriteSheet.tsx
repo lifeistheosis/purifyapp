@@ -19,7 +19,7 @@
 // Plus shown, never hidden: what is Plus's wears the mark for a reader
 // without it, and opens the upgrade sheet named for the journal.
 
-import { useCallback, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 
 import { HighlightNamesSheet } from "@/components/bible/HighlightNamesSheet";
 import { HighlightPicker } from "@/components/bible/HighlightPicker";
@@ -45,7 +45,7 @@ import type { PageEditor } from "./usePage";
 export type WriteSheetView = "menu" | "verse" | "quote" | "cover" | "highlight" | "more" | "notebook" | "tags";
 
 const TRAY = "ui-group";
-const ROW = "theology-row tap-press flex min-h-[56px] w-full items-center gap-3 rounded-[14px] px-2.5 py-2.5 text-start";
+const ROW = "ui-row";
 /** A field with no box: the words on the sheet's own ground, a hairline under them. */
 const FIELD = "block h-12 w-full border-b border-paper/15 bg-transparent font-sans text-body text-paper placeholder:text-paper/55 focus:outline-none";
 
@@ -338,7 +338,7 @@ function Row({
   onClick: () => void;
 }) {
   return (
-    <li className="theology-rule">
+    <li>
       <button
         type="button"
         // The keyboard stays as it is: a row takes no cursor from the words.
@@ -369,7 +369,7 @@ function Row({
   );
 }
 
-/** A row that is a small choice: its name, and the house's track (.set-track) in the row itself. */
+/** A row that is a small choice: its name, and the house's track (.ui-choice) in the row itself. */
 function TrackRow({
   name,
   mark,
@@ -384,14 +384,14 @@ function TrackRow({
   onChange: (value: string) => void;
 }) {
   return (
-    <li className="theology-rule">
+    <li>
       <div className="flex min-h-[56px] items-center gap-3 px-2.5 py-2">
         <span className="flex min-w-0 flex-1 items-center gap-2 font-sans text-ui font-semibold text-paper">
           <span className="min-w-0">{name}</span>
           {/* The mark's padlock alone: beside a track there is no room for its words, and the rows over it say them. */}
           {mark ? <PlusLock size={13} className="text-paper/60" /> : null}
         </span>
-        <div role="radiogroup" aria-label={name} className="set-track !mt-0 w-[168px] shrink-0" style={{ "--set-cols": options.length } as CSSProperties}>
+        <div role="radiogroup" aria-label={name} className="ui-choice w-[168px] shrink-0">
           {options.map((o) => (
             <button
               key={o.value}
@@ -431,7 +431,7 @@ function NotebookView({ editor, notebooks }: { editor: PageEditor; notebooks: re
     current,
   );
   const choice = (name: string, label: ReactNode, on: boolean) => (
-    <li key={name || "none"} className="theology-rule">
+    <li key={name || "none"}>
       <button type="button" role="radio" aria-checked={on} data-page-notebook-choice="" onClick={() => editor.setNotebook(name)} className={cn(ROW, "min-h-12")}>
         <span dir="auto" data-mock-allow="cut" data-mock-why="a reader's own name for a notebook or a gathering, cut to one line in a row" className="min-w-0 flex-1 truncate font-sans text-ui font-semibold text-paper">
           {label}
@@ -505,7 +505,7 @@ function TagsView({ editor }: { editor: PageEditor }) {
               type="button"
               onClick={() => editor.setTags(tags.filter((y) => y !== x))}
               aria-label={t("journal.page.removeTag", { tag: x })}
-              className="tap-press inline-flex h-11 max-w-full items-center gap-1.5 rounded-pill border border-paper/25 px-3.5 font-sans text-detail font-semibold text-paper"
+              className="ui-quiet max-w-full"
             >
               <span dir="auto" data-mock-allow="cut" data-mock-why="a reader's own tag, cut to one line in a chip" className="min-w-0 truncate">{`#${x}`}</span>
               <Close size={12} className="shrink-0" />

@@ -31,22 +31,22 @@ export function OrderPin({ order }: { order: BuyerOrder }) {
   return (
     <Link
       href={`/shop/orders/detail?id=${order.id}`}
-      className="ui-card press-card mt-3 flex items-center gap-3 px-3 py-2.5"
+      className="ui-card ui-row press-card mt-3"
     >
       <PiecePhoto photo={piecePhoto(order.items[0]?.product ?? null)} sizes="38px" className="rounded-lg" style={{ width: 38, height: 48 }} />
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-sans text-ui font-semibold text-paper">
+        <span className="block font-sans text-body font-semibold text-paper">
           {first}
           {more ? <span className="font-medium text-paper/60"> {tn("shop.andMore", more)}</span> : null}
         </span>
         <span className="mt-[3px] flex items-center gap-[7px]">
           <span aria-hidden className="shop-mark" data-size="sm" data-state={stateOf(order)} />
-          <span className="truncate font-sans text-caption text-paper/80">
+          <span className="font-sans text-ui text-quiet">
             {orderConfirmationNumber(order.id)} · {t(STATUS_KEY[buyerOrderStatus(order)])}
           </span>
         </span>
       </span>
-      <ChevronRight size={16} className="shrink-0 text-paper/40 rtl:-scale-x-100" />
+      <ChevronRight size={16} className="shrink-0 text-quiet rtl:-scale-x-100" />
     </Link>
   );
 }

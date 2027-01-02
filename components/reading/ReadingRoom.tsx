@@ -428,12 +428,12 @@ export function ReadingRoom({ room: built, library }: { room: Room; library: Lib
                 <ul className="mt-2 divide-y divide-paper/8 md:grid md:grid-cols-2 md:gap-x-10 md:divide-y-0">
                   {library.map((l) => (
                     <li key={l.href}>
-                      <Link href={l.href} className="press-card flex items-center gap-4 py-4">
+                      <Link href={l.href} className="ui-row">
                         <span className="min-w-0 flex-1">
-                          <span className="block font-sans text-ui font-semibold text-paper">{t(l.labelKey)}</span>
-                          <span className="mt-0.5 block font-sans text-detail leading-[1.5] text-paper/60">{t(l.blurbKey)}</span>
+                          <span className="block font-sans text-body font-semibold text-paper">{t(l.labelKey)}</span>
+                          <span className="mt-0.5 block font-sans text-ui leading-[1.35] text-quiet">{t(l.blurbKey)}</span>
                         </span>
-                        <ChevronRight size={16} className={cn("shrink-0 text-paper/40 rtl:-scale-x-100")} />
+                        <ChevronRight size={16} className={cn("shrink-0 text-quiet rtl:-scale-x-100")} />
                       </Link>
                     </li>
                   ))}

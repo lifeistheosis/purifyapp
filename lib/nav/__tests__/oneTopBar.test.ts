@@ -251,7 +251,7 @@ describe("search and the bell", () => {
     expect(code("components/nav/topPlate.ts")).toContain("export const TOP_BACK = `${TOP_PLATE} ");
     expect(code("components/nav/topPlate.ts")).toContain('"h-11 w-11 ');
     expect(code("components/nav/SiteMenuButton.tsx")).toContain('className="h-11 w-11 ');
-    expect(code("components/ui/Sheet.tsx")).toContain('className="inline-flex h-11 w-11 shrink-0');
+    expect(code("components/ui/Sheet.tsx")).toContain('className="ui-icon shrink-0"');
     for (const f of ["components/nav/MobileTopBar.tsx", "components/nav/SiteMenuButton.tsx", "components/ui/Sheet.tsx"]) expect(code(f), f).not.toMatch(/\bh-10 w-10\b/);
   });
 

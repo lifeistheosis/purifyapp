@@ -52,7 +52,7 @@ describe("a council's contents", () => {
   });
 
   it("is rows a finger can take, numbered as a study's parts are, and stands under the facts", () => {
-    expect(CONTENTS).toContain("min-h-[48px]");
+    expect(CONTENTS).toContain('"ui-row');
     expect(CONTENTS).toContain('className="path-node');
     expect(CONTENTS).not.toMatch(/rounded-pill/);
     expect(PAGE.indexOf("data-council-facts")).toBeLessThan(PAGE.indexOf("<CouncilContents parts={parts} />"));

@@ -156,7 +156,7 @@ function meOf(user: User): NonNullable<Me> {
 const noSubscribe = () => () => {};
 
 const field =
-  "w-full rounded-lg border border-paper/15 bg-night px-3.5 py-2.5 font-sans text-ui text-paper placeholder:text-paper/55 focus:outline-none focus:border-paper/40";
+  "ui-field";
 
 /**
  * How often the open conversation refetches itself, in ms.
@@ -1024,7 +1024,7 @@ function CommunityScreen({
                   </p>
                   <Link
                     href="/signin?next=/community"
-                    className="mt-3 inline-flex min-h-11 items-center rounded-pill bg-paper px-5 py-2 font-sans text-ui font-semibold text-night"
+                    className="ui-quiet ui-on mt-3"
                   >
                     {t("community.signIn")}
                   </Link>
@@ -1051,7 +1051,7 @@ function CommunityScreen({
                 className="ui-card mt-5 flex items-center justify-between gap-3 px-4 py-3 font-sans text-detail text-paper/85 transition-colors"
               >
                 <span className="font-semibold">{t("community.modButton")}</span>
-                <span className={cn("rounded-pill px-2.5 py-0.5 text-caption font-semibold", modWaiting ? "bg-paper text-night" : "bg-paper/10 text-paper/60")}>
+                <span className={cn("rounded-pill px-2.5 py-0.5 text-caption font-semibold", modWaiting ? "bg-accent text-on" : "bg-paper/10 text-paper/60")}>
                   {modWaiting === null ? "…" : tn("community.modWaiting", modWaiting)}
                 </span>
               </Link>
@@ -1088,7 +1088,7 @@ function CommunityScreen({
                     setLinked(null);
                     setFocus(null);
                   }}
-                  className="hit-44 absolute -right-2 top-1 inline-flex size-9 items-center justify-center rounded-full border border-paper/15 bg-night text-paper/70 shadow-float transition-colors hover:text-paper"
+                  className="hit-44 absolute -right-2 top-1 inline-flex size-9 items-center justify-center rounded-full bg-card text-ink shadow-float"
                 >
                   <Close size={15} />
                 </button>
@@ -1127,7 +1127,7 @@ function CommunityScreen({
                   <button
                     type="button"
                     onClick={retryFeed}
-                    className="mt-4 inline-flex min-h-11 items-center rounded-pill bg-paper px-5 py-2 font-sans text-ui font-semibold text-night"
+                    className="ui-quiet ui-on mt-4"
                   >
                     {t("community.tryAgain")}
                   </button>
@@ -1448,7 +1448,7 @@ function Composer({
           type="button"
           data-compose-open="field"
           onClick={() => flushSync(() => show({ from: "field" }))}
-          className="min-h-[44px] min-w-0 flex-1 truncate rounded-[14px] border border-paper/[0.09] bg-black/30 px-3.5 text-left font-sans text-ui text-paper/45 transition-colors hover:border-paper/25 hover:text-paper/65"
+          className="min-h-[44px] min-w-0 flex-1 truncate rounded-[14px] bg-fill px-3.5 text-start font-sans text-ui text-quiet"
         >
           {fieldAsks ? t("community.askPrompt") : groupId ? t("community.composePromptGroup") : t("community.composePrompt")}
         </button>
@@ -2401,7 +2401,7 @@ function PostCardInner({
             // are from, a tap to read them there and Share as a picture. Until
             // 1.8 it was the house quotation, a rule beside the words, which
             // the sheet replaces with this card (r3-02, Anna's verse).
-            <figure className="community-quote mt-2.5 rounded-[18px] border border-paper/[0.11] px-4 pb-3 pt-4 text-center">
+            <figure className="community-quote ui-card mt-2.5 px-4 pb-3 pt-4 text-center">
               <PurifyMark size={22} className="mx-auto mb-2.5 block text-paper" />
               <blockquote>
                 <p
@@ -2423,7 +2423,7 @@ function PostCardInner({
                     href={post.quote_href}
                     aria-label={t("today.saintWords.readSource")}
                     title={t("today.saintWords.readSource")}
-                    className="tap-press hit-44 inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-paper/10 bg-paper/[0.07] text-paper/85 hover:text-paper"
+                    className="tap-press hit-44 inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-fill text-ink"
                   >
                     <Book size={15} />
                   </Link>
@@ -2438,7 +2438,7 @@ function PostCardInner({
                   onClick={() => setMaking(true)}
                   aria-label={t("today.verse.shareAsPicture")}
                   title={t("today.verse.shareAsPicture")}
-                  className="tap-press hit-44 inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-paper/10 bg-paper/[0.07] text-paper/85 hover:text-paper"
+                  className="tap-press hit-44 inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-fill text-ink"
                 >
                   <Share size={15} />
                 </button>
@@ -2592,7 +2592,7 @@ function PostCardInner({
                         key={r.id}
                         type="button"
                         onClick={() => setOpened((s) => new Set(s).add(r.id))}
-                        className="flex min-h-11 w-full items-center rounded-lg border border-paper/12 px-3 py-2 text-start font-sans text-caption text-paper/45 hover:text-paper/70"
+                        className="flex min-h-11 w-full items-center rounded-[14px] bg-fill px-3 py-2 text-start font-sans text-ui text-quiet"
                       >
                         {t("community.mutedReply")}
                       </button>
@@ -2608,7 +2608,7 @@ function PostCardInner({
                       id={replyAnchorId(r.id)}
                       className={cn(
                         "scroll-mt-28 rounded-xl",
-                        clergyAnswer && "community-clergy-answer rounded-2xl border border-paper/25 px-3 pb-2 pt-2.5",
+                        clergyAnswer && "community-clergy-answer rounded-[14px] border border-line px-3 pb-2 pt-2.5",
                         // The light reaches a little past the words (the loose
                         // variant), so it reads as a row and the row does not move.
                         lit === r.id && "notify-lit notify-lit-loose",
@@ -2812,7 +2812,7 @@ function PostCardInner({
                     type="button"
                     onClick={() => void sendReply(tidyReply(draft))}
                     disabled={busy || !tidyReply(draft)}
-                    className="min-h-11 shrink-0 rounded-pill bg-paper px-4 font-sans text-detail font-semibold text-night disabled:opacity-50"
+                    className="ui-quiet ui-on shrink-0"
                   >
                     {t("community.reply")}
                   </button>

@@ -29,7 +29,6 @@ import { PageBlocks, PageToolbar } from "@/components/journal/PageBlocks";
 import { SharedPageLine, SharePageButton, useJournalShare } from "@/components/journal/SharePageButton";
 import { usePage } from "@/components/journal/usePage";
 import { Sheet } from "@/components/ui/Sheet";
-import { cn } from "@/lib/cn";
 import { dateLocale } from "@/lib/i18n/deviceDates";
 import { JOURNAL_KINDS, MAX_BODY, type JournalDraft, type JournalKind, type JournalSource } from "@/lib/journal/entries";
 import { pageIsEmpty } from "@/lib/journal/page";
@@ -124,7 +123,7 @@ export function JournalComposer({
         onClick={onDone}
         disabled={empty && !draft.editing}
         data-journal-done=""
-        className="tap-press inline-flex h-11 shrink-0 items-center rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night disabled:opacity-40"
+        className="ui-quiet ui-on shrink-0"
       >
         {t("common.done")}
       </button>
@@ -163,7 +162,7 @@ export function JournalComposer({
             role="radiogroup"
             aria-label={t("journal.kindLabel")}
             data-journal-kinds=""
-            className="no-scrollbar mt-4 grid grid-flow-col auto-cols-[minmax(max-content,1fr)] gap-1 overflow-x-auto rounded-pill border border-paper/10 bg-paper/[0.03] p-1"
+            className="ui-choice no-scrollbar mt-4 overflow-x-auto"
           >
             {JOURNAL_KINDS.map((k) => (
               <button
@@ -173,10 +172,7 @@ export function JournalComposer({
                 aria-checked={draft.kind === k}
                 onPointerDown={(e) => e.preventDefault()}
                 onClick={() => onChange({ ...draft, kind: k })}
-                className={cn(
-                  "tap-press min-h-11 min-w-11 whitespace-nowrap rounded-pill px-1 font-sans text-detail font-semibold motion-safe:transition-colors",
-                  draft.kind === k ? "bg-paper text-night" : "text-paper/65 hover:text-paper",
-                )}
+                className="tap-press shrink-0 whitespace-nowrap"
               >
                 {t(KIND_KEY[k])}
               </button>

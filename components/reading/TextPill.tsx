@@ -131,7 +131,7 @@ export function TextPill({
         >
           <div
             className={cn(
-              "reader-pill-in flex h-14 min-w-0 max-w-full items-center gap-0.5 rounded-pill border border-paper/10 bg-night-soft px-1.5 shadow-float",
+              "reader-pill-in flex h-14 min-w-0 max-w-full items-center gap-0.5 rounded-pill bg-card px-1.5 shadow-float ring-1 ring-inset ring-line",
               covered ? "pointer-events-none" : "pointer-events-auto",
             )}
           >

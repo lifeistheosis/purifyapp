@@ -15,7 +15,6 @@ import { SocialLinkIcon } from "@/components/community/profile/SocialLinkIcon";
 import { ImageCropSheet, type CropShape } from "@/components/profile/ImageCropSheet";
 import { PatronChooser } from "@/components/profile/PatronChooser";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { PREMIUM_CTA } from "@/components/premium/PremiumUI";
 import { BookChooser, PlatformChooser } from "@/components/community/profile/ProfileChoosers";
 import { SkeletonList } from "@/components/ui/Skeleton";
 import { apiFetch } from "@/lib/api/client";
@@ -581,7 +580,7 @@ export function ProfileEditor() {
         </div>
         <Link
           href={`/community#@${saved.handle}`}
-          className="inline-flex h-11 items-center rounded-pill border border-paper/20 px-4 font-sans text-detail font-semibold text-paper/85 hover:border-paper/40 hover:text-paper"
+          className="ui-quiet"
         >
           {t("profile.viewInCommunity")}
         </Link>
@@ -601,7 +600,7 @@ export function ProfileEditor() {
                   type="button"
                   onClick={() => photoRef.current?.click()}
                   disabled={photoBusy}
-                  className="inline-flex h-11 items-center rounded-pill border border-paper/20 px-4 font-sans text-detail font-semibold text-paper/85 hover:border-paper/40 disabled:opacity-50"
+                  className="ui-quiet"
                 >
                   {photoBusy ? t("community.uploadingPhoto") : t("community.changePhoto")}
                 </button>
@@ -632,7 +631,7 @@ export function ProfileEditor() {
             </Field>
 
             <Field label={t("profile.handle")} htmlFor="pe-handle" hint={t("profile.handleHint")}>
-              <div className="flex items-center rounded-lg border border-paper/15 bg-night focus-within:border-paper/40">
+              <div className="flex min-h-[52px] items-center rounded-[14px] bg-fill focus-within:ring-1 focus-within:ring-inset focus-within:ring-quiet">
                 <span className="pl-3.5 font-sans text-ui text-paper/45" aria-hidden="true">
                   @
                 </span>
@@ -774,7 +773,7 @@ export function ProfileEditor() {
               <button
                 type="button"
                 onClick={() => set({ links: [...draft.links, { k: "instagram", v: "" }] })}
-                className="inline-flex h-11 items-center rounded-pill border border-paper/20 px-4 font-sans text-detail font-semibold text-paper/85 hover:border-paper/40"
+                className="ui-quiet"
               >
                 {t("profile.linkAdd")}
               </button>
@@ -843,7 +842,7 @@ export function ProfileEditor() {
                     <span className="block size-full rounded-full" style={{ background: c.hex }} />
                   </Swatch>
                 ))}
-                <label className="relative inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-paper/20 text-paper/70 hover:border-paper/40">
+                <label className="ui-icon relative cursor-pointer">
                   <span className="sr-only">{!subscribed ? `${t("profile.customColor")} · ${t("profile.plusTag")}` : t("profile.customColor")}</span>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
                     <path d="M12 5v14M5 12h14" />
@@ -916,7 +915,7 @@ export function ProfileEditor() {
                 </p>
               </div>
               {!subscribed ? (
-                <button type="button" onClick={() => upgrade.open("profile")} className={cn(PREMIUM_CTA, "min-h-11 px-5 text-detail")}>
+                <button type="button" onClick={() => upgrade.open("profile")} className={"tap-press ui-quiet ui-on"}>
                   {t("profile.plusUnlock")}
                 </button>
               ) : null}
@@ -929,7 +928,7 @@ export function ProfileEditor() {
                     type="button"
                     onClick={() => (subscribed ? bannerRef.current?.click() : upgrade.open("profile"))}
                     disabled={bannerBusy}
-                    className="inline-flex h-11 items-center rounded-pill border border-paper/20 px-4 font-sans text-detail font-semibold text-paper/85 hover:border-paper/40 disabled:opacity-50"
+                    className="ui-quiet"
                   >
                     {bannerBusy
                       ? t("profile.bannerUploading")
@@ -1094,8 +1093,8 @@ export function ProfileEditor() {
                               })
                             }
                             className={cn(
-                              "inline-flex min-h-11 items-center gap-2 rounded-pill border px-3 font-sans text-caption font-semibold transition-colors",
-                              on ? "border-paper/35 bg-paper/[0.07] text-paper" : "border-paper/12 text-paper/45 line-through",
+                              "ui-chip gap-2",
+                              !on && "line-through",
                             )}
                           >
                             <Medal id={b.id} size={22} />
@@ -1134,7 +1133,7 @@ export function ProfileEditor() {
           </button>
         ) : null}
         {dirty && trying && !freeDirty ? (
-          <button type="button" onClick={() => upgrade.open("profile")} className={cn(PREMIUM_CTA, "min-h-11 px-4 text-detail")}>
+          <button type="button" onClick={() => upgrade.open("profile")} className={"tap-press ui-quiet ui-on"}>
             {t("profile.plusUnlock")}
           </button>
         ) : savable ? (
@@ -1142,7 +1141,7 @@ export function ProfileEditor() {
             type="button"
             onClick={() => void save()}
             disabled={saving || Boolean(problem)}
-            className="inline-flex min-h-11 items-center rounded-pill bg-paper px-5 font-sans text-detail font-semibold text-night disabled:opacity-50"
+            className="ui-quiet ui-on"
           >
             {saving ? t("profile.saving") : t("common.save")}
           </button>
@@ -1166,7 +1165,7 @@ export function ProfileEditor() {
 }
 
 const FIELD =
-  "w-full rounded-lg border border-paper/15 bg-night px-3.5 py-2.5 font-sans text-ui text-paper placeholder:text-paper/55 focus:border-paper/40 focus:outline-none";
+  "ui-field";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -1253,19 +1252,8 @@ function Toggle({ label, hint, on, onChange }: { label: string; hint: string; on
         aria-checked={on}
         aria-label={label}
         onClick={() => onChange(!on)}
-        className={cn(
-          "hit-44 relative h-6 w-11 shrink-0 rounded-full border transition-colors",
-          on ? "border-gold/50 bg-gold/40" : "border-paper/20 bg-paper/10",
-        )}
-      >
-        <span
-          aria-hidden
-          className={cn(
-            "absolute top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-paper transition-[left,right]",
-            on ? "start-[22px]" : "start-[3px]",
-          )}
-        />
-      </button>
+        className="ui-switch shrink-0"
+      />
     </div>
   );
 }
@@ -1288,7 +1276,7 @@ function ColorPair({
   const p = primary ?? "#5b3a6e";
   const a = accent ?? "#141018";
   return (
-    <span className="inline-flex items-center rounded-full border border-paper/20" role="group" aria-label={label}>
+    <span className="inline-flex items-center rounded-full bg-fill" role="group" aria-label={label}>
       <label className="relative grid size-11 cursor-pointer place-items-center">
         <span aria-hidden className="size-7 rounded-full" style={{ background: p }} />
         <span className="sr-only">{label}</span>
@@ -1316,7 +1304,7 @@ function ColorPair({
 function PlusTag() {
   const { t } = useTranslate();
   return (
-    <span className="inline-flex items-center rounded-pill border border-paper/25 px-2 py-0.5 font-sans text-eyebrow font-semibold text-paper/85">
+    <span className="inline-flex items-center rounded-pill bg-fill px-2 py-0.5 font-sans text-caption font-semibold text-ink">
       {t("profile.plusTag")}
     </span>
   );

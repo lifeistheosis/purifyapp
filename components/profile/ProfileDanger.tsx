@@ -109,7 +109,7 @@ export function ProfileDanger({ signedIn }: { signedIn: boolean }) {
                   page. Two sign-out affordances, and only one worked. */}
               <Link
                 href="/signout"
-                className="inline-flex min-h-11 items-center font-sans text-detail font-medium border border-paper/25 text-paper rounded-pill px-4 py-2 hover:bg-paper/10 transition-colors"
+                className="ui-quiet"
               >
                 {t("common.signOut")}
               </Link>
@@ -124,7 +124,7 @@ export function ProfileDanger({ signedIn }: { signedIn: boolean }) {
               <button
                 type="button"
                 onClick={() => setConfirmClear(true)}
-                className="min-h-11 font-sans text-detail font-medium border border-paper/25 text-paper rounded-pill px-4 py-2 hover:bg-paper/10 transition-colors"
+                className="ui-quiet"
               >
                 {t("ui.clearLocalData")}
               </button>
@@ -133,7 +133,7 @@ export function ProfileDanger({ signedIn }: { signedIn: boolean }) {
                 <button
                   type="button"
                   onClick={clearLocal}
-                  className="min-h-11 font-sans text-detail font-semibold bg-crimson text-paper rounded-pill px-4 py-2 hover:bg-[#a31f24] transition-colors"
+                  className="ui-quiet text-red"
                 >
                   {t("ui.yesWipeLocal")}
                 </button>
@@ -157,7 +157,7 @@ export function ProfileDanger({ signedIn }: { signedIn: boolean }) {
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(true)}
-                  className="min-h-11 font-sans text-detail font-medium border border-crimson/40 text-crimson-soft rounded-pill px-4 py-2 hover:bg-crimson/15 transition-colors"
+                  className="ui-quiet text-red"
                 >
                   {t("ui.deleteAccount")}
                 </button>
@@ -168,7 +168,7 @@ export function ProfileDanger({ signedIn }: { signedIn: boolean }) {
                       type="button"
                       onClick={deleteAccount}
                       disabled={deleting}
-                      className="min-h-11 font-sans text-detail font-semibold bg-crimson text-paper rounded-pill px-4 py-2 hover:bg-[#a31f24] transition-colors disabled:opacity-60"
+                      className="ui-quiet text-red"
                     >
                       {deleting
                         ? t("ui.deletingAccount")

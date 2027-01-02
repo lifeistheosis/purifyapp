@@ -54,7 +54,7 @@ export function CommunityCardPreview({ className }: { className?: string }) {
           <span className="block font-sans text-ui text-paper">{t("profile.accountLinkTitle")}</span>
           <span className="mt-0.5 block font-sans text-caption leading-[1.5] text-paper/55">{t("profile.accountLinkBody")}</span>
         </span>
-        <Chevron className="text-paper/35" />
+        <Chevron className="text-quiet" />
       </Link>
     );
   }

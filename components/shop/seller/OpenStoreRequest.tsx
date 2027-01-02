@@ -6,7 +6,7 @@ import { apiFetch } from "@/lib/api/client";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 
 const field =
-  "w-full rounded-md border border-paper/15 bg-night px-4 py-3 font-sans text-ui text-paper placeholder:text-paper/55 focus:outline-none focus:border-paper/40 focus:ring-1 focus:ring-paper/20";
+  "ui-field";
 
 /**
  * "My store is ready. Please open it."
@@ -81,7 +81,7 @@ export function OpenStoreRequest() {
         type="button"
         onClick={ask}
         disabled={busy}
-        className="tap-press inline-flex min-h-[44px] items-center rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night hover:bg-paper/90 disabled:opacity-60"
+        className="ui-quiet ui-on"
       >
         {busy ? t("shop.storeAskToOpenSending") : t("shop.storeAskToOpenCta")}
       </button>

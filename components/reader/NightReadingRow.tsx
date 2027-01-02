@@ -19,7 +19,6 @@ import { usePlusReadingModes } from "@/components/reader/usePlusReadingModes";
 import { Lampada } from "@/components/ui/icons/Lampada";
 import { getAmbienceTrack } from "@/lib/ambience/ambience";
 import { getAmbiencePlaying, playAmbience, stopAmbience, useAmbience } from "@/lib/ambience/player";
-import { cn } from "@/lib/cn";
 import { NIGHT_KEY, NIGHT_THEME, isNight, largerSize, nightSound, readBeforeNight, stopsSound, type BeforeNight } from "@/lib/reader/night";
 
 /** The event every reader preference sends when it changes (components/reader/ReaderPrefs.tsx). */
@@ -53,12 +52,10 @@ function keep(before: BeforeNight | null): void {
 }
 
 export function NightReadingRow({
-  touch,
   startSize,
   onFocused,
 }: {
   /** Phone sheet sizing. */
-  touch: boolean;
   /** The opening reader's size for a reader who has never chosen one. */
   startSize?: ReaderSize;
   /** Focus hides the reader's chrome, so whatever holds this row closes when it turns on. */
@@ -107,24 +104,18 @@ export function NightReadingRow({
         else if (allowed) turnOn();
         else if (locked) upgrade.open("palettes");
       }}
-      className={cn(
-        "flex w-full items-center gap-3 rounded-[14px] border px-3.5 text-start font-sans transition-colors",
-        touch ? "min-h-14 py-2.5" : "min-h-12 py-2",
-        on
-          ? "border-paper bg-paper text-night"
-          : "border-paper/15 bg-paper/[0.04] text-paper/85 hover:border-paper/30 hover:bg-paper/10",
-      )}
+      className="ui-row w-full text-start"
     >
-      <Lampada size={20} aria-hidden className="shrink-0" />
+      <Lampada size={22} aria-hidden />
       <span className="min-w-0 flex-1">
-        <span className="block text-detail font-semibold leading-tight">{t("bible.night.title")}</span>
-        <span className={cn("mt-0.5 block text-caption leading-snug", on ? "text-night/70" : "text-paper/55")}>{hint}</span>
+        <span className="block font-semibold">{t("bible.night.title")}</span>
+        <span className="block text-ui leading-[1.35] text-quiet">{hint}</span>
         {locked && !allowed ? (
           // As on the palette chips: the brand's name, which never translates.
           <span className="mt-0.5 block text-detail font-semibold tracking-[0.6px] text-gold-pale/80">Purify Plus</span>
         ) : null}
       </span>
-      <span className="shrink-0 text-detail font-semibold">{on ? t("common.on") : t("common.off")}</span>
+      <span aria-hidden data-on={on || undefined} className="ui-switch" />
     </button>
   );
 }

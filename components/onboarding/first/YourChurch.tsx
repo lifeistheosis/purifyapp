@@ -71,13 +71,13 @@ export function YourChurch({
           onClick={() => onAnswer(id)}
           className={cn(
             "ob-rise flex min-h-[58px] w-full items-center gap-3 rounded-2xl px-4 py-2.5 text-start motion-safe:transition-colors",
-            on ? "bg-paper text-night" : "text-paper hover:bg-paper/[0.05]",
+            on ? "bg-accent text-on" : "text-ink hover:bg-fill",
           )}
           style={{ animationDelay: `${200 + Math.min(i, 8) * 40}ms` }}
         >
           <span className="min-w-0 flex-1">
             <span className="block font-sans text-ui font-semibold leading-snug">{title}</span>
-            <span className={cn("mt-0.5 block font-sans text-caption leading-snug", on ? "text-night/75" : "text-paper/65")}>{sub}</span>
+            <span className={cn("mt-0.5 block font-sans text-caption leading-snug", on ? "text-on" : "text-quiet")}>{sub}</span>
           </span>
           {on ? <Check size={18} aria-hidden className="shrink-0" /> : null}
         </button>
@@ -94,7 +94,7 @@ export function YourChurch({
         <p className="onboard-step-in mt-2 font-sans text-ui leading-[1.5] text-paper/75" style={{ animationDelay: "110ms" }}>
           {t("onboard.church.sub")}
         </p>
-        <label className="onboard-step-in mt-4 flex min-h-12 items-center gap-3 rounded-pill bg-paper/[0.08] px-4 text-paper/85 focus-within:bg-paper/[0.13]" style={{ animationDelay: "160ms" }}>
+        <label className="onboard-step-in mt-4 flex min-h-12 items-center gap-3 rounded-[14px] bg-fill px-4 text-ink" style={{ animationDelay: "160ms" }}>
           <Search size={17} aria-hidden className="shrink-0" />
           <input
             type="text"

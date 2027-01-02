@@ -87,9 +87,9 @@ export function EikonBoxBridge() {
     // data-foot-bar: it steps away while one of the app's fields has the keyboard; on-tab-bar: it goes down to the foot
     // as the apps' tab bar goes, and up with it (app/globals.css).
     <div data-foot-bar className="on-tab-bar fixed inset-x-0 bottom-0 z-40 px-4 pb-[calc(env(safe-area-inset-bottom)+76px)] md:pb-5">
-      <div className="mx-auto max-w-[420px] rounded-2xl border border-gold/35 bg-night/95 p-4 shadow-float backdrop-blur-sm">
+      <div className="mx-auto max-w-[420px] ui-window rounded-[22px] p-4">
         <div className="flex items-start justify-between gap-3">
-          <p className="font-sans text-caption font-semibold text-gold/80">
+          <p className="font-sans text-caption font-semibold text-quiet">
             Purify Pro
           </p>
           <button
@@ -111,7 +111,7 @@ export function EikonBoxBridge() {
           <Link
             href="/account/eikon-box"
             onClick={dismiss}
-            className="inline-flex min-h-11 items-center rounded-pill bg-gold px-4 py-2 font-sans text-detail font-semibold text-night"
+            className="ui-quiet ui-on"
           >
             Add your address
           </Link>

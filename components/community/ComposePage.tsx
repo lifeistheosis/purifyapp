@@ -11,7 +11,6 @@ import { SupporterMark } from "@/components/community/SupporterMark";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ArrivingImage } from "@/components/ui/ArrivingImage";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { DOOR, DOOR_COLS, DOOR_OFF, DOOR_ON, SLIM, SLIM_OFF, SLIM_ON, SLIM_TRACK } from "@/components/ui/doors";
 import { Book } from "@/components/ui/icons/Book";
 import { Check } from "@/components/ui/icons/Check";
 import { Church } from "@/components/ui/icons/Church";
@@ -62,7 +61,7 @@ import { topInset } from "@/lib/ui/rootMargin";
  * a discussion, the Three Hierarchs for a question, St Prochorus writing for
  * a shared line, a chapter's own cover for a discussion about it), with the
  * title and the reader and their frame over it, and under it the kinds as
- * doors, a saint's page's doors (components/ui/doors.ts), never pills. No
+ * doors, a saint's page's doors (app/pieces.css, .ui-choice), never pills. No
  * boxes below: the title is set as a post's title on a hairline and the
  * words have the screen. A shared line stands as the card it becomes in the
  * feed, with the reader's Florilegium under it to change it. Who will read it
@@ -453,7 +452,7 @@ export function ComposePage({
         >
           <div className="mx-auto w-full max-w-[640px] px-4 pb-2.5 pt-1">
             {cover && aboutLabel ? (
-              <div className="relative mb-2.5 h-16 overflow-hidden rounded-[18px] border border-paper/[0.12]">
+              <div className="relative mb-2.5 h-16 overflow-hidden rounded-[14px]">
                 <span className="absolute inset-y-0 end-0 w-[62%]">
                   <Picture src={cover.picture} fallback={cover.fallback} position="50% 22%" />
                 </span>
@@ -463,13 +462,13 @@ export function ComposePage({
                   type="button"
                   tabIndex={-1}
                   onClick={() => setChapter(null)}
-                  className="compose-plate absolute end-3 top-1/2 inline-flex size-[30px] -translate-y-1/2 items-center justify-center rounded-full border border-paper/[0.12] text-paper/85"
+                  className="compose-plate absolute end-3 top-1/2 inline-flex size-[30px] -translate-y-1/2 items-center justify-center rounded-full text-ink"
                 >
                   <Close size={14} />
                 </button>
               </div>
             ) : null}
-            <div className={SLIM_TRACK}>
+            <div className="ui-choice">
               {kinds.map((k) => (
                 <button
                   key={k}
@@ -477,7 +476,8 @@ export function ComposePage({
                   tabIndex={-1}
                   onMouseDown={keepTyping}
                   onClick={() => choose(k)}
-                  className={cn(SLIM, k === kind ? cn(SLIM_ON, "compose-lit") : SLIM_OFF)}
+                  aria-pressed={k === kind}
+                  className="min-w-0"
                 >
                   {t(COMPOSE_KIND_KEYS[k])}
                 </button>
@@ -515,7 +515,7 @@ export function ComposePage({
                     type="button"
                     onClick={() => setChapter(null)}
                     aria-label={t("community.aboutRemove")}
-                    className="compose-plate hit-44 inline-flex size-7 shrink-0 items-center justify-center rounded-full border border-paper/[0.15] text-paper/85 hover:text-paper"
+                    className="compose-plate hit-44 inline-flex size-7 shrink-0 items-center justify-center rounded-full text-ink"
                   >
                     <Close size={13} />
                   </button>
@@ -541,7 +541,7 @@ export function ComposePage({
               role="group"
               aria-label={t("community.composeKinds")}
               data-compose-doors=""
-              className={cn("mt-7 grid gap-[9px]", DOOR_COLS[kinds.length])}
+              className="ui-choice mt-7"
             >
               {kinds.map((k) => (
                 <button
@@ -551,7 +551,7 @@ export function ComposePage({
                   aria-pressed={k === kind}
                   onMouseDown={keepTyping}
                   onClick={() => choose(k)}
-                  className={cn(DOOR, k === kind ? DOOR_ON : DOOR_OFF)}
+                  className="min-w-0"
                 >
                   <span className="max-w-full truncate">{t(COMPOSE_KIND_KEYS[k])}</span>
                 </button>
@@ -560,7 +560,7 @@ export function ComposePage({
 
             {kind === "question" ? (
               // The question goes to clergy: said in its own light, under the seal.
-              <div data-compose-note="" className="community-clergy-answer mt-6 flex items-start gap-[11px] rounded-2xl border border-paper/20 py-3 pe-[13px] ps-3">
+              <div data-compose-note="" className="community-clergy-answer mt-6 flex items-start gap-[11px] rounded-[14px] border border-line py-3 pe-[13px] ps-3">
                 <span aria-hidden className="mt-px shrink-0">
                   <ClergySeal mark="clergy" size={17} />
                 </span>
@@ -616,7 +616,7 @@ export function ComposePage({
                                 aria-hidden
                                 className={cn(
                                   "grid size-[22px] shrink-0 place-items-center rounded-full border-[1.5px]",
-                                  on ? "compose-lit border-paper bg-paper text-night" : "border-paper/25",
+                                  on ? "compose-lit border-accent bg-accent text-on" : "border-paper/25",
                                 )}
                               >
                                 {on ? <Check size={12} strokeWidth={2.6} /> : null}
@@ -697,10 +697,7 @@ export function ComposePage({
               data-compose-send=""
               onClick={() => void submit()}
               disabled={!canPost}
-              className={cn(
-                "hit-44 inline-flex h-9 shrink-0 items-center rounded-pill border px-[18px] font-sans text-ui font-semibold motion-safe:transition-colors",
-                canPost ? "compose-lit border-paper bg-paper text-night" : "border-paper/[0.14] bg-paper/[0.035] text-paper/40",
-              )}
+              className="ui-quiet ui-small ui-on hit-44 shrink-0"
             >
               {busy ? t("community.posting") : t(composeSendKey(kind))}
             </button>
@@ -751,9 +748,9 @@ function Picture({ src, fallback, position }: { src: string; fallback: string | 
 
 /** A shared line as the card it becomes in the feed (CommunityClient's post card), Read and Share drawn on it. */
 function SharedLine({ item }: { item: FlorilegiumItem }) {
-  const mark = "inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-paper/10 bg-paper/[0.07] text-paper/85";
+  const mark = "inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-fill text-ink";
   return (
-    <figure data-compose-card="" className="community-quote rounded-[18px] border border-paper/[0.11] px-4 pb-3 pt-4 text-center">
+    <figure data-compose-card="" className="community-quote ui-card px-4 pb-3 pt-4 text-center">
       <PurifyMark size={22} className="mx-auto mb-2.5 block text-paper" />
       <blockquote>
         <p dir="auto" className="whitespace-pre-line font-serif text-[17px] font-medium leading-[1.5] text-paper">{item.text}</p>

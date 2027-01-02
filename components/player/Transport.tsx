@@ -134,7 +134,7 @@ export function Transport({
         disabled={!canPlay && !playing}
         aria-busy={busy || undefined}
         aria-label={playing ? t("prayers.pause") : t("prayers.play")}
-        className="tap-press grid shrink-0 place-items-center rounded-full bg-paper text-night motion-safe:transition-opacity disabled:opacity-40"
+        className="tap-press grid shrink-0 place-items-center rounded-full bg-accent text-on motion-safe:transition-opacity disabled:opacity-40"
         style={{ width: size, height: size }}
       >
         {playing ? (

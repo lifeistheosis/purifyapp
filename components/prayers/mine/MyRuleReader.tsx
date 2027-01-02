@@ -99,7 +99,7 @@ export function MyRuleReader({ part }: { part: MyRulePart }) {
         <p className="mt-3 max-w-[40ch] font-sans text-detail leading-[1.6] text-paper/65">{t("prayers.mine.partEmpty")}</p>
         <Link
           href="/prayers/personal"
-          className="tap-press mt-6 inline-flex min-h-12 items-center gap-1.5 rounded-pill bg-paper px-7 font-sans text-ui font-semibold text-night"
+          className="ui-full mt-6"
         >
           {t("prayers.mine.build")}
           <ChevronRight size={15} className="shrink-0 rtl:-scale-x-100" />

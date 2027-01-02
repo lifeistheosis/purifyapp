@@ -277,7 +277,7 @@ export function FeatureBand({
           aria-hidden
           data-mock-allow="picture"
           data-mock-why="the card's own sign (a play mark) on its disc, not a frame waiting for a picture"
-          className="shrink-0 inline-flex h-12 w-12 items-center justify-center rounded-full bg-paper text-night"
+          className="shrink-0 inline-flex h-12 w-12 items-center justify-center rounded-full bg-accent text-on"
         >
           {icon ?? <Play size={15} centered />}
         </span>
@@ -297,7 +297,7 @@ export function FeatureBand({
       </div>
       {cta ? (
         <div className="relative mt-4 flex justify-end">
-          <span className="inline-flex items-center gap-1.5 rounded-pill bg-paper px-5 py-2 font-sans text-ui font-semibold text-night">
+          <span className="ui-quiet ui-small ui-on">
             {cta}
             <ChevronGlyph />
           </span>

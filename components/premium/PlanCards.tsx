@@ -7,7 +7,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { T } from "@/components/i18n/T";
 import { PlanUpgradeCta } from "@/components/premium/PlanStatus";
 import { PlusTrialLine } from "@/components/premium/PlanWords";
-import { FeatureTile, PREMIUM_CHIP, PlusCheck, premiumCardBg } from "@/components/premium/PremiumUI";
+import { FeatureTile, PREMIUM_CHIP, PlusCheck } from "@/components/premium/PremiumUI";
 import { CARD } from "@/components/ui/Graphite";
 import { SegmentedSwitch } from "@/components/ui/SegmentedSwitch";
 import { cn } from "@/lib/cn";
@@ -69,7 +69,7 @@ export function PlanCards() {
           <div className="flex flex-col">
             <Link
               href="/prayers/today"
-              className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-pill border border-paper/20 px-6 font-sans text-ui font-semibold text-paper/85 transition-colors hover:border-paper/40 hover:text-paper"
+              className="tap-press ui-quiet mt-5 min-h-[52px] w-full"
             >
               <T k="premium.standardCta" />
               <ArrowRight />
@@ -151,11 +151,9 @@ function PlanCard({ tone, id, children }: { tone: Tone; id?: string; children: R
       id={id}
       data-plan-card={tone}
       className={cn(
-        "premium-plan-card dark-island relative flex scroll-mt-24 flex-col overflow-hidden rounded-[28px] p-6 ring-1 ring-inset md:p-7",
+        "dark-island ui-card relative flex scroll-mt-24 flex-col overflow-hidden",
         level,
-        tone === "pro" ? "ring-paper/25" : "ring-paper/[0.12]",
       )}
-      style={premiumCardBg(tone === "pro" ? "full" : "soft")}
     >
       {children}
     </div>

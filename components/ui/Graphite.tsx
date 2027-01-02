@@ -55,4 +55,4 @@ export const CTA = "mt-6 font-sans text-detail font-medium text-paper/75 transit
 
 /** A quick way in: an outlined pill, 44px tall. */
 export const PILL =
-  "inline-flex min-h-11 items-center rounded-pill border border-paper/15 bg-paper/[0.04] px-5 py-2.5 font-sans text-ui font-medium text-paper transition-colors duration-150 hover:border-paper/30 hover:bg-paper/10";
+  "ui-quiet";

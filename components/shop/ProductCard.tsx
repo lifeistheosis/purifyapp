@@ -138,8 +138,8 @@ export function ProductCard({
         className={cn(
           "hit-44 tap-press absolute bottom-2 end-2 z-20 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors",
           added
-            ? "border-emerald-300/60 bg-emerald-400/15 text-emerald-300"
-            : "border-paper/20 bg-night/70 text-paper hover:border-paper hover:bg-paper hover:text-night",
+            ? "border-line bg-card text-green"
+            : "border-line bg-card text-ink hover:border-accent hover:bg-accent hover:text-on",
         )}
       >
         {added ? <Check size={16} /> : <Cart size={16} />}

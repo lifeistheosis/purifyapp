@@ -119,7 +119,7 @@ describe("the profile form's save strip (his note 52)", () => {
     expect(apps).toContain("now-playing-lift over-player pointer-events-none fixed inset-x-0 bottom-0");
     expect(apps).toContain('data-screen-edge="bottom"');
     expect(apps).not.toMatch(/border-t\b|\bbg-night\b(?!-)/);
-    const form = ["mx-auto", "max-w-md", "rounded-[18px]", "bg-night-soft", "ring-1", "ring-inset", "ring-paper/10", "shadow-float"];
+    const form = ["mx-auto", "max-w-md", "rounded-[18px]", "bg-card", "ring-1", "ring-inset", "ring-line", "shadow-float"];
     const toast = code("components/ui/UndoBar.tsx");
     for (const c of form) {
       expect(apps, c).toContain(c);

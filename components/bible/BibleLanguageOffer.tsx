@@ -88,11 +88,11 @@ export function BibleLanguageOffer() {
         tabIndex={-1}
         aria-hidden
         onClick={close}
-        className={cn("absolute inset-0 bg-night/75 motion-safe:transition-opacity motion-safe:duration-200", shown ? "opacity-100" : "opacity-0")}
+        className={cn("absolute inset-0 bg-[var(--scrim)] motion-safe:transition-opacity motion-safe:duration-200", shown ? "opacity-100" : "opacity-0")}
       />
       <div
         className={cn(
-          "relative w-full max-w-[340px] rounded-[24px] border border-paper/12 bg-night-soft px-6 pb-5 pt-7 text-center shadow-float",
+          "relative w-full max-w-[340px] ui-window px-6 pb-5 pt-7 text-center",
           "motion-safe:transition-[opacity,transform,translate,scale] motion-safe:duration-200 motion-safe:ease-house",
           shown ? "scale-100 opacity-100" : "scale-[0.96] opacity-0",
         )}
@@ -115,14 +115,14 @@ export function BibleLanguageOffer() {
                 close();
               });
             }}
-            className="tap-press inline-flex min-h-12 items-center justify-center rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night disabled:opacity-60"
+            className="ui-full"
           >
             {t("bible.languageOffer.switch", { native })}
           </button>
           <button
             type="button"
             onClick={close}
-            className="tap-press inline-flex min-h-12 items-center justify-center rounded-pill border border-paper/15 bg-paper/[0.04] px-5 font-sans text-ui font-semibold text-paper/90 hover:border-paper/30"
+            className="ui-quiet"
           >
             {t("bible.languageOffer.notNow")}
           </button>

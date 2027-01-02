@@ -209,7 +209,7 @@ function ContinueCard({
         type="button"
         onClick={() => onContinue(next)}
         data-plan-continue=""
-        className="tap-press mt-4 inline-flex h-12 w-full items-center justify-center rounded-pill bg-paper font-sans text-ui font-semibold text-night motion-safe:transition-colors hover:bg-paper/90"
+        className="ui-full mt-4 w-full"
       >
         {t("plans.continue")}
       </button>

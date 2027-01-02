@@ -41,7 +41,7 @@ describe("the names a reader carries, on Prayers", () => {
 describe("the Reader's panel on a computer", () => {
   it("scrolls in itself, held to the room under its button", () => {
     const menu = code("components/bible/ReaderSettingsMenu.tsx");
-    expect(menu).toMatch(/className="absolute right-0 mt-2 w-80 z-50 overflow-y-auto overscroll-contain scrollbar-panel /);
+    expect(menu).toMatch(/className="ui-window rounded-\[22px\] absolute right-0 z-50 mt-2 w-80 overflow-y-auto overscroll-contain scrollbar-panel /);
     expect(menu).toContain("style={maxHeight ? { maxHeight } : undefined}");
     expect(menu).toContain("setMaxHeight(Math.max(240, Math.floor(window.innerHeight - top - 16)));");
   });
@@ -84,7 +84,7 @@ describe("the reader on a computer", () => {
   });
 
   it("is wide enough for the palettes' names in four columns (\"Cappadocia\" over \"n\" at w-72)", () => {
-    expect(code("components/bible/ReaderSettingsMenu.tsx")).toContain("absolute right-0 mt-2 w-80 z-50");
+    expect(code("components/bible/ReaderSettingsMenu.tsx")).toContain("absolute right-0 z-50 mt-2 w-80");
   });
 });
 
@@ -128,9 +128,9 @@ describe("a chapter on a computer", () => {
     expect(code("app/globals.css")).toMatch(/\n\[data-bar-ground\]\s*\{\s*opacity: var\(--bar-cover, 0\);\s*\}/);
   });
 
-  it("marks the chapter the reader is on in white, and says so", () => {
+  it("marks the chapter the reader is on as what is chosen is marked, and says so", () => {
     const side = code("components/bible/BookChapterSidebar.tsx");
-    expect(side).toContain('? "bg-paper font-semibold text-night"');
+    expect(side).toContain('? "bg-accent font-semibold text-on"');
     expect(side).toContain('aria-current={ch === current ? "page" : undefined}');
     expect(side).not.toContain("bg-accent/20");
   });

@@ -96,7 +96,7 @@ describe("no pill clouds anywhere on Theology", () => {
   it("the related studies are rows", () => {
     const rail = code(RAIL);
     expect(rail).not.toMatch(/flex-wrap/);
-    expect(rail).toContain("theology-row ");
+    expect(rail).toMatch(/className="ui-row/);
   });
 
   it("the search's kinds are rows, not scope pills", () => {
@@ -145,7 +145,7 @@ describe("round 3's own files", () => {
   });
 
   it("keep every motion behind Purify's motion switch", () => {
-    for (const rule of [".theology-row", ".theology-card", ".theology-face"]) {
+    for (const rule of [".theology-card", ".theology-face"]) {
       expect(css, rule).toContain(`:where([data-motion="reduce"]) ${rule} {`);
     }
   });

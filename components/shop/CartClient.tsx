@@ -179,7 +179,7 @@ export function CartClient() {
         </p>
         <Link
           href="/shop"
-          className="tap-press mt-6 inline-flex min-h-12 items-center rounded-pill bg-paper px-7 font-sans text-ui font-semibold text-night hover:bg-paper/90"
+          className="ui-full mt-6"
         >
           {t("shop.browseTheShop")}
         </Link>
@@ -253,7 +253,7 @@ export function CartClient() {
                     ) : null}
                     <OfferTag segments={segments} quantity={item.quantity} multiBuy={promotions.multiBuy} />
                     <div className="mt-auto flex items-center justify-between gap-3 pt-3">
-                      <div className="inline-flex items-center rounded-pill border border-paper/15">
+                      <div className="inline-flex items-center rounded-[10px] bg-fill">
                         <button
                           type="button"
                           aria-label={t("shop.reduceQuantityOf", { title: item.title })}
@@ -408,7 +408,7 @@ export function CartClient() {
             type="button"
             onClick={() => void checkout()}
             disabled={busy || checkoutOff}
-            className="tap-press mt-3 inline-flex min-h-12 w-full items-center justify-center rounded-pill bg-paper px-7 font-sans text-ui font-semibold text-night hover:bg-paper/90 disabled:cursor-not-allowed disabled:opacity-60"
+            className="ui-full mt-3 w-full"
           >
             {busy
               ? t("shop.openingCheckout")
@@ -455,7 +455,7 @@ export function CartClient() {
               if (!checkoutOff) askForAgreement();
             }}
             disabled={busy}
-            className="tap-press inline-flex min-h-12 shrink-0 items-center justify-center rounded-pill bg-paper px-7 font-sans text-ui font-semibold text-night hover:bg-paper/90 disabled:cursor-wait disabled:opacity-70"
+            className="ui-full shrink-0"
           >
             {busy ? t("shop.openingCheckout") : t("shop.checkOut")}
           </button>

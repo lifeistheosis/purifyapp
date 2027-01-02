@@ -88,13 +88,13 @@ function Choice({
       disabled={disabled}
       aria-pressed={active}
       className={cn(
-        "flex min-h-12 w-full items-center gap-3 px-1 py-2 text-start font-sans",
+        "ui-row font-sans",
         disabled ? "text-paper/30" : "text-paper/85 hover:text-paper",
       )}
     >
       <span className="min-w-0 flex-1">
         <span className={cn("block text-ui", active && "font-semibold text-paper")}>{label}</span>
-        {sub ? <span className="mt-0.5 block text-caption text-paper/45">{sub}</span> : null}
+        {sub ? <span className="mt-0.5 block text-ui text-quiet">{sub}</span> : null}
       </span>
       {count !== undefined ? <span className="shrink-0 tabular-nums text-detail text-paper/45">{count}</span> : null}
       <span aria-hidden className="inline-flex w-5 shrink-0 justify-center text-paper">

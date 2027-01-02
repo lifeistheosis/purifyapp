@@ -74,7 +74,7 @@ export function StudyContents({ slug, parts, end }: { slug: string; parts: Conte
       <Link
         href={`/theology/${slug}/read#part-${resume}`}
         data-study-begin=""
-        className="tap-press mt-4 flex h-[46px] w-full items-center justify-center gap-2 rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night md:w-auto md:min-w-[280px]"
+        className="ui-full mt-4 flex w-full md:w-auto md:min-w-[280px]"
       >
         {begun ? t("common.continue") : t("onboard.day1.open")}
         {/* On the button's own ground: at 55% it read 3.97:1 on Dark, Candlelight and Monastery (the gate's first run). */}

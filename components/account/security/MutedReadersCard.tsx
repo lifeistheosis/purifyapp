@@ -69,7 +69,7 @@ export function MutedReadersCard() {
       ) : (
         <>
           <p className="mb-3 font-sans text-caption text-paper/45">{tn("community.mutedCount", mutes.length)}</p>
-          <ul className="divide-y divide-paper/8 rounded-md border border-paper/10">
+          <ul className="ui-group divide-y divide-line">
             {mutes.map((m) => (
               <li key={m.id} className="flex items-center justify-between gap-4 px-4 py-3">
                 <p className="min-w-0 truncate font-sans text-detail font-semibold text-paper">{m.muted_name}</p>
@@ -78,7 +78,7 @@ export function MutedReadersCard() {
                   onClick={() => void unmute(m)}
                   disabled={pending === m.id}
                   aria-label={t("community.unmuteAria", { name: m.muted_name })}
-                  className="hit-44 shrink-0 rounded-pill border border-paper/20 px-3.5 py-1.5 font-sans text-caption font-medium text-paper/80 transition-colors hover:border-paper/40 hover:bg-paper/[0.06] hover:text-paper disabled:opacity-50"
+                  className="ui-quiet ui-small hit-44 shrink-0"
                 >
                   {t("community.unmute")}
                 </button>

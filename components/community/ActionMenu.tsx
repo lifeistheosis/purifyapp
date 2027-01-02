@@ -166,7 +166,7 @@ export function ActionMenu({
               aria-label={label}
               tabIndex={-1}
               onKeyDown={onKeyDown}
-              className="menu-comes fixed z-[95] min-w-[11rem] overflow-hidden rounded-xl border border-paper/15 bg-night-soft py-1 shadow-float"
+              className="menu-comes fixed z-[95] min-w-[11rem] ui-menu"
               style={place}
             >
               {items.map((item) => (
@@ -182,13 +182,9 @@ export function ActionMenu({
                   }}
                   className={cn(
                     // 44px to the touch, each row (1.9: they were 41.4px).
-                    "flex min-h-11 w-full items-center whitespace-nowrap px-4 py-2.5 text-start font-sans text-detail font-medium transition-colors disabled:cursor-default disabled:opacity-55",
+                    "ui-row whitespace-nowrap disabled:cursor-default disabled:opacity-55",
                     item.checked !== undefined && "justify-between gap-6",
-                    item.danger
-                      ? "text-crimson-soft hover:bg-crimson/[0.12] focus-visible:bg-crimson/[0.12]"
-                      : item.checked
-                        ? "font-semibold text-paper hover:bg-paper/[0.07] focus-visible:bg-paper/[0.07]"
-                        : "text-paper/85 hover:bg-paper/[0.07] focus-visible:bg-paper/[0.07]",
+                    item.danger ? "text-red" : item.checked && "font-semibold",
                   )}
                 >
                   {item.label}

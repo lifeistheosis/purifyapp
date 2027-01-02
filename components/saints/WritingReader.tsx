@@ -269,7 +269,7 @@ export function WritingReader({
 function Pager({ prev, next, onGo }: { prev: SectionHead | null; next: SectionHead | null; onGo: (n: number) => void }) {
  const { t } = useTranslate();
  const { pill } = usePartWords();
- const side = "inline-flex min-h-11 max-w-[48%] items-center gap-1.5 rounded-pill border border-paper/15 px-4 font-sans text-detail font-semibold text-paper/80 hover:border-paper/35 hover:text-paper";
+ const side = "ui-quiet max-w-[48%]";
  return (
  <nav aria-label={t("bible.chapterSwitcher")} data-work-pager="" className="mt-12 hidden items-center justify-between gap-3 md:flex native-md-hidden" data-reader-chrome>
  {prev ? (

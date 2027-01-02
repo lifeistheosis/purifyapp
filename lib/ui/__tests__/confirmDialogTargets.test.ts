@@ -34,14 +34,18 @@ function buttonCalling(handler: string): string {
 }
 
 describe("the confirm dialog's two answers", () => {
+  it("the one quiet button is 44 tall", () => {
+    expect(readFileSync(join(process.cwd(), "app/pieces.css"), "utf8")).toMatch(/\n \.ui-quiet \{\n  min-height: 44px;/);
+  });
+
   it("Cancel is 44 to the touch", () => {
-    expect(buttonCalling("onCancel")).toMatch(/className="min-h-11 /);
+    expect(buttonCalling("onCancel")).toMatch(/className="ui-quiet"/);
   });
 
   it("the act itself is 44 to the touch, in either colour", () => {
     const tag = buttonCalling("onConfirm");
-    // One class string for both: the accent (gold, or crimson for a removal) is added after it.
-    expect(tag).toMatch(/"min-h-11 [^"]* " \+\s*confirmAccent/);
+    // One piece for both, 44 tall (app/pieces.css): what it says, or red for a removal, is added after it.
+    expect(tag).toMatch(/className=\{`ui-quiet \$\{confirmAccent\}`\}/);
   });
 
   it("neither is given a height under 44 beside it", () => {

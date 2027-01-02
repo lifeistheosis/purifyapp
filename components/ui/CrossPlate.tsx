@@ -46,13 +46,11 @@ export function CrossPlate({
       aria-hidden
       data-cover="plate"
       className={cn(
-        "relative flex flex-col items-center justify-center overflow-hidden bg-night-soft ring-1 ring-inset ring-paper/10",
+        "relative flex flex-col items-center justify-center overflow-hidden bg-fill",
         className,
       )}
       style={style}
     >
-      {/* A breath of light behind the cross, the ground's own grey. */}
-      <span className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_44%,rgb(255_255_255/0.07),transparent_62%)]" />
       <Cross size={24} strokeWidth={1.4} className={cn("cross-plate-mark relative h-auto text-paper", CROSS_SHARE[size])} />
       {line ? (
         <span

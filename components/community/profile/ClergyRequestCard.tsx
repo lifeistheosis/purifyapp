@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 
 import { ClergySeal } from "@/components/community/ClergySeal";
-import { CHOICE_LIT, CHOICE_QUIET, CHOICE_ROW } from "@/components/community/profile/ProfileChoosers";
 import { INDEX_LIST_LOOK } from "@/components/mobile/IndexRows";
 import { Check } from "@/components/ui/icons/Check";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
@@ -109,7 +108,7 @@ export function ClergyRequestCard({ initial }: { initial: MyClergy | undefined }
           aria-haspopup="dialog"
           aria-expanded={open}
           onClick={() => setOpen(true)}
-          className="tap-press flex min-h-12 w-full items-center justify-between gap-3 rounded-[14px] border border-paper/10 bg-paper/[0.04] px-4 py-2 text-start hover:border-paper/20"
+          className="ui-card ui-row tap-press justify-between"
         >
           <span className="font-sans text-ui font-semibold text-paper">{clergy.status === "requested" ? t("clergy.update") : t("clergy.ask")}</span>
           <ChevronRight size={15} aria-hidden className="shrink-0 text-paper/45 rtl:-scale-x-100" />
@@ -129,7 +128,7 @@ export function ClergyRequestCard({ initial }: { initial: MyClergy | undefined }
               type="button"
               onClick={() => void send()}
               disabled={busy || !ready}
-              className="inline-flex min-h-12 w-full items-center justify-center rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night disabled:opacity-50"
+              className="ui-full w-full"
             >
               {busy ? t("clergy.sending") : t("clergy.send")}
             </button>
@@ -138,7 +137,7 @@ export function ClergyRequestCard({ initial }: { initial: MyClergy | undefined }
       >
         <div className="space-y-5 pb-2">
           <div>
-            <p id="clergy-rank" className="mb-1.5 px-1 font-sans text-caption font-semibold text-paper/60">{t("clergy.rank")}</p>
+            <p id="clergy-rank" className="mb-1.5 font-sans text-caption font-semibold text-paper/60">{t("clergy.rank")}</p>
             <ul role="radiogroup" aria-labelledby="clergy-rank" className="space-y-0.5">
               {CLERGY_RANKS.map((r) => (
                 <li key={r}>
@@ -147,9 +146,9 @@ export function ClergyRequestCard({ initial }: { initial: MyClergy | undefined }
                     role="radio"
                     aria-checked={rank === r}
                     onClick={() => setRank(r)}
-                    className={cn(CHOICE_ROW, rank === r ? CHOICE_LIT : CHOICE_QUIET)}
+                    className={cn("ui-row", rank === r && "bg-fill")}
                   >
-                    <span className="min-w-0 flex-1 font-sans text-ui font-semibold text-paper">{t(`clergy.rank.${r}`)}</span>
+                    <span className="min-w-0 flex-1 font-semibold">{t(`clergy.rank.${r}`)}</span>
                     {rank === r ? <Check size={18} aria-hidden className="ms-auto shrink-0 text-paper" /> : null}
                   </button>
                 </li>

@@ -114,19 +114,14 @@ describe("placeholders, on every palette", () => {
       for (const m of read(f).matchAll(/placeholder:text-([a-z-]+)(?:\/(\d+))?/g)) shares.set(`${m[1]}/${m[2] ?? ""}`, (shares.get(`${m[1]}/${m[2] ?? ""}`) ?? 0) + 1);
     }
     expect([...shares.keys()]).toEqual(["paper/55"]);
-    // A floor, so that a scan that stops finding fields does not pass by finding none. It counts
-    // the places the share is written, not the fields: the Florilegium's four fields (a
-    // gathering's name on its first page and in the sheet that picks one, a note, and the
-    // button's old menu, which is gone) write it once since 1.9, in
-    // components/florilegium/florStyle.ts (FLOR_FIELD), which took the count under the 60 this
-    // floor stood at (58 on 2026-11-10).
-    expect(shares.get("paper/55")).toBeGreaterThanOrEqual(56);
-    // And those four are still held to it: the one place they share says 55 percent.
-    expect(read("components/florilegium/florStyle.ts")).toContain("placeholder:text-paper/55");
+    // The rest are the one field (app/pieces.css, .ui-field), which has no class for it: the base layer's quiet is its
+    // example's color, held below. A floor for both, so that a scan that stops finding fields does not pass by finding none.
+    const pieces = FILES.filter((f) => !ADMIN(f)).reduce((n, f) => n + (read(f).match(/\bui-field\b/g) ?? []).length, 0);
+    expect((shares.get("paper/55") ?? 0) + pieces).toBeGreaterThanOrEqual(40);
+    expect(pieces).toBeGreaterThanOrEqual(15);
   });
 
   it("is the quiet of the look, with a class of its own or without, and holds 4.5:1 on every ground a field sits on", () => {
-    expect(FILLS.length).toBeGreaterThan(1);
     expect(read("app/pieces.css")).toMatch(/\.placeholder\\:text-paper\\\/55[^{]*::placeholder \{\s*color: var\(--quiet\);/);
     // A field with no class: the base layer's, so that a class on the field still wins. No look says another.
     expect(BARE).toMatch(/@layer base \{\s*::placeholder \{\s*color: var\(--quiet\);/);

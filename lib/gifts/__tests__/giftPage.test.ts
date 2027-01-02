@@ -90,7 +90,7 @@ describe("the present's form, for a parcel someone else sent", () => {
 describe("the gift page's Try again", () => {
   it("is 44 tall to a finger", () => {
     const page = read("components/gifts/OrderGiftClient.tsx");
-    expect(page).toMatch(/className="set-btn shrink-0"[\s\S]{0,200}?style=\{\{ minHeight: 44 \}\}\s*>\s*\{t\("orderGift\.retry"\)\}/);
+    expect(page).toMatch(/className="ui-quiet ui-small hit-44 shrink-0"[\s\S]{0,200}?style=\{\{ minHeight: 44 \}\}\s*>\s*\{t\("orderGift\.retry"\)\}/);
   });
 });
 

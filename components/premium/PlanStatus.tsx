@@ -12,7 +12,7 @@ import Link from "next/link";
 import { usePremiumTier } from "@/lib/entitlements/usePremiumTier";
 import { coversTier, ownedLabel } from "@/lib/premium/coverage";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { PlusCheck, PREMIUM_CTA, premiumCardBg } from "@/components/premium/PremiumUI";
+import { PlusCheck, PREMIUM_CTA } from "@/components/premium/PremiumUI";
 import { cn } from "@/lib/cn";
 
 /** "You're on Purify Pro/Plus" bar shown at the top of the plan pages. Gold
@@ -26,8 +26,7 @@ export function CurrentPlanBanner() {
   return (
     <div className="px-5 md:px-8 pt-6">
       <div
-        className="dark-island mx-auto flex max-w-[760px] flex-wrap items-center justify-between gap-3 rounded-[20px] px-5 py-3.5 ring-1 ring-inset ring-paper/[0.12]"
-        style={premiumCardBg("soft")}
+        className="dark-island ui-card mx-auto flex max-w-[760px] flex-wrap items-center justify-between gap-3"
       >
         <span className="flex items-center gap-2.5 font-sans text-ui font-semibold text-paper">
           <PlusCheck />
@@ -35,7 +34,7 @@ export function CurrentPlanBanner() {
         </span>
         <Link
           href="/account"
-          className="inline-flex min-h-11 items-center rounded-pill border border-paper/25 px-4 font-sans text-caption font-semibold text-paper/85 transition-colors hover:bg-paper/[0.06] hover:text-paper"
+          className="ui-quiet"
         >
           {t("ui.manageX")}
         </Link>
@@ -66,7 +65,7 @@ export function PlanUpgradeCta({
   if (covered) {
     const activeLabel = t(ownedLabel(userTier, tier));
     return (
-      <span className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-pill border border-paper/15 bg-paper/[0.05] px-6 font-sans text-ui font-semibold text-paper/90">
+      <span className="ui-quiet mt-6 min-h-[52px]">
         <PlusCheck />
         {activeLabel}
       </span>

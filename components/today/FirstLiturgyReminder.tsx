@@ -137,16 +137,16 @@ export function FirstLiturgyLook({
         data-look="line"
         className={cn("today-small flex items-center gap-1 border-y border-paper/8", className)}
       >
-        <Link href="/start/first-liturgy" className="tap-press flex min-w-0 flex-1 items-center gap-3 py-[13px] ps-1">
+        <Link href="/start/first-liturgy" className="ui-row min-w-0 flex-1">
           <Lampada size={18} className="shrink-0 text-paper" />
           <span className="min-w-0 flex-1">
-            <span id="first-liturgy-reminder" className="block font-sans text-ui font-semibold leading-snug text-paper">
+            <span id="first-liturgy-reminder" className="block font-sans text-body font-semibold leading-[1.3] text-paper">
               {heading}
             </span>
-            <span className="mt-0.5 block font-sans text-caption leading-snug text-paper/55">{parts.join(" · ")}</span>
-            {onDay ? <span className="mt-0.5 block font-sans text-caption leading-snug text-paper/80">{t("start.liturgy.today.calm")}</span> : null}
+            <span className="mt-0.5 block font-sans text-ui leading-[1.35] text-quiet">{parts.join(" · ")}</span>
+            {onDay ? <span className="mt-0.5 block font-sans text-ui leading-[1.35] text-quiet">{t("start.liturgy.today.calm")}</span> : null}
           </span>
-          <ChevronRight size={16} className="shrink-0 text-paper/40 rtl:-scale-x-100" />
+          <ChevronRight size={16} className="shrink-0 text-quiet rtl:-scale-x-100" />
         </Link>
         <span className="-me-2">{hide}</span>
       </section>
@@ -176,7 +176,7 @@ export function FirstLiturgyLook({
       </div>
       <Link
         href="/start/first-liturgy"
-        className="tap-press mt-3 inline-flex min-h-11 items-center rounded-pill border border-paper/22 bg-paper/[0.03] px-[18px] font-sans text-ui font-semibold text-paper"
+        className="ui-quiet mt-3"
       >
         {t("start.liturgy.today.open")}
       </Link>
@@ -186,7 +186,7 @@ export function FirstLiturgyLook({
 
 /** The answers' pill: the guide's own door, as the card draws it. */
 const PILL =
-  "tap-press inline-flex min-h-11 items-center rounded-pill border border-paper/22 bg-paper/[0.03] px-[18px] font-sans text-ui font-semibold text-paper";
+  "ui-quiet";
 
 /** Whether "I went"'s finish has been shown since the app was opened: like the week's close, it moves once. */
 let wentShown = false;

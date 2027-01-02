@@ -2,6 +2,12 @@
 
 Each chat sends the overseer one short line when something finishes, goes live, needs him or breaks (his word, 2026-12-17; CLAUDE.md, "Every chat reports to the overseer"). The overseer notes it here, newest first, in UTC. No keys, no private figures, no reader's name or words: this repository is public.
 
+## 2027-01-02
+
+- 00:04 · Ven · Three asks, none pushes another out. The 87 notes as a visual checklist, before and after; everything into the newest build, whole pages and not small repairs; Purify Wrapped, with the Recap of Purify's first year inside it.
+- 00:37 · Overseer · A build for his own phone can carry everything. `test_build` in both workflows: what waits for his priest shows, pictures the live website does not have ride inside the app, and no file for a store is made. The common order: `docs/plans/update-notes/all-in.md`.
+- 00:46 · Overseer · Every note is being built at once. Nine chats have their orders, six new ones began: Discover and Search, a reader's own pages, the Library and Ambience, Chants with the player and History, Community's profiles, Purify Wrapped.
+
 ## 2027-01-01
 
 - 23:51 · Updates · The website's next push has its checker's yes, for the tree `43fad33bd24e…` (`docs/plans/v2.1/desktop/after-january-1/check.md`). One small row joins before it goes: a button off a small face, for January 4. Then the same checker looks at that card. It goes up on January 2 after 12:00 UTC, at Ven's typed word.

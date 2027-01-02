@@ -52,7 +52,7 @@ describe("the shop's greens on a light ground", () => {
     const pieces = fs.readFileSync(path.join(process.cwd(), "app/pieces.css"), "utf8");
     for (const step of [200, 300]) expect(pieces).toContain(`--color-emerald-${step}: var(--green);`);
     for (const [name, src] of [["PrayerCornerSet", set], ["BuyBar", bar], ["ProductCard", card], ["CartSignals", signals], ["CartDrawer", drawer]] as const) {
-      expect(listsWith(src, /\btext-emerald-(?:200|300)\b/).length, name).toBeGreaterThan(0);
+      expect(listsWith(src, /\btext-(?:emerald-(?:200|300)|green)\b/).length, name).toBeGreaterThan(0);
       expect(src, name).not.toContain(`${ON_LIGHT}text-emerald`);
     }
   });
@@ -69,9 +69,9 @@ describe("the shop's greens on a light ground", () => {
       }
     }
   });
-  it("the All chip's count reads 4.5:1 on Mosaic's paper (night at 65% or more)", () => {
-    const alpha = Number(/gold \? "text-night\/(\d+)"/.exec(chips)?.[1]);
-    expect(alpha).toBeGreaterThanOrEqual(65);
+  it("the All chip's count is the chosen chip's own ink, and the look's quiet word on the rest", () => {
+    expect(chips).toContain('className="ui-chip"');
+    expect(chips).toMatch(/"font-sans text-caption font-semibold tabular-nums",\s*!gold && "text-quiet"/);
   });
 });
 

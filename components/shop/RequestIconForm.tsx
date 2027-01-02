@@ -18,7 +18,7 @@ import type { ShopBudgetBand, ShopIconRequest } from "@/lib/shop/types";
 import { movePage } from "@/lib/ui/inPageMove";
 
 const field =
-  "w-full rounded-[14px] shop-well px-3.5 py-3 font-sans text-ui text-paper placeholder:text-paper/55 focus:outline-none focus:ring-1 focus:ring-paper/40";
+  "ui-field";
 const labelCls = "font-sans text-detail font-semibold text-paper/60";
 
 type Kind = ShopIconRequest["request_type"];
@@ -233,10 +233,10 @@ export function RequestIconForm({
                     </span>
                   )}
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-sans text-ui font-semibold text-paper">
+                    <span className="block font-sans text-ui font-semibold text-paper">
                       {o.saint ? o.saint.name : t("shop.requestAskAsWritten", { text: o.subject })}
                     </span>
-                    <span className="block truncate font-sans text-caption text-paper/60">
+                    <span className="block font-sans text-caption text-paper/60">
                       {o.saint ? o.saint.line : t("shop.requestAnySubject")}
                     </span>
                   </span>
@@ -266,7 +266,7 @@ export function RequestIconForm({
         </label>
       ) : null}
 
-      <div ref={moreBox} className="ui-card p-0 mt-4 overflow-hidden">
+      <div ref={moreBox} className="ui-group mt-4">
         <button
           type="button"
           aria-expanded={more}
@@ -274,13 +274,13 @@ export function RequestIconForm({
           // The fields are let down under the row and what follows glides, as a
           // change inside the page (lib/ui/inPageMove.ts), where they were cut in (Gate 2.0).
           onClick={() => movePage(() => setMore((m) => !m), { grows: [moreBox.current] })}
-          className="flex min-h-[56px] w-full items-center gap-3 px-3.5 py-3 text-start"
+          className="ui-row"
         >
           <span className="min-w-0 flex-1">
-            <span className="block font-sans text-ui font-semibold text-paper">{t("shop.requestMoreDetails")}</span>
-            <span className="block font-sans text-caption text-paper/60">{t("shop.requestMoreDetailsLine")}</span>
+            <span className="block font-sans text-body font-semibold text-paper">{t("shop.requestMoreDetails")}</span>
+            <span className="block font-sans text-ui text-quiet">{t("shop.requestMoreDetailsLine")}</span>
           </span>
-          <ChevronDown size={18} className={cn("shrink-0 text-paper/50", more && "rotate-180")} />
+          <ChevronDown size={18} className={cn("shrink-0 text-quiet", more && "rotate-180")} />
         </button>
         {/* Folded, not gone: what was written under it is still sent. */}
         <div id={moreId} hidden={!more} className="space-y-4 border-t border-paper/[0.09] px-3.5 pb-4 pt-3.5">
@@ -330,7 +330,7 @@ export function RequestIconForm({
       <button
         type="submit"
         disabled={state === "busy" || subject.length < 2}
-        className="shop-btn-lit tap-press mt-[18px] inline-flex min-h-[52px] w-full items-center justify-center rounded-pill px-8 font-sans text-ui font-semibold disabled:opacity-60"
+        className="tap-press ui-full mt-[18px] w-full"
       >
         {state === "busy" ? t("clergy.sending") : t("clergy.send")}
       </button>

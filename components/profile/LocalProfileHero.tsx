@@ -64,14 +64,14 @@ export function LocalProfileHero() {
         <button
           type="button"
           onClick={() => setUpgrading(true)}
-          className="font-sans text-ui font-semibold rounded-pill px-5 py-3 bg-paper text-night hover:bg-paper/90 transition-colors"
+          className="ui-quiet ui-on"
         >
           {t("profile.signInLink")}
         </button>
         <button
           type="button"
           onClick={() => setConfirmingRelease(true)}
-          className="font-sans text-ui font-medium rounded-pill px-5 py-3 border border-paper/25 text-paper/80 hover:border-paper/55 hover:text-paper transition-colors"
+          className="ui-quiet"
         >
           {t("ui.removeThisName")}
         </button>

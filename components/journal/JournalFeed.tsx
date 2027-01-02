@@ -290,7 +290,7 @@ export function JournalFeed({
               type="button"
               onClick={onSearchLocked}
               data-journal-search="locked"
-              className="search-field search-door tap-press mt-5 flex h-[48px] w-full min-w-0 items-center gap-2.5 rounded-pill ps-[15px] pe-3 text-start"
+              className="search-field search-door tap-press mt-5 flex h-[52px] w-full min-w-0 items-center gap-2.5 rounded-[14px] ps-[15px] pe-3 text-start"
             >
               <Search size={19} className="search-glass shrink-0" />
               <span className="min-w-0 flex-1 truncate font-sans text-body text-paper/45">{t("journal.search")}</span>
@@ -318,9 +318,9 @@ export function JournalFeed({
           <ul className="mt-1 divide-y divide-paper/8 border-b border-paper/8">
             {g.items.map((item) => (
               <SwipeRow key={item.key} onRemove={() => onRemove(item)} removeLabel={t("common.remove")}>
-                <button type="button" onClick={() => onOpen(item)} data-journal-entry="" className="flex w-full items-start gap-3 py-4 pe-1 text-start active:opacity-80">
+                <button type="button" onClick={() => onOpen(item)} data-journal-entry="" className="ui-row">
                   <span className="block min-w-0 flex-1">
-                    {item.prompt ? <span dir="auto" className="block font-sans text-caption text-paper/55">{item.prompt.text}</span> : null}
+                    {item.prompt ? <span dir="auto" className="block font-sans text-ui text-quiet">{item.prompt.text}</span> : null}
                     {pages.get(item.key)?.title ? (
                       <span
                         dir="auto"
@@ -338,7 +338,7 @@ export function JournalFeed({
                         {pages.get(item.key)?.text}
                       </span>
                     ) : null}
-                    <span className="mt-1.5 block truncate font-sans text-caption text-paper/50">
+                    <span className="mt-1.5 line-clamp-2 font-sans text-ui text-quiet">
                       {[t(KIND_KEY[item.kind]), pages.get(item.key)?.notebook ?? null, item.source ? sourceLabel(item.source) : null, ...(pages.get(item.key)?.cards.slice(0, 2) ?? []), timeOf(item.at)]
                         .filter(Boolean)
                         .join(" · ")}

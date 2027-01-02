@@ -641,7 +641,7 @@ export function SelectionTools() {
               aria-modal="false"
               aria-label={t("saints.words.tools")}
               data-screen-edge={wide ? undefined : "bottom"}
-              className="press-pill-in pointer-events-auto w-full max-w-[20rem] rounded-[26px] border border-paper/15 bg-night/95 px-1.5 pb-1.5 pt-1.5 shadow-float backdrop-blur"
+              className="press-pill-in pointer-events-auto w-full max-w-[20rem] ui-window rounded-[22px] p-1.5"
             >
               <>
                   <HighlightPicker

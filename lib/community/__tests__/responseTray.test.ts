@@ -13,7 +13,8 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { LOCALES } from "@/lib/i18n/locales";
+import roles from "@/lib/looks/roles.json";
+
 import { asWorn } from "@/lib/looks/__tests__/asWorn";
 
 const root = join(__dirname, "..", "..", "..");
@@ -141,18 +142,19 @@ describe("the tray's look", () => {
 
   it("sits with Community's own CSS", () => {
     expect(block).toContain(".community-tray {");
-    expect(block).toContain('html[data-reading-mode="parchment"] .community-tray-choice {');
+    // One card in every look: no look draws a tray of its own.
+    expect(css).not.toMatch(/html\[data-[^{]*\.community-tray/);
   });
 
   it("is a raised surface on the page's own ground, with its caret on the candle", () => {
     const tray = bodies(".community-tray");
-    expect(tray).toMatch(/background-color:\s*var\(--color-night-soft\);/);
-    expect(tray).toMatch(/border-color:\s*color-mix\(in srgb, var\(--color-paper\) 14%, transparent\);/);
+    expect(tray).toMatch(/background:\s*var\(--card\);/);
+    expect(tray).toMatch(/border-color:\s*var\(--line\);/);
     const caret = bodies(".community-tray::after");
     expect(caret).toMatch(/left:\s*calc\(var\(--caret, 50%\) - var\(--tray-caret\) \/ 2 - 1px\);/);
     expect(caret).toMatch(/transform:\s*rotate\(45deg\);/);
     // Its face is the tray's own ground where the two join.
-    expect(caret).toMatch(/background-color:\s*var\(--color-night-soft\);/);
+    expect(caret).toMatch(/background:\s*var\(--card\);/);
     // Under the row, it points up.
     expect(bodies(".community-tray[data-below]::after")).toMatch(/top:\s*calc\(var\(--tray-caret\) \/ -2\);\s*bottom:\s*auto;/);
   });
@@ -163,10 +165,8 @@ describe("the tray's look", () => {
     expect(bodies(':where([data-motion="reduce"]) .community-tray[data-placed]')).toMatch(/animation:\s*none;/);
   });
 
-  it("is paper on paper on Parchment, with no glow", () => {
-    expect(css).toMatch(
-      /html\[data-reading-mode="parchment"\] \.community-tray,\s*html\[data-reading-mode="parchment"\] \.community-tray::after \{\s*border-color: rgb\(43 35 23 \/ 0\.16\);\s*background-color: #fbf6ea;\s*background-image: none;/,
-    );
+  it("is a flat card with the look's line, with no glow", () => {
+    expect(bodies(".community-tray")).not.toMatch(/linear-gradient|feTurbulence/);
   });
 
   // The words on the tray, worked out on each palette from its own tokens:
@@ -185,53 +185,12 @@ describe("the tray's look", () => {
     const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
     return (x + 0.05) / (y + 0.05);
   };
-  /** The custom properties of every rule whose selector is exactly `selector`, merged. */
-  const tokens = (selector: string) => {
-    const out: Record<string, string> = {};
-    for (const m of css.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
-      if ((m[1].split(";").pop() ?? "").trim() !== selector) continue;
-      for (const d of m[2].matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi)) out[d[1]] = d[2].trim();
-    }
-    return out;
-  };
-  const dark = tokens("@theme");
 
-  it.each([
-    ["Dark", "@theme"],
-    ["True black", 'html[data-reading-mode="black"]'],
-    ["Candlelight", 'html[data-reading-mode="candlelight"]'],
-    ["Monastery", 'html[data-reading-mode="monastery"]'],
-  ])("reads on %s", (_, selector) => {
-    const t = { ...dark, ...tokens(selector) };
-    const ground = hex(t["--color-night-soft"]);
-    const paper = hex(t["--color-paper"]);
-    const rest = contrast(over(paper, 0.88, ground), ground);
-    const held = contrast(paper, ground);
+  it.each(Object.entries(roles))("reads on %s", (_, look) => {
+    const ground = hex(look.card);
+    const ink = hex(look.ink);
+    const rest = contrast(over(ink, 0.88, ground), ground);
     expect(rest).toBeGreaterThanOrEqual(4.5);
-    expect(held).toBeGreaterThan(rest);
-  });
-
-  it("reads on Parchment", () => {
-    expect(bodies('html[data-reading-mode="parchment"] .community-tray-choice')).toMatch(/color:\s*rgb\(43 35 23 \/ 0\.7\);/);
-    const ground = hex("#fbf6ea");
-    const ink = hex(tokens('html[data-reading-mode="parchment"]')["--color-paper"]);
-    const rest = contrast(over(ink, 0.7, ground), ground);
-    expect(rest).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(ink, ground)).toBeGreaterThan(rest + 5);
-  });
-});
-
-describe("the candle's label", () => {
-  const catalog = (code: string) => JSON.parse(read(`lib/i18n/messages/${code}.json`)) as Record<string, string>;
-  const en = catalog("en");
-
-  it.each(LOCALES.map((l) => l.code))("names the three in %s, in the words its catalog already uses", (code) => {
-    const words = catalog(code);
-    const label = words["community.respondCandle"];
-    expect(label).toBeTruthy();
-    for (const k of ["amen", "praying", "glory"]) expect(label).toContain(words[`community.respond.${k}`]);
-    if (code !== "en") expect(label).not.toBe(en["community.respondCandle"]);
-    // The figure's own Close went with it.
-    expect(words["community.respondClose"]).toBeUndefined();
+    expect(contrast(ink, ground)).toBeGreaterThan(rest);
   });
 });

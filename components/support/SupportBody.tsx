@@ -60,9 +60,9 @@ export function SupportBody() {
           <h2 id="support-goes" className={`${LABEL} mb-4`}>
             <T k="support.whereItGoes" />
           </h2>
-          <ul className="divide-y divide-paper/8 overflow-hidden rounded-md border border-paper/12">
+          <ul className="ui-group divide-y divide-line">
             {GOES.map((g) => (
-              <li key={g.title} className="bg-paper/[0.02] px-5 py-4">
+              <li key={g.title} className="px-5 py-4">
                 <p className="font-sans text-ui font-semibold leading-tight text-paper">
                   <T k={g.title} />
                 </p>

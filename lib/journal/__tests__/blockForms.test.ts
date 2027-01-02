@@ -48,9 +48,9 @@ const own = part("function QuoteCard(", "function HeadingBlock(");
 describe("what is brought in is raised, what is typed is the page, and none stands beside a rule", () => {
   const figureOf = (src: string) => src.slice(src.indexOf("<figure"), src.indexOf(">", src.indexOf("className=", src.indexOf("<figure"))) + 200);
 
-  it("Scripture and a Father's words stand on the house's tray; a quote of one's own on the page itself", () => {
-    expect(figureOf(verse)).toContain("ui-group relative");
-    expect(figureOf(father)).toContain("ui-group relative");
+  it("Scripture and a Father's words stand on the one card; a quote of one's own on the page itself", () => {
+    expect(figureOf(verse)).toContain("ui-card");
+    expect(figureOf(father)).toContain("ui-card");
     expect(own.slice(own.indexOf("<figure"), own.indexOf("<label"))).not.toMatch(/ui-card|ui-group|\bbg-|\bborder\b/);
   });
 

@@ -20,9 +20,9 @@ describe("a reader's control", () => {
     expect(rest).toEqual(expect.arrayContaining(["h-10", "hit-44"]));
   });
 
-  it("is the house's white when a toggle is on, never gold", () => {
+  it("is on the accent when a toggle is on, never gold", () => {
     const on = readerPillClass({ pressed: true });
-    expect(on).toContain("bg-paper text-night");
+    expect(on).toContain("bg-accent text-on");
     expect(on).not.toMatch(/gold/);
   });
 });
@@ -31,7 +31,7 @@ describe("the Bible's search on a computer", () => {
   it("takes the tools' corners, and the other pages' searches keep theirs", () => {
     const css = readFileSync(join(process.cwd(), "app/globals.css"), "utf8");
     expect(css).toContain("[data-reader-chrome] .search-door {\n border-radius: 10px;\n}");
-    expect(readFileSync(join(process.cwd(), "components/search/SearchField.tsx"), "utf8")).toContain("rounded-pill ps-[15px] pe-4 text-start");
+    expect(readFileSync(join(process.cwd(), "components/search/SearchField.tsx"), "utf8")).toContain("rounded-[14px] ps-[15px] pe-4 text-start");
   });
 });
 

@@ -111,7 +111,7 @@ export function TrySwitch<T extends string>({
             onClick={() => onChange(o.id)}
             className={cn(
               "paywall-choice min-h-11 min-w-0 flex-1 rounded-pill px-2 font-sans text-detail font-semibold",
-              on ? "bg-paper text-night" : "text-paper/60 hover:text-paper",
+              on ? "bg-accent text-on" : "text-quiet hover:text-ink",
               o.className,
             )}
           >
@@ -159,7 +159,7 @@ export function TryTile({
       className={cn(
         "tap-press relative flex h-[86px] w-[86px] shrink-0 flex-col justify-between rounded-[12px] p-2.5 text-start",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper",
-        on ? "plus-try-tile-lit bg-paper text-night" : "bg-paper/[0.05] text-paper ring-1 ring-inset ring-paper/10",
+        on ? "plus-try-tile-lit bg-accent text-on" : "bg-fill text-ink",
         className,
       )}
     >
@@ -178,7 +178,7 @@ export function ExampleTag({ className }: { className?: string }) {
     <span
       data-plus-try-example=""
       className={cn(
-        "inline-flex items-center rounded-pill border border-paper/25 px-2 py-0.5 align-middle font-sans text-[11px] font-semibold leading-tight text-paper/70",
+        "inline-flex items-center rounded-pill bg-fill px-2 py-0.5 align-middle font-sans text-caption font-semibold leading-tight text-quiet",
         className,
       )}
     >

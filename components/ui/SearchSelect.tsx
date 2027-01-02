@@ -305,7 +305,7 @@ export function SearchSelect<V extends string>({
         disabled={disabled}
         onClick={() => (open ? close() : openMenu())}
         onKeyDown={(e) => onKeys(e)}
-        className="flex min-h-11 w-full min-w-0 items-center gap-3 rounded-md border border-paper/20 bg-night px-3.5 py-2.5 text-start font-sans text-ui text-paper outline-none transition-colors [transition-duration:var(--duration-fast)] motion-reduce:transition-none hover:border-paper/40 focus-visible:border-paper/60 focus-visible:ring-2 focus-visible:ring-paper/25 disabled:cursor-not-allowed disabled:opacity-50"
+        className="ui-field flex min-w-0 items-center gap-3 text-start"
       >
         <span className={"min-w-0 flex-1 truncate " + (selected ? "text-paper" : "text-paper/55")}>
           {selected ? selected.label : placeholder}
@@ -333,7 +333,7 @@ export function SearchSelect<V extends string>({
               ref={menuRef}
               // A phone's sheet stands above the gesture bar while the keyboard is down (app/globals.css).
               data-list-sheet={place.sheet ? "" : undefined}
-              className="fixed z-[130] flex flex-col overflow-hidden rounded-xl border border-paper/15 bg-night-soft font-sans shadow-float"
+              className="fixed z-[130] ui-menu flex flex-col py-0 font-sans"
               style={menuStyle}
             >
               <div className="shrink-0 border-b border-paper/10 p-2">
@@ -350,7 +350,7 @@ export function SearchSelect<V extends string>({
                   aria-controls={listId}
                   aria-activedescendant={active >= 0 ? optionId(active) : undefined}
                   // 16px on phones: iOS Safari zooms the page for anything smaller.
-                  className="w-full rounded-md border border-paper/15 bg-night px-3 py-2 text-body text-paper outline-none placeholder:text-paper/55 focus:border-paper/40 md:text-detail"
+                  className="ui-field"
                 />
               </div>
               <ul

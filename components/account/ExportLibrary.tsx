@@ -95,7 +95,7 @@ export function ExportLibrary() {
               data &&
               void takeAway(`purify-library-${stamp}.md`, toMarkdown(data), "text/markdown")
             }
-            className="tap-press inline-flex h-12 sm:flex-1 items-center justify-center rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night motion-safe:transition-colors hover:bg-paper/90 disabled:opacity-40"
+            className="ui-full sm:flex-1"
           >
             {t("ui.downloadMarkdown")}
           </button>
@@ -106,7 +106,7 @@ export function ExportLibrary() {
               data &&
               void takeAway(`purify-library-${stamp}.json`, toJson(data), "application/json")
             }
-            className="tap-press inline-flex h-12 sm:flex-1 items-center justify-center rounded-pill border border-paper/25 px-6 font-sans text-ui font-semibold text-paper/85 motion-safe:transition-colors hover:border-paper/45 disabled:opacity-40"
+            className="ui-quiet sm:flex-1"
           >
             {t("ui.downloadBackupJson")}
           </button>

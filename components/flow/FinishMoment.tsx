@@ -27,7 +27,7 @@ export function FinishMoment({
 }) {
   return (
     <div role="status" className={cn("flex flex-col items-center text-center", className)}>
-      <span aria-hidden className="grid h-14 w-14 place-items-center rounded-full bg-paper text-night">
+      <span aria-hidden className="grid h-14 w-14 place-items-center rounded-full bg-accent text-on">
         <Check size={26} strokeWidth={2.2} className="check-draw finish-draw" />
       </span>
       <h2 id={headingId} className="mt-5 text-title-sm leading-tight text-paper">

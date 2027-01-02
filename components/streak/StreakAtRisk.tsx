@@ -47,13 +47,13 @@ export function StreakAtRisk({ className, waitsForDayOne = false, waits = false 
       <div className="mt-3.5 grid grid-cols-2 gap-2">
         <Link
           href={links.pray}
-          className="inline-flex min-h-11 items-center justify-center rounded-pill border border-paper/25 px-4 font-sans text-detail font-semibold text-paper hover:border-paper/45"
+          className="ui-quiet"
         >
           {t("streak.pray")}
         </Link>
         <Link
           href={links.read}
-          className="inline-flex min-h-11 items-center justify-center rounded-pill border border-paper/25 px-4 font-sans text-detail font-semibold text-paper hover:border-paper/45"
+          className="ui-quiet"
         >
           {t("streak.read")}
         </Link>

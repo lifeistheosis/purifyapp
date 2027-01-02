@@ -48,14 +48,14 @@ export function CampaignsClosed({ unreached }: { unreached: boolean }) {
             <button
               type="button"
               onClick={retry}
-              className="tap-press inline-flex min-h-11 items-center rounded-pill bg-paper px-5 font-sans text-detail font-semibold text-night transition-colors hover:bg-paper/90"
+              className="ui-quiet ui-on"
             >
               {t("community.tryAgain")}
             </button>
           ) : (
             <Link
               href="/community"
-              className="inline-flex min-h-11 items-center rounded-pill border border-paper/25 px-5 font-sans text-detail font-semibold text-paper transition-colors hover:border-paper/45"
+              className="ui-quiet"
             >
               {t("nav.community")}
             </Link>

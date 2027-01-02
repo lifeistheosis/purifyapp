@@ -64,7 +64,7 @@ describe("the sheet's rows", () => {
 
   it("check the reader's own in the house's fill, never in gold letters, and bring it into view as the sheet opens", () => {
     expect(list).toContain("aria-selected={active}");
-    expect(list).toContain('active ? "border-gold/45 bg-gold/15"');
+    expect(list).toContain('active && "bg-fill"');
     expect(list).toContain('{active ? <Check size={18} className="shrink-0 text-paper" /> : null}');
     expect(list).not.toMatch(/\btext-gold\b/);
     expect(list).toContain("ref={placeList}");
@@ -74,9 +74,9 @@ describe("the sheet's rows", () => {
   });
 
   it("are 44px to the touch, and mirror with the page in Arabic and Urdu", () => {
-    const button = /<button[\s\S]*?"(flex min-h-11[^"]*)"/.exec(list)?.[1] ?? "";
-    expect(button.split(/\s+/)).toContain("min-h-11");
-    expect(button).toContain("text-start");
+    const button = /<button[\s\S]*?"(ui-row[^"]*)"/.exec(list)?.[1] ?? "";
+    // The house's row: 52 tall, its words from the side the page reads from (app/pieces.css).
+    expect(button).toBe("ui-row");
     // A side fixed for one direction of reading would not mirror.
     expect(list).not.toMatch(/\b(?:text-left|text-right|ml-\d|mr-\d|pl-\d|pr-\d|left-0|right-0)\b/);
     // The two names spaced by their line, not by a margin on words that may run the other way (in Arabic,

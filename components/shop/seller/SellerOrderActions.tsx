@@ -13,7 +13,7 @@ import { cn } from "@/lib/cn";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 
 const field =
-  "w-full rounded-md border border-paper/15 bg-night px-4 py-3 font-sans text-ui text-paper placeholder:text-paper/55 focus:outline-none focus:border-paper/40 focus:ring-1 focus:ring-paper/20";
+  "ui-field";
 
 /**
  * The order's next moves, driven by the same transition map the API
@@ -112,7 +112,7 @@ export function SellerOrderActions({
             type="button"
             disabled={busy || (needsTracking && !trackingInput.trim())}
             onClick={() => apply(primary)}
-            className="tap-press inline-flex min-h-[48px] flex-1 items-center justify-center rounded-pill bg-paper px-8 font-sans text-ui font-semibold text-night hover:bg-paper/90 disabled:opacity-60 md:flex-none"
+            className="ui-full flex-1 md:flex-none"
           >
             {busy ? "Saving…" : SELLER_ACTION_LABELS[primary] ?? primary}
           </button>

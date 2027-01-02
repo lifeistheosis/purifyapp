@@ -78,7 +78,7 @@ export function SetPasswordForm() {
       <button
         type="submit"
         disabled={pending}
-        className="rounded-pill bg-paper text-night font-sans text-ui font-semibold py-3 hover:bg-paper/90 disabled:opacity-60 disabled:cursor-wait transition-colors"
+        className="ui-quiet ui-on"
       >
         {pending ? t("shop.storeSaving") : t("ui.setPasswordAndContinue")}
       </button>

@@ -82,7 +82,7 @@ describe("Where are you coming from?", () => {
       expect(html, b).toContain(`We${the("'")}ll start you with <b class="font-semibold text-paper">${the(lines[b])}</b>.`);
       const lit = buttons(html).filter((x) => x.pressed);
       expect(lit.map((x) => x.text), b).toEqual([the(en[`onboard.background.${b}`])]);
-      expect(lit[0].classes, b).toMatch(/\bbg-paper\b.*\bfont-semibold\b.*\btext-night\b/);
+      expect(lit[0].classes, b).toMatch(/\bbg-accent\b.*\bfont-semibold\b.*\btext-on\b/);
       // The way on, once there is a line to have read.
       expect(html, b).toContain(">Continue<");
     }
@@ -145,8 +145,8 @@ describe("its night and its light", () => {
   });
 
   it("marks a chosen pill by its own colour, and nothing glows: not the pill, the line's rule or the cross", () => {
-    // White on the night and ink on Parchment, from the palette's own two tokens (he took the glow out, 2026-12-26).
-    expect(/<button[^>]*aria-pressed="true"[^>]*>/.exec(draw("catholic"))?.[0]).toMatch(/\bbg-paper\b/);
+    // The look's accent, and what is written on it (he took the glow out, 2026-12-26).
+    expect(/<button[^>]*aria-pressed="true"[^>]*>/.exec(draw("catholic"))?.[0]).toMatch(/\bbg-accent\b/);
     for (const [rule] of CSS.matchAll(/^[^\n{}@]*\.(?:ob-pill|ob-says|ob-wf-)[^{}]*\{[^}]*\}/gm)) expect(rule).not.toMatch(/box-shadow|drop-shadow|text-shadow/);
   });
 

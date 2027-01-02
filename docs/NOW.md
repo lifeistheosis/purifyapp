@@ -1,6 +1,6 @@
 # Now
 
-One screen, rewritten when the state changes. 2027-01-02, 00:32 UTC.
+One screen, rewritten when the state changes. 2027-01-02, 00:50 UTC.
 
 **The goal:** `docs/plans/goal-5k.md`, by about the end of February 2027.
 
@@ -38,11 +38,11 @@ Cards: `docs/roles/`. The week's limit began anew on January 1, 08:00 UTC; next 
 | Section | Open chats | Also waits on him |
 |---|---|---|
 | Overseer | session_01VuYTwcJCPrC3T3E2SEebVH. It moves: read this row before each report | The SQL of notes 8, 32 and 36 |
-| Updates, the fixes | session_01VuYTwb9TWRL1o7moP6L9ES. The design's builder: session_01VuYTwaYnvmdAD3vmQFMGe2 | The app's fingerprint from Play Console |
-| Updates, Community | session_01VuYTwbJ6g5zKK1wxu8BdJY | |
-| Suggestions | session_01VuYTwbxx1yUArCCPjU5pa5 | |
-| Commentaries | session_01VuYTwc73g6fdGdr8Z8xLm4 | |
-| Theology | session_01VuYTwcBs9SigvwbF1sPNHf | His priest: the fasts first, then twelve pages (with Ven since January 1), the papacy study, the Pope's page, the front page. The letter to Souroti |
+| Updates | The fixes: session_01VuYTwb9TWRL1o7moP6L9ES. The design's builder: session_01VuYTwaYnvmdAD3vmQFMGe2. Purify Wrapped: session_01VuYTweDgLdHpJVFhUTKtqM | The app's fingerprint from Play Console |
+| Community | session_01VuYTwbJ6g5zKK1wxu8BdJY. Profiles: session_01VuYTwao8dqjq2PKxZpk7YK | |
+| Suggestions | session_01VuYTwbxx1yUArCCPjU5pa5. Discover: session_01VuYTwaFbagyiBTLpYiaeyK. Own pages: session_01VuYTwab6LWTNZgkyvpGrFt | |
+| Commentaries | session_01VuYTwc73g6fdGdr8Z8xLm4. The Library: session_01VuYTwckpHUNytZLBj1F6zk | |
+| Theology | session_01VuYTwcBs9SigvwbF1sPNHf. Chants, History: session_01VuYTwd7NoFzm2W9ztqE7dM | His priest: the fasts first, then twelve pages (with Ven since January 1), the papacy study, the Pope's page, the front page. The letter to Souroti |
 | Saint Additions | session_01VuYTwcUo8C9MXZpECamjaL | |
 | Admin | session_01VuYTwdApgEnCvcvxkgRBw9. Lost gifts (F-53): saved (`docs/plans/v2.1/desktop/gift-days/built.md`) | |
 | Posts | session_01VuYTwb81hVDYy7dUTUmqa9. The Orthodox edit (77) is with him. New: `docs/plans/promo-edits/edit-10/` | The new edit: his voice, its song (the stills have his yes) |

@@ -197,7 +197,7 @@ describe("the stage", () => {
     expect(stageBody.slice(cardAt)).toMatch(/\{s\.text\}/);
     // The card's ground is solid, so its words read at 4.5:1 on every palette, over land, sea and fire alike.
     const cardBlock = stageBody.slice(cardAt, stageBody.indexOf("{s.text}", cardAt));
-    expect(cardBlock).toMatch(/"col-start-1 row-start-1 self-end rounded-\[14px\] bg-night /);
+    expect(cardBlock).toMatch(/"col-start-1 row-start-1 self-end ui-window /);
     expect(cardBlock).not.toMatch(/bg-night\/\d/);
     // And a screen reader has every step's words in order, in the steps' own list.
     expect(stageCode).toMatch(/<li[\s\S]*?data-step=\{i\}[\s\S]*?className="sr-only">\s*\{s\.date\}[\s\S]*?className="sr-only">\s*\{s\.text\}/);

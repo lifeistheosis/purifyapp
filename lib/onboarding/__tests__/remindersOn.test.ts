@@ -58,10 +58,10 @@ describe("the moment reminders turn on", () => {
       expect(list[i], kind).toContain(">" + en[`onboard.reminders.${kind}Title`] + "<");
       expect(list[i], kind).toContain(">" + en[`onboard.reminders.${kind}Body`] + "<");
     });
-    // The way on, at the foot, the full white button.
+    // The way on, at the foot, the full button.
     const buttons = [...drawn.matchAll(/<button[^>]*>([^<]*)<\/button>/g)];
     expect(buttons.at(-1)?.[1]).toBe(en["onboard.continue"]);
-    expect(buttons.at(-1)?.[0]).toMatch(/\bbg-paper\b[^"]*\btext-night\b/);
+    expect(buttons.at(-1)?.[0]).toMatch(/\bui-full\b/);
   });
 
   it("shows the times just switched on, as the reader's language tells the time", () => {

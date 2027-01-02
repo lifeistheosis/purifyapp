@@ -12,7 +12,6 @@ import { TOP_PLATE } from "@/components/nav/topPlate";
 import { WayPlate, WayRow } from "@/components/prayers/mine/WayRow";
 import { ArrivingImage } from "@/components/ui/ArrivingImage";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { DOOR, DOOR_COLS, DOOR_OFF, DOOR_ON } from "@/components/ui/doors";
 import { Book } from "@/components/ui/icons/Book";
 import { Clock } from "@/components/ui/icons/Clock";
 import { Close } from "@/components/ui/icons/Close";
@@ -375,7 +374,7 @@ export function StartCampaign() {
                 <p className="font-heading font-semibold text-lede text-paper">{t("shop.signInToStartA")}</p>
                 <Link
                   href="/signin?next=/campaigns/new"
-                  className="mt-5 inline-flex min-h-11 items-center rounded-pill bg-paper px-5 font-sans text-detail font-semibold text-night hover:bg-paper/90"
+                  className="ui-quiet ui-on mt-5"
                 >
                   {t("common.signIn")}
                 </Link>
@@ -389,7 +388,7 @@ export function StartCampaign() {
                   </p>
                 ) : null}
                 {/* For whom: the doors, as making a post has them. */}
-                <div role="group" aria-label={t("shop.forTheLivingOrThe")} className={cn("mt-7 grid gap-[9px]", DOOR_COLS[doors.length])}>
+                <div role="group" aria-label={t("shop.forTheLivingOrThe")} className="ui-choice mt-7">
                   {doors.map((d) => (
                     <button
                       key={d.id}
@@ -399,7 +398,7 @@ export function StartCampaign() {
                         setWhom(d.id);
                         setError(null);
                       }}
-                      className={cn(DOOR, d.id === whom ? DOOR_ON : DOOR_OFF)}
+                      className="min-w-0 gap-1.5"
                     >
                       {d.icon}
                       <span className="max-w-full truncate">{d.label}</span>
@@ -620,10 +619,7 @@ export function StartCampaign() {
                 type="button"
                 onClick={() => void send()}
                 disabled={!ready}
-                className={cn(
-                  "hit-44 inline-flex h-9 shrink-0 items-center rounded-pill border px-[18px] font-sans text-ui font-semibold motion-safe:transition-colors",
-                  ready ? "compose-lit border-paper bg-paper text-night" : "border-paper/[0.14] bg-paper/[0.035] text-paper/40",
-                )}
+                className="ui-quiet ui-small ui-on hit-44 shrink-0"
               >
                 {busy ? t("community.replySending") : t("campaigns.create")}
               </button>
@@ -676,7 +672,7 @@ export function StartCampaign() {
                 aria-label={dayText(lastDayOf(today, Math.max(1, ownDays - 1)), locale)}
                 onClick={() => setOwnDays((d) => Math.max(1, d - 1))}
                 disabled={ownDays <= 1}
-                className="tap-press inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-paper/25 text-paper disabled:opacity-40"
+                className="ui-icon tap-press shrink-0 disabled:opacity-40"
               >
                 <Minus size={18} />
               </button>
@@ -689,7 +685,7 @@ export function StartCampaign() {
                 aria-label={dayText(lastDayOf(today, Math.min(MAX_DAYS, ownDays + 1)), locale)}
                 onClick={() => setOwnDays((d) => Math.min(MAX_DAYS, d + 1))}
                 disabled={ownDays >= MAX_DAYS}
-                className="tap-press inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-paper/25 text-paper disabled:opacity-40"
+                className="ui-icon tap-press shrink-0 disabled:opacity-40"
               >
                 <Plus size={18} />
               </button>
@@ -698,7 +694,7 @@ export function StartCampaign() {
           <button
             type="button"
             onClick={() => setOpened(null)}
-            className="mt-5 inline-flex min-h-11 items-center rounded-pill bg-paper px-5 font-sans text-detail font-semibold text-night transition-colors hover:bg-paper/90"
+            className="ui-quiet ui-on mt-5"
           >
             {t("common.done")}
           </button>
@@ -799,7 +795,7 @@ export function StartCampaign() {
           <button
             type="button"
             onClick={() => setOpened(null)}
-            className="mt-5 inline-flex min-h-11 items-center rounded-pill bg-paper px-5 font-sans text-detail font-semibold text-night transition-colors hover:bg-paper/90"
+            className="ui-quiet ui-on mt-5"
           >
             {t("common.done")}
           </button>

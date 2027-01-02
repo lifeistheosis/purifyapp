@@ -73,7 +73,7 @@ function ShareAnswer({ found }: { found: Found | null }) {
       <button
         type="button"
         onClick={go}
-        className="tap-press inline-flex h-11 items-center rounded-pill border border-paper/15 px-4 font-sans text-caption font-semibold text-paper/80 hover:border-paper/35"
+        className="ui-quiet"
       >
         {t("today.verse.shareAsPicture")}
       </button>
@@ -127,13 +127,13 @@ export function WhoSaidIt() {
               placeholder={t("whoSaidIt.placeholder")}
               rows={3}
               maxLength={600}
-              className="w-full resize-y rounded-[14px] border border-paper/10 bg-paper/[0.04] px-4 py-3 font-serif text-body leading-[1.6] text-paper placeholder:text-paper/55 focus:border-paper/30 focus:outline-none"
+              className="ui-field resize-y font-serif leading-[1.6] text-body"
             />
           </label>
           <button
             type="submit"
             disabled={state.kind === "busy"}
-            className="tap-press mt-3 inline-flex h-12 items-center rounded-pill bg-paper px-7 font-sans text-ui font-semibold text-night hover:bg-paper/90 disabled:opacity-60"
+            className="ui-full mt-3"
           >
             {state.kind === "busy" ? t("whoSaidIt.searching") : t("whoSaidIt.find")}
           </button>

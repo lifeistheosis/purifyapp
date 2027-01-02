@@ -83,19 +83,15 @@ export function CategoryChips({
               <Link
                 href={`/shop/category/${slug}`}
                 aria-current={active ? "page" : undefined}
-                className={cn(
-                  "tap-press inline-flex min-h-11 items-center gap-2 rounded-pill px-4 font-sans text-detail transition-colors",
-                  gold
-                    ? "bg-paper font-semibold text-night hover:bg-paper/90"
-                    : "bg-paper/[0.06] font-medium text-paper/80 hover:bg-paper/[0.11] hover:text-paper",
-                )}
+                data-on={gold || undefined}
+                className="ui-chip"
               >
                 {label}
                 {count !== null && count > 0 ? (
                   <span
                     className={cn(
                       "font-sans text-caption font-semibold tabular-nums",
-                      gold ? "text-night/65" : "text-paper/55",
+                      !gold && "text-quiet",
                     )}
                   >
                     {count}

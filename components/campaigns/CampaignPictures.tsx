@@ -189,7 +189,7 @@ export function CampaignPictures({
                   aria-label={t("common.previous")}
                   disabled={openAt <= 0}
                   onClick={() => setOpenId(pictures[openAt - 1].id)}
-                  className="tap-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-paper/25 text-paper disabled:opacity-40"
+                  className="ui-icon tap-press shrink-0 disabled:opacity-40"
                 >
                   <ChevronLeft size={18} className="rtl:-scale-x-100" />
                 </button>
@@ -198,7 +198,7 @@ export function CampaignPictures({
                 <button
                   type="button"
                   onClick={() => setRemoving(open.id)}
-                  className="tap-press inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-pill border border-paper/25 px-4 font-sans text-detail font-semibold text-paper hover:border-paper/45"
+                  className="ui-quiet min-w-0 flex-1"
                 >
                   <Erase size={16} className="shrink-0" />
                   <span className="truncate">{t("campaigns.pictureRemove")}</span>
@@ -211,7 +211,7 @@ export function CampaignPictures({
                     setReporting(open.id);
                     setOpenId(null);
                   }}
-                  className="tap-press inline-flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-pill border border-paper/25 px-4 font-sans text-detail font-semibold text-paper hover:border-paper/45"
+                  className="ui-quiet min-w-0 flex-1"
                 >
                   <Shield size={16} className="shrink-0" />
                   <span className="truncate">{t("campaigns.report.pictureTitle")}</span>
@@ -223,7 +223,7 @@ export function CampaignPictures({
                   aria-label={t("common.next")}
                   disabled={openAt >= pictures.length - 1}
                   onClick={() => setOpenId(pictures[openAt + 1].id)}
-                  className="tap-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-paper/25 text-paper disabled:opacity-40"
+                  className="ui-icon tap-press shrink-0 disabled:opacity-40"
                 >
                   <ChevronRight size={18} className="rtl:-scale-x-100" />
                 </button>
@@ -348,7 +348,7 @@ function AddPictureSheet({ open, campaignId, onClose, onAdded }: { open: boolean
           type="button"
           onClick={() => input.current?.click()}
           className={cn(
-            "tap-press inline-flex min-h-11 items-center gap-2 rounded-pill border border-paper/25 px-4 font-sans text-detail font-semibold text-paper hover:border-paper/45",
+            "ui-quiet",
             preview && "mt-3",
           )}
         >
@@ -393,7 +393,7 @@ function AddPictureSheet({ open, campaignId, onClose, onAdded }: { open: boolean
             type="button"
             onClick={() => void send()}
             disabled={!file || !adult || !consent || busy}
-            className="inline-flex min-h-11 items-center rounded-pill bg-paper px-5 font-sans text-detail font-semibold text-night transition-colors hover:bg-paper/90 disabled:opacity-40"
+            className="ui-quiet ui-on"
           >
             {busy ? t("campaigns.pictureUploading") : t("campaigns.picturesAdd")}
           </button>

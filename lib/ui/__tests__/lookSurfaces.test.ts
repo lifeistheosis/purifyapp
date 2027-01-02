@@ -114,13 +114,11 @@ const NAMED: Named = {
   "components/prayers/PrayerSlideshow.tsx: bg-[#1a1219]": "the ground of an icon's frame, under the icons themselves, which cover it",
   "components/ui/PurifyBadge.tsx: #0a0a0a": "Purify's own mark, white on black, the same everywhere it stands",
   "components/auth/PasswordInput.tsx: bg-[#e3a7a7]": "a step of the password's strength meter: a signal, the same on every palette",
-  "components/profile/ProfileDanger.tsx: bg-[#a31f24]": "the Church's red a step darker under the pointer, on the button that wipes this device: one red on every palette",
   "components/bible/VerseRow.tsx: rgba(183,176,163,0.45)": "a matched word's pill in the verse: a warm grey that reads on every palette, with the palette's own ink on it (its own note)",
   "components/bible/GreekLine.tsx: rgba(183,176,163,0.45)": "a matched Greek word's pill beside the verse (VerseRow's own, taken out with the Greek line in 2.0): a warm grey that reads on every palette, with the palette's own ink on it",
   "components/calendar/PhoneCalendar.tsx: rgb(${meta.rgb} / 0.13)": "the fast's own tone, the Church's register, laid thin over the page",
   "components/streak/StreakFlame.tsx: rgb(255 90 79 / ${strength})": "the streak's flame, its own red",
   "components/community/ActionMenu.tsx: bg-black/20": WELL,
-  "components/community/CommunityClient.tsx: bg-black/30": WELL,
   "components/community/profile/ProfileEditor.tsx: bg-black/55": DIM,
   "components/profile/ImageCropSheet.tsx: bg-black": "the ground a photograph is cropped on: " + DIM,
   "components/councils/DocumentsDoor.tsx: to-black/75": "a picture's scrim, so the words over the picture are read",
@@ -131,8 +129,6 @@ const NAMED: Named = {
   "components/billing/KeptPaywall.tsx: rgb(16 16 19 / 0.4)": SCRIM,
   "components/premium/PlanScreen.tsx: rgb(16 16 19 / 0.5)": SCRIM,
   "components/premium/PlanScreen.tsx: rgb(16 16 19 / 0.45)": SCRIM,
-  "components/ui/ConfirmDialog.tsx: rgba(0,0,0,0.45)": "the dim round the confirm dialog: " + DIM,
-  "components/ui/ConfirmDialog.tsx: rgba(183,176,163,0.45)": "a hairline in the confirm dialog that fades at both ends: a warm grey that reads on every palette",
   "components/shop/eikon/EikonBoutique.tsx: bg-[#0a0a0a]": EIKON_ROOM,
   "components/shop/eikon/EikonBoutique.tsx: bg-[#141414]": EIKON_ROOM,
 };
@@ -143,9 +139,6 @@ const NAMED: Named = {
  * rest"). Taken off when mended.
  */
 const WAITING: Named = {
-  "components/premium/PremiumUI.tsx: #1f1f22": "the Plus page's graphite cards (premiumCardBg, worn with dark-island): on a dark look they stay graphite, as the feast card did",
-  "components/premium/PremiumUI.tsx: #18181b": "the Plus page's graphite cards (premiumCardBg, worn with dark-island): on a dark look they stay graphite, as the feast card did",
-  "components/premium/PremiumUI.tsx: #131315": "the Plus page's graphite cards (premiumCardBg, worn with dark-island): on a dark look they stay graphite, as the feast card did",
   "components/marketing/ComingSoonLink.tsx: rgba(22, 18, 25, 0.92)": "the Coming soon plate over a sign-in button that is not ready, shown for a moment on a tap: dark on every palette and look",
 };
 
@@ -292,7 +285,7 @@ describe("the shop's feast card and its doors stand on the shop's own surfaces",
       const at = CSS.indexOf(`\n${cls} {`);
       expect(at, cls).toBeGreaterThan(-1);
       const body = CSS.slice(at, CSS.indexOf("}", at));
-      expect(body, cls).toContain("var(--color-night-soft)");
+      expect(body, cls).toMatch(/background: var\(--(?:card|fill)\);/);
       expect(body.match(SOLID) ?? [], cls).toEqual([]);
     }
   });

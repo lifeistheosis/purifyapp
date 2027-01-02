@@ -284,6 +284,6 @@ describe("the plate's cross", () => {
     // The page's tokens and white, nothing tinted.
     expect(plate).not.toMatch(/#[0-9a-f]{3,8}\b/i);
     expect(plate).not.toMatch(/\b(gold|amber|yellow|red|blue|green)\b/i);
-    expect(plate).toContain("bg-night-soft");
+    expect(plate).toContain("bg-fill");
   });
 });

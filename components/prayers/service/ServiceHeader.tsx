@@ -138,7 +138,7 @@ export function ServiceHeader({
         <button
           type="button"
           onClick={onBegin}
-          className="tap-press inline-flex min-h-[52px] w-full items-center justify-center rounded-[16px] bg-paper px-6 font-sans text-ui font-semibold text-night focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
+          className="ui-full w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
         >
           {t("today.prayNow.begin")}
         </button>

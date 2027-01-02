@@ -51,14 +51,14 @@ export function PrayTalkSwitch({
       aria-label={t("community.title")}
       // What the release's tour lights, and lets the reader try (lib/whatsNew/tour.ts).
       data-tour="community-halves"
-      className="community-halves relative grid h-[60px] grid-cols-2 rounded-[21px] border border-paper/[0.08] p-[5px]"
+      className="community-halves relative grid h-[52px] grid-cols-2 rounded-[14px] bg-fill p-[3px]"
     >
       {/* The raised half, under the words: it moves, the words stay. */}
       <span
         aria-hidden
         data-half={half}
         className={cn(
-          "community-half-thumb pointer-events-none absolute inset-y-[5px] start-[5px] w-[calc(50%-5px)] rounded-[16px]",
+          "community-half-thumb pointer-events-none absolute inset-y-[3px] start-[3px] w-[calc(50%-3px)] rounded-[11px] bg-accent",
           half === "talk" && "translate-x-full rtl:-translate-x-full",
         )}
       />
@@ -78,8 +78,8 @@ export function PrayTalkSwitch({
             }}
             onKeyDown={onKeyDown}
             className={cn(
-              "community-half tap-press relative z-[1] flex min-w-0 items-center justify-center gap-2 rounded-[16px] px-2 font-sans text-ui font-semibold leading-tight",
-              on ? "text-paper" : "text-paper/50 hover:text-paper/80",
+              "community-half tap-press relative z-[1] flex min-w-0 items-center justify-center gap-2 rounded-[11px] px-2 font-sans text-ui font-semibold leading-tight",
+              on ? "text-on" : "text-quiet",
             )}
           >
             {id === "pray" ? <Lampada size={20} className="shrink-0" /> : <ChatBubble size={20} className="shrink-0" />}

@@ -31,14 +31,14 @@ export function CatechismLook({ look, className }: { look: SmallLook; className?
       <Link
         href="/catechism"
         data-look="line"
-        className={cn("today-small tap-press flex items-center gap-3 border-y border-paper/8 py-[13px] pe-1 ps-1", className)}
+        className={cn("ui-card ui-row today-small", className)}
       >
         <Cross size={18} className="shrink-0 text-paper" />
         <span className="min-w-0 flex-1">
-          <span className="block font-sans text-ui font-semibold leading-snug text-paper">{t("catechism.card.eyebrow")}</span>
-          <span className="mt-0.5 block font-sans text-caption leading-snug text-paper/55">{t("catechism.title")}</span>
+          <span className="block font-sans text-body font-semibold leading-[1.3] text-paper">{t("catechism.card.eyebrow")}</span>
+          <span className="mt-0.5 block font-sans text-ui leading-[1.35] text-quiet">{t("catechism.title")}</span>
         </span>
-        <ChevronRight size={16} className="shrink-0 text-paper/40 rtl:-scale-x-100" />
+        <ChevronRight size={16} className="shrink-0 text-quiet rtl:-scale-x-100" />
       </Link>
     );
   }
@@ -48,15 +48,15 @@ export function CatechismLook({ look, className }: { look: SmallLook; className?
       href="/catechism"
       data-look="card"
       className={cn(
-        "ui-card today-small press-card flex items-center gap-3 px-[18px] py-4",
+        "ui-card ui-row today-small press-card",
         className,
       )}
     >
       <span className="min-w-0 flex-1">
         <span className="block font-sans text-caption font-semibold text-paper/60">{t("catechism.card.eyebrow")}</span>
-        <span className="mt-1 block font-heading text-lede font-semibold leading-snug text-paper">{t("catechism.title")}</span>
+        <span className="mt-1 block font-heading text-body font-semibold leading-[1.3] text-paper">{t("catechism.title")}</span>
       </span>
-      <span className="inline-flex min-h-11 shrink-0 items-center rounded-pill border border-paper/22 px-[18px] font-sans text-ui font-semibold text-paper">
+      <span className="ui-quiet shrink-0">
         {t("today.prayNow.begin")}
       </span>
     </Link>

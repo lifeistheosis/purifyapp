@@ -11,10 +11,10 @@ const rule = (name: string) => css.match(new RegExp(`\\.${name}\\s*\\{([^}]*)\\}
 describe("a cut-out photo in the admin", () => {
   it("stands on one flat tone, a step off the panel's own ground that a black piece still reads on", () => {
     const well = rule("thumbCut");
-    // The shop's own step (.shop-vitrine, app/globals.css), of the admin's ink into the admin's panel.
-    const shop = readFileSync(path.join(process.cwd(), "app/globals.css"), "utf8").match(/\.shop-vitrine\s*\{\s*background:\s*color-mix\(in srgb, var\(--color-paper\) (\d+)%, var\(--color-night-soft\)\);\s*\}/)?.[1];
-    expect(shop, "the shop's plate is one flat tone").toBeTruthy();
-    expect(well).toContain(`color-mix(in srgb, var(--adm-ink) ${shop}%, var(--adm-panel-2))`);
+    // The shop's plate is the look's `fill` (app/globals.css, .shop-vitrine); the admin has a panel of its own, so its step is said here.
+    const shop = readFileSync(path.join(process.cwd(), "app/globals.css"), "utf8").match(/\.shop-vitrine\s*\{([^}]*)\}/)?.[1] ?? "";
+    expect(shop.trim(), "the shop's plate is one flat tone").toBe("background: var(--fill);");
+    expect(well).toContain("color-mix(in srgb, var(--adm-ink) 9%, var(--adm-panel-2))");
     expect(well).not.toMatch(/gradient|shadow/);
   });
 

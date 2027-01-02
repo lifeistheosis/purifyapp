@@ -118,12 +118,7 @@ function Toggle({
       type="button"
       onClick={onChange}
       aria-pressed={on}
-      className={
-        "hit-44 inline-flex items-center gap-2 rounded-pill border px-4 h-[36px] font-sans text-detail font-medium transition-colors " +
-        (on
-          ? "border-gold text-night bg-gold hover:bg-gold/90"
-          : "border-paper/15 bg-paper/[0.04] text-paper/85 hover:bg-paper/10 hover:border-paper/30")
-      }
+      className="ui-chip"
     >
       <span
         aria-hidden
@@ -179,19 +174,14 @@ function SegGroup<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <div className="inline-flex rounded-pill border border-paper/15 bg-paper/[0.04] p-1">
+    <div className="ui-choice w-fit max-w-full">
       {options.map((o) => (
         <button
           key={o.value}
           type="button"
           onClick={() => onChange(o.value)}
           aria-pressed={value === o.value}
-          className={
-            "hit-44 font-sans text-detail font-medium rounded-pill px-3 py-1 transition-colors duration-150 " +
-            (value === o.value
-              ? "bg-paper text-night"
-              : "text-paper/65 hover:text-paper")
-          }
+          className="px-3"
         >
           {o.label}
         </button>

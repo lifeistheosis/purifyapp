@@ -207,7 +207,7 @@ export function FastingTrackerClient() {
         <section
           aria-labelledby={`${ids}-today`}
           data-fast-today=""
-          className="ui-card dark-island reveal-rise relative mt-7 overflow-hidden px-5 pb-5 pt-5"
+          className="ui-card reveal-rise relative mt-7 overflow-hidden px-5 pb-5 pt-5"
           style={{ animationDelay: "120ms" }}
         >
           <p className="font-sans text-caption font-semibold text-paper/60">{t("calendar.todayLink")}</p>

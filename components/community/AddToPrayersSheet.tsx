@@ -78,7 +78,7 @@ export function AddToPrayersSheet({
               type="button"
               onClick={keep}
               disabled={chosen.length === 0}
-              className="inline-flex min-h-11 items-center rounded-pill bg-paper px-5 font-sans text-detail font-semibold text-night transition-colors hover:bg-paper/90 disabled:opacity-40"
+              className="ui-quiet ui-on"
             >
               {existing ? t("common.save") : t("community.wallAdd")}
             </button>
@@ -86,7 +86,7 @@ export function AddToPrayersSheet({
               <button
                 type="button"
                 onClick={takeOut}
-                className="inline-flex min-h-11 items-center rounded-pill border border-paper/25 px-5 font-sans text-detail font-semibold text-paper/85 transition-colors hover:border-paper/45"
+                className="ui-quiet"
               >
                 {t("community.wallTakeOut")}
               </button>

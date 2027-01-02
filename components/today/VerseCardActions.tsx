@@ -27,9 +27,7 @@ import { exported } from "@/lib/errors/exported";
  */
 const PictureSheet = openedByTap(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")));
 
-/** A round action, as the owner's pick B of round 10 draws them: a ring on a breath of white. */
-const ROUND =
-  "tap-press grid h-11 w-11 place-items-center rounded-full border bg-paper/[0.04] text-paper motion-safe:transition-colors hover:bg-paper/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper";
+const ROUND = "tap-press ui-icon";
 
 /**
  * The Verse of the Day's actions (1.8, the owner's pick B of round 10, "The
@@ -247,7 +245,7 @@ export function VerseCardActions({
           onClick={toggleFav}
           aria-pressed={fav}
           aria-label={t("common.save")}
-          className={cn(ROUND, fav ? "border-paper/45" : "border-paper/15")}
+          className={ROUND}
         >
           <Heart size={19} filled={fav} />
         </button>
@@ -262,7 +260,7 @@ export function VerseCardActions({
               });
             }}
             aria-label={heard.playing ? t("readAloud.pause") : t("readAloud.listen")}
-            className={cn(ROUND, heard.playing ? "border-paper/45" : "border-paper/15")}
+            className={ROUND}
           >
             {/* The triangle's weight sits left of its box: a pixel right centres
                 it. It points right in every language, as media controls do, so
@@ -286,7 +284,7 @@ export function VerseCardActions({
             setPicture(true);
           }}
           aria-label={t("common.share")}
-          className={cn(ROUND, "border-paper/15")}
+          className={ROUND}
         >
           <Share size={19} />
         </button>
@@ -305,7 +303,7 @@ export function VerseCardActions({
         {toast && (
           <div
             role="status"
-            className="absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-paper px-3 py-1 font-sans text-caption font-semibold text-night shadow-float"
+            className="absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-accent px-3 py-1 font-sans text-caption font-semibold text-on shadow-float"
           >
             {toast}
           </div>

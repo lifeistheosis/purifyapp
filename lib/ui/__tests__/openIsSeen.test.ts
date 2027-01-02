@@ -19,7 +19,7 @@ describe("a sheet that opens", () => {
     expect(sheet.match(/md:hidden/g)).toHaveLength(1);
     expect(sheet).toContain('(card ? "" : "md:hidden native-md-block ")');
     // The card's own shape goes with being drawn: a bar across a wide screen reads as a mistake.
-    expect(sheet).toContain('card && "md:mx-auto md:max-w-[440px] md:bottom-6 md:rounded-3xl md:border"');
+    expect(sheet).toContain('card && "md:mx-auto md:max-w-[440px] md:bottom-6 md:rounded-[28px] md:border md:border-line md:shadow-float"');
     expect(sheet).not.toMatch(/\{desktop|\(desktop \?|desktop && /);
   });
 });

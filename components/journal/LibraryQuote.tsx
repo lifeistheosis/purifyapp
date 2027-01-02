@@ -103,8 +103,8 @@ function GroupName({ name, mark = false }: { name: string; mark?: boolean }) {
   );
 }
 
-/** The sheet's row: a name, one line, the chevron; a hairline between rows (.theology-rule). */
-const SHEET_ROW = "theology-row tap-press flex min-h-[52px] w-full min-w-0 items-center gap-3 rounded-[14px] px-1 py-2 text-start";
+/** The sheet's row: a name, one line, the chevron; a hairline between rows (.). */
+const SHEET_ROW = "ui-row min-w-0";
 
 export function LibraryQuote({
   onPick,
@@ -259,7 +259,7 @@ export function LibraryQuote({
             <GroupName name={t("bible.eyebrow")} />
             <ul>
               {verses.map((b) => (
-                <li key={`${b.book}-${b.chapter}-${b.from}`} className="theology-rule">
+                <li key={`${b.book}-${b.chapter}-${b.from}`}>
                   <button type="button" onPointerDown={(e) => e.preventDefault()} onClick={() => onPick(b)} className={SHEET_ROW}>
                     <span className="min-w-0 flex-1 font-sans text-ui font-semibold text-paper">{verseLabel(b)}</span>
                     <ChevronRight aria-hidden size={14} className="shrink-0 text-paper/50 rtl:-scale-x-100" />
@@ -274,7 +274,7 @@ export function LibraryQuote({
             <GroupName name={t(g.key)} mark={locked} />
             <ul>
               {g.pages.map((p) => (
-                <li key={p.id} className="theology-rule">
+                <li key={p.id}>
                   <button type="button" data-quote-page={p.href} onPointerDown={(e) => e.preventDefault()} onClick={() => open(p)} className={SHEET_ROW}>
                     <span className="min-w-0 flex-1">
                       <span className="block font-sans text-ui font-semibold leading-tight text-paper">{p.label}</span>
@@ -310,7 +310,7 @@ export function LibraryQuote({
           <li key={`${b.book}-${b.chapter}-${b.from}`}>
             <button type="button" onPointerDown={(e) => e.preventDefault()} onClick={() => onPick(b)} className={ROW}>
               <Book size={18} className="shrink-0 text-paper/80" />
-              <span className="min-w-0 flex-1 truncate">{verseLabel(b)}</span>
+              <span className="min-w-0 flex-1"><span className="line-clamp-2">{verseLabel(b)}</span></span>
             </button>
           </li>
         ))}
@@ -319,8 +319,8 @@ export function LibraryQuote({
             <button type="button" data-quote-page={p.href} onPointerDown={(e) => e.preventDefault()} onClick={() => open(p)} className={ROW}>
               <span className="shrink-0 text-paper/80">{iconFor(p)}</span>
               <span className="min-w-0 flex-1 leading-tight">
-                <span className="block truncate">{p.label}</span>
-                {p.sublabel ? <span className="block truncate text-detail text-paper/80">{p.sublabel}</span> : null}
+                <span className="line-clamp-2">{p.label}</span>
+                {p.sublabel ? <span className="line-clamp-2 text-detail text-paper/80">{p.sublabel}</span> : null}
               </span>
               {locked && quoteNeedsPlus(p.href) ? <PlusMark className="shrink-0" /> : null}
             </button>
@@ -329,7 +329,7 @@ export function LibraryQuote({
         <li>
           <button type="button" data-quote-own="" onPointerDown={(e) => e.preventDefault()} onClick={onOwn} className={ROW}>
             <ChatBubble size={18} className="shrink-0 text-paper/80" />
-            <span className="min-w-0 flex-1 truncate">{t("journal.page.quoteOwn")}</span>
+            <span className="min-w-0 flex-1">{t("journal.page.quoteOwn")}</span>
           </button>
         </li>
       </ul>

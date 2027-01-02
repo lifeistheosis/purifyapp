@@ -141,7 +141,7 @@ export function LegalContents({ rail = false }: { rail?: boolean }) {
                 type="button"
                 aria-current={i === reading ? "true" : undefined}
                 onClick={() => goTo(s)}
-                className="theology-row flex min-h-11 w-full items-center rounded-[12px] px-2 py-2 text-start font-sans text-detail leading-[1.3] text-paper/65 aria-[current]:font-semibold aria-[current]:text-paper"
+                className="ui-row text-ui text-quiet aria-[current]:font-semibold aria-[current]:text-paper"
               >
                 {name(s)}
               </button>
@@ -163,7 +163,7 @@ export function LegalContents({ rail = false }: { rail?: boolean }) {
         // The list is let down under the row and what follows glides, as a
         // change inside the page (lib/ui/inPageMove.ts), where it was cut (Gate 2.0).
         onClick={() => movePage(() => setOpen((was) => !was), { grows: [anchor.current] })}
-        className="theology-row flex min-h-[52px] w-full items-center gap-3 rounded-[14px] px-2.5 text-start"
+        className="ui-row"
       >
         <span className="min-w-0 flex-1 font-heading text-body font-semibold leading-tight text-paper">{t("saints.contents")}</span>
         {sections.length > 0 ? <span className={WAY_FACT}>{sections.length}</span> : null}
@@ -171,11 +171,11 @@ export function LegalContents({ rail = false }: { rail?: boolean }) {
       </button>
       <ul id={list} hidden={!open}>
         {sections.map((s, i) => (
-          <li key={i} className="theology-rule">
+          <li key={i}>
             <button
               type="button"
               onClick={() => goTo(s)}
-              className="theology-row flex min-h-11 w-full items-center rounded-[12px] px-2.5 py-2 text-start font-serif text-ui leading-[1.3] text-paper/88"
+              className="ui-row"
             >
               {name(s)}
             </button>

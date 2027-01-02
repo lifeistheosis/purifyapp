@@ -30,8 +30,8 @@ export function DropProgress({
 }) {
   if (claimStatus === "cancelled") {
     return (
-      <div className="rounded-lg border border-paper/12 bg-paper/[0.03] p-4">
-        <span className="inline-flex items-center rounded-pill border border-paper/20 bg-paper/[0.06] px-2.5 py-1 font-sans text-caption font-semibold text-paper/60">
+      <div className="ui-card p-4">
+        <span className="inline-flex items-center rounded-pill bg-fill px-2.5 py-1 font-sans text-caption font-semibold text-quiet">
           Cancelled
         </span>
         <p className="mt-2.5 font-sans text-caption text-paper/55 leading-[1.55]">
@@ -55,7 +55,7 @@ export function DropProgress({
       : null;
 
   return (
-    <div className="rounded-lg border border-paper/12 bg-paper/[0.03] p-4">
+    <div className="ui-card p-4">
       <ol className="flex items-center gap-1.5">
         {CLAIM_STEPS.map((s, i) => (
           <li key={s} className="flex-1">
@@ -63,7 +63,7 @@ export function DropProgress({
               aria-hidden
               className={cn(
                 "block h-1 rounded-full transition-colors",
-                i <= reached ? "bg-gold" : "bg-paper/12",
+                i <= reached ? "bg-accent" : "bg-fill",
               )}
             />
             <span
@@ -104,7 +104,7 @@ export function DropProgress({
               href={link.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-2.5 inline-flex min-h-11 items-center gap-1 rounded-pill border border-gold/45 bg-gold/12 px-3.5 py-2 font-sans text-detail font-semibold text-gold-pale"
+              className="ui-quiet mt-2.5"
             >
               Track your parcel
               <ArrowUpLeft size={13} aria-hidden className="shrink-0 -scale-x-100 rtl:scale-x-100" />

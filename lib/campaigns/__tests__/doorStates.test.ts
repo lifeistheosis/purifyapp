@@ -292,7 +292,7 @@ describe("the page that stands at a campaign's address", () => {
 
   it("each control is 44 to the touch, and nothing here is a fixed colour", () => {
     const code = read("components/campaigns/CampaignsClosed.tsx");
-    expect(code.match(/min-h-11/g)).toHaveLength(2);
+    expect(code.match(/"ui-quiet(?: ui-on)?"/g)).toHaveLength(2);
     expect(code).not.toMatch(/#[0-9a-f]{3,8}\b|text-white|bg-black/i);
   });
 

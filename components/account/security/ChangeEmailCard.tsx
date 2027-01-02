@@ -81,7 +81,7 @@ export function ChangeEmailCard({ currentEmail, pendingEmail = null }: { current
             value={next}
             onChange={(e) => setNext(e.target.value)}
             placeholder={t("ui.newSomewhereCom")}
-            className="w-full bg-paper/[0.04] border border-paper/20 rounded-pill px-4 py-3 font-sans text-ui text-paper placeholder:text-paper/55 focus:outline-none focus:border-paper/55 transition-colors"
+            className="ui-field"
           />
         </div>
         {error ? (
@@ -95,7 +95,7 @@ export function ChangeEmailCard({ currentEmail, pendingEmail = null }: { current
         <button
           type="submit"
           disabled={pending}
-          className="self-start min-h-11 rounded-pill bg-paper text-night font-sans text-detail font-semibold px-5 py-2.5 hover:bg-paper/90 disabled:opacity-60 disabled:cursor-wait transition-colors"
+          className="ui-quiet ui-on self-start"
         >
           {pending ? t("forgot.pending") : t("ui.sendConfirmation")}
         </button>

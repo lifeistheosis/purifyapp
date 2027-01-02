@@ -55,7 +55,7 @@ export function GatheringPages({ title, readOnly = false }: { title: string; rea
       </h2>
       <ul className={cn(FLOR_TRAY, "mt-2.5")}>
         {pages.map((p) => (
-          <li key={p.id} className="theology-rule">
+          <li key={p.id}>
             <button
               type="button"
               data-gathering-page-row={p.id}
@@ -86,7 +86,7 @@ export function GatheringPages({ title, readOnly = false }: { title: string; rea
           </li>
         ))}
         {readOnly ? null : (
-          <li className="theology-rule">
+          <li>
             <button
               type="button"
               data-gathering-write=""

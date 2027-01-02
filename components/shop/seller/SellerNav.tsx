@@ -49,12 +49,7 @@ export function SellerNav({ storeName }: { storeName: string }) {
                 <Link
                   href={s.href}
                   aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "inline-flex min-h-11 items-center rounded-pill px-3.5 py-1.5 font-sans text-detail font-medium transition-colors",
-                    active
-                      ? "bg-paper text-night"
-                      : "text-paper/70 hover:text-paper border border-paper/15 bg-paper/[0.03]",
-                  )}
+                  className="ui-chip"
                 >
                   {s.label}
                 </Link>

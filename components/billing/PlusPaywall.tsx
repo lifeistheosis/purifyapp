@@ -662,7 +662,7 @@ export function SignedOutFoot({ place }: { place: BuyPlace }) {
       <p className="mx-auto max-w-[320px] text-center font-sans text-ui leading-relaxed text-paper/70">
         {t("plus.screen.signedOut")}
       </p>
-      <Link href="/signin?next=/pricing" onClick={() => markAccountFrom("plus")} className={cn(PREMIUM_CTA, "mt-5 min-h-14 w-full text-lede")}>
+      <Link href="/signin?next=/pricing" onClick={() => markAccountFrom("plus")} className={cn(PREMIUM_CTA, "mt-5 w-full")}>
         {t("plus.screen.signIn")}
       </Link>
       <BilledLine place={place} />
@@ -750,7 +750,7 @@ export function LifeUpgrade({ youPay, credit, founding, busy, onBuy }: { youPay:
             ? t("plus.life.upgradeCredit", { price: youPay, credit })
             : t("plus.life.upgrade", { price: youPay })}
       </p>
-      <button type="button" onClick={onBuy} disabled={busy} className={cn(PREMIUM_CTA, "mt-3 min-h-[50px] w-full text-[16px]")}>
+      <button type="button" onClick={onBuy} disabled={busy} className={cn(PREMIUM_CTA, "mt-3 w-full")}>
         {busy ? t("plus.opening") : t(founding ? "plus.life.ctaFounding" : "plus.life.cta")}
       </button>
     </div>
@@ -783,7 +783,7 @@ function TierSwitch({
 }) {
   const { t } = useTranslate();
   return (
-    <div className="flex gap-1 rounded-pill bg-paper/[0.06] p-1">
+    <div className="ui-choice">
       {(["plus", "pro"] as const).map((x) => {
         const on = tier === x;
         return (
@@ -792,10 +792,7 @@ function TierSwitch({
             type="button"
             onClick={() => onSwitch(x)}
             aria-pressed={on}
-            className={cn(
-              "paywall-choice min-h-11 flex-1 rounded-pill px-4 text-center font-sans text-ui font-semibold",
-              on ? "bg-paper text-night" : "text-paper/60 hover:text-paper",
-            )}
+            className="paywall-choice"
           >
             {x === "pro" ? t("nav.proPill") : t("nav.plusPill")}
           </button>

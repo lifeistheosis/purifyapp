@@ -85,14 +85,14 @@ export function CampaignNames({ Medallion }: { Medallion: MedallionPart }) {
             <button
               type="button"
               onClick={() => keep(c)}
-              className="tap-press inline-flex min-h-11 items-center rounded-pill bg-paper px-5 font-sans text-detail font-semibold text-night"
+              className="ui-quiet ui-on"
             >
               {t("campaigns.keep.yes")}
             </button>
             <button
               type="button"
               onClick={() => updateCarried((all) => answered(all, c.id))}
-              className="tap-press inline-flex min-h-11 items-center rounded-pill px-5 font-sans text-detail font-semibold text-paper/85 ring-1 ring-inset ring-paper/25"
+              className="ui-quiet"
             >
               {t("campaigns.keep.no")}
             </button>

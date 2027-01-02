@@ -72,8 +72,16 @@ describe("the lights", () => {
     expect(bodies('.community-tab[aria-selected="true"]::before')).toMatch(/background/);
   });
 
+  it("stands on the look's own card, fill and line, which every WebView can draw", () => {
+    for (const sel of [".community-rail", ".community-clergy-answer"]) {
+      const body = bodies(sel);
+      expect(body, sel).toMatch(/var\(--(?:card|fill|line|accent|quiet|ink)\)/);
+      expect(body, sel).not.toMatch(/background[^;]*color-mix\(/);
+    }
+  });
+
   it("each colour mix has a plain value before it, for a WebView without color-mix", () => {
-    for (const sel of [".community-half-thumb", ".verified-tick-disc", ".community-rail", ".community-quote", ".community-campaign", ".community-head-shade"]) {
+    for (const sel of [".verified-tick-disc", ".community-head-shade"]) {
       const body = bodies(sel);
       const mix = body.indexOf("color-mix(");
       expect(mix, sel).toBeGreaterThan(-1);

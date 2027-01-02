@@ -78,7 +78,7 @@ export function StartHere() {
             <li key={step.id}>
               <Link
                 href={step.href}
-                className="tap-press group flex min-h-[72px] items-center gap-4 py-4 active:bg-paper/[0.04]"
+                className="ui-row group"
               >
                 {/* 50, a share the faint-text rules draw at each palette's own
                     safe strength: at 35 the numbers were 2.05:1 on Light,
@@ -90,16 +90,16 @@ export function StartHere() {
                   {i + 1}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-heading text-body font-semibold leading-snug text-paper/90 motion-safe:transition-colors group-hover:text-paper">
+                  <span className="block font-heading text-body font-semibold leading-[1.3] text-paper/90 motion-safe:transition-colors group-hover:text-paper">
                     <T k={step.titleKey} />
                   </span>
-                  <span className="mt-1 block font-sans text-detail leading-snug text-paper/60">
+                  <span className="mt-1 block font-sans text-ui leading-[1.35] text-quiet">
                     <T k={step.bodyKey} />
                   </span>
                 </span>
                 <ChevronRight
                   size={16}
-                  className="shrink-0 text-paper/40 motion-safe:transition-colors group-hover:text-paper/70 rtl:-scale-x-100"
+                  className="shrink-0 text-quiet motion-safe:transition-colors group-hover:text-paper/70 rtl:-scale-x-100"
                 />
               </Link>
             </li>

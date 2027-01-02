@@ -84,23 +84,23 @@ export function BibleRow({
           : `${t(`bible.translationNote.${bible.id}`)} · ${size}`;
 
   return (
-    <li className={cn("rounded-md border", current ? "border-gold/45 bg-gold/15" : "border-transparent")}>
+    <li className={cn(current && "-mx-3 rounded-[14px] bg-fill px-3")}>
       <div className="flex items-center">
         <button
           type="button"
           aria-current={current ? "true" : undefined}
           aria-label={ready ? undefined : t("bible.downloads.downloadAria", { name: bible.title, size })}
           onClick={ready ? onChoose : download}
-          className={cn("flex min-w-0 flex-1 items-center gap-3 rounded-md px-3 py-3 text-start", !current && "hover:bg-paper/[0.04]")}
+          className={cn("ui-row min-w-0 flex-1", !current && "hover:bg-paper/[0.04]")}
         >
           <span className="min-w-0 flex-1">
-            <span className="block font-sans text-ui font-semibold text-paper">
+            <span className="block font-sans text-body font-semibold text-paper">
               {/* Its own direction inside, the row's alignment outside: the Arabic name reads right to left and starts where the others do. */}
               <span lang={bible.textLang} dir={textDir(bible.textLang)}>
                 {bible.title}
               </span>
             </span>
-            <span lang={locale} dir={textDir(locale)} aria-live={downloading ? "polite" : undefined} className="mt-0.5 block font-sans text-caption text-paper/50">
+            <span lang={locale} dir={textDir(locale)} aria-live={downloading ? "polite" : undefined} className="mt-0.5 block font-sans text-ui text-quiet">
               {note}
             </span>
           </span>

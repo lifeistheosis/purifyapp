@@ -107,7 +107,7 @@ export function ProfileHoverCard({
         <button
           type="button"
           onClick={() => onOpen(target.handle, target.seed)}
-          className="relative mt-3 inline-flex h-11 w-full items-center justify-center rounded-pill border border-paper/20 font-sans text-detail font-semibold text-paper/85 hover:border-paper/40 hover:text-paper"
+          className="ui-quiet relative mt-3 w-full"
         >
           {t("profile.openProfile")}
         </button>

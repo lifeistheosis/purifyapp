@@ -12,7 +12,6 @@ import { useUpgradeModal } from "@/components/billing/UpgradeModal";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { useCandleSeasonOn } from "@/components/reader/CandleVeil";
 import { usePlusReadingModes } from "@/components/reader/usePlusReadingModes";
-import { cn } from "@/lib/cn";
 import { CANDLE_SEASON_KEY } from "@/lib/reader/candleSeason";
 
 /** The event every reader preference sends when it changes; the veil listens for it. */
@@ -42,7 +41,7 @@ export function useCandleSeason(): { on: boolean; set: (on: boolean) => void; lo
 }
 
 /** The switch in the reader's settings, under Candlelight at Vespers: its name, what it does, On or Off. */
-export function CandleSeasonToggle({ touch }: { touch: boolean }) {
+export function CandleSeasonToggle() {
   const { t } = useTranslate();
   const { on, set, locked } = useCandleSeason();
   return (
@@ -50,17 +49,11 @@ export function CandleSeasonToggle({ touch }: { touch: boolean }) {
       type="button"
       aria-pressed={on}
       onClick={() => set(!on)}
-      className={cn(
-        "mt-2.5 flex w-full items-center gap-3 rounded-[14px] border px-3.5 text-start font-sans transition-colors",
-        touch ? "min-h-14 py-2.5" : "min-h-12 py-2",
-        on
-          ? "border-paper bg-paper text-night"
-          : "border-paper/15 bg-paper/[0.04] text-paper/85 hover:border-paper/30 hover:bg-paper/10",
-      )}
+      className="ui-row w-full text-start"
     >
       <span className="min-w-0 flex-1">
-        <span className="block text-detail font-semibold leading-tight">{t("bible.season.title")}</span>
-        <span className={cn("mt-0.5 block text-caption leading-snug", on ? "text-night/70" : "text-paper/55")}>
+        <span className="block font-semibold">{t("bible.season.title")}</span>
+        <span className="block text-ui leading-[1.35] text-quiet">
           {t("bible.season.hint")}
         </span>
         {locked ? (
@@ -68,7 +61,7 @@ export function CandleSeasonToggle({ touch }: { touch: boolean }) {
           <span className="mt-0.5 block text-detail font-semibold tracking-[0.6px] text-gold-pale/80">Purify Plus</span>
         ) : null}
       </span>
-      <span className="shrink-0 text-detail font-semibold">{on ? t("common.on") : t("common.off")}</span>
+      <span aria-hidden data-on={on || undefined} className="ui-switch" />
     </button>
   );
 }

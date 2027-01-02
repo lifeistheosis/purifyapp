@@ -207,10 +207,8 @@ export function BuyBar({
                 type="button"
                 onClick={handleAddToCart}
                 className={cn(
-                  "tap-press inline-flex min-h-12 items-center justify-center rounded-pill border px-4 font-sans text-ui font-semibold transition-colors md:order-2",
-                  added
-                    ? "border-emerald-300/50 bg-emerald-500/15 text-emerald-300"
-                    : "border-paper/25 text-paper hover:border-paper/50",
+                  "ui-quiet min-h-13 px-4 md:order-2",
+                  added && "text-green",
                 )}
               >
                 {added ? `${t("shop.addedToCart")} ✓` : t("shop.addToCart")}
@@ -219,7 +217,7 @@ export function BuyBar({
                 type="button"
                 onClick={startCheckout}
                 disabled={busy}
-                className="tap-press inline-flex min-h-12 items-center justify-center rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night hover:bg-paper/90 disabled:cursor-wait disabled:opacity-70 md:order-1"
+                className="ui-full md:order-1"
               >
                 {busy ? t("shop.openingCheckout") : t("shop.buyNow")}
               </button>
@@ -272,7 +270,7 @@ export function BuyBar({
             </p>
             <Link
               href={notifyHref}
-              className="tap-press inline-flex min-h-12 shrink-0 items-center justify-center rounded-pill border border-paper/25 px-6 font-sans text-ui font-semibold text-paper hover:border-paper/50"
+              className="ui-quiet shrink-0"
             >
               {t("shop.notifyMe")}
             </Link>
@@ -280,7 +278,7 @@ export function BuyBar({
         ) : (
           <Link
             href={notifyHref}
-            className="tap-press mt-2.5 flex min-h-12 w-full items-center justify-center rounded-pill border border-paper/25 px-6 font-sans text-ui font-semibold text-paper hover:border-paper/50 md:mt-5"
+            className="ui-quiet mt-2.5 flex w-full md:mt-5"
           >
             {t("shop.requestThisItem")}
           </Link>

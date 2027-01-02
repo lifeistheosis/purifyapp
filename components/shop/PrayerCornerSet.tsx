@@ -164,7 +164,7 @@ export function PrayerCornerSet({
             type="button"
             onClick={addSet}
             disabled={complete && !justAdded}
-            className="tap-press inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 rounded-pill border border-paper/25 px-5 font-sans text-ui font-semibold text-paper transition-colors hover:border-paper/50 tab:w-auto tab:self-start lg:min-h-12 lg:px-6 xl:self-auto"
+            className="ui-quiet w-full shrink-0 tab:w-auto tab:self-start lg:min-h-12 lg:px-6 xl:self-auto"
           >
             {complete || justAdded ? <Check size={17} /> : null}
             {complete || justAdded ? t("shop.setInCart") : t("shop.setAdd")}
@@ -265,10 +265,8 @@ export function PrayerCornerSet({
           onClick={addSet}
           disabled={complete && !justAdded}
           className={cn(
-            "tap-press inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-pill px-6 font-sans text-ui font-semibold transition-colors",
-            complete || justAdded
-              ? "border border-emerald-300/50 bg-emerald-400/10 text-emerald-300"
-              : "bg-paper text-night hover:bg-paper/90",
+            "tap-press shrink-0",
+            complete || justAdded ? "ui-quiet min-h-[52px] text-green" : "ui-full",
           )}
         >
           {complete || justAdded ? <Check size={17} /> : null}

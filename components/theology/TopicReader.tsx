@@ -138,7 +138,7 @@ export function TopicReader({
           data-study-stats=""
           data-mock-allow="stripe"
           data-mock-why="the lines between the study's three figures"
-          className="ui-group saint-head-in mt-5 flex items-stretch"
+          className="ui-card saint-head-in mt-5 flex items-stretch p-0"
           style={{ "--i": 2 } as CSSProperties}
         >
           {minutes ? (
@@ -147,12 +147,12 @@ export function TopicReader({
               <T k="bible.minRead" replacements={{ minutes }} />
             </span>
           ) : null}
-          <span className="flex min-h-[54px] min-w-0 flex-1 items-center justify-center gap-2 border-s border-paper/7 px-2 text-center font-sans text-detail font-semibold leading-tight text-paper first:border-s-0">
+          <span className="flex min-h-[54px] min-w-0 flex-1 items-center justify-center gap-2 border-s border-line px-2 text-center font-sans text-detail font-semibold leading-tight text-paper first:border-s-0">
             <TimelineList size={17} className="shrink-0 text-paper/60" />
             <T k="study.theology.partCount" count={parts.length} />
           </span>
           {fathers.length > 0 ? (
-            <span className="flex min-h-[54px] min-w-0 flex-1 items-center justify-center gap-2 border-s border-paper/7 px-2 text-center font-sans text-detail font-semibold leading-tight text-paper">
+            <span className="flex min-h-[54px] min-w-0 flex-1 items-center justify-center gap-2 border-s border-line px-2 text-center font-sans text-detail font-semibold leading-tight text-paper">
               <HaloedHead size={17} className="shrink-0 text-paper/60" />
               <T k="study.theology.fatherCount" count={fathers.length} />
             </span>
@@ -192,22 +192,22 @@ function ScripturePart({ body }: { body: TheologyBody }) {
       </PartLabel>
       <ul className="ui-group mt-2 overflow-hidden py-1">
         {refs.map((s, i) => (
-          <li key={i} className="theology-rule">
+          <li key={i}>
             <Link
               href={scriptureHref(s.bibleRef ?? s.ref)}
-              className="theology-row mx-1.5 flex items-start gap-3 rounded-[14px] px-3 py-3 theology-row-leaves"
+              className="ui-row"
             >
               <span className="min-w-0 flex-1">
-                <span lang="en" dir="ltr" className="block font-sans text-ui font-semibold text-paper rtl:text-right">
+                <span lang="en" dir="ltr" className="block font-sans text-body font-semibold text-paper rtl:text-right">
                   {s.ref}
                 </span>
                 {s.note ? (
-                  <span lang="en" dir="ltr" className="mt-1 block font-serif text-detail leading-[1.55] text-paper/65 rtl:text-right">
+                  <span lang="en" dir="ltr" className="mt-1 block font-serif text-ui leading-[1.35] text-quiet rtl:text-right">
                     {s.note}
                   </span>
                 ) : null}
               </span>
-              <ChevronRight size={14} className="mt-1 shrink-0 text-paper/32 rtl:-scale-x-100" />
+              <ChevronRight size={14} className="mt-1 shrink-0 text-quiet rtl:-scale-x-100" />
             </Link>
           </li>
         ))}
@@ -239,8 +239,8 @@ function RelatedPart({ body, groups, events }: { body: TheologyBody; groups: Rel
             {studies.map((slug) => {
               const minutes = getTopicMeta(slug)?.estimatedMinutes;
               return (
-                <li key={slug} className="theology-rule">
-                  <Link href={`/theology/${slug}`} className="theology-row mx-1.5 flex min-h-[48px] items-center gap-3 rounded-[14px] px-3 py-2.5 theology-row-leaves">
+                <li key={slug}>
+                  <Link href={`/theology/${slug}`} className="ui-row">
                     <span lang="en" dir="ltr" className="min-w-0 flex-1 font-heading text-ui font-semibold leading-[1.25] text-paper/92 rtl:text-right">
                       {/* The study's own title. This printed the slug ("council
                           of florence") until build 80. */}
@@ -251,7 +251,7 @@ function RelatedPart({ body, groups, events }: { body: TheologyBody; groups: Rel
                         <T k="bible.minRead" replacements={{ minutes }} />
                       </span>
                     ) : null}
-                    <ChevronRight size={14} className="shrink-0 text-paper/32 rtl:-scale-x-100" />
+                    <ChevronRight size={14} className="shrink-0 text-quiet rtl:-scale-x-100" />
                   </Link>
                 </li>
               );

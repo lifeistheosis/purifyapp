@@ -76,7 +76,7 @@ const CENTURIES = centuriesInDataset();
 const WIDE = "(min-width: 1024px)";
 
 const BUTTON =
-  "tap-press inline-flex min-h-11 shrink-0 items-center gap-2 rounded-pill border border-paper/15 px-4 font-sans text-ui font-semibold text-paper/80 hover:border-paper/35 hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper";
+  "ui-quiet shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper";
 
 // On the server there is no layout to read (components/nav/ScrollResetBridge.tsx).
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -391,14 +391,14 @@ export function HistoryTimelinePage({ lead }: { lead?: ReactNode }) {
           <button
             type="button"
             onClick={() => update({ ...state, era: undefined, categories: [], certainty: undefined, century: undefined })}
-            className="tap-press min-h-12 flex-1 rounded-pill border border-paper/20 font-sans text-ui font-semibold text-paper/75"
+            className="ui-quiet flex-1"
           >
             {t("study.clear")}
           </button>
           <button
             type="button"
             onClick={() => setFiltersOpen(false)}
-            className="tap-press min-h-12 flex-1 rounded-pill bg-paper font-sans text-ui font-semibold text-night"
+            className="ui-full flex-1"
           >
             {t("study.apply")}
           </button>

@@ -30,13 +30,13 @@ export function ViewInHistory({
           <li key={e.slug}>
             <Link
               href={`/history/${e.slug}`}
-              className="tap-press flex min-h-[48px] items-center justify-between gap-3 rounded-md border border-paper/12 px-4 py-2.5 hover:border-paper/25"
+              className="ui-card ui-row tap-press justify-between"
             >
               <span className="min-w-0">
                 <span lang="en" dir="ltr" className="block font-sans text-caption text-paper/55 rtl:text-right">
                   {e.displayDate}
                 </span>
-                <span lang="en" dir="ltr" className="block truncate font-sans text-ui font-semibold text-paper/85 rtl:text-right">
+                <span lang="en" dir="ltr" className="block font-sans text-ui font-semibold text-paper/85 rtl:text-right">
                   {e.title}
                 </span>
               </span>
