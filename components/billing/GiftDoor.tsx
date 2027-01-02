@@ -31,14 +31,14 @@ export function GiftDoor({ now, className, style }: { now?: Date; className?: st
       style={style}
       className={cn("flex min-h-[44px] items-center gap-3 rounded-2xl py-1.5 text-start", className)}
     >
-      <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-paper/[0.07] text-paper/80">
+      <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-fill text-ink">
         <Gift size={17} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block font-sans text-ui font-semibold text-paper">{t("giveGift.give", { price: giftPrice(dateLocale(locale)) })}</span>
-        <span className="mt-0.5 block font-sans text-caption text-paper/65">{t("giveGift.eyebrowChristmas")}</span>
+        <span className="block font-sans text-ui font-semibold text-ink">{t("giveGift.give", { price: giftPrice(dateLocale(locale)) })}</span>
+        <span className="mt-0.5 block font-sans text-caption text-quiet">{t("giveGift.eyebrowChristmas")}</span>
       </span>
-      <ChevronRight size={16} aria-hidden className="shrink-0 text-paper/50" />
+      <ChevronRight size={16} aria-hidden className="shrink-0 text-quiet" />
     </Link>
   );
 }
