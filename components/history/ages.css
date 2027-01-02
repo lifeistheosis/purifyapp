@@ -70,6 +70,11 @@
  font-size: 17px;
  font-weight: 600;
  line-height: 1.3;
+}
+/* A long word keeps together while a line has room for it (TileName.tsx). */
+.history-long-word {
+ display: inline-block;
+ max-width: 100%;
  overflow-wrap: anywhere;
  hyphens: auto;
 }

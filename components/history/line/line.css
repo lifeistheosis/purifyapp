@@ -220,7 +220,6 @@ html[dir="rtl"] .line-page .line-promise[dir="ltr"] {
  font-weight: 600;
  line-height: 1.3;
  overflow-wrap: anywhere;
- hyphens: auto;
 }
 .line-church-says {
  color: var(--quiet);

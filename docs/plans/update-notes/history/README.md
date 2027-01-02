@@ -55,6 +55,7 @@ With no signal every frame holds its own picture a few pixels wide, never an emp
 - `lib/history/ages.ts`: the ages, what opens each, where a door leads. An age of one event (the mission to Alaska) opens the event itself.
 - `components/history/HistoryFront.tsx`, `AgePage.tsx`, and what they share, `AgePieces.tsx`; the stylesheet beside them, `ages.css`. The foot: `EventRelations.tsx`.
 - The ages are written ahead for the website and inside the apps, so they open with no signal.
+- **A name in a tile parts a long word only where a whole line is too short for it** (`TileName.tsx`), read in all 21 languages at five widths. In an age's bar stands its whole name, and its short one where the bar has no room for it (`shortTitleKey`, `components/nav/MobileTopBar.tsx`).
 - **No new word.** All of it was in the 21 languages already. Words nobody says now stay in the catalogs: `study.history.` `continueAt`, `chooseEra`, `eraCount`, `timelineLabel`, `filterWithCount`, `shownCount`, `noMatch`, `countLine` and `category.*`.
 
 ## What was checked of it

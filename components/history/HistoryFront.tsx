@@ -15,6 +15,7 @@ import { TILE_PREVIEW } from "@/lib/history/tilePreviews";
 
 import { AgeYears, Plate } from "./AgePieces";
 import { NewInAge } from "./NewInAge";
+import { TileName } from "./TileName";
 
 /** The pictures that come with the page: the beginning, and the two under it, which the first screen of a phone shows. */
 const ON_THE_FIRST_SCREEN = 3;
@@ -44,7 +45,7 @@ function Age({ era, at }: { era: Era; at: number }) {
             </NewInAge>
           </span>
           <span className="history-age-name">
-            <T k={eraKey(era, "label")} />
+            <TileName k={eraKey(era, "label")} />
           </span>
         </span>
       </Link>
@@ -68,7 +69,7 @@ export function HistoryFront() {
                 <T k="study.history.succession.today" />
               </span>
               <span className="history-age-name">
-                <T k="invite.what" />
+                <TileName k="invite.what" />
               </span>
             </span>
           </Link>

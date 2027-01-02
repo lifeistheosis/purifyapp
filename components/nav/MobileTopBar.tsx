@@ -20,6 +20,7 @@ import type { LocaleCode } from "@/lib/i18n/locales";
 import { textDir } from "@/lib/i18n/textDir";
 import { followIds } from "@/lib/ui/followIds";
 import { topInset } from "@/lib/ui/rootMargin";
+import { useNoRoom } from "@/lib/ui/useNoRoom";
 
 /**
  * Compact 48px header for mobile-only surfaces (the Bible reader, a saint's
@@ -81,6 +82,7 @@ export function MobileTopBar({
   title,
   titles,
   titleKey,
+  shortTitleKey,
   titleTail,
   subtitle,
   back,
@@ -108,6 +110,8 @@ export function MobileTopBar({
   titles?: Partial<Record<LocaleCode, string>>;
   /** Catalog key resolved client-side; wins over title. */
   titleKey?: string;
+  /** With `titleKey` and `revealTitleOn`: a shorter name, said where the bar has no room for the whole one. */
+  shortTitleKey?: string;
   titleTail?: string;
   subtitle?: React.ReactNode;
   back?: true | string;
@@ -161,7 +165,9 @@ export function MobileTopBar({
   const router = useRouter();
   const { t, locale } = useTranslate();
   const barRef = useRef<HTMLDivElement>(null);
-  const resolvedTitle = titleKey ? t(titleKey) : (titles?.[locale] ?? title);
+  const wholeTitle = titleKey ? t(titleKey) : (titles?.[locale] ?? title);
+  const wholeRef = useRef<HTMLSpanElement>(null);
+  const resolvedTitle = useNoRoom(wholeRef, wholeTitle) && shortTitleKey ? t(shortTitleKey) : wholeTitle;
   // A title from the catalog, or in the reader's own language, is the reader's; one handed in as text
   // is a work's, a saint's or a council's name, which is English (build 90 note 4).
   const titleLang = titleKey || titles?.[locale] ? undefined : "en";
@@ -339,6 +345,13 @@ export function MobileTopBar({
           <div className="flex min-w-0 justify-center">{center}</div>
         ) : revealTitleOn ? (
           // The page's own h1 names it; this is the slim bar's copy, for the eye.
+          <>
+          {/* The whole name on a line of no height, to measure whether the bar has the room for it. */}
+          {shortTitleKey ? (
+            <span ref={wholeRef} aria-hidden className="h-0 overflow-hidden whitespace-nowrap font-sans text-ui font-semibold tracking-[-0.005em]">
+              {wholeTitle}
+            </span>
+          ) : null}
           <p
             aria-hidden
             data-topbar-title
@@ -350,6 +363,7 @@ export function MobileTopBar({
             </span>
             {tailText ? <span className="shrink-0 whitespace-pre">{tailText}</span> : null}
           </p>
+          </>
         ) : (
           <h1
             className="flex min-w-0 items-baseline text-ui leading-tight text-ink"
