@@ -3,13 +3,13 @@ import { corsPreflight, withCors } from "@/lib/api/cors";
 import { createClientFromRequest } from "@/lib/supabase/server";
 
 /**
- * Revokes all sessions for the current user EXCEPT this one.
- * Calls `supabase.auth.signOut({ scope: 'others' })` server-side so the
- * cookie on this request stays valid.
+ * Ends every session of the caller except the one they ask from.
  *
- * `createClientFromRequest` and CORS, because the native shell calls this
- * cross-origin with a Bearer token. Under the cookie-only client it answered
- * 401 to every native caller, and the caller reported success anyway.
+ * The website sends its cookie, the apps a bearer (cross-origin, hence CORS).
+ * Either way the accounts server is asked with the caller's own access token,
+ * which is how it knows the one session to keep, and its answer is the answer:
+ * `ok` is said only once it has said yes. `auth.admin.signOut` needs no
+ * service key; it goes by the token it is given.
  */
 export async function POST(req: Request) {
   const supabase = await createClientFromRequest(req);
@@ -22,8 +22,16 @@ export async function POST(req: Request) {
       req,
     );
   }
-  const { error } = await supabase.auth.signOut({ scope: "others" });
-  if (error) {
+  const token =
+    /^bearer\s+(\S+)/i.exec(req.headers.get("authorization") ?? "")?.[1] ??
+    (await supabase.auth.getSession()).data.session?.access_token;
+  const done = token
+    ? await supabase.auth.admin
+        .signOut(token, "others")
+        .then(({ error }) => !error)
+        .catch(() => false)
+    : false;
+  if (!done) {
     return withCors(
       NextResponse.json(
         { error: "Couldn't revoke the other sessions." },
