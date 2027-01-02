@@ -1,5 +1,5 @@
 {
-  "what": "The website's push after the January update: what is ready and has his Yes, over the live main of January 1. Its rows are in ../next-push.md. The tree's id is put in only once a checker has read it (check.md).",
+  "what": "The website's push after the January update: what is ready and has his Yes, over the live main of January 1, and the rows for readers who pay, found while the end of the free week was proved (January 2). Its rows are in ../next-push.md. The tree's id is put in only once a checker has read it (check.md).",
   "base": "74e1dd3ae2a8ace587cf71479e33e15486be01b2",
   "of": [
     "docs/plans/update-notes/fixes/patches/phone-leaves.patch",
@@ -17,7 +17,14 @@
     "docs/plans/update-notes/prayers/small-lines.patch",
     "commit ad181074d",
     "docs/plans/update-notes/fixes/patches/devices.patch",
+    "commit 9b1d4999c",
+    "commit b4333b72e",
+    "docs/plans/v2.1/desktop/after-january-1/never-mended.patch",
+    "commit 5cd50e29a",
+    "docs/plans/v2.1/desktop/after-january-1/never-mended-tests.patch",
+    "docs/plans/v2.1/desktop/after-january-1/what-comes-next.patch",
+    "docs/plans/update-notes/community/profiles/patches/profile-answer.patch",
     "docs/plans/v2.1/desktop/after-january-1/dates.patch"
   ],
-  "tree": "08ea4dbda0ac55c12ad60c61509f0c1d897cb0c6"
+  "tree": "b333039393e4090d0e9fa9786a1a18a9aaa29b24"
 }
