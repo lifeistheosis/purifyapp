@@ -2,7 +2,7 @@
 
 **For N33.** Her day is **January 12**.
 
-**Its check:** not done yet. One who did not write it holds each card to its sources first.
+**Its check:** done on January 2, 2027, by one who did not write it: every card and every row held to its sources, and every quotation letter by letter. What it found is taken in.
 
 **Where things are.** The words as the app takes them: `tatiana-of-rome.json`. How a story is made and checked: `README.md` here.
 
@@ -14,45 +14,45 @@
 > *Consul: one of the two highest officers of Rome*
 
 > **2**  
-> She chooses not to marry, but to belong to Christ alone. The Church makes her a deaconess. She fasts, prays, and cares for the sick and the poor.  
+> Once grown, she chooses not to marry, but to belong to Christ alone. The Church makes her a deaconess. She fasts, prays, and cares for the sick and the poor.  
 > *Deaconess: a woman set apart to serve in the Church*
 
 > **3**  
-> The emperor is sixteen. Ulpian, who rules for him, hunts down Christians. Tatiana is taken to the temple of Apollo, to offer sacrifice to the idol.  
+> It is the 220s. The emperor is sixteen. Ulpian, who rules for him, hunts down Christians. Tatiana is taken to the temple of Apollo, and told to sacrifice.  
 > <sub>The picture: columns</sub>
 
 > **4**  
-> She prays to Christ instead. The Church tells that the earth shook, the idol broke to pieces, and part of the temple came down.
+> She prays to Christ instead. The Church tells that the earth shook, the idol broke, and part of the temple came down.
 
 > **5**  
-> They hurt her eyes. She prays for the men who do it. She asks the Lord to open the eyes of their hearts.
+> Her torturers blind her. She prays for them, and asks the Lord to open the eyes of their hearts.
 
 > **6**  
-> He does. They see angels around her. Eight of them kneel, and ask her to forgive them. They say that they too believe in Christ, and are killed for it.
+> The Lord does. They see angels around her. Eight of them kneel, and ask her forgiveness. They say that they too believe in Christ, and are killed for it.
 
 > **7**  
-> Day after day she is tortured. Night after night she prays in her cell, and by morning her wounds are healed. They let a hungry lion loose on her. It licks her feet.  
-> <sub>The picture: prison</sub>
+> Day after day she is tortured. All night she prays in prison, and the Church tells that by morning her wounds are healed. A hungry lion is let loose on her. It licks her feet.  
+> <sub>The picture: vault</sub>
 
 > **8**  
-> They lock her in the temple of Zeus. On the third day the priests open the door. Their idol lies broken on the floor, and she is joyfully praising Christ.
+> Then the temple of Zeus is her prison. When its priests come on the third day, the idol lies broken on the floor, and she is joyfully praising Christ.
 
 > **9**  
-> She is beheaded. Her father dies with her, because he taught her to love Christ. He has no secret any more.
+> She is beheaded. Her father is put to death with her, because he taught her to love Christ. He has no secret any more.
 
 > **10 · Take this with you today**  
 > She prayed for the men who hurt her, and eight of them believed. Jesus says: “Bless them that curse you, and pray for them which despitefully use you.”  
 > *Despitefully use you: treat you cruelly*  
 > <sub>Luke 6:28, King James Version</sub>
 
-267 words, 1 minute to read by the app's own measure, 180 words a minute.
+268 words, 1 minute to read by the app's own measure, 180 words a minute.
 
 ## The doors after the last card
 
 | For someone | The words on it | Where it leads | Why |
 |---|---|---|---|
 | Orthodox | Read her life | `/saints/tatiana-of-rome` | Her life is on her page |
-| learning | What is a deacon? | `/dictionary#deacon` | A deacon is named in her story, and few know that women served so |
+| learning | Read of another deaconess | `/saints/olympias-the-deaconess` | Her page tells what a deaconess did: "she served the women of the Church, the sick, and the needy" |
 | new | Read what Jesus said | `/bible/luke/6#v27` | The words on the last card, in their place |
 
 ## Where each fact stands
@@ -67,14 +67,19 @@
 | 3 | The emperor and Ulpian | OCA: "When Rome was ruled by the sixteen-year-old Alexander Severus (222-235), all power was concentrated in the hands of the regent Ulpian, an evil enemy and persecutor of Christians" |
 | 3 | The temple of Apollo | OCA: "they brought her into the temple of Apollo to force her to offer sacrifice to the idol" |
 | 4 | The earth shakes | OCA: "suddenly there was an earthquake. The idol was smashed into pieces, and part of the temple collapsed" |
-| 5 | Her eyes, and her prayer | OCA: "praying for her tormentors that the Lord would open their spiritual eyes" |
+| 5 | Her eyes, and her prayer | OCA: "tore holy virgin's eyes out with hooks", and "praying for her tormentors that the Lord would open their spiritual eyes" |
 | 6 | The eight | OCA: "The executioners saw four angels encircle the saint", and "Eight men believed in Christ and fell on their knees before Saint Tatiana, begging them to forgive them their sin against her. For confessing themselves Christians they were tortured and executed" |
 | 7 | Healed by morning | OCA: "Seeing her completely healed of all her wounds" on the next day, "after such terrible torments she appeared completely healthy" on the morning after that, and "angels appeared to her in prison and healed her wounds as before" on the third night |
-| 7 | Her prayer at night | OCA: "she prayed all night and sang praises to the Lord with the angels" |
+| 7 | Her night of prayer | OCA: "she prayed all night and sang praises to the Lord with the angels" |
 | 7 | The lion | OCA: "loosed a hungry lion on her. The beast did not harm the saint, but meekly licked her feet" |
 | 8 | The temple of Zeus | OCA: "On the third day, pagan priests came to the temple intending to offer sacrifice to Zeus. They beheld the idol on the floor, shattered to pieces, and the holy martyr Tatiana joyously praising the Lord Jesus Christ" |
 | 9 | Her death, and her father’s | OCA: "beheaded with a sword. Her father was also executed with her, because he had raised her to love Christ" |
 | 10 | What Jesus says | Luke 6:28, in the sermon where He also says, verse 27: "Love your enemies, do good to them which hate you," |
+
+## Where the sources differ
+
+- **Her life itself:** the Church’s page is the only witness that was read for it. No second one was found.
+- **The emperor and Ulpian:** Eusebius (Church History VI 21 and 28) calls the emperor’s mother "a most pious woman" and says that his household "contained many believers". Lactantius (Divine Institutes V 11) says of one Domitius that he "has collected wicked rescripts of princes" against Christians, and Domitius is held to be Ulpian. So the card names Ulpian, who rules for the emperor, and lays nothing on the emperor himself.
 
 ## Why it is told this way
 
@@ -83,6 +88,6 @@
 | The father’s secret first | It is the one thing that makes her story a family’s | They want to know what becomes of the secret, and card 9 tells it |
 | Her prayer in the middle | Everything after it comes from it: the eight believe | The turn of the story is a prayer, and not a wonder |
 | One lion and one fallen idol more | The Church tells more wonders than ten cards can hold | Each that is told can be seen in the mind at once |
-| The Lord’s own words at the end | She did them to the letter | Something hard and simple for today |
+| The Lord’s own words at the end | She prayed for those who hurt her, as He says | Something hard and simple for today |
 
 **Left out on purpose:** what was done to her body, which the Church’s page tells in full; the priests and others who died when the temple fell, the nine tormentors, and the man whom the lion killed; the lightning in the temple of Diana, the fire that did not harm her and the cutting of her hair, for want of room; her relics at Craiova, which are on her page.

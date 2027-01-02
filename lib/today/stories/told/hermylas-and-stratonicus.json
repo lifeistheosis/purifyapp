@@ -1,0 +1,52 @@
+{
+  "slug": "hermylas-and-stratonicus",
+  "minutes": 1,
+  "cards": [
+    {
+      "title": "Sts. Hermylas and Stratonicus",
+      "day": "January 13",
+      "text": "A prison guard weeps for his prisoner, and the soldiers see it. The emperor asks: is he your friend? He could say no."
+    },
+    {
+      "text": "The prisoner is Hermylas, a deacon in Singidunum, today’s Belgrade. The guard is Stratonicus.",
+      "gloss": "Deacon: he serves at the altar with the priest"
+    },
+    {
+      "text": "It is the early 300s. The emperor Licinius hunts down Christians, and orders Hermylas to sacrifice to the gods. He answers that they are deaf, dumb and blind. He will worship only the true God.",
+      "gloss": "Dumb: unable to speak"
+    },
+    {
+      "text": "They torture him, and he asks the Lord for strength. The Church tells that a voice answered: in three days he would be free, and his reward great. The torturers fell down in fear."
+    },
+    {
+      "scene": "gate",
+      "text": "They take him back to prison. Stratonicus guards him. He is a Christian too, and keeps it secret."
+    },
+    {
+      "text": "The next day they torture Hermylas again. Stratonicus has to watch, and cannot help. Tears run down his face. Is he your friend? the emperor asks. Yes, he says, and I am a Christian."
+    },
+    {
+      "text": "He is beaten, and asks Hermylas to pray for him. Do you want to die with him? the emperor asks. Yes, he says. Friends share everything, the bad and the good."
+    },
+    {
+      "scene": "danube",
+      "text": "The third day comes. They walk to the river, singing what the angels sang when Christ was born. They are put into one net, and drowned in the Danube.",
+      "gloss": "Danube: the great river that runs past Belgrade"
+    },
+    {
+      "text": "Three days later Christians find their bodies on the riverbank, and bury them in one place. Nothing has parted the friends."
+    },
+    {
+      "title": "Take this with you today",
+      "text": "They died together, and the Church keeps one day for both. Jesus says: “Greater love hath no man than this, that a man lay down his life for his friends.”",
+      "cite": { "kind": "scripture", "book": "john", "chapter": 15, "from": 13 },
+      "shown": { "kind": "scripture", "href": "/bible/john/15#v13", "book": "john", "reference": "15:13", "translation": "kjv" },
+      "by": "John 15:13"
+    }
+  ],
+  "doors": {
+    "orthodox": { "label": "Read their life", "href": "/saints/hermylas-and-stratonicus" },
+    "learning": { "label": "What is a deacon?", "href": "/dictionary#deacon" },
+    "new": { "label": "Read what Jesus said", "href": "/bible/john/15#v12" }
+  }
+}

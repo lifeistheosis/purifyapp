@@ -32,7 +32,7 @@ Each saint has two files here: `<slug>.json`, the cards as the app takes them, a
 
 ## How one is made
 
-1. Write the cards and the three doors after the last one (`<slug>.json`), and the table of facts (`<slug>.md`). The doors: for someone Orthodox, for someone learning, for someone new, each a saint's page or work, a word of the dictionary, a prayer or a chapter of the Bible, and one of them his own. A story that quotes or opens a book which waits for a priest's word has `"waits": true` (`lib/saints/waitingWorks.ts`): it stands in the test build alone with it.
+1. Write the cards and the three doors after the last one (`<slug>.json`), and the table of facts (`<slug>.md`). The doors: for someone Orthodox, for someone learning, for someone new, each a saint's page or work, a word of the dictionary, a prayer or a chapter of the Bible, and one of them his own. A story that quotes or opens a book which waits for a priest's word (`lib/saints/waitingWorks.ts`), or whose saint's icon waits for one (`lib/saints/iconRights.ts`), has `"waits": true`: it stands in the test build alone with it.
 2. `node docs/plans/update-notes/saints/story/check.mjs --write <slug>` writes the words into the paper with the app's own line under each quotation, and holds every quotation to its book, letter by letter. It finds no fault.
 3. One who did not write it holds each card to its sources, mends what is not so, and reads the mended cards once more. His word stands at the head of the paper.
 4. `node scripts/stories.mjs <slug>` puts it into the app: `lib/today/stories/told/<slug>.json` and its line in `heads.json`. `npx vitest run lib/today` holds it there.

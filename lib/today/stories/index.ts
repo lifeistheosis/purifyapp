@@ -23,7 +23,7 @@ export type StoryHead = {
   hook: string;
   /** What it leaves with the reader, for the rest of the day. */
   kept: string;
-  /** It quotes a book that waits for a priest's word (lib/saints/waitingWorks.ts), so it opens in a build for Ven's own phone alone. */
+  /** It quotes a book (lib/saints/waitingWorks.ts), or opens out of an icon (`iconWaits`), that waits for a priest's word: so it opens in a build for Ven's own phone alone. */
   waits?: boolean;
 };
 const HEADS: Readonly<Record<string, StoryHead>> = Object.fromEntries(Object.entries(heads).map(([slug, head]) => [slug, { slug, ...head }]));

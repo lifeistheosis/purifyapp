@@ -151,6 +151,12 @@ export const LIFE_SOURCE_BOOKS = {
     publicDomain: false,
     at: "https://www.oca.org/saints/all-lives/2027/01/13",
   },
+  // Greek and Latin, columns 553 to 566, read on the printed leaves of the scan. The leaf with columns 559 and 560 is missing in it.
+  metaphrast0113: {
+    name: "The Martyrdom of Sts. Hermylus and Stratonicus, in the collection of St. Symeon the Metaphrast (Migne, Patrologia Graeca 114), in Greek",
+    publicDomain: true,
+    at: "https://archive.org/details/pg-114",
+  },
 } as const satisfies Record<string, LifeSourceBook>;
 
 export type LifeSourceKey = keyof typeof LIFE_SOURCE_BOOKS;
@@ -238,7 +244,8 @@ export const LIFE_SOURCES: Readonly<Record<string, readonly (readonly LifeSource
   "hermylas-and-stratonicus": [
     ["oca0113"],
     ["oca0113"],
-    ["oca0113"],
+    ["metaphrast0113", "oca0113"],
+    ["metaphrast0113", "oca0113"],
     ["oca0113"],
   ],
 };

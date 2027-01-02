@@ -10,6 +10,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { Cite } from "@/lib/citations/cite";
 import { shownCite } from "@/lib/citations/shown";
+import { iconWaits } from "@/lib/saints/iconRights";
+import { SAINTS } from "@/lib/saints/saints";
 import { WAITING_WORKS } from "@/lib/saints/waitingWorks";
 import { storyOf, storyPart, warmStory } from "@/lib/today/stories";
 import { hookOf, keptOf, lastWordsOf, quotesWaiting, type SaintStory, type StoryCard } from "@/lib/today/stories/words";
@@ -91,10 +93,13 @@ describe("a saint's story, held to its books", () => {
     for (const slug of slugs) expect(heads[slug], slug).toEqual({ minutes: told(slug).minutes, hook: hookOf(told(slug)), kept: keptOf(told(slug)), ...(told(slug).waits ? { waits: true } : {}) });
   });
 
-  it("waits where a book it quotes waits for a priest's word: a reader's Today has no door to it, and his own test build has", async () => {
+  it("waits where a book it quotes, or the icon it opens out of, waits for a priest's word: a reader's Today has no door to it, and his own test build has", async () => {
     for (const slug of slugs) {
-      expect(Boolean(told(slug).waits), slug).toBe(quotesWaiting(told(slug)));
-      expect(storyOf(slug) === null, slug).toBe(quotesWaiting(told(slug)));
+      const waits = quotesWaiting(told(slug)) || iconWaits(slug);
+      expect(Boolean(told(slug).waits), slug).toBe(waits);
+      expect(storyOf(slug) === null, slug).toBe(waits);
+      // A tap opens it out of his icon, so without one the tap would do nothing.
+      if (!waits) expect(SAINTS.find((s) => s.slug === slug)?.iconUrl, slug).toBeTruthy();
     }
     const [key] = WAITING_WORKS;
     if (key) {
