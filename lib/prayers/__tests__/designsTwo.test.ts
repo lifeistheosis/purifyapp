@@ -137,7 +137,7 @@ describe("Today on a computer", () => {
 
   it("sets the verse's ··· in one row with its three buttons, on the website's Today and on the phone's", () => {
     const actions = read("components/today/VerseCardActions.tsx");
-    const row = actions.slice(actions.indexOf('<div className="vod-acts">'), actions.indexOf('className="ui-line vod-done"'));
+    const row = actions.slice(actions.indexOf('className="vod-acts">'), actions.indexOf('className="ui-line vod-done"'));
     // Four of one make, in one line: Save, Listen, Share, and the card's other ways last.
     expect(row.match(/className="ui-icon vod-act tap-press"/g)).toHaveLength(4);
     expect(row.indexOf("<More size={20} />")).toBeGreaterThan(row.indexOf("<Share size={20} />"));
