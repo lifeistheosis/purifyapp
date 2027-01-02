@@ -17,6 +17,7 @@ import { HISTORY_MEDIA_PREVIEW } from "@/lib/history/mediaPreviews";
 import { TILE_PREVIEW } from "@/lib/history/tilePreviews";
 
 import { AgeYears, EventDate, EventRow, Plate } from "./AgePieces";
+import { TileName } from "./TileName";
 
 /** The event the age opens with. */
 function Opening({ event }: { event: HistoryEventMeta }) {
@@ -68,7 +69,9 @@ function Later({ era }: { era: Era }) {
         />
         <span className="ui-words">
           <span className="history-years">{next ? <AgeYears era={next} /> : <T k="study.history.succession.today" />}</span>
-          <span className="history-age-name">{next ? <T k={eraKey(next, "label")} /> : <T k="invite.what" />}</span>
+          <span className="history-age-name">
+            <TileName k={next ? eraKey(next, "label") : "invite.what"} />
+          </span>
         </span>
         <ChevronRight size={16} className="text-quiet rtl:-scale-x-100" />
       </Link>

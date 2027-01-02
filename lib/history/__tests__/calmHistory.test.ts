@@ -165,7 +165,11 @@ describe("the ages", () => {
   it("set every name whole, wrapping if it must, and stand one to a row where the letters are too large for two", () => {
     for (const source of [FRONT, AGE_PAGE, AGES_CSS]) expect(source).not.toMatch(/truncate|line-clamp|text-overflow|ellipsis/);
     // A long word goes to a line of its own before it is parted ("Imperial and con-ciliar" beside an empty line; the Overseer's find).
-    expect(FRONT.match(/<TileName k=/g)).toHaveLength(FRONT.match(/className="history-age-name"/g)!.length);
+    for (const file of COMPONENTS) {
+      const names = code(file).match(/className="history-age-name"/g)?.length ?? 0;
+      expect(code(file).match(/className="history-age-name">\s*<TileName k=/g)?.length ?? 0, file).toBe(names);
+    }
+    expect(FRONT).toContain("<TileName k=");
     expect(AGES_CSS).toMatch(/\.history-long-word \{\s*display: inline-block;\s*max-width: 100%;\s*overflow-wrap: anywhere;\s*hyphens: auto;/);
     expect(AGES_CSS.match(/hyphens: auto/g)).toHaveLength(1);
     expect(AGES_CSS).toContain("120px * var(--letters, 1)");

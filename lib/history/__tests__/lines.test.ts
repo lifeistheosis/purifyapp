@@ -201,7 +201,10 @@ describe("before his priest has read them", () => {
 
   it("they stand in a test build alone: no page, no file, no place in the sitemap or the search", async () => {
     expect(LINES_OPEN).toBe(false);
-    expect(await made()).toEqual({ lines: [], men: [], asked: [], files: [] });
+    // The men's page alone keeps its list, and answers 404 itself: with none, the built website answered 500.
+    expect(await made()).toEqual({ lines: [], men: WRITTEN, asked: [], files: [] });
+    const man = await import("@/app/(app)/history/apostolic-succession/[church]/[man]/page");
+    for (const his of [WRITTEN[0], { church: "russia", man: "man" }]) await expect(man.default({ params: Promise.resolve(his) })).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
     expect(await listed()).toEqual([]);
     expect(await found()).toEqual([]);
   }, 60_000);

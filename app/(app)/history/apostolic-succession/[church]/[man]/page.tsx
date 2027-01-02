@@ -14,7 +14,10 @@ import { isWritten, WRITTEN } from "@/lib/history/men";
 
 // The men whose lives are written are made ahead, on the website and in the apps. Every other man's page is made when a reader
 // asks for it, and in the apps it is one page for all of them (../man/page.tsx): a thousand made ahead would serve nobody.
-export const generateStaticParams = () => (LINES_OPEN ? WRITTEN : []);
+//
+// Never an empty list, also while the lines are closed (manOf then answers 404): a page with none is taken for a still one, and
+// since the site's layout reads each request, every address of it answered 500 (the website's own test, January 2, 2027).
+export const generateStaticParams = () => WRITTEN;
 
 type Params = { params: Promise<{ church: string; man: string }> };
 const manOf = async ({ params }: Params) => {

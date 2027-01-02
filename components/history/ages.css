@@ -144,6 +144,7 @@
  font-weight: 600;
  letter-spacing: -0.012em;
  line-height: 1.2;
+ overflow-wrap: break-word;
  text-wrap: balance;
 }
 .history-event {
