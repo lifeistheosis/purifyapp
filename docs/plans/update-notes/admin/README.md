@@ -415,13 +415,15 @@ January 2, 2027. By `all-in.md` each chat writes its new words in English alone,
 | `communityNew` | A post's own page (N44) | 2 |
 | `plusNew` | The page of Purify Plus (N72) | 16. Two more are a test build's own look at Plus as a member, and stay English |
 | `learnNew` | "What will you learn?" (N32) | 3 |
+| `ambienceNew` | Ambience: ten sounds, two side by side (N36) | 25 |
 
 Each part was written for its place on the screen, in the words the pages round it already use, and **read a second time** by a fresh reader who knew only the lines and their places. Each thing such a reader found was weighed, and most were taken. Wrapped was read as a whole story, from its first card to its last, in each language. The two lines of Community were not read a second time: they are words that stand on other pages already.
 
-**Still to come:** `come`, "Come with me" (N28). Its 33 lines are written in all twenty languages and read twice, and lie in `come-languages.json`: they go in once his priest has read the English, and a line he changes is written anew first. And the lines of Wrapped that his priest may change (`../wrapped/for-his-priest.md`).
+**Still to come:** `come`, "Come with me" (N28). Its 33 lines are written in all twenty languages and read twice, and lie in `come-languages.json`: they go in once his priest has read the English, and a line he changes is written anew first. And the lines of Wrapped that his priest may change (`../wrapped/for-his-priest.md`). `newcomer` ("Start here" and the first Liturgy, N31 and N27) and `clarity` (the councils in plain words, N39) come after his priest too: their own chat says when.
 
 **Worth knowing:**
 
+- **The wooden board of Mount Athos has its own Church name** where readers know it: "τάλαντο" in Greek, "било" in Russian and Ukrainian, "клепало" in Serbian and Bulgarian, "toacă" in Romanian, "ناقوس" in Arabic, "simandre" in French, "simandro" in Italian. Elsewhere it is a wooden board, as in English.
 - **A line that tells a reader which button to press names it by the word on it** in that language ("Hold a verse, then Study, then Gather"). When such a button gets another name, the line goes with it: `florNew.howBibleLine` and `florNew.howFathersLine` quote `bible.strip.study`, `bible.gatherToFlorilegium` and `study.gather`.
 - **No native speaker has read them.** They are menus and short lines, no prayer and no Scripture. The ones I would show a native reader first: **Georgian, Nepali and Filipino**, then Urdu. What I would ask them:
   - Nepali: "ब्याज" is our word for a badge, and it is also the word for interest on a loan (15 lines). Would "बिल्ला" be better?
