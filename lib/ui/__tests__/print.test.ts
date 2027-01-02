@@ -22,9 +22,9 @@ const screens = ["app", "components"]
   .filter((f) => f.endsWith(".tsx") && !f.includes("__tests__"));
 
 describe("a print", () => {
-  it("is given our own drawings and nothing else, in the fourteen places that draw one", () => {
+  it("is given our own drawings and nothing else, in the fifteen places that draw one", () => {
     const places = screens.filter((f) => f !== "components/ui/Print.tsx" && /<Print\b|className="print"/.test(read(f)));
-    expect(places.sort()).toEqual(["components/bible/front/BibleFront.tsx", "components/bible/picker/BookPicture.tsx", "components/discover/DoorTiles.tsx", "components/discover/DoorWall.tsx", "components/notifications/PrayerTile.tsx", "components/onboarding/WeekCard.tsx", "components/parishes/InviteFriend.tsx", "components/parishes/come/ComeHead.tsx", "components/parishes/come/ComePage.tsx", "components/prayers/home/PrayersHome.tsx", "components/prayers/ways/WayHead.tsx", "components/search/SearchRest.tsx", "components/search/SearchRows.tsx", "components/today/FirstScreen.tsx"]);
+    expect(places.sort()).toEqual(["components/bible/front/BibleFront.tsx", "components/bible/picker/BookPicture.tsx", "components/discover/DoorTiles.tsx", "components/discover/DoorWall.tsx", "components/notifications/PrayerTile.tsx", "components/onboarding/WeekCard.tsx", "components/parishes/InviteFriend.tsx", "components/parishes/ParishFinderList.tsx", "components/parishes/come/ComeHead.tsx", "components/parishes/come/ComePage.tsx", "components/prayers/home/PrayersHome.tsx", "components/prayers/ways/WayHead.tsx", "components/search/SearchRest.tsx", "components/search/SearchRows.tsx", "components/today/FirstScreen.tsx"]);
     // Discover's doors: the art's own file, in both its kinds.
     expect(read("components/discover/DoorTiles.tsx")).toContain("<Print src={door.art.webp} avif={door.art.avif} at={door.art.focus} />");
     expect(read("components/discover/DoorWall.tsx")).toContain('<Print src={door.art.webp} avif={door.art.avif} at="var(--at)" />');
@@ -49,6 +49,8 @@ describe("a print", () => {
     expect([...read("components/parishes/come/ComeHead.tsx").matchAll(/src: "([^"]+)"/g)].map((m) => `${m[1]}.webp`)).toEqual(["/art/come.v2.webp", "/art/door.v2.webp"]);
     expect([...read("components/parishes/come/ComePage.tsx").matchAll(/<Print\b[^>]*>/g)].map((m) => m[0])).toEqual(["<Print src={`/art/window/${picture}.v1.webp`} />", '<Print src="/art/window/start.v1.webp" />']);
     expect([...read("components/parishes/InviteFriend.tsx").matchAll(/<Print\b[^>]*>/g)].map((m) => m[0])).toEqual(['<Print src="/art/window/parish.v1.webp" />']);
+    // The door beside it on Find a parish: the window of the guide to a first Liturgy.
+    expect([...read("components/parishes/ParishFinderList.tsx").matchAll(/<Print\b[^>]*>/g)].map((m) => m[0])).toEqual(['<Print src="/art/window/start.v1.webp" />']);
     // The search: a window of a drawing, and an icon or a face never printed.
     for (const door of DOORS) if (door.picture) expect(door.picture, door.id).toMatch(OURS);
     const rows = read("components/search/SearchRows.tsx");
