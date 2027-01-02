@@ -156,6 +156,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...listAkathists().map((a) => `/prayers/akathists/${a.slug}`),
     ...allLessonParams().map((l) => `/prayers/learning/${l.lessonId}`),
     "/reading",
+    "/reading/themes",
+    "/reading/traditions",
     "/reading/councils",
     ...COUNCILS.filter((c) => c.documents.length > 0).map((c) => `/reading/councils/${c.slug}`),
     "/reading/paths",

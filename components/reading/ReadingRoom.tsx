@@ -1,53 +1,38 @@
 "use client";
 
-import { ArtHead } from "@/components/art/ArtHead";
-import Link from "next/link";
-import { NEW_RELEASE, useNewMarks } from "@/lib/library/newMarks";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { preload } from "react-dom";
 
+import { ArtHead } from "@/components/art/ArtHead";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { SearchField } from "@/components/search/SearchField";
-import { ChevronRight } from "@/components/ui/icons/ChevronRight";
-import { cn } from "@/lib/cn";
 import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
 import { usePaschaReckoning } from "@/lib/calendar/useChurch";
 import { useToday } from "@/lib/calendar/useToday";
+import { NEW_RELEASE, useNewMarks } from "@/lib/library/newMarks";
 import { avifFor } from "@/lib/media/streamed";
-import { useCoversVersion } from "@/lib/readAloud/useCovers";
 import { useSpace } from "@/lib/onboarding/useSpace";
-import { ERA_IDS, LENGTH_IDS, THEME_IDS, TRADITION_IDS, partKey, themeKey, traditionKey } from "@/lib/reading/catalog";
-import { useReadingHistory } from "@/lib/reading/history";
+import { useCoversVersion } from "@/lib/readAloud/useCovers";
+import { ERA_IDS, LENGTH_IDS, THEME_IDS, TRADITION_IDS } from "@/lib/reading/catalog";
 import { useReadToItsEnd } from "@/lib/reading/finished";
-import { shareRead, useReadingProgress, type Progress } from "@/lib/reading/progress";
-import { usePartWords } from "@/components/saints/partWords";
+import { useReadingHistory } from "@/lib/reading/history";
+import type { LibraryFront } from "@/lib/reading/library";
 import { withPackedCovers } from "@/lib/reading/packedCovers";
+import { useReadingProgress } from "@/lib/reading/progress";
 import { readingSeason } from "@/lib/reading/seasons";
-import {
-  apart,
-  beginRow,
-  featuredFor,
-  moreLikeThis,
-  seasonRow,
-  shortRow,
-  themeRow,
-  traditionRows,
-  type Card,
-  type Filters,
-  type Room,
-  type ThemePick,
-  cardHref,
-  pictureOf,
-} from "@/lib/reading/select";
+import { apart, beginRow, cardHref, featuredFor, pictureOf, seasonRow, type Card, type Filters, type Room } from "@/lib/reading/select";
 import { useMounted } from "@/lib/useMounted";
 
-import { CoverRow, CoverTile, cardMeta, continueLine, readingTime } from "./CoverRow";
-import { FeaturedWork } from "./FeaturedWork";
-import { FeelingsRow } from "./FeelingsRow";
+import { CoverRow, CoverTile, cardMeta } from "./CoverRow";
+import { Fathers } from "./Fathers";
+import { Feelings } from "./Feelings";
+import { OpenBook } from "./OpenBook";
+import { Places, type LibraryPlace } from "./Places";
 import { ReadingSearch } from "./ReadingSearch";
-
-export type LibraryLink = { href: string; labelKey: string; blurbKey: string };
+import { SeasonCard } from "./SeasonCard";
+import { TimeShelf } from "./TimeShelf";
+import { useDesk } from "./useDesk";
 
 const KEYS = ["q", "theme", "author", "era", "length", "tradition"] as const;
 
@@ -89,61 +74,39 @@ function AddressSync({ onAddress }: { onAddress: (search: string) => void }) {
   return null;
 }
 
-/** The covers a phone shows of a row before any swipe: three, and the edge of a fourth. */
-const FIRST_SEEN = 4;
-
 /**
- * A cover's picture, asked for while the room is still being drawn and before
- * its covers are in the page, the way the cover will ask for it (its AVIF
- * where it has one, components/covers/WorkCover.tsx), so the first pictures
- * are on their way as the room opens (1.8, the owner's note 13 of build 80).
- * React puts each in the page's head once; a page written ahead (the website,
- * the apps' export) carries the first row's in its own head, ahead of the
- * covers themselves. `first` is the day's book, asked for before the rest.
+ * The open book's picture, asked for while the page is still being drawn, the way the book will ask for it (its AVIF where
+ * it has one), so it is on its way as the Library opens (1.8, the owner's note 13 of build 80). React puts it in the page's
+ * head once.
  */
-function warm(cover: Card["cover"], first = false) {
+function warm(cover: Card["cover"]) {
   if (!cover) return;
   const avif = avifFor(cover.src);
-  preload(avif ?? cover.src, { as: "image", ...(avif ? { type: "image/avif" } : {}), ...(first ? { fetchPriority: "high" as const } : {}) });
+  preload(avif ?? cover.src, { as: "image", fetchPriority: "high", ...(avif ? { type: "image/avif" } : {}) });
 }
 
 /**
- * The reading room (1.7, the owner's note 18: "a Netflix for books"). One
- * screen at every width: on a phone and in the apps the tab bar's name, then
- * the search field, the book for today on its stage, and rows of covers to
- * swipe. Tapping the field turns the room into its search, in place
- * (components/reading/ReadingSearch.tsx).
+ * The Library (N87: "instead of just reading in like the reading room ... call it the library"; N24: "better reading room
+ * system ... cleaner UI. new implementations"). One screen at every width.
  *
- * THE ORDER OF THE ROWS (1.8, the owner's note of 2026-10-17: "I want short
- * reads at the top. If they're new to Orthodoxy, you put new to Orthodoxy at
- * the top also"). Short reads first. For a reader who told the onboarding
- * they are completely new or still learning (the question how familiar they
- * are with Orthodox Christianity, kept as `purify:level`, lib/onboarding/
- * state.ts), New to Orthodoxy comes first and Short reads under it: the same
- * readers the rest of the app treats as beginners (lib/onboarding/space.ts,
- * dayOneFor). Then what the reader is in the middle of and more like the last
- * book, the row by feeling with its Purify collections
- * (components/reading/FeelingsRow.tsx), daily life, New to Orthodoxy for
- * everyone else, the passions and the virtues (each the one best reading of
- * its theme, in the Fathers' own words), the season of the Church's year, a
- * row for each tradition, and the rest of the library.
+ * It opens on a book, and the book is open: at the words the reader left it at, or at the day's own, its pages turned by a
+ * finger (OpenBook). Under it, in this order: what is new; for a beginner, where to begin; "How long do you have?", the
+ * short reads he asked to see first, as one shelf and one question (TimeShelf); the season with its feast's icon
+ * (SeasonCard); a Father's answer to how the reader feels (Feelings); the Fathers' faces (Fathers); where to begin, for
+ * everyone else; and the rest of the Library as one list, the themes and the traditions in it with a page each (Places).
+ * Fifteen shelves of covers stood here.
  *
- * As the room scrolls, the day's book recedes and each row settles into place
- * as it comes up the screen, the scroll driving both, with the app's motion
- * switch on (components/reading/room.module.css).
+ * Tapping the field turns the page into its search, in place (ReadingSearch.tsx).
  *
- * Every word is the reader's language (no server string, the apps' export
- * would freeze it in English). What depends on the reader (the day, the
- * history, the progress, the answer about how new they are) is worked out on
- * the device after the page wakes.
+ * Every word is the reader's language (no server string, the apps' export would freeze it in English). What depends on the
+ * reader (the day, the history, the progress, the answer about how new they are) is worked out on the device.
  */
-export function ReadingRoom({ room: built, library }: { room: Room; library: LibraryLink[] }) {
+export function ReadingRoom({ room: built, front, places }: { room: Room; front: LibraryFront; places: LibraryPlace[] }) {
   // 1.9, build 89 note 3: in the apps, the website's covers and doors' icons
   // once its covers pack is in place (lib/reading/packedCovers.ts).
   const placed = useCoversVersion();
   const room = useMemo(() => withPackedCovers(built, placed), [built, placed]);
   const { t } = useTranslate();
-  const { sayPill } = usePartWords();
   const mounted = useMounted();
   const today = useToday();
   const [style] = useCalendarStyleDefault();
@@ -218,79 +181,41 @@ export function ReadingRoom({ room: built, library }: { room: Room; library: Lib
     }
   };
 
-  // The book at the top, for the reader's own day and calendar.
+  // The day's book, for the reader's own day and calendar.
   const featured = useMemo(() => (today ? featuredFor(room, today, style, reckoning) : null), [room, today, style, reckoning]);
-  const featuredCard = featured ? (room.cards.find((c) => c.key === featured.key) ?? null) : null;
-  const featuredInfo = featured ? room.featured.find((f) => f.key === featured.key) : undefined;
   const season = useMemo(() => (today ? readingSeason(today, style, reckoning) : null), [today, style, reckoning]);
 
   const cards = useMemo(() => new Map(room.cards.map((c) => [c.key, c])), [room.cards]);
-  const keyOf = (href: string) => href.replace(/^\/saints\//, "").replace(/\/$/, "");
-  /** A work registered twice was read under either address. */
-  const cardOf = (key: string): Card | undefined => cards.get(key) ?? (key === "anthony-the-great/life-of-antony" ? cards.get("athanasius-the-great/life-of-antony") : undefined);
 
-  // What the reader is in the middle of: works opened, not read to their end, newest
-  // first, and two of one picture never side by side where another can stand
-  // between them (lib/reading/select.ts, apart).
-  const continuing = useMemo(() => {
+  // What the reader is in the middle of: works opened, not read to their end, newest first, and two of one picture never
+  // side by side where another can stand between them (lib/reading/select.ts, apart).
+  const inHand = useMemo(() => {
     if (!mounted) return [];
-    const out: { card: Card; at?: number; of?: number; n?: number; pill?: Progress["pill"]; share?: number }[] = [];
+    const out: Card[] = [];
     for (const e of history) {
       if (e.kind !== "work") continue;
-      const key = keyOf(e.href);
-      const card = cardOf(key);
-      const p = progress[key];
-      if (!card || finished(key) || out.some((o) => o.card.key === card.key)) continue;
-      out.push({ card, at: p?.i, of: p?.of, n: p?.n, pill: p?.pill, share: shareRead(p) });
+      const key = e.href.replace(/^\/saints\//, "").replace(/\/$/, "");
+      // A work registered twice was read under either address.
+      const card = cards.get(key) ?? (key === "anthony-the-great/life-of-antony" ? cards.get("athanasius-the-great/life-of-antony") : undefined);
+      if (!card || finished(key) || out.some((o) => o.key === card.key)) continue;
+      out.push(card);
       if (out.length >= 10) break;
     }
-    return apart(out, (o) => pictureOf(o.card));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mounted, history, progress, finished, cards]);
+    return apart(out, pictureOf);
+  }, [mounted, history, finished, cards]);
 
-  const lastRead = useMemo(() => {
-    if (!mounted) return null;
-    const last = history.find((e) => e.kind === "work");
-    return last ? (cardOf(keyOf(last.href)) ?? null) : null;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mounted, history, cards]);
-  const because = useMemo(() => (lastRead ? moreLikeThis(room, lastRead.key, 10) : []), [room, lastRead]);
+  const { leaves, touch } = useDesk({ room, openings: front.openings, inHand, progress, featured, season: season?.current ?? null, finished, today });
 
   const begin = useMemo(() => beginRow(room), [room]);
   // The works new since the update that this reader has not opened (lib/library/newMarks.ts).
   const marks = useNewMarks();
   const fresh = useMemo(() => (marks.on ? [...cards.values()].filter((c) => marks.isNew(cardHref(c))) : []), [cards, marks]);
-  const passions = useMemo(() => themeRow(room, "passions"), [room]);
-  const virtues = useMemo(() => themeRow(room, "virtues"), [room]);
-  const life = useMemo(() => themeRow(room, "life"), [room]);
-  const traditions = useMemo(() => traditionRows(room), [room]);
-  const short = useMemo(() => shortRow(room), [room]);
   const seasonId = season ? (season.current ?? season.next) : null;
   const seasonal = useMemo(() => (seasonId ? seasonRow(room, seasonId) : []), [room, seasonId]);
 
-  // The first pictures the room opens on, asked for now: the day's book, and
-  // the first covers of the row under it. Each cover then waits for its own
-  // in the page's colour and arrives whole (components/reading/CoverRow.tsx).
-  if (!open) {
-    warm(featuredCard?.cover, true);
-    for (const c of (beginner ? begin : short).slice(0, FIRST_SEEN)) warm(c.cover);
-  }
+  const onTable = useMemo(() => new Set(leaves.map((l) => l.card.key)), [leaves]);
 
-  const partLabel = (p: ThemePick) =>
-    p.part ? t(partKey(p.part.kind, p.part.to !== undefined), { n: p.part.from, from: p.part.from, to: p.part.to ?? p.part.from }) : null;
-  /**
-   * A part of a work on a row. On the passions, the virtues and daily life it
-   * is named by its theme, with the part and its minutes under it; on a
-   * season's row by the part alone ("Homily 12"), the cover naming the book.
-   */
-  const pickTile = (p: ThemePick, by: "theme" | "part") => {
-    const card = cards.get(p.key);
-    if (!card) return null;
-    const part = partLabel(p);
-    const label = by === "theme" ? t(themeKey(p.theme)) : (part ?? undefined);
-    const meta = [by === "theme" ? part : null, readingTime(p.minutes, t)].filter(Boolean).join(" · ");
-    return <CoverTile key={`${p.theme}-${p.key}`} card={card} href={p.href} label={label} meta={meta} />;
-  };
+  if (!open) warm(leaves[0]?.card.cover);
 
   const firstReads = (
     <CoverRow id="begin" title={t("reading.row.begin")} eager={beginner}>
@@ -326,7 +251,7 @@ export function ReadingRoom({ room: built, library }: { room: Room; library: Lib
               className="flex-1"
             />
             {open ? (
-              <button type="button" onClick={close} className="tap-press hit-44 shrink-0 px-1 font-sans text-ui font-medium text-paper/75 hover:text-paper">
+              <button type="button" onClick={close} className="tap-press hit-44 shrink-0 px-1 font-sans text-ui font-semibold text-quiet hover:text-ink">
                 {t("common.cancel")}
               </button>
             ) : null}
@@ -340,10 +265,10 @@ export function ReadingRoom({ room: built, library }: { room: Room; library: Lib
             <ReadingSearch room={room} query={query} filters={filters} onFilter={onFilter} />
           ) : (
             <div data-reading-home="">
-              <FeaturedWork card={featuredCard} blurb={featuredInfo?.blurb ?? ""} first={featuredInfo?.first ?? 1} feast={featured?.reason === "feast"} />
+              <OpenBook books={leaves} onTouch={touch} />
 
-              {/* What is new since the update and not yet opened, first, so the room's number leads to it
-                  (build 105 note 2); each cover keeps its own edge and word, and the row goes once all are opened. */}
+              {/* What is new since the update and not yet opened, first, so the Library's number leads to it
+                  (build 105 note 2); each keeps its own edge and word, and the shelf goes once all are opened. */}
               {fresh.length ? (
                 <CoverRow id="new" title={t("library.newIn", { version: NEW_RELEASE })} eager>
                   {fresh.map((c) => (
@@ -353,92 +278,12 @@ export function ReadingRoom({ room: built, library }: { room: Room; library: Lib
               ) : null}
 
               {beginner ? firstReads : null}
-
-              <CoverRow id="short" title={t("reading.row.short")} seeAll="?length=under20" eager>
-                {short.map((c) => (
-                  <CoverTile key={c.key} card={c} meta={cardMeta(c, t)} />
-                ))}
-              </CoverRow>
-
-              {continuing.length ? (
-                // Every book begun, and those finished, are Your books (2.0, the reader's review of
-                // 2026-12-03): the row shows the ten opened last, its See all every one.
-                <CoverRow id="continue" title={t("reading.continue")} seeAll="/reading/books" eager>
-                  {continuing.map(({ card, at, of, n, pill, share }) => (
-                    <CoverTile
-                      key={card.key}
-                      card={card}
-                      href={n !== undefined ? `${cardHref(card)}#s${n}` : cardHref(card)}
-                      // Where it picks up, as its row in Your books says it (continueLine).
-                      meta={continueLine(card, { i: at, of, pill, share }, t, sayPill)}
-                      // How far the reader is, by the paragraph (lib/reading/progress.ts, shareRead).
-                      progress={share}
-                    />
-                  ))}
-                </CoverRow>
-              ) : null}
-
-              {lastRead && because.length ? (
-                <CoverRow id="because" title={t("reading.row.because", { title: lastRead.title })}>
-                  {because.map((c) => (
-                    <CoverTile key={c.key} card={c} meta={cardMeta(c, t)} />
-                  ))}
-                </CoverRow>
-              ) : null}
-
-              <FeelingsRow doors={room.feelings} />
-
-              <CoverRow id="life" title={t("reading.row.life")}>
-                {life.map((p) => pickTile(p, "theme"))}
-              </CoverRow>
-
+              <TimeShelf room={room} eager />
+              {seasonId && seasonal.length >= 3 ? <SeasonCard season={seasonId} picks={seasonal} cards={cards} onTable={onTable} /> : null}
+              <Feelings voices={front.voices} day={today ? Math.floor(today.getTime() / 86_400_000) : 0} />
+              <Fathers fathers={front.fathers} />
               {beginner ? null : firstReads}
-
-              <CoverRow id="passions" title={t("reading.row.passions")}>
-                {passions.map((p) => pickTile(p, "theme"))}
-              </CoverRow>
-              <CoverRow id="virtues" title={t("reading.row.virtues")}>
-                {virtues.map((p) => pickTile(p, "theme"))}
-              </CoverRow>
-
-              {seasonId && seasonal.length >= 3 ? (
-                <CoverRow id="season" title={t(themeKey(seasonId))} seeAll={`?theme=${seasonId}`}>
-                  {seasonal.map((p) => pickTile(p, "part"))}
-                </CoverRow>
-              ) : null}
-
-              {traditions.map((row) => (
-                <CoverRow
-                  key={row.id}
-                  id={`tradition-${row.id}`}
-                  title={t(traditionKey(row.id))}
-                  seeAll={row.total > row.cards.length ? `?tradition=${row.id}` : undefined}
-                 
-                >
-                  {row.cards.map((c) => (
-                    <CoverTile key={c.key} card={c} meta={cardMeta(c, t)} />
-                  ))}
-                </CoverRow>
-              ))}
-
-              <section aria-labelledby="row-library" className="mt-11">
-                <h2 id="row-library" className="text-title-sm leading-tight text-paper">
-                  {t("reading.row.alsoInLibrary")}
-                </h2>
-                <ul className="mt-2 divide-y divide-paper/8 md:grid md:grid-cols-2 md:gap-x-10 md:divide-y-0">
-                  {library.map((l) => (
-                    <li key={l.href}>
-                      <Link href={l.href} className="ui-row">
-                        <span className="min-w-0 flex-1">
-                          <span className="block font-sans text-body font-semibold text-paper">{t(l.labelKey)}</span>
-                          <span className="mt-0.5 block font-sans text-ui leading-[1.35] text-quiet">{t(l.blurbKey)}</span>
-                        </span>
-                        <ChevronRight size={16} className={cn("shrink-0 text-quiet rtl:-scale-x-100")} />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
+              <Places places={places} />
             </div>
           )}
         </div>

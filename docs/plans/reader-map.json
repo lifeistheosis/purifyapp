@@ -904,7 +904,7 @@
     "readingPaths": {
       "name": "A path through the Fathers",
       "href": "/reading/paths",
-      "section": "Reading",
+      "section": "Library",
       "when": "in no week"
     },
     "councils": {
@@ -940,13 +940,13 @@
     "fathersPath": {
       "name": "Start with the Fathers",
       "href": "/reading/paths/start",
-      "section": "Reading",
+      "section": "Library",
       "when": "in a road's own week"
     },
     "prayFathers": {
       "name": "Pray with the Fathers",
       "href": "/reading/paths/prayer",
-      "section": "Reading",
+      "section": "Library",
       "when": "in a road's own week"
     },
     "creed": {
