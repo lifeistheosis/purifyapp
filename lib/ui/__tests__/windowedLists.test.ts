@@ -140,7 +140,7 @@ describe("a list that draws only the rows near the screen", () => {
 
   it("gives each row it may leave undrawn a room to stand in for it", () => {
     const css = read("app/globals.css");
-    expect(css).toMatch(/\n\.cv-row \{\n contain-intrinsic-size: auto \d+px;\n\}\n@supports \(overflow-anchor: auto\) \{\n \.cv-row \{\n  content-visibility: auto;\n \}\n\}\n/);
+    expect(css).toMatch(/\n\.cv-row \{\n contain-intrinsic-size: auto calc\(\d+px \* var\(--letters, 1\)\);\n\}\n@supports \(overflow-anchor: auto\) \{\n \.cv-row \{\n  content-visibility: auto;\n \}\n\}\n/);
     // Community's, on a post past the first screens (lib/community/__tests__/feedFirstScreen.test.ts).
     expect(read("components/community/feed/feed.css")).toMatch(/\.post-card\[data-wait\] \{[^}]*contain-intrinsic-size: auto \d+px;/);
   });

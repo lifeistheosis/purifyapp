@@ -304,12 +304,12 @@ export function ConnectedRows({
         control={
           googleIdentity ? (
             hasPassword ? (
-              <button type="button" onClick={() => setConfirmingUnlink(true)} disabled={pending !== null} className="ui-quiet ui-small shrink-0">
+              <button type="button" onClick={() => setConfirmingUnlink(true)} disabled={pending !== null} className="ui-quiet ui-small hit-44 shrink-0">
                 {pending === "google" ? t("ui.working") : t("ui.unlink")}
               </button>
             ) : null
           ) : (
-            <button type="button" onClick={connectGoogle} disabled={pending !== null} className="ui-quiet ui-small shrink-0">
+            <button type="button" onClick={connectGoogle} disabled={pending !== null} className="ui-quiet ui-small hit-44 shrink-0">
               {pending === "google" ? t("ui.opening") : t("ui.connect")}
             </button>
           )
@@ -320,7 +320,7 @@ export function ConnectedRows({
             <p role={error === "needs-password" ? "alert" : undefined} className="ui-line">
               {error === "needs-password" ? `${t("ui.weCanTUnlinkGoogle")} ${t("ui.setAPasswordFirstSo")}` : t("ui.googleIsTheOnlyWay")}
             </p>
-            <button type="button" onClick={onSetPassword} className="ui-quiet ui-small mt-3">
+            <button type="button" onClick={onSetPassword} className="ui-quiet ui-small hit-44 mt-3">
               {t("ui.setAPassword")}
             </button>
           </>
@@ -341,7 +341,7 @@ export function ConnectedRows({
         description={appleIdentity ? t("ui.connected") : t("ui.notConnected")}
         control={
           APPLE_ENABLED && !appleIdentity && !isNative ? (
-            <button type="button" onClick={connectApple} disabled={pending !== null} className="ui-quiet ui-small shrink-0">
+            <button type="button" onClick={connectApple} disabled={pending !== null} className="ui-quiet ui-small hit-44 shrink-0">
               {pending === "apple" ? t("ui.opening") : t("ui.connect")}
             </button>
           ) : null

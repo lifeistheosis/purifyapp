@@ -11900,7 +11900,7 @@ await section(75, async () => {
 // page"). The list draws only the rows near the screen and gives every other
 // row a height to stand in for it (app/globals.css, .cv-row). It was a list
 // of cards until 2026-12-18, whose room stepped with the width because a card
-// was as tall as its wrapped lines; a row is one height at every width (81px,
+// was as tall as its wrapped lines; a row is near one height at every width (70px,
 // measured at eight widths the day the rows came, the page in three layers),
 // and at the drawing's 68px the undrawn list was 15% short of itself. This
 // takes the measure again, on this export, because the number is the rows' of

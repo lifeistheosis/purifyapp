@@ -77,6 +77,7 @@ import { PrayingHands } from "@/components/ui/icons/tab/PrayingHands";
 import { useIsDesktopApp } from "@/lib/desktop/bridge";
 import { isNativeClient, useIsNative } from "@/lib/platform/native";
 import { useClicksSetting } from "@/lib/ui/clicksSetting";
+import { useNotificationsLine } from "@/lib/notifications/line";
 import {
   motionPlatform,
   motionPreference,
@@ -169,6 +170,7 @@ function MyFace({ name }: { name: string }) {
  */
 function FirstSection({ reader }: { reader: Reader }) {
   const { t } = useTranslate();
+  const notifications = useNotificationsLine();
   const signedIn = reader.known && reader.email !== null;
   return (
     <Section id="you">
@@ -181,7 +183,7 @@ function FirstSection({ reader }: { reader: Reader }) {
         <div aria-hidden className="h-16" />
       )}
       {signedIn ? (
-        <LinkRow href="/account/notifications" icon={<Bell size={20} />} label={t("settings.notifications")} description={t("settings.notificationsHint")} />
+        <LinkRow href="/account/notifications" icon={<Bell size={20} />} label={t("settings.notifications")} description={notifications} />
       ) : null}
       <LinkRow href={settingsPartHref("space")} icon={<Compass size={20} strokeWidth={1.7} />} label={t("settings.space")} description={t("settings.spaceHint")} />
       <LanguageRow />

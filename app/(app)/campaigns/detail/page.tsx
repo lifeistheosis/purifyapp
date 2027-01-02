@@ -25,7 +25,7 @@ export default function CampaignDetailPage() {
   return (
     // The campaign's id is read from the address on the device.
     <ArrivalBoundary>
-      <CampaignsGate>
+      <CampaignsGate bar={<MobileTopBar titleKey="community.prayerCampaigns" back backFallback={HOME} />}>
         {/* The bars are mounted here, by the page, and set by the page's
             component: the clear one over the picture once the campaign is on
             the screen, the plain one while it opens (CampaignPage). */}
