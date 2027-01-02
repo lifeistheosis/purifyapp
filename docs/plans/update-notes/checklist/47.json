@@ -1,0 +1,73 @@
+{
+  "shots": [
+    {
+      "say": "A member's profile, opened from Community: nothing blurred behind it, nothing that drifts for ever, one page in place of three tabs",
+      "open": "/community/",
+      "answers": {
+        "/api/community/profile": {
+          "profile": {
+            "handle": "anastasia",
+            "name": "Anastasia",
+            "avatar": null,
+            "verified": false,
+            "tier": "plus",
+            "joinedAt": "2026-05-20T00:00:00Z",
+            "bio": "Two children, one icon corner, and the Psalms.",
+            "status": "Reading the Psalms by kathisma.",
+            "patronSaint": {
+              "slug": "anastasia-of-rome",
+              "name": "St. Anastasia of Rome"
+            },
+            "favoriteVerse": {
+              "ref": "psalms/22/1",
+              "label": "Psalm 22:1",
+              "href": "/bible/psalms/22/"
+            },
+            "cosmetics": {
+              "bannerColor": "#7a2230",
+              "bannerUrl": null,
+              "themePrimary": null,
+              "themeAccent": null,
+              "decoration": null,
+              "effect": null,
+              "nameColor": null,
+              "bannerMotion": null
+            },
+            "badges": [
+              {
+                "id": "early_reader",
+                "at": "2026-12-01T00:00:00Z"
+              },
+              {
+                "id": "first_share",
+                "at": "2026-12-01T00:00:00Z"
+              },
+              {
+                "id": "streak_7",
+                "at": "2026-12-01T00:00:00Z"
+              }
+            ],
+            "posts": [],
+            "parish": null,
+            "private": false,
+            "postsHidden": false,
+            "nameDay": null,
+            "nowReading": null,
+            "clergy": null,
+            "links": []
+          }
+        }
+      },
+      "do": [
+        [
+          "tap",
+          "^anastasia"
+        ],
+        [
+          "wait",
+          1800
+        ]
+      ]
+    }
+  ]
+}
