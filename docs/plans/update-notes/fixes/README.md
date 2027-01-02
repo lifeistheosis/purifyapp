@@ -447,3 +447,15 @@ Seventeen of the eighteen in `test-builds/check-128.md`; the last, a phone with 
 **Found beside them:** in German at the largest letters "Speichern" ran out of the profile's Save bar: the two buttons stand one over the other there.
 
 **Tests:** `lib/build/__tests__/foundOn128.test.ts`, `lib/profile/__tests__/leftUnsaved.test.ts`, `lib/ui/__tests__/chipIntoRow.test.ts`, `choiceColumns.test.ts`, `scrollAway.test.ts`, `lib/prayers/__tests__/ropeBack.test.ts`.
+
+## A range of verses, a long title, and the dictionary's bar (January 2)
+
+One from the machine check and two of the checker's on Android 130. Each was walked on a phone's page before and after (`walks/found130.mjs`). `frames/found-130.webp`: the bell in German with letters at 1.5, and a word of the dictionary opened from Search, each before and after.
+
+| What was wrong | Cause | Now |
+|---|---|---|
+| In Greek "5:9-13" could break at its hyphen | The cards on the Bible's tab and the calendar were right. The rows that were not: the day's readings in Search, which lies folded in every page, the journal's "Or write about", and a lesson's offered reading. They wrote the reference as plain text | All three use the house's piece for it, `components/bible/Reference.tsx`. The text is the same letter for letter, so search, sharing and a screen reader notice nothing |
+| "Benachrichtigungen" ran under the close of its sheet | One word, longer than its row with the phone's letters at 1.5 | The title is smaller only where its longest word has no room. Everywhere else it is as it was |
+| A word of the dictionary opened from Search left Back alone in the bar, the field 9,500 px up | The page had no bar of its own, and the apps' plain one left Search out because the page has a field | It has one. Once the page's own name has gone up, the name and Search stand in the bar: one search on a screen, wherever you are |
+
+**Found beside them:** the dictionary's "See" borrowed the word for a bishop's see, so German read "Sitz" and Arabic "the chair". It has a word of its own now (`readOn.see`), in English until Admin's chat has put it into the twenty. The heresies page does the same in its note ("See the Councils for the doctrine each error called forth"): told to Theology, whose page it is.
