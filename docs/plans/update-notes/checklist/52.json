@@ -1,7 +1,7 @@
 {
   "shots": [
-    { "say": "The Prophet Malachi: his icon of 1497 where a rough print stood, and his life where one line stood", "open": "/saints/prophet-malachi/" },
-    { "say": "St. Xenia of Rome: her story is told now, with her own icon", "open": "/saints/xenia-of-rome/" },
+    { "say": "St. Sava of Serbia: an icon painted in 1501, where a small black and white print stood. Nine saints of January have one now, yours alone until your priest has looked", "open": "/saints/sava-of-serbia/" },
+    { "say": "St. Xenia of Rome: her whole life is told now, with her own icon and her story", "open": "/saints/xenia-of-rome/" },
     { "say": "St. George the Chozebite: his whole life, where one line stood. He is one of thirteen with a first picture, which is yours alone until your priest has looked", "open": "/saints/george-the-chozebite/" }
   ]
 }

@@ -1,0 +1,139 @@
+// Every story told to one side's own route, in order of time, with the day's letters at 11:00 UTC; the row is kept after each word.
+import fs from "node:fs";
+import { execFileSync } from "node:child_process";
+import { NextRequest } from "next/server";
+import { expect, it, vi } from "vitest";
+const { stories } = (process.env.STORIES === "5" ? await import("./stories5") : process.env.STORIES === "4" ? await import("./stories4") : process.env.STORIES === "3" ? await import("./stories3") : process.env.STORIES === "2" ? await import("./stories2") : await import("./stories")) as { stories: () => Reader[] };
+import { D, H, SEC, iso, type Ev, type Reader, type Sub } from "./sim";
+
+const SIDE = process.env.SIDE as "live" | "next", PORT = Number(process.env.DBPORT), ONLY = process.env.ONLY ? new RegExp(process.env.ONLY) : null, NAME = process.env.OUT ?? SIDE;
+const ROOM = `/var/lib/postgresql/lab-${SIDE}`;
+const h = vi.hoisted(() => ({ later: [] as (() => unknown)[] }));
+vi.mock("next/server", async (orig) => ({ ...(await orig<Record<string, unknown>>()), after: (job: () => unknown) => void h.later.push(job) }));
+
+const RealDate = Date, realNow = () => RealDate.now();
+let T = 0;
+function clock(t: number) { T = t; vi.setSystemTime(t); fs.writeFileSync(`${ROOM}/clock.new`, `${t - real() >= 0 ? "+" : "-"}${(Math.abs(t - real()) / 1000).toFixed(3)}`); fs.renameSync(`${ROOM}/clock.new`, `${ROOM}/clock`); }
+const hr0 = process.hrtime.bigint(), wall0 = Date.now(); const real = () => wall0 + Number((process.hrtime.bigint() - hr0) / 1_000_000n);
+const psql = (q: string) => execFileSync("psql", ["-h", ROOM, "-p", String(PORT), "-U", "postgres", "-d", "postgres", "-X", "-q", "-At", "-v", "ON_ERROR_STOP=1"], { input: q, encoding: "utf8", maxBuffer: 1 << 29 });
+
+const all = stories().filter((r) => !ONLY || ONLY.test(`${r.story} | ${r.order} | ${r.week ? "week" : "none"}`));
+const byId = new Map(all.map((r) => [r.id, r]));
+type Row = { plus_until: string | null; plus_source: string | null; pro_until: string | null; auto_renew: boolean | null; billing_issue_at: string | null };
+const rows = new Map<string, { t: number; by: string; row: Row | null }[]>(all.map((r) => [r.id, []]));
+const letters: { t: number; to: string; subject: string }[] = [], asked: { t: number; who: string; what: string }[] = [], strangers: string[] = [], said: Record<string, number> = {}, answers: { t: number; who: string; type: string; status: number }[] = [];
+
+// The queue: what happens next, and when.
+type Job = { t: number; seq: number; who?: string; key?: string; ev?: Ev; run: () => Promise<void> };
+const queue = new Map<number, Job[]>(); let times: number[] = []; let seq = 0;
+function put(t: number, run: Job["run"], more: Partial<Job> = {}) { t = Math.round(t); const j = { t, seq: ++seq, run, ...more }; const at = queue.get(t); if (at) at.push(j); else { queue.set(t, [j]); let lo = 0, hi = times.length; while (lo < hi) { const m = (lo + hi) >> 1; if (times[m] < t) lo = m + 1; else hi = m; } times.splice(lo, 0, t); } return j; }
+
+const realFetch = globalThis.fetch;
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+const STORE: Record<string, string> = { PLAY_STORE: "play_store", APP_STORE: "app_store", RC_BILLING: "rc_billing" };
+/** RevenueCat's answers, from the customer's own plans at this moment. */
+async function revenuecat(url: URL, init?: RequestInit): Promise<Response> {
+  const method = init?.method ?? "GET"; const p = url.pathname;
+  const list = /^\/v2\/projects\/[^/]+\/customers\/([^/]+)\/subscriptions$/.exec(p);
+  if (list) {
+    const r = byId.get(list[1])!; asked.push({ t: T, who: r.id, what: "list" });
+    const items = r.subs.flatMap((s) => { const st = s.stateAt(T); if (!st) return []; return [{ id: s.id, store: STORE[s.store], status: st.status, auto_renewal_status: st.status === "in_grace_period" || st.renewal === "will_renew" ? "will_renew" : "will_not_renew", current_period_ends_at: st.periodEnd, ends_at: st.endsAt, gives_access: st.gives && T < st.endsAt, environment: s.o.sandbox ? "sandbox" : "production", ownership: s.o.family ? "family_shared" : "purchased", pending_payment: false, pending_changes: null, entitlements: { items: (s.plan === "pro" ? (s.o.carriesPlus ? ["plus", "pro"] : ["pro"]) : ["plus"]).map((k) => ({ lookup_key: k })) } }]; });
+    return items.length ? json({ items }) : json({}, 404);
+  }
+  const act = /^\/v2\/projects\/[^/]+\/subscriptions\/([^/]+)\/actions\/(cancel|refund)$/.exec(p);
+  if (act && method === "POST") { const sub = all.flatMap((r) => r.subs).find((s) => s.id === act[1])!; if (sub.who.story.includes("[cannot be turned off]")) { asked.push({ t: T, who: sub.who.id, what: `refused: ${act[2]} web ${sub.plan}` }); return json({}, 500); } asked.push({ t: T, who: sub.who.id, what: `${act[2]} web ${sub.plan}` }); server(sub, act[2] as "cancel" | "refund"); return json({}); }
+  const v1 = /^\/v1\/subscribers\/([^/]+)$/.exec(p);
+  if (v1) {
+    const r = byId.get(v1[1])!; asked.push({ t: T, who: r.id, what: "google" }); const subs: Record<string, unknown> = {}; let pro: string | null = null;
+    for (const s of r.subs) { const st = s.stateAt(T); if (!st) continue; const grace = st.status === "in_grace_period"; if (s.plan === "pro" && st.gives) pro = s.product; subs[s.product] = { store: STORE[s.store], expires_date: iso(grace ? s.states.filter((x) => x.at <= T && x.status !== "in_grace_period").at(-1)?.periodEnd ?? st.periodEnd : st.periodEnd), unsubscribe_detected_at: st.renewal === "will_renew" || grace ? null : iso(st.at), billing_issues_detected_at: grace ? iso(st.at) : null, refunded_at: null, store_transaction_id: `tx-${s.id}`, period_type: st.status === "trialing" ? "trial" : "normal", is_sandbox: !!s.o.sandbox, ownership_type: s.o.family ? "FAMILY_SHARED" : "PURCHASED" }; }
+    return json({ subscriber: { subscriptions: subs, entitlements: pro ? { pro: { product_identifier: pro } } : {} } });
+  }
+  const g = /^\/v1\/subscribers\/([^/]+)\/subscriptions\/([^/]+)\/(cancel|revoke)$/.exec(p);
+  if (g && method === "POST") { const r = byId.get(g[1])!; const key = decodeURIComponent(g[2]); const sub = r.subs.find((s) => s.store === "PLAY_STORE" && (`tx-${s.id}` === key || s.product === key)); asked.push({ t: T, who: r.id, what: `${g[3]} google ${sub?.plan ?? "?"}` }); if (!sub) return json({}, 404); if (sub.who.story.includes("[cannot be turned off]")) return json({}, 500); server(sub, g[3] === "cancel" ? "cancel" : "refund"); return json({}); }
+  strangers.push(`${method} ${url.href.slice(0, 120)}`); return json({}, 404);
+}
+/** The server turned a plan off, or gave its money back: what the store does then, and what is still to come of that plan is not. */
+const off = new Map<string, number>();
+function server(s: Sub, what: "cancel" | "refund") {
+  const st = s.stateAt(T); if (!st || !st.gives) return;
+  if (what === "cancel" && st.renewal !== "will_renew" && st.status !== "in_grace_period") return;
+  // What the story told of later days is undone.
+  off.set(s.id, T); s.states = s.states.filter((x) => x.at <= T); s.access = s.access.filter((a) => a.from <= T); s.graceTo = st.status === "in_grace_period" ? st.endsAt : null; s.renews = true; s.over = false; if (st.status !== "in_grace_period") s.paidTo = st.periodEnd; else s.paidTo = s.states.filter((x) => x.status !== "in_grace_period").at(-1)!.periodEnd; s.last.to = st.endsAt;
+  const t = T + 5 * SEC;
+  if (what === "refund") s.refund(t); else if (st.status === "in_grace_period") s.expire(t, "paid", "UNSUBSCRIBE"); else { s.unsubscribe(t); s.lapse(); }
+  for (const e of s.who.fresh.splice(0)) send(s.who, e);
+}
+globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+  const url = new URL(String(input instanceof Request ? input.url : input));
+  if (url.hostname === "127.0.0.1") return realFetch(input, init);
+  if (url.hostname === "api.resend.com") { const b = JSON.parse(String(init?.body ?? "{}")); for (const m of Array.isArray(b) ? b : [b]) letters.push({ t: T, to: String([m.to].flat()[0]), subject: String(m.subject) }); return json(Array.isArray(b) ? { data: b.map((_: unknown, i: number) => ({ id: `m${letters.length}-${i}` })) } : { id: `m${letters.length}` }); }
+  if (url.hostname === "api.revenuecat.com") return revenuecat(url, init);
+  strangers.push(url.href.slice(0, 120)); throw new Error("nothing leaves the lab");
+}) as typeof fetch;
+for (const k of ["log", "info", "warn", "error"] as const) { const say = console[k].bind(console); console[k] = (...a: unknown[]) => { const s = String(a[0]); if (s.startsWith("@")) return say(s.slice(1)); const key = `${k}: ${a.map(String).join(" ").replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, "<id>").slice(0, 160)}`; said[key] = (said[key] ?? 0) + 1; }; }
+
+const ENV = { NEXT_PUBLIC_SUPABASE_URL: `http://127.0.0.1:${PORT + 2}`, NEXT_PUBLIC_SUPABASE_ANON_KEY: "drawing", SUPABASE_SERVICE_ROLE_KEY: "service-drawing", REVENUECAT_WEBHOOK_SECRET: "made-up", REVENUECAT_V2_SECRET_KEY: "sk_madeup", REVENUECAT_PROJECT_ID: "projmadeup", REVENUECAT_V1_SECRET_KEY: "sk_madeup1", RESEND_API_KEY: "re_madeup", EMAIL_FROM: "Purify <hello@lab.test>", EMAIL_POSTAL_ADDRESS: "made up", EMAIL_MONTHLY_LIMIT: "5000000", NEXT_PUBLIC_SITE_URL: "https://lab.test" };
+for (const k of Object.keys(process.env)) if (/REVENUECAT|RESEND|SUPABASE|STRIPE|EMAIL_|VAPID|APNS|FCM|ADMIN/.test(k)) delete process.env[k];
+Object.assign(process.env, ENV);
+
+let admin: import("@supabase/supabase-js").SupabaseClient, POST: (r: NextRequest) => Promise<Response>, POST0: typeof POST | null = null; const SWITCH = process.env.SWITCH ? Date.parse(process.env.SWITCH) : 0;
+async function look(r: Reader, by: string) { const { data, error } = await admin.from("entitlements").select("plus_until, plus_source, pro_until, auto_renew, billing_issue_at").eq("user_id", r.id).maybeSingle(); if (error) throw new Error(error.message); rows.get(r.id)!.push({ t: T, by, row: data as Row | null }); }
+async function deliver(r: Reader, e: Ev, n: number) {
+  const mine: (() => unknown)[] = []; const before = h.later.length; void before;
+  const res = await (POST0 && T < SWITCH ? POST0 : POST)(new NextRequest("http://127.0.0.1/api/billing/revenuecat", { method: "POST", headers: { authorization: "made-up", "content-type": "application/json" }, body: JSON.stringify({ api_version: "1.0", event: e.body }) }));
+  answers.push({ t: T, who: r.id, type: e.type, status: res.status });
+  // Refused: RevenueCat sends the same word again, five times in all.
+  if (res.status >= 500 && n < 5) { put(T + [150, 300, 600, 1200, 2400][n] * SEC, () => deliver(r, e, n + 1), { who: r.id }); }
+  void mine;
+}
+function send(r: Reader, e: Ev) { const t = e.at + 1500 + e.late; for (const at of [t, ...e.again.map((x) => t + x)]) put(at, () => (off.has(e.sub) && off.get(e.sub)! < e.at && !e.body.__new && old.has(e) ? Promise.resolve() : deliver(r, e, 0)), { who: r.id, key: e.key, ev: e }); }
+/** Words the story told before the server changed the plan. */
+const old = new Set<Ev>();
+
+it("is told", async () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  clock(RealDate.UTC(2026, 10, 1));
+  ({ POST } = (await import("@/app/api/billing/revenuecat/route")) as never);
+  if (process.env.BEFORE) ({ POST: POST0 } = (await import(/* @vite-ignore */ `${process.env.BEFORE}/app/api/billing/revenuecat/route.ts`)) as never);
+  const { createAdminClient } = await import("@/lib/supabase/admin"); admin = createAdminClient() as never;
+  const { runLifecycle: runNew } = await import("@/lib/email/lifecycle"); const runOld = process.env.BEFORE ? ((await import(/* @vite-ignore */ `${process.env.BEFORE}/lib/email/lifecycle.ts`)) as { runLifecycle: typeof runNew }).runLifecycle : null; const runLifecycle: typeof runNew = (...a) => (runOld && T < SWITCH ? runOld : runNew)(...a); const { computeGiftGrant, giftColumns } = await import("@/lib/gifts/grant"); const { writeGrant } = await import("@/lib/billing/webhookGrant"); const { settleOtherBilling } = await import("@/lib/premium/lifetimeBilling.server");
+  const make = (list: Reader[]) => list.length && psql(`insert into auth.users (id, email, created_at, raw_app_meta_data, raw_user_meta_data) values ${list.map((r) => `('${r.id}', '${r.mail}', '2026-06-01', '{}', '{}')`).join(",")};
+    insert into public.profiles (id, joined_at) select id, created_at from auth.users on conflict (id) do update set joined_at = excluded.joined_at;
+    insert into public.email_preferences (user_id) select id from auth.users on conflict do nothing; update public.email_preferences set product_updates = false, release_news = false where user_id in (${list.map((r) => `'${r.id}'`).join(",")}); update public.email_preferences set product_updates = true where user_id in (${list.filter((r) => r.optIn).map((r) => `'${r.id}'`).join(",") || "null"});`);
+  const w = all.filter((r) => r.week), n = all.filter((r) => !r.week);
+  put(RealDate.UTC(2026, 10, 2), async () => void make(w));
+  put(RealDate.UTC(2026, 11, 25, 18), async () => { psql("select * from public.start_plus_week('christmas-2026', '2027-01-02 04:59:00+00')"); await Promise.all(w.map((r) => look(r, "the week starts"))); });
+  put(RealDate.UTC(2027, 0, 2, 5), async () => { psql("select public.end_plus_weeks()"); await Promise.all(w.map((r) => look(r, "the week is over"))); });
+  put(RealDate.UTC(2027, 0, 2, 6), async () => void make(n));
+  let last = 0;
+  for (const r of all) {
+    for (const e of r.fresh.splice(0)) { old.add(e); send(r, e); last = Math.max(last, e.at + e.late); }
+    for (const a of r.acts) put(a.at, async () => {
+      if (a.what === "life") { const { error } = await admin.rpc("grant_plus_lifetime", { p_user: r.id, p_session: `cs_${r.i}`, p_payment_intent: `pi_${r.i}`, p_cents: 24900, p_credit: null, p_number: null }); if (error) throw new Error(error.message); await settleOtherBilling(admin, r.id, null, new Date()); }
+      else if (a.what === "gift") { const g = await writeGrant(admin, r.id, (row) => giftColumns(computeGiftGrant(row, a.tier!, a.days!), row)); if (g.error) throw new Error(g.error); }
+      else if (a.what === "legacy") { const { error } = await admin.from("entitlements").upsert({ user_id: r.id, plus_until: "2099-12-31T00:00:00Z", plus_source: "legacy", pro_until: null, updated_at: new Date().toISOString() }, { onConflict: "user_id" }); if (error) throw new Error(error.message); }
+      else { const until = new Date(Date.now() + a.days! * D).toISOString(); const { error } = await admin.from("entitlements").upsert({ user_id: r.id, plus_until: until, plus_source: "comp", pro_until: a.tier === "pro" ? until : null, updated_at: new Date().toISOString() }, { onConflict: "user_id" }); if (error) throw new Error(error.message); }
+    }, { who: r.id });
+  }
+  const end = last + 40 * D; const reports: Record<string, unknown>[] = [];
+  for (let t = RealDate.UTC(2026, 10, 12, 11); t <= end; t += D) put(t, async () => { const rep = await runLifecycle(admin, new Date()); if (rep.errors.length) reports.push({ t: iso(t), errors: rep.errors }); });
+  const began = real(); let done = 0, ticks = 0, words = 0;
+  while (times.length) {
+    const t = times.shift()!; const jobs = queue.get(t)!; queue.delete(t); clock(t); ticks++;
+    // Each reader's words in the order they came, unless they came at once; readers side by side, twelve at a time.
+    const by = new Map<string, Job[]>(); for (const j of jobs) (by.get(j.who ?? `#${j.seq}`) ?? by.set(j.who ?? `#${j.seq}`, []).get(j.who ?? `#${j.seq}`)!).push(j);
+    const groups = [...by.entries()]; 
+    for (let i = 0; i < groups.length; i += 12) {
+      const some = groups.slice(i, i + 12);
+      await Promise.all(some.map(async ([, js]) => { if (js.every((j) => j.key)) await Promise.all(js.map((j) => j.run())); else for (const j of js) await j.run(); }));
+      for (let k = 0; h.later.length && k < 50; k++) await Promise.all(h.later.splice(0).map((f) => Promise.resolve().then(f)));
+      await Promise.all(some.filter(([who]) => byId.has(who)).map(([who, js]) => { words += js.length; return look(byId.get(who)!, js.map((j) => j.ev ? `${j.ev.type}${j.ev.reason ? `/${j.ev.reason}` : ""}${j.ev.plan === "pro" ? " (pro)" : ""}` : "given").join(" + ")); }));
+    }
+    done += jobs.length; if (ticks % 2000 === 0) console.log(`@${SIDE}: ${iso(t)} · ${ticks} moments, ${words} words, ${letters.length} letters, ${Math.round((real() - began) / 1000)} s`);
+  }
+  await new Promise((r) => setTimeout(r, 500));
+  const sends = JSON.parse(psql("select coalesce(json_agg(json_build_array(user_id, kind, dedupe_key, status, created_at)), '[]') from public.email_sends")), weeks = JSON.parse(psql("select coalesce(json_agg(json_build_array(user_id, kind, starts_at, ends_at, settled_at)), '[]') from public.plus_weeks")), log = JSON.parse(psql("select coalesce(json_agg(json_build_array(entity_id, action, created_at, detail)), '[]') from public.admin_activity_log"));
+  fs.writeFileSync(`${process.env.WORK}/out/${NAME}.json`, JSON.stringify({ side: SIDE, readers: all.map((r) => ({ i: r.i, id: r.id, mail: r.mail, story: r.story, order: r.order, week: r.week, optIn: r.optIn, acts: r.acts, subs: r.subs.map((s) => ({ id: s.id, store: s.store, plan: s.plan, o: s.o, access: s.access, states: s.states })), events: r.events.map((e) => ({ sub: e.sub, type: e.type, at: e.at, until: e.until, grace: e.grace, reason: e.reason, plan: e.plan, late: e.late, trial: e.body.period_type === "TRIAL", void: old.has(e) && off.has(e.sub) && off.get(e.sub)! < e.at })), rows: rows.get(r.id) })), letters, sends, weeks, log, asked, answers: answers.filter((a) => a.status !== 200), strangers, said, reports, end }));
+  console.log(`@${SIDE}: ${all.length} readers, ${words} words, ${ticks} moments, ${letters.length} letters, refused ${answers.filter((a) => a.status !== 200).length}, strangers ${strangers.length}, job errors ${reports.length}, ${Math.round((real() - began) / 1000)} s`);
+  vi.useRealTimers(); expect(strangers).toEqual([]);
+});

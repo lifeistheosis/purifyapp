@@ -38,6 +38,7 @@ import { chantTitleKey, kindKey } from "@/lib/chants/names";
 import { walkthroughsEnabled } from "@/lib/walkthroughs/flags";
 import { shopEnabled } from "@/lib/shop/flags";
 import en from "@/lib/i18n/messages/en.json";
+import { COME_OPEN } from "@/lib/parishes/comeSwitch";
 import { WAYS } from "@/lib/prayers/ways";
 import { askedAs } from "@/lib/saints/nameForms";
 import { epithetBeside } from "@/lib/saints/page";
@@ -95,6 +96,8 @@ export const STATIC_PAGES: SearchItem[] = [
   { id: "page-start", ...said("nav.discoverMenu.start", "Start here"), href: "/start", group: "Other", keywords: "new to orthodoxy beginner inquirer catechumen convert first steps where to begin" },
   // Your first Liturgy (1.7): the guide for an inquirer going to a first Divine Liturgy.
   { id: "page-first-liturgy", ...said("start.liturgy.title", "Your first Liturgy"), href: "/start/first-liturgy", group: "Other", keywords: "first liturgy visit visiting church service sunday what to expect what to wear etiquette divine liturgy inquirer visitor" },
+  // The invitation to one (N28), in a build that has its page.
+  ...(COME_OPEN ? [{ id: "page-invite", ...said("invite.title", "Come with me on Sunday"), href: "/parishes/invite", group: "Other", keywords: "invite invitation invitations friend bring someone to church parish sunday liturgy" } satisfies SearchItem] : []),
   // One search (1.6): the screens a reader could reach only by knowing where
   // they were. The owner's test for this list was "prayers, saints, verses
   // and settings"; before it the palette could not find the journal, a
@@ -530,6 +533,7 @@ const PAGE_PICTURES: Readonly<Record<string, string>> = {
   "/start": "/art/window/start.v1.webp",
   "/start/first-liturgy": "/art/window/start.v1.webp",
   "/parishes": "/art/window/parish.v1.webp",
+  "/parishes/invite": "/art/window/parish.v1.webp",
   // The ways to pray wear the drawings they wear on Prayers.
   ...Object.fromEntries(WAYS.filter((way) => way.href !== "/chants").map((way) => [way.href, way.picture])),
 };

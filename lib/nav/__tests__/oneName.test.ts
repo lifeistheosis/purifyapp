@@ -43,6 +43,7 @@ const PAGES: Record<string, { name: string; in: string }> = {
   "/history": { name: "nav.discoverMenu.history", in: "app/(app)/history/page.tsx" },
   "/journal": { name: "journal.title", in: "app/(app)/journal/page.tsx" },
   "/parishes": { name: "parishes.title", in: "components/parishes/ParishFinderList.tsx" },
+  "/parishes/invite": { name: "invite.title", in: "lib/parishes/come.ts" },
   "/plans": { name: "plans.title", in: "app/(app)/plans/page.tsx" },
   "/pricing": { name: "plus.badge", in: "components/support/SupportBody.tsx" },
   "/prayers": { name: "nav.prayers", in: "app/(app)/prayers/page.tsx" },

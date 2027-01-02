@@ -88,6 +88,10 @@ describe("a face on the iPhone, as on Android", () => {
     expect(faces).toContain("tall = min((pen.h - 2 * pad) * share, room * 0.5 / FramedIcon.shape)");
     expect(faces).toContain("pen.figure(count, min(64, pen.h * 0.42), .red, width: room)");
     expect(pen).toContain("while size > 9 && wide(number, size, strong: true) > width { size -= 0.5 }");
+    // On a day without an icon the large card says its number once, in the icon's place, and draws no leaf beside it.
+    const large = faces.slice(faces.indexOf("func large("), faces.indexOf("func note("));
+    expect(large).toMatch(/if icon\.isNone \{[^}]*pen\.figure\(number, \(tall - when\.height\) \* 0\.94, \.ink, width: room\)[^}]*\} else \{[^}]*plate\(pen,/);
+    expect(large.match(/plate\(/g)).toHaveLength(1);
   });
 
   it("never makes a frame narrower than an icon's face needs", () => {

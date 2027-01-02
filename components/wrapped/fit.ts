@@ -36,6 +36,7 @@ export function fit(wrapped: HTMLElement): void {
   const words = wrapped.querySelector<HTMLElement>(".wrapped-words");
   const say = words ? [...words.querySelectorAll<HTMLElement>(":scope > .wrapped-say:not([data-goes])")].at(-1) : undefined;
   if (words && say) {
+    words.removeAttribute("data-long");
     const foot = parseFloat(getComputedStyle(words).paddingBottom);
     const put = (name: string, value: string | number) => say.style.setProperty(name, String(value));
     put("--up", "0px");
@@ -43,7 +44,8 @@ export function fit(wrapped: HTMLElement): void {
       (head, all) => {
         put("--head", head);
         put("--fit", all);
-        return say.offsetTop + say.offsetHeight + foot;
+        // A word wider than its line has no room either.
+        return say.scrollWidth > say.clientWidth + 1 ? Infinity : say.offsetTop + say.offsetHeight + foot;
       },
       {
         room: words.clientHeight + 1,

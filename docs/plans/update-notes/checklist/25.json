@@ -4,6 +4,9 @@
     { "say": "Four ways to pray, then the prayer book, all open: each prayer once, its icon beside it", "open": "/prayers/", "time": "09:20", "do": [["top", "^Ways to pray$"], ["wait", 900]] },
     { "say": "Your rule in the evening: Christ's icon whole, where its name lay across his mouth", "open": "/prayers/personal/#evening", "time": "19:30" },
     { "say": "A prayer's own page: its own icon, Elijah and the raven before meals, where eleven prayers opened under one face", "open": "/prayers/before-meals/" },
-    { "say": "Those you pray for: a page of its own, where it stood under the rule", "open": "/prayers/names/", "old": { "open": "/prayers/personal/#names" } }
+    { "say": "Those you pray for: a page of its own, where it stood under the rule", "open": "/prayers/names/", "old": { "open": "/prayers/personal/#names" } },
+    { "say": "The Hours: each under the icon of what it remembers, and one button that begins the hour it is now", "open": "/prayers/hours/", "time": "09:20" },
+    { "say": "Learn to pray: one button for the next lesson, then six lessons, each under an icon of its own", "open": "/prayers/learning/", "time": "09:20" },
+    { "say": "A lesson's end: the ring closes, and the next one is one tap away", "open": "/prayers/learning/what-is-prayer/", "time": "09:20", "do": [["end"], ["wait", 3400]] }
   ]
 }

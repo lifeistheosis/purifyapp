@@ -2,9 +2,7 @@
 
 **The last one:** January 1, 2027, 19:03 UTC, `74e1dd3ae`, the January update (`before-january/live.md`). His word for it is used up: the next one needs a new "put it live", typed in the Overseer's chat, and a fresh checker's yes on the very tree that goes up. One push a day at most, so January 2 at the earliest.
 
-**The tree:** `after-january-1/round.json`, on `74e1dd3ae`: `08ea4dbda0ac55c12ad60c61509f0c1d897cb0c6`, sixteen rows, dated January 2. Proved whole and read by its checker: **yes** (January 2, 03:17 UTC). It waits for his typed word alone. Its proof and its list: `after-january-1/README.md`.
-
-**Two rows more may join it**, for readers who pay (the audit's F-75 and F-76) and two counts of his daily digest: `after-january-1/round-with-plans.json`, `390db7c911b83b74c5fbc34ee29ef6933be75ac0`, eighteen rows, ten files more and no other difference. Proved January 2, 04:02 UTC, every check yes; the same checker reads the two rows. At that yes it takes the place of the sixteen. Without it by 10:00 UTC the sixteen go up and these two come with the next push.
+**The tree:** `after-january-1/round.json`, on `74e1dd3ae`: `b333039393e4090d0e9fa9786a1a18a9aaa29b24`, twenty-three rows, dated January 2, no SQL. Proved whole (05:38 UTC) and read by its checker: **yes** (January 2, 05:46 UTC). It waits for his typed word alone. Its proof and its list: `after-january-1/README.md`.
 
 ## What it carries
 
@@ -21,14 +19,17 @@
 | **Today's last card shows Christ's head whole** beside a saying of Abba Isaac's, on every phone: January 4 is the next such day. And on July 16 and May 11 on a tablet and the website | `docs/plans/update-notes/system/today/heads.patch`, with its picture `heads.webp` | Nothing |
 | The round share button on Today's last card stands off a small Father's face on Abba Isaac's days (January 4 the first), on a tablet and the website | The branch's own commit, `ad181074d` | Nothing |
 | Devices: the sign-out goes by the caller's own sign-in | `docs/plans/update-notes/fixes/patches/devices.patch` | Nothing |
+| **Who pays keeps it while the store still tries the card** (the audit's F-75 and F-76): a card that fails keeps Plus or Pro through the store's days of grace, the letter about an end goes once and after the true end, and no word of a store about what comes next takes a day away | The branch's own commits `9b1d4999c`, `b4333b72e`, and in `after-january-1/`: `never-mended.patch`, `never-mended-tests.patch`, `what-comes-next.patch` | Nothing |
+| His daily digest counts every letter about an end, and says "not read" where it could not count | The branch's own commit, `5cd50e29a` | Nothing |
+| One small line in the answer of a profile | `docs/plans/update-notes/community/profiles/patches/profile-answer.patch` | Nothing |
 | **January's fasts** | `../theophany-fast/`: two held patches | His priest's word and his own typed yes |
 
 What is not ready stays out: nothing waits for a row that waits for somebody. The front page's small things and its lines in 20 languages are a push of their own, once his priest has answered (`front-page/live.md`). Orthodox History too (`history/`).
 
 ## Before it goes up
 
-1. The tree, proved whole with `scripts/overseer/prove.mjs`: done, January 2, 03:05 UTC, every check yes (`after-january-1/proof.txt`).
-2. A fresh checker on that very tree: yes, January 2, 03:17 UTC (`after-january-1/check.md`). On another day than January 2 the dates and the id are made anew, and both steps are done again.
+1. The tree, proved whole with `scripts/overseer/prove.mjs`: done, January 2, 05:38 UTC, every check yes (`after-january-1/proof-with-plans.txt`).
+2. A fresh checker on that very tree: yes, January 2, 05:46 UTC (`after-january-1/check.md`). On another day than January 2 the dates and the id are made anew, and both steps are done again.
 3. The steps around the push and after it: `scripts/overseer/README.md`.
 
 ## What must go together

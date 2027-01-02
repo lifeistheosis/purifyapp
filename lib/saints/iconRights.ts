@@ -74,6 +74,8 @@ type RightsFields = {
    * (`waits`, ./saints.ts), and no list of a reader's names it: not the credits page, not the journal's covers.
    */
   waits?: true;
+  /** On such a row: the picture readers keep until then, where the saint has one today (an old icon in place of a print). */
+  until?: string;
 };
 
 /**
@@ -3161,6 +3163,20 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
     license: "Public domain",
     evidenceUrl: "https://commons.wikimedia.org/wiki/File:%D0%96%D0%B8%D1%82%D0%B8%D1%8F_%D0%A1%D0%B2%D1%8F%D1%82%D1%8B%D1%85_(1903-1911)_-_%D0%B8%D0%BA%D0%BE%D0%BD%D0%B0_05022_%D0%A1%D0%B8%D0%BB%D1%8C%D0%B2%D0%B5%D1%81%D1%82%D1%80.png",
   },
+  "sylvester-of-rome.v2.jpg": {
+    status: "verified",
+    inspectedOn: "2027-01-02",
+    waits: true,
+    until: "sylvester-of-rome.jpg",
+    alt: "A wall painting of a bishop with a ring of short grey hair, a short grey beard and an orange-gold halo, in vestments of dark and white squares and a white omophorion with black crosses, holding the jewelled book of the Gospels, on a dark grey ground with his name in Greek: Sylvester of Rome.",
+    work: "St Sylvester of Rome, from the wall painting of Sts Abercius and Sylvester among the bishops of the altar apse, Church of St George, Staro Nagoričane (a detail), photographed by Nenad Vukićević for the BLAGO Fund",
+    artist: "Unknown painters of Staro Nagoričane, usually given to Michael Astrapas and Eutychios (the wall painting); Nenad Vukićević (the photograph)",
+    workDate: "c. 1316 to 1318",
+    source: "BLAGO Fund, the Staro Nagoričane archive",
+    license: "CC BY 4.0",
+    evidenceUrl: "https://www.blagofund.org/Archives/StaroNagorichane/Pictures/Interior/Altar_space/Altar_apse/SNAGORICANE_2_D39A2431.html",
+    credit: "Nenad Vukićević, BLAGO Fund",
+  },
   "gordius-of-caesarea.jpg": {
     status: "verified",
     inspectedOn: "2026-11-11",
@@ -3171,6 +3187,20 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
     source: "Wikimedia Commons (from the volume's scan)",
     license: "Public domain",
     evidenceUrl: "https://commons.wikimedia.org/wiki/File:%D0%96%D0%B8%D1%82%D0%B8%D1%8F_%D0%A1%D0%B2%D1%8F%D1%82%D1%8B%D1%85_(1903-1911)_-_%D0%B8%D0%BA%D0%BE%D0%BD%D0%B0_05031_%D0%93%D0%BE%D1%80%D0%B4%D0%B8%D0%B9.png",
+  },
+  "gordius-of-caesarea.v2.jpg": {
+    status: "verified",
+    inspectedOn: "2027-01-02",
+    waits: true,
+    until: "gordius-of-caesarea.jpg",
+    alt: "A wall painting of a young man without a beard, with short curling brown hair and a gold halo, in a pale tunic with gold bands and a rose mantle, a thin white cross in his hand, on a blue ground with his name in Slavonic beside him: Saint Gordius.",
+    work: "St Gordius, one of the martyrs painted in the south choir of the Church of Christ Pantocrator, Visoki Dečani Monastery (a detail), photographed for the BLAGO Fund. The wall gives his name alone; Staro Nagoričane, about 1317, paints him young and with a cross too",
+    artist: "Unknown painters of Dečani (the wall painting); the BLAGO Fund (the photograph, its photographer not named)",
+    workDate: "c. 1350",
+    source: "BLAGO Fund, the Dečani archive",
+    license: "CC BY 4.0",
+    evidenceUrl: "https://www.blagofund.org/Archives/Decani/Church/Pictures/Frescoes/Nave/South_Choir/CX4K2751.html",
+    credit: "BLAGO Fund",
   },
   // 2.1 (docs/plans/update-notes/saints/patches.md): the icon his book already wears, cut from our own square of it, in
   // place of a black-and-white print.
@@ -3196,6 +3226,20 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
     license: "Public domain",
     evidenceUrl: "https://commons.wikimedia.org/wiki/File:%D0%96%D0%B8%D1%82%D0%B8%D1%8F_%D0%A1%D0%B2%D1%8F%D1%82%D1%8B%D1%85_(1903-1911)_-_%D0%B8%D0%BA%D0%BE%D0%BD%D0%B0_05091_%D0%9F%D0%BE%D0%BB%D0%B8%D0%B5%D0%B2%D0%BA%D1%82.png",
   },
+  "polyeuctus-of-melitene.v2.jpg": {
+    status: "verified",
+    inspectedOn: "2027-01-02",
+    waits: true,
+    until: "polyeuctus-of-melitene.jpg",
+    alt: "A wall painting of a man with thick grey hair curling at his ears, a short white beard and an orange-gold halo, in a blue-grey tunic with jewelled gold bands under a worn red and white mantle, a small white cross in his hand, on a dark blue ground with part of his name in Greek.",
+    work: "St Polyeuctus, on the north side of the north-east pillar, Church of St George, Staro Nagoričane (a detail), photographed by Branko Jovanović for the BLAGO Fund",
+    artist: "Unknown painters of Staro Nagoričane, usually given to Michael Astrapas and Eutychios (the wall painting); Branko Jovanović (the photograph)",
+    workDate: "c. 1316 to 1318",
+    source: "BLAGO Fund, the Staro Nagoričane archive",
+    license: "CC BY 4.0",
+    evidenceUrl: "https://www.blagofund.org/Archives/StaroNagorichane/Pictures/Highlights/SNAGORICANE_1_080A4763.html",
+    credit: "Branko Jovanović, BLAGO Fund",
+  },
   "theodosius-the-cenobiarch.jpg": {
     status: "verified",
     inspectedOn: "2026-11-11",
@@ -3206,6 +3250,20 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
     source: "Wikimedia Commons (from the volume's scan)",
     license: "Public domain",
     evidenceUrl: "https://commons.wikimedia.org/wiki/File:%D0%96%D0%B8%D1%82%D0%B8%D1%8F_%D0%A1%D0%B2%D1%8F%D1%82%D1%8B%D1%85_(1903-1911)_-_%D0%B8%D0%BA%D0%BE%D0%BD%D0%B0_05111_%D0%A4%D0%B5%D0%BE%D0%B4%D0%BE%D1%81%D0%B8%D0%B9_%D0%92%D0%B5%D0%BB%D0%B8%D0%BA%D0%B8%D0%B9.png",
+  },
+  "theodosius-the-cenobiarch.v2.jpg": {
+    status: "verified",
+    inspectedOn: "2027-01-02",
+    waits: true,
+    until: "theodosius-the-cenobiarch.jpg",
+    alt: "A wall painting of an old monk, bald at the brow, with a long grey beard in two strands and an orange-gold halo, in a brown mantle over a violet robe, one hand raised as he speaks and a rolled scroll in the other, on a grey ground with his name in Greek, faded, beside him.",
+    work: "St Theodosius the Cenobiarch, on the north wall of the nave, Church of St Niketas, Banjane near Skopje (a detail), photographed by Branko Jovanović for the BLAGO Fund",
+    artist: "Michael Astrapas and his helpers, as the BLAGO Fund gives it (the wall painting); Branko Jovanović (the photograph)",
+    workDate: "Soon after 1321; the church was repaired in 1484",
+    source: "BLAGO Fund, the archive of St Niketas",
+    license: "CC BY 4.0",
+    evidenceUrl: "https://www.blagofund.org/Archives/StNikitas/Pictures/Interior/Nave/First_zone_north_and_east/STNIKITAS_BANJANE_1_080A7744.html",
+    credit: "Branko Jovanović, BLAGO Fund",
   },
   "tatiana-of-rome.jpg": {
     status: "verified",
@@ -3229,6 +3287,20 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
     license: "Public domain",
     evidenceUrl: "https://commons.wikimedia.org/wiki/File:%D0%96%D0%B8%D1%82%D0%B8%D1%8F_%D0%A1%D0%B2%D1%8F%D1%82%D1%8B%D1%85_(1903-1911)_-_%D0%B8%D0%BA%D0%BE%D0%BD%D0%B0_05131_%D0%95%D1%80%D0%BC%D0%B8%D0%BB_%D0%B8_%D0%A1%D1%82%D1%80%D0%B0%D1%82%D0%BE%D0%BD%D0%B8%D0%BA.png",
   },
+  "hermylas-and-stratonicus.v2.jpg": {
+    status: "verified",
+    inspectedOn: "2027-01-02",
+    waits: true,
+    until: "hermylas-and-stratonicus.jpg",
+    alt: "A wall painting of St. Hermylas, a young man without a beard, with brown hair curling at his neck and an orange-gold halo, in a red tunic and a green mantle, a white cross raised in his right hand and his left hand open, on a blue ground with his name in Greek beside him. St. Stratonicus is not in the picture.",
+    work: "St Hermylas, on the south arch of the west bay of the nave, Church of Christ Pantocrator, Visoki Dečani Monastery (a detail), photographed for the BLAGO Fund. St Stratonicus stands in a painting of his own on the same arch",
+    artist: "Unknown painters of Dečani (the wall painting); the BLAGO Fund (the photograph, its photographer not named)",
+    workDate: "c. 1350",
+    source: "BLAGO Fund, the Dečani archive",
+    license: "CC BY 4.0",
+    evidenceUrl: "https://www.blagofund.org/Archives/Decani/Church/Pictures/Frescoes/Nave/West_Bay/South_Arch/CX4K2395.html",
+    credit: "BLAGO Fund",
+  },
   "euthymius-the-great.jpg": {
     status: "verified",
     inspectedOn: "2026-11-11",
@@ -3240,6 +3312,20 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
     license: "Public domain",
     evidenceUrl: "https://commons.wikimedia.org/wiki/File:%D0%96%D0%B8%D1%82%D0%B8%D1%8F_%D0%A1%D0%B2%D1%8F%D1%82%D1%8B%D1%85_(1903-1911)_-_%D0%B8%D0%BA%D0%BE%D0%BD%D0%B0_05201_%D0%95%D0%B2%D1%84%D0%B8%D0%BC%D0%B8%D0%B9_%D0%92%D0%B5%D0%BB%D0%B8%D0%BA%D0%B8%D0%B9.png",
   },
+  "euthymius-the-great.v2.jpg": {
+    status: "verified",
+    inspectedOn: "2027-01-02",
+    waits: true,
+    until: "euthymius-the-great.jpg",
+    alt: "A wall painting of an old monk, bald at the brow, with a thin face, a very long narrow grey beard and an orange-gold halo, in a violet mantle over pale green, a rolled scroll in one hand and the other open before him, on a black ground with his name in Slavonic: Saint Euthymius the Great.",
+    work: "St Euthymius the Great, on the south wall under the dome, Church of St Demetrios, the Patriarchate of Peć (a detail), photographed for the BLAGO Fund",
+    artist: "Georgije Mitrofanović (the wall painting); Nenad Vukićević, Igor Jeremić and Saša Sekulić (the photographs)",
+    workDate: "1619 to 1620",
+    source: "BLAGO Fund, the archive of Peć",
+    license: "CC BY 4.0",
+    evidenceUrl: "https://www.blagofund.org/Archives/Pec/Demetrios/Pictures/Nave/UndertheDome/SouthWall/282N0836.html",
+    credit: "Nenad Vukićević, Igor Jeremić and Saša Sekulić, BLAGO Fund",
+  },
   "apostle-timothy.jpg": {
     status: "verified",
     inspectedOn: "2026-11-11",
@@ -3250,6 +3336,20 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
     source: "Wikimedia Commons (from the volume's scan)",
     license: "Public domain",
     evidenceUrl: "https://commons.wikimedia.org/wiki/File:%D0%96%D0%B8%D1%82%D0%B8%D1%8F_%D0%A1%D0%B2%D1%8F%D1%82%D1%8B%D1%85_(1903-1911)_-_%D0%B8%D0%BA%D0%BE%D0%BD%D0%B0_05221_%D0%A2%D0%B8%D0%BC%D0%BE%D1%84%D0%B5%D0%B9.png",
+  },
+  "apostle-timothy.v2.jpg": {
+    status: "verified",
+    inspectedOn: "2027-01-02",
+    waits: true,
+    until: "apostle-timothy.jpg",
+    alt: "A wall painting of a bishop with short brown hair, a long pointed brown beard and an orange-gold halo, bowing forward in a white omophorion with dark crosses, on a dark blue ground with his name in Slavonic: Saint Timothy.",
+    work: "St Timothy, bowing towards the altar table with St James, in the apse of the prothesis, Church of Christ Pantocrator, Visoki Dečani Monastery (a detail), photographed for the BLAGO Fund",
+    artist: "Unknown painters of Dečani (the wall painting); the BLAGO Fund (the photograph, its photographer not named)",
+    workDate: "c. 1350",
+    source: "BLAGO Fund, the Dečani archive",
+    license: "CC BY 4.0",
+    evidenceUrl: "https://www.blagofund.org/Archives/Decani/Church/Pictures/Frescoes/Prothesis/Apse/CX4K3150.html",
+    credit: "BLAGO Fund",
   },
   "anastasius-the-persian.jpg": {
     status: "verified",
@@ -3272,6 +3372,20 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
     source: "Wikimedia Commons (from the volume's scan)",
     license: "Public domain",
     evidenceUrl: "https://commons.wikimedia.org/wiki/File:%D0%96%D0%B8%D1%82%D0%B8%D1%8F_%D0%A1%D0%B2%D1%8F%D1%82%D1%8B%D1%85_(1903-1911)_-_%D0%B8%D0%BA%D0%BE%D0%BD%D0%B0_05231_%D0%9A%D0%BB%D0%B8%D0%BC%D0%B5%D0%BD%D1%82.png",
+  },
+  "clement-of-ancyra.v2.jpg": {
+    status: "verified",
+    inspectedOn: "2027-01-02",
+    waits: true,
+    until: "clement-of-ancyra.jpg",
+    alt: "A wall painting of a bishop with a ring of grey hair, a long white beard and an orange-gold halo, in vestments of dark and white squares and a white omophorion with dark crosses, holding the jewelled book of the Gospels, on a grey-blue ground with part of his name in Greek. The wall is cracked, and worn at his right eye.",
+    work: "St Clement of Ancyra, from the wall painting of Sts Methodius of Constantinople and Clement of Ancyra among the bishops of the altar apse, Church of St George, Staro Nagoričane (a detail), photographed by Nenad Vukićević for the BLAGO Fund",
+    artist: "Unknown painters of Staro Nagoričane, usually given to Michael Astrapas and Eutychios (the wall painting); Nenad Vukićević (the photograph)",
+    workDate: "c. 1316 to 1318",
+    source: "BLAGO Fund, the Staro Nagoričane archive",
+    license: "CC BY 4.0",
+    evidenceUrl: "https://www.blagofund.org/Archives/StaroNagorichane/Pictures/Interior/Altar_space/Altar_apse/SNAGORICANE_2_D39A2430.html",
+    credit: "Nenad Vukićević, BLAGO Fund",
   },
   "xenia-of-rome.jpg": {
     status: "verified",
@@ -3568,6 +3682,20 @@ export const ICON_RIGHTS: Record<string, IconRights> = {
     source: "Wikimedia Commons (from the volume's scan)",
     license: "Public domain",
     evidenceUrl: "https://commons.wikimedia.org/wiki/File:%D0%96%D0%B8%D1%82%D0%B8%D1%8F_%D0%A1%D0%B2%D1%8F%D1%82%D1%8B%D1%85_(1903-1911)_-_%D0%B8%D0%BA%D0%BE%D0%BD%D0%B0_05122_%D0%A1%D0%B0%D0%B2%D0%B2%D0%B0.png",
+  },
+  "sava-of-serbia.v3.jpg": {
+    status: "verified",
+    inspectedOn: "2027-01-02",
+    waits: true,
+    until: "sava-of-serbia.v2.jpg",
+    alt: "A dark wall painting of a bishop with short brown hair, a full brown beard and an orange-gold halo, in a white omophorion with dark red crosses over vestments with gold bands, holding a closed book of the Gospels, on a black ground with his name in Slavonic: Saint Sava the Serbian.",
+    work: "St Sava the Serbian, on the west wall of the nave, the upper chapel of St Nicholas, Church of the Holy Savior, Kučevište near Skopje (a detail), photographed by Branko Jovanović for the BLAGO Fund",
+    artist: "Unknown painters of the chapel of St Nicholas at Kučevište (the wall painting); Branko Jovanović (the photograph)",
+    workDate: "1501, by the inscription over the chapel door",
+    source: "BLAGO Fund, the Kučevište archive",
+    license: "CC BY 4.0",
+    evidenceUrl: "https://www.blagofund.org/Archives/Kuceviste/Pictures/Chapel_of_St_Nicholas/KUCEVISTE_1_080A08976.html",
+    credit: "Branko Jovanović, BLAGO Fund",
   },
   "sergius-of-radonezh.v2.jpg": {
     status: "verified",
@@ -4019,8 +4147,11 @@ function toKey(src: string): string {
     : src;
 }
 
-/** Whether the saint's picture waits for somebody who knows icons: then a reader has none of him, and nothing that opens out of it. */
-export const iconWaits = (slug: string): boolean => Object.entries(ICON_RIGHTS).some(([file, row]) => row.waits === true && file.replace(/(\.v\d+)?\.jpg$/, "") === slug);
+/**
+ * Whether the saint's only picture waits for somebody who knows icons: then a reader has none of him, and nothing that
+ * opens out of it. A saint who keeps the picture he has until then (`until`) does not wait.
+ */
+export const iconWaits = (slug: string): boolean => Object.entries(ICON_RIGHTS).some(([file, row]) => row.waits === true && !row.until && file.replace(/(\.v\d+)?\.jpg$/, "") === slug);
 
 /** Settled rights for an icon, or null when it is still in the debt. */
 export function iconRightsFor(src: string): IconRights | null {

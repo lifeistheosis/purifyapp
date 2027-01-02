@@ -2,7 +2,7 @@
 
 My record, for the Overseer and the next chat. His notes in his own words: `../notes.md`. The first step is to count, to find and to prepare. Since January 2, 2027 what is ready goes straight onto the branch (`../all-in.md`), and what waits for a priest's look stands in Ven's own test build alone.
 
-**At work, January 2, 2027, 05:36 UTC:** the stories and full lives of January's last days (27, 28, 29 and 31). Old painted icons for the January saints who still wear a black and white print. The pages of the first Hispanic saints.
+**At work, January 2, 2027, 06:14 UTC:** the stories and full lives of January's last days (27, 28, 29 and 31). Twelve more old painted icons, for saints of February to December. The pages of the first fourteen Hispanic saints: written in English and in Spanish, and with their checker.
 
 **Ven's answers, January 1, 2027.** At 19:32 UTC, "Nine old icons in place of new ones": **No,** the nine stay as they are. "Eight saints: a drawing, or wait for an icon?": **Wait for an icon.** And at 23:54 UTC, "The saint of the day tells his story": **Yes.**
 
@@ -13,6 +13,7 @@ My record, for the Overseer and the next chat. His notes in his own words: `../n
 | 1c | N52, mends for the days at hand, each with its source | `patches.md`: `seraphim`, `seraphim-more`, `malachi`, `anthony`, `xenia` | **Live** since January 1, 19:14 UTC |
 | 1e | N52, seventeen old icons whose rights are clear: nine, and eight drawings | `patches.md`; `old-icons-nine.patch`, `old-icons-drawn.patch`, `old-icons.patch` for both; `old-icons.jpg` | **Not laid on,** by his two answers. Kept: nothing made is deleted |
 | 1f | N52, the first pictures of thirteen saints | `patches.md`, `new-icons.patch` | **On the branch, in Ven's own test build alone,** since January 2. His priest looks, he taps, then readers have them: the five steps are in `patches.md` |
+| 1h | N52, an old painted icon where readers see a black and white print: nine saints of January | `icons.md`, the table of them; `cuts.json` | **On the branch, in Ven's own test build alone,** since January 2. His priest looks, he taps, then readers have them |
 | 1g | N52, room for them in the apps | `patches.md`, `lighter-icons.patch` | **On the branch** since January 2 |
 | 1h | N52, the sheet for one who knows icons: the thirteen, on three sides | `icons-for-a-priest.pdf`, `icons-for-a-priest.mjs`, `cuts.json` | Ready. The fifth paper of the envelope for his priest, by Ven's own hand |
 | 1d | N52, the works free in English and not here | `works.md` | Half done, a draft |
