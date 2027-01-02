@@ -6198,6 +6198,8 @@
   "community.compose.campaignsHint": "O campanie începută de tine însoțește postarea ta, sub formă de card.",
   "community.compose.noCampaigns": "Nu ai început încă o campanie pe care să o poată vedea toți.",
   "community.err.campaign": "Acea campanie nu poate însoți postarea ta.",
+  "communityNew.noReplies": "Încă niciun răspuns",
+  "communityNew.editingReply": "Îți editezi răspunsul",
   "plus.life.once": "{price} o singură dată",
   "plus.life.left": "Au mai rămas {left} din {places}",
   "plus.life.foundingLine": "Primii douăzeci sunt Membri Fondatori, numerotați pentru totdeauna. Apoi {price}.",

@@ -6285,6 +6285,8 @@
   "community.compose.campaignsHint": "Rozpoczęta przez ciebie intencja zostanie dołączona do wpisu jako karta.",
   "community.compose.noCampaigns": "Nie masz jeszcze rozpoczętej intencji, którą widzą wszyscy.",
   "community.err.campaign": "Tej intencji nie można dołączyć do twojego wpisu.",
+  "communityNew.noReplies": "Nie ma jeszcze odpowiedzi",
+  "communityNew.editingReply": "Edytujesz swoją odpowiedź",
   "plus.life.once": "{price} jednorazowo",
   "plus.life.left": "Zostało {left} z {places}",
   "plus.life.foundingLine": "Pierwsza dwudziestka to Członkowie Założyciele, z numerem na zawsze. Potem {price}.",

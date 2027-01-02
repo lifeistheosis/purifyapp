@@ -6087,6 +6087,8 @@
   "community.compose.campaignsHint": "Kampanye yang Anda mulai disertakan pada kiriman Anda sebagai kartunya.",
   "community.compose.noCampaigns": "Anda belum memulai kampanye yang dapat dilihat semua orang.",
   "community.err.campaign": "Kampanye itu tidak dapat disertakan pada kiriman Anda.",
+  "communityNew.noReplies": "Belum ada balasan",
+  "communityNew.editingReply": "Mengubah balasan Anda",
   "plus.life.once": "{price} sekali",
   "plus.life.left": "Tersisa {left} dari {places}",
   "plus.life.foundingLine": "Dua puluh pertama adalah Anggota Pendiri, bernomor untuk selamanya. Setelah itu {price}.",
