@@ -2,7 +2,7 @@
 
 Old photographs for the cards of a saint's story, made as the shelf's own (`../../../system/today/scenes/`). Each is cut, toned and darkened at the edges, and nothing is drawn, moved or added. On smooth ground the dust and scratches of the plate are spotted out, grain over a speck or a hair; nothing of a picture is laid over another thing in it. `more.py` makes each one again from the Library's plate: `python3 -I more.py <folder> <word>`. All are from the Library of Congress.
 
-**Where the pictures are.** On the app's shelf: `public/covers/scenes/`. Here lie only those that wait for their story: `jars` and `arena`.
+**Where the pictures are.** On the app's shelf: `public/covers/scenes/`. Here lie only those that wait for their story: `jars`, `arena` and `antioch`.
 
 ![The scenes](shelf.webp)
 
@@ -34,12 +34,15 @@ Old photographs for the cards of a saint's story, made as the shelf's own (`../.
 | `storm` | A breaking wave, 1900 to 1910 | A great wave breaks white on a dark open sea. | Detroit Publishing Company; Library of Congress | 52 |
 | `urfa` | Urfa (Edessa), between 1881 and 1920 | An old town lies below a ruined castle with two tall columns, seen from a stony hill. | Underwood and Underwood; Library of Congress | 24 |
 | `sail` | Boats on the Nile, 1898 to 1946 | Sailing boats with tall pointed sails come down a wide river, with palms on the far bank. | American Colony Photo Department or Matson Photo Service, Jerusalem; Library of Congress | 52 |
+| `waves` | Surf on the rocks, 1895 to 1910 | A wave breaks high and white over dark rocks. | Detroit Publishing Company; Library of Congress | 42 |
+| `ancyra` | Ankara, the old Ancyra, 1861 | An old walled town climbs a steep rock, with dark poplars below it. | Jules Delbet; Library of Congress | 30 |
+| `antioch` | The old wall above Antioch, about 1900 to 1920 | A broken city wall runs along a stony mountain, with a tower behind it. | American Colony Photo Department, Jerusalem; Library of Congress | 36 |
 
 Focus is what a low screen should keep in view, in percent from the top.
 
 ## The records
 
-The rights words of every one of these records but `danube`, `forest`, `ephesus`, `storm` and `urfa` are: "No known restrictions on publication. For information see: "G. Eric and Edith Matson Photograph Collection," https://hdl.loc.gov/loc.pnp/res.258.mats". The collection is the G. Eric and Edith Matson Photograph Collection. Those of `danube`, `ephesus`, `urfa` and `storm` are: "No known restrictions on publication." The first is in the Photochrom Print Collection, the next two are Stereograph Cards, the last is in the Detroit Publishing Company Collection. Those of `forest` are: "No known restrictions on publication. For additional information on commercial use, see "Prokudin-Gorskii...," https://hdl.loc.gov/loc.pnp/res.237.prok" It is in the Prokudin-Gorskii photograph collection.
+The rights words of every one of these records but `danube`, `forest`, `ephesus`, `storm`, `urfa`, `waves` and `ancyra` are: "No known restrictions on publication. For information see: "G. Eric and Edith Matson Photograph Collection," https://hdl.loc.gov/loc.pnp/res.258.mats". The collection is the G. Eric and Edith Matson Photograph Collection. Those of `danube`, `ephesus`, `urfa`, `storm` and `waves` are: "No known restrictions on publication." The first is in the Photochrom Print Collection, the next two are Stereograph Cards, the last two are in the Detroit Publishing Company Collection. Those of `forest` are: "No known restrictions on publication. For additional information on commercial use, see "Prokudin-Gorskii...," https://hdl.loc.gov/loc.pnp/res.237.prok" It is in the Prokudin-Gorskii photograph collection.
 
 | Word | The record's own title | When made, in its words | Number and call number | Which part of the plate | Record |
 |---|---|---|---|---|---|
@@ -67,6 +70,9 @@ The rights words of every one of these records but `danube`, `forest`, `ephesus`
 | `storm` | [A Bit of Atlantic surf] | [between 1900 and 1910] | LC-DIG-det-4a17775; LC-D4-34017 [P&P] | the middle | https://www.loc.gov/item/2016811665/ and https://www.loc.gov/pictures/item/2016811665/ |
 | `urfa` | From N. E. over Urfa (Edessa)--a city known to Abraham--Mesopotamia | [between 1881 and 1920] | LC-DIG-stereo-1s40016; STEREO FOREIGN GEOG FILE - Turkey [item] | the right half of a pair, its upper right | https://www.loc.gov/item/2022644949/ and https://www.loc.gov/pictures/item/2022644949/ |
 | `sail` | Fleet of native boats of the Nile | [between 1898 and 1946] | LC-DIG-matpc-09543; LC-M32- 51623-x [P&P] | the right half of a pair, above the rope at its foot | https://www.loc.gov/item/2019700095/ and https://www.loc.gov/pictures/item/2019700095/ |
+| `waves` | [Surf at Otter Cliffs, Mt. Desert Island, Me.] | [between 1895 and 1910] | LC-DIG-det-4a16774; LC-D4-32617 [P&P] | the middle | https://www.loc.gov/item/2016807318/ and https://www.loc.gov/pictures/item/2016807318/ |
+| `ancyra` | Vue d'Angora (Ancyre) | [Paris: Librarie de Firmin Didot frères, fils et cie, 1872] | LC-DIG-ppmsca-22250; Illus. in DS155 .P46 (Case Y) [P&P] | the left and middle | https://www.loc.gov/item/2009631562/ and https://www.loc.gov/pictures/item/2009631562/ |
+| `antioch` | Antioch (Antakiyeh) and environs. City wall on summit of Mt. Silpius | [approximately 1900 to 1920] | LC-DIG-matpc-02195; LC-M32- 1799 [P&P] | the left half of a pair | https://www.loc.gov/item/2019695871/ and https://www.loc.gov/pictures/item/2019695871/ |
 
 - The makers are as the records have them. For `choziba`, `ship` and `sail` the record says: "Taken either by the American Colony Photo Department or its successor the Matson Photo Service."
 - The record of `choziba` gives no valley, and says that an old list "misidentifies location as Jerusalem". It is the same building as in the Library's own "St. George's convent in Wady Kelt" (https://www.loc.gov/item/2019709854/), seen side by side. The card keeps to the record's words.
@@ -82,6 +88,9 @@ The rights words of every one of these records but `danube`, `forest`, `ephesus`
 - `ephesus`: 1911 is the year of the copyright line on the print, not surely of the photograph. Two men stand and sit to the left, outside the cut: never cut wider to the left. One tiny figure stands far down in the ruins.
 - `shore`: the card leaves out the place, since the story plays at another shore. The sea leans a little in the picture, as it was taken.
 - `storm`: the card leaves out the ocean, for the same reason.
+- `waves`: the card leaves out the place, for the same reason. Spray is fine and bright like dust, so no filter goes over this plate: only the single specks and two scratches of the glass are spotted out.
+- `ancyra`: its record says "No known restrictions on publication in the U.S. Use elsewhere may be restricted by other countries' laws." Jules Delbet, a doctor, took it on the journey of 1861 and died on December 12, 1910 (the National Library of France, https://data.bnf.fr/15365091/jules_delbet/), so it is in the public domain elsewhere too. The book was printed from 1862 to 1872. A minaret stands further right on the print, outside the cut: never cut wider to the right. The spots in the sky are the old paper's own.
+- `antioch`: a man in dark clothes stands at the foot of the wall, to the left, small and in the shade.
 - `urfa` is 954 by 1272, the card's own size there, and is not enlarged. The record names no maker; the print itself says Underwood & Underwood. Two men stand to the left and below, outside the cut: never cut wider. Three white scratches on the slope are spotted out: the other half of the pair shows the same ground without them. A few thin minarets stand far off in the town, no larger than a hair.
 - `sail`: the left half of the pair is badly damaged, the right half is sound. A rope of the photographer's own boat runs below and to the right of the cut: never cut lower. A few sailors are seen on the boats, small and dark.
 
@@ -183,7 +192,7 @@ The numbers are the Library's digital numbers (LC-DIG-...). Each was looked at w
 | `shore` | matpc-01212, 04981, 06519, 10666, 15374, 03196 | people or camels on the beach |
 | `shore` | matpc-07133, 12914, 15535, 18512 | a shadow and a caption, a modern town, poles, no sea |
 | `storm` | matpc-15150 | a rough sea at Jaffa, but the boats in front fill it |
-| `storm` | det-4a16774, 4a09302, 4a17776, 4a21435 | good waves, spares; the first two break on rocks |
+| `storm` | det-4a09302, 4a17776, 4a21435 | good waves, spares; the first breaks on rocks |
 | `storm` | det-4a12784, 4a09266, 4a09300, 4a11567 | writing or tape on the plate |
 | `storm` | det-4a12193, 4a12201, 4a12925, 4a16796, 4a17479, 4a17485, 4a17486, 4a18231, 4a22423, 4a30957 | calmer surf on rocks or sand, some with a house behind |
 | `urfa` | stereo-1s40020 | the pool of Urfa with its mosque and minaret (https://www.loc.gov/item/2009632289/) |

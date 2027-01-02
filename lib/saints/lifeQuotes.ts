@@ -73,6 +73,9 @@ export const LIFE_QUOTES: Readonly<Record<string, readonly { words: string; cite
   "apostle-timothy": [
     { words: "be thou an example of the believers, in word, in conversation, in charity, in spirit, in faith, in purity.", cite: { kind: "scripture", book: "1-timothy", chapter: 4, from: 12 } },
   ],
+  "xenophon-and-mary": [
+    { words: "the Lord gave, the Lord has taken away: as it seemed good to the Lord, so has it come to pass ...", cite: { kind: "scripture", book: "job", chapter: 1, from: 21 } },
+  ],
 };
 
 /**

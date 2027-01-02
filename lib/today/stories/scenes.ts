@@ -282,6 +282,24 @@ export const SCENES = {
     record: "https://www.loc.gov/pictures/item/2009632273/",
     rights: LOC,
   },
+  waves: {
+    file: "/covers/scenes/waves.v1.jpg",
+    alt: "A wave breaks high and white over dark rocks.",
+    line: "Surf on the rocks, 1895 to 1910",
+    credit: "Detroit Publishing Company; Library of Congress",
+    focus: 42,
+    record: "https://www.loc.gov/pictures/item/2016807318/",
+    rights: LOC,
+  },
+  ancyra: {
+    file: "/covers/scenes/ancyra.v1.jpg",
+    alt: "An old walled town climbs a steep rock, with dark poplars below it.",
+    line: "Ankara, the old Ancyra, 1861",
+    credit: "Jules Delbet; Library of Congress",
+    focus: 30,
+    record: "https://www.loc.gov/pictures/item/2009631562/",
+    rights: "Public domain",
+  },
 } as const satisfies Record<string, Scene>;
 
 export type SceneWord = keyof typeof SCENES;
