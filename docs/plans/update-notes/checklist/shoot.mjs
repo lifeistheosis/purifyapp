@@ -84,6 +84,12 @@ async function take({ n, i, s }) {
   const name = `${n}-${i}`;
   try {
     a = await openApp(b, s.open, o);
+    // A shot whose store holds "walk:says" wants a phone that answers about notifications: laid in, and the page opened again.
+    if (s.store?.["walk:says"]) {
+      const { withThePhone } = await import(path.join(here, "../admin/walks/phone-part.mjs"));
+      await withThePhone(a.ctx, { says: s.store["walk:says"] });
+      await a.page.reload({ waitUntil: "load" }); await sleep(2600); await still(a.page);
+    }
     // The day is held still; from here its seconds go on, since a menu lets no tap in until it has stood a moment.
     await a.page.evaluate(() => { const t = Date.now(), from = performance.now(); Date.now = () => t + performance.now() - from; });
     for (const step of s.do ?? []) await finger(a.page, a.cdp, step);

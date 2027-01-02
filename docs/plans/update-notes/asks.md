@@ -61,6 +61,19 @@ Each stands on his page as one card. This list says what was asked and what he a
 | Verified clergy: the SQL, then a line of the privacy page | Not written yet | After its drawing |
 | The recap: a line of the privacy page | Not written yet | Before July 1 |
 
+**For his priest, the second envelope.** The first is with Ven since January 1 (`prayers/README.md`, "For his priest: one envelope"). These came after it, and go together once the first is answered. Until then each stands in Ven's own test build alone, or as it stood before.
+
+| What is asked | Where the words are | What waits |
+|---|---|---|
+| Until which day "Christ is born!" stands. The Nativity's leave-taking is December 31; our widget says it to January 5, the calendar's greeting to January 6 | `fixes/README.md` | One line each |
+| The seventeen lines that remind of feasts and fasts, whether such a reminder makes a sound, and whether it names the day of the week | `admin/feasts-and-fasts.md` | N55's row "Feasts and fasts" |
+| Which Father's passage answers each feeling in the Library | `library/README.md`, `lib/reading/voices.ts` | N48 |
+| One line on what each book of the Bible is about, and when it was written | `reader/README.md` | N4, in the picker |
+| The personal words of Purify Wrapped | `wrapped/README.md` | N85, before July 1 |
+| The Acts of St. Polyeuctus and the story of January 9, which hold a talk about salvation without baptism | `saints/README.md` | Both |
+| The order of the Hispanic saints | `saints/hispanic-saints.md` | N51 |
+| The script of the edit "Come with me", before it is posted | `docs/plans/promo-edits/edit-10/SCRIPT.md` | The edit |
+
 **What decided 2.1's size** is `three-languages` above, his "That much" of January 1. The works are 6.35 million words in each language and would hold 2.1 back far past Lent.
 
 **Not asked:** N86, whether anyone else may see a reader's Vault. His note says private unless he says otherwise, so it is private.
