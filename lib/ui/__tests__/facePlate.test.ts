@@ -92,10 +92,25 @@ describe("every frame a saint's face is drawn in", () => {
     "components/today/ChurchTodayRail.tsx": "the day's saint's band: his face melts into its side, and a saint with no face has a band of words alone",
   };
 
+  // Drawn on a plate of its own make: the same cross, flat, under the picture. Its words in the code, and its look.
+  const OWN_PLATE: Record<string, { cross: RegExp; css: string; plate: RegExp }> = {
+    "components/today/FirstScreen.tsx": {
+      cross: /<Cross size=\{44\} aria-hidden className="tf-cross" \/>\s*\{picture \? <SaintFace /,
+      css: "components/today/first-screen.css",
+      plate: /\n\.tf-icon \{[^}]*background: var\(--fill\);/,
+    },
+  };
+
   it("stands on the plate, or is known to draw no frame", () => {
     const files = facesDrawn();
     expect(files.length).toBeGreaterThanOrEqual(7);
-    const missing = files.filter((f) => !FRAMELESS[f] && !fs.readFileSync(path.join(ROOT, f), "utf8").includes("<FacePlate"));
+    for (const [f, own] of Object.entries(OWN_PLATE)) {
+      expect(fs.readFileSync(path.join(ROOT, f), "utf8"), f).toMatch(own.cross);
+      const css = fs.readFileSync(path.join(ROOT, own.css), "utf8");
+      expect(css, f).toMatch(own.plate);
+      expect(css, f).toMatch(/\n\.tf-cross \{\s*color: var\(--quiet\);/);
+    }
+    const missing = files.filter((f) => !FRAMELESS[f] && !OWN_PLATE[f] && !fs.readFileSync(path.join(ROOT, f), "utf8").includes("<FacePlate"));
     expect(missing, "a face's frame with no FacePlate (components/ui/CrossPlate.tsx) shows an empty round when it has no picture").toEqual([]);
     for (const f of Object.keys(FRAMELESS)) expect(files, `${f} no longer draws a face; take it off FRAMELESS`).toContain(f);
   });

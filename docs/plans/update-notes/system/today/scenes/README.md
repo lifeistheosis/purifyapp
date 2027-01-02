@@ -6,12 +6,12 @@ Old photographs for the cards of a saint's story. **Whoever writes a story picks
 
 | Word | The line on the card | What St. Anthony's story tells under it |
 |---|---|---|
-| `nile` | Memphis, Egypt, 1900 to 1920 | His village, his little sister, his good land |
+| `nile` | Memphis, Egypt, about 1900 to 1920 | His village, his little sister, his good land |
 | `church` | Church of the Nativity, Bethlehem, 1898 to 1946 | He walks into church as the Gospel is read |
-| `tomb` | A rock tomb outside Jerusalem, 1920 to 1933 | He prays alone in a tomb |
+| `tomb` | A rock tomb outside Jerusalem, about 1920 to 1933 | He prays alone in a tomb |
 | `cave` | From a cave on Mount Sinai, 1898 to 1946 | The roof seems to open |
 | `desert` | Dunes in Egypt, about 1934 | He goes into the desert |
-| `constantine` | Mosaic in Hagia Sophia, Constantinople, about 1000 | The emperor writes to him |
+| `constantine` | Mosaic, Hagia Sophia, Constantinople, 10th century | The emperor writes to him |
 
 **To use one:** `"scene": "desert"` on a card in the saint's file (`lib/today/stories/`). Never on the first card or the last, which are his icon's, and never on a quotation that stands alone. A scene stands once in a story.
 

@@ -22,7 +22,8 @@ describe("the streak at the top right", () => {
   });
 
   it("is the flame of the reader's tier and the day's count, a 44px target that opens the streak's sheet", () => {
-    expect(STREAK).toContain("<StreakFlame size={20} state={state} tier={tierLevel(view.current)} />");
+    expect(STREAK).toContain("<StreakFlame size={20} state={state} tier={tier} />");
+    expect(STREAK).toContain("const tier = tierLevel(Math.max(days, 1));");
     expect(STREAK).toContain('aria-label={view.current > 0 ? tn("streak.count", view.current) : t("streak.title")}');
     expect(STREAK).toContain('aria-haspopup="dialog"');
     expect(STREAK).toMatch(/className="[^"]*\bh-11 min-w-11\b[^"]*"/);
@@ -32,14 +33,17 @@ describe("the streak at the top right", () => {
   // The fifty, 14 (his yes of 2026-12-14): a lapsed reader saw "0" beside the flame and "0 days in a row"
   // in its sheet. The grey flame alone, and the sheet says how to begin again.
   it("shows no zero once a streak has lapsed, by the flame or in its sheet", () => {
-    expect(STREAK).toContain('{view.current > 0 ? <span className={view.keptToday ? "text-paper" : "text-paper/75"}>{view.current}</span> : null}');
+    // Before the flame leaps the bar still shows the days before today, and on the very first day there are none.
+    expect(STREAK).toContain("const days = waits ? view.current - 1 : view.current;");
+    expect(STREAK).toContain('{days > 0 ? <span className={state === "lit" ? "text-paper" : "text-paper/75"}>{days}</span> : null}');
     const sheet = read("components/streak/StreakSheet.tsx");
-    expect(sheet).toMatch(/\{view\.current > 0 \? \(\s*<>\s*<p className="relative mt-3[^"]*">\{view\.current\}<\/p>/);
-    expect(sheet).toContain('view.current > 0 ? t("streak.notYet") : t("streak.start")');
+    expect(sheet).toMatch(/\{view\.current > 0 \? \(\s*<>\s*<Count days=\{view\.current\}/);
+    expect(sheet).toContain('seen.current > 0 ? "streak.notYet" : "streak.start"');
   });
 
   it("is lit once today is kept, waits while the streak is going, and is out once it is gone; nothing before a first day", () => {
-    expect(STREAK).toContain('const state: FlameState = view.keptToday ? "lit" : view.current > 0 ? "pending" : "out";');
+    // `waits` is the moment before the flame leaps, when the day has just been kept.
+    expect(STREAK).toContain('const state = view.keptToday && !waits ? "lit" : view.current > 0 ? "pending" : "out";');
     expect(STREAK).toContain("if (view.best === 0 && !view.keptToday) return null;");
   });
 
@@ -49,10 +53,13 @@ describe("the streak at the top right", () => {
     expect(read("lib/streak/streakPrepaint.ts")).toContain("document.documentElement.setAttribute('data-kept','')");
   });
 
-  it("leaves Today, each thing once: the rope stays on the You tab, the evening card stays on Today", () => {
+  it("leaves Today, each thing once: the rope stays on the You tab, and the evening has one line, by what keeps the day", () => {
     const today = code("components/today/TodayMobileV3.tsx");
-    expect(today).not.toMatch(/StreakRow/);
-    expect(today).toContain('<StreakAtRisk className="mt-4" waitsForDayOne />');
+    expect(today).not.toMatch(/StreakRow|StreakAtRisk/);
+    // From six in the evening, a streak going and the day not kept: said beside Begin, which keeps it.
+    const first = code("components/today/FirstScreen.tsx");
+    expect(first).toMatch(/\{app && atRisk \? \(\s*<span data-flame="">[\s\S]{0,200}\{t\("todayNew\.keepsFlame"\)\}/);
+    expect(first.match(/todayNew\.keepsFlame/g)).toHaveLength(1);
     expect(read("components/you/LifeKept.tsx")).toContain('import { StreakRope } from "@/components/today/StreakRow";');
   });
 });

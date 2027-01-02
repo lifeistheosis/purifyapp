@@ -1,0 +1,147 @@
+/* The streak's sheet: components/streak/StreakSheet.tsx. The flame stands on the sheet itself, with nothing behind it. The room
+   over it is for its leap: the part that scrolls cuts what reaches over its edge. */
+.streak-sheet {
+ --side: -1;
+ padding-top: calc(var(--spacing) * 7);
+}
+:where([dir="rtl"]) .streak-sheet {
+ --side: 1;
+}
+/* One height for one flame and for three, so the count never moves. */
+.streak-fire {
+ display: grid;
+ place-items: end center;
+}
+.streak-fire > * {
+ grid-area: 1 / 1;
+}
+.streak-lights {
+ display: flex;
+ align-items: flex-end;
+ gap: 2px;
+}
+.streak-count {
+ margin-top: 12px;
+ color: var(--color-streak);
+ font-family: var(--font-sans);
+ font-size: 34px;
+ font-weight: 700;
+ font-variant-numeric: tabular-nums;
+ line-height: 1;
+}
+.streak-days {
+ margin-top: 4px;
+ font-weight: 600;
+}
+.streak-next {
+ display: grid;
+ gap: 10px;
+ margin: calc(var(--spacing) * 6) auto 0;
+ max-width: 300px;
+ text-align: center;
+}
+.streak-next .ui-track > i {
+ height: 6px;
+ overflow: hidden;
+}
+.streak-next .ui-track > i[data-on]:not([data-fills]) {
+ background: var(--color-streak);
+}
+.streak-next .ui-track > i[data-fills] {
+ background: var(--line);
+}
+.streak-next .ui-track > i[data-fills]:not(.streak-run)::after,
+.streak-run > b {
+ content: "";
+ display: block;
+ height: 100%;
+ border-radius: 999px;
+ background: var(--color-streak);
+}
+.streak-run > b {
+ transform: translateX(calc(var(--side) * (100% - var(--run))));
+}
+
+/* The moment a day is kept, seen once. The flame leaps; the count turns as it stands highest; the next mark fills; the day's own
+   flame catches; and last the words. From the top down, in two seconds. */
+.streak-sheet {
+ --count: 0.5s; --mark: 0.62s; --words: 0.68s; --day: 0.72s; --last: 1s;
+}
+@keyframes streak-leaves {
+ to { transform: translateY(-100%); opacity: 0; }
+}
+@keyframes streak-comes {
+ from { transform: translateY(100%); opacity: 0; }
+}
+@keyframes streak-fades {
+ to { opacity: 0; }
+}
+@keyframes streak-shows {
+ from { opacity: 0; }
+}
+@keyframes streak-fills {
+ from { transform: translateX(calc(var(--side) * 100%)); }
+}
+@keyframes streak-runs {
+ from { transform: translateX(calc(var(--side) * (100% - var(--was)))); }
+}
+.streak-turn {
+ display: inline-grid;
+ overflow: hidden;
+ justify-items: center;
+ vertical-align: top;
+}
+.streak-turn > *,
+.streak-swap > * {
+ grid-area: 1 / 1;
+}
+.streak-turn > :first-child {
+ animation: streak-leaves 0.44s var(--ease-house) var(--count) both;
+}
+.streak-turn > :last-child {
+ animation: streak-comes 0.44s var(--ease-house) var(--count) both;
+}
+.streak-swap {
+ display: grid;
+ justify-items: center;
+}
+.streak-swap[data-late] {
+ --then: 1.3s;
+ justify-items: stretch;
+}
+.streak-sheet > :is(.ui-full, .ui-line) {
+ --then: var(--last);
+}
+.streak-swap > :first-child {
+ animation: streak-fades 0.16s linear var(--then, var(--words)) both;
+}
+.streak-swap > :last-child {
+ animation: streak-shows 0.24s linear calc(var(--then, var(--words)) + 0.14s) both;
+}
+.streak-next .ui-track > i[data-fills]:not(.streak-run)::after {
+ animation: streak-fills 0.36s var(--ease-house) var(--mark) both;
+}
+.streak-run[data-fills] > b {
+ animation: streak-runs 0.5s var(--ease-house) var(--mark) both;
+}
+.streak-sheet ol .fl {
+ --wait: var(--day);
+}
+.streak-small {
+ display: flex;
+ width: 44px;
+ align-items: flex-end;
+ justify-content: center;
+}
+.streak-small[data-lights="3"] {
+ gap: 0;
+}
+.streak-flames > li:not([data-lit]) > .streak-small {
+ opacity: 0.35;
+}
+.streak-flames > li:not([data-lit]) > .ui-words {
+ color: var(--quiet);
+}
+.streak-flames > li > span:last-child:not(.ui-words) {
+ color: var(--color-streak);
+}
