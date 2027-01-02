@@ -1,0 +1,10 @@
+import { it } from "vitest"; import fs from "node:fs";
+import { churchDayOf } from "@/lib/calendar/useChurchDay"; import { sayingForDay } from "@/lib/today/saying"; import { todaysHistoryEvent } from "@/lib/history/onThisDay"; import { sayingFace, quoteFace, bandPoint } from "@/lib/today/saintFaces"; import { saintWordsFor } from "@/lib/today/saintWords"; import { eventPicture } from "@/lib/history/media";
+it("each day of 2027: what Today's last cards are", () => {
+  console.log(String(churchDayOf).slice(0, 300));
+  const out: Record<string, unknown>[] = [];
+  for (const style of ["new", "old"] as const) for (let t = Date.UTC(2027, 0, 1, 12); t < Date.UTC(2028, 0, 1); t += 864e5) { const d = new Date(t); const day = (churchDayOf as (...a: unknown[]) => { headlineSaint?: { slug: string; name: string; iconUrl?: string } | null; headline?: { name: string; kind?: string } })(d, style);
+    const s = day.headlineSaint ? null : sayingForDay(d); const h = todaysHistoryEvent(d, style as never); const w = day.headlineSaint ? saintWordsFor(day.headlineSaint.slug) : null; const sf = s ? sayingFace(s, false) : null; const qf = day.headlineSaint ? quoteFace(day.headlineSaint, false) : null;
+    out.push({ date: d.toISOString().slice(0, 10), style, saint: day.headlineSaint?.slug ?? null, words: !!w, saintFace: qf?.src ?? null, saying: s ? s.attribution : null, sayingLen: s?.text.length ?? 0, sayingFace: sf ? `${sf.src} ${bandPoint(sf.src, sf.point)} ${sf.looks}` : null, history: h?.slug ?? null, historyFocus: h ? eventPicture(h, false)?.focus ?? "50% 35%" : null, historyPic: h ? eventPicture(h, false)?.src : null }); }
+  fs.mkdirSync("/home/user/checker/ts/out", { recursive: true }); fs.writeFileSync("/home/user/checker/ts/out/lastcard.json", JSON.stringify(out));
+});

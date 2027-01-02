@@ -1,7 +1,7 @@
 {
   "about": "His 87 notes, each by its number: where it stands, what is left, who has it. Change a note here and nowhere else, then run node docs/plans/update-notes/status.mjs. 'say' is what his page tells him, in the words he reads there. 'left' is for the chats.",
   "states": [
-    {"id": "done", "name": "Finished", "means": "The work is done. What is in the app's code reaches his phone with Android 123."},
+    {"id": "done", "name": "Finished", "means": "The work is done. What is in the app's code is in Android 123, on his phone since January 1."},
     {"id": "part", "name": "Partly in", "means": "Some of it is in the code, live, or ready for the next update. The rest is named."},
     {"id": "drawn", "name": "Drawn, not built yet", "means": "He saw the drawing and said yes."},
     {"id": "priest", "name": "Ready, waits for his priest", "means": "Written or built. Nothing of it reaches a reader before his priest has read it."},

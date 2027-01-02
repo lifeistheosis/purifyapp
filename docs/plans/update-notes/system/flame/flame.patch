@@ -846,10 +846,10 @@ index f7f70859c..dbf7ed9ee 100644
          );
 diff --git a/components/streak/flame.css b/components/streak/flame.css
 new file mode 100644
-index 000000000..9e06e9196
+index 000000000..98b02ec93
 --- /dev/null
 +++ b/components/streak/flame.css
-@@ -0,0 +1,174 @@
+@@ -0,0 +1,183 @@
 +/* The streak's flame, moving: components/streak/LivingFlame.tsx. Only place, size, lean and opacity change, each on an element of
 +   its own, so the graphics chip does all of it. It stands still under the motion switch, and there is nothing behind it. */
 +.fl {
@@ -882,6 +882,15 @@ index 000000000..9e06e9196
 +.fl-fire > i {
 + transform-origin: 50% 97%;
 +}
++/* Nothing that moves here is ever `none`, not even at rest: an iPhone forgets the turning point of an element whose transform is
++   `none` as its movement begins, and stretches it from its middle, so that the tip tore off the flame. */
++.fl,
++.fl-shape,
++.fl-fire,
++.fl-fire i,
++.fl-tip {
++ transform: scale(1);
++}
 +
 +/* At rest. Each band leans a moment after the one under it, so the movement runs up from the foot to the tip, and no two leans are
 +   alike. Now and then the heart swells and the tip reaches up after it. One round is long on purpose: each time one ends, the page
@@ -903,7 +912,7 @@ index 000000000..9e06e9196
 + 86% { transform: scale(calc(1 - var(--swell) * 0.2), calc(1 + var(--swell) * 0.5)); }
 +}
 +@keyframes fl-reach {
-+ 0%, 64%, 100% { transform: none; }
++ 0%, 64%, 100% { transform: scaleY(1); }
 + 73% { transform: scaleY(1.3); }
 + 82% { transform: scaleY(0.93); }
 + 91% { transform: scaleY(1.04); }
@@ -964,16 +973,16 @@ index 000000000..9e06e9196
 + 58% { transform: scale(1.08, 0.91); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
 + 73% { transform: scale(0.97, 1.07); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
 + 87% { transform: scale(1.015, 0.98); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
-+ 100% { transform: none; }
++ 100% { transform: scale(1); }
 +}
 +@keyframes fl-heart-leap {
-+ 0%, 22%, 100% { transform: none; }
++ 0%, 22%, 100% { transform: scale(1); }
 + 48% { transform: scale(1.2, 1.3); }
 + 66% { transform: scale(0.94, 0.9); }
 + 82% { transform: scale(1.03, 1.05); }
 +}
 +@keyframes fl-open {
-+ from { opacity: 1; transform: none; }
++ from { opacity: 1; transform: scale(1); }
 + to { opacity: 0; transform: scale(1.24); }
 +}
 +.fl {

@@ -1,6 +1,6 @@
 # Now
 
-One screen, rewritten when the state changes. 2027-01-01, 23:15 UTC.
+One screen, rewritten when the state changes. 2027-01-01, 23:49 UTC.
 
 **The goal:** `docs/plans/goal-5k.md`, by about the end of February 2027.
 
@@ -14,7 +14,7 @@ His tap, January 1, 14:00 UTC: **2.1 goes to no store before all of his notes ar
 
 | By | What | Whose |
 |---|---|---|
-| Now | Android 123 for his phone, with all the fixes of his notes: cut from `9ec875ba3`, which a checker walks (session_01VuYTwbByZycQJV9hWMgsqn, `docs/plans/update-notes/test-builds/`), with a few small mends on top, never from the branch's head. Then the whole gate again on its last commit | Updates |
+| Now | Android 123 is with Ven since January 1, 23:48 UTC, before its check, at his word (`docs/plans/v2.1/build-123.md`). A checker (session_01VuYTwbByZycQJV9hWMgsqn, `docs/plans/update-notes/test-builds/`) and the gate (run 53217542412) check it. What they find is mended on its own line, never the branch's head: 124 | Updates |
 | Now | One design system, his Yes of January 1: four of its six steps are in, the fifth is being built (`docs/plans/update-notes/system/built.md`); then the pages, each at its own yes. Today has it | Its builder, then each section |
 | Jan 2 | January's fasts: his priest's word and his typed yes, in the Overseer's chat. The website first | His |
 | At the end | The whole gate, both builds, the seven things of `docs/PHONE-WALK.md` on both phones, his page of steps (`docs/plans/v2.1/store-forms/steps.mjs`) | Updates, then him |
@@ -27,7 +27,7 @@ His tap, January 1, 14:00 UTC: **2.1 goes to no store before all of his notes ar
 
 **The January update is live since 19:14 UTC** (`docs/plans/v2.1/desktop/before-january/live.md`), its three icons for everyone since 20:27.
 
-**The next push** is whole and proved (`docs/plans/v2.1/desktop/after-january-1/`), and its checker reads it. January 2 at the earliest, at a new typed word: `docs/plans/v2.1/desktop/next-push.md`. **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`), the front page's small things (`docs/plans/v2.1/desktop/front-page/live.md`).
+**The next push** has its checker's yes (`docs/plans/v2.1/desktop/after-january-1/check.md`); one small row joins it first. January 2 after 12:00 UTC, at a new typed word: `docs/plans/v2.1/desktop/next-push.md`. **Built, and waiting for his priest:** Orthodox History (`docs/plans/v2.1/desktop/history/`), the front page's small things (`docs/plans/v2.1/desktop/front-page/live.md`).
 
 His older notes, 1 to 85: `docs/plans/his-notes.md`.
 

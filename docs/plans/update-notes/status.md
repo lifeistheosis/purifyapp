@@ -6,7 +6,7 @@ His word, January 1, 2027: "I want to make it clear I want every single note acc
 
 | State | How many | Which | What it means |
 |---|---|---|---|
-| Finished | 14 | 1, 2, 3, 6, 7, 8, 19, 20, 22, 38, 60, 63, 80, 82 | The work is done. What is in the app's code reaches his phone with Android 123. |
+| Finished | 14 | 1, 2, 3, 6, 7, 8, 19, 20, 22, 38, 60, 63, 80, 82 | The work is done. What is in the app's code is in Android 123, on his phone since January 1. |
 | Partly in | 16 | 14, 25, 26, 44, 47, 51, 52, 53, 54, 55, 56, 57, 59, 61, 81, 84 | Some of it is in the code, live, or ready for the next update. The rest is named. |
 | Drawn, not built yet | 7 | 5, 21, 24, 32, 33, 34, 46 | He saw the drawing and said yes. |
 | Ready, waits for his priest | 6 | 16, 17, 27, 31, 39, 74 | Written or built. Nothing of it reaches a reader before his priest has read it. |
