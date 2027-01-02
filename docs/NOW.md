@@ -15,7 +15,7 @@ His tap, January 1, 14:00 UTC: **2.1 goes to no store before all of his notes ar
 | By | What | Whose |
 |---|---|---|
 | Now | Android 128 is with Ven since January 2, 04:44 UTC (`docs/plans/v2.1/build-128.md`): his rule, a chant's and a book's own page, the journal, the profile's editor, the Wrapped's video. The gate walks it (run 53249670542); the checker is session_01VuYTwbByZycQJV9hWMgsqn | Updates |
-| Now | 129, a test build (`test_build`): Community, Search, and each page that lands. With every build the checklist is taken again (`docs/plans/update-notes/checklist/`) | All sections |
+| Now | 130, a test build (`test_build`): Community, Search, and each page that lands. With every build the checklist is taken again (`docs/plans/update-notes/checklist/`) | All sections |
 | Jan 2 | January's fasts: his priest's word and his typed yes, in the Overseer's chat. The website first | His |
 | At the end | The whole gate, both builds, the seven things of `docs/PHONE-WALK.md` on both phones, his page of steps (`docs/plans/v2.1/store-forms/steps.mjs`) | Updates, then him |
 | Jan 31 | Great Lent, his Yes (`docs/plans/update-notes/lent/great-lent.md`): each section's part. The apps have it if 2.1 goes to the stores by March 5 | Four sections |
