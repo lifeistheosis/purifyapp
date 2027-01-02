@@ -29,6 +29,7 @@ why, what is still missing, and ends with his words line by line.
 | The contents rises over the page, by name, and a long book is searched: a word, or a number ("88" finds Canon LXXXVIII) | One place to choose from, the same on the page and in the sheet | `components/saints/WorkContents.tsx`, `ChapterRows.tsx` |
 | The leaf turns from one chapter to the next, and back | The motion of the thing itself: two flat pictures turned about the edge, `transform` and `opacity` alone. With motion off the next chapter is there at once | `lib/reading/turnLeaf.ts`, `turn.css` |
 | At the head of a chapter: the book's name small, "Chapter 5" large. The edition's own "5." is left off the page, and the line that says where it is printed goes to About this book and with every copy | His yes of December 26 (`../../reading-room/README.md`) | `components/saints/WorkHead.tsx`, `MarkedText.tsx`, `lib/reading/citedAs.ts` |
+| Back returns to the line that was tapped: a canon in the contents, the foot of the chapter before, the paragraph that was being read | The step was heard a task late, so on a working phone the page stood 300 to 1,100px off, in every book and every council's document; and Back from a second chapter stood at the top of the first. The app's own Back is pictured there, as it is between pages | `lib/nav/partStep.ts`, `lib/ui/returnPlace.ts`, `useWorkPlace.ts` |
 | A chapter's end: the cross, "Chapter read", and the next chapter by name | It was a name over most of an empty screen | `PartEnd.tsx` |
 | A book's end: the cross, the book's name, "You have read this to the end.", then more like it, and where its words are from | His yes of December 26 | `PartEnd.tsx`, `MoreLikeThis.tsx` |
 | About this book says the title once, with what the book is, whole | His photo: the title stood on the cover and again under it, and the description ended in dots | `AboutBook.tsx` |
@@ -50,6 +51,14 @@ then those seasons show their readings with no picture.
 was opened stays whole behind the page that goes, and a long name in a row is never cut (`a031961c`). After 130: no list
 changes its order while the reader is away. What was read moves down on another day, or the next time the app is opened
 (`lib/reading/visit.ts`).
+
+## The pages that were lost from a book
+
+St. John Chrysostom's Homilies on St. Matthew said "the complete ninety homilies" and showed 86. Four had lost their
+beginning and ran on inside the one before, and 28 places had lost up to three pages of the print. They are back, word for
+word from the scan of the printed page, all ninety homilies, each in its own place; a reader's place, highlight and note
+stand on the words they stood on. What was lost, where it was read and how a place is held: `restored/README.md`. The other
+volumes of the same series are laid against their scans now; nothing of theirs is changed before the order is settled.
 
 ## Page 3: Ambience (over the Bible, a book, and the full player)
 

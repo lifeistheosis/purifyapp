@@ -2,34 +2,8 @@
 //   APP_TREE=… APP_OUT=<an export> PICS=<folder> node walk.mjs [part,part]
 // The made-up Community keeps what is done in it (sample.mjs, living). Nothing is sent anywhere.
 //   WORN=1/3 node walk.mjs : and each state it stops at (an open menu, a page to edit on, a refused answer …) held to the design's own checker, with pixels, in that third of the 22 looks.
-import { launch, openApp, sleep, PICS, TREE } from "../../../system/checks/lib.mjs"; import { living, DAY, NOW, ID } from "./sample.mjs";
-const { checkMock, EVERY } = process.env.WORN ? await import(`${TREE}/scripts/mock-check.mjs`) : {}; const [part = 1, parts = 1] = (process.env.WORN ?? "").split("/").map(Number); const LOOKS = EVERY?.filter((_, i) => i < 2 || i % parts === part - 1); let words = 0;
-const only = process.argv[2]?.split(","); const b = await launch(); let bad = 0; const lines = [];
-const say = (part, ok, what, more = "") => { if (!ok) bad++; lines.push(`${ok ? "ok  " : "FAIL"} ${part}: ${what}${more ? ` (${more})` : ""}`); };
-
-async function start(to, o = {}, sampleOf = {}) {
-  const live = living(NOW, sampleOf); const a = await openApp(b, to, { day: DAY, time: "09:20", answers: live.answers, scale: 1, wait: 2600, ...o });
-  // The day is held still by the check; its seconds go on from here.
-  const run = () => a.page.evaluate(() => { const t = Date.now(), from = performance.now(); Date.now = () => t + performance.now() - from; }); await run();
-  const { page, cdp } = a;
-  const at = (q, arg) => page.evaluate(([q, arg]) => { const seen = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== "hidden"; const all = [...document.querySelectorAll(q)].filter(seen); const e = arg === undefined ? all[0] : typeof arg === "number" ? all[arg] : all.find((e) => (e.getAttribute("aria-label") ?? "").trim() === arg || (e.textContent ?? "").replace(/\s+/g, " ").trim() === arg); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, top: r.top, bottom: r.bottom, w: r.width, h: r.height }; }, [q, arg]);
-  const tapAt = async (p) => { await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: p.x, y: p.y }] }); await sleep(45); await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); };
-  const tap = async (q, arg, wait = 700) => { const p = await at(q, arg); if (!p) throw new Error(`nothing is ${q}${arg === undefined ? "" : ` "${arg}"`}`); await tapAt(p); await sleep(wait); return p; };
-  /** A finger drawn up by `dy` pixels, as a thumb does it. */
-  const drag = async (dy, ms = 260) => { const x = 217, y0 = dy > 0 ? 700 : 300, n = 14; await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y: y0 }] }); for (let i = 1; i <= n; i++) { await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y0 - (dy * i) / n }] }); await sleep(ms / n); } await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] }); await sleep(700); };
-  const text = (q) => page.evaluate((q) => { const e = [...document.querySelectorAll(q)].find((e) => e.getClientRects().length); return e ? (e.innerText ?? e.textContent ?? "").replace(/\s+/g, " ").trim() : null; }, q);
-  const path = () => page.evaluate(() => location.pathname + location.search + location.hash);
-  const bars = () => page.evaluate(() => document.body.getAttribute("data-bars-away"));
-  /** `again`: the checker turns the page round, and an open menu closes by itself then; this opens it once more. */
-  const pic = async (n, again) => {
-    if (!LOOKS) return page.screenshot({ path: `${PICS}/w-${n}.png` });
-    const { failures, unmeasured } = await checkMock(page, "body", { palettes: LOOKS, pixels: true }); words++;
-    // A small menu is placed by measuring the button it opened from, and closes before the page could turn round: in Arabic it is measured there (the gate's walk, section 49).
-    for (const f of failures.filter((f) => f.check !== "mirror" || !["candle", "menu"].includes(n))) say("worn", false, `${n}, ${f.palette}: ${f.check}`, `${f.what}: ${f.detail}`); if (unmeasured.length && !["candle", "menu"].includes(n)) say("worn", false, `${n}: not measured`, unmeasured.slice(0, 3).join("; "));
-    await again?.();
-  };
-  return { ...a, live, at, tap, tapAt, drag, text, path, bars, pic };
-}
+import { sleep } from "../../../system/checks/lib.mjs"; import { iphoneKeys, open, say, walk } from "../../checks/finger.mjs"; import { living, DAY, NOW, ID } from "./sample.mjs";
+const start = (to, o = {}, sampleOf = {}) => open(to, living(NOW, sampleOf), { day: DAY, ...o });
 const card = (id) => `article[data-post="${id}"]`;
 const back = `[data-back-bar] button`;
 
@@ -67,7 +41,7 @@ const PARTS = {
     await w.tap(`${card(ID.short)} .post-open`, undefined, 900); say(n, (await like("[data-post-page]")) === "7", "its page says seven", await like("[data-post-page]"));
     await w.tap("[data-post-page] .post-actions button", 0, 500); say(n, (await like("[data-post-page]")) === "6", "taken back there", await like("[data-post-page]")); await w.tap(back, undefined, 900);
     say(n, (await like(card(ID.short))) === "6", "the card says six", await like(card(ID.short))); say(n, w.live.log.filter((l) => l.to.endsWith("/reactions")).length === 2, "two presses, two writes");
-    const candle = () => w.tap(`${card(ID.short)} .post-actions button`, 1, 700); await candle(); await w.pic("candle", candle); const choice = await w.at("[data-response-tray] button", 0); say(n, Boolean(choice), "the candle offers its three"); await w.tap("[data-response-tray] button", 0, 500);
+    const candle = () => w.tap(`${card(ID.short)} .post-actions button`, 1, 700); await candle(); await w.pic("candle", { again: candle, small: true }); const choice = await w.at("[data-response-tray] button", 0); say(n, Boolean(choice), "the candle offers its three"); await w.tap("[data-response-tray] button", 0, 500);
     say(n, w.live.log.at(-1)?.kind === "amen" && w.live.log.at(-1)?.on === true, "Amen is given", JSON.stringify(w.live.log.at(-1) ?? null)); return w;
   },
   // ── A small menu open: a tap beside it puts it away and does no more, though what it lands on is a link
@@ -92,7 +66,7 @@ const PARTS = {
   // ── One's own post: edited, then deleted
   async own(n) {
     const w = await start("/community/"); await w.page.evaluate((q) => document.querySelector(q).scrollIntoView({ block: "center" }), card(ID.mine)); await sleep(300);
-    const menu = () => w.tap(`${card(ID.mine)} button[aria-haspopup]`, undefined, 500); await menu(); await w.pic("menu", menu); await w.tap("[role=menuitem]", "Edit", 900); await w.pic("edit"); say(n, !(await w.path()).includes("post="), "its menu opens nothing else");
+    const menu = () => w.tap(`${card(ID.mine)} button[aria-haspopup]`, undefined, 500); await menu(); await w.pic("menu", { again: menu, small: true }); await w.tap("[role=menuitem]", "Edit", 900); await w.pic("edit"); say(n, !(await w.path()).includes("post="), "its menu opens nothing else");
     const title = await w.at("[data-write] input, [data-write-layer] input, [role=dialog] input"); say(n, Boolean(title), "the words are open to be changed"); if (!title) return w;
     await w.tapAt(title); await sleep(200); await w.page.keyboard.press("End"); await w.page.keyboard.type(" and at home", { delay: 10 }); await w.tap("[role=dialog] button", "Save", 1000);
     say(n, (await w.text(card(ID.mine))).includes("The Hours at work and at home"), "the card says what was saved", (await w.text(card(ID.mine)))?.slice(0, 70)); say(n, (await w.text(card(ID.mine))).includes("edited"), "and that it was edited");
@@ -138,7 +112,7 @@ const PARTS = {
     await w.tap("[data-reply-box] button[type=submit]", undefined, 1100); const last = await w.page.evaluate(() => [...document.querySelectorAll("[data-post-page] .reply-row")].at(-1).getBoundingClientRect().bottom), low = await w.at(".reply-bar"); say(n, last <= low.top + 1 && Math.abs(low.bottom - 628) <= 1, "sent, the answer is seen over the field, and the field is still on the keyboard", `${Math.round(last)} over ${Math.round(low.top)}, its foot at ${Math.round(low.bottom)} of 628`); say(n, await w.page.evaluate(() => document.activeElement?.classList.contains("reply-field")), "the keyboard stays for the next words"); await w.pic("keys-sent");
     await w.page.setViewportSize({ width: 434, height: 964 }); await sleep(700); const down = await bar(); say(n, Math.abs(down.bottom - rest.bottom) <= 1, "the keyboard gone, the field is where it was", `${Math.round(rest.bottom)} then ${Math.round(down.bottom)}`); await w.ctx.close();
     // An iPhone: a visual viewport of its own, which a headless browser has not.
-    const i = await start(`/community/?post=${ID.question}`, { before: (ctx) => ctx.addInitScript(() => { const v = new EventTarget(); Object.assign(v, { width: 434, height: 964, offsetTop: 0, offsetLeft: 0, pageTop: 0, pageLeft: 0, scale: 1 }); Object.defineProperty(window, "visualViewport", { value: v, configurable: true }); window.__keys = (h) => { v.height = 964 - h; v.dispatchEvent(new Event("resize")); }; }) });
+    const i = await start(`/community/?post=${ID.question}`, { before: iphoneKeys });
     await i.tap(".reply-field", undefined, 150); await i.page.evaluate(() => window.__keys(336)); await sleep(500); const over = await i.at("[data-reply-box]"); say(n, Math.abs(628 - over.bottom - 8) <= 2, "iPhone: the field stands on the keyboard too", `${Math.round(628 - over.bottom)} over it`); await i.pic("keys-iphone"); await i.page.evaluate(() => window.__keys(0)); await sleep(300); await theLast(i, () => i.page.evaluate(() => window.__keys(336)), "iPhone"); return i;
   },
   // ── Reply on the last answer: it stays in sight over the field as the keyboard comes, and what is sent lands over it
@@ -176,6 +150,4 @@ const PARTS = {
     const live = living(NOW); const answers = { ...live.answers, "/api/community/posts": { posts: [], nextCursor: null, hasMore: false } }; const w = await start("/community/", { answers }); await w.pic("quiet"); say(n, /quiet/i.test((await w.text("[data-community]")) ?? ""), "an empty Community says it is quiet"); return w;
   },
 };
-const names = Object.keys(PARTS).filter((n) => !only || only.includes(n)); const queue = [...names];
-await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) { const n = queue.shift(); let w; try { w = await PARTS[n](n); const errs = w.said.filter((s) => !/ERR_|Failed to load|404|net::|plugin is not implemented/.test(s)); say(n, errs.length === 0, "nothing thrown", errs.slice(0, 2).join(" | ")); } catch (e) { say(n, false, "the walk stopped", String(e.message ?? e).split("\n")[0]); } finally { await w?.ctx.close().catch(() => {}); } } }));
-await b.close(); console.log(lines.sort((a, c) => a.slice(5).localeCompare(c.slice(5), undefined, { numeric: true }) * 0 || 0).join("\n")); console.log(bad ? `${bad} to look at` : "all of it holds"); process.exitCode = bad ? 1 : 0;
+await walk(PARTS);

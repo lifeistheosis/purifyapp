@@ -24,6 +24,8 @@
  * Pure, so the rule can be tested without a page.
  */
 
+import { campaignHref } from "@/lib/campaigns/href";
+
 import type { CommunityNotification } from "./inbox";
 
 export type NotificationTarget =
@@ -63,19 +65,19 @@ export function notificationTarget(n: Row): NotificationTarget {
  * Where a notice about a prayer campaign opens (phase 4, 2026-11-10), or
  * null for every other notice:
  *
- *   - "Purify approved your prayer campaign" (approved): Your campaigns, which
- *     lists it first. The row has no place for a campaign's id.
- *   - "A prayer campaign in your prayers has an update" (reply): that
- *     campaign's updates, by the id the inbox's route reads from the thread
- *     post (app/api/community/notifications); Your campaigns when it has none.
+ *   - "Your prayer request is up" (approved): the board, where a reader's own
+ *     stand first. The row has no place for a campaign's id.
+ *   - "There is a new word on a prayer request you carry" (reply): its page,
+ *     by the id the inbox's route reads from the thread post
+ *     (app/api/community/notifications); the board when it has none.
  */
 export function campaignNoticeHref(
   n: Pick<CommunityNotification, "kind"> & Partial<Pick<CommunityNotification, "target_kind" | "campaign_id">>,
 ): string | null {
   if (n.target_kind !== "campaign") return null;
-  if (n.kind === "approved") return "/campaigns/mine";
+  if (n.kind === "approved") return "/campaigns";
   if (n.kind === "reply") {
-    return n.campaign_id ? `/campaigns/detail?id=${encodeURIComponent(n.campaign_id)}#updates` : "/campaigns/mine";
+    return n.campaign_id ? campaignHref(n.campaign_id) : "/campaigns";
   }
   return null;
 }

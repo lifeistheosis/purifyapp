@@ -186,8 +186,11 @@ export class El extends Hears {
       if (!fits(this, parts.pop()!)) return false;
       let at = this.parentNode;
       for (let part = parts.pop(); part; part = parts.pop()) {
-        while (at && !fits(at, part)) at = at.parentNode;
-        if (!at) return false;
+        // A `>`: in what holds it, and no further up.
+        const next = part === ">";
+        if (next) part = parts.pop()!;
+        while (at && !next && !fits(at, part)) at = at.parentNode;
+        if (!at || !fits(at, part)) return false;
         at = at.parentNode;
       }
       return true;

@@ -1,6 +1,6 @@
 // A prayer campaign its writer attaches to their own Community post (2.0). His word, 2026-11-29:
 // "allow a user to attach their prayer campaign into their own community post". The post keeps the
-// campaign's id; the feed draws its card from the campaign as it stands, and only while the campaign
+// campaign's id; the feed draws the board's own row of it (2.1), as it stands, and only while the campaign
 // is open to every reader. Only the writer's own campaign, never someone else's, a held one, one kept
 // to a circle, one of July's, or into a circle's thread.
 
@@ -8,10 +8,13 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { campaignHref } from "@/components/campaigns/CampaignRow";
+import { campaignHref } from "@/lib/campaigns/href";
+import { KIND_LABEL } from "@/lib/campaigns/model";
+import { iconOfNeed, needRow } from "@/lib/campaigns/need";
+import { standingLabel } from "@/lib/campaigns/words";
 import { cappedApi } from "@/lib/supabase/__tests__/cappedApi";
 
-import { aPost, attr, card, tags, words } from "./drawn";
+import { aPost, attr, card, en, tags, words } from "./drawn";
 
 type Row = Record<string, unknown>;
 const ANNA = "11111111-1111-4111-8111-111111111111";
@@ -66,7 +69,7 @@ function world() {
     user_badges: [] as Row[],
     profiles: [] as Row[],
     prayer_campaigns: [
-      campaign(HERS, ANNA, { image_url: "icon:pentecost", for_whom: "departed" }),
+      campaign(HERS, ANNA, { image_url: "icon:pentecost", for_whom: "departed", intention: "departed" }),
       campaign(HERS_HELD, ANNA, { status: "held" }),
       campaign(HERS_CIRCLE, ANNA, { audience: "circle" }),
       campaign(HERS_JULY, ANNA, { days: null }),
@@ -109,7 +112,8 @@ describe("a campaign with its writer's own post", () => {
     expect(t.community_posts).toHaveLength(1);
     expect(t.community_posts[0].attached_campaign).toBe(HERS);
     const [shown] = await feed();
-    expect(shown.campaign).toEqual({ id: HERS, title: "Campaign aaaa", for_whom: "departed", banner: "pentecost", status: "active" });
+    // What is asked goes with it since 2.1: a row with no icon chosen wears that need's own.
+    expect(shown.campaign).toEqual({ id: HERS, title: "Campaign aaaa", for_whom: "departed", banner: "pentecost", intention: "departed", status: "active" });
     // Nothing of who started it: the card carries no account.
     expect(JSON.stringify(shown.campaign)).not.toContain(ANNA);
   });
@@ -166,13 +170,17 @@ describe("the screens", () => {
     expect(pick).toContain('aria-expanded={open}');
   });
 
-  it("draw the attached campaign as the overview's card, for a reader campaigns are open to", () => {
-    const post = aPost({ campaign: { id: HERS, title: "Forty days for a friend", for_whom: "living", banner: null, status: "active" } });
+  it("draw the one attached as the board's own row, for a reader campaigns are open to", () => {
+    const post = aPost({ campaign: { id: HERS, title: "Forty days for a friend", for_whom: "living", banner: null, intention: "healing", status: "active" } });
     state.open = true;
     const shown = card(post);
-    expect(words(shown)).toContain("Forty days for a friend");
+    expect(words(shown)).toContain(`Forty days for a friend ${en["community.prayTogether"]} · ${en[KIND_LABEL.healing]}`);
     expect(tags(shown, "<a ").map((a) => attr(a, "href"))).toContain(campaignHref(HERS));
-    expect(read("components/community/PostCampaignCard.tsx")).toContain("<CampaignCard");
+    expect(read("components/community/PostCampaignCard.tsx")).toContain("<PersonRow");
+    // The icon it chose, or its need's own; and one that is over says so in place of what was asked.
+    const icon = (over: object) => attr(tags(card({ ...post, campaign: { ...post.campaign!, ...over } }), ' src="/icons/')[0], "src");
+    expect([icon({}), icon({ banner: "pentecost" })]).toEqual([needRow(iconOfNeed({ forWhom: "living", kind: "healing" })), needRow("pentecost")]);
+    expect(words(card({ ...post, campaign: { ...post.campaign!, status: "answered" } }))).toContain(`${en["community.prayTogether"]} · ${en[standingLabel("answered")!]}`);
     // A post its writer took down keeps none of it, and a reader campaigns are closed to reads the post on its own words.
     expect(words(card({ ...post, removed_by_author: true }))).not.toContain("Forty days");
     state.open = false;

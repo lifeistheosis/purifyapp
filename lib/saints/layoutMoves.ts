@@ -2,6 +2,8 @@
 
 import { addTombstone, dropTombstone } from "@/lib/sync/tombstones";
 
+import { RESTORED, emptied, laidOut, movedTo, together, type Kept, type Place, type Restored } from "./restoredPlaces";
+
 /**
  * Highlights and notes kept under a work's old layout, moved to where the
  * same paragraph stands now (1.8).
@@ -19,12 +21,14 @@ import { addTombstone, dropTombstone } from "@/lib/sync/tombstones";
  * laid over them (lib/saints/divisions.ts). Old section n, paragraph i is new
  * section 1, paragraph (n - 1) * 4 + i; section 1 is where it was.
  *
- * What moves: the value goes to its new key unless a newer one is there
- * already, the old key goes, and a tombstone for the old place tells the
- * sync to delete the server's copy (lib/sync/tombstones.ts), while the event
- * for the new place has it pushed. It runs each time the work is opened, so
- * a copy the sync brings back from another device before that device has
- * moved its own is moved too.
+ * What moves: the value goes to its new key, together with what is there
+ * already (the newer of the two first), the old key goes, and a tombstone for
+ * the old place tells the sync to delete the server's copy
+ * (lib/sync/tombstones.ts), while the event for the new place has it pushed.
+ * It runs as the app opens, after each sync and each time the work is opened
+ * (lib/saints/carryMoves.ts), so Saved has the right words without the book
+ * being opened, and a copy the sync brings back from another device before
+ * that device has moved its own is moved too.
  *
  * St Justin's Dialogue with Trypho (1.8): chapter 61 ran on inside section
  * 60 as its paragraphs 4 (the edition's heading) and 5, and is now its own
@@ -41,9 +45,17 @@ import { addTombstone, dropTombstone } from "@/lib/sync/tombstones";
  * stands at i less the notes before it; what was marked on a note itself is
  * not moved, for the note is gone.
  *
+ * A work whose lost pages were put back (2.1, lib/saints/restoredPlaces.ts,
+ * St. John Chrysostom on Matthew the first): the paragraphs after a page put
+ * back stand on numbers the section never had, and the old slots are empty. A
+ * paragraph that had held the words on both sides of a lost page is two now,
+ * and so a highlight over it is two, and a mark on some of its words goes with
+ * those words.
+ *
  * KEEP IN STEP WITH THE FILE. A move reads old addresses that no longer
  * exist in the work: whole sections (`oldSections`), or the paragraphs past
- * the end of a section that is shorter now (`oldParagraphs`). If a later
+ * the end of a section that is shorter now, or whose slot is empty
+ * (`oldParagraphs`). If a later
  * change gives the work a section 2 again (the Confessions' Book II, say),
  * these moves would carry its highlights into Book I: retire the move, or
  * give the new books numbers past the old ones, first. (So Books II to XIII
@@ -52,7 +64,7 @@ import { addTombstone, dropTombstone } from "@/lib/sync/tombstones";
  */
 
 /** Where an old paragraph stands now; null for one that has not moved. */
-export type Move = (n: number, i: number) => { n: number; i: number } | null;
+export type Move = (n: number, i: number) => Place | null;
 
 /** The old paragraphs that were the translator's notes, by the old section's number (1.8). */
 export const ANTONY_NOTES: readonly number[] = [3, 4, 7, 8, 11, 12, 15, 16, 18, 55, 56, 57, 65, 66, 76, 78, 86, 89, 92, 101, 102, 103, 105, 108, 109, 114, 115, 116, 122, 123];
@@ -110,41 +122,61 @@ export const LAYOUT_MOVES: Readonly<
     oldSections: [1, 2],
     move: (n, i) => (n === 1 && i === 1 ? { n: 103, i: 0 } : (n === 1 && i === 2) || (n === 2 && (i === 0 || i === 1)) ? { n: 103, i: 1 } : null),
   },
+  ...Object.fromEntries(Object.entries(RESTORED).map(([key, r]) => [key, { since: r.since, oldSections: [], oldParagraphs: emptied(r), move: (n: number, i: number) => movedTo(r, n, i) }])),
 };
 
 const PREFIX = "purify:saint:";
 
-/** Which of two stored values changed last, by their `at`; an undated one counts as older. */
-function newer(a: string, b: string): boolean {
+/** What is stored under a key, or null where nothing is, or nothing that can be read. */
+function read(raw: string | null): Kept | null {
   try {
-    const at = (JSON.parse(a) as { at?: string }).at;
-    const bt = (JSON.parse(b) as { at?: string }).at;
-    if (!bt) return true;
-    if (!at) return false;
-    return Date.parse(at) > Date.parse(bt);
+    const value = raw ? (JSON.parse(raw) as unknown) : null;
+    return value && typeof value === "object" && !Array.isArray(value) ? (value as Kept) : null;
   } catch {
-    return false;
+    return null;
   }
 }
 
 /** Move this work's highlights and notes from its old layout. Returns how many moved. */
 export function moveLegacyAnnotations(saintSlug: string, workSlug: string): number {
-  const entry = LAYOUT_MOVES[`${saintSlug}/${workSlug}`];
+  const key = `${saintSlug}/${workSlug}`;
+  const entry = LAYOUT_MOVES[key];
   if (!entry) return 0;
-  return moveAnnotations({ saintSlug, workSlug }, { saintSlug, workSlug }, entry.move);
+  return moveAnnotations({ saintSlug, workSlug }, { saintSlug, workSlug }, entry.move, RESTORED[key]);
+}
+
+/** The works laid out again that this device keeps a highlight or a note of, "saint/work": one look through what is kept. */
+export function worksLaidOutAgain(): string[] {
+  if (typeof window === "undefined") return [];
+  const found = new Set<string>();
+  try {
+    const store = window.localStorage;
+    for (let k = 0; k < store.length; k++) {
+      const key = store.key(k);
+      if (!key?.startsWith(PREFIX)) continue;
+      const [saint, work] = key.slice(PREFIX.length).split(":");
+      if (`${saint}/${work}` in LAYOUT_MOVES) found.add(`${saint}/${work}`);
+    }
+  } catch {
+    /* storage may be unavailable: nothing is kept */
+  }
+  return [...found];
 }
 
 /**
  * Move the highlights and notes kept in one work to where `move` says the
  * same paragraph stands now, in that work or in another (a part that became
- * a work of its own: lib/saints/workMoves.ts). The rules above: a newer value
- * already there wins, the old key goes, its server copy is tombstoned, and
- * the new place is announced so the sync pushes it. Returns how many moved.
+ * a work of its own: lib/saints/workMoves.ts). The rules above: what is there
+ * already stays, with what comes, the newer first; the old key goes, its
+ * server copy is tombstoned, and the new place is announced so the sync
+ * pushes it. `restored`: a work whose lost pages are back, where a paragraph
+ * may be two now (lib/saints/restoredPlaces.ts). Returns how many moved.
  */
 export function moveAnnotations(
   from: { saintSlug: string; workSlug: string },
   to: { saintSlug: string; workSlug: string },
   move: Move,
+  restored?: Restored,
 ): number {
   if (typeof window === "undefined") return 0;
   const { saintSlug, workSlug } = from;
@@ -162,26 +194,25 @@ export function moveAnnotations(
       const [nPart, iPart] = key.slice(head.length).split(":");
       const n = Number(nPart);
       const i = Number(iPart);
+      const kept = read(store.getItem(key));
+      if (!kept) continue;
       const place = move(n, i);
-      if (!place) continue;
-      const toKey = `${toHead}${place.n}:${place.i}`;
-      const value = store.getItem(key);
-      const there = store.getItem(toKey);
-      if (value && (!there || newer(value, there))) store.setItem(toKey, value);
+      const laid = restored ? laidOut(restored, n, i, kept) : place ? [{ ...place, kept }] : null;
+      if (!laid) continue;
       store.removeItem(key);
-      addTombstone("annotations", "saint-paragraph", { saintSlug, workSlug, sectionN: n, paragraphIdx: i });
-      dropTombstone("annotations", "saint-paragraph", { saintSlug: to.saintSlug, workSlug: to.workSlug, sectionN: place.n, paragraphIdx: place.i });
-      let data: unknown = {};
-      try {
-        data = JSON.parse(store.getItem(toKey) ?? "{}");
-      } catch {
-        data = {};
+      if (!laid.some((at) => `${toHead}${at.n}:${at.i}` === key)) addTombstone("annotations", "saint-paragraph", { saintSlug, workSlug, sectionN: n, paragraphIdx: i });
+      for (const at of laid) {
+        const toKey = `${toHead}${at.n}:${at.i}`;
+        const there = read(store.getItem(toKey));
+        const data = there ? together(there, at.kept) : at.kept;
+        store.setItem(toKey, JSON.stringify(data));
+        dropTombstone("annotations", "saint-paragraph", { saintSlug: to.saintSlug, workSlug: to.workSlug, sectionN: at.n, paragraphIdx: at.i });
+        window.dispatchEvent(
+          new CustomEvent("purify:annotation", {
+            detail: { kind: "saint-paragraph", saintSlug: to.saintSlug, workSlug: to.workSlug, sectionN: at.n, paragraphIdx: at.i, data },
+          }),
+        );
       }
-      window.dispatchEvent(
-        new CustomEvent("purify:annotation", {
-          detail: { kind: "saint-paragraph", saintSlug: to.saintSlug, workSlug: to.workSlug, sectionN: place.n, paragraphIdx: place.i, data },
-        }),
-      );
       moved += 1;
     }
   } catch {

@@ -187,10 +187,10 @@ describe("every screen follows from the one answer", () => {
   });
 
   it("a screen draws pictures only on the app's own answer for the part, never on a response's own word", () => {
-    // The campaign's page and the rules ask the hook; nothing in the screens reads `parts` for itself.
-    expect(code("components/campaigns/CampaignPage.tsx")).toContain('const picturesOn = useCampaignPart("pictures") && campaign.days !== null;');
+    // The rules ask the hook, and since 2.1 a person's page draws no pictures at all (noPicturesIn19.test.ts); nothing in
+    // the screens reads `parts` for itself.
     expect(code("components/campaigns/CampaignRules.tsx")).toContain('const pictures = useCampaignPart("pictures");');
-    for (const screen of ["components/campaigns/CampaignPage.tsx", "components/campaigns/CampaignPictures.tsx", "components/campaigns/CampaignRules.tsx", "components/campaigns/CampaignModeration.tsx"]) {
+    for (const screen of ["components/community/pray/PrayerPage.tsx", "components/campaigns/CampaignPictures.tsx", "components/campaigns/CampaignRules.tsx", "components/campaigns/CampaignModeration.tsx"]) {
       expect(code(screen), screen).not.toMatch(/parts\??\.pictures/);
     }
     // The constant's file knows nothing of which build is asking: it reads no setting, as ever.

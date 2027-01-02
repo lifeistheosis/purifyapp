@@ -136,7 +136,7 @@ export function ShareButton({
   );
 }
 
-function ShareIcon({ size = 14, stroke = 1.7 }: { size?: number; stroke?: number }) {
+export function ShareIcon({ size = 14, stroke = 1.7 }: { size?: number; stroke?: number }) {
   return (
     <svg
       width={size}

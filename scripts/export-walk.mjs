@@ -257,6 +257,19 @@ async function scrollStill(page, most = 5000) {
     .catch(() => {});
 }
 
+/**
+ * Two quick taps of one finger on a page that stands still, which is what the readers hear as a double tap (lib/bible/verseGesture.ts).
+ * The four messages go to the browser at once: one at a time, each waited for, they came too slowly on GitHub's machine to be one,
+ * and a highlight that works was "not kept" (build 130, section 57).
+ */
+async function doubleTap(page, at) {
+  const cdp = await page.context().newCDPSession(page);
+  const down = { type: "touchStart", touchPoints: [at] };
+  const up = { type: "touchEnd", touchPoints: [] };
+  await Promise.all([down, up, down, up].map((touch) => cdp.send("Input.dispatchTouchEvent", touch)));
+  await cdp.detach();
+}
+
 // The export writes every address with a closing slash (next.config.ts,
 // trailingSlash), and so does every Link in it: "/walkthroughs/job" in the
 // source is "/walkthroughs/job/" in the apps, and "/reading?theme=pascha" is
@@ -9337,18 +9350,20 @@ await section(50, async () => {
 // r3-29-works-reader.html), with the data it needed: every chapter title
 // whole, St John Cassian's books On the Incarnation a work of their own, and
 // the place kept to the paragraph with no expiry. On St John Cassian's
-// Conferences, as the sheet draws them:
-//  - Opening: one chapter as its own page, "Conference 1" large where the
-//    Bible's book stands, "Chapter 1" under it, the chapter's own title in
-//    italic, one heading, no box round the words; the Bible's pill,
-//    "Conference 1 · 1", on its fade; the round buttons over the page.
+// Conferences, as the sheet draws them, and as the Library made new draws
+// them since (N24, January 2, 2027):
+//  - Opening: a book not begun lies open at its own page, its name, whose it
+//    is and one way to begin. Then one chapter as its own page, "Chapter 1"
+//    large, the book and its conference over it, the chapter's own title
+//    under it, one heading, no box round the words; the Bible's pill,
+//    "Conference 1 · 1"; the round buttons over the page.
 //  - Back where the reader stopped: a place kept in Conference 24, Chapter 26,
 //    at its third paragraph, opens that chapter and stands the paragraph at
 //    the reading place, the rest of the chapter stepping back for a moment.
 //  - The contents: the pill's name opens the conferences as the Bible's books
-//    sheet, the one being read opened at its chapters, the chapter lit, its
-//    title under the grid, 12 and 22 "Not in this edition"; a chapter chosen
-//    turns the page.
+//    sheet, the one being read opened at its chapters, each by its own title
+//    (they were a grid of bare numbers), the one being read lit, 12 and 22
+//    "Not in this edition"; a chapter chosen turns the page.
 //  - An old link into "Conference 24" lands on the same chapter of On the
 //    Incarnation.
 // lib/saints/__tests__/parts.test.ts, workMoves.test.ts, titlesWhole.test.ts
@@ -9361,11 +9376,18 @@ await section(51, async () => {
   const head = (page) =>
     page.evaluate(() => {
       const h = document.querySelector("[data-work-head]");
+      const said = (e) => e?.textContent?.replace(/\u00a0/g, " ").trim() ?? null;
+      const over = h?.querySelector(":is(h1, h2) > [data-about-book]");
+      const own = h?.querySelector(":is(h1, h2) > [data-title-contents]");
+      const caption = h?.querySelector("[data-work-caption]");
+      const size = (e) => (e ? parseFloat(getComputedStyle(e).fontSize) : 0);
       return {
         h1s: document.querySelectorAll("h1").length,
-        name: h?.querySelector("h1 > span")?.textContent?.trim() ?? null,
-        sub: h?.querySelector("h1 > span + span")?.textContent?.trim() ?? null,
-        caption: h?.querySelector("[data-work-caption]")?.textContent?.trim() ?? null,
+        name: said(over),
+        sub: said(own),
+        // The chapter's number is the large one, the book over it and its own title under it.
+        inOrder: Boolean(over && own && caption) && over.getBoundingClientRect().bottom <= own.getBoundingClientRect().top + 1 && own.getBoundingClientRect().bottom <= caption.getBoundingClientRect().top + 1 && size(own) > size(over) && size(own) > size(caption),
+        caption: said(caption),
         chapter: document.querySelector("[data-chapter]")?.getAttribute("data-chapter") ?? null,
         // The name shown, over the work's widest names held unseen in the same
         // place so the arrows keep still as the parts turn (MobileWorkPill).
@@ -9380,11 +9402,21 @@ await section(51, async () => {
   {
     const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
     await go(page, CONF);
-    await page.waitForFunction(() => !!document.querySelector("[data-work-head]"), null, { timeout: 20000 }).catch(() => {});
+    await page.waitForFunction(() => !!document.querySelector("[data-work-head]") && document.documentElement.dataset.launch === "ready", null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(1500);
+    const front = await page.evaluate(() => ({
+      h1: [...document.querySelectorAll("h1")].map((e) => e.textContent.trim()).join(", "),
+      by: document.querySelector("[data-book-front] [data-byline]")?.textContent?.trim() ?? null,
+      begin: [...document.querySelectorAll("[data-start-reading]")].map((e) => e.textContent.trim()),
+      pill: document.querySelector("[data-work-pill]")?.getAttribute("aria-hidden") !== "true",
+    }));
+    must(front.h1 === "The Conferences" && String(front.by).endsWith("St. John Cassian") && front.begin.length === 1 && !front.pill, `a book not begun lies open at its own page: "${front.h1}", "${front.by}", one way to begin (${front.begin.join(", ") || "none"}) and no pill over it`);
+    await tap(page.locator("[data-start-reading]"));
+    await page.waitForFunction(() => !document.querySelector("[data-book-front]") && document.querySelector("[data-work-pill]")?.getAttribute("aria-hidden") !== "true", null, { timeout: 10000 }).catch(() => {});
+    await page.waitForTimeout(700);
     const h = await head(page);
-    must(h.h1s === 1 && h.name === name("conference", 1) && h.sub === name("chapter", 1), `the chapter opens as the Bible's: "${h.name}" large, "${h.sub}" under it, one heading (${h.h1s} h1)`);
-    must(h.caption === "Of our stay in Scete, and that which we proposed to Abbot Moses.", `the chapter's own title in italic ("${h.caption}")`);
+    must(h.h1s === 1 && h.name === `The Conferences · ${name("conference", 1)}` && h.sub === name("chapter", 1) && h.inOrder, `the chapter opens as the Bible's: "${h.sub}" large, "${h.name}" over it, one heading (${h.h1s} h1)`);
+    must(h.caption === "Of our stay in Scete, and that which we proposed to Abbot Moses.", `the chapter's own title under it ("${h.caption}")`);
     must(h.chapter === "1" && h.boxes === 0 && h.paragraphs >= 1, `one chapter on the page, no box round the words (chapter ${h.chapter}, ${h.boxes} boxed, ${h.paragraphs} paragraphs)`);
     must(h.pill === `${name("conference", 1)} · 1` && h.plates >= 2, `the Bible's pill names it "${h.pill}", the way back and ••• on plates (${h.plates})`);
     await page.screenshot({ path: path.join(SHOTS, "works-a-open-390.png") });
@@ -9400,15 +9432,16 @@ await section(51, async () => {
       return {
         title: list?.closest("[role=dialog]")?.getAttribute("aria-label") ?? null,
         rows: rows.length,
-        open: list?.querySelector("[data-open-part]")?.getAttribute("data-part") ?? null,
-        lit: list?.querySelector("[aria-current=page]")?.textContent?.trim() ?? null,
-        caption: list?.querySelector("[data-contents-caption]")?.textContent?.trim() ?? null,
+        open: rows.filter((b) => b.getAttribute("aria-expanded") === "true").map((b) => b.getAttribute("data-part")).join(", ") || null,
+        chapters: list ? list.querySelectorAll("a[data-chapter-row]").length : 0,
+        lit: [...(list?.querySelectorAll("[aria-current=page]") ?? [])].map((a) => a.getAttribute("data-chapter-row")).join(", ") || null,
+        caption: list?.querySelector("[aria-current=page] .ui-words")?.textContent?.trim() ?? null,
         omitted: list ? [...list.querySelectorAll("[data-omitted]")].map((li) => li.textContent?.trim()) : [],
-        about: !!document.querySelector("[data-about-book]"),
+        about: !!list?.closest("[role=dialog]")?.querySelector("[data-about-book]"),
       };
     });
-    must(sheet.title === "The Conferences" && sheet.rows === 22 && sheet.open === "conference:1", `the contents: "${sheet.title}", ${sheet.rows} conferences, the one being read opened (${sheet.open})`);
-    must(sheet.lit === "1" && String(sheet.caption).includes("Of our stay in Scete"), `its chapter lit (${sheet.lit}), its title under the grid ("${sheet.caption}")`);
+    must(sheet.title === "The Conferences" && sheet.rows === 22 && sheet.open === "conference:1" && sheet.chapters === 23, `the contents: "${sheet.title}", ${sheet.rows} conferences, the one being read opened (${sheet.open}) at its ${sheet.chapters} chapters`);
+    must(sheet.lit === "1" && String(sheet.caption).includes("Of our stay in Scete"), `its chapter lit (${sheet.lit}), by its own title ("${sheet.caption}")`);
     const not = en["reading.part.notInEdition"];
     must(
       sheet.omitted.length === 2 && sheet.omitted[0] === `${name("conference", 12)}${not}` && sheet.omitted[1] === `${name("conference", 22)}${not}`,
@@ -9417,7 +9450,7 @@ await section(51, async () => {
     must(sheet.about, "About this book at its top");
     await page.screenshot({ path: path.join(SHOTS, "works-a-contents-390.png") });
     // A chapter chosen turns the page: Conference 1, Chapter 2.
-    await tap(page.locator("[data-work-contents] [aria-controls] + div button", { hasText: /^2$/ }).first());
+    await tap(page.locator('[data-work-contents] a[data-chapter-row="2"]'));
     await page.waitForTimeout(1500);
     const two = await head(page);
     must(two.chapter === "2" && two.sub === name("chapter", 2) && String(two.caption).endsWith("the end of the monk."), `a chapter chosen turns the page (chapter ${two.chapter}, "${two.caption}")`);
@@ -9446,7 +9479,7 @@ await section(51, async () => {
       };
     });
     const h = await head(page);
-    must(h.chapter === "492" && h.name === name("conference", 24) && h.sub === name("chapter", 26), `a place kept three months ago opens its chapter (${h.name}, ${h.sub})`);
+    must(h.chapter === "492" && h.name === `The Conferences · ${name("conference", 24)}` && h.sub === name("chapter", 26), `a place kept three months ago opens its chapter (${h.name}, ${h.sub})`);
     must(landing.dim && landing.focus === "true", `the paragraph kept is lit and the rest steps back for a moment (${landing.dim ? "dimmed" : "not dimmed"}, ${landing.focus})`);
     await page.waitForTimeout(1600);
     const stood = await page.evaluate(() => {
@@ -9470,7 +9503,7 @@ await section(51, async () => {
     await page.waitForTimeout(1200);
     const moved = await page.evaluate(() => ({ path: location.pathname, hash: location.hash }));
     const h = await head(page);
-    must(moved.path === "/saints/john-cassian/on-the-incarnation/" && moved.hash === "#s12" && h.name === name("book", 2) && h.sub === name("chapter", 5), `an old link to Conference 24, Chapter 5 lands on On the Incarnation, Book 2, Chapter 5 (${moved.path}${moved.hash}, ${h.name}, ${h.sub})`);
+    must(moved.path === "/saints/john-cassian/on-the-incarnation/" && moved.hash === "#s12" && h.name === `On the Incarnation of the Lord · ${name("book", 2)}` && h.sub === name("chapter", 5), `an old link to Conference 24, Chapter 5 lands on On the Incarnation, Book 2, Chapter 5 (${moved.path}${moved.hash}, ${h.name}, ${h.sub})`);
     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
@@ -9767,7 +9800,6 @@ await section(54, async () => {
   // A paragraph of the Fathers takes the same double tap, in the same colour.
   {
     const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true, set: { [LAST]: "teal" } });
-    const cdp = await ctx.newCDPSession(page);
     await go(page, "/");
     await go(page, "/saints/athanasius-the-great/on-the-incarnation/");
     await page.waitForSelector("[data-paragraph-idx]", { timeout: 20000 });
@@ -9777,17 +9809,13 @@ await section(54, async () => {
       el.scrollIntoView({ block: "center" });
       return el.id;
     });
-    await page.waitForTimeout(400);
+    await scrollStill(page);
+    await page.waitForTimeout(400); // A tap that lands while the page still glides only stops it.
     const pt = await page.evaluate((id) => {
       const r = document.getElementById(id).getBoundingClientRect();
       return { x: Math.round(r.left + Math.min(60, r.width / 3)), y: Math.round(r.top + Math.min(14, r.height / 2)) };
     }, para);
-    for (let i = 0; i < 2; i++) {
-      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [pt] });
-      await page.waitForTimeout(40);
-      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-      if (i === 0) await page.waitForTimeout(110);
-    }
+    await doubleTap(page, pt);
     await page.waitForTimeout(500);
     const got = await page.evaluate((id) => {
       const el = document.getElementById(id);
@@ -10159,7 +10187,6 @@ await section(57, async () => {
       [KEY(29, 2)]: JSON.stringify({ highlighted: true, color: "blue", at: "2026-10-01T09:00:00.000Z" }),
     },
   });
-  const cdp = await ctx.newCDPSession(page);
   const shown = (n) =>
     page.evaluate((n) => {
       const sec = document.getElementById(`s${n}`);
@@ -10198,17 +10225,13 @@ await section(57, async () => {
     el.scrollIntoView({ block: "center" });
     return el.id;
   });
-  await page.waitForTimeout(400);
+  await scrollStill(page);
+  await page.waitForTimeout(400); // A tap that lands while the page still glides only stops it.
   const xy = await page.evaluate((id) => {
     const r = document.getElementById(id).getBoundingClientRect();
     return { x: Math.round(r.left + Math.min(60, r.width / 3)), y: Math.round(r.top + Math.min(14, r.height / 2)) };
   }, pt);
-  for (let i = 0; i < 2; i++) {
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [xy] });
-    await page.waitForTimeout(40);
-    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-    if (i === 0) await page.waitForTimeout(110);
-  }
+  await doubleTap(page, xy);
   await page.waitForTimeout(600);
   const kept = await page.evaluate((keys) => keys.map((k) => localStorage.getItem(k) !== null), [KEY(1029, 4), KEY(29, 4)]);
   const back = await openAt(29);
@@ -11567,9 +11590,11 @@ await section(70, async () => {
     // The tab bar floats over the screen's foot in the apps: the board stops above it (app/globals.css,
     // --board-foot), so the step's words are never under it (the first export's picture had them there).
     must(seen.cards > 0 && seen.under <= 0, `each step's words stand above the tab bar (${seen.cards} cards seen, ${seen.under > 0 ? `${seen.under}px under it at most` : `the lowest ${-seen.under}px above it`})`);
-    // Six of them have a depth map (lib/history/media.ts, DEPTH_MAPS).
+    // Six of them have a depth map (lib/history/media.ts, DEPTH_MAPS). One the website has not got yet a test build has
+    // inside it, and asks itself for it (lib/media/carried.ts): build 130 asked for five.
     const depths = new Set(fromWebsite.filter((f) => f.endsWith(".depth.webp")));
-    must(depths.size === 6, `the Plus look asks the website for the six pictures' depth maps, as for the pictures (${depths.size} asked${depths.size === 6 ? "" : ": " + [...depths].map((f) => f.replace(/^.*fall-of-constantinople-|\.v1\.depth\.webp$/g, "")).join(", ")})`);
+    const inside = TEST_EXPORT ? asked.filter((f) => /\/fall-of-constantinople-[^/]*\.depth\.webp$/.test(f) && !missing.includes(f) && !depths.has(f)) : [];
+    must(depths.size + new Set(inside).size === 6, `the Plus look asks the website for the six pictures' depth maps, as for the pictures (${depths.size} asked${inside.length ? `, ${new Set(inside).size} carried in this test build` : ""}${depths.size === 6 ? "" : ": " + [...depths].map((f) => f.replace(/^.*fall-of-constantinople-|\.v1\.depth\.webp$/g, "")).join(", ")})`);
     must(!webgl || seen.scenes > 0, webgl ? `and a picture moves as a scene with the reader's scroll, drawn from the website's picture (${seen.scenes} times seen)` : "the walk's browser has no WebGL, so the scene is not judged here (a phone's has)");
     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
@@ -11591,9 +11616,10 @@ await section(70, async () => {
 });
 
 await section(71, async () => {
-  console.log("\n71. The reading room has one bar, as every page under Discover has (fresh eyes M3)");
+  console.log("\n71. The Library has one bar, as every page under Discover has (fresh eyes M3)");
   // It wore a tab's bar ("Reading", Plus, search, the bell) under the apps'
-  // back bar: two bars. Its page's own bar now, Back and its name.
+  // back bar: two bars. Its page's own bar now, Back and its name (the Library since 2.1, N24).
+  const named = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"))["nav.reading"];
   const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
   await go(page, "/");
   await go(page, "/discover/");
@@ -11606,7 +11632,7 @@ await section(71, async () => {
     backButton: !!document.querySelector("[data-mobile-topbar] button[aria-label], [data-mobile-topbar] a[aria-label]"),
   }));
   must(bars.own === 1 && !bars.back, `one bar, the page's own, and no second bar under it (${bars.own} own, ${bars.back ? "and the back bar" : "no back bar"})`);
-  must(/Reading/.test(bars.title) && bars.backButton, `the bar says the room's name and carries the way back ("${bars.title}")`);
+  must(bars.title === named && bars.backButton, `the bar says the page's name and carries the way back ("${bars.title}")`);
   must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
   await ctx.close();
 });
@@ -13262,12 +13288,7 @@ await section(90, async () => {
     await page.waitForTimeout(500); // A tap that lands while the page still glides only stops it.
     must(Boolean(at), `${leading} lines: a verse of two lines, with ${at?.px} px between their letters`);
     if (!at) continue;
-    for (let i = 0; i < 2; i++) {
-      await finger("touchStart", at.x, at.y);
-      await page.waitForTimeout(40);
-      await finger("touchEnd");
-      await page.waitForTimeout(110);
-    }
+    await doubleTap(page, { x: at.x, y: at.y });
     await page.waitForTimeout(500);
     must((await page.locator('.reading-flow > [id="v5"]').getAttribute("data-hl")) === "true", `${leading} lines: two taps between them highlight the verse`);
     at = await gap();
