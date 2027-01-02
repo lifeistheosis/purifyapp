@@ -11,9 +11,12 @@
 // intencja in Polish, so every line does now.
 //
 // What this holds: in each catalog named here, no line names the feature with
-// one of the words it replaced, and the feature's own names (the menu, the
-// community's heading, the profile's tab, a reader's list, the moderators'
-// label) say phase 1's word. The words are matched at a word's start, so the
+// one of the words it replaced, and the lines that still name it (the Plus
+// page's free list, the moderators' log) say phase 1's word. The menu, the
+// community's heading, the profile's tab, a reader's list and the moderators'
+// label wore the name until 2.1, when it became Pray together and a prayer
+// request (prayNew.*), and nothing draws those five any more.
+// The words are matched at a word's start, so the
 // Russian and Serbian for the editors (редакция, редакција) are not counted,
 // and the Greek for a bell (καμπάνα, καμπανάκι) is not καμπάνια.
 //
@@ -38,8 +41,8 @@ const WORD: Record<string, { word: RegExp; not: RegExp }> = {
   pl: { word: /(?<![\p{L}])intencj/iu, not: /(?<![\p{L}])(kampani|akcj)/iu },
 };
 
-/** The feature's own names, each of which says the word. */
-const NAMES = ["nav.discoverMenu.campaigns", "community.prayerCampaigns", "profile.tabCampaigns", "campaigns.mine.title", "mod.campaign"];
+/** The lines that name the feature, each of which says the word. */
+const NAMES = ["premium.free.campaigns", "mod.action.approve_campaign", "mod.action.remove_campaign", "mod.action.restore_campaign"];
 
 describe("a prayer campaign's name", () => {
   for (const [code, { word, not }] of Object.entries(WORD)) {

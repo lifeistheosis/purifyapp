@@ -3,10 +3,11 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { firstMissing, type Draft } from "@/components/community/pray/useAsk";
 import { isSheetUp, sheetLeaves, sheetRises } from "@/lib/ui/overlay";
 
-// The Terms of Service on the page that starts a campaign (1.9; his word of
-// 2026-11-10, the notes' section 18). What the server requires and keeps is
+// The Terms of Service on the page where prayers are asked for (1.9; his word
+// of 2026-11-10, the notes' section 18). What the server requires and keeps is
 // held by routes.test.ts and model.test.ts; this holds the page's side, and
 // the fault its first walk found: Escape over the Terms' sheet closed the
 // sheet and left the page under it, with everything written on it.
@@ -17,12 +18,13 @@ const code = (rel: string) =>
     .replace(/\{\/\*[\s\S]*?\*\/\}/g, "")
     .replace(/^\s*\/\/.*$/gm, "");
 
-describe("the Terms of Service, on starting a campaign", () => {
-  const page = code("components/campaigns/StartCampaign.tsx");
+describe("the Terms of Service, on asking for prayers", () => {
+  const page = code("components/community/pray/AskPage.tsx");
+  const ask = code("components/community/pray/useAsk.ts");
 
   it("is a line to tick whose last words open the Terms in their sheet, in the sign-up form's own words", () => {
     const line = page.slice(page.indexOf("data-campaign-terms"), page.indexOf("data-campaign-terms") + 700);
-    expect(line).toContain("on={terms}");
+    expect(line).toContain("on={draft.terms}");
     expect(line).toContain('<LegalLink doc="terms"');
     expect(line).toContain('t("ui.termsOfServiceX")');
     expect(line).toContain('t("ui.iAgreeToThe")');
@@ -30,12 +32,17 @@ describe("the Terms of Service, on starting a campaign", () => {
     expect(page).not.toMatch(/href="\/terms"/);
   });
 
-  it("keeps Create dim until it is ticked, and says so to the server only then", () => {
-    const ready = page.slice(page.indexOf("const ready ="), page.indexOf("const ready =") + 400);
-    expect(ready).toMatch(/rules &&\s+terms &&\s+!busy;/);
-    // Sent as literally true, from the one place that sends, which runs only when ready.
-    expect(page.match(/termsAccepted: true/g)).toHaveLength(1);
-    expect(page).toContain("if (!ready) return;");
+  it("nothing is sent until it is ticked, and the server is told so only then", () => {
+    const given = { whom: "living", name: "Maria", kind: "healing", consent: "blessing", family: false, rules: true, terms: false } as Draft;
+    expect(firstMissing(given)).toBe("terms");
+    expect(firstMissing({ ...given, terms: true })).toBeNull();
+    // The button goes to what is missing. Sent as literally true, from the one place that sends, which looks again itself.
+    expect(page).toMatch(/const missing = firstMissing\(draft\);[\s\S]*if \(!missing\) return void ask\.send\(\);/);
+    expect(ask).toContain("if (busy || firstMissing(draft)) return;");
+    expect(ask.match(/termsAccepted: true/g)).toHaveLength(1);
+    expect(ask.match(/startCampaign\(\{/g)).toHaveLength(1);
+    // Asked again, or begun and left: a tick is never carried over from another request (again.test.ts).
+    expect(ask).toMatch(/const EMPTY: Draft = \{[\s\S]*?\n {2}rules: false,\n {2}terms: false,\n\};/);
   });
 
   it("the tick with a link is a button and its label, never a link inside a button", () => {
@@ -48,8 +55,8 @@ describe("the Terms of Service, on starting a campaign", () => {
     expect(withLink.indexOf("{link}")).toBeGreaterThan(withLink.indexOf("<label"));
   });
 
-  it("does not leave the page on Escape while a sheet stands over it", () => {
-    expect(page).toContain('if (e.key === "Escape" && !e.defaultPrevented && opened === null && !askFiltered && !isSheetUp()) leave();');
+  it("does not leave the page on Escape: since 2.1 it is a page like any other, and answers no key itself", () => {
+    expect(`${page}${ask}`).not.toMatch(/Escape|onKeyDown|"keydown"/);
   });
 });
 

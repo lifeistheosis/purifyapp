@@ -310,7 +310,8 @@ describe("Those you pray for", () => {
     expect(where).toMatch(/<button type="button" data-remembered-in="" onClick=\{\(\) => setOpen\(true\)\} aria-haspopup="dialog" className="ui-card ui-row press-card">/);
     expect(where).toContain("<Sheet ");
     expect(where).toContain("<PlaceChips ");
-    expect(ticks).toContain('className="rule-tick"');
+    // The design's own round tick (app/pieces.css), in both places a line is ticked.
+    for (const file of [ticks, code("components/campaigns/TickLines.tsx")]) expect(file).toContain('className="ui-check"');
     expect(ticks).not.toMatch(/rounded-pill|border-paper\/15 text-paper\/70/);
     // The wall's own add sheet has the same lines.
     expect(code("components/community/AddToPrayersSheet.tsx")).toContain("<PlaceChips ");

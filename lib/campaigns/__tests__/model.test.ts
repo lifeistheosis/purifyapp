@@ -270,19 +270,21 @@ describe("the prayer the start screen holds when a kind is chosen", () => {
     for (const kind of LIVING_KINDS) expect(prayerAfterKind(kind, null, true)).toBeNull();
   });
 
-  it("is wired so on the start screen: a kind sets it through that rule, and the prayer's own sheet marks it chosen", () => {
-    const screen = readFileSync(join(process.cwd(), "components/campaigns/StartCampaign.tsx"), "utf8");
-    expect(screen).toContain("setPsalm(prayerAfterKind(k, psalm, prayerByHand));");
-    // The two places a prayer is the creator's own choice say so, and no other place does: the
-    // prayer's own sheet, and Run it again, which brings the prayer they chose last time (again.test.ts).
-    expect(screen.match(/setPrayerByHand\(true\)/g)?.length).toBe(2);
-    const sheet = screen.slice(screen.indexOf('open={opened === "psalm"}'));
-    expect(sheet.slice(0, sheet.indexOf("</Sheet>"))).toContain("setPrayerByHand(true);");
-    const again = screen.slice(screen.indexOf('.get("from")'));
-    expect(again.slice(0, again.indexOf("const leave ="))).toMatch(/setPsalm\(parts\.prayer\);\s*setPrayerByHand\(true\);/);
-    // And the row is named by the line the campaign's page already has for it.
-    expect(screen).toContain('label={t("campaigns.thePrayer")}');
-    expect(screen).not.toContain("campaigns.new.psalm\"");
+  it("is wired so on the page for asking: a kind sets it through that rule, and the prayer's own sheet marks it chosen", () => {
+    const read = (name: string) => readFileSync(join(process.cwd(), "components/community/pray", name), "utf8");
+    const [ask, sheets] = [read("useAsk.ts"), read("AskSheets.tsx")];
+    expect(ask).toContain("prayer: prayerAfterKind(kind, draft.prayer, draft.byHand)");
+    expect(sheets).toContain("ask.chooseKind(kind);");
+    // The two places a prayer is the asker's own choice say so, and no other place does: the
+    // prayer's own sheet, and Ask again, which brings the prayer they chose last time (again.test.ts).
+    expect(`${ask}${sheets}`.match(/byHand: true/g)).toHaveLength(2);
+    const sheet = sheets.slice(sheets.indexOf('of("prayer"'));
+    expect(sheet.slice(0, sheet.indexOf("</Sheet>"))).toMatch(/change\(\{ prayer: [^\n]*, byHand: true \}\);/);
+    const again = ask.slice(ask.indexOf('.get("from")'));
+    expect(again.slice(0, again.indexOf("setAgain(true)"))).toMatch(/prayer: parts\.prayer,\s*byHand: true,/);
+    // And its row and its sheet have one name.
+    expect(read("AskPage.tsx")).toContain('label={t("campaigns.thePrayer")}');
+    expect(sheets).toContain('of("prayer", "campaigns.thePrayer")');
   });
 });
 

@@ -61,7 +61,7 @@ describe("Silver Night's pictures", () => {
     expect(read("app/globals.css")).not.toMatch(/img\[src\^="\/(saints|icons|theology|sections|history|covers)\/"\][\s\S]{0,2000}?grayscale/);
   });
 
-  it("each place with room for one wears its picture as its head; Community's head takes it in its own picture's place", () => {
+  it("each place with room for one wears its picture as its head", () => {
     const heads: Record<string, string> = {
       saints: "app/(app)/saints/page.tsx",
       reading: "components/reading/ReadingRoom.tsx",
@@ -75,7 +75,9 @@ describe("Silver Night's pictures", () => {
       parish: "components/parishes/ParishFinderList.tsx",
     };
     for (const [place, file] of Object.entries(heads)) expect(read(file), file).toMatch(new RegExp(`<ArtHead\\s+place="${place}"`));
-    expect(read("components/community/CommunityHead.tsx")).toContain("src={artOn ? ART.chat.webp : COMMUNITY_PICTURE}");
+    // Community wears none since 2.1 (his Yes of 2026-12-26); its door on Discover keeps its own.
+    expect(read("components/community/CommunityHead.tsx")).not.toMatch(/<img\b|<ArrivingImage\b|<ArtHead\b|\bART\b/);
+    expect(DOOR_ART["/community"]).toBe("chat");
     // The shop opens on a featured piece of its own: no second picture over it.
     expect(read("components/shop/ShopHomeClient.tsx")).not.toContain("<ArtHead");
   });

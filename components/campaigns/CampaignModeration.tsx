@@ -206,7 +206,7 @@ function WaitingCard({
     <article data-mod-campaign="" className="ui-card">
       <div className="flex flex-wrap items-center gap-2">
         <Chip className={QUIET}>{t(why.includes("reports") ? "mod.hidden" : "mod.campaignWaiting")}</Chip>
-        <Chip className={QUIET}>{t("mod.campaign")}</Chip>
+        <Chip className={QUIET}>{t("prayNew.request")}</Chip>
         {why.map((w) => (
           <Chip key={w} className={WHY[w].tone}>
             {t(WHY[w].label)}
@@ -225,7 +225,7 @@ function WaitingCard({
       {c.circle != null ? (
         <p data-mod-campaign-circle="" className="mt-1 flex items-center gap-1.5 font-sans text-caption text-quiet">
           <Lock size={13} className="shrink-0" />
-          <span className="min-w-0 break-words">{c.circle ? t("campaigns.onlyCircle", { circle: c.circle }) : t("campaigns.audience.note")}</span>
+          <span className="min-w-0 break-words">{c.circle ? t("campaigns.onlyCircle", { circle: c.circle }) : t("prayNew.circleNote")}</span>
         </p>
       ) : null}
       <div className={BOX}>
@@ -279,7 +279,7 @@ function ReportedCard({
     <article data-mod-campaign-report="" className="ui-card">
       <div className="flex flex-wrap items-center gap-2">
         <Chip className={STRONG}>{t("mod.reported")}</Chip>
-        <Chip className={QUIET}>{t("mod.campaign")}</Chip>
+        <Chip className={QUIET}>{t("prayNew.request")}</Chip>
         {removed ? <Chip className={QUIET}>{t("mod.alreadyRemoved")}</Chip> : null}
         {hidden ? <Chip className={QUIET}>{t("mod.hidden")}</Chip> : null}
         <span className="font-sans text-caption text-quiet">

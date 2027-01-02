@@ -111,7 +111,7 @@ describe("the chapter a book was opened on", () => {
     const hook = place.slice(place.indexOf("export function useOpening"), place.indexOf("export function chapterOf"));
     // The address and the kept place: the same store the reader turns its chapters by.
     expect(hook).toContain("useSyncExternalStore<Opening>(");
-    expect(hook).toContain("subscribeHash,");
+    expect(hook).toContain("onPartStep(pathname, cb)");
     expect(hook).toContain("() => openingNow(owner, slug, first, pathname),");
     // On the server, and while the page wakes, it is the beginning: the book's own page is in the page as written.
     expect(hook).toContain('() => "front",');

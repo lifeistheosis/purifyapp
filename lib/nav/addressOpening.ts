@@ -64,6 +64,11 @@ export function hashFor(pathname: string): string {
   return tapped && samePath(tapped.path, pathname) ? tapped.hash : "";
 }
 
+/** Whether the window's address is the page at `pathname`, and not one on its way. */
+export function isAddressOf(pathname: string): boolean {
+  return typeof window !== "undefined" && (!pathname || samePath(window.location.pathname, pathname));
+}
+
 /**
  * The query of the address of the page at `pathname`, by the same rule as
  * `hashFor`. A page whose piece rides in its query (the shop's

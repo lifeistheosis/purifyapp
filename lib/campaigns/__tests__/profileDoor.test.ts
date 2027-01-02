@@ -3,13 +3,14 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { campaignHref } from "@/lib/campaigns/href";
 import en from "@/lib/i18n/messages/en.json";
 import { CAMPAIGNS_DOOR, profileDoors } from "@/lib/profile/doors";
 
 /**
- * A reader's campaigns on their profile (1.9, phase 4; the notes, 2.10 and
- * section 35): a part of the one page since 2.3 (N41), where a door led to
- * them before. What a profile may show of its owner's campaigns is the server's
+ * Whom a reader asks prayers for, on their profile (1.9, phase 4; the notes,
+ * 2.10 and section 35): a part of the one page since 2.3 (N41), where a door
+ * led to them before. What a profile may show of its owner's campaigns is the server's
  * rule, held through the route in routes.test.ts ("a reader's profile: the
  * Campaigns door"). This file holds the screens to it.
  *
@@ -43,8 +44,8 @@ describe("the door", () => {
     expect(CAMPAIGNS_DOOR).toBe(false);
   });
 
-  it("has a name in the catalog already", () => {
-    expect((en as Record<string, string>)["profile.tabCampaigns"]).toBe("Campaigns");
+  it("has its name in the catalog", () => {
+    expect((en as Record<string, string>)["prayNew.requests"]).toBe("Prayer requests");
   });
 });
 
@@ -64,7 +65,7 @@ describe("the viewer", () => {
 
   it("draws the part only where there is a campaign, its heading with it, and never an empty box", () => {
     expect(viewer).toContain("profileDoors(profile, { inCommon: mutuals.length, campaigns: campaigns.length > 0 })");
-    expect(viewer).toMatch(/\{risen && campaigns\.length > 0 \? \(\s*<section [^>]*aria-labelledby="profile-campaigns">\s*<h3 id="profile-campaigns" [^>]*>\{t\("profile\.tabCampaigns"\)\}<\/h3>\s*<ProfileCampaigns campaigns=\{campaigns\} onOpen=\{onClose\} \/>\s*<\/section>\s*\) : null\}/);
+    expect(viewer).toMatch(/\{risen && campaigns\.length > 0 \? \(\s*<section [^>]*aria-labelledby="profile-campaigns">\s*<h3 id="profile-campaigns" [^>]*>\{t\("prayNew\.requests"\)\}<\/h3>\s*<ProfileCampaigns campaigns=\{campaigns\} onOpen=\{onClose\} \/>\s*<\/section>\s*\) : null\}/);
     expect(viewer.match(/<ProfileCampaigns/g)).toHaveLength(1);
   });
 });
@@ -93,18 +94,19 @@ describe("the hook", () => {
 
 describe("the panel", () => {
   const panel = read("components/campaigns/ProfileCampaigns.tsx");
-  const row = read("components/campaigns/CampaignRow.tsx");
+  const row = read("components/community/pray/PersonRow.tsx");
 
   it("is the board's own rows in one lit panel, and nothing when there is none", () => {
     expect(panel).toContain("if (campaigns.length === 0) return null;");
-    expect(panel).toMatch(/className="ui-group">\s*\{campaigns\.map\(\(c\) => \(\s*<BoardRow key=\{c\.id\} campaign=\{c\} onOpen=\{onOpen\} \/>/);
+    expect(panel).toMatch(/className="ui-group">\s*\{campaigns\.map\(\(c\) => \(\s*<PersonRow key=\{c\.id\} person=\{personOf\(c\)\} onOpen=\{onOpen\} \/>/);
   });
 
   it("is rows that open a page, never pills, and has no bar down its side", () => {
     expect(panel).not.toMatch(/rounded-pill|rounded-full/);
     expect(panel).not.toMatch(/border-[lrse]-|border-inline/);
-    // The row is a link to the campaign's own page, and tells what it stands on to step aside.
-    expect(row).toContain('<Link href={campaignHref(id)} onClick={onOpen} data-campaign-row=""');
+    // The row is a link to their own page, and tells what it stands on to step aside.
+    expect(row).toContain("<Link href={campaignHref(person.id)} onClick={onOpen} ");
+    expect(campaignHref("a b")).toBe("/campaigns/detail?id=a%20b");
   });
 });
 

@@ -22,6 +22,7 @@ import { useAndroidBack } from "@/lib/platform/useAndroidBack";
 import { shareText } from "@/lib/share/shareImage";
 import { textDir } from "@/lib/i18n/textDir";
 import { copyText } from "@/lib/ui/copyText";
+import { useKeepFocus } from "@/lib/ui/keepFocus";
 import { createLiftGuard } from "@/lib/ui/liftGuard";
 import { useReducedMotion } from "@/lib/ui/motion";
 import { lockBodyScroll, setOverlayOpen, unlockBodyScroll } from "@/lib/ui/overlay";
@@ -121,6 +122,8 @@ export function VerseFocus({
   /** The colours' names being edited (HighlightNamesSheet): undefined when closed. */
   const [naming, setNaming] = useState<string | null | undefined>(undefined);
   const [lift] = useState(createLiftGuard);
+  // Tab goes round in the window, and not through the chapter behind it.
+  useKeepFocus(true, root);
 
   // The card rises from the verse: how far, measured before the first frame
   // is painted; then data-ready goes on and the motion begins with it
@@ -201,6 +204,7 @@ export function VerseFocus({
       {createPortal(
         <div
           ref={root}
+          tabIndex={-1}
           data-verse-focus=""
           data-closing={closing ? "" : undefined}
           role="dialog"
@@ -212,8 +216,9 @@ export function VerseFocus({
               verse's first words where it starts mid-line, as the books told as stories run (2.1), the window
               opens away from the finger, the lift lands on this backdrop, and the window shut as it opened. */}
           <button type="button" tabIndex={-1} aria-label={t("common.close")} onClick={() => unlessLift(close)} className="verse-focus-scrim absolute inset-0 bg-night/85" />
-          {/* A phone's width; on a computer (2.0, where a click opens it) the same column, centred, not the screen's width. */}
-          <div className="pointer-events-none absolute inset-x-4 bottom-4 top-[calc(env(safe-area-inset-top,0px)+1rem)] mx-auto flex max-w-[560px] flex-col justify-center gap-3 overflow-y-auto">
+          {/* A phone's width; on a computer (2.0, where a click opens it) the same column, centred, not the screen's width.
+              The box that scrolls is the whole screen and holds the gap inside, so that the windows' soft shadow is not cut beside them. */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 top-[env(safe-area-inset-top,0px)] flex flex-col px-[max(1rem,calc(50%-280px))] py-4 justify-center gap-3 overflow-y-auto">
             {highlight ? (
               <div className="verse-focus-part pointer-events-auto ui-window px-1 py-1.5" style={part(0)}>
                 <HighlightPicker

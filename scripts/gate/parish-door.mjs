@@ -7,9 +7,11 @@
 //      London, Paris, Sydney, and Tokyo, which has no region and keeps the page's own order.
 //   2. Opened from outside (the document itself loads on the page), does a reader in London get the
 //      page's own order, and does nothing move after it is drawn?
-//   3. Is the guide's card over the directories, does a finger's tap on it open the guide to a
-//      first Liturgy in the house's motion, and does Back bring the reader to where they were?
+//   3. Is the guide's door over the lands, does a finger's tap on it open the guide to a first
+//      Liturgy in the house's motion, and does Back bring the reader to where they were?
 //   4. Does every directory still open outside Purify, over https?
+//   5. Does a tap on a small land bring its directories, and its name, in sight? And does the page
+//      stand as the reader left it when they come back to it?
 //
 // Run from the repository's root on the export in out/; writes nothing.
 //   node scripts/gate/parish-door.mjs
@@ -123,7 +125,7 @@ console.log("\n  2. Opened from outside (the document loads on the page)");
 }
 
 // 3. The guide's card, and 4. the directories.
-console.log("\n  3. The guide's card");
+console.log("\n  3. The guide's door");
 {
   const ctx = await reader("America/New_York");
   const page = await ctx.newPage();
@@ -139,15 +141,18 @@ console.log("\n  3. The guide's card");
   const g = await page.evaluate(() => {
     const c = document.querySelector("[data-parish-guide]").getBoundingClientRect();
     const first = document.querySelector('[id^="parishes-"]').getBoundingClientRect();
-    const leaving = [...document.querySelectorAll("p")].find((p) => /leave Purify/.test(p.textContent))?.getBoundingClientRect();
+    const leaving = [...document.querySelectorAll("p")].find((p) => /leave Purify/.test(p.textContent) && p.getClientRects().length)?.getBoundingClientRect();
     const floor = Math.min(innerHeight, ...[...document.querySelectorAll('[data-screen-edge="bottom"]')].map((x) => x.getBoundingClientRect().top));
-    return { top: Math.round(c.top), bottom: Math.round(c.bottom), height: Math.round(c.height), firstRegion: Math.round(first.top), leaving: leaving ? Math.round(leaving.top) : null, floor: Math.round(floor), words: document.querySelector("[data-parish-guide]").innerText.replace(/\s+/g, " ").trim(), x: c.left + c.width / 2, y: c.top + c.height / 2 };
+    const last = [...document.querySelectorAll('section[aria-labelledby^="parishes-"]:not([hidden]) a')].at(-1).getBoundingClientRect();
+    return { top: Math.round(c.top), bottom: Math.round(c.bottom), height: Math.round(c.height), firstRegion: Math.round(first.top), last: Math.round(last.bottom), leaving: leaving ? Math.round(leaving.top) : null, floor: Math.round(floor), words: document.querySelector("[data-parish-guide]").innerText.replace(/\s+/g, " ").trim(), x: c.left + c.width / 2, y: c.top + c.height / 2 };
   });
-  console.log(`    the card from ${g.top} to ${g.bottom} (${g.height} high), the line about leaving at ${g.leaving}, the first region at ${g.firstRegion}, the tab bar's top at ${g.floor}`);
-  if (g.words === "Your first Liturgy What to know before you go, and what you will see, one card at a time.") ok("it says the week's own words for the guide");
+  console.log(`    the door from ${g.top} to ${g.bottom} (${g.height} high), the first region at ${g.firstRegion}, its last directory ends at ${g.last}, the line about leaving at ${g.leaving}, the tab bar's top at ${g.floor}`);
+  if (g.words === "Your first Liturgy") ok("it says the week's own name for the guide");
   else fault(`it says "${g.words}"`);
-  if (g.bottom <= g.floor && g.leaving !== null && g.bottom < g.leaving && g.leaving < g.firstRegion) ok("it stands whole on the first screen, over the line about leaving and the directories");
-  else fault("the card is not whole over the line about leaving and the directories on the first screen");
+  if (g.bottom <= g.floor && g.bottom < g.firstRegion) ok("it stands whole on the first screen, over the lands");
+  else fault("the door is not whole over the lands on the first screen");
+  if (g.leaving !== null && g.leaving >= g.last) ok("the line about leaving stands at the directories' foot");
+  else fault("the line about leaving is not at the directories' foot");
   if (g.height >= 44) ok(`a target ${g.height} high`);
   else fault(`a target only ${g.height} high`);
   await page.evaluate(() => (window.__door.transitions = 0));
@@ -169,9 +174,39 @@ console.log("\n  3. The guide's card");
   const bad = links.filter((l) => !/^https:\/\//.test(l.href ?? "") || l.target !== "_blank" || !/noopener/.test(l.rel ?? ""));
   if (links.length >= 20 && !bad.length) ok(`${links.length} directories, each over https and each opening outside Purify`);
   else fault(`${bad.length} of ${links.length} directories do not open outside Purify over https`);
+
+  // 5. The lands.
+  console.log("\n  5. A tap on each small land");
+  const open = () =>
+    page.evaluate(() => {
+      const named = [...document.querySelectorAll('[id^="parishes-"]')].filter((x) => x.closest("button").getAttribute("aria-expanded") === "true");
+      const lists = [...document.querySelectorAll('section[aria-labelledby^="parishes-"]')].filter((x) => x.getClientRects().length);
+      const roof = Math.max(0, ...[...document.querySelectorAll('[data-screen-edge="top"]')].map((x) => x.getBoundingClientRect().bottom));
+      const floor = Math.min(innerHeight, ...[...document.querySelectorAll('[data-screen-edge="bottom"]')].map((x) => x.getBoundingClientRect().top));
+      const inSight = (el) => el.getBoundingClientRect().top >= roof - 1 && el.getBoundingClientRect().bottom <= floor + 1;
+      return { named: named.map((x) => x.textContent.trim()), lists: lists.map((x) => x.getAttribute("aria-labelledby")), name: named[0]?.id, nameSeen: inSight(named[0]), rowSeen: inSight(lists[0].querySelector("a")), rows: lists[0].querySelectorAll("a").length };
+    });
+  for (const land of [...OWN_ORDER.slice(1), OWN_ORDER[0]]) {
+    await page.getByRole("button", { name: land, exact: true }).tap();
+    await page.waitForTimeout(1200);
+    const now = await open();
+    if (now.named.length === 1 && now.named[0] === land && now.lists.length === 1 && now.lists[0] === now.name && now.nameSeen && now.rowSeen) ok(`${land}: its name and its first of ${now.rows} directories in sight`);
+    else fault(`${land}: ${JSON.stringify(now)}`);
+  }
+  await page.getByRole("button", { name: OWN_ORDER[3], exact: true }).tap();
+  await page.waitForTimeout(1200);
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.waitForTimeout(300);
+  await page.locator("[data-parish-guide]").tap();
+  await page.waitForTimeout(2500);
+  await page.goBack();
+  await page.waitForTimeout(2500);
+  const again = await open();
+  if (again.named[0] === OWN_ORDER[3]) ok("back from the guide, the land the reader opened is still the open one");
+  else fault(`back from the guide, ${again.named[0]} is open`);
   await ctx.close();
 }
 
 await browser.close();
-console.log(faults ? `\nFind a parish: ${faults} fault${faults === 1 ? "" : "s"}` : "\nFind a parish: the reader's region first with nothing moved, and the way on to the guide");
+console.log(faults ? `\nFind a parish: ${faults} fault${faults === 1 ? "" : "s"}` : "\nFind a parish: the reader's region first with nothing moved, every land opened by a tap, and the way on to the guide");
 process.exit(faults ? 1 : 0);

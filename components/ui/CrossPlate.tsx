@@ -12,7 +12,7 @@ import { cn } from "@/lib/cn";
  *
  * For anything with no picture of its own, so nothing shows an empty box: a
  * chant with no cover (components/chants/ChantCover.tsx), and what is
- * playing when it has none or its picture cannot load (CoverArt, RingCover,
+ * playing when it has none or its picture cannot load (CoverArt,
  * Now Playing). The coordinator's walk of 2026-10-30 found the Chants home
  * opening on a blank grey square.
  *

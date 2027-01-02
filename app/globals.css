@@ -996,6 +996,10 @@ html[data-bible-onward-seen] p[data-onward-hint] {
 :where([data-motion="full"]) [data-mobile-topbar] [data-topbar-title][data-reveal] {
  transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1);
 }
+/* And its search, on a page with a field of its own under that name (the dictionary): one on the screen at a time. */
+[data-mobile-topbar]:not([data-revealed]) [data-search-late] {
+ visibility: hidden;
+}
 
 /* A bar over a picture fades to solid and back (his note 51, 2026-12-25, on build 118: "I want this top bar to fade
    in rather than instantly show"): a page's bar (above) and the tab bar ("The bar over the picture", below), its
@@ -2498,10 +2502,9 @@ html.is-native .you-hero {
 @keyframes prayers-hero-in {
  from { opacity: 0; transform: translateY(8px); }
 }
-/* ── A way's picture and a tick (1.8) ──
-   The tall picture or plate at the start of a row (components/prayers/mine/WayRow.tsx: the prayer campaigns, a name's day),
-   and the round tick of a choice of several (PlaceChips.tsx, the campaigns' TickLines). They came with Your rule, which has
-   been drawn on other pieces since 2.1 (components/prayers/prayer-pages.css, mine/my-rule.css). */
+/* ── A way's picture (1.8) ──
+   The tall picture or plate at the start of a row (components/prayers/mine/WayRow.tsx: a name's day). It came with Your rule,
+   which has been drawn on other pieces since 2.1 (components/prayers/prayer-pages.css, mine/my-rule.css). */
 .rule-way-pic {
  flex: none;
  width: 34px;
@@ -2515,19 +2518,6 @@ html.is-native .you-hero {
  width: 34px;
  height: 45px;
  border-radius: 8px;
-}
-.rule-tick {
- display: grid;
- flex: none;
- place-items: center;
- width: 22px;
- height: 22px;
- border-radius: 50%;
- box-shadow: inset 0 0 0 1.5px var(--quiet);
-}
-.rule-tick[data-on] {
- color: var(--color-night);
- background: var(--color-paper);
 }
 
 /* The prayer rope's hand light (components/prayers/PrayerRope.tsx; his yes of 2026-12-19, "beautiful"): the lit turn

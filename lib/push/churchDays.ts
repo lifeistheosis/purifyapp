@@ -83,6 +83,9 @@ export function nextSaid(now = new Date()): ChurchDay | null {
 
 const weekday = new Intl.DateTimeFormat("en", { weekday: "long", timeZone: "UTC" });
 
+/** A day's number on the phone, 20270106: the prayer at nine has one of its own (./nine.ts), and is not for this file to touch. */
+const isDay = (id: number | undefined): boolean => id !== undefined && id >= 10_000_000;
+
 /** The notices of the year ahead, as the phone is given them. One whose evening has passed is not among them. */
 export function notices(now = new Date()): Notice[] {
   return daysAhead(now).flatMap((day) => {
@@ -111,7 +114,7 @@ export function layChurchDays(now?: Date): Promise<number | null> {
     if (!box) return null;
     const wanted = churchDaysKept() && (await box.api.checkPermissions()).display === "granted" ? notices(now) : [];
     const stays = new Set(wanted.map((n) => n.id));
-    const gone = (await box.api.getPending()).notifications.filter((n) => !stays.has(n.id)).map(({ id }) => ({ id }));
+    const gone = (await box.api.getPending()).notifications.filter((n) => isDay(n.id) && !stays.has(n.id)).map(({ id }) => ({ id }));
     if (gone.length > 0) await box.api.cancel({ notifications: gone });
     if (wanted.length > 0) await box.api.schedule({ notifications: wanted });
     return wanted.length;
@@ -197,7 +200,7 @@ export async function startChurchDays(): Promise<void> {
   });
   try {
     await (await phone())?.api.addListener("localNotificationActionPerformed", (tap) => {
-      if (tap.actionId === "dismiss" || !firstTap(`church-${tap.notification?.id}`)) return;
+      if (tap.actionId === "dismiss" || !isDay(tap.notification?.id) || !firstTap(`church-${tap.notification?.id}`)) return;
       openFromPush(tap.notification?.extra?.url);
     });
   } catch {
