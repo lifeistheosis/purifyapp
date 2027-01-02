@@ -68,12 +68,13 @@
  .pe-off .pe-plate > * {
   opacity: 0.36;
  }
+ /* As large as its letters allow: nine of them did not go onto a tile of a phone 360 wide. */
  .pe-own-name {
   overflow: hidden;
   max-width: 100%;
   padding-inline: 6px;
   font-family: var(--font-sans);
-  font-size: 19px;
+  font-size: clamp(13px, calc(158px / var(--n, 8)), 19px);
   font-weight: 600;
   line-height: 1.3;
   text-overflow: ellipsis;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 
 import { CommunityAvatar } from "@/components/community/CommunityAvatar";
 import { bandOf } from "@/components/community/profile/art/band";
@@ -373,7 +373,7 @@ export function LookTiles({
         {grid(
           [null, ...NAME_COLORS].map((c) => (
             <PieceTile key={c ?? "none"} high={60} on={draft.nameColor === c} label={c ? t(`profile.nameColorName.${c}`) : none} plate={plate} onClick={() => set({ nameColor: c })}>
-              <span {...READERS_WORDS} dir="auto" className={cn("pe-own-name", nameColorClass(c))}>
+              <span {...READERS_WORDS} dir="auto" className={cn("pe-own-name", nameColorClass(c))} style={{ "--n": first.length } as CSSProperties}>
                 {first}
               </span>
             </PieceTile>
