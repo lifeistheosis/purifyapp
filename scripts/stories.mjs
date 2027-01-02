@@ -14,7 +14,7 @@ process.chdir(ROOT);
 await import("./lib/register-alias.mjs");
 const { shownCite } = await import("@/lib/citations/shown");
 const { getBook } = await import("@/lib/bible/books");
-const { fromOf, hookOf, keptOf, quotesWaiting } = await import("@/lib/today/stories/words");
+const { dayOf, fromOf, hookOf, keptOf, quotesWaiting } = await import("@/lib/today/stories/words");
 const { iconWaits } = await import("@/lib/saints/iconRights");
 
 const FROM = "docs/plans/update-notes/saints/story";
@@ -36,6 +36,8 @@ for (const slug of slugs) {
   const waiting = quotesWaiting(story) || iconWaits(slug);
   if (waiting !== Boolean(story.waits)) throw new Error(`${slug}: ${waiting ? 'its icon, or a book it leans on, waits for a priest: "waits": true belongs in its file' : 'nothing it leans on waits any more: take "waits" out of its file'}`);
   for (const reader of ["orthodox", "learning", "new"]) if (!story.doors?.[reader]?.label || !story.doors[reader].href) throw new Error(`${slug}: no door for "${reader}" after the last card`);
+  // Today tells it on that day alone: he may be kept on others too.
+  if (!dayOf(story)) throw new Error(`${slug}: the first card names no day ("day": "January 17")`);
   // It stands alone under his name on Today, in two lines on a small phone.
   if (hookOf(story).length > 70) throw new Error(`${slug}: the first sentence has ${hookOf(story).length} letters, and at most 70 stand under the name: "${hookOf(story)}"`);
   const last = story.cards.length - 1;
@@ -54,6 +56,6 @@ for (const slug of slugs) {
 }
 
 const told = existsSync(TOLD) ? readdirSync(TOLD).filter((f) => f.endsWith(".json")).sort() : [];
-const heads = told.map((f) => [f.slice(0, -5), json(`${TOLD}/${f}`)]).map(([slug, story]) => `  "${slug}": ${line({ minutes: story.minutes, hook: hookOf(story), kept: keptOf(story), ...(fromOf(story) ? { from: fromOf(story) } : {}), ...(story.waits ? { waits: true } : {}) })}`);
+const heads = told.map((f) => [f.slice(0, -5), json(`${TOLD}/${f}`)]).map(([slug, story]) => `  "${slug}": ${line({ day: dayOf(story), minutes: story.minutes, hook: hookOf(story), kept: keptOf(story), ...(fromOf(story) ? { from: fromOf(story) } : {}), ...(story.waits ? { waits: true } : {}) })}`);
 writeFileSync(HEADS, `{\n${heads.join(",\n")}\n}\n`);
 console.log(`${told.length} in lib/today/stories/heads.json`);

@@ -286,7 +286,7 @@ describe("an avatar as the server draws it", () => {
         picture: { kind: "cover", src: "/covers/authors/basil-the-great.v1.jpg", avif: "/covers/authors/basil-the-great.v1.avif", fallback: "/saints/icons/basil-the-great.jpg", focusY: 20 },
       }),
     );
-    expect(html).toMatch(/^<picture class="contents"><source type="image\/avif" srcSet="\/covers\/authors\/basil-the-great\.v1\.avif"\/><img src="\/covers\/authors\/basil-the-great\.v1\.jpg" alt="" aria-hidden="true" decoding="async" class="img-arrive h-full w-full object-cover"/);
+    expect(html).toMatch(/^<picture class="contents"><source type="image\/avif" srcSet="\/covers\/authors\/basil-the-great\.v1\.avif" class="hidden"\/><img src="\/covers\/authors\/basil-the-great\.v1\.jpg" alt="" aria-hidden="true" decoding="async" class="img-arrive h-full w-full object-cover"/);
     expect(html).not.toContain("data-arrived");
     expect(html).not.toMatch(/transition-opacity|duration-500/);
   });

@@ -113,6 +113,17 @@ The photographs stand on a shelf of scenes, [`scenes/`](scenes/README.md): a new
 
 **Not looked at:** a real iPhone, a real Android phone, a real tablet. The website: its Today shares the first screen, the verse and the last card with the app, so it changes with them.
 
+### The gate's walk, January 2
+
+What Android 124 did on Today in one frame, and what it does since (build 128). `node docs/plans/update-notes/system/checks/jumps.mjs <export>` measures the first three; `lib/today/__tests__/nothingJumps.test.ts` holds all four.
+
+| What a reader did | What happened | Why | Now |
+|---|---|---|---|
+| Came back to Today | The cross of the saint's empty plate fell 27 px, until his picture came | The line that offers a smaller picture took a row of its own in the plate | It takes none |
+| Saved the day's verse | The card under it was thrown down 302 px | The card that asks the verse from memory was put in at once | It is let down, and folds away when the verse is let go |
+| Pressed Listen with no connection | Everything under it was thrown down 29 px | The line that says so was put in at once | It is let down |
+| Pressed Begin on the skipped question | The page cut to an empty dark screen for a quarter of a second | The question's screen stood there at once, and its words came after | It comes up over Today by the first steps' own fade |
+
 ## Found on the way, for others
 
 - **Theology:** today's app says "commemorated today" of the excommunications of 1054, the sack of 1204 and the fall of Constantinople too. Sent; they stand with their date alone until its new words come.
@@ -126,7 +137,8 @@ The photographs stand on a shelf of scenes, [`scenes/`](scenes/README.md): a new
 - Done: his icon is large, and under his name stands the first line of his story. A tap tells it in nine cards, with old photographs of where he lived.
 - Done: the last card's button goes by what the reader answered in the first steps.
 - Done, January 2, after Android 124: no day shows a large empty plate. Android 124 did on more than half the days of the year, and January 1 was one of them.
-- Open: one saint has his story, St. Anthony. Saint Additions writes the next, from January 3 on.
+- Done, January 2, after Android 127: the stories of January 2 to 5 and 7 to 17 are in, as Saint Additions writes them (two of them wait for a priest). Each opens on Today on the day its first card names, by the reader's own calendar. Several saints are kept more than once in a year: on seven other days of this one the card would have said a wrong date. On the saint's own page his story opens on any day.
+- Open: the next stories, by Saint Additions.
 - Asked later, by the Overseer: whether the whole day is told so, or the saint alone.
 
 **N34, "this section of today could be revamped and redesigned ... if it needs to be removed and some parts changed then so be it".**
