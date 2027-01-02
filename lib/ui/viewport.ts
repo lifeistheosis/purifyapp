@@ -124,6 +124,15 @@ function readKeyboard(): boolean {
   return keyboardCache;
 }
 
+/**
+ * How tall the screen is where a keyboard covers part of it: the tallest the visible part has been at this width. Asked
+ * once before a keyboard comes, or it is the height the keyboard left.
+ */
+export function screenHeight(): number {
+  readKeyboard();
+  return Math.max(tallest.height, window.innerHeight);
+}
+
 const noKeyboard = () => false;
 
 /**

@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { ActionMenu, type ActionMenuItem } from "@/components/community/ActionMenu";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { reportCommunityItem, type CommunityResult } from "@/lib/community/client";
+import { notDoneKey, reportCommunityItem, type CommunityResult } from "@/lib/community/client";
 
 /**
  * The ⋯ menu on a reply (1.9): Report, as a post's menu has it, and on the
@@ -77,7 +77,7 @@ export function replyMenuItems({
  */
 export function replyReporter(
   replyId: string,
-  { set, fail }: { set: (reported: boolean) => void; fail: (message: string | null) => void },
+  { set, fail }: { set: (reported: boolean) => void; fail: (key: string) => void },
   send: (input: { replyId: string }) => Promise<CommunityResult> = reportCommunityItem,
 ): () => Promise<void> {
   return async () => {
@@ -85,7 +85,7 @@ export function replyReporter(
     const res = await send({ replyId });
     if (!res.ok) {
       set(false);
-      fail(res.error ?? null);
+      fail(notDoneKey(res, "community.reportFailed"));
     }
   };
 }
@@ -116,7 +116,7 @@ export function ReplyMenu({
   const [reported, setReported] = useState(false);
   const report = replyReporter(replyId, {
     set: setReported,
-    fail: (message) => onFailed(message ?? t("community.reportFailed")),
+    fail: (key) => onFailed(t(key)),
   });
   const items = replyMenuItems({
     signedIn,

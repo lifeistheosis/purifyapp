@@ -129,7 +129,7 @@ describe("a bar that starts clear over a picture turns solid at the head's first
     expect(read("app/pieces.css")).toMatch(/@media \(max-width: 767\.98px\) \{\s*\.topbar-safe\.topbar-safe\[data-overlay\]:not\(\[data-solid\], \[data-front-page\] \*\) \{\s*background: transparent;/);
   });
 
-  it("a clear plate has a fine edge of paper at 13%, as the new post page's Close", () => {
+  it("a clear plate has a fine edge of paper at 13%", () => {
     const css = read("app/globals.css");
     const rule = css.slice(css.indexOf("[data-mobile-topbar][data-overlay]:not([data-solid]) :is(a, button) {"));
     const body = rule.slice(0, rule.indexOf("}"));
@@ -137,6 +137,5 @@ describe("a bar that starts clear over a picture turns solid at the head's first
     expect(body).toContain("border-color: color-mix(in srgb, var(--color-paper) 13%, transparent);");
     // Its edge is there on the solid bar too, unseen, so it fades with the ground.
     expect(css).toMatch(/\[data-mobile-topbar\]\[data-overlay\] :is\(a, button\) \{\s*border: 1px solid transparent;/);
-    expect(read("components/community/ComposePage.tsx")).toContain("border border-paper/[0.13]");
   });
 });

@@ -67,7 +67,7 @@ const PARTS = {
   async own(n) {
     const w = await start("/community/"); await w.page.evaluate((q) => document.querySelector(q).scrollIntoView({ block: "center" }), card(ID.mine)); await sleep(300);
     const menu = () => w.tap(`${card(ID.mine)} button[aria-haspopup]`, undefined, 500); await menu(); await w.pic("menu", { again: menu, small: true }); await w.tap("[role=menuitem]", "Edit", 900); await w.pic("edit"); say(n, !(await w.path()).includes("post="), "its menu opens nothing else");
-    const title = await w.at("[data-write] input, [data-write-layer] input, [role=dialog] input"); say(n, Boolean(title), "the words are open to be changed"); if (!title) return w;
+    const title = await w.at("[data-write-page] .write-title"); say(n, Boolean(title), "the words are open to be changed"); if (!title) return w;
     await w.tapAt(title); await sleep(200); await w.page.keyboard.press("End"); await w.page.keyboard.type(" and at home", { delay: 10 }); await w.tap("[role=dialog] button", "Save", 1000);
     say(n, (await w.text(card(ID.mine))).includes("The Hours at work and at home"), "the card says what was saved", (await w.text(card(ID.mine)))?.slice(0, 70)); say(n, (await w.text(card(ID.mine))).includes("edited"), "and that it was edited");
     await w.tap(`${card(ID.mine)} button[aria-haspopup]`, undefined, 500); await w.tap("[role=menuitem]", "Delete", 700); await w.pic("delete"); await w.tap("[role=dialog] button, [role=alertdialog] button", "Delete", 1100);

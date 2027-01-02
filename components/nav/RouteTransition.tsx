@@ -13,6 +13,7 @@ import { overlayOwnsBack } from "@/lib/platform/useAndroidBack";
 import { outlinesForgotten } from "@/lib/ui/outlineLeave";
 import { arrived, beginNav, browserStepDone, canMove, carryIn, dropReturn, endNav, isReturning, liftFrom, moveOf, namedByQuery, noteBrowserStep, noteNav, pageOf, pageOpened, quietEntrance, returnBy, samePage, takeNav, tourCarries } from "@/lib/ui/routeMotion";
 import { endRouteExit } from "@/lib/ui/routeTransition";
+import { useMounted } from "@/lib/useMounted";
 
 // On the server there is no layout to read and useLayoutEffect only warns
 // (the same choice components/nav/ScrollResetBridge.tsx makes).
@@ -110,6 +111,10 @@ export function RouteTransition() {
   // the mark ask React for a picture.
   const [settled, setSettled] = useState(pathname);
   const changing = !samePage(settled, pathname);
+  // The query's own mark comes a moment after the app has woken, never in its first drawing. The apps wake every address
+  // on the front door's document (lib/nav/entry.ts), which has no such mark, and one mark too many made React throw that
+  // whole drawing away and make it again: Community opened from a notification did, all through the tests of 2.1.
+  const awake = useMounted();
 
   // A page drawn from here on comes by a switch (components/nav/RouteFade.tsx, lib/ui/useRowsNow.ts).
   useEffect(() => pageOpened(), []);
@@ -248,7 +253,7 @@ export function RouteTransition() {
       <ViewTransition default="none" update={changing && canMove() ? "route-mark" : "none"}>
         <span aria-hidden data-route-mark={pathname} className="route-mark" />
       </ViewTransition>
-      {namedByQuery(pathname) ? (
+      {awake && namedByQuery(pathname) ? (
         <Suspense fallback={null}>
           <QueryRoute pathname={pathname} queryRef={queryRef} />
         </Suspense>

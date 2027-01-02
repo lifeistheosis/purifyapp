@@ -3,6 +3,7 @@
 import { useContext, type ReactNode } from "react";
 
 import { ClergySeal } from "@/components/community/ClergySeal";
+import { SupporterMark } from "@/components/community/SupporterMark";
 import { SupporterMarkButton } from "@/components/community/SupporterMarkButton";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { cn } from "@/lib/cn";
@@ -87,9 +88,22 @@ export function AuthorButton({
  * A writer's name with what stands beside it, in the order their standing has:
  * the clergy's seal, the tick, and last the Plus cross, which is support and
  * not standing. The cross is outside the name's button: a tap on it says what
- * it means, and a tap on the name opens the profile.
+ * it means, and a tap on the name opens the profile. `still` is the same with
+ * nothing to tap, over a post that is being written.
  */
-export function WriterName({ of, seed, seal = 15, className }: { of: CommunityPost | CommunityReply; seed: ProfileSeed | null; seal?: number; className?: string }) {
+export function WriterName({
+  of,
+  seed,
+  seal = 15,
+  still = false,
+  className,
+}: {
+  of: Pick<CommunityPost | CommunityReply, "author_name" | "author_name_color" | "author_clergy" | "author_verified" | "author_mark">;
+  seed: ProfileSeed | null;
+  seal?: number;
+  still?: boolean;
+  className?: string;
+}) {
   return (
     <span className={cn("flex min-w-0 max-w-full items-center gap-1", className)}>
       <AuthorButton
@@ -106,7 +120,9 @@ export function WriterName({ of, seed, seal = 15, className }: { of: CommunityPo
         <ClergySeal mark={of.author_clergy} size={seal} />
         {of.author_verified ? <VerifiedBadge size={seal} /> : null}
       </AuthorButton>
-      {of.author_mark ? (
+      {still ? (
+        <SupporterMark tier={of.author_mark} size={seal} />
+      ) : of.author_mark ? (
         <span className="relative z-[1] inline-flex shrink-0">
           <SupporterMarkButton tier={of.author_mark} size={seal} />
         </span>
