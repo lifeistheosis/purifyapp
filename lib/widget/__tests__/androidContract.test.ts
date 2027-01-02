@@ -253,6 +253,10 @@ describe("android widgets: the contract", () => {
     // The icon beside it leaves it half the card.
     expect(today).toContain("tall = Math.min((pen.h - 2 * pad) * share, room * 0.5f / WidgetArt.SHAPE);");
     expect(code(widget("WidgetPen"))).toMatch(/Words figure\([^)]*\) \{[^}]*while \(size > 9f && wide\(number, size, STRONG\) > Math\.floor\(width\) - 0\.5f\) size -= 0\.5f;/);
+    // On a day without an icon the large card says its number once, in the icon's place, and draws no leaf beside it.
+    const large = today.slice(today.indexOf("void large("), today.indexOf("void note("));
+    expect(large).toMatch(/if \(icon\.none\(\)\) \{[^}]*pen\.figure\(number, \(tall - when\.height\(\)\) \* 0\.94f, pen\.look\.ink, room\)[^}]*\} else \{[^}]*plate\(pen,/);
+    expect(large.match(/plate\(/g)).toHaveLength(1);
     // The streak's ring leaves its count half the card too.
     expect(code(widget("StreakWidgetProvider"))).toContain("Math.min(pen.h - 2 * pad, pen.w * 0.48f)");
     expect(code(widget("StreakWidgetProvider"))).toContain("pen.figure(count, big, pen.look.red, room)");

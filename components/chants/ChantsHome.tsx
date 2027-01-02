@@ -137,7 +137,7 @@ function Stage({ row, language, due }: { row: ChantHomeRow; language: string | n
   const title = t(chantTitleKey(row.key));
   const variant = versionIn(row, language, locale);
   // It plays where it stands: the words below light as they are sung, and the small player has the rest.
-  const { availability, loaded, playing, toggle } = useChantPlay({ slug: row.slug, title, variant, coverSrc: row.cover?.src, open: false });
+  const { availability, loaded, playing, toggle } = useChantPlay({ slug: row.slug, title, variant, cover: row.cover, open: false });
   const href = chantHref(row.slug, language);
   const why = loaded ? null : availabilityKey(availability);
   // The timed words, asked for before the tap, so they light from the first one.

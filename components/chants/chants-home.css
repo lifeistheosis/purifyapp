@@ -137,19 +137,6 @@
  hyphens: auto;
 }
 
-/* A picture that comes later than its page (ChantIcon.tsx): never half of it, and then on the app's motion. */
-.chant-icon[data-here="no"] {
- opacity: 0;
-}
-:where([data-motion="full"]) .chant-icon[data-here="later"] {
- animation: chant-icon-in 320ms var(--ease-house);
-}
-@keyframes chant-icon-in {
- from {
-  opacity: 0;
- }
-}
-
 /* Two to a row: the last one alone has the row to itself. */
 @media (max-width: 767.98px) and (orientation: portrait) {
  .chants-wall > :last-child:nth-child(odd) {

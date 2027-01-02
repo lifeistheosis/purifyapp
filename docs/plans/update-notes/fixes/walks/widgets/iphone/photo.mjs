@@ -6,8 +6,8 @@ fs.writeFileSync(process.argv[2], JSON.stringify([
   ...set("large-letters", "all", "s,m", { letters: 1.3 }), ...set("tint", "all", "s,m", { tint: true }), ...set("russian", "all", "s,m", { locale: "ru" }),
   ...set("greek", "all", "s", { locale: "el", look: "roses" }), ...set("nepali", "all", "s,m", { locale: "ne" }), ...set("georgian", "all", "s", { locale: "ka" }),
   // What was mended after Android 126 (finds 4, 5, 13, 14): days of two digits, each calendar's own date, letters that only gain, and the widest icons. No card of an iPhone is tall and narrow.
-  ...["2026-12-25", "2027-01-10", "2027-01-20", "2027-09-14"].flatMap((d) => on(`${d} 09:30:00`)(`day-${d.slice(5)}`, "today", "x,s,m,l")),
-  ...[["2027-01-06", "new"], ["2027-01-19", "old"], ["2027-08-28", "old"]].flatMap(([d, style]) => on(`${d} 09:30:00`)(`calendar-${style}-${d.slice(5)}`, "today,mosaic,countdown", "s,m,l", { style })),
-  ...[1, 1.3].flatMap((letters) => on("2027-01-20 12:00:00")(`letters-${letters}`, "all", "x,X,s,m,l", { letters })),
+  ...["2027-12-25", "2027-01-10", "2027-09-14"].flatMap((d) => on(`${d} 09:30:00`)(`day-${d.slice(5)}`, "today:day,today:week", "x,s,m,l")),
+  ...[["2027-01-06", "new"], ["2027-01-19", "old"], ["2027-08-28", "old"]].flatMap(([d, style]) => on(`${d} 09:30:00`)(`calendar-${style}-${d.slice(5)}`, "today:day,mosaic:season,countdown:fast,countdown:feast", "s,m,l", { style })),
+  ...[1, 1.3].flatMap((letters) => on("2027-01-08 12:00:00")(`letters-${letters}`, "today,verse,pray,streak,countdown,saint,remember", "x,X,l", { letters })),
   ...["nicholas-the-wonderworker", "anthony-the-great", "mary-of-egypt", "seraphim-of-sarov", "john-chrysostom", "apostle-peter"].flatMap((patron) => set(`saint-${patron}`, "saint", "x,s,m,l", { patron })),
 ]));

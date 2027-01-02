@@ -158,7 +158,7 @@ function PlayRound({ chant, title }: { chant: PathChant; title: string }) {
   const { t } = useTranslate();
   const { variant, lines } = chant;
   const [timing, setTiming] = useState<ChantTiming | undefined>();
-  const { availability, playing, toggle } = useChantPlay({ slug: chant.slug, title, variant, lines, timing, coverSrc: chant.cover, open: false });
+  const { availability, playing, toggle } = useChantPlay({ slug: chant.slug, title, variant, lines, timing, cover: chant.cover, open: false });
   const can = playing || availability === "playable";
   // The words' times are asked for as a hand comes to the button, so the first word lights with the first note.
   const ready = () => {
