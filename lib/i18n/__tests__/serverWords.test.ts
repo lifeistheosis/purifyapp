@@ -43,7 +43,6 @@ const NEVER_DRAWN_IN_THE_APPS: Record<string, string> = {
   "app/(app)/discover/page.tsx": "the computer's twin of Discover, hidden in the apps (native-md-hidden)",
   "app/(app)/account/(you)/page.tsx": "the computer's twin of the account page, hidden in the apps (native-md-hidden)",
   "app/(app)/prayers/today/page.tsx": "the first screen's script on the website's Today alone (IS_STATIC_EXPORT)",
-  "components/i18n/ContentNotYetTranslated.tsx": "the note that a text is not translated yet, kept off phones on purpose",
 };
 
 /** The computer's twins: exempt only while they are in fact hidden in the apps. */

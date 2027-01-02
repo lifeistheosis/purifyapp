@@ -66,7 +66,7 @@ export default async function TheologyTopicPage({
         solidFrom={DOCTRINE_FIRST_WORDS}
         overlay
         searchPlace="theology"
-        trailing={<ShareButton title={meta.title} round />}
+        trailing={<ShareButton title={meta.title} round className="border-0 bg-transparent text-ink hover:text-ink" />}
       />
       <section className="bg-page px-5 pb-10 md:px-8 md:py-14">
         <TopicReader body={body} groups={groups} events={eventsForTheologyTopic(topic)} />

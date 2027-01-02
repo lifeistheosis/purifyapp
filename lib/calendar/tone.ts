@@ -41,9 +41,8 @@ export function toneVars(tone: Tone): React.CSSProperties {
 
 /**
  * Liturgical-season tone, the colour the page chrome takes on during a
- * named Orthodox season. Applied via `--season-tone` on the menaion-surface
- * wrapper; affects ornaments, section-label crosses, and the vignette
- * overlay only. Body text stays paper-coloured.
+ * named Orthodox season. Applied via `--season-tone` on the page's wrapper;
+ * affects ornaments and section-label crosses only. Body text stays the ink.
  */
 export type SeasonRgb = {
  /** Space-separated "R G B" triplet for use as `rgb(var(--season-tone))`. */

@@ -30,15 +30,6 @@ function rule(css: string, selector: string): string {
   expect(found, `one rule for ${selector}`).toHaveLength(1);
   return found[0][2];
 }
-/** A palette's own colour, as rgb channels. */
-function own(selector: string, name: string): string {
-  const at = CSS.indexOf(`\n${selector} {`);
-  const body = CSS.slice(at, CSS.indexOf("}", at));
-  const hex = new RegExp(`${name}:\\s*(#[0-9a-f]{6})`, "i").exec(body)?.[1] ?? "";
-  expect(hex, `${selector} ${name}`).toMatch(/^#[0-9a-f]{6}$/i);
-  return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(" ");
-}
-
 describe("the house's halo for words on a picture", () => {
   /** A shadow's layers: its commas outside any brackets. */
   const layers = (value: string) => {
@@ -69,16 +60,14 @@ describe("the house's halo for words on a picture", () => {
       expect(Math.max(...blurs), "it stays inside a line's own leading").toBeLessThanOrEqual(6);
       expect(value).not.toMatch(/rgb\(0 0 0|rgba\(0, ?0, ?0|#000\b/);
     }
-    // The ground on every palette, and Dark's own first for a WebView without color-mix.
-    for (const layer of layers(mixed)) expect(layer).toMatch(/color-mix\(in srgb, var\(--color-night\) \d+%, transparent\)$/);
-    expect(plain).toContain(`rgb(${own("@theme", "--color-night")} / `);
+    // The look's own page in every look: dark under light words, paper under dark ones, also in a WebView without color-mix.
+    for (const layer of layers(mixed)) expect(layer).toMatch(/color-mix\(in srgb, var\(--page\) \d+%, transparent\)$/);
+    for (const layer of layers(plain)) expect(layer).toMatch(/ var\(--page\)$/);
   });
 
-  it("is paper under the ink on Light, an old WebView's too", () => {
-    const body = rule(CSS, 'html[data-reading-mode="parchment"] .words-halo');
-    const [plain, mixed] = [...body.matchAll(/text-shadow:\s*([^;]+);/g)].map((m) => m[1].replace(/\s+/g, " ").trim());
-    expect(plain).toContain(`rgb(${own('html[data-reading-mode="parchment"]', "--color-night")} / `);
-    for (const layer of layers(mixed)) expect(layer).toMatch(/var\(--color-night\)/);
+  it("is one halo for every look: none has a copy of its own", () => {
+    const own = [...CSS.matchAll(/([^{}]+)\{[^{}]*text-shadow[^{}]*\}/g)].map((m) => m[1].trim()).filter((s) => /\.words-halo\b/.test(s));
+    expect(own).toEqual([".words-halo", ".words-halo.words-halo-close"]);
   });
 });
 
@@ -131,7 +120,7 @@ describe("the words that wear it, at the ink they were measured at", () => {
   it("You's line over Sign in is gone, and its wash with it; the close halo stays for what wears it", () => {
     expect(read("components/you/YouIdentity.tsx")).not.toMatch(/you-hero-line|privateOnThisDeviceNo/);
     expect(CSS).not.toMatch(/\.you-hero-line/);
-    for (const selector of [".words-halo.words-halo-close", 'html[data-reading-mode="parchment"] .words-halo.words-halo-close']) {
+    for (const selector of [".words-halo.words-halo-close"]) {
       const values = [...rule(CSS, selector).matchAll(/text-shadow:\s*([^;]+);/g)].map((m) => m[1].replace(/\s+/g, " ").trim());
       expect(values, selector).toHaveLength(2);
     }
@@ -164,21 +153,15 @@ describe("the Plus pill where the bar stands over a picture", () => {
     expect(read("components/nav/MobilePremiumButton.tsx")).toContain('data-pill-plate={activated || quiet ? "" : undefined}');
   });
 
-  it("gives the bar's name the close halo while the bar is clear over the picture, paper under the ink on Light", () => {
+  it("gives the bar's name the close halo while the bar is clear over the picture, in the look's own page", () => {
     const close = /0 0 1px color-mix\(in srgb, var\(--color-night\) 95%, transparent\),\s*0 0 1px color-mix\(in srgb, var\(--color-night\) 95%, transparent\),/;
-    for (const hero of [".you-hero"]) {
-      const dark = [...CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find((m) =>
-        m[1].split(",").map((s) => s.trim()).includes(`html:has(${hero}):not([data-bar-solid]) [data-tab-topbar] h1`),
-      );
-      expect(dark?.[2], hero).toMatch(close);
-      expect(dark?.[2], hero).toContain("rgb(16 16 19 / 0.95)");
-      const light = [...CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find((m) =>
-        m[1].split(",").map((s) => s.trim()).includes(`html[data-reading-mode="parchment"]:has(${hero}):not([data-bar-solid]) [data-tab-topbar] h1`),
-      );
-      expect(light?.[2], hero).toContain("rgb(241 232 212 / 0.95)");
-      expect(light?.[2], hero).toMatch(close);
-    }
+    const rules = [...CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => /:has\(\.you-hero\):not\(\[data-bar-solid\]\) \[data-tab-topbar\] h1/.test(m[1]));
+    // One rule for every look, and its plain value for a WebView without color-mix.
+    expect(rules).toHaveLength(1);
+    expect(rules[0][2]).toMatch(close);
+    expect(rules[0][2]).toContain("text-shadow: 0 0 1px var(--page), 0 0 1px var(--page), ");
   });
+
 });
 
 describe("the pixel walk", () => {

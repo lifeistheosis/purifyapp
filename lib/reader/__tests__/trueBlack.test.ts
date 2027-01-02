@@ -90,9 +90,10 @@ function luminance([r, g, b]: Rgb): number {
 describe("the True black palette", () => {
   const black = tokens(BLACK);
 
-  it("is in the stylesheet, with its overrides", () => {
+  it("is its colors, and next to no rule of its own", () => {
     expect(Object.keys(black).length).toBeGreaterThan(6);
-    expect(BLACK_RULES.length).toBeGreaterThan(3);
+    // The first launch's ground is the last that the palette draws over by itself, and it only gets shorter.
+    expect(BLACK_RULES.length).toBeLessThanOrEqual(2);
   });
 
   it("paints the page exactly #000000", () => {

@@ -143,7 +143,7 @@ export function ActionMenu({
             : size === "lg"
               ? "size-11 border border-paper/15 bg-paper/[0.07] text-paper"
               : size === "md"
-                ? "size-9 border border-paper/15 bg-black/20 text-paper/80"
+                ? "size-9 border border-line bg-fill text-ink"
                 : "size-8",
           lit && "community-lit text-paper",
           open && "bg-paper/[0.08] text-paper",

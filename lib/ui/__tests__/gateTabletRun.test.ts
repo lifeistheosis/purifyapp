@@ -16,9 +16,9 @@ import { describe, expect, it } from "vitest";
 const ROOT = process.cwd();
 const read = (file: string) => fs.readFileSync(path.join(ROOT, file), "utf8");
 const HALO = [
-  "0 0 1px color-mix(in srgb, var(--color-night) 95%, transparent)",
-  "0 0 3px color-mix(in srgb, var(--color-night) 90%, transparent)",
-  "0 0 6px color-mix(in srgb, var(--color-night) 80%, transparent)",
+  "0 0 1px color-mix(in srgb, var(--page) 95%, transparent)",
+  "0 0 3px color-mix(in srgb, var(--page) 90%, transparent)",
+  "0 0 6px color-mix(in srgb, var(--page) 80%, transparent)",
 ];
 
 describe("the house's close halo (fail 10)", () => {
