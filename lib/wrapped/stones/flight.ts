@@ -391,6 +391,8 @@ export class Flight {
     const y = this.to.y[i];
     const wide = b.x1 - b.x0 || 1;
     const high = b.y1 - b.y0 || 1;
+    // What moves over its ground stands a little before it.
+    out.z[i] += 5 * share;
     if (part === PART.flame) {
       const up = (b.y1 - y) / high;
       const bend = (0.085 * Math.sin(seconds * 2.1 + up * 1.7) + 0.04 * Math.sin(seconds * 3.7 + up * 3.1)) * Math.pow(up, 1.5);

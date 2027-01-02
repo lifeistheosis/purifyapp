@@ -18,9 +18,10 @@ import { useAndroidBack } from "@/lib/platform/useAndroidBack";
 import { isSlowDevice } from "@/lib/ui/deviceSpeed";
 import { useEscape } from "@/lib/ui/escape";
 import { focusablesIn, nextIndex } from "@/lib/ui/focusTrap";
-import { haptic, useReducedMotion } from "@/lib/ui/motion";
+import { haptic } from "@/lib/ui/motion";
 import { lockBodyScroll, setOverlayOpen, unlockBodyScroll } from "@/lib/ui/overlay";
 import { stoneColors } from "@/lib/wrapped/colors";
+import { useStandsStill } from "@/lib/wrapped/motion";
 import { Play, roomOf, type Place } from "@/lib/wrapped/play";
 import type { Scene } from "@/lib/wrapped/story";
 
@@ -37,7 +38,7 @@ export function WrappedPlayer({ story, onClose, end }: { story: readonly Scene[]
   const play = useRef<Play | null>(null);
   const [place, setPlace] = useState<Place>({ scene: 0, beat: 0 });
   const [paused, setPaused] = useState(false);
-  const still = useReducedMotion();
+  const still = useStandsStill();
 
   useEscape(true, onClose);
   useAndroidBack(true, onClose);
@@ -145,6 +146,7 @@ export function WrappedPlayer({ story, onClose, end }: { story: readonly Scene[]
       tabIndex={-1}
       data-scene={scene.id}
       data-held={paused || undefined}
+      data-still={still || undefined}
       className="wrapped dark-island"
       onPointerDown={down}
       onPointerUp={(e) => up(e, true)}

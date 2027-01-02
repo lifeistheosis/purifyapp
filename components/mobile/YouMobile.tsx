@@ -315,6 +315,8 @@ export function YouMobile() {
 
   return (
     <MobileShell header={<MobileHeader titleKey="nav.you" streak={false} />} hero={hero}>
+      {/* In a build for Ven's own phone alone (N85). */}
+      <WrappedDoor className="mb-6" />
       <PickUpCard rows={pickUp} />
 
       {/* What the reader is learning by heart: the one they chose, else the day's kept verse, else the way in
@@ -349,8 +351,6 @@ export function YouMobile() {
           and "Settings" to everyone else, over rows that were neither: one
           more name for this screen. The supporter mark's switch that sat
           under it is the account's, and is in Settings with the account. */}
-      {/* In a build for Ven's own phone alone (N85). */}
-      <WrappedDoor className="mt-6 first:mt-0" />
       <div className="mt-6 first:mt-0" data-you-rows="">
         <YouRows items={settings} />
       </div>

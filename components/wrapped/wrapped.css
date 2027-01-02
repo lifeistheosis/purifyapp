@@ -110,7 +110,7 @@ html[dir="rtl"] .wrapped .ui-track b {
 .wrapped[data-held] .wrapped-say {
  animation-play-state: paused;
 }
-html[data-motion="reduce"] .wrapped-say {
+.wrapped[data-still] .wrapped-say {
  animation: none;
 }
 /* On its side, and on a tablet: the picture at the start side, the words beside it. */
