@@ -54,7 +54,10 @@ which need. A priest reads them (`for-a-priest.md`). Any other build begins with
   (`lib/campaigns/answers.ts`): in the app's memory alone, never on the phone, since it is other people's needs.
 - **Amen is told to nobody.** No request leaves, and nothing is kept (`amen` in the walk).
 - **The reminder** is the phone's own (`lib/push/nine.ts`): one notice each evening at nine, laid on the phone, so nobody is told who
-  asked for it. The feasts and fasts (N55) leave it alone, and it leaves them.
+  asked for it. The feasts and fasts (N55) leave it alone, and it leaves them. The notices' plugin woke a sleeping Android phone on
+  the first evening alone: `patches/@capacitor+local-notifications+8.2.1.patch` mends it, as the plugin's own version 9 does. A build
+  that has no such prayer takes back what a test build laid.
+- **Words that may mean their writer is in danger** bring the line with the numbers, to them alone, and it stays after Amen.
 - **What was begun and not sent** is there again after the rules, the Terms or a step back, while the app is open. Never on the phone.
 - **The old addresses stand:** `/campaigns`, `/campaigns/mine`, `/campaigns/detail`, `/campaigns/new`, `/campaigns/rules`. Every route
   under `/api/campaigns` answers as it did, for the apps in readers' hands.
@@ -68,6 +71,16 @@ privacy page (legal text, his yes), and what a moderator's log says of old work.
 
 ## Checks
 
-`checks/walk.mjs` presses every button on the app's own export, with a finger: twenty parts, from the board to the keyboard of both
-phones. `checks/sample.mjs` has the made-up people. `WORN=1/3` holds each state it stops at to the design's checker in all 22 looks.
+`checks/walk.mjs` presses every button on the app's own export, with a finger: twenty-four parts, from the board to the keyboard of
+both phones, all of them held. `checks/sample.mjs` has the made-up people. `WORN=1/3` holds each state it stops at to the design's
+checker in all 22 looks.
 
+- **The website,** on a made-up house with its real routes and its real tables, at 1440, 1024, 820 and 390 wide: a request written,
+  sent, let through by a moderator, prayed for and come back from; its row on the asker's profile; and the door that stays shut for
+  a reader it is not open for. A page opened from its link let the website's foot jump as it arrived: it stands still now.
+- **An older phone** (the processor six times slower, each answer of the server 200 ms late), beside Android 123: a person's name
+  stands on the screen **after 363 ms, where 123 takes 768**. Asking loses 8 frames of 46 as it opens, where 123 loses 11 of 75.
+  Scrolled, the board and the asking page lose none. The movement into a person's page loses 10 frames of 46 where 123 loses 4 of 38:
+  the page comes in whole, and the old one came in empty and was filled after.
+- **Not looked at:** a real phone, an iPhone's own engine, and a whole Android build with the plugin's patch in it. The patch was compiled
+  against Android's own classes and run on a stand-in for the phone: both kinds of alarm wake it at nine the next evening.
