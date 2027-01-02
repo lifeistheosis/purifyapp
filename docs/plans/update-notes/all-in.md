@@ -21,12 +21,12 @@ And why: "I do remember putting certain things to be changed, as in fully revamp
 | The builder of the one design | N14, N57, then Settings whole with Security: N10, N11, N40 | `session_01VuYTwaYnvmdAD3vmQFMGe2` |
 | Suggestions: Today and the first steps | N5, N21, N32, N33, N34, then N70 | `session_01VuYTwbxx1yUArCCPjU5pa5` |
 | Suggestions: Discover and Search | N18, N26, N28, N29, N30 | `session_01VuYTwaFbagyiBTLpYiaeyK` |
-| Suggestions: your own pages | N12, N13, N72, N86 | `session_01VuYTwab6LWTNZgkyvpGrFt` |
-| Commentaries: the Bible | N4, N23, N35, N48, N50, N60 to N69 | `session_01VuYTwc73g6fdGdr8Z8xLm4` |
+| Suggestions: your own pages | N12, N13, N72, N86, all built; since January 2, 09:14 UTC: N43, then N62 and N69 | `session_01VuYTwab6LWTNZgkyvpGrFt` |
+| Commentaries: the Bible | N4, N23, N35, N48, N50, N60 to N68 without N62 | `session_01VuYTwc73g6fdGdr8Z8xLm4` |
 | Commentaries: the Library and Ambience | N24, N87, N36, N37 | `session_01VuYTwckpHUNytZLBj1F6zk` |
 | Theology: Prayers and the newcomer's pages | N25, N31, N27, N39 | `session_01VuYTwcBs9SigvwbF1sPNHf` |
 | Theology: Chants, the player, Orthodox History | N15, N49, N16, N17 | `session_01VuYTwd7NoFzm2W9ztqE7dM` |
-| Community: the feed and prayer | N44, N45, N46, N43, N58 | `session_01VuYTwbJ6g5zKK1wxu8BdJY` |
+| Community: the feed and prayer | N44, N46, N45, N58 | `session_01VuYTwbJ6g5zKK1wxu8BdJY` |
 | Community: profiles | N41, N42, N47 | `session_01VuYTwao8dqjq2PKxZpk7YK` |
 | The fixes | what the gate and the checker find, N71 with N32's widget, N73 | `session_01VuYTwb9TWRL1o7moP6L9ES` |
 | Saint Additions | N51, N52, the next saints' stories | `session_01VuYTwcUo8C9MXZpECamjaL` |
