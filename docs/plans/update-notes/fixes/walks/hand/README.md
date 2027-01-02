@@ -16,5 +16,8 @@ Small scripts made on the way and not cited in the record. Kept as they were; th
 | Find what casts a dark shade on a pale page, and try a rule against it before it is written | `clouds.mjs`, `l1.mjs`, `l2.mjs`, `try.mjs` |
 | Tap the prayer rope from top to foot once its page is drawn up, and say where a tap passes a knot | `ropetap.mjs` |
 | Ask how each icon is kept and where its older names lead | `ic.sh` |
+| Ask the widgets' rig what its own pages do not (`../widgets/`): every face in 21 languages at 14 sizes and two letter sizes; what gains with larger letters; every icon a card can show, cut as a card cuts it; the iPhone's faces with each word's size; a before and after from two codes | `rig/sweep.sh`, `gain.py`, `crops.py`, `looksizes.mjs`, `frame.mjs` with `frame.py` |
+| Push commits by themselves from a clean tree, again while another chat's push came between | `rig/several.sh` |
+| The week card's drawings that were tried and not taken, and the names of the looks at large letters, which wait for the design's builder | `wp-*.ts.txt`, `week-*.css`, `looks.css` |
 
 The rest are single questions asked once: each says in its first line, or in what it prints, what it asked.
