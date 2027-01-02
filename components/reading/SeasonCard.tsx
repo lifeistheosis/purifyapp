@@ -16,10 +16,9 @@ import css from "./library.module.css";
 
 type SeasonCardProps = {
   season: SeasonId;
-  picks: ThemePick[];
+  /** In the order they are to stand (lib/reading/deck.ts, besideTheTable; lib/reading/visit.ts). */
+  picks: readonly ThemePick[];
   cards: ReadonlyMap<string, Card>;
-  /** What lies on the table above: it comes here last. */
-  onTable: ReadonlySet<string>;
 };
 
 /** As many readings as stand under the feast's icon; See all has the rest. */
@@ -29,12 +28,11 @@ const SHOWN = 4;
  * The season of the Church's year (N24), with its feast's icon whole across the card and the Fathers' readings for it under
  * it. The icon is the one Today opens with on the feast itself; a season we have none for shows its readings alone.
  */
-export function SeasonCard({ season, picks, cards, onTable }: SeasonCardProps) {
+export function SeasonCard({ season, picks, cards }: SeasonCardProps) {
   const { t } = useTranslate();
   const picture = SEASON_PICTURES[season];
   const { ref, onArrive } = useArrivingImage(picture?.src ?? null);
-  const known = picks.filter((p) => cards.has(p.key));
-  const shown = [...known.filter((p) => !onTable.has(p.key)), ...known.filter((p) => onTable.has(p.key))].slice(0, SHOWN);
+  const shown = picks.filter((p) => cards.has(p.key)).slice(0, SHOWN);
   const name = t(themeKey(season));
   return (
     <section aria-labelledby="row-season" data-reading-row="season" className="mt-8 md:mt-10">
