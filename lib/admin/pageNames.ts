@@ -54,7 +54,7 @@ async function load(): Promise<Names> {
     if (!byPath.has(path)) byPath.set(path, name);
   }
   // A fixed page by its own name, where the list kept another entry for its address: the search list keeps the
-  // first to name an address, and Intercessory prayers, a rule, opens /prayers/personal, whose own name is Your rule.
+  // first to name an address, and Intercessory prayers, a rule, opens /prayers/names, whose own name is Those you pray for.
   for (const page of STATIC_PAGES) {
     if (page.href.startsWith("/") && !page.href.includes("#")) byPath.set(bare(page.href), short(page.label));
   }

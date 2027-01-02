@@ -160,6 +160,45 @@ async function beginPrayer(page) {
   if (await tap(page.locator(`${PRAYER_HEAD} [data-service-actions] > button`).first())) await prayerStands(page);
 }
 
+/**
+ * The icon at the head of a page, and what lies on it: a word by its own ink, a button or a link by its box. Nothing may (2.1,
+ * N25: until then a prayer's name lay across Christ's mouth). Whole means every side of it on the screen, its own shape, and
+ * clear of the bar.
+ */
+const onTheIcon = (page, selector) =>
+  page.evaluate((sel) => {
+    const seen = (el) => {
+      for (let e = el; e; e = e.parentElement) {
+        const s = getComputedStyle(e);
+        if (s.visibility === "hidden" || s.display === "none" || Number(s.opacity) === 0) return false;
+      }
+      return true;
+    };
+    const img = [...document.querySelectorAll(sel)].find((i) => i.getClientRects().length && seen(i));
+    if (!img) return { src: "", whole: false, over: [], says: "no icon" };
+    const box = img.getBoundingClientRect();
+    const meets = (r) => r.width > 1 && r.height > 1 && Math.min(r.right, box.right) - Math.max(r.left, box.left) > 1 && Math.min(r.bottom, box.bottom) - Math.max(r.top, box.top) > 1;
+    const over = [];
+    const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = words.nextNode(); n; n = words.nextNode()) {
+      if (!n.textContent.trim() || !seen(n.parentElement)) continue;
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      if ([...range.getClientRects()].some(meets)) over.push(`"${n.textContent.trim().slice(0, 30)}"`);
+    }
+    for (const el of document.querySelectorAll("a, button")) {
+      if (!el.contains(img) && seen(el) && meets(el.getBoundingClientRect())) over.push(el.getAttribute("aria-label") || el.textContent.trim().slice(0, 30) || el.tagName.toLowerCase());
+    }
+    const bar = document.querySelector("[data-mobile-topbar]")?.getBoundingClientRect().bottom ?? 0;
+    const loaded = img.complete && img.naturalWidth > 0;
+    return {
+      src: img.getAttribute("src") ?? "",
+      whole: loaded && box.left >= 0 && box.right <= innerWidth && box.top >= bar - 1 && Math.abs(box.width / box.height - img.naturalWidth / img.naturalHeight) < 0.03,
+      over: [...new Set(over)],
+      says: `${Math.round(box.width)}x${Math.round(box.height)} of ${img.naturalWidth}x${img.naturalHeight}, from ${Math.round(box.top)} to ${Math.round(box.bottom)}, the bar to ${Math.round(bar)}`,
+    };
+  }, selector);
+
 // Wait for the page to stop moving: its place the same for six frames, or
 // `most` ms. A glide's length grows with its distance (Nicaea's account to its
 // Sources is about 1.6s at 360px, measured 2026-12-04), so a fixed wait reads
@@ -5418,6 +5457,8 @@ await section(39, async () => {
       head.prayWith.length === 2 && head.prayWith[0] === en["prayers.prayWith.chant"] && [en["ambience.title"], en["prayers.prayWith.ambienceLocked"]].includes(head.prayWith[1]),
       `${size.width}px: Pray with, chant and ambience in one control (${head.prayWith.join(", ")})`,
     );
+    const hourIcon = await onTheIcon(page, "[data-prayer-head-picture]");
+    must(hourIcon.whole && hourIcon.over.length === 0, `${size.width}px: it stands whole, with no word and no button on it (${hourIcon.says}${hourIcon.over.length ? `; on it ${hourIcon.over.join(", ")}` : ""})`);
     await page.screenshot({ path: path.join(SHOTS, `prayers-hour-head-${size.width}.png`) });
     // Chant opens the Chants library's picker, and nothing comes over it: the
     // once-a-day "Pray with chant?" (1.6 seconds after a prayer opens,
@@ -5515,69 +5556,59 @@ await section(39, async () => {
     const next = await page.evaluate(() => document.querySelector("[data-learn-next]")?.textContent?.trim() ?? "");
     must(next === en["prayers.learning.next"].replace("{title}", "The Sign of the Cross"), `${size.width}px: and the way in names the next lesson (${next})`);
 
-    // Your rule: built from the morning rule, reordered, prayed through, kept.
-    // Since 1.8 the owner's pick A of r3-27 (note 73, "A with a rule"): the
-    // part's icon under the clear bar, a carved Morning and Evening switch,
-    // the prayers as numbered steps on a thread. Measured empty, then with a
-    // rule. #morning, so the part is the same whatever the walk's hour.
+    // Your rule, built from the morning rule, put in another order, prayed through and kept (2.1, N25: "i want a full
+    // redesign"): Morning or Evening on one switch, the half's own icon whole under it, the page's name, one line and one
+    // button; then the prayers as rows of one group, each with its number and its handle, and Add prayers the last of them.
+    // Until 2.1 the icon filled the top of the screen and the name lay across Christ's mouth. Measured empty, then with a
+    // rule. #morning, so the half is the same whatever the walk's hour.
     await go(page, "/prayers/personal/#morning");
-    await page.waitForFunction(() => !!document.querySelector("h1#mine-title") && !!document.querySelector("[data-rule-picture] img[data-on]"), null, { timeout: 20000 }).catch(() => {});
+    await page.waitForFunction(() => !!document.querySelector("h1#mine-title") && !!document.querySelector("[data-rule-icon] img[data-on]"), null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(1200);
     clean(`${size.width}px, Your rule`, await screen(page), await page.evaluate(sticksOut));
-    const ruleHead = () =>
-      page.evaluate(() => {
-        const box = document.querySelector("[data-rule-picture]");
-        const lit = box?.querySelector("img[data-on]");
-        const h1 = document.querySelector("h1#mine-title");
-        const bar = document.querySelector("[data-mobile-topbar]");
+    const ruleHead = async () => ({
+      ...(await page.evaluate(() => {
+        const says = document.querySelector(".rule-says > [data-on]");
         return {
-          part: box?.getAttribute("data-rule-picture") ?? "",
-          src: lit?.getAttribute("src") ?? "",
-          loaded: Boolean(lit && lit.complete && lit.naturalWidth > 0),
-          top: box ? Math.round(box.getBoundingClientRect().top) : null,
-          edges: box ? Math.round(box.getBoundingClientRect().left) === 0 && Math.round(box.getBoundingClientRect().right) === document.documentElement.clientWidth : false,
-          nameOnIt: Boolean(box && h1 && h1.getBoundingClientRect().top < box.getBoundingClientRect().bottom && h1.getBoundingClientRect().top > 0),
-          // Clear until the head's first words reach it (build 90 note 3: data-solid, not the name's data-revealed).
-          clearBar: Boolean(bar && bar.hasAttribute("data-overlay") && !bar.hasAttribute("data-solid")),
-          tabs: [...document.querySelectorAll('[role="tablist"] [role="tab"]')].map((tab) => `${tab.id}:${tab.getAttribute("aria-selected")}`),
-          pray: document.querySelector("[data-mine-pray]")?.getAttribute("href") ?? null,
-          meta: document.querySelector("[data-mine-pray-meta]")?.textContent?.trim() ?? "",
+          half: document.querySelector("[data-rule-icon]")?.getAttribute("data-rule-icon") ?? "",
+          tabs: [...document.querySelectorAll('[role="tablist"] [role="tab"]')].map((tab) => `${tab.id}:${tab.getAttribute("aria-selected")}`).join(" "),
+          pray: says?.querySelector("[data-mine-pray]")?.getAttribute("href") ?? null,
+          button: (says?.querySelector("a, button")?.textContent ?? "").trim(),
+          buttons: says?.querySelectorAll("a, button").length ?? 0,
+          line: (says?.querySelector("[data-rule-line]")?.textContent ?? "").trim(),
           hash: location.hash,
         };
-      });
+      })),
+      icon: await onTheIcon(page, "[data-rule-icon] img[data-on]"),
+    });
+    const onIt = (icon) => (icon.over.length ? `; on it ${icon.over.join(", ")}` : "");
     const empty = await ruleHead();
     must(
-      empty.part === "morning" && empty.src === "/icons/prayer/anastasis.jpg" && empty.loaded && empty.top !== null && empty.top <= 1 && empty.edges,
-      `${size.width}px: an empty Your rule opens on the morning's Anastasis, edge to edge from the screen's top, under the bar (${empty.src || "no picture"}, top ${empty.top})`,
+      empty.half === "morning" && empty.icon.src === "/icons/prayer/anastasis.jpg" && empty.icon.whole && empty.icon.over.length === 0,
+      `${size.width}px: an empty Your rule opens on the morning's icon of the Resurrection, whole, with no word and no button on it (${empty.icon.src || "no picture"}, ${empty.icon.says}${onIt(empty.icon)})`,
     );
-    must(empty.clearBar && empty.nameOnIt, `${size.width}px: the bar is clear over the icon, and the page's name stands on it`);
-    must(empty.tabs.join(" ") === "mine-tab-morning:true mine-tab-evening:false" && empty.pray === null, `${size.width}px: Morning and Evening on one switch, Morning chosen, and no Pray my rule for an empty part (${empty.tabs.join(" ")})`);
-    const ways = await page.evaluate(() => [...document.querySelectorAll("#mine-panel-morning [data-mine-ways] > button")].map((b) => (b.textContent ?? "").replace(/\s+/g, " ").trim()));
-    const startHead = await page.evaluate(() => document.querySelector("[data-mine-start]")?.textContent?.trim() ?? "");
-    // The part's start once, the head's pill (build 93 note 16), and the other way in below.
+    must(empty.tabs === "mine-tab-morning:true mine-tab-evening:false" && empty.pray === null, `${size.width}px: Morning and Evening on one switch, Morning chosen, and no Pray my rule for an empty half (${empty.tabs})`);
+    const under = await page.evaluate(() => [...document.querySelectorAll("#mine-panel-morning .ui-group > *")].map((el) => (el.textContent ?? "").replace(/\s+/g, " ").trim()));
+    // The half's start once, its one button (build 93 note 16), and the other way in below.
     must(
-      startHead === en["prayers.mine.startFromMorning"] && ways.length === 1 && ways[0].includes(en["prayers.mine.addOneByOne"]),
-      `${size.width}px: the empty part's start stands once, in the head, and Add prayers one by one below (${startHead || "no start"}; ${ways.join(" | ")})`,
+      empty.button === en["prayers.mine.startFromMorning"] && empty.buttons === 1 && empty.line === en["prayersNew.ruleLine"] && under.length === 1 && under[0].includes(en["prayers.mine.addOneByOne"]),
+      `${size.width}px: the empty half's start stands once, its one button, and Add prayers one by one below (${empty.button || "no start"}; ${under.join(" | ")})`,
     );
     await page.screenshot({ path: path.join(SHOTS, `prayers-mine-empty-${size.width}.png`), fullPage: true });
 
-    await tap(page.locator("[data-mine-start]"));
-    await page.waitForTimeout(700);
-    const rows = () => page.evaluate(() => [...document.querySelectorAll("#mine-panel-morning ol > li")].map((li) => li.querySelector("[data-step-title]")?.textContent?.trim() ?? ""));
+    await tap(page.locator(".rule-says > [data-on] [data-mine-start]"));
+    await page.waitForTimeout(900);
+    const rows = () => page.evaluate(() => [...document.querySelectorAll("#mine-panel-morning ol > li [data-step-title]")].map((title) => title.textContent?.trim() ?? ""));
     const built = await rows();
-    const thread = await page.evaluate(() => ({
-      nodes: [...document.querySelectorAll("#mine-panel-morning ol > li .rule-node")].map((n) => (n.textContent ?? "").trim()),
-      add: !!document.querySelector("#mine-panel-morning .rule-thread > [data-mine-add]"),
-      handles: document.querySelectorAll("#mine-panel-morning ol > li > button:last-child svg").length,
+    const list = await page.evaluate(() => ({
+      numbers: [...document.querySelectorAll("#mine-panel-morning ol > li .rule-number")].map((n) => (n.textContent ?? "").trim()).join(","),
+      last: !!document.querySelector("#mine-panel-morning .ui-group > [data-mine-add]:last-child"),
+      handles: document.querySelectorAll("#mine-panel-morning ol > li > [data-step-handle] svg").length,
     }));
     const withRule = await ruleHead();
-    must(built.length === 10 && withRule.pray !== null, `${size.width}px: starting from Morning prayers sets its ten prayers in the rule, and Pray my rule appears (${built.length} rows)`);
-    must(
-      thread.nodes.join(",") === "1,2,3,4,5,6,7,8,9,10" && thread.add && thread.handles === 10,
-      `${size.width}px: the prayers are numbered steps on one thread, a handle on each, Add prayers its last stop (${thread.nodes.join(",")})`,
-    );
-    const eightMin = en["prayers.mine.partMinutes"].replace("{part}", en["prayers.tabs.morning"]).replace("{min}", "8");
-    must(withRule.meta === eightMin, `${size.width}px: Pray my rule says the part and its length as the prayer book does, "${eightMin}" (${withRule.meta})`);
+    must(built.length === 10 && withRule.pray !== null && withRule.button === en["prayers.mine.pray"], `${size.width}px: starting from Morning prayers sets its ten prayers in the rule, and Pray my rule takes the start's place (${built.length} rows, "${withRule.button}")`);
+    must(list.numbers === "1,2,3,4,5,6,7,8,9,10" && list.last && list.handles === 10, `${size.width}px: the prayers are numbered rows of one group, a handle on each, Add prayers the last of them (${list.numbers})`);
+    const eightMin = `${en["today.minRead"].replace("{count}", "8")} · ${en["prayers.reader.prayerCount.other"].replace("{count}", "10")}`;
+    must(withRule.line === eightMin, `${size.width}px: and its line says its length as the prayer book does, "${eightMin}" (${withRule.line})`);
     await tap(page.locator("#mine-panel-morning ol > li").first().locator("[data-step-open]"));
     await page.waitForTimeout(900);
     await tap(page.locator("[role=dialog] button", { hasText: en["prayers.mine.moveDown"] }));
@@ -5586,18 +5617,48 @@ await section(39, async () => {
     await page.waitForTimeout(700);
     const moved = await rows();
     must(moved[0] === built[1] && moved[1] === built[0], `${size.width}px: Move down puts the first prayer second (${moved.slice(0, 2).join(", ")})`);
+    // And by a finger: held by its handle, a prayer is carried past the two under it and let go. Then carried back.
+    const carry = async (from, to) => {
+      await page.evaluate(() => document.querySelector("#mine-panel-morning ol > li:nth-child(2)")?.scrollIntoView({ block: "center", behavior: "instant" }));
+      await page.waitForTimeout(500);
+      const at = await page.evaluate(
+        ([a, b]) => {
+          const steps = [...document.querySelectorAll("#mine-panel-morning ol > li")];
+          const grip = steps[a].querySelector("[data-step-handle]").getBoundingClientRect();
+          return { x: Math.round(grip.left + grip.width / 2), y: Math.round(grip.top + grip.height / 2), by: Math.round(steps[b].getBoundingClientRect().top - steps[a].getBoundingClientRect().top) + (b > a ? 12 : -12) };
+        },
+        [from, to],
+      );
+      const cdp = await ctx.newCDPSession(page);
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: at.x, y: at.y }] });
+      for (let i = 1; i <= 12; i++) {
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: at.x, y: Math.round(at.y + (at.by * i) / 12) }] });
+        await page.waitForTimeout(24);
+      }
+      await page.waitForTimeout(120);
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await cdp.detach().catch(() => {});
+      await page.waitForTimeout(600);
+    };
+    await carry(0, 2);
+    const carried = await rows();
+    must(carried[0] === moved[1] && carried[1] === moved[2] && carried[2] === moved[0] && carried.length === 10, `${size.width}px: held by its handle and let go two rows down, a prayer stands third (${carried.slice(0, 3).join(", ")})`);
+    await carry(2, 0);
+    must((await rows()).join("|") === moved.join("|"), `${size.width}px: and carried back it stands first again`);
     await page.screenshot({ path: path.join(SHOTS, `prayers-mine-${size.width}.png`), fullPage: true });
-    // The switch crosses to the evening's Pantocrator, keeps the part in the address, and comes back.
+    // The switch crosses to the evening's Pantocrator, keeps the half in the address, and comes back.
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await page.waitForTimeout(300);
     await tap(page.locator("#mine-tab-evening"));
     await page.waitForTimeout(1000);
     const evening = await ruleHead();
     must(
-      evening.part === "evening" && evening.src === "/sections/prayers.v4.jpg" && evening.loaded && evening.hash === "#evening" && evening.pray === null,
-      `${size.width}px: Evening shows its own icon, the Pantocrator, and its empty part (${evening.src || "no picture"}, ${evening.hash})`,
+      evening.half === "evening" && evening.icon.src.startsWith("/icons/prayer/christ-pantocrator.") && evening.icon.whole && evening.icon.over.length === 0 && evening.hash === "#evening" && evening.pray === null && evening.button === en["prayers.mine.startFromEvening"],
+      `${size.width}px: Evening shows its own icon, the Pantocrator, whole and with nothing on it, and its empty half (${evening.icon.src || "no picture"}, ${evening.icon.says}${onIt(evening.icon)}; ${evening.hash})`,
     );
     await tap(page.locator("#mine-tab-morning"));
     await page.waitForTimeout(700);
-    await tap(page.locator("[data-mine-pray]"));
+    await tap(page.locator(".rule-says > [data-on] [data-mine-pray]"));
     // In a screen of its own it opens over Your rule, which stays where it is.
     await page.waitForFunction((over) => (over ? !!document.querySelector("[data-prayer-screen][data-open]") : location.pathname.startsWith("/prayers/personal/morning")) && document.querySelectorAll("[data-prayer-reader] section[id]").length > 0, PRAYER_SCREEN, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(800);
@@ -5616,13 +5677,16 @@ await section(39, async () => {
     await page.waitForTimeout(700);
     must((await kept(page, "mine-morning")).includes(await today(page)), `${size.width}px: praying it through keeps the day under mine-morning, which the streak reads`);
     await page.screenshot({ path: path.join(SHOTS, `prayers-mine-reader-${size.width}.png`) });
+    if (PRAYER_SCREEN) {
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(900);
+      const prayed = await ruleHead();
+      must(prayed.line.endsWith(en["shop.prayedToday"]) && prayed.button === en["prayers.prayAgain"], `${size.width}px: and Your rule under it says Prayed today, its button Pray again ("${prayed.line}", "${prayed.button}")`);
+    }
 
-    // Today leads with the reader's rule for the part the hour calls for: an
-    // evening part too, so either hour finds one. Since 1.9's fifteen screens
-    // the hour's prayer and its one white Begin are in the day's lead
-    // (components/today/FirstScreen.tsx since 2.1), and Pray under it lists the rest
-    // of the day's prayers, the day's rule for the hour first (it was the
-    // first card of Pray's own list in 1.8, the owner's pick B of round 13).
+    // Today leads with the reader's rule for the half the hour calls for: an evening half too, so either hour finds one.
+    // The hour's prayer and its one Begin are in the day's lead (components/today/FirstScreen.tsx); the rest of the day's
+    // prayers are on Prayers, and no list of them stands under it since 2.1.
     await page.evaluate(() => {
       const rule = JSON.parse(localStorage.getItem("purify.prayers.mine") ?? "{}");
       rule.evening = [{ kind: "prayer", rule: "evening", prayer: "trisagion" }];
@@ -5633,26 +5697,23 @@ await section(39, async () => {
     await page.waitForTimeout(1200);
     const first = await page.evaluate(() => {
       const a = document.querySelector("#today-first a[data-pray-hour]");
-      const tile = document.querySelector('section[aria-labelledby="today-pray"] ul > li:first-child a');
       // The hour's name stands beside its Begin, in the same block.
-      return { hour: Boolean(a), href: a?.getAttribute("href") ?? "", text: a?.closest(".tf-act")?.textContent ?? "", tile: tile?.getAttribute("href") ?? "" };
+      return { hour: Boolean(a), href: a?.getAttribute("href") ?? "", text: a?.closest(".tf-act")?.textContent ?? "" };
     });
     must(
       first.hour && first.href.startsWith("/prayers/personal/") && (first.text.includes(en["prayers.mine.morningTitle"]) || first.text.includes(en["prayers.mine.eveningTitle"])),
       `${size.width}px: Today's lead offers the reader's own rule as the hour's prayer (${first.href || "no Begin"})`,
     );
-    must(/^\/prayers\/(morning|evening)\/?$/.test(first.tile), `${size.width}px: and the day's rule for the hour is the first of Pray's list under it (${first.tile || "none"})`);
     await page.screenshot({ path: path.join(SHOTS, `prayers-today-mine-${size.width}.png`) });
     must(errors.length === 0, `${size.width}px: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
 
-  // Your rule's names (the owner's note 73, and r3-27 A): the living, the
-  // reposed and the prayer wall's names as rows of medallions; a repose
-  // written as a date; each wall name with the day it leaves; a name removed
-  // at once, with Undo and no browser box; In which prayers one row opening
-  // lines to tick; the lists' lines naming Today in words; the note at the
-  // foot naming the names.
+  // Those you pray for (2.1, N25), a page of its own, where the names stood under Your rule: its icon, St John the
+  // Forerunner, whole with nothing on it; the living, the reposed and the prayer wall's names, each a row with one line of
+  // what it is; a repose written as a date; each wall name with the day it leaves; a name removed at once, with Undo and no
+  // browser box; In which prayers one row opening lines to tick; the lists' lines naming Today in words; the note at the
+  // foot naming the names. A link kept to where they stood opens it.
   {
     const now = new Date().toISOString();
     const until = new Date(Date.now() + 3 * 86_400_000).toISOString();
@@ -5673,14 +5734,18 @@ await section(39, async () => {
       boxes++;
       void d.dismiss().catch(() => {});
     });
-    await go(page, "/prayers/personal/");
-    await page.waitForFunction(() => document.querySelectorAll("[data-medallion]").length >= 3, null, { timeout: 20000 }).catch(() => {});
-    await page.waitForTimeout(900);
+    await go(page, "/prayers/personal/#names");
+    await page.waitForFunction(() => /^\/prayers\/names\/?$/.test(location.pathname) && document.querySelectorAll("[data-name-row]").length >= 3, null, { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(1200);
+    must(bare(await page.evaluate(() => location.pathname)) === "/prayers/names", `a link kept to the names on Your rule opens their own page`);
+    clean("Those you pray for", await screen(page), await page.evaluate(sticksOut));
+    const forerunner = await onTheIcon(page, "[data-prayer-icon]");
+    must(forerunner.src === "/icons/prayer/whole/names.v1.webp" && forerunner.whole && forerunner.over.length === 0, `its icon stands whole, with no word and no button on it (${forerunner.says}${forerunner.over.length ? `; on it ${forerunner.over.join(", ")}` : ""})`);
     const lists = await page.evaluate(() =>
-      Object.fromEntries(["living", "departed", "wall"].map((k) => [k, [...document.querySelectorAll(`[data-names="${k}"] [data-medallion]`)].map((b) => (b.textContent ?? "").replace(/\s+/g, " ").trim())])),
+      Object.fromEntries(["living", "departed", "wall"].map((k) => [k, [...document.querySelectorAll(`[data-names="${k}"] [data-name-row]`)].map((b) => (b.querySelector(".ui-words")?.textContent ?? "").replace(/\s+/g, " ").trim())])),
     );
     const leaves = await page.evaluate((u) => new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(new Date(u)), until);
-    must(lists.living.length === 1 && lists.living[0].includes("Maria") && lists.living[0].includes("Mother"), `the living as medallions, each name with what it is (${lists.living.join(" | ")})`);
+    must(lists.living.length === 1 && lists.living[0].includes("Maria") && lists.living[0].includes("Mother"), `the living are rows, each name with what it is (${lists.living.join(" | ")})`);
     must(lists.departed.length === 1 && lists.departed[0].includes(`${en["prayers.diptychs.reposedLabel"]} Mar 4, 2019`), `a repose is written as a date, not as typed (${lists.departed.join(" | ")})`);
     must(
       lists.wall.length === 1 && lists.wall[0].includes("Anna") && lists.wall[0].includes(en["prayers.diptychs.wallUntil"].replace("{date}", leaves)),
@@ -5698,29 +5763,29 @@ await section(39, async () => {
     must(ticks.lines === 6 && ticks.on === 3 && ticks.pills === 0, `and opens the six prayers as lines to tick, three ticked, no pills (${ticks.lines} lines, ${ticks.on} ticked)`);
     await page.keyboard.press("Escape");
     await page.waitForTimeout(800);
-    await tap(page.locator('[data-names="living"] [data-medallion-add]'));
+    await tap(page.locator('[data-names="living"] [data-name-add]'));
     await page.waitForTimeout(900);
     const adding = await page.evaluate(() => document.querySelector("[role=dialog]")?.textContent ?? "");
     must(adding.includes(en["prayers.diptychs.livingIntro"]) && !adding.includes("/prayers/"), `adding a name, the living's line names Today in words, with no address`);
     await page.keyboard.press("Escape");
     await page.waitForTimeout(800);
-    await tap(page.locator('[data-names="living"] [data-medallion]').first());
+    await tap(page.locator('[data-names="living"] [data-name-row]').first());
     await page.waitForTimeout(900);
     await tap(page.locator("[role=dialog] [data-name-remove]"));
     await page.waitForTimeout(800);
     const gone = await page.evaluate(() => ({
-      living: document.querySelectorAll('[data-names="living"] [data-medallion]').length,
-      status: (document.querySelector('section[aria-labelledby="mine-names"] [role="status"]')?.textContent ?? "").replace(/\s+/g, " ").trim(),
+      living: document.querySelectorAll('[data-names="living"] [data-name-row]').length,
+      status: (document.querySelector("[data-undo-bar]")?.textContent ?? "").replace(/\s+/g, " ").trim(),
     }));
     must(
-      boxes === 0 && gone.living === 0 && gone.status.includes(en["prayers.mine.removed"].replace("{title}", "Maria")) && gone.status.includes(en["prayers.mine.undo"]),
+      boxes === 0 && gone.living === 0 && gone.status.includes(en["saved.removed"]) && gone.status.includes(en["common.undo"]),
       `removing a name takes it out at once, with Undo, and no browser box (${boxes} boxes, "${gone.status}")`,
     );
-    await tap(page.locator('section[aria-labelledby="mine-names"] [role="status"] button'));
+    await tap(page.locator("[data-undo-bar] button"));
     await page.waitForTimeout(700);
-    must((await page.evaluate(() => document.querySelectorAll('[data-names="living"] [data-medallion]').length)) === 1, `and Undo puts it back`);
-    const note = await page.evaluate((want) => [...document.querySelectorAll("p")].some((p) => (p.textContent ?? "").trim() === want), en["prayers.mine.deviceNote"]);
-    must(note, `the note at the page's foot names the names it speaks of ("${en["prayers.mine.deviceNote"].slice(0, 60)}...")`);
+    must((await page.evaluate(() => document.querySelectorAll('[data-names="living"] [data-name-row]').length)) === 1, `and Undo puts it back`);
+    const note = await page.evaluate((want) => [...document.querySelectorAll("p")].some((p) => (p.textContent ?? "").trim() === want), en["prayers.mine.namesNote"]);
+    must(note, `the note at the page's foot names the names it speaks of ("${en["prayers.mine.namesNote"].slice(0, 60)}...")`);
     await page.screenshot({ path: path.join(SHOTS, "prayers-mine-names-390.png"), fullPage: true });
     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
@@ -5736,12 +5801,12 @@ await section(39, async () => {
       set: { "purify.reader.theme": theme, "purify.prayers.mine": JSON.stringify({ v: 1, morning: [{ kind: "prayer", rule: "morning", prayer: "trisagion" }, { kind: "names" }], evening: [], minutes: { morning: 0, evening: 0 }, updatedAt: "" }) },
     });
     await go(page, "/prayers/personal/#morning");
-    await page.waitForFunction(() => !!document.querySelector("[data-rule-picture] img[data-on]") && document.querySelectorAll("#mine-panel-morning ol > li").length === 2, null, { timeout: 20000 }).catch(() => {});
+    await page.waitForFunction(() => !!document.querySelector("[data-rule-icon] img[data-on]") && document.querySelectorAll("#mine-panel-morning ol > li").length === 2, null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(1200);
     const drawn = await page.evaluate(() => {
       const warm = [];
       for (const el of document.querySelectorAll('section[aria-labelledby="mine-title"] *')) {
-        if (el.closest("[data-rule-picture]") || el.tagName === "IMG") continue;
+        if (el.tagName === "IMG") continue;
         const cs = getComputedStyle(el);
         for (const c of [cs.color, cs.backgroundColor, cs.borderTopColor]) {
           const m = /rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)/.exec(c);
@@ -5752,15 +5817,15 @@ await section(39, async () => {
       }
       return {
         mode: document.documentElement.dataset.readingMode ?? "",
-        steps: document.querySelectorAll("#mine-panel-morning ol > li .rule-node").length,
-        lit: !!document.querySelector('#mine-panel-morning .rule-node[data-lit]'),
-        track: !!document.querySelector('.rule-track [aria-selected="true"]'),
+        steps: [...document.querySelectorAll("#mine-panel-morning ol > li [data-step-title]")].map((title) => title.textContent?.trim() ?? ""),
+        // The chosen half is lit: its ground is not the other's.
+        lit: getComputedStyle(document.querySelector('[role="tab"][aria-selected="true"]')).backgroundColor !== getComputedStyle(document.querySelector('[role="tab"][aria-selected="false"]')).backgroundColor,
         warm: [...new Set(warm)].slice(0, 4),
       };
     });
     must(
-      drawn.steps === 2 && drawn.lit && drawn.track && drawn.warm.length === 0,
-      `Your rule in ${theme} (${drawn.mode || "default"}): the steps, the lit names step and the switch, nothing gold${drawn.warm.length ? ": " + drawn.warm.join(" | ") : ""}`,
+      drawn.steps.length === 2 && drawn.steps[1] === en["prayers.mine.names"] && drawn.lit && drawn.warm.length === 0,
+      `Your rule in ${theme} (${drawn.mode || "default"}): its two rows, the names one of them, and the chosen half lit, nothing gold (${drawn.steps.join(", ")}${drawn.warm.length ? "; " + drawn.warm.join(" | ") : ""})`,
     );
     await page.screenshot({ path: path.join(SHOTS, `prayers-mine-${theme}-390.png`) });
     must(errors.length === 0, `${theme}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
@@ -8110,8 +8175,6 @@ await section(48, async () => {
   const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
   const HOURS = { morning: "2026-10-31T09:41:00", midday: "2026-10-31T12:30:00", evening: "2026-10-31T19:30:00" };
   const ICON = { morning: "anastasis", midday: "crucifixion", evening: "christ-pantocrator" };
-  /** The same icon of Christ, cut wide for the head of a page (lib/prayers/serviceArt.ts). */
-  const WIDE = { evening: "/sections/prayers.v4.jpg" };
   const ORDER = Object.keys(HOURS);
   const WAYS = ["/prayers/learning", "/prayers/prayer-rope", "/chants", "/prayers/hours"];
   /** The two beside the one in the middle: the one before it in the day, then the one after. */
@@ -8217,8 +8280,9 @@ await section(48, async () => {
       await tap(page.locator(`[data-trip] [data-panel="${next}"]`));
       await page.waitForFunction((to) => location.pathname.startsWith(to), `/prayers/${next}`, { timeout: 15000 }).catch(() => {});
       await page.waitForTimeout(900);
-      const head = await page.evaluate(() => ({ at: location.pathname, icon: [...document.querySelectorAll("[data-prayer-head-picture] img")].find((i) => i.getClientRects().length)?.getAttribute("src") ?? null }));
-      must(bare(head.at) === `/prayers/${next}` && (!!head.icon?.includes(ICON[next]) || (!!head.icon && head.icon === WIDE[next])), `${where}: the icon in the middle opens its prayer, and stands at that page's head (${head.at}, ${head.icon})`);
+      const head = await page.evaluate(() => ({ at: location.pathname, icon: null }));
+      head.icon = await onTheIcon(page, "[data-prayer-head-picture]");
+      must(bare(head.at) === `/prayers/${next}` && head.icon.src.includes(ICON[next]) && head.icon.whole && head.icon.over.length === 0, `${where}: the icon in the middle opens its prayer, and stands at that page's head, whole, with nothing on it (${head.at}, ${head.icon.src}, ${head.icon.says}${head.icon.over.length ? `; on it ${head.icon.over.join(", ")}` : ""})`);
       await page.goBack();
       await page.waitForFunction(() => /^\/prayers\/?$/.test(location.pathname) && !!document.querySelector("[data-trip]"), null, { timeout: 15000 }).catch(() => {});
       await page.waitForTimeout(900);
@@ -9021,10 +9085,10 @@ await section(51, async () => {
     await ctx.close();
   }
 });
-// Build 89's notes 9, 13 and 14 (docs/1.9-build/notes/build-89.md), on the
+// Build 89's notes 9 and 13 (docs/1.9-build/notes/build-89.md), on the
 // built pages, reached inside the app as a reader reaches them.
 await section(52, async () => {
-  console.log("\n52. Your rule's first frame and its rows, and rows that keep their shade (build 89 notes 9, 13, 14)");
+  console.log("\n52. Your rule's first frame, and rows that keep their shade (build 89 notes 9 and 13)");
 
   // How much of the shadows inside each sideways row the row cuts, in px.
   const cuts = (page, selector) =>
@@ -9077,36 +9141,15 @@ await section(52, async () => {
     await go(page, "/prayers/personal/");
     await page.waitForSelector("#mine-tab-morning", { timeout: 20000 });
     await page.waitForTimeout(900);
-    const seen = await page.evaluate(() => ({
-      frames: window.__ruleFrames,
-      still: document.querySelector(".rule-track")?.hasAttribute("data-still") ?? null,
-    }));
-    const order = seen.frames.filter((f, i) => f !== seen.frames[i - 1]);
-    must(seen.frames.length > 0 && !seen.frames.includes(other) && seen.frames.at(-1) === want, `Your rule at ${hour}:00 opens on ${want}, and ${other} is never lit first (${order.join(" then ")})`);
-    must(seen.still === false, "once open, a reader's tap crosses again");
-
-    // Note 14: In which prayers is the same row as Add prayers one by one.
-    const rows = await page.evaluate((part) => {
-      const add = document.querySelectorAll(`#mine-panel-${part} [data-mine-ways] > button`)[0];
-      const where = document.querySelector("[data-remembered-in]");
-      const shape = (b) => {
-        const r = b.getBoundingClientRect();
-        const plate = b.querySelector(".rule-way-plate")?.getBoundingClientRect();
-        const label = b.querySelector(".set-label")?.getBoundingClientRect();
-        const chev = b.querySelector(".set-chev")?.getBoundingClientRect();
-        if (!plate || !label || !chev) return null;
-        return {
-          plate: `${Math.round(plate.width)}x${Math.round(plate.height)}`,
-          beside: plate.right <= label.left && chev.left >= label.right - 1,
-          level: Math.abs((chev.top + chev.bottom) / 2 - (r.top + r.bottom) / 2) < 4 && Math.abs((plate.top + plate.bottom) / 2 - (r.top + r.bottom) / 2) < 4,
-        };
-      };
-      return { add: add ? shape(add) : null, where: where ? shape(where) : null };
-    }, want);
-    must(
-      Boolean(rows.add && rows.where) && rows.where.beside && rows.where.level && rows.where.plate === rows.add.plate,
-      `In which prayers is drawn as Add prayers one by one: the plate at the start, the arrow at the end, on one line (${JSON.stringify(rows)})`,
-    );
+    const turned = () => page.evaluate(() => document.querySelector(".prayer-two")?.hasAttribute("data-turned") ?? null);
+    const frames = await page.evaluate(() => window.__ruleFrames);
+    const order = frames.filter((f, i) => f !== frames[i - 1]);
+    must(frames.length > 0 && !frames.includes(other) && frames.at(-1) === want, `Your rule at ${hour}:00 opens on ${want}, and ${other} is never lit first (${order.join(" then ")})`);
+    // The page arrives whole: nothing on it crosses before the reader's own tap, and from then on each tap does.
+    const arrived = await turned();
+    await tap(page.locator(`#mine-tab-${other}`));
+    await page.waitForTimeout(300);
+    must(arrived === false && (await turned()) === true, "nothing on it crosses as it arrives, and a reader's tap does");
     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
@@ -10634,11 +10677,13 @@ await section(68, async () => {
   // His words: "Switching from evening to morning is buggy in this situation."
   // Evening held a rule and Morning none: the Pray my rule row went with the
   // morning's emptiness, so the switch rose under his finger, the icon swapped
-  // at once, and "Nothing here yet" stood beside a dashed circle. Now the row
-  // stays, one height, an empty part's start in it; the icon crosses; the list
-  // comes in with the page's fade; nothing is dashed. The switch is measured
-  // every frame from a real tap, at the top of the page and scrolled as far
-  // as the switch can still be reached under the bar.
+  // at once, and "Nothing here yet" stood beside a dashed circle. Now both
+  // halves stand in the one place, an empty half's start where Pray my rule
+  // is; the icon crosses; the list comes in with the page's fade; nothing is
+  // dashed. The switch is measured every frame from a real tap, at the top of
+  // the page and scrolled as far as the switch can still be reached under the
+  // bar. Since 2.1 (N25) the switch is the first thing on the page, over the
+  // icon.
   const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
   const ro = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/ro.json"), "utf8"));
   const eveningIds = JSON.parse(fs.readFileSync(path.resolve("data/prayers/rules/evening.json"), "utf8")).prayers.map((p) => p.id);
@@ -10665,11 +10710,12 @@ await section(68, async () => {
   const state = (page) =>
     page.evaluate((nothingYet) => {
       const content = document.querySelector("[data-route-content]") ?? document.body;
-      const row = document.querySelector("[data-mine-action]");
-      const start = row?.querySelector("[data-mine-start]");
+      const says = document.querySelector(".rule-says > [data-on]");
+      const button = says?.querySelector("a, button");
+      const start = says?.querySelector("[data-mine-start]");
       const box = start?.getBoundingClientRect();
       const shown = document.querySelector('[role="tabpanel"]:not([hidden])');
-      const img = document.querySelector(".rule-head-img");
+      const img = document.querySelector("[data-rule-icon] img[data-on]");
       const dashed = [...content.querySelectorAll("*")]
         .filter((el) => {
           if (!el.getClientRects().length) return false;
@@ -10678,9 +10724,11 @@ await section(68, async () => {
         })
         .map((el) => `${el.tagName.toLowerCase()}.${String(el.className).split(" ")[0]}`);
       return {
-        part: document.querySelector("[data-rule-picture]")?.getAttribute("data-rule-picture") ?? "",
-        rowH: row ? Math.round(row.getBoundingClientRect().height) : 0,
-        pray: !!row?.querySelector("[data-mine-pray]"),
+        part: document.querySelector("[data-rule-icon]")?.getAttribute("data-rule-icon") ?? "",
+        // Where the half's one button ends, and how tall the place is that both halves have.
+        foot: button ? Math.round(button.getBoundingClientRect().bottom) : 0,
+        saysH: says ? Math.round(document.querySelector(".rule-says").getBoundingClientRect().height) : 0,
+        pray: !!says?.querySelector("[data-mine-pray]"),
         start: start ? { text: (start.textContent ?? "").trim(), right: Math.round(box.right), left: Math.round(box.left), h: Math.round(box.height), clipped: start.scrollWidth > start.clientWidth + 1 } : null,
         rows: shown ? shown.querySelectorAll("ol > li").length : 0,
         dashed,
@@ -10688,8 +10736,6 @@ await section(68, async () => {
         follow: shown ? getComputedStyle(shown).animationName : "",
         cross: img ? getComputedStyle(img).transitionDuration : "",
         width: document.documentElement.clientWidth,
-        // The row is h-12, three of the root's ems.
-        rem: parseFloat(getComputedStyle(document.documentElement).fontSize),
       };
     }, en["prayers.mine.emptyPart"]);
   // A finger's tap: a touch where the control stands on the screen, nothing
@@ -10708,7 +10754,7 @@ await section(68, async () => {
     await cdp.detach().catch(() => {});
   };
   const settled = (page) =>
-    page.waitForFunction(() => !!document.querySelector("h1#mine-title") && !!document.querySelector("[data-rule-picture] img[data-on]") && !!document.querySelector('[role="tablist"]'), null, { timeout: 20000 }).catch(() => {});
+    page.waitForFunction(() => !!document.querySelector("h1#mine-title") && !!document.querySelector("[data-rule-icon] img[data-on]") && !!document.querySelector('[role="tablist"]'), null, { timeout: 20000 }).catch(() => {});
 
   for (const size of [{ width: 360, height: 740 }, { width: 390, height: 844 }, { width: 820, height: 1180 }]) {
     const w = `${size.width}x${size.height}`;
@@ -10718,7 +10764,7 @@ await section(68, async () => {
     await settled(page);
     await page.waitForTimeout(1400);
     const before = await state(page);
-    must(before.part === "evening" && before.pray && before.rows === eveningIds.length, `${w}: Evening holds its rule, Pray my rule in the head (${before.rows} prayers)`);
+    must(before.part === "evening" && before.pray && before.rows === eveningIds.length, `${w}: Evening holds its rule, Pray my rule under its name (${before.rows} prayers)`);
 
     // Evening to Morning, from the top of the page.
     await watch(page);
@@ -10727,11 +10773,11 @@ await section(68, async () => {
     const morning = await state(page);
     must(toMorning >= 0 && toMorning <= 1, `${w}: Evening to Morning, the switch never moves under the finger (${toMorning}px at most, every frame)`);
     must(
-      morning.part === "morning" && !morning.pray && morning.start?.text === en["prayers.mine.startFromMorning"] && morning.rowH === before.rowH,
-      `${w}: the empty morning's start stands where Pray my rule stood, the row one height (${morning.start?.text ?? "no start"}, ${morning.rowH}px against ${before.rowH}px)`,
+      morning.part === "morning" && !morning.pray && morning.start?.text === en["prayers.mine.startFromMorning"] && morning.foot === before.foot && morning.saysH === before.saysH,
+      `${w}: the empty morning's start stands where Pray my rule stood (${morning.start?.text ?? "no start"}, ending at ${morning.foot}px against ${before.foot}px, its place ${morning.saysH}px tall against ${before.saysH}px)`,
     );
     must(morning.dashed.length === 0 && !morning.nothingYet, `${w}: no dashed placeholder and no "Nothing here yet" (${morning.dashed.join(", ") || "none dashed"})`);
-    must(morning.follow === "page-open-fade" && morning.cross === "0.6s", `${w}: the icon crosses and the list comes in with the page's fade (${morning.cross}, ${morning.follow})`);
+    must(morning.follow === "page-open-fade" && morning.cross === "0.36s", `${w}: the icon crosses and the list comes in with the page's fade (${morning.cross}, ${morning.follow})`);
     must(morning.start && morning.start.h >= 44 && morning.start.left >= 0 && morning.start.right <= morning.width && !morning.start.clipped, `${w}: the start is 44 to the touch and whole on the screen (${morning.start?.h}px tall, ${morning.start?.left} to ${morning.start?.right} of ${morning.width})`);
     await page.screenshot({ path: path.join(SHOTS, `prayers-mine-switch-morning-${size.width}.png`) });
 
@@ -10755,12 +10801,11 @@ await section(68, async () => {
     must(deep >= 0 && deep <= 1, `${w}: scrolled ${scrolled}px, the switch just under the bar, Evening to Morning still never moves it (${deep}px at most)`);
 
     // The start, tapped where it stands: the morning's prayers, and still
-    // nothing moves. It stands in the head, above the switch, so first the
-    // page is brought back to it, as a reader would.
-    await page.locator("[data-mine-start]").scrollIntoViewIfNeeded();
+    // nothing moves.
+    await page.locator(".rule-says > [data-on] [data-mine-start]").scrollIntoViewIfNeeded();
     await page.waitForTimeout(700);
     await watch(page);
-    await finger(page, "[data-mine-start]");
+    await finger(page, ".rule-says > [data-on] [data-mine-start]");
     const started = await moved(page);
     const built = await state(page);
     must(started >= 0 && started <= 1 && built.pray && built.rows === 10, `${w}: the start sets the morning's ten prayers and Pray my rule takes its place, the switch still (${built.rows} prayers, ${started}px at most)`);
@@ -10768,8 +10813,8 @@ await section(68, async () => {
     await ctx.close();
   }
 
-  // Romanian's start is the longest, 39 letters: at 360 it takes two lines in
-  // its pill and stays whole on the screen, and the row keeps its height.
+  // Romanian's start is the longest, 39 letters: at 360 it stays whole in its
+  // button, on two lines where one does not hold it.
   {
     const { ctx, page, errors } = await open({ width: 360, height: 740, phone: true, set: { "CapacitorStorage.purify_locale": "ro", "purify.prayers.mine": rule } });
     await go(page, "/");
@@ -10778,8 +10823,8 @@ await section(68, async () => {
     await page.waitForTimeout(1400);
     const s = await state(page);
     must(
-      s.start?.text === ro["prayers.mine.startFromMorning"] && s.start.right <= s.width && s.start.left >= 0 && !s.start.clipped && s.start.h <= s.rowH && s.rowH === Math.round(3 * s.rem),
-      `360x740, Romanian: "${ro["prayers.mine.startFromMorning"]}" stands whole in its row (${s.start ? `${s.start.left} to ${s.start.right} of ${s.width}, ${s.start.h}px tall` : "no start: " + (s.part || "no part")}, the row ${s.rowH}px, its own 3rem)`,
+      s.start?.text === ro["prayers.mine.startFromMorning"] && s.start.right <= s.width && s.start.left >= 0 && !s.start.clipped && s.start.h >= 52 && s.start.h < s.saysH,
+      `360x740, Romanian: "${ro["prayers.mine.startFromMorning"]}" stands whole in its button (${s.start ? `${s.start.left} to ${s.start.right} of ${s.width}, ${s.start.h}px tall` : "no start: " + (s.part || "no part")}, its place ${s.saysH}px)`,
     );
     await page.screenshot({ path: path.join(SHOTS, `prayers-mine-switch-morning-ro-360.png`) });
     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
@@ -11183,11 +11228,11 @@ await section(72, async () => {
         lamp: !!end?.querySelector(".rule-complete-lamp svg"),
         moment: end?.hasAttribute("data-moment") ?? false,
         // 2.1 (the fifty, 7, his yes of 2026-12-14): Reset left the end, one stray tap from undoing
-        // the day, for a small place beside "Prayed today" at the top of the rule.
+        // the day. Named Pray again (his word of 2026-12-20: "Reset" read like undo), it is the one
+        // button of the prayer's own page once it is prayed today (N25).
         resetAtEnd: !!end?.querySelector("button"),
-        resetBySign: !!document.querySelector("[data-rule-reset]"),
-        // Named Pray again from 2.1 (his word of 2026-12-20: "Reset" read like undo).
-        resetSays: document.querySelector("[data-rule-reset]")?.textContent?.trim() ?? "",
+        again: document.querySelector("[data-service-actions] > button[data-kept]")?.textContent?.trim() ?? "",
+        prayed: document.querySelector("[data-service-line] [data-rule-kept]")?.textContent?.trim() ?? "",
         running: anims.filter((a) => a.playState === "running").length,
         forever: anims.filter((a) => a.effect?.getComputedTiming?.().iterations === Infinity).length,
         names: anims.map((a) => a.animationName ?? "").filter(Boolean),
@@ -11241,26 +11286,42 @@ await section(72, async () => {
     const during = await endState(page);
     const said = await answers(page);
     must(during.words === en["prayers.reader.complete"] && during.lamp && said.length === 1, `${w}: reaching the end completes the rule, and the end answers once, with the lampada and the closing line ("${during.words}", ${said.length} answer(s))`);
-    must(!during.resetAtEnd && during.resetBySign && during.resetSays === en["prayers.prayAgain"], `${w}: and Pray again stands beside "Prayed today" at the top, not under the end (${during.resetAtEnd ? "a button at the end" : "none at the end"}, ${during.resetBySign ? `"${during.resetSays}" at the top` : "none at the top"})`);
+    must(!during.resetAtEnd && during.again === en["prayers.prayAgain"] && during.prayed === en["shop.prayedToday"], `${w}: and the prayer's page says Prayed today and offers Pray again, with nothing to press under the end (${during.resetAtEnd ? "a button at the end" : "none at the end"}; "${during.prayed}", "${during.again}")`);
     await page.waitForTimeout(2200);
     const after = await endState(page);
     must(after.running === 0 && after.forever === 0, `${w}: the moment plays once and rests, nothing running after it and nothing that loops (${after.running} running, ${after.forever} forever; ${(said[0]?.names ?? []).join(", ")})`);
-    const kept = await page.evaluate(() => {
-      const d = new Date();
-      const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-      return JSON.parse(localStorage.getItem("purify.prayers.evening.dates") ?? "[]").includes(day);
-    });
-    must(kept, `${w}: the day is kept for Evening Prayers, which the streak reads`);
+    const dayKept = () =>
+      page.evaluate(() => {
+        const d = new Date();
+        const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        return JSON.parse(localStorage.getItem("purify.prayers.evening.dates") ?? "[]").filter((k) => k === day).length;
+      });
+    must((await dayKept()) === 1, `${w}: the day is kept for Evening Prayers, which the streak reads`);
     await page.screenshot({ path: path.join(SHOTS, `prayers-rule-end-${size.width}.png`) });
-    // Opened again, complete already: the end at rest, no moment.
+    // Opened again as it stands, by an address that names its beginning (Today's Begin): complete already, the end is at
+    // rest, no moment.
+    const toEnd = async () => {
+      await page.evaluate(() => window.__room().scrollTo({ top: window.__room().scrollHeight, behavior: "instant" }));
+      await page.waitForTimeout(900);
+    };
     await go(page, "/");
-    await go(page, "/prayers/evening/");
+    await go(page, PRAYER_SCREEN ? "/prayers/evening/#begin" : "/prayers/evening/");
     await page.waitForSelector("[data-prayer-reader] [data-step]", { timeout: 20000, state: "attached" });
-    await beginPrayer(page);
-    await page.evaluate(() => window.__room().scrollTo({ top: window.__room().scrollHeight, behavior: "instant" }));
-    await page.waitForTimeout(900);
+    if (PRAYER_SCREEN) await prayerStands(page);
+    await toEnd();
     const again = await endState(page);
     must(again.words === en["prayers.reader.complete"] && !again.moment && again.names.length === 0, `${w}: opened again, the end stands at rest and says it once more without moving (${again.names.length} animations)`);
+    // Pray again: from its first word, nothing ticked, and the day stays kept through it.
+    if (PRAYER_SCREEN) {
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(900);
+      await beginPrayer(page);
+      const fresh = await endState(page);
+      must(!fresh.words && (await dayKept()) === 1, `${w}: Pray again begins it anew, its end not answered yet, and the day stays kept`);
+      await listen(page);
+      await toEnd();
+      must((await answers(page)).length === 1 && (await endState(page)).words === en["prayers.reader.complete"] && (await dayKept()) === 1, `${w}: prayed through again it answers again, and the day is kept once`);
+    }
     must(errors.length === 0, `${w}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }

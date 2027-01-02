@@ -6,7 +6,7 @@ Theology's record, for the Overseer and the next chat. Begun January 1, 2027. Hi
 
 | Note | Paper | In one line | Stands at |
 |---|---|---|---|
-| N25, Prayers | `prayers.md` | The day's three icons, four ways to pray, and the prayer book, all open | **Built, January 2.** The pages behind it: next |
+| N25, Prayers | `prayers.md` | The day's three icons, four ways to pray, and the prayer book, all open | **Built, January 2,** with Your rule, Those you pray for and a prayer's own page. The Hours and Learn to pray: next |
 | N31, New here? Start here | `newcomer.md`, every word in `newcomer-words.md` | Seven questions answered, where it gave seven tasks | Words done. To be built |
 | N27, Your first Liturgy | The same two | Ten short answers first; the kind of church and the day last | Words done. To be built |
 | N39, a beginner's level, the councils first | `councils.md`, every hard word in `councils-notes.md` | One page, two depths | Words done. To be built |
@@ -25,11 +25,11 @@ Theology's record, for the Overseer and the next chat. Begun January 1, 2027. Hi
 | The line | Done? |
 |---|---|
 | A full redesign, rebuilt from the start | **Yes.** Nothing of the page in Android 123 is left but the bar and the tabs. Side by side nobody takes one for the other |
-| The words run across Christ's face | **Gone.** No word stands on an icon. The walk measures it at every hour (`scripts/export-walk.mjs`, 48) |
+| The words run across Christ's face | **Gone,** on Prayers and on every page behind it. No word and no button stands on an icon. The walk measures it at every hour and on each of these pages (`scripts/export-walk.mjs`, 39 and 48) |
 | Evening prayers shows up twice | **Once.** Each prayer has one place. The walk counts every link of the page |
-| Four card styles | **One card.** A picture, a name, a quiet line under it |
+| Four card styles | **One card.** A picture, a name, a quiet line under it. Behind it every list is one kind of row |
 | The description under Pray now is cut off | **Nothing is cut,** at 360 wide, with letters twice as large, in English and in Arabic |
-| The entire Prayers section | **In part.** The page is done. Behind it: a prayer's own page, Those you pray for, Your rule, the akathist, the four ways. They come next |
+| The entire Prayers section | **Nearly.** Done: Prayers, a prayer's own page (the Hours' own and the akathist are the same page), Your rule, Those you pray for. Next: the list of the Hours, and Learn to pray |
 
 **What stands there now**
 
@@ -38,6 +38,12 @@ Theology's record, for the Overseer and the next chat. Begun January 1, 2027. Hi
 3. Four ways to pray, in our own drawings, which take the colors of his look.
 4. The prayer book, all open: fifteen rows in six groups, each with the icon that its words call for. The Lord's Prayer is new there: it had no page of its own.
 5. Traditional or modern English, chosen where the prayers are.
+
+**Behind it, since January 2**
+
+- **A prayer's own page** is one still screen: its icon whole, its name, one line, Begin, and what else can be done. Each prayer has the icon its row wears, cut whole for it, where eleven of them opened under one face. At the end of the prayer the icon comes back in the very place it had. Prayed today, the button says Pray again. With the largest letters, or in a long language, the page is longer than the screen and moves.
+- **Your rule:** Morning or Evening first, then the half's icon whole, the name, one line and one button. Its prayers are rows, each with a number, and a handle to move it by: the finger carries it, the rows step aside, and near the foot of the screen the page comes along. What is taken out can be put back for five seconds.
+- **Those you pray for** is a page of its own, where it stood under the rule. Its icon is St John the Forerunner as he prays for the world. An old link to the names opens it.
 
 **What left, and why:** the picture with the words on his face; Pray now, which said the hour's prayer a second time; the ring that counted prayers; the four folded chapters, where a reader had to guess; "Today's prayer", which only opened Today; the picture of the akathists, which led to one hymn. All of it is in the history of this repository, and the pictures of the old page are with his checklist.
 

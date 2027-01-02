@@ -25,6 +25,9 @@ export type BookRow = {
   plate: string;
 };
 
+/** Those a reader prays for: a page of its own since 2.1 (it stood under Your rule). */
+export const NAMES_HREF = "/prayers/names";
+
 export type BookGroupId = "heart" | "day" | "need" | "others" | "communion" | "year";
 export type BookGroup = { id: BookGroupId; nameKey: string; rows: BookRow[] };
 
@@ -44,7 +47,7 @@ const GROUPS: readonly BookGroup[] = [
     nameKey: "prayersNew.forOthers",
     rows: [
       // The reader's own names, living and departed: they are kept on a page and not in the registry.
-      { id: "names", href: "/prayers/personal#names", titleKey: "prayers.mine.namesHeading", lineKey: "prayers.mine.namesSub", plate: bookPlate("names") },
+      { id: "names", href: NAMES_HREF, titleKey: "prayers.mine.namesHeading", lineKey: "prayers.mine.namesSub", plate: bookPlate("names") },
       prayer("departed"),
     ],
   },

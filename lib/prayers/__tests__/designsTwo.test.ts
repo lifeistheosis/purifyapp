@@ -1,6 +1,6 @@
 // Two designs built at his yes (2026-12-18, 22:44 UTC, his own words in the overseer's chat: "yes to both, with your
-// two fixes on Today"), drawn in docs/plans/v2.1/suggestions/designs-2.md. 1: a prayer's page, its icon under the
-// clear bar on a phone, Begin alone and wide, Save, Share and About as equal tiles, its count in parts. 2: Today on a
+// two fixes on Today"), drawn in docs/plans/v2.1/suggestions/designs-2.md. 1: a prayer's page,
+// Begin alone and wide, Save, Share and About under it, its count in parts (its icon stands whole since 2.1, N25). 2: Today on a
 // computer, the hour's prayer as the head, the Church's day in one row, the day's word, the day's prayers across the
 // width, with the overseer's two fixes: Morning prayers once (the head's prayer leaves its column), and the verse's
 // ··· beside its three buttons. Every test here fails on the code before it.
@@ -10,30 +10,20 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { serviceArt, serviceHeadArt } from "@/lib/prayers/serviceArt";
-
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 const LANGS = ["ar", "bg", "de", "el", "en", "es", "fil", "fr", "hu", "id", "it", "ka", "ne", "pl", "pt", "ro", "ru", "sr", "tr", "uk", "ur"];
 
 describe("a prayer's page", () => {
   const head = read("components/prayers/service/ServiceHeader.tsx");
 
-  it("opens on its icon from the screen's top on a phone, melting into the page, and keeps the plate from a tablet up", () => {
-    expect(head).toContain('<div data-prayer-head-picture="" data-carry-into="" className="under-topbar pointer-events-none relative -mx-5 -mt-8 w-[calc(100%+2.5rem)] md:hidden">');
-    expect(head).toMatch(/<img src=\{head\.src\}[^>]*className="picture-melt aspect-\[4\/5\] max-h-\[62svh\] w-full object-cover"/);
-    expect(head).toContain('<ArtPlate id={artId} size="md" head className="hidden md:block" />');
-    // The name stands on the icon's foot.
-    expect(head).toContain('className="doctrine-shadow relative -mt-16 text-title');
-  });
-
-  it("draws the head from the widest copy the app carries of its icon", () => {
-    expect(serviceHeadArt("evening").src).toBe("/sections/prayers.v4.jpg");
-    expect(serviceHeadArt("morning").src).toBe("/icons/prayer/anastasis.jpg");
-    expect(serviceHeadArt("compline").src).toBe(serviceArt("compline").src);
+  it("opens on its icon, whole on the page with nothing over it, and its name under it (2.1, N25)", () => {
+    expect(head).toContain('<StageIcon icon={icon} data-prayer-head-picture="" data-carry-into="" />');
+    expect(head.indexOf("<StageIcon")).toBeLessThan(head.indexOf("<h1 id={titleId}"));
+    expect(head).not.toMatch(/picture-melt|under-topbar|doctrine-shadow|-mt-16/);
   });
 
   it("puts Begin alone and wide, and under it Save, Share and About as plain actions named by their words", () => {
-    expect(head).toContain('className="ui-full w-full ');
+    expect(head).toContain('className="ui-full tap-press prayer-begin ');
     // Plain since 2.1 (round 12, 4): each mark beside its word, no box (they were tiles from designs-2).
     const actions = head.slice(head.indexOf('<div data-service-quiet=""'), head.indexOf("<PrayWith"));
     expect(actions).toContain('className="prayer-action tap-press"');
@@ -51,7 +41,8 @@ describe("a prayer's page", () => {
     const rule = css.slice(css.indexOf(".prayer-action {"), css.indexOf("}", css.indexOf(".prayer-action {")));
     expect(rule).toMatch(/flex: 1 1 0%;[^}]*min-width: max-content;/);
     // With the largest letters in German "Save" lay over Share's mark: the row breaks where the words do not fit it.
-    expect(actions).toContain('<div data-service-quiet="" className="mt-2 flex flex-wrap gap-2">');
+    expect(actions).toContain('<div data-service-quiet="" className="prayer-head-quiet">');
+    expect(read("components/prayers/prayer-pages.css")).toMatch(/\.prayer-head-quiet \{[^}]*flex-wrap: wrap;/);
     expect(rule).toContain("min-height: 44px;");
     expect(rule).not.toMatch(/background|box-shadow|border:/);
     expect(css).not.toContain(".prayer-tile");
@@ -68,9 +59,9 @@ describe("a prayer's page", () => {
     expect(JSON.parse(read("lib/i18n/messages/en.json"))["prayers.reader.partCount.other"]).toBe("{count} parts");
   });
 
-  it("starts its bar clear over the icon on all six routes that draw it", () => {
+  it("has the one solid bar over it on all six routes, which takes the name once it has gone (2.1, N25)", () => {
     for (const page of ["morning/page.tsx", "evening/page.tsx", "[planId]/page.tsx", "hours/[id]/page.tsx", "akathists/[slug]/page.tsx", "personal/[part]/page.tsx"]) {
-      expect(read(`app/(app)/prayers/${page}`), page).toContain('revealTitleOn="prayer-title" overlay beforeSearch={<ChantInBar />} />');
+      expect(read(`app/(app)/prayers/${page}`), page).toContain('revealTitleOn="prayer-title" beforeSearch={<ChantInBar />} />');
     }
   });
 });

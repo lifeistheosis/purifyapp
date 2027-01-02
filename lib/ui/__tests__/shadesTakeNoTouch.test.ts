@@ -95,7 +95,6 @@ describe("a layer that only tints what it covers", () => {
         if (!classes.includes("pointer-events-none") && !classes.includes("max-md:pointer-events-none")) taking.push(`${f} ${m[1].slice(0, 80)}`);
       }
     }
-    // The reading finds them at all: a head that is drawn anew may leave this list.
     expect(seen).toBeGreaterThan(5);
     expect(taking).toEqual([]);
   });

@@ -836,8 +836,8 @@ await shot("12-in-the-prayers", "the campaigns inside the prayers", "/prayers/ev
   },
 });
 
-// 13 Your rule: the names, with the campaigns and the one question.
-await shot("13-your-rule-names", "Your rule: the campaigns among those you pray for", "/prayers/personal", "[data-names=campaigns]", {
+// 13 Those you pray for: the names, with the campaigns and the one question.
+await shot("13-your-rule-names", "Those you pray for: the campaigns among the names", "/prayers/names", "[data-names=campaigns]", {
   set: { "purify.prayers.campaigns": JSON.stringify([...CARRIED, OVER]) },
   prepare: async (page) => {
     await page.waitForSelector("[data-names=campaigns]", { timeout: 15000 });
@@ -2206,7 +2206,7 @@ if (WALK) {
     expectThat((await page.locator("[data-campaign-standing]").innerText()).includes("Memory eternal"), "the page does not say how it closed");
   }, { mine: [NICHOLAS] });
 
-  await walk("Your rule: Keep puts the name in the reader's own list, once", "/prayers/personal", async (page) => {
+  await walk("Those you pray for: Keep puts the name in the reader's own list, once", "/prayers/names", async (page) => {
     await page.waitForSelector("[data-campaign-keep]", { timeout: 15000 });
     await page.locator("[data-campaign-keep] button", { hasText: "Keep" }).click();
     await settle(page, 700);

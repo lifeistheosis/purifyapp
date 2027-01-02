@@ -85,6 +85,7 @@ const FIXED_PRAYER_PATHS: Record<string, string> = {
   "/prayers/today": "Prayers for today",
   "/prayers/learning": "Learning to pray",
   "/prayers/personal": "Your rule",
+  "/prayers/names": "Those you pray for",
   "/prayers/hours": "The Hours",
   "/prayers/akathists": "Akathists",
 };

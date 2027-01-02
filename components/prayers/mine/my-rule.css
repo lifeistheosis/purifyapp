@@ -1,0 +1,118 @@
+/*
+ * Your rule (2.1, N25): components/prayers/mine/. What is its own: the two halves that stand in one place and cross, and the
+ * prayers that are put in order. How the page lies, and its icon: ../prayer-pages.css.
+ */
+.rule-page {
+ /* Long enough to bring the choice up under the bar: a half shorter than the other never pulls the page, and the choice with
+    it, away from under a finger. */
+ min-height: calc(var(--screen) + 1.5rem);
+}
+.rule-page .prayer-stage {
+ margin-top: calc(var(--spacing) * 4);
+}
+/* Both halves stand in the one place, so nothing under the finger moves when they turn. */
+.rule-says {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr);
+}
+.rule-says > div {
+ display: grid;
+ grid-area: 1 / 1;
+ grid-template-rows: 1fr auto;
+ grid-template-columns: minmax(0, 1fr);
+}
+.rule-page .prayer-icon:not([data-on]),
+.rule-says > div:not([data-on]) {
+ opacity: 0;
+}
+.rule-says > div:not([data-on]) {
+ visibility: hidden;
+}
+/* A reader's own tap crosses from one half to the other; the page itself arrives whole. */
+:where([data-motion="full"]) .prayer-two[data-turned] .prayer-icon {
+ transition: opacity 360ms var(--ease-house);
+}
+:where([data-motion="full"]) .prayer-two[data-turned] .rule-says > div {
+ transition:
+  opacity 200ms var(--ease-house),
+  visibility 200ms;
+}
+:where([data-motion="full"]) .prayer-two[data-turned] .rule-panel {
+ animation: page-open-fade var(--duration-base) var(--ease-house) backwards;
+}
+
+/* The prayers in order: a number, the prayer, and the handle it is moved by. */
+.rule-step {
+ display: flex;
+}
+.rule-step > .ui-row {
+ flex: 1;
+ width: auto;
+ min-width: 0;
+ padding-inline-end: 0;
+}
+.rule-number {
+ display: grid;
+ place-items: center;
+ width: 24px;
+ color: var(--quiet);
+ font-size: 15px;
+ font-variant-numeric: lining-nums tabular-nums;
+}
+.rule-grip {
+ display: grid;
+ flex: none;
+ place-items: center;
+ width: 52px;
+ color: var(--quiet);
+ cursor: grab;
+ touch-action: none;
+ -webkit-tap-highlight-color: transparent;
+}
+.rule-step[data-held] {
+ z-index: 2;
+ border-radius: 14px;
+ background: var(--fill);
+ box-shadow: var(--shadow-float);
+}
+.rule-step[data-held] .rule-grip {
+ cursor: grabbing;
+}
+.rule-step[data-held] .ui-words::before {
+ content: none;
+}
+:where([data-motion="full"]) .rule-step:is([data-lands], :not([data-held])) {
+ transition: transform 180ms var(--ease-house);
+}
+/* In the sheet they are chosen from: taken into the rule, or not. */
+.rule-choice {
+ display: grid;
+ place-items: center;
+ width: 36px;
+ height: 36px;
+ border-radius: 999px;
+ background: var(--fill);
+}
+.rule-choice[data-on] {
+ background: var(--accent);
+ color: var(--on);
+}
+.rule-hint {
+ padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 4) 0;
+}
+
+/* On a tablet the head holds still beside the prayers. An empty half leaves it as much room to, or it would sink as the half
+   turns, and the choice with it. */
+@media (min-width: 720px) and (min-height: 500.02px) {
+ .rule-page .prayer-two {
+  min-height: calc(var(--screen) - 4rem);
+ }
+}
+@media (max-height: 500px) {
+ .rule-page .prayer-stage {
+  margin-top: 0;
+ }
+ .rule-page .prayer-two-words {
+  padding-top: calc(var(--spacing) * 2);
+ }
+}

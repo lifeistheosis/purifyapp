@@ -12,15 +12,14 @@ import { dayShort, setIn } from "@/lib/campaigns/words";
 import { upsertIntention, uuid } from "@/lib/prayers/storage";
 import { todayKey } from "@/lib/rhythm/dayKey";
 
-/** The medallion of Those you pray for, as the page that holds this list draws its own (components/prayers/Diptychs.tsx). */
-type MedallionPart = ComponentType<{ name: string; sub?: string | null; onOpen: () => void }>;
+/** A name's row, as the page that holds this list draws its own (components/prayers/Diptychs.tsx). */
+type RowPart = ComponentType<{ name: string; sub?: string | null; onOpen: () => void }>;
 
 /**
- * The campaigns a reader carries, among those they pray for on the page of
- * Your rule (1.9): each name as a medallion with the day it leaves
- * ("Until Dec 19"), after the reader's own lists and the names from the
- * prayer wall. A tap opens the joining sheet again, to move it to
- * other prayers or take it out.
+ * The campaigns a reader carries, on the page of those they pray for (1.9):
+ * each name a row with the day it leaves ("Until Dec 19"), after the
+ * reader's own lists and the names from the prayer wall. A tap opens the
+ * joining sheet again, to move it to other prayers or take it out.
  *
  * And the one question a campaign leaves behind, asked here and nowhere else,
  * once: when it has run its course, "Keep this name among those you pray
@@ -31,7 +30,7 @@ type MedallionPart = ComponentType<{ name: string; sub?: string | null; onOpen: 
  * Nothing is drawn while the reader carries none and none waits for its
  * answer, which in a closed build is always (lib/campaigns/useCarried.ts).
  */
-export function CampaignNames({ Medallion }: { Medallion: MedallionPart }) {
+export function CampaignNames({ Row }: { Row: RowPart }) {
   const { t, locale } = useTranslate();
   const list = useCarried();
   useCampaignUpkeep(useCampaignsOpen());
@@ -52,14 +51,14 @@ export function CampaignNames({ Medallion }: { Medallion: MedallionPart }) {
 
   return (
     <section aria-labelledby="diptych-campaigns" data-names="campaigns">
-      <h3 id="diptych-campaigns" className="rule-names-label">
+      <h2 id="diptych-campaigns" className="ui-heading">
         {t("community.prayerCampaigns")}
-      </h3>
+      </h2>
       {now.length > 0 ? (
-        <ul className="rule-meds">
+        <ul className="ui-group mt-3">
           {now.map((c) => (
             <li key={c.id} data-campaign-name="">
-              <Medallion
+              <Row
                 name={c.name}
                 // "Until Nov 16", as a name from the prayer wall says its day: the
                 // list's own name already says these are campaigns.

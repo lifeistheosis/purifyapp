@@ -98,35 +98,20 @@ export function LibrarySheet({
     const item: MyRuleItem = { kind: "prayer", rule: r.id, prayer: prayerId };
     const on = chosen.has(itemKey(item));
     return (
-      <li key={`${r.id}/${prayerId}`} className="flex items-center gap-3 py-2.5">
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span lang={r.lang} dir={textDir(r.lang)} className="font-heading text-ui font-semibold text-paper">
-            {title}
-          </span>
-          <span className="font-sans text-caption text-paper/50">
-            {[withRule ? ruleName(r) : null, t("today.minRead", { count: minutes })].filter(Boolean).join(" · ")}
-          </span>
-        </span>
-        <button
-          type="button"
-          aria-pressed={on}
-          aria-label={on ? t("prayers.mine.takeOut", { title }) : t("prayers.mine.addPrayer", { title })}
-          onClick={() => onToggle(item)}
-          className={cn(
-            "tap-press inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full motion-safe:transition-colors",
-            on ? "bg-accent text-on" : "text-paper/80 ring-1 ring-inset ring-paper/20 hover:text-paper",
-          )}
-        >
-          {on ? <Check size={17} /> : <Plus size={18} />}
-        </button>
-      </li>
+      <Choice
+        key={`${r.id}/${prayerId}`}
+        title={title}
+        lang={r.lang}
+        line={[withRule ? ruleName(r) : null, t("today.minRead", { count: minutes })].filter(Boolean).join(" · ")}
+        on={on}
+        onToggle={() => onToggle(item)}
+      />
     );
   };
 
   const groups = (["daily", "daily-life", "church-year", "devotional", "hours"] as LibraryGroup[])
     .map((g) => ({ g, rules: library.filter((r) => r.group === g) }))
     .filter(({ rules }) => rules.length > 0);
-  const namesOn = chosen.has("names");
 
   return (
     <Sheet open={open} onClose={onClose} title={t("prayers.mine.add")} desktop>
@@ -136,48 +121,31 @@ export function LibrarySheet({
 
       {q ? (
         found.length ? (
-          <ul className="divide-y divide-paper/10">{found.map(({ r, p }) => row(r, p.id, p.title, prayerMinutes(p, r.rule), true))}</ul>
+          <ul className="ui-group">{found.map(({ r, p }) => row(r, p.id, p.title, prayerMinutes(p, r.rule), true))}</ul>
         ) : (
-          <p className="py-6 font-sans text-detail text-paper/55">{t("bible.noMatches")}</p>
+          <p className="ui-line py-6">{t("bible.noMatches")}</p>
         )
       ) : (
-        <>
+        <div className="grid gap-6">
           {saved.length ? (
-            <section aria-labelledby="mine-lib-saved" className="mb-5">
-              <h3 id="mine-lib-saved" className="text-caption text-paper/55">
+            <section aria-labelledby="mine-lib-saved">
+              <h3 id="mine-lib-saved" className="ui-caption">
                 {t("prayers.mine.saved")}
               </h3>
-              <ul className="divide-y divide-paper/10">{saved.map(({ r, p }) => row(r, p.id, p.title, prayerMinutes(p, r.rule), true))}</ul>
+              <ul className="ui-group">{saved.map(({ r, p }) => row(r, p.id, p.title, prayerMinutes(p, r.rule), true))}</ul>
             </section>
           ) : null}
 
-          <ul className="mb-5 border-y border-paper/10">
-            <li className="flex items-center gap-3 py-2.5">
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="font-heading text-ui font-semibold text-paper">{t("prayers.mine.names")}</span>
-                <span className="font-sans text-caption text-paper/50">{t("prayers.mine.namesSub")}</span>
-              </span>
-              <button
-                type="button"
-                aria-pressed={namesOn}
-                aria-label={namesOn ? t("prayers.mine.takeOut", { title: t("prayers.mine.names") }) : t("prayers.mine.addPrayer", { title: t("prayers.mine.names") })}
-                onClick={() => onToggle({ kind: "names" })}
-                className={cn(
-                  "tap-press inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full motion-safe:transition-colors",
-                  namesOn ? "bg-accent text-on" : "text-paper/80 ring-1 ring-inset ring-paper/20 hover:text-paper",
-                )}
-              >
-                {namesOn ? <Check size={17} /> : <Plus size={18} />}
-              </button>
-            </li>
+          <ul className="ui-group">
+            <Choice title={t("prayers.mine.names")} line={t("prayers.mine.namesSub")} on={chosen.has("names")} onToggle={() => onToggle({ kind: "names" })} />
           </ul>
 
           {groups.map(({ g, rules }) => (
-            <section key={g} aria-labelledby={`mine-lib-${g}`} className="mb-5">
-              <h3 id={`mine-lib-${g}`} className="text-caption text-paper/55">
+            <section key={g} aria-labelledby={`mine-lib-${g}`}>
+              <h3 id={`mine-lib-${g}`} className="ui-caption">
                 {t(GROUP_KEY[g])}
               </h3>
-              <ul className="divide-y divide-paper/10">
+              <ul className="ui-group">
                 {rules.map((r) => {
                   const expanded = openRule === r.id;
                   const items: MyRuleItem[] = r.rule.prayers.map((p) => ({ kind: "prayer", rule: r.id, prayer: p.id }));
@@ -191,28 +159,19 @@ export function LibrarySheet({
                         onClick={() => setOpenRule(expanded ? null : r.id)}
                         className="ui-row"
                       >
-                        <span className="flex min-w-0 flex-1 flex-col">
-                          <span className="line-clamp-2 font-heading text-body font-semibold text-paper">{ruleName(r)}</span>
-                          <span className="font-sans text-ui text-quiet">
-                            {[tn("prayers.reader.prayerCount", r.rule.prayers.length), t("today.minRead", { count: r.rule.estimatedMinutes })].join(" · ")}
-                          </span>
+                        <span className="ui-words">
+                          {ruleName(r)}
+                          <small>{[tn("prayers.reader.prayerCount", r.rule.prayers.length), t("today.minRead", { count: r.rule.estimatedMinutes })].join(" · ")}</small>
                         </span>
-                        <ChevronDown size={15} className={cn("shrink-0 text-quiet motion-safe:transition-transform", expanded && "rotate-180")} />
+                        <ChevronDown size={16} className={cn("motion-safe:transition-transform", expanded && "rotate-180")} />
                       </button>
                       {expanded ? (
-                        <div id={`library-rule-${r.id}`} className="pb-3 ps-3">
-                          <button
-                            type="button"
-                            disabled={all}
-                            onClick={() => onAddAll(items)}
-                            className="ui-quiet mb-1"
-                          >
-                            {all ? <Check size={15} className="shrink-0" /> : <Plus size={15} className="shrink-0" />}
+                        <div id={`library-rule-${r.id}`} className="px-5 pb-4">
+                          <button type="button" disabled={all} onClick={() => onAddAll(items)} className="ui-quiet mb-2">
+                            {all ? <Check size={15} /> : <Plus size={15} />}
                             {all ? t("prayers.mine.allAdded") : t("prayers.mine.addAll")}
                           </button>
-                          <ul className="divide-y divide-paper/[0.07]">
-                            {r.rule.prayers.map((p) => row(r, p.id, p.title, prayerMinutes(p, r.rule), false))}
-                          </ul>
+                          <ul className="ui-group">{r.rule.prayers.map((p) => row(r, p.id, p.title, prayerMinutes(p, r.rule), false))}</ul>
                         </div>
                       ) : null}
                     </li>
@@ -221,8 +180,30 @@ export function LibrarySheet({
               </ul>
             </section>
           ))}
-        </>
+        </div>
       )}
     </Sheet>
+  );
+}
+
+/** One prayer to take into the rule, or out of it: its name, its line, and a plus that turns to a check. */
+function Choice({ title, line, lang, on, onToggle }: { title: string; line: string; lang?: string; on: boolean; onToggle: () => void }) {
+  const { t } = useTranslate();
+  return (
+    <li>
+      <button type="button" aria-pressed={on} aria-label={t(on ? "prayers.mine.takeOut" : "prayers.mine.addPrayer", { title })} onClick={onToggle} className="ui-row">
+        <span className="ui-words">
+          <span>
+            <bdi lang={lang} dir={textDir(lang)}>
+              {title}
+            </bdi>
+          </span>
+          <small>{line}</small>
+        </span>
+        <span aria-hidden className="rule-choice" data-on={on ? "" : undefined}>
+          {on ? <Check size={16} /> : <Plus size={18} />}
+        </span>
+      </button>
+    </li>
   );
 }
