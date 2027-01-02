@@ -1674,7 +1674,7 @@ export const SAINTS: Saint[] = [
  slug: "marina-the-great-martyr",
  pronoun: "her",
  byname: "Margaret of Antioch",
- iconUrl: "/saints/icons/marina-the-great-martyr.v2.jpg",
+ iconUrl: waits("/saints/icons/marina-the-great-martyr.v3.jpg", "/saints/icons/marina-the-great-martyr.v2.jpg"),
  name: "St. Marina the Great-Martyr",
  epithet: "Great-Martyr of Antioch in Pisidia · Margaret",
  born: "c. 255 (Antioch in Pisidia)",
@@ -4160,7 +4160,7 @@ export const SAINTS: Saint[] = [
   // a confirmed public-domain source before any verbatim text is ingested.
   {
     slug: "simeon-the-myrrh-streaming",
-    iconUrl: "/saints/icons/simeon-the-myrrh-streaming.jpg",
+    iconUrl: waits("/saints/icons/simeon-the-myrrh-streaming.v2.jpg", "/saints/icons/simeon-the-myrrh-streaming.jpg"),
     byname: "the Myrrh-streaming",
     name: "St. Simeon the Myrrh-streaming",
     epithet: "Grand Prince of Serbia · Founder of the Nemanjić Dynasty",
@@ -4303,7 +4303,7 @@ export const SAINTS: Saint[] = [
   },
   {
     slug: "niketas-the-goth",
-    iconUrl: "/saints/icons/niketas-the-goth.v2.jpg",
+    iconUrl: waits("/saints/icons/niketas-the-goth.v3.jpg", "/saints/icons/niketas-the-goth.v2.jpg"),
     name: "St. Niketas the Goth",
     byname: "The Great Martyr",
     epithet: "Greatmartyr among the Goths",
@@ -6443,7 +6443,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "galaction-and-episteme",
-    iconUrl: "/saints/icons/galaction-and-episteme.jpg",
+    iconUrl: waits("/saints/icons/galaction-and-episteme.v2.jpg", "/saints/icons/galaction-and-episteme.jpg"),
     name: "Sts. Galaction and Episteme",
     epithet: "Martyrs of Emesa · Husband and wife",
     reposed: "3rd century (Emesa in Phoenicia)",
@@ -6618,7 +6618,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "matrona-of-constantinople",
-    iconUrl: "/saints/icons/matrona-of-constantinople.jpg",
+    iconUrl: waits("/saints/icons/matrona-of-constantinople.v2.jpg", "/saints/icons/matrona-of-constantinople.jpg"),
     name: "St. Matrona of Constantinople",
     epithet: "Matrona of Perga · Nun",
     born: "Perga in Pamphylia",
@@ -6905,7 +6905,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "plato-and-romanus",
-    iconUrl: "/saints/icons/plato-and-romanus.jpg",
+    iconUrl: waits("/saints/icons/plato-and-romanus.v2.jpg", "/saints/icons/plato-and-romanus.jpg"),
     name: "Sts. Plato and Romanus",
     epithet: "Martyrs",
     reposed: "Early 4th century, in the Great Persecution",
@@ -7007,7 +7007,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "proclus-of-constantinople",
-    iconUrl: "/saints/icons/proclus-of-constantinople.jpg",
+    iconUrl: waits("/saints/icons/proclus-of-constantinople.v2.jpg", "/saints/icons/proclus-of-constantinople.jpg"),
     name: "St. Proclus of Constantinople",
     epithet: "Archbishop of Constantinople",
     reposed: "5th century (Constantinople)",
@@ -7103,7 +7103,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "amphilochius-of-iconium",
-    iconUrl: "/saints/icons/amphilochius-of-iconium.jpg",
+    iconUrl: waits("/saints/icons/amphilochius-of-iconium.v2.jpg", "/saints/icons/amphilochius-of-iconium.jpg"),
     name: "St. Amphilochius of Iconium",
     epithet: "Bishop of Iconium",
     reposed: "Late 4th century (Iconium)",
@@ -7366,7 +7366,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "paramonus-and-the-370",
-    iconUrl: "/saints/icons/paramonus-and-the-370.jpg",
+    iconUrl: waits("/saints/icons/paramonus-and-the-370.v2.jpg", "/saints/icons/paramonus-and-the-370.jpg"),
     name: "St. Paramonus and the 370 Martyrs",
     epithet: "Martyrs under Decius",
     reposed: "250, under Decius",
@@ -7906,7 +7906,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "sebastian-and-companions",
-    iconUrl: "/saints/icons/sebastian-and-companions.jpg",
+    iconUrl: waits("/saints/icons/sebastian-and-companions.v2.jpg", "/saints/icons/sebastian-and-companions.jpg"),
     name: "St. Sebastian and his Companions",
     byname: "Sebastian of Rome",
     epithet: "Martyrs of Rome under Diocletian",
@@ -8071,7 +8071,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "chrysogonus",
-    iconUrl: "/saints/icons/chrysogonus.jpg",
+    iconUrl: waits("/saints/icons/chrysogonus.v2.jpg", "/saints/icons/chrysogonus.jpg"),
     name: "St. Chrysogonus",
     epithet: "Martyr · Teacher of St. Anastasia",
     reposed: "304, under Diocletian",
@@ -8123,7 +8123,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "niphon-of-cyprus",
-    iconUrl: "/saints/icons/niphon-of-cyprus.jpg",
+    iconUrl: waits("/saints/icons/niphon-of-cyprus.v2.jpg", "/saints/icons/niphon-of-cyprus.jpg"),
     name: "St. Niphon of Cyprus",
     epithet: "Bishop in Cyprus",
     reposed: "4th century",
