@@ -37,8 +37,10 @@ describe("a page, not a sheet", () => {
     expect(writeHrefFor("a b")).toBe("/journal/write?entry=a%20b");
     // The page being written is the kept draft, looked at in the page's first frame on the device, so it arrives whole.
     expect(page).toContain("(readDraft() ?? BLANK)");
-    expect(page).toContain("const [first] = useState(lookAt);");
-    expect(page).toContain("new URLSearchParams(window.location.search).get(\"entry\")");
+    expect(page).toContain("const [first] = useState(() => lookAt(entry));");
+    // By the router's address, never the window's: that one is still the page being left in the first frame.
+    expect(page).toContain("const search = useSearchParams();");
+    expect(page).toContain("useEffect(() => openPage(entry), [entry]);");
   });
 
   it("every way the journal opened the sheet goes to the page, and the sheet is not mounted there", () => {

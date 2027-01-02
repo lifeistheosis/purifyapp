@@ -76,7 +76,8 @@ export function TodayPage({ line, children }: { /** What is in the journal, in o
             <T k="journal.title" />
           </h1>
           <p data-journal-count="" className="ui-line mt-1 min-h-[21px]">
-            {line}
+            {/* A count, a word and a date: one run, so none of them trades places with another in Arabic or Urdu. */}
+            <bdi>{line}</bdi>
           </p>
         </div>
         <div className="row-start-2 self-end pt-4">

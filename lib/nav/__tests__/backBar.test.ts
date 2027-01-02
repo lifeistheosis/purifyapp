@@ -246,7 +246,7 @@ describe("NativeBackBar exclusions vs the tree", () => {
       .replace(/\/\*[\s\S]*?\*\//g, "")
       .replace(/^\s*\/\/.*$/gm, "");
     expect(source).toContain("return mounted ? <Opened /> : <Head />;");
-    expect(source).toContain("return <Writing first={first} />;");
+    expect(source).toContain("return <Writing first={first} fromVerse={openedFromVerse(search.toString())} />;");
     const writing = source.slice(source.indexOf("function Writing("));
     expect(writing).toMatch(/return \(\s*<>\s*<Head onBack=\{back\} onDone=\{done\}/);
     const head = source.slice(source.indexOf("function Head("), source.indexOf("function Writing("));

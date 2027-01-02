@@ -403,7 +403,11 @@ describe("the journal's own screen goes through the rule", () => {
     // Its first frame shows that same page, only looked at: nothing is kept or taken while it is drawn.
     const look = page.slice(page.indexOf("function pageAsked("), page.indexOf("/** The same page, opened"));
     expect(look).toContain("wouldOpen(asked)");
-    expect(look).toContain("askedJournalPage()");
+    expect(look).toContain("askedJournalPage() ?? entry");
+    // The address is the router's: in the first frame of a page switched to, the window's is still the page being left,
+    // and a page opened from its row came up with nothing on it (found on the export, January 2, 2027).
+    expect(page).toContain('const [entry] = useState(() => search.get("entry"));');
+    expect(page.replace(/^\s*\/\/.*$/gm, "")).not.toContain("location.search");
     expect(look).not.toMatch(/writeDraft|openKeeping|takeJournal|clearDraft/);
   });
 });

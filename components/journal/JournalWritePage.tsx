@@ -52,7 +52,7 @@
 // A verse's note opened from the journal's list is words alone here too, as
 // it is kept on its verse: no kind, no title, no control.
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
@@ -90,31 +90,24 @@ const BLANK: JournalDraft = { kind: "reflection", body: "" };
 // On the server there is no page to mark, and useLayoutEffect only warns.
 const useHoldEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-/** The kept page asked for, by its id: from a gathering, or in the page's own address. */
-function pageAsked(): JournalDraft | null {
-  let id = askedJournalPage();
-  if (!id) {
-    try {
-      id = new URLSearchParams(window.location.search).get("entry");
-    } catch {
-      id = null;
-    }
-  }
+/** The kept page asked for, by its id: from a gathering, or in the page's own address (`entry`). */
+function pageAsked(entry: string | null): JournalDraft | null {
+  const id = askedJournalPage() ?? entry;
   const asked = id ? readRecords().find((r) => r.id === id && !r.deletedAt) : undefined;
   return asked ? { kind: asked.kind, body: asked.body, prompt: asked.prompt, source: asked.source, editing: asked.id } : null;
 }
 
 /** The page to draw: the one asked for, else the one being written, else a new one. Only looked at. */
-function lookAt(): JournalDraft {
-  const asked = pageAsked();
+function lookAt(entry: string | null): JournalDraft {
+  const asked = pageAsked(entry);
   return asked ? wouldOpen(asked) : (readDraft() ?? BLANK);
 }
 
 /** The same page, opened: what waits is kept before another page opens, and the same page goes on (lib/journal/waiting.ts). */
-function openPage(): void {
+function openPage(entry: string | null): void {
   // The ask to open the journal on this page is answered here.
   takeJournalOpen();
-  const asked = pageAsked();
+  const asked = pageAsked(entry);
   takeJournalPage();
   writeDraft(asked ? openKeeping(asked) : (readDraft() ?? BLANK));
 }
@@ -141,9 +134,13 @@ export function JournalWritePage() {
 }
 
 function Opened() {
-  const [first] = useState(lookAt);
-  useEffect(openPage, []);
-  return <Writing first={first} />;
+  // The address as the router has it. In the first frame of a page switched to inside the app the window's own is still the
+  // page being left, and a page opened from its row in the journal came up with nothing on it.
+  const search = useSearchParams();
+  const [entry] = useState(() => search.get("entry"));
+  const [first] = useState(() => lookAt(entry));
+  useEffect(() => openPage(entry), [entry]);
+  return <Writing first={first} fromVerse={openedFromVerse(search.toString())} />;
 }
 
 /** The page's head: the way back, the day it is of, and the one Done. */
@@ -217,7 +214,7 @@ function useStanding(on: boolean): { standing: "here" | "going" | "gone"; drop: 
   return { standing: on ? "here" : held ? "going" : "gone", drop: () => setHeld(false) };
 }
 
-function Writing({ first }: { first: JournalDraft }) {
+function Writing({ first, fromVerse }: { first: JournalDraft; /** Opened from its verse: it draws no Open back to it (lib/journal/openVerseNote.ts). */ fromVerse: boolean }) {
   const { t } = useTranslate();
   const router = useRouter();
   const locked = usePlusFeatures() === false;
@@ -241,8 +238,6 @@ function Writing({ first }: { first: JournalDraft }) {
   };
   const isNote = draft.editing?.startsWith("note:") ?? false;
   const [written] = useState(() => writtenOn(first.editing));
-  // A verse's note opened from its verse draws no Open back to it: the reader came from there (lib/journal/openVerseNote.ts).
-  const [fromVerse] = useState(() => openedFromVerse(window.location.search));
   const editor = usePage(true, draft.body, (body) => change({ ...draft, body }));
   const empty = isNote ? draft.body.trim().length === 0 : pageIsEmpty(editor.page);
   // A saved page may be shared (step 3), and its sharing stopped; a verse's note and a page not yet kept may not.
