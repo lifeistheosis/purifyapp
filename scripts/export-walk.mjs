@@ -8485,15 +8485,13 @@ await section(48, async () => {
     await ctx.close();
   }
 });
-// ---- 50. A Community profile, free and with Plus (1.8, r3-28 A; notes 75, 81).
-// The owner's pick of 2026-10-31: "A, fade and doors. Two for normal users,
-// one for plus users." A reader's profile set like a saint's page: a soft
-// light at the top where a Plus banner fades in, the picture in the middle in
-// its frame, the name in Lora, the status as one quiet line, then the doors,
-// About, Badges and Posts. A free reader's profile is black, white and grey;
-// a Plus member's may wear the Church's colours and gold. No streak, and the
-// streak's badges are prayer rope medals with no number (refinement 4).
-// The export has no server, so the walk plays the website: two SAMPLE
+// ---- 50. A Community profile, free and with Plus (drawn anew for N41 and N47, 2027-01-02).
+// A band of cloth with its hem, the face in its round on the hem at the start, the name under it, then one page to
+// scroll: the reader's words, their saint, their verse, the facts, the badges and the posts. No doors. A free reader's
+// profile is black, white and grey; a Plus member's may wear the Church's colors and gold, and a theme is a whole look
+// of its own. No streak, and the streak's badges are prayer rope medals with no number. The sheet is one height from its
+// first frame, nothing on it is blurred, and what moves plays once and then stands (N47).
+// The export has no server, so the walk plays the website: SAMPLE
 // readers answer /api/community/profile and a verse's words /api/bible/verse
 // (no one real, nothing from production). Each profile is opened the app's
 // way, /community/#@handle, on all five palettes.
@@ -8610,14 +8608,14 @@ await section(50, async () => {
       .waitForFunction(
         (h) => {
           const card = document.querySelector("[data-profile-card]");
-          return !!card && card.innerText.includes(`@${h}`) && !!card.querySelector("[data-profile-doors]");
+          return !!card && card.innerText.includes(`@${h}`) && !!card.querySelector("#profile-badges");
         },
         handle,
         { timeout: 25000 },
       )
       .catch(() => {});
-    // The banner fades in over 900ms, the effect joins after the slide.
-    await page.waitForTimeout(1600);
+    // The badges are built once the sheet has risen; a moment more for what fades in.
+    await page.waitForTimeout(900);
   }
 
   // Every colour the card wears, from every element and its ::before and
@@ -8643,6 +8641,13 @@ await section(50, async () => {
       const alphaOf = (v) => (v === undefined ? 1 : v.endsWith("%") ? parseFloat(v) / 100 : parseFloat(v));
       const read = (text, where) => {
         if (!text || text === "none") return;
+        // A cloth is a drawing in the style itself (components/community/profile/art/): its own colors are read too.
+        for (const u of text.matchAll(/url\("data:image\/svg\+xml[^"]*"\)/g)) {
+          for (const m of decodeURIComponent(u[0]).matchAll(/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi)) {
+            const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join("") : m[1];
+            found.push({ where: `${where}, its drawing`, value: m[0], alpha: 1, ...lch(parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)) });
+          }
+        }
         for (const m of text.matchAll(/rgba?\(([\d.]+),?\s*([\d.]+),?\s*([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\)/g)) {
           const alpha = alphaOf(m[4]);
           if (alpha === 0) continue;
@@ -8686,38 +8691,46 @@ await section(50, async () => {
     page.evaluate(() => {
       const card = document.querySelector("[data-profile-card]");
       const r = (el) => (el ? el.getBoundingClientRect() : null);
-      const name = card?.querySelector("#profile-name");
-      const pic = card?.querySelector("[data-community-avatar]");
-      const status = card?.querySelector("[data-profile-status]");
-      const doors = [...(card?.querySelectorAll("[data-profile-doors] [role=tab]") ?? [])];
       const cs = (el) => (el ? getComputedStyle(el) : null);
+      const name = card?.querySelector("#profile-name");
+      const disc = card?.querySelector(".pf-disc");
+      const hem = card?.querySelector(".pf-hem");
+      const status = card?.querySelector("[data-profile-status]");
+      const all = card ? [card.parentElement, ...card.parentElement.querySelectorAll("*")] : [];
       return {
-        card: r(card) && { left: r(card).left, width: r(card).width },
-        island: card?.classList.contains("dark-island") ?? false,
+        card: card ? { left: r(card).left, top: Math.round(r(card).top), width: r(card).width, height: Math.round(r(card).height) } : null,
+        themed: card?.classList.contains("theme-island") ?? false,
         top: card?.querySelector("[data-profile-top]")?.getAttribute("data-profile-top") ?? null,
-        cloth: card?.querySelector(".profile-cloth") ? cs(card.querySelector(".profile-cloth")).backgroundColor : null,
-        picX: pic ? r(pic).left + r(pic).width / 2 : null,
-        nameX: name ? r(name).left + r(name).width / 2 : null,
+        cloth: card?.querySelector(".pf-cloth > .pf-weave") ? cs(card.querySelector(".pf-cloth > .pf-weave")).backgroundColor : null,
+        woven: /^url\("data:image\/svg/.test(cs(card?.querySelector(".pf-cloth > .pf-weave"))?.backgroundImage ?? ""),
+        // The round stands half on the cloth: its middle is the hem's own.
+        disc: disc ? { left: r(disc).left, size: r(disc).width, mid: r(disc).top + r(disc).height / 2 } : null,
+        hem: hem ? { top: r(hem).top, bottom: r(hem).bottom } : null,
+        nameX: name ? r(name).left : null,
+        nameSize: cs(name)?.fontSize ?? "",
         nameFont: cs(name)?.fontFamily ?? "",
         nameWeight: cs(name)?.fontWeight ?? "",
         nameColour: cs(name?.querySelector("span"))?.color ?? "",
         nameClass: name?.querySelector("span")?.className ?? "",
         ground: cs(card)?.backgroundColor ?? "",
         status: status ? { text: status.textContent, bg: cs(status).backgroundColor, border: cs(status).borderTopWidth } : null,
-        // Since the fifteen screens' round 1 (one small choice, one form) the doors are the house's
-        // track, each its name alone, taking a 44px touch (.hit-44's own box), as Settings draws a choice.
-        track: card?.querySelector("[data-profile-doors]")?.classList.contains("set-track") ?? false,
-        doors: doors.map((d) => ({
-          label: d.textContent.trim(),
-          on: d.getAttribute("aria-selected") === "true",
-          icon: Boolean(d.querySelector("svg")),
-          touch: Math.round(Math.max(r(d).height, parseFloat(getComputedStyle(d, "::after").minHeight) || 0)),
-        })),
-        frame: card?.querySelector("[data-frame]")?.getAttribute("data-frame") ?? null,
-        effect: card?.querySelector(".pfx")?.className ?? null,
-        motion: card?.querySelector(".banner-motion")?.className ?? null,
+        doors: card?.querySelectorAll("[role=tab]").length ?? -1,
+        parts: [...(card?.querySelectorAll(".pf-part > h3") ?? [])].map((h) => h.textContent.trim()),
+        frame: card?.querySelector(".pf-disc [data-frame]")?.getAttribute("data-frame") ?? null,
+        effect: card?.querySelector("[data-effect]")?.getAttribute("data-effect") ?? null,
+        motion: card?.querySelector("[data-light]")?.getAttribute("data-light") ?? null,
+        feet: card?.querySelectorAll(".pf-foot").length ?? 0,
+        // Nothing of the sheet, nor what lies over the page behind it, is blurred or filtered (N47).
+        filtered: all.filter((el) => { const c = cs(el); return (c.filter && c.filter !== "none") || (c.backdropFilter && c.backdropFilter !== "none"); }).map((el) => String(el.className?.baseVal ?? el.className).split(" ")[0] || el.tagName),
         text: card?.innerText ?? "",
       };
+    });
+  /** What still moves inside the sheet, and what would for ever. */
+  const moving = (page) =>
+    page.evaluate(() => {
+      const card = document.querySelector("[data-profile-card]");
+      const runs = document.getAnimations().filter((a) => card?.contains(a.effect?.target ?? null));
+      return { now: runs.filter((a) => a.playState === "running").map((a) => a.animationName ?? a.transitionProperty ?? "?"), forEver: runs.filter((a) => a.effect.getComputedTiming().iterations === Infinity).map((a) => a.animationName ?? "?") };
     });
 
   // The luminance contrast of two computed colours, as WCAG reckons it.
@@ -8734,17 +8747,18 @@ await section(50, async () => {
     await show(page, FREE.handle);
     const f = await face(page);
     must(Boolean(f.card), "a free reader's profile opens over Community, from /community/#@handle");
-    must(f.top === "plain", `a free reader with no banner has a plain top (${f.top})`);
-    must(f.picX !== null && f.card && Math.abs(f.picX - (f.card.left + f.card.width / 2)) <= 2 && Math.abs(f.nameX - f.picX) <= 2, `the picture and the name stand in the middle (${Math.round(f.picX)} and ${Math.round(f.nameX)}, the card's middle ${Math.round(f.card.left + f.card.width / 2)})`);
-    must(/dm sans/i.test(f.nameFont) && f.nameWeight === "600", `the name is DM Sans at 600 (${f.nameFont.split(",")[0]} ${f.nameWeight})`);
-    must(Boolean(f.status) && f.status.text.includes(FREE.status) && /^rgba\(0, 0, 0, 0\)$|transparent/.test(f.status.bg) && f.status.border === "0px", `the status is one quiet line, no bubble (${f.status ? `${f.status.bg}, border ${f.status.border}` : "missing"})`);
-    must(!/streak/i.test(f.text) && !/\b\d+-day\b/.test(f.text), "no streak on the profile, and no count of days");
-    const doorNames = [en["profile.tabAbout"], en["profile.tabBadges"], en["profile.tabPosts"]];
-    must(f.doors.map((d) => d.label).join("|") === doorNames.join("|") && f.doors[0].on, `three doors, About open: ${f.doors.map((d) => `${d.label}${d.on ? " (open)" : ""}`).join(", ")}`);
+    must(f.top === "plain" && f.woven, `a free reader with no banner has the plain cloth, woven (${f.top}${f.woven ? "" : ", no cloth"})`);
     must(
-      f.track && f.doors.every((d) => !d.icon && d.touch >= 44),
-      `the doors are the house's track, each its name alone, 44px to the touch (${f.track ? "the track" : "no track"}: ${f.doors.map((d) => `${d.label} ${d.icon ? "with an icon" : "a name"} ${d.touch}px`).join(", ")})`,
+      Boolean(f.disc && f.hem) && f.disc.left - f.card.left <= 24 && f.disc.mid >= f.hem.top && f.disc.mid <= f.hem.bottom && Math.abs(f.nameX - f.disc.left) <= 2,
+      `the face stands on the hem at the start, and the name under it (the face ${Math.round(f.disc?.left ?? -1)}px in, its middle at ${Math.round(f.disc?.mid ?? -1)}, the hem ${Math.round(f.hem?.top ?? -1)} to ${Math.round(f.hem?.bottom ?? -1)}; the name ${Math.round(f.nameX ?? -1)}px in)`,
     );
+    must(/dm sans/i.test(f.nameFont) && f.nameWeight === "600" && f.nameSize === "28px", `the name is DM Sans at 600, 28px (${f.nameFont.split(",")[0]} ${f.nameWeight}, ${f.nameSize})`);
+    must(Boolean(f.status) && f.status.text.includes(FREE.status) && /^rgba\(0, 0, 0, 0\)$|transparent/.test(f.status.bg) && f.status.border === "0px", `the status is one line of their own, no bubble (${f.status ? `${f.status.bg}, border ${f.status.border}` : "missing"})`);
+    must(!/streak/i.test(f.text) && !/\b\d+-day\b/.test(f.text), "no streak on the profile, and no count of days");
+    must(f.doors === 0 && f.parts.join("|") === [en["profile.tabBadges"], en["profile.tabPosts"]].join("|"), `one page, no doors: the badges and the posts stand under the words (${f.doors} doors; ${f.parts.join(", ") || "no parts"})`);
+    must(f.filtered.length === 0, `nothing of it is blurred or filtered${f.filtered.length ? `: ${f.filtered.slice(0, 4).join(", ")}` : ""}`);
+    const rest = await moving(page);
+    must(rest.now.length === 0 && rest.forEver.length === 0, `and at rest nothing on it moves (${[...rest.now, ...rest.forEver].slice(0, 4).join(", ") || "still"})`);
     const free = await colours(page);
     must(Array.isArray(free) && free.length > 20 && free.filter(gold).length === 0, `a free profile wears no gold (${free ? list(free.filter(gold)) || `${free.length} colours, none gold` : "no card"})`);
     must(Array.isArray(free) && free.filter(hued).length === 0, `nor any colour but black, white and grey (${free ? list(free.filter(hued)) || "none" : "no card"})`);
@@ -8789,46 +8803,39 @@ await section(50, async () => {
     }
 
     // Badges: a case of medals, the tapped one lit with its meaning; the rope with no number.
-    // The open door's panel is the profile's own: Community, under the card,
-    // has a panel of its own too (Talk together's half), first on the page.
-    const OPEN_DOOR = '[data-profile-card] [role=tabpanel]:not([aria-hidden="true"])';
-    const card = page.locator("[data-profile-card]");
-    if (await tap(card.getByRole("tab", { name: en["profile.tabBadges"] }))) {
-      await page.waitForTimeout(500);
-      const rope = page.locator(`${OPEN_DOOR} button:has([data-medal="streak_7"])`);
-      await tap(rope);
+    const CASE = '[data-profile-card] section[aria-labelledby="profile-badges"]';
+    await page.evaluate((sel) => document.querySelector(sel)?.scrollIntoView({ block: "center" }), CASE);
+    await page.waitForTimeout(300);
+    if (await tap(page.locator(`${CASE} button:has([data-medal="streak_7"])`))) {
       await page.waitForTimeout(500);
       const badges = await page.evaluate((sel) => {
         const panel = document.querySelector(sel);
         const medal = panel?.querySelector('button [data-medal="streak_7"]');
         return {
-          medals: panel?.querySelectorAll("[data-medal]").length ?? 0,
+          medals: panel?.querySelectorAll("button [data-medal]").length ?? 0,
           pressed: panel?.querySelector('button[aria-pressed="true"] [data-medal]')?.getAttribute("data-medal") ?? null,
-          knots: medal ? medal.querySelectorAll('circle[r="3.7"]').length : 0,
+          // The knots are one ring of round dots (components/community/profile/ProfileBadges.tsx, dotted): as many as its length holds. The rim's own beads are finer, at 41.2.
+          knots: medal ? [...medal.querySelectorAll('circle[stroke-dasharray]:not([r="41.2"])')].map((c) => Math.round((2 * Math.PI * c.r.baseVal.value) / parseFloat(c.getAttribute("stroke-dasharray").trim().split(/[\s,]+/)[1]))) : [],
           words: medal ? medal.textContent : null,
-          meaning: panel?.querySelector("[aria-live]")?.textContent ?? "",
+          meaning: [...(panel?.querySelectorAll('[aria-live] > :not([aria-hidden="true"])') ?? [])].map((el) => el.textContent).join(" "),
         };
-      }, OPEN_DOOR);
-      must(badges.medals === FREE.badges.length + 1, `the Badges door is a case of ${FREE.badges.length} medals and the lit one's meaning (${badges.medals} medals)`);
+      }, CASE);
+      must(badges.medals === FREE.badges.length, `the badges are a case of ${FREE.badges.length} medals (${badges.medals})`);
       must(badges.pressed === "streak_7" && badges.meaning.includes(en["profile.badgeAbout.streak_7"]), `the medal tapped is lit, and says what it means (${badges.pressed}: ${badges.meaning.slice(0, 60)})`);
-      must(badges.knots === 14 && badges.words === "", `Seven Days is a prayer rope of seven knots, with no number (${badges.knots / 2} knots, words "${badges.words}")`);
+      must(badges.knots.length > 0 && badges.knots.every((n) => n === 7) && badges.words === "", `Seven Days is a prayer rope of seven knots, with no number (${badges.knots.join(", ") || "no"} knots, words "${badges.words}")`);
       await page.screenshot({ path: path.join(SHOTS, "profile-free-badges.png") });
-      // Choosing a badge moves nothing (build 95 note 12, "badge UI moving"):
-      // the card under the case held the lit badge's words alone, so a badge
-      // of three lines after one of two grew it by a line, and the sheet,
-      // pinned to the foot of the phone, jumped with it. Every badge tapped
-      // in turn, with motion on, the sheet's top and the card's height read
-      // on every frame while it settles.
+      // Choosing a badge moves nothing (build 95 note 12, "badge UI moving"): the card under the case keeps one height
+      // for every badge's words. Every badge tapped in turn, with motion on, read on every frame while it settles.
       const held = [];
       for (const b of FREE.badges) {
-        if (!(await tap(page.locator(`${OPEN_DOOR} #badge-${b.id} button`)))) continue;
+        if (!(await tap(page.locator(`${CASE} #badge-${b.id} button`)))) continue;
         for (let i = 0; i < 8; i++) {
           held.push(
             await page.evaluate((sel) => {
               const sheet = document.querySelector("[data-profile-card]")?.getBoundingClientRect();
               const foot = document.querySelector(sel)?.querySelector("[aria-live]")?.getBoundingClientRect();
               return { top: Math.round(sheet?.top ?? -1), card: Math.round(foot?.height ?? -1) };
-            }, OPEN_DOOR),
+            }, CASE),
           );
           await page.waitForTimeout(50);
         }
@@ -8840,52 +8847,51 @@ await section(50, async () => {
         `choosing each of the ${FREE.badges.length} badges moves nothing: the sheet's top and the card's height hold (tops ${tops.join(", ")}; card ${heights.join(", ")}px)`,
       );
     }
-    if (await tap(card.getByRole("tab", { name: en["profile.tabPosts"] }))) {
-      await page.waitForTimeout(400);
-      const post = await page.evaluate((sel) => document.querySelector(sel)?.textContent ?? "", OPEN_DOOR);
-      must(post.includes(FREE.posts[0].title), `the Posts door holds their posts (${post.replace(/\s+/g, " ").trim().slice(0, 60) || "nothing"})`);
-    }
+    // Under the badges, their posts; and once the head has gone up, whose profile it is stands at the top.
+    const foot = await page.evaluate(async () => {
+      const card = document.querySelector("[data-profile-card]");
+      const body = card?.querySelector(".overflow-y-auto");
+      const bar = card?.querySelector(".pf-bar");
+      const before = bar?.hasAttribute("data-on") ?? null;
+      body?.scrollTo({ top: body.scrollHeight });
+      await new Promise((r) => setTimeout(r, 500));
+      const said = { before, after: bar?.hasAttribute("data-on") ?? null, name: bar?.textContent?.trim() ?? "", posts: card?.querySelector('section[aria-labelledby="profile-posts"]')?.textContent ?? "" };
+      body?.scrollTo({ top: 0 });
+      await new Promise((r) => setTimeout(r, 500));
+      return { ...said, back: bar?.hasAttribute("data-on") ?? null };
+    });
+    must(foot.posts.includes(FREE.posts[0].title), `their posts stand under the badges (${foot.posts.replace(/\s+/g, " ").trim().slice(0, 60) || "nothing"})`);
+    must(foot.after === true && foot.name === FREE.name && foot.back === false, `scrolled, the sheet's top says whose it is, and at its head it does not (${foot.name || "no name"}; down ${foot.after}, up again ${foot.back})`);
     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
-  // ── A reader with many posts, on a phone and on a computer (2.1, his word of 2026-12-11).
-  // About scrolls no further than its own words, and Posts and About again leave the card as it stood.
+  // ── A reader with many posts, on a phone and on a computer (2.1, his word of 2026-12-11: "you are allowed to scroll
+  // down and theres nothing"). The sheet is as tall for them as for a reader with one post, its foot is its last post,
+  // and there is no empty room under it.
   for (const [width, height, phone] of [[390, 844, true], [1280, 900, false]]) {
     const { ctx, page } = await opened({}, { width, height, phone });
-    await show(page, MANY.handle);
-    await page.waitForTimeout(900);
     const measure = () =>
-      page.evaluate(() => {
+      page.evaluate(async () => {
         const card = document.querySelector("[data-profile-card]");
         const body = card?.querySelector(".overflow-y-auto");
-        const words = card?.querySelector('[role=tabpanel]:not([aria-hidden="true"])')?.firstElementChild;
-        if (!card || !body || !words) return null;
-        const box = body.getBoundingClientRect();
-        const pad = parseFloat(getComputedStyle(body.lastElementChild).paddingBottom) || 0;
-        const end = words.getBoundingClientRect().bottom - box.top + body.scrollTop;
+        const last = [...(card?.querySelectorAll(".pf-post") ?? [])].pop();
+        if (!card || !body || !last) return null;
         const c = card.getBoundingClientRect();
-        return { top: Math.round(c.top), height: Math.round(c.height), scroll: body.scrollHeight - body.clientHeight, need: Math.max(0, Math.ceil(end + pad - body.clientHeight)) };
+        body.scrollTo({ top: body.scrollHeight });
+        await new Promise((r) => setTimeout(r, 300));
+        const under = Math.round(body.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom);
+        const out = { top: Math.round(c.top), height: Math.round(c.height), scroll: Math.round(body.scrollHeight - body.clientHeight), posts: card.querySelectorAll(".pf-post").length, under };
+        body.scrollTo({ top: 0 });
+        return out;
       });
-    const about = await measure();
-    must(Boolean(about) && about.scroll <= about.need + 2, `${width}px: About scrolls no further than its own words (${about ? `${about.scroll}px of scroll, ${about.need}px needed` : "no card"})`);
-    const doors = page.locator("[data-profile-card]");
-    // A finger on the phone, the mouse on the computer, which has no touch.
-    const press = (where) => (phone ? tap(where) : where.click({ timeout: 5000 }).then(() => true, () => false));
-    const turned = [];
-    if (await press(doors.getByRole("tab", { name: en["profile.tabPosts"] }))) {
-      await page.waitForTimeout(600);
-      turned.push(await measure());
-      if (await press(doors.getByRole("tab", { name: en["profile.tabAbout"] }))) {
-        await page.waitForTimeout(600);
-        turned.push(await measure());
-      }
-    }
-    const [posts, back] = turned;
-    must(Boolean(posts) && posts.scroll > 0, `${width}px: the Posts door scrolls through all ${MANY.posts.length} posts (${posts ? `${posts.scroll}px` : "not opened"})`);
-    must(
-      Boolean(about && posts && back) && [posts, back].every((m) => Math.abs(m.top - about.top) <= 1 && Math.abs(m.height - about.height) <= 1),
-      `${width}px: Posts and About again leave the card as it stood (${[about, posts, back].map((m) => (m ? `${m.top}/${m.height}` : "none")).join(", ")})`,
-    );
+    await show(page, FREE.handle);
+    const one = await measure();
+    await show(page, MANY.handle);
+    await page.waitForTimeout(400);
+    const many = await measure();
+    must(Boolean(one && many) && one.top === many.top && one.height === many.height, `${width}px: a reader with one post and one with ${MANY.posts.length} have one sheet (${[one, many].map((m) => (m ? `${m.top}/${m.height}` : "none")).join(", ")})`);
+    must(Boolean(many) && many.posts === MANY.posts.length && many.scroll > (one?.scroll ?? 0), `${width}px: it scrolls through all ${MANY.posts.length} posts (${many ? `${many.posts} posts, ${many.scroll}px` : "none"})`);
+    must(Boolean(one && many) && [one, many].every((m) => m.under >= 8 && m.under <= 72), `${width}px: and ends under the last of them, with no empty room (${[one, many].map((m) => (m ? `${m.under}px` : "none")).join(", ")})`);
     await ctx.close();
   }
   // With motion on and the profile answering late, as a phone's network does, that sheet goes up once and never
@@ -8926,27 +8932,38 @@ await section(50, async () => {
     await show(page, PLUS.handle);
     const f = await face(page);
     const plus = await colours(page);
-    must(f.top === "banner" && f.cloth === "rgb(31, 58, 107)", `a Plus member's banner fades in at the top, the Theotokos' blue as cloth (${f.top}, ${f.cloth})`);
+    must(f.top === "banner" && f.cloth === "rgb(31, 58, 107)" && f.woven, `a Plus member's band is their own color, the Theotokos' blue, woven (${f.top}, ${f.cloth})`);
+    must(f.themed && f.feet === 1, `their theme is a look of its own, and its hem ends the page (${f.themed ? "themed" : "no theme"}, ${f.feet} at the foot)`);
     must(f.frame === "candle", `in the candle frame (${f.frame})`);
     must(Array.isArray(plus) && plus.some(gold), `and may wear gold (${plus ? list(plus.filter(gold)) : "no card"})`);
-    must(/name-color-gilded/.test(f.nameClass) && /pfx-gold-dust/.test(f.effect ?? "") && /pfx-quiet/.test(f.effect ?? "") && /banner-motion-rays/.test(f.motion ?? ""), `the gilded name, gold dust thinning behind the words, Dome light (${f.nameClass}; ${f.effect}; ${f.motion})`);
+    must(/name-color-gilded/.test(f.nameClass) && f.effect === "gold-dust" && f.motion === "rays", `the gilded name, gold dust on the band, Dome light (${f.nameClass.split(" ").pop()}; ${f.effect}; ${f.motion})`);
+    must(f.filtered.length === 0, `nothing of it is blurred or filtered${f.filtered.length ? `: ${f.filtered.slice(0, 4).join(", ")}` : ""}`);
+    // The effect keeps to the band: no speck stands over a word.
+    const inBand = await page.evaluate(() => [...document.querySelectorAll("[data-profile-card] .pf-scene")].every((el) => el.closest(".pf-cloth")));
+    must(inBand, "the effect keeps to the band");
+    // It plays once: within its longest way everything has come to rest, and nothing was ever to go on for ever.
+    const began = Date.now();
+    let left = await moving(page);
+    const forEver = left.forEver;
+    while (left.now.length > 0 && Date.now() - began < 12000) {
+      await page.waitForTimeout(250);
+      left = await moving(page);
+    }
+    must(left.now.length === 0 && forEver.length === 0, `what moves on it plays once and then stands (${left.now.length ? `still moving: ${left.now.slice(0, 4).join(", ")}` : `at rest after ${((Date.now() - began) / 1000).toFixed(1)}s`}${forEver.length ? `; for ever: ${forEver.slice(0, 4).join(", ")}` : ""})`);
     const flame = await page.evaluate(() => {
-      const el = document.querySelector('[data-frame="candle"] .af-flame');
+      const el = document.querySelector('[data-profile-card] .pf-disc [data-frame="candle"] .af-flame');
       return el ? { name: getComputedStyle(el).animationName, fill: getComputedStyle(el).fill } : null;
     });
-    must(flame?.name === "af-flame" && flame.fill === "rgb(255, 255, 255)", `the candle's flame is the Lampada's, white, and breathes (${flame ? `${flame.fill}, ${flame.name}` : "no flame"})`);
+    must(flame?.name === "pf-flame" && flame.fill === "rgb(255, 255, 255)", `the candle's flame is the Lampada's, white (${flame ? `${flame.fill}, ${flame.name}` : "no flame"})`);
     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await page.screenshot({ path: path.join(SHOTS, "profile-plus.png") });
     await ctx.close();
   }
 
-  // ── Smoother (build 95 note 13, "make the profile system even smoother"),
-  // with motion on, every frame read. Before: the card slid up holding its
-  // loading lines and its top jumped 432px in one frame when the profile came;
-  // a door's panel swapped in one frame; flicked away, the card stood almost
-  // still for two frames and was then pulled off. Now the height follows what
-  // the card holds (the profile answering late here, as a phone's network
-  // does), a door hands its panel over, and a flick leaves at its own speed.
+  // ── Smoother (build 95 note 13, "make the profile system even smoother"; N47, "less laggy profile system"),
+  // with motion on, every frame read. The sheet stands at its one height from the first frame it is drawn, and the
+  // profile, which answers late here as a phone's network does, comes into it without moving its top or its height.
+  // Flicked away, it leaves at the finger's own speed.
   {
     const { ctx, page, errors } = await opened();
     await ctx.route(/\/api\/community\/profile\?/, async (route) => {
@@ -8962,12 +8979,11 @@ await section(50, async () => {
       const read = () => {
         const card = document.querySelector("[data-profile-card]");
         const r = card?.getBoundingClientRect();
-        const badges = document.querySelector("#profile-panel-badges");
         window.__frames.push({
           t: performance.now(),
           top: r ? Math.round(r.top) : null,
           loading: !!card?.querySelector("[aria-busy]"),
-          badges: badges ? Number(getComputedStyle(badges).opacity) : null,
+          h: r ? Math.round(r.height) : null,
         });
         // What is drawn, not what a frame callback sees first: a frame callback
         // runs before layout, and the sheet holds its height in its own
@@ -8990,22 +9006,9 @@ await section(50, async () => {
     await page.waitForTimeout(2600);
     const opening = (await frames()).filter((f) => f.top !== null);
     const came = opening.findIndex((f, i) => i > 0 && opening[i - 1].loading && !f.loading);
-    const after = came > 0 ? opening.slice(came - 1) : [];
-    const steps = after.slice(1).map((f, i) => Math.abs(f.top - after[i].top));
-    const total = after.length ? Math.abs(after[after.length - 1].top - after[0].top) : 0;
-    const biggest = Math.max(0, ...steps);
-    const moving = steps.filter((s) => s > 0).length;
-    must(
-      came > 0 && total > 40 && biggest <= total * 0.4 && moving >= 6,
-      `the card's height follows the profile as it comes, over ${moving} frames, never more than ${biggest}px in one (${total}px in all)`,
-    );
-
-    await tap(page.locator("[data-profile-card]").getByRole("tab", { name: en["profile.tabBadges"] }));
-    await page.waitForTimeout(700);
-    const door = await frames();
-    const between = door.filter((f) => f.badges !== null && f.badges > 0.05 && f.badges < 0.95).length;
-    const tops = [...new Set(door.map((f) => f.top))];
-    must(between >= 3 && tops.length === 1, `a door hands its panel over in ${between} frames, and the card holds still (tops ${tops.join(", ")})`);
+    const tall = [...new Set(opening.map((f) => f.h))];
+    const after = came > 0 ? [...new Set(opening.slice(came - 1).map((f) => f.top))] : [];
+    must(came > 0 && tall.length === 1 && after.length === 1, `the sheet has one height from its first frame, and the profile comes into it without moving it (${tall.join(", ")}px tall; its top ${after.join(", ") || "never loaded"})`);
 
     const cdp = await ctx.newCDPSession(page);
     const touch = (type, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: 195, y }] });
@@ -9043,22 +9046,17 @@ await section(50, async () => {
     const f = await face(page);
     const free = await colours(page);
     must(Array.isArray(free) && free.filter(gold).length === 0, `${theme}: a free profile wears no gold (${free ? list(free.filter(gold)) || "none" : "no card"})`);
-    must(contrast(f.nameColour, f.ground) >= 4.5 && !f.island, `${theme}: it follows the palette, its name legible on it (${f.nameColour} on ${f.ground}, ${contrast(f.nameColour, f.ground).toFixed(1)}:1)`);
+    must(contrast(f.nameColour, f.ground) >= 4.5 && !f.themed, `${theme}: it follows the palette, its name legible on it (${f.nameColour} on ${f.ground}, ${contrast(f.nameColour, f.ground).toFixed(1)}:1)`);
     await show(page, PLUS.handle);
     const p = await face(page);
     const plus = await colours(page);
-    const still = await page.evaluate(() => ({
-      flame: getComputedStyle(document.querySelector('[data-frame="candle"] .af-flame') ?? document.body).animationName,
-      dust: [...document.querySelectorAll(".pfx .pfx-p")].map((s) => getComputedStyle(s).animationName),
-      rays: getComputedStyle(document.querySelector(".banner-motion") ?? document.body, "::before").animationName,
-      // Build 95 note 13: the doors hand over and what arrives fades in only with motion on.
-      doors: [...document.querySelectorAll("[data-profile-card] [role=tabpanel]")].map((p) => getComputedStyle(p).transitionDuration),
-      arrive: getComputedStyle(document.querySelector("[data-profile-doors]")?.parentElement?.parentElement ?? document.body).animationName,
-    }));
-    must(p.island && Array.isArray(plus) && plus.some(gold), `${theme}: a Plus card stays dark, its gold its own (${p.island ? "dark" : "follows the palette"}, ${plus ? plus.filter(gold).length : 0} gold)`);
+    must(p.themed && p.ground !== f.ground && Array.isArray(plus) && plus.some(gold), `${theme}: a theme keeps its own look, its gold its own (${p.themed ? `on ${p.ground}` : "follows the palette"}, ${plus ? plus.filter(gold).length : 0} gold)`);
     if (theme === "parchment") {
-      must(still.flame === "none" && still.dust.length === 10 && still.dust.every((n) => n === "none") && still.rays === "none", `with motion off the flame, the dust and the light hold still (${still.flame}; ${[...new Set(still.dust)].join(",")}; ${still.rays})`);
-      must(still.doors.length >= 2 && still.doors.every((d) => d === "0s") && still.arrive === "none", `and the doors change at once, nothing fading in (${[...new Set(still.doors)].join(",")}; ${still.arrive})`);
+      const still = await page.evaluate(() => {
+        const named = (sel, pseudo) => [...document.querySelectorAll(`[data-profile-card] ${sel}`)].map((el) => getComputedStyle(el, pseudo).animationName);
+        return { band: named(".pf-band *"), flame: named(".af-flame"), fades: named(".pf-fade"), bar: getComputedStyle(document.querySelector("[data-profile-card] .pf-bar")).transitionDuration, sheets: document.querySelectorAll("[data-profile-card] .pf-scene").length };
+      });
+      must(still.sheets > 0 && [...still.band, ...still.flame, ...still.fades].every((n) => n === "none") && still.bar === "0s", `with motion off the cloth, the dust, the light and the flame stand, and nothing fades in (${[...new Set([...still.band, ...still.flame, ...still.fades])].join(",")}; ${still.sheets} sheets of dust; the bar ${still.bar})`);
       await page.screenshot({ path: path.join(SHOTS, "profile-plus-parchment.png") });
     }
     must(errors.length === 0, `${theme}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);

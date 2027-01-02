@@ -7,9 +7,8 @@
 // "Since October 2026") gave it two heights. The sheet is pinned to the foot
 // of a phone, so each tap moved everything above the card by a line (20px at
 // 412 wide, measured on the export). Now the card holds every badge's words
-// in one cell, the lit one's shown and the rest keeping their room unseen, as
-// the doors keep the tallest door's room (ProfileDoors.tsx): its height is
-// its longest badge's, whichever is lit.
+// in one cell, the lit one's shown and the rest keeping their room unseen: its
+// height is its longest badge's, whichever is lit.
 //
 // Rendered to static markup (vitest runs in node). What the card's height
 // does on a phone is measured on the export by scripts/export-walk.mjs,
@@ -86,16 +85,12 @@ describe("the badge card holds one height (build 95 note 12)", () => {
     }
   });
 
-  it("keeps a lit medal's 'Since' at 4.5:1: at paper/45 it measured 4.50:1 on Black, on the lit ground", () => {
-    // checkMock with pixels on the export (build 95 note 12's checklist): every
-    // lit tile with a date failed contrast on Black at /45; /50 passes on the
-    // five palettes and the seventeen looks. The words of a control at 4.5:1.
+  it("says since when once, under what the badge means, and nothing of it under the medal", () => {
     const html = caseWith("bug_hunter");
     const lit = /<button[^>]*aria-pressed="true"[^>]*>([\s\S]*?)<\/button>/.exec(html)?.[1] ?? "";
-    const sinceLine = [...lit.matchAll(/<span class="([^"]*)">([^<]*)<\/span>/g)].find((m) => m[2].startsWith("Since"));
-    expect(sinceLine?.[2]).toBe("Since Oct 2026");
-    const alpha = Number(/(?:^|\s)text-paper\/(\d+)(?:\s|$)/.exec(sinceLine?.[1] ?? "")?.[1] ?? 0);
-    expect(alpha).toBeGreaterThanOrEqual(50);
+    expect(words(lit)).toBe("Bug Hunter");
+    expect(html.match(/Since October 2026/g)).toHaveLength(1);
+    expect(card(html)).toMatch(/<span class="ui-caption mt-2 block">Since October 2026<\/span>/);
   });
 
   it("hands the words over only with motion on; with motion off they change at once", () => {

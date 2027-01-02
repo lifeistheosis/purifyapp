@@ -5,10 +5,10 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { useUpgradeModal } from "@/components/billing/UpgradeModal";
 import { CommunityAvatar } from "@/components/community/CommunityAvatar";
-import { ProfileAboutDoor, ProfileBanner, ProfileFace, ProfileTop, profileSurface, surfaceClass } from "@/components/community/profile/ProfileCard";
+import { ProfileAbout } from "@/components/community/profile/ProfileCard";
+import { ProfileBand, ProfileFoot, ProfileHead, profileSurface, surfaceClass } from "@/components/community/profile/ProfileHead";
 import { Medal } from "@/components/community/profile/ProfileBadges";
 import { FACE, FACE_FITS, PIECES, PieceTile, type Plate } from "@/components/community/profile/PieceTile";
-import { ProfileEffect } from "@/components/community/profile/ProfileEffect";
 import { ClergyRequestCard } from "@/components/community/profile/ClergyRequestCard";
 import { SaveStrip } from "@/components/community/profile/SaveStrip";
 import { SocialLinkIcon } from "@/components/community/profile/SocialLinkIcon";
@@ -559,7 +559,7 @@ export function ProfileEditor() {
 
   const surface = profileSurface(cosmetics);
   // What every small tile stands on: this card, in its own colours. Dark on every palette, as a card that wears a piece is.
-  const plate: Plate = { className: surfaceClass({ ...surface, island: true }), style: surface.style };
+  const plate: Plate = { className: surfaceClass(surface), style: surface.style };
   const counter = (n: number, max: number) => (
     <span className={cn("font-sans text-caption tabular-nums", n > max - 10 ? "text-paper/70" : "text-paper/45")}>
       {t("profile.charsLeft", { count: max - n })}
@@ -569,19 +569,13 @@ export function ProfileEditor() {
   // The card as Community shows it (r3-28 A): flat, the banner at the top, the
   // picture in its frame, the name, the status, and what About holds.
   const previewCard = (
-    <div
-      className={cn("relative overflow-hidden rounded-2xl border", surfaceClass(surface), surface.themed ? "border-white/10" : "border-paper/10")}
-      style={surface.style}
-    >
-      <ProfileEffect effect={cosmetics.effect} quiet />
-      <div className="relative z-10 px-4 pb-5 pt-10">
-        <ProfileTop cosmetics={cosmetics} height={240} />
-        <ProfileFace profile={preview} nameAs="p" compact />
-        <div className="mt-5">
-          {/* Your own card shows all of it even while it is private: the preview shows what you are hiding. */}
-          <ProfileAboutDoor profile={{ ...preview, private: false }} />
-        </div>
+    <div data-lies="" className={cn("relative overflow-hidden rounded-[22px]", surfaceClass(surface))} style={surface.style}>
+      <ProfileHead profile={preview} size="card" nameAs="p" draws />
+      <div className="pf-body">
+        {/* Your own card shows all of it even while it is private: the preview shows what you are hiding. */}
+        <ProfileAbout profile={{ ...preview, private: false }} />
       </div>
+      <ProfileFoot cosmetics={cosmetics} />
       {trying || ahead.length > 0 ? (
         <span className="absolute left-3 top-3 z-20 rounded-pill bg-black/55 px-2.5 py-1 font-sans text-eyebrow font-semibold text-white">
           {t("profile.previewing")}
@@ -1028,7 +1022,7 @@ export function ProfileEditor() {
                       plate={plate}
                       onClick={() => set({ effect: draft.effect !== fx ? fx : saved.effect === fx ? null : saved.effect })}
                     >
-                      <ProfileEffect effect={fx} />
+                      <ProfileBand cosmetics={{ ...cosmetics, bannerMotion: null, effect: fx }} still fill />
                     </PieceTile>
                   ))}
                 </div>
@@ -1045,7 +1039,7 @@ export function ProfileEditor() {
                       plate={plate}
                       onClick={() => set({ effect: fx })}
                     >
-                      <ProfileEffect effect={fx} />
+                      <ProfileBand cosmetics={{ ...cosmetics, bannerMotion: null, effect: fx }} still fill />
                     </PieceTile>
                   ))}
                 </div>
@@ -1082,10 +1076,7 @@ export function ProfileEditor() {
                       plate={plate}
                       onClick={() => set({ bannerMotion: m })}
                     >
-                      <ProfileBanner
-                        cosmetics={{ ...cosmetics, bannerMotion: m, bannerColor: normalizeHex(draft.bannerColor) ?? NO_BANNER }}
-                        className="absolute inset-0"
-                      />
+                      <ProfileBand cosmetics={{ ...cosmetics, effect: null, bannerMotion: m }} fill />
                     </PieceTile>
                   ))}
                 </div>
