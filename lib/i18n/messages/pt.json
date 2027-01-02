@@ -6095,6 +6095,8 @@
   "community.compose.campaignsHint": "Uma campanha que você iniciou acompanha sua publicação como cartão.",
   "community.compose.noCampaigns": "Você ainda não iniciou uma campanha que todos possam ver.",
   "community.err.campaign": "Essa campanha não pode acompanhar sua publicação.",
+  "communityNew.noReplies": "Ainda não há respostas",
+  "communityNew.editingReply": "Editando a sua resposta",
   "plus.life.once": "{price} uma única vez",
   "plus.life.left": "Restam {left} de {places}",
   "plus.life.foundingLine": "Os primeiros vinte são Membros Fundadores, numerados para sempre. Depois, {price}.",

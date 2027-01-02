@@ -6090,6 +6090,8 @@
   "community.compose.campaignsHint": "Sasama sa iyong post, bilang card nito, ang kampanyang sinimulan mo.",
   "community.compose.noCampaigns": "Hindi ka pa nakapagsisimula ng kampanyang makikita ng lahat.",
   "community.err.campaign": "Hindi maaaring isama sa iyong post ang kampanyang iyon.",
+  "communityNew.noReplies": "Wala pang sagot",
+  "communityNew.editingReply": "Ine-edit mo ang iyong sagot",
   "plus.life.once": "{price} isang beses",
   "plus.life.left": "{left} na lang sa {places}",
   "plus.life.foundingLine": "Ang unang dalawampu ay mga Founding Member, may numero habambuhay. Pagkatapos, {price}.",

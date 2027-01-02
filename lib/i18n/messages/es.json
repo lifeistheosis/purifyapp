@@ -6100,6 +6100,8 @@
   "community.compose.campaignsHint": "Una campaña que iniciaste acompaña tu publicación como tarjeta.",
   "community.compose.noCampaigns": "Todavía no has iniciado una campaña que todos puedan ver.",
   "community.err.campaign": "Esa campaña no puede acompañar tu publicación.",
+  "communityNew.noReplies": "Aún no hay respuestas",
+  "communityNew.editingReply": "Estás editando tu respuesta",
   "plus.life.once": "{price} una sola vez",
   "plus.life.left": "Quedan {left} de {places}",
   "plus.life.foundingLine": "Los primeros veinte son Miembros Fundadores, numerados para siempre. Después, {price}.",

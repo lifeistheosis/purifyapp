@@ -6282,6 +6282,8 @@
   "community.compose.campaignsHint": "Розпочата вами кампанія додасться до допису як картка.",
   "community.compose.noCampaigns": "Ви ще не розпочали кампанії, яку бачать усі.",
   "community.err.campaign": "Цю кампанію не можна додати до вашого допису.",
+  "communityNew.noReplies": "Відповідей поки немає",
+  "communityNew.editingReply": "Ви редагуєте свою відповідь",
   "plus.life.once": "{price} одноразово",
   "plus.life.left": "Залишилося {left} з {places}",
   "plus.life.foundingLine": "Перші двадцять стають членами-засновниками, з номером назавжди. Потім {price}.",
