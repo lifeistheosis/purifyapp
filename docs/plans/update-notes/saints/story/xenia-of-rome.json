@@ -1,0 +1,51 @@
+{
+  "slug": "xenia-of-rome",
+  "minutes": 1,
+  "cards": [
+    {
+      "title": "St. Xenia of Rome",
+      "day": "January 24",
+      "text": "The wedding day is set, and the bride is planning to run away. Her name is Eusebia. She wants to live for Christ alone. Her parents could not bear to hear it."
+    },
+    {
+      "text": "Only her two servant women know. We would rather die with you, they say, than reign without you.",
+      "gloss": "Reign: to rule, as a king or a queen does"
+    },
+    {
+      "text": "In secret Eusebia gives her riches to the poor. Dressed as men, so nobody knows them, the three slip out. You are my sisters now, she says. I will serve you."
+    },
+    {
+      "scene": "sail",
+      "text": "They sail to the island of Cos. Her parents will search for their only child. If anyone asks my name, she says, say Xenia. It means stranger, and I am one.",
+      "gloss": "Cos: a Greek island close to Turkey"
+    },
+    {
+      "text": "Xenia prays for a guide. An old monk comes up from the harbor. Guide us, she begs, as Paul guided Thecla. I am a stranger here too, he says. His name is Paul.",
+      "gloss": "Thecla: a young woman who heard the Apostle Paul, and gave up her own wedding for Christ"
+    },
+    {
+      "text": "Paul takes them home to Mylasa. Xenia builds a church, and a house for women who live for God. Nobody ever sees her angry. Nobody learns who she is.",
+      "gloss": "Mylasa: today Milas, in Turkey"
+    },
+    {
+      "text": "Paul is away when Xenia is dying. Ask him to remember the stranger he took in, she says. She kneels to pray, and dies praying."
+    },
+    {
+      "text": "At noon, the Church tells, a crown of stars appears in the clear sky, with a cross inside. Paul sees it, and knows whose it is."
+    },
+    {
+      "text": "Soon one of Xenia’s companions dies, and keeps the secret. The other tells it as she dies. At last the house learns who Xenia was."
+    },
+    {
+      "title": "Take this with you today",
+      "text": "To those who take in strangers, Jesus will say: “I was a stranger, and ye took me in ...”",
+      "gloss": "Ye: you. Took me in: let me stay with you",
+      "cite": { "kind": "scripture", "book": "matthew", "chapter": 25, "from": 35 }
+    }
+  ],
+  "doors": {
+    "orthodox": { "label": "Read her life", "href": "/saints/xenia-of-rome" },
+    "learning": { "label": "Meet the other Xenia of this day", "href": "/saints/xenia-of-petersburg" },
+    "new": { "label": "Who is the stranger? Matthew 25", "href": "/bible/matthew/25#v31" }
+  }
+}

@@ -3,9 +3,11 @@
   "apostle-peter": { "day": "01-16", "minutes": 1, "hook": "On the night before his trial, Peter is fast asleep.", "kept": "On the night before his trial, Peter is fast asleep." },
   "apostle-timothy": { "day": "01-22", "minutes": 1, "hook": "In a prison in Rome, the Apostle Paul is writing his last letter.", "kept": "In a prison in Rome, the Apostle Paul is writing his last letter." },
   "athanasius-the-great": { "day": "01-18", "minutes": 1, "hook": "A boy plays bishop on the beach, and baptizes his playmates.", "kept": "“It is a cloud which soon vanishes away.”" },
+  "clement-of-ancyra": { "day": "01-23", "minutes": 1, "hook": "A dying mother asks her son for one favor.", "kept": "“whoso shall receive one such little child in my name receiveth me.”", "from": "Matthew 18:5" },
   "euthymius-the-great": { "day": "01-20", "minutes": 1, "hook": "Four hundred travelers are at the door, and the bread is nearly gone.", "kept": "“God loveth a cheerful giver.”", "from": "2 Corinthians 9:7" },
   "george-the-chozebite": { "day": "01-08", "minutes": 1, "hook": "A lion lies at his door, and he tells it to move.", "kept": "“They that sow in tears shall reap in joy.”", "from": "Psalms 125:5", "waits": true },
   "gregory-of-nyssa": { "day": "01-10", "minutes": 1, "hook": "His sister is dying, and he talks to her about his own troubles.", "kept": "His sister is dying, and he talks to her about his own troubles." },
+  "gregory-theologian": { "day": "01-25", "minutes": 1, "hook": "The ship is full of water, and Gregory has never been baptized.", "kept": "“For we ought to think of God even more often than we draw our breath ...”" },
   "hermylas-and-stratonicus": { "day": "01-13", "minutes": 1, "hook": "A prison guard weeps for his prisoner, and the soldiers see it.", "kept": "“Greater love hath no man than this, that a man lay down his life for his friends.”", "from": "John 15:13" },
   "john-the-baptist": { "day": "01-07", "minutes": 1, "hook": "Three times they ask who he is, and three times he says who he is not.", "kept": "“He must increase, but I must decrease.”", "from": "John 3:30" },
   "macarius-the-great": { "day": "01-19", "minutes": 1, "hook": "A monk comes home, and a thief is carrying off his things.", "kept": "A monk comes home, and a thief is carrying off his things." },
@@ -18,5 +20,7 @@
   "seraphim-of-sarov": { "day": "01-02", "minutes": 1, "hook": "At midnight the bears and wolves come to his hut, and wait.", "kept": "“Peace I leave with you, my peace I give unto you ...”", "from": "John 14:27" },
   "tatiana-of-rome": { "day": "01-12", "minutes": 1, "hook": "Her father is a consul of Rome, and he has a secret.", "kept": "“Bless them that curse you, and pray for them which despitefully use you.”", "from": "Luke 6:28" },
   "thaddeus-of-edessa": { "day": "01-04", "minutes": 1, "hook": "A sick king writes a letter to Jesus.", "kept": "“If we have forsaken that which was our own, how shall we take that which is another’s?”" },
-  "theodosius-the-cenobiarch": { "day": "01-11", "minutes": 1, "hook": "He takes cold coals into the desert, and waits for them to burn.", "kept": "He takes cold coals into the desert, and waits for them to burn." }
+  "theodosius-the-cenobiarch": { "day": "01-11", "minutes": 1, "hook": "He takes cold coals into the desert, and waits for them to burn.", "kept": "He takes cold coals into the desert, and waits for them to burn." },
+  "xenia-of-rome": { "day": "01-24", "minutes": 1, "hook": "The wedding day is set, and the bride is planning to run away.", "kept": "“I was a stranger, and ye took me in ...”", "from": "Matthew 25:35" },
+  "xenophon-and-mary": { "day": "01-26", "minutes": 1, "hook": "A father does not know that the two monks at his table are his sons.", "kept": "“And if thou pass through water, I am with thee ...”", "from": "Isaiah 43:2" }
 }

@@ -2,7 +2,7 @@
 
 My record, for the Overseer and the next chat. His notes in his own words: `../notes.md`. The first step is to count, to find and to prepare. Since January 2, 2027 what is ready goes straight onto the branch (`../all-in.md`), and what waits for a priest's look stands in Ven's own test build alone.
 
-**At work, January 2, 2027, 01:10 UTC:** the next saints' stories, from January 3 on (part 2). Then N52 in batches, and N51's list.
+**At work, January 2, 2027, 05:36 UTC:** the stories and full lives of January's last days (27, 28, 29 and 31). Old painted icons for the January saints who still wear a black and white print. The pages of the first Hispanic saints.
 
 **Ven's answers, January 1, 2027.** At 19:32 UTC, "Nine old icons in place of new ones": **No,** the nine stay as they are. "Eight saints: a drawing, or wait for an icon?": **Wait for an icon.** And at 23:54 UTC, "The saint of the day tells his story": **Yes.**
 
@@ -17,8 +17,8 @@ My record, for the Overseer and the next chat. His notes in his own words: `../n
 | 1h | N52, the sheet for one who knows icons: the thirteen, on three sides | `icons-for-a-priest.pdf`, `icons-for-a-priest.mjs`, `cuts.json` | Ready. The fifth paper of the envelope for his priest, by Ven's own hand |
 | 1d | N52, the works free in English and not here | `works.md` | Half done, a draft |
 | 1i | N52, one word of the *Life of Antony*, as the book prints it | `patches.md`, `life-of-antony.patch` | **On the branch** since January 2 |
-| 2 | N33, the saint of the day in cards | `story/README.md`: how each is made. `story/anthony-the-great.md` and `.json` | St. Anthony's nine cards are done: checked twice by one who had not written them, and mended. The next ones are being written |
-| 3 | N51, Hispanic saints | `hispanic-saints.md`, `hispanic-saints.json` | Half done, a draft |
+| 2 | N33, the saint of the day in cards | `story/README.md`: how each is made, and the days. Each saint there: `<slug>.md` and `<slug>.json` | **On the branch:** every day of January from the 2nd to the 26th has its saint's story, but the 6th (the Theophany). The 8th and the 9th stand in Ven's own test build alone. Each was checked by one who had not written it |
+| 3 | N51, Hispanic saints | `hispanic-saints.md`, `hispanic-saints.json`; `hispanic/`: a sheet of sources for each saint who gets a page first | **The list is done,** and was read again by one who had not written it. For Ven and his priest: its questions stand at its end. The first pages are next |
 | 4 | The way through all of them | | Not begun as a paper. What it rests on is below |
 
 ## Where the half-done stands
@@ -31,8 +31,8 @@ My record, for the Overseer and the next chat. His notes in his own words: `../n
 - **Eleven of the forty for whom nothing is found yet:** in `icons.md`, under "Keep what they have for now".
 - **Fifty more better pictures are found** (`icons-found.json`) and neither cut nor laid on; three of them wait for an answer on who is painted. They need room in the apps first: `icons.md`, the last section.
 - **The works:** `works.md` says what is free for twenty Fathers. No text is opened yet.
-- **The Hispanic saints:** the first list stands, each with its source. The two forms of the bishops' list are still to be compared, and the old witnesses opened.
-- **The next saints' stories:** begun on January 2, 2027. How each is written and checked, and the days: `story/README.md`. A scene for a card comes from the shelf of old photographs (`../system/today/scenes/README.md`).
+- **The Hispanic saints:** the list is done. Fourteen sheets of sources lie in `hispanic/`: who keeps the day, the oldest witness, the old English texts that are free, what is known and what is doubted. No old icon whose rights are clear was met for any of the fourteen. Next: their pages, written by one and checked by another.
+- **The next saints' stories:** how each is written and checked, and the days: `story/README.md`. The pictures for the cards: `story/scenes/README.md`. A life that came with a story stands in `lib/saints/saints.ts`, with its books in `lib/saints/lifeSources.ts`.
 - **The way through all of them,** in short: saints with no picture first, then by the coming feasts, and nobody is left out. In each batch the picture with its rights, the life with its sources shown, the works, and the languages a native reader has read. Whoever writes a life never checks it. Three things stand before it: room in the apps, the letters for 18 saints (`docs/1.9-build/PERMISSION-LETTERS.md`, by Ven's own hand), and his word on whether the 199 short entries may get a life in our own plain words with the sources named, as St. Xenia of Petersburg has.
 - **Community posts tagged for this section, open, nothing recorded yet:** `b4a0520e-2887-475f-8162-64c2b98c209d`, `7f4f1372-2c8e-4182-87e2-08ecb631f70b`, `339ca22f-c5e3-49e6-86b7-76e5ed6f2497`.
 
