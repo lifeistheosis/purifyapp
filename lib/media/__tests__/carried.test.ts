@@ -217,7 +217,7 @@ describe("the covers the apps carry", () => {
   it("are copied into the export by the native build, each cover's AVIF alone (the read-aloud covers' JPEG alone), before the size is weighed", () => {
     const build = fs.readFileSync(path.join(ROOT, "scripts/native-build.mjs"), "utf8");
     expect(build).toContain('path.join(ROOT, "lib", "media", "carriedCovers.json")');
-    expect(build).toContain('[...covers.map((jpg) => jpg.replace(/\\.jpg$/, ".avif")), ...jpegOnly, ...historyAvif]');
+    expect(build).toContain('[...covers.map((jpg) => jpg.replace(/\\.jpg$/, ".avif")), ...jpegOnly, ...historyAvif, ...CARRIED_TOO]');
     expect(build).not.toMatch(/\[jpg, jpg\.replace/);
     const carry = build.indexOf("carryCovers(path.join(ROOT, \"out\"))");
     expect(carry).toBeGreaterThan(build.indexOf("restoreAll();\n}"));

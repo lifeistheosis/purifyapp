@@ -1,12 +1,12 @@
 # Now
 
-One screen, rewritten when the state changes. 2027-01-01, 23:49 UTC.
+One screen, rewritten when the state changes. 2027-01-02, 00:32 UTC.
 
 **The goal:** `docs/plans/goal-5k.md`, by about the end of February 2027.
 
-**His 87 update notes lead:** where each stands, by number, is `docs/plans/update-notes/status.md`; the order and the rules are `README.md` beside it. His words, January 1: "implement all changes in the latest v2.1 build", and "I want every single note accounted for just as I gave it to you".
+**His 87 update notes lead:** where each stands, by number, is `docs/plans/update-notes/status.md`; the order and the rules are `README.md` beside it. **Since January 2 every section builds its notes at once: `all-in.md` there.** His words: "the most latest build with all of the implementations, all of the 80 checklist inside".
 
-**The branch:** `main` is in it since January 1. Two chats put app code on it, the fixes and the design's builder. Everyone else saves papers, pictures, patches and scripts under `docs/plans/update-notes/`.
+**The branch** holds `main` since January 1. Every section puts its own pages on it, by `all-in.md`.
 
 ## The next thing that matters: 2.1, with every note in it
 
@@ -14,8 +14,8 @@ His tap, January 1, 14:00 UTC: **2.1 goes to no store before all of his notes ar
 
 | By | What | Whose |
 |---|---|---|
-| Now | Android 123 is with Ven since January 1, 23:48 UTC, before its check, at his word (`docs/plans/v2.1/build-123.md`). A checker (session_01VuYTwbByZycQJV9hWMgsqn, `docs/plans/update-notes/test-builds/`) and the gate (run 53217542412) check it. What they find is mended on its own line, never the branch's head: 124 | Updates |
-| Now | One design system, his Yes of January 1: four of its six steps are in, the fifth is being built (`docs/plans/update-notes/system/built.md`); then the pages, each at its own yes. Today has it | Its builder, then each section |
+| Now | Android 123 is with Ven since January 1, 23:48 UTC (`docs/plans/v2.1/build-123.md`), its checker (session_01VuYTwbByZycQJV9hWMgsqn) and the gate (run 53217542412) at work | Updates |
+| Now | 124: the design's fifth step and Today whole, a test build (`test_build`), sent before its check. Then a build as pages land, each with the visual checklist (`docs/plans/update-notes/checklist/`) | All sections |
 | Jan 2 | January's fasts: his priest's word and his typed yes, in the Overseer's chat. The website first | His |
 | At the end | The whole gate, both builds, the seven things of `docs/PHONE-WALK.md` on both phones, his page of steps (`docs/plans/v2.1/store-forms/steps.mjs`) | Updates, then him |
 | Tonight | The free week of Plus ends, 11:59 PM New York | |

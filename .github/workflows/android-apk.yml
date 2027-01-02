@@ -28,6 +28,14 @@ run-name: ${{ inputs.tree && format('Android build of {0}', inputs.tree) || '' }
 # publishes nothing: neither release is written, and the release APK is kept
 # as the run's own artifact for 3 days, for a compile check or a walk. On by
 # default, so a store build behaves as it always has.
+# A BUILD FOR VEN'S OWN PHONE (the "test_build" input, 2.1, his word of
+# 2027-01-02; docs/plans/update-notes/all-in.md). The release APK alone, with
+# the store build's own switches and one more: it shows what waits for a
+# priest's word, and carries the pictures purifyapp.net does not have yet
+# (lib/build/testBuild.ts). No AAB is made, and the last one is taken off the
+# download page, so nothing there can be sent to Google by mistake. Without
+# the input, a build that is published is refused while the tree still holds
+# anything that waits (scripts/store-ready.mjs).
 # The app is a thin Capacitor shell that loads purifyapp.net. Trigger from
 # the Actions tab (Run workflow).
 on:
@@ -52,6 +60,10 @@ on:
         description: "The whole id of the commit to build. Empty: the branch's head as the run starts."
         type: string
         required: false
+      test_build:
+        description: "A build for Ven's own phone: one APK, no AAB. It shows what waits for a priest's word and carries the pictures the website does not have yet. Never for a store."
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -103,6 +115,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # New lines in English alone, or pictures the live website does not have
+      # yet: such a tree is for Ven's own phone, and no file for a store.
+      - name: Nothing in the tree waits (a build for a store)
+        if: ${{ inputs.publish && !inputs.test_build && inputs.website != 'test web' }}
+        run: node scripts/store-ready.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
@@ -143,6 +163,10 @@ jobs:
         run: node scripts/native-build.mjs --platform android ${{ inputs.website == 'test web' && '--test-web' || '' }}
         env:
           NEXT_PUBLIC_TEST_WEB: ${{ inputs.website == 'test web' && '1' || '' }}
+          # What waits for a priest's word is shown, and the pictures that are
+          # not live yet are carried. GitHub is asked which those are.
+          NEXT_PUBLIC_TEST_BUILD: ${{ inputs.test_build && '1' || '' }}
+          GH_TOKEN: ${{ github.token }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ inputs.website == 'test web' && secrets.TEST_WEB_SUPABASE_URL || secrets.NEXT_PUBLIC_SUPABASE_URL }}
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ inputs.website == 'test web' && secrets.TEST_WEB_SUPABASE_ANON_KEY || secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
           NEXT_PUBLIC_REVENUECAT_ANDROID_KEY: ${{ secrets.NEXT_PUBLIC_REVENUECAT_ANDROID_KEY }}
@@ -247,9 +271,12 @@ jobs:
           # A test web build makes the release APK alone: no AAB, so nothing of
           # it can be uploaded to Play, and no debug build, which is not what
           # readers get.
+          # So does a build for Ven's own phone.
           if [ "${{ inputs.website }}" = "test web" ]; then
             ./gradlew assembleRelease --stacktrace --no-daemon
             cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/purify-test-web.apk
+          elif [ "${{ inputs.test_build }}" = "true" ]; then
+            ./gradlew assembleRelease --stacktrace --no-daemon
           else
             ./gradlew bundleRelease --stacktrace --no-daemon
             ./gradlew assembleRelease --stacktrace --no-daemon
@@ -259,7 +286,7 @@ jobs:
       # Published as release assets (private repo): raw downloads, separate
       # storage from the Actions artifact quota.
       - name: Publish to the android-release release
-        if: ${{ inputs.publish && inputs.website != 'test web' }}
+        if: ${{ inputs.publish && inputs.website != 'test web' && !inputs.test_build }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-release
@@ -274,6 +301,32 @@ jobs:
             android/app/build/outputs/bundle/release/app-release.aab
             android/app/build/outputs/apk/release/app-release.apk
             android/app/build/outputs/apk/debug/app-debug.apk
+          fail_on_unmatched_files: true
+
+      # The last run's file for Google and its debug build go first: they would
+      # stand beside this APK as if they were the same build.
+      - name: Take the last store file off the download page (a build for Ven's own phone)
+        if: ${{ inputs.publish && inputs.website != 'test web' && inputs.test_build }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for FILE in app-release.aab app-debug.apk; do
+            gh release delete-asset android-release "$FILE" --yes --repo "$GITHUB_REPOSITORY" || echo "$FILE was not there"
+          done
+
+      - name: Publish the build for Ven's own phone
+        if: ${{ inputs.publish && inputs.website != 'test web' && inputs.test_build }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-release
+          name: Purify Android (test build)
+          prerelease: true
+          body: >
+            A test build of Purify for Android, for one phone alone: app-release.apk,
+            to install by hand. Never for a store: there is no AAB. Replaced on
+            every workflow run. Built from commit ${{ env.BUILT }}.
+          files: |
+            android/app/build/outputs/apk/release/app-release.apk
           fail_on_unmatched_files: true
 
       - name: Publish the test web's APK to its own release

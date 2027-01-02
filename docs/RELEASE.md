@@ -190,6 +190,11 @@ between store builds (`docs/PACKS.md`).
 branch's head, as before. The run's page and the download's say "Built from commit ...": GitHub's own line on a run is the
 branch's head, and the small id beside a download is its first day's.
 
+**A build for Ven's own phone** is the same two workflows with `inputs[test_build]=true` (Android: one APK and no AAB; the
+iPhone: TestFlight alone). It shows what waits for a priest's word, and carries the pictures the website does not have yet
+(`lib/build/testBuild.ts`). Without it, a build that is published or uploaded is refused while the tree holds new words in
+English alone or such pictures: `node scripts/store-ready.mjs` says what waits.
+
 ## The iPhone keeps its texts packed
 
 An iPhone keeps every file of an app open, where Android keeps them packed. So from 2.1 the iPhone build packs its own

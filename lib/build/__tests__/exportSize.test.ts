@@ -201,6 +201,7 @@ describe("the build that runs it", () => {
 
   it("reads the limits from this module and stops only when asked to guard", () => {
     expect(tool).toContain('from "../lib/build/exportSize.ts"');
-    expect(tool).toMatch(/flag\("guard"\) && verdict\.stop\.length > 0\) process\.exit\(1\)/);
+    // A build for his own phone alone goes on over a ceiling (lib/build/__tests__/testBuild.test.ts).
+    expect(tool).toMatch(/flag\("guard"\) && verdict\.stop\.length > 0\) \{[\s\S]*NEXT_PUBLIC_TEST_BUILD === "1"[\s\S]*else process\.exit\(1\);/);
   });
 });

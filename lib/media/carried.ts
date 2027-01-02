@@ -70,7 +70,13 @@ export const JPEG_ONLY_COVERS: readonly string[] = CARRIED.jpegOnly;
 
 const CARRIED_SET = new Set<string>([...CARRIED.covers.map((jpg) => jpg.replace(/\.jpg$/, ".avif")), ...CARRIED.jpegOnly, ...CARRIED.historyAvif]);
 
+/**
+ * In a build for Ven's own phone (lib/build/testBuild.ts) also every file the live website does not have yet: the
+ * build writes their addresses here and copies them in (scripts/native-build.mjs). Empty in every other build.
+ */
+const CARRIED_TOO = new Set<string>((process.env.NEXT_PUBLIC_CARRIED_TOO ?? "").split(" ").filter(Boolean));
+
 /** Whether the apps carry this file (a cover's AVIF, a read-aloud cover's JPEG, or a council's AVIF); a cover's JPEG is the website's. */
 export function isCarried(path: string): boolean {
-  return CARRIED_SET.has(path);
+  return CARRIED_SET.has(path) || CARRIED_TOO.has(path);
 }

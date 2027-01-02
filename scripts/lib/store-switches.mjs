@@ -57,15 +57,15 @@ export const STAND_INS = {
 };
 
 /**
- * The store build's branch of a workflow expression: `${{ inputs.website == 'test web' && A || B }}`
- * is B in a store build; `${{ secrets.X }}` is the secret X; a quoted or bare value is itself.
+ * The store build's branch of a workflow expression: `${{ inputs.website == 'test web' && A || B }}` and
+ * `${{ inputs.test_build && A || B }}` are B in a store build; `${{ secrets.X }}` is the secret X; a quoted or bare value is itself.
  */
 function storeBranch(raw) {
   const v = raw.trim();
   const expr = /^\$\{\{\s*(.*?)\s*\}\}$/.exec(v);
   if (!expr) return { kind: "written", value: v.replace(/^(["'])(.*)\1$/, "$2") };
   let body = expr[1];
-  const test = /^inputs\.website\s*==\s*'test web'\s*&&\s*(.+?)\s*\|\|\s*(.+)$/.exec(body);
+  const test = /^inputs\.(?:website\s*==\s*'test web'|test_build)\s*&&\s*(.+?)\s*\|\|\s*(.+)$/.exec(body);
   if (test) body = test[2].trim();
   const secret = /^secrets\.([A-Z0-9_]+)$/.exec(body);
   if (secret) return { kind: "secret", secret: secret[1] };
