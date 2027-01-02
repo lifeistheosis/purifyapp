@@ -3,18 +3,16 @@
 import { useRef, type KeyboardEvent } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { ChatBubble } from "@/components/ui/icons/ChatBubble";
-import { Lampada } from "@/components/ui/icons/Lampada";
 import { cn } from "@/lib/cn";
 import { COMMUNITY_HALVES, type CommunityHalf } from "@/lib/community/halves";
 import { tabForKey } from "@/lib/ui/sectionTabs";
 
 /**
- * Community's one switch (1.8, the owner's pick of r3-02, B): Pray together
- * and Talk together, two halves of one well carved into the page, the open
- * half raised out of it and lit white (app/globals.css, "Community: Pray
- * together and Talk together"). The raised half slides across as the other
- * is chosen, and stands where it is with motion off.
+ * Community's one switch: Pray together and Talk together, as the one design
+ * draws a choice (app/pieces.css, .ui-choice; 2.1, note 44). Two words on one
+ * ground, 44 high; the chosen one's ground slides across as the other is
+ * chosen, and stands where it is with motion off. The two icons went: the words
+ * say it, and the page under them shows it.
  *
  * A tablist, as the app's other switches are (components/ui/SegmentedSwitch,
  * BarSwitch): the arrows move between the halves in the reading direction,
@@ -51,9 +49,9 @@ export function PrayTalkSwitch({
       aria-label={t("community.title")}
       // What the release's tour lights, and lets the reader try (lib/whatsNew/tour.ts).
       data-tour="community-halves"
-      className="community-halves relative grid h-[52px] grid-cols-2 rounded-[14px] bg-fill p-[3px]"
+      className="community-halves relative grid min-h-[44px] grid-cols-2 rounded-[14px] bg-fill p-[3px]"
     >
-      {/* The raised half, under the words: it moves, the words stay. */}
+      {/* The chosen half's ground, under the words: it moves, the words stay. */}
       <span
         aria-hidden
         data-half={half}
@@ -78,11 +76,10 @@ export function PrayTalkSwitch({
             }}
             onKeyDown={onKeyDown}
             className={cn(
-              "community-half tap-press relative z-[1] flex min-w-0 items-center justify-center gap-2 rounded-[11px] px-2 font-sans text-ui font-semibold leading-tight",
+              "community-half hit-44 tap-press relative z-[1] flex min-w-0 items-center justify-center rounded-[11px] px-2 font-sans text-ui font-semibold leading-tight",
               on ? "text-on" : "text-quiet",
             )}
           >
-            {id === "pray" ? <Lampada size={20} className="shrink-0" /> : <ChatBubble size={20} className="shrink-0" />}
             <span className="min-w-0 text-balance text-center">
               {t(id === "pray" ? "community.prayTogether" : "community.talkTogether")}
             </span>

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSyncExternalStore } from "react";
 
 import { useUpgradeModal } from "@/components/billing/UpgradeModal";
 import { CommunityAvatar } from "@/components/community/CommunityAvatar";
@@ -17,6 +18,22 @@ import type { MyProfile } from "@/lib/profile/publicProfile";
  * Desktop only. On a phone the feed is the whole screen, and your profile is
  * one tap away on your own picture in the composer.
  */
+
+const ROOM = "(min-width: 1024px)";
+const watchRoom = (told: () => void) => {
+  const room = window.matchMedia(ROOM);
+  room.addEventListener("change", told);
+  return () => room.removeEventListener("change", told);
+};
+
+/** Whether the column has its place beside the feed (`lg`). A phone is not given cards to build that nobody sees: they were a fifth of the page. */
+export function useSideColumn(): boolean {
+  return useSyncExternalStore(
+    watchRoom,
+    () => window.matchMedia(ROOM).matches,
+    () => false,
+  );
+}
 
 export function MyProfileCard({ profile, onView }: { profile: MyProfile; onView: () => void }) {
   const { t } = useTranslate();
@@ -44,16 +61,14 @@ export function PlusProfileNudge({ profile }: { profile: MyProfile }) {
   const upgrade = useUpgradeModal();
   return (
     <div className="ui-card">
-      <p role="heading" aria-level={2} className="font-heading font-semibold text-title-sm leading-snug text-paper">
-        {t("profile.plusNudgeTitle")}
-      </p>
-      <p className="mt-1.5 font-sans text-detail leading-relaxed text-paper/65">{t("profile.plusNudgeBody")}</p>
+      <h2 className="ui-heading">{t("profile.plusNudgeTitle")}</h2>
+      <p className="ui-line mt-1.5">{t("profile.plusNudgeBody")}</p>
       <div className="mt-4 flex items-center gap-5 px-2" aria-hidden="true">
         {SAMPLE_FRAMES.map((d) => (
           <CommunityAvatar key={d} name={profile.name} url={profile.avatar} size={36} decoration={d} />
         ))}
       </div>
-      <button type="button" onClick={() => upgrade.open("profile")} className={"tap-press ui-quiet ui-on mt-4 w-full"}>
+      <button type="button" onClick={() => upgrade.open("profile")} className="tap-press ui-quiet ui-on mt-4 w-full">
         {t("profile.plusNudgeCta")}
       </button>
     </div>

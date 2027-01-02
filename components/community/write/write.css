@@ -1,0 +1,87 @@
+/* The page a reader writes on, over Community (2.1; WriteLayer.tsx). On the one design's colors (app/pieces.css). */
+
+@layer components {
+ .write-page {
+  position: fixed;
+  z-index: 80;
+  inset: 0;
+  background: var(--page);
+  animation: write-in 400ms var(--ease-house) backwards;
+ }
+ .write-page[data-leaving] {
+  pointer-events: none;
+  animation: write-out 300ms cubic-bezier(0.4, 0, 1, 1) forwards;
+ }
+ :where([data-motion="reduce"]) .write-page {
+  animation: none;
+ }
+ /* As tall as what the keyboard leaves (its height is given by the component). */
+ .write-frame {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+ }
+ .write-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: calc(var(--inset-top, env(safe-area-inset-top, 0px)) + 4px) 12px 4px;
+  border-bottom: 1px solid var(--line);
+ }
+ .write-scroll {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: var(--inset-bottom, env(safe-area-inset-bottom, 0px));
+ }
+ /* Words on the page itself: the caret alone says they are being written (his choice, "No box at all"). */
+ .write-title,
+ .write-words {
+  display: block;
+  width: 100%;
+  resize: none;
+  background: none;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  field-sizing: content;
+ }
+ .write-title {
+  min-height: 44px;
+  padding-block: 8px;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 28px;
+ }
+ .write-words {
+  min-height: 160px;
+  padding-block: 8px;
+  font-size: 17px;
+  line-height: 1.45;
+ }
+ :is(.write-title, .write-words)::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+ }
+}
+
+@keyframes write-in {
+ from {
+  transform: translateY(100%);
+ }
+}
+@keyframes write-out {
+ to {
+  transform: translateY(100%);
+ }
+}
+
+/* A tapped field's fine edge (app/globals.css) is not drawn here: words on the page itself have no padding for one. A
+   keyboard keeps its ring. No layer, to have the word over that rule. */
+:where(html[data-input="pointer"]) :is(.write-title, .write-words):focus-visible {
+ outline: none;
+}

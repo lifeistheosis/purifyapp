@@ -8,19 +8,24 @@
 // send.
 //
 // vitest runs in node with no DOM (vitest.config.ts); react-dom/server needs
-// none, and the menu's button is all in the markup.
+// none, and the menu's button is all in the markup. What a tap does is tried
+// on the real page (./screen.ts).
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MessagesProvider } from "@/components/i18n/MessagesProvider";
 import { ReplyMenu, replyMenuItems, replyReporter } from "@/components/community/ReplyMenu";
 import { getMessages } from "@/lib/i18n";
 import { LOCALES } from "@/lib/i18n/locales";
+
+import { aPost, aReply, attr, replies, tags, uuid } from "./drawn";
+import { asked, community, freshServer, mine, say, server } from "./screen";
+import { closePage, control, here, shows, tap } from "./standIn";
 
 const root = join(__dirname, "..", "..", "..");
 const read = (p: string) => readFileSync(join(root, p), "utf8").replace(/\r\n/g, "\n");
@@ -111,41 +116,30 @@ describe("the menu on the page", () => {
   });
 
   it("draws nothing signed out, nor on the reader's own reply when there is nothing to offer", () => {
-    // In a thread their own reply always offers Edit and Delete
-    // (CommunityClient passes both); with neither and no profile, no menu.
+    // In a thread their own reply always offers Edit and Delete (Thread.tsx
+    // passes both); with neither and no profile, no menu.
     expect(draw(true)).toBe("");
     expect(draw(false, false)).toBe("");
   });
 
-  it("every reply in a thread wears it, and the reader's own are known from the same call as their posts", () => {
-    const src = read("components/community/CommunityClient.tsx");
-    const row = src.slice(src.indexOf("orderedReplies.map((r) => {"), src.indexOf("{replyNotice ? ("));
-    expect(row).toContain("<ReplyMenu");
-    expect(row).toContain("replyId={r.id}");
-    expect(row).toMatch(/mine=\{myReplyIds\.has\(r\.id\) \|\| sentReplyIds\.has\(r\.id\)\}/);
-    expect(src).toContain("setMyReplyIds((prev) => sameMembers(prev, ids.replyIds));");
+  it("each item of the menu is 44px to the touch", () => {
+    // checkMock on the export measured the items at 41.4px.
+    expect(read("components/community/ActionMenu.tsx")).toMatch(/"ui-row whitespace-nowrap/);
+    expect(read("app/pieces.css")).toMatch(/\.ui-row \{[^}]*min-height: 52px;/);
   });
 
-  it("each item of the menu is 44px to the touch, and the reply's row turns in Arabic", () => {
-    // checkMock on the export measured the items at 41.4px, and found the
-    // writer's name and picture set with text-left, which stays left in Arabic.
-    const menu = read("components/community/ActionMenu.tsx");
-    expect(menu).toMatch(/"ui-row whitespace-nowrap/);
-    const src = read("components/community/CommunityClient.tsx");
-    const author = src.slice(src.indexOf("function AuthorButton"), src.indexOf("function AuthorButton") + 2000);
-    expect(author).toContain('className={cn("group text-start", className)}');
-  });
-
-  it("a reply's picture is the 44px way to its writer, and its name is allowed by name", () => {
+  it("a reply's picture is the 44px way to its writer, its name is allowed by name, and both turn in Arabic", () => {
     // The arbiter's yes, 2026-11-10: the picture reaches 44px (its reach fits
     // the gap beside it); a 44px reach on the name would cover the reply's
-    // first line, so the name says why it is smaller, for checkMock.
-    const src = read("components/community/CommunityClient.tsx");
-    const row = src.slice(src.indexOf("orderedReplies.map((r) => {"), src.indexOf("{replyNotice ? ("));
-    expect(row).toContain('className="hit-44 shrink-0 rounded-full"');
-    expect(row).toMatch(/smallBecause="[^"]*View profile are the 44px ways to the profile"/);
-    const author = src.slice(src.indexOf("function AuthorButton"), src.indexOf("function AuthorButton") + 2000);
-    expect(author).toContain('"data-mock-allow": "target", "data-mock-why": smallBecause');
+    // first line, so the name says why it is smaller, for checkMock. And both
+    // were set with text-left, which stays left in Arabic.
+    const html = replies({ replies: [aReply()] });
+    const [picture, name] = tags(html, "group text-start");
+    expect(attr(picture, "class")).toContain("hit-44");
+    expect(attr(picture, "aria-hidden")).toBe("true");
+    expect(attr(name, "data-mock-allow")).toBe("target");
+    expect(attr(name, "data-mock-why")).toMatch(/the 44px way to the profile/);
+    expect(html).not.toMatch(/text-left|text-right/);
   });
 
   it("uses words every language already has, in its own file", () => {
@@ -157,5 +151,48 @@ describe("the menu on the page", () => {
         expect(m[key], `${code}: ${key}`).toBeTruthy();
       }
     }
+  });
+});
+
+describe("the menu in a thread", () => {
+  beforeEach(freshServer);
+  afterEach(closePage);
+
+  /** Opens the ··· of the reply with this id, and says what it holds. */
+  const open = async (id: string) => {
+    await tap(here.doc.getElementById(`reply-${id}`)!.querySelector('[aria-haspopup="menu"]'));
+    return here.doc.querySelectorAll('[role="menuitem"]').map((i) => i.textContent);
+  };
+  const thread = async () => {
+    server.posts = [aPost({ reply_count: 2 })];
+    server.replies = { [uuid(1)]: [aReply(), aReply({ id: uuid(102) })] };
+    // The reader's own replies are known from the same call as their posts.
+    server.mine = mine({ replyIds: [uuid(102)] });
+    await community(`/community/?post=${uuid(1)}`);
+  };
+
+  it("is on every reply: Report on someone else's, and on the reader's own never", async () => {
+    await thread();
+    expect(await open(uuid(101))).toEqual(["View profile", "Report"]);
+    await tap(here.doc.body);
+    expect(await open(uuid(102))).toEqual(["View profile", "Edit", "Delete"]);
+  });
+
+  it("sends the report of that reply, and has it as Reported from then on", async () => {
+    await thread();
+    server.says["POST /api/community/report"] = say({ ok: true });
+    await open(uuid(101));
+    await tap(control("Report"));
+    expect(asked("POST /api/community/report")).toHaveLength(1);
+    expect(await open(uuid(101))).toEqual(["View profile", "Reported"]);
+  });
+
+  it("says why it did not send, and offers it again", async () => {
+    await thread();
+    server.says["POST /api/community/report"] = say({ error: "Too many reports just now. Please try again shortly." }, 429);
+    await open(uuid(101));
+    await tap(control("Report"));
+    expect(shows()).toContain("Too many reports just now. Please try again shortly.");
+    expect(await open(uuid(101))).toEqual(["View profile", "Report"]);
   });
 });

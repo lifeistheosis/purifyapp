@@ -113,7 +113,13 @@ export async function asReader(ctx, now, o = {}) {
     asked.push(`web ${q.method()} ${u.pathname}${u.search}`.slice(0, 200));
     if (q.method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors(q) });
     const key = u.pathname.replace(/\/$/, "");
-    if (own[key] !== undefined) return json(route, typeof own[key] === "function" ? own[key](u, q) : own[key]); // an answer may read what was asked (?post=…)
+    if (own[key] !== undefined) {
+      // An answer may read what was asked (?post=…), may take its time, and may refuse it: { __status: 409, … }, or 0 for a line that is down.
+      const said = await (typeof own[key] === "function" ? own[key](u, q) : own[key]);
+      if (said?.__status === undefined) return json(route, said);
+      const { __status, ...body } = said;
+      return __status === 0 ? route.abort("internetdisconnected") : json(route, body, __status);
+    }
     if (q.method() !== "GET") return json(route, { ok: true });
     // A scene of the saints' stories is in the drawing's tree, and not yet on the website.
     const scene = key.startsWith("/covers/scenes/") && path.join(TREE, "public", path.normalize(key));
@@ -180,7 +186,9 @@ export async function openApp(b, to, o = {}) {
   await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top, topMax: top, bottom: foot, bottomMax: foot, left: 0, leftMax: 0, right: 0, rightMax: 0 } });
   // letters: 1.35 is a phone whose letters are set a third larger. The app scales its own letters this way (lib/ui/phoneTextSize.ts), and Capacitor does on Android.
   if (letters) await ctx.addInitScript((v) => { const set = () => { const h = document.documentElement?.style; h?.setProperty("-webkit-text-size-adjust", `${v * 100}%`); h?.setProperty("--letters", String(v)); }; set(); document.addEventListener("DOMContentLoaded", () => { set(); window.dispatchEvent(new Event("purify:letters")); }); }, letters);
-  await go(page, to);
+  if (o.before) await o.before(ctx, page); // what a check lays down before the page's own code runs
+  if (o.cold) await page.goto(ORIGIN + to, { waitUntil: "load" }); // opened on this page itself, with nothing of the app behind it
+  else await go(page, to);
   await page.waitForTimeout(wait);
   await still(page);
   return { ctx, page, cdp, asked, said };

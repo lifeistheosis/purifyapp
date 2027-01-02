@@ -19,18 +19,6 @@ import { searchHandles } from "@/lib/profile/client";
  * mention works the same wherever a reader writes.
  */
 
-/**
- * A reply's box, written or edited (2026-12-03, the owner: "allow the text
- * preview to show what the user is typing"): one line at rest, as tall as
- * Reply beside it (min-h-11, 46.75px on the house's 17px rem, over the 44px a
- * finger needs); a line more for each line written, to six, then it scrolls
- * within itself. In rem, so it holds at any root size: a 1.375rem line, and
- * room above and below that with the 1px edge fills min-h-11 exactly
- * ((2.75rem - 2px - 1.375rem) / 2), so a single line sits in the middle; six
- * lines and that room are 9.625rem.
- */
-export const REPLY_SIZE = "min-h-11 max-h-[min(9.625rem,38svh)] !py-[calc(0.6875rem-1px)] leading-[1.375rem]";
-
 /** Whether this engine sizes a field to its words itself (field-sizing: content). */
 function sizesItself(): boolean {
   return typeof CSS !== "undefined" && typeof CSS.supports === "function" && CSS.supports("field-sizing", "content");
@@ -44,13 +32,17 @@ type Shared = {
   className?: string;
   onKeyDown?: (e: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
   fieldRef?: RefObject<HTMLTextAreaElement | HTMLInputElement | null>;
+  /** The list of names stands over the field: for one that is held at the foot of the screen (a post's reply, 2.1). */
+  above?: boolean;
+  /** What the field is for, to a screen reader, where its placeholder goes as soon as a letter is written. */
+  label?: string;
 };
 
 export function MentionField(
   props: Shared & ({ as: "textarea"; rows?: number; /** Grows with its words, to its max-height. */ grow?: boolean } | { as: "input" }),
 ) {
   const { t } = useTranslate();
-  const { value, onChange, onKeyDown, fieldRef, className, placeholder, maxLength } = props;
+  const { value, onChange, onKeyDown, fieldRef, className, placeholder, maxLength, above = false, label } = props;
   const [at, setAt] = useState<{ start: number; query: string } | null>(null);
   const [hits, setHits] = useState<string[]>([]);
   const [active, setActive] = useState(0);
@@ -150,6 +142,7 @@ export function MentionField(
     onKeyDown: keyDown,
     onBlur: () => window.setTimeout(() => setHits([]), 150),
     role: "combobox" as const,
+    "aria-label": label,
     "aria-autocomplete": "list" as const,
     "aria-expanded": open,
     "aria-controls": open ? listId : undefined,
@@ -178,7 +171,7 @@ export function MentionField(
           id={listId}
           role="listbox"
           aria-label={t("community.mentionSuggestions")}
-          className="absolute left-0 top-full z-30 mt-1 w-full max-w-[280px] ui-menu"
+          className={cn("ui-menu absolute start-0 z-30 w-full max-w-[280px]", above ? "bottom-full mb-2" : "top-full mt-1")}
         >
           {hits.map((h, i) => (
             <li

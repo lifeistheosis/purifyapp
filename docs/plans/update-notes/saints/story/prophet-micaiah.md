@@ -61,6 +61,7 @@
 ## Where each fact stands
 
 - **OCA**: [the Orthodox Church in America, January 5](https://www.oca.org/saints/all-lives/2027/01/05), opened on January 1, 2027. It writes Micah
+- **Menologion**: the Menologion of the Emperor Basil II, about the year 1000, January 5, in the Greek and Latin edition of Urbino, 1727, part 2, page 85 ([scan](https://archive.org/details/bub_gb_nOmkHy194oUC/page/n96/mode/1up)), opened on January 2, 2027
 - **His chapter**: 1 Kings 22, which the Orthodox Bible calls 3 Kings, in Brenton’s Septuagint (1851), as the app has it. The same is told in 2 Chronicles 18
 
 | Card | The fact | Where it stands |
@@ -78,13 +79,13 @@
 | 7 | The blow | 1 Kings 22:24: "Sedekias the son of Chanaan came near and smote Michaias on the cheek". He prophesies with the others: 1 Kings 22:11: "Thus saith the Lord, With these thou shalt push Syria" |
 | 7 | The prison | 1 Kings 22:27: "to put this fellow in prison, and to feed him with bread of affliction and water of affliction until I return in peace" |
 | 8 | The king’s disguise and his death | 1 Kings 22:30: "I will disguise myself, and enter into the battle". 1 Kings 22:34: "one drew a bow with a good aim, and smote the king of Israel". 1 Kings 22:35: "died at even" |
-| 9 | Free, and a martyr | OCA: "Set free after the downfall of Ahab (3 Kings 22: 8-22), the holy prophet Micah died as a martyr in the ninth century B.C." |
+| 9 | Free, and a martyr | OCA: "Set free after the downfall of Ahab (3 Kings 22: 8-22), the holy prophet Micah died as a martyr in the ninth century B.C." Menologion: when Ahab had died and his son Joram was king, the prophet told him too of his wrongs, and Joram had him thrown from the cliff |
 | 10 | What he answered | 1 Kings 22:14 |
 
 ## Where the sources differ
 
-- **His name:** Michaias in Brenton, Micaiah in the King James and on his page, Micah in the OCA. He is not the Micah whose book is in the Bible (August 14).
-- **His end:** the Bible leaves him in the prison. That he was set free and died a martyr is told by the OCA alone of the books that we opened, so the card says "The Church tells". The Greek Menaion of January (1889) and the Synaxaristes of St. Nikodemos do not have him on this day (archive.org, opened on January 2, 2027).
+- **His name:** Michaias in Brenton, Micaiah in the King James and on his page, Micah in the OCA. He is not the Micah whose book is in the Bible (August 14). The Prologue of St. Nikolai of Ohrid calls him Micah the First (January 5). Some old Greek books take the two for one, and tell of the same death on April 21 or August 14: so the second reader found in the Lives of the Prophets, in the Synaxarion of Constantinople and in the Menologion itself on April 21.
+- **His end:** the Bible leaves him in the prison. That he was set free is told by the OCA. That he died a martyr is told by the OCA, and long before it by the Menologion of Basil II on this very day, which has Joram, Ahab’s son, throw him from a cliff. So the card says "The Church tells". The Greek Menaion of January (1889) and the Synaxaristes of St. Nikodemos do not have him on this day (archive.org, opened on January 2, 2027).
 - **The question of the king of Judah:** "a prophet of the Lord" in the Septuagint, "a prophet of the Lord besides" in the King James and in 2 Chronicles 18:6. The card takes the Septuagint’s.
 - **The war:** against Syria in the Bible, "the Assyrians" in the OCA. The card names no enemy.
 - **The arrow:** "with a good aim" in the Septuagint, "at a venture" in the King James. The card says only that it finds him.

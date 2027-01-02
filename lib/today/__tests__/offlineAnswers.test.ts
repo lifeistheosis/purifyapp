@@ -158,29 +158,33 @@ describe("Community's feed with no connection", () => {
     expect(await fetchCommunityPosts()).toEqual({ state: "ok", posts: [] });
   });
 
-  it("says why under Try again, again at each tap, and nothing above the button moves", () => {
-    const feed = code("components/community/CommunityClient.tsx");
-    const panel = feed.slice(feed.indexOf('{t("community.loadFailed")}'), feed.indexOf('{t("community.quietHere")}'));
-    expect(panel).toContain("onClick={retryFeed}");
-    expect(feed).toMatch(/const retryFeed = useCallback\(\(\) => \{\s*setTries\(\(n\) => n \+ 1\);\s*reload\(\);\s*\}, \[reload\]\);/);
-    // Under the button, keyed by the tap, so it comes again each time.
-    const button = panel.indexOf('{t("community.tryAgain")}');
-    const line = panel.indexOf('{t("auth.noSignal")}');
-    expect(button).toBeGreaterThan(0);
-    expect(line).toBeGreaterThan(button);
-    expect(panel).toContain('<span key={tries} className="rise-in col-start-1 row-start-1">');
+  it("says why under Try again, again at each tap, and nothing above the button moves", async () => {
+    vi.resetModules();
+    const { en, talk, words } = await import("@/lib/community/__tests__/drawn");
+    const unreached = (tries: number) => talk({ feed: { result: { state: "error", unreached: true }, tries } });
+    const said = (html: string) => /<p role="status" data-feed-unreached=""[\s\S]*?<\/p>/.exec(html)?.[0] ?? "";
+    // At the first tap the words come under the button, and not a word or a box above them is another.
+    const above = (html: string) => html.slice(0, html.indexOf("data-feed-unreached"));
+    expect(words(above(unreached(1)))).toContain(`${en["community.loadFailed"]} ${en["community.tryAgain"]}`);
+    expect(above(unreached(1))).toBe(above(unreached(0)));
+    expect(said(unreached(1))).toMatch(new RegExp(`<span class="rise-in [^"]*">${en["auth.noSignal"]}</span>`));
+    // A server that answered with a failure is not a lost connection.
+    expect(talk({ feed: { result: { state: "error" }, tries: 1 } })).not.toContain(en["auth.noSignal"]);
+    // Counted at each tap, and keyed by the count, so the words come in again each time.
+    expect(code("components/community/feed/useFeed.ts")).toMatch(/const retry = useCallback\(\(\) => \{\s*setTries\(\(n\) => n \+ 1\);\s*reload\(\);/);
+    expect(code("components/community/feed/TalkTogether.tsx")).toContain("<span key={tries}");
   });
 
-  it("holds the line's place from the card's first frame, so nothing below moves at the first tap (Updates 93)", () => {
-    const feed = code("components/community/CommunityClient.tsx");
-    const panel = feed.slice(feed.indexOf('{t("community.loadFailed")}'), feed.indexOf('{t("community.quietHere")}'));
-    // The line stands whenever the feed was not reached, not only after a tap:
-    // the card is its full height from its first frame.
-    expect(panel).toContain('{result.unreached ? (\n                    <p role="status" data-feed-unreached="" className="mt-3 grid ');
-    expect(panel).not.toMatch(/tries > 0 && result\.unreached/);
-    // The same words, unseen and unheard, hold the place; each tap's words come into that same cell.
-    expect(panel).toMatch(/<span aria-hidden="true" className="invisible col-start-1 row-start-1">\s*\{t\("auth\.noSignal"\)\}/);
-    expect(panel).toMatch(/\{tries > 0 \? \(\s*<span key=\{tries\} className="rise-in col-start-1 row-start-1">\s*\{t\("auth\.noSignal"\)\}/);
+  it("holds the line's place from the card's first frame, so nothing below moves at the first tap (Updates 93)", async () => {
+    vi.resetModules();
+    const { en, talk } = await import("@/lib/community/__tests__/drawn");
+    const said = (tries: number) => /<p role="status" data-feed-unreached=""[\s\S]*?<\/p>/.exec(talk({ feed: { result: { state: "error", unreached: true }, tries } }))?.[0] ?? "";
+    // The same words, unseen and unheard, before any tap; each tap's words come into that same cell.
+    const held = new RegExp(`<span aria-hidden="true" class="invisible col-start-1 row-start-1">${en["auth.noSignal"]}</span>`);
+    expect(said(0)).toMatch(held);
+    expect(said(0)).not.toContain("rise-in");
+    expect(said(1)).toMatch(held);
+    expect(said(1)).toMatch(/<span class="rise-in col-start-1 row-start-1">/);
   });
 
   it("has both lines in every language the app carries", async () => {

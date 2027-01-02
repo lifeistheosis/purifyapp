@@ -1,3 +1,6 @@
+// KEPT FOR WHAT IT RECORDS: it reads Community as it was until 2.1 (every post's thread and fields inside the feed). The
+// box, its keyboard and its breaks are walked on the new page, in every look, by docs/plans/update-notes/community/feed/checks/walk.mjs.
+//
 // Community, the reply box (2026-12-03, the owner, from his phone: "allow the text preview to show
 // what the user is typing (and ensure its optimized in regards to formatting and spacing)", and
 // "also ensure replies and the typing system incorporated true formatting (breaks etc)"), on the

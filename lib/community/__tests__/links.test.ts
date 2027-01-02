@@ -4,6 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { isLink, splitLinks } from "../links";
+import { aPost, aReply, card, replies, tags } from "./drawn";
 
 /**
  * Links in staff's words (his word, 2026-12-08: "allow links from moderators and
@@ -52,15 +53,23 @@ describe("splitLinks", () => {
 });
 
 describe("only staff's words carry links", () => {
-  const card = fs.readFileSync(path.resolve(__dirname, "../../../components/community/CommunityClient.tsx"), "utf8");
+  const WORDS = "Read it here: https://example.org/page and tell us.";
+  /** The addresses in the words that a tap would open. */
+  const opened = (html: string) => tags(html, 'href="https://example.org/page"').length;
 
-  it("is off unless asked for", () => {
-    expect(card).toContain("function MentionText({ text, links = false }");
+  it("is off unless asked for: what a reader wrote is plain, in a post and in a reply", () => {
+    for (const html of [card(aPost({ body: WORDS })), replies({ replies: [aReply({ body: WORDS })] })]) {
+      expect(html).toContain("https://example.org/page");
+      expect(opened(html)).toBe(0);
+    }
   });
 
   it("is asked for only by the server's word on who wrote it", () => {
-    const asks = [...card.matchAll(/<MentionText text=\{[^}]+\} links=\{([^}]+\}?)\}/g)].map((m) => m[1]);
-    expect(asks).toEqual(["Boolean(post.author_staff || post.author_verified)", "Boolean(r.author_staff)"]);
+    expect(opened(card(aPost({ body: WORDS, author_staff: true })))).toBe(1);
+    expect(opened(card(aPost({ body: WORDS, author_verified: true })))).toBe(1);
+    expect(opened(replies({ replies: [aReply({ body: WORDS, author_staff: true })] }))).toBe(1);
+    // A tick alone is not staff's word in a thread.
+    expect(opened(replies({ replies: [aReply({ body: WORDS, author_verified: true })] }))).toBe(0);
   });
 
   it("is served as a boolean, never as who wrote it", () => {

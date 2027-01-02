@@ -23,6 +23,12 @@ import { useArrivingImage } from "@/lib/ui/useArrivingImage";
  * loaded and decoded, then fades in over the initial on the app's motion
  * switch (lib/ui/useArrivingImage.ts). Nothing in the row moves when it comes.
  *
+ * `now` is for a list that is scrolled through (2.1, note 44; his word on
+ * Android 123: the faces fade in late while he scrolls fast). The picture is
+ * asked for as its row is made, however far down it stands, and stands whole
+ * the moment it is decoded, with no fade: under a moving thumb a fade is a face
+ * that is half there. The rest of the app keeps the fade.
+ *
  * `ring` paints a border in the surface colour around the picture, the way
  * a profile card lifts its avatar off the banner.
  *
@@ -39,6 +45,7 @@ export function CommunityAvatar({
   size = 36,
   decoration,
   ring,
+  now = false,
   className,
 }: {
   name: string;
@@ -47,6 +54,8 @@ export function CommunityAvatar({
   decoration?: string | null;
   /** A surface-coloured border, in px, for an avatar laid over a banner. */
   ring?: number;
+  /** In a list that is scrolled through: asked for at once, and shown with no fade. */
+  now?: boolean;
   className?: string;
 }) {
   const src = avatarSrc(url);
@@ -83,8 +92,9 @@ export function CommunityAvatar({
             ref={ref}
             src={picture}
             alt=""
-            loading="lazy"
+            loading={now ? "eager" : "lazy"}
             decoding="async"
+            data-now={now ? "" : undefined}
             referrerPolicy="no-referrer"
             onLoad={onArrive}
             onError={() => setFailedSrc(picture)}
