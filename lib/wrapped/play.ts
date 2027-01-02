@@ -10,39 +10,39 @@ import { pavement } from "./stones/day";
 import { flatPainter, NO_DAWN, stonePainter, type StoneColors, type StonePainter } from "./stones/draw";
 import { eyeOf, type Stage } from "./stones/flight";
 import type { Laid } from "./stones/lay";
-import type { Hand, Picture } from "./stones/pictures";
+import type { Rect } from "./stones/figures";
+import { laidBy, type Hand } from "./stones/pictures";
+import { FILM_FRAME } from "./stones/scenery";
 import { BOX, placed } from "./stones/shapes";
-import { Wall } from "./stones/wall";
+import { leanOf, sweepOf, Wall } from "./stones/wall";
 
 /** The stones of a good phone, and of an old one: larger, and half as many. */
 export const HANDS = { full: { pitch: 6.4, most: 2600 }, few: { pitch: 8.8, most: 1400 } } as const;
 
 export type Place = { scene: number; beat: number };
 
-/** The room the stones have: the whole stage, and where on it the pictures' box stands, `k` times its size. */
-export type Room = { stage: Stage; k: number; x: number; y: number; dpr: number };
+/** Where on the stage the pictures' box stands, `k` times its size. */
+type Stands = { k: number; x: number; y: number };
+/** The room the stones have: the whole stage, the box on it, and the same box where the film's wall takes all there is. */
+export type Room = Stands & { stage: Stage; dpr: number; film: Stands };
+type Box = { left: number; top: number; width: number; height: number };
 
-export function roomOf(whole: { width: number; height: number }, box: { left: number; top: number; width: number; height: number }, dpr: number): Room {
-  const k = Math.max(0.2, Math.min(box.width / BOX.w, box.height / BOX.h));
-  const x = box.left + (box.width - BOX.w * k) / 2;
+function stands({ left, top, width, height }: Box, { x, y, w, h }: Rect): Stands {
+  const k = Math.max(0.2, Math.min(width / w, height / h));
   // On a tall phone it stands a little nearer to its words than to the tracks.
-  const y = box.top + (box.height - BOX.h * k) * 0.6;
-  return { stage: { w: whole.width, h: whole.height, cx: x + (BOX.w / 2) * k, cy: y + 205 * k }, k, x, y, dpr };
+  return { k, x: left + (width - w * k) / 2 - x * k, y: top + (height - h * k) * 0.6 - y * k };
 }
 
-/** How the whole wall is turned at a moment: a little, always, as if the reader shifted their weight; further in a flight. */
-export function leanOf(seconds: number, flight: number, side: 1 | -1): { yaw: number; pitch: number } {
-  const air = Math.sin(Math.PI * Math.min(1, Math.max(0, flight)));
-  return { yaw: 0.036 * Math.sin(seconds * 0.43) + 0.17 * air * side, pitch: 0.022 * Math.sin(seconds * 0.31 + 1) - 0.05 * air };
+/** `lift`: how much higher the words begin under the film, where more is said and done than under any other picture. */
+export function roomOf(whole: { width: number; height: number }, { left, top, width, height }: Box, lift: number, dpr: number): Room {
+  const at = stands({ left, top, width, height }, { x: 0, y: 0, ...BOX });
+  return { ...at, stage: { w: whole.width, h: whole.height, cx: at.x + (BOX.w / 2) * at.k, cy: at.y + 205 * at.k }, dpr, film: stands({ left, top, width, height: height - lift }, FILM_FRAME) };
 }
 
 /** The stones pave the whole wall, and the light that turns it to another page goes up over it. */
 const PAVE_MS = 1700;
 const DAWN_MS = 720;
 const TURN_MS = PAVE_MS + DAWN_MS;
-
-/** Where the band of light is, so long after the stones were set. */
-export const sweepOf = (since: number): number => (since > 0 && since < 1200 ? -0.15 + (since / 1200) * 1.3 : -1);
 
 export type PlayOptions = {
   canvas: HTMLCanvasElement;
@@ -56,6 +56,8 @@ export type PlayOptions = {
   slow: boolean;
   /** `before`: how long the wall takes to turn to another page first. */
   onPlace: (place: Place, before: number) => void;
+  /** Every stone of it lies. What they were laid with: a film is laid with the same (./film/prepare.ts). */
+  onLanded: (place: Place, hand: Hand) => void;
   /** The wall is a white page from now on, or dark again (`on`: and turns once more, its reader has gone back meanwhile);
    *  and what its colors are on either. */
   onDay: (day: boolean, on: boolean) => void;
@@ -91,9 +93,13 @@ export class Play {
   /** The light that comes up over it then, in the color of the page it leaves. */
   private dawn: { to: StoneColors["ground"]; at: number } | undefined;
   private ticked = false;
+  /** Every stone of this picture lies, and it was said (onLanded). */
+  private landed = false;
+  /** Once it lies, the wall stands quite still: the phone is busy with something else. */
+  private rests = false;
   private ahead: Generator<void, Laid, void> | null = null;
   private aheadKey = "";
-  private readonly kept = new Map<string, Laid>();
+  private kept: Map<string, Laid>;
   /** How long the frames of a flight took, until there are enough of them to say whether this phone keeps up. */
   private took: number[] | null = [];
   readonly still: boolean;
@@ -101,6 +107,7 @@ export class Play {
   constructor(private readonly o: PlayOptions) {
     const base = o.slow ? HANDS.few : HANDS.full;
     this.hand = { ...base, family: o.family };
+    this.kept = laidBy(this.hand);
     const live = o.still ? null : stonePainter(o.canvas, base.most);
     // A canvas that was asked for WebGL gives no plain one, so a phone without it stands still from the start.
     this.painter = live ?? flatPainter(o.canvas) ?? { paint: () => {}, size: () => {}, color: () => {}, dispose: () => {} };
@@ -123,7 +130,7 @@ export class Play {
     // The phone was turned: the picture stands in its new place, on its own page, and the story goes on from there.
     if (this.turning !== null) this.turned();
     if (!!this.beat.day !== this.day) this.turned();
-    this.wall.stand(this.laid(this.beat.picture));
+    this.wall.stand(this.laid(this.beat));
     this.clock = Math.max(this.clock, this.beat.ms);
     if (this.still) this.wall.draw({ seconds: 1 });
   }
@@ -134,8 +141,19 @@ export class Play {
 
   /** The year has been put together: the story that began with one stone goes on. One that is asked for again begins again. */
   tell(story: readonly Scene[]): void {
+    const { scene, beat } = this.place;
+    const was = this.o.story;
     this.o.story = story;
-    if (!story[this.place.scene]?.beats[this.place.beat]) this.again();
+    if (!story[scene]?.beats[beat]) this.again();
+    // Another stands in its place now.
+    else if (story[scene].id !== was[scene].id) this.arrive(this.place);
+    // It had ended on a picture that waited for the reader. They have answered, and it goes on.
+    else if (scene === was.length - 1 && scene < story.length - 1 && beat === story[scene].beats.length - 1 && was[scene].beats[beat]?.hold === Infinity) this.step(1);
+  }
+
+  /** While something else needs the phone, no light goes over a wall that lies. */
+  rest(on: boolean): void {
+    this.rests = on;
   }
 
   /** On by one picture, or back by one. */
@@ -183,12 +201,14 @@ export class Play {
     this.place = place;
     this.clock = 0;
     this.ticked = false;
+    this.landed = false;
     this.side = this.side === 1 ? -1 : 1;
     const turns = !!this.beat.day !== this.day;
     if (this.still) {
       if (turns) this.turned();
-      this.wall.stand(this.laid(this.beat.picture));
+      this.wall.stand(this.laid(this.beat));
       this.wall.draw({ seconds: 1 });
+      queueMicrotask(() => this.lie());
     } else if (this.turning === null) {
       if (turns) this.pave();
       else this.begin();
@@ -203,10 +223,16 @@ export class Play {
     this.o.onPlace(place, this.turning === null ? 0 : TURN_MS - this.turning + (turns ? 0 : TURN_MS));
   }
 
+  private lie(): void {
+    if (this.landed) return;
+    this.landed = true;
+    this.o.onLanded(this.place, this.hand);
+  }
+
   /** The stones set out for the picture of this place. */
   private begin(): void {
     const { scene, beat } = this.place;
-    this.wall.go(this.laid(this.beat.picture), this.beat.way, scene * 7 + beat + 3);
+    this.wall.go(this.laid(this.beat), this.beat.way, scene * 7 + beat + 3);
   }
 
   /** The stones pave the whole wall, and the light will come up over it. */
@@ -240,8 +266,8 @@ export class Play {
   }
 
   /** A picture as it stands in the room. Laid now when it was not laid ahead. */
-  private laid(picture: Picture): Laid {
-    const r = this.room!;
+  private laid({ picture, framed }: Beat): Laid {
+    const r = framed ? this.room!.film : this.room!;
     let l = this.kept.get(picture.key);
     if (!l) {
       const steps = this.aheadKey === picture.key && this.ahead ? this.ahead : picture.steps(this.hand);
@@ -318,8 +344,11 @@ export class Play {
     }
     // While only the light moves, every second frame is enough.
     this.frame++;
-    if (touched || t < 1 || !this.wall.rests || since < 1400 || this.frame % 2 === 0) this.draw(t, since, dt);
-    if (since > 60) this.layAhead();
+    if (touched || t < 1 || !this.wall.rests || since < 1400 || (!this.rests && this.frame % 2 === 0)) this.draw(t, since, dt);
+    if (since > 60) {
+      this.lie();
+      this.layAhead();
+    }
     const { beats } = this.o.story[this.place.scene];
     const whole = beats.reduce((sum, b) => sum + b.ms + Math.min(b.hold, 4000), 0);
     const told = beats.slice(0, this.place.beat).reduce((sum, b) => sum + b.ms + Math.min(b.hold, 4000), 0);
@@ -337,7 +366,7 @@ export class Play {
     this.took = null;
     if (middle < 27 || !this.room) return;
     this.hand = { ...HANDS.few, family: this.hand.family };
-    this.kept.clear();
+    this.kept = laidBy(this.hand);
     this.ahead = null;
     this.room = { ...this.room, dpr: 1 };
     this.wall.resize(Math.round(this.room.stage.w), Math.round(this.room.stage.h), this.room.stage);

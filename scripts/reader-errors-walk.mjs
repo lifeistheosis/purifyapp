@@ -713,7 +713,7 @@ const WALKS = {
     const names = [];
     for (let i = 0; i < 40; i++) {
       names.push(await page.locator("#liturgy-step-title").innerText());
-      const next = card.locator("button.ui-full, button.ui-on");
+      const next = card.locator("button.ui-full, button.ui-quiet.ui-on");
       if ((await next.count()) === 0 || (await wall()) !== null) break;
       await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
       await page.waitForTimeout(60);

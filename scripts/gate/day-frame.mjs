@@ -827,10 +827,10 @@ console.log("\n  The guide's day (the seventh day, Your first Liturgy)");
         await asks.first().tap();
         await page.waitForTimeout(500);
       }
-      // The card's one filled button: the answer on the first card, Next on the others. A card with
+      // The card's one lit button: the answer on the first card, Next on the others. A card with
       // none is a card that did not come (2026-11-23: "After the Liturgy" was "Something went wrong"
       // when it was opened from the foot of the card before it).
-      const on = page.locator("main section button.ui-full, main section button.ui-on").last();
+      const on = page.locator("main section button.ui-full, main section button.ui-quiet.ui-on").last();
       if (!(await on.count())) {
         fault(`the guide's card at ${at} offers no way on; the page says "${(await page.evaluate(() => document.querySelector("main").innerText)).replace(/\s+/g, " ").slice(0, 90)}"`);
         break;
@@ -1052,16 +1052,13 @@ console.log("\n  Today's readings' day (a practicing reader's second day)");
   const ctx = await reader({ ...PRACTICING, ...weekAt(1), ...TESTING }, { scale: STILLS ? 2 : 1 });
   let page = await today(ctx);
   const c = await card(page);
-  // Where Today's own door to the day's readings leads, and how many it counts.
-  const own = await page.evaluate(() => {
-    const a = document.querySelector("[data-read-all]");
-    return a ? { href: a.getAttribute("href"), words: a.textContent.trim() } : null;
-  });
+  // Where Today's own door to the day's readings leads: the first of them on the first screen.
+  const own = await page.evaluate(() => document.querySelector("#today-first [data-readings]:not([hidden]) a")?.getAttribute("href") ?? null);
   const chapter = (href) => (href ?? "").replace(/\/(#|$)/, "$1");
   if (c.step?.[1] !== "Today's readings" || !/^\/bible\/[a-z0-9-]+\/\d+#v\d+$/.test(chapter(c.href))) fault(`today's step is ${JSON.stringify(c.step)} (${c.href}), not the day's readings`);
   else {
     console.log(`    today for this reader: ${c.step[0]}, ${c.step[1]} (${c.href})`);
-    check(!own || chapter(own.href) === chapter(c.href), `Begin opens the first of the day's readings${own ? ", where Today's own door to them leads" : ""}`, `Begin opens ${c.href}, and Today's own door ${own?.href}`);
+    check(own !== null && chapter(own) === chapter(c.href), "Begin opens the first of the day's readings, where Today's own door to them leads", `Begin opens ${c.href}, and Today's own door ${own}`);
     await still(page, "readings-1-today");
     await begin(page);
     await page.waitForTimeout(3500);

@@ -361,6 +361,18 @@ export const iconWall = (shape: number, widest?: number): Picture => {
   ]);
 };
 
+/**
+ * A wall round their film, which is as tall against its width as a phone. It is given all the room there is, whatever the
+ * box of the other pictures is (../play.ts, Beat.framed), so its stones are finer.
+ */
+export const FILM_PLACE: Rect = { x: 90, y: 34, w: 180, h: 320 };
+export const FILM_FRAME: Rect = { x: 60, y: 4, w: 240, h: 380 };
+export const filmWall = (): Picture => {
+  const { x, y, w, h } = FILM_PLACE;
+  const round = (by: number) => box(x - by, y - by, w + by * 2, h + by * 2);
+  return scenery("film", () => [{ d: round(30) }, { d: round(21), tones: dark, gap: 2.2 }, { d: round(9), gap: 2.2 }, { d: round(0), hole: true, gap: 1.5 }], 0.74);
+};
+
 /** A leaf of a calendar, with its day. */
 export const dayLeaf = (day: number): Picture => ({
   key: `day-${day}`,

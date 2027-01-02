@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import en from "@/lib/i18n/messages/en.json";
 import { dayOf } from "../floor";
 import { MADE_UP, madeUp } from "../madeUp";
 import { sayIn } from "../say";
@@ -9,24 +8,18 @@ import { yearFloor } from "../stones/day";
 import { storyOf, waiting, type Beat, type InPurify, type Pictures } from "../story";
 import { orderOf, wayOf, whoOf, type Who } from "../who";
 import { yearOf, type Found } from "../year";
+import { t, tn, WORDS } from "./appWords";
 
-const WORDS = en as Record<string, string>;
-/** The app's own words. A word that is not there is a mistake, and so is one that is given something it does not say. */
-const t = (key: string, vars: Record<string, string | number> = {}): string => {
-  const text = WORDS[key];
-  if (text === undefined) throw new Error(`no words for ${key}`);
-  return text.replace(/\{(\w+)\}/g, (_, name: string) => {
-    if (vars[name] === undefined) throw new Error(`${key} waits for ${name}`);
-    return String(vars[name]);
-  });
-};
-const say = sayIn({ t, tn: (key, count, vars) => t(`${key}.${count === 1 ? "one" : "other"}`, { count, ...vars }), locale: "en" });
+const say = sayIn({ t, tn, locale: "en" });
 const purify: InPurify = { saints: 361, works: 270, history: 42, languages: 21 };
 const icon = { src: "/icon.webp", w: 600, h: 750 };
 const all: Pictures = { came: icon, patron: icon, nativity: icon };
+const leaves = (file: string) => ({ ...icon, leaves: { src: `/${file}.webp`, w: 600, h: 750 } });
+const free: Pictures = { came: leaves("came"), patron: leaves("patron"), nativity: leaves("nativity") };
 const tell = (who: Who, year = madeUp.full.year, pictures = all) => storyOf({ year, who, purify, pictures }, say);
 const beatsOf = (story: ReturnType<typeof storyOf>): Beat[] => story.flatMap((s) => s.beats);
 const wordsOf = (story: ReturnType<typeof storyOf>): string => beatsOf(story).map((b) => `${b.words?.spoken ?? ""} ${b.words?.head} ${b.words?.line ?? ""}`).join("\n");
+const filmed = (story: ReturnType<typeof storyOf>): string => beatsOf(story).flatMap((b) => (b.film ? [`${b.film.head} ${b.film.line ?? ""}`] : [])).join("\n");
 const ids = (story: ReturnType<typeof storyOf>) => story.map((s) => s.id);
 
 const nothing: Found = {
@@ -46,8 +39,8 @@ const anybody = whoOf({ background: null, level: null, returning: false, aim: nu
 describe("the story of Purify Wrapped", () => {
   it.each(MADE_UP)("tells %s something in every scene, with words under every picture", (who) => {
     const { year, who: reader } = madeUp[who];
-    for (const pictures of [all, {}]) {
-      const story = storyOf({ year, who: reader, purify, pictures }, say);
+    for (const pictures of [all, free, {}]) {
+      const story = storyOf({ year, who: reader, purify, pictures, gift: true }, say);
       expect(new Set(ids(story)).size).toBe(story.length);
       for (const s of story) expect(s.beats.length, s.id).toBeGreaterThan(0);
       for (const b of beatsOf(story)) {
@@ -55,16 +48,15 @@ describe("the story of Purify Wrapped", () => {
         expect(b.ms).toBeGreaterThan(800);
         expect(b.hold).toBeGreaterThan(1000);
       }
-      const words = wordsOf(story);
-      // Never a zero, never "only", and no dash that is not a hyphen.
-      expect(words).not.toMatch(/(^|[^\d,.])0([^\d]|$)|\bonly\b|\bnone\b|[–—]|undefined|null|NaN/im);
+      // Never a zero, never "only", and no dash that is not a hyphen. Nor in the film.
+      for (const words of [wordsOf(story), filmed(story)]) expect(words).not.toMatch(/(^|[^\d,.])0([^\d]|$)|\bonly\b|\bnone\b|[–—]|undefined|null|NaN/im);
     }
   });
 
   it("keeps what stands over the stones inside its picture", () => {
     for (const who of MADE_UP)
       for (const b of beatsOf(storyOf({ ...madeUp[who], purify, pictures: { ...all, came: { src: "/wide.webp", w: 300, h: 200 } } }, say)))
-        for (const { at } of b.over ?? []) {
+        for (const { at } of [...(b.over ?? []), ...(b.film?.over ?? [])]) {
           expect(at.x).toBeGreaterThanOrEqual(0);
           expect(at.y).toBeGreaterThanOrEqual(0);
           expect(at.x + at.w).toBeLessThanOrEqual(360);
@@ -73,7 +65,7 @@ describe("the story of Purify Wrapped", () => {
   });
 
   it("gives who has nothing Purify's own year alone, whole", () => {
-    const own = ["open", "ours", "months", "now", "next", "last", "gift"];
+    const own = ["open", "ours", "months", "now", "next", "last", "film"];
     expect(ids(tell(anybody, null))).toEqual(own);
     expect(ids(tell(anybody, yearOf(nothing, NEW)))).toEqual(own);
     expect(wordsOf(tell(anybody, null))).not.toMatch(/\byour year\b/);
@@ -83,7 +75,7 @@ describe("the story of Purify Wrapped", () => {
 
   it("leaves out a part of which there is nothing", () => {
     const one = yearOf({ ...nothing, joined: "2026-12-30", days: ["2026-12-30"] }, NEW);
-    expect(ids(tell(anybody, one, {}))).toEqual(["open", "badge", "came", "ours", "months", "now", "next", "last", "gift"]);
+    expect(ids(tell(anybody, one, {}))).toEqual(["open", "badge", "came", "ours", "months", "now", "next", "last", "film"]);
     // One or two prayers are not counted out to anybody.
     const few = yearOf({ ...nothing, joined: "2026-12-30", days: ["2026-12-30", "2026-12-31"], prayed: 2 }, NEW);
     expect(ids(tell(anybody, few, {}))).not.toContain("prayed");
@@ -92,7 +84,7 @@ describe("the story of Purify Wrapped", () => {
   it("names four of the books they finished, and counts the rest", () => {
     const line = (n: number) => {
       const finished = Array.from({ length: n }, (_, i) => ({ title: `Book ${i + 1}`, day: "2026-08-01" }));
-      return tell(anybody, yearOf({ ...nothing, joined: "2026-07-01", finished }, NEW), {}).find((s) => s.id === "finished")!.beats[0].words!.line;
+      return tell(anybody, yearOf({ ...nothing, joined: "2026-07-01", finished }, NEW), {}).find((s) => s.id === "finished")!.beats[0].words!.line!.replaceAll("\u00a0", " ");
     };
     expect(line(1)).toBe("Book 1");
     expect(line(5)).toBe("Book 1 · Book 2 · Book 3 · Book 4 · Book 5");
@@ -103,19 +95,48 @@ describe("the story of Purify Wrapped", () => {
     const earned = ["psalter", "gospels", "lent", "first_share", "streak_100", "streak_40", "streak_7", "early_reader"] as const;
     const beat = (n: number) => tell(anybody, yearOf({ ...nothing, joined: "2026-07-01", badges: earned.slice(0, n) }, NEW), {}).find((s) => s.id === "badges")!.beats[0];
     expect(beat(6).words!.line).not.toContain("more");
-    expect(beat(8).words!.line).toMatch(/ · 2 more$/);
+    expect(beat(8).words!.line).toMatch(/\u00a0· 2 more$/);
     for (const n of [1, 6, 8]) expect(beat(n).over).toHaveLength(Math.min(6, n));
   });
 
   it("tells who cannot reach their own year Purify's, and where theirs is", () => {
     const story = storyOf({ year: null, away: true, who: anybody, purify, pictures: {} }, say);
-    // And nothing is given for a year that is not theirs: it is asked for again.
-    expect([...ids(story), "gift"]).toEqual(ids(tell(anybody, null)));
+    // And no film is made of a year that is not theirs, nor anything given for it: theirs is asked for again.
+    expect([...ids(story), "film"]).toEqual(ids(tell(anybody, null)));
     for (const words of [story[0].beats[1].words!, story.at(-1)!.beats[0].words!]) expect(words.line).toBe(WORDS["wrappedNew.away"]);
   });
 
+  it("ends on their film, and the look comes once that is saved or shared, or where none can be made", () => {
+    const end = (more: { gift?: boolean; filmless?: boolean }) => ids(storyOf({ ...madeUp.full, purify, pictures: {}, ...more }, say)).slice(-2);
+    expect(end({})).toEqual(["last", "film"]);
+    expect(end({ gift: true })).toEqual(["film", "gift"]);
+    expect(end({ gift: true, filmless: true })).toEqual(["last", "gift"]);
+    // It stands there until the reader goes on, and says whose year it is.
+    const film = (who: Who, year: typeof madeUp.full.year | null) => tell(who, year).at(-1)!.beats[0];
+    expect(film(anybody, null)).toMatchObject({ hold: Infinity, framed: true, words: { head: WORDS["wrappedNew.film.ours"] } });
+    expect(film(anybody, madeUp.full.year).words!.head).toBe(WORDS["wrappedNew.film.head"]);
+  });
+
+  it("speaks in the film as its reader, and shows there what may leave the phone", () => {
+    const film = (who: (typeof MADE_UP)[number], pictures: Pictures) => beatsOf(storyOf({ ...madeUp[who], purify, pictures }, say)).filter((b) => b.film);
+    for (const who of MADE_UP)
+      for (const pictures of [all, free, {}]) {
+        // "You" is said by the app to its reader, and a film is not.
+        expect(filmed(storyOf({ ...madeUp[who], purify, pictures }, say))).not.toMatch(/\byou(r|rs)?\b/i);
+        const icons = film(who, pictures).flatMap((b) => (b.film!.over ?? b.over ?? []).flatMap((o) => (o.kind === "icon" ? [o.src] : [])));
+        // The Nativity is the app's own picture, and free: it goes as it is.
+        for (const src of icons) expect(["/came.webp", "/patron.webp", pictures.nativity?.src]).toContain(src);
+      }
+    // A patron whose icon stays is there by name, and by their day.
+    const patron = (pictures: Pictures) => film("full", pictures).find((b) => b.film!.head.startsWith("My patron"))!.film!;
+    expect(patron(free).over).toHaveLength(1);
+    expect(patron(all)).toMatchObject({ head: patron(free).head, line: patron(free).line, over: [] });
+    // "St." stands with its name, there as here.
+    expect(patron(all).head).toBe("My patron, St.\u00a0Catherine of Alexandria");
+  });
+
   it("gives the look at its end, with a floor of their own days, or of Purify's where theirs are few", () => {
-    const gift = (days: string[]) => tell(anybody, yearOf({ ...nothing, joined: "2026-06-01", days }, NEW), {}).at(-1)!.beats[0];
+    const gift = (days: string[]) => storyOf({ year: yearOf({ ...nothing, joined: "2026-06-01", days }, NEW), who: anybody, purify, pictures: {}, gift: true }, say).at(-1)!.beats[0];
     const days = Array.from({ length: 40 }, (_, i) => dayOf(170 + i * 3));
     for (const [n, whose] of [[0, "ours"], [29, "ours"], [30, "yours"], [40, "yours"]] as const) {
       const { words, day, picture } = gift(days.slice(0, n));
@@ -124,7 +145,7 @@ describe("the story of Purify Wrapped", () => {
       expect(picture.key === yearFloor(null).key, `${n} days`).toBe(whose === "ours");
     }
     // It alone stands on the white page.
-    for (const who of MADE_UP) expect(storyOf({ ...madeUp[who], purify, pictures: {} }, say).filter((s) => s.beats.some((b) => b.day)).map((s) => s.id)).toEqual(["gift"]);
+    for (const who of MADE_UP) expect(storyOf({ ...madeUp[who], purify, pictures: {}, gift: true }, say).filter((s) => s.beats.some((b) => b.day)).map((s) => s.id)).toEqual(["gift"]);
   });
 
   it("says a saint's title as a sentence does", () => {
@@ -189,7 +210,7 @@ describe("the story of Purify Wrapped", () => {
     const said = new Set<string>();
     const listening = sayIn({
       t: (key, vars) => (said.add(key), t(key, vars)),
-      tn: (key, count, vars) => (said.add(`${key}.one`), said.add(`${key}.other`), t(`${key}.${count === 1 ? "one" : "other"}`, { count, ...vars })),
+      tn: (key, count, vars) => (said.add(`${key}.one`), said.add(`${key}.other`), tn(key, count, vars)),
       locale: "en",
     });
     const backgrounds = ["orthodox", "catholic", "protestant", "christian", "none"] as const;
@@ -202,10 +223,10 @@ describe("the story of Purify Wrapped", () => {
         for (const aim of aims)
           for (const returning of [true, false])
             for (const level of ["practicing", "inquirer"] as const)
-              for (const pictures of [all, {}]) storyOf({ year, who: whoOf({ background, level, returning, aim }), purify, pictures }, listening);
+              for (const pictures of [free, {}]) storyOf({ year, who: whoOf({ background, level, returning, aim }), purify, pictures, gift: true }, listening);
     storyOf({ year: null, away: true, who: madeUp.none.who, purify, pictures: {} }, listening);
     waiting(listening);
-    const page = /^wrappedNew\.(name|close|stop|goOn|door|opens|again|try\..*|look\.(hint|kept))$/;
+    const page = /^wrappedNew\.(name|close|stop|goOn|door|opens|again|try\..*|look\.(hint|kept)|film\.(prayers|making|made|line|headStill|oursStill))$/;
     const unsaid = Object.keys(WORDS).filter((k) => k.startsWith("wrappedNew.") && !page.test(k) && !said.has(k));
     expect(unsaid).toEqual([]);
   });
