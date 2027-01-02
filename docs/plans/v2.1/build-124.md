@@ -48,8 +48,19 @@ the Library, Ambience, the widgets, the Plus page.
 
 ## The check after it
 
-The gate on the same commit: GitHub run 53229448159, since January 2, 01:27 UTC. The checker:
-`../update-notes/test-builds/gate-124.md`. Their word is written here when it stands.
+The gate on the same commit: GitHub run 53229448159, January 2, 01:27 to about 03:00 UTC, all 84 jobs to their end. 5,962
+controls tapped, 4 did not answer: Morning and Evening on Your rule, in English and in Arabic. What is real in the rest:
+
+- "Writings" and "Web" on St. John Chrysostom's page do not answer, and his rows "In Orthodox History" run off the screen.
+  Both, and Your rule, are mended for 127.
+- Coming back to Today without an account, a drawing at the left jumps down 26 px. "Save" on the Desert Fathers' card and
+  "Listen" make a card jump. With Today's chat, for 128.
+- The eras' slider in Orthodox History did not follow the thumb. The saints' list is a tenth shorter once its rows are drawn,
+  at 360 wide. With the builder.
+- About forty of the walk's questions ask for the old Today, the old Your rule and the old saint's page. Each page's own chat
+  writes them anew. Until then a walk's "no" on those pages is read by eye.
+
+The checker's own word: `../update-notes/test-builds/check-126.md`, which reads 124 to 126 together.
 
 ## His steps
 
