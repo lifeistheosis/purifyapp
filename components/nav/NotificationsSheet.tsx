@@ -15,6 +15,7 @@ import { UndoBar } from "@/components/ui/UndoBar";
 import { clergyItems } from "@/lib/community/clergyNews";
 import { inboxReadFor, useInbox, type CommunityNotification } from "@/lib/community/inbox";
 import { campaignNoticeHref, notificationTarget } from "@/lib/community/notificationTarget";
+import { postHref } from "@/lib/community/postAddress";
 import { buildFeed, gatherLikes, type FeedItem } from "@/lib/notifications/feed";
 import { useKeptNotifications } from "@/lib/notifications/kept";
 import type { OrderNotice } from "@/lib/notifications/orders";
@@ -32,7 +33,7 @@ function hrefOf(n: CommunityNotification): string | null {
   if (campaign) return campaign;
   const target = notificationTarget(n);
   if (target.kind === "profile") return `/community#@${target.handle}`;
-  if (target.kind === "post") return `/community#post-${target.postId}`;
+  if (target.kind === "post") return postHref(target.postId, target.replyId);
   return null;
 }
 

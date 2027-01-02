@@ -16,6 +16,10 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { aPost, aReply, en, uuid } from "@/lib/community/__tests__/drawn";
+import { community, freshServer, server } from "@/lib/community/__tests__/screen";
+import { closePage, here, hidden, settle, shows, tap } from "@/lib/community/__tests__/standIn";
+
 const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), "utf8");
 
 type Held = { update: () => unknown; finish: () => void };
@@ -248,13 +252,41 @@ describe("the places that move", () => {
 });
 
 describe("Gate 2.0's in-page faults under his ruling, each moved (Updates 22)", () => {
-  it("Community: the replies open and arrive, and Read more unfolds, as the card grows", () => {
-    const c = read("components/community/CommunityClient.tsx");
-    expect(c).toMatch(/movePage\(\s*\(\) => \{\s*setOpen\(next\);\s*if \(fetching\) setRepliesState\("loading"\);\s*\},\s*\{ grows: \[cardRef\.current\] \},\s*\);/);
-    // Followed, the page goes with the replies in the same move (lib/community/__tests__/repliesLand.test.ts).
-    expect(c).toMatch(/if \(!cardRef\.current\?\.isConnected\) return land\(\);\s*await afterMoves\(\);\s*const card = cardRef\.current;[\s\S]{0,400}?movePage\(land, landing\.current \? \{ grows: \[card\], glides: \[\.\.\.partsBefore\(card\), \.\.\.partsAfter\(card\)\] \} : \{ grows: \[card\] \}\);/);
+  describe("Community: nothing opens in place any more (2.1, note 44)", () => {
+    // The replies opened inside the card and Read more unfolded it, each in a move of its own that pushed the posts under
+    // it down. Both are the post's own page now, so no card ever grows; what moves inside the feed is the choice of what
+    // is shown (./inPageMoveGate3c.test.ts).
+    beforeEach(freshServer);
+    afterEach(closePage);
+
+    it.each([
+      ["a card, its Read more with it", ".post-open"],
+      ["its replies' button", `[aria-label="${en["community.replyCount.other"].replace("{count}", "2")}"]`],
+    ])("%s opens the post's own page, and Back finds the card as it was", async (_, way) => {
+      server.posts = [aPost({ body: "A line of words.\n".repeat(20), reply_count: 2 }), aPost({ id: uuid(2) })];
+      server.replies = { [uuid(1)]: [aReply(), aReply({ id: uuid(102) })] };
+      await community();
+      const card = here.doc.querySelector("article[data-post]")!;
+      const was = shows(card);
+      await tap(card.querySelector(way));
+      await settle(400);
+      expect(here.win.location.search).toBe(`?post=${uuid(1)}`);
+      expect([hidden(card), card.querySelector("[data-reply]")]).toEqual([true, null]);
+      here.win.history.back();
+      await settle(400);
+      expect([hidden(card), shows(card)]).toEqual([false, was]);
+    });
+
+    it("so nothing of the feed asks for a part that grows", () => {
+      const dir = "components/community/feed";
+      const asks = fs.readdirSync(path.join(process.cwd(), dir)).filter((f) => /\bmovePage(?:Until)?\(/.test(read(`${dir}/${f}`)));
+      expect(asks.sort()).toEqual(["FeedChips.tsx", "useFeed.ts"]);
+      for (const f of asks) expect(read(`${dir}/${f}`), f).not.toMatch(/\bgrows\b/);
+    });
+  });
+
+  it("a change that comes while one is moving is told when that one has ended", () => {
     expect(read("lib/ui/inPageMove.ts")).toMatch(/ending = transition\.finished\.then\(undress, undress\);/);
-    expect(c).toContain("onClick={() => movePage(() => setUnfolded((v) => !v), { grows: [cardRef.current] })}");
   });
 
   it("a plan's day marked: the part over the days grows by its line, the circle under the finger", () => {

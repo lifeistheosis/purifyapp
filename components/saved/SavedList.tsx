@@ -18,6 +18,7 @@ import { readVerseAnnotation, writeVerseAnnotation } from "@/lib/bible/annotatio
 import { localBookNames } from "@/lib/bible/books";
 import { highlightVars, useHighlightNames } from "@/lib/bible/highlightColors";
 import { removeBookmark, restoreBookmark, useBookmarks, type Bookmark } from "@/lib/bookmarks";
+import { withCapital } from "@/lib/i18n/capital";
 import { dateLocale } from "@/lib/i18n/deviceDates";
 import { clearRecentPrayers, useRecentPrayers } from "@/lib/prayers/storage";
 import { clearReadingHistory, useReadingHistory } from "@/lib/reading/history";
@@ -316,7 +317,7 @@ function dayBucket(ms: number, locale: string): string {
   if (diffDays <= 1) {
     try {
       const word = new Intl.RelativeTimeFormat(dateLocale(locale), { numeric: "auto" }).format(diffDays <= 0 ? 0 : -1, "day");
-      return word.charAt(0).toLocaleUpperCase(locale) + word.slice(1);
+      return withCapital(word, locale);
     } catch {
       /* fall through to the date */
     }

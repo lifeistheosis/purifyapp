@@ -30,7 +30,7 @@ const DOOR_ROW = "ui-row rule-way";
  * reader's own and the rules.
  *
  * A choice of kind sits behind the sliders at the end of the list's heading,
- * as Talk together's filters do (components/community/FeedTabs.tsx; the
+ * as Talk together's rarer filters did until 2.1 (the
  * notes, 2.10): one kind at a time, the sliders lit and saying its name
  * while one is on, and the lit choice again goes back to every campaign. It
  * is offered only when the board holds two kinds or more, and only among the

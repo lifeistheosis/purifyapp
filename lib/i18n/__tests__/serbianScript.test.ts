@@ -67,6 +67,7 @@ const PHRASES: Array<[string, string]> = [
   ["Creative Commons", "the licences' own name"],
   ["CC BY-SA", "a licence"],
   ["CC BY", "a licence"],
+  ["2026 Wrapped", "the year's story, Purify 2026 Wrapped, by its one name in every language (N85)"],
   ["EIK-72D8D24B", "the gift page's example of an order number, in the letters the parcel's label prints (2.1)"],
 ];
 
@@ -76,7 +77,7 @@ const WORDS: Record<string, string> = {
   Purify: "the app", Plus: "the membership", Pro: "the membership", EIKON: "the shop", Shop: "Purify Shop", Beta: "a release's name",
   // Companies, services and platforms.
   Google: "", Apple: "", Amazon: "", Discord: "", Stripe: "", Render: "", TikTok: "", Instagram: "", YouTube: "", X: "",
-  Windows: "", iPhone: "", Chrome: "", Edge: "", Firefox: "", eBible: "", Biblica: "",
+  Windows: "", iPhone: "", iPad: "", Chrome: "", Edge: "", Firefox: "", eBible: "", Biblica: "",
   Play: "Google's store, as a Serbian line names it (\"Play продавница\")",
   // Churches, editions, sources and people, by their own names.
   OCA: "the Orthodox Church in America's own initials", Nestle: "an edition", "Ante-Nicene": "a series' title", Schaff: "an editor", Wace: "an editor",

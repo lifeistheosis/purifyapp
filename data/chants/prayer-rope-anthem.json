@@ -4,11 +4,12 @@
   "title": "The Prayer Rope Anthem",
   "kind": "hymn",
   "when": {
-    "anytime": true
+    "anytime": true,
+    "fast": true
   },
   "about": {
-    "what": "The English Prayer Rope Anthem is a contemporary Orthodox chant for the prayer rope, sung knot by knot as the rope is told. Verse by verse it lifts the rope's short prayers: to the Holy Trinity, to the Lord Jesus, to the Most Holy Theotokos, to St John the Baptist, and to all the saints and holy angels, each closing on the same refrain.",
-    "history": "A devotional song of our own time, not a hymn of the Church's services. No author or composer is recorded for it, and no first recording: it passed from one Orthodox listener to another, and it is sung in several languages. Its verses are built on prayers said on the prayer rope: the Jesus Prayer, “Lord Jesus Christ, have mercy on me”, and the short prayers that many say on the rope as well, to the Holy Trinity, to the Theotokos, to St John the Baptist, to all the saints and to the angels.",
+    "what": "The English Prayer Rope Anthem is a contemporary Orthodox chant for the prayer rope, sung knot by knot as the rope is told. Verse by verse it lifts the rope's short prayers: to the Holy Trinity, to the Lord Jesus, to the Most Holy Theotokos, to St. John the Baptist, and to all the saints and holy angels, each closing on the same refrain.",
+    "history": "A devotional song of our own time, not a hymn of the Church's services. No author or composer is recorded for it, and no first recording: it passed from one Orthodox listener to another, and it is sung in several languages. Its verses are built on prayers said on the prayer rope: the Jesus Prayer, “Lord Jesus Christ, have mercy on me”, and the short prayers that many say on the rope as well, to the Holy Trinity, to the Theotokos, to St. John the Baptist, to all the saints and to the angels.",
     "when": "Outside the services, at any hour. It belongs to no service of the Church, so it is not sung at the Liturgy, Vespers, Matins or the Hours. It is a song for prayer at home and on the way, and its words are those of someone praying with the prayer rope."
   },
   "aboutKeys": {
@@ -23,7 +24,7 @@
     "src": "/audio/art/anthem.jpg",
     "whole": "/audio/art/whole/trinity.v1.webp",
     "alt": "The Holy Trinity, the three angels at Abraham's table",
-    "credit": "St Andrei Rublev, The Holy Trinity, early 15th century, Tretyakov Gallery. Public domain."
+    "credit": "St. Andrei Rublev, The Holy Trinity, early 15th century, Tretyakov Gallery. Public domain."
   },
   "status": "live",
   "addedOn": "2026-10-16",

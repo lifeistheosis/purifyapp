@@ -109,7 +109,8 @@ export type ChantLine = {
 
 /**
  * When in the year a chant is the Church's song of the day, so the home can
- * offer it then. `paschal` counts days from Pascha (0 is Pascha, -7 Palm
+ * offer it then, and then alone (lib/chants/select.ts): a feast's hymns sing
+ * of it as come. `paschal` counts days from Pascha (0 is Pascha, -7 Palm
  * Sunday, 49 Pentecost); `fixed` is a span of the menologion, "MM-DD" to
  * "MM-DD", read on the reader's own calendar (an Old Calendar reader keeps
  * the feast thirteen days later by the civil date).
@@ -119,6 +120,8 @@ export type ChantWindow = { paschal: [number, number] } | { fixed: [string, stri
 export type ChantWhen = {
   /** Sung at any time of the year. */
   anytime?: boolean;
+  /** A prayer for mercy, fit for any day of a fast: what Chants opens on in Holy Week, while the library holds no hymn of its days. */
+  fast?: boolean;
   windows?: ChantWindow[];
   /** The services it belongs to, in English (shown on the page). */
   services?: string[];

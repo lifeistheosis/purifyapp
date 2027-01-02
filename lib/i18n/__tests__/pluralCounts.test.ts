@@ -1,3 +1,6 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { describe, expect, it } from "vitest";
 import { getMessages } from "../index";
 import { LOCALES, type LocaleCode } from "../locales";
@@ -114,5 +117,21 @@ describe("plural forms that print a count", () => {
 
   it.each(CODES)("%s: every form that more than one count reaches carries {count}", (code) => {
     expect(formsWithoutCount(code, getMessages(code), COUNTED)).toEqual([]);
+  });
+
+  // A book's page asked for ".one" or ".other" itself, as English counts, so 86 chapters were "Все 86 главы" in Russian.
+  it("leaves the choice of a form to the language: no page picks one by hand", () => {
+    const files = (dir: string): string[] =>
+      readdirSync(dir, { withFileTypes: true }).flatMap((f) => {
+        const path = join(dir, f.name);
+        if (f.isDirectory()) return f.name === "__tests__" || f.name === "node_modules" ? [] : files(path);
+        return /\.tsx?$/.test(f.name) ? [path] : [];
+      });
+    const all = ["app", "components", "lib"].flatMap(files);
+    expect(all.length).toBeGreaterThan(1000);
+    const byHand = /\.(one|singular)["'`]\s*:\s*["'`]/;
+    expect(byHand.test('t(n === 1 ? "book.chapters.one" : "book.chapters.other")')).toBe(true);
+    expect(all.filter((path) => byHand.test(readFileSync(path, "utf8")))).toEqual([]);
+    expect(resolvePluralKey(getMessages("ru"), "reading.work.allChapters", 86, "ru")).toBe("Все {count} глав");
   });
 });

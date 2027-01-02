@@ -187,12 +187,6 @@ export const LIFE_SOURCE_BOOKS = {
     publicDomain: false,
     at: "https://www.oca.org/saints/all-lives/2027/08/21",
   },
-  // His Church History I.13, and McGiffert's note there on the letters and on the Christian king of the second century.
-  eusebius: {
-    name: "Eusebius, Church History I, chapter 13, translated, with notes, by A. C. McGiffert (Nicene and Post-Nicene Fathers, Series 2, Volume 1, 1890)",
-    publicDomain: true,
-    at: "https://www.ccel.org/ccel/schaff/npnf201.iii.vi.xiii.html",
-  },
   actsOfThaddaeus: {
     name: "The Acts of the Holy Apostle Thaddaeus, translated by Alexander Walker (Ante-Nicene Fathers, Volume 8, 1886)",
     publicDomain: true,
@@ -279,17 +273,6 @@ export const LIFE_SOURCE_BOOKS = {
     publicDomain: true,
     at: "https://archive.org/details/paradiseorgarden02anan",
   },
-  // His Life by Cyril of Scythopolis, as St. Symeon worked it over: columns 595 to 734, by its chapters.
-  metaphrast0120: {
-    name: "The Life of St. Euthymius, in the collection of St. Symeon the Metaphrast (Migne, Patrologia Graeca 114), in Greek",
-    publicDomain: true,
-    at: "https://archive.org/details/bim_early-english-books-1641-1700_patrologiae-cursus-completus-_1864_114",
-  },
-  oca0120: {
-    name: "The Orthodox Church in America, Lives of the Saints, January 20",
-    publicDomain: false,
-    at: "https://www.oca.org/saints/all-lives/2027/01/20",
-  },
   oca0121: {
     name: "The Orthodox Church in America, Lives of the Saints, January 21",
     publicDomain: false,
@@ -346,6 +329,82 @@ export const LIFE_SOURCE_BOOKS = {
     publicDomain: true,
     at: "https://purifyapp.net/councils/third-constantinople/the-definition-of-faith",
   },
+  // His Life by Cyril of Scythopolis, as St. Symeon worked it over: columns 595 to 734, by its chapters.
+  metaphrast0120: {
+    name: "The Life of St. Euthymius, in the collection of St. Symeon the Metaphrast (Migne, Patrologia Graeca 114), in Greek",
+    publicDomain: true,
+    at: "https://archive.org/details/bim_early-english-books-1641-1700_patrologiae-cursus-completus-_1864_114",
+  },
+  oca0120: {
+    name: "The Orthodox Church in America, Lives of the Saints, January 20",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/01/20",
+  },
+  // His Church History I.13, and McGiffert's note there on the letters.
+  eusebius: {
+    name: "Eusebius, Church History I, chapter 13, translated, with notes, by A. C. McGiffert (Nicene and Post-Nicene Fathers, Series 2, Volume 1, 1890)",
+    publicDomain: true,
+    at: "https://www.ccel.org/ccel/schaff/npnf201.iii.vi.xiii.html",
+  },
+  // Its eighth entry: the flood of November 201, which destroyed "the temple of the church of the Christians".
+  chronicleOfEdessa: {
+    name: "The Chronicle of Edessa, translated from the Syriac (The Journal of Sacred Literature, 1864)",
+    publicDomain: true,
+    at: "https://www.tertullian.org/fathers/chronicle_of_edessa.htm",
+  },
+  oca0122: {
+    name: "The Orthodox Church in America, Lives of the Saints, January 22",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/01/22",
+  },
+  // Acts 16:1-3, 17:14-15, 18:5, 19:22 and 20:4; 1 Corinthians 4:17 and 16:10-11; Philippians 2:19-22; 1 Thessalonians 3:1-6; Hebrews 13:23; and the heads of six letters.
+  timothyscripture: {
+    name: "Every verse of Scripture that names St. Timothy, King James Version",
+    publicDomain: true,
+    at: "https://purifyapp.net/saints/apostle-timothy/timothy-in-scripture",
+  },
+  // 1:4-5 the tears and the two women; 1:16-17 the chain, in Rome; 3:15 the Scriptures from a child; 4:6-13 and 4:21 the farewell.
+  timothysecond: {
+    name: "The Second Letter of St. Paul to Timothy, King James Version",
+    publicDomain: true,
+    at: "https://purifyapp.net/bible/2-timothy/4",
+  },
+  // The lame man, the gods, the stones; the goddess of Ephesus.
+  actspaul: {
+    name: "The Acts of the Apostles (14:8-20 and 19:35), King James Version",
+    publicDomain: true,
+    at: "https://purifyapp.net/bible/acts/14",
+  },
+  // 1:3 Ephesus; 3:1-7 a bishop; 4:12 his youth; 5:3-16 the widows; 5:23 the wine.
+  timothyfirst: {
+    name: "The First Letter of St. Paul to Timothy, King James Version",
+    publicDomain: true,
+    at: "https://purifyapp.net/bible/1-timothy/4",
+  },
+  // Its section 6: “so it is recorded, was the first to receive the episcopate of the parish in Ephesus”.
+  eusebius3: {
+    name: "Eusebius, Church History III.4, translated by Arthur Cushman McGiffert (1890)",
+    publicDomain: true,
+    at: "https://purifyapp.net/saints/apostle-timothy/timothy-in-scripture",
+  },
+  // Its numbers 4 to 6 and 8: St. John, the feast, his words, the hill, the day, and the emperor Nerva.
+  timothyacts: {
+    name: "The Acts of St. Timothy, under the name of Polycrates, bishop of Ephesus (Migne, Patrologia Graeca 5, columns 1363 to 1366), in Latin",
+    publicDomain: true,
+    at: "https://archive.org/details/patrologiae_cursus_completus_gr_vol_005_ignatius_et_al",
+  },
+  // Columns 761 to 774, by its numbers: 6 St. John, 9 and 10 the feast and his death, 11 the relics.
+  metaphrast0122: {
+    name: "The Life of St. Timothy, in the collection of St. Symeon the Metaphrast (Migne, Patrologia Graeca 114), in Greek",
+    publicDomain: true,
+    at: "https://archive.org/details/bim_early-english-books-1641-1700_patrologiae-cursus-completus-_1864_114",
+  },
+  // January 5, page 85: Joram, Ahab’s son, has him thrown from the cliff.
+  menologion: {
+    name: "The Menologion of the Emperor Basil II, about the year 1000 (Urbino, 1727), January 5, in Greek",
+    publicDomain: true,
+    at: "https://archive.org/details/bub_gb_nOmkHy194oUC/page/n96/mode/1up",
+  },
 } as const satisfies Record<string, LifeSourceBook>;
 
 export type LifeSourceKey = keyof typeof LIFE_SOURCE_BOOKS;
@@ -395,12 +454,6 @@ export const LIFE_SOURCES: Readonly<Record<string, readonly (readonly LifeSource
     ["malachi"],
     ["malachi", "gospels", "oca0103"],
   ],
-  "prophet-micaiah": [
-    ["kings", "oca0105", "oca0814"],
-    ["kings"],
-    ["kings"],
-    ["kings", "oca0105"],
-  ],
   "george-the-chozebite": [
     ["choziba", "oca0108"],
     ["choziba"],
@@ -443,13 +496,6 @@ export const LIFE_SOURCES: Readonly<Record<string, readonly (readonly LifeSource
     ["metaphrast0113", "oca0113"],
     ["oca0113"],
   ],
-  "thaddeus-of-edessa": [
-    ["oca0821", "addai", "eusebius"],
-    ["eusebius"],
-    ["eusebius"],
-    ["oca0816", "actsOfThaddaeus"],
-    ["eusebius", "oca0821", "oca0104"],
-  ],
   "athanasius-the-great": [
     ["oca0502", "socrates"],
     ["robertson", "onTheIncarnation"],
@@ -458,16 +504,6 @@ export const LIFE_SOURCES: Readonly<Record<string, readonly (readonly LifeSource
     ["robertson", "socrates", "theodoret"],
     ["robertson", "lifeOfAntony", "oca0502", "confessions"],
     ["stanley", "socrates", "robertson", "oca0118", "oca0502"],
-  ],
-  "euthymius-the-great": [
-    ["metaphrast0120", "oca0120"],
-    ["metaphrast0120", "oca0120"],
-    ["metaphrast0120", "oca0120"],
-    ["metaphrast0120", "oca0120"],
-    ["oca0120", "metaphrast0120"],
-    ["metaphrast0120", "oca0120"],
-    ["metaphrast0120"],
-    ["oca0120", "metaphrast0120"],
   ],
   "macarius-the-great": [
     ["oca0119", "palladius17"],
@@ -486,6 +522,38 @@ export const LIFE_SOURCES: Readonly<Record<string, readonly (readonly LifeSource
     ["maximusexile", "maximustrial", "oca0121"],
     ["oca0121", "maximusexile", "anastasiusletter"],
     ["oca0123", "definition681", "oca0121"],
+  ],
+  "euthymius-the-great": [
+    ["metaphrast0120", "oca0120"],
+    ["metaphrast0120", "oca0120"],
+    ["metaphrast0120", "oca0120"],
+    ["metaphrast0120", "oca0120"],
+    ["oca0120", "metaphrast0120"],
+    ["metaphrast0120", "oca0120"],
+    ["metaphrast0120", "oca0120"],
+    ["oca0120", "metaphrast0120"],
+  ],
+  "thaddeus-of-edessa": [
+    ["oca0821", "addai", "eusebius", "actsOfThaddaeus"],
+    ["eusebius"],
+    ["eusebius"],
+    ["oca0816", "actsOfThaddaeus"],
+    ["eusebius", "chronicleOfEdessa", "oca0821", "oca0104"],
+  ],
+  "apostle-timothy": [
+    ["oca0122", "timothyscripture", "timothysecond"],
+    ["actspaul", "oca0122", "timothyscripture"],
+    ["timothyscripture", "timothyfirst", "oca0122"],
+    ["timothyfirst", "actspaul", "eusebius3", "oca0122"],
+    ["timothysecond", "timothyscripture"],
+    ["oca0122", "timothyacts", "metaphrast0122"],
+    ["oca0122", "metaphrast0122", "timothyfirst"],
+  ],
+  "prophet-micaiah": [
+    ["kings", "oca0105", "oca0814"],
+    ["kings"],
+    ["kings"],
+    ["kings", "oca0105", "menologion"],
   ],
 };
 

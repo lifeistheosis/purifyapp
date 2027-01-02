@@ -2,6 +2,7 @@
 
 import { useId, useState, type SVGProps } from "react";
 
+import { FIRST_YEAR } from "@/components/community/profile/art/firstYear";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Book } from "@/components/ui/icons/Book";
 import { Church } from "@/components/ui/icons/Church";
@@ -31,7 +32,8 @@ import { recordDate } from "@/lib/profile/dates";
  * rest an enamel field and a white glyph with its own light. The streak's
  * three, Seven, Forty and a Hundred Days, are a prayer rope: seven, forty or
  * a hundred knots round a loop with the cross beneath, and no number (his
- * default, not refused: "on prayer, no figures"). Black, white and silver on
+ * default, not refused: "on prayer, no figures"). First Year counts no
+ * prayer: a large one, and the year under it. Black, white and silver on
  * every profile, Plus or not; a medal is never gold.
  *
  * The drawing is the sheet's (Homebase/boards/purify-master/variants/
@@ -132,6 +134,8 @@ function Engraving({ id }: { id: BadgeId }) {
       return <Scroll {...at} />;
     case "early_reader":
       return <Sun {...at} />;
+    case "first_year":
+      return <path d={FIRST_YEAR} fill="currentColor" />;
     case "beta_tester":
       return <Flask {...at} />;
     case "bug_hunter":

@@ -20,6 +20,7 @@ vi.mock("@/lib/widget/bridge", () => ({ openNotificationSettings: async () => vo
 import { Blocked } from "@/components/notifications/Blocked";
 import { PrayerTile } from "@/components/notifications/PrayerTile";
 import { SwitchRow } from "@/components/notifications/SwitchRow";
+import { LOCALES } from "@/lib/i18n/locales";
 import { openPhoneSettings } from "@/lib/push/phoneSettings";
 import { rowLine } from "@/lib/push/alerts";
 
@@ -125,12 +126,32 @@ describe("when none of them can be turned on", () => {
   });
 });
 
+describe("Feasts and fasts", () => {
+  const row = read("components/notifications/ChurchDays.tsx");
+
+  it("stands in a test build alone until his priest has read the words, in the app's start as on the page", () => {
+    expect(row).toContain("return CHURCH_DAYS_HERE ? <Days className={className} /> : null;");
+    expect(read("lib/push/churchDays.ts")).toContain("export const CHURCH_DAYS_HERE: boolean = TEST_BUILD;");
+    expect(read("components/native/NativeBridge.tsx")).toContain('if (TEST_BUILD) void import("@/lib/push/churchDays").then((m) => m.startChurchDays()).catch(() => {});');
+  });
+
+  it("promises what the phone does: the day before, at the hour it is laid for", () => {
+    expect(row).toContain('{endsOnce(t("notices.daysWhen", { time: clockLine(`${SAID_AT}:00`, locale) }))}');
+    for (const { code } of LOCALES) {
+      const words = JSON.parse(read(`lib/i18n/messages/${code}.json`)) as Record<string, string>;
+      expect(words["notices.daysWhen"], code).toMatch(/\{time\}/);
+      expect(words["notices.daysNext"], code).toMatch(/\{name\}/);
+      expect(words["notices.daysWhen"], code).not.toMatch(/\d/);
+    }
+  });
+});
+
 describe("the page's own stylesheet", () => {
   const css = read("components/notifications/notifications.css").replace(/\/\*[\s\S]*?\*\//g, "");
 
   it("takes each color from the look, by its role", () => {
     for (const [, value] of css.matchAll(/(?:^|[;{\s])(?:background|color|border-color|outline)\s*:\s*([^;]+);/g)) {
-      expect(value.trim(), value).toMatch(/^(none|(2px solid )?var\(--(ink|quiet|accent|card|ground)\))$/);
+      expect(value.trim(), value).toMatch(/^(none|(2px solid )?var\(--(ink|quiet|accent|card|fill|ground)\))$/);
     }
     // Black stands in the masks alone, where it is no color: how much of the drawing is seen.
     expect(css.replace(/(-webkit-)?mask-image:[^;]+;/g, "")).not.toMatch(/#[0-9a-f]{3,8}\b|rgb|hsl|oklch/i);

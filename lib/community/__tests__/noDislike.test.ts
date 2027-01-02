@@ -6,14 +6,20 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { aPost, aReply, card, en, replies, tags } from "./drawn";
+
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
 describe("no dislike button in Community", () => {
   it("draws the like alone on a post and a reply", () => {
-    const buttons = read("components/community/ReactionButtons.tsx");
-    expect(buttons).toContain("onClick={() => press(1)}");
-    expect(buttons).not.toContain("press(-1)");
-    expect(buttons).not.toContain('t("community.dislike")');
+    for (const html of [card(aPost({ like_count: 3, dislike_count: 2 })), replies({ replies: [aReply({ like_count: 3, dislike_count: 2 })] })]) {
+      expect(tags(html, "data-like")).toHaveLength(1);
+      expect(html).toContain(`aria-label="${en["community.like"]}"`);
+      expect(html).not.toContain(`aria-label="${en["community.dislike"]}"`);
+      // Nor is it told how many there were.
+      expect(html).not.toContain(">2<");
+    }
+    expect(read("components/community/ReactionButtons.tsx")).not.toContain("press(-1)");
   });
 
   it("still takes a dislike on the server, for the store builds in readers' hands", () => {

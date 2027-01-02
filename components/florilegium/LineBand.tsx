@@ -17,6 +17,7 @@ import type { FlorilegiumItem, FlorilegiumItemInput } from "@/lib/florilegium/fl
 import type { SourcePicture } from "@/lib/florilegium/pictures";
 import { getLocale } from "@/lib/i18n/locales";
 import { textDir } from "@/lib/i18n/textDir";
+import { withFullStop } from "@/lib/saints/fullStop";
 import { standsOn } from "@/lib/today/saintFaces";
 import { useLargeLetters } from "@/lib/ui/largeLetters";
 
@@ -29,7 +30,7 @@ export { useLargeLetters };
 
 /** Who said it and where: the two lines a source is, for a Father and for a verse. */
 export const sourceOf = (item: FlorilegiumItem | FlorilegiumItemInput): { name: string; work: string | null } =>
-  item.kind === "scripture" ? { name: item.reference, work: null } : { name: item.author, work: item.work ?? null };
+  item.kind === "scripture" ? { name: item.reference, work: null } : { name: withFullStop(item.author), work: item.work ?? null };
 
 /** How the words of a line are told to the browser: a verse in whatever language it was kept, a Father in the library's English. */
 export function wordsSaid(item: FlorilegiumItem | FlorilegiumItemInput, textLang?: string): { lang?: string; dir: "auto" | "ltr" | "rtl" } {

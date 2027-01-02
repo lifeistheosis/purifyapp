@@ -37,6 +37,9 @@ describe("the shelves", () => {
       // In the shelves' own order, the order a chant is followed in.
       const order = SHELVES.flatMap((x) => [...x.chants] as string[]).filter((c) => c !== featured);
       expect(shown).toEqual(order);
+      // What waits for its own days stands last, the rest as it was (lib/chants/select.ts, homeOf).
+      const waiting = homeWall(index, { featured, language: null, waits: (r) => r.slug === "paschal-canon" }).map((r) => r.slug);
+      expect(waiting).toEqual([...order.filter((c) => c !== "paschal-canon"), ...order.filter((c) => c === "paschal-canon")]);
     }
   });
 

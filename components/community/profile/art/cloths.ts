@@ -1,7 +1,7 @@
 // The cloths a profile's banner is cut from (N41): one drawing for each color of the Church, one for each grey, and one
 // for a color of the reader's own. They are the patterns church vestments, floors and vaults have carried for centuries:
 // roundels, the pomegranate's lattice, the starred vault, the leaf, small crosses in squares. Each is one tile, drawn
-// here as plain text and laid on the band as its background: nothing is fetched, nothing moves, and it is sharp on
+// here as plain text and repeated over the band (band.ts, `laid`): nothing is fetched, nothing moves, and it is sharp on
 // every screen.
 
 import { at, corners, cross, crown, fill, P, pearls, petal, petals, ring, stroke, TAU, n, type Tile, type Tones } from "@/components/community/profile/art/ornament";
@@ -163,8 +163,8 @@ function curls({ shape, line, thread }: Tones): Tile {
   const two = [curl(W * 0.25, H * 0.25, 1), curl(W * 0.75, H * 0.75, -1)], lines = two.map((q) => q.d).join("");
   const pair = stroke(lines, shape, 7, ' stroke-linecap="round"') + stroke(lines, line, 1.1, ' stroke-linecap="round"') + two.map((q) => q.rest).join("");
   // Each runs over its tile's edge, so the pair stands again on every side of it.
-  const again = [[0, -1], [0, 1], [-1, 0], [1, 0], [-1, -1], [1, 1]].map(([i, j]) => `<use href="#a" x="${i * W}" y="${j * H}"/>`).join("");
-  return { w: W, h: H, draw: `<g id="a">${pair}</g>${again}` };
+  const again = [[0, -1], [0, 1], [-1, 0], [1, 0], [-1, -1], [1, 1]].map(([i, j]) => `<use href="#~a" x="${i * W}" y="${j * H}"/>`).join("");
+  return { w: W, h: H, draw: `<g id="~a">${pair}</g>${again}` };
 }
 
 /** Stone: a church floor, squares on their points in squares, cut and laid. */

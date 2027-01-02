@@ -439,7 +439,7 @@ export function ProfileViewer({
         {/* From the first frame for a signed-in reader, not when the relation
             comes: drawn late, it pushed the menu 83px aside in one frame. */}
         {followShown(signedIn, mine, relation) ? (
-          <button type="button" onClick={() => void toggleFollow()} aria-pressed={following} className={followClass(following)}>
+          <button type="button" onClick={() => void toggleFollow()} aria-pressed={following} className={followClass(following)} data-mock-allow={surface.themed ? "gold" : undefined} data-mock-why="the accent of the theme this member chose">
             {following ? t("profile.following") : t("profile.follow")}
           </button>
         ) : null}
@@ -541,7 +541,7 @@ export function ProfileViewer({
             <span aria-hidden className={cn("block h-1 w-9 rounded-full", past ? "bg-line" : colored ? "bg-white/80" : "bg-quiet")} />
           </div>
         </div>
-        <button ref={closeRef} type="button" aria-label={t("common.close")} onClick={onClose} data-over={past ? undefined : ""} className="ui-icon absolute end-3 top-3 z-20">
+        <button ref={closeRef} type="button" aria-label={t("common.close")} onClick={onClose} data-over={past ? undefined : ""} className="ui-icon absolute end-3 top-3 z-20" data-mock-allow={past ? undefined : "palette"} data-mock-why="the design's own button over a picture: half black and white on every look">
           <Close size={18} />
         </button>
 

@@ -58,16 +58,18 @@ export function languagesIn(index: readonly ChantIndexRow[], readerLanguage: str
 /**
  * The chants under the one the home opens on (2.2, N15: "More chants", an icon each): every other chant once, in the
  * shelves' own order, and only what is sung in the language chosen. The shelves had a heading each until then, and five
- * of the six held one chant; their order is still the one a chant is followed in (followOn).
+ * of the six held one chant; their order is still the one a chant is followed in (followOn). What `waits` for its own
+ * days stands last (lib/chants/select.ts, homeOf).
  */
 export function homeWall<Row extends ChantIndexRow>(
   index: readonly Row[],
-  { featured, language }: { featured: string | null; language: string | null },
+  { featured, language, waits }: { featured: string | null; language: string | null; waits?: (row: Row) => boolean },
 ): Row[] {
   const bySlug = new Map(index.map((r) => [r.slug, r]));
-  return SHELVES.flatMap((s) => s.chants.map((c) => bySlug.get(c))).filter(
+  const wall = SHELVES.flatMap((s) => s.chants.map((c) => bySlug.get(c))).filter(
     (r): r is Row => Boolean(r) && r!.slug !== featured && sungIn(r!, language),
   );
+  return waits ? [...wall.filter((r) => !waits(r)), ...wall.filter(waits)] : wall;
 }
 
 /**

@@ -9,7 +9,7 @@
 //
 // Pure, so vitest can hold it. The panel's controls are in
 // components/admin/tabs/CommunityTab.tsx and the reader's rendering is in
-// components/community/CommunityClient.tsx.
+// components/community/feed/PurifyRows.tsx.
 
 export type PinnablePost = {
   /** ISO timestamp, or null when not pinned. */

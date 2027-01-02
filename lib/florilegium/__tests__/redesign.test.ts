@@ -140,7 +140,7 @@ describe("the first page", () => {
   it("meets a reader with nothing yet with a Father's line to gather, and what the page is for", () => {
     const out = render(createElement(FlorilegiaHub));
     expect(out).toContain(html(FIRST_LINE.text));
-    expect(words(out)).toContain("St John Chrysostom The Paschal Homily");
+    expect(words(out)).toContain("St. John Chrysostom The Paschal Homily");
     expect(out).toContain(">Gather this line</button>");
     expect(out).toContain(html(EN["study.keepTheLinesThatStrike"]));
     expect(out).not.toContain("data-florilegium-yours");
@@ -203,10 +203,10 @@ describe("a gathering's page", () => {
     const out = open(LIGHT());
     const his = cardOf(out, "father");
     expect(his).toContain(html(athanasius.text));
-    expect(words(his)).toContain("St Athanasius the Great Four Discourses Against the Arians");
+    expect(words(his)).toContain("St. Athanasius the Great Four Discourses Against the Arians");
     expect(his).toContain(`href="${athanasius.href}"`);
     expect(his.match(/<button/g)).toHaveLength(1);
-    expect(his).toContain('aria-label="More: St Athanasius the Great"');
+    expect(his).toContain('aria-label="More: St. Athanasius the Great"');
     const its = cardOf(out, "scripture");
     expect(its).toContain('href="/bible/john/1#v5"');
     expect(words(its)).toContain("Your note Read at Pascha.");
