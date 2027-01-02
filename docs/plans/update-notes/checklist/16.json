@@ -1,0 +1,7 @@
+{
+  "shots": [
+    { "say": "Orthodox History as it opens: one line, and the history begins at once, with Pentecost. No filter, no pills", "open": "/history/" },
+    { "say": "Further down: two thousand years as eleven ages, each a picture, its years and its name, and then today", "open": "/history/", "do": [["down", 720]] },
+    { "say": "An age has a page of its own now: what it was in a sentence, its events with their pictures, and the next age at its foot", "open": "/history/ages/imperial-conciliar/", "old": { "open": "/history/", "do": [["top", "^Imperial and conciliar Church"]] } }
+  ]
+}

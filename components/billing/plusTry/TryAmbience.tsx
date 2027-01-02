@@ -1,8 +1,8 @@
 "use client";
 
 // Try Ambience (r3-07 A, as the sheet draws it): the first verses of John 1
-// in a window that scrolls, and the six sounds under it as the ambience sheet
-// draws them (components/player/AmbienceSheet.tsx). Rain begins with the tap
+// in a window that scrolls, and the ambience sheet's sounds under it
+// (components/player/AmbienceSheet.tsx). Rain begins with the tap
 // on Try it, any other sound is one tap away, and after a minute it stops
 // (lib/premium/plusTrySound.ts). Then the sound has gone, the lock's own
 // words stand in the window, and the sounds wear their padlocks again.
@@ -12,9 +12,9 @@
 //
 // From build 95 (note 22, his word of 2026-11-13 about 14:29 UTC, "the Plus
 // preview's strip takes the photographs too"), each tile wears its sound's
-// photograph as the sheet's tiles do (components/player/AmbiencePhoto.tsx),
-// upright as theirs are, its name and state on the tile's own ground below,
-// the state's line always kept so the name never moves when a state comes.
+// picture, the small one of the sheet's row (components/player/AmbiencePhoto.tsx),
+// upright, its name and state on the tile's own ground below, the state's line
+// always kept so the name never moves when a state comes.
 
 import { PlusLock } from "@/components/billing/PlusMark";
 import type { TryProps } from "@/components/billing/PlusTry";
@@ -75,7 +75,7 @@ export default function TryAmbience({ row, owned = false }: TryProps) {
               key={track.id}
               on={lit || loading}
               disabled={ended}
-              // Upright, as the sheet's tiles are: the picture over the name.
+              // Upright: the picture over the name.
               className="h-[108px] justify-end overflow-hidden"
               // The sound playing, or the one still loading, stops; any other plays.
               onClick={() => {
@@ -89,8 +89,9 @@ export default function TryAmbience({ row, owned = false }: TryProps) {
                 <span data-try-ambience-name="" className="block font-sans text-[13px] font-semibold leading-[1.15]">{t(track.labelKey)}</span>
                 {ended ? <PlusLock size={12} className="mt-0.5 shrink-0 opacity-60" /> : null}
               </span>
-              {/* The state's line is always there, so the name never moves when a state comes or goes. */}
-              <span className={cn("relative mt-0.5 block font-sans text-[11px] leading-tight opacity-70", loading && "motion-safe:animate-pulse")}>{state ?? "\u00a0"}</span>
+              {/* The state's line is always there, so the name never moves when a state comes or goes. 80, not 70: on a lit
+                  tile "Playing" read 4.11:1 in Christmas 2026 and 4.28:1 in Linen. */}
+              <span className={cn("relative mt-0.5 block font-sans text-[11px] leading-tight opacity-80", loading && "motion-safe:animate-pulse")}>{state ?? "\u00a0"}</span>
             </TryTile>
           );
         })}

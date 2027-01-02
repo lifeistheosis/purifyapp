@@ -13,14 +13,12 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
 import profiledSaints from "@/data/calendar/profiled-saints.json";
-import { publishedEvents } from "@/lib/history/events";
-import { matchesQuery } from "@/lib/history/filter";
 import { findPatrons, patronList } from "@/lib/profile/patrons";
 import { saintFeasts } from "@/lib/saints/feastIndex";
 import { findFeasts } from "@/lib/saints/feastSearch";
 import { formsFor } from "@/lib/saints/nameForms";
 import { buildSearchCorpus } from "@/lib/search/buildCorpus";
-import { hitParts, prepare, rank, type SearchRow } from "@/lib/search/engine";
+import { behind, hitParts, prepare, rank, type SearchRow } from "@/lib/search/engine";
 import { matches, normalize, wordsOn } from "@/lib/search/match";
 import { everyWord, nameTyped, pastHonours, pastTitle, plain, wordsOf } from "@/lib/search/words";
 import { findSaints, saintByName } from "@/lib/shop/requestSaint";
@@ -258,10 +256,11 @@ describe("the name day's saint, and the history's search", () => {
   });
 
   it("find an event by its saint, however his title is typed", () => {
-    const events = publishedEvents();
-    const slugs = (q: string) => events.filter((e) => matchesQuery(e, q)).map((e) => e.slug);
-    expect(slugs("Constantine").length).toBeGreaterThan(0);
-    for (const q of typings("Constantine")) expect(slugs(q), q).toEqual(slugs("Constantine"));
+    // On History's side of the one search, its only search since 2.2.
+    const history = prepare(behind(rows, "history"));
+    const found = (q: string) => rank(history, q).map((r) => r.href).sort();
+    expect(found("Constantine").length).toBeGreaterThan(0);
+    for (const q of typings("Constantine")) expect(found(q), q).toEqual(found("Constantine"));
   });
 });
 

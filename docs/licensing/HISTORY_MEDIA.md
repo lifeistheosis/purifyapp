@@ -60,7 +60,7 @@ The originals are kept outside the repository, one folder each, in
 | `apologies-of-justin-martyr.v1.jpg` | apologies-of-justin-martyr (1.8) | St Justin the Philosopher, Stavronikita Monastery, Mount Athos | Theophanes the Cretan | 1545 to 1546 | Public domain, read 2026-10-22 | [Saint Justin Martyr by Theophanes the Cretan.jpg](https://commons.wikimedia.org/wiki/File:Saint_Justin_Martyr_by_Theophanes_the_Cretan.jpg) |
 | `missions-of-apostle-paul.v1.jpg` | missions-of-apostle-paul (1.8) | The Holy Apostles Peter and Paul, Novgorod school, from Belozersk | unknown | 12th to 13th century | Public domain, read 2026-10-22 | [The Holy Apostles Peter and Paul. Novgorod School of Icon Painting, 12th-13th centuries. Belozersk.jpg](https://commons.wikimedia.org/wiki/File:The_Holy_Apostles_Peter_and_Paul._Novgorod_School_of_Icon_Painting,_12th-13th_centuries._Belozersk.jpg) |
 | `neronian-persecution.v1.jpg` | neronian-persecution (1.8) | The Apostle Peter with scenes of the lives of Peter and Paul (the top row), Pskov | unknown | late 17th century | Public domain, read 2026-10-22 | [Икона Апостол Пётр XVII Псков.jpg](https://commons.wikimedia.org/wiki/File:%D0%98%D0%BA%D0%BE%D0%BD%D0%B0_%D0%90%D0%BF%D0%BE%D1%81%D1%82%D0%BE%D0%BB_%D0%9F%D1%91%D1%82%D1%80_XVII_%D0%9F%D1%81%D0%BA%D0%BE%D0%B2.jpg) |
-| `foundation-of-constantinople.v1.jpg` | foundation-of-constantinople (1.8) | The southwestern entrance mosaic, Hagia Sophia, Constantinople | Byzantine mosaicists; photograph by Myrabella | about 1000 (photographed 2013) | Public domain, read 2026-10-22 | [Hagia Sophia Southwestern entrance mosaics 2.jpg](https://commons.wikimedia.org/wiki/File:Hagia_Sophia_Southwestern_entrance_mosaics_2.jpg) |
+| `foundation-of-constantinople.v1.jpg` | foundation-of-constantinople (1.8) | The southwestern entrance mosaic, Hagia Sophia, Constantinople | Byzantine mosaicists; photograph by Myrabella | 10th century (photographed 2013; the date as Dumbarton Oaks' editors and Liz James give it, corrected 2027-01-02) | Public domain, read 2026-10-22 | [Hagia Sophia Southwestern entrance mosaics 2.jpg](https://commons.wikimedia.org/wiki/File:Hagia_Sophia_Southwestern_entrance_mosaics_2.jpg) |
 | `first-iconoclasm.v1.jpg` | first-iconoclasm (1.8) | The Chludov Psalter, folio 67r, State Historical Museum, Moscow | unknown Byzantine illuminator | mid-9th century | Public domain, read 2026-10-22 | [Clasm Chludov.jpg](https://commons.wikimedia.org/wiki/File:Clasm_Chludov.jpg) |
 | `second-iconoclasm.v1.jpg` | second-iconoclasm (1.8) | St Theodore the Studite, Menologion of Basil II (Vat. gr. 1613) | The Menologion's illuminators | about 985 | Public domain, read 2026-10-22 | [Theodore Studite (Menologion of Basil II) page.jpg](https://commons.wikimedia.org/wiki/File:Theodore_Studite_(Menologion_of_Basil_II)_page.jpg) |
 | `arian-controversy-begins.v1.jpg` | arian-controversy-begins (1.8) | St Athanasius of Alexandria, from Sozopol, National Art Gallery, Sofia | unknown | end of the 17th century | Public domain, read 2026-10-22 | [Saint-Athanasius-of-Alexandria-icon-Sozopol-Bulgaria-17century.jpg](https://commons.wikimedia.org/wiki/File:Saint-Athanasius-of-Alexandria-icon-Sozopol-Bulgaria-17century.jpg) |
@@ -241,6 +241,27 @@ picture (his rule of 2026-11-13); a photograph of a page of Ancyra's canons,
 a text and not the council; the fragment of Gangra's panel on the same wall,
 with no name or words; the window in Orange cathedral, until a heritage
 record dates its maker into the public domain.
+
+## The ages' pictures (2.2, 2027-01-02)
+
+Orthodox History opens with its eleven ages, each shown by the event that
+opens it, and an age's page lists its events as rows (note N16). Each picture
+there is a part of that event's own first picture, whose record is above and
+in `lib/history/events.ts`, and whose credit stands under the whole picture on
+the event's page. Nothing in them is changed and none is enlarged.
+`scripts/history-tiles.mjs` cuts them, by eye, the faces in each:
+
+- `public/history/media/small/<event>.v1`, 216 by 216, for a row.
+- `public/history/media/front/<event>.v1`, 540 by 648, for the age on the front.
+
+One stands for no event. `public/history/media/front/liturgy-today.v1`, where
+the history ends, is "All Saints Orthodox Church, Bloomington, Indiana. Divine
+Liturgy in progress", December 24, 2010, by Vmenkov, CC BY-SA 3.0
+([Commons](https://commons.wikimedia.org/wiki/File:Monroe_County_-_All_Saints_Orthodox_Church_-_divine_liturgy_-_P1040498.JPG)),
+shown in part and credited right under it, with its licence and its source
+(`lib/history/ages.ts`, `LITURGY_TODAY`). The part shown is under the same
+licence. An ordinary parish and no Patriarchate's church, since the page takes
+no side between the Churches.
 
 ## Rejected
 

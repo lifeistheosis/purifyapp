@@ -1,25 +1,31 @@
-// Build 95, note 11 (a reader's report: the ambient sounds "do not currently work"). The ambience sheet
-// on the native export, at phone size with real touch taps and the app's motion on:
+// The ambience sheet on the native export, at phone size with real touch taps and the app's motion on. From build 95,
+// note 11 (a reader's report: the ambient sounds "do not currently work"); for the sheet drawn anew in 2.1 (notes N36
+// and N37) since January 2027.
 //
-//   play    each of the six sounds tapped, and each must really play: its file asked of the bundle and
-//           answered, decoded, and started on a running AudioContext (the page's own Web Audio calls are
-//           watched), its tile saying "Playing", no failure line; tapped again, it stops.
-//   taps    every control of the sheet tapped as a reader taps it: the tiles (one, two, a third in the
-//           place of the first), the volume, each sound's own volume while two play, the sleep timer's
-//           four choices, and Close. Each tap must change something, and nothing may move more than
-//           4px under the finger (the pre-build gate's part 1, docs/1.9-build/notes/build-93.md).
-//   guard   checkMock with pixels (scripts/mock-check.mjs) on the sheet at 390, 800 and 1032 wide, on the
-//           five palettes and every look, in English and in Arabic: with two sounds playing (every
-//           control drawn), and quiet with a sound that could not play ("Try again") and the last one
-//           marked.
-//   lock    with SELLS_PLUS=1 (the export sells Plus; the page says it is the Android shell) the reader has
-//           no Plus: every sound wears the padlock, a tap opens the upgrade sheet, its preview plays Rain,
-//           and when the preview's sound fails no tile of the ambience sheet ever shows the failure line
-//           in the lock's place. The locked sheet is held to checkMock too, in English and in Arabic.
+//   play    each sound tapped, and each must really play: its file asked of the bundle and answered, decoded, and
+//           started on a running AudioContext (the page's own Web Audio calls are watched), the sheet saying that it
+//           plays, no failure line; tapped again, it stops. Nothing may move under the finger.
+//   taps    every control of the sheet tapped as a reader taps it: the sounds (one, two, a third in the place of the
+//           first), the round button (all of it stops, and comes back), the volume, each sound's own volume while two
+//           play, the sleep timer's four choices, and Close. Each tap must change something, and nothing may move more
+//           than 1px under the finger (the pre-build gate's part 1, docs/1.9-build/notes/build-93.md, asks for 4).
+//   guard   checkMock with pixels (scripts/mock-check.mjs) on the sheet at 390, 800 and 1032 wide, on the five palettes
+//           and every look, in English and in Arabic: with two sounds playing (every control drawn), and quiet with a
+//           sound that could not play ("Try again").
+//   lock    with SELLS_PLUS=1 (the export sells Plus; the page says it is the Android shell) the reader has no Plus: the
+//           mark stands by the title and the padlock on the round button, either a sound's tap or the button's opens the
+//           upgrade sheet, its preview plays Rain, and when the preview's sound fails the ambience sheet never shows
+//           the failure line in the lock's place. The locked sheet is held to checkMock too, in English and in Arabic.
 //
 //   NEXT_PUBLIC_PLUS_ENFORCED_ANDROID=1 NEXT_PUBLIC_REVENUECAT_ANDROID_KEY=walk npm run build:android
 //   node scripts/gate/ambience-sheet.mjs [shots dir]
 //   SELLS_PLUS=1 node scripts/gate/ambience-sheet.mjs [shots dir]
+//
+// The whole of it is long. Its parts are independent, so they can run side by side: PART=play,taps,stills,guard (or,
+// with SELLS_PLUS=1, lock,preview), AT=390,800,1032 and IN=en,ar each name what one run takes.
+//
+// A build for Ven's own phone has ten sounds and carries the four the website does not serve yet; any other has the six
+// it has always had (lib/ambience/ambience.ts). The walk takes what the sheet shows, and asks for one or the other.
 //
 // Chromium starts audio only from a tap here (--autoplay-policy=user-gesture-required, a phone browser's
 // rule; the apps' shells waive it), so a sound that plays was started by the tap. The iPhone app's own
@@ -40,12 +46,29 @@ const WORDS = {
   en: JSON.parse(fs.readFileSync("lib/i18n/messages/en.json", "utf8")),
   ar: JSON.parse(fs.readFileSync("lib/i18n/messages/ar.json", "utf8")),
 };
-const SOUNDS = ["rain", "birds", "bell", "peal", "sea", "wind"];
+/** In the sheet's order: each sound's file, and the four that stand in a test build alone until Ven has heard them. */
+const FILES = {
+  bell: "/audio/ambience/bell.mp3",
+  peal: "/audio/ambience/peal.mp3",
+  board: "/audio/ambience/web/board.mp3",
+  fire: "/audio/ambience/web/fire.mp3",
+  night: "/audio/ambience/web/night.mp3",
+  rain: "/audio/ambience/rain.mp3",
+  stream: "/audio/ambience/web/stream.mp3",
+  sea: "/audio/ambience/sea.mp3",
+  wind: "/audio/ambience/wind.mp3",
+  birds: "/audio/ambience/birds.mp3",
+};
+const HEARD = Object.keys(FILES).filter((id) => !FILES[id].includes("/web/"));
+const list = (name, all) => (process.env[name] ? process.env[name].split(",").map((x) => x.trim()) : all);
+const PARTS = list("PART", ["play", "taps", "stills", "guard", "lock", "preview"]);
+const LANGS = list("IN", ["en", "ar"]);
 const SIZES = [
   [390, 844],
   [800, 1280],
   [1032, 1366],
 ];
+const WIDTHS = SIZES.filter(([w]) => list("AT", SIZES.map(([x]) => String(x))).includes(String(w)));
 const ALL = EVERY;
 // PREVIEW_ONLY=390[,800,...] runs the Plus preview alone at those widths (Updates 79, 2026-11-15, for the one
 // contrast fail at 390 that moved between runs): it also says when checkMock ran against the preview's minute
@@ -54,7 +77,7 @@ const PREVIEW_ONLY = process.env.PREVIEW_ONLY ? process.env.PREVIEW_ONLY.split("
 checkSells(OUT);
 // The five palettes, the two earned by reading and every look the registry holds (seventeen until build 95 note 16 took the sea's two).
 if (PALETTES.length !== 5 || EARNED.length !== 2 || LOOKS.length < 1) throw new Error(`expected the five palettes, the two earned and the looks, found ${PALETTES.length}, ${EARNED.length} and ${LOOKS.length}`);
-for (const s of SOUNDS) if (!fs.existsSync(path.join(OUT, "audio", "ambience", `${s}.mp3`))) throw new Error(`the export does not carry audio/ambience/${s}.mp3`);
+for (const s of HEARD) if (!fs.existsSync(path.join(OUT, FILES[s]))) throw new Error(`the export does not carry ${FILES[s]}`);
 
 // The page's Web Audio, watched: every context and its state, each decoding and how it ended, each
 // source started and the state of its context at that moment.
@@ -120,7 +143,7 @@ async function open(lang, [width, height], { blocked = [], scale = 1 } = {}) {
   const asked = {};
   await serveLikeTheShell(ctx, OUT, asked);
   // A sound whose file cannot be had (to draw the failure line): the shell answers nothing for it.
-  for (const s of blocked) await ctx.route(`**/audio/ambience/${s}.mp3`, (r) => r.abort());
+  for (const s of blocked) await ctx.route(`**${FILES[s]}`, (r) => r.abort());
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
@@ -148,8 +171,28 @@ async function openSheet(page, lang) {
   await page.waitForTimeout(900);
 }
 
-const tiles = (page, lang) => page.locator(`${sheetSel(lang)} button[aria-pressed]`).filter({ hasText: new RegExp(SOUNDS.map((s) => t(lang, `ambience.${s}`)).join("|")) });
-const tileOf = (page, lang, s) => tiles(page, lang).filter({ hasText: t(lang, `ambience.${s}`) }).first();
+/** A sound in the sheet's row. */
+const tileOf = (page, lang, s) => page.locator(`${sheetSel(lang)} button[data-ambience-tile="${s}"]`).first();
+/** The round button: plays what stands on the stage, and stops it. */
+const roundOf = (page, lang) => page.locator(`${sheetSel(lang)} [data-ambience-play]`).first();
+/** What the sheet says: which sounds play, and its words. */
+const said = (page, lang) =>
+  page.evaluate((sel) => {
+    const el = document.querySelector(`${sel} [data-ambience-said]`);
+    const shown = [...(el?.children ?? [])].filter((c) => !c.hasAttribute("aria-hidden")).map((c) => c.innerText).join(" ");
+    return { playing: (el?.dataset.playing ?? "").split(" ").filter(Boolean), words: shown.replace(/\s+/g, " ").trim() };
+  }, sheetSel(lang));
+
+/** Waits until the sheet says that `id` plays, or that it could not. */
+async function heard(page, lang, id, ms = 12000) {
+  let now = await said(page, lang);
+  const failed = (w) => w.includes(t(lang, "ambience.failed")) || w.includes(t(lang, "ambience.needsConnection"));
+  for (let waited = 0; waited < ms && !now.playing.includes(id) && !failed(now.words); waited += 200) {
+    await page.waitForTimeout(200);
+    now = await said(page, lang);
+  }
+  return { ...now, plays: now.playing.includes(id), failed: failed(now.words) };
+}
 
 async function waitText(locator, want, ms = 12000) {
   for (let waited = 0; waited < ms; waited += 200) {
@@ -158,6 +201,14 @@ async function waitText(locator, want, ms = 12000) {
     await locator.page().waitForTimeout(200);
   }
   return (await locator.innerText().catch(() => "")).replace(/\s+/g, " ");
+}
+
+/** The sounds of this export, as its sheet shows them: the ten, or the six. */
+async function soundsOf(page, lang) {
+  const there = await page.evaluate((sel) => [...document.querySelectorAll(`${sel} button[data-ambience-tile]`)].map((b) => b.dataset.ambienceTile), sheetSel(lang));
+  const want = there.length > HEARD.length ? Object.keys(FILES) : HEARD;
+  if (JSON.stringify(there) !== JSON.stringify(want)) fail(`the sheet's sounds are ${there.join(", ")}, not ${want.join(", ")}`);
+  return there;
 }
 
 /** What a tap is measured by: the sheet's words and states, the sliders' values, the scroll, the dialogs. */
@@ -183,7 +234,7 @@ async function tapMust(page, locator, what, { settle = 700, at = null } = {}) {
   const box1 = await locator.boundingBox().catch(() => null);
   if (box1) {
     const moved = Math.max(Math.abs(box1.y - box0.y), Math.abs(box1.x - box0.x));
-    if (moved > 4) return fail(`${what}: moved ${Math.round(moved)}px under the finger`);
+    if (moved > 1) return fail(`${what}: moved ${Math.round(moved)}px under the finger`);
   }
   ok(what);
 }
@@ -207,31 +258,30 @@ console.log(`The ambience sheet on the export, ${readerWords()}, motion on.`);
 if (PREVIEW_ONLY) {
   console.log(`PREVIEW_ONLY: the Plus preview alone, at ${PREVIEW_ONLY.join(", ")}`);
 } else if (!SELLS_PLUS) {
-  // ---- play: each of the six, from the bundle, by a tap.
-  {
+  // ---- play: each sound, from the bundle, by a tap.
+  if (PARTS.includes("play")) {
     const lang = "en";
     const { ctx, page, asked, errors } = await open(lang, SIZES[0]);
     await openSheet(page, lang);
-    console.log("\nplay: each sound by a tap, at 390");
-    for (const s of SOUNDS) {
+    const sounds = await soundsOf(page, lang);
+    console.log(`\nplay: each of the ${sounds.length} sounds by a tap, at 390`);
+    for (const s of sounds) {
       const tile = tileOf(page, lang, s);
       const startedBefore = await page.evaluate(() => window.__ambience.started.length);
       const box0 = await tapAt(page, tile);
-      const text = await waitText(tile, (x) => x.includes(t(lang, "ambience.playing")) || x.includes(t(lang, "ambience.failed")) || x.includes(t(lang, "ambience.needsConnection")));
-      const log = await page.evaluate((n) => ({ started: window.__ambience.started.slice(n), decoded: window.__ambience.decoded, states: window.__ambience.contexts.map((c) => c.state) }), startedBefore);
-      const file = `/audio/ambience/${s}.mp3`;
-      const fromBundle = (asked.asked ?? []).some((a) => String(a).includes(file)) && !(asked.missing ?? []).some((a) => String(a).includes(file));
+      const now = await heard(page, lang, s);
+      const log = await page.evaluate((n) => ({ started: window.__ambience.started.slice(n), states: window.__ambience.contexts.map((c) => c.state) }), startedBefore);
+      const fromBundle = (asked.asked ?? []).some((a) => String(a).includes(FILES[s])) && !(asked.missing ?? []).some((a) => String(a).includes(FILES[s]));
       const started = log.started.find((x) => x.state === "running" && x.loop && x.seconds > 20);
       const box1 = await tile.boundingBox();
-      const moved = Math.abs(box1.y - box0.y);
-      if (text.includes(t(lang, "ambience.playing")) && started && fromBundle) {
-        ok(`${s}: asked of the bundle, decoded (${started.seconds.toFixed(1)}s), started on a running context, looped; "${text}"`);
-      } else fail(`${s}: "${text}", from the bundle ${fromBundle}, started ${JSON.stringify(log.started)}, contexts ${JSON.stringify(log.states)}`);
-      if (moved > 4) fail(`${s}: its tile moved ${Math.round(moved)}px under the finger as the sound began`);
+      const moved = Math.max(Math.abs(box1.y - box0.y), Math.abs(box1.x - box0.x));
+      if (now.plays && !now.failed && started && fromBundle) ok(`${s}: asked of the bundle, decoded (${started.seconds.toFixed(1)}s), started on a running context, looped; "${now.words}"`);
+      else fail(`${s}: "${now.words}", from the bundle ${fromBundle}, started ${JSON.stringify(log.started)}, contexts ${JSON.stringify(log.states)}`);
+      if (moved > 1) fail(`${s}: it moved ${Math.round(moved)}px under the finger as the sound began`);
       if (s === "rain") await shot(page, "play-rain-390");
       await tapAt(page, tile);
       await page.waitForTimeout(1200);
-      if ((await tile.getAttribute("aria-pressed")) !== "false") fail(`${s}: tapped again, it did not stop`);
+      if ((await tile.getAttribute("aria-pressed")) !== "false" || (await said(page, lang)).playing.length) fail(`${s}: tapped again, it did not stop`);
     }
     const bad = (await page.evaluate(() => window.__ambience.decoded)).filter((d) => d.error);
     if (bad.length) fail(`decoding failed: ${JSON.stringify(bad)}`);
@@ -240,7 +290,7 @@ if (PREVIEW_ONLY) {
   }
 
   // ---- taps: every control of the sheet, motion on.
-  {
+  if (PARTS.includes("taps")) {
     const lang = "en";
     const { ctx, page } = await open(lang, SIZES[0]);
     await openSheet(page, lang);
@@ -257,10 +307,19 @@ if (PREVIEW_ONLY) {
     await tapMust(page, sheet.locator(`[role="slider"][aria-label="${t(lang, "ambience.rain")}"]`), "Rain's own volume: set by a tap", { at: 0.3 });
     await tapMust(page, sheet.locator(`[role="slider"][aria-label="${t(lang, "ambience.bell")}"]`), "Bell's own volume: set by a tap", { at: 0.7 });
     await tapMust(page, tileOf(page, lang, "sea"), "The sea: takes Rain's place", { settle: 2500 });
-    // The sounds lit, not the sleep timer's chosen time (its buttons are pressed too, in their group).
-    const lit = await page.evaluate((sel) => [...document.querySelectorAll(`${sel} button[aria-pressed="true"]`)].filter((b) => !b.closest('[role="group"]')).map((b) => b.innerText.split("\n")[0]), sheetSel(lang));
-    if (lit.length === 2 && lit.includes(WORDS.en["ambience.bell"]) && lit.includes(WORDS.en["ambience.sea"])) ok(`two play: ${lit.join(" and ")}`);
-    else fail(`after a third sound, playing: ${lit.join(", ")}`);
+    const two = async (what) => {
+      const lit = await page.evaluate((sel) => [...document.querySelectorAll(`${sel} button[data-ambience-tile][aria-pressed="true"]`)].map((b) => b.dataset.ambienceTile), sheetSel(lang));
+      const { playing } = await said(page, lang);
+      const both = (x) => x.length === 2 && x.includes("bell") && x.includes("sea");
+      if (both(lit) && both(playing)) ok(`${what}: ${lit.join(" and ")}`);
+      else fail(`${what}: lit ${lit.join(", ") || "none"}, playing ${playing.join(", ") || "none"}`);
+    };
+    await two("two play after a third sound");
+    await tapMust(page, roundOf(page, lang), "The round button: all of it stops", { settle: 1400 });
+    const quiet = await said(page, lang);
+    if (quiet.playing.length) fail(`the round button left ${quiet.playing.join(" and ")} playing`);
+    await tapMust(page, roundOf(page, lang), "The round button: both come back", { settle: 2500 });
+    await two("the same two play again");
     await tapMust(page, tileOf(page, lang, "bell"), "Bell and stillness: stops", { settle: 1400 });
     await tapMust(page, tileOf(page, lang, "sea"), "The sea: stops", { settle: 1400 });
     await shot(page, "taps-quiet-390");
@@ -270,18 +329,18 @@ if (PREVIEW_ONLY) {
 
   // ---- stills for his yes, at twice the pixels: 390 on Dark with one sound playing and with two, and
   // the same on a light look (Stone, a clean neutral; never the parchment ground in a design).
-  if (SHOTS) {
+  if (SHOTS && PARTS.includes("stills")) {
     console.log("\nstills: 390, at twice the pixels");
     const lang = "en";
     const { ctx, page } = await open(lang, SIZES[0], { scale: 2 });
     await openSheet(page, lang);
     await shot(page, "still-0-quiet-dark");
     await tapAt(page, tileOf(page, lang, "rain"));
-    await waitText(tileOf(page, lang, "rain"), (x) => x.includes(t(lang, "ambience.playing")));
+    await heard(page, lang, "rain");
     await page.waitForTimeout(900);
     await shot(page, "still-1-one-playing-dark");
     await tapAt(page, tileOf(page, lang, "peal"));
-    await waitText(tileOf(page, lang, "peal"), (x) => x.includes(t(lang, "ambience.playing")));
+    await heard(page, lang, "peal");
     await page.waitForTimeout(900);
     await shot(page, "still-2-two-playing-dark");
     await page.evaluate(() => {
@@ -295,33 +354,37 @@ if (PREVIEW_ONLY) {
   }
 
   // ---- guard: checkMock with pixels, three widths, 22 palettes and looks, English and Arabic.
-  for (const lang of ["en", "ar"]) {
-    for (const size of SIZES) {
+  for (const lang of PARTS.includes("guard") ? LANGS : []) {
+    for (const size of WIDTHS) {
       console.log(`\nguard: ${size[0]} wide, ${lang}`);
       {
         const { ctx, page } = await open(lang, size);
         await openSheet(page, lang);
         await tapAt(page, tileOf(page, lang, "rain"));
-        await waitText(tileOf(page, lang, "rain"), (x) => x.includes(t(lang, "ambience.playing")));
+        await heard(page, lang, "rain");
         await tapAt(page, tileOf(page, lang, "bell"));
-        await waitText(tileOf(page, lang, "bell"), (x) => x.includes(t(lang, "ambience.playing")));
+        await heard(page, lang, "bell");
         await page.waitForTimeout(800);
+        // The first begun stands where the language begins: on the left in English, on the right in Arabic.
+        const sides = await page.evaluate((sel) => Object.fromEntries([...document.querySelectorAll(`${sel} [data-pane]`)].map((p) => [p.dataset.pane, Math.round(p.getBoundingClientRect().left)])), sheetSel(lang));
+        if (sides.rain !== undefined && sides.bell !== undefined && (lang === "ar" ? sides.rain > sides.bell : sides.rain < sides.bell)) ok(`the first of the two stands on the ${lang === "ar" ? "right" : "left"}`);
+        else fail(`the sides of the two paintings: ${JSON.stringify(sides)}`);
         await shot(page, `two-playing-${size[0]}-${lang}`);
         await guard(page, lang, size, "two sounds playing");
         await ctx.close();
       }
       {
-        // Quiet: Wind played and stopped (marked "Last played"), and Rain could not play ("Try again").
+        // Quiet: Wind played and stopped, and Rain could not play ("Try again").
         const { ctx, page } = await open(lang, size, { blocked: ["rain"] });
         await openSheet(page, lang);
         await tapAt(page, tileOf(page, lang, "wind"));
-        await waitText(tileOf(page, lang, "wind"), (x) => x.includes(t(lang, "ambience.playing")));
+        await heard(page, lang, "wind");
         await tapAt(page, tileOf(page, lang, "wind"));
         await page.waitForTimeout(1200);
         await tapAt(page, tileOf(page, lang, "rain"));
-        const text = await waitText(tileOf(page, lang, "rain"), (x) => x.includes(t(lang, "ambience.failed")));
-        if (text.includes(t(lang, "ambience.failed"))) ok(`a sound that could not play says "${t(lang, "ambience.failed")}"`);
-        else fail(`a sound that could not play says "${text}"`);
+        const now = await heard(page, lang, "rain");
+        if (now.failed) ok(`a sound that could not play says so: "${now.words}"`);
+        else fail(`a sound that could not play says "${now.words}"`);
         await page.waitForTimeout(600);
         await shot(page, `failed-${size[0]}-${lang}`);
         await guard(page, lang, size, "quiet, one failed");
@@ -331,13 +394,17 @@ if (PREVIEW_ONLY) {
   }
 } else {
   // ---- lock: a reader with no Plus.
-  for (const lang of ["en", "ar"]) {
+  for (const lang of PARTS.includes("lock") ? LANGS : []) {
     console.log(`\nlock: a reader with no Plus, ${lang}, at 390`);
     const { ctx, page } = await open(lang, SIZES[0], { blocked: lang === "en" ? [] : ["rain"] });
     await openSheet(page, lang);
-    const locked = await page.evaluate((sel) => [...document.querySelectorAll(`${sel} button[data-ambience-tile]`)].map((b) => ({ text: b.innerText.replace(/\s+/g, " "), lock: Boolean(b.querySelector("svg[aria-hidden]")) })), sheetSel(lang));
-    if (locked.length === 6 && locked.every((x) => x.lock)) ok(`every sound wears the padlock (${locked.map((x) => x.text).join(", ")})`);
-    else fail(`the locked tiles: ${JSON.stringify(locked)}`);
+    await soundsOf(page, lang);
+    const locked = await page.evaluate((sel) => {
+      const d = document.querySelector(sel);
+      return { round: d.querySelector("[data-ambience-play]")?.dataset.ambiencePlay ?? null, padlock: Boolean(d.querySelector("[data-ambience-play] svg")), head: (d.querySelector("p.ui-heading")?.parentElement?.innerText ?? "").replace(/\s+/g, " "), dials: d.querySelectorAll('[role="slider"]').length };
+    }, sheetSel(lang));
+    if (locked.round === "locked" && locked.padlock && locked.head.includes(t(lang, "plus.badge")) && locked.dials === 0) ok(`the padlock on the round button and the mark by the title ("${locked.head}")`);
+    else fail(`the locked sheet: ${JSON.stringify(locked)}`);
     await guard(page, lang, SIZES[0], "locked");
     // A tap opens the upgrade sheet; its preview plays Rain (or, with Rain's file kept away, fails).
     await tapAt(page, tileOf(page, lang, "rain"));
@@ -361,25 +428,30 @@ if (PREVIEW_ONLY) {
       await page.waitForTimeout(1500);
     }
     const after = await page.locator(sheetSel(lang)).innerText().catch(() => "");
-    const said = ["ambience.failed", "ambience.needsConnection", "ambience.loading", "ambience.last"].filter((key) => after.includes(t(lang, key)));
-    for (const key of said) fail(`after the preview, a locked tile says "${t(lang, key)}"`);
-    if (!said.length) ok("after the preview, no locked tile says a sound could not play: the padlocks alone");
+    const told = ["ambience.failed", "ambience.needsConnection", "ambience.loading"].filter((key) => after.includes(t(lang, key)));
+    for (const key of told) fail(`after the preview, the locked sheet says "${t(lang, key)}"`);
+    if (!told.length) ok("after the preview, the locked sheet says nothing of a sound that could not play");
+    // And the round button opens the same upgrade sheet.
+    await tapAt(page, roundOf(page, lang));
+    if (await plus.waitFor({ timeout: 10000 }).then(() => true, () => false)) ok("the round button opens the upgrade sheet too");
+    else fail("the locked round button opened no upgrade sheet");
     await shot(page, `lock-after-${lang}`);
     await ctx.close();
   }
 }
 
-if (SELLS_PLUS) {
-  // ---- preview: the Plus preview's strip wears the photographs (build 95, note 22, his word of
+if (SELLS_PLUS && PARTS.includes("preview")) {
+  // ---- preview: the Plus preview's strip wears the pictures (build 95, note 22, his word of
   // 2026-11-13 about 14:29 UTC, "the Plus preview's strip takes the photographs too"). Opened as a
-  // reader without Plus opens it, from a locked sound and Ambience's Try it; each of the six tiles
-  // shows its sound's photograph; in English a finger plays a second sound and the tile under it
-  // does not move; checkMock with pixels on the preview at each width, in English and in Arabic.
-  console.log("\npreview: the Plus preview's strip, with the photographs");
-  for (const lang of ["en", "ar"]) {
-    for (const size of SIZES.filter((z) => !PREVIEW_ONLY || PREVIEW_ONLY.includes(z[0]))) {
+  // reader without Plus opens it, from a locked sound and Ambience's Try it; each tile shows its
+  // sound's small picture; in English a finger plays a second sound and the tile under it does not
+  // move; checkMock with pixels on the preview at each width, in English and in Arabic.
+  console.log("\npreview: the Plus preview's strip, with the pictures");
+  for (const lang of LANGS) {
+    for (const size of WIDTHS.filter((z) => !PREVIEW_ONLY || PREVIEW_ONLY.includes(z[0]))) {
       const { ctx, page } = await open(lang, size, { blocked: lang === "en" ? [] : ["rain"] });
       await openSheet(page, lang);
+      const sounds = await soundsOf(page, lang);
       await tapAt(page, tileOf(page, lang, "rain"));
       const plus = page.locator(`[role="dialog"][aria-label="${t(lang, "plus.sheet.title")}"]`).first();
       await plus.waitFor({ timeout: 10000 }).catch(() => {});
@@ -406,11 +478,11 @@ if (SELLS_PLUS) {
           return { src: img?.getAttribute("src") ?? null, painted: Boolean(img?.complete && img.naturalWidth > 0), h: Math.round(b.getBoundingClientRect().height) };
         }),
       );
-      const expected = SOUNDS.map((s) => `/audio/ambience/${s}.jpg`);
-      if (shown.length === 6 && shown.every((x, i) => x.src === expected[i] && x.painted && x.h === 108)) ok(`the strip's six tiles each show their sound's photograph, painted, 108px tall, at ${size[0]} in ${lang}`);
+      const expected = sounds.map((s) => `/audio/ambience/art/${s}.small.webp`);
+      if (shown.length === expected.length && shown.every((x, i) => x.src === expected[i] && x.painted && x.h === 108)) ok(`the strip's ${shown.length} tiles each show their sound's picture, painted, 108px tall, at ${size[0]} in ${lang}`);
       else fail(`the strip at ${size[0]} in ${lang}: ${JSON.stringify(shown)}`);
       if (lang === "en" && size === SIZES[0]) {
-        const sea = strip.locator("button").nth(SOUNDS.indexOf("sea"));
+        const sea = strip.locator("button").nth(sounds.indexOf("sea"));
         await sea.scrollIntoViewIfNeeded();
         await page.waitForTimeout(400);
         const before = await sea.boundingBox();

@@ -14,6 +14,7 @@ import { SourceMark } from "@/components/florilegium/Cover";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Pen } from "@/components/ui/icons/Pen";
+import { Reference } from "@/components/bible/Reference";
 import { localBookNames, referenceIn } from "@/lib/bible/books";
 import { useChurchDayAtOnce } from "@/lib/calendar/useChurchDay";
 import { bookPicture } from "@/lib/florilegium/pictures";
@@ -139,7 +140,7 @@ export function BeginFrom({ onBegin, opens = false }: { onBegin: (from: Beginnin
               {r.lead}
               <span dir="auto" className="ui-words">
                 {r.name}
-                {r.line ? <small>{r.line}</small> : null}
+                {r.line ? <small><Reference>{r.line}</Reference></small> : null}
               </span>
               {opens ? <ChevronRight size={16} className="rtl:-scale-x-100" /> : null}
             </button>

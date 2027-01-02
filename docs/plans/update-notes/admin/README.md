@@ -413,10 +413,12 @@ January 2, 2027. By `all-in.md` each chat writes its new words in English alone,
 | `journalNew` | The journal (N13) | 8 |
 | `wrappedNew` | Purify Wrapped (N85) | 148, the three newest by its own chat and read here. 11 more are the try-out's own, for Ven alone, and stay English |
 | `communityNew` | A post's own page (N44) | 2 |
+| `plusNew` | The page of Purify Plus (N72) | 16. Two more are a test build's own look at Plus as a member, and stay English |
+| `learnNew` | "What will you learn?" (N32) | 3 |
 
 Each part was written for its place on the screen, in the words the pages round it already use, and **read a second time** by a fresh reader who knew only the lines and their places. Each thing such a reader found was weighed, and most were taken. Wrapped was read as a whole story, from its first card to its last, in each language. The two lines of Community were not read a second time: they are words that stand on other pages already.
 
-**Still to come:** the lines of Wrapped that his priest may change (`../wrapped/for-his-priest.md`).
+**Still to come:** `come`, "Come with me" (N28). Its 33 lines are written in all twenty languages and read twice, and lie in `come-languages.json`: they go in once his priest has read the English, and a line he changes is written anew first. And the lines of Wrapped that his priest may change (`../wrapped/for-his-priest.md`).
 
 **Worth knowing:**
 
@@ -426,6 +428,7 @@ Each part was written for its place on the screen, in the words the pages round 
   - Arabic: is an entry of the journal "تدوينة" or "مداخل"? And is St. Augustine "القديس" or "المغبوط"?
   - Turkish: is the Dormition "Uykuya Yatışı" or "Uykuya Dalışı"?
   - Greek: "Ο προστάτης άγιός σας" stands before a woman saint's name too.
+- **A reader's own gathering has one word in each language,** on the Florilegium's page, on the Plus page and in Study: "recopilación" in Spanish, "tipon" in Filipino, "kumpulan" in Indonesian, "сборник" in Russian, "збірка" in Ukrainian. Each had two or three. The sets of questions and the themes keep their own word.
 - **Georgian has no capital letters.** The code raised a line's first letter in every language, and in Georgian that gave an old letter which many phones draw as an empty box. One place raises it now (`lib/i18n/capital.ts`), it leaves Georgian alone, and a test keeps every other file from doing it by hand. In Greek the month that opens a sentence has its plain form now.
 - **German speaks to the reader in one way now: "du"** (January 2). 170 older lines said "Sie": the front door, signing in, the first Liturgy, the rule of prayer, the widget's steps. What's New and the privacy page said "du" already, so that is the house's voice. One page stays formal: the one that greets a priest who has just been verified. A test holds it (`lib/i18n/__tests__/oneVoice.test.ts`). The line of the sign-up page that leads to the terms is among the 170, and says the same as before.
 - **Three more languages mix their two voices, and it was so before:** Romanian in about 300 lines (the shop, the campaigns, the prayers), Hungarian in about 170 (the shop, the campaigns), Greek in about 65 (signing in, the profile's own pages). In Ukrainian, Bulgarian, Serbian, Russian and Georgian it is a handful each. Not touched: a job of its own, asked of the Overseer.
