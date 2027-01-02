@@ -189,13 +189,18 @@
 @container (min-width: 15rem) {
  .land:not([data-place="0"]) > button {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1rem;
+  gap: 0.25rem 1rem;
   text-align: start;
  }
  .land:not([data-place="0"]) .land-map {
   flex: none;
   width: calc(8rem / var(--letters, 1));
+ }
+ /* Beside its land; under it, where its longest word has no room there. */
+ .land:not([data-place="0"]) .land-name {
+  flex: 1 1 0%;
  }
 }
 

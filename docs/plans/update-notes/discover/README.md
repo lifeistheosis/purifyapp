@@ -147,7 +147,7 @@ On a phone six times slower than a desk, from the finger's lift, the middle of t
 
 ## Find a parish (N29)
 
-![Android 123, then the page as it opens, a tap on Western Europe, and the page in Light](parish.webp)
+![Android 123, then the page as it opens, a tap on Western Europe on its way and done, and the page in Light](parish.webp)
 
 **What it is.** The page opens on lands, not on a list. The reader's own stands large, with its name; the three others stand small beneath it; and under them is the card with the directories of the land that is large. A tap on a small land brings it near. Over the lands stand two slim doors: Your first Liturgy, and Come with me on Sunday. **Every row is the row of before:** the same bodies, the same words, the same order in each region (`lib/parishes/finders.ts` is not touched).
 
@@ -161,9 +161,23 @@ On a phone six times slower than a desk, from the finger's lift, the middle of t
 | No border, no name of a place, no mark | A map that says whose land is whose takes a side between the Churches. This one says only: here |
 | The rows are equal, in one card | None of them stands higher than another |
 | The two doors are slim, with a picture each, at the top | The guide was under two lines of text, and the invitation under that |
-| From letters a third larger the small lands stand one under the other, each name beside its land | A name is never broken or cut |
+| From letters a third larger, or where a language's longest word has no room, the small lands stand one under the other, each name beside its land | A name is never broken or cut, in any of the 21 languages |
 | On a computer the lands stand on one side and the card on the other | Both are seen at once |
 
-**The maps are ours.** `scripts/maps/build_parish_lands.py` draws them from Natural Earth, which is in the public domain: the coast as a line (43 KB in all four), the mountains as one grey picture a land (124 KB in all four) which the look gives its color.
+**The maps are ours.** `scripts/maps/build_parish_lands.py` draws them from Natural Earth, which is in the public domain: the coast as a line (42 KB in all four), the mountains as one grey picture a land (131 KB in all four) which the look gives its color.
 
 **In the code.** `components/parishes/lands/` (`ParishLands.tsx`, `lands.css`), `components/parishes/ParishFinderList.tsx`, `lib/parishes/landPlaces.ts`, `lib/parishes/landShapes.generated.ts`, `public/art/lands/`.
+
+**Proved.** On the built app: the page's own probe (`scripts/gate/parish-door.mjs`), which comes to it from five time zones, opens it from outside, taps each land, follows the guide's door and comes back; and sections 60, 85 and 94 of the walk. 22 looks with pixels, every word over its rule. Every name in 21 languages, from 320 to 434 wide and with letters up to twice as large: none broken, cut or touching another. A tap loses no frame on a processor six times slower, the two bars stand still while it is answered, and the page opens as fast as the old list did. With motion off nothing moves. A tablet and a computer.
+
+**Two faults the iPhone's engine showed, and both are mended.** An iPhone on iOS 15 reads no AVIF, and would have drawn a broken-picture mark over each land: the mountains are WebP. And it mixes no colors, which left the lands black: they have plain ones. `lib/parishes/__tests__/lands.test.ts` holds both.
+
+**Not proved.** A real iPhone.
+
+### His note, line by line
+
+| Line | |
+|---|---|
+| "we could implement some type of design here" | Done: the lands |
+| "rather than just a long list of text" | Done: one land's directories at a time, under the land itself |
+| Its rows stay as the app shows them today | Kept: the same bodies, words and order, and a test holds the list |
