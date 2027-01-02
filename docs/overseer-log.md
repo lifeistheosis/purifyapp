@@ -4,6 +4,9 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-02
 
+- 06:13 · Overseer · His visual checklist is renewed from Android 130. 33 of his notes done, 29 partly in, 22 not built yet, 3 no app work, each with before and after; 250 files, and a PDF of 153 pages for him
+- 06:05 · The builds' checker · Android 128's new pages are walked: yes to each. Your rule, Those you pray for, a prayer's, a chant's and a book's own page, the journal, the reader's settings, Notifications, the profile's editor. Sixteen small finds are with their chats
+- 06:01 · Theology, Chants · The full player and the small bar are on the branch (N49). The icon whole and large, every choice in one row, fifteen lines of words where there were ten. For Android 131
 - 06:01 · Overseer · The website's next push is one tree now. `round.json` holds all twenty-three rows, b333039393e4, proved and checked. Ven's typed word alone is missing
 - 06:00 · Overseer · The saving check no longer calls a big folder saved. `scripts/keep-check.mjs` stopped after 20,000 entries and gave a part as if it were all. It reads to the bottom now, and says so when a folder is too big to be read whole. Found by the website's checker
 - 05:58 · Overseer · Android 130 is with Ven. Read whole, held against an export of its own commit, opened as his phone opens it; 21,430 tests passed, none failed. The gate on it runs (53256080110)
