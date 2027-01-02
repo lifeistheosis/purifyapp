@@ -8069,7 +8069,8 @@ html.is-native {
  mask-image: linear-gradient(to left, rgb(0 0 0 / 0.1) 35%, rgb(0 0 0 / 0.85));
 }
 
-/* Discover's tiles (components/discover/DoorTiles.tsx): the picture as one
+/* Discover's tiles on a computer (components/discover/DoorTiles.tsx; a phone's
+   wall is components/discover/door-wall.css): the picture as one
    layer, faded toward the words at the bottom, as a band's is above. A shade
    laid over the picture let a hair of it show round the bottom corners, the
    bands' fault of build 80 note 1. The figures are those of the wide box he
