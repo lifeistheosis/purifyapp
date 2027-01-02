@@ -13,6 +13,7 @@ import { takeQuoteLanding } from "@/lib/reading/quoteFocus";
 import { turnLeaf } from "@/lib/reading/turnLeaf";
 import type { SectionHead } from "@/lib/saints/parts";
 import { PLACE_ROWS, elementOfPlace, paragraphAtReadingPlace, shareOfSection } from "@/lib/saints/paragraphInView";
+import { addressNow } from "@/lib/saints/restoredPlaces";
 import { sectionNow } from "@/lib/saints/workNow";
 import { arrive, awaitArrival, isMovingInPage, movePage, movePageUntil } from "@/lib/ui/inPageMove";
 import { inputSince, watchInput } from "@/lib/ui/lastInput";
@@ -51,7 +52,8 @@ const opening = new Map<string, string>();
  */
 export function targetNow(owner: string, slug: string, pathname: string): string {
   const key = `${owner}/${slug}`;
-  const hash = hashFor(pathname);
+  // An old link to a paragraph that stands on another number now opens it there (lib/saints/restoredPlaces.ts).
+  const hash = addressNow(key, hashFor(pathname));
   if (PLACE_HASH.test(hash)) {
     lastAddress.set(key, hash);
     return hash;
