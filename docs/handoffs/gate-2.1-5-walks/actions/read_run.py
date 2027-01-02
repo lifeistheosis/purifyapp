@@ -1,6 +1,7 @@
 """What each walk of a gate run FOUND. GitHub shows a walk green when it ran to its end, whatever its log says.
 
   python3 -I docs/handoffs/gate-2.1-5-walks/actions/read_run.py <run> [an older run]
+  python3 -I docs/handoffs/gate-2.1-5-walks/actions/read_run.py --here <folder> <walk>   (one walk, as it ends on GitHub's machine)
 
 It fetches the run's walk-* artifacts (kept 14 days), counts the taps, and prints every line that says no. With an older
 run it says which lines are new and which are gone, so only the new ones are left to judge. The self-test's planted
@@ -9,8 +10,11 @@ faults are left out: they have to fail. Reads only; about 15 seconds a run. (202
 Not every walk says NO or FAIL. The looks' walks (guard, light) and the motion walks' page switches name a rule and how
 many "finding(s)", the Arabic walk a page, the tests' logs end in .txt: until January 2, 2027 none of it was printed here,
 and of the 41 walks of Android 130 that ended with a no, 22 had no line. So such a walk is named now, whatever its words.
+
+A chat whose network does not let it fetch an artifact reads the same lines in each job's own log, where --here prints
+them as the walk ends: gh api repos/<owner>/<repo>/actions/jobs/<job>/logs. (2027-01-02)
 """
-import collections, concurrent.futures, io, json, re, subprocess, sys, zipfile
+import collections, concurrent.futures, io, json, pathlib, re, subprocess, sys, zipfile
 
 REPO = "repos/lifeistheosis/purifyapp"
 
@@ -80,6 +84,11 @@ def noes(walks):
     return out
 
 
+if sys.argv[1] == "--here":
+    found = sorted(p for p in pathlib.Path(sys.argv[2]).iterdir() if p.suffix in (".log", ".txt"))
+    said = noes({sys.argv[3]: "\n".join(p.read_text("utf-8", "replace") for p in found)})
+    print("\n".join([f"{len(said)} lines say no", *said.values()]))
+    sys.exit()
 run = logs(sys.argv[1])
 now = noes(run)
 taps = [tuple(map(int, t)) for text in run.values() for t in re.findall(r"^\d+ screens, (\d+) controls tapped, (\d+) failed", text, re.M)]
