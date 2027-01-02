@@ -11,20 +11,21 @@ import { Check } from "@/components/ui/icons/Check";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { cn } from "@/lib/cn";
 import { dateLocale } from "@/lib/i18n/deviceDates";
-import { dayTimeline, hoursTimeline, litAt, type TimelineSlot } from "@/lib/prayers/dayTimeline";
+import { dayTimeline, litAt, type TimelineSlot } from "@/lib/prayers/dayTimeline";
 import { PRAYER_SCREEN } from "@/lib/prayers/screen";
 import { PRAYER_EVENT } from "@/lib/prayers/storage";
 import { useHour } from "@/lib/prayers/useHour";
 import { isKept } from "@/lib/rhythm/marks";
 
 /**
- * The day as a timeline (1.7, the owner's note 16): the Hours, or the whole
- * day's prayers, down one quiet line, the one the clock is in lit.
+ * The day as a timeline (1.7, the owner's note 16): the day's prayers down
+ * one quiet line, the one the clock is in lit. The Hours have a page of their
+ * own way (./ways/Hours.tsx).
  *
  * The line is the timeline itself, a hairline with a small round mark at each
- * prayer, not a stripe on a box. The lit prayer's mark is filled, its name is
- * followed by the word for now, and it carries a Begin; the others are a step
- * back, with nothing crossed out and nothing red. A prayer kept today says so
+ * prayer, not a stripe on a box. The lit prayer's mark is filled and it
+ * carries a Begin; the others are a step back, with nothing crossed out and
+ * nothing red. A prayer kept today says so
  * quietly, never with a count.
  *
  * The clock is read after mount (lib/prayers/dayTimeline.ts says why): until
@@ -61,13 +62,11 @@ function useKept(ids: string[]): Set<string> {
  * reads down one line as before, and nothing waits.
  */
 export function DayTimeline({
-  variant,
   className,
   columns = false,
   held = null,
   waiting = false,
 }: {
-  variant: "hours" | "day";
   className?: string;
   columns?: boolean;
   held?: string | null;
@@ -76,13 +75,6 @@ export function DayTimeline({
   const { t } = useTranslate();
   const at = useHour();
   const now = at === null ? null : litAt(at);
-
-  if (variant === "hours") {
-    const slots = hoursTimeline();
-    return (
-      <Rows slots={slots} lit={(s) => now?.hour === s.id} nowWord={t("prayers.hoursIndex.nowMark")} className={className} />
-    );
-  }
 
   const groups = dayTimeline();
   return (
@@ -127,7 +119,6 @@ function Row({ begin, className, ...link }: ComponentProps<typeof Link> & { begi
 function Rows({
   slots,
   lit,
-  nowWord,
   quiet = false,
   compact = false,
   held = null,
@@ -135,8 +126,6 @@ function Rows({
 }: {
   slots: TimelineSlot[];
   lit: (slot: TimelineSlot) => boolean;
-  /** Said after the lit prayer's name. */
-  nowWord?: string;
   /** A part of the day the clock is not in: a step back. */
   quiet?: boolean;
   /** On a computer, a row in a column: no mark, no Begin, no arrow, the name a size down. */
@@ -220,7 +209,6 @@ function Rows({
                   <span className={cn("font-heading text-lede font-semibold leading-tight", compact && "lg:text-ui", on ? "text-paper" : quiet ? "text-paper/70" : "text-paper/85")}>
                     {t(slot.titleKey)}
                   </span>
-                  {on && nowWord ? <span className="font-sans text-caption font-semibold text-paper/70">{nowWord}</span> : null}
                 </span>
                 {meta.length ? <span className="mt-1 font-sans text-caption text-paper/55">{meta.join(" · ")}</span> : null}
                 {kept.has(slot.id) ? (

@@ -6452,6 +6452,8 @@
   "community.compose.campaignsHint": "حملة بدأتها ترافق منشورك كبطاقة له.",
   "community.compose.noCampaigns": "لم تبدأ بعد حملة يمكن للجميع رؤيتها.",
   "community.err.campaign": "لا يمكن لتلك الحملة أن ترافق منشورك.",
+  "communityNew.noReplies": "لا ردود بعد",
+  "communityNew.editingReply": "تعديل ردّك",
   "plus.life.once": "{price} مرة واحدة",
   "plus.life.left": "تبقّى {left} من {places}",
   "plus.life.foundingLine": "أول عشرين هم الأعضاء المؤسسون، بأرقام تبقى لهم دائمًا. ثم {price}.",

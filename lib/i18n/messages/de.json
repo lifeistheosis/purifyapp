@@ -6090,6 +6090,8 @@
   "community.compose.campaignsHint": "Eine Gebetsaktion, die du gestartet hast, erscheint als Karte bei deinem Beitrag.",
   "community.compose.noCampaigns": "Du hast noch keine Gebetsaktion gestartet, die alle sehen können.",
   "community.err.campaign": "Diese Gebetsaktion kann nicht mit deinem Beitrag erscheinen.",
+  "communityNew.noReplies": "Noch keine Antworten",
+  "communityNew.editingReply": "Du bearbeitest deine Antwort",
   "plus.life.once": "{price} einmalig",
   "plus.life.left": "Noch {left} von {places}",
   "plus.life.foundingLine": "Die ersten zwanzig sind Gründungsmitglieder, für immer nummeriert. Danach {price}.",

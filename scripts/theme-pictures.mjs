@@ -299,7 +299,7 @@ function incense() {
     // The plume is a wisp where words are read and comes into its strength
     // only at the foot, where the page's last lines are giving way to it:
     // above that it may add no more light than the look's faintest text can
-    // stand on (scripts/scene-check.mjs). At its first strength it stood at
+    // stand on. At its first strength it stood at
     // seven tenths behind the words, and a caption that crossed it was 2.8:1.
     vgrad("fade", [[0, "#ffffff", 0], [0.2, "#ffffff", 0.2], [0.52, "#ffffff", 0.27], [0.66, "#ffffff", 0.9], [0.8, "#ffffff", 1], [1, "#ffffff", 0.6]]) +
     `<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="390" height="${H}"><rect width="390" height="${H}" fill="url(#fade)"/></mask>`;
@@ -478,7 +478,7 @@ async function engraved() {
   };
   const tone = (d) => Math.pow(Math.min(1, Math.max(0, (d - 40) / 150)), 1.05);
   const low = Math.max(...line) + PAD;
-  const SKY = 0.105; // held by scripts/scene-check.mjs: the look's faintest words lie over it
+  const SKY = 0.105; // the look's faintest words lie over it
   const LAND = 0.2;
   const HOUSE = 0.7;
   const [cx, cy, rx, ry] = [0.525, 0.5, 0.19, 0.105]; // where the monastery stands in the plate

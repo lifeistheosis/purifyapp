@@ -353,7 +353,6 @@ describe("how the app is wired to it", () => {
       "components/catechism/ThemeRow.tsx",
       "components/reader/CandleSeasonSwitch.tsx",
       "components/reader/NightReadingRow.tsx",
-      "components/reader/ReaderPrefs.tsx",
       "components/reader/VespersSwitch.tsx",
       // The three pickers ask through this one (Settings' row, the Reading mode page, the reader's own settings).
       "components/reader/usePalettePick.ts",

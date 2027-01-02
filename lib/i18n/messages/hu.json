@@ -6090,6 +6090,8 @@
   "community.compose.campaignsHint": "Az általad indított kampány kártyaként kerül a bejegyzésedhez.",
   "community.compose.noCampaigns": "Még nem indítottál olyan kampányt, amelyet mindenki láthat.",
   "community.err.campaign": "Ez a kampány nem kerülhet a bejegyzésedhez.",
+  "communityNew.noReplies": "Még nincsenek válaszok",
+  "communityNew.editingReply": "A válaszod szerkesztése",
   "plus.life.once": "{price} egyszeri",
   "plus.life.left": "{places} helyből {left} maradt",
   "plus.life.foundingLine": "Az első húsz Alapító Tag, örökre sorszámmal. Utána {price}.",

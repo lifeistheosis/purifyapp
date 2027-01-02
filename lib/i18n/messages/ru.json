@@ -6283,6 +6283,8 @@
   "community.compose.campaignsHint": "Начатая вами просьба прикрепится к записи как карточка.",
   "community.compose.noCampaigns": "Вы ещё не создали просьбу, которую видят все.",
   "community.err.campaign": "Эту просьбу нельзя прикрепить к вашей записи.",
+  "communityNew.noReplies": "Ответов пока нет",
+  "communityNew.editingReply": "Вы изменяете свой ответ",
   "plus.life.once": "{price} один раз",
   "plus.life.left": "Осталось {left} из {places}",
   "plus.life.foundingLine": "Первые двадцать становятся членами-основателями, с номером навсегда. Затем {price}.",

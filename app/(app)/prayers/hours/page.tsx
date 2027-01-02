@@ -1,6 +1,7 @@
 import { T } from "@/components/i18n/T";
 import { MobileTopBar } from "@/components/nav/MobileTopBar";
-import { DayTimeline } from "@/components/prayers/DayTimeline";
+import { BeginThisHour, HoursList } from "@/components/prayers/ways/Hours";
+import { WayHead } from "@/components/prayers/ways/WayHead";
 
 export const metadata = {
   title: "The Hours",
@@ -8,29 +9,19 @@ export const metadata = {
     "The Liturgical Hours, short prayers that sanctify the day. First, Third, Sixth, Ninth, and Compline.",
 };
 
-// The Hours as the day (1.7, the owner's note 16): the five down one line,
-// the one the clock is in lit, each with its icon, the hour it is read at and
-// how long it is. The timeline is a client child on purpose: it reads the
-// clock after mount, and this page ships into the static export, where a
-// server-rendered "now" would bake the build hour into the APK.
+// The Hours (1.7, the owner's note 16; made anew for 2.1, N25): the drawing their card on Prayers wears, one button that
+// begins the Hour the clock is in, and the five down the day. What the clock says is read on the device, after mount: this
+// page ships into the static export, where a server's "now" would bake the build's hour into the app.
 export default function HoursPage() {
   return (
     <>
       <MobileTopBar titleKey="ui.theHours" back backFallback="/prayers" revealTitleOn="hours-title" />
-      <section className="min-h-screen bg-night px-5 pb-16 pt-8 md:px-8 md:pt-14" aria-labelledby="hours-title">
-        <div className="mx-auto w-full max-w-[640px]">
-          <header>
-            <h1 id="hours-title" className="text-title leading-[1.12] text-paper md:text-heading">
-              <T k="ui.theHours" />
-            </h1>
-            {/* One quiet line (2.1, round 12, 15, his yes of 2026-12-20): the paragraph under it and the note at
-                the page's foot went; each Hour names its psalms' source at its own end. */}
-            <p className="mt-2 font-sans text-detail text-paper/55">
-              <T k="prayers.hours.meta" />
-            </p>
-          </header>
-
-          <DayTimeline variant="hours" className="mt-8" />
+      <section className="prayer-page prayer-page-long" aria-labelledby="hours-title">
+        <div className="prayer-two">
+          <WayHead id="hours-title" title={<T k="ui.theHours" />} line={<T k="prayers.hours.meta" />} src="/art/parish.v2.webp" avif="/art/parish.v2.avif" at="50% 48%">
+            <BeginThisHour />
+          </WayHead>
+          <HoursList />
         </div>
       </section>
     </>
