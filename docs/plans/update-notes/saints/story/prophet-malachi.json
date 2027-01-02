@@ -41,5 +41,10 @@
       "text": "To people who keep asking Him how, God says: “Return to me, and I will return to you, saith the Lord Almighty.”",
       "cite": { "kind": "scripture", "book": "malachi", "chapter": 3, "from": 7 }
     }
-  ]
+  ],
+  "doors": {
+    "orthodox": { "label": "Read his book, four chapters", "href": "/bible/malachi/1" },
+    "learning": { "label": "See his page", "href": "/saints/prophet-malachi" },
+    "new": { "label": "Read how it came true", "href": "/bible/mark/1" }
+  }
 }

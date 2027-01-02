@@ -5,7 +5,7 @@
     {
       "title": "St. Theodosius the Cenobiarch",
       "day": "January 11",
-      "text": "He walks into the desert with cold coals, and waits for them to catch fire. Where they do, he will build.",
+      "text": "He takes cold coals into the desert, and waits for them to burn. Where they do, he will build.",
       "gloss": "Cenobiarch: head of monks who live together"
     },
     {
@@ -38,5 +38,10 @@
       "text": "He dies at a hundred and five, and is buried in his first cave. Christ will say to those who opened their door: “I was a stranger, and ye took me in ...”",
       "cite": { "kind": "scripture", "book": "matthew", "chapter": 25, "from": 35 }
     }
-  ]
+  ],
+  "doors": {
+    "orthodox": { "label": "Read his life", "href": "/saints/theodosius-the-cenobiarch" },
+    "learning": { "label": "Read his life", "href": "/saints/theodosius-the-cenobiarch" },
+    "new": { "label": "What is a monk?", "href": "/dictionary#monastic" }
+  }
 }

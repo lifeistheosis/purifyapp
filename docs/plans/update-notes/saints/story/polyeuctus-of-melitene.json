@@ -5,7 +5,7 @@
     {
       "title": "St. Polyeuctus of Melitene",
       "day": "January 9",
-      "text": "Two soldiers love each other like brothers, and only one of them is a Christian. His name is Nearchus. His friend is Polyeuctus."
+      "text": "Two soldiers are like brothers, and only one is a Christian. His name is Nearchus. His friend is Polyeuctus."
     },
     {
       "text": "It is the 250s. The emperor orders everyone to sacrifice to the idols. Whoever refuses will die. Nearchus weeps, and will not say why. Polyeuctus asks him again and again."
@@ -37,5 +37,10 @@
       "gloss": "Ineffable: too great for words",
       "cite": { "kind": "work", "saint": "polyeuctus-of-melitene", "work": "acts-of-polyeuctus", "section": 5, "paragraph": 1 }
     }
-  ]
+  ],
+  "doors": {
+    "orthodox": { "label": "Read his Acts", "href": "/saints/polyeuctus-of-melitene/acts-of-polyeuctus" },
+    "learning": { "label": "Read how they said goodbye", "href": "/saints/polyeuctus-of-melitene/acts-of-polyeuctus#p-5-1" },
+    "new": { "label": "What is baptism?", "href": "/dictionary#baptism" }
+  }
 }

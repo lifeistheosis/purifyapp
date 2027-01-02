@@ -12,7 +12,7 @@
 
 > **1 · St. Polyeuctus of Melitene**  
 > January 9  
-> Two soldiers love each other like brothers, and only one of them is a Christian. His name is Nearchus. His friend is Polyeuctus.
+> Two soldiers are like brothers, and only one is a Christian. His name is Nearchus. His friend is Polyeuctus.
 
 > **2**  
 > It is the 250s. The emperor orders everyone to sacrifice to the idols. Whoever refuses will die. Nearchus weeps, and will not say why. Polyeuctus asks him again and again.
@@ -41,9 +41,9 @@
 > **9 · Take this with you today**  
 > His last words are for his friend: “Farewell to thee, and forget not, my brother, the ineffable joy that is mine and thine.”  
 > *Ineffable: too great for words*  
-> <sub>The Acts of St. Polyeuctus, The Martyrdom of the Holy Polyeuctes, pp. 144-146, tr. from the Armenian by F. C. Conybeare (The Armenian Apology and Acts of Apollonius, and Other Monuments of Early Christianity, 2nd ed., London: Swan Sonnenschein, 1896)</sub>
+> <sub>The Acts of St. Polyeuctus, pp. 144-146, tr. F. C. Conybeare (1896)</sub>
 
-253 words, 1 minute to read by the app's own measure, 180 words a minute.
+249 words, 1 minute to read by the app's own measure, 180 words a minute.
 
 ## The doors after the last card
 

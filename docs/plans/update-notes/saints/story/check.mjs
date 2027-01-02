@@ -1,5 +1,5 @@
 // Holds a saint's story to the books it quotes, before a person checks it and after each mend:
-//   node docs/plans/update-notes/saints/story/check.mjs [--write] [<slug> ...]      (every story in this folder without one)
+//   node docs/plans/update-notes/saints/story/check.mjs [--write] [--app] [<slug> ...]   (every story in this folder without one)
 //
 // 1. Each quotation on a card stands letter by letter in the book its "cite" names, and ends as the book does. A cut is
 //    shown by three dots, so a full stop that is not the book's own is found.
@@ -9,7 +9,10 @@
 //    hymns>); else its words are named as unread.
 // 3. The form: one to ten cards, 45 words at most, a scene from the shelf and only once, the minutes by the app's own
 //    measure, every explained word on its card, and the same words in the paper and in the file the app takes.
-// 4. --write writes the paper's "The words" from that file, with the app's own line under each quotation.
+// 4. The first line is short enough for its place on Today, the last card leaves words in quotation marks, and each of the
+//    three doors opens a page that is there, says its minutes right, and stands so in the paper.
+// 5. --write writes the paper's "The words" from that file, with the app's own line under each quotation. --app writes the
+//    file the app reads (lib/today/stories/), the line beside each quotation, for a story without a fault.
 //
 // It cannot see whether a fact is true, whose words they are, or whether a cut changes the sense: a person does that.
 
@@ -22,6 +25,8 @@ process.chdir(ROOT);
 await import(join(ROOT, "scripts/lib/register-alias.mjs"));
 const { shownCite } = await import("@/lib/citations/shown");
 const { getBook } = await import("@/lib/bible/books");
+const { SAINTS } = await import("@/lib/saints/saints");
+const { readingMinutes } = await import("@/lib/bible/readability");
 
 const SHELVES = [join(HERE, "../../system/today/scenes"), join(HERE, "scenes"), join(ROOT, "public/covers/scenes")];
 const json = (path) => JSON.parse(readFileSync(path, "utf8"));
@@ -95,6 +100,32 @@ function sourcesOf(paper) {
   return list;
 }
 
+/** The file the app reads: the same lines, and under each "cite" the line that says it. */
+const inline = (v) =>
+  v && typeof v === "object" ? `{ ${Object.entries(v).map(([k, x]) => `${JSON.stringify(k)}: ${inline(x)}`).join(", ")} }` : JSON.stringify(v);
+const forTheApp = (text) => text.replace(/^( *)"cite": (\{.*\})$/gm, (line, pad, cite) => `${line},\n${pad}"shown": ${inline(shownCite(JSON.parse(cite)))}`);
+
+const terms = new Set(json(join(ROOT, "data/dictionary/terms.json")).terms.map((t) => t.id));
+/** What is wrong with a door, or null: it opens a page that is there, at the place it names, in the minutes it says. */
+function wrongDoor({ label, href }) {
+  const [path, at] = href.split("#");
+  const [, room, first, second] = path.split("/");
+  const minutes = /, (\d+) min$/.exec(label)?.[1];
+  if (path === "/dictionary") return terms.has(at) ? null : "no such word";
+  if (room === "bible") return existsSync(join(ROOT, `data/bible/${first}/${second}.json`)) ? null : "no such chapter";
+  if (room === "prayers") return existsSync(join(ROOT, `data/prayers/rules/${first}.json`)) ? null : "no such prayer";
+  if (room !== "saints") return "a page this tool does not know";
+  const saint = SAINTS.find((x) => x.slug === first);
+  if (!saint) return "no such saint";
+  if (!second) {
+    if (/^Read (his|her|their) life/.test(label) && !saint.life?.length) return "the page tells no life yet";
+    return minutes && Number(minutes) !== readingMinutes(saint.life.join(" ")) ? `it takes ${readingMinutes(saint.life.join(" "))} min` : null;
+  }
+  if (!existsSync(join(ROOT, `data/saints/${first}/${second}.json`))) return "no such work";
+  const [, n, i] = /^p-(\d+)-(\d+)$/.exec(at ?? "") ?? [];
+  return !at || json(join(ROOT, `data/saints/${first}/${second}.json`)).sections.find((x) => x.n === Number(n))?.paragraphs[Number(i)] ? null : "no such place in it";
+}
+
 const written = (cards) =>
   cards
     .map((c, i) =>
@@ -111,6 +142,7 @@ const written = (cards) =>
 
 const args = process.argv.slice(2);
 const write = args.includes("--write");
+const app = args.includes("--app");
 const asked = args.filter((a) => !a.startsWith("--"));
 const slugs = asked.length ? asked : readdirSync(HERE).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5));
 let faults = 0;
@@ -118,7 +150,7 @@ let faults = 0;
 for (const slug of slugs) {
   const said = [];
   const fault = (where, what) => said.push(`  ${where}: ${what}`);
-  const { cards, minutes } = json(join(HERE, `${slug}.json`));
+  const { cards, minutes, doors = {} } = json(join(HERE, `${slug}.json`));
   const at = join(HERE, `${slug}.md`);
   let paper = readFileSync(at, "utf8");
   let quotes = 0;
@@ -130,6 +162,17 @@ for (const slug of slugs) {
   // lib/bible/readability.ts: 180 words a minute, one minute at least.
   if (minutes !== Math.max(1, Math.round(all / 180))) fault("the story", `${all} words are not ${minutes} min`);
   if (/[–—]/.test(JSON.stringify(cards))) fault("the story", "a long dash");
+
+  // lib/today/stories/index.ts: what stands on Today before the story is read, and after it.
+  const hook = /^.*?[.?!](?=\s|$)/.exec(cards[0].text)?.[0] ?? cards[0].text;
+  if (hook.length > 70) fault("card 1", `its first line has ${hook.length} letters, and Today has room for 70`);
+  if (!/“[^”]*”/.test(cards.at(-1).text)) fault(`card ${cards.length}`, "it leaves no words in quotation marks");
+  for (const reader of ["orthodox", "learning", "new"]) {
+    const door = doors[reader];
+    const bad = door ? wrongDoor(door) : "no door";
+    if (bad) fault(`the door for ${reader}`, `${bad}${door ? ` (${door.href})` : ""}`);
+    if (door && !paper.includes(`| ${door.label} | \`${door.href}\` |`)) fault(`the door for ${reader}`, "the paper says another");
+  }
 
   cards.forEach((card, i) => {
     const where = `card ${i + 1}`;
@@ -186,6 +229,7 @@ for (const slug of slugs) {
     }
   }
 
+  if (app && !said.length) writeFileSync(join(ROOT, `lib/today/stories/${slug}.json`), forTheApp(readFileSync(join(HERE, `${slug}.json`), "utf8")));
   faults += said.length;
   console.log(`${slug}: ${cards.length} cards, ${all} words, ${minutes} min. ${quotes} quotations on the cards and ${rows} in the table: ${said.length ? `${said.length} faults` : "each letter by letter"}.`);
   for (const line of said) console.log(line);

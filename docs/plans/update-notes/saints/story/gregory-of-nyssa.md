@@ -10,7 +10,7 @@
 
 > **1 · St. Gregory of Nyssa**  
 > January 10  
-> His sister is dying, and he sits beside her and talks about his own troubles. He tells it of himself, in the book that he wrote about her.
+> His sister is dying, and he talks to her about his own troubles. He tells it of himself, in the book that he wrote about her.
 
 > **2**  
 > Gregory is a bishop in Cappadocia, in what is now Turkey. Some months ago he lost his brother, St. Basil the Great. Now he travels to his eldest sister, Macrina. He has not seen her for about eight years.  
@@ -27,7 +27,7 @@
 
 > **6**  
 > The next evening a lamp is brought in. She wants to sing the evening hymn, but her voice is gone. Her lips move, and she makes the sign of the Cross. He writes that she “closed her life and her prayer together.”  
-> <sub>St. Gregory of Nyssa, The Life of St. Macrina, St. Gregory of Nyssa, The Life of St. Macrina, pp. 54-57, tr. W. K. Lowther Clarke (London: SPCK, 1916)</sub>
+> <sub>St. Gregory of Nyssa, The Life of St. Macrina, pp. 54-57, tr. W. K. Lowther Clarke (London: SPCK, 1916)</sub>
 
 > **7**  
 > In 381 the bishops meet at Constantinople. Gregory is one of those who lead, and there the Creed is completed. Later he is called the Father of Fathers.  
@@ -36,9 +36,9 @@
 
 > **8 · Take this with you today**  
 > This is what Macrina asked him. Churches everywhere call for his help, she said, “... and do you not see the grace of God in it all?”  
-> <sub>St. Gregory of Nyssa, The Life of St. Macrina, St. Gregory of Nyssa, The Life of St. Macrina, pp. 49-52, tr. W. K. Lowther Clarke (London: SPCK, 1916)</sub>
+> <sub>St. Gregory of Nyssa, The Life of St. Macrina, pp. 49-52, tr. W. K. Lowther Clarke (London: SPCK, 1916)</sub>
 
-249 words, 1 minute to read by the app's own measure, 180 words a minute.
+247 words, 1 minute to read by the app's own measure, 180 words a minute.
 
 ## The doors after the last card
 

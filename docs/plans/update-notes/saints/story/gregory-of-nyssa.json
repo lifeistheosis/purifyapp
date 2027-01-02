@@ -5,7 +5,7 @@
     {
       "title": "St. Gregory of Nyssa",
       "day": "January 10",
-      "text": "His sister is dying, and he sits beside her and talks about his own troubles. He tells it of himself, in the book that he wrote about her."
+      "text": "His sister is dying, and he talks to her about his own troubles. He tells it of himself, in the book that he wrote about her."
     },
     {
       "scene": "forest",
@@ -34,5 +34,10 @@
       "text": "This is what Macrina asked him. Churches everywhere call for his help, she said, “... and do you not see the grace of God in it all?”",
       "cite": { "kind": "work", "saint": "macrina-the-younger", "work": "life-of-macrina", "section": 19, "paragraph": 4 }
     }
-  ]
+  ],
+  "doors": {
+    "orthodox": { "label": "Read what she said to him", "href": "/saints/macrina-the-younger/life-of-macrina#p-19-3" },
+    "learning": { "label": "Read his life, 2 min", "href": "/saints/gregory-of-nyssa" },
+    "new": { "label": "Read the Creed", "href": "/prayers/creed" }
+  }
 }

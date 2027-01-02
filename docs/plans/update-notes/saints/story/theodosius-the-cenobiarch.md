@@ -10,7 +10,7 @@
 
 > **1 · St. Theodosius the Cenobiarch**  
 > January 11  
-> He walks into the desert with cold coals, and waits for them to catch fire. Where they do, he will build.  
+> He takes cold coals into the desert, and waits for them to burn. Where they do, he will build.  
 > *Cenobiarch: head of monks who live together*
 
 > **2**  
@@ -42,7 +42,7 @@
 > He dies at a hundred and five, and is buried in his first cave. Christ will say to those who opened their door: “I was a stranger, and ye took me in ...”  
 > <sub>Matthew 25:35, King James Version</sub>
 
-268 words, 1 minute to read by the app's own measure, 180 words a minute.
+266 words, 1 minute to read by the app's own measure, 180 words a minute.
 
 ## The doors after the last card
 

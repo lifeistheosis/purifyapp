@@ -42,5 +42,10 @@
       "text": "Once his disciples tell him that everyone now goes to Jesus. John says his joy is full: “He must increase, but I must decrease.”",
       "cite": { "kind": "scripture", "book": "john", "chapter": 3, "from": 30 }
     }
-  ]
+  ],
+  "doors": {
+    "orthodox": { "label": "Read the Gospels on him", "href": "/saints/john-the-baptist/selected-passages" },
+    "learning": { "label": "Read his life", "href": "/saints/john-the-baptist" },
+    "new": { "label": "Read it in the Gospel", "href": "/bible/john/1" }
+  }
 }
