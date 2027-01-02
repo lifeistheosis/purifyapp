@@ -187,12 +187,6 @@ export const LIFE_SOURCE_BOOKS = {
     publicDomain: false,
     at: "https://www.oca.org/saints/all-lives/2027/08/21",
   },
-  // His Church History I.13, and McGiffert's note there on the letters and on the Christian king of the second century.
-  eusebius: {
-    name: "Eusebius, Church History I, chapter 13, translated, with notes, by A. C. McGiffert (Nicene and Post-Nicene Fathers, Series 2, Volume 1, 1890)",
-    publicDomain: true,
-    at: "https://www.ccel.org/ccel/schaff/npnf201.iii.vi.xiii.html",
-  },
   actsOfThaddaeus: {
     name: "The Acts of the Holy Apostle Thaddaeus, translated by Alexander Walker (Ante-Nicene Fathers, Volume 8, 1886)",
     publicDomain: true,
@@ -279,17 +273,6 @@ export const LIFE_SOURCE_BOOKS = {
     publicDomain: true,
     at: "https://archive.org/details/paradiseorgarden02anan",
   },
-  // His Life by Cyril of Scythopolis, as St. Symeon worked it over: columns 595 to 734, by its chapters.
-  metaphrast0120: {
-    name: "The Life of St. Euthymius, in the collection of St. Symeon the Metaphrast (Migne, Patrologia Graeca 114), in Greek",
-    publicDomain: true,
-    at: "https://archive.org/details/bim_early-english-books-1641-1700_patrologiae-cursus-completus-_1864_114",
-  },
-  oca0120: {
-    name: "The Orthodox Church in America, Lives of the Saints, January 20",
-    publicDomain: false,
-    at: "https://www.oca.org/saints/all-lives/2027/01/20",
-  },
   oca0121: {
     name: "The Orthodox Church in America, Lives of the Saints, January 21",
     publicDomain: false,
@@ -345,6 +328,29 @@ export const LIFE_SOURCE_BOOKS = {
     name: "The Definition of the Sixth Ecumenical Council, translated by Henry R. Percival (1900)",
     publicDomain: true,
     at: "https://purifyapp.net/councils/third-constantinople/the-definition-of-faith",
+  },
+  // His Life by Cyril of Scythopolis, as St. Symeon worked it over: columns 595 to 734, by its chapters.
+  metaphrast0120: {
+    name: "The Life of St. Euthymius, in the collection of St. Symeon the Metaphrast (Migne, Patrologia Graeca 114), in Greek",
+    publicDomain: true,
+    at: "https://archive.org/details/bim_early-english-books-1641-1700_patrologiae-cursus-completus-_1864_114",
+  },
+  oca0120: {
+    name: "The Orthodox Church in America, Lives of the Saints, January 20",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/01/20",
+  },
+  // His Church History I.13, and McGiffert's note there on the letters.
+  eusebius: {
+    name: "Eusebius, Church History I, chapter 13, translated, with notes, by A. C. McGiffert (Nicene and Post-Nicene Fathers, Series 2, Volume 1, 1890)",
+    publicDomain: true,
+    at: "https://www.ccel.org/ccel/schaff/npnf201.iii.vi.xiii.html",
+  },
+  // Its eighth entry: the flood of November 201, which destroyed "the temple of the church of the Christians".
+  chronicleOfEdessa: {
+    name: "The Chronicle of Edessa, translated from the Syriac (The Journal of Sacred Literature, 1864)",
+    publicDomain: true,
+    at: "https://www.tertullian.org/fathers/chronicle_of_edessa.htm",
   },
 } as const satisfies Record<string, LifeSourceBook>;
 
@@ -443,13 +449,6 @@ export const LIFE_SOURCES: Readonly<Record<string, readonly (readonly LifeSource
     ["metaphrast0113", "oca0113"],
     ["oca0113"],
   ],
-  "thaddeus-of-edessa": [
-    ["oca0821", "addai", "eusebius"],
-    ["eusebius"],
-    ["eusebius"],
-    ["oca0816", "actsOfThaddaeus"],
-    ["eusebius", "oca0821", "oca0104"],
-  ],
   "athanasius-the-great": [
     ["oca0502", "socrates"],
     ["robertson", "onTheIncarnation"],
@@ -458,16 +457,6 @@ export const LIFE_SOURCES: Readonly<Record<string, readonly (readonly LifeSource
     ["robertson", "socrates", "theodoret"],
     ["robertson", "lifeOfAntony", "oca0502", "confessions"],
     ["stanley", "socrates", "robertson", "oca0118", "oca0502"],
-  ],
-  "euthymius-the-great": [
-    ["metaphrast0120", "oca0120"],
-    ["metaphrast0120", "oca0120"],
-    ["metaphrast0120", "oca0120"],
-    ["metaphrast0120", "oca0120"],
-    ["oca0120", "metaphrast0120"],
-    ["metaphrast0120", "oca0120"],
-    ["metaphrast0120"],
-    ["oca0120", "metaphrast0120"],
   ],
   "macarius-the-great": [
     ["oca0119", "palladius17"],
@@ -486,6 +475,23 @@ export const LIFE_SOURCES: Readonly<Record<string, readonly (readonly LifeSource
     ["maximusexile", "maximustrial", "oca0121"],
     ["oca0121", "maximusexile", "anastasiusletter"],
     ["oca0123", "definition681", "oca0121"],
+  ],
+  "euthymius-the-great": [
+    ["metaphrast0120", "oca0120"],
+    ["metaphrast0120", "oca0120"],
+    ["metaphrast0120", "oca0120"],
+    ["metaphrast0120", "oca0120"],
+    ["oca0120", "metaphrast0120"],
+    ["metaphrast0120", "oca0120"],
+    ["metaphrast0120", "oca0120"],
+    ["oca0120", "metaphrast0120"],
+  ],
+  "thaddeus-of-edessa": [
+    ["oca0821", "addai", "eusebius", "actsOfThaddaeus"],
+    ["eusebius"],
+    ["eusebius"],
+    ["oca0816", "actsOfThaddaeus"],
+    ["eusebius", "chronicleOfEdessa", "oca0821", "oca0104"],
   ],
 };
 
