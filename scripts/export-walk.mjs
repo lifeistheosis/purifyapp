@@ -7522,10 +7522,16 @@ await section(45, async () => {
 // the row and the next post before the tap, with the tray up, and after a
 // choice, 0px moved; where the tray stands (over the row, its caret on the
 // candle, whole on the screen, outside the post; under the row when a bar
-// covers the room over it); what puts it down (Escape, a tap elsewhere, a
-// scroll, a choice); a reply's, one size smaller; its words on the five
-// palettes; English and Filipino at 360 and Arabic right to left; and with
-// Purify's motion off, no animation.
+// covers the room over it); what puts it down (Escape, a tap elsewhere, which
+// opens nothing though a post is a link as large as its card, a scroll, a
+// choice); a reply's; its words on the five palettes; English and Filipino at
+// 360 and Arabic right to left; and with Purify's motion off, no animation.
+//
+// And the way a post opens since 2.1 (note 44, "a cleaner, less laggy,
+// minimal design"): on a page of its own, its replies under it and the field
+// at the foot, with Back to the same place in the feed.
+// docs/plans/update-notes/community/feed/checks/walk.mjs does all a reader
+// does there, and is run on the same export when Community changes.
 await section(49, async () => {
   console.log("\n49. Community's responses open over the row, and nothing moves");
   const words = (code) => JSON.parse(fs.readFileSync(path.resolve(`lib/i18n/messages/${code}.json`), "utf8"));
@@ -7604,31 +7610,42 @@ await section(49, async () => {
     return { ...opened, said, ready };
   };
 
-  // The first post's row (or its reply's), and the top of the post after it.
+  // The first post's row in the feed and the top of the post after it; or, on a post's page, its reply's row and the
+  // thread's end.
   const rowAndNext = (page, size = "post") =>
     page.evaluate((s) => {
-      const feed = [...document.querySelectorAll("article")].filter((a) => a.querySelector('[data-response-candle="post"]'));
-      const candle = feed[0]?.querySelector(`[data-response-candle="${s}"]`);
-      if (!candle || !feed[1]) return null;
+      const feed = [...document.querySelectorAll("article[data-post]")].filter((a) => a.querySelector('[data-response-candle="post"]'));
+      const root = s === "reply" ? document.querySelector("[data-post-page] [data-reply]") : feed[0];
+      const after = s === "reply" ? document.querySelector("[data-post-page] .post-end") : feed[1];
+      const candle = root?.querySelector(`[data-response-candle="${s}"]`);
+      if (!candle || !after) return null;
       const row = candle.parentElement.getBoundingClientRect();
+      // Lit, it is in the page's full ink, as the post's own title is.
+      const ink = document.createElement("i");
+      ink.className = "text-ink";
+      root.append(ink);
+      const lit = getComputedStyle(candle).color === getComputedStyle(ink).color;
+      ink.remove();
       return {
         top: row.top,
         bottom: row.bottom,
-        next: feed[1].getBoundingClientRect().top,
+        next: after.getBoundingClientRect().top,
         tall: document.documentElement.scrollHeight,
-        lit: candle.classList.contains("community-lit"),
+        lit,
         figures: (candle.textContent ?? "").trim(),
-        like: (feed[0].querySelector("button[aria-pressed]")?.textContent ?? "").trim(),
+        like: (root.querySelector("[data-like]")?.textContent ?? "").trim(),
       };
     }, size);
   const moved = (a, b) => (a && b ? Math.max(Math.abs(a.top - b.top), Math.abs(a.bottom - b.bottom), Math.abs(a.next - b.next), Math.abs(a.tall - b.tall)) : NaN);
   const px = (n) => (Number.isFinite(n) ? `${Math.round(n * 10) / 10}px` : "not measured");
   // Brings a candle to the middle of the screen, so no tap has to scroll to it.
+  const CANDLE = { post: 'article[data-post] [data-response-candle="post"]', reply: '[data-post-page] [data-response-candle="reply"]' };
   const centre = async (page, size = "post") => {
-    await page.evaluate((s) => document.querySelector(`article [data-response-candle="${s}"]`)?.scrollIntoView({ block: "center" }), size);
+    await page.evaluate((q) => document.querySelector(q)?.scrollIntoView({ block: "center" }), CANDLE[size]);
     await page.waitForTimeout(400);
   };
-  const candle = (page, size = "post") => page.locator(`article [data-response-candle="${size}"]`).first();
+  const candle = (page, size = "post") => page.locator(CANDLE[size]).first();
+  const addressNow = (page) => page.evaluate(() => `${location.pathname.replace(/\/$/, "")}${location.search}`);
   const trayNow = (page) =>
     page.evaluate(() => {
       const tray = document.querySelector("[data-response-tray]");
@@ -7659,6 +7676,7 @@ await section(49, async () => {
         motion: document.documentElement.getAttribute("data-motion"),
         ground: getComputedStyle(tray).backgroundColor,
         inks: choices.map((b) => getComputedStyle(b).color),
+        fills: choices.map((b) => getComputedStyle(b).backgroundColor),
       };
     });
   // The tray is read once nothing in it moves, never at a set time. It rises
@@ -7742,7 +7760,8 @@ await section(49, async () => {
     must(ready, "390: the stood-in feed is drawn, a reader signed in");
     await centre(page);
     const before = await rowAndNext(page);
-    must(!!before && before.bottom - before.top <= 40, `390: the row is one line, the like, the candle and the replies (${before ? px(before.bottom - before.top) : "no row"} tall)`);
+    must(!!before && before.bottom - before.top <= 46, `390: the row is one line, the like, the candle and the replies (${before ? px(before.bottom - before.top) : "no row"} tall)`);
+    must(!!before && !before.lit, "390: the candle is quiet until the reader answers");
     must(!!before && before.figures === "" && before.like === "12", `390: no figure beside the candle, and the like keeps its count (${before?.like ?? "no like"})`);
     await page.screenshot({ path: path.join(SHOTS, "community-responses-390-closed.png") });
 
@@ -7765,9 +7784,11 @@ await section(49, async () => {
 
     await tap(candle(page));
     await settled(page);
-    await tap(page.locator("article h3").first());
-    await page.waitForTimeout(300);
-    must(!(await trayNow(page)), "390: a tap anywhere else puts it down");
+    // By its place on the screen: the post's link lies over its words.
+    const title = await page.locator("article[data-post] h2").first().boundingBox();
+    await page.touchscreen.tap(title.x + 30, title.y + title.height / 2);
+    await page.waitForTimeout(700);
+    must(!(await trayNow(page)) && (await addressNow(page)) === "/community", `390: a tap anywhere else puts it down, and does not open the post it lands on (${await addressNow(page)})`);
 
     await tap(candle(page));
     await settled(page);
@@ -7799,12 +7820,14 @@ await section(49, async () => {
       // The words at rest in this palette, once they have finished easing to it.
       const rested = await settled(page);
       const tr = await trayNow(page);
-      const held = ratio(tr?.inks[0], tr?.ground);
+      // The reader's own is filled: its word reads on its own fill, and the fill stands out of the tray.
+      const held = ratio(tr?.inks[0], tr?.fills[0]);
+      const out = ratio(tr?.fills[0], tr?.ground);
       const rest = Math.min(ratio(tr?.inks[1], tr?.ground), ratio(tr?.inks[2], tr?.ground));
-      const read = Number.isFinite(rest) && Number.isFinite(held);
+      const read = [rest, held, out].every(Number.isFinite);
       must(
-        rested && !!tr && read && rest >= 4.5 && held > rest,
-        `390, ${palette}: ${read ? `the words read on the tray, ${rest} to 1, and the reader's own stands out, ${held} to 1` : `the words' colours could not be read (${tr?.inks.join(", ")})`} (${tr?.ground}${rested ? "" : "; still moving after 4s"})`,
+        rested && !!tr && read && rest >= 4.5 && held >= 4.5 && out >= 3,
+        `390, ${palette}: ${read ? `the words read on the tray, ${rest} to 1, and the reader's own on its fill, ${held} to 1, which stands out ${out} to 1` : `the words' colours could not be read (${tr?.inks.join(", ")}; ${tr?.fills.join(", ")})`} (${tr?.ground}${rested ? "" : "; still moving after 4s"})`,
       );
       if (tr) await page.screenshot({ path: path.join(SHOTS, `community-responses-${mode ?? "dark"}.png`), clip: { x: 0, y: Math.max(0, Math.floor(tr.top) - 24), width: 390, height: 150 } });
     }
@@ -7814,7 +7837,7 @@ await section(49, async () => {
 
     // With the row just under the bar there is no room over it: the tray stands under it.
     const lift = await page.evaluate(() => {
-      const c = document.querySelector('article [data-response-candle="post"]');
+      const c = document.querySelector('article[data-post] [data-response-candle="post"]');
       if (!c) return null;
       let edge = 0;
       for (const el of document.querySelectorAll('[data-screen-edge="top"]')) {
@@ -7834,15 +7857,27 @@ await section(49, async () => {
     await page.keyboard.press("Escape");
     await page.waitForTimeout(300);
 
-    // A reply's row: the same tray, one size smaller.
+    // The post's own page: the replies' button opens it, with the thread and the field to answer in, and a reply's row has
+    // the same tray.
     await page.evaluate(() => window.scrollTo(0, 0));
     await centre(page);
-    await tap(page.locator('article [data-response-candle="post"] ~ button').first());
+    const stood = await rowAndNext(page);
+    await tap(page.locator('article[data-post] [data-response-candle="post"] ~ button').first());
     const thread = await page
-      .waitForFunction(() => !!document.querySelector('article [data-response-candle="reply"]:not([disabled])'), null, { timeout: 10000 })
+      .waitForFunction(() => !!document.querySelector('[data-post-page] [data-response-candle="reply"]:not([disabled])'), null, { timeout: 10000 })
       .then(() => true, () => false);
-    must(thread, "390: the post's thread opens, and its reply has a candle of its own");
+    await page.waitForTimeout(700);
+    must(thread && (await addressNow(page)) === `/community?post=${FIRST}`, `390: the post opens on a page of its own, and its reply has a candle of its own (${await addressNow(page)})`);
     if (thread) {
+      const open = await page.evaluate(() => {
+        const feed = document.querySelector("[data-community]");
+        const field = document.querySelector("[data-post-page] [data-reply-box]")?.getBoundingClientRect();
+        const bar = document.querySelector("[data-tab-bar]")?.getBoundingClientRect();
+        return { title: document.querySelector("[data-post-page] h1")?.textContent ?? "", feedSeen: !!feed && feed.getClientRects().length > 0, field: field ? Math.round(field.bottom) : null, bar: bar ? Math.round(bar.top) : null };
+      });
+      must(open.title === posts[0].title && !open.feedSeen, `390: the post is whole on it, and the feed is out of sight (${open.title})`);
+      must(open.field !== null && open.bar !== null && open.field <= open.bar && open.bar - open.field <= 24, `390: the field to answer in stands at the foot, over the tab bar (to ${open.field} of ${open.bar})`);
+      await page.screenshot({ path: path.join(SHOTS, "community-post-390.png") });
       await centre(page, "reply");
       const beforeReply = await rowAndNext(page, "reply");
       await tap(candle(page, "reply"));
@@ -7850,12 +7885,16 @@ await section(49, async () => {
       const small = await trayNow(page);
       const duringReply = await rowAndNext(page, "reply");
       const spot = placed(small, 9);
-      must(small?.size === "reply" && spot.ok && small.height < (up?.height ?? 0), `390: a reply's tray is one size smaller, ${px(small?.height)} against ${px(up?.height)}, ${spot.says}`);
-      must(moved(beforeReply, duringReply) < 0.5, `390: with a reply's tray up, its row and the next post have not moved (${px(moved(beforeReply, duringReply))})`);
+      must(small?.size === "reply" && spot.ok, `390: a reply's tray stands ${spot.says}`);
+      must(moved(beforeReply, duringReply) < 0.5, `390: with a reply's tray up, its row and the thread's end have not moved (${px(moved(beforeReply, duringReply))})`);
       await page.screenshot({ path: path.join(SHOTS, "community-responses-390-reply.png") });
       await page.keyboard.press("Escape");
       await page.waitForTimeout(300);
     }
+    await tap(page.locator("[data-back-bar] button").first());
+    await page.waitForTimeout(1000);
+    const back = await rowAndNext(page);
+    must((await addressNow(page)) === "/community" && moved(stood, back) < 1, `390: Back gives the feed again, in the same place (${px(moved(stood, back))} off)`);
     must(errors.length === 0, `390: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
@@ -8099,11 +8138,11 @@ await section(47, async () => {
       await page.screenshot({ path: path.join(SHOTS, "compose-share.png") });
       must(await shut(page), "and closing it brings back the feed");
 
-      // The Ask a Priest tab: a question, under the Three Hierarchs, sent as Ask.
-      await tap(page.locator('[data-feed-tab="questions"]'));
+      // The Ask a Priest chip: a question, under the Three Hierarchs, sent as Ask.
+      await tap(page.getByRole("button", { name: en["community.filterQuestions"], exact: true }).first());
       await page.waitForTimeout(700);
       const askRow = await row(page);
-      must(askRow === en["community.askPrompt"], `the Ask a Priest tab: the row asks "${askRow ?? "no row"}"`);
+      must(askRow === en["community.askPrompt"], `Ask a Priest chosen: the field asks "${askRow ?? "no row"}"`);
       await tap(page.locator('[data-compose-open="field"]'));
       await opened(page);
       const ask = await measure(page);

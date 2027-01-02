@@ -4,7 +4,7 @@ import { communityDay } from "./feastText";
  * The public feed, held for a moment on the server (2026-11-21).
  *
  * Community asks for its feed again every few seconds while a reader has it
- * open (components/community/CommunityClient.tsx, POLL_MS), and every ask was
+ * open (lib/community/useWhileSeen.ts), and every ask was
  * a read of fifty posts and their authors from the database: about 60 KB each
  * time, for each reader. One reader with Community open for an hour moved
  * about 28 MB out of Supabase. In November 2026 that took the project past

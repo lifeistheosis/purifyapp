@@ -37,6 +37,7 @@ import { useRouter } from "next/navigation";
 import { whenLanguageSettled } from "@/lib/i18n/launchLanguage";
 import { ENTRY_KEY, FRONT_DOOR_MARK, bundleHas, entryAction } from "@/lib/nav/entry";
 import { INTRO_BUILD_MS, INTRO_QUICK_BUILD_MS, LIFT_ANYWAY_MS } from "@/lib/platform/launchFrame";
+import { asPostPage } from "@/lib/community/postAddress";
 import { isNativeClient, nativePlatform } from "@/lib/platform/native";
 import { reminderDoor } from "@/lib/prayers/prayerDoor";
 import { listenForTaps, refreshNative, refreshNativeIfMoved, relinkNative, sayLeaving } from "@/lib/push/native";
@@ -135,8 +136,9 @@ export function NativeBridge() {
     if (!isNativeClient()) return;
     let frame = 0;
     setPushOpener((address) => {
-      // A prayer reminder opens the prayer it names, the reader's own rule where they have that half.
-      const url = reminderDoor(address);
+      // A prayer reminder opens the prayer it names, the reader's own rule where they have that half; a notice about a
+      // post of Community opens the post's own page (every push names it the older way, for the apps in the stores).
+      const url = asPostPage(reminderDoor(address));
       const to = new URL(url, window.location.origin);
       const sameScreen = onlyTheHashChanges(window.location, to);
       router.push(url);

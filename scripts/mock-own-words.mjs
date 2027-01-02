@@ -1,3 +1,6 @@
+// KEPT FOR WHAT IT RECORDS: it reads Community as it was until 2.1 (every post's thread and fields inside the feed). The
+// reader's own words, edited and deleted, are walked on the new page, in every look, by docs/plans/update-notes/community/feed/checks/walk.mjs.
+//
 // Community, a reader's own words edited and deleted (1.9, build 95 note 10),
 // on the native export: the touched screens held to checkMock, and the
 // touched controls tapped the way a reader taps them, with motion on.

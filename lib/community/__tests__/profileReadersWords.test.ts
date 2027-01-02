@@ -19,20 +19,27 @@ import { describe, expect, it } from "vitest";
 
 import { READERS_WORDS } from "@/components/community/readersWords";
 
+import { aPost, aReply, card as postCard, replies } from "./drawn";
+
 const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), "utf8");
 const card = read("components/community/profile/ProfileCard.tsx");
 const head = read("components/community/profile/ProfileHead.tsx");
 
 describe("a reader's own words on their profile", () => {
-  it("carry the feed's own mark, word for word", () => {
-    const feed = /const READERS_WORDS = (\{[^}]*\}) as const;/.exec(read("components/community/CommunityClient.tsx"));
-    expect(feed, "the feed's READERS_WORDS").not.toBeNull();
-    // The feed's object as written, read as the values it holds.
-    const held = Object.fromEntries([...feed![1].matchAll(/"([^"]+)":\s*"((?:[^"\\]|\\.)*)"/g)].map((m) => [m[1], m[2].replace(/\\'/g, "'")]));
-    expect(READERS_WORDS).toEqual(held);
+  it("carry the feed's own mark: it is written in one place, and both take it from there", () => {
+    const files = fs
+      .readdirSync(path.join(process.cwd(), "components/community"), { recursive: true, encoding: "utf8" })
+      .filter((f) => /\.tsx?$/.test(f))
+      .map((f) => `components/community/${f.split(path.sep).join("/")}`);
+    expect(files.filter((f) => /\bREADERS_WORDS\s*=/.test(read(f)))).toEqual(["components/community/readersWords.ts"]);
     // An em dash and a star a reader typed are both theirs, and the reason is said.
     expect(READERS_WORDS["data-mock-allow"].split(" ")).toEqual(expect.arrayContaining(["emdash", "sparkle"]));
     expect(READERS_WORDS["data-mock-why"]).toBe("a reader's own words");
+
+    // In the feed it stands on the name, the title and the words, and in a thread on the name and the words.
+    const marked = (html: string) => [...html.matchAll(/data-mock-why="a reader&#x27;s own words"[^>]*>([^<]*)/g)].map((m) => m[1]);
+    expect(marked(postCard(aPost({ title: "A title" })))).toEqual(["A reader", "A title", "A few words."]);
+    expect(marked(replies({ replies: [aReply()] }))).toEqual(["Another reader", "An answer."]);
   });
 
   it("About me is marked on the paragraph that holds the reader's words, and on nothing of the app's", () => {

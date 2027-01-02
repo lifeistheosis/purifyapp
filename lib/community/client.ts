@@ -130,19 +130,26 @@ export async function fetchCommunityPosts(
   }
 }
 
+/** One post: there, gone, or not reached. */
+export type OnePostResult = { state: "ok"; post: CommunityPost } | { state: "gone" } | { state: "unreached" };
+
 /**
- * One post by its id, for a notification about a post that is no longer in
- * the feed's newest fifty. Null when it is gone, hidden, or not this reader's
- * to see: the route answers all three the same way, on purpose.
+ * One post by its id, for a page opened on a post that is not in the feed's
+ * newest fifty. Gone when it was deleted, hidden, or is not this reader's to
+ * see: the route answers all three the same way, on purpose. No answer, or a
+ * server that could not say, is "unreached", so nobody offline is told that a
+ * post is no longer there.
  */
-export async function fetchCommunityPost(postId: string): Promise<CommunityPost | null> {
+export async function fetchCommunityPost(postId: string): Promise<OnePostResult> {
   try {
     const res = await apiFetch(`/api/community/posts?post=${encodeURIComponent(postId)}`);
-    if (!res.ok) return null;
+    if (res.status === 404 || res.status === 400) return { state: "gone" };
+    if (!res.ok) return { state: "unreached" };
     const json = (await res.json()) as { posts?: CommunityPost[] };
-    return json.posts?.[0] ?? null;
+    const post = json.posts?.[0];
+    return post ? { state: "ok", post } : { state: "gone" };
   } catch {
-    return null;
+    return { state: "unreached" };
   }
 }
 

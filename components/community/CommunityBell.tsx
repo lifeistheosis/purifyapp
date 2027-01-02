@@ -6,7 +6,6 @@ import { NotificationsInbox, type CommunityNotification } from "@/components/com
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Bell } from "@/components/ui/icons/Bell";
 import { Sheet } from "@/components/ui/Sheet";
-import { cn } from "@/lib/cn";
 import { getInbox, refreshInbox, useInbox } from "@/lib/community/inbox";
 import { haptic } from "@/lib/ui/motion";
 
@@ -15,9 +14,10 @@ import { haptic } from "@/lib/ui/motion";
  * sent, and what Purify's moderators sent, behind a bell in the head, where
  * the page used to open on the list itself above the composer.
  *
- * Drawn as the tab bar's bell is (components/nav/NotificationsButton): filled
- * when something is new, and no dot and no count (CONTRIBUTING's bar on
- * reminders: nothing is drawn to make a reader look). The sheet holds the
+ * One of the one design's icon buttons, drawn as the tab bar's bell is
+ * (components/nav/NotificationsButton): filled when something is new, and no dot
+ * and no count (CONTRIBUTING's bar on reminders: nothing is drawn to make a
+ * reader look). The sheet holds the
  * whole inbox (NotificationsInbox), and opening it is reading it. A row opens
  * what it is about on this page, as the list always did: the post with its
  * thread open and the reply lit, or the person's profile.
@@ -30,7 +30,7 @@ export function CommunityBell({
   onPicture,
 }: {
   onOpen: (n: CommunityNotification) => void;
-  /** Over Pray together's picture: the bell stands on a round plate. */
+  /** Over Pray together's picture, where an icon button has a ground of its own. */
   onPicture: boolean;
 }) {
   const { t } = useTranslate();
@@ -55,11 +55,8 @@ export function CommunityBell({
         aria-haspopup="dialog"
         aria-expanded={open}
         data-community-bell=""
-        className={cn(
-          "tap-press -me-1.5 inline-flex size-11 shrink-0 items-center justify-center rounded-pill transition-colors hover:text-paper",
-          lit ? "text-paper" : "text-paper/80",
-          onPicture && "border border-paper/[0.13] bg-night/45 backdrop-blur-md",
-        )}
+        data-over={onPicture ? "" : undefined}
+        className="ui-icon tap-press -me-2.5 shrink-0"
       >
         <Bell size={22} filled={lit} />
       </button>
