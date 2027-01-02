@@ -64,7 +64,7 @@ His words: "some type of incentive ... a unique theme to unlock", "no free premi
 
 | Choice | Why |
 |---|---|
-| A white page, and **at the end of every page the floor of a year**: one stone for each day of 2026, black where the reader was here, grey where they were not, pale before Purify opened. The last days are still in the air, like a wave | No two readers have the same one, and nobody gets it another way. None of the other 22 looks is like it: they each carry a picture, this one carries a year |
+| A white page, and **at the end of the five tabs' pages (Today, Bible, Discover, Prayers, You) the floor of a year**: one stone for each day of 2026, black where the reader was here, grey where they were not, pale before Purify opened. The last days are still in the air, like a wave | No two readers have the same one, and nobody gets it another way. None of the other 22 looks is like it: they each carry a picture, this one carries a year |
 | It is drawn on the phone, from the reader's own days, and stays there | The days somebody was here are theirs. Another phone without them shows Purify's own first year |
 | Fewer than thirty days stand on Purify's own year | A pale floor with seven black stones would say "only" |
 | It is kept for good, on the phone and with the account, in a shelf of its own in Settings ("Kept"), as 2026 Christmas is | The same way, so nothing new has to be learned |
