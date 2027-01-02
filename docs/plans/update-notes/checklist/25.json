@@ -2,6 +2,8 @@
   "shots": [
     { "say": "Prayers in the morning: the hour's icon whole, nothing on his face, one Begin", "open": "/prayers/", "time": "09:20" },
     { "say": "Four ways to pray, then the prayer book, all open: each prayer once, its icon beside it", "open": "/prayers/", "time": "09:20", "do": [["top", "^Ways to pray$"], ["wait", 900]] },
-    { "say": "In the evening, in Roses: the evening's icon has come to the middle", "open": "/prayers/", "time": "19:30", "look": "rose" }
+    { "say": "Your rule in the evening: Christ's icon whole, where its name lay across his mouth", "open": "/prayers/personal/#evening", "time": "19:30" },
+    { "say": "A prayer's own page: its own icon, Elijah and the raven before meals, where eleven prayers opened under one face", "open": "/prayers/before-meals/" },
+    { "say": "Those you pray for: a page of its own, where it stood under the rule", "open": "/prayers/names/", "old": { "open": "/prayers/personal/#names" } }
   ]
 }

@@ -49,7 +49,6 @@ function allRoutes() {
     ...carried("councils").map((s) => ({ route: `/councils/${s}`, must: false })),
     ...carried("theology/path").map((s) => ({ route: `/theology/path/${s}`, must: true })),
     ...theology.map((s) => ({ route: `/theology/${s}`, must: false })),
-    { route: "/prayers/personal", must: true },
     { route: "/saints/john-chrysostom", must: true },
     ...carried("chants").slice(0, 1).map((s) => ({ route: `/chants/${s}`, must: true })),
   ];

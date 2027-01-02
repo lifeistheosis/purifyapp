@@ -164,8 +164,8 @@ describe("the prayers for the departed", () => {
     expect(page(568)).toMatch(/For thou art the Resurrection, and the .* Life,\.\.\. \{See p\. 565\.\)/);
   });
 
-  it("stand under Christ raising Adam and Eve from their tombs", () => {
-    expect(serviceArt("departed").slug).toBe("anastasis");
+  it("stand under the Lord laid in the tomb, as their row in the prayer book does", () => {
+    expect(serviceArt("departed").slug).toBe("entombment");
   });
 });
 

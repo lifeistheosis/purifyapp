@@ -24,6 +24,7 @@ import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { usePaschaReckoning } from "@/lib/calendar/useChurch";
 import { useToday } from "@/lib/calendar/useToday";
 import { bookSeason, prayerBook, type BookRow } from "@/lib/prayers/book";
+import { prayerCarry } from "@/lib/prayers/serviceArt";
 import { usePrayerEnglish } from "@/lib/prayers/usePrayerEnglish";
 import { WAYS, type Way } from "@/lib/prayers/ways";
 
@@ -126,7 +127,7 @@ function PrayerRow({ row }: { row: BookRow }) {
   return (
     <Link href={row.href} className="ui-row relative">
       <NewGlow href={row.href} />
-      <ArrivingImage src={row.plate} loading="lazy" decoding="async" width={144} height={144} className="ui-plate" />
+      <ArrivingImage src={row.plate} loading="lazy" decoding="async" width={144} height={144} data-carry={prayerCarry(row.id)} className="ui-plate" />
       <span className="ui-words">
         {t(row.titleKey)}
         <small>

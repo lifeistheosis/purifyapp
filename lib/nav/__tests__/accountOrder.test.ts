@@ -28,7 +28,7 @@ describe("the account's list on a computer", () => {
 
 describe("the names a reader carries, on Prayers", () => {
   it("are said on the prayer book's own row for them, which opens the names (2.1, N25)", () => {
-    expect(prayerBook().flatMap((g) => g.rows).find((r) => r.id === "names")).toMatchObject({ href: "/prayers/personal#names", titleKey: "prayers.mine.namesHeading" });
+    expect(prayerBook().flatMap((g) => g.rows).find((r) => r.id === "names")).toMatchObject({ href: "/prayers/names", titleKey: "prayers.mine.namesHeading" });
     expect(code("components/prayers/home/PrayersHome.tsx")).toContain('row.id === "names" ? <NamesYouCarry none={t(row.lineKey!)} />');
     const island = code("components/prayers/NamesYouCarry.tsx");
     expect(island).toContain('readIntentions("living").length + readIntentions("departed").length');

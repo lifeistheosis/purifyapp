@@ -57,7 +57,7 @@ export function TodayDiptychs({
           {heading ?? t("prayers.today.diptychHeading")}
         </TodayHeading>
         <Link
-          href="/prayers/personal"
+          href="/prayers/names"
           className="inline-flex min-h-11 items-center gap-1 rounded-sm font-sans text-caption text-paper/60 transition-colors duration-200 hover:text-paper focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-4"
         >
           {t("prayers.diptychs.manage")}

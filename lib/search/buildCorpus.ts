@@ -92,7 +92,8 @@ export const STATIC_PAGES: SearchItem[] = [
   // lib/prayers/akathists.ts, AKATHISTS_HREF; his word of 2026-12-11, no page for one thing).
   ...(AKATHISTS_HREF === "/prayers/akathists" ? [{ id: "page-akathists", ...said("prayers.akathists", "Akathists"), href: "/prayers/akathists", group: "Prayers" as const, keywords: "akathist hymn theotokos" }] : []),
   { id: "page-learning", ...said("ui.learnToPray", "Learn to pray"), href: "/prayers/learning", group: "Prayers", keywords: "beginner lessons how to pray new start here" },
-  { id: "page-personal", ...said("prayers.mine.title", "Your rule"), href: "/prayers/personal", group: "Prayers", keywords: "my rule own rule builder order prayers morning evening personal names living departed intentions pray for diptychs" },
+  { id: "page-personal", ...said("prayers.mine.title", "Your rule"), href: "/prayers/personal", group: "Prayers", keywords: "my rule own rule builder order prayers morning evening personal" },
+  { id: "page-names", ...said("prayers.mine.namesHeading", "Those you pray for"), href: "/prayers/names", group: "Prayers", keywords: "names living departed reposed intentions pray for diptychs commemorate list" },
   { id: "page-saints", ...said("nav.saints", "Saints"), href: "/saints", group: "Saints", keywords: "lives all the saints index" },
   { id: "page-catechism", ...said("catechism.eyebrow", "Today's Catechism"), href: "/catechism", group: "Other", keywords: "questions answers learn faith quiz" },
   { id: "page-plans", ...said("plans.title", "Reading plans"), href: "/plans", group: "Reading", keywords: "plan schedule daily reading" },

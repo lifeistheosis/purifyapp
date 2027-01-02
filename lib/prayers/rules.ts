@@ -369,7 +369,7 @@ export const RULES: RuleMeta[] = [
  description: "The names you carry, the living and the reposed.",
  descriptionDe: "Die Namen, die du trägst, die Lebenden und die Entschlafenen.",
  category: "devotional",
- href: "/prayers/personal",
+ href: "/prayers/names",
  },
  {
  // Hapgood prints six under one heading and calls it "a selection"; the
