@@ -52,11 +52,22 @@ export function readLocalSignIn(): { user: string; name: string } | null {
   return { user: user.id, name: [user.id, sessionIdOf(token) ?? token, user.updated_at ?? ""].join("|") };
 }
 
+/**
+ * The last session read here, by the very text it was read from. Many parts of a page ask who is signed in, and some of
+ * them each time they are drawn: the text is looked at each time, and taken apart only when it is another one. (Opening
+ * one page of Settings used to take it apart 71 times.)
+ */
+let last: { raw: string; session: StoredSession } | null = null;
+
+/** sb-<ref>-auth-token, with an optional .<n> for a part of it. */
+const SESSION_NAME = /^(sb-.+-auth-token)(?:\.(\d+))?$/;
+
 function readStored(): { user: User; token: string } | null {
   if (typeof document === "undefined") return null;
   const raw = readRawSessionValue();
   if (!raw) return null;
-  const session = parseSession(raw);
+  if (last?.raw !== raw) last = { raw, session: parseSession(raw) };
+  const { session } = last;
   const user = session?.user as { id?: unknown } | undefined;
   // A shape check: a real session carries a user with an id.
   if (!user || typeof user.id !== "string") return null;
@@ -82,8 +93,7 @@ function readRawSessionValue(): string | null {
   const buckets = new Map<string, Bucket>();
 
   const consider = (name: string, value: string) => {
-    // Match sb-<ref>-auth-token with an optional .<n> chunk suffix.
-    const m = name.match(/^(sb-.+-auth-token)(?:\.(\d+))?$/);
+    const m = name.match(SESSION_NAME);
     if (!m) return;
     const key = m[1];
     const bucket = buckets.get(key) ?? { chunks: new Map<number, string>() };
@@ -97,14 +107,15 @@ function readRawSessionValue(): string | null {
     const eq = part.indexOf("=");
     if (eq === -1) continue;
     const name = part.slice(0, eq);
-    const value = decodeURIComponent(part.slice(eq + 1));
-    consider(name, value);
+    // Its own alone: another cookie may hold anything, and one that is not well written would throw here.
+    if (SESSION_NAME.test(name)) consider(name, decodeURIComponent(part.slice(eq + 1)));
   }
   // localStorage (older web, and anything that wrote the cookie names as keys).
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const name = localStorage.key(i);
-      if (!name) continue;
+      // By its name first: everything else the app keeps on the device lies here too.
+      if (!name || !SESSION_NAME.test(name)) continue;
       const value = localStorage.getItem(name);
       if (value != null) consider(name, value);
     }

@@ -1,1 +1,23 @@
-{ "shots": [ { "say": "Each prayer and each alert has its own switch", "open": "/account/notifications/", "old": { "open": "/account/notifications/" } }, { "say": "Further down", "open": "/account/notifications/", "do": [["down", 620]] } ] }
+{
+  "shots": [
+    {
+      "say": "Notifications as it opens: each prayer with its own picture, switch and time. Under them Community, the shop and updates, each on its own",
+      "open": "/account/notifications/",
+      "store": { "walk:says": "granted", "purify:push.native-on": "1", "purify:push.native-times": "{\"morning\":\"07:00\",\"evening\":\"21:00\"}" }
+    },
+    {
+      "say": "New: turn a prayer on, and its picture lights up",
+      "open": "/account/notifications/",
+      "store": { "walk:says": "granted", "purify:push.native-on": "1", "purify:push.native-times": "{\"morning\":\"07:00\",\"evening\":null}" },
+      "do": [["tap", "^evening prayer$"]],
+      "film": [0, 120, 240, 400],
+      "old": null
+    },
+    {
+      "say": "New: a phone that was told no says so once, with the way to its settings",
+      "open": "/account/notifications/",
+      "store": { "walk:says": "denied" },
+      "old": null
+    }
+  ]
+}
