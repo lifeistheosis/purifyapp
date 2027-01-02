@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 
 import { listAkathists } from "@/lib/prayers/akathists";
 import { hymnsOf } from "@/lib/saints/hymns";
-import { askLine, heroTitle, saintDoors, saintTabs } from "@/lib/saints/page";
+import { askLine, epithetBeside, heroTitle, saintDoors, saintTabs } from "@/lib/saints/page";
 import { SAINTS } from "@/lib/saints/saints";
 import { hasWeb, saintWeb } from "@/lib/saints/web";
 
@@ -88,6 +88,20 @@ describe("the line under a saint's name", () => {
 
   it("is never empty for a saint in the registry", () => {
     for (const s of SAINTS) expect(heroTitle(s.epithet).length, s.slug).toBeGreaterThan(2);
+  });
+});
+
+describe("the line beside a saint's name, in a list", () => {
+  it("leaves out what the name says already", () => {
+    expect(epithetBeside("St. Nicholas the Wonderworker", "Archbishop of Myra in Lycia · The Wonderworker")).toBe("Archbishop of Myra in Lycia");
+    expect(epithetBeside("St. Anthony the Great", "Father of Monks · The Great")).toBe("Father of Monks");
+    expect(epithetBeside("St. George the Trophy-bearer", "Soldier of the Roman army · Great-martyr · Trophy-bearer")).toBe("Soldier of the Roman army · Great-martyr");
+    expect(epithetBeside("The Holy Archangel Jeremiel", "Archangel")).toBe("");
+  });
+
+  it("keeps every word the name does not say", () => {
+    expect(epithetBeside("St. John Chrysostom", "Archbishop of Constantinople · Golden-Mouth")).toBe("Archbishop of Constantinople · Golden-Mouth");
+    expect(epithetBeside("St. Basil of Moscow", "Fool for Christ · Wonderworker of Moscow")).toBe("Fool for Christ · Wonderworker of Moscow");
   });
 });
 

@@ -2,9 +2,19 @@
 
 One page, without figures: they went to the Overseer by message. The whole story of the week is in `README.md`.
 
-**State: WAITING FOR THE END, January 1, 11:59 PM in New York (04:59 UTC on January 2).**
+**State: OVER, January 1, 11:59 PM in New York (04:59 UTC on January 2).** Still to be read: the letters of January 2, after the daily job of 11:00 UTC.
 
 His words, typed in the Overseer's chat on January 2, 2027, about 02:20 UTC: "turn off everyone's free 7 days of free plus. and ensure the users that are paying keep their subscription and the your plus is being removed doesn't get sent to their email and doesn't get shown in their app."
+
+## What was seen as it ended
+
+The owner's own numbers, and RevenueCat's own count of active subscriptions, read at 04:46 UTC and again at 05:12, before and after:
+
+- **Who pays:** the same number before and after, and RevenueCat's own count fits it, the developer's own subscription beside it. So, by the count, nobody who pays was without Plus. It is not read from a list of names.
+- **Gifts, trials, renewal turned off:** the same.
+- **Plus that was given:** back where it was before the week, but for a few: members of December 25 whose own plan has ended since stand on their own seven days (below). That fits by the count; it is not read from a list of names.
+- **Letters:** the week's own two stood where they were. The three about an end ("Your Plus has ended", "ends in three days", "come back") are not in these numbers: the live site does not count them before `b4333b72e` is on it. They are written by the daily job of 11:00 UTC, and are still to be read.
+- **Not seen from here:** whether the timer has put the rows back. The numbers go by the date, and would look the same without it.
 
 ## What was proved before it, on the live code (`74e1dd3ae`)
 
@@ -24,16 +34,16 @@ His words, typed in the Overseer's chat on January 2, 2027, about 02:20 UTC: "tu
 
 ## Two old gaps, found on the way
 
-Neither is from the week. Both are live, both are mended on the branch (`9b1d4999c`, then `c4a757531`) with tests that fail on the live code, and both wait for his word. The two commits go together: the first had a hole, which the website's checker found.
+Neither is from the week. Both are live, both are mended on the branch (`9b1d4999c`, then `c4a757531` and `a1f39ab79`) with tests that fail on the live code, and both wait for his word. The three commits go together: the website's checker found two holes in the first.
 
-1. **A card that fails** (audit F-75). Plus stopped at once, and "Your Plus has ended" went the next morning, though the store still gives the member days to mend it. Now it runs to the end of those days, and if the card is never mended, the letter goes then, once. (The hole: the store's word that it is over names the month that was paid, days back, and by that day the letter was too late to go.)
+1. **A card that fails** (audit F-75). Plus stopped at once, and "Your Plus has ended" went the next morning, though the store still gives the member days to mend it. Now it runs to the end of those days, and if the card is never mended, the letter goes then, once. (The first hole: the store's word that it is over names the month that was paid, days back, and by that day the letter was too late to go. The second: a change of plan names that past day too, and could stand over a year they had just paid for.)
 2. **A renewal told late** (audit F-76). When a store's word of a renewal came after the morning's letters, a member who had just paid was told that it had ended. Now that letter waits a day while a plan is set to renew.
 
 **Until they are live, his own hand holds that letter for one member:** Admin, Readers, the member, "Comp Plus", Plus (Pro for who pays for Pro), 30 days. Tried on the live rules: no letter on any of the thirty days, and the store's next word puts their own plan back. The admin does not say which member it is; RevenueCat does, by the account's number.
 
 ## What could not be seen from outside
 
-Whoever's week is over counts as free by the date alone, so the owner's numbers look the same whether the timer has put the rows back or not, and they count no letter but the week's own two. Two counts more are on the branch (`b4333b72e`): `letters1`, the last day's letters about Plus, and `weeksOver`, the weeks not put back. Without them, this line, which only reads, says it in Supabase: none to put back, and the minute it was done.
+Whoever's week is over counts as free by the date alone, so the owner's numbers look the same whether the timer has put the rows back or not, and they count no letter but the week's own two. Two counts more are on the branch (`b4333b72e`, `5cd50e29a`): `letters1`, the last day's letters about Plus, and `weeksOver`, the weeks not put back. Without them, this line, which only reads, says it in Supabase: none to put back, and the minute it was done.
 
 ```sql
 select count(*) filter (where kind = 'running' and settled_at is null and ends_at < now()) as still_to_put_back, max(settled_at) filter (where kind = 'running') as put_back_at from public.plus_weeks;
