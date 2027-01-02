@@ -47,7 +47,22 @@ describe("N34: nothing stands twice on Today", () => {
 
   it("asks for one thing at a time: of the cards that ask, the first that stands is the only one seen", () => {
     expect(page).toMatch(/<div className="one-ask">\s*<FirstStepsNudge \/>\s*<FastPathCard \/>\s*<KeepCard \/>\s*<SecondChanceCard \/>\s*<PlusIntroCard \/>\s*<\/div>/);
-    expect(read("components/today/first-screen.css")).toMatch(/\.one-ask:empty,\s*\.one-ask > :not\(:first-child\) \{\s*display: none;/);
+    expect(read("components/today/first-screen.css")).toMatch(/\.one-ask:empty,\s*\.one-ask > :not\(:first-child\):not\(\[role="dialog"\]\) \{\s*display: none;/);
+  });
+
+  it("but never hides what a card opens over the page: in Android 124 the skipped question never came, and the page stayed locked", () => {
+    const cards = read("components/onboarding/RoadCards.tsx");
+    // The question stands beside its card, in the same place, so the rule that leaves one card must know it is none.
+    expect(cards).toMatch(/\{open \? <SecondChance onDone=\{\(\) => setOpen\(false\)\} \/> : null\}/);
+    expect(cards).toMatch(/<div\s+role="dialog"\s+aria-modal="true"[^>]*data-second-chance=""/);
+  });
+
+  it("offers the account, and then the reminders, once the day is kept, as the website does", () => {
+    const css = read("components/today/first-screen.css").replace(/\s+/g, " ");
+    expect(css).toContain('.one-ask:has(> [data-road-card="keep-card"]) > [data-first-step-kept] { display: none; }');
+    expect(css).toContain('.one-ask > [data-first-step-kept] ~ [data-road-card="keep-card"] { display: block; }');
+    expect(read("components/onboarding/FirstStepsNudge.tsx").match(/data-first-step-kept=""/g)).toHaveLength(2);
+    expect(read("components/onboarding/RoadCards.tsx").match(/id="keep-card"/g)).toHaveLength(2);
   });
 });
 
