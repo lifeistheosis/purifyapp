@@ -1,6 +1,7 @@
 {
   "slug": "polyeuctus-of-melitene",
   "minutes": 1,
+  "waits": true,
   "cards": [
     {
       "title": "St. Polyeuctus of Melitene",

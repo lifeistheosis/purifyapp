@@ -145,6 +145,9 @@ export type Quote = {
  */
 const waits = (icon: string): string | undefined => (process.env.NEXT_PUBLIC_TEST_BUILD === "1" ? icon : undefined);
 
+/** A work that waits for a priest's word, in the same build alone (./waitingWorks.ts has the list, and what to do on his Yes). */
+const waitsForAWord = (work: Work): Work[] => (process.env.NEXT_PUBLIC_TEST_BUILD === "1" ? [work] : []);
+
 export const SAINTS: Saint[] = [
  {
  slug: "theotokos",
@@ -8480,19 +8483,19 @@ export const SAINTS: Saint[] = [
       "Polyeuctus was a soldier at Melitene, in the Armenia of that time, in the 250s. His dearest friend was a fellow soldier, Nearchus. They were not brothers by birth, but they loved each other as if they were. Nearchus was a Christian. Polyeuctus lived a good life, but he was not one yet.",
       "Then the emperor ordered everyone to sacrifice to the idols, and whoever refused was to die. Nearchus wept and would not say why. When his friend kept asking, he told him. It was not death that he feared. He feared that Polyeuctus would obey the order, and that they would be parted for ever. Then Polyeuctus told him what he had seen: Christ had come to him, taken off his soiled cloak, and clothed him in one as bright as light.",
       "He was not yet baptized, and he asked whether Christ would receive him. Nearchus reminded him of the thief on the cross. So Polyeuctus went and tore up the emperor's order. When twelve idols were carried past him to the temple, he threw them to the ground and broke them.",
-      "His wife's father, Felix, was the man who had to enforce the order. He wept, and begged him to obey. His wife Paulina came running to him in tears, and he asked her to believe in Christ with him. He was beheaded, and his last words were for Nearchus: “Farewell to thee, and forget not, my brother, the ineffable joy that is mine and thine.” He had never been baptized with water. The Church says that he was baptized in his own blood.",
+      "His wife's father, Felix, was the man who had to enforce the order. He wept, and begged him to obey. His wife Paulina came running to him in tears, and he asked her to believe in Christ with him. He was beheaded, and his last words were for Nearchus: he said farewell, and asked his friend not to forget the joy that was theirs. He had never been baptized with water. The Church says that he was baptized in his own blood.",
       "He was the first martyr of Melitene. When the persecutions were over, a church was built there in his name, and in it the parents of St. Euthymius the Great prayed for a child. In the East and in the West he is honored as the patron of vows and treaties. The Church keeps his day on January 9.",
     ],
     works: [
-      {
+      ...waitsForAWord({
         slug: "acts-of-polyeuctus",
         title: "The Acts of St. Polyeuctus",
         subtitle: "Read on his day, with the record of Nearchus, his friend",
         year: "3rd and 4th centuries",
         blurb:
-          "A sermon for his day, and the old record that was read with it: the tears of his friend Nearchus, how Christ came to him, their talk of the thief on the cross, the idols he broke, and his last words. The whole of it, in the public-domain English of F. C. Conybeare (1896), made from the Armenian.",
+          "A sermon for his day, and the old record that was read with it: the tears of his friend Nearchus, how Christ came to him, their talk of the thief on the cross, the idols he broke, and his last words. The whole of it, in the public-domain English of F. C. Conybeare (1896), made from the Armenian, and from the Greek where the Armenian breaks off.",
         topics: ["Martyrdom", "Love", "Persecution", "Baptism"],
-      },
+      }),
       {
         slug: "martyrdom-of-polyeuctus",
         title: "The Martyrdom of St. Polyeuctus",

@@ -41,7 +41,7 @@
 > **9 · Take this with you today**  
 > His last words are for his friend: “Farewell to thee, and forget not, my brother, the ineffable joy that is mine and thine.”  
 > *Ineffable: too great for words*  
-> <sub>The Acts of St. Polyeuctus, pp. 144-146, tr. F. C. Conybeare (1896)</sub>
+> <sub>St. Polyeuctus of Melitene, The Acts of St. Polyeuctus, pp. 144-146, tr. F. C. Conybeare (1896)</sub>
 
 249 words, 1 minute to read by the app's own measure, 180 words a minute.
 

@@ -3,7 +3,7 @@
   "slug": "acts-of-polyeuctus",
   "title": "The Acts of St. Polyeuctus",
   "subtitle": "Read on his day, with the record of Nearchus, his friend",
-  "source": "The Martyrdom of the Holy Polyeuctes, whole, tr. from the Armenian by F. C. Conybeare (The Armenian Apology and Acts of Apollonius, and Other Monuments of Early Christianity, second edition, London: Swan Sonnenschein; New York: Macmillan, 1896, pp. 126-146), public domain. The text of two archive.org scans of the volume was compared word for word, and each difference settled on the printed page. The translator's introduction, his footnotes and the page numbers are left out; the paragraphs are as printed. The titles of the parts and the short notes above two of them are ours. The book spells the name Polyeuctes. Words in round brackets are the translator's brackets.",
+  "source": "The Martyrdom of the Holy Polyeuctes, the whole of F. C. Conybeare's translation (The Armenian Apology and Acts of Apollonius, and Other Monuments of Early Christianity, second edition, London: Swan Sonnenschein; New York: Macmillan, 1896, pp. 126-146), public domain. He made it from the Armenian, and from the Greek where the Armenian breaks off. The text of two archive.org scans of the volume was compared word for word, each difference settled on the printed page, and a second reader held the whole to the page images. The translator's introduction, his footnotes and the page numbers are left out; the paragraphs are as printed. The titles of the parts and the short notes above three of them are ours. The book spells the name Polyeuctes. Words in round brackets are the translator's brackets.",
   "originalLanguage": "xcl",
   "sections": [
     {
@@ -11,7 +11,7 @@
       "title": "The sermon for his day",
       "voice": "witness",
       "voiceAuthor": "The Acts of St. Polyeuctus",
-      "framing": "This is a sermon for St. Polyeuctus’s day. The preacher’s name is not known, and F. C. Conybeare, who translated it, places it about the years 363 to 365. He read the older record of the martyrdom aloud: it begins in the next part, and at the end Nearchus himself speaks, the martyr’s friend.",
+      "framing": "This is a sermon for St. Polyeuctus’s day. The preacher gives no name; F. C. Conybeare, who translated it, places it about the years 363 to 365. The preacher read the older record of the martyrdom aloud: it begins in the next part, and its last paragraph speaks as Nearchus, the martyr’s friend.",
       "citation": "The Acts of St. Polyeuctus, pp. 126-129, tr. F. C. Conybeare (1896)",
       "paragraphs": [
         "By now has the bounteous grace of God and likewise His might been manifested unto all through the holy martyr Polyeuctes. Now are the heathen cast down and full of sorrow, and they that put their hope in their soulless idols and went astray after their graven images are put to shame. In so much as they have been compelled against their wills by the divine might to become imitators of the holy Polyeuctes, in order that unto God the Creator and Maker of all, in accordance with divine writ, every knee may bend, of them that are in heaven and on earth and under the earth. For the tidings of the divine power have been brought to men, and are in recent events ever more and more praised and glorified. For lo! the blessed Polyeuctes, who was esteemed a heathen in life and religion, even he on a sudden set himself to confirm the religion of Christ. He that was soldier of an earthly king, in the twinkling of an eye flouted his human warfare and with all zeal elected in place thereof to bear the armour of Christ, and decked his brow with the never-fading crown, symbol of his struggle bravely borne.",
@@ -41,7 +41,7 @@
       "title": "They speak of Christ",
       "voice": "witness",
       "voiceAuthor": "The Acts of St. Polyeuctus",
-      "framing": "St. Basil the Great writes of people who died for Christ before they could be baptized, that they “have needed none of the outward signs of water for their salvation, because they were baptized in their own blood” (On the Holy Spirit, 36).",
+      "framing": "Polyeuctus has not been baptized, and he asks whether Christ will receive him. St. Basil the Great writes of some who “have undergone the death for Christ’s sake, not in mere similitude, but in actual fact, and so have needed none of the outward signs of water for their salvation, because they were baptized in their own blood.” He adds: “Thus I write not to disparage the baptism by water” (On the Holy Spirit, 36). In the last part of these Acts, Polyeuctus himself speaks of “the seal both of the divine baptism and of Christ” set upon him.",
       "citation": "The Acts of St. Polyeuctus, pp. 134-140, tr. F. C. Conybeare (1896)",
       "paragraphs": [
         "And when Nearchus heard this, his soul was filled with rejoicing, and he said to the blessed Polyeuctes: “With regard to the foul and false idols, we are compelled now to sacrifice to them by the iniquitous emperors; and for those who may refuse to sacrifice, and resolve to serve Christ, it is ordained that they should die by the sword. What then dost thou now say, O Polyeuctes? Restrain me not from weeping, and from lamenting on account of thee, for I am in doubt whether I shall not lose thee on account of my love. For a presentiment came over me that thou wilt submit to the edict of the Emperor; for thou art not yet a perfected Christian, and thou wilt be compelled to sacrifice to idols.”",
@@ -71,6 +71,7 @@
       "title": "The martyrdom",
       "voice": "witness",
       "voiceAuthor": "The Acts of St. Polyeuctus",
+      "framing": "The lines that count St. Stephen as the first martyr, Philoromus as the second and Polyeuctus as the third were added later. The translator notes that they must be of the fourth century, because Philoromus died in 305. The two days named at the end are January 10 and December 25; the Church keeps St. Polyeuctus’s day on January 9.",
       "citation": "The Acts of St. Polyeuctus, pp. 144-146, tr. F. C. Conybeare (1896)",
       "paragraphs": [
         "The holy martyr knew of this unholy command, and contemned the tortures of the human body; nay, he welcomed them as the road to perfection; and he stood full of joy awaiting the sentence of death, for he was rejoicing with the Saviour in heaven. But because he was full of sympathy, as long as he was in the flesh he continued to converse with us, and actually addressed the brethren who stood by him, as follows: “I see,” he said, “a certain youth leading me on, and eager to converse with me, and he teaches me to forget and pass away from human things. Therefore it is clear that I am about to die in the Lord, and it seems to me that by means of His precious blood in a mysterious manner the seal both of the divine baptism and of Christ is herein set upon me.”",
