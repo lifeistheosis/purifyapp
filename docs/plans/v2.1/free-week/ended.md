@@ -20,6 +20,8 @@ His words, typed in the Overseer's chat on January 2, 2027, about 02:20 UTC: "tu
 
 **A reader of the week, when it is over.** Nothing moves while they look. The next time they come back to the app, a look of Plus they wear goes back to plain dark by itself. Their notes, marks, journal and collections are there. The Plus button sells again. No window, and no word that something ended or was taken. The look they chose is remembered, for the day they take Plus.
 
+**A member who left, and whose own plan ran out during the week,** has seven days now, from the day it ran out (his word of December 25: "In case they cancel in the future, they still get the extra week"). When those are over, from January 5 on, they get what anyone gets whose Plus ends: the window in its last two days on the website, and one letter, "Your Plus has ended". That is right, and it is the only such letter the week can still bring.
+
 ## Two old gaps, found on the way
 
 Neither is from the week. Both are live, both are mended on the branch in one commit (`9b1d4999c`) with a test that fails on the live code, and both wait for his word.
