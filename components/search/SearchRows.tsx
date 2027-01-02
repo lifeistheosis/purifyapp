@@ -10,6 +10,7 @@ import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Settings } from "@/components/ui/icons/Settings";
 import { Print } from "@/components/ui/Print";
 import { PurifyMark } from "@/components/ui/PurifyMark";
+import { Reference } from "@/components/bible/Reference";
 import { cn } from "@/lib/cn";
 import { iconFace } from "@/lib/saints/iconFaces";
 import { DAY_ROW_PX } from "@/lib/search/day";
@@ -262,7 +263,9 @@ export function DayLine({
     <Link href={href} prefetch={false} onClick={(e) => onGo(href, e)} data-search-day-row="" className="ui-row" style={{ minHeight: DAY_ROW_PX }}>
       {face ? <Face src={face.src} name={face.name} soon /> : <Plate glyph={glyph} />}
       <span className="ui-words">
-        <span className="break-words">{title}</span>
+        <span className="break-words">
+          <Reference>{title}</Reference>
+        </span>
         {sub ? <small className="truncate">{sub}</small> : null}
       </span>
     </Link>
