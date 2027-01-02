@@ -12,6 +12,7 @@ const state = vi.hoisted(() => ({
   store: new Map<string, string>(),
   platform: "android" as "android" | "ios",
   native: true,
+  testBuild: true,
   /** The shell has the plugin. A build from before it does not. */
   has: true,
   says: "granted" as string,
@@ -26,7 +27,11 @@ const state = vi.hoisted(() => ({
   told: 0,
 }));
 
-vi.mock("@/lib/build/testBuild", () => ({ TEST_BUILD: true }));
+vi.mock("@/lib/build/testBuild", () => ({
+  get TEST_BUILD() {
+    return state.testBuild;
+  },
+}));
 vi.mock("@/lib/platform/native", () => ({ isNativeClient: () => state.native, nativePlatform: () => (state.native ? state.platform : null) }));
 vi.mock("../open", async (actual) => ({ ...(await actual<typeof import("../open")>()), openFromPush: (url: unknown) => state.opened.push(url) }));
 vi.mock("@/lib/platform/nativePlugin", () => {
@@ -70,7 +75,7 @@ const days = () => laid().map((n) => String(n.id)).sort();
 const load = () => import("../churchDays");
 
 beforeEach(() => {
-  Object.assign(state, { store: new Map(), platform: "android", native: true, has: true, says: "granted", answers: "granted", asked: 0, channel: 3, laid: new Map(), calls: [], breaks: null, tap: null, opened: [], told: 0 });
+  Object.assign(state, { store: new Map(), platform: "android", native: true, testBuild: true, has: true, says: "granted", answers: "granted", asked: 0, channel: 3, laid: new Map(), calls: [], breaks: null, tap: null, opened: [], told: 0 });
   vi.resetModules();
   vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"], now: now() });
   const localStorage = {
@@ -191,11 +196,11 @@ describe("turned off", () => {
   });
 
   it("is still on when the phone did not give it back, since it will speak", async () => {
-    const { turnChurchDays, churchDaysKept } = await load();
+    const { turnChurchDays } = await load();
     await turnChurchDays(true);
     state.breaks = "cancel";
     expect(await turnChurchDays(false)).toBe("failed");
-    expect(churchDaysKept()).toBe(true);
+    expect(state.store.get(KEPT)).toBe("1");
   });
 });
 
@@ -261,6 +266,30 @@ describe("as the app opens", () => {
     expect(state.store.get(KEPT)).toBe("1");
     state.says = "granted";
     expect(await layChurchDays()).toBe(18);
+  });
+
+  it("is taken back by a build that has none, once: put on over a test build, it would speak for the rest of the year", async () => {
+    const nine = { id: 21 };
+    state.laid.set(nine.id, nine);
+    await (await load()).turnChurchDays(true);
+    expect([laid().length, state.store.has(KEPT)]).toEqual([19, true]);
+    state.testBuild = false;
+    /** The app opens, as the build without them. */
+    const open = async () => {
+      vi.resetModules();
+      state.calls = [];
+      await (await load()).startChurchDays();
+      await vi.advanceTimersByTimeAsync(5000);
+    };
+    // A phone that does not give them back is asked again at the next start.
+    state.breaks = "cancel";
+    await open();
+    expect([laid().length, state.store.has(KEPT)]).toEqual([19, true]);
+    state.breaks = null;
+    await open();
+    expect([laid(), state.store.has(KEPT), state.tap]).toEqual([[nine], false, null]);
+    await open();
+    expect(state.calls).toEqual([]);
   });
 
   it("does nothing in a shell from before the plugin, nor in a browser", async () => {
