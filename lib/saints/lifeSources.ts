@@ -151,7 +151,7 @@ export const LIFE_SOURCE_BOOKS = {
     publicDomain: false,
     at: "https://www.oca.org/saints/all-lives/2027/01/13",
   },
-  // Greek and Latin, columns 553 to 566, read on the printed leaves of the scan. The leaf with columns 559 and 560 is missing in it.
+  // Greek and Latin, columns 553 to 566, read on the printed leaves, 276 to 282 in this scan. Another (pg-114) lacks columns 559 and 560.
   metaphrast0113: {
     name: "The Martyrdom of Sts. Hermylus and Stratonicus, in the collection of St. Symeon the Metaphrast (Migne, Patrologia Graeca 114), in Greek",
     publicDomain: true,
