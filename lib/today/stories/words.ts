@@ -3,6 +3,7 @@
 
 import type { Cite, ShownCite } from "@/lib/citations/cite";
 import type { ReaderType } from "@/lib/onboarding/readerType";
+import { WAITING_WORKS } from "@/lib/saints/waitingWorks";
 
 import type { SceneWord } from "./scenes";
 
@@ -15,7 +16,16 @@ import type { SceneWord } from "./scenes";
 export type StoryCard = { scene?: SceneWord; title?: string; day?: string; text: string; gloss?: string; cite?: Cite; shown?: ShownCite; by?: string };
 /** What the last card opens: it alone changes with the reader (lib/onboarding/road.ts). */
 export type StoryDoor = { label: string; href: string };
-export type SaintStory = { slug: string; minutes: number; cards: StoryCard[]; doors: Record<ReaderType, StoryDoor> };
+/** `waits`: a book it quotes waits for a priest's word (lib/saints/waitingWorks.ts). */
+export type SaintStory = { slug: string; minutes: number; waits?: true; cards: StoryCard[]; doors: Record<ReaderType, StoryDoor> };
+
+/** Whether it quotes, or opens after its last card, a book that waits for a priest's word: then the story waits with it. */
+export const quotesWaiting = (story: Pick<SaintStory, "cards" | "doors">): boolean =>
+  WAITING_WORKS.some(
+    (key) =>
+      story.cards.some(({ cite }) => cite?.kind === "work" && `${cite.saint}/${cite.work}` === key) ||
+      Object.values(story.doors).some(({ href }) => href.split("#")[0] === `/saints/${key}`),
+  );
 
 /** Two lines under his name on a phone. */
 const ONE_GLANCE = 90;
