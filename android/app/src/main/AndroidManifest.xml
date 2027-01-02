@@ -266,6 +266,24 @@
             </intent-filter>
         </receiver>
 
+        <!-- Feasts and fasts (2.1, N55): the phone says them by itself, and
+             Android forgets what it was to say when it restarts. The plugin's
+             own receiver lays it again and says at once all that passed
+             meanwhile; ours leaves out what is long past
+             (notices/AfterRestartReceiver.java). BOOT_COMPLETED comes once
+             the phone has been unlocked, which is when its list can be read. -->
+        <receiver
+            android:name="com.capacitorjs.plugins.localnotifications.LocalNotificationRestoreReceiver"
+            tools:node="remove" />
+        <receiver
+            android:name=".notices.AfterRestartReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
