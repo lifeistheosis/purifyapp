@@ -1,0 +1,15 @@
+{
+  "id": "lords-prayer",
+  "title": "The Lord's Prayer",
+  "subtitle": "The prayer Christ taught His disciples",
+  "intro": "Christ gave this prayer to His disciples when one of them asked, “Lord, teach us to pray” (Luke 11:1; Matthew 6:9-13). It is said at every Divine Liturgy, before Communion, and it stands in the morning and the evening prayers.",
+  "estimatedMinutes": 1,
+  "source": "Matthew 6:9-13, in the words of the Morning prayers: common Orthodox prayer book (PD English; the Jordanville, St. Tikhon's, and Hapgood Service Book traditions all carry this prayer in nearly identical form).",
+  "prayers": [
+    {
+      "id": "our-father",
+      "title": "The Lord's Prayer",
+      "text": "Our Father, who art in heaven, hallowed be Thy Name. Thy kingdom come. Thy will be done, on earth as it is in heaven. Give us this day our daily bread, and forgive us our trespasses, as we forgive those who trespass against us; and lead us not into temptation, but deliver us from the evil one."
+    }
+  ]
+}

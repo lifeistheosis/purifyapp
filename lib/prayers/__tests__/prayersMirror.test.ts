@@ -23,9 +23,7 @@ describe("Prayers in Arabic", () => {
       expect(source, file).not.toContain('d="M7 5.5v13l11-6.5L7 5.5z"');
     }
     expect(read(TILES)).toMatch(/<Play size=\{\d+\} centered \/>/);
-    // The computer's chants door had a play mark on a disc until build 98
-    // note 3: the door opens the library and plays nothing, so it has none
-    // now, and nothing here is left to mirror (components/chants/ChantsDoor.tsx).
+    // The way to the chants opens the library and plays nothing, so nothing here is left to mirror.
     expect(read(PAGE)).not.toContain("<Play");
   });
 });

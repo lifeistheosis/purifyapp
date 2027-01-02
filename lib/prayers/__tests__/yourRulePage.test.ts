@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { LOCALES } from "@/lib/i18n/locales";
 import { getPrayerIcon } from "@/lib/prayers/icons";
-import { WIDE_CUTS, ruleHeadArt, serviceArt } from "@/lib/prayers/serviceArt";
+import { WIDE_CUTS, ruleCarry, ruleHeadArt, serviceArt } from "@/lib/prayers/serviceArt";
 import { deleteIntention, readIntentions, reposeDateText, restoreIntention, writeIntentions, type Intention } from "@/lib/prayers/storage";
 
 /**
@@ -450,5 +450,28 @@ describe("switching Morning and Evening (build 93 note 16)", () => {
     expect(head).toContain('className="rule-action-follow flex min-w-0 items-center gap-x-3.5"');
     expect(block).toMatch(/\.rule-panel-follow,\s*\.rule-action-follow \{\s*animation: page-open-fade var\(--duration-base\) var\(--ease-house\) backwards;/);
     expect(block).toContain(':where([data-motion="reduce"]) :is(.rule-panel-arrive, .rule-panel-follow, .rule-action-follow) {\n animation: none;');
+  });
+});
+
+describe("the head of the rule's page", () => {
+  it("keeps one name for a picture that comes into it", () => {
+    const head = code("components/prayers/mine/RuleHead.tsx");
+    // One box takes the name, the head's whole picture with its shade, as the half shown: two things under one name
+    // stop the whole page switch.
+    expect(head).toContain("data-carry-into={takes ? ruleCarry(takes) : undefined}");
+    // From the page's first drawing, when the page switch looks: the half the page opens on, until the part is known.
+    expect(code("components/prayers/mine/MyRuleBuilder.tsx")).toContain("takes={part ?? taking}");
+    expect(head.match(/data-carry-into/g)).toHaveLength(1);
+    // The head's words stand on the picture, and a picture in flight is drawn over the page: they are pictured
+    // apart while the box wears the name, so the name is never covered and then shown, nor seen twice.
+    const css = code("app/globals.css");
+    expect(css).toContain('.rule-head:has(> .rule-head-picture[data-carrying]) > .rule-head-words {\n view-transition-name: rule-words;');
+    expect(css).toContain("::view-transition-new(rule-words):only-child {\n animation: route-arrive 180ms var(--ease-house) 150ms both;");
+    expect(css).toContain("::view-transition-old(rule-words):only-child {\n animation: route-leave var(--duration-route-exit) var(--ease-house) both;");
+    // And the icon under an arriving picture is there at once, and does not fade in again once the name is given back.
+    expect(css).toContain(".rule-head-picture:is([data-carried-in], [data-landed]) .rule-head-img[data-on] {\n animation: none;");
+    expect(ruleCarry("morning")).toBe("rule:morning");
+    expect(ruleCarry("evening")).toBe("rule:evening");
+    expect(ruleCarry("morning")).not.toBe(ruleCarry("evening"));
   });
 });

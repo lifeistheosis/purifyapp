@@ -191,7 +191,7 @@ describe("every screen that shows the prayer book's words", () => {
   /** How each keeps the reader's English. */
   const FOLLOWS = /\b(?:useModernOverlays|useModernRule|useModernLessonPrayer|usePrayerEnglish)\(/;
   /** Screens that draw a prayer's name and none of its words: a list names a prayer as the book does. */
-  const NAMES_ALONE = ["components/prayers/RuleToday.tsx"];
+  const NAMES_ALONE: string[] = [];
 
   function files(dir: string): string[] {
     return fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap((e) => {

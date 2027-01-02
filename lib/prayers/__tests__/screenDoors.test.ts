@@ -190,10 +190,9 @@ describe("a Begin on another page", () => {
     expect(over.replace(/^import type .*$/gm, "")).not.toMatch(/from "@\/(components|lib\/prayers\/(library|modern|myRule|hours))/);
   });
 
-  it("is each of the doors of the plan, and the other part's row still leads to its page", () => {
-    for (const file of ["components/today/FirstScreen.tsx", "components/prayers/TodayHourRule.tsx", "components/prayers/DayTimeline.tsx", "components/prayers/RuleToday.tsx", "components/prayers/mine/RuleHead.tsx"])
+  it("is each of the doors of the plan", () => {
+    for (const file of ["components/today/FirstScreen.tsx", "components/prayers/TodayHourRule.tsx", "components/prayers/DayTimeline.tsx", "components/prayers/home/Trip.tsx", "components/prayers/mine/RuleHead.tsx"])
       expect(read(file), file).toContain("<PrayerDoorLink");
-    expect(read("components/prayers/RuleToday.tsx")).toContain('opens={row.kind !== "part"}');
     expect(read("lib/today/firstPaint.ts").match(/beginHref\(p\.href\)/g)).toHaveLength(2);
   });
 

@@ -44,7 +44,7 @@ describe("where evening starts", () => {
     expect(ruleIdForHour(at(23, 59, 59).getHours())).toBe("evening");
   });
 
-  it("is the same hour in the Pray now row", () => {
+  it("is the same hour in the parts of the day that the Hours stand in", () => {
     expect(timeOfDayAt(at(16, 59, 59))).toBe("midday");
     expect(timeOfDayAt(at(17, 0, 0))).toBe("evening");
     // Not merely inside the rule's evening: both turn on the same stroke.
@@ -53,10 +53,9 @@ describe("where evening starts", () => {
     expect(hours.find((h) => h >= MORNING_FROM_HOUR && ruleIdForHour(h) === "evening")).toBe(EVENING_FROM_HOUR);
   });
 
-  it("ends, in that row, when Compline begins", () => {
-    // The row has a night the greeting does not: from nine Compline and the
-    // prayers before sleep follow the Evening prayers. That hour is the END of
-    // evening and says nothing about where evening starts.
+  it("ends, among them, when Compline begins", () => {
+    // They have a night the greeting does not: nine is Compline's. That hour is
+    // the END of evening and says nothing about where evening starts.
     expect(timeOfDayAt(at(20, 59, 59))).toBe("evening");
     expect(timeOfDayAt(at(21, 0, 0))).toBe("night");
     expect(NIGHT_FROM_HOUR).toBe(listHours().find((h) => h.slug === "compline")?.approxHour);
@@ -65,7 +64,7 @@ describe("where evening starts", () => {
 });
 
 describe("where midday starts", () => {
-  it("is eleven, where the Pray now row on Prayers already had it", () => {
+  it("is eleven", () => {
     expect(MIDDAY_FROM_HOUR).toBe(11);
     expect(ruleIdForHour(at(10, 59, 59).getHours())).toBe("morning");
     expect(ruleIdForHour(at(11, 0, 0).getHours())).toBe("midday");
@@ -133,10 +132,9 @@ const DECIDES_A_DAY_PART: string[] = [
   "lib/today/firstPaint.ts",
   "components/today/PrayNowCard.tsx",
   "components/prayers/TodayHourRule.tsx",
-  "components/prayers/PrayNow.tsx",
-  "components/mobile/PrayersMobile.tsx",
-  // The computer's Prayers (2.0) reads the hour as the phone's does, for the rule and the Hour.
-  "components/prayers/PrayersDesktop.tsx",
+  // The three at the head of Prayers (2.1), and the script that lights the hour's before the first paint.
+  "components/prayers/home/Trip.tsx",
+  "lib/prayers/tripPaint.ts",
   "components/streak/StreakSheet.tsx",
   "lib/prayers/suggest.ts",
   // The day as a timeline (1.7): which part of the day the clock is in, from
@@ -175,8 +173,8 @@ const ALLOWED: { file: string; name: string; value: number; why: string }[] = [
     name: "NIGHT_FROM_HOUR",
     value: 21,
     why:
-      "The END of evening in the Pray now row. Nine is Compline's hour, and from then Compline and the " +
-      "prayers before sleep follow the Evening prayers. Evening still STARTS at EVENING_FROM_HOUR there.",
+      "The END of evening among the five parts of the day. Nine is Compline's hour. Evening still STARTS at " +
+      "EVENING_FROM_HOUR there.",
   },
 ];
 
