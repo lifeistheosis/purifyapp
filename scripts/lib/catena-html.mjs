@@ -61,7 +61,34 @@ export const PAGE_LABELS = {
   NYSS: "Nyssen",
   "CLEM. ALEX": "ClementAlex",
   "DION. ALEX": "DionysiusAlex",
+  // Names the pages print without bold in the middle of a paragraph (SLIPS makes them bold).
+  ORIG: "Origen",
+  "TITUS. BOST": "Titus",
+  MAX: "Maximus",
+  DIONYS: "Pseudo-Dionysius",
+  DIDYMUS: "Didymus",
+  CHYRS: "Chrys",
 };
+
+/**
+ * The pages' own slips, put right before they are read (January 2, 2027). A reader met each of them: a note that began
+ * "US; " or "AS. ", a note of St. Maximus' that was the end of "Maximinus", two of St. Gregory's that began in the middle of
+ * "congregation", and the words of Titus of Bostra, Origen and others under St. John Chrysostom's, St. Ambrose's or
+ * St. Bede's name.
+ * @type {ReadonlyArray<readonly [RegExp, string]>}
+ */
+export const SLIPS = [
+  // Half of a name in bold, half not.
+  [/<b>MAXIM<\/b> US(?=;)/g, "<b>MAXIM</b>"],
+  [/<b>ATHAN<\/b> AS(?=\.)/g, "<b>ATHAN</b>"],
+  // Bold inside a word: no name at all.
+  [/\bcon <b>GREG<\/b> ation\b/g, "congregation"],
+  [/<b>MAXIM<\/b> inus\b/g, "Maximinus"],
+  // A name parted by the end of a paragraph.
+  [/\bGREEK\s*(?:<\/p>\s*)?<p>\s*EX\./g, "<p><b>GREEK EX</b>."],
+  // A name in plain capitals after another writer's words.
+  [/(?<=[.;?!)\w]\s)(JEROME|GREEK EX|ORIG|TITUS\.? BOST|DAMAS|MAX|DIONYS|DIDYMUS|CHYRS|ID)(?=[.;] \S)/g, "<b>$1</b>"],
+];
 
 /** A paragraph that opens with a known name in plain capitals ("DAMAS. It were not good ..."): the name and the words. */
 function plainLabel(words) {
@@ -93,7 +120,8 @@ export function plain(fragment) {
 }
 
 /** The page as CCEL's plain text: "Chapter N", the lemmas indented, a rule, then "Label: words" notes. Unknown labels are kept as written. */
-export function catenaHtmlToText(html) {
+export function catenaHtmlToText(page) {
+  const html = SLIPS.reduce((text, [slip, right]) => text.replace(slip, right), page);
   const out = [];
   const chapters = [...html.matchAll(/<a [^>]*name="(\d{1,2})"[^>]*>/gi)];
   if (!chapters.length) throw new Error("no chapter anchors in the page");
