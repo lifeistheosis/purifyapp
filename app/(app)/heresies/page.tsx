@@ -59,7 +59,7 @@ export default async function HeresiesIndexPage() {
             </p>
             <p>
               <T k="saints.see" />{" "}
-              <Link href="/councils" className="underline decoration-paper/30 underline-offset-4 hover:text-paper">
+              <Link href="/councils" className="underline decoration-quiet underline-offset-4 hover:text-ink">
                 <T k="study.heresies.theCouncilsLink" />
               </Link>{" "}
               <T k="study.forTheDoctrineEachError" />
@@ -82,7 +82,7 @@ export default async function HeresiesIndexPage() {
                     {/* New in the library, until it is opened (build 102 note 5). */}
                     <NewGlow href={`/heresies/${h.slug}`} />
                     <span className="min-w-0 flex-1">
-                      <span lang="en" dir="ltr" className="block font-heading text-body font-semibold leading-[1.3] text-paper rtl:text-right">
+                      <span lang="en" dir="ltr" className="block font-heading text-body font-semibold leading-[1.3] text-ink rtl:text-right">
                         {h.name}
                       </span>
                       <span className="mt-0.5 block font-sans text-ui leading-[1.35] text-quiet">

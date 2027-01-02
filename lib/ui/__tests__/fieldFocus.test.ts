@@ -76,7 +76,7 @@ describe("a tapped field", () => {
     const own = files.flatMap((f) => fields(read(f)).flatMap((attrs) => [...attrs.matchAll(/\b(?:focus|focus-visible):(?:bg|border)-[^\s"`}]+/g)].map((m) => `${f}: ${m[0]}`)));
     // The one field (app/pieces.css, .ui-field) has neither: these are the few that stand in a box of their own.
     expect(own.length).toBeGreaterThan(3);
-    expect(own.filter((o) => !/:(?:bg|border)-paper\/(?:\[0\.\d+\]|\d+)$/.test(o))).toEqual([]);
+    expect(own.filter((o) => !/:(?:bg|border)-(?:paper\/(?:\[0\.\d+\]|\d+)|quiet|ink)$/.test(o))).toEqual([]);
   });
 
   it("fades its edge in from clear, never flashing the text's colour first", () => {

@@ -78,7 +78,7 @@ export default async function SellerEarningsPage() {
 
   return (
     <div className="max-w-[860px] pb-16">
-      <h1 className="text-heading text-paper">Earnings</h1>
+      <h1 className="text-heading text-ink">Earnings</h1>
 
       <ul className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {cards.map((c) => (
@@ -86,32 +86,32 @@ export default async function SellerEarningsPage() {
             key={c.label}
             className="ui-card"
           >
-            <p className="font-sans text-caption font-semibold text-paper/55">
+            <p className="font-sans text-caption font-semibold text-quiet">
               {c.label}
             </p>
-            <p className="mt-2 font-heading font-semibold text-heading text-paper">
+            <p className="mt-2 font-heading font-semibold text-heading text-ink">
               {c.value}
             </p>
             {c.sub ? (
-              <p className="mt-1 font-sans text-caption text-paper/55">{c.sub}</p>
+              <p className="mt-1 font-sans text-caption text-quiet">{c.sub}</p>
             ) : null}
           </li>
         ))}
       </ul>
 
       {orders.length === 0 ? (
-        <p className="mt-8 font-serif text-body text-paper/65 leading-[1.65]">
+        <p className="mt-8 font-serif text-body text-quiet leading-[1.65]">
           Nothing sold yet. When paid orders arrive, this page shows what your
           store made, month by month.
         </p>
       ) : (
         <>
           <section aria-label="By month" className="mt-10">
-            <h2 className="text-title text-paper">By month</h2>
-            <div className="mt-4 overflow-hidden rounded-lg border border-paper/10">
+            <h2 className="text-title text-ink">By month</h2>
+            <div className="mt-4 overflow-hidden rounded-lg border border-line">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-white/8 bg-night-soft/60 text-left">
+                  <tr className="border-b border-line bg-card text-left">
                     <Th>Month</Th>
                     <Th align="right">Orders</Th>
                     <Th align="right">Gross</Th>
@@ -121,7 +121,7 @@ export default async function SellerEarningsPage() {
                 </thead>
                 <tbody>
                   {months.map((m) => (
-                    <tr key={m.month} className="border-b border-white/5 last:border-0">
+                    <tr key={m.month} className="border-b border-line last:border-0">
                       <Td>
                         {new Date(m.month + "-15").toLocaleDateString(undefined, {
                           month: "long",
@@ -145,7 +145,7 @@ export default async function SellerEarningsPage() {
 
           {top.length > 0 ? (
             <section aria-label="Top sellers" className="mt-10">
-              <h2 className="text-title text-paper">
+              <h2 className="text-title text-ink">
                 Top sellers
               </h2>
               <ul className="mt-4 space-y-2">
@@ -154,15 +154,15 @@ export default async function SellerEarningsPage() {
                     key={t.title}
                     className="ui-card flex items-center justify-between gap-4 px-4 py-3"
                   >
-                    <p className="min-w-0 truncate font-sans text-ui text-paper">
-                      <span className="mr-3 font-heading font-semibold text-paper/45">
+                    <p className="min-w-0 truncate font-sans text-ui text-ink">
+                      <span className="mr-3 font-heading font-semibold text-quiet">
                         {i + 1}
                       </span>
                       {t.title}
                     </p>
-                    <p className="shrink-0 font-sans text-detail text-paper/70">
+                    <p className="shrink-0 font-sans text-detail text-quiet">
                       {t.units} sold ·{" "}
-                      <span className="font-semibold text-paper">
+                      <span className="font-semibold text-ink">
                         {formatPrice(t.grossCents)}
                       </span>
                     </p>
@@ -173,7 +173,7 @@ export default async function SellerEarningsPage() {
           ) : null}
         </>
       )}
-      <p className="mt-8 font-sans text-caption text-paper/50">
+      <p className="mt-8 font-sans text-caption text-quiet">
         Figures are before payment-processor fees. Refunds show in the month
         the order was placed.
       </p>
@@ -190,7 +190,7 @@ function Th({
 }) {
   return (
     <th
-      className={`px-4 py-3 font-sans text-caption font-semibold text-paper/55 ${align === "right" ? "text-right" : "text-left"}`}
+      className={`px-4 py-3 font-sans text-caption font-semibold text-quiet ${align === "right" ? "text-right" : "text-left"}`}
     >
       {children}
     </th>
@@ -208,7 +208,7 @@ function Td({
 }) {
   return (
     <td
-      className={`px-4 py-3 font-sans text-detail ${align === "right" ? "text-right" : "text-left"} ${strong ? "font-semibold text-paper" : "text-paper/75"}`}
+      className={`px-4 py-3 font-sans text-detail ${align === "right" ? "text-right" : "text-left"} ${strong ? "font-semibold text-ink" : "text-quiet"}`}
     >
       {children}
     </td>

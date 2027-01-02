@@ -160,7 +160,7 @@ export function SaintHeroPicture({
         data-saint-hero="picture"
         className={cn(
           "saint-icon-in under-topbar relative -mx-5 aspect-[9/10] max-h-[70svh] overflow-hidden",
-          "md:mx-0 md:mt-0 md:aspect-[4/5] md:max-h-none md:w-full md:rounded-[14px] md:ring-1 md:ring-inset md:ring-paper/10",
+          "md:mx-0 md:mt-0 md:aspect-[4/5] md:max-h-none md:w-full md:rounded-[14px] md:ring-1 md:ring-inset md:ring-line",
           !failed && "picture-melt",
         )}
       >
@@ -178,7 +178,7 @@ export function SaintHeroPicture({
             data-hero-stand-in=""
             data-carry-into={iconUrl}
             className={cn(
-              "hero-stand-in absolute inset-0 m-auto h-[240px] max-h-[70%] w-auto rounded-[10px] ring-1 ring-paper/10",
+              "hero-stand-in absolute inset-0 m-auto h-[240px] max-h-[70%] w-auto rounded-[10px] ring-1 ring-line",
               shown ? "opacity-0" : "opacity-100",
             )}
           />
@@ -239,7 +239,7 @@ export function SaintHeroPicture({
         // picture it travels to the icon that stands in for it, above; never
         // into the wide picture, which is another picture with the name over it.
         data-carry-into={iconUrl}
-        className="h-[260px] w-auto rounded-[12px] ring-1 ring-paper/10 md:h-[300px]"
+        className="h-[260px] w-auto rounded-[12px] ring-1 ring-line md:h-[300px]"
       />
       <PictureCredit src={iconUrl} />
     </figure>

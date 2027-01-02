@@ -64,9 +64,9 @@ export function CouncilFathers({ fathers }: { fathers: CouncilFace[] }) {
       <FatherFace face={f} shape="portrait" />
       {/* A Father's name, byname and part in the council are English (build 90 note 4). */}
       <span lang="en" dir="ltr" className="block min-w-0 flex-1">
-        <span className="block font-heading text-body font-semibold leading-[1.2] text-paper">{f.name}</span>
-        {f.byname ? <span className="mt-0.5 block font-sans text-detail leading-snug text-paper/50">{f.byname}</span> : null}
-        <span className="mt-2 block font-sans text-caption leading-[1.45] text-paper/80">{f.role}</span>
+        <span className="block font-heading text-body font-semibold leading-[1.2] text-ink">{f.name}</span>
+        {f.byname ? <span className="mt-0.5 block font-sans text-detail leading-snug text-quiet">{f.byname}</span> : null}
+        <span className="mt-2 block font-sans text-caption leading-[1.45] text-ink">{f.role}</span>
       </span>
     </span>
   );
@@ -75,7 +75,7 @@ export function CouncilFathers({ fathers }: { fathers: CouncilFace[] }) {
 
   return (
     <section aria-labelledby="council-fathers" data-council-fathers="" className="mt-7">
-      <h2 id="council-fathers" className="text-title-sm leading-tight text-paper">
+      <h2 id="council-fathers" className="text-title-sm leading-tight text-ink">
         {t("study.councils.fathersAssociated")}
       </h2>
       <div ref={cardPlace} className="mt-3" aria-live="polite">
@@ -107,7 +107,7 @@ export function CouncilFathers({ fathers }: { fathers: CouncilFace[] }) {
                     keepFather(pathname, x.name);
                   }}
                   data-father-face={on ? "shown" : ""}
-                  className="tap-press flex w-full flex-col items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
+                  className="tap-press flex w-full flex-col items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                 >
                   <span
                     className={cn(
@@ -124,7 +124,7 @@ export function CouncilFathers({ fathers }: { fathers: CouncilFace[] }) {
                     data-father-label=""
                     className={cn(
                       "block whitespace-nowrap font-sans text-[10.5px] font-semibold leading-tight motion-safe:transition-colors motion-safe:duration-200",
-                      on ? "text-paper" : "text-paper/50",
+                      on ? "text-ink" : "text-quiet",
                     )}
                     style={{ fontSize: faceLabelSize(x.label) }}
                   >
@@ -169,7 +169,7 @@ export function FatherFace({ face, shape }: { face: Pick<CouncilFace, "picture">
       aria-hidden
       dir="ltr"
       className={cn(
-        "dark-island relative block shrink-0 overflow-hidden bg-night",
+        "dark-island relative block shrink-0 overflow-hidden bg-page",
         box,
       )}
     >

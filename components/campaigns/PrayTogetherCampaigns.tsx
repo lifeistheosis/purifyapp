@@ -92,7 +92,7 @@ function Campaigns({ signedIn }: { signedIn: boolean }) {
   return (
     <section aria-labelledby="campaigns-heading" data-campaigns="">
       <div className="flex items-center justify-between gap-3">
-        <h2 id="campaigns-heading" className="min-w-0 text-title-sm leading-tight text-paper">
+        <h2 id="campaigns-heading" className="min-w-0 text-title-sm leading-tight text-ink">
           {t("community.prayerCampaigns")}
         </h2>
         <Link
@@ -119,7 +119,7 @@ function Campaigns({ signedIn }: { signedIn: boolean }) {
 
       {circled.length > 0 ? (
         <>
-          <h3 id="campaigns-circles" className="mt-5 text-detail text-paper/80">
+          <h3 id="campaigns-circles" className="mt-5 text-detail text-ink">
             {t("campaigns.inYourCircles")}
           </h3>
           <div className="ui-group mt-2" role="group" aria-labelledby="campaigns-circles" data-campaigns-circles="">
@@ -130,7 +130,7 @@ function Campaigns({ signedIn }: { signedIn: boolean }) {
         </>
       ) : null}
 
-      <h3 id="campaigns-asked" className="mt-5 text-detail text-paper/80">
+      <h3 id="campaigns-asked" className="mt-5 text-detail text-ink">
         {t("campaigns.newlyAsked")}
       </h3>
       <div className="mt-2">
@@ -139,7 +139,7 @@ function Campaigns({ signedIn }: { signedIn: boolean }) {
             <SkeletonList rows={2} />
           </div>
         ) : board.state !== "ok" ? (
-          <p className="font-sans text-detail leading-relaxed text-paper/70">
+          <p className="font-sans text-detail leading-relaxed text-quiet">
             {t("campaigns.loadFailed")}{" "}
             <button
               type="button"
@@ -147,13 +147,13 @@ function Campaigns({ signedIn }: { signedIn: boolean }) {
                 // Asked again behind the line (Updates 93).
                 setVersion((v) => v + 1);
               }}
-              className="hit-44 font-semibold text-paper underline underline-offset-4"
+              className="hit-44 font-semibold text-ink underline underline-offset-4"
             >
               {t("community.tryAgain")}
             </button>
           </p>
         ) : asked.length === 0 ? (
-          <p className="font-sans text-detail leading-relaxed text-paper/70">{t("campaigns.newlyAskedNone")}</p>
+          <p className="font-sans text-detail leading-relaxed text-quiet">{t("campaigns.newlyAskedNone")}</p>
         ) : (
           // The rows stand in the panel themselves, as Your rule's do: the
           // carved line and the rounded ends are the panel's own children's.
@@ -165,11 +165,11 @@ function Campaigns({ signedIn }: { signedIn: boolean }) {
         )}
       </div>
       <p className="mt-2 flex flex-wrap gap-x-5 font-sans text-detail font-semibold">
-        <Link href="/campaigns" className="hit-44 inline-flex min-h-11 items-center text-paper underline underline-offset-4">
+        <Link href="/campaigns" className="hit-44 inline-flex min-h-11 items-center text-ink underline underline-offset-4">
           {t("common.seeAll")}
         </Link>
         {signedIn ? (
-          <Link href="/campaigns/mine" className="hit-44 inline-flex min-h-11 items-center text-paper underline underline-offset-4">
+          <Link href="/campaigns/mine" className="hit-44 inline-flex min-h-11 items-center text-ink underline underline-offset-4">
             {t("campaigns.mine.title")}
           </Link>
         ) : null}

@@ -367,7 +367,7 @@ dir="ltr"
 				// (FONT_CLASSES/SIZE_CLASSES on the WritingReader <article>) so the
 				// Size and Font controls actually change the body text — mirrors the
 				// Bible VerseRow, which sets no font/size here either.
-				"text-paper/90 leading-[1.7] xl:leading-[1.8] flex-1 min-w-0 transition-colors duration-150",
+				"text-ink leading-[1.7] xl:leading-[1.8] flex-1 min-w-0 transition-colors duration-150",
  )}
  // The app-wide hold-to-copy stands aside here: a hold selects the word under it.
  data-own-press=""
@@ -390,7 +390,7 @@ onContextMenu={openContextMenu}
    colour (box-decoration-break: clone rounds each wrapped line),
    matching the Bible reader, not a left margin bar. */}
  {mark ? (
- <sup className="font-sans text-eyebrow font-medium text-paper/55 tracking-[0.05em] me-1.5 align-super select-none">
+ <sup className="font-sans text-eyebrow font-medium text-quiet tracking-[0.05em] me-1.5 align-super select-none">
  {mark}
  </sup>
  ) : null}
@@ -426,10 +426,10 @@ onContextMenu={openContextMenu}
  {/* Saved user note */}
  {ann.note && !editing && (
  <div className="ui-card mt-2">
- <p className="font-sans text-caption text-paper/45 mb-1">
+ <p className="font-sans text-caption text-quiet mb-1">
  {t("bible.yourNote")}
  </p>
- <p className="font-sans text-detail text-paper/85 leading-[1.55] whitespace-pre-wrap">
+ <p className="font-sans text-detail text-ink leading-[1.55] whitespace-pre-wrap">
  {ann.note}
  </p>
  </div>
@@ -438,10 +438,10 @@ onContextMenu={openContextMenu}
  {/* The notes on some of its words, each under the words it is on. */}
  {noted.map(({ mark }) => (
  <div key={mark.id} className="ui-card mt-2">
- <p lang="en" dir="ltr" className="font-serif text-caption italic text-paper/55 mb-1 line-clamp-2">
+ <p lang="en" dir="ltr" className="font-serif text-caption italic text-quiet mb-1 line-clamp-2">
  {mark.q}
  </p>
- <p className="font-sans text-detail text-paper/85 leading-[1.55] whitespace-pre-wrap">
+ <p className="font-sans text-detail text-ink leading-[1.55] whitespace-pre-wrap">
  {mark.note}
  </p>
  </div>

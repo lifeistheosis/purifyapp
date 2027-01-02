@@ -58,7 +58,7 @@ function CalendarCellImpl({
  return (
  <div
  aria-hidden
- className="aspect-square md:aspect-auto md:min-h-[84px] border-r border-b border-paper/8 bg-paper/[0.012]"
+ className="aspect-square md:aspect-auto md:min-h-[84px] border-r border-b border-line"
  />
  );
  }
@@ -95,7 +95,7 @@ function CalendarCellImpl({
  className={cn(
  baseClasses,
  // Today: one thick ring in the day's own liturgical tone, no tinted
- // background. The ring used to be outline-gold/65, the same neutral for
+ // background. The ring used to be one grey, the same neutral for
  // every day of the year, which threw away the one thing the cell already
  // knows. --tone is set on this element just above. A pool of the tone lay
  // in the square too, until 2.1 ("No spotlight, no glow").
@@ -104,13 +104,13 @@ function CalendarCellImpl({
  // Selected (but not today): paper outline
  !cell.isToday &&
  isSelected &&
- "outline outline-2 outline-offset-[-2px] outline-paper/55 bg-paper/[0.05] z-[1]",
- // Default state, including hover
+ "outline outline-2 outline-offset-[-2px] outline-quiet bg-card z-[1]",
+ // A feast's day is a card on the page, and an ordinary one is the page
  !cell.isToday &&
  !isSelected &&
  (cell.hasFeast
- ? "border-paper/14 bg-paper/[0.045] hover:bg-paper/[0.075]"
- : "border-paper/8 bg-paper/[0.02] hover:bg-paper/[0.05]"),
+ ? "border-line bg-card"
+ : "border-line hover:bg-card"),
  )}
  >
  <div className="flex flex-col items-center gap-0.5 md:flex-row md:items-start md:justify-between md:gap-1">
@@ -126,7 +126,7 @@ function CalendarCellImpl({
  <span
  className={cn(
  "font-sans font-medium tabular-nums text-ui md:text-body leading-none",
- cell.hasFeast ? "rubric" : cell.isToday ? "text-paper" : "text-paper/85",
+ cell.hasFeast ? "rubric" : "text-ink",
  )}
  >
  {cell.day}
@@ -167,7 +167,7 @@ function CalendarCellImpl({
  className={cn(
  "mt-auto font-sans text-eyebrow leading-[1.25] hidden md:line-clamp-3 rtl:text-end",
  "[overflow-wrap:anywhere] hyphens-manual",
- cell.hasFeast ? "rubric" : "text-paper/60",
+ cell.hasFeast ? "rubric" : "text-quiet",
  )}
  >
  {label.whole ? (

@@ -109,8 +109,8 @@ export function SaintNotInLanguage() {
   if (body === "content.notYetTranslated.bio.body") return null;
   return (
     <div role="status" className="ui-card my-6">
-      <p className="font-sans text-caption font-semibold text-gold/85 mb-1">{title === "content.notYetTranslated.bio.title" ? "" : title}</p>
-      <p className="font-serif text-ui text-paper/80 leading-relaxed">{body}</p>
+      <p className="font-sans text-caption font-semibold text-accent mb-1">{title === "content.notYetTranslated.bio.title" ? "" : title}</p>
+      <p className="font-serif text-ui text-ink leading-relaxed">{body}</p>
     </div>
   );
 }

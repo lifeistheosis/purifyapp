@@ -61,10 +61,10 @@ export function ChapterList({
         return (
           <section key={m.id} aria-labelledby={headingId}>
             {/* A list's own label inside the sheet, not a heading of the page. */}
-            <p id={headingId} lang="en" dir="ltr" className="font-sans text-caption font-semibold text-paper/55">
+            <p id={headingId} lang="en" dir="ltr" className="font-sans text-caption font-semibold text-quiet">
               {m.title}
             </p>
-            <ol start={ns[0]} className="mt-1 divide-y divide-paper/[0.07]">
+            <ol start={ns[0]} className="mt-1 divide-y divide-line">
               {ns.map((n) => {
                 const done = walked.has(n);
                 const here = current === n;
@@ -77,24 +77,24 @@ export function ChapterList({
                       aria-current={here ? "page" : undefined}
                       className="ui-row group"
                     >
-                      <span className="w-6 shrink-0 text-end font-sans text-caption font-semibold tabular-nums text-paper/50">
+                      <span className="w-6 shrink-0 text-end font-sans text-caption font-semibold tabular-nums text-quiet">
                         {n}
                       </span>
                       <span
                         lang="en" dir="ltr"
                         className={cn(
                           "min-w-0 flex-1 font-sans text-ui leading-snug",
-                          here ? "font-semibold text-paper" : "text-paper/85 group-hover:text-paper",
+                          here ? "font-semibold text-ink" : "text-ink group-hover:text-ink",
                         )}
                       >
                         {titleOf.get(n)}
                       </span>
                       {next === n && !done ? (
-                        <span className="shrink-0 font-sans text-caption font-semibold text-paper/70">{t("walk.upNext")}</span>
+                        <span className="shrink-0 font-sans text-caption font-semibold text-quiet">{t("walk.upNext")}</span>
                       ) : null}
                       {done ? (
                         <>
-                          <Check size={16} className="shrink-0 text-paper/55" />
+                          <Check size={16} className="shrink-0 text-quiet" />
                           <span className="sr-only">{t("walk.walked")}</span>
                         </>
                       ) : null}

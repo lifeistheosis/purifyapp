@@ -58,7 +58,7 @@ export function ReviewsSection({
   return (
     <section id="reviews" aria-label={t("shop.reviews")} className="mt-10 scroll-mt-24">
       <div className="flex items-center justify-between gap-4">
-        <h2 className="text-title text-paper">{t("shop.reviews")}</h2>
+        <h2 className="text-title text-ink">{t("shop.reviews")}</h2>
         {data && data.reviewCount > 0 ? (
           <RatingStars avg={data.avgStars} count={data.reviewCount} />
         ) : null}
@@ -69,7 +69,7 @@ export function ReviewsSection({
       ) : null}
 
       {loading ? (
-        <p className="mt-4 font-sans text-caption text-paper/45">
+        <p className="mt-4 font-sans text-caption text-quiet">
           {t("shop.loadingReviews")}
         </p>
       ) : null}
@@ -84,16 +84,16 @@ export function ReviewsSection({
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <RatingStars avg={r.stars} count={1} showCount={false} />
-                  <p className="mt-1.5 font-sans text-detail text-paper/80">
-                    <span className="font-semibold text-paper">
+                  <p className="mt-1.5 font-sans text-detail text-ink">
+                    <span className="font-semibold text-ink">
                       {r.display_name || "Anonymous"}
                     </span>
                     {r.location || r.anonymous ? (
-                      <span className="text-paper/50"> · {r.location || "?"}</span>
+                      <span className="text-quiet"> · {r.location || "?"}</span>
                     ) : null}
                   </p>
                 </div>
-                <span className="shrink-0 whitespace-nowrap font-sans text-caption text-paper/50">
+                <span className="shrink-0 whitespace-nowrap font-sans text-caption text-quiet">
                   {new Date(r.created_at).toLocaleDateString(deviceDateLocale(), {
                     month: "short",
                     day: "numeric",
@@ -110,7 +110,7 @@ export function ReviewsSection({
                 </div>
               ) : null}
               {r.body ? (
-                <p className="mt-2.5 whitespace-pre-wrap font-serif text-body text-paper/80 leading-[1.6]">
+                <p className="mt-2.5 whitespace-pre-wrap font-serif text-body text-ink leading-[1.6]">
                   {r.body}
                 </p>
               ) : null}
@@ -119,7 +119,7 @@ export function ReviewsSection({
           ))}
         </ul>
       ) : !loading && data && data.reviewCount === 0 ? (
-        <p className="mt-4 font-serif text-body text-paper/60 leading-[1.6]">
+        <p className="mt-4 font-serif text-body text-quiet leading-[1.6]">
           {t("shop.noReviewsYet")}
           {eligible
             ? " Be the first to review it."

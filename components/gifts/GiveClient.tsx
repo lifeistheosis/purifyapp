@@ -11,7 +11,7 @@ import { dateLocale } from "@/lib/i18n/deviceDates";
 import { GiftFeatures } from "@/components/gifts/GiftFeatures";
 import { PILL } from "@/components/gifts/OrderGiftClient";
 
-const LABEL = "block font-sans text-caption font-semibold text-paper/70";
+const LABEL = "block font-sans text-caption font-semibold text-quiet";
 
 /**
  * The giver's page: a year of Plus given by email (2.0, the Christmas gift).
@@ -63,21 +63,21 @@ export function GiveClient({ choices }: { choices: readonly GiftWhen[] }) {
   }
 
   return (
-    <section className="gift-page min-h-[calc(100dvh-72px)] bg-night pb-32 pt-20">
+    <section className="gift-page min-h-[calc(100dvh-72px)] bg-page pb-32 pt-20">
       <div className="relative mx-auto w-full max-w-md px-[18px]">
         {/* The ticket: the gift itself, above its torn line. */}
         <div className="ui-group">
           <div>
             <div id="gift-first" className="px-[18px] pb-4 pt-[18px]">
-              <p className="gift-eyebrow text-paper/62">{season ? t("giveGift.eyebrowChristmas") : t("giveGift.eyebrow")}</p>
-              <h1 id="gift-title" className="gift-title mt-[7px] text-[30px] leading-[1.05] text-paper">
+              <p className="gift-eyebrow text-quiet">{season ? t("giveGift.eyebrowChristmas") : t("giveGift.eyebrow")}</p>
+              <h1 id="gift-title" className="gift-title mt-[7px] text-[30px] leading-[1.05] text-ink">
                 {t("orderGift.title")}
               </h1>
-              <p className="mt-1 font-sans text-detail leading-[1.45] text-paper/60">{t("giveGift.meta")}</p>
+              <p className="mt-1 font-sans text-detail leading-[1.45] text-quiet">{t("giveGift.meta")}</p>
             </div>
             <div className="gift-perf" aria-hidden />
             <div className="px-[18px] pb-4 pt-3.5">
-              <p className="font-sans text-detail leading-[1.5] text-paper/70">{season ? t("giveGift.whenLineChristmas", { jan7: dayName(0, 7) }) : t("giveGift.whenLine")}</p>
+              <p className="font-sans text-detail leading-[1.5] text-quiet">{season ? t("giveGift.whenLineChristmas", { jan7: dayName(0, 7) }) : t("giveGift.whenLine")}</p>
             </div>
           </div>
         </div>
@@ -134,11 +134,11 @@ export function GiveClient({ choices }: { choices: readonly GiftWhen[] }) {
             </button>
           </div>
           {error ? (
-            <p role="alert" className="mt-3 font-sans text-detail leading-[1.5] text-paper">
+            <p role="alert" className="mt-3 font-sans text-detail leading-[1.5] text-ink">
               {error}
             </p>
           ) : null}
-          <p className="mt-3 font-sans text-detail leading-[1.5] text-paper/70">{t("giveGift.terms")}</p>
+          <p className="mt-3 font-sans text-detail leading-[1.5] text-quiet">{t("giveGift.terms")}</p>
         </form>
 
         <GiftFeatures />

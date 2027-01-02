@@ -106,7 +106,7 @@ export function WorkOutline() {
             {" "}
             <Skeleton weight="mid" className="absolute inset-0 m-auto h-3.5 w-24" />
           </span>
-          <span className="mx-auto mt-5 block h-px w-7 bg-paper/25" />
+          <span className="mx-auto mt-5 block h-px w-7 bg-line" />
         </div>
         <div aria-hidden className="space-y-2">
           {Array.from({ length: 9 }, (_, i) => (

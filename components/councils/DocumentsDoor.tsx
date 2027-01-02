@@ -44,8 +44,8 @@ export function DocumentsDoor({ href, books, minutes, fan }: { href: string; boo
       className={"ui-card press-card relative mt-6 flex items-center gap-3 overflow-hidden"}
     >
       <span className="block min-w-0 flex-1">
-        <span className="block font-heading text-body font-semibold leading-tight text-paper">{t("study.councils.readDocuments")}</span>
-        <span className="mt-1 block font-sans text-caption text-paper/60">
+        <span className="block font-heading text-body font-semibold leading-tight text-ink">{t("study.councils.readDocuments")}</span>
+        <span className="mt-1 block font-sans text-caption text-quiet">
           {tn("councils.booksInRoom", books)} · {readingTime(minutes, t)}
         </span>
       </span>
@@ -78,7 +78,7 @@ function MiniCover({ book, width }: { book: FanBook & { src: string }; width: nu
   const avif = avifFor(book.src);
   return (
     <span
-      className="dark-island relative block overflow-hidden rounded-[4px] bg-night"
+      className="dark-island relative block overflow-hidden rounded-[4px] bg-page"
       style={{
         width,
         height: Math.round(width * 1.5),

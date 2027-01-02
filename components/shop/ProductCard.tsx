@@ -45,9 +45,9 @@ const WIDE = {
  *  to order, its quiet voice for coming, fainter for gone. */
 export const DOT: Record<ShopInventoryStatus, string> = {
   ready_to_ship: "bg-green",
-  special_order: "bg-paper",
+  special_order: "bg-ink",
   coming_soon: "bg-quiet",
-  out_of_stock: "bg-paper/35",
+  out_of_stock: "bg-quiet",
 };
 
 /**
@@ -154,7 +154,7 @@ export function ProductCard({
     >
       <div
         className={cn(
-          "shop-vitrine relative overflow-hidden rounded-2xl ring-1 ring-inset ring-paper/[0.07] transition-[box-shadow] duration-500 group-hover:ring-paper/30",
+          "shop-vitrine relative overflow-hidden rounded-2xl ring-1 ring-inset ring-line transition-[box-shadow] duration-500 group-hover:ring-quiet",
           wide ? WIDE[wide].plate : "aspect-square",
           // Sold out, the vitrine is dimmed, and its opacity makes it a
           // stacking context of its own, which put the Save heart's z-20 under
@@ -178,7 +178,7 @@ export function ProductCard({
             />
           </div>
         ) : (
-          <div aria-hidden className="flex h-full items-center justify-center text-paper/15">
+          <div aria-hidden className="flex h-full items-center justify-center text-quiet">
             <Cross size={56} />
           </div>
         )}
@@ -203,7 +203,7 @@ export function ProductCard({
             // 633 ms without. Over the vitrine's own dark ground the two look
             // the same.
             // And no circle: with one, it lay on the frame of any icon that fills its plate.
-            className="hit-44 h-8 w-8 border-transparent bg-transparent text-paper/70 hover:border-transparent"
+            className="hit-44 h-8 w-8 border-transparent bg-transparent text-quiet hover:border-transparent"
           />
         </div>
         {buy}
@@ -214,28 +214,28 @@ export function ProductCard({
       <Link
         href={productHref(product, native)}
         aria-label={product.title}
-        className="absolute inset-0 z-10 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
+        className="absolute inset-0 z-10 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
       />
 
       <div className="flex flex-col gap-3 pt-3">
         {/* The name is whole, however long. Set apart, so an English name keeps its order in Arabic ("33-Knot" read "Knot-33"),
             and is not cut by another language's hyphens ("Pantocra-tor" in German). */}
-        <h3 className="shop-ink line-clamp-4 hyphens-manual break-words text-pretty text-[length:clamp(13px,3.6vw,14px)] leading-[1.3] text-paper transition-colors [--heading-weight:500] group-hover:text-paper/80 lg:text-body">
+        <h3 className="shop-ink line-clamp-4 hyphens-manual break-words text-pretty text-[length:clamp(13px,3.6vw,14px)] leading-[1.3] text-ink transition-colors [--heading-weight:500] group-hover:text-ink lg:text-body">
           <bdi>{product.title}</bdi>
         </h3>
-        <p className="shop-ink flex flex-wrap items-baseline gap-x-2 font-sans text-ui font-semibold leading-[1.3] tabular-nums text-paper lg:text-body">
+        <p className="shop-ink flex flex-wrap items-baseline gap-x-2 font-sans text-ui font-semibold leading-[1.3] tabular-nums text-ink lg:text-body">
           {priceLabel}
           {/* What is left stands by the price: after the dates it was cut off on a phone. */}
-          {urgency.label ? <span className="text-caption font-medium text-paper/70">{left}</span> : null}
+          {urgency.label ? <span className="text-caption font-medium text-quiet">{left}</span> : null}
         </p>
-        <p className="shop-ink flex min-w-0 items-baseline gap-1.5 font-sans text-caption leading-[1.35] text-paper/60">
+        <p className="shop-ink flex min-w-0 items-baseline gap-1.5 font-sans text-caption leading-[1.35] text-quiet">
           <span aria-hidden className={cn("relative -top-px h-1.5 w-1.5 shrink-0 rounded-full", DOT[product.inventory_status])} />
           <span className="min-w-0 text-balance">{arrives(product.inventory_status) ? arrival.short : t(INVENTORY_LABEL_KEYS[product.inventory_status])}</span>
         </p>
         {front ? null : rating.count > 0 ? (
           <RatingStars avg={rating.avg} count={rating.count} className="-my-1" />
         ) : sold ? (
-          <p className="shop-ink font-sans text-caption leading-[1.35] text-paper/60">{tn("shop.soldCount", product.units_sold ?? 0)}</p>
+          <p className="shop-ink font-sans text-caption leading-[1.35] text-quiet">{tn("shop.soldCount", product.units_sold ?? 0)}</p>
         ) : null}
       </div>
     </div>

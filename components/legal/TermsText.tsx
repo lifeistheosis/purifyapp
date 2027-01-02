@@ -35,7 +35,7 @@ export function TermsText() {
           &ldquo;us&rdquo;), covering the website at purifyapp.net, the
           Purify mobile applications, and the EIKON shop. By using Purify or
           placing an order, you agree to them. They include a{" "}
-          <strong className="text-paper">
+          <strong className="text-ink">
             binding arbitration clause and a class-action waiver
           </strong>{" "}
           (below), which affect how disputes are resolved. Please read them.
@@ -434,7 +434,7 @@ export function TermsText() {
           13. Dispute resolution, arbitration, and class-action waiver
         </h2>
         <p className={P}>
-          <strong className="text-paper">Please read this carefully.</strong>{" "}
+          <strong className="text-ink">Please read this carefully.</strong>{" "}
           First, we both agree to try to resolve any dispute informally:
           contact us at{" "}
           <a href={`mailto:${LEGAL_EMAIL}`} className={A}>
@@ -446,20 +446,20 @@ export function TermsText() {
         <p className={P}>
           If we cannot, you and we agree that any dispute arising out of or
           relating to Purify, the shop, or these terms will be resolved by{" "}
-          <strong className="text-paper">
+          <strong className="text-ink">
             final and binding individual arbitration
           </strong>
           , administered by the American Arbitration Association under its
           Consumer Arbitration Rules, rather than in court, except that
           either of us may bring an individual claim in small-claims court.{" "}
-          <strong className="text-paper">
+          <strong className="text-ink">
             You and we waive the right to a jury trial and the right to
             participate in a class, collective, or representative action.
           </strong>{" "}
           Arbitration is on an individual basis only.
         </p>
         <p className={P}>
-          <strong className="text-paper">Your right to opt out:</strong> you
+          <strong className="text-ink">Your right to opt out:</strong> you
           may reject this arbitration agreement within 30 days of first
           accepting these terms by emailing{" "}
           <a href={`mailto:${LEGAL_EMAIL}`} className={A}>

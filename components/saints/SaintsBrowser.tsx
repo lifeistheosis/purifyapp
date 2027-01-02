@@ -52,7 +52,7 @@ import { movePage } from "@/lib/ui/inPageMove";
  * page keeps the length the reader is looking at after any tap, from one
  * mount at the root (lib/ui/keepLength.ts).
  */
-const LABEL = "font-sans text-caption font-semibold text-paper/55";
+const LABEL = "font-sans text-caption font-semibold text-quiet";
 
 /**
  * The registry is read here, not handed in. It is already in this page's
@@ -184,7 +184,7 @@ export function SaintsBrowser({ saints = SAINTS }: { saints?: Saint[] }) {
             }
             className={cn(
               !isFiltering && "invisible",
-              "-my-3 -me-3 inline-flex min-h-11 items-center rounded-pill px-3 font-sans text-detail font-medium text-paper/60 transition-colors hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper",
+              "-my-3 -me-3 inline-flex min-h-11 items-center rounded-pill px-3 font-sans text-detail font-medium text-quiet transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
             )}
           >
             {t("saints.clearFilters")}
@@ -227,7 +227,7 @@ export function SaintsBrowser({ saints = SAINTS }: { saints?: Saint[] }) {
       <div className="mt-8">
         <div className="mb-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
           <p className={LABEL}>{t("saints.byCentury")}</p>
-          <p className="font-sans text-detail tabular-nums text-paper/55" aria-live="polite">
+          <p className="font-sans text-detail tabular-nums text-quiet" aria-live="polite">
             {activeCentury != null
               ? `${centuryLabel(activeCentury)} · ${tn("saints.saintCount", centuryCounts.get(activeCentury) ?? 0)}`
               : t("saints.allCenturies")}
@@ -249,7 +249,7 @@ export function SaintsBrowser({ saints = SAINTS }: { saints?: Saint[] }) {
           is as it was. */}
       <div className="relative mt-10">
         {isFiltering ? (
-          <p className="absolute bottom-full start-0 mb-2 font-sans text-detail tabular-nums text-paper/55">
+          <p className="absolute bottom-full start-0 mb-2 font-sans text-detail tabular-nums text-quiet">
             {tn("saints.saintCount", visible.length)}
           </p>
         ) : null}
@@ -272,7 +272,7 @@ export function SaintsBrowser({ saints = SAINTS }: { saints?: Saint[] }) {
       ) : null}
 
       {visible.length === 0 && (
-        <p className="mt-12 font-sans text-ui text-paper/55 text-center">
+        <p className="mt-12 font-sans text-ui text-quiet text-center">
           {t("saints.noSaintsFilter")}
         </p>
       )}
@@ -337,8 +337,8 @@ function KindCard({ label, count, picture, active, onClick }: { label: string; c
         {picture ? <ArrivingImage src={picture} loading="lazy" decoding="async" alt="" className="absolute inset-0 h-full w-full object-cover object-top" /> : null}
       </span>
       <span className="flex flex-1 flex-col justify-between px-3 pb-2.5 pt-2">
-        <span className="font-sans text-ui font-semibold leading-[1.2] text-paper [overflow-wrap:anywhere] hyphens-auto">{label}</span>
-        <span className="font-sans text-caption leading-[1.35] text-paper/75">{count}</span>
+        <span className="font-sans text-ui font-semibold leading-[1.2] text-ink [overflow-wrap:anywhere] hyphens-auto">{label}</span>
+        <span className="font-sans text-caption leading-[1.35] text-quiet">{count}</span>
       </span>
     </button>
   );

@@ -62,7 +62,7 @@ export function AccountFrame({ children }: { children: ReactNode }) {
             {awaited ? <TrayOutline /> : <KeepTray />}
             <div>
               {/* The page's own name (his note 5), over the sections it holds. */}
-              <p className="px-4 pb-1 pt-1 font-sans text-caption font-semibold text-paper/55">{t("nav.yourAccount")}</p>
+              <p className="px-4 pb-1 pt-1 font-sans text-caption font-semibold text-quiet">{t("nav.yourAccount")}</p>
               <AccountTabs />
             </div>
           </div>

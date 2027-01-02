@@ -21,11 +21,11 @@ export default function ReadingModePage() {
       <MobileTopBar titleKey="ui.readingMode" back backFallback="/settings" />
       {/* 16px at a phone's sides, as Settings is drawn: each shelf runs to
           the screen's edges from there, and its heading sits a little inside. */}
-      <section className="bg-night min-h-screen px-4 py-6 md:px-8 md:py-16">
+      <section className="bg-page min-h-screen px-4 py-6 md:px-8 md:py-16">
         <article className="mx-auto w-full max-w-[720px]">
           {/* Desktop only: on a phone the bar above already says it. */}
           <header className="mb-10 hidden md:block native-md-hidden">
-            <h1 className="text-heading text-paper leading-[1.05]">
+            <h1 className="text-heading text-ink leading-[1.05]">
               <T k="ui.readingMode" />
             </h1>
           </header>

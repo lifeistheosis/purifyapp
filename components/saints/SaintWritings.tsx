@@ -62,7 +62,7 @@ export function SaintWritings({
 
   return (
     <div>
-      <p className="font-sans text-detail text-paper/55" aria-live="polite">
+      <p className="font-sans text-detail text-quiet" aria-live="polite">
         {topic
           ? tn("saints.worksOf", works.length, { shown: shown.length, total: works.length })
           : tn("saints.workCount", works.length)}
@@ -83,7 +83,7 @@ export function SaintWritings({
         </ChipScroller>
       ) : null}
 
-      <ul className="mt-2 divide-y divide-paper/8">
+      <ul className="mt-2 divide-y divide-line">
         {shown.map((w) => (
           <CoverListRow
             key={w.slug}
@@ -98,7 +98,7 @@ export function SaintWritings({
       </ul>
 
       {shown.length === 0 ? (
-        <p className="mt-6 font-sans text-ui text-paper/55">{t("saints.noWorksTopic")}</p>
+        <p className="mt-6 font-sans text-ui text-quiet">{t("saints.noWorksTopic")}</p>
       ) : null}
     </div>
   );

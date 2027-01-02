@@ -75,9 +75,9 @@ export function CampaignReportSheet({
           {title}
         </p>
         <TickLines value={ticked} options={options} onChange={setReason} labelledBy="campaign-report-reason" />
-        <label htmlFor="campaign-report-words" className="mt-5 block font-sans text-detail font-semibold text-paper/80">
+        <label htmlFor="campaign-report-words" className="mt-5 block font-sans text-detail font-semibold text-ink">
           {t("campaigns.report.words")}{" "}
-          <span className="font-normal text-paper/70">({t("common.optional")})</span>
+          <span className="font-normal text-quiet">({t("common.optional")})</span>
         </label>
         <textarea
           dir="auto"
@@ -86,10 +86,10 @@ export function CampaignReportSheet({
           onChange={(e) => setWords(e.target.value)}
           rows={2}
           maxLength={500}
-          className="mt-2 block min-h-11 w-full resize-none rounded-[12px] bg-paper/[0.06] px-3 py-2.5 font-sans text-body leading-[24px] text-paper field-sizing-content focus:outline-none"
+          className="mt-2 block min-h-11 w-full resize-none rounded-[12px] bg-fill px-3 py-2.5 font-sans text-body leading-[24px] text-ink field-sizing-content focus:outline-none"
         />
         {error ? (
-          <p role="alert" className="mt-3 font-sans text-detail text-crimson-soft">
+          <p role="alert" className="mt-3 font-sans text-detail text-red">
             {error}
           </p>
         ) : null}
