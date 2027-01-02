@@ -4,6 +4,10 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-02
 
+- 06:30 · Theology: Prayers · All 25 studies and the nine steps of Theology open under their icon whole (c4b4265c6), for Android 131. An Hour says what it remembers in place of its old name. Start here and Your first Liturgy are next, before 09:00 UTC.
+- 06:30 · Suggestions: Discover · "Come with me on Sunday" (N28) is on the branch, in test builds alone (fc64bd63): a page a reader fills in and sends as a link, and what the friend sees. His priest reads its words.
+- 06:30 · Commentaries: the Bible · The reading bar grows by a line where its buttons need one, in all 21 languages; each plan opens with the saint's whole head; Arabic reads the right way at a chapter's end (6911a9be4). About 95 notes of the Golden Chain stand under the wrong name: each is checked against the printed books.
+- 06:30 · Saint Additions · Nine saints of January wear an old painted icon in place of a small print (f23ade2ef), in test builds alone until a priest has looked.
 - 06:29 · Overseer · Android 128's machine check read: 5,836 controls tapped, 37 failed. One real fault (Back in two lists) is already mended in 130 and tried there to the pixel; one small one is with the fixes (the rope's last button under the bar at 360 wide in German and Georgian while a chant plays).
 - 06:13 · Overseer · His visual checklist is renewed from Android 130. 33 of his notes done, 29 partly in, 22 not built yet, 3 no app work, each with before and after; 250 files, and a PDF of 153 pages for him
 - 06:05 · The builds' checker · Android 128's new pages are walked: yes to each. Your rule, Those you pray for, a prayer's, a chant's and a book's own page, the journal, the reader's settings, Notifications, the profile's editor. Sixteen small finds are with their chats
