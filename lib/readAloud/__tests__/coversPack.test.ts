@@ -94,7 +94,7 @@ describe("a book's cover in the app", () => {
     expect(coverName(cover, t, "ru")).toBe("Неемия");
     expect(coverName(cover, t, "de")).toBe("Nehemiah");
     // A book the build knows keeps its own words where the pack has them too.
-    expect(coverName(readAloudCover("john"), t, "en")).toBe("St John the Theologian");
+    expect(coverName(readAloudCover("john"), t, "en")).toBe("St. John the Theologian");
   });
 
   it("keeps the build's cover for a book the pack does not name", () => {

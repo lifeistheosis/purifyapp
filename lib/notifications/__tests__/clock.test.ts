@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { clockLine, clockParts } from "../clock";
+import { clockLine, clockParts, endsOnce } from "../clock";
 import { prayersLine } from "../line";
 
 /** How Settings, Notifications writes a time of day (N55): as the reader's language does, its figures apart from "AM". */
@@ -23,6 +23,11 @@ describe("a time of day", () => {
   it("keeps together where a line turns", () => {
     expect(clockLine("22:00", "en")).toBe("10:00\u00a0PM");
     expect(clockLine("22:00", "de")).toBe("22:00");
+  });
+
+  it("ends a sentence with one point, where the hour's own half ends in one", () => {
+    expect(endsOnce(`Έρχεται στις ${clockLine("18:00", "el")}.`)).toBe("Έρχεται στις 6:00\u00a0μ.μ.");
+    expect(endsOnce("It comes at 6:00\u00a0PM.")).toBe("It comes at 6:00\u00a0PM.");
   });
 });
 

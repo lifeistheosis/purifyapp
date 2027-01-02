@@ -8,8 +8,6 @@ import { describe, expect, it } from "vitest";
 import { FIRST_LINE } from "@/lib/florilegium/example";
 
 const ROOT = path.resolve(__dirname, "..", "..", "..");
-const plain = (name: string) => name.replace(/\./g, "");
-
 type Word = { text: string; shown: { href: string; author: string; work: string } };
 
 describe("the first line", () => {
@@ -19,6 +17,6 @@ describe("the first line", () => {
     expect(FIRST_LINE.text).toBe(his.text);
     expect(FIRST_LINE.href).toBe(his.shown.href);
     expect(FIRST_LINE.work).toBe(his.shown.work);
-    expect(plain(FIRST_LINE.author)).toBe(plain(his.shown.author));
+    expect(FIRST_LINE.author).toBe(his.shown.author);
   });
 });

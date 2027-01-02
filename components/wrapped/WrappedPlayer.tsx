@@ -314,6 +314,14 @@ export function WrappedPlayer({ story, whole, closing, onClose, more, onScene, r
                 {words.head}
               </h2>
               {words.line ? <p className="wrapped-line">{words.line}</p> : null}
+              {/* A screen reader says what comes here, and a verse stands over the stones. */}
+              {beat.over?.map((o) =>
+                o.kind === "verse" ? (
+                  <p key={o.label} dir="auto" className="sr-only">
+                    {o.text} {o.label}
+                  </p>
+                ) : null,
+              )}
               {more?.end ? (
                 <div className="wrapped-say" style={{ animationDelay: goes ? "0ms" : after(beat, 0.76) }}>
                   {more.end}
@@ -322,6 +330,15 @@ export function WrappedPlayer({ story, whole, closing, onClose, more, onScene, r
             </div>
           ) : null,
         )}
+      </div>
+      {/* The same two steps for a screen reader and the keys: a tap anywhere is a finger's way alone. */}
+      <div className="wrapped-steps">
+        <button type="button" className="ui-quiet" disabled={!place.scene && !place.beat} onClick={() => play.current?.step(-1)}>
+          {t("common.back")}
+        </button>
+        <button type="button" className="ui-quiet" disabled={last} onClick={() => play.current?.step(1)}>
+          {t("common.next")}
+        </button>
       </div>
     </div>,
     document.body,

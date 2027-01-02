@@ -1,0 +1,10 @@
+// Chants: Play on the first chant, then the full player, and what lies over each of its controls in each of its views
+const a = S.a; const out = []; await L.go(a.page, "/chants/"); await L.sleep(1500);
+const r = await a.tap("^Play$", { wait: 2600 }); out.push(["play at", Math.round(r.x), Math.round(r.y)]); await a.shot("n7/pl-0");
+out.push((await S.words(a.page)).slice(0, 300));
+const mini = await a.page.evaluate(() => { const e = [...document.querySelectorAll("button, a, [role=button]")].find((x) => /^Now playing/.test(x.getAttribute("aria-label") ?? "")); const q = e?.getBoundingClientRect(); return q ? { x: q.left + q.width / 2, y: q.top + q.height / 2, n: e.getAttribute("aria-label") } : null; }); out.push(mini);
+await S.press(a, mini, 60, 1600); await a.shot("n7/pl-1"); 
+const over = () => a.page.evaluate(() => { const d = [...document.querySelectorAll("[role=dialog]")].filter((e) => e.checkVisibility()).at(-1); return [...d.querySelectorAll("button, a[href], input, [role=slider], [role=tab], [role=switch]")].filter((e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !e.closest("[inert]")).map((e) => { const q = e.getBoundingClientRect(); let all = 0, dead = 0, by = ""; for (const fy of [0.1, 0.3, 0.5, 0.7, 0.9]) for (const fx of [0.2, 0.5, 0.8]) { const x = q.left + q.width * fx, y = q.top + q.height * fy; if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) continue; const p = document.elementFromPoint(x, y); all++; if (!p || !(e.contains(p) || p.contains(e) && p.tagName === "LABEL")) { dead++; by = p ? `${p.tagName}.${String(p.className?.baseVal ?? p.className).slice(0, 50)} "${(p.innerText ?? "").slice(0, 16)}"` : ""; } } return `${(e.getAttribute("aria-label") || e.innerText || "").replace(/\s+/g, " ").slice(0, 44)} ${Math.round(q.left)},${Math.round(q.top)} ${Math.round(q.width)}x${Math.round(q.height)}${dead ? ` DEAD ${dead}/${all} by ${by}` : ""}`; }); });
+out.push(await over());
+const t = await a.find("^Words$"); out.push(t.slice(0, 3)); if (t.length) { await a.tap("^Words$", { wait: 1400 }); await a.shot("n7/pl-2"); out.push(await over()); }
+return out;

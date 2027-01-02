@@ -1,4 +1,9 @@
-import { DEVICE_EVENT } from "./reminders";
+/** Said in this page when this device comes, goes or is refused, or the website has heard it, so every switch shows what is so. */
+export const DEVICE_EVENT = "purify:push.device";
+
+export function saidDevice(): void {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(DEVICE_EVENT));
+}
 
 /**
  * Calls `read` whenever what reaches this device may have changed: it came,
