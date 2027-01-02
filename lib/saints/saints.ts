@@ -8771,15 +8771,22 @@ export const SAINTS: Saint[] = [
     name: "Holy Apostle Timothy",
     byname: "Timotheus",
     epithet: "Disciple of St. Paul · First bishop of Ephesus",
-    reposed: "About 97 (Ephesus)",
+    reposed: "Between 93 and 97 (Ephesus)",
     feastDays: ["January 22"],
+    born: "1st century (Lystra in Lycaonia)",
     see: "Ephesus",
     pronoun: "his",
     shortBio:
-      "A disciple at Lystra, son of a Jewess who believed and of a Greek father, whom St. Paul took with him on his journeys; Paul writes that his faith dwelt first in his grandmother Lois and his mother Eunice. Paul wrote him two of the Epistles, and he was, Eusebius records, the first bishop of Ephesus. There the worshippers of Diana stoned him to death, about 97 or perhaps earlier; the calendar gives 96.",
-    entrySource:
-      "Acts 16:1-3 and 2 Timothy 1:5 (King James Version); Eusebius, Church History III.4 (NPNF II 1, 1890); The Book of Saints (1921), under Timothy; Baring-Gould, The Lives of the Saints I (1897), January 24; the Church's calendar, January 22",
-    life: [],
+      "The young companion whom St. Paul loved as a son, and to whom he wrote two letters of the Bible. He was the first bishop of Ephesus, and died there for Christ.",
+    life: [
+      "Timothy lived in the first century, and came from Lystra, a town in today’s Turkey. His father was a Greek, and his mother Eunice a Jewish woman who came to believe in Christ. St. Paul wrote to him later that his faith had lived first in his grandmother Lois and in his mother, and that he had known the Scriptures from a child.",
+      "When St. Paul and St. Barnabas came to Lystra, Paul healed a man who had never walked, and the people took the two for gods. Then Paul’s enemies came from other cities and won the people over. Paul was stoned, dragged out of the city and left for dead, and he got up again. Many in Lystra believed in Christ, and Timothy was among them, with his mother and his grandmother. When Paul came again, the Christians there spoke well of the young man, and Paul took him along on his journeys.",
+      "For years Timothy was at Paul’s side, on land and at sea. Where Paul could not go himself, he sent him: to Thessalonica, where the Christians were suffering, and to Corinth. His name stands beside Paul’s at the beginning of six letters. He was young, and often ill. Paul asked the Corinthians to let no one look down on him, and told him to take a little wine for his stomach. To the Philippians he wrote that he had nobody else like him, and that Timothy had served with him as a son with his father.",
+      "Then Paul begged him to stay in Ephesus, a great city that worshiped the goddess Diana, because some there had begun to teach another faith. Timothy was the first bishop of that city, as the historian Eusebius records. Two letters that Paul wrote to him are in the New Testament. The first tells him what a bishop must be like, how to care for widows, and to let nobody despise his youth.",
+      "The second is a farewell. Paul wrote it in chains in Rome, and knew that his death was near. He remembered Timothy’s tears, and longed to see him. Others had gone, and only Luke was with him. He asked Timothy to come before winter, and to bring the cloak that he had left at Troas, and his books. The Bible does not say whether Timothy came in time. The Letter to the Hebrews says that he was set free, perhaps from prison.",
+      "Timothy went on in Ephesus, and there he also learned from St. John the Theologian. The Church tells how he died. The city kept a feast for its idols. People put on masks, took up clubs, and shed blood in the streets, for they thought that it honored their gods. Timothy had often begged them to stop. On the day of the feast he ran into the middle of the street, and called them to know the true God. They beat him with clubs and stones. Christians carried him away, still breathing, and he died in peace outside the city. It was January 22, between the years 93 and 97.",
+      "In the fourth century his relics were brought to Constantinople, and laid beside those of St. Andrew and St. Luke in the church named after the Apostles. The Church counts him among the Seventy, the Apostles beside the Twelve, and keeps his day on January 22. Priests in the Russian Church often wear a cross with Paul’s words to him on its back: “be thou an example of the believers, in word, in conversation, in charity, in spirit, in faith, in purity.” In this old English, conversation means the way one lives, and charity means love.",
+    ],
     works: [
       {
         slug: "timothy-in-scripture",

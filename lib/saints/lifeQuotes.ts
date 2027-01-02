@@ -70,6 +70,9 @@ export const LIFE_QUOTES: Readonly<Record<string, readonly { words: string; cite
   "maximus-the-confessor": [
     { words: "not as I will, but as thou wilt.", cite: { kind: "scripture", book: "matthew", chapter: 26, from: 39 } },
   ],
+  "apostle-timothy": [
+    { words: "be thou an example of the believers, in word, in conversation, in charity, in spirit, in faith, in purity.", cite: { kind: "scripture", book: "1-timothy", chapter: 4, from: 12 } },
+  ],
 };
 
 /**
