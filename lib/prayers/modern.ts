@@ -54,6 +54,7 @@ export const MODERN_FILES: Readonly<Record<string, () => Promise<ModernOverlay>>
   "rules/lent-ephrem.json": () => import("@/data/prayers/modern/rules/lent-ephrem.json").then(load),
   "rules/pascha.json": () => import("@/data/prayers/modern/rules/pascha.json").then(load),
   "rules/creed.json": () => import("@/data/prayers/modern/rules/creed.json").then(load),
+  "rules/lords-prayer.json": () => import("@/data/prayers/modern/rules/lords-prayer.json").then(load),
   "rules/pre-communion.json": () => import("@/data/prayers/modern/rules/pre-communion.json").then(load),
   "rules/thanksgiving.json": () => import("@/data/prayers/modern/rules/thanksgiving.json").then(load),
   "rules/departed.json": () => import("@/data/prayers/modern/rules/departed.json").then(load),

@@ -1,0 +1,14 @@
+{
+  "basis": "data/prayers/rules/lords-prayer.json",
+  "source": "Modern English by Purify, only the old forms changed. The traditional text: Matthew 6:9-13, in the words of the Morning prayers: common Orthodox prayer book (PD English; the Jordanville, St. Tikhon's, and Hapgood Service Book traditions all carry this prayer in nearly identical form).",
+  "review": {
+    "status": "awaiting-clergy-review",
+    "drafted": "2027-01-02",
+    "basis": "docs/editorial/modern-english/README.md"
+  },
+  "prayers": {
+    "our-father": {
+      "text": "Our Father in heaven, hallowed be Your Name. Your kingdom come. Your will be done, on earth as it is in heaven. Give us this day our daily bread, and forgive us our trespasses, as we forgive those who trespass against us; and do not lead us into temptation, but deliver us from the evil one."
+    }
+  }
+}

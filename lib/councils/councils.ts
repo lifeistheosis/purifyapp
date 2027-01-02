@@ -521,9 +521,9 @@ export const COUNCILS: Council[] = [
  {
  slug: "the-tome-of-leo",
  title: "The Tome of St. Leo",
- subtitle: "St. Leo's letter to St. Flavian, 449, in the reading room",
+ subtitle: "St. Leo's letter to St. Flavian, 449, in the Library",
  blurb:
- "The dogmatic letter of Pope St. Leo to St. Flavian of Constantinople, read at the Council's second session. It opens in the reading room among St. Leo's works, in the translation of the Nicene and Post-Nicene Fathers, Series II, Vol. 12.",
+ "The dogmatic letter of Pope St. Leo to St. Flavian of Constantinople, read at the Council's second session. It opens in the Library among St. Leo's works, in the translation of the Nicene and Post-Nicene Fathers, Series II, Vol. 12.",
  topics: ["Letter", "Christology", "Two Natures", "Eutychianism"],
  href: "/saints/leo-the-great/the-tome-of-leo",
  },
@@ -944,9 +944,9 @@ export const COUNCILS: Council[] = [
  {
  slug: "the-letters-on-baptism",
  title: "Letters on the Baptism of Heretics",
- subtitle: "St. Cyprian's correspondence of 255 and 256, in the reading room",
+ subtitle: "St. Cyprian's correspondence of 255 and 256, in the Library",
  blurb:
- "The seven letters of the dispute, among St. Cyprian's works in the reading room: the councils' letters to the Numidians and to Stephen of Rome, Cyprian to Quintus, Jubaianus, Pompey and Magnus, and Firmilian of Caesarea's answer to him.",
+ "The seven letters of the dispute, among St. Cyprian's works in the Library: the councils' letters to the Numidians and to Stephen of Rome, Cyprian to Quintus, Jubaianus, Pompey and Magnus, and Firmilian of Caesarea's answer to him.",
  topics: ["Letters", "Baptism", "Unity of the Church"],
  href: "/saints/cyprian-of-carthage/letters-on-the-baptism-of-heretics",
  },

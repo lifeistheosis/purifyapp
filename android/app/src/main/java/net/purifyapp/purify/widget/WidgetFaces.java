@@ -101,11 +101,16 @@ final class WidgetFaces {
         return words == null ? 0 : fast(pen, day, words, start, foot, size);
     }
 
-    /** The fast's words, set and not yet put down, or null on a day that says nothing of it. */
+    /** The fast's words, set and not yet put down, or null on a day that says nothing of it and where they do not stand whole. */
     static WidgetPen.Words fastWords(WidgetPen pen, JSONObject day, float width, float size, int lines) {
         String says = WidgetData.fastBadge(pen.context, day);
         if (says.isEmpty()) return null;
-        return pen.fit(says, size, lines == 1 ? 10 : 11, WidgetPen.STRONG, pen.look.ink, width - size * 0.62f - 7, size * 3f, lines);
+        float room = width - size * 0.62f - 7;
+        WidgetPen.Words words = pen.fit(says, size, lines == 1 ? 10 : 11, WidgetPen.STRONG, pen.look.ink, room, size * 3f, lines);
+        if (lines == 1 || words.whole()) return words;
+        // A long fast ("Ayuno de la Natividad, vino y aceite") takes a third line in smaller letters before a word of it is cut.
+        WidgetPen.Words small = pen.fit(says, 11, 9.5f, WidgetPen.STRONG, pen.look.ink, room, size * 3.6f, 3);
+        return small.whole() ? small : null;
     }
 
     static float fast(WidgetPen pen, JSONObject day, WidgetPen.Words words, float start, float foot, float size) {

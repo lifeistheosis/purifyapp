@@ -43,7 +43,7 @@
       },
       {
         "category": "library",
-        "title": "Reading",
+        "title": "Library",
         "text": "11 new",
         "href": "/reading",
         "say": [
@@ -67,6 +67,16 @@
         "title": "The canon of Scripture",
         "text": "Theology",
         "href": "/theology/the-canon-of-scripture"
+      },
+      {
+        "category": "library",
+        "title": "The Lord's Prayer",
+        "text": "The prayer book",
+        "href": "/prayers/lords-prayer",
+        "say": [
+          "prayers.rule.lords-prayer.title",
+          "prayers.bookTitle"
+        ]
       },
       {
         "category": "library",

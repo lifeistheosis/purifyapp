@@ -1,0 +1,7 @@
+// sweep.mjs <to.json>: Today on a day of every fast rule and of the longest saints' names, in every language, at the least and the usual sizes, with letters at 100 and 130.  Then: ONLY=1 look.mjs sweep - @to.json - 8
+import fs from "node:fs"; import { shots } from "./faces.mjs"; const days = Object.entries(JSON.parse(fs.readFileSync("public/widget-day-table.json", "utf8")).days); const pick = new Map();
+for (const [d, e] of days) for (const s of ["new", "old"]) if (e[s]) { const k = `${e[s].fastRule}`; if (!pick.has(k)) pick.set(k, [d, s]); }
+for (const s of ["new", "old"]) for (const [d] of days.filter(([, e]) => e[s]?.saint).sort((a, b) => b[1][s].saint.length - a[1][s].saint.length).slice(0, 6)) pick.set(`${s} ${d}`, [d, s]);
+for (const s of ["new", "old"]) for (const [, [d]] of new Map(days.filter(([, e]) => e[s]?.nextFeast).map(([d, e]) => [e[s].nextFeast.name + e[s].nextFast?.name, [d]]))) pick.set(`next ${s} ${d}`, [d, s]);
+const all = []; for (const locale of ["ar", "bg", "de", "el", "en", "es", "fil", "fr", "hu", "id", "it", "ka", "ne", "pl", "pt", "ro", "ru", "sr", "tr", "uk", "ur"]) for (const [k, [d, style]] of pick) for (const letters of [1, 1.3]) all.push(...shots(`${d} 12:00:00`, k.startsWith("next") ? "countdown:fast,countdown:feast" : "today:day,today:week", "x,X,s,m", { locale, style, letters }).map((j) => ({ ...j, name: `${locale}-${letters}-${k}-${j.name}` })));
+fs.writeFileSync(process.argv[2], JSON.stringify(all)); console.log(pick.size, "days,", all.length, "faces");
