@@ -39,8 +39,7 @@ function monthLabel(periodMonth: string): string {
   }).format(new Date(`${periodMonth}T12:00:00Z`));
 }
 
-const CARD =
-  "rounded-2xl border border-paper/10 bg-paper/[0.03] p-5";
+const CARD = "ui-card";
 
 export function EikonBoxClient() {
   const [state, setState] = useState<EikonBoxCurrent | null>(null);
@@ -167,8 +166,8 @@ export function EikonBoxClient() {
   if (!eikonBoxEnabled()) {
     return (
       <div className={CARD}>
-        <h1 className="text-title-sm text-paper">The EIKON Box</h1>
-        <p className="mt-2 font-sans text-ui text-paper/60 leading-[1.6]">
+        <h1 className="text-title-sm text-ink">The EIKON Box</h1>
+        <p className="mt-2 font-sans text-ui text-quiet leading-[1.6]">
           Opening soon. Your Pro membership already includes it, and we will
           tell you the moment the first box is on its way.
         </p>
@@ -189,7 +188,7 @@ export function EikonBoxClient() {
   if (loadError || !state) {
     return (
       <div className={CARD}>
-        <p className="font-sans text-ui text-paper/70">
+        <p className="font-sans text-ui text-quiet">
           We could not load your box just now.
         </p>
         <button
@@ -211,8 +210,8 @@ export function EikonBoxClient() {
         <p className="font-sans text-caption font-semibold text-quiet">
           Purify Pro
         </p>
-        <h1 className="mt-2 text-title-sm text-paper">The EIKON Box</h1>
-        <p className="mt-2 font-sans text-ui text-paper/65 leading-[1.6]">
+        <h1 className="mt-2 text-title-sm text-ink">The EIKON Box</h1>
+        <p className="mt-2 font-sans text-ui text-quiet leading-[1.6]">
           Each month a curated box of Orthodox devotional goods: an icon, a
           prayer rope, incense, a booklet, or seasonal gifts. Pro members get
           one sent to their door every month, twelve a year.
@@ -252,15 +251,15 @@ export function EikonBoxClient() {
       {/* ── No drop yet ──────────────────────────────────────────────── */}
       {!drop && (
         <div className={CARD}>
-          <h1 className="text-title-sm text-paper">Your EIKON Box</h1>
-          <p className="mt-2 font-sans text-ui text-paper/65 leading-[1.6]">
+          <h1 className="text-title-sm text-ink">Your EIKON Box</h1>
+          <p className="mt-2 font-sans text-ui text-quiet leading-[1.6]">
             The next box is gathered at the start of the month, and one is set aside for you.
           </p>
         </div>
       )}
 
       {drop && (
-        <div className="overflow-hidden rounded-2xl border border-paper/10 bg-paper/[0.03]">
+        <div className="overflow-hidden rounded-[22px] bg-card">
           {drop.imageUrl && (
             /* eslint-disable-next-line @next/next/no-img-element */
             <img
@@ -273,11 +272,11 @@ export function EikonBoxClient() {
             <p className="font-sans text-caption font-semibold text-quiet">
               {monthLabel(drop.periodMonth)}
             </p>
-            <h1 className="mt-1.5 text-title-sm text-paper">
+            <h1 className="mt-1.5 text-title-sm text-ink">
               {drop.title}
             </h1>
             {drop.teaser && (
-              <p className="mt-2 font-sans text-ui text-paper/65 leading-[1.6]">
+              <p className="mt-2 font-sans text-ui text-quiet leading-[1.6]">
                 {drop.teaser}
               </p>
             )}
@@ -294,7 +293,7 @@ export function EikonBoxClient() {
                 />
                 {box.shippingAddress && box.status !== "cancelled" && !editingAddress && (
                   <div className="flex items-start justify-between gap-3">
-                    <p className="font-sans text-caption text-paper/60 leading-[1.55]">
+                    <p className="font-sans text-caption text-quiet leading-[1.55]">
                       Ships to {addressLine(box.shippingAddress)}
                     </p>
                     {box.status === "claimed" && (
@@ -323,7 +322,7 @@ export function EikonBoxClient() {
                   </div>
                 )}
                 {notice && (
-                  <p role="status" className="font-sans text-caption text-paper/60 leading-[1.55]">
+                  <p role="status" className="font-sans text-caption text-quiet leading-[1.55]">
                     {notice}
                   </p>
                 )}
@@ -333,25 +332,25 @@ export function EikonBoxClient() {
             {/* Set aside and waiting for an address: give it once */}
             {needsAddress && (
               <div className="mt-4 space-y-4" data-eikon-box="address">
-                <p className="font-sans text-ui text-paper/75 leading-[1.6]">
+                <p className="font-sans text-ui text-quiet leading-[1.6]">
                   {waiting > 1
                     ? `${waiting} boxes are set aside for you. Add your address, and they ship together.`
                     : "One is set aside for you. Where should it go?"}
                 </p>
 
                 {!editingAddress ? (
-                  <div className="flex items-start justify-between gap-3 rounded-md border border-paper/12 bg-paper/[0.04] px-3.5 py-3">
+                  <div className="flex items-start justify-between gap-3 rounded-[14px] bg-fill px-3.5 py-3">
                     <div className="min-w-0">
-                      <p className="font-sans text-caption font-semibold text-paper/55">
+                      <p className="font-sans text-caption font-semibold text-quiet">
                         Ship to
                       </p>
-                      <p className="mt-1 font-sans text-caption text-paper/75 leading-[1.5]">
+                      <p className="mt-1 font-sans text-caption text-quiet leading-[1.5]">
                         {fields.name}, {fields.line1}
                         {fields.line2 ? `, ${fields.line2}` : ""}, {fields.city}{" "}
                         {fields.state} {fields.postalCode}
                       </p>
                       {state.suggestedAddress && !state.savedAddress && (
-                        <p className="mt-1 font-sans text-[13px] text-paper/55">
+                        <p className="mt-1 font-sans text-[13px] text-quiet">
                           From your last EIKON order
                         </p>
                       )}
@@ -368,7 +367,7 @@ export function EikonBoxClient() {
                   form
                 )}
 
-                <p className="font-sans text-caption text-paper/55 leading-[1.55]">
+                <p className="font-sans text-caption text-quiet leading-[1.55]">
                   Every box ships to this address, one a month, as the{" "}
                   <Link href="/terms" className="underline">
                     terms
@@ -391,7 +390,7 @@ export function EikonBoxClient() {
 
             {/* Closed, and no box of this month for them */}
             {!box && !open && (
-              <p className="mt-4 font-sans text-ui text-paper/60 leading-[1.6]">
+              <p className="mt-4 font-sans text-ui text-quiet leading-[1.6]">
                 {drop.status === "cancelled"
                   ? "This month's drop was moved. Your box comes with your next one."
                   : "Your first box comes with next month's drop."}
@@ -404,7 +403,7 @@ export function EikonBoxClient() {
       {/* ── Past boxes ─────────────────────────────────────────────── */}
       {history.length > 1 && (
         <div>
-          <p className="mb-2.5 font-sans text-caption font-semibold text-paper/55">
+          <p className="mb-2.5 font-sans text-caption font-semibold text-quiet">
             Past boxes
           </p>
           <ul className="space-y-2">
@@ -413,18 +412,18 @@ export function EikonBoxClient() {
               .map((h) => (
                 <li
                   key={h.id}
-                  className="flex items-center justify-between gap-3 rounded-lg border border-paper/10 bg-paper/[0.02] px-3.5 py-3"
+                  className="flex items-center justify-between gap-3 rounded-[14px] bg-card px-3.5 py-3"
                 >
                   <div className="min-w-0">
-                    <p className="font-sans text-ui text-paper truncate">
+                    <p className="font-sans text-ui text-ink truncate">
                       {h.dropTitle}
                     </p>
-                    <p className="font-sans text-caption text-paper/45">
+                    <p className="font-sans text-caption text-quiet">
                       {monthLabel(h.periodMonth)} · {h.status}
                     </p>
                   </div>
                   {h.tracking && (
-                    <span className="shrink-0 font-sans text-caption text-paper/45">
+                    <span className="shrink-0 font-sans text-caption text-quiet">
                       Shipped
                     </span>
                   )}

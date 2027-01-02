@@ -18,13 +18,13 @@ export function suggestionHref(name: string): string {
  */
 export function SuggestAddition({ name }: { name: string }) {
   return (
-    <div data-suggest-addition="" className="mt-10 max-w-[640px] border-t border-paper/8 pt-6">
-      <p className="font-sans text-ui leading-snug text-paper/70">
+    <div data-suggest-addition="" className="mt-10 max-w-[640px] border-t border-line pt-6">
+      <p className="font-sans text-ui leading-snug text-quiet">
         <T k="saints.suggest.line" />
       </p>
       <a
         href={suggestionHref(name)}
-        className="mt-1 inline-flex min-h-11 items-center font-sans text-ui text-paper underline decoration-paper/30 underline-offset-4 hover:decoration-paper"
+        className="mt-1 inline-flex min-h-11 items-center font-sans text-ui text-ink underline decoration-quiet underline-offset-4 hover:decoration-ink"
       >
         <T k="saints.suggest.link" />
       </a>

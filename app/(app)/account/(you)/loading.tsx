@@ -24,7 +24,7 @@ import { Skeleton, SkeletonList } from "@/components/ui/Skeleton";
  */
 function AccountOutline() {
   return (
-    <div className="bg-night">
+    <div className="bg-page">
       <MobileHeader titleKey="nav.you" streak={false} />
       <div className="cascade cascade-tight px-5 pt-6 pb-10 md:mx-auto md:w-full md:max-w-[760px]">
         {/* The Ladder plate. */}

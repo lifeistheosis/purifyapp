@@ -44,13 +44,13 @@ function WalkRow({ b }: { b: HubBook }) {
 export function WalkthroughsHub({ books }: { books: HubBook[] }) {
   const { t } = useTranslate();
   return (
-    <section className="bg-night px-5 pb-16 pt-8 md:px-8 md:pt-14" aria-labelledby="walk-hub-title">
+    <section className="bg-page px-5 pb-16 pt-8 md:px-8 md:pt-14" aria-labelledby="walk-hub-title">
       <div className="mx-auto w-full max-w-[680px]">
-        <h1 id="walk-hub-title" className="text-heading leading-[1.1] text-paper">
+        <h1 id="walk-hub-title" className="text-heading leading-[1.1] text-ink">
           {t("walk.hubTitle")}
         </h1>
-        <p className="mt-3 max-w-[56ch] font-sans text-body leading-[1.6] text-paper/70">{t("walk.hubIntro")}</p>
-        <ul className="mt-8 divide-y divide-paper/[0.07] border-y border-paper/[0.08]">
+        <p className="mt-3 max-w-[56ch] font-sans text-body leading-[1.6] text-quiet">{t("walk.hubIntro")}</p>
+        <ul className="mt-8 divide-y divide-line border-y border-line">
           {books.map((b) => (
             <WalkRow key={b.book} b={b} />
           ))}

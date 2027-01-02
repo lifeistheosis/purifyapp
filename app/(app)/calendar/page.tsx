@@ -59,7 +59,7 @@ export default async function CalendarPage() {
       {drawn && <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: otherDayPrepaint(drawn.day) }} />}
       <MobileTopBar titleKey="nav.calendar" back backFallback="/discover" trailing={<SectionInfo section="calendar" />} />
       {/* Silver Night: this place's picture as its head, carried from its Discover door (2.0, components/art/ArtHead.tsx). */}
-      <div className="bg-night px-5 pt-4 md:px-8">
+      <div className="bg-page px-5 pt-4 md:px-8">
         <div className="mx-auto w-full max-w-[720px]">
           <ArtHead place="calendar" />
         </div>

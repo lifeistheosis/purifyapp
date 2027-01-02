@@ -23,6 +23,8 @@ export type StoryHead = {
   hook: string;
   /** What it leaves with the reader, for the rest of the day. */
   kept: string;
+  /** Where those words stand, when they are not the saint's own. */
+  from?: string;
   /** It quotes a book that waits for a priest's word (lib/saints/waitingWorks.ts), so it opens in a build for Ven's own phone alone. */
   waits?: boolean;
 };

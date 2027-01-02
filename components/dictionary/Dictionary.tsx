@@ -40,18 +40,18 @@ function Entry({ term, lit }: { term: DictionaryTerm; lit: boolean }) {
   return (
     <article
       id={term.id}
-      className={`scroll-mt-24 rounded-[14px] py-5 transition-colors ${lit ? "bg-fill px-3" : ""}`}
+      className={`scroll-mt-24 py-5 transition-colors ${lit ? "rounded-[14px] bg-fill px-3" : ""}`}
     >
-      <h2 lang="en" dir="ltr" className="text-title-sm leading-tight text-paper">{term.term}</h2>
+      <h2 lang="en" dir="ltr" className="text-title-sm leading-tight text-ink">{term.term}</h2>
       {term.greek ? (
-        <p lang="el" dir="ltr" className="mt-0.5 font-serif text-detail text-paper/55">
+        <p lang="el" dir="ltr" className="mt-0.5 font-serif text-detail text-quiet">
           {term.greek}
         </p>
       ) : null}
       {term.also && term.also.length > 0 ? (
-        <p className="mt-0.5 font-sans text-caption text-paper/50">{t("dictionary.also", { names: term.also.join(", ") })}</p>
+        <p className="mt-0.5 font-sans text-caption text-quiet">{t("dictionary.also", { names: term.also.join(", ") })}</p>
       ) : null}
-      <p lang="en" dir="ltr" className="mt-2 max-w-[62ch] font-serif text-body leading-[1.65] text-paper/85">
+      <p lang="en" dir="ltr" className="mt-2 max-w-[62ch] font-serif text-body leading-[1.65] text-ink">
         {term.definition}
       </p>
       {term.see && term.see.length > 0 ? (
@@ -59,7 +59,7 @@ function Entry({ term, lit }: { term: DictionaryTerm; lit: boolean }) {
         // pills, 29px tall: a list of places to go is not a row of pills (his
         // word of 2026-11-10, CLAUDE.md), and a link in a sentence is a whole
         // target as it stands (WCAG 2.5.5; checkMock's own exception).
-        <p className="mt-3 max-w-[62ch] font-sans text-detail leading-[1.7] text-paper/70">
+        <p className="mt-3 max-w-[62ch] font-sans text-detail leading-[1.7] text-quiet">
           <span className="me-1.5">{t("saints.see")}</span>
           {term.see.map((link, i) => (
             <Fragment key={link.href}>
@@ -72,7 +72,7 @@ function Entry({ term, lit }: { term: DictionaryTerm; lit: boolean }) {
                 href={link.href}
                 lang="en"
                 dir="ltr"
-                className="font-semibold text-paper/85 underline decoration-paper/30 underline-offset-[3px] hover:text-paper hover:decoration-paper/60"
+                className="font-semibold text-ink underline decoration-quiet underline-offset-[3px] hover:text-ink hover:decoration-quiet"
               >
                 {link.label}
               </Link>
@@ -99,18 +99,18 @@ export function Dictionary() {
   }, []);
 
   return (
-    <section className="bg-night px-5 py-10 md:px-8 md:py-14">
+    <section className="bg-page px-5 py-10 md:px-8 md:py-14">
       <div className="mx-auto w-full max-w-[820px]">
         <header>
-          <p className="font-sans text-caption font-semibold text-paper/55">
+          <p className="font-sans text-caption font-semibold text-quiet">
             {t("dictionary.eyebrow")}
           </p>
-          <h1 className="mt-3 text-display-sm leading-[1.08] text-paper md:text-display">
+          <h1 className="mt-3 text-display-sm leading-[1.08] text-ink md:text-display">
             {t("dictionary.title")}
           </h1>
-          <p className="mt-5 max-w-[60ch] font-serif text-body leading-[1.75] text-paper/80">{t("dictionary.intro")}</p>
+          <p className="mt-5 max-w-[60ch] font-serif text-body leading-[1.75] text-ink">{t("dictionary.intro")}</p>
           {locale !== "en" ? (
-            <p className="mt-3 font-sans text-caption text-paper/50">{t("dictionary.english")}</p>
+            <p className="mt-3 font-sans text-caption text-quiet">{t("dictionary.english")}</p>
           ) : null}
         </header>
 
@@ -121,11 +121,11 @@ export function Dictionary() {
             <section key={letter} aria-labelledby={`letter-${letter}`} className="mt-6 first:mt-0">
               <p
                 id={`letter-${letter}`}
-                className="border-b border-paper/[0.08] pb-2 font-sans text-caption font-semibold text-paper/55"
+                className="border-b border-line pb-2 font-sans text-caption font-semibold text-quiet"
               >
                 {letter}
               </p>
-              <div className="divide-y divide-paper/[0.07]">
+              <div className="divide-y divide-line">
                 {terms.map((term) => (
                   <Entry key={term.id} term={term} lit={term.id === lit} />
                 ))}

@@ -47,12 +47,12 @@ describe("German has one name for a prayer campaign", () => {
     expect(at).toBeGreaterThan(0);
     const german = page.slice(at);
     expect(german).not.toMatch(/kampagne/i);
-    expect(german).toContain('<strong className="font-semibold text-paper">Gebetsaktionen.</strong>');
+    expect(german).toContain('<strong className="font-semibold text-ink">Gebetsaktionen.</strong>');
     expect(german.match(/Gebetsaktion/g)).toHaveLength(14);
     // The English names it as it did: fourteen times in its own five paragraphs, from "Prayer campaigns." on.
     const english = page.slice(0, at);
-    const from = english.indexOf('<strong className="font-semibold text-paper">Prayer campaigns.</strong>');
-    const to = english.indexOf('<strong className="font-semibold text-paper">Community.</strong>');
+    const from = english.indexOf('<strong className="font-semibold text-ink">Prayer campaigns.</strong>');
+    const to = english.indexOf('<strong className="font-semibold text-ink">Community.</strong>');
     expect(from).toBeGreaterThan(0);
     expect(to).toBeGreaterThan(from);
     expect(english.slice(from, to).match(/campaign/gi)).toHaveLength(14);

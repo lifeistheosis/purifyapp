@@ -117,7 +117,7 @@ export default async function CouncilDocumentPage({
  {/* Any words of the document, selected and marked (1.9). */}
  <ReadingMarks />
 
- <section className="bg-night px-5 md:px-8 under-plates md:pt-16">
+ <section className="bg-page px-5 md:px-8 under-plates md:pt-16">
  <div className="mx-auto max-w-[1100px] w-full">
  {/* The book opens on its cover (1.9): over the head of the section it
      opens on, where the cover tapped on the council's shelf travels to
@@ -145,11 +145,11 @@ export default async function CouncilDocumentPage({
   </div>
  ) : null}
 
- <footer id="source" className="mx-auto max-w-[680px] scroll-mt-24 pt-8 border-t border-paper/8">
+ <footer id="source" className="mx-auto max-w-[680px] scroll-mt-24 pt-8 border-t border-line">
  {/* 45, as the same line under a Father's work (components/saints/
      WritingReader.tsx): at 40 it was 2.31:1 on Light and under 4.5:1 on
      every palette (the pre-build gate's first run, gate-run-1.md). */}
- <p className="font-sans text-caption text-paper/45">
+ <p className="font-sans text-caption text-quiet">
  <T k="prayers.reader.sourceLabel" /> <CouncilSourceHere docKey={`${c.slug}/${docRef.slug}`} english={content.source} />
  </p>
  {/* The way to the council's page, as the house's own button (his word, 2026-11-29:
@@ -162,10 +162,10 @@ export default async function CouncilDocumentPage({
  <p className="mt-6 pb-12 md:pb-16 safe-pb-reader">
  <Link
   href={`/councils/${c.slug}`}
-  className="tap-press inline-flex min-h-11 items-center gap-1.5 rounded-pill border border-paper/15 bg-paper/[0.04] ps-5 pe-4 font-sans text-ui font-semibold text-paper hover:border-paper/30 hover:bg-paper/[0.07] motion-safe:transition-colors"
+  className="tap-press inline-flex min-h-11 items-center gap-1.5 rounded-pill border border-line bg-fill ps-5 pe-4 font-sans text-ui font-semibold text-ink hover:border-quiet hover:bg-fill motion-safe:transition-colors"
  >
  <T k="councils.shelf.page" />
- <ChevronRight size={15} aria-hidden className="text-paper/60 rtl:-scale-x-100" />
+ <ChevronRight size={15} aria-hidden className="text-quiet rtl:-scale-x-100" />
  </Link>
  </p>
  </footer>

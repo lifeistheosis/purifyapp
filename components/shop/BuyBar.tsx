@@ -164,25 +164,25 @@ export function BuyBar({
         // safe-pb is inert (no tab bar out here). max() so it never drops
         // below the 12px this bar wants on a phone with no inset at all.
         // on-tab-bar: down to the foot as the apps' tab bar goes, and up with it (app/globals.css).
-        "fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-night/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur safe-pb on-tab-bar on-tab-bar-phone",
-        "md:static md:rounded-2xl md:border md:border-paper/10 md:bg-night-soft/60 md:p-6 md:backdrop-blur-none",
+        "fixed inset-x-0 bottom-0 z-30 border-t border-line bg-page px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] safe-pb on-tab-bar on-tab-bar-phone",
+        "md:static md:rounded-2xl md:border md:border-line md:bg-card md:p-6 md:backdrop-blur-none",
       )}
     >
       <div className="mx-auto flex max-w-[560px] flex-col md:mx-0">
         {/* The price, and whether it is in hand. One line on a phone. */}
         <div className="flex items-baseline justify-between gap-3 md:block">
-          <p className="shrink-0 font-sans text-title-sm font-semibold tabular-nums text-paper md:text-heading">
+          <p className="shrink-0 font-sans text-title-sm font-semibold tabular-nums text-ink md:text-heading">
             {priceLabel}
             {retailLabel ? (
-              <span className="ms-2 font-sans text-detail font-normal text-paper/60">
+              <span className="ms-2 font-sans text-detail font-normal text-quiet">
                 <s aria-label={`was ${retailLabel}`}>{retailLabel}</s>
-                {saveLabel ? <span className="ms-1.5 text-paper">{saveLabel}</span> : null}
+                {saveLabel ? <span className="ms-1.5 text-ink">{saveLabel}</span> : null}
               </span>
             ) : null}
           </p>
-          <p className="min-w-0 truncate text-end font-sans text-caption text-paper/60 md:mt-1.5 md:whitespace-normal md:text-start md:text-detail">
+          <p className="min-w-0 truncate text-end font-sans text-caption text-quiet md:mt-1.5 md:whitespace-normal md:text-start md:text-detail">
             {inventoryLabel}
-            {urgencyLabel ? <span className="font-semibold text-paper"> · {urgencyLabel}</span> : null}
+            {urgencyLabel ? <span className="font-semibold text-ink"> · {urgencyLabel}</span> : null}
             <span className="max-md:hidden"> · {dispatchLabel}</span>
           </p>
         </div>
@@ -190,13 +190,13 @@ export function BuyBar({
           <button
             type="button"
             onClick={onTypeTap}
-            className="hit-44 tap-press mt-0.5 inline-flex max-w-full items-center gap-1 self-start font-sans text-caption text-paper/70 hover:text-paper md:hidden"
+            className="hit-44 tap-press mt-0.5 inline-flex max-w-full items-center gap-1 self-start font-sans text-caption text-quiet hover:text-ink md:hidden"
           >
             <span className="truncate">{typeLabel}</span>
             <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
           </button>
         ) : null}
-        <p className="mt-1 font-sans text-detail font-medium text-emerald-300/90 max-md:hidden">{shippingLabel}</p>
+        <p className="mt-1 font-sans text-detail font-medium text-green max-md:hidden">{shippingLabel}</p>
 
         {purchasable && checkoutOn ? (
           <>
@@ -225,7 +225,7 @@ export function BuyBar({
             <label
               className={cn(
                 "mt-2.5 flex cursor-pointer items-start gap-2.5 rounded-md transition-shadow duration-300",
-                nudge && "ring-2 ring-paper/60 ring-offset-4 ring-offset-night",
+                nudge && "ring-2 ring-quiet ring-offset-4 ring-offset-page",
               )}
             >
               {/* A 44 by 44 reach round the box, inside its label, so a tap anywhere
@@ -244,16 +244,16 @@ export function BuyBar({
                   }}
                   data-mock-allow="target"
                   data-mock-why="its reach is the 44 by 44 square round it, inside its label: a tap anywhere there ticks it"
-                  className="h-4 w-4 accent-paper"
+                  className="h-4 w-4 accent-ink"
                 />
               </span>
-              <span className="font-sans text-caption leading-[1.5] text-paper/60">
+              <span className="font-sans text-caption leading-[1.5] text-quiet">
                 {t("ui.iAgreeToThe")}{" "}
-                <LegalLink doc="terms" className="underline underline-offset-2 hover:text-paper/80">
+                <LegalLink doc="terms" className="underline underline-offset-2 hover:text-ink">
                   {t("shop.terms")}
                 </LegalLink>{" "}
                 {t("ui.andThe")}{" "}
-                <LegalLink doc="shop-policies" className="underline underline-offset-2 hover:text-paper/80">
+                <LegalLink doc="shop-policies" className="underline underline-offset-2 hover:text-ink">
                   {t("shop.shippingRefundPolicy")}
                 </LegalLink>
                 .
@@ -265,7 +265,7 @@ export function BuyBar({
           </>
         ) : purchasable ? (
           <div className="mt-2.5 flex items-center justify-between gap-3 md:mt-5 md:flex-col md:items-stretch">
-            <p className="font-sans text-caption text-paper/60 md:order-2 md:text-center">
+            <p className="font-sans text-caption text-quiet md:order-2 md:text-center">
               {t("shop.checkoutOpensSoon")}
             </p>
             <Link
@@ -301,7 +301,7 @@ export function BuyBar({
             error ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
           )}
         >
-          <p className="min-h-0 overflow-hidden font-sans text-caption text-crimson-soft">
+          <p className="min-h-0 overflow-hidden font-sans text-caption text-red">
             <span className="block pb-2 md:pb-0 md:pt-2">{said}</span>
           </p>
         </div>

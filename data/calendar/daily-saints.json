@@ -372,6 +372,7 @@
   "02-14": [
     {
       "name": "St. Cyril, Equal-to-the-Apostles",
+      "slug": "cyril-and-methodius",
       "note": "Apostle to the Slavs, +869"
     },
     {
@@ -444,6 +445,7 @@
   "02-24": [
     {
       "name": "First and Second Findings of the Honored Head of John the Forerunner",
+      "slug": "john-the-baptist",
       "kind": "feast"
     }
   ],
@@ -475,6 +477,7 @@
   "02-29": [
     {
       "name": "St. John Cassian the Roman",
+      "slug": "john-cassian",
       "note": "writer on the eight thoughts, +435 (kept Feb 29 leap, Feb 28 otherwise)"
     }
   ],
@@ -812,6 +815,7 @@
   "04-23": [
     {
       "name": "Great-martyr George the Trophy-Bearer",
+      "slug": "saint-george",
       "kind": "feast",
       "note": "+303"
     }
@@ -1002,6 +1006,7 @@
   "05-11": [
     {
       "name": "Equal-to-Apostles Cyril and Methodius",
+      "slug": "cyril-and-methodius",
       "kind": "feast",
       "note": "Apostles to the Slavs, +869 and +885"
     },
@@ -1170,6 +1175,7 @@
   "05-25": [
     {
       "name": "Third Finding of the Honored Head of John the Forerunner",
+      "slug": "john-the-baptist",
       "kind": "feast"
     },
     {
@@ -1410,6 +1416,7 @@
     },
     {
       "name": "St. Jerome of Stridon",
+      "slug": "jerome-of-stridon",
       "note": "translator of the Vulgate, +420"
     }
   ],
@@ -1497,6 +1504,7 @@
   "06-24": [
     {
       "name": "Nativity of the Honored Forerunner John the Baptist",
+      "slug": "john-the-baptist",
       "kind": "feast"
     },
     {
@@ -1579,6 +1587,7 @@
     },
     {
       "name": "St. John, Archbishop of Shanghai and San Francisco",
+      "slug": "john-of-shanghai",
       "note": "the Wonderworker, +1966"
     },
     {
@@ -1616,6 +1625,7 @@
     },
     {
       "name": "Uncovering of the Relics of St. Sergius of Radonezh",
+      "slug": "sergius-of-radonezh",
       "note": "in the year 1422"
     }
   ],
@@ -1713,6 +1723,7 @@
     },
     {
       "name": "St. Nicodemus the Hagiorite",
+      "slug": "nikodemos-the-hagiorite",
       "note": "of the Holy Mountain, +1809"
     }
   ],
@@ -2423,6 +2434,7 @@
   "09-15": [
     {
       "name": "Great-martyr Nicetas the Goth",
+      "slug": "niketas-the-goth",
       "note": "+ca. 372"
     },
     {
@@ -2506,6 +2518,7 @@
   "09-23": [
     {
       "name": "Conception of the Honorable Forerunner John the Baptist",
+      "slug": "john-the-baptist",
       "kind": "feast"
     },
     {
@@ -2531,6 +2544,7 @@
     },
     {
       "name": "Repose of St. Sergius of Radonezh",
+      "slug": "sergius-of-radonezh",
       "note": "abbot and wonderworker of all Russia, +1392"
     }
   ],
@@ -2832,6 +2846,7 @@
     },
     {
       "name": "Seven Youths (Sleepers) of Ephesus",
+      "slug": "seven-sleepers-of-ephesus",
       "note": "+ca. 250"
     }
   ],

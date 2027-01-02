@@ -68,7 +68,7 @@ export default async function TopicsIndexPage() {
       <MobileTopBar titleKey="discover.tile.topics" back backFallback="/theology" revealTitleOn={WAY_TITLE} searchPlace="theology" />
       <WayPage way="topics" counts={counts} lead="topics.h1" note={<p><T k="topics.intro" /></p>}>
         {cards.length === 0 ? (
-          <p className="mt-7 font-sans text-detail leading-[1.6] text-paper/60">
+          <p className="mt-7 font-sans text-detail leading-[1.6] text-quiet">
             <T k="topics.emptyState" />
           </p>
         ) : (
@@ -84,7 +84,7 @@ export default async function TopicsIndexPage() {
                     </span>
                   ) : null}
                   <div className="min-w-0 flex-1 py-0.5">
-                    <h2 lang="en" dir="ltr" className="text-title-sm leading-tight text-paper rtl:text-right">
+                    <h2 lang="en" dir="ltr" className="text-title-sm leading-tight text-ink rtl:text-right">
                       {card.title}
                     </h2>
                     <p lang="en" dir="ltr" className="mt-[5px] font-serif text-ui italic leading-[1.35] text-quiet rtl:text-right">

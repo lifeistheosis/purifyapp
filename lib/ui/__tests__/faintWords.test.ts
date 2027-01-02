@@ -84,13 +84,10 @@ function uses(file: string): Use[] {
 
 /**
  * What may stay, by name: where it is, something its tag or its content holds, and why.
- * A disabled control and a value struck through are the house's "disabled" marks; a single
- * glyph is a mark. None is a line a reader has to read to use the screen.
+ * None is a line a reader has to read to use the screen. A choice already tried, an amount struck through and a step
+ * done were here until they took the system's quiet.
  */
 const MAY_STAY: { file: string; holds: string; why: string }[] = [
-  { file: "components/walkthrough/Synthesis.tsx", holds: "walk.speaker.", why: "a wrong answer already tried: a disabled button, struck from the choices" },
-  { file: "components/shop/ambassador/AmbassadorDashboard.tsx", holds: "money(r.amountCents)", why: "an amount struck through once it was reversed; the amounts that stand are in full ink" },
-  { file: "components/shop/seller/SetupChecklist.tsx", holds: "step.done", why: "a single mark before a step's own words" },
   { file: "components/feature/FeatureShell.tsx", holds: "signin.comingSoon", why: "a shell no page uses; nothing draws it" },
 ];
 
@@ -98,7 +95,8 @@ describe("words and the two shares kept for marks", () => {
   const all = [...sources("app"), ...sources("components")].flatMap(uses);
 
   it("finds the uses it reads for: the scan is not broken", () => {
-    // Some fifty uses in 2026-11, most of them icons, which are skipped before this count.
+    // Some fifty uses in 2026-11, most of them icons, which are skipped before this count. Fewer with each page on the one
+    // system, whose quiet words have no share.
     expect(all.length).toBeGreaterThanOrEqual(MAY_STAY.length);
     expect([...sources("app"), ...sources("components")].length).toBeGreaterThan(500);
   });

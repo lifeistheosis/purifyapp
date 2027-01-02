@@ -53,11 +53,11 @@ export function UnsubscribeClient() {
   // reads left to right under Arabic and Urdu (build 90 note 4).
   return (
     <div lang="en" dir="ltr" className="mx-auto max-w-lg px-6 py-16">
-      <p className="font-sans text-caption font-semibold text-gold/80">Email</p>
+      <p className="font-sans text-caption font-semibold text-accent">Email</p>
       {!token ? (
         <>
-          <h1 className="mt-3 text-title text-paper">Choose what email you get</h1>
-          <p className="mt-4 font-sans text-body text-paper/70 leading-[1.6]">
+          <h1 className="mt-3 text-title text-ink">Choose what email you get</h1>
+          <p className="mt-4 font-sans text-body text-quiet leading-[1.6]">
             This link does not carry your own code, so nothing can be turned off from here. Sign in and open your
             account to choose what email you get, or reply to any email from us and we will stop it for you. Email
             about your orders, your membership and your account still arrives, because it is part of having one.
@@ -65,16 +65,16 @@ export function UnsubscribeClient() {
         </>
       ) : state === "done" ? (
         <>
-          <h1 className="mt-3 text-title text-paper">You are unsubscribed</h1>
-          <p className="mt-4 font-sans text-body text-paper/70 leading-[1.6]">
+          <h1 className="mt-3 text-title text-ink">You are unsubscribed</h1>
+          <p className="mt-4 font-sans text-body text-quiet leading-[1.6]">
             You will not get {listName} from Purify again. Email about your orders, your membership, your account
             and your support messages still arrives, because those are about things you asked for or have with us.
           </p>
         </>
       ) : (
         <>
-          <h1 className="mt-3 text-title text-paper">Stop {listName}?</h1>
-          <p className="mt-4 font-sans text-body text-paper/70 leading-[1.6]">
+          <h1 className="mt-3 text-title text-ink">Stop {listName}?</h1>
+          <p className="mt-4 font-sans text-body text-quiet leading-[1.6]">
             One press and it stops. You can turn it back on any time from your account.
           </p>
           <button
@@ -90,7 +90,7 @@ export function UnsubscribeClient() {
               type="button"
               onClick={() => void unsubscribe("all")}
               disabled={state === "busy"}
-              className="mt-4 block font-sans text-detail text-paper/60 underline underline-offset-2 hover:text-paper disabled:opacity-40"
+              className="mt-4 block font-sans text-detail text-quiet underline underline-offset-2 hover:text-ink disabled:opacity-40"
             >
               Stop every optional Purify email instead
             </button>
@@ -98,7 +98,7 @@ export function UnsubscribeClient() {
           {error ? <p className="mt-4 font-sans text-detail text-red-300">{error}</p> : null}
         </>
       )}
-      <p className="mt-10 font-sans text-caption text-paper/50">
+      <p className="mt-10 font-sans text-caption text-quiet">
         {/* The Notifications screen (1.6), which holds the email choices on a
             phone and on the desktop alike. It was the Data tab, where a phone
             no longer draws them. */}

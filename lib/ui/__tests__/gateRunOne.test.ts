@@ -131,19 +131,19 @@ describe("words a reader can read", () => {
       ["components/start/StartHere.tsx", "w-8 shrink-0 text-center font-heading text-title"],
       ["components/start/liturgy/GuideSteps.tsx", "w-4 shrink-0 text-end font-semibold tabular-nums"],
       ["components/start/liturgy/GuideSheets.tsx", "w-5 shrink-0 text-end font-sans text-caption"],
-      ["app/(app)/councils/[slug]/[document]/page.tsx", '<p className="font-sans text-caption text-paper/'],
+      ["app/(app)/councils/[slug]/[document]/page.tsx", '<p className="font-sans text-caption text-quiet'],
       ["components/account/ExportLibrary.tsx", '{t("ui.gathering")}'],
     ];
     for (const [file, mark] of lines) {
       const cls = classNear(code(file), mark);
       expect(tooFaint(cls), `${file}: ${cls}`).toBe(false);
-      expect(cls, file).toMatch(/(?:^|\s)text-paper\/(?:45|50)(?:\s|$)/);
+      expect(cls, file).toMatch(/(?:^|\s)(?:text-quiet|text-paper\/(?:45|50))(?:\s|$)/);
     }
     // Community's house rules, under the feed and beside it.
     const community = code("components/community/CommunityClient.tsx");
     const rules = [...community.matchAll(/<p className="([^"]*)">\s*\{t\("community\.houseRules"\)\}/g)].map((m) => m[1]);
     expect(rules).toHaveLength(2);
-    for (const cls of rules) expect(cls).toMatch(/(?:^|\s)text-paper\/45(?:\s|$)/);
+    for (const cls of rules) expect(cls).toMatch(/(?:^|\s)(?:text-quiet|text-paper\/45)(?:\s|$)/);
   });
 
   it("the chant's closed tabs are the quiet, in every look", () => {
@@ -164,7 +164,7 @@ describe("a fasting mark that is on", () => {
     // ink at a share, the same for all three (2.1, round 12, 16: the days are marks).
     const src = code("components/fasting/FastingTrackerClient.tsx");
     expect(src).not.toMatch(/\b(?:text|bg|border|ring)-(?:emerald|crimson|sage|gold)/);
-    expect(src).toContain('m ? "bg-paper/15" : "ring-1 ring-paper/15",');
+    expect(src).toContain('m ? "bg-line" : "ring-1 ring-line",');
     // The calendar's own mark for the day is its own tone, never alone: beside the day's name (fastMeta.tsx).
     expect(src).toContain("const { Icon, rgb } = FAST_META[kind];");
   });
@@ -172,7 +172,7 @@ describe("a fasting mark that is on", () => {
   it("moves nothing when it changes: the two summary lines keep the taller line's height", () => {
     const src = code("components/fasting/FastingTrackerClient.tsx");
     // Both wordings stand in one grid cell and one is seen, so a line never changes height under the finger (it moved the marks 19px).
-    expect(src.match(/<span className="grid min-w-0 flex-1 font-sans text-detail leading-snug text-paper\/70">/g)).toHaveLength(2);
+    expect(src.match(/<span className="grid min-w-0 flex-1 font-sans text-detail leading-snug text-quiet">/g)).toHaveLength(2);
     expect(src.match(/className=\{`col-start-1 row-start-1 \$\{/g)).toHaveLength(4);
     expect(src).not.toMatch(/\{streak === 0\s*\?\s*t\("fasting\.streakNone"\)/);
     // With nothing kept the second line keeps its room and is not seen: it is never taken out of the page.

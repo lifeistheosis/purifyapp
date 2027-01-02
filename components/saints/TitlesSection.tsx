@@ -10,7 +10,7 @@ import { byPronoun, type Pronoun } from "@/lib/saints/pronoun";
 export function TitlesSection({ titles, pronoun, lang = "en" }: { titles: string[]; pronoun?: Pronoun; lang?: string }) {
   return (
     <section aria-labelledby="saint-titles">
-      <h2 id="saint-titles" className="text-title-sm leading-tight text-paper">
+      <h2 id="saint-titles" className="text-title-sm leading-tight text-ink">
         {byPronoun(pronoun, {
           his: <T k="saints.hisTitles" />,
           her: <T k="saints.herTitles" />,

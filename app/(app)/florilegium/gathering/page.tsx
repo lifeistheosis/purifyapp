@@ -20,7 +20,7 @@ export default function GatheringByQueryPage() {
           is (lib/florilegium/gatheringNow.ts). The bar stands outside the boundary below on purpose: in one of
           its own it arrived a beat after its page, and the page switch was pictured twice. */}
       <GatheringBar />
-      <section data-florilegium-page="gathering" className="bg-night px-5 pb-12 pt-6 md:px-8 md:py-14">
+      <section data-florilegium-page="gathering" className="px-5 pb-12 pt-4 md:px-8 md:py-14">
         <div className="mx-auto w-full max-w-[640px]">
           {/* The query is read on the device (useSearchParams). */}
           <ArrivalBoundary>

@@ -13,6 +13,8 @@
  --under: 73px;
  /* Where a halo high in a feast's icon begins (lib/today/firstScreen.ts, FEAST_PICTURES). */
  --halo: var(--under);
+ /* How tall the picture stands. */
+ --tall: max(52svh, 20rem);
  /* The picture is drawn up under the bar out of this box, and takes no box around it along: the page's own frame moved
     73px as it came. */
  display: flow-root;
@@ -29,6 +31,41 @@
 }
 .tf[data-app] {
  --under: calc(4rem + var(--inset-top, 0px));
+}
+/* A phone in the apps: the saint in his large place and the day's readings stand whole over the tab bar, so on a low one the
+   picture gives way and they do not. --rest is what stands under the picture, the bar and all; on a narrow phone a reading's
+   name takes two lines. A great feast has no saint's row, and keeps its icon as tall as it was. */
+@media (max-width: 767.98px) {
+ .tf[data-app]:not([data-part="feast"]) {
+  --rest: 25rem;
+  --tall: max(min(52svh, 100svh - var(--inset-bottom, 0px) - var(--rest)), 16rem);
+ }
+}
+@media (max-width: 400px) {
+ .tf[data-app]:not([data-part="feast"]) {
+  --rest: 26.1rem;
+ }
+}
+/* At 360 his title takes a second line as well, and so does the day's other saint. */
+@media (max-width: 374.98px) {
+ .tf[data-app]:not([data-part="feast"]) {
+  --rest: 27.3rem;
+ }
+}
+/* In a light look the drawing begins under the bar, so it needs more of the screen to be a picture at all. */
+@media (max-width: 767.98px) {
+ html[data-reading-mode="parchment"] .tf[data-app]:not([data-part="feast"]) {
+  --tall: max(min(52svh, 100svh - var(--inset-bottom, 0px) - var(--rest)), 17rem);
+ }
+}
+/* A phone on its side: the picture is a strip, so the greeting and Begin are on the screen with it. */
+@media (max-width: 1023.98px) and (max-height: 480px) {
+ .tf[data-app]:not([data-part="feast"]) {
+  --tall: 14rem;
+ }
+ html[data-reading-mode="parchment"] .tf[data-app]:not([data-part="feast"]) {
+  --tall: 17rem;
+ }
 }
 /* A tablet: its words begin where the bar's do. In the apps that is the column every part of Today stands in
    (TodayMobileV3.tsx and MobileHeader.tsx, 760 wide and 880 from 1024). */
@@ -50,7 +87,7 @@
 }
 .tf-pic {
  position: relative;
- height: max(52svh, 20rem);
+ height: var(--tall);
  overflow: hidden;
  background: var(--color-night);
 }
@@ -67,10 +104,22 @@
    the page, so the cut is not seen; a stubbier phone, which cuts it higher up, has a short phone's fade (below). */
 @media (max-width: 1023.98px) {
  .tf[data-app] .tf-pic {
-  height: calc(max(52svh, 20rem) - var(--tab-bar-took));
+  height: calc(var(--tall) - var(--tab-bar-took));
+ }
+ /* In a light look it is shorter by the bar too (app/pieces.css). */
+ html[data-reading-mode="parchment"] .tf.tf[data-app]:not([data-part="feast"]) .tf-pic {
+  height: calc(var(--tall) - var(--tab-bar-took) - 4rem - var(--inset-top, 0px));
  }
  .tf[data-app] .tf-pic img {
   height: max(52svh, 20rem);
+ }
+ /* The evening's church stands low in its drawing, over the night it is in: what the picture gives way comes off its sky.
+    In Dark, where the sky runs under the bar, half of it, so the church's cross stays under the bar's buttons. */
+ .tf[data-app][data-part="evening"] .tf-pic img {
+  top: calc((var(--tall) - max(52svh, 20rem)) / 2);
+ }
+ html[data-reading-mode="parchment"] .tf.tf[data-app][data-part="evening"]:not([data-part="feast"]) .tf-pic .print {
+  top: calc(var(--tall) - max(52svh, 20rem) - 30px);
  }
 }
 /* Before its address is written there is no picture, and no mark of a missing one. */
@@ -119,6 +168,22 @@
   }
  }
 }
+/* And so does every phone on which the picture gives way to what stands under it (--tall). */
+@media (max-width: 767.98px) and (max-height: 934px) {
+ .tf[data-app]:not([data-part="feast"]) .tf-pic {
+  -webkit-mask-image: linear-gradient(to bottom, #000 62%, rgb(0 0 0 / 0.72) 76%, rgb(0 0 0 / 0.28) 90%, transparent);
+  mask-image: linear-gradient(to bottom, #000 62%, rgb(0 0 0 / 0.72) 76%, rgb(0 0 0 / 0.28) 90%, transparent);
+ }
+}
+/* In a light look the picture is the shorter by the bar, so its foot is counted from below: it is gone where the day's line
+   begins, which is dark on the page there (app/pieces.css has the fade of a tall phone, and --sky). */
+@media (max-width: 767.98px) and (max-height: 934px), (max-width: 1023.98px) and (max-height: 480px) {
+ html[data-reading-mode="parchment"] .tf.tf[data-app]:not([data-part="feast"]) .tf-pic {
+  --foot: linear-gradient(to bottom, transparent 0, rgb(0 0 0 / 0.05) calc(var(--sky) * 0.1), rgb(0 0 0 / 0.18) calc(var(--sky) * 0.26), rgb(0 0 0 / 0.42) calc(var(--sky) * 0.46), rgb(0 0 0 / 0.72) calc(var(--sky) * 0.68), #000 var(--sky), #000 calc(100% - 5.4rem), rgb(0 0 0 / 0.78) calc(100% - 4.5rem), rgb(0 0 0 / 0.42) calc(100% - 3.5rem), rgb(0 0 0 / 0.14) calc(100% - 2.7rem), transparent calc(100% - 2rem));
+  -webkit-mask-image: var(--foot);
+  mask-image: var(--foot);
+ }
+}
 .tf-words {
  position: relative;
  margin-top: -2.25rem;
@@ -132,6 +197,29 @@
  line-height: 1.4;
  color: var(--soft);
  text-wrap: balance;
+}
+/* What the day's line says, each thing whole: "59 days until Pascha" goes to the next line, never "fast" without its "No".
+   The dot before a thing stands in the room between two. Where the thing begins a line there is none before it, and the
+   dot, left of the line then, is cut away. */
+.tf-things {
+ --gap: 0.82em;
+ display: flex;
+ flex-wrap: wrap;
+ column-gap: var(--gap);
+ clip-path: inset(-20px -100vw -20px 0);
+}
+[dir="rtl"] .tf-things {
+ clip-path: inset(-20px 0 -20px -100vw);
+}
+.tf-things > * {
+ position: relative;
+ min-width: 0;
+}
+.tf-dot {
+ position: absolute;
+ inset-inline-end: 100%;
+ width: var(--gap);
+ text-align: center;
 }
 .tf-line a {
  transition: color 200ms var(--ease-house);
@@ -259,7 +347,11 @@
  border-radius: 14px;
  background: var(--fill);
 }
-/* Where he has no picture yet, the cross stands for him, on a flat plate. */
+/* The cross holds the plate until his picture has come. One that cannot come (no connection, and none of his in the app)
+   leaves no plate behind: the name stands alone, as on a day whose saint has no picture at all. */
+.tf-plate:not(:has(img)) {
+ display: none;
+}
 .tf-cross {
  color: var(--quiet);
 }
@@ -288,6 +380,23 @@
  letter-spacing: -0.015em;
  color: var(--color-paper);
 }
+/* The feast of the day, over the saint whose icon stands for the day. */
+.tf-above {
+ margin-bottom: 5px;
+ font-size: 17px;
+ font-weight: 600;
+ line-height: 1.3;
+ color: var(--color-paper);
+ text-wrap: pretty;
+}
+/* Whom the calendar names first, on a day whose icon is another's. */
+.tf-also {
+ margin-top: 3px;
+ font-size: 15px;
+ line-height: 1.4;
+ color: var(--soft);
+ text-wrap: pretty;
+}
 .tf-hook {
  margin-top: 3px;
  font-size: 17px;
@@ -297,6 +406,13 @@
 }
 .tf-hook[data-said] {
  font-family: var(--font-serif);
+}
+/* Where the kept words stand, when they are not his own. */
+.tf-from {
+ display: inline-block;
+ font-family: var(--font-sans);
+ font-size: 15px;
+ color: var(--soft);
 }
 /* His name and his story are English in every language: where the page reads from the right they still stand beside him. */
 [dir="rtl"] .tf-tale > [dir="ltr"] {
@@ -519,11 +635,20 @@ html[data-reading-mode="parchment"] .tf {
  }
 }
 
-/* One card that asks, never two (../TodayMobileV3.tsx): the first that stands is the one shown. */
+/* One card that asks, never two (../TodayMobileV3.tsx): the first that stands is the one shown. What a card opens over the
+   page is no card: hidden with them, the question of a reader who skipped it never came, and the page stayed locked. */
 .one-ask {
  margin-top: calc(var(--spacing) * 5);
 }
 .one-ask:empty,
-.one-ask > :not(:first-child) {
+.one-ask > :not(:first-child):not([role="dialog"]) {
  display: none;
+}
+/* A day that is kept asks nothing: the account, and then the reminders, take its place, as on the website
+   (lib/onboarding/todayAsk.ts). */
+.one-ask:has(> [data-road-card="keep-card"]) > [data-first-step-kept] {
+ display: none;
+}
+.one-ask > [data-first-step-kept] ~ [data-road-card="keep-card"] {
+ display: block;
 }

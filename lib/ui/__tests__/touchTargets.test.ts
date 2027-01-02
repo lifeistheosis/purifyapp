@@ -670,7 +670,7 @@ describe("touch targets", () => {
     expect(wordsOnly(" {inner} ", new Set(), "const inner = (\n  <div className=\"flex\">")).toBe(false);
     expect(wordsOnly(" {s.title} ", new Set(), "const inner = (\n  <div>")).toBe(true);
     // A name it cannot read is not taken for a line of words; an arbitrary value's CSS is no name.
-    expect(unread("FLOR_ROW", new Map())).toBe(true);
+    expect(unread("ROW", new Map())).toBe(true);
     expect(unread("item(on)", new Map())).toBe(true);
     expect(unread('cn(PILL, "px-4")', new Map([["PILL", "min-h-11"]]))).toBe(false);
     expect(unread("hover:text-paper [transition-duration:var(--duration-fast)]", new Map())).toBe(false);
@@ -678,7 +678,7 @@ describe("touch targets", () => {
 
   it("reads a class string imported from the app's own modules, and a height the house's stylesheets give a class", () => {
     expect(fileConstants('import { CARD, PILL } from "@/components/ui/Graphite";').get("PILL")).toContain("ui-quiet");
-    expect(fileConstants('import { FLOR_ROW } from "@/components/florilegium/florStyle";').get("FLOR_ROW")).toContain("ui-row");
+    expect(fileConstants('import { PREMIUM_CTA } from "@/components/premium/PremiumUI";').get("PREMIUM_CTA")).toContain("ui-full");
     // The pieces are as tall as a finger or taller.
     for (const [piece, tall] of [["ui-full", 52], ["ui-quiet", 44], ["ui-icon", 44], ["ui-row", 52], ["ui-chip", 44], ["ui-switch", 44], ["ui-field", 52]] as const) expect(CSS_HEIGHT.get(piece), piece).toBe(tall);
     expect(readFileSync(join(ROOT, "app", "pieces.css"), "utf8")).toMatch(/\.ui-choice > li > \* \{[^}]*min-width: 44px;\s*min-height: 44px;/);

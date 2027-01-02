@@ -1,0 +1,7 @@
+{
+  "shots": [
+    { "say": "Light: the picture is printed in the look's own colors, and nothing stays black", "open": "/", "look": "parchment" },
+    { "say": "Roses: they stand whole at the end of the page, and the shadow at the foot is gone", "open": "/", "look": "rose", "do": [["end"]] },
+    { "say": "Olive: the shop, in the look's own colors", "open": "/shop/", "look": "olive" }
+  ]
+}

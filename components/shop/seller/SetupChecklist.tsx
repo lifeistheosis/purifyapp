@@ -42,7 +42,7 @@ export function SetupChecklist({ steps }: { steps: SetupStep[] }) {
   // Nothing left. Say so once and get out of the way.
   if (done === total) {
     return (
-      <p className="mt-5 font-serif text-body text-paper/60 leading-[1.6]">
+      <p className="mt-5 font-serif text-body text-quiet leading-[1.6]">
         {t("shop.setupAllDone")}
       </p>
     );
@@ -54,10 +54,10 @@ export function SetupChecklist({ steps }: { steps: SetupStep[] }) {
       className="ui-card mt-5"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 className="text-title text-paper">
+        <h2 className="text-title text-ink">
           {t("shop.setupTitle")}
         </h2>
-        <p className="font-sans text-caption tabular-nums text-paper/55">
+        <p className="font-sans text-caption tabular-nums text-quiet">
           {done}/{total} {t("shop.setupProgress")}
         </p>
       </div>
@@ -72,10 +72,10 @@ export function SetupChecklist({ steps }: { steps: SetupStep[] }) {
                 className={cn(
                   "flex gap-3.5 rounded-md border p-3.5 transition-colors",
                   step.done
-                    ? "border-paper/8 bg-transparent"
+                    ? "border-line bg-transparent"
                     : isNext
-                      ? "border-paper/40 bg-night-soft/70"
-                      : "border-paper/10 bg-night-soft/40",
+                      ? "border-quiet bg-card"
+                      : "border-line bg-card",
                 )}
               >
                 {/* State in form as well as colour: a filled check, an open
@@ -85,10 +85,10 @@ export function SetupChecklist({ steps }: { steps: SetupStep[] }) {
                   className={cn(
                     "mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border font-sans text-caption font-bold leading-none",
                     step.done
-                      ? "border-paper/50 bg-paper/20 text-paper"
+                      ? "border-quiet bg-line text-ink"
                       : isNext
-                        ? "border-paper/60 text-paper"
-                        : "border-paper/20 text-paper/35",
+                        ? "border-quiet text-ink"
+                        : "border-line text-quiet",
                   )}
                 >
                   {step.done ? "✓" : isNext ? "●" : "–"}
@@ -98,14 +98,14 @@ export function SetupChecklist({ steps }: { steps: SetupStep[] }) {
                   <p
                     className={cn(
                       "font-sans text-ui font-semibold",
-                      step.done ? "text-paper/55 line-through" : "text-paper",
+                      step.done ? "text-quiet line-through" : "text-ink",
                     )}
                   >
                     {t(copy.title)}
                   </p>
 
                   {!step.done ? (
-                    <p className="mt-1 font-serif text-body text-paper/65 leading-[1.55]">
+                    <p className="mt-1 font-serif text-body text-quiet leading-[1.55]">
                       {t(copy.body)}
                     </p>
                   ) : null}
@@ -113,7 +113,7 @@ export function SetupChecklist({ steps }: { steps: SetupStep[] }) {
                   {/* Which step is in the way, by name. "Not yet" tells
                       somebody nothing they can act on. */}
                   {step.blockedBy ? (
-                    <p className="mt-2 font-sans text-caption text-paper/45">
+                    <p className="mt-2 font-sans text-caption text-quiet">
                       {t("shop.setupWaitingOn")}:{" "}
                       {t(COPY[step.blockedBy].title).toLowerCase()}
                     </p>

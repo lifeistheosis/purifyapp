@@ -33,18 +33,18 @@ export function PrivacyText({ lang }: { lang: "en" | "de" }) {
 function PrivacyEn() {
   return (
     <>
- <h1 className="text-title leading-[1.12] text-balance text-paper">
+ <h1 className="text-title leading-[1.12] text-balance text-ink">
  <T k="privacy.h1" />
  </h1>
  {/* The heading is the catalog's, in the reader's language; from here on the
      text is English, and says so with its direction (build 90 note 4), so
      an Arabic reader reads it left to right, as English is set. */}
  <div lang="en" dir="ltr">
- <p className="mt-4 font-serif text-[17px] leading-[1.65] text-paper/80">
+ <p className="mt-4 font-serif text-[17px] leading-[1.65] text-ink">
  The short version is on the{" "}
  <Link
  href="/about"
- className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper"
+ className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink"
  >
  about page
  </Link>
@@ -54,11 +54,11 @@ function PrivacyEn() {
  it.
  </p>
  {/* Who runs Purify (his word of 2026-11-10; lib/legal/entity.ts). */}
- <p className="mt-3 font-serif text-[17px] leading-[1.65] text-paper/80">
+ <p className="mt-3 font-serif text-[17px] leading-[1.65] text-ink">
  Purify is run by {LEGAL_NAME}. To write to the company, use{" "}
  <a
  href={`mailto:${LEGAL_EMAIL}`}
- className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper"
+ className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink"
  >
  {LEGAL_EMAIL}
  </a>
@@ -68,17 +68,17 @@ function PrivacyEn() {
  <LegalContents />
 
  {/* Two account paths */}
- <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-ink">
  On this device vs signed in
  </h2>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  Purify works privately on this device with no account; signing in
  carries the days you have prayed and the names you pray for to
  every device, and with Purify Plus your highlights, notes and
  bookmarks too. When you open{" "}
  <Link
  href="/account"
- className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper"
+ className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink"
  >
  /account
  </Link>{" "}
@@ -87,18 +87,18 @@ function PrivacyEn() {
  </p>
  <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2">
  <div className="ui-card">
- <p className="mb-2 font-sans text-detail font-semibold text-paper">
+ <p className="mb-2 font-sans text-detail font-semibold text-ink">
  On this device (no account)
  </p>
- <p className="font-serif text-[16px] leading-[1.65] text-paper/88">
+ <p className="font-serif text-[16px] leading-[1.65] text-ink">
  Highlights, notes, bookmarks, your prayer streak, and reader
  preferences (font, size) are stored in your browser&rsquo;s{" "}
- <code className="font-mono text-ui text-paper/70">localStorage</code>.
+ <code className="font-mono text-ui text-quiet">localStorage</code>.
  We do not see or receive any of it. There is no row for you in
  our database. The trade-off: it lives on this device only, and
  goes away if you clear browser data.
  </p>
- <p className="mt-3 font-sans text-detail leading-[1.55] text-paper/60">
+ <p className="mt-3 font-sans text-detail leading-[1.55] text-quiet">
  To remove the name you claimed on this device, open /account
  and click &ldquo;Remove this name.&rdquo; To wipe all local
  data: on the website, clear this site&rsquo;s data in your
@@ -107,16 +107,16 @@ function PrivacyEn() {
  </p>
  </div>
  <div className="ui-card">
- <p className="mb-2 font-sans text-detail font-semibold text-paper">
+ <p className="mb-2 font-sans text-detail font-semibold text-ink">
  Signed in
  </p>
- <p className="font-serif text-[16px] leading-[1.65] text-paper/88">
+ <p className="font-serif text-[16px] leading-[1.65] text-ink">
  What you keep with your account goes to our Supabase Postgres
  database, so it reaches every device you sign in on. We store:
  your email (used to sign you in and to send confirmations on
  password/email changes), an Argon2 hash of your password
  (never the password itself), a display name, and a
- <code className="font-mono text-ui text-paper/70"> profiles </code>
+ <code className="font-mono text-ui text-quiet"> profiles </code>
  row with your account creation date, when the row last changed,
  a flag for whether you&rsquo;ve set a password, the language you
  chose (so your other devices and our emails use it), and your
@@ -130,12 +130,12 @@ function PrivacyEn() {
  you pray for travel as their own rows, and with Purify Plus so
  do highlights, notes and bookmarks. If you sign in with Google
  or Apple, we additionally store an
- <code className="font-mono text-ui text-paper/70"> identities </code>
+ <code className="font-mono text-ui text-quiet"> identities </code>
  row linking your account to that provider; we never see your
  Google/Apple password, only the OAuth token.
  </p>
  {/* 2.1, his yes of 2026-12-26 (docs/plans/v2.1/herald.md): lib/library/seenSync.ts. */}
- <p className="mt-3 font-serif text-[16px] leading-[1.65] text-paper/88">
+ <p className="mt-3 font-serif text-[16px] leading-[1.65] text-ink">
  Your account also remembers which new things in an update you have
  already seen, so no other device shows them to you as new again. It
  keeps only that: no time, and no device.
@@ -143,7 +143,7 @@ function PrivacyEn() {
  {/* 1.9, his yes to 59 (2026-11-10), word for word: what is kept while
  reading travels with Plus (supabase/migrations/20261110012059_user_kept.sql).
  Held by lib/admin/__tests__/privacyLines.test.ts. */}
- <p className="mt-3 font-serif text-[16px] leading-[1.65] text-paper/88">
+ <p className="mt-3 font-serif text-[16px] leading-[1.65] text-ink">
  With Purify Plus, what you keep while reading travels too: your
  progress in each reading plan, Remember the verse&rsquo;s schedule
  (which verse is due when, not its words), the quotes and your own
@@ -155,14 +155,14 @@ function PrivacyEn() {
  only your account can read or change, and it is deleted with your
  account.
  </p>
- <p className="mt-3 font-sans text-detail leading-[1.55] text-paper/60">
+ <p className="mt-3 font-sans text-detail leading-[1.55] text-quiet">
  To delete the account and every server-side row it created,
  use the &ldquo;Delete account&rdquo; button on /account. The
  deletion is immediate and cascades.
  </p>
  </div>
  </div>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  If you start on this device and later sign in, the days you have
  prayed and the names you pray for are kept with your account, and
  with Purify Plus your highlights, notes and bookmarks too;
@@ -170,7 +170,7 @@ function PrivacyEn() {
  this device. Signing out never deletes what is saved on the
  device.
  </p>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  Nothing in either path is sold, shared, or used to train models.
  The analytics described below are separate from both: they record
  page views in aggregate, without your account identity, whether you
@@ -179,8 +179,8 @@ function PrivacyEn() {
  {/* Sharing a journal page (1.9; his yes of 2026-11-09 to version B,
      docs/1.9-build/drafts/privacy-sharing.md): each sentence rests on
      app/api/journal/share, lib/journal/share.ts and the shared_pages SQL. */}
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
- <strong className="font-semibold text-paper">Sharing a journal page.</strong>{" "}
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
+ <strong className="font-semibold text-ink">Sharing a journal page.</strong>{" "}
  When you share a page, we keep a copy of it as it stood when you
  shared it, at its own link (purifyapp.net/p/...). Anyone with the
  link can read it. Search engines are kept away from it until we have
@@ -195,8 +195,8 @@ function PrivacyEn() {
      those terms are good", to docs/1.9-build/drafts/terms-posts.md, built
      on the campaigns chat's draft in campaigns-fable.md 4.7). What each
      sentence rests on is listed in the draft. */}
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
- <strong className="font-semibold text-paper">Prayer campaigns.</strong>{" "}
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
+ <strong className="font-semibold text-ink">Prayer campaigns.</strong>{" "}
  A prayer campaign is public unless you keep it to a circle: its
  title, the first name of the person it is for, what you wrote, its
  pictures, its place if you gave one, your updates, and the name and
@@ -207,13 +207,13 @@ function PrivacyEn() {
  asked to affirm that they, or their family, have given their
  blessing, and we keep the day you did.
  </p>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  Pictures are made again on our server before they are stored, which
  removes the place and the device a photo carries inside it, and a
  moderator looks at each one before it is shown. A place is a country
  and a town that you type; the app never asks where you are.
  </p>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  Who has added a campaign to their prayers is never shown, to its
  creator or to anyone, and no number of them is shown. If you are
  signed in, the campaigns you carry are kept with your account so
@@ -221,7 +221,7 @@ function PrivacyEn() {
  on your device alone. The name and the campaign&rsquo;s title are
  kept on your device while you carry it, and leave when it ends.
  </p>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  You can end a campaign, remove a picture, close its comments, or take
  the whole campaign down at any time. Taking it down deletes it from
  our servers with its pictures, updates and comments, and it leaves
@@ -236,15 +236,15 @@ function PrivacyEn() {
  with the campaign, and if you delete your account first, it stays
  without your name.
  </p>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  If a campaign names you, or someone in your care, and you did not
  agree to it, report it from its page or write to{" "}
- <a href={`mailto:${SUPPORT_EMAIL}`} className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper">{SUPPORT_EMAIL}</a> and we will take it down. If a picture in it is yours and
+ <a href={`mailto:${SUPPORT_EMAIL}`} className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink">{SUPPORT_EMAIL}</a> and we will take it down. If a picture in it is yours and
  was used without your permission, write to{" "}
- <a href={`mailto:${LEGAL_EMAIL}`} className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper">{LEGAL_EMAIL}</a>. Our terms say what you agree to when you post.
+ <a href={`mailto:${LEGAL_EMAIL}`} className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink">{LEGAL_EMAIL}</a>. Our terms say what you agree to when you post.
  </p>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
- <strong className="font-semibold text-paper">Community.</strong>{" "}
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
+ <strong className="font-semibold text-ink">Community.</strong>{" "}
  Posts and replies in the Community are public: anyone can read them,
  in the apps and on our website, with the name and picture your
  profile had when you posted. Your profile is public too, its name,
@@ -257,16 +257,16 @@ function PrivacyEn() {
  </p>
 
  {/* What we record */}
- <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-ink">
  What we record
  </h2>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  The only thing the site records about a visit is an anonymous,
  ephemeral session, used for the small &ldquo;who is reading
  right now&rdquo; view that helps us understand whether the work
  is finding anyone. From your browser, on every page load:
  </p>
- <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-paper/88 marker:text-paper/40">
+ <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-ink marker:text-quiet">
  <li>
  A random <em>session id</em> the browser generates on first
  visit, kept in <code>sessionStorage</code> for the tab&rsquo;s
@@ -289,11 +289,11 @@ function PrivacyEn() {
                 the page then takes it off the address in your browser.
               </li>
  </ul>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  On the server, when a session is first seen, we additionally
  derive and store:
  </p>
- <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-paper/88 marker:text-paper/40">
+ <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-ink marker:text-quiet">
  <li>
  Your <em>user-agent</em> string (browser + OS), truncated to
  300 characters. Used to tell phones from computers and our apps from the website, and to see when a visit came through another app&rsquo;s built-in browser. Our Windows app also says that it is the Windows app, and we note that beside it.
@@ -305,7 +305,7 @@ function PrivacyEn() {
  href="https://ipwho.is/"
  target="_blank"
  rel="noopener noreferrer"
- className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper"
+ className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink"
  >ipwho.is</a>. Your IP itself is <em>not</em> stored; only the
  city-level fields above are.
  </li>
@@ -320,7 +320,7 @@ function PrivacyEn() {
  </ul>
  {/* Ambassador links, added 2026-09-30 with the ambassador program
  (lib/ambassadors). Worded to match exactly what the code keeps. */}
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  <em>Ambassador links.</em> Some readers are invited to share the
  Purify shop as ambassadors, with a link ending in{" "}
  <code>?ref=</code> and their code. If you arrive through one, we
@@ -334,14 +334,14 @@ function PrivacyEn() {
  </p>
  {/* Email taps, added 2026-12-20 with the email tap counter (lib/analytics/taps.ts; his yes,
  docs/overseer-log.md 01:38). His words, as he said yes to them. */}
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  When you open a link from one of our emails, we also add one to a
  count for that email and the page the link opened, for that day. It
  counts taps, not people: nothing about you, your account, your device
  or your visit is kept with it, and it is never joined to the session
  above.
  </p>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  If you sign in, Supabase stores the email address you signed in
  with and the rows you create: the days you have prayed and the
  names you pray for, and with Purify Plus your highlights, notes
@@ -350,10 +350,10 @@ function PrivacyEn() {
  </p>
 
  {/* What we don't */}
- <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-ink">
  What we don&rsquo;t
  </h2>
- <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-paper/88 marker:text-paper/40">
+ <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-ink marker:text-quiet">
  <li>No third-party advertising. No ad SDKs, no ad cookies.</li>
  <li>No behavioral profile, no cross-site tracking, no fingerprinting.</li>
  <li>
@@ -405,7 +405,7 @@ function PrivacyEn() {
  part of it. Our{" "}
  <Link
  href={websiteHref("/robots.txt")}
- className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper"
+ className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink"
  >
  robots policy
  </Link>{" "}
@@ -414,10 +414,10 @@ function PrivacyEn() {
  </ul>
 
  {/* Where it lives */}
- <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-ink">
  Where it lives
  </h2>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  All session and pageview rows are written to a Supabase Postgres
  database we control, in two tables: <code>analytics_sessions</code>{" "}
  (one row per session, with the coarse geo + user-agent) and{" "}
@@ -427,7 +427,7 @@ function PrivacyEn() {
  browser. A small admin page lets us see the live counts; it is
  the only reader.
  </p>
-<p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+<p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  Today&rsquo;s Catechism adds two aggregate tables, and neither
  holds a person. <code>quiz_question_stats</code> keeps, per
  question, how many times it was shown and how many times it was
@@ -440,7 +440,7 @@ function PrivacyEn() {
  you, and deleted with it. If you are not, they stay on your
  device and only the two counters above leave it.
 </p>
-<p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+<p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  The welcome questions are counted in the same table, so we can
  see where new readers come from and what helps them: each screen
  reached, each answer given, a skip, a finish, and, from your own
@@ -455,7 +455,7 @@ function PrivacyEn() {
  answers about your faith, how familiar you are with Orthodox
  Christianity and your background, are not kept with it.
 </p>
-<p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+<p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  The screens are counted in the same table, so we can see where
  reading stops and whether new readers come back. When you put the
  app away or close the page, one row says what kind of screen was
@@ -474,7 +474,7 @@ function PrivacyEn() {
  {/* 1.9 (lib/analytics/lockCounting.ts). Drafted for the owner's word
  before the release, and listed in the 1.9 letter, as "Changes to this
  page" below promises. */}
-<p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+<p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  What Purify Plus is wanted for is counted in the same table. When
  you tap something that needs Plus, one row says which feature it
  was (&ldquo;Reading plans&rdquo;, &ldquo;Ambience&rdquo;), never
@@ -488,7 +488,7 @@ function PrivacyEn() {
 </p>
  {/* 1.9, admin item A5 (lib/analytics/featureCounting.ts): the owner's line
  of 2026-11-09, word for word, listed in the 1.9 letter. */}
-<p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+<p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  We count, without your name, which Bible translations are downloaded,
  which reading plans are begun and finished, how many journal pages are
  written and shared, and which version of the app is in use.
@@ -498,14 +498,14 @@ function PrivacyEn() {
  the line on errors as he approved it again on 2026-11-10 (82a), naming
  what a report keeps and when it goes. A test holds them
  (lib/admin/__tests__/privacyLines.test.ts). */}
-<p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+<p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  When something fails, Purify keeps a short report: what failed and
  the error it gave, the page, the app version and the kind of device,
  never who you are. Anything in it that looks like an email address
  or a phone number is removed first, and each report is deleted after
  14 days.
 </p>
-<p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+<p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  When a search finds nothing, we keep the words you searched, never
  who you are, for 90 days, so we can add what readers are looking
  for. Anything that looks like an email address or a phone number is
@@ -515,7 +515,7 @@ function PrivacyEn() {
     listed in the 1.9 letter. A test holds it
     (lib/admin/__tests__/privacyLines.test.ts). No test of two versions
     runs before it is on this page. */}
-<p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+<p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
   Sometimes two readers are shown a different version of the same
   screen, so we can learn which one helps. Which version your device
   shows is decided on your device, by a random number that never
@@ -528,7 +528,7 @@ function PrivacyEn() {
     140, his "all recs" of 2026-11-10, word for word, listed in the 1.9
     letter. A test holds them, and the counts are sent only while they
     stand here (lib/analytics/__tests__/moreCounting.test.ts). */}
-<p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+<p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
   The first time a device finishes a prayer or a chapter, one row says
   which of the two it was and how many days after it first opened
   Purify. The steps of a first week are counted the same way: which
@@ -538,7 +538,7 @@ function PrivacyEn() {
   on or off, one row says so and where. The note your device sends
   when you come back also says whether reminders were on.
 </p>
-<p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+<p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
   In the Plus sheet, one row says when a feature&rsquo;s Try it was
   opened and when the button to subscribe was tapped, with the feature
   the sheet was opened on. A purchase made on the pricing page is
@@ -554,10 +554,10 @@ function PrivacyEn() {
  these rows at 90 days. That job (docs/operations/analytics-retention.md)
  was never switched on, and the owner chose to have the page say what
  happens rather than start it. */}
- <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-ink">
  How long we keep it
  </h2>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  We keep the anonymous visit data: the session and pageview rows,
  and the counts described above (the catechism, the welcome
  questions, the screens, what Purify Plus is wanted for, the Bibles
@@ -570,7 +570,7 @@ function PrivacyEn() {
  exists; deleting your account from{" "}
  <Link
  href="/account"
- className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper"
+ className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink"
  >
  /account
  </Link>{" "}
@@ -578,10 +578,10 @@ function PrivacyEn() {
  </p>
 
  {/* Third parties */}
- <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-ink">
  Third parties the site touches
  </h2>
- <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-paper/88 marker:text-paper/40">
+ <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-ink marker:text-quiet">
  <li>
  <strong>Supabase</strong>, hosted Postgres and auth. Stores
  your sync data and the anonymous analytics tables.
@@ -598,7 +598,7 @@ function PrivacyEn() {
  translations (KJV, Brenton LXX) never touch this. See{" "}
  <Link
  href="/about"
- className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper"
+ className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink"
  >
  /about
  </Link>{" "}
@@ -626,14 +626,14 @@ function PrivacyEn() {
  </ul>
 
  {/* The shop & payments */}
- <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-ink">
  The EIKON shop and payments
  </h2>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  When you buy from EIKON we collect only what an order needs, and we
  share it only with the providers that fulfill it. We never sell it.
  </p>
- <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-paper/88 marker:text-paper/40">
+ <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-ink marker:text-quiet">
  <li>
  <strong>Order &amp; shipping details</strong>, the items you buy,
  totals, status, and the name, email, and shipping address you enter
@@ -686,21 +686,21 @@ function PrivacyEn() {
  </ul>
 
  {/* Prayer features — what's local, what's synced */}
- <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-ink">
  The prayer features
  </h2>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  The morning and evening rules, the Jesus
  Prayer lessons, and the diptychs are all local-first. By default
  every count, every check-off, every name on your diptych lives
  in your browser&rsquo;s <code>localStorage</code> on this device
  and never reaches us. Specifically:
  </p>
- <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-paper/88 marker:text-paper/40">
+ <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-ink marker:text-quiet">
  <li>
  <em>Rule completions</em>: the dates you finished the morning
  or evening rule, kept under{" "}
- <code className="font-mono text-ui text-paper/70">
+ <code className="font-mono text-ui text-quiet">
  purify.prayers.&#123;ruleId&#125;.dates
  </code>{" "}
  (a rolling 30-day list, no streak integer).
@@ -709,18 +709,18 @@ function PrivacyEn() {
  <em>Prayer rope sessions</em>, recorded before the prayer rope
  was removed in version 1.6: each session&rsquo;s knot count
  and the prayer line you chose, under{" "}
- <code className="font-mono text-ui text-paper/70">
+ <code className="font-mono text-ui text-quiet">
  purify.rope.sessions
  </code>. Nothing new is recorded.
  </li>
  <li>
  <em>Diptychs</em>: the lists of those for whom you pray (living
  + reposed), under{" "}
- <code className="font-mono text-ui text-paper/70">
+ <code className="font-mono text-ui text-quiet">
  purify.intentions.living
  </code>{" "}
  and{" "}
- <code className="font-mono text-ui text-paper/70">
+ <code className="font-mono text-ui text-quiet">
  purify.intentions.departed
  </code>. These are plain JSON in your browser; we are not
  pretending they are encrypted at rest.
@@ -732,7 +732,7 @@ function PrivacyEn() {
  (Google for Chrome / Firefox / Edge; Mozilla for Firefox on
  Linux; Apple for Safari). We store that endpoint, the keys it
  returned, and the two times you picked, in a{" "}
- <code className="font-mono text-ui text-paper/70">
+ <code className="font-mono text-ui text-quiet">
  push_subscriptions
  </code>{" "}
  table. We do not send notification content through any third
@@ -740,13 +740,13 @@ function PrivacyEn() {
  our server. Turn it off at any time on the same page.
  </li>
  </ul>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  If you sign in, the same shapes mirror to
  four Supabase tables:{" "}
- <code className="font-mono text-ui text-paper/70">prayer_completions</code>,{" "}
- <code className="font-mono text-ui text-paper/70">intentions_living</code>,{" "}
- <code className="font-mono text-ui text-paper/70">intentions_departed</code>,{" "}
- <code className="font-mono text-ui text-paper/70">rope_sessions</code>{" "}
+ <code className="font-mono text-ui text-quiet">prayer_completions</code>,{" "}
+ <code className="font-mono text-ui text-quiet">intentions_living</code>,{" "}
+ <code className="font-mono text-ui text-quiet">intentions_departed</code>,{" "}
+ <code className="font-mono text-ui text-quiet">rope_sessions</code>{" "}
  so the data follows you across devices. Each has the
  same row-level lock as bookmarks and annotations (your rows only
  visible to your <code>auth.uid()</code>). They are never joined to
@@ -754,22 +754,22 @@ function PrivacyEn() {
  </p>
 
  {/* AI bots */}
- <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-ink">
  The AI-crawler policy
  </h2>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  This is a policy about the published library, not about you.
  Nothing in this section touches your account, your reading, your
  notes, or your bookmarks, which are never given to anyone.{" "}
  <Link
  href={websiteHref("/robots.txt")}
- className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper"
+ className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink"
  >Our robots file</Link>{" "}
  sorts AI agents into three groups, and it is the whole rule.
  </p>
- <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-paper/88 marker:text-paper/40">
+ <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-ink marker:text-quiet">
  <li>
- <strong className="font-semibold text-paper">
+ <strong className="font-semibold text-ink">
  The saints are open, training included.
  </strong>{" "}
  The lives, the writings, and the quotations under{" "}
@@ -785,7 +785,7 @@ function PrivacyEn() {
  the site.
  </li>
  <li>
- <strong className="font-semibold text-paper">
+ <strong className="font-semibold text-ink">
  The rest of the library is open to AI search and to
  assistants a reader sent.
  </strong>{" "}
@@ -800,7 +800,7 @@ function PrivacyEn() {
  instead of the page.
  </li>
  <li>
- <strong className="font-semibold text-paper">
+ <strong className="font-semibold text-ink">
  Scripture is closed to all of them.
  </strong>{" "}
  The licensed-Scripture publishers require that their text not
@@ -810,7 +810,7 @@ function PrivacyEn() {
  unchanged from our first robots file.
  </li>
  </ul>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  When a model quotes a Father from these pages, the honest
  attribution is to the saint and to the public-domain translation.
  Purify never writes patristic text and never paraphrases it, so a
@@ -818,16 +818,16 @@ function PrivacyEn() {
  plain-language summary of all of this for machine readers at{" "}
  <Link
  href={websiteHref("/llms.txt")}
- className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper"
+ className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink"
  >/llms.txt</Link>, and we will keep adding newly discovered
  agents to whichever group fits them.
  </p>
 
  {/* Browser storage */}
- <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-ink">
  What lives in your browser
  </h2>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  If you aren&rsquo;t signed in, your reader preferences (font,
  size, translation choice), your bookmarks, and any streak counters
  are kept in your browser&rsquo;s <code>localStorage</code> on
@@ -836,16 +836,16 @@ function PrivacyEn() {
  </p>
 
  {/* Changes */}
- <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-ink">
  Changes to this page
  </h2>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  If we change what is recorded, or add a third party that sees
  your traffic, this page is updated first and the change is
  listed in the next{" "}
  <Link
  href="/whats-new"
- className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper"
+ className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink"
  >
  /whats-new
  </Link>{" "}
@@ -853,10 +853,10 @@ function PrivacyEn() {
  </p>
  {/* Call 32, his yes of 2026-11-11 ("yes privacy and phone voice in v1.9").
      Held by lib/admin/__tests__/privacyLines.test.ts. */}
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  With 1.9:
  </p>
- <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-paper/88 marker:text-paper/40">
+ <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-ink marker:text-quiet">
  <li>
  Buy Me a Coffee is no longer listed: the Support page asks for
  no donation.
@@ -873,24 +873,24 @@ function PrivacyEn() {
  </ul>
 
  {/* Offline cache */}
- <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-ink">
  Offline cache (the service worker)
  </h2>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  If you add Purify to your home screen, a small service worker
- (<code className="font-mono text-ui text-paper/70">/sw.js</code>)
+ (<code className="font-mono text-ui text-quiet">/sw.js</code>)
  caches the pages and assets you&rsquo;ve already visited so the
  app keeps working on a bad signal. Caches are named
- {" "}<code className="font-mono text-ui text-paper/70">purify-v*-html</code>,
- {" "}<code className="font-mono text-ui text-paper/70">purify-v*-static</code>,
- and {" "}<code className="font-mono text-ui text-paper/70">purify-v*-assets</code>.
+ {" "}<code className="font-mono text-ui text-quiet">purify-v*-html</code>,
+ {" "}<code className="font-mono text-ui text-quiet">purify-v*-static</code>,
+ and {" "}<code className="font-mono text-ui text-quiet">purify-v*-assets</code>.
  They store only public, public-domain page HTML, the Next.js
  build output, fonts, saint icons, and the manifest. Authenticated
  API calls (Supabase, our analytics endpoint, the licensed
  translation API) are never intercepted and never cached, so your
  session stays on the network where it belongs.
  </p>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  To clear the cache, uninstall the home-screen app, or in your
  browser settings, clear site data for the Purify origin. We can
  also bump the cache version on a release, which evicts the old
@@ -898,12 +898,12 @@ function PrivacyEn() {
  </p>
 
  {/* Closing */}
- <div className="mt-12 border-t border-paper/8 pt-6">
- <p className="font-serif text-[16.5px] leading-[1.7] text-paper/75">
+ <div className="mt-12 border-t border-line pt-6">
+ <p className="font-serif text-[16.5px] leading-[1.7] text-quiet">
  Questions, corrections, or a privacy concern? Write to{" "}
  <a
  href={`mailto:${LEGAL_EMAIL}`}
- className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper"
+ className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink"
  >
  {LEGAL_EMAIL}
  </a>{" "}
@@ -922,16 +922,16 @@ function PrivacyEn() {
 function PrivacyDe() {
   return (
     <>
- <h1 className="text-title leading-[1.12] text-balance text-paper">
+ <h1 className="text-title leading-[1.12] text-balance text-ink">
  Was wir aufzeichnen und was nicht.
  </h1>
  {/* Its own language, as the English says its own: the two keep one shape. */}
  <div lang="de" dir="ltr">
- <p className="mt-4 font-serif text-[17px] leading-[1.65] text-paper/80">
+ <p className="mt-4 font-serif text-[17px] leading-[1.65] text-ink">
  Die Kurzfassung steht auf der{" "}
  <Link
  href="/about"
- className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper"
+ className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink"
  >
  Über-Seite
  </Link>
@@ -941,12 +941,12 @@ function PrivacyDe() {
  schreib uns; wir bringen es in Ordnung.
  </p>
  {/* Wer Purify betreibt (sein Wort vom 2026-11-10; lib/legal/entity.ts). */}
- <p className="mt-3 font-serif text-[17px] leading-[1.65] text-paper/80">
+ <p className="mt-3 font-serif text-[17px] leading-[1.65] text-ink">
  Purify wird von der {LEGAL_NAME} betrieben. Du erreichst das
  Unternehmen unter{" "}
  <a
  href={`mailto:${LEGAL_EMAIL}`}
- className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper"
+ className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink"
  >
  {LEGAL_EMAIL}
  </a>
@@ -956,17 +956,17 @@ function PrivacyDe() {
  <LegalContents />
 
  {/* Two account paths */}
- <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-ink">
  Auf diesem Gerät oder angemeldet
  </h2>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  Purify funktioniert privat auf diesem Gerät, ohne Konto; die
  Anmeldung bringt die Tage, an denen du gebetet hast, und die Namen,
  für die du betest, auf jedes Gerät, und mit Purify Plus auch deine
  Markierungen, Notizen und Lesezeichen. Wenn du{" "}
  <Link
  href="/account"
- className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper"
+ className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink"
  >
  /account
  </Link>{" "}
@@ -975,19 +975,19 @@ function PrivacyDe() {
  </p>
  <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2">
  <div className="ui-card">
- <p className="mb-2 font-sans text-detail font-semibold text-paper">
+ <p className="mb-2 font-sans text-detail font-semibold text-ink">
  Auf diesem Gerät (ohne Konto)
  </p>
- <p className="font-serif text-[16px] leading-[1.65] text-paper/88">
+ <p className="font-serif text-[16px] leading-[1.65] text-ink">
  Markierungen, Notizen, Lesezeichen, deine Gebets-Strähne und die
  Lese-Einstellungen (Schrift, Größe) werden im{" "}
- <code className="font-mono text-ui text-paper/70">localStorage</code>{" "}
+ <code className="font-mono text-ui text-quiet">localStorage</code>{" "}
  deines Browsers gespeichert. Wir sehen oder empfangen nichts
  davon. Es gibt keine Zeile für dich in unserer Datenbank. Die
  Kehrseite: es lebt nur auf diesem Gerät und geht verloren, wenn
  du die Browserdaten löschst.
  </p>
- <p className="mt-3 font-sans text-detail leading-[1.55] text-paper/60">
+ <p className="mt-3 font-sans text-detail leading-[1.55] text-quiet">
  Um den Namen zu entfernen, den du auf diesem Gerät gewählt hast,
  öffne /account und tippe auf &bdquo;Diesen Namen
  entfernen&ldquo;. Um alle lokalen Daten zu löschen: auf der
@@ -997,17 +997,17 @@ function PrivacyDe() {
  </p>
  </div>
  <div className="ui-card">
- <p className="mb-2 font-sans text-detail font-semibold text-paper">
+ <p className="mb-2 font-sans text-detail font-semibold text-ink">
  Angemeldet
  </p>
- <p className="font-serif text-[16px] leading-[1.65] text-paper/88">
+ <p className="font-serif text-[16px] leading-[1.65] text-ink">
  Was du mit deinem Konto behältst, geht in unsere
  Supabase-Postgres-Datenbank, damit es jedes Gerät erreicht, auf
  dem du dich anmeldest. Wir speichern: deine E-Mail (um dich
  anzumelden und um Bestätigungen bei Passwort- oder
  E-Mail-Änderungen zu senden), einen Argon2-Hash deines Passworts
  (nie das Passwort selbst), einen Anzeigenamen und eine{" "}
- <code className="font-mono text-ui text-paper/70">profiles</code>
+ <code className="font-mono text-ui text-quiet">profiles</code>
  -Zeile mit dem Erstellungsdatum deines Kontos, dem Zeitpunkt, an dem
  die Zeile zuletzt geändert wurde, einem Kennzeichen, ob du ein
  Passwort gesetzt hast, der Sprache, die du gewählt hast (damit
@@ -1023,18 +1023,18 @@ function PrivacyDe() {
  die du betest, wandern als eigene Zeilen, und mit Purify Plus auch
  Markierungen, Notizen und Lesezeichen. Wenn du dich mit Google
  oder Apple anmeldest, speichern wir zusätzlich eine{" "}
- <code className="font-mono text-ui text-paper/70">identities</code>
+ <code className="font-mono text-ui text-quiet">identities</code>
  -Zeile, die dein Konto mit jenem Anbieter verbindet; wir sehen
  nie dein Google- oder Apple-Passwort, nur das OAuth-Token.
  </p>
  {/* 2.1, his yes of 2026-12-26 with the English (docs/plans/v2.1/herald.md). */}
- <p className="mt-3 font-serif text-[16px] leading-[1.65] text-paper/88">
+ <p className="mt-3 font-serif text-[16px] leading-[1.65] text-ink">
  Dein Konto merkt sich auch, welche Neuheiten eines Updates du schon
  gesehen hast, damit kein anderes Gerät sie dir noch einmal als neu
  zeigt. Es behält nur das: keine Zeit und kein Gerät.
  </p>
  {/* 1.9, his yes to 59 (2026-11-10), word for word in German. */}
- <p className="mt-3 font-serif text-[16px] leading-[1.65] text-paper/88">
+ <p className="mt-3 font-serif text-[16px] leading-[1.65] text-ink">
  Mit Purify Plus wandert auch mit, was du beim Lesen behältst: dein
  Fortschritt in jedem Leseplan, der Plan von &bdquo;Den Vers auswendig
  lernen&ldquo; (welcher Vers wann dran ist, nicht sein Wortlaut), die
@@ -1046,7 +1046,7 @@ function PrivacyDe() {
  Fokus). Jedes davon ist ein kleiner Eintrag, den nur dein Konto lesen
  oder ändern kann und der mit deinem Konto gelöscht wird.
  </p>
- <p className="mt-3 font-sans text-detail leading-[1.55] text-paper/60">
+ <p className="mt-3 font-sans text-detail leading-[1.55] text-quiet">
  Um das Konto und jede serverseitige Zeile, die es angelegt hat,
  zu löschen, benutze die Schaltfläche &bdquo;Konto löschen&ldquo;
  auf /account. Die Löschung geschieht sofort und erfasst alles,
@@ -1054,7 +1054,7 @@ function PrivacyDe() {
  </p>
  </div>
  </div>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  Wenn du auf diesem Gerät beginnst und dich später anmeldest,
  werden die Tage, an denen du gebetet hast, und die Namen, für die du
  betest, mit deinem Konto bewahrt, und mit Purify Plus auch deine
@@ -1062,14 +1062,14 @@ function PrivacyDe() {
  entfernt. Dein Kalenderstil bleibt auf diesem Gerät. Die Abmeldung
  löscht niemals, was auf dem Gerät gespeichert ist.
  </p>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  Nichts auf beiden Wegen wird verkauft, geteilt oder zum Training
  von Modellen gebraucht. Die unten beschriebene Analytik ist von
  beiden getrennt: sie zeichnet Seitenaufrufe in Summe auf, ohne
  deine Konto-Identität, ob du angemeldet bist oder nicht.
  </p>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
- <strong className="font-semibold text-paper">Eine Journalseite teilen.</strong>{" "}
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
+ <strong className="font-semibold text-ink">Eine Journalseite teilen.</strong>{" "}
  Wenn du eine Seite teilst, behalten wir eine Kopie davon, so wie sie
  beim Teilen war, unter einem eigenen Link (purifyapp.net/p/...).
  Jeder mit dem Link kann sie lesen. Suchmaschinen halten wir von ihr
@@ -1082,8 +1082,8 @@ function PrivacyDe() {
  Wenn du dein Konto löschst, werden alle Seiten gelöscht, die du
  geteilt hast, mit ihren Meldungen.
  </p>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
- <strong className="font-semibold text-paper">Gebetsaktionen.</strong>{" "}
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
+ <strong className="font-semibold text-ink">Gebetsaktionen.</strong>{" "}
  Eine Gebetsaktion ist öffentlich, es sei denn, du beschränkst sie
  auf einen Kreis: ihr Titel, der Vorname des Menschen, für den gebetet
  wird, dein Text, ihre Bilder, ihr Ort, falls du einen angibst, deine
@@ -1095,14 +1095,14 @@ function PrivacyDe() {
  dass dieser Mensch oder seine Familie den Segen dazu gegeben hat, und
  wir speichern den Tag, an dem du das bestätigt hast.
  </p>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  Bilder werden auf unserem Server neu erzeugt, bevor sie gespeichert
  werden. Dabei gehen der Ort und das Gerät verloren, die ein Foto in
  sich trägt, und ein Moderator sieht sich jedes Bild an, bevor es
  gezeigt wird. Ein Ort besteht aus einem Land und einer Stadt, die du
  selbst eintippst; die App fragt nie, wo du bist.
  </p>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  Wer eine Gebetsaktion in seine Gebete aufgenommen hat, wird niemandem
  gezeigt, auch nicht dem, der sie angelegt hat, und keine Zahl davon
  wird gezeigt. Bist du angemeldet, werden die Gebetsaktionen, die du
@@ -1111,7 +1111,7 @@ function PrivacyDe() {
  deinem Gerät. Der Name und der Titel der Gebetsaktion liegen auf deinem
  Gerät, solange du sie mitträgst, und verschwinden, wenn sie endet.
  </p>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  Du kannst eine Gebetsaktion jederzeit beenden, ein Bild entfernen, ihre
  Kommentare schließen oder die ganze Gebetsaktion löschen. Beim Löschen
  wird sie mit ihren Bildern, Neuigkeiten und Kommentaren von unseren
@@ -1128,16 +1128,16 @@ function PrivacyDe() {
  Moderator sie prüfen kann; sie wird mit der Gebetsaktion gelöscht, und
  wenn du vorher dein Konto löschst, bleibt sie ohne deinen Namen.
  </p>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  Nennt eine Gebetsaktion dich oder einen Menschen in deiner Obhut, ohne
  dass du zugestimmt hast, melde sie auf ihrer Seite oder schreib an{" "}
- <a href={`mailto:${SUPPORT_EMAIL}`} className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper">{SUPPORT_EMAIL}</a>, und wir nehmen sie herunter. Gehört dir ein Bild darin,
+ <a href={`mailto:${SUPPORT_EMAIL}`} className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink">{SUPPORT_EMAIL}</a>, und wir nehmen sie herunter. Gehört dir ein Bild darin,
  das ohne deine Erlaubnis verwendet wurde, schreib an{" "}
- <a href={`mailto:${LEGAL_EMAIL}`} className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper">{LEGAL_EMAIL}</a>. Was du zusagst, wenn du etwas veröffentlichst, steht in
+ <a href={`mailto:${LEGAL_EMAIL}`} className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink">{LEGAL_EMAIL}</a>. Was du zusagst, wenn du etwas veröffentlichst, steht in
  unseren Nutzungsbedingungen.
  </p>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
- <strong className="font-semibold text-paper">Gemeinschaft.</strong>{" "}
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
+ <strong className="font-semibold text-ink">Gemeinschaft.</strong>{" "}
  Beiträge und Antworten in der Gemeinschaft sind öffentlich: Jeder
  kann sie lesen, in den Apps und auf unserer Website, mit dem Namen
  und dem Bild, die dein Profil hatte, als du sie geschrieben hast.
@@ -1153,17 +1153,17 @@ function PrivacyDe() {
  </p>
 
  {/* What we record */}
- <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-ink">
  Was wir aufzeichnen
  </h2>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  Das Einzige, was die Seite über einen Besuch aufzeichnet, ist eine
  anonyme, vergängliche Sitzung, die für die kleine &bdquo;Wer liest
  gerade jetzt&ldquo;-Ansicht gebraucht wird, die uns hilft zu
  verstehen, ob die Arbeit jemanden findet. Vom Browser, bei jedem
  Seitenaufruf:
  </p>
- <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-paper/88 marker:text-paper/40">
+ <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-ink marker:text-quiet">
  <li>
  Eine zufällige <em>Sitzungs-Kennung</em>, die der Browser beim
  ersten Besuch erzeugt, in <code>sessionStorage</code> für die
@@ -1191,11 +1191,11 @@ function PrivacyDe() {
  deinem Browser.
  </li>
  </ul>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  Auf dem Server leiten wir zusätzlich, wenn eine Sitzung erstmals
  gesehen wird, ab und speichern:
  </p>
- <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-paper/88 marker:text-paper/40">
+ <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-ink marker:text-quiet">
  <li>
  Deinen <em>User-Agent</em>-String (Browser + Betriebssystem),
  auf 300 Zeichen gekürzt. Wird benutzt, um Telefone von Computern
@@ -1212,7 +1212,7 @@ function PrivacyDe() {
  href="https://ipwho.is/"
  target="_blank"
  rel="noopener noreferrer"
- className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper"
+ className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink"
  >
  ipwho.is
  </a>
@@ -1230,7 +1230,7 @@ function PrivacyDe() {
  </li>
  </ul>
  {/* Ambassador links, as the English page has them since 2026-09-30. */}
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  <em>Botschafter-Links.</em> Einige Leser sind eingeladen, den
  Purify-Laden als Botschafter weiterzuempfehlen, mit einem Link, der
  auf <code>?ref=</code> und ihren Code endet. Wenn du über einen
@@ -1245,14 +1245,14 @@ function PrivacyDe() {
  deinen Namen.
  </p>
  {/* Email taps, as the English page has them since 2026-12-20. */}
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  Wenn du einen Verweis aus einer unserer E-Mails öffnest, zählen wir
  außerdem für diese E-Mail und die Seite, die der Verweis geöffnet hat,
  an diesem Tag eins dazu. Gezählt werden Aufrufe, nicht Menschen:
  Nichts über dich, dein Konto, dein Gerät oder deinen Besuch wird dazu
  behalten, und die Zählung wird nie mit der Sitzung oben verbunden.
  </p>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  Wenn du dich anmeldest, speichert Supabase die E-Mail-Adresse, mit
  der du dich angemeldet hast, sowie die Zeilen, die du erstellst: die
  Tage, an denen du gebetet hast, und die Namen, für die du betest,
@@ -1263,10 +1263,10 @@ function PrivacyDe() {
  </p>
 
  {/* What we don't */}
- <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-ink">
  Was wir nicht tun
  </h2>
- <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-paper/88 marker:text-paper/40">
+ <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-ink marker:text-quiet">
  <li>Keine Drittwerbung. Keine Werbe-SDKs, keine Werbe-Cookies.</li>
  <li>Kein Verhaltensprofil, keine seitenübergreifende Verfolgung, kein Fingerabdruck.</li>
  <li>
@@ -1319,7 +1319,7 @@ function PrivacyDe() {
  offen, und nichts von deiner Aktivität gehört dazu. Unsere{" "}
  <Link
  href={websiteHref("/robots.txt")}
- className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper"
+ className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink"
  >
  Robots-Regel
  </Link>{" "}
@@ -1329,10 +1329,10 @@ function PrivacyDe() {
  </ul>
 
  {/* Where it lives */}
- <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-ink">
  Wo es liegt
  </h2>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  Alle Sitzungs- und Seitenaufrufzeilen werden in eine
  Supabase-Postgres-Datenbank geschrieben, die wir verwalten, in
  zwei Tabellen: <code>analytics_sessions</code> (eine Zeile je
@@ -1344,7 +1344,7 @@ function PrivacyDe() {
  kleine Admin-Seite lässt uns die Live-Zahlen sehen; sie ist die
  einzige Leserin.
  </p>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  Die Katechese des Tages fügt zwei Summentabellen hinzu, und keine
  von beiden enthält eine Person. <code>quiz_question_stats</code>{" "}
  hält je Frage fest, wie oft sie gezeigt und wie oft sie richtig
@@ -1358,7 +1358,7 @@ function PrivacyDe() {
  nicht, bleiben sie auf deinem Gerät, und nur die beiden Zähler
  oben verlassen es.
  </p>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  Die Willkommensfragen werden in derselben Tabelle gezählt, damit
  wir sehen, woher neue Leser kommen und was ihnen hilft: jeder
  erreichte Bildschirm, jede gegebene Antwort, ein Überspringen, ein
@@ -1376,7 +1376,7 @@ function PrivacyDe() {
  vertraut du mit dem orthodoxen Christentum bist und deine Herkunft
  im Glauben, werden nicht damit bewahrt.
  </p>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  Die Bildschirme werden in derselben Tabelle gezählt, damit wir
  sehen, wo das Lesen aufhört und ob neue Leser wiederkommen. Wenn
  du die App weglegst oder die Seite schließt, sagt eine Zeile,
@@ -1394,7 +1394,7 @@ function PrivacyDe() {
  Summe, nie du. Der Tag, an dem du Purify zum ersten Mal geöffnet
  hast, bleibt auf deinem Gerät.
  </p>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  Wofür Purify Plus gewünscht wird, zählen wir in derselben Tabelle.
  Wenn du etwas antippst, das Plus braucht, sagt eine Zeile, welche
  Funktion es war (&bdquo;Lesepläne&ldquo;,
@@ -1409,7 +1409,7 @@ function PrivacyDe() {
  du.
  </p>
  {/* 1.9, admin item A5: the owner's line of 2026-11-09, word for word in German. */}
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  Wir zählen, ohne deinen Namen, welche Bibelübersetzungen
  heruntergeladen werden, welche Lesepläne begonnen und beendet werden,
  wie viele Tagebuchseiten geschrieben und geteilt werden und welche
@@ -1418,14 +1418,14 @@ function PrivacyDe() {
  {/* 1.9, admin items A10 and A11: the owner's lines of 2026-11-09, word for
  word in German, the line on errors as of 2026-11-10 (82a). A test holds
  them (lib/admin/__tests__/privacyLines.test.ts). */}
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  Wenn etwas fehlschlägt, behält Purify einen kurzen Bericht: was
  fehlgeschlagen ist und welchen Fehler es gab, die Seite, die
  App-Version und die Art des Geräts, niemals, wer du bist. Alles
  darin, was wie eine E-Mail-Adresse oder eine Telefonnummer aussieht,
  wird vorher entfernt, und jeder Bericht wird nach 14 Tagen gelöscht.
  </p>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  Wenn eine Suche nichts findet, behalten wir 90 Tage lang die Wörter,
  nach denen du gesucht hast, niemals aber, wer du bist, damit wir
  ergänzen können, wonach Leser suchen. Alles, was wie eine
@@ -1433,7 +1433,7 @@ function PrivacyDe() {
  bevor es behalten wird.
  </p>
  {/* 1.9 (lib/ab/): the owner's line of 2026-11-10, in German. A test holds it. */}
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
    Manchmal sehen zwei Leser eine unterschiedliche Fassung desselben
    Bildschirms, damit wir lernen, welche hilft. Welche Fassung dein
    Gerät zeigt, wird auf deinem Gerät entschieden, durch eine
@@ -1444,7 +1444,7 @@ function PrivacyDe() {
    wieder&ldquo; ist einer mehr in einer Summe, nie du.
  </p>
  {/* 1.9 (lib/analytics/moreCounting.ts): the eight sentences of his item 140, in German. A test holds them. */}
-<p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+<p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
    Wenn ein Gerät zum ersten Mal ein Gebet oder ein Kapitel beendet,
    sagt eine Zeile, welches von beiden es war und wie viele Tage nach
    dem ersten Öffnen von Purify. Die Schritte einer ersten Woche werden
@@ -1456,7 +1456,7 @@ function PrivacyDe() {
    sagt eine Zeile das und wo. Die Notiz, die dein Gerät sendet, wenn
    du wiederkommst, sagt auch, ob Erinnerungen eingeschaltet waren.
 </p>
-<p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+<p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
    Im Plus-Blatt sagt eine Zeile, wann das Ausprobieren einer Funktion
    geöffnet und wann die Schaltfläche zum Abonnieren angetippt wurde,
    mit der Funktion, für die das Blatt geöffnet wurde. Ein Kauf auf der
@@ -1470,10 +1470,10 @@ function PrivacyDe() {
 </p>
 
  {/* Retention */}
- <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-ink">
  Wie lange wir es behalten
  </h2>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  Die anonymen Besuchsdaten behalten wir: die Sitzungs- und
  Seitenaufruf-Zeilen und die oben beschriebenen Zählungen (zur
  Katechese, zu den Willkommensfragen, zu den Bildschirmen, dazu,
@@ -1487,7 +1487,7 @@ function PrivacyDe() {
  behalten, wie dein Konto besteht; die Löschung deines Kontos über{" "}
  <Link
  href="/account"
- className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper"
+ className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink"
  >
  /account
  </Link>{" "}
@@ -1495,10 +1495,10 @@ function PrivacyDe() {
  </p>
 
  {/* Third parties */}
- <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-ink">
  Dritte, die die Seite berührt
  </h2>
- <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-paper/88 marker:text-paper/40">
+ <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-ink marker:text-quiet">
  <li>
  <strong>Supabase</strong>, gehostetes Postgres und Auth.
  Speichert deine Abgleichsdaten und die anonymen
@@ -1516,7 +1516,7 @@ function PrivacyDe() {
  berühren das nie. Siehe{" "}
  <Link
  href="/about"
- className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper"
+ className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink"
  >
  /about
  </Link>{" "}
@@ -1545,15 +1545,15 @@ function PrivacyDe() {
  </ul>
 
  {/* The shop & payments */}
- <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-ink">
  Der EIKON-Laden und Zahlungen
  </h2>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  Wenn du bei EIKON kaufst, erheben wir nur, was eine Bestellung
  braucht, und geben es nur an die Anbieter weiter, die sie
  ausführen. Wir verkaufen es nie.
  </p>
- <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-paper/88 marker:text-paper/40">
+ <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-ink marker:text-quiet">
  <li>
  <strong>Bestell- und Versanddaten</strong>, die Artikel, die du
  kaufst, Summen, Status sowie Name, E-Mail und Lieferadresse, die du
@@ -1613,21 +1613,21 @@ function PrivacyDe() {
  </ul>
 
  {/* Prayer features */}
- <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-ink">
  Die Gebetsfunktionen
  </h2>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  Die Morgen- und die Abendregel, die Lektionen zum Jesusgebet und
  die Diptychen arbeiten zuerst lokal. Von Haus aus lebt jede
  Zählung, jede Abhakung, jeder Name in deinen Diptychen im{" "}
  <code>localStorage</code> deines Browsers auf diesem Gerät und
  erreicht uns nie. Im Einzelnen:
  </p>
- <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-paper/88 marker:text-paper/40">
+ <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-ink marker:text-quiet">
  <li>
  <em>Erledigte Gebetsregeln</em>: die Tage, an denen du die
  Morgen- oder Abendregel beendet hast, gehalten unter{" "}
- <code className="font-mono text-ui text-paper/70">
+ <code className="font-mono text-ui text-quiet">
  purify.prayers.&#123;ruleId&#125;.dates
  </code>{" "}
  (eine fortlaufende Liste über 30 Tage, keine Strähnen-Zahl).
@@ -1636,7 +1636,7 @@ function PrivacyDe() {
  <em>Gebetsschnur-Sitzungen</em>, aufgezeichnet, bevor die
  Gebetsschnur in Version 1.6 entfernt wurde: die Knotenzahl jeder
  Sitzung und die gewählte Gebetszeile, unter{" "}
- <code className="font-mono text-ui text-paper/70">
+ <code className="font-mono text-ui text-quiet">
  purify.rope.sessions
  </code>
  . Neues wird nicht aufgezeichnet.
@@ -1644,11 +1644,11 @@ function PrivacyDe() {
  <li>
  <em>Diptychen</em>: die Listen derer, für die du betest (Lebende
  und Entschlafene), unter{" "}
- <code className="font-mono text-ui text-paper/70">
+ <code className="font-mono text-ui text-quiet">
  purify.intentions.living
  </code>{" "}
  und{" "}
- <code className="font-mono text-ui text-paper/70">
+ <code className="font-mono text-ui text-quiet">
  purify.intentions.departed
  </code>
  . Das ist schlichtes JSON in deinem Browser; wir tun nicht so, als
@@ -1663,7 +1663,7 @@ function PrivacyDe() {
  Safari). Wir speichern diesen Endpunkt, die Schlüssel, die er
  zurückgab, und die zwei Uhrzeiten, die du gewählt hast, in einer
  Tabelle{" "}
- <code className="font-mono text-ui text-paper/70">
+ <code className="font-mono text-ui text-quiet">
  push_subscriptions
  </code>
  . Wir senden keinen Mitteilungsinhalt über Dritte; die Nutzlast
@@ -1671,13 +1671,13 @@ function PrivacyDe() {
  signiert. Schalte es jederzeit auf derselben Seite aus.
  </li>
  </ul>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  Wenn du dich anmeldest, werden dieselben Formen in vier
  Supabase-Tabellen gespiegelt:{" "}
- <code className="font-mono text-ui text-paper/70">prayer_completions</code>,{" "}
- <code className="font-mono text-ui text-paper/70">intentions_living</code>,{" "}
- <code className="font-mono text-ui text-paper/70">intentions_departed</code>,{" "}
- <code className="font-mono text-ui text-paper/70">rope_sessions</code>, damit
+ <code className="font-mono text-ui text-quiet">prayer_completions</code>,{" "}
+ <code className="font-mono text-ui text-quiet">intentions_living</code>,{" "}
+ <code className="font-mono text-ui text-quiet">intentions_departed</code>,{" "}
+ <code className="font-mono text-ui text-quiet">rope_sessions</code>, damit
  die Daten dir über Geräte hinweg folgen. Jede hat dieselbe
  Zeilensperre wie Lesezeichen und Anmerkungen (deine Zeilen sind
  nur für deine <code>auth.uid()</code> sichtbar). Sie werden nie
@@ -1685,24 +1685,24 @@ function PrivacyDe() {
  </p>
 
  {/* AI bots */}
- <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-ink">
  Die KI-Crawler-Regel
  </h2>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  Dies ist eine Regel über die veröffentlichte Bibliothek, nicht
  über dich. Nichts in diesem Abschnitt betrifft dein Konto, dein
  Lesen, deine Notizen oder deine Lesezeichen; die werden niemandem
  gegeben.{" "}
  <Link
  href={websiteHref("/robots.txt")}
- className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper"
+ className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink"
  >Unsere Robots-Datei</Link>{" "}
  teilt die KI-Agenten in drei Gruppen ein, und das ist die ganze
  Regel.
  </p>
- <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-paper/88 marker:text-paper/40">
+ <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-ink marker:text-quiet">
  <li>
- <strong className="font-semibold text-paper">
+ <strong className="font-semibold text-ink">
  Die Heiligen sind offen, das Training eingeschlossen.
  </strong>{" "}
  Die Lebensbeschreibungen, die Schriften und die Zitate unter{" "}
@@ -1718,7 +1718,7 @@ function PrivacyDe() {
  und sonst nirgends auf der Seite.
  </li>
  <li>
- <strong className="font-semibold text-paper">
+ <strong className="font-semibold text-ink">
  Der übrige Bestand ist offen für KI-Suche und für Assistenten,
  die ein Leser geschickt hat.
  </strong>{" "}
@@ -1734,7 +1734,7 @@ function PrivacyDe() {
  Seite einen Fehler bekam.
  </li>
  <li>
- <strong className="font-semibold text-paper">
+ <strong className="font-semibold text-ink">
  Die Schrift ist für alle gesperrt.
  </strong>{" "}
  Die Verleger der lizenzierten Schrift verlangen, dass ihr Text
@@ -1744,7 +1744,7 @@ function PrivacyDe() {
  seit unserer ersten Robots-Datei unverändert.
  </li>
  </ul>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  Wenn ein Modell einen Vater von diesen Seiten zitiert, gebührt
  die Nennung dem Heiligen und der gemeinfreien Übersetzung. Purify
  schreibt niemals patristischen Text und schreibt ihn niemals um;
@@ -1753,16 +1753,16 @@ function PrivacyDe() {
  unter{" "}
  <Link
  href={websiteHref("/llms.txt")}
- className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper"
+ className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink"
  >/llms.txt</Link> bereit, und wir ordnen neu entdeckte Agenten
  weiterhin der jeweils passenden Gruppe zu.
  </p>
 
  {/* Browser storage */}
- <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-ink">
  Was in deinem Browser liegt
  </h2>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  Wenn du nicht angemeldet bist, werden deine Lese-Einstellungen
  (Schrift, Größe, Übersetzungswahl), deine Lesezeichen und alle
  Strähnen-Zähler im <code>localStorage</code> deines Browsers auf
@@ -1771,26 +1771,26 @@ function PrivacyDe() {
  </p>
 
  {/* Changes */}
- <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-ink">
  Änderungen an dieser Seite
  </h2>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  Wenn wir ändern, was aufgezeichnet wird, oder einen Dritten
  hinzufügen, der deinen Verkehr sieht, wird diese Seite zuerst
  aktualisiert und die Änderung im nächsten{" "}
  <Link
  href="/whats-new"
- className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper"
+ className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink"
  >
  /whats-new
  </Link>
  -Brief aufgeführt. Wir ändern die Haltung nicht im Stillen.
  </p>
  {/* Call 32, his yes of 2026-11-11, in German. Held by lib/admin/__tests__/privacyLines.test.ts. */}
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  Mit 1.9:
  </p>
- <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-paper/88 marker:text-paper/40">
+ <ul className="mt-3 list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-ink marker:text-quiet">
  <li>
  Buy Me a Coffee wird nicht mehr genannt: die Seite &bdquo;Dieses
  Werk unterstützen&ldquo; bittet um keine Spende.
@@ -1808,19 +1808,19 @@ function PrivacyDe() {
  </ul>
 
  {/* Offline cache */}
- <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-paper">
+ <h2 className="mt-11 scroll-mt-20 text-[21px] leading-[1.2] text-balance text-ink">
  Offline-Zwischenspeicher (der Service-Worker)
  </h2>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  Wenn du Purify auf deinen Startbildschirm legst, speichert ein
  kleiner Service-Worker (
- <code className="font-mono text-ui text-paper/70">/sw.js</code>
+ <code className="font-mono text-ui text-quiet">/sw.js</code>
  ) die bereits besuchten Seiten und Anlagen zwischen, damit die
  App bei schlechtem Signal weiterläuft. Die Zwischenspeicher heißen{" "}
- <code className="font-mono text-ui text-paper/70">purify-v*-html</code>,{" "}
- <code className="font-mono text-ui text-paper/70">purify-v*-static</code>{" "}
+ <code className="font-mono text-ui text-quiet">purify-v*-html</code>,{" "}
+ <code className="font-mono text-ui text-quiet">purify-v*-static</code>{" "}
  und{" "}
- <code className="font-mono text-ui text-paper/70">purify-v*-assets</code>.
+ <code className="font-mono text-ui text-quiet">purify-v*-assets</code>.
  Sie speichern nur öffentliches, gemeinfreies Seiten-HTML, die
  Next.js-Bauausgabe, Schriften, Heiligen-Ikonen und das Manifest.
  Authentifizierte API-Aufrufe (Supabase, unser Analytik-Endpunkt,
@@ -1828,7 +1828,7 @@ function PrivacyDe() {
  zwischengespeichert, damit deine Sitzung im Netz bleibt, wo sie
  hingehört.
  </p>
- <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-paper/88">
+ <p className="mt-3.5 font-serif text-[16.5px] leading-[1.7] text-ink">
  Um den Zwischenspeicher zu leeren, deinstalliere die
  Startbildschirm-App, oder lösche in deinen Browser-Einstellungen
  die Seitendaten für die Purify-Herkunft. Wir können auch die
@@ -1838,12 +1838,12 @@ function PrivacyDe() {
  </p>
 
  {/* Closing */}
- <div className="mt-12 border-t border-paper/8 pt-6">
- <p className="font-serif text-[16.5px] leading-[1.7] text-paper/75">
+ <div className="mt-12 border-t border-line pt-6">
+ <p className="font-serif text-[16.5px] leading-[1.7] text-quiet">
  Fragen, Korrekturen oder ein Datenschutz-Anliegen? Schreib an{" "}
  <a
  href={`mailto:${LEGAL_EMAIL}`}
- className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper"
+ className="text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink"
  >
  {LEGAL_EMAIL}
  </a>

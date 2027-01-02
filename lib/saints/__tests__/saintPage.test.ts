@@ -147,8 +147,8 @@ describe("a saint's page", () => {
     expect(page).toMatch(/const actions = \(\s*<>\s*<ShareButton title=\{saint\.name\} round [^>]*\/>\s*<BookmarkSaintButton[^>]*variant="bar"[^>]*\/>\s*<\/>\s*\);/);
     expect(page).toMatch(/trailing=\{actions\}/);
     // One ink with the bar's own search and menu, as on an event's page.
-    expect(page).toMatch(/<ShareButton[^>]*className="border-0 bg-transparent text-paper\/70 hover:text-paper"/);
-    expect(code("components/saints/BookmarkSaintButton.tsx")).toContain('"text-paper/70 hover:text-paper"');
+    expect(page).toMatch(/<ShareButton[^>]*className="border-0 bg-transparent text-quiet hover:text-ink"/);
+    expect(code("components/saints/BookmarkSaintButton.tsx")).toContain('"text-quiet hover:text-ink"');
     // A computer has no such bar: the row under his title is the computer's alone, and never the iPad app's, which has.
     const hero = code("components/saints/SaintHero.tsx");
     const row = hero.match(/<div\s+data-saint-actions=""\s+className="([^"]*)"[\s\S]*?<\/div>/);

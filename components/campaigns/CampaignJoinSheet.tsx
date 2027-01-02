@@ -78,10 +78,10 @@ export function CampaignJoinSheet({
   return (
     <Sheet open={open} onClose={onClose} title={t("community.wallAdd")} desktop openFull>
       <div data-campaign-join="" className="pb-1 pt-1">
-        <p className="break-words font-heading font-semibold text-lede text-paper">{pick.name}</p>
-        <p className="mt-1 break-words font-sans text-detail leading-relaxed text-paper/70">{pick.title}</p>
+        <p className="break-words font-heading font-semibold text-lede text-ink">{pick.name}</p>
+        <p className="mt-1 break-words font-sans text-detail leading-relaxed text-quiet">{pick.title}</p>
 
-        <p id="campaign-join-where" className="mt-5 font-sans text-detail font-semibold text-paper/80">
+        <p id="campaign-join-where" className="mt-5 font-sans text-detail font-semibold text-ink">
           {t("community.wallAddWhen")}
         </p>
         <div className="mt-3">
@@ -90,7 +90,7 @@ export function CampaignJoinSheet({
 
         {lengths.length > 1 ? (
           <>
-            <p id="campaign-join-for" className="mt-5 font-sans text-detail font-semibold text-paper/80">
+            <p id="campaign-join-for" className="mt-5 font-sans text-detail font-semibold text-ink">
               {t("campaigns.joinFor")}
             </p>
             <div className="mt-3">
@@ -99,7 +99,7 @@ export function CampaignJoinSheet({
           </>
         ) : null}
 
-        <p className="mt-4 font-sans text-caption leading-relaxed text-paper/70">{t("campaigns.joinNote")}</p>
+        <p className="mt-4 font-sans text-caption leading-relaxed text-quiet">{t("campaigns.joinNote")}</p>
 
         <div className="mt-5 flex flex-wrap gap-2">
           <button

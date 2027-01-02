@@ -162,7 +162,7 @@ export function ShopHomeClient({ signed = false }: { signed?: boolean }) {
               savedCount > 0 ? (
                 <SeeAll href="/saved">
                   {t("common.saved")}
-                  <span className="ms-1.5 rounded-full bg-paper/10 px-1.5 font-semibold tabular-nums text-paper/80">{savedCount}</span>
+                  <span className="ms-1.5 rounded-full bg-fill px-1.5 font-semibold tabular-nums text-ink">{savedCount}</span>
                 </SeeAll>
               ) : undefined
             }
@@ -237,8 +237,8 @@ export function ShopHomeClient({ signed = false }: { signed?: boolean }) {
 /** One plain fact at the page's foot, its icon's middle on the middle of its first line. */
 function Fact({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
-    <li className="flex items-start gap-3 font-sans text-detail text-paper/70">
-      <span className="-my-1 flex h-[17px] shrink-0 items-center text-paper/70">{icon}</span>
+    <li className="flex items-start gap-3 font-sans text-detail text-quiet">
+      <span className="-my-1 flex h-[17px] shrink-0 items-center text-quiet">{icon}</span>
       <span className="shop-ink text-balance leading-[1.4]">{children}</span>
     </li>
   );

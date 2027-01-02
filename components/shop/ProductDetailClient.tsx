@@ -96,9 +96,9 @@ function dispatchWindowMessage(
 function Fact({ term, value }: { term: string; value: string | null }) {
   if (!value) return null;
   return (
-    <div className="flex justify-between gap-6 border-b border-white/6 py-2.5 last:border-b-0">
-      <dt className="shrink-0 font-sans text-detail text-paper/60">{term}</dt>
-      <dd className="text-end font-sans text-detail text-paper/85">{value}</dd>
+    <div className="flex justify-between gap-6 border-b border-line py-2.5 last:border-b-0">
+      <dt className="shrink-0 font-sans text-detail text-quiet">{term}</dt>
+      <dd className="text-end font-sans text-detail text-ink">{value}</dd>
     </div>
   );
 }
@@ -201,10 +201,10 @@ export function ProductDetailClient({ slug }: { slug: string }) {
   if (!data || data.detail === null) {
     return (
       <div className="mx-auto max-w-[520px] px-5 py-20 text-center">
-        <h1 className="text-heading text-paper">
+        <h1 className="text-heading text-ink">
           {t("shop.itemNotFound")}
         </h1>
-        <p className="mt-3 font-serif text-body text-paper/70 leading-[1.6]">
+        <p className="mt-3 font-serif text-body text-quiet leading-[1.6]">
           {t("shop.thisListingIsnTAvailable")}
         </p>
         <Link
@@ -259,12 +259,12 @@ export function ProductDetailClient({ slug }: { slug: string }) {
   return (
     // pb-44 clears the phone's fixed buy bar at the foot of the page.
     <div className="mx-auto w-full max-w-[1100px] px-5 pb-44 md:px-8 md:pb-8">
-      <nav aria-label={t("shop.breadcrumb")} className="pt-6 font-sans text-caption text-paper/60">
-        <Link href="/shop" className="hover:text-paper/75">
+      <nav aria-label={t("shop.breadcrumb")} className="pt-6 font-sans text-caption text-quiet">
+        <Link href="/shop" className="hover:text-quiet">
           {t("nav.shop")}
         </Link>
         {" / "}
-        <Link href={`/shop/${product.store.slug}`} className="hover:text-paper/75">
+        <Link href={`/shop/${product.store.slug}`} className="hover:text-quiet">
           {product.store.public_name}
         </Link>
       </nav>
@@ -288,7 +288,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
 
           <header className="mt-6 md:mt-8">
             <div className="flex items-start justify-between gap-4">
-              <TitleTag className="text-balance text-heading leading-[1.1] text-paper md:text-display-sm">
+              <TitleTag className="text-balance text-heading leading-[1.1] text-ink md:text-display-sm">
                 {product.title}
               </TitleTag>
               <FavoriteButton
@@ -302,15 +302,15 @@ export function ProductDetailClient({ slug }: { slug: string }) {
               />
             </div>
             {product.subtitle ? (
-              <p className="mt-2 font-serif text-lede text-paper/70">{product.subtitle}</p>
+              <p className="mt-2 font-serif text-lede text-quiet">{product.subtitle}</p>
             ) : null}
-            <p className="mt-2.5 font-sans text-detail text-paper/60">
+            <p className="mt-2.5 font-sans text-detail text-quiet">
               {t(whatItIsKey(product))}
               {" · "}
               {t("shop.soldByX")}{" "}
               <Link
                 href={`/shop/${product.store.slug}`}
-                className="text-paper/80 underline underline-offset-4 hover:text-paper"
+                className="text-ink underline underline-offset-4 hover:text-ink"
               >
                 {product.store.public_name}
               </Link>
@@ -321,7 +321,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
                   <RatingStars avg={rating.avg} count={rating.count} />
                 ) : null}
                 {sold ? (
-                  <span className="font-sans text-caption text-paper/55">
+                  <span className="font-sans text-caption text-quiet">
                     {tn("shop.soldCount", product.units_sold ?? 0)}
                   </span>
                 ) : null}
@@ -336,19 +336,19 @@ export function ProductDetailClient({ slug }: { slug: string }) {
                 what shipping costs, when it leaves, and who takes the card.
                 The sidebar says the same on md+. */}
             <ul className="ui-group mt-5 divide-y divide-line px-4 md:hidden">
-              <li className="flex items-center gap-3 py-3 font-sans text-detail text-paper/80">
-                <Truck size={18} className="shrink-0 text-paper" />
+              <li className="flex items-center gap-3 py-3 font-sans text-detail text-ink">
+                <Truck size={18} className="shrink-0 text-ink" />
                 {shippingLabel}
               </li>
-              <li className="flex items-center gap-3 py-3 font-sans text-detail text-paper/80" data-arrival="">
-                <Calendar size={18} className="shrink-0 text-paper" />
+              <li className="flex items-center gap-3 py-3 font-sans text-detail text-ink" data-arrival="">
+                <Calendar size={18} className="shrink-0 text-ink" />
                 {!arrives(inventoryStatus) ? (
                   t(INVENTORY_LABEL_KEYS[inventoryStatus])
                 ) : (
                   // The date first, as a buyer asks it; the kind of order and, until January 7, the Nativity under it.
                   <span className="min-w-0">
-                    <span className="block text-paper">{arrival.about}</span>
-                    <span className="mt-0.5 block font-sans text-caption text-paper/60">
+                    <span className="block text-ink">{arrival.about}</span>
+                    <span className="mt-0.5 block font-sans text-caption text-quiet">
                       {t(INVENTORY_LABEL_KEYS[inventoryStatus])}
                       {arrival.christmas ? ` · ${arrival.christmas}` : null}
                     </span>
@@ -358,8 +358,8 @@ export function ProductDetailClient({ slug }: { slug: string }) {
               {/* True as written: Buy now and the cart both open Stripe's
                   hosted checkout (components/shop/SecureCheckoutNote.tsx). */}
               {purchasable(inventoryStatus) && checkoutEnabled ? (
-                <li className="flex items-center gap-3 py-3 font-sans text-detail text-paper/80">
-                  <Lock size={18} className="shrink-0 text-paper" />
+                <li className="flex items-center gap-3 py-3 font-sans text-detail text-ink">
+                  <Lock size={18} className="shrink-0 text-ink" />
                   {t("shop.trustStripeCheckout")}
                 </li>
               ) : null}
@@ -401,7 +401,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
             <Link
               href={PRAYER_ROPE_GUIDE}
               data-rope-prayer=""
-              className="mt-5 inline-flex min-h-11 items-center gap-1 font-sans text-detail font-medium text-paper hover:underline"
+              className="mt-5 inline-flex min-h-11 items-center gap-1 font-sans text-detail font-medium text-ink hover:underline"
             >
               {t("shop.howToPrayWithIt")}
               <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
@@ -420,7 +420,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
           />
 
           <section aria-label={t("shop.details")} className="ui-card mt-8">
-            <h2 className="text-title-sm text-paper">
+            <h2 className="text-title-sm text-ink">
               {t("shop.details")}
             </h2>
             <dl className="mt-3">
@@ -438,7 +438,7 @@ export function ProductDetailClient({ slug }: { slug: string }) {
           {/* Shipping and returns */}
           {storeShippingMd || storeReturnMd ? (
             <section aria-label={t("shop.shippingAndReturns")} className="ui-card mt-6">
-              <h2 className="text-title-sm text-paper">
+              <h2 className="text-title-sm text-ink">
                 {t("shop.shippingReturns")}
               </h2>
               {/* Of the shipping policy, this piece's own paragraph and those for all (lib/shop/policyFor.ts): a
@@ -449,14 +449,14 @@ export function ProductDetailClient({ slug }: { slug: string }) {
                 </div>
               ) : null}
               {storeReturnMd ? (
-                <div className="mt-4 border-t border-white/6 pt-4">
+                <div className="mt-4 border-t border-line pt-4">
                   <PolicyText text={storeReturnMd} />
                 </div>
               ) : null}
               <Link
                 href={WHOLE_POLICY_HREF}
                 data-whole-policy=""
-                className="mt-3 inline-flex min-h-11 items-center gap-1 font-sans text-detail font-medium text-paper hover:underline"
+                className="mt-3 inline-flex min-h-11 items-center gap-1 font-sans text-detail font-medium text-ink hover:underline"
               >
                 {t("shop.wholePolicy")}
                 <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
@@ -470,16 +470,16 @@ export function ProductDetailClient({ slug }: { slug: string }) {
                 href={`/saints/${saint.slug}`}
                 className="ui-card press-card block"
               >
-                <p className="font-heading font-semibold text-title-sm text-paper">
+                <p className="font-heading font-semibold text-title-sm text-ink">
                   {saint.name}
                 </p>
-                <p className="mt-0.5 font-sans text-caption text-paper/55">
+                <p className="mt-0.5 font-sans text-caption text-quiet">
                   {t("shop.fromThePurifyLibrary")}
                 </p>
-                <p className="mt-1 font-serif text-detail text-paper/65 leading-[1.6] line-clamp-2">
+                <p className="mt-1 font-serif text-detail text-quiet leading-[1.6] line-clamp-2">
                   {saint.shortBio}
                 </p>
-                <p className="mt-2 flex items-center gap-1 font-sans text-detail font-medium text-paper">
+                <p className="mt-2 flex items-center gap-1 font-sans text-detail font-medium text-ink">
                   {t("shop.readTheLife")}
                   <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
                 </p>
@@ -493,12 +493,12 @@ export function ProductDetailClient({ slug }: { slug: string }) {
                 if (!words) return null;
                 return (
                   <div data-shop-saint-words="" className="ui-card mt-3">
-                    <p className="font-sans text-caption text-paper/55">{t("saints.inHisOwnWords")}</p>
-                    <blockquote lang="en" dir="ltr" className="mt-2 font-serif text-detail leading-[1.6] text-paper/85">
+                    <p className="font-sans text-caption text-quiet">{t("saints.inHisOwnWords")}</p>
+                    <blockquote lang="en" dir="ltr" className="mt-2 font-serif text-detail leading-[1.6] text-ink">
                       {words.text}
                     </blockquote>
                     <SourceLine cite={words.shown} className="mt-2" />
-                    <Link href={`/saints/${saint.slug}#writings`} className="mt-3 inline-flex items-center gap-1 font-sans text-detail font-medium text-paper hover:underline">
+                    <Link href={`/saints/${saint.slug}#writings`} className="mt-3 inline-flex items-center gap-1 font-sans text-detail font-medium text-ink hover:underline">
                       {t("shop.readTheWritings")}
                       <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
                     </Link>

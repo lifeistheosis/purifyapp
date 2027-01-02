@@ -97,10 +97,10 @@ export function WriteStoreReviewForm({
       onSubmit={submit}
       className="ui-card mt-4"
     >
-      <p className="font-sans text-ui font-semibold text-paper">
+      <p className="font-sans text-ui font-semibold text-ink">
         {t("shop.review")} {storeName}
       </p>
-      <p className="mt-1 font-sans text-caption text-paper/55">
+      <p className="mt-1 font-sans text-caption text-quiet">
         {t("shop.yourOrderFrom")} {storeName} {t("shop.arrivedSoYourReviewIs")}
       </p>
 
@@ -120,7 +120,7 @@ export function WriteStoreReviewForm({
             onMouseEnter={() => setHover(i)}
             className={cn(
               "tap-press leading-none transition-colors",
-              i <= shown ? "text-paper" : "text-paper/30 hover:text-paper/50",
+              i <= shown ? "text-ink" : "text-quiet hover:text-quiet",
             )}
           >
             <Star size={26} filled={i <= shown} />
@@ -158,19 +158,19 @@ export function WriteStoreReviewForm({
           type="checkbox"
           checked={anonymous}
           onChange={(e) => setAnonymous(e.target.checked)}
-          className="h-4 w-4 accent-paper"
+          className="h-4 w-4 accent-ink"
         />
-        <span className="font-sans text-detail text-paper/75">
+        <span className="font-sans text-detail text-quiet">
           {t("shop.postAnonymouslyHideMyName")}
         </span>
       </label>
 
-      <p className="mt-2 font-sans text-caption text-paper/45">
-        {t("shop.shownAs")} <span className="text-paper/70">{postingAs}</span>
+      <p className="mt-2 font-sans text-caption text-quiet">
+        {t("shop.shownAs")} <span className="text-quiet">{postingAs}</span>
       </p>
 
       {error ? (
-        <p role="alert" className="mt-2 font-sans text-detail text-crimson-soft">
+        <p role="alert" className="mt-2 font-sans text-detail text-red">
           {error}
         </p>
       ) : null}

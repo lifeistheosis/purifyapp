@@ -19,28 +19,28 @@ export function BoardMessageView({ message }: { message: BoardMessage }) {
   return (
     <section lang="en" dir="ltr" className="mb-12 md:mb-16" aria-labelledby="board-headline">
       <div className="flex items-baseline justify-between flex-wrap gap-3">
-        <p className="font-sans text-detail font-semibold text-gold/85">
+        <p className="font-sans text-detail font-semibold text-accent">
           {message.eyebrow}
         </p>
-        <p className="font-sans text-caption text-paper/45">
+        <p className="font-sans text-caption text-quiet">
           {date}
         </p>
       </div>
       <h2
         id="board-headline"
-        className="mt-3 text-title md:text-heading text-paper leading-[1.1]"
+        className="mt-3 text-title md:text-heading text-ink leading-[1.1]"
       >
         {message.headline}
       </h2>
       {message.body.map((para, i) => (
         <p
           key={i}
-          className="mt-5 font-serif text-read text-paper/85 leading-[1.7]"
+          className="mt-5 font-serif text-read text-ink leading-[1.7]"
         >
           {para}
         </p>
       ))}
-      <div aria-hidden className="mt-10 h-px w-full bg-gold/20" />
+      <div aria-hidden className="mt-10 h-px w-full bg-line" />
     </section>
   );
 }

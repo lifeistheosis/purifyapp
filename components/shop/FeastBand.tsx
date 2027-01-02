@@ -59,14 +59,14 @@ export function FeastBand({
           colours, a black card on every palette and look (build 95 note 20,
           his word: "this doesn't match the them the users uses");
           lib/ui/__tests__/lookSurfaces.test.ts holds it. */}
-      <div className="shop-feature relative overflow-hidden rounded-2xl grid gap-6 p-4 text-paper ring-1 ring-inset ring-paper/10 tab:grid-cols-2 tab:items-center md:gap-x-10 md:p-6">
+      <div className="shop-feature relative overflow-hidden rounded-2xl grid gap-6 p-4 text-ink ring-1 ring-inset ring-line tab:grid-cols-2 tab:items-center md:gap-x-10 md:p-6">
         <div className="relative flex flex-col gap-3">
-          <h2 id="shop-feast" className="shop-ink text-balance text-title-sm leading-tight text-paper tab:text-title tab:leading-[1.15]">
+          <h2 id="shop-feast" className="shop-ink text-balance text-title-sm leading-tight text-ink tab:text-title tab:leading-[1.15]">
             {banner.feast.name}
           </h2>
-          <p className="shop-ink text-balance font-sans text-detail font-semibold leading-[1.4] text-paper/75">{when}</p>
+          <p className="shop-ink text-balance font-sans text-detail font-semibold leading-[1.4] text-quiet">{when}</p>
           {pieces.length > 0 ? (
-            <p className="shop-ink text-balance font-sans text-detail leading-[1.4] text-paper/70">{t("shop.feastPieces")}</p>
+            <p className="shop-ink text-balance font-sans text-detail leading-[1.4] text-quiet">{t("shop.feastPieces")}</p>
           ) : null}
           {/* The gift's own door (components/billing/GiftDoor.tsx), the same as under Plus's title: one design for it. */}
           {gift ? <GiftDoor now={now} className="-my-1.5" /> : null}
@@ -83,7 +83,7 @@ export function FeastBand({
                   {/* Large since 2026-12-18 (his word: "make that bigger"): the feast's icon is what the card is for. */}
                   <Link
                     href={productHref(p, native)}
-                    className="shop-vitrine group block overflow-hidden rounded-xl ring-1 ring-inset ring-paper/10 transition-[box-shadow] hover:ring-paper/30 h-full"
+                    className="shop-vitrine group block overflow-hidden rounded-xl ring-1 ring-inset ring-line transition-[box-shadow] hover:ring-quiet h-full"
                   >
                     {/* The picture travels into its page (pieceCarry, lib/ui/routeMotion.ts). */}
                     <div
@@ -103,10 +103,10 @@ export function FeastBand({
                       ) : null}
                     </div>
                     <div className="flex min-w-0 flex-col gap-3 px-3 pb-3">
-                      <p className="shop-ink text-pretty font-sans text-[length:clamp(13px,3.6vw,14px)] font-medium leading-[1.3] text-paper transition-colors group-hover:text-paper/80 lg:text-body">
+                      <p className="shop-ink text-pretty font-sans text-[length:clamp(13px,3.6vw,14px)] font-medium leading-[1.3] text-ink transition-colors group-hover:text-ink lg:text-body">
                         <bdi>{p.title}</bdi>
                       </p>
-                      <p className="shop-ink font-sans text-ui font-semibold leading-[1.3] tabular-nums text-paper lg:text-body">
+                      <p className="shop-ink font-sans text-ui font-semibold leading-[1.3] tabular-nums text-ink lg:text-body">
                         {formatPrice(p.price_cents, p.currency)}
                       </p>
                     </div>

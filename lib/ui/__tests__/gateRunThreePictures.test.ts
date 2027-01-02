@@ -25,6 +25,8 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import roles from "@/lib/looks/roles.json";
+
 const read = (rel: string) => readFileSync(join(process.cwd(), rel), "utf8");
 const CSS = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
 
@@ -35,6 +37,14 @@ function rule(selector: string): string {
   if (!m) throw new Error(`no rule for ${selector}`);
   return m[1];
 }
+const lum = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const ratio = (a: string, b: string) => {
+  const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+  return (x + 0.05) / (y + 0.05);
+};
 /** The share of the ink a rule draws its words at. */
 const share = (body: string) => Number(/color: color-mix\(in (?:srgb|oklab), var\(--color-paper\) (\d+)%, transparent\);/.exec(body)?.[1] ?? NaN);
 
@@ -117,29 +127,12 @@ describe("a study's reader: the part's heading on the subject's light", () => {
     expect(reader).toMatch(/className="reader-part-heading text-detail leading-snug text-paper\/58"/);
   });
 
-  it("is drawn a step stronger on the four palettes whose ink is dimmest", () => {
-    const candlelight = share(rule('html[data-reading-mode="candlelight"] .reader-part-heading'));
-    const three = share(rule('html[data-reading-mode="monastery"] .reader-part-heading, html[data-reading-mode="councils"] .reader-part-heading, html[data-reading-mode="cappadocian"] .reader-part-heading'));
-    // Measured on the export, on the study where each was least: 3.99:1 at 58 percent on Candlelight, 4.23 on Monastery.
-    expect(candlelight).toBeGreaterThanOrEqual(68);
-    expect(three).toBeGreaterThanOrEqual(66);
-    // A step, not a jump: still the quiet line over the part.
-    expect(candlelight).toBeLessThanOrEqual(72);
-    expect(three).toBeLessThanOrEqual(70);
-  });
-
-  it("and is left as written everywhere else on a phone, where it passes", () => {
-    // At a tablet's widths the heading stands nearer the light, and from md
-    // Dark, Light and these four draw it stronger (Updates 33, round 1's
-    // export; fifteenScreens.test.ts holds those shares). On a phone, as here.
-    const md = CSS.indexOf("@media (min-width: 768px) {\n html:not([data-reading-mode]):not([data-look]) .reader-part-heading");
-    expect(md).toBeGreaterThan(-1);
-    const phone = CSS.slice(0, md) + CSS.slice(CSS.indexOf("\n}\n", md) + 3);
-    const named = [...phone.matchAll(/html\[data-reading-mode="([a-z]+)"\] \.reader-part-heading/g)].map((m) => m[1]).sort();
-    expect(named).toEqual(["candlelight", "cappadocian", "councils", "monastery"]);
-    expect(phone).not.toMatch(/html:not\(\[data-reading-mode\]\)[^{]*\.reader-part-heading/);
-    expect(phone).not.toMatch(/html\[data-reading-mode="parchment"\][^{]*\.reader-part-heading/);
-    expect(phone).not.toMatch(/(?:^|[{};,])\s*\.reader-part-heading\s*[{,]/m);
+  it("is the quiet of the look over that, on a phone and a tablet, with no rule for one look", () => {
+    // Until step 6 of the one system nine rules gave six palettes a share of their own, from 58 to 76 percent of the ink.
+    expect(CSS).toMatch(/\n\.reader-part-heading \{\s*color: var\(--quiet\);\s*\}/);
+    expect(CSS.match(/\.reader-part-heading/g)).toHaveLength(1);
+    // Nowhere under what the heading was written at, which read 3.99:1 at the least, by a step or more.
+    for (const [id, look] of Object.entries(roles)) expect(ratio(look.quiet, look.page), id).toBeGreaterThanOrEqual(5.7);
   });
 });
 

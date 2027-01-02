@@ -25,7 +25,7 @@ function Initial({ name, size }: { name: string; size: number }) {
   return (
     <span
       aria-hidden
-      className="grid shrink-0 place-items-center rounded-full bg-night-deep font-heading font-semibold text-paper/70 ring-1 ring-inset ring-paper/30"
+      className="grid shrink-0 place-items-center rounded-full bg-night-deep font-heading font-semibold text-quiet ring-1 ring-inset ring-quiet"
       style={{ width: size, height: size, fontSize: Math.round(size * 0.42) }}
     >
       {name.trim().charAt(0).toUpperCase() || "S"}

@@ -72,8 +72,8 @@ export function OrdersClient() {
   return (
     <div className="mx-auto w-full max-w-[680px] px-5 pb-8 md:px-8">
       <header className="pt-6 md:pt-14">
-        <h1 className="text-title leading-[1.12] text-paper">{t("shop.yourOrders")}</h1>
-        <p className="mt-1.5 font-sans text-detail leading-snug text-paper/60">{t("shop.ordersLede")}</p>
+        <h1 className="text-title leading-[1.12] text-ink">{t("shop.yourOrders")}</h1>
+        <p className="mt-1.5 font-sans text-detail leading-snug text-quiet">{t("shop.ordersLede")}</p>
       </header>
       <OrdersList orders={orders} now={now} onChanged={reload} className="mt-6" />
     </div>
@@ -103,7 +103,7 @@ export function OrdersList({
   const { t } = useTranslate();
   const groups = groupOrders(orders, now);
   if (!groups.length) {
-    return <p className={cn("font-serif text-body leading-[1.65] text-paper/65", className)}>{t("shop.noOrdersYetWhenYou")}</p>;
+    return <p className={cn("font-serif text-body leading-[1.65] text-quiet", className)}>{t("shop.noOrdersYetWhenYou")}</p>;
   }
   return (
     <div className={cn("relative", className)}>
@@ -141,8 +141,8 @@ function Group({
         <span
           className={cn(
             "font-sans font-semibold",
-            rail ? "text-detail text-paper/70" : "text-ui",
-            !rail && (unfinished ? "text-paper/60" : "text-paper"),
+            rail ? "text-detail text-quiet" : "text-ui",
+            !rail && (unfinished ? "text-quiet" : "text-ink"),
           )}
         >
           {label}
@@ -198,18 +198,18 @@ function OrderCard({ order, now, rail, current }: { order: BuyerOrder; now: numb
     >
       <OrderPieces items={order.items} width={rail ? 44 : 50} height={rail ? 56 : 62} />
       <div className="min-w-0 flex-1">
-        <p className={cn("font-sans font-semibold leading-[1.3] text-paper", rail ? "truncate text-ui" : "text-ui")}>
+        <p className={cn("font-sans font-semibold leading-[1.3] text-ink", rail ? "truncate text-ui" : "text-ui")}>
           <Link href={`/shop/orders/detail?id=${order.id}`} aria-current={current ? "page" : undefined} className="after:absolute after:inset-0">
             {first}
-            {more ? <span className="font-medium text-paper/60"> {tn("shop.andMore", more)}</span> : null}
+            {more ? <span className="font-medium text-quiet"> {tn("shop.andMore", more)}</span> : null}
           </Link>
         </p>
-        <p className="mt-[3px] font-sans text-detail font-medium tracking-[0.06em] tabular-nums text-paper/50">
+        <p className="mt-[3px] font-sans text-detail font-medium tracking-[0.06em] tabular-nums text-quiet">
           {orderConfirmationNumber(order.id)}
         </p>
-        {line ? <p className={cn("mt-[3px] font-sans leading-snug text-paper/80", rail ? "text-caption" : "text-detail")}>{line}</p> : null}
+        {line ? <p className={cn("mt-[3px] font-sans leading-snug text-ink", rail ? "text-caption" : "text-detail")}>{line}</p> : null}
       </div>
-      {!rail ? <ChevronRight size={16} className="shrink-0 text-paper/40 rtl:-scale-x-100" /> : null}
+      {!rail ? <ChevronRight size={16} className="shrink-0 text-quiet rtl:-scale-x-100" /> : null}
     </li>
   );
 }
@@ -237,11 +237,11 @@ function UnfinishedRow({ order, onRemoved }: { order: BuyerOrder; onRemoved?: ()
     // note 4); this is a basket that is there, waiting to be paid for or removed.
     <li className="ui-card flex items-center gap-3 px-3 py-2.5">
       <div className="min-w-0 flex-1">
-        <p className="truncate font-sans text-detail font-semibold text-paper/80">
+        <p className="truncate font-sans text-detail font-semibold text-ink">
           {first}
-          {more ? <span className="font-medium text-paper/60"> {tn("shop.andMore", more)}</span> : null}
+          {more ? <span className="font-medium text-quiet"> {tn("shop.andMore", more)}</span> : null}
         </p>
-        <p className="mt-0.5 font-sans text-caption text-paper/55">{t("shop.youLeftCheckoutBeforePaying")}</p>
+        <p className="mt-0.5 font-sans text-caption text-quiet">{t("shop.youLeftCheckoutBeforePaying")}</p>
       </div>
       <button
         type="button"

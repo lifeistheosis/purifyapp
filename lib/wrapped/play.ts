@@ -113,9 +113,10 @@ export class Play {
     return this.room !== null;
   }
 
-  /** The year has been put together: the story that began with one stone goes on. */
+  /** The year has been put together: the story that began with one stone goes on. One that is asked for again begins again. */
   tell(story: readonly Scene[]): void {
     this.o.story = story;
+    if (!story[this.place.scene]?.beats[this.place.beat]) this.again();
   }
 
   /** On by one picture, or back by one. */
