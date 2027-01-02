@@ -164,6 +164,12 @@ const LISTEN_LIST = "/audio/listen/index.json";
 const isNative =
   process.env.BUILD_TARGET === "android" || process.env.BUILD_TARGET === "ios";
 
+// The switch that shows what waits for a priest's word is for an app on Ven's own phone alone (lib/build/testBuild.ts).
+// A website is neither built nor started with it; `next dev` is, to look at such a page.
+if (process.env.NEXT_PUBLIC_TEST_BUILD === "1" && !isNative && process.env.NODE_ENV === "production") {
+  throw new Error("NEXT_PUBLIC_TEST_BUILD is for an app on Ven's own phone, never for the website.");
+}
+
 // From Next 16.3, `next dev` writes a managed block into AGENTS.md whenever it
 // detects an AI coding agent (agentRules, on by default). AGENTS.md here is
 // the project's own operating guide, and every chat on the branch runs

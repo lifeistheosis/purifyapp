@@ -54,4 +54,8 @@ if (flag("json")) {
   for (const line of verdict.stop) console.error(`✗ ${line}`);
 }
 
-if (flag("guard") && verdict.stop.length > 0) process.exit(1);
+// A build for Ven's own phone says how far over it is, and goes on: the ceilings are the stores' (lib/build/testBuild.ts).
+if (flag("guard") && verdict.stop.length > 0) {
+  if (process.env.NEXT_PUBLIC_TEST_BUILD === "1") console.warn("⚠ over a ceiling of the stores: let through, since this build is for his own phone alone");
+  else process.exit(1);
+}

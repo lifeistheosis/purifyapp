@@ -15,7 +15,7 @@ The notes in his own words: `notes.md`. They are called N1 to N87, because `docs
 5. **Each group ends with a fresh checker, then a test build for his phone:** Android, and the iPhone when he asks for it.
 6. **When every note is in:** the whole gate, both builds, the note of 2.1 with its new lines at his yes, and the stores by his own hand. The website moves at his "put it live", as always.
 
-**The pace, from January 1, 16:31 UTC.** Nine chats at once use his week fast, and the system and its pages need the most of it. So each section ends the step it is at and then rests until the system is built: Commentaries the plain meaning and the quiet renewal, Theology the one clock, Saint Additions the split patches, the sheet and the thirteen, Admin the look at the switches, "Report a translation" and the languages' page, Community the chapter's memory and the lag. The fixes and the system go on. What has a day in Lent is done in next week's room, by January 31.
+**Since January 2, 00:04 UTC everything goes into the build at once:** his word, and who builds what, in `all-in.md`. It sets three lines above aside for the builds on his own phone: pages are no longer drawn first and built later, no page waits for a yes of its own before he sees it in a build, and the checker walks a build while he uses it. What he sees before and after for each of the 87: `checklist/README.md`.
 
 **These do not hold 2.1 back,** since they have a day or a place of their own: N9 (Xcode 27, before April), N53 (his emails), N74 and N76 (the parish kit, Great Lent), N83 (the stores' pages), N85 (the recap, July 1, his own date).
 

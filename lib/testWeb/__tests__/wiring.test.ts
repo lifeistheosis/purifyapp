@@ -34,7 +34,7 @@ describe("the Android workflow keeps a test web build out of the stores", () => 
     expect(testBranch).not.toContain("assembleDebug");
     // The store's release is never written by a test web run.
     const storePublish = yml.slice(yml.indexOf("- name: Publish to the android-release release"));
-    expect(storePublish.slice(0, 200)).toContain("if: ${{ inputs.publish && inputs.website != 'test web' }}");
+    expect(storePublish.slice(0, 200)).toContain("if: ${{ inputs.publish && inputs.website != 'test web' && !inputs.test_build }}");
     const testPublish = yml.slice(yml.indexOf("- name: Publish the test web's APK to its own release"));
     expect(testPublish).toContain("if: ${{ inputs.publish && inputs.website == 'test web' }}");
     expect(testPublish).toContain("tag_name: android-test-web");
@@ -54,7 +54,8 @@ describe("the Android workflow keeps a test web build out of the stores", () => 
     expect(yml).toMatch(/publish:\s*\n\s*description:[^\n]*\n\s*type: boolean\s*\n\s*default: true/);
     // Every step that writes a release is behind the switch.
     const releaseSteps = yml.split("\n      - name: ").filter((s) => s.includes("softprops/action-gh-release"));
-    expect(releaseSteps).toHaveLength(2);
+    // The stores' files, the build for Ven's own phone (lib/build/__tests__/testBuild.test.ts), the test web's.
+    expect(releaseSteps).toHaveLength(3);
     for (const step of releaseSteps) expect(step, step.split("\n")[0]).toMatch(/\n\s*if: \$\{\{ inputs\.publish && /);
     const keep = yml.slice(yml.indexOf("- name: Keep the release APK as this run's artifact"));
     expect(keep).toContain("if: ${{ !inputs.publish }}");

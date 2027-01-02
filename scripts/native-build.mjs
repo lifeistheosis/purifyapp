@@ -34,6 +34,7 @@ import path from "node:path";
 import { appBuildProblems } from "../lib/testWeb/rules.ts";
 import { exportStash, killGroup } from "./lib/export-stash.mjs";
 import { asksOnceIn } from "./lib/asks-once.mjs";
+import { notLiveYet } from "./lib/not-live.mjs";
 import { blankPrepaintIn } from "./lib/prepaint-words.mjs";
 
 const PLATFORMS = ["android", "ios"];
@@ -78,6 +79,20 @@ const TEST_WEB = process.argv.slice(2).includes("--test-web");
 
 const ROOT = process.cwd();
 const STASH_DIR = path.join(ROOT, ".native-export-stash");
+
+// A build for Ven's own phone, never for a store (lib/build/testBuild.ts; docs/plans/update-notes/all-in.md). It
+// carries every picture and sound the live website does not have yet, so that it shows them and asks nobody for them.
+// The list is read here, before the streamed folders are set aside below.
+const TEST_BUILD = process.env.NEXT_PUBLIC_TEST_BUILD === "1";
+const CARRIED_TOO = TEST_BUILD ? notLiveYet(ROOT) : [];
+if (TEST_BUILD) console.log(`▶ building for Ven's own phone, never for a store: ${CARRIED_TOO.length} file(s) the website does not have yet go along`);
+{
+  const spaced = CARRIED_TOO.find((file) => file.includes(" "));
+  if (spaced) {
+    console.error(`✗ a file's name may hold no space: ${spaced}`);
+    process.exit(1);
+  }
+}
 
 // Trees excluded from the static export and restored afterwards. Mostly route
 // trees; public/admin-audio at the end is an asset folder, for the reason
@@ -837,7 +852,7 @@ run(
     "scripts/emit-widget-data.mjs",
 );
 
-await buildWithTheWebsiteSetAside("next build", { BUILD_TARGET: PLATFORM });
+await buildWithTheWebsiteSetAside("next build", { BUILD_TARGET: PLATFORM, NEXT_PUBLIC_CARRIED_TOO: CARRIED_TOO.join(" ") });
 
 // The covers the apps carry as well as the website (1.9, build 90 note 5): the
 // pictures new since the website's last deploy, which the live site cannot
@@ -855,7 +870,7 @@ function carryCovers(dir) {
   // alone; and the seven Ecumenical Councils' pictures from History's folder,
   // as the AVIF alone (2026-11-11), which the councils draw first with the
   // website's JPEG behind it.
-  for (const file of [...covers.map((jpg) => jpg.replace(/\.jpg$/, ".avif")), ...jpegOnly, ...historyAvif]) {
+  for (const file of [...covers.map((jpg) => jpg.replace(/\.jpg$/, ".avif")), ...jpegOnly, ...historyAvif, ...CARRIED_TOO]) {
     const to = path.join(dir, file);
     fs.mkdirSync(path.dirname(to), { recursive: true });
     fs.copyFileSync(path.join(ROOT, "public", file), to);

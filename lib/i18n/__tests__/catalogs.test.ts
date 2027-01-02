@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 // Plain ESM, no types, deliberately the SAME module the CLI runs. Two copies of
 // these rules would drift, and the copy that drifts is always the one in CI.
 import { audit, isPluralVariant } from "../../../scripts/i18n-audit.mjs";
+import { waitingParts } from "../../../scripts/lib/waiting-words.mjs";
 import en from "../messages/en.json";
 
 /**
@@ -35,12 +36,16 @@ const { results, fatal } = audit() as { results: Result[]; fatal: string | null 
 /** Only testers see these, in English. */
 const ENGLISH_ONLY = "testers.";
 
+/** New parts, in English alone until Admin's chat has put them into the other twenty (lib/i18n/waiting/README.md). A store build is refused while there is one. */
+const WAITING = waitingParts();
+
 /**
  * Whether a language can do without this line. A plural form is owed only where the language has it: "1 piece" and
  * "2 pieces" are one form in Indonesian, so its `.one` would never be read.
  */
 function mayBeMissing(code: string, key: string): boolean {
   if (key.startsWith(ENGLISH_ONLY)) return true;
+  if (WAITING.some((part) => key.startsWith(`${part}.`))) return true;
   if (!isPluralVariant(key, en)) return false;
   const form = key.slice(key.lastIndexOf(".") + 1) as Intl.LDMLPluralRule;
   return !new Intl.PluralRules(code).resolvedOptions().pluralCategories.includes(form);
@@ -94,6 +99,11 @@ describe("message catalogs", () => {
       .filter((r) => r.code !== "en")
       .flatMap((r) => r.missingKeys.filter((key) => !mayBeMissing(r.code, key)).map((key) => `${r.code} ${key}`));
     expect(missing).toEqual([]);
+  });
+
+  it("lets only a part that is there wait for its languages", () => {
+    // A file left over in lib/i18n/waiting/, or one misnamed, would hold the next store build back for nothing.
+    expect(WAITING.filter((part) => !Object.keys(en).some((key) => key.startsWith(`${part}.`)))).toEqual([]);
   });
 
   it("keeps English complete, since every other catalog is measured against it", () => {
