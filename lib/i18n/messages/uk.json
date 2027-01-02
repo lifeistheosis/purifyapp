@@ -2867,6 +2867,8 @@
   "notices.blockedBrowser": "У цьому браузері сповіщення вимкнено",
   "notices.allowBrowser": "Дозвольте сповіщення Purify для цього сайту в налаштуваннях браузера. Після цього кожне можна ввімкнути тут.",
   "notices.withPrayer": "Спершу ввімкніть нагадування про молитву. У браузері це сповіщення надходить разом із ним.",
+  "notices.daysNext": "Найближче: {name}",
+  "notices.daysWhen": "Напередодні, о {time}.",
   "downloads.downloaded": "Завантажено",
   "downloads.savedToListen": "Збережено для слухання без мережі",
   "downloads.saving": "Збереження: {percent}%",

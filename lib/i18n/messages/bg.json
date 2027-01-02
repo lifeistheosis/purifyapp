@@ -2820,6 +2820,8 @@
   "notices.blockedBrowser": "Известията са изключени в този браузър",
   "notices.allowBrowser": "Разрешете известията на Purify за този сайт в настройките на браузъра. След това всяко може да се включи тук.",
   "notices.withPrayer": "Първо включете напомняне за молитва. В браузър това идва заедно с него.",
+  "notices.daysNext": "Следва: {name}",
+  "notices.daysWhen": "Предишния ден, в {time}.",
   "downloads.downloaded": "Изтеглено",
   "downloads.savedToListen": "Запазено за слушане без мрежа",
   "downloads.saving": "Запазване: {percent}%",

@@ -2901,6 +2901,8 @@
   "notices.blockedBrowser": "الإشعارات متوقفة في هذا المتصفح",
   "notices.allowBrowser": "اسمح لموقع Purify بالإشعارات في إعدادات المتصفح. بعدها يمكن تفعيل كل منها هنا.",
   "notices.withPrayer": "فعّل تذكيرًا بالصلاة أولًا. في المتصفح يأتي هذا معه.",
+  "notices.daysNext": "التالي: {name}",
+  "notices.daysWhen": "في اليوم السابق، الساعة {time}.",
   "downloads.downloaded": "تم التنزيل",
   "downloads.savedToListen": "محفوظ للاستماع دون اتصال",
   "downloads.saving": "جارٍ الحفظ: {percent}%",

@@ -2822,6 +2822,8 @@
   "notices.blockedBrowser": "Le notifiche sono disattivate in questo browser",
   "notices.allowBrowser": "Consenti le notifiche di Purify per questo sito nelle impostazioni del browser. Poi ciascuna si può attivare qui.",
   "notices.withPrayer": "Attiva prima un promemoria di preghiera. In un browser, questa notifica arriva insieme a quello.",
+  "notices.daysNext": "In arrivo: {name}",
+  "notices.daysWhen": "Il giorno prima, alle {time}.",
   "downloads.downloaded": "Scaricato",
   "downloads.savedToListen": "Salvato per l'ascolto offline",
   "downloads.saving": "Salvataggio, {percent}%",

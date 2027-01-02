@@ -2870,6 +2870,8 @@
   "notices.blockedBrowser": "Powiadomienia są wyłączone w tej przeglądarce",
   "notices.allowBrowser": "Zezwól na powiadomienia Purify dla tej witryny w ustawieniach przeglądarki. Potem każde z nich można włączyć tutaj.",
   "notices.withPrayer": "Najpierw włącz przypomnienie o modlitwie. W przeglądarce to powiadomienie przychodzi razem z nim.",
+  "notices.daysNext": "Najbliżej: {name}",
+  "notices.daysWhen": "Dzień wcześniej, o {time}.",
   "downloads.downloaded": "Pobrano",
   "downloads.savedToListen": "Zapisano do słuchania offline",
   "downloads.saving": "Zapisywanie: {percent}%",

@@ -2868,6 +2868,8 @@
   "notices.blockedBrowser": "В этом браузере уведомления выключены",
   "notices.allowBrowser": "Разрешите уведомления Purify для этого сайта в настройках браузера. После этого каждое можно включить здесь.",
   "notices.withPrayer": "Сначала включите напоминание о молитве. В браузере это уведомление приходит вместе с ним.",
+  "notices.daysNext": "Ближайшее: {name}",
+  "notices.daysWhen": "Накануне, в {time}.",
   "downloads.downloaded": "Скачано",
   "downloads.savedToListen": "Сохранено, можно слушать без сети",
   "downloads.saving": "Сохранение: {percent}%",

@@ -2818,6 +2818,8 @@
   "notices.blockedBrowser": "Notifikasi mati di peramban ini",
   "notices.allowBrowser": "Izinkan notifikasi Purify untuk situs ini di pengaturan peramban. Setelah itu, masing-masing bisa dinyalakan di sini.",
   "notices.withPrayer": "Nyalakan dulu pengingat doa. Di peramban, yang ini datang bersamanya.",
+  "notices.daysNext": "Berikutnya: {name}",
+  "notices.daysWhen": "Sehari sebelumnya, pukul {time}.",
   "downloads.downloaded": "Selesai diunduh",
   "downloads.savedToListen": "Tersimpan untuk didengarkan offline",
   "downloads.saving": "Menyimpan: {percent}%",

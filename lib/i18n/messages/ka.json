@@ -2820,6 +2820,8 @@
   "notices.blockedBrowser": "შეტყობინებები ამ ბრაუზერში გამორთულია",
   "notices.allowBrowser": "დაუშვით Purify-ის შეტყობინებები ამ საიტისთვის ბრაუზერის პარამეტრებში. შემდეგ თითოეულს აქ ჩართავთ.",
   "notices.withPrayer": "ჯერ ლოცვის შეხსენება ჩართეთ. ბრაუზერში ეს მასთან ერთად მოდის.",
+  "notices.daysNext": "შემდეგი: {name}",
+  "notices.daysWhen": "წინა დღეს, {time}-ზე.",
   "downloads.downloaded": "ჩამოტვირთულია",
   "downloads.savedToListen": "შენახულია ხაზგარეშე მოსასმენად",
   "downloads.saving": "ინახება: {percent}%",

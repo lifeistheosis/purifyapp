@@ -212,7 +212,7 @@ let tapsAttached = false;
  * message id, Apple's notification id), so the ones already opened are kept.
  * A tap without an id is opened, as every tap was before.
  */
-function firstTap(id: unknown): boolean {
+export function firstTap(id: unknown): boolean {
   if (typeof id !== "string" || id === "") return true;
   let opened: unknown;
   try {

@@ -2985,6 +2985,8 @@
   "notices.blockedBrowser": "Notifications are off in this browser",
   "notices.allowBrowser": "Allow Purify in the browser's settings for this site. Then each one can be turned on here.",
   "notices.withPrayer": "Turn on a prayer reminder first. In a browser, this comes with it.",
+  "notices.daysNext": "Next: {name}",
+  "notices.daysWhen": "The day before, at {time}.",
   "downloads.downloaded": "Downloaded",
   "downloads.savedToListen": "Saved to listen offline",
   "downloads.saving": "Saving, {percent}%",

@@ -2820,6 +2820,8 @@
   "notices.blockedBrowser": "यस ब्राउजरमा सूचनाहरू बन्द छन्",
   "notices.allowBrowser": "ब्राउजरको सेटिङमा यस साइटका लागि Purify का सूचनालाई अनुमति दिनुहोस्। त्यसपछि यहाँ हरेक सूचना छुट्टै सक्रिय गर्न सकिन्छ।",
   "notices.withPrayer": "पहिले प्रार्थनाको एउटा सम्झना सक्रिय गर्नुहोस्। ब्राउजरमा यो त्यससँगै आउँछ।",
+  "notices.daysNext": "अर्को: {name}",
+  "notices.daysWhen": "अघिल्लो दिन, {time} मा।",
   "downloads.downloaded": "डाउनलोड भयो",
   "downloads.savedToListen": "अफलाइन सुन्न सुरक्षित गरियो",
   "downloads.saving": "सुरक्षित हुँदै: {percent}%",

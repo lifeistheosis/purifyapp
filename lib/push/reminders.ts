@@ -53,7 +53,7 @@ export type { Prayer, ReminderChange, ReminderTimes, SaveResult };
 /** Said in this page when this device comes, goes or is refused, so every switch on it shows what is so (./onDeviceChange.ts). */
 export const DEVICE_EVENT = "purify:push.device";
 
-function saidDevice(): void {
+export function saidDevice(): void {
   if (typeof window !== "undefined") window.dispatchEvent(new Event(DEVICE_EVENT));
 }
 

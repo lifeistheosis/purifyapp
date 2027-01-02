@@ -2820,6 +2820,8 @@
   "notices.blockedBrowser": "Benachrichtigungen sind in diesem Browser aus",
   "notices.allowBrowser": "Erlaube Purify Benachrichtigungen in den Browsereinstellungen für diese Website. Dann lässt sich hier jede einzeln einschalten.",
   "notices.withPrayer": "Schalte zuerst eine Gebetserinnerung ein. Im Browser kommt diese Benachrichtigung zusammen mit ihr.",
+  "notices.daysNext": "Als Nächstes: {name}",
+  "notices.daysWhen": "Am Tag davor, um {time} Uhr.",
   "downloads.downloaded": "Heruntergeladen",
   "downloads.savedToListen": "Zum Offline-Hören gespeichert",
   "downloads.saving": "Wird gespeichert, {percent} %",

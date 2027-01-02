@@ -2847,6 +2847,8 @@
   "notices.blockedBrowser": "Обавештења су искључена у овом прегледачу",
   "notices.allowBrowser": "Дозволите обавештења Purify-ја за овај сајт у подешавањима прегледача. Затим овде можете укључити свако посебно.",
   "notices.withPrayer": "Прво укључите подсетник за молитву. У прегледачу ово стиже заједно с њим.",
+  "notices.daysNext": "Следи: {name}",
+  "notices.daysWhen": "Дан раније, у {time}.",
   "downloads.downloaded": "Преузето",
   "downloads.savedToListen": "Сачувано за слушање ван мреже",
   "downloads.saving": "Чување: {percent}%",

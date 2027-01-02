@@ -2853,6 +2853,8 @@
   "notices.blockedBrowser": "Notificările sunt oprite în acest browser",
   "notices.allowBrowser": "Permite notificările Purify pentru acest site în setările browserului. Apoi fiecare poate fi pornită aici.",
   "notices.withPrayer": "Pornește mai întâi un memento de rugăciune. Într-un browser, aceasta vine odată cu el.",
+  "notices.daysNext": "Urmează: {name}",
+  "notices.daysWhen": "Cu o zi înainte, la {time}.",
   "downloads.downloaded": "Descărcat",
   "downloads.savedToListen": "Salvat pentru ascultare offline",
   "downloads.saving": "Se salvează, {percent}%",

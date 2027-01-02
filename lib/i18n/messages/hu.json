@@ -2820,6 +2820,8 @@
   "notices.blockedBrowser": "Az értesítések ki vannak kapcsolva ebben a böngészőben",
   "notices.allowBrowser": "Engedélyezd a Purify értesítéseit ehhez az oldalhoz a böngésző beállításaiban. Utána itt mindegyik külön bekapcsolható.",
   "notices.withPrayer": "Előbb kapcsolj be egy imaemlékeztetőt. Böngészőben ez azzal együtt jön.",
+  "notices.daysNext": "Következik: {name}",
+  "notices.daysWhen": "Az előző napon, {time}-kor.",
   "downloads.downloaded": "Letöltve",
   "downloads.savedToListen": "Mentve offline hallgatáshoz",
   "downloads.saving": "Mentés: {percent}%",

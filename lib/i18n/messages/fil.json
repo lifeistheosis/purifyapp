@@ -2820,6 +2820,8 @@
   "notices.blockedBrowser": "Naka-off ang mga abiso sa browser na ito",
   "notices.allowBrowser": "Payagan ang mga abiso ng Purify para sa site na ito sa mga setting ng browser. Pagkatapos, mabubuksan mo na rito ang bawat isa.",
   "notices.withPrayer": "I-on muna ang isang paalala sa panalangin. Sa browser, kasabay nito itong darating.",
+  "notices.daysNext": "Susunod: {name}",
+  "notices.daysWhen": "Isang araw bago nito, sa ganap na {time}.",
   "downloads.downloaded": "Na-download na",
   "downloads.savedToListen": "Naka-save para mapakinggan nang offline",
   "downloads.saving": "Sine-save: {percent}%",

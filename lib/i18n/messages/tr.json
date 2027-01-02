@@ -2820,6 +2820,8 @@
   "notices.blockedBrowser": "Bu tarayıcıda bildirimler kapalı",
   "notices.allowBrowser": "Tarayıcı ayarlarında bu site için Purify bildirimlerine izin verin. Ardından her birini buradan açabilirsiniz.",
   "notices.withPrayer": "Önce bir dua hatırlatması açın. Tarayıcıda bu, onunla birlikte gelir.",
+  "notices.daysNext": "Sıradaki: {name}",
+  "notices.daysWhen": "Bir gün önce, saat {time}'de.",
   "downloads.downloaded": "İndirildi",
   "downloads.savedToListen": "Çevrimdışı dinlemek için kaydedildi",
   "downloads.saving": "Kaydediliyor: %{percent}",
