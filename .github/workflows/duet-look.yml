@@ -1,0 +1,44 @@
+name: Duet look
+
+# A browser for the stand-in's branch (docs/handoffs/duet-carry-on/): its own machine starts none. It runs look.sh, and
+# prints the pictures small into the job's log, since that chat's network refuses the address of the artifacts.
+# Only on that branch; take it away with the folder once the branch is merged.
+
+on:
+  push:
+    branches: ["claude/duet-carry-on-ac988c"]
+    paths: ["docs/handoffs/duet-carry-on/look.sh", ".github/workflows/duet-look.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: duet-look
+  cancel-in-progress: true
+
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: git fetch -q --depth=1 origin ccr-07896cf2-bo0afd:refs/remotes/origin/ccr-07896cf2-bo0afd
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: |
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y --no-install-recommends fonts-dejavu-core fonts-freefont-ttf fonts-unifont fonts-liberation fonts-noto-color-emoji
+          own="$(find "$HOME/.cache/ms-playwright" -type f \( -name chrome-headless-shell -o -name headless_shell \) -perm -u+x | head -1)"
+          sudo mkdir -p /opt/pw-browsers
+          printf '#!/bin/sh\nexec "%s" --font-render-hinting=none --disable-lcd-text --force-color-profile=srgb "$@"\n' "$own" | sudo tee /opt/pw-browsers/chromium
+          sudo chmod 755 /opt/pw-browsers/chromium
+      - name: Look
+        run: |
+          export SHOTS="$RUNNER_TEMP/shots" PW_CHROMIUM=/opt/pw-browsers/chromium; mkdir -p "$SHOTS"
+          bash docs/handoffs/duet-carry-on/look.sh
+      - name: The pictures, in words
+        if: always()
+        run: node docs/handoffs/duet-carry-on/pictures.mjs "$RUNNER_TEMP/shots"

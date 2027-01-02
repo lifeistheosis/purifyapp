@@ -1016,6 +1016,10 @@ body {
 .over .ring svg { width: 25px; height: 25px; }
 .over .name { font-size: 19px; line-height: 25px; }
 .top { margin-block: 22px 12px; }
+/* Who stands between the Overseer and the underseers for a while: on the same line, a step smaller than the one and larger than the other. */
+.mid { margin-block-start: 12px; }
+.mid .ring { width: 46px; height: 46px; } .mid .ring svg { width: 22px; height: 22px; }
+.mid .name { font-size: 17px; line-height: 23px; } .mid .txt { grid-column: 2 / -1; } .mid .end { display: none; }
 .needs > .ring { background: var(--k-ink); color: var(--k-ground); box-shadow: none; }
 .works > .ring { box-shadow: inset 0 0 0 1.5px var(--k-ink-3); }
 .ring::after { content: ""; position: absolute; inset: 0; border-radius: 50%; opacity: 0; transition: opacity var(--k-duration-base) ease; }
@@ -1405,6 +1409,11 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .sect .name { font-size: 15px; line-height: 20px; white-space: nowrap; }
   .sect .say { white-space: normal; text-wrap: balance; }
   .sect .say:empty, .sect .end:empty { display: none; }
+  .mid { margin-block-start: 40px; }
+  .mid .sect.node { width: 58px; grid-template-columns: 58px; text-align: start; }
+  .mid .sect .ring { width: 58px; height: 58px; margin: 0; } .mid .sect .ring svg { width: 27px; height: 27px; }
+  .mid .sect .txt { grid-column: auto; position: absolute; top: 50%; inset-inline-start: calc(100% + 23px); width: 270px; transform: translateY(-50%); }
+  .mid .sect .name { font-size: 17px; line-height: 23px; }
   .chats.has { padding: 0; }
   .chats li { margin-block-start: 30px; }
   .chat.node { width: 100%; margin: 0; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; row-gap: 0; text-align: center; }
@@ -1594,6 +1603,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
     play: '<path d="M7.83 4.5v15l12.5-7.5z" fill="currentColor" stroke="none"/>',
     sliders: '<path d="M3.5 8h17M3.5 16h17"/><circle cx="9" cy="8" r="2.1" fill="currentColor" stroke="none"/><circle cx="15" cy="16" r="2.1" fill="currentColor" stroke="none"/>',
     chat: '<path d="M6 4.5h12a2.5 2.5 0 0 1 2.5 2.5v6.5a2.5 2.5 0 0 1-2.5 2.5h-6.2L7.5 19.8V16H6a2.5 2.5 0 0 1-2.5-2.5V7A2.5 2.5 0 0 1 6 4.5z"/>',
+    bolt: '<path d="M13.2 2.8L5.6 13.4h5.2l-.9 7.8 8-11h-5.4z"/>',
     flag: '<path d="M6 21V3.6"/><path d="M6 4.6c3.8-2.1 6.9 1.9 12.6-.3v8.9c-5.7 2.2-8.8-1.8-12.6.3"/>',
     seal: '<path d="M12 2.9l2.2 1.6 2.7-.1.9 2.6 2.2 1.6-.8 2.6.8 2.6-2.2 1.6-.9 2.6-2.7-.1L12 21.1l-2.2-1.6-2.7.1-.9-2.6-2.2-1.6.8-2.6-.8-2.6 2.2-1.6.9-2.6 2.7.1z"/><path d="M8.6 12.2l2.3 2.3 4.6-4.7"/>',
     check: '<path d="M5 12.5l4.4 4.4L19 7.2"/>',
@@ -1680,6 +1690,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
   const open = (c) => c.state !== "done";
   const today = (at) => new Date(at).toDateString() === new Date().toDateString();
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  /* A section marked `middle` stands between the Overseer and the underseers: a stand-in for a while, as a rule one alone. */
+  const middle = (b) => b.sections.filter((s) => s.middle), under = (b) => b.sections.filter((s) => !s.middle);
   const nameOf = (id) => (id === "overseer" ? "Overseer" : board().sections.find((s) => s.id === id)?.name || "");
 
   function how(section) {
@@ -2063,7 +2075,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
     say($("lede"), [work ? `${work} at work` : "No chat at work", need ? `${plural(need, "needs", "need")} you` : b.asks.some(waits) ? "" : "nothing needs you", won && `${won} finished today`].filter(Boolean).join(" · "));
     say(document.querySelector('[data-view="needs-you"]'), need ? `Needs you ${need}` : "Needs you");
     corners(b);
-    $("mark").classList.toggle("on", example); $("mark").inert = !example; $("see").hidden = example; $("cap").hidden = !b.sections.length;
+    $("mark").classList.toggle("on", example); $("mark").inert = !example; $("see").hidden = example; $("cap").hidden = !under(b).length;
 
     const before = shown && view === "now" ? spots() : new Map(); born = []; left_ = [];
     keep($("goals"), b.goals, (g) => { const li = make("li"), n = node("goal", g.id, make("span", "at")), bar = make("span", "bar"); bar.append(make("i")); n.querySelector(".txt").append(bar); li.append(n); return li; }, (li, g) => {
@@ -2071,9 +2083,13 @@ button, a { -webkit-tap-highlight-color: transparent; }
       dress(n, "goal", [g.id === b.goals[0].id && "first"], g.name, [g.when, g.day && left(g.day), all && `${done(g)} of ${all} ready`].filter(Boolean).join(" · "), "");
       bar.hidden = !all; bar.firstChild.style.transform = `scaleX(${all ? done(g) / all : 0})`;
     });
-    keep($("top"), [{ id: "overseer" }], () => { const d = make("div"); d.append(node("over", "overseer", ringOf("eye"))); return d; }, (d) => dress(d.firstChild, "over", [overWorks && "works"], "Overseer", b.over?.doing || "The whole project", ""));
-    $("sections").style.setProperty("--n", b.sections.length || 9);
-    keep($("sections"), b.sections, (s) => { const li = make("li", "sec"); li.append(node("sect", s.id, ringOf(s.icon)), make("ul", "chats")); return li; }, (li, s) => {
+    keep($("top"), [{ id: "overseer" }, ...middle(b)], (x) => { const d = make("div", x.middle ? "mid" : ""); d.append(x.middle ? node("sect", x.id, ringOf(x.icon)) : node("over", "overseer", ringOf("eye"))); return d; }, (d, x) => {
+      if (!x.middle) return dress(d.firstChild, "over", [overWorks && "works"], "Overseer", b.over?.doing || "The whole project", "");
+      const h = how(x), lead = h.chats.find(working) || h.chats[0];
+      dress(d.firstChild, "sect", [h.works && "works", h.needs && "needs", h.stuck && !h.works && !h.needs && "stuck"], x.name, [h.works && !h.needs ? `${h.many} at work` : standOf(h, ""), lead && lead.name].filter(Boolean).join(" · "), "");
+    });
+    $("sections").style.setProperty("--n", under(b).length || 9);
+    keep($("sections"), under(b), (s) => { const li = make("li", "sec"); li.append(node("sect", s.id, ringOf(s.icon)), make("ul", "chats")); return li; }, (li, s) => {
       const h = how(s), ul = li.lastChild;
       const next = !h.needs && !h.works && !h.stuck && s.soon ? `Next: ${s.soon}` : "";
       dress(li.firstChild, "sect", [h.works && "works", h.needs && "needs", h.stuck && !h.needs && "stuck"], s.name, next, next && !h.own ? "" : standOf(h, `${h.many} at work`));
@@ -2138,20 +2154,22 @@ button, a { -webkit-tap-highlight-color: transparent; }
     const fan = wide.matches, o = spot(overRing), fx = (n) => Math.round(n * 10) / 10;
     const goals = [...tree.querySelectorAll(".goal")].map((e) => ({ id: e.dataset.key, p: spot(e.querySelector(".at")) }));
     const secs = [...tree.querySelectorAll(".sec")].map((s) => { const ring = s.querySelector(".ring"); return { id: s.dataset.k, ring, p: spot(ring), foot: spot(s.querySelector(".sect")).b, chats: [...s.querySelectorAll(".chat")].map((c) => ({ id: c.dataset.key, busy: c.classList.contains("works-chat"), d: spot(c.querySelector(".dot")), foot: spot(c).b })) }; });
+    const midRing = tree.querySelector(".mid .ring"), mid = midRing && { id: midRing.closest(".node").dataset.key, on: midRing.closest(".node").classList.contains("works"), p: spot(midRing) }, foot = mid ? mid.p : o;
     const want = [];
     const overBusy = tree.querySelector(".over").classList.contains("works"), busy = secs.filter((s) => s.chats.some((c) => c.busy));
     if (fan) {
-      goals.forEach((g, i) => { const m = (g.p.b + o.t) / 2; want.push([`g:${g.id}`, `M${fx(o.x)} ${fx(o.t)}C${fx(o.x)} ${fx(m)} ${fx(g.p.x)} ${fx(m)} ${fx(g.p.x)} ${fx(g.p.b + 4)}`, i === 0 && (busy.length > 0 || overBusy), 1]); });
+      goals.forEach((g, i) => { const m = (g.p.b + o.t) / 2; want.push([`g:${g.id}`, `M${fx(o.x)} ${fx(o.t)}C${fx(o.x)} ${fx(m)} ${fx(g.p.x)} ${fx(m)} ${fx(g.p.x)} ${fx(g.p.b + 4)}`, i === 0 && (busy.length > 0 || overBusy || !!mid?.on), 1]); });
+      if (mid) want.push([`m:${mid.id}`, `M${fx(mid.p.x)} ${fx(mid.p.t)}V${fx(o.b)}`, mid.on || busy.length > 0, -1]);
       for (const s of secs) {
-        const m = (o.b + s.p.t) / 2, lit = s.chats.map((c) => c.busy).lastIndexOf(true); let from = s.foot + 7;
-        want.push([`s:${s.id}`, `M${fx(s.p.x)} ${fx(s.p.t)}C${fx(s.p.x)} ${fx(m)} ${fx(o.x)} ${fx(m)} ${fx(o.x)} ${fx(o.b)}`, lit >= 0, -1]);
+        const m = (foot.b + s.p.t) / 2, lit = s.chats.map((c) => c.busy).lastIndexOf(true); let from = s.foot + 7;
+        want.push([`s:${s.id}`, `M${fx(s.p.x)} ${fx(s.p.t)}C${fx(s.p.x)} ${fx(m)} ${fx(foot.x)} ${fx(m)} ${fx(foot.x)} ${fx(foot.b)}`, lit >= 0, -1]);
         s.chats.forEach((c, i) => { want.push([`c:${c.id}`, `M${fx(c.d.x)} ${fx(c.d.t - (c.busy ? 7 : 3))}V${fx(from)}`, i <= lit, -1]); from = c.foot + 7; });
       }
       const level = (id, y) => { $(id).style.top = `${fx(y - 9)}px`; };
       if (goals[0]) level("l-goals", goals[0].p.t - 52); if (secs[0]) level("l-secs", secs[0].p.y);
       const c1 = secs.flatMap((s) => s.chats)[0]; $("l-chats").hidden = !c1; if (c1) level("l-chats", c1.d.y);
     } else {
-      const first = goals[0]?.p.y ?? o.y, r = 14; let low = o.y, lit = overBusy ? o.y : null;
+      const first = goals[0]?.p.y ?? o.y, r = 14; let low = Math.max(o.y, mid?.p.y ?? 0), lit = mid?.on ? mid.p.y : overBusy ? o.y : null;
       for (const s of secs) { low = Math.max(low, s.p.y); for (const c of s.chats) { low = Math.max(low, c.d.y - r); if (c.busy) lit = Math.max(lit ?? 0, c.d.y - r); } }
       want.push(["spine", `M${fx(o.x)} ${fx(low)}V${fx(first)}`, false, -1]); if (lit !== null) want.push(["lit", `M${fx(o.x)} ${fx(lit)}V${fx(first)}`, true, -1]);
       for (const s of secs) {
@@ -2205,7 +2223,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
   function herald(id, first, ring, over) {
     const box = tree.getBoundingClientRect(), mid = (e) => { const r = e.getBoundingClientRect(); return { x: r.left - box.left + r.width / 2, y: r.top - box.top + r.height / 2, t: r.top - box.top }; };
     if (!over || (!ring && id !== "overseer")) return; const o = mid(over), g = tree.querySelector(".goal .at");
-    const t = trail(wide.matches ? { ids: [ring && `s:${id}`, first && `g:${first}`].filter(Boolean), at: [[ring ? 1 : 0, over]] } : { ids: [], then: [o.x, ring ? mid(ring).t : o.t, g ? mid(g).y : o.y], pass: [[o.y, over]] }); if (t.pts.length < 2) return;
+    const between = tree.querySelector(".mid .ring"), its = between?.closest(".node").dataset.key, from = !ring ? [] : its === id ? [`m:${id}`] : [`s:${id}`, its && `m:${its}`].filter(Boolean);
+    const t = trail(wide.matches ? { ids: [...from, first && `g:${first}`].filter(Boolean), at: [...(from.length > 1 ? [[1, between]] : []), [from.length, over]] } : { ids: [], then: [o.x, ring ? mid(ring).t : o.t, g ? mid(g).y : o.y], pass: [...(between && ring && its !== id ? [[mid(between).y, between]] : []), [o.y, over]] }); if (t.pts.length < 2) return;
     const dur = Math.max(1100, (t.length / 260) * 1000), e = bit("light bright", "set by measured pixels, so it stands on its line in either direction");
     const frames = t.pts.map((q, k) => ({ transform: `translate(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px)`, opacity: k === 0 || k === t.pts.length - 1 ? 0 : 1, offset: q.at / t.length }));
     running.push(e.animate(frames, { duration: dur, delay: 120, easing: "ease-in-out", fill: "both" }));
@@ -2417,19 +2436,19 @@ button, a { -webkit-tap-highlight-color: transparent; }
       const d = make("section", "job"), figures = make("div", "figures"); for (const [n, words, to] of [[work, "at work", "now"], [need, need === 1 ? "needs you" : "need you", "needs-you"], [won, "finished today", "latest"]]) { const f = make("button"); f.type = "button"; f.dataset.view = to; f.append(make("b", "", String(n)), make("small", "", words)); figures.append(f); }
       if (!broad) d.append(make("small", "", "Right now")); d.append(make("h3", broad ? "long" : "", b.over?.doing || ""), figures, ...(b.over?.at ? [make("p", "meta", `Max effort · last word ${since(b.over.at)}`)] : []), ...go(!example && b.over?.link, "Open the chat")); out.push(d);
       if (!broad) out.push(block("team", "Its sections", 0, crew(b.sections.map((s) => { const h = how(s); return { kind: "sect", key: s.id, name: s.name, end: standOf(h, "At work"), cls: secFace(h), at: ringOf(s.icon) }; }))));
-      out.push(...finished(b.log, broad ? 8 : 4), fold("How work comes up", ["A chat does one job, and tells its Underseer in one line.", "An Underseer runs its section by its own rules, and tells the Overseer in one line.", "The Overseer keeps the goals, and tells you."]));
+      out.push(...finished(b.log, broad ? 8 : 4), fold("How work comes up", ["A chat does one job, and tells its Underseer in one line.", "An Underseer runs its section by its own rules, and tells the Overseer in one line.", ...middle(b).map((s) => `${s.name}: ${s.holds || "it stands between the Overseer and the underseers."}`), "The Overseer keeps the goals, and tells you."]));
     } else if (kind === "sect") {
       const s = b.sections.find((x) => x.id === key); if (!s) return null; const h = how(s), his = yours(h), lead = h.chats.find((c) => c.state !== "open"), rest = h.chats.filter((c) => c !== lead);
       const state = [h.many && (h.many === 1 ? "At work" : `${h.many} at work`), h.stuck && "gone quiet", h.left && plural(h.left, "thing needs you", "things need you"), h.own && `${h.own} to do`].filter(Boolean).join(" · ") || "Quiet";
       /* On a computer the name carries what the agent holds: its state stands over its job, and the count beside "Needs you". */
-      out.push(top("Underseer", s.name, (broad && s.holds) || state, ["sect", secFace(h)].filter(Boolean).join(" "), ringOf(s.icon))); if (s.holds && !broad) out.push(make("p", "holds", s.holds)); if (lead) out.push(job(lead)); out.push(...his);
-      if (rest.length) out.push(block("team", lead ? "Its other chats" : "Its chats", 0, crew(rest.map((c) => ({ kind: "chat", key: c.id, name: c.name, end: chatEnd(c).replace("\n", " · "), cls: chatFace(c), at: small(c) })))));
+      out.push(top(s.middle ? "Between the Overseer and the underseers" : "Underseer", s.name, (broad && s.holds) || state, ["sect", secFace(h)].filter(Boolean).join(" "), ringOf(s.icon))); if (s.holds && !broad) out.push(make("p", "holds", s.holds)); if (lead) out.push(job(lead)); out.push(...his);
+      if (rest.length) out.push(block("team", s.middle ? (lead ? "Its other work" : "Its work") : lead ? "Its other chats" : "Its chats", 0, crew(rest.map((c) => ({ kind: "chat", key: c.id, name: c.name, end: chatEnd(c).replace("\n", " · "), cls: chatFace(c), at: small(c) })))));
       out.push(...finished(b.log.filter((r) => r.section === s.id))); const then = lead ? s.after : s.next; if (then) out.push(block("then", lead ? "After this" : "Next", 0, make("p", "", then)));
       if (!h.chats.length && talk()) out.push(line(talk(), "Ask the Overseer to start it")); /* With nothing to answer there is room beside its work, so a computer shows the rules open. */
       if (s.rules?.length) out.push(broad && !his.length ? right(block("also", "Its own rules", 0, list(s.rules))) : fold("Its own rules", s.rules));
     } else {
       const c = b.chats.find((x) => x.id === key); if (!c) return null; const s = b.sections.find((x) => x.id === c.section), at = small(c), h = s && how(s); at.append(icon(s?.icon || "chat"));
-      out.push(top(`Chat in ${nameOf(c.section)}`, c.name, c.state === "needs" ? (wantsHim(c) ? "Waits for your yes" : "You have answered") : working(c) ? "At work" : stuck(c) ? "Gone quiet" : "Quiet", chatFace(c), at), job(c, broad));
+      out.push(top(`${s?.middle ? "Work of" : "Chat in"} ${nameOf(c.section)}`, c.name, c.state === "needs" ? (wantsHim(c) ? "Waits for your yes" : "You have answered") : working(c) ? "At work" : stuck(c) ? "Gone quiet" : "Quiet", chatFace(c), at), job(c, broad));
       if (broad && h && c.state === "needs") out.push(...yours(h)); out.push(...finished(b.log.filter((r) => r.section === c.section)));
       if (s && !broad) out.push(block("team", "Part of", 0, crew([{ kind: "sect", key: s.id, name: s.name, end: standOf(h, "At work"), cls: secFace(h), at: ringOf(s.icon) }])));
     }
@@ -2473,8 +2492,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
     const row = (x) => { const li = make("li"), n = make("button"), f = make("span", "mini"); n.type = "button"; n.dataset.open = x.kind; n.dataset.key = x.key; f.append(x.icon ? ringOf(x.icon) : make("i")); n.append(f, make("b"), make("span", "many")); li.append(n); return li; };
     const fill = (li, x) => { const n = li.firstChild, [f, name, many] = n.children, c = `mini ${x.cls || ""}`.trim(); if (f.className !== c) f.className = c; put(name, x.name); put(many, x.many ? String(x.many) : ""); n.setAttribute("aria-label", [x.name, x.says].filter(Boolean).join(", ")); if (x.on) n.setAttribute("aria-current", "true"); else n.removeAttribute("aria-current"); };
     keep(lists[0], b.goals.map((g, i) => ({ id: `r:${g.id}`, kind: "goal", key: g.id, name: g.name, cls: i ? "aim" : "aim first", on: kind === "goal" && key === g.id })), row, fill);
-    keep(lists[1], [{ id: "r:overseer", kind: "over", key: "overseer", name: "Overseer", icon: "eye", cls: overOn(b) ? "works" : "", says: overOn(b) ? "at work" : "", on: kind === "over" }], row, fill);
-    keep(lists[2], b.sections.map((s) => { const h = how(s); return { id: `r:${s.id}`, kind: "sect", key: s.id, name: s.name, icon: s.icon, cls: secFace(h), many: h.left, says: h.left ? plural(h.left, "thing needs you", "things need you") : h.stuck ? "gone quiet" : h.works ? "at work" : "", on: sec === s.id }; }), row, fill);
+    const agentRow = (s) => { const h = how(s); return { id: `r:${s.id}`, kind: "sect", key: s.id, name: s.name, icon: s.icon, cls: secFace(h), many: h.left, says: h.left ? plural(h.left, "thing needs you", "things need you") : h.stuck ? "gone quiet" : h.works ? "at work" : "", on: sec === s.id }; };
+    keep(lists[1], [{ id: "r:overseer", kind: "over", key: "overseer", name: "Overseer", icon: "eye", cls: overOn(b) ? "works" : "", says: overOn(b) ? "at work" : "", on: kind === "over" }, ...middle(b).map(agentRow)], row, fill);
+    keep(lists[2], under(b).map(agentRow), row, fill);
   }
 
   /* On a phone what is open is one column, as it was made. On a computer it lies wide: its name along the top, and two columns under it. */
@@ -2564,7 +2584,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
   function heat(n) {
     const hot = new Set(), kind = n?.dataset.open, key = n?.dataset.key;
     if (kind === "goal") hot.add(`g:${key}`);
-    if (kind === "sect" || kind === "chat") { const li = n.closest(".sec"), chats = [...li.querySelectorAll(".chat")]; hot.add(`s:${li.dataset.k}`); for (const c of kind === "chat" ? chats.slice(0, chats.indexOf(n) + 1) : chats) hot.add(`c:${c.dataset.key}`); }
+    const between = tree.querySelector(".mid .node")?.dataset.key; if (between && n && kind !== "goal") hot.add(`m:${between}`);
+    if ((kind === "sect" || kind === "chat") && n.closest(".sec")) { const li = n.closest(".sec"), chats = [...li.querySelectorAll(".chat")]; hot.add(`s:${li.dataset.k}`); for (const c of kind === "chat" ? chats.slice(0, chats.indexOf(n) + 1) : chats) hot.add(`c:${c.dataset.key}`); }
     svg.classList.toggle("asked", hot.size > 0); for (const [id, p] of drawn) p.classList.toggle("hot", hot.has(id));
   }
   tree.addEventListener("pointerover", (e) => { if (e.pointerType === "mouse" && wide.matches) heat(e.target.closest(".node")); });
