@@ -3,7 +3,11 @@ import { allChapterParams } from "@/lib/bible/books";
 import { SAINTS } from "@/lib/saints/saints";
 import { COUNCILS } from "@/lib/councils/councils";
 import { AGES_WITH_PAGES } from "@/lib/history/ages";
+import { churchHref } from "@/lib/history/churches";
 import { publishedEvents } from "@/lib/history/events";
+import { GATHERED } from "@/lib/history/lines";
+import { LINES_OPEN } from "@/lib/history/linesOpen";
+import { WRITTEN } from "@/lib/history/men";
 import { SITE_URL as SITE } from "@/lib/site";
 import { liveChants } from "@/lib/chants/registry.server";
 import { WALKTHROUGHS } from "@/lib/walkthroughs";
@@ -134,8 +138,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entries.push({ url: `${SITE}${p}`, changeFrequency: "monthly", priority: 0.6 });
   }
 
-  // The line of Constantinople's bishops back to Christ (2026-12-02).
+  // The line of Constantinople's bishops back to Christ (2026-12-02). Once the lines are open to readers
+  // (lib/history/linesOpen.ts): the twelve Churches at this address, each Church's line, and the men whose lives are written.
+  // Every other man's page says noindex until his is (lib/history/men.ts).
   entries.push({ url: `${SITE}/history/apostolic-succession`, changeFrequency: "monthly", priority: 0.6 });
+  if (LINES_OPEN) {
+    for (const c of GATHERED) entries.push({ url: `${SITE}${churchHref(c)}`, changeFrequency: "monthly", priority: 0.6 });
+    for (const { church, man } of WRITTEN) entries.push({ url: `${SITE}${churchHref(church)}/${man}`, changeFrequency: "monthly", priority: 0.5 });
+  }
 
   // What the lists above had left out, found by a crawl of the website for Search Console (2026-12-19, his "let's fix
   // these"): 245 pages that answered 200 as pages in their own right (their own canonical, never noindex) and were in

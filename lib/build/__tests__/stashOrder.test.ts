@@ -39,6 +39,22 @@ const ORDER = [
   '["instrumentation.ts"]',
   '["app", "audio"]',
   '["public", "invest"]',
+  '["app", "(app)", "saints", "icons"]',
+  '["public", "audio", "listen"]',
+  '["app", "(app)", "give"]',
+  "null",
+  "null",
+  "null",
+  '["app", "go"]',
+  '["public", "front"]',
+  '["public", "marketing"]',
+  '["public", "fathers_widget_v2.png"]',
+  '["public", "saint_widget_v2.png"]',
+  '["public", "pray_widget_v2.png"]',
+  '["public", "calendar_widget_v2.png"]',
+  '["public", "history", "line"]',
+  '["app", "(app)", "history", "apostolic-succession", "[church]"]',
+  '["app", "history-data"]',
 ];
 
 describe("the native export's stash list", () => {

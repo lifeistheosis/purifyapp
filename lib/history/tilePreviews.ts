@@ -2,6 +2,30 @@
 
 /** Each small cut of an event's picture, a few pixels wide, shown in its frame until the cut comes (components/history/AgePieces.tsx). */
 export const TILE_PREVIEW: Readonly<Record<string, string>> = {
+  "churches/alexandria":
+    "data:image/webp;base64,UklGRpgAAABXRUJQVlA4IIwAAADwBACdASoQABMAPu1iqU2ppaOiMAgBMB2JagCdMoR3FcQKaMLqheGbR1E0CJXV6gAA/tPZNWakklZrs9uuHqYy6+m1BbBHUp+XPKOEMZvW5IsydLm4/gNK7TL/aqrDn9sO8Z0Pz7abuOlnxuD7dPNsiao3ZaIyLA0PxMLLLSlsFnbDz6fR5nsRPoAAAA==",
+  "churches/antioch":
+    "data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAADwAwCdASoQABMAPu1iqU2ppaOiMAgBMB2JbACdMoAC79x0K664VlMAAP6M56ivec2SXu6IS9asjdmetp4Exc/7NGH4n68ZG4S/lTkl59nIOjtgrGTaBhJ0g4zRGVs1g2CBZjTwzj6P3h0VrE+tJA05Edpj9/FDIXWcGBYA",
+  "churches/bulgaria":
+    "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAAAQBACdASoQABMAPu1iqU2ppaOiMAgBMB2JaACdMoMlqYZgLdTbHBkHoAD7YB5f+aCw4ka+ax+DG7OtoNIPDWZl16UjvtnzWoyL47UQYpTQoC38naiZ5pLGkrCaaq4EEwKYD2Z6XP08CFmTCdxfAAcu798jivRqyb5HZkEYOFwyBOESyt4AAA==",
+  "churches/constantinople":
+    "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAABwBACdASoQABMAPu1iqU2ppaOiMAgBMB2JbACdMoADUzTlRzXwHRU5hAwXQAD5B3LhCC+t8e4mZ/vIpdIwBJF9gzLxRFmDtfFyHvSP5/URyOXzZPQeA7R/3k3z2Qdo9/O5LkoCPvR868JlP3uzh2R/wKf0DBeS52aHfLkPN7o9qBCaVeAOAAAA",
+  "churches/cyprus":
+    "data:image/webp;base64,UklGRqgAAABXRUJQVlA4IJwAAACwBACdASoQABMAPu1iqU2ppaOiMAgBMB2JZgCdMoRwACK3XnaV3n5jdp+ScrLAAP7lLNAxIlS3sHSh+ankM2WUU9pzNCachwXO9HT2uxKAiMU1Hf6Qevkz/45+6iQrJRTmDDCuAJcciEFq7R20Xi63YOKKoESISfuTyvR63yuZoNKVKzjSj0jkueBF8CbMf6jK3bQBZDcNZAgAAAA=",
+  "churches/georgia":
+    "data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAAAQBACdASoQABMAPu1iqU2ppaOiMAgBMB2JbACdMoRwACTDSX+uDJw+AADbfIqythdg2wmLhkU5IGn1SCPCwUZzinPElaDzm6kzyuOsdmqZmKhVz1Gfmex6sZTUeOfjDdTszg/TzkL/jHcUbgRht/1c/hHbcUo7SeNr/FKH6LPH8qSX4oxFUw++2+l2RlzgAAA=",
+  "churches/greece":
+    "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAACwAwCdASoQABMAPu1iqU2ppaQiMAgBMB2JYgCdL1ABF0Szb+TSoAD9RsipODXJynjooHBc8KKHru1pUVH4K4+UpPne6X6kkrm5JNj0sGaw9ldASn5u6+8AlpFGhyRBYGgAAA==",
+  "churches/jerusalem":
+    "data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAACQBACdASoQABMAPu1iqU2ppaOiMAgBMB2JYgCdMoR3ACLXBi38f+u0MrupWuQAzeKpfcuS8sSuU+KsRuoFdpgK4TcXcgkrKZQlDGRLJDcBJ0kdZ/aIoYeF6oYPTMSqGFOP1TtGzKQLPDJV1XWA/mC785X47XauZrhdEP1krf1rUl+HRDxOJhGwpCi3tIjuTMTAKEPnvnGNsi0NENAAAA==",
+  "churches/romania":
+    "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAADwAwCdASoQABMAPu1iqU2ppaOiMAgBMB2JZQAAWsfIM3Gz4fa6Co1gAPzjH9fYJs4WMDjYMZyHJjyewd+uu+bI4OYyJCiBdNkQQLiIGUKpouRpx9pq0r5C1dBdcqHF4re6leaZ6ktCZg+4XHTaMDdZCIAAAA==",
+  "churches/rome":
+    "data:image/webp;base64,UklGRrIAAABXRUJQVlA4IKYAAADwBACdASoQABMAPu1iqU2ppaOiMAgBMB2JbACdMoRwBSAWAHvDKUeW2nF0xz6T8sAA/r4mMXRcrwxwXD2m88BZ0QPeLyaybLc4VeL+NHyJVhksiWgFZavg1JrLB5HmVEOSQw8urxXRnIhdql9HEyYKgCUgLNi+gsm+CQ3JOtdrcoAWVqAWp88/8R2Ys5wf6Io4d/ec5fGYn3jHj0mnRBk2igS0AAAA",
+  "churches/russia":
+    "data:image/webp;base64,UklGRogAAABXRUJQVlA4IHwAAABQBACdASoQABMAPu1iqU2ppaOiMAgBMB2JZACdMoR3AB56tzMg/NieLRoAAP5SczSt1S9weaToUQq0yW+HE4tn3LgEUfGN0ZDoFXI5YwZ88FI04CB1HtaD42SXgJkh6/Gu+sdQLzgWmA4yAbfuzavmP2mslGP0pWh4AAAA",
+  "churches/serbia":
+    "data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAADQAwCdASoQABMAPu1iqU2ppaOiMAgBMB2JQBOj+ABXfxdLZTUR2jQA/SGq6++RKoGCGfnJpBytcpj+aUj5KCc282gxNc64C7AL7OzqRv/DCyLZA+qwPO54A6IhpA65wb6YtCPmNpyHO8LDDqh00yvpeCG07HF1mKO9b0drRoAAAA==",
   "front/alaska-mission":
     "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAACwAwCdASoQABMAPu1iqU2ppaOiMAgBMB2JaQAAO0Bhh9eUUNjN4AD+0Gr4Cnz1WNLItb7RDBwhiErquS5kFav0IYCaDdRKZu/41iwUb7eZe0SckBQruGAlSXuRghoe4t+8jKw1SoAAAA==",
   "front/bolshevik-persecution":
@@ -24,6 +48,48 @@ export const TILE_PREVIEW: Readonly<Record<string, string>> = {
     "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAADwAwCdASoQABMAPu1kqU2ppaOiMAgBMB2JaDuAGMeQtAUNaUwz46JUAN91JVQm3C3xcv9eiw1MXW1EksoU2U/sd515R346YQfMTI/P1k8c/YhDTmTDBfrsFaXD4GRZBA+i6DNuNuicAA==",
   "front/moscow-patriarchate-established":
     "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAADwAwCdASoQABMAPu1iqU2ppaOiMAgBMB2JaACdMoADTRIADAY8n3QAAPyN+LbCynpS6nR0fMoZOVn3vTjFSMlyT+q2M2R8+ET24PpKWIiXd+zeBdP535QkLYxv0c0h8/BDBvhK1t+Tt5pTvznnyrAAAAA=",
+  "line/alexandros":
+    "data:image/webp;base64,UklGRqgAAABXRUJQVlA4IJwAAACQBACdASoQABUAPu1iqU2ppaOiMAgBMB2JbACdMoRwD3AAJIRoKnUgEe1lBbAA/t7fc4aDVMh810dh6DLBGWFyS0pg0wZWvTvk4ZkqxNjXtZhJfqF5oXZkvsCX3WTPdXMWvFDzi9LsinHngmRH7VodElu7fwHdcucIknhH0G2tkkbtrRMhnpdRBXMih/ITrJWm8UoGeHLu/HSbAAA=",
+  "line/anatolios":
+    "data:image/webp;base64,UklGRq4AAABXRUJQVlA4IKIAAAAwBACdASoQABUAPu1iqU2ppaOiMAgBMB2JbACdMoAC/A5SV954+FLeFgAA/tDOU48Rg7YvRo7xSOV55mnOuKvG7A++gZrDxidihx6oqJFq+zMUgN0K1AuTQjo7H1XUhI67cyLi4sf/gtiBVwKMgKO2ikdK4r/xj2v9RFItKEtuK7kDQyzjh9JeVQl3WUzHiHeyIMYQfI7MgYsvHH50VUhCAAA=",
+  "line/andrew":
+    "data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAABQBACdASoQABUAPu1iqU2ppaOiMAgBMB2JbACdLwABO0ygaZXa9enjOwIAAP3tNFnodW/RafX5tgJU0hQWHLR64F+V7d6k0KH7aXi68aq80Y/6hxqvCw2fG5w1/7NSX2IIjgkGfNcUWcpbJM9LkbRRLjhGQ04bZXqRrxBzwGYAAA==",
+  "line/arsacius":
+    "data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAADwAwCdASoQABUAPu1iqU2ppaOiMAgBMB2JYgCdAB37LhAHaMqHkWHAAP3PGl+eGmZmd21sVUBWoqC8Cc/y4PtaM6YLiXaX83fPNLDm2xNrrYnJGfN4i6Oxgp2OyM182jKvYcbFw5DJZ5VyL9M/+mzsBdjyDbOE8MQAAA==",
+  "line/atticus":
+    "data:image/webp;base64,UklGRqAAAABXRUJQVlA4IJQAAAAwBACdASoQABUAPu1iqU2ppaOiMAgBMB2JQBahC5hKRQ3dD/42qWczIgAA/p46cHDewhLcRlbdvqAIP5iA2YpmDEklX63W34TCpVP+SbcLi5+lDOhJ6LvFhGk9e/TOG91Lm/A7uK1rLhBcM32077b44aU1o4H1X/Cwz2Xm9J2pJ0Vxwv3mHS6gzcrxLt0A9PNcaAAA",
+  "line/christ":
+    "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAACQBACdASoQABEAPu1iqU2ppaOiMAgBMB2JagCdMoR3JoADgPkQCDMCCsZAzzAA/sQBVhL7yyf0nh4hz4RQ5OtuUEQp4ZeYKgnrIFYFg5dlwNDyBuaNzZDoN1ZeiTng1+tHdjgD1/yBkvtyhd7at5m0eEsAFAhfm4Zl1Ow7GTOkQs/OF4z34qAA",
+  "line/euthymios":
+    "data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAAAwBACdASoQABUAPu1iqU2ppaOiMAgBMB2JQBOmUAS2ggbAmbxNDaOqV0AA+FmiHlbJcDlLmzbdXuBJcv+ewXOSQKxcDVVed9wFldS1fyc8sZ3ejBF9v3bPypdu1qmQUCSQCpElQf/FGCPJGKidc7eftE24CUC12Gdx3qYo/1X24WBy3OcdW5jv1LrsiuCEAAA=",
+  "line/flavian":
+    "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAABwBACdASoQABUAPu1iqU2ppaOiMAgBMB2JQBOkC5hQuz5KCzPdp16XI4wEgAD+zCkT0HTGGhLU0PDpf18FEthkQnhAV2kne9d31OS1vzJHXvkJNtlchLQArhayKP2I+qLrJtl5XIfylgyVQ5SDVMv1u1ZwuemKXDxkQ5lGeoMx/4P2D+2FJCyTwAA=",
+  "line/gennadios-i":
+    "data:image/webp;base64,UklGRqYAAABXRUJQVlA4IJoAAADQAwCdASoQABUAPu1iqU2ppaOiMAgBMB2JbACdGaAAVwBQXj2upqAA/tBqGnKxc/7nCrQvjP9mGsRrhxTTWu8l1Ae5dwfZM3zDW1j71EovFa2hcWwoUnObr2U0suhkjNnfxcxNPrVP+aXAb5ypH9wSplwy8mIfJHFu2MY5m7pZyn3nZRvb/JWxUq0Os2p7FSE9DqiA/vZ0AAAA",
+  "line/germanos-i.v2":
+    "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAAAQBACdASoQABUAPu1iqU2ppaOiMAgBMB2JYwC06BkZ2idKeYCCg2WckAD+vwtLzbica6jaXW3E6aqT7czLjb3ZQsJlA9lJ6xWV4Fama8USzpYaQy2EuK4sk1ZOYj5NDWpE5bP670JkbS+DoX8+zb6d3tAAAA==",
+  "line/gregory-the-theologian":
+    "data:image/webp;base64,UklGRrQAAABXRUJQVlA4IKgAAADQBACdASoQABUAPu1iqU2ppaOiMAgBMB2JbACdLwEMAAeMNdnoVdPQWhQnzXJ4gAD+wGrBrfhsV7U2A3E26L+GeE0R+aUJ1g0Qtk6Zroiodsr3tWcReCysUNlYgiI1KiTjLMbeIIEHPXkOVRggH/GKa87DR8XBj1pr7eENLUWohjc3luC8Xlhdnkd/EZh8C/5Vt+aMGOFw7DOICiR0Te+9xtqBzlLQAAA=",
+  "line/john-iv":
+    "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAADQAwCdASoQABUAPu1iqU2ppaOiMAgBMB2JYwCdABa/lWMkExVUSAAAyUWJV+2sFOa/uJyV9ylja8Ig4J5doFLmP9aILe4QjmJb+HWaKu7fUG1D54sPjanjRbqYywnNZO1fmGzhXI90gTYAAAA=",
+  "line/maximian":
+    "data:image/webp;base64,UklGRqAAAABXRUJQVlA4IJQAAABwBACdASoQABUAPu1iqU2ppaOiMAgBMB2JZgCdMoMxgEFvStSNe0t/M1VmAAD+n8AnmWMpZLLyg/o2yBU8wvRwbA6aylBhrj2+1H80eydWdBo9BGSvZR/+vhxaPfwZLnaH3xB4NcNMNSqo6MoPPhnLlhEpdT0i07HEye63cgkqQF4fhWk3C03mWgho0xsaaM21iAAA",
+  "line/methodius-i":
+    "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAAAQBACdASoQABUAPu1iqU2ppaOiMAgBMB2JYgCw7CPyY32cEA4lYeB1gAD+cc03xUEFCPTmOm9A1wngsQkYgM57oFv4ZDmmURzGK4HH6z5f7iNmD29auyb2vfx65OzbyBJ4gqICd5zHz59vfPFCsx7UxXRDiEt0rUF+Q7owMWAsf5HWFEAAAA==",
+  "line/metrophanes-i":
+    "data:image/webp;base64,UklGRqIAAABXRUJQVlA4IJYAAACwBACdASoQABUAPu1iqU2ppaOiMAgBMB2JbACdMoMYAE5Xi5foRRkY4Wqux1dQAP2NPdtb4ADzwQNSUsLW4rMZyYLFlsukjl7XoukcsZ4fQu+WrC30qgEkxniwPnhhGomB3z6vO5it21A7Nd5noaTEyFab3Kk/7GmdYcxhqzD+MFJ1PvqvhoX9Q7RvIulnZgzPZ0DhWAA=",
+  "line/nectarius":
+    "data:image/webp;base64,UklGRpoAAABXRUJQVlA4II4AAAAQBACdASoQABUAPu1iqU2ppaOiMAgBMB2JZACsABoed/XcIcYYd5TCwAD+cHuxSIFtlaBqt3uWNxMO0eOWeTwkfZpIwxuZxbAliR5rAMaasfLSc8V3O08n1TnNn3ubcg6xbvw+2AS0qzft98XlKM51JcicvMGBcI09n8WMvykVDmaH4DH2iwmPA70J7tAA",
+  "line/nicholas-i-mysticos":
+    "data:image/webp;base64,UklGRrYAAABXRUJQVlA4IKoAAAAQBACdASoQABUAPu1iqU2ppaOiMAgBMB2JZACdAywTnoXTm9L+4QNNhAD9AYgHakg1PxO9m9CRDy5MY3WM635+auBDrxUur2SH4UYYnmq541uC1G1Dcg9gSpGxoaf4EHve15v641aLqGM0dhKhB1ShoaMOMg9vJGUWuu+nf/q8E1COjkFjhI3GCbObuhua+1eIDENXOjD4DMsV1ROu+3kYyS3I4PBwdgAAAA==",
+  "line/nikiforos-i.v2":
+    "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAAAQBACdASoQABUAPu1iqU2ppaOiMAgBMB2JZgCdMoCGACAMkVPcY/XPAAD+nlqZAOPNZlevawrbva+v+wTfgLpMJ0T1s8PW3Q9NG95fizLUnjEEaTa6NA748yYPM36Vvc/ygmJ734fU7VrxbPvUzpuUkcjDHdhHDw4N2LxNBCMiqHvgAAA=",
+  "line/paul-i":
+    "data:image/webp;base64,UklGRrAAAABXRUJQVlA4IKQAAAAwBACdASoQABUAPu1iqU2ppaOiMAgBMB2JZACdMoAlsxJ1cNtEmisGysAA/tkgmtZZhP1pPcN7qLg3u4wU8mWzUROZmcF2UpC9Ndb5rm50hDELf9SpprvNdbBqwthtQXfXHchJ5IzAmiW4Atz90dhhtXI+Vtu6mQU8n0U8ecSuiIrVSXv4e5//7hGIksrprkFX1Yf/KApAhRyjpcU641r7imDQAA==",
+  "line/proclus.v2":
+    "data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAADQAwCdASoQABUAPu1iqU2ppaOiMAgBMB2JYgC06BANWhOLaFO7k2AA/rppuAybjHWuSPPzk/wVvyeyUYnwEz3j94HjIm71DSsiIQ+ni0N3x2qQJRWVHqxMeqt8yxB5yaZt/7uyUb6UHLWdW/V6/qajfHUr7Go83L57j46KHeoff3n+p/vr/q2fHso+5LdUE1oAAA==",
+  "line/tarasios.v2":
+    "data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAADQBACdASoQABUAPu1iqU2ppaOiMAgBMB2JZACdH8G6AAeNLTcoM4d0yTeqQm7NQAD+QLcqiBzF5kXMNSJsvl93SsLDCff5/0A1AvrNXHk0W0zEfVT4d0W6ijMnatzK4MduuAAZgHkkdc508e3MXH5vmbzxXF3tGXfKzaz/7rZ3nDwYQyBc5F9YLFGJvbDaoB5GDKKcsimIqGDdIrQAAA==",
   "small/alaska-mission":
     "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAAAQAgCdASoMAAwAA4BaJaQAD5AtRh1C5xAAAP7SZ3WWTMd+FwrZ78Befs0UmnU99mZicPgW+Z6e+EDCcWHlLymsBrJYuq3T1MHMzgAA",
   "small/anthony-and-the-desert":

@@ -199,6 +199,8 @@ const RULES: readonly (readonly [string, ScreenKey])[] = [
   ["/history", "history"],
   ["/history/ages/*", "history-age"],
   ["/history/*", "history-entry"],
+  ["/history/apostolic-succession/*", "history-entry"],
+  ["/history/apostolic-succession/*/*", "history-entry"],
   ["/heresies", "heresies"],
   ["/heresies/*", "heresy"],
 

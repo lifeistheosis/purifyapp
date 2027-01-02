@@ -24,8 +24,10 @@ import { BOOKS, NAMED_PASSAGES, getBook } from "@/lib/bible/books";
 import { RULES } from "@/lib/prayers/rules";
 import { loadAllTopics } from "@/lib/topics/topics";
 import { AGES_WITH_PAGES, ageYears } from "@/lib/history/ages";
+import { churchHref, CHURCHES } from "@/lib/history/churches";
 import { eraById, publishedEvents } from "@/lib/history/events";
 import { eraKey } from "@/lib/history/labels";
+import { LINES_OPEN } from "@/lib/history/linesOpen";
 import { FEELINGS, collectionHref, collectionIntroKey, collectionNameKey, type CollectionSlug } from "@/lib/reading/feelings";
 import { allWorks } from "@/lib/reading/surfaces";
 import { AKATHISTS_HREF, listAkathists } from "@/lib/prayers/akathists";
@@ -131,8 +133,11 @@ export const STATIC_PAGES: SearchItem[] = [
   { id: "page-apologetics", ...said("discover.tile.apologetics", "Apologetics"), href: "/apologetics", ...under("discover.tile.theology", "Theology"), group: "Topics", keywords: "questions answers defense defence objections", within: true },
   { id: "page-councils", ...said("councils.eyebrow", "The Ecumenical Councils"), href: "/councils", names: ["Councils"], group: "Councils & Heresies", keywords: "council canons nicaea" },
   { id: "page-history", ...said("nav.discoverMenu.history", "Orthodox History"), href: "/history", group: "History", keywords: "timeline church history" },
-  // Who passed the faith down, and from whom: a page beside the events.
-  { id: "page-succession", ...said("study.history.succession.bar", "Apostolic succession"), href: "/history/apostolic-succession", ...under("study.history.succession.title", "From Bartholomew back to Christ"), group: "History", keywords: "apostles bishops line unbroken patriarch bartholomew constantinople ordination" },
+  // Who passed the faith down, and from whom: a page beside the events. Where the twelve Churches' lines stand
+  // (lib/history/linesOpen.ts) it is the page over them, and it is still found by its old name.
+  LINES_OPEN
+    ? { id: "page-succession", ...said("study.history.succession.fromChrist", "From Christ to today"), href: "/history/apostolic-succession", ...under("study.history.succession.churchesDoor", "The Churches of the Apostles, and their bishops today"), group: "History", keywords: "apostolic succession apostles bishops line unbroken patriarch ordination churches" }
+    : { id: "page-succession", ...said("study.history.succession.bar", "Apostolic succession"), href: "/history/apostolic-succession", ...under("study.history.succession.title", "From Bartholomew back to Christ"), group: "History", keywords: "apostles bishops line unbroken patriarch bartholomew constantinople ordination" },
   { id: "page-community", ...said("nav.community", "Community"), href: "/community", group: "Other", keywords: "chat posts prayer wall people" },
   { id: "page-faq", ...said("faq.eyebrow", "FAQ"), href: "/faq", group: "Other", keywords: "help questions answers contact write to us" },
   { id: "page-privacy", ...said("privacy.eyebrow", "Privacy"), href: "/privacy", group: "Other", keywords: "data policy" },
@@ -311,6 +316,21 @@ export async function buildSearchCorpus(): Promise<SearchItem[]> {
       keywords: [eraById(age).shortLabel, from, to].filter(Boolean).join(" "),
       within: true,
     });
+  }
+
+  // Each Church's line of bishops, where it stands: found by the Church, by the saint it began with and by its bishop today.
+  if (LINES_OPEN) {
+    for (const c of CHURCHES) {
+      items.push({
+        id: `history-line-${c.id}`,
+        label: c.name,
+        ...under("study.history.succession.fromChrist", "From Christ to today"),
+        href: churchHref(c.id),
+        group: "History",
+        keywords: [c.saint, c.today ?? c.last?.name, "church bishops patriarchs line succession"].filter(Boolean).join(" "),
+        within: true,
+      });
+    }
   }
 
   // An event, found by its names, its place, its year and the saints in it: "Constantine" finds the Edict of Milan.

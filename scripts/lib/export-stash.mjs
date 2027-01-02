@@ -77,11 +77,13 @@ export function killGroup(pid, signal = "SIGTERM") {
  *          keeps its place, so every slot after it stays where it was, and
  *          nothing is set aside there (a leftover found in it on recovery is
  *          moved aside, never deleted).
+ *   stays  those of the trees this build keeps in their place. They hold
+ *          their slots, so a stash another build left is still put back.
  *   log    where it says what it did
  *
- * @param {{ root: string, dir: string, paths: (string[] | null)[], log?: (line: string) => void }} options
+ * @param {{ root: string, dir: string, paths: (string[] | null)[], stays?: (string[] | null)[], log?: (line: string) => void }} options
  */
-export function exportStash({ root, dir, paths, log = console.log }) {
+export function exportStash({ root, dir, paths, stays = [], log = console.log }) {
   const slot = (i) => path.join(dir, String(i));
   const ownerFile = path.join(dir, "owner.json");
   const keptDir = `${dir}-kept`;
@@ -102,7 +104,7 @@ export function exportStash({ root, dir, paths, log = console.log }) {
   function stashAll() {
     writeOwner({ pid: process.pid, started: new Date().toISOString() });
     paths.forEach((parts, i) => {
-      if (!parts) return; // a retired slot
+      if (!parts || stays.includes(parts)) return; // a retired slot, or one this build keeps
       const src = path.join(root, ...parts);
       if (fs.existsSync(src)) {
         fs.rmSync(slot(i), { recursive: true, force: true });
