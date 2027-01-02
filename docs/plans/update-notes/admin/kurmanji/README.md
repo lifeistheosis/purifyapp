@@ -4,7 +4,7 @@ His note, December 31: "add Kurdish to the notes". His answer, January 1, 15:54 
 
 ## What it is
 
-Purify's own words, every button, heading and line of `lib/i18n/messages/en.json`, in Kurmanji, written in Latin letters: some 6,300 lines. It is the twenty-second language. The name a reader sees: **Kurmancî**. Its code is `kmr`, Kurmanji's own, and not `ku`, which is all of Kurdish: the stylesheet's builder counts `ku` among the languages written from right to left, as Sorani is, and every arrow of the first pictures pointed the wrong way (`lib/i18n/__tests__/textDirection.test.ts` holds it).
+Purify's own words, every button, heading and line of `lib/i18n/messages/en.json`, in Kurmanji, written in Latin letters: some 6,200 lines. It is the twenty-second language. The name a reader sees: **Kurmancî**. Its code is `kmr`, Kurmanji's own, and not `ku`, which is all of Kurdish: the stylesheet's builder counts `ku` among the languages written from right to left, as Sorani is, and every arrow of the first pictures pointed the wrong way (`lib/i18n/__tests__/textDirection.test.ts` holds it).
 
 - **Where it shows:** in his own test build alone, in the list of languages. The website and the stores do not show it, and carry not one of its lines, until he says so (the website built and searched, January 2).
 - **Where the words stand:** `lib/i18n/unread/kmr.json`, apart from the 21 in `lib/i18n/messages/`, so that nobody who writes a new line owes Kurmanji one. A line it lacks shows in English. `node scripts/unread-language.mjs` says which are missing, changed or no longer used; Admin writes them.
