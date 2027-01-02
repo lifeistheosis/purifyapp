@@ -1,0 +1,925 @@
+{
+ "shots": [
+  {
+   "say": "Pray together, as it opens: one short prayer for everyone at nine, then who is asked for, by name",
+   "open": "/community/#pray",
+   "day": "2027-01-02",
+   "time": "20:40",
+   "answers": {
+    "/api/community/mine": {
+     "postIds": [
+      "51a2d1e5-0000-4000-8000-000000000108"
+     ],
+     "replyIds": [],
+     "reactions": {
+      "posts": {
+       "51a2d1e5-0000-4000-8000-000000000105": 1
+      },
+      "replies": {}
+     },
+     "responses": {
+      "posts": {
+       "51a2d1e5-0000-4000-8000-000000000104": [
+        "amen"
+       ]
+      },
+      "replies": {}
+     },
+     "moderator": false,
+     "owner": false,
+     "tagged": []
+    },
+    "/api/campaigns/open": {
+     "open": true,
+     "parts": {}
+    },
+    "/api/campaigns": {
+     "campaigns": [
+      {
+       "title": "For Maria",
+       "intention": "healing",
+       "for_whom": "living",
+       "details": "She has her operation on Thursday. She is afraid, and so are we.",
+       "days": 30,
+       "starts_on": "2026-12-31",
+       "ends_on": "2027-01-31",
+       "ends_at": null,
+       "prayer_rule": "morning",
+       "prayer_id": "trisagion",
+       "place_country": "US",
+       "place_name": "Boston",
+       "status": "active",
+       "creator_name": "Nina",
+       "creator_handle": "nina",
+       "created_at": "2026-12-31T15:00:00Z",
+       "banner": null,
+       "id": "91a2d1e5-0000-4000-8000-000000000104",
+       "subject_name": "Maria"
+      },
+      {
+       "title": "For Nicholas",
+       "intention": "departed",
+       "for_whom": "departed",
+       "details": "My grandfather. He taught me to light the lamp.",
+       "days": 40,
+       "starts_on": "2026-12-31",
+       "ends_on": "2027-01-13",
+       "ends_at": null,
+       "prayer_rule": null,
+       "prayer_id": null,
+       "place_country": null,
+       "place_name": null,
+       "status": "active",
+       "creator_name": "Basil",
+       "creator_handle": "basil",
+       "created_at": "2026-12-31T15:00:00Z",
+       "banner": null,
+       "id": "91a2d1e5-0000-4000-8000-000000000105",
+       "subject_name": "Nicholas"
+      },
+      {
+       "title": "For Elena",
+       "intention": "study",
+       "for_whom": "living",
+       "details": null,
+       "days": 7,
+       "starts_on": "2026-12-31",
+       "ends_on": "2027-01-07",
+       "ends_at": null,
+       "prayer_rule": null,
+       "prayer_id": null,
+       "place_country": null,
+       "place_name": null,
+       "status": "active",
+       "creator_name": "Thekla",
+       "creator_handle": "thekla",
+       "created_at": "2026-12-31T15:00:00Z",
+       "banner": null,
+       "id": "91a2d1e5-0000-4000-8000-000000000107",
+       "subject_name": "Elena"
+      },
+      {
+       "title": "For John",
+       "intention": "travel",
+       "for_whom": "living",
+       "details": "Flying home for the first time in six years.",
+       "days": 7,
+       "starts_on": "2026-12-31",
+       "ends_on": "2027-01-05",
+       "ends_at": null,
+       "prayer_rule": null,
+       "prayer_id": null,
+       "place_country": null,
+       "place_name": null,
+       "status": "active",
+       "creator_name": "Mark",
+       "creator_handle": "mark",
+       "created_at": "2026-12-31T15:00:00Z",
+       "banner": null,
+       "id": "91a2d1e5-0000-4000-8000-000000000108",
+       "subject_name": "John"
+      },
+      {
+       "title": "For Anna",
+       "intention": "thanksgiving",
+       "for_whom": "living",
+       "details": null,
+       "days": 1,
+       "starts_on": "2026-12-31",
+       "ends_on": "2027-01-02",
+       "ends_at": null,
+       "prayer_rule": null,
+       "prayer_id": null,
+       "place_country": null,
+       "place_name": null,
+       "status": "active",
+       "creator_name": "Philip",
+       "creator_handle": "philip",
+       "created_at": "2026-12-31T15:00:00Z",
+       "banner": null,
+       "id": "91a2d1e5-0000-4000-8000-000000000106",
+       "subject_name": "Anna"
+      },
+      {
+       "title": "For Tawadros",
+       "intention": "persecuted",
+       "for_whom": "living",
+       "details": null,
+       "days": 40,
+       "starts_on": "2026-12-31",
+       "ends_on": "2027-02-04",
+       "ends_at": null,
+       "prayer_rule": null,
+       "prayer_id": null,
+       "place_country": null,
+       "place_name": null,
+       "status": "active",
+       "creator_name": "Anastasia",
+       "creator_handle": "anastasia",
+       "created_at": "2026-12-31T15:00:00Z",
+       "banner": null,
+       "id": "91a2d1e5-0000-4000-8000-000000000109",
+       "subject_name": "Tawadros"
+      }
+     ]
+    },
+    "/api/campaigns/mine": {
+     "signedIn": true,
+     "started": [
+      {
+       "title": "For Sophia",
+       "intention": "guidance",
+       "for_whom": "living",
+       "details": "She begins a new work far from home.",
+       "days": 30,
+       "starts_on": "2026-12-31",
+       "ends_on": "2027-01-11",
+       "ends_at": null,
+       "prayer_rule": null,
+       "prayer_id": null,
+       "place_country": null,
+       "place_name": null,
+       "status": "active",
+       "creator_name": "Catherine",
+       "creator_handle": "catherine",
+       "created_at": "2026-12-31T15:00:00Z",
+       "banner": null,
+       "id": "91a2d1e5-0000-4000-8000-000000000102",
+       "subject_name": "Sophia",
+       "mine": true,
+       "editable": true
+      },
+      {
+       "title": "For Peter",
+       "intention": "healing",
+       "for_whom": "living",
+       "details": "He fell from a ladder on Friday.",
+       "days": 30,
+       "starts_on": null,
+       "ends_on": null,
+       "ends_at": null,
+       "prayer_rule": null,
+       "prayer_id": null,
+       "place_country": null,
+       "place_name": null,
+       "status": "held",
+       "creator_name": "Catherine",
+       "creator_handle": "catherine",
+       "created_at": "2026-12-31T15:00:00Z",
+       "banner": null,
+       "id": "91a2d1e5-0000-4000-8000-000000000101",
+       "subject_name": "Peter",
+       "mine": true,
+       "editable": true,
+       "changeable": true
+      },
+      {
+       "title": "For Katerina",
+       "intention": "travel",
+       "for_whom": "living",
+       "details": null,
+       "days": 7,
+       "starts_on": "2026-12-13",
+       "ends_on": "2026-12-20",
+       "ends_at": null,
+       "prayer_rule": null,
+       "prayer_id": null,
+       "place_country": null,
+       "place_name": null,
+       "status": "answered",
+       "creator_name": "Catherine",
+       "creator_handle": "catherine",
+       "created_at": "2026-12-31T15:00:00Z",
+       "banner": null,
+       "id": "91a2d1e5-0000-4000-8000-000000000110",
+       "subject_name": "Katerina",
+       "mine": true,
+       "editable": true
+      }
+     ],
+     "carried": []
+    },
+    "/api/campaigns/circles": {
+     "circles": [
+      {
+       "id": "c1a2d1e5-0000-4000-8000-000000000101",
+       "name": "St. Nina's parish",
+       "kind": "parish"
+      }
+     ],
+     "campaigns": [
+      {
+       "title": "For Lydia",
+       "intention": "comfort",
+       "for_whom": "living",
+       "details": "Her first week without her mother.",
+       "days": 30,
+       "starts_on": "2026-12-31",
+       "ends_on": "2027-01-08",
+       "ends_at": null,
+       "prayer_rule": null,
+       "prayer_id": null,
+       "place_country": null,
+       "place_name": null,
+       "status": "active",
+       "creator_name": "Thekla",
+       "creator_handle": "thekla",
+       "created_at": "2026-12-31T15:00:00Z",
+       "banner": null,
+       "id": "91a2d1e5-0000-4000-8000-000000000103",
+       "subject_name": "Lydia",
+       "circle": {
+        "name": "St. Nina's parish"
+       }
+      }
+     ]
+    },
+    "/api/campaigns/91a2d1e5-0000-4000-8000-000000000104": {
+     "campaign": {
+      "title": "For Maria",
+      "intention": "healing",
+      "for_whom": "living",
+      "details": "She has her operation on Thursday. She is afraid, and so are we.",
+      "days": 30,
+      "starts_on": "2026-12-31",
+      "ends_on": "2027-01-31",
+      "ends_at": null,
+      "prayer_rule": "morning",
+      "prayer_id": "trisagion",
+      "place_country": "US",
+      "place_name": "Boston",
+      "status": "active",
+      "creator_name": "Nina",
+      "creator_handle": "nina",
+      "created_at": "2026-12-31T15:00:00Z",
+      "banner": null,
+      "id": "91a2d1e5-0000-4000-8000-000000000104",
+      "subject_name": "Maria"
+     }
+    },
+    "/api/campaigns/91a2d1e5-0000-4000-8000-000000000104/thread": {
+     "updates": [],
+     "comments": [],
+     "commentsOpen": false,
+     "signedIn": true,
+     "canUpdate": false,
+     "canComment": false
+    }
+   }
+  },
+  {
+   "say": "One person: the icon of the need, the words of whoever asks, the Church's prayer with the name in it, and Amen",
+   "open": "/campaigns/detail/?id=91a2d1e5-0000-4000-8000-000000000104",
+   "day": "2027-01-02",
+   "time": "20:40",
+   "answers": {
+    "/api/community/mine": {
+     "postIds": [
+      "51a2d1e5-0000-4000-8000-000000000108"
+     ],
+     "replyIds": [],
+     "reactions": {
+      "posts": {
+       "51a2d1e5-0000-4000-8000-000000000105": 1
+      },
+      "replies": {}
+     },
+     "responses": {
+      "posts": {
+       "51a2d1e5-0000-4000-8000-000000000104": [
+        "amen"
+       ]
+      },
+      "replies": {}
+     },
+     "moderator": false,
+     "owner": false,
+     "tagged": []
+    },
+    "/api/campaigns/open": {
+     "open": true,
+     "parts": {}
+    },
+    "/api/campaigns": {
+     "campaigns": [
+      {
+       "title": "For Maria",
+       "intention": "healing",
+       "for_whom": "living",
+       "details": "She has her operation on Thursday. She is afraid, and so are we.",
+       "days": 30,
+       "starts_on": "2026-12-31",
+       "ends_on": "2027-01-31",
+       "ends_at": null,
+       "prayer_rule": "morning",
+       "prayer_id": "trisagion",
+       "place_country": "US",
+       "place_name": "Boston",
+       "status": "active",
+       "creator_name": "Nina",
+       "creator_handle": "nina",
+       "created_at": "2026-12-31T15:00:00Z",
+       "banner": null,
+       "id": "91a2d1e5-0000-4000-8000-000000000104",
+       "subject_name": "Maria"
+      },
+      {
+       "title": "For Nicholas",
+       "intention": "departed",
+       "for_whom": "departed",
+       "details": "My grandfather. He taught me to light the lamp.",
+       "days": 40,
+       "starts_on": "2026-12-31",
+       "ends_on": "2027-01-13",
+       "ends_at": null,
+       "prayer_rule": null,
+       "prayer_id": null,
+       "place_country": null,
+       "place_name": null,
+       "status": "active",
+       "creator_name": "Basil",
+       "creator_handle": "basil",
+       "created_at": "2026-12-31T15:00:00Z",
+       "banner": null,
+       "id": "91a2d1e5-0000-4000-8000-000000000105",
+       "subject_name": "Nicholas"
+      },
+      {
+       "title": "For Elena",
+       "intention": "study",
+       "for_whom": "living",
+       "details": null,
+       "days": 7,
+       "starts_on": "2026-12-31",
+       "ends_on": "2027-01-07",
+       "ends_at": null,
+       "prayer_rule": null,
+       "prayer_id": null,
+       "place_country": null,
+       "place_name": null,
+       "status": "active",
+       "creator_name": "Thekla",
+       "creator_handle": "thekla",
+       "created_at": "2026-12-31T15:00:00Z",
+       "banner": null,
+       "id": "91a2d1e5-0000-4000-8000-000000000107",
+       "subject_name": "Elena"
+      },
+      {
+       "title": "For John",
+       "intention": "travel",
+       "for_whom": "living",
+       "details": "Flying home for the first time in six years.",
+       "days": 7,
+       "starts_on": "2026-12-31",
+       "ends_on": "2027-01-05",
+       "ends_at": null,
+       "prayer_rule": null,
+       "prayer_id": null,
+       "place_country": null,
+       "place_name": null,
+       "status": "active",
+       "creator_name": "Mark",
+       "creator_handle": "mark",
+       "created_at": "2026-12-31T15:00:00Z",
+       "banner": null,
+       "id": "91a2d1e5-0000-4000-8000-000000000108",
+       "subject_name": "John"
+      },
+      {
+       "title": "For Anna",
+       "intention": "thanksgiving",
+       "for_whom": "living",
+       "details": null,
+       "days": 1,
+       "starts_on": "2026-12-31",
+       "ends_on": "2027-01-02",
+       "ends_at": null,
+       "prayer_rule": null,
+       "prayer_id": null,
+       "place_country": null,
+       "place_name": null,
+       "status": "active",
+       "creator_name": "Philip",
+       "creator_handle": "philip",
+       "created_at": "2026-12-31T15:00:00Z",
+       "banner": null,
+       "id": "91a2d1e5-0000-4000-8000-000000000106",
+       "subject_name": "Anna"
+      },
+      {
+       "title": "For Tawadros",
+       "intention": "persecuted",
+       "for_whom": "living",
+       "details": null,
+       "days": 40,
+       "starts_on": "2026-12-31",
+       "ends_on": "2027-02-04",
+       "ends_at": null,
+       "prayer_rule": null,
+       "prayer_id": null,
+       "place_country": null,
+       "place_name": null,
+       "status": "active",
+       "creator_name": "Anastasia",
+       "creator_handle": "anastasia",
+       "created_at": "2026-12-31T15:00:00Z",
+       "banner": null,
+       "id": "91a2d1e5-0000-4000-8000-000000000109",
+       "subject_name": "Tawadros"
+      }
+     ]
+    },
+    "/api/campaigns/mine": {
+     "signedIn": true,
+     "started": [
+      {
+       "title": "For Sophia",
+       "intention": "guidance",
+       "for_whom": "living",
+       "details": "She begins a new work far from home.",
+       "days": 30,
+       "starts_on": "2026-12-31",
+       "ends_on": "2027-01-11",
+       "ends_at": null,
+       "prayer_rule": null,
+       "prayer_id": null,
+       "place_country": null,
+       "place_name": null,
+       "status": "active",
+       "creator_name": "Catherine",
+       "creator_handle": "catherine",
+       "created_at": "2026-12-31T15:00:00Z",
+       "banner": null,
+       "id": "91a2d1e5-0000-4000-8000-000000000102",
+       "subject_name": "Sophia",
+       "mine": true,
+       "editable": true
+      },
+      {
+       "title": "For Peter",
+       "intention": "healing",
+       "for_whom": "living",
+       "details": "He fell from a ladder on Friday.",
+       "days": 30,
+       "starts_on": null,
+       "ends_on": null,
+       "ends_at": null,
+       "prayer_rule": null,
+       "prayer_id": null,
+       "place_country": null,
+       "place_name": null,
+       "status": "held",
+       "creator_name": "Catherine",
+       "creator_handle": "catherine",
+       "created_at": "2026-12-31T15:00:00Z",
+       "banner": null,
+       "id": "91a2d1e5-0000-4000-8000-000000000101",
+       "subject_name": "Peter",
+       "mine": true,
+       "editable": true,
+       "changeable": true
+      },
+      {
+       "title": "For Katerina",
+       "intention": "travel",
+       "for_whom": "living",
+       "details": null,
+       "days": 7,
+       "starts_on": "2026-12-13",
+       "ends_on": "2026-12-20",
+       "ends_at": null,
+       "prayer_rule": null,
+       "prayer_id": null,
+       "place_country": null,
+       "place_name": null,
+       "status": "answered",
+       "creator_name": "Catherine",
+       "creator_handle": "catherine",
+       "created_at": "2026-12-31T15:00:00Z",
+       "banner": null,
+       "id": "91a2d1e5-0000-4000-8000-000000000110",
+       "subject_name": "Katerina",
+       "mine": true,
+       "editable": true
+      }
+     ],
+     "carried": []
+    },
+    "/api/campaigns/circles": {
+     "circles": [
+      {
+       "id": "c1a2d1e5-0000-4000-8000-000000000101",
+       "name": "St. Nina's parish",
+       "kind": "parish"
+      }
+     ],
+     "campaigns": [
+      {
+       "title": "For Lydia",
+       "intention": "comfort",
+       "for_whom": "living",
+       "details": "Her first week without her mother.",
+       "days": 30,
+       "starts_on": "2026-12-31",
+       "ends_on": "2027-01-08",
+       "ends_at": null,
+       "prayer_rule": null,
+       "prayer_id": null,
+       "place_country": null,
+       "place_name": null,
+       "status": "active",
+       "creator_name": "Thekla",
+       "creator_handle": "thekla",
+       "created_at": "2026-12-31T15:00:00Z",
+       "banner": null,
+       "id": "91a2d1e5-0000-4000-8000-000000000103",
+       "subject_name": "Lydia",
+       "circle": {
+        "name": "St. Nina's parish"
+       }
+      }
+     ]
+    },
+    "/api/campaigns/91a2d1e5-0000-4000-8000-000000000104": {
+     "campaign": {
+      "title": "For Maria",
+      "intention": "healing",
+      "for_whom": "living",
+      "details": "She has her operation on Thursday. She is afraid, and so are we.",
+      "days": 30,
+      "starts_on": "2026-12-31",
+      "ends_on": "2027-01-31",
+      "ends_at": null,
+      "prayer_rule": "morning",
+      "prayer_id": "trisagion",
+      "place_country": "US",
+      "place_name": "Boston",
+      "status": "active",
+      "creator_name": "Nina",
+      "creator_handle": "nina",
+      "created_at": "2026-12-31T15:00:00Z",
+      "banner": null,
+      "id": "91a2d1e5-0000-4000-8000-000000000104",
+      "subject_name": "Maria"
+     }
+    },
+    "/api/campaigns/91a2d1e5-0000-4000-8000-000000000104/thread": {
+     "updates": [],
+     "comments": [],
+     "commentsOpen": false,
+     "signedIn": true,
+     "canUpdate": false,
+     "canComment": false
+    }
+   }
+  },
+  {
+   "say": "Asking for prayers is one calm page: a first name, a few words, and rows that already say what most would choose",
+   "open": "/campaigns/new/",
+   "day": "2027-01-02",
+   "time": "20:40",
+   "answers": {
+    "/api/community/mine": {
+     "postIds": [
+      "51a2d1e5-0000-4000-8000-000000000108"
+     ],
+     "replyIds": [],
+     "reactions": {
+      "posts": {
+       "51a2d1e5-0000-4000-8000-000000000105": 1
+      },
+      "replies": {}
+     },
+     "responses": {
+      "posts": {
+       "51a2d1e5-0000-4000-8000-000000000104": [
+        "amen"
+       ]
+      },
+      "replies": {}
+     },
+     "moderator": false,
+     "owner": false,
+     "tagged": []
+    },
+    "/api/campaigns/open": {
+     "open": true,
+     "parts": {}
+    },
+    "/api/campaigns": {
+     "campaigns": [
+      {
+       "title": "For Maria",
+       "intention": "healing",
+       "for_whom": "living",
+       "details": "She has her operation on Thursday. She is afraid, and so are we.",
+       "days": 30,
+       "starts_on": "2026-12-31",
+       "ends_on": "2027-01-31",
+       "ends_at": null,
+       "prayer_rule": "morning",
+       "prayer_id": "trisagion",
+       "place_country": "US",
+       "place_name": "Boston",
+       "status": "active",
+       "creator_name": "Nina",
+       "creator_handle": "nina",
+       "created_at": "2026-12-31T15:00:00Z",
+       "banner": null,
+       "id": "91a2d1e5-0000-4000-8000-000000000104",
+       "subject_name": "Maria"
+      },
+      {
+       "title": "For Nicholas",
+       "intention": "departed",
+       "for_whom": "departed",
+       "details": "My grandfather. He taught me to light the lamp.",
+       "days": 40,
+       "starts_on": "2026-12-31",
+       "ends_on": "2027-01-13",
+       "ends_at": null,
+       "prayer_rule": null,
+       "prayer_id": null,
+       "place_country": null,
+       "place_name": null,
+       "status": "active",
+       "creator_name": "Basil",
+       "creator_handle": "basil",
+       "created_at": "2026-12-31T15:00:00Z",
+       "banner": null,
+       "id": "91a2d1e5-0000-4000-8000-000000000105",
+       "subject_name": "Nicholas"
+      },
+      {
+       "title": "For Elena",
+       "intention": "study",
+       "for_whom": "living",
+       "details": null,
+       "days": 7,
+       "starts_on": "2026-12-31",
+       "ends_on": "2027-01-07",
+       "ends_at": null,
+       "prayer_rule": null,
+       "prayer_id": null,
+       "place_country": null,
+       "place_name": null,
+       "status": "active",
+       "creator_name": "Thekla",
+       "creator_handle": "thekla",
+       "created_at": "2026-12-31T15:00:00Z",
+       "banner": null,
+       "id": "91a2d1e5-0000-4000-8000-000000000107",
+       "subject_name": "Elena"
+      },
+      {
+       "title": "For John",
+       "intention": "travel",
+       "for_whom": "living",
+       "details": "Flying home for the first time in six years.",
+       "days": 7,
+       "starts_on": "2026-12-31",
+       "ends_on": "2027-01-05",
+       "ends_at": null,
+       "prayer_rule": null,
+       "prayer_id": null,
+       "place_country": null,
+       "place_name": null,
+       "status": "active",
+       "creator_name": "Mark",
+       "creator_handle": "mark",
+       "created_at": "2026-12-31T15:00:00Z",
+       "banner": null,
+       "id": "91a2d1e5-0000-4000-8000-000000000108",
+       "subject_name": "John"
+      },
+      {
+       "title": "For Anna",
+       "intention": "thanksgiving",
+       "for_whom": "living",
+       "details": null,
+       "days": 1,
+       "starts_on": "2026-12-31",
+       "ends_on": "2027-01-02",
+       "ends_at": null,
+       "prayer_rule": null,
+       "prayer_id": null,
+       "place_country": null,
+       "place_name": null,
+       "status": "active",
+       "creator_name": "Philip",
+       "creator_handle": "philip",
+       "created_at": "2026-12-31T15:00:00Z",
+       "banner": null,
+       "id": "91a2d1e5-0000-4000-8000-000000000106",
+       "subject_name": "Anna"
+      },
+      {
+       "title": "For Tawadros",
+       "intention": "persecuted",
+       "for_whom": "living",
+       "details": null,
+       "days": 40,
+       "starts_on": "2026-12-31",
+       "ends_on": "2027-02-04",
+       "ends_at": null,
+       "prayer_rule": null,
+       "prayer_id": null,
+       "place_country": null,
+       "place_name": null,
+       "status": "active",
+       "creator_name": "Anastasia",
+       "creator_handle": "anastasia",
+       "created_at": "2026-12-31T15:00:00Z",
+       "banner": null,
+       "id": "91a2d1e5-0000-4000-8000-000000000109",
+       "subject_name": "Tawadros"
+      }
+     ]
+    },
+    "/api/campaigns/mine": {
+     "signedIn": true,
+     "started": [
+      {
+       "title": "For Sophia",
+       "intention": "guidance",
+       "for_whom": "living",
+       "details": "She begins a new work far from home.",
+       "days": 30,
+       "starts_on": "2026-12-31",
+       "ends_on": "2027-01-11",
+       "ends_at": null,
+       "prayer_rule": null,
+       "prayer_id": null,
+       "place_country": null,
+       "place_name": null,
+       "status": "active",
+       "creator_name": "Catherine",
+       "creator_handle": "catherine",
+       "created_at": "2026-12-31T15:00:00Z",
+       "banner": null,
+       "id": "91a2d1e5-0000-4000-8000-000000000102",
+       "subject_name": "Sophia",
+       "mine": true,
+       "editable": true
+      },
+      {
+       "title": "For Peter",
+       "intention": "healing",
+       "for_whom": "living",
+       "details": "He fell from a ladder on Friday.",
+       "days": 30,
+       "starts_on": null,
+       "ends_on": null,
+       "ends_at": null,
+       "prayer_rule": null,
+       "prayer_id": null,
+       "place_country": null,
+       "place_name": null,
+       "status": "held",
+       "creator_name": "Catherine",
+       "creator_handle": "catherine",
+       "created_at": "2026-12-31T15:00:00Z",
+       "banner": null,
+       "id": "91a2d1e5-0000-4000-8000-000000000101",
+       "subject_name": "Peter",
+       "mine": true,
+       "editable": true,
+       "changeable": true
+      },
+      {
+       "title": "For Katerina",
+       "intention": "travel",
+       "for_whom": "living",
+       "details": null,
+       "days": 7,
+       "starts_on": "2026-12-13",
+       "ends_on": "2026-12-20",
+       "ends_at": null,
+       "prayer_rule": null,
+       "prayer_id": null,
+       "place_country": null,
+       "place_name": null,
+       "status": "answered",
+       "creator_name": "Catherine",
+       "creator_handle": "catherine",
+       "created_at": "2026-12-31T15:00:00Z",
+       "banner": null,
+       "id": "91a2d1e5-0000-4000-8000-000000000110",
+       "subject_name": "Katerina",
+       "mine": true,
+       "editable": true
+      }
+     ],
+     "carried": []
+    },
+    "/api/campaigns/circles": {
+     "circles": [
+      {
+       "id": "c1a2d1e5-0000-4000-8000-000000000101",
+       "name": "St. Nina's parish",
+       "kind": "parish"
+      }
+     ],
+     "campaigns": [
+      {
+       "title": "For Lydia",
+       "intention": "comfort",
+       "for_whom": "living",
+       "details": "Her first week without her mother.",
+       "days": 30,
+       "starts_on": "2026-12-31",
+       "ends_on": "2027-01-08",
+       "ends_at": null,
+       "prayer_rule": null,
+       "prayer_id": null,
+       "place_country": null,
+       "place_name": null,
+       "status": "active",
+       "creator_name": "Thekla",
+       "creator_handle": "thekla",
+       "created_at": "2026-12-31T15:00:00Z",
+       "banner": null,
+       "id": "91a2d1e5-0000-4000-8000-000000000103",
+       "subject_name": "Lydia",
+       "circle": {
+        "name": "St. Nina's parish"
+       }
+      }
+     ]
+    },
+    "/api/campaigns/91a2d1e5-0000-4000-8000-000000000104": {
+     "campaign": {
+      "title": "For Maria",
+      "intention": "healing",
+      "for_whom": "living",
+      "details": "She has her operation on Thursday. She is afraid, and so are we.",
+      "days": 30,
+      "starts_on": "2026-12-31",
+      "ends_on": "2027-01-31",
+      "ends_at": null,
+      "prayer_rule": "morning",
+      "prayer_id": "trisagion",
+      "place_country": "US",
+      "place_name": "Boston",
+      "status": "active",
+      "creator_name": "Nina",
+      "creator_handle": "nina",
+      "created_at": "2026-12-31T15:00:00Z",
+      "banner": null,
+      "id": "91a2d1e5-0000-4000-8000-000000000104",
+      "subject_name": "Maria"
+     }
+    },
+    "/api/campaigns/91a2d1e5-0000-4000-8000-000000000104/thread": {
+     "updates": [],
+     "comments": [],
+     "commentsOpen": false,
+     "signedIn": true,
+     "canUpdate": false,
+     "canComment": false
+    }
+   }
+  }
+ ]
+}
