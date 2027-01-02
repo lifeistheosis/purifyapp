@@ -144,14 +144,22 @@ They were read as the machine's in every gate since 2.1-4. Each has a cause, and
   one there fits each letter to whole pixels, so words stand up to 6% wider than any phone draws them. `scripts/export-walk.mjs`
   starts it with `--font-render-hinting=none`, and then it measures as a phone does. **The other walks do not yet:** a word that
   one of them calls cut, by a few pixels and on GitHub alone, is this.
-- **The fragment's highlight (57):** the two taps of a double tap were sent one after the other, each waited for, and came too
-  slowly to be one. They go together now (`doubleTap`).
+- **The fragment's highlight (57):** likely the two taps of a double tap, sent one after the other and each waited for, came too
+  slowly to be one; they go together now (`doubleTap`). Likely, not proved: the old question passed here even 14 times slower.
 - **The step that reads a folder GitHub does not have (21):** the build's own copy of the router's files is packed with the export
   now (`.github/workflows/gate-walks.yml`).
-- **The sixth depth map (70):** a picture of the journey asks for its depth map once it is decoded, and the walk gave that a quarter
-  of a second. It waits for the asking now.
+- **The sixth depth map (70):** on a slow machine the board was still travelling to one step when the walk scrolled on to the
+  next, so the shortest picture was passed before it had ever been the one in sight. Walked six times slower here, the same one
+  was missing. The walk waits for the board to stand still now, and all six are asked for at any pace.
 - **A prayer's page with "0 Begin" (92):** the hour. The walk prays the hour's prayer first; in the morning that is the very prayer
   whose page it then opens, so its button says "Pray again".
 
 To see such a thing before GitHub does: `WALK_SLOW=4` walks with every page's processor four times slower, and `TZ=Asia/Tokyo` at
 another hour.
+
+**The reader hid 22 walks.** Of Android 130's 41 walks that ended with a no, `actions/read_run.py` printed a line for 19: it did
+not know the words of the looks' walk, the Arabic walk, the page switches nor the tests. It knows them now, and names any walk that
+ends with a no in words it does not know.
+
+**The looks' own self-test** (`scripts/mock-check.mjs --self-test`) says no since January 1, here as on GitHub: two of its planted
+cases, words on a gradient and words scrolled out of their row, are no longer seen. The screens' own findings are not touched by it.
