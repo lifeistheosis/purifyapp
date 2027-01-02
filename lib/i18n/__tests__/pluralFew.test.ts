@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { waitingParts } from "../../../scripts/lib/waiting-words.mjs";
 import { getMessages, tn } from "../index";
 import type { LocaleCode } from "../locales";
 
@@ -22,7 +23,8 @@ import type { LocaleCode } from "../locales";
  * out is something somebody decided and not something nobody wrote.
  *
  * The families checked are the ones pluralCounts.test.ts checks: those whose
- * English prints {count}.
+ * English prints {count}. A new part that waits for its languages is left out
+ * until it has them (lib/i18n/waiting/README.md).
  */
 
 type Messages = Record<string, string>;
@@ -51,11 +53,13 @@ const OTHER_READS_RIGHT: Partial<Record<LocaleCode, Record<string, string>>> = {
   },
 };
 
+const WAITING = waitingParts();
+
 /** Two-form families whose English prints the count. */
 function countedFamilies(messages: Messages): string[] {
   const stems = new Set<string>();
   for (const key of Object.keys(messages)) {
-    if (!key.endsWith(".one")) continue;
+    if (!key.endsWith(".one") || WAITING.some((part) => key.startsWith(`${part}.`))) continue;
     const stem = key.slice(0, key.lastIndexOf("."));
     const other = messages[`${stem}.other`];
     if (other === undefined) continue;

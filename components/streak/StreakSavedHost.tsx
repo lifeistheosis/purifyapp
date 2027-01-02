@@ -14,7 +14,7 @@ import { launchCoverUp } from "@/lib/whatsNew/tourDom";
 import { getTourState } from "@/lib/whatsNew/tourStore";
 import { tierLevel } from "@/lib/streak/tiers";
 import { acknowledgeSave, useStreak } from "@/lib/streak/useStreak";
-import { FlameStage, StreakFlame } from "./StreakFlame";
+import { LivingFlame } from "./LivingFlame";
 
 /**
  * "It's okay. We got you this time." The one moment a hidden save shows
@@ -82,13 +82,10 @@ export function StreakSavedHost() {
   return (
     <Sheet open={open} onClose={close} title={t("streak.title")} desktop openFull>
       <div className="flex flex-col items-center pb-1 pt-2 text-center">
-        {/* The relight grows the flame by a seventh on its way up: the stage
-            holds that and the glow inside its own box (FlameStage). */}
-        <FlameStage size={96} glow strength={0.38} glowClassName="streak-glow-in">
-          <span className="streak-relight relative inline-flex">
-            <StreakFlame size={96} state="lit" tier={tierLevel(view.current)} flicker />
-          </span>
-        </FlameStage>
+        {/* It leaps back to life, once, after the sheet has risen. The room over it is for the leap. */}
+        <span className="inline-flex pt-7 [--wait:0.45s]">
+          <LivingFlame size={96} tier={tierLevel(view.current)} fire="kept" />
+        </span>
         <p className="relative mt-5 font-heading font-semibold text-title-sm leading-tight text-paper">{t("streak.savedTitle")}</p>
         <p className="relative mt-2 font-sans text-ui text-paper/75">{tn("streak.savedBody", view.current)}</p>
         <button

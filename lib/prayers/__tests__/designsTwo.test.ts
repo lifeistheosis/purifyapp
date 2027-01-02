@@ -133,11 +133,15 @@ describe("Today on a computer", () => {
     expect(rail).toContain('<div aria-hidden data-church-bones="" className={cn("flex flex-col gap-2", row && "lg:grid lg:auto-cols-fr lg:grid-flow-col lg:gap-4")}>');
   });
 
-  it("sets the verse's ··· beside its three buttons on the website's Today, and the phone's Today tab as it was", () => {
+  it("sets the verse's ··· in one row with its three buttons, on the website's Today and on the phone's", () => {
     const actions = read("components/today/VerseCardActions.tsx");
-    expect(actions).toContain('!moreBeside && "absolute end-0 top-1/2 -translate-y-1/2"');
-    expect(read("app/(app)/prayers/today/page.tsx")).toContain('<VerseOfDayCard headingId="today-verse" moreBeside />');
-    expect(read("components/today/TodayMobileV3.tsx")).not.toContain("moreBeside");
+    const row = actions.slice(actions.indexOf('<div className="vod-acts">'), actions.indexOf('className="ui-line vod-done"'));
+    // Four of one make, in one line: Save, Listen, Share, and the card's other ways last.
+    expect(row.match(/className="ui-icon vod-act tap-press"/g)).toHaveLength(4);
+    expect(row.indexOf("<More size={20} />")).toBeGreaterThan(row.indexOf("<Share size={20} />"));
+    expect(row).not.toMatch(/\babsolute\b/);
+    expect(read("app/(app)/prayers/today/page.tsx")).toContain('<VerseOfDayCard headingId="today-verse" />');
+    expect(read("components/today/TodayMobileV3.tsx")).toContain("<VerseOfDayCard />");
   });
 
   it("keeps the saint's words on the solid shade in the row, whatever his icon", () => {

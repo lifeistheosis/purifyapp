@@ -75,6 +75,12 @@ export function sayingForDay(day: Date): Saying | null {
   return SAYINGS[dayOfYear(day) % SAYINGS.length];
 }
 
+/** The saying of a Father that holds these words of his, whole and with its source: what his story's end shares. */
+export function sayingWith(slug: string, words: string): Saying | null {
+  const core = words.replace(/[“”]/g, "").trim();
+  return SAYINGS.find((s) => s.speaker === slug && s.text.includes(core)) ?? null;
+}
+
 /** Every saying, for tests and for a future index. */
 export function allSayings(): Saying[] {
   return SAYINGS;

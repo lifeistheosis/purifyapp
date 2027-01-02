@@ -41,7 +41,7 @@ export function PasswordInput({
     <div>
       <label
         htmlFor={id}
-        className="font-sans text-caption font-medium text-paper/75 block mb-1.5"
+        className="font-sans text-caption font-medium text-quiet block mb-1.5"
       >
         {label}
       </label>
@@ -61,7 +61,7 @@ export function PasswordInput({
           type="button"
           aria-label={shown ? t("common.hidePassword") : t("common.showPassword")}
           onClick={() => setShown((v) => !v)}
-          className="hit-44 absolute end-2 top-1/2 -translate-y-1/2 h-9 w-9 inline-flex items-center justify-center rounded-pill text-paper/55 hover:text-paper"
+          className="hit-44 absolute end-2 top-1/2 -translate-y-1/2 h-9 w-9 inline-flex items-center justify-center rounded-pill text-quiet hover:text-ink"
         >
           {shown ? <EyeClosed size={20} /> : <Eye size={20} />}
         </button>
@@ -81,11 +81,11 @@ function StrengthMeter({ score, value }: { score: 0 | 1 | 2 | 3 | 4; value: stri
     t("common.passwordStrengthStrong"),
   ];
   const tones = [
-    "bg-paper/10",
-    "bg-crimson/70",
-    "bg-[#e3a7a7]",
-    "bg-gold/65",
-    "bg-emerald-500/75",
+    "bg-line",
+    "bg-red",
+    "bg-red",
+    "bg-accent",
+    "bg-green",
   ];
   return (
     <div className="mt-2 flex items-center gap-3">
@@ -95,12 +95,12 @@ function StrengthMeter({ score, value }: { score: 0 | 1 | 2 | 3 | 4; value: stri
             key={i}
             className={
               "h-[3px] flex-1 rounded-full " +
-              (i <= score ? tones[score] : "bg-paper/10")
+              (i <= score ? tones[score] : "bg-line")
             }
           />
         ))}
       </div>
-      <span className="font-sans text-eyebrow text-paper/55 min-w-[64px] text-right">
+      <span className="font-sans text-caption text-quiet min-w-[64px] text-end">
         {value.length > 0 ? labels[score] : ""}
       </span>
     </div>

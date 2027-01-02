@@ -338,7 +338,7 @@ describe("the guide's screens", () => {
     const reminder = today.indexOf("<FirstLiturgyReminder");
     expect(verse).toBeGreaterThan(-1);
     expect(reminder).toBeGreaterThan(verse);
-    expect(reminder).toBeLessThan(today.indexOf("<PrayRail"));
+    expect(reminder).toBeLessThan(today.indexOf("<RememberCard"));
     // The website's Today (app/page.tsx keeps TodayMobileV3 for the apps).
     const web = code("components/prayers/PrayersTodayClient.tsx");
     expect(web.indexOf("<FirstLiturgyReminder")).toBeGreaterThan(web.indexOf('aria-labelledby="today-verse"'));

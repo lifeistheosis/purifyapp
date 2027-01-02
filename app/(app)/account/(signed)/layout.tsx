@@ -33,7 +33,7 @@ export default function SignedAccountLayout({
   return (
     <ReaderPrefsProvider>
       <AccountTopBar />
-      <section className="px-5 md:px-8 py-6 md:pb-14 md:pt-10 bg-night min-h-[calc(100dvh-72px)]">
+      <section className="px-4 md:px-8 py-6 md:pb-14 md:pt-10 bg-night min-h-[calc(100dvh-72px)]">
         <article className="mx-auto max-w-[820px] lg:max-w-[1176px] w-full">
           <AccountAuthGate>
             <AccountFrame>{children}</AccountFrame>

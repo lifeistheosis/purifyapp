@@ -6,13 +6,15 @@ import { cn } from "@/lib/cn";
 import { EMBER, FLAMES, PENDING_STOPS, fromFoot, type Stops } from "@/lib/streak/flames";
 import type { TierLevel } from "@/lib/streak/tiers";
 
+import "./flame-light.css";
+
 /**
  * The streak's flame. Red, because the owner asked for red (2026-10-02): a
  * deep liturgical red at the base rising to a hot red tip, with a light core.
  *
  *   lit      a day kept, and the streak itself
  *   ember    a day a save covered: the fire held, banked low
- *   pending  today, not kept yet: the flame unlit, dark red, waiting
+ *   pending  today, not kept yet: its shape unlit, and a small fire waiting in it
  *   out      nothing to keep yet, or a day missed: a grey flame
  *
  * From 1.7.1 a streak grows through five flames (lib/streak/tiers.ts), each
@@ -21,69 +23,17 @@ import type { TierLevel } from "@/lib/streak/tiers";
  * a place that names no tier looks as it did. An unlit or grey flame keeps
  * its tier's outline, so the reader sees the shape of the flame they carry.
  *
+ * This one stands still: in a list, in the week. The one that moves is
+ * LivingFlame.tsx.
+ *
  * Each instance mints its own gradient ids. A shared id breaks when the
  * first copy sits in a hidden subtree (the phone pill's star did exactly
  * that, 2026-10-02).
  */
 export type FlameState = "lit" | "ember" | "pending" | "out";
 
-/**
- * A large flame with its glow, in a box as big as the glow.
- *
- * The glow used to hang outside the flame's own box (`absolute inset-[-40%]`),
- * which is fine on a page and wrong in a sheet: a sheet's body scrolls, a
- * scrolling box clips what hangs outside it, and the flame sits at the very
- * top of that body. So a kept streak opened with a hard line across the top
- * of its glow, and the evening pulse, which grows the flame by a tenth,
- * pushed the tip itself under that line (the owner, 2026-10-05: "the flame
- * ... it's kind of cut off at the top"). A grey flame has no glow and stands
- * still, which is why the sheet looked right with no streak.
- *
- * Here the glow is inside the box and fades to nothing at its edge
- * (`closest-side`), so there is nothing left over to clip, and the room
- * around the flame also holds its movement: the pulse (a tenth) and the
- * relight (a seventh). The room under the flame is handed back with a
- * negative margin, so what follows sits as close as it always did.
- */
-export function FlameStage({
-  size,
-  glow,
-  strength = 0.32,
-  glowClassName,
-  children,
-}: {
-  /** The flame's height in px, the same number StreakFlame is given. */
-  size: number;
-  /** Whether the glow shows: a kept streak has one, an unlit flame does not. */
-  glow: boolean;
-  /** The glow's opacity at its centre. */
-  strength?: number;
-  /** An entrance for the glow (`streak-glow-in`). */
-  glowClassName?: string;
-  children: React.ReactNode;
-}) {
-  const room = Math.round(size * 0.24);
-  const side = size + room * 2;
-  return (
-    <div
-      className="relative grid shrink-0 place-items-center"
-      style={{ width: side, height: side, marginBottom: -room }}
-    >
-      {glow ? (
-        <span
-          aria-hidden
-          className={cn("pointer-events-none absolute inset-0 rounded-full", glowClassName)}
-          style={{
-            background: `radial-gradient(circle closest-side, rgb(255 90 79 / ${strength}), transparent)`,
-          }}
-        />
-      ) : null}
-      {children}
-    </div>
-  );
-}
-
-function Gradient({ id, stops }: { id: string; stops: Stops }) {
+/** A flame's colors, top to bottom. */
+export function Gradient({ id, stops }: { id: string; stops: Stops }) {
   return (
     <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
       {stops.map(([offset, color]) => (
@@ -97,7 +47,6 @@ export function StreakFlame({
   size = 24,
   state = "lit",
   tier = 1,
-  flicker = false,
   className,
 }: {
   /** Height in px; the width follows the flame's 4:5 shape. */
@@ -105,8 +54,6 @@ export function StreakFlame({
   state?: FlameState;
   /** Which of the five flames (lib/streak/tiers.ts). The first when not given. */
   tier?: TierLevel;
-  /** The tongue moves, under the motion switch. For the large flames only. */
-  flicker?: boolean;
   className?: string;
 }) {
   const id = useId().replace(/:/g, "");
@@ -145,16 +92,31 @@ export function StreakFlame({
         className={cn("shrink-0 overflow-visible", className)}
       >
         <defs>
-          <Gradient id={outer} stops={PENDING_STOPS} />
+          <Gradient id={`sp${id}`} stops={PENDING_STOPS} />
+          <Gradient id={outer} stops={paint.outerStops} />
+          {paint.mid ? <Gradient id={mid} stops={paint.mid.stops} /> : null}
+          <Gradient id={inner} stops={paint.core.stops} />
         </defs>
+        {/* A light look lays it pale (--flame-*, flame-light.css): in this dark red it read there as a black drop. */}
         <path
           d={paint.outer}
-          fill={`url(#${outer})`}
+          fill={`url(#sp${id})`}
+          style={{ fill: `var(--flame-unlit, url(#sp${id}))` }}
           stroke="var(--color-streak)"
           strokeOpacity={0.75}
           strokeWidth={stroke}
           strokeLinejoin="round"
         />
+        {/* The small fire that waits in it, as LivingFlame's at rest by day (flame.css). */}
+        <g transform="translate(16 38.8) scale(0.6 0.56) translate(-16 -38.8)">
+          <path d={paint.outer} fill={`url(#${outer})`} />
+          {paint.mid ? <path d={paint.outer} fill={`url(#${mid})`} transform={fromFoot(paint.mid.scale)} /> : null}
+          <path
+            d={paint.core.d}
+            fill={`url(#${inner})`}
+            transform={paint.core.scale ? fromFoot(paint.core.scale, paint.core.footY) : undefined}
+          />
+        </g>
       </svg>
     );
   }
@@ -177,17 +139,15 @@ export function StreakFlame({
         {layer ? <Gradient id={mid} stops={layer.stops} /> : null}
         <Gradient id={inner} stops={ember ? EMBER.coreStops : core.stops} />
       </defs>
-      <path d={paint.outer} fill={`url(#${outer})`} />
-      {/* The fire inside moves together: the brighter flame and the heart. */}
-      <g className={flicker && !ember ? "streak-flicker" : undefined}>
-        {layer ? <path d={paint.outer} fill={`url(#${mid})`} transform={fromFoot(layer.scale)} /> : null}
-        <path
-          d={core.d}
-          fill={`url(#${inner})`}
-          opacity={ember ? 0.7 : 1}
-          transform={core.scale ? fromFoot(core.scale, core.footY) : undefined}
-        />
-      </g>
+      <path d={paint.outer} fill={`url(#${outer})`} style={ember ? { fill: `var(--flame-held, url(#${outer}))` } : undefined} />
+      {layer ? <path d={paint.outer} fill={`url(#${mid})`} transform={fromFoot(layer.scale)} /> : null}
+      <path
+        d={core.d}
+        fill={`url(#${inner})`}
+        style={ember ? { fill: `var(--flame-held-heart, url(#${inner}))` } : undefined}
+        opacity={ember ? 0.7 : 1}
+        transform={core.scale ? fromFoot(core.scale, core.footY) : undefined}
+      />
     </svg>
   );
 }

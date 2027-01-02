@@ -815,7 +815,15 @@ function guardExportAgainstCaseCollisions(dir) {
 // missing from its own feast day, in the app and in the widget table emitted
 // below from the same file. The unit tests say so too, but a build does not
 // run them, and this is the build that goes to the stores.
-run("node --experimental-strip-types scripts/emit-saint-briefs.mjs --check");
+run("node --experimental-strip-types scripts/emit-saint-briefs.mjs --check", { NEXT_PUBLIC_TEST_BUILD: "" });
+// A build for Ven's own phone also shows the saints' pictures that wait for somebody who knows icons (`waits`,
+// lib/saints/saints.ts). For that build alone the file is written with them, and it is put back as the build ends.
+if (TEST_BUILD) {
+  const briefs = path.join(ROOT, "data", "calendar", "profiled-saints.json");
+  const was = fs.readFileSync(briefs);
+  process.on("exit", () => fs.writeFileSync(briefs, was));
+  run("node --experimental-strip-types scripts/emit-saint-briefs.mjs");
+}
 
 // Start from a clean export. `next build` writes into out/ but does not delete
 // stale files from routes that no longer exist, so out/ silently accumulates

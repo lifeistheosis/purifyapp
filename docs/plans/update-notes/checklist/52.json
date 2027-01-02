@@ -1,7 +1,7 @@
 {
   "shots": [
     { "say": "The Prophet Malachi: his icon of 1497, where a rough print stood", "open": "/saints/prophet-malachi/" },
-    { "say": "St. Anthony the Great: a whole old icon, where a very small picture stood", "open": "/saints/anthony-the-great/" },
-    { "say": "St. Xenia of Rome: her story is told now, with her own icon", "open": "/saints/xenia-of-rome/" }
+    { "say": "St. Xenia of Rome: her story is told now, with her own icon", "open": "/saints/xenia-of-rome/" },
+    { "say": "St. Arsacius: one of thirteen saints with a first picture. Yours alone until your priest has looked", "open": "/saints/arsacius-of-constantinople/" }
   ]
 }

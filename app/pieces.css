@@ -511,6 +511,86 @@ html[data-look="nightsky"],
   inset-inline-start: 26px;
   background: var(--on);
  }
+ /* A page of settings on a tablet's app: as wide as Settings itself, in the middle. */
+ html.is-native .ui-narrow {
+  max-width: 720px;
+  margin-inline: auto;
+ }
+ /* A slider: how much. Its way to where it stands is the accent, its stops are marks on the track, its knob is a
+    finger's. It takes a press anywhere along it and a drag across it; a drag up or down is the page's. */
+ .ui-slider {
+  height: 44px;
+  padding-inline: 14px;
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+ }
+ .ui-slider:focus-visible {
+  border-radius: 14px;
+  outline-offset: 0;
+ }
+ .ui-slider > * {
+  position: relative;
+  height: 100%;
+ }
+ .ui-slider > *::before,
+ .ui-slider > *::after {
+  content: "";
+  position: absolute;
+  top: 20px;
+  inset-inline: 0;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--fill);
+  box-shadow: inset 0 0 0 1px var(--line);
+ }
+ .ui-slider > *::after {
+  inset-inline-end: auto;
+  width: calc(var(--at) * 100%);
+  background: var(--accent);
+  box-shadow: none;
+ }
+ .ui-slider i {
+  position: absolute;
+  z-index: 1;
+  top: 17px;
+  inset-inline-start: calc(var(--stop) * 100%);
+  width: 10px;
+  height: 10px;
+  margin-inline-start: -5px;
+  border-radius: 999px;
+  background: var(--fill);
+  box-shadow: inset 0 0 0 1px var(--quiet);
+ }
+ .ui-slider i[data-past] {
+  background: var(--accent);
+  box-shadow: none;
+ }
+ .ui-slider b {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  inset-inline-start: calc(var(--at) * 100%);
+  width: 28px;
+  height: 28px;
+  margin-inline-start: -14px;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px var(--card);
+ }
+ /* It glides once the screen is up: a size read from the device after the first draw does not move as the page opens. */
+ [data-live] .ui-slider > *::after {
+  transition: width 260ms var(--ease-house);
+ }
+ [data-live] .ui-slider b {
+  transition: inset-inline-start 260ms var(--ease-house);
+ }
+ :where([data-motion="reduce"]) [data-live] .ui-slider > *::after,
+ :where([data-motion="reduce"]) [data-live] .ui-slider b {
+  transition: none;
+ }
  .ui-check {
   display: grid;
   width: 24px;
@@ -875,6 +955,16 @@ html[data-reading-mode="parchment"] .tf-pic .print {
  background-blend-mode: var(--end-blend);
  -webkit-mask: var(--end-melt);
  mask: var(--end-melt);
+}
+/* A look still to be earned: how far the reader is stands where its sign will. */
+.look-marks {
+ display: flex;
+ min-height: 0;
+ align-items: flex-end;
+ padding: 0 10px 8px;
+}
+.look-marks .earn-faces > img {
+ flex-basis: 20px;
 }
 /* A small tile has no words in it, and its sign all the same: a dozen looks are pale, and their names stand under them. */
 .set-mode-swatch::before {

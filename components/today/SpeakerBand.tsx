@@ -17,7 +17,7 @@ import { FacePortrait } from "./FacePortrait";
 import { ShareMark } from "./SaintWindow";
 
 /** Words this long are set a step smaller, as his window set them, so a long saying does not make a tower of the band. */
-export const LONG_WORDS = 180;
+export const LONG_WORDS = 90;
 
 type Props = {
   /** "Today's Saint", "From the Desert Fathers". */
@@ -30,6 +30,8 @@ type Props = {
   who?: string | null;
   /** The line every quotation wears, opening the words where they stand. */
   cite: ShownCite | null;
+  /** Where `who` opens, for a verse, whose name is its place. */
+  whoHref?: string;
   /** His face, or null for the cross. */
   face: QuoteFace | null;
   /** Share as a picture. */
@@ -60,13 +62,15 @@ type Props = {
  * ground: the soft light behind the words and round the cross came off in 2.1
  * ("No spotlight, no glow", .claude/rules/design.md).
  */
-export function SpeakerBand({ eyebrow, name, words, who, cite, face, onShare, shareMark, ...attributes }: Props) {
+export function SpeakerBand({ eyebrow, name, words, who, whoHref, cite, face, onShare, shareMark, ...attributes }: Props) {
   const { t, locale } = useTranslate();
   // His picture could not be had at all: the band takes its form for no face.
   const [faceless, setFaceless] = useState(false);
   const shown = face && !faceless ? face : null;
   const side = shown ? standsOn(shown.looks, getLocale(locale).dir === "rtl") : null;
   const long = words.length > LONG_WORDS;
+  // The place is the link, and the printed edition stands there: here the line says whose, which work and where in it.
+  const source: ShownCite | null = cite?.kind === "father" ? { ...cite, edition: undefined } : (cite ?? null);
 
   return (
     <article
@@ -77,7 +81,7 @@ export function SpeakerBand({ eyebrow, name, words, who, cite, face, onShare, sh
       // mirror check of scripts/mock-check.mjs is told why it does not turn.
       data-mock-allow="mirror"
       data-mock-why="the portrait stands on the side the speaker looks from, in every language (lib/today/saintFaces.ts, standsOn)"
-      className="ui-card p-0 today-band relative isolate text-start"
+      className="ui-card today-band relative isolate p-0 text-start"
       style={side ? { minHeight: BAND_PORTRAIT.minHeight } : undefined}
     >
       {shown && side ? (
@@ -95,19 +99,22 @@ export function SpeakerBand({ eyebrow, name, words, who, cite, face, onShare, sh
         />
       ) : null}
 
-      <div className={cn(side === "right" ? "mr-auto w-[58%] pb-4 pl-4 pr-3 pt-3.5" : side === "left" ? "ml-auto w-[55%] pb-4 pl-1 pr-4 pt-3.5" : "px-4 pb-[17px] pt-4")}>
+      <div
+        // A word wider than its column, in large letters, breaks: it never runs onto his face or off the card.
+        className={cn("break-words", side === "right" ? "mr-auto w-[60%] py-5 pl-5 pr-3" : side === "left" ? "ml-auto w-[57%] py-5 pl-1 pr-5" : "p-5")}
+      >
         {side ? (
-          <span className="block font-sans text-caption font-semibold text-paper/55">{eyebrow}</span>
+          <span className="ui-line block">{eyebrow}</span>
         ) : (
           <span className="flex items-center gap-[9px] pe-10">
             <span aria-hidden data-band-cross="" className="inline-flex text-paper">
               <Cross size={20} />
             </span>
-            <span className="font-sans text-caption font-semibold text-paper/55">{eyebrow}</span>
+            <span className="ui-line">{eyebrow}</span>
           </span>
         )}
         {name ? (
-          <Link href={name.href} lang="en" dir="ltr" className="today-band-link -mb-[11px] -mt-[9px] block pb-[11px] pt-[11px] font-heading text-lede font-semibold leading-tight text-paper">
+          <Link href={name.href} lang="en" dir="ltr" className="today-band-link ui-heading -mb-[11px] -mt-[9px] block pb-[11px] pt-[11px]">
             {name.text}
           </Link>
         ) : null}
@@ -115,8 +122,8 @@ export function SpeakerBand({ eyebrow, name, words, who, cite, face, onShare, sh
           lang="en" dir="ltr"
           data-band-words=""
           className={cn(
-            "font-serif italic font-medium text-paper/90",
-            long ? "text-ui leading-[1.42]" : "text-body leading-[1.44]",
+            "text-paper",
+            long ? "font-serif text-body leading-[1.45]" : "font-serif text-[20px] leading-[1.4]",
             side ? "mt-2" : "mt-2.5 pe-5",
           )}
         >
@@ -125,11 +132,18 @@ export function SpeakerBand({ eyebrow, name, words, who, cite, face, onShare, sh
         {who ? (
           // The Father's name as the saying's source prints it, in English in every language, and said so: in Arabic it
           // ran from right to left and a screen reader read it as Arabic (the app walk, on a day of St Antony's).
-          <p lang="en" dir="ltr" className="mt-[9px] font-sans text-detail font-semibold leading-[1.3] text-paper/80">
-            {who}
+          <p lang="en" dir="ltr" className="mt-3 font-sans text-ui font-semibold leading-[1.35] text-paper">
+            {whoHref ? (
+              <Link href={whoHref} className="tap-press hit-44 relative z-[1] inline-block">
+                {who}
+                <span aria-hidden className="relative top-[0.05em] text-[1.5em] font-normal leading-[0] text-paper/60">{"\u00a0\u203a"}</span>
+              </Link>
+            ) : (
+              who
+            )}
           </p>
         ) : null}
-        {cite ? <SourceLine cite={cite} className={cn("relative z-[1] mt-1 text-detail", side === "left" && "pr-8")} /> : null}
+        {source ? <SourceLine cite={source} className={cn("relative z-[1] text-detail", who ? "mt-0.5" : "mt-3", side === "left" && "pr-8")} /> : null}
       </div>
 
       <button

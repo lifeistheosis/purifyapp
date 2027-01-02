@@ -16,6 +16,9 @@ For every chat that builds a page. What each one is and why: `system.md`, part 5
 | One of two to four | `<div role="group" className="ui-choice">` with plain buttons in it. The chosen one says so itself: `aria-pressed`, `aria-selected`, `aria-checked` or `aria-current` |
 | A filter of what is on the screen | `ui-chip`, `aria-pressed` |
 | On and off | `<button role="switch" aria-checked={on} aria-label="..." className="ui-switch shrink-0" />` at the row's end, or a `span` with `data-on` where the whole row is pressed |
+| How much, of a few steps | `ui-slider`, as `components/settings/ReaderSize.tsx` draws it: the track, its marks, the knob, `role="slider"` with its arrows |
+| A page of settings | `Section`, `Row`, `LinkRow`, `ButtonRow`, `Switch` and `Track` of `components/settings/LitPanel.tsx`. A form opens in a `Sheet` from its row, and never stands open on the page |
+| The looks to choose from, in a row | `components/settings/ReadingModePages.tsx`, with `look-marks` |
 | A box to write in | `ui-field` |
 | A sheet | `components/ui/Sheet.tsx`, never by hand. Its ground is the look's own (`--sheet-on`) |
 | A window, a list under its button | `ui-window`, `ui-menu` |

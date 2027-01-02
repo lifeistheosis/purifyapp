@@ -9,7 +9,6 @@ import { Pause } from "@/components/ui/icons/Pause";
 import { Play } from "@/components/ui/icons/Play";
 import { Share } from "@/components/ui/icons/Share";
 import { Sheet } from "@/components/ui/Sheet";
-import { cn } from "@/lib/cn";
 import { shareLink } from "@/lib/site";
 import { copyText as putOnClipboard } from "@/lib/ui/copyText";
 import { softTick } from "@/lib/ui/softTick";
@@ -27,11 +26,9 @@ import { exported } from "@/lib/errors/exported";
  */
 const PictureSheet = openedByTap(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")));
 
-const ROUND = "tap-press ui-icon";
-
 /**
- * The Verse of the Day's actions (1.8, the owner's pick B of round 10, "The
- * light"): three round buttons under the verse, in the middle.
+ * The Verse of the Day's actions: round buttons in one row under the verse,
+ * from the page's own edge.
  *
  * - Save: keeps the verse among the reader's saved (and its words for
  *   Remember the verse). The heart fills and the ring lights white once it
@@ -57,7 +54,6 @@ export function VerseCardActions({
   verse,
   translated,
   listen,
-  moreBeside = false,
 }: {
   refLabel: string;
   href: string;
@@ -80,12 +76,6 @@ export function VerseCardActions({
    * it is; and the words the card shows, so a part of a verse is heard as shown.
    */
   listen?: { title: string; by: string; shown?: string | null };
-  /**
-   * The card's other ways (···) beside its three round actions, as one group, not pinned to the card's far edge
-   * (2.1, designs-2: the overseer's fix in his yes of 2026-12-18). The website's Today asks for it; the phone's
-   * Today tab keeps its own until he says.
-   */
-  moreBeside?: boolean;
 }) {
   const { t } = useTranslate();
   const router = useRouter();
@@ -239,15 +229,9 @@ export function VerseCardActions({
 
   return (
     <>
-      <div className="relative mt-4 flex items-center justify-center gap-3.5">
-        <button
-          type="button"
-          onClick={toggleFav}
-          aria-pressed={fav}
-          aria-label={t("common.save")}
-          className={ROUND}
-        >
-          <Heart size={19} filled={fav} />
+      <div className="vod-acts">
+        <button type="button" onClick={toggleFav} aria-pressed={fav} aria-label={t("common.save")} className="ui-icon vod-act tap-press">
+          <Heart size={20} filled={fav} />
         </button>
         {heard.available ? (
           <button
@@ -259,17 +243,18 @@ export function VerseCardActions({
                 if (!heardIt) say("chants.needsConnection");
               });
             }}
+            aria-pressed={heard.playing}
             aria-label={heard.playing ? t("readAloud.pause") : t("readAloud.listen")}
-            className={ROUND}
+            className="ui-icon vod-act tap-press"
           >
             {/* The triangle's weight sits left of its box: a pixel right centres
                 it. It points right in every language, as media controls do, so
                 the pixel stays right in Arabic too. */}
             {heard.playing ? (
-              <Pause size={17} />
+              <Pause size={18} />
             ) : (
               <Play
-                size={17}
+                size={18}
                 className="translate-x-px"
                 data-mock-allow="mirror"
                 data-mock-why="a play mark points right in every language, as media controls do; its pixel centres it by eye"
@@ -284,30 +269,18 @@ export function VerseCardActions({
             setPicture(true);
           }}
           aria-label={t("common.share")}
-          className={ROUND}
+          className="ui-icon vod-act tap-press"
         >
-          <Share size={19} />
+          <Share size={20} />
         </button>
         {/* The card's other ways, beside the three: the chapter, a copy, a link. */}
-        <button
-          type="button"
-          onClick={() => setMore(true)}
-          aria-label={t("today.verse.moreActions")}
-          className={cn(
-            "hit-44 grid h-9 w-9 place-items-center rounded-full text-paper/50 motion-safe:transition-colors hover:bg-paper/[0.06] hover:text-paper",
-            !moreBeside && "absolute end-0 top-1/2 -translate-y-1/2",
-          )}
-        >
-          <More size={18} />
+        <button type="button" onClick={() => setMore(true)} aria-label={t("today.verse.moreActions")} className="ui-icon vod-act tap-press">
+          <More size={20} />
         </button>
-        {toast && (
-          <div
-            role="status"
-            className="absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-accent px-3 py-1 font-sans text-caption font-semibold text-on shadow-float"
-          >
-            {toast}
-          </div>
-        )}
+        {/* What was just done, said at the row's end: nothing covers the verse. */}
+        <p role="status" className="ui-line vod-done">
+          {toast}
+        </p>
       </div>
 
       {/* Sheet portals to <body>, holds the overlay flag across the whole

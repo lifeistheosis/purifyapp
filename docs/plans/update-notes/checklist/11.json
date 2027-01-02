@@ -1,0 +1,21 @@
+{
+  "shots": [
+    {
+      "say": "The prayers' English and the calendar, on Settings itself. They were a page each",
+      "open": "/settings/",
+      "do": [
+        [
+          "see",
+          "#calendar"
+        ]
+      ],
+      "old": {
+        "open": "/settings/prayers/"
+      }
+    },
+    {
+      "say": "Your account keeps its page, and holds all of it",
+      "open": "/settings/account/"
+    }
+  ]
+}

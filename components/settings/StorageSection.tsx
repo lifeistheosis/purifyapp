@@ -79,14 +79,14 @@ export function StorageSection() {
       type="button"
       onClick={onClick}
       aria-label={label}
-      className="tap-press min-h-11 shrink-0 rounded-pill px-3 font-sans text-detail font-semibold text-paper/80 hover:bg-paper/[0.06]"
+      className="ui-quiet ui-small hit-44 shrink-0"
     >
       {t("common.remove")}
     </button>
   );
 
   return (
-    <Section id="storage" title={t("settings.storage")} hint={total ? t("settings.storageTotal", { size: megabytes(total, locale) }) : t("settings.storageHint")}>
+    <Section id="storage" title={t("notifications.downloads")} hint={total ? t("settings.storageTotal", { size: megabytes(total, locale) }) : t("settings.storageHint")}>
       <UpgradeModalProvider>
         <WeekRow chapters={week.chapters} bytes={week.bytes} on={week.on} />
       </UpgradeModalProvider>

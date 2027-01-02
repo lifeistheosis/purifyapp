@@ -21,13 +21,12 @@ import { JOHN_1_OPENING } from "../preview";
 import { asWorn } from "@/lib/looks/__tests__/asWorn";
 
 /**
- * Settings as it is drawn from 1.8: the owner's pick A of round 3, "Lit
- * panels" (Homebase/boards/purify-master/variants/r3-01-settings, locked
- * 2026-10-30), after his note 9 of build 80: "it feels vibe coded, like
- * clicking buttons on a screen". Each group a raised panel, each choice a
- * carved track, on and off a switch; the size on a verse of John with a
- * slider, the reading modes as swatches in their own colors, First focus
- * as onboarding's picture cards. Which rows there are, and where they lead,
+ * Settings as it is drawn from 2.3: his notes 10 and 11 ("settings page full
+ * redesign"), on the one design's pieces. From 1.8 to 2.2 it was "Lit panels",
+ * his pick of round 3. Each group a card of rows, each choice the one choice,
+ * on and off a switch; the size on a verse of John, whole, with a slider; the
+ * reading modes as small pages of themselves; First focus as onboarding's
+ * picture cards. Which rows there are, and where they lead,
  * is lib/nav/__tests__/oneSettings.test.ts; the slider's rules
  * sizeSlider.test.ts.
  */
@@ -75,31 +74,33 @@ const EVERY = () => true;
 describe("the reading modes", () => {
   /** Each page's button: its palette, pressed or not, its title, and what is under it. */
   const pages = (drawn: string) =>
-    [...drawn.matchAll(/<button type="button" aria-pressed="(true|false)" title="([^"]*)" class="set-mode">([\s\S]*?)<\/button>/g)].map(
+    [...drawn.matchAll(/<button type="button" aria-pressed="(true|false)" title="([^"]*)" class="look tap-press">([\s\S]*?)<\/button>/g)].map(
       ([, pressed, title, inner]) => ({
         pressed: pressed === "true",
         title,
         palette: /data-tile="([^"]+)"/.exec(inner)?.[1] ?? null,
-        name: /class="set-mode-name">([^<]*)</.exec(inner)?.[1] ?? null,
+        name: /class="look-name"><span>([^<]*)</.exec(inner)?.[1] ?? null,
+        checked: inner.includes("look-check"),
         plus: inner.includes("set-mode-plus"),
         inner,
       }),
     );
 
-  it("draws each as a swatch of its own ground over its name, in the order the app lists them", () => {
+  it("draws each as a small page of itself over its name, in the order the app lists them", () => {
     const drawn = draw(createElement(ModePages, { theme: "default", font: "serif", allows: EVERY, locked: false, onPick: () => {} }));
     const got = pages(drawn);
     expect(got.map((p) => p.palette)).toEqual(["default", "parchment", "black", "candlelight", "monastery"]);
     expect(got.map((p) => p.name)).toEqual(["Dark", "Light", "True black", "Candlelight", "Monastery"]);
-    // John 1 is drawn once on the screen, in the text size's preview: no swatch has a page in it.
-    for (const p of got) expect(p.inner).toMatch(/^<span aria-hidden="true" class="set-mode-swatch" data-tile="[a-z]+"[^>]*><\/span><span class="set-mode-name">/);
+    // John's first words, whole, in the reader's own face, and the look's sign under them: a picture, hidden from a screen reader.
+    for (const p of got) expect(p.inner).toMatch(/^<span class="look-tile" data-tile="[a-z]+"[^>]*><span aria-hidden="true" lang="en" dir="ltr" class="look-words font-serif">In the beginning was the Word<\/span><span aria-hidden="true" class="look-sign"><\/span><span class="look-name">/);
     expect(JOHN_1_OPENING[0].text).toBe("In the beginning was the Word, and the Word was with God, and the Word was God.");
     expect(JOHN_1_OPENING.map((v) => v.n)).toEqual([1, 2, 3, 4]);
   });
 
-  it("rings the one applied, and only it", () => {
+  it("checks the one applied, and only it", () => {
     const got = pages(draw(createElement(ModePages, { theme: "parchment", font: "serif", allows: EVERY, locked: false, onPick: () => {} })));
     expect(got.filter((p) => p.pressed).map((p) => p.palette)).toEqual(["parchment"]);
+    expect(got.filter((p) => p.checked).map((p) => p.palette)).toEqual(["parchment"]);
   });
 
   it("says Purify Plus under a paid page only once the gate has said no, and keeps each palette's line as its title", () => {
@@ -133,7 +134,7 @@ describe("the reading modes", () => {
     expect(pages(drawn).map((p) => p.palette)).toEqual(["default", "parchment", "black", "candlelight", "monastery"]);
     expect(drawn.match(/role="group"/g)).toHaveLength(1);
     expect(drawn).toMatch(/class="set-mode-row" data-count="7"/);
-    expect([...drawn.matchAll(/class="set-mode-swatch" data-tile="([^"]+)"/g)].map((m) => m[1])).toEqual(["default", "parchment", "black", "candlelight", "monastery", "councils", "cappadocian"]);
+    expect([...drawn.matchAll(/class="look-tile" data-tile="([^"]+)"/g)].map((m) => m[1])).toEqual(["default", "parchment", "black", "candlelight", "monastery", "councils", "cappadocian"]);
     expect(drawn).not.toContain("set-modes-earned");
     // Nothing is earned in the first draw (the device's reading is read after it): both are goals.
     expect(drawn.match(/data-palette-goal="(councils|cappadocian)"/g)).toHaveLength(2);
@@ -143,7 +144,8 @@ describe("the reading modes", () => {
     expect(drawn.match(/class="earn-marks">([\s\S]*?)<\/span>/)?.[1].match(/<i/g)).toHaveLength(19);
     expect(drawn).toContain('<span role="img" aria-label="0 of 3" class="earn-faces">');
     expect(drawn.match(/class="earn-faces">([\s\S]*?)<\/span>/)?.[1].match(/<img/g)).toHaveLength(3);
-    expect(drawn).not.toContain("set-mode-progress");
+    // Inside the tile, so every look on the row is one height and nothing stands empty under the others (his note 10).
+    expect(drawn.match(/<span class="look-marks"><span role="img"/g)).toHaveLength(2);
     // One already applied is a palette, not a goal, so it can be put down again.
     const applied = draw(createElement(ModePages, { theme: "councils", font: "serif", allows: EVERY, locked: false, onPick: () => {} }));
     expect(applied.match(/data-palette-goal="(councils|cappadocian)"/g)).toEqual(['data-palette-goal="cappadocian"']);
@@ -182,7 +184,7 @@ describe("the reading modes", () => {
     // The swatch wears the look it shows, so the ring's color is taken over it, where the page's own ink still stands.
     expect(decls(".set-mode")["--ring"]).toBe("var(--ink)");
     for (const [sel, body] of RULES) if (/\.set-mode-swatch$/.test(sel) && body.includes("0 0 0 2px")) expect(body, sel).toContain("0 0 0 2px var(--ring)");
-    expect(code("components/settings/ReadingModePages.tsx").match(/className="set-mode-swatch"\s*data-tile=\{id\}/g)).toHaveLength(1);
+    expect(code("components/settings/ReadingModePages.tsx").match(/data-tile=\{id\}/g)).toHaveLength(2);
   });
 });
 
@@ -193,29 +195,39 @@ describe("reader size", () => {
       now: /aria-valuenow="(\d+)"/.exec(tag)?.[1],
       text: /aria-valuetext="([^"]*)"/.exec(tag)?.[1],
       max: /aria-valuemax="(\d+)"/.exec(tag)?.[1],
-      lit: /<span data-on=""[^>]*>([^<]*)</.exec(drawn)?.[1],
+      said: /<span class="ui-line">([^<]*)<\/span>/.exec(drawn)?.[1],
+      // The stops passed, of the four.
+      past: [...drawn.matchAll(/<i( data-past="")?/g)].map((m) => Boolean(m[1])),
     };
   };
+
+  const verses = (drawn: string) =>
+    [...drawn.matchAll(/<p lang="en" dir="ltr" class="col-start-1 row-start-1 self-center ([^"]*)"(?: style="([^"]*)")?>/g)].map(([, cls, style]) => ({ cls, style: style ?? null }));
 
   it("shows a reader who never chose one the size the Bible opens them at: Large", () => {
     // Rendered as a server renders it: nothing on the device, nothing chosen.
     // The Bible starts such a reader at Large (BIBLE_START_SIZE); this row lit
     // Medium until 1.8, a size that reader had never seen.
     const drawn = draw(createElement(ReaderSizeRow));
-    expect(slider(drawn)).toEqual({ now: "2", text: en["settings.sizeLarge"], max: "3", lit: en["settings.sizeLarge"] });
-    expect(drawn).toContain(`class="font-serif ${SIZE_CLASSES.lg}"`);
+    expect(slider(drawn)).toEqual({ now: "2", text: en["settings.sizeLarge"], max: "3", said: en["settings.sizeLarge"], past: [true, true, true, false] });
+    expect(verses(drawn)).toEqual([
+      { cls: `invisible font-serif ${SIZE_CLASSES.xl}`, style: null },
+      { cls: `font-serif ${SIZE_CLASSES.lg}`, style: null },
+    ]);
     expect(drawn).toContain(`>${en["ui.readerSize"]}<`);
   });
 
   it("sets the verse of John at the size chosen, in the reader's face and spacing", () => {
     const drawn = draw(createElement(ReaderSizeControl, { size: "sm", font: "display", leading: 2.15, onChange: () => {} }));
-    expect(slider(drawn)).toEqual({ now: "0", text: en["settings.sizeSmall"], max: "3", lit: en["settings.sizeSmall"] });
-    expect(drawn).toContain(`class="font-display-serif ${SIZE_CLASSES.sm}" style="line-height:2.15"`);
-    expect(drawn).toContain(html(JOHN_1_OPENING[0].text));
+    expect(slider(drawn)).toEqual({ now: "0", text: en["settings.sizeSmall"], max: "3", said: en["settings.sizeSmall"], past: [true, false, false, false] });
+    // Whole, over the room it takes at the largest size: no line of it is cut, and the slider never moves from under
+    // the finger that drags it (his note 10: "the preview text is cut off").
+    expect(verses(drawn)).toEqual([
+      { cls: `invisible font-display-serif ${SIZE_CLASSES.xl}`, style: "line-height:2.15" },
+      { cls: `font-display-serif ${SIZE_CLASSES.sm}`, style: "line-height:2.15" },
+    ]);
+    expect(drawn.split(html(JOHN_1_OPENING[0].text))).toHaveLength(3);
     expect(drawn).toContain(">John 1<");
-    // Four stops, each named, the way to the chosen one lit.
-    const names = [...drawn.matchAll(/<span(?: data-on="")? style="--stop:[^"]*">([^<]*)</g)].map((m) => m[1]);
-    expect(names).toEqual([en["settings.sizeSmall"], en["settings.sizeMedium"], en["settings.sizeLarge"], en["settings.sizeExtraLarge"]]);
   });
 
   it("names its stops in the reader's language", () => {
@@ -363,7 +375,7 @@ describe("the material", () => {
 
   it("on and off is a switch", () => {
     expect(draw(createElement(Switch, { on: true, onChange: () => {}, label: "Interlinear" }))).toMatch(
-      /^<button type="button" role="switch" aria-checked="true" aria-label="Interlinear" class="ui-switch"><\/button>$/,
+      /^<button type="button" role="switch" aria-checked="true" aria-label="Interlinear" class="ui-switch shrink-0"><\/button>$/,
     );
   });
 
@@ -378,7 +390,7 @@ describe("the material", () => {
   });
 
   it("is built on the page's tokens, so every palette carries it", () => {
-    for (const sel of [".set-plate", ".set-well"]) {
+    for (const sel of [".set-plate"]) {
       const body = Object.values(decls(sel)).join(";");
       expect(body, sel).toMatch(/var\(--(page|card|fill)\)/);
       expect(body, sel).not.toMatch(/#[0-9a-f]{3,6}\b/i);
@@ -399,7 +411,7 @@ describe("the material", () => {
 
   it("opens still: every transition waits for the screen to be up, and each has its escape", () => {
     const moving = RULES.filter(([sel, body]) => sel.includes(".set-") && /transition:(?!\s*none\b)/.test(body)).map(([sel]) => sel);
-    expect(moving.length).toBeGreaterThan(8);
+    expect(moving.length).toBeGreaterThan(4);
     const reduce = RULES.filter(([sel]) => sel.includes('[data-motion="reduce"]')).map(([sel]) => sel).join(",");
     for (const sel of moving) {
       // The one exception: a picture that arrives fades in whenever it arrives.
@@ -413,6 +425,10 @@ describe("the material", () => {
     // The cards' own light (.ob-pick) waits too.
     expect(decls(".set-root:not([data-live]) .set-focus-card").transition).toBe("none");
     expect(decls(".set-root:not([data-live]) .set-focus-card::after").transition).toBe("none");
+    // The slider is a piece: its knob glides once the screen is up, and never with motion off.
+    const pieces = read("app/pieces.css");
+    for (const part of ["> *::after", "b"]) expect(pieces, part).toMatch(new RegExp(`\\n \\[data-live\\] \\.ui-slider ${part.replace("*", "\\*")} \\{\\s*transition: [a-z-]+ 260ms var\\(--ease-house\\);`));
+    expect(pieces).toMatch(/:where\(\[data-motion="reduce"\]\) \[data-live\] \.ui-slider > \*::after,\s*:where\(\[data-motion="reduce"\]\) \[data-live\] \.ui-slider b \{\s*transition: none;/);
     // And the screen sets the mark a frame after it is drawn.
     expect(code("components/settings/SettingsClient.tsx")).toMatch(/requestAnimationFrame\(\(\) => \{\s*frame = requestAnimationFrame\(\(\) => setLive\(true\)\);/);
     expect(code("components/settings/SettingsClient.tsx")).toMatch(/<div className="set-root" data-live=\{live \? "" : undefined\}[^>]*>/);

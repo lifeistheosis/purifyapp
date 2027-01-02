@@ -1,0 +1,10 @@
+/* A count too long for the week card's marks, a fast's forty days: one line, filled as far as the reader has come. */
+.week-card-run.week-card-run {
+ width: 100%;
+ height: 3px;
+ border-radius: 9px;
+ background: linear-gradient(to right, var(--accent) var(--run), var(--line) var(--run));
+}
+[dir="rtl"] .week-card-run.week-card-run {
+ background: linear-gradient(to left, var(--accent) var(--run), var(--line) var(--run));
+}

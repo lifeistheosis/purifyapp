@@ -49,7 +49,7 @@ function Back() {
       onClick={() => goBack(router, AUTH_BACK_FLOOR)}
       aria-label={t("nav.back")}
       // A finger's size, drawn back to the page's edge so the chevron stands where every bar's does.
-      className="tap-press -ms-3 inline-flex size-11 shrink-0 items-center justify-center rounded-pill text-paper/80 hover:text-paper"
+      className="tap-press -ms-3 inline-flex size-11 shrink-0 items-center justify-center rounded-pill text-ink hover:text-ink"
     >
       {/* It points the way the reader came: mirrored where the page runs right to left. */}
       <ChevronLeft {...TOP_ICON} className="rtl:-scale-x-100" />

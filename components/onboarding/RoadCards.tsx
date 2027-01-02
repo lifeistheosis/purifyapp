@@ -139,8 +139,7 @@ function TipCard({
   );
 }
 
-const WAY_ON =
-  "ui-quiet";
+const WAY_ON = "ui-quiet";
 
 /**
  * The account and the reminders, after a first step.

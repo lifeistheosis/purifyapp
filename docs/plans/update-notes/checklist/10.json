@@ -1,0 +1,43 @@
+{
+  "shots": [
+    {
+      "say": "Settings as it opens",
+      "open": "/settings/"
+    },
+    {
+      "say": "The looks as small pages, and the text you see while you change it",
+      "open": "/settings/",
+      "do": [
+        [
+          "see",
+          "#text"
+        ]
+      ],
+      "old": {
+        "do": [
+          [
+            "see",
+            "#reading"
+          ]
+        ]
+      }
+    },
+    {
+      "say": "The end of the page",
+      "open": "/settings/",
+      "do": [
+        [
+          "see",
+          "#device"
+        ]
+      ],
+      "old": {
+        "do": [
+          [
+            "end"
+          ]
+        ]
+      }
+    }
+  ]
+}
