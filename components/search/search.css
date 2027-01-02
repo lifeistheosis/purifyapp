@@ -343,6 +343,11 @@ html[data-input="keyboard"] .search-slot .search-field:focus-within {
  color: var(--ink);
  background-color: var(--fill);
 }
+/* A print is two flat inks over its drawing (app/pieces.css), and until the drawing has come the light one would stand
+   alone: a light square for a frame. The look's own fill lies under it, as under every other plate that waits. */
+html:root:root .search-plate .print {
+ background-color: var(--fill);
+}
 .search-plate img {
  position: absolute;
  inset: 0;
