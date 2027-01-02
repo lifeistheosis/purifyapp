@@ -155,7 +155,7 @@ html[dir="rtl"] .wrapped .ui-track b {
 }
 .wrapped-verse figcaption {
  color: var(--quiet);
- font-size: calc(14 * var(--box-k, 1px));
+ font-size: calc(16 * var(--box-k, 1px));
 }
 /* The words come when the stones begin to lie, and go at once when they lift again. */
 .wrapped-say {

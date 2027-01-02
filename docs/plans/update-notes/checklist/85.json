@@ -1,12 +1,19 @@
 {
   "shots": [
-    { "say": "New: the year, laid stone by stone", "open": "/wrapped/", "do": [["tap", "^A full year"]], "film": [2400, 3600, 4700, 6400], "old": null },
+    { "say": "New: 2026, laid stone by stone. The door to it is first on You", "open": "/wrapped/", "do": [["tap", "^A full year"]], "film": [2400, 3600, 4700, 6400], "old": null },
     {
-      "say": "New: every number in it is the reader's own. Here the longest run of days, a knot for each",
+      "say": "New: the badge of the first year, as it is laid",
       "open": "/wrapped/",
-      "do": [["tap", "^A full year"], ["wait", 1500], ["at", 300, 500], ["at", 300, 500], ["at", 300, 500], ["at", 300, 500], ["at", 300, 500], ["at", 300, 500], ["at", 300, 500], ["at", 300, 500], ["at", 300, 500], ["wait", 4200]],
+      "do": [["tap", "^A full year"], ["wait", 1500], ["at", 300, 500], ["at", 300, 500]],
+      "film": [700, 1500, 2300, 4200],
       "old": null
     },
-    { "say": "New: the door to it on You", "open": "/account/", "old": null }
+    {
+      "say": "New: every number is the reader's own. Here the longest run, a knot for each day",
+      "open": "/wrapped/",
+      "do": [["tap", "^A full year"], ["wait", 1500], ["at", 300, 500], ["at", 300, 500], ["at", 300, 500], ["at", 300, 500], ["at", 300, 500], ["at", 300, 500], ["at", 300, 500], ["at", 300, 500], ["at", 300, 500]],
+      "film": [700, 1500, 2300, 4600],
+      "old": null
+    }
   ]
 }
