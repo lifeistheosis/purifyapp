@@ -4,7 +4,8 @@
   "title": "The Prayer Rope Anthem",
   "kind": "hymn",
   "when": {
-    "anytime": true
+    "anytime": true,
+    "fast": true
   },
   "about": {
     "what": "The English Prayer Rope Anthem is a contemporary Orthodox chant for the prayer rope, sung knot by knot as the rope is told. Verse by verse it lifts the rope's short prayers: to the Holy Trinity, to the Lord Jesus, to the Most Holy Theotokos, to St. John the Baptist, and to all the saints and holy angels, each closing on the same refrain.",
