@@ -220,10 +220,11 @@ They lie clean on the live website's code (`dc16f3d95`), on tonight's push and o
 - **With the website's push, for everyone, the 1.9 and 2.0 apps too,** since our server sends: the quiet night, and no notice of a new follower. For browsers: a name for each notice.
 - **Only in a new app:** each switch by itself, and the morning apart from the evening. The 1.9 and 2.0 apps keep what they have, one switch for both prayers, and Community, Shop and Updates only while it is on.
 
-**The privacy page,** `/privacy`, "Push reminders". It never said that the time zone is kept, and it has been from the first day.
+**The privacy page,** `/privacy`. It never said that the time zone is kept, nor the day a device was added and last sent to. And it names a phone's device token once, as what Apple's and Google's services need, but never says that we keep it. So the bullet on browsers stays, and before it stands one sentence that says all of it (`switches-privacy.patch`, written anew on January 2):
 
-- **Before:** "Push reminders (opt-in): if you turn on prayer reminders in /account, the browser's native Web Push API negotiates a subscription endpoint with your push service (...). We store that endpoint, the keys it returned, and the two times you picked, in a push_subscriptions table."
-- **After:** "Notifications (opt-in): if you turn on prayer reminders or other notifications in /account, the browser's native Web Push API negotiates a subscription endpoint with your push service (...). We store that endpoint, the keys it returned, your time zone, and the times you picked for prayer, in a push_subscriptions table."
+> **Notifications (opt-in):** for each phone or browser you turn them on in, we keep with your account the address they are sent to (on a phone, its device token), what kind it is (Apple, Android or a browser), its time zone, the times you picked for prayer, and when it was added and last sent to.
+
+The German page says the same. The older bullet only changes how it begins, from "Push reminders (opt-in): if you turn on prayer reminders in /account" to "Notifications in a browser: if you turn them on in /account". Two lines of `lib/admin/__tests__/privacyLines.test.ts` hold it. **It waits for Ven's typed yes.**
 
 **Worth knowing:**
 
@@ -368,7 +369,7 @@ January 2, 2027. Settings, Notifications (`/account/notifications`). In the firs
 | "few" | Done. Two prayers a day at the most, and all is off until it is asked for. A new follower stays in the bell |
 | "easy to control" | Done: this page |
 | "so they bring people back" | His panel will say how many of the phones that came back had prayer reminders on. With the website's next push |
-| Feasts and fasts, as a switch of its own | Not yet. It comes next, in his own builds alone, until his priest has read its words (`feasts-and-fasts.md`) |
+| Feasts and fasts, as a switch of its own | Done, in his own builds alone until his priest has read its words: part 12 |
 
 **What waits:**
 
@@ -404,12 +405,84 @@ January 2, 2027. By `all-in.md` each chat writes its new words in English alone,
 | `todayNew` | Today: the saint's story, the streak's steps (N33, N21) | 24 |
 | `chantsNew` | Chants' first screen (N15) | 2 |
 | `florNew` | The Florilegium (N12) | 10 |
-| **Still to come:** `wrappedNew` | Purify Wrapped (N85), when its words rest | about 125 |
+| `libraryNew` | The Library and a book's own page (N24) | 8 |
+| `prayersNew` | Prayers (N25) | 8 |
+| `profileNew` | The profile's editor (N41, N42) | 5 |
+| `prayers.rule.lords-prayer` | The Lord's Prayer, its name and its line (N25) | 2 |
+| `journalNew` | The journal (N13) | 8 |
+| `wrappedNew` | Purify Wrapped (N85) | 146. Eleven more are the try-out's own, for Ven alone, and stay English |
+| `communityNew` | A post's own page (N44) | 2 |
 
-Each part was written for its place on the screen, in the words the pages round it already use, and read a second time by a fresh reader who knew only the lines and their places. About a third of what that reader found in the first five parts, and nearly all in the last two, was taken.
+Each part was written for its place on the screen, in the words the pages round it already use, and **read a second time** by a fresh reader who knew only the lines and their places. Each thing such a reader found was weighed, and most were taken. Wrapped was read as a whole story, from its first card to its last, in each language. The two lines of Community were not read a second time: they are words that stand on other pages already.
+
+**Still to come:** one line of Wrapped, under the first year's badge; and the lines his priest may change (`../wrapped/for-his-priest.md`).
 
 **Worth knowing:**
 
 - **A line that tells a reader which button to press names it by the word on it** in that language ("Hold a verse, then Study, then Gather"). When such a button gets another name, the line goes with it: `florNew.howBibleLine` and `florNew.howFathersLine` quote `bible.strip.study`, `bible.gatherToFlorilegium` and `study.gather`.
-- **No native speaker has read them.** They are menus and short lines, no prayer and no Scripture. The ones I would show a native reader first: **Georgian, Nepali and Filipino**, then Urdu.
+- **No native speaker has read them.** They are menus and short lines, no prayer and no Scripture. The ones I would show a native reader first: **Georgian, Nepali and Filipino**, then Urdu. What I would ask them:
+  - Nepali: "ब्याज" is our word for a badge, and it is also the word for interest on a loan (15 lines). Would "बिल्ला" be better?
+  - Arabic: is an entry of the journal "تدوينة" or "مداخل"? And is St. Augustine "القديس" or "المغبوط"?
+  - Turkish: is the Dormition "Uykuya Yatışı" or "Uykuya Dalışı"?
+  - Greek: "Ο προστάτης άγιός σας" stands before a woman saint's name too.
+- **Georgian has no capital letters.** The code raised a line's first letter in every language, and in Georgian that gave an old letter which many phones draw as an empty box. One place raises it now (`lib/i18n/capital.ts`), it leaves Georgian alone, and a test keeps every other file from doing it by hand. In Greek the month that opens a sentence has its plain form now.
+- **German speaks to the reader in two ways:** about 160 older lines say "Sie", and about 800 say "du" (the first steps, the prayers, the saints). It was so before. A small job of its own.
 - **Found beside the work:** the Florilegium's older lines speak to the reader formally in Hungarian and Romanian, and the newer ones do not. It was so before. A small job of its own.
+- **The Lord's Prayer** has its name in each language from that Church's own prayer book, and no word of the prayer itself was written by us.
+- **Older lines mended on the way:** in Arabic the line under a book's title mixed its order, in three places; in Turkish the Great Fast had two names; "About" on a prayer's page said "About the chant" in five languages and has a key of its own now (`prayers.reader.about`); "Cappadocian" is the place's own name in Russian and Ukrainian, which fits its tile; a book's page counted its chapters as English does, so 86 of them had the wrong ending in Russian, Ukrainian and Polish (now by each language's own rule, and a test holds it for every page); Greek minutes broke onto two lines in the Library's time picker and are "λ." now.
+- **Left, and small:** the Library's "About this book" borrows the Bible's line, which in Arabic and Polish is the word for a book of Scripture. It wants a line of its own when the Library is next opened.
+- **"St." has its full stop in every English line of the catalog** (29 had none), on the first Liturgy's page, in the ages of history, and where the Florilegium names a line's author (`lib/saints/fullStop.ts`, with its test). A line gathered before is shown so and kept as it was. **The study pages, the dictionary and the history pages still write it both ways, in our own words.** Another job, by script, with every quotation left alone.
+
+## 12. Feasts and fasts, and a switch with no signal (N55)
+
+January 2, 2027. On the branch since 04:53 UTC (`f2ed6994a`), so **the first build for Ven that holds it is 130**: 128 was cut before, and 129 was the run below.
+
+### Feasts and fasts
+
+The sixth row of the page, with the next one on a leaf of the calendar. The phone says seventeen short things in a year, at six in the evening before each, and nothing is told to us. What they say, the five questions for his priest and how it is built: `feasts-and-fasts.md`.
+
+- **In test builds alone.** `CHURCH_DAYS_HERE` (`lib/push/churchDays.ts`) opens it, and a store build shows nothing of it.
+- **Its phone part is one commit by itself,** "Feasts and fasts, the phone's own part". A store build cut before the priest's word is cut without it.
+
+### A switch says only what is so
+
+The checker's find 12 on build 126, and older than it: a reminder turned off with no signal said "off" and rang on. Looking for it, two more like it were found: the last reminder turned off with no signal was never told to the website again, on a phone and in a browser.
+
+Now what was turned off or moved with no signal is kept, and goes up by itself when the signal is back or the app is opened again. Until then the page says **"Waiting for a signal"** under the two prayers. Seven new tests, and all seven fail on the code before.
+
+**Worth knowing:** with no signal at all, the phone's last switch turned off goes up as two empty times, and the phone itself stays on our list until the next visit with a signal. Nothing rings. That it can be let go by its token alone comes with the website's next push (`../fixes/patches/phone-leaves.patch`).
+
+### Proved, January 2
+
+| Asked | Seen |
+|---|---|
+| Feasts and fasts turned on and off, by the Old Calendar, on a phone that says no, with its channel shut in the phone's settings, and after the evening has come | As they should be, in the app's own export with the phone stood in for (`walks/phone.mjs use`) |
+| The year the phone is given | Held by tests to the app's own calendar on each day of fifty years, for both calendars and for Finland |
+| The phone's own part, in a real build | Run 129 of the Android builds (05:04 UTC, nothing published): it compiles and is signed. Nobody has installed it |
+| A switch turned off with no signal, and the signal back | It is off at once, the page says that it waits, and the website hears of it with nothing tapped. The same for the last one off |
+| All looks, and the page with six rows at 360 wide, largest letters, Arabic, on its side, a tablet | All hold, and each was looked at by eye (`looks`, `see`) |
+
+### Never seen with a real account or a real phone
+
+Everything above was used in the app's own export with the phone's part and the website's answers stood in for. **So these are for the first build in Ven's hand:**
+
+- a notification that arrives, of any kind: a prayer, Community, Shop, Updates, a feast;
+- the quiet night, and the one line at seven;
+- Feasts and fasts at six in the evening, after the phone was off, and after it was started anew;
+- its own name in the phone's settings, and what the page says when it is shut there;
+- a tap on such a notification, and the day it opens;
+- a switch turned off in flight mode, with a real account;
+- all of it on an iPhone.
+
+### The note, line by line
+
+| Of N55 | |
+|---|---|
+| What the app already sends, looked up first | Done: part 3 |
+| Each kind with its own switch, morning and evening apart | Done: parts 6 and 10 |
+| Nothing sounds from ten at night to seven | Done, and waits for the website's next push: part 6 |
+| Feasts and fasts | Done, in his own builds. Waits for his priest |
+| The page itself, new | Done: part 10 |
+| A switch says only what is so | Done: above |
+| The privacy page says what is kept | Written, and waits for his typed yes: part 6 |
+| Whether it brings people back | His panel counts it from the website's next push on: part 6 |

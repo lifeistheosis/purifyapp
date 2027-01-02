@@ -12,16 +12,18 @@
 // as a discussion, Post under the keyboard, the page moving as the keyboard
 // comes, or the draft lost to a stray close.
 //
-// This reads the rules in lib/community/compose.ts and the source; how the
-// built app draws the page, and that nothing moves as the keyboard comes, is
-// the export walk's section 47.
+// This reads the rules in lib/community/compose.ts and the page's source, and
+// goes in each way, writes and posts on the real Community (./screen.ts); how
+// the built app draws the page, and that nothing moves as the keyboard comes,
+// is the export walk's section 47.
 
 import fs from "node:fs";
 import path from "node:path";
 
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { COMMUNITY_PICTURE } from "@/components/community/CommunityHead";
+import { COMPOSE_OUT_MS } from "@/components/community/ComposePage";
 import {
   COMPOSE_KIND_KEYS,
   COMPOSE_PICTURES,
@@ -41,6 +43,10 @@ import {
 import type { FlorilegiumItem } from "@/lib/florilegium/florilegium";
 import { COVER_PLATE } from "@/lib/readAloud/covers";
 
+import { aPost, en, uuid } from "./drawn";
+import { community, freshServer, server } from "./screen";
+import { closePage, control, give, here, settle, shows, tap, write, type El } from "./standIn";
+
 const ROOT = path.join(__dirname, "..", "..", "..");
 const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), "utf8").replace(/\r\n/g, "\n");
 /** A file's code without its notes, so a note about the old form is not read as the form. */
@@ -51,14 +57,42 @@ const code = (rel: string) =>
     .replace(/^\s*\/\/.*$/gm, "");
 const css = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
 const page = code("components/community/ComposePage.tsx");
-const client = code("components/community/CommunityClient.tsx");
+
+beforeEach(freshServer);
+afterEach(closePage);
+/** The page that is open to write on, and what stands on it. */
+const open = () => here.doc.querySelector("[data-compose-page]");
+const on = (what: string) => open()!.querySelector(what);
+const kind = () => open()?.getAttribute("data-compose-kind");
+const doors = () => open()!.querySelectorAll("[data-compose-door]").map((d) => d.getAttribute("data-compose-door"));
+const words = () => on("[data-compose-words] textarea") as El;
+const field = () => here.doc.querySelector('[data-compose-open="field"]');
+/** Writes this and posts it, and says what went to the website. */
+async function post(what: string) {
+  await write(words(), what);
+  await tap(on("[data-compose-send]"));
+  await settle(COMPOSE_OUT_MS);
+  return server.sent["POST /api/community/posts"];
+}
 
 const FEED = { inGroup: false, asking: false };
 const LANGS = ["ar", "bg", "de", "el", "en", "es", "fil", "fr", "hu", "id", "it", "ka", "ne", "pl", "pt", "ro", "ru", "sr", "tr", "uk", "ur"];
 const catalogs = LANGS.map((l) => [l, JSON.parse(read(`lib/i18n/messages/${l}.json`)) as Record<string, string>] as const);
 
+/** A line gathered from Scripture. */
+const john: FlorilegiumItem = {
+  id: "a",
+  addedAt: 2,
+  kind: "scripture",
+  text: "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.",
+  reference: "John 3:16",
+  book: "john",
+  chapter: 3,
+  verse: 16,
+};
+
 describe("the four ways in", () => {
-  it("the feed: its field opens a discussion for the whole Community, and Share a line opens Share a line", () => {
+  it("the feed: its field opens a discussion for the whole Community, and Share a line opens Share a line", async () => {
     const opened = composeOpening({ from: "field" }, FEED);
     expect(opened).toEqual({ kind: "discussion", chapter: null });
     expect(composeKinds(false)).toEqual(["discussion", "question", "share"]);
@@ -76,21 +110,21 @@ describe("the four ways in", () => {
     expect(share.picture).toBe("/premium/scribe.v1.webp");
     expect(share.titleKey).toBe("community.shareALine");
 
-    // The folded row stays in the feed and opens the page from each, inside
-    // the tap, so the page can hand its field the focus there.
-    expect(client).toContain('<div data-composer="">');
-    expect(client).toMatch(/data-compose-open="field"\s+onClick=\{\(\) => flushSync\(\(\) => show\(\{ from: "field" \}\)\)\}/);
-    // One way in at the top of the feed (the fifty, 34, his yes of 2026-12-14): the page holds the
-    // three kinds, so the Share a line pill beside the field went.
-    expect(client).not.toContain('data-compose-open="share"');
-    expect(client).toContain("composeOpening(way, { inGroup: groupId !== null, asking })");
-    expect(client).toMatch(/<ComposePage\s+open=\{open\}\s+request=\{request\}/);
-    // The old form is gone from the feed: no title field or body in a card above the posts.
-    expect(client).not.toContain('t("community.bodyPlaceholder")');
-    expect(client).not.toContain("setExpanded(");
+    // One way in at the top of the feed (the fifty, 34, his yes of 2026-12-14): the page holds the three kinds, so the
+    // Share a line pill beside the field went. And no form in a card above the posts: nothing to write in until it opens.
+    await community();
+    expect(here.doc.querySelectorAll("[data-compose-open]")).toHaveLength(1);
+    expect(here.doc.querySelector("textarea")).toBeNull();
+    // It opens inside the tap itself, its field in use: only then does a phone raise its keyboard for it.
+    give(field()!, "click");
+    expect(here.doc.activeElement === words()).toBe(true);
+    expect([kind(), doors()]).toEqual(["discussion", ["discussion", "question", "share"]]);
+    expect(shows(on("[data-compose-audience]")!)).toBe(en["community.postingPublicly"]);
+    await tap(on('[data-compose-door="share"]'));
+    expect(kind()).toBe("share");
   });
 
-  it("a parish group: two doors and the group's own words, and the post goes to the group", () => {
+  it("a parish group: two doors and the group's own words, and the post goes to the group", async () => {
     const opened = composeOpening({ from: "field" }, { inGroup: true, asking: false });
     expect(opened).toEqual({ kind: "discussion", chapter: null });
     expect(composeKinds(true)).toEqual(["discussion", "share"]);
@@ -101,11 +135,20 @@ describe("the four ways in", () => {
     expect(composeKindIn("question", true)).toBe("discussion");
     expect(composeKindIn("share", true)).toBe("share");
     // Both kinds of post carry the group: the one way the route learns it.
-    expect(page.match(/groupId,\s*confirmFiltered/g)).toHaveLength(2);
-    expect(client).toMatch(/<Composer\s+me=\{me\}\s+groupId=\{groupId\}/);
+    const group = uuid(7);
+    server.kept = { "purify:florilegia": JSON.stringify([{ id: "f", title: "Lines", createdAt: 1, updatedAt: 1, items: [john] }]) };
+    await community(`/community/#group-${group}`);
+    expect(shows(field()!)).toBe(en["community.composePromptGroup"]);
+    await tap(field());
+    expect([kind(), doors()]).toEqual(["discussion", ["discussion", "share"]]);
+    expect(shows(on("[data-compose-audience]")!)).toBe(en["community.postingToGroup"]);
+    expect(await post("A few words for the group.")).toMatchObject({ kind: "discussion", body: "A few words for the group.", groupId: group });
+    await tap(field());
+    await tap(on('[data-compose-door="share"]'));
+    expect(await post("And a line.")).toMatchObject({ kind: "scripture", book: "john", chapter: 3, verse: 16, body: "And a line.", groupId: group });
   });
 
-  it("Start a conversation under a chapter: a discussion about it, the chapter's own cover at its head", () => {
+  it("Start a conversation under a chapter: a discussion about it, the chapter's own cover at its head", async () => {
     expect(composeOpening({ from: "chapter", chapter: "john/3" }, FEED)).toEqual({ kind: "discussion", chapter: "john/3" });
     // St John's cover, which the apps ask of the website, and the plate they carry without a signal.
     const head = composeHead("discussion", { inGroup: false, chapter: "john/3" });
@@ -123,12 +166,16 @@ describe("the four ways in", () => {
     expect(composeAbout("share", "john/3")).toBeNull();
     // The way in itself: the chapter's link, Community reading it, the page opening on it, the post about it.
     expect(code("components/bible/ChapterDiscussions.tsx")).toContain("href={`/community?about=${encodeURIComponent(ref)}#conversations`}");
-    expect(client).toContain('const chapter = validChapterRef(url.searchParams.get("about"));');
-    expect(client).toMatch(/if \(about && about !== aboutSeen\) \{\s*setAboutSeen\(about\);\s*show\(\{ from: "chapter", chapter: about \}\);/);
-    expect(page).toContain("chapterRef: about,");
+    await community("/community/?about=john%2F3#conversations");
+    expect([kind(), shows(on("#compose-title")!)]).toEqual(["discussion", en["community.composeTitle"]]);
+    expect(on("[data-compose-picture] img")?.getAttribute("src")).toMatch(/\/covers\/john\.v1\.jpg$/);
+    expect(shows(open()!)).toContain(en["community.aboutChapter"].replace("{chapter}", "John 3"));
+    // Heard once: a reload does not open it again.
+    expect(here.win.location.search).toBe("");
+    expect(await post("A few words about it.")).toMatchObject({ kind: "discussion", chapterRef: "john/3", groupId: null });
   });
 
-  it("the Ask a Priest tab: a question under the Three Hierarchs, sent as Ask, and public as before", () => {
+  it("Ask a Priest chosen in the feed: a question under the Three Hierarchs, sent as Ask, and public as before", async () => {
     expect(composeOpening({ from: "field" }, { inGroup: false, asking: true })).toEqual({ kind: "question", chapter: null });
     const head = composeHead("question", { inGroup: false, chapter: null });
     expect(head.picture).toBe("/icons/prayer/three-hierarchs.v2.jpg");
@@ -136,12 +183,17 @@ describe("the four ways in", () => {
     expect(composeSendKey("question")).toBe("community.askSend");
     // Questions to clergy stay public: the owner's default, told and not refused.
     expect(composeAudience(false).key).toBe("community.postingPublicly");
-    // The tab is what says so, and a question is sent as one.
-    expect(client).toContain('asking={filter === "questions"}');
-    expect(page).toContain('category: kind === "question" ? "question" : null,');
+    // The chip is what says so: the field asks in its words, and a question is sent as one.
+    await community();
+    await tap(control(en["community.filterQuestions"]));
+    expect(shows(field()!)).toBe(en["community.askPrompt"]);
+    await tap(field());
+    expect([kind(), shows(on("[data-compose-send]")!)]).toEqual(["question", en["community.askSend"]]);
+    expect(shows(on("[data-compose-note] p")!)).toBe(en["community.askNote"]);
+    expect(shows(on("[data-compose-audience]")!)).toBe(en["community.postingPublicly"]);
+    expect(await post("A few words to ask.")).toMatchObject({ kind: "discussion", category: "question", groupId: null });
     // Its note to the reader, in its own light, under the seal.
     expect(page).toMatch(/data-compose-note="" className="community-clergy-answer /);
-    expect(page).toContain('t("community.askNote")');
   });
 });
 
@@ -176,14 +228,24 @@ describe("the page", () => {
     expect(page).toMatch(/if \(!open \|\| !writing \|\| was \|\| folded/);
   });
 
-  it("keeps the draft when it is closed", () => {
-    // Closing only puts the page away; the words are the page's own and stay.
-    expect(client).toContain("const closePage = useCallback(() => setOpen(false), []);");
-    expect(client).toContain("onClose={closePage}");
-    // Put away once it has gone back down (build 108 note 8); the words stay in its state.
-    expect(page).toMatch(/if \(!drawn \|\| typeof document === "undefined"\) return null;/);
+  it("keeps the draft when it is closed", async () => {
+    // Closing only puts the page away, once it has gone back down (build 108 note 8).
+    const close = async () => {
+      await tap(control(en["common.close"], open()!));
+      await settle(COMPOSE_OUT_MS);
+    };
+    await community();
+    await tap(field());
+    await write(words(), "A few words, not posted yet.");
+    await close();
+    expect(open()).toBeNull();
+    await tap(field());
+    expect(words().value).toBe("A few words, not posted yet.");
     // Only a post sent clears them.
-    expect(page).toMatch(/if \(res\.ok\) \{\s*setTitle\(""\);\s*setBody\(""\);/);
+    await post("A few words, posted.");
+    expect(open()).toBeNull();
+    await tap(field());
+    expect(words().value).toBe("");
   });
 
   it("draws the kinds as a saint's page's doors, never pills", () => {
@@ -205,12 +267,24 @@ describe("the page", () => {
     for (const src of Object.values(COMPOSE_PICTURES)) expect(fs.existsSync(path.join(ROOT, "public", src)), src).toBe(true);
   });
 
-  it("shows a shared line as the card it becomes in the feed", () => {
-    for (const cls of ["community-quote ui-card", "mx-auto mb-2.5 block text-paper"]) {
-      expect(client, cls).toContain(cls);
-      expect(page, cls).toContain(cls);
-    }
-    expect(page).toContain('"whitespace-pre-line font-serif text-[17px] font-medium leading-[1.5] text-paper"');
+  it("shows a shared line as the card it becomes in the feed", async () => {
+    server.posts = [aPost({ kind: "scripture", body: null, quote_text: john.text, quote_source: "John 3:16", quote_href: "/bible/john/3" })];
+    server.kept = { "purify:florilegia": JSON.stringify([{ id: "f", title: "Lines", createdAt: 1, updatedAt: 1, items: [john] }]) };
+    await community();
+    await tap(field());
+    await tap(on('[data-compose-door="share"]'));
+    // What stands on the card, how its words are set, and whether it is set down the middle. In the feed its Read and
+    // Share can be tapped; here they are drawn on it.
+    const looks = (card: El | null) => {
+      const quote = card?.querySelector("blockquote p");
+      return {
+        stands: card?.children.map((c) => c.tagName.toLowerCase()),
+        words: quote?.textContent,
+        set: quote?.getAttribute("class"),
+        centred: card?.getAttribute("class")?.includes("text-center"),
+      };
+    };
+    expect(looks(on("[data-compose-card]"))).toEqual(looks(here.doc.querySelector("article[data-post] figure")));
   });
 
   it("rings what is chosen, with no light round it", () => {
@@ -263,12 +337,12 @@ describe("the page", () => {
 });
 
 describe("the walk", () => {
-  it("opens the page the four ways on the built app, and watches the keyboard come", () => {
+  it("opens the page each way on the built app, and watches the keyboard come", () => {
     const walk = read("scripts/export-walk.mjs");
     const at = walk.indexOf("await section(47, async () => {");
     expect(at).toBeGreaterThan(-1);
     const section = walk.slice(at, walk.indexOf("\n});", at));
-    for (const way of ['[data-compose-open="field"]', '[data-compose-door="share"]', '[data-feed-tab="questions"]', "/community/#group-", 'a[href*="about=john"]']) {
+    for (const way of ['[data-compose-open="field"]', '[data-compose-door="share"]', 'en["community.filterQuestions"]', "/community/#group-", 'a[href*="about=john"]']) {
       expect(section, way).toContain(way);
     }
     expect(section).toContain("nothing moves as the keyboard comes");
@@ -277,16 +351,6 @@ describe("the walk", () => {
 });
 
 describe("a shared line", () => {
-  const john: FlorilegiumItem = {
-    id: "a",
-    addedAt: 2,
-    kind: "scripture",
-    text: "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.",
-    reference: "John 3:16",
-    book: "john",
-    chapter: 3,
-    verse: 16,
-  };
   const athanasius: FlorilegiumItem = {
     id: "b",
     addedAt: 1,

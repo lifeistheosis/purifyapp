@@ -105,7 +105,7 @@ export function ShopBrowseControls({
           <Sliders size={16} />
           {t("shop.filters")}
           {count > 0 ? (
-            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 font-sans text-[11px] font-bold text-on">
+            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 font-sans text-[calc(11px/var(--letters,1))] font-bold text-on">
               {count}
             </span>
           ) : null}

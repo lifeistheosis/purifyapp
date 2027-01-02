@@ -11,6 +11,7 @@ import { PrayersHome } from "@/components/prayers/home/PrayersHome";
 import { keepDayLinks } from "@/components/streak/StreakSheet";
 import { FirstScreen } from "@/components/today/FirstScreen";
 import { PrayRail } from "@/components/today/PrayNowCard";
+import { asPostPage } from "@/lib/community/postAddress";
 import { getMessages, t as say, tn as sayMany } from "@/lib/i18n";
 import { reminderItems } from "@/lib/notifications/sources";
 import { hourPrayer, prayerFor } from "@/lib/prayers/hourPrayer";
@@ -160,7 +161,7 @@ describe.each(READERS)("what a reader %s is told to pray, at every hour", (_, ru
 
   it("the day's prayers as a list: the part that is lit, and the Begin in it", () => {
     hours((h) => {
-      const list = drawn(createElement(DayTimeline, { variant: "day" }));
+      const list = drawn(createElement(DayTimeline, {}));
       const lit = [...list.matchAll(/<a[^>]*aria-current="time"[^>]*>/g)].map((m) => doors(m[0])[0]);
       expect(lit, `${h}:00`).toEqual([`/prayers/${ruleIdForHour(h)}`]);
     });
@@ -285,7 +286,9 @@ describe("a reminder", () => {
   });
 
   it("is opened by that door in the apps", () => {
-    expect(source("components/native/NativeBridge.tsx")).toMatch(/setPushOpener\(\(address\) => \{[\s\S]{0,160}const url = reminderDoor\(address\);/);
+    expect(source("components/native/NativeBridge.tsx")).toMatch(/setPushOpener\(\(address\) => \{\s*(?:\/\/[^\n]*\s*)*const url = asPostPage\(reminderDoor\(address\)\);/);
+    // What names a post's page after it (lib/community/postAddress.ts) leaves a prayer's address as the door gave it.
+    for (const half of ["morning", "midday", "evening"] as const) expect(asPostPage(prayerDoor(half))).toBe(prayerDoor(half));
   });
 });
 

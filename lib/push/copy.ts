@@ -24,6 +24,8 @@
  * adding a row has to say, in prose, why this one earns a lock screen.
  */
 
+import { isFast, type ChurchDayId } from "@/lib/notifications/churchDays";
+
 import { checkNotificationCopy } from "./doctrine";
 
 export type NotificationKey =
@@ -351,6 +353,50 @@ export function campaignCopy(campaignId: string): {
   const row = NOTIFICATION_COPY.campaign;
   const url = row.url as (p: { id: string }) => string;
   return { title: row.title, body: row.body, url: url({ id: campaignId }) };
+}
+
+/**
+ * Feasts and fasts (N55, the owner's Yes of 2027-01-01): what a phone says by itself on the evening before, to a reader
+ * who turned it on (./churchDays.ts).
+ *
+ * THEY WAIT FOR THE OWNER'S PRIEST, and stand in a test build alone until he has read them
+ * (docs/plans/update-notes/admin/feasts-and-fasts.md). English only for the same reason: the other languages take their
+ * own Church's names once these are settled.
+ *
+ * Why these may reach a lock screen: the rationale of `fastBegins` and `feast` above, which said the same without a name.
+ * No saint is named on a lock screen, since a name can say whom a reader prays to. A great feast is the Church's day, the
+ * same for everyone who asked, and says no more of a reader than "Evening prayer" does.
+ *
+ * The weekday and never "tomorrow": a phone that lay in a drawer is read the next morning, and "tomorrow" is then a day late.
+ */
+export const CHURCH_DAY_NAMES: Readonly<Record<ChurchDayId, string>> = {
+  "great-lent": "Great Lent",
+  "apostles-fast": "The Apostles' Fast",
+  "dormition-fast": "The Dormition Fast",
+  "nativity-fast": "The Nativity Fast",
+  "nativity-of-the-theotokos": "The Nativity of the Theotokos",
+  "exaltation-of-the-cross": "The Exaltation of the Holy Cross",
+  "entry-of-the-theotokos": "The Entry of the Theotokos into the Temple",
+  "nativity-of-christ": "The Nativity of our Lord Jesus Christ",
+  theophany: "The Theophany of our Lord",
+  "meeting-of-the-lord": "The Meeting of our Lord in the Temple",
+  annunciation: "The Annunciation of the Theotokos",
+  "entry-into-jerusalem": "Palm Sunday, the Entry of our Lord into Jerusalem",
+  pascha: "Pascha, the Feast of Feasts",
+  ascension: "The Ascension of our Lord",
+  pentecost: "Pentecost",
+  transfiguration: "The Transfiguration of our Lord",
+  dormition: "The Dormition of the Theotokos",
+};
+
+/** One evening's words: of the day's feast or fast, by its name and its weekday. Two on one day are one notice, which names both. */
+export function churchDayCopy(ids: readonly ChurchDayId[], weekday: string): { title: string; body: string } {
+  const [first, second] = ids;
+  const title = CHURCH_DAY_NAMES[first];
+  if (isFast(first)) return { title, body: `It begins on ${weekday}. The rule for it is in the calendar.` };
+  if (second && isFast(second)) return { title, body: `The Church keeps it on ${weekday}. ${CHURCH_DAY_NAMES[second]} begins the same day.` };
+  if (second) return { title, body: `And ${CHURCH_DAY_NAMES[second].replace(/^The /, "the ")}. The Church keeps both on ${weekday}.` };
+  return { title, body: first === "pascha" ? `The Church keeps it on ${weekday}, beginning in the night.` : `The Church keeps it on ${weekday}.` };
 }
 
 /**

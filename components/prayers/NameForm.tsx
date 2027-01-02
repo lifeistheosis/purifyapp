@@ -5,7 +5,6 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { WayPlate, WayRow } from "@/components/prayers/mine/WayRow";
 import { Track } from "@/components/settings/LitPanel";
-import { Button } from "@/components/ui/Button";
 import { Calendar } from "@/components/ui/icons/Calendar";
 import { uuid, type Intention, type IntentionKind } from "@/lib/prayers/storage";
 import type { SaintFeast } from "@/lib/saints/feastIndex";
@@ -20,7 +19,7 @@ import { findFeasts } from "@/lib/saints/feastSearch";
  * month and a day, or by the saint whose feast it is, never typed as
  * "MM-DD". The note's limit said only as it nears. Tags are gone from the
  * sheet: nothing read them (a name's own tags are kept as they were). Save is
- * the house's own button.
+ * the one wide button a sheet ends in.
  *
  * Every field shows it is active the house's quiet way (globals.css, "A field
  * a finger has reached"): its own fill lights, with a fine edge and the caret.
@@ -65,14 +64,12 @@ export function NameForm({
   kind,
   initial,
   focusFirst = true,
-  onCancel,
   onSave,
 }: {
   kind: IntentionKind;
   initial?: Intention;
   /** The name's field takes the focus: for a new name, not one opened to read. */
   focusFirst?: boolean;
-  onCancel: () => void;
   onSave: (entry: Intention) => void;
 }) {
   const { t } = useTranslate();
@@ -165,14 +162,10 @@ export function NameForm({
         </p>
       ) : null}
 
-      <div className="mt-6 flex items-center justify-end gap-2">
-        <button type="button" onClick={onCancel} className="tap-press inline-flex min-h-11 items-center px-3 font-sans text-detail font-semibold text-paper/70 hover:text-paper">
-          {t("common.cancel")}
-        </button>
-        <Button variant="inverse" type="button" onClick={handleSave} disabled={!name.trim()} className="min-h-11 px-7 py-3">
-          {t("common.save")}
-        </Button>
-      </div>
+      {/* One way on, as at every sheet's foot: the sheet's own close leaves without keeping. */}
+      <button type="button" onClick={handleSave} disabled={!name.trim()} className="ui-full tap-press mt-6 w-full">
+        {t("common.save")}
+      </button>
     </div>
   );
 }

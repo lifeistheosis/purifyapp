@@ -14,29 +14,82 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+
+import { aPost, en, uuid } from "@/lib/community/__tests__/drawn";
+import { asked, community, freshServer, hold, server } from "@/lib/community/__tests__/screen";
+import { closePage, control, here, settle, shows, tap } from "@/lib/community/__tests__/standIn";
+import { FEED_FILTER_KEYS } from "@/lib/community/halves";
 
 const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), "utf8");
 
+beforeEach(freshServer);
+afterEach(closePage);
+/** Each change the browser was asked to picture, with the way to end it. */
+let moves: { over: () => void }[] = [];
+/** A browser that pictures a change inside a page, as the readers' own do. */
+const pictures = () => {
+  moves = [];
+  const startViewTransition = (change: () => unknown) => {
+    let over = () => {};
+    const finished = new Promise<void>((resolve) => (over = resolve));
+    moves.push({ over });
+    void change();
+    return { finished, ready: Promise.resolve(), skipTransition() {} };
+  };
+  Object.assign(here.doc, { startViewTransition });
+};
+/** Every move has ended, and any that waited for it. */
+const rest = async () => {
+  for (let known = -1; known !== moves.length; ) {
+    known = moves.length;
+    moves.forEach((m) => m.over());
+    await settle();
+  }
+};
+
 describe("Gate 3c's in-page cuts and jumps, each moved (Updates 85)", () => {
-  it("Community's words are tabs: a tap or an arrow cross-fades the feed; the sliders' filters change at once", () => {
-    const tabs = read("components/community/FeedTabs.tsx");
-    expect(tabs).toContain("const choose = (next: FeedFilter) => movePage(() => onFilter(next));");
-    expect(tabs).toContain("onClick={() => choose(id)}");
-    expect(tabs).toMatch(/e\.preventDefault\(\);\s*choose\(tabs\[next\]\);/);
-    // No word changes the feed outside a move; only the sliders' choice calls onFilter itself.
-    expect(tabs.match(/onFilter\(/g)).toHaveLength(2);
-    expect(tabs).toContain("onSelect: () => onFilter(id === filter ? tabs[0] : id),");
+  it("Community's chips: each choice cross-fades the feed, and a tap on the one that is on, back to All, as well", async () => {
+    // From 2.1 (note 44) the words and the filter button's menu are one row of chips, and every one of them moves.
+    await community("/community/", pictures);
+    const chips = here.doc.querySelectorAll(".ui-chip");
+    expect(chips.map((c) => shows(c))).toEqual(["all", "questions", "discussion", "following", "scripture", "father"].map((id) => en[FEED_FILTER_KEYS[id as keyof typeof FEED_FILTER_KEYS]]));
+    for (const chip of chips.slice(1)) {
+      for (const on of ["true", "false"]) {
+        const before = moves.length;
+        await tap(chip);
+        expect(chip.getAttribute("aria-pressed")).toBe(on);
+        expect(moves.length, `${shows(chip)}, ${on}`).toBe(before + 1);
+        await rest();
+      }
+    }
   });
 
-  it("Ask a Priest's questions move in over its waiting rows, after the tab's move; a list that changes nothing is let be", () => {
-    const c = read("components/community/CommunityClient.tsx");
-    const effect = c.slice(c.indexOf("// Ask a Priest: the latest questions"), c.indexOf("// How much waits for the moderators"));
-    expect(effect).toContain('const next = await fetchCommunityPosts(null, { category: "question" });');
-    expect(effect).toMatch(/const shown = shownQuestions\.current;\s*if \(settle\(shown\) === shown\) \{\s*setQuestionsFeed\(settle\);\s*return;\s*\}\s*await afterMoves\(\);\s*if \(alive\) movePage\(\(\) => setQuestionsFeed\(settle\)\);/);
-    // Nothing sets the list outside those two lines.
-    expect(effect.match(/setQuestionsFeed\(/g)).toHaveLength(2);
-    expect(c).toMatch(/useEffect\(\(\) => \{\s*shownQuestions\.current = questionsFeed;\s*\}, \[questionsFeed\]\);/);
+  it("Ask a Priest's questions move in over its waiting cards, after the choice's move; a list that changes nothing is let be", async () => {
+    server.posts = [aPost()];
+    server.questions = [aPost({ id: uuid(2), category: "question", body: "A question of somebody's." })];
+    const come = hold("category=question");
+    await community("/community/", pictures);
+    await tap(control(en["community.filterQuestions"]));
+    expect(moves).toHaveLength(1);
+    // They have come while the choice is still moving, and a second move would cut the first one short: they wait for it.
+    come();
+    await settle();
+    expect(shows()).not.toContain("A question of somebody's.");
+    moves[0].over();
+    await settle();
+    expect(moves).toHaveLength(2);
+    expect(shows()).toContain("A question of somebody's.");
+    moves[1].over();
+    // Read again, with nothing new in it.
+    await settle(20_000);
+    expect(asked("category=question")).toHaveLength(2);
+    expect(moves).toHaveLength(2);
+    // And one with something new moves in like the first.
+    server.questions = [aPost({ id: uuid(3), category: "question", body: "Another question." }), ...server.questions];
+    await settle(20_000);
+    expect(shows()).toContain("Another question.");
+    expect(moves).toHaveLength(3);
   });
 
   it("Keep this gathering: the kept row is let down in the button's place and the passage glides", () => {

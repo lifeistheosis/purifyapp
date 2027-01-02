@@ -257,6 +257,17 @@ export function backOutcome(moved: boolean): "stay" | "home" {
 }
 
 /**
+ * Where the back bar leads when nothing of the app stands behind the page (a
+ * notification opened it, or a shared link): Today. A post of Community leads
+ * to the feed it belongs to, which is under it on the same screen (2.1, N44;
+ * lib/community/postAddress.ts).
+ */
+export function backFloor(pathname: string, search = ""): string {
+  const path = pathname.replace(/\/+$/, "");
+  return path === "/community" && new URLSearchParams(search).has("post") ? path : "/";
+}
+
+/**
  * True when NativeBackBar should render on this path.
  *
  * Also called by components/shop/ShopSubTabs.tsx, which has to pin itself

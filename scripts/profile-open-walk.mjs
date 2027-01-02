@@ -83,6 +83,19 @@ async function realAnswer(url, reqHeaders) {
 }
 const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" };
 const wait = (ms) => new Promise((r) => setTimeout(r, Math.max(0, ms)));
+/**
+ * An export is measured with the answers it will have: this tree's website sends a favorite verse with its words (N47,
+ * lib/profile/server.ts), and until that is live the words are read here, before the tap, from the Bible's own address.
+ */
+async function withVerse(answer, url, headers) {
+  const body = JSON.parse(answer.body.toString("utf8"));
+  const verse = body.profile?.favoriteVerse;
+  if (!verse || verse.text !== undefined) return answer;
+  const [book, chapter, number] = verse.ref.split("/");
+  const words = await realAnswer(new URL(`/api/bible/verse?book=${book}&chapter=${chapter}&verse=${number}`, url).href, headers);
+  const said = words.status === 200 ? JSON.parse(words.body.toString("utf8")).verses : [];
+  return { ...answer, body: Buffer.from(JSON.stringify({ profile: { ...body.profile, favoriteVerse: { ...verse, text: said.map((v) => v.text).join(" ") || null } } })) };
+}
 // --follows-you plays a reader who follows the viewer: "Follows you" comes
 // with the standing, beside the @handle (build 97 note 6, Updates 71).
 const RELATION = { mine: false, following: false, followsYou: argv.includes("--follows-you"), mutuals: [], greeted: false, canGift: false, muted: false };
@@ -99,7 +112,8 @@ async function mainWeb(route) {
     return route.fulfill({ status: 200, headers: cors, contentType: "application/json", body: JSON.stringify({ relation: RELATION }) });
   }
   try {
-    const answer = await realAnswer(req.url(), req.headers());
+    const sent = await realAnswer(req.url(), req.headers());
+    const answer = !WEB && url.pathname === "/api/community/profile" && sent.status === 200 ? await withVerse(sent, url, req.headers()) : sent;
     if (held) await wait(started + FLOOR - Date.now());
     return route.fulfill({ ...answer, headers: { ...answer.headers, ...(WEB ? {} : cors) } });
   } catch {
@@ -378,16 +392,29 @@ for (let i = 0; i < count; i++) {
   await measure("a reply's author", replyName);
   break;
 }
-// 3. The loading answers: Back (the card's Close) and the menu, tapped 150ms after the tap, on a post's picture.
+// 3. The loading answers: the menu, tapped on a post's picture as soon as the sheet stands.
 for (let i = count - 1; i >= 0; i--) {
   const pic = articles.nth(i).locator("button[aria-hidden=true]").first();
   if (!(await pic.count())) continue;
   await measure("a post's picture, the menu tapped while it loads", pic, async () => {
     await page.waitForTimeout(150);
     const menu = page.locator(`[data-profile-card] button[aria-haspopup="menu"][aria-label="${menuLabel}"]`).first();
-    const t = Date.now();
     const there = (await menu.count()) > 0;
-    if (there) await menu.tap({ timeout: 2000 }).catch(() => {});
+    // Touched where it stands once the sheet has come up, as a thumb does. Playwright's own tap tries again and again while
+    // the sheet still rises, and scrolls it meanwhile: 154 px, in 3 runs of 8, which read as a jump of the app's.
+    const at = there ? await menu.evaluate((el) => new Promise((done) => {
+      let last = null, same = 0;
+      const look = () => {
+        const r = el.getBoundingClientRect(), y = r.top + r.height / 2;
+        same = last !== null && Math.abs(y - last) < 0.5 && y < window.innerHeight ? same + 1 : 0;
+        last = y;
+        if (same > 1) done({ x: r.left + r.width / 2, y });
+        else requestAnimationFrame(look);
+      };
+      look();
+    })).catch(() => null) : null;
+    const t = Date.now();
+    if (at) await page.touchscreen.tap(at.x, at.y);
     const opened = await page.waitForSelector("[role=menu]", { timeout: 1500 }).then(() => Date.now() - t).catch(() => null);
     if (opened !== null) await page.keyboard.press("Escape");
     const follow = await page.locator("[data-profile-card] button[aria-pressed]").count();

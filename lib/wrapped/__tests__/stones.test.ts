@@ -83,6 +83,17 @@ describe("a flight is a function of its moment", () => {
     }
   });
 
+  it.each(WAYS)("%s leaves in the dark what the picture has no place for", (way) => {
+    const flight = new Flight(dark, target, way, stage);
+    const end = copyStones(flight.at(1, makeStones(n)));
+    const spare = Array.from({ length: n }, (_, i) => i).filter((i) => end.z[i] <= DEEP * 0.5);
+    expect(spare).toHaveLength(60);
+    for (let t = 0.05; t < 1; t += 0.05) {
+      const now = flight.at(t, makeStones(n));
+      for (const i of spare) for (const k of ["x", "y", "z"] as const) expect(now[k][i]).toBe(dark[k][i]);
+    }
+  });
+
   it.each(WAYS)("%s is the same at the same moment, in any order, and never breaks", (way) => {
     const flight = new Flight(dark, target, way, stage);
     const late = copyStones(flight.at(0.7, makeStones(n)));

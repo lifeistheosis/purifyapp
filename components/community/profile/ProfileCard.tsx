@@ -18,11 +18,11 @@ import { Cross } from "@/components/ui/icons/Cross";
 import { Lock } from "@/components/ui/icons/Lock";
 import { Share } from "@/components/ui/icons/Share";
 import { openedByTap } from "@/components/ui/openedByTap";
-import { apiFetch } from "@/lib/api/client";
 import { getBook, localBookNames, referenceIn } from "@/lib/bible/books";
 import { cn } from "@/lib/cn";
 import { exported } from "@/lib/errors/exported";
 import { clergyLabelKey } from "@/lib/profile/clergy";
+import { verseWords } from "@/lib/profile/client";
 import { recordDate } from "@/lib/profile/dates";
 import type { PublicProfile } from "@/lib/profile/publicProfile";
 import { networkName } from "@/lib/profile/socialLinks";
@@ -115,27 +115,12 @@ export function PatronCard({ patron, onNavigate }: { patron: { slug: string; nam
   );
 }
 
-/** A verse's words, by its stored reference ("john/1/5"), kept for the visit. */
-const VERSES = new Map<string, Promise<string | null>>();
-function verseWords(ref: string): Promise<string | null> {
-  const known = VERSES.get(ref);
-  if (known) return known;
-  const [book, chapter, verse] = ref.split("/");
-  const asked = apiFetch(`/api/bible/verse?book=${encodeURIComponent(book)}&chapter=${Number(chapter)}&verse=${Number(verse)}`)
-    .then((r) => (r.ok ? (r.json() as Promise<{ verses?: { text: string }[] }>) : null))
-    .then((j) => j?.verses?.map((v) => v.text).join(" ") || null)
-    .catch(() => null);
-  VERSES.set(ref, asked);
-  // A miss is not kept: a phone that had no signal for one ask may have it for the next.
-  void asked.then((text) => {
-    if (text === null && VERSES.get(ref) === asked) VERSES.delete(ref);
-  });
-  return asked;
-}
-
-export function useVerseWords(ref: string): { ref: string; text: string | null } | null {
+/** A verse's words. `sent`: where the profile brought them with it, they are there from the first frame and nothing is asked for. */
+export function useVerseWords(ref: string, sent?: string | null): { ref: string; text: string | null } | null {
   const [got, setGot] = useState<{ ref: string; text: string | null } | null>(null);
+  const here = useMemo(() => (sent ? { ref, text: sent } : null), [ref, sent]);
   useEffect(() => {
+    if (sent) return;
     let live = true;
     void verseWords(ref).then((text) => {
       if (live) setGot({ ref, text });
@@ -143,8 +128,8 @@ export function useVerseWords(ref: string): { ref: string; text: string | null }
     return () => {
       live = false;
     };
-  }, [ref]);
-  return got && got.ref === ref ? got : null;
+  }, [ref, sent]);
+  return here ?? (got && got.ref === ref ? got : null);
 }
 
 /**
@@ -157,13 +142,13 @@ export function VerseCard({
   onNavigate,
   onPicture,
 }: {
-  verse: { ref: string; label: string; href: string };
+  verse: { ref: string; label: string; href: string; text?: string | null };
   onNavigate?: () => void;
   onPicture?: (open: boolean) => void;
 }) {
   const { t } = useTranslate();
   const book = verse.ref.split("/")[0];
-  const words = useVerseWords(verse.ref);
+  const words = useVerseWords(verse.ref, verse.text);
   const reference = referenceIn(verse.label, book, localBookNames(t));
   // Brenton's Septuagint for the Old Testament, the King James for the rest,
   // named as the Verse of the Day names it.
@@ -191,7 +176,7 @@ export function VerseCard({
       <p className="ui-caption">{t("profile.favoriteVerse")}</p>
       {words === null || words.text ? (
         words?.text ? (
-          <p dir="auto" className={cn("pf-verse mt-2", ARRIVE)}>{words.text}</p>
+          <p dir="auto" className={cn("pf-verse mt-2", !verse.text && ARRIVE)}>{words.text}</p>
         ) : (
           // The words are on their way: three of their own lines held for them, what most verses take, so nothing under them moves.
           <span aria-hidden className="pf-verse pf-verse-held mt-2 block">

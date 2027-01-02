@@ -91,7 +91,7 @@ export const SOURCES: Record<SourceId, Source> = {
   },
   basil: {
     id: "basil",
-    cite: "St Basil the Great, On the Holy Spirit, 27",
+    cite: "St. Basil the Great, On the Holy Spirit, 27",
     file: "data/saints/basil-the-great/on-the-holy-spirit.json",
     href: "/saints/basil-the-great/on-the-holy-spirit#s27",
   },
@@ -203,7 +203,7 @@ export const RULES: Record<RuleId, Rule> = {
   lent: {
     id: "lent",
     name: line("prayers.metany.lent.name", "The weekdays of the Great Fast"),
-    today: line("prayers.metany.lent.today", "It is the Great Fast. The service book appoints the Prayer of St Ephraim here, with reverences to the earth."),
+    today: line("prayers.metany.lent.today", "It is the Great Fast. The service book appoints the Prayer of St. Ephraim here, with reverences to the earth."),
     cite: "lentMore",
     quotes: ["lentMore", "firstHourLent", "thirdHourLent", "sixthHourLent", "twelveLesser"],
   },

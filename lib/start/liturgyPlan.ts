@@ -13,6 +13,7 @@
 
 import { useSyncExternalStore } from "react";
 
+import { withCapital } from "@/lib/i18n/capital";
 import { dateLocale } from "@/lib/i18n/deviceDates";
 
 /**
@@ -319,7 +320,7 @@ export function upcomingDate(plan: Pick<LiturgyPlan, "date">, today: string): st
 export function formatDay(day: string, locale: string): string {
   const lang = dateLocale(locale);
   const words = new Intl.DateTimeFormat(lang, { weekday: "long", day: "numeric", month: "long" }).format(dateOf(day));
-  return words.charAt(0).toLocaleUpperCase(lang) + words.slice(1);
+  return withCapital(words, lang);
 }
 
 // ---- The catalog keys the small cards need without the guide's file.

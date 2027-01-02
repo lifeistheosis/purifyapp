@@ -3,6 +3,8 @@
 // bring readers"). Pure: the gathering's page shares it through the phone's
 // share sheet in the apps, and prints it as a booklet on the website.
 
+import { withFullStop } from "@/lib/saints/fullStop";
+
 import type { Florilegium, FlorilegiumItem, FlorilegiumItemInput } from "./florilegium";
 
 /**
@@ -11,7 +13,7 @@ import type { Florilegium, FlorilegiumItem, FlorilegiumItemInput } from "./flori
  * sheet that picks its gathering shows it as it will stand).
  */
 export function itemSource(item: FlorilegiumItem | FlorilegiumItemInput): string {
-  return item.kind === "scripture" ? item.reference : [item.author, item.work].filter(Boolean).join(", ");
+  return item.kind === "scripture" ? item.reference : [withFullStop(item.author), item.work].filter(Boolean).join(", ");
 }
 
 /**

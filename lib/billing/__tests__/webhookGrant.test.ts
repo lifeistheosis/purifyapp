@@ -12,7 +12,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { dayOn, grantColumns, ownPlus, proColumns, type HeldPlans } from "@/lib/billing/webhookGrant";
+import { dayOn, grantColumns, lastDayOf, ownPlus, proColumns, type HeldPlans } from "@/lib/billing/webhookGrant";
 
 type Row = Record<string, unknown>;
 type Answer = { data: Row[] | null; error: { code?: string; message: string } | null };
@@ -30,6 +30,26 @@ describe("the columns an event speaks for", () => {
 
   it("Plus says its own day and source, and has no word on Pro or on the supporter's mark", () => {
     expect(grantColumns({ isPro: false, until: at(30), source: "google" })).toEqual({ plus_until: at(30), plus_source: "google" });
+  });
+});
+
+describe("the day a word gives", () => {
+  const day = (type: string, named: number, more: object = {}) => lastDayOf({ type, expiration_at_ms: named, event_timestamp_ms: NOW, ...more });
+
+  it.each([
+    ["PRODUCT_CHANGE"], ["UNCANCELLATION"], ["CANCELLATION"], ["CANCELLATION", "UNSUBSCRIBE"], ["CANCELLATION", "DEVELOPER_INITIATED"], ["CANCELLATION", "PRICE_INCREASE"], ["CANCELLATION", "UNKNOWN"],
+  ])("%s %s is about what comes next: none where the day it names was over as it was said, and that day where it was ahead, however late it is told", (type, cancel_reason?: string) => {
+    for (const over of [NOW - 30 * DAY, NOW - 1, NOW]) expect(day(type, over, { cancel_reason })).toBeNull();
+    for (const ahead of [NOW + 1, NOW + 300 * DAY]) expect(day(type, ahead, { cancel_reason })).toBe(ahead);
+    // Said two hours before the day, and told three days after it: its own moment counts. Nobody asks what time it is here.
+    expect(day(type, NOW - 3 * DAY, { cancel_reason, event_timestamp_ms: NOW - 3 * DAY - 7_200_000 })).toBe(NOW - 3 * DAY);
+  });
+
+  it("what is over, money given back and a payment give their own day, past or not", () => {
+    for (const named of [NOW - 5 * DAY, NOW, NOW + 5 * DAY]) {
+      for (const type of ["EXPIRATION", "RENEWAL", "INITIAL_PURCHASE", "BILLING_ISSUE", "SUBSCRIPTION_EXTENDED"]) expect(day(type, named), type).toBe(named);
+      expect(day("CANCELLATION", named, { cancel_reason: "CUSTOMER_SUPPORT" })).toBe(named);
+    }
   });
 });
 

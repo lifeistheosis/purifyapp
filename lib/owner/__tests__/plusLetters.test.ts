@@ -11,14 +11,17 @@ const TOKEN = "t".repeat(48);
 const NOW = new Date("2027-01-02T11:20:00Z");
 
 /** The log of sends and the weeks, made up. */
+const sent = (kind: string, sent_at: string, created_at = sent_at) => ({ kind, status: "sent", created_at, sent_at });
 const SENDS = [
-  { kind: "plus_ended", status: "sent", created_at: "2027-01-02T11:00:04Z" },
-  { kind: "plus_ended", status: "failed", created_at: "2027-01-02T11:00:05Z" },
-  { kind: "plus_ending", status: "sent", created_at: "2027-01-02T11:00:06Z" },
+  sent("plus_ended", "2027-01-02T11:00:04Z"),
+  // It failed yesterday morning, and went out today: the second try keeps the row of the first (lib/email/ledger.ts).
+  sent("plus_ended", "2027-01-02T11:00:09Z", "2027-01-01T11:00:09Z"),
+  { kind: "plus_ended", status: "failed", created_at: "2027-01-02T11:00:05Z", sent_at: null },
+  sent("plus_ending", "2027-01-02T11:00:06Z"),
   // The day before, and other letters: none of them is counted.
-  { kind: "plus_ended", status: "sent", created_at: "2027-01-01T11:00:04Z" },
-  { kind: "winback", status: "sent", created_at: "2026-12-30T11:00:04Z" },
-  { kind: "welcome", status: "sent", created_at: "2027-01-02T11:00:07Z" },
+  sent("plus_ended", "2027-01-01T11:00:04Z"),
+  sent("winback", "2026-12-30T11:00:04Z"),
+  sent("welcome", "2027-01-02T11:00:07Z"),
 ];
 const WEEKS = [
   { kind: "running", settled_at: null, ends_at: "2027-01-02T04:59:00Z" },
@@ -28,6 +31,8 @@ const WEEKS = [
 ];
 
 let fail: string[] = [];
+/** Tables that are not there. Asked for a count, PostgREST answers 404, and a head request has no body to say why. */
+let absent: string[] = [];
 const moved: string[] = [];
 
 /** The filters these two tables are asked with, done as PostgREST does them. */
@@ -53,6 +58,7 @@ function database(input: RequestInfo | URL, init?: RequestInit): Promise<Respons
   const table = url.pathname.split("/").pop()!;
   const counted = (n: number) => Promise.resolve(new Response(null, { status: 200, headers: { "content-range": `*/${n}` } }));
   if (fail.includes(table)) return Promise.resolve(new Response(null, { status: 500, statusText: "down" }));
+  if (absent.includes(table)) return Promise.resolve(new Response(null, { status: 404 }));
   if (table === "email_sends" || table === "plus_weeks") {
     if (method !== "HEAD") moved.push(`${method} ${table}`);
     return counted(rows(url, table === "email_sends" ? SENDS : WEEKS));
@@ -61,16 +67,16 @@ function database(input: RequestInfo | URL, init?: RequestInit): Promise<Respons
   return method === "HEAD" ? counted(0) : Promise.resolve(Response.json([], { headers: { "content-range": "*/0" } }));
 }
 
-async function digest() {
+async function digest(status = 200) {
   const { GET } = await import("@/app/api/owner/digest/route");
   const { NextRequest } = await import("next/server");
   const res = await GET(new NextRequest("http://localhost/api/owner/digest", { headers: { authorization: `Bearer ${TOKEN}` } }));
-  expect(res.status).toBe(200);
+  expect(res.status).toBe(status);
   return res.json();
 }
 
 beforeEach(() => {
-  fail = [];
+  fail = absent = [];
   moved.length = 0;
   vi.useFakeTimers({ toFake: ["Date"], now: NOW });
   vi.stubEnv("OWNER_DIGEST_TOKEN", TOKEN);
@@ -90,7 +96,7 @@ describe("the owner's digest, the morning after a free week", () => {
     const d = await digest();
     expect(d.letters1).toEqual({
       plus_ending: { sent: 1, pending: 0, skipped: 0, failed: 0 },
-      plus_ended: { sent: 1, pending: 0, skipped: 0, failed: 1 },
+      plus_ended: { sent: 2, pending: 0, skipped: 0, failed: 1 },
       winback: { sent: 0, pending: 0, skipped: 0, failed: 0 },
     });
     expect(digestHasNoPersonalData(d)).toBe(true);
@@ -106,5 +112,14 @@ describe("the owner's digest, the morning after a free week", () => {
     const d = await digest();
     expect([d.letters1, d.weeksOver, d.letters]).toEqual([null, null, null]);
     expect(d.accounts).toBeDefined();
+  });
+
+  it("says the same of a table that is not there, and gives no digest at all without the ones it stands on", async () => {
+    absent = ["email_sends", "plus_weeks", "plus_events"];
+    const d = await digest();
+    expect([d.letters1, d.weeksOver, d.letters, d.keep]).toEqual([null, null, null, null]);
+    absent = ["profiles"];
+    vi.spyOn(console, "error").mockImplementationOnce(() => {});
+    expect(await digest(500)).toEqual({ error: "A read failed." });
   });
 });

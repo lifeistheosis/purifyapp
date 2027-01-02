@@ -15,6 +15,7 @@ import { countReminders } from "@/lib/analytics/moreCount";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   anyReminder,
+  changeWaits,
   reminderTimes,
   remindersStatus,
   setReminder,
@@ -62,6 +63,9 @@ export function PushOptIn() {
   // the button went back to "Turn on reminders" as if it had never been pressed.
   // With it, for a tester alone, which wait it was (build 90, note 2).
   const [failed, setFailed] = useState<{ line: string; why: EnableWhy | null } | null>(null);
+  // A change the website has not heard yet: kept here, and sent by itself when there is a signal. Until then the old hour
+  // can still ring, so it is said (docs/plans/update-notes/test-builds/check-126.md, 12).
+  const [waits, setWaits] = useState(false);
   // What was last read here (lib/notifications/kept.ts): the card opens as the reader left it,
   // and its controls wait for the phone's answer before they can be used (build 105 note 1).
   const kept = useKeptNotifications()?.reminders ?? null;
@@ -71,6 +75,7 @@ export function PushOptIn() {
   /** Says what is so now, and keeps it for the next visit. */
   const settle = useCallback((next: KeptReminders) => {
     setState(next);
+    setWaits(changeWaits());
     keepNotifications({ reminders: next });
   }, []);
 
@@ -135,7 +140,7 @@ export function PushOptIn() {
     if (!change) return;
     setFailed(null);
     // "kept" is the reader's time too: held on this device and sent on by
-    // itself, after a sign-in or at the next visit or launch.
+    // itself, when the signal comes back or after a sign-in.
     if ((await updateReminderTimes(change)) !== "failed") settle({ kind: "subscribed", times: { ...state.times, ...change } });
     else setFailed({ line: "profile.followFailed", why: null });
   }
@@ -173,8 +178,8 @@ export function PushOptIn() {
         {tile("morning", t("onboard.reminders.morningTitle"))}
         {tile("evening", t("onboard.reminders.eveningTitle"))}
       </div>
-      <p role="status" className="ui-line mt-2.5 px-4 text-red empty:hidden">
-        {failed ? `${t(failed.line)}${failed.why && isTesting() ? ` ${t(`testers.reminders.${failed.why}`)}` : ""}` : null}
+      <p role="status" className={`ui-line mt-2.5 px-4 empty:hidden ${failed ? "text-red" : ""}`}>
+        {failed ? `${t(failed.line)}${failed.why && isTesting() ? ` ${t(`testers.reminders.${failed.why}`)}` : ""}` : waits ? t("player.offline.waitSignal") : null}
       </p>
     </section>
   );

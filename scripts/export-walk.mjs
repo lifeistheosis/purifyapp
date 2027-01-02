@@ -163,7 +163,7 @@ async function beginPrayer(page) {
 /**
  * The icon at the head of a page, and what lies on it: a word by its own ink, a button or a link by its box. Nothing may (2.1,
  * N25: until then a prayer's name lay across Christ's mouth). Whole means every side of it on the screen, its own shape, and
- * clear of the bar.
+ * clear of the bar; a drawing may stand in a frame of another shape (`stands`).
  */
 const onTheIcon = (page, selector) =>
   page.evaluate((sel) => {
@@ -175,7 +175,7 @@ const onTheIcon = (page, selector) =>
       return true;
     };
     const img = [...document.querySelectorAll(sel)].find((i) => i.getClientRects().length && seen(i));
-    if (!img) return { src: "", whole: false, over: [], says: "no icon" };
+    if (!img) return { src: "", stands: false, whole: false, over: [], says: "no icon" };
     const box = img.getBoundingClientRect();
     const meets = (r) => r.width > 1 && r.height > 1 && Math.min(r.right, box.right) - Math.max(r.left, box.left) > 1 && Math.min(r.bottom, box.bottom) - Math.max(r.top, box.top) > 1;
     const over = [];
@@ -190,10 +190,11 @@ const onTheIcon = (page, selector) =>
       if (!el.contains(img) && seen(el) && meets(el.getBoundingClientRect())) over.push(el.getAttribute("aria-label") || el.textContent.trim().slice(0, 30) || el.tagName.toLowerCase());
     }
     const bar = document.querySelector("[data-mobile-topbar]")?.getBoundingClientRect().bottom ?? 0;
-    const loaded = img.complete && img.naturalWidth > 0;
+    const stands = img.complete && img.naturalWidth > 0 && box.left >= 0 && box.right <= innerWidth && box.top >= bar - 1;
     return {
       src: img.getAttribute("src") ?? "",
-      whole: loaded && box.left >= 0 && box.right <= innerWidth && box.top >= bar - 1 && Math.abs(box.width / box.height - img.naturalWidth / img.naturalHeight) < 0.03,
+      stands,
+      whole: stands && Math.abs(box.width / box.height - img.naturalWidth / img.naturalHeight) < 0.03,
       over: [...new Set(over)],
       says: `${Math.round(box.width)}x${Math.round(box.height)} of ${img.naturalWidth}x${img.naturalHeight}, from ${Math.round(box.top)} to ${Math.round(box.bottom)}, the bar to ${Math.round(bar)}`,
     };
@@ -1071,6 +1072,8 @@ await section(14, async () => {
   await openSearch();
   const verse = await finds("john 3:16", "John 3:16");
   must(verse[0]?.startsWith("John 3:16"), `a typed verse leads the results (${verse[0] ?? "nothing"})`);
+  const spaced = await finds("rom 8 28", "Romans 8:28");
+  must(spaced[0]?.startsWith("Romans 8:28"), `a verse typed with a space for its colon leads them too (${spaced[0] ?? "nothing"})`);
   const several = await finds("John 3:16, Ps 23", "Open 2 references");
   must(several[0]?.startsWith("Open 2 references"), `several references are offered as one page (${several[0] ?? "nothing"})`);
   const named = await finds("susanna", "Susanna");
@@ -4186,7 +4189,7 @@ await section(34, async () => {
 
   // The home (1.8, the six chants of 2026-10-30): the chant at the top has a
   // cover (the Prayer Rope Anthem, the one with an icon), except the Paschal
-  // Canon in its own season, Palm Sunday through Bright Week
+  // Canon on its own days, the night of Pascha through Bright Week
   // (lib/chants/select.ts); every row drawn holds a chant; every chant is in
   // All chants; and no cover is an empty box: a chant with none has the
   // plate, the cross glowing white (components/ui/CrossPlate.tsx).
@@ -5418,22 +5421,26 @@ await section(39, async () => {
     // thing of the motion switch.
     const { ctx, page, errors } = await open({ ...size, phone: true, set: { "purify.motion": "on" } });
 
-    // The Hours: the day down one line, one Hour lit.
+    // The Hours (made anew for 2.1, N25): the drawing of their card whole at the head, one button that begins the Hour the
+    // clock is in, and the five down the day, that one lit.
     await go(page, "/prayers/hours/");
     await page.waitForFunction(() => !!document.querySelector("h1#hours-title") && document.querySelectorAll('a[aria-current="time"]').length > 0, null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(800);
     clean(`${size.width}px, the Hours`, await screen(page), await page.evaluate(sticksOut));
     const hours = await page.evaluate(() => ({
-      // The lit Hour's Begin is a link of its own where the prayer has its own screen: the same row still.
-      rows: [...document.querySelectorAll('[data-route-content] ol a[href^="/prayers/hours/"]')].map((a) => a.getAttribute("href")).filter((href) => !href.includes("#")),
-      lit: [...document.querySelectorAll('a[aria-current="time"]')].map((a) => (a.closest("li")?.textContent ?? "").trim()),
+      rows: [...document.querySelectorAll('[data-route-content] ol a[href^="/prayers/hours/"]')].map((a) => a.getAttribute("href")),
+      lit: [...document.querySelectorAll('a[aria-current="time"]')].map((a) => ({ id: a.closest("[data-way-row]")?.getAttribute("data-way-row"), says: (a.textContent ?? "").trim() })),
+      begin: [...document.querySelectorAll("[data-begin-hour]")].filter((a) => getComputedStyle(a).visibility === "visible").map((a) => (a.textContent ?? "").trim()),
       sharp: [...document.querySelectorAll('[data-route-content] ol img[src^="/icons/prayer/"]')].filter((i) => i.complete && i.naturalWidth >= i.getBoundingClientRect().width * 2).length,
     }));
     must(hours.rows.length === 5 && hours.sharp === 5, `${size.width}px: the five Hours, each with its icon sharp at the phone's pixels (${hours.rows.length} rows, ${hours.sharp} sharp icons)`);
+    must(hours.lit.length === 1 && hours.lit[0].says.includes(en["prayers.hoursIndex.nowMark"]), `${size.width}px: one Hour is lit, with the word for now (${hours.lit.length} lit: ${hours.lit[0]?.says.slice(0, 60) ?? "none"})`);
     must(
-      hours.lit.length === 1 && hours.lit[0].includes(en["prayers.hoursIndex.nowMark"]) && hours.lit[0].includes(en["today.prayNow.begin"]),
-      `${size.width}px: one Hour is lit, with the word for now and Begin (${hours.lit.length} lit: ${hours.lit[0]?.slice(0, 60) ?? "none"})`,
+      hours.begin.length === 1 && hours.begin[0] === `${en["today.prayNow.begin"]}: ${en[`prayers.rule.${hours.lit[0]?.id}.title`]}`,
+      `${size.width}px: and the page's one button begins that Hour (${hours.begin.join(", ") || "none"})`,
     );
+    const hoursDrawing = await onTheIcon(page, ".prayer-drawing > img");
+    must(hoursDrawing.stands && hoursDrawing.over.length === 0, `${size.width}px: the head's drawing stands clear of the bar, with no word and no button on it (${hoursDrawing.says}${hoursDrawing.over.length ? `; on it ${hoursDrawing.over.join(", ")}` : ""})`);
     await page.screenshot({ path: path.join(SHOTS, `prayers-hours-${size.width}.png`), fullPage: true });
 
     // An Hour: its head, then its prayers line by line.
@@ -5536,16 +5543,24 @@ await section(39, async () => {
       `${size.width}px: the stanza is named by the Church's word, its refrain on a line of its own (${akathist.stanza})`,
     );
 
-    // Learn to pray: the way in, a lesson read, the next one named.
+    // Learn to pray: the way in, the lessons each under its icon, a lesson read, the next one named.
     await go(page, "/prayers/learning/");
     await page.waitForFunction(() => !!document.querySelector("[data-learn-next]"), null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(600);
     clean(`${size.width}px, Learn to pray`, await screen(page), await page.evaluate(sticksOut));
     must((await page.evaluate(() => document.querySelector("[data-learn-next]")?.textContent?.trim() ?? "")) === en["prayers.learning.start"], `${size.width}px: the way in starts with lesson 1`);
+    const lessons = await page.evaluate(() => [...document.querySelectorAll('[data-way-row] a[href^="/prayers/learning/"] img')].filter((i) => i.complete && i.naturalWidth >= i.getBoundingClientRect().width * 2).map((i) => i.getAttribute("src")));
+    must(lessons.length === 6 && new Set(lessons).size === 6, `${size.width}px: six lessons, each with an icon of its own, sharp (${lessons.length})`);
     await tap(page.locator("[data-learn-next]"));
     await page.waitForFunction(() => !!document.querySelector("[data-lesson-end]"), null, { timeout: 20000 }).catch(() => {});
+    const lessonIcon = await onTheIcon(page, "[data-prayer-icon]");
+    must(lessonIcon.whole && lessonIcon.over.length === 0, `${size.width}px: the lesson opens under its icon, whole, with no word and no button on it (${lessonIcon.says})`);
     await page.evaluate(() => document.querySelector("[data-lesson-end]")?.scrollIntoView({ block: "center" }));
-    await page.waitForTimeout(2800);
+    const wayOn = () => page.evaluate(() => Math.round(document.querySelector("[data-lesson-end] > a.ui-full")?.getBoundingClientRect().top ?? -1));
+    await page.waitForTimeout(300);
+    const unread = await wayOn();
+    await page.waitForTimeout(2500);
+    must(unread > 0 && (await wayOn()) === unread, `${size.width}px: and as it is marked read its way on does not move (${unread} to ${await wayOn()})`);
     must(
       await page.evaluate((w) => (document.querySelector("[data-lesson-end]")?.textContent ?? "").includes(w), en["prayers.learning.lessonRead"]),
       `${size.width}px: a lesson whose end has been read is marked read`,
@@ -7522,10 +7537,16 @@ await section(45, async () => {
 // the row and the next post before the tap, with the tray up, and after a
 // choice, 0px moved; where the tray stands (over the row, its caret on the
 // candle, whole on the screen, outside the post; under the row when a bar
-// covers the room over it); what puts it down (Escape, a tap elsewhere, a
-// scroll, a choice); a reply's, one size smaller; its words on the five
-// palettes; English and Filipino at 360 and Arabic right to left; and with
-// Purify's motion off, no animation.
+// covers the room over it); what puts it down (Escape, a tap elsewhere, which
+// opens nothing though a post is a link as large as its card, a scroll, a
+// choice); a reply's; its words on the five palettes; English and Filipino at
+// 360 and Arabic right to left; and with Purify's motion off, no animation.
+//
+// And the way a post opens since 2.1 (note 44, "a cleaner, less laggy,
+// minimal design"): on a page of its own, its replies under it and the field
+// at the foot, with Back to the same place in the feed.
+// docs/plans/update-notes/community/feed/checks/walk.mjs does all a reader
+// does there, and is run on the same export when Community changes.
 await section(49, async () => {
   console.log("\n49. Community's responses open over the row, and nothing moves");
   const words = (code) => JSON.parse(fs.readFileSync(path.resolve(`lib/i18n/messages/${code}.json`), "utf8"));
@@ -7604,31 +7625,42 @@ await section(49, async () => {
     return { ...opened, said, ready };
   };
 
-  // The first post's row (or its reply's), and the top of the post after it.
+  // The first post's row in the feed and the top of the post after it; or, on a post's page, its reply's row and the
+  // thread's end.
   const rowAndNext = (page, size = "post") =>
     page.evaluate((s) => {
-      const feed = [...document.querySelectorAll("article")].filter((a) => a.querySelector('[data-response-candle="post"]'));
-      const candle = feed[0]?.querySelector(`[data-response-candle="${s}"]`);
-      if (!candle || !feed[1]) return null;
+      const feed = [...document.querySelectorAll("article[data-post]")].filter((a) => a.querySelector('[data-response-candle="post"]'));
+      const root = s === "reply" ? document.querySelector("[data-post-page] [data-reply]") : feed[0];
+      const after = s === "reply" ? document.querySelector("[data-post-page] .post-end") : feed[1];
+      const candle = root?.querySelector(`[data-response-candle="${s}"]`);
+      if (!candle || !after) return null;
       const row = candle.parentElement.getBoundingClientRect();
+      // Lit, it is in the page's full ink, as the post's own title is.
+      const ink = document.createElement("i");
+      ink.className = "text-ink";
+      root.append(ink);
+      const lit = getComputedStyle(candle).color === getComputedStyle(ink).color;
+      ink.remove();
       return {
         top: row.top,
         bottom: row.bottom,
-        next: feed[1].getBoundingClientRect().top,
+        next: after.getBoundingClientRect().top,
         tall: document.documentElement.scrollHeight,
-        lit: candle.classList.contains("community-lit"),
+        lit,
         figures: (candle.textContent ?? "").trim(),
-        like: (feed[0].querySelector("button[aria-pressed]")?.textContent ?? "").trim(),
+        like: (root.querySelector("[data-like]")?.textContent ?? "").trim(),
       };
     }, size);
   const moved = (a, b) => (a && b ? Math.max(Math.abs(a.top - b.top), Math.abs(a.bottom - b.bottom), Math.abs(a.next - b.next), Math.abs(a.tall - b.tall)) : NaN);
   const px = (n) => (Number.isFinite(n) ? `${Math.round(n * 10) / 10}px` : "not measured");
   // Brings a candle to the middle of the screen, so no tap has to scroll to it.
+  const CANDLE = { post: 'article[data-post] [data-response-candle="post"]', reply: '[data-post-page] [data-response-candle="reply"]' };
   const centre = async (page, size = "post") => {
-    await page.evaluate((s) => document.querySelector(`article [data-response-candle="${s}"]`)?.scrollIntoView({ block: "center" }), size);
+    await page.evaluate((q) => document.querySelector(q)?.scrollIntoView({ block: "center" }), CANDLE[size]);
     await page.waitForTimeout(400);
   };
-  const candle = (page, size = "post") => page.locator(`article [data-response-candle="${size}"]`).first();
+  const candle = (page, size = "post") => page.locator(CANDLE[size]).first();
+  const addressNow = (page) => page.evaluate(() => `${location.pathname.replace(/\/$/, "")}${location.search}`);
   const trayNow = (page) =>
     page.evaluate(() => {
       const tray = document.querySelector("[data-response-tray]");
@@ -7659,6 +7691,7 @@ await section(49, async () => {
         motion: document.documentElement.getAttribute("data-motion"),
         ground: getComputedStyle(tray).backgroundColor,
         inks: choices.map((b) => getComputedStyle(b).color),
+        fills: choices.map((b) => getComputedStyle(b).backgroundColor),
       };
     });
   // The tray is read once nothing in it moves, never at a set time. It rises
@@ -7742,7 +7775,8 @@ await section(49, async () => {
     must(ready, "390: the stood-in feed is drawn, a reader signed in");
     await centre(page);
     const before = await rowAndNext(page);
-    must(!!before && before.bottom - before.top <= 40, `390: the row is one line, the like, the candle and the replies (${before ? px(before.bottom - before.top) : "no row"} tall)`);
+    must(!!before && before.bottom - before.top <= 46, `390: the row is one line, the like, the candle and the replies (${before ? px(before.bottom - before.top) : "no row"} tall)`);
+    must(!!before && !before.lit, "390: the candle is quiet until the reader answers");
     must(!!before && before.figures === "" && before.like === "12", `390: no figure beside the candle, and the like keeps its count (${before?.like ?? "no like"})`);
     await page.screenshot({ path: path.join(SHOTS, "community-responses-390-closed.png") });
 
@@ -7765,9 +7799,11 @@ await section(49, async () => {
 
     await tap(candle(page));
     await settled(page);
-    await tap(page.locator("article h3").first());
-    await page.waitForTimeout(300);
-    must(!(await trayNow(page)), "390: a tap anywhere else puts it down");
+    // By its place on the screen: the post's link lies over its words.
+    const title = await page.locator("article[data-post] h2").first().boundingBox();
+    await page.touchscreen.tap(title.x + 30, title.y + title.height / 2);
+    await page.waitForTimeout(700);
+    must(!(await trayNow(page)) && (await addressNow(page)) === "/community", `390: a tap anywhere else puts it down, and does not open the post it lands on (${await addressNow(page)})`);
 
     await tap(candle(page));
     await settled(page);
@@ -7799,12 +7835,14 @@ await section(49, async () => {
       // The words at rest in this palette, once they have finished easing to it.
       const rested = await settled(page);
       const tr = await trayNow(page);
-      const held = ratio(tr?.inks[0], tr?.ground);
+      // The reader's own is filled: its word reads on its own fill, and the fill stands out of the tray.
+      const held = ratio(tr?.inks[0], tr?.fills[0]);
+      const out = ratio(tr?.fills[0], tr?.ground);
       const rest = Math.min(ratio(tr?.inks[1], tr?.ground), ratio(tr?.inks[2], tr?.ground));
-      const read = Number.isFinite(rest) && Number.isFinite(held);
+      const read = [rest, held, out].every(Number.isFinite);
       must(
-        rested && !!tr && read && rest >= 4.5 && held > rest,
-        `390, ${palette}: ${read ? `the words read on the tray, ${rest} to 1, and the reader's own stands out, ${held} to 1` : `the words' colours could not be read (${tr?.inks.join(", ")})`} (${tr?.ground}${rested ? "" : "; still moving after 4s"})`,
+        rested && !!tr && read && rest >= 4.5 && held >= 4.5 && out >= 3,
+        `390, ${palette}: ${read ? `the words read on the tray, ${rest} to 1, and the reader's own on its fill, ${held} to 1, which stands out ${out} to 1` : `the words' colours could not be read (${tr?.inks.join(", ")}; ${tr?.fills.join(", ")})`} (${tr?.ground}${rested ? "" : "; still moving after 4s"})`,
       );
       if (tr) await page.screenshot({ path: path.join(SHOTS, `community-responses-${mode ?? "dark"}.png`), clip: { x: 0, y: Math.max(0, Math.floor(tr.top) - 24), width: 390, height: 150 } });
     }
@@ -7814,7 +7852,7 @@ await section(49, async () => {
 
     // With the row just under the bar there is no room over it: the tray stands under it.
     const lift = await page.evaluate(() => {
-      const c = document.querySelector('article [data-response-candle="post"]');
+      const c = document.querySelector('article[data-post] [data-response-candle="post"]');
       if (!c) return null;
       let edge = 0;
       for (const el of document.querySelectorAll('[data-screen-edge="top"]')) {
@@ -7834,15 +7872,27 @@ await section(49, async () => {
     await page.keyboard.press("Escape");
     await page.waitForTimeout(300);
 
-    // A reply's row: the same tray, one size smaller.
+    // The post's own page: the replies' button opens it, with the thread and the field to answer in, and a reply's row has
+    // the same tray.
     await page.evaluate(() => window.scrollTo(0, 0));
     await centre(page);
-    await tap(page.locator('article [data-response-candle="post"] ~ button').first());
+    const stood = await rowAndNext(page);
+    await tap(page.locator('article[data-post] [data-response-candle="post"] ~ button').first());
     const thread = await page
-      .waitForFunction(() => !!document.querySelector('article [data-response-candle="reply"]:not([disabled])'), null, { timeout: 10000 })
+      .waitForFunction(() => !!document.querySelector('[data-post-page] [data-response-candle="reply"]:not([disabled])'), null, { timeout: 10000 })
       .then(() => true, () => false);
-    must(thread, "390: the post's thread opens, and its reply has a candle of its own");
+    await page.waitForTimeout(700);
+    must(thread && (await addressNow(page)) === `/community?post=${FIRST}`, `390: the post opens on a page of its own, and its reply has a candle of its own (${await addressNow(page)})`);
     if (thread) {
+      const open = await page.evaluate(() => {
+        const feed = document.querySelector("[data-community]");
+        const field = document.querySelector("[data-post-page] [data-reply-box]")?.getBoundingClientRect();
+        const bar = document.querySelector("[data-tab-bar]")?.getBoundingClientRect();
+        return { title: document.querySelector("[data-post-page] h1")?.textContent ?? "", feedSeen: !!feed && feed.getClientRects().length > 0, field: field ? Math.round(field.bottom) : null, bar: bar ? Math.round(bar.top) : null };
+      });
+      must(open.title === posts[0].title && !open.feedSeen, `390: the post is whole on it, and the feed is out of sight (${open.title})`);
+      must(open.field !== null && open.bar !== null && open.field <= open.bar && open.bar - open.field <= 24, `390: the field to answer in stands at the foot, over the tab bar (to ${open.field} of ${open.bar})`);
+      await page.screenshot({ path: path.join(SHOTS, "community-post-390.png") });
       await centre(page, "reply");
       const beforeReply = await rowAndNext(page, "reply");
       await tap(candle(page, "reply"));
@@ -7850,12 +7900,16 @@ await section(49, async () => {
       const small = await trayNow(page);
       const duringReply = await rowAndNext(page, "reply");
       const spot = placed(small, 9);
-      must(small?.size === "reply" && spot.ok && small.height < (up?.height ?? 0), `390: a reply's tray is one size smaller, ${px(small?.height)} against ${px(up?.height)}, ${spot.says}`);
-      must(moved(beforeReply, duringReply) < 0.5, `390: with a reply's tray up, its row and the next post have not moved (${px(moved(beforeReply, duringReply))})`);
+      must(small?.size === "reply" && spot.ok, `390: a reply's tray stands ${spot.says}`);
+      must(moved(beforeReply, duringReply) < 0.5, `390: with a reply's tray up, its row and the thread's end have not moved (${px(moved(beforeReply, duringReply))})`);
       await page.screenshot({ path: path.join(SHOTS, "community-responses-390-reply.png") });
       await page.keyboard.press("Escape");
       await page.waitForTimeout(300);
     }
+    await tap(page.locator("[data-back-bar] button").first());
+    await page.waitForTimeout(1000);
+    const back = await rowAndNext(page);
+    must((await addressNow(page)) === "/community" && moved(stood, back) < 1, `390: Back gives the feed again, in the same place (${px(moved(stood, back))} off)`);
     must(errors.length === 0, `390: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
@@ -8099,11 +8153,11 @@ await section(47, async () => {
       await page.screenshot({ path: path.join(SHOTS, "compose-share.png") });
       must(await shut(page), "and closing it brings back the feed");
 
-      // The Ask a Priest tab: a question, under the Three Hierarchs, sent as Ask.
-      await tap(page.locator('[data-feed-tab="questions"]'));
+      // The Ask a Priest chip: a question, under the Three Hierarchs, sent as Ask.
+      await tap(page.getByRole("button", { name: en["community.filterQuestions"], exact: true }).first());
       await page.waitForTimeout(700);
       const askRow = await row(page);
-      must(askRow === en["community.askPrompt"], `the Ask a Priest tab: the row asks "${askRow ?? "no row"}"`);
+      must(askRow === en["community.askPrompt"], `Ask a Priest chosen: the field asks "${askRow ?? "no row"}"`);
       await tap(page.locator('[data-compose-open="field"]'));
       await opened(page);
       const ask = await measure(page);
@@ -8296,6 +8350,38 @@ await section(48, async () => {
     }
   }
 
+  // A small old phone, 360 by 640, with its clock over the page and its three keys under it: the name and Begin stand whole
+  // between the two bars there too, and in larger letters no name slips behind the icon in the middle. In Android 127 only the
+  // upper edge of Begin showed over the tab bar, and at 150% "Evening" ran behind the icon.
+  for (const [when, letters] of [["midday", 1], ["evening", 1], ["midday", 1.5]]) {
+    const where = `360x640, ${when}, letters at ${letters * 100}%`;
+    const { ctx, page, errors } = await open({ width: 360, height: 640, phone: true });
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 24, topMax: 24, bottom: 48, bottomMax: 48, left: 0, leftMax: 0, right: 0, rightMax: 0 } });
+    if (letters !== 1) {
+      await ctx.addInitScript((v) => {
+        const set = () => {
+          const h = document.documentElement?.style;
+          h?.setProperty("-webkit-text-size-adjust", `${v * 100}%`);
+          h?.setProperty("--letters", String(v));
+        };
+        set();
+        document.addEventListener("DOMContentLoaded", () => {
+          set();
+          window.dispatchEvent(new Event("purify:letters"));
+        });
+      }, letters);
+    }
+    await opened(page, when);
+    const t = await three(page);
+    const over = onIcons(t);
+    // A third of what stands between the bars there, at the least.
+    must(t.begin?.b <= t.tabs - 8 && middle(t).h >= 140, `${where}: Begin whole above the tab bar, under an icon that is still large (Begin ends at ${Math.round(t.begin?.b ?? -1)}, the bar at ${Math.round(t.tabs)}, the icon ${Math.round(middle(t)?.w ?? 0)}x${Math.round(middle(t)?.h ?? 0)})`);
+    must(t.words.length > 6 && over.length === 0, `${where}: no word stands on an icon${over.length ? `: ${over.join(", ")}` : ` (${t.words.length} lines read)`}`);
+    must(errors.length === 0, `${where}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+
   /** Every picture and name under the head, each brought into view first. */
   const under = async (page) => {
     await page.evaluate(async () => {
@@ -8423,7 +8509,8 @@ await section(50, async () => {
     bio: "Reader at our parish. Slowly learning Byzantine chant.",
     status: "Learning the Paschal Canon by heart",
     patronSaint: { slug: "herman-of-alaska", name: "St. Herman of Alaska" },
-    favoriteVerse: { ref: "matthew/5/8", label: "Matthew 5:8", href: "/bible/matthew/5#v8" },
+    // Its words with it, as the website sends them since 2.1; the free reader's come as they came before.
+    favoriteVerse: { ref: "matthew/5/8", label: "Matthew 5:8", href: "/bible/matthew/5#v8", text: "Blessed are the pure in heart: for they shall see God." },
     cosmetics: { ...none, bannerColor: "#1f3a6b", themePrimary: "#1f3a6b", themeAccent: "#0b1424", decoration: "candle", effect: "gold-dust", nameColor: "gilded", bannerMotion: "rays" },
     badges: [
       { id: "plus", since: null },
@@ -8433,6 +8520,8 @@ await section(50, async () => {
       { id: "early_reader", since: since("07-03") },
       { id: "translator", since: since("10-20") },
     ],
+    // First Year as the website sends it since 2.1, beside the list the store's apps read; the free reader's is worked out in the app.
+    laterBadges: [{ id: "first_year", since: null }],
     posts: [],
     parish: null,
     links: [],
@@ -8519,13 +8608,6 @@ await section(50, async () => {
       const alphaOf = (v) => (v === undefined ? 1 : v.endsWith("%") ? parseFloat(v) / 100 : parseFloat(v));
       const read = (text, where) => {
         if (!text || text === "none") return;
-        // A cloth is a drawing in the style itself (components/community/profile/art/): its own colors are read too.
-        for (const u of text.matchAll(/url\("data:image\/svg\+xml[^"]*"\)/g)) {
-          for (const m of decodeURIComponent(u[0]).matchAll(/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi)) {
-            const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join("") : m[1];
-            found.push({ where: `${where}, its drawing`, value: m[0], alpha: 1, ...lch(parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)) });
-          }
-        }
         for (const m of text.matchAll(/rgba?\(([\d.]+),?\s*([\d.]+),?\s*([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\)/g)) {
           const alpha = alphaOf(m[4]);
           if (alpha === 0) continue;
@@ -8580,7 +8662,8 @@ await section(50, async () => {
         themed: card?.classList.contains("theme-island") ?? false,
         top: card?.querySelector("[data-profile-top]")?.getAttribute("data-profile-top") ?? null,
         cloth: card?.querySelector(".pf-cloth > .pf-weave") ? cs(card.querySelector(".pf-cloth > .pf-weave")).backgroundColor : null,
-        woven: /^url\("data:image\/svg/.test(cs(card?.querySelector(".pf-cloth > .pf-weave"))?.backgroundImage ?? ""),
+        // Drawn in the page, and nothing of the sheet is a picture in a style, which is a page of its own to the browser (N47).
+        woven: (card?.querySelectorAll(".pf-cloth > .pf-weave pattern path").length ?? 0) > 2 && !all.some((el) => (cs(el).backgroundImage ?? "").includes("data:image/svg")),
         // The round stands half on the cloth: its middle is the hem's own.
         disc: disc ? { left: r(disc).left, size: r(disc).width, mid: r(disc).top + r(disc).height / 2 } : null,
         hem: hem ? { top: r(hem).top, bottom: r(hem).bottom } : null,
@@ -8690,7 +8773,7 @@ await section(50, async () => {
         const panel = document.querySelector(sel);
         const medal = panel?.querySelector('button [data-medal="streak_7"]');
         return {
-          medals: panel?.querySelectorAll("button [data-medal]").length ?? 0,
+          medals: [...(panel?.querySelectorAll("button [data-medal]") ?? [])].map((m) => m.getAttribute("data-medal")),
           pressed: panel?.querySelector('button[aria-pressed="true"] [data-medal]')?.getAttribute("data-medal") ?? null,
           // The knots are one ring of round dots (components/community/profile/ProfileBadges.tsx, dotted): as many as its length holds. The rim's own beads are finer, at 41.2.
           knots: medal ? [...medal.querySelectorAll('circle[stroke-dasharray]:not([r="41.2"])')].map((c) => Math.round((2 * Math.PI * c.r.baseVal.value) / parseFloat(c.getAttribute("stroke-dasharray").trim().split(/[\s,]+/)[1]))) : [],
@@ -8698,7 +8781,8 @@ await section(50, async () => {
           meaning: [...(panel?.querySelectorAll('[aria-live] > :not([aria-hidden="true"])') ?? [])].map((el) => el.textContent).join(" "),
         };
       }, CASE);
-      must(badges.medals === FREE.badges.length, `the badges are a case of ${FREE.badges.length} medals (${badges.medals})`);
+      const due = FREE.badges.flatMap((b) => (b.id === "early_reader" ? [b.id, "first_year"] : [b.id]));
+      must(badges.medals.join() === due.join(), `the badges are a case of ${due.length} medals, First Year after Early Reader (${badges.medals.join(", ")})`);
       must(badges.pressed === "streak_7" && badges.meaning.includes(en["profile.badgeAbout.streak_7"]), `the medal tapped is lit, and says what it means (${badges.pressed}: ${badges.meaning.slice(0, 60)})`);
       must(badges.knots.length > 0 && badges.knots.every((n) => n === 7) && badges.words === "", `Seven Days is a prayer rope of seven knots, with no number (${badges.knots.join(", ") || "no"} knots, words "${badges.words}")`);
       await page.screenshot({ path: path.join(SHOTS, "profile-free-badges.png") });
@@ -8938,6 +9022,65 @@ await section(50, async () => {
       await page.screenshot({ path: path.join(SHOTS, "profile-plus-parchment.png") });
     }
     must(errors.length === 0, `${theme}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+
+  // ── No page of a profile is wider than its phone, with the longest words its fields take, and not one place to break
+  // them: in build 127 the editor stood 401 px wide on every narrower phone, its switches cut in half at the edge.
+  const session = JSON.stringify({ access_token: "walk", token_type: "bearer", user: { id: "00000000-0000-4000-8000-000000000000", email: "reader@example.com", created_at: "2026-01-01T00:00:00Z", identities: [], user_metadata: {} } });
+  const site = "konstantinopolitanische-gemeindebibliotheksverwaltung.example.com";
+  const LONG = {
+    ...PLUS,
+    handle: "konstantinopolitanopouls",
+    name: "Konstantinopolitanopoulos Archimandritopoulos-Papadimitriou",
+    status: "Konstantinopolitanische-Gemeindebibliotheksverwaltung-Ost-7",
+    bio: "Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft, and a few words more so that the field is full.",
+    parish: "Our Holy Mother Anastasia the Deliverer from Potions of Constantinople, Parish 12",
+    links: [{ kind: "website", label: site, href: `https://${site}/` }],
+  };
+  const MINE = {
+    ...LONG, saved: LONG.cosmetics, subscribed: true, handleChangedAt: null, allBadges: LONG.badges, hiddenBadges: [], socialLinks: [{ k: "website", v: `https://${site}/` }], nextNameDay: null,
+    settings: { parish: LONG.parish, private: false, hidePosts: false, hideJoined: false, showNowReading: false, calendar: "new", pushCommunity: false, showStreak: false },
+    clergyRequest: { status: "none", rank: null, jurisdiction: null, parish: null, note: null },
+  };
+  /** What an eye or a finger cannot reach: words, or a thing to tap, past the side of the screen and in nothing that moves sideways. */
+  const pastTheSide = (page) =>
+    page.evaluate(() => {
+      const root = document.querySelector("[data-profile-card]") ?? document.querySelector("main") ?? document.body;
+      const found = [];
+      for (const e of root.querySelectorAll("*")) {
+        if (e.closest("svg, [aria-hidden=true], .sr-only") || !e.getClientRects().length) continue;
+        const words = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+        if (!words && !e.matches("button, a[href], input, textarea, [role=switch], [role=radio], [role=tab]")) continue;
+        let moves = false;
+        for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowX) && p.scrollWidth > p.clientWidth + 1) moves = true;
+        if (moves) continue;
+        const range = document.createRange();
+        range.selectNodeContents(e);
+        const far = Math.max(...[e.getBoundingClientRect(), ...(words ? range.getClientRects() : [])].filter((b) => b.width).map((b) => Math.max(b.right - innerWidth, -b.left)));
+        if (far > 1) found.push(`${(e.getAttribute("aria-label") ?? e.textContent ?? "").trim().slice(0, 24) || e.tagName} by ${Math.round(far)}px`);
+      }
+      return found;
+    });
+  for (const width of [320, 360, 375, 390, 434]) {
+    const { ctx, page, errors } = await opened({ "sb-walk-auth-token": session }, { width, height: 740 });
+    PEOPLE[LONG.handle] = LONG;
+    await ctx.route(/\/api\/profile\/me/, (route) => route.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify({ ok: true, state: "ok", profile: MINE }) }));
+    const past = {};
+    await go(page, "/account/profile/");
+    await page.waitForSelector(".pf-head", { timeout: 20000 });
+    past["their own page"] = await pastTheSide(page);
+    await go(page, "/account/profile/edit/");
+    for (const part of ["look", "words", "share"]) {
+      await page.locator(`#pe-part-${part}`).tap({ timeout: 20000 });
+      await page.waitForTimeout(500);
+      past[`the editor, ${part}`] = await pastTheSide(page);
+    }
+    await show(page, LONG.handle);
+    past["the sheet"] = await pastTheSide(page);
+    const all = Object.entries(past).filter(([, v]) => v.length).map(([k, v]) => `${k}: ${v.slice(0, 3).join(", ")}`);
+    must(all.length === 0, `${width}px: a profile, its editor and its sheet are no wider than the phone, the longest words in them${all.length ? ` (${all.join(" | ")})` : ""}`);
+    must(errors.length === 0, `${width}px: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
 });
@@ -10515,6 +10658,26 @@ await section(66, async () => {
     if (step.length) must(step.every((a) => a.h >= 44), `820: the topic reader's step link is 44 to the touch (${step.map((a) => `${a.w}x${a.h} over ${a.drawn}px`).join(", ")})`);
     else console.log("  --  the Filioque's page has no step link to measure (it shows only on a topic with a path step)");
     must(errors.length === 0, `820: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+  {
+    // Begin opens the reading at its top, from however far down the study's page it is pressed. Its link names the part
+    // (#part-1), which is no place on that page, and until 2.1 the reading opened 445 to 784px down (the check of Android 127).
+    // Asked as the app on an iPad: a phone's or a tablet's own browser is shown the card that invites to the app at its first tap
+    // (components/marketing/AppNudge.tsx), and the link waits under it.
+    const { ctx, page, errors } = await open({ width: 820, height: 1180, phone: true, userAgent: IPAD_UA });
+    await go(page, "/theology/filioque/");
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => document.querySelector("[data-study-begin]")?.scrollIntoView({ block: "end", behavior: "instant" }));
+    await page.evaluate(() => window.scrollBy({ top: 200, behavior: "instant" }));
+    await page.waitForTimeout(300);
+    const from = await page.evaluate(() => Math.round(scrollY));
+    await tap(page.locator("[data-study-begin]"));
+    await page.waitForFunction(() => location.pathname.includes("/read") && !!document.querySelector("[data-study-reader]"), null, { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(900);
+    const opened = await page.evaluate(() => ({ y: Math.round(scrollY), part: location.hash, first: Math.round(document.querySelector("[data-part]:not([hidden]) h2")?.getBoundingClientRect().top ?? -1) }));
+    must(from > 100 && opened.y === 0 && opened.part === "#part-1" && opened.first > 0, `820, the app: Begin, pressed ${from}px down, opens the reading at its top (${opened.y}px, ${opened.part}, its heading at ${opened.first}px)`);
+    must(errors.length === 0, `820, the app: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
 });

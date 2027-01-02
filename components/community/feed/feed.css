@@ -1,0 +1,390 @@
+/* Community's feed and a post's own page (2.1, note 44; the components beside this file). On the one design's colors and
+   pieces (app/pieces.css): what stands here is what only these two pages have. */
+
+@layer components {
+ /* ── A post's card ────────────────────────────────────────────────────── */
+
+ /* It answers the finger as every card does: a step of ground at once, and a little in. Its link lies over it with nothing
+    inside (PostCard.tsx), so the card watches for it; and it stays down until its page is there (lib/nav/going.ts). */
+ .post-card {
+  transition: background-color 200ms var(--ease-house), scale 200ms var(--ease-house);
+ }
+ /* Its last row is buttons with 11px of clear room in them: the marks themselves stand 5 steps from the card's foot. */
+ :is(.post-card, .reply-row).ui-card {
+  padding-bottom: calc(var(--spacing) * 5 - 11px);
+ }
+ .post-card:has(> .post-open:is(:active, [data-going])) {
+  background-color: var(--fill);
+  scale: 0.985;
+  transition-duration: 90ms;
+ }
+ :where([data-motion="reduce"]) .post-card,
+ :where([data-motion="reduce"]) .post-card:has(> .post-open:is(:active, [data-going])) {
+  background-color: var(--card);
+  scale: none;
+  transition: none;
+ }
+ .post-open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+ }
+
+ /* Past the first screens a card is laid out as it comes near, in the room it last had. Only where the browser keeps the
+    reader's place by itself as a card turns out taller than its room. */
+ @supports (overflow-anchor: auto) {
+  .post-card[data-wait] {
+   contain-intrinsic-size: auto 280px;
+   content-visibility: auto;
+  }
+ }
+
+ /* A name beside its picture begins at the picture, in whatever language it is written. */
+ .by-picture {
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+ }
+
+ /* ── What it says ─────────────────────────────────────────────────────── */
+ .post-title {
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+ }
+ h1.post-title {
+  font-size: 22px;
+  line-height: 1.27;
+ }
+ .post-words {
+  --lead: 1.45;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: var(--lead);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+ }
+ /* Six whole lines, and never a line cut through the middle. */
+ .post-words[data-fold] {
+  max-height: calc(6em * var(--lead));
+  overflow: hidden;
+ }
+
+ /* ── Its actions: 44 to the finger each, the first mark on the words' own edge ── */
+ .post-actions {
+  margin-inline-start: -11px;
+ }
+ .post-act {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding-inline: 11px;
+  color: var(--quiet);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+ }
+ @media (hover: hover) {
+  .post-act:not(:disabled):hover {
+   color: var(--ink);
+  }
+ }
+ .post-act:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+ }
+ /* A like just given: the thumb fills where it stands. */
+ .post-act svg[data-given] {
+  animation: post-given 240ms var(--ease-house) backwards;
+ }
+ :where([data-motion="reduce"]) .post-act svg[data-given] {
+  animation: none;
+ }
+
+ /* ── The candle's tray (ResponseButtons.tsx) ──────────────────────────────
+    Amen, Praying and Glory to God, over the row: the owner's pick of r3-30, A, with the lit candle of r3-30b (note 80 of
+    build 86: the praying figure opened them inside the row, so every post under it moved). It is drawn at the top of the
+    page, fixed over the candle, never inside the post, which clips what is drawn outside its box. What floats: the card's
+    ground, a hairline and the one shadow, its caret on the candle's middle (--caret, measured). Under the row, when a bar
+    covers the room over it, the caret points up. It rises out of the candle, and with motion off it is simply there. */
+ .community-tray {
+  --tray-caret: 13px;
+  --tray-rise: 6px;
+  position: fixed;
+  z-index: 95;
+  display: flex;
+  max-width: calc(100vw - 28px);
+  align-items: stretch;
+  gap: 4px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 4px;
+  background: var(--card);
+  box-shadow: var(--shadow-float);
+ }
+ .community-tray[data-response-tray="reply"] {
+  --tray-caret: 11px;
+ }
+ /* The caret: a square turned on its point, its two outer edges the tray's hairline, its face the tray's own ground where
+    it joins. --caret is measured from the tray's outer edge, and this is placed inside its hairline, so 1px comes off. */
+ .community-tray::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--caret, 50%) - var(--tray-caret) / 2 - 1px);
+  bottom: calc(var(--tray-caret) / -2);
+  width: var(--tray-caret);
+  height: var(--tray-caret);
+  transform: rotate(45deg);
+  border: 0 solid var(--line);
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+  background: var(--card);
+  pointer-events: none;
+ }
+ .community-tray[data-below]::after {
+  top: calc(var(--tray-caret) / -2);
+  bottom: auto;
+  border-width: 1px 0 0 1px;
+ }
+ /* Each 44 to the finger, a word in two lines where the three run wider than the screen; what the reader gave is filled. */
+ .community-tray-choice {
+  position: relative;
+  z-index: 1;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 10px;
+  padding: 6px 14px;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  transition: background-color 200ms var(--ease-house), color 200ms var(--ease-house);
+ }
+ @media (hover: hover) {
+  .community-tray-choice:not([aria-pressed="true"]):hover {
+   background: var(--fill);
+  }
+ }
+ .community-tray-choice[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on);
+ }
+ .community-tray-choice:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+ }
+ /* backwards, not both: once it has arrived the tray is its own again, so a press on one of the three is not held off by a
+    finished animation. */
+ .community-tray[data-placed] {
+  transform-origin: var(--caret, 50%) 100%;
+  animation: community-tray-in 180ms var(--ease-house) backwards;
+ }
+ .community-tray[data-below] {
+  --tray-rise: -6px;
+  transform-origin: var(--caret, 50%) 0;
+ }
+ :where([data-motion="reduce"]) .community-tray[data-placed] {
+  animation: none;
+ }
+
+ /* ── The reply a notice was about ─────────────────────────────────────── */
+ .reply-row {
+  position: relative;
+  isolation: isolate;
+ }
+ .reply-row[data-lit]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -10px -12px;
+  border-radius: 14px;
+  background: var(--card);
+  animation: reply-lit 2.8s var(--ease-house) both;
+ }
+ .reply-row.ui-card[data-lit]::before {
+  inset: 0;
+  border-radius: inherit;
+  background: var(--fill);
+ }
+ :where([data-motion="reduce"]) .reply-row[data-lit]::before {
+  animation: none;
+ }
+
+ /* ── A post's own page ────────────────────────────────────────────────── */
+ .post-page {
+  /* What the app stands at the foot of a screen over the tab bar: the player, and today's readings. */
+  --reply-foot: calc(var(--now-playing-h) + var(--readings-flow-h));
+  padding-top: 20px;
+ }
+ /* On the website the page is as tall as the window under the bar, so the field at its foot stands at the window's foot
+    however short the thread is. In the apps the field is fixed there by itself (below). */
+ html:not(.is-native) .post-page {
+  min-height: calc(100vh - 72px);
+  min-height: calc(100svh - 72px);
+ }
+ html.is-native .post-back {
+  display: none;
+ }
+
+ /* Where a reader answers: held at the foot, on the page's own ground, with the fine line every bar of the app has. */
+ .reply-bar {
+  position: sticky;
+  z-index: 30;
+  bottom: max(var(--reply-foot), var(--lift, 0px));
+  margin-top: auto;
+  margin-inline: calc(var(--spacing) * -5);
+  border-top: 1px solid var(--line);
+  padding: 8px calc(var(--spacing) * 5) calc(8px + env(safe-area-inset-bottom, 0px));
+  background: var(--page);
+ }
+ .reply-bar[data-up] {
+  padding-bottom: 8px;
+ }
+ html.is-native .reply-bar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: calc(var(--inset-bottom) + var(--tab-bar-h) + var(--reply-foot));
+  max-width: 680px;
+  margin-inline: auto;
+  padding-bottom: 8px;
+ }
+ html.is-native .reply-bar[data-up] {
+  bottom: var(--lift, 0px);
+ }
+ /* When the tab bar has gone and the field has come down in its place, its ground runs on to the screen's edge. */
+ html.is-native .reply-bar::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% - 1px);
+  height: calc(var(--inset-bottom) + var(--reply-foot) + 0.375rem + 1px);
+  background: inherit;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--reader-back-duration) var(--ease-house);
+ }
+ body[data-bars-screen][data-bars-away] .reply-bar::after {
+  opacity: 1;
+ }
+ :where([data-motion="reduce"]) .reply-bar::after {
+  transition: none;
+ }
+ /* The thread's end stands clear of the field over it, and of a keyboard that lies over the page (--reply-lift): in the
+    apps what that covers beyond the room the page keeps for its bars, and on the website, whose field stands in the page
+    itself, all of it. */
+ .post-end {
+  height: var(--reply-lift, 0px);
+ }
+ html.is-native .post-end {
+  --page-foot: calc(var(--inset-bottom) + var(--tab-bar-h) + var(--reply-foot));
+  height: calc(var(--reply-bar-h, 69px) + 12px + max(0px, var(--reply-lift, 0px) - var(--page-foot)));
+ }
+
+ .reply-box {
+  display: flex;
+  align-items: flex-end;
+  gap: calc(var(--spacing) * 1);
+  border-radius: 26px;
+  padding: calc(var(--spacing) * 1);
+  padding-inline-start: calc(var(--spacing) * 4);
+  background: var(--fill);
+ }
+ /* In use it shows the fine edge every field has (.ui-field), on the round fill and not on the words inside it. */
+ .reply-box:has(.reply-field:focus) {
+  box-shadow: inset 0 0 0 1px var(--quiet);
+ }
+ html[data-input="keyboard"] .reply-box:has(.reply-field:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+ }
+ .reply-field {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  /* Six lines of 24 and the room round them; then it scrolls within itself. Less on a short screen with its keys up. */
+  max-height: min(164px, 34svh);
+  padding-block: 10px;
+  background: none;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 24px;
+ }
+ .reply-field::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+ }
+ .reply-send {
+  display: grid;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  /* By the middle of the last line, which is taller with a phone's larger letters (lib/ui/phoneTextSize.ts). */
+  margin-bottom: calc((var(--letters, 1) - 1) * 12px);
+  place-items: center;
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: var(--accent) padding-box;
+  color: var(--on);
+  transition: background-color 200ms var(--ease-house), color 200ms var(--ease-house);
+ }
+ .reply-send:disabled {
+  background-color: transparent;
+  color: var(--quiet);
+ }
+ .reply-send:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+ }
+}
+
+@keyframes community-tray-in {
+ from {
+  opacity: 0;
+  transform: translateY(var(--tray-rise)) scale(0.94);
+ }
+}
+@keyframes post-given {
+ from {
+  opacity: 0.3;
+  scale: 0.72;
+ }
+}
+@keyframes reply-lit {
+ 0%,
+ 100% {
+  opacity: 0;
+ }
+ 9%,
+ 72% {
+  opacity: 1;
+ }
+}
+
+/* A face in a list that is scrolled through stands whole the moment it is decoded (CommunityAvatar.tsx, `now`): under a moving
+   thumb a fade is a face that is half there. No layer, to have the word over the fade's own rule in app/globals.css. */
+.img-arrive[data-now],
+.img-arrive[data-now][data-arrived] + .img-arrive-under {
+ transition: none;
+}
+
+/* The app's own line stands over the field at the foot of a post's page, never on it. No layer: the line is the app's. */
+[data-post-page] ~ .now-playing-lift {
+ margin-bottom: var(--reply-bar-h, 0px);
+}
+
+/* The words of an answer have no edge of their own: the field round them shows it is in use. No layer, for the same reason. */
+.reply-field:focus-visible {
+ outline: none;
+}

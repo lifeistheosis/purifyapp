@@ -218,6 +218,14 @@ const ALLOWED = [
     verdict: "moved",
     why: "the short face grows into the tall card: an opening, not a jump (the arbiter, 2026-11-13), and the card ends fully in view",
   },
+  {
+    screens: /^\/prayers\/$/,
+    // One of the day's three icons (components/prayers/home/Trip.tsx), and the name and Begin that stand under the one in the middle.
+    node: ".ph-panel[data-panel]",
+    card: ".ph-says",
+    verdict: "moved",
+    why: "the day's three icons turn together: the one tapped at the side comes to the middle in a glide and ends whole above its own name and Begin. It is the icon itself that was asked for (the Overseer, 2027-01-02, N25)",
+  },
   ...(SELF_TEST ? [{ screens: /^\/allowed\/$/, control: /^button "Add a note"$/, verdict: "moved", why: "the self-test's own allowance" }] : []),
 ];
 

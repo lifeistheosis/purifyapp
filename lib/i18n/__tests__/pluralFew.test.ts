@@ -176,6 +176,7 @@ const RO_NO_NOUN: Record<string, string> = {
   "prayers.approxMin": "a unit symbol follows: ~2 min, ~20 min",
   "shop.soldCount": "a participle follows, with no noun: 2 vândute, 20 vândute",
   "ui.syncMinutesAgo": "a unit symbol follows: acum 2 min, acum 20 min",
+  "wrappedNew.months.line": "a preposition follows: 12 dintre zilele ei, 28 dintre zilele ei",
 };
 
 /** A `.few` form with "de" put after the number, wherever a word follows it. */

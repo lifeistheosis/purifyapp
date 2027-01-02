@@ -235,6 +235,16 @@ describe("a second try", () => {
   it("finds the test runner and the words' test where it looks", () => {
     for (const file of [RELATED, ...WORDS_TESTS]) expect(fs.existsSync(path.join(ROOT, file)), file).toBe(true);
   });
+
+  // It loads vitest as a library, which says none of this by itself: the tests ran as on a developer's machine, and the one
+  // that asks where a buyer is sent back to was red at the guard and green everywhere else.
+  it("runs the tests as vitest's own command does", () => {
+    const code = fs.readFileSync(path.join(ROOT, RELATED), "utf8");
+    for (const line of ['process.env.TEST = "true";', 'process.env.VITEST = "true";', 'process.env.NODE_ENV ??= "test";']) {
+      expect(code, line).toContain(line);
+      expect(code.indexOf(line), line).toBeLessThan(code.indexOf("createVitest("));
+    }
+  });
 });
 
 // A repository of its own for each run, with the user's git configuration and

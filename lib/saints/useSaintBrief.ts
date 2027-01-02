@@ -12,10 +12,12 @@ import { useEffect, useState } from "react";
 import type { SaintBrief } from "@/lib/saints/brief";
 
 let briefs: Promise<ReadonlyMap<string, SaintBrief>> | null = null;
+/** The list once it has come: what asks after that has its saint in its first drawing, so the icon that was tapped has its place in the page it opens. */
+let known: ReadonlyMap<string, SaintBrief> | null = null;
 
 function loadBriefs(): Promise<ReadonlyMap<string, SaintBrief>> {
   briefs ??= import("@/data/calendar/profiled-saints.json").then(
-    (m) => new Map((m.default as unknown as SaintBrief[]).map((s) => [s.slug, s])),
+    (m) => (known = new Map((m.default as unknown as SaintBrief[]).map((s) => [s.slug, s]))),
     (e: unknown) => {
       // Asked again on the next screen that wants it.
       briefs = null;
@@ -25,9 +27,9 @@ function loadBriefs(): Promise<ReadonlyMap<string, SaintBrief>> {
   return briefs;
 }
 
-/** The saint `slug` names, in brief, once the list has come; null before, and for no saint. */
+/** The saint `slug` names, in brief: at once where the list has been read, else once it has come; null before, and for no saint. */
 export function useSaintBrief(slug: string | null | undefined): SaintBrief | null {
-  const [found, setFound] = useState<{ slug: string; brief: SaintBrief | null } | null>(null);
+  const [found, setFound] = useState<{ slug: string; brief: SaintBrief | null } | null>(() => (slug && known ? { slug, brief: known.get(slug) ?? null } : null));
   useEffect(() => {
     if (!slug) return;
     let live = true;

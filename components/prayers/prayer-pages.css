@@ -1,6 +1,6 @@
 /*
  * The pages behind Prayers (2.1, N25): a prayer's own page (service/ServiceHeader.tsx), Your rule (mine/), Those you pray for
- * (names/), the Hours and Learn to pray (WayHead.tsx). What they share stands first: the page, an icon whole on it with no
+ * (names/), the Hours and Learn to pray with its lessons (ways/). What they share stands first: the page, an icon whole on it with no
  * word and no button over it, a name and one quiet line.
  */
 .prayer-page {
@@ -56,6 +56,10 @@
 .prayer-two-head > .prayer-stage {
  height: clamp(calc(150 * var(--u)), calc(var(--screen) - var(--bars) - var(--under, 325px)), calc(270 * var(--u)));
 }
+/* Over a lesson, its first lines are on the first screen too. */
+.prayer-lesson {
+ --under: 470px;
+}
 .prayer-icon {
  position: absolute;
  inset-inline: 0;
@@ -94,6 +98,38 @@ html[data-reading-mode="parchment"] .prayer-drawing {
  height: 100%;
  object-fit: cover;
 }
+/* Its rows, an Hour or a lesson: the icon stands whole beside what it is called and what it is about. */
+.prayer-way-icon {
+ flex: none;
+ align-self: flex-start;
+ width: 60px;
+ height: 80px;
+ margin-block: 12px;
+ border-radius: 10px;
+ object-fit: cover;
+ object-position: top;
+}
+[data-way-row][data-now] {
+ background: var(--fill);
+}
+/* Facts parted by middle dots. Each dot stands before its fact, in a margin that is cut, so none is left alone where they take two lines. */
+.prayer-facts {
+ overflow: hidden;
+}
+.prayer-facts > span {
+ display: flex;
+ flex-wrap: wrap;
+ margin-inline-start: -0.8em;
+}
+.prayer-facts > span > span {
+ position: relative;
+ padding-inline-start: 0.8em;
+}
+.prayer-facts > span > span::before {
+ content: "\00b7";
+ position: absolute;
+ inset-inline-start: 0.28em;
+}
 .prayer-page .prayer-name {
  font-family: var(--font-sans);
  font-size: 28px;
@@ -124,6 +160,10 @@ html[data-reading-mode="parchment"] .prayer-drawing {
 .prayer-begin {
  width: 100%;
  margin-top: calc(var(--spacing) * 5);
+}
+/* Its place is kept until the page knows the reader's clock. */
+.prayer-begin[aria-hidden] {
+ visibility: hidden;
 }
 /* Prayed today: it can be prayed again, and nothing asks for it. */
 .prayer-begin[data-kept] {
@@ -259,6 +299,17 @@ html[data-reading-mode="parchment"] .prayer-drawing {
  }
  .prayer-two-words {
   padding-top: 0;
+ }
+ /* A drawing is wider than it is tall. */
+ .prayer-way {
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
+ }
+ .prayer-two-head > .prayer-drawing {
+  grid-row: 1;
+  grid-column: 1;
+ }
+ .prayer-way > .prayer-two-words {
+  grid-row: 1;
  }
  .prayer-head {
   --room: calc(var(--screen) - var(--bars) - 1rem);
