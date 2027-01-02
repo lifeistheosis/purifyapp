@@ -22,14 +22,14 @@ One file for each note, `<number>.json`, with the page's push. It says where the
 |---|---|
 | `say` | A few plain words under the picture, to him |
 | `open` | The address in the app, with its closing slash |
-| `do` | What a finger does then, in order: `["tap", "a name"]` (the words on a button, a pattern; or `"css:#its-place"`), `["at", x, y]`, `["hold", "a name"]` (and stays down), `["press", "a name"]` (a short touch that stays down), `["long", "a name"]` (a hold that lets go: a menu), `["down", 600]` (scroll to), `["end"]`, `["see", "css selector"]` or `["words", "what stands there"]` (bring it to the middle), `["top", "what stands there"]` (bring it under the bar), `["type", "words"]`, `["esc"]`, `["wait", 800]`, `["scene", "<its id>"]` (in Purify Wrapped: taps on until that scene has begun) |
+| `do` | What a finger does then, in order: `["tap", "a name"]` (the words on a button, a pattern; or `"css:#its-place"`), `["touch", "a name"]` (the same, with no wait after it: for a film that begins with the finger), `["at", x, y]`, `["hold", "a name"]` (and stays down), `["press", "a name"]` (a short touch that stays down), `["long", "a name"]` (a hold that lets go: a menu), `["down", 600]` (scroll to), `["end"]`, `["see", "css selector"]` or `["words", "what stands there"]` (bring it to the middle), `["top", "what stands there"]` (bring it under the bar), `["type", "words"]`, `["esc"]`, `["wait", 800]`, `["scene", "<its id>"]` (in Purify Wrapped: taps on until that scene has begun) |
 | `look`, `lang`, `letters`, `time`, `day` | Only when the note is about it: `"parchment"`, `"ar"`, `1.35`, `"19:30"`, `"2027-01-04"` |
 | `reader` | `null` for somebody who is not signed in. Left out: a made-up reader of some months, with Plus (`"plus": false` without) |
 | `store` | What the device keeps besides, by key |
 | `picture` | A picture the chat made itself, where the app cannot show the note: an email, a widget, his admin. Its place from `docs/plans/update-notes/`. The one before it: `"old": { "picture": "..." }`. Nobody's name, no count and no sum in it |
 | `old` | The same place in Android 122, where its address or its taps were others. `null`: there was nothing before, so the new picture stands alone |
 
-One to three pictures for a note: the ones in which he would see at once whether it is done. A motion is a row of moments (`"film": [0, 120, 240, 400]`, in milliseconds after the last thing done).
+One to three pictures for a note: the ones in which he would see at once whether it is done. A motion is a row of moments (`"film": [0, 120, 240, 400]`, in milliseconds after the last thing done). A movement shorter than half a second is over before four photographs are taken: `"slow": 10` lets the page's own movements go ten times slower while it is filmed, and the moments stay those of the phone.
 
 ## How it is made
 
