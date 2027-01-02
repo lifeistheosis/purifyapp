@@ -256,7 +256,8 @@ describe("the places that move", () => {
 
   it("a work's chapter steps are pictured, held until the chapter stands at its top (a council's Next: Canon I)", () => {
     const place = read("components/saints/useWorkPlace.ts");
-    expect(place).toMatch(/const step = \(\) => \{\s*window\.location\.hash = hash;\s*\};\s*const ready = awaitArrival\(CHAPTER_ARRIVED\);/);
+    expect(place).toMatch(/const step = \(\) => stepTo\(hash, rowSeen\);\s*const ready = awaitArrival\(CHAPTER_ARRIVED\);/);
+    expect(read("lib/nav/partStep.ts")).toMatch(/keepPart\(hash, seen\);[\s\S]*?window\.location\.hash = hash;/);
     // The leaf turns, on and back (N24); from the contents, a sheet over the page, the two cross-fade.
     expect(place).toContain("if (across) movePageUntil(step, ready);");
     expect(place).toContain('else turnLeaf(n < (sectionNow() ?? n) ? "back" : "on", step, ready);');
