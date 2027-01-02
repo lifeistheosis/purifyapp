@@ -95,7 +95,8 @@ describe("a layer that only tints what it covers", () => {
         if (!classes.includes("pointer-events-none") && !classes.includes("max-md:pointer-events-none")) taking.push(`${f} ${m[1].slice(0, 80)}`);
       }
     }
-    expect(seen).toBeGreaterThan(5);
+    // Today, a saint, a council, a chant, a plan. A study's went with its cover in 2.1.
+    expect(seen).toBeGreaterThanOrEqual(5);
     expect(taking).toEqual([]);
   });
 });

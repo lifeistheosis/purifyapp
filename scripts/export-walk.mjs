@@ -10670,9 +10670,8 @@ await section(66, async () => {
     must(arrows.length === 2 && arrows[0].right <= arrows[1].left + 0.5, `820: their touch boxes do not overlap (${arrows.length === 2 ? `${Math.round((arrows[1].left - arrows[0].right) * 10) / 10}px apart` : "not found"})`);
     await go(page, "/theology/filioque/");
     await page.waitForTimeout(1500);
-    const step = await boxes("a[data-study-step].hit-44");
-    if (step.length) must(step.every((a) => a.h >= 44), `820: the topic reader's step link is 44 to the touch (${step.map((a) => `${a.w}x${a.h} over ${a.drawn}px`).join(", ")})`);
-    else console.log("  --  the Filioque's page has no step link to measure (it shows only on a topic with a path step)");
+    const step = await boxes("a[data-study-step]");
+    must(step.length === 1 && step[0].drawn >= 44, `820: a study's link to its step is 44 tall in its own box (${step.map((a) => `${a.drawn}px`).join(", ") || "no link"})`);
     must(errors.length === 0, `820: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
@@ -13513,6 +13512,55 @@ await section(93, async () => {
       await ctx.close();
     }
   }));
+});
+
+// 94. The heads of Theology (2.1). In Android 123 a picture filled their top under a clear bar: a round button lay on St. Basil's
+// brow, a Father's words on his own mouth, and on a tablet the frame cut a crown. Every study and every step of the path opens
+// under its subject's icon now, whole, with no word and no button on it, its name under it (or beside it on a phone's side), and
+// a study's Begin on the first screen.
+await section(94, async () => {
+  console.log("\n94. The heads of Theology");
+  const under = (rel) => fs.readdirSync(path.join(OUT, rel), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
+  const studies = under("theology").filter((s) => inBundle(OUT, `/theology/${s}/read/`)).map((s) => `/theology/${s}/`);
+  const steps = under("theology/path").map((s) => `/theology/path/${s}/`);
+  must(studies.length >= 25 && steps.length === 9, `the build carries every study and every step (${studies.length} and ${steps.length})`);
+  const few = ["/theology/vestments/", "/theology/council-of-florence/", "/theology/holy-tradition/", "/theology/path/scripture/"];
+  for (const { width, height, foot = 0, list, lang } of [
+    { width: 390, height: 844, list: [...studies, ...steps] },
+    { width: 360, height: 640, foot: 48, list: few },
+    { width: 820, height: 1180, list: few },
+    { width: 964, height: 434, list: few },
+    { width: 390, height: 844, list: few, lang: "ar" },
+  ]) {
+    const { ctx, page, errors } = await open({ width, height, phone: true, ...(lang ? { set: { "CapacitorStorage.purify_locale": lang } } : {}) });
+    if (foot) {
+      const cdp = await ctx.newCDPSession(page);
+      await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 24, topMax: 24, bottom: foot, bottomMax: foot, left: 0, leftMax: 0, right: 0, rightMax: 0 } });
+    }
+    const wrong = [];
+    for (const to of list) {
+      await go(page, to);
+      await page.waitForFunction(() => { const i = document.querySelector("[data-prayer-icon]"); return i?.complete && i.naturalWidth > 0; }, null, { timeout: 15000 }).catch(() => {});
+      const icon = await onTheIcon(page, "[data-prayer-icon]");
+      const head = await page.evaluate(() => {
+        const i = document.querySelector("[data-prayer-icon]")?.getBoundingClientRect();
+        const name = document.querySelector("h1")?.getBoundingClientRect();
+        return {
+          name: Boolean(i && name && (name.top >= i.bottom || name.left >= i.right || name.right <= i.left)),
+          begin: Math.round(document.querySelector("[data-study-begin]")?.getBoundingClientRect().bottom ?? -1),
+          tabs: Math.round(document.querySelector("[data-tab-bar] > div")?.getBoundingClientRect().top ?? innerHeight),
+          wide: document.documentElement.scrollWidth - innerWidth,
+        };
+      });
+      const study = !to.includes("/path/");
+      if (!icon.whole || icon.over.length || !head.name || head.wide > 0 || (study && !(head.begin > 0 && head.begin <= head.tabs))) {
+        wrong.push(`${to} ${icon.says}${icon.over.length ? `, on it ${icon.over.join(" ")}` : ""}${study ? `, Begin to ${head.begin} of ${head.tabs}` : ""}${head.wide > 0 ? `, ${head.wide}px too wide` : ""}`);
+      }
+    }
+    must(wrong.length === 0, `${width}x${height}${lang ? ` (${lang})` : ""}: ${list.length} heads, each icon whole with nothing on it, the name clear of it, and a study's Begin on the first screen${wrong.length ? `; not so: ${wrong.join(" | ")}` : ""}`);
+    must(errors.length === 0, `${width}x${height}${lang ? ` (${lang})` : ""}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
 });
 
 await browser.close();

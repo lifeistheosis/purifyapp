@@ -315,7 +315,7 @@ export function gateInPage() {
     const isRoot = new Map();
     // The page's own backdrop: a fixed box set behind the page (z-index 0 or below) and hidden
     // from assistive technology, a picture the page's words stand over, as the theology path's
-    // step room is (app/(app)/theology/path/[subject]/page.tsx, .step-room in app/globals.css).
+    // step room was until 2.1.
     // It is the page's ground, not a layer floating over it, and a bar over its picture is the
     // house's bar over a picture, as on a saint's page (the arbiter's ruling, 2026-11-13).
     const backdrop = (el, cs) => Boolean(el.closest("[aria-hidden='true']")) && cs.zIndex !== "auto" && Number(cs.zIndex) <= 0;

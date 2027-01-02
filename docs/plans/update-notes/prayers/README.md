@@ -53,6 +53,24 @@ Theology's record, for the Overseer and the next chat. Begun January 1, 2027. Hi
 
 **How it was proved:** the app's export, in all 22 looks, by its own pixels; 360, 390, 434, a tablet, a computer and a phone on its side; Arabic, German; letters at 1.35, 1.6 and 2; an iPhone on iOS 15; with motion off; on a slow phone against Android 123, where it opens and scrolls as that one did.
 
+**From the Overseer's look at build 130** (January 2): an Hour's line of facts begins with a capital, in the words themselves ("Around 6 AM · 7 min"). And an Hour says what it remembers, no longer the West's name for it: "None, the hour of the death of Christ" read as the word none. Orthodox service books in English say First, Third, Sixth and Ninth Hour. Who types Prime, Terce, Sext or None into Search still finds them.
+
+### The heads of Theology, from the gate on build 123
+
+> "where an icon fills the top of a page, a round button of the bar lies on a face"
+
+| The line | Done? |
+|---|---|
+| Holy Tradition, Vestments, the Johannine Comma, the Canon of Scripture: a button on a face | **Gone,** on all 25 studies and all nine steps of the path. The icon stands whole under the bar, and nothing lies on it |
+| On a tablet and on a phone's side a crown is cut, or words lie over a mouth | **Gone.** There the icon stands at one side and the words at the other |
+| The rule: the whole head, at 434, 390, 360, a tablet and the side | **Measured** by the walk on the app's export, on every one of them (`scripts/export-walk.mjs`, 94) |
+
+- **The same head as a prayer's page** (`components/theology/TheologyHead.tsx`, `components/prayers/prayer-pages.css`), so a page behind a door is one kind everywhere: icon, name, one line, one button.
+- **A study's Begin is on the first screen,** on the smallest phone too: there the icon gives way first. It stood under two screens of words.
+- **The parts of a study are rows that open their part,** where a list named them and did nothing.
+- **Gone by his rule of no glow:** the grey light behind a study's words.
+- The councils' heads are the design's own (its step 6).
+
 ## What needs Ven, one at a time
 
 1. **The envelope for his priest,** by his own hand. It is with Ven since January 1, 20:02 UTC: January's nine fasts on one page, then these five papers in one file of twelve. **The risk of waiting:** parts 1 and 2 cannot be in 2.1 without his word, and Lent's days have to be right by March 15.

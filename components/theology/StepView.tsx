@@ -8,7 +8,6 @@ import { Check } from "@/components/ui/icons/Check";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import {
   readStates,
-  stepNumeral,
   withAt,
   withWalked,
   type PathRead,
@@ -44,9 +43,9 @@ function partState(items: readonly Item[]): ReadState {
 }
 
 /**
- * A step of the path (1.8, round 3 r3-13): C's "a step", in B's room over
- * the subject's icon (app/(app)/theology/path/[subject]/page.tsx draws the
- * room and the name). The question first, with its short answer, then the
+ * A step of the path (1.8, round 3 r3-13): C's "a step", under the
+ * subject's icon (app/(app)/theology/path/[subject]/page.tsx draws it and
+ * the name). The question first, with its short answer, then the
  * studies, the errors and the councils, joined by one line, the next read
  * lit and the ones read checked; Up next at its end.
  *
@@ -58,10 +57,13 @@ function partState(items: readonly Item[]): ReadState {
 export function StepView({
   step,
   next,
+  of,
 }: {
   step: PathStep;
   /** The step after this one; none after the ninth, whose end is Go deeper. */
   next: Pick<PathStep, "id" | "n" | "title" | "picture"> | null;
+  /** How many steps there are. */
+  of: number;
 }) {
   const { t, tn } = useTranslate();
   const progress = usePathProgress();
@@ -94,7 +96,7 @@ export function StepView({
               </span>
               <h2 className="flex min-h-[22px] items-center justify-between gap-3 text-caption text-quiet">
                 <span>{tn(LABEL[part.kind], part.items.length)}</span>
-                {part.kind === "question" ? null : (
+                {part.kind === "question" || part.items.length < 2 ? null : (
                   <span className="text-detail font-semibold normal-case tracking-normal tabular-nums text-quiet">{part.items.length}</span>
                 )}
               </h2>
@@ -180,7 +182,7 @@ export function StepView({
         ) : null}
         <span className="min-w-0 flex-1">
           <span className="block font-sans text-caption font-semibold text-quiet">
-            {next ? `${t("walk.upNext")} · ${stepNumeral(next.n)}` : t("discover.eyebrow")}
+            {next ? `${t("walk.upNext")} · ${t("readingsFlow.of", { n: next.n, total: of })}` : t("discover.eyebrow")}
           </span>
           {/* The next subject's name is English; the reader's words stand in its place at the end. */}
           <span

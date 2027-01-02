@@ -7464,11 +7464,12 @@ html[data-input="keyboard"] .search-door:focus-visible {
  background: var(--color-paper);
  border-color: var(--color-paper);
 }
-/* A node on the path's line (a step's reads, a study's parts): a ring of the
-   ink; filled with a check once read; ringed white with a lit centre while
-   it is the next. The line runs behind the nodes, on the page's ground. */
+/* A node on the path's line (a step's reads, a council's contents): a ring of
+   the ink; filled with a check once read; ringed white with a lit centre while
+   it is the next. The line runs behind the nodes, on the page's ground. Where
+   it stands is its row's to say: with a position of its own here it stood over
+   a step's heading and off the line until 2.1. */
 .path-node {
- position: relative;
  z-index: 1;
  display: grid;
  place-items: center;
@@ -7504,89 +7505,6 @@ html[data-input="keyboard"] .search-door:focus-visible {
  background: var(--quiet);
 }
 
-/* A step is a room over its icon (B's "a subject opens into a room over its
-   icon"): on a phone the icon stays behind as the page scrolls, and the
-   page rises over it on its own ground. The icon's foot melts into the
-   ground, so the name set over it reads. On a computer and a tablet the
-   room is the top of the page. */
-.step-room::after {
- content: "";
- position: absolute;
- inset: 0;
- background: linear-gradient(to bottom, transparent 42%, rgb(16 16 19 / 0.9) 84%, var(--color-night));
- background: linear-gradient(to bottom, transparent 42%, color-mix(in srgb, var(--color-night) 90%, transparent) 84%, var(--color-night));
- pointer-events: none;
-}
-.step-room {
- position: relative;
- height: 420px;
- overflow: hidden;
- border-radius: 20px;
-}
-@media (max-width: 767.98px) {
- .step-room {
-  position: fixed;
-  inset-inline: 0;
-  top: 0;
-  height: min(70svh, 600px);
-  border-radius: 0;
-  z-index: 0;
- }
- /* The page starts with the room in view, its name over the icon's last
-    190px: the room's height, less the bar and the status bar above the
-    page, which the room lies under. */
- .step-room-gap {
-  height: calc(min(70svh, 600px) - 3rem - env(safe-area-inset-top, 0px) - 190px);
- }
- html.is-native .step-room-gap {
-  height: calc(min(70svh, 600px) - 3rem - var(--inset-top) - 190px);
- }
-}
-/* The page that rises over the room, with a soft edge so it does not cut. */
-.step-body {
- background-color: var(--color-night);
-}
-.step-body::before {
- content: "";
- position: absolute;
- inset-inline: 0;
- top: -40px;
- height: 40px;
- background: linear-gradient(to bottom, transparent, var(--color-night));
- pointer-events: none;
-}
-
-/* A doctrine's cover (B's "a Father's words as the cover"): his portrait
-   above his words, faded into the page, and the icon of the study's subject
-   whole in its light behind, which is all that shows when he has no
-   portrait or it cannot be had. On a phone it starts under the clear bar. */
-.study-cover {
- height: 300px;
-}
-@media (max-width: 767.98px) {
- .study-cover {
-  height: calc(3rem + env(safe-area-inset-top, 0px) + 300px);
- }
- html.is-native .study-cover {
-  height: calc(3rem + var(--inset-top) + 300px);
- }
-}
-/* The picture is whole over its upper third and nearly gone where the
-   Father's words begin (120px above the cover's foot: 65 percent down a
-   phone's cover, 60 a computer's), so the words stand on the ground and not
-   on the picture. It was 62 percent strong under their first line, and the
-   words measured on their pixels fell short on every one of the fourteen
-   studies (the gate's third run, 2026-11-11: 3.15:1 at the least on Dark,
-   2.21 on Candlelight, 1.40 on Light). Now it is 20 percent there, and none
-   is under 4.5:1 on the five palettes or the seventeen looks. */
-.study-cover-picture {
- -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 34%, rgb(0 0 0 / 0.28) 58%, transparent 84%);
- mask-image: linear-gradient(to bottom, #000 0, #000 34%, rgb(0 0 0 / 0.28) 58%, transparent 84%);
-}
-.study-cover-words {
- margin-top: -120px;
-}
-
 /* Faces in a row that overlap, each ringed in the ground (a part's Fathers). */
 .face-stack > * + * {
  margin-inline-start: -8px;
@@ -7619,24 +7537,8 @@ html[data-input="keyboard"] .search-door:focus-visible {
  pointer-events: none;
 }
 
-/* Reading a study (components/theology/StudyReader.tsx): the text on the
-   subject's light in grey (B), the parts as a bar of segments under the bar
-   (C), the part read lit, the parts behind it filled. */
-.reader-light {
- position: absolute;
- inset-inline: -60px;
- top: -80px;
- height: 420px;
- background-size: cover;
- background-position: center;
- filter: blur(48px) grayscale(1) brightness(1.15);
- opacity: calc(0.26 - 0.1 * var(--light));
- pointer-events: none;
-}
-/* The part's own heading stands on that light. */
-.reader-part-heading {
- color: var(--quiet);
-}
+/* Reading a study (components/theology/StudyReader.tsx): its parts as a bar of
+   segments under the bar, the part read lit, the parts behind it filled. */
 .part-segment {
  display: block;
  height: 4px;

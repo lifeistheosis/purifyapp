@@ -24,14 +24,13 @@ export type LeafKind = "topic" | "heresy" | "answer" | "creed";
  * headline, boxed quotations, and the search pill floating over the words.
  * docs/1.9-build/notes/theology-fable.md has the plan.
  *
- *   the head   the row that was tapped, grown: the same mark (a question's
- *              icon whole on its plate, an error's scroll, an answer's
- *              shield, lit), the same name in Lora, and the one small line
- *              the row or the path gives it (how many of the Fathers a
- *              question cites, an error's century, an answer's length). The
- *              mark takes the row's as the page opens (data-carry-into;
- *              lib/ui/routeMotion.ts, "A picture that leads to its own
- *              page").
+ *   the head   the page's mark (a question's icon whole on its plate, an
+ *              error's scroll, an answer's shield), its name, and the one
+ *              small line the row or the path gives it (how many of the
+ *              Fathers a question cites, an error's century, an answer's
+ *              length). A question's icon is its card's own, and travels in
+ *              as the page opens (data-carry-into; lib/ui/routeMotion.ts);
+ *              the other rows are words alone since 2.1.
  *   the body   the page's own words, at the size a study is read at; its
  *              parts each named in Lora (LeafPart); a Father's or a
  *              council's words on their own type on a raised surface, his
@@ -121,9 +120,9 @@ export function LeafPage({
 }
 
 /** A leaf page's mark where there is no picture: its kind's glyph, lit, as a way's page wears its own. */
-export function LeafGlyph({ icon: Glyph, carry }: { icon: Icon; /** The name the row's mark travels under. */ carry?: string }) {
+export function LeafGlyph({ icon: Glyph }: { icon: Icon }) {
   return (
-    <span aria-hidden data-leaf-mark="glyph" data-carry-into={carry} className="theology-glyph shrink-0 text-ink">
+    <span aria-hidden data-leaf-mark="glyph" className="theology-glyph shrink-0 text-ink">
       <Glyph size={32} />
     </span>
   );
