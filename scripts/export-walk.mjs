@@ -163,7 +163,7 @@ async function beginPrayer(page) {
 /**
  * The icon at the head of a page, and what lies on it: a word by its own ink, a button or a link by its box. Nothing may (2.1,
  * N25: until then a prayer's name lay across Christ's mouth). Whole means every side of it on the screen, its own shape, and
- * clear of the bar.
+ * clear of the bar; a drawing may stand in a frame of another shape (`stands`).
  */
 const onTheIcon = (page, selector) =>
   page.evaluate((sel) => {
@@ -175,7 +175,7 @@ const onTheIcon = (page, selector) =>
       return true;
     };
     const img = [...document.querySelectorAll(sel)].find((i) => i.getClientRects().length && seen(i));
-    if (!img) return { src: "", whole: false, over: [], says: "no icon" };
+    if (!img) return { src: "", stands: false, whole: false, over: [], says: "no icon" };
     const box = img.getBoundingClientRect();
     const meets = (r) => r.width > 1 && r.height > 1 && Math.min(r.right, box.right) - Math.max(r.left, box.left) > 1 && Math.min(r.bottom, box.bottom) - Math.max(r.top, box.top) > 1;
     const over = [];
@@ -190,10 +190,11 @@ const onTheIcon = (page, selector) =>
       if (!el.contains(img) && seen(el) && meets(el.getBoundingClientRect())) over.push(el.getAttribute("aria-label") || el.textContent.trim().slice(0, 30) || el.tagName.toLowerCase());
     }
     const bar = document.querySelector("[data-mobile-topbar]")?.getBoundingClientRect().bottom ?? 0;
-    const loaded = img.complete && img.naturalWidth > 0;
+    const stands = img.complete && img.naturalWidth > 0 && box.left >= 0 && box.right <= innerWidth && box.top >= bar - 1;
     return {
       src: img.getAttribute("src") ?? "",
-      whole: loaded && box.left >= 0 && box.right <= innerWidth && box.top >= bar - 1 && Math.abs(box.width / box.height - img.naturalWidth / img.naturalHeight) < 0.03,
+      stands,
+      whole: stands && Math.abs(box.width / box.height - img.naturalWidth / img.naturalHeight) < 0.03,
       over: [...new Set(over)],
       says: `${Math.round(box.width)}x${Math.round(box.height)} of ${img.naturalWidth}x${img.naturalHeight}, from ${Math.round(box.top)} to ${Math.round(box.bottom)}, the bar to ${Math.round(bar)}`,
     };
@@ -5418,22 +5419,26 @@ await section(39, async () => {
     // thing of the motion switch.
     const { ctx, page, errors } = await open({ ...size, phone: true, set: { "purify.motion": "on" } });
 
-    // The Hours: the day down one line, one Hour lit.
+    // The Hours (made anew for 2.1, N25): the drawing of their card whole at the head, one button that begins the Hour the
+    // clock is in, and the five down the day, that one lit.
     await go(page, "/prayers/hours/");
     await page.waitForFunction(() => !!document.querySelector("h1#hours-title") && document.querySelectorAll('a[aria-current="time"]').length > 0, null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(800);
     clean(`${size.width}px, the Hours`, await screen(page), await page.evaluate(sticksOut));
     const hours = await page.evaluate(() => ({
-      // The lit Hour's Begin is a link of its own where the prayer has its own screen: the same row still.
-      rows: [...document.querySelectorAll('[data-route-content] ol a[href^="/prayers/hours/"]')].map((a) => a.getAttribute("href")).filter((href) => !href.includes("#")),
-      lit: [...document.querySelectorAll('a[aria-current="time"]')].map((a) => (a.closest("li")?.textContent ?? "").trim()),
+      rows: [...document.querySelectorAll('[data-route-content] ol a[href^="/prayers/hours/"]')].map((a) => a.getAttribute("href")),
+      lit: [...document.querySelectorAll('a[aria-current="time"]')].map((a) => ({ id: a.closest("[data-way-row]")?.getAttribute("data-way-row"), says: (a.textContent ?? "").trim() })),
+      begin: [...document.querySelectorAll("[data-begin-hour]")].filter((a) => getComputedStyle(a).visibility === "visible").map((a) => (a.textContent ?? "").trim()),
       sharp: [...document.querySelectorAll('[data-route-content] ol img[src^="/icons/prayer/"]')].filter((i) => i.complete && i.naturalWidth >= i.getBoundingClientRect().width * 2).length,
     }));
     must(hours.rows.length === 5 && hours.sharp === 5, `${size.width}px: the five Hours, each with its icon sharp at the phone's pixels (${hours.rows.length} rows, ${hours.sharp} sharp icons)`);
+    must(hours.lit.length === 1 && hours.lit[0].says.includes(en["prayers.hoursIndex.nowMark"]), `${size.width}px: one Hour is lit, with the word for now (${hours.lit.length} lit: ${hours.lit[0]?.says.slice(0, 60) ?? "none"})`);
     must(
-      hours.lit.length === 1 && hours.lit[0].includes(en["prayers.hoursIndex.nowMark"]) && hours.lit[0].includes(en["today.prayNow.begin"]),
-      `${size.width}px: one Hour is lit, with the word for now and Begin (${hours.lit.length} lit: ${hours.lit[0]?.slice(0, 60) ?? "none"})`,
+      hours.begin.length === 1 && hours.begin[0] === `${en["today.prayNow.begin"]}: ${en[`prayers.rule.${hours.lit[0]?.id}.title`]}`,
+      `${size.width}px: and the page's one button begins that Hour (${hours.begin.join(", ") || "none"})`,
     );
+    const hoursDrawing = await onTheIcon(page, ".prayer-drawing > img");
+    must(hoursDrawing.stands && hoursDrawing.over.length === 0, `${size.width}px: the head's drawing stands clear of the bar, with no word and no button on it (${hoursDrawing.says}${hoursDrawing.over.length ? `; on it ${hoursDrawing.over.join(", ")}` : ""})`);
     await page.screenshot({ path: path.join(SHOTS, `prayers-hours-${size.width}.png`), fullPage: true });
 
     // An Hour: its head, then its prayers line by line.
@@ -5536,16 +5541,24 @@ await section(39, async () => {
       `${size.width}px: the stanza is named by the Church's word, its refrain on a line of its own (${akathist.stanza})`,
     );
 
-    // Learn to pray: the way in, a lesson read, the next one named.
+    // Learn to pray: the way in, the lessons each under its icon, a lesson read, the next one named.
     await go(page, "/prayers/learning/");
     await page.waitForFunction(() => !!document.querySelector("[data-learn-next]"), null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(600);
     clean(`${size.width}px, Learn to pray`, await screen(page), await page.evaluate(sticksOut));
     must((await page.evaluate(() => document.querySelector("[data-learn-next]")?.textContent?.trim() ?? "")) === en["prayers.learning.start"], `${size.width}px: the way in starts with lesson 1`);
+    const lessons = await page.evaluate(() => [...document.querySelectorAll('[data-way-row] a[href^="/prayers/learning/"] img')].filter((i) => i.complete && i.naturalWidth >= i.getBoundingClientRect().width * 2).map((i) => i.getAttribute("src")));
+    must(lessons.length === 6 && new Set(lessons).size === 6, `${size.width}px: six lessons, each with an icon of its own, sharp (${lessons.length})`);
     await tap(page.locator("[data-learn-next]"));
     await page.waitForFunction(() => !!document.querySelector("[data-lesson-end]"), null, { timeout: 20000 }).catch(() => {});
+    const lessonIcon = await onTheIcon(page, "[data-prayer-icon]");
+    must(lessonIcon.whole && lessonIcon.over.length === 0, `${size.width}px: the lesson opens under its icon, whole, with no word and no button on it (${lessonIcon.says})`);
     await page.evaluate(() => document.querySelector("[data-lesson-end]")?.scrollIntoView({ block: "center" }));
-    await page.waitForTimeout(2800);
+    const wayOn = () => page.evaluate(() => Math.round(document.querySelector("[data-lesson-end] > a.ui-full")?.getBoundingClientRect().top ?? -1));
+    await page.waitForTimeout(300);
+    const unread = await wayOn();
+    await page.waitForTimeout(2500);
+    must(unread > 0 && (await wayOn()) === unread, `${size.width}px: and as it is marked read its way on does not move (${unread} to ${await wayOn()})`);
     must(
       await page.evaluate((w) => (document.querySelector("[data-lesson-end]")?.textContent ?? "").includes(w), en["prayers.learning.lessonRead"]),
       `${size.width}px: a lesson whose end has been read is marked read`,
@@ -8335,6 +8348,38 @@ await section(48, async () => {
     }
   }
 
+  // A small old phone, 360 by 640, with its clock over the page and its three keys under it: the name and Begin stand whole
+  // between the two bars there too, and in larger letters no name slips behind the icon in the middle. In Android 127 only the
+  // upper edge of Begin showed over the tab bar, and at 150% "Evening" ran behind the icon.
+  for (const [when, letters] of [["midday", 1], ["evening", 1], ["midday", 1.5]]) {
+    const where = `360x640, ${when}, letters at ${letters * 100}%`;
+    const { ctx, page, errors } = await open({ width: 360, height: 640, phone: true });
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 24, topMax: 24, bottom: 48, bottomMax: 48, left: 0, leftMax: 0, right: 0, rightMax: 0 } });
+    if (letters !== 1) {
+      await ctx.addInitScript((v) => {
+        const set = () => {
+          const h = document.documentElement?.style;
+          h?.setProperty("-webkit-text-size-adjust", `${v * 100}%`);
+          h?.setProperty("--letters", String(v));
+        };
+        set();
+        document.addEventListener("DOMContentLoaded", () => {
+          set();
+          window.dispatchEvent(new Event("purify:letters"));
+        });
+      }, letters);
+    }
+    await opened(page, when);
+    const t = await three(page);
+    const over = onIcons(t);
+    // A third of what stands between the bars there, at the least.
+    must(t.begin?.b <= t.tabs - 8 && middle(t).h >= 140, `${where}: Begin whole above the tab bar, under an icon that is still large (Begin ends at ${Math.round(t.begin?.b ?? -1)}, the bar at ${Math.round(t.tabs)}, the icon ${Math.round(middle(t)?.w ?? 0)}x${Math.round(middle(t)?.h ?? 0)})`);
+    must(t.words.length > 6 && over.length === 0, `${where}: no word stands on an icon${over.length ? `: ${over.join(", ")}` : ` (${t.words.length} lines read)`}`);
+    must(errors.length === 0, `${where}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+
   /** Every picture and name under the head, each brought into view first. */
   const under = async (page) => {
     await page.evaluate(async () => {
@@ -10611,6 +10656,26 @@ await section(66, async () => {
     if (step.length) must(step.every((a) => a.h >= 44), `820: the topic reader's step link is 44 to the touch (${step.map((a) => `${a.w}x${a.h} over ${a.drawn}px`).join(", ")})`);
     else console.log("  --  the Filioque's page has no step link to measure (it shows only on a topic with a path step)");
     must(errors.length === 0, `820: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+  {
+    // Begin opens the reading at its top, from however far down the study's page it is pressed. Its link names the part
+    // (#part-1), which is no place on that page, and until 2.1 the reading opened 445 to 784px down (the check of Android 127).
+    // Asked as the app on an iPad: a phone's or a tablet's own browser is shown the card that invites to the app at its first tap
+    // (components/marketing/AppNudge.tsx), and the link waits under it.
+    const { ctx, page, errors } = await open({ width: 820, height: 1180, phone: true, userAgent: IPAD_UA });
+    await go(page, "/theology/filioque/");
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => document.querySelector("[data-study-begin]")?.scrollIntoView({ block: "end", behavior: "instant" }));
+    await page.evaluate(() => window.scrollBy({ top: 200, behavior: "instant" }));
+    await page.waitForTimeout(300);
+    const from = await page.evaluate(() => Math.round(scrollY));
+    await tap(page.locator("[data-study-begin]"));
+    await page.waitForFunction(() => location.pathname.includes("/read") && !!document.querySelector("[data-study-reader]"), null, { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(900);
+    const opened = await page.evaluate(() => ({ y: Math.round(scrollY), part: location.hash, first: Math.round(document.querySelector("[data-part]:not([hidden]) h2")?.getBoundingClientRect().top ?? -1) }));
+    must(from > 100 && opened.y === 0 && opened.part === "#part-1" && opened.first > 0, `820, the app: Begin, pressed ${from}px down, opens the reading at its top (${opened.y}px, ${opened.part}, its heading at ${opened.first}px)`);
+    must(errors.length === 0, `820, the app: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
 });

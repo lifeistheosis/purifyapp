@@ -4,8 +4,8 @@
 // The header used to say this was "used by the /prayers landing page to
 // highlight which Hour the day is closest to". No page did. currentHourSlug
 // had zero callers from the day it was written until 2026-08-09. Since 1.7
-// it lights the Hour the clock is in on the Hours' timeline
-// (lib/prayers/dayTimeline.ts, components/prayers/DayTimeline.tsx), which
+// it lights the Hour the clock is in on the Hours' page
+// (lib/prayers/dayTimeline.ts, components/prayers/ways/Hours.tsx), which
 // reads the clock after mount because the page ships into the static export.
 // Since 1.8 it lives with the Hours' own hours in lib/prayers/hourNow.ts, which
 // carries none of the five texts, so the Prayers tab can light the Hour too
