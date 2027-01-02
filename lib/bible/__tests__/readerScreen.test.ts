@@ -507,7 +507,7 @@ describe("the tab bar steps away on the reading screens, and on the apps' long p
     const away = code("lib/ui/scrollAway.ts");
     expect(away).toContain('export const SCREEN_ATTR = "data-reader-screen";');
     expect(away).toMatch(/body\.setAttribute\(SCREEN_ATTR, ""\);/);
-    expect(away).toMatch(/return \(\) => \{\s*stop\(\);\s*if \(bringBack === back\) bringBack = null;\s*body\.removeAttribute\(GOING_ATTR\);\s*body\.removeAttribute\(AWAY_ATTR\);\s*body\.removeAttribute\(SCREEN_ATTR\);/);
+    expect(away).toMatch(/return \(\) => \{\s*stop\(\);\s*if \(bringBack === back\) bringBack = null;\s*if \(standBack === stand\) standBack = null;\s*body\.removeAttribute\(GOING_ATTR\);\s*body\.removeAttribute\(AWAY_ATTR\);\s*body\.removeAttribute\(SCREEN_ATTR\);/);
     // The hook is mounted by the reading screens and nowhere else: the
     // chapter's, and since round 3 r3-13 a theology study read part by part,
     // where "the tab bar steps away, as in the Bible"; and since round 6

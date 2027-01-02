@@ -47,6 +47,11 @@ export function onTheTable(
   return out;
 }
 
+/** A season's readings as its card shows them: what lies on the table above comes last. */
+export function besideTheTable<T extends { key: string }>(picks: readonly T[], onTable: ReadonlySet<string>): T[] {
+  return [...picks.filter((p) => !onTable.has(p.key)), ...picks.filter((p) => onTable.has(p.key))];
+}
+
 /** How long a reader says they have, in minutes, and the filter its See all opens (lib/reading/catalog.ts, LENGTH_IDS). */
 export const TIMES = [
   { minutes: 5, from: 0, seeAll: "under20" },

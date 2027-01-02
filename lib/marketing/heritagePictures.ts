@@ -109,7 +109,6 @@ export const HERITAGE_PICTURES: readonly HeritagePicture[] = [
   { named: "St Metrophanes of Constantinople", place: DIONYSIOU, files: ["saints/icons/metrophanes-of-constantinople.jpg"] },
   { named: "St Andrew of Crete", place: STAVRONIKITA, files: ["saints/icons/andrew-of-crete.jpg"] },
   { named: "St Sophronius of Jerusalem", place: "A fresco of Mount Athos", files: ["saints/icons/sophronius-of-jerusalem.v2.jpg"] },
-  { named: "the sea's picture among the ambience sounds", place: "Simonos Petra Monastery, Mount Athos: the monastery itself", files: ["audio/ambience/sea.jpg", "audio/ambience/stage/sea.jpg"] },
   // Read again. Greece: museums, and one place not recorded.
   {
     named: "St James the Brother of the Lord (also the cover of his Epistle)",
@@ -150,6 +149,18 @@ export const HERITAGE_PICTURES: readonly HeritagePicture[] = [
     place: "The collection of St Catherine, Heraklion (from the Vrontisi monastery)",
     files: ["covers/councils/first-nicaea.v1.jpg", "history/media/first-council-of-nicaea.v1.jpg", "covers/share/councils/first-council-of-nicaea.v1.jpg"],
     why: "Not in the note's first pass; added at the arbiter's word of 2026-11-11 because the First Council's cover and History's picture of the council are this icon, held in the Heraklion collection where the note puts St Gregory the Dialogist's (lib/reading/authorCovers.ts, lib/history/events.ts).",
+  },
+  {
+    named: "the wooden board's picture among the ambience sounds, a color plate of 1913",
+    place: "Docheiariou Monastery, Mount Athos: the monastery itself (the plate is in Boulogne-Billancourt)",
+    files: ["audio/ambience/art/board.webp", "audio/ambience/art/board.small.webp"],
+    why: "Newer than the note: Ambience's pictures changed in January 2027 (docs/licensing/AMBIENCE_PICTURES.md). The plate is a museum's in France and free, and it shows a monastery's own gallery on Mount Athos, so it is kept the careful way, as the sea's photograph of Simonos Petra was before it.",
+  },
+  {
+    named: "the sea's picture among the ambience sounds, Hauling in the Nets by Konstantinos Volanakis",
+    place: "A private collection, Athens, before its sale at Bonhams",
+    files: ["audio/ambience/art/sea.webp", "audio/ambience/art/sea.small.webp"],
+    why: "Newer than the note: it took the place of the photograph of Simonos Petra in January 2027 (docs/licensing/AMBIENCE_PICTURES.md). Its page gives a private collection in Athens as where it was, and nobody says where it is now: kept the careful way until that is known.",
   },
 ];
 

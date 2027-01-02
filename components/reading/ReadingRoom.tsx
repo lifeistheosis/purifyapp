@@ -16,6 +16,7 @@ import { useSpace } from "@/lib/onboarding/useSpace";
 import { useCoversVersion } from "@/lib/readAloud/useCovers";
 import { arrivals } from "@/lib/reading/arrivals";
 import { ERA_IDS, LENGTH_IDS, THEME_IDS, TRADITION_IDS } from "@/lib/reading/catalog";
+import { besideTheTable } from "@/lib/reading/deck";
 import { useReadToItsEnd } from "@/lib/reading/finished";
 import { useReadingHistory } from "@/lib/reading/history";
 import type { LibraryFront } from "@/lib/reading/library";
@@ -24,6 +25,7 @@ import { useReadingProgress } from "@/lib/reading/progress";
 import { isList, plain, rewrite, stepHere, stepInto } from "@/lib/reading/roomAddress";
 import { readingSeason } from "@/lib/reading/seasons";
 import { apart, beginRow, cardHref, featuredFor, pictureOf, seasonRow, type Card, type Filters, type Room } from "@/lib/reading/select";
+import { asItStood } from "@/lib/reading/visit";
 import { movePageUntil } from "@/lib/ui/inPageMove";
 import { answersReturn, arrived, returnBy } from "@/lib/ui/routeMotion";
 import { useMounted } from "@/lib/useMounted";
@@ -264,7 +266,7 @@ export function ReadingRoom({ room: built, front, places }: { room: Room; front:
     return apart(out, pictureOf);
   }, [mounted, history, finished, cards]);
 
-  const { leaves, touch } = useDesk({ room, openings: front.openings, inHand, progress, featured, season: season?.current ?? null, finished, today });
+  const { leaves, first, touch } = useDesk({ room, openings: front.openings, inHand, progress, featured, season: season?.current ?? null, finished, today });
 
   const begin = useMemo(() => beginRow(room), [room]);
   // The works new since the update that this reader has not opened (lib/library/newMarks.ts).
@@ -274,11 +276,15 @@ export function ReadingRoom({ room: built, front, places }: { room: Room; front:
     return arrivals(now).flatMap((key) => cards.get(key) ?? []);
   }, [cards, marks]);
   const seasonId = season ? (season.current ?? season.next) : null;
-  const seasonal = useMemo(() => (seasonId ? seasonRow(room, seasonId) : []), [room, seasonId]);
+  // What lies on the table above comes last in it, and where each stands is kept for the visit: the book a reader has just
+  // come back from is where they left it (lib/reading/visit.ts).
+  const seasonal = useMemo(() => {
+    if (!seasonId || !today) return [];
+    const onTable = new Set(leaves.map((l) => l.card.key));
+    return asItStood(`season ${seasonId}`, today, besideTheTable(seasonRow(room, seasonId), onTable), (p) => `${p.key} ${p.href}`);
+  }, [room, seasonId, today, leaves]);
 
-  const onTable = useMemo(() => new Set(leaves.map((l) => l.card.key)), [leaves]);
-
-  if (!open) warm(leaves[0]?.card.cover);
+  if (!open) warm(leaves[first]?.card.cover);
 
   const firstReads = (
     <CoverRow id="begin" title={t("reading.row.begin")} eager={beginner}>
@@ -329,7 +335,7 @@ export function ReadingRoom({ room: built, front, places }: { room: Room; front:
           ) : (
             <OpenList.Provider value={openList}>
               <div data-reading-home="">
-                <OpenBook books={leaves} onTouch={touch} />
+                <OpenBook books={leaves} first={first} onTouch={touch} />
 
                 {/* What is new since the update, first, so the Library's number leads to it (build 105 note 2); each keeps its
                     own edge and word until it has been seen, and its place until the app is closed (lib/reading/arrivals.ts). */}
@@ -343,7 +349,7 @@ export function ReadingRoom({ room: built, front, places }: { room: Room; front:
 
                 {beginner ? firstReads : null}
                 <TimeShelf room={room} eager />
-                {seasonId && seasonal.length >= 3 ? <SeasonCard season={seasonId} picks={seasonal} cards={cards} onTable={onTable} /> : null}
+                {seasonId && seasonal.length >= 3 ? <SeasonCard season={seasonId} picks={seasonal} cards={cards} /> : null}
                 <Feelings voices={front.voices} day={today ? Math.floor(today.getTime() / 86_400_000) : 0} />
                 <Fathers fathers={front.fathers} />
                 {beginner ? null : firstReads}

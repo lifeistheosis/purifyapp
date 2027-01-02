@@ -21,6 +21,7 @@ import { flushSync } from "react-dom";
 
 import { boxOf, bring as bringIn, come as comeIn, flyPicture, holdPicture, pictureIn, placeOf, saidOf, setBack, setWordsBack, type Box } from "@/lib/ui/fly";
 import { GLIDE_EASE, canGlide } from "@/lib/ui/glide";
+import { phoneLetters } from "@/lib/ui/phoneLetters";
 
 /** As long as the full player takes to rise (components/player/NowPlayingSheet.tsx, SLIDE_MS): the longest way on the page. */
 export const FOLD_MS = 380;
@@ -70,7 +71,10 @@ function copyOf(el: HTMLElement): { copy: HTMLElement; at: Box } | null {
   if (!at) return null;
   const copy = el.cloneNode(true) as HTMLElement;
   const { color, fontFamily, fontSize, fontWeight, letterSpacing, lineHeight, textAlign } = getComputedStyle(el);
-  Object.assign(copy.style, { color, fontFamily, fontSize, fontWeight, letterSpacing, lineHeight, textAlign });
+  // Both are worked out with the phone's larger letters in them, and the phone makes what is written here larger once more.
+  const phone = phoneLetters(el);
+  const once = (px: string) => (phone > 1 && px.endsWith("px") ? `${parseFloat(px) / phone}px` : px);
+  Object.assign(copy.style, { color, fontFamily, fontSize: once(fontSize), fontWeight, letterSpacing, lineHeight: once(lineHeight), textAlign });
   return { copy, at };
 }
 

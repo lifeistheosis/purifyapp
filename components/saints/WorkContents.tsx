@@ -158,7 +158,8 @@ export function WorkContents({
     ) : undefined;
 
   return (
-    <Sheet open={open} onClose={onClose} title={title} openFull desktop lead={lead}>
+    // One that can be searched stands at its full height from the first: it sank with every letter typed, as fewer chapters answered.
+    <Sheet open={open} onClose={onClose} title={title} openFull desktop lead={lead} panelClassName={chapters.length >= SEARCHED ? "h-[85dvh]" : undefined}>
       <div ref={placeList} data-work-contents="">
         {/* A work of one part lists nothing: no group, not even its edge. */}
         {chapters.length ? (

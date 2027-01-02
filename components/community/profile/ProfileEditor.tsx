@@ -57,6 +57,7 @@ import { patronList } from "@/lib/profile/patrons";
 import { verseRef, type MyProfile, type PublicProfile } from "@/lib/profile/publicProfile";
 import { MAX_SOCIAL_LINKS, shownLinks, type SocialNetwork } from "@/lib/profile/socialLinks";
 import { useStage, type Stage } from "@/lib/profile/stage";
+import { keepUnsaved, withUnsaved } from "@/lib/profile/unsaved";
 import { bringForAlert, letGoIfIdle } from "@/lib/push/alerts";
 import { useAlertsReach } from "@/lib/push/useAlertsReach";
 import { tabForKey } from "@/lib/ui/sectionTabs";
@@ -239,7 +240,7 @@ export function ProfileEditor() {
       if (res.ok) {
         setProfile(res.profile);
         setSaved(draftFrom(res.profile));
-        setDraft(draftFrom(res.profile));
+        setDraft(withUnsaved(res.profile.handle, draftFrom(res.profile)));
         setCooldownMinutes(minutesLeft(res.profile.handleChangedAt));
         // "Ask again" in the team's email names the clergy's card (ClergyRequestCard.tsx).
         if (window.location.hash === `#${CLERGY_REQUEST_ID}`) setPart("share");
@@ -265,6 +266,11 @@ export function ProfileEditor() {
       alive = false;
     };
   }, [tries]);
+
+  // Left with something unsaved, it is there when they come back (lib/profile/unsaved.ts).
+  useEffect(() => {
+    if (draft && saved) keepUnsaved(saved.handle, draft, saved);
+  }, [draft, saved]);
 
   // "Saved." is said for a moment and leaves; what went wrong stays until the reader's next change.
   useEffect(() => {
@@ -798,7 +804,7 @@ export function ProfileEditor() {
               {draft.links.length ? (
                 <ul className="space-y-2">
                   {draft.links.map((l, i) => (
-                    <li key={i} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
+                    <li key={i} className="pe-link">
                       {/* The pill lights as a whole, as the field beside it does
                           (focus:border-paper/40), and the chooser inside it draws
                           nothing of its own: it drew a thin box inside the pill
@@ -807,24 +813,26 @@ export function ProfileEditor() {
                         value={l.k}
                         onChoose={(k) => set({ links: draft.links.map((x, j) => (j === i ? { ...x, k } : x)) })}
                       />
-                      <input dir="auto"
-                        value={l.v}
-                        onChange={(e) => set({ links: draft.links.map((x, j) => (j === i ? { ...x, v: e.target.value } : x)) })}
-                        maxLength={200}
-                        autoCapitalize="none"
-                        autoCorrect="off"
-                        spellCheck={false}
-                        aria-label={t("profile.linkValue")}
-                        placeholder={l.k === "website" ? "https://" : t("profile.linkUsername")}
-                        className={FIELD}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => set({ links: draft.links.filter((_, j) => j !== i) })}
-                        className="hit-44 rounded-pill px-2 font-sans text-caption text-quiet hover:text-ink"
-                      >
-                        {t("profile.linkRemove")}
-                      </button>
+                      <div>
+                        <input dir="auto"
+                          value={l.v}
+                          onChange={(e) => set({ links: draft.links.map((x, j) => (j === i ? { ...x, v: e.target.value } : x)) })}
+                          maxLength={200}
+                          autoCapitalize="none"
+                          autoCorrect="off"
+                          spellCheck={false}
+                          aria-label={t("profile.linkValue")}
+                          placeholder={l.k === "website" ? "https://" : t("profile.linkUsername")}
+                          className={FIELD}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => set({ links: draft.links.filter((_, j) => j !== i) })}
+                          className="hit-44 shrink-0 rounded-pill px-2 font-sans text-caption text-quiet hover:text-ink"
+                        >
+                          {t("profile.linkRemove")}
+                        </button>
+                      </div>
                     </li>
                   ))}
                 </ul>

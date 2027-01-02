@@ -66,6 +66,13 @@ export const KNOWN_FORMS: Record<string, string[]> = {
   "andrew-of-crete": ["Andrew, Archbishop of Crete"],
   "charalampus-of-magnesia": ["Charalampos of Magnesia", "Charalambos of Magnesia", "Charalampius of Magnesia", "Haralampus of Magnesia", "Haralambos of Magnesia", "Haralampos of Magnesia", "Charalampus, Bishop of Magnesia", "Haralampus, Bishop of Magnesia"],
   "blaise-of-sebaste": ["Blaise, Bishop of Sebaste", "Bishop Blaise of Sebaste", "Blaise of Sebasteia", "Blaise of Sebastea"],
+  "vincent-of-zaragoza": ["Vincent the Deacon", "Vincent of Valencia", "Vincent of Spain"],
+  "fructuosus-of-tarragona": ["Fructuosus the Martyr"],
+  "hermenegild": ["Hermenegild the Goth", "Hermenegild the Martyr", "Hermenegild, Prince of the Goths", "King Hermenegild"],
+  "eulalia-of-barcelona": ["Eulalia the Martyr of Barcelona"],
+  "eulogius-of-cordoba": ["Eulogius of Toledo"],
+  "leander-of-seville": ["Leander the Bishop of Seville"],
+  "pacian-of-barcelona": ["Pacianus of Barcelona", "Pacian the Bishop of Barcelona"],
 };
 
 /**
@@ -98,6 +105,13 @@ const TYPED_FORMS: Record<string, string[]> = {
   "andrew-of-crete": ["Andreas of Crete", "Andrew of Jerusalem", "Andrew the Jerusalemite", "Andrew of Gortyna"],
   "charalampus-of-magnesia": ["Charalampus", "Charalampos", "Charalambos", "Charalampius", "Charalampes", "Charilampes", "Haralampus", "Haralampos", "Haralambos", "Haralambus", "Haralampius", "Haralambie", "Haralampie", "Haralampije", "Haralampi", "Haralampy", "Harlampy", "Harlampi", "Harlampii", "Kharlampy", "Kharlampi", "Kharlampii", "Kharalampy", "Kharalampii", "Kharalampos", "Hieromartyr Charalampus", "Hieromartyr Haralambos", "Charalampus the Wonderworker", "Haralambos the Wonderworker"],
   "blaise-of-sebaste": ["Blaise", "Blasius", "Blase", "Blasios", "Blaze", "Vlasios", "Vlassios", "Vlasius", "Vlasie", "Vlasy", "Vlasii", "Vlasiy", "Vlas", "Vlasije", "Vlaho", "Blas", "Biagio", "Blasius of Sebaste", "Blasius of Sebastea", "Blase of Sebaste", "Vlasios of Sebaste", "Vlassios of Sebasteia", "Vlasie of Sebaste", "Vlasije of Sebaste", "Vlasios the Hieromartyr", "Hieromartyr Blaise", "Hieromartyr Vlasios", "Hieromartyr Blasius"],
+  "vincent-of-zaragoza": ["Vincent of Saragossa", "Vicente de Zaragoza", "Vicente de Huesca", "Vicente de Valencia", "Vicente Mártir", "San Vicente Mártir", "Vicent Màrtir", "Sant Vicent Màrtir", "Sant Vicenç", "Vicenç d’Osca", "São Vicente de Saragoça", "São Vicente", "Vincentius", "Vincent of Huesca", "Vikentios", "Vikenty"],
+  "fructuosus-of-tarragona": ["Fructuosus of Tarraco", "Fructuoso de Tarragona", "Fructuós de Tarragona", "Sant Fructuós", "San Fructuoso", "Frutuoso de Tarragona", "São Frutuoso", "Augurius of Tarragona", "Eulogius of Tarragona", "Augurio y Eulogio", "Auguri i Eulogi", "Fructuosis"],
+  "hermenegild": ["King Hermigildus", "Hermenegildo", "San Hermenegildo", "Hermenegildo de Sevilla", "Hermenegild de Sevilla", "Sant Hermenegild", "Santo Hermenegildo", "Ermenegildo", "Hermenegildus", "Hermigildus", "Ermengild", "Ermenegild", "Hermenegild of Seville"],
+  "eulalia-of-barcelona": ["Eulàlia de Barcelona", "Santa Eulàlia", "Santa Eulalia", "Eulalia de Barcelona", "Eulália de Barcelona", "Santa Eulália", "Laia", "Santa Laia", "Olalla", "Santa Olalla", "Aulaire", "Eulalia of Spain", "Eulalia of Merida", "Eulalia de Mérida"],
+  "eulogius-of-cordoba": ["Eulogius of Cordova", "Eulogius the Priest of Cordova", "Eulogio de Córdoba", "San Eulogio", "Eulogi de Còrdova", "Sant Eulogi", "Eulógio de Córdova", "Santo Eulógio", "Eulogios", "Leocritia of Cordova", "Leocricia", "Lucrecia de Córdoba", "Lucretia of Cordova", "Leocrícia"],
+  "leander-of-seville": ["Leander of Hispalis", "Leandro de Sevilla", "San Leandro", "Leandre de Sevilla", "Sant Leandre", "São Leandro", "Leandro de Sevilha", "Leandro de Cartagena", "Leandros", "Leander of Spain"],
+  "pacian-of-barcelona": ["Paciano de Barcelona", "San Paciano", "Pacià de Barcelona", "Sant Pacià", "São Paciano", "Pacianus", "Pakianos", "Pacian of Spain"],
 };
 
 /** Every other form a saint may be asked for by, in a search or a chooser. */

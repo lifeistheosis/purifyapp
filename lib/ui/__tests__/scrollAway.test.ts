@@ -8,6 +8,8 @@
 // coming back over the last lines of a chapter as they are read, or never
 // coming back.
 
+import { readFileSync } from "node:fs";
+
 import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -15,14 +17,18 @@ import { closePage, here, openPage, put, settle } from "@/lib/community/__tests_
 import { SLOP_DOWN_PX, SLOP_UP_PX, TRAVEL_PX } from "@/lib/ui/followFinger";
 import {
   AWAY_AFTER_PX,
+  AWAY_ATTR,
   BACK_AFTER_PX,
   BARS_AWAY_ATTR,
   FOOT_SETTLE_MS,
+  GOING_ATTR,
   TOP_PX,
   barsInSight,
+  focusLeft,
   noteFootMoved,
   stepAway,
   useBarsAway,
+  useScrollAway,
   watchScrollAway,
   type Away,
 } from "@/lib/ui/scrollAway";
@@ -244,6 +250,32 @@ describe("a page that opens inside one address", () => {
     here.win.dispatchEvent(new Event("touchmove"));
     return pageGoes(y);
   };
+
+  // Left by the round button, Focus gave the chapter back with no bar on it at all: they had gone while it was read in Focus
+  // (the builds' checker on Android 128).
+  it.each([
+    ["the chapter's own screen", () => useScrollAway(), [AWAY_ATTR, GOING_ATTR]],
+    ["the apps' bars", () => useBarsAway("/community/"), [BARS_AWAY_ATTR]],
+  ] as const)("has every bar in sight as Focus is left, and lets them go as the reader reads on: %s", async (_, bars, attrs) => {
+    function Screen() {
+      bars();
+      return null;
+    }
+    const gone = () => attrs.filter((a) => here.doc.body.hasAttribute(a));
+    await put(createElement(Screen));
+    await readerGoes(900);
+    expect(gone()).toEqual(attrs);
+    here.win.dispatchEvent(new Event("pointerdown"));
+    await settle(16);
+    focusLeft();
+    expect(gone()).toEqual([]);
+    // The text moves as the bars take their room.
+    await pageGoes(860);
+    expect(gone()).toEqual([]);
+    await readerGoes(1300);
+    expect(gone()).toEqual(attrs);
+    expect(readFileSync("components/reader/ReaderPrefs.tsx", "utf8")).toContain("if (!focus) focusLeft();");
+  });
 
   it("has its bars in sight at once, keeps them as it goes to its own place, and lets them go as the reader reads on", async () => {
     await put(createElement(Bars));

@@ -14,15 +14,20 @@ import { useAmbience } from "@/lib/ambience/player";
 import { openAmbience } from "@/lib/ambience/sheet";
 import { cn } from "@/lib/cn";
 
+import { Board, Fire, Night, Stream } from "./SoundIcons";
 import { OptionWord, optionClass } from "./Transport";
 
-/** A sound's drawing: the sheet's tiles and the mini player. */
+/** A sound's drawing, where its painting would be too small to read: Now Playing's choices and the mini player. */
 export function AmbienceIcon({ icon, size }: { icon: AmbienceTrack["icon"]; size: number }) {
   if (icon === "rain") return <Rain size={size} className="shrink-0" />;
   if (icon === "bird") return <Bird size={size} className="shrink-0" />;
   if (icon === "sea") return <Waves size={size} className="shrink-0" />;
   if (icon === "wind") return <Wind size={size} className="shrink-0" />;
   if (icon === "bells") return <Bells size={size} className="shrink-0" />;
+  if (icon === "board") return <Board size={size} className="shrink-0" />;
+  if (icon === "fire") return <Fire size={size} className="shrink-0" />;
+  if (icon === "night") return <Night size={size} className="shrink-0" />;
+  if (icon === "stream") return <Stream size={size} className="shrink-0" />;
   return <Bell size={size} className="shrink-0" />;
 }
 
@@ -43,7 +48,7 @@ export function AmbienceIcon({ icon, size }: { icon: AmbienceTrack["icon"]; size
  *  - "bar": the mini player, while a track and a sound play together.
  *
  * A reader without Plus sees the same button with no mark on it: the Plus
- * mark is on the sheet's title and on every sound in it.
+ * mark is by the sheet's title, and its padlock on the button that plays.
  */
 export function AmbienceButton({
   variant,

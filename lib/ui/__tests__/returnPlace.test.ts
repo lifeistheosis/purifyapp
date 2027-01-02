@@ -211,8 +211,8 @@ describe("going back returns the reader to the link they tapped", () => {
     expect(saint.getBoundingClientRect().top).toBe(300);
   });
 
-  it("says it is moving the page while it does, so a page with a place of its own waits", () => {
-    // Orthodox History's own row (lib/history/scroll.ts) stands aside for it.
+  it("says it is moving the page while it does, so a long list draws all its rows at once", () => {
+    // lib/ui/useRowsNow.ts asks.
     const b = stubBrowser();
     expect(isReturning()).toBe(false);
     leaveAndComeBack(b, 3022);

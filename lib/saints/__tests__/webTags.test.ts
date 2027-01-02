@@ -49,7 +49,7 @@ const WEB = fs.readFileSync(path.join(ROOT, "components/saints/web/WebConstellat
 const t = (key: string) => (en as Record<string, string>)[key] ?? key;
 const webs = webSlugs().map((slug) => saintWeb(slug)!);
 /** How many saints have a web. A new life that names another saint adds to it: say which, where it is counted. */
-const WEBS = 139;
+const WEBS = 142;
 const nameOf = (n: WebNode) => (n.kind === "saint" ? n.person.short : n.name);
 
 describe("the line under a saint's name on his web", () => {
@@ -118,6 +118,7 @@ describe("the line under a saint's name on his web", () => {
     // 136 with January's lives (N52): the Prophet Malachi names the Forerunner, and St Polyeuctus names St Euthymius.
     // 137 with the Apostle Timothy's life (N52), which names St Paul and St John the Theologian.
     // 139 with the life of St Xenia of Rome (N52), which names St Paul, and St Xenia of St Petersburg, of the same day.
+    // 142 with the first saints of Spain (N51): St Vincent names St Hosius, and St Hermenegild and St Leander name St Gregory the Great.
     expect(webs.length).toBe(WEBS);
     let taller = 0;
     const websTaller = new Set<string>();

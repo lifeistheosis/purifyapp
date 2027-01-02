@@ -40,7 +40,7 @@ const SCREEN = "components/search/CommandPalette.tsx";
 const DOORS: Record<string, string> = {
   "components/bible/BibleSearch.tsx": 'place="bible"',
   "components/saints/SaintSearch.tsx": 'place="saints"',
-  "components/history/HistorySearch.tsx": 'place="history"',
+  "app/(app)/history/page.tsx": 'place="history"',
   "components/prayers/PrayerSearch.tsx": 'place="prayers"',
   "components/dictionary/Dictionary.tsx": 'place="dictionary"',
   "components/theology/TheologySearch.tsx": 'openSearch("theology"',
@@ -138,7 +138,8 @@ describe("each field's line", () => {
     "components/search/CommandPalette.tsx": ["placeholder={t(askOf(asked.turn))}"],
     "components/bible/BibleSearch.tsx": ['placeholderKey="bible.searchAria"'],
     "components/saints/SaintSearch.tsx": ['placeholderKey="settings.discordFavoriteSearch"'],
-    "components/history/HistorySearch.tsx": ['short ? "search.open" : "study.history.searchChurchHistory"'],
+    // On the website's wide page alone, where the field has 320px for it.
+    "app/(app)/history/page.tsx": ['placeholderKey="study.history.searchChurchHistory"'],
     "components/prayers/PrayerSearch.tsx": ['placeholderKey="search.open"'],
     "components/dictionary/Dictionary.tsx": ['placeholderKey="dictionary.filter"'],
     "components/reading/ReadingRoom.tsx": ['placeholder={t("search.open")}'],
@@ -153,11 +154,6 @@ describe("each field's line", () => {
     for (const [file, lines] of Object.entries(LINES)) {
       for (const line of lines) expect(code(file), file).toContain(line);
     }
-    // History's long line only where a tablet's row has room for it; the computer's column has the
-    // short one, and a phone none (the fifty, 10).
-    const page = code("components/history/HistoryTimelinePage.tsx");
-    expect(page.match(/<HistorySearchInline short\b/g)).toHaveLength(1);
-    expect(page.match(/<HistorySearchInline\b/g)).toHaveLength(2);
     // No English typed into a field's line.
     expect(code("components/shop/StoreClient.tsx")).not.toContain("searchPlaceholder={`Search");
   });
@@ -274,9 +270,16 @@ describe("one search on a phone's screen", () => {
     expect(discover).not.toMatch(/<SearchDoor\b|<SearchField\b/);
   });
 
-  it("leaves History's phone row Filter alone", () => {
-    const page = code("components/history/HistoryTimelinePage.tsx");
-    expect(page).toContain('<div className="mt-5 flex items-center gap-2 md:hidden">{filterButton}</div>');
+  it("leaves History the bar's magnifier alone, on a phone and in the apps at any width", () => {
+    // The field stands on the website's wide page, whose bar has no magnifier (2.2; until then a row of its own held
+    // Filter on a phone).
+    const page = code("app/(app)/history/page.tsx");
+    expect(page).toContain('className="history-find"');
+    expect(page).not.toMatch(/<MobileTopBar[^>]*\bownSearch\b/);
+    const styles = read("components/history/ages.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(styles).toMatch(/\n\.history-find \{\s*display: none;\s*\}/);
+    expect(styles.match(/\.history-find \{/g)).toHaveLength(2);
+    expect(styles).toMatch(/@media \(min-width: 768px\) \{[\s\S]*?html:not\(\.is-native\) \.history-find \{\s*display: flex;/);
   });
 
   it("draws no magnifier in the reading room's bar, whose field searches the room", () => {

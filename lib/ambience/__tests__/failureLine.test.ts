@@ -1,9 +1,9 @@
 // What a sound that could not play says, on the ambience sheet and in the
 // Plus preview (build 95, note 11).
 //
-// A reader without Plus meets the lock: every sound wears the padlock and a
-// tap opens the upgrade sheet. The failure line must never stand in its
-// place. It did: the upgrade sheet's preview plays Rain through the one
+// A reader without Plus meets the lock: the padlock stands where Play does,
+// and a tap anywhere opens the upgrade sheet. The failure line must never
+// stand in its place. It did: the upgrade sheet's preview plays Rain through the one
 // player, and when that failed (as it did in every iPhone app, the note's
 // cause) the failure was kept, and the ambience sheet behind printed "Could
 // not play" on Rain beside its padlock, which reads as a feature that does
@@ -37,6 +37,7 @@ vi.mock("@/lib/ambience/sheet", () => ({ useAmbienceSheet: () => ({ open: true, 
 vi.mock("@/lib/ambience/player", () => ({
   DEFAULT_LEVEL: 1,
   useAmbience: () => snap,
+  useAmbiencePart: (pick: (s: AmbienceSnapshot) => unknown) => pick(snap),
   layerAmbience: async () => {},
   playAmbience: async () => {},
   setAmbienceBalance: () => {},
@@ -66,7 +67,7 @@ vi.mock("@/lib/premium/plusTrySound", () => ({
   useTrySound: () => ({ feature: "ambience", startedAt: 0, ended: false }),
 }));
 
-const QUIET: AmbienceSnapshot = { playing: null, loading: null, failed: null, failedFor: null, volume: 0.55, balance: 0.4, last: null, layers: [], levels: {} };
+const QUIET: AmbienceSnapshot = { playing: null, loading: null, failed: null, failedFor: null, volume: 0.55, balance: 0.4, last: null, layers: [], levels: {}, chosen: [], paired: false, coming: null };
 
 beforeEach(() => {
   plus = true;
@@ -85,22 +86,30 @@ async function preview(): Promise<string> {
 }
 
 describe("the ambience sheet, for a reader without Plus", () => {
-  it("shows the lock on every sound and never the failure line, even after the preview's sound failed", async () => {
+  it("shows the lock where Play stands and never the failure line, even after the preview's sound failed", async () => {
     plus = false;
     for (const failedFor of ["error", "connection"] as const) {
-      snap = { ...QUIET, failed: "rain", failedFor, last: "rain" };
+      snap = { ...QUIET, failed: "rain", failedFor, last: "rain", chosen: ["rain"] };
       const html = await sheet();
       expect(html, failedFor).not.toContain("ambience.failed");
       expect(html, failedFor).not.toContain("ambience.needsConnection");
-      expect(html, failedFor).not.toContain("ambience.last");
-      // Six sounds, each with its padlock (the Plus mark's lock, an svg).
+      // Every sound is there to see, none of them lit, and one button with its padlock, which says what it is for.
       expect((html.match(/data-ambience-tile=/g) ?? []).length, failedFor).toBe(6);
-      expect((html.match(/<svg/g) ?? []).length, failedFor).toBeGreaterThanOrEqual(6);
+      expect(html, failedFor).not.toContain('aria-pressed="true"');
+      expect(html, failedFor).toMatch(/<button[^>]*aria-label="prayers\.play, plus\.badge"[^>]*data-ambience-play="locked"[^>]*><svg/);
+      // And no dial that would do nothing.
+      expect(html, failedFor).not.toContain('role="slider"');
+      expect(html, failedFor).not.toContain("player.sleep");
     }
   });
 });
 
 describe("the ambience sheet, for a reader with Plus", () => {
+  it("names the sound that failed while another plays on", async () => {
+    snap = { ...QUIET, playing: "sea", layers: ["sea"], failed: "rain", failedFor: "connection" };
+    expect(await sheet()).toContain(">ambienceNew.short.rain · ambience.needsConnection<");
+  });
+
   it("says a sound needs a connection when the website could not be reached", async () => {
     snap = { ...QUIET, failed: "rain", failedFor: "connection" };
     const html = await sheet();

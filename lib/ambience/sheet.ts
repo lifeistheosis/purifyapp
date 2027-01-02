@@ -36,7 +36,7 @@ function set(next: State) {
 
 /** `overPlayer`: opened from inside Now Playing, so it stands over it. */
 export function openAmbience(opts: { overPlayer?: boolean } = {}): void {
-  // Opened before the app was idle: the photographs start decoding now (a no-op once warm).
+  // Opened before the app was idle: the pictures start decoding now (a no-op once warm).
   void warmAmbiencePhotos();
   set({ open: true, overPlayer: Boolean(opts.overPlayer) });
 }

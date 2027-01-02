@@ -145,6 +145,10 @@ const BIBLES_LIST = "/bibles/:bible/index.json";
 // kept a short time.
 const LISTEN_SOURCE = "/audio/listen/:path*";
 const LISTEN_LIST = "/audio/listen/index.json";
+// Ambience's four newer sounds (2.1, lib/ambience/ambience.ts): on the website
+// alone and asked for by the apps, under a chant's headers. The six the apps
+// carry stand one folder up.
+const AMBIENCE_WEB_SOURCE = "/audio/ambience/web/:path*";
 
 // Native local-first build target. `BUILD_TARGET=android|ios next build` produces
 // a fully static export (out/) that Capacitor bundles into the app, so it renders
@@ -276,6 +280,11 @@ const nextConfig: NextConfig = isNative
           // has led to it since every language opened. Who reads a language well can write to us. Not permanent:
           // a page for them may stand here again (N82), and browsers keep a permanent one.
           { source: "/language-editor", destination: "/support/contact", permanent: false },
+          // 2.2 (N16): the one long timeline of Orthodox History became a page for each age. What its filter and its
+          // side wrote into the address still opens the same age and the same event. The age of one event is the event.
+          { source: "/history", has: [{ type: "query", key: "e", value: "(?<event>[a-z0-9-]+)" }], destination: "/history/:event", permanent: false },
+          { source: "/history", has: [{ type: "query", key: "era", value: "(?<age>[a-z-]+)" }], destination: "/history/ages/:age", permanent: false },
+          { source: "/history/ages/global-missions", destination: "/history/alaska-mission", permanent: false },
         ];
       },
       async headers() {
@@ -297,6 +306,7 @@ const nextConfig: NextConfig = isNative
           { source: BIBLES_SOURCE, headers: streamedMediaHeaders },
           { source: BIBLES_LIST, headers: [{ key: "Cache-Control", value: "public, max-age=300" }] },
           { source: LISTEN_SOURCE, headers: streamedMediaHeaders },
+          { source: AMBIENCE_WEB_SOURCE, headers: streamedMediaHeaders },
           { source: LISTEN_LIST, headers: [{ key: "Cache-Control", value: "public, max-age=300" }] },
         ];
       },
