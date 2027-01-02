@@ -18,14 +18,15 @@ export function DayPlate({ number, picture, lazy = false, large = false, classNa
       aria-hidden
       data-journal-plate={picture ? "icon" : "number"}
       className={cn(
-        "relative grid shrink-0 place-items-center overflow-hidden bg-fill print:hidden",
+        "relative block shrink-0 overflow-hidden bg-fill print:hidden",
         large ? "h-[140px] w-28 rounded-[14px]" : "h-[60px] w-12 rounded-[10px]",
         picture && isEngraving(picture.src) && "engraved",
         className,
       )}
     >
-      {/* Under the picture too, for one that cannot be had. */}
-      <span className={cn("font-sans font-semibold tabular-nums text-ink", large ? "text-title" : "text-title-sm")}>{number}</span>
+      {/* Under the picture too, for one that cannot be had. Placed by itself: a picture's <source> counts as a row of a grid, and
+          the number moved as the app fell back to its own icon with no signal. */}
+      <span className={cn("absolute inset-0 grid place-items-center font-sans font-semibold tabular-nums text-ink", large ? "text-title" : "text-title-sm")}>{number}</span>
       {picture ? <SaintFace key={picture.src} picture={picture} lazy={lazy} className="absolute inset-0" /> : null}
     </span>
   );
