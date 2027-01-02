@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import { ChapterReader } from "@/components/bible/ChapterReader";
 import { ChapterScreen } from "@/components/bible/ChapterScreen";
-import { LazyStudyRail } from "@/components/bible/LazyStudyRail";
 import { LicensedChapterReader } from "@/components/bible/LicensedChapterReader";
 import { MobileReaderActions } from "@/components/bible/MobileReaderActions";
 import { StudyRail } from "@/components/bible/StudyRail";
@@ -235,11 +234,8 @@ export default async function BibleChapterPage({
     )
    }
    rail={
-    !bookHasCommentary ? null : IS_STATIC_EXPORT ? (
-     <LazyStudyRail key="rail" book={book} chapter={chapterNum} empty={!hasChapterCommentary} />
-    ) : (
-     <StudyRail key="rail" commentary={commentary} />
-    )
+    // The apps' screen reads them itself; the website writes them into the page.
+    !bookHasCommentary ? null : IS_STATIC_EXPORT ? "fetched" : <StudyRail key="rail" commentary={commentary} />
    }
   />
  );
