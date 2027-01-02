@@ -4,6 +4,10 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-02
 
+- 05:27 · Overseer · The next Android build is 130. A compile run of Admin's, not published, took the number 129. Papers and his page say 130 from here on
+- 05:27 · Overseer · Community's new page looked at on the export of 0e0024115, 22 pictures: Dark, Light, Roses, 2026 Christmas, 2026 Marble, Arabic, 360 wide, letters a third larger, signed out. None wider than its screen, nothing cut. Writing a post and Pray together are still the old pages
+- 05:15 · Overseer · His page brought to Android 128, and the checklist beside it
+- 05:13 · Overseer · The free week is over, and who pays was not touched: read in the owner's own numbers, the same in RevenueCat. The chat that saw it out keeps `docs/plans/v2.1/free-week/ended.md`
 - 05:12 · Overseer · His visual checklist is renewed from Android 128. 30 of his notes done, 30 partly in, 24 not built yet, 3 no app work, each with before and after. The form for clergy is found under the editor's new tab Privacy, and the film of a prayer turned on shows its picture lighting up.
 - 05:07 · Community · Community's new page is on the branch (N44). A light list of cards, a page for one post with its replies, Ask a Priest with the clergy's answer first. Fifty posts scrolled on a slow processor lose 2 frames where Android 123 lost 8. For Android 129.
 - 05:09 · The fixes · Four small finds of 127's check are mended. A story opens every card at its head, a note opens after its last letter, a name's sheet has one Save. The iPhone's widgets are being photographed on GitHub's Mac, nothing uploaded.

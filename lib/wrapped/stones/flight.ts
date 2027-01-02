@@ -198,7 +198,7 @@ export class Flight {
     this.lives = Object.keys(this.bounds).length > 0;
     for (let i = 0; i < n; i++) {
       if (used[i]) continue;
-      // Back into the dark, from where it is.
+      // Back into the dark, from where it is. What lies there already stays there, and is never seen to fly.
       const lay = from.z[i] > DEEP * 0.5;
       to.x[i] = from.x[i] + (lay ? (roll() - 0.5) * stage.w * 0.5 : 0);
       to.y[i] = from.y[i] + (lay ? (roll() - 0.5) * stage.w * 0.5 : 0);
@@ -207,7 +207,7 @@ export class Flight {
       to.w[i] = from.w[i];
       to.h[i] = from.h[i];
       to.tone[i] = from.tone[i];
-      late[i] = lay ? roll() * 0.5 : 1;
+      late[i] = lay ? roll() * 0.5 : Infinity;
     }
     this.late = late;
     this.sway = Float32Array.from({ length: n }, () => roll() * 2 - 1);
