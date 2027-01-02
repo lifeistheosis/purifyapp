@@ -512,6 +512,42 @@ export function setSleep(next: SleepTimer): void {
   update({ sleep: next });
 }
 
+/**
+ * The voice going quiet over its last seconds, for the sleep timer (N68: "The voice stops dead when the timer ends").
+ *
+ * The level follows the clock and not the count of steps: with the screen off a phone runs a page's timers once a second at
+ * the most, and a fade counted in steps would then be cut in the middle. Only the element's own level moves. The level the
+ * reader set (`snapshot.volume`) stays as it is and is laid back on once the voice has stopped, so the next Play is as loud as
+ * before. An iPhone lets no page set an element's level: there the voice stops at its time, as it always did.
+ */
+const FADE_STEP_MS = 100;
+let fade: ReturnType<typeof setInterval> | null = null;
+
+/** Whatever is fading is as loud as the reader had it again. */
+function endFade(): void {
+  if (!fade) return;
+  clearInterval(fade);
+  fade = null;
+  if (audioEl) audioEl.volume = snapshot.volume;
+}
+
+/** Nothing happens where nothing plays. A pause or another level, set meanwhile, takes the fade away; a chapter that runs on into
+ *  the next one goes on fading, since the clock it follows is the timer's. */
+export function fadeOutVoice(seconds: number, now: () => number = Date.now): void {
+  endFade();
+  const a = audioEl;
+  if (!a || a.paused || seconds <= 0) return;
+  const from = now();
+  fade = setInterval(() => {
+    const left = Math.max(0, 1 - (now() - from) / (seconds * 1000));
+    // By the square, as the ear hears loudness: an even line sounds loud to the last second and then drops.
+    a.volume = snapshot.volume * left * left;
+  }, FADE_STEP_MS);
+}
+
+/** The reader has chosen another time, or none, while the voice was going quiet. */
+export const keepVoice = endFade;
+
 export function play(): void {
   const a = ensureElement();
   tryPlay(a);
@@ -521,6 +557,7 @@ export function pause(): void {
   wanted = false;
   clearRetry();
   if (audioEl) audioEl.pause();
+  endFade();
 }
 
 export function toggle(): void {
@@ -537,6 +574,7 @@ export function seek(t: number): void {
 
 export function setVolume(v: number): void {
   const a = ensureElement();
+  endFade();
   const clamped = Math.max(0, Math.min(1, v));
   a.volume = clamped;
   update({ volume: clamped });
@@ -557,6 +595,7 @@ export function stop(): void {
     audioEl.pause();
     audioEl.currentTime = 0;
   }
+  endFade();
   update({ playing: false, currentTime: 0 });
 }
 
@@ -578,6 +617,7 @@ export function unload(): void {
     audioEl.removeAttribute("src");
     audioEl.load();
   }
+  endFade();
   update({
     src: null,
     title: null,

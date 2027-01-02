@@ -81,7 +81,7 @@ describe("the full player: the picture and the words, never merged (drawn anew f
     expect(top).toMatch(/onClick=\{\(\) => setMoreMenu\(true\)\} aria-label=\{t\("bible\.moreActions"\)\} aria-haspopup="dialog" className="ui-icon"/);
     expect(top.indexOf("closeNowPlaying")).toBeLessThan(top.indexOf("setMoreMenu(true)"));
     // A sheet over the player: Escape and the back button are its own.
-    expect(src).toContain("const covered = sleepMenu || moreMenu || (ambienceSheet.open && ambienceSheet.overPlayer);");
+    expect(src).toContain("const covered = sleepMenu || speedMenu || moreMenu || (ambienceSheet.open && ambienceSheet.overPlayer);");
   });
 
   it("holds in ••• what the player does that has no button in that corner, Read and Share", () => {

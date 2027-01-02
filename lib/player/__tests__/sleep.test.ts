@@ -1,7 +1,7 @@
 // One sleep timer for everything that plays (1.7): the voice or a chant in
 // the app's player and the ambience under them. Now Playing and the ambience
-// sheet set the same one. When it runs out the player pauses and the
-// ambience fades; "end of the track" stays the player's, and its end fades
+// sheet set the same one. The voice goes quiet over its last seconds (N68),
+// then the player pauses and the ambience fades; "end of the track" stays the player's, and its end fades
 // the ambience too.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -15,6 +15,8 @@ const tell = () => subscribers.forEach((f) => f());
 
 vi.mock("@/lib/prayers/persistentAudioStore", () => ({
   pause: () => calls.push("pause"),
+  fadeOutVoice: (seconds: number) => calls.push(`voice ${seconds}`),
+  keepVoice: () => calls.push("keep"),
   setSleep: (next: Snap["sleep"]) => {
     audio = { ...audio, sleep: next };
     tell();
@@ -31,6 +33,9 @@ vi.mock("@/lib/ambience/player", () => ({
 
 const { SLEEP_FADE_SECONDS, getSleepTimer, isChosen, minutesLeft, setSleepTimer } = await import("@/lib/player/sleep");
 
+/** What was asked of the sound, without "be as loud as you were", which every choice of a time asks first. */
+const asked = () => calls.filter((c) => c !== "keep");
+
 beforeEach(() => {
   vi.useFakeTimers();
   calls.length = 0;
@@ -43,13 +48,17 @@ afterEach(() => {
 });
 
 describe("the sleep timer", () => {
-  it("runs for the minutes chosen, then pauses the voice and lets the ambience fade", () => {
+  it("lets the voice go quiet over its last seconds, pauses it at the minute chosen, and lets the ambience fade", () => {
     setSleepTimer({ kind: "minutes", minutes: 15 }, 1_000);
     expect(getSleepTimer()).toEqual({ kind: "minutes", minutes: 15, at: 1_000 + 15 * 60_000 });
-    vi.advanceTimersByTime(15 * 60_000 - 1);
-    expect(calls).toEqual([]);
+    vi.advanceTimersByTime((15 * 60 - SLEEP_FADE_SECONDS) * 1000 - 1);
+    expect(asked()).toEqual([]);
     vi.advanceTimersByTime(1);
-    expect(calls).toEqual(["pause", `fade ${SLEEP_FADE_SECONDS}`]);
+    expect(asked()).toEqual([`voice ${SLEEP_FADE_SECONDS}`]);
+    vi.advanceTimersByTime(SLEEP_FADE_SECONDS * 1000 - 1);
+    expect(asked()).toHaveLength(1);
+    vi.advanceTimersByTime(1);
+    expect(asked()).toEqual([`voice ${SLEEP_FADE_SECONDS}`, "pause", `fade ${SLEEP_FADE_SECONDS}`]);
     expect(SLEEP_FADE_SECONDS).toBe(8);
     expect(getSleepTimer()).toEqual({ kind: "off" });
   });
@@ -63,7 +72,18 @@ describe("the sleep timer", () => {
     setSleepTimer({ kind: "minutes", minutes: 30 });
     setSleepTimer({ kind: "off" });
     vi.advanceTimersByTime(60 * 60_000);
-    expect(calls).toEqual([]);
+    expect(asked()).toEqual([]);
+  });
+
+  it("gives the voice its level back when another time, or Off, is chosen while it goes quiet", () => {
+    setSleepTimer({ kind: "minutes", minutes: 5 });
+    vi.advanceTimersByTime(5 * 60_000 - 3_000);
+    expect(asked()).toEqual([`voice ${SLEEP_FADE_SECONDS}`]);
+    calls.length = 0;
+    setSleepTimer({ kind: "off" });
+    expect(calls).toEqual(["keep"]);
+    vi.advanceTimersByTime(60 * 60_000);
+    expect(asked()).toEqual([]);
   });
 
   it("outlives the track being put away, since it times the ambience too", () => {
@@ -82,7 +102,7 @@ describe("the sleep timer", () => {
     // The player's ended handler: it stops, keeps the track, and drops the timer.
     audio = { ...audio, playing: false, sleep: { kind: "off" } };
     tell();
-    expect(calls).toEqual([`fade ${SLEEP_FADE_SECONDS}`]);
+    expect(asked()).toEqual([`fade ${SLEEP_FADE_SECONDS}`]);
     expect(getSleepTimer()).toEqual({ kind: "off" });
   });
 
@@ -90,7 +110,7 @@ describe("the sleep timer", () => {
     setSleepTimer({ kind: "end" });
     audio = { src: null, playing: false, sleep: { kind: "off" } };
     tell();
-    expect(calls).toEqual([]);
+    expect(asked()).toEqual([]);
     expect(getSleepTimer()).toEqual({ kind: "off" });
   });
 

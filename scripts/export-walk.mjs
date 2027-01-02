@@ -4792,12 +4792,13 @@ await section(35, async () => {
   must(Boolean(before?.more), "••• stands in the top bar");
   await page.screenshot({ path: path.join(SHOTS, "now-playing-controls-390.png") });
 
-  // Speed goes up a step at a tap, and is kept on the device.
+  // Speed opens its list (N68), and the speed chosen there is kept on the device.
   await tap(page.locator(`${NP} button[aria-label^="${w.speed}: "]`).first());
-  await page.waitForTimeout(400);
+  await tap(page.locator('[data-speed="1.25"]').first());
+  await page.waitForTimeout(900);
   const faster = await player();
   const kept = await page.evaluate(() => window.localStorage.getItem("purify:player.speed"));
-  must(faster?.speed === `${w.speed}: 1.25×` && kept === "1.25", `a tap on Speed reads at 1.25, kept on the device (${faster?.speed ?? "no Speed"}, stored ${kept})`);
+  must(faster?.speed === `${w.speed}: 1.25×` && kept === "1.25", `1.25 chosen in Speed's list reads at 1.25, kept on the device (${faster?.speed ?? "no Speed"}, stored ${kept})`);
 
   // ••• holds Save for offline, the sleep timer, Ambience and Share.
   await tap(page.locator(`${NP} button[aria-label="${w.more}"]`).first());

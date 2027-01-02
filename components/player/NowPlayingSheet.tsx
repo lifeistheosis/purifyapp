@@ -19,9 +19,9 @@ import { WORDS_BUILT_CLOSED, buildsLongWords, captionWordCount, verseOf } from "
 import { useSungLines } from "@/lib/player/clock";
 import { closeNowPlaying, primeNowPlayingView, setPlayerView, useNowPlayingSheet } from "@/lib/player/sheet";
 import { useSleepTimer } from "@/lib/player/sleep";
-import { nextSpeed, saveSpeed, speedText } from "@/lib/player/speed";
+import { speedText } from "@/lib/player/speed";
 import { playingOf, readHref, shareHref } from "@/lib/player/steps";
-import { seek, setLoopMode, setRate, usePersistentAudio, type LoopMode } from "@/lib/prayers/persistentAudioStore";
+import { seek, setLoopMode, usePersistentAudio, type LoopMode } from "@/lib/prayers/persistentAudioStore";
 import { useAndroidBack } from "@/lib/platform/useAndroidBack";
 import { focusablesIn, nextIndex } from "@/lib/ui/focusTrap";
 import { lockBodyScroll, unlockBodyScroll } from "@/lib/ui/overlay";
@@ -34,6 +34,7 @@ import { PlayerMoreSheet } from "./PlayerMore";
 import { PlayerTransport } from "./PlayerSteps";
 import { PlayingPicture, pictureShape } from "./PlayingPicture";
 import { SleepTimerSheet } from "./SleepTimerSheet";
+import { SpeedSheet } from "./SpeedSheet";
 import { SaveOffline, SaveOfflineNote } from "./SaveOffline";
 import { OptionWord, PositionBar, optionClass } from "./Transport";
 
@@ -94,11 +95,12 @@ export function NowPlayingSheet() {
   // Put away by a link, to another page: the picture stays (pictureFlight.ts).
   const leavesRef = useRef(false);
   const [sleepMenu, setSleepMenu] = useState(false);
+  const [speedMenu, setSpeedMenu] = useState(false);
   const [moreMenu, setMoreMenu] = useState(false);
   const sleep = useSleepTimer();
   const ambienceSheet = useAmbienceSheet();
   // A sheet stands over the player: Escape is that sheet's.
-  const covered = sleepMenu || moreMenu || (ambienceSheet.open && ambienceSheet.overPlayer);
+  const covered = sleepMenu || speedMenu || moreMenu || (ambienceSheet.open && ambienceSheet.overPlayer);
   // The ambience closed over the player is still on the screen while its close
   // runs: the words wait for it to go (build 97 note 10, Updates 67).
   const ambienceLeaving = useAmbienceLeaving() && ambienceSheet.overPlayer;
@@ -440,12 +442,9 @@ export function NowPlayingSheet() {
                 <button
                   type="button"
                   data-player-option="speed"
-                  onClick={() => {
-                    const next = nextSpeed(audio.rate);
-                    saveSpeed(next);
-                    setRate(next);
-                  }}
+                  onClick={() => setSpeedMenu(true)}
                   aria-label={`${t("player.speed")}: ${speed}`}
+                  aria-haspopup="dialog"
                   className={optionClass(audio.rate !== 1)}
                 >
                   <span aria-hidden className="np-figure">
@@ -484,6 +483,7 @@ export function NowPlayingSheet() {
       />
       {/* The one timer for the voice, a chant and the ambience (lib/player/sleep.ts), as the reader's dock opens it. */}
       <SleepTimerSheet open={sleepMenu} onClose={() => setSleepMenu(false)} layer="over-player" />
+      <SpeedSheet open={speedMenu} onClose={() => setSpeedMenu(false)} layer="over-player" />
     </div>
   );
 }

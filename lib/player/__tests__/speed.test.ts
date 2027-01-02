@@ -14,7 +14,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { SPEEDS, SPEED_KEY, nextSpeed, parseSpeed, readSpeed, speedText } from "@/lib/player/speed";
+import { SPEEDS, SPEED_KEY, parseSpeed, readSpeed, speedText } from "@/lib/player/speed";
 
 const root = join(__dirname, "..", "..", "..");
 const read = (path: string) => readFileSync(join(root, path), "utf8").replace(/\r\n/g, "\n");
@@ -24,14 +24,16 @@ describe("the speeds", () => {
     expect([...SPEEDS]).toEqual([0.75, 1, 1.25, 1.5, 2]);
   });
 
-  it("go up one at a tap, and round from 2 to 0.75", () => {
-    expect(nextSpeed(1)).toBe(1.25);
-    expect(nextSpeed(1.25)).toBe(1.5);
-    expect(nextSpeed(1.5)).toBe(2);
-    expect(nextSpeed(2)).toBe(0.75);
-    expect(nextSpeed(0.75)).toBe(1);
-    // A speed from elsewhere comes back to 1.
-    expect(nextSpeed(0.5)).toBe(1);
+  // N68: one tap went one step up and round again, so from 1 to 0.75 a reader heard three speeds they had not asked for.
+  it("stand in one list, from the full player and from the reader's dock, each a tap away", () => {
+    const list = read("components/player/SpeedSheet.tsx");
+    expect(list).toContain("{SPEEDS.map((speed) => {");
+    expect(list).toMatch(/saveSpeed\(speed\);\s*setRate\(speed\);\s*onClose\(\);/);
+    // A finger's height for each, and the one that is on says so to the eye and to a screen reader.
+    expect(list).toContain("min-h-12");
+    expect(list).toContain("aria-pressed={on}");
+    expect(read("components/player/NowPlayingSheet.tsx")).toContain('<SpeedSheet open={speedMenu} onClose={() => setSpeedMenu(false)} layer="over-player" />');
+    expect(read("components/bible/ReaderDock.tsx")).toContain("<SpeedSheet open={speedOpen} onClose={() => setSpeedOpen(false)} />");
   });
 
   it("are written in the reader's own figures", () => {
@@ -54,10 +56,8 @@ describe("the reader's speed, on the device", () => {
     expect(readSpeed()).toBe(1);
   });
 
-  it("is kept under its own key, and saved when Speed is tapped", () => {
+  it("is kept under its own key", () => {
     expect(SPEED_KEY).toBe("purify:player.speed");
-    const sheet = read("components/player/NowPlayingSheet.tsx");
-    expect(sheet).toMatch(/const next = nextSpeed\(audio\.rate\);\s*saveSpeed\(next\);\s*setRate\(next\);/);
   });
 
   it("is what every chapter read aloud starts at, and today's readings too", () => {

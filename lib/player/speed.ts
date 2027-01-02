@@ -48,12 +48,6 @@ export function saveSpeed(speed: Speed): void {
   }
 }
 
-/** One tap on Speed: the next speed up, and after 2 round again to 0.75. A speed not on the list goes to 1. */
-export function nextSpeed(current: number): Speed {
-  const at = (SPEEDS as readonly number[]).indexOf(current);
-  return at < 0 ? 1 : SPEEDS[(at + 1) % SPEEDS.length];
-}
-
 /** "1×", "1.25×", in the reader's own figures ("1,25×" in German). */
 export function speedText(speed: number, locale: string): string {
   let figure: string;

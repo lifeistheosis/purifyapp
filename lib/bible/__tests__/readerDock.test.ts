@@ -87,9 +87,9 @@ describe("the dock", () => {
     expect(DOCK).not.toMatch(/dock-fade|--pill-lift/);
   });
 
-  it("offers Speed for a chapter read aloud alone, as Now Playing does, and saves it", () => {
+  it("offers Speed for a chapter read aloud alone, as Now Playing does, and opens its list", () => {
     expect(DOCK).toContain('const speedShown = playingOf(audio.src)?.kind === "chapter";');
-    expect(DOCK).toMatch(/const step = nextSpeed\(audio\.rate\);\s*saveSpeed\(step\);\s*setRate\(step\);/);
+    expect(DOCK).toMatch(/onClick=\{\(\) => setSpeedOpen\(true\)\}\s*aria-haspopup="dialog"/);
   });
 
   it("offers Listen in Speed's place where this chapter has a reading that is not the one loaded", () => {

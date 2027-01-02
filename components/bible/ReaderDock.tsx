@@ -39,6 +39,7 @@ import { AmbienceButton } from "@/components/player/AmbienceButton";
 import { CoverArt } from "@/components/player/CoverArt";
 import { GlideName } from "@/components/player/GlideName";
 import { SleepTimerSheet } from "@/components/player/SleepTimerSheet";
+import { SpeedSheet } from "@/components/player/SpeedSheet";
 import { clock } from "@/components/player/Transport";
 import { ChevronDown } from "@/components/ui/icons/ChevronDown";
 import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
@@ -52,9 +53,9 @@ import { textDir } from "@/lib/i18n/textDir";
 import { noteCarryFrom } from "@/lib/player/carry";
 import { openNowPlaying } from "@/lib/player/sheet";
 import { minutesLeft, useSleepTimer } from "@/lib/player/sleep";
-import { SPEEDS, nextSpeed, saveSpeed, speedText } from "@/lib/player/speed";
+import { SPEEDS, speedText } from "@/lib/player/speed";
 import { playingOf } from "@/lib/player/steps";
-import { pause, play, setRate, usePersistentAudio } from "@/lib/prayers/persistentAudioStore";
+import { pause, play, usePersistentAudio } from "@/lib/prayers/persistentAudioStore";
 import { emWidth } from "@/lib/reading/coverText";
 import { noteFootMoved } from "@/lib/ui/scrollAway";
 import { useVoiceName } from "@/lib/voices/reads";
@@ -140,6 +141,7 @@ export function ReaderDock({
   const audio = usePersistentAudio();
   const sleep = useSleepTimer();
   const [sleepOpen, setSleepOpen] = useState(false);
+  const [speedOpen, setSpeedOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const surfaceRef = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLDivElement>(null);
@@ -376,11 +378,8 @@ export function ReaderDock({
                     ) : null}
                     <button
                       type="button"
-                      onClick={() => {
-                        const step = nextSpeed(audio.rate);
-                        saveSpeed(step);
-                        setRate(step);
-                      }}
+                      onClick={() => setSpeedOpen(true)}
+                      aria-haspopup="dialog"
                       aria-label={`${t("player.speed")}: ${speed}`}
                       className={cn(
                         "tap-press hit-44 grid min-h-8 shrink-0 place-items-center rounded-pill px-2 tabular-nums *:[grid-area:1/1]",
@@ -479,6 +478,7 @@ export function ReaderDock({
       ) : null}
 
       <SleepTimerSheet open={sleepOpen} onClose={() => setSleepOpen(false)} />
+      <SpeedSheet open={speedOpen} onClose={() => setSpeedOpen(false)} />
     </>
   );
 }
