@@ -1,10 +1,11 @@
 // The band at a profile's top (N41): every banner color has its own cloth and its own hem, every moving banner is that
-// cloth's threads lit, every effect is a small scene on it. All of it is pictures in text, drawn once.
+// cloth's threads lit, every effect is a small scene on it. All of it is drawn in the page itself, as text.
 //
-// What a reader would notice if this broke: a banner or an effect they chose showing nothing, or two of them alike.
+// What a reader would notice if this broke: a banner or an effect they chose showing nothing, or two of them alike, and a
+// profile that is slow to open again (N47).
 import { describe, expect, it } from "vitest";
 
-import { bandOf } from "@/components/community/profile/art/band";
+import { bandOf, laid, type Woven } from "@/components/community/profile/art/band";
 import { CLOTH_IDS, clothTile } from "@/components/community/profile/art/cloths";
 import { HEM, HEM_IDS, hemTile } from "@/components/community/profile/art/hems";
 import { tonesOf } from "@/components/community/profile/art/ornament";
@@ -13,9 +14,8 @@ import { BANNER_COLORS, BANNER_MOTIONS, EFFECTS, GREYS, SEASONAL_EFFECTS, THEMES
 
 const NONE: Cosmetics = { bannerColor: null, bannerUrl: null, themePrimary: null, themeAccent: null, decoration: null, effect: null, nameColor: null, bannerMotion: null };
 const band = (c: Partial<Cosmetics>) => bandOf({ ...NONE, ...c });
-const picture = (w: Record<string, string | undefined>) => decodeURIComponent(w.backgroundImage ?? w["--w-light"] ?? "");
 /** The drawing without its colors: what the cloth is woven in. */
-const weave = (w: Record<string, string | undefined>) => picture(w).replace(/#[0-9a-f]{3,8}/gi, "");
+const weave = (w: Woven) => w.draw.replace(/#[0-9a-f]{3,8}/gi, "");
 
 describe("the cloths", () => {
   it("every color Purify offers has a cloth of its own, and so has each of the greys", () => {
@@ -30,8 +30,8 @@ describe("the cloths", () => {
   it("a color of the reader's own, which no cloth is named for, wears the plain tracery in that color; a pale one is drawn darker than it", () => {
     for (const hex of ["#123456", "#f5d0c5", "#ffffff", "#000000"]) {
       const b = band({ bannerColor: hex });
-      expect(b.cloth).toMatchObject({ backgroundColor: hex });
-      expect(picture(b.cloth)).toContain("<svg");
+      expect(b.cloth.ground).toBe(hex);
+      expect(weave(b.cloth)).toBe(weave(band({}).cloth).replace(/var\(--w-\w+\)/g, ""));
       expect(b.deep).toMatch(/^#[0-9a-f]{6}$/);
     }
   });
@@ -46,10 +46,14 @@ describe("the cloths", () => {
     for (const id of HEM_IDS) expect(hemTile(id, tones).h, id).toBe(HEM);
   });
 
-  it("is the plain cloth in the look's own colors where nothing is chosen, once in light and once in shade", () => {
+  it("is the plain cloth in the look's own colors where nothing is chosen: its threads are the stylesheet's, and it has no ground of its own", () => {
     const b = band({});
     expect(b.color).toBeNull();
-    for (const w of [b.cloth, b.hem]) expect(Object.keys(w)).toEqual(["--w-light", "--w-shade", "backgroundSize"]);
+    for (const w of [b.cloth, ...b.hem]) {
+      expect(w.ground).toBeUndefined();
+      expect(w.draw).toContain("var(--w-line)");
+      expect(w.draw).not.toMatch(/#[0-9a-f]{3}/i);
+    }
     expect(b.lit).toBeNull();
   });
 });
@@ -64,21 +68,51 @@ describe("the moving banners", () => {
           continue;
         }
         expect(lit?.light).toBe(bannerMotion);
-        expect(picture(lit!.rest)).toMatch(/<mask id='m'.*mask='url\(#m\)'/);
-        // No light is pooled behind them (.claude/rules/design.md, "No spotlight, no glow").
-        expect(picture(lit!.rest)).not.toMatch(/radialGradient|filter|blur/);
+        // One for every look, or on the plain cloth one for the dark looks and one for the light.
+        expect(lit!.rest.map((w) => w.looks)).toEqual(bannerColor ? [undefined] : ["dark", "light"]);
+        for (const w of [...lit!.rest, ...(lit!.turn ?? [])]) {
+          expect(laid(w, "x")).toMatch(/<mask id="xm".*fill="url\(#xp\)" mask="url\(#xm\)"/);
+          // No light is pooled behind them (.claude/rules/design.md, "No spotlight, no glow").
+          expect(laid(w, "x")).not.toMatch(/radialGradient|filter|blur/);
+        }
       }
     }
   });
 
-  it("lie thread on thread: an odd number of repeats across, so the middle of both is the middle of one", () => {
-    for (const bannerMotion of ["shimmer", "aurora"]) {
+  it("lie thread on thread: the same repeat as the cloth's own, whatever the paint runs over", () => {
+    for (const bannerMotion of BANNER_MOTIONS.filter((m) => m !== "drift")) {
       const { cloth, lit } = band({ bannerColor: "#7d1d27", bannerMotion });
-      const [w, h] = (cloth as { backgroundSize: string }).backgroundSize.split(" ").map(parseFloat);
-      const [lw, lh] = (lit!.rest as { backgroundSize: string }).backgroundSize.split(" ").map(parseFloat);
-      expect((lw / w) % 2, bannerMotion).toBe(1);
-      expect(lh / h, bannerMotion).toBe(1);
+      for (const w of [...lit!.rest, ...(lit!.turn ?? [])]) {
+        expect([w.w, w.h], bannerMotion).toEqual([cloth.w, cloth.h]);
+        expect(weave(w).replace(/fill=""/g, ""), bannerMotion).toBe(weave(cloth).replace(/fill=""/g, ""));
+      }
     }
+  });
+});
+
+describe("how a drawing is laid", () => {
+  const all = (name: string) => [
+    ...[...CLOTH_IDS.map((id) => clothTile(id, tonesOf("#7d1d27"))), ...HEM_IDS.map((id) => hemTile(id, tonesOf("#7d1d27")))].map((t) => laid(t, name)),
+    ...BANNER_MOTIONS.flatMap((bannerMotion) => band({ bannerColor: "#4a4a52", bannerMotion }).lit?.rest ?? []).map((w) => laid(w, name)),
+    ...[...EFFECTS, ...SEASONAL_EFFECTS].flatMap((e) => sceneOf(e).map((s) => laid(s.tile, name, s.lie === "hem" ? "foot" : "top"))),
+  ];
+
+  it("every part it names is its own: two cards on one page never paint with each other's cloth", () => {
+    for (const text of all("one")) {
+      const ids = [...text.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
+      const used = [...text.matchAll(/(?:url\(#|href="#)([^")]+)/g)].map((m) => m[1]);
+      expect(text).not.toContain("~");
+      expect(ids.length).toBeGreaterThan(0);
+      expect(new Set(ids).size).toBe(ids.length);
+      for (const id of ids) expect(id.startsWith("one")).toBe(true);
+      for (const u of used) expect(ids).toContain(u);
+    }
+  });
+
+  it("from the middle of the foot, so that a whole row stands on the hem; from the middle of the top for what falls", () => {
+    const t = clothTile("roundels", tonesOf("#7d1d27"));
+    expect(laid(t, "a")).toMatch(/^<svg x="50%" y="100%" overflow="visible"><pattern id="a" patternUnits="userSpaceOnUse" x="-56" y="-112" width="112" height="112">/);
+    expect(laid(t, "a", "top")).toMatch(/^<svg x="50%" y="0" overflow="visible"><pattern id="a" patternUnits="userSpaceOnUse" x="-56" y="0" width="112" height="112">/);
   });
 });
 
@@ -90,12 +124,12 @@ describe("the effects", () => {
       expect(sheets.length, e).toBeGreaterThan(0);
       expect(sheets.length, e).toBeLessThan(4);
       for (const s of sheets) {
-        expect(picture(s.woven), e).toContain("<svg");
-        expect(picture(s.woven), e).not.toMatch(/NaN|undefined|filter|radialGradient/);
+        expect(s.tile.draw.length, e).toBeGreaterThan(100);
+        expect(s.tile.draw, e).not.toMatch(/NaN|undefined|filter|radialGradient/);
         // Everything has come to rest within ten seconds.
         expect(s.ms, e).toBeLessThanOrEqual(10_000);
       }
-      seen.add(sheets.map((s) => picture(s.woven)).join());
+      seen.add(sheets.map((s) => s.tile.draw).join());
     }
     expect(seen.size).toBe(EFFECTS.length + SEASONAL_EFFECTS.length);
   });

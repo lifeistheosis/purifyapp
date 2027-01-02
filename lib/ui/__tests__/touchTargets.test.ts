@@ -721,9 +721,9 @@ describe("touch targets", () => {
     expect(mouseOnly("hidden size-9 md:grid")).toBe(false);
     expect(mouseOnly("md:hidden pointer-fine:flex")).toBe(false);
     expect(fingerClasses("size-11 [@media(pointer:fine)]:size-7")).toBe("size-11");
-    // The four small ones, 44 to the touch.
+    // The small ones, 44 to the touch. Community's close on a linked post was the fourth: a link opens the post's own page
+    // from 2.1, and its Back is measured with the rest of it (./gateRunOne.test.ts).
     const has = (file: string, text: string) => expect(readFileSync(join(ROOT, file), "utf8"), file).toContain(text);
-    has("components/community/CommunityClient.tsx", 'className="hit-44 absolute -right-2 top-1 inline-flex size-9 items-center');
     // A study's step link is 44 tall in its own box now (the gate's first run measured its 26; lib/theology/__tests__/studyGate.test.ts).
     has("components/theology/TopicReader.tsx", 'className="tap-press inline-flex min-h-11 max-w-full items-center gap-[9px]');
     has("components/prayers/NowPlayingBar.tsx", 'className="tap-press hit-44 flex min-w-0 flex-1 items-center gap-3 text-start"');
@@ -804,9 +804,9 @@ describe("touch targets", () => {
     expect(writtenSmall('className="max-h-[30px]"')).toBe(false);
     // The three found on 2026-11-10 are 44 now; the composer's Share a line pill, one of them, went
     // in 2.1 (the fifty, 34: one way to write at the top of the feed).
-    const composer = readFileSync(join(ROOT, "components/community/CommunityClient.tsx"), "utf8");
-    expect((composer.match(/min-h-\[44px\]/g) ?? []).length).toBeGreaterThanOrEqual(1);
-    expect(composer).not.toContain("min-h-[42px]");
+    const composer = readFileSync(join(ROOT, "components/community/feed/Composer.tsx"), "utf8");
+    const field = /data-compose-open="field"[\s\S]*?className="([^"]*)"/.exec(composer)?.[1] ?? "";
+    expect(Number(/\bmin-h-\[(\d+)px\]/.exec(field)?.[1])).toBeGreaterThanOrEqual(44);
     expect(readFileSync(join(ROOT, "components/search/SearchRows.tsx"), "utf8")).toContain("ui-row");
   });
 

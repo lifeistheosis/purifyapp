@@ -12,7 +12,7 @@ const none = { title: null, body: null, quote_text: null, quote_source: null, qu
 const LONG = "I moved here in the autumn and did not know a soul. The first Sunday I stood at the back and left before the coffee. The second Sunday a woman with a basket asked my name, and the third Sunday she asked for me by it.\n\nI write this for whoever is standing at the back this week. Stay for the coffee. It is not very good coffee, and nobody minds that you do not know when to stand.\n\nSince then I have been to two name days and one funeral, and I have learned to make the bread.";
 
 const ROWS = (now) => [
-  { id: ID.feast, ...who("Purify"), kind: "discussion", category: "feast", feast_slug: "seraphim-of-sarov", feast_calendar: "new", title: "Today we remember St. Seraphim of Sarov", body: "Share a thought, a prayer, or a line from their life that has stayed with you.", reply_count: 6, like_count: 14, h: 4 },
+  { id: ID.feast, ...who("Purify"), kind: "discussion", category: "feast", feast_slug: "seraphim-of-sarov", feast_calendar: "new", title: "Today we remember St. Seraphim of Sarov", body: "Share a thought, a prayer, or a line from their life that has stayed with you.", reply_count: 6, like_count: 14, h: 4, pinned: 4 },
   { id: ID.notice, ...who("Purify"), kind: "discussion", title: "A new home for Community", body: "The page is lighter now, and a post opens on a page of its own. Tell us what you think in the replies.", reply_count: 11, like_count: 23, h: 30, pinned: 20 },
   { id: ID.question, ...who("Basil"), kind: "discussion", category: "question", title: "My first visit on Sunday", body: "I have never been inside an Orthodox church. Is there anything I should know before I go?", reply_count: 4, like_count: 9, clergy_reply_count: 1, h: 1.2 },
   { id: ID.verse, ...who("Nina"), kind: "scripture", body: "I keep coming back to this one in the dark weeks of the year.", quote_text: "And the light shineth in darkness; and the darkness comprehended it not.", quote_source: "John 1:5", quote_href: "/bible/john/1/#v5", reply_count: 2, like_count: 12, h: 3 },
@@ -43,6 +43,37 @@ export function community(now, { empty = false, mine = true } = {}) {
   };
   for (const p of all) out[`/api/community/posts/${p.id}/replies`] = { replies: p.reply_count ? replies(p.id, now) : [] };
   return out;
+}
+/** The same Community, alive: a like, a candle, an answer, an edit, a deletion and a new post are kept and given back, as the
+ *  server does. `log` holds every write, `next` the status the next write is answered with (a refusal), `down` cuts the line. */
+export function living(now, o = {}) {
+  const posts = ROWS(now), own = new Set([ID.mine]), ownReplies = new Set(), log = [], at = { next: null, down: false, n: 0 };
+  const held = { p: { [ID.long]: 1 }, r: {} }, lit = { p: { [ID.verse]: ["amen"] }, r: {} };
+  const threads = new Map(posts.map((p) => [p.id, p.reply_count ? replies(p.id, now) : []]));
+  const fresh = Array.from({ length: 8 }, (_, i) => `71a2d1e5-0000-4000-8000-0000000001${String(i).padStart(2, "0")}`), told = Array.from({ length: 12 }, (_, i) => `81a2d1e5-0000-4000-8000-0000000001${String(i).padStart(2, "0")}`);
+  const reply = (id) => [...threads.values()].flat().find((r) => r.id === id), stamp = () => new Date(now + ++at.n * 1000).toISOString();
+  const body = (q) => { try { return q.postDataJSON() ?? {}; } catch { return {}; } };
+  const write = (u, q, done) => { const b = body(q); log.push({ do: q.method(), to: u.pathname.replace(/\/$/, ""), ...b }); if (at.next) { const r = at.next; at.next = null; return { __status: r.status, ...r.body }; } return done(b); };
+  const counted = (x, b, side, id) => { const was = held[side][id] ?? 0, to = b.target ?? 0; x.like_count += (to === 1) - (was === 1); held[side][id] = to || undefined; return { ok: true, mine: to || null, likeCount: x.like_count, dislikeCount: 0 }; };
+  const KINDS = ["amen", "praying", "glory"], FIELD = { amen: "amen_count", praying: "praying_count", glory: "glory_count" };
+  const out = {
+    "/api/community/posts": (u, q) => {
+      if (q.method() === "POST") return write(u, q, (b) => { const p = { ...none, ...who("Catherine"), id: fresh.shift(), kind: b.kind ?? "discussion", title: b.title || null, body: b.body || null, category: b.category ?? null, chapter_ref: b.chapterRef ?? null, created_at: stamp(), edited_at: null }; posts.splice(posts.findIndex((x) => !x.pinned_at), 0, p); own.add(p.id); threads.set(p.id, []); return { ok: true, id: p.id }; });
+      const one = u.searchParams.get("post"), kind = u.searchParams.get("category");
+      return { posts: posts.filter((p) => (one ? p.id === one : !kind || p.category === kind)), nextCursor: null, hasMore: false };
+    },
+    "/api/community/mine": () => ({ postIds: [...own], replyIds: [...ownReplies], reactions: { posts: { ...held.p }, replies: { ...held.r } }, responses: { posts: { ...lit.p }, replies: { ...lit.r } }, moderator: Boolean(o.staff), owner: Boolean(o.owner), tagged: [] }),
+    "/api/community/reactions": (u, q) => write(u, q, (b) => (b.postId ? counted(posts.find((p) => p.id === b.postId), b, "p", b.postId) : counted(reply(b.replyId), b, "r", b.replyId))),
+    "/api/community/responses": (u, q) => write(u, q, (b) => { const side = b.postId ? "p" : "r", id = b.postId ?? b.replyId, x = b.postId ? posts.find((p) => p.id === id) : reply(id), mine = new Set(lit[side][id] ?? []); if (b.on !== mine.has(b.kind)) x[FIELD[b.kind]] = (x[FIELD[b.kind]] ?? 0) + (b.on ? 1 : -1); if (b.on) mine.add(b.kind); else mine.delete(b.kind); lit[side][id] = KINDS.filter((k) => mine.has(k)); return { ok: true, counts: Object.fromEntries(KINDS.map((k) => [k, x[FIELD[k]] ?? 0])), mine: lit[side][id] }; }),
+    "/api/community/report": (u, q) => write(u, q, () => ({ ok: true })), "/api/community/block": (u, q) => write(u, q, () => ({ ok: true })), "/api/community/mute": (u, q) => write(u, q, () => ({ ok: true })), "/api/community/moderation": (u, q) => (q.method() === "GET" ? { waiting: 3, reports: 2, held: 1 } : write(u, q, (b) => { const p = posts.find((x) => x.id === b.id); if (p && b.action === "pin") p.pinned_at = stamp(); if (p && b.action === "unpin") p.pinned_at = null; return { ok: true }; })),
+    "/api/campaigns/open": { open: true, parts: {} },
+  };
+  for (const id of [...posts.map((p) => p.id), ...fresh]) {
+    out[`/api/community/posts/${id}`] = (u, q) => write(u, q, (b) => { const i = posts.findIndex((p) => p.id === id); if (q.method() === "DELETE") { const answered = (threads.get(id) ?? []).length > 0; if (answered) Object.assign(posts[i], { removed_by_author: true, title: null, body: null, author_name: "", author_handle: null, author_avatar: null }); else posts.splice(i, 1); return { ok: true, outcome: answered ? "withdrawn" : "deleted" }; } Object.assign(posts[i], { ...(b.title !== undefined ? { title: b.title } : {}), ...(b.body !== undefined ? { body: b.body } : {}), edited_at: stamp() }); return { ok: true, post: { title: posts[i].title, body: posts[i].body, edited_at: posts[i].edited_at } }; });
+    out[`/api/community/posts/${id}/replies`] = (u, q) => q.method() === "GET" ? { replies: threads.get(id) ?? [] } : write(u, q, (b) => { const r = { id: told.shift(), post_id: id, body: b.body, ...who("Catherine"), like_count: 0, dislike_count: 0, created_at: stamp(), author_muted: false, edited_at: null, removed_by_author: false, amen_count: 0, praying_count: 0, glory_count: 0 }; (threads.get(id) ?? []).push(r); ownReplies.add(r.id); const p = posts.find((x) => x.id === id); if (p) p.reply_count += 1; return { ok: true, id: r.id }; });
+  }
+  for (const id of [...[...threads.values()].flat().map((r) => r.id), ...told]) out[`/api/community/replies/${id}`] = (u, q) => write(u, q, (b) => { const r = reply(id), list = threads.get(r.post_id); if (q.method() === "DELETE") { list.splice(list.indexOf(r), 1); const p = posts.find((x) => x.id === r.post_id); p.reply_count -= 1; return { ok: true, outcome: "deleted" }; } Object.assign(r, { body: b.body, edited_at: stamp() }); return { ok: true, reply: { body: r.body, edited_at: r.edited_at } }; });
+  return { answers: out, log, at, posts, threads };
 }
 /** The day of the samples: the feast of St. Seraphim, January 2, 9:20 in New York. */
 export const DAY = "2027-01-02";

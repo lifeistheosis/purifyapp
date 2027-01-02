@@ -183,3 +183,29 @@ html[data-input="keyboard"] .hour-field:focus-visible {
 :where([data-motion="reduce"]) .hour-pair[data-live] :is(.hour-picture, .hour-sky::before) {
  transition: none;
 }
+/* The next feast or fast, as a leaf of the calendar before its name (./ChurchDays.tsx): the month over the day. It grows with
+   the reader's letters and with a long month. Lit while the phone is going to speak of it. */
+.day-leaf {
+ display: grid;
+ min-width: 48px;
+ min-height: 48px;
+ align-content: center;
+ justify-items: center;
+ padding: 4px 6px 5px;
+ border-radius: 10px;
+ background: var(--fill);
+ color: var(--quiet);
+ font-variant-numeric: tabular-nums;
+}
+.day-leaf > small {
+ font-size: 13px;
+ line-height: 1.2;
+}
+.day-leaf > b {
+ font-size: 17px;
+ font-weight: 600;
+ line-height: 1.2;
+}
+.day-leaf[data-on] > b {
+ color: var(--ink);
+}

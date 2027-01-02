@@ -1,6 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
 
+import { GET as versesOf } from "@/app/api/bible/verse/route";
 import { excerptOf, verseRef } from "../publicProfile";
 import { buildProfile, type ProfileRow } from "../server";
 
@@ -126,6 +128,7 @@ describe("the public profile", () => {
         "favoriteVerse",
         "handle",
         "joinedAt",
+        "laterBadges",
         "links",
         "name",
         "nameDay",
@@ -150,8 +153,22 @@ describe("the public profile", () => {
     const { profile, subscribed } = await buildProfile(fakeAdmin(), row, { posts: false });
     expect(subscribed).toBe(true);
     expect(profile.cosmetics.decoration).toBe("stars");
+    // What the store's apps read is what they can draw; the newer badge comes beside it.
     expect(profile.badges.map((b) => b.id)).toEqual(["verified", "plus", "early_reader", "beta_tester"]);
+    expect(profile.laterBadges).toEqual([{ id: "first_year", since: null }]);
     expect(profile.favoriteVerse?.label).toBe("John 3:16");
+  });
+
+  it("brings its verse's words with it, the same that the Bible's own address gives", async () => {
+    const verse = async (ref: string, more: Partial<ProfileRow> = {}) =>
+      (await buildProfile(fakeAdmin(), { ...row, favorite_verse: ref, ...more }, { posts: false })).profile.favoriteVerse;
+    const john = await verse("john/3/16");
+    const asked = await versesOf(new NextRequest("https://purifyapp.net/api/bible/verse?book=john&chapter=3&verse=16"));
+    expect(john).toEqual({ ref: "john/3/16", label: "John 3:16", href: "/bible/john/3#v16", text: ((await asked.json()) as { verses: { text: string }[] }).verses[0].text });
+    expect(john?.text).toContain("God so loved the world");
+    // What an app that is out there reads is as it was; a verse the Bible here does not have brings no words and no fault.
+    expect(await verse("john/3/99")).toEqual({ ref: "john/3/99", label: "John 3:99", href: "/bible/john/3#v99", text: null });
+    expect(await verse("john/3/16", { profile_private: true })).toBeNull();
   });
 
   it("shows only name, picture and standing badges when private", async () => {

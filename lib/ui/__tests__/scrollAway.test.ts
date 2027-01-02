@@ -8,16 +8,21 @@
 // coming back over the last lines of a chapter as they are read, or never
 // coming back.
 
+import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { closePage, here, openPage, put, settle } from "@/lib/community/__tests__/standIn";
 import { SLOP_DOWN_PX, SLOP_UP_PX, TRAVEL_PX } from "@/lib/ui/followFinger";
 import {
   AWAY_AFTER_PX,
   BACK_AFTER_PX,
+  BARS_AWAY_ATTR,
   FOOT_SETTLE_MS,
   TOP_PX,
+  barsInSight,
   noteFootMoved,
   stepAway,
+  useBarsAway,
   watchScrollAway,
   type Away,
 } from "@/lib/ui/scrollAway";
@@ -209,5 +214,49 @@ describe("the page's foot moving", () => {
     byItself(TOP_PX);
     expect(seen).toEqual([true, false]);
     stop();
+  });
+});
+
+// A post of Community opens over the feed inside one address (2.1, his note 44), so the bars' watcher does not start anew
+// with it, as it does on every other page that opens.
+describe("a page that opens inside one address", () => {
+  beforeEach(() => {
+    openPage("/community/");
+    vi.spyOn(performance, "now").mockImplementation(() => Date.now());
+    here.doc.documentElement.scrollHeight = 9000;
+  });
+  afterEach(async () => {
+    await closePage();
+    vi.restoreAllMocks();
+  });
+
+  function Bars() {
+    useBarsAway("/community/");
+    return null;
+  }
+  const away = () => here.doc.body.hasAttribute(BARS_AWAY_ATTR);
+  const pageGoes = async (y: number) => {
+    here.win.scrollY = y;
+    here.win.dispatchEvent(new Event("scroll"));
+    await settle(600);
+  };
+  const readerGoes = (y: number) => {
+    here.win.dispatchEvent(new Event("touchmove"));
+    return pageGoes(y);
+  };
+
+  it("has its bars in sight at once, keeps them as it goes to its own place, and lets them go as the reader reads on", async () => {
+    await put(createElement(Bars));
+    await readerGoes(900);
+    expect(away()).toBe(true);
+    // The tap that opens it is a hand on the glass, and no wish to read on.
+    here.win.dispatchEvent(new Event("pointerdown"));
+    await settle(16);
+    barsInSight();
+    expect(away()).toBe(false);
+    await pageGoes(2000);
+    expect(away()).toBe(false);
+    await readerGoes(2400);
+    expect(away()).toBe(true);
   });
 });

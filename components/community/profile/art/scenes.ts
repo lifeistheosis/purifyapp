@@ -1,7 +1,6 @@
 // The profile's effects as small scenes on its band (N41, N47): what is in the air, and what it leaves along the hem. Each is
 // one still drawing laid in two or three sheets; a sheet slides in once and then rests, so nothing is drawn again and again.
 
-import { wovenOf, type Woven } from "@/components/community/profile/art/band";
 import { fill, n, P, ring, stroke, type Tile } from "@/components/community/profile/art/ornament";
 import type { Effect } from "@/lib/profile/cosmetics";
 
@@ -34,8 +33,8 @@ const censer: Tile = {
 const smoke: Tile = {
   w: 124, h: 128,
   draw:
-    `<linearGradient id="a" gradientUnits="userSpaceOnUse" x1="0" y1="108" x2="0" y2="6"><stop offset="0" stop-color="#f4f1eb" stop-opacity=".82"/><stop offset=".55" stop-color="#f4f1eb" stop-opacity=".5"/><stop offset="1" stop-color="#f4f1eb" stop-opacity="0"/></linearGradient>` +
-    stroke("M59 106C48 90 75 78 63 58S46 32 58 6", "url(#a)", 1.7, ' stroke-linecap="round"') + stroke("M65 106C76 90 50 78 61 58S80 34 68 8", "url(#a)", 1.7, ' stroke-linecap="round"') + stroke("M62 105C56 88 69 74 60 54S71 24 62 2", "url(#a)", 1.1, ' stroke-linecap="round"'),
+    `<linearGradient id="~a" gradientUnits="userSpaceOnUse" x1="0" y1="108" x2="0" y2="6"><stop offset="0" stop-color="#f4f1eb" stop-opacity=".82"/><stop offset=".55" stop-color="#f4f1eb" stop-opacity=".5"/><stop offset="1" stop-color="#f4f1eb" stop-opacity="0"/></linearGradient>` +
+    stroke("M59 106C48 90 75 78 63 58S46 32 58 6", "url(#~a)", 1.7, ' stroke-linecap="round"') + stroke("M65 106C76 90 50 78 61 58S80 34 68 8", "url(#~a)", 1.7, ' stroke-linecap="round"') + stroke("M62 105C56 88 69 74 60 54S71 24 62 2", "url(#~a)", 1.1, ' stroke-linecap="round"'),
 };
 
 /** Thin candles standing on the hem, and their flames by themselves, which breathe a few times and rest. */
@@ -56,8 +55,8 @@ const heap: Tile = dots(70, 9, 30, 0.31, [0.6, 1.3], GOLDEN);
 const river: Tile = { w: 84, h: 15, draw: `<path d="M0 15V8C7 8 9 2.5 16 2.5S26 8 33 8 51 9 58 5.5 75 8 84 8V15z" fill="#9cc7e0"/><path d="M0 15V11.500C9 11.5 12 7.5 20 7.5S32 12 42 12 58 8.5 66 9 76 11.5 84 11.5V15z" fill="#d8ecf7"/>` };
 
 /** Where a sheet comes from, and whether it lies on the hem or hangs in the air. */
-export type Sheet = { lie: "air" | "hem"; move: "fall" | "rise" | "stand" | "flame"; woven: Woven; h: number; ms: number };
-const sheet = (lie: Sheet["lie"], move: Sheet["move"], t: Tile, ms: number): Sheet => ({ lie, move, woven: wovenOf(t), h: t.h, ms });
+export type Sheet = { lie: "air" | "hem"; move: "fall" | "rise" | "stand" | "flame"; tile: Tile; ms: number };
+const sheet = (lie: Sheet["lie"], move: Sheet["move"], tile: Tile, ms: number): Sheet => ({ lie, move, tile, ms });
 
 const SCENES: Record<Effect, () => Sheet[]> = {
   snowfall: () => [sheet("air", "fall", dots(150, 128, 11, 0.13, [0.8, 1.5], WHITE), 9000), sheet("air", "fall", dots(210, 150, 8, 0.42, [1.8, 3], WHITE), 6500), sheet("hem", "stand", bank, 2600)],

@@ -98,7 +98,7 @@ export const DAY_ICONS: Readonly<Record<string, { src: string; href: string }>> 
 export type FirstSaint = {
   name: string;
   href: string;
-  /** A feast of the day; with no saint of its own the row calls it that, as the Community does (FeastPlate.tsx). */
+  /** A feast of the day; with no saint of its own the row calls it that, as Community does (components/community/feed/PurifyRows.tsx). */
   feast: boolean;
   saint: SaintBrief | null;
   /** The day's own icon (DAY_ICONS), where no saint's page brings one. */

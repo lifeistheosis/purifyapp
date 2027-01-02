@@ -114,6 +114,12 @@ const config: CapacitorConfig = {
     PushNotifications: {
       presentationOptions: ["badge", "sound", "alert"],
     },
+    // Feasts and fasts (N55, lib/push/churchDays.ts), which the phone says by
+    // itself. The same icon in the status bar as a push has; without it the
+    // plugin draws Android's own "i" in a circle.
+    LocalNotifications: {
+      smallIcon: "ic_stat_purify",
+    },
     // Which sign-in providers @capgo/capacitor-social-login builds in. Its own
     // hook (capacitor:sync:before, scripts/configure-dependencies.js) writes
     // these into the plugin's android/gradle.properties on every `cap sync`,

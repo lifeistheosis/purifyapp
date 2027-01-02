@@ -1,0 +1,53 @@
+{
+  "slug": "apostle-timothy",
+  "minutes": 1,
+  "cards": [
+    {
+      "title": "The Apostle Timothy",
+      "day": "January 22",
+      "text": "In a prison in Rome, the Apostle Paul is writing his last letter. Come before winter, the old man asks, and bring my cloak.",
+      "gloss": "Apostle: one who is sent to tell people about Christ. Last letter: in the Bible, the Second Letter to Timothy"
+    },
+    {
+      "text": "The letter is for Timothy, whom he loves as a son. As a boy in Lystra, in today’s Turkey, Timothy learned the Scriptures from his grandmother Lois and his mother Eunice."
+    },
+    {
+      "text": "Then Paul comes there, and makes a lame man walk. Paul’s enemies throw stones at him, and leave him for dead. He gets up. Timothy believes in Christ."
+    },
+    {
+      "scene": "ship",
+      "text": "Later Paul comes back, and Timothy leaves home with him. For years they go by road and sea, telling people about Christ."
+    },
+    {
+      "text": "Timothy is young, and often ill. Let no one look down on him, Paul writes to the Christians in Corinth. Let him be among you without fear."
+    },
+    {
+      "scene": "ephesus",
+      "text": "Stay in Ephesus, Paul begs him, and stop those who teach a false faith. Timothy stays in that city of idols, and becomes its first bishop.",
+      "gloss": "Idols: statues worshiped as gods. Bishop: the chief shepherd of the Christians of a place"
+    },
+    {
+      "text": "Now Paul is in chains, and will soon be put to death. He remembers Timothy’s tears. Come soon, he writes. “Only Luke is with me.”",
+      "cite": { "kind": "scripture", "book": "2-timothy", "chapter": 4, "from": 11 },
+      "shown": { "kind": "scripture", "href": "/bible/2-timothy/4#v11", "book": "2-timothy", "reference": "4:11", "translation": "kjv" }
+    },
+    {
+      "text": "Does Timothy come in time? The Bible does not say. He leads the church in Ephesus for many years more."
+    },
+    {
+      "text": "Then, the Church tells, comes a feast. To honor their idols, men in masks go through the streets with clubs, and shed blood. Timothy runs out among them, and calls them to the true God. They kill him."
+    },
+    {
+      "title": "Take this with you today",
+      "text": "In that last letter Paul had told Timothy: “God hath not given us the spirit of fear; but of power, and of love, and of a sound mind.”",
+      "cite": { "kind": "scripture", "book": "2-timothy", "chapter": 1, "from": 7 },
+      "shown": { "kind": "scripture", "href": "/bible/2-timothy/1#v7", "book": "2-timothy", "reference": "1:7", "translation": "kjv" },
+      "by": "2 Timothy 1:7"
+    }
+  ],
+  "doors": {
+    "orthodox": { "label": "Read his life", "href": "/saints/apostle-timothy" },
+    "learning": { "label": "What is a bishop?", "href": "/dictionary#bishop" },
+    "new": { "label": "Read the end of that letter", "href": "/bible/2-timothy/4#v6" }
+  }
+}

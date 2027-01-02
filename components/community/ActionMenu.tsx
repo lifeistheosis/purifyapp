@@ -3,6 +3,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
+import { pressPutsAway } from "@/components/nav/bell/panelHands";
 import { cn } from "@/lib/cn";
 import { useGoesSoftly } from "@/lib/ui/goesSoftly";
 
@@ -94,6 +95,7 @@ export function ActionMenu({
     function onDown(e: PointerEvent) {
       const target = e.target as Node;
       if (listRef.current?.contains(target) || buttonRef.current?.contains(target)) return;
+      pressPutsAway(target);
       setOpen(false);
     }
     // The list is fixed to the screen, so it closes rather than float away
@@ -137,16 +139,16 @@ export function ActionMenu({
         onClick={() => setOpen((v) => !v)}
         onKeyDown={onKeyDown}
         className={cn(
-          "hit-44 inline-flex items-center justify-center rounded-pill text-paper/55 transition-colors hover:bg-paper/[0.07] hover:text-paper",
+          "hit-44 inline-flex items-center justify-center rounded-pill text-quiet transition-colors hover:bg-fill hover:text-ink",
           glyph
-            ? "h-8 min-w-8 gap-1.5 px-1.5 font-sans text-detail font-semibold text-paper/65"
+            ? "h-8 min-w-8 gap-1.5 px-1.5 font-sans text-ui font-semibold"
             : size === "lg"
               ? "size-11 border border-paper/15 bg-paper/[0.07] text-paper"
               : size === "md"
                 ? "size-9 border border-line bg-fill text-ink"
                 : "size-8",
-          lit && "community-lit text-paper",
-          open && "bg-paper/[0.08] text-paper",
+          (lit || open) && "text-ink",
+          open && "bg-fill",
         )}
       >
         {glyph ?? (

@@ -8,7 +8,7 @@
  /* The words' own room, which every scene keeps, so that no picture moves for them. Larger letters take more of it. */
  --words: calc(176px * var(--letters, 1));
  /* Under their film the words begin so much higher: more is said and done there than under any other picture. */
- --lift: 60px;
+ --lift: 72px;
  position: fixed;
  inset: 0;
  z-index: 58;
@@ -102,6 +102,22 @@ html[dir="rtl"] .wrapped .ui-track b {
  inset-inline-end: calc(var(--side) - 11px);
  display: flex;
 }
+/* Seen only where the keys stand on them, as in a saint's story. */
+.wrapped-steps {
+ position: absolute;
+ top: calc(var(--inset-top) + 17px);
+ inset-inline-start: var(--side);
+}
+.wrapped-steps > button {
+ opacity: 0;
+ pointer-events: none;
+}
+.wrapped-steps > button:focus-visible {
+ opacity: 1;
+}
+.wrapped-steps > button + button {
+ margin-inline-start: calc(var(--spacing) * 2);
+}
 .wrapped-room {
  min-height: 0;
  margin: 0 var(--side) calc(var(--spacing) * 2);
@@ -132,7 +148,7 @@ html[dir="rtl"] .wrapped .ui-track b {
  color: var(--quiet);
  font-size: calc(17px * var(--fit, 1));
  line-height: 1.45;
- text-wrap: pretty;
+ text-wrap: balance;
 }
 /* What is done in a scene: one full button, or what stands in its place once the look is worn. */
 .wrapped-end {
@@ -160,6 +176,7 @@ html[dir="rtl"] .wrapped .ui-track b {
  font-size: calc(17px * var(--fit, 1));
  line-height: 1.3;
  text-align: start;
+ text-wrap: balance;
 }
 .wrapped-out {
  display: flex;
@@ -335,14 +352,16 @@ html[dir="rtl"] .wrapped .ui-track b {
 }
 .wrapped-verse blockquote {
  font-family: var(--font-serif);
- /* It fills a leaf of stones, which the phone's own size of letters does not make larger. */
- font-size: calc(var(--size) * var(--fit, 1) * var(--box-k, 1px) / var(--letters, 1));
+ /* It fills a leaf of stones, which the phone's own size of letters does not make larger; and where the leaf is small, it
+    takes more of it. */
+ font-size: calc(max(17px, var(--size) * var(--box-k, 1px)) * var(--fit, 1) / var(--letters, 1));
  line-height: 1.38;
  text-wrap: balance;
 }
 .wrapped-verse figcaption {
  color: var(--quiet);
- font-size: calc(16 * var(--fit, 1) * var(--box-k, 1px) / var(--letters, 1));
+ /* The verse alone gives way where the leaf is small. */
+ font-size: calc(max(17px, 16 * var(--box-k, 1px)) / var(--letters, 1));
 }
 /* The words come when the stones begin to lie, and go at once when they lift again. Until they are there nothing of them
    is tapped or read. */
@@ -356,8 +375,9 @@ html[dir="rtl"] .wrapped .ui-track b {
  position: absolute;
  inset: var(--lift) var(--side) auto;
 }
+/* A seventh of it stays free under the wall. */
 .wrapped-words > .wrapped-say[data-framed] {
- margin-top: calc(var(--lift) * -1);
+ margin-top: calc(var(--lift) * -6 / 7);
 }
 /* From as far as they had come: who taps on at once never sees them flash. */
 @keyframes wrapped-goes {

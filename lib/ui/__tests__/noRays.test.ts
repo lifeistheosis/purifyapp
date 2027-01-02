@@ -11,7 +11,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { bandOf } from "@/components/community/profile/art/band";
+import { bandOf, laid } from "@/components/community/profile/art/band";
 
 const ROOT = path.resolve(__dirname, "..", "..", "..");
 const ROOTS = ["app", "components", "lib"];
@@ -43,9 +43,9 @@ describe("no light rays in the app", () => {
   // turn white from the top down, and nothing shines past them (components/community/profile/art/band.ts).
   it("the Dome light banner is its cloth's threads, lit from above, keeping its id so a chosen banner stays chosen", () => {
     const { lit } = bandOf({ bannerColor: "#7d1d27", themePrimary: null, themeAccent: null, bannerMotion: "rays" });
-    const drawn = decodeURIComponent((lit!.rest as { backgroundImage: string }).backgroundImage);
+    const drawn = laid(lit!.rest[0], "x");
     expect(lit!.light).toBe("rays");
-    expect(drawn).toMatch(/<linearGradient[^>]*x1='0'[^>]*x2='0'/);
+    expect(drawn).toMatch(/<linearGradient[^>]* x1="0"[^>]* x2="0"/);
     expect(drawn).not.toMatch(/radialGradient|conic/);
     expect(readFileSync(path.join(ROOT, "lib/profile/cosmetics.ts"), "utf8")).toContain('"rays"');
   });

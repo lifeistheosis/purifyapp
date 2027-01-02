@@ -20,8 +20,8 @@ import { captionsFor, formatDuration } from "@/lib/chants/media";
 import { chantTitleKey, kindKey } from "@/lib/chants/names";
 import { chantCarry, chantHref } from "@/lib/chants/neighbours";
 import { warmTiming } from "@/lib/chants/play";
-import { FEAST_AHEAD_DAYS, chantsHome, isDue, restingChant } from "@/lib/chants/select";
-import { baseLanguage, homeWall, languagesIn, sungIn } from "@/lib/chants/shelves";
+import { homeOf } from "@/lib/chants/select";
+import { baseLanguage, languagesIn } from "@/lib/chants/shelves";
 import type { ChantHomeRow, ChantHomeVariant } from "@/lib/chants/types";
 import { warmChantWords } from "@/lib/chants/wordFaces";
 import { useWordsPrefs } from "@/lib/chants/wordsPrefs";
@@ -51,9 +51,9 @@ let chosen: string | null = null;
  * the library's languages are one quiet button at the title's end, which opens a list of them by their own names, whole,
  * where the last of a row of pills was cut by the screen's edge.
  *
- * The chant is chosen on the device, for the reader's own day and calendar (lib/chants/select.ts): the feast's in its
- * season, else the one sung in the most languages. The day is known in the first frame there (useTodayAtOnce), and a
- * chant at the top is one of the library's, never said twice.
+ * The chant is chosen on the device, for the reader's own day and calendar (lib/chants/select.ts): the feast's on its
+ * own days, a prayer for mercy in Holy Week, else the one sung in the most languages. The day is known in the first
+ * frame there (useTodayAtOnce), and a chant at the top is one of the library's, never said twice.
  */
 export function ChantsHome({ index }: { index: ChantHomeRow[] }) {
   const { t, locale } = useTranslate();
@@ -64,16 +64,8 @@ export function ChantsHome({ index }: { index: ChantHomeRow[] }) {
   const [choosing, setChoosing] = useState(false);
   const wall = useRef<HTMLUListElement>(null);
 
-  const bySlug = useMemo(() => new Map(index.map((r) => [r.slug, r])), [index]);
-  const day = useMemo(() => {
-    const row = (today ? chantsHome(index, today, style, reckoning).featured : null) ?? restingChant(index);
-    return row ? (bySlug.get(row.slug) ?? null) : null;
-  }, [bySlug, index, today, style, reckoning]);
-  // Sung in the language chosen: the day's chant, or the first of the library that is.
-  const featured = day && sungIn(day, language) ? day : (homeWall(index, { featured: null, language })[0] ?? null);
-  const more = homeWall(index, { featured: featured?.slug ?? null, language });
+  const { featured, due, more } = useMemo(() => homeOf(index, { today, style, reckoning, language }), [index, today, style, reckoning, language]);
   const languages = languagesIn(index, locale);
-  const due = Boolean(today && featured && isDue(featured.when, today, style, FEAST_AHEAD_DAYS, reckoning));
 
   // A language chosen moves as a tab does (lib/ui/inPageMove.ts): each icon that stays goes to its new place, and the
   // rest cross-fades. Reduced motion changes at once.

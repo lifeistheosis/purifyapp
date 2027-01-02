@@ -191,6 +191,22 @@ describe("a saint's story, held to its books", () => {
     expect(storyOf("polycarp")).toBeNull();
   });
 
+  it("opens every card at its head, however far the one before was rolled, and its edge says where more of a card waits", () => {
+    const screen = fs.readFileSync("components/today/SaintStory.tsx", "utf8");
+    const rolled = screen.slice(screen.indexOf("const el = stage.current;"), screen.indexOf("const el = icon.current;"));
+    // Before the icon is measured, so it grows from where it is seen; and again for each card.
+    expect(rolled).toMatch(/el\.scrollTop = 0;[\s\S]*\}, \[at\]\);/);
+    expect(rolled).toContain('el.toggleAttribute("data-above", el.scrollTop > ROLLS)');
+    expect(rolled).toContain('el.toggleAttribute("data-below", el.scrollHeight - el.clientHeight - el.scrollTop > ROLLS)');
+    expect(screen).toContain('<div ref={stage} role="presentation" className="story-stage"');
+    // Only a card that rolls wears the fade, and an older phone's browser knows it by its first name.
+    const css = fs.readFileSync("components/today/story.css", "utf8");
+    expect(css).toMatch(/\.story-stage:is\(\[data-above\], \[data-below\]\) \{[^}]*-webkit-mask-image: var\(--more\);\s*mask-image: var\(--more\);/);
+    expect(css.match(/mask-image/g)).toHaveLength(2);
+    // On its side the words stand in the middle, and a long card still begins at its head: centred by the stage, its first line could not be reached.
+    expect(css).not.toContain("align-self: center");
+  });
+
   it("opens again at the card that was left to read the book, and at the first one after that", () => {
     const screen = fs.readFileSync("components/today/SaintStory.tsx", "utf8");
     expect(screen).toMatch(/closest\("a"\)\) \{\s*left = \{ slug: story\.slug, at \};\s*onClose\(\);/);

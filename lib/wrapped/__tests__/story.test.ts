@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import type { BadgeId } from "@/lib/profile/badges";
 import { dayOf } from "../floor";
 import { MADE_UP, madeUp } from "../madeUp";
 import { sayIn } from "../say";
@@ -53,6 +54,17 @@ describe("the story of Purify Wrapped", () => {
     }
   });
 
+  it("lets every picture stand until its words are read, and never parts a number from what it counts", () => {
+    for (const who of MADE_UP)
+      for (const b of beatsOf(storyOf({ ...madeUp[who], purify, pictures: all, gift: true }, say))) {
+        const { head, line = "" } = b.words!;
+        const verse = b.over?.find((o) => o.kind === "verse")?.text ?? "";
+        // Twenty-two letters a second. A list of names is looked over, not read.
+        expect(b.ms * 0.6 + b.hold, head).toBeGreaterThan(((head.length + Math.min(100, line.length) + verse.length) / 22) * 1000);
+        expect(`${head} ${line}`).not.toMatch(/\d \p{L}/u);
+      }
+  });
+
   it("keeps what stands over the stones inside its picture", () => {
     for (const who of MADE_UP)
       for (const b of beatsOf(storyOf({ ...madeUp[who], purify, pictures: { ...all, came: { src: "/wide.webp", w: 300, h: 200 } } }, say)))
@@ -95,7 +107,7 @@ describe("the story of Purify Wrapped", () => {
     const earned = ["psalter", "gospels", "lent", "first_share", "streak_100", "streak_40", "streak_7", "early_reader"] as const;
     const beat = (n: number) => tell(anybody, yearOf({ ...nothing, joined: "2026-07-01", badges: earned.slice(0, n) }, NEW), {}).find((s) => s.id === "badges")!.beats[0];
     expect(beat(6).words!.line).not.toContain("more");
-    expect(beat(8).words!.line).toMatch(/\u00a0· 2 more$/);
+    expect(beat(8).words!.line).toMatch(/\u00a0· 2\u00a0more$/);
     for (const n of [1, 6, 8]) expect(beat(n).over).toHaveLength(Math.min(6, n));
   });
 
@@ -140,7 +152,7 @@ describe("the story of Purify Wrapped", () => {
     const days = Array.from({ length: 40 }, (_, i) => dayOf(170 + i * 3));
     for (const [n, whose] of [[0, "ours"], [29, "ours"], [30, "yours"], [40, "yours"]] as const) {
       const { words, day, picture } = gift(days.slice(0, n));
-      expect(words).toEqual({ head: "2026 Marble is yours", line: WORDS[`wrappedNew.look.${whose}`] });
+      expect(words).toEqual({ head: "2026\u00a0Marble is yours", line: WORDS[`wrappedNew.look.${whose}`] });
       expect(day).toBe(true);
       expect(picture.key === yearFloor(null).key, `${n} days`).toBe(whose === "ours");
     }
@@ -158,18 +170,24 @@ describe("the story of Purify Wrapped", () => {
 
   it("gives the badge of the first year to an account of that year alone", () => {
     const days = ["2026-11-01", "2026-11-02", "2026-11-03"];
-    expect(ids(tell(anybody, yearOf({ ...nothing, joined: "2026-11-01", days }, NEW)))).toContain("badge");
+    const [round, badge] = tell(anybody, yearOf({ ...nothing, joined: "2026-11-01", days }, NEW)).find((s) => s.id === "badge")!.beats;
+    expect(round.words!.head).toBe(WORDS["wrappedNew.badge.head"]);
+    // The badge itself, by the name it has on their profile.
+    expect(badge.over).toMatchObject([{ kind: "medal", id: "first_year", name: "First Year" }]);
+    expect(badge.words).toMatchObject({ head: "First Year", line: WORDS["wrappedNew.badge.line"] });
     const later = tell(anybody, yearOf({ ...nothing, joined: "2027-01-04", days }, NEW));
     expect(ids(later)).not.toContain("badge");
     expect(ids(later)).toContain("days");
     expect(wordsOf(later)).not.toContain(WORDS["wrappedNew.open.first"]);
   });
 
-  it("keeps how often they prayed out of what leaves the phone, until they ask for it", () => {
-    for (const who of ["full", "week", "other"] as const) {
-      const scene = storyOf({ ...madeUp[who], purify, pictures: {} }, say).find((s) => s.id === "prayed");
-      expect(scene?.beats.every((b) => b.hidden)).toBe(true);
-    }
+  it("keeps their numbers out of what leaves the phone, until they ask for them", () => {
+    for (const who of ["full", "week", "other"] as const)
+      for (const { id, beats } of storyOf({ ...madeUp[who], purify, pictures: {} }, say)) expect(beats.every((b) => b.hidden), id).toBe(["run", "prayed", "given"].includes(id));
+    // Badges of their days alone wait with them.
+    const badges = (...own: BadgeId[]) => tell(anybody, yearOf({ ...nothing, joined: "2026-07-01", badges: own }, NEW), {}).find((s) => s.id === "badges")!.beats[0];
+    expect(badges("streak_7", "streak_40")).toMatchObject({ hidden: true, film: { line: "Forty Days\u00a0· Seven Days" } });
+    expect(badges("psalter", "gospels", "streak_40")).toMatchObject({ hidden: false, film: { line: "Psalter\u00a0· Four Gospels", counted: { line: "Psalter\u00a0· Four Gospels\u00a0· Forty Days" } } });
   });
 
   it("speaks to each reader as who they are", () => {
@@ -226,7 +244,7 @@ describe("the story of Purify Wrapped", () => {
               for (const pictures of [free, {}]) storyOf({ year, who: whoOf({ background, level, returning, aim }), purify, pictures, gift: true }, listening);
     storyOf({ year: null, away: true, who: madeUp.none.who, purify, pictures: {} }, listening);
     waiting(listening);
-    const page = /^wrappedNew\.(name|close|stop|goOn|door|opens|stays|again|try\..*|look\.(hint|kept)|film\.(prayers|making|made|line|headStill|oursStill))$/;
+    const page = /^wrappedNew\.(name|close|stop|goOn|door|opens|stays|again|try\..*|look\.(hint|kept)|film\.(numbers|making|made|line|headStill|oursStill))$/;
     const unsaid = Object.keys(WORDS).filter((k) => k.startsWith("wrappedNew.") && !page.test(k) && !said.has(k));
     expect(unsaid).toEqual([]);
   });

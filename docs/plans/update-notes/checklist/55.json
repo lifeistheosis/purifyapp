@@ -9,14 +9,15 @@
       "say": "New: turn a prayer on, and its picture lights up",
       "open": "/account/notifications/",
       "store": { "walk:says": "granted", "purify:push.native-on": "1", "purify:push.native-times": "{\"morning\":\"07:00\",\"evening\":null}" },
-      "do": [["tap", "^evening prayer$"]],
-      "film": [0, 120, 240, 400],
+      "do": [["wait", 900], ["touch", "^evening prayer$"]],
+      "film": [0, 30, 65, 420], "slow": 16,
       "old": null
     },
     {
-      "say": "New: a phone that was told no says so once, with the way to its settings",
+      "say": "New, in your builds until your priest has read its words: Feasts and fasts, which your phone says by itself the evening before",
       "open": "/account/notifications/",
-      "store": { "walk:says": "denied" },
+      "store": { "walk:says": "granted", "purify:push.native-on": "1", "purify:push.native-times": "{\"morning\":\"07:00\",\"evening\":\"21:00\"}", "purify:push.church-days": "1" },
+      "do": [["words", "Feasts and fasts"]],
       "old": null
     }
   ]

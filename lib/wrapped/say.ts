@@ -1,5 +1,6 @@
 // The words of Purify Wrapped in the reader's language, with its days and months (N85).
 
+import { withCapital } from "@/lib/i18n/capital";
 import { dateLocale, dayInSentence } from "@/lib/i18n/deviceDates";
 import { textDir } from "@/lib/i18n/textDir";
 import type { Say } from "./story";
@@ -17,8 +18,12 @@ export const sayIn = (words: { t: Say["t"]; tn: Say["tn"]; locale: string }): Sa
   saint: (name) => (words.locale.startsWith("en") ? name.replace(/^The |^(?=Holy )/, "the ") : name),
   day: (day) => dayInSentence(at(day), words.locale),
   month: (month, short) => {
-    const name = new Intl.DateTimeFormat(dateLocale(words.locale), { month: short ? "narrow" : "long" }).format(new Date(2026, month - 1, 15, 12));
+    const day = new Date(2026, month - 1, 15, 12);
+    // Beside its year a month keeps its plain name in every language. Asked for alone, Greek writes it as in a date: "of May".
+    const name = short
+      ? new Intl.DateTimeFormat(dateLocale(words.locale), { month: "narrow" }).format(day)
+      : new Intl.DateTimeFormat(dateLocale(words.locale), { month: "long", year: "numeric" }).formatToParts(day).find((part) => part.type === "month")!.value;
     // Some languages write a month small inside a sentence. Here it always begins one.
-    return name.charAt(0).toLocaleUpperCase(dateLocale(words.locale)) + name.slice(1);
+    return withCapital(name, dateLocale(words.locale));
   },
 });
