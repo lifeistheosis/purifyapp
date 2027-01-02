@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { CommunityAvatar } from "@/components/community/CommunityAvatar";
+import { READERS_WORDS } from "@/components/community/readersWords";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Sheet } from "@/components/ui/Sheet";
 import { fetchCommunityPosts } from "@/lib/community/client";
 import { communityEnabled } from "@/lib/community/flags";
-import { timeAgo, type CommunityPost } from "@/lib/community/types";
+import { relativeTime } from "@/lib/community/relativeTime";
+import type { CommunityPost } from "@/lib/community/types";
 import { useOnceBelow } from "@/lib/ui/useOnceBelow";
 
 /**
@@ -37,7 +39,7 @@ import { useOnceBelow } from "@/lib/ui/useOnceBelow";
 const SHOWN = 3;
 
 export function ChapterDiscussions({ book, bookName, chapter }: { book: string; bookName: string; chapter: number }) {
-  const { t, tn } = useTranslate();
+  const { t, tn, locale } = useTranslate();
   const ref = `${book}/${chapter}`;
   // The feed's answer: the chapter's posts, or null where it gave none.
   const [answer, setAnswer] = useState<{ posts: CommunityPost[] | null } | null>(null);
@@ -108,12 +110,18 @@ export function ChapterDiscussions({ book, bookName, chapter }: { book: string; 
                 className="flex items-start gap-3 rounded-[14px] bg-fill p-3"
               >
                 <CommunityAvatar name={p.author_name} url={p.author_avatar} size={32} />
-                <span className="min-w-0">
-                  <span className="block font-sans text-caption text-paper/55">
-                    {p.author_name} · {timeAgo(p.created_at)}
+                {/* What a reader wrote runs its own way, whatever the app's language: in Arabic an English question had
+                    its mark before its first word (the Overseer, 2027-01-02). */}
+                <span className="min-w-0 flex-1">
+                  <span className="block font-sans text-caption text-quiet">
+                    <bdi {...READERS_WORDS}>{p.author_name}</bdi> · {relativeTime(p.created_at, locale)}
                   </span>
-                  {p.title ? <span dir="auto" className="block font-heading text-ui font-semibold leading-snug text-paper">{p.title}</span> : null}
-                  <span className="mt-0.5 line-clamp-2 block font-sans text-detail leading-relaxed text-paper/75">
+                  {p.title ? (
+                    <span dir="auto" {...READERS_WORDS} className="block font-heading text-ui font-semibold leading-snug text-ink">
+                      {p.title}
+                    </span>
+                  ) : null}
+                  <span dir="auto" {...READERS_WORDS} className="mt-0.5 line-clamp-2 block font-sans text-detail leading-relaxed text-quiet">
                     {p.body || p.quote_text}
                   </span>
                 </span>
