@@ -86,7 +86,7 @@ function SharedLine({ post, fold }: { post: CommunityPost; fold: boolean }) {
   return (
     <figure className="ui-card mt-3 !pb-2">
       <blockquote>
-        <p data-fold={fold ? "" : undefined} className="post-words whitespace-pre-line !font-serif [--lead:1.5]">
+        <p dir="auto" data-fold={fold ? "" : undefined} className="post-words whitespace-pre-line !font-serif [--lead:1.5]">
           {post.quote_text}
         </p>
       </blockquote>
