@@ -91,13 +91,13 @@ export function ShopSupportClient() {
   return (
     <div className="mx-auto w-full max-w-[680px] px-5 pb-16 md:px-8">
       <header className="pt-10 md:pt-14">
-        <p className="font-sans text-caption font-semibold text-paper/60">
+        <p className="font-sans text-caption font-semibold text-quiet">
           {t("shop.purifyShop")}
         </p>
-        <h1 className="mt-2 text-heading text-paper">
+        <h1 className="mt-2 text-heading text-ink">
           {t("shop.contactEikonSupport")}
         </h1>
-        <p className="mt-3 font-serif text-body text-paper/70 leading-[1.65]">
+        <p className="mt-3 font-serif text-body text-quiet leading-[1.65]">
           {t("shop.questionsAboutAnOrderAn")}
         </p>
       </header>
@@ -107,7 +107,7 @@ export function ShopSupportClient() {
         className="ui-card mt-8"
       >
         <label className="block">
-          <span className="font-sans text-detail font-medium text-paper/80">
+          <span className="font-sans text-detail font-medium text-ink">
             {t("ui.howCanWeHelp")}
           </span>
           <textarea dir="auto"
@@ -121,7 +121,7 @@ export function ShopSupportClient() {
         </label>
 
         {submitError ? (
-          <p role="alert" className="mt-2 font-sans text-detail text-crimson-soft">
+          <p role="alert" className="mt-2 font-sans text-detail text-red">
             {submitError}
           </p>
         ) : null}
@@ -136,7 +136,7 @@ export function ShopSupportClient() {
           </button>
           <Link
             href="/shop/messages"
-            className="font-sans text-detail font-medium text-paper/60 hover:text-paper"
+            className="font-sans text-detail font-medium text-quiet hover:text-ink"
           >
             {t("shop.viewMyMessages")}
           </Link>

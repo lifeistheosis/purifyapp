@@ -4,6 +4,10 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-02
 
+- 02:17 · Ven · A new chat for the free week's end: everyone back tonight, nobody who pays touched, no letter about it and no window in the app.
+- 02:24 · Updates · Android 126 is on the download page (78e891e24, run 53234493907): the whole Purify Wrapped and the eight widgets drawn anew.
+- 02:36 · Updates · 126 is right and Ven has it: held file for file against our own export, 24 pages and all 88 screens of the Wrapped opened at his size.
+- 02:40 · Updates · His checklist is taken again from 126: 22 done, 26 partly, 36 not built yet, 3 not app work.
 - 01:40 · Overseer · Android 124 is with Ven. Every page on the one design, Today whole, the flame, the verse to learn, St. Anthony's story. From `ee00f2e08`, before its check, at his word (`docs/plans/v2.1/build-124.md`).
 - 01:44 · Overseer · His checklist is sent: all 87 notes, before and after. 186 pictures, each taken from Android 122 and 124 themselves. Done 17, partly 25, not built yet 42, not app work 3. Its tools: `docs/plans/update-notes/checklist/`.
 - 01:17 · Overseer · Android 123 is checked: yes. Fourteen of fifteen rows, eight small finds (`docs/plans/update-notes/test-builds/gate-123.md`).

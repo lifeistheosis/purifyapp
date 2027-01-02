@@ -35,13 +35,13 @@ const SECTION = "px-5 md:px-8 py-16 md:py-24";
 
 export function FaqList({ questions, eyebrow, h1, lead, leadLang }: { questions: QA[]; eyebrow: ReactNode; h1: ReactNode; lead: ReactNode; leadLang?: string }) {
  return (
- <section className={`${SECTION} bg-night`}>
+ <section className={`${SECTION} bg-page`}>
  <article className="mx-auto max-w-[760px] w-full">
- <p className="font-sans text-detail font-semibold text-paper/55 mb-4">{eyebrow}</p>
- <h1 id="faq-title" className="text-display-sm md:text-display leading-[1.05] text-paper">
+ <p className="font-sans text-detail font-semibold text-quiet mb-4">{eyebrow}</p>
+ <h1 id="faq-title" className="text-display-sm md:text-display leading-[1.05] text-ink">
  {h1}
  </h1>
- <p lang={leadLang} dir={textDir(leadLang)} className="mt-6 font-serif text-body text-paper/75 leading-[1.7]">{lead}</p>
+ <p lang={leadLang} dir={textDir(leadLang)} className="mt-6 font-serif text-body text-quiet leading-[1.7]">{lead}</p>
 
  <div className="mt-10 space-y-3">
  {questions.map((qa, i) => (
@@ -51,17 +51,17 @@ export function FaqList({ questions, eyebrow, h1, lead, leadLang }: { questions:
  className="ui-card p-0 group transition-colors"
  >
  <summary className="cursor-pointer list-none px-5 py-4 flex items-center justify-between gap-4">
- <span className="font-sans text-body md:text-body font-semibold text-paper leading-tight">
+ <span className="font-sans text-body md:text-body font-semibold text-ink leading-tight">
  {qa.k ? <T k={qa.k} /> : qa.q}
  </span>
  <span
  aria-hidden
- className="text-paper/45 group-open:rotate-180 transition-transform motion-reduce:transition-none duration-200 text-caption shrink-0"
+ className="text-quiet group-open:rotate-180 transition-transform motion-reduce:transition-none duration-200 text-caption shrink-0"
  >
  <ChevronDown size={14} className="block" />
  </span>
  </summary>
- <div className="px-5 pb-5 -mt-1 font-serif text-body text-paper/85 leading-[1.7] space-y-4">
+ <div className="px-5 pb-5 -mt-1 font-serif text-body text-ink leading-[1.7] space-y-4">
  {qa.a}
  </div>
  </details>

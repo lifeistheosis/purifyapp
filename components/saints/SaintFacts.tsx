@@ -26,10 +26,10 @@ export function SaintFacts({ saint }: { saint: Pick<Saint, "born" | "reposed" | 
     <dl className="grid grid-cols-2 gap-x-6 gap-y-4 lg:hidden">
       {facts.map((f) => (
         <div key={f.labelKey} className="min-w-0">
-          <dt className="font-sans text-caption text-paper/55">
+          <dt className="font-sans text-caption text-quiet">
             <T k={f.labelKey} />
           </dt>
-          <dd lang={f.lang} dir={textDir(f.lang)} className="mt-0.5 font-sans text-ui leading-snug text-paper/90 rtl:text-right">
+          <dd lang={f.lang} dir={textDir(f.lang)} className="mt-0.5 font-sans text-ui leading-snug text-ink rtl:text-right">
             {f.value}
           </dd>
         </div>

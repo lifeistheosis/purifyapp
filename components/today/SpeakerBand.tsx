@@ -153,9 +153,11 @@ export function SpeakerBand({ eyebrow, name, words, who, whoHref, cite, face, on
         aria-haspopup="dialog"
         data-saint-share={shareMark === "data-saint-share" ? "" : undefined}
         data-saying-share={shareMark === "data-saying-share" ? "" : undefined}
-        data-over=""
+        // Over his portrait when he stands on that side; else on the card, as every button on a card is.
+        data-over={side === "right" ? "" : undefined}
         className={cn(
           "tap-press ui-icon hit-44 absolute z-[1] size-[30px]",
+          side !== "right" && "bg-fill",
           side ? "bottom-2.5 right-2.5" : "end-2.5 top-2.5",
         )}
       >

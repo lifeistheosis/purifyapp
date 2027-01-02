@@ -35,7 +35,7 @@ export function SafetyLine({ first = false, className }: { first?: boolean; clas
     ) : (
       <>
         {line.slice(0, at)}
-        <a href={HELPLINES_URL} target="_blank" rel="noopener noreferrer" className="hit-44 font-semibold text-paper underline underline-offset-4">
+        <a href={HELPLINES_URL} target="_blank" rel="noopener noreferrer" className="hit-44 font-semibold text-ink underline underline-offset-4">
           {HELPLINES_SITE}
         </a>
         {line.slice(at + HELPLINES_SITE.length)}
@@ -43,15 +43,15 @@ export function SafetyLine({ first = false, className }: { first?: boolean; clas
     );
   if (!first) {
     return (
-      <p data-campaign-safety="" className={cn("font-sans text-caption leading-relaxed text-paper/70", className)}>
+      <p data-campaign-safety="" className={cn("font-sans text-caption leading-relaxed text-quiet", className)}>
         {words}
       </p>
     );
   }
   return (
     <div data-campaign-safety="first" role="status" className={cn("ui-card", className)}>
-      <p className="font-sans text-ui font-semibold leading-snug text-paper">{t("campaigns.safety.first")}</p>
-      <p className="mt-2 font-sans text-detail leading-relaxed text-paper/85">{words}</p>
+      <p className="font-sans text-ui font-semibold leading-snug text-ink">{t("campaigns.safety.first")}</p>
+      <p className="mt-2 font-sans text-detail leading-relaxed text-ink">{words}</p>
     </div>
   );
 }

@@ -134,7 +134,7 @@ export function ShopBrowseControls({
               onClick={() =>
                 onChange({ q: filters.q, readyOnly: false, classification: null, priceBand: null, saint: null })
               }
-              className="hit-44 min-h-[34px] px-2 font-sans text-caption text-paper/55 underline underline-offset-2 hover:text-paper"
+              className="hit-44 min-h-[34px] px-2 font-sans text-caption text-quiet underline underline-offset-2 hover:text-ink"
             >
               {t("shop.clearAll")}
             </button>
@@ -187,7 +187,7 @@ function FacetEditor({
   return (
     <div className="space-y-5">
       <fieldset>
-        <legend className="font-sans text-caption font-semibold text-paper/55">
+        <legend className="font-sans text-caption font-semibold text-quiet">
           {t("shop.availability")}
         </legend>
         <div className="mt-2.5">
@@ -201,7 +201,7 @@ function FacetEditor({
       </fieldset>
 
       <fieldset>
-        <legend className="font-sans text-caption font-semibold text-paper/55">
+        <legend className="font-sans text-caption font-semibold text-quiet">
           {t("shop.type")}
         </legend>
         <div className="mt-2.5 flex flex-wrap gap-2">
@@ -223,7 +223,7 @@ function FacetEditor({
       </fieldset>
 
       <fieldset>
-        <legend className="font-sans text-caption font-semibold text-paper/55">
+        <legend className="font-sans text-caption font-semibold text-quiet">
           {t("shop.price")}
         </legend>
         <div className="mt-2.5 flex flex-wrap gap-2">

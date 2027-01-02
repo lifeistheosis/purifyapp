@@ -53,7 +53,7 @@ export function BackInStockButton({ productId }: { productId: string }) {
 
   if (state === "signed-out") {
     return (
-      <p className="mt-3 font-sans text-caption text-paper/60">
+      <p className="mt-3 font-sans text-caption text-quiet">
         <Link href="/signin" className="underline underline-offset-2">
           {t("shop.backInStock.signIn")}
         </Link>
@@ -73,7 +73,7 @@ export function BackInStockButton({ productId }: { productId: string }) {
         {state === "on" ? t("shop.backInStock.cancel") : t("shop.backInStock.ask")}
       </button>
       {state === "on" ? (
-        <p className="mt-2 font-sans text-caption text-paper/60">{t("shop.backInStock.on")}</p>
+        <p className="mt-2 font-sans text-caption text-quiet">{t("shop.backInStock.on")}</p>
       ) : null}
     </div>
   );

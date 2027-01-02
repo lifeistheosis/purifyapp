@@ -70,7 +70,7 @@ const PALETTES: [string, string | null, string | null][] = [
 
 describe("today's date on the calendar's month", () => {
   it("is set in the page's own ink on a day with no feast, and takes no colour from the day's tone", () => {
-    expect(CELL).toContain('cell.hasFeast ? "rubric" : cell.isToday ? "text-paper" : "text-paper/85"');
+    expect(CELL).toContain('cell.hasFeast ? "rubric" : "text-ink"');
     expect(CELL).not.toMatch(/color:\s*`rgb\(\$\{rgb\}\)`/);
     // The ring keeps the day's tone.
     expect(CELL).toContain("outline outline-2 outline-offset-[-2px] outline-[rgb(var(--tone)/0.7)]");

@@ -3,7 +3,7 @@
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { creditKey, creditWords, isolatedName, saintPictureCredit } from "@/lib/credits/saintPictures";
 
-const LINK = "hit-44 underline underline-offset-2 decoration-paper/30 hover:text-paper hover:decoration-paper";
+const LINK = "hit-44 underline underline-offset-2 decoration-quiet hover:text-ink hover:decoration-ink";
 
 /**
  * The line under a saint's picture on his page that names its maker, where
@@ -19,7 +19,7 @@ export function PictureCredit({ src }: { src?: string | null }) {
   const credit = saintPictureCredit(src);
   if (!credit) return null;
   return (
-    <figcaption data-picture-credit={src ?? ""} className="mt-3 max-w-[300px] text-center font-sans text-detail leading-snug text-paper/70 md:text-start">
+    <figcaption data-picture-credit={src ?? ""} className="mt-3 max-w-[300px] text-center font-sans text-detail leading-snug text-quiet md:text-start">
       <span className="block">{t(creditKey(credit), { name: isolatedName(credit.name) })}</span>
       <span className="mt-1 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 md:justify-start">
         <a href={credit.deed} target="_blank" rel="noopener noreferrer license" className={LINK}>

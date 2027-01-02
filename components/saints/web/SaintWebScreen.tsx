@@ -155,10 +155,10 @@ export function SaintWebScreen({ data: page }: { data: SaintWebData }) {
   const title = t("saints.web.title", { name: (data ?? page).center.short });
 
   return (
-    <section className="bg-night px-5 md:px-8">
+    <section className="bg-page px-5 md:px-8">
       <div className="mx-auto w-full max-w-[1100px]">
         <div className="pt-2 md:flex md:items-end md:justify-between md:gap-6 md:pb-4 md:pt-14">
-          <h1 className="sr-only md:not-sr-only md:text-heading md:leading-tight md:text-paper">{title}</h1>
+          <h1 className="sr-only md:not-sr-only md:text-heading md:leading-tight md:text-ink">{title}</h1>
           <div className="hidden md:flex native-md-hidden">
             <WebViewSwitch idBase="saint-web-head" />
           </div>

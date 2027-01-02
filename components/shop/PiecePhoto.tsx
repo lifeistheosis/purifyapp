@@ -38,7 +38,7 @@ export function PiecePhoto({
   return (
     <span
       aria-hidden
-      className={cn("shop-vitrine relative block shrink-0 overflow-hidden ring-1 ring-inset ring-paper/[0.07]", className)}
+      className={cn("shop-vitrine relative block shrink-0 overflow-hidden ring-1 ring-inset ring-line", className)}
       style={style}
     >
       <PiecePicture key={photo.src} src={photo.src} sizes={sizes} />

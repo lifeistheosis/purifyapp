@@ -36,7 +36,7 @@ export function toFields(a: ShippingAddress | null): AddressFields {
 
 const INPUT = "ui-field";
 const LABEL =
-  "block font-sans text-caption font-semibold text-paper/55 mb-1.5";
+  "block font-sans text-caption font-semibold text-quiet mb-1.5";
 
 function Field({
   id,
@@ -173,7 +173,7 @@ export function AddressForm({
         />
       </Field>
 
-      <p className="font-sans text-caption text-paper/45 leading-[1.55]">
+      <p className="font-sans text-caption text-quiet leading-[1.55]">
         We ship to United States addresses at present.
       </p>
     </div>

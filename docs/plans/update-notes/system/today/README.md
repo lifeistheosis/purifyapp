@@ -56,6 +56,10 @@ The photographs stand on a shelf of scenes, [`scenes/`](scenes/README.md): a new
 
 - **Where:** `components/today/` (`FirstScreen`, `SaintStory`, `RememberCard`, `VerseOfDayView`, `WordCard`, `FastPathCard`), `components/streak/`, and the row on a saint's page, `components/saints/SaintStoryRow.tsx`. Each has its stylesheet beside it. The drawing as it was: `today.patch`, on `../screens/system.patch`.
 - **New words:** `todayNew.` in `en.json`, and `lib/i18n/waiting/todayNew`. Admin's chat writes the other twenty languages.
+- **Who stands in the large place** (`firstSaint`, `lib/today/firstScreen.ts`). Whom the calendar names first, when there is an icon of him or of his feast. Else the first of the day's others who has one: under the feast's name, or with "Also today:" and the saint the calendar names first. Where the app has no icon of anyone kept that day, the name stands in words alone, with the calendar's own line ("Tamer of the lion, †475"), and no plate. An empty one never stands. Five feasts have an icon of their own in `DAY_ICONS`: the Three Hierarchs, Peter and Paul together, two councils, the Vladimir icon. `lib/today/__tests__/noEmptyPlate.test.ts` asks every day of two years, on three calendars.
+- **How many days are left in words alone:** 127 of 2027 in a test build, 129 in a store build, none of them in January, August, November or December. `node docs/plans/update-notes/system/checks/days-left.mjs` lists them in order: each new saint with an icon takes his own day by itself.
+- **The calendar named sixteen saints without their page**, so they stood twice on their day, first without their icon. Joined now (`data/calendar/daily-saints.json`). The daily quiz draws from the same saints as before, day for day, on both calendars.
+- **On a low phone the picture gives way** (`--tall`, `first-screen.css`), so the saint and the readings stand whole over the tab bar from 360 by 740 up. His own phone keeps the picture as tall as it was.
 - **A saint's story** is one small file in `lib/today/stories/told/`, fetched on his day a moment before the tap, or at the tap: no page carries them. Saint Additions' words as they stand, and under each quotation the line that says where it is (`cite`, and `shown`, written from it). `lib/today/__tests__/story.test.ts` holds every quotation to the book, word for word. **The next saint:** his file in `../../saints/story/` with the three last buttons (`doors`), then `node scripts/stories.mjs <slug>`. It writes the app's file and what Today says of him before the tap (`heads.json`). Nothing else is touched.
 - **The last card's share** has the saint's own face, his name and the place of the words, for every saint. A verse goes out as the app's own picture of a verse. Words that are not the saint's own say whose they are (`by` on the last card).
 - **The scenes** (six photographs, `public/covers/scenes/`) are streamed as every cover is. A test build carries them by itself. A store build asks the website for them, so they go up with a website push before it. Until they are there, and with no signal, his icon stands in their place.
@@ -101,6 +105,8 @@ The photographs stand on a shelf of scenes, [`scenes/`](scenes/README.md): a new
 | An older phone, the processor slowed six times, four tries each (`scripts/slow-phone.mjs`) | Today opens with 8 frames lost, as it does now, and scrolls with none. The story opens with 3, and a tap to the next card loses two at most. The streak's sheet opens with 4, as it does now, and without the blur |
 | Its weight | About 50 KB in the package. The scenes: none in a store build, and about 100 KB each from the website |
 
+**After Android 124,** January 2, on a new export: every day of January by eye, and January 1, February 5 and 6, March 4 and June 29 in all 22 looks by `checkMock`; thirteen phone sizes, in the morning and in the evening, in Dark, Light and Roses, in Arabic and German. Found and mended on the way: the readings stood half under the tab bar on every phone lower than 900, since the saint's place grew (my own fault of Android 124); the share button of the last card was a grey disc in the light looks; in a light look's evening "No fast" stood on the church's rocks at 3.45 to 1 on a low phone; and a phone on its side showed the picture alone, where the greeting and Begin now stand with it. **Left as it is:** at 360 by 740 and lower, and at 375 by 667, the picture is as low as it may be and the readings begin over the bar but do not end there.
+
 **Not looked at:** a real iPhone, a real Android phone, a real tablet. The website: its Today shares the first screen, the verse and the last card with the app, so it changes with them.
 
 ## Found on the way, for others
@@ -115,6 +121,7 @@ The photographs stand on a shelf of scenes, [`scenes/`](scenes/README.md): a new
 
 - Done: his icon is large, and under his name stands the first line of his story. A tap tells it in nine cards, with old photographs of where he lived.
 - Done: the last card's button goes by what the reader answered in the first steps.
+- Done, January 2, after Android 124: no day shows a large empty plate. Android 124 did on more than half the days of the year, and January 1 was one of them.
 - Open: one saint has his story, St. Anthony. Saint Additions writes the next, from January 3 on.
 - Asked later, by the Overseer: whether the whole day is told so, or the saint alone.
 

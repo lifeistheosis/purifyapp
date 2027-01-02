@@ -9,8 +9,8 @@ import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 
 const field =
   "ui-field";
-const labelCls = "font-sans text-caption font-semibold text-paper/60";
-const check = "mt-1 h-4 w-4 rounded border-paper/30 bg-night accent-paper";
+const labelCls = "font-sans text-caption font-semibold text-quiet";
+const check = "mt-1 h-4 w-4 rounded border-quiet bg-page accent-ink";
 
 const SELLER_TYPES = [
   { value: "independent_iconographer", label: "Independent iconographer" },
@@ -83,15 +83,15 @@ export function MerchantApplyForm() {
   if (state === "done") {
     return (
       <div className="ui-card">
-        <p className="font-heading font-semibold text-title text-paper">
+        <p className="font-heading font-semibold text-title text-ink">
           {t("shop.applicationReceived")}
         </p>
-        <p className="mt-3 font-serif text-body text-paper/70 leading-[1.65]">
+        <p className="mt-3 font-serif text-body text-quiet leading-[1.65]">
           {t("shop.everyApplicationIsReviewedBy")}
         </p>
         <Link
           href="/shop/sell/application"
-          className="mt-5 inline-flex items-center gap-1 font-sans text-detail font-medium text-paper"
+          className="mt-5 inline-flex items-center gap-1 font-sans text-detail font-medium text-ink"
         >
           {t("shop.viewYourApplicationStatus")}
           <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
@@ -181,7 +181,7 @@ export function MerchantApplyForm() {
           {PRODUCT_METHODS.map((m) => (
             <label key={m} className="flex items-start gap-3">
               <input type="checkbox" name="productMethods" value={m} className={check} />
-              <span className="font-sans text-detail text-paper/75">{m}</span>
+              <span className="font-sans text-detail text-quiet">{m}</span>
             </label>
           ))}
         </div>
@@ -192,15 +192,15 @@ export function MerchantApplyForm() {
         <div className="grid gap-2 sm:grid-cols-3">
           <label className="flex items-start gap-3">
             <input type="checkbox" name="fulfillmentOfferings" value="ready_made" className={check} />
-            <span className="font-sans text-detail text-paper/75">{t("shop.readyMade")}</span>
+            <span className="font-sans text-detail text-quiet">{t("shop.readyMade")}</span>
           </label>
           <label className="flex items-start gap-3">
             <input type="checkbox" name="fulfillmentOfferings" value="made_to_order" className={check} />
-            <span className="font-sans text-detail text-paper/75">{t("shop.madeToOrder")}</span>
+            <span className="font-sans text-detail text-quiet">{t("shop.madeToOrder")}</span>
           </label>
           <label className="flex items-start gap-3">
             <input type="checkbox" name="fulfillmentOfferings" value="commission" className={check} />
-            <span className="font-sans text-detail text-paper/75">{t("shop.commissions")}</span>
+            <span className="font-sans text-detail text-quiet">{t("shop.commissions")}</span>
           </label>
         </div>
       </fieldset>
@@ -223,19 +223,19 @@ export function MerchantApplyForm() {
 
       <label className="flex items-start gap-3">
         <input type="checkbox" name="rightsDeclaration" required className={check} />
-        <span className="font-sans text-detail text-paper/70">
+        <span className="font-sans text-detail text-quiet">
           {t("shop.iConfirmThatIHold")}
         </span>
       </label>
       <label className="flex items-start gap-3">
         <input type="checkbox" name="agreedStandards" required className={check} />
-        <span className="font-sans text-detail text-paper/70">
+        <span className="font-sans text-detail text-quiet">
           {t("shop.iAgreeToThePurify")}
         </span>
       </label>
 
       {error ? (
-        <p role="alert" className="font-sans text-detail text-crimson-soft">
+        <p role="alert" className="font-sans text-detail text-red">
           {error}
         </p>
       ) : null}
@@ -247,7 +247,7 @@ export function MerchantApplyForm() {
       >
         {state === "busy" ? "Submitting…" : "Submit application"}
       </button>
-      <p className="font-sans text-caption text-paper/60">
+      <p className="font-sans text-caption text-quiet">
         {t("shop.applicationsAreReviewedByHandX")}
       </p>
     </form>

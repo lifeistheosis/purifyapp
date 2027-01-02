@@ -136,38 +136,38 @@ export function CardGiftClient() {
   }
 
   return (
-    <section className="gift-page min-h-[calc(100dvh-72px)] bg-night pb-32 pt-20">
+    <section className="gift-page min-h-[calc(100dvh-72px)] bg-page pb-32 pt-20">
       <div className="relative mx-auto w-full max-w-md px-[18px]">
         <div className="ui-group">
           <div>
             <div id="gift-first" className="px-[18px] pb-4 pt-[18px]">
               {card ? (
-                <p className="gift-eyebrow text-paper/62">{t("cardGift.eyebrow", { name: card.fromName })}</p>
+                <p className="gift-eyebrow text-quiet">{t("cardGift.eyebrow", { name: card.fromName })}</p>
               ) : missing || read ? null : (
                 // Only while the answer is awaited: a gift not found has no giver to wait for.
                 <Skeleton className="h-3.5 w-32" />
               )}
-              <h1 id="gift-title" className="gift-title mt-[7px] text-title leading-[1.15] text-paper">
+              <h1 id="gift-title" className="gift-title mt-[7px] text-title leading-[1.15] text-ink">
                 {t("orderGift.title")}
               </h1>
-              <p className="mt-1 font-sans text-detail leading-[1.45] text-paper/60">{t("cardGift.meta")}</p>
+              <p className="mt-1 font-sans text-detail leading-[1.45] text-quiet">{t("cardGift.meta")}</p>
             </div>
             <div className="gift-perf" aria-hidden />
             <div className="px-[18px] pb-4 pt-3.5" role="status">
               {/* Their line in their own words; the browser sets the quote marks for the reader's language. */}
               {card?.message ? (
-                <p className="mb-2.5 text-pretty font-sans text-body leading-6 text-paper/80">
+                <p className="mb-2.5 text-pretty font-sans text-body leading-6 text-ink">
                   <q dir="auto">{card.message}</q>
                 </p>
               ) : null}
-              <div className="font-sans text-detail leading-[1.5] text-paper/70">{body}</div>
+              <div className="font-sans text-detail leading-[1.5] text-quiet">{body}</div>
             </div>
           </div>
         </div>
         {/* Over the ticket, or the shade under the ticket falls on the button. */}
         {action ? <div className="gift-after relative mt-4">{action}</div> : null}
         {note ? (
-          <p role="alert" className="mt-3 px-1 font-sans text-detail leading-[1.5] text-paper">
+          <p role="alert" className="mt-3 px-1 font-sans text-detail leading-[1.5] text-ink">
             {note}
           </p>
         ) : null}

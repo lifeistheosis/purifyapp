@@ -791,6 +791,7 @@
   "todayNew.begin.evening": "Begin evening prayers",
   "todayNew.begin.mine-morning": "Begin your morning rule",
   "todayNew.begin.mine-evening": "Begin your evening rule",
+  "todayNew.alsoToday": "Also today: {name}",
   "todayNew.meetSaint": "Meet today’s saint · {minutes} min",
   "todayNew.readGospel": "Read today’s Gospel",
   "todayNew.toStep.one": "{count} day to {step}",

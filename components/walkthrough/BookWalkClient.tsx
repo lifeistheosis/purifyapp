@@ -52,7 +52,7 @@ export function BookWalkClient({ meta }: { meta: BookMeta }) {
   });
 
   return (
-    <section className="pf wk bg-night" aria-labelledby="walk-book-title">
+    <section className="pf wk bg-page" aria-labelledby="walk-book-title">
       <div className="pf-in">
         <div className="pf-row wk-walk">
           <header className="pf-stay wk-head">
