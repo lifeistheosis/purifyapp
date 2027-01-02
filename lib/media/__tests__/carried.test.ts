@@ -44,6 +44,7 @@ import { CARRIED_COVERS, CARRIED_HISTORY, JPEG_ONLY_COVERS, isCarried } from "@/
 import { avifFor, isStreamedMedia, plainPictureUrl, streamedUrl } from "@/lib/media/streamed";
 import { AUTHOR_COVERS, COUNCIL_COVERS, FEELING_COVERS, WORK_COVERS } from "@/lib/reading/authorCovers";
 import { WORK_ART, coverArtFor, coverSrc } from "@/lib/reading/coverArt";
+import { bookPicture } from "@/lib/florilegium/pictures";
 import { STARTERS } from "@/lib/florilegium/starters";
 import { BOOK_COVERS, FIGURES, type FigureId } from "@/lib/readAloud/covers";
 import { ICON_RIGHTS } from "@/lib/saints/iconRights";
@@ -143,13 +144,10 @@ describe("the covers the apps carry", () => {
   });
 
   it("carry the read-aloud covers as the JPEG alone, which is all the player draws", () => {
-    // The arbiter's yes of 2026-11-10 ("Five Bible covers JPEG-only: yes"): 0.52 MB lighter. The starters' three (F4) are drawn by the same CoverArt.
+    // The arbiter's yes of 2026-11-10 ("Five Bible covers JPEG-only: yes"): 0.52 MB lighter. The starters' three (F4) are asked for the same way.
     expect([...JPEG_ONLY_COVERS].sort()).toEqual([...NEW_READ_COVERS.map((id) => FIGURES[id]!.file), ...starterCovers()].sort());
-    for (const file of ["components/florilegium/FlorilegiaHub.tsx", "components/florilegium/StarterPage.tsx", "components/florilegium/GatheringRow.tsx", "components/florilegium/FlorilegiumDetail.tsx"]) {
-      const src = fs.readFileSync(path.join(ROOT, file), "utf8");
-      expect(src, file).toContain("<CoverArt src={picture.src}");
-      expect(src, file).not.toMatch(/avif/i);
-    }
+    // The Florilegium draws a book's cover in a <picture> of its own, and in the apps asks for the JPEG alone.
+    for (const s of STARTERS) expect(bookPicture(s.book, true), s.book).toMatchObject({ avif: null });
     // The player's cover is a plain <img> of the JPEG, and no picture that offers an AVIF first reads these covers.
     expect(fs.readFileSync(path.join(ROOT, "components/player/CoverArt.tsx"), "utf8")).not.toMatch(/avif/i);
     for (const file of ["components/you/KeptShelf.tsx", "components/you/PickUpCard.tsx", "lib/you/covers.ts"]) {

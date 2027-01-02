@@ -42,6 +42,8 @@ async function finger(page, cdp, [what, a, b]) {
   if (what === "top") { const at = await page.evaluate((w) => { const R = new RegExp(w, "i"); const e = [...document.querySelectorAll("h1,h2,h3,h4,p,span,button,a,label,section")].filter((e) => e.getClientRects().length && R.test((e.textContent ?? "").trim())).sort((x, y) => x.textContent.length - y.textContent.length)[0]; if (!e) return false; scrollTo({ top: scrollY + e.getBoundingClientRect().top - 130, behavior: "instant" }); return true; }, a); if (!at) throw new Error(`nothing says "${a}"`); return sleep(600); }
   if (what === "type") { await page.keyboard.type(a, { delay: 40 }); return sleep(900); }
   if (what === "at") { await page.touchscreen.tap(a, b); return sleep(1100); }
+  // Purify Wrapped plays by its own clock: go on until the scene that is meant has begun, and not one further.
+  if (what === "scene") { for (let i = 0; i < 60; i++) { if (await page.evaluate((id) => document.querySelector(".wrapped")?.dataset.scene === id, a)) return; await page.touchscreen.tap(330, 520); await sleep(120); } throw new Error(`no scene ${a}`); }
   if (what === "tap") { const at = await need(); await page.touchscreen.tap(...at); return sleep(1300); }
   if (what === "esc") { await page.keyboard.press("Escape"); return sleep(900); }
   if (what === "long") {
@@ -62,16 +64,20 @@ async function finger(page, cdp, [what, a, b]) {
 const SHOTS = process.env.CHECKLIST_SHOTS ?? here, read = (f) => JSON.parse(fs.readFileSync(path.join(SHOTS, f), "utf8"));
 const list = fs.existsSync(path.join(SHOTS, "all.json")) ? read("all.json") : {};
 for (const f of fs.readdirSync(SHOTS).filter((f) => /^\d+\.json$/.test(f))) list[parseInt(f)] = read(f); // the chat that built it knows best
-const jobs = [];
+const jobs = [], copied = [];
 for (const k of Object.keys(list).filter((k) => /^\d+$/.test(k)).sort((a, b) => a - b)) {
   const n = Number(k); if (only && !only.includes(n)) continue;
   (list[k].shots ?? []).forEach((s, i) => {
-    if (s.picture || s.before || s.after || !s.open) return; // pictures a chat made: they are laid in by page.mjs
+    // What no export can show (a phone's widgets), as the chat that built it photographed it: laid in as it is.
+    const made = side === "before" ? (s.old === null ? null : s.old?.picture) : s.picture;
+    if (made) { copied.push([path.join(here, "..", made), path.join(to, side, `${n}-${i + 1}.webp`)]); return; }
+    if (s.picture || s.before || s.after || !s.open) return;
     if (side === "before" && s.old === null) return;
     jobs.push({ n, i: i + 1, s: side === "before" ? { ...s, ...(s.old ?? {}) } : s });
   });
 }
-const b = await launch(), told = [];
+for (const [from, file] of copied) await sharp(from).resize({ width: WIDE, withoutEnlargement: true }).webp({ quality: 84 }).toFile(file);
+const b = await launch(), told = copied.map(([, file]) => ({ name: path.basename(file, ".webp"), ok: true }));
 async function take({ n, i, s }) {
   const o = { look: s.look ?? null, lang: s.lang ?? "en", letters: s.letters ?? null, store: s.store ?? {}, answers: s.answers ?? {}, ...(s.reader === null ? { reader: null } : {}), ...(s.plus === false ? { plus: false } : {}), ...(s.time ? { time: s.time } : {}), day: s.day ?? "2026-12-30", wait: s.wait ?? (s.open === "/" ? 5200 : 3000), ...(s.w ? { w: s.w } : {}), ...(s.h ? { h: s.h } : {}), scale: 2 };
   let a;
@@ -105,4 +111,4 @@ const old = fs.existsSync(path.join(to, `${side}.json`)) ? JSON.parse(fs.readFil
 for (const t of told) old[t.name] = t.ok ? true : t.why;
 fs.writeFileSync(path.join(to, `${side}.json`), JSON.stringify(old, null, 1));
 for (const t of told.filter((t) => !t.ok)) console.log(`NO ${t.name}: ${t.why}`);
-console.log(`${told.filter((t) => t.ok).length} of ${jobs.length} pictures, ${Math.round((Date.now() - t0) / 1000)} s`);
+console.log(`${told.filter((t) => t.ok).length} of ${jobs.length + copied.length} pictures, ${Math.round((Date.now() - t0) / 1000)} s`);

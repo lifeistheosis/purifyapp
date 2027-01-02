@@ -1087,12 +1087,13 @@ export async function checkRouteMotion({ film = null, scale = 1, tell = null } =
       );
     }
 
-    // The Florilegium (build 89 notes 6 and 12). A starter's tile carries its
-    // picture to the head of the page it opens, and back. The Song of the
-    // Theotokos, whose icon the apps carry, so there is a picture with no
-    // network.
+    // The Florilegium (build 89 notes 6 and 12; made new for 2.1). A whole
+    // passage's cover carries its picture to the head of the page it opens, and
+    // back; its name stands under it, so nothing leaves or lands over the
+    // picture. The Song of the Theotokos, whose icon the apps carry, so there
+    // is a picture with no network.
     await walkOn(
-      ["a starter: its tile's picture travelling to the head of its page", "a starter: back, the picture back in its tile with its name on it as it lands"],
+      ["a starter: its tile's picture travelling to the head of its page", "a starter: back, the picture back in its tile"],
       async ([going, coming], page) => {
         await go(page, "/florilegium/");
         await sleep(page, 1200);
@@ -1100,32 +1101,33 @@ export async function checkRouteMotion({ film = null, scale = 1, tell = null } =
         r = await walk(page, "starter", () => page.locator('a[data-starter="magnificat"]').first().click(), { film });
         note(
           going,
-          judge(r, { old: "route-leave", fresh: "route-settle", to: "/florilegium/begin/magnificat", carried: true, over: { way: "out", things: 2 } }),
+          judge(r, { old: "route-leave", fresh: "route-settle", to: "/florilegium/begin/magnificat", carried: true }),
           `${r.from} to ${r.to}`,
         );
         if (film) await sheet(ctx, film, "starter", r.stills);
         r = await walk(page, "starter-back", () => page.locator(chevron).first().click(), { film });
-        note(coming, judge(r, { old: "route-sink", fresh: "route-arrive", to: "/florilegium", carried: true, over: { way: "back", things: 2 } }), `${r.from} to ${r.to}`);
+        note(coming, judge(r, { old: "route-sink", fresh: "route-arrive", to: "/florilegium", carried: true }), `${r.from} to ${r.to}`);
         if (film) await sheet(ctx, film, "starter-back", r.stills);
       },
     );
 
     // A gathering: in the apps, one page for all of them, which one named in
-    // its query. A page of its own, so opening it moves, and so does the way back.
+    // its query. A page of its own, so opening it moves, and so does the way
+    // back, and the faces on its tile grow into its head.
     await walkOn(
       ["a gathering in the apps: a page of its own, so it moves", "a gathering: back to the Florilegium"],
       async ([going, coming], page) => {
         await at(page, "/florilegium/", 1200);
         await nothingLocked(page);
         r = await walk(page, "gathering", () => page.locator('a[data-gathering="walk-gathering"]').first().click(), { film });
-        const opened = judge(r, { old: "route-leave", fresh: "route-settle", to: "/florilegium/gathering" });
+        const opened = judge(r, { old: "route-leave", fresh: "route-settle", to: "/florilegium/gathering", carried: true });
         const named = await page.evaluate(() => new URLSearchParams(location.search).get("g"));
         if (named !== "walk-gathering") opened.push(`the gathering named in the address is "${named}", not the one tapped`);
         if (!(await page.locator("[data-gathering-page]").count())) opened.push("the gathering's page did not draw");
         note(going, opened, `${r.from} to ${r.to}?g=${named}`);
         if (film) await sheet(ctx, film, "gathering", r.stills);
         r = await walk(page, "gathering-back", () => page.locator(chevron).first().click());
-        note(coming, judge(r, { old: "route-sink", fresh: "route-arrive", to: "/florilegium" }), `${r.from} to ${r.to}`);
+        note(coming, judge(r, { old: "route-sink", fresh: "route-arrive", to: "/florilegium", carried: true }), `${r.from} to ${r.to}`);
       },
     );
 
@@ -1163,10 +1165,10 @@ export async function checkRouteMotion({ film = null, scale = 1, tell = null } =
       }
     });
 
-    // A gathering kept from a starter wears the starter's picture in its row
+    // A gathering kept from a starter wears the starter's picture on its tile
     // (1.9, F1), and the picture travels to the head of its page, and back.
     await walkOn(
-      ["a gathering kept from a starter: its row's picture travelling to the head of its page", "a gathering kept from a starter: back, the picture back in its row"],
+      ["a gathering kept from a starter: its tile's picture travelling to the head of its page", "a gathering kept from a starter: back, the picture back in its tile"],
       async ([going, coming], page) => {
         await at(page, "/florilegium/", 1200);
         await nothingLocked(page);

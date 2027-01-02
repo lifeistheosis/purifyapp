@@ -107,6 +107,10 @@ The photographs stand on a shelf of scenes, [`scenes/`](scenes/README.md): a new
 
 **After Android 124,** January 2, on a new export: every day of January by eye, and January 1, February 5 and 6, March 4 and June 29 in all 22 looks by `checkMock`; thirteen phone sizes, in the morning and in the evening, in Dark, Light and Roses, in Arabic and German. Found and mended on the way: the readings stood half under the tab bar on every phone lower than 900, since the saint's place grew (my own fault of Android 124); the share button of the last card was a grey disc in the light looks; in a light look's evening "No fast" stood on the church's rocks at 3.45 to 1 on a low phone; and a phone on its side showed the picture alone, where the greeting and Begin now stand with it. **Left as it is:** at 360 by 740 and lower, and at 375 by 667, the picture is as low as it may be and the readings begin over the bar but do not end there.
 
+**Two faults of Android 124 in the cards that ask** (`.one-ask`, `first-screen.css`), mended January 2: "One question, so Purify can fit you." opened a question that was hidden with the other cards, and left the page unable to scroll; and a kept day's card stood before the offer of an account and of the reminders, so a new reader never saw them (Admin's find). Both tapped through on a new export.
+
+**A verse a story leaves** stands under the saint's name with its place after it ("John 3:30"), so nobody hears it as the saint's own words (Saint Additions' proposal). `scripts/stories.mjs` writes it.
+
 **Not looked at:** a real iPhone, a real Android phone, a real tablet. The website: its Today shares the first screen, the verse and the last card with the app, so it changes with them.
 
 ## Found on the way, for others
