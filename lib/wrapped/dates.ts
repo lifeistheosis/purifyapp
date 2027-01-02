@@ -9,7 +9,7 @@ export const LAST_DAY = "2026-12-31";
 /** The day Purify opened (the day Ven decided; lib/invest/plan.ts has it too). A few accounts are older than that. */
 export const FIRST_DAY = "2026-05-19";
 
-/** The year in its name, and the one the opening lays in stone. 2026 until Ven says 2027. */
+/** The year in its name, and the one the opening lays in stone: "Purify 2026 Wrapped" (Ven, January 2, 2027). */
 export const NAME_YEAR = 2026;
 
 /** The day it opens for readers. In a build for Ven's own phone it is open now. */
