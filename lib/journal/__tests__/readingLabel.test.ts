@@ -13,9 +13,11 @@ import type { ChurchDay } from "@/lib/calendar/churchDay";
 
 const at = vi.hoisted(() => ({ day: null as unknown }));
 vi.mock("@/lib/calendar/useChurchDay", () => ({ useChurchDayAtOnce: () => at.day as ChurchDay }));
+// The rows are drawn once the page is the reader's own: here it is from the first frame.
+vi.mock("@/lib/useMounted", () => ({ useMounted: () => true }));
 
 import { MessagesProvider } from "@/components/i18n/MessagesProvider";
-import { TodayPage } from "@/components/journal/TodayPage";
+import { BeginFrom } from "@/components/journal/BeginFrom";
 import { useSourceLabel } from "@/components/journal/useSourceLabel";
 import { localBookNames, referenceIn } from "@/lib/bible/books";
 import { churchDayOf } from "@/lib/calendar/churchDay";
@@ -29,11 +31,11 @@ import { READING_KIND_KEY, readingVerses, verseSpan } from "../churchDay";
 const draw = (what: ReactElement, lang = "en") =>
   renderToStaticMarkup(createElement(MessagesProvider, { locale: lang, messages: getMessages(lang) } as Parameters<typeof MessagesProvider>[0], what));
 
-/** The rows of today's page, as a reader reads them. */
+/** The readings a page may be begun from, as a reader reads them: what it is, then where. */
 const rows = (day: ChurchDay, lang = "en") => {
   at.day = day;
-  const out = draw(createElement(TodayPage, { onWriteFrom: () => {} }), lang);
-  return [...out.matchAll(/<span class="block font-sans text-body[^"]*">([^<]*)<\/span>/g)].map((m) => m[1]);
+  const out = draw(createElement(BeginFrom, { onBegin: () => {} }), lang);
+  return [...out.matchAll(/data-journal-from="reading"[\s\S]*?class="ui-words">([^<]*)<small>([^<]*)<\/small>/g)].map((m) => `${m[1]} · ${m[2]}`);
 };
 
 function Kept({ source }: { source: JournalSource }) {

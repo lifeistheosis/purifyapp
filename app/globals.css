@@ -4244,8 +4244,8 @@ html[dir="rtl"] :is(input, textarea)[dir="auto"]::placeholder {
 }
 /* A page's title (1.9, components/journal/PageBlocks.tsx) stays at its
    size on a phone, where the rule above pins every field to 16px so a
-   phone does not zoom; 24px is over that, so nothing zooms. */
-[data-journal-composer] input[data-journal-title]:not([type="checkbox"]):not([type="radio"]) {
+   phone does not zoom; 28px is over that, so nothing zooms. */
+[data-journal-composer] textarea[data-journal-title] {
  font-size: 28px;
 }
 [data-journal-composer] input[data-page-heading]:not([type="checkbox"]):not([type="radio"]) {

@@ -14,11 +14,19 @@
 //                small line, and ONE Done at the end, the page's only filled
 //                button. Back keeps what is written as the page that waits
 //                (lib/journal/waiting.ts), as Close did; Done keeps the entry.
-//   the page     one calm surface on the page's own ground, no boxes: the
-//                cover, when one is chosen, as a band under the head that
-//                scrolls away with the page; what the page is about, one
-//                quiet line with Open; the kind as the house's track; the
-//                title and the words as fields with no box and no ring.
+//                The day is the page's own: a kept page says when it was
+//                written (N13 of the update notes), and not today.
+//   the page     one calm surface on the page's own ground: what the page is
+//                about, with the face of who wrote it
+//                (components/journal/AboutCard.tsx); the kind as the house's
+//                track; the title, with the page's cover whole beside it when
+//                one is chosen (components/journal/PageCover.tsx); and the
+//                words, as fields with no box and no ring.
+//   to begin     while nothing is on the page, what there is to write about
+//                stands under the words: today's readings, the verses marked
+//                today, a reading plan's questions, a question for the day
+//                (components/journal/BeginFrom.tsx). It goes with the first
+//                letter, or as one of them is taken.
 //   one control  a round button with the plus at the foot's start side. It
 //                opens the page's one sheet (components/journal/WriteSheet.tsx).
 //                With the keyboard up it stands alone just above the keys
@@ -37,16 +45,20 @@
 // purify:journal.draft): whatever opens this page writes it first
 // (lib/journal/openWriting.ts), and the page reads it on the device, so it is
 // one static page in the apps' export. A kept page may also be asked for by
-// its id (?entry=, or lib/journal/gatheringActions.ts).
+// its id (?entry=, or lib/journal/gatheringActions.ts). It is looked at in the
+// first frame, so the page arrives whole and its cover lands in its place;
+// what waited is kept right after (openPage).
 //
 // A verse's note opened from the journal's list is words alone here too, as
 // it is kept on its verse: no kind, no title, no control.
 
 import { useRouter } from "next/navigation";
-import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { KIND_KEY, SourceCard } from "@/components/journal/JournalComposer";
+import { AboutCard } from "@/components/journal/AboutCard";
+import { BeginFrom, type Beginning } from "@/components/journal/BeginFrom";
+import { KIND_KEY } from "@/components/journal/kindKey";
 import { PageBlocks } from "@/components/journal/PageBlocks";
 import { SharedPageLine, useJournalShare } from "@/components/journal/SharePageButton";
 import { usePage } from "@/components/journal/usePage";
@@ -55,29 +67,32 @@ import { WriteSheet, type WriteSheetView } from "@/components/journal/WriteSheet
 import { TOP_ICON, TOP_PLATE } from "@/components/nav/topPlate";
 import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
 import { Plus } from "@/components/ui/icons/Plus";
+import { readVerseAnnotation } from "@/lib/bible/annotations";
+import { cn } from "@/lib/cn";
 import { usePlusFeatures } from "@/lib/entitlements/usePlusFeatures";
 import { dateLocale } from "@/lib/i18n/deviceDates";
-import { coverById } from "@/lib/journal/covers";
-import { clearDraft, JOURNAL_KINDS, MAX_BODY, readDraft, readRecords, useJournalRecords, writeDraft, type JournalDraft } from "@/lib/journal/entries";
-import { takeJournalPage } from "@/lib/journal/gatheringActions";
-import { draftWaits, keepDone, openKeeping } from "@/lib/journal/keepDraft";
+import { clearDraft, JOURNAL_KINDS, MAX_BODY, readDraft, readRecords, removeRecord, useJournalRecords, writeDraft, type JournalDraft } from "@/lib/journal/entries";
+import { askedJournalPage, takeJournalPage } from "@/lib/journal/gatheringActions";
+import { sayKept } from "@/lib/journal/justDone";
+import { draftWaits, keepDone, openKeeping, wouldOpen } from "@/lib/journal/keepDraft";
 import { JOURNAL_HREF, openedFromVerse } from "@/lib/journal/openWriting";
 import { pageIsEmpty, parsePage } from "@/lib/journal/page";
 import { takeJournalOpen } from "@/lib/journal/quoteInJournal";
+import { noteVerse } from "@/lib/journal/waiting";
 import { goBack } from "@/lib/nav/goBack";
+import { movePage } from "@/lib/ui/inPageMove";
 import { setOverlayOpen } from "@/lib/ui/overlay";
 import { softTick } from "@/lib/ui/softTick";
+import { useMounted } from "@/lib/useMounted";
 
 const BLANK: JournalDraft = { kind: "reflection", body: "" };
 
 // On the server there is no page to mark, and useLayoutEffect only warns.
 const useHoldEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-/** The page asked for: a kept one by its id, else the one being written, else a new one. Read on the device. */
-function pageToOpen(): JournalDraft {
-  // The ask to open the journal on this page is answered here.
-  takeJournalOpen();
-  let id = takeJournalPage();
+/** The kept page asked for, by its id: from a gathering, or in the page's own address. */
+function pageAsked(): JournalDraft | null {
+  let id = askedJournalPage();
   if (!id) {
     try {
       id = new URLSearchParams(window.location.search).get("entry");
@@ -86,13 +101,34 @@ function pageToOpen(): JournalDraft {
     }
   }
   const asked = id ? readRecords().find((r) => r.id === id && !r.deletedAt) : undefined;
-  // What waits is kept before another page opens; the same page goes on (lib/journal/waiting.ts).
-  if (asked) return openKeeping({ kind: asked.kind, body: asked.body, prompt: asked.prompt, source: asked.source, editing: asked.id });
-  return readDraft() ?? BLANK;
+  return asked ? { kind: asked.kind, body: asked.body, prompt: asked.prompt, source: asked.source, editing: asked.id } : null;
+}
+
+/** The page to draw: the one asked for, else the one being written, else a new one. Only looked at. */
+function lookAt(): JournalDraft {
+  const asked = pageAsked();
+  return asked ? wouldOpen(asked) : (readDraft() ?? BLANK);
+}
+
+/** The same page, opened: what waits is kept before another page opens, and the same page goes on (lib/journal/waiting.ts). */
+function openPage(): void {
+  // The ask to open the journal on this page is answered here.
+  takeJournalOpen();
+  const asked = pageAsked();
+  takeJournalPage();
+  writeDraft(asked ? openKeeping(asked) : (readDraft() ?? BLANK));
+}
+
+/** When a kept page, or a verse's note, was written. Null for a page not kept yet. */
+function writtenOn(editing: string | undefined): string | null {
+  if (!editing) return null;
+  const at = noteVerse(editing);
+  if (at) return readVerseAnnotation(at.book, at.chapter, at.verse).noteAt ?? null;
+  return readRecords().find((r) => r.id === editing)?.createdAt ?? null;
 }
 
 export function JournalWritePage() {
-  const [first, setFirst] = useState<JournalDraft | null>(null);
+  const mounted = useMounted();
   // The page holds the screen: the tab bar and the floating pills step aside
   // (lib/ui/overlay.ts), as they do for Community's page for making a post.
   // Said as the page is committed, so the bar is going as the page arrives.
@@ -101,23 +137,25 @@ export function JournalWritePage() {
     setOverlayOpen(true);
     return () => setOverlayOpen(false);
   }, []);
-  useEffect(() => {
-    const page = pageToOpen();
-    writeDraft(page);
-    /* eslint-disable-next-line react-hooks/set-state-in-effect -- the page
-       being written is on the device, read after the first paint. */
-    setFirst(page);
-  }, []);
-  return first ? <Writing first={first} /> : <Head />;
+  return mounted ? <Opened /> : <Head />;
 }
 
-/** The page's head: the way back, the day, and the one Done. */
-function Head({ onBack, onDone, doneDisabled = true }: { onBack?: () => void; onDone?: () => void; doneDisabled?: boolean }) {
+function Opened() {
+  const [first] = useState(lookAt);
+  useEffect(openPage, []);
+  return <Writing first={first} />;
+}
+
+/** The page's head: the way back, the day it is of, and the one Done. */
+function Head({ onBack, onDone, doneDisabled = true, written = null }: { onBack?: () => void; onDone?: () => void; doneDisabled?: boolean; /** When a kept page was written. */ written?: string | null }) {
   const { t, locale } = useTranslate();
   const router = useRouter();
-  const today = (() => {
+  const day = (() => {
     try {
-      return new Intl.DateTimeFormat(dateLocale(locale), { weekday: "long", month: "long", day: "numeric" }).format(new Date());
+      const now = new Date();
+      const of = written ? new Date(written) : now;
+      const thisYear = of.getFullYear() === now.getFullYear();
+      return new Intl.DateTimeFormat(dateLocale(locale), thisYear ? { weekday: "long", month: "long", day: "numeric" } : { month: "long", day: "numeric", year: "numeric" }).format(of);
     } catch {
       return "";
     }
@@ -129,7 +167,7 @@ function Head({ onBack, onDone, doneDisabled = true }: { onBack?: () => void; on
       data-mobile-topbar
       data-screen-edge="top"
       data-journal-head=""
-      className="journal-write-head topbar-safe sticky top-0 z-30 border-b border-white/8 bg-night"
+      className="journal-write-head topbar-safe sticky top-0 z-30 border-b border-line bg-page"
     >
       <div data-bar-part="" className="relative mx-auto flex h-12 max-w-[760px] items-center justify-between gap-2 px-2">
         <button
@@ -137,13 +175,13 @@ function Head({ onBack, onDone, doneDisabled = true }: { onBack?: () => void; on
           aria-label={t("nav.back")}
           data-journal-back=""
           onClick={onBack ?? (() => goBack(router, JOURNAL_HREF))}
-          className={`${TOP_PLATE} tap-press text-paper/80 hover:text-paper`}
+          className={`${TOP_PLATE} tap-press text-ink`}
         >
           <ChevronLeft {...TOP_ICON} className="rtl:-scale-x-100" />
         </button>
         {/* The day, as the small line, in the middle of the bar whatever stands at its ends. */}
-        <p suppressHydrationWarning className="pointer-events-none absolute inset-x-[88px] truncate text-center font-sans text-caption font-semibold text-paper/55">
-          {today}
+        <p suppressHydrationWarning data-journal-written={written ? "" : undefined} className="ui-caption pointer-events-none absolute inset-x-[88px] text-center font-semibold">
+          {day}
         </p>
         <button
           type="button"
@@ -157,6 +195,26 @@ function Head({ onBack, onDone, doneDisabled = true }: { onBack?: () => void; on
       </div>
     </div>
   );
+}
+
+/** How long what there is to write about takes to go, once the first letter is written. */
+const GOING_MS = 200;
+
+/**
+ * What there is to write about stands while nothing is on the page, and goes
+ * softly at the first letter: for a moment it is still there, and going. One
+ * of its rows taken, it is gone at once (`drop`), inside the page's own move.
+ */
+function useStanding(on: boolean): { standing: "here" | "going" | "gone"; drop: () => void } {
+  const [held, setHeld] = useState(on);
+  // Nothing on the page again: it stands again at once.
+  if (on && !held) setHeld(true);
+  useEffect(() => {
+    if (on || !held) return;
+    const id = window.setTimeout(() => setHeld(false), GOING_MS);
+    return () => window.clearTimeout(id);
+  }, [on, held]);
+  return { standing: on ? "here" : held ? "going" : "gone", drop: () => setHeld(false) };
 }
 
 function Writing({ first }: { first: JournalDraft }) {
@@ -182,6 +240,7 @@ function Writing({ first }: { first: JournalDraft }) {
     writeDraft(next);
   };
   const isNote = draft.editing?.startsWith("note:") ?? false;
+  const [written] = useState(() => writtenOn(first.editing));
   // A verse's note opened from its verse draws no Open back to it: the reader came from there (lib/journal/openVerseNote.ts).
   const [fromVerse] = useState(() => openedFromVerse(window.location.search));
   const editor = usePage(true, draft.body, (body) => change({ ...draft, body }));
@@ -210,43 +269,43 @@ function Writing({ first }: { first: JournalDraft }) {
   };
   // Done's rules are lib/journal/waiting.ts (`keeping`).
   const done = () => {
-    keepDone(draft);
+    const k = keepDone(draft);
     clearDraft();
     if (draft.body.trim()) softTick();
+    // The journal shows which page was kept (lib/journal/justDone.ts). A new one is the first in the list.
+    if (k.do === "add") sayKept({ key: `rec:${readRecords()[0]?.id}`, isNew: true });
+    else if (k.do === "update") sayKept({ key: `rec:${k.id}`, isNew: false });
+    else if (k.do === "note" && k.note && draft.editing) sayKept({ key: draft.editing, isNew: false });
+    goBack(router, JOURNAL_HREF);
+  };
+  /** A kept page taken away from its own page. The list does it with a swipe (components/journal/DayLeaf.tsx). */
+  const remove = () => {
+    clearDraft();
+    if (draft.editing) removeRecord(draft.editing);
     goBack(router, JOURNAL_HREF);
   };
 
-  const cover = isNote ? null : coverById(editor.page.cover);
+  // ── What it is about ─────────────────────────────────────────────────
+  const about = useRef<HTMLDivElement>(null);
+  const hasSubject = !!draft.source || !!draft.prompt;
+  // A page with nothing on it, begun nowhere, and not one of a notebook's or a gathering's: those were opened with something in mind.
+  const { standing, drop } = useStanding(!isNote && !draft.editing && !hasSubject && empty && !editor.page.notebook && !editor.page.cover);
+  const beginFrom = (from: Beginning) =>
+    movePage(() => {
+      change({ ...draft, kind: from.source?.type === "plan-day" ? "question" : draft.kind, prompt: from.prompt, source: from.source });
+      drop();
+    });
+  const letGo = () => movePage(() => change({ ...draft, prompt: undefined, source: undefined }), { grows: [about.current] });
 
   return (
     <>
-      <Head onBack={back} onDone={done} doneDisabled={empty && !draft.editing} />
-      <section data-journal-write="" className="journal-write-room min-h-[70vh] bg-night px-5 md:px-8" aria-label={t("journal.write")}>
+      <Head onBack={back} onDone={done} doneDisabled={empty && !draft.editing} written={written} />
+      <section data-journal-write="" className="journal-write-room min-h-[70vh] bg-page px-5 text-ink md:px-8" aria-label={t("journal.write")}>
         <div data-journal-composer="" className="mx-auto w-full max-w-[720px]">
-          {/* The cover, at the head of the page under the bar, from edge to
-              edge on a phone: a band that scrolls away with the page. Its
-              credit is one small line. The pictures are icons, whose faces
-              stand high in the frame, so the cut is taken from there. */}
-          {cover ? (
-            <figure data-page-cover="" className="-mx-5 md:mx-0 md:mt-5">
-              {/* eslint-disable-next-line @next/next/no-img-element -- a file the apps carry; the export has no image server */}
-              <img src={cover.src} alt={cover.alt} className="block h-[168px] w-full object-cover object-[50%_22%] md:h-[220px] md:rounded-[18px]" />
-              <figcaption
-                dir="auto"
-                data-mock-allow="cut"
-                data-mock-why="a picture's credit, kept to one small line under the cover; the whole of it is in the cover's own list"
-                title={cover.credit}
-                className="truncate px-5 pt-1.5 font-sans text-detail text-paper/70 md:px-1"
-              >
-                {cover.credit}
-              </figcaption>
-            </figure>
-          ) : null}
-
           {shareable ? <SharedPageLine share={share} /> : null}
-          {draft.source || draft.prompt ? (
-            <div className="pt-4">
-              <SourceCard source={draft.source} prompt={draft.prompt?.text} sourceLabel={sourceLabel} openLink={!fromVerse} />
+          {hasSubject ? (
+            <div ref={about} className="pt-5">
+              <AboutCard source={draft.source} prompt={draft.prompt?.text} sourceLabel={sourceLabel} openLink={!fromVerse} onRemove={draft.editing ? undefined : letGo} />
             </div>
           ) : null}
 
@@ -255,7 +314,7 @@ function Writing({ first }: { first: JournalDraft }) {
             // one form. A tap on one holds the cursor where it is, as the
             // page's control does: the keyboard stays up and the words keep
             // their place.
-            <div role="radiogroup" aria-label={t("journal.kindLabel")} data-journal-kinds="" className="ui-choice mt-4">
+            <div role="radiogroup" aria-label={t("journal.kindLabel")} data-journal-kinds="" className="ui-choice mt-5">
               {JOURNAL_KINDS.map((k) => (
                 <button
                   key={k}
@@ -285,11 +344,17 @@ function Writing({ first }: { first: JournalDraft }) {
                 rows={6}
                 onChange={(e) => change({ ...draft, body: e.target.value })}
                 placeholder={t(draft.editing?.startsWith("note:words:") ? "saints.words.note" : "bible.notePlaceholder")}
-                className="block min-h-[40vh] w-full resize-none bg-transparent font-serif text-body leading-[1.7] text-paper placeholder:text-paper/55 focus:outline-none"
+                className="block min-h-[40vh] w-full resize-none bg-transparent font-serif text-body leading-[1.7] text-ink placeholder:text-quiet focus:outline-none"
               />
             </label>
           ) : (
-            <PageBlocks editor={editor} placeholder={t("journal.composer.placeholder")} onPage onProps={() => setSheet("notebook")} />
+            <PageBlocks editor={editor} placeholder={t("journal.composer.placeholder")} onPage short={standing !== "gone"} onProps={() => setSheet("notebook")} />
+          )}
+
+          {standing === "gone" ? null : (
+            <div aria-hidden={standing === "going" || undefined} className={cn("mt-8 transition-opacity duration-200 ease-house", standing === "going" && "pointer-events-none opacity-0")}>
+              <BeginFrom onBegin={beginFrom} />
+            </div>
           )}
         </div>
       </section>
@@ -312,7 +377,7 @@ function Writing({ first }: { first: JournalDraft }) {
           >
             <Plus size={20} />
           </button>
-          <WriteSheet open={sheet !== null} start={sheet ?? "menu"} onClose={() => setSheet(null)} editor={editor} notebooks={notebooks} locked={locked} share={shareable ? share : null} />
+          <WriteSheet open={sheet !== null} start={sheet ?? "menu"} onClose={() => setSheet(null)} editor={editor} notebooks={notebooks} locked={locked} share={shareable ? share : null} onRemove={draft.editing ? remove : undefined} />
         </>
       )}
     </>
