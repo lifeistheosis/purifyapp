@@ -94,7 +94,7 @@ describe("What's new opens on the update itself", () => {
     expect(board).not.toMatch(/ui-group|font-heading/);
     // A row as the Saints page draws one: the page's own ground until it is touched.
     expect(board).toContain('className={cn("press-card hover:bg-fill", look)}');
-    expect(read("components/whats-new/ReleaseBannerPicture.tsx")).toContain('<span aria-hidden className="absolute inset-0 bg-black/25" />');
+    expect(read("components/whats-new/ReleaseBannerPicture.tsx")).toContain('<span aria-hidden className="absolute inset-0 bg-black/25 pointer-events-none" />');
   });
 
   it("keeps to what is new: the small post about Purify is gone, its Discord a row of Settings' Purify (2.1, round 12, 8)", () => {

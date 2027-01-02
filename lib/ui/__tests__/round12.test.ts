@@ -345,7 +345,7 @@ describe("2. Discover's doors as tiles, and Arrange sections", () => {
     // A word longer than the tile is wide wraps inside it.
     expect(tiles).toMatch(/data-tile-name="" className="relative min-w-0 text-balance break-words hyphens-auto /);
     // Never an empty box while its picture comes: the tiny preview, blurred, under it.
-    expect(tiles).toMatch(/door\.preview \? \(\s*<span aria-hidden className="printed absolute inset-0 scale-110 bg-cover bg-center blur-md"/);
+    expect(tiles).toMatch(/door\.preview \? \(\s*<span aria-hidden className="printed absolute inset-0 scale-110 bg-cover bg-center blur-md pointer-events-none"/);
     // In the reader's own order, laid before the first paint by the list's own script.
     expect(tiles).toMatch(/useSyncExternalStore\(subscribeOrder, \(\) => readOrder\(first\)\.join\("\\n"\), \(\) => firstKey\)/);
     expect(read("lib/discover/doorOrder.ts")).toContain("[data-door-tiles]");

@@ -45,7 +45,7 @@ describe("the gallery band", () => {
     // is dark on dark on Parchment. The shade is the ground itself, under the
     // picture, and the picture is faded into it by a mask (the next case).
     const band = code(BAND);
-    expect(band).toContain('<span aria-hidden className="absolute inset-0 bg-night" />');
+    expect(band).toContain('<span aria-hidden className="absolute inset-0 bg-night pointer-events-none" />');
     expect(code(PICTURE)).toContain('tall ? "band-picture-tall" : "band-picture"');
     expect(band).toMatch(/text-title-sm leading-\[1\.15\] text-paper/);
     expect(band).not.toMatch(/rgba?\(\s*0\s*,\s*0\s*,\s*0|#0[0-9a-f]{5}\b|bg-black\b/i);
@@ -84,7 +84,7 @@ describe("the gallery band", () => {
   // curve of the Saints band, beside rgb(28, 24, 21) two pixels inside it.
   it("keeps its shade to the very edge: the picture is one faded layer over the ground, with nothing laid over it", () => {
     const band = code(BAND);
-    const ground = band.indexOf('<span aria-hidden className="absolute inset-0 bg-night" />');
+    const ground = band.indexOf('<span aria-hidden className="absolute inset-0 bg-night pointer-events-none" />');
     const picture = band.indexOf("<BandPicture ");
     const words = band.indexOf('"relative flex h-full flex-col"');
     // The ground, then the picture's layer, then the words: in that order.

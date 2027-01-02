@@ -1607,7 +1607,9 @@ html.reader-focus .reader-dock-seat {
 body[data-reader-away] [data-reader-dock]:has(.reader-dock-card :focus-visible) .reader-dock-seat {
  opacity: 1;
 }
-:where([data-motion="reduce"]) .reader-dock-seat {
+:where([data-motion="reduce"]) .reader-dock-seat,
+:where([data-motion="reduce"]) body[data-reader-away] .reader-dock-seat,
+:where([data-motion="reduce"]).reader-focus .reader-dock-seat {
  transition: none;
 }
 .reader-dock-ground {
