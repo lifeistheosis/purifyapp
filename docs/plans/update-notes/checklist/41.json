@@ -1,0 +1,108 @@
+{
+  "shots": [
+    {
+      "say": "Your Community profile, drawn anew. One tap on a banner, and your card has it",
+      "open": "/account/profile/edit/",
+      "do": [
+        [
+          "tap",
+          "css:.pe-tile:nth-of-type(8)"
+        ]
+      ],
+      "old": {
+        "do": []
+      }
+    },
+    {
+      "say": "A theme is a whole look, tried on your own card",
+      "open": "/account/profile/edit/",
+      "do": [
+        [
+          "tap",
+          "css:[data-tool=\"theme\"]"
+        ],
+        [
+          "tap",
+          "css:.pe-tile:nth-of-type(8)"
+        ]
+      ],
+      "old": {
+        "do": [
+          [
+            "top",
+            "^Banner and theme$"
+          ]
+        ]
+      }
+    },
+    {
+      "say": "A member with a theme, a frame and a banner: the same choices, before and after",
+      "open": "/community/",
+      "answers": {
+        "/api/community/profile": {
+          "profile": {
+            "handle": "anastasia",
+            "name": "Anastasia",
+            "avatar": null,
+            "verified": false,
+            "tier": "plus",
+            "joinedAt": "2026-05-20T00:00:00Z",
+            "bio": "Two children, one icon corner, and the Psalms.",
+            "status": "Reading the Psalms by kathisma.",
+            "patronSaint": {
+              "slug": "anastasia-of-rome",
+              "name": "St. Anastasia of Rome"
+            },
+            "favoriteVerse": {
+              "ref": "psalms/22/1",
+              "label": "Psalm 22:1",
+              "href": "/bible/psalms/22/"
+            },
+            "cosmetics": {
+              "bannerColor": "#7d1d27",
+              "bannerUrl": null,
+              "themePrimary": "#1f3a6b",
+              "themeAccent": "#0b1424",
+              "decoration": "laurel",
+              "effect": "incense",
+              "nameColor": null,
+              "bannerMotion": null
+            },
+            "badges": [
+              {
+                "id": "early_reader",
+                "at": "2026-12-01T00:00:00Z"
+              },
+              {
+                "id": "first_share",
+                "at": "2026-12-01T00:00:00Z"
+              },
+              {
+                "id": "streak_7",
+                "at": "2026-12-01T00:00:00Z"
+              }
+            ],
+            "posts": [],
+            "parish": null,
+            "private": false,
+            "postsHidden": false,
+            "nameDay": null,
+            "nowReading": null,
+            "clergy": null,
+            "links": []
+          }
+        }
+      },
+      "do": [
+        [
+          "tap",
+          "^anastasia"
+        ],
+        [
+          "wait",
+          1800
+        ]
+      ]
+    }
+  ]
+}
