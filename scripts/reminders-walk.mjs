@@ -12,12 +12,13 @@
 //      then never gives its address: the button does not stay on "…", the
 //      step says it did not work and offers the tap again;
 //   3. the same in Testers mode: one more plain line says which wait it was;
-//   4. the new questions as a reader with no account (Testers mode's
-//      "Preview as signed out"): no reminders step at all.
+//   4. a reader with no account (Testers mode's "Preview as signed out") in
+//      the first steps, which Testers mode opens on: no reminders step at all.
 //
 //   5. Today's account card, back from a sign-in, and the reminders in
 //      Settings, on the same silent phone: each says it did not work and
-//      offers the tap again.
+//      offers the tap again. In Settings that is the switch of the prayer that
+//      was tapped, and its own row says so.
 //
 // The phone's own code is stood in for (a browser has none): its question is
 // answered yes, and its request for an address is left unanswered. A session
@@ -53,6 +54,9 @@ const SESSION = JSON.stringify({
 });
 const SIGNED_IN = { "sb-placeholder-auth-token": SESSION };
 const AT_REMINDERS = { "purify:onboarded": "0", "purify:onboarding.stage": "reminders" };
+// Half of new readers meet the first steps instead (FIRST_STEPS_SHARE, lib/onboarding/flags.ts). This device's draw is
+// 0.63, so it meets the questions this walk reads.
+const THE_QUESTIONS = { "purify:ab.seed": "walk" };
 const TESTERS = { "purify:testers": "{}" };
 
 /** The Android shell's bridge, with a push plugin that asks and then says nothing. */
@@ -108,7 +112,7 @@ const atStep = (page) => page.getByText("A nudge to pray, morning and evening.")
 
 // 1. The older questions, no account, as the Android app.
 {
-  const { ctx, page } = await phone({ "purify:onboarded": "0" });
+  const { ctx, page } = await phone({ "purify:onboarded": "0", ...THE_QUESTIONS });
   await go(page, "/");
   const d = dialog(page);
   const tap = async (re) => {
@@ -170,7 +174,7 @@ for (const testers of [false, true]) {
   await ctx.close();
 }
 
-// 4. The new questions as a reader with no account: no reminders step.
+// 4. A reader with no account in the first steps, which Testers mode opens on: no reminders step.
 {
   const { ctx, page } = await phone({ "purify:onboarded": "0", ...SIGNED_IN, ...TESTERS, "purify:testers.signedout": "1" });
   await go(page, "/");
@@ -179,27 +183,24 @@ for (const testers of [false, true]) {
   const seen = [];
   const tap = async (re) => {
     const b = d.getByRole("button", { name: re }).first();
-    if (!(await b.count())) return false;
+    if (!(await b.count()) || !(await b.isEnabled())) return false;
     await b.click();
-    await page.waitForTimeout(900);
+    await page.waitForTimeout(1200);
     return true;
   };
-  let last = "";
-  for (let i = 0; i < 20; i++) {
+  const week = page.locator('[data-first-screen="week"]');
+  for (let i = 0; i < 16 && !(await week.count()); i++) {
     const now = await words(page);
     seen.push(now);
-    if (now.includes("Setting up your space") || now.includes("A nudge to pray")) break;
-    const same = now === last;
-    last = now;
-    if (await tap(/^Begin$/)) continue;
-    if (same || /Continue with \d/.test(now)) if (await tap(/^Continue/)) continue;
-    if (await tap(/^Catholic$/)) continue;
-    if (await tap(/^Not yet/)) continue;
-    if (await tap(/^(Scripture|A rule of prayer|The councils)/)) continue;
-    if (await tap(/^Continue/)) continue;
-    break;
+    if (now.includes("A nudge to pray")) break;
+    let tapped = false;
+    for (const re of [/^Begin$/, /^Amen$/, /^Continue( with \d+)?$/, /^Continue without an account/, /^Catholic$/, /^Not yet/, /^The councils/]) {
+      if ((tapped = await tap(re))) break;
+    }
+    // The prayer's finish passes by itself.
+    if (!tapped) await page.waitForTimeout(1500);
   }
-  say(seen.some((s) => s.includes("Setting up your space")) && !seen.some((s) => s.includes("A nudge to pray")), "the new questions, no account: they end with no reminders step");
+  say((await week.count()) === 1 && !seen.some((s) => s.includes("A nudge to pray")), "the first steps, no account: they end on the first week, with no reminders step");
   await ctx.close();
 }
 
@@ -245,17 +246,18 @@ for (const testers of [false, true]) {
 {
   const { ctx, page } = await phone({ "purify:onboarded": "99", ...SIGNED_IN });
   await go(page, "/account/notifications");
-  const turnOn = page.getByRole("button", { name: "Turn on reminders", exact: true }).first();
-  const there = await turnOn.waitFor({ timeout: 30000 }).then(() => true, () => false);
-  say(there, "Settings: the reminders control is there for a signed-in reader");
+  const prayer = (name) => page.getByRole("switch", { name: `Prayer reminders: ${name}`, exact: true });
+  const evening = prayer("Evening");
+  const there = await evening.waitFor({ timeout: 30000 }).then(() => true, () => false);
+  say(there && (await prayer("Morning").count()) === 1, "Settings: a switch for each prayer is there for a signed-in reader");
   if (there) {
-    // Marked before the tap: the button's own words change with it.
-    await turnOn.evaluate((el) => el.closest("section")?.setAttribute("data-walk", "reminders"));
+    await evening.evaluate((el) => el.closest("section")?.setAttribute("data-walk", "reminders"));
     const box = page.locator('[data-walk="reminders"]');
-    await turnOn.click();
-    await box.getByRole("button", { name: "Try again", exact: true }).waitFor({ timeout: 25000 }).catch(() => {});
-    const now = (await box.innerText()).replace(/\s+/g, " ");
-    say(now.includes("Try again") && now.includes("Reminders could not be turned on just now."), "Settings: it says it did not work, and the button offers the tap again");
+    await evening.click();
+    const said = box.getByText("Reminders could not be turned on just now.");
+    await said.waitFor({ timeout: 25000 }).catch(() => {});
+    const again = (await evening.getAttribute("aria-checked")) === "false" && (await evening.isEnabled());
+    say((await said.count()) === 1 && again, "Settings: the tapped prayer says it did not work, and its switch offers the tap again");
     if (STILLS) {
       await page.waitForTimeout(600);
       await box.screenshot({ path: path.join(STILLS, "6-settings-failed.png") });

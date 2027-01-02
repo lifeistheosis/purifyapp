@@ -31,7 +31,7 @@
 // alone moves, never the screen. On a computer all of them fit on the row.
 // Back finds the row where the reader left it (lib/ui/sweepKept.ts).
 
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { usePathname } from "next/navigation";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
@@ -105,10 +105,10 @@ export function ModePages({
           if (progress && !progress.earned && theme !== mode.id) {
             const id = mode.id as keyof EarnedPalettes;
             return (
-              <GoalTile key={mode.id} mode={mode} progress={progress} open={goal === id} font={font} swatch onToggle={() => setGoal(goal === id ? null : id)} />
+              <GoalTile key={mode.id} mode={mode} progress={progress} open={goal === id} font={font} inside onToggle={() => setGoal(goal === id ? null : id)} />
             );
           }
-          return <ModeTile key={mode.id} mode={mode} theme={theme} worn={worn} font={font} allows={allows} locked={locked} onPick={onPick} swatch />;
+          return <ModeTile key={mode.id} mode={mode} theme={theme} worn={worn} font={font} allows={allows} locked={locked} onPick={onPick} />;
         })}
       </div>
       {/* What is left to read, each a door to it (build 95 note 27). */}
@@ -153,7 +153,7 @@ function useOnInSight(row: RefObject<HTMLDivElement | null>, on: string, where: 
         box.scrollTo({ left: back.current, behavior: "instant" });
         return true;
       }
-      const pages = [...box.querySelectorAll<HTMLElement>(":scope > .set-mode")];
+      const pages = [...box.querySelectorAll<HTMLElement>(":scope > .look")];
       const at = pages.findIndex((page) => page.getAttribute("aria-pressed") === "true");
       if (at < 0) return true;
       const style = getComputedStyle(box);
@@ -279,6 +279,7 @@ export function GoalTile({
   font,
   onToggle,
   swatch = false,
+  inside = false,
 }: {
   mode: ReadingMode;
   progress: { read: number; of: number };
@@ -286,6 +287,9 @@ export function GoalTile({
   font: ReaderFont;
   onToggle: () => void;
   swatch?: boolean;
+  /** How far the reader is, in the tile itself: on a row of tiles a line under two of them left the rest over an empty
+   *  strip (his note 10: the gap under the reading modes). */
+  inside?: boolean;
 }) {
   const { t } = useTranslate();
   const name = mode.labelKey ? t(mode.labelKey) : mode.label;
@@ -297,9 +301,9 @@ export function GoalTile({
           <span className="set-mode-name">{name}</span>
         </>
       ) : (
-        <LookTile id={mode.id} name={name} font={font} />
+        <LookTile id={mode.id} name={name} font={font} marks={inside ? <EarnMarks goal={mode.id as keyof EarnedPalettes} progress={progress} /> : null} />
       )}
-      <EarnMarks goal={mode.id as keyof EarnedPalettes} progress={progress} />
+      {inside ? null : <EarnMarks goal={mode.id as keyof EarnedPalettes} progress={progress} />}
     </button>
   );
 }
@@ -322,13 +326,13 @@ function Swatch({ id }: { id: ReadingTheme }) {
  * alike), so the tile cannot drift from the look. The words are John 1:1's first, whole. Its width, its height and the size
  * of its words are the row's (--look-w, --look-h, --look-type; app/pieces.css).
  */
-export function LookTile({ id, name, font, on = false }: { id: ReadingTheme; name: string; font: ReaderFont; on?: boolean }) {
+export function LookTile({ id, name, font, on = false, marks = null }: { id: ReadingTheme; name: string; font: ReaderFont; on?: boolean; marks?: ReactNode }) {
   return (
     <span className="look-tile" data-tile={id} data-mock-allow="palette" data-mock-why="a piece of one look's own page, in that look's own colors whatever look is worn">
       <span aria-hidden lang="en" dir="ltr" className={cn("look-words", FONT_CLASSES[font])}>
         {JOHN_1_OPENING[0].text.split(",")[0]}
       </span>
-      <span aria-hidden className="look-sign" />
+      {marks ? <span className="look-marks">{marks}</span> : <span aria-hidden className="look-sign" />}
       <span className="look-name">
         <span>{name}</span>
         {on ? <Check aria-hidden size={15} strokeWidth={2.4} className="look-check" /> : null}

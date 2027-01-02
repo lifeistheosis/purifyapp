@@ -1,0 +1,6 @@
+{
+  "shots": [
+    { "say": "New: the year, laid stone by stone", "open": "/wrapped/", "do": [["tap", "^A full year"]], "film": [2400, 3600, 4700, 6400], "old": null },
+    { "say": "New: the door to it on You", "open": "/account/", "old": null }
+  ]
+}

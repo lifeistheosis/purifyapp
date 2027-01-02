@@ -44,11 +44,12 @@ describe("the patron saint's picker", () => {
   it("has a row of its own in Settings, the same picker, in the calendar's section", () => {
     const settings = read("components/settings/SettingsClient.tsx");
     const calendar = settings.slice(settings.indexOf('<Section id="calendar"'), settings.indexOf("</Section>", settings.indexOf('<Section id="calendar"')));
-    expect(calendar).toContain("<PatronRow />");
+    expect(calendar).toContain("<PatronRow signedIn={signedIn} />");
     const row = read("components/settings/PatronRow.tsx");
     expect(row).toContain("usePatronChoice()");
-    expect(row).toContain("<PatronSelect choice={choice} />");
-    expect(row).toContain('label={t("patron.title")}');
+    // The row stands from the first draw with the saint the device knows, and waits for the list behind it.
+    expect(row).toMatch(/<PatronSelect choice=\{patronShown\(choice, card\?\.patronSaint \?\? null\)\} waiting=\{choice\.state !== "ready"\}/);
+    expect(read("components/profile/PatronSaintPicker.tsx")).toContain('label={t("patron.title")}');
     // Saving from either place tells the widget at once (lib/profile/patronEvent.ts).
     expect(read("components/profile/PatronSaintPicker.tsx")).toContain("announcePatron(next || null);");
   });

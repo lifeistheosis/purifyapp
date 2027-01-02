@@ -15,6 +15,7 @@ import { keptFromStores } from "../../../scripts/store-ready.mjs";
 const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), "utf8");
 const ANDROID = ".github/workflows/android-apk.yml";
 const IPHONE = ".github/workflows/ios-release.yml";
+const GATE = ".github/workflows/gate-walks.yml";
 const steps = (yml: string) => yml.split(/\n {6}- (?=name:|uses:|run:)/).slice(1);
 
 /** A small tree of its own: a streamed picture, an old one, and a part of the words. */
@@ -39,9 +40,15 @@ describe("a build for Ven's own phone", () => {
       expect(yml, file).toMatch(/test_build:\s*\n\s*description:[^\n]*\n\s*type: boolean\s*\n\s*default: false/);
       expect(yml.match(/NEXT_PUBLIC_TEST_BUILD: .*/g), file).toEqual(["NEXT_PUBLIC_TEST_BUILD: ${{ inputs.test_build && '1' || '' }}"]);
     }
+    // The gate walks such a build as it is cut, and only when its own run asks for it. It publishes nothing.
+    const gate = read(GATE);
+    expect(gate).toMatch(/test_build:\s*\n\s*description:[^\n]*\n\s*type: boolean\s*\n\s*default: false/);
+    expect(gate.match(/--test-build/g)).toHaveLength(1);
+    expect(gate).toContain('if [ "$TEST_BUILD" = "true" ]; then node scripts/gate/export.mjs --platform android --test-build;');
+    expect(gate).not.toMatch(/gh-release|altool|upload-google-play/);
     // No other workflow sets it.
     for (const file of fs.readdirSync(".github/workflows")) {
-      if (!ANDROID.endsWith(file) && !IPHONE.endsWith(file)) expect(read(`.github/workflows/${file}`), file).not.toContain("TEST_BUILD");
+      if (![ANDROID, IPHONE, GATE].some((known) => known.endsWith(file))) expect(read(`.github/workflows/${file}`), file).not.toContain("TEST_BUILD");
     }
   });
 

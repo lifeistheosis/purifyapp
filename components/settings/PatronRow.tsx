@@ -5,24 +5,20 @@
 // found none: it lived only on the reader's own page under You. Here it is a
 // row of the calendar, whose reckoning a name day follows: the same picker
 // (components/profile/PatronSaintPicker.tsx), the same saving, and the widget
-// told at once. Nothing shows until the list is in, and nothing for a reader
-// signed out, who has no patron to keep.
+// told at once. It stands from the first draw with what the device knows, so
+// the rows under it never move; a reader signed out has no patron to keep.
 
-import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { PatronSelect, usePatronChoice } from "@/components/profile/PatronSaintPicker";
+import { PatronSelect, patronShown, usePatronChoice } from "@/components/profile/PatronSaintPicker";
 import { HaloedHead } from "@/components/ui/icons/HaloedHead";
+import { useMyCard } from "@/lib/profile/myCard";
 
-import { Row } from "./LitPanel";
-
-export function PatronRow() {
-  const { t } = useTranslate();
+export function PatronRow({ signedIn }: { signedIn: boolean }) {
   const choice = usePatronChoice();
-  if (choice.state !== "ready") return null;
+  const card = useMyCard();
+  if (!signedIn || choice.state === "signed-out") return null;
   return (
-    <Row icon={<HaloedHead size={18} />} label={t("patron.title")}>
-      <div data-settings-patron="" className="mt-3">
-        <PatronSelect choice={choice} />
-      </div>
-    </Row>
+    <div data-settings-patron="">
+      <PatronSelect choice={patronShown(choice, card?.patronSaint ?? null)} waiting={choice.state !== "ready"} icon={<HaloedHead size={20} />} />
+    </div>
   );
 }

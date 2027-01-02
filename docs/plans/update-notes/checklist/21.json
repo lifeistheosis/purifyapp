@@ -1,0 +1,6 @@
+{
+  "shots": [
+    { "say": "The streak: the flame alive, the next step close, and one button", "open": "/", "do": [["see", "[data-bar-streak]"], ["tap", "day streak$"], ["wait", 2600]], "day": "2027-01-02", "time": "13:10" },
+    { "say": "In the evening, today not kept yet: a small fire asks for it", "open": "/", "do": [["see", "[data-bar-streak]"], ["tap", "day streak$"], ["wait", 2600]], "day": "2027-01-02", "time": "20:10" }
+  ]
+}

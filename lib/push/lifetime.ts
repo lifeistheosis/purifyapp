@@ -36,10 +36,25 @@ export const REMINDER_KINDS: ReadonlySet<string> = new Set(["morning", "evening"
  */
 export const REMINDER_TTL_SECONDS = 6 * 60 * 60;
 
+/**
+ * The one line that tells of a night (lib/community/push.ts). It names the
+ * night just past, so the next one takes its place, and a phone that was off
+ * for days is told of one night and not of each.
+ */
+export const NIGHT_KIND = "community:night";
+export const NIGHT_TTL_SECONDS = 24 * 60 * 60;
+
+/** How long a push of this kind may be held, in seconds; nothing for one that is true whenever it arrives. */
+export function lifetimeOf(kind: string | undefined): number | undefined {
+  if (kind === NIGHT_KIND) return NIGHT_TTL_SECONDS;
+  return kind !== undefined && REMINDER_KINDS.has(kind) ? REMINDER_TTL_SECONDS : undefined;
+}
+
 /** What a phone's push service is told besides the words. Empty: its defaults. */
 export type NativeDelivery = { ttlSeconds?: number; tag?: string };
 
-/** The lifetime and tag for a push of this kind, or nothing for one that is not a reminder. */
+/** The lifetime and tag for a push of this kind, or nothing for one that names no hour. */
 export function nativeDelivery(kind: string | undefined): NativeDelivery {
-  return kind !== undefined && REMINDER_KINDS.has(kind) ? { ttlSeconds: REMINDER_TTL_SECONDS, tag: kind } : {};
+  const ttlSeconds = lifetimeOf(kind);
+  return ttlSeconds === undefined ? {} : { ttlSeconds, tag: kind };
 }

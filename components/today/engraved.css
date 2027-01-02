@@ -1,0 +1,12 @@
+/* An old engraving is black lines on bare white paper, the loudest thing on a dark page. It is printed on the look's own
+   paper: a card's in a light look, a quiet share of the ink in a dark one (lib/saints/engravings.ts says which they are). */
+.engraved.engraved {
+ isolation: isolate;
+ background: color-mix(in srgb, var(--ink) 80%, var(--page));
+}
+html[data-reading-mode="parchment"] .engraved.engraved {
+ background: var(--card);
+}
+.engraved img {
+ mix-blend-mode: multiply;
+}
