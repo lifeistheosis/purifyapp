@@ -268,7 +268,7 @@ export const LIFE_SOURCE_BOOKS = {
     publicDomain: true,
     at: "https://archive.org/details/lausiachistoryof00palluoft",
   },
-  // Macarius of Egypt, 1: how he was slandered. Columns 257 to 260.
+  // Macarius of Egypt, 1: how he was slandered (columns 257 to 260); 19: how to pray (columns 269 and 270).
   migne65: {
     name: "The Sayings of the Fathers (Migne, Patrologia Graeca 65), in Greek",
     publicDomain: true,
@@ -278,6 +278,17 @@ export const LIFE_SOURCE_BOOKS = {
     name: "The Paradise of the Holy Fathers, Volume 2, translated from the Syriac by E. A. Wallis Budge (1907)",
     publicDomain: true,
     at: "https://archive.org/details/paradiseorgarden02anan",
+  },
+  // His Life by Cyril of Scythopolis, as St. Symeon worked it over: columns 595 to 734, by its chapters.
+  metaphrast0120: {
+    name: "The Life of St. Euthymius, in the collection of St. Symeon the Metaphrast (Migne, Patrologia Graeca 114), in Greek",
+    publicDomain: true,
+    at: "https://archive.org/details/bim_early-english-books-1641-1700_patrologiae-cursus-completus-_1864_114",
+  },
+  oca0120: {
+    name: "The Orthodox Church in America, Lives of the Saints, January 20",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/01/20",
   },
 } as const satisfies Record<string, LifeSourceBook>;
 
@@ -392,6 +403,16 @@ export const LIFE_SOURCES: Readonly<Record<string, readonly (readonly LifeSource
     ["robertson", "lifeOfAntony", "oca0502", "confessions"],
     ["stanley", "socrates", "robertson", "oca0118", "oca0502"],
   ],
+  "euthymius-the-great": [
+    ["metaphrast0120", "oca0120"],
+    ["metaphrast0120", "oca0120"],
+    ["metaphrast0120", "oca0120"],
+    ["metaphrast0120", "oca0120"],
+    ["oca0120", "metaphrast0120"],
+    ["metaphrast0120", "oca0120"],
+    ["metaphrast0120"],
+    ["oca0120", "metaphrast0120"],
+  ],
   "macarius-the-great": [
     ["oca0119", "palladius17"],
     ["oca0119", "migne65"],
@@ -400,7 +421,7 @@ export const LIFE_SOURCES: Readonly<Record<string, readonly (readonly LifeSource
     ["palladius17"],
     ["paradise", "oca0119"],
     ["socrates", "oca0119"],
-    ["oca0119", "palladius17"],
+    ["oca0119", "migne65", "palladius17"],
   ],
 };
 

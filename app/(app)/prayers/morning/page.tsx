@@ -20,8 +20,8 @@ export const metadata = {
 export default async function MorningRulePage() {
   return (
     <>
-      <MobileTopBar titleKey="prayers.rule.morning.title" back backFallback="/prayers" revealTitleOn="prayer-title" overlay beforeSearch={<ChantInBar />} />
-      <section className="min-h-screen bg-night px-5 pb-16 pt-8 md:px-8 md:pt-14">
+      <MobileTopBar titleKey="prayers.rule.morning.title" back backFallback="/prayers" revealTitleOn="prayer-title" beforeSearch={<ChantInBar />} />
+      <section className="prayer-page bg-page">
         <RecordPrayerOpened id="morning" titleKey="today.prayNow.morningFallback" href="/prayers/morning" />
         <RuleInReadersLanguage rule={morningRule as Rule} file="rules/morning.json" ruleHref="/prayers/morning" titleKey="prayers.rule.morning.title" />
       </section>

@@ -153,7 +153,7 @@ export function Trip({ paint }: { /** The script that lights the hour's before t
               style={{ "--w": w, "--h": h } as CSSProperties}
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- the app's own file, whole, as the prayer's page draws it */}
-              <img src={panel.src} alt="" width={panel.width} height={panel.height} draggable={false} decoding="async" fetchPriority="high" data-carry={prayerCarry(panel.id)} />
+              <img src={panel.src} alt="" width={panel.width} height={panel.height} draggable={false} decoding="async" fetchPriority="high" data-prayer-icon="" data-carry={prayerCarry(panel.id)} />
             </Link>
           );
         })}

@@ -1,0 +1,7 @@
+{
+  "shots": [
+    { "say": "The magnifier opens it in one movement: the field where the magnifier was, and the library on eight windows", "open": "/discover/", "do": [["tap", "css:[data-search-opener], [data-tour='search']"], ["wait", 1200]] },
+    { "say": "Typed: one list, best first, and the first answer larger", "open": "/discover/", "do": [["tap", "css:[data-search-opener], [data-tour='search']"], ["type", "nicholas"], ["wait", 1200]] },
+    { "say": "One part of it, with nothing typed: all that it holds", "open": "/discover/", "do": [["tap", "css:[data-search-opener], [data-tour='search']"], ["wait", 900], ["tap", "^Theology$"], ["wait", 900]], "old": { "do": [["tap", "css:[data-search-opener], [data-tour='search']"], ["wait", 900], ["see", "[data-search-doors] [data-door='theology']"], ["tap", "css:[data-search-doors] [data-door='theology']"], ["wait", 900]] } }
+  ]
+}

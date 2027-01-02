@@ -121,24 +121,30 @@ describe("one clock for every place the words are lit", () => {
   });
 });
 
-describe("a chant's page sings along itself (r3-18: B's page with A's player)", () => {
+describe("a chant's page sings along itself (r3-18; built anew for 2.2, N49)", () => {
   const page = read("components/chants/ChantPage.tsx");
 
   it("keeps Play on the page rather than opening Now Playing over it", () => {
     const own = page.slice(page.indexOf("const play = useChantPlay({"), page.indexOf("});", page.indexOf("const play = useChantPlay({")));
     expect(own).toContain("open: false");
-    expect(page).toMatch(/<ChantVersions[\s\S]*?open=\{false\}/);
+    // A version chosen while the chant is sung is sung on the page too.
+    expect(page).toMatch(/playChant\(\{[^}]*open: false \}\)/);
   });
 
-  it("draws the icon and the name, then the doors, then what they open, then the player docked at the foot", () => {
+  it("draws the icon and the name, then the player, then the parts of the page and what they open", () => {
     const at = (marker: string) => {
       const i = page.indexOf(marker);
       expect(i, marker).toBeGreaterThan(-1);
       return i;
     };
-    const order = ["<ChantCover", 'id="chant-name"', "<ChantDoors", '{...panel("words")}', '{...panel("about")}', '{...panel("versions")}', "<ChantDock"].map(at);
+    // The player is read right after the name, by a screen reader and a keyboard; it is drawn at the foot, where a phone's
+    // is (components/chants/chant-page.css, order).
+    const order = ["<ChantIcon", 'id="chant-name"', "<ChantDock", "<BarSwitch", '{...panel("words")}', '{...panel("about")}', "<ChantVersions"].map(at);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
-    // The player, with no row of its own under the name: B's Play row is A's dock.
+    const css = read("components/chants/chant-page.css");
+    expect(css).toMatch(/\n\.chant-main \{[^}]*order: 1;/);
+    expect(css).toMatch(/\n\.chant-dock \{[^}]*order: 2;/);
+    // One player, with no row of its own under the name.
     expect(page).not.toContain("<ChantTransport");
     expect(page).not.toContain("<PlayPill");
   });

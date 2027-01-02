@@ -1,6 +1,6 @@
 // The day in the one search (1.8, r3-31 B, the owner's pick of 2026-10-31):
-// with nothing typed, each place shows its own day under the doors, no more
-// than the room it holds from the first frame (lib/search/day.ts).
+// with nothing typed, each place shows its own day, no more than the room it
+// holds until the day is known (lib/search/day.ts).
 //
 // What a reader would notice if this broke: a place showing another place's
 // day, a saint with no profile opening nothing, an Old Calendar reader shown
@@ -15,7 +15,7 @@ import { describe, expect, it } from "vitest";
 
 import { commemorationsOn, dayReadings, readingsOptionsFor, type CalStyle, type Commemoration, type ReadingRef } from "@/lib/calendar/orthodox";
 
-import { DAY_EYEBROW, DAY_ROW_PX, DAY_SLOTS, READING_KIND_LABEL, calendarDayHref, dayRows, feastsFirst, saintHref, type DayHour, type TheDay } from "../day";
+import { DAY_EYEBROW, DAY_ROW_PX, DAY_SLOTS, READING_KIND_LABEL, calendarDayHref, dayRows, daySure, feastsFirst, saintHref, type DayHour, type TheDay } from "../day";
 import { DOORS, type DoorId } from "../places";
 
 const ROOT = process.cwd();
@@ -68,12 +68,19 @@ describe("the room each place holds", () => {
     const title = /<span className="([^"]*)">\{title\}<\/span>/.exec(line)?.[1] ?? "";
     expect(title).toContain("break-words");
     expect(title).not.toContain("truncate");
-    expect(line.match(/block truncate/g)).toHaveLength(1);
-    const block = rows.slice(rows.indexOf("export function DayBlock"), rows.indexOf("export function EmptyLine"));
-    expect(block).toContain("style={{ minHeight: slots * DAY_ROW_PX }}");
-    // Before the day is here the block keeps its size, unseen.
-    expect(block).toContain('className={shown ? "search-in" : "invisible"}');
-    expect(DAY_ROW_PX).toBe(58);
+    expect(line.match(/className="truncate"/g)).toHaveLength(1);
+    const block = rows.slice(rows.indexOf("export function DayBlock"), rows.indexOf("export function OfflineLine"));
+    // Before the day is here the block keeps its size, unseen; once it is, it is as tall as its rows.
+    expect(block).toContain("style={shown ? undefined : { minHeight: slots * DAY_ROW_PX }}");
+    expect(block).toContain("aria-hidden={shown ? undefined : true}");
+    // As tall as the app's own row with a name and a line under it: 11 + 22 + 20 + 11 px, and its rounding.
+    expect(DAY_ROW_PX).toBe(65);
+  });
+
+  it("is held only where rows are sure to come: History has an event on few days of the year", () => {
+    expect(DOORS.filter((d) => DAY_SLOTS[d.id] && !daySure(d.id)).map((d) => d.id)).toEqual(["history"]);
+    expect(code("components/search/SearchDay.tsx")).toContain("!(ready ? rows.length : daySure(door))) return null;");
+    expect(code("components/search/SearchRest.tsx")).toContain("return daySure(door) ? <DayBlock title={t(title)} slots={slots} /> : null;");
   });
 });
 
@@ -168,10 +175,13 @@ describe("every day of two years, in both reckonings", () => {
 describe("the screen", () => {
   it("fetches the day on its first opening, never with every page, and reads it through the app's one reading of the day", () => {
     const screen = code("components/search/CommandPalette.tsx");
-    expect(screen).toContain('return import("./SearchDay")');
-    expect(screen).not.toMatch(/from "\.\/SearchDay"|from "@\/lib\/calendar\//);
+    expect(screen).toContain('await import("./SearchDay")');
+    // Its type alone is named elsewhere: the calendar is in no page's own code.
+    for (const file of ["CommandPalette", "SearchRest", "SearchFound", "SearchRows"]) {
+      expect(code(`components/search/${file}.tsx`), file).not.toMatch(/import (?!type )[^;]*from "\.\/SearchDay"|from "@\/lib\/calendar\//);
+    }
     const day = code("components/search/SearchDay.tsx");
-    expect(day).toContain("const church = useChurchDay();");
+    expect(day).toContain("const church = useChurchDayAtOnce();");
     expect(day).not.toMatch(/\bcommemorationsOn\s*\(|\bdayReadings\s*\(/);
     // History's register comes only when the search is turned to History.
     expect(day).toContain('import("@/lib/history/events")');
@@ -180,17 +190,20 @@ describe("the screen", () => {
     expect(code("lib/calendar/churchDay.ts")).toMatch(/commemorations: Commemoration\[\];[\s\S]*headlineSaint: headline\?\.saint \?\? null,\s*commemorations,/);
   });
 
-  it("holds the day's room from the first frame, under the recent words, until the day is here", () => {
-    const screen = code("components/search/CommandPalette.tsx");
-    const empty = screen.slice(screen.indexOf("if (!typing) {"), screen.indexOf("} else if (compose) {"));
-    expect(empty).toContain("day ? <day.SearchDay door={turn.door} onGo={goTo} /> : <DayBlock eyebrow={t(dayEyebrow)} slots={daySlots} />");
-    expect(empty.indexOf("data-search-recent")).toBeLessThan(empty.indexOf("{dayBlock}"));
-    // Both are the one block, at the one size.
-    expect(code("components/search/SearchDay.tsx")).toContain("<DayBlock eyebrow={t(eyebrow)} slots={slots}>");
+  it("stands under the recent words, and knows the Hour again at each opening", () => {
+    for (const part of ["SearchRest", "SearchFound"]) {
+      const drawn = code(`components/search/${part}.tsx`);
+      expect(drawn.lastIndexOf("<Recent "), part).toBeGreaterThan(0);
+      expect(drawn.lastIndexOf("<Recent "), part).toBeLessThan(drawn.lastIndexOf("<Day "));
+    }
+    // The apps draw the search before it is asked for, so the clock is read as it opens.
+    expect(code("components/search/SearchDay.tsx")).toContain("const hour = useHourNow(shown);");
   });
 
   it("opens a reading in the day's walk, as Today does", () => {
     const day = code("components/search/SearchDay.tsx");
-    expect(day).toMatch(/const walk = dayWalk\(church\);[\s\S]*startReadingsFlow\(walk\);\s*if \(at > 0\) goToReading\(at\);\s*onGo\(hrefOf\(walk\[at\]\)\);/);
+    expect(day).toContain("const walk = church ? dayWalk(church) : [];");
+    expect(day).toMatch(/startReadingsFlow\(walk\);\s*if \(at > 0\) goToReading\(at\);/);
+    expect(day).toContain("href={hrefOf(walk[row.at])}");
   });
 });

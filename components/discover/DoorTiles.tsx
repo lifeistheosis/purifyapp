@@ -13,7 +13,7 @@ import { useSpace } from "@/lib/onboarding/useSpace";
 /** One of Discover's doors, as a tile. */
 export type TileDoor = {
   href: string;
-  /** Its name, a <T> island drawn by the server. */
+  /** Its name in the reader's language, and beside its last word the number of what is new there (./DoorName.tsx). */
   title: ReactNode;
   /** Two to four words on what is inside, under the name. */
   line: ReactNode;
@@ -25,8 +25,6 @@ export type TileDoor = {
   carry?: string;
   /** Community's unread dot, on the name. */
   badge?: ReactNode;
-  /** What is new in the section, beside the name, never in it. */
-  count?: ReactNode;
 };
 
 /**
@@ -93,7 +91,6 @@ export function DoorTiles({ doors }: { doors: TileDoor[] }) {
                       {door.title}
                       {door.badge}
                     </span>
-                    {door.count ?? null}
                   </span>
                   {lines ? (
                     <span data-door-line="" className="relative mt-1.5 block font-sans text-ui leading-[1.35] text-paper/70">

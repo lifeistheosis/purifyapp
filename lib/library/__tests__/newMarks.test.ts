@@ -260,6 +260,8 @@ describe("where the marks stand", () => {
     const discover = read("components/mobile/DiscoverMobile.tsx");
     // Every section Discover has a door to; Prayers and Settings outline their own rows.
     for (const section of Object.keys(sections).filter((s) => s !== "prayers" && s !== "settings")) expect(discover, section).toContain(`section: "${section}"`);
+    // On the wall and the tiles beside the name's last word (components/discover/DoorName.tsx); on a band of Arrange after it.
+    expect(discover).toContain("title: <DoorName k={nameKeyOf(e.label)} section={e.section} />");
     expect(discover).toContain("count={e.section ? <NewCount section={e.section} /> : undefined}");
   });
 

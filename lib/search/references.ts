@@ -138,10 +138,12 @@ export function bookSlugsIn(rawQuery: string, t: Translate): string[] {
   const books = localBookNames(t);
   const hits = searchBible(query, 8, {}, books).filter((h) => h.kind === "book");
   // As referencesIn keeps them: a book a word of whose name begins as typed,
-  // or, when none does, the abbreviation's own book.
+  // or, when none does, the abbreviation's own book. A book that only holds
+  // the letters somewhere ("ni" in Chronicles) was named by neither.
   const typed = namedBook(query);
   const close = hits.filter((h) => beginsAWord(h.book.name, typed) || beginsAWord(books[h.book.slug], typed));
-  return (close.length > 0 ? close : hits).map((h) => h.book.slug);
+  const short = hits.filter((h) => !fold(h.book.name).includes(typed) && !fold(books[h.book.slug] ?? "").includes(typed));
+  return (close.length > 0 ? close : short).map((h) => h.book.slug);
 }
 
 export function referenceItems(

@@ -1,0 +1,49 @@
+/* The words' own switch (components/chants/ChantWords.tsx, WordsViewSwitch; notes 56 and 59): the words as sung, named as
+   the version names itself, their sound, or both, on a chant's page and in the full player. It is a line of three words
+   over the words they change, the chosen one in ink with the accent under it (his pick of 2026-10-31, sheet r3-18 B), so
+   it never reads as a second switch of the page. No word of it is cut: a line too long for the screen wraps. */
+.words-view {
+ display: flex;
+ flex-wrap: wrap;
+ column-gap: 20px;
+}
+.words-view > button {
+ position: relative;
+ min-height: 44px;
+ color: var(--quiet);
+ font-family: var(--font-sans);
+ font-size: 15px;
+ font-weight: 600;
+ line-height: 1.25;
+ -webkit-tap-highlight-color: transparent;
+ /* With .tap-press's own spring back, which this list replaces. */
+ transition: color 200ms var(--ease-house), transform 220ms var(--ease-house);
+}
+.words-view > button::before {
+ content: "";
+ position: absolute;
+ inset-inline: 0;
+ bottom: 6px;
+ height: 2px;
+ border-radius: 1px;
+ background: var(--accent);
+ opacity: 0;
+ transform: scaleX(0.5);
+ transition: opacity 200ms var(--ease-house), transform 260ms var(--ease-house);
+}
+.words-view > button[aria-checked="true"] {
+ color: var(--ink);
+}
+.words-view > button[aria-checked="true"]::before {
+ opacity: 1;
+ transform: none;
+}
+@media (hover: hover) {
+ .words-view > button:hover {
+  color: var(--ink);
+ }
+}
+:where([data-motion="reduce"]) .words-view > button,
+:where([data-motion="reduce"]) .words-view > button::before {
+ transition: none;
+}

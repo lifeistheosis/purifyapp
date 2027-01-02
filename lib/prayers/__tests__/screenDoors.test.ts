@@ -191,7 +191,7 @@ describe("a Begin on another page", () => {
   });
 
   it("is each of the doors of the plan", () => {
-    for (const file of ["components/today/FirstScreen.tsx", "components/prayers/TodayHourRule.tsx", "components/prayers/DayTimeline.tsx", "components/prayers/home/Trip.tsx", "components/prayers/mine/RuleHead.tsx"])
+    for (const file of ["components/today/FirstScreen.tsx", "components/prayers/TodayHourRule.tsx", "components/prayers/DayTimeline.tsx", "components/prayers/home/Trip.tsx", "components/prayers/mine/MyRuleBuilder.tsx"])
       expect(read(file), file).toContain("<PrayerDoorLink");
     expect(read("lib/today/firstPaint.ts").match(/beginHref\(p\.href\)/g)).toHaveLength(2);
   });

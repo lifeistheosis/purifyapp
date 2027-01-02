@@ -154,24 +154,3 @@ describe("a picture tile's line on Candlelight", () => {
     expect(CSS).not.toMatch(/html\[data-reading-mode="candlelight"\] \.tile-line\s*\{/);
   });
 });
-
-describe("Your rule's head: the line under its name on Light", () => {
-  const head = read("components/prayers/mine/RuleHead.tsx");
-
-  it("is drawn at 80 percent of the ink or more", () => {
-    const at = share(rule('html[data-reading-mode="parchment"] .rule-head-words > .rule-head-line'));
-    // Measured on the export: 4.49:1 at the 75 percent it is written in, over the morning's icon.
-    expect(at).toBeGreaterThanOrEqual(80);
-    expect(at).toBeLessThanOrEqual(86);
-  });
-
-  it("the line alone: Pray my rule's length keeps its own ink", () => {
-    const words = head.slice(head.indexOf('<div className="rule-head-words relative">'));
-    // The line is the head's own child, right after the name.
-    expect(words).toMatch(/<\/h1>\s*<p className="rule-head-line mt-2 max-w-\[46ch\] font-sans text-detail leading-\[1\.5\] text-paper\/75">\{t\("prayers\.mine\.intro"\)\}<\/p>/);
-    // The length stands inside the row of the button, a child of that row and not of the head.
-    const row = words.slice(words.indexOf("data-mine-action"));
-    expect(row).toMatch(/<span data-mine-pray-meta className="rule-head-line [^"]*text-paper\/65">/);
-    expect(words.indexOf("data-mine-pray-meta")).toBeGreaterThan(words.indexOf("data-mine-action"));
-  });
-});

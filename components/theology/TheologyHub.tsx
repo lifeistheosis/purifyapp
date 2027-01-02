@@ -88,7 +88,7 @@ export function TheologyHub({
           <button
             type="button"
             data-theology-search=""
-            onClick={() => openSearch("theology")}
+            onClick={(e) => openSearch("theology", undefined, e.currentTarget)}
             className="theology-entry tap-press flex h-[52px] w-full items-center gap-2.5 rounded-[14px] px-3.5 text-start font-sans text-body text-quiet"
           >
             <Search size={18} aria-hidden />

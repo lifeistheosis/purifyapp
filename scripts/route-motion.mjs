@@ -669,11 +669,10 @@ export async function checkRouteMotion({ film = null, scale = 1, tell = null } =
         r = await walk(page, "trip", () => page.locator(`[data-trip] [data-panel="${lit.id}"]`).click(), { film });
         const into = judge(r, { old: "route-leave", fresh: "route-settle", to: lit.href, carried: true });
         const head = await page.evaluate(() => {
-          const img = [...document.querySelectorAll("[data-prayer-head-picture] img")].find((i) => i.getClientRects().length);
+          const img = [...document.querySelectorAll("[data-prayer-head-picture]")].find((i) => i.getClientRects().length);
           return { icon: img?.getAttribute("src") ?? null, opacity: img ? Number(getComputedStyle(img).opacity) : 0, top: Math.round(window.scrollY), titles: [...document.querySelectorAll("h1")].filter((h) => h.getClientRects().length).length };
         });
-        // The evening's icon of Christ has a wide cut of its own for a page's head (lib/prayers/serviceArt.ts).
-        if (head.icon !== lit.icon && !(lit.id === "evening" && head.icon === "/sections/prayers.v4.jpg")) into.push(`the head stands under ${head.icon}, and the icon tapped is ${lit.icon}`);
+        if (head.icon !== lit.icon) into.push(`the head stands under ${head.icon}, and the icon tapped is ${lit.icon}`);
         if (head.opacity < 0.99) into.push("the head's icon is not simply there once the picture has landed");
         if (head.top > 2) into.push(`the page opened ${head.top}px down, not at its top`);
         if (head.titles !== 1) into.push(`the page shows ${head.titles} names, not one`);

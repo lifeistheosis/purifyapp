@@ -71,12 +71,14 @@ describe("the pages under Prayers", () => {
   // Letters at 200 on 360 by 640 (2027-01-02): the still page's head had a greatest height, so its words ran past it unseen,
   // "Chant" and "Ambience" lay under the tab bar and the page did not move; in German and Russian the last line too.
   it("hold their head to a screen by its icon alone, so a page whose words are longer moves", () => {
-    const css = read("app/globals.css");
-    const head = css.slice(css.indexOf(" [data-prayer-still] > header {"), css.indexOf(" [data-prayer-still] .under-topbar > img {"));
-    expect(head).toMatch(/> header \{\s*min-height: calc\(100svh - /);
-    expect(head).not.toMatch(/> header \{[^}]*max-height/);
-    // The icon grows from its least height into what the words leave, and never past its own shape.
-    expect(head).toMatch(/> \.under-topbar \{\s*flex: 1 0 34svh;\s*min-height: 34svh;\s*max-height: calc\(min\(125vw, 62svh\) \+ 2rem\);/);
+    const css = read("components/prayers/prayer-pages.css");
+    const rule = (name: string) => css.slice(css.indexOf(`\n${name} {`), css.indexOf("\n}", css.indexOf(`\n${name} {`)));
+    expect(rule(".prayer-head")).toMatch(/min-height: calc\(var\(--screen\) - var\(--bars\) - 2rem\);/);
+    expect(rule(".prayer-head")).not.toMatch(/max-height|overflow|[^-]height:/);
+    expect(rule(".prayer-page")).not.toMatch(/height|overflow/);
+    // The icon grows from its least height into what the words leave, and never past its own size.
+    expect(rule(".prayer-head > .prayer-stage")).toMatch(/flex: 1 0 calc\(150 \* var\(--u\)\);\s*max-height: calc\(300 \* var\(--u\)\);/);
+    expect(rule(".prayer-head-words")).toContain("flex: none;");
   });
 
   it("each mount their own bar, which takes the page's name from a heading that is there", () => {

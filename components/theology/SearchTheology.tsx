@@ -8,7 +8,7 @@ import { openSearch } from "@/lib/search/open";
 export function SearchTheology({ className }: { className?: string }) {
   const { t } = useTranslate();
   return (
-    <button type="button" data-theology-search="" onClick={() => openSearch("theology")} className={className}>
+    <button type="button" data-theology-search="" onClick={(e) => openSearch("theology", undefined, e.currentTarget)} className={className}>
       <Search size={18} aria-hidden />
       <span className="pf-name">{t("study.theology.searchLibrary")}</span>
     </button>

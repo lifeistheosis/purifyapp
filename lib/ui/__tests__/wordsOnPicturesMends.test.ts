@@ -125,16 +125,11 @@ describe("words over pictures, mended", () => {
     expect(src).toMatch(/role="tablist" aria-label=\{title\} className="ui-choice mt-3"/);
   });
 
-  it("A chant's head: a halo of the page's own colour under its words on paper, and its kind in the quiet", () => {
+  it("A chant's name and who sings it stand under its icon, on the page (2.2): no halo, for there is no picture under them", () => {
+    // Until 2.2 they stood on the icon's foot, in a halo of the page's own colour, and on paper read through it.
     const page = read("components/chants/ChantPage.tsx");
-    expect(page).toContain(`className="doctrine-shadow mt-1 truncate font-sans text-detail leading-[18px] text-paper/60"`);
-    const css = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
-    expect(css).toContain(
-      'html[data-reading-mode="parchment"] [data-chant-control="name"] .doctrine-shadow {\n text-shadow: 0 0 2px var(--color-night), 0 0 8px var(--color-night), 0 0 18px var(--color-night);\n}',
-    );
-    // And it stands after the one halo of every look.
-    expect(css.indexOf('html[data-reading-mode="parchment"] [data-chant-control="name"] .doctrine-shadow {')).toBeGreaterThan(
-      css.indexOf("\n.doctrine-shadow {"),
-    );
+    expect(page).toMatch(/className="chant-picture" \/>\s*<div data-chant-control="name" className="chant-said">/);
+    expect(page).not.toContain("doctrine-shadow");
+    expect(read("app/globals.css")).not.toContain('[data-chant-control="name"]');
   });
 });

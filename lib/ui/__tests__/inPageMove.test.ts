@@ -294,7 +294,7 @@ describe("Gate 2.0's in-page faults under his ruling, each moved (Updates 22)", 
     const modes = read("components/settings/ReadingModePages.tsx");
     expect(modes).toContain("<EarnSheet goal={goal} locked={locked} onClose={() => setGoal(null)} />");
     expect(modes).not.toContain('id="set-palette-goal"');
-    expect(read("components/prayers/mine/MyRuleBuilder.tsx")).toMatch(/movePage\(\s*\(\) => \{\s*save\(addItems\(rule, chosen, seedOf\(chosen\)\)\);\s*\},\s*\{ grows: \[document\.getElementById\(`mine-panel-\$\{chosen\}`\)\] \},\s*\);/);
+    expect(read("components/prayers/mine/MyRuleBuilder.tsx")).toContain("movePage(() => save(addItems(rule, p, seedOf(p))), { grows: [document.getElementById(`mine-panel-${p}`)] });");
   });
 
   it("/premium/'s two links glide to their plans", () => {

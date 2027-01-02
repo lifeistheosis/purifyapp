@@ -29,7 +29,7 @@ import type { Commemoration, ReadingRef } from "@/lib/calendar/orthodox";
 import type { DoorId } from "./places";
 
 /** A row of the day with one line of name and one of what it is; a longer name makes its row taller. */
-export const DAY_ROW_PX = 58;
+export const DAY_ROW_PX = 65;
 
 /** How many rows each place holds room for: the most it ever shows. */
 export const DAY_SLOTS: Readonly<Partial<Record<DoorId, number>>> = {
@@ -39,6 +39,9 @@ export const DAY_SLOTS: Readonly<Partial<Record<DoorId, number>>> = {
   prayers: 1,
   history: 1,
 };
+
+/** Whether a place's rows are sure to come, so that their room is held for them: History has an event on few days of the year. */
+export const daySure = (door: DoorId): boolean => door !== "history";
 
 /** The line over each place's rows, as the app already says it. */
 export const DAY_EYEBROW: Readonly<Partial<Record<DoorId, string>>> = {

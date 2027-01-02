@@ -208,7 +208,7 @@
  text-align: start;
  hyphens: auto;
  overflow-wrap: break-word;
- scroll-margin-block: 52px 8px;
+ scroll-margin-block-end: 8px;
  touch-action: manipulation;
 }
 .bp-tab {

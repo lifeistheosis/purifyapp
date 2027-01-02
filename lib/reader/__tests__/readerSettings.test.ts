@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { LOOK_GROUPS } from "@/lib/reader/lookShelf";
+import { LOOKS_AFTER, LOOK_GROUPS, looksAtFirst, shelfUpTo } from "@/lib/reader/lookShelf";
 import { FREE_THEMES, READING_THEMES, THEME_FAMILIES, isCollectionTheme, themesOfFamily } from "@/lib/reader/readingModes";
 
 /**
@@ -174,6 +174,32 @@ describe("the looks: every one, on one shelf", () => {
     expect(LOOKS).not.toContain("scrollIntoView");
     // Where nothing sweeps nothing is moved.
     expect(LOOKS).toContain("if (!row || grid) return;");
+  });
+
+  it("rises with the looks the sheet shows, and the rest come once it stands: nearly half of what the tap drew was out of sight", () => {
+    for (const worn of ids) {
+      const first = ids.slice(0, looksAtFirst(worn));
+      // The one that is worn and all before it, so the shelf stands where it will stay.
+      expect(first, worn).toContain(worn);
+      // After it, more than the widest sheet has room for; the season's may be hidden, so they do not count.
+      const after = first.slice(first.indexOf(worn) + 1).filter((id) => !READING_THEMES.find((m) => m.id === id)?.season);
+      const left = ids.slice(ids.indexOf(worn) + 1).filter((id) => !READING_THEMES.find((m) => m.id === id)?.season);
+      expect(after.length, worn).toBe(Math.min(LOOKS_AFTER, left.length));
+    }
+    // The one before it, itself and these: 560 px of a tablet's sheet, 72 to a page and 10 between two.
+    expect((1 + 1 + LOOKS_AFTER) * 82).toBeGreaterThan(560);
+    // A look no shelf has is as the first.
+    expect(looksAtFirst("none")).toBe(looksAtFirst(ids[0]));
+    expect(looksAtFirst(ids[0])).toBeLessThan(ids.length / 2);
+    for (const n of [1, 4, 9, ids.length]) {
+      const shelf = shelfUpTo(n);
+      expect(shelf.flatMap((g) => g.looks.map((look) => look.id)), String(n)).toEqual(ids.slice(0, n));
+      for (const group of shelf) expect(group.looks.length, group.id).toBeGreaterThan(0);
+    }
+    expect(shelfUpTo(ids.length)).toEqual(LOOK_GROUPS);
+    // A computer's panel has all of them in sight.
+    expect(LOOKS).toContain("{(grid || risen ? LOOK_GROUPS : shelfUpTo(looksAtFirst(worn))).map((group) => (");
+    expect(code(`${DIR}/useRisen.ts`)).toMatch(/window\.setTimeout\(\(\) => \{\s*callOff = whenFree\(\(\) => startTransition\(\(\) => setRisen\(true\)\)\);\s*\}, SHEET_RISE_MS\);/);
   });
 
   it("is a small page in the look's own colors with its sign and its name, each more than a finger wide and tall", () => {

@@ -8,7 +8,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
-import { createElement, type ReactNode } from "react";
+import { createElement, Fragment, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
@@ -26,9 +26,10 @@ const TILES = read("components", "discover", "DoorTiles.tsx");
 const code = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "").replace(/\{\/\*[\s\S]*?\*\/\}/g, "");
 
 const DOORS = [
-  { href: "/saints", title: "Saints", line: "The lives of the saints.", art: ART.saints, count: createElement("i", { "data-new-count": "saints" }, "2") },
-  { href: "/reading", title: "Reading room", line: "The Fathers, read whole.", art: ART.reading },
-  { href: "/community", title: "Community", line: "Talk about the faith.", art: ART.chat, badge: createElement("i", { "data-unread": "" }) },
+  // Its name with what is new beside the last word, as DoorName draws it (./parted.test.ts).
+  { href: "/saints", says: "Saints", title: createElement(Fragment, null, "Saints", createElement("i", { "data-new-count": "saints" }, "2")), line: "The lives of the saints.", art: ART.saints },
+  { href: "/reading", says: "Reading room", title: "Reading room", line: "The Fathers, read whole.", art: ART.reading },
+  { href: "/community", says: "Community", title: "Community", line: "Talk about the faith.", art: ART.chat, badge: createElement("i", { "data-unread": "" }) },
 ];
 
 /** The doors as the computer draws them, or as a phone does. */
@@ -54,7 +55,7 @@ describe("Discover's doors", () => {
       for (const door of DOORS) {
         expect(html, door.href).toContain(`data-door="${door.href}"`);
         expect(html, door.href).toContain(`href="${door.href}"`);
-        expect(html, door.href).toContain(door.title);
+        expect(html, door.href).toContain(door.says);
         expect(html, door.href).toContain(`srcSet="${door.art.avif}"`);
         expect(html, door.href).toContain(`src="${door.art.webp}"`);
       }

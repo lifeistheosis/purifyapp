@@ -68,7 +68,8 @@ describe("the two voices", () => {
 
   it("every share of the ink the app writes from 40 up is the ink or the quiet", () => {
     const shares = written(/(?<![:\w-])text-paper\/(\d+)\b/g).filter((share) => share >= 40);
-    expect(shares.length).toBeGreaterThan(15);
+    // Fewer with each page that takes the look's own roles: the floor only says that the reader of the code finds them.
+    expect(shares.length).toBeGreaterThan(5);
     for (const share of shares) expect((share > 75 ? INK : QUIET).shares, `text-paper/${share}`).toContain(share);
     expect(QUIET.shares.every((share) => share >= 40 && share <= 75), String(QUIET.shares)).toBe(true);
     expect(INK.shares.every((share) => share > 75), String(INK.shares)).toBe(true);
