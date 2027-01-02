@@ -288,13 +288,13 @@ describe("the wiring", () => {
     const bar = /<MobileTopBar\b[\s\S]*?\/>\s*\}/.exec(chapter)?.[0] ?? "";
     expect(bar).toContain('back="/bible"');
     expect(bar).toContain('leaves="bible"');
-    // No other page's top bar changes.
+    // No other page's top bar changes. (A room is named in words; Purify Wrapped has a leaves of its own, a yes or no.)
     const others: string[] = [];
     const walk = (dir: string) => {
       for (const entry of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
         const file = path.join(dir, entry.name);
         if (entry.isDirectory()) walk(file);
-        else if (/\.tsx$/.test(entry.name) && /\bleaves=/.test(read(file))) others.push(file.replaceAll(path.sep, "/"));
+        else if (/\.tsx$/.test(entry.name) && /\sleaves="/.test(read(file))) others.push(file.replaceAll(path.sep, "/"));
       }
     };
     walk("app");

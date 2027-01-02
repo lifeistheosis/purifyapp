@@ -230,11 +230,11 @@ export function OAuthButtons({
       {showTermsNotice ? (
         <p className="mb-3 font-sans text-caption leading-[1.5] text-quiet">
           {t("signin.byContinuingYouAgreeToOur")}{" "}
-          <LegalLink doc="terms" className="text-ink underline decoration-paper/30 underline-offset-2 hover:decoration-paper/60">
+          <LegalLink doc="terms" className="text-ink underline decoration-quiet underline-offset-2 hover:decoration-ink">
             {t("shop.terms")}
           </LegalLink>{" "}
           {t("ui.and")}{" "}
-          <LegalLink doc="privacy" className="text-ink underline decoration-paper/30 underline-offset-2 hover:decoration-paper/60">
+          <LegalLink doc="privacy" className="text-ink underline decoration-quiet underline-offset-2 hover:decoration-ink">
             {t("ui.privacyPolicyX")}
           </LegalLink>
           .

@@ -63,7 +63,7 @@ export function StudyCover({ subject, passage, firstId }: { subject: { src: stri
           ) : null}
         </span>
         {/* The clock and the bar's plates stay readable over the picture. */}
-        <span aria-hidden className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-night/55 to-transparent md:hidden pointer-events-none" />
+        <span aria-hidden className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-page/55 to-transparent md:hidden pointer-events-none" />
       </div>
 
       {passage ? (
@@ -71,7 +71,7 @@ export function StudyCover({ subject, passage, firstId }: { subject: { src: stri
           <blockquote
             lang="en" dir="ltr"
             data-card-words=""
-            className="post-fold doctrine-shadow font-serif font-medium text-paper"
+            className="post-fold doctrine-shadow font-serif font-medium text-ink"
             style={
               {
                 fontSize: COVER_TEXT.size,
@@ -83,11 +83,11 @@ export function StudyCover({ subject, passage, firstId }: { subject: { src: stri
           >
             {passage.text}
           </blockquote>
-          <div aria-hidden className="mx-auto mt-3 h-[1.5px] w-[30px] bg-paper/75" />
+          <div aria-hidden className="mx-auto mt-3 h-[1.5px] w-[30px] bg-quiet" />
           <figcaption>
-            <span lang="en" dir="ltr" className="mt-[9px] block font-sans text-caption font-semibold text-paper/82">
+            <span lang="en" dir="ltr" className="mt-[9px] block font-sans text-caption font-semibold text-ink">
               {passage.saintSlug ? (
-                <Link href={`/saints/${passage.saintSlug}`} prefetch={false} className="hover:text-paper">
+                <Link href={`/saints/${passage.saintSlug}`} prefetch={false} className="hover:text-ink">
                   {passage.name}
                 </Link>
               ) : (
@@ -95,13 +95,13 @@ export function StudyCover({ subject, passage, firstId }: { subject: { src: stri
               )}
             </span>
             {passage.work || passage.place ? (
-              <span lang="en" dir="ltr" className="mt-1 block font-sans text-detail leading-[1.35] text-paper/55">
+              <span lang="en" dir="ltr" className="mt-1 block font-sans text-detail leading-[1.35] text-quiet">
                 {passage.work}
                 {passage.work && passage.place ? <br /> : null}
                 {passage.place}
               </span>
             ) : null}
-            {passage.inexact ? <span className="mt-1 block font-sans text-detail text-paper/45">{t("cite.inexact")}</span> : null}
+            {passage.inexact ? <span className="mt-1 block font-sans text-detail text-quiet">{t("cite.inexact")}</span> : null}
           </figcaption>
           <div data-quote-tools="" className="mt-4 flex flex-wrap items-center justify-center gap-2">
             {passage.source ? (

@@ -70,7 +70,7 @@ export function MobilePremiumButton({ quiet = false }: { quiet?: boolean } = {})
       className={cn(
         "inline-flex h-9 items-center whitespace-nowrap rounded-pill px-3 font-sans text-caption font-semibold min-[380px]:px-3.5 min-[380px]:text-ui transition-[background,border-color,color] duration-150 motion-reduce:transition-none",
         activated || quiet
-          ? "border border-paper/15 bg-paper/[0.05] text-paper/90 group-hover:border-paper/30 group-hover:bg-paper/10"
+          ? "border border-line bg-fill text-ink group-hover:border-quiet"
           : "premium-pill",
       )}
     >

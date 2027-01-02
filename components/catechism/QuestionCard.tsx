@@ -24,18 +24,18 @@ import type { Answer, ClientQuestion } from "@/lib/catechism/types";
  */
 
 const OPTION =
-  "flex w-full items-start gap-3 rounded-2xl border px-4 py-3.5 text-left font-serif text-body leading-[1.5] transition-[background-color,border-color,color] [transition-duration:var(--duration-fast)] [transition-timing-function:var(--ease-house)] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70";
+  "flex w-full items-start gap-3 rounded-2xl border px-4 py-3.5 text-left font-serif text-body leading-[1.5] transition-[background-color,border-color,color] [transition-duration:var(--duration-fast)] [transition-timing-function:var(--ease-house)] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quiet";
 
 function optionClass(state: "idle" | "chosen" | "correct" | "dim"): string {
   switch (state) {
     case "correct":
-      return "border-gold/60 bg-gold/[0.10] text-paper";
+      return "border-accent bg-card text-ink";
     case "chosen":
-      return "border-paper/35 bg-paper/[0.04] text-paper/70";
+      return "border-quiet bg-card text-quiet";
     case "dim":
-      return "border-paper/10 bg-paper/[0.02] text-paper/45";
+      return "border-transparent bg-card text-quiet";
     default:
-      return "border-paper/15 bg-paper/[0.03] text-paper hover:border-paper/35";
+      return "border-transparent bg-card text-ink hover:border-quiet";
   }
 }
 
@@ -45,7 +45,7 @@ function Mark({ shown }: { shown: boolean }) {
       aria-hidden
       className={cn(
         "mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-detail font-sans font-semibold",
-        shown ? "rise-in bg-gold text-night" : "invisible",
+        shown ? "rise-in bg-accent text-on" : "invisible",
       )}
     >
       ✓
@@ -86,12 +86,12 @@ export function QuestionCard({
 
   return (
     <div>
-      <p className="font-sans text-caption text-paper/55">
+      <p className="font-sans text-caption text-quiet">
         {t("catechism.progress", { n: index + 1, total })}
       </p>
       <p
         id={promptId}
-        className="mt-3 font-heading text-title-sm font-semibold leading-[1.3] text-paper"
+        className="mt-3 font-heading text-title-sm font-semibold leading-[1.3] text-ink"
       >
         {question.prompt}
       </p>
@@ -105,7 +105,7 @@ export function QuestionCard({
             onAnswer(typed);
           }}
         >
-          <label htmlFor={inputId} className="font-sans text-caption text-paper/65">
+          <label htmlFor={inputId} className="font-sans text-caption text-quiet">
             {t("catechism.typedLabel")}
           </label>
           <input dir="auto"
@@ -122,14 +122,14 @@ export function QuestionCard({
             placeholder={t("catechism.typedPlaceholder")}
             className={cn(
               "ui-field font-serif text-body",
-              revealed ? "border-paper/15 text-paper/70" : "border-paper/20 focus:border-paper/55",
+              revealed ? "border-line text-quiet" : "border-line focus:border-quiet",
             )}
           />
           {!revealed && (
             <button
               type="submit"
               disabled={!typed.trim()}
-              className="ui-quiet ui-on self-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70"
+              className="ui-quiet ui-on self-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quiet"
             >
               {t("catechism.answer")}
             </button>

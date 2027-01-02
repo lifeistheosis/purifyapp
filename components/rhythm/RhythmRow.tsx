@@ -52,16 +52,16 @@ export function RhythmRow({
               className={cn(
                 "h-1.5 w-1.5 rounded-full",
                 d.kept
-                  ? "bg-gold"
+                  ? "bg-accent"
                   : isToday
-                    ? "ring-1 ring-paper/20"
-                    : "bg-paper/12",
+                    ? "ring-1 ring-line"
+                    : "bg-fill",
               )}
             />
           );
         })}
       </span>
-      <span className="font-sans text-caption text-paper/55">{label}</span>
+      <span className="font-sans text-caption text-quiet">{label}</span>
     </p>
   );
 }

@@ -124,7 +124,6 @@
  --color-streak: #ff5a4f;       /* the streak's flame and number: red that reads on night (6:1) */
  --color-sage: #7b9b8f;         /* fish-allowed fast green */
  --color-sage-soft: #bfd6cc;    /* its light text on dark surfaces */
- --color-cream: #f5e6d3;        /* warm serif text on dark heroes/avatars */
  --color-link: #a4adff;         /* periwinkle link on dark info pages */
  --color-link-soft: #c7cdff;    /* its hover/lighter variant */
 
@@ -149,10 +148,6 @@
  --color-on-paper: #49424e;       /* text on a paper-filled button */
 
  /* Gradient stops used in hero / feature cards */
- --color-grad-teal: #008171;
- --color-grad-purple: #7400bb;
- --color-grad-violet: #362774;
- --color-grad-pink: #d90068;
 
  /* Admin chart tokens. Kept here so a single tweak propagates across
   every panel (gridlines, axis text, hover marker). */
@@ -506,9 +501,7 @@ html.is-native.has-now-playing .over-player {
    nothing in them moves when it does.
 
    A face not shown is hidden once it has faded, so neither a tap nor a key
-   reaches it. Solid, with no blur, for the reason the component gives; the
-   sheen is the palette's own (--panel-sheen), so Parchment and True black
-   keep theirs. */
+   reaches it. Solid, with no blur, for the reason the component gives. */
 .mini-player {
  width: 100%;
  height: 3.5rem;
@@ -2413,9 +2406,6 @@ html.is-native .saint-web-putback {
 }
 [data-saint-web-canvas] .saint-web-node[data-held] .saint-web-ring {
  box-shadow: 0 0 0 3px var(--color-night), 0 0 0 4.5px var(--color-paper), 0 0 16px 4px rgb(255 255 255 / 0.4), 0 14px 26px rgb(0 0 0 / 0.6);
-}
-html[data-reading-mode="parchment"] .saint-web-ring-on {
- box-shadow: 0 0 0 3px var(--color-night), 0 0 0 4.5px var(--color-paper);
 }
 :where([data-motion="reduce"]) .saint-web-card,
 :where([data-motion="reduce"]) .saint-web-card[data-moving],
@@ -4756,7 +4746,6 @@ html.is-native ::-webkit-scrollbar {
     card. Both were literal black and literal white, which is exactly what
     stops working when the ground turns to parchment. */
  --menaion-vignette: 0 0 0;
- --panel-sheen: 255 255 255;
 }
 
 /* Page surface: a faint radial vignette so the page feels like a lit room,
@@ -5639,12 +5628,7 @@ html[data-candle-season] .candle-veil {
    black pixel is a pixel switched off. Free to every reader. What Dark
    colors for a reason is left as Dark has it: the fasting registers
    (--fast-*) and the liturgical ones (--tone-*). No gold or yellow is left in
-   any of them (lib/ui/__tests__/noGold.test.ts). */
-html[data-reading-mode="black"] {
- /* The white sheen on a raised card is a glow on this ground. Black over a
-    dark card is no sheen at all. */
- --panel-sheen: 0 0 0;
-}
+   any of them (lib/ui/__tests__/noGold.test.ts). Its colors are app/looks.css's. */
 
 /* Light, and every light look over it: a light page under dark ink. */
 html[data-reading-mode="parchment"] {
@@ -5662,7 +5646,6 @@ html[data-reading-mode="parchment"] {
     ink, as light as the khaki it was (120 100 60) and with none of its gold
     (1.8, refinement 2). */
  --menaion-vignette: 110 100 84;
- --panel-sheen: 0 0 0;
 
  /* Liturgical and fasting registers, darkened to hold contrast on paper.
     Same hues, same order, same meanings; only the luminance moves. The
@@ -7825,13 +7808,16 @@ html.is-native {
  background: var(--fill);
 }
 
-/* Words set over a picture keep a soft shadow under them; on Parchment,
-   where the picture lies under paper, none. */
+/* Words set over a picture keep a soft halo of the page under them, one for every look. Where a page's words leave the
+   picture from a tablet up ([data-words-leave]), they have none: a browser paints a wide blur of a near black darker than
+   the color it is given, and it showed as a smudge. */
 .doctrine-shadow {
- text-shadow: 0 2px 18px rgb(0 0 0 / 0.7);
+ text-shadow: 0 0 4px var(--page), 0 2px 18px var(--page);
 }
-html[data-reading-mode="parchment"] .doctrine-shadow {
- text-shadow: none;
+@media (min-width: 768px) {
+ [data-words-leave] .doctrine-shadow {
+  text-shadow: none;
+ }
 }
 /* A chant's name and credits stand on the icon's melted foot. On paper the
    icon's dark tones under them left the name at 2.78 to 2.99:1 and its kind
@@ -8191,9 +8177,6 @@ html[data-reading-mode="parchment"] .whole-icon-light {
  border-color: var(--color-paper);
  box-shadow: 0 0 0 1px var(--color-paper);
 }
-html[data-reading-mode="parchment"] .path-plate[data-state="current"] {
- box-shadow: 0 0 0 1px var(--color-paper);
-}
 :where([data-motion="reduce"]) .path-plate {
  transition: none;
 }
@@ -8237,9 +8220,6 @@ html[data-reading-mode="parchment"] .path-plate[data-state="current"] {
  height: 8px;
  border-radius: 9999px;
  background-color: var(--color-paper);
-}
-html[data-reading-mode="parchment"] .path-node[data-state="next"] {
- box-shadow: 0 0 0 2px var(--color-paper);
 }
 .path-line {
  position: absolute;
@@ -11816,8 +11796,7 @@ html.is-native .safe-pb:has(.rope-page) {
   inset-inline-start: calc(var(--rope-column) + 430px);
   inset-inline-end: auto;
  }
- [data-rope-look="side"] .doctrine-shadow,
- html[data-reading-mode="parchment"] [data-rope-look="side"] .doctrine-shadow {
+ [data-rope-look="side"] .doctrine-shadow {
   text-shadow: none;
  }
 }
@@ -11838,11 +11817,6 @@ html.is-native .safe-pb:has(.rope-page) {
  html:not(.is-native) .rope-words {
   height: auto;
  }
-}
-/* The words and the controls alike stand on the halo there (rope-up-close.md, choice 5), on Light too: the island is
-   dark on every palette, so the halo Light takes away elsewhere stays under them. */
-html[data-reading-mode="parchment"] .rope-island .doctrine-shadow {
- text-shadow: 0 2px 18px rgb(0 0 0 / 0.7);
 }
 
 /* The rest dim: once the reader is following, the prayers before and after
@@ -12622,10 +12596,6 @@ html[data-look] .lm-hero[role="dialog"] {
 /* A light look on Light's rules. Light's own surfaces are paper typed in as
    cream; under a look each is the look's own paper, mixed from its tokens,
    so no cream is left on a pink, a lilac or a white page. */
-html[data-look][data-reading-mode="parchment"] {
- --look-paper-high: color-mix(in oklab, var(--color-night) 42%, #ffffff);
- --look-paper-low: var(--color-night-soft);
-}
 html[data-look][data-reading-mode="parchment"] .community-head-shade {
  background: linear-gradient(to bottom, color-mix(in srgb, var(--color-night) 82%, transparent) 0%, color-mix(in srgb, var(--color-night) 74%, transparent) 40%, color-mix(in srgb, var(--color-night) 90%, transparent) 70%, var(--color-night) 96%);
 }

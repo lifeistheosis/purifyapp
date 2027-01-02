@@ -28,34 +28,34 @@ const DOOR =
 export function NotFoundScreen() {
   const { t } = useTranslate();
   return (
-    <main className="min-h-screen bg-night flex items-center justify-center px-5 py-16">
+    <main className="min-h-screen bg-page flex items-center justify-center px-5 py-16">
       <div className="mx-auto max-w-[640px] w-full text-center">
-        <p className="font-sans text-caption font-semibold text-paper/55 mb-6">
+        <p className="font-sans text-caption font-semibold text-quiet mb-6">
           {404}
         </p>
-        <h1 className="text-display md:text-display-lg text-paper leading-[1.1]">
+        <h1 className="text-display md:text-display-lg text-ink leading-[1.1]">
           {t("notFound.h1")}
         </h1>
-        <p className="mt-5 font-sans text-body text-paper/65 max-w-[480px] mx-auto leading-[1.6]">
+        <p className="mt-5 font-sans text-body text-quiet max-w-[480px] mx-auto leading-[1.6]">
           {t("notFound.body")}
         </p>
         <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <Link href="/prayers/today" className={DOOR}>
             {t("notFound.todaysPrayer")}
-            <ChevronRight size={14} className="shrink-0 text-paper/55 rtl:-scale-x-100" />
+            <ChevronRight size={14} className="shrink-0 text-quiet rtl:-scale-x-100" />
           </Link>
           <Link href="/bible" className={DOOR}>
             {t("notFound.bible")}
-            <ChevronRight size={14} className="shrink-0 text-paper/55 rtl:-scale-x-100" />
+            <ChevronRight size={14} className="shrink-0 text-quiet rtl:-scale-x-100" />
           </Link>
           <Link href="/saints" className={DOOR}>
             {t("notFound.saints")}
-            <ChevronRight size={14} className="shrink-0 text-paper/55 rtl:-scale-x-100" />
+            <ChevronRight size={14} className="shrink-0 text-quiet rtl:-scale-x-100" />
           </Link>
         </div>
-        <p className="mt-10 font-sans text-detail text-paper/45">
+        <p className="mt-10 font-sans text-detail text-quiet">
           {t("notFound.or")}{" "}
-          <Link href="/" className="text-paper hover:underline underline-offset-2">
+          <Link href="/" className="text-ink hover:underline underline-offset-2">
             {t("notFound.returnHome")}
           </Link>
           .

@@ -89,7 +89,7 @@ export function ShareButton({
         onClick={onShare}
         aria-label={copied ? t("common.linkCopied") : t("common.share")}
         className={cn(
-          "tap-press grid size-11 shrink-0 place-items-center rounded-full text-paper/75 motion-safe:transition-colors hover:bg-paper/[0.06] hover:text-paper",
+          "tap-press grid size-11 shrink-0 place-items-center rounded-full text-quiet motion-safe:transition-colors hover:bg-fill hover:text-ink",
           className,
         )}
       >
@@ -108,7 +108,7 @@ export function ShareButton({
         onClick={onShare}
         aria-label={copied ? t("common.linkCopied") : t("common.share")}
         className={cn(
-          `tap-press ${TOP_PLATE} border border-paper/10 bg-paper/[0.08] text-paper motion-safe:transition-colors hover:border-paper/30`,
+          `tap-press ${TOP_PLATE} border border-line bg-fill text-ink motion-safe:transition-colors hover:border-quiet`,
           className,
         )}
       >

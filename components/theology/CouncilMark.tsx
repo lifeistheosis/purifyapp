@@ -15,7 +15,7 @@ export function CouncilMark({ slug }: { /** The council's slug in the registry; 
   const picture = slug ? councilPicture(slug, IS_STATIC_EXPORT) : null;
   if (!slug || !picture) return null;
   return (
-    <span aria-hidden className="relative block size-[34px] shrink-0 overflow-hidden rounded-[10px] bg-night-soft ring-1 ring-inset ring-paper/15">
+    <span aria-hidden className="relative block size-[34px] shrink-0 overflow-hidden rounded-[10px] bg-card ring-1 ring-inset ring-line">
       {picture.preview ? <span className="absolute inset-0 scale-110 bg-cover bg-center blur-sm" style={{ backgroundImage: `url(${picture.preview})` }} /> : null}
       <CouncilPicture src={picture.src} avif={picture.avif} focus={councilFocus(slug)} className="absolute inset-0 h-full w-full object-cover" />
     </span>

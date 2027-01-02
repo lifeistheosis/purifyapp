@@ -33,11 +33,11 @@ export function FeaturedSaintCard({ saint, eyebrowKey = "saints.motherOfGod" }: 
           className="ring-2 ring-quiet"
         />
         <div className="min-w-0 flex-1">
-          <p className="font-sans text-caption font-semibold text-accent mb-2">
+          <p className="font-sans text-caption font-semibold text-quiet mb-2">
             <T k={eyebrowKey} />
           </p>
           {saint.byname && (
-            <p lang="en" dir="ltr" className="font-serif text-ui italic text-accent mb-1">
+            <p lang="en" dir="ltr" className="font-serif text-ui italic text-quiet mb-1">
               &ldquo;{saint.byname}&rdquo;
             </p>
           )}
@@ -66,7 +66,7 @@ export function FeaturedSaintCard({ saint, eyebrowKey = "saints.motherOfGod" }: 
               ))}
             </ul>
           ) : null}
-          <p className="mt-5 flex items-center gap-1 font-sans text-ui font-medium text-accent group-hover:text-accent transition-colors duration-150">
+          <p className="mt-5 flex items-center gap-1 font-sans text-ui font-medium text-accent transition-colors duration-150">
             {/* The card was the Theotokos' alone; the saint of the day may be a man or a pair. */}
             <T k={byPronoun(saint.pronoun, { his: "saints.readHisLife", her: "saints.readHerLife", their: "saints.readTheirLife" })} />
             <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />

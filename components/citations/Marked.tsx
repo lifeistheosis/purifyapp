@@ -51,8 +51,8 @@ export function marked(text: string, marks: Mark[], idPrefix: string): ReactNode
     while (end < text.length && CLOSE.has(text[end])) end++;
     out.push(text.slice(from, end));
     out.push(
-      <sup key={m.n} className="ms-0.5 font-sans text-eyebrow font-medium text-paper/55 align-super">
-        <a href={`#${idPrefix}${m.n}`} className="hover:text-paper">
+      <sup key={m.n} className="ms-0.5 font-sans text-eyebrow font-medium text-quiet align-super">
+        <a href={`#${idPrefix}${m.n}`} className="hover:text-ink">
           {m.n}
         </a>
       </sup>,
@@ -99,7 +99,7 @@ export function SourceList({
       {/* A sans label: the heading rule in globals.css sets Lora on every
           heading, so the face is set here. */}
       {labelledBy ? null : (
-        <Heading id={id} className="text-caption text-paper/55">
+        <Heading id={id} className="text-caption text-quiet">
           <T k="cite.sources" />
         </Heading>
       )}
@@ -107,13 +107,13 @@ export function SourceList({
         {sources.map((s) =>
           compact ? (
             <li key={s.n} id={`${idPrefix}${s.n}`} className="flex scroll-mt-24 items-baseline gap-2">
-              <span className="w-3 shrink-0 font-sans text-caption text-paper/45">{s.n}</span>
+              <span className="w-3 shrink-0 font-sans text-caption text-quiet">{s.n}</span>
               {s.shown ? <SourceLine cite={s.shown} /> : null}
             </li>
           ) : (
             <li key={s.n} id={`${idPrefix}${s.n}`} className="scroll-mt-24">
-              <p lang={lang} dir={textDir(lang)} className="font-serif text-ui leading-[1.6] text-paper/70">
-                <span className="me-1.5 font-sans text-caption text-paper/45">{s.n}</span>
+              <p lang={lang} dir={textDir(lang)} className="font-serif text-ui leading-[1.6] text-quiet">
+                <span className="me-1.5 font-sans text-caption text-quiet">{s.n}</span>
                 {s.words}
               </p>
               {s.shown ? <SourceLine cite={s.shown} className="mt-1" /> : null}

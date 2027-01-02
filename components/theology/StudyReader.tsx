@@ -49,7 +49,7 @@ export function ReaderPartLine({ total }: { total: number }) {
   const { t } = useTranslate();
   const part = usePart(total);
   return (
-    <p aria-live="polite" className="truncate font-sans text-detail font-medium leading-tight text-paper/55">
+    <p aria-live="polite" className="truncate font-sans text-detail font-medium leading-tight text-quiet">
       {t("paths.part", { n: part, total })}
     </p>
   );
@@ -122,12 +122,12 @@ export function StudyReader({
 
       {/* On a computer, the study's name, the way back to it, and where the reader is; a phone's bar says both. */}
       <header className="relative mb-4 hidden md:block native-md-hidden">
-        <h1 lang="en" dir="ltr" className="text-title-sm leading-tight text-paper">
+        <h1 lang="en" dir="ltr" className="text-title-sm leading-tight text-ink">
           <Link href={`/theology/${slug}`} className="hover:underline">
             {title}
           </Link>
         </h1>
-        <p className="mt-1 font-sans text-detail font-semibold text-paper/55">{t("paths.part", { n: part, total })}</p>
+        <p className="mt-1 font-sans text-detail font-semibold text-quiet">{t("paths.part", { n: part, total })}</p>
       </header>
 
       {/* The parts as a bar of segments, under the page's bar on a phone. */}
@@ -135,7 +135,7 @@ export function StudyReader({
         aria-label={t("saints.contents")}
         data-part-segments=""
         data-under-bar=""
-        className="fixed inset-x-0 top-12 below-topbar z-20 bg-night/95 px-5 pb-1.5 md:static md:bg-transparent md:px-0"
+        className="fixed inset-x-0 top-12 below-topbar z-20 bg-page px-5 pb-1.5 md:static md:bg-transparent md:px-0"
       >
         <ol className="mx-auto flex w-full max-w-[680px] gap-[5px]">
           {headings.map((heading, i) => {
@@ -168,7 +168,7 @@ export function StudyReader({
                 lang={heading ? "en" : undefined}
                 dir={textDir(heading ? "en" : undefined)}
                 // On the subject's light: a step stronger on the dimmest palettes (globals.css, .reader-part-heading).
-                className="reader-part-heading text-detail leading-snug text-paper/58"
+                className="reader-part-heading text-detail leading-snug text-quiet"
               >
                 {heading || t("paths.part", { n, total })}
               </h2>
@@ -189,10 +189,10 @@ export function StudyReader({
         {/* Up next: the next part, or after the last what the path brings next. */}
         <div data-reader-next="" className="ui-card mt-10 flex items-center gap-3 px-3.5 py-[13px]">
           <span className="min-w-0 flex-1">
-            <span className="block font-sans text-caption font-semibold text-paper/55">
+            <span className="block font-sans text-caption font-semibold text-quiet">
               {nextHeading !== null ? `${t("walk.upNext")} · ${part + 1}` : t("walk.upNext")}
             </span>
-            <span lang={nextLang} dir={textDir(nextLang)} className="mt-1 block font-heading text-ui font-semibold leading-[1.3] text-paper rtl:text-right">
+            <span lang={nextLang} dir={textDir(nextLang)} className="mt-1 block font-heading text-ui font-semibold leading-[1.3] text-ink rtl:text-right">
               {nextHeading !== null ? nextHeading || t("paths.part", { n: part + 1, total }) : end.title ?? t("study.apologetics.goDeeper")}
             </span>
           </span>

@@ -124,7 +124,7 @@ describe("a study's reader: the part's heading on the subject's light", () => {
   const reader = read("components/theology/StudyReader.tsx");
 
   it("is the heading the rule names, written in the faint ink as before", () => {
-    expect(reader).toMatch(/className="reader-part-heading text-detail leading-snug text-paper\/58"/);
+    expect(reader).toMatch(/className="reader-part-heading text-detail leading-snug text-quiet"/);
   });
 
   it("is the quiet of the look over that, on a phone and a tablet, with no rule for one look", () => {

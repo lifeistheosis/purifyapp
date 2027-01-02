@@ -7,7 +7,6 @@
  --side: calc(var(--spacing) * 5);
  --gap: calc(var(--spacing) * 3);
  padding: calc(var(--spacing) * 3) var(--side) calc(var(--spacing) * 14);
- background: var(--page);
  color: var(--ink);
  font-family: var(--font-sans);
 }

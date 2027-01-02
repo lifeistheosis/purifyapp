@@ -43,7 +43,7 @@ export default async function TheologyStepPage({ params }: { params: Promise<{ s
   return (
     <>
       <MobileTopBar title={step.title} back backFallback="/theology" revealTitleOn="step-title" solidFrom="step-kicker" overlay searchPlace="theology" />
-      <article className="relative bg-night px-5 pb-12 md:px-8 md:py-14">
+      <article className="relative bg-page px-5 pb-12 md:px-8 md:py-14">
         <div className="mx-auto w-full max-w-[640px]">
           {/* B's room: the icon whole, in its light, behind the page. */}
           <div aria-hidden data-step-room="" data-carry-into={step.picture.src} className="step-room saint-icon-in">
@@ -51,10 +51,10 @@ export default async function TheologyStepPage({ params }: { params: Promise<{ s
           </div>
           <div aria-hidden className="step-room-gap" />
 
-          <header className="relative z-[1] pb-6 md:mt-6">
+          <header data-words-leave="" className="relative z-[1] pb-6 md:mt-6">
             <p
               id="step-kicker"
-              className="doctrine-shadow saint-head-in font-sans text-caption font-semibold text-paper/70"
+              className="doctrine-shadow saint-head-in font-sans text-caption font-semibold text-ink"
               style={{ "--i": 1 } as CSSProperties}
             >
               {stepNumeral(step.n)} · <T k="study.theology.byFaith" />
@@ -64,7 +64,7 @@ export default async function TheologyStepPage({ params }: { params: Promise<{ s
               id="step-title"
               lang="en"
               dir="ltr"
-              className="doctrine-shadow saint-head-in mt-[7px] text-title leading-[1.1] text-balance text-paper md:text-display-sm"
+              className="doctrine-shadow saint-head-in mt-[7px] text-title leading-[1.1] text-balance text-ink md:text-display-sm"
               style={{ "--i": 1 } as CSSProperties}
             >
               {step.title}
@@ -72,7 +72,7 @@ export default async function TheologyStepPage({ params }: { params: Promise<{ s
             <p
               lang="en"
               dir="ltr"
-              className="doctrine-shadow saint-head-in mt-[7px] max-w-[52ch] font-sans text-ui leading-[1.45] text-paper/78"
+              className="doctrine-shadow saint-head-in mt-[7px] max-w-[52ch] font-sans text-ui leading-[1.45] text-ink"
               style={{ "--i": 2 } as CSSProperties}
             >
               {step.line}

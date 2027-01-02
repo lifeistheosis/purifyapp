@@ -35,7 +35,7 @@ export function StudyPartText({ blocks, summary, study, part }: { blocks: EssayB
       {summary ? (
         // The summary stands before the first part: part 0.
         <MarkHost {...host(0, 0)}>
-          <p data-mk-text="" className={`font-serif text-[17px] leading-[1.65] text-paper/90 ${DESKTOP_READING.text17} xl:leading-[1.75]`}>{summary}</p>
+          <p data-mk-text="" className={`font-serif text-[17px] leading-[1.65] text-ink ${DESKTOP_READING.text17} xl:leading-[1.75]`}>{summary}</p>
         </MarkHost>
       ) : null}
       {blocks.map((b, i) =>
@@ -53,19 +53,19 @@ export function StudyPartText({ blocks, summary, study, part }: { blocks: EssayB
 
 function EssayPart({ block, markable }: { block: EssayBlock; markable?: boolean }) {
   if (block.kind === "heading") {
-    return <h3 className="pt-3 text-lede text-paper">{block.text}</h3>;
+    return <h3 className="pt-3 text-lede text-ink">{block.text}</h3>;
   }
   if (block.kind === "blockquote") {
     return (
-      <blockquote className={`ps-5 font-serif text-[16.5px] italic leading-[1.7] text-paper/85 ${DESKTOP_READING.text16} xl:leading-[1.8]`}>
+      <blockquote className={`ps-5 font-serif text-[16.5px] italic leading-[1.7] text-ink ${DESKTOP_READING.text16} xl:leading-[1.8]`}>
         {block.text}
-        {block.source ? <p className="mt-2 font-sans text-detail not-italic text-paper/50">{block.source}</p> : null}
+        {block.source ? <p className="mt-2 font-sans text-detail not-italic text-quiet">{block.source}</p> : null}
       </blockquote>
     );
   }
   if (block.kind === "list") {
     return (
-      <ul className={`list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-paper/88 ${DESKTOP_READING.text16} xl:leading-[1.8]`}>
+      <ul className={`list-disc space-y-2 ps-6 font-serif text-[16.5px] leading-[1.7] text-ink ${DESKTOP_READING.text16} xl:leading-[1.8]`}>
         {block.items.map((it, i) => (
           <li key={i}>
             <SaintNames text={it} />
@@ -75,7 +75,7 @@ function EssayPart({ block, markable }: { block: EssayBlock; markable?: boolean 
     );
   }
   return (
-    <p data-mk-text={markable ? "" : undefined} className={`font-serif text-[16.5px] leading-[1.7] text-paper/88 ${DESKTOP_READING.text16} xl:leading-[1.8]`}>
+    <p data-mk-text={markable ? "" : undefined} className={`font-serif text-[16.5px] leading-[1.7] text-ink ${DESKTOP_READING.text16} xl:leading-[1.8]`}>
       <SaintNames text={block.text} />
     </p>
   );
@@ -86,26 +86,26 @@ export function StudyCouncils({ councils }: { councils: NonNullable<TheologyBody
   if (councils.length === 0) return null;
   return (
     <section data-study-councils="" className="mt-10">
-      <h3 className="text-body leading-tight text-paper">
+      <h3 className="text-body leading-tight text-ink">
         <T k="study.theology.fromTheCouncils" />
       </h3>
       <ul className="mt-3 space-y-3">
         {councils.map((c, i) => (
           <li key={i} className="ui-card">
-            <p lang="en" dir="ltr" className="font-sans text-caption text-paper/55">
+            <p lang="en" dir="ltr" className="font-sans text-caption text-quiet">
               {c.name} · {c.year}
             </p>
             {c.reference ? (
-              <p lang="en" dir="ltr" className="mt-1 font-sans text-caption text-paper/45">
+              <p lang="en" dir="ltr" className="mt-1 font-sans text-caption text-quiet">
                 {c.reference}
               </p>
             ) : null}
-            <p lang="en" dir="ltr" className="mt-4 font-serif text-ui italic leading-[1.7] text-paper/85">
+            <p lang="en" dir="ltr" className="mt-4 font-serif text-ui italic leading-[1.7] text-ink">
               {c.text}
             </p>
             <QuotedLine cite={c.cite} />
             {c.gloss ? (
-              <p lang="en" dir="ltr" className="mt-3 font-sans text-detail leading-[1.6] text-paper/55">
+              <p lang="en" dir="ltr" className="mt-3 font-sans text-detail leading-[1.6] text-quiet">
                 {c.gloss}
               </p>
             ) : null}
@@ -113,7 +113,7 @@ export function StudyCouncils({ councils }: { councils: NonNullable<TheologyBody
               <p className="mt-3">
                 <Link
                   href={`/councils/${c.councilSlug}`}
-                  className="font-sans text-detail text-paper/85 underline decoration-paper/30 underline-offset-4 hover:text-paper"
+                  className="font-sans text-detail text-ink underline decoration-quiet underline-offset-4"
                 >
                   <T k="study.theology.readTheCouncil" />
                 </Link>
@@ -140,7 +140,7 @@ export function StudyCouncils({ councils }: { councils: NonNullable<TheologyBody
 export function StudyCurated({ body }: { body: TheologyBody }) {
   if (!body.curatedBy && !body.origin) return null;
   return (
-    <div data-study-credit="" className="mt-12 space-y-1 font-sans text-caption leading-[1.6] text-paper/55">
+    <div data-study-credit="" className="mt-12 space-y-1 font-sans text-caption leading-[1.6] text-quiet">
       {body.curatedBy || body.curatedOn ? (
         <p>
           {body.curatedBy ? (

@@ -34,7 +34,7 @@ export default async function PlanPage({ params }: { params: Params }) {
   return (
     <>
       <MobileTopBar titleKey={`plans.${id}.name`} back backFallback="/plans" revealTitleOn="plan-title" overlay />
-      <section className="min-h-screen bg-night px-5 md:px-8 md:pt-14" aria-labelledby="plan-title">
+      <section className="min-h-screen bg-page px-5 md:px-8 md:pt-14" aria-labelledby="plan-title">
         <div className="mx-auto w-full max-w-[760px]">
           <PlanHead id={id} />
           <PlanClient id={id} minutes={dayMinutes(plan)} words={planWords(id)} />

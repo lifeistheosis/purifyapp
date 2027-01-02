@@ -63,37 +63,37 @@ export function WayPage({
 }) {
   const own = WAYS.find((w) => w.key === way) ?? WAYS[0];
   return (
-    <section data-way-page={way} className="bg-night px-5 pb-10 pt-6 md:px-8 md:py-14">
+    <section data-way-page={way} className="bg-page px-5 pb-10 pt-6 md:px-8 md:py-14">
       <div className="cascade cascade-tight mx-auto w-full max-w-[640px]">
         {/* On a computer, the way back up to Theology; a phone has the bar's. */}
-        <p className="mb-5 hidden font-sans text-detail font-semibold text-paper/55 md:block native-md-hidden">
-          <Link href="/theology" className="hover:text-paper">
+        <p className="mb-5 hidden font-sans text-detail font-semibold text-quiet md:block native-md-hidden">
+          <Link href="/theology" className="hover:text-ink">
             <T k="nav.discoverMenu.theology" />
           </Link>
         </p>
 
         <header data-way-head="">
           <div className="flex items-center gap-3.5">
-            <span aria-hidden data-way-glyph="" data-carry-into={`way:${way}`} className="theology-glyph shrink-0 text-paper">
+            <span aria-hidden data-way-glyph="" data-carry-into={`way:${way}`} className="theology-glyph shrink-0 text-ink">
               <own.Icon size={32} />
             </span>
             <div className="min-w-0">
-              <h1 id={WAY_TITLE} data-way-name="" className="text-title leading-[1.1] text-paper">
+              <h1 id={WAY_TITLE} data-way-name="" className="text-title leading-[1.1] text-ink">
                 <T k={own.label} />
               </h1>
-              <p data-way-kind="" className="mt-1 font-sans text-detail text-paper/55">
+              <p data-way-kind="" className="mt-1 font-sans text-detail text-quiet">
                 <T k={own.kicker} /> · <span className="tabular-nums">{counts[way]}</span>
               </p>
             </div>
           </div>
-          <p className="mt-4 max-w-[58ch] font-serif text-ui italic leading-[1.5] text-paper/70">
+          <p className="mt-4 max-w-[58ch] font-serif text-ui italic leading-[1.5] text-quiet">
             <T k={lead} />
           </p>
         </header>
 
         {children}
 
-        <div data-way-note="" className="mt-10 space-y-3 border-t border-paper/8 pt-5 font-sans text-detail leading-[1.6] text-paper/55">
+        <div data-way-note="" className="mt-10 space-y-3 border-t border-line pt-5 font-sans text-detail leading-[1.6] text-quiet">
           {note}
         </div>
 
@@ -106,7 +106,7 @@ export function WayPage({
               <li key={w.key}>
                 <Link href={w.href} className="ui-row">
                   <span className="min-w-0 flex-1">
-                    <span className="block font-heading text-body font-semibold leading-[1.3] text-paper">
+                    <span className="block font-heading text-body font-semibold leading-[1.3] text-ink">
                       <T k={w.label} />
                     </span>
                     <span className="mt-0.5 block font-sans text-ui text-quiet">

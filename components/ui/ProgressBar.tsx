@@ -63,7 +63,7 @@ export function ProgressBar({
   const percent = Math.round(clamped * 100);
 
   const fillTone =
-    tone === "paper" ? "bg-paper" : tone === "accent" ? "bg-old-red" : "bg-gold";
+    tone === "paper" ? "bg-ink" : tone === "accent" ? "bg-old-red" : "bg-accent";
 
   return (
     <div
@@ -76,7 +76,7 @@ export function ProgressBar({
             "aria-valuemax": 100,
           }
         : { "aria-hidden": true })}
-      className={cn("w-full overflow-hidden bg-white/5", className, trackClassName)}
+      className={cn("w-full overflow-hidden bg-fill", className, trackClassName)}
       style={{ height }}
     >
       <div

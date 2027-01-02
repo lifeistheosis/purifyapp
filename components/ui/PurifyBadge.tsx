@@ -29,7 +29,7 @@ export function PurifyBadge({
         boxShadow: "inset 0 0 0 1.5px rgba(255,255,255,0.28)",
       }}
     >
-      <PurifyMark size={Math.round(size * 0.62)} className="text-paper" />
+      <PurifyMark size={Math.round(size * 0.62)} className="text-ink" />
     </span>
   );
 }

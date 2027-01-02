@@ -95,7 +95,7 @@ export function ServiceHeader({
   ].filter(Boolean);
 
   return (
-    <header className="flex flex-col items-center text-center">
+    <header data-words-leave="" className="flex flex-col items-center text-center">
       {/* The phone's head: the icon from the screen's top, under the clear bar (.under-topbar), melting into the
           page (.picture-melt), as a chant's page does. The section's own padding is taken back so it runs edge
           to edge. A tablet and a computer keep the plate. Whichever is shown takes the icon that led here, from Prayers

@@ -78,7 +78,7 @@ export function LanguagePicker() {
         </span>
         <ChevronDown
           size={14}
-          className={`shrink-0 text-paper/40 transition-transform duration-200 ${
+          className={`shrink-0 text-quiet transition-transform duration-200 ${
             menuOpen ? "rotate-180" : ""
           }`}
         />
