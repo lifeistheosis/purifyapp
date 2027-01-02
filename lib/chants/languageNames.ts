@@ -1,3 +1,4 @@
+import { withCapital } from "@/lib/i18n/capital";
 import { LOCALES } from "@/lib/i18n/locales";
 
 import { baseLanguage } from "./shelves";
@@ -16,7 +17,7 @@ export function languageIn(language: string, index: readonly ChantIndexRow[], lo
   if (locale) {
     try {
       const said = new Intl.DisplayNames([locale], { type: "language", fallback: "none" }).of(base);
-      if (said) return said.charAt(0).toLocaleUpperCase(locale) + said.slice(1);
+      if (said) return withCapital(said, locale);
     } catch {
       // An old phone without Intl.DisplayNames: its own name, below.
     }
