@@ -1,0 +1,55 @@
+{
+  "slug": "maximus-the-confessor",
+  "minutes": 1,
+  "cards": [
+    {
+      "title": "St. Maximus the Confessor",
+      "day": "January 21",
+      "text": "An old monk is on trial for giving Egypt to the enemy. The witness has never seen him. What has he really done?",
+      "gloss": "Confessor: one who suffers for the faith, and holds on to it"
+    },
+    {
+      "scene": "constantinople",
+      "text": "He is Maximus, seventy-five years old. Once he was an emperor’s first secretary in Constantinople. He left the palace, and became a monk."
+    },
+    {
+      "text": "He has answered a question. Jesus is God, and became man. Does He have a human will too, as we have? The emperor wants peace, and forbids the question.",
+      "gloss": "Will: the power to want something"
+    },
+    {
+      "text": "Yes, says Maximus, and keeps saying it. Adam turned from God by his will. If Christ took on no human will, ours was never healed."
+    },
+    {
+      "scene": "prison",
+      "text": "Will you alone be saved, they ask him in prison, and everyone else lost? Three young men, he says, once would not bow to an idol. They condemned nobody. Nor do I.",
+      "gloss": "Three young men: in the Book of Daniel, when everyone else bowed to a golden image"
+    },
+    {
+      "text": "He is exiled. A bishop comes to change his mind, and Maximus changes his. In tears they kneel, and kiss the Gospels and the icon of Christ.",
+      "gloss": "Exiled: sent far away as a punishment"
+    },
+    {
+      "text": "But the emperor wants silence. Keep it in your heart, his men say, and he will call you father. The same bishop looks at the ground. Maximus weeps, and says no."
+    },
+    {
+      "text": "Six years later they cut out his tongue, and cut off the hand he wrote with. Carried to a fort in the Caucasus on a bed of twigs, he dies in 662.",
+      "gloss": "Caucasus: the mountains east of the Black Sea"
+    },
+    {
+      "text": "Nineteen years later an Ecumenical Council gives the same answer: Christ has two wills, and the human follows the divine.",
+      "gloss": "Ecumenical Council: bishops of the whole Church, met to say what she believes"
+    },
+    {
+      "title": "Take this with you today",
+      "text": "The night before the Cross, Jesus asks His Father to let the cup of suffering pass. Then He says: “not as I will, but as thou wilt.”",
+      "cite": { "kind": "scripture", "book": "matthew", "chapter": 26, "from": 39 },
+      "shown": { "kind": "scripture", "href": "/bible/matthew/26#v39", "book": "matthew", "reference": "26:39", "translation": "kjv" },
+      "by": "Matthew 26:39"
+    }
+  ],
+  "doors": {
+    "orthodox": { "label": "Read his life", "href": "/saints/maximus-the-confessor" },
+    "learning": { "label": "What is an Ecumenical Council?", "href": "/dictionary#ecumenical-council" },
+    "new": { "label": "Read the prayer in the garden", "href": "/bible/matthew/26#v36" }
+  }
+}
