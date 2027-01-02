@@ -845,8 +845,8 @@ export function ProfileEditor() {
               {draft.links.length ? (
                 <ul className="space-y-5">
                   {draft.links.map((l, i) => (
-                    // As every field here: what it is over it, and the whole line to write on. Beside the network and Remove a
-                    // site's address had room for 13 letters, and for one with the phone's larger ones.
+                    // As every field here: what it is over it, and the whole line to write on. Beside the network and Remove an
+                    // address had room for a few letters, and for none with the phone's larger ones.
                     <li key={i} className="min-w-0">
                       <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                         <PlatformChooser
