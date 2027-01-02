@@ -1,0 +1,3 @@
+// lookpic.mjs: the shelves of Candlelight and of the two earned looks with letters at 1.5, for a before and after
+import { launch, his, TAG, sleep } from "../lib.mjs"; const b = await launch(); const a = await his(b, "/settings/reading-mode/", { w: 434, h: 964, letters: +(process.env.L ?? 1.5), wait: 1800, ...(process.env.LANG_ ? { lang: process.env.LANG_ } : {}) });
+for (const id of ["candlelight", "cappadocian"]) { const e = a.page.locator(`.look:has([data-tile="${id}"])`).first(); await e.evaluate((n) => n.scrollIntoView({ inline: "center", block: "center" })); await sleep(900); await a.page.locator(`.set-shelf:has([data-tile="${id}"])`).first().screenshot({ path: `/home/user/fx/pics/lk-${TAG}-${id}.png` }); } await b.close();
