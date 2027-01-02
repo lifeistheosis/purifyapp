@@ -7,8 +7,8 @@
 // lit by its timings as they are on a phone) on the native export at 390x844 with
 // the CPU slowed four times, and opens and closes the ambience sheet over the
 // player's Words view and its Cover view (from its ••• sheet, as a reader does),
-// over the reader (the sound button by the chapter pager) and over Prayers (the
-// bar's sound button). Every frame from the tap to 1.5s after is read once it is
+// over the reader (the dock's sound button) and over Prayers (the bar's sound
+// button). Every frame from the tap to 1.5s after is read once it is
 // painted (a task posted from its requestAnimationFrame runs after the paint; a
 // box read inside the callback forces a layout the screen never shows, Updates
 // 61): its time, the sheet's top, the scrim, the sheets under it, each part's box
@@ -608,15 +608,9 @@ if (FILM) {
   process.exit(fails.length ? 1 : 0);
 }
 
-// Over the reader: while a reading plays the pager's sound button gives way to the dock, so the
-// sheet opens from the reader's settings (its ••• sheet, then Reader settings), as a reader opens it.
-await openAndClose("over the reader", async () => {
-  await tap(visible(`button[aria-label="${t("bible.moreActions")}"]`).first());
-  await page.waitForTimeout(1200);
-  await tap(visible(`[role="dialog"] button`).filter({ hasText: t("bible.readerSettings") }).last());
-  await page.waitForTimeout(1200);
-  return visible(`[role="dialog"] button[aria-haspopup="dialog"]`).filter({ hasText: t("ambience.title") }).last();
-});
+// Over the reader: while a reading plays the chapter's pill gives way to the dock, which keeps the pill's sound button
+// (until 2.1 a reader opened the sounds here from the reader's settings; his note 23 took them out of there).
+await openAndClose("over the reader", async () => visible(`[data-reader-dock] button[aria-haspopup="dialog"][aria-label^="${t("ambience.title")}"]`).first());
 
 // Over the player: its Words view, then its Cover view, each from the ••• sheet.
 const opener = visible("[data-reader-dock] .reader-dock-card button[aria-label], [data-reader-dock] .reader-dock-pill button[aria-label], [data-now-playing-bar] button[aria-label], [data-mini-player] button[aria-label]");

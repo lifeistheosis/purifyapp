@@ -13,9 +13,9 @@
 //             Jordan, with no Desert, held to checkMock, and so is the shelf of goals; the
 //             Cappadocian goal's sheet is opened, held to checkMock and closed by its own control;
 //             Holy Mountain is tapped and what changes is said (data-look, or the Plus sheet).
-//   bible     /bible/john/1/ (note 19): ••• then Reader settings, or the Reader pill where there is
-//             no •••; the shelf (.reader-modes) held to checkMock, its Councils goal opens its
-//             sheet, which is closed by its own control.
+//   bible     /bible/john/1/ (note 19): •••, or the Reader pill where there is no •••; what it opens
+//             ([data-rs], every look on one shelf since 2.1) held to checkMock, its Councils opens
+//             its sheet, which is closed by its own control.
 //   work      /saints/john-cassian/conferences/ (note 15): the ••• sheet and the contents, each
 //             held to checkMock, each Share row tapped with navigator.share stood in (what it was
 //             handed is kept): a link on https://purifyapp.net/ that names the work. And #s102,
@@ -425,56 +425,52 @@ async function partBible(c, page) {
   await page.waitForTimeout(2500);
   const more = page.locator(`button[aria-label="${q(t(c.lang, "bible.moreActions"))}"]`).filter({ visible: true }).first();
   const pill = page.locator(`button[aria-label="${q(t(c.lang, "bible.readerSettings"))}"]`).filter({ visible: true }).first();
-  const settingsSheet = dialogSel(t(c.lang, "bible.readerSettings"));
   let how;
   try {
     if (await more.count()) {
-      how = `${t(c.lang, "bible.moreActions")}, then ${t(c.lang, "bible.readerSettings")}`;
+      how = t(c.lang, "bible.moreActions");
       await more.tap({ timeout: 10000 });
-      await page.waitForTimeout(900);
-      const row = page.locator('[role="dialog"] button', { hasText: t(c.lang, "bible.readerSettings") }).filter({ visible: true }).first();
-      await row.tap({ timeout: 10000 });
     } else if (await pill.count()) {
       how = `the ${t(c.lang, "bible.readerSettings")} pill`;
       await pill.tap({ timeout: 10000 });
-    } else return skip(c, "reader-modes: reach it", "no ••• and no Reader pill at this width, so .reader-modes cannot be reached");
+    } else return skip(c, "reader's settings: reach them", "no ••• and no Reader pill at this width, so they cannot be reached");
   } catch (e) {
-    return fail(c, "reader-modes: reach it", `could not tap ${how}: ${first(e)}`);
+    return fail(c, "reader's settings: reach them", `could not tap ${how}: ${first(e)}`);
   }
-  const modes = page.locator(".reader-modes").filter({ visible: true }).first();
+  const modes = page.locator("[data-rs]").filter({ visible: true }).first();
   try {
     await modes.waitFor({ state: "visible", timeout: 10000 });
   } catch {
-    return fail(c, "reader-modes: reach it", `${how} tapped, but no .reader-modes showed (dialogs: ${JSON.stringify(await visibleDialogs(page))})`);
+    return fail(c, "reader's settings: reach them", `${how} tapped, but no [data-rs] showed (dialogs: ${JSON.stringify(await visibleDialogs(page))})`);
   }
-  pass(c, "reader-modes: reach it", `by ${how}`);
-  await page.waitForFunction(() => document.querySelector(".reader-modes")?.hasAttribute("data-live"), null, { timeout: 5000 }).catch(() => {});
-  await atRest(page, settingsSheet);
+  pass(c, "reader's settings: reach them", `by ${how}`);
+  await page.waitForFunction(() => document.querySelector("[data-rs]")?.hasAttribute("data-live"), null, { timeout: 5000 }).catch(() => {});
+  await atRest(page, '[role="dialog"]:has([data-rs])');
   // The one that is seen, named for the measure (a second, unseen one would otherwise be measured first).
   await modes.evaluate((el) => {
     for (const e of document.querySelectorAll("[data-walk-modes]")) e.removeAttribute("data-walk-modes");
     el.setAttribute("data-walk-modes", "");
   });
-  await guard(c, page, "[data-walk-modes]", "reader-modes: checkMock .reader-modes");
+  await guard(c, page, "[data-walk-modes]", "reader's settings: checkMock [data-rs]");
 
-  const goal = modes.locator('[data-palette-goal="councils"]').first();
+  const goal = modes.locator('.rs-look:has([data-tile="councils"])').first();
   const sheet = dialogSel(t(c.lang, "settings.paletteCouncils"));
-  if (!(await goal.count())) return fail(c, "reader-modes: tap Councils", 'no [data-palette-goal="councils"] on the shelf');
+  if (!(await goal.count())) return fail(c, "reader's settings: tap Councils", 'no [data-tile="councils"] on the shelf');
   try {
     await goal.tap({ timeout: 10000 });
   } catch (e) {
-    return fail(c, "reader-modes: tap Councils", `could not tap it: ${first(e)}`);
+    return fail(c, "reader's settings: tap Councils", `could not tap it: ${first(e)}`);
   }
-  if (!(await waitShown(page, `${sheet}:has(.earn-sheet-line)`))) return fail(c, "reader-modes: tap Councils", `no dialog with .earn-sheet-line opened (dialogs: ${JSON.stringify(await visibleDialogs(page))})`);
-  pass(c, "reader-modes: tap Councils", `"${t(c.lang, "settings.paletteCouncils")}" opens with .earn-sheet-line`);
+  if (!(await waitShown(page, `${sheet}:has(.earn-sheet-line)`))) return fail(c, "reader's settings: tap Councils", `no dialog with .earn-sheet-line opened (dialogs: ${JSON.stringify(await visibleDialogs(page))})`);
+  pass(c, "reader's settings: tap Councils", `"${t(c.lang, "settings.paletteCouncils")}" opens with .earn-sheet-line`);
   await atRest(page, sheet);
   try {
     const { gone, how: by } = await closeSheet(page, sheet, c.lang);
-    const under = (await visibleDialogs(page)).includes(t(c.lang, "bible.readerSettings"));
-    if (gone) pass(c, "reader-modes: close the Councils sheet", `closed by ${by}${under ? ", Reader settings still open under it" : ""}`);
-    else fail(c, "reader-modes: close the Councils sheet", `still open after ${by}`);
+    const under = await page.locator("[data-rs]").filter({ visible: true }).count();
+    if (gone) pass(c, "reader's settings: close the Councils sheet", `closed by ${by}${under ? ", the reader's settings still open under it" : ""}`);
+    else fail(c, "reader's settings: close the Councils sheet", `still open after ${by}`);
   } catch (e) {
-    fail(c, "reader-modes: close the Councils sheet", first(e));
+    fail(c, "reader's settings: close the Councils sheet", first(e));
   }
   for (let i = 0; i < 3 && (await visibleDialogs(page)).length; i++) {
     await page.keyboard.press("Escape");

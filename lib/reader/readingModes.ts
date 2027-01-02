@@ -76,7 +76,7 @@ export const READING_THEMES: {
   /**
    * Where the message catalogs hold this palette's name and its one line, so
    * the screen that draws them can say them in the reader's language
-   * (components/reader/ReadingModeChips.tsx). This module stays free of
+   * (components/reader/settings/Looks.tsx). This module stays free of
    * React, so it carries the keys and not the words. The English beside
    * them is the fallback and what the tests read, and it has to stay the
    * same, letter for letter, as en.json under these keys
@@ -91,9 +91,8 @@ export const READING_THEMES: {
    * A palette paired with a study collection (lib/catechism/collections.ts).
    * Same gate as the other paid palettes; the difference is where it is
    * offered: from its collection on /catechism/collections once that is
-   * complete (components/catechism/ThemeRow.tsx). ReadingModeChips lists a
-   * collection palette only while it is the active one, so the grid does not
-   * advertise palettes a reader has no path to yet.
+   * complete (components/catechism/ThemeRow.tsx). The two there are stand last
+   * on every shelf of looks, and say how far the reader has come.
    */
   collection?: true;
   /**
@@ -318,7 +317,7 @@ export const READING_THEMES: {
   // Collection palettes. Adding one: a token block in app/globals.css under
   // html[data-reading-mode="<id>"], the id in the ReadingTheme union above, an
   // entry here with `collection: true`, the id in lib/reader/prepaint.ts, a
-  // swatch in components/reader/ReadingModeChips.tsx, and a collection in
+  // block of its own in app/looks.css, and a collection in
   // data/catechism/collections.json that names it. docs/CATECHISM.md walks it.
   // From 1.9 these two are earned by reading (lib/reader/earned.ts, rec 79),
   // and have their names in every language.
@@ -373,7 +372,7 @@ export function isFreeTheme(theme: ReadingTheme): boolean {
  *
  * The part that dresses the app and every picker ask with this one rule
  * (components/theme/AppThemeController.tsx, components/settings/
- * ReadingModePages.tsx, components/reader/ReadingModeChips.tsx), so the check
+ * ReadingModePages.tsx, components/reader/settings/Looks.tsx), so the check
  * a picker draws stands on what the app is wearing. Build 93 note 3 was a
  * check on a look the app was not wearing.
  */
