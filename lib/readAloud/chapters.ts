@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 
 import bundled from "@/data/readAloud/index.json";
 import others from "@/data/readAloud/takes.json";
+import { isCarried } from "@/lib/media/carried";
 import { streamedUrl } from "@/lib/media/streamed";
 import { isNativeClient } from "@/lib/platform/native";
 import type { CaptionSource } from "@/lib/prayers/persistentAudioStore";
@@ -62,13 +63,16 @@ function takePath(book: string, chapter: number, take: Take): string {
 }
 
 /**
- * A chapter's recording: Heart's King James in the bucket, the same address on
- * the website and in the apps. The other takes are heard from the website's own
- * folder (in a build for Ven's phone, the app's copy of it) until he has said
- * where the whole of them may be kept (docs/plans/v2.1/voices.md).
+ * A chapter's recording: in the bucket, the same address on the website and in
+ * the apps, Heart's King James at its root and every other take in its folder.
+ * A new voice's first chapters are not in it: a build for Ven's own phone
+ * carries those itself (lib/media/carried.ts), so he hears them before he says
+ * whether the rest is read and kept there (docs/plans/v2.1/voices.md).
  */
 export function readAloudRecording(book: string, chapter: number, take: Take = FIRST_TAKE): string {
-  return takeFolder(take) ? streamedUrl(`${takePath(book, chapter, take)}.mp3`) : `${READ_ALOUD_RECORDINGS}/${book}/${chapter}.mp3`;
+  const own = `${takePath(book, chapter, take)}.mp3`;
+  if (takeFolder(take) && isCarried(own)) return own;
+  return `${READ_ALOUD_RECORDINGS}${own.slice("/audio/read".length)}`;
 }
 
 const RECORDING = new RegExp(

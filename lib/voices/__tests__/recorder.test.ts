@@ -280,6 +280,34 @@ print(json.dumps({"whole": whole, "seconds": len(audio) / R.SR, "once": once, "m
     expect(said.misses.map((m) => m.text)).toEqual(["The word nobody says."]);
   });
 
+  it("never lets the hiss a model ends on into a recording, and says a clause comma by comma where it is lost again (N35)", () => {
+    // As George's engine was at Romans 2:22 in the World English Bible, 2027-01-02: it stopped at a comma and hissed on.
+    const code = `import json,sys; sys.path.insert(0, ${JSON.stringify(path.join(ROOT, "scripts", "voices"))}); import record as R
+tone = lambda seconds, level: [level * (1 if (i // 40) % 2 else -1) for i in range(round(seconds * R.SR))]
+class Hisses:
+    def __init__(self): self.said = []
+    def speak(self, text, voice, attempt=0):
+        self.said.append(text); w = R.plain_words(text); i = text.find(",")
+        lost = 0 < i < len(text) - 1
+        self.now = R.plain_words(text[:i]) if lost else w
+        return R.array("f", tone(0.3 * len(self.now), 0.2) + (tone(5, 0.012) if lost else []))
+e = Hisses(); h = R.HeardBack.__new__(R.HeardBack); h.engine = e; h.misses = []; h.others = []; h.heard = lambda samples: " ".join(e.now)
+audio = h.speak("Do you commit adultery? You who abhor idols, do you rob temples?", "george")
+inner = R.array("f", tone(1, 0.2) + tone(2, 0.012) + tone(1, 0.2)); breath = R.array("f", tone(1, 0.2) + tone(0.6, 0.012) + tone(1, 0.2) + tone(0.3, 0.012))
+print(json.dumps({"seconds": len(audio) / R.SR, "misses": h.misses, "last": e.said[-2:], "inner": R.without_hiss(inner)[1], "breath": [R.without_hiss(breath)[1], len(R.without_hiss(breath)[0]) == len(breath)], "parts": R.at_commas("Yes, you who abhor idols, do you rob temples?")}))`;
+    const r = spawnSync(python as string, ["-c", code], { encoding: "utf8" });
+    expect(r.status, r.stderr).toBe(0);
+    const said = JSON.parse(r.stdout) as { seconds: number; misses: unknown[]; last: string[]; inner: boolean; breath: [boolean, boolean]; parts: [string, number][] };
+    expect(said.misses).toEqual([]);
+    expect(said.last).toEqual(["You who abhor idols,", "do you rob temples?"]);
+    // Twelve words, a rest after the question and one after the comma: none of the five seconds.
+    expect(said.seconds).toBeCloseTo(12 * 0.3 + 0.45 + 0.26, 1);
+    expect(said.inner).toBe(true);
+    // A breath, and the end of a word, are the voice's own.
+    expect(said.breath).toEqual([false, true]);
+    expect(said.parts.map(([p]) => p)).toEqual(["Yes, you who abhor idols,", "do you rob temples?"]);
+  });
+
   it("cuts every verse of the New Testament into clauses without losing a mark of it, in both English Bibles (N35)", () => {
     const code = `import json,sys; sys.path.insert(0, ${JSON.stringify(path.join(ROOT, "scripts", "voices"))}); import record as R
 wrong = []
@@ -288,8 +316,9 @@ for b in R.bible_books():
     for n in range(1, b["chapters"] + 1):
         for t in ("kjv", "web"):
             for v in R.bible_chapter(f"{b['slug']}/{n}", t)["verses"]:
-                parts = [p for p, _ in R.clauses(v["text"])]
-                if "".join(parts).replace(" ", "") != R.spoken(v["text"]).replace(" ", "") or any(R.words(p) == 0 for p in parts): wrong.append([b["slug"], n, t, v["n"]])
+                for cut in (R.clauses, R.at_commas):
+                    parts = [p for p, _ in cut(v["text"])]
+                    if "".join(parts).replace(" ", "") != R.spoken(v["text"]).replace(" ", "") or any(R.words(p) == 0 for p in parts): wrong.append([b["slug"], n, t, v["n"]])
 print(json.dumps([wrong, R.spoken_plainly("O man, THIS IS JESUS THE KING: O LORD")]))`;
     const r = spawnSync(python as string, ["-c", code], { encoding: "utf8" });
     expect(r.status, r.stderr).toBe(0);

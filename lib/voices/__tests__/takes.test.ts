@@ -39,10 +39,11 @@ const TAKES = VOICES.flatMap((v) => (["kjv", "web"] as const).map((text) => ({ v
 const WHOLE = json("data/readAloud/index.json") as string[];
 
 /** The modules as a build with these lists would have them. */
-async function withTakes(takes: Record<string, string[]>, o: { test?: boolean } = {}) {
+async function withTakes(takes: Record<string, string[]>, o: { test?: boolean; carried?: string } = {}) {
   for (const key of Object.keys(lists.takes)) delete lists.takes[key];
   Object.assign(lists.takes, takes);
   lists.build.test = Boolean(o.test);
+  vi.stubEnv("NEXT_PUBLIC_CARRIED_TOO", o.carried ?? "");
   vi.resetModules();
   const [reads, chosen, chapters] = await Promise.all([import("@/lib/voices/reads"), import("@/lib/voices/chosen"), import("@/lib/readAloud/chapters")]);
   return { ...reads, ...chosen, ...chapters };
@@ -86,6 +87,14 @@ describe("a take: one voice reading one Bible's words", () => {
       expect(takeOfSrc(src), String(src)).toBeNull();
       expect(readingOfSrc(src), String(src)).toBeNull();
     }
+  });
+
+  it("is heard from the bucket, and from the app itself in the build that carries it for Ven's own phone", async () => {
+    const george = { voice: "george", text: "kjv" } as const;
+    expect((await withTakes({})).readAloudSrc("romans", 2, false, george)).toBe("https://audio.purifyapp.net/read/george/romans/2.mp3");
+    const his = await withTakes({}, { test: true, carried: "/audio/read/george/romans/2.mp3 /audio/read/george/romans/2.json" });
+    expect(his.readAloudSrc("romans", 2, false, george)).toBe("/audio/read/george/romans/2.mp3");
+    expect(his.readAloudSrc("romans", 3, false, george)).toBe("https://audio.purifyapp.net/read/george/romans/3.mp3");
   });
 
   it("is read over the page that shows its words, and over no other Bible's", () => {

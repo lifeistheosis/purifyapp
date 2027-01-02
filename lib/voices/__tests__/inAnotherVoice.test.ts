@@ -90,7 +90,7 @@ const { chooseVoice, forgetVoiceForTests } = await import("@/lib/voices/chosen")
 const { leaveVoices, readyVoices, tapVoice } = await import("@/lib/voices/sayIt");
 
 const HEART = "https://audio.purifyapp.net/read/romans/2.mp3";
-const GEORGE = "/audio/read/george/romans/2.mp3";
+const GEORGE = "https://audio.purifyapp.net/read/george/romans/2.mp3";
 const flush = () => new Promise((r) => setTimeout(r, 0));
 const speaking = () => Sound.all.filter((s) => s.playing).map((s) => s.src);
 
