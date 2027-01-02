@@ -359,5 +359,19 @@
   {"slug":"vladimir-of-kiev","name":"St. Vladimir of Kiev","epithet":"Equal-to-the-Apostles · Great Prince of Kiev · Enlightener of Rus","feastDays":["July 15"],"iconUrl":"/saints/icons/vladimir-of-kiev.jpg","readMinutes":2},
   {"slug":"andrew-of-crete","name":"St. Andrew of Crete","epithet":"Archbishop of Crete · Author of the Great Canon","feastDays":["July 4"],"iconUrl":"/saints/icons/andrew-of-crete.jpg","readMinutes":2},
   {"slug":"charalampus-of-magnesia","name":"St. Charalampus of Magnesia","epithet":"Hieromartyr · Wonderworker","feastDays":["February 10"],"iconUrl":"/saints/icons/charalampus-of-magnesia.jpg","readMinutes":2},
-  {"slug":"blaise-of-sebaste","name":"St. Blaise of Sebaste","epithet":"Hieromartyr · Bishop of Sebaste in Armenia","feastDays":["February 11"],"iconUrl":"/saints/icons/blaise-of-sebaste.jpg","readMinutes":2}
+  {"slug":"blaise-of-sebaste","name":"St. Blaise of Sebaste","epithet":"Hieromartyr · Bishop of Sebaste in Armenia","feastDays":["February 11"],"iconUrl":"/saints/icons/blaise-of-sebaste.jpg","readMinutes":2},
+  {"slug":"vincent-of-zaragoza","name":"St. Vincent of Zaragoza","epithet":"Deacon and Martyr · The voice of his bishop","feastDays":["November 11"],"readMinutes":3},
+  {"slug":"fructuosus-of-tarragona","name":"St. Fructuosus of Tarragona","epithet":"Hieromartyr · Bishop of Tarragona · With the Deacons Augurius and Eulogius","feastDays":["January 21"],"readMinutes":3},
+  {"slug":"hermenegild","name":"St. Hermenegild of Spain","epithet":"Martyr · Prince of the Goths","feastDays":["November 1"],"readMinutes":3},
+  {"slug":"leander-of-seville","name":"St. Leander of Seville","epithet":"Bishop of Seville · Brother of St. Isidore · Friend of St. Gregory the Great","feastDays":["February 27"],"readMinutes":3},
+  {"slug":"eulalia-of-barcelona","name":"St. Eulalia of Barcelona","epithet":"Virgin Martyr · A girl of Barcelona","feastDays":["August 22"],"readMinutes":3},
+  {"slug":"pacian-of-barcelona","name":"St. Pacian of Barcelona","epithet":"Bishop of Barcelona · Teacher of baptism and repentance","feastDays":["March 9"],"readMinutes":3},
+  {"slug":"eulogius-of-cordoba","name":"St. Eulogius of Córdoba","epithet":"Hieromartyr · Priest of Córdoba · With St. Leocritia","feastDays":["March 11"],"readMinutes":3},
+  {"slug":"martin-of-braga","name":"St. Martin of Braga","epithet":"Archbishop of Braga · Teacher of the Suevi","feastDays":["March 20"],"readMinutes":3},
+  {"slug":"isaac-of-cordoba","name":"St. Isaac of Córdoba","epithet":"Monk and Martyr · A clerk of Córdoba","feastDays":["June 3"],"readMinutes":3},
+  {"slug":"melania-the-elder","name":"St. Melania the Elder","epithet":"Founder of a monastery in Jerusalem · Of a Spanish family in Rome","feastDays":["June 8"],"readMinutes":3},
+  {"slug":"emilian-of-cogolla","name":"St. Emilian of Cogolla","epithet":"Hermit and Priest · Shepherd of La Rioja","feastDays":["November 12"],"readMinutes":3},
+  {"slug":"leocadia-of-toledo","name":"St. Leocadia of Toledo","epithet":"Virgin Martyr · She died in prison for Christ","feastDays":["December 9"],"readMinutes":3},
+  {"slug":"acisclus-and-victoria","name":"Sts. Acisclus and Victoria of Córdoba","epithet":"Martyrs of Córdoba","feastDays":["November 18"],"readMinutes":3},
+  {"slug":"daniel-dunila","name":"St. Daniel the Confessor","epithet":"Monk and Confessor · Once the ruler of an island near Cádiz","feastDays":["December 17"],"readMinutes":3}
 ]

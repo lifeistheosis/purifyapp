@@ -302,6 +302,13 @@ export const AUTHOR_META: Readonly<Record<string, MetaRow>> = {
   "olga-of-kiev": { traditions: ["russian"], era: "byzantine" },
   "vladimir-of-kiev": { traditions: ["russian"], era: "byzantine" },
   "andrew-of-crete": { traditions: ["greek"], era: "councils" },
+  // Saints of Spain and Portugal (docs/plans/update-notes/saints/hispanic-saints.md).
+  "vincent-of-zaragoza": { traditions: ["latin"], era: "early" },
+  "leander-of-seville": { traditions: ["latin"], era: "councils" },
+  "melania-the-elder": { traditions: ["latin", "desert"], era: "councils" },
+  "fructuosus-of-tarragona": { traditions: ["latin"], era: "early" },
+  "pacian-of-barcelona": { traditions: ["latin"], era: "councils" },
+  "hermenegild": { traditions: ["latin"], era: "councils" },
 };
 
 /**
@@ -1473,6 +1480,59 @@ export const ENTRIES: Readonly<Record<WorkKey, ReadingEntry>> = {
     ],
     review: R,
   },
+  // Saints of Spain and Portugal (docs/plans/update-notes/saints/hispanic-saints.md).
+  "vincent-of-zaragoza/martyrdom-of-vincent": {
+    by: null,
+    about: "vincent-of-zaragoza",
+    form: "life",
+    scope: "complete",
+    themes: [
+      t("suffering", "The deacon bears the rack, the fire and the tiles with a glad face, calling on Christ", { sections: [[4, 6]] }),
+    ],
+    review: R,
+  },
+  "leander-of-seville/letters-of-gregory-to-leander": {
+    by: "gregory-the-dialogist",
+    about: "leander-of-seville",
+    form: "letters",
+    scope: "selections",
+    themes: [
+      t("prayer", "Letter I 43: in the storm of his new office he asks his friend to stretch out the hand of his prayer", { sections: [[1, 1]] }),
+      t("suffering", "Letter IX 121: their gout, seen as gifts and not scourges; the Epistle, part V: written in long sickness", { sections: [[3, 3], [8, 8]] }),
+    ],
+    review: R,
+  },
+  "melania-the-elder/life-of-melania-the-elder": {
+    by: null,
+    about: "melania-the-elder",
+    form: "life",
+    scope: "selections",
+    themes: [
+      t("almsgiving", "For thirty-seven years she gives to churches, monasteries, strangers and prisoners at her own cost", { sections: [[2, 2]] }),
+    ],
+    review: R,
+  },
+  "fructuosus-of-tarragona/acts-of-fructuosus": { by: null, about: "fructuosus-of-tarragona", form: "life", scope: "complete", themes: [], review: R },
+  "pacian-of-barcelona/discourse-on-baptism": { by: "pacian-of-barcelona", form: "homilies", scope: "complete", themes: [], review: R },
+  "pacian-of-barcelona/exhortation-to-repentance": {
+    by: "pacian-of-barcelona",
+    form: "treatise",
+    scope: "complete",
+    themes: [
+      t("repentance", "The whole treatise calls the sinner to confess, to bear the cure, and to come home to the Father", { sections: [[1, 9]] }),
+    ],
+    review: R,
+  },
+  "pacian-of-barcelona/letters-to-sympronian": {
+    by: "pacian-of-barcelona",
+    form: "letters",
+    scope: "complete",
+    themes: [
+      t("repentance", "Against those who shut the door, he shows from both Testaments that the Church may loose the sins of all who repent", { sections: [[3, 4], [10, 15]] }),
+    ],
+    review: R,
+  },
+  "hermenegild/gregory-on-hermenegild": { by: "gregory-the-dialogist", about: "hermenegild", form: "life", scope: "selections", themes: [], review: R },
 };
 
 /**

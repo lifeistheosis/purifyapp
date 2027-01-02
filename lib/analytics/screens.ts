@@ -235,6 +235,9 @@ const RULES: readonly (readonly [string, ScreenKey])[] = [
   ["/reading/councils/*", "reading-council"],
   ["/start", "start"],
   ["/start/first-liturgy", "first-liturgy"],
+  ["/start/first-liturgy/*", "first-liturgy"],
+  // Its seven questions (2.1, N31).
+  ["/start/*", "start"],
   ["/come", "invitation"],
   ["/parishes/invite", "invite"],
 

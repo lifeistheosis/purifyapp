@@ -65,7 +65,7 @@ describe("the room each place holds", () => {
     // A name is shown whole: it takes the lines it needs and its row grows (the gate's confirm run,
     // 2026-11-12: "St. John the Merciful, Patriarch of Alexandria" ended in an ellipsis). What it is
     // stays one line.
-    const title = /<span className="([^"]*)">\{title\}<\/span>/.exec(line)?.[1] ?? "";
+    const title = /<span className="([^"]*)">\s*<Reference>\{title\}<\/Reference>\s*<\/span>/.exec(line)?.[1] ?? "";
     expect(title).toContain("break-words");
     expect(title).not.toContain("truncate");
     expect(line.match(/className="truncate"/g)).toHaveLength(1);

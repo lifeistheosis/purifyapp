@@ -63,7 +63,9 @@ describe("the saints' webs (fail 4, the 119 webs)", () => {
     // 136 from 2027-01-02: the lives of Malachi and St Polyeuctus (N52) name the Forerunner and St Euthymius.
     // 137 from 2027-01-02: the life of the Apostle Timothy (N52) names St Paul and St John the Theologian.
     // 139 from 2027-01-02: the life of St Xenia of Rome (N52) names St Paul, and St Xenia of St Petersburg.
-    expect(webs.length).toBe(139);
+    // 142 from the same day: St Vincent, St Hermenegild and St Leander of Spain (N51) name St Hosius and St Gregory the Great.
+    // 150 with the next seven of Spain (lib/saints/__tests__/webTags.test.ts says which).
+    expect(webs.length).toBe(150);
     let long = 0;
     for (const web of webs) {
       const lines = web.nodes.map((n) => nameLines(nameOf(n)));
@@ -126,7 +128,7 @@ describe("the saints' webs (fail 4, the 119 webs)", () => {
         for (const word of words(name)) expect(emWidth(word, "serif") * cardNameSize(name), word).toBeLessThanOrEqual(165 * WORD_FIT);
       }
     }
-    expect([...wide].sort()).toEqual(["Amphilochius", "Bartholomew", "Chrysogonus", "Constantinople", "Thessalonica", "Velichkovsky", "Wonderworker"]);
+    expect([...wide].sort()).toEqual(["Amphilochius", "Bartholomew", "Chrysogonus", "Constantinople", "Hermenegild", "Thessalonica", "Velichkovsky", "Wonderworker"]);
     // Drawn as a block of its own (WebName), on the web and in the copies that glide when the web changes.
     const web = fs.readFileSync(path.join(ROOT, "components/saints/web/WebConstellation.tsx"), "utf8");
     expect(web).toContain('run.wide ? <span key={i} className="inline-block">{run.text}</span> : run.text');

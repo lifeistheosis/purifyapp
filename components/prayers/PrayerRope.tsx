@@ -311,9 +311,18 @@ function useRoomToSpare(section: ElementRef) {
     const room = words?.parentElement;
     if (!s || !words || !last || !room) return;
     // Where the last control ends, without the room added under it once the page may be drawn up.
-    const measure = () => {
+    const over = () => {
       const end = last.offsetTop + last.offsetHeight - (parseFloat(getComputedStyle(last).paddingBottom) || 0);
-      s.toggleAttribute("data-rope-over", end - words.offsetTop > room.clientHeight + 1);
+      return end - words.offsetTop > room.clientHeight + 1;
+    };
+    // As drawn; where that is too much, as a short screen has it; and only what is too much even so may be drawn up.
+    const measure = () => {
+      const drawnUp = s.scrollTop;
+      s.removeAttribute("data-rope-over");
+      s.removeAttribute("data-rope-close");
+      if (over()) s.setAttribute("data-rope-close", "");
+      if (over()) s.setAttribute("data-rope-over", "");
+      if (drawnUp) s.scrollTo({ top: drawnUp, behavior: "instant" });
     };
     measure();
     const watch = new ResizeObserver(measure);

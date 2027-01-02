@@ -1,5 +1,5 @@
 // Find a parish: the reader's own region first (lib/parishes/regionFirst.ts),
-// and the way the page keeps to it (components/parishes/RegionOrder.tsx).
+// and the way the page keeps to it (components/parishes/lands/ParishLands.tsx).
 
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
@@ -78,10 +78,10 @@ describe("a page opened from outside", () => {
 
 describe("the page keeps to it", () => {
   const list = read("components", "parishes", "ParishFinderList.tsx");
-  const order = withoutComments(read("components", "parishes", "RegionOrder.tsx"));
+  const order = withoutComments(read("components", "parishes", "lands", "ParishLands.tsx"));
 
   it("hands its regions to the one piece that orders them, still drawn by the server", () => {
-    expect(list).toContain("<RegionOrder ids={groups.map((g) => g.region.id)}>");
+    expect(list).toContain("<ParishLands lands={groups.map(({ region }) => region)}");
     expect(withoutComments(list)).not.toContain('"use client"');
   });
 

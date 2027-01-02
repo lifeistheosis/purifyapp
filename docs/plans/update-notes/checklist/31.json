@@ -1,0 +1,7 @@
+{
+  "shots": [
+    { "say": "New here? Start here: seven questions, each under its own icon, where it gave a list of seven tasks", "open": "/start/" },
+    { "say": "One question opened: its icon whole, a short answer, one page to go on to, and the next question", "open": "/start/what-do-orthodox-christians-believe/", "old": null },
+    { "say": "After the seventh, an end: the ring closes", "open": "/start/is-there-a-church-near-me/", "do": [["end"], ["wait", 1600]], "old": null }
+  ]
+}

@@ -15,14 +15,15 @@ Day: June 8 (the Church of Greece, and both lists of the bishops of Spain and Po
 
 ## An old English text, free of rights
 
-**A good one: Palladius in the English of E. A. Wallis Budge.** The Paradise or Garden of the Holy Fathers, volume I, London, Chatto and Windus, 1907, chapter 40, “Of the holy woman Melania the Great”, pages 156 to 160. Made from the Syriac. Budge died on November 23, 1934. The pages were looked at.
+**The one on her page** is W. K. Lowther Clarke’s, made from the Greek: The Lausiac History of Palladius, London, SPCK, and New York, Macmillan, 1918, chapters 46, 54 and 55, pages 147 to 149 and 158 to 161: https://archive.org/details/lausiachistoryof00palluoft/page/n150 . It was read word for word against the pages by two readers. Budge’s, below, is typed and read too, and is kept beside it. It is not used, because it runs two groups of monks together.
+
+**Also good: Palladius in the English of E. A. Wallis Budge.** The Paradise or Garden of the Holy Fathers, volume I, London, Chatto and Windus, 1907, chapter 40, “Of the holy woman Melania the Great”, pages 156 to 160. Made from the Syriac. Budge died on November 23, 1934. The pages were looked at.
 
 - It begins here: https://archive.org/details/paradiseorgarden01anan/page/n237 . It ends here: https://archive.org/details/paradiseorgarden01anan/page/n241 . The title page: https://archive.org/details/paradiseorgarden01anan/page/n8 .
 - It is whole, clear and lively. A few names are bent by the Syriac, and “Publicola, her grandson” should be looked at beside the Greek.
 
-Two others:
+One more:
 
-- W. K. Lowther Clarke, The Lausiac History of Palladius, London, SPCK, and New York, Macmillan, 1918, pages 147, 158 and 160, from the Greek: https://archive.org/details/lausiachistoryof00palluoft/page/n150 . **Do not take its words yet.** It was printed in Great Britain, and the translator died long after 1957, as far as is remembered. It is good for checking Budge.
 - The article “Melania (1)” in Wace and Piercy, A Dictionary of Christian Biography, London, 1911, signed W. H. F., for W. H. Fremantle: https://ccel.org/ccel/w/wace/biodict/cache/biodict.txt .
 
 ## What is known and what is not
@@ -50,4 +51,4 @@ None met.
 
 ## Not checked
 
-The Greek text of Palladius was not opened, only two English ones. Jerome’s later hard words were not looked up. The year Lowther Clarke died is from memory.
+The Greek text of Palladius was not opened, only two English ones. Jerome’s later hard words were not looked up.

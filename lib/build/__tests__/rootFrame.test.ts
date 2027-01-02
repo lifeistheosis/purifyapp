@@ -96,7 +96,7 @@ describe("the head an app's page carries", () => {
       m[2] ? "(retired)" : [...m[1].matchAll(/"([^"]+)"/g)].map((part) => part[1]).join("/"),
     );
     expect(entries.slice(0, 3)).toEqual(["app/api", "app/(app)/campaigns/[id]", "app/(app)/florilegium/[id]"]);
-    expect(entries.slice(-32, -27)).toEqual([
+    expect(entries.slice(-33, -28)).toEqual([
       "app/opengraph-image.png",
       "app/opengraph-image.alt.txt",
       "app/sitemap.ts",
@@ -108,7 +108,7 @@ describe("the head an app's page carries", () => {
     // recordings with the list that can pull one, the read-aloud covers, and
     // History's pictures; in 1.8 the Bible read aloud; and in 1.9 the shop's
     // product photos (the full optimize) and the Bibles a reader downloads.
-    expect(entries.slice(-27, -20)).toEqual([
+    expect(entries.slice(-28, -21)).toEqual([
       "public/kitchen-photos",
       "public/audio/chants",
       "public/covers",
@@ -138,9 +138,11 @@ describe("the head an app's page carries", () => {
     // picture the website's front page opens on (components/marketing/front/), with
     // the nine only its app section and its pillars show (components/marketing/),
     // and Christ's icon, which only its page under that picture shows
-    // (components/marketing/front/path/); and in 2.2 the twelve Churches' lines and the
-    // files the apps read their men from, which a test build keeps (N17, lib/history/linesOpen.ts).
-    expect(entries.slice(-20)).toEqual([
+    // (components/marketing/front/path/); and Ambience's newer sounds, which
+    // the apps ask the website for (lib/ambience/ambience.ts); and the twelve
+    // Churches' lines with the files the apps read their men from, which a test
+    // build keeps (N17, lib/history/linesOpen.ts).
+    expect(entries.slice(-21)).toEqual([
       "app/(app)/p",
       "instrumentation.ts",
       "app/audio",
@@ -159,10 +161,11 @@ describe("the head an app's page carries", () => {
       "public/pray_widget_v2.png",
       "public/calendar_widget_v2.png",
       "public/history/line",
+      "public/audio/ambience/web",
       "app/(app)/history/apostolic-succession/[church]",
       "app/history-data",
     ]);
-    for (const entry of entries.slice(-32).filter((e) => e !== "(retired)")) {
+    for (const entry of entries.slice(-33).filter((e) => e !== "(retired)")) {
       expect(fs.existsSync(path.join(ROOT, entry)), `${entry} is set aside by the build and is not there`).toBe(true);
     }
   });

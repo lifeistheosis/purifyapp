@@ -212,8 +212,8 @@ describe("before his priest has read them", () => {
 
   it("and every other export sets their folders aside, since it refuses a page of many addresses that has none", () => {
     const build = read("scripts/native-build.mjs");
-    expect(build).toContain('  ["app", "(app)", "history", "apostolic-succession", "[church]"],\n  ["app", "history-data"],\n];');
-    expect(build).toContain("const WAITING_FOR_A_PRIEST = STASH_PATHS.slice(-2);");
+    expect(build).toContain('  ["app", "(app)", "history", "apostolic-succession", "[church]"],\n  ["app", "history-data"],\n');
+    expect(build).toContain('  ["app/(app)/history/apostolic-succession/[church]", "app/history-data"].includes(parts?.join("/")),');
     expect(build).toContain("stays: TEST_BUILD ? WAITING_FOR_A_PRIEST : []");
   });
 

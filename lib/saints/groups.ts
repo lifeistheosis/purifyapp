@@ -472,6 +472,21 @@ export const SAINT_GROUP_MEMBERSHIP: Record<string, SaintGroupId[]> = {
   "andrew-of-crete": ["church-fathers", "hierarchs"],
   "charalampus-of-magnesia": ["martyrs", "wonderworkers"],
   "blaise-of-sebaste": ["hierarchs", "martyrs", "wonderworkers"],
+  // Saints of Spain and Portugal (docs/plans/update-notes/saints/hispanic-saints.md).
+  "vincent-of-zaragoza": ["martyrs"],
+  "fructuosus-of-tarragona": ["hierarchs", "martyrs"],
+  "hermenegild": ["martyrs"],
+  "leander-of-seville": ["hierarchs"],
+  "eulalia-of-barcelona": ["martyrs", "women"],
+  "pacian-of-barcelona": ["hierarchs", "church-fathers"],
+  "eulogius-of-cordoba": ["martyrs"],
+  "martin-of-braga": ["hierarchs"],
+  "isaac-of-cordoba": ["martyrs", "desert-monastics"],
+  "melania-the-elder": ["women", "desert-monastics"],
+  "emilian-of-cogolla": ["desert-monastics", "wonderworkers"],
+  "leocadia-of-toledo": ["martyrs", "women"],
+  "acisclus-and-victoria": ["martyrs", "women"],
+  "daniel-dunila": ["martyrs", "desert-monastics"],
 };
 
 export function groupsForSlug(slug: string): SaintGroupId[] {

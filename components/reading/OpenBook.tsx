@@ -77,10 +77,11 @@ function dark(kind: "picture" | "words", leaf: "lo" | "hi", deg: number): number
  * Every leaf is drawn from the start, unseen, so nothing has to be made while a page is in the hand, and the book is as tall
  * as its longest page: it never moves what stands under it.
  */
-export function OpenBook({ books: leaves, onTouch, onArrive }: { books: Leaf[]; onTouch?: () => void; onArrive?: () => void }) {
+export function OpenBook({ books: leaves, first = 0, onTouch, onArrive }: { books: Leaf[]; /** The one it opens at. */ first?: number; onTouch?: () => void; onArrive?: () => void }) {
   const { t } = useTranslate();
-  const [at, setAt] = useState(0);
-  const open = Math.min(at, Math.max(0, leaves.length - 1));
+  /** The leaf the reader has turned to. */
+  const [at, setAt] = useState<number | null>(null);
+  const open = Math.min(at ?? first, Math.max(0, leaves.length - 1));
   const root = useRef<HTMLElement>(null);
   const turn = useRef<Turn | null>(null);
   const moving = useRef<{ parts: Animation[]; to: number } | null>(null);
@@ -292,11 +293,11 @@ export function OpenBook({ books: leaves, onTouch, onArrive }: { books: Leaf[]; 
               <BookPicture
                 title={leaf.card.title}
                 cover={leaf.card.cover}
-                priority={i === 0}
+                priority={i === first}
                 eager
                 sync
                 carry={i === open}
-                onArrive={i === 0 ? onArrive : undefined}
+                onArrive={i === first ? onArrive : undefined}
                 className="absolute inset-0 aspect-auto h-full w-full"
               />
               <i aria-hidden data-shade="" className={css.shade} />

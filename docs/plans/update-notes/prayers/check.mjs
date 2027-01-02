@@ -1,4 +1,4 @@
-// Holds councils-notes.json (N39) to the councils' pages, and writes councils-notes.md from it.
+// Holds data/clarity/councils.json (N39) to the councils' pages, and writes councils-notes.md from it.
 //
 //   node docs/plans/update-notes/prayers/check.mjs           what is wrong, and how many marks each page would carry
 //   node docs/plans/update-notes/prayers/check.mjs --write   the same, then councils-notes.md anew
@@ -17,7 +17,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, "../../../..");
 const { COUNCILS } = await import(join(REPO, "lib/councils/councils.ts"));
 const { SAINTS } = await import(join(REPO, "lib/saints/saints.ts"));
-const { notes } = JSON.parse(readFileSync(join(HERE, "councils-notes.json"), "utf8"));
+const { notes } = JSON.parse(readFileSync(join(REPO, "data/clarity/councils.json"), "utf8"));
 
 const KINDS = {
   church: "Words of the Church's life",
@@ -170,7 +170,7 @@ if (process.argv.includes("--write")) {
   const out = [
     "# The councils' hard words, each in plain ones (N39)",
     "",
-    `Written by \`check.mjs\` from \`councils-notes.json\`; change the notes there. ${notes.length} notes. **P** marks the ${priest.length} that frame doctrine, which his priest reads. **M** marks the ${notes.filter((n) => n.mark).length} whose word carries a mark in the text; the others say who a person was or where a place is, or stand ready for another page.`,
+    `Written by \`check.mjs\` from \`data/clarity/councils.json\`; change the notes there. ${notes.length} notes. **P** marks the ${priest.length} that frame doctrine, which his priest reads. **M** marks the ${notes.filter((n) => n.mark).length} whose word carries a mark in the text; the others say who a person was or where a place is, or stand ready for another page.`,
     "",
   ];
   for (const [kind, title] of Object.entries(KINDS)) {

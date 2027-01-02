@@ -196,6 +196,11 @@
       "name": "St. Maximus the Confessor",
       "slug": "maximus-the-confessor",
       "note": "defender of the two wills of Christ, +662"
+    },
+    {
+      "name": "Hieromartyr Fructuosus, Bishop of Tarragona, with the Deacons Augurius and Eulogius",
+      "slug": "fructuosus-of-tarragona",
+      "note": "+259"
     }
   ],
   "01-22": [
@@ -466,6 +471,11 @@
     {
       "name": "St. Procopius the Confessor of Decapolis",
       "note": "+8th c."
+    },
+    {
+      "name": "St. Leander, Bishop of Seville",
+      "slug": "leander-of-seville",
+      "note": "brother of St. Isidore, +ca. 600"
     }
   ],
   "02-28": [
@@ -533,6 +543,11 @@
     {
       "name": "40 Martyrs of Sebaste",
       "note": "Roman soldiers frozen in a lake for Christ, +320"
+    },
+    {
+      "name": "St. Pacian, Bishop of Barcelona",
+      "slug": "pacian-of-barcelona",
+      "note": "+ca. 390"
     }
   ],
   "03-10": [
@@ -546,6 +561,11 @@
       "name": "St. Sophronius, Patriarch of Jerusalem",
       "note": "defender against Monothelitism, +638",
       "slug": "sophronius-of-jerusalem"
+    },
+    {
+      "name": "Hieromartyr Eulogius of Córdoba, Priest, and Virgin Martyr Leocritia",
+      "slug": "eulogius-of-cordoba",
+      "note": "+859"
     }
   ],
   "03-12": [
@@ -606,6 +626,11 @@
     {
       "name": "Fathers Slain at the Monastery of St. Sabbas",
       "note": "+796"
+    },
+    {
+      "name": "St. Martin, Archbishop of Braga",
+      "slug": "martin-of-braga",
+      "note": "+ca. 580"
     }
   ],
   "03-21": [
@@ -1287,6 +1312,11 @@
     {
       "name": "St. Kevin of Glendalough",
       "note": "Irish abbot, +618"
+    },
+    {
+      "name": "Monk Martyr Isaac of Córdoba",
+      "slug": "isaac-of-cordoba",
+      "note": "+851"
     }
   ],
   "06-04": [
@@ -1334,6 +1364,11 @@
     {
       "name": "St. Theodore, Bishop of Suzdal",
       "note": "+1023"
+    },
+    {
+      "name": "Venerable Melania the Elder",
+      "slug": "melania-the-elder",
+      "note": "grandmother of St. Melania the Younger, +ca. 410"
     }
   ],
   "06-09": [
@@ -2161,6 +2196,11 @@
     {
       "name": "Martyr Anthusa and her servants",
       "note": "+5th c."
+    },
+    {
+      "name": "Virgin Martyr Eulalia of Barcelona",
+      "slug": "eulalia-of-barcelona",
+      "note": "+ca. 304"
     }
   ],
   "08-23": [
@@ -2965,6 +3005,11 @@
       "name": "St. Theodota, mother of the Holy Unmercenaries",
       "slug": "theodota-mother-of-the-unmercenaries",
       "note": "+3rd c."
+    },
+    {
+      "name": "Martyr Hermenegild of Spain",
+      "slug": "hermenegild",
+      "note": "+ca. 586"
     }
   ],
   "11-02": [
@@ -3090,6 +3135,11 @@
       "name": "Blessed Maximus, Fool-for-Christ of Moscow",
       "slug": "maximus-of-moscow",
       "note": "+1434"
+    },
+    {
+      "name": "Martyr Vincent of Zaragoza, Deacon",
+      "slug": "vincent-of-zaragoza",
+      "note": "+304"
     }
   ],
   "11-12": [
@@ -3102,6 +3152,11 @@
       "name": "St. Nilus the Faster of Sinai",
       "slug": "nilus-of-sinai",
       "note": "+451"
+    },
+    {
+      "name": "Venerable Emilian of Cogolla, Hermit and Priest",
+      "slug": "emilian-of-cogolla",
+      "note": "+574"
     }
   ],
   "11-13": [
@@ -3170,6 +3225,11 @@
       "name": "Martyrs Zacchaeus the Deacon and Alphaeus the Reader",
       "slug": "zacchaeus-and-alphaeus",
       "note": "+303"
+    },
+    {
+      "name": "Martyrs Acisclus and Victoria of Córdoba",
+      "slug": "acisclus-and-victoria",
+      "note": "3rd c. or +ca. 304"
     }
   ],
   "11-19": [
@@ -3430,6 +3490,11 @@
       "name": "Icon of the Theotokos 'Unexpected Joy'",
       "slug": "theotokos",
       "note": "of Moscow"
+    },
+    {
+      "name": "Virgin Martyr Leocadia of Toledo",
+      "slug": "leocadia-of-toledo",
+      "note": "+ca. 304"
     }
   ],
   "12-10": [
@@ -3521,6 +3586,11 @@
       "name": "Prophet Daniel",
       "slug": "prophet-daniel",
       "note": "and the Three Holy Youths Ananias, Azarias, and Misael, +6th c. BC"
+    },
+    {
+      "name": "Venerable Daniel the Confessor, called Stephen, of Spain",
+      "slug": "daniel-dunila",
+      "note": "+10th c."
     }
   ],
   "12-18": [

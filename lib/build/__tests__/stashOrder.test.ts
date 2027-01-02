@@ -53,6 +53,7 @@ const ORDER = [
   '["public", "pray_widget_v2.png"]',
   '["public", "calendar_widget_v2.png"]',
   '["public", "history", "line"]',
+  '["public", "audio", "ambience", "web"]',
   '["app", "(app)", "history", "apostolic-succession", "[church]"]',
   '["app", "history-data"]',
 ];

@@ -9,7 +9,7 @@ import { TEST_BUILD } from "@/lib/build/testBuild";
  *
  * When he has read them this is `true`, and these go with it, all in one commit:
  *   - components/history/SuccessionLine.tsx, the old page, is taken out;
- *   - the last two entries of STASH_PATHS and WAITING_FOR_A_PRIEST (scripts/native-build.mjs) become retired slots;
+ *   - their two entries of STASH_PATHS become retired slots, and WAITING_FOR_A_PRIEST goes (scripts/native-build.mjs);
  *   - the search's words for the page (lib/search/buildCorpus.ts) and the website's front page
  *     (components/marketing/front/path/PathApostles.tsx) take the page's new name.
  * lib/history/__tests__/lines.test.ts holds them together.

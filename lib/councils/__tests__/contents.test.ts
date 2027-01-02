@@ -15,7 +15,8 @@ const PAGE = read("app/(app)/councils/[slug]/page.tsx");
 const CONTENTS = read("components/councils/CouncilContents.tsx");
 
 describe("a council's contents", () => {
-  const ids = [...PAGE.matchAll(/\{ id: "(council-[a-z]+)", k: "([a-zA-Z.]+)" \}/g)].map((m) => ({ id: m[1], k: m[2] }));
+  // A part's words are a key, or the page's own name for one (those the council answered are called otherwise in a test build).
+  const ids = [...PAGE.matchAll(/\{ id: "(council-[a-z]+)", k: ("[a-zA-Z.]+"|OPPOSED) \}/g)].map((m) => ({ id: m[1], k: m[2] }));
 
   it("lists the page's parts, each only when the council has it", () => {
     expect(ids.map((x) => x.id)).toEqual([
@@ -47,7 +48,7 @@ describe("a council's contents", () => {
   it("names each part in its own heading's words", () => {
     for (const { id, k } of ids) {
       if (id === "council-documents") continue; // the door's own words
-      expect(PAGE, k).toContain(`<T k="${k}" />`);
+      expect(PAGE, k).toContain(k === "OPPOSED" ? "<T k={OPPOSED} />" : `<T k=${k} />`);
     }
   });
 

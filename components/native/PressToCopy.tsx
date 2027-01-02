@@ -109,7 +109,7 @@ export function PressToCopy() {
   const close = useCallback(() => {
     if (closing.current) clearTimeout(closing.current);
     closing.current = null;
-    held.current?.removeAttribute("data-held");
+    held.current?.removeAttribute("data-press-held");
     held.current = null;
     setText(null);
     setCopied(false);
@@ -144,7 +144,7 @@ export function PressToCopy() {
         const words = blockText(block);
         if (!words) return;
         held.current = block;
-        block.setAttribute("data-held", "");
+        block.setAttribute("data-press-held", "");
         openedAt.current = Date.now();
         lift.reset();
         haptic("light");

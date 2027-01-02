@@ -114,6 +114,8 @@ The short answers. Open one to read more.
 
   [Under it a door to the last card, Which kind of church is it?, for whoever wants to know before going.]
 
+  Door: **Which kind of church is it?** (`/start/first-liturgy/which-church`)
+
 - **Bringing children** They are welcome.
 
   Orthodox children are in church from infancy, and a little noise is part of every parish's Sunday.
@@ -168,13 +170,15 @@ What a visitor sees first, and what it means. *(as it is)*
 
   At the front stands a screen of icons. Behind it is the altar, the holy table where the bread and wine are offered. Only the priest and those who help him go there.
 
+- **The altar**
+
 - **The priest**
 
   The priest leads the prayers. Most of the time he faces the altar, as the people do, because they are praying to God together. He, or a deacon who helps him, sings short prayers for the Church and the world, and the people or the choir answer: “Lord, have mercy”.
 
-  *Why?* Churches are usually built with the altar at the east end, for Christians have turned to the East to pray since the first centuries. St Basil the Great, a bishop of the fourth century, gives one reason.
+  *Why?* Churches are usually built with the altar at the east end, for Christians have turned to the East to pray since the first centuries. St. Basil the Great, a bishop of the fourth century, gives one reason.
 
-  “Thus we all look to the East at our prayers, but few of us know that we are seeking our own old country, Paradise, which God planted in Eden in the East.” (St Basil the Great, On the Holy Spirit, chapter 27, section 66)
+  “Thus we all look to the East at our prayers, but few of us know that we are seeking our own old country, Paradise, which God planted in Eden in the East.” (St. Basil the Great, On the Holy Spirit, chapter 27, section 66)
 
 - **The singing**
 
@@ -206,9 +210,9 @@ What you will see has two halves: first the Bible is read, then bread and wine a
 
    A reader chants a passage about the Apostles, or from their letters. Then the priest or deacon reads from the Gospel while everyone stands. A sermon may follow, or come at the end.
 
-   *Why?* Around the year 155 St Justin Martyr, a Christian teacher in Rome, described the Sunday service to the emperor. The Scriptures were read then too, and a sermon followed.
+   *Why?* Around the year 155 St. Justin Martyr, a Christian teacher in Rome, described the Sunday service to the emperor. The Scriptures were read then too, and a sermon followed.
 
-   “And on the day called Sunday, all who live in cities or in the country gather together to one place, and the memoirs of the apostles or the writings of the prophets are read, as long as time permits” (St Justin Martyr, the First Apology, chapter 67)
+   “And on the day called Sunday, all who live in cities or in the country gather together to one place, and the memoirs of the apostles or the writings of the prophets are read, as long as time permits” (St. Justin Martyr, the First Apology, chapter 67)
 
 4. **The bread and wine are carried in**
 
@@ -238,7 +242,7 @@ What you will see has two halves: first the Bible is read, then bread and wine a
 
    People come forward, baptised babies too, and receive from the cup with a spoon. Communion is for Orthodox Christians who have prepared, with prayer and fasting, and with confession as their priest guides them. In some other churches visitors come forward for a blessing; here, if you are not Orthodox, please stay where you are. It is not a judgement on you: those who share the cup share one faith and one Church. If someone waves you forward, a shake of the head is enough.
 
-   *Why?* St Paul, one of the Apostles, wrote that all who share the one bread are one body.
+   *Why?* St. Paul, one of the Apostles, wrote that all who share the one bread are one body.
 
    “For we being many are one bread, and one body: for we are all partakers of that one bread.” (1 Corinthians 10:17)
 
@@ -303,11 +307,11 @@ Watch, listen, and pray if you wish.
 | Where | The line | It rests on |
 |---|---|---|
 | New here? Start here, the seven questions | Who is Jesus Christ? (P) | John 1:1-14, where the Word is God and becomes flesh; 1 Corinthians 15:3-4; the Creed; for the year, History's own page on Pentecost |
-| New here? Start here, the seven questions | What is the Orthodox Church? (P) | Matthew 16:18 and 28:19; Ephesians 2:20; St Clement of Rome, To the Corinthians 42; the study The Church is holy, whose first lines say that Christ founded it on the Apostles and is its head; the front page's own line, "The Orthodox Church is that same Church, continued to this day" (his yes of 2026-12-26, with his priest now), which here says whose belief it is; the History page on 1054 |
-| New here? Start here, the seven questions | What do Orthodox Christians believe? (P) | The Creed of 325 and 381; John 3:16-17; that God made the world out of goodness: St John of Damascus, Exact Exposition II.2; for the three Persons and for catholic, the councils' own notes (councils-notes.json) |
+| New here? Start here, the seven questions | What is the Orthodox Church? (P) | Matthew 16:18 and 28:19; Ephesians 2:20; St. Clement of Rome, To the Corinthians 42; the study The Church is holy, whose first lines say that Christ founded it on the Apostles and is its head; the front page's own line, "The Orthodox Church is that same Church, continued to this day" (his yes of 2026-12-26, with his priest now), which here says whose belief it is; the History page on 1054 |
+| New here? Start here, the seven questions | What do Orthodox Christians believe? (P) | The Creed of 325 and 381; John 3:16-17; that God made the world out of goodness: St. John of Damascus, Exact Exposition II.2; for the three Persons and for catholic, the councils' own notes (data/clarity/councils.json) |
 | New here? Start here, the seven questions | What are icons and saints? (P) | The decree of the Seventh Ecumenical Council, 787; the Third, 431, for the name Mother of God; the pages The Holy Icons (Christ can be pictured because he was seen), Icons and idolatry (the photograph is its own example) and Praying to the saints; the dictionary on Saint |
 | New here? Start here, the seven questions | How do Orthodox Christians pray? | Learn to pray: lesson 1's own "Stand for one minute in silence before God", and the morning and evening rules |
-| New here? Start here, the seven questions | What happens on a Sunday? (P) | Luke 22:19 and 1 Corinthians 11:24-25, "this do in remembrance of me"; Matthew 26:26-28; St Justin Martyr, First Apology 66 and 67; the Divine Liturgy's own page |
+| New here? Start here, the seven questions | What happens on a Sunday? (P) | Luke 22:19 and 1 Corinthians 11:24-25, "this do in remembrance of me"; Matthew 26:26-28; St. Justin Martyr, First Apology 66 and 67; the Divine Liturgy's own page |
 | New here? Start here, the seven questions | Is there a church near me? | What parishes tell their own visitors (seven pages, read 2027-01-01); the page Find a parish |
 | Your first Liturgy, the opening | Anyone may come, of any nation, any faith or none. You can come alone. | What the parishes' pages say first |
 | Your first Liturgy, card 1 | What you have to do | What the parishes' pages say |
@@ -320,14 +324,15 @@ Watch, listen, and pray if you wish.
 | Your first Liturgy, card 2 | The sign of the cross | The lesson's own four places, whose question waits for the priest already (editorial standards, item 13: the abdomen; Hapgood, p. xxxiii, has the breast); Tertullian, The Chaplet 3, read at newadvent.org on 2027-01-01 |
 | Your first Liturgy, card 2 | The icons | The decree of the Seventh Ecumenical Council; the three present items made one |
 | Your first Liturgy, card 3, new | The icon screen and the altar | The present line, with what a visitor needs to know |
-| Your first Liturgy, card 3, new | The priest | St Basil, On the Holy Spirit 27.66; St John of Damascus, Exact Exposition IV.12, who has more reasons; that priest and people pray together: St John Chrysostom, Homily 18.3 on 2 Corinthians, on our Liturgy page |
-| Your first Liturgy, card 3, new | The singing | The guide's own customs on chant; for Theotokos, the councils' own note (councils-notes.json) and the Third Ecumenical Council |
-| Your first Liturgy, card 3, new | Standing and sitting | The present line; St Basil, On the Holy Spirit 27.66, and Canon 20 of Nicaea stand behind it |
+| Your first Liturgy, card 3, new | The altar | The name of the plan's east end, from the part that says what the altar is |
+| Your first Liturgy, card 3, new | The priest | St. Basil, On the Holy Spirit 27.66; St. John of Damascus, Exact Exposition IV.12, who has more reasons; that priest and people pray together: St. John Chrysostom, Homily 18.3 on 2 Corinthians, on our Liturgy page |
+| Your first Liturgy, card 3, new | The singing | The guide's own customs on chant; for Theotokos, the councils' own note (data/clarity/councils.json) and the Third Ecumenical Council |
+| Your first Liturgy, card 3, new | Standing and sitting | The present line; St. Basil, On the Holy Spirit 27.66, and Canon 20 of Nicaea stand behind it |
 | Your first Liturgy, card 4 | It begins | The Liturgy's own opening words (Hapgood, 1906, p. 80) |
-| Your first Liturgy, card 4 | The readings | St Justin, First Apology 67 |
-| Your first Liturgy, card 4 | The heart of the Liturgy (P) | The Liturgy's own prayer (Hapgood, 1906: "thou wilt send thy Holy Spirit upon us, and upon these Gifts here spread forth", and p. 105, "And make this bread the precious Body of thy Christ"); St Cyril of Jerusalem, Mystagogic 5.7, on our Liturgy page; Matthew 26:26-28; St Justin, First Apology 66. It names no moment at which the bread and wine are changed |
+| Your first Liturgy, card 4 | The readings | St. Justin, First Apology 67 |
+| Your first Liturgy, card 4 | The heart of the Liturgy (P) | The Liturgy's own prayer (Hapgood, 1906: "thou wilt send thy Holy Spirit upon us, and upon these Gifts here spread forth", and p. 105, "And make this bread the precious Body of thy Christ"); St. Cyril of Jerusalem, Mystagogic 5.7, on our Liturgy page; Matthew 26:26-28; St. Justin, First Apology 66. It names no moment at which the bread and wine are changed |
 | Your first Liturgy, card 4 | The Lord's Prayer | Matthew 6:9-13; Hapgood, 1906, p. 112 |
-| Your first Liturgy, card 4 | Holy Communion (P) | 1 Corinthians 10:16-17 and 11:27-29; St Justin, First Apology 66; the present item, which gave no reason but its age. How often confession comes before Communion differs from Church to Church, so the line leaves it to the priest |
+| Your first Liturgy, card 4 | Holy Communion (P) | 1 Corinthians 10:16-17 and 11:27-29; St. Justin, First Apology 66; the present item, which gave no reason but its age. How often confession comes before Communion differs from Church to Church, so the line leaves it to the priest |
 | Your first Liturgy, card 4 | The cross and the blessed bread (P) | The present item, without the word that everybody kisses the cross: in Greek use the people take the bread and kiss the priest's hand. The blessed bread is among the lines to press on first (editorial standards, item 9) |
 
 ## Lines that go
@@ -353,50 +358,43 @@ Watch, listen, and pray if you wish.
 | `start.step.catechism.title` | its page has no questions to answer yet |
 | `start.step.catechism.body` | the same |
 | `start.step.day.title` | the calendar is for somebody who already keeps it; Today stands under the seven |
-| `start.eyebrow` | now `start.lead` |
-| `start.intro` | now `start.lead` |
-| `start.liturgy.intro.lead` | now `start.liturgy.intro.what` |
-| `start.liturgy.part.before.lead` | now `start.liturgy.part.before.short` |
-| `start.liturgy.before.time.title` | now `start.liturgy.before.time.name` |
-| `start.liturgy.before.time.body` | now `start.liturgy.before.time.notice` |
-| `start.liturgy.before.arrive.body` | now `start.liturgy.before.arrive.room` |
-| `start.liturgy.before.length.body` | now `start.liturgy.before.length.long` |
-| `start.liturgy.before.wear.body` | now `start.liturgy.before.wear.usual` |
-| `start.liturgy.before.children.body` | now `start.liturgy.before.children.infancy` |
-| `start.liturgy.arrive.narthex.body` | now `start.liturgy.arrive.narthex.in` |
-| `start.liturgy.arrive.candles.body` | now `start.liturgy.arrive.candles.light` |
-| `start.liturgy.why.candles` | now `start.liturgy.why.lights` |
-| `start.liturgy.during.cross.body` | now `start.liturgy.notice.cross` |
-| `start.liturgy.why.cross` | now `start.liturgy.why.sign` |
-| `start.liturgy.arrive.icons.title` | now `start.liturgy.arrive.icon.title` |
-| `start.liturgy.arrive.honour.title` | now `start.liturgy.arrive.icon.title` |
-| `start.liturgy.arrive.watch.title` | now `start.liturgy.arrive.icon.title` |
-| `start.liturgy.arrive.icons.body` | now `start.liturgy.arrive.icon.body` |
-| `start.liturgy.arrive.honour.body` | now `start.liturgy.arrive.icon.body` |
-| `start.liturgy.arrive.watch.body` | now `start.liturgy.arrive.icon.body` |
-| `start.liturgy.why.honour` | now `start.liturgy.why.icons` |
-| `start.liturgy.arrive.place.body` | now `start.liturgy.arrive.place.where` |
-| `start.liturgy.during.screen.body` | now `start.liturgy.notice.screen` |
-| `start.liturgy.during.clergy.title` | now `start.liturgy.notice.priest.title` |
-| `start.liturgy.during.clergy.body` | now `start.liturgy.notice.priest.body` |
-| `start.liturgy.during.incense.body` | now `start.liturgy.notice.incense` |
-| `start.liturgy.during.standing.body` | now `start.liturgy.notice.standing` |
-| `start.liturgy.part.during.lead` | now `start.liturgy.part.during.halves` |
-| `start.liturgy.during.little.title` | now `start.liturgy.during.gospel.title` |
-| `start.liturgy.during.little.body` | now `start.liturgy.during.gospel.body` |
-| `start.liturgy.during.readings.body` | now `start.liturgy.during.readings.two` |
-| `start.liturgy.during.great.title` | now `start.liturgy.during.gifts.title` |
-| `start.liturgy.during.great.body` | now `start.liturgy.during.gifts.body` |
-| `start.liturgy.during.creed.body` | now `start.liturgy.during.creed.all` |
-| `start.liturgy.during.communion.body` | now `start.liturgy.during.communion.see` |
-| `start.liturgy.why.communion` | now `start.liturgy.why.cup` |
-| `start.liturgy.during.bread.body` | now `start.liturgy.during.bread.take` |
-| `start.liturgy.after.coffee.body` | now `start.liturgy.after.coffee.stay` |
-| `start.liturgy.after.priest.body` | now `start.liturgy.after.priest.greet` |
-| `start.liturgy.after.again.body` | now `start.liturgy.after.again.welcome` |
-| `start.liturgy.kind.lead` | now `start.liturgy.kind.choose` |
-| `start.liturgy.ready.lead` | now `start.liturgy.ready.watch` |
-| `start.liturgy.when.title` | now `start.liturgy.when.ask` |
-| `start.liturgy.when.lead` | now `start.liturgy.when.remind` |
-| `discover.tile.startBlurb` | now `discover.tile.startAnswers` |
-| `onboard.day1.startHere.body` | now `onboard.day1.startHere.answers` |
+| `start.eyebrow` | now `newcomer.lead` |
+| `start.intro` | now `newcomer.lead` |
+| `start.liturgy.intro.lead` | now `newcomer.liturgy.intro.what` |
+| `start.liturgy.part.before.lead` | now `newcomer.liturgy.part.before.short` |
+| `start.liturgy.before.time.title` | now `newcomer.liturgy.before.time.name` |
+| `start.liturgy.before.time.body` | now `newcomer.liturgy.before.time.notice` |
+| `start.liturgy.arrive.narthex.body` | now `newcomer.liturgy.arrive.narthex.in` |
+| `start.liturgy.arrive.candles.body` | now `newcomer.liturgy.arrive.candles.light` |
+| `start.liturgy.why.candles` | now `newcomer.liturgy.why.lights` |
+| `start.liturgy.during.cross.body` | now `newcomer.liturgy.notice.cross` |
+| `start.liturgy.why.cross` | now `newcomer.liturgy.why.sign` |
+| `start.liturgy.arrive.icons.title` | now `newcomer.liturgy.arrive.icon.title` |
+| `start.liturgy.arrive.honour.title` | now `newcomer.liturgy.arrive.icon.title` |
+| `start.liturgy.arrive.watch.title` | now `newcomer.liturgy.arrive.icon.title` |
+| `start.liturgy.arrive.icons.body` | now `newcomer.liturgy.arrive.icon.body` |
+| `start.liturgy.arrive.honour.body` | now `newcomer.liturgy.arrive.icon.body` |
+| `start.liturgy.arrive.watch.body` | now `newcomer.liturgy.arrive.icon.body` |
+| `start.liturgy.why.honour` | now `newcomer.liturgy.why.icons` |
+| `start.liturgy.arrive.place.body` | now `newcomer.liturgy.arrive.place.where` |
+| `start.liturgy.during.screen.body` | now `newcomer.liturgy.notice.screen` |
+| `start.liturgy.during.clergy.title` | now `newcomer.liturgy.notice.priest.title` |
+| `start.liturgy.during.clergy.body` | now `newcomer.liturgy.notice.priest.body` |
+| `start.liturgy.during.incense.body` | now `newcomer.liturgy.notice.incense` |
+| `start.liturgy.part.during.lead` | now `newcomer.liturgy.part.during.halves` |
+| `start.liturgy.during.little.title` | now `newcomer.liturgy.during.gospel.title` |
+| `start.liturgy.during.little.body` | now `newcomer.liturgy.during.gospel.body` |
+| `start.liturgy.during.readings.body` | now `newcomer.liturgy.during.readings.two` |
+| `start.liturgy.during.great.title` | now `newcomer.liturgy.during.gifts.title` |
+| `start.liturgy.during.great.body` | now `newcomer.liturgy.during.gifts.body` |
+| `start.liturgy.during.creed.body` | now `newcomer.liturgy.during.creed.all` |
+| `start.liturgy.why.communion` | now `newcomer.liturgy.why.cup` |
+| `start.liturgy.during.bread.body` | now `newcomer.liturgy.during.bread.take` |
+| `start.liturgy.after.priest.body` | now `newcomer.liturgy.after.priest.greet` |
+| `start.liturgy.after.again.body` | now `newcomer.liturgy.after.again.welcome` |
+| `start.liturgy.kind.lead` | now `newcomer.liturgy.kind.choose` |
+| `start.liturgy.ready.lead` | now `newcomer.liturgy.ready.watch` |
+| `start.liturgy.when.title` | now `newcomer.liturgy.when.ask` |
+| `start.liturgy.when.lead` | now `newcomer.liturgy.when.remind` |
+| `discover.tile.startBlurb` | now `newcomer.discover` |
+| `onboard.day1.startHere.body` | now `newcomer.week` |

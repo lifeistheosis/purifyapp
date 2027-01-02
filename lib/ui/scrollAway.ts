@@ -248,6 +248,8 @@ export const SCREEN_ATTR = "data-reader-screen";
 
 /** How the open screen's controls are brought back (useScrollAway); nothing where no such screen is open. */
 let bringBack: (() => void) | null = null;
+/** And how they are had there at once. */
+let standBack: (() => void) | null = null;
 
 /**
  * Brings the controls back where the page has moved itself to a beginning: a chapter that stands inside a long part (N24)
@@ -255,6 +257,16 @@ let bringBack: (() => void) | null = null;
  */
 export function showControls(): void {
   bringBack?.();
+}
+
+/**
+ * Says the reader has left Focus (components/reader/ReaderPrefs.tsx): every bar stands in sight at once, the screen's own
+ * and the apps'. They had read on in Focus, so the bars were away as it ended, and nothing stood on the page until it was
+ * pulled down. The text that shifts as the bars take their room is the page's doing, not the reader's hand.
+ */
+export function focusLeft(): void {
+  barsInSight();
+  standBack?.();
 }
 
 /**
@@ -266,11 +278,13 @@ export function useScrollAway(): void {
   useEffect(() => {
     const body = document.body;
     body.setAttribute(SCREEN_ATTR, "");
-    const { stop, back } = watch((away) => void body.toggleAttribute(GOING_ATTR, away), { half: (past) => void body.toggleAttribute(AWAY_ATTR, past) });
+    const { stop, back, stand } = watch((away) => void body.toggleAttribute(GOING_ATTR, away), { half: (past) => void body.toggleAttribute(AWAY_ATTR, past) });
     bringBack = back;
+    standBack = stand;
     return () => {
       stop();
       if (bringBack === back) bringBack = null;
+      if (standBack === stand) standBack = null;
       body.removeAttribute(GOING_ATTR);
       body.removeAttribute(AWAY_ATTR);
       body.removeAttribute(SCREEN_ATTR);

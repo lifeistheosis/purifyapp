@@ -5,12 +5,18 @@ import Link from "next/link";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { FatherFace } from "@/components/theology/FatherFace";
 import { ScrollRail } from "@/components/ui/ScrollRail";
+import { longestWord } from "@/lib/onboarding/longestWord";
 import type { FatherOnPage } from "@/lib/reading/library";
 
 import { SeeAll, useOpenList } from "./CoverRow";
 
 /** The faces' size: about as wide as the hand that reaches for them. */
 const FACE = 84;
+/**
+ * And their places': wider only where the phone's larger letters make a name's longest word so, or "Wonderworker" ran into
+ * the name beside it.
+ */
+const widthOf = (name: string) => `max(104px, min(${longestWord(name)} * var(--text-ui) * var(--letters, 1), (var(--letters, 1) - 1.05) * 99999px))`;
 
 /**
  * The Fathers themselves (N24): who wrote the books, by their faces, the one with the most works first. A face opens his
@@ -30,7 +36,7 @@ export function Fathers({ fathers }: { fathers: FatherOnPage[] }) {
       </div>
       <ScrollRail as="ul" label={title} snap className="-mx-5 mt-4 md:-mx-8" trackClassName="items-start gap-3 px-5 scroll-px-5 md:px-8 md:scroll-px-8">
         {fathers.map((f) => (
-          <li key={f.slug} className="w-[104px]">
+          <li key={f.slug} style={{ width: widthOf(f.name) }}>
             <Face father={f} />
           </li>
         ))}

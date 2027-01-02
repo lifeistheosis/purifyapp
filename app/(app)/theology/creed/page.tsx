@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Link from "next/link";
 
 import {
@@ -99,9 +100,11 @@ export default async function CreedPage() {
                 <p lang="en" dir="ltr" className="min-w-0 font-serif text-read leading-[1.7] text-ink">
                   {a.pieces.map((p, i) =>
                     p.from === "first-constantinople" ? (
-                      <mark key={i} className="creed-added">
-                        {p.words}
-                      </mark>
+                      // The shade ends with the last word: the space after it is the line's.
+                      <Fragment key={i}>
+                        <mark className="creed-added">{p.words.trim()}</mark>
+                        {/\s$/.test(p.words) ? " " : null}
+                      </Fragment>
                     ) : (
                       <span key={i}>{p.words}</span>
                     )

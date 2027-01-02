@@ -1,6 +1,6 @@
 import { T } from "@/components/i18n/T";
 import { MobileTopBar } from "@/components/nav/MobileTopBar";
-import { CC_LICENCES, photoCredits } from "@/lib/credits/photos";
+import { deedOf, photoCredits } from "@/lib/credits/photos";
 import { isolatedName } from "@/lib/credits/saintPictures";
 
 export const metadata = {
@@ -55,7 +55,7 @@ export default function CreditsPage() {
                     <T k={c.kind === "icon" ? "credits.iconBy" : "credits.by"} replacements={{ name: isolatedName(c.photographer) }} />
                   </p>
                   <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 font-sans text-detail text-quiet">
-                    <a href={CC_LICENCES[c.licence]} target="_blank" rel="noopener noreferrer license" className={LINK}>
+                    <a href={deedOf(c.licence)} target="_blank" rel="noopener noreferrer license" className={LINK}>
                       {c.licence}
                     </a>
                     <a href={c.source} target="_blank" rel="noopener noreferrer" className={LINK}>

@@ -14,9 +14,9 @@ import { LIFE_QUOTES } from "@/lib/saints/lifeQuotes";
 
 const keys = (saints: readonly Saint[]) => saints.flatMap((s) => s.works.map((w) => `${s.slug}/${w.slug}`));
 const waiting = [...WAITING_WORKS].sort();
-/** A line of the book itself: the first words of its first paragraph. */
+/** A line of the book itself: the first words of its first whole paragraph (a letter opens with a line of address, "Gregory to Leander, &c."). */
 const firstWords = (key: string) =>
-  (JSON.parse(fs.readFileSync(`data/saints/${key}.json`, "utf8")).sections[0].paragraphs[0] as string).split(" ").slice(0, 30).join(" ");
+  (JSON.parse(fs.readFileSync(`data/saints/${key}.json`, "utf8")).sections[0].paragraphs as string[]).map((p) => p.split(" ")).find((w) => w.length >= 12)!.slice(0, 30).join(" ");
 
 afterEach(() => {
   vi.unstubAllEnvs();

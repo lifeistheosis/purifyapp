@@ -102,7 +102,8 @@ async function handleGET(req: Request) {
   ]);
 
   const mineSet = new Set(((mineFollows.data ?? []) as { followee_id: string }[]).map((r) => r.followee_id));
-  const both = ((theirFollows.data ?? []) as { followee_id: string }[])
+  // A private profile's page shows nobody in common, so its answer names nobody.
+  const both = (row.profile_private === true ? [] : ((theirFollows.data ?? []) as { followee_id: string }[]))
     .map((r) => r.followee_id)
     .filter((id) => mineSet.has(id) && id !== user.id)
     .slice(0, MUTUALS);

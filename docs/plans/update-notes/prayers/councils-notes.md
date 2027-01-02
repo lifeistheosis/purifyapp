@@ -1,6 +1,6 @@
 # The councils' hard words, each in plain ones (N39)
 
-Written by `check.mjs` from `councils-notes.json`; change the notes there. 255 notes. **P** marks the 77 that frame doctrine, which his priest reads. **M** marks the 140 whose word carries a mark in the text; the others say who a person was or where a place is, or stand ready for another page.
+Written by `check.mjs` from `data/clarity/councils.json`; change the notes there. 255 notes. **P** marks the 77 that frame doctrine, which his priest reads. **M** marks the 140 whose word carries a mark in the text; the others say who a person was or where a place is, or stand ready for another page.
 
 ## Words of the Church's life (76)
 
@@ -111,9 +111,9 @@ Written by `check.mjs` from `councils-notes.json`; change the notes there. 255 n
 | M P | **“What was not assumed was not healed”** | Assumed here means taken on. Christ heals all that we are by taking on all that we are, except sin: a human mind and will with the rest. |
 | M P | **Rational soul** | The mind and soul that every human being has. Christ has one too. |
 | M P | **“One of the Trinity suffered in the flesh”** | God the Son himself suffered on the Cross, in his own human body and soul. As God he cannot suffer; as man he did. |
-| M P | **“One incarnate nature of God the Word”** | St Cyril's words for one Christ, both God and man. The Churches that did not accept the Council of Chalcedon hold to them, and the Fifth Council accepts them as the Fathers meant them. |
+| M P | **“One incarnate nature of God the Word”** | St. Cyril's words for one Christ, both God and man. The Churches that did not accept the Council of Chalcedon hold to them, and the Fifth Council accepts them as the Fathers meant them. |
 | M P | **Oriental Orthodox, non-Chalcedonian** | The Churches that did not accept the Council of Chalcedon. Orthodox History tells how the separation came about. |
-| M | **Cyrilline** | In the way of St Cyril of Alexandria, who held fast to this: Christ is one. |
+| M | **Cyrilline** | In the way of St. Cyril of Alexandria, who held fast to this: Christ is one. |
 | M | **Antiochene** | Of the teachers of Antioch, who held fast to this: Christ is truly human. |
 | M | **Christology** | What is taught about who Christ is. |
 | M | **Pneumatology** | What is taught about the Holy Spirit. |
@@ -168,64 +168,64 @@ Written by `check.mjs` from `councils-notes.json`; change the notes there. 255 n
 
 | | It says | The note |
 |---|---|---|
-|  | **St Constantine the Great** | The first Roman emperor to become a Christian. He called the Council of Nicaea. |
+|  | **St. Constantine the Great** | The first Roman emperor to become a Christian. He called the Council of Nicaea. |
 |  | **Arius** | A priest of Alexandria who taught that God the Father had made the Son. |
-|  | **St Alexander of Alexandria** *(First Council of Nicaea, 325)* | The bishop of Alexandria, and the first to stand against Arius, his own priest. |
-|  | **St Athanasius the Great** | A young deacon at the Council of Nicaea, and later the bishop of Alexandria. He defended its answer all his life, and was driven out five times. |
-|  | **St Hosius of Cordova** | The bishop of Cordova in Spain, whom the emperor trusted. His name stands first among those who signed at Nicaea. |
-|  | **St Eustathius of Antioch** *(First Council of Nicaea, 325)* | The bishop of Antioch, remembered in the East as the one who opened the council with a speech. |
-|  | **St Nicholas of Myra** *(First Council of Nicaea, 325)* | A bishop on the south coast of today's Türkiye, loved in the whole Church. The Church remembers him among the Fathers of Nicaea. |
-|  | **St Spyridon** *(First Council of Nicaea, 325)* | A shepherd of Cyprus who became a bishop, and went on keeping his sheep. |
+|  | **St. Alexander of Alexandria** *(First Council of Nicaea, 325)* | The bishop of Alexandria, and the first to stand against Arius, his own priest. |
+|  | **St. Athanasius the Great** | A young deacon at the Council of Nicaea, and later the bishop of Alexandria. He defended its answer all his life, and was driven out five times. |
+|  | **St. Hosius of Cordova** | The bishop of Cordova in Spain, whom the emperor trusted. His name stands first among those who signed at Nicaea. |
+|  | **St. Eustathius of Antioch** *(First Council of Nicaea, 325)* | The bishop of Antioch, remembered in the East as the one who opened the council with a speech. |
+|  | **St. Nicholas of Myra** *(First Council of Nicaea, 325)* | A bishop on the south coast of today's Türkiye, loved in the whole Church. The Church remembers him among the Fathers of Nicaea. |
+|  | **St. Spyridon** *(First Council of Nicaea, 325)* | A shepherd of Cyprus who became a bishop, and went on keeping his sheep. |
 | M | **Eusebius of Nicomedia** | A bishop close to the emperor's court, and the strongest friend Arius had. |
 | M | **Eusebius of Caesarea** *(First Council of Nicaea, 325)* | A bishop who was at Nicaea and wrote the first history of the Church. His Vita Constantini is the Life of Constantine. |
 | M | **Secundus and Theonas** *(First Council of Nicaea, 325)* | Two bishops of Libya who would not sign at Nicaea, and were sent away with Arius. |
-|  | **St Theodosius the Great** *(First Council of Constantinople, 381)* | The emperor who stood by the faith of Nicaea and called the council of 381. |
+|  | **St. Theodosius the Great** *(First Council of Constantinople, 381)* | The emperor who stood by the faith of Nicaea and called the council of 381. |
 |  | **Constantius and Valens** | Constantius, a son of Constantine, and later Valens were emperors who sided against the Council of Nicaea. Constans, the brother of Constantius, ruled the West and held to it. |
 |  | **Macedonius** | A bishop of Constantinople, removed in 360. Those who denied that the Spirit is God were named after him. |
 |  | **Apollinaris** | A bishop of Laodicea in Syria. He defended the Council of Nicaea, and then taught that Christ had no human mind. |
 |  | **Eunomius** | A bishop who went further than Arius, and said that the Son is unlike the Father. |
-| M | **The Cappadocians** | Three great teachers from Cappadocia, in the middle of today's Türkiye: St Basil, his brother St Gregory of Nyssa, and their friend St Gregory the Theologian. |
-|  | **St Basil the Great** | The bishop of Caesarea in Cappadocia, who wrote in defence of the Holy Spirit. He died in 379, two years before the council of 381. |
-|  | **St Gregory the Theologian** | A great preacher, for a short time the bishop of Constantinople. He gave up his post to keep the peace at the council. |
-|  | **St Gregory of Nyssa** | St Basil's younger brother, a bishop and one of the deepest teachers of his time. |
-|  | **St Meletius of Antioch** *(First Council of Constantinople, 381)* | The bishop of Antioch. He led the council of 381 at first, and died while it was still meeting. |
-|  | **St Nectarius** | A senator, not yet baptised, whom the council of 381 made bishop of Constantinople. |
-|  | **St Cyril of Jerusalem** | The bishop of Jerusalem, whose talks to those about to be baptised are still read. |
+| M | **The Cappadocians** | Three great teachers from Cappadocia, in the middle of today's Türkiye: St. Basil, his brother St. Gregory of Nyssa, and their friend St. Gregory the Theologian. |
+|  | **St. Basil the Great** | The bishop of Caesarea in Cappadocia, who wrote in defence of the Holy Spirit. He died in 379, two years before the council of 381. |
+|  | **St. Gregory the Theologian** | A great preacher, for a short time the bishop of Constantinople. He gave up his post to keep the peace at the council. |
+|  | **St. Gregory of Nyssa** | St. Basil's younger brother, a bishop and one of the deepest teachers of his time. |
+|  | **St. Meletius of Antioch** *(First Council of Constantinople, 381)* | The bishop of Antioch. He led the council of 381 at first, and died while it was still meeting. |
+|  | **St. Nectarius** | A senator, not yet baptised, whom the council of 381 made bishop of Constantinople. |
+|  | **St. Cyril of Jerusalem** | The bishop of Jerusalem, whose talks to those about to be baptised are still read. |
 |  | **Damasus** *(First Council of Constantinople, 381)* | The bishop of Rome at the time of the council of 381. |
 | M | **Maximus the Cynic** *(First Council of Constantinople, 381)* | A philosopher whom bishops from Egypt made bishop of Constantinople in secret. The council ruled that he had never been bishop. |
 | P | **Nestorius** | The bishop of Constantinople from 428 who would not call the Virgin Mary the Mother of God. |
-|  | **St Cyril of Alexandria** | The bishop of Alexandria who answered Nestorius and led the Council of Ephesus. |
+|  | **St. Cyril of Alexandria** | The bishop of Alexandria who answered Nestorius and led the Council of Ephesus. |
 | M P | **Theodore of Mopsuestia** *(The Council of Ephesus, 431; Second Council of Constantinople, 553)* | A bishop and famous teacher, and the teacher of Nestorius. He died before the Council of Ephesus met; the Fifth Council condemned him and his writings. |
-|  | **St Celestine** | The bishop of Rome who judged against Nestorius and took St Cyril's side. |
-|  | **St Theodosius II** *(The Council of Ephesus, 431; The Council of Chalcedon, 451)* | The emperor in the East from 408 to 450, grandson of Theodosius the Great. He called the Council of Ephesus. |
+|  | **St. Celestine** | The bishop of Rome who judged against Nestorius and took St. Cyril's side. |
+|  | **St. Theodosius II** *(The Council of Ephesus, 431; The Council of Chalcedon, 451)* | The emperor in the East from 408 to 450, grandson of Theodosius the Great. He called the Council of Ephesus. |
 |  | **Valentinian III** | The emperor in the West, who ruled from Italy. |
-|  | **St Memnon** | The bishop of Ephesus, who was host to the council. |
-|  | **St Juvenal** | The bishop of Jerusalem at both Ephesus and Chalcedon. |
-|  | **John of Antioch** | The bishop of Antioch, and a friend of Nestorius. He came late to Ephesus, held a council of his own, and made peace with St Cyril in 433. |
+|  | **St. Memnon** | The bishop of Ephesus, who was host to the council. |
+|  | **St. Juvenal** | The bishop of Jerusalem at both Ephesus and Chalcedon. |
+|  | **John of Antioch** | The bishop of Antioch, and a friend of Nestorius. He came late to Ephesus, held a council of his own, and made peace with St. Cyril in 433. |
 |  | **Pelagius and Celestius** | Pelagius, a monk from Britain, and his follower Celestius taught that people can reach God by their own strength. |
 |  | **Arcadius, Projectus and Philip** *(The Council of Ephesus, 431)* | The three men whom Pope Celestine sent in his place. |
 | P | **Eutyches** | The old head of a great monastery near Constantinople, who said that after God became man there was only one nature in Christ. |
-|  | **St Flavian** *(The Council of Chalcedon, 451; Third Council of Constantinople, 681)* | The bishop of Constantinople who judged that Eutyches was wrong. The Robber Council put him out, and he died on the way to exile. |
-| P | **Dioscorus** | The bishop of Alexandria after St Cyril, who led the council of 449 and was put out of office at Chalcedon. The Churches that did not accept Chalcedon honour him. |
-|  | **St Leo the Great** *(The Council of Chalcedon, 451; Third Council of Constantinople, 681)* | The bishop of Rome whose letter on who Christ is, the Tome, was read and accepted at Chalcedon. |
-|  | **St Marcian** *(The Council of Chalcedon, 451)* | A soldier whom St Pulcheria chose as emperor and married. Together they called the Council of Chalcedon. |
-|  | **St Pulcheria** | The sister of Theodosius II, learned in the faith, who helped him to rule. When he died she chose Marcian as emperor. |
-|  | **St Anatolius** | The bishop of Constantinople at the Council of Chalcedon. |
-|  | **St Justinian** *(Second Council of Constantinople, 553)* | The emperor from 527 to 565, who built the great church of Hagia Sophia and called the Fifth Council. |
-| M | **Theodoret of Cyrus** | A bishop in the north of Syria. He wrote against St Cyril, then turned from Nestorius and was restored at Chalcedon. |
-| M | **Ibas and Maris** | Ibas was the bishop of Edessa. A letter against St Cyril, said to be his, was written to a Persian named Maris. |
+|  | **St. Flavian** *(The Council of Chalcedon, 451; Third Council of Constantinople, 681)* | The bishop of Constantinople who judged that Eutyches was wrong. The Robber Council put him out, and he died on the way to exile. |
+| P | **Dioscorus** | The bishop of Alexandria after St. Cyril, who led the council of 449 and was put out of office at Chalcedon. The Churches that did not accept Chalcedon honour him. |
+|  | **St. Leo the Great** *(The Council of Chalcedon, 451; Third Council of Constantinople, 681)* | The bishop of Rome whose letter on who Christ is, the Tome, was read and accepted at Chalcedon. |
+|  | **St. Marcian** *(The Council of Chalcedon, 451)* | A soldier whom St. Pulcheria chose as emperor and married. Together they called the Council of Chalcedon. |
+|  | **St. Pulcheria** | The sister of Theodosius II, learned in the faith, who helped him to rule. When he died she chose Marcian as emperor. |
+|  | **St. Anatolius** | The bishop of Constantinople at the Council of Chalcedon. |
+|  | **St. Justinian** *(Second Council of Constantinople, 553)* | The emperor from 527 to 565, who built the great church of Hagia Sophia and called the Fifth Council. |
+| M | **Theodoret of Cyrus** | A bishop in the north of Syria. He wrote against St. Cyril, then turned from Nestorius and was restored at Chalcedon. |
+| M | **Ibas and Maris** | Ibas was the bishop of Edessa. A letter against St. Cyril, said to be his, was written to a Persian named Maris. |
 |  | **Pope Vigilius** | The bishop of Rome, kept in Constantinople for years. He would not come to the council, and accepted it some months later. |
 |  | **Pope Pelagius** *(Second Council of Constantinople, 553)* | The bishop of Rome after Vigilius. He is not the Pelagius who was condemned at Ephesus. |
-|  | **St Eutychius** | The bishop of Constantinople who led the Fifth Council. |
+|  | **St. Eutychius** | The bishop of Constantinople who led the Fifth Council. |
 | M P | **Origen** | A brilliant teacher of the third century, from Alexandria. He was condemned three hundred years after his death, for ideas drawn from his books. |
 | M | **Didymus and Evagrius** *(Second Council of Constantinople, 553)* | Two writers of the fourth century who followed Origen: Didymus, a blind teacher of Alexandria, and Evagrius, a monk of the desert. |
 |  | **Sergius** *(Third Council of Constantinople, 681)* | The bishop of Constantinople who proposed saying that Christ acts in one way only, and then that he has one will. |
 |  | **Heraclius** | The emperor who backed the teaching that Christ has only one will, hoping to bring his divided people together. |
 |  | **Cyrus of Alexandria** *(Third Council of Constantinople, 681)* | The bishop of Alexandria, who persuaded many in Egypt that Christ acts in one way only. |
-|  | **St Sophronius** | A monk, and then the bishop of Jerusalem. He was the first to speak out against the teaching that Christ acts in one way only, which led to the teaching of a single will. |
-|  | **St Maximus the Confessor** *(Third Council of Constantinople, 681)* | A monk and a great teacher, whose tongue and right hand were cut off for saying that Christ has a human will. He died in exile in 662. |
-|  | **St Martin** *(Third Council of Constantinople, 681)* | The bishop of Rome who stood with St Maximus. He was arrested, tried, and died in exile in 655. |
-|  | **St Agatho** | The bishop of Rome whose letter on Christ's two wills the Sixth Council accepted. |
+|  | **St. Sophronius** | A monk, and then the bishop of Jerusalem. He was the first to speak out against the teaching that Christ acts in one way only, which led to the teaching of a single will. |
+|  | **St. Maximus the Confessor** *(Third Council of Constantinople, 681)* | A monk and a great teacher, whose tongue and right hand were cut off for saying that Christ has a human will. He died in exile in 662. |
+|  | **St. Martin** *(Third Council of Constantinople, 681)* | The bishop of Rome who stood with St. Maximus. He was arrested, tried, and died in exile in 655. |
+|  | **St. Agatho** | The bishop of Rome whose letter on Christ's two wills the Sixth Council accepted. |
 |  | **Constantine IV** *(Third Council of Constantinople, 681)* | The emperor who called the Sixth Council, and sat in on many of its sessions. |
 | P | **Pope Honorius** | A bishop of Rome who had written in favour of saying that Christ has one will. The council condemned him by name, more than forty years after his death. |
 |  | **Macarius of Antioch** *(Third Council of Constantinople, 681)* | The bishop of Antioch, who would not give up the teaching that Christ has only one will, and was put out of office. Stephen was his pupil. |
@@ -234,24 +234,24 @@ Written by `check.mjs` from `councils-notes.json`; change the notes there. 255 n
 |  | **Leo III** *(Second Council of Nicaea, 787)* | The emperor who moved against the icons in 726, and began the long quarrel. |
 |  | **Constantine V** *(Second Council of Nicaea, 787)* | The son of Leo III, who called the council of Hieria and persecuted those who kept icons. Copronymus was his enemies' name for him. |
 |  | **Leo IV** *(Second Council of Nicaea, 787)* | The son of Constantine V and the husband of Irene. He ruled for five years. |
-|  | **St Irene** | The empress who ruled for her young son, and called the council that restored the icons. |
+|  | **St. Irene** | The empress who ruled for her young son, and called the council that restored the icons. |
 |  | **Constantine VI** *(Second Council of Nicaea, 787)* | Irene's son, who was still a boy when he became emperor. |
-|  | **St Tarasius** | The bishop of Constantinople who led the Seventh Council. |
-|  | **St Adrian** *(Second Council of Nicaea, 787)* | The bishop of Rome who wrote in favour of the icons, and sent men to speak for him. |
-|  | **St John of Damascus** | A monk near Jerusalem who wrote the great defence of the icons. He died before the council met. |
-|  | **St Theodora and St Methodius** *(Second Council of Nicaea, 787)* | The empress and the bishop of Constantinople who brought the icons back for good in 843. |
+|  | **St. Tarasius** | The bishop of Constantinople who led the Seventh Council. |
+|  | **St. Adrian** *(Second Council of Nicaea, 787)* | The bishop of Rome who wrote in favour of the icons, and sent men to speak for him. |
+|  | **St. John of Damascus** | A monk near Jerusalem who wrote the great defence of the icons. He died before the council met. |
+|  | **St. Theodora and St. Methodius** *(Second Council of Nicaea, 787)* | The empress and the bishop of Constantinople who brought the icons back for good in 843. |
 |  | **Leo V** *(Second Council of Nicaea, 787)* | The emperor who forbade the icons again in 815. |
 |  | **Paul of Samosata** *(Council of Antioch, 268)* | A bishop of Antioch who taught that Jesus was only a man, filled with God's power. |
 |  | **Zenobia** *(Council of Antioch, 268)* | The queen of Palmyra, a desert city of Syria, who ruled the Roman East for a few years. |
 |  | **Malchion** *(Council of Antioch, 268)* | A priest of Antioch who had led its school of Greek learning, and questioned Paul of Samosata before the bishops. |
-|  | **St Cyprian of Carthage** *(Council of Carthage, 256)* | The bishop of Carthage, a great teacher of the Church's unity, killed for the faith in 258. |
-|  | **St Stephen of Rome** *(Council of Carthage, 256)* | The bishop of Rome, kept by the Church as a martyr, who held that those baptised in breakaway groups need not be baptised again. |
+|  | **St. Cyprian of Carthage** *(Council of Carthage, 256)* | The bishop of Carthage, a great teacher of the Church's unity, killed for the faith in 258. |
+|  | **St. Stephen of Rome** *(Council of Carthage, 256)* | The bishop of Rome, kept by the Church as a martyr, who held that those baptised in breakaway groups need not be baptised again. |
 |  | **Eustathius of Sebaste** *(Council of Gangra, 340)* | An early teacher of the monk's life, whose followers looked down on marriage. He is not Eustathius of Antioch. |
-|  | **St Augustine of Hippo** *(Council of Carthage, 419; Council of Orange, 529)* | A bishop in today's Algeria, and the most read teacher of the Latin-speaking Church. |
+|  | **St. Augustine of Hippo** *(Council of Carthage, 419; Council of Orange, 529)* | A bishop in today's Algeria, and the most read teacher of the Latin-speaking Church. |
 |  | **Apiarius** *(Council of Carthage, 419)* | A priest of Africa who was punished by his bishop and appealed to Rome. |
 |  | **Dositheos** *(Synod of Jerusalem, 1672)* | The Patriarch of Jerusalem from 1669 to 1707, who wrote this synod's answer. |
 | P | **Cyril Lucaris** *(Synod of Jerusalem, 1672)* | A Patriarch of Constantinople, killed in 1638, whom the Churches of Alexandria and Constantinople honour as a martyr. A Calvinist confession was printed under his name; whether he wrote it is still argued. |
-|  | **St Caesarius of Arles** *(Council of Orange, 529)* | The bishop of Arles, in the south of France, who called the bishops to Orange. |
+|  | **St. Caesarius of Arles** *(Council of Orange, 529)* | The bishop of Arles, in the south of France, who called the bishops to Orange. |
 | M | **Percival, Hefele and Tillemont** | Scholars of the councils. Henry Percival made the English edition of 1900 that most of these texts are read from. |
 | M | **Zonaras and Balsamon** | Two Greek writers of the twelfth century who explained the canons. |
 | M | **Socrates and Sozomen** | Two historians of the Church in the fifth century. This Socrates is not the philosopher. |
@@ -262,7 +262,7 @@ Written by `check.mjs` from `councils-notes.json`; change the notes there. 255 n
 |---|---|---|
 |  | **Nicaea** | Now İznik in Türkiye, south-east of Istanbul. Bithynia was the region round it. |
 |  | **Constantinople** | Now Istanbul in Türkiye. For more than a thousand years it was the capital of the Roman Empire in the East. |
-|  | **Ephesus** | A port in the west of today's Türkiye, where St Paul had taught. Its ruins are near Selçuk. |
+|  | **Ephesus** | A port in the west of today's Türkiye, where St. Paul had taught. Its ruins are near Selçuk. |
 |  | **Chalcedon** | A town across the water from Constantinople, now Kadıköy, a part of Istanbul. |
 |  | **Alexandria** | The great port of Egypt, and one of the chief cities of the early Church. |
 |  | **Antioch** | A great city of ancient Syria, now Antakya in Türkiye, where the disciples were first called Christians (Acts 11:26). |
@@ -272,7 +272,7 @@ Written by `check.mjs` from `councils-notes.json`; change the notes there. 255 n
 |  | **Nicomedia** | Now İzmit in Türkiye. Emperors lived there before Constantinople was built. |
 | M | **Caesarea** | The name of two cities: one on the coast of Palestine, and one in Cappadocia, now Kayseri in Türkiye. |
 | M | **Gethsemane** | The garden outside Jerusalem where Jesus prayed on the night before he died (Matthew 26:36). |
-|  | **The monastery of St Sabbas** | A monastery in the desert near Jerusalem, founded in the fifth century. Monks live there still. |
+|  | **The monastery of St. Sabbas** | A monastery in the desert near Jerusalem, founded in the fifth century. Monks live there still. |
 | M | **Athonite** *(First Council of Nicaea, 325)* | Of Mount Athos, a peninsula in the north of Greece where only monks live. |
 |  | **Myra** *(First Council of Nicaea, 325)* | A city on the south coast of Asia Minor, now Demre in Türkiye. |
 |  | **Persia** | The great empire to the east of Rome, in today's Iran and Iraq. |
@@ -294,7 +294,7 @@ Each note once, at its first place. "Words" are what it defined, what it condemn
 | Council | Words | Marks | One in |
 |---|---|---|---|
 | First Council of Nicaea | 764 | 24 | 32 words |
-| First Council of Constantinople | 1123 | 41 | 27 words |
+| First Council of Constantinople | 1123 | 40 | 28 words |
 | The Council of Ephesus | 801 | 28 | 29 words |
 | The Council of Chalcedon | 992 | 32 | 31 words |
 | Second Council of Constantinople | 850 | 37 | 23 words |

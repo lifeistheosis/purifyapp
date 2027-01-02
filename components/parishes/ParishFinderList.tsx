@@ -1,40 +1,32 @@
-// Find a parish: the parish directories of the Orthodox jurisdictions, as a
-// list of links out. The addresses and the rules for what may be listed are
-// in lib/parishes/finders.ts.
+// Find a parish: the parish directories of the Orthodox jurisdictions, as
+// links out, under the lands they serve (N29). The addresses, and the rules
+// for what may be listed, are in lib/parishes/finders.ts: the rows, their
+// words and their order are that list's, and nothing here ranks them.
 //
-// Drawn like the Heresies index (app/(app)/heresies/page.tsx): a short
-// header, then one ruled group per region with a small uppercase label over
-// it. One tree for phone and desktop, since a list of names needs no second
-// layout.
+// A server component on purpose. Nothing here needs the device, so every
+// land's list is plain HTML in the native export and readable with no
+// network; only the outside sites need one. The lands themselves, which one
+// is open, and the reader's own land first are ./lands/ParishLands.tsx. The
+// chrome goes through <T> so it follows a language switch inside the apps.
+// Names of the bodies and the line under each stay as the data has them, as
+// a council's place and year do.
 //
-// A server component on purpose. Nothing here needs the device, so the whole
-// list is plain HTML in the native export and readable with no network; only
-// the outside sites need one. The chrome goes through <T> so it follows a
-// language switch inside the apps. Names of the bodies and the line under
-// each stay as the data has them, as a council's place and year do.
-//
-// Two things were added at the owner's yes of 2026-11-23 (docs/plans/
-// onboarding-2.0.md, "Where the roads end"), since four roads end their first
-// week on this page and it led nowhere inside Purify:
-//
-// - One card over the lists opens the guide to a first Liturgy, which is what
-//   a reader needs next once they have found a church. Its words are the
-//   week's own card for that guide, so no word is new in any language. It is
-//   the app's raised card and not a row, so it is not taken for a directory.
-// - The reader's own region stands first (./RegionOrder.tsx): the regions are
-//   still drawn here, and only their order is chosen on the device.
+// Over the lands stand the two ways on inside Purify: the guide to a first
+// Liturgy, which is what a reader needs next once they have found a church
+// (the owner's yes of 2026-11-23; docs/plans/onboarding-2.0.md, "Where the
+// roads end"), and a friend invited (N28, ./InviteFriend.tsx). They are doors
+// with a picture and not rows, so neither is taken for a directory.
 
-import { ArtHead } from "@/components/art/ArtHead";
 import Link from "next/link";
 
+import { ArtHead } from "@/components/art/ArtHead";
 import { T } from "@/components/i18n/T";
 import { DayKeptOnTap } from "@/components/onboarding/DayFrame";
-import { Eyebrow } from "@/components/ui/Graphite";
-import { ChevronRight } from "@/components/ui/icons/ChevronRight";
+import { Print } from "@/components/ui/Print";
 import { findersByRegion } from "@/lib/parishes/finders";
 
 import { InviteFriend } from "./InviteFriend";
-import { RegionOrder } from "./RegionOrder";
+import { ParishLands } from "./lands/ParishLands";
 
 // The mark at the end of each row: an arrow leaving to the upper right.
 // Drawn, not typed. The typed arrow is not in the subsets the app's own
@@ -53,106 +45,65 @@ export function ParishFinderList() {
   const groups = findersByRegion();
 
   return (
-    <section className="bg-page px-5 md:px-8 py-10 md:py-14">
+    <section className="parish">
       {/* When Find a parish is today's step of a reader's first week (2.0, off for readers), the
           day is kept as the reader opens a finder or the way to the guide: their own act (the
           owner's "do all" of 2026-11-23). It draws nothing (components/onboarding/DayFrame.tsx). */}
       <DayKeptOnTap on="[data-parish-finder], [data-parish-guide]" />
-      <div className="mx-auto w-full max-w-[820px]">
-        {/* Silver Night's head for this place (2.0, components/art/ArtHead.tsx); nothing where it is off. */}
-        <ArtHead place="parish" />
-        <header>
-          <p className="font-sans text-caption font-semibold text-quiet">
-            <T k="nav.discover" />
-          </p>
-          <h1 className="mt-3 text-display-sm md:text-display leading-[1.08] text-ink">
-            <T k="parishes.title" />
-          </h1>
-          <p className="mt-5 max-w-[64ch] font-serif text-body text-ink leading-[1.75]">
-            <T k="parishes.intro" />
-          </p>
-        </header>
-
-        {/* The way on, inside Purify: the guide to a first Liturgy, in the
-            words the first week's card says it in. */}
-        <Link
-          href="/start/first-liturgy"
-          data-parish-guide=""
-          className="ui-card ui-row mt-7 max-w-[64ch]"
-        >
-          <span className="min-w-0 flex-1">
-            <span className="block font-heading text-body font-semibold leading-[25px] text-ink">
-              <T k="onboard.day1.firstLiturgy.title" />
-            </span>
-            <span className="mt-1 block font-sans text-ui leading-5 text-quiet">
-              <T k="onboard.day1.firstLiturgy.body" />
-            </span>
-          </span>
-          <ChevronRight size={18} className="shrink-0 text-quiet rtl:-scale-x-100" />
-        </Link>
-
-        {/* And for the one who goes already: a friend invited (2.1). */}
-        <InviteFriend />
-
-        {/* Said of the directories, so it stands with them and not over the card. */}
-        <p className="mt-8 max-w-[64ch] font-sans text-detail text-quiet leading-[1.6]">
-          <T k="parishes.leaving" />
+      {/* Silver Night's head for this place (2.0, components/art/ArtHead.tsx); nothing where it is off. */}
+      <ArtHead place="parish" />
+      <header>
+        <h1 id="parish-title" className="text-display-sm md:text-display leading-[1.1] text-ink">
+          <T k="parishes.title" />
+        </h1>
+        <p className="parish-intro">
+          <T k="parishes.intro" />
         </p>
+      </header>
 
-        <div className="mt-6 space-y-10">
-          <RegionOrder ids={groups.map((g) => g.region.id)}>
-            {groups.map(({ region, finders }) => {
-              const headingId = `parishes-${region.id}`;
-              return (
-                // Named from its own label so each group is a landmark a screen
-                // reader can jump to, and the name stays translated.
-                <section key={region.id} aria-labelledby={headingId}>
-                  {/* The house Eyebrow at level 2: a small label that is in
-                      the page's outline too. */}
-                  <Eyebrow
-                    id={headingId}
-                    level={2}
-                    className="border-b border-line pb-2 text-caption font-semibold tracking-normal text-quiet"
-                  >
-                    <T k={region.labelKey} />
-                  </Eyebrow>
-                  <ul className="divide-y divide-line">
-                    {finders.map((f) => (
-                      <li key={f.url}>
-                        {/* A plain anchor in a new context, the way the app
-                            opens every outside page (the Footer, a history
-                            source, SoftTile's `external`). Inside the apps the
-                            shell hands an outside address to the system
-                            browser, so the directory opens outside Purify and
-                            this list is still here when the reader comes back. */}
-                        <a
-                          href={f.url}
-                          data-parish-finder=""
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="ui-row group"
-                        >
-                          <span className="min-w-0 flex-1">
-                            <span lang="en" dir="ltr" className="block font-heading text-body font-semibold leading-[1.3] text-ink transition-colors group-hover:text-ink rtl:text-right">
-                              {f.name}
-                            </span>
-                            <span lang="en" dir="ltr" className="mt-1 block font-sans text-ui leading-[1.35] text-quiet rtl:text-right">
-                              {f.serves}
-                            </span>
-                          </span>
-                          <span aria-hidden className="shrink-0 text-quiet transition-colors group-hover:text-quiet">
-                            <OutArrow />
-                          </span>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              );
-            })}
-          </RegionOrder>
-        </div>
+      {/* The two ways on, inside Purify: what a first Liturgy is like, and, for the one who goes already, a friend invited. */}
+      <div className="parish-doors">
+        <Link href="/start/first-liturgy" data-parish-guide="" prefetch={false} className="parish-door press-card">
+          <span aria-hidden className="tile">
+            <Print src="/art/window/start.v1.webp" />
+            {/* eslint-disable-next-line @next/next/no-img-element -- a static export serves files as they are. */}
+            <img src="/art/window/start.v1.webp" alt="" width={264} height={352} decoding="async" className="printed" />
+          </span>
+          <span>
+            <T k="onboard.day1.firstLiturgy.title" />
+          </span>
+        </Link>
+        <InviteFriend />
       </div>
+
+      {/* What is said of the directories stands with them: that each leads out of Purify. */}
+      <ParishLands lands={groups.map(({ region }) => region)} foot={<T k="parishes.leaving" />}>
+        {groups.map(({ region, finders }) => (
+          <ul key={region.id} className="ui-group">
+            {finders.map((f) => (
+              <li key={f.url}>
+                {/* A plain anchor in a new context, the way the app
+                    opens every outside page (the Footer, a history
+                    source, SoftTile's `external`). Inside the apps the
+                    shell hands an outside address to the system
+                    browser, so the directory opens outside Purify and
+                    this list is still here when the reader comes back. */}
+                <a href={f.url} data-parish-finder="" target="_blank" rel="noopener noreferrer" className="ui-row">
+                  <span className="ui-words">
+                    <span lang="en" dir="ltr" className="rtl:text-right">
+                      {f.name}
+                    </span>
+                    <small lang="en" dir="ltr" className="rtl:text-right">
+                      {f.serves}
+                    </small>
+                  </span>
+                  <OutArrow />
+                </a>
+              </li>
+            ))}
+          </ul>
+        ))}
+      </ParishLands>
     </section>
   );
 }

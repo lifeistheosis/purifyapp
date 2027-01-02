@@ -234,8 +234,8 @@ describe("the editor", () => {
     expect(choices.match(/GREYS\.map\(\(g\) =>/g)).toHaveLength(2);
     expect(choices).toContain("{BANNER_COLORS.map((c) => cloth(");
     expect(choices.indexOf("GREYS.map((g) =>")).toBeLessThan(choices.indexOf("BANNER_COLORS.map((c) =>"));
-    expect(src).toContain("plusBannerChanged(a, b) ||");
-    expect(src).toContain("plusThemeChanged(a, b) ||");
+    expect(src).toContain('plusBannerChanged(a, b) ? (["bannerColor"] as const)');
+    expect(src).toContain('plusThemeChanged(a, b) ? (["themePrimary", "themeAccent"] as const)');
     expect(src).toContain("const bannerTried = !subscribed && plusBannerChanged(draft, saved);");
     expect(src).toContain("if (draft.bannerColor !== saved.bannerColor && !bannerTried) patch.bannerColor = draft.bannerColor;");
   });

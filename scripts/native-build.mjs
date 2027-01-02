@@ -308,6 +308,11 @@ const STASH_PATHS = [
   // website (docs/plans/v2.1/suggestions/notes/72-orthodox-history/README.md).
   // Appended, for the reason above.
   ["public", "history", "line"],
+  // Ambience's four newer sounds (2.1, N36, lib/ambience/ambience.ts): on the
+  // website alone and asked for by the apps. The six older ones and every
+  // sound's picture stay in the apps, so they are there with no signal.
+  // Appended, for the reason above.
+  ["public", "audio", "ambience", "web"],
   // The Churches' lines of bishops, and the files the apps read their men from (2.2, N17): his priest reads them first, so
   // they stand in a test build alone (WAITING_FOR_A_PRIEST below; lib/history/linesOpen.ts). An export refuses a page of
   // many addresses that has none of them, so a build for the stores sets both aside. Appended, for the reason above.
@@ -315,7 +320,9 @@ const STASH_PATHS = [
   ["app", "history-data"],
 ];
 // What a test build keeps in its place, and every other build sets aside.
-const WAITING_FOR_A_PRIEST = STASH_PATHS.slice(-2);
+const WAITING_FOR_A_PRIEST = STASH_PATHS.filter((parts) =>
+  ["app/(app)/history/apostolic-succession/[church]", "app/history-data"].includes(parts?.join("/")),
+);
 
 // Setting them aside, putting them back, and what a stopped build left
 // behind: scripts/lib/export-stash.mjs.

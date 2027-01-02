@@ -19,7 +19,8 @@ import { SITE_URL } from "@/lib/site";
  * the Bibles a reader downloads (lib/bible/downloads/), each book a file,
  * and the timings of every other text read aloud, with their list
  * (lib/listen/recordings.ts): a text recorded after an app was built is
- * heard in it all the same.
+ * heard in it all the same. From 2.1 the four newer sounds of Ambience are
+ * in a folder of their own beside the six the apps carry (lib/ambience/ambience.ts).
  * It has three parts, and each is useless without the other two:
  *
  *  1. The native build sets the folder aside (scripts/native-build.mjs,
@@ -40,7 +41,7 @@ import { SITE_URL } from "@/lib/site";
  * fails to load would leave a dead Play button; a cover that fails to load
  * shows the bundled plate instead (components/player/CoverArt.tsx).
  */
-export const STREAMED_ROOTS = ["/audio/chants/", "/covers/", "/history/media/", "/audio/read/", "/shop/media/", "/bibles/", "/audio/listen/"] as const;
+export const STREAMED_ROOTS = ["/audio/chants/", "/covers/", "/history/media/", "/audio/read/", "/shop/media/", "/bibles/", "/audio/listen/", "/audio/ambience/web/"] as const;
 
 /**
  * A file the apps do not carry, asked of the website. A file the apps carry

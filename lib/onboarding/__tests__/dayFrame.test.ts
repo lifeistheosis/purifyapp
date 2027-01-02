@@ -293,8 +293,11 @@ describe("a day kept by its page's own end or act", () => {
   it("each one's end is told in the file it names, and in no other", () => {
     const by = (tag: string) => filesUnder(["app", "components"]).filter((f) => new RegExp(`<${tag}[\\s/>]`).test(readFileSync(f, "utf8"))).sort();
     const files = (keys: readonly WeekStepKey[]) => [...new Set(keys.map((k) => OWN_END_IN[k]!))].sort();
-    // A told end: a prayer's (the reader's own rule among them, through the same reader), the guide's, a path's.
-    expect(by("DayKeptBy")).toEqual(files(["creed", "firstLiturgy", "fathersPath"]));
+    // A told end: a prayer's (the reader's own rule among them, through the same reader), the guide's, a path's. The guide of
+    // 2.1 stands beside the old one until a priest has read its words (lib/build/testBuild.ts): its last page tells the end,
+    // and its first page for whoever comes back having read it through.
+    const guide = ["components/start/walk/WalkOpening.tsx", "components/start/walk/WalkPage.tsx"];
+    expect(by("DayKeptBy")).toEqual([...files(["creed", "firstLiturgy", "fathersPath"]), ...guide].sort());
     // An end that is a place: a chapter's last verse.
     expect(by("DayKeptAt")).toEqual(files(["gospelJohn"]));
     // An act that is a tap: a parish finder opened.

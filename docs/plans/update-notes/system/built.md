@@ -378,6 +378,17 @@ Six shared rules made the browser work out every button or title of a page again
 - The same to the eye: the bar over Today, You, Discover and the Bible in Dark, Councils, Light and Roses, with and without Plus, 32 pictures: 31 the same to the pixel, one 2 of 255 apart in the moving shine of the pill. The website's bar over Today in Dark and Light, and the rope page's footer at 434, 1024 and 1280.
 - Types, lint, the whole suite (21,439), the app's export, the website's build. Not looked at: an iPhone.
 
+### No button on a face, and the keys in a sheet (January 2)
+
+- **Faces.** On a phone the bar's round buttons stood on a face at the head of ten pages: Apostles John and Peter, the Archangel Michael, Sts. Basil and Gregory the Theologian, and the councils of Nicaea (both), Chalcedon and the second and third of Constantinople. There the picture begins lower now and its top melts into the page, as its foot did (`lib/ui/pictureLow.ts`, `.picture-low`). A council's picture is short, so its room grows by as much: the name keeps its distance from the figures. The other nine keep the picture from the screen's top. Looked at: 434, 390, 360, a tablet and a phone on its side, in Dark, Light and Roses, and an apostle and a council in all 23 looks (`checks/under.mjs`). Before and after: `faces.webp`.
+- **A small phone on its side** (667 by 375): a saint's picture was a strip with his name over his face. It stands beside his name now, as on a tablet.
+- **The keys.** Every shared sheet and the confirm dialog take the focus as they open, keep Tab inside, and give it back to what opened them, a sheet opened from a sheet too (`lib/ui/keepFocus.ts`; `checks/keys.mjs` walks it by keys and by tap). No ring after a tap. In a confirm, Enter on Cancel confirmed: it cancels now.
+- **Small buttons.** Five on Security were 36 to the finger; they are 44. `smallButtons.test.ts` holds every one.
+- **Settings' Notifications** says the hours the prayers come, as its page does.
+- **The saints' list** guessed 81px for a row that is 67 to 73 now, so it was 8 to 15% longer before it was drawn than after. It guesses 70, and more with larger letters: within 4%.
+- **The Creed**: the shade behind the added words ends with the last word. **Prayer campaigns** while they are closed have their top bar and the way back.
+- Not looked at: an iPhone, and a screen reader's own voice.
+
 ### Each page, as it lands
 
 The app's export at the branch's `f0d840f5e4`, January 2. `checks/landed.mjs`, `checks/unseen.mjs`, `checks/wrap.mjs`, `checks/wide.mjs`.
@@ -387,3 +398,7 @@ The app's export at the branch's `f0d840f5e4`, January 2. `checks/landed.mjs`, `
 | The Hours, Learn to pray, a lesson (the Sign of the Cross) | All 23 looks at 434; Roses at 768, 964 by 434, 1280, 1920, in Arabic and at twice the letters | They hold |
 | Purify 2026 Wrapped, its eleven scenes | Dark, Roses, Councils | They hold: black in Dark and in the light looks, the look's own ground in the other dark ones |
 | A chant while it sings | Dark, Candlelight, Councils, Night sky, Light, Christmas, Marble, Roses | It holds |
+| A saint and a council with the picture begun lower | All 23 looks at 434 | They hold |
+| The Library, a theology study under its whole icon, the reading plans, an invitation for Sunday, Chants | Dark, Councils, Night sky, Mosaic, Light, Marble, Roses, Christmas at 434 | They hold |
+| The player's small bar and its full page | Dark, Night sky, Mosaic, Light, Marble, Roses, Christmas at 434 | They hold: the full page is dark in the light looks, as its plan says |
+| "What will you learn?", a practice, and 26 other sheets and lists | Dark and Roses at 434 (`checks/sheets.mjs`) | They hold; seven did not open for the check, which taps by old names: looked at again below |

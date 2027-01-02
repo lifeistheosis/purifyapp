@@ -256,8 +256,8 @@ html[data-look="nightsky"],
  }
  .ui-group > :not(:first-child, .border-t) > :is(.ui-words, .flex-1)::before,
  .ui-group > :not(:first-child, .border-t) > :is(a, button, div, label):first-of-type > :is(.ui-words, .flex-1)::before,
- .ui-group > :is(ul, ol) > * + * > :is(.ui-words, .flex-1)::before,
- .ui-group > :is(ul, ol) > * + * > :is(a, button, div, label):first-of-type > :is(.ui-words, .flex-1)::before {
+ .ui-group > :is(ul, ol) > :where(:not(:first-child)) > :is(.ui-words, .flex-1)::before,
+ .ui-group > :is(ul, ol) > :where(:not(:first-child)) > :is(a, button, div, label):first-of-type > :is(.ui-words, .flex-1)::before {
   content: "";
  }
  /* A row: what leads it, its words, what ends it. Its words are the part that takes the room: `.ui-words`, or `flex-1` in
@@ -1091,3 +1091,62 @@ html[data-reading-mode="parchment"] .tf-pic .print {
  mask: var(--end-melt);
 }
 
+/* A sheet takes the focus itself as it opens, so its name is read out (lib/ui/keepFocus.ts). What the keys stand on inside it
+   has the ring; the sheet has none. */
+[aria-modal="true"][tabindex="-1"]:focus-visible {
+ outline: none;
+}
+
+/* A picture at a page's head with a face where the bar's round buttons stand (lib/ui/pictureLow.ts): on a phone it begins
+   lower, so the face is under the buttons' row, and its top melts into the page. --reach is how far it still reaches up
+   behind them. */
+@media (max-width: 767.98px) {
+ .picture-low {
+  --bar: calc(3rem + env(safe-area-inset-top, 0px));
+  top: calc(var(--bar) - var(--reach, 28px));
+  -webkit-mask-image: linear-gradient(transparent, #000 48px);
+  mask-image: linear-gradient(transparent, #000 48px);
+ }
+ html.is-native .picture-low {
+  --bar: calc(3rem + var(--inset-top));
+ }
+ /* A council's wide picture is short: its room grows with it, so the words at its foot keep their distance from the faces. */
+ .picture-low-room {
+  height: calc(100vw * 25 / 39 + 40px);
+  aspect-ratio: auto;
+ }
+ .picture-low-room .picture-low {
+  height: calc(100% - 40px);
+ }
+}
+
+/* A small phone on its side: a saint's picture stands beside his name, as on a tablet. Across the top it was a strip with
+   his name over his face. */
+@media (max-width: 767.98px) and (max-height: 500px) and (orientation: landscape) {
+ .saint-head {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: end;
+  gap: 20px;
+  padding-top: 12px;
+ }
+ .saint-head > * {
+  margin: 0;
+ }
+ html .saint-head > .under-topbar[data-saint-hero] {
+  margin: 0;
+  aspect-ratio: 4 / 5;
+  max-height: none;
+  border-radius: 14px;
+  -webkit-mask-image: none;
+  mask-image: none;
+ }
+ .saint-head > [data-saint-hero] > [data-bar-shade] {
+  display: none;
+ }
+ .saint-head .picture-low {
+  top: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
+ }
+}

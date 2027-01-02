@@ -9,6 +9,7 @@ import { onTheTable } from "@/lib/reading/deck";
 import { keptPlace, readWords, useLastWords, wordsAt } from "@/lib/reading/lastWords";
 import { shareRead, type Progress } from "@/lib/reading/progress";
 import { cardHref, type Card, type Room } from "@/lib/reading/select";
+import { asItStood } from "@/lib/reading/visit";
 
 import type { Leaf } from "./OpenBook";
 import { cardMeta, readingTime } from "./CoverRow";
@@ -16,8 +17,10 @@ import { cardMeta, readingTime } from "./CoverRow";
 /**
  * What lies open at the head of the Library (components/reading/OpenBook.tsx), as this reader finds it today: the books in
  * hand, each at the words it was left at; the day's book; and a few more to open, each at the words that say what it is
- * (lib/reading/deck.ts, lib/reading/openings.ts). `touch` is called when the reader reaches for the book, and the words of
- * the other books in hand are read then, if they were not kept: never all of them as the page opens.
+ * (lib/reading/deck.ts, lib/reading/openings.ts). The book read last is the one that lies open, `first`, and it lies where
+ * it lay when the Library was opened: the row under it keeps its order for the visit (lib/reading/visit.ts). `touch` is
+ * called when the reader reaches for the book, and the words of the other books in hand are read then, if they were not
+ * kept: never all of them as the page opens.
  */
 export function useDesk({
   room,
@@ -37,17 +40,19 @@ export function useDesk({
   season: SeasonId | null;
   finished: (key: string) => boolean;
   today: Date | null;
-}): { leaves: Leaf[]; touch: () => void } {
+}): { leaves: Leaf[]; first: number; touch: () => void } {
   const { t } = useTranslate();
   const { sayPill } = usePartWords();
   const kept = useLastWords();
   const [touched, setTouched] = useState(false);
   const touch = useCallback(() => setTouched(true), []);
 
-  const lying = useMemo(() => {
-    if (!today) return [];
+  const { lying, first } = useMemo(() => {
+    if (!today) return { lying: [], first: 0 };
     const day = featured ? (room.cards.find((c) => c.key === featured.key) ?? null) : null;
-    return onTheTable(room, { inHand, day, season, finished, today });
+    const table = onTheTable(room, { inHand, day, season, finished, today });
+    const lying = asItStood("table", today, table, (l) => l.card.key);
+    return { lying, first: Math.max(0, lying.indexOf(table[0])) };
   }, [room, inHand, featured, season, finished, today]);
 
   const leaves = useMemo(
@@ -87,8 +92,7 @@ export function useDesk({
 
   // The words of a book begun before they were kept: the open one's once the page is quiet, the others' when it is touched.
   const wanting = lying.filter((l) => l.why === "hand" && !wordsAt(kept, l.card.key, keptPlace(l.card.key, progress[l.card.key]?.n)));
-  const first = lying[0] && wanting.includes(lying[0]) ? lying[0].card.key : null;
-  const ask = (touched ? wanting.map((l) => l.card.key) : first ? [first] : []).join(" ");
+  const ask = wanting.filter((l) => touched || l === lying[first]).map((l) => l.card.key).join(" ");
   useEffect(() => {
     if (!ask) return;
     const read = () =>
@@ -105,5 +109,5 @@ export function useDesk({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ask]);
 
-  return { leaves, touch };
+  return { leaves, first, touch };
 }

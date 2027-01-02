@@ -114,6 +114,21 @@ const WAITING: Record<string, string> = {
   "dionysius-i-of-constantinople": "search: no public-domain icon of him found yet",
   // The ten great saints (docs/plans/saints/README.md): those whose picture is still looked for.
   "macrina-the-younger": "his word: found, and in his own test build; it waits for one who knows icons (docs/plans/update-notes/saints/patches.md)",
+  // Saints of Spain and Portugal (docs/plans/update-notes/saints/hispanic-saints.md): what was looked for stands in the sheet of each.
+  "vincent-of-zaragoza": "his word: found, and in his own test build; it waits for one who knows icons (docs/plans/update-notes/saints/icons.md)",
+  "fructuosus-of-tarragona": "search: no old icon of him with clear rights found yet",
+  "hermenegild": "search: no old icon of him with clear rights found yet",
+  "leander-of-seville": "search: no old icon of him with clear rights found yet",
+  "eulalia-of-barcelona": "search: no old icon of her with clear rights found yet",
+  "pacian-of-barcelona": "search: no old icon of him with clear rights found yet",
+  "eulogius-of-cordoba": "search: no old icon of him with clear rights found yet",
+  "martin-of-braga": "search: no old icon of him with clear rights found yet",
+  "isaac-of-cordoba": "search: no old icon of him with clear rights found yet",
+  "melania-the-elder": "search: no old icon of her with clear rights found yet",
+  "emilian-of-cogolla": "search: no old icon of him with clear rights found yet",
+  "leocadia-of-toledo": "search: no old icon of her with clear rights found yet",
+  "acisclus-and-victoria": "search: no old icon of them with clear rights found yet",
+  "daniel-dunila": "search: no old icon of him with clear rights found yet",
 };
 
 /** The saints whose pages have no picture: no entry of the saint names one (a saint may stand in the registry more than once). */

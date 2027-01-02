@@ -144,7 +144,7 @@ describe("the back bar's search", () => {
       // The journal's own field is in a sheet that a post opens, not on the page.
       [...drawnBy(path.join(APP, p.file))].some((f) => !f.includes(`${path.sep}journal${path.sep}`) && /<(SearchDoor|ShopBrowseControls)\b/.test(read(f))),
     );
-    expect(own.map((p) => p.route).sort()).toEqual(["/dictionary", "/saints", "/shop/[store]", "/shop/category/[category]"]);
+    expect(own.map((p) => p.route).sort()).toEqual(["/saints", "/shop/[store]", "/shop/category/[category]"]);
     for (const p of under) expect(searchesItself(concrete(p.route)), p.route).toBe(own.includes(p));
     expect(searchesItself("/saints/")).toBe(true);
     // A store is told from the shop's own pages by name, so each of those is named.
