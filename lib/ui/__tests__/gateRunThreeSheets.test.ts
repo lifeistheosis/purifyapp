@@ -30,15 +30,13 @@ const code = (rel: string) =>
     .replace(/^\s*\/\/.*$/gm, "");
 
 describe("the About sheet of a council's book", () => {
-  it("gives the council's name 44px to the finger, its words truncating inside it, its look kept", () => {
-    const header = code("components/councils/CouncilBookHeader.tsx");
-    // The link is the target (hit-44, never clipped); the words truncate inside it, underlined as before.
-    expect(header).toMatch(/href=\{council\.href\}\s*data-byline=""\s*lang="en" dir="ltr"\s*className="group hit-44 min-w-0"\s*>/);
-    expect(header).toContain(
-      '<span className="block truncate underline decoration-quiet underline-offset-4 group-hover:decoration-ink">{author}</span>',
-    );
-    // The same as a Father's book does it.
-    expect(code("components/reading/BookHeader.tsx")).toContain('className="hit-44 min-w-0 underline-offset-4 hover:underline"');
+  it("gives the council's name, and a Father's, 44px to the finger, whole, on the book's own page and in About this book", () => {
+    for (const file of ["components/reading/AboutBook.tsx", "components/reading/BookFront.tsx"]) {
+      const page = code(file);
+      expect(page, file).toContain('<Link href={book.authorHref} data-byline="" className="hit-44 underline decoration-line underline-offset-4 hover:decoration-ink">');
+      // Nothing of it is cut off with dots (his picture of 2027-01-01).
+      expect(page, file).not.toMatch(/\btruncate\b|line-clamp/);
+    }
   });
 });
 

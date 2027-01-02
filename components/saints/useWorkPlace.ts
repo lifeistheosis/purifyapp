@@ -5,16 +5,20 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useSyncExternalStore }
 
 import { hashFor } from "@/lib/nav/addressOpening";
 import { arrivalPlace, clearPosition, loadPosition, placeOfHash, savePosition, type WorkPlace } from "@/lib/reader/position";
+import { addressOf } from "@/lib/reading/chapterLines";
 import { keepWordsOnPage } from "@/lib/reading/lastWords";
 import { recordProgress } from "@/lib/reading/progress";
 import { takeQuoteLanding } from "@/lib/reading/quoteFocus";
+import { turnLeaf } from "@/lib/reading/turnLeaf";
 import type { SectionHead } from "@/lib/saints/parts";
-import { elementOfPlace, paragraphAtReadingPlace, shareOfSection } from "@/lib/saints/paragraphInView";
+import { PLACE_ROWS, elementOfPlace, paragraphAtReadingPlace, shareOfSection } from "@/lib/saints/paragraphInView";
+import { sectionNow } from "@/lib/saints/workNow";
 import { arrive, awaitArrival, isMovingInPage, movePage, movePageUntil } from "@/lib/ui/inPageMove";
 import { inputSince, watchInput } from "@/lib/ui/lastInput";
 import { untilSettled } from "@/lib/ui/routeMotion";
 import { watchOwnScroll } from "@/lib/ui/ownScroll";
-import { beyondGlide, goToReadingPlace } from "@/lib/ui/readingPlace";
+import { showControls } from "@/lib/ui/scrollAway";
+import { KEPT_AT, LIT_AT, beyondGlide, goToReadingPlace, placeIn, visibleBand } from "@/lib/ui/readingPlace";
 
 /**
  * Which chapter of a long text is on the page, where a return lands, and the
@@ -94,41 +98,51 @@ export function chapterNamed(target: string, first: number): string {
   return place ? String(place.sectionN) : target;
 }
 
+/**
+ * Whether the text is asked for at its beginning: no address names a place in it, and none is kept past its first words.
+ * There a book opens at its own page (components/reading/BookFront.tsx).
+ */
+export function atBeginning(target: string, first: number): boolean {
+  return target === "first" || target === `kept:${first}:0`;
+}
+
+/** What stands over the chapter: the book's own page, its small cover, or nothing. */
+export type Opening = "front" | "place" | null;
+
 const openedOn = new Map<string, string>();
 
 /** Exported for its test. */
-export function onOpeningNow(owner: string, slug: string, first: number, pathname: string): boolean {
+export function openingNow(owner: string, slug: string, first: number, pathname: string): Opening {
   const key = `${owner}/${slug}`;
-  const chapter = chapterNamed(targetNow(owner, slug, pathname), first);
-  if (!openedOn.has(key)) openedOn.set(key, chapter);
-  return openedOn.get(key) === chapter;
+  const target = targetNow(owner, slug, pathname);
+  if (!openedOn.has(key)) openedOn.set(key, target);
+  if (atBeginning(target, first)) return "front";
+  const opened = openedOn.get(key)!;
+  return !atBeginning(opened, first) && chapterNamed(opened, first) === chapterNamed(target, first) ? "place" : null;
 }
 
 /**
- * Whether the page stands on the chapter the book was opened on (1.9): where
- * the book's cover stands, at the head of the page a reader opens
- * (components/reading/OpeningCover.tsx). True as the page opens, whatever it
- * opens on, so the cover is on the page for a tile's picture to travel into;
- * false once the reader turns to another chapter, which opens as a chapter
- * does; true again whenever that first chapter is the one on the page, by
- * the way back or by the pill, so a step back finds the page as it was left.
+ * What the book opened on, and so what stands over the words (1.9's cover; N24's own page):
  *
- * It reads the address and the kept place, never the text: in the apps the
- * text arrives after the page (components/saints/LazyWritingReader.tsx), and
- * the cover has to be there before it. `first` is the number of the book's
- * first chapter, which the page knows.
+ *   front  opened at its beginning: the book's own page, and the text under it. A step back to it finds it there.
+ *   place  opened where the reader left off, or by a link to a chapter: its cover, small, over that chapter, so the
+ *          picture tapped on a shelf has somewhere to travel. True again whenever that chapter is the one on the page.
+ *   null   any other chapter, which opens as a chapter does.
+ *
+ * It reads the address and the kept place, never the text: in the apps the text arrives after the page
+ * (components/saints/LazyWritingReader.tsx), and the picture has to be there before it. `first` is the number of the
+ * book's first chapter, which the page knows.
  */
-export function useOnOpening(owner: string, slug: string, first: number): boolean {
+export function useOpening(owner: string, slug: string, first: number): Opening {
   const pathname = usePathname() ?? "";
-  const here = useSyncExternalStore(
+  const stands = useSyncExternalStore<Opening>(
     subscribeHash,
-    () => onOpeningNow(owner, slug, first, pathname),
-    () => true,
+    () => openingNow(owner, slug, first, pathname),
+    () => "front",
   );
   const key = `${owner}/${slug}`;
-  // Read afresh the next time the book opens. The place it opened on goes
-  // too: this is on the page before the text, and a reader who leaves before
-  // the text has come would otherwise leave it behind for the next visit.
+  // Read afresh the next time the book opens. The place it opened on goes too: this is on the page before the text, and a
+  // reader who leaves before the text has come would otherwise leave it behind for the next visit.
   useEffect(
     () => () => {
       openedOn.delete(key);
@@ -137,7 +151,16 @@ export function useOnOpening(owner: string, slug: string, first: number): boolea
     },
     [key],
   );
-  return here;
+  // A chapter asked for before the text has come (the apps): its outline is what the step arrives at, at its top.
+  const was = useRef(stands);
+  useLayoutEffect(() => {
+    const turned = was.current !== stands;
+    was.current = stands;
+    if (!turned || document.querySelector("[data-work-reader]")) return;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    arrive(CHAPTER_ARRIVED);
+  }, [stands]);
+  return stands;
 }
 
 /**
@@ -166,26 +189,53 @@ export function chapterOf(
 /** A step to another chapter is awaited by this key, until its landing stands it at its top (useLanding). */
 export const CHAPTER_ARRIVED = "work-chapter";
 
+/** Another chapter of the book on the screen: part `n` of it, or the chapter that begins at paragraph `i` of that part. */
+export type GoToChapter = (n: number, i?: number, across?: boolean) => void;
+
 /**
- * Another chapter, by its address: the page turns, and the way back returns.
- * The step moves as a pager's Next does (lib/ui/inPageMove.ts, the owner's
- * ruling of 2026-11-13): the screen as it stood is held until the chapter
- * stands at its top (useLanding says so), and the two cross-fade. It was a
- * cut: the chapter changed at once, its words came a fifth of a second
- * later, and its landing scrolled it to its top a frame after it was drawn,
- * so a council's "Next: Canon I" jumped 270px over a blank (Updates 18's
- * walk). The pill's Prev and Next, the foot's Keep reading, a Father's
- * pager and the contents all take this one step.
+ * Another chapter, by its address: the leaf turns, and the way back returns (N24; lib/reading/turnLeaf.ts). On to what
+ * follows and back to what came before, as a book's leaf does: Start reading, the pill's arrows, the way on at a
+ * chapter's end and a computer's pager all take this one step. From the contents, a sheet over the page, the two
+ * cross-fade (`across`): the leaf is under the sheet, and turns for no one.
+ *
+ * The screen as it stood is held until the chapter stands at its top (useLanding says so), or a chapter inside a part at its
+ * place. Until 1.9 it was a cut: the chapter changed at once, its words came a fifth of a second later, and its landing
+ * scrolled it to its top a frame after it was drawn, so a council's "Next: Canon I" jumped 270px over a blank (Updates 18's
+ * walk).
  */
-export function useGoToChapter(): (n: number) => void {
-  return useCallback((n: number) => {
-    const hash = `#s${n}`;
+export function useGoToChapter(): GoToChapter {
+  return useCallback((n, i, across = false) => {
+    const hash = addressOf(n, i);
     // The chapter on the screen: nothing to turn (a hash set again changes nothing).
     if (window.location.hash === hash) return;
-    movePageUntil(() => {
+    const step = () => {
       window.location.hash = hash;
-    }, awaitArrival(CHAPTER_ARRIVED));
+    };
+    const ready = awaitArrival(CHAPTER_ARRIVED);
+    if (across) movePageUntil(step, ready);
+    else turnLeaf(n < (sectionNow() ?? n) ? "back" : "on", step, ready);
   }, []);
+}
+
+/** The room over a chapter's name that stands inside a part, under what floats at the top. */
+const OVER_A_CHAPTER = 20;
+
+/**
+ * A chapter inside a part is brought to the top of what is seen, with the name the edition sets over it, as a chapter of its
+ * own begins: one asked for from the contents (`chapter`), or one an address names. Any other place, to the reader's line.
+ */
+function bringTo(el: HTMLElement, { smooth, chapter = false }: { smooth: boolean; chapter?: boolean }): void {
+  const opens = el.closest<HTMLElement>("[data-division]") ?? (chapter ? el : null);
+  if (!opens) {
+    goToReadingPlace(el, { smooth });
+    return;
+  }
+  const band = visibleBand();
+  // The round buttons over the page count though they have stepped away: under the contents they have, and are back at once.
+  const plates = document.querySelector<HTMLElement>("[data-plates]");
+  const top = Math.max(band.top, plates ? plates.offsetTop + plates.offsetHeight : 0);
+  goToReadingPlace(opens, { smooth, align: "top", band, into: placeIn(band, LIT_AT) - top - OVER_A_CHAPTER });
+  showControls();
 }
 
 /**
@@ -216,16 +266,23 @@ export function useLanding(
   // the move it would bring them in twice, over a blank. The first landing,
   // as the work opens, is the effect's below.
   const landed = useRef<string | null>(null);
+  /** The target a step brought in, under its picture: nothing in it has to be pointed at after. */
+  const stepped = useRef<string | null>(null);
   useLayoutEffect(() => {
     const was = landed.current;
     landed.current = target;
+    stepped.current = isMovingInPage() ? target : null;
     if (was === null || was === target) return;
-    if (target.startsWith("#s")) {
+    if (PLACE_HASH.test(target)) {
       const saved = loadPosition(owner, slug);
-      const place = arrivalPlace(saved ? { sectionN: saved.sectionN, paragraph: saved.paragraph } : null, { sectionN: at.n, paragraph: null });
-      if (!place || place.paragraph <= 0) {
-        window.scrollTo({ top: 0, behavior: "instant" });
-        if (isMovingInPage()) for (const el of document.querySelectorAll(".page-open-after")) for (const a of el.getAnimations()) a.finish();
+      const place = arrivalPlace(saved ? { sectionN: saved.sectionN, paragraph: saved.paragraph } : null, { sectionN: at.n, paragraph: target.startsWith("#s") ? null : at.paragraph });
+      const top = !place || place.paragraph <= 0;
+      if (top) window.scrollTo({ top: 0, behavior: "instant" });
+      if (isMovingInPage()) {
+        // A chapter inside a part stands at its place in the picture that arrives, and nothing glides to it after.
+        const el = top ? null : elementOfPlace(place);
+        if (el) bringTo(el, { smooth: false, chapter: true });
+        for (const words of document.querySelectorAll(".page-open-after")) for (const a of words.getAnimations()) a.finish();
       }
     }
     arrive(CHAPTER_ARRIVED);
@@ -266,7 +323,8 @@ export function useLanding(
           return;
         }
         const focus = () => {
-          if (gone) return;
+          // A chapter chosen from the contents, or the edition's heading over one: it stands at the top, and nothing round it steps back.
+          if (gone || el.dataset.division === "heading" || stepped.current === target) return;
           const root = document.documentElement;
           el.setAttribute("data-focus", "true");
           root.setAttribute("data-place-focus", "");
@@ -281,12 +339,12 @@ export function useLanding(
         // pager's Next does (lib/ui/readingPlace.ts, beyondGlide).
         if (beyondGlide(el)) {
           movePage(() => {
-            goToReadingPlace(el, { smooth: false });
+            bringTo(el, { smooth: false });
             focus();
           });
           return;
         }
-        goToReadingPlace(el);
+        bringTo(el, { smooth: true });
         focus();
       });
     };
@@ -309,6 +367,13 @@ export function useLanding(
     // Only a new address or a new chapter lands; the reader's own reading never does.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target, owner, slug]);
+}
+
+/** Still on the book's own page, over the text: a look down its contents has read none of it, and keeps no place. */
+function overTheText(): boolean {
+  if (!document.querySelector("[data-book-front]")) return false;
+  const words = document.querySelector<HTMLElement>(PLACE_ROWS);
+  return !words || words.getBoundingClientRect().top > placeIn(visibleBand(), KEPT_AT);
 }
 
 /** How long the page stands still before the words at the reading line are kept for the Library's open book. */
@@ -381,6 +446,7 @@ export function useKeepPlace(
       frame = 0;
       if (!own) return;
       own = false;
+      if (overTheText()) return;
       const place = paragraphAtReadingPlace();
       if (!place) return;
       if (place.past) {

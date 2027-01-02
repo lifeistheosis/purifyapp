@@ -968,8 +968,7 @@ html[data-bible-onward-seen] p[data-onward-hint] {
  mask-image: linear-gradient(to bottom, #000 34%, rgb(0 0 0 / 0.55) 58%, rgb(0 0 0 / 0.16) 80%, transparent 100%);
 }
 /* A page's cover as its head: a plan's own page (1.9, the fifteen screens' round 3; build 97 note 7,
-   components/plans/PlanHead.tsx), and from 2.1 a How you feel page (components/reading/CollectionView.tsx,
-   docs/plans/v2.1/feelings-revamp/): the door's picture as a band at the head,
+   components/plans/PlanHead.tsx): the door's picture as a band at the head,
    from the screen's top under the clear bar, the plan's name over its foot.
    The shade is the page's ground and nothing else: a little of it at the top,
    where the bar's plates and the clock stand, and one plain fall to the whole
@@ -5380,7 +5379,7 @@ html[data-reading-mode="parchment"][data-look="linen"] { --fast-words-share: 71%
 }
 
 /* Gentle vertical nudge that says "there is more below": the round arrow at the front page's opening (OpeningArrow), and
-   the end of a chapter and of a saint's page (KeepScrolling, KeepReading). Played through `motion-safe:`, so it runs when
+   the end of a chapter and of a saint's page (KeepScrolling). Played through `motion-safe:`, so it runs when
    Purify's motion is on, whatever the browser's own setting says. */
 @keyframes scroller-nudge {
  0%,
@@ -9399,8 +9398,7 @@ html[data-reading-mode="parchment"]:has(.tf) [data-appnav][data-bar-covers] {
 }
 
 /* A cover is one poster at both ends, with its title and author on it
-   (1.9: the reading room's cover into the head of the book's page,
-   components/reading/OpeningCover.tsx). Passed into each other as two
+   (1.9: the reading room's cover into the head of the book's page). Passed into each other as two
    pictures are, the two posters' words stood one over the other for the
    first frames, at two sizes: a title read twice (seen in the film,
    2026-11-10). So a cover travels as the one it is becoming, alone: that

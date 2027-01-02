@@ -36,7 +36,7 @@
 //             (components/theology/LeafPage.tsx)
 //   a book    the cover tapped in the reading room travels to the head of the
 //             book's page and back into its tile (components/reading/
-//             OpeningCover.tsx); a book left in the middle opens on its cover
+//             BookFront.tsx); a book left in the middle opens on its cover
 //             all the same, and goes down to the reader's paragraph only
 //             once the page has arrived; back from there, with the cover far
 //             up the page, nothing is flown in from off the screen; a

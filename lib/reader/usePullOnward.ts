@@ -9,7 +9,7 @@
 // gesture, and the end has to be held a moment, so a bounce off the bottom does not turn the page.
 //
 // All three readers use it: the Bible's chapter (components/reader/WayOn.tsx), a Father's work and a council
-// (components/saints/KeepReading.tsx, which kept a copy of its own until 2026-12-28).
+// (components/reading/PartEnd.tsx).
 
 import { useEffect, type RefObject } from "react";
 
