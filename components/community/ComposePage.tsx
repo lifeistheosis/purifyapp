@@ -424,7 +424,7 @@ export function ComposePage({
       <div className="absolute inset-x-0 top-0 flex h-full flex-col" style={frame ? { top: frame.top, height: frame.height } : undefined}>
         {/* The bar: the way out, and the title once the head has folded. */}
         <div ref={barRef} className="absolute inset-x-0 top-0 z-20" style={{ paddingTop: INSET_TOP }}>
-          <span aria-hidden className="compose-fold absolute inset-0 bg-night" />
+          <span aria-hidden className="compose-fold absolute inset-0 bg-night pointer-events-none" />
           <div className="relative mx-auto flex h-14 w-full max-w-[640px] items-center px-3">
             <button
               ref={closeRef}

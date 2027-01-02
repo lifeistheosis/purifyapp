@@ -486,7 +486,7 @@ export function PrayerScreen({
       <div ref={ground} aria-hidden className="prayer-screen-ground" />
       <div ref={words} className="prayer-screen-words">
         {/* The soft dark that rises with the words on the plain palettes, so they never cross the page's own. */}
-        <div ref={veil} aria-hidden className="prayer-screen-veil" />
+        <div ref={veil} aria-hidden className="prayer-screen-veil pointer-events-none" />
         <div ref={body} data-prayer-screen-body="" className="prayer-screen-body">
           <div ref={lead} aria-hidden className="h-[34svh]" />
           <article ref={article} data-prayer-reader className="relative mx-auto w-full max-w-[640px] px-5 md:px-8">

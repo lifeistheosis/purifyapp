@@ -68,7 +68,7 @@ function Pinned({ update, video, onOpen }: { update: FeedItem | null; video: Fee
               <img src={banner.webp} alt="" width={banner.width} height={banner.height} decoding="async" className="absolute inset-0 h-full w-full object-cover object-[56%_50%] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/pin:scale-[1.02] motion-reduce:transition-none" />
             </picture>
           ) : null}
-          <span aria-hidden data-pin-shade className="absolute inset-0" />
+          <span aria-hidden data-pin-shade className="absolute inset-0 pointer-events-none" />
           <span className="absolute inset-x-0 bottom-0 block px-6 pb-6">
             <span className="block font-sans text-caption font-medium text-paper/80">{t("notifications.updateLine", { version: update.detail ?? "" })}</span>
             <span className="mt-1 block text-pretty font-sans text-body font-semibold leading-snug text-paper">{headline ? t(headline) : (update.title ?? "")}</span>
