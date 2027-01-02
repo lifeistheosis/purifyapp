@@ -45,7 +45,11 @@ const BUTTON = "components/florilegium/AddToFlorilegium.tsx";
 const PICKER = "components/florilegium/FlorilegiumPickerSheet.tsx";
 // The screens that make a gathering. The Gather button made one too until 1.9;
 // it opens the picker now (build 89 notes 6 and 12), which makes it.
-const MAKERS = [PICKER, "components/florilegium/FlorilegiaHub.tsx"];
+/** Where a gathering is given its name: the sheet that gathers a line, and the sheet a new one begins with. */
+const MAKERS: [string, RegExp][] = [
+  [PICKER, /title\.trim\(\) \|\| t\("study\.florilegium\.untitled"\)/],
+  ["components/florilegium/NameSheet.tsx", /name\.trim\(\) \|\| was \|\| t\("study\.florilegium\.untitled"\)/],
+];
 
 // Each new key, and the key of the same feature it sits right after.
 const NEW: [string, string][] = [
@@ -81,10 +85,9 @@ describe("the Gather button's words", () => {
   });
 
   it("name an unnamed gathering in the reader's language wherever one is made", () => {
-    for (const file of MAKERS) {
+    for (const [file, named] of MAKERS) {
       const source = code(file);
-      expect(source, file).toContain('title.trim() || t("study.florilegium.untitled")');
-      // Never the bare title, which the store would name in English.
+      expect(source, file).toMatch(named);
       expect(source, file).not.toMatch(/\bcreate\(title\)/);
     }
   });

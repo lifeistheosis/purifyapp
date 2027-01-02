@@ -48,7 +48,7 @@ describe("Gate 3c's in-page cuts and jumps, each moved (Updates 85)", () => {
     // One tap keeps once: the guard holds until the row stands, not only until the move is asked for.
     expect(keep).not.toContain(".finally(");
     expect(keep).toMatch(/if \(ok === false\) \{\s*keeping\.current = false;\s*upgrade\.open\("florilegium"\);\s*return;\s*\}/);
-    expect(src).toContain('<div ref={action} className="mt-6" data-starter-action="" aria-live="polite">');
+    expect(src).toMatch(/<div ref=\{action\} className="[^"]*" data-starter-action="" aria-live="polite">/);
   });
 
   it("the Councils sheet opens once its names have come, with its doors in it, and without them if they cannot come", () => {

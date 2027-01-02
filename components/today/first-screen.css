@@ -407,6 +407,13 @@
 .tf-hook[data-said] {
  font-family: var(--font-serif);
 }
+/* Where the kept words stand, when they are not his own. */
+.tf-from {
+ display: inline-block;
+ font-family: var(--font-sans);
+ font-size: 15px;
+ color: var(--soft);
+}
 /* His name and his story are English in every language: where the page reads from the right they still stand beside him. */
 [dir="rtl"] .tf-tale > [dir="ltr"] {
  text-align: right;
@@ -628,11 +635,20 @@ html[data-reading-mode="parchment"] .tf {
  }
 }
 
-/* One card that asks, never two (../TodayMobileV3.tsx): the first that stands is the one shown. */
+/* One card that asks, never two (../TodayMobileV3.tsx): the first that stands is the one shown. What a card opens over the
+   page is no card: hidden with them, the question of a reader who skipped it never came, and the page stayed locked. */
 .one-ask {
  margin-top: calc(var(--spacing) * 5);
 }
 .one-ask:empty,
-.one-ask > :not(:first-child) {
+.one-ask > :not(:first-child):not([role="dialog"]) {
  display: none;
+}
+/* A day that is kept asks nothing: the account, and then the reminders, take its place, as on the website
+   (lib/onboarding/todayAsk.ts). */
+.one-ask:has(> [data-road-card="keep-card"]) > [data-first-step-kept] {
+ display: none;
+}
+.one-ask > [data-first-step-kept] ~ [data-road-card="keep-card"] {
+ display: block;
 }

@@ -365,6 +365,12 @@ function Saint({ saint, at, hidden, day }: { saint: FirstSaint; at: number; hidd
           {story || saint.line ? (
             <span lang="en" dir="ltr" className="tf-hook" data-said={read || undefined}>
               {story ? (read ? story.kept : story.hook) : saint.line}
+              {read && story?.from ? (
+                <>
+                  {" "}
+                  <span className="tf-from">{story.from}</span>
+                </>
+              ) : null}
             </span>
           ) : null}
           {saint.also ? (
