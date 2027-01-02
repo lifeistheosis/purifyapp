@@ -35,7 +35,7 @@ import { walkthroughsEnabled } from "@/lib/walkthroughs/flags";
 import { shopEnabled } from "@/lib/shop/flags";
 import en from "@/lib/i18n/messages/en.json";
 import { askedAs } from "@/lib/saints/nameForms";
-import { saintStandings } from "./standing";
+import { bookStanding, kindStanding, saintStandings } from "./standing";
 import type { SearchItem } from "./types";
 
 export type { SearchItem, SearchGroup } from "./types";
@@ -67,6 +67,8 @@ function said(key: string, fallback: string): { label: string; labelKey: string 
  * (lib/admin/pageNames.ts).
  */
 export const STATIC_PAGES: SearchItem[] = [
+  { id: "page-bible", ...said("nav.bible", "Bible"), href: "/bible", group: "Bible", keywords: "scripture scriptures old new testament gospels read" },
+  { id: "page-prayers", ...said("nav.prayers", "Prayers"), href: "/prayers", group: "Prayers", keywords: "pray prayer book" },
   { id: "page-calendar", ...said("nav.calendar", "Calendar"), href: "/calendar", group: "Other", keywords: "church calendar feasts" },
   { id: "page-discover", ...said("nav.discover", "Discover"), href: "/discover", group: "Other" },
   { id: "page-reading", ...said("nav.reading", "Reading"), href: "/reading", group: "Other" },
@@ -142,13 +144,42 @@ const SETTINGS: SearchItem[] = [
   // The journal and the Florilegium are in Settings to be chosen (build 93 note 9), so a search finds them there too.
 ];
 
+/** The books' other names, as readers type them: the Septuagint's, the West's, and a Gospel said in full. */
+const BOOK_NAMES: Readonly<Record<string, readonly string[]>> = {
+  "1-samuel": ["1 Kingdoms"],
+  "2-samuel": ["2 Kingdoms"],
+  "1-kings": ["3 Kingdoms"],
+  "2-kings": ["4 Kingdoms"],
+  "1-chronicles": ["1 Paralipomenon"],
+  "2-chronicles": ["2 Paralipomenon"],
+  psalms: ["Psalter"],
+  "song-of-solomon": ["Song of Songs", "Canticle of Canticles"],
+  sirach: ["Ecclesiasticus", "Wisdom of Sirach"],
+  matthew: ["Gospel of Matthew"],
+  mark: ["Gospel of Mark"],
+  luke: ["Gospel of Luke"],
+  john: ["Gospel of John"],
+  acts: ["Acts of the Apostles"],
+  revelation: ["Apocalypse"],
+};
+const ORDINAL = ["", "First", "Second", "Third"];
+
+/** And one with a number as it is said aloud: "First Corinthians". */
+function bookNames(slug: string, name: string): readonly string[] {
+  const n = /^(\d) (.+)$/.exec(name);
+  return [...(BOOK_NAMES[slug] ?? []), ...(n && ORDINAL[Number(n[1])] ? [`${ORDINAL[Number(n[1])]} ${n[2]}`] : [])];
+}
+
 export async function buildSearchCorpus(): Promise<SearchItem[]> {
   const items: SearchItem[] = [];
 
-  for (const b of BOOKS) {
+  for (const [at, b] of BOOKS.entries()) {
+    const names = bookNames(b.slug, b.name);
     items.push({
       id: `book-${b.slug}`,
       label: b.name,
+      ...(names.length ? { names } : {}),
+      standing: bookStanding(b.name, at),
       labelKey: `bible.books.${b.slug}`,
       sublabelKey: "bible.chapterCount",
       sublabelCount: b.chapters,
@@ -184,8 +215,9 @@ export async function buildSearchCorpus(): Promise<SearchItem[]> {
       sublabel: s.epithet,
       href: `/saints/${s.slug}`,
       group: "Saints",
+      keywords: s.byname || undefined,
       // His other names too: "Gregory Nazianzen", "Moses the Black", "Mother of God".
-      keywords: [s.byname, ...askedAs(s.slug)].filter(Boolean).join(" ") || undefined,
+      ...(askedAs(s.slug).length ? { names: askedAs(s.slug) } : {}),
       // The icon the saint's own page shows, so the search can draw the
       // saint by the face in it (1.8, r3-12: "the saints by their faces").
       ...(s.iconUrl ? { picture: s.iconUrl } : {}),
@@ -413,7 +445,11 @@ export async function buildSearchCorpus(): Promise<SearchItem[]> {
       seen.add(item.href);
       return true;
     })
-    .map((item) => (!item.picture && PAGE_PICTURES[item.href] ? { ...item, picture: PAGE_PICTURES[item.href] } : item));
+    .map((item) => {
+      const picture = item.picture ?? PAGE_PICTURES[item.href];
+      const standing = item.standing ?? kindStanding(item.id);
+      return { ...item, ...(picture ? { picture } : {}), ...(standing ? { standing } : {}) };
+    });
 }
 
 /**

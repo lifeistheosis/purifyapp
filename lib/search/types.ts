@@ -20,8 +20,10 @@ export type SearchItem = {
   sublabel?: string;
   href: string;
   group: SearchGroup;
-  /** Extra terms folded into matching (bynames, alternate names). */
+  /** Extra terms folded into matching (bynames, what a page is for). */
   keywords?: string;
+  /** Its other names, a saint's (lib/saints/nameForms.ts, askedAs) or a book's: each finds it as its own name does. */
+  names?: readonly string[];
   /**
    * The catalog key `label` was read from, where it was read from one. The
    * list is written in English for every language; with the key the palette
@@ -45,7 +47,8 @@ export type SearchItem = {
   picture?: string;
   /**
    * For a saint: how much the Church keeps him, so that of several with one
-   * name the one a reader means comes first (./standing.ts).
+   * name the one a reader means comes first; for any other row, how likely it
+   * is what its name means (./standing.ts).
    */
   standing?: number;
   /**

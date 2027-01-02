@@ -166,17 +166,57 @@ describe("doors and kinds", () => {
 });
 
 describe("what a query finds", () => {
-  it("ranks a name beginning with the words, then a word of the name, then a name holding them, then the rest", () => {
+  it("ranks what is called by the words, then a name that holds them, then the rest of the row, then letters inside a word", () => {
     const list: SearchRow[] = [
-      { id: "d", label: "Something else", href: "/d", group: "Other", line: "the theosis of man" },
-      { id: "c", label: "Pretheosis", href: "/c", group: "Other" },
-      { id: "b", label: "On Theosis", href: "/b", group: "Other" },
-      { id: "a", label: "Theosis", href: "/a", group: "Other" },
+      { id: "e", label: "Something else", href: "/e", group: "Other", line: "the theosis of man" },
+      { id: "f", label: "Pretheosis", href: "/f", group: "Other" },
+      { id: "d", label: "The Theosises", href: "/d", group: "Other" },
+      { id: "c", label: "On Theosis", href: "/c", group: "Other" },
+      { id: "b", label: "The Theosis of man", href: "/b", group: "Other" },
+      { id: "a", label: "Theosis", href: "/a", group: "Other", standing: 1 },
     ];
-    expect(ids(rank(prepare(list), "theosis"))).toEqual(["a", "b", "c", "d"]);
+    expect(ids(rank(prepare(list), "theosis"))).toEqual(["a", "b", "c", "d", "e", "f"]);
     // A word's start in any script, not only in Latin letters.
     const greek: SearchRow[] = [{ id: "g", label: "Οἱ Ψαλμοί", href: "/g", group: "Bible" }];
     expect(ids(rank(prepare(greek), "ψαλμ"))).toEqual(["g"]);
+  });
+
+  it("opens on what a reader means by a word (N18: each of these was wrong until January 2027)", () => {
+    const first: [string, string][] = [
+      // The sixth, after every saint who has her name.
+      ["mary", "saint-theotokos"],
+      ["virgin", "saint-theotokos"],
+      // After Psalms 50, 117 and 135.
+      ["psalm", "book-psalms"],
+      // After St. Juliana of Nicomedia.
+      ["nic", "saint-nicholas-the-wonderworker"],
+      ["ni", "saint-nicholas-the-wonderworker"],
+      // Not in the list at all.
+      ["pray", "page-prayers"],
+      ["bible", "page-bible"],
+      ["song of songs", "book-song-of-solomon"],
+      ["apocalypse", "book-revelation"],
+      // By an epithet: St. Sofian, "Iconographer", and St. Christopher.
+      ["icon", "dictionary-icon"],
+      ["christ", "topic-the-resurrection"],
+      ["fast", "page-fasting"],
+      ["john", "book-john"],
+      ["peter", "saint-apostle-peter"],
+      ["jesus prayer", "rule-jesus-prayer"],
+    ];
+    for (const [q, id] of first) expect(ids(find(q))[0], q).toBe(id);
+    expect(ids(find("gospel")).slice(0, 4)).toEqual(["book-matthew", "book-mark", "book-luke", "book-john"]);
+    expect(ids(find("peter")).slice(0, 3)).toEqual(["saint-apostle-peter", "book-1-peter", "book-2-peter"]);
+  });
+
+  it("leaves out the letters inside a word when they are few and something else answers", () => {
+    // "lent" gave Valentinianism second; "shop" gave every Bishop.
+    expect(ids(find("lent"))).not.toContain("heresy-valentinianism");
+    expect(find("shop").filter((r) => /bishop/i.test(r.label))).toEqual([]);
+    const german: SearchRow[] = [{ id: "a", label: "Abendgebete", href: "/a", group: "Prayers" }, { id: "b", label: "Gebete", href: "/b", group: "Prayers" }];
+    expect(ids(rank(prepare(german), "gebet"))).toEqual(["b", "a"]);
+    // Alone, they still answer.
+    expect(ids(rank(prepare(german), "bend"))).toEqual(["a"]);
   });
 
   it("puts a typed reference first, and a book only an abbreviation names after it", () => {
