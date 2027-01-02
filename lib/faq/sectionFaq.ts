@@ -13,6 +13,8 @@
 //
 // Pure: no React, no window. lib/faq/__tests__/sectionFaq.test.ts holds it.
 
+import { TEST_BUILD } from "@/lib/build/testBuild";
+
 export const SECTIONS = ["prayers", "saints", "calendar", "bible", "councils", "theology", "history", "chants", "catechism", "community", "shop"] as const;
 
 export type SectionId = (typeof SECTIONS)[number];
@@ -52,11 +54,20 @@ export const SECTION_FAQ: Record<SectionId, readonly SectionQuestion[]> = {
     { q: "faq.nestle.q", a: ["ui.weStartedWithRobinsonS"] },
     { q: "sectionFaq.bible.listen.q", a: ["sectionFaq.bible.listen.a"] },
   ],
-  councils: [
-    { q: "sectionFaq.councils.source.q", a: ["sectionFaq.councils.source.a"] },
-    { q: "sectionFaq.councils.notes.q", a: ["sectionFaq.councils.notes.a"] },
-    MISTAKE,
-  ],
+  // In a test build what a council is comes first (2.1, N39), in words that wait for his priest.
+  councils: TEST_BUILD
+    ? [
+        { q: "clarity.faq.what.q", a: ["clarity.faq.what.a1", "clarity.faq.what.a2", "clarity.faq.what.a3"] },
+        { q: "clarity.faq.all.q", a: ["clarity.faq.all.a"] },
+        { q: "sectionFaq.councils.source.q", a: ["sectionFaq.councils.source.a"] },
+        { q: "clarity.faq.who.q", a: ["clarity.faq.who.a"] },
+        MISTAKE,
+      ]
+    : [
+        { q: "sectionFaq.councils.source.q", a: ["sectionFaq.councils.source.a"] },
+        { q: "sectionFaq.councils.notes.q", a: ["sectionFaq.councils.notes.a"] },
+        MISTAKE,
+      ],
   theology: [{ q: "sectionFaq.theology.source.q", a: ["sectionFaq.theology.source.a"] }, MISTAKE],
   history: [{ q: "sectionFaq.history.source.q", a: ["sectionFaq.history.source.a"] }, MISTAKE],
   chants: [

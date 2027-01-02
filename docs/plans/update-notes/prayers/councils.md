@@ -1,6 +1,6 @@
 # The councils, for somebody who does not know what a council is (N39)
 
-Words and order only, in English. Nothing is drawn, and nothing in the app is changed. The hard words, each in plain ones: `councils-notes.md`.
+Every word, in English, and what each rests on. **Built on January 2, in test builds alone** (`README.md`, N39), since his priest reads the words first. The hard words, each in plain ones: `councils-notes.md`.
 
 His words: "certain sections should use a clarity level. i.e people who don't know what Ecumenical councils should get a revised version of the Ecumenical councils section that has a footnote or beginner level system to understand what certain pre assumptions are talking about".
 
@@ -167,15 +167,15 @@ Nothing above is new teaching. Each line says what a text already says, and all 
 
 **I recommend the councils first, then the Creed and the heresies,** because the same notes serve all three. Each other section then asks only for its own missing words.
 
-## For whoever builds it
+## How it is built
 
-- **The part exists:** `components/bible/GlossedText.tsx` with `lib/bible/glossary.ts`, and its rule about what is marked. Two changes: one mark for a word at its first place on a page, and it must live beside the source numbers and the saints' links of the account (`marked`, `named`).
-- **Who is Orthodox:** `readerTypeOf` and `saidOrthodox` in `lib/onboarding/readerType.ts`, as Discover uses them. Somebody who has said nothing gets the plain words.
-- **One list of notes for the whole app.** `councils-notes.json` is its first part. The dictionary's hundred terms are longer: it gains these as its short line, so that a word is never explained in two ways.
-- **Languages:** the list, the "i" and the seven openings are about 1,160 words, in all 21 once the English has its yes. So a reader without English gets each council in their own language for the first time: today the accounts are in English for everyone. The notes stay English, as the words they explain.
-- **Room in the app:** about 50 KB for the notes, before packing, fetched with a council's page and not packed into each one.
-- **A word that means something else** in one place carries no mark there: the note's own `not` list names those places ("the word homoousios" is not God the Word).
-- **Tests:** `node docs/plans/update-notes/prayers/check.mjs` holds every note to the pages, and the words of this paper to the rules. It goes into the app's own tests with the notes.
+- **The notes:** `data/clarity/councils.json`, the first part of one list for the whole app. The dictionary's hundred terms are longer: they gain these as their short line, so that a word is never explained in two ways.
+- **Where a mark stands:** `lib/clarity/notes.ts`, read while a page is built. A word is marked once on a page, at its first place, and the longest form wins. Where it means something else, the note's own `not` names the place ("the word homoousios" is not God the Word). Source numbers and saints' links stay as they were.
+- **The note opens under its own paragraph,** one at a time, and the text above it never moves (`components/clarity/HardWords.tsx`). Not a window over the text, as the Bible's word card is: a stranger taps five words in one paragraph, and would lose their place five times.
+- **Who begins with it on:** `lib/clarity/level.ts`. Everybody but a reader who has said that they are Orthodox. One choice for every section that has the row, kept on the phone alone.
+- **Languages:** the list, the "i" and the seven openings are 60 lines, about 1,100 words, waiting in `lib/i18n/waiting/clarity` for Admin's chat. So a reader without English gets each council in their own language for the first time: today the accounts are in English for everyone. The notes stay English, as the words they explain.
+- **Another section** (the Creed, the heresies) gives its page `markerFor(...)` with its own notes, and the row `PlainWords`. Nothing else is new.
+- **What holds it:** `lib/clarity/__tests__/notes.test.ts` in the app's own tests, `check.mjs` here for the paper, and the walk's section 98.
 
 ## For the clergy check
 
