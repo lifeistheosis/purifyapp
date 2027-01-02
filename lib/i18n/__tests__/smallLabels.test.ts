@@ -271,7 +271,7 @@ describe("the feasts that move with Pascha", () => {
   it("read to an English reader exactly as they did", () => {
     for (const saint of SAINTS) {
       if (!saint.feastDays.some((feast) => MOVABLE_FEAST_KEYS.has(feast))) continue;
-      expect(feastDaysIn(saint.feastDays, "en", "long", (key) => EN[key]), saint.slug).toBe(saint.feastDays.join(" · "));
+      expect(feastDaysIn(saint.feastDays, "en", "long", (key) => EN[key]), saint.slug).toBe(saint.feastDays.map((day) => (/^[A-Z][a-z]+ \d{1,2}$/.test(day) ? day.replace(" ", "\u00a0") : day)).join(" · "));
     }
   });
 
@@ -291,7 +291,7 @@ describe("the feasts that move with Pascha", () => {
     expect(draw("el")).toContain(` · ${el["saints.movableFeast.thirdSundayOfPascha"]}`);
     expect(draw("el")).not.toContain("Third Sunday of Pascha");
     expect(draw("el")).not.toContain("July");
-    expect(draw("en")).toContain("July 22 · Third Sunday of Pascha");
+    expect(draw("en")).toContain("July\u00a022 · Third Sunday of Pascha");
   });
 
   it("stay as the profile wrote them when no catalog is handed over", () => {

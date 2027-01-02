@@ -15,7 +15,9 @@ import { SourceList, marked } from "@/components/citations/Marked";
 import { SourceLine } from "@/components/citations/SourceLine";
 import { MessagesProvider } from "@/components/i18n/MessagesProvider";
 import { citeWords, type ShownCite } from "@/lib/citations/cite";
+import { shownWork, workFile } from "@/lib/citations/shown";
 import { getMessages } from "@/lib/i18n";
+import { SAINTS } from "@/lib/saints/saints";
 
 type ProviderProps = Parameters<typeof MessagesProvider>[0];
 const render = (cite: ShownCite, code = "en") =>
@@ -73,6 +75,32 @@ describe("the line under a quotation", () => {
     expect(seen(untraced)).toBe("Not yet traced to its source");
     expect(untraced).not.toContain("href=");
     for (const code of ["ru", "ar", "ka"]) expect(seen(render({ kind: "untraced" }, code))).toBe(getMessages(code)["cite.untraced"]);
+  });
+});
+
+describe("the place inside a book", () => {
+  const line = (saint: string, work: string, section: number) => shownWork({ saint, work, section, paragraph: 0 });
+
+  it("says the title of an oration once, and the number it is cited by", () => {
+    expect(line("gregory-theologian", "funeral-oration-on-basil", 20)).toMatchObject({
+      author: "St. Gregory the Theologian",
+      work: "Funeral Oration on the Great S. Basil, Bishop of Cæsarea in Cappadocia",
+      place: "Oration XLIII, 20",
+    });
+    // Its full title is longer than the one on its cover.
+    expect(line("gregory-theologian", "in-defence-of-his-flight", 1)?.place).toBe("Oration II, 1");
+  });
+
+  it("says no book's title a second time", () => {
+    const twice: string[] = [];
+    for (const s of SAINTS) {
+      for (const w of s.works) {
+        const first = workFile(s.slug, w.slug)?.sections?.[0];
+        const shown = first ? line(s.slug, w.slug, first.n) : null;
+        if (shown && shown.place.includes(`(${shown.work}`)) twice.push(`${s.slug}/${w.slug}: ${shown.place}`);
+      }
+    }
+    expect(twice).toEqual([]);
   });
 });
 

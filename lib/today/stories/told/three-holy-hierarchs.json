@@ -1,0 +1,55 @@
+{
+  "slug": "three-holy-hierarchs",
+  "minutes": 1,
+  "cards": [
+    {
+      "title": "The Three Holy Hierarchs",
+      "day": "January 30",
+      "text": "People are quarreling over which of three saints is the greatest. Then the three answer.",
+      "gloss": "Hierarchs: bishops, each the chief shepherd of the Christians of a place"
+    },
+    {
+      "scene": "constantinople",
+      "text": "This is Constantinople, over nine hundred years ago. The three died long before, and people still love their words.",
+      "gloss": "Constantinople: the emperor’s city, today Istanbul"
+    },
+    {
+      "text": "Basil cared for the hungry and the sick. Gregory, his friend, is called the Theologian for his words about God. John’s preaching gave him the name Chrysostom, golden mouth.",
+      "gloss": "Theologian: one who speaks of God"
+    },
+    {
+      "text": "The Church tells it this way. Some learned men put Basil first, others Gregory, others John. Then the people split: Basilians, Gregorians, Johnites."
+    },
+    {
+      "text": "At last the three appear to a good and learned bishop. We are one before God, they tell him. None of us is first, none second. Name one, and the other two follow.",
+      "gloss": "Bishop: St. John of Euchaita, a city in what is now Turkey"
+    },
+    {
+      "text": "Tell the people not to split over us. We worked for peace, and still do. Give us one feast together. Then the three rise to heaven in light, calling each other by name.",
+      "gloss": "Feast: a saint’s day in the Church’s year"
+    },
+    {
+      "text": "The bishop tells the people. They trust him, and the quarrel ends. January 30 becomes the feast of all three."
+    },
+    {
+      "text": "We still have the bishop’s sermon on the three. John, he says, you never owned two coats, and taught us to share. Why do you have two feasts a year, and your equals one each?",
+      "gloss": "John: John Chrysostom. Two feasts a year: November 13 and January 27"
+    },
+    {
+      "text": "John will share, the bishop answers. You gave us the thought of this feast, he tells the three, and made it sure by appearing."
+    },
+    {
+      "title": "Take this with you today",
+      "text": "Seven hundred years earlier, Gregory said of Basil and himself: “We struggled, not each to gain the first place for himself, but to yield it to the other; for we made each other’s reputation to be our own.”",
+      "gloss": "Yield: give up. Reputation: good name",
+      "cite": { "kind": "work", "saint": "gregory-theologian", "work": "funeral-oration-on-basil", "section": 20, "paragraph": 1 },
+      "by": "St. Gregory the Theologian, of St. Basil and himself",
+      "shown": { "kind": "father", "href": "/saints/gregory-theologian/funeral-oration-on-basil#p-20-1", "author": "St. Gregory the Theologian", "work": "Funeral Oration on the Great S. Basil, Bishop of Cæsarea in Cappadocia", "place": "Oration XLIII, 20" }
+    }
+  ],
+  "doors": {
+    "orthodox": { "label": "How Gregory and Basil became friends", "href": "/saints/gregory-theologian/funeral-oration-on-basil#p-15-0" },
+    "learning": { "label": "Read the life of John Chrysostom", "href": "/saints/john-chrysostom" },
+    "new": { "label": "Who is the greatest? Jesus answers", "href": "/bible/matthew/18#v1" }
+  }
+}

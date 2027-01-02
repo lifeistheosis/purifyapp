@@ -47,6 +47,20 @@ export const CREDITED_SAINT_PICTURES: Readonly<Record<string, SaintPictureCredit
     deed: "https://creativecommons.org/licenses/by/4.0/",
     source: "https://www.blagofund.org/Archives/StaroNagorichane/Pictures/Interior/Nave/East_columns/SNAGORICANE_1_080A5498.html",
   },
+  "/saints/icons/apostle-onesimus.v2.jpg": {
+    name: "BLAGO Fund",
+    kind: "photograph",
+    licence: "CC BY 4.0",
+    deed: "https://creativecommons.org/licenses/by/4.0/",
+    source: "https://www.blagofund.org/Archives/Pec/Narthex/Pictures/EasternNave/1stBay/EastWall/2ndzone/IMG_2266.html",
+  },
+  "/saints/icons/cyrus-and-john.v2.jpg": {
+    name: "BLAGO Fund",
+    kind: "photograph",
+    licence: "CC BY 4.0",
+    deed: "https://creativecommons.org/licenses/by/4.0/",
+    source: "https://www.blagofund.org/Archives/Decani/Church/Pictures/Frescoes/Nave/West_Bay/Northeast_Arch/CX4K2722.html",
+  },
   "/saints/icons/vincent-of-zaragoza.jpg": {
     name: "Branko Jovanović, BLAGO Fund",
     kind: "photograph",

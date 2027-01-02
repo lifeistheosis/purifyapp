@@ -67,6 +67,7 @@ const PAGES: Record<string, { name: string; in: string }> = {
   "/terms": { name: "terms.eyebrow", in: "app/(app)/terms/page.tsx" },
   "/theology": { name: "nav.discoverMenu.theology", in: "app/(app)/theology/page.tsx" },
   "/topics": { name: "discover.tile.topics", in: "app/(app)/topics/page.tsx" },
+  "/vault": { name: "vaultNew.title", in: "components/usersVault/VaultPage.tsx" },
   "/walkthroughs": { name: "walk.hubTitle", in: "app/(app)/walkthroughs/page.tsx" },
   "/whats-new": { name: "nav.whatsNew", in: "app/(app)/whats-new/page.tsx" },
 };
@@ -131,7 +132,9 @@ describe("each page has one name (his note 5)", () => {
       if (!page) continue;
       if (NOT_A_NAME[`${href} ${WORDS.en[key]}`]) continue;
       for (const [locale, words] of Object.entries(WORDS)) {
-        if (!named(words[key], words[page.name], locale)) wrong.push(`${locale}: ${from.split("/").pop()} says "${words[key]}" and ${href} says "${words[page.name]}"`);
+        // A name that waits for its languages is the English one there, on the link and on the page (lib/i18n/waiting/).
+        const say = (k: string) => words[k] ?? WORDS.en[k];
+        if (!named(say(key), say(page.name), locale)) wrong.push(`${locale}: ${from.split("/").pop()} says "${say(key)}" and ${href} says "${say(page.name)}"`);
       }
     }
     expect(wrong).toEqual([]);

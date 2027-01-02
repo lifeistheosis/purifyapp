@@ -51,5 +51,7 @@
   {"file": "matrona-of-constantinople.v2.jpg", "from": "https://www.blagofund.org/Archives/Decani/Church/Pictures/Frescoes/Narthex/Central_Nave/East_Dome_-_Calendar/CX4K3487.html", "copy": "1600x2399", "cut": [86, 452, 372, 496], "made": "372x496", "quality": 80},
   {"file": "paramonus-and-the-370.v2.jpg", "from": "https://www.blagofund.org/Archives/Decani/Church/Pictures/Frescoes/Narthex/Central_Nave/Central_Dome_-_Calendar/CX4K3397.html", "copy": "1600x2399", "cut": [445, 665, 650, 867], "made": "450x600", "quality": 80},
   {"file": "marina-the-great-martyr.v3.jpg", "from": "https://www.blagofund.org/Archives/Karan/Church/Pictures/Nave/Western_bay/IMG_1504.html", "copy": "1600x1067", "cut": [436, 52, 745, 993], "made": "450x600", "quality": 80},
-  {"file": "vincent-of-zaragoza.jpg", "from": "https://www.blagofund.org/Archives/Poganovo/Pictures/Church/Inside/Nave/Southern_choir/POGANOVO_1_080A4570.html", "copy": "2000x1334", "cut": [495, 40, 945, 1260], "made": "450x600", "quality": 80}
+  {"file": "vincent-of-zaragoza.jpg", "from": "https://www.blagofund.org/Archives/Poganovo/Pictures/Church/Inside/Nave/Southern_choir/POGANOVO_1_080A4570.html", "copy": "2000x1334", "cut": [495, 40, 945, 1260], "made": "450x600", "quality": 80},
+  {"file": "cyrus-and-john.v2.jpg", "from": "https://www.blagofund.org/Archives/Decani/Church/Pictures/Frescoes/Nave/West_Bay/Northeast_Arch/CX4K2722.html", "copy": "1600x2399", "cut": [395, 335, 975, 1300], "made": "450x600", "quality": 80},
+  {"file": "apostle-onesimus.v2.jpg", "from": "https://www.blagofund.org/Archives/Pec/Narthex/Pictures/EasternNave/1stBay/EastWall/2ndzone/IMG_2266.html", "copy": "1600x1067", "cut": [520, 80, 660, 880], "made": "450x600", "quality": 80}
 ]}
