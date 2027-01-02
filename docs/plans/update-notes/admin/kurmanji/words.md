@@ -306,6 +306,72 @@ Purify, Purify Plus, Purify Pro, EIKON, App Store, Google Play, Apple, Google, D
 | child | zarok | mf | |
 | life | jiyan | f | |
 
+## Settled while the lines were written
+
+These came up as the lines were written and read. They bind like the tables above.
+
+| English | Kurmanji | g | Note |
+|---|---|---|---|
+| archbishop, archdiocese | sermetran, sermetranî | m, f | |
+| metropolitan | metropolît | m | the title; a bishop in general is metran |
+| patriarchate | patrîkxane | f | |
+| see (a bishop's) | kursî | f | kursiya Sermetran |
+| locum tenens | cîgir | m | successor: cihgir |
+| exarch | eksarx | m | |
+| Holy Synod | Sînoda Pîroz | f | Most Holy Synod: Sînoda Herî Pîroz |
+| historian | dîroknas | mf | |
+| archangel | sermilyaket | m | |
+| evangelist | mizgînvan | m | |
+| chanter, cantor | îlahîbêj | mf | |
+| layman | ji gelê Dêrê | | |
+| jurisdiction | desthilata dêrê | f | desthilatên dêrê |
+| altar, icon screen | gorîgeh, dîwarê îkonan | f, m | |
+| to honour, to venerate, to worship | rûmet, rêzgirtin, perestin | | three words, never one for another |
+| to confess (the faith) | eşkere kirin | | to refute: pûç kirin |
+| Eucharist | Qurbana Pîroz | f | Communion: Komunyona Pîroz |
+| Vigil | Ayîna Şiyariyê | f | Small Compline: Ayîna Şevê ya Biçûk |
+| dismissal | pîrozkirina dawî | f | |
+| diptych | dîptîk | f | |
+| homily, sermon, conference | gotar, waz, gotûbêj | | |
+| florilegium | gulbijêrk | f | |
+| interlinear | navrêzî | | |
+| the passions | hewesên nefsê | pl | |
+| allowed, not allowed (a fast) | destûra masî heye, destûra masî tune | f | |
+| fell asleep, reposed | koça dawî | f | in a whole sentence: di Xudan de razane |
+| Saturday of the Souls | Şemiyeke Canan | f | |
+| the Terrifying Judgement | Dîwana Tirsnak | f | the chant |
+| a quoted passage | jêgirtin | f | |
+| public domain | milkê giştî | m | |
+| traditional | kevneşopî | | the word of a date in Orthodox History |
+| Your Vault | Xezîneya te | f | |
+| stone, arch, badge | kevir, kevan, rozet | m, m, f | of the Vault |
+| Spark, Candle, Lamp, Crown, All flame | Çirûsk, Mûm, Çira, Tac, Tev Agir | | the steps of a streak |
+| circle, group | xelek, kom | f | in Community |
+| a prayer answered | dua qebûl bû | | |
+| reaction | bertek | f | |
+| the feed | lîsteya nivîsan | f | |
+| the page Today | rûpela Îro | f | |
+| button | bişkok | f | a switch too |
+| menu | menu | f | |
+| guide | rêbername | f | a person who leads: rêber |
+| About | Derbarê Purify de | | a tab: Agahî |
+| details | hûrgilî | pl | |
+| tap, hold | li … bitikîne, tiliya xwe li ser bihêle | | |
+| sync | senkronîze bike | | |
+| browser, session | gerok, danişîn | f | |
+| import, export | bîne hundir, derxîne | | |
+| by default | Heke tu tiştekî neguherînî | | or: Heta ku tu wan venekî, girtî ne |
+| left, remaining | maye, mane | | one, several |
+| privacy policy | Siyaseta Nepeniyê | f | Terms: Mercên Bikaranînê |
+| buyer, seller | xerîdar, firoşkar | mf | |
+| dispatch, shipping, delivery | birêkirin, şandin, gihandin | f | |
+| receipt, subtotal | meqbûz, bihayê berheman | f, m | |
+| {percent}% off | {percent}% erzantir | | |
+| restore a purchase | Kirînên berê bîne vir | | |
+| printed and mounted | çapkirî û li ser texte zeliqandî | | |
+| jewelry, censer | xişir, bixûrdank | | |
+| a range, from and to | ji … heta … | | never a dash; two dates: di navbera … û … de |
+
 ## The menu, as it stands
 
 Îro (Today), Dua (Prayers), Pirtûka Pîroz (Bible), Ezîz (Saints), Pirtûkxane (Library), Îlahî (Chants), Salname (Calendar), Konsîl (Councils), Teolojî (Theology), Bingeh (Foundations), Dîroka Ortodoks (Orthodox History), Civak (Community), Kampanyayên Duayê (Prayer Campaigns), Rêberên Xwendinê (Walkthroughs), Keşf (Discover), Dikan (Shop), Rojnivîsk (Journal), Profîl (Profile), Hesab (Account), Eyar (Settings), Piştgirî (Support), Lêgerîn (Search), Plus, Pro. A line that sends a reader to one of these uses the same word with a capital: "di Eyaran de", "di Duayan de".

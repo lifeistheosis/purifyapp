@@ -12,8 +12,8 @@
 // caller already set is kept.
 //
 // The switch of a build for Ven's own phone (lib/build/testBuild.ts) is set empty here unless someone set it. Next writes
-// a public setting into the pages only when it is set, and only then can it leave out what stands behind it: unset, the
-// website carried the words no native reader has read (lib/i18n/unread/) in a file that nothing opens.
+// a public setting into the pages only when it is set, and only then can it leave out what stands behind it, such as the
+// words no native reader has read (lib/i18n/unread/): built so, the website holds not one of those lines.
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 
