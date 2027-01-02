@@ -110,6 +110,8 @@ export const SCREENS = [
   "community",
   "parishes",
   "sign-in",
+  // Purify Wrapped (N85): the reader's own year, told once it is over.
+  "wrapped",
   // Purify itself.
   "plus",
   "whats-new",
@@ -236,6 +238,7 @@ const RULES: readonly (readonly [string, ScreenKey])[] = [
   ["/settings/reading-mode", "settings"],
   // Settings' parts (2.1, round 12, 7).
   ["/settings/*", "settings"],
+  ["/wrapped", "wrapped"],
   ["/u/*", "profile"],
   // A shared journal page (1.9, step 3): a page of the journal, read by its visitor.
   ["/p/*", "journal"],

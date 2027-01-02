@@ -119,6 +119,7 @@ export const SCREEN_NAMES: Record<ScreenKey, string> = {
   parishes: "Parishes",
   "sign-in": "Signing in",
   plus: "Purify Plus",
+  wrapped: "Purify Wrapped",
   "whats-new": "What's new",
   about: "About Purify",
   faq: "Questions and answers",
