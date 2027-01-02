@@ -43,6 +43,7 @@
 import { countPricingBought, markAccountFrom } from "@/lib/analytics/moreCount";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import {
   initBilling,
   getPlusPackages,
@@ -90,7 +91,7 @@ import { cn } from "@/lib/cn";
 import { useAndroidBack } from "@/lib/platform/useAndroidBack";
 import { LegalLink } from "@/components/legal/LegalLink";
 
-type Phase = "loading" | "signed-out" | "unavailable" | "ready" | "subscribed";
+type Phase = "loading" | "signed-out" | "no-signal" | "unavailable" | "ready" | "subscribed";
 export type Tier = "plus" | "pro";
 
 /** A message in the dock, said in the reader's language. */
@@ -169,9 +170,12 @@ export function PlusPaywall() {
       const supabase = createClient();
       const {
         data: { user },
+        error,
       } = await supabase.auth.getUser();
       if (!user) {
-        setPhase("signed-out");
+        // Not reached is not signed out: with no signal a reader signed in on this phone was told to sign in (found with the
+        // update notes' N72). The website tells the two apart the same way (WebPaywall.tsx).
+        setPhase(isAuthRetryableFetchError(error) && readLocalSessionUser() ? "no-signal" : "signed-out");
         return;
       }
       if (!(await initBilling(user.id))) {
@@ -212,6 +216,17 @@ export function PlusPaywall() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
   }, [isNative, load]);
+
+  const again = useCallback(() => {
+    setPhase("loading");
+    void load();
+  }, [load]);
+  // With the signal back the store is asked again, by itself.
+  useEffect(() => {
+    if (phase !== "no-signal") return;
+    window.addEventListener("online", again);
+    return () => window.removeEventListener("online", again);
+  }, [phase, again]);
 
   const pkgs = tier === "pro" ? proPkgs : plusPkgs;
   const offers = tier === "pro" ? proOffers : plusOffers;
@@ -291,10 +306,15 @@ export function PlusPaywall() {
     foot = <SignedOutFoot place="store" />;
   } else if (phase === "loading") {
     foot = <WaitingFoot place="store" />;
-  } else if (phase === "unavailable") {
+  } else if (phase === "no-signal" || phase === "unavailable") {
     foot = (
       <PaywallFoot>
-        <p className="ui-line">{t("plus.screen.unavailable")}</p>
+        <p className="ui-line">{t(phase === "no-signal" ? "auth.noSignal" : "plus.screen.unavailable")}</p>
+        {phase === "no-signal" ? (
+          <button type="button" onClick={again} className="tap-press ui-quiet mt-4">
+            {t("error.tryAgain")}
+          </button>
+        ) : null}
       </PaywallFoot>
     );
   } else if (phase === "subscribed") {
@@ -325,7 +345,7 @@ export function PlusPaywall() {
       onTier={onTier}
       place="store"
       owned={phase === "subscribed" ? "pro" : active === "plus" ? "plus" : null}
-      word={phase === "unavailable"}
+      word={phase === "unavailable" || phase === "no-signal"}
     >
       {foot}
     </TierScreen>

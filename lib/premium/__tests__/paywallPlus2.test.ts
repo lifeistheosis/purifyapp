@@ -473,6 +473,17 @@ describe("the apps' screen and the Pro rows, in every language", () => {
     expect(bare("components/billing/KeptPaywall.tsx")).toContain("{t(PRO_TERMS)}");
   });
 
+  it("say there is no signal, and never ask a reader who is signed in to sign in, until the signal is back", () => {
+    // Without one, the account's address cannot be reached and gives no user: the screen said "Sign in to continue" to a reader
+    // whose sign-in was on the phone (found with the update notes' N72).
+    const screen = bare("components/billing/PlusPaywall.tsx");
+    expect(screen).toContain('setPhase(isAuthRetryableFetchError(error) && readLocalSessionUser() ? "no-signal" : "signed-out");');
+    expect(screen).toContain('t(phase === "no-signal" ? "auth.noSignal" : "plus.screen.unavailable")');
+    expect(screen).toMatch(/if \(phase !== "no-signal"\) return;[\s\S]{0,160}window\.addEventListener\("online", again\);/);
+    expect(screen).toMatch(/phase === "no-signal" \? \(\s*<button type="button" onClick=\{again\}[\s\S]{0,90}t\("error\.tryAgain"\)/);
+    for (const [lang, m] of Object.entries(CATALOGS)) for (const key of ["auth.noSignal", "error.tryAgain"] as const) expect(m[key]?.trim(), `${lang} ${key}`).toBeTruthy();
+  });
+
   it("draw the states around the ready one in the reader's language", () => {
     for (const lang of ["el", "ka", "pt"]) {
       const out = [

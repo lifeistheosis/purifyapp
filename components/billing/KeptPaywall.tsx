@@ -76,15 +76,17 @@ export function PaywallScreen({ children }: { children: ReactNode }) {
   return <div data-no-room="" className="dark-island flex min-h-full flex-col bg-page text-ink">{children}</div>;
 }
 
-/** The page's name and its line, with the choice of Plus or Pro (`children`) at the end of the name's own line, or under it where the two do not fit. */
+/** The page's name and its line, with the choice of Plus or Pro (`children`) at the end of the name's own line, or under the two with large letters. */
 export function PlusHead({ name, line, children, className }: { name: string; line: ReactNode; children?: ReactNode; className?: string }) {
+  const large = useLargeLetters();
   return (
     <header className={className} data-plus-head="">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <h1 className="text-[28px] leading-[1.15] text-ink">{name}</h1>
-        {children}
+        {large ? null : children}
       </div>
       <p className="ui-text mt-1 text-quiet">{line}</p>
+      {large && children ? <div className="mt-3">{children}</div> : null}
     </header>
   );
 }
