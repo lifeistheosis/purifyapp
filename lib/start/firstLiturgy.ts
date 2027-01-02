@@ -81,14 +81,14 @@ export const SOURCES: Record<SourceId, Source> = {
   },
   basil: {
     id: "basil",
-    label: line("start.liturgy.source.basil", "St Basil the Great, On the Holy Spirit"),
+    label: line("start.liturgy.source.basil", "St. Basil the Great, On the Holy Spirit"),
     edition: "Translated by Blomfield Jackson, Nicene and Post-Nicene Fathers, Series II, Vol. 8, edited by Philip Schaff and Henry Wace",
     href: "/saints/basil-the-great/on-the-holy-spirit#s27",
     file: "data/saints/basil-the-great/on-the-holy-spirit.json",
   },
   justin: {
     id: "justin",
-    label: line("start.liturgy.source.justin", "St Justin Martyr, the First Apology"),
+    label: line("start.liturgy.source.justin", "St. Justin Martyr, the First Apology"),
     edition: "Ante-Nicene Fathers, Vol. 1 (1885), edited by Alexander Roberts and James Donaldson",
     href: "/saints/justin-martyr/first-apology#s66",
     file: "data/saints/justin-martyr/first-apology.json",
@@ -102,7 +102,7 @@ export const SOURCES: Record<SourceId, Source> = {
   },
   corinthians: {
     id: "corinthians",
-    label: line("start.liturgy.source.corinthians", "St Paul, the First Epistle to the Corinthians"),
+    label: line("start.liturgy.source.corinthians", "St. Paul, the First Epistle to the Corinthians"),
     edition: "The King James Version",
     href: "/bible/1-corinthians/11#v5",
   },
@@ -191,7 +191,7 @@ export const CUSTOMS: Record<CustomId, Custom> = {
     id: "coverMany",
     line: line(
       "start.liturgy.custom.coverMany",
-      "Many women covering their hair with a scarf, a custom that goes back to St Paul (1 Corinthians 11:5). A visitor is welcome either way.",
+      "Many women covering their hair with a scarf, a custom that goes back to St. Paul (1 Corinthians 11:5). A visitor is welcome either way.",
     ),
     cites: ["corinthians"],
   },
@@ -461,7 +461,7 @@ export const PARTS: Record<PartId, Part> = {
         "before",
         "length",
         "How long it lasts",
-        "Usually about an hour and a half, sometimes closer to two hours, and longer on great feasts or when a bishop serves. On most Sundays it is the Divine Liturgy of St John Chrysostom; on the Sundays of Great Lent, the longer Liturgy of St Basil the Great.",
+        "Usually about an hour and a half, sometimes closer to two hours, and longer on great feasts or when a bishop serves. On most Sundays it is the Divine Liturgy of St. John Chrysostom; on the Sundays of Great Lent, the longer Liturgy of St. Basil the Great.",
       ),
       item(
         "before",
@@ -590,7 +590,7 @@ export const PARTS: Record<PartId, Part> = {
           why: {
             line: line(
               "start.liturgy.why.cross",
-              "The sign of the cross is among the oldest Christian practices. St Basil the Great counts it among the Church's unwritten traditions, received from the apostles.",
+              "The sign of the cross is among the oldest Christian practices. St. Basil the Great counts it among the Church's unwritten traditions, received from the apostles.",
             ),
             quotes: [
               {
@@ -612,7 +612,7 @@ export const PARTS: Record<PartId, Part> = {
           why: {
             line: line(
               "start.liturgy.why.standing",
-              "St Basil the Great explains why the Church prays standing on Sunday, and the First Ecumenical Council made it the rule for Sundays and for the fifty days from Pascha to Pentecost.",
+              "St. Basil the Great explains why the Church prays standing on Sunday, and the First Ecumenical Council made it the rule for Sundays and for the fifty days from Pascha to Pentecost.",
             ),
             quotes: [
               {
@@ -663,7 +663,7 @@ export const PARTS: Record<PartId, Part> = {
           why: {
             line: line(
               "start.liturgy.why.communion",
-              "In the second century St Justin Martyr wrote that the Eucharist is received only by those who share the Church's faith, have been baptized, and live as Christ taught.",
+              "In the second century St. Justin Martyr wrote that the Eucharist is received only by those who share the Church's faith, have been baptized, and live as Christ taught.",
             ),
             quotes: [
               {

@@ -276,7 +276,7 @@ export const HISTORY_ERAS: {
     from: 1261,
     to: 1453,
     blurb:
-      "The empire shrinks while theology deepens: hesychasm, St Gregory Palamas, the failed unions, and the last night of the City.",
+      "The empire shrinks while theology deepens: hesychasm, St. Gregory Palamas, the failed unions, and the last night of the City.",
   },
   {
     id: "ottoman",

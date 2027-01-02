@@ -13,14 +13,14 @@
     "anytime": true
   },
   "about": {
-    "what": "A hymn to the Most Holy Theotokos written by St Nectarios of Aegina: twenty-four lines that hail her by her titles, from \"O pure Virgin, Sovereign Lady\" to the prayer to be shown an heir of life eternal, each answered by the same refrain, \"Rejoice, unwedded Bride\".",
-    "history": "St Nectarios of Aegina (1846 to 1920) wrote it and printed it in 1905 in his Theotokarion, a small book of prayers and hymns to the Mother of God. It is a hymn of private devotion, not one of the hymns of the Church's services.",
+    "what": "A hymn to the Most Holy Theotokos written by St. Nectarios of Aegina: twenty-four lines that hail her by her titles, from \"O pure Virgin, Sovereign Lady\" to the prayer to be shown an heir of life eternal, each answered by the same refrain, \"Rejoice, unwedded Bride\".",
+    "history": "St. Nectarios of Aegina (1846 to 1920) wrote it and printed it in 1905 in his Theotokarion, a small book of prayers and hymns to the Mother of God. It is a hymn of private devotion, not one of the hymns of the Church's services.",
     "when": "Outside the services, at any hour. It belongs to no service of the Church, so it is not sung at the Liturgy, Vespers, Matins or the Hours. It is a hymn for prayer to the Theotokos at home and on the way."
   },
   "sources": [
     {
       "title": "Θεοτοκάριον, ἤτοι προσευχητάριον μικρόν",
-      "author": "St Nectarios of Aegina",
+      "author": "St. Nectarios of Aegina",
       "year": "1905",
       "url": "https://el.wikisource.org/wiki/%CE%91%CE%B3%CE%BD%CE%AE_%CE%A0%CE%B1%CF%81%CE%B8%CE%AD%CE%BD%CE%B5",
       "note": "The Greek of the hymn, all twenty-four lines, as Wikisource gives it from his Theotokarion, the twenty-second as \"Θερμῶς ἐπικαλοῦμαί σε, ναὲ ἡγιασμένε\", the line the singer sings."
@@ -291,7 +291,7 @@
           "en": "Rejoice, unwedded Bride."
         }
       ],
-      "wordsSource": "St Nectarios's Greek, as his Theotokarion (1905) prints it and Wikisource gives it. Heard line by line on 2026-11-29 by a speech model (Whisper large-v3, run on our own machine, nothing sent anywhere): all twenty-four lines in their order, each followed by the refrain. Sung Greek is heard only in part, so each line shows the printed line the singing follows. The transliteration and the English are ours.",
+      "wordsSource": "St. Nectarios's Greek, as his Theotokarion (1905) prints it and Wikisource gives it. Heard line by line on 2026-11-29 by a speech model (Whisper large-v3, run on our own machine, nothing sent anywhere): all twenty-four lines in their order, each followed by the refrain. Sung Greek is heard only in part, so each line shows the printed line the singing follows. The transliteration and the English are ours.",
       "translation": {
         "kind": "ours",
         "title": "Purify's English, line for line"

@@ -98,7 +98,7 @@ describe("the page stands whole from its first frame", () => {
 
   it("keeps each answer, and each change the reader makes", () => {
     // What is said anywhere of the prayers is said through settle, which keeps it: the page's answers too.
-    expect(push).toMatch(/const settle = useCallback\(\(next: KeptReminders\) => \{\s*setState\(next\);\s*keepNotifications\(\{ reminders: next \}\);/);
+    expect(push).toMatch(/const settle = useCallback\(\(next: KeptReminders\) => \{\s*setState\(next\);\s*setWaits\(changeWaits\(\)\);\s*keepNotifications\(\{ reminders: next \}\);/);
     expect(push.match(/\bsetState\(/g)).toHaveLength(1);
     // What is kept is what the switch shows once both answers are in: asked for, and arriving.
     expect(community).toMatch(/if \(read\) keepNotifications\(\{ community: on \}\);\s*\}, \[read, on\]\);/);

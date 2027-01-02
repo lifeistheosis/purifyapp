@@ -256,9 +256,9 @@ describe("the account's screens on a phone", () => {
       /<div className="hidden md:contents native-md-hidden"[^>]*>\s*<ProfileSettings \/>\s*<PushOptIn \/>\s*<AlertSwitches \/>\s*<EmailPreferences \/>\s*<\/div>/,
     );
     expect(data).not.toContain("PatronSaintPicker");
-    // Reminders, the other alerts beside them (N55), and email: the Notifications screen.
+    // Reminders, the Church's own days and the other alerts beside them (N55), and email: the Notifications screen.
     const notifications = code(`${SIGNED}/notifications/page.tsx`);
-    expect(notifications).toMatch(/<PushOptIn \/>\s*<AlertSwitches[^>]*\/>\s*<EmailPreferences[^>]*\/>/);
+    expect(notifications).toMatch(/<PushOptIn \/>\s*<ChurchDays[^>]*\/>\s*<AlertSwitches[^>]*\/>\s*<EmailPreferences[^>]*\/>/);
     // The patron saint: the Profile screen, on a phone; the left column, beside every section, on a computer.
     expect(code("components/profile/ProfileTabClient.tsx")).toMatch(/\{wide \? null : \(\s*<div className="space-y-4 md:hidden native-md-block">\s*\{awaited \? \(\s*outlines\s*\) : \(\s*<>\s*<ReaderCard whole \/>\s*<KeepTray \/>\s*<\/>\s*\)\}/);
     expect(code("components/account/AccountFrame.tsx").match(/<KeepTray \/>/g)).toHaveLength(1);

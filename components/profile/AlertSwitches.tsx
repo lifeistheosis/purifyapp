@@ -18,7 +18,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { SwitchRow } from "@/components/notifications/SwitchRow";
 import { CommunityPushSwitch } from "@/components/profile/CommunityPushSwitch";
 import { communityEnabled } from "@/lib/community/flags";
-import { clockLine } from "@/lib/notifications/clock";
+import { clockLine, endsOnce } from "@/lib/notifications/clock";
 import { keepNotifications, useKeptNotifications } from "@/lib/notifications/kept";
 import { fetchMyProfile } from "@/lib/profile/client";
 import type { MyProfile } from "@/lib/profile/publicProfile";
@@ -107,7 +107,7 @@ export function AlertSwitches({ className }: { className?: string }) {
         {row("updates", updates, t("notifications.alertsUpdates"), t("notifications.alertsUpdatesHint"))}
       </div>
       {communityEnabled() ? (
-        <p className="ui-caption mt-2.5 px-4">{t("notices.night", { from: clockLine(NIGHT_BEGINS, locale), to: clockLine(NIGHT_ENDS, locale) })}</p>
+        <p className="ui-caption mt-2.5 px-4">{endsOnce(t("notices.night", { from: clockLine(NIGHT_BEGINS, locale), to: clockLine(NIGHT_ENDS, locale) }))}</p>
       ) : null}
     </section>
   );
