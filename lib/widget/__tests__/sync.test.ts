@@ -76,7 +76,8 @@ describe("what the sync brings into the app's start", () => {
   });
 
   it("would see such an import if it came", () => {
-    expect(eager("lib/widget/state.ts")).toContain("@/lib/saints/iconRights");
+    expect(eager("lib/widget/state.ts")).toContain("./pictures");
+    expect(eager("lib/widget/pictures.ts")).toContain("@/lib/saints/iconRights");
     expect(eager("lib/widget/state.ts")).not.toContain("./bridge");
   });
 });
@@ -121,6 +122,13 @@ describe("when the sync pushes", () => {
     expect(sync).toMatch(/const \{ locale, t, tn \} = useTranslate\(\);/);
     expect(sync).toMatch(/const streak = useStreak\(\);/);
     expect(sync).toMatch(/\}, \[locale, t, tn, streak\]\);/);
+  });
+
+  it("hands over the look on the screen, and again when another is put on (2.1, his note 71)", () => {
+    expect(sync).toContain("look: lookOnScreen(),");
+    expect(sync).toMatch(/new MutationObserver\(onChange\)/);
+    expect(sync).toContain('attributeFilter: ["data-look", "data-reading-mode"]');
+    expect(sync).toContain("looks.disconnect();");
   });
 
   it("asks the server for the patron itself, so no connection is not taken for no saint", () => {

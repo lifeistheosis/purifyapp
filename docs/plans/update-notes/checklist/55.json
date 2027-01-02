@@ -1,0 +1,1 @@
+{ "shots": [ { "say": "Each prayer and each alert has its own switch", "open": "/account/notifications/", "old": { "open": "/account/notifications/" } }, { "say": "Further down", "open": "/account/notifications/", "do": [["down", 620]] } ] }

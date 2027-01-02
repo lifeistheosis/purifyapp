@@ -1,0 +1,283 @@
+/*
+ * Discover's wall on a phone and a tablet (components/discover/DoorWall.tsx): one great picture from the top of the
+ * screen, windows under it three across, and the last door the smallest. Every color is a role of the look
+ * (app/looks.css); the drawings are printed by app/pieces.css, "Pictures".
+ */
+.door-wall {
+ /* The page's side and the space between two cards: steps 5 and 3 of the app's scale. */
+ --side: 1.25rem;
+ --gap: 0.75rem;
+ /* What of the great picture lies under the bar: nothing on the website, whose header stands over the page. */
+ --under: 0px;
+ --screen: 100vh;
+ /* A window is a third of the page across, and its height goes by it (lib/discover/doorWall.ts, ARCH). */
+ --third: calc((100vw - 2 * var(--side) - 2 * var(--gap)) / 3);
+ --tall: max(calc(var(--third) * 1.33), var(--least, 0rem));
+ display: grid;
+ /* Three across; two where the phone's letters are so large that a name has no room in a third. */
+ grid-template-columns: repeat(auto-fill, minmax(max(calc(5.5rem * var(--letters, 1)), calc((100% - 2 * var(--gap)) / 3 - 0.5px)), 1fr));
+ grid-auto-flow: row dense;
+ gap: var(--gap);
+}
+@supports (height: 1svh) {
+ .door-wall {
+  --screen: 100svh;
+ }
+}
+/* With lines under the names a window keeps room for its picture, however narrow the phone. */
+.door-wall[data-lines] {
+ --least: 9.75rem;
+}
+.door-wall > * {
+ min-width: 0;
+}
+.door {
+ display: block;
+ color: var(--ink);
+ -webkit-touch-callout: none;
+}
+.door,
+.door-frame {
+ border-radius: var(--round);
+}
+.door-frame {
+ position: relative;
+ display: block;
+ overflow: hidden;
+ height: var(--high);
+}
+.door-picture,
+.door-scene,
+.door-scene img,
+.door-preview {
+ position: absolute;
+ inset: 0;
+}
+/* Its own shape is on it too: it leaves its frame behind as it travels into its page (lib/ui/routeMotion.ts). */
+.door-picture {
+ overflow: hidden;
+ border-radius: inherit;
+}
+/* Nearer, and up, so that the subject fills its window and stands over the name. */
+.door-scene {
+ inset: calc(var(--lift, 0) * -100%) calc((1 - var(--closer, 1)) * 50%) auto;
+ height: calc(var(--closer, 1) * 100%);
+}
+.door-scene img {
+ width: 100%;
+ height: 100%;
+ object-fit: cover;
+ object-position: var(--at);
+}
+.door-preview {
+ background-position: var(--at);
+ background-size: cover;
+ filter: blur(12px);
+}
+
+/* The words stand where the drawing has melted into the ground. */
+.door-words {
+ position: absolute;
+ inset-inline: 0;
+ bottom: 0;
+ display: block;
+ padding: 1.5rem 0.25rem 0.75rem;
+ font-family: var(--font-sans);
+ background: linear-gradient(to top, var(--ground) calc(100% - 2.25rem), transparent);
+}
+.door-name {
+ display: flex;
+ align-items: flex-end;
+ justify-content: center;
+}
+.door-name > [data-tile-name] {
+ position: relative;
+ min-width: 0;
+ /* The longest name in one word, Walkthroughs, stands whole on a phone 360 wide. */
+ font-size: clamp(13px, calc(var(--third) * 0.134), var(--text-ui));
+ font-weight: 600;
+ line-height: 1.15;
+ letter-spacing: -0.012em;
+ text-align: center;
+ text-wrap: balance;
+ overflow-wrap: break-word;
+ hyphens: auto;
+}
+:is(:lang(ar), :lang(ur)) .door-name > [data-tile-name] {
+ letter-spacing: normal;
+}
+/* A word longer than its window parts where its language parts it: at the soft hyphen the catalogs write in it, and on a
+   phone that knows the language by itself. */
+.door-line {
+ overflow-wrap: break-word;
+ hyphens: auto;
+ display: block;
+ margin-top: 0.125rem;
+ font-size: var(--text-caption);
+ line-height: 1.25;
+ color: var(--quiet);
+ text-align: center;
+ text-wrap: balance;
+}
+
+/* A window. */
+.door-wall > [data-place="arch"] {
+ --at: var(--arch);
+ --closer: var(--near);
+ --lift: var(--up);
+ /* A half circle over a card's own corners. Lengths, never 999px: that much at the top would shrink the lower two to nothing. */
+ --round: 50% 50% 14px 14px / calc(var(--third) / 2) calc(var(--third) / 2) 14px 14px;
+ --high: var(--tall);
+}
+:is([data-place="arch"], [data-place="wide"], [data-place="small"]) .door-picture {
+ -webkit-mask-image: linear-gradient(to top, transparent 6%, rgb(0 0 0 / 0.16) 20%, rgb(0 0 0 / 0.5) 34%, rgb(0 0 0 / 0.86) 46%, #000 56%);
+ mask-image: linear-gradient(to top, transparent 6%, rgb(0 0 0 / 0.16) 20%, rgb(0 0 0 / 0.5) 34%, rgb(0 0 0 / 0.86) 46%, #000 56%);
+}
+
+/* The last two stand low: a wide one, and beside it the smallest. */
+.door-wall > :is([data-place="wide"], [data-place="small"]) {
+ --at: var(--low);
+ --round: 14px;
+ --high: 6.75rem;
+}
+.door-wall > [data-place="wide"] {
+ grid-column: span 2;
+}
+[data-place="wide"] .door-words {
+ padding-inline: 0.875rem;
+}
+[data-place="wide"] .door-name {
+ justify-content: flex-start;
+}
+[data-place="wide"] :is([data-tile-name], .door-line) {
+ text-align: start;
+}
+
+/* The great picture: from edge to edge, and no edge of its own. */
+.door-wall > [data-place="great"] {
+ --at: var(--great);
+ --round: 0px;
+ /* As high as leaves three rows of windows over the tab bar, and the tops of the last two doors: ten doors stand on the
+    first screen, and it shows that there are more. */
+ --high: clamp(calc(var(--under) + 8.75rem), calc(var(--screen) - var(--tab-bar-h) - var(--inset-bottom, 0px) - 3 * var(--tall) - 4 * var(--gap) - 1.75rem), calc(var(--under) + 13rem));
+ grid-column: 1 / -1;
+ margin: calc(-1 * (var(--under) + 1.5rem)) calc(-1 * var(--side)) 0;
+}
+/* Its dark is the page's own, in a light look its light, so that it melts into the page on every side. */
+html .door-wall > [data-place="great"] .door-frame {
+ --ground: transparent;
+}
+html:not([data-reading-mode="parchment"]) .door-wall > [data-place="great"] .door-frame {
+ --shade: var(--page);
+}
+html[data-reading-mode="parchment"] .door-wall > [data-place="great"] .door-frame {
+ --lit: var(--page);
+}
+/* No taller than the drawing is sharp: a wide one is 15rem high at the width of the screen. */
+[data-place="great"] .door-picture {
+ top: auto;
+ height: min(100%, 15rem);
+ -webkit-mask-image: linear-gradient(to top, transparent 2%, rgb(0 0 0 / 0.14) 14%, rgb(0 0 0 / 0.5) 30%, #000 50%, #000 66%, rgb(0 0 0 / 0.5) 86%, transparent);
+ mask-image: linear-gradient(to top, transparent 2%, rgb(0 0 0 / 0.14) 14%, rgb(0 0 0 / 0.5) 30%, #000 50%, #000 66%, rgb(0 0 0 / 0.5) 86%, transparent);
+}
+/* Just under the bar: once it has gone up past the bar's foot, the bar closes (DoorWall.tsx). */
+.door-edge {
+ position: absolute;
+ top: calc(var(--under) + 0.75rem);
+ width: 1px;
+ height: 1px;
+}
+[data-place="great"] .door-words {
+ padding: 0 var(--side) 1rem;
+ background: none;
+}
+[data-place="great"] .door-name {
+ justify-content: flex-start;
+}
+[data-place="great"] [data-tile-name] {
+ font-size: var(--text-title);
+ line-height: 1.1;
+ text-align: start;
+}
+[data-place="great"] .door-line {
+ margin-top: 0.25rem;
+ font-size: var(--text-ui);
+ line-height: 1.35;
+ text-align: start;
+}
+
+@media (max-width: 767.98px) {
+ /* In a light look the bar is solid, and the picture stands whole under it. */
+ html[data-reading-mode="parchment"] [data-place="great"] .door-picture {
+  height: calc(100% - var(--under));
+  -webkit-mask-image: linear-gradient(to top, transparent 4%, rgb(0 0 0 / 0.1) 17%, rgb(0 0 0 / 0.44) 33%, #000 57%);
+  mask-image: linear-gradient(to top, transparent 4%, rgb(0 0 0 / 0.1) 17%, rgb(0 0 0 / 0.44) 33%, #000 57%);
+ }
+ html.is-native .door-wall {
+  /* The bar's row, its padding, its hairline and the phone's own. */
+  --under: calc(3.75rem + 1px + var(--inset-top, 0px));
+ }
+ /* The bar lies clear over the great picture, its buttons on plates, until the picture has gone up under it: as over
+    Today's, Prayers' and You's (app/globals.css, "The bar over the picture"). */
+ html:not([data-reading-mode="parchment"], [data-bar-solid]):has(.door-wall) [data-tab-topbar] {
+  background-color: transparent;
+  border-bottom-color: transparent;
+ }
+ html:not([data-reading-mode="parchment"], [data-bar-solid]):has(.door-wall) [data-tab-actions] :is([data-pill-plate], .premium-pill),
+ html:not([data-reading-mode="parchment"], [data-bar-solid]):has(.door-wall) [data-tab-actions] > button {
+  border-radius: 9999px;
+  background-color: rgb(16 16 19 / 0.55);
+  background-color: color-mix(in srgb, var(--page) 55%, transparent);
+ }
+}
+
+/* A tablet, and a phone on its side: the great picture stands in the column with the rest, and the windows six across. */
+@media (min-width: 768px) {
+ .door-wall {
+  --third: calc((min(100vw, 760px) - 2 * var(--side) - 5 * var(--gap)) / 6);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+ }
+ .door-wall > [data-place="great"] {
+  --round: 22px;
+  --high: clamp(11rem, 42svh, 21rem);
+  margin: 0;
+ }
+ html .door-wall > [data-place="great"] .door-frame {
+  --ground: var(--shade);
+ }
+ html[data-reading-mode="parchment"] .door-wall > [data-place="great"] .door-frame {
+  --ground: var(--card);
+  --lit: var(--card);
+ }
+ [data-place="great"] .door-picture {
+  height: 100%;
+  -webkit-mask-image: linear-gradient(to top, transparent 2%, rgb(0 0 0 / 0.14) 12%, rgb(0 0 0 / 0.5) 26%, #000 44%);
+  mask-image: linear-gradient(to top, transparent 2%, rgb(0 0 0 / 0.14) 12%, rgb(0 0 0 / 0.5) 26%, #000 44%);
+ }
+ /* One height with the windows of their row. */
+ .door-wall > :is([data-place="wide"], [data-place="small"]) {
+  --high: var(--tall);
+ }
+}
+@media (min-width: 1024px) {
+ .door-wall {
+  --third: calc((880px - 2 * var(--side) - 5 * var(--gap)) / 6);
+ }
+}
+
+/* The great picture goes up slower than the page. It alone: rows that moved under the thumb stuttered on a phone
+   (components/reading/room.module.css). */
+@keyframes door-great-away {
+ to {
+  transform: translate3d(0, 18%, 0);
+ }
+}
+@supports (animation-timeline: scroll()) {
+ @media (max-width: 767.98px) {
+  :where([data-motion="full"]) [data-place="great"] .door-scene {
+   animation: door-great-away linear both;
+   animation-timeline: scroll(root);
+   animation-range: 0 20rem;
+  }
+ }
+}

@@ -22,9 +22,10 @@ const screens = ["app", "components"]
 describe("a print", () => {
   it("is given our own drawings and nothing else, in the five places that draw one", () => {
     const places = screens.filter((f) => f !== "components/ui/Print.tsx" && /<Print\b|className="print"/.test(read(f)));
-    expect(places.sort()).toEqual(["components/bible/front/BibleFront.tsx", "components/discover/DoorTiles.tsx", "components/onboarding/WeekCard.tsx", "components/prayers/home/PrayersHome.tsx", "components/today/FirstScreen.tsx"]);
+    expect(places.sort()).toEqual(["components/bible/front/BibleFront.tsx", "components/discover/DoorTiles.tsx", "components/discover/DoorWall.tsx", "components/onboarding/WeekCard.tsx", "components/prayers/home/PrayersHome.tsx", "components/today/FirstScreen.tsx"]);
     // Discover's doors: the art's own file, in both its kinds.
     expect(read("components/discover/DoorTiles.tsx")).toContain("<Print src={door.art.webp} avif={door.art.avif} at={door.art.focus} />");
+    expect(read("components/discover/DoorWall.tsx")).toContain('<Print src={door.art.webp} avif={door.art.avif} at="var(--at)" />');
     for (const [name, art] of Object.entries(ART)) for (const src of [art.webp, art.avif]) expect(src, name).toMatch(OURS);
     // Prayers: the four ways to pray, and neither an icon of the day's three nor one of the prayer book's.
     expect([...read("components/prayers/home/PrayersHome.tsx").matchAll(/<Print\b[^>]*>/g)].map((m) => m[0])).toEqual(["<Print src={way.picture} />"]);

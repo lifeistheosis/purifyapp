@@ -8,21 +8,13 @@ import { ProfileCampaigns } from "@/components/campaigns/ProfileCampaigns";
 import { ActionMenu, type ActionMenuItem } from "@/components/community/ActionMenu";
 import { CommunityAvatar } from "@/components/community/CommunityAvatar";
 import { MedalCase } from "@/components/community/profile/ProfileBadges";
-import {
-  ARRIVE,
-  ProfileAboutDoor,
-  ProfileFace,
-  ProfileMoment,
-  ProfileTop,
-  followClass,
-  profileSurface,
-  surfaceClass,
-} from "@/components/community/profile/ProfileCard";
-import { ProfileDoors } from "@/components/community/profile/ProfileDoors";
-import { ProfileEffect } from "@/components/community/profile/ProfileEffect";
+import { ARRIVE, ProfileAbout, ProfileMoment, followClass } from "@/components/community/profile/ProfileCard";
+import { ProfileFoot, ProfileHead, profileSurface, surfaceClass } from "@/components/community/profile/ProfileHead";
+import { READERS_WORDS } from "@/components/community/readersWords";
 import { SymbolText } from "@/components/community/SymbolText";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Close } from "@/components/ui/icons/Close";
 import { HaloedHead } from "@/components/ui/icons/HaloedHead";
 import { SkeletonList } from "@/components/ui/Skeleton";
@@ -47,37 +39,26 @@ import { handleBeside } from "@/lib/profile/readerName";
 import { SITE_URL } from "@/lib/site";
 import { useReducedMotion } from "@/lib/ui/motion";
 import { lockBodyScroll, setOverlayOpen, unlockBodyScroll } from "@/lib/ui/overlay";
-import { useDraggableSheet } from "@/lib/ui/useDraggableSheet";
+import { SHEET_RISE_MS, useDraggableSheet } from "@/lib/ui/useDraggableSheet";
 import { copyText as putOnClipboard } from "@/lib/ui/copyText";
 
 /**
- * A reader's profile, opened from their name or picture in Community.
+ * A reader's profile, opened from their name or picture in Community (drawn anew for N41 and N47).
  *
- * Laid out as the owner picked it, r3-28 A, "fade and doors" (notes 75 and
- * 81, 2026-10-31): a reader's page set like a saint's. A soft light at the
- * top, where a Plus member's banner fades in; the picture in the middle in
- * its frame; the name in DM Sans; the status as one quiet line; Follow and the
- * ⋯ menu (Edit on your own); a name day or a prayer request when there is
- * one; then the doors, About, Badges and Posts (Campaigns in 1.9), each
- * opening what is below it (components/community/profile/ProfileDoors.tsx).
- * The readers you both follow are at the foot of About. No streak: it lives
- * on Today and You (refinement 4).
+ * One page that rises, and one scroll: the head (ProfileHead.tsx), a name day or a prayer request when there is one, who
+ * they are (ProfileAbout), their badges, their posts, their campaigns, and the readers you both follow. There were three
+ * doors, and a reader had to open each to learn whether anything stood behind it. No streak: it lives on Today and You.
  *
- * One card, two shapes, like every pop-up in Purify (lib/ui/useDraggableSheet):
- * on a phone a sheet that follows the finger and closes on a flick down; above
- * `md` a centred card. Either way the backdrop dims and blurs in step with
- * the card.
+ * One card, two shapes, like every pop-up in Purify (lib/ui/useDraggableSheet): on a phone a sheet that follows the finger
+ * and closes on a flick down; above `md` a centred card.
  *
- * Read by @handle from /api/community/profile, which serves a fixed
- * projection: nothing here can learn an auth id or an email. How the viewer
- * stands with the profile (following, greeted) is a second, private
- * read, /api/community/relation.
+ * Read by @handle from /api/community/profile, which serves a fixed projection: nothing here can learn an auth id or an
+ * email. How the viewer stands with the profile (following, greeted) is a second, private read, /api/community/relation.
  *
- * FAST TO OPEN. The request starts when a finger touches the name
- * (lib/profile/cache.ts), the card opens at once with what the feed already
- * knew (the seed: name, picture, frame, colours), and the profile effect waits until
- * the card has finished sliding in, so the slide is never sharing its frames
- * with a burst of new layers.
+ * FAST TO OPEN, AND STILL ONCE OPEN. The request starts when a finger touches the name (lib/profile/cache.ts), and the
+ * card opens at once with what the feed already knew (the seed: name, picture, frame, colors). It is as tall as it will
+ * ever be from its first frame, so that nothing it holds moves it; what plays on the band, and the badges and posts below
+ * the first screen, wait until it has risen (SHEET_RISE_MS); and once the band has played, nothing on it is drawn again.
  */
 
 type Loaded =
@@ -175,7 +156,8 @@ export function ProfileViewer({
   const [notice, setNotice] = useState<string | null>(null);
   const [reported, setReported] = useState(false);
   const [confirmingBlock, setConfirmingBlock] = useState(false);
-  const [effectReady, setEffectReady] = useState(false);
+  // The card has finished rising: what plays on the band plays now, and what lies below the first screen is built.
+  const [risen, setRisen] = useState(false);
   const [busy, setBusy] = useState<"follow" | "greet" | "gift" | null>(null);
   // The verse's picture sheet stands over the card (VerseCard): while it is
   // up, Escape and the Android back button are its, not the card's.
@@ -185,19 +167,14 @@ export function ProfileViewer({
   const picture = useRef({ up: false, downAt: 0 });
   const closeRef = useRef<HTMLButtonElement | null>(null);
 
-  // smoothHeight: the card's height follows the profile as it arrives, its
-  // doors and a verse's words after it, instead of snapping (build 95 note 13).
-  const { mounted, panelRef, scrimRef, bodyRef, grab } = useDraggableSheet({ open, onClose, reduced, half: 1, smoothHeight: true });
+  const { mounted, panelRef, scrimRef, bodyRef, grab } = useDraggableSheet({ open, onClose, reduced, half: 1 });
 
-  // The Campaigns door (1.9; lib/campaigns/useProfileCampaigns.ts): this
-  // reader's campaigns as anyone may see them, asked for once the profile
-  // itself has come and never for a private one. Empty while campaigns are
-  // closed, so the door is drawn only where something stands behind it.
+  // This reader's campaigns as anyone may see them (1.9; lib/campaigns/useProfileCampaigns.ts), asked for once the
+  // profile itself has come and never for a private one. Empty while campaigns are closed.
   const campaigns = useProfileCampaigns(open && loaded.state === "ok" && !loaded.profile.private ? loaded.profile.handle : null);
 
-  // Each opening starts on the first door with nothing left over from the
-  // last one (the doors are keyed by the handle). Done while rendering, not
-  // in an effect, so the first frame of the card is already the right profile.
+  // Each opening starts with nothing left over from the last one. Done while rendering, not in an effect, so the first
+  // frame of the card is already the right profile.
   const [openedFor, setOpenedFor] = useState<string | null>(handle);
   if (handle !== openedFor) {
     setOpenedFor(handle);
@@ -208,7 +185,7 @@ export function ProfileViewer({
       setReported(false);
       setRelation(null);
       setChosen(null);
-      setEffectReady(false);
+      setRisen(false);
       const cached = cachedProfile(handle);
       setLoaded(cached ? { state: "ok", profile: cached } : { state: "loading" });
       // With no seed the whole profile fades in together, so nothing is pushed.
@@ -260,12 +237,31 @@ export function ProfileViewer({
     };
   }, [open, shown, signedIn]);
 
-  // The effect joins once the card has finished arriving.
   useEffect(() => {
     if (!open) return;
-    const timer = window.setTimeout(() => setEffectReady(true), reduced ? 0 : 460);
+    const timer = window.setTimeout(() => setRisen(true), reduced ? 0 : SHEET_RISE_MS + 20);
     return () => window.clearTimeout(timer);
   }, [open, shown, reduced]);
+
+  // Another profile opened in the same card begins at its top.
+  useEffect(() => {
+    bodyRef.current?.scrollTo({ top: 0 });
+  }, [shown, bodyRef]);
+
+  // Their name has gone up past the card's top: a bar says it again. The browser tells of it, so scrolling asks nothing.
+  const [past, setPast] = useState(false);
+  const named = loaded.state === "ok";
+  useEffect(() => {
+    const body = bodyRef.current;
+    const name = body?.querySelector("#profile-name");
+    if (!mounted || !body || !name) return;
+    const seen = new IntersectionObserver(([e]) => setPast(!e.isIntersecting && e.boundingClientRect.top < body.getBoundingClientRect().top + 60), { root: body, rootMargin: "-52px 0px 0px 0px" });
+    seen.observe(name);
+    return () => {
+      seen.disconnect();
+      setPast(false);
+    };
+  }, [mounted, shown, named, bodyRef]);
 
   useEffect(() => {
     if (!mounted) return;
@@ -415,6 +411,7 @@ export function ProfileViewer({
   const ready = loaded.state === "ok";
   const cosmetics = profile?.cosmetics ?? NO_COSMETICS;
   const surface = profileSurface(cosmetics);
+  const colored = Boolean(cosmetics.bannerUrl || cosmetics.bannerColor || surface.themed);
   const mine = Boolean(profile && myHandle && profile.handle === myHandle);
   const following = followingNow(chosen, relation);
 
@@ -453,38 +450,36 @@ export function ProfileViewer({
 
   const posts = profile?.posts ?? [];
   const mutuals = relation?.mutuals ?? [];
-  const doors = profile && ready ? profileDoors(profile, { inCommon: mutuals.length, campaigns: campaigns.length > 0 }) : [];
+  const parts = profile && ready ? profileDoors(profile, { inCommon: mutuals.length, campaigns: campaigns.length > 0 }) : [];
 
   const postList =
     posts.length === 0 ? (
-      <p className="py-6 text-center font-sans text-detail text-paper/50">{t("profile.noPosts")}</p>
+      <p className="ui-line">{t("profile.noPosts")}</p>
     ) : (
-      <ul className="space-y-2">
+      <ul className="pf-posts">
         {posts.map((p) => {
           const inFeed = Boolean(onOpenPost && feedPostIds?.has(p.id));
           const body = (
             <>
-              <p className="font-sans text-caption text-paper/50">
+              <p className="ui-caption">
                 {t(POST_KIND_KEYS[p.kind])} · {timeAgo(p.createdAt)}
               </p>
               {p.title ? (
-                <p dir="auto" className="mt-1 font-heading text-body font-semibold leading-snug text-paper">
+                <p dir="auto" className="ui-text mt-1 font-semibold">
                   <SymbolText text={p.title} />
                 </p>
               ) : null}
               {p.excerpt ? (
-                <p className="mt-1 line-clamp-3 font-sans text-detail leading-relaxed text-paper/75">
+                <p dir="auto" className="ui-text mt-1 line-clamp-3">
                   <SymbolText text={p.excerpt} />
                 </p>
               ) : null}
-              {p.quoteSource ? <p className="mt-1 font-sans text-caption text-paper/50">{p.quoteSource}</p> : null}
-              <p className="mt-2 font-sans text-caption text-paper/45">
+              {p.quoteSource ? <p className="ui-caption mt-1">{p.quoteSource}</p> : null}
+              <p className="ui-caption mt-2">
                 {tn("profile.likeCount", p.likes)} · {tn("community.replyCount", p.replies)}
               </p>
             </>
           );
-          const card =
-            "block w-full rounded-[14px] bg-fill px-[15px] py-[13px] text-start";
           return (
             <li key={p.id}>
               {inFeed ? (
@@ -494,46 +489,18 @@ export function ProfileViewer({
                     onClose();
                     onOpenPost?.(p.id);
                   }}
-                  className={cn(card, "press-card hover:border-paper/25")}
+                  className="ui-card pf-post press-card"
                 >
                   {body}
                 </button>
               ) : (
-                <div className={card}>{body}</div>
+                <div className="ui-card pf-post">{body}</div>
               )}
             </li>
           );
         })}
       </ul>
     );
-
-  // The readers you both follow, at the foot of About.
-  const inCommon =
-    mutuals.length > 0 ? (
-      <section aria-labelledby="profile-common" className="pt-3">
-        <p id="profile-common" role="heading" aria-level={3} className="px-1 font-sans text-caption font-semibold text-paper/55">
-          {t("profile.tabCommon")}
-        </p>
-        <p className="mt-0.5 px-1 font-sans text-caption text-paper/45">{t("profile.commonHint")}</p>
-        <ul className="mt-2 grid gap-2 sm:grid-cols-2">
-          {mutuals.map((m) => (
-            <li key={m.handle}>
-              <button
-                type="button"
-                onClick={() => onOpenProfile?.(m.handle, { handle: m.handle, name: m.name, avatar: m.avatar })}
-                className="press-card flex w-full items-center gap-3 rounded-[14px] bg-fill p-2.5 text-start"
-              >
-                <CommunityAvatar name={m.name} url={m.avatar} size={36} />
-                <span className="min-w-0">
-                  <span className="block truncate font-sans text-ui font-semibold text-paper">{m.name}</span>
-                  {handleBeside(m.name, m.handle) ? <span className="block truncate font-sans text-caption text-paper/55"><bdi>@{m.handle}</bdi></span> : null}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
-    ) : null;
 
   return createPortal(
     <div
@@ -552,131 +519,136 @@ export function ProfileViewer({
         className="absolute inset-0 bg-[var(--scrim)]"
         style={{ opacity: 0 }}
       />
-      {/* Placed by its top, then lifted by its own height (centred on a wide
-          screen by half of it): its top never moves in layout, so when the
-          profile comes and the card grows, it grows on a transform. Placed by
-          its foot, its top moved in layout by the whole growth, a jump the
-          browser reports at every step (Updates 25's walk: 240px, then 46,
-          40, 34 and 28px a frame). It rests where it did. With motion off
-          its height is never eased (useDraggableSheet), so on a phone it
-          stands at its full height from the first frame: the profile came and
-          the card grew 240px in one frame (build 97 note 6). */}
+      {/* Placed by its top, then lifted by its own height (centred on a wide screen by half of it). It is as tall as it
+          will be from the first frame: when the profile comes, nothing outside its own words moves. */}
       <div
         ref={panelRef}
         data-profile-card
         className={cn(
-          "relative top-full flex max-h-[92dvh] w-full -translate-y-full flex-col overflow-hidden rounded-t-3xl border-t shadow-float will-change-transform motion-reduce:min-h-[92dvh] md:top-1/2 md:max-h-[86vh] md:max-w-[600px] md:-translate-y-1/2 md:rounded-2xl md:border md:motion-reduce:min-h-0",
+          "relative top-full flex h-[92dvh] w-full -translate-y-full flex-col overflow-hidden rounded-t-[28px] shadow-float will-change-transform md:top-1/2 md:h-[min(86vh,880px)] md:max-w-[600px] md:-translate-y-1/2 md:rounded-[22px]",
           surfaceClass(surface),
-          surface.themed ? "border-white/10" : "border-paper/15",
         )}
-        style={{ ...surface.style, paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
+        style={surface.style}
       >
-        {effectReady && ready ? <ProfileEffect effect={cosmetics.effect} quiet /> : null}
-
+        <div aria-hidden className="pf-bar" data-on={past ? "" : undefined}>
+          <span {...READERS_WORDS} dir="auto" className="truncate">{profile?.name}</span>
+        </div>
         {/* The grab strip over the top edge: on a phone the card drags from
             here both ways, and from its body when scrolled up. */}
         <div className="absolute inset-x-0 top-0 z-20 h-8 cursor-grab touch-none select-none active:cursor-grabbing md:hidden" {...grab}>
-          <div className="flex justify-center pt-2.5">
-            {/* Over the banner's picture: a dark island, white on every palette, by the palette's own tokens. */}
-            <span aria-hidden className="dark-island block h-1.5 w-11 rounded-full bg-paper/55" />
+          <div className="flex justify-center pt-2">
+            {/* White over a color or a picture, whatever the look; over the plain cloth and on the bar it is the look's own. */}
+            <span aria-hidden className={cn("block h-1 w-9 rounded-full", past ? "bg-line" : colored ? "bg-white/80" : "bg-quiet")} />
           </div>
         </div>
-        <button
-          ref={closeRef}
-          type="button"
-          aria-label={t("common.close")}
-          onClick={onClose}
-          // Over the banner's picture, at the end of the line: a dark island, so the
-          // palette's night and paper are dark and white on Light too.
-          data-over=""
-          className="ui-icon absolute end-2 top-2 z-20"
-        >
-          <Close size={15} />
+        <button ref={closeRef} type="button" aria-label={t("common.close")} onClick={onClose} data-over={past ? undefined : ""} className="ui-icon absolute end-3 top-3 z-20">
+          <Close size={18} />
         </button>
 
-        <div ref={bodyRef} className="relative z-10 flex-1 overflow-y-auto overscroll-contain scrollbar-thin">
-          {/* The soft light, or the banner fading in once the profile is
-              read (the seed from the feed knows no banner). */}
-          <ProfileTop cosmetics={ready ? cosmetics : NO_COSMETICS} />
-
+        <div ref={bodyRef} className="relative flex flex-1 flex-col overflow-y-auto overscroll-contain scrollbar-thin">
           {profile ? (
             // With no seed from the feed the whole profile arrives at once, after
-            // its loading lines: it fades in (filling backwards, so it keeps no
-            // stacking context once it is there), as its doors do below.
-            <div className={cn("relative mx-auto w-full max-w-[560px] px-4 pb-8 pt-[50px] md:px-6", !seed && ARRIVE)}>
-              <ProfileFace
+            // its loading lines: it fades in, filling backwards.
+            <div key={profile.handle} className={cn("flex flex-1 flex-col", !seed && ARRIVE)}>
+              <ProfileHead
                 profile={profile}
                 actions={actions}
+                bare={!risen || !ready}
                 statusArrives={statusLate}
                 statusHeld={statusHeld}
                 celebrating={Boolean(profile.nameDay)}
-                afterHandle={
-                  relation?.followsYou ? (
-                    // It comes with the standing, after the card: it fades in
-                    // beside the @handle, which keeps its place (ProfileFace).
-                    <span className={cn("rounded-md bg-paper/[0.09] px-1.5 py-0.5 font-sans text-caption font-semibold text-paper/72", ARRIVE)}>
-                      {t("profile.followsYou")}
-                    </span>
-                  ) : null
-                }
+                afterHandle={relation?.followsYou ? t("profile.followsYou") : null}
               />
-              {notice ? (
-                <p role="status" className="mt-3 text-center font-sans text-detail text-paper/75">
-                  {notice}
-                </p>
-              ) : null}
+              <div className="pf-body">
+                {notice ? (
+                  <p role="status" className="ui-line">
+                    {notice}
+                  </p>
+                ) : null}
 
-              {profile.nameDay ? (
-                <ProfileMoment
-                  icon={<HaloedHead size={18} />}
-                  title={t("profile.nameDayToday")}
-                  detail={profile.nameDay.saint}
-                  count={profile.nameDay.greetings > 0 ? tn("profile.greetingCount", profile.nameDay.greetings) : null}
-                  action={
-                    relation && !relation.mine ? (
-                      <MomentButton done={relation.greeted} onClick={() => void greet()}>
-                        {relation.greeted ? t("profile.greeted") : t("profile.greet")}
-                      </MomentButton>
-                    ) : null
-                  }
-                />
-              ) : null}
-
-              {!ready ? (
-                <div className="mt-6" aria-busy aria-label={t("profile.loading")}>
-                  <SkeletonList rows={2} />
-                </div>
-              ) : (
-                // The doors take the loading lines' place: they fade in while the
-                // card's height follows them (useDraggableSheet, smoothHeight).
-                <div key={profile.handle} className={ARRIVE}>
-                  <ProfileDoors
-                    doors={doors}
-                    label={t("profile.sections")}
-                    panels={{
-                      about: <ProfileAboutDoor profile={profile} onNavigate={onClose} onPicture={onPicture} inCommon={inCommon} />,
-                      badges: <MedalCase badges={profile.badges} toEarn={mine} />,
-                      posts: postList,
-                      campaigns: campaigns.length > 0 ? <ProfileCampaigns campaigns={campaigns} onOpen={onClose} /> : undefined,
-                    }}
+                {profile.nameDay ? (
+                  <ProfileMoment
+                    icon={<HaloedHead size={28} />}
+                    title={t("profile.nameDayToday")}
+                    detail={profile.nameDay.saint}
+                    count={profile.nameDay.greetings > 0 ? tn("profile.greetingCount", profile.nameDay.greetings) : null}
+                    action={
+                      relation && !relation.mine ? (
+                        <MomentButton done={relation.greeted} onClick={() => void greet()}>
+                          {relation.greeted ? t("profile.greeted") : t("profile.greet")}
+                        </MomentButton>
+                      ) : null
+                    }
                   />
-                </div>
-              )}
+                ) : null}
+
+                {!ready ? (
+                  <div className="pt-2" aria-busy aria-label={t("profile.loading")}>
+                    <SkeletonList rows={2} />
+                  </div>
+                ) : (
+                  <>
+                    {/* They fade in where the loading lines stood. */}
+                    {parts.includes("about") ? (
+                      <div className={cn("pf-says", ARRIVE)}>
+                        <ProfileAbout profile={profile} onNavigate={onClose} onPicture={onPicture} />
+                      </div>
+                    ) : null}
+                    {/* Most often below the first screen: built once the card has risen, and come as the words above them did. */}
+                    {risen && parts.includes("badges") ? (
+                      <section className={cn("pf-part", ARRIVE)} aria-labelledby="profile-badges">
+                        <h3 id="profile-badges" className="ui-heading">{t("profile.tabBadges")}</h3>
+                        <MedalCase badges={profile.badges} toEarn={mine} />
+                      </section>
+                    ) : null}
+                    {risen && parts.includes("posts") ? (
+                      <section className={cn("pf-part", ARRIVE)} aria-labelledby="profile-posts">
+                        <h3 id="profile-posts" className="ui-heading">{t("profile.tabPosts")}</h3>
+                        {postList}
+                      </section>
+                    ) : null}
+                    {risen && campaigns.length > 0 ? (
+                      <section className={cn("pf-part", ARRIVE)} aria-labelledby="profile-campaigns">
+                        <h3 id="profile-campaigns" className="ui-heading">{t("profile.tabCampaigns")}</h3>
+                        <ProfileCampaigns campaigns={campaigns} onOpen={onClose} />
+                      </section>
+                    ) : null}
+                    {risen && mutuals.length > 0 && !profile.private ? (
+                      <section className={cn("pf-part", ARRIVE)} aria-labelledby="profile-common">
+                        <h3 id="profile-common" className="ui-heading !mb-0">{t("profile.tabCommon")}</h3>
+                        <p className="ui-line mb-3">{t("profile.commonHint")}</p>
+                        <ul className="ui-group">
+                          {mutuals.map((m) => (
+                            <li key={m.handle} className="contents">
+                              <button type="button" onClick={() => onOpenProfile?.(m.handle, { handle: m.handle, name: m.name, avatar: m.avatar })} className="ui-row">
+                                <CommunityAvatar name={m.name} url={m.avatar} size={40} />
+                                <span className="ui-words">
+                                  <span className="truncate">{m.name}</span>
+                                  {handleBeside(m.name, m.handle) ? <small className="truncate"><bdi>@{m.handle}</bdi></small> : null}
+                                </span>
+                                <ChevronRight size={18} className="rtl:-scale-x-100" />
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                    ) : null}
+                  </>
+                )}
+              </div>
+              {/* A theme's own hem ends the profile, at the card's foot when there is little above it. */}
+              <div className="mt-auto pb-[env(safe-area-inset-bottom,0px)]">{ready ? <ProfileFoot cosmetics={cosmetics} /> : null}</div>
             </div>
           ) : (
-            <div className="relative px-4 pb-10 pt-16 md:px-6">
+            <div className="px-5 pb-10 pt-16">
               {loaded.state === "loading" ? (
                 <div aria-busy aria-label={t("profile.loading")}>
                   <SkeletonList rows={3} />
                 </div>
               ) : (
                 <div className="py-6 text-center">
-                  <p className="font-heading font-semibold text-lede text-paper/85">
-                    {loaded.state === "unavailable"
-                      ? t("profile.notOpenYet")
-                      : loaded.state === "missing"
-                        ? t("profile.missing")
-                        : t("profile.loadFailed")}
+                  <p className="ui-heading">
+                    {loaded.state === "unavailable" ? t("profile.notOpenYet") : loaded.state === "missing" ? t("profile.missing") : t("profile.loadFailed")}
                   </p>
                   {loaded.state === "error" ? (
                     <button

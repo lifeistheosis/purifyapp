@@ -4,6 +4,10 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-02
 
+- 01:40 · Overseer · Android 124 is with Ven. Every page on the one design, Today whole, the flame, the verse to learn, St. Anthony's story. From `ee00f2e08`, before its check, at his word (`docs/plans/v2.1/build-124.md`).
+- 01:44 · Overseer · His checklist is sent: all 87 notes, before and after. 186 pictures, each taken from Android 122 and 124 themselves. Done 17, partly 25, not built yet 42, not app work 3. Its tools: `docs/plans/update-notes/checklist/`.
+- 01:17 · Overseer · Android 123 is checked: yes. Fourteen of fifteen rows, eight small finds (`docs/plans/update-notes/test-builds/gate-123.md`).
+- 01:55 · Overseer · The website's next push has its checker's yes. Fifteen rows, dated January 2. It waits for Ven's typed word.
 - 00:04 · Ven · Three asks, none pushes another out. The 87 notes as a visual checklist, before and after; everything into the newest build, whole pages and not small repairs; Purify Wrapped, with the Recap of Purify's first year inside it.
 - 00:37 · Overseer · A build for his own phone can carry everything. `test_build` in both workflows: what waits for his priest shows, pictures the live website does not have ride inside the app, and no file for a store is made. The common order: `docs/plans/update-notes/all-in.md`.
 - 00:46 · Overseer · Every note is being built at once. Nine chats have their orders, six new ones began: Discover and Search, a reader's own pages, the Library and Ambience, Chants with the player and History, Community's profiles, Purify Wrapped.

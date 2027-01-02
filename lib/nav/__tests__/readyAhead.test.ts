@@ -183,7 +183,7 @@ describe("the pages and the places that start it", () => {
     // Discover's, the ten on a phone's first screen, in the order the doors stand in.
     const doors = [...read("components/mobile/DiscoverMobile.tsx").matchAll(/href: "(\/[a-z]+)"/g)].map((m) => m[1]);
     expect(READY_PICTURES["/discover/"]).toEqual(doors.slice(0, 10).map((href) => ART[DOOR_ART[href]].avif));
-    expect(read("components/discover/DoorTiles.tsx")).toMatch(/loading=\{i < 10 \? "eager" : "lazy"\}\s*decoding=\{i < 10 \? "sync" : "async"\}/);
+    expect(read("components/discover/DoorWall.tsx")).toMatch(/loading=\{i < 10 \? "eager" : "lazy"\}\s*decoding=\{i < 10 \? "sync" : "async"\}/);
     for (const address of Object.values(READY_PICTURES).flat()) expect(fs.existsSync(path.join(process.cwd(), "public", address!)), address).toBe(true);
   });
 

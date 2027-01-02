@@ -9,8 +9,8 @@
 // It was one row of words about the card ("Your Community profile", "Your
 // handle, status, badges and how your card looks."), a tap away from the
 // thing it described. The card is made of Community's own pieces
-// (components/community/profile/ProfileCard.tsx: ProfileTop, ProfileFace, the
-// surface a theme paints), as the column beside the feed draws a reader's own
+// (components/community/profile/ProfileHead.tsx, and the surface a theme
+// paints), as the column beside the feed draws a reader's own
 // (components/community/CommunitySide.tsx), so it cannot drift from what
 // others see. The card is the one the device keeps (lib/profile/myCard.ts),
 // there from the first paint and asked for again on each visit.
@@ -22,7 +22,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 
 import { Medal } from "@/components/community/profile/ProfileBadges";
-import { ProfileFace, ProfileTop, profileSurface, surfaceClass } from "@/components/community/profile/ProfileCard";
+import { ProfileHead, profileSurface, surfaceClass } from "@/components/community/profile/ProfileHead";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { INDEX_LIST_LOOK } from "@/components/mobile/IndexRows";
 import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
@@ -68,14 +68,14 @@ export function CommunityCardPreview({ className }: { className?: string }) {
       </p>
       <Link
         href={EDIT}
-        className={cn("tap-press mt-2.5 block min-h-11 overflow-hidden rounded-2xl border", surfaceClass(surface), surface.themed ? "border-white/10" : "border-paper/10")}
+        data-lies=""
+        className={cn("tap-press mt-2.5 block min-h-11 overflow-hidden rounded-[22px]", surfaceClass(surface))}
         style={surface.style}
       >
-        <div className="relative px-4 pb-3 pt-7">
-          <ProfileTop cosmetics={card.cosmetics} height={150} />
-          <ProfileFace profile={card} nameAs="p" compact />
+        <ProfileHead profile={card} size="card" nameAs="p" still />
+        <div className="px-5 pb-3">
           {badges.length ? (
-            <div role="list" aria-label={t("profile.badgesLabel")} className="relative mt-3.5 flex h-[29px] flex-wrap items-center justify-center gap-2.5 overflow-hidden">
+            <div role="list" aria-label={t("profile.badgesLabel")} className="mt-3.5 flex h-[29px] flex-wrap items-center gap-2.5 overflow-hidden">
               {badges.map((b) => (
                 <span key={b.id} role="listitem" className="shrink-0">
                   <span role="img" aria-label={t(`profile.badge.${b.id}`)} className="you-mark grid size-[29px] place-items-center rounded-full text-paper" style={INK}>

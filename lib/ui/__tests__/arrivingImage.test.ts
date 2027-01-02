@@ -87,6 +87,8 @@ const DRAWN = [
   "components/community/CommunityHead.tsx",
   "components/community/ComposePage.tsx",
   "components/community/profile/ProfileCard.tsx",
+  // N41: a member's own banner picture, over the cloth.
+  "components/community/profile/ProfileHead.tsx",
   "components/today/NameDayCard.tsx",
   "components/history/EventPeople.tsx",
   "components/search/SearchRows.tsx",

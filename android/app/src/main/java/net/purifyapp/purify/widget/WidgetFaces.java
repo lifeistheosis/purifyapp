@@ -1,10 +1,7 @@
 package net.purifyapp.purify.widget;
 
 import android.content.Context;
-import android.view.View;
-import android.widget.RemoteViews;
-
-import net.purifyapp.purify.R;
+import android.graphics.RectF;
 
 import org.json.JSONObject;
 
@@ -12,19 +9,37 @@ import java.text.DateFormatSymbols;
 import java.util.Calendar;
 
 /**
- * The Today family's faces, and the small pieces every family draws with: the
- * weekday and month in the app's language, and the fast's chip.
- *
- * <p>Each face returns null when the table has nothing for today, and the
- * caller (PurifyWidgetProvider) shows a plain line instead of a blank card.
+ * What the faces have in common: the room at a card's edges, the day's names
+ * in the app's language, the line that says the fast, the row of marks, and
+ * the round mark that says "done" or "go on".
  */
-public final class WidgetFaces {
+final class WidgetFaces {
 
     private WidgetFaces() {}
 
-    // ── Pieces ──────────────────────────────────────────────────────────
+    /** The space inside a card's edge: a tenth of its short side, within reason. */
+    static float pad(WidgetPen pen) {
+        return Math.max(12f, Math.min(20f, Math.min(pen.w, pen.h) * 0.1f));
+    }
 
-    /** One of a "|"-joined list of names the app hands over, or the phone's own when absent. */
+    /** Whether a face is so small that it says its one thing and leaves the rest: about two cells by two on the smallest phones. */
+    static boolean tiny(WidgetPen pen) {
+        return Math.min(pen.w, pen.h) < 132f && !wide(pen);
+    }
+
+    /** Whether a face has room for a picture beside its words, and not only over them. */
+    static boolean wide(WidgetPen pen) {
+        return pen.w >= 240f && pen.w > pen.h * 1.25f;
+    }
+
+    /** Whether a face is as tall as it is wide, and large: four cells by four. */
+    static boolean large(WidgetPen pen) {
+        return pen.h >= 250f && pen.w >= 240f;
+    }
+
+    // ── The day's names ─────────────────────────────────────────────────
+
+    /** One of a "|"-joined list of names the app hands over, or the one given when absent. */
     private static String fromList(Context context, String key, int index, String fallback) {
         String joined = WidgetData.label(context, key, "");
         String[] names = joined.isEmpty() ? new String[0] : joined.split("\\|");
@@ -37,130 +52,88 @@ public final class WidgetFaces {
         return fromList(context, "weekdaysShort", index, new DateFormatSymbols().getShortWeekdays()[index + 1]);
     }
 
+    /** "W", the language's own shortest name for the day: in Arabic every longer one begins with the same letter. */
+    static String weekdayLetter(Context context, Calendar day) {
+        String whole = weekday(context, day);
+        return fromList(context, "weekdaysNarrow", day.get(Calendar.DAY_OF_WEEK) - 1,
+                whole.isEmpty() ? "" : whole.substring(0, whole.offsetByCodePoints(0, 1)));
+    }
+
+    /** "Wednesday", in the app's language. */
+    static String weekdayLong(Context context, Calendar day) {
+        int index = day.get(Calendar.DAY_OF_WEEK) - 1;
+        return fromList(context, "weekdaysLong", index, new DateFormatSymbols().getWeekdays()[index + 1]);
+    }
+
     /** "October", in the app's language. */
     static String month(Context context, Calendar day) {
         int index = day.get(Calendar.MONTH);
         return fromList(context, "monthsLong", index, new DateFormatSymbols().getMonths()[index]);
     }
 
-    /** "Oct", in the app's language. */
-    static String monthShort(Context context, Calendar day) {
-        int index = day.get(Calendar.MONTH);
-        return fromList(context, "monthsShort", index, new DateFormatSymbols().getShortMonths()[index]);
+    /** "October 17" as the app's language writes a day of a month: its own order, and its own form of the month's name. */
+    static String date(Context context, Calendar day) {
+        int number = day.get(Calendar.DAY_OF_MONTH);
+        String pattern = fromList(context, "monthDays", day.get(Calendar.MONTH), "");
+        return pattern.contains("{d}") ? pattern.replace("{d}", String.valueOf(number)) : month(context, day) + " " + number;
     }
 
-    /** The fast's chip: its badge, standing out on a fast day as the mock draws it. */
-    static void chip(RemoteViews views, int viewId, Context context, JSONObject day) {
-        views.setTextViewText(viewId, WidgetData.fastBadge(context, day));
-        boolean fast = WidgetData.isFast(day);
-        views.setInt(viewId, "setBackgroundResource", fast ? R.drawable.widget_chip_on : R.drawable.widget_chip);
-        views.setTextColor(viewId, context.getColor(fast ? R.color.widget_paper : R.color.widget_soft));
+    /** "October 17" for a YYYY-MM-DD key, or "" for no date. */
+    static String date(Context context, String key) {
+        Calendar day = WidgetPieces.civil(key);
+        return day == null ? "" : date(context, day);
     }
 
-    /** Set a line, hiding it when there is nothing to say rather than leaving a gap that reads as missing. */
-    static void line(RemoteViews views, int viewId, String text) {
-        views.setTextViewText(viewId, text);
-        views.setViewVisibility(viewId, text == null || text.isEmpty() ? View.GONE : View.VISIBLE);
+    // ── The fast ────────────────────────────────────────────────────────
+
+    static int fastColor(WidgetLook look, JSONObject day) {
+        if (WidgetData.isFast(day)) return look.red;
+        return "fast-free".equals(WidgetData.text(day, "fastKind")) ? look.green : look.quiet;
     }
 
-    // ── Today ───────────────────────────────────────────────────────────
-
-    /** Saint and fast, four cells wide: the date on the left, the saint on the right. */
-    public static RemoteViews todayDay(Context context, int id) {
-        JSONObject day = WidgetData.day(context, WidgetClock.today());
-        if (day == null) return null;
-        Calendar now = Calendar.getInstance();
-        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_today_day);
-        views.setTextViewText(R.id.today_weekday, weekday(context, now));
-        views.setTextViewText(R.id.today_number, String.valueOf(now.get(Calendar.DAY_OF_MONTH)));
-        views.setTextViewText(R.id.today_month, month(context, now));
-        views.setTextViewText(R.id.today_eyebrow, WidgetData.label(context, "todayInTheChurch", "Today in the Church"));
-        views.setTextViewText(R.id.today_saint, WidgetData.text(day, "saint"));
-        views.setTextViewText(R.id.today_note, WidgetData.text(day, "note"));
-        chip(views, R.id.today_chip, context, day);
-        views.setOnClickPendingIntent(R.id.widget_root, WidgetOpen.tap(context, id, "calendar"));
-        return views;
+    /**
+     * The fast, in words beside a mark of its color, its foot on `foot`. The
+     * words say it whole, so the color never says it alone. Gives back its
+     * height.
+     */
+    static float fast(WidgetPen pen, JSONObject day, float start, float foot, float width, float size) {
+        WidgetPen.Words words = fastWords(pen, day, width, size, 2);
+        return words == null ? 0 : fast(pen, day, words, start, foot, size);
     }
 
-    /** Saint and fast, two cells: "10 SAT · OCT", the saint, the chip. */
-    public static RemoteViews todayDaySmall(Context context, int id) {
-        JSONObject day = WidgetData.day(context, WidgetClock.today());
-        if (day == null) return null;
-        Calendar now = Calendar.getInstance();
-        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_today_day_small);
-        views.setTextViewText(R.id.today_number, String.valueOf(now.get(Calendar.DAY_OF_MONTH)));
-        views.setTextViewText(R.id.today_weekday, weekday(context, now) + " · " + monthShort(context, now));
-        views.setTextViewText(R.id.today_saint, WidgetData.text(day, "saint"));
-        chip(views, R.id.today_chip, context, day);
-        views.setOnClickPendingIntent(R.id.widget_root, WidgetOpen.tap(context, id, "calendar"));
-        return views;
+    /** The fast's words, set and not yet put down, or null on a day that says nothing of it. */
+    static WidgetPen.Words fastWords(WidgetPen pen, JSONObject day, float width, float size, int lines) {
+        String says = WidgetData.fastBadge(pen.context, day);
+        if (says.isEmpty()) return null;
+        return pen.fit(says, size, lines == 1 ? 10 : 11, WidgetPen.STRONG, pen.look.ink, width - size * 0.62f - 7, size * 3f, lines);
     }
 
-    private static final int[] WEEKDAY_IDS = {
-        R.id.week_wd0, R.id.week_wd1, R.id.week_wd2, R.id.week_wd3, R.id.week_wd4, R.id.week_wd5, R.id.week_wd6,
-    };
-    private static final int[] NUMBER_IDS = {
-        R.id.week_n0, R.id.week_n1, R.id.week_n2, R.id.week_n3, R.id.week_n4, R.id.week_n5, R.id.week_n6,
-    };
-    private static final int[] DOT_IDS = {
-        R.id.week_dot0, R.id.week_dot1, R.id.week_dot2, R.id.week_dot3, R.id.week_dot4, R.id.week_dot5, R.id.week_dot6,
-    };
-
-    /** The week: seven days from today, a red dot on each fast day, today's saint and fast under them. */
-    public static RemoteViews todayWeek(Context context, int id) {
-        JSONObject today = WidgetData.day(context, WidgetClock.today());
-        if (today == null) return null;
-        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_today_week);
-        views.setTextViewText(R.id.today_eyebrow, WidgetData.label(context, "thisWeek", "This week"));
-        for (int i = 0; i < 7; i++) {
-            Calendar c = Calendar.getInstance();
-            c.add(Calendar.DAY_OF_MONTH, i);
-            JSONObject day = WidgetData.day(context, WidgetClock.key(c));
-            views.setTextViewText(WEEKDAY_IDS[i], weekday(context, c));
-            views.setTextViewText(NUMBER_IDS[i], String.valueOf(c.get(Calendar.DAY_OF_MONTH)));
-            views.setInt(NUMBER_IDS[i], "setBackgroundResource", i == 0 ? R.drawable.widget_today_circle : 0);
-            views.setTextColor(NUMBER_IDS[i], context.getColor(i == 0 ? R.color.widget_ground : R.color.widget_paper));
-            views.setViewVisibility(DOT_IDS[i], day != null && WidgetData.isFast(day) ? View.VISIBLE : View.INVISIBLE);
-        }
-        views.setTextViewText(R.id.today_saint, WidgetData.text(today, "saint"));
-        chip(views, R.id.today_chip, context, today);
-        views.setOnClickPendingIntent(R.id.widget_root, WidgetOpen.tap(context, id, "calendar"));
-        return views;
+    static float fast(WidgetPen pen, JSONObject day, WidgetPen.Words words, float start, float foot, float size) {
+        float mark = size * 0.62f;
+        float top = foot - words.height();
+        float line = words.height() / words.lines();
+        pen.block(pen.box(start, top + (line - mark) / 2, mark, mark), mark / 2, fastColor(pen.look, day));
+        pen.put(words, start + mark + 7, top);
+        return words.height();
     }
 
-    /** Rotating: the verse, the saint and the fast, turning by themselves. */
-    public static RemoteViews todayRotating(Context context, int id) {
-        String key = WidgetClock.today();
-        JSONObject day = WidgetData.day(context, key);
-        if (day == null) return null;
-        JSONObject verse = WidgetData.verse(context, key);
-        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_today_rotating);
-        String eyebrow = WidgetData.label(context, "today", "Today");
-        views.setTextViewText(R.id.rot_eyebrow_1, eyebrow);
-        views.setTextViewText(R.id.rot_eyebrow_2, eyebrow);
-        views.setTextViewText(R.id.rot_eyebrow_3, eyebrow);
+    // ── Marks ───────────────────────────────────────────────────────────
 
-        views.setTextViewText(R.id.rot_verse, WidgetData.text(verse, "text"));
-        views.setTextViewText(R.id.rot_verse_ref, WidgetData.text(verse, "ref"));
-        // A machine-translated verse's label (TEMPORARY, lib/today/machineVerse.ts).
-        line(views, R.id.rot_verse_note, WidgetData.text(verse, "note"));
+    /** A round mark of the accent, with a check (done) or an arrow (go on), its middle at cx, cy. */
+    static void round(WidgetPen pen, float cx, float cy, float size, boolean done) {
+        pen.block(new RectF(cx - size / 2, cy - size / 2, cx + size / 2, cy + size / 2), size / 2, pen.look.accent);
+        if (done) WidgetArt.check(pen, cx - size / 2, cy - size / 2, size, size * 0.066f, pen.look.on);
+        else WidgetArt.arrow(pen, cx, cy, size * 0.4f, size * 0.058f, pen.look.on);
+    }
 
-        views.setTextViewText(R.id.rot_saint, WidgetData.text(day, "saint"));
-        line(views, R.id.rot_saint_note, WidgetData.text(day, "note"));
-
-        views.setTextViewText(R.id.rot_fast, WidgetData.fastBadge(context, day));
-        JSONObject next = day.optJSONObject("nextFast");
-        String coming = "";
-        if (next != null) {
-            int days = next.optInt("days", -1);
-            String when = days == 0
-                    ? WidgetData.label(context, "today0", "Today")
-                    : days + " " + WidgetData.label(context, "days", "days");
-            coming = WidgetData.text(next, "name") + " · " + when;
-        }
-        line(views, R.id.rot_fast_next, coming);
-
-        views.setOnClickPendingIntent(R.id.widget_root, WidgetOpen.tap(context, id, "calendar"));
-        return views;
+    /** The app's full button as a widget wears it. Gives back its width. */
+    static float button(WidgetPen pen, String says, float start, float top, float height, float most) {
+        float size = height * 0.4f;
+        float width = Math.min(most, pen.wide(says, size, WidgetPen.STRONG) + height);
+        RectF box = pen.box(start, top, width, height);
+        pen.block(box, Math.min(14f, height * 0.34f), pen.look.accent);
+        while (size > 10 && pen.wide(says, size, WidgetPen.STRONG) > width - 16) size -= 0.5f;
+        pen.middle(says, size, WidgetPen.STRONG, pen.look.on, box.centerX(), box.centerY() + size * 0.345f);
+        return width;
     }
 }

@@ -2,9 +2,8 @@
 
 // Try profile extras (r3-07 A): the Community profile card as the profile
 // editor's live card draws it (components/community/profile/ProfileEditor.tsx,
-// from ProfileCard.tsx's own pieces, r3-28 A since 1.8): the banner at the
-// top, the effect behind the words, the picture in its frame, the name, and
-// the card in a two-colour theme. Under it, the frames, the effects and the
+// from the profile's own head, ProfileHead.tsx): the banner with its effect at the
+// top, the picture in its frame, the name, and the card in a theme's own colours. Under it, the frames, the effects and the
 // themes, to try each on, in the editor's own tile (PieceTile.tsx).
 //
 // It is the reader's own card where there is one: a signed-in reader's
@@ -18,9 +17,9 @@ import { useEffect, useMemo, useState } from "react";
 
 import type { TryProps } from "@/components/billing/PlusTry";
 import { CommunityAvatar } from "@/components/community/CommunityAvatar";
-import { ProfileAboutDoor, ProfileFace, ProfileTop, profileSurface, surfaceClass } from "@/components/community/profile/ProfileCard";
+import { ProfileAbout } from "@/components/community/profile/ProfileCard";
+import { ProfileBand, ProfileFoot, ProfileHead, profileSurface, surfaceClass } from "@/components/community/profile/ProfileHead";
 import { FACE, PieceTile, type Plate } from "@/components/community/profile/PieceTile";
-import { ProfileEffect } from "@/components/community/profile/ProfileEffect";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { cn } from "@/lib/cn";
 import { fetchMyProfile } from "@/lib/profile/client";
@@ -101,28 +100,18 @@ export default function TryProfile({ row }: TryProps) {
   };
   const surface = profileSurface(cosmetics);
   // What a tile stands on: the card as it is dressed now, small.
-  const plate: Plate = { className: surfaceClass({ ...surface, island: true }), style: surface.style };
+  const plate: Plate = { className: surfaceClass(surface), style: surface.style };
 
   return (
     // Everything here holds still while it is off screen (lib/ui/stillWhileAway.ts).
     <div ref={holdStillAway}>
       <TryWindow label={t(row.name)}>
         <div className="px-4 pb-16 pt-5">
-          <div
-            className={cn("relative overflow-hidden rounded-2xl border", surfaceClass(surface), surface.themed ? "border-white/10" : "border-paper/10")}
-            style={surface.style}
-          >
-            <ProfileEffect effect={cosmetics.effect} quiet />
-            <div className="relative z-10 px-4 pb-5 pt-9">
-              <ProfileTop cosmetics={cosmetics} height={220} />
-              <ProfileFace profile={shown} nameAs="p" compact />
-              {/* What they wrote about themselves, when there is a profile to read. */}
-              {profile ? (
-                <div className="mt-5">
-                  <ProfileAboutDoor profile={shown} />
-                </div>
-              ) : null}
-            </div>
+          <div data-lies="" className={cn("overflow-hidden rounded-[22px]", surfaceClass(surface))} style={surface.style}>
+            <ProfileHead profile={shown} size="card" nameAs="p" draws />
+            {/* What they wrote about themselves, when there is a profile to read. */}
+            <div className="pf-body">{profile ? <ProfileAbout profile={shown} /> : null}</div>
+            <ProfileFoot cosmetics={cosmetics} />
           </div>
         </div>
       </TryWindow>
@@ -166,7 +155,7 @@ export default function TryProfile({ row }: TryProps) {
               onClick={() => setEffect(effect === fx ? null : fx)}
               className={TILE}
             >
-              <ProfileEffect effect={fx} />
+              <ProfileBand cosmetics={{ ...cosmetics, bannerMotion: null, effect: fx }} still fill />
             </PieceTile>
           ))}
         </TryStrip>
@@ -181,7 +170,9 @@ export default function TryProfile({ row }: TryProps) {
               plate={dressed(th.primary, th.accent)}
               onClick={() => setTheme(theme === th.id ? null : th.id)}
               className={TILE}
-            />
+            >
+              <ProfileBand cosmetics={{ ...NONE, themePrimary: th.primary, themeAccent: th.accent }} still fill />
+            </PieceTile>
           ))}
         </TryStrip>
       )}
