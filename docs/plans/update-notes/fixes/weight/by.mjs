@@ -1,0 +1,6 @@
+// by.mjs <json> [<old json>]: the packed weight by kind, and what grew
+import fs from "node:fs"; const [a, b] = process.argv.slice(2).map((f) => JSON.parse(fs.readFileSync(f, "utf8"))); const MB = 1048576;
+const kind = (p) => { const e = p.slice(p.lastIndexOf(".") + 1); const s = p.split("/"); const top = s.length > 1 ? s[0] : "(root)"; if (top === "_next") return `_next ${e}`; if (/^(jpe?g|png|webp|avif|svg|ico|mp3|m4a|ogg|woff2?)$/.test(e)) return `${s.slice(0, -1).join("/") || "(root)"} .${e}`; return `${top} ${e}`; };
+const sum = (o) => { const m = new Map(); for (const [p, [x, z]] of Object.entries(o)) { const k = kind(p), r = m.get(k) ?? [0, 0, 0]; r[0]++; r[1] += x; r[2] += z; m.set(k, r); } return m; };
+const A = sum(a), B = b ? sum(b) : null; const keys = [...new Set([...A.keys(), ...(B?.keys() ?? [])])].map((k) => [k, A.get(k) ?? [0, 0, 0], B?.get(k) ?? [0, 0, 0]]);
+console.log("packed MB | grew | files | kind"); for (const [k, x, y] of keys.sort((p, q) => q[1][2] - p[1][2]).filter(([, x, y]) => x[2] > 60000 || Math.abs(x[2] - y[2]) > 30000)) console.log(`${(x[2] / MB).toFixed(2).padStart(6)} ${B ? ((x[2] - y[2]) / MB).toFixed(2).padStart(6) : ""} ${String(x[0]).padStart(5)}${B ? ` (${y[0]})` : ""} ${k}`);
