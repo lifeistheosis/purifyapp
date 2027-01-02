@@ -32,18 +32,18 @@ const saved = (book: string, chapter: number, n: number, addedAt: number): Saved
 
 describe("a quote to learn", () => {
   it("is kept with whose words they are, the work and the place it opens", () => {
-    const quote = quoteItem({ text: WORDS, by: "St. Antony the Great", cite: PLACE }, 10)!;
-    expect(quote).toEqual({ kind: "quote", key: quoteKey(PLACE.href, WORDS), text: WORDS, by: "St. Antony the Great", cite: PLACE, addedAt: 10 });
+    const quote = quoteItem({ text: WORDS, by: "St. Anthony the Great", cite: PLACE }, 10)!;
+    expect(quote).toEqual({ kind: "quote", key: quoteKey(PLACE.href, WORDS), text: WORDS, by: "St. Anthony the Great", cite: PLACE, addedAt: 10 });
     expect(kindOfKey(quote.key)).toBe("quote");
   });
 
   it("is not a quote without a name, a work, or a place inside the app", () => {
     expect(quoteItem({ text: WORDS, by: "", cite: PLACE }, 10)).toBeNull();
-    expect(quoteItem({ text: WORDS, by: "St. Antony the Great", cite: { ...PLACE, work: "" } }, 10)).toBeNull();
-    expect(quoteItem({ text: WORDS, by: "St. Antony the Great", cite: { ...PLACE, href: "" } }, 10)).toBeNull();
+    expect(quoteItem({ text: WORDS, by: "St. Anthony the Great", cite: { ...PLACE, work: "" } }, 10)).toBeNull();
+    expect(quoteItem({ text: WORDS, by: "St. Anthony the Great", cite: { ...PLACE, href: "" } }, 10)).toBeNull();
     // A link kept on a device or carried from another is never a way out of the app.
     for (const href of ["https://example.com/a", "//example.com", "javascript:alert(1)", "/saints/x?next=//example.com", "saints/x"]) {
-      expect(quoteItem({ text: WORDS, by: "St. Antony the Great", cite: { ...PLACE, href } }, 10), href).toBeNull();
+      expect(quoteItem({ text: WORDS, by: "St. Anthony the Great", cite: { ...PLACE, href } }, 10), href).toBeNull();
     }
   });
 
@@ -116,7 +116,7 @@ describe("the one the reader chose", () => {
   const psalm = saved("psalms", 22, 1, 2);
 
   it("is chosen by taking it up, and asked first while it is new or due", () => {
-    const quote = quoteItem({ text: WORDS, by: "St. Antony the Great", cite: PLACE }, 50)!;
+    const quote = quoteItem({ text: WORDS, by: "St. Anthony the Great", cite: PLACE }, 50)!;
     expect(dueItem(learnablesOf([john, psalm], rememberStore().items), "2026-11-11")?.key).toBe(john.key);
     keepItem(quote);
     expect(chosenKey()).toBe(quote.key);
