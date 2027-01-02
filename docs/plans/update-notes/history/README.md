@@ -133,7 +133,18 @@ The icon of the saint each Church began with (twelve, and four of them in a smal
 
 ## What was checked of it
 
-@@CHECKED@@
+On the app's own export (Android, test build), January 2, 2027:
+
+- **By eye:** beside Android 123; Dark, Light, True black, Roses and Christmas 2026, on his phone and on a tablet; 360 wide; Arabic; large letters. The moves frame by frame: from History to the twelve, to a Church, to a man, and back.
+- **The design's check** in every look, with the pixels read, on History's front, the twelve, three Churches' lines and a man's page: no fault.
+- **The line never breaks.** On each of the twelve it was followed pixel by pixel, from Christ to the last man and on to His promise. On the page of the twelve its color reaches every one of them.
+- **No word is cut** at 100, 160 and 200 percent letters, in English and Arabic. It had found long words past the edge at 200, on two events' pages and an age's: every page of History breaks such a word now.
+- **With motion off** nothing moves, and Back returns to the very place one left.
+- **The walks of the export:** 1,408 bishops, each Church's line run through to its end; the pages opened with no signal, a man without a file of his own among them; Arabic; four iPads, standing and on their side.
+- **The website built twice.** As it goes out, closed: its own test finds the old page, and none of the new addresses. It had found a bishop's address that broke where it should say "not found"; mended. And once with the lines open, for a trial: every kind of address answers, and a name nobody bore is not found.
+- Types, lint and the whole unit suite: 22,194 passed. The one that failed had found two costly rules in the new stylesheet; they are mended, and it passes.
+
+Not checked: a phone in the hand, an iPhone, and how fast a line opens on an older phone.
 
 ## His notes, line by line
 
