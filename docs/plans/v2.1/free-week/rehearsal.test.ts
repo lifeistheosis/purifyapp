@@ -79,6 +79,9 @@ const TOLD = {
   troubleAtTheEnd: [["INITIAL_PURCHASE", "2026-12-02T04:40:00Z", "2027-01-02T04:40:00Z", PLAY], ...failed("2027-01-02T04:41:00Z", "2027-01-02T04:40:00Z", "2027-01-09T04:40:00Z", PLAY), ["RENEWAL", "2027-01-06T10:00:00Z", "2027-02-02T04:40:00Z", PLAY]],
   // The same, and on January 9 it is not mended yet: it is theirs to the end of the store's days.
   troubleAllAlong: [["INITIAL_PURCHASE", "2026-11-30T09:00:00Z", "2026-12-30T09:00:00Z", APPLE], ...failed("2026-12-30T09:01:00Z", "2026-12-30T09:00:00Z", "2027-01-15T09:00:00Z", APPLE)],
+  // And never mended: the store gives up when its days are over, and its word of that names the month that was paid.
+  neverMended: [["INITIAL_PURCHASE", "2026-11-29T09:00:00Z", "2026-12-29T09:00:00Z", PLAY], ...failed("2026-12-29T09:01:00Z", "2026-12-29T09:00:00Z", "2027-01-05T09:00:00Z", PLAY), ["EXPIRATION", "2027-01-05T09:03:00Z", "2026-12-29T09:00:00Z", { ...PLAY, expiration_reason: "BILLING_ERROR" }]],
+  proNeverMended: [["INITIAL_PURCHASE", "2026-11-30T10:00:00Z", "2026-12-30T10:00:00Z", PRO], ...failed("2026-12-30T10:01:00Z", "2026-12-30T10:00:00Z", "2027-01-06T10:00:00Z", PRO), ["EXPIRATION", "2027-01-06T10:03:00Z", "2026-12-30T10:00:00Z", { ...PRO, expiration_reason: "BILLING_ERROR" }]],
   // A renewal that Google Play tells two and a half hours after the day it was due, with the day's emails in between.
   toldLate: [["INITIAL_PURCHASE", "2026-12-05T10:00:00Z", "2027-01-05T10:00:00Z", PLAY], ["RENEWAL", "2027-01-05T12:30:00Z", "2027-02-05T10:00:00Z", PLAY]],
   // They left by themselves and their plan ran out in the week: seven days of their own began then.
@@ -114,11 +117,14 @@ function theirs(w: Payer, at: string, week: boolean): string {
   if (given) return say(given[0], given[1], (week && given[3]) || given[2]);
   // Seven days of the week for whoever's plan ran out in it: they begin where the plan ends.
   if (week && w === "ranOutInTheWeek") return say(at < "2027-01-06T09:00" ? "Plus" : "NO PLUS", "comp", "2027-01-06T09:00");
+  const given7 = { neverMended: ["2027-01-05T09:03", "2027-01-12T09:03"], proNeverMended: ["2027-01-06T10:03", "2027-01-13T10:03"] }[w as string];
+  if (week && given7 && at > given7[0]) return say("Plus", "comp", given7[1]);
   // A failed charge runs to the end of the store's days of grace, and the cancellation beside it says no day.
   const said = (TOLD[w] as Told[]).filter(([type, when, , more]) => when <= at && !(type === "CANCELLATION" && more?.cancel_reason === "BILLING_ERROR"));
   if (!said.length) return week ? say(at < "2027-01-02T04:59" ? "Plus" : "NO PLUS", "comp", "2027-01-02T04:59") : say("NO PLUS", null);
   const day = { plus: "", pro: "" };
-  for (const [, , until, more] of said) {
+  for (const [type, , until, more] of said) {
+    if (type === "EXPIRATION") continue; // It is over: no new day, and none of the store's days of grace taken back.
     const last = more?.grace_period_expiration_at_ms ? new Date(Number(more.grace_period_expiration_at_ms)).toISOString() : until;
     day[String(more?.entitlement_ids ?? "").includes("pro") ? "pro" : "plus"] = last;
   }
@@ -499,6 +505,8 @@ describe("the free week, from December 25 to February 6", () => {
       "2027-01-02T04:58 boughtInItsLastMinute: Your Purify membership is active",
       "2027-01-02T04:59 boughtAsItEnded: Your Purify membership is active",
       "2027-01-04T11:00 onTrial: Your free trial of Plus ends on January 5, 2027",
+      // A card that was never mended: once, the morning after the store gave up. In the week they have seven days of their own first.
+      ...(week ? [] : ["2027-01-05T11:00 neverMended: Your Plus has ended", "2027-01-06T11:00 proNeverMended: Your Pro has ended"]),
       // They had turned their plan off themselves, and its last days, the week's seven, were over that morning.
       ...(week ? ["2027-01-06T11:00 ranOutInTheWeek: Your Plus has ended"] : []),
     ]);

@@ -705,8 +705,9 @@ describe("Pro that is over, on top of a Plus they paid for", () => {
         their("pro").ends = bought.expiration_at_ms;
         vi.setSystemTime(grace + 60_000);
         forget();
+        // The word names the month that was paid. They had Pro to the end of those days, and that is its last day.
         await word(bought, "EXPIRATION");
-        return bought.expiration_at_ms;
+        return grace;
       },
     },
     {
@@ -935,5 +936,102 @@ describe("Pro that is over, on top of a Plus they paid for", () => {
     await runsOut(bought);
     expect(revenuecat.heard).toBe(heard);
     told(0);
+  });
+});
+
+// A card that fails and is never mended (audit F-75). The store gives its days of grace and says so in two words, in
+// either order. When it gives up it says EXPIRATION, and names the month that was paid, days back, or those days' own
+// last one. Written down as it stood, the paid day was too old for the letter about an end, which never went, and "a
+// month on" came early. So what is measured here is the letters: what the day's job plans, morning after morning.
+describe("a card that fails and is never mended", () => {
+  const PLANS = ["plus", "pro"] as const;
+  const iso = (ms: number) => new Date(ms).toISOString();
+  const NO_WEEK = { week: null, waits: "no free week" }, A_WEEK = { week: "waits" as const, waits: "a free week waits for it to end" };
+  const STORIES = PLANS.flatMap((plan) => SHOPS.flatMap((shop) => [NO_WEEK, A_WEEK].map((w) => ({ plan, shop, where: shop.name, ...w }))));
+  let sent = 0;
+  const word = (of: Row, type: string, more: Row = {}) => deliver({ ...of, type, id: `${type}-${Date.now()}-${(sent += 1)}`, event_timestamp_ms: Date.now(), ...more });
+  /** The day's job at eleven in the morning, UTC: the first after this moment, or `n` mornings later. What it plans about the end of a plan. */
+  const morning = (after: number, n = 0) => {
+    const eleven = Math.floor(after / DAY) * DAY + 11 * 3_600_000;
+    const now = new Date(eleven + (eleven > after ? n : n + 1) * DAY);
+    return planLifecycle({ rows: world.tables.entitlements.map((r) => ({ ...r }) as never), openDrops: [], claimedBy: new Map(), now, renewalStateKnown: true })
+      .filter((e) => ["plus_ending", "plus_ended", "winback"].includes(e.kind)).map((e) => e.dedupeKey);
+  };
+  /** The letter goes on the first morning after they lost it (`late`: or on the next), once, and a month on from there the other. */
+  const lettersFrom = (end: number, story: string, late = 0) => {
+    const about = [0, 1, 2, 3].map((n) => morning(end, n));
+    expect(about[late], `${story}: the letter`).toEqual([`plus_ended:${USER}:${iso(end).slice(0, 10)}`]);
+    expect(new Set(about.flat()).size, `${story}: once`).toBe(1);
+    expect([morning(end, 28), morning(end, 31)], `${story}: a month on`).toEqual([[], [`winback:${USER}`]]);
+  };
+  /** They bought it, and at the end of the month the charge fails. The store's days of grace are on their row. */
+  const fails = async (plan: "plus" | "pro", shop: Shop, days: number, week: typeof world.week, renewalFirst = false) => {
+    Object.assign(revenuecat, { mode: "answers", subs: [] });
+    Object.assign(world, { tables: {}, week });
+    const bought = await store("INITIAL_PURCHASE", plan, shop);
+    vi.setSystemTime(bought.expiration_at_ms + 60_000);
+    const grace = bought.expiration_at_ms + days * DAY;
+    const two = [() => word(bought, "BILLING_ISSUE", { grace_period_expiration_at_ms: grace }), () => word(bought, "CANCELLATION", { cancel_reason: "BILLING_ERROR" })];
+    for (const say of renewalFirst ? two.reverse() : two) await say();
+    // Told first, "renewal off" touches a row whose day has just passed, so a week that waits begins there and runs beneath those days.
+    expect(row()).toMatchObject({ plus_until: iso(grace), plus_source: shop.word, auto_renew: renewalFirst && week ? null : false, ...(plan === "pro" ? { pro_until: iso(grace) } : {}) });
+    return { bought, grace };
+  };
+  /** The row remembers the failed charge, and the word itself may give it as the reason. */
+  const givesUp = (bought: Row, plan: Sub["plan"], named: number, reason = true) => {
+    Object.assign(revenuecat.subs.find((s) => s.plan === plan)!, { ends: Date.now() - 1, renews: false });
+    return word(bought, "EXPIRATION", { expiration_at_ms: named, ...(reason ? { expiration_reason: "BILLING_ERROR" } : {}) });
+  };
+
+  it.each(STORIES)("$plan from $where, and $waits: to the last day the store gave and not one more, and the letter goes once, the morning after", async ({ plan, shop, week }) => {
+    for (const days of [3, 7, 16, 28]) for (const renewalFirst of [false, true]) for (const sooner of [false, true]) for (const names of ["the month that was paid", "the last day of grace"]) {
+      const story = `${days} days of grace, ${renewalFirst ? "renewal off" : "the failed charge"} told first, ${sooner ? "given up sooner" : "given up when they are over"}, naming ${names}`;
+      const { bought, grace } = await fails(plan, shop, days, week, renewalFirst);
+      for (let n = 0; n < days - 1; n += 1) expect(morning(Date.now(), n), `${story}: while the store still gives them days`).toEqual([]);
+      vi.setSystemTime(sooner ? Date.now() + 1.5 * DAY : grace + 60_000);
+      const lost = sooner ? Date.now() : grace;
+      // A week that waited begins with the end. What is left of one that has begun is theirs too, and the letter is for the end of that.
+      const own = world.week === "waits" ? Date.now() + 7 * DAY : (world.week ?? 0);
+      const end = own > Date.now() ? own : lost;
+      await givesUp(bought, plan, names === "the last day of grace" ? grace : bought.expiration_at_ms, days > 7);
+      expect(row(), story).toMatchObject({ plus_until: iso(end), plus_source: end === lost ? shop.word : "comp", ...(plan === "pro" ? { pro_until: iso(lost) } : {}) });
+      for (let n = 0; Date.now() + (n + 1) * DAY < end; n += 1) expect(morning(Date.now(), n), `${story}: in the week of their own`).toEqual([]);
+      lettersFrom(end, story);
+    }
+  });
+
+  it.each(STORIES)("$plan from $where, and $waits: renewal turned off in those days, or off and on again, takes none of them", async ({ plan, shop, week }) => {
+    for (const on of [false, true]) {
+      const { bought, grace } = await fails(plan, shop, 16, week);
+      vi.setSystemTime(Date.now() + 5 * DAY);
+      await word(bought, "CANCELLATION", { cancel_reason: "UNSUBSCRIBE" });
+      if (on) await word(bought, "UNCANCELLATION");
+      expect(row()).toMatchObject({ plus_until: iso(grace), plus_source: shop.word, auto_renew: on });
+      vi.setSystemTime(grace + 60_000);
+      await givesUp(bought, plan, bought.expiration_at_ms);
+      // A plan that is set to renew has a day more before the letter, for a renewal that is told late (F-76).
+      lettersFrom(week ? Date.now() + 7 * DAY : grace, on ? "on again" : "off", on && !week ? 1 : 0);
+    }
+  });
+
+  it.each(STORIES.filter((s) => !s.week))("$plan from $where: a charge that goes through after all, and money given back in those days, are as ever", async ({ plan, shop }) => {
+    const { bought } = await fails(plan, shop, 16, null);
+    vi.setSystemTime(Date.now() + 5 * DAY);
+    const again = await store("RENEWAL", plan, shop);
+    expect(row()).toMatchObject({ plus_until: iso(again.expiration_at_ms), auto_renew: true, billing_issue_at: null });
+    // The reader then turns it off, and it ends on the day it was paid to.
+    await word(again, "CANCELLATION", { cancel_reason: "UNSUBSCRIBE" });
+    vi.setSystemTime(again.expiration_at_ms + 60_000);
+    await word(again, "EXPIRATION", { expiration_reason: "UNSUBSCRIBE" });
+    lettersFrom(again.expiration_at_ms, "they left by themselves");
+
+    await fails(plan, shop, 16, null);
+    vi.setSystemTime(Date.now() + 5 * DAY);
+    const back = Date.now();
+    Object.assign(revenuecat.subs[0], { ends: back - 1, renews: false, refunded: true });
+    await word(bought, "CANCELLATION", { cancel_reason: "CUSTOMER_SUPPORT", expiration_at_ms: back });
+    expect(row()!.plus_until).toBe(iso(back));
+    await word(bought, "EXPIRATION", { expiration_reason: "CUSTOMER_SUPPORT", expiration_at_ms: back });
+    lettersFrom(back, "their money was given back");
   });
 });

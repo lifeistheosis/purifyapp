@@ -24,7 +24,8 @@
 // refunds, downgrades and billing failures arrive as an earlier
 // expiration_at_ms, and keeping the later date would keep serving Plus to
 // someone who was refunded. A failed charge shortens it to the day the store
-// gives them to mend it, not to the day before it (lastDayOf, audit F-75).
+// gives them to mend it, not to the day before it, and what is said of that plan
+// afterwards does not take those days back (lastDayOf, dayOn, audit F-75).
 // Preserving gifted days across a renewal is a genuinely different problem,
 // because a gift and a subscription both land in one plus_until column and
 // nothing records which days came from where (audit F-53). It is not solved
@@ -65,8 +66,35 @@ export function lastDayOf(event: { type?: string; expiration_at_ms?: number | nu
   return Math.max(paid, event.grace_period_expiration_at_ms ?? 0);
 }
 
-/** What a member's row says of their plans. */
-export type HeldPlans = { plus_until: string | null; plus_source: string | null; pro_until: string | null; updated_at: string | null };
+/** What a member's row says of their plans, and since when a charge of theirs has failed. */
+export type HeldPlans = { plus_until: string | null; plus_source: string | null; pro_until: string | null; updated_at: string | null; billing_issue_at?: string | null };
+
+/**
+ * The day an event gives on the row that is there, in ms, or null when it has none to give.
+ *
+ * Until a failed charge goes through, every word of that plan names the month that was paid, though the store has given
+ * them what they pay for since. Written down as it stands, that day says that they have had nothing for days. The
+ * letter about an end goes to who lost it in the last two days, so it never went, and "a month on" came early.
+ *
+ *   it is over                   the day on the row, once it has passed: that is when they lost it. Still ahead, the
+ *                                store ended it sooner, and it is the moment of the word. Never later than that.
+ *   renewal is off, or on again  no end, so no day. When it is over RevenueCat says so (EXPIRATION).
+ *
+ * A refund gives its own day, and so does every word about a plan whose charges went through.
+ */
+export function dayOn(
+  row: HeldPlans,
+  event: Parameters<typeof lastDayOf>[0] & { expiration_reason?: unknown; event_timestamp_ms?: number | null },
+  isPro: boolean,
+  now: Date,
+): number | null {
+  const named = lastDayOf(event);
+  if (named === null || !(row.billing_issue_at || event.expiration_reason === "BILLING_ERROR")) return named;
+  const said = Math.min(event.event_timestamp_ms ?? Infinity, now.getTime());
+  if (event.type === "EXPIRATION") return Math.min(said, Math.max(named, Date.parse((isPro ? row.pro_until : row.plus_until) ?? "") || 0));
+  const ofRenewal = event.type === "UNCANCELLATION" || (event.type === "CANCELLATION" && event.cancel_reason !== "CUSTOMER_SUPPORT");
+  return ofRenewal && named < said ? null : named;
+}
 
 /** A last day from here on has no end to speak of: Plus given for good to readers from before the paywall (scripts/grandfather-plus.mjs), and Plus for life. */
 const FOR_GOOD = Date.UTC(2090, 0);
@@ -115,7 +143,7 @@ export function proColumns({ until, source }: { until: string; source: string },
 export type Written = { row: HeldPlans; before: HeldPlans | null; error: null } | { row: null; error: string };
 
 const NO_PLAN: HeldPlans = { plus_until: null, plus_source: null, pro_until: null, updated_at: null };
-const COLUMNS = "plus_until, plus_source, pro_until, updated_at";
+const COLUMNS = "plus_until, plus_source, pro_until, updated_at, billing_issue_at";
 
 /**
  * Write what an event says, and nothing else: the row is changed where it
