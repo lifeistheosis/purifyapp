@@ -25,7 +25,7 @@ import { apiFetch } from "@/lib/api/client";
 import { getBook } from "@/lib/bible/books";
 import { cn } from "@/lib/cn";
 import { uploadAvatar } from "@/lib/community/client";
-import { STANDING_BADGES, isBadgeId, shownBadges } from "@/lib/profile/badges";
+import { LATER_BADGES, STANDING_BADGES, isBadgeId, shownBadges } from "@/lib/profile/badges";
 import { glideFrom, whereItStands, type Stood } from "@/lib/profile/cardGlide";
 import { CLERGY_REQUEST_ID } from "@/lib/profile/clergy";
 import {
@@ -276,7 +276,9 @@ export function ProfileEditor() {
   // The patron saint's chooser, as Settings and You draw it (build 95 note 17).
   const patronRows = useMemo(() => patronList(patrons), [patrons]);
 
-  const choosable = (profile?.allBadges ?? kept?.badges ?? []).filter((b) => !STANDING_BADGES.includes(b.id));
+  // One that the website cannot keep off yet is not offered to be kept off: it would stand there again after Keep.
+  const fixed = [...STANDING_BADGES, ...(profile && !profile.allLaterBadges ? LATER_BADGES : [])];
+  const choosable = (profile?.allBadges ?? kept?.badges ?? []).filter((b) => !fixed.includes(b.id));
   const bench = { stage, part, onPart: setPart, tool, onTool: setTool, tools: choosable.length ? TOOLS : TOOLS.filter((x) => x !== "badges") };
 
   if (state !== "ready" || !profile || !draft || !saved) {
@@ -385,7 +387,7 @@ export function ProfileEditor() {
     status: draft.status.trim() || null,
     bio: draft.bio.trim() || null,
     patronSaint: patron,
-    favoriteVerse: verse ? verseRef(verse, (slug) => getBook(slug)?.name ?? null) : null,
+    favoriteVerse: verse ? (profile.favoriteVerse?.ref === verse ? profile.favoriteVerse : verseRef(verse, (slug) => getBook(slug)?.name ?? null)) : null,
     cosmetics,
     // What will show: the links as they will read, the badges less the ones
     // kept off (tried on like any Plus option).
