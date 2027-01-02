@@ -10642,6 +10642,11 @@ html.is-native .safe-pb:has(.rope-page) {
  .rope-words > [data-rope-controls] { gap: 0.25rem; padding-inline-end: 0; }
  .rope-number { font-size: 3.25rem; }
 }
+/* The same on a taller one whose words need it: German and Georgian with a chant playing on a phone of 360 by 780. The screen
+   says so itself (useRoomToSpare). */
+:where(.rope-page[data-rope-close]) .rope-words > [data-rope-prayer] { font-size: 1.1875rem; line-height: 1.4; }
+:where(.rope-page[data-rope-close]) .rope-words > [data-rope-controls] { gap: 0.25rem; padding-inline-end: 0; }
+:where(.rope-page[data-rope-close]) .rope-number { font-size: 3.25rem; }
 /* The smallest phones there are (320 by 568). */
 @container rope (max-height: 27rem) {
  .rope-words > [data-rope-prayer] { font-size: 1.0625rem; line-height: 1.35; }
