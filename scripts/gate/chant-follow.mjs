@@ -96,7 +96,12 @@ for (const motion of ["on", "reduce"]) {
     await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     await page.waitForTimeout(150);
   }
-  await page.waitForTimeout(400);
+  // A tap on a page that still glides only stops it, in the apps as in a browser: wait until it stands still.
+  await page.waitForFunction(() => {
+    const was = window.__stood ?? { y: -1, n: 0 };
+    window.__stood = { y: scrollY, n: scrollY === was.y ? was.n + 1 : 0 };
+    return window.__stood.n >= 6;
+  }, null, { polling: 50, timeout: 10000 });
   const before = await page.evaluate(where);
 
   // Play, the page's one button, as a finger taps it.

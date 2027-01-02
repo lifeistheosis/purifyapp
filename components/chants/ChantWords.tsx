@@ -232,7 +232,7 @@ export function WordsViewSwitch({
           onKeyDown={onKeyDown}
           lang={id === "original" ? variant.language : undefined}
           dir={textDir(id === "original" ? variant.language : undefined)}
-          className="tap-press"
+          className="tap-press hit-44"
         >
           <span dir="auto">{label[id]}</span>
         </button>

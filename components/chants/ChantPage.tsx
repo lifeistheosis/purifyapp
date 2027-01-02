@@ -19,7 +19,7 @@ import { chantTitleKey, kindKey } from "@/lib/chants/names";
 import { STEP_PLAY, chantCarry, openedInLanguage, openedToPlay } from "@/lib/chants/neighbours";
 import { playChant, rememberChantWords, warmTiming } from "@/lib/chants/play";
 import { baseLanguage } from "@/lib/chants/shelves";
-import type { Chant, ChantIndexRow } from "@/lib/chants/types";
+import type { Chant, ChantIndexRow, ChantVariant } from "@/lib/chants/types";
 import { warmChantWords } from "@/lib/chants/wordFaces";
 import { useWordsPrefs } from "@/lib/chants/wordsPrefs";
 import { useOwnPlayer } from "@/lib/player/pagePlayer";
@@ -144,10 +144,11 @@ export function ChantPage({ chant, row, related }: { chant: Chant; row: ChantInd
   // aside; streamed, or from its copy on the phone (1.9), whose address ends as the recording's own does.
   useOwnPlayer(row.variants.flatMap((v) => [v.audio.src, recordingTail(v.audio.src) ?? ""]));
 
-  const sings = variant.performer ? t("chants.sungBy", { name: variant.performer }) : t("chants.performerUnknown");
-  const facts = [t(kindKey(chant.kind)), chant.tone ? t("chants.tone", { n: chant.tone }) : null, variant.setting ?? null].filter(
-    (x): x is string => Boolean(x),
-  );
+  const sungBy = (v: ChantVariant) => (v.performer ? t("chants.sungBy", { name: v.performer }) : t("chants.performerUnknown"));
+  const factsOf = (v: ChantVariant) =>
+    [t(kindKey(chant.kind)), chant.tone ? t("chants.tone", { n: chant.tone }) : null, v.setting ?? null].filter(Boolean).join(" · ");
+  const sings = sungBy(variant);
+  const facts = factsOf(variant);
   const language = languageIn(variant.language, [row], locale);
 
   /**
@@ -196,8 +197,22 @@ export function ChantPage({ chant, row, related }: { chant: Chant; row: ChantInd
                   {chant.originalTitle}
                 </p>
               ) : null}
-              <p className="ui-line chant-by">{sings}</p>
-              <p className="ui-line chant-facts">{facts.join(" · ")}</p>
+              {/* The lines of its other versions stand in the same place, unseen: the page is as tall whichever is chosen,
+                  and nothing under them moves as the language changes. */}
+              <div className="chant-lines">
+                <div>
+                  <p className="ui-line chant-by">{sings}</p>
+                  <p className="ui-line chant-facts">{facts}</p>
+                </div>
+                {variants
+                  .filter((v) => v.id !== variant.id)
+                  .map((v) => (
+                    <div key={v.id} aria-hidden className="chant-lines-other">
+                      <p className="ui-line">{sungBy(v)}</p>
+                      <p className="ui-line">{factsOf(v)}</p>
+                    </div>
+                  ))}
+              </div>
             </div>
           </header>
           <ChantDock

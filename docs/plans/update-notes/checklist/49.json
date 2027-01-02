@@ -1,0 +1,6 @@
+{
+  "shots": [
+    { "say": "A chant's own page as it opens: its icon whole, its name under it, one Play", "open": "/chants/prayer-rope-anthem/" },
+    { "say": "Play pressed: the icon goes to the corner, the words fill the page and light as they are sung", "open": "/chants/prayer-rope-anthem/", "do": [["tap", "^play"], ["wait", 15000]] }
+  ]
+}

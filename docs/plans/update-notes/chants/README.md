@@ -5,7 +5,8 @@ His notes N15 (Chants) and N49 (the player), built by Theology's chants chat fro
 | Part | State |
 |---|---|
 | **Chants as it opens** (N15) | On the branch since January 2 |
-| The chant's own page, the full player, the small bar (N49) | Next |
+| **A chant's own page** (N49) | On the branch since January 2 |
+| The full player and the small bar (N49) | Next |
 
 ![Android 123, and now: Dark, then Light](chants.webp)
 
@@ -28,6 +29,25 @@ What went, and where it is: "Play all" (the library plays straight through by it
 
 **It moves as one piece.** The page comes in with its icon already there. A language chosen changes the page in place: what stays glides to its new place, the rest fades. Seen frame by frame on the app's own export.
 
+## A chant's own page: to look at, then to sing with
+
+His words: "i want a better music player system also. what shows, how it shows it, the visual aspect, etc".
+
+| What | Why | What it does for the reader |
+|---|---|---|
+| **It opens on the icon, whole,** the one they pressed: it comes with them from Chants and goes back with them | There it was a square with the name on it, and another picture of the same page | They know where they are, and nothing was lost on the way |
+| **Under it the name, who sings it and what it is.** Nothing on the icon | A name over a face was one of his notes | The face is free |
+| **One button, Play,** at the foot, where the thumb is | Five small controls stood there before a note was heard | One thing to do |
+| **The words are the page itself,** all of them, and it scrolls as a page does | They stood in a box of their own with a second scroll inside the first | It reads as a prayer does |
+| **Play is pressed, and the page becomes the singing:** the icon goes to the corner with the name beside it, the words come up into its room and follow the voice, and the button grows into the player | "what shows, how it shows it". Singing asks for the words large and the controls at hand, looking asks for the icon. One screen for both gave neither | They see nine or ten lines ahead where there were four |
+| **A pause moves nothing.** The page stays so until they leave it | A page that folds and unfolds with each pause is restless | The place in the words is kept |
+| **Words and About are two, and the language is one word beside them.** It opens a list: the language, who sings it, how long | There were three parts and a row of languages, three rows of switches before the first word | One row, and nothing is cut |
+| **A language chosen moves nothing** but the words: the lines over them keep the room of the longest | The row under them jumped by a line | Their thumb finds it where it was |
+| **The word being sung has a soft light and no edge** | The square edges he saw | The eye goes to the word, not to a box |
+| On a tablet and a computer the icon and the player stand at the side, and the words beside them | A wide screen has room for both | Nothing has to fold |
+
+**It moves as one piece.** The icon flies to its corner whole, its own corners kept round all the way, while the button's color opens into the player's ground and its words come in. Only place and light move, so an older phone draws it on time. With motion off it simply stands there.
+
 ## The icons
 
 Six icons whole, four wide by five high, and a small copy of each for the wall: `public/audio/art/whole/` and `tile/`. Each is cut from a picture the app had already, but King David of Psalm 135, which is the same icon from a larger scan. Psalm 117 has its own icon now, so the two psalms no longer wear one face. Where each is from, and its rights: `docs/licensing/audio-provenance.md`, "The icons whole".
@@ -41,7 +61,9 @@ Six icons whole, four wide by five high, and a small copy of each for the wall: 
 - **The wall is two to a row,** one where the letters are too large for two, five on a tablet and a computer.
 - A chant's index carries its first nine lines and no more, so the page is light; the rest comes with the timings as it plays.
 - **The words as they are sung** (`components/player/sung-words.css`, everywhere they stand): what is being sung is the page's ink and the rest its quiet, never a share of opacity. The soft light is on the one word at hand. The square edges he saw came from a light round each word's own box.
-- **New words:** `chantsNew.` in `en.json`, two of them. Admin's chat writes the other twenty languages.
+- **New words:** `chantsNew.` in `en.json`, two of them, and the other twenty languages have them. A chant's page needed none.
+- **A chant's page:** `components/chants/ChantPage.tsx` and `chant-page.css`, its player `ChantPlay.tsx`, its words `ChantWords.tsx` and `words-view.css`, the list of languages `ChantVersions.tsx`. The movement is `lib/chants/fold.ts`: the page is changed at once, then each part is moved from where it stood to where it now stands.
+- **What plays, and how, is as it was:** the recordings and their timings, what plays in the background, the lock screen, and every file the apps in readers' hands stream.
 
 ## What was checked
 
@@ -55,6 +77,15 @@ On the app's own export (Android, test build), January 2, 2027:
 - **On an older phone** (six times slower, turn about with Android 123): there 554 ms after the tap, where it was 561. A scroll loses no frame.
 - Types, lint and the whole unit suite pass. The website builds.
 
+**A chant's page,** the same day, on its own export:
+
+- **By eye:** Dark, Light, True black and Christmas 2026; 320 to 1280 wide; the phone on its side; Arabic; large letters; at rest, singing, About open, the list open, and with no signal.
+- **The words follow the voice** from a page read down to its middle, on his phone and on a small one, and after a jump near the end; with motion and without. The page is then as tall as the screen to the pixel, and nothing of the movement is left on it.
+- **The gate's own judge of movement** finds nothing in Words and About, which on Android 124 changed in one frame.
+- **Each language chosen in turn,** at rest and singing, at 360, 390, 434 and 1280 wide: the row and the player stay where they were to the tenth of a pixel.
+- **The name clears the bar's buttons** at 320, 360 and 375 wide.
+- The walks that looked for the old buttons know the new ones: the export's own, the reader's errors, the day's frame, the texts read aloud, the saved line.
+
 Not checked: a phone in the hand, and an iPhone.
 
 ## His notes, line by line
@@ -67,12 +98,12 @@ Not checked: a phone in the hand, and an iPhone.
 | "it doesn't look like a good first impression design" | Done: one icon, whole, with its words |
 | Noticed: the icon's shadow falls on Play | Done: no shadow, and Play stands beside the name |
 | Noticed: the last language is cut off at the edge | Done: a list |
-| The name lies over the face in the icon (`../system/left.md`) | Done on this page. The chant's own page comes with N49 |
+| The name lies over the face in the icon (`../system/left.md`) | Done here and on the chant's own page |
 
 **N49, the player**
 
 | His line | |
 |---|---|
-| "what shows, how it shows it, the visual aspect" | Next |
+| "what shows, how it shows it, the visual aspect" | Done on a chant's page. The full player and the small bar: next |
 | "faint square edges around the glow on 'English' and on the first lit word" | Done: see "The words as they are sung" |
 | The little 15 in the two skip buttons (`../system/left.md`) | Next |
