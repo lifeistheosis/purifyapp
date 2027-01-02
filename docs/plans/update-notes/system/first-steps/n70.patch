@@ -2827,7 +2827,7 @@ index 0000000000..b9cb988969
 +}
 diff --git a/components/onboarding/week/week.css b/components/onboarding/week/week.css
 new file mode 100644
-index 0000000000..8897cdc6a1
+index 0000000000..df0641edfd
 --- /dev/null
 +++ b/components/onboarding/week/week.css
 @@ -0,0 +1,420 @@
@@ -3009,7 +3009,7 @@ index 0000000000..8897cdc6a1
 + line-height: 1.25;
 + letter-spacing: -0.005em;
 +}
-+.wk-days[data-long] .wk-name {
++.wk-name[data-long] {
 + hyphens: auto;
 + overflow-wrap: break-word;
 +}
@@ -3253,7 +3253,7 @@ index 0000000000..8897cdc6a1
 +}
 diff --git a/components/onboarding/week/wholeNames.ts b/components/onboarding/week/wholeNames.ts
 new file mode 100644
-index 0000000000..273c9a4746
+index 0000000000..975724721e
 --- /dev/null
 +++ b/components/onboarding/week/wholeNames.ts
 @@ -0,0 +1,31 @@
@@ -3269,19 +3269,19 @@ index 0000000000..273c9a4746
 +export function wholeNames(list: HTMLElement | null): (() => void) | undefined {
 +  if (!list || typeof ResizeObserver !== "function") return;
 +  const names = [...list.querySelectorAll<HTMLElement>(".wk-name")];
-+  const tooLong = () => names.some((el) => el.scrollWidth > el.clientWidth + INTO_THE_GAP);
++  const tooLong = () => names.filter((el) => el.scrollWidth > el.clientWidth + INTO_THE_GAP);
 +  const lay = () => {
 +    list.style.gridTemplateColumns = "";
-+    delete list.dataset.long;
++    for (const el of names) delete el.dataset.long;
 +    let across = getComputedStyle(list).gridTemplateColumns.split(" ").length;
-+    while (across > 2 && tooLong()) {
++    while (across > 2 && tooLong().length) {
 +      // Six days stand in whole rows: in one, in two of three, in three of two.
 +      do across--;
 +      while (across > 2 && names.length % 2 === 0 && names.length % across !== 0);
 +      list.style.gridTemplateColumns = `repeat(${across}, minmax(0, 1fr))`;
 +    }
-+    // A word wider than half the screen takes its hyphen after all.
-+    if (tooLong()) list.dataset.long = "";
++    // A word wider than half the screen takes its hyphen after all, and no other name does.
++    for (const el of tooLong()) el.dataset.long = "";
 +  };
 +  lay();
 +  const sizes = new ResizeObserver(lay);
@@ -3366,6 +3366,19 @@ index 738aa5b246..543819480c 100644
  | `martyrdom-of-polycarp.v1.jpg` | martyrdom-of-polycarp (1.8) | St Polycarp in the procession of martyrs, Sant'Apollinare Nuovo, Ravenna | The Master of Sant'Apollinare | about 526 | Public domain, read 2026-10-22 | [St Polycarp-ApollinareNuovoRavenna.JPG](https://commons.wikimedia.org/wiki/File:St_Polycarp-ApollinareNuovoRavenna.JPG) |
  | `apologies-of-justin-martyr.v1.jpg` | apologies-of-justin-martyr (1.8) | St Justin the Philosopher, Stavronikita Monastery, Mount Athos | Theophanes the Cretan | 1545 to 1546 | Public domain, read 2026-10-22 | [Saint Justin Martyr by Theophanes the Cretan.jpg](https://commons.wikimedia.org/wiki/File:Saint_Justin_Martyr_by_Theophanes_the_Cretan.jpg) |
  | `missions-of-apostle-paul.v1.jpg` | missions-of-apostle-paul (1.8) | The Holy Apostles Peter and Paul, Novgorod school, from Belozersk | unknown | 12th to 13th century | Public domain, read 2026-10-22 | [The Holy Apostles Peter and Paul. Novgorod School of Icon Painting, 12th-13th centuries. Belozersk.jpg](https://commons.wikimedia.org/wiki/File:The_Holy_Apostles_Peter_and_Paul._Novgorod_School_of_Icon_Painting,_12th-13th_centuries._Belozersk.jpg) |
+diff --git a/docs/plans/update-notes/checklist/70.json b/docs/plans/update-notes/checklist/70.json
+new file mode 100644
+index 0000000000..ce2dae1a73
+--- /dev/null
++++ b/docs/plans/update-notes/checklist/70.json
+@@ -0,0 +1,7 @@
++{
++  "shots": [
++    {"say": "The week you are given, at the end of the questions: today's step large, the other six by their days, one button", "open": "/", "day": "2027-01-05", "time": "09:20", "reader": null, "plus": false, "store": {"purify:onboarded": "", "purify:onboarding.stage": "assessment", "purify:onboarding.first": "{\"at\": \"week\", \"from\": \"welcome\", \"route\": \"new\", \"seen\": [\"today\"]}", "purify:background": "catholic", "purify:level": "inquirer", "purify:intent": "saints", "purify:intents": "[\"saints\", \"history\"]"}, "wait": 3600},
++    {"say": "New: you tap Done. The day's picture goes into your week, and tomorrow's comes forward", "open": "/councils/first-nicaea/", "day": "2027-01-05", "time": "09:20", "reader": null, "plus": false, "store": {"purify:onboarded": "99", "purify:background": "catholic", "purify:level": "inquirer", "purify:intent": "saints", "purify:intents": "[\"saints\", \"history\"]", "purify:onboarded.day": "2027-01-01", "purify:firststeps.eligible": "1", "purify:keep": "done", "purify:whatsNewSeen": "99", "purify:week": "{\"passed\": 0, \"plan\": [\"leo\", \"pentecost\", \"nicaea\", \"fathersPath\", \"jesusPrayer\", \"parish\", \"firstLiturgy\"], \"at\": 2, \"day\": \"2027-01-04\"}", "purify:week.finished": "1:2027-01-05"}, "do": [["see", "[data-day-done]"], ["wait", 700], ["touch", "css:[data-day-done]"]], "film": [500, 1500, 1900, 3200], "old": {"do": [["see", "[data-day-done]"], ["wait", 700], ["tap", "css:[data-day-done]"], ["wait", 900]], "film": null}},
++    {"say": "New: the seventh day. The week stands whole, and says where to go next", "open": "/", "day": "2027-01-05", "time": "09:20", "reader": null, "plus": false, "store": {"purify:onboarded": "99", "purify:background": "catholic", "purify:level": "inquirer", "purify:intent": "saints", "purify:intents": "[\"saints\", \"history\"]", "purify:onboarded.day": "2027-01-01", "purify:firststeps.eligible": "1", "purify:keep": "done", "purify:whatsNewSeen": "99", "purify:week": "{\"passed\": 0, \"plan\": [\"leo\", \"pentecost\", \"nicaea\", \"fathersPath\", \"jesusPrayer\", \"parish\", \"firstLiturgy\"], \"at\": 7, \"day\": \"2027-01-05\", \"closed\": true}"}, "wait": 8000, "old": null}
++  ]
++}
 diff --git a/lib/i18n/messages/en.json b/lib/i18n/messages/en.json
 index 2fb8102aec..6ed8b16d71 100644
 --- a/lib/i18n/messages/en.json
@@ -4068,10 +4081,10 @@ index 358d0f2262..523f49481b 100644
    it("moves once, as mock-up 14 drew it, and stands still with the app's motion reduced", () => {
 diff --git a/lib/onboarding/__tests__/weekGiven.test.ts b/lib/onboarding/__tests__/weekGiven.test.ts
 new file mode 100644
-index 0000000000..d5b1319d01
+index 0000000000..d6ec1a19cc
 --- /dev/null
 +++ b/lib/onboarding/__tests__/weekGiven.test.ts
-@@ -0,0 +1,242 @@
+@@ -0,0 +1,244 @@
 +// The week as it is given, kept and ended (N70; docs/plans/update-notes/system/first-steps/README.md). His words: "the things
 +// the onboard changes aka plans that are given to the user would be the revamping".
 +//
@@ -4270,7 +4283,9 @@ index 0000000000..d5b1319d01
 +    expect(finish).toContain("const [turned, setTurned] = useState(prefersReducedMotion);");
 +    const css = flat("components/onboarding/week/finish.css");
 +    expect(css).toMatch(/\.wf\[data-waits\] :is\(\.wf-check, \.wf-check path, \.wf-wall > li\) \{ animation-play-state: paused; \}/);
-+    expect(css).toMatch(/:where\(\[data-motion="reduce"\]\) :is\(\.wf::before, \.wf-in, \.wf-check, \.wf-check path, \.wf-wall > li\) \{ animation: none; \}/);
++    expect(css).toContain(':where([data-motion="reduce"]) .wf::before, :where([data-motion="reduce"]) :is(.wf-in, .wf-check, .wf-check path, .wf-wall > li) { animation: none; }');
++    // A browser drops a ::before that stands inside :is(): the finish's ground still faded in over the page with motion off.
++    for (const sheet of [css, flat("components/onboarding/week/week.css")]) expect(sheet).not.toMatch(/:(?:is|where|not|has)\((?:[^()]|\([^()]*\))*::/);
 +  });
 +});
 +
@@ -4481,10 +4496,10 @@ index f3d54bbc0d..0d3b29aac7 100644
      expect(css).toContain("--name-to: var(--week-name-to, 56cqw);");
 diff --git a/lib/onboarding/__tests__/wholeNames.test.ts b/lib/onboarding/__tests__/wholeNames.test.ts
 new file mode 100644
-index 0000000000..e7f2b51849
+index 0000000000..9a17ce1e6f
 --- /dev/null
 +++ b/lib/onboarding/__tests__/wholeNames.test.ts
-@@ -0,0 +1,65 @@
+@@ -0,0 +1,68 @@
 +// The days' names under their pictures, whole in every language (N70; components/onboarding/week/wholeNames.ts).
 +//
 +// What a reader would notice if this broke: "Пятидесятниц" and its last letter alone on a line of its own, as the week first
@@ -4502,14 +4517,14 @@ index 0000000000..e7f2b51849
 +  const style = { gridTemplateColumns: "" };
 +  const now = () => (style.gridTemplateColumns ? Number(/repeat\((\d+)/.exec(style.gridTemplateColumns)![1]) : across);
 +  const tile = () => (wide - GAP * (now() - 1)) / now();
-+  const names = words.map((word) => ({ get clientWidth() { return tile(); }, get scrollWidth() { return Math.max(word, tile()); } }));
-+  const list = { style, dataset: {} as Record<string, string>, querySelectorAll: () => names };
++  const names = words.map((word) => ({ dataset: {} as Record<string, string>, get clientWidth() { return tile(); }, get scrollWidth() { return Math.max(word, tile()); } }));
++  const list = { style, querySelectorAll: () => names };
 +  vi.stubGlobal("getComputedStyle", () => ({ gridTemplateColumns: Array(now()).fill(`${tile()}px`).join(" ") }));
 +  let seen = () => {};
 +  let stopped = false;
 +  vi.stubGlobal("ResizeObserver", class { constructor(told: () => void) { seen = told; } observe() {} disconnect() { stopped = true; } });
 +  const end = wholeNames(list as unknown as HTMLElement);
-+  return { list, now, turn: (to: number) => { wide = to; seen(); }, end: () => { end?.(); return stopped; } };
++  return { list, now, broken: () => names.flatMap((el, i) => (el.dataset.long === "" ? [i] : [])), turn: (to: number) => { wide = to; seen(); }, end: () => { end?.(); return stopped; } };
 +}
 +afterEach(() => vi.unstubAllGlobals());
 +
@@ -4520,7 +4535,7 @@ index 0000000000..e7f2b51849
 +    const six = listOf({ wide: 320, across: 3, words: [60, 100.4, 70, 80, 90, 98] });
 +    expect(six.now()).toBe(3);
 +    expect(six.list.style.gridTemplateColumns).toBe("");
-+    expect(six.list.dataset.long).toBeUndefined();
++    expect(six.broken()).toEqual([]);
 +  });
 +
 +  it("stand two across where a word would be cut, and three again when the phone is wider", () => {
@@ -4539,9 +4554,12 @@ index 0000000000..e7f2b51849
 +  it("let a word take its hyphen only where half the screen does not hold it", () => {
 +    const six = listOf({ wide: 280, across: 3, words: [60, 65, 198, 80, 90, 98] });
 +    expect(six.now()).toBe(2);
-+    expect(six.list.dataset.long).toBe("");
++    // Georgian with the largest letters: Pentecost alone, and not the first word of the Council's name.
++    expect(six.broken()).toEqual([2]);
++    six.turn(500);
++    expect(six.broken()).toEqual([]);
 +    const css = readFileSync("components/onboarding/week/week.css", "utf8").replace(/\s+/g, " ");
-+    expect(css).toContain(".wk-days[data-long] .wk-name { hyphens: auto; overflow-wrap: break-word; }");
++    expect(css).toContain(".wk-name[data-long] { hyphens: auto; overflow-wrap: break-word; }");
 +    expect(css).not.toMatch(/\} \.wk-name \{[^}]*overflow-wrap/);
 +  });
 +
@@ -7222,3 +7240,554 @@ O`=Ov20HVazfB*m+G|deF
 literal 0
 HcmV?d00001
 
+diff --git a/scripts/asked-again-walk.mjs b/scripts/asked-again-walk.mjs
+index f221eddacc..ba5a8a99af 100644
+--- a/scripts/asked-again-walk.mjs
++++ b/scripts/asked-again-walk.mjs
+@@ -5,9 +5,9 @@
+ //
+ //   1. a device that finished the earlier questions, with no account: it is
+ //      greeted "We updated our onboarding" (never the welcome a new visitor
+-//      gets), walks the new questions, and lands on Today with its steps
+-//      called "Your next step" and its streak in the top bar. Opened again,
+-//      it is asked nothing;
++//      gets), walks the new questions, is given "The week ahead" (never
++//      "Your first week"), and lands on Today with its step under that name
++//      and its streak in the top bar. Opened again, it is asked nothing;
+ //   2. the same with an account from before: the same greeting, and the
+ //      reminders asked, since someone is signed in;
+ //   3. a new visitor still gets the welcome (or, for half of them, 2.1's
+@@ -107,7 +107,11 @@ async function walk(page) {
+     const now = await words(page).catch(() => "");
+     if (!now) break;
+     seen.push(now);
+-    if (now.includes("Setting up your space")) break;
++    // The questions end on the plan (N70). Closed, it leaves the reader on Today.
++    if (await d.locator("[data-week-plan]").count()) {
++      await tap(/^Close$/);
++      break;
++    }
+     const same = now === last;
+     last = now;
+     if (await tap(/^Begin$/)) continue;
+@@ -138,12 +142,14 @@ for (const account of [false, true]) {
+   say(asked("Where are you coming from?") && asked("What are you looking for?"), `answered before, ${who}: walks the new questions`);
+   say(!asked("Carry your prayers on every device"), `answered before, ${who}: no account screen`);
+   say(asked("A nudge to pray") === account, account ? "with an account: the reminders are asked" : "no account: no reminders screen");
+-  say(seen.some((s) => s.includes("Setting up your space")), `answered before, ${who}: the questions end`);
++  const given = seen.at(-1) ?? "";
++  say(given.includes("The week ahead") && !/first week/i.test(given), `answered before, ${who}: the questions end on "The week ahead"`);
+   const card = page.locator("[data-first-step]");
+   const up = await card.waitFor({ timeout: 30000 }).then(() => true, () => false);
+   await launched(page);
+-  const cardWords = up ? (await card.innerText()).replace(/\s+/g, " ") : "";
+-  say(up && /your next step/i.test(cardWords) && !/first week/i.test(cardWords), `answered before, ${who}: Today's card is "Your next step", not a first week`);
++  const over = up ? (await page.locator("[data-week-whole]").innerText()).replace(/\s+/g, " ") : "";
++  const heard = up ? ((await card.locator("a").getAttribute("aria-label")) ?? "") : "";
++  say(up && over.includes("The week ahead") && /^Your next step\./.test(heard) && !/first week/i.test(`${over} ${heard}`), `answered before, ${who}: Today's card stands under "The week ahead", not a first week`);
+   if (!account) {
+     const streak = page.locator("header").getByRole("button", { name: /\bdays?\b|streak/i }).first();
+     say((await streak.count()) > 0 && (await streak.isVisible()), "answered before: the streak stands in the top bar over the card");
+diff --git a/scripts/export-walk.mjs b/scripts/export-walk.mjs
+index dbd62c7379..d0ae9c2294 100644
+--- a/scripts/export-walk.mjs
++++ b/scripts/export-walk.mjs
+@@ -13088,12 +13088,21 @@ await section(86, async () => {
+           const at = await page.evaluate(() => {
+             const steps = document.querySelector("[data-first-steps]");
+             const button = [...steps.querySelectorAll("[data-first-screen] button")].filter((b) => !b.closest(".fs-top, .fs-list, .fs-all li") && b.getClientRects().length).sort((a, b) => a.getBoundingClientRect().bottom - b.getBoundingClientRect().bottom).at(-1);
+-            return { says: button?.innerText.trim() ?? "", foot: button ? innerHeight - button.getBoundingClientRect().bottom : -1, scrolls: steps.scrollHeight - steps.clientHeight };
++            const said = { says: button?.innerText.trim() ?? "", foot: button ? innerHeight - button.getBoundingClientRect().bottom : -1, scrolls: steps.scrollHeight - steps.clientHeight, last: null };
++            // The plan (N70): Begin stands over its six days, so a small phone scrolls to the last of them.
++            const last = steps.querySelector("[data-plan-day]:last-child .wk-name");
++            if (last) {
++              steps.scrollTop = steps.scrollHeight;
++              said.last = innerHeight - last.getBoundingClientRect().bottom;
++              steps.scrollTop = 0;
++            }
++            return said;
+           });
+           seen.add(`${lang} ${name} ${width}x${height}`);
+           const clear = at.foot - bottom;
+-          // The eleven of "What are you looking for?" scroll by design, behind a button that stays.
+-          if (name.startsWith("intent")) at.scrolls = 0;
++          // The eleven of "What are you looking for?" scroll by design, behind a button that stays; and so does the plan.
++          if (name.startsWith("intent") || name === "week") at.scrolls = 0;
++          if (name === "week" && !(at.last - bottom >= 8)) low.push(`${lang}, ${name}, ${width}x${height}: its last day ends ${at.last === null ? "nowhere" : (at.last - bottom).toFixed(1)} above the bar's room, at the foot of the page`);
+           if (clear < 16 || at.scrolls > 0) low.push(`${lang}, ${name}, ${width}x${height}: "${at.says}" ${clear.toFixed(1)} above the bar's room${at.scrolls > 0 ? `, and the screen scrolls ${at.scrolls}` : ""}`);
+           if (lang === "ka" && (height === 720 || height === 768)) await page.screenshot({ path: path.join(SHOTS, `first-step-${name.replace(", ", "-")}-${lang}-${height}.png`) });
+         }
+diff --git a/scripts/gate/day-frame.mjs b/scripts/gate/day-frame.mjs
+index cc045e6f4a..913e26ad88 100644
+--- a/scripts/gate/day-frame.mjs
++++ b/scripts/gate/day-frame.mjs
+@@ -19,29 +19,35 @@
+ //      on the first screen, not while the page arrives either, and nothing of them fixed over it;
+ //   4. back on Today without Done, the card still waits with the same step;
+ //   5. at the page's end the button stands whole between the bars, and a finger's tap on it is
+-//      answered in the house's motion, where the finger is: the week's card with the day kept,
+-//      tomorrow's step by name, and the way back to Today, whole between the bars;
++//      answered by the day's finish (N70, components/onboarding/week/DayFinish.tsx), a page of its
++//      own over this one: the day kept, its picture gone into its place among the seven, and
++//      tomorrow's step by name where it stood, whole on the screen, with the way back to Today;
+ //   6. Today then says the day is kept, with tomorrow's step by name, and offers nothing to begin;
+-//   7. the page opened again that day keeps its card and does not move by itself;
++//      the finish is not shown there again;
++//   7. the page opened again that day has the week's card at its end and does not move by itself;
+ //   8. the next day tomorrow's step waits on Today, and the council's page wears nothing;
+-//   9. with motion reduced, Done is answered with no motion and the card stands whole;
+-//  10. at a tablet's size the card stands whole too, clear of the bars and of the Testers mark;
++//   9. with motion reduced, the finish stands at once as it ends, and nothing of it moves;
++//  10. at a tablet's size the finish is whole too; closed, the page is where it was, and the week's
++//      card has the button's place, clear of the bars and of the Testers mark;
+ //  11. on a prayer's day (the owner's yes of 2026-11-23: the prayer's own finish keeps the day, with
+ //      no second button) the prayer's page wears nothing of the week, before its end or after it;
+ //      opening keeps nothing; the reader moving down through the prayer to its end keeps the day,
+-//      once; and Today then says so, with tomorrow's step by name. With the frame off, opening the
+-//      prayer takes the step, as before;
++//      once; and back on Today the day's finish comes with the page, once, and then the card says
++//      it, with tomorrow's step by name. So it is on every day a page keeps by its own end (13 to
++//      15, 17). With the frame off, opening the prayer takes the step, as before;
+ //  12. on a lesson's day (the owner's "keep going" of 2026-11-23) the lesson's own end gives way:
+ //      the week's line and Done stand where its one white button stood, the way on to the next
+ //      lesson is a quiet link, "Lesson read" is left unsaid while the lesson is still marked read,
+-//      and Done is answered as on a council's page, the quiet links keeping their place. With the
+-//      frame off, and the day after, the lesson's end is as every reader has it;
++//      and Done is answered as on a council's page, the quiet links keeping their place under the
++//      week's card once the finish is closed. With the frame off, and the day after, the lesson's
++//      end is as every reader has it;
+ //  13. on a chapter's day (the owner's yes of 2026-11-23: reaching the end keeps the day by itself,
+ //      with nothing extra drawn) the Bible's reader wears nothing of the week; opening keeps
+ //      nothing; the end passed in half a second keeps nothing; the last verse on the screen for
+ //      two seconds keeps the day, and the reader stays in the chapter;
+ //  14. on the guide's day the same: opening keeps nothing, and walking the first Liturgy's guide
+-//      to its own last page keeps the day, the week's seventh, with nothing of the week drawn;
++//      to its own last page keeps the day, the week's seventh, with nothing of the week drawn; and
++//      back on Today stands the week's own end: the seven lit, and where the reader goes from here;
+ //  15. three days that open a list are kept by the list's own act (the owner's "do all" of
+ //      2026-11-23), with nothing of the week drawn: a path of the Fathers by its own "Mark as read",
+ //      made once; Find a parish by a finder opened, or the way to the guide; Your rule by the
+@@ -182,11 +188,13 @@ const card = (page) =>
+   page.evaluate(() => {
+     const c = document.querySelector("[data-first-step]");
+     const k = document.querySelector("[data-first-step-kept]");
+-    // What the card says as it is heard (components/onboarding/WeekCard.tsx): its marks show the count, the name of its door says it.
+     const words = (x) => (x ? [...x.querySelectorAll(".week-card-line, .week-card-title")].map((p) => p.textContent.trim()) : null);
+-    const step = words(c);
+-    if (step && /^Your first week$/.test(step[0])) step[0] = c.querySelector("a")?.getAttribute("aria-label")?.match(/^Your first week · \d of 7/)?.[0] ?? step[0];
+-    // The kept card leads nowhere: its one button only puts it away for the day.
++    // What the card says as it is heard (components/onboarding/WeekCard.tsx): its marks show the count and the week's name
++    // stands over it, so the name of its door says both. Then the step's own name, and any line under that.
++    const heard = c?.querySelector("a")?.getAttribute("aria-label")?.match(/^Your first week · \d of 7/)?.[0];
++    const after = c ? [...c.querySelectorAll(".week-card-title, .week-card-after")].map((p) => p.textContent.trim()) : [];
++    const step = heard ? [heard, ...after] : words(c);
++    // The kept card begins nothing: it opens the seven, and its other button puts it away for the day.
+     return { step, href: c?.querySelector("a")?.getAttribute("href") ?? null, kept: words(k), keptLinks: k ? k.querySelectorAll("a").length : 0 };
+   });
+ const tap = async (page, selector) => {
+@@ -252,13 +260,69 @@ const apart = (a, b) => !a || !b || a.bottom <= b.top || b.bottom <= a.top || a.
+ /** The tap on Done, recorded frame by frame and judged as the gate judges any tap's change. */
+ const judgedDone = async (ctx, page, motion) => {
+   const cdp = await ctx.newCDPSession(page);
+-  const rec = await recordFrames(page, cdp, () => tap(page, "[data-day-done]"), { moves: motion === "reduce" });
++  // To the end of the finish: it stands a moment before its two pictures change places.
++  const rec = await recordFrames(page, cdp, () => tap(page, "[data-day-done]"), { moves: motion === "reduce", minMs: 2700, maxMs: 4800 });
+   const v = await judgeFrames(rec, { motion });
+   await cdp.detach().catch(() => {});
+   // With --stills, each fail's frames side by side, to see what was drawn.
+   if (STILLS) for (const [n, f] of v.fails.entries()) if (f.frames) await stripOf(rec, f.frames, `${STILLS}/done-${motion}-${f.kind}-${n}.png`);
+   return { frames: rec.frames.length, fails: v.fails.map((f) => `${f.kind}: ${f.detail}`), unsure: v.unsure ?? [], glides: (v.glides ?? []).length };
+ };
++/** The day's finish as it stands over a page (components/onboarding/week/DayFinish.tsx), or null. */
++const finishUp = (page) =>
++  page.evaluate(() => {
++    const f = document.querySelector("[data-day-finish]");
++    if (!f) return null;
++    const shown = (x) => (x && Number(getComputedStyle(x.closest("p")).opacity) > 0.95 ? x.textContent.trim() : null);
++    const on = f.querySelector("[data-finish-on]");
++    const o = on.getBoundingClientRect();
++    const under = (x, y) => f.contains(document.elementFromPoint(x, y));
++    return {
++      kind: f.dataset.dayFinish,
++      title: f.querySelector("h2").textContent.trim(),
++      today: shown(f.querySelector('[data-name="today"] .wf-name')),
++      tomorrow: shown(f.querySelector('[data-name="tomorrow"] .wf-name')),
++      lit: f.querySelectorAll(".wf-strip > li:not([data-ahead]):not([data-empty]), .wf-wall > li").length,
++      places: [...f.querySelectorAll(".wk-places a")].map((a) => a.getAttribute("href").replace(/\/$/, "")),
++      // From the top of the screen to its foot, over the bars, and nothing of it under the edge.
++      covers: under(innerWidth / 2, 6) && under(innerWidth / 2, innerHeight - 6),
++      whole: f.scrollHeight <= f.clientHeight + 1,
++      on: { words: on.textContent.trim(), href: on.getAttribute("href"), bottom: Math.round(o.bottom), hit: !!under(o.left + o.width / 2, o.top + o.height / 2) && on.contains(document.elementFromPoint(o.left + o.width / 2, o.top + o.height / 2)) },
++    };
++  });
++/** The finish once its two pictures have changed places, and what it must say: day `n` kept, and tomorrow's step by name. */
++const finished = async (page, { n, next, on = "Back to Today", where = "over the page" }) => {
++  await page.waitForFunction(() => document.querySelector('[data-day-finish] [data-turned], [data-day-finish="week"]'), null, { timeout: 9000 }).catch(() => {});
++  await page.waitForTimeout(1000);
++  const f = await finishUp(page);
++  check(
++    f?.kind === "day" && f.title === `Day ${n} of 7, kept` && f.tomorrow === next && f.today === null && f.lit === n,
++    `the day's finish stands ${where}: "${f?.title}", ${f?.lit} of the seven lit, and tomorrow's "${f?.tomorrow}"`,
++    `${where} the finish is ${JSON.stringify(f)}; asked for day ${n}, and "${next}"`,
++  );
++  check(f?.covers && f.whole && f.on.hit && f.on.words === on && (on === "Continue" || f.on.href === "/"), `whole on the screen and over its bars, and "${f?.on.words}" is under the finger`, `the finish covers the screen: ${f?.covers}, is whole: ${f?.whole}, its button: ${JSON.stringify(f?.on)}`);
++  return f;
++};
++/** Closed at its corner, or by its own button over Today, it has gone. */
++const putAway = async (page, button) => {
++  await tap(page, `[data-day-finish] ${button}`);
++  await page.waitForTimeout(900);
++  const left = await finishUp(page);
++  check(!left, "put away, it has gone", `put away, the finish still stands: ${JSON.stringify(left)}`);
++};
++/** Back on Today from a day its own page kept: the finish comes with Today, and under it the card says the day is kept. */
++const backOnToday = async (ctx, { n, next }, when) => {
++  const page = await today(ctx, when);
++  await finished(page, { n, next, on: "Continue", where: "over Today" });
++  await putAway(page, "[data-finish-on]");
++  const kept = await card(page);
++  check(
++    !kept.step && kept.kept?.[0] === `Day ${n} of 7, kept` && kept.kept[1] === `Tomorrow: ${next}` && kept.keptLinks === 0,
++    `Today says the day is kept: "${kept.kept?.join('", "')}", with nothing to begin`,
++    `Today shows ${JSON.stringify(kept)}`,
++  );
++  return page;
++};
+ const toEnd = async (page) => {
+   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+   await page.waitForTimeout(900);
+@@ -383,43 +447,37 @@ console.log("\n  With the frame on, the council's day");
+     check(before.done && before.mark.top >= before.ceiling && before.done.bottom <= before.floor, `at the page's end the line and Done stand whole between the bars (${before.mark?.top} to ${before.done?.bottom}, the bars at ${before.ceiling} and ${before.floor})`, `at the page's end Done runs to ${before.done?.bottom} with the tab bar's top at ${before.floor}`);
+     check(apart(before.done, before.pill), "and clear of the Testers mark", `the Testers mark (${JSON.stringify(before.pill)}) stands over Done (${JSON.stringify(before.done)})`);
+     await still(page, "day-3-done");
+-    await page.evaluate(() => (window.__frame.transitions = 0));
+     const seenDone = await judgedDone(ctx, page, "on");
+-    await page.waitForTimeout(900);
++    check(!seenDone.fails.length && !seenDone.unsure.length, `the tap is answered: frame by frame (${seenDone.frames} frames), the gate's motion check finds no cut, no jump and no flash`, `the gate's motion check on the tap: ${[...seenDone.fails, ...seenDone.unsure.map((u) => `unsure: ${u}`)].join("; ")}`);
++    await finished(page, { n: 3, next: "St. Leo the Great" });
+     const after = await measure(page);
+-    check(after.transitions > 0, "the tap was answered in the house's motion", "the button changed with a cut: no transition began");
+-    check(!seenDone.fails.length && !seenDone.unsure.length, `frame by frame (${seenDone.frames} frames), the gate's motion check finds no cut, no jump and no flash`, `the gate's motion check on the tap: ${[...seenDone.fails, ...seenDone.unsure.map((u) => `unsure: ${u}`)].join("; ")}`);
+-    check(!after.done && !after.mark && after.kept?.words[0] === "Day 3 of 7, kept" && /^Tomorrow: /.test(after.kept.words[1] ?? ""), `the week's card stands in their place: "${after.kept?.words.join('", "')}"`, `after Done the page shows ${JSON.stringify(after.kept)}, the button ${after.done ? "still there" : "gone"}`);
+-    const moved = after.y - before.y;
+-    check(after.kept && Math.abs(after.kept.top + moved - before.mark.top) <= 2, `where the finger is: the card's head stands where the line's did${moved ? `, and the page went ${moved} with it` : ", and the page did not move"}`, `the card's head is at ${after.kept?.top} (the page moved ${moved}); the line's was at ${before.mark.top}`);
+-    check(after.kept && after.kept.top >= after.ceiling && after.kept.bottom <= after.floor, `the card is whole between the bars (${after.kept?.top} to ${after.kept?.bottom}, the bars at ${after.ceiling} and ${after.floor})`, `the card runs from ${after.kept?.top} to ${after.kept?.bottom} with the bars at ${after.ceiling} and ${after.floor}`);
+-    check(apart(after.kept, after.pill), "and clear of the Testers mark", `the Testers mark (${JSON.stringify(after.pill)}) stands over the card (${after.kept?.top} to ${after.kept?.bottom})`);
+-    check(after.kept?.link === "Back to Today" && after.kept.href === "/" && after.kept.linkHit, "it offers the way back to Today, and a finger reaches it", `its link is ${JSON.stringify(after.kept?.link)} to ${after.kept?.href}, under the finger: ${after.kept?.linkHit}`);
+     check(new RegExp(`"at":3,"day":"${DAY}","passed":0`).test(after.week ?? ""), "the day is kept on the device, today", `the week is ${after.week}`);
+     await still(page, "day-4-kept");
+ 
+     // 6.
+     await page.evaluate(() => (window.__frame.transitions = 0));
+-    await tap(page, "[data-day-kept] a");
++    await tap(page, "[data-finish-on]");
+     await page.waitForTimeout(3000);
+     const home = await page.evaluate(() => ({ path: location.pathname, transitions: window.__frame.transitions }));
+     const kept = await card(page);
+     check(home.path === "/" && home.transitions > 0, "Back to Today opens Today in the house's motion", `it went to ${home.path} with ${home.transitions} transitions`);
+-    check(!kept.step && kept.kept?.[0] === "Day 3 of 7, kept" && kept.kept[1] === after.kept?.words[1] && kept.keptLinks === 0, `Today says the day is kept: "${kept.kept?.join('", "')}", with nothing to begin`, `Today shows ${JSON.stringify(kept)}`);
++    check(!(await finishUp(page)), "and the finish is not shown there again", "the finish of the same day stands over Today too");
++    check(!kept.step && kept.kept?.[0] === "Day 3 of 7, kept" && kept.kept[1] === "Tomorrow: St. Leo the Great" && kept.keptLinks === 0, `Today says the day is kept: "${kept.kept?.join('", "')}", with nothing to begin`, `Today shows ${JSON.stringify(kept)}`);
+     await still(page, "day-5-today-kept");
+     await page.close();
+ 
+     // 7.
+     page = await open(ctx, COUNCIL);
+     const later = await measure(page);
+-    check(later.kept?.words[0] === "Day 3 of 7, kept" && !later.done, "opened again that day, the page keeps its card at its end", `opened again the page shows ${JSON.stringify(later.kept)} and ${JSON.stringify(later.done)}`);
++    check(later.kept?.words[0] === "Day 3 of 7, kept" && later.kept.words[1] === "Tomorrow: St. Leo the Great" && later.kept.link === "Back to Today" && later.kept.href === "/" && !later.done, `opened again that day, the week's card stands at the page's end: "${later.kept?.words.join('", "')}", and the way back to Today`, `opened again the page shows ${JSON.stringify(later.kept)} and ${JSON.stringify(later.done)}`);
++    check(!(await finishUp(page)), "with no second finish", "the finish stands over the page again");
+     check(later.y === 0, "and it opens at its head: the page does not move by itself", `the page opened at ${later.y}`);
+     await page.close();
+ 
+     // 8.
+     page = await today(ctx, { tomorrow: true });
+     const next = await card(page);
+-    check(next.step?.[0] === "Your first week · 4 of 7" && `Tomorrow: ${next.step[1]}` === after.kept?.words[1] && !next.kept, `the next day, the step named waits on Today: "${next.step?.join('", "')}"`, `the next day Today shows ${JSON.stringify(next)}`);
++    check(next.step?.[0] === "Your first week · 4 of 7" && next.step[1] === "St. Leo the Great" && !next.kept, `the next day, the step named waits on Today: "${next.step?.join('", "')}"`, `the next day Today shows ${JSON.stringify(next)}`);
+     await page.close();
+     page = await open(ctx, COUNCIL, { tomorrow: true });
+     const old = await measure(page);
+@@ -440,11 +498,9 @@ console.log("\n  With motion reduced");
+   else {
+     await page.evaluate(() => (window.__frame.transitions = 0));
+     const seenDone = await judgedDone(ctx, page, "reduce");
+-    await page.waitForTimeout(600);
+     const after = await measure(page);
+-    check(after.transitions === 0 && after.kept?.words[0] === "Day 3 of 7, kept", "Done is answered with no motion: the card stands at once", `with motion reduced ${after.transitions} transitions began; the page shows ${JSON.stringify(after.kept)}`);
+-    check(!seenDone.fails.length && !seenDone.unsure.length, `frame by frame (${seenDone.frames} frames), nothing moves`, `the gate's motion check on the tap, motion reduced: ${[...seenDone.fails, ...seenDone.unsure.map((u) => `unsure: ${u}`)].join("; ")}`);
+-    check(after.kept && after.kept.top >= after.ceiling && after.kept.bottom <= after.floor && after.kept.linkHit, `whole between the bars (${after.kept?.top} to ${after.kept?.bottom}), its way back under the finger`, `the card runs from ${after.kept?.top} to ${after.kept?.bottom} with the bars at ${after.ceiling} and ${after.floor}; its link under the finger: ${after.kept?.linkHit}`);
++    check(!seenDone.fails.length && !seenDone.unsure.length && after.transitions === 0, `Done is answered at once: frame by frame (${seenDone.frames} frames), nothing moves`, `with motion reduced ${after.transitions} transitions began; the gate's motion check on the tap: ${[...seenDone.fails, ...seenDone.unsure.map((u) => `unsure: ${u}`)].join("; ") || "nothing"}`);
++    await finished(page, { n: 3, next: "St. Leo the Great" });
+   }
+   await ctx.close();
+ }
+@@ -459,8 +515,10 @@ console.log("\n  At a tablet's size (800 by 1280)");
+   else {
+     check(before.done.left === before.column.left && before.done.right < before.column.right && before.done.bottom <= before.floor && apart(before.done, before.pill), `Done stands at the column's start, no wider than a button (${before.done.left} to ${before.done.right}), clear of the bars and of the Testers mark`, `Done runs from ${before.done.left} to ${before.done.right} in a column from ${before.column.left} to ${before.column.right}; its foot at ${before.done.bottom}, the bar at ${before.floor}, the Testers mark ${JSON.stringify(before.pill)}`);
+     await tap(page, "[data-day-done]");
+-    await page.waitForTimeout(2600);
++    await finished(page, { n: 3, next: "St. Leo the Great" });
++    await putAway(page, ".wf-bar button");
+     const after = await measure(page);
++    check(after.y === before.y || Math.abs(after.kept.top + (after.y - before.y) - before.mark.top) <= 2, "the page is where it was", `the page stands at ${after.y}; it was at ${before.y}`);
+     check(after.kept && after.kept.top >= after.ceiling && after.kept.bottom <= after.floor && apart(after.kept, after.pill) && after.kept.linkHit, `the card stands whole between the bars (${after.kept?.top} to ${after.kept?.bottom}), clear of the Testers mark, its way back under the finger`, `the card runs from ${after.kept?.top} to ${after.kept?.bottom} with the bars at ${after.ceiling} and ${after.floor}; the Testers mark ${JSON.stringify(after.pill)}; its link under the finger: ${after.kept?.linkHit}`);
+   }
+   await ctx.close();
+@@ -570,17 +628,18 @@ console.log("\n  A lesson's day (the first day, the Jesus Prayer)");
+     check(before.done.bottom <= before.floor && apart(before.done, before.pill), `Done stands whole over the bars, clear of the Testers mark (${before.done.top} to ${before.done.bottom})`, `Done runs to ${before.done.bottom} with the tab bar at ${before.floor} and the Testers mark ${JSON.stringify(before.pill)}`);
+     await still(page, "lesson-1-done");
+ 
+-    await page.evaluate(() => (window.__frame.transitions = 0));
+     const seenDone = await judgedDone(ctx, page, "on");
+-    await page.waitForTimeout(900);
++    check(!seenDone.fails.length && !seenDone.unsure.length, `the tap is answered: frame by frame (${seenDone.frames} frames) the gate's motion check finds no cut, no jump and no flash`, `the gate's motion check on the tap: ${[...seenDone.fails, ...seenDone.unsure.map((u) => `unsure: ${u}`)].join("; ")}`);
++    await finished(page, { n: 1, next: "Start with the Fathers" });
++    await still(page, "lesson-2-finish");
++    await putAway(page, ".wf-bar button");
+     const after = await measure(page);
+     const e2 = await ending(page);
+-    check(after.transitions > 0 && !seenDone.fails.length && !seenDone.unsure.length, `the tap is answered in the house's motion, and frame by frame (${seenDone.frames} frames) the gate's motion check finds no cut, no jump and no flash`, `the tap on Done: ${after.transitions} transitions; the gate's motion check: ${[...seenDone.fails, ...seenDone.unsure.map((u) => `unsure: ${u}`)].join("; ") || "nothing"}`);
+-    check(!after.done && after.kept?.words[0] === "Day 1 of 7, kept" && after.kept.words[1] === "Tomorrow: Start with the Fathers", `the week's card stands in their place: "${after.kept?.words.join('", "')}"`, `after Done the lesson's end shows ${JSON.stringify(after.kept)}`);
++    check(!after.done && after.kept?.words[0] === "Day 1 of 7, kept" && after.kept.words[1] === "Tomorrow: Start with the Fathers", `the page is as it was, and the week's card has the button's place: "${after.kept?.words.join('", "')}"`, `after Done the lesson's end shows ${JSON.stringify(after.kept)}`);
+     check(after.kept && after.kept.top >= after.ceiling && after.kept.bottom <= after.floor && apart(after.kept, after.pill) && after.kept.linkHit, `whole between the bars (${after.kept?.top} to ${after.kept?.bottom}), clear of the Testers mark, its way back under the finger`, `the card runs from ${after.kept?.top} to ${after.kept?.bottom} with the bars at ${after.ceiling} and ${after.floor}; the Testers mark ${JSON.stringify(after.pill)}; its link under the finger: ${after.kept?.linkHit}`);
+     check(e2.on && e2.on.words === e.on?.words && e2.whites.length === 0 && e2.read === null, "the lesson's quiet links keep their place under it, and nothing in the end is white", `after Done the lesson's end shows ${JSON.stringify(e2)}`);
+     check(new RegExp(`"at":1,"day":"${DAY}","passed":0`).test(after.week ?? ""), "the day is kept on the device, today", `the week is ${after.week}`);
+-    await still(page, "lesson-2-kept");
++    await still(page, "lesson-3-kept");
+     await page.close();
+ 
+     page = await today(ctx);
+@@ -628,7 +687,7 @@ console.log("\n  A prayer's day (the second day, the Creed)");
+       const end = document.querySelector("[data-rule-end]");
+       return {
+         path: location.pathname,
+-        frame: !!document.querySelector("[data-day-end], [data-day-done], [data-day-kept], [data-day-mark]"),
++        frame: !!document.querySelector("[data-day-end], [data-day-done], [data-day-kept], [data-day-mark], [data-day-finish]"),
+         week: /Your first week|Done for today|of 7, kept|Tomorrow:/.test(words),
+         complete: end?.querySelector("[data-rule-complete-words]")?.textContent.trim() ?? null,
+         kept: localStorage.getItem("purify:week"),
+@@ -685,11 +744,12 @@ console.log("\n  A prayer's day (the second day, the Creed)");
+     check(new RegExp(`"at":2,"day":"${DAY}","passed":0`).test(again.kept ?? ""), "read through again, the day is still kept once", `after a second reading the week is ${again.kept}`);
+     await page.close();
+ 
+-    page = await today(ctx);
+-    const kept = await card(page);
+-    check(!kept.step && kept.kept?.[0] === "Day 2 of 7, kept" && kept.kept[1] === "Tomorrow: First Council of Nicaea" && kept.keptLinks === 0, `Today says the day is kept: "${kept.kept?.join('", "')}", with nothing to begin`, `Today shows ${JSON.stringify(kept)}`);
++    page = await backOnToday(ctx, { n: 2, next: "First Council of Nicaea" });
+     await still(page, "prayer-2-today-kept");
+     await page.close();
++    page = await today(ctx);
++    check(!(await finishUp(page)), "and it came once: Today opened again is Today", "the finish stands over Today a second time");
++    await page.close();
+ 
+     page = await today(ctx, { tomorrow: true });
+     const next = await card(page);
+@@ -723,7 +783,7 @@ const ownEndPage = (page) =>
+     return {
+       path: location.pathname,
+       hash: location.hash,
+-      frame: !!document.querySelector("[data-day-end], [data-day-done], [data-day-kept], [data-day-mark]"),
++      frame: !!document.querySelector("[data-day-end], [data-day-done], [data-day-kept], [data-day-mark], [data-day-finish]"),
+       week: /Your first week|Done for today|of 7, kept|Tomorrow:/.test(main.innerText),
+       mark: mark ? { top: Math.round(mark.getBoundingClientRect().top + scrollY), tall: Math.round(mark.getBoundingClientRect().height) } : null,
+       kept: localStorage.getItem("purify:week"),
+@@ -778,9 +838,7 @@ console.log("\n  A chapter's day (the fourth day, the Gospel of John)");
+     await still(page, "chapter-1-read");
+     await page.close();
+ 
+-    page = await today(ctx);
+-    const kept = await card(page);
+-    check(!kept.step && kept.kept?.[0] === "Day 4 of 7, kept" && kept.kept[1] === "Tomorrow: The Council of Chalcedon" && kept.keptLinks === 0, `Today says the day is kept: "${kept.kept?.join('", "')}"`, `Today shows ${JSON.stringify(kept)}`);
++    page = await backOnToday(ctx, { n: 4, next: "The Council of Chalcedon" });
+   }
+   await ctx.close();
+ }
+@@ -858,6 +916,12 @@ console.log("\n  The guide's day (the seventh day, Your first Liturgy)");
+     await page.close();
+ 
+     page = await today(ctx);
++    await page.waitForTimeout(1500);
++    const f = await finishUp(page);
++    check(f?.kind === "week" && f.title === "Your first week is kept." && f.lit === 7 && f.covers && f.whole, `over Today stands the week's own end: "${f?.title}", the seven lit, whole on the screen`, `over Today stands ${JSON.stringify(f)}`);
++    check(f?.places.length >= 1 && f.on.words === "Continue" && f.on.hit, `and where to go from here: ${f?.places.join(", ")}`, `the week's end leads to ${JSON.stringify(f?.places)}, its button ${JSON.stringify(f?.on)}`);
++    await still(page, "guide-2-end");
++    await putAway(page, "[data-finish-on]");
+     const kept = await card(page);
+     // The week's close (C1, mock-up 14, his yes of 2026-12-02): the week said kept in one sentence,
+     // with the step after it by name (the guide's road goes on to Find a parish).
+@@ -866,7 +930,7 @@ console.log("\n  The guide's day (the seventh day, Your first Liturgy)");
+       `Today says the week's last day is kept, and the week with it: "${kept.kept?.join('", "')}"`,
+       `Today shows ${JSON.stringify(kept)}`,
+     );
+-    await still(page, "guide-2-today-kept");
++    await still(page, "guide-3-today-kept");
+   }
+   await ctx.close();
+ }
+@@ -916,9 +980,7 @@ console.log("\n  A path's day (the second day, Start with the Fathers)");
+     const again = await ownEndPage(page);
+     check(keptAt(2).test(again.kept ?? "") && !again.frame && !again.week, "taken back and made again, the day is still kept once, with nothing of the week drawn", `after a second mark the week is ${again.kept}; the frame: ${again.frame}, the week's words: ${again.week}`);
+     await page.close();
+-    page = await today(ctx);
+-    const kept = await card(page);
+-    check(!kept.step && kept.kept?.[0] === "Day 2 of 7, kept" && kept.kept[1] === "Tomorrow: First Council of Nicaea", `Today says the day is kept: "${kept.kept?.join('", "')}"`, `Today shows ${JSON.stringify(kept)}`);
++    page = await backOnToday(ctx, { n: 2, next: "First Council of Nicaea" });
+   }
+   await ctx.close();
+ }
+@@ -983,9 +1045,7 @@ console.log("\n  Your rule's day (a practicing reader's first day)");
+     check(said.complete && keptAt(1).test(said.kept ?? ""), "the reader's own rule said through, on its own page, keeps the day", `after their rule the end says ${JSON.stringify(said.complete)} and the week is ${said.kept}`);
+     check(!said.week, "with nothing of the week drawn on it", "the reader's own rule shows the week's words");
+     await page.close();
+-    page = await today(ctx);
+-    const kept = await card(page);
+-    check(!kept.step && kept.kept?.[0] === "Day 1 of 7, kept" && kept.kept[1] === "Tomorrow: Today's readings", `Today says the day is kept: "${kept.kept?.join('", "')}"`, `Today shows ${JSON.stringify(kept)}`);
++    page = await backOnToday(ctx, { n: 1, next: "Today's readings" });
+   }
+   await ctx.close();
+ }
+@@ -1077,7 +1137,7 @@ console.log("\n  Today's readings' day (a practicing reader's second day)");
+           words: shell ? [...shell.querySelectorAll("p")].map((x) => x.textContent.trim()) : null,
+           buttons: shell ? [...shell.querySelectorAll("button")].map((b) => b.textContent.trim() || b.getAttribute("aria-label")) : [],
+           said,
+-          frame: !!document.querySelector("[data-day-end], [data-day-done], [data-day-kept], [data-day-mark], [data-day-own-end]"),
++          frame: !!document.querySelector("[data-day-end], [data-day-done], [data-day-kept], [data-day-mark], [data-day-own-end], [data-day-finish]"),
+           week: /Your first week|Done for today|of 7, kept|Tomorrow:/.test(document.querySelector("main").innerText),
+           kept: localStorage.getItem("purify:week"),
+         };
+@@ -1126,9 +1186,7 @@ console.log("\n  Today's readings' day (a practicing reader's second day)");
+       check(!b.frame && !b.week, "with nothing of the week drawn in the Bible's reader", "the Bible's reader shows the week's words");
+       await still(page, "readings-2-read");
+       await page.close();
+-      page = await today(ctx);
+-      const kept = await card(page);
+-      check(!kept.step && kept.kept?.[0] === "Day 2 of 7, kept" && kept.kept[1] === "Tomorrow: The Psalter", `Today says the day is kept: "${kept.kept?.join('", "')}"`, `Today shows ${JSON.stringify(kept)}`);
++      page = await backOnToday(ctx, { n: 2, next: "The Psalter" });
+     }
+   }
+   await ctx.close();
+@@ -1188,9 +1246,10 @@ console.log("\n  The Church's year's day (a practicing reader's fourth day)");
+       check(m.mark?.words === "Your first week · 4 of 7" && m.done?.words === "Done for today" && m.done.top >= m.ceiling && m.done.bottom <= m.floor && apart(m.done, m.pill), `at the page's end the week's line and Done stand whole between the bars, clear of the Testers mark (${m.mark?.top} to ${m.done?.bottom})`, `the page ends on ${JSON.stringify(m.mark)} and ${JSON.stringify(m.done)}, the bars at ${m.ceiling} and ${m.floor}, the Testers mark ${JSON.stringify(m.pill)}`);
+       await still(page, "year-2-done");
+       await tap(page, "[data-day-done]");
+-      await page.waitForTimeout(1600);
++      await finished(page, { n: 4, next: "Pray with the Fathers" });
++      await putAway(page, ".wf-bar button");
+       const k = await measure(page);
+-      check(k.kept?.words[0] === "Day 4 of 7, kept" && k.kept.words[1] === "Tomorrow: Pray with the Fathers" && keptOn(4, day).test(k.week ?? ""), `Done keeps the day, and the week's card stands in its place: "${k.kept?.words.join('", "')}"`, `after Done the page shows ${JSON.stringify(k.kept)} and the week is ${k.week}`);
++      check(k.kept?.words[0] === "Day 4 of 7, kept" && k.kept.words[1] === "Tomorrow: Pray with the Fathers" && keptOn(4, day).test(k.week ?? ""), `Done kept the day, and the week's card has its place: "${k.kept?.words.join('", "')}"`, `after Done the page shows ${JSON.stringify(k.kept)} and the week is ${k.week}`);
+       check(k.kept && k.kept.top >= k.ceiling && k.kept.bottom <= k.floor && apart(k.kept, k.pill) && k.kept.linkHit, "whole between the bars, clear of the Testers mark, its way back under the finger", `the card stands at ${JSON.stringify(k.kept)}, the bars at ${k.ceiling} and ${k.floor}`);
+       await still(page, "year-3-kept");
+       await page.close();
+@@ -1223,9 +1282,10 @@ console.log("\n  The Church's year's day (a practicing reader's fourth day)");
+       check(m.after === 0 && !m.fixed, "nothing of the page follows it, and nothing of it is fixed over the page", `after the end stand ${m.after} things; fixed: ${m.fixed}`);
+       await still(page, "calendar-1-done");
+       await tap(page, "[data-day-done]");
+-      await page.waitForTimeout(1600);
++      await finished(page, { n: 4, next: "Pray with the Fathers" });
++      await putAway(page, ".wf-bar button");
+       const k = await measure(page);
+-      check(k.kept?.words[0] === "Day 4 of 7, kept" && k.kept.words[1] === "Tomorrow: Pray with the Fathers" && keptOn(4, day).test(k.week ?? ""), `Done keeps the day, and the week's card stands in its place: "${k.kept?.words.join('", "')}"`, `after Done the calendar shows ${JSON.stringify(k.kept)} and the week is ${k.week}`);
++      check(k.kept?.words[0] === "Day 4 of 7, kept" && k.kept.words[1] === "Tomorrow: Pray with the Fathers" && keptOn(4, day).test(k.week ?? ""), `Done kept the day, and the week's card has its place: "${k.kept?.words.join('", "')}"`, `after Done the calendar shows ${JSON.stringify(k.kept)} and the week is ${k.week}`);
+       check(k.kept && k.kept.top >= k.ceiling && k.kept.bottom <= k.floor && apart(k.kept, k.pill) && k.kept.linkHit, "whole between the bars, clear of the Testers mark, its way back under the finger", `the card stands at ${JSON.stringify(k.kept)}, the bars at ${k.ceiling} and ${k.floor}`);
+       await still(page, "calendar-2-kept");
+       await page.close();
+@@ -1248,5 +1308,5 @@ console.log("\n  The Church's year's day (a practicing reader's fourth day)");
+ }
+ 
+ await browser.close();
+-console.log(faults ? `\nthe day's frame: ${faults} fault${faults === 1 ? "" : "s"}` : "\nthe day's frame: a day is kept by Done at the end of its page, or by its page's own end or act, and ends on tomorrow");
++console.log(faults ? `\nthe day's frame: ${faults} fault${faults === 1 ? "" : "s"}` : "\nthe day's frame: a day is kept by Done at the end of its page, or by its page's own end or act, and its finish ends on tomorrow");
+ process.exit(faults ? 1 : 0);
+diff --git a/scripts/gate/week-card.mjs b/scripts/gate/week-card.mjs
+index f0c93af55a..95ca4389a9 100644
+--- a/scripts/gate/week-card.mjs
++++ b/scripts/gate/week-card.mjs
+@@ -11,9 +11,13 @@
+ //      transition begins, has Today not moved between the tap and that moment, and is the address
+ //      the step's own? The step was written as taken at the tap, so the card went 4 ms after it
+ //      and Today jumped before the transition began (lib/onboarding/openStep.ts).
++//   3. Of the plan the questions end on (N70, components/onboarding/week/WeekPlan.tsx): is Begin whole on
++//      the screen as it opens, and does it open the day itself, with Today never seen in between (the
++//      plan leaves only once the day's page is under it: lib/onboarding/useWayUnder.ts)?
+ //
+ // Each reader is new and walks the questions as a finger would (Begin, no account, where they come from,
+-// Continue, Not yet, one picture card, Continue), on the Android shell. Half of the new readers meet
++// Continue, Not yet, one picture card, Continue), on the Android shell, and closes the plan to come to
++// Today; one more takes the plan's own Begin. Half of the new readers meet
+ // the first steps of 2.1 instead (lib/onboarding/firstSteps.ts), by a number their phone draws: each
+ // reader here is given one that draws the welcome. Run from the repository's
+ // root on the export in out/; writes nothing.
+@@ -77,9 +81,11 @@ function geometry() {
+   const b = begin.getBoundingClientRect();
+   // The first screen over it: its picture's head on the page, the foot of its readings, and what follows the card.
+   const y = (sel, edge) => { const e = document.querySelector(sel); return e ? Math.round(e.getBoundingClientRect()[edge] + scrollY) : null; };
+-  const verse = [...document.querySelectorAll("[data-first-step]")][0]?.closest(".cascade")?.querySelector(".rise-none");
++  const verse = card.closest(".cascade")?.querySelector(".rise-none");
+   const bar = document.querySelector("[data-tab-topbar]");
+-  const first = { picture: y(".tf-pic", "top"), readings: y(".tf-day", "bottom"), card: Math.round(c.top + scrollY), verse: verse ? Math.round(verse.getBoundingClientRect().top + scrollY) : null, cardFoot: Math.round(c.bottom + scrollY), bar: bar ? getComputedStyle(bar).backgroundColor : null };
++  // The week's own name stands over the card, with the way to all seven (N70): they are one piece.
++  const piece = (card.closest("[data-week-whole]") ?? card).getBoundingClientRect();
++  const first = { picture: y(".tf-pic", "top"), readings: y(".tf-day", "bottom"), card: Math.round(piece.top + scrollY), verse: verse ? Math.round(verse.getBoundingClientRect().top + scrollY) : null, cardFoot: Math.round(piece.bottom + scrollY), bar: bar ? getComputedStyle(bar).backgroundColor : null };
+   return { first, top: Math.round(c.top), bottom: Math.round(c.bottom), beginBottom: Math.round(b.bottom), ceiling: Math.round(ceiling), floor: Math.round(floor), href: begin.getAttribute("href"), x: b.left + b.width / 2, y: b.top + b.height / 2, scrollY: Math.round(scrollY) };
+ }
+ 
+@@ -93,7 +99,8 @@ const fault = (why) => {
+ };
+ 
+ for (const [W, H] of SIZES) {
+-  for (const [from, pick] of READERS) {
++  // The last of them takes the plan's own Begin; every other closes it and meets the card on Today.
++  for (const [from, pick, begins] of [...READERS, [...READERS[0], true]]) {
+     const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, colorScheme: "dark", isMobile: true, hasTouch: true, userAgent: NATIVE_UA, locale: "en-US", ...motionOptions("on") });
+     await pinMotion(ctx, "on");
+     await ctx.addInitScript(() => {
+@@ -122,8 +129,39 @@ for (const [W, H] of SIZES) {
+     await answer(/^Not yet/);
+     await answer(new RegExp(`^${pick}`));
+     await answer(/^Continue with/);
++    const plan = page.locator("[data-week-plan]").first();
++    await plan.waitFor({ state: "visible", timeout: 30000 });
++    await page.waitForTimeout(1500);
++    // 3. The plan, and its Begin.
++    const given = await page.evaluate(() => {
++      const r = document.querySelector("[data-plan-begin]").getBoundingClientRect();
++      return { days: document.querySelectorAll("[data-plan-day]").length, foot: Math.round(r.bottom), high: innerHeight, x: r.left + r.width / 2, y: r.top + r.height / 2 };
++    });
++    if (begins) {
++      console.log(`  ${W} by ${H}, ${from}, picked ${pick}, and begins from the plan`);
++      if (given.days === 6 && given.foot <= given.high - 16) console.log(`    ok   the plan gives the week, and its Begin is whole as it opens (its foot at ${given.foot} of ${given.high})`);
++      else fault(`the plan shows ${given.days} days after today's, and its Begin ends at ${given.foot} of ${given.high}`);
++      await page.evaluate(() => {
++        window.__way = [];
++        const tick = () => {
++          window.__way.push({ plan: Boolean(document.querySelector("[data-week-plan]")), leaves: Boolean(document.querySelector(".wk-leaves")), at: location.pathname, page: document.querySelector("main h1")?.textContent.trim() ?? null });
++          if (window.__way.length < 400) requestAnimationFrame(tick);
++        };
++        requestAnimationFrame(tick);
++      });
++      await page.touchscreen.tap(given.x, given.y);
++      await page.waitForTimeout(3500);
++      const way = await page.evaluate(() => window.__way);
++      const leaves = way.find((f) => f.leaves);
++      const end = way.at(-1);
++      if (leaves && leaves.at !== "/" && leaves.page && !end.plan && end.at === leaves.at) console.log(`    ok   Begin opens the day itself: the plan leaves with "${leaves.page}" (${leaves.at}) already under it, and Today is never seen`);
++      else fault(`Begin on the plan: it leaves over ${JSON.stringify(leaves ?? null)}, and ends at ${JSON.stringify(end)}`);
++      await ctx.close();
++      continue;
++    }
++    await answer(/^Close$/);
+     await page.locator("[data-first-step]").first().waitFor({ state: "visible", timeout: 30000 });
+-    // The slate passes into Today and the card rises in: read the screen at rest.
++    // The plan passes into Today and the card rises in: read the screen at rest.
+     await page.waitForTimeout(3000);
+ 
+     let g = await page.evaluate(geometry);
+@@ -183,5 +221,5 @@ for (const [W, H] of SIZES) {
+ }
+ 
+ await browser.close();
+-console.log(faults ? `\nthe week's card: ${faults} fault${faults === 1 ? "" : "s"}` : "\nthe week's card: under the first screen, which stands whole, and it stays until its page moves");
++console.log(faults ? `\nthe week's card: ${faults} fault${faults === 1 ? "" : "s"}` : "\nthe week's card: under the first screen, which stands whole, and it stays until its page moves; the plan's own Begin opens the day");
+ process.exit(faults ? 1 : 0);
