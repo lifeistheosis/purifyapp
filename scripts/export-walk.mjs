@@ -251,19 +251,22 @@ async function cornerLift(page, selector, corners) {
       top: r.top,
       width: r.width,
       height: r.height,
-      radius: parseFloat(css.borderTopLeftRadius) || 0,
+      // Each corner its own: a window of Discover's wall is a half circle over a card's two corners.
+      radii: { "top-left": css.borderTopLeftRadius, "top-right": css.borderTopRightRadius, "bottom-left": css.borderBottomLeftRadius, "bottom-right": css.borderBottomRightRadius },
       rtl: css.direction === "rtl",
       whole: r.top >= 4 && r.left >= 4 && r.bottom <= innerHeight - 4 && r.right <= innerWidth - 4,
     };
   }, selector);
-  if (!b || !b.radius || !b.whole) throw new Error(`${selector} is ${!b ? "not on the page" : !b.radius ? "not round" : "not whole on the screen"}`);
+  const sideOf = (side) => ((side === "start") !== b.rtl ? "left" : "right");
+  const radiusOf = (corner) => parseFloat(b.radii[`${corner.split("-")[0]}-${sideOf(corner.split("-")[1])}`]) || 0;
+  const round = !!b && corners.every((c) => radiusOf(c) > 0);
+  if (!b || !round || !b.whole) throw new Error(`${selector} is ${!b ? "not on the page" : !round ? "not round" : "not whole on the screen"}`);
   const pad = 3;
   const clip = { x: Math.floor(b.left) - pad, y: Math.floor(b.top) - pad, width: Math.ceil(b.width) + 2 * pad, height: Math.ceil(b.height) + 2 * pad };
   const { data, info } = await sharp(await page.screenshot({ clip })).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const s = info.width / clip.width;
   const at = (x, y) => (Math.min(info.height - 1, Math.max(0, Math.round(y))) * info.width + Math.min(info.width - 1, Math.max(0, Math.round(x)))) * info.channels;
   const lum = (i) => 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
-  const R = b.radius * s;
   const x0 = (b.left - clip.x) * s;
   const y0 = (b.top - clip.y) * s;
   const each = {};
@@ -272,6 +275,7 @@ async function cornerLift(page, selector, corners) {
     const [edge, side] = corner.split("-");
     const up = edge === "top";
     const left = (side === "start") !== b.rtl;
+    const R = radiusOf(corner) * s;
     const cx = left ? x0 + R : x0 + b.width * s - R;
     const cy = up ? y0 + R : y0 + b.height * s - R;
     // The page beside the box on that side, halfway down it.
@@ -2354,10 +2358,10 @@ await section(25, async () => {
   // showed no line at all. components/ui/GalleryBand.tsx and .band-picture
   // in globals.css; lib/ui/__tests__/galleryBand.test.ts holds the source.
   //
-  // 2.1 (round 12, 2): the doors are tiles, shaded from the bottom, and the
-  // bands stand in Arrange sections' list. So the tiles' bottom corners are
-  // read the same way first, where their shade is, then the bands' start
-  // corners in the list.
+  // 2.1 (N26): the doors are windows, shaded from the bottom, and the bands
+  // stand in Arrange sections' list. So the windows' lower corners are read
+  // the same way first, where their shade is, then the bands' start corners
+  // in the list.
   try {
     await page.evaluate(() => window.scrollTo(0, 0));
     await page
@@ -2365,16 +2369,17 @@ await section(25, async () => {
       .catch(() => {});
     await page.waitForTimeout(300);
     const tileCorners = [];
-    for (const href of ["/saints", "/reading", "/history", "/councils"]) {
+    // The first door is the great picture, from edge to edge, and has no corner. The next three are windows.
+    for (const href of ["/reading", "/history", "/councils", "/theology"]) {
       const lift = await cornerLift(page, `[data-door-tiles] > [data-door="${href}"] a > span`, ["bottom-start", "bottom-end"]);
       tileCorners.push({ href, lift: lift.lift, most: lift.most });
     }
     must(
       tileCorners.length === 4 && tileCorners.every((c) => c.lift <= 6),
-      `the tiles' bottom corners are as dark as their shade, with no line of the picture round them (${tileCorners.map((c) => `${c.href} ${c.lift} (${Math.round(c.most)} at its lightest)`).join(", ")} levels over the tile inside along the curve)`,
+      `the windows' lower corners are as dark as their shade, with no line of the picture round them (${tileCorners.map((c) => `${c.href} ${c.lift} (${Math.round(c.most)} at its lightest)`).join(", ")} levels over the tile inside along the curve)`,
     );
   } catch (e) {
-    must(false, `the tiles' corners could not be measured: ${firstLine(e)}`);
+    must(false, `the windows' corners could not be measured: ${firstLine(e)}`);
   }
   try {
     await page.tap("[data-arrange-open]");
@@ -12403,6 +12408,8 @@ await section(83, async () => {
           const el = a.effect?.target;
           const t = a.effect?.getComputedTiming();
           if (!(a instanceof CSSAnimation) || !el || t.iterations === Infinity || t.endTime < 60 || a.effect.pseudoElement?.startsWith("::view")) return false;
+          // What goes with the scroll stands still until a finger moves the page (Discover's great picture): it is not coming in.
+          if (a.timeline !== document.timeline) return false;
           if (!el.closest("[data-route-content]")) return false;
           const box = el.getBoundingClientRect();
           return box.width > 0 && box.top < innerHeight && box.bottom > 0;

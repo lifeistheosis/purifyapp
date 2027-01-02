@@ -135,6 +135,22 @@ describe("the dock's drawing (app/globals.css)", () => {
     for (const t of block.match(/transition:[^;]*;/g) ?? []) expect(t).not.toMatch(/\b(width|height|border-radius)\b/);
   });
 
+  // Build 124, John 3 being read aloud: a strip of cut letters between the card and the tabs, as there once was under the
+  // mini player (N38).
+  it("stands on the tabs' ground, so no cut words show between the card and the tabs", () => {
+    // Behind the card, and before it in the page.
+    expect(DOCK.indexOf('<div aria-hidden className="reader-dock-seat" />')).toBeGreaterThan(-1);
+    expect(DOCK.indexOf('className="reader-dock-seat"')).toBeLessThan(DOCK.indexOf("ref={surfaceRef}"));
+    // As far down as the card stands over the tabs, and solid all that way.
+    const gap = DOCK.match(/safe-area-inset-bottom, 0px\) \+ (\d+)px\)/)?.[1];
+    const seat = CSS.match(/\n\.reader-dock-seat \{([^}]*)\}/)?.[1] ?? "";
+    expect(gap).toBe("12");
+    expect(seat).toContain(`bottom: -${gap}px;`);
+    expect(seat).toContain(`linear-gradient(to top, var(--color-night) ${gap}px, transparent)`);
+    // The card's alone: under the pill there are no tabs, and the page's words go on round it.
+    expect(CSS).toMatch(/body\[data-reader-away\] \.reader-dock-seat,\s*html\.reader-focus \.reader-dock-seat \{\s*opacity: 0;/);
+  });
+
   it("keeps the card while the keyboard is on one of its controls", () => {
     expect(CSS).toContain("body[data-reader-away] .reader-dock:has(.reader-dock-card :focus-visible) {");
   });

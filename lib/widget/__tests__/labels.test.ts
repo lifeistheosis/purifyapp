@@ -70,11 +70,13 @@ describe("the labels in the contract", () => {
     }
   });
 
-  it.each(CODES)("%s: nothing is left for a widget to fill but the name day's {n}", (code) => {
+  it.each(CODES)("%s: nothing is left for a widget to fill but the name day's {n} and a date's {d}", (code) => {
     const labels = labelsIn(code);
     for (const [key, word] of Object.entries(labels)) {
       if (key === "nameDayIn") {
         expect(word.match(/\{[^}]*\}/g), `${code} ${key}`).toEqual(["{n}"]);
+      } else if (key === "monthDays") {
+        expect(word.split("|").map((month) => month.match(/\{[^}]*\}/g)), `${code} ${key}`).toEqual(Array(12).fill(["{d}"]));
       } else {
         expect(word, `${code} ${key}`).not.toMatch(/[{}]/);
       }
@@ -206,6 +208,19 @@ describe("the dates", () => {
       "January|February|March|April|May|June|July|August|September|October|November|December",
     );
     expect(labels.monthsShort).toBe("Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec");
+  });
+
+  it("are written as each language writes a date: its order, and the month's form beside a number", () => {
+    expect(labelsIn("en").monthDays.split("|")[0]).toBe("January {d}");
+    expect(labelsIn("ru").monthDays.split("|")[0]).toBe("{d} января");
+    expect(labelsIn("es").monthDays.split("|")[0]).toBe("{d} de enero");
+    expect(labelsIn("en").weekdaysLong.split("|")[0]).toBe("Sunday");
+  });
+
+  it("have a letter of their own for each day where the week is narrow: in Arabic every longer name begins alike", () => {
+    const short = labelsIn("ar").weekdaysShort.split("|");
+    expect(new Set(short.map((name) => [...name][0])).size).toBe(1);
+    expect(new Set(labelsIn("ar").weekdaysNarrow.split("|")).size).toBeGreaterThan(5);
   });
 
   it.each(CODES)("%s: seven days and twelve months, each a name", (code) => {

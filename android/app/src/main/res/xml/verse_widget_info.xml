@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   The Verse family's declaration (docs/WIDGETS.md): the Verse of the Day,
-  Minimal or on Mosaic art, chosen on the configure screen. Four cells wide
-  by default, as the mock's Android widget; two cells and up.
+  alone or with a picture, chosen on the configure screen. Four cells wide
+  by default; two cells and up.
 
   updatePeriodMillis is 0 on purpose, as for every Purify widget: the
   provider sets its own alarm for the next change
@@ -22,5 +22,4 @@
     android:widgetFeatures="reconfigurable|configuration_optional"
     android:description="@string/widget_verse_description"
     android:previewImage="@drawable/widget_preview_verse"
-    android:previewLayout="@layout/widget_verse_preview"
-    android:initialLayout="@layout/widget_verse_minimal" />
+    android:initialLayout="@layout/widget_face" />

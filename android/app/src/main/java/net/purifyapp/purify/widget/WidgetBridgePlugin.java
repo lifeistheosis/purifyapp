@@ -29,7 +29,7 @@ import net.purifyapp.purify.MainActivity;
  * the verse to remember (1.9), and every word in their language
  * (docs/WIDGETS.md, section 2).
  *
- * <p>update({ entries }), the same name on the iPhone. It keeps only the seven
+ * <p>update({ entries }), the same name on the iPhone. It keeps only the eight
  * keys of the contract and drops anything else, so nothing the page sends can
  * grow into a store of its own here, then asks every placed widget to draw
  * again. The app's side is lib/widget/bridge.ts, which sends a key only when
@@ -44,7 +44,7 @@ import net.purifyapp.purify.MainActivity;
 public class WidgetBridgePlugin extends Plugin {
 
     static final Set<String> KEYS = new HashSet<>(Arrays.asList(
-            "calendarStyle", "labels", "streak", "prayed", "patron", "update", "remember"));
+            "calendarStyle", "labels", "look", "streak", "prayed", "patron", "update", "remember"));
 
     @PluginMethod
     public void update(PluginCall call) {

@@ -1,0 +1,19 @@
+{
+  "shots": [
+    {
+      "say": "All eight on a phone's home screen, on January 3, in Dark",
+      "picture": "fixes/frames/n71-after.webp",
+      "old": { "picture": "fixes/frames/n71-before.webp" }
+    },
+    {
+      "say": "New: they wear the look you chose. Here Light, in the evening",
+      "picture": "fixes/frames/n71-light.webp",
+      "old": null
+    },
+    {
+      "say": "New: when you place one, you see each choice as it will look",
+      "picture": "fixes/frames/n71-choose.webp",
+      "old": null
+    }
+  ]
+}

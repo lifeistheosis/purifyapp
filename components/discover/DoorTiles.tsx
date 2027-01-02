@@ -21,6 +21,8 @@ export type TileDoor = {
   art: Art;
   /** The tiny preview, drawn blurred until the picture has come. */
   preview?: string;
+  /** The name its picture travels under, into the head of its own page (lib/ui/routeMotion.ts, data-carry). */
+  carry?: string;
   /** Community's unread dot, on the name. */
   badge?: ReactNode;
   /** What is new in the section, beside the name, never in it. */
@@ -28,21 +30,18 @@ export type TileDoor = {
 };
 
 /**
- * Discover's doors: each place's own picture, wide, with its name and a line of two to four words inside it
- * (2.1, note 66; his words: "put the text in the box and then make the box bigger rather than under", and
- * of the three ways drawn for him, 2026-12-27: "b for discovers design"). One across on a phone, two on a
- * tablet, three on a computer: one tile for them all. The reason for each choice:
- * docs/plans/v2.1/suggestions/notes/66-discover-boxes/. The pictures: docs/plans/v2.1/discover-pictures.md.
+ * Discover's doors on a computer: each place's own picture with its name and a line of two to four words inside it
+ * (2.1, note 66; his words: "put the text in the box and then make the box bigger rather than under"), two across and
+ * three from 1024. The phone draws the same doors as a wall (./DoorWall.tsx), with the same pictures, names, lines and
+ * marks. The pictures: docs/plans/v2.1/discover-pictures.md.
  *
  * The line is left out for a reader who has said they are Orthodox (lib/onboarding/readerType.ts,
  * saidOrthodox), and stays for everyone else, a visitor who has said nothing among them.
  *
  * In the reader's own order, kept on the device (lib/discover/doorOrder.ts). The page's own small script
- * lays the order, and the line's absence, before the first paint, so nothing moves as the page starts. A
- * tile is not moved here: a door this tall is a long way to drag. Arrange
- * sections turns the tiles into a list, where a section is held and moved (./DiscoverLibrary.tsx).
+ * lays the order, and the line's absence, before the first paint, so nothing moves as the page starts.
  */
-export function DoorTiles({ doors, wide = false }: { doors: TileDoor[]; wide?: boolean }) {
+export function DoorTiles({ doors }: { doors: TileDoor[] }) {
   const first = useMemo(() => doors.map((d) => d.href), [doors]);
   const firstKey = first.join("\n");
   const orderKey = useSyncExternalStore(subscribeOrder, () => readOrder(first).join("\n"), () => firstKey);
@@ -56,18 +55,14 @@ export function DoorTiles({ doors, wide = false }: { doors: TileDoor[]; wide?: b
   }, [orderKey, first, lines]);
 
   return (
-    <ul
-      data-door-tiles={wide ? undefined : ""}
-      data-door-grid={wide ? "" : undefined}
-      className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3"
-    >
+    <ul data-door-grid="" className="grid grid-cols-2 gap-5 lg:grid-cols-3">
       {orderKey.split("\n").map((href, i) => {
         const door = byHref.get(href);
         if (!door) return null;
         return (
           <li key={href} data-door={href}>
             <Link href={href} data-door-tile="" className="press-card block">
-              <span className="tile relative block aspect-[11/5] overflow-hidden rounded-[22px] md:aspect-[16/9]">
+              <span className="tile relative block aspect-[16/9] overflow-hidden rounded-[22px]">
                 {/* The picture as one layer, faded toward the name by a mask, as a band's is
                     (components/ui/BandPicture.tsx, .tile-picture in app/globals.css): a shade laid
                     over it let a hair of the picture show round the bottom corners. */}
@@ -83,10 +78,9 @@ export function DoorTiles({ doors, wide = false }: { doors: TileDoor[]; wide?: b
                       alt=""
                       width={door.art.width}
                       height={door.art.height}
-                      // The first ten are drawn with the page and never after it, more than any first screen shows: in
-                      // the apps they are ready before the tap (lib/nav/readyAhead.ts).
-                      loading={i < 10 ? "eager" : "lazy"}
-                      decoding={i < 10 ? "sync" : "async"}
+                      // The first rows are drawn with the page and never after it.
+                      loading={i < 9 ? "eager" : "lazy"}
+                      decoding={i < 9 ? "sync" : "async"}
                       className="printed absolute inset-0 h-full w-full object-cover"
                       style={{ objectPosition: door.art.focus ?? "50% 50%" }}
                     />

@@ -240,3 +240,53 @@ The rope at 360 by 640 with the largest letters was asked about with these. Noth
 Left as it was: at letters of 200 on that phone, once the page is drawn up, a tap low on the screen passes no knot, since the field that takes the tap goes up with the rope. A tap on the rope itself does.
 
 Not seen on a real phone: all three.
+
+## The home screen widgets (N71, and the widget of N32)
+
+His words: "revamped home screen widgets", and "the verse remember design system could look way better and so does the widget". All eight are drawn anew on Android, on the 2.1 design. `frames/n71-before.webp` is Android 122's own code and `frames/n71-after.webp` the new, by the same engine, on the same day; `frames/n71-light.webp` in Light; `frames/n71-choose.webp` the choice at placing. What each is: `docs/WIDGETS.md`.
+
+| What he sees | Before | Now |
+|---|---|---|
+| The colors | Night alone | The look he wears, all 22, changed with it |
+| The letters | The phone's own | The app's |
+| Today | The day's number beside an empty card | The icon of the saint of the day in its frame, his name large, who he was, the fast |
+| The week | A row of numbers | Today on its own plate, each fast marked; the large card names every day's saint |
+| The verse | On a wall of tiles | Large and whole, alone or beside the open book under the moon |
+| Pray now | On a wall of tiles | The hour's own drawing, as on Today, and Begin |
+| The streak | A small mark and a thin line | His own flame of that day, the count as large as the card lets it, the seven days checked |
+| The countdown | A grey card | The days, very large, by the lamp, the church or the door; a feast that has its icon shows it |
+| My saint | The face cut out of the icon | The icon upright and whole in its frame |
+| Prayer corner (was Mosaic) | Tiles | The season's icon with its greeting, the cross, or the lampada |
+| Remember the verse | Words with lines for the blanks | The blanks are empty places in the line, and three short marks say how far he has come |
+| Placing one | A list of names | Each choice drawn as it will look |
+
+**Why it can look so now.** A launcher lays out a widget itself, without the app's fonts, and ends in dots what does not fit. Each face is now drawn by the app at the card's exact size. A card too small for everything leaves out its least line first; no word is cut.
+
+**Looked at, with Android's own engine** (`walks/widgets/`): every one at eight sizes from 110 by 110 to 340 by 340; five of them in all 22 looks; the longest names, feasts and verses of the year; Arabic, Russian, German, Greek and Georgian with the phone's letters at their largest; Android 16 and Android 8.0. Found there and mended: a long feast's name ran over its icon, long names ended in dots on the smallest card, the week left out a name it had room for, "days" was faint over a drawing in the light looks.
+
+**Tests:** `lib/widget/__tests__/androidContract.test.ts` holds the two sides together: no widget reads a word nobody writes, every picture named is in the app, every color comes from the look, no widget has a text view.
+
+**Left:** the iPhone's eight, next. "With a picture" stands in English until it is translated (`lib/i18n/waiting/widgetsNew`). Not seen on a real phone: a launcher of its own, which may pad a widget in its own way, and the rotating card's turning.
+
+## Small mends for 125, found on Android 124
+
+**The player's switch cut its second word** ("Cover | Wor..."), on every chant and every reading. Cause: its two parts were
+equal halves of a well as wide as its two words together (`.ui-choice`'s `flex: 1`), so the longer word had less than it
+needed: one word of the two was cut in all 21 languages. Each part is now as wide as its own word. Where the bar is too narrow
+for both, the two small pictures go first and then the letters come down, never under 13 px
+(`components/ui/BarSwitch.tsx`, `lib/ui/barSwitchFit.ts`). Walked in the browser at 360, 390 and 434 wide with letters at 100,
+130 and 200: no word cut in any language, where the old code cut one in each (`walks/switch.mjs`,
+`frames/switch-before-after.webp`). Test: `lib/ui/__tests__/barSwitchFit.test.ts`.
+
+**A strip of cut letters under the reading bar** (John 3, Listen). Cause: the mini player got the tabs' own ground behind it
+with N38, and the reader's dock, which stands in its place on a page that is read aloud, did not. It has the same now: solid
+in the 12 px over the tabs, gone by the card's middle, and it goes as the card draws in to its pill (`.reader-dock-seat`).
+Seen in Dark, Parchment and Rose (`walks/dock.mjs`, `frames/dock-before-after.webp`). Test:
+`lib/bible/__tests__/readerDock.test.ts`.
+
+**The first week's card cut a long word of its title** with the phone's larger letters. Cause: the title is made small enough
+for its longest word, and the phone then makes it larger. That size is divided by the phone's now (`--letters`), and the
+width of a word is reckoned by its script and its wide letters, since "Commencez" had always had a little less than it needs.
+All 630 names a card can have, on a wide picture and a narrow one: of 1,260, 50 were cut at 434 and 160 at 360 with letters at
+130; none now, at 100, 130 and 200 (`walks/weekletters.mjs`, `walks/word-widths.mjs`). At normal letters the longest
+few names are smaller than they were, by a pixel at most. Tests: `lib/onboarding/__tests__/weekPicture.test.ts`.
