@@ -1,0 +1,139 @@
+// Today, whole (his Yes of January 1, 2027, 20:18 UTC, and to the saint's story at 23:54): his notes N33, N34, N5 and N32, of
+// December 29, 2026. Each part below fails on the page as it was. The drawing and its reasons:
+// docs/plans/update-notes/system/today/README.md.
+
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+
+import { describe, expect, it } from "vitest";
+
+import { sayingWith } from "@/lib/today/saying";
+import { doorOf, hookOf, keptOf, storyOf } from "@/lib/today/stories";
+
+const read = (f: string) => readFileSync(f, "utf8");
+/** Code with its notes taken out, so a note that names a thing is not the thing. */
+const code = (f: string) =>
+  read(f)
+    .replace(/\{\s*\/\*[\s\S]*?\*\/\s*\}/g, "")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/^\s*\/\/.*$/gm, "");
+
+describe("N34: nothing stands twice on Today", () => {
+  const page = code("components/today/TodayMobileV3.tsx");
+  const parts = [...page.slice(page.indexOf("<MobileHeader")).matchAll(/<([A-Z]\w+)/g)].map((m) => m[1]);
+
+  it("has each part once, in this order, and neither the day's prayers nor the Church's day a second time", () => {
+    expect(parts).toEqual([
+      "MobileHeader",
+      "FirstScreen",
+      // One card that asks.
+      "FirstStepsNudge",
+      "FastPathCard",
+      "KeepCard",
+      "SecondChanceCard",
+      "PlusIntroCard",
+      // What is the reader's own today.
+      "NameDayCard",
+      "TodayDiptychs",
+      "VerseOfDayCard",
+      "FirstLiturgyReminder",
+      "CatechismCard",
+      "RememberCard",
+      "WordCard",
+      "WidgetTipCard",
+    ]);
+  });
+
+  it("asks for one thing at a time: of the cards that ask, the first that stands is the only one seen", () => {
+    expect(page).toMatch(/<div className="one-ask">\s*<FirstStepsNudge \/>\s*<FastPathCard \/>\s*<KeepCard \/>\s*<SecondChanceCard \/>\s*<PlusIntroCard \/>\s*<\/div>/);
+    expect(read("components/today/first-screen.css")).toMatch(/\.one-ask:empty,\s*\.one-ask > :not\(:first-child\) \{\s*display: none;/);
+  });
+});
+
+describe("N33: the saint of the day tells his story", () => {
+  const slugs = readdirSync("lib/today/stories")
+    .filter((f) => f.endsWith(".json"))
+    .map((f) => f.slice(0, -5));
+
+  it("in one to ten cards, each short enough for a phone, the first and the last with a heading", () => {
+    expect(slugs.length).toBeGreaterThan(0);
+    for (const slug of slugs) {
+      const story = storyOf(slug)!;
+      expect(story.slug).toBe(slug);
+      expect(story.cards.length, slug).toBeGreaterThan(0);
+      expect(story.cards.length, slug).toBeLessThanOrEqual(10);
+      for (const c of [story.cards[0], story.cards[story.cards.length - 1]]) expect(c.title, slug).toBeTruthy();
+      // No em dash in anything a reader sees.
+      expect(JSON.stringify(story), slug).not.toContain("\u2014");
+    }
+  });
+
+  it("gives Today its first sentence before it is read, and after it the words it leaves, with a source that can be sent", () => {
+    for (const slug of slugs) {
+      const story = storyOf(slug)!;
+      expect(story.cards[0].text.startsWith(hookOf(story)), slug).toBe(true);
+      expect(hookOf(story).length, slug).toBeLessThanOrEqual(70);
+      expect(keptOf(story), slug).toMatch(/^“[^”]+”$/);
+      // Whole in the app's own checked sayings, so the picture that is sent has the whole sentence and where it stands.
+      expect(sayingWith(slug, keptOf(story)), slug).not.toBeNull();
+    }
+  });
+
+  it("ends in a door for each kind of reader, and each opens a page that is there", () => {
+    const terms = new Set((JSON.parse(read("data/dictionary/terms.json")).terms as { id: string }[]).map((x) => x.id));
+    for (const slug of slugs)
+      for (const reader of ["orthodox", "learning", "new"] as const) {
+        const { label, href } = doorOf(slug, reader);
+        expect(label, `${slug}, ${reader}`).toBeTruthy();
+        const [path, at] = href.split("#");
+        if (path === "/dictionary") expect(terms.has(at), href).toBe(true);
+        else {
+          const [, saint, work] = /^\/saints\/([\w-]+)(?:\/([\w-]+))?$/.exec(path) ?? [];
+          expect(saint, href).toBe(slug);
+          if (work) expect(existsSync(`data/saints/${saint}/${work}.json`), href).toBe(true);
+        }
+      }
+  });
+
+  it("opens his page as before where no story is written yet", () => {
+    expect(storyOf("a-saint-with-no-story")).toBeNull();
+    const screen = code("components/today/FirstScreen.tsx");
+    expect(screen).toMatch(/href=\{saint\.href\}[\s\S]{0,400}onClick=\{\s*story\s*\?/);
+  });
+
+  it("is no part of what the app opens with: its screen's pictures are asked for two cards ahead, and no more", () => {
+    expect(code("components/today/SaintStory.tsx")).toContain("story.cards.slice(0, far + 3)");
+  });
+});
+
+describe("N5: the last card is one word with its face, never a grey box", () => {
+  const card = code("components/today/WordCard.tsx");
+
+  it("is a line of the reader's own Florilegium, else a day in the Church's history, else a Desert Father", () => {
+    expect(card).toMatch(/const line = lineForDay\(florilegia, todayKey\(day\.today\)\);\s*const event = line \? null : todaysHistoryEvent\(day\.today, style\);/);
+    expect(card).toMatch(/if \(line\) return <GatheredBand line=\{line\} \/>;\s*if \(event\) return <HistoryDayBand event=\{event\} \/>;\s*return saying \? <TodaySayingCard saying=\{saying\} \/> : null;/);
+  });
+
+  it("wears the look he picked for a Father's words: the face beside them, where they stand, and a way to send them", () => {
+    expect(card).toMatch(/<SpeakerBand[\s\S]*face=\{face\}[\s\S]*onShare=/);
+  });
+
+  it("is never a word of the day's own saint, who stands at the head of the page", () => {
+    expect(card).toContain("(!today || s.speaker !== today)");
+  });
+});
+
+describe("N32: a verse to learn is a small lesson", () => {
+  const card = code("components/today/RememberCard.tsx");
+
+  it("shows how far the reader is in three marks, and its gaps can be tapped one by one", () => {
+    expect(card).toMatch(/className="ui-track learn-step">\s*\{\[1, 2, 3\]\.map\(\(n\) => \(\s*<i key=\{n\} data-on=\{n <= step \|\| undefined\} \/>/);
+    expect(card).toContain("setGiven({ of: text, at: [...open, i] })");
+  });
+
+  it("gives every gap a finger's height, and the word comes on its own plate, so the line never moves", () => {
+    const css = read("components/today/learn-card.css");
+    expect(css).toMatch(/\.learn-verse:has\(\.learn-word\) \{\s*line-height: 2\.2;/);
+    expect(css).toMatch(/\.learn-word \{[^}]*background: var\(--fill\);\s*color: transparent;/);
+    expect(css).toMatch(/\.learn-word\[data-on\],\s*\.learn-first \{\s*color: var\(--ink\);/);
+  });
+});

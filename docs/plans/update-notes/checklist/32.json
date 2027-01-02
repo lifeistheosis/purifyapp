@@ -1,0 +1,6 @@
+{
+  "shots": [
+    { "say": "The verse to learn, on Today", "open": "/", "do": [["see", ".learn, .lm-card"], ["wait", 700]], "day": "2027-01-02", "time": "09:20" },
+    { "say": "Its words shown, and the two answers", "open": "/", "do": [["see", ".learn, .lm-card"], ["tap", "^Show the words$"], ["wait", 900]], "day": "2027-01-02", "time": "09:20" }
+  ]
+}

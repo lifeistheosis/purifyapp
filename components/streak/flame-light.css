@@ -1,0 +1,9 @@
+/* A flame that is not burning is dark red in a dark look, as it always was. A light look lays it pale: there it read as
+   a black drop (StreakFlame.tsx). An iPhone that mixes no colors (iOS 15) keeps the dark red. */
+@supports (color: color-mix(in srgb, red, blue)) {
+ html[data-reading-mode="parchment"] {
+  --flame-unlit: color-mix(in srgb, var(--red) 24%, var(--card));
+  --flame-held: color-mix(in srgb, var(--red) 54%, var(--card));
+  --flame-held-heart: var(--red);
+ }
+}

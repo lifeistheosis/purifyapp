@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Florilegium, FlorilegiumItem } from "@/lib/florilegium/florilegium";
 import { STARTERS, starterItems } from "@/lib/florilegium/starters";
-import { lineForDay } from "@/lib/florilegium/todayLine";
+import { lineForDay, openingOf, WHOLE_LINE } from "@/lib/florilegium/todayLine";
 
 const verse = (id: string, addedAt: number): FlorilegiumItem => ({
   id,
@@ -95,3 +95,25 @@ describe("a starter's verses are the Florilegium's, not the reader's", () => {
   });
 });
 
+describe("a gathered line on Today", () => {
+  it("stands whole up to the card's measure", () => {
+    const line = "Let no one fear death, for the Saviour's death hath set us free.";
+    expect(openingOf(`  ${line}\n`)).toBe(line);
+    const full = `${"a".repeat(WHOLE_LINE - 1)}.`;
+    expect(openingOf(full)).toBe(full);
+  });
+
+  it("is its first whole sentences where a paragraph was gathered, and says that it goes on", () => {
+    const sentence = "So he prayed lying down, and after he had prayed he said that he would not go away. ";
+    const shown = openingOf(sentence.repeat(20));
+    expect(shown.length).toBeLessThanOrEqual(WHOLE_LINE + 2);
+    expect(shown).toBe(`${sentence.repeat(3).trim()} …`);
+  });
+
+  it("stops at a word where no sentence ends in time, and is never only a paragraph's number", () => {
+    const shown = openingOf(`10. ${"and they went on, ".repeat(40)}`);
+    expect(shown.startsWith("10. and they went on")).toBe(true);
+    expect(shown.length).toBeGreaterThan(WHOLE_LINE - 30);
+    expect(shown).toMatch(/(?:and|they|went|on) …$/);
+  });
+});

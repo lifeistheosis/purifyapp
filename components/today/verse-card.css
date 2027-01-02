@@ -1,0 +1,59 @@
+/* The Verse of the Day, open on the page: components/today/VerseOfDayView.tsx. Scripture is the largest thing under the
+   readings, so it has no box; what can be done with it stands under it, four of one size. */
+/* The website's page names a part of itself by it, as a heading, and it stays the quiet line it is here. */
+.vod-label {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ font-weight: 400;
+ letter-spacing: normal;
+}
+.vod-cross {
+ display: inline-flex;
+ flex: none;
+ color: var(--ink);
+}
+.vod-open {
+ display: block;
+ margin-top: 10px;
+}
+.vod-verse {
+ color: var(--ink);
+ font-family: var(--font-serif);
+ font-size: 25px;
+ font-weight: 500;
+ line-height: 1.4;
+ letter-spacing: -0.005em;
+ text-wrap: pretty;
+}
+.vod-open > .ui-line {
+ margin-top: 10px;
+}
+.vod-place {
+ color: var(--ink);
+ font-weight: 600;
+}
+.vod-acts {
+ display: flex;
+ align-items: center;
+ gap: calc(var(--spacing) * 2);
+ margin-top: calc(var(--spacing) * 4);
+}
+.vod-act {
+ flex: none;
+ background: var(--fill);
+}
+.vod-act[aria-pressed="true"] {
+ background: var(--accent);
+ color: var(--on);
+}
+.vod-done {
+ flex: 1;
+ padding-inline-start: 6px;
+ text-wrap: balance;
+}
+@media (max-width: 379.98px) {
+ .vod-verse {
+  font-size: 22px;
+ }
+}

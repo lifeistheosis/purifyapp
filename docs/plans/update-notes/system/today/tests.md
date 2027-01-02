@@ -1,19 +1,8 @@
-# The tests that ask for the old Today
+# The tests that asked for the old Today
 
-For the builder. 20 of the app's tests fail on the drawing because they look for words of code that the drawing replaces. None of them found a fault. Each protects something that still holds, and the last column says where it holds now. A test is rewritten to ask for that, never removed.
+**All are rewritten, January 2, 2027, and the whole suite passes.** They looked for words of code that the new Today replaces, and none of them had found a fault. Each protects something that still holds: it asks for the same thing where it holds now. None was removed.
 
-## Settled by the builder's own sheet (4)
-
-They read `components/ui/Sheet.tsx` and `lib/ui/useDraggableSheet.ts`. The builder's sheet stands, not the drawing's, so they follow it.
-
-| Test | What it protects |
-|---|---|
-| `lib/bible/__tests__/booksSheet` (opens with the Bible's search) | The search and the doors stay still while the list scrolls |
-| `lib/nav/__tests__/accountOrder` (a sheet's backdrop) | A card on a computer dims the page and never blurs it. Now no sheet blurs, anywhere |
-| `lib/player/__tests__/dockedPlayer` (the house's own dim) | One dim for every sheet: `--scrim` |
-| `lib/ui/__tests__/openIsSeen` (drawn at every width) | A sheet that opens is seen on a computer too |
-
-## Today's own (16)
+## What each protects, and where it holds now
 
 | Test | What it protects | Where it holds now |
 |---|---|---|
@@ -33,6 +22,12 @@ They read `components/ui/Sheet.tsx` and `lib/ui/useDraggableSheet.ts`. The build
 | `lib/ui/__tests__/fifteenScreens` (the verse to learn's head) | Its head reads at 4.5:1 in the four dark looks | The head is the quiet role. `.remember-head` and its rule go |
 | `lib/ui/__tests__/pictureCorners` (nothing over the portrait) | No veil lies over a Father's face, and no light corner shows | The same two masks. The card's corner is 22 and its ground `--card` |
 
-## The system's own (15)
+## New with it
 
-`doorGrid` 2, `themePictures` 4, `readingModeGallery` 7, `round12` 1, `wordsOnPicturesMends` 1. They are in `../build.md`, not here.
+| Test | What it holds |
+|---|---|
+| `lib/today/__tests__/story.test.ts` | Each quotation of a story is the book's own, word for word; the line under it opens the place it is from; the minutes are true |
+| `lib/today/__tests__/scenes.test.ts` | Each scene has its picture, its rights and its words for who cannot see it |
+| `lib/today/__tests__/todayWhole.test.ts` | The page's order, each thing once, one card that asks |
+| `lib/streak/__tests__/steps.test.ts`, `flame.test.ts` | The steps and what they are called; the flame stands still with less motion, and nothing of it runs behind a closed sheet |
+| `lib/florilegium/__tests__/todayLine.test.ts` (three more) | A long passage opens by whole sentences |

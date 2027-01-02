@@ -91,12 +91,13 @@ export function SourceLine({ cite, className }: { cite: ShownCite; className?: s
       data-cite={cite.kind}
       lang={locale}
       dir={textDir(locale)}
-      className={cn("tap-press hit-44 inline-flex max-w-full items-start gap-1.5 text-paper/60 hover:text-paper", words, className)}
+      className={cn("tap-press hit-44 inline-block max-w-full text-paper/60 hover:text-paper", words, className)}
     >
-      <span className="min-w-0">
+      {/* The arrow follows the last word, on whichever line that is, and never stands alone on one. It is drawn, so the
+          line still says exactly what a copy of it says. */}
+      <span className="after:relative after:top-[0.05em] after:text-[1.5em] after:leading-[0] after:content-['\00a0\203a']">
         <Words cite={cite} t={t} />
       </span>
-      <ChevronRight size={14} className="mt-[3px] shrink-0 rtl:-scale-x-100" />
     </Link>
   );
 }

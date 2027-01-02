@@ -1,0 +1,20 @@
+export const read = () => {
+  const where = (e) => { const c = []; for (let p = e; p && p !== document.body && c.length < 3; p = p.parentElement) { const k = (typeof p.className === "string" ? p.className : p.className?.baseVal ?? "").split(/\s+/).filter((x) => /^(tf-|lm-|set-|tile-|lit-|plus-|profile-|road-|chant-|you-|pick-|week-|streak|bf-|day-|look-|ui-)/.test(x))[0]; const d = [...p.attributes].find((a) => a.name.startsWith("data-") && !/state|motion|arrived|nextjs|slot/.test(a.name)); if (k || d) c.push(k ? `.${k}` : `[${d.name}]`); } return c.join(" < "); };
+  // The piece that floats over the page which an element stands in (a bar, a sheet), and how much of it is shown at all.
+  const memo = new Map(); const floats = (e) => { if (memo.has(e)) return memo.get(e); let p = e, f = null; while (p && p !== document.body) { const k = getComputedStyle(p).position; if (k === "fixed" || k === "sticky") { f = p; break; } p = p.parentElement; } memo.set(e, f); return f; };
+  const shown = (e) => { let o = 1; for (let p = e; p && p !== document.documentElement; p = p.parentElement) o *= parseFloat(getComputedStyle(p).opacity); return o; };
+  const words = []; const W = innerWidth, H = innerHeight; const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+  while ((n = walk.nextNode())) {
+    if (!n.nodeValue.trim()) continue; const e = n.parentElement; if (!e || e.closest(".sr-only, script, style, noscript, .set-mode-canvas")) continue; const s = getComputedStyle(e); if (s.visibility !== "visible" || s.display === "none" || !e.checkVisibility()) continue;
+    const re = /\S+/g; let m; while ((m = re.exec(n.nodeValue))) {
+      const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length); const q = r.getBoundingClientRect(); if (q.width < 3 || q.height < 6 || q.left < 0 || q.right > W || q.top < 0 || q.bottom > H) continue;
+      let cut = false; for (let p = e; p && p !== document.body; p = p.parentElement) { const ps = getComputedStyle(p); if (/(hidden|clip|auto|scroll)/.test(ps.overflowX + ps.overflowY)) { const b = p.getBoundingClientRect(); if (q.right > b.right + 1 || q.left < b.left - 1 || q.bottom > b.bottom + 1 || q.top < b.top - 1) { cut = true; break; } } } if (cut) continue;
+      const hit = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2); if (!hit) continue; if (!(e === hit || e.contains(hit) || hit.contains(e)) && floats(hit) !== floats(e)) continue; if (shown(e) < 0.05) continue;
+      const px = parseFloat(s.fontSize), b = parseInt(s.fontWeight, 10); words.push({ w: m[0].slice(0, 24), line: e.textContent.replace(/\s+/g, " ").trim().slice(0, 60), x: q.left, y: q.top, r: q.right, b: q.bottom, px, large: px >= 24 || (px >= 18.66 && b >= 700), at: where(e) });
+    }
+  }
+  const grounds = []; const cv = document.createElement("canvas"); cv.width = cv.height = 1; const cx = cv.getContext("2d", { willReadFrequently: true });
+  const alpha = (c) => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); return cx.getImageData(0, 0, 1, 1).data; };
+  for (const e of document.body.querySelectorAll("*")) { if (e.closest(".set-mode-canvas")) continue; const q = e.getBoundingClientRect(); if (q.width < 20 || q.height < 20 || q.bottom < 0 || q.top > H || q.right < 0 || q.left > W) continue; const s = getComputedStyle(e); if (s.visibility !== "visible") continue; const im = s.backgroundImage; const c = alpha(s.backgroundColor); const paints = (im && im !== "none" && !/url\(/.test(im)) || c[3] > 120; if (!paints) continue; e.__k ??= `g${(window.__g = (window.__g ?? 0) + 1)}`; grounds.push({ k: e.__k, at: where(e) || (typeof e.className === "string" ? e.className.split(/\s+/).slice(0, 4).join(" ") : e.tagName), says: (e.innerText ?? "").replace(/\s+/g, " ").trim().slice(0, 40), y: Math.round(q.top), w: Math.round(q.width), h: Math.round(q.height), im: im === "none" ? "" : im.replace(/\s+/g, " ").slice(0, 220), c: `${c[0]},${c[1]},${c[2]},${(c[3] / 255).toFixed(2)}`, dark: !!e.closest(".dark-island") }); }
+  return { words, grounds };
+};

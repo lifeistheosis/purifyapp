@@ -1,6 +1,6 @@
 # The flame, moving
 
-Ven, January 1, 22:02 UTC: "make a high retention animation on the flame for when it's completed, going to die out, and static". Drawn January 1 and 2, 2027.
+Ven, January 1, 22:02 UTC: "make a high retention animation on the flame for when it's completed, going to die out, and static". Drawn January 1 and 2, 2027, **and in the app since January 2**, with Today whole (`../today/`).
 
 **To see it move:** https://claude.ai/artifact/2hqVfVX6ypBSkq2gd2XDh6 (his alone). The app's own sheet and top bar, with a button for each movement, three looks and the seven flames. **Standing still:** `three.webp` (1962 by 849).
 
@@ -35,4 +35,4 @@ Ven, January 1, 22:02 UTC: "make a high retention animation on the flame for whe
 
 **Not seen:** his own phones; iOS 15.
 
-`flame.patch` lies on `../today/today.patch`. The page is made by `page/make.mjs` from the drawing's tree and its export.
+`flame.patch` is the drawing as he saw it, on `../today/today.patch`. The page is made by `page/make.mjs` from the drawing's tree and its export.

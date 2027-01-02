@@ -1,4 +1,5 @@
 import { AMBIENCE_TRACKS } from "@/lib/ambience/ambience";
+import { TEST_BUILD } from "@/lib/build/testBuild";
 import { COUNCIL_PICTURES } from "@/lib/councils/pictures";
 import { FIGURES } from "@/lib/readAloud/covers";
 import { COUNCIL_COVERS, FEELING_COVERS } from "@/lib/reading/authorCovers";
@@ -77,7 +78,8 @@ function registered(): Registered[] {
   // The ambience sounds' photographs (build 95, note 22), on their tiles in the sheet.
   for (const { photo } of AMBIENCE_TRACKS) out.push({ file: photo.src, work: photo.work, license: photo.license, credit: photo.credit, evidenceUrl: photo.evidenceUrl });
   for (const [file, row] of Object.entries(ICON_RIGHTS)) {
-    if (row.status === "verified") out.push({ file: `${ICONS_URL_PREFIX}${file}`, work: row.work, license: row.license, credit: row.credit, creditAs: row.creditAs, creditPage: row.creditPage, evidenceUrl: row.evidenceUrl });
+    // One that waits for somebody who knows icons is on no reader's page yet, so no reader is told of it here.
+    if (row.status === "verified" && (TEST_BUILD || !row.waits)) out.push({ file: `${ICONS_URL_PREFIX}${file}`, work: row.work, license: row.license, credit: row.credit, creditAs: row.creditAs, creditPage: row.creditPage, evidenceUrl: row.evidenceUrl });
   }
   // A local council's own picture (build 97 note 4), at the head of its page and on its books.
   for (const own of Object.values(COUNCIL_PICTURES)) out.push({ file: own.hero, work: own.work, license: own.license, credit: own.credit, evidenceUrl: own.evidenceUrl });
