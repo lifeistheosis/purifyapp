@@ -25,6 +25,28 @@
 
 For St. Sava of Serbia the fresco of Mileševa, painted near his own lifetime and already found by Suggestions, comes first.
 
+## Old painted icons where readers see a print, in Ven's own test build: 9
+
+Since January 2, 2027. The saint keeps the picture he has until somebody who knows icons has looked and Ven has tapped; then the old icon takes its place, on his page and on his books (`patches.md`, "When the priest has said Yes"). Each is a part of a wall painting, only cut and made smaller. All are photographs of the BLAGO Fund, CC BY 4.0, and the page names the photographer.
+
+| Saint | Day | The wall | His name on it | For one who knows | Its page |
+|---|---|---|---|---|---|
+| St. Sylvester of Rome | January 2 | Staro Nagoričane, the altar, about 1317 | Greek: Sylvester of Rome | Nothing to ask | [SNAGORICANE_2_D39A2431](https://www.blagofund.org/Archives/StaroNagorichane/Pictures/Interior/Altar_space/Altar_apse/SNAGORICANE_2_D39A2431.html) |
+| St. Gordius | January 3 | Dečani, the south choir, about 1350 | Slavonic: St. Gordius, and no more | He is young and has no beard here, and at Staro Nagoričane too. The print readers see shows an old man with a long beard | [CX4K2751](https://www.blagofund.org/Archives/Decani/Church/Pictures/Frescoes/Nave/South_Choir/CX4K2751.html) |
+| St. Polyeuctus of Melitene | January 9 | Staro Nagoričane, a pillar, about 1317 | Greek: St. Polyeuctus, and no more | He has grey hair here. The wall does not say of which city | [SNAGORICANE_1_080A4763](https://www.blagofund.org/Archives/StaroNagorichane/Pictures/Highlights/SNAGORICANE_1_080A4763.html) |
+| St. Theodosius the Cenobiarch | January 11 | St. Niketas, Banjane, soon after 1321 | Greek, faded | The church was repaired in 1484, and some of its figures were painted over then. Which ones was not found | [STNIKITAS_BANJANE_1_080A7744](https://www.blagofund.org/Archives/StNikitas/Pictures/Interior/Nave/First_zone_north_and_east/STNIKITAS_BANJANE_1_080A7744.html) |
+| Sts. Hermylas and Stratonicus | January 13 | Dečani, an arch of the nave, about 1350 | Greek: St. Hermylas, and no more | He stands alone, and not in a deacon’s dress. St. Stratonicus has a painting of his own on the same arch | [CX4K2395](https://www.blagofund.org/Archives/Decani/Church/Pictures/Frescoes/Nave/West_Bay/South_Arch/CX4K2395.html) |
+| St. Sava of Serbia | January 14 | Kučevište, the chapel of St. Nicholas, 1501 | Slavonic: St. Sava the Serbian | Nothing to ask. The portrait at Mileševa, painted near his own lifetime, is better still: Ven can download it himself | [KUCEVISTE_1_080A08976](https://www.blagofund.org/Archives/Kuceviste/Pictures/Chapel_of_St_Nicholas/KUCEVISTE_1_080A08976.html) |
+| St. Euthymius the Great | January 20 | Peć, St. Demetrios, by Georgije Mitrofanović, 1619 to 1620 | Slavonic: St. Euthymius the Great | Nothing to ask | [282N0836](https://www.blagofund.org/Archives/Pec/Demetrios/Pictures/Nave/UndertheDome/SouthWall/282N0836.html) |
+| The Apostle Timothy | January 22 | Dečani, the prothesis, about 1350 | Slavonic: St. Timothy | He bows toward the altar table with St. James, so he is seen from the side | [CX4K3150](https://www.blagofund.org/Archives/Decani/Church/Pictures/Frescoes/Prothesis/Apse/CX4K3150.html) |
+| St. Clement of Ancyra | January 23 | Staro Nagoričane, the altar, about 1317 | Greek, in part: Clement of Ancyra | Nothing to ask. The wall is worn at his right eye | [SNAGORICANE_2_D39A2430](https://www.blagofund.org/Archives/StaroNagorichane/Pictures/Interior/Altar_space/Altar_apse/SNAGORICANE_2_D39A2430.html) |
+
+**Found and not used:**
+
+- **St. Anastasius the Persian, January 22.** The painted calendar of Dečani has a saint on his day whose name begins with Anast, [CX4K3313](https://www.blagofund.org/Archives/Decani/Church/Pictures/Menologion_Calendar/January/CX4K3313.html). He is young and wears no monk's dress, and St. Anastasius died a monk. He keeps his print.
+- **A St. Gordian at Peć** is another saint than Gordius.
+- **St. Tatiana, St. Nino and the Fathers of Sinai and Raithu:** none found.
+
 ## The 65 who have no picture
 
 ### Found: 13

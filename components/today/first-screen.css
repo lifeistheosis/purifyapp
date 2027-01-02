@@ -620,15 +620,16 @@ html[data-reading-mode="parchment"] .tf {
 
 /* ── The bars over it ──
    A phone's own bar on the website (`overlay`, app/globals.css) is clear over the picture. In Light, where no picture
-   lies under it, it is the plain bar of every other page. */
+   lies under it, it is the plain bar of every other page. The bar says itself that it lies over the day (`day`): asked
+   of the page with :has(), every link and button was worked out again each time anything entered it. */
 @media (max-width: 767.98px) {
- html[data-reading-mode="parchment"]:has(.tf) [data-mobile-topbar][data-overlay]:not([data-solid]) {
+ html[data-reading-mode="parchment"] [data-mobile-topbar][data-overlay="day"]:not([data-solid]) {
   background-color: revert-layer;
   border-bottom-color: revert-layer;
   -webkit-backdrop-filter: revert-layer;
   backdrop-filter: revert-layer;
  }
- html[data-reading-mode="parchment"]:has(.tf) [data-mobile-topbar][data-overlay]:not([data-solid]) :is(a, button) {
+ html[data-reading-mode="parchment"] [data-mobile-topbar][data-overlay="day"]:not([data-solid]) :is(a, button) {
   background-color: revert-layer;
   border-color: transparent;
   color: revert-layer;

@@ -88,7 +88,7 @@ export default async function PrayersTodayPage() {
         backFallback="/prayers"
         revealTitleOn="today-dateline"
         // The website's stands clear over the first screen's picture until the day's line reaches it.
-        overlay={!IS_STATIC_EXPORT}
+        overlay={IS_STATIC_EXPORT ? undefined : "day"}
         solidFrom={IS_STATIC_EXPORT ? undefined : "today-first-line"}
       />
       <PrayersTodayClient

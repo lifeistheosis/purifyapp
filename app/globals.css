@@ -2458,7 +2458,11 @@ html.is-native .you-hero {
    picture, and the bare quiet pill 3.56:1). It turns as a page's bar does
    ("A bar over a picture fades", above).
    On the web the bar is not pinned, so it is lifted to stand over the
-   picture it covers. Phones only. You's Ladder (note 71) and Today's first
+   picture it covers. A rule here ends in the bar's own marks (data-bar-button,
+   data-bar-name), never in `button` or `h1`: after an html:has(), a bare tag
+   makes the phone work out every button of the page again each time anything
+   enters it (lib/ui/__tests__/cheapHas.test.ts).
+   Phones only. You's Ladder (note 71) and Today's first
    screen (2.1), but not in Light, whose bar is light over a picture that is
    night on every palette. */
 @media (max-width: 767.98px) {
@@ -2467,8 +2471,8 @@ html.is-native .you-hero {
   background-color: transparent;
   border-bottom-color: transparent;
  }
- html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not([data-bar-solid]) [data-tab-actions] > button,
- html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] > button,
+ html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not([data-bar-solid]) [data-tab-actions] > [data-bar-button],
+ html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] > [data-bar-button],
  html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not([data-bar-solid]) [data-tab-actions] [data-pill-plate],
  html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] [data-pill-plate],
  html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not([data-bar-solid]) [data-tab-actions] .premium-pill,
@@ -2478,8 +2482,8 @@ html.is-native .you-hero {
   background-color: rgb(16 16 19 / 0.55);
   background-color: color-mix(in srgb, var(--color-night) 55%, transparent);
  }
- html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not([data-bar-solid]) [data-tab-topbar] h1,
- html:has(.you-hero):not([data-bar-solid]) [data-tab-topbar] h1 {
+ html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not([data-bar-solid]) [data-tab-topbar] [data-bar-name],
+ html:has(.you-hero):not([data-bar-solid]) [data-tab-topbar] [data-bar-name] {
   text-shadow: 0 0 1px var(--page), 0 0 1px var(--page), 0 0 3px var(--page), 0 0 6px var(--page);
   text-shadow:
    0 0 1px color-mix(in srgb, var(--color-night) 95%, transparent),
@@ -10823,7 +10827,7 @@ html.is-native .safe-pb:has(.rope-page) {
 }
 /* On the website the footer waits on every other page: under a finger the rope has the whole screen. */
 @media (max-width: 47.99rem), (hover: none) {
- main:has(.rope-page) ~ [data-app-chrome] footer { display: none; }
+ main:has(.rope-page) ~ [data-app-chrome] [data-site-foot] { display: none; }
 }
 /* The rope's page on a computer (his yes of 2026-12-19 to docs/plans/v2.1/rope-arc/desktop.jpg): the words and the
    rope stand together in the middle of the window under the menu bar, the count at its middle; the rope, half as large

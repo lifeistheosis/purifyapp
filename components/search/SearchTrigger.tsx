@@ -38,6 +38,7 @@ export function SearchTrigger({
       }}
       aria-label={t("search.open")}
       title={t("search.open")}
+      data-bar-button=""
       data-search-opener=""
       data-tour={tour}
       // 44px, the platform's touch target, in the phone tab bar (MobileHeader)
