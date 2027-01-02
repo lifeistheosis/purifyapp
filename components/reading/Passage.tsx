@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { Reference } from "@/components/bible/Reference";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { FatherFace } from "@/components/theology/FatherFace";
 import { Book } from "@/components/ui/icons/Book";
@@ -43,7 +44,9 @@ export function SaidBy({ passage: p, whole = false }: { passage: ShownPassage; w
       <Link href={p.href} prefetch={false} data-said-by="scripture" className="flex items-center gap-3">
         {face}
         <span className="min-w-0 flex-1">
-          <span className="block font-sans text-ui font-semibold leading-[1.3] text-ink">{verse}</span>
+          <span className="block font-sans text-ui font-semibold leading-[1.3] text-ink">
+            <Reference>{verse}</Reference>
+          </span>
           <span className="ui-caption mt-0.5 block">{t(p.translation === "kjv" ? "reading.collection.kjv" : "reading.collection.brenton")}</span>
         </span>
       </Link>
@@ -56,7 +59,11 @@ export function SaidBy({ passage: p, whole = false }: { passage: ShownPassage; w
       {face}
       <span lang="en" dir="ltr" className="min-w-0 flex-1 rtl:text-right">
         <span className="block font-sans text-ui font-semibold leading-[1.3] text-ink">{p.author || p.work}</span>
-        {place ? <span className="ui-caption mt-0.5 block">{place}</span> : null}
+        {place ? (
+          <span className="ui-caption mt-0.5 block">
+            <Reference>{place}</Reference>
+          </span>
+        ) : null}
       </span>
     </Link>
   );

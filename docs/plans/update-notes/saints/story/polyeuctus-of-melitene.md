@@ -19,7 +19,7 @@
 > *Idols: statues worshiped as gods*
 
 > **3**  
-> At last Nearchus tells him. It is not death that he fears. He fears that his friend will obey the emperor, and that they will be parted for ever.
+> At last Nearchus tells him. It is not death that he fears. He fears that his friend will obey the emperor, and that they will be parted forever.
 
 > **4**  
 > Then Polyeuctus tells what he has seen that very day. Christ came to him, took the dirty cloak from him, and clothed him in a new one, bright as light.  
@@ -67,7 +67,7 @@
 | 2 | The 250s | OCA: "He was a soldier during the reign of Emperor Decius (249-251), and he later suffered martyrdom in the reign of Valerian (253-259)". The Acts name both emperors together. The card says no more than the ten years that hold them |
 | 2 | The order | Acts 2: "those who should refuse to sacrifice were to be put to death by beheading". OCA: "the edict of Decius which required everyone to worship the idols" |
 | 2 | Nearchus weeps, and is asked again and again | Acts 2: "he sighed and wept continually, and shrank from his usual converse with Polyeuctes", and "several times he went to him and asked him the reason of his sorrow" |
-| 3 | Not death, but to be parted for ever | Acts 2: "the separation I had in mind is something above and beyond that entailed by human death". Acts 3: "a presentiment came over me that thou wilt submit to the edict of the Emperor". OCA: "they will take me to torture, and you, alas, will renounce your friendship with me". The Church's life tells this before the vision, as the card does; in the Acts he says the one half before it and the other after |
+| 3 | Not death, but to be parted forever | Acts 2: "the separation I had in mind is something above and beyond that entailed by human death". Acts 3: "a presentiment came over me that thou wilt submit to the edict of the Emperor". OCA: "they will take me to torture, and you, alas, will renounce your friendship with me". The Church's life tells this before the vision, as the card does; in the Acts he says the one half before it and the other after |
 | 4 | What he has seen | Acts 2: "This day,” he said, “I beheld, O Nearchus, our Lord Jesus Christ", and "stripped off me the filthy human cloak which I wore, and clad me with one far more precious, and bright as light, and flashing with gold". The Church's life has it as a dream. OCA: "he had seen Christ in a dream" |
 | 5 | Not baptized, and his question | Acts 3: "I have a fear and suspicion in my mind, lest if I should come to the Saviour unbaptized, He should not receive me with the rest" |
 | 5 | The thief on the cross | Acts 3: "Bethink thee of the thief who was crucified on the right hand side". The Lord's answer stands on the card as the app's Gospel has it. Luke 23:42: "remember me when thou comest into thy kingdom" |
