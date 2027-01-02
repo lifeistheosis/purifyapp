@@ -14,7 +14,7 @@ import { LAND_BOX, LAND_SHAPES } from "@/lib/parishes/landShapes.generated";
 
 const LANDS = readFileSync("components/parishes/lands/ParishLands.tsx", "utf8");
 const IDS = PARISH_REGIONS.map((r) => r.id);
-const picture = (id: string) => `public/art/lands/${id}.v1.avif`;
+const picture = (id: string) => `public/art/lands/${id}.v1.webp`;
 
 describe("the lands", () => {
   it("are the page's own regions, each with its coast and its picture", () => {
@@ -24,7 +24,13 @@ describe("the lands", () => {
 
   it("weigh little: every app carries them, and the coasts stand in the page itself", () => {
     expect(Object.values(LAND_SHAPES).join("").length).toBeLessThan(50_000);
-    expect(IDS.reduce((sum, id) => sum + statSync(picture(id)).size, 0)).toBeLessThan(150_000);
+    expect(IDS.reduce((sum, id) => sum + statSync(picture(id)).size, 0)).toBeLessThan(200_000);
+  });
+
+  it("are read by every phone: a drawing names one file, and an iPhone on iOS 15 knows no AVIF", () => {
+    expect(LANDS).toContain("href={`/art/lands/${id}.v1.webp`}");
+    expect(LANDS).not.toContain(".avif");
+    expect(LANDS).toContain("onError={flat}");
   });
 
   it("draw each coast inside its picture, so no land is cut by the picture's own edge", () => {
@@ -57,6 +63,14 @@ describe("the lands", () => {
       for (let i = 0; i < data.length; i += info.channels) if (info.channels >= 3) widest = Math.max(widest, Math.max(data[i], data[i + 1], data[i + 2]) - Math.min(data[i], data[i + 1], data[i + 2]));
       expect(widest, id).toBeLessThanOrEqual(3);
     }
+  });
+
+  it("have a color on a phone that mixes none: a variable keeps what the phone cannot read, and the land is drawn black", () => {
+    const css = readFileSync("components/parishes/lands/lands.css", "utf8");
+    const [plain, mixed] = css.split("@supports (color: color-mix(in srgb, red, blue))");
+    expect(plain).toMatch(/--land: var\(--fill\);\s*--coast: var\(--line\);/);
+    expect(plain).not.toMatch(/--[a-z-]+: color-mix/);
+    expect(mixed).toMatch(/--land: color-mix/);
   });
 
   it("name no place and draw no border: a map that says whose land is whose takes a side between the Churches", () => {

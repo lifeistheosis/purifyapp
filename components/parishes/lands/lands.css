@@ -82,16 +82,21 @@
  --reach: 0.6rem;
  --third: calc((100% - 2 * var(--gap)) / 3 - 0.5px);
  --land: var(--fill);
- --land: color-mix(in srgb, var(--ink) 19%, var(--page));
  --coast: var(--line);
- --coast: color-mix(in srgb, var(--ink) 34%, var(--page));
  display: grid;
  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(var(--third), (var(--word, 1) * var(--letters, 1) * 13px - var(--third) - 2 * var(--reach)) * 9999, (var(--letters, 1) - 1.29) * 99999px)), 1fr));
  gap: 0.5rem var(--gap);
  margin-top: 1rem;
 }
-html[data-reading-mode="parchment"] .lands {
- --land: color-mix(in srgb, var(--ink) 14%, var(--page));
+/* Asked first: a variable keeps a mixed color that a phone cannot read, and the land would be drawn black (iOS 15). */
+@supports (color: color-mix(in srgb, red, blue)) {
+ .lands {
+  --land: color-mix(in srgb, var(--ink) 19%, var(--page));
+  --coast: color-mix(in srgb, var(--ink) 34%, var(--page));
+ }
+ html[data-reading-mode="parchment"] .lands {
+  --land: color-mix(in srgb, var(--ink) 14%, var(--page));
+ }
 }
 .land {
  container-type: inline-size;

@@ -3,9 +3,10 @@
 #
 #   lib/parishes/landShapes.generated.ts       the coast, as a line that is filled in the look's own colour, so it is there
 #                                              with the page and sharp at every size
-#   public/art/lands/<region>.v1.avif          its mountains, in grey: laid over the coast's own colour (hard-light), middle grey
+#   public/art/lands/<region>.v1.webp          its mountains, in grey: laid over the coast's own colour (hard-light), middle grey
 #                                              changes nothing, lighter lifts it and darker sinks it, so one small file serves a
-#                                              dark look and a light one. A phone that cannot read it shows the land flat
+#                                              dark look and a light one. WebP, which every phone we serve can read: a drawing's
+#                                              <image> names one file and no second, and an iPhone on iOS 15 knows no AVIF
 #
 # The land, the lakes and the shading are Natural Earth's (naturalearthdata.com), which is in the public domain: "no
 # permission is needed to use Natural Earth". Shaded relief SR_HR, land, minor islands and lakes at 1:10m.
@@ -15,7 +16,7 @@
 #
 # Each land is drawn from above its own middle (Lambert's equal-area), so it has the shape it has on a globe.
 #
-# Run (numpy and Pillow with AVIF), with the unpacked files in one folder:
+# Run (numpy and Pillow), with the unpacked files in one folder:
 #   python3 -I scripts/maps/build_parish_lands.py <folder> [region ...]
 
 import math
@@ -51,8 +52,10 @@ LEAST_WATER = 70.0
 # The shading's own level ground, and how far from middle grey its light and its dark are taken.
 LEVEL = 204.0
 LIGHT, DARK = 0.44, 0.42
-# A grain finer than a phone shows weighs the most and says the least.
-SOFT = 0.6
+# A grain finer than an eye sees on a phone weighs the most and says the least. An iPhone also draws it as dust on a small
+# land, where it makes the picture three times smaller without smoothing it. What softening takes from the ridges' light and
+# dark is given back.
+SOFT, GIVEN_BACK = 1.0, 1.25
 
 
 def rings(path):
@@ -195,7 +198,8 @@ def relief_of(shade, middle, km, shapes):
     dark = np.clip(-d / 110, 0, 1) ** 0.8 * DARK * keep
 
     grey = np.asarray(Image.fromarray((0.5 + light - dark).astype(np.float32)).resize((W, H), Image.LANCZOS))
-    return Image.fromarray(np.round(grey.clip(0, 1) * 255).astype(np.uint8), "L").filter(ImageFilter.GaussianBlur(SOFT))
+    soft = Image.fromarray(np.round(grey.clip(0, 1) * 255).astype(np.uint8), "L").filter(ImageFilter.GaussianBlur(SOFT))
+    return soft.point(lambda v: round(127.5 + (v - 127.5) * GIVEN_BACK))
 
 
 def main():
@@ -208,8 +212,8 @@ def main():
         print(name, len(shapes), "shapes,", sum(len(p) for _, _, p in shapes), "points,", len(lines[name]), "letters", end=" ")
         if not ONLY or name in ONLY:
             im = relief_of(shade, middle, km, shapes)
-            to = os.path.join(ART, f"{name}.v1.avif")
-            im.save(to, quality=46, speed=2)
+            to = os.path.join(ART, f"{name}.v1.webp")
+            im.convert("RGB").save(to, quality=70, method=6)
             print(os.path.getsize(to), "bytes", end="")
         print()
     with open(SHAPES, "w", encoding="utf-8") as f:

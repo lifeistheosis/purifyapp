@@ -13,7 +13,7 @@
 // from outside (a search engine, a link, the app waking on this page) was drawn by the server in the page's own order before
 // any script ran, and it keeps that order for the visit.
 
-import { Fragment, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type SyntheticEvent } from "react";
 import { flushSync } from "react-dom";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
@@ -153,6 +153,11 @@ export function ParishLands({ lands, foot, children }: { lands: readonly Land[];
   );
 }
 
+/** A picture that does not come leaves the land flat. An iPhone would draw its broken-picture mark over it. */
+function flat(e: SyntheticEvent<SVGImageElement>) {
+  e.currentTarget.style.display = "none";
+}
+
 /** One land from above: its coast in the look's own colour, and its mountains over it (scripts/maps/build_parish_lands.py). */
 function LandMap({ id }: { id: ParishRegionId }) {
   const { width, height } = LAND_BOX;
@@ -163,7 +168,7 @@ function LandMap({ id }: { id: ParishRegionId }) {
           <path clipRule="evenodd" d={LAND_SHAPES[id]} />
         </clipPath>
         <path fillRule="evenodd" d={LAND_SHAPES[id]} />
-        <image href={`/art/lands/${id}.v1.avif`} width={width} height={height} clipPath={`url(#coast-${id})`} />
+        <image href={`/art/lands/${id}.v1.webp`} width={width} height={height} clipPath={`url(#coast-${id})`} onError={flat} />
       </svg>
     </span>
   );
