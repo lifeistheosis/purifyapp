@@ -1,12 +1,12 @@
 // Community as the owner picked it on 2026-10-30, r3-02 "B with A's top"
-// (Homebase/boards/purify-master/variants/r3-02-community.html), drawn to
-// markup: the head with its one switch, A's head in Pray together (the
-// Pentecost icon behind the name, the running campaign's card under it, gone
-// when none runs), and what is shown of Talk together, which since 2.1 (his
-// note 44) is one row of chips in place of three words and a menu. The prayer
-// wall stood under the card until 1.9, when it went at his word ("I'd say
-// remove the prayer wall and just keep the prayer campaigns", and then "wall
-// B", 2026-11-10).
+// (Homebase/boards/purify-master/variants/r3-02-community.html), and as he
+// made it calmer since, drawn to markup: the head with its one switch, the
+// same over both halves (2.1, his Yes of 2026-12-26: the picture behind the
+// name went, and the card under it); who is asked for, in one list; and what
+// is shown of Talk together, which since 2.1 (his note 44) is one row of
+// chips in place of three words and a menu. The prayer wall stood in Pray
+// together until 1.9, when it went at his word ("I'd say remove the prayer
+// wall and just keep the prayer campaigns", and then "wall B", 2026-11-10).
 //
 // vitest runs in node with no DOM (vitest.config.ts); react-dom/server needs
 // none, and most of what is checked here is in the markup. What the server's
@@ -19,19 +19,20 @@ import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { CampaignBoard } from "@/components/campaigns/CampaignBoard";
-import { COMMUNITY_PICTURE, CommunityHead } from "@/components/community/CommunityHead";
+import { CommunityHead } from "@/components/community/CommunityHead";
 import { FeedChips } from "@/components/community/feed/FeedChips";
-import { PrayTogether } from "@/components/community/PrayTogether";
+import { PersonRow } from "@/components/community/pray/PersonRow";
+import { PrayBoard } from "@/components/community/pray/PrayBoard";
 import { MessagesProvider } from "@/components/i18n/MessagesProvider";
+import { forgetAnswers } from "@/lib/campaigns/answers";
+import { personOf } from "@/lib/campaigns/boardList";
 import { publicCampaign } from "@/lib/campaigns/model";
 import { __forgetCampaignsOpen } from "@/lib/campaigns/useCampaignsOpen";
 import { getMessages } from "@/lib/i18n";
 import { type CommunityHalf, type PrayDoor } from "@/lib/community/halves";
-import { runningCampaign, type RunningCampaign } from "@/lib/community/runningCampaign";
 
-import { aPost, attr, en, talk, tags, uuid } from "./drawn";
-import { community, freshServer, hold, say, server } from "./screen";
+import { aPost, attr, en, talk, tags, uuid, words } from "./drawn";
+import { asked, community, freshServer, hold, say, server } from "./screen";
 import { closePage, control, here, openPage, put, settle, shows, tap } from "./standIn";
 
 type ProviderProps = Parameters<typeof MessagesProvider>[0];
@@ -70,23 +71,14 @@ describe("the head: the name and one switch", () => {
     expect(html).toMatch(/community-half-thumb[^"]*translate-x-full[^"]*rtl:-translate-x-full/);
   });
 
-  it("draws no picture in Talk together, B's plain head", () => {
-    const html = head("talk");
-    expect(html).not.toContain(COMMUNITY_PICTURE);
-    expect(html).not.toContain("community-on-picture");
-  });
-
-  it("opens Pray together on A's head: the Pentecost icon behind the name", () => {
-    const html = head("pray");
-    expect(COMMUNITY_PICTURE).toBe("/discover/tiles/chat.webp");
-    expect(html).toContain(`src="${COMMUNITY_PICTURE}"`);
-    expect(html).toContain("community-on-picture");
-    // Behind the words, not read out: the page's name says where the reader is.
-    expect(html).toMatch(/<div aria-hidden="true" data-community-picture=""/);
-    // Its blurred preview holds the place while the picture comes.
-    expect(html).toMatch(/background-image:url\(data:image\/webp;base64,/);
-    expect(tabs(html).find((t) => t.selected)?.id).toBe("community-half-tab-pray");
-    expect(html).not.toMatch(/community-half-thumb[^"]*translate-x-full/);
+  // Pray together opened under the Pentecost icon until 2.1. An icon stands whole now, and no word lies on it.
+  it("is the same over both halves, with no picture behind the name, and open on either while the app waits to hear", () => {
+    for (const door of ["open", "waiting"] as const) {
+      for (const half of ["talk", "pray"] as const) expect(head(half, door)).not.toMatch(/<img|background-image|community-on-picture/);
+      expect(head("pray", door).match(/<h1[\s\S]*?<\/h1>/)?.[0]).toBe(head("talk", door).match(/<h1[\s\S]*?<\/h1>/)?.[0]);
+    }
+    expect(tabs(head("pray")).find((t) => t.selected)?.id).toBe("community-half-tab-pray");
+    expect(head("pray")).not.toMatch(/community-half-thumb[^"]*translate-x-full/);
   });
 
   it("has no switch in a group's thread, a conversation of its own", () => {
@@ -109,66 +101,42 @@ describe("the head: the name and one switch", () => {
 });
 
 describe("Pray together", () => {
-  it("runs no campaign in 1.8, so its head is the icon and the title", () => {
-    // Campaigns are withdrawn for their rework, and no campaign yet carries
-    // the Church's prayer with its source (lib/community/runningCampaign.ts).
-    expect(runningCampaign()).toBeNull();
+  // The campaign the app might run itself, its card at the head and the longer prayer went with 2.1 (his Yes of 2026-12-26).
+  const asks = (over: object = {}) => personOf(publicCampaign({ id: "c1", title: "For Nicholas", subject_name: "Nicholas", intention: "healing", for_whom: "living", status: "active", days: 30, ends_on: "2099-12-31", ...over }));
+
+  it("has no prayer wall: nothing of it is drawn, and nothing that stands in its place is made up", () => {
+    const html = draw(createElement(PrayBoard));
+    expect(html).not.toContain("data-prayer-wall");
+    expect(html).not.toMatch(/The prayer wall|I prayed|SAMPLE/i);
+    // One list, by its name, and the way to ask. Until the server has answered, its rows are empty and say nobody.
+    expect(words(html)).toBe(`${en["campaigns.newlyAsked"]} ${en["prayNew.ask"]}`);
+    expect(tags(html, "<a ").map((a) => attr(a, "href"))).toEqual(["/campaigns/new"]);
   });
 
-  it("draws no card and no sample when none runs", () => {
-    const html = draw(createElement(PrayTogether, { signedIn: true, campaign: null }));
-    expect(html).not.toContain("data-campaign-card");
-    expect(html).not.toMatch(/SAMPLE/i);
-  });
-
-  it("has no prayer wall: nothing of it is drawn, to a reader signed in or not, and nothing stands in its place", () => {
-    for (const signedIn of [true, false]) {
-      const html = draw(createElement(PrayTogether, { signedIn, campaign: null }));
-      expect(html).not.toContain("data-prayer-wall");
-      expect(html).not.toContain("The prayer wall");
-      expect(html).not.toContain("Ask for prayers");
-      expect(html).not.toContain("I prayed");
-      // With campaigns not open for this reader either, the half is empty: no heading, no button, no line of words.
-      expect(html.replace(/<[^>]+>/g, "").trim()).toBe("");
-    }
-  });
-
-  it("draws a campaign that runs under the head as one tap: its picture, its kind and its name, opening its page", () => {
-    // A test's campaign, never the app's: the app draws only one that runs.
-    const campaign: RunningCampaign = {
-      id: "c1",
-      title: "Memory eternal: forty days for Nicholas",
-      eyebrow: "The departed",
-      picture: { src: "/icons/prayer/anastasis.jpg", alt: "The Resurrection" },
-      href: "/campaigns/detail?id=c1",
-    };
-    const html = draw(createElement(PrayTogether, { signedIn: true, campaign }));
-    const card = /<article data-campaign-card=""[\s\S]*?<\/article>/.exec(html)?.[0] ?? "";
-    expect(card).not.toBe("");
-    expect(card).toContain('src="/icons/prayer/anastasis.jpg"');
-    expect(card).toContain('alt="The Resurrection"');
-    expect(card).toContain("The departed");
-    // Its kind and days balanced over two lines, so a date never leaves its day alone ("December / 28", seen 2026-11-28).
-    expect(card).toMatch(/<p class="text-balance [^"]*">The departed<\/p>/);
-    // His words, 2026-11-28: "make the whole entire card a button you click": one link, the title its name, stretched over the card.
-    expect(card.match(/<a\b/g)).toHaveLength(1);
-    const link = /<a [^>]*>Memory eternal: forty days for Nicholas<\/a>/.exec(card)?.[0] ?? "";
-    expect(link).toContain('href="/campaigns/detail?id=c1"');
-    expect(link).toContain("after:absolute after:inset-0");
-    expect(card).not.toMatch(/<button\b/);
+  it("draws who is asked for as one tap: the icon of what is asked, the name and one quiet line, opening their page", () => {
+    const html = draw(createElement(PersonRow, { person: asks() }));
+    // His words, 2026-11-28: "make the whole entire card a button you click": one link, and nothing else to press in it.
+    expect(tags(html, "<a ").map((a) => attr(a, "href"))).toEqual(["/campaigns/detail?id=c1"]);
+    expect(html).not.toMatch(/<button\b/);
+    expect(tags(html, "<img")).toHaveLength(1);
+    expect(words(html)).toBe("For Nicholas An illness · Until December 31");
+    // The icon goes with the finger to the one on their page (lib/ui/routeMotion.ts).
+    expect(attr(tags(html, "<img")[0], "data-carry")).toBe("c1");
     // Brief: no prayer, no printing, no Pray, no Add to my prayers, no Share on the overview.
-    for (const gone of ["O God of spirits", "Hapgood", "community-campaign-prayer", "Add to my prayers", "In my prayers", 'aria-label="Share"']) expect(card).not.toContain(gone);
-    // Nobody is counted on the card.
-    expect(card.replace(/<[^>]+>/g, " ")).not.toMatch(/\d/);
+    for (const gone of ["O God of spirits", "Hapgood", "Amen", "Add to my prayers", "In my prayers", "Share"]) expect(words(html)).not.toContain(gone);
   });
 
-  it("keeps Pray, In my prayers and Share on the campaign's own page, once", () => {
-    // "add the pray and in my prayers somewhere": where the card leads.
-    const page = readFileSync(join(process.cwd(), "components/campaigns/CampaignPage.tsx"), "utf8");
-    expect(page).toContain('{t("streak.pray")}');
-    expect(page).toContain('t("community.wallInMyPrayers")');
-    expect(page).toContain('t("community.wallAdd")');
-    expect(page).toMatch(/<ShareButton\b/);
+  it("counts nobody beside a name, whatever the server were to say", () => {
+    expect(words(draw(createElement(PersonRow, { person: asks({ ends_on: null, prayed: 86 }) })))).not.toMatch(/\d/);
+  });
+
+  it("keeps Amen, Add to my prayers and Share on the person's own page, once", () => {
+    // "add the pray and in my prayers somewhere": where the row leads.
+    const page = read("components/community/pray/PrayerPage.tsx");
+    expect(read("components/community/pray/PrayerFace.tsx").match(/data-amen=""/g)).toHaveLength(1);
+    expect(page.match(/data-pray-add=""/g)).toHaveLength(1);
+    expect(page).toContain('t(own ? "community.wallInMyPrayers" : "community.wallAdd")');
+    expect(page.match(/<SharePrayer\b/g)).toHaveLength(1);
   });
 });
 
@@ -286,12 +254,6 @@ describe("the prayer wall is gone, with everything that drew it", () => {
     expect(rule(':where([data-motion="reduce"]) .community-door-arrives')).toContain("animation: none;");
   });
 
-  it("waiting on an address for Pray together, the head is Pray together's, and it is the plain head once the answer is no", () => {
-    expect(head("pray", "waiting")).toContain("community-on-picture");
-    expect(head("pray", "open")).toContain("community-on-picture");
-    for (const door of ["shut", "none"] as const) expect(head("talk", door)).not.toContain("community-on-picture");
-  });
-
   it("a profile draws no request, no I prayed and no count of who prayed, and its editor has no switch for one", () => {
     const viewer = read("components/community/profile/ProfileViewer.tsx");
     const editor = read("components/community/profile/ProfileEditor.tsx");
@@ -304,6 +266,7 @@ describe("the prayer wall is gone, with everything that drew it", () => {
 describe("the door, as the server answers", () => {
   beforeEach(() => {
     freshServer();
+    forgetAnswers();
     __forgetCampaignsOpen();
   });
   afterEach(closePage);
@@ -314,10 +277,9 @@ describe("the door, as the server answers", () => {
   const panel = () => here.page.querySelector('[role="tabpanel"]');
 
   it("is drawn only where there is something behind it: the switch comes into its kept place, and names the half under it", async () => {
-    // It holds prayer campaigns and nothing else now. Where none is open for
-    // this reader, and the app runs none of its own, Community shows no
-    // switch. The rule itself is lib/community/halves.ts (prayDoor,
-    // halfShown; halves.test.ts).
+    // It holds who is asked for and nothing else. Where that is not open for
+    // this reader, Community shows no switch. The rule itself is
+    // lib/community/halves.ts (prayDoor, halfShown; halves.test.ts).
     const told = hold(OPEN);
     server.says[OPEN] = say({ parts: {} });
     server.posts = [aPost()];
@@ -339,8 +301,10 @@ describe("the door, as the server answers", () => {
     const told = hold(OPEN);
     server.posts = [aPost()];
     await community("/community/#pray");
-    // Not known yet: they came for Pray together, and are not shown the conversations first.
+    // Not known yet: they came for Pray together, and are not shown the conversations first. Nor is anything of Pray
+    // together drawn, or asked for: a door is never shown and then taken away.
     expect(shows()).not.toContain("A few words.");
+    expect([here.page.querySelectorAll("[data-pray-board]").length, asked("/api/campaigns").filter((a) => !a.endsWith("/open"))]).toEqual([0, []]);
     told();
     await settle();
     expect(shows()).toContain("A few words.");
@@ -406,28 +370,59 @@ describe("what is shown of Talk together", () => {
   });
 });
 
-describe("what is shown of Pray together's board", () => {
+describe("Pray together's one list", () => {
+  beforeEach(() => {
+    freshServer();
+    forgetAnswers();
+  });
   afterEach(closePage);
 
-  // Two kinds or more stand behind the sliders at the end of the list's heading, out of sight: so the sliders say which is
-  // on, by its name beside them and by the page's full ink, where they rest quiet.
-  it("is told by the sliders themselves: the kind that is on, and nothing while every campaign is shown", async () => {
-    openPage("/campaigns/all/");
-    const campaigns = (["healing", "travel"] as const).map((intention, i) => publicCampaign({ id: uuid(i + 1), title: `Campaign ${i + 1}`, intention, for_whom: "living", status: "active", days: 7, starts_on: "2026-10-01", ends_on: "2026-10-07", created_at: "2026-10-01T09:00:00.000Z" }));
-    vi.stubGlobal("fetch", async (path: string) => say(path === "/api/campaigns" ? { campaigns } : {})());
-    await put(createElement(MessagesProvider, { locale: "en", messages: getMessages("en") } as ProviderProps, createElement(CampaignBoard)));
-    const sliders = () => here.page.querySelector('button[aria-haspopup="menu"]')!;
-    const tells = () => [shows(sliders()), ["text-ink", "text-quiet"].filter((c) => sliders().matches(`.${c}`))];
-    const choose = async (kind: string) => {
-      await tap(sliders());
-      await tap(control(kind, here.doc.querySelector('[role="menu"]')!));
-    };
-    expect([sliders().getAttribute("aria-label"), ...tells()]).toEqual([en["campaigns.new.whatFor"], "", ["text-quiet"]]);
-    await choose(en["campaigns.kind.travel"]);
-    expect(tells()).toEqual([en["campaigns.kind.travel"], ["text-ink"]]);
-    expect(shows()).not.toContain("Campaign 1");
-    await choose(en["campaigns.kind.travel"]);
-    expect(tells()).toEqual(["", ["text-quiet"]]);
-    expect(shows()).toMatch(/Campaign 1.*Campaign 2/);
+  /** What was asked of the server. */
+  let heard: string[] = [];
+  /** The board by itself, at its own address, with what the server says of it. */
+  async function board(says: () => Response) {
+    openPage("/campaigns/");
+    heard = [];
+    vi.stubGlobal("fetch", async (path: string) => {
+      heard.push(path);
+      return path === "/api/campaigns" ? says() : say({})();
+    });
+    return put(createElement(MessagesProvider, { locale: "en", messages: getMessages("en") } as ProviderProps, createElement(PrayBoard, { page: true })));
+  }
+  const campaigns = (n: number) =>
+    Array.from({ length: n }, (_, i) => publicCampaign({ id: uuid(i + 1), title: `For Person ${i + 1}`, subject_name: `Person ${i + 1}`, intention: "travel", for_whom: "living", status: "active", days: 7, ends_on: "2099-10-07" }));
+  const names = () => here.page.querySelectorAll(".pray-person-name").map((n) => n.textContent);
+
+  // Until 2.1 the rest stood on a page of their own, behind "See all", with the kinds behind a menu at its head: both went.
+  it("shows four, and the rest in the same place at a tap", async () => {
+    await board(say({ campaigns: campaigns(6) }));
+    expect(names()).toEqual(["For Person 1", "For Person 2", "For Person 3", "For Person 4"]);
+    const before = heard.length;
+    await tap(control(en["common.seeAll"]));
+    expect(names()).toHaveLength(6);
+    // The board was asked for whole, so how far a reader looks down it is told to nobody.
+    expect(heard).toHaveLength(before);
+    expect(control(en["common.seeAll"])).toBeUndefined();
+    // The button went as the rest came: whoever pressed it with a keyboard goes on from the first of them.
+    expect(here.doc.activeElement?.textContent).toContain("For Person 5");
+  });
+
+  it("has nothing to open where four or fewer are asked for, and says so where nobody is", async () => {
+    await board(say({ campaigns: campaigns(4) }));
+    expect([names().length, control(en["common.seeAll"])]).toEqual([4, undefined]);
+    await closePage();
+    forgetAnswers();
+    await board(say({ campaigns: [] }));
+    expect(shows()).toContain(en["prayNew.none"]);
+  });
+
+  it("a list that could not be read says so, and Try again reads it", async () => {
+    let down = true;
+    await board(() => (down ? say({}, 500)() : say({ campaigns: campaigns(1) })()));
+    expect(shows()).toContain(en["prayNew.failed"]);
+    expect(shows()).not.toContain(en["prayNew.none"]);
+    down = false;
+    await tap(control(en["community.tryAgain"]));
+    expect(names()).toEqual(["For Person 1"]);
   });
 });

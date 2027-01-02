@@ -45,6 +45,7 @@ const { CommunityBell } = await import("@/components/community/CommunityBell");
 const { NotificationsInbox } = await import("@/components/community/NotificationsInbox");
 const { fromPurify } = await import("@/lib/community/inbox");
 const { getMessages } = await import("@/lib/i18n");
+const { waitingParts } = await import("../../../scripts/lib/waiting-words.mjs");
 
 const en = getMessages("en") as Record<string, string>;
 /** Words as React writes them into markup. */
@@ -95,7 +96,7 @@ function drawBell(notifications: CommunityNotification[]): string {
     createElement(
       MessagesProvider,
       { locale: "en", messages: getMessages("en") } as Parameters<typeof MessagesProvider>[0],
-      createElement(CommunityBell, { onOpen: () => {}, onPicture: false }),
+      createElement(CommunityBell, { onOpen: () => {} }),
     ),
   );
 }
@@ -184,19 +185,21 @@ describe("the one rule", () => {
   });
 });
 
+// "Your prayer request" since 2.1; its words and its keys were a campaign's until then.
 describe("a notice about a prayer campaign, in both inboxes", () => {
-  const APPROVED = esc(en["community.campaignApproved"]);
-  const UPDATE = esc(en["community.campaignUpdate"]);
+  const SAYS = ["prayNew.approved", "prayNew.update"];
+  const [APPROVED, UPDATE] = SAYS.map((k) => esc(en[k]));
   const CAMPAIGN = "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b";
   const approved = () => notice("c1", "approved", "For my mother", { post_id: null, target_kind: "campaign" });
   const update = () => notice("c2", "reply", "", { excerpt: null, actor_name: "Purify", actor_handle: null, target_kind: "campaign", reply_id: "upd-1", campaign_id: CAMPAIGN });
 
-  it("says what happened, never \"replied to your post\", and opens the campaign's pages", () => {
+  it("says what happened, never \"replied to your post\", and opens Pray together's pages", () => {
     const { list } = draw([approved(), update()]);
     expect(list).toContain(APPROVED);
-    expect(list).toContain('href="/campaigns/mine"');
+    // The board, where a reader's own stand first, and the one they carry (lib/community/__tests__/notificationTarget.test.ts).
+    expect(list).toContain('href="/campaigns"');
     expect(list).toContain(UPDATE);
-    expect(list).toContain(`href="/campaigns/detail?id=${CAMPAIGN}#updates"`);
+    expect(list).toContain(`href="/campaigns/detail?id=${CAMPAIGN}"`);
     expect(list).not.toContain(esc(en["community.repliedToYou"]));
     expect(list).not.toContain(esc(en["community.approvedYours"]));
   });
@@ -212,14 +215,17 @@ describe("a notice about a prayer campaign, in both inboxes", () => {
     );
     expect(html).toContain(APPROVED);
     expect(html).toContain(UPDATE);
-    expect(html).toContain('href="/campaigns/mine"');
-    expect(html).toContain(`href="/campaigns/detail?id=${CAMPAIGN}#updates"`);
+    expect(html).toContain('href="/campaigns"');
+    expect(html).toContain(`href="/campaigns/detail?id=${CAMPAIGN}"`);
   });
 
   it("is in all 21 languages, with no dash", () => {
+    const waiting = waitingParts();
     for (const code of ["ar", "bg", "de", "el", "en", "es", "fil", "fr", "hu", "id", "it", "ka", "ne", "pl", "pt", "ro", "ru", "sr", "tr", "uk", "ur"]) {
       const m = getMessages(code as Parameters<typeof getMessages>[0]) as Record<string, string>;
-      for (const k of ["community.campaignApproved", "community.campaignUpdate"]) {
+      for (const k of SAYS) {
+        // A part that waits for its languages is in English until they come (lib/i18n/waiting/README.md).
+        if (code !== "en" && waiting.includes(k.split(".")[0])) continue;
         expect(typeof m[k] === "string" && m[k].trim().length > 0, `${code} ${k}`).toBe(true);
         expect(m[k], `${code} ${k}`).not.toMatch(/[\u2013\u2014]/);
       }

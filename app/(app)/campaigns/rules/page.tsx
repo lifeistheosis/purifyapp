@@ -7,17 +7,17 @@ import { campaignsInBuild } from "@/lib/campaigns/flags";
 
 export const metadata = {
   title: "The Rules of Praying Together",
-  description: "What a prayer campaign on Purify is for, and what it may not carry.",
+  description: "What praying together on Purify is for, and what a request may not carry.",
   robots: { index: false, follow: false },
 };
 
 export default function CampaignRulesPage() {
-  // A 404 while the switch is closed, and the gate for everyone campaigns
-  // are not open for: see app/(app)/campaigns/page.tsx.
+  // A 404 while the switch is closed, and the gate for everyone it is not
+  // open for: see app/(app)/campaigns/page.tsx.
   if (!campaignsInBuild()) notFound();
   return (
     <CampaignsGate>
-      <MobileTopBar titleKey="campaigns.rules.title" back backFallback="/campaigns" revealTitleOn={RULES_TITLE} />
+      <MobileTopBar titleKey="campaigns.rules.title" back backFallback="/community#pray" revealTitleOn={RULES_TITLE} />
       <CampaignRules />
     </CampaignsGate>
   );

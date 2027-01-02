@@ -30,7 +30,7 @@
 
 import { cleanPlaces, placeOf, type PrayPlace } from "@/lib/prayers/commemoration";
 
-import { addDays, campaignPrayer, isDay, NAME_MAX, TITLE_MAX, type ForWhom, type PrayerRef } from "./model";
+import { addDays, campaignPrayer, isCampaignKind, isDay, NAME_MAX, TITLE_MAX, type CampaignKind, type ForWhom, type PrayerRef } from "./model";
 
 import { BANNER_ICONS } from "./banner";
 
@@ -70,6 +70,8 @@ export type CarriedCampaign = {
   changedAt: string;
   /** The icon its creator chose for it (./banner.ts), as its page last showed it; none for its kind's. */
   banner?: string | null;
+  /** What it asks for (2.1), so its row stands under the icon its page has (./need.ts). Not kept before 2.1. */
+  kind?: CampaignKind;
 };
 
 export const CARRIED_KEY = "purify.prayers.campaigns";
@@ -129,6 +131,7 @@ function parseOne(x: unknown): CarriedCampaign | null {
     asked: o.asked === true,
     changedAt: iso(o.changedAt) ?? addedAt,
     ...(typeof o.banner === "string" && BANNER_ICONS.includes(o.banner) ? { banner: o.banner } : {}),
+    ...(isCampaignKind(o.kind) ? { kind: o.kind } : {}),
   };
 }
 
@@ -189,6 +192,8 @@ export type CarryPick = {
   lastDay: string;
   /** Its creator's icon for it, if they chose one (./banner.ts). */
   banner?: string | null;
+  /** What it asks for. */
+  kind?: CampaignKind;
 };
 
 /**
@@ -226,24 +231,30 @@ export function carry(
     asked: false,
     changedAt: at,
     ...(pick.banner && BANNER_ICONS.includes(pick.banner) ? { banner: pick.banner } : {}),
+    ...(pick.kind ? { kind: pick.kind } : {}),
   };
   return cleanCarried([next, ...list.filter((c) => c.id !== next.id)], now.getTime());
 }
 
 /**
  * The icon its creator chose, as its page now shows it, on the name carried:
- * a picture changed after it was carried reaches the reader's own card the
- * next time they open its page. Only a picture, so its changedAt stays: two
- * devices never weigh against each other for it.
+ * a picture changed after it was carried reaches the reader's own row the
+ * next time they open its page, and so does what it asks for, on a name
+ * carried before 2.1 kept it. Only a picture, so its changedAt stays: two
+ * devices never weigh against each other for it. The same list back when
+ * nothing changed.
  */
-export function withBanner(list: readonly CarriedCampaign[], id: string, banner: string | null): CarriedCampaign[] {
+export function withBanner(list: readonly CarriedCampaign[], id: string, banner: string | null, kind?: CampaignKind): CarriedCampaign[] {
   const want = banner && BANNER_ICONS.includes(banner) ? banner : null;
-  return list.map((c) => {
-    if (c.id !== id.toLowerCase() || (c.banner ?? null) === want) return c;
+  let changed = false;
+  const next = list.map((c) => {
+    if (c.id !== id.toLowerCase() || ((c.banner ?? null) === want && (!kind || c.kind === kind))) return c;
+    changed = true;
     const { banner: _drop, ...rest } = c;
     void _drop;
-    return want ? { ...rest, banner: want } : rest;
+    return { ...rest, ...(want ? { banner: want } : {}), ...(kind ? { kind } : {}) };
   });
+  return changed ? next : (list as CarriedCampaign[]);
 }
 
 /** Wait in other prayers, or until another day; it stays carried. */

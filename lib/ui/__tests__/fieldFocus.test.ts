@@ -74,8 +74,9 @@ describe("a tapped field", () => {
     // Each such field's own way is a fill or an edge in the palette's ink, never clear, gold or red.
     const files = [...sources("app"), ...sources("components")];
     const own = files.flatMap((f) => fields(read(f)).flatMap((attrs) => [...attrs.matchAll(/\b(?:focus|focus-visible):(?:bg|border)-[^\s"`}]+/g)].map((m) => `${f}: ${m[0]}`)));
-    // The one field (app/pieces.css, .ui-field) has neither: these are the few that stand in a box of their own.
-    expect(own.length).toBeGreaterThan(3);
+    // The one field (app/pieces.css, .ui-field) has neither: these are the few that stand in a box of their own, and fewer as
+    // each page comes onto it. The reading finds them at all.
+    expect(own.length).toBeGreaterThan(0);
     expect(own.filter((o) => !/:(?:bg|border)-(?:paper\/(?:\[0\.\d+\]|\d+)|quiet|ink)$/.test(o))).toEqual([]);
   });
 

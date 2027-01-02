@@ -1,24 +1,25 @@
 import { notFound } from "next/navigation";
 
 import { CampaignsGate } from "@/components/campaigns/CampaignsGate";
-import { StartCampaign } from "@/components/campaigns/StartCampaign";
+import { AskPage } from "@/components/community/pray/AskPage";
+import { MobileTopBar } from "@/components/nav/MobileTopBar";
 import { campaignsInBuild } from "@/lib/campaigns/flags";
 
 export const metadata = {
-  title: "Start a Prayer Campaign",
+  title: "Ask for Prayers",
   description: "Ask the people of Purify to pray with you.",
   robots: { index: false, follow: false },
 };
 
-export default function NewCampaignPage() {
-  // A 404 while the switch is closed, and the gate for everyone campaigns
-  // are not open for: see app/(app)/campaigns/page.tsx. The page itself holds
-  // the whole screen with its own way out, as making a post does, so it
-  // mounts no bar (components/campaigns/StartCampaign.tsx).
+export default function AskForPrayersPage() {
+  // A 404 while the switch is closed, and the gate for everyone it is not open for: see app/(app)/campaigns/page.tsx.
   if (!campaignsInBuild()) notFound();
   return (
     <CampaignsGate>
-      <StartCampaign />
+      <MobileTopBar titleKey="prayNew.ask" back backFallback="/community#pray" revealTitleOn="ask-title" />
+      <section className="prayer-page prayer-page-long bg-page">
+        <AskPage />
+      </section>
     </CampaignsGate>
   );
 }

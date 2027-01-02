@@ -276,14 +276,20 @@ describe("Prayed by many, switched off", () => {
     }
   });
 
-  it("is not drawn by the board, which asks for it only once the server has said the part is on", () => {
-    const part = source("components/campaigns/PrayedByMany.tsx");
-    expect(part).toContain('const on = useCampaignPart("many");');
-    expect(part).toContain("if (!on || !any) return null;");
-    // Neither request is made before that.
-    expect(part.match(/if \(!on\b/g)?.length).toBeGreaterThanOrEqual(3);
-    // And the creator's row for it is behind the same answer.
-    expect(source("components/campaigns/CampaignPage.tsx")).toContain("{running && manyOn ? (");
+  it("is drawn by no screen since 2.1 (his Yes of 2026-12-26), on or off, and no screen asks for it", () => {
+    // The list went from the board. The route stays for the apps in readers' hands, and is held below.
+    const asking: string[] = [];
+    const walk = (dir: string) => {
+      for (const e of readdirSync(join(ROOT, dir), { withFileTypes: true })) {
+        const rel = `${dir}/${e.name}`;
+        if (e.isDirectory()) {
+          if (e.name !== "__tests__") walk(rel);
+        } else if (/\.tsx?$/.test(e.name) && /\bfetchMany\(|useCampaignPart\("many"\)|campaigns\.many\./.test(source(rel))) asking.push(rel);
+      }
+    };
+    walk("components");
+    walk("app/(app)");
+    expect(asking).toEqual([]);
   });
 });
 

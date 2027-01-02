@@ -209,15 +209,13 @@ export const OWN_HEADER_PATTERNS: RegExp[] = [
   // as Orthodox History does, its name in it once the heading has gone.
   /^\/chants$/,
   /^\/chants\/[^/]+$/,
-  // Prayer campaigns (1.9): the board, a campaign's own page (its bar
-  // clear over its picture, as a saint's is, with the way back and the •••),
-  // the reader's own campaigns and the rules. The board and a campaign lead
-  // back to Pray together, the reader's own to You, the rules to the board.
-  // Not Starting one (/campaigns/new), which holds the whole screen with its
-  // own way out as making a post does, nor the old address /campaigns/[id],
-  // which only sends a reader on to the campaign's page.
+  // Pray together (1.9; 2.1, note 46): the board by itself, one person's page
+  // (its bar stands over whatever it is showing, the line while it is asked
+  // for included), tonight's prayer, asking for prayers and the rules. All of
+  // them lead back to Pray together. Not the old address /campaigns/[id], which
+  // the website only sends on (/campaigns/detail?id=).
   /^\/campaigns$/,
-  /^\/campaigns\/(detail|mine|rules)$/,
+  /^\/campaigns\/(detail|mine|new|nine|rules)$/,
   // Purify Wrapped (N85): the whole screen, with its own way out; in a test build a list stands under it, with its own bar.
   /^\/wrapped$/,
 ];

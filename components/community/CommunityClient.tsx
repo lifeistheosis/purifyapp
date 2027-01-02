@@ -15,7 +15,7 @@ import { useAddressAsks } from "@/components/community/feed/useAddressAsks";
 import { useFeed } from "@/components/community/feed/useFeed";
 import { useMe } from "@/components/community/feed/useMe";
 import { useProfiles } from "@/components/community/feed/useProfiles";
-import { PrayTogether } from "@/components/community/PrayTogether";
+import { PrayBoard } from "@/components/community/pray/PrayBoard";
 import { ProfileHoverCard } from "@/components/community/profile/ProfileHoverCard";
 import { ProfileViewer } from "@/components/community/profile/ProfileViewer";
 import { useAskStands, useClergyActive } from "@/components/community/useClergyActive";
@@ -25,6 +25,7 @@ import { ArrivalBoundary } from "@/components/layout/ArrivalBoundary";
 import { UndoBar } from "@/components/ui/UndoBar";
 import { useCampaignsAnswerForSwitch } from "@/lib/campaigns/useCampaignsOpen";
 import { useCalendarStyleDefault } from "@/lib/calendar/useCalendarStyleDefault";
+import { cn } from "@/lib/cn";
 import { feastShownTo } from "@/lib/community/feastText";
 import { noteFeedDown } from "@/lib/community/feedMemory";
 import { ASK_HASH, halfFromHash, halfShown, hashForHalf, prayDoor, type CommunityHalf, type FeedFilter } from "@/lib/community/halves";
@@ -34,11 +35,11 @@ import { patched } from "@/lib/community/patches";
 import { sortPinnedFirst } from "@/lib/community/pinning";
 import { postOnPath } from "@/lib/community/postAddress";
 import type { ResponseKind } from "@/lib/community/responses";
-import { runningCampaign } from "@/lib/community/runningCampaign";
 import { askForThread } from "@/lib/community/threadAsk";
 import type { CommunityPost } from "@/lib/community/types";
 import { hashFor } from "@/lib/nav/addressOpening";
 import type { MyProfile } from "@/lib/profile/publicProfile";
+import { movePage } from "@/lib/ui/inPageMove";
 import { haptic } from "@/lib/ui/motion";
 import { noteNav, returnBy } from "@/lib/ui/routeMotion";
 import { useUndo } from "@/lib/ui/useUndo";
@@ -133,16 +134,14 @@ function CommunityScreen({
   const say = useCallback((label: string) => offer({ label, restore: () => {}, only: true }), [offer]);
 
   // ── The door to Pray together ────────────────────────────────────────────
-  // Pray together holds prayer campaigns and nothing else since the prayer wall went (1.9). Where none is open for this
-  // reader, and the app runs none of its own, there is nothing behind its door: the switch is not drawn, an address that
-  // asks for it shows the conversations, and Community is as a group's thread is. The door opens when the server says
-  // campaigns are open for this reader (lib/campaigns/useCampaignsOpen.ts); until it has said, the switch's place is kept
-  // empty, so nothing under it moves when the switch comes (lib/community/halves.ts, prayDoor); for a reader the server
+  // Where Pray together is not open for this reader there is nothing behind its door: the switch is not drawn, an address
+  // that asks for it shows the conversations, and Community is as a group's thread is. The door opens when the server says
+  // it is open for this reader (lib/campaigns/useCampaignsOpen.ts); until it has said, the switch's place is kept empty on
+  // a phone, so nothing under it moves when the switch comes (lib/community/halves.ts, prayDoor); for a reader the server
   // told no last time, no place is kept from the first frame, and it is not closed under the page as the answer comes.
-  const campaign = runningCampaign();
   const campaignsOpen = useCampaignsAnswerForSwitch();
   const [placeKept, setPlaceKept] = useState(false);
-  const door = prayDoor({ campaigns: campaignsOpen, ownCampaign: campaign !== null, placeKept });
+  const door = prayDoor({ campaigns: campaignsOpen, placeKept });
   if (door === "waiting" && !groupId && !placeKept) setPlaceKept(true);
   const half = halfShown(asked, door);
   // Pray together, unless a group's thread is open: that is a conversation.
@@ -266,6 +265,10 @@ function CommunityScreen({
   );
 
   const under = useRef<HTMLDivElement>(null);
+  const place = useRef<HTMLElement>(null);
+  // The two halves change places in one move: the head stands still, the switch's ground slides, and what is under it goes
+  // out and the other comes in.
+  const choose = (next: CommunityHalf) => movePage(() => onChoose(next), { grows: [place.current], glides: [], rest: "still" });
   return (
     <SayContext.Provider value={say}>
       <ProfileOpenerContext.Provider value={profiles.opener}>
@@ -283,14 +286,20 @@ function CommunityScreen({
               <div ref={under} data-community="">
                 <CommunityHead
                   half={half}
-                  onChoose={onChoose}
+                  onChoose={choose}
                   door={groupId ? "none" : door}
                   arrives={placeKept}
                   idBase={HALF_ID}
-                  bell={known && me ? <CommunityBell onOpen={openNotification} onPicture={praying} /> : null}
+                  bell={known && me ? <CommunityBell onOpen={openNotification} /> : null}
                 />
-                {/* Positioned, so it is painted over the foot of Pray together's picture, which reaches down behind it. */}
-                <section className="relative mx-auto w-full max-w-[720px] px-5 pb-10 pt-5 lg:grid lg:max-w-[1060px] lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-10">
+                {/* Pray together is as wide as the page: the card beside the conversations is theirs. */}
+                <section
+                  ref={place}
+                  className={cn(
+                    "mx-auto w-full max-w-[720px] px-5 pb-10 pt-5 lg:max-w-[1060px]",
+                    !praying && "lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-10",
+                  )}
+                >
                   <div
                     className="min-w-0"
                     // The half the switch has open. A group's thread has no switch, and neither has Community where Pray
@@ -298,7 +307,9 @@ function CommunityScreen({
                     {...(groupId || door !== "open" ? {} : { role: "tabpanel", id: `${HALF_ID}-panel-${half}`, "aria-labelledby": `${HALF_ID}-tab-${half}` })}
                   >
                     {praying ? (
-                      <PrayTogether signedIn={Boolean(me)} campaign={campaign} />
+                      // Nothing of it is drawn, or asked for, before the server has said that it is open for this reader: nothing
+                      // here is shown and then taken away.
+                      door === "open" ? <PrayBoard /> : null
                     ) : (
                       <TalkTogether
                         me={me}
@@ -321,7 +332,7 @@ function CommunityScreen({
                     )}
                   </div>
 
-                  {result?.state !== "dark" ? (
+                  {result?.state !== "dark" && !praying ? (
                     <aside className="hidden lg:block" aria-label={t("community.sideLabel")}>
                       <div className="sticky top-24 grid gap-3">
                         {side && me && profile ? <MyProfileCard profile={profile} onView={() => viewOwn(profile)} /> : null}

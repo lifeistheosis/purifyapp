@@ -6,8 +6,10 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
 
-const FILES = execFileSync("git", ["ls-files", "components", "app"], { encoding: "utf8" })
+const FILES = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "components", "app"], { encoding: "utf8" })
   .split("\n")
+  // As the folder stands: a part taken out and one just written are not in git's list until they are saved.
+  .filter((f) => f && fs.existsSync(f))
   // The owner's own screens are in English alone.
   .filter((f) => f.endsWith(".tsx") && !/__tests__|^components\/admin\/|^app\/(admin|owner)\//.test(f));
 

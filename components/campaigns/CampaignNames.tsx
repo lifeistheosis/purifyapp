@@ -16,8 +16,8 @@ import { todayKey } from "@/lib/rhythm/dayKey";
 type RowPart = ComponentType<{ name: string; sub?: string | null; onOpen: () => void }>;
 
 /**
- * The campaigns a reader carries, on the page of those they pray for (1.9):
- * each name a row with the day it leaves ("Until Dec 19"), after the
+ * Whom a reader carries from Pray together, on the page of those they pray
+ * for (1.9): each name a row with the day it leaves ("Until Dec 19"), after the
  * reader's own lists and the names from the prayer wall. A tap opens the
  * joining sheet again, to move it to other prayers or take it out.
  *
@@ -41,7 +41,7 @@ export function CampaignNames({ Row }: { Row: RowPart }) {
   if (now.length === 0 && asking.length === 0 && !notice) return null;
 
   const pick: CarryPick | null = moving
-    ? { id: moving.id, name: moving.name, title: moving.title, forWhom: moving.forWhom, prayer: moving.prayer, lastDay: moving.lastDay }
+    ? { id: moving.id, name: moving.name, title: moving.title, forWhom: moving.forWhom, kind: moving.kind, prayer: moving.prayer, lastDay: moving.lastDay }
     : null;
 
   function keep(c: CarriedCampaign) {
@@ -52,7 +52,7 @@ export function CampaignNames({ Row }: { Row: RowPart }) {
   return (
     <section aria-labelledby="diptych-campaigns" data-names="campaigns">
       <h2 id="diptych-campaigns" className="ui-heading">
-        {t("community.prayerCampaigns")}
+        {t("community.prayTogether")}
       </h2>
       {now.length > 0 ? (
         <ul className="ui-group mt-3">
@@ -61,7 +61,7 @@ export function CampaignNames({ Row }: { Row: RowPart }) {
               <Row
                 name={c.name}
                 // "Until Nov 16", as a name from the prayer wall says its day: the
-                // list's own name already says these are campaigns.
+                // list's own name already says where these come from.
                 sub={t("prayers.diptychs.wallUntil", { date: dayShort(c.until, locale) })}
                 onOpen={() => {
                   setNotice(null);
@@ -79,7 +79,7 @@ export function CampaignNames({ Row }: { Row: RowPart }) {
       ) : null}
       {asking.map((c) => (
         <div key={c.id} role="group" aria-label={c.name} data-campaign-keep="" className="mt-3">
-          <p className="break-words font-sans text-detail leading-relaxed text-ink">{setIn(t("campaigns.keep.ask"), { name: c.name })}</p>
+          <p className="break-words font-sans text-detail leading-relaxed text-ink">{setIn(t("prayNew.keepAsk"), { name: c.name })}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <button
               type="button"

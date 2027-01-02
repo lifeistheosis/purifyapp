@@ -64,26 +64,41 @@ describe("the server's rule", () => {
 });
 
 describe("the screens", () => {
-  const page = read("components/campaigns/CampaignPage.tsx");
+  const page = read("components/community/pray/PrayerPage.tsx");
+  const menu = read("components/community/pray/PrayerMenu.tsx");
   const sheet = read("components/campaigns/CampaignChangeSheet.tsx");
 
-  it("offer Edit to its creator whenever the server says it can be edited", () => {
-    expect(page).toContain('{campaign.editable || campaign.changeable ? <ButtonRow icon={<Pen size={17} />} label={t("campaigns.edit")} onClick={() => setSheet("change")} /> : null}');
-    // The sheet itself is its creator's, mounted whatever the campaign's state: only the row above opens it.
-    expect(page).toContain('{mine ? <CampaignChangeSheet open={sheet === "change"} campaign={campaign} onClose={closeChange} onDone={changed} onLate={heardLate} /> : null}');
+  it("offer the change to its creator whenever the server says it can be edited", () => {
+    const row = /\{campaign\.editable \|\| campaign\.changeable \? <ButtonRow [^\n]*/.exec(menu)?.[0] ?? "";
+    expect(row).toContain('label={t("prayNew.edit")}');
+    expect(row).toContain("onClick={onChange}");
+    // In its creator's half of the menu, and nowhere else in it.
+    expect(menu.indexOf("{mine ? (")).toBeLessThan(menu.indexOf("campaign.editable"));
+    expect(menu.indexOf("campaign.editable")).toBeLessThan(menu.indexOf("onClick={onReport}"));
+    expect(menu).toContain("const mine = campaign.mine === true;");
+    expect(page).toContain('onChange={() => setSheet("change")}');
     expect(page.match(/setSheet\("change"\)/g)).toHaveLength(1);
+    // The sheet itself is mounted for its creator alone, whatever the campaign's state: only the row above opens it.
+    expect(page).toMatch(/\{campaign\.mine \? \(\s*<>\s*<CampaignChangeSheet\s+open=\{sheet === "change"\}/);
   });
 
   it("reach the same menu on a computer, where the phone's top bar is not drawn", () => {
-    // On the website at 768px and wider the top bar with its ••• is hidden (MobileTopBar, md:hidden), and
+    // On the website at 768px and wider the top bar with its three dots is hidden (MobileTopBar, md:hidden), and
     // until 2.0 no creator on a computer could reach Edit, End or anything of the menu, nor a reader Report.
-    expect(page).toMatch(/<div data-campaign-menu-desktop="" className="pointer-events-auto absolute end-4 top-4 hidden md:block native-md-hidden">\s*<CampaignMenuButton \/>/);
+    const button = page.split("\n").find((line) => line.includes('data-pray-menu=""')) ?? "";
+    expect(button).toContain('onClick={() => setSheet("menu")}');
+    expect(button).toContain('aria-label={t("bible.moreActions")}');
+    // Off a phone's page and out of the apps, where the bar has the three dots: each thing once on a screen.
+    const name = /\bpray-[\w-]*more\b/.exec(button)?.[0];
+    const css = read("components/community/pray/pray.css").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
+    expect(css).toMatch(new RegExp(`\\.${name} \\{ display: none; \\}`));
+    expect(css).toMatch(new RegExp(`@media \\(min-width: 768px\\) \\{ html:not\\(\\.is-native\\) [^{}]*\\.${name} \\{ display: flex; \\}`));
   });
 
   it("read the campaign again once it is saved, so the page shows what the server holds", () => {
-    const changed = /function changed\(message: string\) \{[\s\S]*?\n  \}/.exec(page)?.[0] ?? "";
-    expect(changed).toContain("void fetchCampaign(campaign.id).then(");
-    expect(changed).toContain("setCampaign(again.campaign)");
+    expect(page).toMatch(/onDone=\{\(said\) => \{\s*setSheet\(null\);\s*say\(said\);\s*reread\(\);\s*\}\}/);
+    const reread = /reread: \(\) => \{[\s\S]*?\n    \},/.exec(read("components/community/pray/usePrayer.ts"))?.[0] ?? "";
+    expect(reread).toContain("void fetchCampaign(id).then(");
   });
 
   it("begin from the campaign as it stands each time the sheet opens", () => {
@@ -92,19 +107,22 @@ describe("the screens", () => {
     expect(sheet).toContain("const [picture, setPicture] = useState(wearing);");
   });
 
-  it("show its title, never as a field, and say that it stays", () => {
+  it("show who it is for, never as a field, and say that it stays", () => {
     expect(sheet).toContain('data-campaign-title-locked=""');
+    expect(sheet).toContain("{calledFor(campaign.subject_name, campaign.title, t)}");
     expect(sheet).toContain('{t("campaigns.edit.titleStays")}');
     expect(sheet).not.toMatch(/id="campaign-change-(title|name)"/);
     expect(sheet).not.toMatch(/\btitle:\s|\bname:\s/);
   });
 
-  it("offer the prayer book's icons in the journal's own picker, the chosen one edged, and send its kind's own as none", () => {
+  it("offer the prayer book's icons in the journal's own picker, the chosen one edged, and send its need's own as none", () => {
     expect(sheet).toContain('<div role="radiogroup" aria-labelledby="campaign-change-icon"');
-    expect(sheet).toContain("{BANNER_ICONS.map((slug) => {");
-    expect(sheet).toContain("aria-checked={picture === slug}");
-    expect(sheet).toContain('picture === slug ? "border-ink" : "border-transparent"');
-    expect(sheet).toContain("const banner = picture === campaignIcon(campaign.for_whom) ? null : picture;");
+    // The prayer book's, and the need's own before them where it is not one of those (lib/campaigns/need.ts; need.test.ts).
+    expect(sheet).toContain("const icons = needChoices(need);");
+    expect(sheet).toContain("{icons.map((icon) => (");
+    expect(sheet).toContain("aria-checked={picture === icon}");
+    expect(sheet).toContain('picture === icon ? "border-ink" : "border-transparent"');
+    expect(sheet).toContain("const banner = picture === iconOfNeed(need) ? null : picture;");
   });
 
   it("send nothing when nothing was changed", () => {
@@ -120,11 +138,8 @@ describe("the screens", () => {
   });
 
   it("read the campaign again once a refused sheet is put away, and not while its line is being read", () => {
-    const heard = /function heardLate\(\) \{[\s\S]*?\n  \}/.exec(page)?.[0] ?? "";
-    expect(heard).toContain("readAgain.current = true;");
-    expect(heard).not.toMatch(/fetchCampaign|setCampaign|setSheet/);
-    const close = /function closeChange\(\) \{[\s\S]*?\n  \}/.exec(page)?.[0] ?? "";
-    expect(close).toMatch(/setSheet\(null\);\s*if \(!readAgain\.current\) return;\s*readAgain\.current = false;\s*void fetchCampaign\(campaign\.id\)\.then\(/);
+    expect(page).toMatch(/onLate=\{\(\) => \{\s*late\.current = true;\s*\}\}/);
+    expect(page).toMatch(/onClose=\{\(\) => \{\s*setSheet\(null\);\s*if \(late\.current\) reread\(\);\s*late\.current = false;\s*\}\}/);
   });
 
   it("take the writer's own direction in its words, held to a campaign's own length", () => {
@@ -132,27 +147,32 @@ describe("the screens", () => {
     expect(area).toContain("maxLength={WORDS_MAX}");
   });
 
-  it("say where a campaign is named that its name stays as it was started", () => {
-    const start = read("components/campaigns/StartCampaign.tsx");
-    const field = /<input\s+dir="auto"\s+id="campaign-title-field"[\s\S]*?\/>/.exec(start)?.[0] ?? "";
-    expect(field).toContain('aria-describedby="campaign-title-hint"');
-    expect(start).toMatch(/<p id="campaign-title-hint"[^>]*>\s*\{t\("campaigns\.new\.titleLocked"\)\}/);
+  it("say where the name is given that it stays as it was asked", () => {
+    const start = read("components/community/pray/AskPage.tsx");
+    expect(start).toMatch(/<Field part="name" id="ask-name" [^>]*hint=\{t\("prayNew\.nameHint"\)\}/);
+    const field = /<input\s+dir="auto"\s+id="ask-name"[\s\S]*?\/>/.exec(start)?.[0] ?? "";
+    expect(field).toContain('aria-describedby="ask-name-hint"');
+    expect(start).toMatch(/<p id=\{`\$\{id\}-hint`\}[^>]*>\s*\{hint\}/);
   });
 
-  it("draw the icon its creator chose wherever a campaign's picture stands", () => {
-    expect(page).toContain("getPrayerIcon(campaignPicture(campaign.for_whom, campaign.banner))");
-    expect(read("components/campaigns/CampaignRow.tsx")).toContain("getPrayerIcon(campaignPicture(forWhom, banner))");
-    expect(read("components/campaigns/PrayTogetherCampaigns.tsx")).toContain("getPrayerIcon(campaignPicture(c.forWhom, c.banner))");
-    // The name carried takes the icon its page now shows.
-    expect(page).toContain("updateCarried((list) => withBanner(list, campaign.id, campaign.banner ?? null))");
+  it("draw the icon its creator chose wherever somebody who is asked for stands", () => {
+    // One rule for every place: the icon that was chosen, or its need's (lib/campaigns/need.ts).
+    expect(page).toContain("const need = { forWhom: campaign.for_whom, kind: campaign.intention, banner: campaign.banner ?? null };");
+    expect(page).toContain("const icon = needWhole(needIcon(need));");
+    const list = read("lib/campaigns/boardList.ts");
+    expect(list).toContain("icon: needIcon({ forWhom: c.for_whom, kind: c.intention, banner: c.banner }),");
+    expect(list).toContain("banner: page ? page.banner : c.banner })");
+    expect(read("components/community/pray/PersonRow.tsx")).toContain("src={needRow(person.icon)}");
+    // The name carried takes the icon and the need its page now shows.
+    expect(page).toContain("updateCarried((list) => withBanner(list, id, banner, intention))");
   });
 
   it("have their words in the catalog, with no em dash", () => {
     const words = en as Record<string, string>;
-    for (const key of ["campaigns.edit", "campaigns.edit.note", "campaigns.edit.titleStays", "campaigns.edit.icon", "campaigns.edit.saved", "campaigns.new.titleLocked", "campaigns.change.saved", "campaigns.change.late"]) {
+    for (const key of ["prayNew.edit", "prayNew.editNote", "prayNew.nameHint", "prayNew.late", "campaigns.edit.titleStays", "campaigns.edit.icon", "campaigns.edit.saved", "campaigns.change.saved"]) {
       expect(words[key], key).toBeTruthy();
       expect(words[key], key).not.toMatch(/[–—]/);
     }
-    expect(words["campaigns.new.titleLocked"]).toMatch(/can't be changed/);
+    expect(words["prayNew.nameHint"]).toMatch(/can't be changed/);
   });
 });

@@ -1,0 +1,392 @@
+/* Pray together (2.1, note 46; the components beside this file): the board, tonight's prayer, one person's page, and asking for
+   prayers. On the one design's colors and pieces (app/pieces.css), with the stage that every prayer's icon stands on
+   (components/prayers/prayer-pages.css): an icon is whole, and no word and no button lies on it. */
+
+/* ── The board ───────────────────────────────────────────────────────── */
+@layer components {
+ .pray-board {
+  --screen: 100vh;
+  /* The bar over the page and the tab bar under it. */
+  --bars: calc(3rem + env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px) + var(--tab-bar-h));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--spacing) * 8);
+ }
+ @supports (height: 100svh) {
+  .pray-board {
+   --screen: 100svh;
+  }
+ }
+
+ /* Tonight's prayer. The icon takes the height that its words, Pray and the first of the people leave it. */
+ .pray-nine {
+  --under: 495px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  text-align: center;
+ }
+ /* By itself it has no name and no switch over it. */
+ .pray-board[data-page] .pray-nine {
+  --under: 419px;
+ }
+ .pray-nine > .prayer-stage {
+  height: clamp(calc(125 * var(--u)), calc(var(--screen) - var(--bars) - var(--under)), calc(243 * var(--u)));
+ }
+ .pray-nine-words {
+  padding-top: calc(var(--spacing) * 5);
+ }
+ .pray-nine-says {
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+ }
+ .pray-nine-says:is(:lang(ar), :lang(ur)) {
+  line-height: 1.4;
+  letter-spacing: normal;
+ }
+ .pray-nine-says + .ui-line {
+  margin-top: 4px;
+ }
+ .pray-nine-go,
+ .pray-nine-remind {
+  width: 100%;
+  max-width: 420px;
+ }
+ .pray-nine-go {
+  margin-top: calc(var(--spacing) * 5);
+ }
+ .pray-nine-remind {
+  margin-top: calc(var(--spacing) * 2);
+ }
+ .pray-nine-shut {
+  max-width: 340px;
+  margin-top: calc(var(--spacing) * 2);
+ }
+
+ /* Who is asked for. Rows on the page itself, the icon on the page's own edge. */
+ .pray-asked-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  margin-bottom: calc(var(--spacing) * 2);
+ }
+ .pray-people {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+ }
+ .pray-person {
+  gap: calc(var(--spacing) * 4);
+  padding-block: 8px;
+ }
+ .pray-person-icon {
+  width: 54px;
+  height: 68px;
+  border-radius: 10px;
+  object-fit: cover;
+ }
+ .pray-person > .ui-words {
+  padding-block: 0;
+ }
+ /* A name begins at the icon, in whatever letters it is written. */
+ .pray-person-name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+ }
+ .pray-all {
+  width: 100%;
+  margin-top: calc(var(--spacing) * 2);
+ }
+
+ /* From a tablet up, and on a phone on its side: the words at one side and the icon whole at the other, then the people in
+    one row under both, each fact on a line of its own. */
+ @media (min-width: 640px) {
+  .pray-nine {
+   --icon-h: clamp(210px, calc(var(--screen) - 370px), 420px);
+   grid-template-columns: minmax(0, 1fr) auto;
+   grid-template-rows: 1fr auto auto 1fr;
+   column-gap: calc(var(--spacing) * 9);
+   justify-items: start;
+   text-align: start;
+  }
+  .pray-board[data-page] .pray-nine {
+   --icon-h: clamp(210px, calc(var(--screen) - 310px), 420px);
+  }
+  .pray-nine > .prayer-stage {
+   grid-row: 1 / -1;
+   grid-column: 2;
+   width: auto;
+   height: var(--icon-h);
+  }
+  .pray-nine-words {
+   align-self: end;
+   padding-top: 0;
+  }
+  .pray-nine-go,
+  .pray-nine-remind {
+   width: auto;
+   min-width: 210px;
+  }
+  .pray-people {
+   grid-template-columns: repeat(2, minmax(0, 1fr));
+   gap: calc(var(--spacing) * 2) calc(var(--spacing) * 9);
+  }
+  .pray-all {
+   width: auto;
+   min-width: 210px;
+  }
+ }
+ @media (min-width: 1024px) {
+  .pray-people {
+   grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+ }
+}
+/* Out of the layer, over the rules these parts come with: the stage is this icon's alone, and holds no room over it
+   (components/prayers/prayer-pages.css); a row's icon stands whole the moment it is there, with no fade under a moving thumb
+   (.img-arrive); and on a wide screen each fact is a line (components/community/feed/Facts.tsx). */
+.pray-nine > .prayer-stage > .prayer-icon {
+ height: 100%;
+}
+.pray-person-icon.img-arrive {
+ transition: none;
+}
+@media (min-width: 640px) {
+ .pray-nine > .prayer-stage > .prayer-icon {
+  position: static;
+ }
+ /* The names of one row stand on one line, however many facts are under each. */
+ .pray-people > .pray-person {
+  align-items: start;
+ }
+ .pray-person > .ui-words > small > span {
+  display: block;
+ }
+ .pray-person > .ui-words > small > span > [aria-hidden] {
+  display: none;
+ }
+}
+
+/* ── A prayer's own page ─────────────────────────────────────────────── */
+@layer components {
+ /* One column, as tall as the screen leaves it: the icon takes what the words do not need, and Amen stands at the foot. */
+ .pray-face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 560px;
+  min-height: calc(var(--screen) - var(--bars) - 2rem);
+  margin-inline: auto;
+  text-align: center;
+ }
+ /* Nobody is there to pray for: a line and the way on, in the middle. */
+ .pray-face-none {
+  justify-content: center;
+ }
+ .pray-face-below {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+ }
+ .pray-face-under {
+  width: 100%;
+ }
+ .pray-face-under > .ui-line {
+  margin-top: 4px;
+ }
+ .pray-face-under > .ui-text {
+  max-width: 460px;
+  margin: calc(var(--spacing) * 2) auto 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+ }
+ .pray-face-prayer,
+ .pray-face-finish {
+  width: 100%;
+  margin-block: auto;
+  padding-block: calc(var(--spacing) * 5);
+ }
+ .pray-face-prayer p {
+  white-space: pre-line;
+ }
+ .pray-face-prayer p + p,
+ .pray-face-prayer > .ui-line + div {
+  margin-top: 0.8em;
+ }
+ .pray-face-prayer > .ui-caption {
+  margin-top: calc(var(--spacing) * 5);
+ }
+ .pray-face-prayer > .ui-caption + .ui-caption {
+  margin-top: 4px;
+ }
+ .pray-face-finish {
+  display: grid;
+  justify-items: center;
+ }
+ /* What is still said once the prayer is, over its foot. */
+ .pray-face-finish + [data-campaign-safety] {
+  margin-block: 0 calc(var(--spacing) * 5);
+ }
+ .pray-face-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+ }
+ .pray-face-go {
+  width: 100%;
+  max-width: 420px;
+  min-height: 52px;
+ }
+ .pray-face-quiet {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 calc(var(--spacing) * 3);
+  margin-top: calc(var(--spacing) * 2);
+ }
+ @media (min-width: 640px) {
+  .pray-face-go {
+   width: auto;
+   min-width: 220px;
+  }
+ }
+}
+/* Out of the layer, over what these parts come with (components/prayers/prayer-pages.css, app/globals.css). */
+.pray-face > .prayer-stage {
+ flex: 999 0 calc(124 * var(--u));
+ max-height: calc(270 * var(--u));
+}
+/* More than a few lines: the page scrolls, and its icon keeps its size. */
+.pray-face[data-long] > .prayer-stage {
+ flex-basis: calc(230 * var(--u));
+}
+/* Once it is prayed the icon stands where it stood, whatever is under it now. */
+.pray-face[data-prayed] > .prayer-stage {
+ flex: none;
+ height: var(--stood);
+ max-height: none;
+}
+.pray-face > .prayer-stage > .prayer-icon {
+ height: 100%;
+}
+.pray-face > .pray-face-waits {
+ width: calc(216 * var(--u));
+}
+.pray-face > .pray-face-name {
+ width: 100%;
+ margin-top: calc(var(--spacing) * 5);
+ overflow-wrap: anywhere;
+}
+.pray-face-quiet > .prayer-action {
+ flex: none;
+ padding-inline: 12px;
+}
+/* The three dots at the foot, for a computer, where no bar stands over the page to hold them. */
+.pray-face-quiet > .pray-face-more {
+ display: none;
+}
+@media (min-width: 768px) {
+ html:not(.is-native) .pray-face-quiet > .pray-face-more {
+  display: flex;
+ }
+}
+/* A phone on its side: the icon whole at one side, where it stays, and the words at the other. */
+@media (max-height: 500px) and (min-width: 560px) {
+ .pray-face:not(.pray-face-none) {
+  --room: calc(var(--screen) - var(--bars) - 2rem);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  column-gap: calc(var(--spacing) * 8);
+  max-width: 760px;
+  min-height: var(--room);
+  text-align: start;
+ }
+ .pray-face > .prayer-stage,
+ .pray-face[data-prayed] > .prayer-stage {
+  position: sticky;
+  top: calc(4rem + env(safe-area-inset-top, 0px));
+  grid-row: 1 / span 2;
+  width: auto;
+  height: var(--room);
+  max-height: none;
+ }
+ .pray-face > .prayer-stage > .prayer-icon {
+  position: static;
+ }
+ .pray-face > .pray-face-waits {
+  width: calc(var(--room) * 0.8);
+ }
+ .pray-face > .pray-face-name {
+  margin-top: 0;
+ }
+ .pray-face-below {
+  align-items: start;
+  height: 100%;
+ }
+ .pray-face-under > .ui-text {
+  margin-inline: 0;
+ }
+ .pray-face-finish {
+  justify-items: start;
+ }
+ /* The cross stands in the middle of its drawing: put back to where the words begin. */
+ .pray-face-finish > .rule-complete-lamp {
+  margin-inline-start: -34px;
+ }
+ .pray-face-foot {
+  align-items: start;
+ }
+ .pray-face-quiet {
+  justify-content: flex-start;
+ }
+}
+
+/* ── Asking for prayers ──────────────────────────────────────────────── */
+@layer components {
+ .pray-ask {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--spacing) * 8);
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
+ }
+ .pray-ask-part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--spacing) * 5);
+ }
+ .pray-ask-label {
+  display: block;
+  margin-bottom: calc(var(--spacing) * 2);
+ }
+ .pray-ask-foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--spacing) * 3);
+  justify-items: center;
+  text-align: center;
+ }
+ .pray-ask-go {
+  width: 100%;
+  max-width: 420px;
+ }
+}
