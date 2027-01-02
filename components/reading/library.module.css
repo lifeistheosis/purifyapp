@@ -95,7 +95,8 @@
 .words {
  display: flex;
  flex-direction: column;
- padding: 15px 15px 13px 17px;
+ padding-block: 15px 13px;
+ padding-inline: 17px 15px;
 }
 .said {
  margin-top: 9px;
@@ -181,7 +182,8 @@
 }
 @media (max-width: 399px) {
  .words {
-  padding: 13px 11px 11px 13px;
+  padding-block: 13px 11px;
+  padding-inline: 13px 11px;
  }
  .said {
   font-size: 15px;
@@ -202,7 +204,8 @@
   min-height: 380px;
  }
  .words {
-  padding: 24px 24px 20px 26px;
+  padding-block: 24px 20px;
+  padding-inline: 26px 24px;
  }
  .said {
   margin-top: 14px;

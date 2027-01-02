@@ -300,7 +300,7 @@ export function OpenBook({ books: leaves, first = 0, onTouch, onArrive }: { book
                 onArrive={i === first ? onArrive : undefined}
                 className="absolute inset-0 aspect-auto h-full w-full"
               />
-              <i aria-hidden data-shade="" className={css.shade} />
+              <i aria-hidden data-shade="" data-mock-allow="palette" className={css.shade} />
             </div>
           ))}
         </div>
@@ -312,7 +312,7 @@ export function OpenBook({ books: leaves, first = 0, onTouch, onArrive }: { book
                 {leaf.words?.split("\n").map((words, n) => <p key={n}>{words}</p>)}
               </blockquote>
               {leaf.place ? <p className={cn("ui-caption", css.place)}>{leaf.place}</p> : null}
-              <i aria-hidden data-shade="" className={css.shade} />
+              <i aria-hidden data-shade="" data-mock-allow="palette" className={css.shade} />
             </div>
           ))}
         </div>

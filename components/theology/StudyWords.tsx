@@ -49,7 +49,7 @@ export function StudyWords({ passage }: { passage: DeckPassage }) {
           ) : null}
           <span lang="en" dir="ltr" className="ui-words min-w-0 flex-1 rtl:text-right">
             {passage.saintSlug ? (
-              <Link href={`/saints/${passage.saintSlug}`} prefetch={false} className="hover:underline">
+              <Link href={`/saints/${passage.saintSlug}`} prefetch={false} className="hit-44 inline-block hover:underline">
                 {passage.name}
               </Link>
             ) : (

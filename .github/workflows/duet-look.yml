@@ -7,7 +7,7 @@ name: Duet look
 on:
   push:
     branches: ["claude/duet-carry-on-ac988c"]
-    paths: ["docs/handoffs/duet-carry-on/look.sh", ".github/workflows/duet-look.yml"]
+    paths: ["docs/handoffs/duet-carry-on/**.sh", "docs/handoffs/duet-carry-on/**.mjs", ".github/workflows/duet-look.yml"]
 
 permissions:
   contents: read
@@ -36,9 +36,13 @@ jobs:
           printf '#!/bin/sh\nexec "%s" --font-render-hinting=none --disable-lcd-text --force-color-profile=srgb "$@"\n' "$own" | sudo tee /opt/pw-browsers/chromium
           sudo chmod 755 /opt/pw-browsers/chromium
       - name: Look
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           export SHOTS="$RUNNER_TEMP/shots" PW_CHROMIUM=/opt/pw-browsers/chromium; mkdir -p "$SHOTS"
           bash docs/handoffs/duet-carry-on/look.sh
       - name: The pictures, in words
         if: always()
+        env:
+          WIDE: 700
         run: node docs/handoffs/duet-carry-on/pictures.mjs "$RUNNER_TEMP/shots"

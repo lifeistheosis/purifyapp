@@ -72,7 +72,7 @@ export function CrossRefList({ items, from, onLeave }: { items: CrossRefItem[]; 
   }, [from, items]);
   return (
     <>
-      <ol ref={list} className="divide-y divide-paper/10">
+      <ol ref={list} className="divide-y divide-line">
         {items.map((ref) => (
           <li key={refKey(ref)} data-linked={refKey(ref)}>
             <Link href={crossRefHref(ref)} onClick={() => onLeave?.(refKey(ref))} className="group block py-3.5">

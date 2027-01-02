@@ -49,7 +49,8 @@
 .title {
  display: flex;
  flex-direction: column;
- padding: 20px 15px 15px 18px;
+ padding-block: 20px 15px;
+ padding-inline: 18px 15px;
  border-radius: 3px calc(14px - var(--over)) 14px calc(3px + var(--over));
 }
 [dir="rtl"] .picture {
@@ -108,7 +109,8 @@
   min-height: 400px;
  }
  .title {
-  padding: 30px 26px 24px 28px;
+  padding-block: 30px 24px;
+  padding-inline: 28px 26px;
  }
  .title .long {
   --size: 22px;

@@ -20,7 +20,7 @@ export function SpeedSheet({ open, onClose, layer }: { open: boolean; onClose: (
   const { rate } = usePersistentAudio();
   return (
     <Sheet open={open} onClose={onClose} title={t("player.speed")} desktop layer={layer}>
-      <div role="group" aria-label={t("player.speed")} className="divide-y divide-paper/10">
+      <div role="group" aria-label={t("player.speed")} className="divide-y divide-line">
         {SPEEDS.map((speed) => {
           const on = speed === rate;
           return (
@@ -36,7 +36,7 @@ export function SpeedSheet({ open, onClose, layer }: { open: boolean; onClose: (
               }}
               className={cn(
                 "flex min-h-12 w-full items-center justify-between gap-3 text-start font-sans text-ui tabular-nums hover:text-ink",
-                on ? "font-semibold text-ink" : "text-paper/75",
+                on ? "font-semibold text-ink" : "text-quiet",
               )}
             >
               {speedText(speed, locale)}
