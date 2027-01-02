@@ -9,9 +9,10 @@ What it carries, and what each row waits for: `../next-push.md`. This folder hol
 | File | What it is |
 |---|---|
 | `round.json` | The tree, laid by `node scripts/overseer/round.mjs docs/plans/v2.1/desktop/after-january-1/round.json` |
-| `round-with-plans.json` | The same tree with two rows more, for readers who pay (the audit's F-75 and F-76) and two counts of his digest: `390db7c911b83b74c5fbc34ee29ef6933be75ac0`. Proved January 2, 04:02 UTC, every check yes. The checker reads the two rows; at that yes it takes the place of `round.json` |
+| `round-with-plans.json` | The same push with seven rows more, for readers who pay (the audit's F-75 and F-76), the counts of his digest and one small line in the answer of a profile: `b333039393e4090d0e9fa9786a1a18a9aaa29b24`, 23 rows. Proved January 2, 05:38 UTC, every check yes (`proof-with-plans.txt`). At the checker's yes it takes the place of `round.json` |
+| `never-mended.patch`, `never-mended-tests.patch`, `what-comes-next.patch` | The app's part of the branch's `c4a757531`, `378569780` and `a1f39ab79`: those commits also change papers that `main` does not have |
 | `check-list.md` | What a fresh checker asks of it |
-| `proof.txt` | What `scripts/overseer/prove.mjs` said of it |
+| `proof.txt`, `proof-with-plans.txt` | What `scripts/overseer/prove.mjs` said of each |
 | `languages-counted.patch` | The languages' count (N80) as `e6ad661c5` put it on the branch, without the papers that `main` does not have. Admin's page of it lies over this |
 | `dates.patch` | The day of the five pages whose words or pictures are new, always the last row. Made anew when a row is added |
 

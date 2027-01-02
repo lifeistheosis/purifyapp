@@ -62,7 +62,8 @@ describe("the saints' webs (fail 4, the 119 webs)", () => {
     // 133 with the ten great saints (docs/plans/saints/README.md), named in the Lives and the history already here.
     // 136 from 2027-01-02: the lives of Malachi and St Polyeuctus (N52) name the Forerunner and St Euthymius.
     // 137 from 2027-01-02: the life of the Apostle Timothy (N52) names St Paul and St John the Theologian.
-    expect(webs.length).toBe(137);
+    // 139 from 2027-01-02: the life of St Xenia of Rome (N52) names St Paul, and St Xenia of St Petersburg.
+    expect(webs.length).toBe(139);
     let long = 0;
     for (const web of webs) {
       const lines = web.nodes.map((n) => nameLines(nameOf(n)));

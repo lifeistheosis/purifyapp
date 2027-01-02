@@ -1,8 +1,10 @@
 # The word on the website's push after the January update
 
-**May the tree `08ea4dbda0ac55c12ad60c61509f0c1d897cb0c6` go to readers: yes.** (03:17 UTC, January 2, 2027.) It is said for this very tree and no other. It is no "put it live": that is Ven's alone.
+**May the tree `b333039393e4090d0e9fa9786a1a18a9aaa29b24` go to readers: yes.** (05:46 UTC, January 2, 2027.) It is said for this very tree and no other. It is no "put it live": that is Ven's alone.
 
-It is the tree `43fad33bd24eb0ad87c6f9b2d8743528772c0237`, which had my yes at 23:49 UTC on January 1, with a fifteenth row and new dates (`8d421fc2c4e97ca06967afbd51511eb4e25bc024`, my yes at 01:14 UTC), and with a sixteenth row. What follows was seen on the first of the three. What the fifteenth row changes, and how I looked at it, stands at the end, and the sixteenth after it.
+It is the tree `08ea4dbda0ac55c12ad60c61509f0c1d897cb0c6`, which had my yes at 03:17 UTC and keeps it, with the rows for readers who pay and one small line of a profile's answer. What I saw of them is part two, at the end.
+
+That tree in its turn is `43fad33bd24eb0ad87c6f9b2d8743528772c0237`, which had my yes at 23:49 UTC on January 1, with a fifteenth row and new dates (`8d421fc2c4e97ca06967afbd51511eb4e25bc024`, my yes at 01:14 UTC), and with a sixteenth row. What follows was seen on the first of them. What the fifteenth row changes, and how I looked at it, stands after it, then the sixteenth, then part two.
 
 Checker: a fresh chat that built none of it and mends nothing. The tree was laid out from `round.json` and its name read back from its files, at the start and at the end: one commit on the live `main` (`74e1dd3ae`), with no SQL in it. It and the live website's own tree were built and served the same way, side by side. What a signed-in reader does was tried in the made-up house (`../made-up-house/README.md`). No notice, letter, post or order went to anyone real. The walks are kept in `walks/`.
 
@@ -68,3 +70,36 @@ Not looked at again: what the table above holds, since nothing of it changed.
 ## The sixteenth row, and the word for `08ea4dbda0ac`
 
 Devices: the sign-out goes by the caller's own sign-in: yes.
+
+## Part two: readers who pay, and the word for `b333039393e4`
+
+Laid from `round-with-plans.json` and its name read back from its files, before and after: one commit on the live `main` (`74e1dd3ae`), which `main` still was at 05:45 UTC, with no SQL in it. Beside `08ea4dbda0ac` it differs in 13 files, six of code and seven of tests, each read line by line.
+
+How the money was tried: 12,700 made-up members, each with a life of its own that says beforehand what the store gives and when. Their 77,176 words were told one after another, as RevenueCat would, to the live website's own code and to this tree's, over databases made from the repository's migrations, with a clock of their own and the letters' job of every morning. What each row held, hour by hour, and each letter were then held against what the store gave.
+
+| Asked | Seen | |
+|---|---|---|
+| **Nothing else changed** | Built as `08ea4dbda0ac` was, and the 21,210 files of the two built sites held against each other. No page, script, style or picture that a reader is given differs. (The sitemap, `/invest` and the list of the shop's pages hold what the database answered while they were built.) | yes |
+| **A charge that fails (F-75)** | With days of grace, 3, 7, 16 and 28 of them, and with none. The cancellation before, beside and after, and each word twice. The card mended at once, in the grace and after it; the member who leaves; money given back; a trial, Pro, a family share, a year, a test purchase. They keep what the store gives them to its last day, and it ends at the store's word. Who still loses days is in the list below: each of them does on the live code too | yes |
+| **Nobody has more than the store gives** | Minutes at the most, between the store's end and the word of it. But for F-77, which is rare and written down | yes |
+| **A word about what comes next** | A change of plan, renewal off and on again, in a good month and in the grace, in every order. It ends no day where the one it names is over already. Nowhere worse than the live code, and better where the change holds at once | yes |
+| **The letters (F-76)** | Every morning's. "Has ended" goes to nobody whose own plan runs, but for the list below; never twice; a day later to who has renewal on. No letter went anywhere else | yes |
+| **The hour of the push** | 2,125 of these lives with the live code to 13:30 UTC on January 2 and this tree from then on: no error, no letter twice, and nobody has fewer days than if nothing were pushed, but for one of F-62 | yes |
+| **The built website** | The same words at the real address, for Plus and for Pro, for a member with a row and for one without: each answered, and the row as above. Without the secret it is refused and nothing is written. In the days of grace `/plan` shows the member their plan, at 434 and 1440; on the live tree it leads them to the offer | yes |
+| **The owner's two counts** | Over 4,041 made-up letters and 300 weeks: the database's own numbers, by head requests alone, with nothing written. What cannot be read is said to be not read, never 0. Refused without the token. No address in it, and every other number as before | yes |
+| **Profiles** | The small patch does what its maker wrote: in the answer, on the page and in its picture, by eye at 434 and 1440, asked as a stranger, as another reader and as oneself. Every other profile is the same to the letter. The two apps in the stores read it, by their code | yes |
+
+Known, and no reason to hold it:
+
+- **As on the live website:** days of a gift, or given by hand, go with the plan they lie over (F-53, F-78). Two plans at once share one day (F-69). A failure told only after the card was mended takes the paid days (F-62), and its cancellation, told late too, sends "ends in three days" to who renews. A change of plan whose word lands after the payment's can take the paid days as well. A renewal told a day late leaves that day out. A failure that is never told gives no days of grace. Where days are lost so, the letter now says that Plus has ended. It is true of the row.
+- **F-77 is wider by one case:** a step from Pro down to Plus that holds at once. Pro then stays to its old last day. None of our stores does that: there it holds from the next renewal.
+- In the days of grace `/plan` says "Renews on" with the last of them.
+- F-76 waits one day. Who renews and is heard of later than that is still written to.
+- A plan that is taken away by the developer ends with the word that it is over, and no longer with the cancellation just before it.
+- In the owner's numbers, "set to end" and "billing issue" now hold the members in their days of grace too, since their Plus runs.
+
+Not checked in part two:
+
+- RevenueCat and the stores themselves. The words were written after RevenueCat's own pages. Which day the word of the end names after days of grace is written nowhere: both were tried, and both come out right.
+- Types, lint, the whole suite and `apps-compat.mjs`: the Overseer's run, all yes.
+- The commit that goes up, as above.

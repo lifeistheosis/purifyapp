@@ -1,7 +1,7 @@
 // The shelf of scenes behind the saints' stories (N33): an old photograph of a place, under one word. Whoever writes a story
 // gives a card a scene by its word ("scene": "desert"), so a new saint costs his text, and a new photograph only where the
 // shelf has none. A scene shows the kind of place the card tells of and never claims to be that place: its line says where
-// and when it was taken, as its record says it.
+// and when it was taken, as its record says it. `shore`, `storm` and `waves` name no place, because their records name none.
 //
 // The pictures are the website's, in the covers' folder (lib/media/streamed.ts), and the apps carry none: with no signal a card
 // keeps the saint's icon. Until the live website has them, a build for Ven's own phone carries them by itself
@@ -281,6 +281,24 @@ export const SCENES = {
     focus: 52,
     record: "https://www.loc.gov/pictures/item/2009632273/",
     rights: LOC,
+  },
+  waves: {
+    file: "/covers/scenes/waves.v1.jpg",
+    alt: "A wave breaks high and white over dark rocks.",
+    line: "Surf on the rocks, 1895 to 1910",
+    credit: "Detroit Publishing Company; Library of Congress",
+    focus: 42,
+    record: "https://www.loc.gov/pictures/item/2016807318/",
+    rights: LOC,
+  },
+  ancyra: {
+    file: "/covers/scenes/ancyra.v1.jpg",
+    alt: "An old walled town climbs a steep rock, with dark poplars below it.",
+    line: "Ankara, the old Ancyra, 1861",
+    credit: "Jules Delbet; Library of Congress",
+    focus: 30,
+    record: "https://www.loc.gov/pictures/item/2009631562/",
+    rights: "Public domain",
   },
 } as const satisfies Record<string, Scene>;
 
