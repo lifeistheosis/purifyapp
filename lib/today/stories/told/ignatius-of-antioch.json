@@ -1,0 +1,59 @@
+{
+  "slug": "ignatius-of-antioch",
+  "minutes": 1,
+  "cards": [
+    {
+      "title": "St. Ignatius of Antioch",
+      "day": "January 29",
+      "text": "A bishop in chains is afraid of his friends’ love. Why would anyone fear that?",
+      "gloss": "Bishop: the chief shepherd of the Christians of a place"
+    },
+    {
+      "text": "He is Ignatius, bishop of Antioch, where people were first called Christians. The Church tells that the emperor Trajan himself urged him to sacrifice to idols. He refused.",
+      "gloss": "Antioch: today Antakya, in Turkey. Idols: statues worshiped as gods"
+    },
+    {
+      "text": "He is to be thrown to the lions in Rome. Ten soldiers take him there, chained to him day and night. He calls them ten leopards: kindness only makes them worse."
+    },
+    {
+      "scene": "columns",
+      "text": "In city after city, Christians come to meet him. To the church in Ephesus he writes how to answer cruel people: “for their cruelty, manifest your gentleness.”",
+      "gloss": "Manifest: show",
+      "cite": { "kind": "work", "saint": "ignatius-of-antioch", "work": "epistle-to-the-ephesians", "section": 11, "paragraph": 0 },
+      "shown": { "kind": "father", "href": "/saints/ignatius-of-antioch/epistle-to-the-ephesians#p-11-0", "author": "St. Ignatius of Antioch", "work": "Epistle to the Ephesians", "place": "Chapter 10", "edition": "ANF 1" }
+    },
+    {
+      "text": "The Christians of Rome might get him freed. He writes ahead to them: “For I am afraid of your love, lest it should do me an injury.”",
+      "gloss": "Lest: for fear that",
+      "cite": { "kind": "work", "saint": "ignatius-of-antioch", "work": "epistle-to-the-romans", "section": 2, "paragraph": 0 },
+      "shown": { "kind": "father", "href": "/saints/ignatius-of-antioch/epistle-to-the-romans#p-2-0", "author": "St. Ignatius of Antioch", "work": "Epistle to the Romans", "place": "Chapter 1", "edition": "ANF 1" }
+    },
+    {
+      "text": "How can love hurt him? He has spoken of Christ for years. Now he wants to do more than speak. Pray for me, he asks, “that I may not merely be called a Christian, but really be found to be one.”",
+      "cite": { "kind": "work", "saint": "ignatius-of-antioch", "work": "epistle-to-the-romans", "section": 4, "paragraph": 0 },
+      "shown": { "kind": "father", "href": "/saints/ignatius-of-antioch/epistle-to-the-romans#p-4-0", "author": "St. Ignatius of Antioch", "work": "Epistle to the Romans", "place": "Chapter 3", "edition": "ANF 1" }
+    },
+    {
+      "text": "Some say that Jesus only seemed to suffer. Then why am I in chains? asks Ignatius. Jesus truly died and truly rose, and the Father will raise us too."
+    },
+    {
+      "text": "In Rome, in the arena, before the whole city, the lions kill Ignatius."
+    },
+    {
+      "scene": "antioch",
+      "text": "Christians gather his bones, and he goes home. City after city, says St. John Chrysostom, carries him on its shoulders, singing, back to Antioch. That return is today’s feast."
+    },
+    {
+      "title": "Take this with you today",
+      "text": "He told the Christians of Rome why they should not rescue him: “Him I seek, who died for us: Him I desire, who rose again for our sake.”",
+      "cite": { "kind": "work", "saint": "ignatius-of-antioch", "work": "epistle-to-the-romans", "section": 7, "paragraph": 0 },
+      "shown": { "kind": "father", "href": "/saints/ignatius-of-antioch/epistle-to-the-romans#p-7-0", "author": "St. Ignatius of Antioch", "work": "Epistle to the Romans", "place": "Chapter 6", "edition": "ANF 1" },
+      "by": "St. Ignatius of Antioch"
+    }
+  ],
+  "doors": {
+    "orthodox": { "label": "Read his life", "href": "/saints/ignatius-of-antioch" },
+    "learning": { "label": "Read his letter to the Romans", "href": "/saints/ignatius-of-antioch/epistle-to-the-romans" },
+    "new": { "label": "What are relics?", "href": "/dictionary#relics" }
+  }
+}

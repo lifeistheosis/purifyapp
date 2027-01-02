@@ -1,0 +1,51 @@
+{
+  "slug": "ephraim-the-syrian",
+  "minutes": 1,
+  "cards": [
+    {
+      "title": "St. Ephraim the Syrian",
+      "day": "January 28",
+      "text": "He is in prison for sheep he never stole. Bad luck, he thinks. Everything in life is chance."
+    },
+    {
+      "text": "He is Ephraim, from Nisibis. His parents taught him about Christ. But he is young and quick to anger, and fights over small things.",
+      "gloss": "Nisibis: today Nusaybin, in Turkey"
+    },
+    {
+      "scene": "flock",
+      "text": "One evening, away from home, he stayed with a shepherd. The man got drunk and slept. At midnight wolves tore the sheep. The owners called Ephraim a thief."
+    },
+    {
+      "text": "Two others share his cell. A farmer is charged with murder, a townsman with adultery. They are innocent too."
+    },
+    {
+      "text": "On the eighth day, the Church tells, someone speaks to him in his sleep: Honor God, and you will understand Providence. Think over what you have done.",
+      "gloss": "Providence: God’s care over everything that happens"
+    },
+    {
+      "text": "Ephraim remembers. One cold night, out of spite, he drove a poor stranger’s cow from her stall. She was weak, and carrying a calf. A wild animal killed her."
+    },
+    {
+      "text": "He tells the others, and they remember too. The farmer once saw a man drowning and did not help. The townsman lied in court, for money, against a widow."
+    },
+    {
+      "text": "After almost seventy days the truth comes out, and Ephraim is freed. That night he is told in his sleep: Go home, and repent. There is an eye that sees everything.",
+      "gloss": "Repent: to be sorry, and turn back to God"
+    },
+    {
+      "scene": "urfa",
+      "text": "He no longer believes in chance. In time he becomes a monk, and in Edessa a great teacher of repentance. In Lent the Church prays his prayer: let me see my own sins, and not judge my brother.",
+      "gloss": "Edessa: today Urfa, in Turkey. Lent: the weeks of fasting before Easter"
+    },
+    {
+      "title": "Take this with you today",
+      "text": "The man who fought over small things writes hymns. In one, for Christ’s birth, he says: “In this day so sweet, let us not be harsh!”",
+      "cite": { "kind": "work", "saint": "ephraim-the-syrian", "work": "hymns-on-the-nativity", "section": 1, "paragraph": 10 }
+    }
+  ],
+  "doors": {
+    "orthodox": { "label": "Read his life", "href": "/saints/ephraim-the-syrian" },
+    "learning": { "label": "Read his prayer for Lent", "href": "/prayers/lent-ephrem" },
+    "new": { "label": "What is confession?", "href": "/dictionary#confession" }
+  }
+}

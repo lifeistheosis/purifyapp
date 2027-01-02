@@ -35,6 +35,20 @@ const MONTHS = [
 
 const PLAIN = new RegExp(`^(${MONTHS.join("|")}) (\\d{1,2})$`);
 
+const DATED = new RegExp(`\\b(?:\\d{1,2} (?:${MONTHS.join("|")})|(?:${MONTHS.join("|")}) \\d{1,2})(?!\\d)`, "g");
+
+/**
+ * A date held together: a month and its day never part at a line's end. In
+ * the Archangel Michael's facts "November" ended one line and "8" began the
+ * next. The space between them does not break, here and in every date below.
+ */
+const held = (date: string) => date.replace(/ /g, "\u00a0");
+
+/** The dates inside a line of English the profiles write ("September 14, 407 (Comana in Pontus)"), each held together. */
+export function holdDates(words: string): string {
+  return words.replace(DATED, held);
+}
+
 /**
  * "long" is the month in full, for a saint's own screen. "short" is the
  * month abbreviated as the language abbreviates it, for the card in the
@@ -74,7 +88,8 @@ export const MOVABLE_FEAST_KEYS: ReadonlyMap<string, string> = new Map([
 ]);
 
 /**
- * Every feast day of one saint, as one line.
+ * Every feast day of one saint, as one line. It may part between two days,
+ * never inside one.
  *
  * `t` is the catalog of the reader's language (`t` from useTranslate). With
  * it, a movable feast is said in that language. Without it, a movable feast
@@ -90,7 +105,8 @@ export function feastDaysIn(
   return feasts
     .map((feast) => {
       const key = MOVABLE_FEAST_KEYS.get(feast);
-      return key && t ? t(key) : feastDayIn(feast, locale, style);
+      if (key) return t ? t(key) : feast;
+      return held(feastDayIn(feast, locale, style));
     })
     .join(" · ");
 }

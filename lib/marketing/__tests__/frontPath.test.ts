@@ -180,7 +180,8 @@ describe("Discover", () => {
     expect(PATH_DISCOVER.says).toBe("St. Ignatius and St. Polycarp learned from the Apostle John himself. Read them, and the saints of every century since.");
     for (const slug of ["ignatius-of-antioch", "polycarp-of-smyrna"]) {
       const saint = SAINTS.find((s) => s.slug === slug)!;
-      expect(`${saint.shortBio} ${saint.life.join(" ")}`, slug).toMatch(/(disciple|taught|learned|hearer|heard)[^.]*John|John[^.]*(disciple|taught|learned|hearer|heard)/i);
+      // "St." ends no sentence: "disciples of St. John the Theologian".
+      expect(`${saint.shortBio} ${saint.life.join(" ")}`.replace(/\bSt\. /g, "St "), slug).toMatch(/(disciple|taught|learned|hearer|heard)[^.]*John|John[^.]*(disciple|taught|learned|hearer|heard)/i);
     }
   });
 

@@ -13,7 +13,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { forgetDeviceDatesForTests } from "@/lib/i18n/deviceDates";
 import { LOCALES } from "@/lib/i18n/locales";
 
-import { feastDayIn, feastDaysIn } from "../feastDay";
+import { feastDayIn, feastDaysIn, holdDates } from "../feastDay";
 import { SAINTS } from "../saints";
 
 const every = SAINTS.flatMap((saint) => saint.feastDays.map((feast) => ({ slug: saint.slug, feast })));
@@ -113,16 +113,34 @@ describe("feastDayIn", () => {
     vi.spyOn(Intl.DateTimeFormat, "supportedLocalesOf").mockReturnValue([]);
     expect(feastDayIn("April 30", "ka")).toBe("April 30");
     expect(feastDayIn("April 30", "ka", "short")).toBe("April 30");
-    expect(feastDaysIn(["April 30", "January 1"], "ne")).toBe("April 30 · January 1");
+    expect(feastDaysIn(["April 30", "January 1"], "ne")).toBe("April\u00a030 · January\u00a01");
   });
 
   it("joins a saint's days into one line", () => {
-    expect(feastDaysIn(["January 30", "November 13"], "en")).toBe("January 30 · November 13");
+    expect(feastDaysIn(["January 30", "November 13"], "en")).toBe("January\u00a030 · November\u00a013");
     expect(feastDaysIn(["November 13", "Fifth Sunday of Great Lent"], "ro")).toBe(
-      "13 noiembrie · Fifth Sunday of Great Lent",
+      "13\u00a0noiembrie · Fifth Sunday of Great Lent",
     );
-    expect(feastDaysIn(["November 13"], "ro", "short")).toBe(feastDayIn("November 13", "ro", "short"));
+    expect(feastDaysIn(["November 13"], "ro", "short")).toBe(feastDayIn("November 13", "ro", "short").replace(/ /g, "\u00a0"));
     expect(feastDaysIn([], "el")).toBe("");
+  });
+
+  it("never parts a month from its day at the end of a line", () => {
+    // Seen on a phone, in the Archangel Michael's facts: "September 6 · November", and "8" alone on the next line.
+    expect(feastDaysIn(["September 6", "November 8"], "en")).toBe("September\u00a06 · November\u00a08");
+    for (const { code } of LOCALES) {
+      for (const style of ["long", "short"] as const) {
+        for (const day of feastDaysIn(["September 6", "November 8"], code, style).split(" · ")) expect(day, `${code} ${style}`).not.toMatch(/ /);
+      }
+    }
+    // Born and reposed are the profile's own English, with a year and a place beside the date.
+    expect(holdDates("September 14, 407 (Comana in Pontus)")).toBe("September\u00a014, 407 (Comana in Pontus)");
+    expect(holdDates("3 June 851 (Córdoba)")).toBe("3\u00a0June 851 (Córdoba)");
+    expect(holdDates("c. September 407")).toBe("c. September 407");
+    expect(holdDates("c. 347 (Antioch)")).toBe("c. 347 (Antioch)");
+    for (const saint of SAINTS) {
+      for (const words of [saint.born, saint.reposed]) if (words) expect(holdDates(words).replace(/\u00a0/g, " "), saint.slug).toBe(words);
+    }
   });
 });
 
@@ -131,6 +149,14 @@ describe("the screens that show a feast day", () => {
   // in English. They hand the days to the island instead.
   const root = join(__dirname, "..", "..", "..");
   const read = (path: string) => readFileSync(join(root, path), "utf8");
+
+  it("hold the dates of his birth and his death together too", () => {
+    for (const path of ["components/saints/SaintFacts.tsx", "components/saints/SaintStudyRail.tsx"]) {
+      const source = read(path);
+      expect(source, path).toContain("holdDates(saint.born)");
+      expect(source, path).toContain("holdDates(saint.reposed)");
+    }
+  });
 
   it("hand the days to the island and draw none of them directly", () => {
     for (const path of [
