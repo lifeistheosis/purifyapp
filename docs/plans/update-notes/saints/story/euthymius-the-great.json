@@ -5,44 +5,45 @@
     {
       "title": "St. Euthymius the Great",
       "day": "January 20",
-      "text": "Four hundred people are at the door, and the bread is nearly gone. Feed them, says Euthymius. We have not one day’s food ourselves, says his helper."
+      "text": "Four hundred travelers are at the door, and the bread is nearly gone. Feed them, says Euthymius. We have not even food for today, says his helper."
     },
     {
       "text": "This is the desert near Jerusalem, in the 400s. Euthymius is a monk, short and cheerful, with a beard down to his belt."
     },
     {
-      "text": "He only ever wanted a quiet place to pray. Years before, in Armenia, he looks after a whole city’s monasteries. At twenty-nine he leaves in secret for Jerusalem."
+      "text": "He only ever wanted a quiet place to pray. Years before, in Armenia, he looks after a city’s monasteries. At twenty-nine he slips away to Jerusalem."
     },
     {
       "scene": "judea",
-      "text": "High above a gorge, in a cave where only wild animals lived, he and his friend Theoctistus make their home. They eat what grows there. Nobody knows."
+      "text": "Five years later, high in a cliff, he and his friend Theoctistus make a cave their home. They eat what grows there. Nobody knows."
     },
     {
       "scene": "flock",
-      "text": "Then shepherds look up, see two strangers, and run. Do not be afraid, the friends call, we are men like you. Soon a village is bringing food."
+      "text": "Then shepherds look up, see two strangers, and run. Do not be afraid, the friends call, we are men like you. Soon a village brings food."
     },
     {
       "text": "An Arab chief brings his boy, who cannot move his right side. A dream sent them. Euthymius prays and makes the sign of the cross. The boy is well. They ask for baptism."
     },
     {
-      "text": "Now everyone comes. He slips away into the desert, and they find him. At last he is told in a dream: send nobody away, God sent them."
+      "text": "Now everyone comes. Euthymius slips away, and they find him. Whoever wants to stay, he sends to his friend. Then God tells him in a dream: send nobody away. Soon monks live all around him."
     },
     {
       "scene": "bread",
-      "text": "So he is there for the four hundred. Go and look, he says. His helper can hardly move the storeroom door, for all the bread behind it. They take it down, and everyone eats."
+      "text": "So he is there when the four hundred come. Go and look, he says. His helper can hardly move the storeroom door, for all the bread behind it. The monks take it down, and everyone eats."
     },
     {
-      "text": "At ninety-seven he says goodbye. Love is the greatest, he tells his monks. One last thing: never shut the door to anyone who comes. Three days later he dies."
+      "text": "At ninety-seven he says goodbye. Love is the greatest, he tells his monks. One last thing: never shut the door to anyone. Three days later he dies."
     },
     {
       "title": "Take this with you today",
-      "text": "The name Euthymius means good cheer. St. Paul writes: “God loveth a cheerful giver.”",
+      "text": "Euthymius means good cheer. St. Paul writes: “God loveth a cheerful giver.”",
+      "gloss": "Loveth: loves",
       "cite": { "kind": "scripture", "book": "2-corinthians", "chapter": 9, "from": 7 }
     }
   ],
   "doors": {
     "orthodox": { "label": "Read his life, 5 min", "href": "/saints/euthymius-the-great" },
     "learning": { "label": "The jar that did not run out: 1 Kings 17", "href": "/bible/1-kings/17#v14" },
-    "new": { "label": "“I was a stranger, and ye took me in”: Matthew 25", "href": "/bible/matthew/25#v35" }
+    "new": { "label": "Jesus on taking in a stranger: Matthew 25", "href": "/bible/matthew/25#v35" }
   }
 }

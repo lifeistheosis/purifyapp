@@ -1,0 +1,2 @@
+html .week-card > img { height: calc(100% * var(--tall, 1)); }
+html .week-card:not([data-state="kept"]) > img { --tall: 1 !important; --held: var(--at) !important; }
