@@ -556,7 +556,7 @@ function JourneyStage({
       data-journey-stage=""
       data-relief={relief ? "" : undefined}
       className={cn(
-        "sticky top-[var(--history-sticky-top)] z-10 h-[var(--board-h)] overflow-hidden bg-night-soft lg:top-[calc(var(--history-sticky-top)+1rem)] lg:rounded-[18px] lg:ring-1 lg:ring-inset lg:ring-paper/10",
+        "sticky top-[var(--history-sticky-top)] z-10 h-[var(--board-h)] overflow-hidden bg-card lg:top-[calc(var(--history-sticky-top)+1rem)] lg:rounded-[18px] lg:ring-1 lg:ring-inset lg:ring-paper/10",
         // The board is a thing on the table, with its own colours on every
         // palette, as a picture keeps its own: on Light its names and its card
         // keep the night's colours and read on it (a dark island, app/globals.css).
@@ -628,7 +628,7 @@ function JourneyStage({
                     strokeLinejoin="round"
                     strokeLinecap="round"
                     strokeWidth={lit.has(walls.id) ? 3 : 1.5}
-                    className={lit.has(walls.id) ? "stroke-paper" : "stroke-paper/30"}
+                    className={lit.has(walls.id) ? "stroke-ink" : "stroke-paper/30"}
                   />
                 ) : null}
               </g>
@@ -638,7 +638,7 @@ function JourneyStage({
           <div
             ref={fog}
             aria-hidden
-            className="absolute inset-x-0 top-0 h-[42%] bg-gradient-to-b from-night-soft via-night-soft/45 to-transparent opacity-0 pointer-events-none"
+            className="absolute inset-x-0 top-0 h-[42%] bg-gradient-to-b from-card via-night-soft/45 to-transparent opacity-0 pointer-events-none"
           />
           {/* The step's arrows, painted on the board under its pieces: the city's solid white with a dark edge, the Sultan's a white line round the night, so each reads on land and sea. */}
           {board ? (
@@ -706,9 +706,9 @@ function JourneyStage({
                   }}
                   className={cn("motion-safe:transition-opacity motion-safe:duration-300", lit.has(p.id) ? "opacity-100" : "opacity-0")}
                 >
-                  <ellipse rx={6} ry={2.4} opacity={0} className="fill-night" />
-                  <line strokeWidth={2} strokeLinecap="round" opacity={0} className="stroke-paper" />
-                  <circle r={6.5} strokeWidth={3} className="fill-paper stroke-night-soft" />
+                  <ellipse rx={6} ry={2.4} opacity={0} className="fill-page" />
+                  <line strokeWidth={2} strokeLinecap="round" opacity={0} className="stroke-ink" />
+                  <circle r={6.5} strokeWidth={3} className="fill-ink stroke-card" />
                 </g>
               ))}
           </svg>
@@ -724,7 +724,7 @@ function JourneyStage({
         className={cn(
           "thread-map-name absolute start-4 top-3 font-sans text-caption font-semibold lg:start-5 lg:top-4",
           // Full ink on the land's colours, where four fifths of it would not read.
-          relief ? "text-paper" : "text-paper/80",
+          relief ? "text-ink" : "text-paper/80",
         )}
       >
         {journey.title}
@@ -743,7 +743,7 @@ function JourneyStage({
           }}
           data-journey-place={p.id}
           className={cn(
-            "thread-map-name pointer-events-none absolute left-0 top-0 whitespace-nowrap font-sans text-caption font-semibold text-paper motion-safe:transition-opacity motion-safe:duration-300",
+            "thread-map-name pointer-events-none absolute left-0 top-0 whitespace-nowrap font-sans text-caption font-semibold text-ink motion-safe:transition-opacity motion-safe:duration-300",
             lit.has(p.id) ? "opacity-100" : "opacity-0",
           )}
         >
@@ -796,7 +796,7 @@ function JourneyStage({
             <p
               lang="en"
               dir="ltr"
-              className={cn("mt-0.5 font-sans text-ui leading-[1.55] text-paper lg:text-lede lg:leading-[1.5]", s.pivotal && "font-medium")}
+              className={cn("mt-0.5 font-sans text-ui leading-[1.55] text-ink lg:text-lede lg:leading-[1.5]", s.pivotal && "font-medium")}
             >
               {s.text}
             </p>
@@ -1039,7 +1039,7 @@ function StagePlate({
         on ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0",
       )}
     >
-      <span className="relative mx-auto block overflow-hidden rounded-[9px] bg-night-soft" style={{ width: size.w, height: size.h }}>
+      <span className="relative mx-auto block overflow-hidden rounded-[9px] bg-card" style={{ width: size.w, height: size.h }}>
         {picture.preview ? (
           // eslint-disable-next-line @next/next/no-img-element -- a data address, 24px wide.
           <img aria-hidden alt="" src={picture.preview} className="absolute inset-0 h-full w-full scale-110 object-cover blur-lg" />

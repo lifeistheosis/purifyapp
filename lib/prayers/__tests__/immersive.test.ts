@@ -100,16 +100,14 @@ describe("the light behind the prayer", () => {
   });
 
   it("is nothing at all on paper, on a look, and in a fast: neither pool nor breath is drawn", () => {
-    const none = [
-      'html[data-reading-mode="parchment"] .prayer-light',
-      'html[data-reading-mode="parchment"] .prayer-light-breath',
-      "html[data-look] .prayer-light",
-      "html[data-look] .prayer-light-breath",
-      "html[data-candle-season] .prayer-light",
-      "html[data-candle-season] .prayer-light-breath",
-    ].join(",\n");
-    expect(rule(css, none)).toContain("display: none;");
+    // A look says itself whether it has the light (app/looks.css): the six plain dark ones do.
+    const looks = read("app/looks.css");
+    const lit = [...looks.matchAll(/\[data-tile="(\w+)"\] \{([^}]*)\}/g)].filter((m) => m[2].includes("--prayer-glow: block;")).map((m) => m[1]);
+    expect(lit.sort()).toEqual(["black", "candlelight", "cappadocian", "councils", "default", "monastery"]);
+    expect(rule(css, ".prayer-light,\n.prayer-light-breath")).toContain("display: var(--prayer-glow);");
+    expect(rule(css, "html[data-candle-season] .prayer-light,\nhtml[data-candle-season] .prayer-light-breath")).toContain("display: none;");
   });
+
 });
 
 describe("the line being prayed lit, the rest dim", () => {

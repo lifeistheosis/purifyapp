@@ -42,7 +42,7 @@ export function PreviewButton({
       disabled={disabled}
       aria-label={label}
       className={cn(
-        "tap-press group relative grid h-11 w-11 shrink-0 place-items-center text-paper disabled:text-paper/30",
+        "tap-press group relative grid h-11 w-11 shrink-0 place-items-center text-ink disabled:text-paper/30",
         className,
       )}
     >

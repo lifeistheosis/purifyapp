@@ -22,7 +22,7 @@ export function BookChapterSidebar({
       <div className="sticky top-[72px] px-5 py-8 max-h-[calc(100dvh-72px)] overflow-y-auto scrollbar-thin">
         <Link
           href="/bible"
-          className="inline-flex items-center gap-1 font-sans text-caption text-paper/45 hover:text-paper transition-colors mb-4"
+          className="inline-flex items-center gap-1 font-sans text-caption text-paper/45 hover:text-ink transition-colors mb-4"
         >
           <ChevronLeft size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
           {t("bible.allBooks")}
@@ -44,7 +44,7 @@ export function BookChapterSidebar({
           ) : (
             <span className="h-7 w-7 shrink-0" aria-hidden />
           )}
-          <h2 className="text-lede text-paper text-center truncate flex-1 min-w-0">
+          <h2 className="text-lede text-ink text-center truncate flex-1 min-w-0">
             {book.name}
           </h2>
           {next ? (
@@ -77,7 +77,7 @@ export function BookChapterSidebar({
                 // you do white highlight").
                 ch === current
                   ? "bg-accent font-semibold text-on"
-                  : "text-paper/65 hover:bg-paper/5 hover:text-paper",
+                  : "text-paper/65 hover:bg-paper/5 hover:text-ink",
               )}
             >
               {ch}

@@ -90,7 +90,7 @@ export function DayTimeline({
         const allHeld = columns && held !== null && slots.every((s) => s.id === held);
         return (
           <section key={part} aria-labelledby={label} className={cn(allHeld && "lg:hidden")}>
-            <TodayHeading id={label} level={3} className={cn("flex items-baseline gap-2", lit && "text-paper")}>
+            <TodayHeading id={label} level={3} className={cn("flex items-baseline gap-2", lit && "text-ink")}>
               {t(`prayers.timeline.part.${part}`)}
               {lit ? <span className="font-normal text-paper/65">{t("prayers.timeline.now")}</span> : null}
             </TodayHeading>
@@ -177,7 +177,7 @@ function Rows({
               aria-hidden
               className={cn(
                 "absolute start-[3px] top-[23px] size-[9px] rounded-full",
-                on ? "bg-paper ring-4 ring-paper/15" : "bg-night ring-1 ring-inset ring-paper/40",
+                on ? "bg-ink ring-4 ring-paper/15" : "bg-page ring-1 ring-inset ring-paper/40",
                 compact && "lg:hidden",
               )}
             />
@@ -206,7 +206,7 @@ function Rows({
               <ArtPlate id={slot.id} size="sm" />
               <span className="flex min-w-0 flex-1 flex-col pt-1">
                 <span className="flex flex-wrap items-baseline gap-x-2">
-                  <span className={cn("font-heading text-lede font-semibold leading-tight", compact && "lg:text-ui", on ? "text-paper" : quiet ? "text-paper/70" : "text-paper/85")}>
+                  <span className={cn("font-heading text-lede font-semibold leading-tight", compact && "lg:text-ui", on ? "text-ink" : quiet ? "text-paper/70" : "text-paper/85")}>
                     {t(slot.titleKey)}
                   </span>
                 </span>

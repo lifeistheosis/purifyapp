@@ -39,7 +39,7 @@ export function AccountChoice() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* LOCAL */}
         <section className="ui-card flex flex-col">
-          <h2 className="text-title-sm text-paper leading-tight">
+          <h2 className="text-title-sm text-ink leading-tight">
             {t("account.localProfile")}
           </h2>
           <p className="mt-1 font-sans text-caption text-paper/55">
@@ -100,7 +100,7 @@ export function AccountChoice() {
 
         {/* PUBLIC */}
         <section className="ui-card flex flex-col">
-          <h2 className="text-title-sm text-paper leading-tight">
+          <h2 className="text-title-sm text-ink leading-tight">
             {t("common.signIn")}
           </h2>
           <p className="mt-4 font-serif text-ui text-paper/85 leading-[1.65]">
@@ -127,7 +127,7 @@ export function AccountChoice() {
             </Link>
             <Link
               href="/signin"
-              className="inline-flex items-center justify-center font-sans text-detail text-paper/75 hover:text-paper transition-colors"
+              className="inline-flex items-center justify-center font-sans text-detail text-paper/75 hover:text-ink transition-colors"
             >
               {t("ui.alreadyHaveOneSignIn")}
             </Link>
@@ -139,7 +139,7 @@ export function AccountChoice() {
         {t("ui.eitherChoiceIsReversibleThe")}{" "}
         <Link
           href="/privacy"
-          className="text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper"
+          className="text-ink underline underline-offset-2 decoration-paper/30 hover:decoration-ink"
         >
           {t("ui.privacyPage")}
         </Link>

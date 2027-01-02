@@ -64,7 +64,7 @@ export function PathLink({ href, english = false, className, children }: { href:
     <Link
       href={href}
       prefetch={false}
-      className={cn("relative -my-2.5 inline-flex min-h-11 items-center font-sans text-[15px] font-medium leading-[1.35] text-paper transition-colors hover:text-paper/70 motion-reduce:transition-none", className)}
+      className={cn("relative -my-2.5 inline-flex min-h-11 items-center font-sans text-[15px] font-medium leading-[1.35] text-ink transition-colors hover:text-paper/70 motion-reduce:transition-none", className)}
     >
       {/* The arrow keeps to the last word, on one line or two: a space that may not break does not hold a picture. */}
       <span>

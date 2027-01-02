@@ -57,11 +57,11 @@ function Row({ b }: { b: Bishop }) {
       <li id={b.id} className="scroll-mt-32 py-1">
         <Link
           href={`/saints/${saint.slug}`}
-          className="ui-row isolate focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
+          className="ui-row isolate focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
           <SaintIcon saint={{ name: saint.name, iconUrl: saint.iconUrl }} size="xs" />
           <span className="min-w-0 flex-1">
-            <span lang="en" dir="ltr" className="block text-body font-semibold leading-[1.3] text-paper rtl:text-right">
+            <span lang="en" dir="ltr" className="block text-body font-semibold leading-[1.3] text-ink rtl:text-right">
               {shownName(b)}
             </span>
             {b.feast ? <Feast feast={b.feast} /> : null}
@@ -75,7 +75,7 @@ function Row({ b }: { b: Bishop }) {
   return (
     <li id={b.id} className="flex scroll-mt-32 items-baseline gap-4 py-2">
       <span className="min-w-0 flex-1">
-        <span lang="en" dir="ltr" className={`block text-ui leading-snug rtl:text-right ${b.saint ? "text-paper" : "text-paper/90"}`}>
+        <span lang="en" dir="ltr" className={`block text-ui leading-snug rtl:text-right ${b.saint ? "text-ink" : "text-paper/90"}`}>
           {shownName(b)}
         </span>
         {b.feast ? <Feast feast={b.feast} /> : null}
@@ -92,7 +92,7 @@ function Today({ b }: { b: Bishop }) {
       <p className="font-sans text-caption font-semibold text-paper/65">
         <T k="study.history.succession.today" />
       </p>
-      <p lang="en" dir="ltr" className="mt-1 text-title font-bold leading-tight text-paper rtl:text-right">
+      <p lang="en" dir="ltr" className="mt-1 text-title font-bold leading-tight text-ink rtl:text-right">
         {b.name}
       </p>
       {b.title ? (
@@ -112,7 +112,7 @@ function Founder({ b }: { b: Bishop }) {
   const saint = b.page ? getSaint(b.page) : null;
   const words = (
     <>
-      <span lang="en" dir="ltr" className="block text-lede font-bold leading-tight text-paper rtl:text-right">
+      <span lang="en" dir="ltr" className="block text-lede font-bold leading-tight text-ink rtl:text-right">
         {shownName(b)}
       </span>
       {b.title ? (
@@ -129,7 +129,7 @@ function Founder({ b }: { b: Bishop }) {
       {saint ? (
         <Link
           href={`/saints/${saint.slug}`}
-          className="ui-row isolate focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
+          className="ui-row isolate focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
           <SaintIcon saint={{ name: saint.name, iconUrl: saint.iconUrl }} size="sm" />
           <span className="min-w-0 flex-1">{words}</span>
@@ -155,7 +155,7 @@ function TheCall() {
       <p className="font-sans text-caption font-semibold text-paper/65">
         <T k="study.history.succession.calledBy" />
       </p>
-      <h2 id="succession-christ" className="mt-1 text-title leading-tight text-paper">
+      <h2 id="succession-christ" className="mt-1 text-title leading-tight text-ink">
         <T k="study.history.succession.christ" />
       </h2>
       <figure className="mt-5 ps-4 md:ps-6">
@@ -167,7 +167,7 @@ function TheCall() {
             href={THE_CALL.href}
             lang="en"
             dir="ltr"
-            className="inline-flex min-h-11 items-center text-paper/70 underline decoration-paper/25 underline-offset-4 hover:text-paper hover:decoration-paper/60"
+            className="inline-flex min-h-11 items-center text-paper/70 underline decoration-paper/25 underline-offset-4 hover:text-ink hover:decoration-paper/60"
           >
             {THE_CALL.ref}
           </Link>
@@ -184,11 +184,11 @@ export function SuccessionDoor({ className = "" }: { className?: string }) {
     <Link
       href="/history/apostolic-succession"
       data-succession-door=""
-      className={`ui-row isolate max-w-[560px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper ${className}`}
+      className={`ui-row isolate max-w-[560px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${className}`}
     >
       {andrew ? <SaintIcon saint={{ name: andrew.name, iconUrl: andrew.iconUrl }} size="xs" /> : null}
       <span className="min-w-0 flex-1">
-        <span className="block text-body font-semibold leading-[1.3] text-paper">
+        <span className="block text-body font-semibold leading-[1.3] text-ink">
           <T k="study.history.succession.title" />
         </span>
         <span className="mt-0.5 block font-sans text-ui leading-[1.35] text-quiet">
@@ -204,7 +204,7 @@ export function SuccessionDoor({ className = "" }: { className?: string }) {
 export function SuccessionLine({ lead }: { lead: ReactNode }) {
   const eras = successionByEra();
   return (
-    <section className="history-line bg-night px-5 pb-16 pt-5 md:px-8 md:pt-12" data-succession="">
+    <section className="history-line bg-page px-5 pb-16 pt-5 md:px-8 md:pt-12" data-succession="">
       <div className={`mx-auto w-full max-w-[760px] ${DESKTOP_READING.wide}`}>
         {lead}
 
@@ -216,7 +216,7 @@ export function SuccessionLine({ lead }: { lead: ReactNode }) {
           return (
             <section key={era} aria-labelledby={`succession-era-${era}`} className="pb-4">
               <div className="history-era-head -mx-5 border-b border-paper/8 px-5 md:-mx-8 md:px-8 lg:mx-0 lg:px-0" data-under-bar="">
-                <h2 id={`succession-era-${era}`} className="flex min-h-12 items-center gap-2.5 text-title-sm leading-tight text-paper">
+                <h2 id={`succession-era-${era}`} className="flex min-h-12 items-center gap-2.5 text-title-sm leading-tight text-ink">
                   <span className="min-w-0 text-balance">
                     <T k={eraKey(era, "label")} />
                   </span>
@@ -229,7 +229,7 @@ export function SuccessionLine({ lead }: { lead: ReactNode }) {
                 <div key={i}>
                   {i === 1 ? (
                     <p className="mb-2 mt-5 max-w-[600px] font-sans text-detail leading-[1.6] text-paper/75" data-succession-tradition="">
-                      <span className="font-semibold text-paper">
+                      <span className="font-semibold text-ink">
                         <T k="study.history.certainty.traditional-account.label" />.
                       </span>{" "}
                       <T k="study.history.succession.tradition" />
@@ -258,7 +258,7 @@ export function SuccessionLine({ lead }: { lead: ReactNode }) {
                 href={SUCCESSION_SOURCE.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center underline decoration-paper/25 underline-offset-4 hover:text-paper hover:decoration-paper/60 pointer-fine:min-h-0"
+                className="inline-flex min-h-11 items-center underline decoration-paper/25 underline-offset-4 hover:text-ink hover:decoration-paper/60 pointer-fine:min-h-0"
               >
                 {SUCCESSION_SOURCE_LABEL}
               </a>

@@ -75,7 +75,7 @@ function Arrow({
       href={`/bible/${target.slug}/${target.chapter}`}
       aria-label={label}
       // 40px drawn, 44 to the touch (.hit-44), as the dock's own arrows (ReaderDock).
-      className="hit-44 h-10 w-10 shrink-0 inline-flex items-center justify-center text-paper/85 hover:text-paper font-sans text-lede leading-none"
+      className="hit-44 h-10 w-10 shrink-0 inline-flex items-center justify-center text-paper/85 hover:text-ink font-sans text-lede leading-none"
     >
       {dir === "‹" ? <ChevronLeft size={20} className="rtl:-scale-x-100" /> : <ChevronLeft size={20} className="-scale-x-100 rtl:scale-x-100" />}
     </Link>
@@ -321,7 +321,7 @@ export function MobileChapterPill({
                 aria-haspopup="dialog"
                 onClick={() => setSheetOpen(true)}
                 aria-label={pickLabel}
-                className="flex h-11 min-w-0 items-center px-2 font-sans text-ui font-semibold leading-tight text-paper group-data-[fit=2]:h-auto group-data-[fit=2]:min-h-11 group-data-[fit=2]:py-1"
+                className="flex h-11 min-w-0 items-center px-2 font-sans text-ui font-semibold leading-tight text-ink group-data-[fit=2]:h-auto group-data-[fit=2]:min-h-11 group-data-[fit=2]:py-1"
               >
                 {/* Whole: at 1 it may take two lines, broken between words; at 2, the row its own, as many lines as it needs. */}
                 <span ref={nameRef} className="min-w-0 group-data-[fit=0]:truncate group-data-[fit=2]:[overflow-wrap:anywhere]">

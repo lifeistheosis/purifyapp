@@ -108,7 +108,7 @@ function FocusCard({ intent, on, onPick }: { intent: Intent; on: boolean; onPick
       data-intent={intent}
       onClick={() => onPick(intent)}
       // As wide as its name's longest word asks, and 90 at the least.
-      className="ob-pick set-focus-card relative flex w-min items-end overflow-hidden bg-night-soft text-start"
+      className="ob-pick set-focus-card relative flex w-min items-end overflow-hidden bg-card text-start"
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- a static
           export serves files as they are; next/image would add nothing. */}
@@ -125,7 +125,7 @@ function FocusCard({ intent, on, onPick }: { intent: Intent; on: boolean; onPick
       />
       {/* The page's own ground, so on Parchment it is a wash of paper with the ink on it, and there it comes up fuller (.set-focus-wash). */}
       <span aria-hidden className="set-focus-wash absolute inset-0 bg-gradient-to-b from-transparent from-30% to-night/90 pointer-events-none" />
-      <span className="relative px-2.5 pb-2 font-sans text-[12px] font-semibold leading-[1.2] text-paper words-halo">
+      <span className="relative px-2.5 pb-2 font-sans text-[12px] font-semibold leading-[1.2] text-ink words-halo">
         {t(`onboard.intent.${intent}`)}
       </span>
       {on ? (

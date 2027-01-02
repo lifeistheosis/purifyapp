@@ -41,8 +41,8 @@ export function SleepTimerSheet({ open, onClose, layer }: { open: boolean; onClo
                 onClose();
               }}
               className={cn(
-                "flex min-h-12 w-full items-center justify-between gap-3 text-start font-sans text-ui hover:text-paper",
-                on ? "font-semibold text-paper" : "text-paper/75",
+                "flex min-h-12 w-full items-center justify-between gap-3 text-start font-sans text-ui hover:text-ink",
+                on ? "font-semibold text-ink" : "text-paper/75",
               )}
             >
               {o.label}

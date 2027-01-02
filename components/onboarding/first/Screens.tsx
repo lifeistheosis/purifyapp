@@ -54,22 +54,22 @@ export function TodayChurch({ day, onBegin, onSkip }: { day: FrontDay | null; on
   const { t, locale } = useTranslate();
   const date = day && longDay(day.at, locale);
   return (
-    <div data-first-screen="today" className="dark-island flex min-h-full flex-1 flex-col bg-night text-paper">
+    <div data-first-screen="today" className="dark-island flex min-h-full flex-1 flex-col bg-page text-ink">
       <div className="fs-top relative z-10 flex shrink-0 items-center px-5 pb-px md:px-8">
-        <span className="flex h-[72px] flex-1 items-center gap-3 font-sans text-title-sm font-bold tracking-[-0.01em] text-paper">
+        <span className="flex h-[72px] flex-1 items-center gap-3 font-sans text-title-sm font-bold tracking-[-0.01em] text-ink">
           <span className="inline-flex size-9 items-center justify-center">
             <PurifyMark size={24} />
           </span>
           Purify
         </span>
-        <button type="button" onClick={onSkip} className="-me-3 inline-flex min-h-11 shrink-0 items-center rounded-pill px-3 font-sans text-caption font-medium text-paper">
+        <button type="button" onClick={onSkip} className="-me-3 inline-flex min-h-11 shrink-0 items-center rounded-pill px-3 font-sans text-caption font-medium text-ink">
           {t("onboard.skip")}
         </button>
       </div>
       {/* This screen is dark on every palette, so in Light too the picture runs under the bar. */}
       <div className="mist-hero flex-1" style={{ minHeight: 0, "--mist-under": "73px" } as CSSProperties}>
         <div className="mist-hero-stage" style={{ flexShrink: 1 }}>
-          <div className="mist-hero-picture bg-night">
+          <div className="mist-hero-picture bg-page">
             <div className="mist-hero-art">
               {/* The apps carry two of the front page's cuts under their own names, the phone's and the wide one a tablet needs;
                   the front page's own pictures stay out of their build. */}
@@ -100,7 +100,7 @@ export function TodayChurch({ day, onBegin, onSkip }: { day: FrontDay | null; on
                   LONG_TITLE.includes(locale)
                     ? "text-[min(30px,8vw)] md:max-w-[13em] md:text-[40px] lg:max-w-[11em] xl:text-[46px]"
                     : "text-[min(36px,9.6vw)] md:max-w-[11em] md:text-[40px] lg:max-w-[9em] lg:text-[48px] xl:text-[56px]",
-                  "whitespace-pre-line text-balance leading-[1.08] tracking-[-0.03em] text-paper md:[hyphens:manual] md:[overflow-wrap:normal] rtl:leading-[1.3] rtl:tracking-normal",
+                  "whitespace-pre-line text-balance leading-[1.08] tracking-[-0.03em] text-ink md:[hyphens:manual] md:[overflow-wrap:normal] rtl:leading-[1.3] rtl:tracking-normal",
                 )}
               >
                 {t("home.heroH1")}
@@ -123,7 +123,7 @@ export function TodayChurch({ day, onBegin, onSkip }: { day: FrontDay | null; on
             <span className="grid min-w-0 gap-3">
               {day ? <span className={cn(TRIM, "font-sans text-[13px] leading-[1.4] text-paper/70")}>{day.fast ? `${date} · ${t(`calendar.fast.${day.fast}.label`)}` : date}</span> : null}
               {day?.name ? (
-                <span lang="en" dir="ltr" className={cn(TRIM, "font-sans text-[15px] font-semibold leading-[1.4] text-paper rtl:text-right")}>
+                <span lang="en" dir="ltr" className={cn(TRIM, "font-sans text-[15px] font-semibold leading-[1.4] text-ink rtl:text-right")}>
                   {day.name}
                 </span>
               ) : null}
@@ -163,15 +163,15 @@ export function OnePrayer({ onAmen, onNotNow }: { onAmen: () => void; onNotNow: 
     <>
       <Picture src={PRAYER_PICTURE} alt={t("onboard.first.icon")} focus="50% 0%" />
       <Foot className="text-center">
-        <h1 id={HEADING} className="onboard-step-in text-[15px] text-paper" style={{ "--heading-weight": 500, animationDelay: "120ms" } as CSSProperties}>
+        <h1 id={HEADING} className="onboard-step-in text-[15px] text-ink" style={{ "--heading-weight": 500, animationDelay: "120ms" } as CSSProperties}>
           {t("onboard.day1.jesusPrayer.title")}
         </h1>
-        <p className="onboard-step-in mt-3 text-balance font-serif text-[29px] leading-[1.32] text-paper" style={{ animationDelay: "220ms" }}>
+        <p className="onboard-step-in mt-3 text-balance font-serif text-[29px] leading-[1.32] text-ink" style={{ animationDelay: "220ms" }}>
           <Whole of={breaths(t("prayers.today.jesusPrayerText")).map((said, i) => <Whole key={i} of={said} />)} />
         </p>
         <div className="fs-way onboard-step-in mt-8" style={{ animationDelay: "420ms" }}>
           <PrimaryButton onClick={onAmen}>{t("community.respond.amen")}</PrimaryButton>
-          <button type="button" onClick={onNotNow} className="mt-2 inline-flex min-h-11 items-center px-4 font-sans text-caption font-medium text-paper/70 transition-colors hover:text-paper">
+          <button type="button" onClick={onNotNow} className="mt-2 inline-flex min-h-11 items-center px-4 font-sans text-caption font-medium text-paper/70 transition-colors hover:text-ink">
             {t("onboard.reminders.notNow")}
           </button>
         </div>
@@ -198,7 +198,7 @@ export function Finish({ onPass }: { onPass: () => void }) {
       <span className="rule-complete-lamp">
         <PurifyMark size={64} />
       </span>
-      <span id={HEADING} data-finish-words="" className="mt-7 block text-balance px-8 font-sans text-[28px] font-bold leading-[1.15] tracking-[-0.02em] text-paper rtl:tracking-normal">
+      <span id={HEADING} data-finish-words="" className="mt-7 block text-balance px-8 font-sans text-[28px] font-bold leading-[1.15] tracking-[-0.02em] text-ink rtl:tracking-normal">
         {t("prayers.rope.glory")}
       </span>
     </button>
@@ -210,7 +210,7 @@ export function Account({ onWithout, onSend, onSignedIn }: { onWithout: () => vo
   const { t } = useTranslate();
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-6 pb-5 pt-5 md:flex-none md:my-auto md:py-10">
-      <h1 id={HEADING} className="onboard-step-in text-balance text-[30px] leading-[1.1] text-paper rtl:leading-[1.3]" style={{ animationDelay: "60ms" }}>
+      <h1 id={HEADING} className="onboard-step-in text-balance text-[30px] leading-[1.1] text-ink rtl:leading-[1.3]" style={{ animationDelay: "60ms" }}>
         {t("onboard.account.title")}
       </h1>
       <p className="onboard-step-in mt-3 font-sans text-ui leading-[1.6] text-paper/75" style={{ animationDelay: "120ms" }}>
@@ -233,12 +233,12 @@ export function FirstWeek({ week, today, first, onBegin }: { week: readonly Week
     <>
       <Picture src={picture.src} alt="" focus={picture.focus} short />
       <Foot>
-        <p className="onboard-step-in font-sans text-[15px] font-medium text-paper" style={{ animationDelay: "80ms" }}>
+        <p className="onboard-step-in font-sans text-[15px] font-medium text-ink" style={{ animationDelay: "80ms" }}>
           {t("onboard.week.title")} · {t("nav.today")}
         </p>
         <h1
           id={HEADING}
-          className="onboard-step-in mt-1.5 text-balance text-[36px] leading-[1.05] tracking-[-0.03em] text-paper rtl:leading-[1.3] rtl:tracking-normal"
+          className="onboard-step-in mt-1.5 text-balance text-[36px] leading-[1.05] tracking-[-0.03em] text-ink rtl:leading-[1.3] rtl:tracking-normal"
           style={{ "--heading-weight": 700, animationDelay: "140ms" } as CSSProperties}
         >
           {t(lead.titleKey)}
@@ -256,8 +256,8 @@ export function FirstWeek({ week, today, first, onBegin }: { week: readonly Week
             const sunday = step.key === "firstLiturgy";
             return (
               <li key={step.key} className="ob-rise flex min-h-[38px] items-center gap-4 py-1 font-sans text-ui leading-snug" style={{ animationDelay: `${320 + i * 50}ms` }}>
-                <span className={cn("w-11 shrink-0", sunday ? "font-semibold text-paper" : "text-paper/70")}>{names.format(new Date(`${dayAfter(today, i + 1)}T12:00:00Z`))}</span>
-                <span className={cn("min-w-0 flex-1", sunday ? "font-semibold text-paper" : "text-paper/85")}>{t(step.titleKey)}</span>
+                <span className={cn("w-11 shrink-0", sunday ? "font-semibold text-ink" : "text-paper/70")}>{names.format(new Date(`${dayAfter(today, i + 1)}T12:00:00Z`))}</span>
+                <span className={cn("min-w-0 flex-1", sunday ? "font-semibold text-ink" : "text-paper/85")}>{t(step.titleKey)}</span>
               </li>
             );
           })}

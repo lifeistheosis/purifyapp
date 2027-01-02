@@ -37,14 +37,14 @@ export function PrayersDayCard() {
       {day ? (
         <>
           <div className="mt-4 flex items-baseline gap-3">
-            <span className="font-heading text-display-sm font-semibold leading-none tabular-nums text-paper">
+            <span className="font-heading text-display-sm font-semibold leading-none tabular-nums text-ink">
               {day.today.getUTCDate()}
             </span>
             <span className="font-heading text-title-sm font-semibold text-paper/75">
               {new Intl.DateTimeFormat(dateLocale(locale), { month: "long", timeZone: "UTC" }).format(day.today)}
             </span>
           </div>
-          <p className="mt-4 font-sans text-ui leading-snug text-paper">
+          <p className="mt-4 font-sans text-ui leading-snug text-ink">
             {day.headline?.name ?? t("prayers.dayCard.fallback")}
           </p>
           <p className="mt-2 flex items-center gap-2 font-sans text-caption text-paper/55">

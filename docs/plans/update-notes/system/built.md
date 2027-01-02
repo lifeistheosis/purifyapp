@@ -402,6 +402,14 @@ Six shared rules made the browser work out every button or title of a page again
 - **A field in use** wore two lines on the same pixel, the old one over the new. It has one.
 - **The rows of a list with a search** (your parish, your patron saint) were 39 high; they are 44 and more. Both found by Community's chat.
 
+### The last pass: one set of names (January 2)
+
+- **The old names are gone from the pages.** `text-paper`, `bg-night`, `text-gold` and nine others, in some 180 files, say the role now: `text-ink`, `bg-page`, `text-accent` (`later/old-names.py`). Each old name already had the very color of its role in all 23 looks, so nothing looks different. They stay in the admin panel, on the website's front page where the accent is its own silver, and on the prayer rope, whose words are white on the wool in every look.
+- **Some 20 rules that named a look are values of the look now** (`scripts/looks-css.mjs`): how a drawing is printed (`--print-dark`, `--print-light`, `--print-melt`), the ground of a screen that is dark by design (`--stage`), how far back the lines around a prayer stand and the light behind it. A look added later has them without a word in any page's file.
+- **What still names a look, 92 rules:** the calendar's feasts and a reader's highlights (43), which stay; and pictures that are cut otherwise where a light look's bar is solid, the pearl of the Plus pill, the first launch's ground and Night sky's stars.
+- **`lib/looks/__tests__/byHand.test.ts`**: a page with more colors typed by hand than it had fails, and is told which name to say. On a picture, or for a thing with a color of its own, the count goes into `lib/looks/by-hand.json` with a word beside it in the code. `node scripts/by-hand.mjs` says what is left: in ten hours of January 1 and 2 it fell from 6,469 shares and 1,110 colors to 1,212 and 496.
+- **`checks/colors.mjs`** holds every color of every thing on every page beside the one before, in every look, also under the fold. On 92 pages, screens and sheets of the app in all 23 looks, 1,486,421 readings on the commit Android 131 was cut from: none has another color. The website too, 13 addresses at two widths in three looks: none.
+
 ### Each page, as it lands
 
 The app's export at the branch's `f0d840f5e4`, January 2. `checks/landed.mjs`, `checks/unseen.mjs`, `checks/wrap.mjs`, `checks/wide.mjs`.
@@ -413,6 +421,9 @@ The app's export at the branch's `f0d840f5e4`, January 2. `checks/landed.mjs`, `
 | A chant while it sings | Dark, Candlelight, Councils, Night sky, Light, Christmas, Marble, Roses | It holds |
 | Orthodox History: its ages, one age, one event; Start here, one question, Your first Liturgy | Dark, Councils, Night sky, Mosaic, Light, Marble, Roses, Christmas at 434; Roses at 768, 964 by 434, 1280, 1920, in Arabic and at twice the letters | They hold. Two titles of History stood with the lines of a paragraph at twice the letters (1.55): 1.2 now |
 | A saint and a council with the picture begun lower | All 23 looks at 434 | They hold |
+| The councils, Find a parish, Pray together (its page, one request, asking), the profile's editor, Your Vault | Dark, Councils, Mosaic, Light, Roses, Christmas at 434; Roses or Light at 768, 964 by 434, 1280, in Arabic and at twice the letters | They hold |
+| From Christ to today and one Church's line, a new post, the voices (with made-up recordings) | Dark, Councils, Mosaic, Light, Roses, Christmas at 434 | They hold |
+| Purify Plus, You with the Vault's door, Ambience over the prayer rope | Dark, Mosaic, Light, Roses at 434; Ambience at 768 and 964 by 434 too | They hold |
 | The Library, a theology study under its whole icon, the reading plans, an invitation for Sunday, Chants | Dark, Councils, Night sky, Mosaic, Light, Marble, Roses, Christmas at 434 | They hold |
 | The player's small bar and its full page | Dark, Night sky, Mosaic, Light, Marble, Roses, Christmas at 434 | They hold: the full page is dark in the light looks, as its plan says |
 | "What will you learn?", a practice, and 26 other sheets and lists | Dark and Roses at 434 (`checks/sheets.mjs`) | They hold |

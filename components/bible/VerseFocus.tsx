@@ -245,7 +245,7 @@ export function VerseFocus({
               <p
                 lang={textLang}
                 dir={textDir(textLang)}
-                className={"mt-2.5 font-serif text-[22px] leading-[1.55] text-paper" + (onWord ? " verse-ghost-words" : "")}
+                className={"mt-2.5 font-serif text-[22px] leading-[1.55] text-ink" + (onWord ? " verse-ghost-words" : "")}
                 onClick={
                   onWord
                     ? (e) => {

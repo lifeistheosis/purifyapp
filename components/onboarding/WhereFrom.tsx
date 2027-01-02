@@ -61,9 +61,9 @@ export function WhereFrom({
       type="button"
       aria-pressed={answer === "prefer-not"}
       onClick={onPreferNot}
-      className={`onboard-step-in inline-flex min-h-11 items-center rounded-pill px-4 font-sans text-caption transition-colors hover:text-paper ${
+      className={`onboard-step-in inline-flex min-h-11 items-center rounded-pill px-4 font-sans text-caption transition-colors hover:text-ink ${
         says ? "mt-0.5" : "mt-2"
-      } ${answer === "prefer-not" ? "text-paper" : "text-paper/50"}`}
+      } ${answer === "prefer-not" ? "text-ink" : "text-paper/50"}`}
       style={{ animationDelay: "560ms" }}
     >
       {t("onboard.background.prefer-not")}
@@ -72,12 +72,12 @@ export function WhereFrom({
 
   return (
     <div className="flex flex-1 flex-col items-center text-center md:flex-none">
-      <span aria-hidden className="ob-wf-cross onboard-step-in mb-[22px] text-paper" style={{ animationDelay: "40ms" }}>
+      <span aria-hidden className="ob-wf-cross onboard-step-in mb-[22px] text-ink" style={{ animationDelay: "40ms" }}>
         <Cross size={30} strokeWidth={1.5} />
       </span>
       <h2
         id={`${id}q`}
-        className="onboard-step-in text-balance text-[27px] leading-[1.15] text-paper"
+        className="onboard-step-in text-balance text-[27px] leading-[1.15] text-ink"
         style={{ animationDelay: "100ms" }}
       >
         {t("onboard.background.title")}
@@ -113,9 +113,9 @@ export function WhereFrom({
       <div aria-live="polite" className="w-full">
         {says ? (
           <p key={says} className="ob-says mx-auto mt-[18px] max-w-[280px] font-sans text-ui leading-[1.5] text-paper/80">
-            <span aria-hidden className="ob-says-ln mx-auto mb-3 block h-[1.5px] w-[26px] bg-paper" />
+            <span aria-hidden className="ob-says-ln mx-auto mb-3 block h-[1.5px] w-[26px] bg-ink" />
             {before}
-            <b className="font-semibold text-paper">{t(`onboard.background.start.${says}`)}</b>
+            <b className="font-semibold text-ink">{t(`onboard.background.start.${says}`)}</b>
             {after}
           </p>
         ) : null}
@@ -146,13 +146,13 @@ export function WhereFrom({
  */
 export function WhereFromSky() {
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden text-paper">
+    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden text-ink">
       {/* From the line's start, as the intro's stars are, so the sky carries on star for star in Arabic too. */}
       <div className="ob-wf-stars">
         {HORIZON_STARS.map((s) => (
           <i
             key={`${s.left}${s.top}`}
-            className="absolute rounded-full bg-paper"
+            className="absolute rounded-full bg-ink"
             style={{ insetInlineStart: s.left, top: s.top, width: s.size, height: s.size, opacity: s.opacity, animationDelay: `${s.delay}ms` }}
           />
         ))}

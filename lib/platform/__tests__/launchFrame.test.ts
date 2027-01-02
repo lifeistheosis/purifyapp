@@ -81,12 +81,12 @@ describe("the intro", () => {
     // where night is the light page, dark-island hands the night back. And
     // no colour written out, so each dark palette draws it in its own, with
     // no yellow or gold at all.
-    expect(cover).toMatch(/class="dark-island [^"]*\bbg-night\b/);
+    expect(cover).toMatch(/class="dark-island [^"]*\bbg-page\b/);
     expect(shapes).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgb\(|hsl\(/);
     expect(shapes).not.toMatch(/gold|yellow|amber|festal/);
     const classes = [...shapes.matchAll(/class="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/));
     const shades = new Set(classes.map((c) => /^(?:bg|text|border|fill|stroke)-([a-z]+(?:-[a-z]+)?)(?:\/\d+)?$/.exec(c)?.[1]).filter(Boolean));
-    expect([...shades].sort()).toEqual(["night", "paper"]);
+    expect([...shades].sort()).toEqual(["ink", "page"]);
     expect(shapes).toContain("fill:var(--color-night)");
   });
 

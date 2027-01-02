@@ -131,7 +131,7 @@ export function UnreadDot() {
   return (
     <span
       aria-hidden
-      className="absolute -end-0.5 -top-0.5 flex h-[9px] w-[9px] items-center justify-center rounded-full bg-crimson ring-2 ring-night-soft"
+      className="absolute -end-0.5 -top-0.5 flex h-[9px] w-[9px] items-center justify-center rounded-full bg-crimson ring-2 ring-card"
     />
   );
 }
@@ -371,7 +371,7 @@ export function NotificationsInbox({
               className={cn(
                 "relative inline-flex size-9 shrink-0 items-center justify-center rounded-full ring-1 ring-inset",
                 isNew
-                  ? "bg-paper/[0.1] text-paper ring-paper/25"
+                  ? "bg-paper/[0.1] text-ink ring-paper/25"
                   : "bg-paper/[0.05] text-paper/60 ring-paper/10",
               )}
             >
@@ -379,11 +379,11 @@ export function NotificationsInbox({
               {/* New since the reader last looked: a white dot, softly lit
                   (the owner's accent, never a colour). */}
               {isNew ? (
-                <span className="absolute -end-0.5 -top-0.5 size-2.5 rounded-full bg-paper ring-2 ring-night" />
+                <span className="absolute -end-0.5 -top-0.5 size-2.5 rounded-full bg-ink ring-2 ring-page" />
               ) : null}
             </span>
             <span className="min-w-0 flex-1">
-              <span className={cn("block font-sans text-detail", isNew ? "text-paper" : "text-paper/85")}>
+              <span className={cn("block font-sans text-detail", isNew ? "text-ink" : "text-paper/85")}>
                 <NoticeLine n={n} />
               </span>
               {n.excerpt ? (
@@ -491,7 +491,7 @@ export function NotificationsInbox({
               onClick={() => setAll((v) => !v)}
               aria-expanded={all}
               aria-controls="inbox-readers"
-              className="hit-44 mt-2.5 px-1 font-sans text-detail font-semibold text-paper/65 transition-colors hover:text-paper"
+              className="hit-44 mt-2.5 px-1 font-sans text-detail font-semibold text-paper/65 transition-colors hover:text-ink"
             >
               {all ? t("community.showLess") : `${t("common.seeAll")} (${readers.length})`}
             </button>

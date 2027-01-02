@@ -29,7 +29,7 @@ export function VolumeControl({ className }: { className?: string }) {
         aria-pressed={muted}
         aria-label={t("player.mute")}
         onClick={() => setVolume(afterMuteTap(volume))}
-        className="tap-press grid size-11 shrink-0 place-items-center rounded-full text-paper/75 hover:bg-paper/[0.06] hover:text-paper"
+        className="tap-press grid size-11 shrink-0 place-items-center rounded-full text-paper/75 hover:bg-paper/[0.06] hover:text-ink"
       >
         <Volume level={speakerFor(volume)} size={20} />
       </button>

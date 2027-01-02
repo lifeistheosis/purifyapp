@@ -95,7 +95,7 @@ export default async function HistoryEventPage({ params }: { params: Promise<{ s
         revealTitleOn="event-title"
         trailing={<EventBarActions meta={meta} />}
       />
-      <section className="history-line bg-night px-5 pb-16 pt-5 md:px-8 md:pt-12">
+      <section className="history-line bg-page px-5 pb-16 pt-5 md:px-8 md:pt-12">
         <div className={`mx-auto w-full max-w-[760px] ${DESKTOP_READING.wide}`}>
           <EventPictures picture={picture} gallery={gallery} carry={eventCarry(meta.slug)} className="mb-7" />
           <KeepPlace slug={meta.slug} />

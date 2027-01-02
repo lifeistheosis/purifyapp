@@ -24,7 +24,7 @@ import { TodayMasthead } from "@/components/prayers/TodayMasthead";
 import { TodayPersonalRail } from "@/components/prayers/TodayPersonalRail";
 
 const QUIET_LINK =
-  "rounded-sm font-sans text-detail text-paper/60 underline decoration-paper/25 underline-offset-4 transition-colors duration-200 hover:text-paper hover:decoration-paper/60 focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-4";
+  "rounded-sm font-sans text-detail text-paper/60 underline decoration-paper/25 underline-offset-4 transition-colors duration-200 hover:text-ink hover:decoration-paper/60 focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-4";
 
 /** A quiet link on a line of its own: 44px tall to a finger, its words in the middle. */
 const TALL = "inline-flex min-h-11 items-center";
@@ -113,7 +113,7 @@ export function PrayersTodayClient({ verse, first = null }: { verse?: ReactNode;
     : ({ "--tone": TONE_RGB.muted } as CSSProperties);
 
   return (
-    <div className="relative min-h-screen bg-night" style={toneStyle}>
+    <div className="relative min-h-screen bg-page" style={toneStyle}>
       {first}
 
       {/* max-w and px match components/nav/AppNav.tsx and

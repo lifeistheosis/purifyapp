@@ -26,6 +26,12 @@ const where = (id) => {
   return `html[${PALETTES.includes(id) ? "data-reading-mode" : "data-look"}="${id}"],\n[data-tile="${id}"]`;
 };
 
+/** A prayer being prayed, line by line: how far back the lines around it stand, and its own lines not yet said. The most
+    that still reads at 4.6:1 on the look's page (lib/prayers/__tests__/prayerLight.test.ts does the sums). */
+const STEP = { default: [0.58, 0.7], black: [0.58, 0.7], candlelight: [0.68, 0.78], blush: [0.83, 0.89], dark: [0.62, 0.74], light: [0.8, 0.86] };
+/** The light behind the prayers, and its breath, as shares of the ink: in the looks that have it. */
+const GLOW = { default: ["6%", "3%"], black: ["6%", "3%"], candlelight: ["6%", "3%"], monastery: ["5%", "2%"], councils: ["3.5%", "1.5%"], cappadocian: ["3.5%", "1.5%"] };
+
 const file = (f) => `url("/${f.includes("/") ? f : `themes/${f}`}")`;
 const flower = (name) => file(`share/flowers/${name}.webp`);
 // A plate stands free, in the middle; a foot grows from the edge under it, at the page's full width.
@@ -83,10 +89,17 @@ function block(id, r) {
   const g = SIGN[id] ?? { tile: "none", end: "none", h: 0, gap: 0 };
   const [mark, w, h, over] = g.mark === true ? [g.end, "min(348px, 100%)", "132px", "6px"] : (g.mark ?? LINE);
   const ground = g.mark === true ? "var(--page)" : g.mark ? "transparent" : "color-mix(in srgb, var(--ink) 25%, transparent)";
+  const light = r.family === "light";
+  const [rest, unlit] = STEP[id] ?? STEP[r.family];
+  const [pool, breath] = GLOW[id] ?? [];
   const lines = [
     NAMES.map((k) => `--${k}: ${r[k]};`).join(" "),
     `--sheet-on: var(--${grey ? "page" : "card"}); --sheet-edge: ${grey ? "var(--line)" : "transparent"}; --shade: ${r.shade}; --scrim: rgb(0 0 0 / ${r.family === "light" ? 0.4 : 0.6}); --print: ${grey ? "none" : "block"}; --file: ${grey ? "visible" : "hidden"};`,
     `--light: ${r.family === "light" ? 1 : 0}; --tab: var(--${g.tab ?? "ink"});`,
+    // A drawing is printed in two inks: its dark half and its light half. On paper the ink is the dark one, and the light one
+    // is the card it lies on, or the page it melts into. --stage is the ground of a screen that is dark by design.
+    `--print-dark: var(--${light ? "ink" : "page"}); --print-light: var(--${light ? "card" : "ink"}); --print-melt: var(--${light ? "page" : "ink"}); --stage: ${id === "default" ? "#000000" : "var(--page)"};`,
+    `--prayer-rest: ${rest}; --prayer-unlit: ${unlit}; --prayer-glow: ${pool ? "block" : "none"}; --prayer-pool: ${pool ?? "0%"}; --prayer-breath: ${breath ?? "0%"};`,
     `--sign: ${g.tile};`,
     `--end: ${g.end};`,
     `--end-h: ${typeof g.h === "number" ? `${g.h}px` : g.h}; --end-gap: ${g.gap}px; --end-melt: ${g.melt ?? "none"}; --end-paper: ${g.paper ? "var(--page)" : "transparent"}; --end-blend: ${g.paper ? "multiply" : "normal"};`,

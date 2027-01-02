@@ -147,7 +147,7 @@ export function ActionMenu({
           glyph
             ? "h-8 min-w-8 gap-1.5 px-1.5 font-sans text-ui font-semibold"
             : size === "lg"
-              ? "size-11 border border-paper/15 bg-paper/[0.07] text-paper"
+              ? "size-11 border border-paper/15 bg-paper/[0.07] text-ink"
               : size === "md"
                 ? "size-9 border border-line bg-fill text-ink"
                 : "size-8",

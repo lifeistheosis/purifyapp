@@ -81,7 +81,7 @@ export function EventPictures({
             pan={i === 0}
             priority={i === 0}
             // Reached by Tab, one picture at a time, and brought into view as it is.
-            className="rounded-[12px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
+            className="rounded-[12px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             tabIndex={0}
             label={t("study.history.pictureOf", { index: i + 1, total: all.length })}
           />

@@ -141,7 +141,7 @@ export function TextPill({
               lang={nameLang}
               dir={textDir(nameLang)}
               className={cn(
-                "flex h-11 min-w-0 items-center font-sans text-ui font-semibold leading-tight text-paper",
+                "flex h-11 min-w-0 items-center font-sans text-ui font-semibold leading-tight text-ink",
                 turns ? "px-2" : "ps-3 pe-1",
               )}
             >
@@ -176,7 +176,7 @@ function PillArrow({ step, label, back }: { step: TextStep; label: string; back:
       aria-label={label}
       className={cn(
         "hit-44 inline-flex h-10 w-10 shrink-0 items-center justify-center",
-        step ? "text-paper/85 hover:text-paper" : "text-paper/25",
+        step ? "text-paper/85 hover:text-ink" : "text-paper/25",
       )}
     >
       <ChevronLeft size={20} className={back ? "rtl:-scale-x-100" : "-scale-x-100 rtl:scale-x-100"} />

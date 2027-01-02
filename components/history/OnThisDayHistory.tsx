@@ -38,7 +38,7 @@ export function OnThisDayHistory({
           <Link
             key={e.slug}
             href={`/history/${e.slug}`}
-            className="ui-card tap-press block px-5 py-4 motion-safe:transition-colors motion-safe:duration-200 focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-4"
+            className="ui-card tap-press block px-5 py-4 motion-safe:transition-colors motion-safe:duration-200 focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-4"
           >
             <p className="font-sans text-caption font-semibold text-paper/60">
               {e.displayDate}
@@ -52,7 +52,7 @@ export function OnThisDayHistory({
             </p>
             {/* Was a <p className="font-heading font-semibold">: heading appearance
                 without heading semantics. */}
-            <h3 className="mt-1 text-title-sm text-paper leading-snug">
+            <h3 className="mt-1 text-title-sm text-ink leading-snug">
               {e.title}
             </h3>
             <p className="mt-1 font-serif text-detail text-paper/60 leading-[1.55]">

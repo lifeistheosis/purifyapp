@@ -108,7 +108,7 @@ export function Footer() {
  ];
 
  return (
-  <footer data-site-foot="" className="bg-night border-t border-white/8">
+  <footer data-site-foot="" className="bg-page border-t border-white/8">
    <div className="mx-auto max-w-[1240px] px-5 md:px-8 pt-6 pb-10 md:py-20">
     {/* Phones: the groups as headings in two columns that open on a
         tap, so the whole footer fits one screen (the owner, 2026-09-30: "too
@@ -136,7 +136,7 @@ export function Footer() {
            href={l.href}
            target={l.external ? "_blank" : undefined}
            rel={l.external ? "noopener noreferrer" : undefined}
-           className="flex min-h-11 w-full items-center font-sans text-ui text-paper/75 hover:text-paper transition-colors duration-150"
+           className="flex min-h-11 w-full items-center font-sans text-ui text-paper/75 hover:text-ink transition-colors duration-150"
           >
            {l.label}
           </Link>
@@ -161,7 +161,7 @@ export function Footer() {
            href={l.href}
            target={l.external ? "_blank" : undefined}
            rel={l.external ? "noopener noreferrer" : undefined}
-           className="hit-44 inline-flex min-h-11 items-center font-sans text-ui text-paper/75 hover:text-paper transition-colors duration-150 pointer-fine:min-h-0"
+           className="hit-44 inline-flex min-h-11 items-center font-sans text-ui text-paper/75 hover:text-ink transition-colors duration-150 pointer-fine:min-h-0"
           >
            {l.label}
            {l.external && (
@@ -194,7 +194,7 @@ export function Footer() {
        target="_blank"
        rel="noopener noreferrer"
        aria-label="Discord"
-       className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-link/35 bg-link/[0.06] px-4 py-2 font-sans text-detail text-link hover:bg-link/[0.12] hover:border-link/55 hover:text-paper transition-colors"
+       className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-link/35 bg-link/[0.06] px-4 py-2 font-sans text-detail text-link hover:bg-link/[0.12] hover:border-link/55 hover:text-ink transition-colors"
       >
        <Discord size={14} />
        <span>{t("footer.discord")}</span>
@@ -204,7 +204,7 @@ export function Footer() {
        target="_blank"
        rel="noopener noreferrer"
        aria-label="Instagram"
-       className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-social-ig/40 bg-social-ig/[0.07] px-4 py-2 font-sans text-detail text-social-ig hover:bg-social-ig/[0.13] hover:border-social-ig/65 hover:text-paper transition-colors"
+       className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-social-ig/40 bg-social-ig/[0.07] px-4 py-2 font-sans text-detail text-social-ig hover:bg-social-ig/[0.13] hover:border-social-ig/65 hover:text-ink transition-colors"
       >
        <Instagram size={14} />
        <span dir="ltr">@purifymylife</span>
@@ -214,7 +214,7 @@ export function Footer() {
        target="_blank"
        rel="noopener noreferrer"
        aria-label="TikTok"
-       className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-paper/30 bg-paper/[0.06] px-4 py-2 font-sans text-detail text-paper/85 hover:bg-paper/[0.12] hover:border-paper/50 hover:text-paper transition-colors"
+       className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-paper/30 bg-paper/[0.06] px-4 py-2 font-sans text-detail text-paper/85 hover:bg-paper/[0.12] hover:border-paper/50 hover:text-ink transition-colors"
       >
        <TikTok size={14} />
        <span dir="ltr">@purify.app</span>
@@ -224,7 +224,7 @@ export function Footer() {
        target="_blank"
        rel="noopener noreferrer"
        aria-label="Reddit"
-       className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-social-reddit/40 bg-social-reddit/[0.07] px-4 py-2 font-sans text-detail text-social-reddit hover:bg-social-reddit/[0.13] hover:border-social-reddit/65 hover:text-paper transition-colors"
+       className="inline-flex min-h-11 items-center gap-2 rounded-pill border border-social-reddit/40 bg-social-reddit/[0.07] px-4 py-2 font-sans text-detail text-social-reddit hover:bg-social-reddit/[0.13] hover:border-social-reddit/65 hover:text-ink transition-colors"
       >
        <Reddit size={14} />
        <span dir="ltr">@purifymylife</span>
@@ -243,7 +243,7 @@ export function Footer() {
      <div className="sm:flex-1 max-md:hidden">
       <Link
        href="/"
-       className="hit-44 inline-flex items-center font-sans text-lede font-bold tracking-[-0.01em] text-paper"
+       className="hit-44 inline-flex items-center font-sans text-lede font-bold tracking-[-0.01em] text-ink"
       >
        Purify
       </Link>

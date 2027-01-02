@@ -37,7 +37,7 @@ export async function FrontPath({ messages, locale, ratings, reviews }: { messag
     new Intl.DateTimeFormat(dateLocale(locale), { ...parts, timeZone: "UTC" }).format(new Date(`${day}T12:00:00Z`));
   const after = chant ? 3 : 2;
   return (
-    <PathNight className="path dark-island bg-night text-paper">
+    <PathNight className="path dark-island bg-page text-ink">
       <PathStage>
         <PathApostles index={0} messages={messages} long={long} />
         <PathLearn index={1} long={long} alts={pathPictures()} />

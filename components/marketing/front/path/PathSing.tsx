@@ -66,7 +66,7 @@ export function PathSing({ index, long, chant, alt }: { index: number; long: boo
               </Link>
             )}
             <p className="font-sans">
-              <Link href={href} prefetch={false} className="relative -my-2 inline-flex min-h-11 items-center text-[15px] font-medium text-paper transition-colors hover:text-paper/70 motion-reduce:transition-none">
+              <Link href={href} prefetch={false} className="relative -my-2 inline-flex min-h-11 items-center text-[15px] font-medium text-ink transition-colors hover:text-paper/70 motion-reduce:transition-none">
                 {title}
               </Link>
               {chant.variant.performer ? <span className={cn(LABEL, "-mt-2 block")}>{t("chants.sungBy", { name: chant.variant.performer })}</span> : null}
@@ -88,7 +88,7 @@ export function PathSing({ index, long, chant, alt }: { index: number; long: boo
 }
 
 const ROUND =
-  "tap-press grid size-16 shrink-0 place-items-center rounded-full bg-paper text-night transition-opacity motion-reduce:transition-none disabled:opacity-40";
+  "tap-press grid size-16 shrink-0 place-items-center rounded-full bg-accent text-on transition-opacity motion-reduce:transition-none disabled:opacity-40";
 
 /** The chant's lines two by two, as they are sung: a half of a verse, and its Alleluia. */
 function coupletsOf(chant: PathChant): string[][] {
@@ -142,7 +142,7 @@ function SungWords({ chant, couplets }: { chant: PathChant; couplets: readonly s
         return (
           <span key={half} lang={variant.language} dir={textDir(variant.language)} className="block rtl:text-right">
             {wordsOf(text).map((w, i) => (
-              <span key={i} className={cn("transition-colors duration-200 motion-reduce:transition-none", i <= litTo && "text-paper")}>
+              <span key={i} className={cn("transition-colors duration-200 motion-reduce:transition-none", i <= litTo && "text-ink")}>
                 {/* A line of its own each: the space is for whoever hears them, and for a search engine. */}
                 {i || half ? ` ${w}` : w}
               </span>

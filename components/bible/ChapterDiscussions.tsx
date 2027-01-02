@@ -68,7 +68,7 @@ export function ChapterDiscussions({ book, bookName, chapter }: { book: string; 
   const words = (name: string, line: string) => (
     <>
       <span className="min-w-0 flex-1">
-        <span className="block font-sans text-ui font-semibold leading-snug text-paper">{name}</span>
+        <span className="block font-sans text-ui font-semibold leading-snug text-ink">{name}</span>
         <span className="mt-0.5 block font-sans text-detail leading-snug text-paper/60">{line}</span>
       </span>
       <ChevronRight size={16} className="shrink-0 text-paper/55 rtl:-scale-x-100" />

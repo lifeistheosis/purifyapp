@@ -64,7 +64,7 @@ export function TopBarStreak() {
         ) : (
           <LivingFlame size={20} tier={tier} fire={waits ? "day" : moment ? "kept" : "low"} breaths={today ? 3 : 0} />
         )}
-        {days > 0 ? <span className={state === "lit" ? "text-paper" : "text-paper/75"}>{days}</span> : null}
+        {days > 0 ? <span className={state === "lit" ? "text-ink" : "text-paper/75"}>{days}</span> : null}
       </button>
       <StreakSheet open={open} onClose={() => setOpen(false)} />
     </>

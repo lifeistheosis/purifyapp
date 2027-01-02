@@ -35,7 +35,7 @@ describe("the streak at the top right", () => {
   it("shows no zero once a streak has lapsed, by the flame or in its sheet", () => {
     // Before the flame leaps the bar still shows the days before today, and on the very first day there are none.
     expect(STREAK).toContain("const days = waits ? view.current - 1 : view.current;");
-    expect(STREAK).toContain('{days > 0 ? <span className={state === "lit" ? "text-paper" : "text-paper/75"}>{days}</span> : null}');
+    expect(STREAK).toContain('{days > 0 ? <span className={state === "lit" ? "text-ink" : "text-paper/75"}>{days}</span> : null}');
     const sheet = read("components/streak/StreakSheet.tsx");
     expect(sheet).toMatch(/\{view\.current > 0 \? \(\s*<>\s*<Count days=\{view\.current\}/);
     expect(sheet).toContain('seen.current > 0 ? "streak.notYet" : "streak.start"');

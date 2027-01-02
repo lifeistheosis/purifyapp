@@ -44,8 +44,8 @@ export function BookmarkEventButton({
         })
       }
       className={cn(
-        `tap-press ${TOP_PLATE} motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper`,
-        saved ? "text-paper" : "text-paper/70 hover:text-paper",
+        `tap-press ${TOP_PLATE} motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink`,
+        saved ? "text-ink" : "text-paper/70 hover:text-ink",
       )}
     >
       <Bookmark {...TOP_ICON} filled={saved} />

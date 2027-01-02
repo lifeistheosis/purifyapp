@@ -56,7 +56,7 @@ export function FeaturedTodayDesktop({
             <p className="font-sans text-caption font-semibold text-paper/55">
               {t("discover.tile.topics")}
             </p>
-            <h3 className="mt-2 text-title-sm leading-snug text-paper">{topic.title}</h3>
+            <h3 className="mt-2 text-title-sm leading-snug text-ink">{topic.title}</h3>
             {topic.definition ? (
               <p className="mt-1.5 font-sans text-detail text-paper/65 leading-[1.55] line-clamp-2">
                 {firstSentence(topic.definition)}
@@ -72,7 +72,7 @@ export function FeaturedTodayDesktop({
             <p className="font-sans text-caption font-semibold text-paper/55">
               {t("discover.tile.councils")}
             </p>
-            <h3 className="mt-2 text-title-sm leading-snug text-paper">{council.byname}</h3>
+            <h3 className="mt-2 text-title-sm leading-snug text-ink">{council.byname}</h3>
             <p className="mt-1.5 font-sans text-detail text-paper/65 leading-[1.55]">
               {council.year} · {council.location}
             </p>

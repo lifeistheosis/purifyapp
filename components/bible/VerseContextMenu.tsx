@@ -135,15 +135,15 @@ export function VerseContextMenu({
  it.disabled
  ? "text-paper/30 cursor-not-allowed"
  : it.destructive
- ? "text-paper/85 hover:bg-crimson/20 hover:text-crimson-soft"
- : "text-paper/85 hover:bg-paper/8 hover:text-paper",
+ ? "text-paper/85 hover:bg-crimson/20 hover:text-red"
+ : "text-paper/85 hover:bg-paper/8 hover:text-ink",
  )}
  >
  <span className="flex min-w-0 items-center gap-2.5">
  {it.lead}
  <span className="truncate">{it.label}</span>
  </span>
- {it.checked ? <Check size={15} className="shrink-0 text-paper" /> : null}
+ {it.checked ? <Check size={15} className="shrink-0 text-ink" /> : null}
  {it.hint && (
  <span className="shrink-0 font-sans text-eyebrow text-paper/45 tabular-nums">
  {it.hint}

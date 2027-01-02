@@ -392,7 +392,7 @@ export function FirstSteps({
       data-fs-wide=""
       onScroll={markMoved}
       className={cn(
-        "fs-in fixed inset-0 isolate z-[100] flex flex-col bg-night text-paper outline-none [overflow-anchor:none]",
+        "fs-in fixed inset-0 isolate z-[100] flex flex-col bg-page text-ink outline-none [overflow-anchor:none]",
         // Every step scrolls whole when the window is lower than what it holds: a phone on its side, or text made large.
         "overflow-y-auto safe-pb-edge",
         exiting && "ob-exit",
@@ -407,7 +407,7 @@ export function FirstSteps({
             type="button"
             onClick={back}
             aria-label={t("onboard.back")}
-            className={cn("inline-flex size-11 shrink-0 items-center justify-center rounded-full text-paper transition-colors rtl:-scale-x-100", !before && !leaves && "invisible")}
+            className={cn("inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink transition-colors rtl:-scale-x-100", !before && !leaves && "invisible")}
           >
             <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden>
               <path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -416,7 +416,7 @@ export function FirstSteps({
           <span aria-hidden className={cn("mx-auto flex max-w-md flex-1 gap-1.5 transition-opacity duration-300 motion-reduce:transition-none", !question && "opacity-0")}>
             {[1, 2, 3].map((n) => (
               <span key={n} className="h-1 flex-1 overflow-hidden rounded-full bg-paper/16">
-                <span className={cn("fs-part block h-full rounded-full bg-paper", question && n <= question ? "" : "fs-part-ahead")} />
+                <span className={cn("fs-part block h-full rounded-full bg-ink", question && n <= question ? "" : "fs-part-ahead")} />
               </span>
             ))}
           </span>
@@ -424,7 +424,7 @@ export function FirstSteps({
             type="button"
             onClick={skip}
             disabled={!skippable}
-            className="inline-flex min-h-11 shrink-0 items-center rounded-pill px-3 font-sans text-caption font-medium text-paper transition-colors disabled:invisible"
+            className="inline-flex min-h-11 shrink-0 items-center rounded-pill px-3 font-sans text-caption font-medium text-ink transition-colors disabled:invisible"
           >
             {t("onboard.skip")}
           </button>

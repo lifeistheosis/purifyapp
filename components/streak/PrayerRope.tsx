@@ -59,10 +59,10 @@ export function PrayerRope({
 
 function knotLook(knot: Knot, pulse: boolean): string {
   // Today kept: filled and larger. Its size tells it, never a glow (his rule "No spotlight, no glow").
-  if (knot.today && knot.state === "kept") return "size-[17px] rounded-full bg-paper";
+  if (knot.today && knot.state === "kept") return "size-[17px] rounded-full bg-ink";
   const knotted = "mt-0.5 size-[13px] rounded-full";
-  if (knot.state === "kept") return cn(knotted, "bg-paper");
+  if (knot.state === "kept") return cn(knotted, "bg-ink");
   if (knot.state === "saved") return cn(knotted, "border-[1.5px] border-paper/45 bg-paper/30");
-  if (knot.today) return cn(knotted, "border-[1.5px] border-paper/55 bg-night", pulse && "rope-knot-pulse");
-  return cn(knotted, "border-[1.5px] border-paper/28 bg-night");
+  if (knot.today) return cn(knotted, "border-[1.5px] border-paper/55 bg-page", pulse && "rope-knot-pulse");
+  return cn(knotted, "border-[1.5px] border-paper/28 bg-page");
 }

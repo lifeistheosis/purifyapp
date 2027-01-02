@@ -81,7 +81,7 @@ describe("how a page arrives is known at its first draw, so it is styled once", 
     expect(code("components/nav/RouteTransition.tsx")).toContain("useEffect(() => pageOpened(), []);");
     expect(code("components/nav/RouteFade.tsx")).toContain('useState(() => (over ? undefined : isReturning() ? "back" : bySwitch() && canMove() ? "in" : undefined))');
     // Today, outside the (app) group, is whole every time, as the app starts too.
-    expect(code("components/today/TodayMobileV3.tsx")).toContain('<div data-arrives-whole="" className="flex flex-col bg-night">');
+    expect(code("components/today/TodayMobileV3.tsx")).toContain('<div data-arrives-whole="" className="flex flex-col bg-page">');
   });
 
   it("and is asked only of what the server did not draw: a part React takes over late is not a page switch", () => {

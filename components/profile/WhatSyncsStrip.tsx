@@ -31,7 +31,7 @@ export function WhatSyncsStrip() {
             key={it.label}
             className="ui-card"
           >
-            <p className="font-heading font-semibold text-body text-paper leading-tight">
+            <p className="font-heading font-semibold text-body text-ink leading-tight">
               {it.label}
             </p>
             <p className="mt-1.5 font-sans text-caption text-paper/65 leading-[1.55]">

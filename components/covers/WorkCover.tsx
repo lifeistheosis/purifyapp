@@ -312,7 +312,7 @@ export function WorkCover({
     ) : null;
 
   const box = cn(
-    "dark-island @container relative aspect-[2/3] shrink-0 overflow-hidden bg-night-soft",
+    "dark-island @container relative aspect-[2/3] shrink-0 overflow-hidden bg-card",
     POSTER[scale],
     WIDTH[size],
     // Held, the whole poster is see-through, shadow and words with it, so its
@@ -337,7 +337,7 @@ export function WorkCover({
           style={{ padding: `${pct(g.aloneTop)} ${pct(g.padX)} ${pct(g.foot)}` }}
         >
           <span className="flex min-h-0 w-full flex-1 items-center justify-center">
-            <span data-cover-title="" lang={lang} dir={textDir(lang)} className="font-serif text-[length:var(--cover-px)] font-semibold text-balance text-paper" style={titleStyle}>
+            <span data-cover-title="" lang={lang} dir={textDir(lang)} className="font-serif text-[length:var(--cover-px)] font-semibold text-balance text-ink" style={titleStyle}>
               {words.title}
             </span>
           </span>
@@ -373,7 +373,7 @@ export function WorkCover({
             data-cover-title=""
             lang={lang}
             dir={textDir(lang)}
-            className="font-serif text-[length:var(--cover-px)] font-semibold text-balance text-paper [text-shadow:0_1px_2px_rgba(0,0,0,0.5)]"
+            className="font-serif text-[length:var(--cover-px)] font-semibold text-balance text-ink [text-shadow:0_1px_2px_rgba(0,0,0,0.5)]"
             style={titleStyle}
           >
             {words.title}

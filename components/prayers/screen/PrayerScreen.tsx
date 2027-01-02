@@ -535,6 +535,6 @@ export function PrayerScreen({
 
 /** The player's own way out, in its own place (components/player/NowPlayingSheet.tsx). */
 const BAR_BUTTON = cn(
-  "tap-press grid h-11 w-11 shrink-0 place-items-center rounded-full text-paper hover:bg-paper/[0.06]",
-  "focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-2",
+  "tap-press grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink hover:bg-paper/[0.06]",
+  "focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2",
 );

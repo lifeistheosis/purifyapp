@@ -160,14 +160,14 @@ export function TranslationList({
                   >
                     {/* The row keeps the page's direction (its check on the page's far side); its words say their own. */}
                     <span className="min-w-0 flex-1">
-                      <span lang={tr.language} dir={textDir(tr.language)} className="block font-sans text-body font-semibold text-paper">
+                      <span lang={tr.language} dir={textDir(tr.language)} className="block font-sans text-body font-semibold text-ink">
                         {tr.fullLabel}
                       </span>
                       <span lang={locale} dir={textDir(locale)} className="mt-0.5 block font-sans text-ui text-quiet">
                         {t(`bible.translationNote.${tr.id}`)}
                       </span>
                     </span>
-                    {isCurrent ? <Check size={18} className="shrink-0 text-paper" /> : null}
+                    {isCurrent ? <Check size={18} className="shrink-0 text-ink" /> : null}
                   </button>
                 </li>
               );

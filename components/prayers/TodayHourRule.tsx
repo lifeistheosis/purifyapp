@@ -169,7 +169,7 @@ export function TodayHourRule() {
             nothing below it moves when the real title lands. */}
         <h2
           id="today-act"
-          className="mt-1.5 text-title leading-[1.1] text-paper"
+          className="mt-1.5 text-title leading-[1.1] text-ink"
         >
           {ready ? t(rule.titleKey) : NBSP}
         </h2>
