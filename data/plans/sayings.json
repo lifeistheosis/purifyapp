@@ -331,7 +331,7 @@
         "work": "john-chrysostom/homilies-on-matthew",
         "section": 77,
         "paragraph": 33,
-        "place": "Homily 77, Matthew 24:33, 34",
+        "place": "Homily 77, Matthew 24:32, 33",
         "mark": "§4"
       },
       "from": "data/bible/commentary/matthew/24.json"
@@ -345,7 +345,7 @@
         "work": "john-chrysostom/homilies-on-matthew",
         "section": 78,
         "paragraph": 20,
-        "place": "Homily 78, Matthew 25:1-30.",
+        "place": "Homily 78, Matthew 25:1-30",
         "mark": "§2"
       },
       "from": "data/bible/commentary/matthew/25.json"
@@ -2043,7 +2043,7 @@
         "work": "john-chrysostom/homilies-on-matthew",
         "section": 77,
         "paragraph": 33,
-        "place": "Homily 77, Matthew 24:33, 34",
+        "place": "Homily 77, Matthew 24:32, 33",
         "mark": "§4"
       },
       "from": "data/bible/commentary/matthew/24.json"
@@ -2057,7 +2057,7 @@
         "work": "john-chrysostom/homilies-on-matthew",
         "section": 78,
         "paragraph": 20,
-        "place": "Homily 78, Matthew 25:1-30.",
+        "place": "Homily 78, Matthew 25:1-30",
         "mark": "§2"
       },
       "from": "data/bible/commentary/matthew/25.json"

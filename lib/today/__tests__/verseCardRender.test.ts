@@ -72,8 +72,25 @@ describe("the Verse of the Day card", () => {
     expect(out).toContain(html(en["reading.collection.kjv"]));
   });
 
-  it("has three round actions, Save, Listen and Share, and the card's other ways beside them", () => {
-    expect(actions(card(LUKE))).toEqual([en["common.save"], en["readAloud.listen"], en["common.share"], en["today.verse.moreActions"]]);
+  it("has its small player, then Save and Share, and the card's other ways beside them", () => {
+    expect(actions(card(LUKE))).toEqual([en["readAloud.listen"], en["common.save"], en["common.share"], en["today.verse.moreActions"]]);
+  });
+
+  it("is read alone where it has a recording of its own (N50): the shape of that very sound, and how long it is", () => {
+    const words = LUKE.text!.split(" ");
+    const sound = { s: 8.4, at: words.map((_, i) => 30 + i * 20).concat(30 + words.length * 20), wave: "0123456789abcdefghijklmnopqrstuvwxyz01234567" };
+    const out = card({ ...LUKE, sound });
+    expect(out).toMatch(/<button[^>]*data-phase="rest"[^>]*aria-label="Listen"[^>]*class="vod-voice tap-press"/);
+    expect(out).toContain('<bdi dir="ltr" class="vod-long">0:08</bdi>');
+    expect(out).toMatch(/class="vod-wave" style="--wave:url\([^)]*image\/svg/);
+    // At rest every word is there, in ink, to be read: none waits.
+    expect(out.match(/class="vod-word"/g)).toHaveLength(words.length);
+    expect(out).not.toContain("data-waits");
+    expect(out.replace(/<[^>]+>/g, "")).toContain(html(LUKE.text!));
+    // One that has none is heard out of its chapter, and the button says what it does.
+    const plain = card(LUKE);
+    expect(plain).toContain(`<span class="vod-hear">${html(en["readAloud.listen"])}</span>`);
+    expect(plain).not.toContain("vod-wave");
   });
 
   it("draws no Listen where the chapter has no recording", () => {

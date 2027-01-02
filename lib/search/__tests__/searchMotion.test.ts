@@ -156,6 +156,12 @@ describe("an answer's page comes over the search, and Back gives the answers bac
 });
 
 describe("the search is still under the motion switch", () => {
+  // The overseer, of Android 130: with motion off the small plates beside the names stood light grey for a frame.
+  it("has the look's own fill under a plate until its picture comes, never the light ink of a print alone", () => {
+    // Said so strongly because app/pieces.css gives a print its ground with the shorthand, which would take this away.
+    expect(rule("html:root:root .search-plate .print")).toContain("background-color: var(--fill);");
+  });
+
   it("opens and closes at once, the stylesheet and the screen alike", () => {
     for (const moves of [".search-ground, .search-sheet, .search-back, .search-esc, .search-run", ".search-found, .search-rest"]) {
       expect(rule(`:where([data-motion="reduce"]) .search-screen :is(${moves})`), moves).toContain("transition: none;");

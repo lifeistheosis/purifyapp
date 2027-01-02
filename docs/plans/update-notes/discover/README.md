@@ -59,6 +59,25 @@ Notes N26, N30, N18, N28, N29, in that order. Built straight on the branch (`../
 
 **After the Overseer's look at the built app (January 2).** A thumb types no colon, and "rom 8 28" answered "Nothing found", while the picker of the books took it. What the picker knew now stands in the one parser of references (`asPrinted`, `lib/bible/books.ts`), so Search, the picker, the journal, the learner's field and the page of several verses read the same. A test asks both fields for every book in the 21 languages (`lib/search/__tests__/references.test.ts`), and found three more: "3 Царств 17" opened nothing, since Russian, Ukrainian, Bulgarian, Romanian, Greek and Georgian count four books of Kings; "псалом 50" opened no psalm, since the book is the "Псалтирь"; in Nepali, Micah was taken for the Maccabees. One psalm is "Psalm 23" and not "Psalms 23", and a saint's second line leaves out what the name says already.
 
+### What people call things
+
+The checker, of Android 130: "Search does not know what people call things. It stops nobody, but a newcomer meets it first." Of 105 everyday words, about half gave nothing or something else.
+
+| What was typed | Android 130 | Now |
+|---|---|---|
+| our father, grace before meals, bedtime prayer, for the sick | A topic and a homily, or nothing | The prayer |
+| easter, good friday, palm sunday, christmas, advent | A homily first, or nothing | Pascha, Holy Week, Nativity, the Nativity Fast |
+| marriage, last rites, confirmation, mass | A heresy first, or nothing | Mysteries, Holy Unction, Chrismation, Divine Liturgy |
+| hell, heaven, purgatory, protestant, the pope | Nothing, or a word that only looked like it | The study that speaks of it |
+| the ten commandments, the prodigal son, the lord is my shepherd | Nothing | The place in our own Bible, by its verses there |
+| my account, delete my account, log out, cancel subscription | Not found | Your account |
+| what is purgatory, how do I fast, why do Orthodox pray to saints | Nothing | Read as a question: its little words are passed over |
+
+- **The words stand in one list** (`lib/search/called.ts`), beside the row they open. Nobody reads them, and a row is given a word only where its page speaks of it. `lib/search/__tests__/called.test.ts` asks for 50 of them, and reads the verses of every place in our Bible.
+- **A true word is never mended into another.** "Hell" was answered with "held", "wedding" with "reading", "gold" with "God". A slip is now a letter that sounds alike, lies beside, is doubled, dropped or swapped (`slip`, `lib/search/engine.ts`). Of 5,500 true words our lists do not hold, the old rule mended 53 in a hundred and the new one 16, half of them into another form of the same word. Of 95 common misspellings both find 93.
+- **With motion off, the plates stood light grey for one frame** before their picture came. The look's own fill lies under them now, in every look.
+- **Left.** Divorce and women priests are not in the library, and Search says so. The library's words in other languages ("исповедь", "акафист") still find nothing: its texts are English, and the words would be a list of their own.
+
 ### Why it looks as it does
 
 | Choice | Why |
@@ -180,4 +199,4 @@ On a phone six times slower than a desk, from the finger's lift, the middle of t
 |---|---|
 | "we could implement some type of design here" | Done: the lands |
 | "rather than just a long list of text" | Done: one land's directories at a time, under the land itself |
-| Its rows stay as the app shows them today | Kept: the same bodies, words and order, and a test holds the list |
+| Its rows stay as the app shows them today | Kept: the same bodies, words and order. `lib/parishes/finders.ts` was not touched |

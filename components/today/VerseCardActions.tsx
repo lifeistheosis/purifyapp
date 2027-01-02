@@ -5,8 +5,6 @@ import { useRouter } from "next/navigation";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Heart } from "@/components/ui/icons/Heart";
 import { More } from "@/components/ui/icons/More";
-import { Pause } from "@/components/ui/icons/Pause";
-import { Play } from "@/components/ui/icons/Play";
 import { Share } from "@/components/ui/icons/Share";
 import { Sheet } from "@/components/ui/Sheet";
 import { shareLink } from "@/lib/site";
@@ -17,10 +15,12 @@ import { softTick } from "@/lib/ui/softTick";
 import { keepText, verseKey } from "@/lib/remember/schedule";
 import { machineCopyText, type MachineShown } from "@/lib/today/machineVerse";
 import { useVerseListen } from "@/lib/today/verseListen";
+import type { VerseVoice as Voice } from "@/lib/today/verseVoice";
 import { getBook } from "@/lib/bible/books";
 import type { PictureWords } from "@/lib/share/verseCard";
 import { openedByTap } from "@/components/ui/openedByTap";
 import { exported } from "@/lib/errors/exported";
+import { VerseVoice } from "./VerseVoice";
 
 /**
  * The verse picture's sheet, loaded on the first tap of Share: Today does not
@@ -29,15 +29,16 @@ import { exported } from "@/lib/errors/exported";
 const PictureSheet = openedByTap(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")));
 
 /**
- * The Verse of the Day's actions: round buttons in one row under the verse,
- * from the page's own edge.
+ * The Verse of the Day's actions, in one row under the verse, from the page's
+ * own edge: its small player, then three round buttons.
  *
+ * - Listen, first and widest (2.2, N50: ./VerseVoice.tsx): the verse read
+ *   alone, out of a recording of its own (lib/today/verseVoice.ts). A verse
+ *   that has none is cut out of its chapter's recording by its timings
+ *   (lib/today/verseListen.ts); where there is neither, nothing is drawn.
  * - Save: keeps the verse among the reader's saved (and its words for
  *   Remember the verse). The heart fills and the ring lights white once it
  *   is saved. Saving is felt in the phone apps.
- * - Listen: the verse alone, read aloud from its chapter's recording by its
- *   own timings (lib/today/verseListen.ts). Drawn only where the chapter has
- *   a recording, the New Testament today.
  * - Share: the verse as a picture, made in one sheet with its look, its
  *   words and its size (components/share/PictureSheet.tsx, his "mix of A and
  *   B" of round 11).
@@ -56,6 +57,7 @@ export function VerseCardActions({
   verse,
   translated,
   listen,
+  voice,
 }: {
   refLabel: string;
   href: string;
@@ -78,6 +80,8 @@ export function VerseCardActions({
    * it is; and the words the card shows, so a part of a verse is heard as shown.
    */
   listen?: { title: string; by: string; shown?: string | null };
+  /** The verse read alone. */
+  voice: Voice;
 }) {
   const { t } = useTranslate();
   const router = useRouter();
@@ -91,8 +95,8 @@ export function VerseCardActions({
   const [picture, setPicture] = useState(false);
   // Mounted on the first Share and kept, so it can close as it opened.
   const [pictureMade, setPictureMade] = useState(false);
-  const heard = useVerseListen(
-    book && chapter && verse ? { book, chapter, verse, shown: listen?.shown } : null,
+  const fromChapter = useVerseListen(
+    !voice.sound && book && chapter && verse ? { book, chapter, verse, shown: listen?.shown } : null,
     listen?.title ?? refLabel,
     listen?.by ?? t("today.verseOfDay"),
   );
@@ -164,9 +168,13 @@ export function VerseCardActions({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [book, chapter, verse]);
 
+  const saying = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(saying.current), []);
   function say(key: string) {
     setToast(t(key));
-    setTimeout(() => setToast(null), 1500);
+    // One clock for what is said: the word before it must not take this one away.
+    clearTimeout(saying.current);
+    saying.current = setTimeout(() => setToast(null), 2000);
   }
 
   // A verse kept brings the card that asks it from memory (./RememberCard.tsx), and one let go takes it away: it is let down
@@ -242,38 +250,22 @@ export function VerseCardActions({
   return (
     <>
       <div ref={acts} className="vod-acts">
-        <button type="button" onClick={toggleFav} aria-pressed={fav} aria-label={t("common.save")} className="ui-icon vod-act tap-press">
-          <Heart size={20} filled={fav} />
-        </button>
-        {heard.available ? (
-          <button
-            type="button"
-            // With no connection, and the book not saved, its timings cannot be
-            // read and nothing plays: the card says so (1.9, the gate's offline walk).
-            onClick={() => {
-              void heard.toggle().then((heardIt) => {
+        {voice.sound || fromChapter.available ? (
+          <VerseVoice
+            phase={voice.sound ? voice.phase : fromChapter.playing ? "reading" : "rest"}
+            sound={voice.sound}
+            warm={voice.sound ? voice.warm : undefined}
+            // With no connection nothing plays: the card says so (1.9, the gate's offline walk).
+            onTap={() => {
+              void (voice.sound ? voice : fromChapter).toggle().then((heardIt) => {
                 if (!heardIt) say("chants.needsConnection");
               });
             }}
-            aria-pressed={heard.playing}
-            aria-label={heard.playing ? t("readAloud.pause") : t("readAloud.listen")}
-            className="ui-icon vod-act tap-press"
-          >
-            {/* The triangle's weight sits left of its box: a pixel right centres
-                it. It points right in every language, as media controls do, so
-                the pixel stays right in Arabic too. */}
-            {heard.playing ? (
-              <Pause size={18} />
-            ) : (
-              <Play
-                size={18}
-                className="translate-x-px"
-                data-mock-allow="mirror"
-                data-mock-why="a play mark points right in every language, as media controls do; its pixel centres it by eye"
-              />
-            )}
-          </button>
+          />
         ) : null}
+        <button type="button" onClick={toggleFav} aria-pressed={fav} aria-label={t("common.save")} className="ui-icon vod-act tap-press">
+          <Heart size={20} filled={fav} />
+        </button>
         <button
           type="button"
           onClick={() => {
@@ -289,7 +281,7 @@ export function VerseCardActions({
         <button type="button" onClick={() => setMore(true)} aria-label={t("today.verse.moreActions")} className="ui-icon vod-act tap-press">
           <More size={20} />
         </button>
-        {/* What was just done, said at the row's end: nothing covers the verse. */}
+        {/* What was just done, said under the row, or at its end where there is room: nothing covers the verse, and nothing moves for it. */}
         <p role="status" className="ui-line vod-done">
           {toast}
         </p>

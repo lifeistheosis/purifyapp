@@ -4,7 +4,7 @@
 // about this file and ./buildCorpus.ts, not about a dialog.
 
 import type { SearchItem } from "./types";
-import { everyWord, namesTogether, nameTyped, ownPlain, pastHonours, pastTitle, plain, plainWords, standsIn } from "./words";
+import { everyWord, isLittle, namesTogether, nameTyped, ownPlain, pastHonours, pastLittle, pastTitle, plain, plainWords, standsIn } from "./words";
 
 /** Lower case, accents folded: "Chrysóstomos" and "chrysostomos" are one query. */
 export function normalize(s: string): string {
@@ -112,7 +112,8 @@ function wholeTo(text: string, line: string): boolean {
  * When nothing answers, the rows that hold every word typed, in any order. And
  * saints asked for together who have each a page of their own are each found:
  * "Sts. Peter and Paul". And then the honour before a name is passed over:
- * "Father Seraphim of Sarov", "Holy Nicholas".
+ * "Father Seraphim of Sarov", "Holy Nicholas". And last the little words of a
+ * question: "how do I delete my account" is "delete account".
  */
 export function ranked<T extends SearchItem>(prepared: readonly (Findable & { row: T })[], query: string): T[] {
   const q = normalize(query.trim());
@@ -137,7 +138,7 @@ export function ranked<T extends SearchItem>(prepared: readonly (Findable & { ro
     const begins = p.name.startsWith(q);
     const called = line ? p.calls.filter((c) => c.startsWith(line)) : [];
     if ((begins && wholeTo(p.name, q)) || called.some((c) => wholeTo(c, line))) return 0;
-    if (p.page && q.length >= A_PAGE && (begins || called.length)) return 0;
+    if (p.page && q.length >= A_PAGE && (begins || (line && p.calls[0].startsWith(line)))) return 0;
     if (q.length >= A_WORD && wholeWord.test(p.name)) return 1;
     if (begins || called.length) return 2;
     if (wordStart.test(p.name)) return 3;
@@ -154,7 +155,13 @@ export function ranked<T extends SearchItem>(prepared: readonly (Findable & { ro
   if (!scored.length && typed.length > 1 && !typed.some((w) => /^\p{N}/u.test(w))) {
     scored = prepared
       .filter((p) => everyWord(typed, p.hayWords))
-      .map((p) => ({ row: p.row, s: everyWord(typed, p.nameWords) ? 6 : 7 }));
+      .map((p) => {
+        // The more of them its name holds, or one of its other names, the sooner it comes; and of two that hold as
+        // many, the one whose name is said more wholly: "pray saints" is "On praying to the saints", not "The Prayer of St. Ephrem".
+        const held = typed.filter((w) => everyWord([w], p.nameWords) || p.calls.some((c) => standsIn(w, c))).length / typed.length;
+        const name = p.nameWords.filter((w) => !isLittle(w));
+        return { row: p.row, s: 7 - held - name.filter((n) => typed.some((w) => n.startsWith(w))).length / (name.length || 1) / 10 };
+      });
   }
   const names = namesTogether(name);
   if (names.length && !prepared.some((p) => p.own !== null && everyWord(asked, p.nameWords))) {
@@ -164,10 +171,14 @@ export function ranked<T extends SearchItem>(prepared: readonly (Findable & { ro
   }
   if (!scored.length) {
     const bare = pastHonours(query);
-    if (!bare) return [];
-    // For a name alone: "elder fire" is not St. Florian, whose line says he guards from fire.
-    const called = (row: T) => everyWord(plainWords(bare), plainWords(`${row.label} ${row.keywords ?? ""} ${(row.names ?? []).join(" ")}`));
-    return ranked(prepared, `St. ${bare}`).filter((row) => findable(row).own === null || called(row));
+    if (bare) {
+      // For a name alone: "elder fire" is not St. Florian, whose line says he guards from fire.
+      const called = (row: T) => everyWord(plainWords(bare), plainWords(`${row.label} ${row.keywords ?? ""} ${(row.names ?? []).join(" ")}`));
+      const honoured = ranked(prepared, `St. ${bare}`).filter((row) => findable(row).own === null || called(row));
+      if (honoured.length) return honoured;
+    }
+    const rest = pastLittle(query);
+    return rest ? ranked(prepared, rest) : [];
   }
   scored.sort((a, b) => a.s - b.s || (b.row.standing ?? 0) - (a.row.standing ?? 0) || a.row.label.localeCompare(b.row.label));
   return scored.map((x) => x.row);
