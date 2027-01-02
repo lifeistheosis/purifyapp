@@ -8,6 +8,7 @@ import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { partFromHash, partHash, readIdOf, withPart, withRead, type ReadKind } from "@/lib/theology/path";
 import { updatePathProgress } from "@/lib/theology/usePathProgress";
 import { useScrollAway } from "@/lib/ui/scrollAway";
+import { PartSegments } from "@/components/reading/PartSegments";
 import { TextPill } from "@/components/reading/TextPill";
 import { textDir } from "@/lib/i18n/textDir";
 import { movePage } from "@/lib/ui/inPageMove";
@@ -124,32 +125,14 @@ export function StudyReader({
         <p className="mt-1 font-sans text-detail font-semibold text-quiet">{t("paths.part", { n: part, total })}</p>
       </header>
 
-      {/* The parts as a bar of segments, under the page's bar on a phone. */}
-      <nav
-        aria-label={t("saints.contents")}
-        data-part-segments=""
-        data-under-bar=""
-        className="fixed inset-x-0 top-12 below-topbar z-20 bg-page px-5 pb-1.5 md:static md:bg-transparent md:px-0"
-      >
-        <ol className="mx-auto flex w-full max-w-[680px] gap-[5px]">
-          {headings.map((heading, i) => {
-            const n = i + 1;
-            return (
-              <li key={n} className="flex-1">
-                <button
-                  type="button"
-                  aria-label={`${t("paths.part", { n, total })}: ${heading}`}
-                  aria-current={n === part ? "step" : undefined}
-                  onClick={() => (n === part ? undefined : showPart(n))}
-                  className="hit-44 flex h-6 w-full items-center"
-                >
-                  <span data-state={n < part ? "read" : n === part ? "current" : "ahead"} className="part-segment w-full" />
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
+      <PartSegments
+        label={t("saints.contents")}
+        part={part}
+        parts={headings.map((heading, i) => ({
+          name: `${t("paths.part", { n: i + 1, total })}: ${heading}`,
+          onGo: () => (i + 1 === part ? undefined : showPart(i + 1)),
+        }))}
+      />
 
       <div className="relative pt-9 md:pt-6">
         {headings.map((heading, i) => {

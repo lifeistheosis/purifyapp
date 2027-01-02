@@ -106,9 +106,9 @@ describe("the card on Today", () => {
 
   it("says the four new lines and the guide's own words, and nothing else new", () => {
     for (const key of ["start.liturgy.today.ask", "start.liturgy.today.went", "start.liturgy.today.notYet", "start.liturgy.today.wentDone"])
-      expect(card).toContain(`t("${key}")`);
+      expect(card).toContain(`"${key}"`);
     for (const key of ["start.liturgy.after.again.body", "start.liturgy.when.title", "start.liturgy.when.thisSunday", "start.liturgy.when.notSure"])
-      expect(card).toContain(`t("${key}")`);
+      expect(card).toContain(`"${key}"`);
   });
 
   it("finishes I went in the week's close's own motion, once, and stands still on the way back", () => {

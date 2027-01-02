@@ -34,7 +34,8 @@ const doors = block
     text,
     href: /href:\s*"(\/[a-z-]+)"/.exec(text)?.[1] ?? "",
     label: /^<T k="([^"]+)" \/>/.exec(text)?.[1] ?? "",
-    blurb: /blurb:\s*<T k="([^"]+)" \/>/.exec(text)?.[1] ?? "",
+    // Start here's line is its new one in a test build, and the one every reader has until the priest has read the new page.
+    blurb: /blurb:\s*<T k=(?:\{TEST_BUILD \? "newcomer\.discover" : )?"([^"]+)"\}? \/>/.exec(text)?.[1] ?? "",
   }));
 
 describe("the Discover gallery", () => {
@@ -139,6 +140,8 @@ describe("the Discover gallery", () => {
         expect(line, file).not.toMatch(/[.。।۔]$/);
       }
     }
+    // Start here's line to come (2.1, N31), in English alone until Admin's chat has put it into the other languages.
+    expect(EN["newcomer.discover"].split(/\s+/).length).toBeLessThanOrEqual(4);
     // Theology's own band has room for the fuller line, and keeps it.
     expect(fs.readFileSync(path.join(ROOT, "app", "(app)", "theology", "page.tsx"), "utf8")).toContain('k="theology.historyLine"');
   });
