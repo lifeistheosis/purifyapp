@@ -106,6 +106,8 @@ export function ParishLands({ lands, foot, children }: { lands: readonly Land[];
     endKeepLength();
     if (window.scrollY > PAGE_SCROLL.foot()) PAGE_SCROLL.go(PAGE_SCROLL.foot(), "instant");
     const now = stand();
+    // Asked here, before anything moves: a question asked between two movements has the whole page laid out again.
+    const rows = [...(root.current?.querySelectorAll(".land-list:not([hidden]) :is(li, .land-foot)") ?? [])].filter((row) => row.getBoundingClientRect().top < window.innerHeight * 1.5);
     keepInSight(now.lands[next[0]]);
     if (!canGlide()) return;
     parts.forEach(({ map, name }, i) => {
@@ -120,9 +122,7 @@ export function ParishLands({ lands, foot, children }: { lands: readonly Land[];
     const list = card();
     if (list && was.card && now.card) bring(list, `translateY(${was.card.top - now.card.top}px)`, GLIDE_MS);
     // The card stays, and what stands on it changes: its rows come, those too that the page brings up as it follows.
-    for (const row of root.current?.querySelectorAll(".land-list:not([hidden]) :is(li, .land-foot)") ?? []) {
-      if (row.getBoundingClientRect().top < window.innerHeight * 1.5) come(row, 220);
-    }
+    for (const row of rows) come(row, 220);
   }
 
   return (
