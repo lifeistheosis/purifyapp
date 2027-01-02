@@ -6,6 +6,7 @@ import el from "@/lib/i18n/messages/el.json";
 import en from "@/lib/i18n/messages/en.json";
 import fil from "@/lib/i18n/messages/fil.json";
 import ro from "@/lib/i18n/messages/ro.json";
+import { epithetBeside } from "@/lib/saints/page";
 import { buildSearchCorpus } from "@/lib/search/buildCorpus";
 import { inReadersLanguage, matches } from "@/lib/search/match";
 import { GROUP_ORDER, type SearchItem } from "@/lib/search/types";
@@ -198,6 +199,14 @@ describe("the one search's list", () => {
     expect(finds("notifications")).toContain("setting-notifications");
     expect(finds("password")).toContain("setting-security");
     expect(finds("settings")[0]).toBe("setting-all");
+  });
+
+  it("says beside a saint's name only what the name does not say", async () => {
+    const saints = (await fullCorpus()).filter((i) => i.id.startsWith("saint-"));
+    expect(saints.find((i) => i.id === "saint-nicholas-the-wonderworker")).toMatchObject({ label: "St. Nicholas the Wonderworker", sublabel: "Archbishop of Myra in Lycia" });
+    for (const saint of saints) expect(epithetBeside(saint.label, saint.sublabel ?? ""), saint.label).toBe(saint.sublabel ?? "");
+    // One whose title is his whole epithet stands by his name alone; they are few.
+    expect(saints.filter((i) => !i.sublabel).map((i) => i.label)).toEqual(["The Holy Archangel Jeremiel"]);
   });
 
   it("leaves out the shop where the build has it switched off", async () => {

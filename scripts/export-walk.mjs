@@ -1071,6 +1071,8 @@ await section(14, async () => {
   await openSearch();
   const verse = await finds("john 3:16", "John 3:16");
   must(verse[0]?.startsWith("John 3:16"), `a typed verse leads the results (${verse[0] ?? "nothing"})`);
+  const spaced = await finds("rom 8 28", "Romans 8:28");
+  must(spaced[0]?.startsWith("Romans 8:28"), `a verse typed with a space for its colon leads them too (${spaced[0] ?? "nothing"})`);
   const several = await finds("John 3:16, Ps 23", "Open 2 references");
   must(several[0]?.startsWith("Open 2 references"), `several references are offered as one page (${several[0] ?? "nothing"})`);
   const named = await finds("susanna", "Susanna");
