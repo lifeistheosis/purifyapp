@@ -58,7 +58,7 @@ type Props = {
   /** The story has all its scenes. Until then it is the first stone, which waits (lib/wrapped/story.ts, waiting). */
   whole: boolean;
   /** It is on its way out: the page under it comes through. */
-  leaves: boolean;
+  closing: boolean;
   onClose: () => void;
   /** What is done in a scene, by its name: under its words, and over its stones. */
   more: Partial<Record<string, { end?: ReactNode; over?: ReactNode }>>;
@@ -68,7 +68,7 @@ type Props = {
   rests: boolean;
 };
 
-export function WrappedPlayer({ story, whole, leaves, onClose, more, onScene, rests }: Props) {
+export function WrappedPlayer({ story, whole, closing, onClose, more, onScene, rests }: Props) {
   const { t } = useTranslate();
   const root = useRef<HTMLDivElement>(null);
   const room = useRef<HTMLDivElement>(null);
@@ -175,9 +175,10 @@ export function WrappedPlayer({ story, whole, leaves, onClose, more, onScene, re
   useEffect(() => play.current?.rest(rests), [rests, still]);
   useLayoutEffect(() => {
     if (root.current) fit(root.current);
-    // Who goes by the keyboard had stood on a button that this scene has not.
-    if (document.activeElement === document.body) root.current?.focus({ preventScroll: true });
-  }, [place, story, more]);
+    // Who goes by the keyboard had stood on a button that this scene has not, or that goes with the one before.
+    const on = document.activeElement;
+    if (!on || on === document.body || on.closest("[inert]")) root.current?.focus({ preventScroll: true });
+  }, [place, was, story, more]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -251,7 +252,7 @@ export function WrappedPlayer({ story, whole, leaves, onClose, more, onScene, re
       data-place={nameOf(place)}
       data-held={paused || undefined}
       data-still={still || undefined}
-      data-leaves={leaves || undefined}
+      data-closing={closing || undefined}
       className="wrapped dark-island"
       onPointerDown={down}
       onPointerMove={move}

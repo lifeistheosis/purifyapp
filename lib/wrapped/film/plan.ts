@@ -13,8 +13,6 @@ import type { Beat, Over, Scene } from "../story";
 export const FILM = { w: 360, h: 640, scale: 3, fps: 30 } as const;
 /** In thousandths of a second. */
 const MOST = 52_000;
-/** Its first picture is almost laid when it begins: what a chat shows of a film before it is played is its first picture. */
-const BEGUN = 0.84;
 
 export type Shot = {
   picture: Picture;
@@ -46,7 +44,8 @@ export function filmOf(story: readonly Scene[], { prayers }: { prayers: boolean 
     const shots = beats.map((b, i): Shot => {
       const { picture = b.picture, over = b.over ?? [], head, line } = b.film!;
       const ms = within(b.ms * 0.5, 950, 1600);
-      const from = i ? at : -Math.round(ms * BEGUN);
+      // It begins with its first picture laid: that is what a chat shows of a film before anybody plays it.
+      const from = i ? at : -ms;
       at = from + ms + stands(b) + (i === beats.length - 1 ? 900 : 0);
       return { picture, way: b.way, from, ms, to: at, head, line, over, sweep: !!b.sweep };
     });

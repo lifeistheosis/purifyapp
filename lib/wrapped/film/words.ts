@@ -47,7 +47,7 @@ export function linesOf(text: string, most: number, wide: Wide): string[] {
   };
   for (let lines = 1; lines <= parts.length; lines++) {
     const all = set(0, lines);
-    if (all) return all.lines;
+    if (all) return all.lines.map((line) => line.replace(/\s·$/, ""));
   }
   return [];
 }

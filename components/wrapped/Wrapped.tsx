@@ -34,10 +34,10 @@ import { yearOf } from "@/lib/wrapped/year";
 type Whose = "you" | MadeUp;
 
 const never = () => () => {};
-/** How long the story takes to go (wrapped.css, data-leaves). */
+/** How long the story takes to go (wrapped.css, data-closing). */
 const LEAVES_MS = 260;
 
-type Told = Omit<Telling, "purify" | "gift" | "filmless">;
+type Told = Pick<Telling, "year" | "away" | "who" | "pictures">;
 
 type Props = {
   purify: InPurify;
@@ -59,7 +59,7 @@ async function put(whose: Whose, t: (key: string) => string, mayLeave: readonly 
 }
 
 /** One reader's year, from the first stone to the last. */
-function Year({ whose, purify, mayLeave, leaves, onClose }: Props & { whose: Whose; leaves: boolean; onClose: () => void }) {
+function Year({ whose, purify, mayLeave, closing, onClose }: Props & { whose: Whose; closing: boolean; onClose: () => void }) {
   const { t, tn, locale } = useTranslate();
   const [told, setTold] = useState<Told | null>(null);
   const [turn, setTurn] = useState(0);
@@ -78,13 +78,17 @@ function Year({ whose, purify, mayLeave, leaves, onClose }: Props & { whose: Who
   }, [whose, mayLeave, turn, t]);
   const say = useMemo(() => sayIn({ t, tn, locale }), [t, tn, locale]);
   const plain = useMemo(() => told && storyOf({ ...told, purify }, say), [told, purify, say]);
-  const story = useMemo(() => (told && (had || given) ? storyOf({ ...told, purify, gift: true, filmless: given === "filmless" }, say) : (plain ?? waiting(say))), [told, plain, had, given, purify, say]);
   const film = useWrappedFilm({ story: plain, had, onOut: () => setGiven("film"), onNone: () => setGiven("filmless") });
+  const { picture } = film;
+  const story = useMemo(
+    () => (told && (had || given || picture) ? storyOf({ ...told, purify, gift: had || !!given, filmless: given === "filmless", picture }, say) : (plain ?? waiting(say))),
+    [told, plain, had, given, picture, purify, say],
+  );
   return (
     <WrappedPlayer
       story={story}
       whole={!!told}
-      leaves={leaves}
+      closing={closing}
       onClose={onClose}
       rests={film.makes}
       onScene={(id, place) => id === "film" && film.begin(place)}
@@ -119,17 +123,17 @@ export function Wrapped({ purify, mayLeave }: Props) {
   // The day is the reader's own, and the page was made on another: not known until it is on their screen.
   const open = useSyncExternalStore(never, () => isOpen(todayKey()), () => null);
   const [whose, setWhose] = useState<Whose | null>(TEST_BUILD ? null : "you");
-  const [leaves, setLeaves] = useState(false);
-  const leave = useCallback(() => setLeaves(true), []);
+  const [closing, setClosing] = useState(false);
+  const leave = useCallback(() => setClosing(true), []);
   useEffect(() => {
-    if (!leaves) return;
+    if (!closing) return;
     const done = window.setTimeout(() => {
       if (!TEST_BUILD) return goBack(router, "/account");
       setWhose(null);
-      setLeaves(false);
+      setClosing(false);
     }, LEAVES_MS);
     return () => window.clearTimeout(done);
-  }, [leaves, router]);
+  }, [closing, router]);
 
   return (
     <>
@@ -157,7 +161,7 @@ export function Wrapped({ purify, mayLeave }: Props) {
           <p className="ui-line mx-auto w-full max-w-[560px]">{t("wrappedNew.opens")}</p>
         ) : null}
       </section>
-      {whose && open ? <Year key={whose} whose={whose} purify={purify} mayLeave={mayLeave} leaves={leaves} onClose={leave} /> : null}
+      {whose && open ? <Year key={whose} whose={whose} purify={purify} mayLeave={mayLeave} closing={closing} onClose={leave} /> : null}
     </>
   );
 }

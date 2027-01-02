@@ -11,7 +11,7 @@ import { flatPainter, NO_DAWN, stonePainter, type StoneColors, type StonePainter
 import { eyeOf, type Stage } from "./stones/flight";
 import type { Laid } from "./stones/lay";
 import type { Rect } from "./stones/figures";
-import { laidBy, type Hand, type Picture } from "./stones/pictures";
+import { laidBy, type Hand } from "./stones/pictures";
 import { FILM_FRAME } from "./stones/scenery";
 import { BOX, placed } from "./stones/shapes";
 import { leanOf, sweepOf, Wall } from "./stones/wall";

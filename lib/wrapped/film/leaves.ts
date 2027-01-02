@@ -5,6 +5,8 @@
 //
 // The record is long and stays on the server: the page asks here, and hands the names over.
 
+import "server-only";
+
 import { ICON_RIGHTS } from "@/lib/saints/iconRights";
 import { NEVER_SENT } from "@/lib/saints/sentPictures";
 import { staysInTheApp } from "@/lib/share/cardFace";

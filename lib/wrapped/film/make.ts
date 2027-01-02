@@ -13,28 +13,25 @@ export type Made = { kind: "film" | "picture"; file: Blob };
 type Ask = { film: Film; page: Page; /** An old phone: smaller, so that it is not waited for. */ slow: boolean; stopped: () => boolean; tell: Tell };
 type Way = (reel: Reel, scale: number, ask: Ask) => Promise<Blob>;
 
-/** A worker that cannot start says nothing at all; one that works says something all the time. */
-const THERE_MS = 4000;
-const QUIET_MS = 20_000;
+/** A worker that cannot start says nothing at all; one that works says something all the time. In seconds that the page
+ *  itself has counted: where the phone slept, neither of them did anything. */
+const THERE = 4;
+const QUIET = 20;
 
 const inWorker: Way = (reel, scale, { stopped, tell }) =>
   new Promise((done, fail) => {
     const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
-    let late = 0;
+    let left = THERE;
+    const watch = window.setInterval(() => left-- > 0 || end(() => fail(new Error("the worker is silent"))), 1000);
     const end = (by: () => void) => {
-      clearTimeout(late);
+      clearInterval(watch);
       worker.terminate();
       by();
     };
-    const wait = (ms: number) => {
-      clearTimeout(late);
-      late = window.setTimeout(() => end(() => fail(new Error("the worker is silent"))), ms);
-    };
-    wait(THERE_MS);
     worker.onerror = () => end(() => fail(new Error("the worker failed")));
     worker.onmessage = ({ data }: MessageEvent<Told>) => {
       if (stopped()) return end(() => fail(new Error("stopped")));
-      wait(QUIET_MS);
+      left = QUIET;
       if (data.kind === "here") worker.postMessage({ reel, scale } satisfies Asked, handedOver(reel));
       else if (data.kind === "share") tell(data.share, data.look);
       else if (data.kind === "done") end(() => done(data.film));
@@ -65,16 +62,37 @@ function plays(file: Blob): Promise<boolean> {
   });
 }
 
+/** The page, seen. A phone shows no film to nobody. */
+const seen = () => new Promise<void>((done) => (document.hidden ? document.addEventListener("visibilitychange", () => done(), { once: true }) : done()));
+
+/** One try. A phone that was put away in the middle of it may have taken its encoder back: then once more from the start. */
+async function tried(way: Way, scale: number, ask: Ask): Promise<unknown> {
+  let away = document.hidden;
+  const leave = () => void (away ||= document.hidden);
+  document.addEventListener("visibilitychange", leave);
+  try {
+    for (;;) {
+      await seen();
+      away = false;
+      // Each try has its own: what was handed to a worker is gone.
+      const reel = await reelOf(ask.film, ask.page, scale);
+      if (ask.stopped()) return null;
+      const file = await way(reel, scale, ask).catch((e: unknown) => e);
+      if (file instanceof Blob || !away || ask.stopped()) return file;
+    }
+  } finally {
+    document.removeEventListener("visibilitychange", leave);
+  }
+}
+
 export async function make(ask: Ask): Promise<Made | null> {
   const { film, page, slow, stopped } = ask;
   const sizes = slow ? [2] : [3, 2];
   for (const [way, scales] of [[inWorker, sizes], [onPage, sizes], [recorded, [2]]] as const)
     for (const scale of scales) {
-      // Each way has its own: what was handed to a worker is gone.
-      const reel = await reelOf(film, page, scale);
+      const file = await tried(way, scale, ask);
       if (stopped()) return null;
-      const file = await way(reel, scale, ask).catch((e: unknown) => e);
-      if (stopped()) return null;
+      if (file instanceof Blob) await seen();
       if (file instanceof Blob && (await plays(file))) return { kind: "film", file };
       // A smaller film helps where the encoder would not take this one, and nowhere else.
       if (!(file instanceof NoEncoder)) break;

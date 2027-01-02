@@ -45,7 +45,7 @@ type Props = {
   onNone: () => void;
 };
 
-export function useWrappedFilm({ story, had, onOut, onNone }: Props): { begin: (from: From) => void; makes: boolean; over: ReactNode; end: ReactNode } {
+export function useWrappedFilm({ story, had, onOut, onNone }: Props): { begin: (from: From) => void; makes: boolean; picture: boolean; over: ReactNode; end: ReactNode } {
   const { t } = useTranslate();
   const still = useStandsStill();
   const [from, setFrom] = useState<From | null>(null);
@@ -139,10 +139,11 @@ export function useWrappedFilm({ story, had, onOut, onNone }: Props): { begin: (
 
   const medals = useMemo(() => [...new Set(story?.flatMap((s) => s.beats.flatMap((b) => (b.over ?? []).flatMap((o) => (o.kind === "medal" ? [o.id] : [])))))], [story]);
   const prays = !!story?.some((s) => s.beats.some((b) => b.hidden && b.film));
-  const lines = [t("wrappedNew.film.making"), [made?.kind === "picture" && t("wrappedNew.film.picture"), had ? made?.kind !== "picture" && t("wrappedNew.film.made") : t("wrappedNew.film.line", { look: t("wrappedNew.look.name") })].filter(Boolean).join(" ")];
+  const lines = [t("wrappedNew.film.making"), had ? t("wrappedNew.film.made") : t("wrappedNew.film.line", { look: t("wrappedNew.look.name") })];
   return {
     begin: useCallback((place: From) => setFrom((was) => was ?? place), []),
     makes: !!ask && !there,
+    picture: made?.kind === "picture",
     over: (
       <>
         {/* What the film needs of the page, and the page does not show here: the badges, the quiet ink, the letters of its verse. */}

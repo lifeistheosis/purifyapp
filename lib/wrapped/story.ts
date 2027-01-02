@@ -117,13 +117,15 @@ export type Telling = {
   gift?: boolean;
   /** This phone can make neither a film nor a picture of it. */
   filmless?: boolean;
+  /** It could make a picture of it, and no film. */
+  picture?: boolean;
 };
 
 /** The first stone. It falls at once, and lies there until the year has been put together. */
 const stone = (say: Say): Beat => ({ picture: oneStone(), way: "fall", ms: 1500, hold: 1300, tick: "light", words: { head: say.t(`${W}open.stone`) } });
 export const waiting = (say: Say): Scene[] => [{ id: "open", beats: [{ ...stone(say), hold: Infinity }] }];
 
-export function storyOf({ year, away = false, who, purify, pictures, gift, filmless }: Telling, say: Say): Scene[] {
+export function storyOf({ year, away = false, who, purify, pictures, gift, filmless, picture }: Telling, say: Say): Scene[] {
   const { t, tn } = say;
   const way = wayOf(who);
   // Who came for quiet is given time.
@@ -340,7 +342,7 @@ export function storyOf({ year, away = false, who, purify, pictures, gift, filml
 
   // All of it as a film of their own, to keep and to send. Saved or shared, either one, and the look of 2026 is theirs. It
   // stands there until the reader goes on (components/wrapped/WrappedFilm.tsx).
-  if (!filmless) scene("film", beat(scenery.filmWall(), t(`${W}film.${told ? "head" : "ours"}`), { hold: Infinity, framed: true, over: [{ kind: "film", at: scenery.FILM_PLACE }] }));
+  if (!filmless) scene("film", beat(scenery.filmWall(), t(`${W}film.${told ? "head" : "ours"}${picture ? "Still" : ""}`), { hold: Infinity, framed: true, over: [{ kind: "film", at: scenery.FILM_PLACE }] }));
   // The same stones by day, and for the look's floor their own year (./stones/day.ts).
   const own = floorDays(told?.days);
   if (gift)
