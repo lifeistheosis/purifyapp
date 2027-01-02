@@ -164,7 +164,7 @@ export const NAMED_PASSAGES: readonly {
 ];
 
 function normalName(s: string): string {
-  return s.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+  return s.toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
 }
 
 /**
@@ -203,9 +203,31 @@ export function passageForChapter(bookSlug: string, chapter: number): NamedPassa
   return p ? p.id : null;
 }
 
+/** Accents, and the vowel points of Arabic. A vowel sign of Nepali is a letter: without them Micah was the Maccabees. */
+const ACCENTS = /[\u0300-\u036f\u064b-\u065f\u0670]/g;
+
 /** Lower case, no accents, letters and digits only: how a typed name and a book's own are compared. */
 function foldName(s: string): string {
-  return normalName(s.normalize("NFD").replace(/\p{M}/gu, ""));
+  return normalName(s.normalize("NFD").replace(ACCENTS, "").replace(OTHER_DIGITS, asDigit));
+}
+
+/** The digits of an Arabic, an Urdu and a Nepali keyboard. */
+const OTHER_DIGITS = /[\u0660-\u0669\u06f0-\u06f9\u0966-\u096f]/g;
+const asDigit = (d: string) => String((d.charCodeAt(0) & 15) - (d >= "\u0966" ? 6 : 0));
+
+/** The numbers a name is written with where it has no figure: Greek letters ("Γ΄ Βασιλειών"), Georgian words. */
+const NUMERALS: Readonly<Record<string, string>> = { α: "1", β: "2", γ: "3", δ: "4", პირველი: "1", მეორე: "2", მესამე: "3", მეოთხე: "4" };
+
+/**
+ * A book's own number, as the reader's language has it: the Septuagint counts four books of Kings, so "3 Царств" is our
+ * 1 Kings in Russian, Ukrainian, Bulgarian, Romanian, Greek and Georgian. Where the name carries none, the slug's.
+ */
+function numberOf(book: BibleBook, words: readonly string[]): string | undefined {
+  for (const word of words) {
+    if (/^[1-4]$/.test(word)) return word;
+    if (NUMERALS[word]) return NUMERALS[word];
+  }
+  return /^([1-4])-/.exec(book.slug)?.[1];
 }
 
 /**
@@ -213,9 +235,9 @@ function foldName(s: string): string {
  * language: every word typed begins some word of that name. "ιωαν" finds
  * "Κατά Ιωάννην" with or without its accents, "cor" finds "1 Corinteni".
  *
- * A number typed first is the book's own number, and it is read off the
- * slug, which is the same in every language: a Greek reader's "1 κορ" has
- * to find the book the Greek catalog calls "Α΄ Προς Κορινθίους".
+ * A number typed first is the book's own number in that language (numberOf):
+ * a Greek reader's "1 κορ" has to find the book the Greek catalog calls
+ * "Α΄ Προς Κορινθίους".
  */
 function namedLocally(book: BibleBook, localName: string | undefined, typed: string): boolean {
   if (!localName) return false;
@@ -223,10 +245,16 @@ function namedLocally(book: BibleBook, localName: string | undefined, typed: str
   const rest = (numbered ? numbered[2] : typed).trim();
   // Two letters at least, so one letter does not name half the Bible.
   if (rest.length < 2) return false;
-  if (numbered && !book.slug.startsWith(`${numbered[1]}-`)) return false;
   const words = foldName(localName).split(" ");
+  if (numbered && numberOf(book, words) !== numbered[1]) return false;
   return rest.split(" ").every((typedWord) => words.some((word) => word.startsWith(typedWord)));
 }
+
+/**
+ * What one of the Psalms is called, for each language's names below: a Russian reader types "псалом 50", and the book is
+ * the "Псалтирь". Beside the names and not among them, since a name is also what is shown.
+ */
+const onePsalm = new WeakMap<object, string>();
 
 /**
  * Each book's name as a catalog says it, by slug. `t` is the reader's
@@ -245,6 +273,8 @@ export function localBookNames(t: (key: string) => string): Readonly<Record<stri
     if (name && name !== key) out[b.slug] = name;
   }
   namesFor.set(t, out);
+  const one = ["today.greet.psalm", "chants.kind.psalm"].map((key) => (t(key) === key ? "" : t(key).replace("{ref}", "")));
+  onePsalm.set(out, one.join(" ").trim());
   return out;
 }
 
@@ -277,6 +307,26 @@ export function referenceIn(
   return local + rest;
 }
 
+/** One verse or several, after a chapter: "28", "28-39". */
+export const VERSES = String.raw`\d{1,3}(?:\s*[-–]\s*\d{1,3})?`;
+const SPACED_VERSE = new RegExp(String.raw`([\p{L}\p{M}]\.? \d{1,3}) (${VERSES})$`, "u");
+
+/**
+ * What a thumb types, as a reference is printed: "rom 8 28", "rom8.28" and "rom 8:28" are one verse, since a phone keeps
+ * its colon two taps away. Every field that reads a reference reads it through here (searchBible below), so that the one
+ * search, the picker of the books, the journal and the page of several verses give one answer.
+ */
+export function asPrinted(typed: string): string {
+  return typed
+    .trim()
+    .replace(OTHER_DIGITS, asDigit)
+    .replace(/\s+/g, " ")
+    .replace(/(\d) ?[.:\uff1a] ?(\d)/g, "$1:$2")
+    .replace(/([\p{L}\p{M}])(\d)/gu, "$1 $2")
+    .replace(/^([1-4])(\p{L})/u, "$1 $2")
+    .replace(SPACED_VERSE, "$1:$2");
+}
+
 /**
  * `localBooks` is each book's name in the reader's language, by slug
  * (the catalog's `bible.books.<slug>`). With it a book is found by that
@@ -290,7 +340,7 @@ export function searchBible(
   localNames: Partial<Record<NamedPassageId, string>> = {},
   localBooks: Readonly<Record<string, string>> = {},
 ): SearchHit[] {
-  const q = rawQuery.trim().toLowerCase();
+  const q = asPrinted(rawQuery).toLowerCase();
   if (!q) return [];
   // A named passage is the most specific answer there is, so it leads.
   const named = namedPassageHits(rawQuery, localNames);
@@ -337,7 +387,8 @@ export function searchBible(
     return (
       (latin && (slug.startsWith(expanded) || slug.includes(expanded))) ||
       (namePart.length > 0 && name.includes(namePart)) ||
-      namedLocally(b, localBooks[b.slug], typedLocal)
+      namedLocally(b, localBooks[b.slug], typedLocal) ||
+      (b.slug === "psalms" && namedLocally(b, onePsalm.get(localBooks), typedLocal))
     );
   }).slice(0, Math.max(0, limit - named.length));
 
