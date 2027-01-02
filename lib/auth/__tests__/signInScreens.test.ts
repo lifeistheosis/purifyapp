@@ -97,6 +97,16 @@ describe("the sign-in screens", () => {
     }
   });
 
+  // The gate on Android 124: the answer to "Continue with Google" came in one frame, and the page's foot dropped a line with it.
+  it("fold open what Google or Apple answered, so nothing under it jumps", () => {
+    const src = code("components/auth/OAuthButtons.tsx");
+    expect(src).toMatch(/<div role="status" className="book-fold" data-open=\{error \|\| notice \? "" : undefined\}>/);
+    // Its words stay in it while it shuts, and no answer stands outside the fold.
+    expect(src).toMatch(/if \(answer && answer !== said\?\.words\) setSaid\(/);
+    expect(src).not.toMatch(/\{(error|notice) \? \(/);
+    expect(read("app/globals.css")).toMatch(/\.book-fold \{\s*display: grid;\s*grid-template-rows: 0fr;\s*transition: grid-template-rows 240ms/);
+  });
+
   it("put each form's error under its button, and stand the form from the top on a phone, so nothing moves under the finger", () => {
     for (const file of ["SignInForm", "SignUpForm", "ForgotForm", "ResetForm", "SetPasswordForm"]) {
       const src = code(`components/auth/${file}.tsx`);
