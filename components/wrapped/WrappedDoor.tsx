@@ -9,6 +9,7 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
+import { WrappedName } from "@/components/wrapped/WrappedName";
 import { todayKey } from "@/lib/rhythm/dayKey";
 import { stoneColors } from "@/lib/wrapped/colors";
 import { isOpen, NAME_YEAR } from "@/lib/wrapped/dates";
@@ -50,7 +51,9 @@ export function WrappedDoor({ className = "" }: { className?: string }) {
       <canvas ref={canvas} aria-hidden="true" className="block w-full" style={{ aspectRatio: `${YEAR_STRIP.w} / ${YEAR_STRIP.h}` }} />
       <span className="mt-4 flex items-center justify-between gap-3">
         <span>
-          <span className="ui-heading block">{t("wrappedNew.name")}</span>
+          <span className="ui-heading block">
+            <WrappedName />
+          </span>
           <span className="ui-line mt-1 block">{t("wrappedNew.door")}</span>
         </span>
         <ChevronRight size={18} aria-hidden className="shrink-0 text-(--quiet) rtl:-scale-x-100" />
