@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
  * stores: with no signal a read fails at once, and the card it was tapped on stands as it was (it asks behind the
  * card, lib/ui/__tests__/retryKeepsCard.test.ts), so a reader on a train meets a dead button.
  *
- * The house's answer is Community's, since the 1.9 gate (components/community/CommunityClient.tsx, the feed's card):
+ * The house's answer is Community's, since the 1.9 gate (components/community/feed/TalkTogether.tsx, the feed's card):
  * under the button, "No signal. Check your connection and try again." (auth.noSignal, in all 21 languages), again at
  * each tap, while the last read had no answer at all. The page loads by itself, or at the next tap, once the
  * connection is back. A server that answered with a failure is not a lost signal, so a card draws this line only for

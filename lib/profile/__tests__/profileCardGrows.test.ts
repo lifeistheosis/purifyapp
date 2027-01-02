@@ -16,6 +16,8 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { writerSeed } from "@/components/community/feed/Writer";
+import { aPost, aReply } from "@/lib/community/__tests__/drawn";
 import { authorsNow, colorsOf, nameOf, statusOf } from "@/lib/community/authorStatus";
 import { BUILT_IN_TERMS } from "@/lib/moderation/terms";
 import { GREYS, cardColors, visibleCosmetics } from "@/lib/profile/cosmetics";
@@ -68,10 +70,10 @@ describe("the profile card grows on a transform", () => {
   it("draws the status line from the feed, not when the profile comes", () => {
     expect(VIEWER).toMatch(/status: seed\.status \?\? null,/);
     expect(read("components/community/profile/ProfileHoverCard.tsx")).toMatch(/status: target\.seed\.status \?\? null,/);
-    const client = read("components/community/CommunityClient.tsx");
     // As it came: undefined when the server did not say, so the card holds the line's place (statusWay, Updates 66).
-    expect(client).toMatch(/status: post\.author_status,/);
-    expect(client).toMatch(/status: r\.author_status,/);
+    for (const of of [aPost(), aReply()]) {
+      for (const said of [undefined, "Glory to God for all things"]) expect(writerSeed({ ...of, author_status: said })?.status).toBe(said);
+    }
     for (const route of ["app/api/community/posts/route.ts", "app/api/community/posts/[id]/replies/route.ts"]) {
       const src = read(route);
       expect(src).toContain("author_status: statusOf(row, authors),");
@@ -224,9 +226,7 @@ describe("the card opens in its writer's own colours (2.1)", () => {
     for (const route of ["app/api/community/posts/route.ts", "app/api/community/posts/[id]/replies/route.ts"]) {
       expect(read(route)).toContain("author_colors: colorsOf(row, authors, mark !== null),");
     }
-    const client = read("components/community/CommunityClient.tsx");
-    expect(client).toMatch(/colors: post\.author_colors,/);
-    expect(client).toMatch(/colors: r\.author_colors,/);
+    for (const of of [aPost(), aReply()]) expect(writerSeed({ ...of, author_colors: WINE })?.colors).toEqual(WINE);
     expect(VIEWER).toMatch(/cosmetics: \{ \.\.\.NO_COSMETICS, \.\.\.seed\.colors, /);
     expect(read("components/community/profile/ProfileHoverCard.tsx")).toMatch(/themeAccent: null,\s*\.\.\.target\.seed\.colors,/);
   });

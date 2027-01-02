@@ -381,3 +381,18 @@ From the gate's run on 124: where "Continue with Google" cannot answer, its line
 **Found beside them, and mended:** in the large week's list a long name had no room and was left out in silence, so on a card 300 by 300 fifteen days of the year had no name, the Exaltation of the Cross and Saints Peter and Paul among them, and on a sharp screen December 25 too (the Nativity's name has 73 letters): a long name takes the room that shorter ones leave. A countdown to a feast on a tall narrow card had its number on the icon itself. "Equal-to-the-Apostles" was broken inside "Equal" on the narrowest card: a line may turn after a hyphen there. Thursday ended in dots in the Arabic week.
 
 **Tried** by Android's own engine (`walks/widgets/whole/`): all eight in 21 languages at 14 sizes, on December 21 at ordinary letters and at 1.3, 7,644 cards: no word and no number cut, where January 20 had 63 of 2,184. Today's two faces on each of the table's 400 days at 12 sizes, 9,600 cards: nothing cut, the day card names its saint on every one, and the week's list names all seven at every size. Only the week's strip leaves out the day's name where a card is too small for both, as it is meant to. By eye: narrow and tall cards in Dark, Parchment and Arabic, both calendars on January 19 and August 28, and six saints whose icons are wide. Tests that fail on the code before: `lib/widget/__tests__/androidContract.test.ts`, `iosFaces.test.ts`, `labels.test.ts`, `dayTable.test.ts`. **Left:** the iPhone's faces were drawn here from their own code, and the part that shows them was read by Swift's compiler without Apple's own frameworks: not yet built on a Mac. Not seen on a real launcher.
+
+## Four small ones, found on Android 127 (the builds' checker, January 2)
+
+| | What was wrong | Cause | Now |
+|---|---|---|---|
+| A saint's story | With larger letters on a low phone a card opened rolled, so the sixth of St. Anthony's began with its first lines above the screen | The room the words roll in is one for all the cards, and kept its place from the card before | Every card opens at its head (`components/today/SaintStory.tsx`) |
+| The same, its last card | The verse the whole story leads to lay under the button, and nothing said that the card rolls | No sign of it | A card longer than its room fades into the side where more of it waits, at the foot and, once rolled, at the head (`story.css`). At the usual letters no card is longer, so none fades |
+| A note in the Florilegium | Opened to be changed, it had the writing mark before its first letter | A browser puts it there in a field that comes with its words in it | It stands after the last letter |
+| The sheet of a name you pray for | Its foot was the old pair: a round Save, and a bare Cancel | The one sheet the one design had passed over | One wide Save, as at every sheet's foot. The sheet's own close leaves without keeping |
+
+**Found beside them:** with the phone on its side the last card's words were centred by their room, so where they were longer than it, their head stood over its edge and no rolling reached it ("Take this with you today"). They are centred by their margins now, and a long card begins at its head.
+
+**Tried** in the app's export (`walks/six127.mjs`): St. Anthony's nine cards, each rolled to its end before the next, at 360 by 640 with letters at 1.5, in Dark, in Parchment and in Arabic; on its side at 1.3; and at the usual letters, where nothing changed. Tests: `lib/today/__tests__/story.test.ts`, `lib/florilegium/__tests__/gatheringPages.test.ts`, `lib/saints/__tests__/feastIndex.test.ts`.
+
+The Lord's Prayer, its name over Christ's face: gone already with its new page. Prayers' first screen and two of the Wrapped went to their own chats.
