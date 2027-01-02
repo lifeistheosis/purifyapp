@@ -16,6 +16,7 @@ import { FREE_WEEK_ON_EMAIL, runFreeWeekOn } from "@/lib/email/freeWeekOn.server
 import { runEmailJobs } from "@/lib/email/jobs";
 import { sendDueGiftCards } from "@/lib/gifts/cardSend";
 import { forgetPolicyReports } from "@/lib/security/policyReportsEnd";
+import { lookAtGifts } from "@/lib/gifts/days.server";
 import { sweepAbandonedCheckouts, type SweepReport } from "@/lib/shop/abandonedSweep";
 import { sendCartReminders } from "@/lib/shop/cartReminderSweep";
 
@@ -165,6 +166,9 @@ export async function runMaintenance(admin: SupabaseClient, now: number = Date.n
   } else {
     report.giftCards = await cards();
   }
+  // Opened gifts (lib/gifts/days.server.ts): hourly, a member's row that holds
+  // less than what is left of their gift is put right. It only ever adds.
+  report.giftDays = await every("giftDays", 55 * 60_000, now, () => lookAtGifts(admin, new Date(now)));
   // Ambassador commissions (lib/ambassadors/payouts.ts): what has passed its
   // refund window clears hourly; cleared balances are paid once a day at
   // most, and only when the owner has turned automatic payouts on. A month
