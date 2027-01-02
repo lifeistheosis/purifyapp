@@ -97,14 +97,17 @@ export function ChapterPane({
         )}
         {named.length ? (
           <ul className="bp-named">
-            {named.map((p) => (
-              <li key={p.id}>
-                <button type="button" onClick={() => onGo(`/bible/${p.book}/${p.chapter}${p.verse ? `#v${p.verse}` : ""}`)} className="bp-passage">
-                  <span>{t(`bible.passages.${p.id}`)}</span>
-                  <small>{`${p.chapter}${p.verse ? `:${p.verse}` : ""}`}</small>
-                </button>
-              </li>
-            ))}
+            {named.map((p) => {
+              const at = p.verse ? `${p.chapter}:${p.verse}` : String(p.chapter);
+              return (
+                <li key={p.id}>
+                  <button type="button" onClick={() => onGo(`/bible/${p.book}/${p.chapter}${p.verse ? `#v${p.verse}` : ""}`)} className="bp-passage">
+                    <span>{t(`bible.passages.${p.id}`)}</span>
+                    <small>{at}</small>
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         ) : null}
       </div>

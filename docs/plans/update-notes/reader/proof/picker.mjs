@@ -78,7 +78,7 @@ if (part === "hand") {
   await openIt(p); await tap(p, "[data-mine] [data-search-field] input, [role=dialog] [data-search-field] input", { after: 700 }); s = await state(p);
   say(s.view === "find" && s.was.length === 5 && !/^Psalms/.test(s.was[0]), `the field shows where the reader was, without the chapter on the screen: ${s.was.join(" | ")}`);
   await type(p, "118"); s = await state(p);
-  say(/^Psalms? 118/.test(s.hits[0] ?? "") && s.hits.length === 2, `a number alone is a chapter of the open book: ${s.hits.join(" | ")}`);
+  say(/^Psalms? 118/.test(s.hits[0] ?? "") && s.hits.length === 3, `a number alone is a chapter of the open book, a psalm by both its numbers: ${s.hits.join(" | ")}`);
   await type(p, "rom 8 28"); s = await state(p);
   say(/^Romans 8:28/.test(s.hits[0] ?? ""), `"rom 8 28": ${s.hits.join(" | ")}`);
   let b = await pressBack(p); s = await state(p);
