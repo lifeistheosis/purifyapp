@@ -237,8 +237,11 @@
   height: auto;
   aspect-ratio: 3 / 1;
  }
+ /* A level of its own under the card: what stands over its own row here, as a saint's icon does over its plate, passed over
+    the card too. */
  .pe-work {
   min-width: 0;
+  isolation: isolate;
  }
  /* The three parts of it, and the tools of the first. */
  .pe-parts {
@@ -387,6 +390,24 @@
  }
  .ui-choice.pe-beside > * {
   padding-inline: 12px;
+ }
+
+ /* A banner being placed (components/profile/ImageCropSheet.tsx), on the card it is for: its frame lies at the top where the
+    cloth would, three to one, and the hem and the face stand on it. They take no touch: a finger on the face moves the picture. */
+ .pe-placing {
+  position: relative;
+  overflow: hidden;
+  padding-bottom: calc(var(--spacing) * 5);
+  border-radius: 22px;
+ }
+ .pe-placing > [aria-hidden] {
+  position: relative;
+  pointer-events: none;
+ }
+ .pe-placing .pf-cloth {
+  min-height: 0;
+  max-height: none;
+  visibility: hidden;
  }
 
  /* ── How it stands ──────────────────────────────────────────────── */

@@ -1,16 +1,11 @@
 "use client";
 
-// An event's picture on the timeline's list (1.9, the owner's pick for the
-// history timeline, "a mix of A and B": the prominent events large, the
-// smaller ones as rows with a picture; pictures for everyone).
+// An event's picture, small, beside its name on What's new (components/whats-new/ReleaseBoard.tsx). It was made for the
+// one long timeline (1.9); since 2.2 Orthodox History's own rows have cuts of their own (components/history/AgePage.tsx).
 //
-// The list's own crop of the picture the event's page shows whole
-// (EventPlate): a frame of the size the list asks for, the picture filling
-// it. The website's AVIF first and its JPEG when that is missing; streamed
-// from the website in the apps, like every history picture
-// (lib/history/media.ts). A picture that cannot arrive takes its frame with
-// it, so a row offline is its words alone and never an empty box. No credit
-// here: the event's page carries it under the whole picture.
+// The caller's own crop of the picture the event's page shows whole (EventPlate): a frame of the size it asks for, the
+// picture filling it. The website's AVIF first and its JPEG when that is missing; streamed from the website in the apps,
+// like every history picture (lib/history/media.ts). No credit here: the event's page carries it under the whole picture.
 
 import { useState } from "react";
 

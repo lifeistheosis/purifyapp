@@ -196,6 +196,11 @@
       "name": "St. Maximus the Confessor",
       "slug": "maximus-the-confessor",
       "note": "defender of the two wills of Christ, +662"
+    },
+    {
+      "name": "Hieromartyr Fructuosus, Bishop of Tarragona, and his deacons Augurius and Eulogius",
+      "slug": "fructuosus-of-tarragona",
+      "note": "+259"
     }
   ],
   "01-22": [
@@ -466,6 +471,11 @@
     {
       "name": "St. Procopius the Confessor of Decapolis",
       "note": "+8th c."
+    },
+    {
+      "name": "St. Leander, Bishop of Seville",
+      "slug": "leander-of-seville",
+      "note": "brother of St. Isidore, +ca. 600"
     }
   ],
   "02-28": [
@@ -533,6 +543,11 @@
     {
       "name": "40 Martyrs of Sebaste",
       "note": "Roman soldiers frozen in a lake for Christ, +320"
+    },
+    {
+      "name": "St. Pacian, Bishop of Barcelona",
+      "slug": "pacian-of-barcelona",
+      "note": "+ca. 390"
     }
   ],
   "03-10": [
@@ -546,6 +561,11 @@
       "name": "St. Sophronius, Patriarch of Jerusalem",
       "note": "defender against Monothelitism, +638",
       "slug": "sophronius-of-jerusalem"
+    },
+    {
+      "name": "Hieromartyr Eulogius of Córdoba, Priest, and Virgin Martyr Leocritia",
+      "slug": "eulogius-of-cordoba",
+      "note": "+859"
     }
   ],
   "03-12": [
@@ -2161,6 +2181,11 @@
     {
       "name": "Martyr Anthusa and her servants",
       "note": "+5th c."
+    },
+    {
+      "name": "Virgin Martyr Eulalia of Barcelona",
+      "slug": "eulalia-of-barcelona",
+      "note": "+ca. 304"
     }
   ],
   "08-23": [
@@ -2965,6 +2990,11 @@
       "name": "St. Theodota, mother of the Holy Unmercenaries",
       "slug": "theodota-mother-of-the-unmercenaries",
       "note": "+3rd c."
+    },
+    {
+      "name": "Martyr Hermenegild, Prince of the Goths in Spain",
+      "slug": "hermenegild",
+      "note": "+ca. 586"
     }
   ],
   "11-02": [
@@ -3090,6 +3120,11 @@
       "name": "Blessed Maximus, Fool-for-Christ of Moscow",
       "slug": "maximus-of-moscow",
       "note": "+1434"
+    },
+    {
+      "name": "Martyr Vincent of Zaragoza, Deacon",
+      "slug": "vincent-of-zaragoza",
+      "note": "+304"
     }
   ],
   "11-12": [

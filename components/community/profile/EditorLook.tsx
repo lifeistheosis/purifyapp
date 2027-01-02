@@ -29,6 +29,7 @@ import {
   normalizeHex,
   type Cosmetics,
 } from "@/lib/profile/cosmetics";
+import type { LookDraft } from "@/lib/profile/leftUnsaved";
 import { nameColorClass } from "@/lib/profile/nameColor";
 import { tabForKey } from "@/lib/ui/sectionTabs";
 
@@ -41,20 +42,6 @@ import { tabForKey } from "@/lib/ui/sectionTabs";
  *
  * What is free comes first; then one quiet line, and what comes with Purify Plus. Everything can be tried on.
  */
-
-/** What of a draft is its look (ProfileEditor.tsx). */
-export type LookDraft = {
-  bannerColor: string | null;
-  /** Whether the reader's own picture is on the band. A cloth chosen takes its place, and it comes back with a tap until the choice is saved. */
-  picture: boolean;
-  themePrimary: string | null;
-  themeAccent: string | null;
-  decoration: string | null;
-  effect: string | null;
-  nameColor: string | null;
-  bannerMotion: string | null;
-  hiddenBadges: string[];
-};
 
 export const TOOLS = ["banner", "theme", "frame", "effect", "motion", "name", "badges"] as const;
 export type Tool = (typeof TOOLS)[number];

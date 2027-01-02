@@ -2,9 +2,12 @@ import Link from "next/link";
 import { ArtHead } from "@/components/art/ArtHead";
 import { T } from "@/components/i18n/T";
 import { CouncilMap } from "@/components/councils/CouncilMap";
+import { CouncilWall } from "@/components/councils/plain/CouncilWall";
+import { LocalCouncils } from "@/components/councils/plain/LocalCouncils";
 import { MobileTopBar } from "@/components/nav/MobileTopBar";
 import { GalleryBand } from "@/components/ui/GalleryBand";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
+import { TEST_BUILD } from "@/lib/build/testBuild";
 import { councilMap } from "@/lib/councils/map";
 import { NUMERALS, councilFocus, councilLine, councilPicture, councilsInOrder, isCirca, placeOf, shortName } from "@/lib/councils/page";
 import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
@@ -30,6 +33,11 @@ export const metadata = {
  *
  * Until 1.8 the page was nineteen text cards in one column, with no
  * pictures (his build 80 note 10: "the page where you pick a council").
+ *
+ * In a test build (2.1, N39) it says first what a council is, each of the
+ * seven is the question it answered, under its icon whole, and a local one
+ * says what it was about (components/councils/plain/). The words wait for
+ * his priest, so everybody else has the page above until he has read them.
  */
 export default function CouncilsPage() {
  const { seven, local } = councilsInOrder();
@@ -45,6 +53,16 @@ export default function CouncilsPage() {
  <T k="councils.eyebrow" />
  </h1>
 
+ {TEST_BUILD ? (
+ <>
+ <p className="ui-text council-lead">
+ <T k="clarity.councils.lead" />
+ </p>
+ <CouncilWall seven={seven} />
+ <LocalCouncils local={local} />
+ </>
+ ) : (
+ <>
  {/* The seven, a band each with its icon. */}
  <ul className="mt-6 grid grid-cols-1 gap-2.5 md:mt-10 md:grid-cols-2 md:gap-4">
  {seven.map((c, i) => {
@@ -115,6 +133,8 @@ export default function CouncilsPage() {
  <T k="study.postureWhereTheFathersSpoke" /> <Link href="/about" className="underline underline-offset-2 decoration-quiet hover:decoration-ink"><T k="study.about" /></Link> <T k="study.councils.stanceTail" />
  </p>
  </div>
+ </>
+ )}
 
  {/* The map alone: every council is listed above it already (2.1, round 4, each thing once). */}
  <CouncilMap {...councilMap()} introKey={null} />

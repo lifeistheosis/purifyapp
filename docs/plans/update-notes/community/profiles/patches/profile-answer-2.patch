@@ -1,0 +1,248 @@
+diff --git a/app/api/community/relation/route.ts b/app/api/community/relation/route.ts
+index 48093eae..c211d4b7 100644
+--- a/app/api/community/relation/route.ts
++++ b/app/api/community/relation/route.ts
+@@ -102,7 +102,8 @@ async function handleGET(req: Request) {
+   ]);
+ 
+   const mineSet = new Set(((mineFollows.data ?? []) as { followee_id: string }[]).map((r) => r.followee_id));
+-  const both = ((theirFollows.data ?? []) as { followee_id: string }[])
++  // A private profile's page shows nobody in common, so its answer names nobody.
++  const both = (row.profile_private === true ? [] : ((theirFollows.data ?? []) as { followee_id: string }[]))
+     .map((r) => r.followee_id)
+     .filter((id) => mineSet.has(id) && id !== user.id)
+     .slice(0, MUTUALS);
+diff --git a/lib/profile/__tests__/inCommon.test.ts b/lib/profile/__tests__/inCommon.test.ts
+new file mode 100644
+index 00000000..9c349c62
+--- /dev/null
++++ b/lib/profile/__tests__/inCommon.test.ts
+@@ -0,0 +1,53 @@
++import { beforeEach, describe, expect, it, vi } from "vitest";
++
++/** The people a viewer and a profile both follow stand on the profile's page, and on no private one. The route answers so too. */
++
++const state = vi.hoisted(() => ({ isPrivate: false }));
++const VIEWER = "11111111-1111-4111-8111-111111111111", MARIA = "22222222-2222-4222-8222-222222222222", ANNA = "33333333-3333-4333-8333-333333333333";
++
++type Row = Record<string, unknown>;
++const tables = (): Record<string, Row[]> => ({
++  profiles: [
++    { id: MARIA, handle: "maria", display_name: "Maria", patron_saint: null, profile_private: state.isPrivate },
++    { id: ANNA, handle: "anna", display_name: "Anna", avatar_url: null },
++  ],
++  community_follows: [VIEWER, MARIA].map((follower_id) => ({ follower_id, followee_id: ANNA })),
++});
++
++vi.mock("@/lib/community/flags", () => ({ communityEnabled: () => true }));
++vi.mock("@/lib/security/ratelimit", () => ({ rateLimited: async () => false, ipKey: () => "test" }));
++vi.mock("@/lib/supabase/server", () => ({ createClientFromRequest: async () => ({ auth: { getUser: async () => ({ data: { user: { id: VIEWER } } }) } }) }));
++vi.mock("@/lib/supabase/admin", () => ({
++  createAdminClient: () => ({
++    from: (table: string) => {
++      const asked: [string, unknown[]][] = [];
++      const rows = () => (tables()[table] ?? []).filter((r) => asked.every(([col, values]) => values.includes(r[col])));
++      const q: Record<string, unknown> = {};
++      for (const m of ["select", "is", "order", "limit"]) q[m] = () => q;
++      q.eq = (col: string, v: unknown) => (asked.push([col, [v]]), q);
++      q.in = (col: string, vs: unknown[]) => (asked.push([col, vs]), q);
++      q.maybeSingle = async () => ({ data: rows()[0] ?? null, error: null });
++      q.then = (ok: (v: unknown) => unknown, bad: (e: unknown) => unknown) => Promise.resolve({ data: rows(), error: null }).then(ok, bad);
++      return q;
++    },
++    auth: { admin: { getUserById: async (id: string) => ({ data: { user: { id, user_metadata: { display_name: id === ANNA ? "Anna" : "Maria" } } } }) } },
++  }),
++}));
++
++import { GET } from "@/app/api/community/relation/route";
++
++const inCommon = async () =>
++  ((await (await GET(new Request("https://purifyapp.net/api/community/relation?h=maria"))).json()) as { relation: { mutuals: { handle: string }[] } }).relation.mutuals.map((m) => m.handle);
++
++describe("the people in common", () => {
++  beforeEach(() => void (state.isPrivate = false));
++
++  it("are told of a profile that shows them", async () => {
++    expect(await inCommon()).toEqual(["anna"]);
++  });
++
++  it("are not told of a private one, as its page does not", async () => {
++    state.isPrivate = true;
++    expect(await inCommon()).toEqual([]);
++  });
++});
+diff --git a/lib/profile/__tests__/publicProfile.test.ts b/lib/profile/__tests__/publicProfile.test.ts
+index 4605dab1..ec1373bb 100644
+--- a/lib/profile/__tests__/publicProfile.test.ts
++++ b/lib/profile/__tests__/publicProfile.test.ts
+@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
+ import { describe, expect, it } from "vitest";
+ 
+ import { excerptOf, verseRef } from "../publicProfile";
+-import { buildProfile, type ProfileRow } from "../server";
++import { buildMyProfile, buildProfile, type ProfileRow } from "../server";
+ 
+ describe("verseRef", () => {
+   const names = (slug: string) => ({ john: "John", psalms: "Psalms" })[slug] ?? null;
+@@ -37,7 +37,8 @@ describe("the public profile", () => {
+   const UID = "7d8a2a52-1d1e-4c55-9f0f-2f3c4d5e6f70";
+   const EMAIL = "someone.private@example.com";
+ 
+-  function fakeAdmin(metaAvatar: string | null = null): SupabaseClient {
++  /** `shared`: when they first shared a line of the Fathers, where they have. */
++  function fakeAdmin(metaAvatar: string | null = null, shared: string | null = null): SupabaseClient {
+     const tables: Record<string, unknown> = {
+       entitlements: { plus_until: "2999-01-01T00:00:00Z", pro_until: null },
+       user_verification: { status: "verified" },
+@@ -56,6 +57,7 @@ describe("the public profile", () => {
+           reply_count: 1,
+           user_id: UID,
+         },
++        ...(shared ? [{ id: "post-2", kind: "father", title: null, body: null, quote_text: "A line", quote_source: null, created_at: shared, like_count: 0, reply_count: 0, user_id: UID }] : []),
+       ],
+     };
+     const from = (table: string) => {
+@@ -166,6 +168,37 @@ describe("the public profile", () => {
+     expect(JSON.stringify(kept)).not.toContain(String(row.joined_at));
+   });
+ 
++  it("gives First share its day where the posts are given, and nowhere else", async () => {
++    const day = "2026-10-20T07:08:09.123Z";
++    const of = async (more: Partial<ProfileRow>) => (await buildProfile(fakeAdmin(null, day), { ...row, ...more }, { posts: true })).profile;
++    const given = await of({});
++    expect(given.badges).toContainEqual({ id: "first_share", since: day });
++    const kept = await of({ hide_posts: true });
++    expect(kept.posts).toEqual([]);
++    expect(kept.badges).toContainEqual({ id: "first_share", since: null });
++    expect(kept.badges.map((b) => b.id)).toEqual(given.badges.map((b) => b.id));
++    expect(JSON.stringify(kept)).not.toContain(day);
++  });
++
++  it("gives the tier where its badge stands", async () => {
++    const of = async (more: Partial<ProfileRow>) => (await buildProfile(fakeAdmin(), { ...row, ...more }, { posts: false })).profile;
++    expect((await of({})).tier).toBe("plus");
++    const kept = await of({ hidden_badges: ["plus"] });
++    expect(kept.badges.map((b) => b.id)).not.toContain("plus");
++    expect(kept.tier).toBeNull();
++  });
++
++  it("answers the reader themselves in full, whatever the page keeps back", async () => {
++    const day = "2026-10-20T07:08:09.123Z";
++    const back = { profile_private: true, hide_posts: true, hide_joined: true, hidden_badges: ["plus"] };
++    const own = await buildMyProfile(fakeAdmin(null, day), { ...row, ...back });
++    expect(own.private).toBe(true);
++    expect(own.tier).toBe("plus");
++    expect(own.cosmetics).toMatchObject({ bannerColor: "#1f3a6b", themeAccent: "#0b1424", decoration: "stars", effect: "snowfall" });
++    expect(own.saved).toMatchObject({ bannerColor: "#1f3a6b", effect: "snowfall" });
++    expect(own.allBadges).toEqual(expect.arrayContaining([{ id: "plus", since: null }, { id: "first_share", since: day }, { id: "early_reader", since: row.joined_at }]));
++  });
++
+   it("shows only name, picture and standing badges when private", async () => {
+     const { profile } = await buildProfile(fakeAdmin(), { ...row, profile_private: true, parish: "St. Nicholas" }, { posts: true });
+     expect(profile.private).toBe(true);
+@@ -173,6 +206,9 @@ describe("the public profile", () => {
+     expect(profile.parish).toBeNull();
+     expect(profile.posts).toEqual([]);
+     expect(profile.badges.map((b) => b.id)).toEqual(["verified"]);
++    expect(profile.tier).toBeNull();
++    // What the name and the picture wear in Community, and nothing of the card.
++    expect(profile.cosmetics).toEqual({ bannerColor: null, bannerUrl: null, themePrimary: null, themeAccent: null, decoration: "stars", effect: null, nameColor: null, bannerMotion: null });
+   });
+ 
+   it("shows the reader's own upload, not the photo a Google sign-in wrote over it", async () => {
+diff --git a/lib/profile/server.ts b/lib/profile/server.ts
+index d05154b2..476be7e3 100644
+--- a/lib/profile/server.ts
++++ b/lib/profile/server.ts
+@@ -8,7 +8,7 @@ import { chosenName, keptName, nameFacts, shownName } from "@/lib/profile/reader
+ import { getSaint } from "@/lib/saints/saints";
+ import { censorName, handleIsBlocked } from "@/lib/moderation/server";
+ import { isColumnAbsent } from "@/lib/supabase/columnAbsent";
+-import { STANDING_BADGES, deriveBadges, shownBadges } from "./badges";
++import { STANDING_BADGES, deriveBadges, shownBadges, type BadgeId } from "./badges";
+ import { isClergyRank, type MyClergy } from "./clergy";
+ import { subscriptionTier, visibleCosmetics, type Cosmetics } from "./cosmetics";
+ import { earnedBadges } from "./earned";
+@@ -148,6 +148,8 @@ export async function loadProfileRow(
+   return (data as unknown as ProfileRow | null) ?? null;
+ }
+ 
++const NO_LOOKS: Cosmetics = { bannerColor: null, bannerUrl: null, themePrimary: null, themeAccent: null, decoration: null, effect: null, nameColor: null, bannerMotion: null };
++
+ export function savedCosmetics(row: ProfileRow): Cosmetics {
+   return {
+     bannerColor: row.banner_color,
+@@ -231,7 +233,8 @@ async function countOf(
+ 
+ /**
+  * The whole profile. `subscribed` is the paid state, whatever the reader
+- * shows; `profile.tier` is what they show (Settings can hide the mark).
++ * shows; `tier` is the mark they show beside their name (Settings can hide it),
++ * and `profile.tier` says it where its badge stands on the profile.
+  */
+ export async function buildProfile(
+   admin: SupabaseClient,
+@@ -241,6 +244,7 @@ export async function buildProfile(
+   profile: PublicProfile;
+   saved: Cosmetics;
+   subscribed: boolean;
++  tier: PublicProfile["tier"];
+   /** Every badge, before the reader's own choice of which to show. */
+   allBadges: ReturnType<typeof deriveBadges>;
+   clergyRow: ClergyRow | null;
+@@ -294,6 +298,13 @@ export async function buildProfile(
+     granted: (granted.error ? [] : (granted.data ?? [])) as { badge: string; granted_at: string | null }[],
+     earned: streak.badge ? [...earned, streak.badge] : earned,
+   });
++  // A private profile keeps the badges that say who someone is to the
++  // community (team, moderator, clergy, verified), and nothing else. A
++  // Plus reader may keep others off it; the standing ones always show.
++  const stand = isPrivate ? badges.filter((b) => STANDING_BADGES.includes(b.id)) : shownBadges(badges, row.hidden_badges, paid !== null);
++  // A badge's day stands where the profile says that day too: Early Reader's is the day they joined, First share's the first post's.
++  const dated = (id: BadgeId) => !(id === "early_reader" && row.hide_joined === true) && !(id === "first_share" && row.hide_posts === true);
++  const looks = visibleCosmetics(saved, paid !== null);
+   const reading =
+     row.show_now_reading === true && row.now_reading_at && now.getTime() - new Date(row.now_reading_at).getTime() < NOW_READING_MS
+       ? chapterRef(row.now_reading, (slug) => getBook(slug)?.name ?? null)
+@@ -304,20 +315,15 @@ export async function buildProfile(
+     name: who.name,
+     avatar: who.avatar,
+     verified,
+-    tier: shown,
++    tier: stand.some((b) => b.id === shown) ? shown : null,
+     joinedAt: row.hide_joined === true || isPrivate ? null : row.joined_at,
+     bio: isPrivate ? null : row.bio,
+     status: isPrivate ? null : row.status_text,
+     patronSaint: !isPrivate && saint ? { slug: saint.slug, name: saint.name } : null,
+     favoriteVerse: isPrivate ? null : verseRef(row.favorite_verse, (slug) => getBook(slug)?.name ?? null),
+-    cosmetics: visibleCosmetics(saved, paid !== null),
+-    // A private profile keeps the badges that say who someone is to the
+-    // community (team, moderator, clergy, verified), and nothing else. A
+-    // Plus reader may keep others off it; the standing ones always show.
+-    badges: isPrivate
+-      ? badges.filter((b) => STANDING_BADGES.includes(b.id))
+-      : // Early Reader's date is the date joined, and is given where that is.
+-        shownBadges(badges, row.hidden_badges, paid !== null).map((b) => (b.id === "early_reader" && row.hide_joined === true ? { ...b, since: null } : b)),
++    // A private profile is a name and a picture, and wears what those two wear everywhere in Community.
++    cosmetics: isPrivate ? { ...NO_LOOKS, decoration: looks.decoration, nameColor: looks.nameColor } : looks,
++    badges: stand.map((b) => (dated(b.id) ? b : { ...b, since: null })),
+     posts,
+     parish: isPrivate ? null : (row.parish ?? null),
+     private: isPrivate,
+@@ -342,7 +348,7 @@ export async function buildProfile(
+     // to everyone, runs against "on prayer, no figures". The streak lives on
+     // Today and You; its badges stay, as prayer rope medals with no number.
+   };
+-  return { profile, saved, subscribed: paid !== null, allBadges: badges, clergyRow: clergyData };
++  return { profile, saved, subscribed: paid !== null, tier: shown, allBadges: badges, clergyRow: clergyData };
+ }
+ 
+ type ClergyRow = {
+@@ -376,6 +382,7 @@ export async function buildMyProfile(admin: SupabaseClient, row: ProfileRow): Pr
+   return {
+     ...built.profile,
+     private: row.profile_private === true,
++    tier: built.tier,
+     saved: built.saved,
+     subscribed: built.subscribed,
+     handleChangedAt: row.handle_changed_at,

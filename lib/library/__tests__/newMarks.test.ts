@@ -293,7 +293,7 @@ describe("where the marks stand", () => {
       "app/(app)/apologetics/page.tsx",
       "components/chants/ChantRow.tsx",
       "components/reading/CoverRow.tsx",
-      "components/history/EventRow.tsx",
+      "components/history/AgePieces.tsx",
       "components/settings/LitPanel.tsx",
       "components/prayers/home/PrayersHome.tsx",
     ]) {
@@ -354,11 +354,11 @@ describe("where the marks stand", () => {
     };
     expect(rule(".ui-group .lib-new-edge")).toMatch(/inset: 2px;[\s\S]*border-radius: 12px;/);
     // Where two new rows meet, the line between them is cut away and the corners there are square.
-    const joinsAbove = rule(".ui-group :has(.lib-new-edge) + :has(.lib-new-edge) .lib-new-edge");
+    const joinsAbove = rule(".ui-group :has(.lib-new-edge) + :where(li, .ui-row, [data-row]):has(.lib-new-edge) .lib-new-edge");
     expect(joinsAbove).toMatch(/top: -2px;[\s\S]*border-start-start-radius: 0;[\s\S]*clip-path: inset\(2px 0 0 0\);/);
     const joinsBelow = rule(".ui-group :has(.lib-new-edge):has(+ * .lib-new-edge) .lib-new-edge");
     expect(joinsBelow).toMatch(/bottom: -2px;[\s\S]*border-end-start-radius: 0;[\s\S]*clip-path: inset\(0 0 2px 0\);/);
-    expect(rule(".ui-group :has(.lib-new-edge) + :has(.lib-new-edge):has(+ * .lib-new-edge) .lib-new-edge")).toContain("clip-path: inset(2px 0 2px 0);");
+    expect(rule(".ui-group :has(.lib-new-edge) + :where(li, .ui-row, [data-row]):has(.lib-new-edge):has(+ * .lib-new-edge) .lib-new-edge")).toContain("clip-path: inset(2px 0 2px 0);");
     // Still the Church's red, still: nothing here moves.
     expect(rule(".ui-group .lib-new-edge")).not.toMatch(/animation|transition/);
   });

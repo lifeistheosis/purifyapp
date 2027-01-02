@@ -32,6 +32,7 @@ import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Plus } from "@/components/ui/icons/Plus";
 import type { PrayPlace } from "@/lib/prayers/commemoration";
 import { headIcon } from "@/lib/prayers/headIcon";
+import { normalize } from "@/lib/search/match";
 import {
   deleteIntention,
   reposeDateText,
@@ -153,8 +154,8 @@ function NameList({ kind, heading, onOpen }: { kind: IntentionKind; heading: str
   const { t, locale } = useTranslate();
   const items = useIntentions(kind);
   const [query, setQuery] = useState("");
-  const q = query.trim().toLowerCase();
-  const shown = q ? items.filter((i) => [i.name, i.relationship ?? "", i.note ?? ""].some((s) => s.toLowerCase().includes(q))) : items;
+  const q = normalize(query.trim());
+  const shown = q ? items.filter((i) => [i.name, i.relationship ?? "", i.note ?? ""].some((s) => normalize(s).includes(q))) : items;
   // One line under a name: what the reader calls them, else the day the list keeps.
   const subOf = (entry: Intention): string | null => {
     if (entry.relationship) return entry.relationship;

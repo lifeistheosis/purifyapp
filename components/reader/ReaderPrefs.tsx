@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
 import { readerPillClass } from "@/components/bible/ReaderPill";
 import { Close } from "@/components/ui/icons/Close";
 import { isPageCovered, useOverlayOpen } from "@/lib/ui/overlay";
+import { focusLeft } from "@/lib/ui/scrollAway";
 import {
   READING_THEMES,
   READING_THEME_KEY,
@@ -622,7 +623,10 @@ export function ReadingModeController() {
       };
     };
     const doc = document as Doc;
-    const apply = () => holdPlace(() => el.classList.toggle("reader-focus", focus));
+    const apply = () => {
+      holdPlace(() => el.classList.toggle("reader-focus", focus));
+      if (!focus) focusLeft();
+    };
     if (changed && typeof doc.startViewTransition === "function" && pageShown()) {
       quiet(doc.startViewTransition(apply));
     } else if (changed) {

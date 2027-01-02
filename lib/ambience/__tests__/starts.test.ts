@@ -125,7 +125,7 @@ describe("a sound the iPhone app carries (build 95, note 11)", () => {
       expect(p.getAmbienceLayers(), t.id).toEqual([t.id]);
     }
     await p.layerAmbience("bell");
-    expect(p.getAmbienceLayers()).toEqual(["wind", "bell"]);
+    expect(p.getAmbienceLayers()).toEqual([AMBIENCE_TRACKS[AMBIENCE_TRACKS.length - 1].id, "bell"]);
   });
 
   it("still refuses an answer that is a server's error, an empty one, or one it may not read", async () => {

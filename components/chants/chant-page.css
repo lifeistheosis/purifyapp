@@ -355,6 +355,12 @@ html.is-native .chant-screen:not([data-begun]) .chant-dock::before {
  .chant-screen[data-begun] .chant-by-room p:first-child {
   margin: 1px 0 0;
  }
+ /* With the phone's larger letters the other versions' lines took two or three more than the one shown, and the small icon
+    stood low beside the name: there they hold no room. */
+ .chant-screen[data-begun] .chant-by-other {
+  overflow: hidden;
+  max-height: max(0px, (1.1 - var(--letters, 1)) * 99999px);
+ }
  .chant-screen[data-begun] .chant-row {
   margin-top: var(--gap);
  }

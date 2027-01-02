@@ -12,7 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 /** The folders, as lib/media/streamed.ts has them (lib/build/__tests__/testBuild.test.ts holds the two together). */
-export const STREAMED = ["/audio/chants/", "/covers/", "/history/media/", "/audio/read/", "/shop/media/", "/bibles/", "/audio/listen/"];
+export const STREAMED = ["/audio/chants/", "/covers/", "/history/media/", "/audio/read/", "/shop/media/", "/bibles/", "/audio/listen/", "/audio/ambience/web/"];
 
 const REPO = "lifeistheosis/purifyapp";
 
