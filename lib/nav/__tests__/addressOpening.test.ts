@@ -160,7 +160,8 @@ describe("the wiring", () => {
   it("both readers and the cover read the place with the page's own path", () => {
     const place = code("components/saints/useWorkPlace.ts");
     const target = /export function targetNow\(([\s\S]*?)\n\}/.exec(place);
-    expect(target![1]).toMatch(/const hash = hashFor\(pathname\);/);
+    // Read by the page's own path, and where its words stand today (lib/saints/restoredPlaces.ts).
+    expect(target![1]).toMatch(/const hash = addressNow\(key, hashFor\(pathname\)\);/);
     expect(target![1]).not.toMatch(/location/);
     expect(place.match(/const pathname = usePathname\(\) \?\? "";/g)).toHaveLength(2);
   });
