@@ -18,6 +18,14 @@ const AIR = 140;
 /** The day of the year with this number, 0 to 364, as YYYY-MM-DD. */
 export const dayOf = (i: number): string => new Date(Date.UTC(TOLD_YEAR, 0, 1 + i)).toISOString().slice(0, 10);
 
+/** Fewer days than this make no floor of their own: a pale one with a few black stones. Then Purify's own year is laid. */
+const OWN = 30;
+/** The days a floor is laid of: a reader's own, or null for Purify's. */
+export function floorDays(days: readonly string[] | null | undefined): ReadonlySet<string> | null {
+  const own = new Set(days);
+  return own.size >= OWN ? own : null;
+}
+
 /** The days of somebody's year in 92 letters, four days to a letter: what the phone keeps of them for this. */
 export function packDays(days: Iterable<string>): string {
   const here = new Set(days);

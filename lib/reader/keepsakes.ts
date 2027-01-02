@@ -2,8 +2,10 @@
 // Marble, for who saved or shared their Purify 2026 Wrapped (./marble.ts). Each is a day under a name of its own, on the
 // device and in the account's own record. The two are made one whenever a session is known, and neither takes it away.
 
-import { CHRISTMAS, KEEPSAKE_KEY, KEEPSAKE_META, cleanKeepsake } from "./christmas";
-import { MARBLE, MARBLE_FOR_ALL, MARBLE_KEY, MARBLE_META, cleanMarble } from "./marble";
+import { todayKey } from "@/lib/rhythm/dayKey";
+
+import { CHRISTMAS, KEEPSAKE_KEY, KEEPSAKE_META, KEEPSAKES_ATTR, cleanKeepsake } from "./christmas";
+import { KEPT_EVENT, MARBLE, MARBLE_FOR_ALL, MARBLE_KEY, MARBLE_META, cleanMarble, keepFloor } from "./marble";
 
 export type Keepsake = { look: string; key: string; meta: string; clean: (value: unknown) => string | null };
 
@@ -47,4 +49,14 @@ export function joinKept(record: unknown): Record<string, string> {
     if (here && !there) toAccount[keepsake.meta] = here;
   }
   return toAccount;
+}
+
+/** 2026 Marble is given, at the end of their Purify 2026 Wrapped: for good, here and with the account, and its floor is
+ *  laid of the days of their own year. `of` is whoever is signed in; who has no year of their own stands on Purify's. */
+export async function giveMarble(of: string | null, days: readonly string[] | null): Promise<void> {
+  keep(KEEPSAKES.find((k) => k.look === MARBLE)!, todayKey());
+  const kept = keptLooks();
+  if (kept) document.documentElement.setAttribute(KEEPSAKES_ATTR, kept);
+  window.dispatchEvent(new Event(KEPT_EVENT));
+  if (of && days?.length) await keepFloor(of, days);
 }

@@ -8,9 +8,10 @@
 // screen. Where the phone cannot reach it, the first time, Purify's own year is played, and their own is asked for again.
 
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { WrappedGift } from "@/components/wrapped/WrappedGift";
 import { WrappedPlayer } from "@/components/wrapped/WrappedPlayer";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { TEST_BUILD } from "@/lib/build/testBuild";
@@ -31,6 +32,8 @@ import { yearOf } from "@/lib/wrapped/year";
 type Whose = "you" | MadeUp;
 
 const never = () => () => {};
+/** How long the story takes to go (wrapped.css, data-leaves). */
+const LEAVES_MS = 260;
 
 type Told = Omit<Telling, "purify">;
 
@@ -54,8 +57,18 @@ export function Wrapped({ purify }: { purify: InPurify }) {
   const open = useSyncExternalStore(never, () => isOpen(todayKey()), () => null);
   const [whose, setWhose] = useState<Whose | null>(TEST_BUILD ? null : "you");
   const [told, setTold] = useState<Told | null>(null);
-  const [round, setRound] = useState(0);
   const [turn, setTurn] = useState(0);
+  const [leaves, setLeaves] = useState(false);
+  const leave = useCallback(() => setLeaves(true), []);
+  useEffect(() => {
+    if (!leaves) return;
+    const done = window.setTimeout(() => {
+      if (!TEST_BUILD) return goBack(router, "/account");
+      setWhose(null);
+      setLeaves(false);
+    }, LEAVES_MS);
+    return () => window.clearTimeout(done);
+  }, [leaves, router]);
   useEffect(() => {
     if (!whose || !open) return;
     let gone = false;
@@ -103,18 +116,16 @@ export function Wrapped({ purify }: { purify: InPurify }) {
           key={whose}
           story={story}
           whole={!!told}
-          round={round}
-          onClose={() => (TEST_BUILD ? setWhose(null) : goBack(router, "/account"))}
+          leaves={leaves}
+          onClose={leave}
           end={
             told?.away ? (
-              <button type="button" className="ui-full wrapped-end" onClick={() => setTurn((n) => n + 1)}>
+              <button type="button" className="ui-full" onClick={() => setTurn((n) => n + 1)}>
                 {t("error.tryAgain")}
               </button>
-            ) : (
-              <button type="button" className="ui-full wrapped-end" onClick={() => setRound((n) => n + 1)}>
-                {t("wrappedNew.again")}
-              </button>
-            )
+            ) : told ? (
+              <WrappedGift days={told.year?.days ?? null} gives={whose === "you"} onWorn={leave} />
+            ) : null
           }
         />
       ) : null}

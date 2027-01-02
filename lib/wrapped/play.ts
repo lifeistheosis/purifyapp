@@ -6,7 +6,8 @@
 // Where nothing is to move, there is no clock at all: each picture stands there, and waits.
 
 import type { Beat, Scene } from "./story";
-import { flatPainter, stonePainter, type StoneColors, type StonePainter } from "./stones/draw";
+import { pavement } from "./stones/day";
+import { flatPainter, NO_DAWN, stonePainter, type StoneColors, type StonePainter } from "./stones/draw";
 import { eyeOf, type Stage } from "./stones/flight";
 import type { Laid } from "./stones/lay";
 import type { Hand, Picture } from "./stones/pictures";
@@ -35,6 +36,11 @@ export function leanOf(seconds: number, flight: number, side: 1 | -1): { yaw: nu
   return { yaw: 0.036 * Math.sin(seconds * 0.43) + 0.17 * air * side, pitch: 0.022 * Math.sin(seconds * 0.31 + 1) - 0.05 * air };
 }
 
+/** The stones pave the whole wall, and the light that turns it to another page goes up over it. */
+const PAVE_MS = 1700;
+const DAWN_MS = 720;
+const TURN_MS = PAVE_MS + DAWN_MS;
+
 /** Where the band of light is, so long after the stones were set. */
 export const sweepOf = (since: number): number => (since > 0 && since < 1200 ? -0.15 + (since / 1200) * 1.3 : -1);
 
@@ -44,12 +50,16 @@ export type PlayOptions = {
   over: HTMLElement;
   story: readonly Scene[];
   family: string;
-  colors: StoneColors;
   /** Nothing moves: motion is off, or there is no clock to follow. */
   still: boolean;
   /** An old phone: fewer stones from the first. */
   slow: boolean;
-  onPlace: (place: Place) => void;
+  /** `before`: how long the wall takes to turn to another page first. */
+  onPlace: (place: Place, before: number) => void;
+  /** The wall is a white page from now on, or dark again (`on`: and turns once more, its reader has gone back meanwhile);
+   *  and what its colors are on either. */
+  onDay: (day: boolean, on: boolean) => void;
+  colorsOf: (day: boolean) => StoneColors;
   /** How much of a scene has been told, 0 to 1: its thin track at the top. */
   onFill: (scene: number, share: number) => void;
   onTick: (strength: "light" | "medium") => void;
@@ -73,6 +83,13 @@ export class Play {
   private rise = 0;
   private yaw = 0;
   private pitch = 0;
+  /** How the wall is turned now: it follows its own slow turning, and never jumps when a tap cuts a flight short. */
+  private lean = { yaw: 0, pitch: 0 };
+  /** The wall is a white page; and how long it has been turning to the other, while it does. */
+  private day = false;
+  private turning: number | null = null;
+  /** The light that comes up over it then, in the color of the page it leaves. */
+  private dawn: { to: StoneColors["ground"]; at: number } | undefined;
   private ticked = false;
   private ahead: Generator<void, Laid, void> | null = null;
   private aheadKey = "";
@@ -88,7 +105,7 @@ export class Play {
     // A canvas that was asked for WebGL gives no plain one, so a phone without it stands still from the start.
     this.painter = live ?? flatPainter(o.canvas) ?? { paint: () => {}, size: () => {}, color: () => {}, dispose: () => {} };
     this.still = !live;
-    this.painter.color(o.colors);
+    this.painter.color(o.colorsOf(false));
   }
 
   /** Where the room is, at the start and each time it changes. */
@@ -103,7 +120,9 @@ export class Play {
       if (!this.still) this.raf = requestAnimationFrame(this.tick);
       return;
     }
-    // The phone was turned: the picture stands in its new place, and the story goes on from there.
+    // The phone was turned: the picture stands in its new place, on its own page, and the story goes on from there.
+    if (this.turning !== null) this.turned();
+    if (!!this.beat.day !== this.day) this.turned();
     this.wall.stand(this.laid(this.beat.picture));
     this.clock = Math.max(this.clock, this.beat.ms);
     if (this.still) this.wall.draw({ seconds: 1 });
@@ -151,11 +170,6 @@ export class Play {
     this.finger.on = false;
   }
 
-  recolor(colors: StoneColors): void {
-    this.painter.color(colors);
-    if (this.still) this.wall.draw({ seconds: 1 });
-  }
-
   stop(): void {
     cancelAnimationFrame(this.raf);
     this.painter.dispose();
@@ -170,14 +184,59 @@ export class Play {
     this.clock = 0;
     this.ticked = false;
     this.side = this.side === 1 ? -1 : 1;
-    const target = this.laid(this.beat.picture);
+    const turns = !!this.beat.day !== this.day;
     if (this.still) {
-      this.wall.stand(target);
+      if (turns) this.turned();
+      this.wall.stand(this.laid(this.beat.picture));
       this.wall.draw({ seconds: 1 });
-    } else this.wall.go(target, this.beat.way, place.scene * 7 + place.beat + 3);
+    } else if (this.turning === null) {
+      if (turns) this.pave();
+      else this.begin();
+    } else if (!turns && this.turning < PAVE_MS) {
+      // Back again before the light came: the stones turn round in the air.
+      this.turning = null;
+      this.dawn = undefined;
+      this.begin();
+    } // Otherwise it turns to its end, and goes on to wherever the reader is by then.
     const { beats } = this.o.story[place.scene];
     for (let i = 0; i < this.o.story.length; i++) this.o.onFill(i, i < place.scene ? 1 : i > place.scene ? 0 : this.still ? (place.beat + 1) / beats.length : place.beat / beats.length);
-    this.o.onPlace(place);
+    this.o.onPlace(place, this.turning === null ? 0 : TURN_MS - this.turning + (turns ? 0 : TURN_MS));
+  }
+
+  /** The stones set out for the picture of this place. */
+  private begin(): void {
+    const { scene, beat } = this.place;
+    this.wall.go(this.laid(this.beat.picture), this.beat.way, scene * 7 + beat + 3);
+  }
+
+  /** The stones pave the whole wall, and the light will come up over it. */
+  private pave(): void {
+    this.turning = 0;
+    this.dawn = { to: this.o.colorsOf(!this.day).ground, at: NO_DAWN };
+    this.wall.go(pavement(this.room!.stage, this.hand.most), "pave", 4);
+  }
+
+  /** The other page: the stones that covered it are gone with the old one, and nothing of it was seen. */
+  private turned(): void {
+    this.turning = null;
+    this.dawn = undefined;
+    this.day = !this.day;
+    this.o.onDay(this.day, !!this.beat.day !== this.day);
+    this.painter.color(this.o.colorsOf(this.day));
+    this.wall.clear();
+  }
+
+  private turn(dt: number): void {
+    const now = (this.turning = this.turning! + dt);
+    if (now < TURN_MS) {
+      this.wall.move(Math.min(1, now / PAVE_MS), this.seconds);
+      this.dawn!.at = NO_DAWN + (Math.max(0, now - PAVE_MS) / DAWN_MS) * 1.45;
+    } else {
+      this.turned();
+      if (!!this.beat.day === this.day) this.begin();
+      else this.pave();
+    }
+    this.draw(0, 0, dt);
   }
 
   /** A picture as it stands in the room. Laid now when it was not laid ahead. */
@@ -224,12 +283,14 @@ export class Play {
     return on || this.rise > 0.004 || Math.abs(this.yaw) + Math.abs(this.pitch) > 0.001;
   }
 
-  private draw(t: number, since: number): void {
+  private draw(t: number, since: number, dt: number): void {
     const { stage } = this.room!;
-    const lean = leanOf(this.seconds, t, this.side);
-    const yaw = lean.yaw + this.yaw;
-    const pitch = lean.pitch + this.pitch;
-    this.wall.draw({ seconds: this.seconds, yaw, pitch, sweep: this.beat.sweep ? sweepOf(since) : -1, finger: [this.finger.x, this.finger.y, this.rise] });
+    const to = leanOf(this.seconds, t, this.side);
+    const near = 1 - Math.exp(-dt / 70);
+    this.lean = { yaw: this.lean.yaw + (to.yaw - this.lean.yaw) * near, pitch: this.lean.pitch + (to.pitch - this.lean.pitch) * near };
+    const yaw = this.lean.yaw + this.yaw;
+    const pitch = this.lean.pitch + this.pitch;
+    this.wall.draw({ seconds: this.seconds, yaw, pitch, sweep: this.beat.sweep && !this.dawn ? sweepOf(since) : -1, finger: [this.finger.x, this.finger.y, this.rise], dawn: this.dawn });
     // In the same space as the stones: the same eye, and the same turn about the same middle.
     this.o.over.style.transform = `perspective(${eyeOf(stage)}px) rotateX(${pitch}rad) rotateY(${yaw}rad)`;
   }
@@ -241,11 +302,12 @@ export class Play {
     const touched = this.answer(dt);
     const beat = this.beat;
     if (this.held.size) {
-      if (touched) this.draw(this.clock / beat.ms, this.clock - beat.ms);
+      if (touched) this.draw(this.clock / beat.ms, this.clock - beat.ms, dt);
       return;
     }
-    this.clock += dt;
     this.seconds += dt / 1000;
+    if (this.turning !== null) return this.turn(dt);
+    this.clock += dt;
     const t = this.clock / beat.ms;
     const since = this.clock - beat.ms;
     if (t < 1) this.watch(dt);
@@ -256,7 +318,7 @@ export class Play {
     }
     // While only the light moves, every second frame is enough.
     this.frame++;
-    if (touched || t < 1 || !this.wall.rests || since < 1400 || this.frame % 2 === 0) this.draw(t, since);
+    if (touched || t < 1 || !this.wall.rests || since < 1400 || this.frame % 2 === 0) this.draw(t, since, dt);
     if (since > 60) this.layAhead();
     const { beats } = this.o.story[this.place.scene];
     const whole = beats.reduce((sum, b) => sum + b.ms + Math.min(b.hold, 4000), 0);

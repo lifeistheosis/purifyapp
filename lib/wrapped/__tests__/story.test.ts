@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import en from "@/lib/i18n/messages/en.json";
+import { dayOf } from "../floor";
 import { MADE_UP, madeUp } from "../madeUp";
 import { sayIn } from "../say";
 import { domeSlabs, roadSlabs } from "../stones/counted";
+import { yearFloor } from "../stones/day";
 import { storyOf, waiting, type Beat, type InPurify, type Pictures } from "../story";
 import { orderOf, wayOf, whoOf, type Who } from "../who";
 import { yearOf, type Found } from "../year";
@@ -71,7 +73,7 @@ describe("the story of Purify Wrapped", () => {
   });
 
   it("gives who has nothing Purify's own year alone, whole", () => {
-    const own = ["open", "ours", "months", "now", "next", "last"];
+    const own = ["open", "ours", "months", "now", "next", "last", "gift"];
     expect(ids(tell(anybody, null))).toEqual(own);
     expect(ids(tell(anybody, yearOf(nothing, NEW)))).toEqual(own);
     expect(wordsOf(tell(anybody, null))).not.toMatch(/\byour year\b/);
@@ -81,7 +83,7 @@ describe("the story of Purify Wrapped", () => {
 
   it("leaves out a part of which there is nothing", () => {
     const one = yearOf({ ...nothing, joined: "2026-12-30", days: ["2026-12-30"] }, NEW);
-    expect(ids(tell(anybody, one, {}))).toEqual(["open", "badge", "came", "ours", "months", "now", "next", "last"]);
+    expect(ids(tell(anybody, one, {}))).toEqual(["open", "badge", "came", "ours", "months", "now", "next", "last", "gift"]);
     // One or two prayers are not counted out to anybody.
     const few = yearOf({ ...nothing, joined: "2026-12-30", days: ["2026-12-30", "2026-12-31"], prayed: 2 }, NEW);
     expect(ids(tell(anybody, few, {}))).not.toContain("prayed");
@@ -107,8 +109,30 @@ describe("the story of Purify Wrapped", () => {
 
   it("tells who cannot reach their own year Purify's, and where theirs is", () => {
     const story = storyOf({ year: null, away: true, who: anybody, purify, pictures: {} }, say);
-    expect(ids(story)).toEqual(ids(tell(anybody, null)));
+    // And nothing is given for a year that is not theirs: it is asked for again.
+    expect([...ids(story), "gift"]).toEqual(ids(tell(anybody, null)));
     for (const words of [story[0].beats[1].words!, story.at(-1)!.beats[0].words!]) expect(words.line).toBe(WORDS["wrappedNew.away"]);
+  });
+
+  it("gives the look at its end, with a floor of their own days, or of Purify's where theirs are few", () => {
+    const gift = (days: string[]) => tell(anybody, yearOf({ ...nothing, joined: "2026-06-01", days }, NEW), {}).at(-1)!.beats[0];
+    const days = Array.from({ length: 40 }, (_, i) => dayOf(170 + i * 3));
+    for (const [n, whose] of [[0, "ours"], [29, "ours"], [30, "yours"], [40, "yours"]] as const) {
+      const { words, day, picture } = gift(days.slice(0, n));
+      expect(words).toEqual({ head: "2026 Marble is yours", line: WORDS[`wrappedNew.look.${whose}`] });
+      expect(day).toBe(true);
+      expect(picture.key === yearFloor(null).key, `${n} days`).toBe(whose === "ours");
+    }
+    // It alone stands on the white page.
+    for (const who of MADE_UP) expect(storyOf({ ...madeUp[who], purify, pictures: {} }, say).filter((s) => s.beats.some((b) => b.day)).map((s) => s.id)).toEqual(["gift"]);
+  });
+
+  it("says a saint's title as a sentence does", () => {
+    expect(["Holy Apostle Thomas", "The Prophet Amos", "St. Nicholas of Myra", "Saints Cyril and Methodius", "Blessed Maximus of Moscow"].map(say.saint)).toEqual(["the Holy Apostle Thomas", "the Prophet Amos", "St. Nicholas of Myra", "Saints Cyril and Methodius", "Blessed Maximus of Moscow"]);
+    const thomas = yearOf({ ...nothing, joined: "2026-10-06", days: ["2026-10-06"] }, NEW);
+    expect(wordsOf(tell(anybody, thomas))).toContain("It was the day of the Holy Apostle Thomas.");
+    // In another language the name stands as the app writes it.
+    expect(sayIn({ t, tn: t as never, locale: "de" }).saint("Holy Apostle Thomas")).toBe("Holy Apostle Thomas");
   });
 
   it("gives the badge of the first year to an account of that year alone", () => {
@@ -129,7 +153,7 @@ describe("the story of Purify Wrapped", () => {
 
   it("speaks to each reader as who they are", () => {
     const from = (background: Parameters<typeof whoOf>[0]["background"], level: Parameters<typeof whoOf>[0]["level"] = "inquirer") => whoOf({ background, level, returning: false, aim: null });
-    const last = (who: Who) => tell(who).at(-1)!.beats[0].words!.head;
+    const last = (who: Who) => tell(who).find((s) => s.id === "last")!.beats[0].words!.head;
     expect(last(from("orthodox"))).toBe("Glory to God for all things.");
     expect(last(from("catholic"))).toBe("Glory to God for all things.");
     expect(last(from("protestant"))).toBe("Thanks be to God.");
@@ -170,7 +194,7 @@ describe("the story of Purify Wrapped", () => {
               for (const pictures of [all, {}]) storyOf({ year, who: whoOf({ background, level, returning, aim }), purify, pictures }, listening);
     storyOf({ year: null, away: true, who: madeUp.none.who, purify, pictures: {} }, listening);
     waiting(listening);
-    const page = /^wrappedNew\.(name|close|stop|goOn|door|opens|again|try\..*|look\..*)$/;
+    const page = /^wrappedNew\.(name|close|stop|goOn|door|opens|again|try\..*|look\.(hint|kept))$/;
     const unsaid = Object.keys(WORDS).filter((k) => k.startsWith("wrappedNew.") && !page.test(k) && !said.has(k));
     expect(unsaid).toEqual([]);
   });
