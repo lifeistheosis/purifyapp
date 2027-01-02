@@ -15,26 +15,42 @@
 // seconds from the same timings, so the save mark can say how much a book
 // takes before it is saved (lib/readAloud/size.ts).
 //
+// The other TAKES (N35, lib/voices/voices.ts): another voice's reading, or a
+// reading of another Bible's words, each in a folder of its own beside the
+// books (public/audio/read/george/…, public/audio/read/web/…,
+// public/audio/read/george/web/…). Their lists are one file, by their folders,
+// in the same two copies: data/readAloud/takes.json and
+// public/audio/read/takes.json. lib/voices/__tests__/takes.test.ts holds them.
+//
 //   node scripts/read-aloud-index.mjs
 import fs from "node:fs";
 import path from "node:path";
 
 const ROOT = path.join("public", "audio", "read");
-const list = [];
-const books = fs
-  .readdirSync(ROOT, { withFileTypes: true })
-  .filter((e) => e.isDirectory())
-  .map((e) => e.name)
-  .sort();
-for (const book of books) {
-  const dir = path.join(ROOT, book);
-  const chapters = fs
-    .readdirSync(dir)
-    .filter((f) => /^\d+\.json$/.test(f))
-    .map((f) => Number(f.slice(0, -5)))
-    .sort((a, b) => a - b);
-  for (const n of chapters) list.push(`${book}/${n}`);
+/** The voices that stand beside Heart, who reads from the root: their ids in lib/voices/voices.ts, which the test holds this to. */
+const VOICES = ["charlotte", "george", "ryan"];
+const FOLDERS = ["web", ...VOICES.flatMap((v) => [v, `${v}/web`])];
+
+/** The chapters whose timings stand in a folder, as "<book>/<chapter>". */
+function chaptersIn(folder) {
+  const at = path.join(ROOT, folder);
+  if (!fs.existsSync(at)) return [];
+  const books = fs
+    .readdirSync(at, { withFileTypes: true })
+    .filter((e) => e.isDirectory() && !FOLDERS.includes(folder ? `${folder}/${e.name}` : e.name))
+    .map((e) => e.name)
+    .sort();
+  return books.flatMap((book) =>
+    fs
+      .readdirSync(path.join(at, book))
+      .filter((f) => /^\d+\.json$/.test(f))
+      .map((f) => Number(f.slice(0, -5)))
+      .sort((a, b) => a - b)
+      .map((n) => `${book}/${n}`),
+  );
 }
+
+const list = chaptersIn("");
 const seconds = {};
 for (const key of list) {
   const timings = JSON.parse(fs.readFileSync(path.join(ROOT, `${key}.json`), "utf8"));
@@ -46,3 +62,9 @@ fs.writeFileSync(path.join("data", "readAloud", "index.json"), json);
 fs.writeFileSync(path.join(ROOT, "index.json"), json);
 fs.writeFileSync(path.join("data", "readAloud", "seconds.json"), `${JSON.stringify(seconds)}\n`);
 console.log(`${list.length} chapters have a reading`);
+
+const takes = Object.fromEntries(FOLDERS.map((folder) => [folder, chaptersIn(folder)]).filter(([, chapters]) => chapters.length));
+const others = `${JSON.stringify(takes)}\n`;
+fs.writeFileSync(path.join("data", "readAloud", "takes.json"), others);
+fs.writeFileSync(path.join(ROOT, "takes.json"), others);
+for (const [folder, chapters] of Object.entries(takes)) console.log(`${folder}: ${chapters.length}`);

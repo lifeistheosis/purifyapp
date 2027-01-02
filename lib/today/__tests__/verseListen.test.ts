@@ -102,6 +102,8 @@ describe("Listen on the Verse of the Day", () => {
       to: 13,
       title: "Luke 11:13",
       artist: "Verse of the Day",
+      // Heart's, whichever voice the chapters are read in: its parts are measured in her recording (N35).
+      take: { voice: "heart", text: "kjv" },
     });
   });
 

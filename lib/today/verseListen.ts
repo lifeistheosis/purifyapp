@@ -6,6 +6,7 @@ import { getAudioSnapshot, pause, play, subscribeAudio } from "@/lib/prayers/per
 import { readAloudSrc, useHasReadAloud } from "@/lib/readAloud/chapters";
 import { listeningPlace, startListening, subscribeListening, type ListenPart, type ListenStart } from "@/lib/readings/listen";
 import { versePartCut } from "@/lib/today/versePartTimes";
+import { FIRST_TAKE } from "@/lib/voices/voices";
 
 /**
  * Listen on the Verse of the Day (1.8, the owner's pick B of round 10, "The
@@ -20,7 +21,9 @@ import { versePartCut } from "@/lib/today/versePartTimes";
  * other verse the card has no Listen at all.
  *
  * A card that shows part of a long verse is heard as it is shown, from the
- * part's first word to its last (2.0, lib/today/versePartTimes.ts).
+ * part's first word to its last (2.0, lib/today/versePartTimes.ts). That is
+ * measured in Heart's recording, so this verse is Heart's whichever voice the
+ * reader has chosen for the chapters (N35), as its own recordings are.
  */
 export type VerseAt = {
   book: string;
@@ -33,7 +36,7 @@ export type VerseAt = {
 /** The verse alone, as a span to hear: from its first word to its last, or the part shown, and nothing either side. */
 export function verseListenPart(at: VerseAt, title: string, artist: string): ListenPart {
   const cut = versePartCut(at.book, at.chapter, at.verse, at.shown);
-  return { book: at.book, chapter: at.chapter, from: at.verse, to: at.verse, title, artist, ...(cut ? { cut } : {}) };
+  return { book: at.book, chapter: at.chapter, from: at.verse, to: at.verse, title, artist, take: FIRST_TAKE, ...(cut ? { cut } : {}) };
 }
 
 /** Hear the verse: its chapter's recording, from the verse's start to its end (or the part's). */

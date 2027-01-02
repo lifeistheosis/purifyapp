@@ -49,6 +49,7 @@ import Link from "next/link";
 import { LICENCE_PAGES } from "@/lib/credits/licencePages";
 import { WebOnly } from "@/components/platform/PlatformGate";
 
+import { textShown } from "@/lib/voices/voices";
 import "./focus.css";
 
 /** Where a mark in a book's introduction leads: its source, under the introduction. */
@@ -285,7 +286,7 @@ export function ChapterScreen({
                         note 25): the computer's place for the phone's sound
                         button on the chapter's pill. */}
                     <AmbienceButton variant="toolbar" />
-                    <ReaderSettingsMenu startSize={BIBLE_START_SIZE} />
+                    <ReaderSettingsMenu startSize={BIBLE_START_SIZE} at={{ book: slug, chapter, text: usingLicensed ? null : textShown(downloaded?.bible) }} />
                     {greekOffered && <InterlinearToggle />}
                     <ReaderFocusButton />
                   </div>

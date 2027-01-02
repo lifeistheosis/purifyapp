@@ -54,6 +54,7 @@ import { PrayerOverHost } from "@/components/prayers/screen/PrayerOverHost";
 import { ChantStraightThrough } from "@/components/chants/ChantStraightThrough";
 import { AmbienceSheet } from "@/components/player/AmbienceSheet";
 import { NowPlayingSheet } from "@/components/player/NowPlayingSheet";
+import { VoicesSheet } from "@/components/reader/voices/VoicesSheet";
 import { PrayerSyncBridge } from "@/components/profile/PrayerSyncBridge";
 import { ProfilePrefsBridge } from "@/components/profile/ProfilePrefsBridge";
 import { PushHealBridge } from "@/components/push/PushHealBridge";
@@ -188,6 +189,9 @@ export function RootFrame({
             every screen, Today included, and the bar that shows it opens
             this. Renders nothing until it is opened. */}
         <AmbienceSheet />
+        {/* Who reads the Bible aloud (N35), opened from the reading bar, the reader's settings and Now Playing. Here for
+            the same reason. Renders nothing until it is opened. */}
+        <VoicesSheet />
         {/* "It's okay. We got you this time.": the one moment a hidden streak
             save shows itself, on whatever page Purify opens to. Here for the
             reason above. Renders nothing until a save has held a day. */}
