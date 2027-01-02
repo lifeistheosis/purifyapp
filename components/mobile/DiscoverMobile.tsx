@@ -5,8 +5,9 @@ import { MobileHeader } from "./MobileHeader";
 import { DiscoverLibrary } from "@/components/discover/DiscoverLibrary";
 import type { TileDoor } from "@/components/discover/DoorTiles";
 import { GalleryBand } from "@/components/ui/GalleryBand";
-import { ART, DOOR_ART } from "@/lib/art/art";
+import { ART, carryKey, DOOR_ART } from "@/lib/art/art";
 import { orderPrepaint } from "@/lib/discover/doorOrder";
+import { PLACES_PREPAINT } from "@/lib/discover/doorWall";
 import { TILE_PREVIEWS } from "@/lib/discover/tilePreviews.generated";
 import { shopEnabled } from "@/lib/shop/flags";
 import { UnreadDot } from "@/components/community/NotificationsInbox";
@@ -144,6 +145,7 @@ export function discoverTiles(): TileDoor[] {
       title: e.label,
       line: e.blurb,
       art,
+      carry: carryKey(DOOR_ART[e.href]),
       badge: e.badge,
       count: e.section ? <NewCount section={e.section} /> : undefined,
       // The picture's tiny preview, blurred, at once: never an empty box while it comes.
@@ -155,14 +157,14 @@ export function discoverTiles(): TileDoor[] {
 /**
  * Discover on a phone: the library's front door.
  *
- *   1. The twelve doors as tiles one across, each its place's own picture, wide, its name in it, and
- *      two to four words under the name for a reader who has not said they are Orthodox (note 66, his
- *      pick of 2026-12-27; components/discover/DoorTiles.tsx).
- *   2. Arrange sections, which turns the tiles into a list of bands to move them, and Done back.
+ *   1. The twelve doors as a wall of pictures, whole in little more than one screen: the reader's first as
+ *      one great picture under the bar, the next as windows three across, the last the smallest
+ *      (2.1, N26 and N30; components/discover/DoorWall.tsx).
+ *   2. Arrange sections, which turns the wall into a list of bands to move them, and Done back.
  *   3. The closing colophon.
  *
- * Until then the doors were bands with their lines (1.8, his round 7b, D), and from round 12 of 2.1
- * tiles of the icons, names alone, with Start here and Find a parish as two rows under them.
+ * Until then they were one wide picture after another, four to a screen; before that bands with their lines
+ * (1.8, his round 7b, D), and tiles of the icons, two across (2.1, round 12).
  *
  * Shop and Community were tabs until 2026-10-13, when the owner chose a bar of five and You came back to
  * it. MobileTabBar's Discover predicate claims /shop, /community and /campaigns, so this tab stays lit
@@ -218,6 +220,7 @@ export function DiscoverMobile({ nonce }: { nonce?: string } = {}) {
             };
           })}
         />
+        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: PLACES_PREPAINT }} />
       </div>
 
       <p className="mt-10 text-center font-serif italic text-detail text-paper/45 leading-[1.55]">
