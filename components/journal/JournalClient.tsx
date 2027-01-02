@@ -254,9 +254,13 @@ export function JournalClient() {
   return (
     <>
       {/* From a tablet's width the day, Write and the notebooks stand at the
-          side, in reach as the list goes by; on a phone they come first. */}
+          side, in reach as the list goes by; on a phone they come first. They
+          are held there only where the screen is high enough to show them
+          whole: on a phone on its side they go by with the page. */}
       <div className="md:grid md:grid-cols-[280px_minmax(0,1fr)] md:items-start md:gap-8 lg:grid-cols-[304px_minmax(0,1fr)] lg:gap-12">
-        <div className="below-topbar md:sticky md:top-[72px] md:-mt-5 md:pt-5">
+        <div className="below-topbar md:top-[72px] md:-mt-5 md:pt-5 [@media(min-width:768px)_and_(min-height:600px)]:sticky">
+          {/* While they are held, the top bar stays over them (lib/ui/scrollAway.ts). */}
+          <span aria-hidden data-under-bar="" className="hidden [@media(min-width:768px)_and_(min-height:600px)]:block" />
           <TodayPage line={line}>
             <WriteButton onClick={write} draft={waitingDraft} hidden={!!entry} />
           </TodayPage>

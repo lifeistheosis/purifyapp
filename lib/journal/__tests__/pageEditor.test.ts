@@ -175,7 +175,9 @@ describe("the journal on a computer (step 2e)", () => {
 
   it("the day, Write and the notebooks stand at the side from a tablet's width, and stay there as the list goes by", () => {
     expect(client).toContain("md:grid md:grid-cols-[280px_minmax(0,1fr)]");
-    expect(client).toContain("md:sticky md:top-[72px]");
+    // Held only where the screen is high enough to show them whole, and the top bar stays over them then.
+    expect(client).toContain('"below-topbar md:top-[72px] md:-mt-5 md:pt-5 [@media(min-width:768px)_and_(min-height:600px)]:sticky"');
+    expect(client).toContain('<span aria-hidden data-under-bar="" className="hidden [@media(min-width:768px)_and_(min-height:600px)]:block" />');
     const rail = client.slice(client.indexOf("function NotebookRail"));
     // Only where the screen is tall enough to hold them under the day.
     expect(rail).toContain("hidden [@media(min-width:768px)_and_(min-height:700px)]:block");

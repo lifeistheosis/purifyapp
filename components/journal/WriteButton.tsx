@@ -62,8 +62,8 @@ export function WriteButton({
           data-journal-write-foot=""
           data-shown={shown || undefined}
           className={cn(
-            "grid size-14 place-items-center rounded-full bg-accent text-on shadow-float transition-[opacity,transform,visibility] duration-200 ease-house",
-            shown ? "pointer-events-auto visible opacity-100" : "invisible translate-y-2 opacity-0",
+            "grid size-14 place-items-center rounded-full bg-accent text-on shadow-float transition-[opacity,translate,visibility] duration-200 ease-house motion-reduce:transition-none",
+            shown ? "pointer-events-auto opacity-100" : "invisible translate-y-2 opacity-0",
           )}
         >
           <Pen size={22} />

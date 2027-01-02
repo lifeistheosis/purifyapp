@@ -173,9 +173,10 @@ describe("c. the wide calendar", () => {
 });
 
 describe("d. the wide journal", () => {
-  it("gives the prompt under Nothing written yet 44px to the touch", () => {
-    // Redrawn for build 95 (note 4): the prompt is the one row in a group, 52px tall at the least, with its pen.
-    expect(read("components/journal/JournalClient.tsx")).toMatch(/<div className="ui-group mt-3">[\s\S]{0,260}className="ui-row"/);
+  it("gives what there is to write about 44px to the touch in an empty journal", () => {
+    // Redrawn for the update notes (N13): each reading, question and highlight is a row of one group, 60px tall at the least.
+    expect(read("components/journal/JournalClient.tsx")).toMatch(/data-journal-empty=""[\s\S]{0,120}<BeginFrom opens onBegin=\{beginFrom\} \/>/);
+    expect(read("components/journal/BeginFrom.tsx")).toMatch(/<ul className="ui-group mt-3">[\s\S]{0,620}className="ui-row"/);
   });
 });
 
