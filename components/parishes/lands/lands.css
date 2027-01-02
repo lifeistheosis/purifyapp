@@ -1,0 +1,234 @@
+/*
+ * Find a parish (N29): the lands of the page as maps (ParishLands.tsx), and the two doors over them. Every color is a role
+ * of the look (app/looks.css).
+ */
+.parish {
+ --side: 1.25rem;
+ --across: 40rem;
+ max-width: calc(var(--across) + 2 * var(--side));
+ margin-inline: auto;
+ padding: 1.5rem var(--side) 4rem;
+ font-family: var(--font-sans);
+}
+.parish-intro {
+ margin-top: 0.5rem;
+ color: var(--quiet);
+ font-size: 15px;
+ line-height: 1.45;
+ text-wrap: pretty;
+}
+
+/* The two ways on inside Purify, side by side. One under the other where the longest word of one has no room in its half, and
+   from letters a third larger. */
+.parish-doors {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 0.75rem;
+ max-width: 40rem;
+ margin-top: 1.25rem;
+}
+.parish-door {
+ display: flex;
+ flex: 1 1 max(50% - 0.375rem, (var(--letters, 1) - 1.29) * 99999px);
+ min-width: min-content;
+ min-height: 4.5rem;
+ align-items: center;
+ gap: 0.75rem;
+ overflow: hidden;
+ border-radius: 22px;
+ padding-inline-end: 0.5rem;
+ background: var(--card);
+ color: var(--ink);
+ font-size: 15px;
+ font-weight: 600;
+ line-height: 1.25;
+ text-align: start;
+}
+.parish-door > :last-child {
+ padding-block: 0.5rem;
+ text-wrap: balance;
+}
+.parish-door > .tile {
+ position: relative;
+ flex: none;
+ align-self: stretch;
+ overflow: hidden;
+ width: 3.5rem;
+}
+@media (max-width: 399px) {
+ .parish-door {
+  gap: 0.625rem;
+ }
+ .parish-door > .tile {
+  width: 3rem;
+ }
+}
+.parish-door :is(.print, img) {
+ position: absolute;
+ inset: 0;
+ width: 100%;
+ height: 100%;
+ object-fit: cover;
+}
+
+/*
+ * The lands: the great one as wide as the screen, the three others under it, and the open one's directories under all.
+ * Three across; one under the other, each name beside its land, where the longest word of a name has no room in a third
+ * (`--word`, ParishLands.tsx), and from letters a third larger (`--letters`, lib/ui/lettersPrepaint.ts). A single word may
+ * reach a little over its third on either side.
+ */
+.lands {
+ --gap: 0.75rem;
+ --reach: 0.6rem;
+ --third: calc((100% - 2 * var(--gap)) / 3 - 0.5px);
+ --land: var(--fill);
+ --coast: var(--line);
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(min(100%, max(var(--third), (var(--word, 1) * var(--letters, 1) * 13px - var(--third) - 2 * var(--reach)) * 9999, (var(--letters, 1) - 1.29) * 99999px)), 1fr));
+ gap: 0.5rem var(--gap);
+ margin-top: 1rem;
+}
+/* Asked first: a variable keeps a mixed color that a phone cannot read, and the land would be drawn black (iOS 15). */
+@supports (color: color-mix(in srgb, red, blue)) {
+ .lands {
+  --land: color-mix(in srgb, var(--ink) 19%, var(--page));
+  --coast: color-mix(in srgb, var(--ink) 34%, var(--page));
+ }
+ html[data-reading-mode="parchment"] .lands {
+  --land: color-mix(in srgb, var(--ink) 14%, var(--page));
+ }
+}
+.land {
+ container-type: inline-size;
+ position: relative;
+ order: 1;
+ min-width: 0;
+}
+/* Before the others, so the land that grows is seen whole on its way. */
+.land[data-place="0"] {
+ grid-column: 1 / -1;
+ z-index: 1;
+ order: 0;
+ margin-inline: calc(-1 * var(--side));
+}
+.land[data-place="2"] {
+ order: 2;
+}
+.land[data-place="3"] {
+ order: 3;
+}
+.land-list {
+ grid-column: 1 / -1;
+ order: 4;
+ min-width: 0;
+ margin-top: 1rem;
+}
+.land-foot {
+ margin-top: 0.5rem;
+ padding-inline: 1rem;
+ text-wrap: pretty;
+}
+.land > button {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr);
+ justify-items: center;
+ width: 100%;
+ color: var(--ink);
+ text-align: center;
+ touch-action: manipulation;
+ -webkit-tap-highlight-color: transparent;
+}
+.land[data-place="0"] > button {
+ cursor: default;
+}
+.land-map {
+ display: block;
+ width: min(100%, 13rem);
+ aspect-ratio: 1240 / 826;
+ /* It comes out of the page on every side, so no edge of a picture is seen. */
+ -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 76%, transparent 98%), linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+ mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 76%, transparent 98%), linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+ -webkit-mask-composite: source-in;
+ mask-composite: intersect;
+}
+.land-map > svg {
+ display: block;
+ width: 100%;
+ height: 100%;
+ fill: var(--land);
+ stroke: var(--coast);
+ stroke-width: 1.6;
+ stroke-linejoin: round;
+ isolation: isolate;
+}
+.land-map image {
+ mix-blend-mode: hard-light;
+}
+.land-name {
+ min-width: min-content;
+ -webkit-hyphens: manual;
+ hyphens: manual;
+ font-size: 13px;
+ font-weight: 600;
+ line-height: 1.25;
+ text-wrap: balance;
+}
+.land[data-place="0"] .land-map {
+ width: 100%;
+}
+.land[data-place="0"] .land-name {
+ position: absolute;
+ inset-inline-start: var(--side);
+ bottom: 0.5rem;
+ max-width: calc(100% - 2 * var(--side));
+ text-align: start;
+ font-size: 22px;
+ line-height: 1.2;
+ letter-spacing: -0.012em;
+}
+@container (min-width: 15rem) {
+ .land:not([data-place="0"]) > button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  text-align: start;
+ }
+ .land:not([data-place="0"]) .land-map {
+  flex: none;
+  width: calc(8rem / var(--letters, 1));
+ }
+ /* Beside its land; under it, where its longest word has no room there. */
+ .land:not([data-place="0"]) .land-name {
+  flex: 1 1 0%;
+ }
+}
+
+/* Where there is room the lands stand on one side and the open one's directories on the other. */
+@media (min-width: 1000px) {
+ .parish {
+  --across: 68rem;
+  padding-block: 3.5rem 6rem;
+ }
+ .lands {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 3fr);
+  grid-template-rows: auto auto 1fr;
+  margin-top: 2rem;
+ }
+ .land[data-place="0"] {
+  grid-column: 1 / 4;
+  margin-inline: 0;
+ }
+ .land[data-place="0"] .land-name {
+  inset-inline-start: 0;
+  max-width: 100%;
+ }
+ .land:not([data-place="0"]) {
+  grid-row: 2;
+ }
+ .land-list {
+  grid-area: 1 / 4 / 4 / 5;
+  margin-top: 0;
+  margin-inline-start: 2rem;
+ }
+}

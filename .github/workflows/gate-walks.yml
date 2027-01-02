@@ -90,8 +90,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [ "$TEST_BUILD" = "true" ]; then node scripts/gate/export.mjs --platform android --test-build; else node scripts/gate/export.mjs --platform android; fi
+      # With it the few files the build sets aside for the walk (section 21 of scripts/export-walk.mjs).
       - name: Pack the export
-        run: tar -C tree -czf out.tgz out
+        run: |
+          mkdir -p tree/.release-logs/router-files
+          tar -C tree -czf out.tgz out .release-logs/router-files
       - uses: actions/upload-artifact@v4
         with:
           name: export
