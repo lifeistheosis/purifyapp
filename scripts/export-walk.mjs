@@ -6139,38 +6139,51 @@ await section(40, async () => {
     await clean(`${w}px, the journal`, page);
     const first = await page.evaluate(() => (document.querySelector("[data-journal-entry]")?.innerText ?? "").replace(/\s+/g, " "));
     must(first.includes(answer) && first.includes(flat(guide.gospels.days[0].q).slice(0, 30)) && first.includes(en["journal.kind.question"]), `${w}px: the answer is in the journal under its question ("${first.slice(0, 70)}")`);
-    // Today's page (1.9, docs/1.9-build/JOURNAL.md): the weekday in DM Sans (2.1's one design, step 4; Lora before), the
-    // date and the Church's day under it, and the day's readings to write
-    // from, each a row to tap. Write is the journal's one button, below.
+    // The journal's head (update notes, N13): its name, what is in it, the date in DM Sans, the Church's day under it and
+    // whom it is of beside it; then the one way to write, and what was written before on the first screen.
     const todayPage = await page.evaluate(() => {
       const s = document.querySelector("[data-journal-today]");
-      const head = s?.querySelector("[role=heading]");
-      if (!s || !head) return null;
+      const date = s?.querySelector("#journal-today");
+      const leaf = document.querySelector("[data-journal-leaf] [data-journal-entry]");
+      if (!s || !date || !leaf) return null;
+      const plate = s.querySelector("[data-journal-plate]")?.getBoundingClientRect();
       return {
-        head: head.textContent ?? "",
-        font: getComputedStyle(head).fontFamily,
-        line: head.nextElementSibling?.textContent ?? "",
-        rows: [...s.querySelectorAll("button")].map((b) => ({ text: (b.innerText ?? "").replace(/\s+/g, " ").trim(), h: Math.round(b.getBoundingClientRect().height) })),
+        name: s.querySelector("h1")?.textContent ?? "",
+        count: s.querySelector("[data-journal-count]")?.textContent ?? "",
+        date: date.textContent ?? "",
+        font: getComputedStyle(date).fontFamily,
+        line: s.querySelector("[data-journal-today-line]")?.textContent ?? "",
+        plate: plate ? [Math.round(plate.width), Math.round(plate.height)] : null,
+        buttons: [...s.querySelectorAll("button")].filter((b) => b.getBoundingClientRect().width > 0 && !b.hasAttribute("data-journal-write-foot")).map((b) => (b.innerText ?? "").trim()),
+        first: Math.round(leaf.getBoundingClientRect().top),
+        vh: innerHeight,
       };
     });
     const onDay = new Date();
-    must(Boolean(todayPage) && todayPage.head === new Intl.DateTimeFormat("en", { weekday: "long" }).format(onDay) && /dm sans/i.test(todayPage.font), `${w}px: today's page is headed by the weekday in DM Sans ("${todayPage?.head}")`);
-    must(Boolean(todayPage) && todayPage.line.startsWith(new Intl.DateTimeFormat("en", { month: "long", day: "numeric" }).format(onDay)) && todayPage.line.includes(" · "), `${w}px: under it the date and the Church's day ("${todayPage?.line.slice(0, 90)}")`);
     must(
-      Boolean(todayPage) && todayPage.rows.length >= 1 && todayPage.rows.every((r) => r.h >= 44 && r.text !== en["journal.write"]),
-      `${w}px: the day's readings, every row 44px or more, and no second Write (${todayPage?.rows.map((r) => `${r.text.slice(0, 28)} ${r.h}`).join(", ")})`,
+      Boolean(todayPage) && todayPage.name === en["journal.title"] && todayPage.count === fill(en["journalNew.entries.one"], { count: 1 }) && todayPage.date === new Intl.DateTimeFormat("en", { weekday: "long", month: "long", day: "numeric" }).format(onDay) && /dm sans/i.test(todayPage.font),
+      `${w}px: the journal is headed by its name, what is in it and the date in DM Sans ("${todayPage?.name}", "${todayPage?.count}", "${todayPage?.date}")`,
     );
-    // A reading's pen begins a page about it, named and with the way back to it.
-    await tap(page.locator("[data-journal-today] li button").first());
-    await page.waitForFunction(() => !!document.querySelector("[data-journal-composer]"), null, { timeout: 8000 }).catch(() => {});
+    must(Boolean(todayPage) && todayPage.line.length > 0 && (todayPage.plate?.[0] ?? 0) >= 100, `${w}px: under it the Church's day, and beside it whom the day is of ("${todayPage?.line.slice(0, 90)}", ${todayPage?.plate?.join(" by ")})`);
+    must(Boolean(todayPage) && todayPage.buttons.length === 1 && todayPage.buttons[0] === en["journal.write"], `${w}px: one Write, in the head (${todayPage?.buttons.join(", ")})`);
+    must(Boolean(todayPage) && todayPage.first < todayPage.vh * 0.72, `${w}px: what was written before begins on the first screen (at ${todayPage?.first} of ${todayPage?.vh})`);
+    // What there is to write about stands on the page with nothing on it yet: a reading begins a page about it, named and
+    // with the way back to it.
+    await tap(page.locator("[data-journal-write]:visible").first());
+    await page.waitForFunction(() => location.pathname.startsWith("/journal/write") && !!document.querySelector("[data-journal-begin] li button"), null, { timeout: 10000 }).catch(() => {});
+    await page.waitForTimeout(900);
+    const begins = await page.evaluate(() => [...document.querySelectorAll("[data-journal-begin] li button")].map((b) => ({ from: b.getAttribute("data-journal-from"), text: (b.innerText ?? "").replace(/\s+/g, " ").trim(), h: Math.round(b.getBoundingClientRect().height) })));
+    must(begins.length >= 2 && begins[0].from === "reading" && begins.every((r) => r.h >= 44), `${w}px: the day's readings and a question to write about, every row 44px or more (${begins.map((r) => `${r.text.slice(0, 28)} ${r.h}`).join(", ")})`);
+    await tap(page.locator("[data-journal-begin] li button").first());
+    await page.waitForFunction(() => !!document.querySelector("[data-journal-composer] a[href*='/bible/']"), null, { timeout: 8000 }).catch(() => {});
     await page.waitForTimeout(900);
     const fromReading = await page.evaluate(() => {
       const c = document.querySelector("[data-journal-composer]");
-      return c ? { text: (c.innerText ?? "").replace(/\s+/g, " "), href: c.querySelector("a[href*='/bible/']")?.getAttribute("href") ?? "" } : null;
+      return c ? { text: (c.innerText ?? "").replace(/\s+/g, " "), href: c.querySelector("a[href*='/bible/']")?.getAttribute("href") ?? "", begins: !!document.querySelector("[data-journal-begin]:not([hidden])") } : null;
     });
     must(
-      Boolean(fromReading) && [en["bible.kindGospelLong"], en["bible.kindEpistleLong"], en["bible.kindOtLong"]].some((k) => fromReading.text.includes(`${k} · `)) && /\/bible\/[a-z0-9-]+\/\d+\/?#v\d+$/.test(fromReading.href),
-      `${w}px: a reading's pen opens a page named for the reading, with the way back to it ("${fromReading?.text.slice(0, 60)}", ${fromReading?.href})`,
+      Boolean(fromReading) && [en["bible.kindGospelLong"], en["bible.kindEpistleLong"], en["bible.kindOtLong"]].some((k) => fromReading.text.includes(k)) && /\/bible\/[a-z0-9-]+\/\d+\/?#v\d+$/.test(fromReading.href),
+      `${w}px: a reading begins a page named for the reading, with the way back to it ("${fromReading?.text.slice(0, 60)}", ${fromReading?.href})`,
     );
     // Writing is a page of its own (1.9; build 97 note 2 and build 98 note 4,
     // components/journal/JournalWritePage.tsx), no longer a sheet with Close
@@ -6199,7 +6212,7 @@ await section(40, async () => {
     await toJournal();
     await page.waitForTimeout(700);
     const pill = await footOf(page, "[data-journal-write]");
-    must(Boolean(pill) && pill.height >= 44 && (pill.tabs === null || pill.bottom <= pill.tabs + 1) && pill.text === en["journal.write"], `${w}px: one Write button in reach at the foot, over the tab bar (${pill ? `"${pill.text}", ends at ${pill.bottom}` : "none"})`);
+    must(Boolean(pill) && pill.height >= 44 && pill.text === en["journal.write"], `${w}px: Write is a full button (${pill ? `"${pill.text}", ${pill.height}px` : "none"})`);
     must(await page.evaluate(() => window.__standInKeyboard === true && window.visualViewport.height === innerHeight), `${w}px: the stand-in keyboard is in place, and down`);
     const write = page.locator("[data-journal-write]:visible").first();
     const words = page.locator("[data-journal-composer] [data-page-text] textarea").first();
@@ -6255,15 +6268,15 @@ await section(40, async () => {
     const again = await footOf(page, "[data-journal-write]");
     must(!draft.open && draft.text.includes("Half a thought") && again?.text === en["journal.continueWriting"], `${w}px: Back keeps what was written, and the button goes on with it ("${again?.text ?? "none"}")`);
 
-    // A swipe takes an entry away; Undo stands where Write was, and brings it back.
+    // A swipe takes an entry away; Undo stands at the foot, where the round pen gives way to it, and brings it back.
     const before = await page.evaluate(() => document.querySelectorAll("[data-journal-entry]").length);
     const swipedEntry = await swipeAway(cdp, page, "[data-journal-entry]");
     const mid = await page.evaluate(() => ({
       n: document.querySelectorAll("[data-journal-entry]").length,
       undo: document.querySelector("[data-undo-bar]")?.textContent ?? "",
-      write: [...document.querySelectorAll("[data-journal-write]")].some((x) => x.getBoundingClientRect().width > 0),
+      pen: !!document.querySelector("[data-journal-write-foot][data-shown]"),
     }));
-    must(swipedEntry && mid.n === before - 1 && mid.undo.includes(en["journal.deleted"]) && !mid.write, `${w}px: a swipe takes an entry away, and Undo stands where Write was (${mid.n} of ${before})`);
+    must(swipedEntry && mid.n === before - 1 && mid.undo.includes(en["journal.deleted"]) && !mid.pen, `${w}px: a swipe takes an entry away, and Undo stands at the foot with no pen beside it (${mid.n} of ${before})`);
     await tap(page.locator("[data-undo-bar] button"));
     await page.waitForTimeout(700);
     must((await page.evaluate(() => document.querySelectorAll("[data-journal-entry]").length)) === before, `${w}px: Undo brings the entry back`);

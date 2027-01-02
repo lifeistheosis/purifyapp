@@ -33,6 +33,9 @@ The pictures on the cards of a saint's story on Today (N33): old photographs of 
 | `forest` | "Lesnaia doroga", forest road. Sergei Mikhailovich Prokudin-Gorskii. The record names no place. Cut from one frame of the glass negative, black and white as it is there | between 1905 and 1915 | LC-DIG-prok-10201 | https://www.loc.gov/pictures/item/2018679107/ |
 | `constantinople` | "Constantinople. Ancient ramparts, Constantinople". American Colony Photo Department, Jerusalem | approximately 1900 to 1920 | LC-DIG-matpc-15141 | https://www.loc.gov/pictures/item/2019705921/ |
 | `urfa` | "From N. E. over Urfa (Edessa)--a city known to Abraham--Mesopotamia". The record names no maker; the print itself says Underwood and Underwood. Cut from one half of a stereograph | between 1881 and 1920 | LC-DIG-stereo-1s40016 | https://www.loc.gov/pictures/item/2022644949/ |
+| `shore` | "Beersheba and surroundings. (Beer Saba). Crabs on the beach. At Wadi Ghuzze [Wadi Gaza]". American Colony Photo Department, Jerusalem. The card leaves out the place, since the story plays at another shore. The sea leans a little, as it was taken | approximately 1920 to 1933 | LC-DIG-matpc-15537, its right | https://www.loc.gov/pictures/item/2019706316/ |
+| `sail` | "Fleet of native boats of the Nile". American Colony Photo Department or the Matson Photo Service. A rope of the photographer's own boat lies below the cut, which is never made lower | between 1898 and 1946 | LC-DIG-matpc-09543, its right half | https://www.loc.gov/pictures/item/2019700095/ |
+| `camel` | "Egypt. Cairo. Types & characters. Camels loaded with water jars & tanks". American Colony Photo Department, Jerusalem. One camel alone: the man who holds its rope and a boy with a donkey stand outside the cut, which is never made wider | between 1934 and 1939 | LC-DIG-matpc-17945 | https://www.loc.gov/pictures/item/2019708715/ |
 
 **Looked at and left out,** so that nobody looks again:
 

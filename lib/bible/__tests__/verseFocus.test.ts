@@ -150,8 +150,7 @@ describe("the note's way in", () => {
     // A note's field asks for a note; an entry is a page, whose words ask for what is on the heart.
     expect(COMPOSER).toContain('placeholder={t(draft.editing?.startsWith("note:words:") ? "saints.words.note" : "bible.notePlaceholder")}');
     expect(COMPOSER).toContain('<PageBlocks editor={editor} placeholder={t("journal.composer.placeholder")} />');
-    expect(COMPOSER).toContain("placeholder:text-paper/55");
-    expect(COMPOSER).not.toContain("placeholder:text-paper/35");
+    expect(COMPOSER).toContain("placeholder:text-quiet");
     expect(COMPOSER).toMatch(/\{href && openLink \? \(\s*<Link href=\{href\} className="ms-auto inline-flex min-h-11 shrink-0 items-center px-3 /);
   });
 });

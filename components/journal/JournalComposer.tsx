@@ -25,21 +25,15 @@ import Link from "next/link";
 import { useCallback, useLayoutEffect, useRef } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { KIND_KEY } from "@/components/journal/kindKey";
 import { PageBlocks, PageToolbar } from "@/components/journal/PageBlocks";
 import { SharedPageLine, SharePageButton, useJournalShare } from "@/components/journal/SharePageButton";
 import { usePage } from "@/components/journal/usePage";
 import { Sheet } from "@/components/ui/Sheet";
 import { dateLocale } from "@/lib/i18n/deviceDates";
-import { JOURNAL_KINDS, MAX_BODY, type JournalDraft, type JournalKind, type JournalSource } from "@/lib/journal/entries";
+import { JOURNAL_KINDS, MAX_BODY, type JournalDraft, type JournalSource } from "@/lib/journal/entries";
 import { pageIsEmpty } from "@/lib/journal/page";
 import { useVerseWords } from "@/lib/saved/verseWords";
-
-/** Each kind's name. A closed map, so every key is a literal the key test reads. */
-export const KIND_KEY: Record<JournalKind, string> = {
-  reflection: "journal.kind.reflection",
-  prayer: "journal.kind.prayer",
-  question: "journal.kind.question",
-};
 
 export function JournalComposer({
   open,
@@ -112,11 +106,11 @@ export function JournalComposer({
       <button
         type="button"
         onClick={onClose}
-        className="tap-press inline-flex min-h-11 shrink-0 items-center rounded-pill px-3 font-sans text-ui text-paper/70 hover:text-paper"
+        className="tap-press inline-flex min-h-11 shrink-0 items-center rounded-pill px-3 font-sans text-ui text-quiet"
       >
         {t("common.close")}
       </button>
-      <p className="min-w-0 flex-1 truncate text-center font-sans text-caption text-paper/50">{today}</p>
+      <p className="ui-caption min-w-0 flex-1 text-center">{today}</p>
       {shareable ? <SharePageButton share={share} /> : null}
       <button
         type="button"
@@ -192,9 +186,7 @@ export function JournalComposer({
               // A verse's note asks for a note (1.9).
               // A note on words of another text says so (components/reading/WordsNoteSheet.tsx).
               placeholder={t(draft.editing?.startsWith("note:words:") ? "saints.words.note" : "bible.notePlaceholder")}
-              // The placeholder at the house's caption share, legible on every
-              // palette (55%; Light's own share in app/globals.css), not 35%.
-              className="block min-h-[40vh] w-full resize-none bg-transparent font-serif text-body leading-[1.7] text-paper placeholder:text-paper/55 focus:outline-none"
+              className="block min-h-[40vh] w-full resize-none bg-transparent font-serif text-body leading-[1.7] text-ink placeholder:text-quiet focus:outline-none"
             />
           </label>
         ) : (
@@ -205,8 +197,8 @@ export function JournalComposer({
   );
 }
 
-/** What the entry is about, above the words. The writing page shows it too (components/journal/JournalWritePage.tsx). */
-export function SourceCard({
+/** What the entry is about, above the words. The writing page has its own (components/journal/AboutCard.tsx). */
+function SourceCard({
   source,
   prompt,
   sourceLabel,
@@ -229,14 +221,14 @@ export function SourceCard({
             ? `/plans/${source.planId}`
             : null;
   return (
-    <div className="border-b border-paper/10 pb-4">
+    <div className="border-b border-line pb-4">
       {source?.type === "verse" ? <VerseQuote book={source.book} chapter={source.chapter} verse={source.verse} /> : null}
-      {prompt ? <p className="font-serif text-body leading-[1.6] text-paper">{prompt}</p> : null}
+      {prompt ? <p className="font-serif text-body leading-[1.6] text-ink">{prompt}</p> : null}
       {source ? (
-        <p className="mt-1.5 flex min-w-0 items-center gap-3 font-sans text-caption text-paper/55">
-          <span className="min-w-0 truncate">{sourceLabel(source)}</span>
+        <p className="ui-line mt-1.5 flex min-w-0 items-center gap-3">
+          <span className="min-w-0">{sourceLabel(source)}</span>
           {href && openLink ? (
-            <Link href={href} className="ms-auto inline-flex min-h-11 shrink-0 items-center px-3 font-semibold text-paper/75 underline underline-offset-4 hover:text-paper">
+            <Link href={href} className="ms-auto inline-flex min-h-11 shrink-0 items-center px-3 font-semibold text-ink">
               {t("journal.composer.open")}
             </Link>
           ) : null}
@@ -249,5 +241,5 @@ export function SourceCard({
 function VerseQuote({ book, chapter, verse }: { book: string; chapter: number; verse: number }) {
   const words = useVerseWords(book, chapter, verse, true);
   if (!words.text) return null;
-  return <p dir="auto" className="line-clamp-4 font-serif text-body leading-[1.6] text-paper/85">{words.text}</p>;
+  return <p dir="auto" className="line-clamp-4 font-serif text-body leading-[1.6] text-ink">{words.text}</p>;
 }

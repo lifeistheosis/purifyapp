@@ -237,6 +237,33 @@ export const SCENES = {
     record: "https://www.loc.gov/pictures/item/2022644949/",
     rights: LOC,
   },
+  shore: {
+    file: "/covers/scenes/shore.v1.jpg",
+    alt: "Low waves run up an empty beach, with small crabs on the wet sand.",
+    line: "Crabs on the beach, about 1920 to 1933",
+    credit: COLONY,
+    focus: 48,
+    record: "https://www.loc.gov/pictures/item/2019706316/",
+    rights: LOC,
+  },
+  sail: {
+    file: "/covers/scenes/sail.v1.jpg",
+    alt: "Sailing boats with tall pointed sails come down a wide river, with palms on the far bank.",
+    line: "Boats on the Nile, 1898 to 1946",
+    credit: COLONY_OR_MATSON,
+    focus: 52,
+    record: "https://www.loc.gov/pictures/item/2019700095/",
+    rights: LOC,
+  },
+  camel: {
+    file: "/covers/scenes/camel.v1.jpg",
+    alt: "A camel with water jars on its back stands on a ridge above trees and fields.",
+    line: "A loaded camel, Cairo, 1934 to 1939",
+    credit: COLONY,
+    focus: 30,
+    record: "https://www.loc.gov/pictures/item/2019708715/",
+    rights: LOC,
+  },
 } as const satisfies Record<string, Scene>;
 
 export type SceneWord = keyof typeof SCENES;
