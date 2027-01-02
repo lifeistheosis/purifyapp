@@ -18,7 +18,7 @@ import { firstVersion } from "@/lib/chants/firstVersion";
 import { languageIn } from "@/lib/chants/languageNames";
 import { captionsFor, formatDuration } from "@/lib/chants/media";
 import { chantTitleKey, kindKey } from "@/lib/chants/names";
-import { chantHref } from "@/lib/chants/neighbours";
+import { chantCarry, chantHref } from "@/lib/chants/neighbours";
 import { warmTiming } from "@/lib/chants/play";
 import { FEAST_AHEAD_DAYS, chantsHome, isDue, restingChant } from "@/lib/chants/select";
 import { baseLanguage, homeWall, languagesIn, sungIn } from "@/lib/chants/shelves";
@@ -32,9 +32,11 @@ import { movePage } from "@/lib/ui/inPageMove";
 import { ChantIcon } from "./ChantIcon";
 import { ChantLanguages } from "./ChantLanguages";
 import { availabilityKey, isBlocked, useChantPlay } from "./ChantPlay";
-import { TOUR_CHANT } from "./ChantRow";
 
 import "./chants-home.css";
+
+/** The chant the 2.0 tour stops on, which was new in it (lib/whatsNew/tour.ts). */
+const TOUR_CHANT = "agni-parthene";
 
 /** The language chosen, kept for the visit: a reader back from a chant finds the library as they left it. */
 let chosen: string | null = null;
@@ -158,7 +160,9 @@ function Stage({ row, language, due }: { row: ChantHomeRow; language: string | n
           cover={row.cover}
           size="whole"
           first
-          // The chants door's first cover lands here, where the two are one picture (build 98 note 3).
+          // It goes on into its page (ChantPage.tsx). The chants door's first cover lands here, where the two are one
+          // picture (build 98 note 3).
+          carry={chantCarry(row.slug)}
           carryInto={row.cover?.src}
           className="h-full w-full rounded-[inherit]"
         />
@@ -228,13 +232,12 @@ function WallChant({ row, language, first }: { row: ChantHomeRow; language: stri
   return (
     <Link
       href={chantHref(row.slug, language)}
-      // The 2.0 tour's stop on the chant that was new in it (lib/whatsNew/tour.ts).
       data-tour={row.slug === TOUR_CHANT ? "agni-parthene" : undefined}
       className="chants-tile press-card"
     >
       {/* New in the library, until it is opened (build 102 note 5): the fine edge round the icon, the word with its facts. */}
       <span className="chants-tile-icon">
-        <ChantIcon cover={row.cover} size="tile" first={first} className="h-full w-full rounded-[inherit]" />
+        <ChantIcon cover={row.cover} size="tile" first={first} carry={chantCarry(row.slug)} className="h-full w-full rounded-[inherit]" />
         <NewGlow href={page} />
       </span>
       <span className="chants-tile-said">

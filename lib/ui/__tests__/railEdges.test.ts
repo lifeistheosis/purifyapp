@@ -3,9 +3,9 @@
 // item's start as the place to settle, and with no scroll padding that place is 21px into the row, so
 // the row opened already scrolled, its first item flush against the screen's edge. Found on the Saints
 // page's kinds on 2026-12-18 (scrollLeft 21 on load, at 390 and at 1280), drawing the page in three
-// layers for the owner; the chants' rows (components/chants/ChantRow.tsx) had the same recipe. Every
-// other row of the house already paired the two (px-5 scroll-px-5), as components/ui/ScrollRail.tsx's
-// users do.
+// layers for the owner; the chants' rows had the same recipe (they are a wall since 2.2, which runs down
+// the page). Every other row of the house already paired the two (px-5 scroll-px-5), as
+// components/ui/ScrollRail.tsx's users do.
 //
 // So every row that snaps, whether a class list with snap-x or a ScrollRail given `snap`, carries for
 // each padding it has (px-5, md:px-8) the scroll padding of the same size at the same breakpoint.
@@ -94,7 +94,6 @@ describe("rows that snap open at their own edge", () => {
     const files = new Set(rows.map((r) => r.file));
     expect(files.size, [...files].join("\n")).toBeGreaterThanOrEqual(8);
     expect(files).toContain(path.join("components", "saints", "SaintsBrowser.tsx"));
-    expect(files).toContain(path.join("components", "chants", "ChantRow.tsx"));
   });
 
   it("pairs every padding of a snapping row with its scroll padding", () => {

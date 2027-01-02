@@ -4235,11 +4235,11 @@ await section(34, async () => {
   must(home.covers.length > 0 && home.covers.every(Boolean), `no cover is an empty box: each is an icon or the plate's cross (${home.covers.filter(Boolean).length} of ${home.covers.length})`);
   await page.screenshot({ path: path.join(SHOTS, "chants-home-phone.png"), fullPage: true });
 
-  // A chant's own page (1.8, sheet r3-18, the owner's pick of 2026-10-31: "a
-  // mix of A and B. I want the player to be at the bottom, like how A has
-  // it"): B's page, the icon across the top with the name and who sings it on
-  // it, the doors Words, About and Versions, the words as sung leading; and
-  // A's player docked at the foot, over the tab bar, never under it. Every
+  // A chant's own page (2.2, N49; components/chants/ChantPage.tsx): the icon
+  // whole, its name and who sings it under it, one button at the foot over the
+  // tab bar and never under it, then Words and About, the language it is sung
+  // in, and the words in the page itself. Begun, it folds to the singing
+  // (scripts/gate/chant-follow.mjs walks that, with its recording). Every
   // control keeps its place from the first frame (the owner's note 61): its
   // box is recorded on every frame from the first one the page draws, and
   // once everything has answered it must be where it was. Frames count only
@@ -4262,13 +4262,13 @@ await section(34, async () => {
         return {
           back: box(named(labels.back)),
           share: box(named(labels.share)),
-          icon: box(q("header [data-cover]")),
+          icon: box(q(".chant-picture")),
           name: box(q('[data-chant-control="name"]')),
-          doors: box(q('[data-chant-control="doors"]')),
+          doors: box(q(".chant-row")),
           switch: box(q('[data-chant-control="words-view"]')),
           words: box(q("[data-sung-look=page]")),
           dock: box(q('[data-chant-control="dock"]')),
-          play: box(q(`[data-chant-control="dock"] button[aria-label="${labels.play}"]`)),
+          play: box(q(".chant-begin")),
         };
       };
       window.__chantSeen = seen;
@@ -4278,7 +4278,7 @@ await section(34, async () => {
       const tick = () => {
         if (window.__chantWatch !== watch) return;
         const here = location.pathname.replace(/\/$/, "") === at;
-        if (here && document.querySelectorAll('[data-route-content] [data-chant-control="doors"]').length === 1) frames.push(seen());
+        if (here && document.querySelectorAll("[data-route-content] .chant-row").length === 1) frames.push(seen());
         if (++n < 300) requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
@@ -4315,18 +4315,19 @@ await section(34, async () => {
     Boolean(psalmFoot.dock) && psalmFoot.dock.top >= 0 && (psalmFoot.tabs === null || psalmFoot.dock.bottom <= psalmFoot.tabs),
     `the player is docked over the tab bar, never under it (dock ${psalmFoot.dock ? `${psalmFoot.dock.top} to ${psalmFoot.dock.bottom}` : "none"}, tab bar from ${psalmFoot.tabs ?? "none"})`,
   );
-  must(psalmFoot.scrolls <= 1, `with Words open the page is the screen: only the words scroll (${psalmFoot.scrolls}px past it)`);
-  const psalm = await page.evaluate((play) => ({
+  must(psalmFoot.scrolls > 100, `and the words are the page's own, read on down it (${psalmFoot.scrolls}px past the screen)`);
+  const psalm = await page.evaluate(() => ({
     title: document.querySelector("[data-route-content] h1")?.textContent?.trim() ?? "",
     tabs: [...document.querySelectorAll("[data-route-content] [role=tab]")].map((t) => (t.textContent ?? "").trim()),
-    parts: [...document.querySelectorAll('[data-route-content] [data-chant-control="words-view"] [role=radio]')].map((r) => `${(r.textContent ?? "").trim()}${r.disabled ? " (grey)" : ""}`),
+    parts: document.querySelectorAll('[data-route-content] [data-chant-control="words-view"] [role=radio]').length,
+    language: document.querySelector("[data-route-content] button.chant-language")?.textContent?.trim() ?? "",
     dock: document.querySelector('[data-route-content] [data-chant-control="dock"]')?.innerText ?? "",
-    play: document.querySelector(`[data-route-content] [data-chant-control="dock"] button[aria-label="${play}"]`)?.disabled ?? null,
-  }), en["prayers.play"]);
-  must(psalm.title === en["chants.item.psalm135.title"], `the page is named on the icon (${psalm.title})`);
-  must(psalm.tabs.join("|") === [en["chants.tab.words"], en["chants.tab.about"], en["chants.tab.versions"]].join("|"), `with the doors Words, About and Versions (${psalm.tabs.join(", ")})`);
-  must(psalm.parts.join("|") === `English|${en["chants.words.translit"]} (grey)|${en["chants.words.both"]} (grey)`, `the switch on the English words, its sound and both greyed, never taken away (${psalm.parts.join(", ")})`);
-  must(psalm.play === true && psalm.dock.includes(en["chants.needsConnection"]), `and Play waits in the dock for a connection, saying so (${psalm.dock.replace(/\s+/g, " ").trim()})`);
+    play: document.querySelector("[data-route-content] .chant-begin")?.disabled ?? null,
+  }));
+  must(psalm.title === en["chants.item.psalm135.title"], `the page is named under its icon (${psalm.title})`);
+  must(psalm.tabs.join("|") === [en["chants.tab.words"], en["chants.tab.about"]].join("|") && psalm.language === "English", `with its two parts, Words and About, and the language it is sung in (${psalm.tabs.join(", ")}; ${psalm.language})`);
+  must(psalm.parts === 0, `and no switch over words whose sound is not written out (${psalm.parts} parts)`);
+  must(psalm.play === true && psalm.dock.trim() === en["chants.needsConnection"], `and its one button waits for a connection, saying so (${psalm.dock.replace(/\s+/g, " ").trim()})`);
   // Note 78: the lines drawn are the lines the app's own timing file times,
   // read from the bundle with no signal.
   const drawnLines = await page.evaluate(() => document.querySelectorAll("[data-route-content] [data-sung-look=page] ol > li").length);
@@ -4337,19 +4338,20 @@ await section(34, async () => {
   must(timedLines !== null && drawnLines === timedLines, `its English words drawn are the lines its bundled timing times (${drawnLines} drawn, ${timedLines ?? "no file"} timed)`);
   await page.screenshot({ path: path.join(SHOTS, "chants-psalm-135-phone.png") });
 
-  // Each of its four versions, chosen in Versions: the words take the English's
-  // place, and nothing else moves (note 61: choosing Ελληνικά moved Share 43px).
+  // Each of its four versions, chosen in the list its language opens: the words
+  // take the English's place, and no control moves (note 61: choosing Ελληνικά
+  // moved Share 43px). The switch stands over the words whose sound is written out.
   for (const [label, sound] of [["العربية", true], ["Ελληνικά", true], ["Srpski", false], ["English", false]]) {
-    await page.getByRole("tab", { name: en["chants.tab.versions"] }).tap().catch(() => {});
-    await page.waitForTimeout(400);
-    await tap(page.locator("[data-route-content] #chant-panel-versions li button[aria-pressed]", { hasText: label }).first());
+    await tap(page.locator("[data-route-content] button.chant-language").first());
     await page.waitForTimeout(700);
+    await tap(page.locator("[role=dialog] .ui-row[aria-pressed]", { hasText: label }).first());
+    await page.waitForTimeout(1100);
     const now = await chantNow();
     const parts = await page.evaluate(() => [...document.querySelectorAll('[data-route-content] [data-chant-control="words-view"] [role=radio]')].map((r) => r.disabled));
     const door = await page.evaluate(() => location.hash);
-    const changed = now && firstFrame ? moved(firstFrame, now, ["back", "share", "icon", "doors", "switch", "words", "dock", "play"]) : ["nothing measured"];
+    const changed = now && firstFrame ? moved(firstFrame, now, ["back", "share", "icon", "doors", "dock", "play"]) : ["nothing measured"];
     must(door === "" && changed.length === 0, `${label}: back on Words with every control where it was (${changed.join("; ") || "held"})`);
-    must(parts.length === 3 && parts[1] === !sound && parts[2] === !sound, `${label}: its sound and both ${sound ? "offered" : "greyed"} (${parts.join(", ")})`);
+    must(sound ? parts.length === 3 && !parts.some(Boolean) : parts.length === 0, `${label}: its sound and both ${sound ? "offered" : "not spoken of"} (${parts.length} parts)`);
   }
 
   // About, kept in the address, and the way back out.
@@ -4405,7 +4407,7 @@ await section(34, async () => {
   await page.screenshot({ path: path.join(SHOTS, "chants-canon-phone.png") });
 
   // The Anthem's page: its name, the words on the page with no signal, its
-  // three versions in Versions, each naming who sings it or that nobody is known.
+  // three versions in their list, each naming who sings it or that nobody is known.
   await watchChant("/chants/prayer-rope-anthem");
   await go(page, "/chants/prayer-rope-anthem/");
   await page.waitForTimeout(2000);
@@ -4413,16 +4415,18 @@ await section(34, async () => {
   const anthem = await page.evaluate(() => ({
     title: document.querySelector("[data-route-content] h1")?.textContent?.trim() ?? "",
     lines: document.querySelectorAll("[data-route-content] [data-sung-look=page] ol > li").length,
-    versions: [...document.querySelectorAll("[data-route-content] #chant-panel-versions li")].map((li) => (li.innerText ?? "").replace(/\s+/g, " ").trim()),
   }));
-  must(anthem.title === en["chants.item.prayerRopeAnthem.title"], `the Anthem's page is named (${anthem.title})`);
-  must(anthem.lines === 24, `the English words on the page, all 24 lines, with no signal (${anthem.lines})`);
-  must(anthem.versions.length === 3 && anthem.versions.every((v) => v.includes(en["chants.performerUnknown"])), `three versions, each saying no singer is known, none invented (${anthem.versions.length})`);
   if (anthemFrames[0]) {
     const changed = moved(anthemFrames[0], anthemFrames.at(-1));
     must(changed.length === 0, `and nothing moves after its first frame (${changed.join("; ") || "held"})`);
   }
   await page.screenshot({ path: path.join(SHOTS, "chants-anthem-phone.png") });
+  await tap(page.locator("[data-route-content] button.chant-language").first());
+  await page.waitForTimeout(700);
+  anthem.versions = await page.evaluate(() => [...document.querySelectorAll("[role=dialog] .ui-row[aria-pressed]")].map((row) => (row.innerText ?? "").replace(/\s+/g, " ").trim()));
+  must(anthem.title === en["chants.item.prayerRopeAnthem.title"], `the Anthem's page is named (${anthem.title})`);
+  must(anthem.lines === 24, `the English words on the page, all 24 lines, with no signal (${anthem.lines})`);
+  must(anthem.versions.length === 3 && anthem.versions.every((v) => v.includes(en["chants.performerUnknown"])), `three versions, each saying no singer is known, none invented (${anthem.versions.length})`);
   must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
   await ctx.close();
 });
