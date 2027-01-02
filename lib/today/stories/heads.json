@@ -4,11 +4,15 @@
   "apostle-timothy": { "day": "01-22", "minutes": 1, "hook": "In a prison in Rome, the Apostle Paul is writing his last letter.", "kept": "In a prison in Rome, the Apostle Paul is writing his last letter." },
   "athanasius-the-great": { "day": "01-18", "minutes": 1, "hook": "A boy plays bishop on the beach, and baptizes his playmates.", "kept": "“It is a cloud which soon vanishes away.”" },
   "clement-of-ancyra": { "day": "01-23", "minutes": 1, "hook": "A dying mother asks her son for one favor.", "kept": "“whoso shall receive one such little child in my name receiveth me.”", "from": "Matthew 18:5" },
+  "cyrus-and-john": { "day": "01-31", "minutes": 1, "hook": "A soldier is looking for a doctor, but not to be healed.", "kept": "“freely ye have received, freely give.”", "from": "Matthew 10:8" },
+  "ephraim-the-syrian": { "day": "01-28", "minutes": 1, "hook": "He is in prison for sheep he never stole.", "kept": "“In this day so sweet, let us not be harsh!”" },
   "euthymius-the-great": { "day": "01-20", "minutes": 1, "hook": "Four hundred travelers are at the door, and the bread is nearly gone.", "kept": "“God loveth a cheerful giver.”", "from": "2 Corinthians 9:7" },
   "george-the-chozebite": { "day": "01-08", "minutes": 1, "hook": "A lion lies at his door, and he tells it to move.", "kept": "“They that sow in tears shall reap in joy.”", "from": "Psalms 125:5", "waits": true },
   "gregory-of-nyssa": { "day": "01-10", "minutes": 1, "hook": "His sister is dying, and he talks to her about his own troubles.", "kept": "His sister is dying, and he talks to her about his own troubles." },
   "gregory-theologian": { "day": "01-25", "minutes": 1, "hook": "The ship is full of water, and Gregory has never been baptized.", "kept": "“For we ought to think of God even more often than we draw our breath ...”" },
   "hermylas-and-stratonicus": { "day": "01-13", "minutes": 1, "hook": "A prison guard weeps for his prisoner, and the soldiers see it.", "kept": "“Greater love hath no man than this, that a man lay down his life for his friends.”", "from": "John 15:13" },
+  "ignatius-of-antioch": { "day": "01-29", "minutes": 1, "hook": "A bishop in chains is afraid of his friends’ love.", "kept": "“Him I seek, who died for us: Him I desire, who rose again for our sake.”" },
+  "john-chrysostom": { "day": "01-27", "minutes": 1, "hook": "An emperor writes a letter to a man who died thirty years ago.", "kept": "“Let no one weep for his iniquities, for pardon hath shone forth from the grave.”" },
   "john-the-baptist": { "day": "01-07", "minutes": 1, "hook": "Three times they ask who he is, and three times he says who he is not.", "kept": "“He must increase, but I must decrease.”", "from": "John 3:30" },
   "macarius-the-great": { "day": "01-19", "minutes": 1, "hook": "A monk comes home, and a thief is carrying off his things.", "kept": "A monk comes home, and a thief is carrying off his things." },
   "maximus-the-confessor": { "day": "01-21", "minutes": 1, "hook": "An old monk is on trial for giving Egypt to the enemy.", "kept": "“not as I will, but as thou wilt.”", "from": "Matthew 26:39" },
@@ -21,6 +25,7 @@
   "tatiana-of-rome": { "day": "01-12", "minutes": 1, "hook": "Her father is a consul of Rome, and he has a secret.", "kept": "“Bless them that curse you, and pray for them which despitefully use you.”", "from": "Luke 6:28" },
   "thaddeus-of-edessa": { "day": "01-04", "minutes": 1, "hook": "A sick king writes a letter to Jesus.", "kept": "“If we have forsaken that which was our own, how shall we take that which is another’s?”" },
   "theodosius-the-cenobiarch": { "day": "01-11", "minutes": 1, "hook": "He takes cold coals into the desert, and waits for them to burn.", "kept": "He takes cold coals into the desert, and waits for them to burn." },
+  "three-holy-hierarchs": { "day": "01-30", "minutes": 1, "hook": "People are quarreling over which of three saints is the greatest.", "kept": "People are quarreling over which of three saints is the greatest." },
   "xenia-of-rome": { "day": "01-24", "minutes": 1, "hook": "The wedding day is set, and the bride plans to run away.", "kept": "“I was a stranger, and ye took me in ...”", "from": "Matthew 25:35" },
   "xenophon-and-mary": { "day": "01-26", "minutes": 1, "hook": "A father does not know that the two monks at his table are his sons.", "kept": "“And if thou pass through water, I am with thee ...”", "from": "Isaiah 43:2" }
 }

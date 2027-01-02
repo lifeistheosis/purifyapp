@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Saint } from "@/lib/saints/saints";
+import { holdDates } from "@/lib/saints/feastDay";
 import { FeastDays } from "./FeastDays";
 import { T } from "@/components/i18n/T";
 import { textDir } from "@/lib/i18n/textDir";
@@ -15,8 +16,8 @@ export function SaintStudyRail({ saint }: { saint: Saint }) {
   // Born, reposed and his see are written in English and say so (build 90
   // note 4); the feast days are the reader's own.
   const facts: { labelKey: string; value: ReactNode; lang?: string }[] = [];
-  if (saint.born) facts.push({ labelKey: "saints.born", value: saint.born, lang: "en" });
-  if (saint.reposed) facts.push({ labelKey: "saints.reposed", value: saint.reposed, lang: "en" });
+  if (saint.born) facts.push({ labelKey: "saints.born", value: holdDates(saint.born), lang: "en" });
+  if (saint.reposed) facts.push({ labelKey: "saints.reposed", value: holdDates(saint.reposed), lang: "en" });
   if (saint.see) facts.push({ labelKey: "saints.see", value: saint.see, lang: "en" });
   if (saint.feastDays?.length)
     facts.push({ labelKey: "saints.feastLabel", value: <FeastDays days={saint.feastDays} /> });
@@ -56,7 +57,7 @@ export function SaintStudyRail({ saint }: { saint: Saint }) {
                     {feast.name}
                   </span>
                   <span lang="en" dir="ltr" className="block font-sans text-caption text-quiet mt-0.5 rtl:text-right">
-                    {feast.date}
+                    {holdDates(feast.date)}
                   </span>
                 </>
               );

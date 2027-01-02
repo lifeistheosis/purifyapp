@@ -25,7 +25,7 @@
 
 For St. Sava of Serbia the fresco of Mileševa, painted near his own lifetime and already found by Suggestions, comes first.
 
-## Old painted icons where readers see a print, in Ven's own test build: 21
+## Old painted icons where readers see a print or a small scene, in Ven's own test build: 23
 
 Since January 2, 2027. The saint keeps the picture he has until somebody who knows icons has looked and Ven has tapped; then the old icon takes its place, on his page and on his books (`patches.md`, "When the priest has said Yes"). Each is a part of a wall painting, only cut and made smaller. All are photographs of the BLAGO Fund, CC BY 4.0, and the page names the photographer.
 
@@ -40,7 +40,9 @@ Since January 2, 2027. The saint keeps the picture he has until somebody who kno
 | St. Euthymius the Great | January 20 | Peć, St. Demetrios, by Georgije Mitrofanović, 1619 to 1620 | Slavonic: St. Euthymius the Great | Nothing to ask | [282N0836](https://www.blagofund.org/Archives/Pec/Demetrios/Pictures/Nave/UndertheDome/SouthWall/282N0836.html) |
 | The Apostle Timothy | January 22 | Dečani, the prothesis, about 1350 | Slavonic: St. Timothy | He bows toward the altar table with St. James, so he is seen from the side | [CX4K3150](https://www.blagofund.org/Archives/Decani/Church/Pictures/Frescoes/Prothesis/Apse/CX4K3150.html) |
 | St. Clement of Ancyra | January 23 | Staro Nagoričane, the altar, about 1317 | Greek, in part: Clement of Ancyra | Nothing to ask. The wall is worn at his right eye | [SNAGORICANE_2_D39A2430](https://www.blagofund.org/Archives/StaroNagorichane/Pictures/Interior/Altar_space/Altar_apse/SNAGORICANE_2_D39A2430.html) |
+| Sts. Cyrus and John | January 31 | Dečani, an arch of the nave, about 1350 | Slavonic: John. The name of Cyrus is worn away | Cyrus is the older one, with the flask. The miniature readers see shows one of the two alone, in a scene | [CX4K2722](https://www.blagofund.org/Archives/Decani/Church/Pictures/Frescoes/Nave/West_Bay/Northeast_Arch/CX4K2722.html) |
 | St. Simeon the Myrrh-streaming | February 13 | Dečani, the south choir, about 1350 | Slavonic: St. Simeon the Serbian, the Myrrh-streaming | Nothing to ask | [CX4K2790](https://www.blagofund.org/Archives/Decani/Church/Pictures/Frescoes/Nave/South_Choir/CX4K2790.html) |
+| The Apostle Onesimus | February 15 | Peć, the narthex, 1565 | Slavonic: Apostle, and the end of his name, Onesimus | The archive's list calls him Onesiphorus. He stands between the saints of February 14 and 16, and the letters are those of Onesimus: is that read rightly? | [IMG_2266](https://www.blagofund.org/Archives/Pec/Narthex/Pictures/EasternNave/1stBay/EastWall/2ndzone/IMG_2266.html) |
 | St. Marina | July 17 | The White Church of Karan, about 1340 | Slavonic: St. Marina | In the whole painting she strikes the demon with a hammer. The cut shows her alone | [IMG_1504](https://www.blagofund.org/Archives/Karan/Church/Pictures/Nave/Western_bay/IMG_1504.html) |
 | St. Niketas the Goth | September 15 | Dečani, an arch of the nave, about 1350 | Slavonic: St. Niketas, and no more | A soldier, as he is usually painted | [CX4K2659](https://www.blagofund.org/Archives/Decani/Church/Pictures/Frescoes/Nave/West_Bay/Southeast_Arch/CX4K2659.html) |
 | Sts. Galaction and Episteme | November 5 | Dečani, the painted calendar, about 1350 | Slavonic, with their day | He is old here, with white hair. The print shows a young man. The one who kills them stands outside the cut | [CX4K3478](https://www.blagofund.org/Archives/Decani/Church/Pictures/Frescoes/Narthex/Central_Nave/East_Dome_-_Calendar/CX4K3478.html) |
@@ -168,7 +170,7 @@ All but St. John Kochurov were bishops of Constantinople, and few churches ever 
 
 **Today no icon at all, 5:** Holy Apostle James, Son of Zebedee; Holy Apostle Jude; Holy Apostle Matthias; St. Ammon of Nitria; St. Irenaeus of Lyons (ask).
 
-**Today among others, 3:** St. Nectarius of Constantinople; St. Onesimus the Apostle; The Holy Archangel Gabriel.
+**Today among others, 2:** St. Nectarius of Constantinople; the Holy Archangel Gabriel. St. Onesimus the Apostle wears a painted icon of his own in Ven's own test build since January 2 (the table above).
 
 **Today a black and white print, 40.** Two wear an old icon since January 1, for everybody: St. Xenia of Rome and the Prophet Malachi. Twenty-one wear one in Ven's own test build (the table above). **Seventeen keep the print,** since what was found for them is a drawing, a page in one brown color, or a painting that cannot be used: St. Anastasius the Persian; St. Eugenia; St. Juliana of Nicomedia; St. Marcellus of the Unsleeping Ones; St. Martin the Confessor; St. Olympias the Deaconess; St. Quadratus of Athens; St. Stephen of Surozh; St. Tatiana of Rome; Sts. Acepsimas, Joseph and Aithalas; Sts. Acindynus and Companions; Sts. Erastus, Olympas and Companions; Sts. Patrobas, Hermas and Companions; Sts. Philemon and Apphia; Sts. Philemon, Apollonius and Arrianus (ask); Sts. Sosthenes, Apollos, Cephas and Tychicus; Sts. Thyrsus, Leucius and Callinicus.
 

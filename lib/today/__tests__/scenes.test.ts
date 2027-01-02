@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 
 import { HERITAGE_PICTURES } from "@/lib/marketing/heritagePictures";
 import { isStreamedMedia } from "@/lib/media/streamed";
+import { DAY_ICONS } from "@/lib/today/firstScreen";
 import { SCENES, type Scene } from "@/lib/today/stories/scenes";
 import type { SaintStory } from "@/lib/today/stories/words";
 
@@ -39,9 +40,11 @@ describe("the scenes behind a saint's story", () => {
   it("leave him an icon that the app itself carries, for a story opened with no connection", () => {
     const icons = fs.readdirSync("public/saints/icons");
     for (const f of stories) {
-      const icon = icons.find((i) => i.startsWith(f.replace(/json$/, "")));
-      expect(icon, f).toBeDefined();
-      expect(isStreamedMedia(`/saints/icons/${icon}`), f).toBe(false);
+      // A day of several saints has an icon of its own (DAY_ICONS).
+      const day = Object.values(DAY_ICONS).find((d) => `${d.story}.json` === f);
+      const icon = day?.src ?? `/saints/icons/${icons.find((i) => i.startsWith(f.replace(/json$/, "")))}`;
+      expect(fs.existsSync(`public${icon}`), `${f}: ${icon}`).toBe(true);
+      expect(isStreamedMedia(icon), f).toBe(false);
     }
   });
 

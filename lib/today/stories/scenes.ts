@@ -300,6 +300,15 @@ export const SCENES = {
     record: "https://www.loc.gov/pictures/item/2009631562/",
     rights: "Public domain",
   },
+  antioch: {
+    file: "/covers/scenes/antioch.v1.jpg",
+    alt: "A broken city wall runs along a stony mountain, with a tower behind it.",
+    line: "The old wall above Antioch, about 1900 to 1920",
+    credit: "American Colony Photo Department, Jerusalem; Library of Congress",
+    focus: 36,
+    record: "https://www.loc.gov/pictures/item/2019695871/",
+    rights: LOC,
+  },
 } as const satisfies Record<string, Scene>;
 
 export type SceneWord = keyof typeof SCENES;

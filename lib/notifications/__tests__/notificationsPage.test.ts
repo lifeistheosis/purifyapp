@@ -132,7 +132,9 @@ describe("Feasts and fasts", () => {
   it("stands in a test build alone until his priest has read the words, in the app's start as on the page", () => {
     expect(row).toContain("return CHURCH_DAYS_HERE ? <Days className={className} /> : null;");
     expect(read("lib/push/churchDays.ts")).toContain("export const CHURCH_DAYS_HERE: boolean = TEST_BUILD;");
-    expect(read("components/native/NativeBridge.tsx")).toContain('if (TEST_BUILD) void import("@/lib/push/churchDays").then((m) => m.startChurchDays()).catch(() => {});');
+    // A build without them starts it for one thing alone: to take back what a test build laid (lib/push/__tests__/churchDays.test.ts).
+    expect(read("components/native/NativeBridge.tsx")).toContain('if (TEST_BUILD || churchDaysKept()) void import("@/lib/push/churchDays").then((m) => m.startChurchDays()).catch(() => {});');
+    expect(read("lib/push/churchDays.ts")).toContain("if (!CHURCH_DAYS_HERE) return takeBack();");
   });
 
   it("promises what the phone does: the day before, at the hour it is laid for", () => {

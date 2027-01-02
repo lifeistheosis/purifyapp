@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 
 import en from "@/lib/i18n/messages/en.json";
 import { SAINTS } from "@/lib/saints/saints";
+import { DAY_ICONS } from "@/lib/today/firstScreen";
 import { sayingWith } from "@/lib/today/saying";
 import { storyOf } from "@/lib/today/stories";
 import heads from "@/lib/today/stories/heads.json";
@@ -135,7 +136,9 @@ describe("N33: the saint of the day tells his story", () => {
         }
         return path;
       });
-      expect(places.some((path) => path.startsWith(`/saints/${slug}`)), `${slug}: one door of his own`).toBe(true);
+      // A day of several saints has no page of its own (DAY_ICONS): its door is one of theirs.
+      const own = Object.values(DAY_ICONS).some((d) => d.story === slug) ? "/saints/" : `/saints/${slug}`;
+      expect(places.some((path) => path.startsWith(own)), `${slug}: one door of his own`).toBe(true);
     }
   });
 

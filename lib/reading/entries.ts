@@ -1502,13 +1502,13 @@ export const ENTRIES: Readonly<Record<WorkKey, ReadingEntry>> = {
     ],
     review: R,
   },
-  "melania-the-elder/life-of-melania-the-elder": {
+  "melania-the-elder/palladius-on-melania": {
     by: null,
     about: "melania-the-elder",
     form: "life",
     scope: "selections",
     themes: [
-      t("almsgiving", "For thirty-seven years she gives to churches, monasteries, strangers and prisoners at her own cost", { sections: [[2, 2]] }),
+      t("almsgiving", "She gives all she has to churches, strangers and prisoners for thirty-seven years", { sections: [[2, 2]] }),
     ],
     review: R,
   },
