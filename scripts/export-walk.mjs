@@ -22,6 +22,12 @@
 //
 // Add a check here when a page learns to fetch something it used to carry
 // (AGENTS.md, "A page carries what it shows").
+//
+// Wait for the thing, never for a time: GitHub's machine is slower than yours.
+// WALK_SLOW=4 walks with every page's processor four times slower, so that a
+// question which hangs on a fixed moment fails here first. TZ=Asia/Tokyo and the
+// like walk at another hour, for what the clock decides. WALK_DEBUG=1 says why
+// a tap failed.
 import fs from "node:fs";
 import path from "node:path";
 
@@ -82,6 +88,7 @@ async function open({ width, height, phone, scale = phone ? 2 : 1, set = {}, loc
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
+  if (process.env.WALK_SLOW) await (await ctx.newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: Number(process.env.WALK_SLOW) });
   return { ctx, page, asked: log.asked, missing: log.missing, errors };
 }
 const data = (asked) => asked.filter((p) => p.startsWith("/bible-data/"));
@@ -11505,7 +11512,7 @@ await section(70, async () => {
   // Down the whole journey, from just above its board to its end, a short
   // scroll at a time, noting each picture on the board as it comes: a fixed
   // number of scrolls stopped five steps short (2026-12-13).
-  const throughTheBoard = async (page) => {
+  const throughTheBoard = async (page, fromWebsite = []) => {
     const seen = { plates: 0, pictures: new Set(), uncredited: 0, broken: 0, empty: 0, scenes: 0, cards: 0, under: 0 };
     const span = await page.evaluate(() => {
       const r = document.querySelector("[data-journey]").getBoundingClientRect();
@@ -11533,6 +11540,17 @@ await section(70, async () => {
           { timeout: 2500 },
         )
         .catch(() => {});
+      // A picture with a depth map (its figure holds a canvas) asks for it only once it is decoded itself: on a slower
+      // machine that is later than any fixed moment, and the sixth was "not asked for" in one gate of three, 130's the last.
+      const wanted = () =>
+        page.evaluate(() =>
+          [...document.querySelectorAll("[data-journey-plate]:not([aria-hidden])")]
+            .filter((f) => f.querySelector("canvas"))
+            .map((f) => [...f.querySelectorAll("img")].find((i) => !i.src.startsWith("data:")))
+            .filter((i) => i?.naturalWidth > 0)
+            .map((i) => new URL(i.src).pathname.replace(/\.\w+$/, ".depth.webp")),
+        );
+      for (const end = Date.now() + 4000; Date.now() < end && (await wanted()).some((map) => !fromWebsite.includes(map)); ) await page.waitForTimeout(50);
       await page.waitForTimeout(250);
       const now = await page.evaluate(() =>
         [...document.querySelectorAll("[data-journey-plate]")].map((f) => {
@@ -11594,7 +11612,7 @@ await section(70, async () => {
     const kind = await page.evaluate(() => ({ journey: !!document.querySelector("[data-journey]"), thread: !!document.querySelector("[data-event-thread]") }));
     must(kind.journey && !kind.thread, `the Fall of Constantinople is the journey in the apps, as on the website (${kind.journey ? "the journey" : "no journey"}${kind.thread ? ", and a Thread too" : ""})`);
     const webgl = await page.evaluate(() => !!document.createElement("canvas").getContext("webgl"));
-    const seen = await throughTheBoard(page);
+    const seen = await throughTheBoard(page, fromWebsite);
     const own = ["/history-grounds.json", "/history-relief/constantinople-relief-land.webp", "/history-relief/constantinople-relief-sea.webp"];
     const ownGot = own.filter((f) => asked.includes(f) && !missing.includes(f));
     must(ownGot.length === own.length, `its ground and its reliefs are the app's own files (${ownGot.length} of ${own.length}${own.filter((f) => !ownGot.includes(f)).map((f) => `, not ${f}`).join("")})`);
@@ -11603,11 +11621,9 @@ await section(70, async () => {
     // The tab bar floats over the screen's foot in the apps: the board stops above it (app/globals.css,
     // --board-foot), so the step's words are never under it (the first export's picture had them there).
     must(seen.cards > 0 && seen.under <= 0, `each step's words stand above the tab bar (${seen.cards} cards seen, ${seen.under > 0 ? `${seen.under}px under it at most` : `the lowest ${-seen.under}px above it`})`);
-    // Six of them have a depth map (lib/history/media.ts, DEPTH_MAPS). One the website has not got yet a test build has
-    // inside it, and asks itself for it (lib/media/carried.ts): build 130 asked for five.
+    // Six of them have a depth map (lib/history/media.ts, DEPTH_MAPS).
     const depths = new Set(fromWebsite.filter((f) => f.endsWith(".depth.webp")));
-    const inside = TEST_EXPORT ? asked.filter((f) => /\/fall-of-constantinople-[^/]*\.depth\.webp$/.test(f) && !missing.includes(f) && !depths.has(f)) : [];
-    must(depths.size + new Set(inside).size === 6, `the Plus look asks the website for the six pictures' depth maps, as for the pictures (${depths.size} asked${inside.length ? `, ${new Set(inside).size} carried in this test build` : ""}${depths.size === 6 ? "" : ": " + [...depths].map((f) => f.replace(/^.*fall-of-constantinople-|\.v1\.depth\.webp$/g, "")).join(", ")})`);
+    must(depths.size === 6, `the Plus look asks the website for the six pictures' depth maps, as for the pictures (${depths.size} asked${depths.size === 6 ? "" : ": " + [...depths].map((f) => f.replace(/^.*fall-of-constantinople-|\.v1\.depth\.webp$/g, "")).join(", ")})`);
     must(!webgl || seen.scenes > 0, webgl ? `and a picture moves as a scene with the reader's scroll, drawn from the website's picture (${seen.scenes} times seen)` : "the walk's browser has no WebGL, so the scene is not judged here (a phone's has)");
     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
@@ -14359,7 +14375,7 @@ await section(98, async () => {
 // hairline, and its foot stood out of the corners. The phone's store is stood in for (scripts/lib/phone-store.mjs),
 // and so is the reader (scripts/lib/phone-reader.mjs).
 await section(99, async () => {
-  console.log("\n98. The page of Purify Plus, and what lies under its prices");
+  console.log("\n99. The page of Purify Plus, and what lies under its prices");
   const { phoneStore } = await import("./lib/phone-store.mjs");
   const { default: sharp } = await import("sharp");
   const { phoneReader } = await import("./lib/phone-reader.mjs");
@@ -14486,6 +14502,102 @@ await section(99, async () => {
     must(faults(errors).length === 0, `no page errors${faults(errors).length ? ": " + faults(errors).slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
   }
+});
+
+// Section 100: the users' Vault (the update notes' N86), by a finger, as a made-up reader of some weeks. Its one door stands on
+// You and says what there is, never a zero; the arch has one stone for each day they were here; a thing tapped goes up into the
+// arch and the one that stood there goes back to its niche, also from the foot of the page, where the page goes up with it; a
+// medal turns over. The account is asked for days and for plans read to their end, and never for which prayer was said.
+await section(100, async () => {
+  console.log("\n100. Your Vault: a stone for each day, and each thing taken out of its niche into the arch");
+  const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
+  const { phoneReader } = await import("./lib/phone-reader.mjs");
+  const who = phoneReader(OUT);
+  const faults = (errors) => errors.filter((e) => !/plugin is not implemented/.test(e));
+  const back = (n) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+  const DAYS = 57;
+  const HELD = [["psalter", 9], ["streak_40", 30], ["gospels", 41]].map(([id, n]) => ({ id, since: `${back(n)}T12:00:00.000Z` }));
+  const plain = { nameColor: null, frame: null, sigil: null, portraitBanner: false };
+  const profile = { handle: "catherine", name: "Catherine", avatar: null, verified: false, tier: "free", joinedAt: null, bio: null, status: null, patronSaint: null, favoriteVerse: null, cosmetics: plain, saved: plain, badges: HELD, allBadges: HELD, hiddenBadges: [], posts: [], links: [], socialLinks: [], parish: null, private: false, postsHidden: false, nameDay: null, nextNameDay: null, nowReading: null, clergy: null, subscribed: false, handleChangedAt: null, clergyRequest: { status: "none", rank: null, jurisdiction: null, parish: null, note: null }, settings: { parish: null, private: false, hidePosts: false, hideJoined: false, showNowReading: false, calendar: "new", pushCommunity: false, showStreak: false } };
+  const reader = async ({ signed = true, set = {} } = {}) => {
+    const opened = await open({ width: 390, height: 844, phone: true, set: { ...(signed ? who.set : {}), ...set } });
+    const rows = [];
+    const headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "GET,HEAD,OPTIONS", "access-control-expose-headers": "*" };
+    const say = (route, body) => (route.request().method() === "OPTIONS" ? route.fulfill({ status: 204, headers }) : route.fulfill({ status: 200, headers, contentType: "application/json", body: JSON.stringify(body) }));
+    if (signed) await who.answer(opened.ctx);
+    await opened.ctx.route(/\/api\/profile\/me/, (route) => say(route, { ok: true, state: "ok", profile }));
+    await opened.ctx.route(/\/rest\/v1\/prayer_completions/, (route) => {
+      const u = new URL(route.request().url());
+      const rule = u.searchParams.get("rule_id") ?? "";
+      if (route.request().method() !== "OPTIONS") rows.push(`${route.request().method()} ${u.searchParams.get("select")} ${rule}`.trim());
+      if (rule) return say(route, rule.startsWith("like.plan") ? [{ rule_id: "plan:psalter", prayed_on: back(9) }] : []);
+      const at = Number(u.searchParams.get("offset") ?? 0);
+      return say(route, Array.from({ length: DAYS }, (_, i) => ({ prayed_on: back(DAYS - 1 - i) })).slice(at));
+    });
+    return { ...opened, rows };
+  };
+  const stands = (page) =>
+    page.evaluate(() => ({
+      arch: document.querySelector("[data-treasure]")?.getAttribute("data-treasure") ?? null,
+      taken: [...document.querySelectorAll("[data-niche][aria-pressed=true]")].map((e) => e.getAttribute("data-niche")),
+      empty: [...document.querySelectorAll("[data-niche]")].filter((e) => !e.querySelector("[data-thing]")).map((e) => e.getAttribute("data-niche")),
+      said: document.querySelector("[data-users-vault] h2")?.textContent?.trim() ?? "",
+    }));
+  const alone = (s, key) => s.arch === key && s.taken.join() === key && s.empty.join() === key;
+
+  const { ctx, page, errors, rows } = await reader();
+  await go(page, "/account/");
+  const door = page.locator("[data-vault-door=vault]");
+  await door.waitFor({ timeout: 15000 });
+  await page.waitForFunction((n) => document.querySelector("[data-vault-door=vault]")?.textContent?.includes(String(n)), DAYS, { timeout: 15000 }).catch(() => {});
+  const facts = (await door.innerText()).split("\n").map((l) => l.trim()).filter(Boolean);
+  must((await door.count()) === 1 && facts[0] === en["vaultNew.title"] && facts[1] === `${DAYS} days here` && facts.every((f) => !/^0\b/.test(f)), `You has one door to it, and it says what is there: ${facts.join(", ")}`);
+  await page.screenshot({ path: path.join(SHOTS, "vault-door.png") });
+  await tap(door);
+  await page.waitForFunction((n) => location.pathname.startsWith("/vault") && document.querySelector("[data-users-vault] [data-vault-arch]")?.getAttribute("data-vault-arch") === String(n), DAYS, { timeout: 15000 }).catch(() => {});
+  await page.waitForTimeout(1900);
+  const stones = await page.evaluate(() => [...document.querySelectorAll("[data-users-vault] [data-vault-arch] path")].filter((p) => /--(ink|accent)/.test(p.getAttribute("fill") ?? "")).reduce((n, p) => n + (p.getAttribute("d") ?? "").split("M").length - 1, 0));
+  must(stones === DAYS, `its arch has one stone for each day here (${stones} stones, ${DAYS} days)`);
+  const first = await stands(page);
+  must(!!first.arch && alone(first, first.arch), `the newest thing stands in the arch, and its niche is empty (${first.arch}, "${first.said}")`);
+  await page.screenshot({ path: path.join(SHOTS, "vault.png") });
+
+  await tap(page.locator('[data-niche="badge:gospels"]'));
+  await page.waitForTimeout(900);
+  const second = await stands(page);
+  must(alone(second, "badge:gospels") && second.said === en["profile.badge.gospels"], `a thing tapped goes up into the arch, and the one before is back in its niche (${second.arch}, "${second.said}")`);
+  await tap(page.getByRole("button", { name: en["vaultNew.turn"] }));
+  await page.waitForTimeout(900);
+  must((await page.locator("[data-users-vault] [data-turned]").count()) === 1, "a medal turns over");
+
+  const far = page.locator("[data-niche^='look:']").last();
+  const key = await far.getAttribute("data-niche");
+  await far.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await page.waitForTimeout(500);
+  await tap(far);
+  await page.waitForTimeout(1100);
+  const third = await stands(page);
+  const room = await page.evaluate(() => {
+    const arch = document.querySelector("[data-users-vault] [data-vault-arch]").getBoundingClientRect();
+    const bar = [...document.querySelectorAll("header, [data-topbar], [data-tab-topbar]")].map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0 && r.height < 200 && r.top <= 0).reduce((n, r) => Math.max(n, r.bottom), 0);
+    return { top: Math.round(arch.top), bottom: Math.round(arch.bottom), bar: Math.round(bar) };
+  });
+  must(alone(third, key) && room.top >= room.bar && room.bottom <= 844, `from the foot of the page too, and the page goes up with it: the whole arch is in sight (${third.arch}; the bar ends at ${room.bar}, the arch stands from ${room.top} to ${room.bottom})`);
+  const words = await page.evaluate(() => document.querySelector("[data-users-vault]").innerText);
+  must(words.includes(en["vaultNew.private"]) && !/^0\b/m.test(words), "it says that only they can see it, and no zero anywhere");
+  must(rows.length > 0 && rows.every((r) => r === "GET prayed_on" || r === "GET rule_id,prayed_on like.plan:%"), `the account is asked for days and for plans read to their end, never for which prayer (${[...new Set(rows)].join("; ")})`);
+  must(faults(errors).length === 0, `no page errors${faults(errors).length ? ": " + faults(errors).slice(0, 2).join(" | ") : ""}`);
+  await ctx.close();
+
+  const nobody = await reader({ signed: false, set: { "purify.prayers.morning.dates": JSON.stringify([back(2), back(1), back(0)]) } });
+  await go(nobody.page, "/vault/");
+  await nobody.page.waitForFunction(() => document.querySelector("[data-users-vault] [data-vault-arch]")?.getAttribute("data-vault-arch") === "3", null, { timeout: 15000 }).catch(() => {});
+  // What lies under the first look is drawn the moment after the page has opened.
+  await nobody.page.locator("[data-vault-foot]").waitFor({ timeout: 15000 }).catch(() => {});
+  const phone = await nobody.page.evaluate(() => ({ stones: document.querySelector("[data-users-vault] [data-vault-arch]")?.getAttribute("data-vault-arch"), to: document.querySelector("[data-vault-foot] a")?.getAttribute("href") ?? null }));
+  must(phone.stones === "3" && /^\/signin\/?\?next=\/vault$/.test(phone.to ?? "") && nobody.rows.length === 0, `who is not signed in has the days of this phone and the way to sign in, and no account is asked (${phone.stones} stones, ${phone.to}, ${nobody.rows.length} questions)`);
+  must(faults(nobody.errors).length === 0, `no page errors${faults(nobody.errors).length ? ": " + faults(nobody.errors).slice(0, 2).join(" | ") : ""}`);
+  await nobody.ctx.close();
 });
 
 await browser.close();

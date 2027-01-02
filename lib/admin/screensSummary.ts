@@ -114,6 +114,7 @@ export const SCREEN_NAMES: Record<ScreenKey, string> = {
   invitation: "An invitation to the Liturgy",
   invite: "Inviting a friend",
   "account-settings": "An account setting",
+  vault: "A reader's own Vault",
   saved: "Saved",
   journal: "The journal",
   settings: "Settings",
