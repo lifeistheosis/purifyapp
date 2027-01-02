@@ -1,0 +1,51 @@
+{
+  "slug": "prophet-micaiah",
+  "minutes": 1,
+  "cards": [
+    {
+      "title": "The Prophet Micaiah",
+      "day": "January 5",
+      "text": "Four hundred prophets tell the king what he wants to hear. One prophet is not there, and the king knows why."
+    },
+    {
+      "text": "He is Ahab of Israel, more than eight hundred years before Christ. He wants a city back. Shall I go to war? he asks. Go, they all say, and God will give it to you."
+    },
+    {
+      "text": "Is there no other prophet? asks his friend, the king of Judah. There is one, says Ahab, “but I hate him, for he does not speak good of me, but only evil ...”",
+      "cite": { "kind": "scripture", "book": "1-kings", "chapter": 22, "from": 8 }
+    },
+    {
+      "text": "So Micaiah is sent for. On the way the messenger advises him: the others all said good things. Say something good too."
+    },
+    {
+      "text": "Two kings sit on their thrones at the city gate, the four hundred before them. Micaiah stands alone. Tell me the truth, says Ahab."
+    },
+    {
+      "scene": "flock",
+      "text": "He answers: “I saw all Israel scattered on the mountains as a flock without a shepherd ...” The shepherd is the king. He will not come back from the war.",
+      "cite": { "kind": "scripture", "book": "1-kings", "chapter": 22, "from": 17 }
+    },
+    {
+      "scene": "prison",
+      "text": "A prophet strikes him in the face. Ahab has him locked up, on bread and water, until he himself comes home in peace. Micaiah says: “If thou return at all in peace, the Lord has not spoken by me.”",
+      "cite": { "kind": "scripture", "book": "1-kings", "chapter": 22, "from": 28 }
+    },
+    {
+      "text": "Ahab goes into the battle dressed as somebody else. An arrow finds him all the same. At evening he is dead."
+    },
+    {
+      "text": "One man had told him the truth. The Church tells that Micaiah was set free, and later died a martyr.",
+      "gloss": "Martyr: someone who dies rather than deny God"
+    },
+    {
+      "title": "Take this with you today",
+      "text": "On the way he had answered the messenger: “As the Lord lives, whatsoever the Lord shall say to me, that will I speak.”",
+      "cite": { "kind": "scripture", "book": "1-kings", "chapter": 22, "from": 14 }
+    }
+  ],
+  "doors": {
+    "orthodox": { "label": "Read the whole chapter", "href": "/saints/prophet-micaiah/micaiah-before-ahab" },
+    "learning": { "label": "What this king had done", "href": "/bible/1-kings/20#v1" },
+    "new": { "label": "What Jesus says about fear", "href": "/bible/matthew/10#v26" }
+  }
+}

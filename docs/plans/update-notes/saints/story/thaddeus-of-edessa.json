@@ -1,0 +1,48 @@
+{
+  "slug": "thaddeus-of-edessa",
+  "minutes": 1,
+  "cards": [
+    {
+      "title": "St. Thaddeus of Edessa",
+      "day": "January 4",
+      "text": "A sick king writes a letter to Jesus. No doctor can heal him, and Jesus heals without medicine."
+    },
+    {
+      "text": "He is Abgar, king of Edessa, far from Jerusalem. He hears that people want to hurt Jesus, and offers Him a home: “I have a very small yet noble city which is great enough for us both.”",
+      "gloss": "Edessa: today Urfa, in Turkey",
+      "cite": { "kind": "work", "saint": "thaddeus-of-edessa", "work": "the-abgar-documents", "section": 8, "paragraph": 0 }
+    },
+    {
+      "text": "Edessa kept the answer in its records. Jesus must first finish what He was sent to do. Then one of His disciples will come, and heal the king."
+    },
+    {
+      "text": "The Church tells that the messenger tried to paint Jesus, and could not. So Jesus washed His face and dried it with a cloth, and His face stayed on it."
+    },
+    {
+      "text": "Jesus dies on the Cross. He rises, and goes up to heaven. In Edessa the king is still waiting."
+    },
+    {
+      "text": "Then a stranger comes, and heals the sick. He is Thaddeus, one of the seventy whom Jesus sent out two by two. The Church remembers them all on January 4."
+    },
+    {
+      "text": "The king sends for him, and bows down before him to the ground. His nobles are amazed. Only the king sees something wonderful in the apostle’s face."
+    },
+    {
+      "text": "Thaddeus lays his hand on him in the name of Jesus, and the king is well. The next morning the whole city comes to hear who Jesus is."
+    },
+    {
+      "text": "The king offers him gold and silver. Thaddeus will not take it. He goes on to other cities, and the Church tells that he died in peace in Beirut."
+    },
+    {
+      "title": "Take this with you today",
+      "text": "To the king he said: “If we have forsaken that which was our own, how shall we take that which is another’s?”",
+      "gloss": "Forsaken: left behind",
+      "cite": { "kind": "work", "saint": "thaddeus-of-edessa", "work": "the-abgar-documents", "section": 20, "paragraph": 0 }
+    }
+  ],
+  "doors": {
+    "orthodox": { "label": "Read the king’s letter", "href": "/saints/thaddeus-of-edessa/the-abgar-documents#p-6-0" },
+    "learning": { "label": "What is an icon?", "href": "/dictionary#icon" },
+    "new": { "label": "How Jesus sent them out", "href": "/bible/luke/10#v1" }
+  }
+}

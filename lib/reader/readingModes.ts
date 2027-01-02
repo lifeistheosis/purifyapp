@@ -46,7 +46,10 @@ export type ReadingTheme =
   // The season's look (2.0, lib/reader/christmas.ts): 2026 Christmas, free to
   // every reader, worn over their own palette through December 2026, and kept for
   // good by every reader who opened the app then.
-  | "christmas2026";
+  | "christmas2026"
+  // The look of 2026 (N85, lib/reader/marble.ts): kept for good by who saved or shared
+  // their Purify 2026 Wrapped, and by nobody else.
+  | "marble2026";
 
 /** The four families the looks are shelved in (the picker, components/settings/ReadingModeGallery.tsx). */
 export type ThemeFamily = "night" | "land" | "garden" | "sanctuary";
@@ -101,10 +104,11 @@ export const READING_THEMES: {
   /** A look, and what it is worn over: Dark, or Light (whose rules it then keeps). */
   look?: "dark" | "light";
   /**
-   * The season's look (2.0, lib/reader/christmas.ts): shelved on its own,
-   * through December 2026 for every reader and after it for the readers who
-   * keep it; free; worn over the reader's palette by the season, and stored
-   * only when the reader chooses it.
+   * A look that is given once and kept for good (lib/reader/keepsakes.ts):
+   * the season's (2.0, lib/reader/christmas.ts), shelved on its own through
+   * December 2026 for every reader and after it for the readers who keep it,
+   * and 2026 Marble (N85, lib/reader/marble.ts), for who has it from their
+   * Purify 2026 Wrapped. Free; stored only when the reader chooses it.
    */
   season?: true;
 }[] = [
@@ -145,6 +149,17 @@ export const READING_THEMES: {
     blurb: "White as snow, with a garland of holly and fir",
     labelKey: "settings.paletteChristmas",
     blurbKey: "settings.paletteChristmasHint",
+    look: "light",
+    season: true,
+  },
+  // The look of 2026 (N85, lib/reader/marble.ts): white, black, and the floor of a year at
+  // the end of every page, a stone for each day (lib/wrapped/floor.ts).
+  {
+    id: "marble2026",
+    label: "2026 Marble",
+    blurb: "White marble, and a floor of your days",
+    labelKey: "wrappedNew.look.name",
+    blurbKey: "wrappedNew.look.hint",
     look: "light",
     season: true,
   },
@@ -344,7 +359,7 @@ export const READING_THEMES: {
  * lib/reader/__tests__/readingModes.test.ts is what holds that promise in
  * place. Move a theme out of this list and it fails, on purpose.
  */
-export const FREE_THEMES: readonly ReadingTheme[] = ["default", "parchment", "black", "christmas2026"];
+export const FREE_THEMES: readonly ReadingTheme[] = ["default", "parchment", "black", "christmas2026", "marble2026"];
 
 /** Is this palette available to every reader? */
 export function isFreeTheme(theme: ReadingTheme): boolean {

@@ -13,6 +13,8 @@ const at = (day: string): Date => {
 export const sayIn = (words: { t: Say["t"]; tn: Say["tn"]; locale: string }): Say => ({
   ...words,
   rtl: textDir(words.locale) === "rtl",
+  // The saints keep their English names in every language; only an English sentence says "the Holy Apostle Thomas".
+  saint: (name) => (words.locale.startsWith("en") ? name.replace(/^The |^(?=Holy )/, "the ") : name),
   day: (day) => dayInSentence(at(day), words.locale),
   month: (month, short) => {
     const name = new Intl.DateTimeFormat(dateLocale(words.locale), { month: short ? "narrow" : "long" }).format(new Date(2026, month - 1, 15, 12));

@@ -4,6 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { READING_THEMES } from "@/lib/reader/readingModes";
+import { floorOf, weekOf } from "@/lib/wrapped/floor";
 import { DRAWINGS, EARLIER_DRAWINGS } from "@/scripts/theme-pictures.mjs";
 
 /**
@@ -117,11 +118,14 @@ describe("the looks' pictures", () => {
   });
 
   it("every drawing on disk is what the script draws, to the letter", () => {
-    const drawn = Object.keys(DRAWINGS).sort();
+    // 2026 Marble's two are drawn by the app itself, which also lays a reader's own floor (lib/wrapped/floor.ts, N85).
+    const marble = { "marble-2026.svg": floorOf(null), "marble-week.svg": weekOf() };
+    const drawn = [...Object.keys(DRAWINGS), ...Object.keys(marble)].sort();
     expect(drawn).toEqual(FILES.filter((f) => f.endsWith(".svg")));
     for (const [file, draw] of Object.entries(DRAWINGS as Record<string, () => { svg: string }>)) {
       expect(fs.readFileSync(path.join(DIR, file), "utf8"), file).toBe(`${draw().svg}\n`);
     }
+    for (const [file, svg] of Object.entries(marble)) expect(fs.readFileSync(path.join(DIR, file), "utf8") === svg, file).toBe(true);
   });
 
   it("a drawing is shapes and gradients only: no picture inside it, no script, no font, nothing fetched", () => {

@@ -2,7 +2,7 @@
 
 The pictures on the cards of a saint's story on Today (N33): old photographs of the kind of place a card tells of. **A scene ships only if its source and its rights are written here.** The same records are in `lib/today/stories/scenes.ts`, and `lib/today/__tests__/scenes.test.ts` holds the two together.
 
-**Free, all of them.** All but one are from the Library of Congress' G. Eric and Edith Matson Collection, whose records say "No known restrictions on publication", read on January 1 and 2, 2027. `constantine` is cut from a picture History has shown since 1.7. None is on the heritage list (`lib/marketing/heritagePictures.ts`), so a card of a story may be sent.
+**Free, all of them.** All but three are from the Library of Congress' G. Eric and Edith Matson Collection, whose records say "No known restrictions on publication", read on January 1 and 2, 2027. `danube` is from its Photochrom Prints and `forest` from its Prokudin-Gorskii Collection, whose records say the same. `constantine` is cut from a picture History has shown since 1.7. None is on the heritage list (`lib/marketing/heritagePictures.ts`), so a card of a story may be sent.
 
 **What was done to them.** Cut upright, three by four; toned warm and dark; the edges fall into the dark. In the church one bright window behind the lamp is held back, as a printer does. On the dunes, the flock's sky and the dawn's sky and water, specks and scratches of the plate are spotted out. Nothing else was taken out, and nothing was drawn or moved. The tool, and how a scene is added: `docs/plans/update-notes/system/today/scenes/`; from `jordan` on, `docs/plans/update-notes/saints/story/scenes/`.
 
@@ -24,6 +24,14 @@ The pictures on the cards of a saint's story on Today (N33): old photographs of 
 | `flock` | "Shepherd going before his flock". American Colony Photo Department, Jerusalem. The shepherd is left out whole: he carries a gun, which is not of a saint's time. The record names no place | between 1898 and 1919 | LC-DIG-matpc-05406 | https://www.loc.gov/pictures/item/2019697084/ |
 | `ship` | "Dead sea from shore. Sunrise over Mt. Nebo". American Colony Photo Department or the Matson Photo Service | between 1898 and 1946 | LC-DIG-matpc-05368, its left half | https://www.loc.gov/pictures/item/2019697032/ |
 | `dawn` | "Sunrise from Tabgha". American Colony Photo Department, Jerusalem | between 1934 and 1939 | LC-DIG-matpc-18955 | https://www.loc.gov/pictures/item/2019709725/ |
+| `gate` | "Via Dolorosa. The Prison of the Antonia. Doorway to rock-hewn chambers". American Colony Photo Department, Jerusalem. The gate alone: the cut ends before the doorway beside it, where a painting of Christ hangs, and is never made wider to the right | approximately 1920 to 1933 | LC-DIG-matpc-02499, its right half | https://www.loc.gov/pictures/item/2019696182/ |
+| `vault` | "Jerusalem (El-Kouds). Solomon's Stables". American Colony Photo Department, Jerusalem. An underground hall of old Jerusalem; the card names it by what is seen | between 1898 and 1914 | LC-DIG-matpc-06646 | https://www.loc.gov/pictures/item/2019698480/ |
+| `bread` | "Costumes, characters, etc. Bread vendor". American Colony Photo Department, Jerusalem. The loaves and one hand alone | approximately 1900 to 1920 | LC-DIG-matpc-01247, its left half | https://www.loc.gov/pictures/item/2019692746/ |
+| `danube` | "[Turkeningel (i.e., Ada Kaleh) and the Iron Gate of the Danube, Tatra, Austro-Hungary]". Photochrom Print Collection. The island's mosque stands outside the cut, which is never made wider to the right | between ca. 1890 and ca. 1900 | LC-DIG-ppmsc-09518, its left | https://www.loc.gov/pictures/item/2002710906/ |
+| `palms` | "Sinai. Oasis in Wady Feiran, and Jebel Serbal". American Colony Photo Department, Jerusalem | between 1898 and 1914 | LC-DIG-matpc-07237 | https://www.loc.gov/pictures/item/2019698599/ |
+| `columns` | "Jerash, colonnaded main street". Matson Photo Service, Jerusalem | 1946 July | LC-DIG-matpc-12976 | https://www.loc.gov/pictures/item/2019704362/ |
+| `forest` | "Lesnaia doroga", forest road. Sergei Mikhailovich Prokudin-Gorskii. The record names no place. Cut from one frame of the glass negative, black and white as it is there | between 1905 and 1915 | LC-DIG-prok-10201 | https://www.loc.gov/pictures/item/2018679107/ |
+| `constantinople` | "Constantinople. Ancient ramparts, Constantinople". American Colony Photo Department, Jerusalem | approximately 1900 to 1920 | LC-DIG-matpc-15141 | https://www.loc.gov/pictures/item/2019705921/ |
 
 **Looked at and left out,** so that nobody looks again:
 
@@ -31,5 +39,5 @@ The pictures on the cards of a saint's story on Today (N33): old photographs of 
 - The open book in Sinai's library (07260): its picture and headpiece look like St. Gregory the Theologian's homilies, and no record says what it is, so it cannot stand for the Gospel.
 - Dunes near Bir Hassana (17870): car tracks. Dunes near Suez (16340): a man in a sun hat.
 - St. Catherine's church, Sinai (07259): very fine, but the sun bursts in over the altar like a burst of rays. Kept in mind for a story of Sinai.
-- The Prison of the Antonia through its gate (matpc 02499): an icon of Christ hangs behind the bars, and the flash has taken His face.
+- The Prison of the Antonia through its gate, the plate whole (matpc 02499): an icon of Christ hangs behind the bars, and the flash has taken His face. `gate` is cut from the same plate and ends before it.
 - The walls of Constantinople (stereo 1s40140): its record says "Rights status not evaluated". The Colosseum (stereo 1s28652): "Publication may be restricted".

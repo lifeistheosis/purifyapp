@@ -26,6 +26,10 @@ export type Laid = {
   at: Float32Array;
   /** Which part of the picture it belongs to, where a part moves by itself (a flame over its candle). */
   part: Uint8Array;
+  /** Where a picture is not all on the ground: how high a stone stays over it, and how far it stays turned over. */
+  z?: Float32Array;
+  over?: Float32Array;
+  side?: Float32Array;
 };
 
 /** A shape's mask: how full each cell is (0 to 255), `q` cells to a point, its first cell at (x0, y0) of the stage. */

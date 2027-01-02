@@ -42,6 +42,13 @@ export class Wall {
     this.move(1, 0);
   }
 
+  /** All of them in the dark again, and nothing was seen of it: the page they lay on is another. */
+  clear(): void {
+    this.stones = inTheDark(this.most, this.stage, this.grain);
+    this.flight = null;
+    this.moved = true;
+  }
+
   /** Put the stones where they are at `t` of their flight; `seconds` moves what lives in the picture. */
   move(t: number, seconds: number): void {
     if (!this.flight || this.rests) return;

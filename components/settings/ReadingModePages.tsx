@@ -251,7 +251,7 @@ export function ModeTile({
   const name = mode.labelKey ? t(mode.labelKey) : mode.label;
   const blurb = mode.blurbKey ? t(mode.blurbKey) : mode.blurb;
   return (
-    <button type="button" aria-pressed={on} title={paid ? `${blurb}. Purify Plus.` : blurb} onClick={() => onPick(mode.id)} className={swatch ? "set-mode" : "look tap-press"}>
+    <button type="button" aria-pressed={on} title={paid ? `${blurb}. Purify Plus.` : blurb} onClick={() => onPick(mode.id)} data-kept={mode.season ? mode.id : undefined} className={swatch ? "set-mode" : "look tap-press"}>
       {swatch ? (
         <>
           <Swatch id={mode.id} />

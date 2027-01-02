@@ -22,7 +22,8 @@ Each is its own file, made over the branch and over `origin/main`. After a patch
 2. `lib/saints/iconRights.ts`: the row loses `waits: true`.
 3. `lib/saints/__tests__/everySaintAPicture.test.ts`: the saint leaves `WAITING`. `waitingIcons.test.ts` loses the saint too, and goes with the last one.
 4. `node --experimental-strip-types scripts/emit-saint-briefs.mjs` writes the short list again.
-5. `docs/1.9-build/ICON-PERMISSIONS.md`: the note that no letter is needed, for the five who had one asked for. Its words are in `new-icons.patch`.
+5. Where the saint has a story (`story/<slug>.json`): `"waits": true` comes out of it, and `node scripts/stories.mjs <slug>` writes it again.
+6. `docs/1.9-build/ICON-PERMISSIONS.md`: the note that no letter is needed, for the five who had one asked for. Its words are in `new-icons.patch`.
 
 A picture he says No to leaves the branch, and its saint goes back to the list of those looked for.
 

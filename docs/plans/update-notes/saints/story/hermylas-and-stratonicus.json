@@ -5,35 +5,40 @@
     {
       "title": "Sts. Hermylas and Stratonicus",
       "day": "January 13",
-      "text": "The guard watches his friend suffer, and begins to weep. His tears give him away: he is a Christian too."
+      "text": "A prison guard weeps for his prisoner, and the soldiers see it. The emperor asks: is he your friend? He could say no."
     },
     {
-      "text": "The prisoner is Hermylas, a deacon in Singidunum, the city we call Belgrade. The guard is his friend Stratonicus. The Church tells that both are Slavs.",
+      "text": "The prisoner is Hermylas, a deacon in Singidunum, today’s Belgrade. The guard is Stratonicus.",
       "gloss": "Deacon: he serves at the altar with the priest"
     },
     {
-      "text": "The emperor Licinius orders Hermylas to sacrifice to the gods. He answers that they are deaf, dumb and blind. He will worship only the true God."
+      "text": "It is the early 300s. The emperor Licinius hunts down Christians, and orders Hermylas to sacrifice to the gods. He answers that they are deaf, dumb and blind. He worships only the true God.",
+      "gloss": "Dumb: unable to speak"
     },
     {
-      "text": "They torture him, and he asks the Lord for strength. Then a voice is heard: in three days his suffering will end, and his reward will be great. The torturers fall to the ground in fear."
+      "text": "They torture him, and he asks the Lord for strength. The Church tells that a voice answered: in three days his suffering would end, and his reward be great. The torturers fell down in fear."
     },
     {
-      "scene": "prison",
-      "text": "They take him back to prison. Stratonicus stands guard there, and has told nobody what he believes."
+      "scene": "gate",
+      "text": "They take him back to prison. The guard Stratonicus is his close friend, and secretly a Christian too."
     },
     {
-      "text": "He has to watch what they do to his friend. He cannot hold back his tears, and he tells them that he is a Christian."
+      "text": "The next day they torture Hermylas again. Stratonicus sees it, and cannot help. Tears run down his face. Is he your friend? the emperor asks. Yes, he says, and I am a Christian."
+    },
+    {
+      "text": "He is beaten, and asks Hermylas to pray for him. On the third day the emperor asks: do you want to die with him? Yes, he says. Friends share the bad and the good. What is sweeter than to suffer for Christ?"
     },
     {
       "scene": "danube",
-      "text": "He is tortured too. Then the two friends are put into one net, and thrown into the Danube."
+      "text": "They are led to the Danube, singing what the angels sang when Christ was born. They are put into one net, and drowned.",
+      "gloss": "Danube: the great river that runs past Belgrade"
     },
     {
-      "text": "On the third day Christians find their bodies on the bank of the river. They bury them near the city."
+      "text": "Three days later Christians find their bodies on the riverbank, and bury them in one place. Nothing has parted the friends."
     },
     {
       "title": "Take this with you today",
-      "text": "They died together, and the Church keeps one day for them both. Jesus says: “Greater love hath no man than this, that a man lay down his life for his friends.”",
+      "text": "The Church keeps one day for both. Jesus says: “Greater love hath no man than this, that a man lay down his life for his friends.”",
       "cite": { "kind": "scripture", "book": "john", "chapter": 15, "from": 13 }
     }
   ],

@@ -1,8 +1,6 @@
 import { MobileTopBar } from "@/components/nav/MobileTopBar";
 import { Wrapped } from "@/components/wrapped/Wrapped";
-import { publishedEvents } from "@/lib/history/events";
-import { isLocaleSelectable, LOCALES } from "@/lib/i18n/locales";
-import { SAINTS } from "@/lib/saints/saints";
+import { inPurify } from "@/lib/wrapped/purify";
 
 export const metadata = {
   title: "Purify 2026 Wrapped",
@@ -16,14 +14,7 @@ export default function WrappedPage() {
   return (
     <>
       <MobileTopBar titleKey="wrappedNew.name" back backFallback="/account" />
-      <Wrapped
-        purify={{
-          saints: SAINTS.length,
-          works: SAINTS.reduce((sum, s) => sum + s.works.length, 0),
-          history: publishedEvents().length,
-          languages: LOCALES.filter((l) => isLocaleSelectable(l.code)).length,
-        }}
-      />
+      <Wrapped purify={inPurify()} />
     </>
   );
 }

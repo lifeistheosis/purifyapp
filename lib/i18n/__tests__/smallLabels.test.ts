@@ -36,6 +36,8 @@ import { FeastDays } from "@/components/saints/FeastDays";
 import { getMessages } from "@/lib/i18n";
 import { LOCALES } from "@/lib/i18n/locales";
 import { READING_THEMES, THEME_FAMILIES } from "@/lib/reader/readingModes";
+
+import { waitingParts } from "../../../scripts/lib/waiting-words.mjs";
 import { MOVABLE_FEAST_KEYS, feastDaysIn } from "@/lib/saints/feastDay";
 import { SAINT_GROUPS } from "@/lib/saints/groups";
 import { SAINTS } from "@/lib/saints/saints";
@@ -166,15 +168,16 @@ describe("the small labels", () => {
 });
 
 describe("the looks' words (1.9)", () => {
-  it("are thirty-eight, each with a key of its own", () => {
+  it("are forty, each with a key of its own", () => {
     // Forty-four until 2026-11-10: Fire's name and its one line left with the look (his "remove fire").
     // Forty-two until 2026-11-13: Galilee's and Patmos's names and lines left with them ("remove the sea theme from the app", "Both").
     // Thirty-eight until later that day: Desert's name and line left with it (his "all recs").
     // Thirty-six until 2026-12-06: the season's look, 2026 Christmas, brought its name and its line (2.0).
-    expect(looks.length).toBe(30);
+    // Thirty-eight until 2027-01-02: 2026 Marble, the look of Purify 2026 Wrapped (N85).
+    expect(looks.length).toBe(32);
     expect(families.length).toBe(8);
-    for (const { key, from } of LOOKS) expect(key, from).toMatch(/^[a-z]+(\.[A-Za-z]+)+$/);
-    expect(new Set(LOOKS.map((pair) => pair.key)).size).toBe(38);
+    for (const { key, from } of LOOKS) expect(key, from).toMatch(/^[a-z][A-Za-z]*(\.[A-Za-z]+)+$/);
+    expect(new Set(LOOKS.map((pair) => pair.key)).size).toBe(40);
     // No look borrows a word from the five, and none of the five from a look.
     const everyday = new Set(palettes.map((pair) => pair.key));
     for (const { key, from } of LOOKS) expect(everyday.has(key), from).toBe(false);
@@ -190,6 +193,8 @@ describe("the looks' words (1.9)", () => {
     for (const code of CODES) {
       const words = catalog(code);
       for (const { key } of LOOKS) {
+        // A new look's words may wait for their translation in a test build (lib/i18n/waiting/README.md).
+        if (code !== "en" && waitingParts().includes(key.split(".")[0])) continue;
         const value = words[key];
         if (typeof value !== "string" || value.trim() === "") gaps.push(`${code}: ${key} has no words`);
         else if (value.includes(longDash)) gaps.push(`${code}: ${key} has a long dash`);

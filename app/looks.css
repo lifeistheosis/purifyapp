@@ -198,6 +198,18 @@ html[data-look="christmas2026"],
  --mark-w: 28px; --mark-h: 1px; --mark-gap: 20px; --mark-paper: color-mix(in srgb, var(--ink) 25%, transparent);
 }
 
+/* 2026 Marble */
+html[data-look="marble2026"],
+[data-tile="marble2026"] {
+ --page: #ffffff; --card: #f3f3f5; --fill: #e4e4e7; --line: #d8d8dc; --ink: #0b0b0d; --quiet: #5a5a60; --accent: #0b0b0d; --on: #ffffff; --red: #aa2428; --green: #18653c;
+ --sheet-on: var(--card); --sheet-edge: transparent; --shade: #0b0b0d; --scrim: rgb(0 0 0 / 0.4); --print: block; --file: hidden;
+ --sign: var(--floor, url("/themes/marble-2026.svg")) right bottom / auto 100% no-repeat;
+ --end: var(--floor, url("/themes/marble-2026.svg")) center bottom / min(100%, 640px) auto no-repeat;
+ --end-h: min(44vw, 283px); --end-gap: 0px; --end-melt: none; --end-paper: transparent; --end-blend: normal;
+ --mark: url("/themes/marble-week.svg") center / 84px 21px no-repeat;
+ --mark-w: 84px; --mark-h: 21px; --mark-gap: 12px; --mark-paper: transparent;
+}
+
 /* Jordan */
 html[data-look="jordan"],
 [data-tile="jordan"] {

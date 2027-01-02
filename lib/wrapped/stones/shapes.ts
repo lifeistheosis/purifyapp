@@ -117,7 +117,7 @@ export function placed(l: Laid, k: number, x: number, y: number): Laid {
     for (let i = 0; i < list.length; i++) out[i] = list[i] * k + add;
     return out;
   };
-  return { ...l, x: by(l.x, x), y: by(l.y, y), w: by(l.w, 0), h: by(l.h, 0) };
+  return { ...l, x: by(l.x, x), y: by(l.y, y), w: by(l.w, 0), h: by(l.h, 0), ...(l.z && { z: by(l.z, 0) }) };
 }
 
 /** A picture laid in slices, one layer at a time, so that the screen is never held for long. `most`: no more stones than that. */

@@ -87,7 +87,7 @@ describe("the reading modes' own page", () => {
     const every = sections(shelves({}));
     const got = every.filter((s) => !s.season);
     expect(got).toHaveLength(2 + THEME_FAMILIES.length);
-    expect(got[0].tiles.map((t) => t.palette)).toEqual(FREE_THEMES.filter((id) => id !== "christmas2026"));
+    expect(got[0].tiles.map((t) => t.palette)).toEqual(FREE_THEMES.filter((id) => !READING_THEMES.find((t) => t.id === id)?.season));
     expect(got[0].heading).toBeNull();
     expect(got.slice(1, -1).map((s) => s.family)).toEqual(THEME_FAMILIES.map((f) => f.id));
     for (const [i, family] of THEME_FAMILIES.entries()) {
@@ -153,15 +153,15 @@ describe("the reading modes' own page", () => {
     expect(night.filter((t) => t.checked).map((t) => t.palette)).toEqual(["candlelight"]);
   });
 
-  it("shelves 2026 Christmas on its own, under the free three, with the season's words and the keepsake's", () => {
+  it("shelves the looks that are given on their own, under the free three, each for who has it", () => {
     // His words, 2026-12-06 (lib/reader/christmas.ts): on by itself through December 2026, and theirs for good.
     // The root's attributes show the shelf and one of its two sets of words (app/globals.css).
     const every = sections(shelves({}));
     expect(every.map((s) => s.season)).toEqual([false, true, false, false, false, false, false]);
     const season = every[1];
-    expect(season.tiles.map((t) => t.palette)).toEqual(["christmas2026"]);
-    expect(season.shelf).toBe("2026 Christmas");
+    expect(season.tiles.map((t) => t.palette)).toEqual(["christmas2026", "marble2026"]);
     const en = getMessages("en");
+    expect(season.shelf).toBe(en["settings.keptShelf"]);
     const drawn = shelves({});
     expect(drawn).toContain(`<div data-season-words=""><h2 class="set-h">${en["settings.seasonShelf"]}</h2>`);
     expect(drawn).toContain(`<div data-kept-words=""><h2 class="set-h">${en["settings.keptShelf"]}</h2>`);
