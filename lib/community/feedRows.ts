@@ -1,21 +1,25 @@
-// The rows of a list of posts: which are seen, where each stands among them, and where a hairline is drawn.
+// The rows of a list of posts: what is Purify's own over them, which posts are seen, and where each stands among them.
 
 import type { CommunityPost } from "./types";
 
 /**
- * Purify's own card in the feed (2.0, his word of 2026-12-05): the saint of the day, or a pinned
- * announcement. It stands on its own edge, so no rule is drawn beside it.
+ * Purify's own in the feed (2.0, his word of 2026-12-05): the saint of the day, or a pinned announcement. It stands in
+ * a group of its own over the readers' posts, never among them as one more card.
  */
 export function purifyCard(post: { pinned_at?: string | null; category?: string | null; removed_by_author?: boolean | null }): boolean {
   return (Boolean(post.pinned_at) || post.category === "feast") && post.removed_by_author !== true;
 }
 
+/** What is Purify's own today, in the order it is shown: the saint of the day, then the announcements, newest pin first. */
+export function purifyOwn(posts: readonly CommunityPost[]): CommunityPost[] {
+  const pinned = posts.filter((p) => Boolean(p.pinned_at) && !p.removed_by_author);
+  return [...pinned.filter((p) => p.category === "feast"), ...pinned.filter((p) => p.category !== "feast")];
+}
+
 export type FeedRow = {
   post: CommunityPost;
-  /** Of another kind than the one chosen: its card stays in the page, out of sight. */
+  /** Of another kind than the one chosen, or Purify's own: its card stays in the page, out of sight. */
   away: boolean;
-  /** A hairline over it, between it and the row seen before it. */
-  rule: boolean;
   /** Its place among the rows seen; while it is away, its place in the whole list, so that its card is not drawn again. */
   place: number;
 };
@@ -23,20 +27,15 @@ export type FeedRow = {
 /**
  * The rows of a list, all of them, with the posts of other kinds marked away when a `kind` is chosen (Discussion,
  * Scripture, the Fathers). They are put out of sight and not left out: fifty cards were thrown away at each choice and
- * built again at the next.
+ * built again at the next. A day's thread is never a post of a kind: it is the day's.
  */
 export function feedRows(posts: readonly CommunityPost[], kind: CommunityPost["kind"] | null): FeedRow[] {
   const rows: FeedRow[] = [];
-  let before: CommunityPost | null = null;
   let seen = 0;
   for (const [i, post] of posts.entries()) {
-    if (kind !== null && post.kind !== kind) {
-      rows.push({ post, away: true, rule: false, place: i });
-      continue;
-    }
-    rows.push({ post, away: false, rule: before !== null && !purifyCard(post) && !purifyCard(before), place: seen });
-    before = post;
-    seen += 1;
+    const away = kind !== null && (post.kind !== kind || post.category === "feast");
+    rows.push({ post, away, place: away ? i : seen });
+    if (!away) seen += 1;
   }
   return rows;
 }

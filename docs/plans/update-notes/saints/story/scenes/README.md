@@ -2,7 +2,7 @@
 
 Old photographs for the cards of a saint's story, made as the shelf's own (`../../../system/today/scenes/`). Each is cut, toned and darkened at the edges, and nothing is drawn, moved or added. On smooth ground the dust and scratches of the plate are spotted out, grain over a speck or a hair; nothing of a picture is laid over another thing in it. `more.py` makes each one again from the Library's plate: `python3 -I more.py <folder> <word>`. All are from the Library of Congress.
 
-**Where the pictures are.** On the app's shelf: `public/covers/scenes/`. Here lie only those that wait for their story: `jars`, `arena`, `storm` and `ephesus`.
+**Where the pictures are.** On the app's shelf: `public/covers/scenes/`. Here lie only those that wait for their story: `jars` and `arena`.
 
 ![The scenes](shelf.webp)
 

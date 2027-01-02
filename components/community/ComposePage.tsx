@@ -17,7 +17,6 @@ import { Church } from "@/components/ui/icons/Church";
 import { Close } from "@/components/ui/icons/Close";
 import { TOP_PLATE } from "@/components/nav/topPlate";
 import { Share } from "@/components/ui/icons/Share";
-import { PurifyMark } from "@/components/ui/PurifyMark";
 import { cn } from "@/lib/cn";
 import type { AuthorMark } from "@/lib/community/authorMark";
 import { createCommunityPost, type CommunityResult } from "@/lib/community/client";
@@ -746,23 +745,20 @@ function Picture({ src, fallback, position }: { src: string; fallback: string | 
   );
 }
 
-/** A shared line as the card it becomes in the feed (CommunityClient's post card), Read and Share drawn on it. */
+/** A shared line as the card it becomes in the feed (feed/PostWords.tsx), Read and Share drawn on it. */
 function SharedLine({ item }: { item: FlorilegiumItem }) {
-  const mark = "inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-fill text-ink";
   return (
-    <figure data-compose-card="" className="community-quote ui-card px-4 pb-3 pt-4 text-center">
-      <PurifyMark size={22} className="mx-auto mb-2.5 block text-paper" />
+    <figure data-compose-card="" className="ui-card !pb-2">
       <blockquote>
-        <p dir="auto" className="whitespace-pre-line font-serif text-[17px] font-medium leading-[1.5] text-paper">{item.text}</p>
+        <p dir="auto" className="post-words whitespace-pre-line !font-serif [--lead:1.5]">{item.text}</p>
       </blockquote>
-      <span aria-hidden className="mx-auto mt-3 block h-[1.5px] w-7 rounded-full bg-paper/70" />
-      <figcaption className="mt-2.5 flex items-center justify-between gap-2">
-        <span aria-hidden className={mark}>
-          <Book size={15} />
+      <figcaption className="mt-1 flex items-center gap-1">
+        <span className="ui-line min-w-0 flex-1">{shareSource(item)}</span>
+        <span aria-hidden className="ui-icon -me-1">
+          <Book size={20} />
         </span>
-        <span className="min-w-0 font-sans text-caption font-semibold leading-snug text-paper/70">{shareSource(item)}</span>
-        <span aria-hidden className={mark}>
-          <Share size={15} />
+        <span aria-hidden className="ui-icon -me-2.5">
+          <Share size={20} />
         </span>
       </figcaption>
     </figure>

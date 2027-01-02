@@ -197,7 +197,11 @@ export function samePage(a: string, b: string): boolean {
  * page writes into its query is not a page switch. `samePage` keeps its
  * meaning for everything that keys on the path.
  */
-const NAMED_BY_QUERY: ReadonlyMap<string, string> = new Map([["shop/icons/detail", "slug"]]);
+const NAMED_BY_QUERY: ReadonlyMap<string, string> = new Map([
+  ["shop/icons/detail", "slug"],
+  // One post of Community, over the feed (2.1, N44; lib/community/postAddress.ts).
+  ["community", "post"],
+]);
 
 /** Whether the page at this path is addressed by its query (above). */
 export function namedByQuery(pathname: string): boolean {

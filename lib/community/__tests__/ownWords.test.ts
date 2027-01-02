@@ -13,17 +13,21 @@
 // themselves; edits and deletions sent as fast as a script can send them.
 //
 // Each route runs against a stand-in database (lib/supabase/__tests__/cappedApi.ts)
-// that changes the rows it is given, so a test reads what was written.
+// that changes the rows it is given, so a test reads what was written. What a
+// reader sees and taps is tried on the real page (./screen.ts), against a
+// server that is made up.
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { cappedApi } from "@/lib/supabase/__tests__/cappedApi";
+
+import { aPost, aReply, card, en, replies, uuid, words } from "./drawn";
+import { asked, community, freshServer, mine, say, server } from "./screen";
+import { closePage, control, here, settle, shows, tap, write } from "./standIn";
 
 type Row = Record<string, unknown>;
 
@@ -448,10 +452,42 @@ describe("the migration", () => {
 });
 
 describe("on the page", () => {
-  const src = readFileSync(join(process.cwd(), "components/community/CommunityClient.tsx"), "utf8");
+  beforeEach(freshServer);
+  afterEach(closePage);
 
-  it("the reader's own post offers Edit beside Delete, from its own menu", () => {
-    expect(src).toContain('menuItems.push({ label: t("common.edit"), onSelect: () => startEdit(), disabled: busy || editing });');
+  const WORDS = { title: "On fasting", body: "What do you keep on Wednesdays?" };
+  /** Opens a ··· menu, and says what it holds. */
+  const open = async (of: string) => {
+    await tap(here.page.querySelector(`${of} [aria-haspopup="menu"]`));
+    return here.doc.querySelectorAll('[role="menuitem"]').map((i) => i.textContent);
+  };
+  const post = (n: number) => here.page.querySelector(`[data-post="${uuid(n)}"]`)!;
+  const dialog = () => here.doc.querySelector('[role="alertdialog"], [role="dialog"]');
+  /** Answers the question that stands over the page. */
+  const answer = (what: string) => tap(control(en[what], dialog()!));
+  /** The feed, with the reader's own post in it. */
+  const feedPage = async (over: object = {}) => {
+    server.posts = [aPost({ ...WORDS, reply_count: 1, ...over }), aPost({ id: uuid(2) })];
+    server.mine = mine({ postIds: [uuid(1)] });
+    return community();
+  };
+  /** A post's own page, the reader's reply second in its thread. */
+  const threadPage = async () => {
+    server.posts = [aPost({ reply_count: 2 })];
+    server.replies = { [uuid(1)]: [aReply(), aReply({ id: uuid(102), body: "Thank you." })] };
+    server.mine = mine({ replyIds: [uuid(102)] });
+    return community(`/community/?post=${uuid(1)}`);
+  };
+
+  it("the reader's own post offers Edit beside Delete, from its own menu", async () => {
+    await feedPage();
+    expect(await open(`[data-post="${uuid(1)}"]`)).toEqual(["View profile", "Edit", "Delete"]);
+    await tap(here.doc.body);
+    // Nobody else's does.
+    const others = await open(`[data-post="${uuid(2)}"]`);
+    expect(others).toContain("Report");
+    expect(others).not.toContain("Edit");
+    expect(others).not.toContain("Delete");
   });
 
   it("their own reply offers Edit and Delete, and Delete asks first", async () => {
@@ -461,60 +497,144 @@ describe("on the page", () => {
       ["common.edit", false],
       ["community.delete", true],
     ]);
-    expect(src).toContain("onDelete={() => setConfirmingReplyDelete(r.id)}");
-    expect(src).toContain('title={t("community.deleteReplyConfirmTitle")}');
+
+    await threadPage();
+    const mineToo = `[id="reply-${uuid(102)}"]`;
+    await open(mineToo);
+    await tap(control(en["community.delete"]));
+    expect(shows(dialog()!)).toContain(en["community.deleteReplyConfirmTitle"]);
+    await answer("common.cancel");
+    expect(asked("DELETE")).toEqual([]);
+    await open(mineToo);
+    await tap(control(en["community.delete"]));
+    await answer("community.delete");
+    expect(asked("DELETE")).toEqual([`DELETE /api/community/replies/${uuid(102)}`]);
+    // Gone at once, and a read that is a moment old does not bring it back.
+    expect(shows()).not.toContain("Thank you.");
+    await settle(20_000);
+    expect(shows()).not.toContain("Thank you.");
+  });
+
+  it("a post deleted in the feed asks first too, and goes at once when nobody had answered it", async () => {
+    await feedPage({ reply_count: 0 });
+    await open(`[data-post="${uuid(1)}"]`);
+    await tap(control(en["community.delete"]));
+    expect(shows(dialog()!)).toContain(en["community.deleteConfirmTitle"]);
+    expect(asked("DELETE")).toEqual([]);
+    await answer("community.delete");
+    expect(asked("DELETE")).toEqual([`DELETE /api/community/posts/${uuid(1)}`]);
+    expect(here.page.querySelectorAll("[data-post]").map((p) => p.dataset.post)).toEqual([uuid(2)]);
   });
 
   it("an edited post or reply says so, and a placeholder says only that its author removed it", () => {
-    expect(src).toContain('{view.edited_at ? ` · ${t("community.edited")}` : null}');
-    expect(src).toContain('{r.edited_at ? ` · ${t("community.edited")}` : null}');
-    const placeholder = src.slice(src.indexOf("if (r.removed_by_author) {"), src.indexOf("if (r.author_muted && !opened.has(r.id)) {"));
-    expect(placeholder).toContain('{t("community.removedByAuthor")} · {timeAgo(r.created_at)}');
-    expect(placeholder).not.toMatch(/author_name|Avatar|ReplyMenu/);
+    const edited_at = "2026-10-01T02:00:00Z";
+    for (const [draws, said] of [
+      [(over: object) => card(aPost(over)), "post"],
+      [(over: object) => replies({ replies: [aReply(over)] }), "reply"],
+    ] as const) {
+      expect(words(draws({ edited_at })), said).toContain(en["community.edited"]);
+      expect(words(draws({})), said).not.toContain(en["community.edited"]);
+    }
+    const placeholder = replies({ replies: [aReply({ removed_by_author: true, body: "Thank you.", like_count: 7 })] });
+    expect(words(placeholder)).toMatch(new RegExp(`^${en["community.removedByAuthor"]} · [^·]+$`));
+    expect(placeholder).not.toMatch(/<button|<img|Another reader|Thank you/);
   });
 
-  it("a placeholder draws none of its writer's words, even this card's own copy just after deleting", () => {
+  it("a placeholder draws none of its writer's words, even this card's own copy just after deleting", async () => {
     // Found by the export's walk (scripts/mock-own-words.mjs): deleted here,
     // the card turned into the placeholder and still drew the post's title
     // and words until the feed's next read came back.
-    expect(src).toContain("{view.title && !editing && !removed && !feast ? (");
-    expect(src).toContain("{post.quote_text && !removed ? (");
-    expect(src).toContain(") : view.body && !removed ? (");
-    expect(src).toContain("{(longBody || longQuote) && !editing && !removed ? (");
-    // The saint of the day's plate (2.0), which holds the day's name and its link, only while the post stands.
-    expect(src).toContain("{feast && !removed ? <FeastPlate ");
+    server.says["DELETE /api/community/posts/"] = say({ ok: true, outcome: "withdrawn" });
+    await feedPage({ quote_text: "In the beginning was the Word.", quote_source: "John 1:1", author_name: "Anna" });
+    await open(`[data-post="${uuid(1)}"]`);
+    await tap(control(en["community.delete"]));
+    await answer("community.delete");
+    // Its replies are others', and are still a tap away.
+    expect(shows(post(1))).toMatch(new RegExp(`^${en["community.removedByAuthor"]} · [^·]+ 1$`));
+    expect(post(1).all().map((e) => e.getAttribute("aria-label")).join()).not.toMatch(/Anna|fasting/);
+    expect(post(1).querySelector('[aria-haspopup="menu"]')).toBeNull();
+    // Nor on the page it opens, which has no field to answer in any more.
+    await tap(post(1).querySelector(".post-open"));
+    const page = here.page.querySelector("[data-post-page]")!;
+    expect(shows(page)).toContain(en["community.removedByAuthor"]);
+    expect(shows(page)).not.toMatch(/Anna|fasting|Wednesdays|In the beginning/);
+    expect(page.querySelector("[data-reply-box]")).toBeNull();
+    // The saint of the day's (2.0) is its name and its link, only while the post stands.
+    expect(words(card(aPost({ category: "feast", feast_slug: "st-nicholas-of-myra", title: "St Nicholas", removed_by_author: true })))).not.toContain("Nicholas");
   });
 
-  it("a thread's reply box, its Reply button and a reply open to edit are 44px tall at every width", () => {
-    // At 800 and 1032 they stood 40.7px (scripts/mock-own-words.mjs, checkMock's target):
-    // on a phone the 16px a field is held to made them tall enough.
-    // From 2026-12-03 the box grows with its words (lib/community/__tests__/replyBox.test.ts), one
-    // size for writing and editing: a 1.375rem line, and room above and below that with its 1px edge
-    // fills min-h-11 exactly, as tall as Reply.
-    expect(src).toContain("className={cn(field, REPLY_SIZE)}");
-    expect(src).toContain('className="ui-quiet ui-on shrink-0"');
-    const edit = readFileSync(join(process.cwd(), "components/community/EditWords.tsx"), "utf8");
-    expect(edit).toContain('reply ? REPLY_SIZE : "min-h-24 leading-[22px]"');
-    const box = readFileSync(join(process.cwd(), "components/community/MentionField.tsx"), "utf8");
-    expect(box).toContain('export const REPLY_SIZE = "min-h-11 max-h-[min(9.625rem,38svh)] !py-[calc(0.6875rem-1px)] leading-[1.375rem]";');
+  it("their reply that was answered leaves its place, and the answer after it still reads", async () => {
+    await threadPage();
+    server.replies[uuid(1)].push(aReply({ id: uuid(103), body: "God bless." }));
+    await settle(20_000);
+    server.says["DELETE /api/community/replies/"] = say({ ok: true, outcome: "withdrawn" });
+    await open(`[id="reply-${uuid(102)}"]`);
+    await tap(control(en["community.delete"]));
+    await answer("community.delete");
+    const thread = here.page.querySelector("[data-replies]")!.children.map(shows);
+    expect(thread).toHaveLength(3);
+    expect(thread[1]).toMatch(new RegExp(`^${en["community.removedByAuthor"]} · [^·]+$`));
+    expect(thread[2]).toContain("God bless.");
   });
 
-  it("the words open as fields with Cancel and Save, each 44px to the touch", async () => {
-    const { EditWords } = await import("@/components/community/EditWords");
-    const { MessagesProvider } = await import("@/components/i18n/MessagesProvider");
-    const { getMessages } = await import("@/lib/i18n");
-    const html = renderToStaticMarkup(
-      createElement(
-        MessagesProvider,
-        { locale: "en", messages: getMessages("en") } as Parameters<typeof MessagesProvider>[0],
-        createElement(EditWords, { kind: "reply", body: "Thank you.", onBody: () => {}, fieldRef: { current: null }, fieldClass: "field", canSave: true, onSave: () => {}, onCancel: () => {} }),
-      ),
-    );
-    expect(html).toContain(">Cancel</button>");
-    expect(html).toContain(">Save</button>");
-    // Both buttons, and the reply's field itself.
-    expect(html.match(/<button[^>]*min-h-11/g)).toHaveLength(2);
-    expect(html).toMatch(/<textarea[^>]*min-h-11/);
-    expect(html).toContain("Thank you.");
+  it("the post opens on the page it was written on, with its words, and is saved there", async () => {
+    await feedPage();
+    await open(`[data-post="${uuid(1)}"]`);
+    await tap(control(en["common.edit"]));
+    const layer = here.doc.querySelector("[data-write-page]")!;
+    const [title, body] = [layer.querySelector(".write-title")!, layer.querySelector(".write-words")!];
+    const send = layer.querySelector("[data-compose-send]")!;
+    expect([title.value, body.value]).toEqual([WORDS.title, WORDS.body]);
+    expect(here.doc.activeElement).toBe(body);
+    // Nothing to save until something has changed.
+    expect(send.textContent).toBe(en["common.save"]);
+    expect(send.hasAttribute("disabled")).toBe(true);
+    await write(body, "What do you keep on Fridays? ");
+    expect(send.hasAttribute("disabled")).toBe(false);
+    await tap(send);
+    expect(asked("PATCH")).toEqual([`PATCH /api/community/posts/${uuid(1)}`]);
+    // In its card at once, said to be edited, and a read of the feed that is a moment old does not undo it.
+    for (const ms of [0, 20_000]) {
+      await settle(ms);
+      expect(shows(post(1))).toContain("What do you keep on Fridays?");
+      expect(shows(post(1))).toContain(en["community.edited"]);
+      expect(shows(post(1))).not.toContain("Wednesdays");
+    }
+    expect(here.doc.querySelector("[data-write-page]")).toBeNull();
+  });
+
+  it("a shared line stands there to be read, and only the reader's words beside it are a field", async () => {
+    await feedPage({ kind: "scripture", title: null, body: "A line I keep.", quote_text: "In the beginning was the Word.", quote_source: "John 1:1" });
+    await open(`[data-post="${uuid(1)}"]`);
+    await tap(control(en["common.edit"]));
+    const layer = here.doc.querySelector("[data-write-page]")!;
+    expect(layer.querySelectorAll("input, textarea").map((f) => f.value)).toEqual(["A line I keep."]);
+    expect(shows(layer)).toContain("In the beginning was the Word.");
+  });
+
+  it("an edit that was refused says why over the words, and keeps them", async () => {
+    server.says["PATCH"] = say({ error: "no", code: "under_review" }, 409);
+    await feedPage();
+    await open(`[data-post="${uuid(1)}"]`);
+    await tap(control(en["common.edit"]));
+    const layer = here.doc.querySelector("[data-write-page]")!;
+    await write(layer.querySelector(".write-words"), "Other words.");
+    await tap(layer.querySelector("[data-compose-send]"));
+    expect(layer.querySelector('[role="alert"]')!.textContent).toBe(en["community.editUnderReview"]);
+    expect(layer.querySelector(".write-words")!.value).toBe("Other words.");
+    expect(shows(post(1))).toContain(WORDS.body);
+  });
+
+  it("the way out, Save, the reply's box and its button are 44px to the touch at every width", () => {
+    // At 800 and 1032 a thread's box and its Reply stood 40.7px (scripts/mock-own-words.mjs, checkMock's
+    // target): on a phone the 16px a field is held to made them tall enough. One box for writing a reply
+    // and for changing one (replyBox.test.ts), and no width changes its measures.
+    const css = readFileSync(join(process.cwd(), "components/community/feed/feed.css"), "utf8");
+    expect(css).toMatch(/\.reply-field \{[^}]*min-height: 44px;/);
+    expect(css).toMatch(/\.reply-send \{[^}]*width: 44px;\s*height: 44px;/);
+    for (const wide of css.match(/@media[^{]*width[^{]*\{[\s\S]*?\n ?\}/g) ?? []) expect(wide).not.toMatch(/\.reply-(field|send|box)/);
+    const layer = readFileSync(join(process.cwd(), "components/community/write/WriteLayer.tsx"), "utf8");
+    expect(layer).toMatch(/onClick=\{onClose\}[^>]*className="ui-icon /);
+    expect(layer).toMatch(/data-compose-send=""[^>]*className="[^"]*\bhit-44\b/);
   });
 });

@@ -4,6 +4,12 @@ Each chat sends the overseer one short line when something finishes, goes live, 
 
 ## 2027-01-02
 
+- 05:12 · Overseer · His visual checklist is renewed from Android 128. 30 of his notes done, 30 partly in, 24 not built yet, 3 no app work, each with before and after. The form for clergy is found under the editor's new tab Privacy, and the film of a prayer turned on shows its picture lighting up.
+- 05:07 · Community · Community's new page is on the branch (N44). A light list of cards, a page for one post with its replies, Ask a Priest with the clergy's answer first. Fifty posts scrolled on a slow processor lose 2 frames where Android 123 lost 8. For Android 129.
+- 05:09 · The fixes · Four small finds of 127's check are mended. A story opens every card at its head, a note opens after its last letter, a name's sheet has one Save. The iPhone's widgets are being photographed on GitHub's Mac, nothing uploaded.
+- 05:02 · Saint Additions · January 22, the Apostle Timothy, tells his story in ten cards, and his page has a full life. Every day from January 2 to 22 but the 6th has its story now.
+- 05:00 · Theology, Chants · Nothing of Pascha stands in Chants before the night of Pascha. Held over the years 2027 to 2036, both calendars.
+- 05:00 · Community, profiles · A profile opens lighter, and every account of 2026 has the First Year badge (N47, N85).
 - 04:47 · Overseer · The gate on Android 127 is read: 5,810 controls tapped, 26 failed, one real fault in them (back to the Library stands 325 px too low), sent to its chat. Three other finds tried by hand on the built app are no faults. `v2.1/build-127.md`.
 - 04:44 · Overseer · Android 128 is with Ven: Your rule, a prayer's page, a chant's page, a book's page, the journal, the reader's settings, Notifications, the profile's editor, the Wrapped's video and 2026 Marble. Its tests: 20,976 passed, none failed. Its gate runs (53249670542). `v2.1/build-128.md`.
 - 04:38 · The fixes · The widgets' two sizes are put right, for 129 (N71).

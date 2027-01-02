@@ -8,13 +8,14 @@ import path from "node:path";
 
 import { describe, expect, it, vi } from "vitest";
 
+import { writerSeed } from "@/components/community/feed/Writer";
+import { aPost, aReply } from "@/lib/community/__tests__/drawn";
 import { HOUSE_EASE, HOUSE_MS, ROW_OPENS, followShown, followingNow, openRow, statusWay } from "@/lib/profile/openedFirst";
 
 const read = (f: string) => fs.readFileSync(path.join(process.cwd(), f), "utf8");
 const viewer = read("components/community/profile/ProfileViewer.tsx");
 const head = read("components/community/profile/ProfileHead.tsx");
 const css = read("components/community/profile/profile.css");
-const feed = read("components/community/CommunityClient.tsx");
 const walk = read("scripts/profile-open-walk.mjs");
 
 describe("Follow stands from the card's first frame", () => {
@@ -90,9 +91,9 @@ describe("a status the feed's server did not say keeps its place", () => {
   });
 
   it("the feed hands the card 'did not say' as it came, not as none", () => {
-    expect(feed).toMatch(/status: post\.author_status,/);
-    expect(feed).toMatch(/status: r\.author_status,/);
-    expect(feed).not.toMatch(/author_status \?\? null/);
+    for (const of of [aPost(), aReply()]) {
+      for (const said of [undefined, null, "Glory to God for all things"]) expect(writerSeed({ ...of, author_status: said })?.status).toBe(said);
+    }
   });
 
   it("the viewer holds the place by that rule for the opening", () => {

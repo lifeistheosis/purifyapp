@@ -2,7 +2,15 @@
 
 My record, for the Overseer and the next chat. His notes N58, N43, N44, N47, N42, N85 and N86, in his own words: `../notes.md`.
 
-The first step was to find out and to measure. No page is drawn. What I mend stands here as patches, and the chat of the fixes lays them. Next, when the Overseer writes: the clergy form, drawn on the design system.
+The first step was to find out and to measure: parts 1 to 4 below. Since January 2 I build the pages themselves, straight on the branch, by `../all-in.md`. A reader's profile (N41, N42, N47) is with the chat "Community: profiles".
+
+| Page | Note | Paper | Stands at |
+|---|---|---|---|
+| The feed, and one post with its replies | N44 | `feed/README.md` | On the branch since January 2, for Ven's phone |
+| Pray together | N46 | `../../v2.1/suggestions/notes/49-pray-together/README.md`, his three yeses of December 26 | Next |
+| Making a post, liking, answering; emoji reactions built and off | N45 | | After it |
+| The clergy form | N43 | `clergy/README.md` | After it |
+| Safety, what needs no SQL | N58 | `safety/README.md` | After it |
 
 | Part | Note | Paper | Stands at |
 |---|---|---|---|

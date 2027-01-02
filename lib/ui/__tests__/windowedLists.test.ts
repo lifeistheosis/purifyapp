@@ -112,7 +112,7 @@ describe("a list that draws only the rows near the screen", () => {
     // to moved as the rows round it drew (lib/history/__tests__/rowRoom.test.ts).
     expect(found.map((f) => `${f.file} ${f.what}`).sort()).toEqual([
       "app/globals.css .cv-row",
-      "components/community/CommunityClient.tsx supports-[overflow-anchor:auto]:[content-visibility:auto]",
+      "components/community/feed/feed.css .post-card[data-wait]",
       "components/reading/front.module.css .far li",
     ]);
   });
@@ -138,10 +138,11 @@ describe("a list that draws only the rows near the screen", () => {
     expect(asked(cssCode(read("app/globals.css")))).toHaveLength(1);
   });
 
-  it("keeps the room it gives a row outside the question, where it does nothing alone", () => {
+  it("gives each row it may leave undrawn a room to stand in for it", () => {
     const css = read("app/globals.css");
     expect(css).toMatch(/\n\.cv-row \{\n contain-intrinsic-size: auto \d+px;\n\}\n@supports \(overflow-anchor: auto\) \{\n \.cv-row \{\n  content-visibility: auto;\n \}\n\}\n/);
-    expect(read("components/community/CommunityClient.tsx")).toContain("[contain-intrinsic-size:auto_320px] supports-[overflow-anchor:auto]:[content-visibility:auto]");
+    // Community's, on a post past the first screens (lib/community/__tests__/feedFirstScreen.test.ts).
+    expect(read("components/community/feed/feed.css")).toMatch(/\.post-card\[data-wait\] \{[^}]*contain-intrinsic-size: auto \d+px;/);
   });
 
   it("leaves what draws a row for a moment working either way", () => {

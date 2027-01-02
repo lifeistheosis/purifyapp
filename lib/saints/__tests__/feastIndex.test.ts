@@ -53,6 +53,8 @@ describe("the For the living sheet (build 89 note 11)", () => {
 
   it("says the note's limit only as it nears, and saves with the house's own button", () => {
     expect(form).toMatch(/note\.length >= NOTE_NEAR \?/);
-    expect(form).toContain('<Button variant="inverse"');
+    // The one wide plate every sheet ends in; the sheet's own close leaves without keeping, so no second word stands beside it.
+    expect(form).toMatch(/<button type="button" onClick=\{handleSave\} disabled=\{!name\.trim\(\)\} className="ui-full tap-press mt-6 w-full">/);
+    expect(form).not.toContain("common.cancel");
   });
 });
