@@ -45,7 +45,17 @@ Six icons whole, four wide by five high, and a small copy of each for the wall: 
 
 ## What was checked
 
-CHECKS
+On the app's own export (Android, test build), January 2, 2027:
+
+- **By eye:** Dark, Light, True black, Roses and Christmas 2026, on his phone and on a tablet; 360 to 1032 wide; the phone on its side; Arabic; large letters. The moves frame by frame: in from Discover, and a language chosen.
+- **The design's check** in all 22 looks, and once more at 390, 800 and 1032 wide with the pixels read: no fault. 550 words measured on their own ground, none under 4.5 to 1.
+- **No word is cut** at 100, 160 and 200 percent letters, in English and Arabic.
+- **The library walked with real touch:** one chant at the top, each of the others once, a language chosen and kept, the whole of it played straight through, the words lit here as the top chant sings, Bright Week opening on the Resurrection.
+- **The words still follow the voice** on a chant's page in every look, with motion and without.
+- **On an older phone** (six times slower, turn about with Android 123): there 554 ms after the tap, where it was 561. A scroll loses no frame.
+- Types, lint and the whole unit suite pass. The website builds.
+
+Not checked: a phone in the hand, and an iPhone.
 
 ## His notes, line by line
 
