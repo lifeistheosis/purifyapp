@@ -417,7 +417,8 @@ html.is-native .chant-screen:not([data-begun]) .chant-dock::before {
   margin: 0;
   padding-top: calc(var(--spacing) * 6);
  }
- .chant-screen .chant-dock::before {
+ /* As long a name as the phone's own rule above: a shorter one lost to it, and the ground lay over the icon. */
+ .chant-screen:not([data-begun]) .chant-dock::before {
   content: none;
  }
  .chant-screen[data-begun] .chant-main {

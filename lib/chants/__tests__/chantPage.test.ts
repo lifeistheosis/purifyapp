@@ -174,6 +174,14 @@ describe("a chant's page at rest (2.2, N49)", () => {
     // The bar at the top is solid here: no face stands under its buttons.
     expect(route).not.toMatch(/<MobileTopBar[^>]*\boverlay\b/);
   });
+
+  it("lays the ground behind Play on a phone alone: on a tablet, where the player stands under the icon, it covered the icon", () => {
+    // Named as long as the phone's own rule, or it loses to it (2027-01-02: an empty half of the page on a tablet, every box
+    // in its place). scripts/gate/chant-follow.mjs asks the same of the page as it is drawn.
+    const ground = ".chant-screen:not([data-begun]) .chant-dock::before";
+    expect(rule(ground)).toContain("background: var(--page);");
+    expect(rule(ground, WIDE)).toContain("content: none;");
+  });
 });
 
 describe("the player at the foot (A's player, note 60)", () => {

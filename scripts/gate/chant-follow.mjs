@@ -6,6 +6,9 @@
 // words' view? Within 1.2 s of Play it must be, and from then on it must stay so. The page must have folded
 // to the singing by then, be no longer than the screen, and have left no part of the movement lying on it.
 // Then a seek (a tap on a late line) and the same question. Run with motion on and with Purify's motion off.
+// Before all that, at rest, on a phone, on a tablet and on a phone turned on its side: the icon, the name and Play are what
+// stands at their own places. On a tablet the ground behind Play once lay over the icon and the name (2027-01-02); every
+// box was where it belonged, so only an eye saw it.
 // The recording and its timing are the website's, answered from public/ as the website answers them. Run
 // from the repository's root; writes nothing.
 //   node scripts/gate/chant-follow.mjs [WxH] [export folder, default out/]
@@ -48,6 +51,14 @@ function where() {
   return { box: true, rows: rows.length, lit, target, top, inView, t: bar ? Number(bar.getAttribute("aria-valuenow")) : null, playing, folded };
 }
 
+/** What of the page's head something else lies over: what a finger would meet in the middle of each thing. */
+function covered() {
+  return [".chant-picture", ".chant-said h1", ".chant-begin"].filter((name) => {
+    const box = document.querySelector(name)?.getBoundingClientRect();
+    return !box || !document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)?.closest(name);
+  });
+}
+
 let faults = 0;
 for (const motion of ["on", "reduce"]) {
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, colorScheme: "dark", isMobile: true, hasTouch: true, userAgent: NATIVE_UA, ...motionOptions(motion) });
@@ -81,6 +92,16 @@ for (const motion of ["on", "reduce"]) {
   await go(page, `/chants/${SLUG}/`, { timeout: 60000 });
   await page.waitForSelector('[data-sung-look="page"] li[data-sung]', { timeout: 30000 });
   await page.waitForTimeout(1500);
+
+  if (motion === "on") {
+    for (const [width, height] of [[834, 1194], [844, 390], [W, H]]) {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(400);
+      const under = await page.evaluate(covered);
+      console.log(`${under.length ? "FAULT" : "ok   "} at rest, ${width} by ${height}: ${under.length ? `something lies over ${under.join(", ")}` : "the icon, the name and Play are what one sees"}`);
+      if (under.length) faults += 1;
+    }
+  }
 
   // A finger reads the page down to the middle of the song.
   const cdp = await ctx.newCDPSession(page);
