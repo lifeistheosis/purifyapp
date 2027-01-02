@@ -140,10 +140,11 @@ export type Quote = {
 
 /**
  * A picture that nobody who knows icons has looked at yet. It stands in a build for Ven's own phone alone, so that he can
- * show it to his priest (lib/build/testBuild.ts; docs/plans/update-notes/saints/patches.md); readers see the plain plate
- * until then. This file loads nothing at run time, so the switch is read here and not taken in from there.
+ * show it to his priest (lib/build/testBuild.ts; docs/plans/update-notes/saints/patches.md). Until then readers see
+ * `until`, the picture they have today, or the plain plate where they have none. This file loads nothing at run time, so
+ * the switch is read here and not taken in from there.
  */
-const waits = (icon: string): string | undefined => (process.env.NEXT_PUBLIC_TEST_BUILD === "1" ? icon : undefined);
+const waits = (icon: string, until?: string): string | undefined => (process.env.NEXT_PUBLIC_TEST_BUILD === "1" ? icon : until);
 
 /** A work that waits for a priest's word, in the same build alone (./waitingWorks.ts has the list, and what to do on his Yes). */
 const waitsForAWord = (work: Work): Work[] => (process.env.NEXT_PUBLIC_TEST_BUILD === "1" ? [work] : []);
@@ -4179,7 +4180,7 @@ export const SAINTS: Saint[] = [
   },
   {
     slug: "sava-of-serbia",
-    iconUrl: "/saints/icons/sava-of-serbia.v2.jpg",
+    iconUrl: waits("/saints/icons/sava-of-serbia.v3.jpg", "/saints/icons/sava-of-serbia.v2.jpg"),
     byname: "Enlightener of Serbia",
     name: "St. Sava of Serbia",
     epithet: "First Archbishop of Serbia · Enlightener of the Serbs",
@@ -8341,7 +8342,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "sylvester-of-rome",
-    iconUrl: "/saints/icons/sylvester-of-rome.jpg",
+    iconUrl: waits("/saints/icons/sylvester-of-rome.v2.jpg", "/saints/icons/sylvester-of-rome.jpg"),
     name: "St. Sylvester of Rome",
     byname: "Silvester",
     epithet: "Pope of Rome",
@@ -8399,7 +8400,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "gordius-of-caesarea",
-    iconUrl: "/saints/icons/gordius-of-caesarea.jpg",
+    iconUrl: waits("/saints/icons/gordius-of-caesarea.v2.jpg", "/saints/icons/gordius-of-caesarea.jpg"),
     name: "St. Gordius",
     byname: "Gordius of Caesarea",
     epithet: "Martyr · Centurion of Caesarea in Cappadocia",
@@ -8497,7 +8498,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "polyeuctus-of-melitene",
-    iconUrl: "/saints/icons/polyeuctus-of-melitene.jpg",
+    iconUrl: waits("/saints/icons/polyeuctus-of-melitene.v2.jpg", "/saints/icons/polyeuctus-of-melitene.jpg"),
     name: "St. Polyeuctus of Melitene",
     epithet: "Martyr · Soldier at Melitene",
     reposed: "Between 250 and 259 (Melitene)",
@@ -8582,7 +8583,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "theodosius-the-cenobiarch",
-    iconUrl: "/saints/icons/theodosius-the-cenobiarch.jpg",
+    iconUrl: waits("/saints/icons/theodosius-the-cenobiarch.v2.jpg", "/saints/icons/theodosius-the-cenobiarch.jpg"),
     name: "St. Theodosius the Cenobiarch",
     epithet: "Abbot · Father of monks who live together",
     born: "About 423 (Marissus in Cappadocia)",
@@ -8633,7 +8634,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "hermylas-and-stratonicus",
-    iconUrl: "/saints/icons/hermylas-and-stratonicus.jpg",
+    iconUrl: waits("/saints/icons/hermylas-and-stratonicus.v2.jpg", "/saints/icons/hermylas-and-stratonicus.jpg"),
     name: "Sts. Hermylas and Stratonicus",
     epithet: "Deacon and prison guard · Martyrs of Singidunum (Belgrade)",
     reposed: "Between 311 and 324 (the Danube at Singidunum)",
@@ -8733,7 +8734,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "euthymius-the-great",
-    iconUrl: "/saints/icons/euthymius-the-great.jpg",
+    iconUrl: waits("/saints/icons/euthymius-the-great.v2.jpg", "/saints/icons/euthymius-the-great.jpg"),
     name: "St. Euthymius the Great",
     epithet: "Abbot in Palestine",
     born: "c. 377 (Melitene in Armenia)",
@@ -8767,7 +8768,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "apostle-timothy",
-    iconUrl: "/saints/icons/apostle-timothy.jpg",
+    iconUrl: waits("/saints/icons/apostle-timothy.v2.jpg", "/saints/icons/apostle-timothy.jpg"),
     name: "Holy Apostle Timothy",
     byname: "Timotheus",
     epithet: "Disciple of St. Paul · First bishop of Ephesus",
@@ -8829,7 +8830,7 @@ export const SAINTS: Saint[] = [
 
   {
     slug: "clement-of-ancyra",
-    iconUrl: "/saints/icons/clement-of-ancyra.jpg",
+    iconUrl: waits("/saints/icons/clement-of-ancyra.v2.jpg", "/saints/icons/clement-of-ancyra.jpg"),
     name: "St. Clement of Ancyra",
     epithet: "Hieromartyr · Bishop of Ancyra",
     reposed: "Between 303 and 312 (Ancyra)",

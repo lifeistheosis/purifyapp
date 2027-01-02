@@ -36,6 +36,7 @@ import { exportStash, killGroup } from "./lib/export-stash.mjs";
 import { asksOnceIn } from "./lib/asks-once.mjs";
 import { notLiveYet } from "./lib/not-live.mjs";
 import { blankPrepaintIn } from "./lib/prepaint-words.mjs";
+import { pruneWaitingIcons } from "./lib/waiting-icons.mjs";
 
 const PLATFORMS = ["android", "ios"];
 
@@ -912,6 +913,10 @@ pruneSegmentCache(path.join(ROOT, "out"));
 pruneRouterFiles(path.join(ROOT, "out"));
 prunePageDocuments(path.join(ROOT, "out"));
 pruneEmailPictures(path.join(ROOT, "out"));
+if (!TEST_BUILD) {
+  const { files, bytes } = pruneWaitingIcons(path.join(ROOT, "out"), fs.readFileSync(path.join(ROOT, "lib", "saints", "saints.ts"), "utf8"));
+  console.log(`• left out ${files} saints' picture(s) that wait for somebody who knows icons, reclaimed ${Math.round(bytes / 1024)} KB`);
+}
 
 // The pre-paint scripts' words, in the front door alone (2.1). app/layout.tsx
 // draws eight small scripts into every page's head, and every inner page's
