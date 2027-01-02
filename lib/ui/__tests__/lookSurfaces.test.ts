@@ -117,7 +117,6 @@ const NAMED: Named = {
   "components/bible/VerseRow.tsx: rgba(183,176,163,0.45)": "a matched word's pill in the verse: a warm grey that reads on every palette, with the palette's own ink on it (its own note)",
   "components/bible/GreekLine.tsx: rgba(183,176,163,0.45)": "a matched Greek word's pill beside the verse (VerseRow's own, taken out with the Greek line in 2.0): a warm grey that reads on every palette, with the palette's own ink on it",
   "components/calendar/PhoneCalendar.tsx: rgb(${meta.rgb} / 0.13)": "the fast's own tone, the Church's register, laid thin over the page",
-  "components/streak/StreakFlame.tsx: rgb(255 90 79 / ${strength})": "the streak's flame, its own red",
   "components/community/ActionMenu.tsx: bg-black/20": WELL,
   "components/community/profile/ProfileEditor.tsx: bg-black/55": DIM,
   "components/profile/ImageCropSheet.tsx: bg-black": "the ground a photograph is cropped on: " + DIM,

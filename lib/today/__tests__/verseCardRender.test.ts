@@ -3,12 +3,11 @@ import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-// The Verse of the Day card as the server writes it (1.8, the owner's pick B
-// of round 10), on the page's one flat ground (2.1): the cross, the
-// card's name with the reading the verse is from, the whole verse, its
-// reference, and three round actions: Save, Listen (only where the chapter
-// has a recording) and Share, with the card's other ways on a small "•••"
-// beside them.
+// The Verse of the Day as the server writes it (2.1, Today whole), open on the
+// page: one quiet line with the cross, the card's name and the reading the
+// verse is from, the whole verse, its reference, and three round actions:
+// Save, Listen (only where the chapter has a recording) and Share, with the
+// card's other ways on a "•••" beside them.
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => {} }) }));
 
@@ -55,8 +54,11 @@ describe("the Verse of the Day card", () => {
   it("is flat: the cross with no light, and the reading it is from", () => {
     const out = card(LUKE);
     // His rule "No spotlight, no glow": nothing before the cross, nothing on it.
-    expect(out).toMatch(/^<article[^>]*><div class="relative"><span aria-hidden="true" class="inline-flex text-paper"><svg/);
+    expect(out).toMatch(/^<article class="vod"><p class="ui-line vod-label"><span aria-hidden="true" class="vod-cross"><svg/);
     expect(out).not.toMatch(/verse-light|-lit\b|radial-gradient/);
+    const css = fs.readFileSync("components/today/verse-card.css", "utf8");
+    expect(css).not.toMatch(/gradient|shadow|filter|\bglow\b/);
+    expect(css).toMatch(/\.vod-cross \{[^}]*color: var\(--ink\);/);
     expect(out).toContain(`${html(en["today.verseOfDay"])}<!-- --> · ${html(en["bible.kindGospelLong"])}`);
     // No gold, no yellow: the card's ink is the page's own.
     expect(out).not.toMatch(/text-gold|#c1272d|amber|yellow/);

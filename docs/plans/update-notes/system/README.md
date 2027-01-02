@@ -9,9 +9,17 @@ N57 and N14 (`../notes.md`), his first: one shared system, then every page is dr
 | 3 | Today, Discover and Reading mode, before and after, in Dark, Light and Roses; N26's one picture | `screens/` (its `README.md` is the short page for him) | **His Yes, the same minute:** the system, the flowers at each page's end, Discover's light |
 | 4 | The order for the builder: the files, six steps, what goes and what it was for, what must not change, what proves it | `build.md` | Done, January 1 |
 | 5 | How every other chat draws its page on the system, with the pieces by name | `draw.md`, `screens/kit.webp` | Done, January 1 |
-| 6 | Today whole: what stands under the picture and the readings (N33, N34, N5, N21, N32) | `today/` (its `README.md` is the short page for him) | **His Yes, January 1:** the page, 20:18 UTC; a verse to learn, 22:02 UTC. **The streak:** he likes the design, its sheet darker, and wants its flame to move. The saint's story is drawn, and comes to him as a card of its own |
+| 6 | Today whole: what stands under the picture and the readings (N33, N34, N5, N21, N32), and the streak's flame with its three movements | `today/` (its `README.md` says how each note stands), `flame/` | **His Yes, January 1:** the page, 20:18 UTC; a verse to learn and the streak, 22:02 UTC; the saint's story, 23:54 UTC. **In the app since January 2** |
 
-**After it, each at its own yes:** the flame's three movements, the first steps (N70), then Discover with Search, the parishes and the page for a friend (N28, N29), then Settings and You, then Plus and the widgets.
+**After it, in the app at once** (`../all-in.md`, January 2: the build in his hand is how he sees a design):
+
+| What | Notes | Whose |
+|---|---|---|
+| The sheet "What will you learn?", then the first steps | N32, N70 | This chat |
+| Settings whole, with Security; the two notes this system answers | N10, N11, N40; N14, N57 | The builder of the one design |
+| Discover with Search, the parishes, the page for a friend | N18, N26, N28, N29, N30 | Suggestions: Discover |
+| A reader's own pages: the journal, the Florilegium, Plus, what was kept | N12, N13, N72, N86 | Suggestions: own pages |
+| The widgets, with the verse to learn's | N71, N73, N32's widget | The fixes |
 
 **Mended since he saw it:** the specks beside the roses are gone (`screens/flowers.mjs`); in Dark, True black and Candlelight the top bar, the tab bar and Today's first screen are today's own to the pixel; the first week's card, which got his Yes the same day, wears the system; a drawing's print takes the sharper of its two files; on a tablet, a computer and a phone's side, Today's picture and Reading mode's page stand as they should (`screens/wide-pages.patch`, for the builder; `screens/wide-pages.webp`).
 
