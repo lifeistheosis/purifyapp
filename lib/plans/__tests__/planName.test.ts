@@ -5,9 +5,11 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { planName } from "@/components/plans/PlanName";
+import { PlanName, planName } from "@/components/plans/PlanName";
 import { dayGuide } from "@/lib/plans/guide";
 import { READING_PLANS } from "@/lib/plans/plans";
 
@@ -61,6 +63,17 @@ describe("a plan's name", () => {
       const src = read(`components/plans/${file}.tsx`);
       expect(src.match(/<PlanName name=/g)?.length, file).toBe(src.match(/pl-name/g)?.length);
     }
+  });
+
+  it("keeps a word with a hyphen of its own on one line (\"Pildele într-o lună\")", () => {
+    const html = renderToStaticMarkup(createElement(PlanName, { name: "Pildele într-o lună" }));
+    expect(html).toBe('Pildele <span class="pl-word">într-o</span> lună');
+  });
+
+  it("stands from the start in Arabic as in English: no padding of the plans' pages names a left or a right", () => {
+    const four = [...SHEET.matchAll(/padding: ([^;]+);/g)].map((m) => m[1]!.match(/calc\([^)]*\)|\S+/g)!).filter((v) => v.length === 4 && v[1] !== v[3]);
+    expect(four).toEqual([]);
+    expect(SHEET).not.toMatch(/(?:padding|margin|border)-(?:left|right)|(?:^|\s)(?:left|right):/m);
   });
 
   it("stands on a tile as wide as the list from letters a third larger", () => {

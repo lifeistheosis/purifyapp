@@ -71,17 +71,21 @@ const names = () => {
   for (const card of document.querySelectorAll(".pl-card, [data-plan-tile]")) {
     if (!card.getClientRects().length) continue;
     const c = card.getBoundingClientRect(), pic = card.querySelector("[data-plan-picture]").getBoundingClientRect(), name = card.querySelector(".pl-name, .ui-text");
-    const say = name.textContent, text = name.firstChild, size = parseFloat(getComputedStyle(name).fontSize), faults = [];
-    let at = 0;
-    for (const word of say.split(/(\s+)/)) {
-      const g = document.createRange(); g.setStart(text, at); g.setEnd(text, at + word.length); at += word.length;
-      if (!word.trim()) continue;
-      const rects = [...g.getClientRects()].filter((r) => r.width > 0.5), lines = new Set(rects.map((r) => Math.round(r.top)));
-      if (lines.size > 1) faults.push(`"${word}" is parted`);
-      for (const r of rects) { if (r.left < c.left || r.right > c.right + 0.5 || r.bottom > c.bottom + 0.5) faults.push(`"${word}" is past the card`); if (r.left < pic.right - 1 && r.right > pic.left + 1 && r.top < pic.bottom - 1 && r.bottom > pic.top + 1) faults.push(`"${word}" is on the picture`); }
+    const say = name.textContent, size = parseFloat(getComputedStyle(name).fontSize), faults = [], parted = [], line = name.getBoundingClientRect().width;
+    for (let w = document.createTreeWalker(name, NodeFilter.SHOW_TEXT), text = w.nextNode(); text; text = w.nextNode()) {
+      let at = 0;
+      for (const word of text.data.split(/(\s+)/)) {
+        const g = document.createRange(); g.setStart(text, at); g.setEnd(text, at + word.length); at += word.length;
+        if (!word.trim()) continue;
+        const rects = [...g.getClientRects()].filter((r) => r.width > 0.5), lines = new Set(rects.map((r) => Math.round(r.top)));
+        // A word is parted only where a whole line of its own cannot hold it.
+        const own = text.parentElement.closest(".pl-word");
+        if (lines.size > 1) { if (own && own.getBoundingClientRect().width > line - 1.5) parted.push(word); else faults.push(`"${word}" is parted for nothing`); }
+        for (const r of rects) { if (r.left < c.left || r.right > c.right + 0.5 || r.bottom > c.bottom + 0.5) faults.push(`"${word}" is past the card`); if (r.left < pic.right - 1 && r.right > pic.left + 1 && r.top < pic.bottom - 1 && r.bottom > pic.top + 1) faults.push(`"${word}" is on the picture`); }
+      }
     }
     for (const e of card.querySelectorAll(".pl-facts *, .pl-line, .pl-when, .ui-caption, .ui-caption *")) { if (!e.getClientRects().length || e.childElementCount) continue; const g = document.createRange(); g.selectNodeContents(e); for (const r of g.getClientRects()) if (r.right > c.right + 0.5 || r.left < c.left - 0.5 || r.bottom > c.bottom + 0.5) { faults.push(`"${e.textContent.slice(0, 30)}" is past the card`); break; } }
-    out.push({ say, size: Math.round(size * 10) / 10, faults: [...new Set(faults)], long: name.hasAttribute("data-long") });
+    out.push({ say, size: Math.round(size * 10) / 10, faults: [...new Set(faults)], parted });
   }
   return { out, wide: document.documentElement.scrollWidth - innerWidth };
 };
@@ -91,6 +95,8 @@ if (part === "words") {
   await Promise.all(Array.from({ length: 4 }, async () => {
     while (left.length) {
       const l = left.shift(), bad = new Map(), parted = new Map(); let least = 99;
+      // A page that never answers is said, and not waited for: one language takes about 40 seconds.
+      const late = setTimeout(() => { console.log(`FAULT ${l}: no answer in three minutes; run it again alone`); process.exit(2); }, 180000);
       for (const address of ["/plans/", ...PLANS.map((id) => `/plans/${id}/`)]) {
         const p = await phone(address, { scale: 1, l, w: 360, h: 780, init: old });
         for (const n of [1, 1.3, 2]) {
@@ -98,13 +104,14 @@ if (part === "words") {
           for (const [w, h] of [[320, 640], [360, 780], [390, 844], [434, 964], [800, 1280], [964, 434]]) {
             await p.page.setViewportSize({ width: w, height: h }); await p.page.waitForTimeout(70);
             const r = await p.page.evaluate(names);
-            for (const x of r.out) { looked++; if (n === 1) least = Math.min(least, x.size); for (const f of x.faults) (/parted/.test(f) && x.long ? parted : bad).set(`${f}`, [...((/parted/.test(f) && x.long ? parted : bad).get(f) ?? []), `${w}@${n}`]); }
+            for (const x of r.out) { looked++; if (n === 1) least = Math.min(least, x.size); for (const f of x.faults) bad.set(f, [...(bad.get(f) ?? []), `${w}@${n}`]); for (const f of x.parted) parted.set(f, [...(parted.get(f) ?? []), `${w}@${n}`]); }
             if (r.wide > 1) bad.set(`${address} is ${r.wide} wider than the screen`, [`${w}@${n}`]);
           }
         }
         await p.ctx.close();
       }
-      say(!bad.size, `${l}: the smallest name ${least} px${parted.size ? `; a long word parted: ${[...parted].map(([f, at]) => `${f.split(" is ")[0]} at ${[...new Set(at)].join(" ")}`).join(", ")}` : ""}${bad.size ? `\n        ${[...bad].map(([f, at]) => `${f} at ${[...new Set(at)].join(" ")}`).join("\n        ")}` : ""}`);
+      clearTimeout(late);
+      say(!bad.size, `${l}: the smallest name ${least} px${parted.size ? `; a word wider than its whole line parted: ${[...parted].map(([f, at]) => `${f} at ${[...new Set(at)].join(" ")}`).join(", ")}` : ""}${bad.size ? `\n        ${[...bad].map(([f, at]) => `${f} at ${[...new Set(at)].join(" ")}`).join("\n        ")}` : ""}`);
     }
   }));
   console.log(`${looked} cards looked at`);

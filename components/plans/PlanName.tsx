@@ -22,15 +22,18 @@ export function planName(name: string): CSSProperties {
 /** A space between two words, where the line may end. */
 const SPACE = " ";
 
+/** A word that the browser would part: a long one, and one with a hyphen of its own ("într-o"). */
+const PARTS = /-/;
+
 /**
- * The name's words, each a piece of its own (plans.css, .pl-word): a long one goes down to a line of its own whole, and is
- * parted only where it is wider than a whole line ("Weihnachts-fasten" beside its picture on a small phone).
+ * The name's words, each a piece of its own (plans.css, .pl-word): one that would be parted goes down to a line of its own
+ * whole, and is parted only where it is wider than a whole line ("Weihnachts-fasten" beside its picture on a small phone).
  */
 export function PlanName({ name }: { name: string }) {
   return name.split(SPACE).map((word, i) => (
     <Fragment key={i}>
       {i ? SPACE : null}
-      {wide(word) > 5 ? <span className="pl-word">{word}</span> : word}
+      {wide(word) > 5 || PARTS.test(word) ? <span className="pl-word">{word}</span> : word}
     </Fragment>
   ));
 }
