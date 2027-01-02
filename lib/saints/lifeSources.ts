@@ -782,6 +782,198 @@ export const LIFE_SOURCE_BOOKS = {
     publicDomain: false,
     at: "https://www.oca.org/saints/all-lives/2027/12/17",
   },
+  // His parents, his baptism, the cave, the years of his ordinations, his homilies, the widow’s property, the two exiles, 245 letters, his last journey, and why his day is November 13.
+  oca1113: {
+    name: "The Orthodox Church in America, Lives of the Saints, November 13",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/11/13",
+  },
+  // The return of his relics in 438: the coffin that could not be lifted, the emperor’s letter, and his greeting of peace.
+  oca0127: {
+    name: "The Orthodox Church in America, Lives of the Saints, January 27",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/01/27",
+  },
+  // The Three Hierarchs.
+  oca0130: {
+    name: "The Orthodox Church in America, Lives of the Saints, January 30",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/01/30",
+  },
+  // Written soon after his death by a friend who had been with him. Chapter 5: his youth, the cave, how he was taken from Antioch, the hospitals, the prayers at night. Chapters 8 to 10: the council, and the two exiles. Chapter 11: Cucusus, the last journey, the martyr Basiliscus, his last words. The years 403 and 404 stand in the table of the translator’s introduction.
+  palladiusDialogue: {
+    name: "Palladius, The Dialogue concerning the Life of St. John Chrysostom, translated by Herbert Moore (1921)",
+    publicDomain: true,
+    at: "https://www.tertullian.org/fathers/palladius_dialogus_02_text.htm",
+  },
+  // Book VIII, chapter 2: Libanius on his deathbed, his boldness, and how he was taken from Antioch. Book VII, chapter 23: the tax, the statues, and Bishop Flavian.
+  sozomenChrysostom: {
+    name: "Sozomen, Church History, translated by Chester D. Hartranft (Nicene and Post-Nicene Fathers, Series 2, Volume 2, 1890)",
+    publicDomain: true,
+    at: "https://www.ccel.org/ccel/schaff/npnf202.html",
+  },
+  // His mother’s words, as he tells them.
+  onThePriesthood: {
+    name: "St. John Chrysostom, On the Priesthood, Book I",
+    publicDomain: true,
+    at: "https://purifyapp.net/saints/john-chrysostom/on-the-priesthood",
+  },
+  // Preached to the people of Antioch in the Lent of 387. Homily 21: the bishop is back in time for the feast, and the city is forgiven.
+  statues: {
+    name: "St. John Chrysostom, Homilies on the Statues, the Oxford translation revised by W. R. W. Stephens (Nicene and Post-Nicene Fathers, Series 1, Volume 9, 1889)",
+    publicDomain: true,
+    at: "https://www.ccel.org/ccel/schaff/npnf109.html",
+  },
+  // In it he repeats the letter of the empress: “Recordor, per manus tuas filios meos fuisse baptizatos”, I remember that my children were baptized by your hands.
+  sermonAfterExile: {
+    name: "St. John Chrysostom, his sermon after his return in 403, as the Bollandists quote it in Latin (Acta Sanctorum, September IV, pages 545 and 588)",
+    publicDomain: true,
+    at: "https://archive.org/details/actasanctorumquo0044unse",
+  },
+  // Pages 417 to 419: the emperor’s letter, whole, laid on the saint’s breast, and his greeting of peace.
+  nikodemos0127: {
+    name: "St. Nikodemos of the Holy Mountain, Synaxarist I, January 27, in Greek",
+    publicDomain: true,
+    at: "https://archive.org/details/synaxariststndde01nikouoft",
+  },
+  // Page 64: the three Liturgies, and when each is served.
+  hapgood: {
+    name: "Service Book of the Holy Orthodox-Catholic Apostolic Church, translated by Isabel Florence Hapgood (1906)",
+    publicDomain: true,
+    at: "https://archive.org/details/servicebookofhol00orth_1",
+  },
+  // His birth and his temper, the prison and the dream, the hermits, St. James and Nicaea, Edessa, and the prayer of Great Lent.
+  oca0128: {
+    name: "The Orthodox Church in America, Lives of the Saints, January 28",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/01/28",
+  },
+  // Pages 119 to 123: chance, the shepherd, the prison, the dream, the cow, the two other men. Pages 129 and 130: his grandparents, his parents, and what he was like when he was young. It is kept only in Greek, and whether he wrote it himself is not certain.
+  confession: {
+    name: "The Confession under the name of St. Ephraim, in Greek and Latin (Ephraem Syri Opera omnia, Graece et Latine, edited by J. S. Assemani, volume I, Rome 1732)",
+    publicDomain: true,
+    at: "https://archive.org/details/assemani-et-alii-1732-1746-ephraem-syri-opera-omnia-gr-lt-1",
+  },
+  // What is certain of his life and what is not: the four bishops and three sieges of Nisibis, the year 363, his cell, his works, his Testament, and the day and the year of his death.
+  gwynn: {
+    name: "John Gwynn, Introductory Dissertation on Ephraim the Syrian (Nicene and Post-Nicene Fathers, Series 2, Volume 13, 1898)",
+    publicDomain: true,
+    at: "https://www.ccel.org/ccel/schaff/npnf213.html",
+  },
+  // That ancient Nisibis is Nusaybin. The page is about the church of his bishop, St. James.
+  nusaybin: {
+    name: "UNESCO World Heritage Centre, Tentative Lists, Zeynel Abidin Mosque Complex and Mor Yakup (Saint Jacob) Church",
+    publicDomain: false,
+    at: "https://whc.unesco.org/en/tentativelists/5901",
+  },
+  // Book III, chapter 16: the songs of Harmonius, his calm, the dish that fell, the town that wanted him for its bishop, the famine, and that he was never more than a deacon.
+  sozomenEphraim: {
+    name: "Sozomen, Church History, translated by Chester D. Hartranft (Nicene and Post-Nicene Fathers, Series 2, Volume 2, 1890)",
+    publicDomain: true,
+    at: "https://www.ccel.org/ccel/schaff/npnf202.html",
+  },
+  // Church History, Book IV, chapter 26: the music of the songs, a delight and a medicine. Letter 145: the harp of the Spirit.
+  theodoretEphraim: {
+    name: "Theodoret, Church History and Letters, translated by Blomfield Jackson (Nicene and Post-Nicene Fathers, Series 2, Volume 3, 1892)",
+    publicDomain: true,
+    at: "https://www.ccel.org/ccel/schaff/npnf203.html",
+  },
+  // Chapter 115, written in 392: a deacon of the church at Edessa, whose writings some churches read aloud after the Scriptures.
+  jerome: {
+    name: "Jerome, Lives of Illustrious Men, translated by Ernest Cushing Richardson (Nicene and Post-Nicene Fathers, Series 2, Volume 3, 1892)",
+    publicDomain: true,
+    at: "https://www.ccel.org/ccel/schaff/npnf203.html",
+  },
+  // The words about the rich man and the poor man.
+  hymnsNativity: {
+    name: "St. Ephraim the Syrian, Hymns on the Nativity, Hymn I",
+    publicDomain: true,
+    at: "https://purifyapp.net/saints/ephraim-the-syrian/hymns-on-the-nativity",
+  },
+  // Page 422: his day.
+  nikodemos0128: {
+    name: "St. Nikodemos of the Holy Mountain, Synaxarist I, January 28, in Greek",
+    publicDomain: true,
+    at: "https://archive.org/details/synaxariststndde01nikouoft",
+  },
+  // What it asks, and how and when it is prayed.
+  lentPrayer: {
+    name: "The Prayer of St. Ephrem the Syrian, as the Jordanville Prayer Book and St. Tikhon’s Monastery give it",
+    publicDomain: true,
+    at: "https://purifyapp.net/prayers/lent-ephrem",
+  },
+  // Chapter 40: the famine, the three hundred beds, the dead whom he buried, and his own death a month after.
+  palladius40: {
+    name: "Palladius, The Lausiac History, chapter 40, Ephraim, translated by W. K. Lowther Clarke (1918)",
+    publicDomain: true,
+    at: "https://archive.org/details/lausiachistoryof00palluoft",
+  },
+  // The return of his relics, where they lay and where they were taken, and the singing of two choirs.
+  oca0129: {
+    name: "The Orthodox Church in America, Lives of the Saints, January 29",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/01/29",
+  },
+  // His teacher and his friend, his name, the emperor Trajan, the road, the seven letters, and the day of his death.
+  oca1220: {
+    name: "The Orthodox Church in America, Lives of the Saints, December 20",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/12/20",
+  },
+  // His name stands at the head of each. Ephesians 1, 10, 20 and 21; Magnesians 2; Trallians 1, 9 and 10; Romans 5 and 9; Philadelphians 4, 7, 10 and 11; Smyrnaeans 7, 8, 11 and 12; Polycarp 3, 4, 7 and 8.
+  ignatiusLetters: {
+    name: "St. Ignatius, his seven letters, translated by Alexander Roberts and James Donaldson (Ante-Nicene Fathers, Volume 1, 1885)",
+    publicDomain: true,
+    at: "https://www.ccel.org/ccel/schaff/anf01.html",
+  },
+  // Chapters 1 to 7: that they should not save him, and why. He names himself their bishop, and a condemned man.
+  ignatiusRomans: {
+    name: "St. Ignatius, Letter to the Romans",
+    publicDomain: true,
+    at: "https://purifyapp.net/saints/ignatius-of-antioch/epistle-to-the-romans",
+  },
+  // Chapter 9: they had seen Ignatius themselves. Chapter 13: the letters that he kept and sent.
+  polycarpPhilippians: {
+    name: "St. Polycarp of Smyrna, Letter to the Philippians",
+    publicDomain: true,
+    at: "https://purifyapp.net/saints/polycarp-of-smyrna/epistle-to-the-philippians",
+  },
+  // Book III, chapter 22: Evodius, and then Ignatius. Chapter 36: the road, the letters and where he wrote each, and in the note the year 107. The note on Book IV, chapter 15: the words catholic Church.
+  eusebiusIgnatius: {
+    name: "Eusebius, Church History, translated, with notes, by A. C. McGiffert (Nicene and Post-Nicene Fathers, Series 2, Volume 1, 1890)",
+    publicDomain: true,
+    at: "https://www.ccel.org/ccel/schaff/npnf201.html",
+  },
+  // Preached at his tomb in Antioch: the hands of the apostles, that he had not seen the Lord, his death before the whole city, and how the cities brought him home.
+  chrysostomIgnatius: {
+    name: "St. John Chrysostom, Homily on the holy martyr St. Ignatius, translated by W. R. W. Stephens and T. P. Brandram (Nicene and Post-Nicene Fathers, Series 1, Volume 9, 1889)",
+    publicDomain: true,
+    at: "https://www.ccel.org/ccel/schaff/npnf109.html",
+  },
+  // Book VI, chapter 8: the angels that he saw, and the singing of two choirs.
+  socratesIgnatius: {
+    name: "Socrates, Church History, revised by A. C. Zenos (Nicene and Post-Nicene Fathers, Series 2, Volume 2, 1890)",
+    publicDomain: true,
+    at: "https://www.ccel.org/ccel/schaff/npnf202.html",
+  },
+  // Book I, chapter 16: how the emperor Theodosius had him brought into the city.
+  evagrius: {
+    name: "Evagrius Scholasticus, Church History, translated by E. Walford (1846)",
+    publicDomain: true,
+    at: "https://www.tertullian.org/fathers/evagrius_1_book1.htm",
+  },
+  // The church of St. Peter at Antakya, whose people are held to be the first who called themselves Christians.
+  antakya: {
+    name: "UNESCO World Heritage Centre, Tentative Lists, Hatay, St. Pierre Church",
+    publicDomain: false,
+    at: "https://whc.unesco.org/en/tentativelists/5613/",
+  },
+  // The disciples were called Christians first in Antioch.
+  actsAntioch: {
+    name: "The Acts of the Apostles (11:26), King James Version",
+    publicDomain: true,
+    at: "https://purifyapp.net/bible/acts/11",
+  },
 } as const satisfies Record<string, LifeSourceBook>;
 
 export type LifeSourceKey = keyof typeof LIFE_SOURCE_BOOKS;
@@ -1069,6 +1261,33 @@ export const LIFE_SOURCES: Readonly<Record<string, readonly (readonly LifeSource
     ["gregoryDialogues3"],
     ["gregoryDialogues3"],
     ["johnOfBiclaro", "oca1101"],
+  ],
+  "john-chrysostom": [
+    ["oca1113", "palladiusDialogue", "sozomenChrysostom"],
+    ["oca1113", "palladiusDialogue", "onThePriesthood"],
+    ["oca1113", "palladiusDialogue", "sozomenChrysostom", "statues"],
+    ["palladiusDialogue", "sozomenChrysostom", "oca1113"],
+    ["oca1113", "palladiusDialogue", "theodoret", "sermonAfterExile"],
+    ["palladiusDialogue", "oca1113"],
+    ["oca0127", "theodoret", "socrates", "nikodemos0127", "oca1113", "hapgood", "oca0130"],
+  ],
+  "ephraim-the-syrian": [
+    ["oca0128", "confession", "gwynn", "nusaybin"],
+    ["confession", "oca0128"],
+    ["gwynn", "oca0128", "sozomenEphraim"],
+    ["sozomenEphraim", "theodoretEphraim", "gwynn", "jerome"],
+    ["sozomenEphraim"],
+    ["sozomenEphraim", "palladius40", "hymnsNativity"],
+    ["gwynn", "nikodemos0128", "lentPrayer", "oca0128"],
+  ],
+  "ignatius-of-antioch": [
+    ["eusebiusIgnatius", "antakya", "actsAntioch", "chrysostomIgnatius", "oca1220", "ignatiusLetters"],
+    ["socratesIgnatius", "oca0129"],
+    ["eusebiusIgnatius", "oca1220", "ignatiusLetters"],
+    ["ignatiusLetters", "eusebiusIgnatius", "polycarpPhilippians"],
+    ["ignatiusLetters", "eusebiusIgnatius"],
+    ["ignatiusRomans", "eusebiusIgnatius"],
+    ["oca1220", "oca0129", "chrysostomIgnatius", "jerome", "evagrius"],
   ],
 };
 

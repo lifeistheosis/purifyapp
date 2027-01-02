@@ -56,7 +56,7 @@ describe("St John Chrysostom's web, as it arrives", () => {
     const parts = [...key.matchAll(/<button[^>]*aria-pressed="(true|false)"[^>]*>([\s\S]*?)<\/button>/g)];
     expect(parts.map((p) => p[1])).toEqual(["true", "false", "false"]);
     const words = parts.map((p) => p[2].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim());
-    expect(words).toEqual(["All 9", "History 1", "In the Lives 9"]);
+    expect(words).toEqual(["All 10", "History 1", "In the Lives 10"]);
     // Each kind beside its line: the web's mark for All, a dash for History, dots for the Lives.
     expect(parts[1][2]).toContain('stroke-dasharray="4 3.2"');
     expect(parts[2][2]).toContain('stroke-dasharray="0.1 4.2"');

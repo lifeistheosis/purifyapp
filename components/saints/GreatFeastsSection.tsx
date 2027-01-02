@@ -3,6 +3,7 @@ import Link from "next/link";
 import { byPronoun, type Pronoun } from "@/lib/saints/pronoun";
 import type { Saint } from "@/lib/saints/saints";
 import { T } from "@/components/i18n/T";
+import { holdDates } from "@/lib/saints/feastDay";
 
 /**
  * The Mother of God's great feasts, one row each, and the way to her
@@ -36,7 +37,7 @@ export function GreatFeastsSection({
                 {f.name}
               </span>
               <span lang="en" dir="ltr" className="shrink-0 font-sans text-caption text-quiet">
-                {f.date}
+                {holdDates(f.date)}
               </span>
             </>
           );

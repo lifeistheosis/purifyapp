@@ -66,7 +66,7 @@ describe("the Saints page in three layers", () => {
       const saint = SAINTS.find((s) => s.slug === slug)!;
       return renderToStaticMarkup(h(MessagesProvider, { locale: "en", messages: getMessages("en") } as Parameters<typeof MessagesProvider>[0], h(SaintRow, { saint })));
     };
-    expect(draw("apostle-mark")).toMatch(/data-saint-feast=""[^>]*>Feast <span>April 25<\/span>/);
+    expect(draw("apostle-mark")).toMatch(/data-saint-feast=""[^>]*>Feast <span>April\u00a025<\/span>/);
     for (const s of SAINTS.filter((x) => !x.feastDays.length)) expect(draw(s.slug), s.slug).not.toMatch(/data-saint-feast|Feast/);
     expect(SAINTS.some((s) => !s.feastDays.length), "a saint with none, to ask it of").toBe(true);
   });

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import type { Saint } from "@/lib/saints/saints";
+import { holdDates } from "@/lib/saints/feastDay";
 import { FeastDays } from "./FeastDays";
 import { T } from "@/components/i18n/T";
 import { textDir } from "@/lib/i18n/textDir";
@@ -16,8 +17,8 @@ export function SaintFacts({ saint }: { saint: Pick<Saint, "born" | "reposed" | 
   // Born, reposed and his see are written in English (dates and places as his
   // profile has them) and say so; the feast days are the reader's own.
   const facts: { labelKey: string; value: ReactNode; lang?: string }[] = [];
-  if (saint.born) facts.push({ labelKey: "saints.born", value: saint.born, lang: "en" });
-  if (saint.reposed) facts.push({ labelKey: "saints.reposed", value: saint.reposed, lang: "en" });
+  if (saint.born) facts.push({ labelKey: "saints.born", value: holdDates(saint.born), lang: "en" });
+  if (saint.reposed) facts.push({ labelKey: "saints.reposed", value: holdDates(saint.reposed), lang: "en" });
   if (saint.see) facts.push({ labelKey: "saints.see", value: saint.see, lang: "en" });
   if (saint.feastDays.length) facts.push({ labelKey: "saints.feastLabel", value: <FeastDays days={saint.feastDays} /> });
   if (facts.length === 0) return null;

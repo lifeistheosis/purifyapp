@@ -1,0 +1,51 @@
+{
+  "slug": "john-chrysostom",
+  "minutes": 1,
+  "cards": [
+    {
+      "title": "The Return of St. John Chrysostom",
+      "day": "January 27",
+      "text": "An emperor writes a letter to a man who died thirty years ago. Forgive us, he asks, and come home."
+    },
+    {
+      "text": "The dead man is John, once bishop of Constantinople, the emperor’s city. The Church calls him Chrysostom, golden mouth. He preached the truth to everyone, even the palace.",
+      "gloss": "Constantinople: today Istanbul, in Turkey"
+    },
+    {
+      "text": "The empress Eudoxia, this emperor’s mother, had John sent away. That night the earth shook. Terrified, she called him back. People met him with torches, and their boats covered the sea."
+    },
+    {
+      "text": "Months later Eudoxia’s husband, then emperor, sent John away for good. Three years on, sick, he was hurried farther, through rain and heat, and died on the way."
+    },
+    {
+      "text": "Now Eudoxia’s son, Theodosius, is emperor. People still love John. Bring him home, Theodosius orders. But the coffin, the Church tells, will not move."
+    },
+    {
+      "text": "Theodosius understands. He should have asked, not ordered. So he writes, the Church tells: Father, we thought your body was dead, like any other. Forgive us. You taught everyone to repent, and we repent. Come home to your children.",
+      "gloss": "Repent: to be sorry, and turn back to God"
+    },
+    {
+      "scene": "ship",
+      "text": "The emperor’s men lay the letter on John’s chest. Now the coffin is light. A ship carries John home, and again boats and torches cover the sea."
+    },
+    {
+      "text": "Theodosius lays his face on the coffin. Forgive my father and mother, he begs. They did not know what they did."
+    },
+    {
+      "scene": "church",
+      "text": "Next morning the people call to John: Father, take back your throne. And the dead man, the Church tells, answers: Peace be to all.",
+      "gloss": "Throne: a bishop’s seat in his church. Peace be to all: how a bishop greets his people"
+    },
+    {
+      "title": "Take this with you today",
+      "text": "On Pascha night, in Orthodox churches, people stand to hear John’s sermon: “Let no one weep for his iniquities, for pardon hath shone forth from the grave.”",
+      "gloss": "Pascha: Easter. Iniquities: sins. Hath: has. The grave: the empty grave of Christ",
+      "cite": { "kind": "work", "saint": "john-chrysostom", "work": "paschal-homily", "section": 1, "paragraph": 4 }
+    }
+  ],
+  "doors": {
+    "orthodox": { "label": "Read his life", "href": "/saints/john-chrysostom" },
+    "learning": { "label": "What are relics?", "href": "/dictionary#relics" },
+    "new": { "label": "Read the whole sermon", "href": "/saints/john-chrysostom/paschal-homily" }
+  }
+}
