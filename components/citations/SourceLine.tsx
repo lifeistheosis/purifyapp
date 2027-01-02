@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { Reference } from "@/components/bible/Reference";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { textDir } from "@/lib/i18n/textDir";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
@@ -28,6 +29,8 @@ type T = (key: string, replacements?: Record<string, string | number>) => string
  * The link is a line or two of small type, under 44px tall, so it wears
  * hit-44 (app/globals.css): its touchable area reaches 44px without moving a
  * pixel of the line (1.9, the arbiter's go of 2026-11-09).
+ *
+ * A range of verses or of pages is kept whole where the line wraps ("pp. 144-146").
  *
  * The book of the Bible and the translation are in the reader's language
  * (bible.books.*); the Fathers' works keep their English names, as the
@@ -60,7 +63,7 @@ export function SourceLine({ cite, className }: { cite: ShownCite; className?: s
         <p className="text-quiet">{t("cite.summary")}</p>
         <p lang="en" dir="ltr" className="mt-0.5 text-quiet">
           <span className="font-medium text-ink">{cite.author}</span>
-          {cite.work ? `, ${cite.work}` : ""}
+          <Reference>{cite.work ? `, ${cite.work}` : ""}</Reference>
         </p>
       </div>
     );
@@ -106,7 +109,9 @@ function Words({ cite, t }: { cite: Exclude<ShownCite, { kind: "untraced" | "ine
   if (cite.kind === "scripture") {
     return (
       <>
-        <span className="font-medium text-ink">{`${t(`bible.books.${cite.book}`)} ${cite.reference}`}</span>
+        <span className="font-medium text-ink">
+          <Reference>{`${t(`bible.books.${cite.book}`)} ${cite.reference}`}</Reference>
+        </span>
         <span>{`, ${t(cite.translation === "kjv" ? "reading.collection.kjv" : "reading.collection.brenton")}`}</span>
       </>
     );
@@ -115,7 +120,7 @@ function Words({ cite, t }: { cite: Exclude<ShownCite, { kind: "untraced" | "ine
     return (
       <span lang="en" dir="ltr">
         <span className="font-medium text-ink">{cite.author}</span>
-        {["", cite.work, cite.place, cite.edition].filter((part, k) => k === 0 || part).join(", ")}
+        <Reference>{["", cite.work, cite.place, cite.edition].filter((part, k) => k === 0 || part).join(", ")}</Reference>
       </span>
     );
   }
@@ -126,13 +131,17 @@ function Words({ cite, t }: { cite: Exclude<ShownCite, { kind: "untraced" | "ine
       {cite.author ? (
         <>
           <span className="font-medium text-ink">{cite.author}</span>
-          {`, ${where}${mark}`}
+          <Reference>{`, ${where}${mark}`}</Reference>
         </>
       ) : (
         // A work no one signed is cited by its title alone.
-        <span className="font-medium text-ink">{`${where}${mark}`}</span>
+        <span className="font-medium text-ink">
+          <Reference>{`${where}${mark}`}</Reference>
+        </span>
       )}
-      {cite.edition ? <span className="text-quiet">{`, ${cite.edition}`}</span> : null}
+      {cite.edition ? <span className="text-quiet">
+          <Reference>{`, ${cite.edition}`}</Reference>
+        </span> : null}
     </span>
   );
 }
