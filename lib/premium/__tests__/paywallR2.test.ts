@@ -193,7 +193,8 @@ describe("the plans, held at the bottom", () => {
     // Both the list and a feature being tried, with the plans (or a word) as the side, and on the website alone.
     expect(screen).toContain('const wide = place === "web";');
     expect(screen.match(/<Beside wide=\{wide\}(?: trying)?>/g)).toHaveLength(2);
-    expect(screen.match(/<Foot wide=\{wide\}>\{children\}<\/Foot>/g)).toHaveLength(2);
+    expect(screen.match(/<Foot key="foot" wide=\{wide\}>/g)).toHaveLength(1);
+    expect(screen).toMatch(/\{wordFirst \? foot : null\}[\s\S]*\{wordFirst \? null : foot\}/);
     // Two columns from lg up, and the phone's screen below it: every wrapper is `contents` there, and in the apps at every width.
     expect(screen).toContain('className={cn("contents", wide && "lg:grid lg:grid-cols-[minmax(0,600px)_380px]');
     expect(screen).toContain('className="contents lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-6 lg:block"');

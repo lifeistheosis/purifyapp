@@ -26,10 +26,12 @@ type Held = { update: () => unknown; finish: () => void };
 
 function stubDocument({ motion = "full", transitions = true }: { motion?: string; transitions?: boolean } = {}) {
   const attrs = new Map<string, string>();
+  const ground = new Map<string, string>();
   const started: Held[] = [];
   const doc: Record<string, unknown> = {
     documentElement: {
       dataset: { motion },
+      style: { setProperty: (k: string, v: string) => ground.set(k, v), removeProperty: (k: string) => ground.delete(k) },
       setAttribute: (k: string, v: string) => attrs.set(k, v),
       removeAttribute: (k: string) => attrs.delete(k),
       getAttribute: (k: string) => attrs.get(k) ?? null,
@@ -49,7 +51,7 @@ function stubDocument({ motion = "full", transitions = true }: { motion?: string
   }
   vi.stubGlobal("document", doc);
   vi.stubGlobal("window", { innerHeight: 844 });
-  return { attrs, started };
+  return { attrs, started, ground };
 }
 
 const part = () => ({ style: { viewTransitionName: "" } }) as unknown as HTMLElement;
@@ -124,6 +126,20 @@ describe("a change inside a page", () => {
     // An ordinary move does not wear it.
     mod.movePage(vi.fn(), { grows: [part()] });
     expect(attrs.has(mod.REST_ATTR)).toBe(false);
+  });
+
+  it("a move that brings another page of words lays that page's own ground under it, for its length and no longer (the update notes' N72)", async () => {
+    // The Plus page is dark in every look. With nothing under the two pictures, a reader in Light saw it flash cream between
+    // what left and what came (seen frame by frame, 2027-01-02).
+    const { started, attrs, ground } = stubDocument();
+    mod.movePage(vi.fn(), { grows: [part()], rest: "through", ground: "rgb(14, 14, 16)" });
+    expect(attrs.get(mod.REST_ATTR)).toBe("through");
+    expect([...ground.entries()]).toEqual([["--in-page-ground", "rgb(14, 14, 16)"]]);
+    started[0].update();
+    started[0].finish();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(attrs.has(mod.REST_ATTR)).toBe(false);
+    expect(ground.size).toBe(0);
   });
 
   it("a tile that opens into another thing hands its name on to it, so the one box moves into the other, and both are bare again after (the update notes' N72)", async () => {
@@ -248,6 +264,12 @@ describe("the places that move", () => {
     // Its part changes through, not across: the old out first, the new after it.
     expect(css).toMatch(/:root\[data-in-page-rest="still"\]::view-transition-old\(in-page-grows-1\) \{\s*animation: in-page-rest-out var\(--duration-instant\) var\(--ease-house\) both;/);
     expect(css).toMatch(/:root\[data-in-page-rest="still"\]::view-transition-new\(in-page-grows-1\) \{\s*animation: in-page-rest-in 160ms var\(--ease-house\) 60ms both;/);
+    // A move that brings another page of words: what leaves is gone before what comes is read, over the page's own ground. In
+    // a sheet the two pass into each other, in the fast duration.
+    expect(css).toMatch(/:root:is\(\[data-in-page-rest="through"\], \[data-in-page-rest="quick"\]\)::view-transition-old\(\*\),\s*:root:is\(\[data-in-page-rest="through"\], \[data-in-page-rest="quick"\]\)::view-transition-new\(\*\) \{\s*animation-duration: var\(--duration-fast\);/);
+    expect(css).toMatch(/:root\[data-in-page-rest="through"\]::view-transition \{\s*background: var\(--in-page-ground\);/);
+    expect(css).toMatch(/:root\[data-in-page-rest="through"\]::view-transition-old\(root\) \{\s*animation: in-page-rest-out var\(--duration-instant\) var\(--ease-house\) both;/);
+    expect(css).toMatch(/:root\[data-in-page-rest="through"\]::view-transition-new\(root\) \{\s*animation: in-page-rest-in var\(--duration-fast\) var\(--ease-house\) 60ms both;/);
   });
 });
 

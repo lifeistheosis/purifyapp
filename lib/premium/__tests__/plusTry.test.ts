@@ -123,8 +123,8 @@ describe("the Plus page's tiles", () => {
 
   it("grow into the part's own screen and fold back into their place (the update notes' N72)", () => {
     // The tile that was tapped is what the screen's window grows out of, and the bars and the plans stay over both.
-    expect(host).toContain("movePage(open, { grows: [from], glides: standing(from), into: tryWindow });");
-    expect(host).toContain("from ? { grows: [from], glides: standing(from), into: () => tile()?.firstElementChild } : {},");
+    expect(host).toContain("movePage(open, { grows: [from], glides: standing(from), into: tryWindow, ...around(from) });");
+    expect(host).toContain("from ? { grows: [from], glides: standing(from), into: () => tile()?.firstElementChild, ...around(from) } : {},");
     expect(bare("components/billing/PlusParts.tsx")).toContain("onClick={(e) => onTry(row.id, e.currentTarget)}");
     // The part's file is read first, so what the tile grows into is there, and a slow one is not waited for.
     expect(host).toContain("Promise.race([readTryScreen(next), new Promise((resolve) => setTimeout(resolve, HOLD_MS))])");
@@ -138,7 +138,10 @@ describe("the Plus page's tiles", () => {
     // One dock, after the list and after a preview alike.
     expect(sheet.match(/<PlansDock\b/g)).toHaveLength(1);
     expect(sheet.indexOf("<PlusTryPage")).toBeLessThan(sheet.indexOf("<PlansDock"));
-    expect(screen).toMatch(/<Beside wide=\{wide\} trying>[\s\S]*<TryingOnScreen tryer=\{tryer\} owned=\{owned !== null\} \/>[\s\S]*<Foot wide=\{wide\}>\{children\}<\/Foot>/);
+    // The one dock, keyed: drawn anew, its picture faded out as the tile grew, and the tiles beside it were seen over the plans.
+    expect(screen).toMatch(/const foot = \(\s*<Foot key="foot" wide=\{wide\}>\s*\{children\}\s*<\/Foot>\s*\);/);
+    expect(screen).toMatch(/<Beside wide=\{wide\} trying>[\s\S]*?<TryingOnScreen tryer=\{tryer\} owned=\{owned !== null\} \/>\s*<\/div>\s*\{foot\}\s*<\/Beside>/);
+    expect(screen.match(/<Foot /g)).toHaveLength(1);
     // On a phone the two plans step back behind the button meanwhile; what the button commits to never does.
     const css = code("app/globals.css");
     expect(css).toMatch(/\[data-plus-trying\] \[data-dock-held\] \{\s*--plans-back: 1;/);
@@ -146,6 +149,24 @@ describe("the Plus page's tiles", () => {
     const dock = bare("components/billing/KeptPaywall.tsx");
     const pay = dock.slice(dock.indexOf("pay={", dock.indexOf("export function PlansDock")), dock.indexOf("export function PlansWaiting"));
     for (const stays of ["{[terms, renews, cancel].filter(Boolean).join(\" \")}", "onRestore", 'doc="terms"', 'doc="privacy"']) expect(pay, stays).toContain(stays);
+  });
+
+  it("pass under the bars and the plans as they grow and fold, over the page's own ground", () => {
+    // The page's own bars only where the page is what is seen: over a page dimmed by the sheet they came up bright.
+    expect(host).toContain("const head = sheet ? [sheet.firstElementChild].filter((el) => el !== null) : stuckOver(from);");
+    expect(host).toContain('return page ? { rest: "through", ground: getComputedStyle(page).backgroundColor } : { rest: "quick" };');
+    // The dock is shown as it is meanwhile: under a still picture of it, its plans stepping back were read twice.
+    const css = code("app/globals.css");
+    expect(css).toMatch(/\[data-plans-dock\] \{\s*view-transition-class: plans-dock;/);
+    expect(css).toMatch(/:root\[data-in-page\]::view-transition-old\(\*\.plans-dock\) \{\s*display: none;/);
+    expect(css).toMatch(/:root\[data-in-page\]::view-transition-new\(\*\.plans-dock\) \{\s*animation: none;/);
+  });
+
+  it("stand on a page as tall as the room between the bars, the dock at its foot over a short part too", () => {
+    expect(bare("components/billing/KeptPaywall.tsx")).toContain('className="dark-island flex min-h-[calc(100dvh-72px)] flex-col bg-page text-ink"');
+    expect(code("app/globals.css")).toMatch(/main\.safe-pb :is\(\.dark-island, \.items-center\.justify-center\):is\([^{]*100dvh-72px[^{]*\{\s*min-height: calc\(100dvh - var\(--inset-top\)/);
+    const screen = bare("components/billing/PlusPaywall.tsx");
+    expect(screen.match(/cn\(MAIN, "grow/g)).toHaveLength(2);
   });
 
   it("show Ambience's sounds in its live look, as the ambience sheet draws them, and not as a cloud of pills", () => {

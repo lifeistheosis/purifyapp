@@ -385,21 +385,27 @@ export function TierScreen({
   const wide = place === "web";
   const wordFirst = word || owned === "pro" || (owned === "plus" && tier === "plus");
 
+  // Keyed: with the list or with a part open it is the one dock. Drawn anew, its picture faded out while the tile grew, and the
+  // tiles beside it were seen over the plans and the button for a tenth of a second.
+  const foot = (
+    <Foot key="foot" wide={wide}>
+      {children}
+    </Foot>
+  );
   // A part being tried (r3-07 A): its screen in place of the list, the plans still held at the foot.
   if (tier === "plus" && tryer.row) {
     return (
       <PaywallScreen>
         <Beside wide={wide} trying>
-          <div className={MAIN}>
+          <div className={cn(MAIN, "grow")}>
             <TryingOnScreen tryer={tryer} owned={owned !== null} />
           </div>
-          <Foot wide={wide}>{children}</Foot>
+          {foot}
         </Beside>
       </PaywallScreen>
     );
   }
 
-  const foot = <Foot wide={wide}>{children}</Foot>;
   return (
     <PaywallScreen>
       <Beside wide={wide}>
@@ -419,7 +425,7 @@ export function TierScreen({
 
         {/* Each part of Plus, shown (components/billing/PlusParts.tsx): the whole tile the way to try it. Pro keeps its
             rows, with the terms of the EIKON Box under them. Then why Plus exists, and what readers say, before the plans. */}
-        <section ref={list} className={cn(MAIN, "px-5 pt-5")}>
+        <section ref={list} className={cn(MAIN, "grow px-5 pt-5")}>
           {tier === "pro" ? <ProRows rows={PRO_SOLD_ROWS} /> : <PlusParts onTry={tryer.start} />}
           {tier === "plus" && place === "web" ? <p className="ui-caption mt-4">{t("plus.promise.supporters")}</p> : null}
           <KeptCard className="mt-8" />
@@ -432,7 +438,7 @@ export function TierScreen({
   );
 }
 
-/** The page's own column: a phone's width on a phone, and the left of the two on the website's computer page. */
+/** The page's own column: a phone's width on a phone, and the left of the two on the website's computer page. Its last part takes what room is left (`grow`), so the dock is at the screen's foot over a short page too. */
 const MAIN = "mx-auto w-full max-w-[600px] lg:col-start-1 lg:max-w-none";
 
 /**

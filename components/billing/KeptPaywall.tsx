@@ -51,29 +51,17 @@ import { END_PX, stepAway, type Away } from "@/lib/ui/scrollAway";
 
 /** The whole screen, wherever it stands: dark on every palette. */
 export function PaywallScreen({ children }: { children: ReactNode }) {
-  // No safe-pt here: the app layout's <main> already pads past the status
-  // bar, and stacking a second inset opened a dead band above the hero
-  // (owner report, 2026-07-12 screenshot).
+  // No safe-pt here: the app layout's <main> already pads past the status bar, and stacking a second inset opened a dead band
+  // above the name (owner report, 2026-07-12 screenshot).
   //
-  // min-h-full, NOT min-h-[100dvh], and it is the same mistake one level down.
-  // This renders inside <main class="flex-1 safe-pt safe-pb">, which on native
-  // already reserves the status bar at the top and the tab bar plus home
-  // indicator at the bottom. Demanding a full viewport INSIDE that padding
-  // makes the page 100dvh plus roughly 150px, so the screen always scrolls and
-  // the buy button is always below the fold, on every phone, no matter how
-  // short the copy is. That is the primary call to action on the only screen
-  // that asks anyone for money.
-  //
-  // `full` resolves against the padded content box instead, which is what
-  // "fill the screen" actually means here. Where the parent has no definite
-  // height it degrades to auto, which is harmless: the content is what sizes
-  // the page, and nothing is pushed off it. Since 1.8 the action is held at
-  // the bottom besides (the plans dock is sticky), so it is in view however
-  // far the features go.
+  // As tall as the room between the bars, and no taller: in the apps app/globals.css says what that room is for a page that is
+  // dark in every look ("A short page in the apps does not scroll"). A full screen's height inside the frame's own padding put
+  // the buy button under the fold on every phone; `min-h-full`, which stood here until the update notes' N72, was no height at
+  // all, and a part of Plus opened by a member in a light look ended over a strip of the light page.
   //
   // A dark island: the screen is black on every palette, Parchment's too. And no look draws its picture at the foot here
   // (data-no-room, app/globals.css): it lay over the terms and Restore, which have to be read beside the button.
-  return <div data-no-room="" className="dark-island flex min-h-full flex-col bg-page text-ink">{children}</div>;
+  return <div data-no-room="" className="dark-island flex min-h-[calc(100dvh-72px)] flex-col bg-page text-ink">{children}</div>;
 }
 
 /** The page's name and its line, with the choice of Plus or Pro (`children`) at the end of the name's own line, or under the two with large letters. */

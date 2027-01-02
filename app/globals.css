@@ -6789,6 +6789,18 @@ body[data-bars-screen][data-bars-away] [data-plans-dock].on-tab-bar::after {
  transition: none;
 }
 
+/* While a part opens out of its tile or folds back, the dock is shown as it is, over what moves: its plans step back by their
+   own movement (below), and under a still picture of them they were read twice. */
+[data-plans-dock] {
+ view-transition-class: plans-dock;
+}
+:root[data-in-page]::view-transition-old(*.plans-dock) {
+ display: none;
+}
+:root[data-in-page]::view-transition-new(*.plans-dock) {
+ animation: none;
+}
+
 /* The plans step back behind their button while the reader goes down through the parts of Plus, and on a phone while one is
    being tried: on a page of the apps with the tab bar and under the same finger (lib/ui/followFinger.ts holds every movement
    this turn starts), in a sheet and on the website by the same rule from their own scroll (`data-dock-away`). The button, the
@@ -8626,6 +8638,23 @@ html[data-reading-mode="parchment"]:has(.tf) [data-appnav][data-bar-covers] {
 @keyframes in-page-rest-in {
  from { opacity: 0; }
  to { opacity: 1; }
+}
+/* A move that brings another page of words into the same place (MoveParts.rest; a part of Plus opening out of its tile, N72).
+   "through": what leaves is gone before what comes is read, as on a page switch, over the page's own ground. "quick", in a
+   sheet: the two pass into each other in the fast duration. The part that grows keeps its ground the whole way, its old words
+   passing into its new ones, so the eye has one thing to follow. */
+:root:is([data-in-page-rest="through"], [data-in-page-rest="quick"])::view-transition-old(*),
+:root:is([data-in-page-rest="through"], [data-in-page-rest="quick"])::view-transition-new(*) {
+ animation-duration: var(--duration-fast);
+}
+:root[data-in-page-rest="through"]::view-transition {
+ background: var(--in-page-ground);
+}
+:root[data-in-page-rest="through"]::view-transition-old(root) {
+ animation: in-page-rest-out var(--duration-instant) var(--ease-house) both;
+}
+:root[data-in-page-rest="through"]::view-transition-new(root) {
+ animation: in-page-rest-in var(--duration-fast) var(--ease-house) 60ms both;
 }
 /* A part that leaves (a card dismissed) folds away from its foot as what
    followed it glides up into its place, and a part that comes is let down

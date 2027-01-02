@@ -40,7 +40,7 @@ import { nextTryRow, trySoundOf } from "@/lib/premium/plusTry";
 import { beginTry, endTrySound, useTrySound } from "@/lib/premium/plusTrySound";
 import { plusRowsLedBy, rowsHere, type PlusRow } from "@/lib/premium/plusRows";
 import { useDesktopApp } from "@/lib/desktop/useDesktopApp";
-import { HOLD_MS, canMoveInPage, movePage, stuckOver } from "@/lib/ui/inPageMove";
+import { HOLD_MS, canMoveInPage, movePage, stuckOver, type MoveParts } from "@/lib/ui/inPageMove";
 
 import { TryWindow } from "./plusTry/TryKit";
 
@@ -161,19 +161,26 @@ export function usePlusTry(lead: string | null | undefined, list: RefObject<HTML
 const tryWindow = () => document.querySelector<HTMLElement>("[data-plus-try] [data-plus-try-window]");
 
 /**
- * What stands over the page while a tile grows or folds: the bars at its head (in the sheet, the sheet's own) and the plans at
- * its foot, each in its own picture, so the tile passes under them.
+ * What stands over the page while a tile grows or folds: the bars at its head (in a sheet, the sheet's own alone: the page's
+ * are under the dimmed page, and would come up bright over it) and the plans at its foot, each in its own picture, so the tile
+ * passes under them.
  */
 const standing = (from: Element | null): Element[] => {
   const sheet = from?.closest(".ui-sheet");
-  const over = [...stuckOver(from), ...(sheet?.firstElementChild ? [sheet.firstElementChild] : []), ...(sheet ?? document).querySelectorAll("[data-plans-dock]")];
-  return over.filter((el) => !from?.contains(el));
+  const head = sheet ? [sheet.firstElementChild].filter((el) => el !== null) : stuckOver(from);
+  return [...head, ...(sheet ?? document).querySelectorAll("[data-plans-dock]")].filter((el) => !from?.contains(el));
+};
+
+/** What is around the tile gives way at once: over the page's own ground (the paywall's, Dark's in every look), and in a sheet, which stands over another page, across it. */
+const around = (from: Element): Pick<MoveParts, "rest" | "ground"> => {
+  const page = from.closest(".ui-sheet") ? null : from.closest(".dark-island");
+  return page ? { rest: "through", ground: getComputedStyle(page).backgroundColor } : { rest: "quick" };
 };
 
 /** The change that opens a feature's screen: out of its tile where one was tapped, and across from another feature's screen. */
 export function moveToTry(from: HTMLElement | null | undefined, open: () => void): void {
   if (!from || !canMoveInPage()) return movePage(open);
-  movePage(open, { grows: [from], glides: standing(from), into: tryWindow });
+  movePage(open, { grows: [from], glides: standing(from), into: tryWindow, ...around(from) });
 }
 
 /** The way back: the list again, at the row that was tried, its screen folding into the row's own tile. */
@@ -191,7 +198,7 @@ export function moveFromTry(list: RefObject<HTMLElement | null>, was: string | n
       flushSync(close);
       tile()?.scrollIntoView({ block: "center" });
     },
-    from ? { grows: [from], glides: standing(from), into: () => tile()?.firstElementChild } : {},
+    from ? { grows: [from], glides: standing(from), into: () => tile()?.firstElementChild, ...around(from) } : {},
   );
 }
 
