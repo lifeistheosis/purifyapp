@@ -2497,9 +2497,10 @@ await section(26, async () => {
 // The owner's pick A of r3-20, "Straight into the book" (his note 65: "just
 // go straight into the book when you click the Bible"): the Bible tab opens
 // the chapter the reader left, at the verse, and John 1 with nothing read;
-// the chapter's title and the name on its pill open one books sheet (the
-// search, both Testaments as one list, the book being read open at its
-// chapters, today's readings, the plans and the journal at its foot); and
+// the chapter's title and the name on its pill open one picker (since 2.1
+// components/bible/picker/, his note 4: the picked book on top with its icon,
+// both Testaments as one list, the picked book's chapters beside it, one
+// field for a book or a verse, today's readings at its foot); and
 // /bible stays the whole list, its picture, the day's readings and every
 // book, the two Testaments side by side, with no switch between them. And his note 68: the verse a reader stopped at is
 // kept, leaving by any tap writes nothing, and a landing keeps its verse.
@@ -2599,57 +2600,82 @@ await section(27, async () => {
     must(opened?.book === "john" && opened?.chapter === 1 && opened?.verse === 1, `the place is John 1 from its top (${JSON.stringify(opened)})`);
     await page.screenshot({ path: path.join(SHOTS, "bible-tab-first.png") });
 
-    // The books from the title: the sheet opens on John, John 1 lit.
+    // The picker from the title (note 4): John on top with its icon, every book beside its chapters, John 1 lit.
+    const PICKER = "[data-books-sheet] [data-open-book]";
+    const picker = () =>
+      page.evaluate(() => {
+        const d = document.querySelector("[data-books-sheet]")?.closest("[role=dialog]");
+        if (!d) return null;
+        const list = d.querySelector("[data-books-sheet]");
+        const chapters = d.querySelector("[data-book-chapters]");
+        const seen = (el, box) => {
+          const r = el?.getBoundingClientRect();
+          const b = box?.getBoundingClientRect();
+          return !!r && !!b && r.top >= b.top - 1 && r.bottom <= b.bottom + 1;
+        };
+        const open = list.querySelector("[data-open-book]");
+        const lit = chapters?.querySelector("[aria-current='page']");
+        return {
+          title: d.getAttribute("aria-label"),
+          name: d.querySelector("h2")?.textContent.trim() ?? "",
+          icon: [...d.querySelectorAll(".bp-icon img")].every((i) => i.complete && i.naturalWidth > 0),
+          field: !!d.querySelector("[data-search-field] input"),
+          version: !!d.querySelector("[data-books-version]"),
+          headings: [...list.querySelectorAll("h3")].map((h) => h.textContent.trim()),
+          switch: d.querySelectorAll("[role=tablist], [role=tab]").length,
+          books: list.querySelectorAll("[data-book]").length,
+          open: open?.getAttribute("data-book") ?? null,
+          openSeen: seen(open, list),
+          chapters: chapters?.getAttribute("data-book-chapters") ?? null,
+          count: chapters?.querySelectorAll("ol button").length ?? 0,
+          lit: lit?.textContent?.trim() ?? null,
+          litSeen: seen(lit, chapters),
+          beside: !!chapters && chapters.getBoundingClientRect().left >= list.getBoundingClientRect().right - 1,
+          doors: [...d.querySelectorAll("[data-books-doors] a")].map((a) => ({ href: a.getAttribute("href"), text: a.textContent.trim() })),
+        };
+      });
     await tap(page.locator("[data-title-books]"));
-    await page.waitForFunction(() => document.querySelector("[data-books-sheet]"), null, { timeout: 10000 }).catch(() => {});
+    await page.waitForFunction((s) => document.querySelector(s), PICKER, { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(700);
-    const sheet = await page.evaluate(() => {
-      const d = document.querySelector("[data-books-sheet]")?.closest("[role=dialog]");
-      if (!d) return null;
-      const open = d.querySelector("[data-open-book]");
-      const lit = d.querySelector("[aria-current='page']");
-      const body = d.querySelector("[data-books-sheet]").parentElement.getBoundingClientRect();
-      const grid = open?.nextElementSibling?.getBoundingClientRect();
-      return {
-        title: d.getAttribute("aria-label"),
-        search: !!d.querySelector("[data-bible-search-open]"),
-        headings: [...d.querySelectorAll("[data-books-sheet] h2")].map((h) => h.textContent.trim()),
-        switch: d.querySelectorAll("[role=tablist], [role=tab]").length,
-        books: d.querySelectorAll("[data-book]").length,
-        open: open?.getAttribute("data-book") ?? null,
-        lit: lit?.textContent?.trim() ?? null,
-        litGlow: lit ? getComputedStyle(lit).boxShadow : "",
-        gridShown: !!grid && grid.top >= body.top - 1 && grid.bottom <= body.bottom + 1,
-        doors: [...d.querySelectorAll("[data-books-doors] a")].map((a) => ({ href: a.getAttribute("href"), text: a.textContent.trim() })),
-        gold: d.querySelectorAll("[class*='gold']").length,
-      };
-    });
-    must(!!sheet && sheet.title === `${en["bible.books.john"]} 1` && sheet.search, `the title opens the books sheet, named for the chapter, with the Bible's search (${sheet?.title})`);
-    must(!!sheet && sheet.headings.join(" | ") === `${en["bible.theOldTestament"]} | ${en["bible.theNewTestament"]}` && sheet.switch === 0 && sheet.books === 78, `both Testaments as one list, all 78 books, and no switch (${sheet?.headings.join(" | ")}; ${sheet?.books} books; ${sheet?.switch} tabs)`);
-    must(!!sheet && sheet.open === "john" && sheet.lit === "1" && sheet.gridShown, `opened at John, its chapters whole on the screen, the one being read lit (${sheet?.open}, ${sheet?.lit})`);
-    must(!!sheet && /rgba?\(255, 255, 255/.test(sheet.litGlow) && sheet.gold === 0, `lit white with its soft glow, and nothing gold (${sheet?.litGlow})`);
-    must(
-      !!sheet && sheet.doors.length === 3 && /^\/bible\/[a-z0-9-]+\/\d+\/?#v\d+$/.test(sheet.doors[0].href) && sheet.doors[0].text === en["readingsFlow.startLabel"] && bare(sheet.doors[1].href) === "/plans" && sheet.doors[1].text === en["plans.title"] && bare(sheet.doors[2].href) === "/journal" && sheet.doors[2].text === en["journal.title"],
-      `at its foot today's readings, the plans and the journal (${sheet?.doors.map((d) => `${d.text} ${d.href}`).join(", ")})`,
-    );
+    const sheet = await picker();
+    must(!!sheet && sheet.title === `${en["bible.books.john"]} 1` && sheet.name === en["bible.books.john"] && sheet.icon && sheet.field && sheet.version, `the title opens the picker on John, its icon there, with one field and the version (${sheet?.title}; ${sheet?.name})`);
+    must(!!sheet && sheet.headings.join(" | ") === `${en["bible.oldTestamentShort"]} | ${en["bible.newTestamentShort"]}` && sheet.switch === 0 && sheet.books === 78, `both Testaments as one list, all 78 books, and no switch (${sheet?.headings.join(" | ")}; ${sheet?.books} books; ${sheet?.switch} tabs)`);
+    must(!!sheet && sheet.open === "john" && sheet.openSeen && sheet.chapters === "john" && sheet.count === 21 && sheet.beside && sheet.lit === "1" && sheet.litSeen, `John picked in the list and its 21 chapters beside it, the one being read lit (${sheet?.open}, ${sheet?.count}, ${sheet?.lit})`);
+    must(!!sheet && sheet.doors.length === 1 && /^\/bible\/[a-z0-9-]+\/\d+\/?#v\d+$/.test(sheet.doors[0].href) && sheet.doors[0].text.startsWith(en["readingsFlow.startLabel"]), `at its foot today's readings alone (${sheet?.doors.map((d) => `${d.text} ${d.href}`).join(", ")})`);
     await page.screenshot({ path: path.join(SHOTS, "bible-books-sheet.png") });
 
-    // Another book opens its grid in its place, and a chapter goes there.
+    // Another book lays its chapters beside the list, and a chapter goes there.
     await tap(page.locator("[data-books-sheet] [data-book='romans']"));
     await page.waitForTimeout(500);
-    await tap(page.locator("[data-books-sheet] [data-open-book] + ul li").nth(7));
+    const romans = await picker();
+    must(romans?.name === en["bible.books.romans"] && romans.chapters === "romans" && romans.count === 16 && romans.lit === null, `a tap on Romans names it on top and lays its 16 chapters beside the list, none lit (${romans?.name}, ${romans?.count}, ${romans?.lit})`);
+    await tap(page.locator(`[data-book-chapters='romans'] button[aria-label="${en["bible.chapterN"].replace("{n}", "8")}"]`));
     await page.waitForFunction(() => location.pathname.startsWith("/bible/romans/8"), null, { timeout: 15000 }).catch(() => {});
-    must((await where(page)).path.startsWith("/bible/romans/8"), `Romans opens at its chapters, and 8 goes to Romans 8 (${(await where(page)).path})`);
+    must((await where(page)).path.startsWith("/bible/romans/8"), `and 8 goes to Romans 8 (${(await where(page)).path})`);
 
     // And from the pill's name, the same sheet, now on Romans 8.
     await versesDrawn(page);
     await page.waitForTimeout(900);
     const pillName = en["bible.pickChapterCurrentAria"].replace("{book}", en["bible.books.romans"]).replace("{chapter}", "8");
     await tap(page.locator(`[data-reader-pill] button[aria-label="${pillName}"]`));
-    await page.waitForFunction(() => document.querySelector("[data-books-sheet] [data-open-book]"), null, { timeout: 10000 }).catch(() => {});
+    await page.waitForFunction((s) => document.querySelector(s), PICKER, { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(600);
-    const fromPill = await page.evaluate(() => ({ open: document.querySelector("[data-books-sheet] [data-open-book]")?.getAttribute("data-book") ?? null, lit: document.querySelector("[data-books-sheet] [aria-current='page']")?.textContent?.trim() ?? null }));
-    must(fromPill.open === "romans" && fromPill.lit === "8", `the pill's name opens the same sheet, on Romans 8 (${fromPill.open} ${fromPill.lit})`);
+    const fromPill = await picker();
+    must(fromPill?.open === "romans" && fromPill.lit === "8", `the pill's name opens the same picker, on Romans 8 (${fromPill?.open} ${fromPill?.lit})`);
+    // The field: where the reader was first, then the verse that is typed, and a tap lands on it.
+    await tap(page.locator("[role=dialog] [data-search-field] input"));
+    await page.waitForTimeout(500);
+    const was = await page.evaluate(() => [...document.querySelectorAll("[data-book-found] li")].map((li) => li.textContent.replace(/\s+/g, " ").trim()));
+    must(was.length > 0 && was[0].startsWith(`${en["bible.books.john"]} 1`), `the field, before a word, shows where the reader was (${was.join(" | ")})`);
+    await page.keyboard.type("jn 3 16");
+    await page.waitForTimeout(300);
+    const hit = page.locator("[data-book-hit]").first();
+    must((await hit.textContent().catch(() => "")).includes(`${en["bible.books.john"]} 3:16`), `"jn 3 16" finds John 3:16 (${squeeze(await hit.textContent().catch(() => ""))})`);
+    await tap(hit);
+    await page.waitForFunction(() => location.pathname.startsWith("/bible/john/3") && document.getElementById("v16"), null, { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(1200);
+    const landed = await atLine(page, 16);
+    must((await where(page)).path.startsWith("/bible/john/3") && landed.off !== null && Math.abs(landed.off) < 420, `and a tap lands on it (${(await where(page)).path}, the verse ${landed.off}px from the line)`);
     await page.keyboard.press("Escape");
     must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
     await ctx.close();
