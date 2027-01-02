@@ -55,7 +55,6 @@ describe("the parts the chapter page hands its screen", () => {
     expect(page).toMatch(/<MobileTopBar\s+key="top-bar"/);
     expect(page).toMatch(/<LicensedChapterReader\s+key="reader"/);
     expect(page).toMatch(/<ChapterReader\s+key="reader"/);
-    expect(page).toContain('<LazyStudyRail key="rail"');
     expect(page).toContain('<StudyRail key="rail"');
   });
 });

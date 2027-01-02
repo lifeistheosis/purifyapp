@@ -13,6 +13,8 @@
 #             record.py record --voice af_heart --chapter genesis/1 --batch listen-batches/history/pentecost.json --out out
 #   report  measures what was recorded, beside Heart's New Testament
 #             record.py report --out out
+#   code    fetches the pinned code Charlotte's and George's engine is run from
+#             record.py code --to ~/ming-code
 #   where   the bucket and key a recording goes to
 #
 # What a recording is, each part measured on Heart's New Testament where the
@@ -147,11 +149,28 @@ def engine_of(voice):
 
 
 def pinned(repo_rev):
-    """A model's files at its pinned revision, fetched once into the Hugging Face cache."""
+    """A model's files at its pinned revision, fetched once into the Hugging Face cache. Asked for again after a wait
+    where the site is busy: twenty runners ask at once."""
     from huggingface_hub import snapshot_download
 
     repo, rev = repo_rev
-    return snapshot_download(repo, revision=rev)
+    for wait in (20, 60, 120, None):
+        try:
+            return snapshot_download(repo, revision=rev)
+        except Exception as why:
+            if wait is None:
+                raise
+            print(f"{repo}: {type(why).__name__}, asked again in {wait} s", flush=True)
+            time.sleep(wait)
+
+
+def fetch_code(to):
+    """Ming-3.0-tts's code at its pinned commit (MING_CODE), and nothing else of its history."""
+    url, commit = MING_CODE
+    Path(to).mkdir(parents=True, exist_ok=True)
+    for args in (["init", "-q"], ["fetch", "-q", "--depth", "1", url, commit], ["checkout", "-q", commit]):
+        subprocess.run(["git", *args], cwd=to, check=True)
+    print(f"{url} at {commit}")
 
 
 def as_samples(y):
@@ -567,7 +586,10 @@ def make_plan(run, batches_dir):
 
     # A shard is one engine's, so a runner sets up one engine.
     engines = sorted({engine_of(i["voice"]) for i in items}, key=ENGINES.index)
-    if mode == "dry":
+    if mode == "dry" and run.get("each"):
+        # A runner for each recording: a few chapters in the slow engines, wanted within the hour.
+        shards = [(engine_of(i["voice"]), [i]) for i in items]
+    elif mode == "dry":
         voices = sorted({i["voice"] for i in items})
         shards = [(engine_of(v), [i for i in items if i["voice"] == v]) for v in voices]
     else:
@@ -621,7 +643,10 @@ def cmd_plan(a):
     print(f"{plan['mode']} run {plan['run']}: {plan['hoursOfSound']} hours of sound, about {plan['runnerHours']} runner hours at {plan['rtf']}x, {len(plan['shards'])} shards, the longest {max(s['hours'] for s in plan['shards'])} h, about {plan['expectedHours']} h from start to end")
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
-            f.write(f"shards={json.dumps([s['shard'] for s in plan['shards']])}\n")
+            # Each shard with its engine, which is what its runner sets up, and how many run at once: the free runners are
+            # shared with the apps' builds and the gate, so a long run takes a part of them ("atOnce").
+            f.write(f"shards={json.dumps([{'shard': s['shard'], 'engine': s['engine']} for s in plan['shards']])}\n")
+            f.write(f"at_once={min(MAX_PARALLEL, int(run.get('atOnce', MAX_PARALLEL)))}\n")
             f.write(f"mode={plan['mode']}\nmodel={plan['model']}\n")
             # Whether the run sends any voice to the private bucket, whose name is a fifth secret.
             f.write(f"plus={'true' if any(v != 'af_heart' for v in plan['voices']) else 'false'}\n")
@@ -823,9 +848,10 @@ def cmd_report(a):
         if "_heart" in mp3.parts:
             continue
         timings = json.loads(mp3.with_suffix(".json").read_text(encoding="utf-8"))
-        parts = mp3.relative_to(out).with_suffix("").as_posix().split("/")
+        # Heart's own are at the top, each other voice's under its name (place, above).
+        parts = mp3.relative_to(out).with_suffix("").as_posix().removeprefix(VOICES[timings["voice"]]["prefix"]).split("/")
         kind, rid = parts[0], "/".join(parts[1:])
-        read =sum(words(v["text"]) for v in timings["verses"]) if kind == "read" else None
+        read = sum(words(v["text"]) for v in timings["verses"]) if kind == "read" else None
         row = describe(mp3, timings, read)
         row.update(voice=timings["voice"], id=rid)
         if heart and kind == "read" and rid == a.heart:
@@ -889,6 +915,8 @@ def main():
     rp = sub.add_parser("report")
     rp.add_argument("--out", required=True)
     rp.add_argument("--heart", help="a New Testament chapter of Heart's to measure beside, as john/1")
+    cd = sub.add_parser("code", help="fetch the pinned code Charlotte and George are spoken with")
+    cd.add_argument("--to", required=True)
     wh = sub.add_parser("where")
     wh.add_argument("--voice", choices=sorted(VOICES), required=True)
     wh.add_argument("--chapter")
@@ -902,6 +930,8 @@ def main():
         cmd_record(a)
     elif a.cmd == "report":
         cmd_report(a)
+    elif a.cmd == "code":
+        fetch_code(a.to)
     else:
         item = {"voice": a.voice, "kind": "chapter" if a.chapter else "batch", "id": a.chapter or a.batch}
         which, key = target(item)

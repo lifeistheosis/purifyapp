@@ -38,10 +38,13 @@ export function plain(s: string): string {
   return plainWords(s).join(" ");
 }
 
-/** The words without a saint's title: "St. James" is james. A title typed alone stays, being all there is. */
+/**
+ * The words without a saint's title: "St. James" is james. One at the end of
+ * the line stands before no name and is a word like the others ("praying to
+ * saints"), and so is one typed alone.
+ */
 export function pastTitle(words: readonly string[]): string[] {
-  const rest = words.filter((w) => w !== TITLE && !SAINT.has(w));
-  return rest.length ? rest : [...words];
+  return words.filter((w, i) => i === words.length - 1 || (w !== TITLE && !SAINT.has(w)));
 }
 
 /** The words of honour the library writes before a saint's own name (lib/profile/patrons.ts, ownName, letters by them too). */
@@ -98,4 +101,27 @@ export function everyWord(typed: readonly string[], text: readonly string[]): bo
 /** Whether a line stands in a text, both as plain() writes them, from the start of a word. */
 export function standsIn(line: string, text: string): boolean {
   return line.length > 0 && ` ${text}`.includes(` ${line}`);
+}
+
+/**
+ * The little words of a question, which name nothing: "what is confession",
+ * "how do I delete my account". They are looked for as they stand first, and
+ * passed over only when nothing answers with them. English alone, as the
+ * library is; the single letters are what is left of "what's" and "don't".
+ */
+const LITTLE = new Set(
+  "a an the of to in on at for from with by about into and or but as if is are was were be been am do does did can could should would will shall may might must has have had i me my we us our you your he him his she her it its they them their this that these those there here what who whom whose when where why how which not no so than then just also please tell show find get need want s t m d re ve ll".split(" "),
+);
+/** And with them the words that everything here is: "why do Orthodox pray to saints" asks for "pray saints". */
+const OF_HERE = new Set("orthodox orthodoxy eastern christian christians christianity church churches purify app people".split(" "));
+
+export const isLittle = (word: string): boolean => LITTLE.has(word);
+
+/** What a question names, its little words passed over. Null when that is nothing, or all that was typed. */
+export function pastLittle(typed: string): string | null {
+  const words = plainWords(typed);
+  const named = words.filter((w) => !LITTLE.has(w));
+  const rest = named.filter((w) => !OF_HERE.has(w));
+  const left = rest.length ? rest : named;
+  return left.length && left.length < words.length ? left.join(" ") : null;
 }
