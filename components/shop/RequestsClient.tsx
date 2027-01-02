@@ -84,7 +84,7 @@ export function RequestsClient() {
         extra={
           <Link
             href="/shop/request"
-            className="tap-press inline-flex min-h-[44px] items-center rounded-pill border border-paper/20 px-6 font-sans text-ui font-semibold text-paper"
+            className="ui-quiet"
           >
             {t("shop.newRequest")}
           </Link>
@@ -105,15 +105,15 @@ export function RequestsClient() {
       </header>
       <div className="lg:mt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-5">
         <div>
-          <Link href="/shop/request" className="ui-card press-card mb-[18px] mt-4 flex min-h-11 items-center gap-3 px-3.5 py-3 lg:hidden">
+          <Link href="/shop/request" className="ui-card ui-row press-card mb-[18px] mt-4 lg:hidden">
             <span aria-hidden className="shop-well grid size-9 shrink-0 place-items-center rounded-full text-paper">
               <Plus size={18} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block font-sans text-ui font-semibold text-paper">{t("shop.newRequest")}</span>
-              <span className="block font-sans text-caption leading-snug text-paper/60">{t("shop.tellUsWhoYouRe")}</span>
+              <span className="block font-sans text-body font-semibold text-paper">{t("shop.newRequest")}</span>
+              <span className="block font-sans text-ui leading-[1.35] text-quiet">{t("shop.tellUsWhoYouRe")}</span>
             </span>
-            <ChevronRight size={16} className="shrink-0 text-paper/40 rtl:-scale-x-100" />
+            <ChevronRight size={16} className="shrink-0 text-quiet rtl:-scale-x-100" />
           </Link>
           {requests.length === 0 ? (
             <p className="mt-6 font-serif text-body leading-[1.65] text-paper/65 lg:mt-0">{t("shop.noRequestsYetWhenYou")}</p>

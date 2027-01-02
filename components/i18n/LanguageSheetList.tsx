@@ -47,8 +47,8 @@ export function LanguageSheetList({ locale, onSelect }: { locale: LocaleCode; on
           type="button"
           onClick={() => onSelect(l.code)}
           className={cn(
-            "flex min-h-11 w-full items-center gap-3 rounded-md border px-3 py-3 text-start transition-colors",
-            active ? "border-gold/45 bg-gold/15" : "border-transparent hover:bg-paper/[0.04]",
+            "ui-row",
+            active && "bg-fill",
           )}
         >
           {/* Each line is placed by the page's direction, so in Arabic and Urdu
@@ -58,17 +58,17 @@ export function LanguageSheetList({ locale, onSelect }: { locale: LocaleCode; on
               on their far side. */}
           <span className="min-w-0 flex-1">
             <span className="flex flex-wrap items-baseline gap-x-2">
-              <span lang={l.code} dir={textDir(l.code)} className="font-sans text-ui font-semibold text-paper">
+              <span lang={l.code} dir={textDir(l.code)} className="font-sans text-body font-semibold text-paper">
                 {l.nativeLabel}
               </span>
               {l.englishLabel !== l.nativeLabel ? (
-                <span lang="en" dir="ltr" className="font-sans text-caption text-paper/60">
+                <span lang="en" dir="ltr" className="font-sans text-ui text-quiet">
                   {l.englishLabel}
                 </span>
               ) : null}
             </span>
             {/* What the language covers, in its own words (lib/i18n/coverage.ts). */}
-            <span className="mt-0.5 block font-sans text-caption leading-snug text-paper/60">
+            <span className="mt-0.5 block font-sans text-ui leading-[1.35] text-quiet">
               <span lang={l.code} dir={textDir(l.code)} data-language-covers={l.code}>
                 {coverageWords(l.code)}
               </span>

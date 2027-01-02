@@ -25,12 +25,15 @@ describe("a row of Your rule", () => {
     expect(fs.readFileSync(path.join(process.cwd(), "components/prayers/NameForm.tsx"), "utf8")).toMatch(/expanded=\{open\}/);
   });
 
-  it("is padded by start and end, not left and right", () => {
-    const at = css.indexOf("\n.rule-way {");
+  it("is the one row, padded by start and end, not left and right", () => {
+    expect(fs.readFileSync(path.join(process.cwd(), "components/prayers/mine/WayRow.tsx"), "utf8")).toContain('className="ui-row rule-way"');
+    const pieces = fs.readFileSync(path.join(process.cwd(), "app/pieces.css"), "utf8");
+    const at = pieces.indexOf("\n .ui-row {");
     expect(at).toBeGreaterThan(-1);
-    const body = css.slice(css.indexOf("{", at) + 1, css.indexOf("}", at));
-    expect(body).toContain("padding-block: 11px;");
-    expect(body).toContain("padding-inline: 12px 14px;");
-    expect(body).not.toMatch(/(?:^|\n)\s*padding:|padding-(?:left|right):/);
+    const body = pieces.slice(pieces.indexOf("{", at) + 1, pieces.indexOf("}", at));
+    expect(body).toContain("padding-inline:");
+    expect(body).not.toMatch(/padding-(?:left|right):/);
+    // The stylesheet gives this row no padding of its own.
+    expect(css).not.toMatch(/\n\.rule-way \{[^}]*padding/);
   });
 });

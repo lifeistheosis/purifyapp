@@ -19,7 +19,7 @@ export function PlusMark({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 whitespace-nowrap rounded-pill border border-paper/15 px-2 py-0.5 font-sans text-[11px] font-semibold text-paper/60",
+        "inline-flex items-center gap-1 whitespace-nowrap rounded-pill bg-fill px-2 py-0.5 font-sans text-caption font-semibold text-quiet",
         className,
       )}
     >

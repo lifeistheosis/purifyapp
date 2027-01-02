@@ -66,7 +66,7 @@ export function ArrangeSheet({
                 // The button goes with the order it restored: the first door's move keeps the keyboard in the list.
                 listRef.current?.querySelector<HTMLButtonElement>("button:not([disabled])")?.focus({ preventScroll: true });
               }}
-              className="tap-press inline-flex min-h-11 w-full items-center justify-center rounded-pill px-4 font-sans text-detail font-semibold text-paper/80 ring-1 ring-inset ring-paper/15 hover:text-paper"
+              className="ui-quiet w-full"
             >
               {t("discover.restore")}
             </button>

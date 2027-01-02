@@ -25,17 +25,14 @@ export const PART_KEY: Record<MyRulePart, string> = {
  *
  * `value` is null until the device has said which part the page opens on
  * (the hour, the address): then neither part is lit, rather than Morning lit
- * and crossing to Evening a moment later (build 89 note 9). `still` sets the
- * part with no cross-fade, for that first setting; a reader's tap crosses.
+ * and crossing to Evening a moment later (build 89 note 9).
  */
 export function PartSwitch({
   value,
   onChange,
-  still = false,
 }: {
   value: MyRulePart | null;
   onChange: (part: MyRulePart) => void;
-  still?: boolean;
 }) {
   const { t } = useTranslate();
   const listRef = useRef<HTMLDivElement>(null);
@@ -51,7 +48,7 @@ export function PartSwitch({
   }
 
   return (
-    <div ref={listRef} role="tablist" aria-label={t("prayers.mine.partsLabel")} className="rule-track" data-still={still ? "" : undefined}>
+    <div ref={listRef} role="tablist" aria-label={t("prayers.mine.partsLabel")} className="ui-choice">
       {MY_RULE_PARTS.map((part, i) => {
         const on = part === value;
         return (
@@ -65,6 +62,7 @@ export function PartSwitch({
             tabIndex={on || (value === null && i === 0) ? 0 : -1}
             onClick={() => onChange(part)}
             onKeyDown={onKeyDown}
+            className="gap-2"
           >
             {part === "morning" ? <Sun size={17} className="shrink-0" /> : <Lampada size={17} className="shrink-0" />}
             <span className="truncate">{t(PART_KEY[part])}</span>

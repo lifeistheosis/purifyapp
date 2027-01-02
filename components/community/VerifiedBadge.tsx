@@ -82,7 +82,7 @@ export function VerifiedBadge({ size = 15 }: { size?: number }) {
       */}
       <span
         aria-hidden="true"
-        className="verified-tip absolute left-1/2 top-full z-20 mt-2 whitespace-nowrap rounded-md border border-paper/15 bg-night-soft px-2.5 py-1 font-sans text-eyebrow font-medium text-paper shadow-float"
+        className="verified-tip absolute left-1/2 top-full z-20 mt-2 ui-menu whitespace-nowrap rounded-[10px] px-2.5 py-1 font-sans text-caption font-medium"
       >
         {label}
       </span>

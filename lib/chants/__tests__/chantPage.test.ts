@@ -299,7 +299,7 @@ describe("every control keeps its place from the first frame (note 61)", () => {
     // The doors in B's Play row's place, over the icon's melted foot, drawn
     // over it so every tap reaches them.
     expect(html).toMatch(/<header class="chant-head under-topbar relative -mb-10 md:mb-0 /);
-    expect(html).toMatch(/<div role="tablist" aria-label="[^"]*" data-chant-control="doors" class="chant-doors relative z-\[1\] /);
+    expect(html).toMatch(/<div role="tablist" aria-label="[^"]*" data-chant-control="doors" class="ui-choice relative z-\[1\] /);
     const name = html.slice(html.indexOf('data-chant-control="name"'), html.indexOf("</header>"));
     expect(name).toMatch(/<p class="doctrine-shadow mt-\[7px\] line-clamp-2 [^"]*">[^<]*Mount Lebanon Orthodox Choir and Theodoros Vassilikos<\/p>/);
     expect(css).toMatch(/@media \(max-width: 767\.98px\) \{\s*\.chant-hero \{\s*aspect-ratio: 7 \/ 6;[\s\S]*?max-height: 30vh;\s*max-height: 30svh;/);

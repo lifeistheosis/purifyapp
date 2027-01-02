@@ -115,7 +115,7 @@ export function PathView({ path }: { path: View }) {
                   type="button"
                   aria-pressed={read}
                   onClick={() => toggle(i)}
-                  className="tap-press hit-44 mt-3 inline-grid h-9 items-center justify-items-center rounded-pill border border-paper/15 px-4 font-sans text-detail font-medium text-paper/75 hover:border-paper/35 hover:text-paper aria-pressed:border-paper/35 aria-pressed:text-paper"
+                  className="ui-quiet ui-small hit-44 mt-3 inline-grid justify-items-center aria-pressed:border-paper/35 aria-pressed:text-paper"
                 >
                   <span aria-hidden={read} className={`col-start-1 row-start-1 ${read ? "invisible" : ""}`}>
                     {t("paths.markRead")}

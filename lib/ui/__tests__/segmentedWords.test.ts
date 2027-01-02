@@ -32,19 +32,21 @@ const code = (file: string) =>
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/^\s*\/\/.*$/gm, "");
 
+const PIECES = fs.readFileSync(path.join(process.cwd(), "app/pieces.css"), "utf8");
 const ROWS = ["components/ui/SegmentedSwitch.tsx", "components/history/EventPartsNav.tsx"];
 
 describe("the segmented switch and the row that wears its look", () => {
   for (const file of ROWS) {
     it(`never cuts a word: ${file}`, () => {
       const c = code(file);
-      expect(c).toContain("auto-cols-[minmax(max-content,1fr)]");
+      // The one choice shares the row by what each word needs (app/pieces.css: flex 1, each at the least its own word and 44px).
+      expect(c).toMatch(/\bui-choice\b/);
+      expect(PIECES).toMatch(/\.ui-choice > li > \* \{\s*display: flex;\s*flex: 1;\s*min-width: 44px;/);
       expect(c).not.toMatch(/\bauto-cols-fr\b/);
       expect(c).not.toMatch(/\btruncate\b/);
       expect(c).not.toMatch(/text-ellipsis|line-clamp-1/);
       expect(c).toContain("whitespace-nowrap");
       expect(c).toMatch(/no-scrollbar[^"]*overflow-x-auto|overflow-x-auto[^"]*no-scrollbar/);
-      expect(c).toContain("min-w-11");
     });
   }
 });

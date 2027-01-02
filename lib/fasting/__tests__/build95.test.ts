@@ -26,10 +26,10 @@ describe("the Fast opens as a chapter opens", () => {
   });
 });
 
-describe("today leads, on the night", () => {
-  it("is the one dark island of the page, named with the calendar's own mark", () => {
-    expect(page.match(/\bdark-island\b/g)).toHaveLength(1);
-    expect(page).toMatch(/data-fast-today=""\s+className="ui-card dark-island /);
+describe("today leads", () => {
+  it("is the house's card in every look, named with the calendar's own mark", () => {
+    expect(page).not.toMatch(/\bdark-island\b/);
+    expect(page).toMatch(/data-fast-today=""\s+className="ui-card /);
     expect(page).toContain("<FastGlyph kind={todayFast.kind} size={22} />");
     // The day's own words, as the calendar has them, and what the day keeps from.
     expect(page).toContain("t(`calendar.fast.${todayFast.ruleId}.rule`)");

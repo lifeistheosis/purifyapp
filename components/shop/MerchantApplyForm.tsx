@@ -8,7 +8,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 
 const field =
-  "w-full rounded-md border border-paper/15 bg-night px-4 py-3 font-sans text-ui text-paper placeholder:text-paper/55 focus:outline-none focus:border-paper/40 focus:ring-1 focus:ring-paper/20";
+  "ui-field";
 const labelCls = "font-sans text-caption font-semibold text-paper/60";
 const check = "mt-1 h-4 w-4 rounded border-paper/30 bg-night accent-paper";
 
@@ -243,7 +243,7 @@ export function MerchantApplyForm() {
       <button
         type="submit"
         disabled={state === "busy"}
-        className="tap-press inline-flex min-h-[48px] items-center justify-center rounded-pill bg-paper px-8 font-sans text-ui font-semibold text-night hover:bg-paper/90 disabled:opacity-60"
+        className="ui-full"
       >
         {state === "busy" ? "Submitting…" : "Submit application"}
       </button>

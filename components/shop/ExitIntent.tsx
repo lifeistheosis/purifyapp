@@ -142,7 +142,7 @@ export function ExitIntent() {
         tabIndex={-1}
         aria-hidden
         onClick={() => setOpen(false)}
-        className="absolute inset-0 bg-night/60"
+        className="absolute inset-0 bg-[var(--scrim)]"
         style={{ opacity: 0 }}
       />
       <div
@@ -150,10 +150,10 @@ export function ExitIntent() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="exit-intent-title"
-        className="relative w-full max-w-[480px] rounded-2xl border border-paper/12 bg-night px-7 pb-7 pt-2 text-center shadow-float will-change-transform"
+        className="relative w-full max-w-[480px] ui-window px-7 pb-7 pt-2 text-center will-change-transform"
       >
         <div className="mb-3 flex cursor-grab touch-none select-none justify-center py-2 active:cursor-grabbing" {...grab}>
-          <span aria-hidden className="block h-1.5 w-11 rounded-full bg-paper/20" />
+          <span aria-hidden className="ui-handle" />
         </div>
         <h2 id="exit-intent-title" className="text-balance text-title-sm leading-tight text-paper">
           {t("shop.exitTitle")}
@@ -174,7 +174,7 @@ export function ExitIntent() {
               }}
               type="button"
               onClick={() => setOpen(false)}
-              className="col-span-2 inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-on-paper hover:bg-paper/90"
+              className="ui-full col-span-2 whitespace-nowrap"
             >
               {t("shop.exitClose")}
             </button>
@@ -183,7 +183,7 @@ export function ExitIntent() {
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="inline-flex min-h-11 items-center justify-center rounded-pill border border-paper/20 px-5 font-sans text-ui font-semibold text-paper hover:border-paper/40"
+                className="ui-quiet"
               >
                 {t("shop.exitNotNow")}
               </button>
@@ -195,7 +195,7 @@ export function ExitIntent() {
                   type="button"
                   onClick={() => void join()}
                   disabled={state === "saving"}
-                  className="inline-flex min-h-11 items-center justify-center rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-on-paper hover:bg-paper/90 disabled:opacity-60"
+                  className="ui-full"
                 >
                   {t("shop.exitJoin")}
                 </button>
@@ -206,7 +206,7 @@ export function ExitIntent() {
                   }}
                   href="/signup"
                   onClick={() => setOpen(false)}
-                  className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-on-paper hover:bg-paper/90"
+                  className="ui-full whitespace-nowrap"
                 >
                   {t("shop.exitSignup")}
                 </Link>

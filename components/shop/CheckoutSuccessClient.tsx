@@ -105,13 +105,13 @@ export function CheckoutSuccessClient() {
       <div className="purify-rise purify-rise-3 mt-8 flex flex-col justify-center gap-3 min-[430px]:flex-row min-[430px]:flex-wrap">
         <Link
           href="/shop/orders"
-          className="tap-press inline-flex min-h-[48px] items-center justify-center rounded-pill bg-paper px-7 font-sans text-ui font-semibold text-night hover:bg-paper/90"
+          className="ui-full"
         >
           {t("shop.trackYourOrder")}
         </Link>
         <Link
           href="/shop"
-          className="tap-press inline-flex min-h-[48px] items-center justify-center rounded-pill border border-paper/20 px-7 font-sans text-ui font-semibold text-paper hover:border-paper/40"
+          className="ui-quiet"
         >
           {t("shop.backToTheShop")}
         </Link>

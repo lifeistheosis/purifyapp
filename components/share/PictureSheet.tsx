@@ -114,7 +114,6 @@ const FONT_KEYS: Record<Font, string> = { serif: "bible.fontSerif", sans: "setti
 const SHAPE_KEYS: Record<Shape, string> = { story: "picture.shape.story", square: "picture.shape.square", post: "picture.shape.post" };
 
 /** A choice that is on: white, softly lit (the owner's accent, never yellow). */
-const ON = "bg-paper font-semibold text-night";
 
 /** The sheet, with no first look that must stay in the app: a picture held in Greece or Italy (lib/share/cardFace.ts). */
 export function PictureSheet(props: Parameters<typeof Choices>[0]) {
@@ -285,7 +284,7 @@ function Choices({
           type="button"
           disabled={!fits || busy}
           onClick={() => void send("save")}
-          className="tap-press h-[50px] rounded-pill border border-paper/20 font-sans text-[15px] font-semibold text-paper disabled:opacity-40"
+          className="ui-quiet tap-press min-h-[52px]"
         >
           {t("common.save")}
         </button>
@@ -293,7 +292,7 @@ function Choices({
           type="button"
           disabled={!fits || busy}
           onClick={() => void send("share")}
-          className={cn("tap-press h-[50px] rounded-pill font-sans text-[15px] disabled:opacity-40", ON)}
+          className="tap-press ui-full"
         >
           {t("common.share")}
         </button>
@@ -326,7 +325,7 @@ function Choices({
         ) : null}
       </div>
 
-      <div role="tablist" aria-label={title} className="mt-3 flex gap-1 rounded-pill bg-paper/[0.06] p-1">
+      <div role="tablist" aria-label={title} className="ui-choice mt-3">
         {TABS.map((item, at) => (
           <button
             key={item.id}
@@ -341,10 +340,7 @@ function Choices({
             tabIndex={tab === item.id ? 0 : -1}
             onClick={() => setTab(item.id)}
             onKeyDown={(e) => onTabKey(e, at)}
-            className={cn(
-              "tap-press hit-44 h-9 flex-1 rounded-pill font-sans text-detail",
-              tab === item.id ? ON : "text-paper/60",
-            )}
+            className="tap-press"
           >
             {t(item.key)}
           </button>
@@ -466,13 +462,10 @@ function Choices({
                 type="button"
                 aria-pressed={style.shape === s}
                 onClick={() => change({ shape: s })}
-                className={cn(
-                  "tap-press hit-44 h-10 rounded-pill px-4 font-sans text-detail",
-                  style.shape === s ? ON : "border border-paper/20 text-paper/80",
-                )}
+                className="tap-press ui-chip"
               >
                 {t(SHAPE_KEYS[s])}
-                <span className={cn("ms-1.5 font-normal tabular-nums", style.shape === s ? "text-night/62" : "text-paper/45")}>{SHAPE_RATIOS[s]}</span>
+                <span className="ms-1.5 font-normal tabular-nums">{SHAPE_RATIOS[s]}</span>
               </button>
             ))}
           </div>
@@ -586,7 +579,7 @@ function QuoteLooks({
       <p id={`${id}-look`} className="mt-3 font-sans text-caption font-semibold text-paper/55">
         {t("picture.tab.look")}
       </p>
-      <div ref={row} role="group" aria-labelledby={`${id}-look`} className="no-scrollbar -mx-4 mt-1.5 flex gap-2.5 overflow-x-auto px-4 pb-1 pt-1">
+      <div ref={row} role="group" aria-labelledby={`${id}-look`} className="no-scrollbar -mx-5 mt-1.5 flex gap-2.5 overflow-x-auto px-5 pb-1 pt-1">
         {QUOTE_LOOKS.map((look) => (
           <Swatch key={look.id} look={look} on={style.look === look.id} label={t(look.nameKey)} onClick={() => onLook(look.id)} />
         ))}
@@ -681,7 +674,7 @@ function Swatch({ look, on, label, onClick }: { look: QuoteLook; on: boolean; la
   );
 }
 
-/** A switch in the Words tab: a quiet pill, lit when it is on. */
+/** A switch in the Words tab: a chip, filled when it is on. */
 function Choice({ on, disabled = false, onClick, children }: { on: boolean; disabled?: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button
@@ -689,10 +682,7 @@ function Choice({ on, disabled = false, onClick, children }: { on: boolean; disa
       aria-pressed={on}
       disabled={disabled}
       onClick={onClick}
-      className={cn(
-        "tap-press hit-44 h-9 rounded-pill border px-3 font-sans text-[13px] disabled:opacity-40",
-        on ? "border-paper/60 bg-paper/10 text-paper" : "border-paper/20 text-paper/80",
-      )}
+      className="tap-press ui-chip"
     >
       {children}
     </button>

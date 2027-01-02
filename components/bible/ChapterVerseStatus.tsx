@@ -159,7 +159,7 @@ export function ChapterVerseStatus({
         show ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
       )}
     >
-      <span className="max-w-full justify-self-center truncate rounded-pill border border-paper/10 bg-night-soft px-2.5 py-0.5 font-sans text-eyebrow font-medium leading-[1.35] tabular-nums text-paper/60">
+      <span className="max-w-full justify-self-center truncate rounded-pill bg-card px-2.5 py-0.5 font-sans text-caption font-medium leading-[1.35] tabular-nums text-quiet ring-1 ring-inset ring-line">
         {t("bible.verseOf", { verse, total: totalVerses })}
         {minutes ? ` · ${t("bible.minLeft", { min: minutes })}` : null}
       </span>

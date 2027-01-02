@@ -174,7 +174,7 @@ describe("a step, as a room over its icon (B) with C's line", () => {
   it("reads the question first, then the studies, the errors and the councils, the next lit, Up next at its end", () => {
     const step = code(STEP);
     expect(step).toContain('const KINDS: readonly ReadKind[] = ["question", "study", "error", "council"];');
-    expect(step).toContain('s === "next" ? "path-lit"');
+    expect(step).toContain('s === "next" ? "path-lit ui-row" : "ui-row"');
     expect(step).toContain("updatePathProgress((p) => withAt(p, step.id));");
     expect(step).toMatch(/data-step-next=""[\s\S]*?t\("walk\.upNext"\)[\s\S]*?onClick=\{walkOn\}/);
     expect(step).toContain('"/theology#go-deeper"');
@@ -290,8 +290,9 @@ describe("the revamp's look", () => {
     expect(code(HUB)).toContain("group-open:rotate-180 motion-reduce:transition-none");
   });
 
-  it("draws its surfaces from the ground and the ink, with a plain value first for an old WebView", () => {
-    for (const selector of [".path-node", ".theology-entry", ".council-film::after"]) {
+  it("draws its surfaces from the look, with a plain value first for an old WebView where it mixes", () => {
+    for (const selector of [".path-node", ".theology-entry"]) expect(rule(selector), selector).toMatch(/var\(--(?:line|fill|card)\)/);
+    for (const selector of [".council-film::after"]) {
       const body = rule(selector);
       expect(body, selector).toContain("color-mix(in srgb, var(--color-");
       // The plain value comes first, the mix after it, which an old WebView skips.

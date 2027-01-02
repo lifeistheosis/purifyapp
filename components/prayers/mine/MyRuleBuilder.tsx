@@ -401,7 +401,7 @@ export function MyRuleBuilder() {
         <RuleHead part={part} takes={part ?? taking} pray={pray} start={start} />
 
         <div ref={switchRef} className="mt-6">
-          <PartSwitch value={part} onChange={select} still={!arrived} />
+          <PartSwitch value={part} onChange={select} />
         </div>
         {MY_RULE_PARTS.map((p) => {
           // Until the device has said which part, neither list is drawn: the

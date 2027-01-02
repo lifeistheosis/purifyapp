@@ -28,7 +28,7 @@ import { findFeasts } from "@/lib/saints/feastSearch";
 
 /** A field: its own fill, which lights when it is active. */
 export const NAME_FIELD =
-  "min-h-12 w-full rounded-[12px] bg-paper/[0.06] px-3.5 py-2.5 font-sans text-ui text-paper placeholder:text-paper/55 transition-colors focus:bg-paper/[0.08]";
+  "ui-field";
 
 /** The words a relationship is most often, in the reader's language. */
 const RELATIONSHIPS = ["mother", "father", "spouse", "child", "godparent", "friend"] as const;

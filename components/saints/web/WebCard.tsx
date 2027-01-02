@@ -155,7 +155,6 @@ export function WebCard({
   const name = saint ? node.person.name : node.name;
   const short = saint ? node.person.short : node.name;
   const years = saint ? node.person.years : String(node.year);
-  const icon = saint ? node.person.icon : undefined;
   const kinds = kindsOf(node);
   const tall = state === "tall" && !away;
   const tallHeight = Math.max(SHORT_CARD_H, room ? Math.min(content, room) : content);
@@ -407,7 +406,6 @@ export function WebCard({
         className="saint-web-sheet saint-web-card fixed inset-x-3 z-40 mx-auto max-w-[560px] overflow-hidden"
         style={{ height: SHORT_CARD_H }}
       >
-        {icon ? <span aria-hidden className="saint-web-card-light" style={{ backgroundImage: `url(${icon})` }} /> : null}
         <span aria-hidden className="saint-web-grab" />
 
         {/* Short: one tap, or a pull up, and it grows; a pull down tucks it away. */}
@@ -504,7 +502,7 @@ export function WebCard({
                           className="hit-44 flex items-start gap-2 font-sans text-detail font-semibold leading-4 text-paper/60 underline-offset-4 hover:text-paper hover:underline"
                         >
                           {head}
-                          <ChevronRight size={11} className="mt-0.5 shrink-0 text-paper/35 rtl:-scale-x-100" />
+                          <ChevronRight size={11} className="mt-0.5 shrink-0 text-quiet rtl:-scale-x-100" />
                         </Link>
                       ) : (
                         <p className="flex items-start gap-2 font-sans text-detail font-semibold leading-4 text-paper/60">{head}</p>
@@ -530,7 +528,7 @@ export function WebCard({
                 <>
                   <Link
                     href={`/saints/${node.person.slug}`}
-                    className="tap-press grid min-h-11 flex-1 place-items-center rounded-pill bg-paper px-3 text-center font-sans text-ui font-semibold text-night"
+                    className="tap-press ui-quiet ui-on flex-1"
                   >
                     {byPronoun(node.person.pronoun, {
                       his: t("saints.web.openHisPage"),
@@ -551,7 +549,7 @@ export function WebCard({
                       if (centerByKey.current) focusNext.current = "short";
                       onCenter(node.person.slug);
                     }}
-                    className="tap-press grid min-h-11 flex-1 place-items-center rounded-pill border border-paper/25 bg-paper/[0.03] px-3 text-center font-sans text-ui font-semibold text-paper"
+                    className="ui-quiet tap-press flex-1 px-3 text-center"
                   >
                     {t("saints.web.center")}
                   </Link>
@@ -559,7 +557,7 @@ export function WebCard({
               ) : (
                 <Link
                   href={`/councils/${node.slug}`}
-                  className="tap-press grid min-h-11 flex-1 place-items-center rounded-pill bg-paper px-3 text-center font-sans text-ui font-semibold text-night"
+                  className="tap-press ui-quiet ui-on flex-1"
                 >
                   {t("saints.web.openCouncil")}
                 </Link>

@@ -81,7 +81,7 @@ export function ShopLead({
           </h1>
           <Link
             href="/shop/category/all"
-            className="tap-press inline-flex min-h-11 max-w-full items-center justify-center rounded-pill bg-paper px-4 py-2 text-center font-sans text-ui font-semibold leading-tight text-night transition-colors hover:bg-paper/90 lg:min-h-12 lg:px-6"
+            className="ui-quiet ui-on max-w-full lg:min-h-12 lg:px-6"
           >
             {t("shop.browseIcons")}
           </Link>

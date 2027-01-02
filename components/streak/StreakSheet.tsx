@@ -165,14 +165,14 @@ export function StreakSheet({ open, onClose }: { open: boolean; onClose: () => v
             <Link
               href={links.pray}
               onClick={onClose}
-              className="inline-flex min-h-12 items-center justify-center rounded-pill bg-crimson px-4 font-sans text-ui font-semibold text-white"
+              className="ui-full"
             >
               {t("streak.pray")}
             </Link>
             <Link
               href={links.read}
               onClick={onClose}
-              className="inline-flex min-h-12 items-center justify-center rounded-pill border border-paper/20 px-4 font-sans text-ui font-semibold text-paper hover:border-paper/40"
+              className="ui-quiet"
             >
               {t("streak.read")}
             </Link>

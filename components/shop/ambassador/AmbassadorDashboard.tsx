@@ -319,9 +319,9 @@ export function AmbassadorDashboard() {
 }
 
 const PRIMARY =
-  "tap-press inline-flex min-h-11 items-center justify-center rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-on-paper hover:bg-paper/90";
+  "tap-press ui-quiet ui-on";
 const SECONDARY =
-  "tap-press inline-flex min-h-11 items-center justify-center rounded-pill border border-paper/20 px-5 font-sans text-ui font-semibold text-paper hover:border-paper/40";
+  "ui-quiet";
 
 function Stat({ label, value, hint, delay, accent }: { label: string; value: string; hint?: string; delay: number; accent?: boolean }) {
   return (

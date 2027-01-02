@@ -105,7 +105,7 @@ export function RuleToday({ hourPart }: { hourPart: MyRulePart }) {
         <p className="mt-1.5 max-w-[44ch] font-sans text-detail leading-[1.55] text-paper/65">{t("prayers.mine.intro")}</p>
         <Link
           href="/prayers/personal"
-          className="tap-press mt-4 inline-flex min-h-12 items-center gap-1.5 rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
+          className="ui-full mt-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
         >
           {t("prayers.mine.build")}
           <ChevronRight size={15} className="shrink-0 rtl:-scale-x-100" />
@@ -179,7 +179,7 @@ export function RuleChecklist({ today, ruleName }: { today: RuleTodayModel; rule
                 aria-hidden
                 className={cn(
                   "grid size-[26px] shrink-0 place-items-center rounded-full",
-                  row.done ? "rule-check-lit bg-paper text-night" : "ring-[1.5px] ring-inset ring-paper/30",
+                  row.done ? "rule-check-lit bg-accent text-on" : "ring-[1.5px] ring-inset ring-paper/30",
                 )}
               >
                 {row.done ? <Check size={15} strokeWidth={2.6} /> : null}
@@ -213,7 +213,7 @@ export function RuleChecklist({ today, ruleName }: { today: RuleTodayModel; rule
         <div className="mt-4 px-5">
           <PrayerDoorLink
             href={started ? today.next.href : partHref(today.part)}
-            className="tap-press flex min-h-12 w-full items-center justify-center gap-2 rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
+            className="ui-full flex w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
           >
             <Play size={14} className="shrink-0" />
             <span className="truncate">

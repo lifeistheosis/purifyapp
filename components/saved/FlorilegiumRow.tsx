@@ -34,12 +34,12 @@ export function FlorilegiumRow() {
         e.preventDefault();
         upgrade.open("florilegium");
       }}
-      className="tap-press flex min-h-14 items-center gap-3.5 border-y border-paper/8 py-3 text-paper/85 motion-safe:transition-colors hover:text-paper"
+      className="ui-card ui-row tap-press"
     >
       <Flower size={20} className="shrink-0 text-paper/60" />
       <span className="min-w-0 flex-1">
-        <span className="block font-sans text-ui font-semibold text-paper">{t("study.florilegium.title")}</span>
-        <span className="block truncate font-sans text-caption text-paper/55">{t("study.florilegium.lead")}</span>
+        <span className="block font-sans text-body font-semibold text-paper">{t("study.florilegium.title")}</span>
+        <span className="block font-sans text-ui text-quiet">{t("study.florilegium.lead")}</span>
       </span>
       {locked ? (
         <span className={PREMIUM_CHIP}>{t("study.purifyPlus")}</span>

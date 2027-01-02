@@ -785,7 +785,7 @@ function JourneyStage({
           <div
             key={i}
             className={cn(
-              "col-start-1 row-start-1 self-end rounded-[14px] bg-night px-4 pb-3.5 pt-3 shadow-float ring-1 ring-paper/12 lg:px-5 lg:pb-4 lg:pt-3.5",
+              "col-start-1 row-start-1 self-end ui-window rounded-[22px] px-4 pb-3.5 pt-3 lg:px-5 lg:pb-4 lg:pt-3.5",
               "motion-safe:transition-[opacity,translate,visibility] motion-safe:duration-300 motion-safe:ease-[var(--ease-house)]",
               i === current ? "visible translate-y-0 opacity-100" : "invisible translate-y-1 opacity-0",
             )}
@@ -1034,7 +1034,7 @@ function StagePlate({
       data-journey-plate=""
       style={{ left, top, width }}
       className={cn(
-        "absolute m-0 rounded-[14px] bg-night p-1.5 shadow-float ring-1 ring-paper/12",
+        "absolute m-0 ui-menu p-1.5",
         "motion-safe:transition-[opacity,translate] motion-safe:duration-500 motion-safe:ease-[var(--ease-house)]",
         on ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0",
       )}

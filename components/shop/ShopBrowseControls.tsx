@@ -6,7 +6,6 @@ import { SearchField } from "@/components/search/SearchField";
 import { Close } from "@/components/ui/icons/Close";
 import { Sliders } from "@/components/ui/icons/Sliders";
 import { Sheet } from "@/components/ui/Sheet";
-import { cn } from "@/lib/cn";
 import {
   activeFilterCount,
   PRICE_BAND_LABELS,
@@ -101,17 +100,12 @@ export function ShopBrowseControls({
           }}
           aria-expanded={panelOpen || sheetOpen}
           aria-controls="shop-facets"
-          className={cn(
-            "tap-press inline-flex min-h-[48px] shrink-0 items-center gap-2 rounded-pill border px-4 font-sans text-ui font-semibold transition-colors",
-            count > 0
-              ? "border-paper/50 bg-paper/12 text-paper"
-              : "border-paper/15 bg-paper/[0.04] text-paper/80 hover:border-paper/35 hover:text-paper",
-          )}
+          className="ui-quiet shrink-0"
         >
           <Sliders size={16} />
           {t("shop.filters")}
           {count > 0 ? (
-            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-paper px-1 font-sans text-[11px] font-bold text-night">
+            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 font-sans text-[11px] font-bold text-on">
               {count}
             </span>
           ) : null}
@@ -127,7 +121,7 @@ export function ShopBrowseControls({
                 type="button"
                 onClick={c.clear}
                 aria-label={t("shop.removeFilterNamed", { label: c.label })}
-                className="tap-press hit-44 inline-flex min-h-[34px] items-center gap-1.5 rounded-pill border border-paper/40 bg-paper/10 px-3 font-sans text-caption font-medium text-paper hover:border-paper/70"
+                className="ui-quiet ui-small hit-44"
               >
                 {c.label}
                 <Close size={11} />
@@ -161,7 +155,7 @@ export function ShopBrowseControls({
         <button
           type="button"
           onClick={() => setSheetOpen(false)}
-          className="tap-press mt-5 flex min-h-[48px] w-full items-center justify-center rounded-pill bg-paper font-sans text-ui font-semibold text-night"
+          className="ui-full mt-5 flex w-full"
         >
           {tn("shop.showIconCount", resultCount)}
         </button>
@@ -267,12 +261,7 @@ function FacetChip({
       type="button"
       onClick={onClick}
       aria-pressed={selected}
-      className={cn(
-        "tap-press inline-flex min-h-11 items-center rounded-pill border px-4 font-sans text-detail font-medium transition-colors",
-        selected
-          ? "border-paper bg-paper text-night"
-          : "border-paper/15 bg-paper/[0.03] text-paper/75 hover:border-paper/35 hover:text-paper",
-      )}
+      className="ui-chip"
     >
       {children}
     </button>

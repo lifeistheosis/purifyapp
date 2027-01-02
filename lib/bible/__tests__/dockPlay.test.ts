@@ -21,7 +21,7 @@ const icon = read("components/ui/icons/Play.tsx");
 
 describe("the dock's Play", () => {
   it("is 44px, the house's target", () => {
-    expect(dock).toContain('className="tap-press grid size-[44px] shrink-0 place-items-center rounded-full bg-paper text-night"');
+    expect(dock).toContain('className="tap-press grid size-[44px] shrink-0 place-items-center rounded-full bg-accent text-on"');
     expect(dock).not.toContain("size-[42px]");
   });
 

@@ -84,15 +84,13 @@ export function PlanTodayCard({
             type="button"
             onClick={onBegin}
             data-plan-begin=""
-            className="tap-press inline-flex h-12 items-center gap-2 rounded-pill bg-paper px-7 font-sans text-ui font-semibold text-night motion-safe:transition-colors hover:bg-paper/90"
+            className="ui-full"
           >
             {t("plans.begin")}
             {lockPlace ? (
-              // The chip is drawn for a dark ground; inside the light Begin
-              // button it takes the button's own ink, or it reads white on white.
               <span
                 aria-hidden={locked ? undefined : true}
-                className={cn(PREMIUM_CHIP, "border-night/25 bg-night/5 text-night/80", !locked && "invisible")}
+                className={cn(PREMIUM_CHIP, !locked && "invisible")}
               >
                 {t("study.purifyPlus")}
               </span>

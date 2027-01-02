@@ -103,9 +103,9 @@ describe("no bar: round buttons over the page", () => {
   it("opens the reader's settings from the first row of the ••• sheet, the same sheet Aa opened", () => {
     const more = code(MORE);
     // The first thing in the sheet, over the search for a verse.
-    const body = more.slice(more.indexOf('<div className="space-y-4 pt-1">'));
-    const first = body.split("\n").slice(1).find((line) => line.trim() !== "") ?? "";
-    expect(first).toContain("<SheetRow ");
+    const body = more.slice(more.indexOf('<div className="space-y-4">'));
+    const first = body.split("\n").slice(1).filter((line) => line.trim() !== "").slice(0, 2).join("\n");
+    expect(first).toMatch(/<div className="ui-group">\s*<SheetRow /);
     expect(body.indexOf("<SheetRow ")).toBeLessThan(body.indexOf("<BibleSearch layer"));
     expect(first).toContain('label={t("bible.readerSettings")}');
     expect(first).toContain("icon={<AaMark />}");
@@ -123,8 +123,8 @@ describe("no bar: round buttons over the page", () => {
     // --bar-touch: lib/ui/__tests__/awayTakesNoTouch.test.ts).
     expect(plate).toContain("pointer-events: var(--bar-touch, auto);");
     expect(plate).toContain("border-radius: 9999px;");
-    expect(plate).toContain("background-color: color-mix(in srgb, var(--color-paper) 6%, var(--color-night));");
-    expect(plate).toContain("border-color: color-mix(in srgb, var(--color-paper) 10%, transparent);");
+    expect(plate).toContain("background-color: var(--card);");
+    expect(plate).toContain("border-color: var(--line);");
     const section = css.slice(css.indexOf("[data-mobile-topbar][data-plates] {"), css.indexOf("@keyframes page-open-rise"));
     expect(section).not.toMatch(/backdrop-filter|blur\(/);
   });
@@ -257,8 +257,8 @@ describe("the ••• sheet: the reader's settings, and what stood above the t
     expect(more).not.toContain("<MobileChapterStrip");
     // What the chapter is read in: the English's name, or a downloaded Bible's (1.9).
     expect(more).toMatch(/<SheetRow label=\{t\("bible\.translationLabel"\)\} value=\{label\} onClick=\{openTranslations\} \/>/);
-    expect(more).toMatch(/\{showInterlinear \? \(\s*<ToggleRow on=\{greek\} touch label=\{t\("bible\.interlinearGreek"\)\} onClick=\{toggleGreek\} \/>/);
-    expect(more).toMatch(/<ToggleRow on=\{saved\} touch label=\{t\("bible\.bookmarkThisChapter"\)\} onClick=\{toggleSaved\} \/>/);
+    expect(more).toMatch(/\{showInterlinear \? \(\s*<ToggleRow on=\{greek\} label=\{t\("bible\.interlinearGreek"\)\} onClick=\{toggleGreek\} \/>/);
+    expect(more).toMatch(/<ToggleRow on=\{saved\} label=\{t\("bible\.bookmarkThisChapter"\)\} onClick=\{toggleSaved\} \/>/);
     const order = ["<BibleSearch layer", 't("bible.translationLabel")', 't("bible.interlinearGreek")', 't("bible.bookmarkThisChapter")'].map((part) => more.indexOf(part));
     expect(order.every((at, i) => at > -1 && (i === 0 || at > order[i - 1])), order.join(", ")).toBe(true);
     // The bookmark is the same one the computer's Save writes.
@@ -298,9 +298,10 @@ describe("the ••• sheet: the reader's settings, and what stood above the t
     }
   });
 
-  it("fills a switch that is on with the page's ink", () => {
+  it("a toggle is the house's switch, and a choice the house's track", () => {
     const settings = code("components/bible/ReaderSettingsMenu.tsx");
-    expect(settings).toContain('"border-paper bg-paper text-night"');
+    expect(settings).toContain('className="ui-switch"');
+    expect(settings).toContain('className="ui-choice"');
     expect(settings).not.toMatch(/border-gold text-night bg-gold/);
   });
 
@@ -371,8 +372,8 @@ describe("the floating pill, with Listen", () => {
     expect(button).toMatch(/if \(playing\) pause\(\);\s*else play\(\);/);
     expect(button).toContain('const word = playing ? t("readAloud.pause") : t("readAloud.listen");');
     expect(button).toContain("aria-label={word}");
-    // White, softly lit, its word giving way on the narrowest phones, and wherever the name needs the room.
-    expect(button).toMatch(/className="[^"]*\bbg-paper\b[^"]*\btext-night\b/);
+    // On the accent, its word giving way on the narrowest phones, and wherever the name needs the room.
+    expect(button).toMatch(/className="[^"]*\bui-quiet ui-on\b/);
     expect(button).toMatch(/<span aria-hidden className=\{cn\("max-\[390px\]:hidden group-data-\[fit=1\]:hidden", wordGivesWay && "hidden"\)\}>\s*\{word\}/);
     // The verse being read is lit by the follower the screen already mounts.
     expect(code(SCREEN)).toContain("<ReadAloudFollow book={slug} chapter={chapter} bible={downloaded?.bible ?? null} />");

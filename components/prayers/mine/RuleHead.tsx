@@ -96,7 +96,7 @@ export function RuleHead({
             always there and one height (build 93 note 16), so Morning and
             Evening below it never move under the finger, nor when the device
             says which part. */}
-        <div data-mine-action="" className="mt-4 flex h-12 flex-nowrap items-center">
+        <div data-mine-action="" className="mt-4 flex h-[52px] flex-nowrap items-center">
           {/* What stands here comes in with the list below on each switch
               (rule-action-follow), as the icon above crosses to its own. */}
           {pray ? (
@@ -104,7 +104,7 @@ export function RuleHead({
               <PrayerDoorLink
                 href={pray.href}
                 data-mine-pray
-                className="tap-press inline-flex min-h-12 items-center gap-1.5 rounded-pill bg-paper ps-6 pe-5 font-sans text-ui font-semibold text-night"
+                className="ui-full"
               >
                 {t("prayers.mine.pray")}
                 <ChevronRight size={15} className="shrink-0 rtl:-scale-x-100" />
@@ -122,7 +122,7 @@ export function RuleHead({
               type="button"
               data-mine-start=""
               onClick={start.onStart}
-              className="rule-action-follow tap-press inline-flex min-h-12 min-w-0 items-center gap-1.5 rounded-pill bg-paper py-1 ps-6 pe-5 text-start font-sans text-ui font-semibold leading-tight text-night"
+              className="rule-action-follow tap-press ui-full min-w-0"
             >
               {start.label}
               <ChevronRight size={15} className="shrink-0 rtl:-scale-x-100" />

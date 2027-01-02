@@ -64,8 +64,8 @@ describe("the one field", () => {
     expect(field).toContain("text-body");
     expect(field).not.toMatch(/\btext-ui\b/);
     expect(field).toMatch(/aria-label=\{t\("study\.clear"\)\}/);
-    // Sized in px: the page's base is 17px, so h-12 would be 51.
-    expect(field).toContain("h-[48px]");
+    // As tall as every field, in px: the page's base is 17px.
+    expect(field).toContain("h-[52px]");
   });
 
   it("draws no box inside itself: the field as a whole shows it is active, the house's quiet way", () => {
@@ -76,7 +76,7 @@ describe("the one field", () => {
     // with a 58 percent white edge, a 3px ring and a 24px glow until his word of 2026-11-10
     // ("it appears a white box ... like outline. I don't like that"), which names search.
     const active = rule(".search-field:focus-within,\n.search-door:focus-visible");
-    expect(active).toContain("border-color: color-mix(in srgb, var(--color-paper) 32%, transparent);");
+    expect(active).toContain("border-color: var(--quiet);");
     expect(active).not.toContain("box-shadow");
     expect(active).not.toMatch(/outline|58%/);
     // Nothing round the pill on any palette: no glow, no ring, and no rule of Light's own that draws one.
@@ -102,7 +102,8 @@ describe("the one field", () => {
   it("moves only with Purify's motion on", () => {
     expect(css).toMatch(/:where\(\[data-motion="reduce"\]\) \.search-field,\s*:where\(\[data-motion="reduce"\]\) \.search-field \.search-glass \{\s*transition: none;/);
     expect(css).toMatch(/:where\(\[data-motion="reduce"\]\) \.search-in \{\s*animation: none;/);
-    expect(css).toMatch(/:where\(\[data-motion="reduce"\]\) \.search-row \{\s*transition: none;/);
+    // A result is the one row, whose ground alone changes as it is pressed.
+    expect(css).not.toMatch(/\.search-row \{[^}]*transition/);
   });
 
   it("is the only search input in the thirteen places", () => {

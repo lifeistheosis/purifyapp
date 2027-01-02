@@ -170,10 +170,10 @@ describe("the reading modes", () => {
     for (const [sel, body] of RULES) if (/\.set-mode-name\b/.test(sel) && !/aria-pressed/.test(sel)) expect(/(?:^|[;\s])color: ([^;]*)/.exec(body)?.[1] ?? "var(--quiet)", sel).toBe("var(--quiet)");
   });
 
-  it("casts no shadow on paper, where the row carries a name under the panel's edge (Gate 2.1-2)", () => {
+  it("casts no shadow, where the row carries a name under the panel's edge (Gate 2.1-2)", () => {
     // On a phone 390 wide the fourth name runs under the panel's edge. The tail of the small page's shadow lay under it there,
-    // and "Candlelight" read 4.32:1 on 2026 Christmas (2026-12-18). A swatch on paper has an edge and a ring, and no shadow.
-    for (const sel of ['html[data-reading-mode="parchment"] .set-mode-swatch', 'html[data-reading-mode="parchment"] .set-mode[aria-pressed="true"] .set-mode-swatch'])
+    // and "Candlelight" read 4.32:1 on 2026 Christmas (2026-12-18). A swatch has an edge and a ring, and no shadow.
+    for (const sel of ['.set-mode-swatch', '.set-mode[aria-pressed="true"] .set-mode-swatch'])
       expect(decls(sel)["box-shadow"], sel).toMatch(/^0 0 0 [12]px [^,]*(?:\([^()]*(?:\([^()]*\)[^()]*)*\))?$/);
   });
 
@@ -340,7 +340,7 @@ describe("first focus", () => {
 });
 
 describe("the material", () => {
-  it("every choice is a carved track of radios, the chosen one checked", () => {
+  it("every choice is the one choice, a row of radios, the chosen one checked", () => {
     const drawn = draw(
       createElement(Track<"a" | "b" | "c">, {
         value: "b",
@@ -353,7 +353,7 @@ describe("the material", () => {
         label: "Count",
       }),
     );
-    expect(drawn).toMatch(/^<div role="radiogroup" aria-label="Count" class="set-track" style="--set-cols:3">/);
+    expect(drawn).toMatch(/^<div role="radiogroup" aria-label="Count" class="ui-choice">/);
     expect([...drawn.matchAll(/role="radio" aria-checked="(true|false)"/g)].map((m) => m[1])).toEqual(["false", "true", "false"]);
     // Never answered: none raised.
     const none = draw(createElement(Track<"a">, { value: null, options: [{ value: "a", label: "One" }], onChange: () => {}, label: "Count" }));
@@ -363,24 +363,24 @@ describe("the material", () => {
 
   it("on and off is a switch", () => {
     expect(draw(createElement(Switch, { on: true, onChange: () => {}, label: "Interlinear" }))).toMatch(
-      /^<button type="button" role="switch" aria-checked="true" aria-label="Interlinear" class="set-switch hit-44"><span aria-hidden="true" class="set-switch-knob"><\/span><\/button>$/,
+      /^<button type="button" role="switch" aria-checked="true" aria-label="Interlinear" class="ui-switch"><\/button>$/,
     );
   });
 
   it("raises and lights the chosen choice, and slides a switch on", () => {
-    // A choice is lit when it is checked, pressed or selected: Settings' radios,
-    // and since the fifteen screens (1.9) the doors' tabs and links.
-    expect(decls('.set-track > :is(button, a):is([aria-checked="true"], [aria-pressed="true"], [aria-selected="true"])::before')).toMatchObject({ opacity: "1", scale: "1" });
-    expect(decls(".set-track > :is(button, a)::before")).toMatchObject({ opacity: "0" });
-    expect(decls('.set-switch[aria-checked="true"] .set-switch-knob').translate).toBe("20px 0");
-    expect(decls('[dir="rtl"] .set-switch[aria-checked="true"] .set-switch-knob').translate).toBe("-20px 0");
+    // A choice is lit when it is checked, pressed, selected or the page one is on: Settings' radios, and the doors'
+    // tabs and links.
+    const pieces = fs.readFileSync(path.join(process.cwd(), "app/pieces.css"), "utf8");
+    expect(pieces).toMatch(/:is\(\.ui-choice, \.ui-choice > li\) > :is\(\[aria-selected="true"\], \[aria-pressed="true"\], \[aria-checked="true"\], \[aria-current\]:not\(\[aria-current="false"\]\)\) \{\s*background-color: var\(--accent\);\s*color: var\(--on\);/);
+    // The knob is placed by start and end, so it mirrors in Arabic by itself.
+    expect(pieces).toMatch(/\.ui-switch:is\(\[aria-checked="true"\], \[data-on\]\)::after \{[^}]*inset-inline-start: 26px;/);
     expect(decls('.set-mode[aria-pressed="true"] .set-mode-swatch').translate).toBe("0 -3px");
   });
 
   it("is built on the page's tokens, so every palette carries it", () => {
-    for (const sel of [".set-plate", ".set-track", ".set-switch", ".set-well"]) {
+    for (const sel of [".set-plate", ".set-well"]) {
       const body = Object.values(decls(sel)).join(";");
-      expect(body, sel).toMatch(/var\(--color-(night|paper)/);
+      expect(body, sel).toMatch(/var\(--(page|card|fill)\)/);
       expect(body, sel).not.toMatch(/#[0-9a-f]{3,6}\b/i);
     }
   });
@@ -388,15 +388,13 @@ describe("the material", () => {
   it("stands on the look's own card, the same in every look", () => {
     const pieces = fs.readFileSync(path.join(process.cwd(), "app/pieces.css"), "utf8");
     expect(pieces).toMatch(/\n \.ui-card,\n \.ui-group \{[^}]*background: var\(--card\);/);
-    expect(RULES.filter(([sel]) => sel.includes(".ui-group"))).toEqual([]);
+    // The stylesheet may set what stands in a group (the red edge of what is new), never the group.
+    expect(RULES.filter(([sel]) => sel.split(",").some((one) => /\.ui-group(?:\[[^\]]*\])*$/.test(one.trim())))).toEqual([]);
   });
 
-  it("lights nothing on Parchment", () => {
-    for (const sel of [".set-mode-swatch"]) {
-      const shadow = decls(`html[data-reading-mode="parchment"] ${sel}`)["box-shadow"];
-      expect(shadow, sel).toBeDefined();
-      expect(shadow, sel).not.toMatch(/rgb\(255 255 255/);
-    }
+  it("gives a look's tile the look's own fine line, and no look a light of its own", () => {
+    expect(decls(".set-mode-swatch")["box-shadow"]).toBe("0 0 0 1px var(--line)");
+    expect(RULES.filter(([sel]) => /^html\[data-[^ ]+ \.set-(?:mode|well|plate)/.test(sel)).map(([sel]) => sel)).toEqual([]);
   });
 
   it("opens still: every transition waits for the screen to be up, and each has its escape", () => {

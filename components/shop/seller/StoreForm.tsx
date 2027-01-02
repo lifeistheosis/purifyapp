@@ -6,7 +6,7 @@ import { apiFetch } from "@/lib/api/client";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 
 const field =
-  "w-full rounded-md border border-paper/15 bg-night px-4 py-3 font-sans text-ui text-paper placeholder:text-paper/55 focus:outline-none focus:border-paper/40 focus:ring-1 focus:ring-paper/20";
+  "ui-field";
 const labelCls = "font-sans text-caption font-semibold text-paper/60";
 const hintCls = "font-sans text-eyebrow text-paper/45";
 
@@ -252,7 +252,7 @@ export function StoreForm() {
       <button
         type="submit"
         disabled={busy}
-        className="tap-press inline-flex min-h-[44px] items-center rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night hover:bg-paper/90 disabled:opacity-60"
+        className="ui-quiet ui-on"
       >
         {busy ? t("shop.storeSaving") : t("shop.storeSave")}
       </button>
@@ -312,7 +312,7 @@ function ImageField({
     <div className="space-y-1.5">
       <span className={labelCls}>{label}</span>
       {value ? (
-        <div className="overflow-hidden rounded-md border border-paper/12 bg-night">
+        <div className="overflow-hidden rounded-[14px] bg-fill">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={value}

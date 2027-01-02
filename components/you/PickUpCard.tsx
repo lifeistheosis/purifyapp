@@ -190,12 +190,12 @@ export function PickUpCard({ rows, className }: { rows: readonly PickUpRow[]; cl
   const label = t("prayers.today.whereYouLeftOff");
   return (
     <section aria-label={label} data-you-pickup="" className={className}>
-      <div className="ui-card p-0 you-pickup relative overflow-hidden">
+      <div className="ui-group you-pickup relative">
         <Link
           href={first.href}
           data-pickup={first.key.split(":")[0]}
           data-pickup-first=""
-          className="tap-press relative flex items-center gap-3.5 p-4 motion-safe:transition-colors active:bg-paper/[0.04]"
+          className="tap-press relative flex items-center gap-3.5 p-5 motion-safe:transition-colors active:bg-paper/[0.04]"
         >
           <Cover subject={first.cover} width={58} height={74} className="rounded-[11px]" />
           <span className="min-w-0 flex-1">
@@ -206,15 +206,15 @@ export function PickUpCard({ rows, className }: { rows: readonly PickUpRow[]; cl
             {/* A place's name is read whole, on as many lines as it needs: cut to one line, "Morning prayers"
                 read "Morning Pray..." and a work "Homilies on the Gospel..." (checkMock's cut, round 3). */}
             <span className="mt-[5px] block font-heading text-title-sm font-semibold leading-[1.15] text-paper [overflow-wrap:anywhere]">{first.title}</span>
-            {first.detail ? <span className="mt-0.5 block truncate font-sans text-caption text-paper/55">{first.detail}</span> : null}
-            <span className="mt-[5px] block truncate font-sans text-detail text-paper/60">{first.note}</span>
+            {first.detail ? <span className="mt-0.5 block font-sans text-caption text-paper/55">{first.detail}</span> : null}
+            <span className="mt-[5px] block font-sans text-detail text-paper/60">{first.note}</span>
             {first.far !== null ? (
-              <span aria-hidden className="mt-[11px] block h-[3px] rounded-[2px] bg-paper/10">
-                <span className="block h-full rounded-[2px] bg-paper" data-pickup-far="" style={{ width: `${Math.max(first.far * 100, 2)}%` }} />
+              <span aria-hidden className="mt-[11px] block h-[3px] rounded-[2px] bg-line">
+                <span className="block h-full rounded-[2px] bg-accent" data-pickup-far="" style={{ width: `${Math.max(first.far * 100, 2)}%` }} />
               </span>
             ) : null}
           </span>
-          <span aria-hidden data-pickup-go="" className="grid size-11 shrink-0 place-items-center rounded-full bg-paper text-night">
+          <span aria-hidden data-pickup-go="" className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-on">
             <Arrow />
           </span>
         </Link>
@@ -223,16 +223,14 @@ export function PickUpCard({ rows, className }: { rows: readonly PickUpRow[]; cl
             key={r.key}
             href={r.href}
             data-pickup={r.key.split(":")[0]}
-            className="tap-press relative flex items-center gap-3 px-4 py-2.5 motion-safe:transition-colors active:bg-paper/[0.04]"
+            className="ui-row relative min-h-16"
           >
-            {/* The hairline between the rows, set in from both sides. */}
-            <span aria-hidden className="absolute inset-x-4 top-0 h-px bg-paper/[0.07]" />
             <Cover subject={r.cover} width={32} height={40} className="rounded-[7px]" />
             {/* As wide as its longest word at the least: with a phone's larger letters the note gives way and wraps, where it
                 kept all its width and broke the name inside a word. The small line asks for no room of its own. */}
             <span className="flex-1">
-              <span className="block break-words font-sans text-ui font-semibold leading-snug text-paper">{r.title}</span>
-              {r.detail ? <span className="mt-0.5 block w-0 min-w-full truncate font-sans text-caption text-paper/55">{r.detail}</span> : null}
+              <span className="block break-words font-sans text-body font-semibold leading-[1.3] text-paper">{r.title}</span>
+              {r.detail ? <span className="mt-0.5 line-clamp-2 font-sans text-ui text-quiet">{r.detail}</span> : null}
             </span>
             <span className="text-end font-sans text-caption tabular-nums text-paper/50">{r.note}</span>
           </Link>
@@ -263,12 +261,12 @@ export function PickUpWide({ rows, className }: { rows: readonly PickUpRow[]; cl
           {first.detail ? <span className="mt-1 block font-sans text-detail text-paper/60">{first.detail}</span> : null}
           <span className="mt-1.5 block font-sans text-ui text-paper/65">{first.note}</span>
           {first.far !== null ? (
-            <span aria-hidden className="mt-4 block h-[3px] rounded-[2px] bg-paper/10">
-              <span className="block h-full rounded-[2px] bg-paper" data-pickup-far="" style={{ width: `${Math.max(first.far * 100, 2)}%` }} />
+            <span aria-hidden className="mt-4 block h-[3px] rounded-[2px] bg-line">
+              <span className="block h-full rounded-[2px] bg-accent" data-pickup-far="" style={{ width: `${Math.max(first.far * 100, 2)}%` }} />
             </span>
           ) : null}
         </span>
-        <span aria-hidden data-pickup-go="" className="grid size-11 shrink-0 place-items-center rounded-full bg-paper text-night">
+        <span aria-hidden data-pickup-go="" className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-on">
           <Arrow />
         </span>
       </Link>
@@ -279,13 +277,13 @@ export function PickUpWide({ rows, className }: { rows: readonly PickUpRow[]; cl
               key={r.key}
               href={r.href}
               data-pickup={r.key.split(":")[0]}
-              className="ui-card tap-press flex items-center gap-3.5 overflow-hidden p-3 pe-4 motion-safe:transition-colors"
+              className="ui-card ui-row overflow-hidden"
             >
               <Cover subject={r.cover} width={42} height={56} className="rounded-[8px]" />
               <span className="min-w-0 flex-1">
-                <span className="block font-sans text-ui font-semibold leading-snug text-paper [overflow-wrap:anywhere]">{r.title}</span>
-                {r.detail ? <span className="mt-0.5 block font-sans text-caption leading-snug text-paper/60">{r.detail}</span> : null}
-                <span className="mt-0.5 block font-sans text-caption leading-snug tabular-nums text-paper/60">{r.note}</span>
+                <span className="block font-sans text-body font-semibold leading-[1.3] text-paper [overflow-wrap:anywhere]">{r.title}</span>
+                {r.detail ? <span className="mt-0.5 block font-sans text-ui leading-[1.35] text-quiet">{r.detail}</span> : null}
+                <span className="mt-0.5 block font-sans text-ui leading-[1.35] tabular-nums text-quiet">{r.note}</span>
               </span>
             </Link>
           ))}

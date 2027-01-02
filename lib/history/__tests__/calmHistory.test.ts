@@ -251,14 +251,12 @@ describe("an event's page", () => {
     expect(room).toMatch(/content: "";/);
     expect(room).toMatch(/position: absolute;/);
     expect(room).toMatch(/top: 0;/);
-    expect(room).toMatch(/height: calc\(100vh - var\(--history-sticky-top\) - 4rem\);/);
+    expect(room).toMatch(/height: calc\(100vh - var\(--history-sticky-top\) - 3\.5rem\);/);
     expect(room).toMatch(/pointer-events: none;/);
-    // The 4rem is the row, a few pixels short: py-2, a 1px border and p-1
-    // around a pill at least 2.75rem tall make 4.25rem and 2px.
+    // The 3.5rem is the row, a pixel or two short: py-2 and a choice 44 tall.
     const nav = code("components/history/EventPartsNav.tsx");
     expect(nav).toContain('"history-era-head -mx-5 px-5 py-2');
-    expect(nav).toMatch(/rounded-pill border border-paper\/10 p-1/);
-    expect(nav).toMatch(/"tap-press flex min-h-11 /);
+    expect(nav).toMatch(/<ul className="ui-choice /);
     // Every part is a section of the article, and Sources is the last.
     const article = code("components/history/EventArticle.tsx");
     expect(article).toMatch(/<section id=\{id\} aria-labelledby=\{`\$\{id\}-title`\} className="history-part mt-12">/);

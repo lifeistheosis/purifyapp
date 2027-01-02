@@ -209,7 +209,7 @@ function Featured({ row, language, withVersions }: { row: ChantIndexRow; languag
           <PlayPill playing={playing} availability={availability} onToggle={toggle} />
           <Link
             href={href}
-            className="tap-press inline-flex h-12 items-center gap-1 rounded-pill border border-paper/15 px-5 font-sans text-ui font-medium text-paper/85 motion-safe:transition-colors hover:border-paper/35 hover:text-paper"
+            className="ui-quiet"
           >
             {t("chants.openPage")}
             <ChevronRight size={15} className="text-paper/50 rtl:-scale-x-100" />

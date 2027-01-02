@@ -76,7 +76,7 @@ export function FlorilegiaHub({ readOnly = false }: { readOnly?: boolean } = {})
         </h2>
         <ul className={cn(FLOR_TRAY, "mt-2.5")} data-florilegium-yours="">
           {florilegia.map((f) => (
-            <li key={f.id} className="theology-rule">
+            <li key={f.id}>
               <GatheringRow f={f} />
             </li>
           ))}
@@ -123,13 +123,13 @@ export function FlorilegiaHub({ readOnly = false }: { readOnly?: boolean } = {})
           {t("study.florilegium.yours")}
         </h2>
         <ul className={cn(FLOR_TRAY, "mt-2.5")} data-florilegium-yours="">
-          {empty ? <li className="px-2.5 pb-1.5 pt-3 font-sans text-detail leading-[1.5] text-paper/60">{t("study.florilegium.youHaveNone")}</li> : null}
+          {empty ? <li className="px-4 py-3 font-sans text-ui leading-[1.35] text-quiet">{t("study.florilegium.youHaveNone")}</li> : null}
           {florilegia.map((f) => (
-            <li key={f.id} className="theology-rule">
+            <li key={f.id}>
               <GatheringRow f={f} />
             </li>
           ))}
-          <li ref={place} className="theology-rule">
+          <li ref={place}>
             {creating ? (
               <form onSubmit={submit} className="px-2 pb-2.5 pt-3.5" data-florilegium-naming="">
                 {/* Its own id: the page's title is florilegium-title. */}
@@ -153,7 +153,7 @@ export function FlorilegiaHub({ readOnly = false }: { readOnly?: boolean } = {})
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button
                     type="submit"
-                    className="tap-press inline-flex h-11 items-center rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night transition-colors hover:bg-paper/90"
+                    className="ui-quiet ui-on"
                   >
                     {t("today.prayNow.begin")}
                   </button>

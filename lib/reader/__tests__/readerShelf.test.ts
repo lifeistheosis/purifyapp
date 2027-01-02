@@ -72,8 +72,8 @@ describe("the reader's Reading mode section", () => {
     expect(swept["scroll-snap-type"]).toBe("x proximity");
     expect(swept["scrollbar-width"]).toBe("none");
     // It runs to the sheet's edges, its first page under the section's name.
-    expect(swept["margin-inline"]).toBe("-1rem");
-    expect(swept["padding-inline"]).toBe("1rem 0");
+    expect(swept["margin-inline"]).toBe("-1.25rem");
+    expect(swept["padding-inline"]).toBe("1.25rem 0");
     // The sheet's own drag leaves a surface so marked alone.
     expect(read("lib/ui/useDraggableSheet.ts")).toMatch(/OWN_PULL = '\[data-sheet-nodrag\][\s\S]*closest\?\.\(OWN_PULL\)\) return;/);
   });
@@ -120,7 +120,7 @@ describe("the reader's Reading mode section", () => {
     expect(CODE).toContain('const by = getComputedStyle(row).direction === "rtl" ? lead.right - (edge.right - room) : lead.left - (edge.left + room);');
     expect(decls(".look")["scroll-snap-align"]).toBe("start");
     expect(CODE).toContain('row.querySelectorAll<HTMLElement>(".look")');
-    expect(decls(".reader-shelf[data-touch]")["scroll-padding-inline"]).toBe("1rem");
+    expect(decls(".reader-shelf[data-touch]")["scroll-padding-inline"]).toBe("1.25rem");
     // Only the shelf is moved, never the sheet: scrollBy on the row, and no scrollIntoView anywhere.
     expect(CODE).toMatch(/row\.scrollBy\(\{ left: by, behavior: still \? "auto" : "smooth" \}\);/);
     expect(CODE).not.toContain("scrollIntoView");

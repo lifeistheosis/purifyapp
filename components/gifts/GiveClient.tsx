@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { NAME_FIELD } from "@/components/prayers/NameForm";
@@ -18,7 +18,7 @@ const LABEL = "block font-sans text-caption font-semibold text-paper/70";
  * As drawn and said yes to (docs/plans/gift/, his word 2026-11-28): the gift's
  * own ticket, who it is from and for, their email and a line, when it
  * arrives, one button with the price, and the terms in one line. The app's own
- * field (NAME_FIELD) and choice track (.set-track). The choices and the season
+ * field (NAME_FIELD) and choice track (.ui-choice). The choices and the season
  * come from the server, which reads the day (app/(app)/give/page.tsx).
  */
 export function GiveClient({ choices }: { choices: readonly GiftWhen[] }) {
@@ -110,7 +110,7 @@ export function GiveClient({ choices }: { choices: readonly GiftWhen[] }) {
               <p id="give-when" className={`mt-5 ${LABEL}`}>
                 {t("giveGift.when")}
               </p>
-              <div role="radiogroup" aria-labelledby="give-when" className="set-track mt-1.5" style={{ "--set-cols": choices.length } as CSSProperties}>
+              <div role="radiogroup" aria-labelledby="give-when" className="ui-choice mt-1.5">
                 {choices.map((w) => (
                   <button
                     key={w}

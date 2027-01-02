@@ -49,17 +49,17 @@ export default function AkathistsPage() {
           <ul className="mt-8 divide-y divide-paper/10 border-y border-paper/10">
             {items.map((a) => (
               <li key={a.slug}>
-                <Link href={`/prayers/akathists/${a.slug}`} className="press-card flex items-center gap-4 py-4">
+                <Link href={`/prayers/akathists/${a.slug}`} className="ui-row">
                   <ArtPlate id={`akathist-${a.slug}`} size="sm" />
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="font-heading text-lede font-semibold leading-tight text-paper">
+                    <span className="font-heading text-body font-semibold leading-[1.3] text-paper">
                       <T k={akathistTitleKey(a.slug)} />
                     </span>
-                    <span className="mt-1 font-sans text-caption text-paper/55">
+                    <span className="mt-1 font-sans text-ui text-quiet">
                       <T k="prayers.reader.aboutMin" replacements={{ min: a.estimatedMinutes }} />
                     </span>
                   </span>
-                  <ChevronRight size={16} className="shrink-0 text-paper/35 rtl:-scale-x-100" />
+                  <ChevronRight size={16} className="shrink-0 text-quiet rtl:-scale-x-100" />
                 </Link>
               </li>
             ))}

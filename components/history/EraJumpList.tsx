@@ -36,7 +36,7 @@ export function EraJumpList({
                 disabled={count === 0}
                 onClick={() => onJump(era.id)}
                 className={cn(
-                  "tap-press flex w-full min-h-12 items-center gap-3 rounded-[10px] px-1 text-start hover:bg-paper/[0.04] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper",
+                  "ui-row focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper",
                   count === 0 && "opacity-35",
                 )}
               >
@@ -48,7 +48,7 @@ export function EraJumpList({
                   <span className={cn("block font-sans text-ui", active ? "font-semibold text-paper" : "text-paper/80")}>
                     {t(`study.history.era.${era.id}.label`)}
                   </span>
-                  <span className="block font-sans text-caption text-paper/55 tabular-nums">
+                  <span className="block font-sans text-ui text-quiet tabular-nums">
                     {era.from}–{era.to}
                   </span>
                 </span>

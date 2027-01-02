@@ -94,7 +94,7 @@ export function WidgetTipSheet({
       <button
         type="button"
         onClick={onClose}
-        className="mt-5 mb-1 inline-flex min-h-11 w-full items-center justify-center rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night transition-transform motion-reduce:transition-none active:scale-[0.98]"
+        className="ui-full mt-5 mb-1 w-full motion-reduce:transition-none"
       >
         {t("widgetTip.done")}
       </button>
@@ -154,7 +154,7 @@ export function WidgetTipCard({ className }: { className?: string }) {
               setOpen(true);
               retire();
             }}
-            className="mt-4 inline-flex min-h-11 items-center rounded-pill border border-paper/20 px-5 font-sans text-ui font-semibold text-paper transition-colors hover:border-paper/40"
+            className="ui-quiet mt-4"
           >
             {t("widgetTip.show")}
           </button>

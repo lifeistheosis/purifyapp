@@ -352,7 +352,7 @@ describe("a heresy's record", () => {
     const page = code(HERESY);
     expect(page).toContain("<CouncilMark slug={c.slug} />");
     expect(page).toContain("<CouncilMark />");
-    expect(page).toMatch(/const ROW = "theology-row flex min-h-\[54px\] /);
+    expect(page).toMatch(/const ROW = "ui-row";/);
     const mark = code(COUNCIL);
     expect(mark).toContain("councilPicture(slug, IS_STATIC_EXPORT)");
     // Where it has none, nothing: a row has no icon tile (1.9, the fifteen screens, rule 4).
@@ -422,7 +422,7 @@ describe("an answer", () => {
     // Straight to the verse (2.0, his report of 2026-11-30): "/bible?q=" opened the Bible's books.
     expect(reader).toContain("href={scriptureHref(s.bibleRef ?? s.ref)}");
     expect(reader).not.toContain("/bible?q=");
-    expect(reader).toMatch(/className="theology-row flex min-h-\[54px\] items-start /);
+    expect(reader).toMatch(/className="ui-row/);
   });
 });
 
@@ -431,7 +431,7 @@ describe("what a page leads to", () => {
     const rail = code(RAIL);
     expect(rail).toContain('<LeafPart id="related-title" title={title} count={rows.length} data-related="">');
     expect(rail).toContain("const rows = ORDER.flatMap((g) => groups[g].map((link) => ({ g, link })));");
-    expect(rail).toContain('className="theology-row flex min-h-[60px] items-center gap-3 rounded-[14px] px-2.5 py-2.5 theology-row-leaves"');
+    expect(rail).toContain('className="ui-row"');
     expect(rail).toContain("<RelatedMark group={g} link={link} />");
     expect(rail).toContain("<T k={GROUP_LABEL[g]} />");
     // Pictures lead: a Father's face, a council's picture; a way's row wears no icon tile (1.9, the fifteen screens, rule 4).
@@ -449,7 +449,7 @@ describe("what a page leads to", () => {
     const rail = code(RAIL);
     // r3-13's rows: each kind named once over its tray, no mark.
     expect(rail).toContain('<aside className="mt-8">');
-    expect(rail).toContain('className="theology-row mx-1.5 flex min-h-[44px] items-center gap-3 rounded-[14px] px-3 py-2 theology-row-leaves"');
+    expect(rail).toContain('className="ui-group');
     expect(code("components/theology/TopicReader.tsx")).toContain("<RelatedRail groups={rest} bare />");
     // And these three are the pages that draw the new form.
     for (const file of [TOPIC, HERESY, READER]) expect(code(file), file).toMatch(/<RelatedRail groups=\{(?:related|groups)\}(?: title=\{<T k="study\.apologetics\.goDeeper" \/>\})? \/>/);
@@ -479,6 +479,6 @@ describe("the Creed line by line", () => {
     expect(page).toContain('<ul data-creed-sources="" className={`${WAY_TRAY} mt-10`}>');
     expect(page).toContain("href={`/councils/${s.council}/${s.document}`}");
     expect(page).toContain("<CouncilMark slug={s.council} />");
-    expect(page).toMatch(/className="theology-row flex min-h-\[56px\] /);
+    expect(page).toMatch(/className="ui-row/);
   });
 });

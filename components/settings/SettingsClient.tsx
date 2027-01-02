@@ -677,7 +677,7 @@ function WidgetSection() {
           label={t("settings.widgetRow")}
           description={t("settings.widgetHint")}
           control={
-            <button type="button" onClick={() => setOpen(true)} className="set-btn hit-44">
+            <button type="button" onClick={() => setOpen(true)} className="ui-quiet ui-small hit-44">
               {t("widgetTip.show")}
             </button>
           }
@@ -699,17 +699,13 @@ function PartRows() {
   return (
     <nav aria-label={t("settings.title")} data-settings-parts="" className="mt-7">
       <ul className="ui-group">
-        {parts.map((p, i) => (
+        {parts.map((p) => (
           <li key={p} className="relative">
-            {/* The hairline between rows begins where the words do. */}
-            {i > 0 ? <span aria-hidden className="absolute inset-x-0 top-0 ms-4 h-px bg-paper/[0.065]" /> : null}
-            <Link href={settingsPartHref(p)} data-settings-part={p} className="set-link flex min-h-[52px] items-center justify-between gap-3 py-3 pe-3.5 ps-4">
-              <NewGlow href={settingsPartHref(p)} className="inset-[3px] rounded-[15px]" />
-              <span className="flex min-w-0 items-center gap-2.5 font-heading text-ui font-semibold leading-tight text-paper">
-                {t(PART_TITLE[p])}
-              </span>
-              <NewUntilOpened href={settingsPartHref(p)} className="ms-auto shrink-0 font-sans text-detail" />
-              <ChevronRight size={15} className="shrink-0 text-paper/45 rtl:-scale-x-100" />
+            <Link href={settingsPartHref(p)} data-settings-part={p} className="ui-row">
+              <NewGlow href={settingsPartHref(p)} />
+              <span className="ui-words">{t(PART_TITLE[p])}</span>
+              <NewUntilOpened href={settingsPartHref(p)} className="font-sans text-ui" />
+              <ChevronRight size={16} className="rtl:-scale-x-100" />
             </Link>
           </li>
         ))}

@@ -238,7 +238,7 @@ function Who({ items, verses, onDone }: { items: Attribution[]; verses: Map<numb
                       className={cn(
                         "tap-press inline-flex min-h-11 items-center gap-1.5 rounded-pill px-4 font-sans text-detail font-semibold",
                         isRight
-                          ? "bg-paper text-night"
+                          ? "bg-accent text-on"
                           : wasWrong
                             ? "text-paper/35 ring-1 ring-inset ring-paper/10"
                             : "text-paper/80 ring-1 ring-inset ring-paper/20 hover:text-paper hover:ring-paper/40 disabled:text-paper/40",
@@ -319,7 +319,7 @@ export function Synthesis({
     return (
       <section aria-labelledby="walk-finished" data-walk-finished className="mt-16">
         <div className="flex items-center gap-3">
-          <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-paper text-night">
+          <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-accent text-on">
             <Check size={18} strokeWidth={2.4} />
           </span>
           <h2
@@ -343,7 +343,7 @@ export function Synthesis({
           {nextChapter ? (
             <Link
               href={`/walkthroughs/${book}/${nextChapter}`}
-              className="tap-press inline-flex min-h-11 items-center gap-1.5 rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night"
+              className="ui-quiet ui-on"
             >
               {t("walk.nextChapter", { n: nextChapter })}
               <ChevronRight size={15} className="shrink-0 rtl:-scale-x-100" />
@@ -351,7 +351,7 @@ export function Synthesis({
           ) : null}
           <Link
             href={`/walkthroughs/${book}`}
-            className="tap-press inline-flex min-h-11 items-center rounded-pill px-5 font-sans text-ui font-semibold text-paper/80 ring-1 ring-inset ring-paper/20 hover:text-paper"
+            className="ui-quiet"
           >
             {t("walk.wholeWalk")}
           </Link>
@@ -397,7 +397,7 @@ export function Synthesis({
               rows={4}
               aria-label={t("walk.ledgerTitle")}
               placeholder={t("walk.ledgerPlaceholder")}
-              className="mt-3 w-full resize-y rounded-2xl border border-paper/15 bg-transparent px-4 py-3 font-serif text-body leading-[1.55] text-paper placeholder:text-paper/55 focus:border-paper/40 focus:outline-none"
+              className="ui-field mt-3 resize-y font-serif leading-[1.55] text-body"
             />
             <p className="mt-1 font-sans text-caption text-paper/50">{t("walk.ledgerPrivate")}</p>
             <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -405,7 +405,7 @@ export function Synthesis({
                 type="button"
                 onClick={() => finish(text)}
                 disabled={text.trim().length < 3}
-                className="tap-press inline-flex min-h-11 items-center rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night disabled:opacity-40"
+                className="ui-quiet ui-on"
               >
                 {t("walk.finish")}
               </button>

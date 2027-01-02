@@ -82,7 +82,7 @@ export function PlanQuestions({
               value={answers[q.key] ?? ""}
               onChange={(e) => setAnswers((a) => ({ ...a, [q.key]: e.target.value }))}
               placeholder={t("plans.finish.placeholder")}
-              className="mt-2 h-12 w-full rounded-pill border border-paper/12 bg-paper/[0.04] px-4 font-sans text-ui text-paper placeholder:text-paper/55 focus:border-paper/30 focus:outline-none"
+              className="ui-field mt-2"
             />
           </li>
         ))}
@@ -92,7 +92,7 @@ export function PlanQuestions({
           type="button"
           onClick={keep}
           disabled={!any}
-          className="tap-press inline-flex h-12 items-center rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night disabled:opacity-40"
+          className="ui-full"
         >
           {t("plans.finish.keep")}
         </button>

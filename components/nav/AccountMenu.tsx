@@ -146,8 +146,8 @@ export function AccountMenu({
           tabIndex={-1}
           className={cn(
             "absolute end-0 top-full mt-3 min-w-[220px] origin-top-right",
-            "rounded-md border border-white/12 bg-night/95 backdrop-blur-xl",
-            "shadow-float py-2 z-50",
+            "ui-window rounded-[22px]",
+            "z-50 py-2",
             "transition-[opacity,translate,scale] duration-200 ease-linear motion-reduce:transition-none",
             visible ? "opacity-100 translate-y-0 scale-100" : "opacity-0 -translate-y-1 scale-[0.97] pointer-events-none",
           )}

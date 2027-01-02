@@ -82,14 +82,14 @@ export function PrayerBookIndex({ variant }: { variant: "desktop" | "mobile" }) 
                   >
                     <Link
                       href={r.href}
-                      className="group/row -mx-2 flex min-h-11 items-center gap-4 rounded-lg px-2 py-3 transition-colors hover:bg-paper/[0.04] active:bg-paper/[0.06] focus-visible:outline-2 focus-visible:outline-paper"
+                      className="ui-row group/row focus-visible:outline-2 focus-visible:outline-paper"
                     >
                       <span className="min-w-0 flex-1">
-                        <span className="block font-heading text-ui font-semibold leading-snug text-paper">
+                        <span className="block font-heading text-body font-semibold leading-[1.3] text-paper">
                           {text(r, "title", r.title)}
                         </span>
                         {r.description ? (
-                          <span className="mt-0.5 block truncate font-sans text-caption text-paper/55 md:text-detail">
+                          <span className="mt-0.5 block font-sans text-ui text-quiet md:text-detail">
                             {text(r, "description", r.description)}
                           </span>
                         ) : null}
@@ -102,7 +102,7 @@ export function PrayerBookIndex({ variant }: { variant: "desktop" | "mobile" }) 
                       <ChevronRight
                         size={14}
                         aria-hidden
-                        className="shrink-0 text-paper/45 transition-transform duration-200 group-hover/row:translate-x-0.5 rtl:group-hover/row:-translate-x-0.5 group-hover/row:text-paper motion-reduce:transition-none rtl:-scale-x-100"
+                        className="shrink-0 text-quiet transition-transform duration-200 group-hover/row:translate-x-0.5 rtl:group-hover/row:-translate-x-0.5 group-hover/row:text-paper motion-reduce:transition-none rtl:-scale-x-100"
                       />
                     </Link>
                   </li>

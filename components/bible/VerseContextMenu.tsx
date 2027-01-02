@@ -109,7 +109,7 @@ export function VerseContextMenu({
  dir={textDir(locale)}
  tabIndex={-1}
  aria-label={t("bible.verseActions")}
- className="fixed z-50 rounded-md border border-paper/15 bg-night-soft shadow-float py-1 backdrop-blur-sm"
+ className="fixed z-50 ui-menu"
  style={{ width: MENU_W, left, top }}
  // Suppress the native right-click on the menu itself so a second
  // right-click on a menu item doesn't open the browser's context menu.

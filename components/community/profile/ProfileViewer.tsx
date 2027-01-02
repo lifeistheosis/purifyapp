@@ -484,7 +484,7 @@ export function ProfileViewer({
             </>
           );
           const card =
-            "block w-full rounded-[20px] border border-paper/[0.085] bg-gradient-to-b from-paper/[0.07] to-paper/[0.025] px-[15px] py-[13px] text-start";
+            "block w-full rounded-[14px] bg-fill px-[15px] py-[13px] text-start";
           return (
             <li key={p.id}>
               {inFeed ? (
@@ -521,7 +521,7 @@ export function ProfileViewer({
               <button
                 type="button"
                 onClick={() => onOpenProfile?.(m.handle, { handle: m.handle, name: m.name, avatar: m.avatar })}
-                className="press-card flex w-full items-center gap-3 rounded-2xl border border-paper/10 bg-paper/[0.04] p-2.5 text-start hover:border-paper/25"
+                className="press-card flex w-full items-center gap-3 rounded-[14px] bg-fill p-2.5 text-start"
               >
                 <CommunityAvatar name={m.name} url={m.avatar} size={36} />
                 <span className="min-w-0">
@@ -549,7 +549,7 @@ export function ProfileViewer({
         tabIndex={-1}
         aria-label={t("common.close")}
         onClick={onClose}
-        className="absolute inset-0 bg-night/72"
+        className="absolute inset-0 bg-[var(--scrim)]"
         style={{ opacity: 0 }}
       />
       {/* Placed by its top, then lifted by its own height (centred on a wide
@@ -588,7 +588,8 @@ export function ProfileViewer({
           onClick={onClose}
           // Over the banner's picture, at the end of the line: a dark island, so the
           // palette's night and paper are dark and white on Light too.
-          className="dark-island hit-44 absolute end-3 top-3 z-20 inline-flex size-9 items-center justify-center rounded-pill bg-night/45 text-paper hover:bg-night/60"
+          data-over=""
+          className="ui-icon absolute end-2 top-2 z-20"
         >
           <Close size={15} />
         </button>
@@ -682,7 +683,7 @@ export function ProfileViewer({
                       type="button"
                       // Asked again behind the card: no waiting state in its place (Updates 93).
                       onClick={() => setVersion((v) => v + 1)}
-                      className="mt-4 inline-flex min-h-11 items-center rounded-pill bg-paper px-5 py-2 font-sans text-ui font-semibold text-night"
+                      className="ui-quiet ui-on mt-4"
                     >
                       {t("community.tryAgain")}
                     </button>
@@ -717,8 +718,8 @@ function MomentButton({ done, onClick, children }: { done: boolean; onClick: () 
       disabled={done}
       aria-pressed={done}
       className={cn(
-        "inline-flex min-h-11 shrink-0 items-center rounded-pill px-4 font-sans text-detail font-semibold motion-safe:transition-colors",
-        done ? "border border-paper/20 text-paper/70" : "bg-paper text-night hover:bg-paper/90",
+        "ui-quiet shrink-0",
+        !done && "ui-on",
       )}
     >
       {children}

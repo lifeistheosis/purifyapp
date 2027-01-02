@@ -44,12 +44,12 @@ function Words({ church, keeps = true }: { church: Church | null; keeps?: boolea
   return (
     <span className="min-w-0 flex-1">
       {church ? (
-        <span className="block font-sans text-ui font-semibold leading-snug text-paper">{t(`church.${church.id}`)}</span>
+        <span className="block font-sans text-body font-semibold leading-[1.3] text-paper">{t(`church.${church.id}`)}</span>
       ) : (
-        <span className="block font-sans text-ui font-semibold leading-snug text-paper/80">{t("settings.churchNone")}</span>
+        <span className="block font-sans text-body font-semibold leading-[1.3] text-paper/80">{t("settings.churchNone")}</span>
       )}
       {church && keeps ? (
-        <span className="mt-0.5 block font-sans text-caption leading-snug text-paper/60">
+        <span className="mt-0.5 block font-sans text-ui leading-[1.35] text-quiet">
           <Keeps church={church} />
         </span>
       ) : null}
@@ -109,10 +109,7 @@ function ChurchChooser({ tray = false }: { tray?: boolean }) {
           type="button"
           data-church-row={c?.id ?? ""}
           onClick={() => pick(c?.id ?? null)}
-          className={cn(
-            "flex min-h-11 w-full items-center gap-3 rounded-md border px-3 py-3 text-start motion-safe:transition-colors",
-            on ? "border-gold/45 bg-gold/15" : "border-transparent hover:bg-paper/[0.04] active:bg-paper/[0.04]",
-          )}
+          className={cn("ui-row", on && "bg-fill")}
         >
           <Words church={c} />
           {on ? <Check size={18} aria-hidden className="shrink-0 text-paper" /> : null}
@@ -140,16 +137,15 @@ function ChurchChooser({ tray = false }: { tray?: boolean }) {
           aria-expanded={open}
           data-church-choose={church ?? "none"}
           onClick={() => setOpen(true)}
-          className="tap-press relative flex min-h-[60px] w-full items-center gap-3 px-4 py-3 text-start hover:bg-paper/[0.03]"
+          className="ui-row relative"
         >
-          <span aria-hidden className="absolute inset-x-4 top-0 h-px bg-paper/[0.08]" />
           <span className="min-w-0 flex-1">
             <span className="block font-sans text-caption font-semibold text-paper/55">{t("settings.church")}</span>
-            <span className={cn("mt-0.5 block font-sans text-ui font-semibold leading-snug", chosen ? "text-paper" : "text-paper/80")}>
+            <span className={cn("mt-0.5 block font-sans text-body font-semibold leading-[1.3]", chosen ? "text-paper" : "text-paper/80")}>
               {chosen ? t(`church.${chosen.id}`) : t("settings.churchNone")}
             </span>
           </span>
-          <ChevronRight size={15} aria-hidden className="shrink-0 text-paper/45 rtl:-scale-x-100" />
+          <ChevronRight size={15} aria-hidden className="shrink-0 text-quiet rtl:-scale-x-100" />
         </button>
         {sheet}
       </>
@@ -165,7 +161,7 @@ function ChurchChooser({ tray = false }: { tray?: boolean }) {
           aria-expanded={open}
           data-church-choose={church ?? "none"}
           onClick={() => setOpen(true)}
-          className="tap-press flex min-h-11 w-full items-center gap-3 rounded-[14px] border border-paper/10 bg-paper/[0.04] px-3 py-2.5 text-start hover:border-paper/20"
+          className="tap-press flex min-h-[52px] w-full items-center gap-3 rounded-[14px] bg-fill px-3 py-2.5 text-start"
         >
           <Words church={chosen} keeps={false} />
           <ChevronRight size={15} aria-hidden className="shrink-0 text-paper/45 rtl:-scale-x-100" />

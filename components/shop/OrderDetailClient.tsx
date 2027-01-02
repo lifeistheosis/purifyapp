@@ -99,7 +99,7 @@ export function OrderDetailClient() {
         <h1 className="text-title text-paper">{t("shop.orderNotFound")}</h1>
         <Link
           href="/shop/orders"
-          className="tap-press mt-6 inline-flex min-h-[44px] items-center rounded-pill border border-paper/25 px-6 font-sans text-ui font-semibold text-paper hover:border-paper/45"
+          className="ui-quiet mt-6"
         >
           {t("shop.yourOrders")}
         </Link>
@@ -246,7 +246,7 @@ function OrderPage({
                     <p className="min-w-0 truncate font-sans text-detail text-paper/80">{item.title}</p>
                     <Link
                       href={productHref(item.product!, native, "#reviews")}
-                      className="shop-knob tap-press inline-flex min-h-11 shrink-0 items-center rounded-pill px-4 font-sans text-detail font-semibold text-paper"
+                      className="tap-press ui-quiet shrink-0"
                     >
                       {t("shop.writeAReview")}
                     </Link>

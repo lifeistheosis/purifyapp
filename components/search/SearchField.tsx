@@ -76,7 +76,7 @@ export function SearchField({
       }}
       data-search-field=""
       className={cn(
-        "search-field flex h-[48px] min-w-0 items-center gap-2.5 rounded-pill ps-[15px] pe-2",
+        "search-field flex h-[52px] min-w-0 items-center gap-2.5 rounded-[14px] ps-[15px] pe-2",
         className,
       )}
     >
@@ -109,7 +109,7 @@ export function SearchField({
             onChange("");
             ref.current?.focus();
           }}
-          className="hit-44 inline-flex size-[24px] shrink-0 items-center justify-center rounded-full bg-paper/[0.17] text-paper/90 hover:bg-paper/25"
+          className="hit-44 inline-flex size-[24px] shrink-0 items-center justify-center rounded-full bg-line text-ink"
         >
           <Close size={13} strokeWidth={2.2} />
         </button>
@@ -156,7 +156,7 @@ export function SearchDoor({
         openSearch(place ?? "all");
       }}
       className={cn(
-        "search-field search-door tap-press flex h-[48px] w-full min-w-0 items-center gap-2.5 rounded-pill ps-[15px] pe-4 text-start",
+        "search-field search-door tap-press flex h-[52px] w-full min-w-0 items-center gap-2.5 rounded-[14px] ps-[15px] pe-4 text-start",
         className,
       )}
     >

@@ -248,7 +248,7 @@ export function OAuthButtons({
           disabled={pending !== null || disabled}
           onClick={() => go("google")}
           title={disabled ? disabledHint : undefined}
-          className="inline-flex items-center justify-center gap-2 h-11 rounded-pill border border-paper/20 bg-paper/[0.04] hover:bg-paper/10 hover:border-paper/35 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-sans text-ui font-medium text-paper"
+          className="ui-quiet min-h-[52px] gap-2"
         >
           <GoogleGlyph />
           {pending === "google"
@@ -261,7 +261,7 @@ export function OAuthButtons({
             disabled={pending !== null || disabled}
             onClick={() => go("apple")}
             title={disabled ? disabledHint : undefined}
-            className="inline-flex items-center justify-center gap-2 h-11 rounded-pill border border-paper/20 bg-paper/[0.04] hover:bg-paper/10 hover:border-paper/35 disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-sans text-ui font-medium text-paper"
+            className="ui-quiet min-h-[52px] gap-2"
           >
             <AppleGlyph />
             {pending === "apple"

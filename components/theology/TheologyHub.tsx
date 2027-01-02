@@ -89,7 +89,7 @@ export function TheologyHub({
             type="button"
             data-theology-search=""
             onClick={() => openSearch("theology")}
-            className="theology-entry tap-press flex h-11 w-full items-center gap-2.5 rounded-[14px] px-3.5 text-start font-sans text-ui text-paper/50"
+            className="theology-entry tap-press flex h-[52px] w-full items-center gap-2.5 rounded-[14px] px-3.5 text-start font-sans text-body text-quiet"
           >
             <Search size={18} aria-hidden />
             <span className="truncate">{t("study.theology.searchLibrary")}</span>
@@ -145,7 +145,7 @@ export function TheologyHub({
 }
 
 const BUTTON =
-  "tap-press mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night";
+  "ui-full mt-3 flex w-full";
 
 /**
  * A reader completely new: the first step and its short answer, then what
@@ -166,9 +166,9 @@ function FirstStep({ steps, progress }: { steps: PathStep[]; progress: PathProgr
           {t("study.theology.beginWhereChurchBegins")}
         </h2>
       ) : null}
-      <div className="ui-group relative mt-4">
+      <div className="ui-card relative mt-4 overflow-hidden p-0">
         <WholeIcon src={step.picture.src} eager className="theology-card-picture h-[188px] w-full" />
-        <div className="relative -mt-3.5 px-4 pb-4">
+        <div className="relative -mt-3.5 px-5 pb-5">
           <p className="font-sans text-caption font-semibold text-paper/55">{t("readingsFlow.of", { n: step.n, total: steps.length })}</p>
           <h3 id="theology-head" className="mt-0.5 text-title-sm leading-tight text-paper">
             {step.title}
@@ -210,8 +210,6 @@ function WhereYouLeftOff({ steps, states, progress }: { steps: PathStep[]; state
         </p>
       )}
       <div className="ui-card relative mt-2.5 overflow-hidden">
-        {/* The step's own icon, blurred and grey: the card's light. */}
-        <span aria-hidden className="faith-tray-glow" style={{ backgroundImage: `url(${step.picture.src})` }} />
         <Link href={`/theology/path/${step.id}`} className="relative flex items-center gap-[15px]">
           <PathMedal src={step.picture.src} focus={step.picture.focus} size={82} inner={66} states={states} carry={step.picture.src} />
           <span className="min-w-0">
@@ -301,13 +299,13 @@ function FoldedPath({ steps, states, label }: { steps: PathStep[]; states: StepS
   const step = steps[current >= 0 ? current : 0];
   return (
     <details data-path-folded="" className="group mt-8">
-      <summary className="ui-card press-card flex cursor-pointer list-none items-center gap-3 p-3 [&::-webkit-details-marker]:hidden">
+      <summary className="ui-card ui-row press-card cursor-pointer list-none [&::-webkit-details-marker]:hidden">
         <PathMedal src={step.picture.src} focus={step.picture.focus} size={44} inner={34} states={states} />
         <span className="min-w-0 flex-1">
-          <span className="block font-heading text-ui font-semibold leading-tight text-paper">{t("study.theology.byFaith")}</span>
-          <span className="mt-0.5 block font-sans text-caption tabular-nums text-paper/52">{label}</span>
+          <span className="block font-heading text-body font-semibold leading-[1.3] text-paper">{t("study.theology.byFaith")}</span>
+          <span className="mt-0.5 block font-sans text-ui tabular-nums text-quiet">{label}</span>
         </span>
-        <ChevronDown size={16} className="shrink-0 text-paper/55 transition-transform duration-300 ease-house group-open:rotate-180 motion-reduce:transition-none" />
+        <ChevronDown size={16} className="shrink-0 text-quiet transition-transform duration-300 ease-house group-open:rotate-180 motion-reduce:transition-none" />
       </summary>
       <PathPlates steps={steps} states={states} className="mt-4" />
     </details>

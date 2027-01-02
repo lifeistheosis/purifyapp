@@ -22,11 +22,11 @@ export function PlusPictureMark({ large = false }: { large?: boolean }) {
       aria-hidden
       data-plus-mark=""
       className={cn(
-        "absolute flex items-center justify-center rounded-full bg-paper ring-2 ring-night",
+        "absolute flex items-center justify-center rounded-full bg-accent ring-2 ring-night",
         large ? "bottom-0 end-0 h-5 w-5" : "-bottom-0.5 -end-0.5 h-4 w-4",
       )}
     >
-      <PlusCheck size={large ? 12 : 10} className="text-night" />
+      <PlusCheck size={large ? 12 : 10} className="text-on" />
     </span>
   );
 }

@@ -107,7 +107,7 @@ export function OrderStory({ order, now }: { order: BuyerOrder; now: Date }) {
               href={link.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="shop-btn-lit tap-press mt-3 inline-flex min-h-11 items-center gap-2 rounded-pill px-4 font-sans text-detail font-semibold"
+              className="tap-press ui-quiet ui-on mt-3"
             >
               {t("shop.trackYourPackage")}
               <ExternalGlyph size={15} strokeWidth={1.8} />

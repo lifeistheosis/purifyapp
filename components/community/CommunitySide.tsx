@@ -6,7 +6,6 @@ import { useUpgradeModal } from "@/components/billing/UpgradeModal";
 import { CommunityAvatar } from "@/components/community/CommunityAvatar";
 import { ProfileFace, ProfileTop, profileSurface, surfaceClass } from "@/components/community/profile/ProfileCard";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { PREMIUM_CTA } from "@/components/premium/PremiumUI";
 import { cn } from "@/lib/cn";
 import type { Decoration } from "@/lib/profile/cosmetics";
 import type { MyProfile } from "@/lib/profile/publicProfile";
@@ -34,13 +33,13 @@ export function MyProfileCard({ profile, onView }: { profile: MyProfile; onView:
           <button
             type="button"
             onClick={onView}
-            className="inline-flex h-11 flex-1 items-center justify-center rounded-pill border border-paper/20 font-sans text-detail font-semibold text-paper/85 hover:border-paper/40 hover:text-paper"
+            className="ui-quiet flex-1"
           >
             {t("profile.view")}
           </button>
           <Link
             href="/account/profile/edit"
-            className="inline-flex h-11 flex-1 items-center justify-center rounded-pill bg-paper font-sans text-detail font-semibold text-night hover:bg-paper/90"
+            className="ui-quiet ui-on flex-1"
           >
             {t("profile.edit")}
           </Link>
@@ -67,7 +66,7 @@ export function PlusProfileNudge({ profile }: { profile: MyProfile }) {
           <CommunityAvatar key={d} name={profile.name} url={profile.avatar} size={36} decoration={d} />
         ))}
       </div>
-      <button type="button" onClick={() => upgrade.open("profile")} className={cn(PREMIUM_CTA, "mt-4 min-h-11 w-full text-detail")}>
+      <button type="button" onClick={() => upgrade.open("profile")} className={"tap-press ui-quiet ui-on mt-4 w-full"}>
         {t("profile.plusNudgeCta")}
       </button>
     </div>

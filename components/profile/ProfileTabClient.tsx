@@ -110,7 +110,7 @@ export function ProfileTabClient() {
             className={`flex min-h-[52px] items-center justify-between gap-4 px-4 py-3 motion-safe:transition-colors active:bg-paper/[0.04] ${INDEX_LIST_LOOK}`}
           >
             <span className="min-w-0 font-sans text-ui text-paper">{t("settings.accountSecurity")}</span>
-            <ChevronLeft size={16} aria-hidden className="shrink-0 -scale-x-100 text-paper/35 rtl:scale-x-100" />
+            <ChevronLeft size={16} aria-hidden className="shrink-0 -scale-x-100 text-quiet rtl:scale-x-100" />
           </Link>
         </div>
       )}

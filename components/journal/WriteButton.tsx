@@ -34,7 +34,7 @@ export function WriteButton({
       onClick={onClick}
       data-journal-write=""
       className={cn(
-        "tap-press inline-flex h-12 items-center gap-2 rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night motion-safe:transition-colors hover:bg-paper/90",
+        "ui-full",
         placement === "foot" && "pointer-events-auto shadow-float",
       )}
     >

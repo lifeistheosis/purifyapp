@@ -62,18 +62,18 @@ export function RelatedRail({
       <LeafPart id="related-title" title={title} count={rows.length} data-related="">
         <ul className={`${WAY_TRAY} mt-2.5`}>
           {rows.map(({ g, link }) => (
-            <li key={link.href} className="theology-rule">
-              <Link href={link.href} className="theology-row flex min-h-[60px] items-center gap-3 rounded-[14px] px-2.5 py-2.5 theology-row-leaves">
+            <li key={link.href}>
+              <Link href={link.href} className="ui-row">
                 <RelatedMark group={g} link={link} />
                 <span className="min-w-0 flex-1">
                   <span lang="en" dir="ltr" className="block font-heading text-body font-semibold leading-[1.3] text-paper rtl:text-right">
                     {link.label}
                   </span>
-                  <span className="mt-0.5 block font-sans text-detail text-paper/65">
+                  <span className="mt-0.5 block font-sans text-ui text-quiet">
                     <T k={GROUP_LABEL[g]} />
                   </span>
                 </span>
-                <ChevronRight size={16} className="shrink-0 text-paper/55 rtl:-scale-x-100" />
+                <ChevronRight size={16} className="shrink-0 text-quiet rtl:-scale-x-100" />
               </Link>
             </li>
           ))}
@@ -97,16 +97,16 @@ export function RelatedRail({
               </p>
               <ul className="ui-group mt-2 overflow-hidden py-1">
                 {links.map((l) => (
-                  <li key={l.href} className="theology-rule">
+                  <li key={l.href}>
                     <Link
                       href={l.href}
-                      className="theology-row mx-1.5 flex min-h-[44px] items-center gap-3 rounded-[14px] px-3 py-2 theology-row-leaves"
+                      className="ui-row"
                     >
                       {/* A related saint's, council's or study's name is English (build 90 note 4). */}
                       <span lang="en" dir="ltr" className="min-w-0 flex-1 font-heading text-ui font-semibold leading-[1.25] text-paper/92 rtl:text-right">
                         {l.label}
                       </span>
-                      <ChevronRight size={14} className="shrink-0 text-paper/32 rtl:-scale-x-100" />
+                      <ChevronRight size={14} className="shrink-0 text-quiet rtl:-scale-x-100" />
                     </Link>
                   </li>
                 ))}

@@ -78,11 +78,11 @@ export function AccountChoice() {
                 onChange={(e) => setLocalName(e.target.value)}
                 placeholder={t("ui.edgar")}
                 maxLength={48}
-                className="bg-paper/[0.04] border border-paper/20 rounded-pill px-4 py-3 font-sans text-ui text-paper placeholder:text-paper/55 focus:outline-none focus:border-paper/50 transition-colors"
+                className="ui-field"
               />
               <button
                 type="submit"
-                className="self-start font-sans text-ui font-semibold rounded-pill px-5 py-3 bg-paper text-night hover:bg-paper/90 transition-colors"
+                className="ui-quiet ui-on self-start"
               >
                 {t("ui.useLocally")}
               </button>
@@ -91,7 +91,7 @@ export function AccountChoice() {
             <button
               type="button"
               onClick={() => setLocalExpanded(true)}
-              className="mt-6 self-start font-sans text-ui font-semibold rounded-pill px-5 py-3 border border-paper/30 text-paper hover:bg-paper/[0.06] hover:border-paper/55 transition-colors"
+              className="ui-quiet mt-6 self-start"
             >
               {t("ui.useLocallyX")}
             </button>
@@ -121,7 +121,7 @@ export function AccountChoice() {
           <div className="mt-5 flex flex-col gap-2">
             <Link
               href="/signup"
-              className="inline-flex items-center justify-center font-sans text-ui font-semibold rounded-pill px-5 py-3 bg-gold text-night hover:bg-gold-soft transition-colors"
+              className="ui-full"
             >
               {t("ui.createAnAccountX")}
             </Link>

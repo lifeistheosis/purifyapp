@@ -118,10 +118,10 @@ export function PrayersDesktop({ chantCovers }: { chantCovers: readonly ShelfCov
               {/* Two ways on from here: the lesson that teaches the prayer, and the prayer rope to pray it on (his yes of
                   2026-12-19: "yes put the rope on the prayers tab"). */}
               <div className="mt-5 flex flex-wrap gap-2">
-                <Link href="/prayers/learning/jesus-prayer" className={cn(PILL, "px-4 text-detail")}>
+                <Link href="/prayers/learning/jesus-prayer" className={PILL}>
                   <T k="ui.learnHowToPrayIt" />
                 </Link>
-                <Link href="/prayers/prayer-rope" data-rope-door="" data-tour="/prayers/prayer-rope" className={cn(PILL, "relative px-4 text-detail")}>
+                <Link href="/prayers/prayer-rope" data-rope-door="" data-tour="/prayers/prayer-rope" className={cn(PILL, "relative")}>
                   {/* New in 2.1, as its tile on a phone says it: the outline, on the button's own edge, and the word first. */}
                   <NewGlow href="/prayers/prayer-rope" className="-inset-px" />
                   <span>

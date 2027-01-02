@@ -12,8 +12,6 @@ import {
 } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { DOOR, DOOR_COLS, DOOR_OFF, DOOR_ON, SLIM, SLIM_OFF, SLIM_ON, SLIM_TRACK } from "@/components/ui/doors";
-import { cn } from "@/lib/cn";
 import type { SaintDoor, SaintTab } from "@/lib/saints/page";
 import { hashFor, tabFromHash } from "@/lib/ui/sectionTabs";
 import { topInset } from "@/lib/ui/rootMargin";
@@ -59,16 +57,12 @@ const LABEL: Record<SaintDoor, string> = {
   hymns: "saints.door.hymns",
 };
 
-// The doors' classes are shared with making a post in Community and with a
-// reader's profile, both built like this page (components/ui/doors.ts).
-
 /**
- * From 360 wide up each door's word stands whole. A column is never narrower than its word, and is wider than its
+ * From 360 wide up each door's word stands whole. A door is never narrower than its word, and is wider than its
  * neighbours only where a word needs it: in five languages "Hymns" was broken in two (Песнопени-я, საგალობ-ლები), on a
  * computer too. On a narrower phone a long word still breaks, and nothing runs past the track.
  */
-const WHOLE_TRACK = "min-[360px]:![grid-template-columns:repeat(var(--set-cols),minmax(min-content,1fr))]";
-const WHOLE_DOOR = "min-[360px]:!px-0.5 min-[380px]:!px-1";
+const WHOLE_DOOR = "min-w-0 min-[360px]:min-w-min min-[360px]:px-0.5 min-[380px]:px-1";
 const DOOR_NAME = "max-w-full text-center leading-[1.15] max-[360px]:line-clamp-2 max-[360px]:[overflow-wrap:anywhere]";
 
 const DOOR_EVENT = "purify:saint-door";
@@ -176,7 +170,7 @@ export function SaintDoors({
         ref={doorsRef}
         role="group"
         aria-label={t("saints.sectionSwitcher")}
-        className={cn("saint-head-in mx-auto max-w-[420px] md:mx-0", DOOR_COLS[shown.length], WHOLE_TRACK)}
+        className="ui-choice saint-head-in mx-auto max-w-[420px] md:mx-0"
         style={{ "--i": 3 } as CSSProperties}
       >
         {shown.map((door) =>
@@ -188,7 +182,7 @@ export function SaintDoors({
               aria-label={t("saints.door.webAria", { name: saintName })}
               // What the release's tour lights for the saint web (lib/whatsNew/tour.ts).
               data-tour="saint-web"
-              className={cn(DOOR, WHOLE_DOOR, DOOR_OFF)}
+              className={WHOLE_DOOR}
             >
               <span className={DOOR_NAME}>{t(LABEL[door])}</span>
             </Link>
@@ -200,7 +194,7 @@ export function SaintDoors({
               aria-pressed={door === current}
               aria-controls={`saint-panel-${door}`}
               onClick={() => select(door, false)}
-              className={cn(DOOR, WHOLE_DOOR, door === current ? DOOR_ON : DOOR_OFF)}
+              className={WHOLE_DOOR}
             >
               <span className={DOOR_NAME}>{t(LABEL[door])}</span>
             </button>
@@ -219,10 +213,10 @@ export function SaintDoors({
           className="saint-doors-pin fixed inset-x-0 top-12 below-topbar z-20 bg-night px-5 py-2 md:pointer-events-none md:top-[72px] md:bg-transparent md:px-8"
         >
           <div className="mx-auto w-full max-w-[1100px]">
-            <div className={cn(SLIM_TRACK, "mx-auto max-w-[420px] md:pointer-events-auto md:mx-0 md:bg-night")}>
+            <div className="ui-choice mx-auto max-w-[420px] md:pointer-events-auto md:mx-0 md:shadow-float">
               {shown.map((door) =>
                 door === "web" ? (
-                  <Link key={door} href={webHref!} prefetch={false} tabIndex={-1} className={cn(SLIM, SLIM_OFF)}>
+                  <Link key={door} href={webHref!} prefetch={false} tabIndex={-1} className="min-w-0">
                     {t(LABEL[door])}
                   </Link>
                 ) : (
@@ -231,7 +225,8 @@ export function SaintDoors({
                     type="button"
                     tabIndex={-1}
                     onClick={() => select(door, true)}
-                    className={cn(SLIM, door === current ? SLIM_ON : SLIM_OFF)}
+                    aria-pressed={door === current}
+                    className="min-w-0"
                   >
                     {t(LABEL[door])}
                   </button>

@@ -16,7 +16,7 @@ import { scrollBehavior } from "@/lib/ui/motion";
 
 /** The sheet's own row: About this book, and Share under it. */
 const ROW =
-  "inline-flex min-h-12 w-full items-center justify-between gap-3 rounded-pill border border-paper/15 bg-paper/[0.04] px-3.5 font-sans text-detail font-medium text-paper/85 hover:border-paper/30 hover:bg-paper/10";
+  "ui-row w-full text-start";
 
 import { usePartWords } from "./partWords";
 
@@ -129,7 +129,7 @@ export function WorkContents({
   const caption = head?.caption ?? null;
   const lead =
     onAbout || share ? (
-      <div className="mb-2 space-y-2.5">
+      <div className="ui-group mb-2">
         {onAbout ? (
           <button
             type="button"
@@ -141,11 +141,9 @@ export function WorkContents({
             }}
             className={ROW}
           >
-            <span className="inline-flex min-w-0 items-center gap-2">
-              <Book size={16} className="shrink-0" />
-              <span className="truncate">{t("bible.aboutThisBook")}</span>
-            </span>
-            <ChevronRight size={14} className="shrink-0 text-paper/55 rtl:-scale-x-100" />
+            <Book size={22} />
+            <span className="ui-words">{t("bible.aboutThisBook")}</span>
+            <ChevronRight size={16} className="shrink-0 text-quiet rtl:-scale-x-100" />
           </button>
         ) : null}
         {share ? <ShareWorkRow share={share} className={ROW} onShared={onClose} /> : null}
@@ -175,7 +173,7 @@ export function WorkContents({
                   className={cn(
                     "h-11 w-full rounded-xl font-sans text-ui font-semibold tabular-nums motion-safe:transition-colors",
                     reading
-                      ? "bg-paper text-night"
+                      ? "bg-accent text-on"
                       : "bg-paper/[0.04] text-paper/80 ring-1 ring-inset ring-paper/[0.09] active:bg-paper/[0.16] active:text-paper",
                   )}
                 >

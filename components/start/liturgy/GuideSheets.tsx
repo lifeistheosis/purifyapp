@@ -109,7 +109,7 @@ export function PartsSheet({
                 type="button"
                 onClick={() => onGo(step)}
                 aria-current={here ? "step" : undefined}
-                className="tap-press flex min-h-12 w-full items-center gap-3 py-2.5 text-start"
+                className="ui-row"
               >
                 {/* 50, as the guide's own numbered list: 40 is kept for marks, not for a number a reader reads. */}
                 <span aria-hidden className="w-5 shrink-0 text-end font-sans text-caption font-semibold tabular-nums text-paper/50">

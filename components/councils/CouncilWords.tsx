@@ -69,7 +69,7 @@ export function CouncilWords({
           onClick={() => setMaking(true)}
           aria-haspopup="dialog"
           data-council-share=""
-          className="tap-press flex min-h-13 flex-1 items-center justify-center gap-2.5 rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night"
+          className="ui-full flex flex-1"
         >
           <Share size={18} />
           {t("today.verse.shareAsPicture")}
@@ -78,7 +78,7 @@ export function CouncilWords({
           <Link
             href={where}
             data-council-source=""
-            className="tap-press flex min-h-13 flex-1 items-center justify-center gap-2.5 rounded-pill border border-paper/22 px-5 font-sans text-ui font-semibold text-paper"
+            className="ui-quiet flex flex-1"
           >
             <Book size={18} />
             {t("today.saintWords.readSource")}

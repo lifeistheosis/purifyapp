@@ -165,7 +165,7 @@ export function CoverRow({
           as="ul"
           label={typeof title === "string" ? title : undefined}
           snap
-          className={bleed === "sheet" ? "-mx-4 mt-3.5" : "-mx-5 mt-3.5 md:-mx-8"}
+          className={bleed === "sheet" ? "-mx-5 mt-3.5" : "-mx-5 mt-3.5 md:-mx-8"}
           // pb-7 -mb-6: room under the row for the shade the feelings' doors
           // cast (24px), which the row cut at a hard line; taken back below,
           // in the gap before the next row, so nothing moves (build 89 note 13).

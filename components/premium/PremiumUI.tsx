@@ -23,30 +23,14 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
 
-/** The primary premium action: white on the dark, its ink the page's, with a soft light under it. */
-export const PREMIUM_CTA =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night transition-[transform,translate,scale,opacity] motion-reduce:transition-none duration-150 active:scale-[0.99] disabled:opacity-60";
+/** The one full button (app/pieces.css). */
+export const PREMIUM_CTA = "tap-press ui-full";
 
 /** The quieter action beside it. */
-export const PREMIUM_GHOST =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-pill border border-paper/25 px-6 font-sans text-ui font-semibold text-paper transition-colors hover:border-paper/45 hover:bg-paper/[0.06]";
+export const PREMIUM_GHOST = "tap-press ui-quiet min-h-[52px]";
 
 /** A small chip: "Purify Plus", "Members", "Most complete". */
-export const PREMIUM_CHIP =
-  "inline-flex items-center rounded-pill border border-paper/25 bg-paper/[0.06] px-2.5 py-0.5 font-sans text-caption font-semibold text-paper/85";
-
-/** The graphite card background, lit softly from above: no brighter than every look's quiet still reads on (yearlyLine.test.ts). */
-export function premiumCardBg(strength: "none" | "soft" | "full" = "soft"): React.CSSProperties {
-  const glow =
-    strength === "full"
-      ? "radial-gradient(120% 80% at 50% 0%, rgba(255,255,255,0.07) 0%, transparent 60%), "
-      : strength === "soft"
-        ? "radial-gradient(120% 80% at 50% 0%, rgba(255,255,255,0.05) 0%, transparent 60%), "
-        : "";
-  return {
-    background: `${glow}radial-gradient(115% 90% at 88% 8%, rgba(255,255,255,0.03) 0%, transparent 55%), linear-gradient(155deg, #1f1f22 0%, #18181b 60%, #131315 100%)`,
-  };
-}
+export const PREMIUM_CHIP = "inline-flex items-center rounded-pill bg-fill px-2.5 py-0.5 font-sans text-caption font-semibold text-quiet";
 
 // The four-pointed gold star that marked the premium surfaces is gone with
 // the gold (1.7.2): nothing on them is starred any more.
@@ -62,7 +46,7 @@ export function PlusCheck({ size = 16, className }: { size?: number; className?:
 
 export function SoonPill({ label }: { label: React.ReactNode }) {
   return (
-    <span className="ml-2 inline-flex translate-y-[-1px] items-center rounded-pill border border-paper/25 bg-paper/[0.06] px-1.5 py-px align-middle font-sans text-[10px] font-semibold tracking-[0.6px] text-paper/70">
+    <span className="ml-2 inline-flex translate-y-[-1px] items-center rounded-pill bg-fill px-2 py-px align-middle font-sans text-caption font-semibold text-quiet">
       {label}
     </span>
   );

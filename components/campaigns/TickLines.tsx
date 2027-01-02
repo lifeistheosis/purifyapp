@@ -47,7 +47,7 @@ export function TickLines<T extends string | number>({
               const lines = e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="radio"]');
               lines?.[(i + step + options.length) % options.length]?.focus();
             }}
-            className="set-link flex min-h-12 w-full items-center gap-3 px-4 py-2.5 text-start"
+            className="ui-row set-link"
           >
             <span aria-hidden className="rule-tick" data-on={on ? "" : undefined}>
               {on ? <Check size={12} /> : null}
@@ -92,7 +92,7 @@ export function TickBox({ on, onChange, children, link }: { on: boolean; onChang
     );
   }
   return (
-    <button type="button" role="checkbox" aria-checked={on} onClick={() => onChange(!on)} className="flex min-h-11 w-full items-start gap-3 py-2 text-start">
+    <button type="button" role="checkbox" aria-checked={on} onClick={() => onChange(!on)} className="ui-row">
       <span aria-hidden className="rule-tick mt-0.5" data-on={on ? "" : undefined}>
         {on ? <Check size={12} /> : null}
       </span>

@@ -149,7 +149,7 @@ export function DownloadedChapter({
         <p className="font-sans text-detail leading-[1.55] text-paper/80">{t("bible.downloads.elsewhere", { chapter: page.elsewhere })}</p>
         <Link
           href={`/bible/${book}/${page.elsewhere}`}
-          className="tap-press mt-3 inline-flex min-h-11 items-center rounded-pill border border-paper/15 bg-paper/[0.04] px-4 font-sans text-detail font-semibold text-paper hover:border-paper/30"
+          className="ui-quiet mt-3"
         >
           {t("bible.downloads.goToChapter", { chapter: page.elsewhere })}
         </Link>

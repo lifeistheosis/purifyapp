@@ -173,7 +173,7 @@ export function FeaturedWork({
               <Link
                 href={`${cardHref(card)}#s${first}`}
                 prefetch={false}
-                className="tap-press mt-5 inline-flex h-12 min-w-[148px] items-center justify-center rounded-pill bg-paper px-8 font-sans text-ui font-semibold text-night hover:bg-paper/90"
+                className="ui-full mt-5 min-w-[148px]"
               >
                 {t("reading.featured.read")}
               </Link>

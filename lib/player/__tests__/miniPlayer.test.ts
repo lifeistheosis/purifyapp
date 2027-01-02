@@ -266,7 +266,7 @@ describe("drawing in", () => {
     expect(block).toMatch(/\.mini-player-ground \{\s*opacity: 1;\s*transition:\s*transform var\(--reader-turn\) var\(--reader-away-ease\),\s*opacity 120ms var\(--ease-house\);/);
     expect(block).toMatch(/\[data-mini-player\]\[data-drawn\] \.mini-player-ground \{\s*opacity: 0;\s*transition:\s*transform var\(--reader-turn\) var\(--reader-away-ease\),\s*opacity calc\(var\(--reader-turn\) \* 0\.32\) var\(--reader-away-ease\) calc\(var\(--reader-turn\) \* 0\.54\);/);
     // The pill stands on its own ground, the same as the card's: one surface to the eye.
-    const ground = 'const MINI_PLAYER_GROUND = "bg-night-soft shadow-float ring-1 ring-inset ring-paper/[0.06]";';
+    const ground = 'const MINI_PLAYER_GROUND = "bg-card shadow-float ring-1 ring-inset ring-line";';
     expect(bar).toContain(ground);
     expect(bar.match(/MINI_PLAYER_GROUND\)/g)).toHaveLength(2);
     // The card's ground and face are held to the box's foot at the card's own height: nothing in them moves when the box does.

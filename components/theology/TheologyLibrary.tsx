@@ -48,8 +48,8 @@ export function WaysRows({ counts }: { counts: WayCounts }) {
     // The 2.0 tour lights the four ways together: each holds ten more (lib/whatsNew/tour.ts).
     <ul data-theology-ways="rows" data-tour="ways" className="ui-group">
       {WAYS.map((w) => (
-        <li key={w.key} className="theology-rule">
-          <Link href={w.href} className="theology-row flex min-h-[60px] items-center gap-3 rounded-[14px] px-2.5 py-2.5 theology-row-leaves">
+        <li key={w.key}>
+          <Link href={w.href} className="ui-row">
             <span className="min-w-0 flex-1">
               {/* The way's own number of new things, beside its name (build 105 note 2). */}
               <span className="flex items-center">
@@ -58,11 +58,11 @@ export function WaysRows({ counts }: { counts: WayCounts }) {
                 </span>
                 <NewCount section="theology" under={WAY_NEW[w.key]} />
               </span>
-              <span className="mt-0.5 block truncate font-sans text-detail text-paper/65">
+              <span className="mt-0.5 block font-sans text-ui text-quiet">
                 <T k={w.kicker} /> · <span className="tabular-nums">{counts[w.key]}</span>
               </span>
             </span>
-            <ChevronRight size={16} className="shrink-0 text-paper/55 rtl:-scale-x-100" />
+            <ChevronRight size={16} className="shrink-0 text-quiet rtl:-scale-x-100" />
           </Link>
         </li>
       ))}
@@ -76,7 +76,7 @@ export function WaysTiles({ counts }: { counts: WayCounts }) {
     <ul data-theology-ways="tiles" className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
       {WAYS.map((w) => (
         <li key={w.key}>
-          <Link href={w.href} className="theology-tile press-card flex h-16 items-center gap-[11px] rounded-[16px] px-3">
+          <Link href={w.href} className="ui-card press-card flex min-h-16 items-center gap-3 rounded-[14px] px-3 py-2">
             {/* The glyph travels to the head of the way's own page
                 (lib/ui/routeMotion.ts, 1.9). */}
             <span data-carry={`way:${w.key}`} className="theology-glyph text-paper">
@@ -84,12 +84,12 @@ export function WaysTiles({ counts }: { counts: WayCounts }) {
             </span>
             <span className="min-w-0">
               <span className="flex items-center">
-                <span className="block truncate font-heading text-ui font-semibold leading-tight text-paper">
+                <span className="block font-heading text-ui font-semibold leading-tight text-paper">
                   <T k={w.label} />
                 </span>
                 <NewCount section="theology" under={WAY_NEW[w.key]} />
               </span>
-              <span className="block truncate font-sans text-detail text-paper/50">
+              <span className="block font-sans text-detail text-paper/50">
                 <T k={w.kicker} /> · <span className="tabular-nums">{counts[w.key]}</span>
               </span>
             </span>
@@ -111,12 +111,12 @@ export function CreedRow({ added = false }: { added?: boolean }) {
   return (
     <ul data-theology-creed="" className="ui-group">
       <li>
-        <Link href="/theology/creed" className="theology-row flex min-h-[60px] items-center gap-3 rounded-[14px] px-2.5 py-2.5 theology-row-leaves">
+        <Link href="/theology/creed" className="ui-row">
           <span className="min-w-0 flex-1">
             <span className="block text-balance font-heading text-body font-semibold leading-[1.3] text-paper">
               <T k="creed.title" />
             </span>
-            <span className="mt-0.5 block truncate font-sans text-detail text-paper/65">
+            <span className="mt-0.5 block font-sans text-ui text-quiet">
               {added ? (
                 <T k="creed.added" />
               ) : (
@@ -126,7 +126,7 @@ export function CreedRow({ added = false }: { added?: boolean }) {
               )}
             </span>
           </span>
-          <ChevronRight size={16} className="shrink-0 text-paper/55 rtl:-scale-x-100" />
+          <ChevronRight size={16} className="shrink-0 text-quiet rtl:-scale-x-100" />
         </Link>
       </li>
     </ul>
@@ -165,7 +165,7 @@ export function CouncilFilm({ councils }: { councils: FilmCouncil[] }) {
           <li key={c.slug} className="shrink-0">
             <Link
               href={`/councils/${c.slug}`}
-              className="council-film press-card relative block h-[150px] w-[108px] overflow-hidden rounded-[14px] border border-paper/12 bg-night-soft"
+              className="council-film press-card relative block h-[150px] w-[108px] overflow-hidden rounded-[14px] bg-night-soft"
             >
               {c.picture ? (
                 // The picture in a frame of its own, cut to the card: what travels into the council's head

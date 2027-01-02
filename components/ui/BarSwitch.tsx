@@ -53,7 +53,7 @@ export function BarSwitch<T extends string>({
       ref={listRef}
       role="tablist"
       aria-label={label}
-      className={cn("flex h-9 items-center rounded-pill border border-paper/[0.12] bg-paper/[0.07] p-[3px]", className)}
+      className={cn("ui-choice", className)}
     >
       {items.map((item) => {
         const on = item.id === selected;
@@ -68,10 +68,7 @@ export function BarSwitch<T extends string>({
             tabIndex={on ? 0 : -1}
             onClick={() => onSelect(item.id)}
             onKeyDown={onKeyDown}
-            className={cn(
-              "tap-press hit-44 flex h-full min-w-0 items-center gap-1.5 rounded-pill px-3 font-sans text-detail font-semibold motion-safe:transition-[color,background-color,box-shadow] motion-safe:duration-200",
-              on ? "bg-paper text-night" : "text-paper/65 hover:text-paper",
-            )}
+            className="min-w-0 gap-1.5 px-2.5"
           >
             {item.icon}
             <span className="truncate">{item.label}</span>

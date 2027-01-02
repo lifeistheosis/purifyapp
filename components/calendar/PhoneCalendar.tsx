@@ -120,10 +120,10 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 /** A round 44px control: the month's chevrons. */
 const ROUND =
-  "tap-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-paper/12 text-paper/80 hover:border-paper/30 hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper";
+  "tap-press ui-icon shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper";
 
 /** A row of the day's lists: the Today tab's row (ChurchTodayRail), 56px at least. */
-const ROW = "flex min-h-14 items-center gap-3 px-4 py-3";
+const ROW = "ui-row";
 
 /** The small grey words over a list, as the Bible tab and Today set them. */
 function ListLabel({ children }: { children: React.ReactNode }) {
@@ -135,7 +135,7 @@ function ListLabel({ children }: { children: React.ReactNode }) {
 }
 
 function RowChevron() {
-  return <ChevronRight aria-hidden size={16} strokeWidth={2.2} className="shrink-0 text-paper/40 rtl:-scale-x-100" />;
+  return <ChevronRight aria-hidden size={16} strokeWidth={2.2} className="rtl:-scale-x-100" />;
 }
 
 /**
@@ -231,7 +231,7 @@ const DayCell = memo(function DayCell({
         className={cn(
           "grid h-[30px] w-[30px] place-items-center rounded-full font-sans text-ui leading-none tabular-nums motion-safe:transition-colors",
           selected
-            ? "bg-paper font-semibold text-night"
+            ? "bg-accent font-semibold text-on"
             : cell.isToday
               ? "font-semibold text-paper ring-[1.5px] ring-inset ring-paper/70"
               : cell.hasFeast
@@ -350,11 +350,11 @@ function CommemorationItem({ c, first }: { c: Commemoration; first: boolean }) {
         ) : null}
         {/* The name is in English and reads from the left; the line it stands on is the page's, so in Arabic and Urdu
             it begins beside its picture, not at the far side of the row. */}
-        <span className={cn("block font-sans text-ui font-semibold leading-snug text-paper", first && "lg:text-body")}>
+        <span className={cn("block font-sans text-body font-semibold leading-snug text-paper")}>
           <span lang="en" dir="ltr">{c.name}</span>
         </span>
         {c.note ? (
-          <span className="mt-0.5 block font-sans text-caption leading-snug text-paper/70">
+          <span className="mt-0.5 block font-sans text-ui leading-snug text-quiet">
             <span lang="en" dir="ltr">{c.note}</span>
           </span>
         ) : null}
@@ -363,9 +363,9 @@ function CommemorationItem({ c, first }: { c: Commemoration; first: boolean }) {
     </>
   );
   return (
-    <li className={first ? undefined : "border-t border-paper/[0.06]"}>
+    <li>
       {saint ? (
-        <Link href={`/saints/${saint.slug}`} className={cn(ROW, "transition-colors active:bg-paper/[0.04]")}>
+        <Link href={`/saints/${saint.slug}`} className={ROW}>
           {body}
         </Link>
       ) : (
@@ -508,7 +508,7 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
         <div
           role="group"
           aria-label={t("ui.calendarReckoning")}
-          className="grid grid-cols-2 gap-1 rounded-pill border border-paper/10 bg-paper/[0.03] p-1"
+          className="ui-choice"
         >
           {(["new", "old"] as const).map((s) => (
             <StyleToggleLink
@@ -519,10 +519,7 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
               replace
               scroll={false}
               onClick={stayInPlace}
-              className={cn(
-                "tap-press inline-flex min-h-11 min-w-16 items-center justify-center rounded-pill px-4 font-sans text-detail font-semibold motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper",
-                style === s ? "bg-paper text-night" : "text-paper/70 hover:text-paper",
-              )}
+              className="tap-press min-w-16 px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
             >
               {t(s === "new" ? "calendar.styleNew" : "calendar.styleOld")}
             </StyleToggleLink>
@@ -533,7 +530,7 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
           replace
           scroll={false}
           onClick={stayInPlace}
-          className="tap-press inline-flex min-h-11 items-center rounded-pill border border-paper/15 px-4 font-sans text-detail font-semibold text-paper/80 hover:border-paper/35 hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
+          className="ui-quiet focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
         >
           {t("calendar.todayLink")}
         </Link>
@@ -651,10 +648,10 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
           {readingRows.length > 0 ? (
             <ul className={INDEX_LIST_LOOK}>
               {readingRows.map(({ r, under }, i) => (
-                <li key={i} className={i ? "border-t border-paper/[0.06]" : undefined}>
+                <li key={i}>
                   <Link
                     href={`/bible/${r.book}/${r.chapter}#v${r.from}`}
-                    className={cn(ROW, "transition-colors active:bg-paper/[0.04]")}
+                    className={ROW}
                   >
                     <WriterPicture book={r.book} />
                     <span className="min-w-0 flex-1">
@@ -664,7 +661,7 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
                       </span>
                       {/* The app's own face, as Today's readings set a reference
                           (1.7.1: the owner asked for another font here). */}
-                      <span className="mt-0.5 block font-sans text-ui font-semibold leading-snug text-paper">
+                      <span className="mt-0.5 block font-sans text-body font-semibold leading-snug text-paper">
                         <Reference>{referenceIn(r.label, r.book, books)}</Reference>
                       </span>
                     </span>

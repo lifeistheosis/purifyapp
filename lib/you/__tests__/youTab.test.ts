@@ -125,12 +125,12 @@ describe("the day, under the Ladder", () => {
 
   it("draws where the reader left off as one flat card: the newest large with its way in, the two after it small", () => {
     const card = code(CARD);
-    expect(card).toContain('className="ui-card p-0 you-pickup relative overflow-hidden"');
+    expect(card).toContain('className="ui-group you-pickup relative"');
     expect(card).toContain("const [first, ...rest] = rows;");
     expect(card).toContain("data-pickup-first");
     expect(card).toContain('<Cover subject={first.cover} width={58} height={74} className="rounded-[11px]" />');
     expect(card).toContain('<Cover subject={r.cover} width={32} height={40} className="rounded-[7px]" />');
-    expect(card).toContain("grid size-11 shrink-0 place-items-center rounded-full bg-paper text-night");
+    expect(card).toContain("grid size-11 shrink-0 place-items-center rounded-full bg-accent text-on");
     expect(card).toContain("data-pickup-far");
     expect(card).toContain("latestFirst(out, 3)");
   });

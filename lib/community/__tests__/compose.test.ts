@@ -187,18 +187,11 @@ describe("the page", () => {
   });
 
   it("draws the kinds as a saint's page's doors, never pills", () => {
-    const shared = 'from "@/components/ui/doors"';
-    expect(page).toContain(shared);
-    expect(code("components/saints/SaintDoors.tsx")).toContain(shared);
-    const doors = code("components/ui/doors.ts");
-    // Since the fifteen screens (1.9, one small choice, one form) the doors are
-    // the house's track, as Settings draws its choices: a name, no icon, no pill.
-    expect(doors).toMatch(/export const DOOR_COLS[^;]*\{ 2: "set-track \[--set-cols:2\]", 3: "set-track \[--set-cols:3\]", 4: "set-track \[--set-cols:4\]" \}/);
-    expect(doors).not.toMatch(/export const DOOR =[^;]*rounded-pill/);
-    expect(page).toContain('className={cn("mt-7 grid gap-[9px]", DOOR_COLS[kinds.length])}');
+    // The one choice (app/pieces.css, .ui-choice), as a saint's page and a profile have it: a name, no icon, no pill.
+    expect(page).toContain('className="ui-choice mt-7"');
+    expect(read("components/saints/SaintDoors.tsx")).toMatch(/className="ui-choice saint-head-in/);
     expect(page).toContain("aria-pressed={k === kind}");
-    expect(page).toContain("className={cn(DOOR, k === kind ? DOOR_ON : DOOR_OFF)}");
-    expect(page).toMatch(/className=\{cn\(DOOR, k === kind \? DOOR_ON : DOOR_OFF\)\}\s*>\s*<span className="max-w-full truncate">\{t\(COMPOSE_KIND_KEYS\[k\]\)\}<\/span>\s*<\/button>/);
+    expect(page).toMatch(/className="min-w-0"\s*>\s*<span className="max-w-full truncate">\{t\(COMPOSE_KIND_KEYS\[k\]\)\}<\/span>\s*<\/button>/);
     expect(page).not.toContain("KindMark");
     // The slim row under the bar is a copy for the eye and the finger.
     expect(page).toMatch(/ref=\{stripRef\}\s+aria-hidden/);
@@ -213,7 +206,7 @@ describe("the page", () => {
   });
 
   it("shows a shared line as the card it becomes in the feed", () => {
-    for (const cls of ["rounded-[18px] border border-paper/[0.11] px-4 pb-3 pt-4 text-center", "mx-auto mb-2.5 block text-paper"]) {
+    for (const cls of ["community-quote ui-card", "mx-auto mb-2.5 block text-paper"]) {
       expect(client, cls).toContain(cls);
       expect(page, cls).toContain(cls);
     }

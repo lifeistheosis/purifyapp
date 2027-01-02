@@ -73,7 +73,7 @@ import { movePage } from "@/lib/ui/inPageMove";
 
 /** The gift pages' one white button. */
 export const PILL =
-  "tap-press flex min-h-12 w-full items-center justify-center gap-1.5 rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night disabled:opacity-60";
+  "tap-press ui-full w-full";
 
 /**
  * What Plus opens: the /plan page's own features, five of them. Once the gift
@@ -516,8 +516,7 @@ export function OrderGiftClient() {
                         setRetrying(true);
                         void load();
                       }}
-                      className="set-btn shrink-0"
-                      // 44 to a finger: .set-btn is 36 tall, and is written after the utilities' layer, so a min-h class would lose to it.
+                      className="ui-quiet ui-small hit-44 shrink-0"
                       style={{ minHeight: 44 }}
                     >
                       {t("orderGift.retry")}
@@ -580,7 +579,7 @@ export function OrderGiftClient() {
           <form onSubmit={claimByNumber} className="mt-6">
             <p className="set-h">{t("orderGift.otherTitle")}</p>
             <p className="set-hint">{t("orderGift.otherBody")}</p>
-            <div className="ui-group mt-2.5 px-4 pb-4 pt-3.5">
+            <div className="ui-card mt-2.5">
               <div>
                 <label className="block font-sans text-detail font-semibold text-paper/80">
                   {t("orderGift.numberLabel")}

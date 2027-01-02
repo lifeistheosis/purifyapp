@@ -90,15 +90,15 @@ export default function CouncilsPage() {
  <ul className="mt-3 md:grid md:grid-cols-2 md:gap-x-10">
  {local.map((c) => (
  <li key={c.slug} className="border-t border-paper/8">
- <Link href={`/councils/${c.slug}`} className="press-card flex items-center gap-3.5 py-3">
+ <Link href={`/councils/${c.slug}`} className="ui-row">
  <span className="min-w-[52px] shrink-0 whitespace-nowrap font-sans text-detail font-semibold tabular-nums text-paper/50">
  {isCirca(c) ? <T k="councils.circa" replacements={{ year: c.year }} /> : c.year}
  </span>
  <span className="min-w-0 flex-1">
- <span lang="en" dir="ltr" className="block truncate font-sans text-ui font-semibold text-paper rtl:text-right">{shortName(c.byname)}</span>
- <span lang="en" dir="ltr" className="mt-px block truncate font-sans text-caption text-paper/50 rtl:text-right">{placeOf(c.location)}</span>
+ <span lang="en" dir="ltr" className="block font-sans text-body font-semibold text-paper rtl:text-right">{shortName(c.byname)}</span>
+ <span lang="en" dir="ltr" className="mt-px block font-sans text-ui text-quiet rtl:text-right">{placeOf(c.location)}</span>
  </span>
- <ChevronRight size={16} className="shrink-0 text-paper/40 rtl:-scale-x-100" />
+ <ChevronRight size={16} className="shrink-0 text-quiet rtl:-scale-x-100" />
  </Link>
  </li>
  ))}

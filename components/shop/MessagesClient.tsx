@@ -70,15 +70,15 @@ export function MessagesClient() {
         <h1 className="text-title leading-[1.12] text-paper">{t("shop.messages")}</h1>
       </header>
 
-      <Link href="/shop/support" className="ui-card press-card mt-4 flex items-center gap-3 px-3.5 py-3">
+      <Link href="/shop/support" className="ui-card ui-row press-card mt-4">
         <EikonSeal size={36} />
         <span className="min-w-0 flex-1">
-          <span className="block font-sans text-ui font-semibold text-paper">{t("shop.contactEikonSupport")}</span>
-          <span className="mt-0.5 line-clamp-2 block font-sans text-caption leading-snug text-paper/60">
+          <span className="block font-sans text-body font-semibold text-paper">{t("shop.contactEikonSupport")}</span>
+          <span className="mt-0.5 line-clamp-2 block font-sans text-ui leading-[1.35] text-quiet">
             {t("shop.questionsAboutAnOrderAn")}
           </span>
         </span>
-        <ChevronRight size={16} className="shrink-0 text-paper/40 rtl:-scale-x-100" />
+        <ChevronRight size={16} className="shrink-0 text-quiet rtl:-scale-x-100" />
       </Link>
 
       {view && view.rows.length ? (
@@ -126,7 +126,7 @@ export function InboxList({
               href={row.href}
               aria-current={current ? "page" : undefined}
               className={cn(
-                "press-card relative flex items-start gap-3",
+                "ui-row relative",
                 compact ? "rounded-[14px] p-3" : "px-3.5 py-3.5",
                 compact && current && "bg-fill",
               )}
@@ -142,18 +142,18 @@ export function InboxList({
                 <span className="flex items-baseline gap-2">
                   <span className={cn("min-w-0 truncate font-sans text-ui text-paper", row.unread ? "font-bold" : "font-semibold")}>
                     {row.name}
-                    {row.support ? <span className="text-detail font-medium text-paper/50"> · {t("shop.inboxSupport")}</span> : null}
+                    {row.support ? <span className="text-body font-medium text-paper/50"> · {t("shop.inboxSupport")}</span> : null}
                   </span>
                   <span
                     className={cn(
-                      "ms-auto shrink-0 font-sans text-caption",
+                      "ms-auto shrink-0 font-sans text-ui",
                       row.unread ? "font-semibold text-paper" : "text-paper/60",
                     )}
                   >
                     {when(row.at)}
                   </span>
                 </span>
-                <span className="mt-0.5 block truncate font-sans text-ui font-semibold text-paper/90">
+                <span className="mt-0.5 line-clamp-2 font-sans text-body font-semibold text-paper/90">
                   {row.title}
                   {row.closed ? ` · ${t("shop.requestClosed")}` : ""}
                 </span>
@@ -161,7 +161,7 @@ export function InboxList({
                   <span
                     className={cn(
                       "mt-0.5 block font-sans leading-[1.4]",
-                      compact ? "truncate text-detail" : "line-clamp-2 text-detail",
+                      compact ? "truncate text-ui" : "line-clamp-2 text-ui",
                       row.unread ? "text-paper/80" : "text-paper/50",
                     )}
                   >

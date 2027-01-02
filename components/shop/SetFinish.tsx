@@ -108,7 +108,7 @@ export function SetFinish({
       <button
         type="button"
         onClick={addAll}
-        className="tap-press mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-pill border border-paper/25 px-4 font-sans text-detail font-semibold text-paper hover:border-paper/40"
+        className="ui-quiet mt-3 w-full"
       >
         {tn("shop.setFinishAdd", add.length, { amount: formatPrice(savingsCents, currency) })}
       </button>

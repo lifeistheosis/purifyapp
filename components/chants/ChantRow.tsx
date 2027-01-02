@@ -80,7 +80,7 @@ export function ChantCard({ row, language = null }: { row: ChantIndexRow; langua
         <NewGlow href={`/chants/${row.slug}`} />
       </span>
       <span className="mt-2 block line-clamp-2 font-sans text-detail font-semibold leading-snug text-paper">{title}</span>
-      <NewUntilOpened href={`/chants/${row.slug}`} className="mt-0.5 block truncate font-sans text-caption text-paper/50">
+      <NewUntilOpened href={`/chants/${row.slug}`} className="mt-0.5 block font-sans text-caption text-paper/50">
         {metaOf(row, t).join(" · ")}
       </NewUntilOpened>
     </Link>
@@ -109,20 +109,20 @@ export function ChantListItem({
       // The 2.0 tour's stop on the new chant (lib/whatsNew/tour.ts): its row in a list that runs down the
       // page, never a cover in a rail, which can stand past the screen's side.
       data-tour={row.slug === TOUR_CHANT ? "agni-parthene" : undefined}
-      className="tap-press relative flex items-center gap-3 rounded-[12px] py-1.5 motion-safe:transition-colors hover:bg-paper/[0.04]"
+      className="ui-row relative"
     >
       {/* New in the library, until it is opened (build 102 note 5). */}
       <NewGlow href={`/chants/${row.slug}`} />
       <ChantCover cover={row.cover} size="thumb" className="w-12 shrink-0 rounded-[8px]" />
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-sans text-ui font-semibold text-paper">{title}</span>
-        <span className="mt-0.5 block truncate font-sans text-caption text-paper/50">
+        <span className="block font-sans text-body font-semibold text-paper">{title}</span>
+        <span className="mt-0.5 block font-sans text-ui text-quiet">
           <NewFirst href={`/chants/${row.slug}`} runsOn>
             {metaOf(row, t, tradition).join(" · ")}
           </NewFirst>
         </span>
       </span>
-      <ChevronRight size={16} className="shrink-0 text-paper/40 rtl:-scale-x-100" />
+      <ChevronRight size={16} className="shrink-0 text-quiet rtl:-scale-x-100" />
     </Link>
   );
 }

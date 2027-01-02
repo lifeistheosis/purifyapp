@@ -21,7 +21,7 @@ import { useCampaignUpkeep } from "@/lib/campaigns/useCampaignUpkeep";
 /** The id of the page's own heading: its bar takes the name once this has gone up under it. */
 export const BOARD_TITLE = "campaigns-title";
 
-const DOOR_ROW = "set-link rule-way flex w-full items-center gap-3 text-start";
+const DOOR_ROW = "ui-row rule-way";
 
 /**
  * Every campaign running now (1.9), where "See all" under Pray together
@@ -75,7 +75,7 @@ export function CampaignBoard() {
           <p className="mt-3 max-w-[58ch] font-serif text-ui italic leading-[1.5] text-paper/70">{t("shop.prayWithTheFaithfulFor")}</p>
           <Link
             href="/campaigns/new"
-            className="tap-press mt-5 inline-flex min-h-11 items-center gap-2 rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night"
+            className="ui-quiet ui-on mt-5"
           >
             <Plus size={17} />
             {t("shop.startACampaign")}

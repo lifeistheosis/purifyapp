@@ -39,7 +39,7 @@ export function ChantsDoor({ covers, className }: { covers: readonly ShelfCover[
     <Link
       href="/chants"
       data-chants-door=""
-      className={cn("ui-group press-card group flex flex-col overflow-hidden pb-4 ps-4 pt-4", className)}
+      className={cn("ui-card press-card group flex flex-col overflow-hidden pe-0", className)}
     >
       {covers.length > 0 ? (
         <span aria-hidden data-chants-shelf="" className="flex gap-2.5">
@@ -54,7 +54,7 @@ export function ChantsDoor({ covers, className }: { covers: readonly ShelfCover[
           ))}
         </span>
       ) : null}
-      <span className={cn("flex items-center gap-3 pe-4", covers.length > 0 && "mt-auto pt-4")}>
+      <span className={cn("flex items-center gap-3 pe-5", covers.length > 0 && "mt-auto pt-4")}>
         <span className="min-w-0 flex-1">
           <span className="block font-sans text-caption font-semibold text-paper/55">
             <T k="chants.door.kicker" />

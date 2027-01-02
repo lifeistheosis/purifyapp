@@ -37,7 +37,7 @@ export function BookChapterSidebar({
               href={`/bible/${prev.slug}/1`}
               aria-label={`Previous book: ${prev.name}`}
               title={prev.name}
-              className="hit-44 h-7 w-7 shrink-0 rounded-full border border-paper/15 flex items-center justify-center text-paper/55 hover:text-paper hover:border-paper/35 transition-colors"
+              className="hit-44 h-7 w-7 shrink-0 rounded-full flex items-center justify-center text-quiet hover:bg-fill hover:text-ink"
             >
               <ChevronLeft size={14} className="rtl:-scale-x-100" />
             </Link>
@@ -52,7 +52,7 @@ export function BookChapterSidebar({
               href={`/bible/${next.slug}/1`}
               aria-label={`Next book: ${next.name}`}
               title={next.name}
-              className="hit-44 h-7 w-7 shrink-0 rounded-full border border-paper/15 flex items-center justify-center text-paper/55 hover:text-paper hover:border-paper/35 transition-colors"
+              className="hit-44 h-7 w-7 shrink-0 rounded-full flex items-center justify-center text-quiet hover:bg-fill hover:text-ink"
             >
               <ChevronLeft size={14} className="-scale-x-100 rtl:scale-x-100" />
             </Link>
@@ -76,7 +76,7 @@ export function BookChapterSidebar({
                 // switch does; it was the accent's red (his word, 2026-11-29: "instead of red can
                 // you do white highlight").
                 ch === current
-                  ? "bg-paper font-semibold text-night"
+                  ? "bg-accent font-semibold text-on"
                   : "text-paper/65 hover:bg-paper/5 hover:text-paper",
               )}
             >

@@ -74,13 +74,13 @@ export function ForgotForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder={t("ui.youSomewhereCom")}
-          className="w-full bg-paper/[0.04] border border-paper/20 rounded-pill px-4 py-3 font-sans text-ui text-paper placeholder:text-paper/55 focus:outline-none focus:border-paper/55 transition-colors"
+          className="ui-field"
         />
       </div>
       <button
         type="submit"
         disabled={pending}
-        className="rounded-pill bg-paper text-night font-sans text-ui font-semibold py-3 hover:bg-paper/90 disabled:opacity-60 disabled:cursor-wait transition-colors"
+        className="ui-quiet ui-on"
       >
         {pending ? t("forgot.pending") : t("forgot.submit")}
       </button>

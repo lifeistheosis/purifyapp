@@ -311,7 +311,7 @@ export function WebPaywall() {
   } else if (phase === "loading" || askingGiven || (phase === "ready" && held === "loading" && heldGrace)) {
     bottom = (
       <PaywallFoot>
-        <div aria-hidden className="h-[50px] w-full animate-pulse rounded-pill bg-paper/[0.06] motion-reduce:animate-none" />
+        <div aria-hidden className="h-[52px] w-full animate-pulse rounded-[14px] bg-fill motion-reduce:animate-none" />
       </PaywallFoot>
     );
   } else if (phase === "signed-out" && firstPlan(tier === "pro" ? proOffers : plusOffers)) {
@@ -343,7 +343,7 @@ export function WebPaywall() {
           href={PLAY_STORE_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className={cn(PREMIUM_CTA, "min-h-[50px] w-full text-[16px]")}
+          className={cn(PREMIUM_CTA, "w-full")}
         >
           {t("plus.web.getOnPlay", { tier: t(tier === "pro" ? "profile.badge.pro" : "plus.sheet.title") })}
         </a>

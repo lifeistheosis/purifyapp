@@ -43,7 +43,7 @@ export function UserAvatarSmall() {
     <Link
       href="/signin"
       aria-label={t("nav.signIn")}
-      className="hit-44 flex h-10 w-10 items-center justify-center rounded-full border border-paper/20 text-paper/70 hover:text-paper hover:border-paper/40 transition-colors"
+      className="hit-44 flex h-10 w-10 items-center justify-center rounded-full text-ink"
     >
       <svg
         width={20}

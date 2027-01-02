@@ -131,8 +131,8 @@ export function PlayPill({
       disabled={!can}
       aria-busy={availability === "checking" || undefined}
       className={cn(
-        "tap-press inline-flex shrink-0 items-center justify-center gap-2 rounded-pill bg-paper font-sans font-semibold text-night motion-safe:transition-opacity disabled:opacity-40",
-        size === "lg" ? "h-12 min-w-[132px] px-6 text-ui" : "hit-44 h-9 px-4 text-detail",
+        "tap-press ui-quiet ui-on shrink-0",
+        size === "lg" ? "min-h-12 min-w-[132px] px-6" : "ui-small hit-44",
         className,
       )}
     >

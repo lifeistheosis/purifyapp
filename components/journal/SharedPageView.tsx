@@ -88,7 +88,7 @@ export function SharedPageView({ shared }: { shared: SharedPage }) {
         });
         const many = b.to > b.from;
         return (
-          <figure key={i} data-shared-verse="" className="ui-group px-4 pb-4 pt-1.5">
+          <figure key={i} data-shared-verse="" className="ui-card pt-2">
             <figcaption>
               <Link href={href} className="inline-flex min-h-11 min-w-0 items-center gap-2 font-heading text-body font-semibold leading-tight text-paper">
                 <Book size={16} aria-hidden className="shrink-0 text-paper/70" />
@@ -136,7 +136,7 @@ export function SharedPageView({ shared }: { shared: SharedPage }) {
           <ul key={i} className="space-y-1.5">
             {b.items.map((item, k) => (
               <li key={k} className="flex items-center gap-3">
-                <span aria-hidden className={cn("grid h-[22px] w-[22px] shrink-0 place-items-center rounded-md border", item.done ? "border-paper bg-paper text-night" : "border-paper/45 text-transparent")}>
+                <span aria-hidden className={cn("grid h-[22px] w-[22px] shrink-0 place-items-center rounded-md border", item.done ? "border-accent bg-accent text-on" : "border-paper/45 text-transparent")}>
                   <Check size={15} strokeWidth={2.6} />
                 </span>
                 <span dir="auto" className={cn("text-body leading-[1.5]", font, item.done ? "text-paper/70 line-through decoration-paper/45" : "text-paper")}>{item.text}</span>
@@ -214,7 +214,7 @@ function ReportButton({ id }: { id: string }) {
             setState("failed");
           }
         }}
-        className="tap-press inline-flex min-h-11 items-center rounded-pill border border-paper/15 px-4 font-sans text-detail font-semibold text-paper/85 disabled:opacity-60"
+        className="ui-quiet"
       >
         {t("community.report")}
       </button>

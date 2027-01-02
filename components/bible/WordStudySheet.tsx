@@ -245,8 +245,8 @@ export function WordStudyBody({
             aria-selected={tab === key}
             onClick={() => choose(key)}
             className={cn(
-              "flex min-h-11 min-w-0 flex-col items-center justify-center rounded-pill border px-4 py-1.5 text-center font-sans text-detail font-semibold leading-tight transition-colors",
-              tab === key ? "border-premium/50 bg-premium/[0.10] text-premium-ink" : "border-paper/15 text-paper/70 hover:border-paper/35",
+              "ui-quiet min-w-0 flex-col gap-0 px-4 py-1.5 leading-tight",
+              tab === key && "ui-on",
             )}
           >
             {t(key === "ot" ? "bible.wordStudyOT" : "bible.wordStudyNT")}
@@ -307,7 +307,7 @@ export function WordStudyBody({
                       <button
                         type="button"
                         onClick={more}
-                        className="mt-4 inline-flex min-h-11 items-center rounded-pill border border-paper/20 px-5 font-sans text-detail font-semibold text-paper hover:border-paper/45"
+                        className="ui-quiet mt-4"
                       >
                         {t("bible.wordStudyMore")}
                       </button>

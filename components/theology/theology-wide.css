@@ -44,7 +44,7 @@ html.is-native .tw-first .pf-line {
 }
 .tw-read {
  margin-bottom: 0.875rem;
- font-size: calc(20 * var(--px));
+ font-size: calc(22 * var(--px));
  font-weight: 600;
  line-height: 1.25;
  letter-spacing: -0.02em;
@@ -61,11 +61,11 @@ html.is-native .tw-first .pf-line {
  display: inline-flex;
  align-items: center;
  justify-content: center;
- min-height: 48px;
+ min-height: 52px;
  padding: 0.25rem 2rem;
- border-radius: 999px;
- background: var(--color-paper);
- color: var(--color-night);
+ border-radius: 14px;
+ background: var(--accent);
+ color: var(--on);
  font-size: calc(17 * var(--px));
  font-weight: 600;
  letter-spacing: -0.01em;
@@ -130,7 +130,7 @@ html.is-native .tw-first .pf-line {
  gap: 0 0.5rem;
 }
 .tw-way-name .pf-name {
- font-size: calc(24 * var(--px));
+ font-size: calc(22 * var(--px));
  line-height: 1.25;
 }
 .tw-count {
@@ -229,13 +229,13 @@ html.is-native .tw-first .pf-line {
   padding-inline: 1.5rem;
  }
  .tw-history .pf-name {
-  font-size: calc(24 * var(--px));
+  font-size: calc(22 * var(--px));
  }
  .tw-history .pf-says {
   font-size: calc(15 * var(--px));
  }
  .tw-way-name .pf-name {
-  font-size: calc(20 * var(--px));
+  font-size: calc(22 * var(--px));
  }
  .tw-faces {
   gap: 12px;

@@ -1200,7 +1200,7 @@ export function AccountStep({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder={t("ui.youSomewhereCom")}
-            className="w-full rounded-pill border border-paper/20 bg-paper/[0.04] px-4 py-3 font-sans text-ui text-paper transition-colors placeholder:text-paper/55 focus:border-paper/55 focus:outline-none"
+            className="ui-field"
           />
           <input
             type="password"
@@ -1210,7 +1210,7 @@ export function AccountStep({
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder={t("ui.password8Characters")}
-            className="w-full rounded-pill border border-paper/20 bg-paper/[0.04] px-4 py-3 font-sans text-ui text-paper transition-colors placeholder:text-paper/55 focus:border-paper/55 focus:outline-none"
+            className="ui-field"
           />
           <label className="flex cursor-pointer items-start gap-2.5 py-1">
             <input
@@ -1235,7 +1235,7 @@ export function AccountStep({
           <button
             type="submit"
             disabled={pending || !agreed}
-            className="min-h-11 rounded-pill bg-paper py-3 font-sans text-ui font-semibold text-night transition-colors hover:bg-paper/90 disabled:cursor-not-allowed disabled:opacity-60"
+            className="ui-full"
           >
             {pending ? t("signup.pending") : t("signup.submit")}
           </button>
@@ -1355,7 +1355,7 @@ export function ChoiceCard({
       <span
         aria-hidden
         className={`inline-flex size-6 shrink-0 items-center justify-center rounded-full ring-1 ring-inset transition-colors ${
-          selected ? "bg-premium text-night ring-premium" : "ring-paper/25"
+          selected ? "bg-accent text-on ring-accent" : "ring-quiet"
         }`}
       >
         {selected ? (

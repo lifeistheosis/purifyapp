@@ -130,7 +130,7 @@ describe("the menu on the page", () => {
     // checkMock on the export measured the items at 41.4px, and found the
     // writer's name and picture set with text-left, which stays left in Arabic.
     const menu = read("components/community/ActionMenu.tsx");
-    expect(menu).toMatch(/"flex min-h-11 w-full items-center[^"]*text-start/);
+    expect(menu).toMatch(/"ui-row whitespace-nowrap/);
     const src = read("components/community/CommunityClient.tsx");
     const author = src.slice(src.indexOf("function AuthorButton"), src.indexOf("function AuthorButton") + 2000);
     expect(author).toContain('className={cn("group text-start", className)}');

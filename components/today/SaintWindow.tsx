@@ -160,7 +160,7 @@ export function SaintWindowHead({
           <span className="block font-heading text-lede font-semibold leading-tight text-paper">{saint.name}</span>
           {byline ? <span className="mt-0.5 block font-sans text-caption text-paper/55">{byline}</span> : null}
         </span>
-        <ChevronRight size={14} className="shrink-0 text-paper/35 rtl:-scale-x-100" />
+        <ChevronRight size={14} className="shrink-0 text-quiet rtl:-scale-x-100" />
       </Link>
       <button
         type="button"
@@ -208,7 +208,7 @@ export function SaintWindowBody({
           type="button"
           onClick={onShare}
           data-saint-share=""
-          className="tap-press flex min-h-13 items-center justify-center gap-2.5 rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night"
+          className="ui-full flex"
         >
           <ShareMark size={18} />
           {t("today.verse.shareAsPicture")}
@@ -218,7 +218,7 @@ export function SaintWindowBody({
             href={where}
             onClick={onLeave}
             data-saint-source=""
-            className="tap-press flex min-h-13 items-center justify-center gap-2.5 rounded-pill border border-paper/22 px-5 font-sans text-ui font-semibold text-paper"
+            className="ui-quiet flex"
           >
             <Book size={18} />
             {t("today.saintWords.readSource")}

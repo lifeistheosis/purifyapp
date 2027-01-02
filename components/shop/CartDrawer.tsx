@@ -120,7 +120,7 @@ export function CartDrawer() {
         onClick={() => setOpen(false)}
         className={cn(
           // The house scrim (components/ui/Sheet.tsx): the palette's night, not a typed black.
-          "fixed inset-0 z-40 bg-night/60 transition-opacity duration-200",
+          "fixed inset-0 z-40 bg-[var(--scrim)] transition-opacity duration-200",
           open ? "opacity-100" : "pointer-events-none opacity-0",
         )}
       />
@@ -174,7 +174,7 @@ export function CartDrawer() {
             <Link
               href="/shop"
               onClick={() => setOpen(false)}
-              className="tap-press inline-flex min-h-[44px] items-center rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night hover:bg-paper/90"
+              className="ui-quiet ui-on"
             >
               {t("shop.browseTheShop")}
             </Link>
@@ -240,7 +240,7 @@ export function CartDrawer() {
                         ) : null}
                         <OfferTag segments={segments} quantity={item.quantity} multiBuy={promotions.multiBuy} />
                         <div className="mt-2 flex items-center justify-between gap-2">
-                          <div className="inline-flex items-center rounded-pill border border-paper/15">
+                          <div className="inline-flex items-center rounded-[10px] bg-fill">
                             <button
                               type="button"
                               aria-label={t("shop.reduceQuantityOf", { title: item.title })}
@@ -303,7 +303,7 @@ export function CartDrawer() {
               <Link
                 href="/shop/cart"
                 onClick={() => setOpen(false)}
-                className="tap-press mt-4 inline-flex min-h-[48px] w-full items-center justify-center rounded-pill bg-paper px-7 font-sans text-ui font-semibold text-night hover:bg-paper/90"
+                className="ui-full mt-4 w-full"
               >
                 {t("shop.viewCartCheckOut")}
               </Link>

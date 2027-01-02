@@ -127,8 +127,7 @@ describe("a legal text's contents", () => {
     // A heading's words keep the language and direction the text gave them.
     expect(contents).toContain('<span lang={s.lang} dir={textDir(s.lang)} className="min-w-0 flex-1 rtl:text-right">');
     // A finger's target, folded and open, and the rail's rows the same under a mouse: no smaller size anywhere.
-    expect(contents).toContain("min-h-[52px]");
-    expect(contents.split("min-h-11").length - 1).toBeGreaterThanOrEqual(2);
+    expect(contents.match(/className="ui-row[ "]/g)?.length).toBeGreaterThanOrEqual(3);
     expect(contents).not.toMatch(/pointer:fine|min-h-(?:[1-9]|10)\b/);
     // The rail keeps the row being read in sight by moving itself alone, never the page.
     expect(contents).toContain("nav.scrollTop -= box.top - at.top + 8;");

@@ -38,7 +38,7 @@ export function ItemSheet({
 }) {
   const { t } = useTranslate();
   const action =
-    "tap-press inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-pill px-3 font-sans text-detail font-semibold ring-1 ring-inset ring-paper/15 text-paper/85 hover:text-paper disabled:opacity-35";
+    "ui-quiet flex-1";
 
   return (
     <Sheet open={open} onClose={onClose} title={title} desktop>

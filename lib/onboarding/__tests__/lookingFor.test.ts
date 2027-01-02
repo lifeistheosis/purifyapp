@@ -157,7 +157,7 @@ describe("its light", () => {
     const html = draw(["study"]);
     expect(html).not.toMatch(/gold|yellow|amber|festal|#[0-9a-fA-F]{3,8}\b/);
     expect(html).toContain("to-night/90");
-    expect(html).toMatch(/ob-pick-n[^"]*\bbg-paper\b[^"]*\btext-night\b/);
+    expect(html).toMatch(/ob-pick-n[^"]*\bbg-accent\b[^"]*\btext-on\b/);
   });
 
   it("rings a pick in the page's ink, on every palette, and nothing glows round it or its number", () => {

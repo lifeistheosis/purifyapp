@@ -146,7 +146,7 @@ export function StarterPage({ id }: { id: string }) {
               type="button"
               onClick={() => keep(starter)}
               data-starter-keep=""
-              className="tap-press inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-pill border border-paper/20 bg-paper/[0.05] px-3 font-sans text-ui font-semibold text-paper transition-colors hover:bg-paper/10"
+              className="ui-quiet w-full"
             >
               {t("study.florilegium.keepStarter")}
               <span className={cn(PREMIUM_CHIP, "shrink-0 whitespace-nowrap")}>{t("study.purifyPlus")}</span>

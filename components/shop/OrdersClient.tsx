@@ -235,7 +235,7 @@ function UnfinishedRow({ order, onRemoved }: { order: BuyerOrder; onRemoved?: ()
   return (
     // A fine whole edge. It was dashed, which reads as a place where something is missing (build 93
     // note 4); this is a basket that is there, waiting to be paid for or removed.
-    <li className="flex items-center gap-3 rounded-2xl border border-paper/15 px-3 py-2.5">
+    <li className="ui-card flex items-center gap-3 px-3 py-2.5">
       <div className="min-w-0 flex-1">
         <p className="truncate font-sans text-detail font-semibold text-paper/80">
           {first}
@@ -247,7 +247,7 @@ function UnfinishedRow({ order, onRemoved }: { order: BuyerOrder; onRemoved?: ()
         type="button"
         disabled={busy}
         onClick={() => void remove()}
-        className="shop-knob tap-press inline-flex min-h-11 shrink-0 items-center rounded-pill px-4 font-sans text-detail font-semibold text-paper disabled:opacity-60"
+        className="tap-press ui-quiet shrink-0"
       >
         {busy ? t("shop.removing") : t("shop.storeRemove")}
       </button>

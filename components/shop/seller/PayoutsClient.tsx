@@ -185,7 +185,7 @@ export function PayoutsClient() {
           type="button"
           onClick={start}
           disabled={busy}
-          className="tap-press mt-4 inline-flex min-h-[44px] items-center rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night hover:bg-paper/90 disabled:opacity-60"
+          className="ui-quiet ui-on mt-4"
         >
           {busy ? t("shop.payoutsOpeningStripe") : t(copy.cta)}
         </button>

@@ -3,7 +3,6 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { DOOR, DOOR_COLS, DOOR_OFF, DOOR_ON } from "@/components/ui/doors";
 import { cn } from "@/lib/cn";
 import { doorRoom } from "@/lib/profile/doorRoom";
 import type { ProfileDoor } from "@/lib/profile/doors";
@@ -132,7 +131,7 @@ export function ProfileDoors({
 
   return (
     <div className="mt-5">
-      <div ref={rowRef} role="tablist" aria-label={label} data-profile-doors className={cn("mx-auto max-w-[420px]", DOOR_COLS[shown.length])}>
+      <div ref={rowRef} role="tablist" aria-label={label} data-profile-doors className="ui-choice mx-auto max-w-[420px]">
         {shown.map((door) => (
           <button
             key={door}
@@ -144,7 +143,7 @@ export function ProfileDoors({
             tabIndex={door === open ? 0 : -1}
             onClick={() => setPicked(door)}
             onKeyDown={onKeyDown}
-            className={cn(DOOR, door === open ? DOOR_ON : DOOR_OFF)}
+            className="min-w-0"
           >
             <span className="line-clamp-2 max-w-full text-center leading-[1.15] [overflow-wrap:anywhere]">{t(LABEL[door])}</span>
           </button>

@@ -81,7 +81,7 @@ export function OrderBump({
         type="button"
         onClick={add}
         aria-label={t("shop.bumpAddX", { title: product.title })}
-        className="tap-press inline-flex min-h-11 shrink-0 items-center rounded-pill border border-paper/25 px-4 font-sans text-detail font-semibold text-paper hover:border-paper/45"
+        className="ui-quiet shrink-0"
       >
         {t("shop.bumpAdd")}
       </button>

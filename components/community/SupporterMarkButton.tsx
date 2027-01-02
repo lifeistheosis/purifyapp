@@ -52,7 +52,7 @@ export function SupporterMarkButton({ tier, size }: { tier: AuthorMark | undefin
           <Link
             href="/pricing"
             onClick={() => setOpen(false)}
-            className="tap-press mt-5 flex min-h-11 w-full items-center justify-center rounded-pill border border-paper/25 font-sans text-ui font-semibold text-paper"
+            className="ui-quiet mt-5 flex w-full"
           >
             {t("community.mark.aboutPlus")}
           </Link>

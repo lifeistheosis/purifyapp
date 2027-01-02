@@ -67,7 +67,7 @@ export function TranslationSwitcher({
         <div
           role="dialog"
           aria-label={t("bible.switchTranslation")}
-          className="absolute left-0 top-[calc(100%+8px)] z-50 w-[min(360px,calc(100vw-2rem))] rounded-lg border border-paper/15 bg-night p-3 shadow-float"
+          className="absolute left-0 top-[calc(100%+8px)] z-50 w-[min(360px,calc(100vw-2rem))] ui-window rounded-[22px] p-3"
         >
           <div className="max-h-[60vh] overflow-y-auto">
             <TranslationList

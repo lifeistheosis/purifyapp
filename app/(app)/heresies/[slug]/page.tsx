@@ -25,8 +25,8 @@ import { buildRelated } from "@/lib/theology/relations";
 /** Where a mark in the claim or the response leads: its source, under them. */
 const HERESY_SOURCE = "heresy-source-";
 
-/** A row of a tray: a council that condemned the error. It opens the council, so with motion reduced it does not light as it is pressed (app/globals.css, .theology-row-leaves). */
-const ROW = "theology-row flex min-h-[54px] items-center gap-3 rounded-[14px] px-2 py-2 theology-row-leaves";
+/** A row of a tray: a council that condemned the error. */
+const ROW = "ui-row";
 
 /** Where a council's words stand, as the line under every quotation is drawn (components/citations/SourceLine.tsx). */
 const PLACE = "tap-press hit-44 inline-flex max-w-full items-start gap-1.5 font-sans text-detail leading-[1.45] text-paper/60 hover:text-paper";
@@ -208,7 +208,7 @@ export default async function HeresyProfilePage({
           >
             <ul className={`${WAY_TRAY} mt-2.5`}>
               {councils.map((c) => (
-                <li key={c.slug} className="theology-rule">
+                <li key={c.slug}>
                   <Link href={`/councils/${c.slug}`} className={ROW}>
                     <CouncilMark slug={c.slug} />
                     <span className="min-w-0 flex-1">
@@ -224,7 +224,7 @@ export default async function HeresyProfilePage({
                 </li>
               ))}
               {otherCouncils.map((c) => (
-                <li key={c.history ?? c.href} className="theology-rule">
+                <li key={c.history ?? c.href}>
                   <Link href={c.href ?? `/history/${c.history}`} className={ROW}>
                     <CouncilMark />
                     <span className="min-w-0 flex-1">

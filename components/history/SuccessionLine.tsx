@@ -57,17 +57,17 @@ function Row({ b }: { b: Bishop }) {
       <li id={b.id} className="scroll-mt-32 py-1">
         <Link
           href={`/saints/${saint.slug}`}
-          className="tap-press isolate -mx-3 flex items-center gap-3.5 rounded-[14px] px-3 py-2 motion-safe:transition-colors motion-safe:duration-150 hover:bg-paper/[0.05] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
+          className="ui-row isolate focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
         >
           <SaintIcon saint={{ name: saint.name, iconUrl: saint.iconUrl }} size="xs" />
           <span className="min-w-0 flex-1">
-            <span lang="en" dir="ltr" className="block text-ui font-semibold leading-snug text-paper rtl:text-right">
+            <span lang="en" dir="ltr" className="block text-body font-semibold leading-[1.3] text-paper rtl:text-right">
               {shownName(b)}
             </span>
             {b.feast ? <Feast feast={b.feast} /> : null}
           </span>
           <Served b={b} className="max-w-[40%] shrink-0 text-end" />
-          <ChevronRight size={16} className="shrink-0 text-paper/45 rtl:-scale-x-100" />
+          <ChevronRight size={16} className="shrink-0 text-quiet rtl:-scale-x-100" />
         </Link>
       </li>
     );
@@ -129,11 +129,11 @@ function Founder({ b }: { b: Bishop }) {
       {saint ? (
         <Link
           href={`/saints/${saint.slug}`}
-          className="tap-press isolate -mx-3 flex items-center gap-4 rounded-[16px] px-3 py-2.5 motion-safe:transition-colors motion-safe:duration-150 hover:bg-paper/[0.05] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
+          className="ui-row isolate focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
         >
           <SaintIcon saint={{ name: saint.name, iconUrl: saint.iconUrl }} size="sm" />
           <span className="min-w-0 flex-1">{words}</span>
-          <ChevronRight size={18} className="shrink-0 text-paper/45 rtl:-scale-x-100" />
+          <ChevronRight size={18} className="shrink-0 text-quiet rtl:-scale-x-100" />
         </Link>
       ) : (
         <div>{words}</div>
@@ -184,18 +184,18 @@ export function SuccessionDoor({ className = "" }: { className?: string }) {
     <Link
       href="/history/apostolic-succession"
       data-succession-door=""
-      className={`tap-press isolate -mx-3 flex max-w-[560px] items-center gap-3.5 rounded-[16px] px-3 py-2.5 motion-safe:transition-colors motion-safe:duration-150 hover:bg-paper/[0.05] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper ${className}`}
+      className={`ui-row isolate max-w-[560px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper ${className}`}
     >
       {andrew ? <SaintIcon saint={{ name: andrew.name, iconUrl: andrew.iconUrl }} size="xs" /> : null}
       <span className="min-w-0 flex-1">
-        <span className="block text-ui font-semibold leading-snug text-paper">
+        <span className="block text-body font-semibold leading-[1.3] text-paper">
           <T k="study.history.succession.title" />
         </span>
-        <span className="mt-0.5 block font-sans text-detail leading-snug text-paper/65">
+        <span className="mt-0.5 block font-sans text-ui leading-[1.35] text-quiet">
           <T k="study.history.succession.door" />
         </span>
       </span>
-      <ChevronRight size={18} className="shrink-0 text-paper/45 rtl:-scale-x-100" />
+      <ChevronRight size={18} className="shrink-0 text-quiet rtl:-scale-x-100" />
     </Link>
   );
 }

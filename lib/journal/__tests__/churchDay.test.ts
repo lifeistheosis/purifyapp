@@ -96,7 +96,7 @@ describe("the journal is headed by the Church's day", () => {
     expect(today).toContain('type: "reading"');
     expect(today).toContain("highlightedToday(");
     // Each thing of the day is a whole row to tap, at least 44px tall.
-    expect(today).toMatch(/min-h-\[54px\] w-full/);
+    expect(today).toMatch(/"ui-row"/);
     // The house's own icons, never a typed character.
     expect(today).toMatch(/from "@\/components\/ui\/icons\/Pen"/);
     // Nothing physical: the row reads from the start in Arabic and Urdu.

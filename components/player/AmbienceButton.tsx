@@ -88,7 +88,7 @@ export function AmbienceButton({
       className={cn(
         "tap-press grid h-10 w-10 shrink-0 place-items-center rounded-full hit-44",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper",
-        lit ? "bg-paper text-night" : "text-paper/85 hover:bg-paper/10 hover:text-paper",
+        lit ? "bg-accent text-on" : "text-paper/85 hover:bg-paper/10 hover:text-paper",
         className,
       )}
     >

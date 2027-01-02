@@ -211,3 +211,41 @@ One card (`.ui-card`) and one tray of rows (`.ui-group`), on the color `card`, c
 | The app's export, the website's build, `scripts/apps-compat.mjs` | All pass |
 
 **Not looked at:** a phone. The wide screens and the largest letters are looked at with the last piece, since the rows and the buttons on these cards change next.
+
+### 5d. The rows, and everything that is pressed, chosen or written in
+
+One commit, and not one for each piece: they stand in the same files, so a commit of one alone would leave half a screen in each way. It can be taken back whole.
+
+| The piece | What it took the place of |
+|---|---|
+| **Row** (`.ui-row`) | The app's rows drawn by hand. 52 high at least, 64 with a second line, the name 17, the line 15. The line between two rows begins where the words do |
+| **Full button** (`.ui-full`) | The white, gold, black and green ones, the round ends, the lit edges (`shop-btn-lit`, `pn-lit-btn` and the rest) |
+| **Quiet button** (`.ui-quiet`) | The bordered ones. In the accent (`.ui-on`) it is the one action of a card; small (`.ui-small`) it stands in a line of words; what takes away for good is in `red` |
+| **Icon button** (`.ui-icon`) | 44 to the finger, no plate. Over a picture (`data-over`) a plate of black at 0.5 |
+| **Choice** (`.ui-choice`) | The tracks, tabs and pills of two to four: New and Old, Monthly and Yearly, a saint's Life, Writings and Web, the reading face. `components/ui/doors.ts` is gone with them |
+| **Chip** (`.ui-chip`) | The round filters |
+| **Switch, check** (`.ui-switch`, `.ui-check`) | The switches by hand |
+| **Field** (`.ui-field`) | The boxes one writes in. In use, a fine quiet edge and the caret |
+| **Sheet, window, list, handle** (`.ui-sheet`, `.ui-window`, `.ui-menu`, `.ui-handle`) | The sheets and the floating panels by hand, each with its own ground, edge and shadow |
+
+- **What a sheet stands on is a value of the look** (`--sheet-on`, `--sheet-edge`, written by `scripts/looks-css.mjs`): the page's own color with its fine line on top in Dark, True black and Candlelight (his word, January 1), the card in the other looks. Every pair of it is held by `lib/looks/__tests__/looks.test.ts`.
+- **Note 14, on You:** the grey square behind each round badge in the light looks was the shade under the medal, drawn for a dark page. It is gone in every look, and the medal is as it was.
+- **While it works, a button is quiet:** `aria-busy` wears what `disabled` wears.
+- **Found by looking, and mended:** a saint's row stood 8 px too far to the left and was cut there; a saint's three doors had lost the track under them; a second line that ended in dots is whole now, and a third line may come; on a tile the shade rises with the phone's letters, so a tall name does not climb out of it.
+
+**Stays as it was** (`left.md`): a word alone that is pressed, the social marks at the website's foot, the catechism's questions, Discord's colors, a small tile's name on its picture, the page that sells Plus (Dark's block by design), the gift, the medals and the shop's box.
+
+| Proof | |
+|---|---|
+| The whole unit suite | 20,487 pass. 108 files of tests named an old class and hold the piece now; none was skipped |
+| Types, lint | 0 errors |
+| The app's export, the website's build, `scripts/apps-compat.mjs` | All pass |
+| `same.mjs`, Today in the three grey looks by day, by evening, on a feast, in Arabic, with larger letters | 19 of 20 the same; in Candlelight 3 pixels differ by 5 of 255 at most |
+| `bars.mjs` | 62 tops, 8 differ by 0.3% at most (the sign-in page 1.3%: its name is a step smaller) |
+| `shadows.mjs pages` and `all`, in Light | 0 on 62 pages and 13 screens |
+| `front.mjs`, with no look and with Roses | The same, 8 of 8. The bar and the foot of the website keep what they have: a ring round the menu, TikTok's mark, the language |
+| `edges.mjs pages`, in Light at 434 | Nothing is cut: 2 things near an edge, a row that scrolls and a name under a picture |
+| `sheets.mjs`, new: 25 sheets, windows and lists opened by a true tap, in Light and Dark | It found two lists with a hard line round every row, mended |
+| By eye at 434 in Light, Dark and Roses, about 60 screens; five of them at 834, 964 by 434, 1280, in Arabic and with letters half as large again | As described above |
+
+**Not looked at:** a phone, 600, 768, 1024 and 1920 with these pieces, the gifts, the EIKON box, the cart with something in it, a moderator's pages, the tour.

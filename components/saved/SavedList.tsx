@@ -17,7 +17,6 @@ import { Star } from "@/components/ui/icons/Star";
 import { readVerseAnnotation, writeVerseAnnotation } from "@/lib/bible/annotations";
 import { localBookNames } from "@/lib/bible/books";
 import { highlightVars, useHighlightNames } from "@/lib/bible/highlightColors";
-import { cn } from "@/lib/cn";
 import { removeBookmark, restoreBookmark, useBookmarks, type Bookmark } from "@/lib/bookmarks";
 import { dateLocale } from "@/lib/i18n/deviceDates";
 import { clearRecentPrayers, useRecentPrayers } from "@/lib/prayers/storage";
@@ -257,10 +256,7 @@ export function SavedList() {
                   type="button"
                   aria-pressed={chosenColor === id}
                   onClick={() => setColor(chosenColor === id ? null : id)}
-                  className={cn(
-                    "tap-press hit-44 inline-flex min-h-9 items-center gap-2 rounded-pill border px-3.5 font-sans text-detail font-semibold motion-safe:transition-colors",
-                    chosenColor === id ? "border-paper bg-paper text-night" : "border-paper/15 text-paper/70 hover:border-paper/35 hover:text-paper",
-                  )}
+                  className="ui-chip"
                 >
                   <span
                     aria-hidden
@@ -385,8 +381,8 @@ function HistoryList({
           <ul className="mt-1 divide-y divide-paper/8 border-b border-paper/8">
             {g.items.map((it) => (
               <li key={it.key}>
-                <Link href={it.href} className="flex min-h-12 items-center gap-3 py-3 active:opacity-80">
-                  <span className="min-w-0 flex-1 truncate font-sans text-ui text-paper">{it.label}</span>
+                <Link href={it.href} className="ui-row">
+                  <span className="min-w-0 flex-1 font-sans text-ui text-paper"><span className="line-clamp-2">{it.label}</span></span>
                   <span className="shrink-0 font-sans text-caption tabular-nums text-paper/50">{timeLabel(it.at, locale)}</span>
                 </Link>
               </li>

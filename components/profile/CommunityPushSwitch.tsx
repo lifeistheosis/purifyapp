@@ -87,7 +87,7 @@ export function CommunityPushSwitch({
 
   const toggle =
     waiting && kept === undefined ? (
-      <Skeleton weight="mid" rounded="rounded-full" className="h-6 w-11 shrink-0" />
+      <Skeleton weight="mid" rounded="rounded-full" className="my-[7px] h-[30px] w-[52px] shrink-0" />
     ) : (
       <button
         type="button"
@@ -96,19 +96,8 @@ export function CommunityPushSwitch({
         aria-label={t("profile.pushToggle")}
         disabled={busy || waiting}
         onClick={() => void flip()}
-        className={cn(
-          "hit-44 relative h-6 w-11 shrink-0 rounded-full border transition-colors motion-reduce:transition-none disabled:opacity-60",
-          on ? "border-gold/50 bg-gold/40" : "border-paper/20 bg-paper/10",
-        )}
-      >
-        <span
-          aria-hidden
-          className={cn(
-            "absolute top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-paper transition-[left,right] motion-reduce:transition-none",
-            on ? "start-[22px]" : "start-[3px]",
-          )}
-        />
-      </button>
+        className="ui-switch shrink-0"
+      />
     );
 
   // Settings' card: the lit panel's own switch, or its room while the answer comes.

@@ -64,7 +64,7 @@ export function CareNoteButton({
           onClick={() => setAsking(true)}
           disabled={busy}
           aria-haspopup="dialog"
-          className="tap-press inline-flex min-h-11 items-center rounded-pill border border-paper/25 px-4 font-sans text-detail font-semibold text-paper/85 transition-colors hover:border-paper/45 disabled:opacity-50"
+          className="ui-quiet"
         >
           {t("mod.care.send")}
         </button>

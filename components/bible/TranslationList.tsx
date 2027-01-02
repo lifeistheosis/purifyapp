@@ -154,20 +154,17 @@ export function TranslationList({
                     aria-current={isCurrent ? "true" : undefined}
                     onClick={() => onChoose(tr)}
                     className={cn(
-                      "flex w-full items-center gap-3 rounded-md border px-3 py-3 text-start",
-                      isCurrent
-                        ? "border-gold/45 bg-gold/15"
-                        : selectable
-                          ? "border-transparent hover:bg-paper/[0.04]"
-                          : "border-transparent opacity-50",
+                      "ui-row",
+                      isCurrent && "bg-fill",
+                      !selectable && "opacity-50",
                     )}
                   >
                     {/* The row keeps the page's direction (its check on the page's far side); its words say their own. */}
                     <span className="min-w-0 flex-1">
-                      <span lang={tr.language} dir={textDir(tr.language)} className="block font-sans text-ui font-semibold text-paper">
+                      <span lang={tr.language} dir={textDir(tr.language)} className="block font-sans text-body font-semibold text-paper">
                         {tr.fullLabel}
                       </span>
-                      <span lang={locale} dir={textDir(locale)} className="mt-0.5 block font-sans text-caption text-paper/50">
+                      <span lang={locale} dir={textDir(locale)} className="mt-0.5 block font-sans text-ui text-quiet">
                         {t(`bible.translationNote.${tr.id}`)}
                       </span>
                     </span>

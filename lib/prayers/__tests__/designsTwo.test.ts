@@ -33,7 +33,7 @@ describe("a prayer's page", () => {
   });
 
   it("puts Begin alone and wide, and under it Save, Share and About as plain actions named by their words", () => {
-    expect(head).toContain('className="tap-press inline-flex min-h-[52px] w-full items-center justify-center rounded-[16px] bg-paper');
+    expect(head).toContain('className="ui-full w-full ');
     // Plain since 2.1 (round 12, 4): each mark beside its word, no box (they were tiles from designs-2).
     const actions = head.slice(head.indexOf('<div data-service-quiet=""'), head.indexOf("<PrayWith"));
     expect(actions).toContain('className="prayer-action tap-press"');

@@ -366,10 +366,8 @@ function HandleRow({ opens, children }: { opens: boolean; children: ReactNode })
 /** Follow, as the sheet draws it: white, softly lit, wide. Following is the quiet outline. */
 export function followClass(following: boolean): string {
   return cn(
-    "inline-flex h-11 min-w-[156px] items-center justify-center rounded-pill px-6 font-sans text-ui font-semibold motion-safe:transition-colors",
-    following
-      ? "border border-paper/25 text-paper/85 hover:border-paper/45"
-      : "bg-paper text-night shadow-[0_0_0_1px_rgb(255_255_255/0.5)] hover:bg-paper/90",
+    "ui-quiet min-w-[156px]",
+    !following && "ui-on",
   );
 }
 
@@ -388,7 +386,7 @@ export function ProfileMoment({
   action: ReactNode;
 }) {
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-paper/20 bg-paper/[0.06] p-3 text-start">
+    <div className="mt-4 flex flex-wrap items-center gap-3 rounded-[14px] bg-fill p-3 text-start">
       <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-paper/[0.1] text-paper" aria-hidden="true">
         {icon}
       </span>
@@ -404,7 +402,7 @@ export function ProfileMoment({
 
 /** A raised panel, as the sheet draws its cards: the palette's own ink, lit along the top. */
 const PANEL =
-  "rounded-[20px] border border-paper/[0.085] bg-gradient-to-b from-paper/[0.07] to-paper/[0.025]";
+  "rounded-[14px] bg-fill";
 const EYEBROW = "font-sans text-caption font-semibold text-paper/55";
 
 /**
@@ -548,20 +546,13 @@ export function VerseCard({
     [words, reference, edition],
   );
   const round =
-    "hit-44 tap-press inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-paper/10 bg-paper/[0.06] text-paper/85 hover:text-paper";
+    "hit-44 tap-press inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-fill text-ink";
   return (
     <div
       data-profile-verse={verse.ref}
       className={cn(PANEL, "relative overflow-hidden px-4 pb-[13px] pt-[15px] text-start")}
     >
-      <span aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_0%_0%,rgb(255_255_255/0.07),rgb(255_255_255/0)_60%)]" />
-      {/* The label stands in the panel's lit corner, the light above drawn
-          under it, so it is drawn a step stronger than the card's other
-          labels to read as they do: at the label's 52 percent it read 4.19:1
-          on Monastery, 4.23 on Candlelight and 4.46 on Dark on its pixels
-          (the gate's open-reader walk, 2026-11-11), and at 66 it is 4.5:1
-          or more on the five palettes and the seventeen looks. */}
-      <p className={cn(EYEBROW, "relative flex items-center gap-1.5 text-paper/66")}>
+      <p className={cn(EYEBROW, "relative flex items-center gap-1.5")}>
         <Cross size={13} />
         {t("profile.favoriteVerse")}
       </p>
@@ -640,7 +631,7 @@ export function ProfileAboutDoor({
   const { t, locale } = useTranslate();
   if (profile.private) {
     return (
-      <p className="rounded-2xl border border-paper/[0.08] bg-paper/[0.04] p-4 font-sans text-detail text-paper/70">{t("profile.privateNotice")}</p>
+      <p className="rounded-[14px] bg-fill p-4 font-sans text-ui text-quiet">{t("profile.privateNotice")}</p>
     );
   }
   const since = profile.joinedAt ? recordDate(profile.joinedAt, locale, { month: "short", day: "numeric", year: "numeric" }) : null;
@@ -738,7 +729,7 @@ export function ProfileAboutDoor({
                     at any character, as an address has no spaces (Gate 2.0-1, 2026-12-04). */}
                 <span dir="auto" className="min-w-0 [overflow-wrap:anywhere]">{l.label}</span>
                 <span className="shrink-0 text-detail text-paper/50">{l.kind === "website" ? t("profile.linkWebsite") : networkName(l.kind)}</span>
-                <ChevronRight size={15} className="ms-auto shrink-0 text-paper/35 rtl:-scale-x-100" />
+                <ChevronRight size={15} className="ms-auto shrink-0 text-quiet rtl:-scale-x-100" />
               </a>
             </li>
           ))}

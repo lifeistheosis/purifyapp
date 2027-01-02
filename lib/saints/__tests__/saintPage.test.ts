@@ -184,7 +184,7 @@ describe("a saint's page", () => {
     expect(bump).not.toContain("truncate");
     expect(bump).toContain('const LABEL = "min-w-0 text-center leading-tight text-balance break-words";');
     expect(bump.match(/className=\{LABEL\}/g)).toHaveLength(3);
-    expect(bump).toMatch(/const PILL =\s*"[^"]*\bmin-h-11\b/);
+    expect(bump).toMatch(/const PILL =\s*"[^"]*\bui-quiet\b/);
     // The explainer: a drawn icon opening the same shared sheet, same words.
     expect(bump).toContain("data-saint-explainer");
     expect(bump).toContain("<Info ");

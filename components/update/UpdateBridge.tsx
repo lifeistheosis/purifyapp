@@ -97,7 +97,7 @@ export function UpdateBridge() {
           target="_blank"
           rel="noreferrer"
           onClick={close}
-          className="tap-press inline-flex w-full items-center justify-center gap-2 rounded-pill bg-gold px-7 py-3.5 font-sans text-ui font-semibold text-night transition-colors duration-200 hover:bg-gold-soft focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-4"
+          className="tap-press ui-full w-full"
         >
           {t("update.cta")}
         </a>
@@ -105,7 +105,7 @@ export function UpdateBridge() {
         <button
           type="button"
           onClick={close}
-          className="tap-press inline-flex w-full items-center justify-center rounded-pill border border-paper/20 px-7 py-3 font-sans text-ui font-medium text-paper/80 transition-colors duration-200 hover:border-paper/40 hover:text-paper focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-4"
+          className="ui-quiet w-full focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-4"
         >
           {t("update.later")}
         </button>

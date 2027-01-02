@@ -96,12 +96,12 @@ export function DayThread({
             maxLength={4000}
             placeholder={t("together.placeholder")}
             aria-label={t("together.placeholder")}
-            className="w-full resize-y rounded-[12px] border border-paper/15 bg-paper/[0.04] px-3 py-2 font-sans text-ui leading-[1.55] text-paper placeholder:text-paper/55 focus:border-paper/35 focus:outline-none"
+            className="ui-field resize-y leading-[1.55]"
           />
           <button
             type="submit"
             disabled={busy || draft.trim().length < 2}
-            className="tap-press inline-flex min-h-11 items-center rounded-pill bg-paper px-5 font-sans text-ui font-semibold text-night disabled:opacity-50"
+            className="ui-quiet ui-on"
           >
             {askFiltered ? t("together.postAnyway") : t("together.post")}
           </button>

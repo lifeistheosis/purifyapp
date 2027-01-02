@@ -202,20 +202,20 @@ export function ResultRow({
       data-idx={idx}
       data-active={active || undefined}
       onClick={() => onOpen(row)}
-      className={cn("search-row flex w-full items-start gap-3 rounded-[14px] px-1.5 py-2.5 text-start", dim && "opacity-55")}
+      className={cn("ui-row", dim && "opacity-55")}
     >
       {saint ? <Face src={row.picture} name={row.label} size={face} /> : <Plate glyph={glyphFor(row, door)} />}
       <span className="min-w-0 flex-1">
-        <span className="block font-heading text-ui font-semibold leading-[1.25] text-paper/92">
+        <span className="block font-heading text-body font-semibold leading-[1.3] text-paper/92">
           <Hit text={row.label} query={query} />
         </span>
         {line ? (
-          <span className={cn("mt-[3px] block font-sans text-caption leading-[1.4] text-paper/52", long ? "line-clamp-2" : "truncate")}>
+          <span className={cn("mt-[3px] block font-sans text-ui leading-[1.35] text-quiet", long ? "line-clamp-2" : "truncate")}>
             <Hit text={line} query={query} />
           </span>
         ) : null}
       </span>
-      <ChevronRight size={13} className="mt-1 shrink-0 text-paper/30 rtl:-scale-x-100" />
+      <ChevronRight size={13} className="mt-1 shrink-0 text-quiet rtl:-scale-x-100" />
     </button>
   );
 }
@@ -229,7 +229,7 @@ export function FaceStrip({ rows, onOpen }: { rows: SearchRow[]; onOpen: (row: S
           key={row.id}
           type="button"
           onClick={() => onOpen(row)}
-          className="search-row flex w-16 shrink-0 flex-col items-center gap-1.5 rounded-[14px] py-1 text-center"
+          className="tap-press flex w-16 shrink-0 flex-col items-center gap-1.5 rounded-[14px] py-1 text-center"
         >
           <Face src={row.picture} name={row.label} size={52} />
           <span className="line-clamp-2 font-sans text-[11px] font-semibold leading-[1.25] text-paper/72">{shortName(row.label)}</span>
@@ -272,7 +272,7 @@ export function WordRow({
   const G = kind === "recent" ? Clock : Search;
   return (
     <div className="flex items-center">
-      <button type="button" onClick={onSearch} className="search-row flex min-h-[44px] min-w-0 flex-1 items-center gap-3 rounded-[12px] px-1.5 text-start">
+      <button type="button" onClick={onSearch} className="ui-row min-w-0 flex-1">
         <G size={18} className="shrink-0 text-paper/42" />
         <span className="min-w-0 flex-1 truncate font-sans text-ui text-paper/88">
           {rest !== undefined ? (
@@ -331,15 +331,15 @@ export function DayLine({
       type="button"
       onClick={onOpen}
       data-search-day-row=""
-      className="search-row flex w-full items-center gap-3 rounded-[14px] px-1.5 py-[7px] text-start"
+      className="ui-row"
       style={{ minHeight: DAY_ROW_PX }}
     >
       {face ? <Face src={face.src} name={face.name} size={30} /> : <Plate glyph={glyph} />}
       <span className="min-w-0 flex-1">
-        <span className="block break-words font-heading text-ui font-semibold leading-[1.25] text-paper/92">{title}</span>
-        {sub ? <span className="mt-[3px] block truncate font-sans text-caption leading-[1.4] text-paper/52">{sub}</span> : null}
+        <span className="block break-words font-heading text-body font-semibold leading-[1.3] text-paper/92">{title}</span>
+        {sub ? <span className="mt-[3px] block truncate font-sans text-ui leading-[1.35] text-quiet">{sub}</span> : null}
       </span>
-      <ChevronRight size={13} className="shrink-0 text-paper/30 rtl:-scale-x-100" />
+      <ChevronRight size={13} className="shrink-0 text-quiet rtl:-scale-x-100" />
     </button>
   );
 }
@@ -390,11 +390,11 @@ export function Handoff({ children, onClick }: { children: ReactNode; onClick: (
     <button
       type="button"
       onClick={onClick}
-      className="search-row flex w-full items-center gap-3 rounded-[16px] border border-paper/10 bg-paper/[0.03] px-3.5 py-3 text-start font-sans text-ui font-medium leading-[1.35] text-paper/85"
+      className="ui-row font-sans text-ui font-medium leading-[1.35] text-paper/85"
     >
       <PurifyMark size={17} className="shrink-0 text-paper/70" />
       <span className="min-w-0 flex-1">{children}</span>
-      <ChevronRight size={14} className="shrink-0 text-paper/35 rtl:-scale-x-100" />
+      <ChevronRight size={14} className="shrink-0 text-quiet rtl:-scale-x-100" />
     </button>
   );
 }

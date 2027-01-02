@@ -163,7 +163,7 @@ export function BookHeader({
                   <Link
                     href={`/reading?theme=${id}`}
                     prefetch={false}
-                    className="tap-press hit-44 inline-flex h-8 items-center rounded-pill border border-paper/15 px-3.5 font-sans text-detail font-medium text-paper/75 hover:border-paper/35 hover:text-paper"
+                    className="ui-quiet ui-small hit-44"
                   >
                     {t(themeKey(id))}
                   </Link>
@@ -220,7 +220,7 @@ export function StartReading({
     <div className={cn("mt-6 flex flex-col items-center gap-1.5", !stacked && "md:items-start")}>
       <a
         href={saved ? placeHash(saved) : `#s${first}`}
-        className="tap-press inline-flex h-12 items-center rounded-pill bg-paper px-7 font-sans text-ui font-semibold text-night hover:bg-paper/90"
+        className="ui-full"
       >
         {saved !== null ? t("reading.continue") : t("reading.work.start")}
       </a>

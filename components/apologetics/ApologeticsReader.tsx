@@ -112,22 +112,22 @@ export function ApologeticsReader({
         >
           <ul className={`${WAY_TRAY} mt-2.5`}>
             {body.scripture.map((s, i) => (
-              <li key={i} className="theology-rule">
+              <li key={i}>
                 <Link
                   href={scriptureHref(s.bibleRef ?? s.ref)}
-                  className="theology-row flex min-h-[54px] items-start gap-3 rounded-[14px] px-2.5 py-3 theology-row-leaves"
+                  className="ui-row"
                 >
                   <span className="min-w-0 flex-1">
-                    <span lang="en" dir="ltr" className="block font-sans text-ui font-semibold text-paper rtl:text-right">
+                    <span lang="en" dir="ltr" className="block font-sans text-body font-semibold text-paper rtl:text-right">
                       {s.ref}
                     </span>
                     {s.note ? (
-                      <span lang="en" dir="ltr" className="mt-1 block font-serif text-detail leading-[1.55] text-paper/70 rtl:text-right">
+                      <span lang="en" dir="ltr" className="mt-1 block font-serif text-ui leading-[1.35] text-quiet rtl:text-right">
                         {s.note}
                       </span>
                     ) : null}
                   </span>
-                  <ChevronRight size={14} className="mt-1 shrink-0 text-paper/45 rtl:-scale-x-100" />
+                  <ChevronRight size={14} className="mt-1 shrink-0 text-quiet rtl:-scale-x-100" />
                 </Link>
               </li>
             ))}

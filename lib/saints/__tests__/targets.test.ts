@@ -18,8 +18,9 @@ const words = (cls: string) => cls.split(/\s+/);
 
 describe("the Saints page's choices", () => {
   it("a filter chip is 44px tall", () => {
-    const pill = /<button[\s\S]*?className=\{cn\(\s*"([^"]*)"/.exec(read("components/saints/FilterPill.tsx"))?.[1] ?? "";
-    expect(words(pill)).toContain("min-h-11");
+    const pill = /<button[\s\S]*?className="([^"]*)"/.exec(read("components/saints/FilterPill.tsx"))?.[1] ?? "";
+    expect(words(pill)).toContain("ui-chip");
+    expect(read("app/pieces.css")).toMatch(/\n \.ui-chip \{[^}]*min-height: 44px;/);
     expect(pill).not.toMatch(/min-h-\[(?:[0-3]\d|4[0-3])px\]/);
   });
 

@@ -121,7 +121,7 @@ export function QuestionCard({
             aria-describedby={promptId}
             placeholder={t("catechism.typedPlaceholder")}
             className={cn(
-              "w-full rounded-pill border bg-paper/[0.04] px-4 py-3 font-serif text-body text-paper placeholder:text-paper/55 focus:outline-none transition-colors [transition-duration:var(--duration-fast)] motion-reduce:transition-none",
+              "ui-field font-serif text-body",
               revealed ? "border-paper/15 text-paper/70" : "border-paper/20 focus:border-paper/55",
             )}
           />
@@ -129,7 +129,7 @@ export function QuestionCard({
             <button
               type="submit"
               disabled={!typed.trim()}
-              className="self-start rounded-pill bg-paper px-6 py-3 font-sans text-ui font-semibold text-night hover:bg-paper/90 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70"
+              className="ui-quiet ui-on self-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70"
             >
               {t("catechism.answer")}
             </button>

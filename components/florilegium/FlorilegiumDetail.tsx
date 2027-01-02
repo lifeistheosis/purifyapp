@@ -102,7 +102,7 @@ export function FlorilegiumDetail({ id, readOnly = false }: { id: string; readOn
         <p className="font-serif text-read italic leading-[1.5] text-paper/70">{t("study.florilegium.gone")}</p>
         <Link
           href="/florilegium"
-          className="tap-press mt-6 inline-flex h-12 items-center rounded-pill border border-paper/20 bg-paper/[0.05] px-6 font-sans text-ui font-semibold text-paper transition-colors hover:bg-paper/10"
+          className="ui-quiet mt-6"
         >
           {t("study.florilegium.backToYours")}
         </Link>
@@ -320,7 +320,7 @@ export function ItemCard({
                 onNote(draft);
                 setEditing(false);
               }}
-              className="tap-press inline-flex h-11 items-center rounded-pill bg-paper px-5 font-sans text-detail font-semibold text-night transition-colors hover:bg-paper/90"
+              className="ui-quiet ui-on"
             >
               {t("study.florilegium.saveNote")}
             </button>

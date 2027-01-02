@@ -48,9 +48,12 @@ describe("what answers a press", () => {
     // Never a sheet's scrim, which fills its parent, nor a handle that is held.
     for (const not of [":disabled", ".inset-0", ".touch-none", ".cursor-grab", '[class*="active:"]']) expect(rule![1]).toContain(not);
     // Nor what says in this file how it answers: each of those has a ground of its own, in its own shape.
-    for (const own of ["theology-row", "set-link", "search-row", "prayer-action"]) {
+    for (const own of ["set-link", "prayer-action"]) {
       expect(rule![1]).toContain(`.${own}`);
       expect(css).toMatch(new RegExp(`\\.${own}:active`));
     }
+    // The one row answers with its ground too, and says so in app/pieces.css.
+    expect(rule![1]).toContain(".ui-row");
+    expect(readFileSync("app/pieces.css", "utf8")).toMatch(/\.ui-row:active \{\s*background: var\(--fill\);/);
   });
 });

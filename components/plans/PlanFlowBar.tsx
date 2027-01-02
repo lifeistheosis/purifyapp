@@ -58,7 +58,7 @@ export function PlanFlowBar({ book, chapter }: { book: string; chapter: number }
             goToPlanReading(session.at + 1);
             router.push(hrefOfReading(next));
           }}
-          className="tap-press h-11 shrink-0 rounded-pill bg-paper px-4 font-sans text-caption font-semibold text-night"
+          className="ui-quiet ui-on shrink-0"
         >
           {t("readingsFlow.next", { what: name(next.book, next.chapter) })}
         </button>
@@ -71,7 +71,7 @@ export function PlanFlowBar({ book, chapter }: { book: string; chapter: number }
             if (done) router.push(`/plans/${done.planId}`);
           }}
           data-plan-done=""
-          className="tap-press h-11 shrink-0 rounded-pill bg-paper px-5 font-sans text-caption font-semibold text-night"
+          className="ui-quiet ui-on shrink-0"
         >
           {t("common.done")}
         </button>

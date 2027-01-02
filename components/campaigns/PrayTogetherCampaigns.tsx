@@ -97,7 +97,7 @@ function Campaigns({ signedIn }: { signedIn: boolean }) {
         </h2>
         <Link
           href="/campaigns/new"
-          className="tap-press hit-44 inline-flex h-[34px] shrink-0 items-center gap-1.5 rounded-pill border border-paper/[0.24] px-3 font-sans text-detail font-semibold text-paper transition-colors hover:border-paper/45"
+          className="ui-quiet ui-small hit-44 shrink-0"
         >
           <Plus size={15} />
           {t("shop.startACampaign")}

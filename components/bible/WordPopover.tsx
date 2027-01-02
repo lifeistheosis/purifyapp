@@ -257,7 +257,7 @@ function WordAnchored({
  ref={ref}
  role="dialog"
  aria-label={t("bible.wordDetails", { word: token.w })}
- className="fixed z-50 rounded-lg border border-paper/20 bg-night-soft shadow-float p-4"
+ className="ui-window fixed z-50 rounded-[22px] p-4"
  style={{ width: POPOVER_W, left, top }}
  >
  <button
@@ -336,7 +336,7 @@ function WordDetails({
  {token.p ? friendlyParse(token.p, t) : " "}
  </p>
  {token.s && (
- <span className="shrink-0 font-sans text-caption font-semibold rounded-pill bg-paper/10 text-paper/80 px-2 py-0.5">
+ <span className="shrink-0 font-sans text-caption font-semibold rounded-pill bg-fill text-quiet px-2 py-0.5">
  {script === "hebrew" ? t("bible.strongsBadgeHebrew", { n: token.s.replace(/^H/, "") }) : t("bible.strongsBadge", { n: token.s })}
  </span>
  )}
@@ -352,7 +352,7 @@ function WordDetails({
  <button
  type="button"
  onClick={onWordStudy}
- className="mt-3 flex min-h-11 w-full items-center justify-center rounded-pill border border-premium/40 bg-premium/[0.08] px-4 font-sans text-detail font-semibold text-premium-ink transition-colors hover:border-premium/70 hover:text-premium-bright"
+ className="ui-quiet mt-3 w-full"
  >
  {t("bible.wordStudyOpen")}
  </button>
@@ -431,13 +431,13 @@ function WordSheet({ token, entry, plain, onClose, onWordStudy, english, script 
       role="dialog"
       aria-label={t("bible.wordDetails", { word: token.w })}
       data-word-sheet=""
-      className="fixed inset-x-0 bottom-0 z-[60] flex max-h-[85dvh] flex-col rounded-t-3xl border-t border-paper/15 bg-night-soft shadow-float will-change-transform"
+      className="ui-sheet fixed inset-x-0 bottom-0 z-[60] flex max-h-[85dvh] flex-col shadow-float will-change-transform"
       style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
     >
       {/* The handle and the word are one grab area, the one place a pull closes it. */}
       <div className="cursor-grab touch-none select-none active:cursor-grabbing" data-word-sheet-grab="" {...grab}>
         <div className="flex justify-center pb-1 pt-2.5">
-          <span aria-hidden className="block h-1.5 w-11 rounded-full bg-paper/25" />
+          <span aria-hidden className="ui-handle" />
         </div>
         <div className="flex items-start justify-between gap-3 px-5 pb-1">
           <div className="min-w-0 pt-1">

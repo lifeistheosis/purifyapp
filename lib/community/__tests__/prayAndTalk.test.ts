@@ -257,7 +257,7 @@ describe("the prayer wall is gone, with everything that drew it", () => {
       const waiting = head(half, "waiting");
       expect(waiting).not.toContain('role="tablist"');
       expect(waiting).not.toContain("Pray together");
-      expect(waiting).toMatch(/<div aria-hidden="true" data-door-place="waiting" class="community-door-place mt-4 h-\[60px\]"><\/div>/);
+      expect(waiting).toMatch(/<div aria-hidden="true" data-door-place="waiting" class="community-door-place mt-4 h-\[52px\]"><\/div>/);
     }
     // The switch that comes into that place fades in; one that was there from the first is simply there.
     expect(head("talk", "open", true)).toContain("community-door-arrives");
@@ -281,9 +281,9 @@ describe("the prayer wall is gone, with everything that drew it", () => {
       expect(at, selector).toBeGreaterThan(-1);
       return css.slice(at, css.indexOf("}", at));
     };
-    expect(read("components/community/PrayTalkSwitch.tsx")).toContain('className="community-halves relative grid h-[60px] ');
+    expect(read("components/community/PrayTalkSwitch.tsx")).toContain('className="community-halves relative grid h-[52px] ');
     expect(read("components/community/CommunityHead.tsx")).toContain('<div className={cn("mt-4 lg:max-w-[720px]", arrives && "community-door-arrives")}>');
-    expect(read("components/community/CommunityHead.tsx")).toContain('<div aria-hidden data-door-place={door} className="community-door-place mt-4 h-[60px]" />');
+    expect(read("components/community/CommunityHead.tsx")).toContain('<div aria-hidden data-door-place={door} className="community-door-place mt-4 h-[52px]" />');
     expect(rule(".community-door-place")).toMatch(/transition:\s*height var\(--duration-base\) var\(--ease-house\),\s*margin-top var\(--duration-base\) var\(--ease-house\);/);
     expect(rule(".community-door-place")).not.toMatch(/(?:^|\s)(?:height|margin-top): \d/);
     expect(rule('.community-door-place[data-door-place="shut"]')).toMatch(/height: 0;\s*margin-top: 0;/);

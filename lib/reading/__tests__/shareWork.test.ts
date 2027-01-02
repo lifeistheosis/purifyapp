@@ -177,13 +177,13 @@ describe("Share in ••• (his second screenshot)", () => {
     expect(moreRows(NICAEA)).toEqual(["settings", "share", "about", "search"]);
   });
 
-  it("is the sheet's own row, with the Share mark and the word Share, 48px tall", () => {
+  it("is the sheet's own row, with the Share mark and the word Share, 52px tall", () => {
     const all = buttons(moreSheet(CASSIAN));
     const share = all.find((b) => /data-share-work/.test(b.attrs));
     const about = all.find((b) => words(b.inner) === say("en", "bible.aboutThisBook"));
     expect(share, "no Share row in •••").toBeTruthy();
     expect(classOf(share!.attrs)).toBe(classOf(about!.attrs));
-    expect(classOf(share!.attrs)).toContain("min-h-12");
+    expect(classOf(share!.attrs)).toContain("ui-row");
     expect(share!.attrs).toContain('type="button"');
     expect(share!.inner).toContain(SHARE_MARK);
     expect(words(share!.inner)).toBe(say("en", "common.share"));

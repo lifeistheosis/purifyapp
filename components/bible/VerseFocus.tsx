@@ -215,7 +215,7 @@ export function VerseFocus({
           {/* A phone's width; on a computer (2.0, where a click opens it) the same column, centred, not the screen's width. */}
           <div className="pointer-events-none absolute inset-x-4 bottom-4 top-[calc(env(safe-area-inset-top,0px)+1rem)] mx-auto flex max-w-[560px] flex-col justify-center gap-3 overflow-y-auto">
             {highlight ? (
-              <div className="verse-focus-part pointer-events-auto rounded-3xl border border-paper/[0.12] bg-night-soft px-1 py-1.5" style={part(0)}>
+              <div className="verse-focus-part pointer-events-auto ui-window px-1 py-1.5" style={part(0)}>
                 <HighlightPicker
                   active={color}
                   onPick={highlight.onPick}
@@ -228,7 +228,7 @@ export function VerseFocus({
             ) : null}
             <article
               ref={card}
-              className="verse-focus-card pointer-events-auto rounded-[28px] border border-paper/[0.12] bg-night-soft px-[22px] pb-6 pt-5 shadow-float"
+              className="verse-focus-card ui-window pointer-events-auto px-[22px] pb-6 pt-5"
             >
               <p className="font-sans text-caption font-semibold text-paper/70">
                 {reference} · {edition}
@@ -276,7 +276,7 @@ export function VerseFocus({
                 </span>
               </p>
             </article>
-            <div role="menu" aria-label={reference} className="verse-focus-part pointer-events-auto overflow-hidden rounded-[22px] border border-paper/[0.12] bg-night-soft" style={part(1)}>
+            <div role="menu" aria-label={reference} className="verse-focus-part ui-window pointer-events-auto overflow-hidden rounded-[22px]" style={part(1)}>
               <button type="button" role="menuitem" className={row} onClick={() => unlessLift(onCopy)}>
                 <span>{copied ? t("common.copied") : t("common.copy")}</span>
                 <Copy size={20} />
@@ -404,7 +404,7 @@ function StudySheet({
                 onClose();
                 s.onSelect();
               }}
-              className="tap-press flex min-h-[104px] w-full flex-col items-start gap-3 rounded-[20px] border border-paper/[0.09] bg-paper/[0.06] p-3.5 text-start"
+              className="tap-press flex min-h-[104px] w-full flex-col items-start gap-3 rounded-[14px] bg-fill p-3.5 text-start"
             >
               <span className="flex w-full items-center justify-between gap-2">
                 <span className="grid h-10 w-10 place-items-center rounded-[14px] bg-paper/[0.09] text-paper/95">{studyIcon(s.key)}</span>

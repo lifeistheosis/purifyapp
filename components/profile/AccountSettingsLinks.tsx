@@ -94,7 +94,7 @@ export function AccountSettingsLinks() {
             <span aria-hidden className="absolute inset-x-1 top-0 h-px bg-paper/[0.08]" />
             <Link href={it.href ?? "#"} className="flex min-h-12 items-center justify-between gap-3 px-1 font-sans text-ui font-medium text-paper/85 motion-safe:transition-colors hover:text-paper">
               {it.label}
-              <ChevronLeft size={14} aria-hidden className="shrink-0 -scale-x-100 text-paper/35 rtl:scale-x-100" />
+              <ChevronLeft size={14} aria-hidden className="shrink-0 -scale-x-100 text-quiet rtl:scale-x-100" />
             </Link>
           </li>
         ))}

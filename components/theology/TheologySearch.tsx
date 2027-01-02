@@ -53,7 +53,7 @@ export function TheologySearch() {
           }}
           tabIndex={covered ? -1 : undefined}
           className={cn(
-            "theology-search-button tap-press inline-flex h-[50px] max-w-full items-center gap-2.5 rounded-pill border border-paper/20 bg-night-soft ps-[18px] pe-[22px] font-sans text-ui font-semibold text-paper",
+            "theology-search-button tap-press inline-flex h-[50px] max-w-full items-center gap-2.5 rounded-pill bg-card ps-[18px] pe-[22px] font-sans text-ui font-semibold text-ink ring-1 ring-inset ring-line",
             covered ? "pointer-events-none" : "pointer-events-auto",
           )}
         >

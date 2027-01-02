@@ -32,13 +32,13 @@ export function CartFab() {
       type="button"
       onClick={openCartDrawer}
       aria-label={count > 0 ? tn("shop.openCartCount", count) : t("shop.openCart")}
-      className="tap-press fixed bottom-6 end-6 z-40 hidden h-14 w-14 items-center justify-center rounded-full border border-paper/15 bg-night-soft shadow-float transition-colors hover:border-paper/50 hover:bg-night md:flex native-md-hidden"
+      className="tap-press fixed bottom-6 end-6 z-40 hidden h-14 w-14 items-center justify-center rounded-full bg-card text-ink shadow-float ring-1 ring-inset ring-line md:flex native-md-hidden"
     >
       <Cart size={24} className="text-paper" />
       {count > 0 ? (
         <span
           key={count}
-          className="badge-bump absolute -end-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-paper px-1 font-sans text-[11px] font-bold text-night"
+          className="badge-bump absolute -end-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 font-sans text-[11px] font-bold text-on"
         >
           {count}
         </span>

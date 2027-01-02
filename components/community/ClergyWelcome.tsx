@@ -70,7 +70,7 @@ export function ClergyWelcome({
       bodyClassName="[scrollbar-gutter:auto]!"
       foot={
         <div className="px-4 pb-2 pt-2.5">
-          <Link href={ASK_HREF} onClick={onOpenQuestions} className="inline-flex min-h-12 w-full items-center justify-center rounded-pill bg-paper px-5 text-center font-sans text-ui font-semibold text-night">
+          <Link href={ASK_HREF} onClick={onOpenQuestions} className="ui-full w-full">
             {t("clergy.welcome.go")}
           </Link>
           <p className="mt-1 flex flex-wrap items-center justify-center gap-x-1.5 font-sans text-detail text-paper/70">

@@ -65,7 +65,7 @@ export function SegmentedSwitch<T extends string>({
       role="tablist"
       aria-label={label}
       className={cn(
-        "no-scrollbar grid grid-flow-col auto-cols-[minmax(max-content,1fr)] gap-1 overflow-x-auto rounded-pill border border-paper/10 bg-paper/[0.03] p-1",
+        "ui-choice no-scrollbar overflow-x-auto",
         className,
       )}
     >
@@ -84,10 +84,7 @@ export function SegmentedSwitch<T extends string>({
             onKeyDown={onKeyDown}
             lang={item.lang}
             dir={textDir(item.lang)}
-            className={cn(
-              "tap-press min-h-11 min-w-11 whitespace-nowrap rounded-pill px-1 font-sans text-detail font-semibold motion-safe:transition-colors",
-              on ? "bg-paper text-night" : "text-paper/65 hover:text-paper",
-            )}
+            className="whitespace-nowrap"
           >
             {item.label}
           </button>

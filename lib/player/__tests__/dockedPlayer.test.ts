@@ -31,11 +31,10 @@ function classesAfter(source: string, marker: string): string {
 }
 
 describe("Now Playing docked on a wide screen", () => {
-  it("dims the page with the house's own dim, the palette's night, as every sheet does", () => {
+  it("dims the page with the one dim, the look's own, as every sheet does", () => {
     const dim = classesAfter(SHEET, "onClick={closeNowPlaying}\n        className");
-    const house = /\bbg-night\/(\d+)\b/.exec(read("components/ui/Sheet.tsx"));
-    expect(house, "the house sheet's dim is the palette's night").not.toBeNull();
-    expect(dim).toContain(`bg-night/${house![1]}`);
+    expect(read("components/ui/Sheet.tsx")).toContain("bg-[var(--scrim)]");
+    expect(dim).toContain("bg-[var(--scrim)]");
     expect(dim).not.toMatch(/\bbg-black\b|bg-\[#|rgba?\(/);
   });
 

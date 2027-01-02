@@ -140,7 +140,7 @@ function TipCard({
 }
 
 const WAY_ON =
-  "inline-flex min-h-11 items-center rounded-pill border border-paper/20 px-5 font-sans text-ui font-semibold text-paper transition-colors hover:border-paper/40 disabled:opacity-60";
+  "ui-quiet";
 
 /**
  * The account and the reminders, after a first step.

@@ -90,7 +90,7 @@ describe("Plus's blocks in the editor (step 2)", () => {
     expect(blocks).toMatch(/if \(locked\) upgrade\.open\("journal"\);\s*else editor\.insert\(block\);/);
     const choice = blocks.slice(blocks.indexOf("function MoreChoice"), blocks.indexOf("function Tool("));
     expect(choice).toContain("{locked ? <PlusMark");
-    expect(choice).toContain("min-h-12");
+    expect(choice).toContain('className="ui-row"');
     for (const k of ["journal.page.heading", "journal.page.checklist", "journal.page.divider", "journal.page.callout"]) expect(blocks).toContain(`t("${k}")`);
   });
 

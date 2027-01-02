@@ -129,12 +129,12 @@ export function ReadingModeChips({
       {/* Over the shelf, which reaches up under it to give the light of the page that is on its room
           (.reader-shelf[data-touch], build 102 note 2), so See all is still a finger's to its foot. */}
       <div className="relative z-[1] flex items-center justify-between gap-3">
-        <p className="font-sans text-caption font-semibold text-paper/55">{name}</p>
+        <p className="font-sans text-ui text-quiet">{name}</p>
         {/* Every palette, by family, on its own page: the head's own link, a finger tall. */}
         <Link
           href="/settings/reading-mode/"
           data-all-modes=""
-          className="-me-2 inline-flex min-h-11 shrink-0 items-center gap-1 rounded-md px-2 font-sans text-caption font-medium text-paper/70 transition-colors hover:text-paper"
+          className="-me-2 inline-flex min-h-11 shrink-0 items-center gap-1 rounded-md px-2 font-sans text-ui text-quiet transition-colors hover:text-ink"
           aria-label={`${name}: ${t("common.seeAll")}`}
         >
           <span>{t("common.seeAll")}</span>

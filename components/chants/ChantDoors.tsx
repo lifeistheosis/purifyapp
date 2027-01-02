@@ -10,7 +10,7 @@ import { tabForKey } from "@/lib/ui/sectionTabs";
 /**
  * A chant's three doors (1.8, sheet r3-18 B, the owner's pick of 2026-10-31):
  * Words, About and Versions under the icon, a carved track with the open
- * door raised and lit (app/globals.css, .chant-doors), switching what is
+ * door raised and lit (app/globals.css, .ui-choice), switching what is
  * below them in place. A tablist: the arrows move between the doors in the
  * reading direction, Home and End go to the ends, and only the open door is
  * in the tab order.
@@ -77,7 +77,7 @@ export function ChantDoors({
   }
 
   return (
-    <div ref={listRef} role="tablist" aria-label={label} data-chant-control="doors" className={cn("chant-doors", className)}>
+    <div ref={listRef} role="tablist" aria-label={label} data-chant-control="doors" className={cn("ui-choice", className)}>
       {CHANT_DOORS.map((door) => (
         <button
           key={door}
@@ -89,7 +89,6 @@ export function ChantDoors({
           tabIndex={door === open ? 0 : -1}
           onClick={() => onOpen(door)}
           onKeyDown={onKeyDown}
-          className="tap-press hit-44"
         >
           <span className="block truncate">{t(LABEL[door])}</span>
         </button>

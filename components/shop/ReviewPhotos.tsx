@@ -130,7 +130,8 @@ function PhotoLightbox({
         type="button"
         aria-label={t("common.close")}
         onClick={onClose}
-        className="tap-press absolute right-4 top-4 inline-flex h-11 w-11 items-center justify-center rounded-full border border-paper/25 bg-night/70 text-paper/85 hover:border-paper/50 hover:text-paper"
+        data-over=""
+        className="tap-press ui-icon absolute right-4 top-4"
       >
         <Close size={16} />
       </button>
@@ -141,7 +142,8 @@ function PhotoLightbox({
             type="button"
             aria-label={t("shop.previousPhoto")}
             onClick={() => step(-1)}
-            className="tap-press absolute left-3 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center rounded-full border border-paper/25 bg-night/70 font-sans text-title-sm text-paper/85 hover:border-paper/50 hover:text-paper md:left-6"
+            data-over=""
+            className="tap-press ui-icon absolute left-3 top-1/2 -translate-y-1/2 font-sans text-title-sm"
           >
             <ChevronLeft size={18} className="rtl:-scale-x-100" />
           </button>
@@ -149,7 +151,8 @@ function PhotoLightbox({
             type="button"
             aria-label={t("shop.nextPhoto")}
             onClick={() => step(1)}
-            className="tap-press absolute right-3 top-1/2 -translate-y-1/2 inline-flex h-11 w-11 items-center justify-center rounded-full border border-paper/25 bg-night/70 font-sans text-title-sm text-paper/85 hover:border-paper/50 hover:text-paper md:right-6"
+            data-over=""
+            className="tap-press ui-icon absolute right-3 top-1/2 -translate-y-1/2 font-sans text-title-sm"
           >
             <ChevronLeft size={18} className="-scale-x-100 rtl:scale-x-100" />
           </button>

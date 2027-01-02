@@ -195,7 +195,7 @@ export function Sheet({
         tabIndex={-1}
         aria-label={t("common.close")}
         onClick={onClose}
-        className="absolute inset-0 bg-night/60"
+        className="absolute inset-0 bg-[var(--scrim)]"
         style={{ opacity: 0 }}
       />
       {/* fill and keyboard: the panel stands in a box the size of what the
@@ -208,7 +208,7 @@ export function Sheet({
           ref={panelRef}
           data-sheet-panel={card ? undefined : ""}
           className={cn(
-            "absolute inset-x-0 bottom-0 flex flex-col rounded-t-3xl border-t border-paper/15 bg-night shadow-float will-change-transform",
+            "ui-sheet absolute inset-x-0 bottom-0 flex flex-col will-change-transform",
             fill
               ? "pointer-events-auto h-[calc(100%-env(safe-area-inset-top,0px)-0.75rem)] max-h-full"
               : keyboard
@@ -216,7 +216,7 @@ export function Sheet({
                 : "max-h-[85dvh]",
             // Desktop: a capped, centred panel lifted off the edge, so it reads
             // as a floating menu rather than a bar across the whole screen.
-            card && "md:mx-auto md:max-w-[440px] md:bottom-6 md:rounded-3xl md:border",
+            card && "md:mx-auto md:max-w-[440px] md:bottom-6 md:rounded-[28px] md:border md:border-line md:shadow-float",
             card && fill && "md:h-auto md:max-h-[min(720px,calc(100%-3rem))]",
             panelClassName,
           )}
@@ -227,27 +227,27 @@ export function Sheet({
               browser claiming the gesture before the pointer handlers see it. */}
           <div className="cursor-grab touch-none select-none active:cursor-grabbing" {...grab}>
             <div className="flex justify-center pb-1.5 pt-2.5">
-              <span aria-hidden className="block h-1.5 w-11 rounded-full bg-paper/25" />
+              <span aria-hidden className="ui-handle" />
             </div>
             {header ?? (
-              <div className="flex items-center justify-between gap-3 px-4 pb-2">
-                <p className="min-w-0 truncate font-sans text-ui font-semibold text-paper">{title}</p>
+              <div className="flex items-start justify-between gap-3 ps-5 pe-2 pb-2">
+                <p className="ui-heading min-w-0 py-1.5">{title}</p>
                 {titleExtra ? <span className="me-auto shrink-0">{titleExtra}</span> : null}
                 <button
                   type="button"
                   aria-label={t("common.close")}
                   onClick={onClose}
-                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-pill text-paper/65 hover:text-paper"
+                  className="ui-icon shrink-0"
                 >
-                  <Close size={16} />
+                  <Close size={20} />
                 </button>
               </div>
             )}
           </div>
-          {lead ? <div className="shrink-0 px-4">{lead}</div> : null}
+          {lead ? <div className="shrink-0 px-5">{lead}</div> : null}
           <div
             ref={bodyRef}
-            className={"flex-1 overflow-y-auto overflow-x-clip overscroll-contain scrollbar-panel px-4 pb-5 " + (bodyClassName ?? "")}
+            className={"flex-1 overflow-y-auto overflow-x-clip overscroll-contain scrollbar-panel px-5 pb-5 " + (bodyClassName ?? "")}
           >
             {children}
           </div>

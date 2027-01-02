@@ -136,15 +136,12 @@ describe("a finger comes first (build 93 note 8)", () => {
     expect(kinds).toContain("aria-checked={draft.kind === k}");
   });
 
-  it("the kinds are the house's switch, one rounded row with the chosen part filled, and not three pills", () => {
+  it("the kinds are the house's choice, one row with the chosen part filled, and not three pills", () => {
     const sw = read("components/ui/SegmentedSwitch.tsx");
-    const row = "no-scrollbar grid grid-flow-col auto-cols-[minmax(max-content,1fr)] gap-1 overflow-x-auto rounded-pill border border-paper/10 bg-paper/[0.03] p-1";
-    const part = "tap-press min-h-11 min-w-11 whitespace-nowrap rounded-pill px-1 font-sans text-detail font-semibold motion-safe:transition-colors";
+    const row = "ui-choice";
     // The same classes as the switch itself, so the two cannot drift apart.
     expect(sw).toContain(row);
-    expect(sw).toContain(part);
-    expect(composer).toContain(`mt-4 ${row.replace("no-scrollbar ", "")}`);
-    expect(composer).toContain(part);
+    expect(composer).toContain(`${row} no-scrollbar mt-4`);
     const kinds = composer.slice(composer.indexOf('data-journal-kinds=""'), composer.indexOf("{t(KIND_KEY[k])}"));
     expect(kinds).not.toMatch(/border px-4|hit-44|min-h-9|flex-wrap/);
   });
@@ -176,7 +173,7 @@ describe("no door to Plus under Title (build 93 note 8)", () => {
     expect(more).toMatch(/if \(locked\) \{\s*setPanel\(null\);\s*upgrade\.open\("journal"\);\s*\} else setPanel\("props"\);/);
     const choice = blocks.slice(blocks.indexOf("function MoreChoice"), blocks.indexOf("function Tool("));
     expect(choice).toContain("{locked ? <PlusMark");
-    expect(choice).toContain("min-h-12");
+    expect(choice).toContain('className="ui-row"');
     // It holds the cursor, as every tool does.
     expect(choice).toContain("onPointerDown={(e) => e.preventDefault()}");
   });
@@ -192,13 +189,13 @@ describe("More's choices can be read", () => {
   it("they are rows the width of the sheet, never tiles two across", () => {
     expect(more).not.toContain("grid-cols-2");
     expect(choice).not.toContain("col-span-2");
-    expect(choice).toMatch(/<button[\s\S]*?className="[^"]*\bw-full\b/);
+    expect(choice).toMatch(/<button[\s\S]*?className="ui-row"/);
     // Plus's four blocks, and the page's own two: its notebook and, from build 95, its cover.
     expect(more.match(/<MoreChoice/g)).toHaveLength(6);
   });
 
   it("a name is never cut: it takes as many lines as it needs", () => {
-    expect(choice).toContain('<span className="min-w-0 flex-1 leading-tight">{label}</span>');
+    expect(choice).toContain('<span className="ui-words">{label}</span>');
     expect(choice).not.toContain("truncate");
   });
 

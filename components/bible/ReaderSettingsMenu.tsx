@@ -49,7 +49,7 @@ const LEADINGS: { v: ReaderLeading; labelKey: string }[] = [
 ];
 
 const EYEBROW =
-  "font-sans text-caption font-semibold text-paper/55 mb-2";
+  "mb-2 font-sans text-ui text-quiet";
 
 /**
  * One option in a row of choices. Compact in the desktop popover; 44px tall
@@ -57,14 +57,12 @@ const EYEBROW =
  */
 function Choice({
   on,
-  touch,
   onClick,
   label,
   className,
   children,
 }: {
   on: boolean;
-  touch: boolean;
   onClick: () => void;
   label?: string;
   className?: string;
@@ -77,14 +75,7 @@ function Choice({
       aria-pressed={on}
       aria-label={label}
       title={label}
-      className={cn(
-        "inline-flex min-w-0 items-center justify-center rounded-md border px-1 font-sans font-medium leading-none transition-colors",
-        touch ? "min-h-11 text-detail" : "hit-44 min-h-9 text-caption",
-        on
-          ? "bg-paper/15 border-paper/45 text-paper"
-          : "border-paper/12 text-paper/65 hover:bg-paper/8 hover:text-paper",
-        className,
-      )}
+      className={cn("min-w-0", className)}
     >
       {children}
     </button>
@@ -100,7 +91,7 @@ function Choice({
  * button by the chapter pager its way in. Whatever holds the settings goes
  * first, so one sheet does not open over another.
  */
-function AmbienceRow({ touch, onLeave }: { touch: boolean; onLeave?: () => void }) {
+function AmbienceRow({ onLeave }: { onLeave?: () => void }) {
   const { t } = useTranslate();
   const { playing } = useAmbience();
   const track = getAmbienceTrack(playing);
@@ -112,19 +103,12 @@ function AmbienceRow({ touch, onLeave }: { touch: boolean; onLeave?: () => void 
         onLeave?.();
         openAmbience();
       }}
-      className={cn(
-        "w-full inline-flex items-center justify-between gap-3 rounded-pill border border-paper/15 bg-paper/[0.04] px-3.5 font-sans text-detail font-medium text-paper/85 hover:bg-paper/10 hover:border-paper/30",
-        touch ? "min-h-12" : "min-h-11",
-      )}
+      className="ui-row w-full text-start"
     >
-      <span className="inline-flex min-w-0 items-center gap-2">
-        <Sound size={16} className="shrink-0" />
-        <span className="truncate">{t("ambience.title")}</span>
-      </span>
-      <span className="inline-flex shrink-0 items-center gap-1 font-semibold">
-        {track ? t(track.labelKey) : t("common.off")}
-        <ChevronRight size={14} className="text-paper/55 rtl:-scale-x-100" />
-      </span>
+      <Sound size={22} />
+      <span className="ui-words">{t("ambience.title")}</span>
+      <span className="text-ui text-quiet">{track ? t(track.labelKey) : t("common.off")}</span>
+      <ChevronRight size={16} className="text-quiet rtl:-scale-x-100" />
     </button>
   );
 }
@@ -132,41 +116,26 @@ function AmbienceRow({ touch, onLeave }: { touch: boolean; onLeave?: () => void 
 /**
  * A full-width on/off row: Focus reading, Interlinear Greek, and in the
  * reader's ••• sheet the bookmark (components/bible/ReaderMoreSheet.tsx).
- * On, it is filled with the page's ink.
+ * Its switch says whether it is on.
  */
 export function ToggleRow({
   on,
-  touch,
   onClick,
   label,
 }: {
   on: boolean;
-  touch: boolean;
   onClick: () => void;
   label: string;
 }) {
-  const { t } = useTranslate();
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={on}
-      className={cn(
-        "w-full inline-flex items-center justify-between gap-3 rounded-pill border px-3.5 font-sans text-detail font-medium transition-colors",
-        touch ? "min-h-12" : "min-h-11",
-        on
-          ? "border-paper bg-paper text-night"
-          : "border-paper/15 bg-paper/[0.04] text-paper/85 hover:bg-paper/10 hover:border-paper/30",
-      )}
+      className="ui-row w-full text-start"
     >
-      <span className="inline-flex min-w-0 items-center gap-2">
-        <span
-          aria-hidden
-          className={cn("inline-block h-2 w-2 shrink-0 rounded-full", on ? "bg-night" : "bg-paper/30")}
-        />
-        <span className="truncate">{label}</span>
-      </span>
-      <span className="shrink-0 font-semibold">{on ? t("common.on") : t("common.off")}</span>
+      <span className="ui-words">{label}</span>
+      <span aria-hidden data-on={on || undefined} className="ui-switch" />
     </button>
   );
 }
@@ -217,16 +186,17 @@ function ReaderSettingsControls({
       {/* 1.9: Candlelight, Focus, a size larger and a sound, in one tap, and
           everything as it was with the next. Focus hides the chrome, so what
           holds these closes as it turns on. */}
-      <NightReadingRow touch={touch} startSize={startSize} onFocused={onFocusToggled ?? onLeave} />
+      <div className="ui-group">
+        <NightReadingRow startSize={startSize} onFocused={onFocusToggled ?? onLeave} />
+      </div>
 
       <div>
         <p className={EYEBROW}>{t("bible.textSize")}</p>
-        <div className="grid grid-cols-4 gap-1.5">
+        <div className="ui-choice">
           {SIZES.map((s) => (
             <Choice
               key={s.v}
               on={size === s.v}
-              touch={touch}
               onClick={() => setSize(s.v)}
               label={t(s.labelKey)}
             >
@@ -240,9 +210,9 @@ function ReaderSettingsControls({
 
       <div>
         <p className={EYEBROW}>{t("bible.fontLabel")}</p>
-        <div className="grid grid-cols-3 gap-1.5">
+        <div className="ui-choice">
           {FONTS.map((f) => (
-            <Choice key={f.v} on={font === f.v} touch={touch} onClick={() => setFont(f.v)}>
+            <Choice key={f.v} on={font === f.v} onClick={() => setFont(f.v)}>
               {/* Each name set in its own face, so the choice shows itself. */}
               <span className={cn("truncate", FONT_CLASSES[f.v])}>{t(f.labelKey)}</span>
             </Choice>
@@ -252,9 +222,9 @@ function ReaderSettingsControls({
 
       <div>
         <p className={EYEBROW}>{t("bible.lineSpacing")}</p>
-        <div className="grid grid-cols-3 gap-1.5">
+        <div className="ui-choice">
           {LEADINGS.map((l) => (
-            <Choice key={l.v} on={leading === l.v} touch={touch} onClick={() => setLeading(l.v)}>
+            <Choice key={l.v} on={leading === l.v} onClick={() => setLeading(l.v)}>
               <span className="truncate">{t(l.labelKey)}</span>
             </Choice>
           ))}
@@ -263,23 +233,24 @@ function ReaderSettingsControls({
 
       {/* Reading mode: the palette half of Premium Reading Modes. Focus, the
           chrome half, is its own toggle; the two compose. */}
-      <div className="pt-3 border-t border-paper/10">
+      <div>
         <ReadingModeChips touch={touch} />
-        {/* 1.9: Candlelight from sunset to the morning, by itself. */}
-        <VespersToggle touch={touch} />
-        {/* 1.9: its soft light in the colour of the Church's fasts. */}
-        <CandleSeasonToggle touch={touch} />
+        <div className="ui-group mt-2.5">
+          {/* 1.9: Candlelight from sunset to the morning, by itself. */}
+          <VespersToggle />
+          {/* 1.9: its soft light in the colour of the Church's fasts. */}
+          <CandleSeasonToggle />
+        </div>
       </div>
 
-      <div className="pt-3 border-t border-paper/10">
-        <AmbienceRow touch={touch} onLeave={onLeave} />
+      <div className="ui-group">
+        <AmbienceRow onLeave={onLeave} />
       </div>
 
       {toggles && (
-        <div className="pt-3 border-t border-paper/10 space-y-2.5">
+        <div className="ui-group">
           <ToggleRow
             on={focus}
-            touch={touch}
             label={t("bible.focusReading")}
             onClick={() => {
               toggleFocus();
@@ -289,14 +260,12 @@ function ReaderSettingsControls({
           {/* 1.7: the verses run as paragraphs, like a printed Bible. */}
           <ToggleRow
             on={paragraphs}
-            touch={touch}
             label={t("bible.paragraphs.setting")}
             onClick={() => setParagraphs(!paragraphs)}
           />
           {/* 1.7: the next chapter opens when the reader scrolls past the end. */}
           <ToggleRow
             on={flow.keepScrolling}
-            touch={touch}
             label={t("bible.keepScrolling.setting")}
             onClick={() => setKeepScrolling(!flow.keepScrolling)}
           />
@@ -304,7 +273,6 @@ function ReaderSettingsControls({
           {showInterlinear && (
             <ToggleRow
               on={interlinearOn}
-              touch={touch}
               label={t("bible.interlinearGreek")}
               onClick={toggleInterlinear}
             />
@@ -434,7 +402,7 @@ export function ReaderSettingsMenu({ showInterlinear, startSize }: { showInterli
           // under it scrolled while Candlelight at night and the rest stood
           // past the window's foot. Held to the room under its button
           // (maxHeight, set as it opens), never to the page.
-          className="absolute right-0 mt-2 w-80 z-50 overflow-y-auto overscroll-contain scrollbar-panel rounded-lg border border-paper/20 bg-night-soft shadow-float p-4"
+          className="ui-window rounded-[22px] absolute right-0 z-50 mt-2 w-80 overflow-y-auto overscroll-contain scrollbar-panel px-5 py-4"
           style={maxHeight ? { maxHeight } : undefined}
           data-reader-menu-panel=""
         >

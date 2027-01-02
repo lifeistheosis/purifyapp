@@ -331,7 +331,7 @@ export function ImageCropSheet({
             type="button"
             onClick={() => void confirm()}
             disabled={!ready || busy}
-            className="inline-flex h-11 items-center rounded-pill bg-paper px-6 font-sans text-ui font-semibold text-night hover:bg-paper/90 disabled:opacity-50"
+            className="ui-quiet ui-on"
           >
             {shape === "avatar" ? t("profile.cropUsePhoto") : t("profile.cropUseBanner")}
           </button>

@@ -42,7 +42,7 @@ export function ProfileActivity() {
     <section className="mt-12">
       <div className="flex items-center justify-between gap-3">
         <Eyebrow level={2}>{t("ui.lastSaved")}</Eyebrow>
-        <Link href="/saved" className={cn(PILL, "hit-44 gap-1 px-4 py-1.5 text-detail")}>
+        <Link href="/saved" className={PILL}>
           {t("ui.seeAll")}
           <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
         </Link>

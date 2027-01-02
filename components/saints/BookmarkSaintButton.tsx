@@ -60,14 +60,14 @@ export function BookmarkSaintButton({
       className={cn(
         variant === "bar"
           ? `tap-press ${TOP_PLATE} motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper`
-          : "tap-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-pill border motion-safe:transition-colors",
+          : "ui-icon tap-press shrink-0",
         variant === "bar"
           ? saved
             ? "text-paper"
             : "text-paper/70 hover:text-paper"
           : saved
-            ? "border-paper/50 text-paper"
-            : "border-paper/15 text-paper/75 hover:border-paper/35 hover:text-paper",
+            ? "text-ink"
+            : "text-quiet",
         className,
       )}
     >

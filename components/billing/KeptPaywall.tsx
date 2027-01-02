@@ -432,7 +432,7 @@ function PlanSwitch({
       wide ? "flex-[1.8]" : "flex-1",
       whole && "min-w-fit",
       life && "px-1 text-[13.5px]",
-      on ? "bg-paper text-night" : "text-paper/60 hover:text-paper",
+      on ? "bg-accent text-on" : "text-quiet hover:text-ink",
     );
   return (
     <div className={cn("flex gap-1 bg-paper/[0.04] p-1 ring-1 ring-inset ring-paper/10", life ? "rounded-pill" : "flex-wrap rounded-[26px]")}>
@@ -455,7 +455,7 @@ function PlanSwitch({
                 className={cn(
                   "paywall-choice shrink-0 whitespace-nowrap rounded-pill py-0.5 text-[11px] font-bold",
                   life ? "px-1.5" : "px-2",
-                  on ? "bg-night text-paper" : "bg-paper text-night",
+                  on ? "bg-on text-accent" : "bg-accent text-on",
                 )}
               >
                 {t("plus.plan.save", { pct: save })}
@@ -592,7 +592,7 @@ export function PlansDock({
   const trial = chosen?.trial ? trialWords(chosen.trial, tn, locale) : null;
   // The store's own trial, when it grants this reader one, in the button too.
   const join = trial ? t("plus.cta.trial", { trial }) : t(tier === "pro" ? "plus.cta.joinPro" : "plus.cta.join");
-  const action = cn(PREMIUM_CTA, "mt-3.5 min-h-[50px] w-full text-[16px]");
+  const action = cn(PREMIUM_CTA, "mt-3.5 w-full");
   // What the action commits to, in the store's own price, that it renews
   // until cancelled, then how it is billed and that it can be cancelled: the
   // line every selling state of the paywall carries.

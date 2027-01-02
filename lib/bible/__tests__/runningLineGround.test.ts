@@ -47,11 +47,11 @@ describe("the running line over the reader's pill", () => {
 
   it("stands on the pill's own card, with the pill's edge, on a chapter and on a work alike", () => {
     for (const [file, src] of [["ChapterVerseStatus", STATUS], ["MobileWorkPill", WORK]] as const) {
-      const line = /<span className="([^"]*rounded-pill[^"]*text-eyebrow[^"]*)">/.exec(src)?.[1].split(" ") ?? [];
-      expect(line, file).toEqual(expect.arrayContaining(["rounded-pill", "border", "border-paper/10", "bg-night-soft", "truncate", "max-w-full"]));
+      const line = /<span className="([^"]*rounded-pill[^"]*text-caption[^"]*)">/.exec(src)?.[1].split(" ") ?? [];
+      expect(line, file).toEqual(expect.arrayContaining(["rounded-pill", "ring-1", "ring-line", "bg-card", "truncate", "max-w-full"]));
     }
     // The pill under it says the same two.
-    for (const src of [CHAPTER_PILL, WORK]) expect(src).toMatch(/(?:reader-pill-in )?flex h-14 min-w-0 max-w-full items-center gap-0\.5 (?:rounded-pill )?border border-paper\/10 bg-night-soft /);
+    for (const src of [CHAPTER_PILL, WORK]) expect(src).toMatch(/(?:reader-pill-in )?flex h-14 min-w-0 max-w-full items-center gap-0\.5 (?:rounded-pill )?bg-card px-1\.5 shadow-float ring-1 ring-inset ring-line/);
     // And nothing of the screen's foot is drawn for it.
     expect(CSS).not.toMatch(/--foot-raise|\[data-running-line\]/);
   });

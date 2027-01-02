@@ -5,7 +5,6 @@ import { describe, expect, it } from "vitest";
 
 import { SHORT_CARD_H, cardNameSize } from "@/components/saints/web/WebCard";
 import { emWidth } from "@/lib/reading/coverText";
-import { READING_THEMES, themeAttributes } from "@/lib/reader/readingModes";
 import { saintWeb, webSlugs } from "@/lib/saints/web";
 import {
   BOX,
@@ -24,7 +23,7 @@ import {
   webLayout,
   type WebNode,
 } from "@/lib/saints/webLayout";
-import { asWorn, word } from "@/lib/looks/__tests__/asWorn";
+import { asWorn } from "@/lib/looks/__tests__/asWorn";
 
 /**
  * The gate's confirm run (Admin, 2026-11-12, 05:40 to 09:27 UTC, export
@@ -226,59 +225,13 @@ describe("the saints' webs (fail 4, the 119 webs)", () => {
     expect(card).toContain("text-detail font-medium leading-4 text-paper/80");
   });
 
-  it("draw the card's light so the line under its name reads over any saint's icon, a white one too", () => {
-    // The light is the chosen saint's own icon (WebCard), and any saint can be chosen: at 0.2 the line read 4.49:1
-    // over St Augustine's on St Ambrose's web, on Candlelight (the hold of 2026-11-12, export 20ef5bb3c).
+  it("stand the card on the look's own card, with no light of the saint's icon behind its words", () => {
+    // The card had the chosen saint's icon as a light behind it, and a white one brought the line under the name to 4.49:1
+    // (the hold of 2026-11-12). The one design has no light in a card (docs/plans/update-notes/system/system.md), so its quiet
+    // lines stand on `card`, where every look holds them (lib/looks/__tests__/looks.test.ts).
     const card = fs.readFileSync(path.join(ROOT, "components/saints/web/WebCard.tsx"), "utf8");
-    const opacity = Number(/\.saint-web-card-light \{[^}]*opacity: ([\d.]+);/.exec(CSS)?.[1]);
-    const share = Number(/text-detail font-medium leading-4 text-paper\/(\d+)/.exec(card)?.[1]);
-    expect(opacity > 0 && share > 0).toBe(true);
-    // Over parchment it is not drawn, and it goes out when the card stands tall: there, at 0.16, a year at 60 read
-    // 3.75:1 over St Augustine's on Candlelight.
-    expect(CSS).toMatch(/html\[data-reading-mode="parchment"\] \.saint-web-card-light \{\s*display: none;/);
-    expect(CSS).toMatch(/\.saint-web-card\[data-state="tall"\] \.saint-web-card-light \{\s*opacity: 0;/);
-    // The tall face's fainter lines: a saint's years and a tie's heading.
-    const tallShares = [...card.matchAll(/text-detail font-(?:medium|semibold)(?: leading-4)? text-paper\/(\d+)/g)].map((m) => Number(m[1]));
-    expect(tallShares.length).toBeGreaterThanOrEqual(2);
-    // A palette's token as the cascade gives it: the base, its mode's block, then its look's.
-    const tokenOf = (name: string, mode: string | null, look: string | null): Rgb | null => {
-      let found: Rgb | null = null;
-      for (const sel of ["@theme", ":root", mode && `html[data-reading-mode="${mode}"]`, look && `html[data-look="${look}"]`]) {
-        if (!sel) continue;
-        for (const m of CSS.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
-          if (!m[1].split(",").some((s) => (s.split(";").pop() ?? "").trim() === sel)) continue;
-          const hex = new RegExp(`--color-${name}\\s*:\\s*#([0-9a-f]{6})\\b`, "i").exec(m[2])?.[1];
-          if (hex) found = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16)) as Rgb;
-        }
-      }
-      return found;
-    };
-    const mix = (a: Rgb, b: Rgb, t: number) => a.map((v, i) => v * t + b[i] * (1 - t)) as Rgb;
-    type Worn = [string, string | null, string | null];
-    const worn: Worn[] = [
-      ["Dark", null, null],
-      ["Black", "black", null],
-      ["Candlelight", "candlelight", null],
-      ["Monastery", "monastery", null],
-      ...READING_THEMES.filter((t) => t.look).map((t): Worn => {
-        const { mode, look } = themeAttributes(t.id);
-        return [t.label, mode, look];
-      }),
-    ];
-    const drawn = worn.filter(([, mode]) => mode !== "parchment");
-    // The four dark palettes and the seven dark looks (twelve until Galilee came out of the looks on 2026-11-13).
-    expect(drawn.length).toBe(11);
-    for (const [label, mode, look] of drawn) {
-      const paper = tokenOf("paper", mode, look);
-      const soft = tokenOf("night-soft", mode, look);
-      expect(paper && soft, label).toBeTruthy();
-      // The card's ground at its top, its brightest, under the light at its brightest: a white icon.
-      const top = mix(paper!, soft!, 0.04);
-      const ground = mix([255, 255, 255], top, opacity);
-      const id = look ?? mode ?? "default";
-      expect(onGround(word(id, share), 1, ground), `${label}: the line at ${share} over a white light at ${opacity}`).toBeGreaterThanOrEqual(4.5);
-      // Standing tall, the light is out, and the tall face's fainter lines stand on the card's own ground.
-      for (const faint of tallShares) expect(onGround(word(id, faint), 1, top), `${label}: the tall face at ${faint}`).toBeGreaterThanOrEqual(4.5);
-    }
+    expect(card).not.toContain("saint-web-card-light");
+    expect(CSS).not.toContain("saint-web-card-light");
+    expect(CSS).toMatch(/\.saint-web-card \{[^}]*background: var\(--card\);/);
   });
 });
