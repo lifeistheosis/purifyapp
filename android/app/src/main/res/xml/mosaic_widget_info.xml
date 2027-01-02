@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The Mosaic family's declaration (docs/WIDGETS.md): the season, the
+  The Prayer corner family, "mosaic" in the code: the season, the
   cross, or the lampada, chosen on the configure screen. Four cells wide by
-  default, as the picker's preview; two cells and up.
+  default; two cells and up.
 
   updatePeriodMillis is 0 on purpose, as for every Purify widget: the
   provider sets its own alarm for the next change
@@ -22,5 +22,4 @@
     android:widgetFeatures="reconfigurable|configuration_optional"
     android:description="@string/widget_mosaic_description"
     android:previewImage="@drawable/widget_preview_mosaic"
-    android:previewLayout="@layout/widget_mosaic_preview"
-    android:initialLayout="@layout/widget_mosaic" />
+    android:initialLayout="@layout/widget_face" />

@@ -145,10 +145,10 @@ describe("the name on a first week's card", () => {
   const css = read("app/globals.css");
   // The room a name has on a card of this width, and the size it is drawn at there (.week-card-title).
   const room = (card: number, wide = true) => (wide ? 0.62 : 0.56) * card - 20;
-  const size = (title: string, card: number, wide = true) => Math.min(22, room(card, wide) / longestWord(title));
+  const size = (title: string, card: number, wide = true, letters = 1) => letters * Math.min(22, room(card, wide) / longestWord(title) / letters);
 
   it("is 22px on his phone, and for nearly every name on the narrowest one", () => {
-    expect(css).toContain(".week-card-title { width: calc(var(--name-to) - 20px); font-size: min(22px, calc((var(--name-to) - 20px) / var(--longest, 1)));");
+    expect(css).toContain(".week-card-title { width: calc(var(--name-to) - 20px); font-size: min(22px, calc((var(--name-to) - 20px) / var(--longest, 1) / var(--letters, 1)));");
     expect(size("The Excommunications of 1054", 391)).toBe(22);
     for (const title of ["The Jesus Prayer", "First Council of Nicaea", "St. Leo the Great", "Your first Liturgy"]) expect(size(title, 316, false), title).toBe(22);
   });
@@ -158,6 +158,25 @@ describe("the name on a first week's card", () => {
     for (const [title, wide] of [["The Excommunications of 1054", 195.6], ["Das Johannesevangelium", 214.7], ["Священномученик Игнатий Антиохийский", 205.6], ["რას სწამთ მართლმადიდებლებს", 252.3]] as const)
       for (const card of [276, 316, 350, 391])
         for (const drawing of [true, false]) expect((wide * size(title, card, drawing)) / 22, `${title} at ${card}`).toBeLessThanOrEqual(room(card, drawing));
+  });
+
+  // In em, measured in the browser at 24px over every name a card can have: the word of each script that came nearest to its
+  // room (docs/plans/update-notes/fixes/walks/word-widths.mjs). "Commencez" had less than it needs until 2.1.
+  it("gives a word of any script the room it needs, and not a third more", () => {
+    for (const [word, em] of [["Commencez", 5.875], ["Comece", 3.923], ["excomunhões", 6.528], ["Изопштења", 5.824], ["Преподобная", 6.63], ["αποξένωση", 5.42], ["მართლმადიდებლებს", 11.47], ["مقدس", 2.942], ["आजको", 2.895]] as const) {
+      expect(longestWord(word), word).toBeGreaterThanOrEqual(em);
+      expect(longestWord(word), word).toBeLessThan(em * 1.33);
+    }
+  });
+
+  // The gate's find 7 of build 123: the phone's largest letters came on top of a size that filled the card already, and
+  // "Das Johannesevangelium" and "Священномученик" were cut inside a word.
+  it("holds its longest word whole when the phone makes the letters larger, and grows with them where there is room", () => {
+    for (const letters of [1.15, 1.3, 1.5, 2])
+      for (const [title, wide] of [["Das Johannesevangelium", 214.7], ["Священномученик Игнатий Антиохийский", 205.6]] as const)
+        for (const card of [276, 316, 350, 391])
+          for (const drawing of [true, false]) expect((wide * size(title, card, drawing, letters)) / 22, `${title} at ${card}, letters ${letters}`).toBeLessThanOrEqual(room(card, drawing));
+    expect(size("Your first Liturgy", 391, true, 1.3)).toBeCloseTo(28.6);
   });
 
   it("holds the same place on the website before the page wakes", () => {
