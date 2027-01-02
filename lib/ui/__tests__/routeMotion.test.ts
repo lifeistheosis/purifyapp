@@ -865,15 +865,13 @@ describe("a picture that leads to its own page", () => {
   });
 
   it("the tiles say what stands on their pictures, and the stylesheet brings it in as the picture lands", () => {
-    const tiles = read("components/mobile/SoftTiles.tsx");
-    const pictureTile = tiles.slice(tiles.indexOf("export function PictureTile("), tiles.indexOf("export function FeatureBand("));
-    // The shade, the name and the line: three, which is as many names as there are.
-    expect(pictureTile.match(/data-carry-over=""/g) ?? []).toHaveLength(OVER.length);
-    expect(pictureTile).toContain('<span aria-hidden data-carry-over="" className={cn("tile-shade absolute inset-0 rounded-[inherit] pointer-events-none", crop?.deepShade && "tile-shade-deep")} />');
-    expect(pictureTile).toMatch(/<Heading data-carry-over="" className="tile-name /);
-    expect(pictureTile).toMatch(/<p data-carry-over="" className=\{cn\("tile-line /);
-    // Beside the picture, in the same card: that is where the helper looks.
-    expect(pictureTile.indexOf("data-carry={picture}")).toBeLessThan(pictureTile.indexOf('data-carry-over=""'));
+    // Theology's wall and its Fathers, and the saint of Today: each says it beside the picture it lifts, and never more
+    // times in one card than there are names.
+    for (const file of ["components/theology/TheologyWall.tsx", "components/theology/FatherTiles.tsx", "components/today/ChurchTodayRail.tsx"]) {
+      const src = read(file);
+      expect(src, file).toContain('data-carry-over=""');
+      expect(src.indexOf("data-carry="), file).toBeLessThan(src.indexOf('data-carry-over=""'));
+    }
     // The Florilegium's tiles have nothing on their pictures to bring in: their words stand under them.
     for (const file of ["components/florilegium/GatheringTile.tsx", "components/florilegium/WholePassages.tsx"]) expect(read(file), file).not.toContain(OVER_ATTR);
 
@@ -981,8 +979,6 @@ describe("a picture that leads to its own page", () => {
   it("the pictures say so themselves: the attributes are on the shared components", () => {
     const has = (file: string, mark: string) => expect(read(file), `${file}: ${mark}`).toContain(mark);
     // Out of a card.
-    // Under the picture's own address, or a name the tile is given (Your rule's, below).
-    has("components/mobile/SoftTiles.tsx", "data-carry={carry ?? picture}");
     // A gathering's tile, and a whole passage's, into the head of its own page, each under a name of its own: two gatherings
     // of one saint have one picture between them.
     has("components/florilegium/GatheringTile.tsx", "<span data-carry={gatheringCarry(f.id)}");
@@ -995,12 +991,11 @@ describe("a picture that leads to its own page", () => {
     has("components/saints/SaintHeroPicture.tsx", "data-carry-into={iconUrl}");
     // Only where the page shows the same picture. A saint's wide picture is
     // another picture, with words over it: a picture carried there covered
-    // the words until the change was over. Your rule's head was the same,
-    // until its tile wore the half the page opens on (the arbiter's call of
-    // 2026-11-11, P1): the head's picture, as the half shown, takes the tile's, by
-    // the half's own name (lib/prayers/serviceArt.ts, ruleCarry). The tile left Prayers in 2.0 (each
-    // thing once: the rule stands at the head); the head keeps its name for a picture that comes in.
-    has("components/prayers/mine/RuleHead.tsx", "data-carry-into={takes ? ruleCarry(takes) : undefined}");
+    // the words until the change was over.
+    // A prayer's head takes whatever icon led to it, whole: from the day's three, the prayer book's rows, the Hours.
+    has("components/prayers/service/ServiceHeader.tsx", 'data-prayer-head-picture="" data-carry-into=""');
+    has("components/prayers/Diptychs.tsx", 'data-carry-into=""');
+    has("components/prayers/mine/MyRuleBuilder.tsx", 'data-carry={prayerCarry("names")}');
     // A saint whose page opens on a wide picture shows his own icon in the box until that picture has come: the
     // card's icon lands on that icon (P2, the arbiter's call of 2026-11-11: "where the saint's page shows his icon
     // anywhere, the card's icon flies to it"), never on the wide picture. So two takers in the file, one a page.

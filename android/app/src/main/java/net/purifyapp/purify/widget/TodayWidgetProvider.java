@@ -143,7 +143,8 @@ public abstract class TodayWidgetProvider extends PurifyWidgetProvider {
             float tall = 24;
             WidgetPen.Words name = null;
             for (float share : WidgetFaces.tiny(pen) ? new float[0] : new float[] {0.44f, 0.37f, 0.3f}) {
-                tall = (pen.h - 2 * pad) * share;
+                // The icon takes half the card's width at the most, so that the day's number has the other half.
+                tall = Math.min((pen.h - 2 * pad) * share, room * 0.5f / WidgetArt.SHAPE);
                 name = name(pen, room, foot - fast - 5 - (pad + tall + 8), 12);
                 if (name.whole()) break;
             }
@@ -157,11 +158,11 @@ public abstract class TodayWidgetProvider extends PurifyWidgetProvider {
                 // No room for both in words: the fast keeps its mark, beside the date, and the name stands whole.
                 if (!name.whole()) {
                     says = null;
-                    name = name(pen, room, foot - (pad + tall), 9.5f);
+                    name = name(pen, room, foot - (pad + tall), 8.5f);
                 }
             }
             if (says != null) WidgetFaces.fast(pen, day, says, pad, foot, 12);
-            float across = tall * 0.8f;
+            float across = tall * WidgetArt.SHAPE;
             String number = String.valueOf(now.get(Calendar.DAY_OF_MONTH));
             if (tiny) {
                 // One line for the day, so that the name has the rest.
@@ -176,7 +177,8 @@ public abstract class TodayWidgetProvider extends PurifyWidgetProvider {
                     pen.block(pen.box(pen.w - pad - mark, base - mark - 1, mark, mark), mark / 2, WidgetFaces.fastColor(pen.look, day));
                 }
             } else {
-                pen.put(pen.set(number, tall * 0.72f, WidgetPen.STRONG, pen.look.ink, room - across - 6, 1), pad, pad - tall * 0.08f);
+                WidgetPen.Words figure = pen.figure(number, tall * 0.72f, pen.look.ink, room - across - 6);
+                pen.put(figure, pad, pad - figure.size * 0.11f);
                 WidgetPen.Words when = pen.fit(WidgetFaces.weekday(context, now), 13, 10, WidgetPen.REGULAR, pen.look.quiet, room - across - 6, 16, 1);
                 pen.put(when, pad, pad + tall - when.height());
                 if (says == null && !WidgetData.fastBadge(pen.context, day).isEmpty()) {
@@ -194,19 +196,25 @@ public abstract class TodayWidgetProvider extends PurifyWidgetProvider {
 
         private void large(WidgetPen pen) {
             float pad = 20f;
-            float tall = pen.h * 0.5f;
+            float foot = pen.h - pad;
+            float fast = WidgetFaces.fast(pen, day, pad, foot, pen.w - 2 * pad, 15);
+            // The icon is half the card, and lower where the day's name is long: as low as the day's own words beside it.
+            float tall = 0;
+            WidgetPen.Words name = null;
+            for (float share : new float[] {0.5f, 0.45f, 0.4f}) {
+                tall = Math.min(pen.h * 0.5f, Math.max(104f, pen.h * share));
+                name = pen.fit(saint, 28, share == 0.5f ? 15 : 12, WidgetPen.STRONG, pen.look.ink, pen.w - 2 * pad, foot - fast - 10 - (pad + tall + 14), 4);
+                if (name.whole()) break;
+            }
             float across = Math.min(tall * 0.8f, pen.w * 0.44f);
             plate(pen, pen.box(pad, pad, across, tall));
             float start = pad + across + 16;
             float room = pen.w - start - pad;
             float top = pad;
-            pen.put(pen.set(String.valueOf(now.get(Calendar.DAY_OF_MONTH)), 72, WidgetPen.STRONG, pen.look.ink, room, 1), start, top - 8);
+            pen.put(pen.figure(String.valueOf(now.get(Calendar.DAY_OF_MONTH)), 72, pen.look.ink, room), start, top - 8);
             WidgetPen.Words when = pen.fit(WidgetFaces.weekdayLong(context, now) + "\n" + WidgetFaces.month(context, now), 17, 12, WidgetPen.REGULAR, pen.look.quiet, room, 60, 3);
             pen.put(when, start, top + 66);
-            float foot = pen.h - pad;
-            float fast = WidgetFaces.fast(pen, day, pad, foot, pen.w - 2 * pad, 15);
             top = pad + tall + 14;
-            WidgetPen.Words name = pen.fit(saint, 28, 15, WidgetPen.STRONG, pen.look.ink, pen.w - 2 * pad, foot - fast - 10 - top, 4);
             pen.put(name, pad, top);
             note(pen, 15, pad, top + name.height() + 4, pen.w - 2 * pad, foot - fast - 10);
         }
@@ -237,31 +245,62 @@ public abstract class TodayWidgetProvider extends PurifyWidgetProvider {
         private void list(WidgetPen pen) {
             float side = 12f;
             float pad = 20f;
-            float step = (pen.h - 2 * side) / 7f;
-            float column = 58f;
+            float mark = 7f;
+            float all = pen.h - 2 * side;
+            float step = all / 7f;
+            float size = Math.min(24f, step * 0.5f);
+            Calendar[] dates = new Calendar[7];
+            JSONObject[] days = new JSONObject[7];
+            // As wide as the widest day of the seven, number and name.
+            float column = 50f;
             for (int i = 0; i < 7; i++) {
-                Calendar c = Calendar.getInstance();
-                c.add(Calendar.DAY_OF_MONTH, i);
-                JSONObject that = WidgetData.day(context, WidgetClock.key(c));
+                dates[i] = Calendar.getInstance();
+                dates[i].add(Calendar.DAY_OF_MONTH, i);
+                days[i] = WidgetData.day(context, WidgetClock.key(dates[i]));
+                column = Math.max(column, pen.wide(String.valueOf(dates[i].get(Calendar.DAY_OF_MONTH)), size, WidgetPen.STRONG) + 7 + pen.wide(WidgetFaces.weekday(context, dates[i]), 12, WidgetPen.REGULAR));
+            }
+            column = Math.min(column, pen.w * 0.3f);
+            float from = pad + column + 10;
+            float room = pen.w - from - pad - mark - 10;
+            // A name too long for a seventh of the card takes what shorter ones leave: the Nativity's own has 73 letters.
+            WidgetPen.Words[] saints = new WidgetPen.Words[7];
+            float[] tall = new float[7];
+            for (float[] most : new float[][] {{16, 12}, {16, 10.5f}, {13, 9.5f}, {11.5f, 9.5f}, {10.5f, 8.5f}}) {
+                for (int i = 0; i < 7; i++) {
+                    String saint = WidgetData.text(days[i], "saint");
+                    int ink = i == 0 ? pen.look.on : pen.look.ink;
+                    saints[i] = pen.fit(saint, most[0], Math.min(most[0], 11.5f), WidgetPen.STRONG, ink, room, step - 2, 2);
+                    if (!saints[i].stands(step)) saints[i] = pen.fit(saint, most[1], Math.min(most[1], 9.5f), WidgetPen.STRONG, ink, room, 64, 4);
+                    tall[i] = Math.max(size * 1.25f, saints[i].whole() ? saints[i].height() + 3 : 0);
+                }
+                if (WidgetFaces.sum(tall) <= all) break;
+            }
+            // Where not even that stands, the longest is left out, and never today's.
+            while (WidgetFaces.sum(tall) > all) {
+                int longest = 1;
+                for (int i = 2; i < 7; i++) if (tall[i] > tall[longest]) longest = i;
+                if (saints[longest] == null) break;
+                saints[longest] = null;
+                tall[longest] = size * 1.25f;
+            }
+            WidgetFaces.share(tall, all);
+            float top = side;
+            for (int i = 0; i < 7; i++) {
                 boolean today = i == 0;
-                float top = side + i * step;
                 int ink = today ? pen.look.on : pen.look.ink;
-                if (today) pen.block(pen.box(side, top, pen.w - 2 * side, step), 14, pen.look.accent);
-                String number = String.valueOf(c.get(Calendar.DAY_OF_MONTH));
-                float size = Math.min(24f, step * 0.5f);
+                if (today) pen.block(pen.box(side, top, pen.w - 2 * side, tall[i]), 14, pen.look.accent);
+                String number = String.valueOf(dates[i].get(Calendar.DAY_OF_MONTH));
                 WidgetPen.Words figure = pen.set(number, size, WidgetPen.STRONG, ink, column, 1);
-                float base = top + step / 2 + size * 0.35f;
+                float base = top + tall[i] / 2 + size * 0.35f;
                 pen.put(figure, pad, base - figure.layout.getLineBaseline(0));
                 float start = pad + pen.wide(number, size, WidgetPen.STRONG) + 5;
-                WidgetPen.Words name = pen.fit(WidgetFaces.weekday(context, c), 12, 9, WidgetPen.REGULAR, today ? pen.look.on : pen.look.quiet, pad + column - start, 18, 1);
+                WidgetPen.Words name = pen.fit(WidgetFaces.weekday(context, dates[i]), 12, 9, WidgetPen.REGULAR, today ? pen.look.on : pen.look.quiet, pad + column - start, 18, 1);
                 pen.put(name, start, base - name.layout.getLineBaseline(0));
-                float from = pad + column + 10;
-                float mark = 7f;
-                WidgetPen.Words saint = pen.fit(WidgetData.text(that, "saint"), 16, 11.5f, WidgetPen.STRONG, ink, pen.w - from - pad - mark - 10, step - 2, 2);
-                if (saint.stands(step)) pen.put(saint, from, top + (step - saint.height()) / 2);
-                if (that != null && WidgetData.isFast(that)) {
-                    pen.block(pen.box(pen.w - pad - mark, top + (step - mark) / 2, mark, mark), mark / 2, today ? pen.look.on : pen.look.red);
+                if (saints[i] != null && saints[i].whole()) pen.put(saints[i], from, top + (tall[i] - saints[i].height()) / 2);
+                if (days[i] != null && WidgetData.isFast(days[i])) {
+                    pen.block(pen.box(pen.w - pad - mark, top + (tall[i] - mark) / 2, mark, mark), mark / 2, today ? pen.look.on : pen.look.red);
                 }
+                top += tall[i];
             }
         }
 

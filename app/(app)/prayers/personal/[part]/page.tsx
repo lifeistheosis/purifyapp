@@ -34,8 +34,8 @@ export default async function MyRulePartPage({ params }: { params: Params }) {
   const which = part as MyRulePart;
   return (
     <>
-      <MobileTopBar titleKey={TITLE_KEY[which]} back backFallback="/prayers/personal" revealTitleOn="prayer-title" overlay beforeSearch={<ChantInBar />} />
-      <section className="min-h-screen bg-night px-5 pb-16 pt-8 md:px-8 md:pt-14">
+      <MobileTopBar titleKey={TITLE_KEY[which]} back backFallback="/prayers/personal" revealTitleOn="prayer-title" beforeSearch={<ChantInBar />} />
+      <section className="prayer-page bg-page">
         <MyRuleReader part={which} />
       </section>
     </>

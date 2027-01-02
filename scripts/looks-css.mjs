@@ -39,7 +39,11 @@ const DAWN = "linear-gradient(to top, #fbe6d8 0%, #efcfc6 14%, #b79bb4 34%, #655
  * with `gap` under it. melt: where its own ground goes into the page. paper: the flowers are the quote pictures' own plates
  * (public/share/flowers), whole, on white paper: multiplied into the page, the paper is gone and no second file is carried.
  * mark: what stands under a chapter's name, [picture, width, height, room over it]; `true` is the sign at the end. A look
- * without one has the house's short line.
+ * without one has the house's short line. tab: the tab bar's lit tab, where it is not the ink.
+ *
+ * `--light` is 1 in a light look and 0 in a dark one, and in a piece that stays dark on a light page. What has to be fainter
+ * on paper than in the dark (a glow, a shadow under a card) says so with it, calc(0.5 - 0.3 * var(--light)), and no look by
+ * name: a look added here is then right everywhere.
  */
 const SIGN = {
   rose: {
@@ -51,7 +55,7 @@ const SIGN = {
   olive: { tile: `${flower("olive")} center / auto 92% no-repeat`, end: `${flower("olive")} center / auto 100% no-repeat`, h: 140, gap: 32, paper: true, mark: true },
   linen: { ...plate("linen-head.svg", 62, "52px"), h: 52, mark: [`${file("linen-head.svg")} center / 168px 52px no-repeat`, "168px", "52px", "14px"] },
   forest: { ...plate("forest-cone.webp", 94), h: 150 },
-  christmas2026: foot("christmas-2026.webp", "center bottom / 104% auto", 50),
+  christmas2026: { ...foot("christmas-2026.webp", "center bottom / 104% auto", 50), tab: "accent" },
   // The floor of a year, whole and once (lib/wrapped/floor.ts). A reader who has their own stands on theirs: --floor, set by
   // components/theme/KeepsakeSync.tsx on their phone.
   marble2026: {
@@ -82,6 +86,7 @@ function block(id, r) {
   const lines = [
     NAMES.map((k) => `--${k}: ${r[k]};`).join(" "),
     `--sheet-on: var(--${grey ? "page" : "card"}); --sheet-edge: ${grey ? "var(--line)" : "transparent"}; --shade: ${r.shade}; --scrim: rgb(0 0 0 / ${r.family === "light" ? 0.4 : 0.6}); --print: ${grey ? "none" : "block"}; --file: ${grey ? "visible" : "hidden"};`,
+    `--light: ${r.family === "light" ? 1 : 0}; --tab: var(--${g.tab ?? "ink"});`,
     `--sign: ${g.tile};`,
     `--end: ${g.end};`,
     `--end-h: ${typeof g.h === "number" ? `${g.h}px` : g.h}; --end-gap: ${g.gap}px; --end-melt: ${g.melt ?? "none"}; --end-paper: ${g.paper ? "var(--page)" : "transparent"}; --end-blend: ${g.paper ? "multiply" : "normal"};`,

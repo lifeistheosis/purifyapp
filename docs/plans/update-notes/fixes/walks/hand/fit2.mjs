@@ -1,0 +1,4 @@
+import fs from "node:fs"; const r = JSON.parse(fs.readFileSync("wordw.json"));
+const script = (t) => /[\u10a0-\u10ff]/.test(t) ? "ka" : /[\u0400-\u04ff]/.test(t) ? "cy" : /[\u0370-\u03ff]/.test(t) ? "el" : /[\u0600-\u06ff]/.test(t) ? "ar" : /[\u0900-\u097f]/.test(t) ? "ne" : "la";
+const g = {}; for (const [l, , ws] of r) for (const [w, x] of ws) { const n = [...w].length, m = (w.match(/[mwMWжшщюыфмЖШЩЮЫФМ]/g) ?? []).length; (g[script(w)] ??= new Map()).set(w, [x, n, m, l]); }
+for (const [s, m] of Object.entries(g)) for (const [lo, hi] of [[3, 5], [6, 8], [9, 20]]) { const a = [...m].filter(([, v]) => v[1] >= lo && v[1] <= hi).map(([w, v]) => [v[0] / (v[1] + 0.5 * v[2]), w, v[0]]).sort((a, b) => b[0] - a[0]); if (a.length) console.log(s, `${lo}-${hi}`, a.slice(0, 5).map((x) => `${x[1]} ${x[0].toFixed(3)}`).join(", ")); }

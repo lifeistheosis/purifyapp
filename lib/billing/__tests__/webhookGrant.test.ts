@@ -12,7 +12,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { grantColumns, ownPlus, proColumns, type HeldPlans } from "@/lib/billing/webhookGrant";
+import { dayOn, grantColumns, ownPlus, proColumns, type HeldPlans } from "@/lib/billing/webhookGrant";
 
 type Row = Record<string, unknown>;
 type Answer = { data: Row[] | null; error: { code?: string; message: string } | null };
@@ -30,6 +30,33 @@ describe("the columns an event speaks for", () => {
 
   it("Plus says its own day and source, and has no word on Pro or on the supporter's mark", () => {
     expect(grantColumns({ isPro: false, until: at(30), source: "google" })).toEqual({ plus_until: at(30), plus_source: "google" });
+  });
+});
+
+// The stories of it, with the letters that follow, are in givenPro.test.ts ("never mended").
+describe("the day of an end, once a charge has failed", () => {
+  const PAID = NOW - 10 * DAY;
+  const day = (held: number, failed: boolean, more: object = {}) =>
+    dayOn({ plus_until: at(held), plus_source: "google", pro_until: at(held + 1), updated_at: null, billing_issue_at: failed ? at(-10) : null }, { type: "EXPIRATION", expiration_at_ms: PAID, event_timestamp_ms: NOW, ...more }, false, new Date(NOW));
+
+  it("is never behind what was given: the row's mark or the word's own reason is enough to know", () => {
+    expect(day(-3, true)).toBe(NOW - 3 * DAY);
+    expect(day(-3, false, { expiration_reason: "BILLING_ERROR" })).toBe(NOW - 3 * DAY);
+    // Where the word names a later day than the row's, that one was given.
+    expect(day(-3, true, { expiration_at_ms: NOW - DAY })).toBe(NOW - DAY);
+  });
+
+  it("and never later than the word: still ahead, it ends when it was said, by their clock or by ours, whichever is the earlier", () => {
+    expect(day(5, true)).toBe(NOW);
+    expect(day(5, true, { expiration_at_ms: NOW + 5 * DAY })).toBe(NOW);
+    expect(day(5, true, { event_timestamp_ms: NOW - 3_600_000 })).toBe(NOW - 3_600_000);
+    expect(day(5, true, { event_timestamp_ms: NOW + 60_000 })).toBe(NOW);
+    expect(day(5, true, { event_timestamp_ms: null })).toBe(NOW);
+  });
+
+  it("is the day the word names where no charge had failed, and for a refund", () => {
+    for (const held of [-3, 5]) expect(day(held, false, { expiration_reason: "UNSUBSCRIBE" })).toBe(PAID);
+    for (const failed of [true, false]) expect(day(5, failed, { type: "CANCELLATION", cancel_reason: "CUSTOMER_SUPPORT", expiration_at_ms: NOW - 60_000 })).toBe(NOW - 60_000);
   });
 });
 

@@ -95,8 +95,8 @@ describe("a layer that only tints what it covers", () => {
         if (!classes.includes("pointer-events-none") && !classes.includes("max-md:pointer-events-none")) taking.push(`${f} ${m[1].slice(0, 80)}`);
       }
     }
-    // The reading finds them at all (a plan's picture left this place on 2027-01-02: it stands whole on its card).
-    expect(seen).toBeGreaterThan(6);
+    // The reading finds them at all: a picture left this place with Your rule's page, and one with a plan's own (2027-01-02).
+    expect(seen).toBeGreaterThan(4);
     expect(taking).toEqual([]);
   });
 });

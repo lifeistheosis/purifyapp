@@ -170,6 +170,13 @@ describe("buildDayTable, version 3: what the seven widget families show", () => 
     expect(day("2026-10-14").new.season).toBeUndefined();
   });
 
+  it("dates a season's feast on the day it is kept, in each reckoning", () => {
+    expect(day("2027-01-06").new.season).toMatchObject({ theme: "theophany", line: "January 6" });
+    expect(day("2027-01-19").old.season).toMatchObject({ theme: "theophany", line: "January 19" });
+    expect(day("2027-08-15").new.season).toMatchObject({ theme: "dormition", line: "August 15" });
+    expect(day("2027-08-28").old.season).toMatchObject({ theme: "dormition", line: "August 28" });
+  });
+
   it("carries the verse it is handed, by civil day", () => {
     const verse = { text: "Where is your faith?", ref: "Luke 8:25", href: "/bible/luke/8#v25" };
     const withVerse = buildDayTable(new Date(Date.UTC(2026, 9, 14, 12)), 2, { "2026-10-14": verse });

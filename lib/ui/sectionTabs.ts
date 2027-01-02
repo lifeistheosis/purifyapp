@@ -1,6 +1,6 @@
 /**
  * Which part of a page with parts is open (1.7): the phone page frame's
- * switch (components/layout/SectionTabs.tsx), first worn by a saint's page.
+ * switch, first worn by a saint's page.
  *
  * The open part is kept in the address's # (a saint's #writings), written
  * with history.replaceState, so going back to the page opens the part the

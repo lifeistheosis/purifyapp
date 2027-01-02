@@ -190,8 +190,8 @@ export function SaintsBrowser({ saints = SAINTS }: { saints?: Saint[] }) {
             {t("saints.clearFilters")}
           </button>
         </div>
-        {/* The kinds as picture cards on a sideways shelf (Suggestions round 2, 2A), drawn as Prayers'
-            Practices tiles are (components/mobile/SoftTiles.tsx, PictureTile), as buttons. The group's
+        {/* The kinds as picture cards on a sideways shelf (Suggestions round 2, 2A),
+            as buttons. The group's
             name in the reader's language: the registry holds the catalog key beside the English
             (lib/saints/groups.ts). */}
         {/* On the house's rail (components/ui/ScrollRail.tsx): it opens at its own edge (scroll-px-5; a

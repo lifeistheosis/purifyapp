@@ -2,7 +2,9 @@
 
 For every chat that builds a page. What each one is and why: `system.md`, part 5. Their rules: `app/pieces.css`. All of them on one page: `checks/kit.mjs`.
 
-**Colors have a job, never a shade.** `bg-card`, `bg-fill`, `border-line`, `text-ink`, `text-quiet`, `bg-accent text-on`, `text-accent`, `text-red`, `text-green`. They are right in all 22 looks by themselves, so a page names no look and no color by hand, and no share of one (`text-paper/60`).
+**Colors have a job, never a shade.** `bg-card`, `bg-fill`, `border-line`, `text-ink`, `text-quiet`, `bg-accent text-on`, `text-accent`, `text-red`, `text-green`. They are right in all 23 looks by themselves, so a page names no look and no color by hand, and no share of one (`text-paper/60`).
+
+**A glow or a shadow that must be fainter on paper** says so with `--light`, which is 1 in a light look and 0 in a dark one: `calc(0.5 - 0.3 * var(--light))`. Never with a second rule for a look by its name: the looks that came after it took that look's color.
 
 | You need | Write |
 |---|---|

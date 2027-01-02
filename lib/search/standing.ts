@@ -11,6 +11,7 @@ import daily from "@/data/calendar/daily-saints.json";
 import { allWorks } from "@/lib/reading/surfaces";
 import { SAINTS } from "@/lib/saints/saints";
 
+import { DOORS } from "./places";
 import { ownPlain, wordsOf } from "./words";
 
 const MONTHS = "January February March April May June July August September October November December".split(" ");
@@ -23,7 +24,11 @@ function markedFeast(day: string, own: string): boolean {
   return (DAYS[key] ?? []).some((c) => c.kind === "feast" && wordsOf(c.name).includes(own));
 }
 
-function standingOf(saint: { name: string; feastDays?: readonly string[] | null }, works: number): number {
+/** She who is honoured above every saint stands before every saint who has her name. */
+const THEOTOKOS = 5000;
+
+function standingOf(saint: { slug: string; name: string; feastDays?: readonly string[] | null }, works: number): number {
+  if (saint.slug === "theotokos") return THEOTOKOS;
   const days = saint.feastDays ?? [];
   const own = ownPlain(saint.name).split(" ")[0];
   return (
@@ -39,4 +44,48 @@ export function saintStandings(): ReadonlyMap<string, number> {
   const works = new Map<string, number>();
   for (const w of allWorks()) works.set(w.saintSlug, (works.get(w.saintSlug) ?? 0) + 1);
   return new Map(SAINTS.map((s) => [s.slug, standingOf(s, works.get(s.slug) ?? 0)]));
+}
+
+/**
+ * And of everything else that answers a word alike, what a reader most likely
+ * means: the app's own page of that name ("prayers", "calendar"), then a book
+ * of the Bible ("john", "psalm"), then the saints, then a prayer, a study, a
+ * council or an event. A work of a Father and a word of the dictionary have
+ * none, and stand by name after these.
+ */
+const KINDS: readonly [prefix: string, standing: number][] = [
+  ["page-", 3000],
+  ["passage-", 300],
+  ["rule-", 90],
+  ["akathist-", 90],
+  ["struggle-", 85],
+  ["feeling-", 85],
+  ["theology-", 80],
+  ["topic-", 70],
+  ["council-", 70],
+  ["apologetics-", 60],
+  ["lesson-", 60],
+  ["chant-", 60],
+  ["setting-", 55],
+  ["heresy-", 50],
+  ["history-", 50],
+  ["plan-", 50],
+  ["walkthrough-", 50],
+];
+
+/** The front page of a part of the library comes before the smaller pages in it: "pray" is Prayers, then the Prayer rope. */
+const FRONT = 500;
+
+export function kindStanding(id: string, href = ""): number | undefined {
+  const kind = KINDS.find(([prefix]) => id.startsWith(prefix))?.[1];
+  return kind !== undefined && DOORS.some((door) => door.page === href) ? kind + FRONT : kind;
+}
+
+/**
+ * The books in the Bible's own order ("gospel" is Matthew, Mark, Luke and
+ * John). One with a number stands under the Apostle it is named for: "peter"
+ * is Peter, then 1 Peter.
+ */
+export function bookStanding(name: string, at: number): number {
+  return (/^\d/.test(name) ? 900 : 2500) + 90 - at;
 }

@@ -6,8 +6,7 @@
 // `overlay`) turned solid only once the page's NAME had gone under it, so the
 // words above the name (a council's ordinal line, a doctrine's quoted line)
 // and then the name passed under the clear bar and its plates first. Measured
-// on the export: every council from 105px of scroll, Your rule from 95px, a
-// Theology topic from 185px, a Theology path from 355px, a saint from 265px.
+// on the export: every council from 105px of scroll, a Theology topic from 185px, a Theology path from 355px, a saint from 265px.
 //
 // Now the bar turns solid as soon as the head's FIRST words reach it
 // (`solidFrom`, the name when a page gives none), its name still arrives with
@@ -64,16 +63,7 @@ function clearBars(): Array<{ file: string; tag: string }> {
 const NAME_FIRST: Record<string, string> = {
   "app/(app)/prayers/today/loading.tsx": "Today's outline has no words: its bar looks to one unseen line, and stays clear",
   "app/(app)/saints/[slug]/page.tsx": "the saint's name opens the head (components/saints/SaintHero.tsx)",
-  "app/(app)/prayers/personal/page.tsx": "Your rule's heading is the head's first line (components/prayers/mine/RuleHead.tsx)",
   "app/(app)/campaigns/detail/page.tsx": "the campaign's title opens the head (components/campaigns/CampaignPage.tsx)",
-  // A prayer's page, its icon under the clear bar on a phone (2.1, designs-2, his yes of 2026-12-18): the name stands
-  // on the icon's foot and is the head's first words (components/prayers/service/ServiceHeader.tsx, the h1).
-  "app/(app)/prayers/morning/page.tsx": "the prayer's name stands on its icon's foot (components/prayers/service/ServiceHeader.tsx)",
-  "app/(app)/prayers/evening/page.tsx": "the prayer's name stands on its icon's foot (components/prayers/service/ServiceHeader.tsx)",
-  "app/(app)/prayers/[planId]/page.tsx": "the prayer's name stands on its icon's foot (components/prayers/service/ServiceHeader.tsx)",
-  "app/(app)/prayers/hours/[id]/page.tsx": "the Hour's name stands on its icon's foot (components/prayers/service/ServiceHeader.tsx)",
-  "app/(app)/prayers/akathists/[slug]/page.tsx": "the akathist's name stands on its icon's foot (components/prayers/service/ServiceHeader.tsx)",
-  "app/(app)/prayers/personal/[part]/page.tsx": "the rule's name stands on its icon's foot (components/prayers/service/ServiceHeader.tsx)",
 };
 
 /** Where each named first words are drawn, and how the test finds the id there. */
@@ -92,7 +82,8 @@ const FIRST_WORDS: Record<string, { file: string; drawn: RegExp }> = {
 
 describe("a bar that starts clear over a picture turns solid at the head's first words", () => {
   it("finds the clear-bar pages", () => {
-    // Seven today: a saint, a council, a doctrine, a path, Your rule, a chant, a campaign.
+    // A saint, a council, a doctrine, a path, a chant, a campaign, a plan. The prayers' pages have none since 2.1 (N25):
+    // their icon stands whole on the page, and nothing lies on it.
     expect(clearBars().length).toBeGreaterThanOrEqual(7);
   });
 

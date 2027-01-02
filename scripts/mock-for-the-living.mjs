@@ -12,10 +12,9 @@ const shot = process.argv[2] ?? "for-the-living.png";
 const { browser, page } = await openPhone({ scale: 2 });
 let ok = false;
 try {
-  await go(page, "/prayers/personal/#morning");
-  await page.waitForSelector("[data-mine-ways]", { timeout: 20000 });
-  // For the living's Add: the last medallion of the first list.
-  await page.locator('[data-names="living"] [data-medallion-add]').click();
+  await go(page, "/prayers/names/");
+  // For the living's Add: the first row of the first list.
+  await page.locator('[data-names="living"] [data-name-add]').click({ timeout: 20000 });
   const sheet = page.locator("[role=dialog]:has([data-name-form])");
   await sheet.waitFor({ timeout: 10000 });
   await sheet.locator("input").first().fill("Nicholas");

@@ -134,19 +134,17 @@ describe("where the page stands", () => {
 });
 
 describe("what it opens", () => {
-  it("sends the icon of a prayer into the head of its page, whichever head the width draws", () => {
+  it("sends the icon of a prayer into the head of its page", () => {
     for (const { id, src } of TRIP) expect(html).toMatch(new RegExp(`<img src="${src.replace(/\./g, "\\.")}"[^>]*data-carry="prayer:${id}"/>`));
-    const head = read("components/prayers/service/ServiceHeader.tsx");
-    expect(head).toContain('<div data-prayer-head-picture="" data-carry-into="" className="under-topbar');
-    expect(head).toContain('<ArtPlate id={artId} size="md" head className="hidden md:block" />');
-    // The phone's head and the computer's are both in the page, and only the one that is drawn is flown to.
-    expect(read("lib/ui/routeMotion.ts")).toContain('filter((el) => typeof el.getClientRects !== "function" || el.getClientRects().length > 0)');
+    // And out of the prayer book's rows, each to its own page.
+    for (const row of prayerBook().flatMap((g) => g.rows)) expect(html, row.id).toContain(`data-carry="prayer:${row.id}"`);
+    expect(read("components/prayers/service/ServiceHeader.tsx")).toContain('<StageIcon icon={icon} data-prayer-head-picture="" data-carry-into="" />');
     for (const way of WAYS) expect(html).toContain(`data-carry="${way.picture}"`);
   });
 
-  it("leads to the names a reader carries where they stand on the page of their rule", () => {
-    expect(prayerBook().flatMap((g) => g.rows).find((r) => r.id === "names")!.href).toBe("/prayers/personal#names");
-    expect(read("components/prayers/mine/MyRuleBuilder.tsx")).toContain('<section id="names" aria-labelledby="mine-names"');
+  it("leads to the names a reader carries, on a page of their own", () => {
+    expect(prayerBook().flatMap((g) => g.rows).find((r) => r.id === "names")!.href).toBe("/prayers/names");
+    expect(read("components/prayers/Diptychs.tsx")).toContain('<StageIcon icon={headIcon("names")} data-carry-into="" />');
   });
 });
 

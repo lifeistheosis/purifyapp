@@ -343,3 +343,25 @@ its icon: `docs/plans/update-notes/prayers/clergy-icons.md`.
 | `lent-ephrem` | St. Ephraim the Syrian, a mosaic of Nea Moni, 11th century | `public/covers/authors/ephraim-the-syrian.v1.jpg`, `COVER_ICONS.md` | 0.52, 0.46, 0.76 |
 | `akathist` | The Mother of God of Vladimir, early 12th century | `public/icons/prayer/theotokos-of-vladimir.jpg`, `lib/prayers/icons.ts` | 0.42, 0.55, 0.72 |
 | `pascha` | The Anastasis, a Russian icon, about 1500 | `public/icons/prayer/anastasis.jpg`, `lib/prayers/icons.ts` | 0.50, 0.55, 0.62 |
+
+## The icons at the head of a prayer's page (2.1, N25)
+
+The same pictures as the rows above, whole, for the page each row opens (`lib/prayers/headIcon.ts`), written to
+`public/icons/prayer/whole/<id>.v1.webp` in the pixels their source has or fewer, never enlarged. Eleven were cut; the
+Creed, the prayers for the departed, the Akathist, the Paschal prayers, the prayers of the day and the Hours use the files
+of `lib/prayers/icons.ts` as they are. Read again in the same files on 2027-01-01. The cut is given as left, top, right and
+bottom, each as a share of the picture, where a border of wall, cloth or board was left out.
+
+| Head | Work | Cut from | Pixels | The cut |
+| --- | --- | --- | --- | --- |
+| `lords-prayer` | Christ with the Gospel open, of the Vysotsky row, Tretyakov Gallery, 14th century | `public/shop/media/deesis-wooden-diptych.jpg` | 505 by 789 | Whole |
+| `upon-waking` | The Holy Trinity, St. Andrei Rublev, 1425 to 1427 | `public/theology/subjects/trinity.jpg` | 566 by 703 | Whole |
+| `before-meals` | The Prophet Elijah in the wilderness, from the Levant, 18th century | `public/covers/feelings/loneliness.v1.jpg` | 564 by 705 | Whole |
+| `after-meals` | The Mother of God of Kazan | `public/shop/media/theotokos-of-kazan-mounted.jpg` | 562 by 708 | 0.052, 0.078, 0.944, 1 |
+| `before-sleep` | The Archangel Gabriel | `public/shop/media/guardian-angel-mounted.jpg` | 557 by 715 | Whole |
+| `repentance` | The Prophet and King David, Kirillo-Belozersk, 1497 | `public/covers/david.v1.jpg` | 599 by 665 | 0.08, 0, 0.98, 1 |
+| `protection` | The Archangel Michael, Kirillo-Belozersk, 1497 | `public/covers/saints/archangel-michael.v1.jpg` | 564 by 705 | Whole |
+| `names` | St. John the Forerunner, a mosaic of the 12th century | `public/shop/media/st-john-the-forerunner-mounted.jpg` | 524 by 760 | Whole |
+| `pre-communion` | The Mystical Supper, Kirillo-Belozersk, 1497 | `public/theology/subjects/mystical-supper.jpg` | 542 by 735 | Whole |
+| `thanksgiving` | The Communion of St. Mary of Egypt, a Serbian icon, 1723 | `public/saints/icons/mary-of-egypt.v3.jpg` | 450 by 600 | Whole |
+| `lent-ephrem` | St. Ephraim the Syrian, a mosaic of Nea Moni, 11th century | [File:Ephrem the Syrian (mosaic in Nea Moni).jpg](https://commons.wikimedia.org/wiki/File:Ephrem_the_Syrian_(mosaic_in_Nea_Moni).jpg), public domain, the photograph `COVER_ICONS.md` records for `ephraim-the-syrian.v1.jpg` | 498 by 719 | 0.337, 0.102, 0.854, 0.867, of a photograph of 963 by 940 |

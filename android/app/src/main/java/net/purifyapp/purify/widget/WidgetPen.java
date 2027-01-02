@@ -1,6 +1,7 @@
 package net.purifyapp.purify.widget;
 
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -18,7 +19,9 @@ import androidx.core.content.res.ResourcesCompat;
 
 import net.purifyapp.purify.R;
 
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * The hand every face is drawn with: a canvas measured in dp, the reader's
@@ -44,8 +47,10 @@ final class WidgetPen {
     final float h;
     /** Whether the app's language runs from the right: a face then begins at the right edge. */
     final boolean rtl;
-    /** The phone's own letter size, as far as a widget can follow it. */
-    final float letters;
+    /** The phone's own letter size, as far as a widget can follow it, and no further than this card has room for (roomFor). */
+    private float letters;
+    /** While a face is only tried: its words and the size of each. Nothing is drawn. Null when it is drawn. */
+    private Map<String, Float> tried;
 
     private final Typeface regular;
     private final Typeface strong;
@@ -75,6 +80,50 @@ final class WidgetPen {
             // A font that cannot be read is no reason for an empty widget.
         }
         return Typeface.defaultFromStyle(style);
+    }
+
+    /**
+     * Let the words follow the phone's letters as far as this card has room:
+     * as far as nothing on it gets smaller, or has to go, for the rest to
+     * grow. A widget's size is fixed, so a fast said in larger letters once
+     * took its room from the saint's name, and "Today" under a countdown stood
+     * at half its size for a reader who had asked for more.
+     */
+    void roomFor(WidgetFace face) {
+        if (letters <= 1f) return;
+        Map<String, Float> plain = tried(face, 1f);
+        for (float size = letters; size > 1.01f; size -= 0.05f) {
+            if (keeps(plain, tried(face, size))) {
+                letters = size;
+                return;
+            }
+        }
+        letters = 1f;
+    }
+
+    private Map<String, Float> tried(WidgetFace face, float letters) {
+        WidgetPen pen = new WidgetPen(context, look, new Canvas(Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)), w, h);
+        pen.letters = letters;
+        pen.tried = new HashMap<>();
+        face.words(pen);
+        return pen.tried;
+    }
+
+    private static boolean keeps(Map<String, Float> plain, Map<String, Float> larger) {
+        for (Map.Entry<String, Float> words : plain.entrySet()) {
+            Float size = larger.get(words.getKey());
+            if (size == null || size < words.getValue() - 0.01f) return false;
+        }
+        return true;
+    }
+
+    /** Whether the words are only being tried, and not drawn. */
+    private boolean only(CharSequence text, float size) {
+        if (tried == null) return false;
+        String says = text.toString().replace(TURN, "");
+        Float before = tried.get(says);
+        tried.put(says, before == null ? size : Math.min(before, size));
+        return true;
     }
 
     // ── Words ───────────────────────────────────────────────────────────
@@ -154,11 +203,27 @@ final class WidgetPen {
         return new Words(b.build(), size, room);
     }
 
-    /** The largest size between two at which the words stand whole in the room, no word broken in two. */
+    /**
+     * The largest size between two at which the words stand whole in the room, no word broken in two. Only where one is
+     * wider than the room may a line turn after a hyphen, which Android never does by itself: "Equal-to-the-", "Apostles".
+     */
     Words fit(CharSequence text, float largest, float smallest, int weight, int color, float width, float height, int maxLines) {
+        Words words = fitted(text, largest, smallest, weight, color, width, height, maxLines);
+        String parts = text.toString().replace("-", "-" + TURN);
+        if (!words.broken || parts.length() == text.length()) return words;
+        Words turned = fitted(parts, largest, smallest, weight, color, width, height, maxLines);
+        return turned.whole() ? turned : words;
+    }
+
+    /** A place where a line may turn, and nothing that is seen. */
+    private static final String TURN = "\u200B";
+
+    private Words fitted(CharSequence text, float largest, float smallest, int weight, int color, float width, float height, int maxLines) {
         float longest = 0;
         float spaced = Float.NaN;
-        for (float size = largest * letters; size > smallest; size -= 0.5f) {
+        // The same steps at every letter size, so that a word is either as large as before or larger.
+        float first = largest + (float) Math.floor(largest * (letters - 1f) * 2f) / 2f;
+        for (float size = first; size > smallest; size -= 0.5f) {
             if (spacing(size, weight) != spaced) {
                 spaced = spacing(size, weight);
                 longest = longestWord(text, weight, color, spaced);
@@ -183,6 +248,13 @@ final class WidgetPen {
         return words.whole() ? words : fit(text, smallest, 8.5f, weight, color, width, height, maxLines + 1);
     }
 
+    /** A number in one line, as large as its room lets it stand: a number is never cut, and never ends in dots. */
+    Words figure(String number, float largest, int color, float width) {
+        float size = largest;
+        while (size > 9f && wide(number, size, STRONG) > Math.floor(width) - 0.5f) size -= 0.5f;
+        return set(number, size, STRONG, color, width, 1);
+    }
+
     /** The longest word's width at a size of one, so a size that would break it is never tried. */
     private float longestWord(CharSequence text, int weight, int color, float spaced) {
         TextPaint p = ink(100f, weight, color);
@@ -190,7 +262,7 @@ final class WidgetPen {
         float longest = 0;
         int start = 0;
         for (int i = 0; i <= text.length(); i++) {
-            if (i < text.length() && !Character.isWhitespace(text.charAt(i))) continue;
+            if (i < text.length() && !Character.isWhitespace(text.charAt(i)) && text.charAt(i) != TURN.charAt(0)) continue;
             if (i > start) longest = Math.max(longest, Layout.getDesiredWidth(text, start, i, p));
             start = i + 1;
         }
@@ -199,6 +271,7 @@ final class WidgetPen {
 
     /** Put words down with their start edge `start` dp in from the side the language begins at. */
     void put(Words words, float start, float top) {
+        if (only(words.layout.getText(), words.size)) return;
         canvas.save();
         canvas.translate(rtl ? w - start - words.width : start, top);
         words.layout.draw(canvas);
@@ -207,6 +280,7 @@ final class WidgetPen {
 
     /** One line whose middle stands at `x`, measured from the left, its baseline at `baseline`. */
     void middle(String text, float size, int weight, int color, float x, float baseline) {
+        if (only(text, size)) return;
         TextPaint p = ink(size, weight, color);
         p.setTextAlign(Paint.Align.CENTER);
         canvas.drawText(text, x, baseline, p);

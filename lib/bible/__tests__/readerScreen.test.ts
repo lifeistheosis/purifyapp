@@ -306,11 +306,12 @@ describe("the ••• sheet: what stood above the title and in the bar, one ta
     // Bible, on a phone, a tablet and a computer alike.
     const screen = code("components/search/CommandPalette.tsx");
     // Over the pill (z-40 and fixed) and the tab bar, mounted in the root frame.
-    expect(screen).toContain('className="fixed inset-0 z-[120] max-md:bg-night');
+    const sheet = read("components/search/search.css");
+    expect(sheet).toMatch(/\n\.search-screen \{[^}]*position: fixed;[^}]*z-index: 120;/);
     expect(code(PILL)).toMatch(/fixed inset-x-0 z-40 /);
-    // The results end where the keyboard begins.
-    expect(screen).toContain("const frame = useVisibleFrame();");
-    expect(screen).toContain("style={phone && frame ? { top: frame.top, height: frame.height } : undefined}");
+    // It keeps its height as the keys come up over its foot (N18), and the list lets them go when it is moved.
+    expect(screen).toContain("root.style.height = `${window.innerHeight}px`;");
+    expect(screen).toContain("onDrag={onDrag}");
     // The tab bar and the way out of focus step aside, the page holds still,
     // and the plate and the back button leave it (the back button while it
     // covers the page: once it begins to leave, Back is the page's; build 95

@@ -85,7 +85,7 @@ describe("the end of a chapter", () => {
   it("holds the ink as long as the pull is held", () => {
     const hold = /HOLD_MS = (\d+);/.exec(read("lib/reader/usePullOnward.ts"))?.[1];
     expect(hold).toBe("450");
-    expect(read("app/globals.css")).toContain(`[data-way-on] :is([data-way-line], svg) {\n opacity: 0.6;\n transition: opacity ${hold}ms linear;`);
+    expect(read("app/globals.css")).toContain(`[data-way-on] :is([data-way-line], svg) {\n opacity: calc(0.6 + 0.1 * var(--light));\n transition: opacity ${hold}ms linear;`);
   });
 
   it("lets the last verse leave the screen before the page's end can turn it, in a tall window and on a tablet", () => {

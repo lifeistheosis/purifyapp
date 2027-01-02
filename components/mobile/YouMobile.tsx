@@ -69,6 +69,7 @@ import { useCompletionCount } from "@/lib/catechism/useCompletionCount";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { usePlusFeatures } from "@/lib/entitlements/usePlusFeatures";
 import { usePremiumTier } from "@/lib/entitlements/usePremiumTier";
+import { TEST_BUILD } from "@/lib/build/testBuild";
 import { eikonBoxEnabled } from "@/lib/eikonBox/flags";
 import { localBookNames } from "@/lib/bible/books";
 import { useJournal } from "@/lib/bible/journal";
@@ -315,8 +316,8 @@ export function YouMobile() {
 
   return (
     <MobileShell header={<MobileHeader titleKey="nav.you" streak={false} />} hero={hero}>
-      {/* In a build for Ven's own phone alone (N85). */}
-      <WrappedDoor className="mb-6" />
+      {/* In a build for Ven's own phone alone: a reader's own way back to it is in Settings and in their Vault (N85). */}
+      {TEST_BUILD ? <WrappedDoor className="mb-6" /> : null}
       <PickUpCard rows={pickUp} />
 
       {/* What the reader is learning by heart: the one they chose, else the day's kept verse, else the way in

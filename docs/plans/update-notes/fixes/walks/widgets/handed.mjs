@@ -19,7 +19,7 @@ export function handed({ today = "2027-01-02", locale = "en", look = "default", 
   const entries = step > 1 ? { "john/1/5": { box: step === 2 ? 2 : 4, due: today, at: 1 } } : {};
   const remember = rememberFaces({ saved: [verse], store: { entries, texts: { "john/1/5": "And the light shineth in darkness; and the darkness comprehended it not." }, items: {} }, today, t: w.t });
   const e = widgetEntries({ today, calendarStyle: style, pascha: "orthodox", look,
-    labels: widgetLabels({ ...w, streak: count, nameDayIn: facts?.daysToNameDay ?? null, rule: null }),
+    labels: widgetLabels({ ...w, streak: count, nameDayIn: facts?.daysToNameDay ?? null, calendarStyle: style, rule: null }),
     streak: { ready: true, current: count, keptToday: kept, strip }, prayed: { morning: [], midday: [], evening: [], ...prayed }, patron: facts, update, remember });
   return Object.fromEntries(Object.entries(e).filter(([, v]) => v != null));
 }

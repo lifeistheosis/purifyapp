@@ -37,20 +37,20 @@ Old texts that Saint Additions laid into the library for N52 (`docs/plans/update
 
 - **The book:** E. A. Wallis Budge, *The Paradise or Garden of the Holy Fathers*, volume 2 (London: Chatto & Windus, 1907), translated from the Syriac, public domain. Scans: archive.org `paradiseorgarden02anan` (leaf = printed page + 9) and `paradiseorgarde02budggoog`. The volume has two books, and each numbers its sayings from one, so each citation names the book.
 - **First reading, January 2, 2027:** seventeen sayings typed from the printed pages and compared with the machine texts of both scans. They differ in the accent of "Abbâ" and where a page's head falls into a saying, and in nothing else.
-- **Second reading:** still to come, by one who did not lay it in.
+- **Second reading, January 2, 2027,** by one who did not lay it in: all seventeen typed anew from the pictures of the printed pages (`paradiseorgarden02anan`) and compared with the file by machine: 2,301 words, no difference but “Abba” for “Abbâ”. Every page number below was read on its page.
 - **Two of one name.** St. Macarius of Alexandria lived in the same desert, and old collections sometimes take the one for the other. So each saying was looked up under Macarius of Egypt in the Greek collection (Migne, *Patrologia Graeca* 65, columns 257 to 282, through its Latin):
 
 | In Budge | Pages | In the Greek |
 |---|---|---|
 | Book I, 30 | 11 | 16 |
-| Book I, 156 | 34 | 27, and 41 |
-| Book I, 186 | 41 and 42 | 39 |
-| Book I, 188 | 42 | 18 |
+| Book I, 156 | 34 | 27 (Abba Isaiah asks), and 41 (Abba Aio asks) |
+| Book I, 186 | 41 and 42 | 39, without “as it is written” |
+| Book I, 188 | 42 | 18, in other words |
 | Book I, 189 | 42 and 43 | 40 |
 | Book I, 232 | 51 | 20 |
 | Book I, 402 | 92 | 8 |
 | Book I, 446 | 104 and 105 | 23 |
-| Book I, 451 | 107 | 11 |
+| Book I, 451 | 107 | 11, without the prayer at its end |
 | Book I, 452 | 107 | 35 |
 | Book II, 4 | 150 and 151 | Not there. The Orthodox Church in America tells it of him (January 19) |
 | Book II, 48 | 166 | 14 |
@@ -60,5 +60,5 @@ Old texts that Saint Additions laid into the library for N52 (`docs/plans/update
 | Book II, 262 | 211 | 24, in other words |
 | Book II, 353 | 224 | 12 |
 
-- **Left out:** sayings that Budge gives to a Macarius and that were not found under this one (Book I, 172 to 174), or that belong to the other (Book I, 356); one whose end is obscure (Book I, 455); and others that say less.
+- **Left out:** sayings that Budge gives to a Macarius and that were not found under this one (Book II, 172 to 174), or that belong to the other (Book II, 356); one whose end is obscure (Book I, 455); and others that say less.
 - **Ours:** the titles of the parts, their order, the note of part 1, and "Abba" for Budge's "Abbâ". The running quotation marks at the head of each line are not printed.
