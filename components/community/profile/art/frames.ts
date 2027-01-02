@@ -146,7 +146,7 @@ const petal = (fine: boolean, P: Curve, w: number, back: boolean, p = 1.3, q = 0
   );
 };
 
-// Drawn, and shown nowhere until a priest has read it: a reader who wears the lilies sees them as they were (ART, below).
+// Drawn, and shown nowhere until a priest has read it: a reader who wears the lilies sees them as they were (DRAW, below).
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 function lilies(fine: boolean): Art {
   const R0 = 49.2;

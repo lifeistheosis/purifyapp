@@ -65,8 +65,8 @@ const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath
 /** Every document any context asked for, and any page's own .html: section 11 reads them. */
 const everyDocument = [];
 const everyPageFile = [];
-async function open({ width, height, phone, set = {}, locale, userAgent = NATIVE_UA }) {
-  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: phone ? 2 : 1, colorScheme: "dark", ...(locale ? { locale } : {}), ...(phone ? { isMobile: true, hasTouch: true, userAgent } : {}) });
+async function open({ width, height, phone, scale = phone ? 2 : 1, set = {}, locale, userAgent = NATIVE_UA }) {
+  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, colorScheme: "dark", ...(locale ? { locale } : {}), ...(phone ? { isMobile: true, hasTouch: true, userAgent } : {}) });
   await ctx.addInitScript((values) => { for (const [k, v] of Object.entries(values)) window.localStorage.setItem(k, v); }, { "purify:onboarded": "99", "purify:whatsNewSeen": "99", ...set });
   // What scrolls: the prayer's own screen while one stands, and otherwise the page.
   await ctx.addInitScript(() => { window.__room = () => document.querySelector("[data-prayer-screen][data-open] [data-prayer-screen-body]") ?? document.documentElement; });
@@ -9073,8 +9073,9 @@ await section(50, async () => {
       return found;
     });
   const { default: sharp } = await import("sharp");
-  for (const width of [320, 360, 375, 390, 434]) {
-    const { ctx, page, errors } = await opened({ "sb-walk-auth-token": session }, { width, height: 740 });
+  // Each as sharp as a phone of that width is. At 2.8 and this height the tab bar's line falls between two of its pixels.
+  for (const [width, scale] of [[320, 2], [360, 3], [375, 2], [390, 3], [434, 2.8125]]) {
+    const { ctx, page, errors } = await opened({ "sb-walk-auth-token": session }, { width, height: 748, scale });
     PEOPLE[LONG.handle] = LONG;
     await ctx.route(/\/api\/profile\/me/, (route) => route.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify({ ok: true, state: "ok", profile: MINE }) }));
     const past = {};
@@ -9087,8 +9088,8 @@ await section(50, async () => {
       await page.waitForTimeout(500);
       past[`the editor, ${part}`] = await pastTheSide(page);
     }
-    // Something is changed, so the bar with Save stands over the tab bar: nothing of the choices that pass behind it shows in
-    // the 8px between the two. Their names stood there cut in half.
+    // Something is changed, so the bar with Save stands over the tab bar: nothing of the choices that pass behind it shows
+    // between the two, the tab bar's line with it. Their names stood there cut in half, and then their tops along the line.
     await page.locator("#pe-part-look").tap();
     await page.locator(".pe-tile").nth(1).evaluate((e) => e.click());
     await page.waitForSelector("[data-foot-bar] [role=status]", { timeout: 5000 });
@@ -9097,9 +9098,19 @@ await section(50, async () => {
     for (const down of [0, 30, 60, 90, 120]) {
       await page.evaluate((to) => window.scrollTo({ top: to, behavior: "instant" }), down);
       await page.waitForTimeout(120);
-      const bar = await page.evaluate(() => { const r = document.querySelector("[data-foot-bar] > div").getBoundingClientRect(); return { x: r.left, y: r.bottom + 1, width: r.width, height: 6 }; });
-      const { channels } = await sharp(await page.screenshot({ clip: bar })).removeAlpha().stats();
-      under.push(Math.max(...channels.map((c) => c.max - c.min)));
+      const bar = await page.evaluate(() => { const r = document.querySelector("[data-foot-bar] > div").getBoundingClientRect(); return { x: r.left, y: r.bottom + 1, width: r.width, height: 9 }; });
+      const { data: px, info } = await sharp(await page.screenshot({ clip: bar })).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+      // Row by row: each is one color from side to side, and the line is a row of its own.
+      let most = 0;
+      for (let y = 0; y < info.height; y++) {
+        const row = px.subarray(y * info.width * info.channels, (y + 1) * info.width * info.channels);
+        for (let c = 0; c < info.channels; c++) {
+          let low = 255, high = 0;
+          for (let i = c; i < row.length; i += info.channels) { if (row[i] < low) low = row[i]; if (row[i] > high) high = row[i]; }
+          most = Math.max(most, high - low);
+        }
+      }
+      under.push(most);
     }
     must(Math.max(...under) <= 24, `${width}px: nothing of the page shows between the Save bar and the tab bar (${under.join(", ")})`);
     await show(page, LONG.handle);
