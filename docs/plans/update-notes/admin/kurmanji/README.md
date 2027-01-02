@@ -41,6 +41,6 @@ He is both things that note 82 asks for, a priest and a native speaker. Writing 
 Beside a native reader's yes and Ven's, these wait:
 
 - **A phone set to Sorani** may call itself `ku`, `ku-IQ` or `ku-Arab`. It must not open in Kurmanji, which is written in other letters; today it would (`localeForLanguageTag`, `lib/i18n/locales.ts`, reads the first part alone).
-- **Dates and "3 days ago" stand in the phone's own language,** English on his, German on a phone set to German. No browser and no phone knows Kurdish dates yet, and each falls back to its own. About sixty places ask for one; the months stand ready in `lib/gifts/words.ts` (`KURMANJI_MONTHS`).
+- **Dates and "3 days ago" stay English,** as they do in Georgian and Nepali: the engine in a phone carries no dates for these three (`lib/i18n/deviceDates.ts` asks it, and keeps the English). One small table of our own, from the Unicode's, would mend all three; the months stand ready in `lib/gifts/words.ts` (`KURMANJI_MONTHS`).
 - **Its file moves** to `lib/i18n/messages/`, and from then on each new line needs Kurmanji too, in the same commit.
 - **The website's own pages for a language** (its address, the line in the search engines) are made for the 21 alone.

@@ -33,9 +33,9 @@ describe("German has one name for a prayer campaign", () => {
 
   // The Discover row and the three notices were held here too. None of them names a campaign since 2.1: the row is "Pray
   // together", and a notice speaks of a prayer request (his Yes of 2026-12-26).
-  it("the campaigns' own lines say Gebetsaktion, and so does the plan's", () => {
-    // The pages' own word, by weight: dozens of lines, not a stray one.
-    expect(Object.values(words).filter((line) => line.includes("Gebetsaktion")).length).toBeGreaterThan(50);
+  it("the lines that still say campaign say Gebetsaktion, and so does the plan's", () => {
+    // By weight, not a stray one: the menu, the moderators' log, what a refusal says. The pages speak of a prayer request.
+    expect(Object.values(words).filter((line) => line.includes("Gebetsaktion")).length).toBeGreaterThan(10);
     expect(words["premium.free.campaigns"]).toBe("Gebetsaktionen, gemeinsam gebetet");
   });
 

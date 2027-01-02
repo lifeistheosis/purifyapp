@@ -4,7 +4,7 @@
 //
 //   APP_OUT=<the export> PICS=<a folder> node docs/plans/update-notes/admin/walks/languages.mjs [stops|all] [languages]
 //
-//   node ... languages.mjs today,flame de,el,ar
+//   node ... languages.mjs today,flame de,el,ar        SIZE=320x640 node ... : the smallest phone
 //
 // A stop is a page and what is done on it first, by its shape and never by its words, since the words are what is read.
 import path from "node:path";
@@ -18,8 +18,8 @@ import { notificationAnswers, remindersOn, withThePhone } from "./phone-part.mjs
 
 const { checkMock, EVERY } = await import(`${TREE}/scripts/mock-check.mjs`);
 const LONG = ["de", "el", "hu", "ru", "uk", "fil", "ka", "ne", "ar", "ur"];
-const W = 360;
-const H = 740;
+/** SIZE=320x640 for the smallest phone there is. */
+const [W, H] = (process.env.SIZE ?? "360x740").split("x").map(Number);
 
 const tap = (sel) => async (page) => {
   await page.locator(sel).filter({ visible: true }).first().tap();

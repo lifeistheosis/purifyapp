@@ -87,17 +87,17 @@ const STAYS: { file: string; holds: string; why: string }[] = [
   },
 ];
 
-/** The 45 lines this sweep took the arrow out of, and the one before it (5f9b95e9). */
+/** The lines this sweep took the arrow out of, and the one before it (5f9b95e9), but for two that no screen said any more. */
 const SWEPT = [
   "home.seeToday", "signin.newHere", "signup.alreadyHaveAccount", "prayers.openTodaysPrayer",
   "prayers.today.readPassage", "prayers.today.openRule", "prayers.today.learnHow", "prayers.today.psalter",
   "prayers.today.browseSaints", "prayers.today.learnLink", "prayers.hours.allHours", "prayers.akathists.openAll",
   "study.gatherTheLinesThatStrike", "study.enter", "ui.accountX", "ui.setAPasswordFirst",
   "ui.manage", "ui.citationsFromTheFathers", "ui.openTheCouncil", "ui.useLocallyX", "ui.createAnAccountX",
-  "ui.takingTooLongOpenYour", "ui.seeAll", "shop.allCampaigns", "shop.freeShippingOnEveryOrder", "shop.messagesX",
+  "ui.takingTooLongOpenYour", "ui.seeAll", "shop.freeShippingOnEveryOrder", "shop.messagesX",
   "shop.viewTheOrder", "shop.viewYourApplicationStatus", "shop.yourOrdersX", "shop.readTheLife",
   "shop.readTheWritings", "shop.backToTheShopX", "shop.visitTheStore", "shop.requestAnIconX", "shop.sellOnPurifyX",
-  "shop.backToTheShopXX", "community.join", "study.florilegium.yoursArrow", "prayers.yourAccountLink",
+  "shop.backToTheShopXX", "study.florilegium.yoursArrow", "prayers.yourAccountLink",
   "ui.signInArrow", "ui.backToSignIn", "profile.signInLink", "ui.manualLinkingOffGoogle", "ui.manualLinkingOffApple",
   "ui.learnHowToPrayIt",
 ];

@@ -15,7 +15,7 @@ describe("no dislike button in Community", () => {
     for (const html of [card(aPost({ like_count: 3, dislike_count: 2 })), replies({ replies: [aReply({ like_count: 3, dislike_count: 2 })] })]) {
       expect(tags(html, "data-like")).toHaveLength(1);
       expect(html).toContain(`aria-label="${en["community.like"]}"`);
-      expect(html).not.toContain(`aria-label="${en["community.dislike"]}"`);
+      expect(html).not.toMatch(/dislike/i);
       // Nor is it told how many there were.
       expect(html).not.toContain(">2<");
     }

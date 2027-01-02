@@ -49,7 +49,6 @@ const OTHER_READS_RIGHT: Partial<Record<LocaleCode, Record<string, string>>> = {
     "bible.commentariesCount": "2 тумачења, 5 тумачења",
     "prayers.search.matchCount": "2 резултата, 5 резултата",
     "community.replyCount": "2 одговора, 5 одговора",
-    "campaigns.daysLeft": "2 дана, 5 дана",
   },
 };
 
@@ -84,7 +83,7 @@ describe("few forms in the Slavic catalogs", () => {
   it("finds the families and the locales it has to check", () => {
     // An empty list on either side would pass everything below.
     expect(COUNTED).toEqual(
-      expect.arrayContaining(["community.replyCount", "community.unreadCount", "campaigns.daysLeft"]),
+      expect.arrayContaining(["community.replyCount", "community.unreadCount", "streak.toGo"]),
     );
     for (const code of FEW_LOCALES) {
       expect(new Intl.PluralRules(code).select(2)).toBe("few");
@@ -119,9 +118,9 @@ describe("few forms in the Slavic catalogs", () => {
     const render = (code: LocaleCode, stem: string, count: number) =>
       tn(getMessages(code), code, stem, count);
     expect(render("ru", "community.replyCount", 2)).toBe("2 ответа");
-    expect(render("ru", "campaigns.daysLeft", 3)).toBe("Осталось 3 дня");
+    expect(render("ru", "streak.toGo", 3)).toBe("осталось 3 дня");
     expect(render("uk", "community.replyCount", 2)).toBe("2 відповіді");
-    expect(render("uk", "campaigns.daysLeft", 2)).toBe("Залишилося 2 дні");
+    expect(render("uk", "streak.toGo", 2)).toBe("залишилося 2 дні");
     expect(render("pl", "community.unreadCount", 2)).toBe("2 nowe");
     // The form for 2 to 4 took nothing from 1, 5 or 21, and 22 gets it too.
     expect(render("ru", "community.replyCount", 1)).toBe("1 ответ");
@@ -215,7 +214,7 @@ describe("de after the number in the Romanian catalog", () => {
     for (const n of [20, 21, 100, 120]) expect(rules.select(n)).toBe("other");
     // An empty list would pass everything below.
     expect(COUNTED).toEqual(
-      expect.arrayContaining(["bible.chapterCount", "community.unreadCount", "campaigns.daysLeft"]),
+      expect.arrayContaining(["bible.chapterCount", "community.unreadCount", "streak.toGo"]),
     );
   });
 
@@ -266,7 +265,7 @@ describe("de after the number in the Romanian catalog", () => {
     expect(render("bible.chapterCount", 119)).toBe("119 capitole");
     expect(render("bible.chapterCount", 120)).toBe("120 de capitole");
     // Words before the number, and words after the noun.
-    expect(render("campaigns.daysLeft", 20)).toBe("Au mai rămas 20 de zile");
+    expect(render("streak.toGo", 20)).toBe("mai sunt 20 de zile");
     expect(render("bible.openReferences", 25)).toBe("Deschide 25 de trimiteri");
     expect(render("prayers.search.matchCount", 20)).toBe("20 de rezultate pentru");
     expect(render("saints.worksAvailable", 40)).toBe("40 de lucrări disponibile");

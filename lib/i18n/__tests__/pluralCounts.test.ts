@@ -97,7 +97,7 @@ describe("plural forms that print a count", () => {
   it("finds the families and the locales it has to check", () => {
     // An empty list on either side would pass everything below.
     expect(COUNTED).toEqual(
-      expect.arrayContaining(["community.replyCount", "community.unreadCount", "campaigns.daysLeft"]),
+      expect.arrayContaining(["community.replyCount", "community.unreadCount", "streak.toGo"]),
     );
     expect(ZERO_READS_ONE).toEqual(expect.arrayContaining(["fr", "pt", "fil"]));
   });

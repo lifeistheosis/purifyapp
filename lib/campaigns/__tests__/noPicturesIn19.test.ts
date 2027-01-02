@@ -70,9 +70,8 @@ describe("pictures are off everywhere in 1.9", () => {
 
 describe("no line a reader is shown in 1.9 speaks of a campaign's picture", () => {
   // The pictures' own lines: drawn only by the pictures' part, its sheet, its report and its rule,
-  // each of which stands only while the server says pictures are on; and July's take-down line,
-  // kept for a campaign that has a picture.
-  const OWN = [/^campaigns\.pictures?[A-Z]?/, /^campaigns\.err\.picture/, /^campaigns\.report\.picture/, /^campaigns\.rules\.pictures$/, /^campaigns\.takeDownConfirm$/];
+  // each of which stands only while the server says pictures are on.
+  const OWN = [/^campaigns\.pictures?[A-Z]?/, /^campaigns\.err\.picture/, /^campaigns\.report\.picture/, /^campaigns\.rules\.pictures$/];
 
   it("every campaign line that names a picture is one of the pictures' own", () => {
     const naming = Object.keys(words).filter((k) => /^(?:campaigns|prayNew)\./.test(k) && PICTURE.test(words[k]));
@@ -93,8 +92,6 @@ describe("no line a reader is shown in 1.9 speaks of a campaign's picture", () =
     expect(asked.slice(0, asked.indexOf("/>"))).toContain('description={t("prayNew.takeDownNote")}');
     expect(words["prayNew.takeDownNote"]).toBe("It is deleted for good, and those who pray for it no longer see it.");
     for (const key of ["prayNew.takeDown", "prayNew.takeDownNote"]) expect(words[key], key).not.toMatch(PICTURE);
-    // July's line is said by no screen: a request has no picture any more.
-    expect(SCREENS.filter((file) => read(file).includes("campaigns.takeDownConfirm"))).toEqual([]);
   });
 
   it("that line is in every language the app has, once its words have come", () => {

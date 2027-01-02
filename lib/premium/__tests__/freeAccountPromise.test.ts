@@ -10,8 +10,8 @@ import { describe, expect, it } from "vitest";
 const ROOT = join(__dirname, "../../..");
 const read = (f: string) => readFileSync(join(ROOT, f), "utf8");
 
-/** Lines still in the catalogs that promise a free reader what Plus alone carries. */
-const FALSE_FOR_A_FREE_READER = ["onboard.account.body", "ui.yourReadingOnEveryDevice", "prayers.deviceNote", "signin.subtitle", "signup.subtitle", "study.whatYouVeBookmarkedAnd"];
+/** Plus's own line in the catalogs, which would promise a free reader what Plus alone carries. Five more like it are gone. */
+const FALSE_FOR_A_FREE_READER = ["ui.yourReadingOnEveryDevice"];
 
 const SHOWN: Record<string, string> = {
   "components/onboarding/first/Screens.tsx": "account.publicBody",
