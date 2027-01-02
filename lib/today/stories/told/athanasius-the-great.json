@@ -1,0 +1,59 @@
+{
+  "slug": "athanasius-the-great",
+  "minutes": 1,
+  "cards": [
+    {
+      "title": "St. Athanasius the Great",
+      "day": "January 18",
+      "text": "A boy plays bishop on the beach, and baptizes his playmates. From a window the Patriarch of Alexandria watches.",
+      "gloss": "Patriarch: the chief bishop of a great Church"
+    },
+    {
+      "scene": "shore",
+      "text": "He sends for them. The boy, Athanasius, has said every word as in church. From that day, the Church tells, the Patriarch looks after him."
+    },
+    {
+      "text": "Years later he is the Patriarch’s deacon. A priest there, Arius, teaches that the Son of God is not truly God, but was made.",
+      "gloss": "Deacon: he helps the bishop and the priest in church"
+    },
+    {
+      "text": "In 325 the Church answers at Nicaea, in words our Creed still has: the Son is true God, not made, of one essence with the Father. No one there defends this like Athanasius.",
+      "gloss": "Nicaea: today Iznik, in Turkey, where bishops from the whole Church met. Of one essence: Christ, the Son of God, is fully God with the Father"
+    },
+    {
+      "text": "The Patriarch dies, and the people want Athanasius. He says he is not worthy. He is made bishop anyway."
+    },
+    {
+      "text": "Arius has powerful friends. Five times emperors drive Athanasius from his city. One night soldiers surround his church. He stays, has a psalm read, and all answer: “For His mercy endureth for ever.”",
+      "gloss": "Endureth: lasts",
+      "cite": { "kind": "work", "saint": "athanasius-the-great", "work": "athanasius-in-the-witnesses", "section": 2, "paragraph": 1 },
+      "shown": { "kind": "father", "href": "/saints/athanasius-the-great/athanasius-in-the-witnesses#p-2-1", "author": "", "work": "St. Athanasius in the Witnesses' Words", "place": "Theodoret, Church History II.10, tr. Blomfield Jackson (NPNF II 3, 1892)" }
+    },
+    {
+      "text": "The soldiers break in. “It is better,” he tells his people, “for me to meet the danger alone, than for any of you to be hurt.” When most have left, monks lead him unseen through the soldiers.",
+      "cite": { "kind": "work", "saint": "athanasius-the-great", "work": "athanasius-in-the-witnesses", "section": 2, "paragraph": 1 },
+      "shown": { "kind": "father", "href": "/saints/athanasius-the-great/athanasius-in-the-witnesses#p-2-1", "author": "", "work": "St. Athanasius in the Witnesses' Words", "place": "Theodoret, Church History II.10, tr. Blomfield Jackson (NPNF II 3, 1892)" }
+    },
+    {
+      "scene": "sail",
+      "text": "Later a pagan emperor wants him dead. Athanasius flees up the Nile, then turns his boat to meet the officer chasing him. “How far off is Athanasius?” calls the officer. “Not far,” says Athanasius, and gets away.",
+      "cite": { "kind": "work", "saint": "athanasius-the-great", "work": "athanasius-in-the-witnesses", "section": 4, "paragraph": 0 },
+      "shown": { "kind": "father", "href": "/saints/athanasius-the-great/athanasius-in-the-witnesses#p-4-0", "author": "", "work": "St. Athanasius in the Witnesses' Words", "place": "Theodoret, Church History III.5, tr. Blomfield Jackson (NPNF II 3, 1892)" }
+    },
+    {
+      "text": "He writes books we still read, and the life of his friend St. Anthony. In 373 he dies at home, an old man."
+    },
+    {
+      "title": "Take this with you today",
+      "text": "When he fled up the Nile, his people trembled. He said: “It is a cloud which soon vanishes away.”",
+      "cite": { "kind": "work", "saint": "athanasius-the-great", "work": "athanasius-in-the-witnesses", "section": 4, "paragraph": 0 },
+      "shown": { "kind": "father", "href": "/saints/athanasius-the-great/athanasius-in-the-witnesses#p-4-0", "author": "", "work": "St. Athanasius in the Witnesses' Words", "place": "Theodoret, Church History III.5, tr. Blomfield Jackson (NPNF II 3, 1892)" },
+      "by": "St. Athanasius the Great"
+    }
+  ],
+  "doors": {
+    "orthodox": { "label": "Read On the Incarnation", "href": "/saints/athanasius-the-great/on-the-incarnation" },
+    "learning": { "label": "The Creed we still say", "href": "/prayers/creed" },
+    "new": { "label": "Read how he got away", "href": "/saints/athanasius-the-great/athanasius-in-the-witnesses#p-4-0" }
+  }
+}
