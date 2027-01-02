@@ -1,0 +1,2 @@
+import { launch, his } from "./lib.mjs"; const b = await launch();
+for (const day of ["2027-12-05T09:00:00-05:00","2027-12-06T09:00:00-05:00","2027-12-08T09:00:00-05:00","2027-11-17T09:00:00-05:00","2027-11-15T09:00:00-05:00","2027-06-15T09:00:00-05:00"]) { const a = await his(b, "/", { reader: null, w: 434, h: 964, wait: 5500, day }); console.log(day, await a.page.evaluate(() => [...document.querySelectorAll("[data-today-band]")].map((e) => e.getAttribute("data-today-band") + ":" + e.textContent.slice(0, 40)))); await a.ctx.close(); } await b.close();
