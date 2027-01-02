@@ -342,7 +342,8 @@ html[dir="rtl"] .wrapped .ui-track b {
 }
 .wrapped-verse figcaption {
  color: var(--quiet);
- font-size: calc(16 * var(--fit, 1) * var(--box-k, 1px) / var(--letters, 1));
+ /* The verse alone gives way where the leaf is small. */
+ font-size: calc(max(17px, 16 * var(--box-k, 1px)) / var(--letters, 1));
 }
 /* The words come when the stones begin to lie, and go at once when they lift again. Until they are there nothing of them
    is tapped or read. */
