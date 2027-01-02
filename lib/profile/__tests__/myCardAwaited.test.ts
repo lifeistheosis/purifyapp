@@ -118,4 +118,17 @@ describe("the reader's card, first seen from a device", () => {
     expect(shows()).toBe("Anna Maria");
     expect(JSON.parse(held.get("purify.myCard")!).card.name).toBe("Anna Maria");
   });
+
+  it("knows every badge they hold, kept off their profile or not, and asks again for a card that does not say", async () => {
+    const badge = (id: string) => ({ id, since: null });
+    // As a version before it kept one, a minute ago: young enough to stand, and asked for again.
+    held.set("purify.myCard", JSON.stringify({ uid: UID, card: { ...PROFILE, badges: [badge("early_reader")] }, at: Date.now() - 60_000 }));
+    const { m } = await page();
+    expect(m.useMyCard()?.holds).toBeUndefined();
+    expect(site.asked).toBe(1);
+    await answered({ ok: true, profile: { ...PROFILE, badges: [badge("early_reader")], allBadges: [badge("psalter"), badge("early_reader")] } });
+    expect(m.useMyCard()?.holds).toEqual(["psalter", "early_reader"]);
+    expect(JSON.parse(held.get("purify.myCard")!).card.holds).toEqual(["psalter", "early_reader"]);
+    expect(site.asked, "one that says it is not").toBe(1);
+  });
 });

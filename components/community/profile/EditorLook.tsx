@@ -373,7 +373,7 @@ export function LookTiles({
         {grid(
           [null, ...NAME_COLORS].map((c) => (
             <PieceTile key={c ?? "none"} high={60} on={draft.nameColor === c} label={c ? t(`profile.nameColorName.${c}`) : none} plate={plate} onClick={() => set({ nameColor: c })}>
-              <span {...READERS_WORDS} dir="auto" className={cn("pe-own-name", nameColorClass(c))} style={{ "--n": first.length } as CSSProperties}>
+              <span {...READERS_WORDS} dir="auto" className={cn("pe-own-name", nameColorClass(c))} style={{ "--n": first.length } as CSSProperties} data-mock-allow="cut" data-mock-why="a reader's own name, as large as its letters allow">
                 {first}
               </span>
             </PieceTile>

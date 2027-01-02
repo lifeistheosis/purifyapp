@@ -73,7 +73,7 @@ export function cardOf(profile: MyProfile | MyCard): MyCard {
     patronSaint: profile.patronSaint,
     tier: profile.tier,
     clergy: profile.clergy ?? null,
-    holds: "allBadges" in profile ? profile.allBadges?.map((b) => b.id) : profile.holds,
+    holds: "holds" in profile ? profile.holds : undefined,
   };
 }
 
@@ -108,7 +108,7 @@ function writeKept(next: Kept) {
 
 function keep(uid: string, profile: MyProfile) {
   unanswered = false;
-  const next = { uid, card: cardOf(profile), at: Date.now() };
+  const next = { uid, card: { ...cardOf(profile), holds: (profile.allBadges ?? profile.badges).map((b) => b.id) }, at: Date.now() };
   writeKept(next);
   emit(next);
 }
@@ -197,7 +197,8 @@ export function useMyCard({ fresh = false }: { fresh?: boolean } = {}): MyCard |
       const read = keptFor(user);
       if (read) emit(read);
     }
-    const age = kept ? Date.now() - kept.at : Infinity;
+    // One kept by a version that did not write down all they hold is asked for again.
+    const age = kept?.card.holds ? Date.now() - kept.at : Infinity;
     if (age >= (fresh ? JUST_NOW_MS : REREAD_MS)) ask(uid);
   }, [fresh]);
 

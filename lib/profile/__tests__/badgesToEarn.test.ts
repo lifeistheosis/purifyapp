@@ -6,9 +6,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { EARNED_BADGES, stillToEarn, type BadgeId } from "../badges";
-import { cardOf } from "../myCard";
-import type { MyProfile } from "../publicProfile";
+import { EARNED_BADGES, stillToEarn } from "../badges";
 
 const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
@@ -29,13 +27,9 @@ describe("the badges still to earn", () => {
     expect(stillToEarn(["streak_40"])).toEqual(["psalter", "gospels", "lent", "first_share", "streak_100"]);
     expect(stillToEarn(["streak_7"])).toEqual(["psalter", "gospels", "lent", "first_share", "streak_40", "streak_100"]);
     expect(stillToEarn(["streak_100", "psalter"])).toEqual(["gospels", "lent", "first_share"]);
-    // What they hold is their own card's to say, which every answer about themselves brings.
-    const all = [{ id: "verified", since: null }, { id: "psalter", since: "2026-11-02" }, { id: "streak_40", since: null }] as const;
-    const card = cardOf({ badges: [all[0]], allBadges: all } as unknown as MyProfile);
-    expect(card.holds).toEqual(["verified", "psalter", "streak_40"]);
-    expect(cardOf(card).holds).toEqual(card.holds);
-    expect(medals).toMatch(/stillToEarn\(\[\.\.\.badges\.map\(\(b\) => b\.id\), \.\.\.holds\]\)/);
-    expect(stillToEarn(["verified" as BadgeId, ...(card.holds ?? [])])).toEqual(["gospels", "lent", "first_share", "streak_100"]);
+    // What they hold is their own card's to say (myCardAwaited.test.ts).
+    expect(medals).toContain("const holds = card?.holds ?? card?.badges.map((b) => b.id) ?? [];");
+    expect(medals).toContain("toEarn={awaited ? [] : stillToEarn([...badges.map((b) => b.id), ...holds])}");
   });
 
   it("draws them quiet, and says what earns each and that it is not yet earned", () => {

@@ -72,9 +72,9 @@
  .pe-own-name {
   overflow: hidden;
   max-width: 100%;
-  padding-inline: 6px;
+  padding-inline: 3px;
   font-family: var(--font-sans);
-  font-size: clamp(13px, calc(158px / var(--n, 8)), 19px);
+  font-size: clamp(13px, calc(150px / var(--n, 8)), 19px);
   font-weight: 600;
   line-height: 1.3;
   text-overflow: ellipsis;
