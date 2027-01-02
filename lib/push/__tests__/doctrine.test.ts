@@ -5,12 +5,14 @@ import { join } from "node:path";
 import { checkNotificationCopy, isDoctrinal, MAX_BODY, MAX_TITLE } from "../doctrine";
 import {
   COMMUNITY_PUSH_KEYS,
+  NIGHT_PUSH_KEYS,
   NOTIFICATION_COPY,
   REMINDER_PUSH_KEYS,
   broadcastTemplates,
   campaignCopy,
   communityPushCopy,
   eikonBoxAnnouncement,
+  nightPushCopy,
   reminderCopy,
 } from "../copy";
 
@@ -230,6 +232,19 @@ describe("community notifications (lib/community/push.ts)", () => {
         expect(c.title, `${lang} ${kind}`).toBe(words[keys.title]);
         expect(`${c.title} ${c.body}`.includes(String.fromCharCode(0x2014)), `${lang} ${kind}`).toBe(false);
       }
+    }
+  });
+
+  it("say in all 21 languages that something came in the night, and count nothing", () => {
+    const en = catalog("en");
+    expect(nightPushCopy(en)).toEqual(nightPushCopy());
+    for (const lang of LANGS) {
+      const words = catalog(lang);
+      const c = nightPushCopy(words);
+      expect(checkNotificationCopy(c), lang).toEqual([]);
+      expect(c, lang).toEqual({ title: words[NIGHT_PUSH_KEYS.title], body: words[NIGHT_PUSH_KEYS.body], url: "/community#conversations" });
+      if (lang !== "en") expect(c.title, lang).not.toBe(en[NIGHT_PUSH_KEYS.title]);
+      expect(`${c.title} ${c.body}`.includes(String.fromCharCode(0x2014)), lang).toBe(false);
     }
   });
 

@@ -1,9 +1,12 @@
 "use client";
 
 // Community notifications, beside the prayer reminders in Settings,
-// Notifications (1.8). Replies, mentions, follows, greetings and prayers reach
-// the reader's devices only while this is on, and only the devices where they
-// turned notifications on (lib/community/push.ts).
+// Notifications (1.8). Replies, mentions and greetings reach the reader's
+// devices only while this is on (lib/community/push.ts).
+//
+// On means asked for, and arriving: turning it on brings this device with it
+// (lib/push/alerts.ts). It used to reach only a device whose prayer reminders
+// were on, so it could say "on" where nothing would ever come.
 //
 // The switch was in Edit profile alone, three screens from the reminders, so
 // a reader looking for "notifications" in Settings found the reminders and
@@ -23,8 +26,11 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { cn } from "@/lib/cn";
 import { communityEnabled } from "@/lib/community/flags";
 import { keepNotifications, useKeptNotifications } from "@/lib/notifications/kept";
-import { communityPushOn, fetchMyProfile, saveMyProfile } from "@/lib/profile/client";
+import { communityPushOn, fetchMyProfile } from "@/lib/profile/client";
+import { turnAlert } from "@/lib/push/alerts";
+import { useAlertsReach } from "@/lib/push/useAlertsReach";
 
+/** `on`: what the reader's profile says. Whether it also arrives is `reach`, below. */
 type State = { kind: "loading" } | { kind: "ready"; on: boolean } | { kind: "unavailable" };
 
 export function CommunityPushSwitch({
@@ -41,23 +47,29 @@ export function CommunityPushSwitch({
   const { t } = useTranslate();
   const [state, setState] = useState<State>({ kind: "loading" });
   const [busy, setBusy] = useState(false);
-  // What was last read here (lib/notifications/kept.ts; build 105 note 1).
+  // Why it did not turn on, or was not saved: said in the row that was tapped. It used to go back without a word.
+  const [line, setLine] = useState<string | null>(null);
+  const reach = useAlertsReach();
+  // What was last shown here (lib/notifications/kept.ts; build 105 note 1).
   const kept = useKeptNotifications()?.community;
 
   useEffect(() => {
     if (!communityEnabled()) return;
     let alive = true;
     void fetchMyProfile().then((r) => {
-      if (!alive) return;
-      if (!r.ok) return setState({ kind: "unavailable" });
-      const on = communityPushOn(r.profile);
-      setState({ kind: "ready", on });
-      keepNotifications({ community: on });
+      if (alive) setState(r.ok ? { kind: "ready", on: communityPushOn(r.profile) } : { kind: "unavailable" });
     });
     return () => {
       alive = false;
     };
   }, []);
+
+  const waiting = state.kind === "loading" || reach === null;
+  const on = waiting ? kept === true : state.kind === "ready" && state.on && reach === true;
+  const read = !waiting && state.kind === "ready";
+  useEffect(() => {
+    if (read) keepNotifications({ community: on });
+  }, [read, on]);
 
   // Nothing to switch where Community is not open, and nothing said once the
   // reader's own setting cannot be read: a switch drawn at a guess would be a
@@ -67,21 +79,21 @@ export function CommunityPushSwitch({
   // waiting to be changed until the answer is in, or with the switch's room
   // held. The welcome's row comes only with its answer, as it did.
   if (!communityEnabled() || state.kind === "unavailable") return null;
-  if (state.kind === "loading" && variant === "row") return null;
-  const waiting = state.kind === "loading";
-  const on = state.kind === "ready" ? state.on : kept === true;
+  if (waiting && variant === "row") return null;
 
   async function flip() {
-    if (state.kind !== "ready" || busy) return;
-    const next = !state.on;
+    if (state.kind !== "ready" || waiting || busy) return;
+    const was = state.on;
+    const next = !on;
     setBusy(true);
-    setState({ kind: "ready", on: next });
-    const saved = await saveMyProfile({ pushCommunity: next });
+    setLine(null);
+    // At once, but for a device that is not here yet: that one is brought before the switch says on.
+    if (!next || reach) setState({ kind: "ready", on: next });
+    const turned = await turnAlert("pushCommunity", next);
     // Not taken: the switch goes back to what is kept, never shows a choice
     // the server does not hold.
-    const now = saved.ok ? communityPushOn(saved.profile) : !next;
-    setState({ kind: "ready", on: now });
-    if (saved.ok) keepNotifications({ community: now });
+    setState({ kind: "ready", on: turned.ok ? communityPushOn(turned.profile) : was });
+    if (!turned.ok) setLine(turned.line);
     setBusy(false);
   }
 
@@ -114,6 +126,7 @@ export function CommunityPushSwitch({
         <div className="min-w-0">
           <p className="font-sans text-ui text-paper">{t("profile.pushToggle")}</p>
           <p className="mt-0.5 font-sans text-caption leading-[1.5] text-paper/55">{t("profile.pushToggleHint")}</p>
+          {line ? <p role="status" className="mt-1.5 font-sans text-caption leading-[1.5] text-paper/75">{t(line)}</p> : null}
         </div>
         {toggle}
       </div>
@@ -121,13 +134,13 @@ export function CommunityPushSwitch({
   }
 
   if (variant === "inSection") {
-    return <Row icon={<Bell size={18} />} label={t("notifications.alertsCommunity")} description={t("notifications.alertsCommunityHint")} control={card} />;
+    return <Row icon={<Bell size={18} />} label={t("notifications.alertsCommunity")} description={t("notifications.alertsCommunityHint")} control={card} sub={line ? t(line) : undefined} />;
   }
 
   return (
     <div className={className} aria-busy={waiting || undefined}>
       <Section id="community">
-        <Row icon={<Bell size={18} />} label={t("profile.pushToggle")} description={t("profile.pushToggleHint")} control={card} />
+        <Row icon={<Bell size={18} />} label={t("profile.pushToggle")} description={t("profile.pushToggleHint")} control={card} sub={line ? t(line) : undefined} />
       </Section>
     </div>
   );

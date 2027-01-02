@@ -10,6 +10,7 @@
 
 import { useCallback, useMemo, useRef, useState } from "react";
 
+import { NewGlow, NewUntilOpened } from "@/components/library/NewMarks";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Sheet } from "@/components/ui/Sheet";
 import { Check } from "@/components/ui/icons/Check";
@@ -18,8 +19,6 @@ import { Church as ChurchIcon } from "@/components/ui/icons/Church";
 import { CHURCH_SETTING_OPEN, CHURCHES, churchById, type Church, type ChurchId } from "@/lib/calendar/churches";
 import { useChurch } from "@/lib/calendar/useChurch";
 import { cn } from "@/lib/cn";
-
-import { Row } from "./LitPanel";
 
 /**
  * What a Church keeps, in one quiet line: its calendar, a Western Pascha where it keeps one, and where its own books'
@@ -119,7 +118,14 @@ function ChurchChooser({ tray = false }: { tray?: boolean }) {
   };
 
   const sheet = (
-    <Sheet open={open} onClose={close} title={t("settings.church")} desktop openFull>
+    <Sheet
+      open={open}
+      onClose={close}
+      title={t("settings.church")}
+      desktop
+      openFull
+      lead={<p className="ui-line px-1 pb-3">{t("settings.churchHint")}</p>}
+    >
       <ul ref={placeList} role="listbox" aria-label={t("settings.church")} data-church-sheet="" className="space-y-1">
         {row(null)}
         {sorted.map(row)}
@@ -127,47 +133,28 @@ function ChurchChooser({ tray = false }: { tray?: boolean }) {
     </Sheet>
   );
 
-  if (tray)
-    return (
-      <>
-        <button
-          ref={trigger}
-          type="button"
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          data-church-choose={church ?? "none"}
-          onClick={() => setOpen(true)}
-          className="ui-row relative"
-        >
-          <span className="min-w-0 flex-1">
-            <span className="block font-sans text-caption font-semibold text-paper/55">{t("settings.church")}</span>
-            <span className={cn("mt-0.5 block font-sans text-body font-semibold leading-[1.3]", chosen ? "text-paper" : "text-paper/80")}>
-              {chosen ? t(`church.${chosen.id}`) : t("settings.churchNone")}
-            </span>
-          </span>
-          <ChevronRight size={15} aria-hidden className="shrink-0 text-quiet rtl:-scale-x-100" />
-        </button>
-        {sheet}
-      </>
-    );
-
+  const label = chosen ? t(`church.${chosen.id}`) : t("settings.churchNone");
   return (
-    <Row icon={<ChurchIcon size={18} />} label={t("settings.church")} description={t("settings.churchHint")} tour="/settings/calendar">
-      <div data-settings-church="" className="mt-3">
-        <button
-          ref={trigger}
-          type="button"
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          data-church-choose={church ?? "none"}
-          onClick={() => setOpen(true)}
-          className="tap-press flex min-h-[52px] w-full items-center gap-3 rounded-[14px] bg-fill px-3 py-2.5 text-start"
-        >
-          <Words church={chosen} keeps={false} />
-          <ChevronRight size={15} aria-hidden className="shrink-0 text-paper/45 rtl:-scale-x-100" />
-        </button>
-      </div>
+    <div data-settings-church={tray ? undefined : ""} data-tour={tray ? undefined : "/settings/calendar"}>
+      <button
+        ref={trigger}
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        data-church-choose={church ?? "none"}
+        onClick={() => setOpen(true)}
+        className="ui-row relative"
+      >
+        {tray ? null : <ChurchIcon size={20} />}
+        <span className="ui-words">
+          {t("settings.church")}
+          <small>{label}</small>
+        </span>
+        {tray ? null : <NewUntilOpened href="/settings/calendar" className="font-sans text-ui" />}
+        <ChevronRight size={16} aria-hidden className="rtl:-scale-x-100" />
+      </button>
+      {tray ? null : <NewGlow href="/settings/calendar" />}
       {sheet}
-    </Row>
+    </div>
   );
 }

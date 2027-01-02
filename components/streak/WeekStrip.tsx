@@ -3,6 +3,7 @@
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { cn } from "@/lib/cn";
 import type { StripDay } from "@/lib/streak/compute";
+import { LivingFlame } from "./LivingFlame";
 import { StreakFlame, type FlameState } from "./StreakFlame";
 import { dateLocale } from "@/lib/i18n/deviceDates";
 
@@ -24,9 +25,10 @@ const LABEL: Record<Exclude<StripDay["state"], "missed">, string> = {
 /**
  * The last seven days under the flame: a lit flame for a day kept, an ember
  * for a day a save held, an empty outline for a day not kept, and today's
- * dashed outline until it is kept.
+ * own shape with a small fire in it until it is kept. `catches`: today's flame
+ * leaps into it, in the moment the day is kept (StreakSheet.tsx).
  */
-export function WeekStrip({ strip, className }: { strip: StripDay[]; className?: string }) {
+export function WeekStrip({ strip, catches = false, className }: { strip: StripDay[]; catches?: boolean; className?: string }) {
   const { t, locale } = useTranslate();
   if (strip.length === 0) return null;
   const weekday = (date: string) => {
@@ -51,8 +53,8 @@ export function WeekStrip({ strip, className }: { strip: StripDay[]; className?:
           <li
             key={d.date}
             className={cn(
-              "flex flex-col items-center gap-1.5 rounded-xl py-2",
-              last && "bg-paper/[0.05] ring-1 ring-inset ring-paper/10",
+              "flex flex-col items-center gap-1.5 rounded-[14px] py-2",
+              last && "bg-[var(--fill)]",
             )}
             aria-label={d.state === "missed" ? longDay(d.date) : t(LABEL[d.state], { day: longDay(d.date) })}
           >
@@ -60,7 +62,7 @@ export function WeekStrip({ strip, className }: { strip: StripDay[]; className?:
               {weekday(d.date)}
             </span>
             <span aria-hidden className={cn("flex h-7 items-end", d.state === "missed" && "text-paper")}>
-              <StreakFlame size={d.state === "kept" ? 24 : 22} state={FLAME[d.state]} />
+              {last && catches ? <LivingFlame size={24} fire="kept" /> : <StreakFlame size={d.state === "kept" ? 24 : 22} state={FLAME[d.state]} />}
             </span>
           </li>
         );

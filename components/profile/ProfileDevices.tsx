@@ -3,6 +3,9 @@
 import { useState } from "react";
 import { apiFetch } from "@/lib/api/client";
 import { NotConfirmedError, expectOk } from "@/lib/api/expectOk";
+import { Row, Section } from "@/components/settings/LitPanel";
+import { Phone } from "@/components/ui/icons/Phone";
+import { SignOut } from "@/components/ui/icons/SignOut";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 
 function parseUA(ua: string, t: (key: string) => string): string {
@@ -59,54 +62,25 @@ export function ProfileDevices() {
   const label = parseUA(ua, t);
 
   return (
-    <section className="mt-6">
-      <p className="font-sans text-caption font-semibold text-paper/55 mb-4">
-        {t("ui.devices")}
-      </p>
-      <div className="ui-group divide-y divide-line">
-        <div className="px-5 py-4">
-          <p className="font-sans text-ui font-semibold text-paper">
-            {label}
-            <span className="ml-2 font-sans text-caption font-normal text-gold/80">
-              {t("ui.thisDevice")}
-            </span>
+    <Section title={t("ui.devices")}>
+      <Row icon={<Phone />} label={label} description={label === t("ui.thisDevice") ? t("ui.activeSession") : t("ui.thisDevice")} />
+      <Row
+        icon={<SignOut />}
+        label={t("ui.signOutOfAllOther")}
+        description={t("securityNew.others")}
+      >
+        <button type="button" onClick={signOutOthers} disabled={busy} className="ui-quiet ui-small ms-[calc(20px+var(--spacing)*3)]">
+          {busy ? t("ui.working") : t("ui.signOutOthers")}
+        </button>
+        {msg && (
+          // role="alert" so the outcome of a security action is announced,
+          // and a distinct colour so a failure cannot be mistaken for the
+          // success it used to always claim.
+          <p role="alert" className={`ui-line ms-[calc(20px+var(--spacing)*3)] mt-3 ${failed ? "text-red" : "text-ink"}`}>
+            {msg}
           </p>
-          <p className="mt-1 font-sans text-caption text-paper/55">
-            {t("ui.activeSession")}
-          </p>
-        </div>
-        <div className="px-5 py-4 flex items-center justify-between gap-4 flex-wrap">
-          <div className="min-w-0">
-            <p className="font-sans text-ui font-medium text-paper">
-              {t("ui.signOutOfAllOther")}
-            </p>
-            <p className="mt-1 font-sans text-caption text-paper/55 leading-[1.5] max-w-[480px]">
-              {t("ui.revokesEveryActiveSessionExcept")}
-            </p>
-            {msg && (
-              // role="alert" so the outcome of a security action is announced,
-              // and a distinct colour so a failure cannot be mistaken for the
-              // success it used to always claim.
-              <p
-                role="alert"
-                className={`mt-2 font-sans text-caption ${
-                  failed ? "text-crimson-soft" : "text-paper/80"
-                }`}
-              >
-                {msg}
-              </p>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={signOutOthers}
-            disabled={busy}
-            className="ui-quiet shrink-0"
-          >
-            {busy ? t("ui.working") : t("ui.signOutOthers")}
-          </button>
-        </div>
-      </div>
-    </section>
+        )}
+      </Row>
+    </Section>
   );
 }

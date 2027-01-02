@@ -150,7 +150,7 @@ export type HistoryEventMeta = {
     width: number;
     height: number;
     /** CSS object-position for a wide plate, when the subject is off centre; and for Today's card, which is wide and low on
-     *  a tablet, where a holy face stands near the picture's top. */
+     *  a tablet, where a holy face, or a church's cross, stands near the picture's top. */
     focus?: string;
     alt: string;
     /** The work depicted. */
@@ -2056,6 +2056,7 @@ export const HISTORY_EVENTS: HistoryEventMeta[] = [
     media: {
       hero: "/history/media/alaska-mission.v1.jpg",
       shape: "whole",
+      focus: "50% 26%",
       width: 760,
       height: 1200,
       alt: "Black and white photograph of a small white wooden chapel with a pointed roof and a cross, wooden steps up to its door, among tall spruce trees.",

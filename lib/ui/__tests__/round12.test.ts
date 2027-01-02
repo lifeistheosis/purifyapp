@@ -231,41 +231,48 @@ describe("20. The bars step aside on every long page", () => {
 });
 
 describe("7. Settings: Reading on the page, the rest as rows", () => {
+  // Counted again in 2.3 (his note 11: "some pages are unnecessary for an extra page"): five of the eight pages held a
+  // choice or two, or a list of doors, and came home. Which groups there are is lib/nav/__tests__/oneSettings.test.ts.
   const client = read("components/settings/SettingsClient.tsx");
 
-  it("draws Reading on Settings itself, its looks as swatches, and then one row for each part", () => {
+  it("draws Reading on Settings itself, its looks as small pages", () => {
     expect(client).toContain("<ReadingModePages />");
-    expect(client).toMatch(/return \(\s*<>\s*\{testers\}\s*\{reading\}\s*\{motion\}\s*\{discord\}\s*<PartRows \/>/);
-    expect(client).toContain('<Link href={settingsPartHref(p)} data-settings-part={p}');
-    // On this device's row is the apps' alone, as its part is.
-    expect(client).toContain('const parts = SETTINGS_PARTS.filter((p) => p !== "storage" || native);');
+    // Downloads is the apps' alone, as its page is.
+    expect(client).toContain('{native ? <LinkRow href={settingsPartHref("storage")}');
   });
 
-  it("opens each part on its own page, its group as it stood, named once by its bar", async () => {
-    const { SETTINGS_PARTS, PART_TITLE, partOfHash } = await import("@/lib/settings/parts");
-    expect([...SETTINGS_PARTS]).toEqual(["account", "space", "prayers", "calendar", "language", "data", "storage", "about"]);
+  it("keeps a page for what fills one, named once by its bar, and leads the old addresses to their section", async () => {
+    const { SETTINGS_PARTS, MOVED_PARTS, PART_TITLE, movedPartHref, partOfHash } = await import("@/lib/settings/parts");
+    expect([...SETTINGS_PARTS]).toEqual(["account", "space", "storage"]);
     const page = read("app/(app)/settings/[part]/page.tsx");
     expect(page).toContain('<MobileTopBar titleKey={PART_TITLE[part]} back backFallback="/settings" />');
     expect(page).toContain("export const dynamicParams = false;");
-    expect(client).toContain("if (part) return { account, space, prayers, calendar, language, data, storage, about }[part];");
+    expect(client).toMatch(/if \(part === "account"\)[\s\S]*if \(part === "space"\) return <SpaceSection \/>;[\s\S]*if \(part === "storage"\) return <StorageSection \/>;/);
     // The section bearing the page's name does not say it again under the bar.
     expect(read("components/settings/LitPanel.tsx")).toContain("const head = title && title !== named ? title : null;");
     for (const p of SETTINGS_PARTS) expect(typeof PART_TITLE[p]).toBe("string");
-    // An address that named a section of the one long page opens its part's page; Reading stays.
-    expect(partOfHash("#calendar")).toBe("calendar");
-    expect(partOfHash("#reading")).toBeNull();
-    expect(partOfHash("#testers")).toBeNull();
+    // An address kept from 2.1 or 2.2 (a letter's, an update's list of what is new) lands on the section it is now.
+    expect(Object.keys(MOVED_PARTS)).toEqual(["prayers", "calendar", "language", "data", "about"]);
+    expect(page).toContain("[...SETTINGS_PARTS, ...Object.keys(MOVED_PARTS)]");
+    const screen = client + read("components/settings/LanguageRow.tsx");
+    for (const p of Object.keys(MOVED_PARTS) as (keyof typeof MOVED_PARTS)[]) {
+      expect(movedPartHref(p)).toBe(`/settings#${MOVED_PARTS[p]}`);
+      expect(screen, p).toContain(`id="${MOVED_PARTS[p]}"`);
+    }
+    // And one that named a part's section of the one long page opens the part's page; the rest stay.
+    expect(partOfHash("#account")).toBe("account");
+    for (const here of ["#calendar", "#reading", "#testers"]) expect(partOfHash(here)).toBeNull();
     expect(client).toMatch(/const to = partOfHash\(window\.location\.hash\);\s*if \(to\) router\.replace\(settingsPartHref\(to\)\);/);
   });
 
-  it("each look a swatch of its ground under its name, its ring when on, and no page of John 1 in it", () => {
+  it("each look is its own small page on the row, all of one height", () => {
     const pages = read("components/settings/ReadingModePages.tsx");
-    expect(pages).toContain('className="set-mode-swatch"');
-    // The row in Settings draws swatches and nothing else.
     const row = pages.slice(pages.indexOf('className="set-mode-row"'), pages.indexOf("<EarnSheet"));
     expect(row.match(/<(?:ModeTile|GoalTile)\b/g)).toHaveLength(2);
-    expect(row.match(/ swatch(?: |\/)/g)).toHaveLength(2);
-    expect(read("app/globals.css")).toMatch(/\.set-mode-swatch \{[^}]*height: 46px;/);
+    expect(row).not.toMatch(/ swatch(?: |\/)/);
+    // How far a reader is from a look still to be earned stands in its tile: a line under two of them left the
+    // others over an empty strip (his note 10: the gap under the reading modes).
+    expect(row).toMatch(/<GoalTile [^>]* inside /);
   });
 });
 

@@ -91,17 +91,17 @@ describe("the row in Settings", () => {
 
   it("is a switch with its own name and its line, from the house's icons", () => {
     expect(row).toContain("const [on, setOn] = useClicksSetting();");
-    expect(row).toContain('icon={<Vibrate size={18} />}');
+    expect(row).toContain('icon={<Vibrate size={20} />}');
     expect(row).toContain('label={t("settings.clicks")}');
     expect(row).toContain('description={t("settings.clicksHint")}');
     expect(row).toContain('control={<Switch on={on} onChange={setOn} label={t("settings.clicks")} />}');
     expect(src).toContain('import { Vibrate } from "@/components/ui/icons/Vibrate";');
   });
 
-  it("stands only in the phone apps, where the clicks are, under Reading", () => {
+  it("stands only in the phone apps, where the clicks are, under On this device", () => {
     expect(row).toMatch(/const native = useIsNative\(\);[\s\S]*if \(!native\) return null;/);
-    const reading = src.slice(src.indexOf('id="reading"'), src.indexOf('id="calendar"'));
-    expect(reading).toContain("<ClicksRow />");
+    const device = src.slice(src.indexOf("function DeviceSection()"), src.indexOf("function DeviceSection()") + 2200);
+    expect(device).toContain("<ClicksRow />");
   });
 
   it("says what the owner said yes to, in English and in every language Purify speaks", () => {

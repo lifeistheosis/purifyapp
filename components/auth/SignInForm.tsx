@@ -79,7 +79,7 @@ export function SignInForm({ next }: { next?: string }) {
       <div>
         <label
           htmlFor="signin-email"
-          className="font-sans text-caption font-medium text-paper/75 block mb-1.5"
+          className="font-sans text-caption font-medium text-quiet block mb-1.5"
         >
           {t("common.email")}
         </label>
@@ -110,13 +110,13 @@ export function SignInForm({ next }: { next?: string }) {
       </button>
       {/* Under the button, so nothing moves under the finger that pressed it (fresh eyes M6). */}
       {error ? (
-        <p role="alert" className="font-sans text-detail text-crimson-soft">{error}</p>
+        <p role="alert" className="font-sans text-detail text-red">{error}</p>
       ) : null}
 
       <div className="flex items-center justify-between text-caption font-sans">
         <Link
           href="/forgot"
-          className="inline-flex min-h-11 items-center text-paper/65 hover:text-paper underline underline-offset-2 decoration-paper/25"
+          className="inline-flex min-h-11 items-center text-quiet hover:text-ink underline underline-offset-2 decoration-paper/25"
         >
           {t("signin.forgotPassword")}
         </Link>
@@ -124,10 +124,10 @@ export function SignInForm({ next }: { next?: string }) {
           // Carries the way on: no account yet is the usual case for someone
           // the gift page sent here (lib/auth/nextPath.ts, withNext).
           href={withNext("/signup", target)}
-          className="inline-flex min-h-11 items-center gap-1 text-end text-paper/65 hover:text-paper"
+          className="inline-flex min-h-11 items-center gap-1 text-end text-quiet hover:text-ink"
         >
           {t("signin.newHerePrefix")}{" "}
-          <span className="text-paper">{t("ui.createAnAccountX")}</span>
+          <span className="text-ink">{t("ui.createAnAccountX")}</span>
         </Link>
       </div>
 
@@ -135,8 +135,8 @@ export function SignInForm({ next }: { next?: string }) {
           in a page that runs right to left starts from the right: in Arabic and Urdu it was carried off the screen and
           only the line was left (seen on the export, 2026-11-11). */}
       <div data-or-line="" className="relative my-3 flex justify-center">
-        <span className="absolute inset-x-0 top-1/2 h-px bg-paper/12" />
-        <span className="relative bg-night px-3 text-caption text-paper/45">
+        <span className="absolute inset-x-0 top-1/2 h-px bg-line" />
+        <span className="relative bg-page px-3 text-caption text-quiet">
           {t("notFound.or")}
         </span>
       </div>

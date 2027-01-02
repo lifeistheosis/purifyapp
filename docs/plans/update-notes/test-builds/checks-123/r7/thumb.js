@@ -1,0 +1,12 @@
+const walk = async (path, o = {}) => { const a = await L.open(b, path, { wait: 2600, scale: 1, seen: true, ...o }); const out = [`== ${path} ${JSON.stringify(o)}`]; const { t, page } = a; const put = async (y) => { await page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), y); await L.sleep(450); }; const full = await page.evaluate("return0" in {} ? "" : S.TOP) || 1; let least = Infinity; const rest = []; const one = async (name, act, wait = 1100) => { await S.film(a); await act(); await L.sleep(wait); const rows = await S.cut(a); const r = S.read(rows, full); least = Math.min(least, ...rows.map((x) => x[2] ?? 0)); rest.push([name, r.topEnd, r.tabEnd]); out.push(`${name.padEnd(34)} y ${r.from}>${r.to} top ${r.topEnd} tab ${r.tabEnd} step ${r.step} longest frame ${r.longest}`); };
+ const has = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight); out.push(`room ${has}, top bar whole ${full}`); await put(Math.min(600, has));
+ await one("slow down, still, lift", async () => { await t.down(210, 700, true); await t.to(212, 560, 900); await t.hold(200); await t.up(0); });
+ await one("slow up, still, lift", async () => { await t.down(210, 420, true); await t.to(212, 580, 900); await t.hold(200); await t.up(0); });
+ await one("down, thumb rolls back 4", async () => { await t.down(210, 720, true); await t.to(214, 500, 420); await t.up(4); });
+ await one("down, rolls back 8, app busy 80", async () => { await t.down(210, 720, true); await t.to(214, 520, 420); await S.busyUp(a, 8, 80); });
+ await one("up quick, app busy 80", async () => { await t.down(210, 380, true); await t.to(214, 600, 150); await S.busyUp(a, 4, 80); });
+ await one("down to half, held 600, lift busy", async () => { await t.down(210, 700, true); await t.to(212, 700 - 14 - 12 - 36, 500); await t.hold(600); await S.busyUp(a, 2, 80); });
+ await one("a throw down", async () => { await t.down(210, 760, true); await t.to(212, 420, 130); await t.up(0); }, 1700);
+ await one("a throw up, caught, let go", async () => { await t.down(210, 380, true); await t.to(212, 480, 70); await t.up(0); await L.sleep(120); await t.down(210, 500); await L.sleep(250); await t.up(1); }, 1300);
+ const half = rest.filter(([, T, B]) => (B > 0.01 && B < 0.99) || (T > least + 0.6 && T < full - 0.6)); out.push(half.length ? "LEFT HALF WAY: " + JSON.stringify(half) : "at rest always whole or gone", "err " + JSON.stringify(S.err(a).said)); await a.ctx.close(); return out.join("\n"); };
+return (await Promise.all(PAGES.map((p) => walk(...[p].flat())))).join("\n");

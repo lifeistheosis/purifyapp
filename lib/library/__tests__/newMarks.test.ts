@@ -292,7 +292,7 @@ describe("where the marks stand", () => {
       "components/reading/CoverRow.tsx",
       "components/history/EventRow.tsx",
       "components/mobile/SoftTiles.tsx",
-      "components/settings/SettingsClient.tsx",
+      "components/settings/LitPanel.tsx",
       "components/prayers/home/PrayersHome.tsx",
     ]) {
       const src = read(f);

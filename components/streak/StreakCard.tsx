@@ -6,6 +6,7 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { cn } from "@/lib/cn";
 import { tierLevel } from "@/lib/streak/tiers";
 import { useStreak } from "@/lib/streak/useStreak";
+import { LivingFlame } from "./LivingFlame";
 import { StreakFlame } from "./StreakFlame";
 import { StreakSheet } from "./StreakSheet";
 import { WeekStrip } from "./WeekStrip";
@@ -50,8 +51,12 @@ export function StreakCard({ className, layout = "stack" }: { className?: string
           layout === "row" && "lg:w-auto lg:shrink-0",
         )}
       >
-        <span className={cn("inline-flex shrink-0", view.atRisk && "streak-pulse", state === "out" && "text-paper")}>
-          <StreakFlame size={46} state={state} tier={tierLevel(view.current)} />
+        <span className={cn("inline-flex shrink-0", state === "out" && "text-paper")}>
+          {view.atRisk ? (
+            <LivingFlame size={46} tier={tierLevel(view.current)} fire="low" breaths={3} />
+          ) : (
+            <StreakFlame size={46} state={state} tier={tierLevel(view.current)} />
+          )}
         </span>
         <span className="min-w-0">
           <span

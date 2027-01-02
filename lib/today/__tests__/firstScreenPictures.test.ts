@@ -73,8 +73,8 @@ describe("the first screen stands first and whole every day", () => {
   it("in the apps it is the first thing under the bar, and every card of the page comes after it", () => {
     expect(app).toMatch(/<MobileHeader titleKey="nav\.today" \/>\s*<FirstScreen app \/>/);
     const parts = [...app.slice(app.indexOf("<FirstScreen app")).matchAll(/<([A-Z]\w+)/g)].map((m) => m[1]);
-    // The week's card is the first of them, before the evening's streak and the verse of the day.
-    expect(parts.slice(0, 3)).toEqual(["FirstScreen", "FirstStepsNudge", "StreakAtRisk"]);
+    // The week's card is the first of them, before a fast's path and the verse of the day.
+    expect(parts.slice(0, 3)).toEqual(["FirstScreen", "FirstStepsNudge", "FastPathCard"]);
     expect(parts.indexOf("VerseOfDayCard")).toBeGreaterThan(1);
   });
 
@@ -98,7 +98,12 @@ describe("the first screen stands first and whole every day", () => {
 
 describe("the saint's face on Today travels into his page", () => {
   it("wears the address his page takes a picture by, and none where he has no picture", () => {
-    expect(SCREEN).toContain('className="tf-face" data-carry={picture ? saint.saint?.iconUrl || undefined : undefined}');
+    expect(SCREEN).toMatch(/className=\{cn\("tf-icon",[^}]*\)\} data-carry=\{picture && !story \? saint\.saint\?\.iconUrl \|\| undefined : undefined\}/);
+  });
+
+  it("where his story is written it grows into the story instead, from the place it has on Today", () => {
+    expect(SCREEN).toContain("box: plate.current?.getBoundingClientRect() ?? null");
+    expect(SCREEN).toMatch(/<SaintStory\s+slug=\{story\.slug\}\s+picture=\{picture\}\s+iconUrl=\{own\}\s+from=\{from\}/);
   });
 });
 

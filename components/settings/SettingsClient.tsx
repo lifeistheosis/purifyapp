@@ -1,69 +1,37 @@
 "use client";
 
-// The settings screen.
+// The settings screen, whole (2.3; his notes 10 and 11: "settings page full redesign", "some pages are unnecessary for
+// an extra page").
 //
-// There was no /settings route at all. The preferences that exist were
-// scattered: reader font and size, the interlinear default and the calendar
-// reckoning sat behind AccountAuthGate on a tab called "Data", which is also
-// where the row labelled "Notifications" pointed; the reading palette was
-// reachable only from a reader toolbar; and export lived on its own page.
+// Nothing here that needs no account sits behind a sign-in, and what needs one is a door to its own screen, so there is
+// one of each (the owner, 2026-10-13: "there is technically 3 sections that all have similar names. profile, settings,
+// account ... if you have to delete sections and add them into one then do that").
 //
-// Two rules shape this screen:
+// The order is the reader's own, from what they came for most often:
 //
-//   1. Nothing here that needs no account sits behind a sign-in. Font, size,
-//      palette, interlinear, calendar reckoning and language are all plain
-//      localStorage and always worked signed out, they were merely fenced in.
-//   2. What genuinely needs an account (push subscriptions, export of synced
-//      data, deleting an account) is linked to rather than duplicated, so
-//      there is still exactly one implementation of each.
+//   (no name)      the account or Sign in, Notifications, Your space, Language
+//   Reading        the look, Candlelight's two switches; then the verse, its size and its face, and the Greek
+//   Prayers        the English a reader prays in
+//   The calendar   the Church, the reckoning, the patron saint
+//   On this device the downloads, Export your library, the clicks, the widget, animations
+//   Purify         Privacy, Support Purify, What's new, About, the Discord
+//   Testers mode   admins alone (the server says who: app/api/admin/whoami)
 //
-// From 1.6 this is the ONE Settings. On a phone the account's rows were in
-// three places that led into each other: the You tab's list ("Account and
-// security", "Export your library", "Settings", "Privacy", "About", "Sign
-// out" and five more), a dashboard of four tabs behind the first of those,
-// and this screen, which ended in an "Account" group linking back into the
-// dashboard. The owner, 2026-10-13: "there is technically 3 sections that all
-// have similar names. profile, settings, account ... if you have to delete
-// sections and add them into one then do that". So the You tab keeps the
-// reader's own rows and one door, and everything else is here, once, in this
-// order:
+// Every setting of one or two choices is here and is one tap. A page of its own is for what fills one: Your account,
+// Your space, Downloads (lib/settings/parts.ts), and every look (/settings/reading-mode).
 //
-//   Your account   (2.0) the accounts on this device and Add account, then
-//                  Profile, Security, Notifications, the supporter mark.
-//                  Signed out: the accounts still kept here, and Sign in.
-//   Your space, Reading, The calendar, Language, Home screen
-//                  as they were: what is kept on this device.
-//   Testers mode   (1.8) under Your space, for admins alone: the server says
-//                  who (app/api/admin/whoami).
-//   Data           Export your library, Delete account.
-//   Purify         Privacy, Support Purify, What's new, About.
-//   Sign out
-//
-// From 1.8 it is made of lit panels, the owner's pick A of round 3 (Homebase/
-// boards/purify-master/variants/r3-01-settings, locked 2026-10-30), after his
-// note 9 of build 80 ("it feels vibe coded, like clicking buttons on a
-// screen"): each group a raised panel, each row led by its glyph on a lit
-// plate, each choice a carved track, on and off a switch (./LitPanel.tsx).
-// The three he named are drawn anew: the size on a verse of John with a
-// slider (./ReaderSize.tsx), the reading modes as small pages in their own
-// colours (./ReadingModePages.tsx), First focus as onboarding's picture
-// cards (./FirstFocus.tsx). The rest works as it did.
-//
-// No new words: every heading and row is a line the catalogs already held,
-// but for Testers mode, which is new in 1.8 and has its own, and the account
-// switcher's two (2.0, "In use" and "Add account").
-// lib/nav/__tests__/oneSettings.test.ts holds this list and the You tab's;
-// lib/settings/__tests__/litPanels.test.ts holds how it is drawn.
+// It is made of the one design's pieces (./LitPanel.tsx). lib/nav/__tests__/oneSettings.test.ts holds the list and the
+// You tab's; lib/settings/__tests__/litPanels.test.ts holds how it is drawn.
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { cn } from "@/lib/cn";
+import { useMyPicture } from "@/lib/profile/myPicture";
 
 import { PlusMark } from "@/components/billing/PlusMark";
 import { CommunityAvatar } from "@/components/community/CommunityAvatar";
-import { LanguagePicker } from "@/components/i18n/LanguagePicker";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { useThemeWorn } from "@/components/theme/useWornPalette";
 import { FONT_CLASSES, ReaderPrefsProvider, useReaderPrefs, type ReaderFont } from "@/components/reader/ReaderPrefs";
@@ -78,10 +46,10 @@ import { Check } from "@/components/ui/icons/Check";
 import { Church } from "@/components/ui/icons/Church";
 import { Compass } from "@/components/ui/icons/Compass";
 import { Cross } from "@/components/ui/icons/Cross";
-import { Erase } from "@/components/ui/icons/Erase";
 import { HaloedHead } from "@/components/ui/icons/HaloedHead";
 import { Info } from "@/components/ui/icons/Info";
 import { Discord } from "@/components/ui/icons/Discord";
+import { Download } from "@/components/ui/icons/Download";
 import { Lampada } from "@/components/ui/icons/Lampada";
 import { Lock } from "@/components/ui/icons/Lock";
 import { Plus } from "@/components/ui/icons/Plus";
@@ -141,16 +109,15 @@ import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { movePage } from "@/lib/ui/inPageMove";
 
 import { FirstFocus, useOnboardedAgain } from "./FirstFocus";
-import { ButtonRow, LinkRow, PageNamed, Plate, Row, Section, Switch, Track } from "./LitPanel";
-import { ChevronRight } from "@/components/ui/icons/ChevronRight";
-import { PART_TITLE, SETTINGS_PARTS, partOfHash, settingsPartHref, type SettingsPart } from "@/lib/settings/parts";
-import { NewGlow, NewUntilOpened } from "@/components/library/NewMarks";
+import { ButtonRow, LinkRow, PageNamed, Row, Section, Switch, Track } from "./LitPanel";
+import { PART_TITLE, partOfHash, settingsPartHref, type SettingsPart } from "@/lib/settings/parts";
 import { ChurchRow } from "./ChurchRow";
+import { LanguageRow } from "./LanguageRow";
 import { PatronRow } from "./PatronRow";
 import { StorageSection } from "./StorageSection";
 import { ReaderSizeRow } from "./ReaderSize";
 import { ReadingModePages } from "./ReadingModePages";
-import { AlphaGlyph, FacesGlyph, GlobeGlyph } from "./glyphs";
+import { AlphaGlyph, FacesGlyph } from "./glyphs";
 
 const FACES: readonly ReaderFont[] = ["serif", "display", "sans"];
 
@@ -186,11 +153,51 @@ function useReader(): Reader {
   return { known: true, email: local.email ?? "", id: local.id, name: accountLabel(local).name };
 }
 
+/** The reader's own picture, as every other place draws them (lib/profile/myPicture.ts); their letter until they have one. */
+function MyFace({ name }: { name: string }) {
+  const me = useMyPicture();
+  return <CommunityAvatar name={name} url={me.state === "in" ? me.picture : null} size={40} />;
+}
+
 /**
- * The account, first, because it is what a reader opening Settings from the
- * You tab most often came for. Three screens and one switch, each named for
- * what it holds. Signed out it is one row.
+ * The first group of Settings: who is signed in, and the doors a reader opens Settings for. Signed out it is Sign in,
+ * with the accounts still kept on this device over it. Language is among them, by its globe, where a reader who cannot
+ * read the page finds it.
  */
+function FirstSection({ reader }: { reader: Reader }) {
+  const { t } = useTranslate();
+  const signedIn = reader.known && reader.email !== null;
+  return (
+    <Section id="you">
+      {signedIn ? (
+        <LinkRow href={settingsPartHref("account")} icon={<MyFace name={reader.name} />} label={reader.name} description={t("settings.account")} />
+      ) : reader.known ? (
+        <SignedOutRows />
+      ) : (
+        // The page as the server drew it, for the moment before the device says who is here: the room of the row.
+        <div aria-hidden className="h-16" />
+      )}
+      {signedIn ? (
+        <LinkRow href="/account/notifications" icon={<Bell size={20} />} label={t("settings.notifications")} description={t("settings.notificationsHint")} />
+      ) : null}
+      <LinkRow href={settingsPartHref("space")} icon={<Compass size={20} strokeWidth={1.7} />} label={t("settings.space")} description={t("settings.spaceHint")} />
+      <LanguageRow />
+    </Section>
+  );
+}
+
+/** Signed out: the accounts still kept on this device, and Sign in. */
+function SignedOutRows() {
+  const { t } = useTranslate();
+  return (
+    <>
+      <AccountRows current={null} />
+      <LinkRow href="/signin?next=/settings" icon={<User size={20} strokeWidth={1.7} />} label={t("common.signIn")} />
+    </>
+  );
+}
+
+/** Your account, on its page: the accounts of this device, then the account's own screens, then the way out. */
 function AccountSection({ reader }: { reader: Reader }) {
   const { t } = useTranslate();
   const tier = usePremiumTier();
@@ -199,27 +206,24 @@ function AccountSection({ reader }: { reader: Reader }) {
   if (reader.email === null) {
     return (
       <Section id="account" title={t("settings.account")}>
-        <AccountRows current={null} />
-        <LinkRow href="/signin?next=/settings" icon={<User size={18} strokeWidth={1.7} />} label={t("common.signIn")} />
+        <SignedOutRows />
       </Section>
     );
   }
   return (
-    <Section id="account" title={t("settings.account")}>
-      <AccountRows current={{ id: reader.id, name: reader.name, email: reader.email }} />
-      <LinkRow href="/account/profile" icon={<User size={18} strokeWidth={1.7} />} label={t("account.tabs.profile")} />
-      {/* A reader who holds Plus or Pro: their plan, the door the phone's bar held as a pill until 2.1
-          (docs/plans/v2.1/topbar-revamp/). The computer's menu under their picture holds the same. */}
-      {holds ? <LinkRow href="/plan" icon={<PlusCheck size={17} />} label={t(tier === "pro" ? "nav.proActivated" : "nav.plusActivated")} /> : null}
-      <LinkRow href="/account/security" icon={<Lock size={17} />} label={t("account.tabs.security")} />
-      <LinkRow
-        href="/account/notifications"
-        icon={<Bell size={17} />}
-        label={t("settings.notifications")}
-        description={t("settings.notificationsHint")}
-      />
-      <SupporterMarkRow />
-    </Section>
+    <>
+      <Section id="account" title={t("settings.account")}>
+        <AccountRows current={{ id: reader.id, name: reader.name, email: reader.email }} />
+      </Section>
+      <Section>
+        <LinkRow href="/account/profile" icon={<User size={20} strokeWidth={1.7} />} label={t("account.tabs.profile")} />
+        <LinkRow href="/account/security" icon={<Lock size={20} />} label={t("account.tabs.security")} />
+        {/* A reader who holds Plus or Pro: their plan, the door the phone's bar held as a pill until 2.1
+            (docs/plans/v2.1/topbar-revamp/). The computer's menu under their picture holds the same. */}
+        {holds ? <LinkRow href="/plan" icon={<PlusCheck size={20} />} label={t(tier === "pro" ? "nav.proActivated" : "nav.plusActivated")} /> : null}
+        <SupporterMarkRow />
+      </Section>
+    </>
   );
 }
 
@@ -254,12 +258,12 @@ function AccountRows({ current }: { current: SavedAccount | null }) {
     <>
       {current ? (
         <Row
-          icon={<CommunityAvatar name={current.name} url={null} size={30} />}
+          icon={<MyFace name={current.name} />}
           label={current.name}
           description={current.email}
           control={
             <span role="img" aria-label={t("settings.accountInUse")} className="inline-flex">
-              <Check size={18} className="text-paper" />
+              <Check size={20} className="text-ink" />
             </span>
           }
         />
@@ -267,14 +271,14 @@ function AccountRows({ current }: { current: SavedAccount | null }) {
       {others.map((a) => (
         <ButtonRow
           key={a.id}
-          icon={<CommunityAvatar name={a.name} url={null} size={30} />}
+          icon={<CommunityAvatar name={a.name} url={null} size={40} />}
           label={a.name}
           description={a.email}
           disabled={busy}
           onClick={() => void open(a)}
         />
       ))}
-      {current ? <LinkRow href={addAccountHref()} icon={<Plus size={17} />} label={t("settings.addAccount")} /> : null}
+      {current ? <LinkRow href={addAccountHref()} icon={<span className="grid w-[40px] place-items-center"><Plus size={20} /></span>} label={t("settings.addAccount")} /> : null}
     </>
   );
 }
@@ -290,7 +294,7 @@ function SupporterMarkRow() {
   const [showMark, toggleShowMark] = useShowSupporterMark();
   return (
     <Row
-      icon={<Cross size={17} />}
+      icon={<Cross size={20} />}
       label={t("settings.showSupporterMark")}
       description={t("settings.showSupporterMarkHint")}
       control={
@@ -316,7 +320,7 @@ function VespersRow() {
   const { on, set, locked } = useVespers();
   return (
     <Row
-      icon={<Lampada size={18} />}
+      icon={<Lampada size={20} />}
       label={
         <span className="inline-flex items-center gap-2">
           {t("bible.vespers.title")}
@@ -339,7 +343,7 @@ function CandleSeasonRow() {
   const { on, set, locked } = useCandleSeason();
   return (
     <Row
-      icon={<Calendar size={17} />}
+      icon={<Calendar size={20} />}
       label={
         <span className="inline-flex items-center gap-2">
           {t("bible.season.title")}
@@ -349,23 +353,6 @@ function CandleSeasonRow() {
       description={t("bible.season.hint")}
       control={<Switch on={on} onChange={set} label={t("bible.season.title")} />}
     />
-  );
-}
-
-/** What the reader has gathered: take it away, or delete the account. Export
- *  needs no account (it writes what is on the device), deleting one does. */
-function DataSection({ signedIn }: { signedIn: boolean }) {
-  const { t } = useTranslate();
-  return (
-    <Section id="data" title={t("account.tabs.data")}>
-      <LinkRow
-        href="/account/export"
-        icon={<Share size={17} />}
-        label={t("settings.export")}
-        description={t("settings.exportHint")}
-      />
-      {signedIn ? <LinkRow href="/account/data#danger" icon={<Erase size={17} />} label={t("account.deleteAccount")} /> : null}
-    </Section>
   );
 }
 
@@ -382,23 +369,26 @@ function AboutSection({ developer }: { developer: boolean }) {
   return (
     <Section id="about" title={t("settings.eyebrow")}>
       {/* No second line under these: each name says what it opens. */}
-      <LinkRow href="/privacy" icon={<Shield size={17} />} label={t("footer.privacy")} />
-      <LinkRow href="/support" icon={<Lampada size={18} />} label={t("nav.supportPurify")} />
-      <LinkRow href="/whats-new" icon={<TimelineList size={17} />} label={t("nav.whatsNew")} />
-      <LinkRow href="/about" icon={<Info size={17} />} label={t("nav.about")} />
-      <LinkRow href={DISCORD_INVITE} external icon={<Discord size={17} />} label={t("settings.joinDiscord")} />
-      {developer ? <LinkRow href="/account/developer" icon={<Bolt size={16} strokeWidth={1.7} />} label={t("ui.developer")} /> : null}
+      <LinkRow href="/privacy" icon={<Shield size={20} />} label={t("footer.privacy")} />
+      <LinkRow href="/support" icon={<Lampada size={20} />} label={t("nav.supportPurify")} />
+      <LinkRow href="/whats-new" icon={<TimelineList size={20} />} label={t("nav.whatsNew")} />
+      <LinkRow href="/about" icon={<Info size={20} />} label={t("nav.about")} />
+      <LinkRow href={DISCORD_INVITE} external icon={<Discord size={20} />} label={t("settings.joinDiscord")} />
+      {developer ? <LinkRow href="/account/developer" icon={<Bolt size={20} strokeWidth={1.7} />} label={t("ui.developer")} /> : null}
     </Section>
   );
 }
 
-/** The last row of the last screen, where a reader looks for it. */
+/** The last rows of the account's page: out of it, and out of Purify. */
 function SignOutSection() {
   const { t } = useTranslate();
   return (
     <Section>
-      <Link href="/signout" data-sign-out="" className="set-row set-link font-sans text-ui font-semibold text-crimson-soft">
-        {t("common.signOut")}
+      <Link href="/signout" data-sign-out="" className="ui-row">
+        <span className="ui-words">{t("common.signOut")}</span>
+      </Link>
+      <Link href="/account/data#danger" className="ui-row">
+        <span className="ui-words text-red">{t("account.deleteAccount")}</span>
       </Link>
     </Section>
   );
@@ -431,7 +421,7 @@ function SpaceSection() {
     <Section id="space" title={t("settings.space")} hint={t("settings.spaceHint")}>
       <Row
         rowRef={levelRow}
-        icon={<HaloedHead size={18} />}
+        icon={<HaloedHead size={20} />}
         label={t("settings.level")}
         sub={level ? t(`onboard.level.${level}Sub`) : null}
       >
@@ -453,7 +443,7 @@ function SpaceSection() {
       </Row>
       {/* No fasting rule to choose where the fast is not set on the reader's day: the Catholic's and the Protestant's roads (lib/onboarding/road.ts, fastApplies). */}
       {fastApplies ? (
-        <Row icon={<Wheat size={22} strokeWidth={1.35} />} label={t("settings.fasting")} sub={t(`onboard.fasting.${fasting}Sub`)}>
+        <Row icon={<Wheat size={20} strokeWidth={1.35} />} label={t("settings.fasting")} sub={t(`onboard.fasting.${fasting}Sub`)}>
           <Track
             value={fasting}
             options={FASTING_RULES.map((f) => ({ value: f, label: t(`onboard.fasting.${f}`) }))}
@@ -464,7 +454,7 @@ function SpaceSection() {
           />
         </Row>
       ) : null}
-      <Row rowRef={focusRow} icon={<Compass size={17} strokeWidth={1.7} />} label={t("settings.focus")}>
+      <Row rowRef={focusRow} icon={<Compass size={20} strokeWidth={1.7} />} label={t("settings.focus")}>
         <FirstFocus
           intent={intent}
           level={level}
@@ -524,7 +514,7 @@ function TestersSection({ signedIn }: { signedIn: boolean }) {
   if (!admin) return null;
   return (
     <Section id="testers" title={t("testers.title")} hint={t("testers.hint")}>
-      <Row icon={<Church size={18} />} label={t("testers.from")}>
+      <Row icon={<Church size={20} />} label={t("testers.from")}>
         <Track
           value={background}
           options={ALL_BACKGROUNDS.map((b) => ({ value: b, label: t(`onboard.background.${b}`) }))}
@@ -533,7 +523,7 @@ function TestersSection({ signedIn }: { signedIn: boolean }) {
           cols={3}
         />
       </Row>
-      <Row icon={<HaloedHead size={18} />} label={t("settings.level")}>
+      <Row icon={<HaloedHead size={20} />} label={t("settings.level")}>
         <Track
           value={level}
           options={LEVELS.map((l) => ({ value: l, label: t(`onboard.level.${l}`) }))}
@@ -544,7 +534,7 @@ function TestersSection({ signedIn }: { signedIn: boolean }) {
       {/* 1.9: the version of a test to look at (lib/ab/device.ts, pickArm). A
           test shows an admin nothing by itself, and this is said to nobody. */}
       {AB_TESTS.map((test) => (
-        <Row key={test.id} icon={<Sliders size={17} />} label={t("testers.version")} sub={test.asks}>
+        <Row key={test.id} icon={<Sliders size={20} />} label={t("testers.version")} sub={test.asks}>
           <Track
             value={picks[test.id] ?? null}
             options={test.arms.map((arm) => ({ value: arm, label: arm }))}
@@ -560,7 +550,7 @@ function TestersSection({ signedIn }: { signedIn: boolean }) {
       {/* 1.9, his question 137: the roads' signed-out way through, which an
           admin, always signed in, could not otherwise walk on their own phone. */}
       <ButtonRow
-        icon={<User size={18} strokeWidth={1.7} />}
+        icon={<User size={20} strokeWidth={1.7} />}
         label={t("testers.signedOut")}
         description={signedOut ? t("testers.signedOutOn") : t("testers.signedOutHint")}
         onClick={() => {
@@ -569,7 +559,7 @@ function TestersSection({ signedIn }: { signedIn: boolean }) {
         }}
       />
       <ButtonRow
-        icon={<ArrowUpLeft size={16} className="rtl:-scale-x-100" />}
+        icon={<ArrowUpLeft size={20} className="rtl:-scale-x-100" />}
         label={t("testers.firstOpen")}
         onClick={() => {
           testFirstOpen();
@@ -577,7 +567,7 @@ function TestersSection({ signedIn }: { signedIn: boolean }) {
         }}
       />
       <ButtonRow
-        icon={<User size={18} strokeWidth={1.7} />}
+        icon={<User size={20} strokeWidth={1.7} />}
         label={t("testers.back")}
         onClick={() => backToMyOwn()}
         disabled={!testing}
@@ -602,20 +592,17 @@ function motionRowVisible(): boolean {
   );
 }
 
-function MotionSection() {
+function MotionRow() {
   const { t } = useTranslate();
   const reduced = useReducedMotion();
   const visible = useSyncExternalStore(subscribeReducedMotion, motionRowVisible, () => false);
-
   if (!visible) return null;
   return (
-    <Section title={t("settings.motion")}>
-      <Row
-        icon={<Wind size={18} />}
-        label={t("settings.animations")}
-        control={<Switch on={!reduced} onChange={(on) => setMotionPreference(on ? "on" : "off")} label={t("settings.animations")} />}
-      />
-    </Section>
+    <Row
+      icon={<Wind size={20} />}
+      label={t("settings.animations")}
+      control={<Switch on={!reduced} onChange={(on) => setMotionPreference(on ? "on" : "off")} label={t("settings.animations")} />}
+    />
   );
 }
 
@@ -633,7 +620,7 @@ function ClicksRow() {
   if (!native) return null;
   return (
     <Row
-      icon={<Vibrate size={18} />}
+      icon={<Vibrate size={20} />}
       label={t("settings.clicks")}
       description={t("settings.clicksHint")}
       control={<Switch on={on} onChange={setOn} label={t("settings.clicks")} />}
@@ -664,53 +651,34 @@ function DiscordSection() {
  * where the steps stay. Anywhere else the section is not rendered, since it
  * would point at a widget that is not there.
  */
-function WidgetSection() {
+function WidgetRow() {
   const { t } = useTranslate();
   const platform = useWidgetPlatform();
   const [open, setOpen] = useState(false);
   if (!platform) return null;
   return (
-    <>
-      <Section title={t("settings.widget")}>
-        <Row
-          icon={<Sun size={18} />}
-          label={t("settings.widgetRow")}
-          description={t("settings.widgetHint")}
-          control={
-            <button type="button" onClick={() => setOpen(true)} className="ui-quiet ui-small hit-44">
-              {t("widgetTip.show")}
-            </button>
-          }
-        />
-      </Section>
+    <div>
+      <ButtonRow icon={<Sun size={20} />} label={t("settings.widgetRow")} description={t("settings.widgetHint")} opens expanded={open} onClick={() => setOpen(true)} />
       <WidgetTipSheet open={open} onClose={() => setOpen(false)} platform={platform} />
-    </>
+    </div>
   );
 }
 
 /**
- * A row for each of Settings' parts, under Reading (2.1, round 12, 7, his yes of 2026-12-20): each part's name,
- * opening its own page in the house's transition. On this device's row is the apps' alone, as its part is.
+ * What is this device's own: what is downloaded to it (the apps), what a reader takes away from it, and how it
+ * moves. Export writes what the device holds, so it needs no account.
  */
-function PartRows() {
+function DeviceSection() {
   const { t } = useTranslate();
   const native = useIsNative();
-  const parts = SETTINGS_PARTS.filter((p) => p !== "storage" || native);
   return (
-    <nav aria-label={t("settings.title")} data-settings-parts="" className="mt-7">
-      <ul className="ui-group">
-        {parts.map((p) => (
-          <li key={p} className="relative">
-            <Link href={settingsPartHref(p)} data-settings-part={p} className="ui-row">
-              <NewGlow href={settingsPartHref(p)} />
-              <span className="ui-words">{t(PART_TITLE[p])}</span>
-              <NewUntilOpened href={settingsPartHref(p)} className="font-sans text-ui" />
-              <ChevronRight size={16} className="rtl:-scale-x-100" />
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <Section id="device" title={t("settings.storage")}>
+      {native ? <LinkRow href={settingsPartHref("storage")} icon={<Download size={20} />} label={t(PART_TITLE.storage)} description={t("settings.storageHint")} /> : null}
+      <LinkRow href="/account/export" icon={<Share size={20} />} label={t("settings.export")} description={t("settings.exportHint")} />
+      <WidgetRow />
+      <ClicksRow />
+      <MotionRow />
+    </Section>
   );
 }
 
@@ -735,27 +703,29 @@ function Body({ part }: { part?: SettingsPart }) {
     sans: t("settings.fontSans"),
   };
 
-  // The groups of the one page Settings was, in its order. Settings itself draws Reading, the settings used every
-  // day, and a row for each of the rest, which opens its own page with its group as it stood (2.1, round 12, 7, his
-  // yes of 2026-12-20; lib/settings/parts.ts).
-  const account = (
+  if (part === "account")
+    return (
+      <>
+        <AccountSection reader={reader} />
+        {signedIn ? <SignOutSection /> : null}
+      </>
+    );
+  if (part === "space") return <SpaceSection />;
+  // What is kept on this phone, its size and Remove (1.9): the apps only.
+  if (part === "storage") return <StorageSection />;
+  return (
     <>
-      <AccountSection reader={reader} />
-      {signedIn ? <SignOutSection /> : null}
-    </>
-  );
-  const space = <SpaceSection />;
-  const testers = <TestersSection signedIn={signedIn} />;
-  const reading = (
-    <>
+      <FirstSection reader={reader} />
       <Section id="reading" title={t("settings.reading")}>
-        {/* Its head is the way to every palette, the fourteen looks among
-            them (1.9, ./ReadingModeGallery.tsx), and says which one is on. */}
-        <Row icon={<Book size={18} />} label={t("ui.readingMode")} description={modeName} href="/settings/reading-mode/">
+        {/* Its head is the way to every look (1.9, ./ReadingModeGallery.tsx), and says which one is on. */}
+        <Row icon={<Book size={20} />} label={t("ui.readingMode")} description={modeName} href="/settings/reading-mode/">
           <ReadingModePages />
         </Row>
         <VespersRow />
         <CandleSeasonRow />
+      </Section>
+      <Section id="text" under>
+        <ReaderSizeRow />
         <Row icon={<FacesGlyph />} label={t("ui.readerFont")}>
           <Track
             faces
@@ -764,7 +734,7 @@ function Body({ part }: { part?: SettingsPart }) {
               value: f,
               label: faceNames[f],
               // Each face drawn in itself, its name under it; the letters
-              // left to right in every language, as the plate's are.
+              // left to right in every language, as the glyphs are.
               face: (
                 <>
                   <span aria-hidden dir="ltr" className={cn("set-face", FONT_CLASSES[f])}>
@@ -779,7 +749,6 @@ function Body({ part }: { part?: SettingsPart }) {
             label={t("ui.readerFont")}
           />
         </Row>
-        <ReaderSizeRow />
         <Row
           icon={<AlphaGlyph />}
           label={t("ui.interlinearByDefault")}
@@ -794,18 +763,13 @@ function Body({ part }: { part?: SettingsPart }) {
             />
           }
         />
-        <ClicksRow />
       </Section>
-    </>
-  );
-  const prayers = (
-    <>
       {/* The English a reader prays in (2.1, his word of 2026-12-12: "add it in
           the settings of the prayers"): the traditional text, or its modern
-          English where a rule has one (lib/prayers/modern.ts). The tab bar's
-          praying hands name the group, as they name Prayers. */}
+          English where a rule has one (lib/prayers/modern.ts). It had a page of
+          its own until his note 11. */}
       <Section id="prayers" title={t("nav.prayers")}>
-        <Row icon={<PrayingHands size={18} />} label={t("settings.prayerEnglish")} tour="/settings/prayers" description={t("settings.prayerEnglishHint")}>
+        <Row icon={<PrayingHands size={20} />} label={t("settings.prayerEnglish")} tour="/settings/prayers" description={t("settings.prayerEnglishHint")}>
           <Track
             value={prayerEnglish}
             options={[
@@ -817,14 +781,10 @@ function Body({ part }: { part?: SettingsPart }) {
           />
         </Row>
       </Section>
-    </>
-  );
-  const calendar = (
-    <>
       <Section id="calendar" title={t("settings.calendar")}>
         {/* The reader's own Church, whose calendar the next row then follows (docs/plans/jurisdictions.md). */}
         <ChurchRow />
-        <Row icon={<Calendar size={18} />} label={t("ui.calendarReckoning")}>
+        <Row icon={<Calendar size={20} />} label={t("ui.calendarReckoning")}>
           <Track
             value={calStyle}
             options={[
@@ -836,46 +796,12 @@ function Body({ part }: { part?: SettingsPart }) {
           />
         </Row>
         {/* The patron saint, whose name day the reckoning above decides (note 17). */}
-        <PatronRow />
+        <PatronRow signedIn={signedIn} />
       </Section>
-    </>
-  );
-  const motion = <MotionSection />;
-  const language = (
-    <>
-      {/* The picker names the language itself, in its own words, so the row
-          has its globe and the picker and no second "Language". */}
-      <Section id="language" title={t("settings.language")}>
-        <div className="set-row">
-          <div className="set-lab">
-            <Plate>
-              <GlobeGlyph />
-            </Plate>
-            <LanguagePicker />
-          </div>
-        </div>
-      </Section>
-    </>
-  );
-  const discord = <DiscordSection />;
-  const data = <DataSection signedIn={signedIn} />;
-  // What is kept on this phone, its size and Remove (1.9), and the home screen widget: the apps only.
-  const storage = (
-    <>
-      <StorageSection />
-      <WidgetSection />
-    </>
-  );
-  const about = <AboutSection developer={reader.known && isDeveloperEmail(reader.email ?? "")} />;
-
-  if (part) return { account, space, prayers, calendar, language, data, storage, about }[part];
-  return (
-    <>
-      {testers}
-      {reading}
-      {motion}
-      {discord}
-      <PartRows />
+      <DeviceSection />
+      <DiscordSection />
+      <AboutSection developer={reader.known && isDeveloperEmail(reader.email ?? "")} />
+      <TestersSection signedIn={signedIn} />
     </>
   );
 }

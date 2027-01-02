@@ -1,0 +1,183 @@
+/* The streak's flame, moving: components/streak/LivingFlame.tsx. Only place, size, lean and opacity change, each on an element of
+   its own, so the graphics chip does all of it. It stands still under the motion switch, and there is nothing behind it. */
+.fl {
+ position: relative;
+ display: inline-block;
+ flex: none;
+}
+.fl-fire,
+.fl-fire i {
+ position: absolute;
+ inset: 0;
+ display: block;
+}
+.fl svg {
+ position: absolute;
+ display: block;
+ max-width: none;
+ overflow: hidden;
+}
+.fl > .fl-shape,
+.fl-fire > svg {
+ inset: 0;
+ overflow: visible;
+}
+.fl-shape {
+ opacity: 0;
+ transform-origin: 50% 70%;
+}
+.fl-fire,
+.fl-fire > i {
+ transform-origin: 50% 97%;
+}
+/* Nothing that moves here is ever `none`, not even at rest: an iPhone forgets the turning point of an element whose transform is
+   `none` as its movement begins, and stretches it from its middle, so that the tip tore off the flame. */
+.fl,
+.fl-shape,
+.fl-fire,
+.fl-fire i,
+.fl-tip {
+ transform: scale(1);
+}
+
+/* At rest. Each band leans a moment after the one under it, so the movement runs up from the foot to the tip, and no two leans are
+   alike. Now and then the heart swells and the tip reaches up after it. One round is long on purpose: each time one ends, the page
+   is woken. */
+@keyframes fl-bend {
+ 0%, 100% { transform: skewX(calc(var(--lean) * -1deg)); }
+ 17% { transform: skewX(calc(var(--lean) * 0.8deg)); }
+ 33% { transform: skewX(calc(var(--lean) * -0.6deg)); }
+ 50% { transform: skewX(calc(var(--lean) * 1deg)); }
+ 66% { transform: skewX(calc(var(--lean) * -0.85deg)); }
+ 84% { transform: skewX(calc(var(--lean) * 0.65deg)); }
+}
+@keyframes fl-swell {
+ 0%, 100% { transform: scale(calc(1 + var(--swell) * 0.4), calc(1 - var(--swell))); }
+ 19% { transform: scale(calc(1 - var(--swell) * 0.4), calc(1 + var(--swell))); }
+ 36% { transform: scale(calc(1 + var(--swell) * 0.2), calc(1 - var(--swell) * 0.5)); }
+ 52% { transform: scale(calc(1 - var(--swell) * 0.3), calc(1 + var(--swell) * 0.7)); }
+ 70% { transform: scale(calc(1 + var(--swell) * 0.4), calc(1 - var(--swell))); }
+ 86% { transform: scale(calc(1 - var(--swell) * 0.2), calc(1 + var(--swell) * 0.5)); }
+}
+@keyframes fl-reach {
+ 0%, 64%, 100% { transform: scaleY(1); }
+ 73% { transform: scaleY(1.3); }
+ 82% { transform: scaleY(0.93); }
+ 91% { transform: scaleY(1.04); }
+}
+.fl-out {
+ --lean: 2; --swell: 0.022; --beat: 1.2s; --lag: 0.26s; --first: 0s;
+}
+.fl-mid {
+ --lean: 2.4; --swell: 0.035; --beat: 1.05s; --lag: 0.22s; --first: -0.1s;
+}
+.fl-heart {
+ --lean: 2.7; --swell: 0.05; --beat: 0.9s; --lag: 0.2s; --first: -0.2s;
+}
+.fl-bend {
+ animation: fl-bend calc(var(--beat) * 6) ease-in-out calc(var(--k) * -1.13s - 9s + var(--i) * var(--lag)) infinite;
+}
+.fl-fire > i {
+ animation: fl-swell calc(var(--beat) * 8) ease-in-out calc(var(--k) * -0.71s) infinite;
+}
+.fl-tip {
+ transform-origin: 50% calc(100% - 1px);
+ animation: fl-reach 4.7s ease-in-out calc(var(--k) * -1.9s + var(--first)) infinite;
+}
+
+/* Not kept yet: a small fire waits in the shape it had, and burns as quietly as the whole one. */
+.fl:is([data-fire="day"], [data-fire="low"]) > .fl-shape {
+ opacity: 1;
+}
+.fl[data-fire="day"] > .fl-fire {
+ transform: scale(0.6, 0.56);
+}
+
+/* Going out. It sinks, sinks again, and reaches up for its shape. */
+@keyframes fl-low {
+ 0%, 100% { transform: scale(0.5, 0.46) skewX(0deg); opacity: 1; }
+ 8% { transform: scale(0.47, 0.5) skewX(-2deg); }
+ 16% { transform: scale(0.49, 0.41) skewX(2.4deg); opacity: 0.95; }
+ 24% { transform: scale(0.47, 0.45) skewX(-1.6deg); opacity: 1; }
+ 36% { transform: scale(0.44, 0.35) skewX(3deg); opacity: 0.88; }
+ 43% { transform: scale(0.44, 0.38) skewX(-2deg); opacity: 0.92; }
+ 54% { transform: scale(0.4, 0.28) skewX(2deg); opacity: 0.8; }
+ 61% { transform: scale(0.4, 0.27) skewX(-1deg); opacity: 0.8; }
+ 73% { transform: scale(0.43, 0.7) skewX(-1.5deg); opacity: 1; }
+ 81% { transform: scale(0.52, 0.47) skewX(2.2deg); }
+ 90% { transform: scale(0.47, 0.53) skewX(-1.4deg); }
+}
+.fl[data-fire="low"] > .fl-fire {
+ transform: scale(0.5, 0.46);
+ animation: fl-low 4.6s ease-in-out calc(var(--k) * -1.3s) var(--breaths, infinite) both;
+}
+
+/* Kept. It gathers, leaps over its own shape, which opens and is gone, and settles. Once. The heart follows a moment later.
+   --wait holds it back where something else comes first. */
+@keyframes fl-leap {
+ 0% { transform: scale(0.6, 0.56); animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }
+ 16% { transform: scale(0.68, 0.3); animation-timing-function: cubic-bezier(0.15, 0.8, 0.3, 1); }
+ 42% { transform: scale(0.92, 1.28); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+ 58% { transform: scale(1.08, 0.91); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+ 73% { transform: scale(0.97, 1.07); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+ 87% { transform: scale(1.015, 0.98); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+ 100% { transform: scale(1); }
+}
+@keyframes fl-heart-leap {
+ 0%, 22%, 100% { transform: scale(1); }
+ 48% { transform: scale(1.2, 1.3); }
+ 66% { transform: scale(0.94, 0.9); }
+ 82% { transform: scale(1.03, 1.05); }
+}
+@keyframes fl-open {
+ from { opacity: 1; transform: scale(1); }
+ to { opacity: 0; transform: scale(1.24); }
+}
+.fl {
+ --at: calc(var(--wait, 0s) + var(--k) * 0.16s);
+}
+.fl[data-fire="gone"] {
+ --at: var(--wait, 0s);
+}
+.fl:is([data-fire="kept"], [data-fire="gone"]) > .fl-shape {
+ animation: fl-open 0.38s cubic-bezier(0.2, 0.7, 0.4, 1) calc(var(--at) + 0.26s) both;
+}
+.fl[data-fire="kept"] > .fl-fire {
+ animation: fl-leap 1.3s linear var(--at) both;
+}
+.fl[data-fire="kept"] .fl-heart > i {
+ transform-origin: 50% 97%;
+ animation: fl-heart-leap 1.3s ease-in-out var(--at);
+}
+
+/* A flame that has just grown: the old one sinks, and where it sank the new one leaps. Candles part from the middle. */
+@keyframes fl-sink {
+ from { transform: scale(0.6, 0.56); opacity: 1; }
+ 80% { opacity: 1; }
+ to { transform: scale(0.68, 0.3); opacity: 0; }
+}
+@keyframes fl-come {
+ from { opacity: 0; }
+}
+@keyframes fl-part {
+ from { transform: translateX(calc(var(--from) * var(--side, -1) * -1)); }
+}
+.fl[data-fire="gone"] > .fl-fire {
+ animation: fl-sink 0.24s cubic-bezier(0.4, 0, 0.6, 1) var(--wait, 0s) both;
+}
+.fl[data-new] {
+ animation: fl-part 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) calc(var(--wait, 0s) + 0.18s) both;
+}
+.fl[data-new] > .fl-shape {
+ display: none;
+}
+.fl[data-new] > .fl-fire {
+ animation:
+  fl-leap 1.3s linear var(--at) both,
+  fl-come 0.06s linear calc(var(--at) + 0.17s) both;
+}
+
+/* Less motion: each stands at its end. */
+:where([data-motion="reduce"]) :is(.fl, .fl-shape, .fl-fire, .fl-fire i, .fl-tip) {
+ animation: none !important;
+}

@@ -225,12 +225,14 @@ describe("what the app reads to open", () => {
     for (const entry of ENTRIES) expect(fs.existsSync(path.join(ROOT, entry)), entry).toBe(true);
     expect(fs.existsSync(path.join(ROOT, REGISTRY))).toBe(true);
     // The streak host, the calendar and the day's rail are how the registry
-    // used to arrive. If the walk does not reach them it is not walking.
+    // used to arrive. If the walk does not reach them it is not walking. The
+    // rail left the apps' Today in 2.1: its last card, a word of a Father,
+    // is what reads the saints there now.
     for (const file of [
       "components/streak/StreakSavedHost.tsx",
       "lib/calendar/orthodox.ts",
       "lib/calendar/useChurchDay.ts",
-      "components/today/ChurchTodayRail.tsx",
+      "components/today/WordCard.tsx",
     ]) {
       expect(atStart.has(file), file).toBe(true);
     }

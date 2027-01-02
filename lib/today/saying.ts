@@ -75,6 +75,12 @@ export function sayingForDay(day: Date): Saying | null {
   return SAYINGS[dayOfYear(day) % SAYINGS.length];
 }
 
+/** The saying of a Father that holds these words of his, whole and with its source: what his story's end shares. */
+export function sayingWith(slug: string, words: string): Saying | null {
+  const core = words.replace(/[“”]/g, "").trim();
+  return SAYINGS.find((s) => s.speaker === slug && s.text.includes(core)) ?? null;
+}
+
 /** Every saying, for tests and for a future index. */
 export function allSayings(): Saying[] {
   return SAYINGS;
@@ -87,20 +93,21 @@ export function allSayings(): Saying[] {
  * Conferences that keep his words and their place, "From the Desert Fathers"
  * (`head`, in the reader's language) over the cross and as the Page's running
  * head, and his face as Today sets it beside his words (lib/today/
- * saintFaces.ts, sayingFace), else the picture's form with no portrait.
+ * saintFaces.ts, sayingFace), else the picture's form with no portrait. With
+ * no `head` they are another saint's words, from the end of a story: the
+ * name, the face and where the words stand, and no heading over them.
  */
-export function sayingQuote(saying: Saying, { head, face, lang }: { head: string; face: QuoteFace | null; lang?: string }): QuoteSubject {
+export function sayingQuote(saying: Saying, { head, face, lang }: { head?: string; face: QuoteFace | null; lang?: string }): QuoteSubject {
   const shown = saying.shown;
   const kept = shown && (shown.kind === "father" || shown.kind === "text") ? shown : null;
   const by = kept ? [kept.author, kept.work].filter(Boolean).join(", ") : "";
   return {
     name: saying.attribution,
-    head,
+    ...(head ? { head, pageHead: head } : {}),
     ...(by ? { byline: by } : {}),
     ...(kept?.place ? { source: kept.place } : {}),
-    pageHead: head,
     ...(kept ? { pageSource: [kept.author, kept.work, kept.place].filter(Boolean).join(", ") } : {}),
-    ring: `${saying.attribution} · ${head}`,
+    ring: head ? `${saying.attribution} · ${head}` : saying.attribution,
     ...(saying.lit ? { lit: saying.lit } : {}),
     face,
     ...(lang ? { lang } : {}),

@@ -66,7 +66,7 @@ const at = (h: number, rule: MyRule) => {
 beforeAll(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   const nothing = () => {};
-  vi.stubGlobal("document", { body: {}, documentElement: {}, cookie: "", addEventListener: nothing, removeEventListener: nothing });
+  vi.stubGlobal("document", { body: { dataset: {} }, documentElement: {}, cookie: "", addEventListener: nothing, removeEventListener: nothing });
   vi.stubGlobal("window", {
     localStorage: { getItem: (k: string) => kept.get(k) ?? null, setItem: nothing },
     location: { hash: "", origin: "https://purifyapp.net", pathname: "/" },

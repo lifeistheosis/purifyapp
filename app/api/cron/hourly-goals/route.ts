@@ -138,7 +138,7 @@ export async function GET(req: NextRequest) {
       if (run.claimed) {
         console.log(
           "[cron/hourly-goals] reminders",
-          JSON.stringify({ steps: run.steps, web: run.web, native: run.native, campaigns: run.campaigns }),
+          JSON.stringify({ steps: run.steps, web: run.web, native: run.native, campaigns: run.campaigns, night: run.night }),
         );
       }
     } catch (e) {
