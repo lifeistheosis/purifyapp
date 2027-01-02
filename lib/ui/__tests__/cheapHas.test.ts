@@ -71,8 +71,11 @@ describe("a rule on what a group holds names its own class", () => {
       'html[data-reading-mode="parchment"]:has(.tf) [data-mobile-topbar][data-overlay]:not([data-solid]) :is(a, button)',
       "main:has(.rope-page) ~ [data-app-chrome] footer",
       ".group:has(:focus-visible) .row>button",
+      ".hour-time:has(> .hour-field) > :is(.hour-clock, svg)",
     ])
       expect(why(dear), dear).toEqual(["tag"]);
+    // A page has one field for many words, or two: nothing to work out.
+    expect(why(".learn-field:has(.learn-field-clear) > textarea")).toEqual([]);
     // The same in a class of Tailwind's: `[.group:has(…)_&>button]:…`.
     const classes = ["app", "components", "lib"].flatMap(files).filter((f) => /\[[^\]\s"'`]*:has\([^\s"'`]*\)[_>+~&]*[a-z][a-z0-9]*\]:/.test(readFileSync(join(ROOT, f), "utf8")));
     expect(classes).toEqual([]);
