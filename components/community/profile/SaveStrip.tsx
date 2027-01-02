@@ -74,8 +74,8 @@ export function SaveStrip({
       {text}
     </p>
   );
-  // No wider than the strip: with the largest letters a button's words go over two lines.
-  const actions = <div className={cn("flex min-w-0 max-w-full items-center gap-2", brief ? "-ms-2.5 flex-1 justify-between" : "ms-auto")}>{line ? children : drawn.buttons}</div>;
+  // No wider than the strip: with the largest letters the buttons stand one over the other, and ran out of it in German.
+  const actions = <div className={cn("flex min-w-0 max-w-full flex-wrap items-center gap-x-2", brief ? "-ms-2.5 flex-1 justify-between" : "ms-auto justify-end")}>{line ? children : drawn.buttons}</div>;
 
   if (native) {
     return (

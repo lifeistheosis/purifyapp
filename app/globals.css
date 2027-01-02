@@ -10073,8 +10073,10 @@ html.is-native :is(input, textarea, select, [contenteditable]:not([contenteditab
    the first version stopped at the words' own box and the ring ran along the
    first letter of every line. Six pixels stays inside a post card's padding,
    which matters because a card is content-visibility: auto and clips what is
-   drawn outside it. Set and cleared by PressToCopy; nothing else uses it. */
-[data-held] {
+   drawn outside it. Set and cleared by PressToCopy, under a name of its own:
+   as [data-held] it also ringed a prayer carried in Your rule, a day of
+   Today's that waits, and a Wrapped that stands still. */
+[data-press-held] {
  border-radius: 6px;
  background-color: color-mix(in srgb, var(--color-gold) 7%, transparent);
  box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-gold) 7%, transparent);
@@ -11664,6 +11666,11 @@ html[data-look="linen"] {
 }
 html[data-keyboard="up"] .journal-add {
  bottom: 0.75rem;
+}
+/* The line being written comes up clear of the control and of the keys, with room under it: the browser brings it to the
+   very edge of what it may scroll into, and that is this. */
+html[data-keyboard="up"]:has(.journal-add) {
+ scroll-padding-bottom: calc(2.75rem + 0.75rem + 0.75rem);
 }
 /* Behind its own sheet it goes with the rest of the foot, and comes back as
    the sheet leaves ("What stands behind a sheet", above). */

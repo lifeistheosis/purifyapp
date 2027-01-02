@@ -23,6 +23,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 
 import { cn } from "@/lib/cn";
+import { chipIntoRow } from "@/lib/ui/chipIntoRow";
 import { useKeptSweep } from "@/lib/ui/keptSweep";
 import { scrollBehavior } from "@/lib/ui/motion";
 import { useScrollTicks } from "@/lib/ui/scrollTicks";
@@ -81,6 +82,25 @@ export function ChipScroller({
     el.scrollLeft += chip.left - row.left - (row.width - chip.width) / 2;
     measure();
   }, [centerOn, measure, given]);
+
+  // A chip tapped while it is cut at the row's end comes in: what was chosen is read whole.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const bringIn = (e: MouseEvent) => {
+      const { direction, paddingInlineStart } = getComputedStyle(el);
+      const rtl = direction === "rtl";
+      const along = (x: Element) => {
+        const { left, right } = x.getBoundingClientRect();
+        return rtl ? { start: -right, end: -left } : { start: left, end: right };
+      };
+      const chips = [...el.children];
+      const by = chipIntoRow(along(el), chips.map(along), chips.findIndex((c) => c.contains(e.target as Node)), parseFloat(paddingInlineStart) || 0);
+      if (Math.abs(by) >= 1) el.scrollBy({ left: rtl ? -by : by, behavior: scrollBehavior() });
+    };
+    el.addEventListener("click", bringIn);
+    return () => el.removeEventListener("click", bringIn);
+  }, []);
 
   return (
     <div className={cn("relative", className)}>

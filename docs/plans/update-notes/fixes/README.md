@@ -418,3 +418,32 @@ From the gate's run on 124: where "Continue with Google" cannot answer, its line
 **Tried** in the app's export (`walks/six127.mjs`): St. Anthony's nine cards, each rolled to its end before the next, at 360 by 640 with letters at 1.5, in Dark, in Parchment and in Arabic; on its side at 1.3; and at the usual letters, where nothing changed. Tests: `lib/today/__tests__/story.test.ts`, `lib/florilegium/__tests__/gatheringPages.test.ts`, `lib/saints/__tests__/feastIndex.test.ts`.
 
 The Lord's Prayer, its name over Christ's face: gone already with its new page. Prayers' first screen and two of the Wrapped went to their own chats.
+
+## The small finds of Android 128, and the rope (January 2)
+
+Seventeen of the eighteen in `test-builds/check-128.md`; the last, a phone with no room left, was mended by the Wrapped's own chat (`3ab494114b`). And one from the gate on the same build. Each was walked on a phone's page before and after (`walks/found128.mjs`). `frames/found-128.webp`: five of them with larger letters or the keyboard up, each before and after.
+
+| | What was wrong | Cause | Now |
+|---|---|---|---|
+| 1 | A second thin line round a prayer carried in Your rule | Press-to-copy's ring hung on a mark that three other places also use | It has a mark of its own (`data-press-held`) |
+| 2 | With larger letters the name and Play swelled as a chant began | The copies that leave were given the size already made larger, and the phone made it larger again | The phone's letters are taken out first (`lib/chants/fold.ts`) |
+| 3 | About stood at its top after Back | While it sings, About rolls in a box of its own, whose place nobody kept | It is kept, as an open fold's is |
+| 4 | After "Exit focus" no bar at all | The bars had gone while the reader read on in Focus, and nothing told them it was over | All of them stand at once, the words do not move, and reading on takes them away again |
+| 5 | The phone's Back left the journal from its search | It was not told of the search | Back closes it, as Cancel does |
+| 6 | The profile's editor let what was unsaved go | It lived as long as the page | It is kept on the phone for a day, for that account alone. The editor opens with it, and says "You have unsaved changes." with Reset and Save |
+| 7 | "Elise" did not find "Élise"; a nameday could not be taken away | Plain letters compared; no way back from a choice | Accents are forgiven, and a chosen nameday has "Clear" under its days |
+| 8 | A source's writer began with a comma | The name stands on its own line now, the comma had stayed | The name alone |
+| 9 | A link's field on the profile had room for a letter or two | Three things on one line | The name and its Remove have the line under the kind, on a phone of 360 and with larger letters |
+| 10 | "Reflection" and "Ehepartner" ran out of their plates; the day lay over Done | Three to a row whatever the letters; the day was laid over the bar | Fewer to a row when a word needs it (`lib/ui/choiceColumns.ts`). The day stands between the two, and takes two lines rather than either's room |
+| 11 | Psalm 135's small icon stood low | The lines of the other versions, unseen, held room for the tallest | Once it sings and the letters are larger, they hold none |
+| 12 | The Fathers' names ran together | One width for every letter size | As wide as the longest word |
+| 13 | The line being written stood on the edge, under the plus | The browser brings a line to the edge of what it may scroll into, and no more | That edge lies clear of the plus |
+| 14 | The chapters' sheet sank with each letter | As tall as what it found | One that can be searched keeps its full height |
+| 15 | A chip tapped half out of its row stayed so | Nothing moved the row | It comes in, in Arabic too (`lib/ui/chipIntoRow.ts`) |
+| 16 | "Centre" | | "Center" |
+| 17 | The journal's tile on You showed a page's hidden marks | It printed the page as it is stored | The reader's own words, or the page's title |
+| The gate | The rope in German and Georgian with a chant playing, 360 by 780: 13px of the last button under the bar | The words of a prayer are longer there, and only the smallest phones had the closer setting | A screen that finds its words too long takes that setting itself. Every phone and language of `scripts/rope-still-walk.mjs`, with a chant and without: the last button clear of the bar, and nothing to draw up but on the smallest phone (320 by 568) and with a phone on its side, as before |
+
+**Found beside them:** in German at the largest letters "Speichern" ran out of the profile's Save bar: the two buttons stand one over the other there.
+
+**Tests:** `lib/build/__tests__/foundOn128.test.ts`, `lib/profile/__tests__/unsaved.test.ts`, `lib/ui/__tests__/chipIntoRow.test.ts`, `choiceColumns.test.ts`, `scrollAway.test.ts`, `lib/prayers/__tests__/ropeBack.test.ts`.

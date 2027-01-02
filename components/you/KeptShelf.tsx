@@ -35,6 +35,7 @@ import { cn } from "@/lib/cn";
 import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
 import type { LocaleCode } from "@/lib/i18n/locales";
 import type { JournalItem } from "@/lib/journal/feed";
+import { pageText, parsePage } from "@/lib/journal/page";
 import type { SavedItem } from "@/lib/saved/feed";
 import { saintNameOf } from "@/lib/saved/passages";
 import { coverOf, subjectOf, type YouCover } from "@/lib/you/covers";
@@ -73,6 +74,13 @@ export function KeptShelf({
   const { t } = useTranslate();
   const rows = useMemo(() => keptRows(feed), [feed]);
   const newestNote = journal[0] ?? null;
+  // A page's own words, as the journal's list has them: its notebook, its tags and where a verse stands are kept in the same
+  // text, as marks (lib/journal/page.ts). A note on a verse is its words alone.
+  const newestWords = useMemo(() => {
+    if (!newestNote?.record) return newestNote?.body ?? "";
+    const page = parsePage(newestNote.body);
+    return pageText(page, (b) => verseLabel(b.book, b.chapter, b.from)) || page.title;
+  }, [newestNote, verseLabel]);
   const total = feed.length;
 
   /** The newest thing in a group, as its tile names it. */
@@ -156,7 +164,7 @@ export function KeptShelf({
             href="/journal"
             name={t("journal.title")}
             // The newest words written, in the reading serif, as the journal sets them.
-            detail={<span className="font-serif">{newestNote.body.replace(/\s+/g, " ").trim()}</span>}
+            detail={<span className="font-serif">{newestWords.replace(/\s+/g, " ").trim()}</span>}
             count={journal.length}
             cover={null}
             data="journal"

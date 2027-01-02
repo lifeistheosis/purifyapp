@@ -40,6 +40,7 @@ import { gatheringOf } from "@/lib/journal/gatherings";
 import { pageText, parsePage } from "@/lib/journal/page";
 import { useSpace } from "@/lib/onboarding/useSpace";
 import { useIsNative } from "@/lib/platform/native";
+import { useAndroidBack } from "@/lib/platform/useAndroidBack";
 import { matchesQuery } from "@/lib/saved/feed";
 import { useRowsNow } from "@/lib/ui/useRowsNow";
 
@@ -203,6 +204,12 @@ export function JournalFeed({
     flushSync(() => setSearching(true));
     field.current?.focus({ preventScroll: true });
   };
+  const endSearch = () => {
+    setSearching(false);
+    setQuery("");
+  };
+  // The phone's Back closes the search, as Cancel does; it left the journal.
+  useAndroidBack(searching, endSearch);
   const canSearch = items.length > SEARCH_ABOVE;
   const tools = canSearch || chips.length > 2 || notebooks.length > 0;
 
@@ -218,10 +225,7 @@ export function JournalFeed({
               <button
                 type="button"
                 data-journal-search-end=""
-                onClick={() => {
-                  setSearching(false);
-                  setQuery("");
-                }}
+                onClick={endSearch}
                 className="tap-press inline-flex min-h-11 shrink-0 items-center font-sans text-ui font-semibold text-ink"
               >
                 {t("common.cancel")}
