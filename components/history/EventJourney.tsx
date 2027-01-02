@@ -638,7 +638,7 @@ function JourneyStage({
           <div
             ref={fog}
             aria-hidden
-            className="absolute inset-x-0 top-0 h-[42%] bg-gradient-to-b from-night-soft via-night-soft/45 to-transparent opacity-0"
+            className="absolute inset-x-0 top-0 h-[42%] bg-gradient-to-b from-night-soft via-night-soft/45 to-transparent opacity-0 pointer-events-none"
           />
           {/* The step's arrows, painted on the board under its pieces: the city's solid white with a dark edge, the Sultan's a white line round the night, so each reads on land and sea. */}
           {board ? (

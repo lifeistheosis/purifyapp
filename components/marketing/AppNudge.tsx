@@ -270,7 +270,7 @@ function NudgeSheet({
           <div className="relative mx-auto h-[72px] w-[72px] [@media(max-height:550px)]:hidden">
             <span
               aria-hidden
-              className="absolute -inset-6 rounded-full"
+              className="absolute -inset-6 rounded-full pointer-events-none"
               style={{ background: "radial-gradient(closest-side, rgba(255,255,255,0.2), transparent)" }}
             />
             <Image

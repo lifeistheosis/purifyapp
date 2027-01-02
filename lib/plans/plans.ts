@@ -47,6 +47,7 @@
  * Pure: the chapters are named here and read by the reader's own Bible pages.
  */
 
+import { KATHISMATA } from "@/lib/bible/kathismata";
 import MOVABLE from "@/data/calendar/movable-readings.json";
 import { getNewTestament } from "@/lib/bible/books";
 import NATIVITY from "@/data/plans/nativity.json";
@@ -83,11 +84,8 @@ export type ReadingPlan = {
 /** The seasons of the Church's year a plan can belong to. */
 export type Season = "nativity" | "holyweek";
 
-/** The twenty kathismata, first and last psalm, Septuagint numbering. */
-export const KATHISMATA: readonly [number, number][] = [
-  [1, 8], [9, 16], [17, 23], [24, 31], [32, 36], [37, 45], [46, 54], [55, 63], [64, 69], [70, 76],
-  [77, 84], [85, 90], [91, 100], [101, 104], [105, 108], [109, 117], [118, 118], [119, 133], [134, 142], [143, 150],
-];
+/** The twenty kathismata (lib/bible/kathismata.ts, a file of its own so that the books' picker carries no plan). */
+export { KATHISMATA };
 
 function chapters(book: string, count: number): PlanReading[] {
   return Array.from({ length: count }, (_, i) => ({ book, chapter: i + 1 }));

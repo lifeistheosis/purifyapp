@@ -276,7 +276,7 @@ describe("the ••• sheet: the reader's settings, and what stood above the t
     // The Book row did what the chapter's title does since r3-20 A: it opens
     // the books sheet, which the pill holds for both.
     expect(more).not.toContain('t("bible.bookLabel")');
-    expect(more).not.toContain("MobileChapterSheet");
+    expect(more).not.toContain("BookPicker");
     expect(code(SCREEN)).toContain("function TitleOpensBooks");
   });
 

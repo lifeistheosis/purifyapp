@@ -19,9 +19,9 @@ const screens = ["app", "components"]
   .filter((f) => f.endsWith(".tsx") && !f.includes("__tests__"));
 
 describe("a print", () => {
-  it("is given our own drawings and nothing else, in the five places that draw one", () => {
+  it("is given our own drawings and nothing else, in the six places that draw one", () => {
     const places = screens.filter((f) => f !== "components/ui/Print.tsx" && /<Print\b|className="print"/.test(read(f)));
-    expect(places.sort()).toEqual(["components/bible/front/BibleFront.tsx", "components/discover/DoorTiles.tsx", "components/discover/DoorWall.tsx", "components/onboarding/WeekCard.tsx", "components/today/FirstScreen.tsx"]);
+    expect(places.sort()).toEqual(["components/bible/front/BibleFront.tsx", "components/bible/picker/BookPicture.tsx", "components/discover/DoorTiles.tsx", "components/discover/DoorWall.tsx", "components/onboarding/WeekCard.tsx", "components/today/FirstScreen.tsx"]);
     // Discover's doors: the art's own file, in both its kinds.
     expect(read("components/discover/DoorTiles.tsx")).toContain("<Print src={door.art.webp} avif={door.art.avif} at={door.art.focus} />");
     expect(read("components/discover/DoorWall.tsx")).toContain('<Print src={door.art.webp} avif={door.art.avif} at="var(--at)" />');
@@ -30,6 +30,10 @@ describe("a print", () => {
     const front = [...read("components/bible/front/BibleFront.tsx").matchAll(/<Print\b[^>]*>/g)].map((m) => m[0]);
     expect(front.length).toBeGreaterThan(0);
     for (const one of front) expect(one).not.toMatch(/cover|icon|saint/i);
+    // The picker of a book: our open Bible for a book that has no icon, and an icon never printed.
+    const picture = [...read("components/bible/picker/BookPicture.tsx").matchAll(/<Print\b[^>]*>/g)].map((m) => m[0]);
+    expect(picture).toEqual(["<Print src={art.webp} avif={art.avif} at={BOOK_AT} />"]);
+    expect(read("components/bible/picker/BookPicture.tsx")).toContain("const art = ART.bible;");
   });
 
   it("on the first week's card stands for a drawing, and an icon or a cover stays as it is", () => {
