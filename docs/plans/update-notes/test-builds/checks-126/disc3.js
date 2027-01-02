@@ -1,0 +1,6 @@
+// Arranging Discover by thumb: open the list, move a door down by its handle, see that the size follows and the order is kept after going away and coming back
+const res = {}; if (S.a) await S.a.ctx.close(); S.a = null; const a = S.a = await L.open(b, "/discover/", { reader: null, wait: 3200, scale: 2, store: { "purify:level": "practicing", "purify:background": "orthodox" } });
+const order = () => a.page.evaluate(() => [...document.querySelectorAll("[data-door-tiles] > [data-door]")].map((e) => `${e.dataset.door}:${e.dataset.place}`).join(" "));
+res.before = await order(); await a.tap(/^Arrange sections/, { wait: 1300 }); await a.shot("disc3/1-arrange");
+res.inside = await a.page.evaluate(() => { const d = [...document.querySelectorAll("[role=dialog]")].filter((e) => e.checkVisibility()).at(-1) ?? document.querySelector("main"); return [...d.querySelectorAll("button, [role=button], li, [data-handle]")].filter((e) => e.checkVisibility()).slice(0, 40).map((e) => { const r = e.getBoundingClientRect(); return `${e.tagName} ${(e.getAttribute("aria-label") || e.innerText || "").replace(/\n/g, " ").slice(0, 40)} @${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)}x${Math.round(r.height)}`; }); });
+return res;

@@ -19,7 +19,7 @@ describe("a prayer's page", () => {
   const head = read("components/prayers/service/ServiceHeader.tsx");
 
   it("opens on its icon from the screen's top on a phone, melting into the page, and keeps the plate from a tablet up", () => {
-    expect(head).toContain('<div data-prayer-head-picture="" data-carry-into="" className="under-topbar relative -mx-5 -mt-8 w-[calc(100%+2.5rem)] md:hidden">');
+    expect(head).toContain('<div data-prayer-head-picture="" data-carry-into="" className="under-topbar pointer-events-none relative -mx-5 -mt-8 w-[calc(100%+2.5rem)] md:hidden">');
     expect(head).toMatch(/<img src=\{head\.src\}[^>]*className="picture-melt aspect-\[4\/5\] max-h-\[62svh\] w-full object-cover"/);
     expect(head).toContain('<ArtPlate id={artId} size="md" head className="hidden md:block" />');
     // The name stands on the icon's foot.

@@ -2,7 +2,7 @@
 
 **The last one:** January 1, 2027, 19:03 UTC, `74e1dd3ae`, the January update (`before-january/live.md`). His word for it is used up: the next one needs a new "put it live", typed in the Overseer's chat, and a fresh checker's yes on the very tree that goes up. One push a day at most, so January 2 at the earliest.
 
-**The tree:** `after-january-1/round.json`, on `74e1dd3ae`: `8d421fc2c4e97ca06967afbd51511eb4e25bc024`, fifteen rows, dated January 2. Proved whole and read by its checker: **yes** (January 2, 01:14 UTC). It waits for his typed word alone. Its proof and its list: `after-january-1/README.md`.
+**The tree:** `after-january-1/round.json`, on `74e1dd3ae`: `08ea4dbda0ac55c12ad60c61509f0c1d897cb0c6`, sixteen rows, dated January 2. Proved whole and read by its checker: **yes** (January 2, 03:17 UTC). It waits for his typed word alone. Its proof and its list: `after-january-1/README.md`.
 
 ## What it carries
 
@@ -18,14 +18,15 @@
 | The Portuguese Bible, mended by the printed page, with the one narrow door in the apps' guard | The branch's own commit, `9ed0568cd`. Its list says `"version":"6e582e007093"`, as `docs/plans/update-notes/reader/bibles.md` asks | Nothing. His Yes: January 1 |
 | **Today's last card shows Christ's head whole** beside a saying of Abba Isaac's, on every phone: January 4 is the next such day. And on July 16 and May 11 on a tablet and the website | `docs/plans/update-notes/system/today/heads.patch`, with its picture `heads.webp` | Nothing |
 | The round share button on Today's last card stands off a small Father's face on Abba Isaac's days (January 4 the first), on a tablet and the website | The branch's own commit, `ad181074d` | Nothing |
+| Devices: the sign-out goes by the caller's own sign-in | `docs/plans/update-notes/fixes/patches/devices.patch` | Nothing |
 | **January's fasts** | `../theophany-fast/`: two held patches | His priest's word and his own typed yes |
 
 What is not ready stays out: nothing waits for a row that waits for somebody. The front page's small things and its lines in 20 languages are a push of their own, once his priest has answered (`front-page/live.md`). Orthodox History too (`history/`).
 
 ## Before it goes up
 
-1. The tree, proved whole with `scripts/overseer/prove.mjs`: done, January 2, 00:58 UTC, every check yes (`after-january-1/proof.txt`).
-2. A fresh checker on that very tree: yes, January 2, 01:14 UTC (`after-january-1/check.md`). On another day than January 2 the dates and the id are made anew, and both steps are done again.
+1. The tree, proved whole with `scripts/overseer/prove.mjs`: done, January 2, 03:05 UTC, every check yes (`after-january-1/proof.txt`).
+2. A fresh checker on that very tree: yes, January 2, 03:17 UTC (`after-january-1/check.md`). On another day than January 2 the dates and the id are made anew, and both steps are done again.
 3. The steps around the push and after it: `scripts/overseer/README.md`.
 
 ## What must go together

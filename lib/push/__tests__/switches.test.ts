@@ -30,12 +30,19 @@ const s = vi.hoisted(() => ({
   route: "ok" as "ok" | "offline" | 500,
   profile: { pushCommunity: false, pushShop: false, pushUpdates: false } as Record<string, boolean>,
   profileAnswers: true,
+  /** A build for Ven's own phone, where a browser may be here for an alert alone (lib/push/alerts.ts, forAlertsAlone). */
+  testBuild: true,
   /** Everything asked, in order. */
   log: [] as string[],
 }));
 
 vi.mock("@/lib/supabase/localSession", () => ({ readLocalSessionUser: () => s.user }));
 vi.mock("@/lib/platform/native", () => ({ isNativeClient: () => false, nativePlatform: () => null }));
+vi.mock("@/lib/build/testBuild", () => ({
+  get TEST_BUILD() {
+    return s.testBuild;
+  },
+}));
 vi.mock("../vapid", () => ({ browserVapidKey: () => ({ ok: true, value: "BAAA" }) }));
 vi.mock("@/lib/supabase/client", () => ({
   createClient: () => ({
@@ -90,6 +97,7 @@ beforeEach(() => {
     route: "ok",
     profile: { pushCommunity: false, pushShop: false, pushUpdates: false },
     profileAnswers: true,
+    testBuild: true,
     log: [],
   });
   const push = {
@@ -305,5 +313,43 @@ describe("letting this browser go", () => {
     s.profileAnswers = false;
     await letGoIfIdle();
     expect(row()).toEqual({ morning: null, evening: null });
+  });
+});
+
+describe("until the privacy page says that a browser is kept for the alerts too", () => {
+  beforeEach(() => {
+    s.testBuild = false;
+  });
+
+  it("is not brought for an alert alone: the row says how it comes, and the browser asks nothing", async () => {
+    expect(await turnAlert("pushShop", true)).toEqual({ ok: false, line: "notices.withPrayer" });
+    expect(s.log).not.toContain("the browser's question");
+    expect(s.rows.size).toBe(0);
+    expect(s.profile.pushShop).toBe(false);
+  });
+
+  it("says that the browser blocks them where it does, since no prayer would bring it either", async () => {
+    s.permission = "denied";
+    expect(await turnAlert("pushShop", true)).toEqual({ ok: false, line: "ui.notificationsAreBlockedAtThe" });
+  });
+
+  it("takes an alert beside a prayer, or where the reader's phone has the app", async () => {
+    await setReminder("evening", true);
+    expect((await turnAlert("pushShop", true)).ok).toBe(true);
+    expect(row()).toEqual({ morning: null, evening: "21:00" });
+    await setReminder("evening", false);
+    await letGoIfIdle();
+    s.phones = [{ user_id: "anna", platform: "android" }];
+    expect((await turnAlert("pushUpdates", true)).ok).toBe(true);
+    expect(s.rows.size).toBe(0);
+  });
+
+  it("is let go with the last prayer, whatever alert is on", async () => {
+    await setReminder("morning", true);
+    await turnAlert("pushShop", true);
+    await setReminder("morning", false);
+    await letGoIfIdle();
+    expect(s.log).toContain("browser let go");
+    expect(s.subscription).toBeNull();
   });
 });
