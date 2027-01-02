@@ -73,7 +73,7 @@ for (const at of ["/discover/", "/prayers/", "/about/"]) {
 }
 await fresh(page, "/", kept);
 await firstTouch(page, cdp);
-const save = page.locator(".vod-acts button").first();
+const save = page.locator(".vod-acts .vod-act").first();
 await save.scrollIntoViewIfNeeded();
 await page.waitForTimeout(700);
 await step("Save on the verse of the day", () => save);
