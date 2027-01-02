@@ -158,6 +158,17 @@ describe("the story of Purify Wrapped", () => {
     expect(last(from("catholic"))).toBe("Glory to God for all things.");
     expect(last(from("protestant"))).toBe("Thanks be to God.");
     expect(last(from("none"))).toBe("Thank you for being here.");
+    // Who did not say where they come from is not told that they are new to it, nor where to go on a Sunday.
+    for (const who of [anybody, from(null), from("prefer-not", null)]) {
+      expect(who.faith).toBe("unsaid");
+      const words = wordsOf(tell(who));
+      expect(words).toContain("The last words of St.\u00a0John Chrysostom.");
+      for (const k of ["last.open", "last.parish", "ours.other", "prayed.yours"]) expect(words).not.toContain(WORDS[`wrappedNew.${k}`].replace(/.*\{day\}, /, ""));
+    }
+    // Who picked their Church has said it, and is at home in it.
+    const ours = whoOf({ background: null, level: null, returning: false, aim: null, church: true });
+    expect([ours.faith, ours.goes]).toEqual(["orthodox", true]);
+    expect(whoOf({ background: "protestant", level: "inquirer", returning: false, aim: null, church: true }).faith).toBe("protestant");
     // A prayer rope and its knots stand before who knows what it is.
     const rope = (who: Who) => wordsOf(tell(who)).includes("knot");
     expect(rope(from("orthodox"))).toBe(true);

@@ -244,7 +244,7 @@ export function storyOf({ year, away = false, who, purify, pictures }: Telling, 
       hold: 3600,
       sweep: true,
       tick: "medium",
-      line: t(`${W}ours.${who.faith}`, { day: say.day(FIRST_DAY) }),
+      line: t(`${W}ours.${who.faith === "unsaid" ? "orthodox" : who.faith}`, { day: say.day(FIRST_DAY) }),
       over: [{ kind: "cross", at: scenery.MARK_CROSS }],
     }),
   );
@@ -269,9 +269,10 @@ export function storyOf({ year, away = false, who, purify, pictures }: Telling, 
     protestant: () => beat(scenery.openBook(), t(`${W}last.thanks`)),
     christian: () => beat(scenery.fish(), t(`${W}last.thanks`)),
     other: () => beat(scenery.lamp(), t(`${W}last.you`)),
+    unsaid: () => beat(scenery.lamp(), t(`${W}last.glory`)),
   }[who.faith]();
-  const line = away ? "away" : `last.${who.returning ? "back" : who.faith === "orthodox" && who.goes ? "chrysostom" : who.faith === "other" ? "open" : "parish"}`;
-  scene("last", { ...last, ms: flight(2600), sweep: true, tick: "medium", words: { ...last.words!, line: t(`${W}${line}`) } });
+  const line = away ? "away" : `last.${who.returning ? "back" : (who.faith === "orthodox" && who.goes) || who.faith === "unsaid" ? "chrysostom" : who.faith === "other" ? "open" : "parish"}`;
+  scene("last", { ...last, ms: flight(2600), sweep: true, tick: "medium", words: { ...last.words!, line: whole(t(`${W}${line}`)) } });
 
   // And the look of 2026 is theirs: the same stones by day, and for its floor their own year (./stones/day.ts). Whose year
   // could not be reached is asked for it again instead.
