@@ -69,10 +69,10 @@ describe("previous and next, for the Bible read aloud", () => {
     expect(steps).toContain("chapterSteps(playing.book, playing.chapter, hasReadAloud)");
     expect(steps).toContain("void startReading(to.book, to.chapter,");
     expect(read("lib/readAloud/play.ts")).toContain("rate: readSpeed(),");
-    // Listen and the reading that rolls on use the same one: Heart's
-    // recording through startReading, the only voice (his word of 2026-11-16).
+    // Listen and the reading that rolls on use the same one, in the words the
+    // page shows and only where a recorded voice has read them (N35).
     expect(read("components/bible/ReadAloud.tsx")).toContain('import { listenToChapter } from "@/lib/readAloud/play";');
-    expect(read("lib/readAloud/play.ts")).toMatch(/if \(o\.bible \|\| !hasReadAloud\(o\.book, o\.chapter\)\) return false;\s*await startReading\(o\.book, o\.chapter, o\.title, o\.t\);/);
+    expect(read("lib/readAloud/play.ts")).toMatch(/const text = textShown\(o\.bible\);\s*if \(!text \|\| !takeFor\(o\.book, o\.chapter, text\)\) return false;\s*await startReading\(o\.book, o\.chapter, o\.title, o\.t, text\);/);
     // No step to a chapter Heart has not read: the phone's voice that stepped to every chapter is gone.
     expect(steps).not.toContain("() => true");
   });

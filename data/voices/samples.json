@@ -1,0 +1,7 @@
+{
+ "note": "One verse in each voice, for choosing among them: public/audio/listen/voices/. Written by scripts/voices/samples.py; do not edit by hand.",
+ "text": "Come unto me, all ye that labour and are heavy laden, and I will give you rest.",
+ "voices": {
+  "heart": {"file": "heart-ea9aa739", "s": 4.48, "at": [15, 41, 59, 101, 117, 131, 151, 199, 207, 219, 241, 321, 337, 349, 359, 373, 387, 413], "wave": "5jzwmtn90mttprnhmfjemjblkpkhb99111lstnhomjk8"}
+ }
+}

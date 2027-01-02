@@ -22,13 +22,15 @@ import { Pause } from "@/components/ui/icons/Pause";
 import { Play } from "@/components/ui/icons/Play";
 import { nextChapter } from "@/lib/bible/books";
 import type { DownloadableBible } from "@/lib/bible/downloads/catalog";
-import { hasReadAloud, readAloudManifest, readingOfSrc, useHasReadAloud, verseAt, type ReadAloudManifest } from "@/lib/readAloud/chapters";
+import { readAloudManifest, readingOfSrc, takeOfSrc, verseAt, type ReadAloudManifest } from "@/lib/readAloud/chapters";
 import { listenToChapter } from "@/lib/readAloud/play";
 import { askToListenAt, readingCame, takeListenAsk } from "@/lib/readAloud/rollOn";
 import { currentTimeNow, pause, play, usePersistentAudio } from "@/lib/prayers/persistentAudioStore";
 import { cn } from "@/lib/cn";
 import { heardAsReadings } from "@/lib/readings/listen";
 import { goToReadingPlace, inReadingZone, visibleBand } from "@/lib/ui/readingPlace";
+import { takeFor, useTakeFor } from "@/lib/voices/reads";
+import { textShown } from "@/lib/voices/voices";
 
 import { ReaderPill } from "./ReaderPill";
 import { useDayReading } from "./useDayReading";
@@ -38,31 +40,27 @@ const HANDS_OFF_MS = 4000;
 
 /**
  * Whether the player holds this chapter, in the Bible the page shows it in.
- * The recording (the English) by the chapter it reads, not by its address
- * (1.9): the address changes when the chapter is saved to the phone while it
- * plays (the week's readings can save today's on opening,
- * lib/readAloud/week.ts), and by address the page then lost it, Listen
- * offered again, the verse no longer following the voice, and no rolling on
- * into the next chapter. Never a chapter shown in a downloaded Bible: Heart
- * reads the English.
+ * By the chapter and the words it reads, not by its address (1.9): the address
+ * changes when the chapter is saved to the phone while it plays (the week's
+ * readings can save today's on opening, lib/readAloud/week.ts), and by address
+ * the page then lost it, Listen offered again, the verse no longer following
+ * the voice, and no rolling on into the next chapter. Whichever voice reads
+ * it (N35). Never a chapter shown in a Bible no voice reads.
  */
-function useThisChapter(book: string, chapter: number, bible: string | null = null) {
+function useThisChapter(book: string, chapter: number, bible: DownloadableBible | null) {
   const audio = usePersistentAudio();
   const reading = readingOfSrc(audio.src);
-  const loaded = !bible && reading?.book === book && reading.chapter === chapter;
+  const loaded = reading?.book === book && reading.chapter === chapter && takeOfSrc(audio.src)?.text === textShown(bible);
   return { audio, loaded, playing: loaded && audio.playing };
 }
 
 /**
- * Whether a chapter can be listened to: the English where Heart's recording
- * of it is (lib/readAloud/chapters.ts, the New Testament today), the only
- * voice since his word of 2026-11-16 (about 22:35 UTC: "only leave one the
- * standard prerecorded voices"). Never over a downloaded Bible, which Heart
- * does not read.
+ * Whether a chapter can be listened to: where a recorded voice has read it in
+ * the words the page shows (lib/voices/reads.ts). The King James's New
+ * Testament today; never over a downloaded Bible that no voice reads.
  */
 function useListens(book: string, chapter: number, bible: DownloadableBible | null): boolean {
-  const recorded = useHasReadAloud(book, chapter);
-  return !bible && recorded;
+  return useTakeFor(book, chapter, textShown(bible)) !== null;
 }
 
 /**
@@ -76,10 +74,10 @@ function useListens(book: string, chapter: number, bible: DownloadableBible | nu
  */
 export function ListenButton({ book, chapter, bookName, bible = null }: { book: string; chapter: number; bookName: string; bible?: DownloadableBible | null }) {
   const { t } = useTranslate();
-  const { loaded, playing } = useThisChapter(book, chapter, bible?.id ?? null);
+  const { loaded, playing } = useThisChapter(book, chapter, bible);
   const [busy, setBusy] = useState(false);
   const available = useListens(book, chapter, bible);
-  const day = useDayReading(book, chapter);
+  const day = useDayReading(book, chapter, textShown(bible));
   if (!available) return null;
 
   const start = async () => {
@@ -136,14 +134,14 @@ export function ReadAloudPillButton({
   chapter: number;
   title: string;
   wordGivesWay?: boolean;
-  /** The downloaded Bible the page shows the chapter in: no Listen over it, since Heart reads the English. */
+  /** The downloaded Bible the page shows the chapter in: no Listen over it where no voice reads its words. */
   bible?: DownloadableBible | null;
 }) {
   const { t } = useTranslate();
-  const { loaded, playing } = useThisChapter(book, chapter, bible?.id ?? null);
+  const { loaded, playing } = useThisChapter(book, chapter, bible);
   const [busy, setBusy] = useState(false);
   const available = useListens(book, chapter, bible);
-  const day = useDayReading(book, chapter);
+  const day = useDayReading(book, chapter, textShown(bible));
   if (!available) return null;
 
   const toggle = async () => {
@@ -197,13 +195,12 @@ export function ReadAloudPillButton({
 export function ReadAloudFollow({ book, chapter, bible = null }: { book: string; chapter: number; bible?: DownloadableBible | null }) {
   const { t } = useTranslate();
   const router = useRouter();
-  const bibleId = bible?.id ?? null;
-  const { audio, loaded, playing } = useThisChapter(book, chapter, bibleId);
+  const text = textShown(bible);
+  const { audio, loaded, playing } = useThisChapter(book, chapter, bible);
   const manifest = useRef<ReadAloudManifest | null>(null);
   const lastHand = useRef(0);
   // The website's list can name this chapter after the screen opened (in the apps): the effects below run again then.
   const available = useListens(book, chapter, bible);
-  const recorded = useHasReadAloud(book, chapter) && !bible;
 
   // Arriving from a reading that ended, or the player's next or previous: this chapter's reading goes on, read as it is read here.
   useEffect(() => {
@@ -219,28 +216,38 @@ export function ReadAloudFollow({ book, chapter, bible = null }: { book: string;
   useEffect(() => {
     if (!ended || heardAsReadings(audio.src)) return;
     const next = nextChapter(book, chapter);
-    if (!next || !hasReadAloud(next.slug, next.chapter)) return;
+    if (!next || !takeFor(next.slug, next.chapter, text)) return;
     if (!askToListenAt(next.slug, next.chapter)) return;
     router.push(`/bible/${next.slug}/${next.chapter}`);
-  }, [ended, audio.src, book, chapter, router]);
+  }, [ended, audio.src, text, book, chapter, router]);
 
+  // Each voice says the verses at times of its own (N35): the timings of the recording that is heard.
+  const heard = loaded ? audio.src : null;
   useEffect(() => {
-    if (!recorded) return;
+    const take = takeOfSrc(heard);
+    if (!take) return;
     let alive = true;
-    void readAloudManifest(book, chapter).then((m) => {
+    void readAloudManifest(book, chapter, take).then((m) => {
       if (alive) manifest.current = m;
     });
+    return () => {
+      alive = false;
+      manifest.current = null;
+    };
+  }, [book, chapter, heard]);
+
+  useEffect(() => {
+    if (!available) return;
     const hand = () => {
       lastHand.current = performance.now();
     };
     window.addEventListener("wheel", hand, { passive: true });
     window.addEventListener("touchmove", hand, { passive: true });
     return () => {
-      alive = false;
       window.removeEventListener("wheel", hand);
       window.removeEventListener("touchmove", hand);
     };
-  }, [book, chapter, recorded]);
+  }, [available]);
 
   useEffect(() => {
     if (!playing) return;

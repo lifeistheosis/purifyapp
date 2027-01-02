@@ -13,10 +13,11 @@
 //  - B, at rest (the top of the chapter, or after a scroll up): one card in
 //    two rows. The player above it, the cover, the title over how far it has
 //    played, and Play or Pause; the chapter below it, its arrows and its
-//    name, then Speed (a chapter read aloud only, as in Now Playing: a chant
+//    name, then who reads it (N35: the voice's name, and a tap chooses
+//    another), Speed (a chapter read aloud only, as in Now Playing: a chant
 //    is never sped up) and the sleep timer. Where this chapter has a reading
-//    that is not the one loaded, Listen takes Speed's place. A tap on the
-//    cover or the title opens Now Playing, which holds everything else.
+//    that is not the one loaded, Listen takes their place. A tap on the cover
+//    or the title opens Now Playing, which holds everything else.
 //  - C, while the reader reads on (lib/ui/scrollAway.ts) and in focus mode:
 //    the card draws in to a small pill, the cover, Play or Pause, and the
 //    time, and comes down to the foot with the tab bar. The chapter moves to
@@ -45,6 +46,7 @@ import { Headphones } from "@/components/ui/icons/Headphones";
 import { Pause } from "@/components/ui/icons/Pause";
 import { Play } from "@/components/ui/icons/Play";
 import { Timer } from "@/components/ui/icons/Timer";
+import { Voice } from "@/components/ui/icons/Voice";
 import { cn } from "@/lib/cn";
 import { textDir } from "@/lib/i18n/textDir";
 import { noteCarryFrom } from "@/lib/player/carry";
@@ -55,6 +57,8 @@ import { playingOf } from "@/lib/player/steps";
 import { pause, play, setRate, usePersistentAudio } from "@/lib/prayers/persistentAudioStore";
 import { emWidth } from "@/lib/reading/coverText";
 import { noteFootMoved } from "@/lib/ui/scrollAway";
+import { useVoiceName } from "@/lib/voices/reads";
+import { openVoices } from "@/lib/voices/sheet";
 
 /**
  * A step through the text from the dock's row: a link (a chapter of the
@@ -229,6 +233,7 @@ export function ReaderDock({
   const toggleLabel = audio.playing ? t("prayers.pause") : t("prayers.play");
   // Speed is a chapter read aloud's alone, as in Now Playing (lib/player/speed.ts).
   const speedShown = playingOf(audio.src)?.kind === "chapter";
+  const voice = useVoiceName(audio.src);
   const speed = speedText(audio.rate, locale);
   const longestSpeed = SPEEDS.map((s) => speedText(s, locale)).reduce((a, b) => (b.length > a.length ? b : a));
   const total = audio.duration > 0 ? `/ ${clock(audio.duration)}` : null;
@@ -355,24 +360,39 @@ export function ReaderDock({
                     {t("readAloud.listen")}
                   </button>
                 ) : speedShown ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const step = nextSpeed(audio.rate);
-                      saveSpeed(step);
-                      setRate(step);
-                    }}
-                    aria-label={`${t("player.speed")}: ${speed}`}
-                    className={cn(
-                      "tap-press hit-44 grid min-h-8 shrink-0 place-items-center rounded-pill px-2 tabular-nums *:[grid-area:1/1]",
-                      audio.rate === 1 ? "text-paper/60" : "text-paper",
-                    )}
-                  >
-                    {/* The room of the longest speed, at every speed: as wide as "1×", the button went down a line at
-                        "1.25×" on a small phone, away from the thumb that had pressed it. */}
-                    <span aria-hidden className="invisible font-semibold">{longestSpeed}</span>
-                    <span className={cn(audio.rate !== 1 && "font-semibold")}>{speed}</span>
-                  </button>
+                  <>
+                    {voice ? (
+                      <button
+                        type="button"
+                        data-voice-door=""
+                        onClick={() => openVoices()}
+                        aria-haspopup="dialog"
+                        aria-label={`${t("voices.title")}: ${voice}`}
+                        className="tap-press hit-44 flex min-h-8 shrink-0 items-center gap-1.5 rounded-pill px-2 text-ink"
+                      >
+                        <Voice size={17} className="shrink-0" />
+                        <bdi>{voice}</bdi>
+                      </button>
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const step = nextSpeed(audio.rate);
+                        saveSpeed(step);
+                        setRate(step);
+                      }}
+                      aria-label={`${t("player.speed")}: ${speed}`}
+                      className={cn(
+                        "tap-press hit-44 grid min-h-8 shrink-0 place-items-center rounded-pill px-2 tabular-nums *:[grid-area:1/1]",
+                        audio.rate === 1 ? "text-paper/60" : "text-paper",
+                      )}
+                    >
+                      {/* The room of the longest speed, at every speed: as wide as "1×", the button went down a line at
+                          "1.25×" on a small phone, away from the thumb that had pressed it. */}
+                      <span aria-hidden className="invisible font-semibold">{longestSpeed}</span>
+                      <span className={cn(audio.rate !== 1 && "font-semibold")}>{speed}</span>
+                    </button>
+                  </>
                 ) : null}
                 <button
                   type="button"

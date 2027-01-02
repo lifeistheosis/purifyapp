@@ -1,9 +1,11 @@
 import { useSyncExternalStore } from "react";
 
 import bundled from "@/data/readAloud/index.json";
+import others from "@/data/readAloud/takes.json";
 import { streamedUrl } from "@/lib/media/streamed";
 import { isNativeClient } from "@/lib/platform/native";
 import type { CaptionSource } from "@/lib/prayers/persistentAudioStore";
+import { FIRST_TAKE, FIRST_VOICE, takeFolder, takeOfFolder, VOICES, type Take } from "@/lib/voices/voices";
 
 import { savedSrc } from "./offline";
 
@@ -24,15 +26,20 @@ import { savedSrc } from "./offline";
  * chapter read after an app was built still gets Listen. Both are written by
  * scripts/read-aloud-index.mjs from the files themselves.
  *
- * Free for every reader, in one voice: Kokoro's "Heart", John 1's, the only
- * voice since his word of 2026-11-16 (about 22:35 UTC: "only leave one the
- * standard prerecorded voices"; the Premium voices of 2026-10-15 are dropped).
+ * Free for every reader in Kokoro's "Heart", John 1's. She was the only voice
+ * from his word of 2026-11-16 ("only leave one the standard prerecorded
+ * voices") until N35: a TAKE (lib/voices/voices.ts) is another voice's reading,
+ * or a reading of another Bible's words, and each has its own recording, its
+ * own timings and its own list of chapters. Which one a chapter is heard in is
+ * lib/voices/reads.ts's to say; here every address takes the take it is asked
+ * for, and Heart's King James where none is named.
  */
 export type ReadAloudVerse = { n: number; at: number; end: number; text?: string };
 export type ReadAloudManifest = { voice: string; seconds: number; verses: ReadAloudVerse[] };
 
-/** Where the website keeps the list of chapters that have a reading. */
+/** Where the website keeps the list of chapters that have a reading, and the other takes' lists, by their folders. */
 export const READ_ALOUD_INDEX = "/audio/read/index.json";
+export const READ_ALOUD_TAKES = "/audio/read/takes.json";
 
 /**
  * Where the recordings are (1.8): Purify's own bucket on Cloudflare R2, at
@@ -48,10 +55,27 @@ export const READ_ALOUD_INDEX = "/audio/read/index.json";
  */
 export const READ_ALOUD_RECORDINGS = "https://audio.purifyapp.net/read";
 
-/** A chapter's recording in the bucket, the same address on the website and in the apps. */
-export function readAloudRecording(book: string, chapter: number): string {
-  return `${READ_ALOUD_RECORDINGS}/${book}/${chapter}.mp3`;
+/** Where a take's files for a chapter are on the website, without their ending. */
+function takePath(book: string, chapter: number, take: Take): string {
+  const folder = takeFolder(take);
+  return `/audio/read/${folder ? `${folder}/` : ""}${book}/${chapter}`;
 }
+
+/**
+ * A chapter's recording: Heart's King James in the bucket, the same address on
+ * the website and in the apps. The other takes are heard from the website's own
+ * folder (in a build for Ven's phone, the app's copy of it) until he has said
+ * where the whole of them may be kept (docs/plans/v2.1/voices.md).
+ */
+export function readAloudRecording(book: string, chapter: number, take: Take = FIRST_TAKE): string {
+  return takeFolder(take) ? streamedUrl(`${takePath(book, chapter, take)}.mp3`) : `${READ_ALOUD_RECORDINGS}/${book}/${chapter}.mp3`;
+}
+
+const RECORDING = new RegExp(
+  `/(?:audio/)?read/((?:(?:${VOICES.map((v) => v.id)
+    .filter((id) => id !== FIRST_VOICE)
+    .join("|")})/)?(?:web/)?)([a-z0-9-]+)/(\\d+)\\.mp3(?:$|\\?)`,
+);
 
 /**
  * The chapter a recording reads, from its address: the bucket's
@@ -61,8 +85,14 @@ export function readAloudRecording(book: string, chapter: number): string {
  * (1.8, lib/player/steps.ts).
  */
 export function readingOfSrc(src: string | null): { book: string; chapter: number } | null {
-  const m = src ? /\/(?:audio\/)?read\/([a-z0-9-]+)\/(\d+)\.mp3(?:$|\?)/.exec(src) : null;
-  return m ? { book: m[1], chapter: Number(m[2]) } : null;
+  const m = src ? RECORDING.exec(src) : null;
+  return m ? { book: m[2], chapter: Number(m[3]) } : null;
+}
+
+/** Who reads in a recording, and which Bible's words, from its address: null where it is no chapter's. */
+export function takeOfSrc(src: string | null): Take | null {
+  const m = src ? RECORDING.exec(src) : null;
+  return m ? takeOfFolder(m[1].replace(/\/$/, "")) : null;
 }
 
 /** The book a playing chapter belongs to, from its address (readingOfSrc). */
@@ -70,68 +100,96 @@ export function bookOfSrc(src: string | null): string | null {
   return readingOfSrc(src)?.book ?? null;
 }
 
-const CARRIED: ReadonlySet<string> = new Set(bundled as string[]);
-let chapters: ReadonlySet<string> = CARRIED;
+/** The chapters there are, by the folder of their take ("" for Heart's King James). */
+type Lists = ReadonlyMap<string, ReadonlySet<string>>;
+const CARRIED: Lists = new Map([
+  ["", new Set(bundled as string[])],
+  ...Object.entries(others as Record<string, string[]>).map(([folder, list]) => [folder, new Set(list)] as const),
+]);
+let lists: Lists = CARRIED;
 const listeners = new Set<() => void>();
 let asked = false;
 
+/** What the website says it has now, added to what is known. Only well formed keys are taken, and a key is only ever added. */
+function add(folder: string, list: unknown): void {
+  if (!Array.isArray(list) || !takeOfFolder(folder)) return;
+  const had = lists.get(folder);
+  const merged = new Set(had);
+  for (const key of list) if (typeof key === "string" && /^[a-z0-9-]+\/\d{1,3}$/.test(key)) merged.add(key);
+  if (merged.size === (had?.size ?? 0)) return;
+  lists = new Map(lists).set(folder, merged);
+  for (const changed of listeners) changed();
+}
+
 /**
- * In the apps, ask the website once which chapters have a reading now. The
- * build's own list stands until the answer comes, and stands alone offline.
- * Only well formed keys are taken, and a key is only ever added.
+ * In the apps, ask the website once which chapters have a reading now, in every
+ * take. The build's own lists stand until the answer comes, and stand alone
+ * offline.
  */
 function askTheWebsite(): void {
   if (asked || typeof window === "undefined" || !isNativeClient()) return;
   asked = true;
-  fetch(streamedUrl(READ_ALOUD_INDEX, true), { cache: "no-cache" })
-    .then((r) => (r.ok ? (r.json() as Promise<unknown>) : null))
-    .then((list) => {
-      if (!Array.isArray(list)) return;
-      const merged = new Set(chapters);
-      for (const key of list) if (typeof key === "string" && /^[a-z0-9-]+\/\d{1,3}$/.test(key)) merged.add(key);
-      if (merged.size === chapters.size) return;
-      chapters = merged;
-      for (const changed of listeners) changed();
-    })
-    .catch(() => {});
+  const ask = (path: string, take: (answer: unknown) => void) =>
+    fetch(streamedUrl(path, true), { cache: "no-cache" })
+      .then((r) => (r.ok ? (r.json() as Promise<unknown>) : null))
+      .then(take)
+      .catch(() => {});
+  void ask(READ_ALOUD_INDEX, (list) => add("", list));
+  void ask(READ_ALOUD_TAKES, (all) => {
+    if (all && typeof all === "object") for (const [folder, list] of Object.entries(all)) add(folder, list);
+  });
 }
 
-export function hasReadAloud(book: string, chapter: number): boolean {
-  return chapters.has(`${book}/${chapter}`);
+export function hasReadAloud(book: string, chapter: number, take: Take = FIRST_TAKE): boolean {
+  return lists.get(takeFolder(take))?.has(`${book}/${chapter}`) ?? false;
+}
+
+/** How many chapters a take has. */
+export function chaptersRead(take: Take): number {
+  return lists.get(takeFolder(take))?.size ?? 0;
+}
+
+/** Be told when the website names a chapter this build does not; the first who asks sends for its lists. */
+export function onChaptersRead(changed: () => void): () => void {
+  listeners.add(changed);
+  askTheWebsite();
+  return () => {
+    listeners.delete(changed);
+  };
+}
+
+/** Whether this build itself lists Heart's King James of a chapter, whatever the website has said since: what a page is first drawn by. */
+export function wasCarried(book: string, chapter: number): boolean {
+  return CARRIED.get("")?.has(`${book}/${chapter}`) ?? false;
 }
 
 /** hasReadAloud for a component, which draws again once the website's list names the chapter. */
 export function useHasReadAloud(book: string, chapter: number): boolean {
   return useSyncExternalStore(
-    (changed) => {
-      listeners.add(changed);
-      askTheWebsite();
-      return () => {
-        listeners.delete(changed);
-      };
-    },
+    onChaptersRead,
     () => hasReadAloud(book, chapter),
-    () => CARRIED.has(`${book}/${chapter}`),
+    () => wasCarried(book, chapter),
   );
 }
 
 /**
  * A chapter's recording: the bucket's (readAloudRecording); in the apps, the
  * copy saved on the phone when the reader saved its book for offline
- * listening (lib/readAloud/offline.ts).
+ * listening (lib/readAloud/offline.ts), which is Heart's.
  */
-export function readAloudSrc(book: string, chapter: number, native: boolean = isNativeClient()): string {
-  return (native ? savedSrc(book, chapter) : null) ?? readAloudRecording(book, chapter);
+export function readAloudSrc(book: string, chapter: number, native: boolean = isNativeClient(), take: Take = FIRST_TAKE): string {
+  return (native && !takeFolder(take) ? savedSrc(book, chapter) : null) ?? readAloudRecording(book, chapter, take);
 }
 
 const manifests = new Map<string, Promise<ReadAloudManifest | null>>();
 
-export function readAloudManifest(book: string, chapter: number): Promise<ReadAloudManifest | null> {
-  const key = `${book}/${chapter}`;
+/** A chapter's timings in a take: each voice says each verse at a time of its own. */
+export function readAloudManifest(book: string, chapter: number, take: Take = FIRST_TAKE): Promise<ReadAloudManifest | null> {
+  const key = takePath(book, chapter, take);
   let p = manifests.get(key);
   if (!p) {
-    const saved = isNativeClient() ? savedSrc(book, chapter, "json") : null;
-    const asked = fetch(saved ?? streamedUrl(`/audio/read/${book}/${chapter}.json`))
+    const saved = isNativeClient() && !takeFolder(take) ? savedSrc(book, chapter, "json") : null;
+    const asked = fetch(saved ?? streamedUrl(`${key}.json`))
       .then((r) => (r.ok ? (r.json() as Promise<ReadAloudManifest>) : null))
       .catch(() => null);
     p = asked;
@@ -143,6 +201,15 @@ export function readAloudManifest(book: string, chapter: number): Promise<ReadAl
     });
   }
   return p;
+}
+
+/**
+ * The same verse in another take's recording of the chapter: where it starts there, when this one is at `t`. So a reading
+ * goes on in another voice from the first word of the verse it was at (N35).
+ */
+export function sameVerseIn(from: ReadAloudManifest, into: ReadAloudManifest, t: number): number {
+  const n = verseAt(from, t);
+  return into.verses.find((v) => v.n === n)?.at ?? 0;
 }
 
 /**
