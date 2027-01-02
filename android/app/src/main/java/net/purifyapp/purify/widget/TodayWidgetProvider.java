@@ -206,15 +206,24 @@ public abstract class TodayWidgetProvider extends PurifyWidgetProvider {
                 name = pen.fit(saint, 28, share == 0.5f ? 15 : 12, WidgetPen.STRONG, pen.look.ink, pen.w - 2 * pad, foot - fast - 10 - (pad + tall + 14), 4);
                 if (name.whole()) break;
             }
-            float across = Math.min(tall * 0.8f, pen.w * 0.44f);
-            plate(pen, pen.box(pad, pad, across, tall));
-            float start = pad + across + 16;
-            float room = pen.w - start - pad;
-            float top = pad;
-            pen.put(pen.figure(String.valueOf(now.get(Calendar.DAY_OF_MONTH)), 72, pen.look.ink, room), start, top - 8);
-            WidgetPen.Words when = pen.fit(WidgetFaces.weekdayLong(context, now) + "\n" + WidgetFaces.month(context, now), 17, 12, WidgetPen.REGULAR, pen.look.quiet, room, 60, 3);
-            pen.put(when, start, top + 66);
-            top = pad + tall + 14;
+            String number = String.valueOf(now.get(Calendar.DAY_OF_MONTH));
+            String says = WidgetFaces.weekdayLong(context, now) + "\n" + WidgetFaces.month(context, now);
+            if (icon.none()) {
+                // Without an icon the day's number takes its place: a calendar's leaf beside it would say the day twice.
+                float room = pen.w - 2 * pad;
+                WidgetPen.Words when = pen.fit(says, 17, 12, WidgetPen.REGULAR, pen.look.quiet, room, 60, 3);
+                WidgetPen.Words figure = pen.figure(number, (tall - when.height()) * 0.94f, pen.look.ink, room);
+                pen.put(figure, pad, pad - figure.size * 0.11f);
+                pen.put(when, pad, pad + tall - when.height());
+            } else {
+                float across = Math.min(tall * 0.8f, pen.w * 0.44f);
+                plate(pen, pen.box(pad, pad, across, tall));
+                float start = pad + across + 16;
+                float room = pen.w - start - pad;
+                pen.put(pen.figure(number, 72, pen.look.ink, room), start, pad - 8);
+                pen.put(pen.fit(says, 17, 12, WidgetPen.REGULAR, pen.look.quiet, room, 60, 3), start, pad + 66);
+            }
+            float top = pad + tall + 14;
             pen.put(name, pad, top);
             note(pen, 15, pad, top + name.height() + 4, pen.w - 2 * pad, foot - fast - 10);
         }

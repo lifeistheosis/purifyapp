@@ -54,6 +54,10 @@ enum Photo {
                 // The phone's own tint is laid on by the home screen, so here the white parts stand on a wallpaper's color.
                 .background(shot.tint ? Color(red: 0.27, green: 0.22, blue: 0.36) : Color(rgb: look[.ground]))
                 .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            // How long the widget itself takes to lay the face out: a phone gives a widget little time. The rest is the camera's.
+            let from = CFAbsoluteTimeGetCurrent()
+            _ = face.drawn(Pen(phone: .this, look: look, size: CGSize(width: shot.w, height: shot.h), language: moment.words.text("language", "en"), letters: shot.letters > 1.2 ? DynamicTypeSize.accessibility1.letters : 1))
+            let laid = (CFAbsoluteTimeGetCurrent() - from) * 1000
             let camera = ImageRenderer(content: view)
             camera.scale = 3
             guard let png = camera.uiImage?.pngData() else {
@@ -63,7 +67,7 @@ enum Photo {
             let to = out.appendingPathComponent(shot.name + ".png")
             try! FileManager.default.createDirectory(at: to.deletingLastPathComponent(), withIntermediateDirectories: true)
             try! png.write(to: to)
-            said.append(shot.name + " -> " + face.target)
+            said.append(shot.name + " -> " + face.target + String(format: " LAID %.1f OF %.0f ms", laid, (CFAbsoluteTimeGetCurrent() - from) * 1000))
         }
         try! said.joined(separator: "\n").write(to: out.appendingPathComponent("said.txt"), atomically: true, encoding: .utf8)
     }

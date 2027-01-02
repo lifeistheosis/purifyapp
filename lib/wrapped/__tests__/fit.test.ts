@@ -31,6 +31,13 @@ describe("the words of a scene in their room", () => {
     expect(setIn(words(200, 400), { room: ROOM, rise: 0, letters: 1 })).toMatchObject({ head: HEAD_LEAST, all: 1, long: true });
   });
 
+  it("gives way as a whole where one word of it is wider than its line, and says so when it cannot", () => {
+    const narrow = (least: number) => (head: number, all: number) => (head * all > least ? Infinity : 100);
+    expect(setIn(narrow(0.9), { room: ROOM, rise: 60, letters: 1 })).toMatchObject({ head: expect.closeTo(0.88), all: 1, up: 0, long: false });
+    expect(setIn(narrow(0.5), { room: ROOM, rise: 60, letters: 1 })).toMatchObject({ head: HEAD_LEAST, all: 1, up: 60, long: true });
+    expect(setIn(narrow(0.5), { room: ROOM, rise: 60, letters: 1.6 })).toMatchObject({ long: false });
+  });
+
   it("sets a phone's larger letters as large as there is room for, and never under their own size", () => {
     const some = setIn(words(40, 90, 0, 1.5), { room: ROOM * 1.5, rise: 0, letters: 1.5 });
     expect(some).toMatchObject({ long: false });
