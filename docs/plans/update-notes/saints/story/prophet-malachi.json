@@ -13,7 +13,8 @@
     },
     {
       "scene": "flock",
-      "text": "They are tired of serving God: “He that serves God labours in vain ...” They keep their best animals. To His altar they bring the blind, the lame and the sick.",
+      "text": "They are tired of serving God: “He that serves God labours in vain ...” They keep their best animals. To His altar the priests bring blind, lame and sick ones.",
+      "gloss": "In vain: for nothing",
       "cite": { "kind": "scripture", "book": "malachi", "chapter": 3, "from": 14 }
     },
     {
@@ -22,17 +23,17 @@
     },
     {
       "text": "They ask where the God of justice is. The answer comes: the Lord will come to His temple, and someone will go before Him. “Behold, I send forth my messenger, and he shall survey the way before me ...”",
-      "gloss": "Survey the way: look over the road",
+      "gloss": "Survey the way: check the road ahead",
       "cite": { "kind": "scripture", "book": "malachi", "chapter": 3, "from": 1 }
     },
     {
       "scene": "jordan",
-      "text": "Four hundred years pass. By the river Jordan, John the Baptist tells everyone to make ready. Jesus says of him: “this is he, of whom it is written, Behold, I send my messenger before thy face, which shall prepare thy way before thee.”",
+      "text": "Four hundred years pass. By the river Jordan, John the Baptist tells everyone to make ready. Later Jesus says of him: “this is he, of whom it is written, Behold, I send my messenger before thy face, which shall prepare thy way before thee.”",
       "cite": { "kind": "scripture", "book": "matthew", "chapter": 11, "from": 10 }
     },
     {
       "scene": "dawn",
-      "text": "Malachi gives the coming Lord a name: “But to you that fear my name shall the Sun of righteousness arise, and healing shall be in his wings ...” At Christmas the Church sings to Christ by it.",
+      "text": "Malachi gives the coming Lord a name: “But to you that fear my name shall the Sun of righteousness arise, and healing shall be in his wings ...” At Christmas the Church calls Christ the Sun of Righteousness.",
       "gloss": "Fear my name: hold it in awe",
       "cite": { "kind": "scripture", "book": "malachi", "chapter": 4, "from": 2 }
     },

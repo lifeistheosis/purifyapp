@@ -1,5 +1,5 @@
 // Holds a saint's story to the books it quotes, before a person checks it and after each mend:
-//   node docs/plans/update-notes/saints/story/check.mjs [--write] [--app] [<slug> ...]   (every story in this folder without one)
+//   node docs/plans/update-notes/saints/story/check.mjs [--write] [<slug> ...]   (every story in this folder without one)
 //
 // 1. Each quotation on a card stands letter by letter in the book its "cite" names, and ends as the book does. A cut is
 //    shown by three dots, so a full stop that is not the book's own is found.
@@ -9,10 +9,12 @@
 //    hymns>); else its words are named as unread.
 // 3. The form: one to ten cards, 45 words at most, a scene from the shelf and only once, the minutes by the app's own
 //    measure, every explained word on its card, and the same words in the paper and in the file the app takes.
-// 4. The first line is short enough for its place on Today, the last card leaves words in quotation marks, and each of the
-//    three doors opens a page that is there, says its minutes right, and stands so in the paper.
-// 5. --write writes the paper's "The words" from that file, with the app's own line under each quotation. --app writes the
-//    file the app reads (lib/today/stories/), the line beside each quotation, for a story without a fault.
+// 4. The first line is short enough for its place on Today. The last card leaves words in quotation marks that can stand
+//    alone, and says whose they are where they are not his own and not Scripture ("by"). Each of the three doors opens a
+//    page that is there, says its minutes right, and stands so in the paper.
+// 5. --write writes the paper's "The words" from that file, with the app's own line under each quotation.
+//
+// A story without a fault, and read by one who did not write it, goes into the app with `node scripts/stories.mjs <slug>`.
 //
 // It cannot see whether a fact is true, whose words they are, or whether a cut changes the sense: a person does that.
 
@@ -100,11 +102,6 @@ function sourcesOf(paper) {
   return list;
 }
 
-/** The file the app reads: the same lines, and under each "cite" the line that says it. */
-const inline = (v) =>
-  v && typeof v === "object" ? `{ ${Object.entries(v).map(([k, x]) => `${JSON.stringify(k)}: ${inline(x)}`).join(", ")} }` : JSON.stringify(v);
-const forTheApp = (text) => text.replace(/^( *)"cite": (\{.*\})$/gm, (line, pad, cite) => `${line},\n${pad}"shown": ${inline(shownCite(JSON.parse(cite)))}`);
-
 const terms = new Set(json(join(ROOT, "data/dictionary/terms.json")).terms.map((t) => t.id));
 /** What is wrong with a door, or null: it opens a page that is there, at the place it names, in the minutes it says. */
 function wrongDoor({ label, href }) {
@@ -112,7 +109,12 @@ function wrongDoor({ label, href }) {
   const [, room, first, second] = path.split("/");
   const minutes = /, (\d+) min$/.exec(label)?.[1];
   if (path === "/dictionary") return terms.has(at) ? null : "no such word";
-  if (room === "bible") return existsSync(join(ROOT, `data/bible/${first}/${second}.json`)) ? null : "no such chapter";
+  if (room === "bible") {
+    const chapter = join(ROOT, `data/bible/${first}/${second}.json`);
+    if (!existsSync(chapter)) return "no such chapter";
+    // The reader's page names each verse so (components/bible/VerseRow.tsx).
+    return !at || json(chapter).verses.some((v) => `v${v.n}` === at) ? null : "no such verse in it";
+  }
   if (room === "prayers") return existsSync(join(ROOT, `data/prayers/rules/${first}.json`)) ? null : "no such prayer";
   if (room !== "saints") return "a page this tool does not know";
   const saint = SAINTS.find((x) => x.slug === first);
@@ -135,6 +137,7 @@ const written = (cards) =>
         `> ${c.text}`,
         ...(c.gloss ? [`> *${c.gloss}*`] : []),
         ...(c.cite ? [`> <sub>${lineOf(c.cite) ?? "NO SUCH PLACE"}</sub>`] : []),
+        ...(c.by ? [`> <sub>On the picture that is sent: ${c.by}</sub>`] : []),
         ...(c.scene ? [`> <sub>The picture: ${c.scene}</sub>`] : []),
       ].join("  \n"),
     )
@@ -142,7 +145,6 @@ const written = (cards) =>
 
 const args = process.argv.slice(2);
 const write = args.includes("--write");
-const app = args.includes("--app");
 const asked = args.filter((a) => !a.startsWith("--"));
 const slugs = asked.length ? asked : readdirSync(HERE).filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5));
 let faults = 0;
@@ -166,7 +168,11 @@ for (const slug of slugs) {
   // lib/today/stories/index.ts: what stands on Today before the story is read, and after it.
   const hook = /^.*?[.?!](?=\s|$)/.exec(cards[0].text)?.[0] ?? cards[0].text;
   if (hook.length > 70) fault("card 1", `its first line has ${hook.length} letters, and Today has room for 70`);
-  if (!/“[^”]*”/.test(cards.at(-1).text)) fault(`card ${cards.length}`, "it leaves no words in quotation marks");
+  const end = cards.at(-1);
+  const left = /“([^”]*)”(?!.*“)/.exec(end.text)?.[1];
+  if (!left) fault(`card ${cards.length}`, "it leaves no words in quotation marks");
+  else if (left.startsWith("...")) fault(`card ${cards.length}`, "its last words begin with dots, and they stand alone under his name");
+  if (end.cite?.kind === "work" && end.cite.saint !== slug && !end.by) fault(`card ${cards.length}`, 'whose words are these? ("by")');
   for (const reader of ["orthodox", "learning", "new"]) {
     const door = doors[reader];
     const bad = door ? wrongDoor(door) : "no door";
@@ -229,7 +235,6 @@ for (const slug of slugs) {
     }
   }
 
-  if (app && !said.length) writeFileSync(join(ROOT, `lib/today/stories/${slug}.json`), forTheApp(readFileSync(join(HERE, `${slug}.json`), "utf8")));
   faults += said.length;
   console.log(`${slug}: ${cards.length} cards, ${all} words, ${minutes} min. ${quotes} quotations on the cards and ${rows} in the table: ${said.length ? `${said.length} faults` : "each letter by letter"}.`);
   for (const line of said) console.log(line);

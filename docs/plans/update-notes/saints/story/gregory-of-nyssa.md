@@ -35,10 +35,11 @@
 > <sub>The picture: constantinople</sub>
 
 > **8 · Take this with you today**  
-> This is what Macrina asked him. Churches everywhere call for his help, she said, “... and do you not see the grace of God in it all?”  
-> <sub>St. Gregory of Nyssa, The Life of St. Macrina, pp. 49-52, tr. W. K. Lowther Clarke (London: SPCK, 1916)</sub>
+> This is what Macrina asked him. Churches everywhere call for his help, she said: “do you not see the grace of God in it all?”  
+> <sub>St. Gregory of Nyssa, The Life of St. Macrina, pp. 49-52, tr. W. K. Lowther Clarke (London: SPCK, 1916)</sub>  
+> <sub>On the picture that is sent: St. Macrina the Younger</sub>
 
-247 words, 1 minute to read by the app's own measure, 180 words a minute.
+245 words, 1 minute to read by the app's own measure, 180 words a minute.
 
 ## The doors after the last card
 

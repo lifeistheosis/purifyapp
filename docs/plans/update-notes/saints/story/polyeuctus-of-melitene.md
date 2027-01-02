@@ -18,7 +18,7 @@
 > It is the 250s. The emperor orders everyone to sacrifice to the idols. Whoever refuses will die. Nearchus weeps, and will not say why. Polyeuctus asks him again and again.
 
 > **3**  
-> At last he tells him. It is not death that he fears. He fears that his friend will obey the emperor, and that they will be parted for ever.
+> At last Nearchus tells him. It is not death that he fears. He fears that his friend will obey the emperor, and that they will be parted for ever.
 
 > **4**  
 > Then Polyeuctus tells what he has seen that very day. Christ came to him, took off his dirty cloak, and gave him a new one, bright as light.  

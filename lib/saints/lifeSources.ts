@@ -13,7 +13,10 @@
  * read for facts, told in our words, never copied.
  *
  * `at` is where each was read, for the review; it is never shown or fetched.
- * Held by lib/saints/__tests__/xeniaLife.test.ts.
+ * Held by lib/saints/__tests__/lifeSources.test.ts.
+ *
+ * A page whose life stands here has no `entrySource`: that line is for the
+ * pages that tell no life of ours (lib/saints/month.ts).
  *
  * No imports: the saint's page reads it cheaply, as it reads lifeQuotes.ts.
  */
@@ -92,6 +95,62 @@ export const LIFE_SOURCE_BOOKS = {
     publicDomain: true,
     at: "https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Elizabeth_Petrovna and https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Ivan",
   },
+  // January's saints whose pages told no life (N52, January 2, 2027): what each was read from.
+  malachi: {
+    name: "The Book of Malachi, in Brenton's Septuagint (1851)",
+    publicDomain: true,
+    at: "https://purifyapp.net/bible/malachi/1",
+  },
+  gospels: {
+    name: "The Gospels of St. Matthew (11:10) and St. Mark (1:2), King James Version",
+    publicDomain: true,
+    at: "https://purifyapp.net/bible/mark/1",
+  },
+  choziba: {
+    name: "Antony of Choziba, his disciple, The Life of St. George of Choziba (Analecta Bollandiana VII, 1888), in Greek",
+    publicDomain: true,
+    at: "https://archive.org/details/AnalectaBollandiana1887_424/page/n104",
+  },
+  polyeuctus: {
+    name: "The Acts of St. Polyeuctus, translated from the Armenian by F. C. Conybeare (1896)",
+    publicDomain: true,
+    at: "https://archive.org/details/thearmenianapolo00conyuoft",
+  },
+  butler0111: {
+    name: "Alban Butler, The Lives of the Saints I (1812), January 11",
+    publicDomain: true,
+    at: "https://purifyapp.net/saints/theodosius-the-cenobiarch/life-of-theodosius",
+  },
+  oca0103: {
+    name: "The Orthodox Church in America, Lives of the Saints, January 3",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/01/03",
+  },
+  oca0108: {
+    name: "The Orthodox Church in America, Lives of the Saints, January 8",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/01/08",
+  },
+  oca0109: {
+    name: "The Orthodox Church in America, Lives of the Saints, January 9",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/01/09",
+  },
+  oca0111: {
+    name: "The Orthodox Church in America, Lives of the Saints, January 11",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/01/11",
+  },
+  oca0112: {
+    name: "The Orthodox Church in America, Lives of the Saints, January 12",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/01/12",
+  },
+  oca0113: {
+    name: "The Orthodox Church in America, Lives of the Saints, January 13",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/01/13",
+  },
 } as const satisfies Record<string, LifeSourceBook>;
 
 export type LifeSourceKey = keyof typeof LIFE_SOURCE_BOOKS;
@@ -133,6 +192,54 @@ export const LIFE_SOURCES: Readonly<Record<string, readonly (readonly LifeSource
     ["bulgakovsky", "mileant", "htc", "oca"],
     // Her glorification and her day.
     ["htc", "azbyka", "acrod"],
+  ],
+  // January (N52): the facts from the books named, the words ours.
+  "prophet-malachi": [
+    ["oca0103"],
+    ["malachi"],
+    ["malachi"],
+    ["malachi", "gospels", "oca0103"],
+  ],
+  "george-the-chozebite": [
+    ["choziba", "oca0108"],
+    ["choziba"],
+    ["choziba"],
+    ["choziba"],
+    ["choziba"],
+    ["choziba"],
+    ["choziba", "oca0108"],
+    ["oca0108", "choziba"],
+  ],
+  "domnica-of-constantinople": [
+    ["oca0108"],
+    ["oca0108"],
+  ],
+  "polyeuctus-of-melitene": [
+    ["oca0109", "polyeuctus"],
+    ["polyeuctus", "oca0109"],
+    ["polyeuctus", "oca0109"],
+    ["polyeuctus", "oca0109"],
+    ["oca0109"],
+  ],
+  "theodosius-the-cenobiarch": [
+    ["oca0111", "butler0111"],
+    ["butler0111", "oca0111"],
+    ["oca0111", "butler0111"],
+    ["oca0111", "butler0111"],
+    ["butler0111", "oca0111"],
+    ["butler0111", "oca0111"],
+  ],
+  "tatiana-of-rome": [
+    ["oca0112"],
+    ["oca0112"],
+    ["oca0112"],
+    ["oca0112"],
+  ],
+  "hermylas-and-stratonicus": [
+    ["oca0113"],
+    ["oca0113"],
+    ["oca0113"],
+    ["oca0113"],
   ],
 };
 

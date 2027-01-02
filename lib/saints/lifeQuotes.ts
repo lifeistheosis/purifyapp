@@ -45,6 +45,22 @@ export const LIFE_QUOTES: Readonly<Record<string, readonly { words: string; cite
       },
     },
   ],
+  // January (N52): each in the book the life is read from, as the app carries it.
+  "prophet-malachi": [
+    { words: "Return to me, and I will return to you, saith the Lord Almighty.", cite: { kind: "scripture", book: "malachi", chapter: 3, from: 7 } },
+  ],
+  "polyeuctus-of-melitene": [
+    {
+      words: "Farewell to thee, and forget not, my brother, the ineffable joy that is mine and thine.",
+      cite: { kind: "work", saint: "polyeuctus-of-melitene", work: "acts-of-polyeuctus", section: 5, paragraph: 1 },
+    },
+  ],
+  "theodosius-the-cenobiarch": [
+    {
+      words: "If any one receives not the four general councils as the four gospels, let him be anathema.",
+      cite: { kind: "work", saint: "theodosius-the-cenobiarch", work: "life-of-theodosius", section: 1, paragraph: 2 },
+    },
+  ],
 };
 
 /**

@@ -6,6 +6,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
+import { SAINTS } from "@/lib/saints/saints";
 import { sayingWith } from "@/lib/today/saying";
 import { storyOf } from "@/lib/today/stories";
 import type { SaintStory } from "@/lib/today/stories/words";
@@ -79,20 +80,33 @@ describe("N33: the saint of the day tells his story", () => {
     }
   });
 
-  it("ends in a door for each kind of reader, and each opens a page that is there", () => {
+  it("ends in a door for each kind of reader: each opens a page that is there, and one of them is about the saint", () => {
     const terms = new Set((JSON.parse(read("data/dictionary/terms.json")).terms as { id: string }[]).map((x) => x.id));
-    for (const slug of slugs)
-      for (const reader of ["orthodox", "learning", "new"] as const) {
+    for (const slug of slugs) {
+      const places = (["orthodox", "learning", "new"] as const).map((reader) => {
         const { label, href } = told(slug).doors[reader];
         expect(label, `${slug}, ${reader}`).toBeTruthy();
         const [path, at] = href.split("#");
+        const [, room, first, second] = path.split("/");
+        // A word of the dictionary, a chapter of the Bible, a prayer, or a saint: his page, or a book of his at its place.
         if (path === "/dictionary") expect(terms.has(at), href).toBe(true);
+        else if (room === "bible") {
+          const { verses } = JSON.parse(read(`data/bible/${first}/${second}.json`)) as { verses: { n: number }[] };
+          if (at) expect(verses.some((v) => `v${v.n}` === at), href).toBe(true);
+        } else if (room === "prayers") expect(existsSync(`data/prayers/rules/${first}.json`), href).toBe(true);
         else {
-          const [, saint, work] = /^\/saints\/([\w-]+)(?:\/([\w-]+))?$/.exec(path) ?? [];
-          expect(saint, href).toBe(slug);
-          if (work) expect(existsSync(`data/saints/${saint}/${work}.json`), href).toBe(true);
+          expect(room, href).toBe("saints");
+          expect(SAINTS.some((s) => s.slug === first), href).toBe(true);
+          if (second) {
+            const { sections } = JSON.parse(read(`data/saints/${first}/${second}.json`)) as { sections: { n: number; paragraphs: string[] }[] };
+            const [, n, p] = /^p-(\d+)-(\d+)$/.exec(at ?? "") ?? [];
+            if (at) expect(sections.find((s) => s.n === Number(n))?.paragraphs[Number(p)], href).toBeTruthy();
+          }
         }
-      }
+        return path;
+      });
+      expect(places.some((path) => path.startsWith(`/saints/${slug}`)), `${slug}: one door of his own`).toBe(true);
+    }
   });
 
   it("opens his page as before where no story is written yet", () => {

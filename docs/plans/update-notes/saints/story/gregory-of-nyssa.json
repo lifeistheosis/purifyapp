@@ -31,8 +31,9 @@
     },
     {
       "title": "Take this with you today",
-      "text": "This is what Macrina asked him. Churches everywhere call for his help, she said, “... and do you not see the grace of God in it all?”",
-      "cite": { "kind": "work", "saint": "macrina-the-younger", "work": "life-of-macrina", "section": 19, "paragraph": 4 }
+      "text": "This is what Macrina asked him. Churches everywhere call for his help, she said: “do you not see the grace of God in it all?”",
+      "cite": { "kind": "work", "saint": "macrina-the-younger", "work": "life-of-macrina", "section": 19, "paragraph": 4 },
+      "by": "St. Macrina the Younger"
     }
   ],
   "doors": {
