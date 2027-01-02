@@ -44,13 +44,13 @@ export default function TryAmbience({ row, owned = false }: TryProps) {
         overlay={
           ended ? (
             <div>
-              <span className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-paper/[0.07] text-paper ring-1 ring-inset ring-paper/15">
+              <span className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-fill text-ink ring-1 ring-inset ring-line">
                 <AmbienceIcon icon="rain" size={22} />
               </span>
-              <p className="mt-3.5 font-heading text-[22px] font-semibold leading-[1.25] text-paper">{t("plus.ambience.title")}</p>
+              <p className="mt-3.5 font-heading text-[22px] font-semibold leading-[1.25] text-ink">{t("plus.ambience.title")}</p>
               {/* 80, not 70: over the veiled page a verse's letters show through under this line, and on the
                   light looks it read 4.41 to 4.45:1 at its least in Arabic at 390 (Updates 34, the export's walk). */}
-              <p className="mt-2.5 font-sans text-ui leading-[1.45] text-paper/80">{t("plus.ambience.keep")}</p>
+              <p className="mt-2.5 font-sans text-ui leading-[1.45] text-ink">{t("plus.ambience.keep")}</p>
             </div>
           ) : null
         }

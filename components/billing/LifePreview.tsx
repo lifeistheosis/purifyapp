@@ -9,8 +9,8 @@
 
 import { useState } from "react";
 
-import { PlansDock } from "@/components/billing/KeptPaywall";
-import { LifeOwnedFoot, LifeUpgrade, PaywallScreen, PlusOwnedFoot } from "@/components/billing/PlusPaywall";
+import { PaywallScreen, PlansDock } from "@/components/billing/KeptPaywall";
+import { LifeOwnedFoot, LifeUpgrade, PlusOwnedFoot } from "@/components/billing/PlusPaywall";
 import type { Plan, PlusOffers } from "@/lib/billing/offers";
 import { quoteFor, type LifetimeQuote } from "@/lib/premium/lifetime";
 
@@ -25,7 +25,7 @@ const AFTER = quoteFor({ open: true, foundingLeft: 0, credit: "plus", owned: fal
 function Frame({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
   return (
     <section data-frame={id} className="mx-auto w-full max-w-[412px]">
-      <p className="px-5 pb-2 pt-8 font-sans text-[13px] font-semibold text-paper/65">{label}</p>
+      <p className="px-5 pb-2 pt-8 font-sans text-[13px] font-semibold text-quiet">{label}</p>
       <PaywallScreen>{children}</PaywallScreen>
     </section>
   );
@@ -50,7 +50,7 @@ function Dock({ quote, start }: { quote: LifetimeQuote; start: boolean }) {
 
 export function LifePreview() {
   return (
-    <div className="dark-island min-h-dvh bg-night pb-16">
+    <div className="dark-island min-h-dvh bg-page pb-16">
       <Frame id="founding" label="1. For life, while founding places are left">
         <Dock quote={FOUNDING} start />
       </Frame>

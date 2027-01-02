@@ -96,8 +96,8 @@ describe("released, marked for review", () => {
   // His word of 2026-11-30 ("yes"): on, marked for a priest's later reading, with a way to turn it off.
   it("is on unless a build turns it off with NEXT_PUBLIC_LEARN_SETS=0", () => {
     expect(SETS_LIVE).toBe(process.env.NEXT_PUBLIC_LEARN_SETS !== "0");
-    const sheet = readFileSync(join(process.cwd(), "components/learn/ChooseSheet.tsx"), "utf8");
-    expect(sheet).toContain('...(SETS_LIVE ? [{ id: "set" as const, label: t("learn.set") }] : [])');
+    const sheet = readFileSync(join(process.cwd(), "components/learn/Choose.tsx"), "utf8");
+    expect(sheet).toContain("const sets = SETS_LIVE ? <Sets ");
     expect(readFileSync(join(process.cwd(), "components/learn/LearnSetDoor.tsx"), "utf8")).toContain("if (!SETS_LIVE || !set) return null;");
   });
 

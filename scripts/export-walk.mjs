@@ -2020,7 +2020,11 @@ await section(23, async () => {
     await story.waitFor({ state: "visible", timeout: 10000 }).catch(() => {});
     const count = () => story.locator('.story-top [role="img"]').getAttribute("aria-label", { timeout: 3000 }).catch(() => "");
     const opened = await count();
-    for (let i = 1; i < cards.length; i += 1) {
+    // The first by the very words that say to tap: they stood outside what answers one until January 2, 2027.
+    await tap(story.locator(".story-foot .story-quiet"));
+    await page.waitForTimeout(450);
+    must((await count()) === `2 / ${cards.length}`, `a tap on the words "${en["todayNew.tap"]}" goes on (${await count()})`);
+    for (let i = 2; i < cards.length; i += 1) {
       await page.touchscreen.tap(330, 420);
       await page.waitForTimeout(450);
     }
@@ -3026,9 +3030,11 @@ await section(28, async () => {
     const data = set.groups.find((g) => g.id === "device");
     must(!!data && data.rows.map((r) => bare(r.href)).join(" ") === "/settings/storage /account/export", `On this device is the downloads and Export your library, with nothing to delete (${data?.rows.map((r) => r.label).join(", ")})`);
     const about = set.groups.find((g) => g.id === "about");
-    // And from 2.1 the Discord, which What's new offered in a small post until then (round 12, 8).
+    // And from 2.1 the Discord, which What's new offered in a small post until then (round 12, 8). Purify 2026 Wrapped stands
+    // under What's new from the day it opens, and before that in a build for Ven's own phone (lib/wrapped/dates.ts).
+    const abouts = about?.rows.map((r) => bare(r.href)) ?? [];
     must(
-      !!about && about.rows.map((r) => bare(r.href)).join(" ") === "/privacy /support /whats-new /about https://discord.gg/VzBYYUsNJ6" && about.rows.at(-1)?.label === en["settings.joinDiscord"],
+      abouts.filter((h, i) => !(h === "/wrapped" && abouts[i - 1] === "/whats-new")).join(" ") === "/privacy /support /whats-new /about https://discord.gg/VzBYYUsNJ6" && about.rows.at(-1)?.label === en["settings.joinDiscord"],
       `Purify is Privacy, Support Purify, What's new, About and Join the Discord (${about?.rows.map((r) => r.label).join(", ")})`,
     );
     // From 1.8 (F-47, F-48) Settings goes back the way the reader came: its
@@ -12099,7 +12105,8 @@ await section(78, async () => {
     await page.waitForTimeout(1500);
     const keep = await page.evaluate((words) => {
       const d = document.querySelector("[role=dialog]");
-      const said = [...(d?.querySelectorAll("p") ?? [])].filter((p) => p.textContent.trim() === words);
+      // On a short phone it stands at the end of the list instead (KEEP_IN_LIST, components/billing/KeptPaywall.tsx): the one that is seen is counted.
+      const said = [...(d?.querySelectorAll("p") ?? [])].filter((p) => p.textContent.trim() === words && p.getClientRects().length > 0);
       const dock = d?.querySelector("[data-plans-dock]");
       const line = dock?.querySelector("[data-dock-keep]");
       const join = [...(dock?.querySelectorAll("button, a") ?? [])].find((b) => b.textContent.trim() === "Join Plus");

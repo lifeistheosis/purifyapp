@@ -7,6 +7,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 const pruned = vi.hoisted(() => ({ calls: 0 }));
+const looked = vi.hoisted(() => ({ at: [] as Date[] }));
 
 vi.mock("@/lib/ops/prune", () => ({
   pruneReports: async () => {
@@ -14,6 +15,7 @@ vi.mock("@/lib/ops/prune", () => ({
     return { app_errors: 3, search_misses: "absent" };
   },
 }));
+vi.mock("@/lib/gifts/days.server", () => ({ lookAtGifts: async (_: unknown, now: Date) => (looked.at.push(now), { ran: true, looked: 0, added: 0, woken: 0, failed: 0 }) }));
 vi.mock("@/lib/shop/abandonedSweep", () => ({ sweepAbandonedCheckouts: async () => ({ swept: 0 }) }));
 vi.mock("@/lib/ambassadors/payouts", () => ({ clearMatured: async () => ({}), runAmbassadorPayouts: async () => ({}) }));
 vi.mock("@/lib/email/jobs", () => ({ runEmailJobs: async () => ({ running: 0, allowance: 0, reports: [] }) }));
@@ -42,5 +44,17 @@ describe("the deletes on the heartbeat", () => {
     const nextDay = await runMaintenance(admin, first + 21 * 3_600_000);
     expect(nextDay.pruneReports?.ran).toBe(true);
     expect(pruned.calls).toBe(2);
+  });
+});
+
+describe("the days of opened gifts on the heartbeat", () => {
+  it("are looked at once an hour, though the heartbeat comes more often", async () => {
+    const first = Date.UTC(2027, 0, 12, 3, 0);
+    looked.at.length = 0;
+    const reports = [];
+    for (const minutes of [0, 10, 30, 60, 70]) reports.push((await runMaintenance({} as never, first + minutes * 60_000)).giftDays);
+    expect(reports.map((r) => r.ran)).toEqual([true, false, false, true, false]);
+    expect(reports[0]).toMatchObject({ ok: true, detail: { looked: 0, added: 0 } });
+    expect(looked.at.map((at) => at.toISOString())).toEqual(["2027-01-12T03:00:00.000Z", "2027-01-12T04:00:00.000Z"]);
   });
 });

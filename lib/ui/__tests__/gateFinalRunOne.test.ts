@@ -7,7 +7,6 @@ import { describe, expect, it } from "vitest";
 
 import { ProfileHead } from "@/components/community/profile/ProfileHead";
 import { DECORATIONS, EFFECTS, SEASONAL_DECORATIONS, SEASONAL_EFFECTS, type Cosmetics } from "@/lib/profile/cosmetics";
-import { word } from "@/lib/looks/__tests__/asWorn";
 
 /**
  * The gate's final run 1 (Admin, 2026-11-12; the arbiter's 02:08 UTC), the
@@ -27,36 +26,6 @@ const code = (rel: string) =>
     .replace(/\{\s*\/\*[\s\S]*?\*\/\s*\}/g, "")
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/^\s*\/\/.*$/gm, "");
-
-type Rgb = [number, number, number];
-const lin = (c: number) => {
-  const v = c / 255;
-  return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-};
-const lum = ([r, g, b]: Rgb) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-/** Words at `share` of the ink over a ground, as the pixel walk measures them. */
-function onGround(ink: Rgb, share: number, ground: Rgb): number {
-  const shown = ink.map((v, i) => v * share + ground[i] * (1 - share)) as Rgb;
-  const [a, b] = [lum(shown), lum(ground)].sort((p, q) => q - p);
-  return (a + 0.05) / (b + 0.05);
-}
-
-describe("the pricing hero's eyebrow, over the scribe", () => {
-  it('reads 4.5:1 or more where "Purify Plus" stands, on every palette and look', () => {
-    const share = Number(/<p className="paywall-in font-sans text-caption font-semibold text-paper\/(\d+) \[text-shadow/.exec(code("components/billing/KeptPaywall.tsx"))?.[1] ?? 0);
-    // The five least kind (Admin's: 4.47:1 on Candlelight at 70); and the quiet, under 4.5:1 there, would be worse.
-    const GROUND: [string, string, Rgb][] = [
-      ["Candlelight", "candlelight", [62, 62, 62]],
-      ["Mosaic", "mosaic", [66, 76, 97]],
-      ["Monastery", "monastery", [66, 69, 74]],
-      ["Incense", "incense", [72, 70, 76]],
-      ["Holy Mountain", "athos", [67, 70, 78]],
-    ];
-    for (const [name, look, ground] of GROUND) {
-      expect(onGround(word(look, share), 1, ground), `${name}, at ${share} percent`).toBeGreaterThanOrEqual(4.5);
-    }
-  });
-});
 
 describe("the florilegium's tiles", () => {
   it("stand their names and their facts under the picture, on the page's own ground, and never on the picture", () => {

@@ -166,16 +166,32 @@ describe("the button: his pick B", () => {
   });
 });
 
-describe("the two plans' names", () => {
-  it("Yearly keeps its whole name beside its saving, past its half of the row where a language needs it", () => {
+describe("the two plans", () => {
+  // Since the update notes' N72 each is a card of its own, side by side, where the two names stood in one switch and only the
+  // chosen one's price was shown.
+  it("say their whole names and their own prices, in every language, never cut and never with dots", () => {
+    for (const lang of Object.keys(CATALOGS)) {
+      const out = dock({ place: "web" }, lang);
+      for (const [plan, name, price] of [
+        ["yearly", "plus.plan.yearly", say(lang, "plus.perYear", { price: P.year })],
+        ["monthly", "plus.plan.monthly", say(lang, "plus.perMonth", { price: P.month })],
+      ] as const) {
+        const card = new RegExp(`<button[^>]*data-plan="${plan}"[^>]*>([\\s\\S]*?)<\\/button>`).exec(out)?.[1] ?? "";
+        expect(card, `${lang} ${plan}`).toContain(`>${html(say(lang, name))}</span>`);
+        expect(card, `${lang} ${plan}`).toContain(`>${html(price)}</span>`);
+        expect(card, `${lang} ${plan}`).not.toMatch(/\btruncate\b|line-clamp|whitespace-nowrap/);
+      }
+    }
+  });
+
+  it("say which one is chosen to everybody: pressed, ringed, and with the check", () => {
     const out = dock({ place: "web" });
-    const [yearly, monthly] = ["plus.plan.yearly", "plus.plan.monthly"].map((k) => out.match(new RegExp(`<button[^>]*class="([^"]*)"[^>]*><span class="truncate">${html(EN[k])}<`))?.[1] ?? "");
-    expect(yearly).toMatch(/\bmin-w-fit\b/);
-    expect(yearly).not.toMatch(/\bmin-w-0\b/);
-    // And Monthly its own, under Yearly where a phone's larger letters leave no room beside it (2.1).
-    expect(monthly).toMatch(/\bmin-w-fit\b/);
-    expect(monthly).not.toMatch(/\bmin-w-0\b/);
-    expect(out).toMatch(/<div class="[^"]*\bflex-wrap\b[^"]*rounded-\[26px\][^"]*"><button[^>]*aria-pressed/);
+    const card = (plan: string) => new RegExp(`<button[^>]*data-plan="${plan}"[^>]*>[\\s\\S]*?<\\/button>`).exec(out)?.[0] ?? "";
+    expect(card("yearly")).toContain('aria-pressed="true"');
+    expect(card("yearly")).toContain("shadow-[inset_0_0_0_2px_var(--accent)]");
+    expect(card("yearly")).toMatch(/class="ui-check [^"]*" data-on=""/);
+    expect(card("monthly")).toContain('aria-pressed="false"');
+    expect(card("monthly")).not.toContain('data-on=""');
   });
 });
 
@@ -269,7 +285,7 @@ describe("the stores' own reviews", () => {
 
   it("stand after the features and before the plans, wherever the paywall stands", () => {
     const sheet = bare("components/billing/UpgradeModal.tsx");
-    const order = ["<PlusFeatureRows", "<PlusReviews", "<PlansDock"].map((s) => sheet.indexOf(s));
+    const order = ["<PlusParts", "<PlusReviews", "<PlansDock"].map((s) => sheet.indexOf(s));
     expect(order.every((n) => n > 0)).toBe(true);
     expect(order).toEqual([...order].sort((a, b) => a - b));
 
@@ -323,7 +339,7 @@ describe("the website's /pricing, as R2", () => {
   it("is the same screen as the apps': the website draws WebPaywall, the apps PlusPaywall", () => {
     expect(page).toMatch(/<WebOnly>\s*<WebPaywall \/>\s*<\/WebOnly>/);
     expect(page).toContain("<PlusPaywall />");
-    expect(web).toContain('<TierScreen tier={tier} onTier={onTier} place="web">');
+    expect(web).toContain('<TierScreen tier={tier} onTier={onTier} place="web" owned={owned}>');
     // The words are looked up on the device, never baked in by the server.
     expect(page).not.toMatch(/getMessages|getServerLocale|\bt\(m,/);
     // Nothing the old page held a price in is left to hold one.
@@ -453,8 +469,19 @@ describe("the apps' screen and the Pro rows, in every language", () => {
     }
     // The Pro rows from the catalogs, never from the English-and-German plan.
     expect(screen).not.toMatch(/getPremiumPlan|PREMIUM_PLAN_EN|PREMIUM_PLAN_DE|plan\.proItems|plan\.proNote/);
-    expect(screen).toContain("PRO_SOLD_ROWS.map");
-    expect(screen).toContain("t(PRO_TERMS)");
+    expect(screen).toContain("<ProRows rows={PRO_SOLD_ROWS} />");
+    expect(bare("components/billing/KeptPaywall.tsx")).toContain("{t(PRO_TERMS)}");
+  });
+
+  it("say there is no signal, and never ask a reader who is signed in to sign in, until the signal is back", () => {
+    // Without one, the account's address cannot be reached and gives no user: the screen said "Sign in to continue" to a reader
+    // whose sign-in was on the phone (found with the update notes' N72).
+    const screen = bare("components/billing/PlusPaywall.tsx");
+    expect(screen).toContain('setPhase(isAuthRetryableFetchError(error) && readLocalSessionUser() ? "no-signal" : "signed-out");');
+    expect(screen).toContain('t(phase === "no-signal" ? "auth.noSignal" : "plus.screen.unavailable")');
+    expect(screen).toMatch(/if \(phase !== "no-signal"\) return;[\s\S]{0,160}window\.addEventListener\("online", again\);/);
+    expect(screen).toMatch(/phase === "no-signal" \? \(\s*<button type="button" onClick=\{again\}[\s\S]{0,90}t\("error\.tryAgain"\)/);
+    for (const [lang, m] of Object.entries(CATALOGS)) for (const key of ["auth.noSignal", "error.tryAgain"] as const) expect(m[key]?.trim(), `${lang} ${key}`).toBeTruthy();
   });
 
   it("draw the states around the ready one in the reader's language", () => {

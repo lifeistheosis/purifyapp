@@ -6,8 +6,8 @@ Notes N12, N13, N72 and N86, built straight on the branch by [`all-in.md`](../al
 |---|---|
 | N12, the Florilegium | Built, January 2 |
 | N13, the journal | Built, January 2 |
-| N72, the page of Purify Plus | Next |
-| N86, the users' Vault | Last |
+| N72, the page of Purify Plus | Built, January 2 |
+| N86, the users' Vault | Next |
 
 `checks/samples.mjs` is the made-up reader's own pages (four gatherings, word for word from our library, and some months of a journal), so each page can be photographed as it stands after some months.
 
@@ -60,3 +60,35 @@ His words: "same prompt with the your journal system", so what he asked of the F
 **Measured.** All 22 looks by pixels at 390, 800 and 1032 wide, no fault. On an older phone it opens in 737 ms beside 720 in Android 123, and stands still for less. Arabic, German, large letters, 360 wide, a phone on its side, iOS 15, nobody signed in, nothing written yet: drawn and looked at.
 
 **Open.** `scripts/mock-journal.mjs` was made for the writing sheet of build 93 and no longer fits; no gate runs it.
+
+## N72, the page of Purify Plus
+
+His words: "a revamped purify plus paywall page". No picture came with them. Claude's reading, for him to confirm: make it clear what a reader gets, and show it.
+
+**What it is now.** The page opens on what Plus is. Each of its parts is a tile that shows the part itself: the Greek of a verse with its words underlined, three reading modes, the covers of a journal. A tap, and the tile grows into that part at work; its close folds it back into the tile. The two plans stand at the foot as two cards, both prices in sight. As the reader goes down they step behind the button, and the price, its terms and the button stay.
+
+| In Android 123 | Now | Why |
+|---|---|---|
+| The library filled the first screen with words laid over it. What Plus is began under the plans, out of sight | Plus's name, and its first parts at once | A reader asks what they get before they ask why |
+| A long list, one part under another, a small arrow on each | A wall of tiles, and each shows its part | Seen in a second, read in none |
+| A tap opened a part as a screen that came from nowhere | The tile grows into it, and folds back | The reader never loses their place |
+| One price in sight; the other behind a switch | Both, side by side, the chosen one with its check | Nobody has to look for a price |
+| The plans took the lower half of the screen the whole time | They step behind the button going down and while a part is tried. They are back going up, at the end and at the top | Room to read. What the stores ask (the price with its period, the renewal, Restore, Terms, Privacy) never leaves |
+| His words "Purify is kept by those it helps" over the picture | The same words under the whole picture, after the tiles | Nothing is written on a picture |
+| A member met the library, and on Your plan three posters of fourteen | The plan's facts and the way to manage it, then the same wall as theirs, each with a door to the real thing | A member sees what they have and goes to it |
+| While the store was asked, nothing was drawn | The page comes whole, and the plans' room is kept | Nothing jumps |
+| With no signal, a reader who is signed in was told to sign in | It says there is no signal, offers Try again, and asks by itself when it is back | It was not true |
+| The sheet a lock opens began on the library too | The same tiles, that lock's own part first and wide | They asked about one thing, so that stands first |
+
+The order he locked on October 27 (the library first) changed because of this note. The words on the plans, the prices, the trial, the terms, Restore and how anything is bought are as they were.
+
+**To see it on his phone.** His account has Plus, so the Plus button opens his plan. In a build for his phone alone that page has one more line, "What a reader without Plus sees": the page that sells Plus, with the approved prices. Nothing can be bought there, and the button says so. No store build has the line.
+
+**Also.** Pro is a calm group of rows, with no invented picture of the Box. With large letters, and with the phone on its side, the plans stand at the page's end and not over it. The website's page is the same one, its plans in a card at the side on a computer. Three names said two ways are one now: gatherings, "Learn by heart", and how a line is gathered.
+
+**Measured.** The page, an opened part, Pro and Your plan in all looks by pixels at 390, 800 and 1032 wide, and the sheet in all looks at 390: no fault. On an older phone the sheet is there after 437 ms beside 417 in Android 123, with less work on the way; a tile opens after 443 beside 433. Dark, Light, Black, Rose and Jordan, Arabic, German at 360 wide, large letters, a phone on its side, a tablet, a computer, iOS 15, no signal, a store that does not answer, a member of Plus and of Pro, motion off: drawn and looked at. A tile growing and folding back was looked at moment by moment, ten times slower. Nothing was bought: the store was stood in for (`checks/phone-store.mjs`).
+
+**Open.**
+- The privacy policy still says "Remember the verse's schedule". It is legal text, so it waits for his yes.
+- The website's comparison of plans keeps his approved words "Remember a verse" and "Custom collections & Florilegium".
+- The new short lines under the tiles stand in English in the other languages until Admin's chat brings them.
