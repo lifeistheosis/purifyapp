@@ -23,11 +23,12 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { transform } from "lightningcss";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 import { DOWNLOADABLE_BIBLES } from "@/lib/bible/downloads/catalog";
-import { LOCALES } from "@/lib/i18n/locales";
+import { LOCALES, UNREAD_LOCALES } from "@/lib/i18n/locales";
 import { textDir } from "@/lib/i18n/textDir";
 
 import { SAINTS_PAGES_AND_WALKS } from "./notYetDirected.saintsPagesAndWalks";
@@ -115,6 +116,16 @@ describe("words say their language and their direction together", () => {
 
   const all = said();
   const frame = (s: Said) => s.tag === "html";
+
+  it("the stylesheet takes each of our languages the way it is written", () => {
+    // For a phone that does not know `:dir(rtl)` the stylesheet's builder writes a list of languages in its place, and every
+    // `rtl:` in the app asks that list. All of Kurdish is on it as "ku", for Sorani's sake: under that code Kurmanji, in
+    // Latin letters, had its words on the right side and every arrow turned about (2027-01-02, seen in a picture).
+    const css = transform({ filename: "a.css", code: Buffer.from("a:dir(rtl){color:red}"), targets: { safari: 15 << 16 } }).code.toString();
+    const listed = (/:lang\(([^)]*)\)/.exec(css)?.[1] ?? "").split(",").map((code) => code.trim());
+    expect(listed).toContain("ar");
+    expect([...LOCALES, ...UNREAD_LOCALES].filter((l) => listed.includes(l.code) !== (l.dir === "rtl")).map((l) => l.code)).toEqual([]);
+  });
 
   it("reads every element that says a language", () => {
     expect(all.length).toBeGreaterThan(150);

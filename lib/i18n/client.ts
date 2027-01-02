@@ -40,7 +40,7 @@ const CATALOG_IMPORTS: Record<
   ur: () => import("./messages/ur.json"),
   // No native reader has read it: in Ven's own build alone. The switch is asked for in this very file, so that the
   // builder leaves the words themselves out of every other build (scripts/next-build.mjs sets it empty for the website).
-  ...(process.env.NEXT_PUBLIC_TEST_BUILD === "1" ? { ku: () => import("./unread/ku.json") } : {}),
+  ...(process.env.NEXT_PUBLIC_TEST_BUILD === "1" ? { kmr: () => import("./unread/kmr.json") } : {}),
 };
 
 /**

@@ -2,7 +2,7 @@
 // docs/plans/update-notes/admin/kurmanji/README.md). Such a language is in Ven's own build alone, so nobody who adds or
 // changes a line of English needs to write it there: this finds the line afterwards.
 //
-//   node scripts/unread-language.mjs [ku]     lines it has not got, lines whose English changed since, lines no longer used
+//   node scripts/unread-language.mjs [kmr]    lines it has not got, lines whose English changed since, lines no longer used
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -39,7 +39,7 @@ export function owed(own, english, before, waiting = []) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  const code = process.argv[2] ?? "ku";
+  const code = process.argv[2] ?? "kmr";
   const git = (...args) => execFileSync("git", args, { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 26 });
   const file = `lib/i18n/unread/${code}.json`;
   const read = (at) => JSON.parse(fs.readFileSync(path.join(ROOT, at), "utf8"));

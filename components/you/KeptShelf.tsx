@@ -186,7 +186,7 @@ const LONG_WORD = /\S{10}/u;
  */
 const WIDEST: Record<LocaleCode, number> = {
   en: 4.33, ar: 3.53, bg: 5.67, de: 4.62, el: 7.45, es: 4.96, fil: 5.34, fr: 4.19, hu: 6.37, id: 3.56, it: 4.7,
-  ka: 6.77, ne: 4.52, pl: 4.52, pt: 4.96, ro: 4.81, ru: 4.85, sr: 5.59, tr: 5.89, uk: 5.29, ur: 3.08, ku: 4.77,
+  ka: 6.77, ne: 4.52, pl: 4.52, pt: 4.96, ro: 4.81, ru: 4.85, sr: 5.59, tr: 5.89, uk: 5.29, ur: 3.08, kmr: 4.77,
 };
 
 /**

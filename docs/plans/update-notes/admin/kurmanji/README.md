@@ -4,10 +4,10 @@ His note, December 31: "add Kurdish to the notes". His answer, January 1, 15:54 
 
 ## What it is
 
-Purify's own words, every button, heading and line of `lib/i18n/messages/en.json`, in Kurmanji, written in Latin letters: some 6,300 lines. It is the twenty-second language. Code `ku`, the name a reader sees: **Kurmancî**.
+Purify's own words, every button, heading and line of `lib/i18n/messages/en.json`, in Kurmanji, written in Latin letters: some 6,300 lines. It is the twenty-second language. The name a reader sees: **Kurmancî**. Its code is `kmr`, Kurmanji's own, and not `ku`, which is all of Kurdish: the stylesheet's builder counts `ku` among the languages written from right to left, as Sorani is, and every arrow of the first pictures pointed the wrong way (`lib/i18n/__tests__/textDirection.test.ts` holds it).
 
 - **Where it shows:** in his own test build alone, in the list of languages. The website and the stores do not show it, and carry not one of its lines, until he says so (the website built and searched, January 2).
-- **Where the words stand:** `lib/i18n/unread/ku.json`, apart from the 21 in `lib/i18n/messages/`, so that nobody who writes a new line owes Kurmanji one. A line it lacks shows in English. `node scripts/unread-language.mjs` says which are missing, changed or no longer used; Admin writes them.
+- **Where the words stand:** `lib/i18n/unread/kmr.json`, apart from the 21 in `lib/i18n/messages/`, so that nobody who writes a new line owes Kurmanji one. A line it lacks shows in English. `node scripts/unread-language.mjs` says which are missing, changed or no longer used; Admin writes them.
 - **What stays English in it:** every prayer, hymn and line of Scripture, the saints' lives, the commentary, the Library. A reader of another new language has the same.
 - **How big:** the largest piece of writing in Admin's part. **How hard:** high: each noun's gender decides the word after it. **The risk:** a wrong or stiff word in front of a reader who speaks it. So nothing of it is public before a native reader has read it.
 
@@ -41,6 +41,6 @@ He is both things that note 82 asks for, a priest and a native speaker. Writing 
 Beside a native reader's yes and Ven's, these wait:
 
 - **A phone set to Sorani** may call itself `ku`, `ku-IQ` or `ku-Arab`. It must not open in Kurmanji, which is written in other letters; today it would (`localeForLanguageTag`, `lib/i18n/locales.ts`, reads the first part alone).
-- **Dates and "3 days ago" stay English.** No browser and no phone knows Kurdish dates yet. About sixty places ask for one; the months stand ready in `lib/gifts/words.ts` (`KURMANJI_MONTHS`).
+- **Dates and "3 days ago" stand in the phone's own language,** English on his, German on a phone set to German. No browser and no phone knows Kurdish dates yet, and each falls back to its own. About sixty places ask for one; the months stand ready in `lib/gifts/words.ts` (`KURMANJI_MONTHS`).
 - **Its file moves** to `lib/i18n/messages/`, and from then on each new line needs Kurmanji too, in the same commit.
 - **The website's own pages for a language** (its address, the line in the search engines) are made for the 21 alone.

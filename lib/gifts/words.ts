@@ -16,7 +16,7 @@ type Unit = "day" | "week" | "month" | "year";
 const UNITS: Record<string, Record<Unit, string>> = {
   ka: { day: "დღე", week: "კვირა", month: "თვე", year: "წელი" },
   ne: { day: "दिन", week: "हप्ता", month: "महिना", year: "वर्ष" },
-  ku: { day: "roj", week: "hefte", month: "meh", year: "sal" },
+  kmr: { day: "roj", week: "hefte", month: "meh", year: "sal" },
 };
 const NEPALI_MONTHS = ["जनवरी", "फेब्रुअरी", "मार्च", "अप्रिल", "मे", "जुन", "जुलाई", "अगस्ट", "सेप्टेम्बर", "अक्टोबर", "नोभेम्बर", "डिसेम्बर"];
 /** Kurmanji's months as they stand before their year: "26ê Adara 2027an". No phone's engine writes them. */
@@ -65,7 +65,7 @@ export function giftUntil(when: Date, locale: string, line: (day: string) => str
   const [d, m, y] = [when.getDate(), when.getMonth(), when.getFullYear()];
   if (locale === "sr") return `До ${keep(`${d}. ${UNTIL_SERBIAN[m]} ${y}.`)}`;
   if (locale === "ka") return keep(`${y} წლის ${d} ${UNTIL_GEORGIAN[m]}`);
-  if (locale === "ku") return line(keep(`${d}ê ${KURMANJI_MONTHS[m]} ${y}an`));
+  if (locale === "kmr") return line(keep(`${d}ê ${KURMANJI_MONTHS[m]} ${y}an`));
   const day = locale === "ne" && !writesDatesIn("ne") ? nepali(`${y} ${NEPALI_MONTHS[m]} ${d}`) : new Intl.DateTimeFormat(dateLocale(locale), { month: "long", day: "numeric", year: "numeric" }).format(when);
   return endings(line(keep(day)));
 }

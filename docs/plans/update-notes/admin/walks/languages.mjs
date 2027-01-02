@@ -10,7 +10,10 @@
 import path from "node:path";
 
 import { PICS, TREE, launch, openApp, sheet, shot, sleep, still } from "../../system/checks/lib.mjs";
+import { community, NOW } from "../../community/feed/checks/sample.mjs";
+import { DAY, ID, praying } from "../../community/pray/checks/sample.mjs";
 import { journal } from "../../own/checks/samples.mjs";
+import { vaultReader } from "../../own/checks/vault-reader.mjs";
 import { notificationAnswers, remindersOn, withThePhone } from "./phone-part.mjs";
 
 const { checkMock, EVERY } = await import(`${TREE}/scripts/mock-check.mjs`);
@@ -47,6 +50,11 @@ const kept = { "purify:florilegia": JSON.stringify([
   { id: "f2", title: "On prayer", createdAt: 2, updatedAt: 2, items: [{ id: "i1", addedAt: 2, kind: "scripture", text: "And the light shineth in darkness; and the darkness comprehended it not.", reference: "John 1:5", book: "john", chapter: 1, verse: 5 }] },
 ]) };
 
+/** Pray together, with its own walk's made-up people (../../community/pray/checks/sample.mjs). */
+const pray = () => { const live = praying(); return { day: DAY, time: "09:20", wait: 2600, answers: { ...community(NOW), ...live.answers } }; };
+const MARIA = `/campaigns/detail/?id=${ID.maria}`;
+const foot = async (page) => { await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" })); await sleep(900); await still(page); };
+
 const STOPS = {
   today: { to: "/", o: { wait: 5200, time: "19:10" } },
   flame: { to: "/", o: { wait: 5200, time: "19:10" }, act: tap("[data-bar-streak]"), part: '[role="dialog"]' },
@@ -82,6 +90,33 @@ const STOPS = {
   journal: { to: "/journal/", o: { day: "2027-01-02", time: "09:20", store: journal() } },
   "journal-write": { to: "/journal/write/", o: { day: "2027-01-02", time: "09:20", store: journal() } },
   "journal-more": { to: "/journal/", o: { day: "2027-01-02", time: "09:20", store: journal() }, act: async (page) => { await tap("a[data-journal-entry]")(page); await tap("[data-journal-add]")(page); await page.evaluate(() => { const at = document.querySelector("[data-write-sheet-remove]"); at?.scrollIntoView({ block: "end" }); }); await sleep(600); await still(page); }, part: '[role="dialog"]' },
+  pray: { to: "/community/#pray", o: pray },
+  "pray-2": { to: "/community/#pray", o: pray, act: async (page) => { await page.locator("[data-people-all]").scrollIntoViewIfNeeded(); await tap("[data-people-all]")(page); } },
+  "pray-one": { to: MARIA, o: pray },
+  "pray-amen": { to: MARIA, o: pray, act: tap("[data-amen]") },
+  "pray-menu": { to: MARIA, o: pray, act: tap("[data-mobile-topbar] button[aria-haspopup=dialog]"), part: '[role="dialog"]' },
+  "pray-ask": { to: "/campaigns/new/", o: pray },
+  "pray-ask-2": { to: "/campaigns/new/", o: pray, act: foot },
+  "pray-nine": { to: "/campaigns/nine/", o: pray },
+  vault: { to: "/vault/", o: () => vaultReader() },
+  "vault-2": { to: "/vault/", o: () => vaultReader(), act: async (page) => { await page.evaluate(() => scrollTo({ top: 700, behavior: "instant" })); await sleep(900); await still(page); } },
+  "vault-first": { to: "/vault/", o: () => vaultReader({ days: 1, new: true }) },
+  reader: { to: "/bible/john/1/", o: { wait: 3000 } },
+  "reader-sheet": { to: "/bible/john/1/", o: { wait: 3000 }, act: tap("button[aria-haspopup=dialog]"), part: '[role="dialog"]' },
+  // The voices' sheet, from its row in the reader's own.
+  voices: { to: "/bible/john/1/", o: { wait: 3000 }, act: async (page) => { await tap("button[aria-haspopup=dialog]")(page); await tap("[role=dialog] button.ui-row[aria-haspopup=dialog][data-rs-rest]")(page); }, part: '[role="dialog"]' },
+  settings: { to: "/settings/", o: { wait: 2200 } },
+  "settings-2": { to: "/settings/", o: { wait: 2200 }, act: foot },
+  you: { to: "/account/", o: { wait: 2200 } },
+  plus: { to: "/premium/", o: { wait: 2200 } },
+  calendar: { to: "/calendar/", o: { wait: 2200 } },
+  fasting: { to: "/fasting/", o: { wait: 2200 } },
+  saints: { to: "/saints/", o: { wait: 2200 } },
+  bible: { to: "/bible/", o: { wait: 2200 } },
+  history: { to: "/history/", o: { wait: 2200 } },
+  learn: { to: "/start/", o: { wait: 2200 } },
+  shop: { to: "/shop/", o: { wait: 2200 } },
+  support: { to: "/support/", o: { wait: 2200 } },
   "journal-remove": { to: "/journal/", o: { day: "2027-01-02", time: "09:20", store: journal() }, act: async (page) => { await tap("a[data-journal-entry]")(page); await tap("[data-journal-add]")(page); await page.locator("[data-write-sheet-remove]").first().evaluate((el) => el.click()); await sleep(1200); await still(page); }, part: '[role="alertdialog"], [role="dialog"]' },
 };
 
@@ -91,7 +126,8 @@ const browser = await launch();
 const found = new Map();
 
 async function one(name, lang) {
-  const { to, o = {}, act, part = "main", phone } = STOPS[name];
+  const { to, o: said = {}, act, part = "main", phone } = STOPS[name];
+  const o = typeof said === "function" ? said() : said;
   const { ctx, page } = await openApp(phone ? onPhone(browser, phone) : browser, to, { w: W, h: H, top: 30, scale: 1, lang, ...o });
   try {
     if (act) await act(page);
