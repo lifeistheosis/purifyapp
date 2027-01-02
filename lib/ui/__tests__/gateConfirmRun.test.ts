@@ -113,7 +113,8 @@ describe("the saints' webs (fail 4, the 119 webs)", () => {
     // 124 from 2026-12-19: St Paisios and St Arsenius of Cappadocia, joined.
     // 125 from 2026-12-19: one of the archangels added that day, named in other Lives.
     // 133 with the ten great saints (docs/plans/saints/README.md), named in the Lives and the history already here.
-    expect(webs.length).toBe(133);
+    // 136 from 2027-01-02: the lives of Malachi and St Polyeuctus (N52) name the Forerunner and St Euthymius.
+    expect(webs.length).toBe(136);
     let long = 0;
     for (const web of webs) {
       const lines = web.nodes.map((n) => nameLines(nameOf(n)));
