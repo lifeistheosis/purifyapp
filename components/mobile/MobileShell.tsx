@@ -29,7 +29,7 @@ export function MobileShell({
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-col bg-night md:hidden native-md-flex">
+    <div className="flex flex-col bg-page md:hidden native-md-flex">
       {header}
       {hero}
       {/* The entrance for Bible, Discover, Prayers, Reading and You, in one
@@ -42,7 +42,7 @@ export function MobileShell({
           whose pills, toolbar and sheets are fixed and not portaled. */}
       <div className="cascade cascade-tight cascade-rise px-5 pt-6 pb-10 md:mx-auto md:w-full md:max-w-[760px] lg:max-w-[880px]">
         {eyebrow && (
-          <p className="font-sans text-caption text-paper/55 mb-4">
+          <p className="font-sans text-caption text-quiet mb-4">
             {eyebrow}
           </p>
         )}

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 /**
  * A book as one row of a list (1.7): its cover at the left, then the title in
  * Lora, one quiet line of facts and two lines of what it is. The rows of a
- * list are parted by hairlines (`ul.divide-y divide-paper/8`), with no card
+ * list are parted by hairlines (`ul.divide-y divide-line`), with no card
  * around them and no arrow at their end: the whole row is the way in.
  *
  * With `href` the row is one link. A row that holds links of its own (a book
@@ -39,14 +39,14 @@ export function CoverListRow({
     <>
       {cover}
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="font-heading text-lede font-semibold leading-tight text-paper">{title}</span>
-        {meta ? <span className="mt-1 font-sans text-caption text-paper/55">{meta}</span> : null}
+        <span className="font-heading text-lede font-semibold leading-tight text-ink">{title}</span>
+        {meta ? <span className="mt-1 font-sans text-caption text-quiet">{meta}</span> : null}
         {blurb ? (
-          <span className="mt-1.5 line-clamp-2 font-sans text-detail leading-relaxed text-paper/65">{blurb}</span>
+          <span className="mt-1.5 line-clamp-2 font-sans text-detail leading-relaxed text-quiet">{blurb}</span>
         ) : null}
         {progress !== undefined ? (
-          <span aria-hidden className="mt-2 block h-[2px] overflow-hidden rounded-full bg-paper/15">
-            <span className="block h-full rounded-full bg-paper/80" style={{ width: `${Math.max(4, Math.round(progress * 100))}%` }} />
+          <span aria-hidden className="mt-2 block h-[2px] overflow-hidden rounded-full bg-line">
+            <span className="block h-full rounded-full bg-ink" style={{ width: `${Math.max(4, Math.round(progress * 100))}%` }} />
           </span>
         ) : null}
         {!href && footer ? <span className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1">{footer}</span> : null}
