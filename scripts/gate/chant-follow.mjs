@@ -1,11 +1,13 @@
 // Build 98 note 13 (his word of 2026-11-15, about 22:02 UTC: "it should automatically follow the lyrics
 // one started"): a chant's words meet the singing once it starts. The walk does what he did: the Prayer
-// Rope Anthem's page as the Android shell shows it, Words, the box scrolled by a finger to the middle of
-// the song, then Play on the page's player. Asked of every quarter second for eight seconds: is the line
-// being sung (or, before any is sung, the first) inside the box's view? Within 1.2 s of Play it must be,
-// and from then on it must stay so. Then a seek (a tap on a late line) and the same question. Run with
-// motion on and with Purify's motion off. The recording and its timing are the website's, answered from
-// public/ as the website answers them. Run from the repository's root; writes nothing.
+// Rope Anthem's page as the Android shell shows it, read by a finger down to the middle of the song (the
+// page itself scrolls until the chant is begun, 2.2, N49), then Play, the page's one button. Asked of every
+// quarter second for eight seconds: is the line being sung (or, before any is sung, the first) inside the
+// words' view? Within 1.2 s of Play it must be, and from then on it must stay so. The page must have folded
+// to the singing by then, be no longer than the screen, and have left no part of the movement lying on it.
+// Then a seek (a tap on a late line) and the same question. Run with motion on and with Purify's motion off.
+// The recording and its timing are the website's, answered from public/ as the website answers them. Run
+// from the repository's root; writes nothing.
 //   node scripts/gate/chant-follow.mjs [WxH] [export folder, default out/]
 import fs from "node:fs";
 import path from "node:path";
@@ -39,7 +41,11 @@ function where() {
   const b = box.getBoundingClientRect();
   const r = row?.getBoundingClientRect();
   const inView = Boolean(r && r.top >= b.top - 1 && r.bottom <= b.bottom + 1);
-  return { box: true, rows: rows.length, lit, target, top: Math.round(box.scrollTop), inView, t: bar ? Number(bar.getAttribute("aria-valuenow")) : null, playing };
+  // At rest the page scrolls; begun, the words' own box does.
+  const top = Math.round(Math.max(box.scrollTop, scrollY));
+  const screen = document.querySelector(".chant-screen");
+  const folded = { begun: Boolean(screen?.hasAttribute("data-begun")), over: document.documentElement.scrollHeight - innerHeight, left: document.querySelectorAll("body > [inert][aria-hidden], .dock-colour").length };
+  return { box: true, rows: rows.length, lit, target, top, inView, t: bar ? Number(bar.getAttribute("aria-valuenow")) : null, playing, folded };
 }
 
 let faults = 0;
@@ -76,15 +82,14 @@ for (const motion of ["on", "reduce"]) {
   await page.waitForSelector('[data-sung-look="page"] li[data-sung]', { timeout: 30000 });
   await page.waitForTimeout(1500);
 
-  // A finger scrolls the words to the middle of the song.
-  const box = await page.locator('[data-sung-look="page"]').boundingBox();
+  // A finger reads the page down to the middle of the song.
   const cdp = await ctx.newCDPSession(page);
-  const x = box.x + box.width / 2;
   for (let n = 0; n < 3; n++) {
-    let y = box.y + box.height * 0.8;
+    const x = W / 2;
+    let y = H * 0.7;
     await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
     for (let s = 0; s < 12; s++) {
-      y -= (box.height * 0.6) / 12;
+      y -= (H * 0.5) / 12;
       await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y }] });
       await page.waitForTimeout(16);
     }
@@ -94,8 +99,8 @@ for (const motion of ["on", "reduce"]) {
   await page.waitForTimeout(400);
   const before = await page.evaluate(where);
 
-  // Play, on the page's player, as a finger taps it.
-  const play = page.locator('[data-chant-control="dock"] button[aria-label^="Play"]').first();
+  // Play, the page's one button, as a finger taps it.
+  const play = page.locator(".chant-begin").first();
   const pb = await play.boundingBox();
   await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: pb.x + pb.width / 2, y: pb.y + pb.height / 2 }] });
   await page.waitForTimeout(60);
@@ -115,6 +120,12 @@ for (const motion of ["on", "reduce"]) {
       `${missed.length ? `the line being sung OUT of view in ${missed.length} of ${late.length} looks after 1.2 s (first at ${missed[0].ms} ms: line ${missed[0].target + 1}, t ${missed[0].t} s, box at ${missed[0].top})` : `the line being sung in view in all ${late.length} looks after 1.2 s`}`,
   );
   if (fault) faults += 1;
+  const { begun, over, left } = samples.at(-1).folded;
+  const stays = !begun || over > 1 || left > 0;
+  console.log(`${stays ? "FAULT" : "ok   "} motion ${motion}, the page folded to the singing: ${begun ? "folded" : "NOT FOLDED"}, ${over}px longer than the screen, ${left} parts of the movement left on it`);
+  if (stays) faults += 1;
+  const box = await page.locator('[data-sung-look="page"]').boundingBox();
+  const x = box.x + box.width / 2;
 
   // A seek: the reader's finger scrolls the words back to the top, then taps the page's player's line
   // near its end, as a reader moves on in the song. The words go at once to the line being sung.
