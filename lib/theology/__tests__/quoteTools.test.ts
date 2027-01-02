@@ -117,7 +117,7 @@ describe("a passage's three actions", () => {
     // 1.9, with the Florilegium's redesign. It was half the page's ink between two that were not.
     const button = classesOn(gather, 'data-gather=""');
     const source = sourceClasses();
-    for (const shared of ["tap-press", "hit-44", "font-sans", "text-paper/82", "hover:text-paper"]) {
+    for (const shared of ["tap-press", "hit-44", "font-sans", "text-ink"]) {
       expect(source, `Read where it's from: ${shared}`).toContain(shared);
       expect(button, `Gather: ${shared}`).toContain(shared);
     }

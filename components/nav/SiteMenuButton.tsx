@@ -39,7 +39,7 @@ export function SiteMenuButton() {
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen(true)}
-        className="h-11 w-11 inline-flex items-center justify-center rounded-pill text-paper/70 transition-colors hover:text-paper focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-2"
+        className="h-11 w-11 inline-flex items-center justify-center rounded-pill text-quiet transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2"
       >
         <Menu size={20} />
       </button>
@@ -60,8 +60,8 @@ export function SiteMenuButton() {
                 }}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-12 items-center border-b border-white/5 font-sans text-body font-medium transition-colors last:border-0",
-                  active ? "text-paper" : "text-paper/75 hover:text-paper",
+                  "flex min-h-12 items-center border-b border-line font-sans text-body font-medium transition-colors last:border-0",
+                  active ? "text-ink" : "text-quiet hover:text-ink",
                 )}
               >
                 {it.label}

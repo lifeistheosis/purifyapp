@@ -107,7 +107,7 @@ export function GalleryBand({
   const Heading = heading;
 
   const head = (
-    <Heading className="text-title-sm leading-[1.15] text-paper">
+    <Heading className="text-title-sm leading-[1.15] text-ink">
       {badge ? (
         // Room on the right, where the dot is drawn in either direction.
         <span className="relative inline-block pr-3">
@@ -123,7 +123,7 @@ export function GalleryBand({
   const face = (
     <>
       {/* The shade's own colour, the page's ground, under everything. */}
-      <span aria-hidden className="absolute inset-0 bg-night pointer-events-none" />
+      <span aria-hidden className="absolute inset-0 bg-page pointer-events-none" />
       {/* The picture as one layer: the card's grey (what shows before the
           picture comes), the preview and the picture, faded along the start
           by the shade's own figures as a mask; gone whole if the picture
@@ -150,7 +150,7 @@ export function GalleryBand({
         {line != null ? (
           <span
             className={cn(
-              "words-halo font-sans text-caption text-paper/80",
+              "words-halo font-sans text-caption text-ink",
               tall ? cn("mt-1.5 leading-[1.4]", kicker ? "line-clamp-2 lg:line-clamp-3" : "line-clamp-4") : "mt-1 line-clamp-2 leading-[1.38]",
             )}
           >

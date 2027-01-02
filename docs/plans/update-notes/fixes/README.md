@@ -327,3 +327,41 @@ would have caught this one and Your rule's both.
 **"In Orthodox history" ran off the screen** on the saints' pages and the councils' (`frames/history-row-before-after.webp`). Cause: in a row nothing gives way but its words, and this
 row's words were not marked as such, so a long event stood on one line. The row a deacon or a priest opens to ask for his mark
 had the same fault and has the same mend. Test: `lib/ui/__tests__/rowsBreak.test.ts` reads every row of the app.
+
+## The largest letters, on the Midday prayers and the rope
+
+With letters at 200 on a screen of 360 by 640, "Chant" and "Ambience" lay half under the tab bar on a prayer's page and the page did not move; in German, French and Russian its last line too. The page's head had a greatest height, so that its icon would give way: once the words alone were taller, they ran past it and the page never knew. The head has a least height now and the icon grows into what the words leave, and where the words are longer than the screen the page is longer and moves (`lib/prayers/__tests__/prayerPages.test.ts`). Four prayers at five sizes, at 100 and 130, in English and in German in Parchment, before and after (`walks/headsame.mjs`): at ordinary letters, from 360 wide up, every part stands where it stood. On 320 by 568 in German the last line lay under the bar at ordinary letters too, and does not now.
+
+In the same pictures "Speichern" lay over Share's mark, and the two halves of Pray with ran off both sides in German. Each row breaks now where its words do not fit (`lib/prayers/__tests__/designsTwo.test.ts`).
+
+The rope's three buttons were mended with the website of December 28: looked at again in four languages at 130 and 200, each can be drawn clear of the bar (`walks/big.mjs`), and a real finger draws the page up without counting a knot (`walks/finger.mjs`).
+
+## The store's own rating window (N73)
+
+Ven: "reviews is a good idea". The app asked for none. Now, after a finished plan, a week of days kept or a whole prayer rope, each store's own window may come up: the store's card, the store's words, and the store decides whether it shows at all.
+
+**What the stores ask** (read on January 2, 2027):
+
+| | Apple | Google |
+|---|---|---|
+| When | After something finished, never while somebody is in the middle of it, never on a first visit | At a natural pause, once the app has been used enough |
+| How often | It shows three times in 365 days at the most, whatever an app asks | It keeps a count of its own and does not say it; less than a month apart may show nothing |
+| Never | As the answer to a button: it may show nothing, and the button would seem broken | The same. And no question before it: no "Do you like the app?", no "five stars?" |
+
+Sources: Apple's Human Interface Guidelines, "Ratings and reviews", and StoreKit's "Requesting App Store reviews"; Android's "Google Play In-App Reviews API".
+
+**How Purify does it** (`lib/review/rules.ts`, pure; `lib/review/store.ts`; `components/review/ReviewHost.tsx`):
+
+- To whom: a week after Purify was first open with this in it, and on four different days at the least. So it stays away in a test build's first openings too.
+- Where: on Today, Discover, Prayers or You, the next time the reader comes to one. Never in a prayer, on the rope, in the Bible or over anything that is open, and not while something sounds.
+- How: once nobody has touched the page for four seconds. Half an hour after what was finished, the moment is let go.
+- How often: once in a version, and 122 days apart, which is three in a year.
+- No words of ours before it, no reward, and nobody is left out for what they might say. Nothing is sent anywhere; the phone keeps five small facts (`purify:review`), and no store tells an app whether a star was given.
+
+**On the iPhone** it is ready (`ios/App/App/StoreReviewPlugin.swift`). **On Android** nothing is asked yet and nothing is marked as asked: Google's window comes with a small library under Google's own terms, and it waits for Ven's word.
+
+**Tried** in the app's export with a stand-in for the phone's half (`walks/review.mjs`): asked once, after each of the three (`walks/review2.mjs`: a plan's last day, marked by a member; the day that makes seven, and not the sixth; a whole rope), on the next calm page, and never on a first visit, in the first week, twice in a version, in the Bible, under a moving finger, after a part of a rope, or where the phone has no such half. Tests: `lib/review/__tests__/review.test.ts`. **Left:** the window itself. Apple shows none in TestFlight (its own page for `requestReview` says so), so Ven will not meet it in a test build: it is seen first in the app the store serves, or on a Mac's simulator.
+
+## What Google answered, on the sign-in page
+
+From the gate's run on 124: where "Continue with Google" cannot answer, its line of words came in one frame and the page's foot dropped with it, 52px on a screen of 360 by 640 (`walks/oauth.mjs`). The words fold open under the buttons in 240 ms now, as a plan's sources do, and keep their place while they try again (`lib/auth/__tests__/signInScreens.test.ts`).

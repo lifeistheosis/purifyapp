@@ -50,8 +50,10 @@ import { FIRST_AT, FIRST_ID, firstAt } from "@/lib/today/firstPaint";
 import { HOUR_PICTURES, firstFastKey, firstFeast, firstReadings, firstRows, firstSaint, rowKey, ymdOf, type FirstPicture, type FirstSaint } from "@/lib/today/firstScreen";
 import { paschaCount } from "@/lib/today/greeting";
 import { saintPicture, type SaintPicture } from "@/lib/today/saintFaces";
-import { OPEN_STORY, storyOf, useStoryRead, warmStory } from "@/lib/today/stories";
+import { OPEN_STORY, storyOn, useStoryRead, warmStory } from "@/lib/today/stories";
 import { useFirstName } from "@/lib/today/useFirstName";
+import { glide } from "@/lib/ui/glide";
+import { partsAfter } from "@/lib/ui/inPageMove";
 import { useIsoLayoutEffect } from "@/lib/ui/useIsoLayoutEffect";
 
 import "./engraved.css";
@@ -292,7 +294,7 @@ function Saint({ saint, at, hidden, day }: { saint: FirstSaint; at: number; hidd
   const plate = useRef<HTMLSpanElement>(null);
   const [from, setFrom] = useState<{ box: DOMRect | null; carried: boolean } | null>(null);
   const picture: SaintPicture | null = saint.icon ? { kind: "icon", src: plainPictureUrl(saint.icon, native), focusY: 0 } : saintPicture(saint.saint, native);
-  const story = storyOf(saint.saint?.slug);
+  const story = storyOn(saint.saint?.slug, saint.on);
   const [read, markRead] = useStoryRead(story ? story.slug : null, day ? ymdOf(day.today) : "");
   // The streak's sheet opens it too, when the day's prayer is done.
   const told = story !== null && !hidden;
@@ -420,8 +422,14 @@ function Readings({ list, day, at, hidden }: { list: ReadingRef[]; day: ChurchDa
   const parts = listenParts(walk, (item) => ({ title: referenceIn(item.label, item.places[0].book, books), artist: t(KIND[item.kind]) }));
   // With no connection and the book not saved nothing can play: a line under the readings says so.
   const [unheard, setUnheard] = useState(false);
+  const part = useRef<HTMLDivElement>(null);
+  // The line is let down and what stands under it makes room: in one frame it pushed the page down (the gate on 124).
+  const say = (none: boolean) => {
+    if (none === unheard) return;
+    glide(() => setUnheard(none), { moves: partsAfter(part.current), opens: () => [part.current?.querySelector(".tf-unheard")] });
+  };
   return (
-    <div data-readings={at} hidden={hidden} className="tf-readings" suppressHydrationWarning>
+    <div ref={part} data-readings={at} hidden={hidden} className="tf-readings" suppressHydrationWarning>
       {list.map((r, i) => (
         <Link
           key={r.label}
@@ -446,7 +454,7 @@ function Readings({ list, day, at, hidden }: { list: ReadingRef[]; day: ChurchDa
         <button
           type="button"
           aria-label={t("readAloud.listen")}
-          onClick={() => void startListening(parts).then((came) => came !== "replaced" && setUnheard(came === "unheard"))}
+          onClick={() => void startListening(parts).then((came) => came !== "replaced" && say(came === "unheard"))}
           className="tf-listen tap-press"
         >
           <Play size={16} className="translate-x-px" data-mock-allow="mirror" data-mock-why="a play mark points right in every language, as media controls do" />

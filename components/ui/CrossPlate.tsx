@@ -51,12 +51,12 @@ export function CrossPlate({
       )}
       style={style}
     >
-      <Cross size={24} strokeWidth={1.4} className={cn("cross-plate-mark relative h-auto text-paper", CROSS_SHARE[size])} />
+      <Cross size={24} strokeWidth={1.4} className={cn("cross-plate-mark relative h-auto text-ink", CROSS_SHARE[size])} />
       {line ? (
         <span
           dir="auto"
           className={cn(
-            "absolute inset-x-0 bottom-0 truncate px-3 text-center font-sans text-paper/55",
+            "absolute inset-x-0 bottom-0 truncate px-3 text-center font-sans text-quiet",
             size === "hero" ? "pb-4 text-detail" : "pb-2.5 text-caption",
           )}
         >

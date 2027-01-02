@@ -49,7 +49,9 @@ describe("a prayer's page", () => {
     // Two or three, they share the row evenly, a finger's height, with no ground or edge of their own.
     const css = read("app/globals.css");
     const rule = css.slice(css.indexOf(".prayer-action {"), css.indexOf("}", css.indexOf(".prayer-action {")));
-    expect(rule).toMatch(/flex: 1 1 0%;[^}]*min-width: 0;/);
+    expect(rule).toMatch(/flex: 1 1 0%;[^}]*min-width: max-content;/);
+    // With the largest letters in German "Save" lay over Share's mark: the row breaks where the words do not fit it.
+    expect(actions).toContain('<div data-service-quiet="" className="mt-2 flex flex-wrap gap-2">');
     expect(rule).toContain("min-height: 44px;");
     expect(rule).not.toMatch(/background|box-shadow|border:/);
     expect(css).not.toContain(".prayer-tile");

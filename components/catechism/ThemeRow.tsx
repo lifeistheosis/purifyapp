@@ -105,7 +105,7 @@ export function ThemeRow({ themeId }: { themeId: string }) {
 
   return (
     <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-      <p className="font-serif text-detail leading-[1.6] text-paper/70">
+      <p className="font-serif text-detail leading-[1.6] text-quiet">
         {plusOnly
           ? t("catechism.collections.theme.plus", { palette })
           : active
@@ -115,7 +115,7 @@ export function ThemeRow({ themeId }: { themeId: string }) {
       {plusOnly ? (
         <Link
           href="/plan"
-          className="font-sans text-caption text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 rounded-sm"
+          className="font-sans text-caption text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quiet rounded-sm"
         >
           {t("catechism.collections.theme.planLink")}
         </Link>
@@ -124,13 +124,13 @@ export function ThemeRow({ themeId }: { themeId: string }) {
           type="button"
           disabled={state === "busy"}
           onClick={() => void apply(active ? "default" : theme)}
-          className="font-sans text-caption text-paper underline underline-offset-2 decoration-paper/30 hover:decoration-paper disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 rounded-sm transition-colors [transition-duration:var(--duration-fast)] motion-reduce:transition-none"
+          className="font-sans text-caption text-ink underline underline-offset-2 decoration-quiet hover:decoration-ink disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-quiet rounded-sm transition-colors [transition-duration:var(--duration-fast)] motion-reduce:transition-none"
         >
           {t(active ? "catechism.collections.theme.remove" : "catechism.collections.theme.apply")}
         </button>
       ) : null}
       {state === "failed" && (
-        <p role="status" className="basis-full font-sans text-caption text-paper/55">
+        <p role="status" className="basis-full font-sans text-caption text-quiet">
           {t("catechism.collections.theme.failed")}
         </p>
       )}

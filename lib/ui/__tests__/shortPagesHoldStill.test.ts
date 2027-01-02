@@ -47,7 +47,7 @@ describe("a short page in the apps", () => {
   });
 
   it("the page for an address that leads nowhere stands in the middle inside the apps' frame too (components/campaigns/CampaignsGate.tsx)", () => {
-    expect(readFileSync("components/layout/NotFoundScreen.tsx", "utf8")).toContain('className="min-h-screen bg-night flex items-center justify-center ');
+    expect(readFileSync("components/layout/NotFoundScreen.tsx", "utf8")).toContain('className="min-h-screen bg-page flex items-center justify-center ');
   });
 
   it("every page's ground is one the rule knows", () => {

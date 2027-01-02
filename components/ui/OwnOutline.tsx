@@ -14,5 +14,5 @@ import { samePage } from "@/lib/ui/routeMotion";
  */
 export function OwnOutline({ at, children }: { at: string; children: ReactNode }) {
   const pathname = usePathname() ?? at;
-  return samePage(pathname, at) ? <>{children}</> : <div aria-hidden data-outline-none="" className="min-h-[100svh] bg-night" />;
+  return samePage(pathname, at) ? <>{children}</> : <div aria-hidden data-outline-none="" className="min-h-[100svh] bg-page" />;
 }

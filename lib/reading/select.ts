@@ -62,9 +62,6 @@ export type Card = {
 /** What a cover on a row needs, and no more: a work's page hands its foot row only this. */
 export type TileCard = Pick<Card, "key" | "title" | "author" | "minutes" | "selections" | "cover">;
 
-/** What a book's header needs. */
-export type HeaderCard = Pick<Card, "key" | "title" | "subtitle" | "author" | "byline" | "minutes" | "era" | "traditions" | "selections" | "cover">;
-
 export function tileOf(c: Card): TileCard {
   return {
     key: c.key,
@@ -420,7 +417,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
  * useToday.ts) and calendar: a work by or about the saint the Church keeps
  * today, else one kept for the season, else one for the week, in turn.
  *
- * The stage is a picture (components/reading/FeaturedWork.tsx), so a book
+ * The open book is its picture (components/reading/OpenBook.tsx), so a book
  * with a settled picture is preferred at every step: among the saint's
  * works, the season's and the week's. A saint's day keeps its own book even
  * without one, and a list with no picture at all is used as it is

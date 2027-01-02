@@ -32,6 +32,7 @@ The pictures on the cards of a saint's story on Today (N33): old photographs of 
 | `columns` | "Jerash, colonnaded main street". Matson Photo Service, Jerusalem | 1946 July | LC-DIG-matpc-12976 | https://www.loc.gov/pictures/item/2019704362/ |
 | `forest` | "Lesnaia doroga", forest road. Sergei Mikhailovich Prokudin-Gorskii. The record names no place. Cut from one frame of the glass negative, black and white as it is there | between 1905 and 1915 | LC-DIG-prok-10201 | https://www.loc.gov/pictures/item/2018679107/ |
 | `constantinople` | "Constantinople. Ancient ramparts, Constantinople". American Colony Photo Department, Jerusalem | approximately 1900 to 1920 | LC-DIG-matpc-15141 | https://www.loc.gov/pictures/item/2019705921/ |
+| `urfa` | "From N. E. over Urfa (Edessa)--a city known to Abraham--Mesopotamia". The record names no maker; the print itself says Underwood and Underwood. Cut from one half of a stereograph | between 1881 and 1920 | LC-DIG-stereo-1s40016 | https://www.loc.gov/pictures/item/2022644949/ |
 
 **Looked at and left out,** so that nobody looks again:
 

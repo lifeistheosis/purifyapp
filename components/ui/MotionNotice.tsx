@@ -75,12 +75,12 @@ export function MotionNotice() {
       data-foot-bar
       className="[body:has(:is([data-prayer-still],.prayer-screen[data-open]))_&]:hidden fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom,0px)+6rem)] z-[110] mx-auto max-w-md rounded-[22px] bg-card p-5 shadow-float md:bottom-6"
     >
-      <p className="font-sans text-detail leading-[1.5] text-paper/85">{t("motion.notice.body")}</p>
+      <p className="font-sans text-detail leading-[1.5] text-ink">{t("motion.notice.body")}</p>
       <div className="mt-3 flex justify-end gap-2">
         <button
           type="button"
           onClick={() => close(false)}
-          className="inline-flex min-h-11 items-center rounded-pill px-4 font-sans text-caption text-paper/65 transition-colors hover:text-paper"
+          className="inline-flex min-h-11 items-center rounded-pill px-4 font-sans text-caption text-quiet transition-colors hover:text-ink"
         >
           {t("motion.notice.keepOff")}
         </button>

@@ -7,7 +7,7 @@
  * page that reads its place from the address as it renders read the address
  * of the page being left. A council's canons opened at Canon I
  * (`#s2`) read no place there, so they opened on their first chapter with
- * the book's cover over it (components/reading/OpeningCover.tsx); then the
+ * the book's cover over it (since N24, components/reading/BookFront.tsx); then the
  * address came, the chapter was the one asked for, the cover was no longer
  * over the chapter the book opened on, and it went: the page jumped up by
  * the cover, 270px, five ways in (docs/1.9-build/notes/gate-2/run-tip.md).

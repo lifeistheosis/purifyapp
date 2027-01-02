@@ -39,7 +39,7 @@ describe("a paragraph of the Fathers", () => {
   it("gives its hold to the selection, which marks any of its words", () => {
     // The row says where its marks are kept and draws them; it opens no sheet of its own on a hold.
     expect(row).toContain('data-mk={placeAttr({ kind: "saint", saintSlug, workSlug, sectionN, paragraphIdx })}');
-    expect(row).toContain("<MarkedText text={text} marks={ann.marks} skip={saintSlug} />");
+    expect(row).toContain("<MarkedText text={text} marks={ann.marks} skip={saintSlug} hush={hush} />");
     expect(row).not.toContain("MobileVerseToolbar");
     // No box round the paragraph a finger is on (the house's quiet way).
     expect(row).not.toMatch(/shadow-\[inset_0_0_0_1px/);

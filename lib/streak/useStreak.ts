@@ -6,6 +6,7 @@ import { apiFetch } from "@/lib/api/client";
 import { PRAYER_EVENT, readPrayedDates } from "@/lib/prayers/storage";
 import { deviceDaysSent } from "@/lib/prayers/sync";
 import { useMyPicture } from "@/lib/profile/myPicture";
+import { finishedSomething } from "@/lib/review/store";
 import { todayKey, type DayKey } from "@/lib/rhythm/dayKey";
 import { softTick } from "@/lib/ui/softTick";
 import { useMounted } from "@/lib/useMounted";
@@ -131,12 +132,14 @@ function keptNow(today: DayKey): boolean {
  * Every change to what is kept passes through here, so the store always
  * knows whether today's flame was lit already. `detail` is what a ledger
  * event carried: only a mark made on this device, just now, may tick.
+ * Answers whether it was that mark.
  */
-function noteKept(detail?: unknown) {
+function noteKept(detail?: unknown): boolean {
   const today = todayKey();
   const next = dayKept(litOn, today, keptNow(today), isOwnMark(detail, today));
   litOn = next.litOn;
   if (next.tick) softTick();
+  return next.tick;
 }
 
 async function fetchServer(force = false): Promise<void> {
@@ -174,8 +177,10 @@ function start() {
   // A day already kept when the app opens is not news.
   noteKept();
   window.addEventListener(PRAYER_EVENT, (e) => {
-    noteKept((e as CustomEvent<unknown>).detail);
+    const own = noteKept((e as CustomEvent<unknown>).detail);
     emit();
+    // The day that makes the week whole, by the reader's own mark: a good moment, later, for the store's window (lib/review).
+    if (own && compose(true, signedIn).current % 7 === 0) finishedSomething("week");
     if (markTimer) clearTimeout(markTimer);
     markTimer = setTimeout(() => void fetchServer(true), AFTER_MARK_MS);
   });

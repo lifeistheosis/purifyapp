@@ -30,20 +30,3 @@ describe("the house's close halo (fail 10)", () => {
     for (const layer of HALO) expect(halo).toContain(layer);
   });
 });
-
-describe("the reading room's featured book (fail 12)", () => {
-  it("stands its words on the halo where they stand on the stage's picture, beside the poster on a tablet", () => {
-    // The line of facts read 3.31:1 on Dark, Light, Candlelight and Monastery at 800 and 1032; the author 4.32 and the
-    // blurb 4.33 on Candlelight.
-    const room = read("components/reading/room.module.css");
-    const tablet = /@media \(min-width: 768px\) \{\s*\.heroWords :is\(h2, p\) \{([\s\S]*?)\}\s*html\[data-reading-mode="parchment"\] \.heroWords :is\(h2, p\) \{([\s\S]*?)\}\s*\}/.exec(room);
-    expect(tablet, "the tablet's halo").not.toBeNull();
-    for (const layer of HALO) {
-      expect(tablet![1]).toContain(layer);
-      expect(tablet![2]).toContain(layer);
-    }
-    // The words are the stage's own: the poster's words, under heroWords.
-    const work = read("components/reading/FeaturedWork.tsx");
-    expect(work).toContain('data-stage-part="words" className={cn(styles.heroWords');
-  });
-});

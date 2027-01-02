@@ -82,7 +82,7 @@ export default async function StudyReadPage({ params }: { params: Promise<{ topi
         subtitle={<ReaderPartLine total={placed.parts.length} />}
         searchPlace="theology"
       />
-      <section className="relative overflow-x-clip bg-night px-5 pb-12 md:px-8 md:py-14">
+      <section className="relative overflow-x-clip bg-page px-5 pb-12 md:px-8 md:py-14">
         <div className={`mx-auto w-full max-w-[680px] ${DESKTOP_READING.column}`}>
           <StudyReader
             slug={topic}

@@ -165,32 +165,34 @@ describe("the pull onward", () => {
 
   it("is one rule for all three readers: the Bible, a Father's work and a council", () => {
     const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
-    for (const p of ["components/reader/WayOn.tsx", "components/saints/KeepReading.tsx"]) {
+    for (const p of ["components/reader/WayOn.tsx", "components/reading/PartEnd.tsx"]) {
       expect(read(p), p).toContain('import { usePullOnward } from "@/lib/reader/usePullOnward";');
       expect(read(p), p).not.toMatch(/touchstart|scrollHeight/);
     }
-    expect(read("components/saints/WritingReader.tsx")).toContain("<KeepReading next={next} onGo={go} />");
-    expect(read("components/councils/CouncilReader.tsx")).toContain("<KeepReading next={next} onGo={go} followed />");
+    expect(read("components/saints/WritingReader.tsx")).toContain("<PartEnd head={head} title={content.title} next={next} words={following} onGo={go}>");
+    expect(read("components/councils/CouncilReader.tsx")).toContain("<PartEnd key={head.n} head={head} title={title} next={next} words={following} onGo={go}>");
   });
 
-  it("keeps a council's next name on the screen where the pull is made: the source stands close under it", () => {
+  it("keeps a council's next name on the screen where the pull is made: nothing stands under it but the page's own room", () => {
     // The checker of 122, 2026-12-28: under the name stood half a screen of nothing, then the source, and only past those
-    // did the pull open the next canon; by then its name was off the screen. At 434 by 964 it stands 219px down now.
+    // did the pull open the next canon; by then its name was off the screen. Since N24 the source stands under the last
+    // section alone, so the next section's name is the last thing of every other.
     const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
-    expect(read("components/saints/KeepReading.tsx")).toContain('className={cn("mt-12 flex flex-col items-center text-center", followed ? "pt-2" : "min-h-[62dvh] pt-10")}');
-    // The page's room is kept once, by its last thing: the source's foot, never the words over it as well.
+    expect(read("components/reading/PartEnd.tsx")).not.toMatch(/min-h-\[\d+dvh\]/);
     const reader = read("components/councils/CouncilReader.tsx");
-    expect(reader).toContain('<article data-council-reader="" data-work-reader="" className={`pb-10 ${');
-    expect(reader).not.toMatch(/className=[^\n]*safe-pb-reader/);
-    expect(read("app/(app)/councils/[slug]/[document]/page.tsx")).toContain('<p className="mt-6 pb-12 md:pb-16 safe-pb-reader">');
+    expect(reader).toContain('${next ? ", [data-council-foot]" : ""} { display: none; }');
+    // The page's room is kept once, by its last thing: this article, or the source's foot under the last section.
+    expect(reader).toContain('className={`${next ? "pb-24 safe-pb-reader" : "pb-4"} ${');
+    expect(read("app/(app)/councils/[slug]/[document]/page.tsx")).toMatch(/<footer id="source" data-council-foot="" className="[^"]*\bsafe-pb-reader\b/);
   });
 
   it("is not the only way on: a work's next chapter can be tapped", () => {
-    const src = readFileSync(join(process.cwd(), "components/saints/KeepReading.tsx"), "utf8");
-    const way = src.slice(src.indexOf("<button"), src.indexOf("</button>"));
-    expect(way).toContain("onClick={go}");
+    const src = readFileSync(join(process.cwd(), "components/reading/PartEnd.tsx"), "utf8");
+    const way = src.slice(src.indexOf("<a\n"), src.indexOf("</a>"));
+    expect(way).toContain("href={`#s${to}`}");
+    expect(way).toContain("onGo(to);");
     expect(way).toContain("min-h-11");
-    for (const part of ["{pill(next)}", "{next.caption}", "<svg"]) expect(way, part).toContain(part);
+    for (const part of ["{pill(next)}", "{line.name}", "<ChevronRight"]) expect(way, part).toContain(part);
   });
 
   it("is never a gesture in a sheet or a menu, and a sheet that opens while the end is held keeps the page", () => {

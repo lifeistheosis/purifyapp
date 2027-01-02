@@ -63,6 +63,22 @@ describe("plus_ended and winback", () => {
     expect(kinds([member("a", { plus_until: at(-3) })])).toEqual([]);
   });
 
+  // A renewal is told after it is charged, and Google Play can tell it hours after the day it was due. The job that runs
+  // in between used to write to somebody who had just paid that their Plus had ended.
+  it("gives a plan that renews a day for the store's word of it, and then tells them, once, as it tells anybody", () => {
+    const row = (days: number, patch: Partial<LifecycleRow> = {}) => [member("a", { plus_until: at(days), auto_renew: true, ...patch })];
+    for (const days of [-0.01, -0.5, -0.99]) {
+      expect(kinds(row(days)), `${days} days`).toEqual([]);
+      expect(kinds(row(days, { pro_until: at(days) })), `Pro, ${days} days`).toEqual([]);
+      // Turned off by them, or not known: it is over, and there is nothing to wait for.
+      for (const auto_renew of [false, null]) expect(kinds(row(days, { auto_renew }))).toEqual(["plus_ended:a"]);
+      expect(kinds(row(days), { renewalStateKnown: false })).toEqual(["plus_ended:a"]);
+    }
+    // No word came: it did end, whatever the row says. A run that was missed is still caught, as for anybody.
+    for (const days of [-1, -2, -3]) expect(kinds(row(days))).toEqual(["plus_ended:a"]);
+    expect(kinds(row(-3.1))).toEqual([]);
+  });
+
   it("sends winback thirty days on, once in a life, and knows who had Pro", () => {
     const [p] = plan([member("a", { plus_until: at(-31), pro_until: at(-31) })]);
     expect(p).toMatchObject({ kind: "winback", dedupeKey: "winback:a", wasPro: true });

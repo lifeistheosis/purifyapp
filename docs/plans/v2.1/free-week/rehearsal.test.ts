@@ -9,7 +9,9 @@
 //   - A clock that is moved from day to day, so the timer keeps its own schedule.
 //
 // Three times over: with no free week (what the emails are on their own), with the week and its timer, and with the week
-// and no timer at all, which is the failure to fear.
+// and no timer at all, which is the failure to fear. And twice more, with the week and without it, for everyone who has
+// Plus of their own, one of each kind (TOLD): from the minute before the end to January 9, what they have is what their
+// store says is theirs, or what was given to them, and the only words they are sent are about their own plan.
 
 import { createHmac } from "node:crypto";
 import { execFileSync, spawn, spawnSync, type ChildProcess } from "node:child_process";
@@ -23,6 +25,7 @@ import { NextRequest } from "next/server";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { deriveEntitlements, type EntitlementRow } from "@/lib/entitlements/entitlements";
+import { keepPlusAsk } from "@/lib/entitlements/keepPlus";
 
 const ROOT = process.cwd();
 const BIN = "/usr/lib/postgresql/16/bin";
@@ -43,8 +46,90 @@ const jwt = (claims: Record<string, unknown>) => {
 
 /** Who is there on Christmas Day. */
 const WHO = ["never", "neverToo", "leftLongAgo", "leftLastMonth", "member", "leaver", "buyer", "gifted", "life", "newcomer"] as const;
-type Who = (typeof WHO)[number];
-const id = (w: Who) => `00000000-0000-0000-0000-${String(WHO.indexOf(w) + 1).padStart(12, "0")}`;
+/**
+ * Everyone with Plus of their own as the week ends, one of each kind, and what their store says of them, and when. Every
+ * line goes through the webhook's own route at its own hour. What a line looks like is RevenueCat's word (its documents,
+ * "Sample Events"): a failed payment carries the end of the month that was paid, already past, and the store's days of
+ * grace in a field of their own; the word that renewal is off comes with it.
+ */
+type Told = [type: string, at: string, until: string, more?: Record<string, unknown>];
+const PLAY = { store: "PLAY_STORE" };
+const APPLE = { store: "APP_STORE", product_id: "purify_plus_monthly" };
+const CARD = { store: "RC_BILLING", product_id: "plus_monthly" };
+const PRO = { ...CARD, product_id: "pro_monthly", entitlement_ids: ["plus", "pro"] };
+const LEFT = { cancel_reason: "UNSUBSCRIBE" };
+const failed = (at: string, until: string, grace: string, shop: Record<string, unknown>): Told[] => [
+  ["BILLING_ISSUE", at, until, { ...shop, price: 0, grace_period_expiration_at_ms: Date.parse(grace) }],
+  ["CANCELLATION", at.replace("00Z", "01Z"), until, { ...shop, price: 0, cancel_reason: "BILLING_ERROR" }],
+];
+const TOLD = {
+  // Members from before Christmas. Each renewal falls between the end of the week and January 9.
+  play: [["INITIAL_PURCHASE", "2026-12-05T15:00:00Z", "2027-01-05T15:00:00Z", PLAY], ["RENEWAL", "2027-01-05T15:00:20Z", "2027-02-05T15:00:00Z", PLAY]],
+  appStore: [["INITIAL_PURCHASE", "2026-12-03T08:00:00Z", "2027-01-03T08:00:00Z", APPLE], ["RENEWAL", "2027-01-02T20:00:00Z", "2027-02-03T08:00:00Z", APPLE]],
+  card: [["INITIAL_PURCHASE", "2026-12-06T20:00:00Z", "2027-01-06T20:00:00Z", CARD], ["RENEWAL", "2027-01-06T20:00:40Z", "2027-02-06T20:00:00Z", CARD]],
+  yearly: [["INITIAL_PURCHASE", "2026-03-01T10:00:00Z", "2027-03-01T10:00:00Z", APPLE]],
+  renewalOff: [["INITIAL_PURCHASE", "2026-12-20T10:00:00Z", "2027-01-20T10:00:00Z", PLAY], ["CANCELLATION", "2026-12-22T10:00:00Z", "2027-01-20T10:00:00Z", { ...PLAY, ...LEFT }]],
+  trialTurnedPaid: [["INITIAL_PURCHASE", "2026-12-23T12:00:00Z", "2026-12-30T12:00:00Z", { ...APPLE, price: 0, period_type: "TRIAL" }], ["RENEWAL", "2026-12-30T12:00:30Z", "2027-01-30T12:00:00Z", { ...APPLE, is_trial_conversion: true }]],
+  renewedInTheWeek: [["INITIAL_PURCHASE", "2026-11-29T10:00:00Z", "2026-12-29T10:00:00Z", PLAY], ["RENEWAL", "2026-12-29T10:00:20Z", "2027-01-29T10:00:00Z", PLAY]],
+  renewsAtTheEnd: [["INITIAL_PURCHASE", "2026-12-02T04:59:20Z", "2027-01-02T04:59:20Z", PLAY], ["RENEWAL", "2027-01-02T04:59:40Z", "2027-02-02T04:59:20Z", PLAY]],
+  pro: [["INITIAL_PURCHASE", "2026-12-07T09:00:00Z", "2027-01-07T09:00:00Z", PRO], ["RENEWAL", "2027-01-07T09:00:30Z", "2027-02-07T09:00:00Z", PRO]],
+  proOnAYearOfPlus: [["INITIAL_PURCHASE", "2026-08-01T10:00:00Z", "2027-08-01T10:00:00Z", PLAY], ["INITIAL_PURCHASE", "2026-12-20T10:00:00Z", "2027-01-20T10:00:00Z", PRO]],
+  // A payment in trouble, before the end and minutes before it. The store gives them days to mend it, and they do.
+  troubleInTheWeek: [["INITIAL_PURCHASE", "2026-11-30T09:00:00Z", "2026-12-31T09:00:00Z", APPLE], ...failed("2026-12-31T09:01:00Z", "2026-12-31T09:00:00Z", "2027-01-16T09:00:00Z", APPLE), ["RENEWAL", "2027-01-03T13:00:00Z", "2027-01-31T09:00:00Z", APPLE]],
+  troubleAtTheEnd: [["INITIAL_PURCHASE", "2026-12-02T04:40:00Z", "2027-01-02T04:40:00Z", PLAY], ...failed("2027-01-02T04:41:00Z", "2027-01-02T04:40:00Z", "2027-01-09T04:40:00Z", PLAY), ["RENEWAL", "2027-01-06T10:00:00Z", "2027-02-02T04:40:00Z", PLAY]],
+  // The same, and on January 9 it is not mended yet: it is theirs to the end of the store's days.
+  troubleAllAlong: [["INITIAL_PURCHASE", "2026-11-30T09:00:00Z", "2026-12-30T09:00:00Z", APPLE], ...failed("2026-12-30T09:01:00Z", "2026-12-30T09:00:00Z", "2027-01-15T09:00:00Z", APPLE)],
+  // A renewal that Google Play tells two and a half hours after the day it was due, with the day's emails in between.
+  toldLate: [["INITIAL_PURCHASE", "2026-12-05T10:00:00Z", "2027-01-05T10:00:00Z", PLAY], ["RENEWAL", "2027-01-05T12:30:00Z", "2027-02-05T10:00:00Z", PLAY]],
+  // They left by themselves and their plan ran out in the week: seven days of their own began then.
+  ranOutInTheWeek: [["INITIAL_PURCHASE", "2026-11-30T09:00:00Z", "2026-12-30T09:00:00Z", CARD], ["CANCELLATION", "2026-12-15T09:00:00Z", "2026-12-30T09:00:00Z", { ...CARD, ...LEFT }], ["EXPIRATION", "2026-12-30T09:00:05Z", "2026-12-30T09:00:00Z", { ...CARD, expiration_reason: "UNSUBSCRIBE" }]],
+  // Readers of the free week who bought: in it, on trial, in its last minute, and between its end and the timer.
+  boughtInTheWeek: [["INITIAL_PURCHASE", "2026-12-28T14:00:00Z", "2027-01-28T14:00:00Z", PLAY]],
+  onTrial: [["INITIAL_PURCHASE", "2026-12-29T16:00:00Z", "2027-01-05T16:00:00Z", { ...APPLE, price: 0, period_type: "TRIAL" }], ["RENEWAL", "2027-01-05T16:00:30Z", "2027-02-05T16:00:00Z", { ...APPLE, is_trial_conversion: true }]],
+  boughtProInTheWeek: [["INITIAL_PURCHASE", "2026-12-29T18:00:00Z", "2027-01-29T18:00:00Z", PRO]],
+  boughtInItsLastMinute: [["INITIAL_PURCHASE", "2027-01-02T04:58:20Z", "2027-02-02T04:58:20Z", CARD]],
+  boughtAsItEnded: [["INITIAL_PURCHASE", "2027-01-02T04:59:30Z", "2027-02-02T04:59:30Z", APPLE]],
+  // No store speaks for these: written by hand in payers() and lastDays(), and what is theirs is in GIVEN.
+  forLife: [], gift: [], given: [], givenPro: [], givenForGood: [], beforeThePaywall: [], giftInTheWeek: [], givenInTheWeek: [],
+} satisfies Record<string, Told[]>;
+type Payer = keyof typeof TOLD;
+const PAYERS = Object.keys(TOLD) as Payer[];
+/** What was given, by whom it reads, and to when: with no free week, and with it, where that is longer. */
+const GIVEN: Partial<Record<Payer, [plan: string, source: string, until: string, withTheWeek?: string]>> = {
+  forLife: ["Plus", "lifetime", "2999-12-31T00:00"],
+  gift: ["Plus", "gift", "2027-02-20T12:00", "2027-02-27T12:00"],
+  given: ["Plus", "comp", "2027-03-01T12:00", "2027-03-08T12:00"],
+  givenPro: ["Pro", "comp", "2027-03-01T12:00", "2027-03-08T12:00"],
+  givenForGood: ["Plus", "comp", "2099-12-31T00:00"],
+  beforeThePaywall: ["Plus", "legacy", "2099-12-31T00:00"],
+  // Its thirty days begin when the week is over.
+  giftInTheWeek: ["Plus", "gift", "2027-01-29T15:00", "2027-02-01T04:59"],
+  givenInTheWeek: ["Plus", "comp", "2027-02-28T15:00"],
+};
+const SHOP: Record<string, string> = { PLAY_STORE: "google", APP_STORE: "apple", RC_BILLING: "stripe" };
+/** What is theirs at that moment, told from the lines above alone: the plan, where it is from, and its last day. */
+function theirs(w: Payer, at: string, week: boolean): string {
+  const say = (plan: string, source: string | null, until?: string) => `${plan}, ${source}, to ${until?.slice(0, 16)}`;
+  const given = GIVEN[w];
+  if (given) return say(given[0], given[1], (week && given[3]) || given[2]);
+  // Seven days of the week for whoever's plan ran out in it: they begin where the plan ends.
+  if (week && w === "ranOutInTheWeek") return say(at < "2027-01-06T09:00" ? "Plus" : "NO PLUS", "comp", "2027-01-06T09:00");
+  // A failed charge runs to the end of the store's days of grace, and the cancellation beside it says no day.
+  const said = (TOLD[w] as Told[]).filter(([type, when, , more]) => when <= at && !(type === "CANCELLATION" && more?.cancel_reason === "BILLING_ERROR"));
+  if (!said.length) return week ? say(at < "2027-01-02T04:59" ? "Plus" : "NO PLUS", "comp", "2027-01-02T04:59") : say("NO PLUS", null);
+  const day = { plus: "", pro: "" };
+  for (const [, , until, more] of said) {
+    const last = more?.grace_period_expiration_at_ms ? new Date(Number(more.grace_period_expiration_at_ms)).toISOString() : until;
+    day[String(more?.entitlement_ids ?? "").includes("pro") ? "pro" : "plus"] = last;
+  }
+  const until = day.pro > day.plus ? day.pro : day.plus;
+  return say(day.pro > at ? "Pro" : until > at ? "Plus" : "NO PLUS", SHOP[String(said.at(-1)![3]!.store)], until);
+}
+type Who = (typeof WHO)[number] | Payer;
+const id = (w: Who) => {
+  const n = PAYERS.indexOf(w as Payer);
+  return n < 0 ? `00000000-0000-0000-0000-${String(WHO.indexOf(w as (typeof WHO)[number]) + 1).padStart(12, "0")}` : `00000000-0000-0000-0002-${String(n + 1).padStart(12, "0")}`;
+};
 const mail = (w: Who) => `${w.toLowerCase()}@rehearsal.test`;
 const FREE: Who[] = ["never", "neverToo", "leftLongAgo", "leftLastMonth"];
 /** A crowd, for the letter to everyone: enough for every read to take several pages. One in ten is behind Apple's address. */
@@ -55,7 +140,7 @@ const crowdMail = (n: number) => (n % 10 === 0 ? `r${n}@privaterelay.appleid.com
 let dir = "";
 let children: ChildProcess[] = [];
 let door: http.Server | undefined;
-let sent: { to: string; subject: string }[] = [];
+let sent: { to: string; subject: string; at: string }[] = [];
 let strangers: string[] = [];
 
 const psql = (sql: string, user = "postgres") => {
@@ -114,7 +199,11 @@ async function open(withTimer: boolean) {
     create table public.profiles (id uuid primary key references auth.users (id) on delete cascade, joined_at timestamptz, display_name text, patron_saint text);
     create table public.community_posts (id uuid primary key default gen_random_uuid(), user_id uuid, body text, created_at timestamptz default now());
     create table public.community_post_replies (id uuid primary key default gen_random_uuid(), user_id uuid, body text, created_at timestamptz default now());
-    create table public.shop_products (id uuid primary key);`);
+    create table public.shop_products (id uuid primary key);
+    create table public.user_kept (user_id uuid, slice text, updated_at timestamptz default now(), primary key (user_id, slice));
+    create table public.annotations (user_id uuid, updated_at timestamptz default now());
+    create table public.bookmarks (user_id uuid, added_at timestamptz default now());
+    create table public.prayer_completions (user_id uuid, completed_at timestamptz default now());`);
   for (const f of ["20260612000000_entitlements.sql", "20260713000000_entitlements_pro.sql", "20260718000000_gifts.sql", "20260905000100_community_author_mark.sql", "20260914000000_email_consent.sql", "20260914000100_email_sends.sql", "20261110002920_plus_events.sql", "20261130041430_plus_for_life.sql"]) {
     const r = spawnSync("psql", ["-h", dir, "-p", String(DB), "-U", "postgres", "-d", "postgres", "-v", "ON_ERROR_STOP=1", "-q", "-f", "-"], { input: MIGRATION(f), encoding: "utf8" });
     if (r.status !== 0) throw new Error(`${f}: ${r.stderr}`);
@@ -128,7 +217,8 @@ async function open(withTimer: boolean) {
     const user = (w: Who) => ({ id: id(w), email: mail(w), aud: "authenticated", created_at: "2026-06-01T00:00:00Z", app_metadata: {}, user_metadata: {} });
     if (url.startsWith("/auth/v1/admin/users")) {
       const one = url.match(/users\/([0-9a-f-]{36})/)?.[1];
-      const all = WHO.filter((w) => psql(`select count(*) from auth.users where id = '${id(w)}'`) === "1").map(user);
+      const there = new Set(psql("select id from auth.users where id::text not like '00000000-0000-0000-0001-%'").split("\n"));
+      const all = [...WHO, ...PAYERS].filter((w) => there.has(id(w))).map(user);
       res.setHeader("content-type", "application/json");
       if (one) return res.end(JSON.stringify(all.find((u) => u.id === one) ?? {}));
       // A page at a time, as Supabase answers, with the crowd after them when a rehearsal has one.
@@ -169,7 +259,7 @@ beforeAll(() => {
     const url = String(input instanceof Request ? input.url : input);
     if (url.startsWith("https://api.resend.com/")) {
       const body = JSON.parse(String(init?.body ?? "{}"));
-      sent.push({ to: String([body.to].flat()[0]), subject: String(body.subject) });
+      sent.push({ to: String([body.to].flat()[0]), subject: String(body.subject), at: new Date().toISOString() });
       return new Response(JSON.stringify({ id: `r${sent.length}` }), { status: 200, headers: { "content-type": "application/json" } });
     }
     if (!url.startsWith("http://127.0.0.1:")) { strangers.push(url.slice(0, 80)); throw new Error("nothing leaves the rehearsal"); }
@@ -210,12 +300,12 @@ function people() {
       ('${id("gifted")}', '2026-12-30 12:00+00', 'gift', null);
     select public.grant_plus_lifetime('${id("life")}', 'cs_life', 'pi_life', 24900, null, null);
     insert into public.email_preferences (user_id) select id from auth.users on conflict do nothing;
-    create table if not exists public.user_kept (user_id uuid, slice text, updated_at timestamptz default now(), primary key (user_id, slice));
-    create table if not exists public.annotations (user_id uuid, updated_at timestamptz default now());
-    create table if not exists public.bookmarks (user_id uuid, added_at timestamptz default now());
-    create table if not exists public.prayer_completions (user_id uuid, completed_at timestamptz default now());
     insert into public.bookmarks values ('${id("neverToo")}', '2026-11-02'), ('${id("leftLongAgo")}', '2026-08-02');`);
-  // Every reader on every list, so that nothing is quiet only because they had not asked for it.
+  everyList();
+}
+
+/** Every reader on every list, so that nothing is quiet only because they had not asked for it. */
+function everyList() {
   const cols = psql("select string_agg(column_name, ',') from information_schema.columns where table_schema = 'public' and table_name = 'email_preferences' and data_type = 'boolean'").split(",").filter(Boolean);
   if (cols.length) psql(`update public.email_preferences set ${cols.map((c) => `${c} = true`).join(", ")}`);
 }
@@ -265,6 +355,64 @@ async function season(opts: { start: boolean; midnight?: () => Promise<void> }) 
     if (d === "2027-01-02") log.push(`${d} the job: ${plusLines} (sent/refused)`);
   }
   return { answer, before, log, letters, mails: (list: Who[]) => sent.filter((s) => list.some((w) => mail(w) === s.to)).map((s) => `${s.to.split("@")[0]}: ${s.subject}`) };
+}
+
+/** Their accounts, a year old, and what was put on them by hand before Christmas. */
+function payers() {
+  const far = (w: Payer, until: string, source: string, pro = "null") => `('${id(w)}', '${until}', '${source}', ${pro})`;
+  psql(`insert into auth.users (id, email, created_at) values ${PAYERS.map((w) => `('${id(w)}', '${mail(w)}', now())`).join(",")};
+    insert into public.profiles (id, joined_at) select id, created_at from auth.users;
+    insert into public.entitlements (user_id, plus_until, plus_source, pro_until) values
+      ${far("gift", "2027-02-20 12:00+00", "gift")}, ${far("given", "2027-03-01 12:00+00", "comp")}, ${far("givenPro", "2027-03-01 12:00+00", "comp", "'2027-03-01 12:00+00'")},
+      ${far("givenForGood", "2099-12-31 00:00+00", "comp")}, ${far("beforeThePaywall", "2099-12-31 00:00+00", "legacy")};
+    select public.grant_plus_lifetime('${id("forLife")}', 'cs_for_life', 'pi_for_life', 24900, null, null);
+    insert into public.email_preferences (user_id) select id from auth.users on conflict do nothing;`);
+  everyList();
+}
+
+/** The looks at them: seconds before the end, seconds after it, once the timer has been, and twice a day to January 9. */
+const LOOKS = ["2027-01-02T04:58:50Z", "2027-01-02T04:59:05Z", "2027-01-02T05:00:30Z", ...[2, 3, 4, 5, 6, 7, 8, 9].flatMap((d) => [`2027-01-0${d}T11:01:00Z`, `2027-01-0${d}T23:00:00Z`])];
+
+/** Everything that happens to them, in the order of the clock, with the daily job on every day of it. */
+async function lastDays(week: boolean) {
+  const { runLifecycle } = await import("@/lib/email/lifecycle");
+  const { computeGiftGrant, giftColumns } = await import("@/lib/gifts/grant");
+  const { writeGrant } = await import("@/lib/billing/webhookGrant");
+  sent = [];
+  strangers = [];
+  const seen = Object.fromEntries(PAYERS.map((w) => [w, []])) as unknown as Record<Payer, string[]>;
+  const windows: string[] = [];
+  let ended = "";
+  const day: [string, () => unknown][] = [["2026-01-01T00:00:00Z", payers]];
+  for (const w of PAYERS) for (const [type, at, until, more] of TOLD[w] as Told[]) day.push([at, () => store(w, type, at, until, more)]);
+  // A gift opened in the week, by the gift's own code, and Plus the owner gave in it, as his own page writes it.
+  day.push(["2026-12-30T15:00:00Z", async () => {
+    const now = new Date();
+    await writeGrant(await admin(), id("giftInTheWeek"), (row) => giftColumns(computeGiftGrant(row, "plus", 30, now), row));
+    await (await admin()).from("entitlements").upsert({ user_id: id("givenInTheWeek"), plus_until: new Date(now.getTime() + 60 * 86_400_000).toISOString(), plus_source: "comp", pro_until: null }, { onConflict: "user_id" });
+  }]);
+  if (week) {
+    day.push(["2026-12-25T19:15:00Z", async () => { psql(PASTE); await weekKnown(); }]);
+    day.push(["2027-01-02T04:59:48Z", async () => {
+      for (let i = 0; i < 160 && psql("select count(*) from public.plus_weeks where kind = 'running' and settled_at is null") !== "0"; i++) await wait(250);
+      ended = psql("select to_char(min(settled_at), 'YYYY-MM-DD HH24:MI') from public.plus_weeks where kind = 'running'");
+    }]);
+  }
+  for (let t = RealDate.parse("2026-12-26T11:00:00Z"); t <= RealDate.parse("2027-01-09T11:00:00Z"); t += 86_400_000) day.push([new RealDate(t).toISOString(), async () => runLifecycle(await admin(), new Date())]);
+  for (const at of LOOKS) day.push([at, async () => {
+    for (const w of PAYERS) {
+      const s = await seenBy(w);
+      seen[w].push(`${s.pro ? "Pro" : s.plus ? "Plus" : "NO PLUS"}, ${s.source}, to ${s.until?.slice(0, 16)}`);
+      if (keepPlusAsk({ tier: s.pro ? "pro" : s.plus ? "plus" : "free", source: s.source, plusUntil: s.until })) windows.push(`${at.slice(0, 16)} ${w}`);
+    }
+  }]);
+  for (const [at, what] of day.sort((a, b) => RealDate.parse(a[0]) - RealDate.parse(b[0]))) {
+    clock(at);
+    await what();
+  }
+  const who = (to: string) => PAYERS.find((w) => mail(w) === to) ?? to;
+  const letters = sent.map((s) => `${s.at.slice(0, 16)} ${who(s.to)}: ${s.subject}`);
+  return { ended, seen, windows, letters: letters.filter((l) => l < "2027-01-02"), after: letters.filter((l) => l >= "2027-01-02") };
 }
 
 describe("the free week, from December 25 to February 6", () => {
@@ -334,6 +482,30 @@ describe("the free week, from December 25 to February 6", () => {
     psql("select public.end_plus_weeks()");
     expect(rowsOf(FREE)).toBe(s.before);
     expect(strangers).toEqual([]);
+  });
+
+  it.each([
+    ["with no free week", false],
+    ["with the week and its timer", true],
+  ] as const)("everyone with Plus of their own, %s: across the end and to January 9 they have what is theirs, and are written to about that alone", async (which, week) => {
+    await open(true);
+    const s = await lastDays(week);
+    const runs = (l: string[]) => l.reduce<string[]>((out, x, i) => (x === l[i - 1] ? out : [...out, `${LOOKS[i].slice(5, 16)} ${x}`]), []);
+    console.log(`\n── everyone with Plus of their own, ${which} ──\n${week ? `put back at ${s.ended} UTC\n` : ""}${PAYERS.map((w) => `${w}: ${runs(s.seen[w]).join(" | ")}`).join("\n")}\nletters from January 2:\n${s.after.join("\n")}\nwindows: ${s.windows.join(", ") || "none"}`);
+    // Soft, so that one reader who fails does not hide the next.
+    for (const w of PAYERS) expect.soft(Object.fromEntries(LOOKS.map((at, i) => [at, s.seen[w][i]])), w).toEqual(Object.fromEntries(LOOKS.map((at) => [at, theirs(w, at, week)])));
+    expect.soft(s.after).toEqual([
+      "2027-01-02T04:41 troubleAtTheEnd: Your Plus renewal did not go through",
+      "2027-01-02T04:58 boughtInItsLastMinute: Your Purify membership is active",
+      "2027-01-02T04:59 boughtAsItEnded: Your Purify membership is active",
+      "2027-01-04T11:00 onTrial: Your free trial of Plus ends on January 5, 2027",
+      // They had turned their plan off themselves, and its last days, the week's seven, were over that morning.
+      ...(week ? ["2027-01-06T11:00 ranOutInTheWeek: Your Plus has ended"] : []),
+    ]);
+    // "Your free Plus ends": for a reader of the week who had not bought yet, and for seven days that nobody paid for.
+    expect.soft([...new Set(s.windows.map((l) => l.split(" ")[1]))]).toEqual(week ? ["boughtAsItEnded", "ranOutInTheWeek"] : []);
+    if (week) expect(s.ended).toBe("2027-01-02 05:00");
+    expect([...new Set(strangers)]).toEqual([]);
   });
 
   it("the letter that it is on: everyone it was put on, once, and nobody else", async () => {

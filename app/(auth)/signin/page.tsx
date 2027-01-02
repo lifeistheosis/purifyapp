@@ -23,10 +23,10 @@ export default async function SignInPage({
   const friendlyKey = error ? friendlyErrorKey(error) : null;
   return (
     <div>
-      <h1 className="text-title text-paper leading-tight mb-2">
+      <h1 className="text-title text-ink leading-tight mb-2">
         <T k="ui.welcomeBack" />
       </h1>
-      <p className="font-serif text-ui text-paper/75 mb-7">
+      <p className="font-serif text-ui text-quiet mb-7">
         <T k="ui.signInToPickUp" />
       </p>
       {error ? (
@@ -34,10 +34,10 @@ export default async function SignInPage({
           role="alert"
           className="ui-card mb-5"
         >
-          <p className="font-sans text-caption font-semibold text-crimson-soft mb-1">
+          <p className="font-sans text-caption font-semibold text-red mb-1">
             <T k="ui.signInFailed" />
           </p>
-          <p className="font-sans text-detail text-paper/85 leading-[1.55]">
+          <p className="font-sans text-detail text-ink leading-[1.55]">
             {friendlyKey ? <T k={friendlyKey} /> : error}
           </p>
         </div>

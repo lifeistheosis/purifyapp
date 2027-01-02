@@ -133,7 +133,7 @@ function verseWords(ref: string): Promise<string | null> {
   return asked;
 }
 
-function useVerseWords(ref: string): { ref: string; text: string | null } | null {
+export function useVerseWords(ref: string): { ref: string; text: string | null } | null {
   const [got, setGot] = useState<{ ref: string; text: string | null } | null>(null);
   useEffect(() => {
     let live = true;

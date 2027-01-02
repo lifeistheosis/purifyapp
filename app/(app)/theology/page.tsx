@@ -137,16 +137,16 @@ export default async function TheologyHubPage() {
       <div className="hidden lg:block">
         <TheologyWide steps={steps} counts={counts} councils={seven} fathers={mostQuoted} history={eventPicture(eventBySlug(HISTORY_MOSAIC)!, IS_STATIC_EXPORT)!} />
       </div>
-      <section className="bg-night px-5 pb-10 pt-5 md:px-8 md:py-14 lg:hidden">
+      <section className="bg-page px-5 pb-10 pt-5 md:px-8 md:py-14 lg:hidden">
         <div className="mx-auto w-full max-w-[640px]">
           {/* Silver Night: this place's picture as its head, carried from its Discover door (2.0, components/art/ArtHead.tsx). */}
           <ArtHead place="theology" />
           {/* On a computer, the page names itself; a phone's bar does. */}
           <header className="mb-8 hidden md:block native-md-hidden">
-            <p className="font-sans text-caption font-semibold text-paper/55">
+            <p className="font-sans text-caption font-semibold text-quiet">
               <T k="study.theology.studyLibrary" />
             </p>
-            <h1 className="mt-3 text-display-lg leading-[1.02] text-paper">
+            <h1 className="mt-3 text-display-lg leading-[1.02] text-ink">
               <T k="nav.discoverMenu.theology" />
             </h1>
           </header>

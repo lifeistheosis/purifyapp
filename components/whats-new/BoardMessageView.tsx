@@ -19,7 +19,7 @@ export function BoardMessageView({ message }: { message: BoardMessage }) {
   return (
     <section lang="en" dir="ltr" className="mb-12 md:mb-16" aria-labelledby="board-headline">
       <div className="flex items-baseline justify-between flex-wrap gap-3">
-        <p className="font-sans text-detail font-semibold text-accent">
+        <p className="font-sans text-detail font-semibold text-quiet">
           {message.eyebrow}
         </p>
         <p className="font-sans text-caption text-quiet">

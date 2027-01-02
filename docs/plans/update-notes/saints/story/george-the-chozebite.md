@@ -47,7 +47,7 @@
 |---|---|---|---|
 | Orthodox | Read his life | `/saints/george-the-chozebite` | His page tells it now from the same old Life |
 | learning | Read his life | `/saints/george-the-chozebite` | |
-| new | Read the psalm | `/bible/psalms/125` | Six short verses, and the last card's words stand in them |
+| new | Jesus on those who mourn | `/bible/matthew/5#v4` | "Blessed are they that mourn: for they shall be comforted." The psalm's own hope, in the words of Jesus. The psalm is 125 in the Septuagint and 126 in most other Bibles, and a door opens in the reader's own Bible: this chapter has one number in all of them |
 
 ## Where each fact stands
 

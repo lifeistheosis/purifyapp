@@ -518,7 +518,7 @@ describe("the tab bar steps away on the reading screens, and on the apps' long p
     const away = code("lib/ui/scrollAway.ts");
     expect(away).toContain('export const SCREEN_ATTR = "data-reader-screen";');
     expect(away).toMatch(/body\.setAttribute\(SCREEN_ATTR, ""\);/);
-    expect(away).toMatch(/return \(\) => \{\s*stop\(\);\s*body\.removeAttribute\(GOING_ATTR\);\s*body\.removeAttribute\(AWAY_ATTR\);\s*body\.removeAttribute\(SCREEN_ATTR\);/);
+    expect(away).toMatch(/return \(\) => \{\s*stop\(\);\s*if \(bringBack === back\) bringBack = null;\s*body\.removeAttribute\(GOING_ATTR\);\s*body\.removeAttribute\(AWAY_ATTR\);\s*body\.removeAttribute\(SCREEN_ATTR\);/);
     // The hook is mounted by the reading screens and nowhere else: the
     // chapter's, and since round 3 r3-13 a theology study read part by part,
     // where "the tab bar steps away, as in the Bible"; and since round 6
@@ -551,7 +551,8 @@ describe("the reader's pill and what rises over it", () => {
   it("steps aside while anything is up over the reader, and comes back after", () => {
     for (const file of pills) {
       const pill = code(file);
-      expect(pill, file).toContain("const covered = useOverlayOpen();");
+      // A Father's pill waits for the words too, where a book begins with its own page (N24, useBeforeTheWords).
+      expect(pill, file).toMatch(/const covered = useOverlayOpen\(\)(?: \|\| waiting)?;/);
       expect(pill, file).toContain("aria-hidden={covered || undefined}");
       expect(pill, file).toMatch(/motion-safe:transition-opacity motion-safe:duration-200",\s*covered && "opacity-0",/);
       expect(pill, file).toContain('covered ? "pointer-events-none" : "pointer-events-auto"');

@@ -47,10 +47,10 @@ export function ContentNotYetTranslated({
       role="status"
       className="ui-card my-6"
     >
-      <p className="font-sans text-caption font-semibold text-gold/85 mb-1">
+      <p className="font-sans text-caption font-semibold text-quiet mb-1">
         {title === titleKey ? "" : title}
       </p>
-      <p className="font-serif text-ui text-paper/80 leading-relaxed">
+      <p className="font-serif text-ui text-ink leading-relaxed">
         {body}
       </p>
     </div>

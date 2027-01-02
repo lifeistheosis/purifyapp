@@ -92,10 +92,10 @@ export function StepView({
               <span aria-hidden data-state={state} className="path-node absolute start-0 top-0">
                 {state === "read" ? <Check size={13} strokeWidth={2.4} /> : null}
               </span>
-              <h2 className="flex min-h-[22px] items-center justify-between gap-3 text-caption text-paper/55">
+              <h2 className="flex min-h-[22px] items-center justify-between gap-3 text-caption text-quiet">
                 <span>{tn(LABEL[part.kind], part.items.length)}</span>
                 {part.kind === "question" ? null : (
-                  <span className="text-detail font-semibold normal-case tracking-normal tabular-nums text-paper/50">{part.items.length}</span>
+                  <span className="text-detail font-semibold normal-case tracking-normal tabular-nums text-quiet">{part.items.length}</span>
                 )}
               </h2>
               {part.kind === "question" ? (
@@ -109,24 +109,24 @@ export function StepView({
                       className={`ui-card ${s === "next" ? "path-lit " : ""}tap-press block px-3.5 py-3`}
                     >
                       <span className="flex items-start justify-between gap-3">
-                        <span lang="en" dir="ltr" className="font-heading text-body font-semibold leading-tight text-paper">
+                        <span lang="en" dir="ltr" className="font-heading text-body font-semibold leading-tight text-ink">
                           {read.title}
                         </span>
                         {s === "read" ? (
                           <>
-                            <Check size={15} className="mt-0.5 shrink-0 text-paper/60" />
+                            <Check size={15} className="mt-0.5 shrink-0 text-quiet" />
                             <span className="sr-only">{t("paths.read")}</span>
                           </>
                         ) : null}
                       </span>
                       {qi === 0 && step.short ? (
-                        <span lang="en" dir="ltr" className="mt-[5px] block font-serif text-ui italic leading-[1.48] text-paper/80 rtl:text-right">
+                        <span lang="en" dir="ltr" className="mt-[5px] block font-serif text-ui italic leading-[1.48] text-ink rtl:text-right">
                           {step.short}
                         </span>
                       ) : null}
-                      <span className="mt-1.5 flex items-center justify-between gap-3 font-sans text-caption text-paper/50">
+                      <span className="mt-1.5 flex items-center justify-between gap-3 font-sans text-caption text-quiet">
                         <ReadMeta read={read} progress={progress} />
-                        <ChevronRight size={14} className="shrink-0 text-paper/45 rtl:-scale-x-100" />
+                        <ChevronRight size={14} className="shrink-0 text-quiet rtl:-scale-x-100" />
                       </span>
                     </Link>
                   ))}
@@ -145,17 +145,17 @@ export function StepView({
                         <span className="min-w-0 flex-1">
                           <span
                             lang="en" dir="ltr"
-                            className={`block font-heading text-body font-semibold leading-[1.3] rtl:text-right ${s === "read" ? "text-paper/60" : "text-paper"}`}
+                            className={`block font-heading text-body font-semibold leading-[1.3] rtl:text-right ${s === "read" ? "text-quiet" : "text-ink"}`}
                           >
                             {read.title}
                           </span>
                         </span>
-                        <span className="shrink-0 whitespace-nowrap font-sans text-detail tabular-nums text-paper/52">
+                        <span className="shrink-0 whitespace-nowrap font-sans text-detail tabular-nums text-quiet">
                           <ReadMeta read={read} progress={progress} />
                         </span>
                         {s === "read" ? (
                           <>
-                            <Check size={15} className="shrink-0 text-paper/60" />
+                            <Check size={15} className="shrink-0 text-quiet" />
                             <span className="sr-only">{t("paths.read")}</span>
                           </>
                         ) : (
@@ -179,14 +179,14 @@ export function StepView({
           </span>
         ) : null}
         <span className="min-w-0 flex-1">
-          <span className="block font-sans text-caption font-semibold text-paper/55">
+          <span className="block font-sans text-caption font-semibold text-quiet">
             {next ? `${t("walk.upNext")} · ${stepNumeral(next.n)}` : t("discover.eyebrow")}
           </span>
           {/* The next subject's name is English; the reader's words stand in its place at the end. */}
           <span
             lang={next ? "en" : undefined}
             dir={textDir(next ? "en" : undefined)}
-            className="mt-1 block font-heading text-ui font-semibold leading-[1.3] text-paper rtl:text-right"
+            className="mt-1 block font-heading text-ui font-semibold leading-[1.3] text-ink rtl:text-right"
           >
             {next ? next.title : t("study.apologetics.goDeeper")}
           </span>
@@ -214,7 +214,7 @@ function ReadMark({ read }: { read: PathRead }) {
   if (read.kind === "study" && read.father) return <FatherFace father={read.father} size={34} />;
   if (read.kind === "council" && read.picture) {
     return (
-      <span aria-hidden className="relative block size-[34px] shrink-0 overflow-hidden rounded-[10px] bg-night-soft ring-1 ring-inset ring-paper/15">
+      <span aria-hidden className="relative block size-[34px] shrink-0 overflow-hidden rounded-[10px] bg-card ring-1 ring-inset ring-line">
         {read.picture.preview ? (
           <span className="absolute inset-0 scale-110 bg-cover bg-center blur-sm" style={{ backgroundImage: `url(${read.picture.preview})` }} />
         ) : null}

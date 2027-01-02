@@ -49,7 +49,7 @@ describe("words over pictures, mended", () => {
     const src = read("components/plans/PlansClient.tsx");
     // The picture is a box of its own above the words, taking the room they leave.
     expect(src).toMatch(
-      /<span aria-hidden className="relative -mx-3 -mt-3 mb-1 block min-h-0 flex-1" data-plan-tile-picture="" data-carry=\{cover\.src\}>\s*<CoverArt[\s\S]{0,200}?className="plan-tile-picture absolute inset-0 h-full w-full"\s*\/>\s*<\/span>\s*<span className="relative block font-sans text-ui font-semibold leading-tight text-paper">/,
+      /<span aria-hidden className="relative -mx-3 -mt-3 mb-1 block min-h-0 flex-1" data-plan-tile-picture="" data-carry=\{cover\.src\}>\s*<CoverArt[\s\S]{0,200}?className="plan-tile-picture absolute inset-0 h-full w-full"\s*\/>\s*<\/span>\s*<span className="relative block font-sans text-ui font-semibold leading-tight text-ink">/,
     );
     // And it is the tile's only picture: nothing else is laid under the words.
     expect(src.match(/className="plan-tile-picture /g)).toHaveLength(1);
@@ -132,9 +132,9 @@ describe("words over pictures, mended", () => {
     expect(css).toContain(
       'html[data-reading-mode="parchment"] [data-chant-control="name"] .doctrine-shadow {\n text-shadow: 0 0 2px var(--color-night), 0 0 8px var(--color-night), 0 0 18px var(--color-night);\n}',
     );
-    // The halo stands after paper's rule that takes the dark palettes' shadow away, and outweighs it.
+    // And it stands after the one halo of every look.
     expect(css.indexOf('html[data-reading-mode="parchment"] [data-chant-control="name"] .doctrine-shadow {')).toBeGreaterThan(
-      css.indexOf('html[data-reading-mode="parchment"] .doctrine-shadow {'),
+      css.indexOf("\n.doctrine-shadow {"),
     );
   });
 });
