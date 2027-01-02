@@ -4,7 +4,7 @@ import en from "@/lib/i18n/messages/en.json";
 import { MADE_UP, madeUp } from "../madeUp";
 import { sayIn } from "../say";
 import { domeSlabs, roadSlabs } from "../stones/counted";
-import { away, storyOf, waiting, type Beat, type InPurify, type Pictures } from "../story";
+import { storyOf, waiting, type Beat, type InPurify, type Pictures } from "../story";
 import { orderOf, wayOf, whoOf, type Who } from "../who";
 import { yearOf, type Found } from "../year";
 
@@ -97,6 +97,20 @@ describe("the story of Purify Wrapped", () => {
     expect(line(9)).toBe("Book 1 · Book 2 · Book 3 · Book 4 · 5 more");
   });
 
+  it("shows six of their badges, and counts the rest", () => {
+    const earned = ["psalter", "gospels", "lent", "first_share", "streak_100", "streak_40", "streak_7", "early_reader"] as const;
+    const beat = (n: number) => tell(anybody, yearOf({ ...nothing, joined: "2026-07-01", badges: earned.slice(0, n) }, NEW), {}).find((s) => s.id === "badges")!.beats[0];
+    expect(beat(6).words!.line).not.toContain("more");
+    expect(beat(8).words!.line).toMatch(/ · 2 more$/);
+    for (const n of [1, 6, 8]) expect(beat(n).over).toHaveLength(Math.min(6, n));
+  });
+
+  it("tells who cannot reach their own year Purify's, and where theirs is", () => {
+    const story = storyOf({ year: null, away: true, who: anybody, purify, pictures: {} }, say);
+    expect(ids(story)).toEqual(ids(tell(anybody, null)));
+    for (const words of [story[0].beats[1].words!, story.at(-1)!.beats[0].words!]) expect(words.line).toBe(WORDS["wrappedNew.away"]);
+  });
+
   it("gives the badge of the first year to an account of that year alone", () => {
     const days = ["2026-11-01", "2026-11-02", "2026-11-03"];
     expect(ids(tell(anybody, yearOf({ ...nothing, joined: "2026-11-01", days }, NEW)))).toContain("badge");
@@ -154,8 +168,8 @@ describe("the story of Purify Wrapped", () => {
           for (const returning of [true, false])
             for (const level of ["practicing", "inquirer"] as const)
               for (const pictures of [all, {}]) storyOf({ year, who: whoOf({ background, level, returning, aim }), purify, pictures }, listening);
+    storyOf({ year: null, away: true, who: madeUp.none.who, purify, pictures: {} }, listening);
     waiting(listening);
-    away(listening);
     const page = /^wrappedNew\.(name|close|stop|goOn|door|opens|again|try\..*)$/;
     const unsaid = Object.keys(WORDS).filter((k) => k.startsWith("wrappedNew.") && !page.test(k) && !said.has(k));
     expect(unsaid).toEqual([]);
