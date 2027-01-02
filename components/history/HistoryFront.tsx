@@ -79,7 +79,8 @@ export function HistoryFront() {
               <a href={credit.deed} target="_blank" rel="noopener noreferrer license" className="hit-44">
                 {credit.licence}
               </a>
-            </span>{" "}
+            </span>
+            {" · "}
             <a href={credit.source} target="_blank" rel="noopener noreferrer" className="hit-44">
               <T k="credits.source" />
             </a>

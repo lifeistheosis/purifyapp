@@ -216,6 +216,14 @@ html[dir="rtl"] :is(.history-opening-name, .history-event-name, .history-related
 .history-map > section {
  margin-top: calc(var(--spacing) * 12);
 }
+/* In very large letters the words of its button take a second line, where they ended in dots. */
+.history-map .atlas-door-go {
+ height: auto;
+ min-height: 44px;
+ padding-block: calc(var(--spacing) * 2);
+ white-space: normal;
+ text-align: start;
+}
 
 /* A tablet: four to a row. The beginning stands as tall as the two rows beside it, and today closes the last row, its
    picture exactly as tall as its neighbours'. */
