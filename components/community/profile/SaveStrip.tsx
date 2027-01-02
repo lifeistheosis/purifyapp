@@ -11,7 +11,7 @@
 //
 // The website has no tab bar: there it is the band at the window's foot it always was.
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { UNDO_LEAVE_MS } from "@/components/ui/UndoBar";
@@ -21,9 +21,10 @@ import { prefersReducedMotion } from "@/lib/ui/motion";
 
 /**
  * What it says, and which of the three it is. `brief`: the buttons say it alone, and the words are for a screen reader:
- * a strip of one row, so the choices over it keep their room.
+ * a strip of one row, so the choices over it keep their room. `plain`: so too where its words find no room beside the
+ * buttons in two lines. In French they stood four lines tall in a column of their own at 390.
  */
-export type StripLine = { text: string; tone: "unsaved" | "ok" | "error"; brief?: boolean };
+export type StripLine = { text: string; tone: "unsaved" | "ok" | "error"; brief?: boolean; plain?: boolean };
 
 const TONE = { unsaved: "text-quiet", ok: "text-ink", error: "text-red" } as const;
 
@@ -62,15 +63,26 @@ export function SaveStrip({
     }, UNDO_LEAVE_MS);
     return () => window.clearTimeout(id);
   }, [leaving]);
+  const sentence = useRef<HTMLParagraphElement>(null);
+  const [crowded, setCrowded] = useState<string | null>(null);
+  const plain = (line ?? drawn)?.plain ? said : null;
+  useLayoutEffect(() => {
+    const p = sentence.current;
+    const buttons = p?.nextElementSibling;
+    if (!p || !buttons || !plain) return;
+    const box = p.getBoundingClientRect();
+    if (box.height > 2.5 * parseFloat(getComputedStyle(p).lineHeight) || box.bottom <= buttons.getBoundingClientRect().top + 1) setCrowded(plain);
+  }, [plain]);
   if (!drawn) return null;
 
   const motion = leaving
     ? "pointer-events-none motion-safe:animate-[undo-out_200ms_cubic-bezier(0.4,0,1,1)_forwards]"
     : "pointer-events-auto motion-safe:animate-[undo-in_220ms_cubic-bezier(0.22,1,0.36,1)_backwards]";
-  const { brief, tone, text } = line ?? drawn;
+  const { tone, text, ...how } = line ?? drawn;
+  const brief = how.brief || (how.plain && crowded === text);
   const words = (
     // Beside the buttons, and over them where the phone's letters leave no room for both.
-    <p role="status" className={brief ? "sr-only" : cn("min-w-[min(100%,calc(84px*var(--letters,1)))] flex-1 whitespace-pre-line font-sans text-detail", TONE[tone])}>
+    <p ref={sentence} role="status" className={brief ? "sr-only" : cn("min-w-[min(100%,calc(84px*var(--letters,1)))] flex-1 whitespace-pre-line font-sans text-detail", TONE[tone])}>
       {text}
     </p>
   );

@@ -666,6 +666,7 @@ export function ProfileEditor() {
             text: ahead.length > 0 ? ahead.join("\n") : trying ? t("profile.tryingNote") : t("profile.unsaved"),
             // Only Plus pieces on: the line over them has said what saving them takes. And large letters need the room for the choices.
             brief: ahead.length === 0 && (stage.tight || (onlyTrying && stage.way !== "wide")),
+            plain: ahead.length === 0 && !trying,
           } as const)
         : null));
 
@@ -1109,7 +1110,7 @@ function Bench({
   const surface = card ? profileSurface(card.cosmetics) : null;
   const names: Record<Part, string> = { look: t("picture.tab.look"), words: t("picture.tab.words"), share: t("profileNew.privacy") };
   return (
-    <div ref={root} className="pe" data-way={stage.way} data-part={part} data-large={stage.large || (stage.tight && part === "look") ? "" : undefined} aria-busy={waiting || undefined}>
+    <div ref={root} className="pe" data-way={stage.way} data-part={part} data-large={stage.large || (stage.tight && part === "look") ? "" : undefined} data-short={stage.short ? "" : undefined} data-changed={part === "look" && actions ? "" : undefined} aria-busy={waiting || undefined}>
       {/* The phone's bar names the page; the website's header does not. */}
       <div className="pe-title hidden md:block native-md-hidden">
         <h1 className="text-title text-ink">{t("profile.editTitle")}</h1>

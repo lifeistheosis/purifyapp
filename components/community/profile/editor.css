@@ -219,6 +219,29 @@
  .pe[data-large][data-part="look"] .pf-head[data-size="low"] {
   grid-template-rows: auto auto 44px;
  }
+ /* Low in ordinary letters, while its look is chosen: the name has the whole line, and what stands under it gives its place to
+    Before and Now. Beside them a name of nine letters was broken in two at 320, and the card grew until it was let go. */
+ .pe[data-part="look"]:not([data-large]) .pf-head[data-size="low"] > .pf-words {
+  grid-column: 2 / -1;
+  min-height: calc(51px + 26px * var(--letters, 1));
+ }
+ .pe[data-part="look"]:not([data-large]) .pf-head[data-size="low"] .pf-acts {
+  position: relative;
+  z-index: 1;
+  grid-column: 2 / -1;
+  align-self: end;
+  justify-self: start;
+  padding: 0;
+  padding-inline-start: 12px;
+ }
+ .pe[data-part="look"] .pf-head[data-size="low"] .pf-status {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+ }
+ .pe[data-changed]:not([data-large]) .pf-head[data-size="low"] :is(.pf-handle, .pf-status) {
+  opacity: 0;
+ }
  .pe[data-large] .pf-head[data-size="low"] .pf-acts {
   grid-column: 1 / -1;
   grid-row: 3;
@@ -391,6 +414,12 @@
  .ui-choice.pe-beside > * {
   padding-inline: 12px;
  }
+ /* "Sebelumnya" and "Sekarang" beside the face, at 320. */
+ @media (max-width: 340px) {
+  .ui-choice.pe-beside > * {
+   padding-inline: 8px;
+  }
+ }
 
  /* A banner being placed (components/profile/ImageCropSheet.tsx), on the card it is for: its frame lies at the top where the
     cloth would, three to one, and the hem and the face stand on it. They take no touch: a finger on the face moves the picture. */
@@ -413,6 +442,10 @@
  /* ── How it stands ──────────────────────────────────────────────── */
  /* Larger than half of the screen it would hide what is chosen: it goes up with the page. */
  .pe[data-loose] :is(.pe-stage, .pe-hold) {
+  position: static;
+ }
+ /* On the lowest phones the card alone is held: what is chosen is compared with it, and the tools are needed again only after. */
+ .pe[data-short][data-way="stack"] .pe-hold {
   position: static;
  }
  .pe:is([data-way="side"], [data-way="wide"]) {
