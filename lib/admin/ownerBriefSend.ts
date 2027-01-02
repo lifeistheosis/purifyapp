@@ -2,21 +2,22 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { KIT_ASSETS } from "@/lib/email/kitLetters";
 import { sendEmailOnce } from "@/lib/email/ledger";
 import { SITE_URL } from "@/lib/site";
 
 import { adminEmails } from "./access";
 import { saveBoardDraft } from "./boardDraft";
+import { briefEmail } from "./briefEmail";
 import { readBriefFigures } from "./briefFigures";
 import { readToday, todayPush, type TodayPart } from "./briefToday";
 import { notifyOwner } from "./ownerAlert";
-import { briefEmail, spanFor, type BriefFigures } from "./ownerBrief";
+import { spanFor, type BriefFigures } from "./ownerBrief";
 import { briefWindowOpen, isWeeklyBrief, localClock, type AnnouncedPiece } from "./ownerDesk";
 import { briefSent, DESK_KEYS, readDesk, writeDesk, type DeskState } from "./ownerDeskStore";
 
 /**
- * Makes and sends the owner's brief (lib/admin/ownerBrief.ts says what it is).
+ * Makes and sends the owner's brief (lib/admin/ownerBrief.ts says what it is,
+ * lib/admin/briefEmail.ts draws it).
  * Called by the maintenance heartbeat (lib/ops/maintenance.ts) every ten
  * minutes; it sends once his hour has come (7:30 New York time unless he
  * changed it), once a day.
@@ -36,13 +37,6 @@ import { briefSent, DESK_KEYS, readDesk, writeDesk, type DeskState } from "./own
  */
 
 export const briefKey = (day: string) => `owner_brief:${day}`;
-
-/**
- * Where the brief's masthead cross lives: the main web (public/email/). The
- * brief is drawn in the design kit's look (his yes, 2026-11-13: "yes look";
- * lib/admin/ownerBrief.ts briefEmail, with lib/email/kit.ts).
- */
-export const briefAssets = KIT_ASSETS;
 
 const adminUrl = () => `${SITE_URL.replace(/\/$/, "")}/admin`;
 
@@ -76,7 +70,7 @@ export async function composeBrief(
   if (today.board) {
     today.board.saved = mode === "send" ? await saveBoardDraft(admin, today.board) : "preview";
   }
-  const { subject, html } = briefEmail(figures, today, { admin: adminUrl() }, briefAssets);
+  const { subject, html } = briefEmail(figures, today, { admin: adminUrl() });
   return { desk, weekly, figures, today, announce: mode === "send" ? today.announce : [], subject, html };
 }
 
