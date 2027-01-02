@@ -20,6 +20,13 @@
 export const MORNING_DEFAULT = "07:00";
 export const EVENING_DEFAULT = "21:00";
 
+/**
+ * The night, on the reader's own clock: from ten in the evening to seven in
+ * the morning nothing from Community sounds (./schedule.ts, isNight).
+ */
+export const NIGHT_BEGINS = "22:00";
+export const NIGHT_ENDS = "07:00";
+
 /** One of the two prayers a reminder is for. */
 export type Prayer = "morning" | "evening";
 

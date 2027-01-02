@@ -1,0 +1,1 @@
+if (S.a) await S.a.ctx.close(); S.a = null; const a = await L.open(b, "/discover/", { reader: null, wait: 3200, scale: 2, store: { "purify:level": "practicing", "purify:background": "orthodox" } }); await a.shot("disc/orth-0"); await a.ctx.close(); return "ok";

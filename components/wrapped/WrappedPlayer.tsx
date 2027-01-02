@@ -8,7 +8,7 @@
 // spell out is said in words too, for who hears the screen. An icon, the cross, a verse and a badge are never made of
 // stones: each stands over them in its own place, in one piece (./WrappedOver.tsx).
 
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
@@ -23,12 +23,14 @@ import { useEscape } from "@/lib/ui/escape";
 import { focusablesIn, nextIndex } from "@/lib/ui/focusTrap";
 import { haptic } from "@/lib/ui/motion";
 import { lockBodyScroll, setOverlayOpen, unlockBodyScroll } from "@/lib/ui/overlay";
+import { onPhoneLetters } from "@/lib/ui/phoneLetters";
 import { stoneColors } from "@/lib/wrapped/colors";
 import { useStandsStill } from "@/lib/wrapped/motion";
 import { Play, roomOf, type Place } from "@/lib/wrapped/play";
 import type { Beat, Scene } from "@/lib/wrapped/story";
 import { eyeOf } from "@/lib/wrapped/stones/flight";
 
+import { fit } from "./fit";
 import { WrappedOver } from "./WrappedOver";
 import "./wrapped.css";
 
@@ -129,6 +131,7 @@ export function WrappedPlayer({ story, whole, leaves, onClose, end }: Props) {
       const r = roomOf({ width: el.clientWidth, height: el.clientHeight }, box.getBoundingClientRect(), Math.min(2, window.devicePixelRatio || 1));
       // What stands over the stones stands in the same box, at the same size, and is turned about the same point.
       for (const [name, px] of Object.entries({ k: r.k, x: r.x, y: r.y, cx: r.stage.cx, cy: r.stage.cy, eye: eyeOf(r.stage) })) layer.style.setProperty(`--box-${name}`, `${px}px`);
+      fit(el);
       p.measure(r);
     };
     // The stones are laid after the letters, so the letters have to be there.
@@ -137,8 +140,10 @@ export function WrappedPlayer({ story, whole, leaves, onClose, end }: Props) {
       if (play.current?.measured) measure();
     });
     watch.observe(el);
+    const letters = onPhoneLetters(measure);
     return () => {
       gone = true;
+      letters();
       watch.disconnect();
       p.stop();
       canvas.remove();
@@ -151,6 +156,11 @@ export function WrappedPlayer({ story, whole, leaves, onClose, end }: Props) {
     play.current?.tell(story);
   }, [story]);
   useEffect(() => play.current?.hold("button", paused), [paused, still]);
+  useLayoutEffect(() => {
+    if (root.current) fit(root.current);
+    // Who goes by the keyboard had stood on a button that this scene has not.
+    if (document.activeElement === document.body) root.current?.focus({ preventScroll: true });
+  }, [place, story, end]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

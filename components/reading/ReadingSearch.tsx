@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
-import { WorkCover } from "@/components/covers/WorkCover";
+import { BookPicture } from "@/components/covers/BookPicture";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ChipScroller } from "@/components/ui/ChipScroller";
 import { ChevronDown } from "@/components/ui/icons/ChevronDown";
+import { ChevronRight } from "@/components/ui/icons/ChevronRight";
+import { cn } from "@/lib/cn";
 import {
   ERAS,
   LENGTHS,
@@ -21,9 +23,11 @@ import {
   type ThemeGroup,
 } from "@/lib/reading/catalog";
 import { hrefFor, optionCounts, searchCards, type Filters, type Room } from "@/lib/reading/select";
+import { useRowsNow } from "@/lib/ui/useRowsNow";
 
 import { cardMeta } from "./CoverRow";
 import { FilterSheet, type FilterGroup } from "./FilterSheet";
+import css from "./library.module.css";
 
 type Which = keyof Filters;
 const CHIPS: { which: Which; key: string }[] = [
@@ -34,13 +38,7 @@ const CHIPS: { which: Which; key: string }[] = [
   { which: "length", key: "reading.filter.length" },
 ];
 
-/**
- * The covers of the grid's first screen, about four rows at three across on a
- * phone: asked for at once, so they arrive with the search and never wait
- * long. The rest load as the grid is scrolled to them. Each waits for its
- * picture in the page's own colour and arrives whole (1.8, the owner's note
- * 13 of build 80; components/covers/WorkCover.tsx, `hold`).
- */
+/** The books of the first screen: drawn and asked for at once, so they arrive with the search. The rest follow as it stands. */
 const FIRST_SCREEN = 12;
 
 const GROUP_HEADING: Record<ThemeGroup, string> = {
@@ -51,13 +49,17 @@ const GROUP_HEADING: Record<ThemeGroup, string> = {
 };
 
 /**
- * The room's search (1.7, the owner's note 18: "keywords and tags"): the
+ * The Library's search (1.7, the owner's note 18: "keywords and tags"): the
  * field, a row of filter chips (theme, tradition, author, era, length) that
- * each open one movable sheet, and the books that match as a grid of covers,
- * three across on a phone. It reads the cards the page was handed and asks
- * the network for nothing. The query and the filters are the page's address
- * (the room keeps them there), so a theme on a book's page opens the room
- * already filtered, and Back comes home to the same search.
+ * each open one movable sheet, and the books that match. It reads the cards
+ * the page was handed and asks the network for nothing. The query and the
+ * filters are the page's address (the room keeps them there), so a theme on a
+ * book's page opens the Library already filtered, and Back comes home to the
+ * same search.
+ *
+ * The books stand as rows on a phone (N24): the picture, the whole title, who
+ * wrote it and how long it is. They were three covers across, the title on
+ * each in the letters that fit. On a wide screen they stand as on a shelf.
  */
 export function ReadingSearch({ room, query, filters, onFilter }: { room: Room; query: string; filters: Filters; onFilter: (which: Which, value: string | undefined) => void }) {
   const { t, tn } = useTranslate();
@@ -112,11 +114,13 @@ export function ReadingSearch({ room, query, filters, onFilter }: { room: Room; 
   };
 
   const any = CHIPS.some(({ which }) => filters[which]);
+  const rows = useRowsNow(results.length, FIRST_SCREEN);
 
   return (
     <div data-reading-search="">
       <ChipScroller label={t("shop.filters")} className="mt-3" gap="gap-2">
-        {CHIPS.map(({ which, key }) => {
+        {/* What is chosen stands first: a list opened by a See all says so without being drawn sideways. */}
+        {[...CHIPS].sort((a, b) => Number(Boolean(filters[b.which])) - Number(Boolean(filters[a.which]))).map(({ which, key }) => {
           const value = valueLabel(which);
           return (
             <button
@@ -127,7 +131,7 @@ export function ReadingSearch({ room, query, filters, onFilter }: { room: Room; 
               onClick={() => setSheet(which)}
               className="ui-chip"
             >
-              <span className="max-w-[16ch] truncate">{value ?? t(key)}</span>
+              {value ?? t(key)}
               <ChevronDown size={13} className={value ? undefined : "text-quiet"} />
             </button>
           );
@@ -136,7 +140,7 @@ export function ReadingSearch({ room, query, filters, onFilter }: { room: Room; 
           <button
             type="button"
             onClick={() => CHIPS.forEach(({ which }) => filters[which] && onFilter(which, undefined))}
-            className="tap-press hit-44 inline-flex min-h-9 items-center rounded-pill px-3 font-sans text-detail font-semibold text-paper/60 hover:text-paper"
+            className="tap-press hit-44 inline-flex min-h-9 shrink-0 items-center px-3 font-sans text-ui font-semibold text-quiet hover:text-ink"
           >
             {t("reading.filter.clear")}
           </button>
@@ -148,37 +152,30 @@ export function ReadingSearch({ room, query, filters, onFilter }: { room: Room; 
           region so a screen reader hears whichever stands. */}
       <div aria-live="polite">
         {results.length > 0 ? (
-          <p className="mt-4 font-sans text-detail text-paper/50">{tn("saints.workCount", results.length)}</p>
+          <p className="ui-line mt-5">{tn("saints.workCount", results.length)}</p>
         ) : (
-          <p className="mt-8 max-w-[40ch] font-sans text-ui leading-[1.55] text-paper/65">{t("reading.empty.search")}</p>
+          <p className="ui-line mt-8 max-w-[40ch]">{t("reading.empty.search")}</p>
         )}
       </div>
 
       {results.length === 0 ? null : (
-        <ul className="mt-3 grid grid-cols-2 gap-x-2.5 gap-y-6 min-[360px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 md:gap-x-4 lg:grid-cols-6">
-          {results.map((c, i) => {
-            const author = c.author ?? t("reading.work.anonymous");
-            const name = [c.title, author].join(", ");
-            const byTail = ["", author].join(", ");
-            return (
-              <li key={c.key} className="min-w-0">
-                <Link href={hrefFor(c, filters.theme)} prefetch={false} className="press-card group block rounded-[6px]">
-                  {c.author ? (
-                    <span className="sr-only" lang="en" dir="ltr">
-                      {name}
-                    </span>
-                  ) : (
-                    <span className="sr-only">
-                      <span lang="en" dir="ltr">{c.title}</span>
-                      {byTail}
-                    </span>
-                  )}
-                  <WorkCover title={c.title} author={author} authorLang={c.author ? "en" : null} iconUrl={c.cover?.src} focusY={c.cover?.focusY} size="grid" eager={i < FIRST_SCREEN} hold="self" />
-                  <span className="mt-2 block truncate font-sans text-caption text-paper/55">{cardMeta(c, t)}</span>
-                </Link>
-              </li>
-            );
-          })}
+        <ul className={cn("ui-group mt-3", css.covered, css.results)}>
+          {results.slice(0, rows).map((c, i) => (
+            <li key={c.key}>
+              <Link href={hrefFor(c, filters.theme)} prefetch={false} className="ui-row press-card">
+                <BookPicture title={c.title} cover={c.cover} eager={i < FIRST_SCREEN} className="w-14 rounded-[7px]" />
+                <span className="ui-words">
+                  <span lang="en" dir="ltr" className="rtl:text-right">{c.title}</span>
+                  <small>
+                    {c.author ? <span lang="en" dir="ltr">{c.author}</span> : t("reading.work.anonymous")}
+                    {" · "}
+                    <span className="whitespace-nowrap">{cardMeta(c, t)}</span>
+                  </small>
+                </span>
+                <ChevronRight size={16} className="rtl:-scale-x-100" />
+              </Link>
+            </li>
+          ))}
         </ul>
       )}
 

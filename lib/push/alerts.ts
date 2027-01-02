@@ -10,6 +10,7 @@
 // Community come on beside it, and can turn it off. It is never turned off for them here: the same switch may be
 // right on another of their devices.
 
+import { TEST_BUILD } from "@/lib/build/testBuild";
 import { isNativeClient } from "@/lib/platform/native";
 import { fetchMyProfile, saveMyProfile } from "@/lib/profile/client";
 import type { MyProfile } from "@/lib/profile/publicProfile";
@@ -32,6 +33,26 @@ type NotBrought = Extract<EnableResult, { ok: false }>["reason"];
 /** "We couldn't save that. Please try again." */
 const NOT_SAVED = "profile.followFailed";
 
+/** The phone, or the browser, lets none of Purify's notifications through. */
+const BLOCKED = { phone: "onboard.reminders.blockedPhone", browser: "ui.notificationsAreBlockedAtThe" } as const;
+
+/**
+ * The same said short, for a row of Settings, Notifications: there a card over the switches tells it whole, with the way to
+ * change it (components/notifications/Blocked.tsx). Any other line is said as it is.
+ */
+export function rowLine(line: string): string {
+  if (line === BLOCKED.phone) return "notices.blocked";
+  return line === BLOCKED.browser ? "notices.blockedBrowser" : line;
+}
+
+/**
+ * Whether this device may be here for an alert alone. A phone may: the privacy page says that the apps deliver
+ * notifications by a device token. Of a browser it says only that it is kept for the prayer reminders. The sentence that
+ * names the others too waits for Ven's typed yes (docs/plans/update-notes/admin/switches-privacy.patch), so until then a
+ * browser comes with a prayer's reminder, as it always has, and only a test build brings one for an alert.
+ */
+const forAlertsAlone = (): boolean => TEST_BUILD || isNativeClient();
+
 /**
  * The catalog line that says why this device could not be brought, for the
  * row that was tapped. Null when there is nothing to say: the reader closed
@@ -42,7 +63,7 @@ export async function whyNotBrought(reason: NotBrought, failed: string): Promise
   if (reason === "unsupported" || reason === "no-vapid") return native ? "onboard.reminders.unsupported" : "ui.yourBrowserDoesNotSupport";
   if (reason !== "denied") return failed;
   if ((await deviceStatus()) !== "denied") return null;
-  return native ? "onboard.reminders.blockedPhone" : "ui.notificationsAreBlockedAtThe";
+  return native ? BLOCKED.phone : BLOCKED.browser;
 }
 
 /**
@@ -51,6 +72,11 @@ export async function whyNotBrought(reason: NotBrought, failed: string): Promise
  * where another device of the account is here: it reaches that one.
  */
 export async function bringForAlert(): Promise<{ ok: true } | { ok: false; line: string | null }> {
+  if (!forAlertsAlone()) {
+    if (await alertsReach()) return { ok: true };
+    const here = await deviceStatus();
+    return { ok: false, line: here === "denied" || here === "unsupported" ? await whyNotBrought(here, NOT_SAVED) : "notices.withPrayer" };
+  }
   const came = await bringDevice();
   if (came.ok || (!isNativeClient() && (await accountHasDevice()) === true)) return { ok: true };
   return { ok: false, line: await whyNotBrought(came.reason, NOT_SAVED) };
@@ -64,6 +90,7 @@ export async function bringForAlert(): Promise<{ ok: true } | { ok: false; line:
  */
 export async function letGoIfIdle(profile?: Pick<MyProfile, "settings">): Promise<void> {
   if ((await deviceStatus()) !== "subscribed" || (await remindersStatus()) === "subscribed") return;
+  if (!forAlertsAlone()) return disableReminders();
   let settings = profile?.settings;
   if (!settings) {
     const read = await fetchMyProfile();

@@ -161,9 +161,10 @@ describe("where a book begun picks up, as its row and its card say it", () => {
 });
 
 describe("the ways in", () => {
-  it("Reading's Continue reading leads to it, as the room's other rows lead to their lists", () => {
-    const room = read("components/reading/ReadingRoom.tsx");
-    expect(room).toContain('<CoverRow id="continue" title={t("reading.continue")} seeAll="/reading/books" eager>');
+  it("the Library leads to it, first in its list of places", () => {
+    // Continue reading's See all led here until the Library was rebuilt (N24) and the book in hand lay open at its head.
+    const page = read("app/(app)/reading/page.tsx");
+    expect(/const places: LibraryPlace\[\] = \[\s*\{ href: "([^"]+)", labelKey: "([^"]+)"/.exec(page)?.slice(1)).toEqual(["/reading/books", "reading.books.title"]);
   });
 
   it("You leads to it, first of the reader's own rows", () => {

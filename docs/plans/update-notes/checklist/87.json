@@ -1,0 +1,6 @@
+{
+  "shots": [
+    { "say": "Reading is the Library, here on Discover and wherever else it is named, in every language", "open": "/discover/", "do": [["words", "^library$"]], "old": { "do": [["words", "^reading$"]] } },
+    { "say": "Its own page. Old links still open it", "open": "/reading/" }
+  ]
+}

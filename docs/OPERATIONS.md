@@ -50,7 +50,7 @@ Run `git config core.hooksPath .githooks` once, so the push guard covers you. Re
 
 ## The push guard
 
-git runs `scripts/push-guard.mjs` before each push: anything private in what it makes public (`scripts/private-check.mjs`), then styles, links, types, lint and the related tests. Give a push ten minutes. Before each one, take in what the branch has gained (`git pull --rebase`), and never force a push. It refuses `main` unless `PURIFY_ALLOW_MAIN=1` stands before that one command, which is used at his word only. `PURIFY_SKIP_GUARD=1` skips types, lint and tests, never the refusal of `main`, the private check or the check on the apps, and is the overseer's to allow. Never `git push --no-verify`, and never push through the GitHub API.
+git runs `scripts/push-guard.mjs` before each push: anything private in what it makes public (`scripts/private-check.mjs`), then styles, links, types, lint and the related tests. Give a push ten minutes, a second try one. Before each, take in what the branch has gained (`git pull --rebase`), and never force a push. It refuses `main` unless `PURIFY_ALLOW_MAIN=1` stands before that one command, which is used at his word only. `PURIFY_SKIP_GUARD=1` skips types, lint and tests, never the refusal of `main`, the private check or the check on the apps, and is the overseer's to allow. Never `git push --no-verify`, and never push through the GitHub API.
 
 ## After each release
 

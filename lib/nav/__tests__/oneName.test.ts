@@ -73,6 +73,7 @@ const PAGES: Record<string, { name: string; in: string }> = {
 /** Words that are not their page's name, each with its reason: the English of the link, after the page it opens. */
 const NOT_A_NAME: Record<string, string> = {
   "/bible All books": "the list of the books, said the same as the way back to it from a chapter (his yes of 2026-12-14)",
+  "/discover See all": "the last line of the footer's column headed Discover, which names the page (N87: the column was headed The Library, and Reading took that name)",
   "/prayers/today Today's prayer": "its name in the search, which its bar wears in the apps; on the website it is the top bar's Today",
 };
 

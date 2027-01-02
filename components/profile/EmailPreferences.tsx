@@ -1,19 +1,14 @@
 "use client";
 
-// The two optional email lists, both off until the reader turns them on.
-// Beside PushOptIn on the account page, because the settings screen links to
-// everything that needs an account rather than duplicating it.
+// Email, the second half of Settings, Notifications: the lists a reader can
+// have, each with its own switch. What an email is for is said in its row.
+// What is not a choice (an order, the membership, a support answer) is said
+// in one line under them.
 
 import { useEffect, useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { Row, Section, Switch } from "@/components/settings/LitPanel";
-import { Bells } from "@/components/ui/icons/Bells";
-import { Book } from "@/components/ui/icons/Book";
-import { Cart } from "@/components/ui/icons/Cart";
-import { ChatBubble } from "@/components/ui/icons/ChatBubble";
-import { Church } from "@/components/ui/icons/Church";
-import { Skeleton } from "@/components/ui/Skeleton";
+import { SwitchRow } from "@/components/notifications/SwitchRow";
 import { apiFetch } from "@/lib/api/client";
 import { keepNotifications, useKeptNotifications } from "@/lib/notifications/kept";
 
@@ -30,26 +25,18 @@ type Prefs = { shopOffers: boolean; productUpdates: boolean; communityDigest?: b
  */
 const EVERY_LIST: Prefs = { productUpdates: false, monthlyNote: false, shopOffers: false, communityDigest: false, releaseNews: false };
 
-/** Each list's glyph: what it is (Sunday's note, the library's month, the shop, Community's week, a new version). */
-const GLYPH: Record<keyof Prefs, React.ReactNode> = {
-  productUpdates: <Church size={18} />,
-  monthlyNote: <Book size={18} />,
-  shopOffers: <Cart size={18} />,
-  communityDigest: <ChatBubble size={18} />,
-  releaseNews: <Bells size={18} />,
-};
-
 type State =
   | { kind: "loading" }
   | { kind: "signed-out" }
   | { kind: "unavailable" }
   | { kind: "ready"; prefs: Prefs };
 
-export function EmailPreferences() {
+export function EmailPreferences({ className }: { className?: string }) {
   const { t } = useTranslate();
   const [state, setState] = useState<State>({ kind: "loading" });
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  // The list whose last tap was not saved: said in its own row.
+  const [failed, setFailed] = useState<keyof Prefs | null>(null);
   // What was last read here (lib/notifications/kept.ts): the page opens as the reader left it,
   // and its switches wait for the answer before they can be changed.
   const kept = useKeptNotifications()?.email ?? null;
@@ -72,13 +59,13 @@ export function EmailPreferences() {
     };
   }, []);
 
-  async function toggle(key: keyof Prefs) {
+  async function turn(key: keyof Prefs, on: boolean) {
     if (state.kind !== "ready" || saving) return;
     const previous = state.prefs;
-    const next = { ...previous, [key]: !(previous[key] ?? false) };
+    const next = { ...previous, [key]: on };
     setState({ kind: "ready", prefs: next });
     setSaving(true);
-    setError(null);
+    setFailed(null);
     try {
       const res = await apiFetch("/api/email/preferences", {
         method: "PUT",
@@ -91,55 +78,51 @@ export function EmailPreferences() {
       keepNotifications({ email: saved });
     } catch {
       setState({ kind: "ready", prefs: previous });
-      setError(t("email.prefs.error"));
+      setFailed(key);
     } finally {
       setSaving(false);
     }
   }
 
   // What the rows say: the reader's own once read; meanwhile what was kept, or every list with
-  // its switch still to come (`waiting`), so the card stands in its own shape from the start.
-  const shown: Prefs | null = state.kind === "ready" ? state.prefs : state.kind === "loading" ? (kept ?? EVERY_LIST) : null;
+  // its switch still to come, so the group stands in its own shape from the start.
   const waiting = state.kind === "loading";
-  const guessed = waiting && !kept;
-  const rows: { key: keyof Prefs; label: string; hint: string }[] = [
-    { key: "productUpdates", label: t("email.prefs.productUpdates"), hint: t("email.prefs.productUpdatesHint") },
-    ...(shown && typeof shown.monthlyNote === "boolean"
-      ? [{ key: "monthlyNote" as const, label: t("email.prefs.monthlyNote"), hint: t("email.prefs.monthlyNoteHint") }]
-      : []),
-    { key: "shopOffers", label: t("email.prefs.shopOffers"), hint: t("email.prefs.shopOffersHint") },
-    ...(shown && typeof shown.communityDigest === "boolean"
-      ? [{ key: "communityDigest" as const, label: t("email.prefs.communityDigest"), hint: t("email.prefs.communityDigestHint") }]
-      : []),
-    ...(shown && typeof shown.releaseNews === "boolean"
-      ? [{ key: "releaseNews" as const, label: t("email.prefs.releaseNews"), hint: t("email.prefs.releaseNewsHint") }]
-      : []),
-  ];
+  const shown: Prefs | null = state.kind === "ready" ? state.prefs : waiting ? (kept ?? EVERY_LIST) : null;
+  const known = !waiting || kept !== null;
+
+  const list = (key: keyof Prefs) =>
+    typeof shown?.[key] === "boolean" ? (
+      <SwitchRow
+        key={key}
+        name={t(`email.prefs.${key}`)}
+        line={t(`email.prefs.${key}Hint`)}
+        on={known && shown[key] === true}
+        known={known}
+        waiting={waiting || saving}
+        said={failed === key ? t("email.prefs.error") : null}
+        onTurn={(on) => void turn(key, on)}
+      />
+    ) : null;
 
   return (
-    <Section id="email" title={t("email.prefs.title")} hint={t("email.prefs.hintLists")}>
-      {state.kind === "signed-out" || state.kind === "unavailable" ? (
-        <Row label={t("email.prefs.title")} description={t(state.kind === "signed-out" ? "email.prefs.signIn" : "email.prefs.unavailable")} />
-      ) : null}
-      {shown
-        ? rows.map((row) => (
-            <Row
-              key={row.key}
-              icon={GLYPH[row.key]}
-              label={row.label}
-              description={row.hint}
-              control={
-                guessed ? (
-                  // Read for the first time here: the switch's own room, until it is known.
-                  <Skeleton weight="mid" rounded="rounded-full" className="h-[30px] w-[50px] shrink-0" />
-                ) : (
-                  <Switch on={shown[row.key] === true} onChange={() => void toggle(row.key)} label={row.label} disabled={saving || waiting} />
-                )
-              }
-            />
-          ))
-        : null}
-      {error ? <Row label={t("email.prefs.title")} description={<span className="text-crimson-soft">{error}</span>} /> : null}
-    </Section>
+    <section id="email" aria-labelledby="email-h" aria-busy={waiting || undefined} className={`scroll-mt-24 ${className ?? ""}`}>
+      <h2 id="email-h" className="ui-heading mb-3">
+        {t("email.prefs.title")}
+      </h2>
+      {shown ? (
+        <>
+          <div className="ui-group">
+            {list("productUpdates")}
+            {list("monthlyNote")}
+            {list("communityDigest")}
+            {list("shopOffers")}
+            {list("releaseNews")}
+          </div>
+          <p className="ui-caption mt-2.5 px-4">{t("notices.emailAlways")}</p>
+        </>
+      ) : (
+        <p className="ui-card ui-text">{t(state.kind === "signed-out" ? "email.prefs.signIn" : "email.prefs.unavailable")}</p>
+      )}
+    </section>
   );
 }

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 
-import { WorkCover } from "@/components/covers/WorkCover";
+import { BookPicture } from "@/components/covers/BookPicture";
 import { NewGlow, NewUntilOpened } from "@/components/library/NewMarks";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
@@ -12,6 +12,8 @@ import { cn } from "@/lib/cn";
 import { arrive, awaitArrival, movePageUntil } from "@/lib/ui/inPageMove";
 import type { Progress } from "@/lib/reading/progress";
 import { cardHref, type Card, type TileCard } from "@/lib/reading/select";
+
+import css from "./library.module.css";
 
 type T = (key: string, replacements?: Record<string, string | number>) => string;
 
@@ -82,20 +84,17 @@ export function useRowNear(): boolean {
 }
 
 /**
- * One row of the reading room (1.7, the owner's note 18: "browsing by
- * swiping through rows"): its name, a See all where the row is a cut of a
- * longer list, and the covers sideways (components/ui/ScrollRail.tsx: no
- * scrollbar, the row fades where it goes on, arrows for a mouse). On a
- * 390px phone three covers and the edge of a fourth show, so the row reads
- * as one to swipe. The heading is the row's h2 (set in Lora by the global
- * heading rule).
+ * A shelf of the Library (N24; until then a row of posters, 1.7): its name, a See all where it is a cut of a longer list,
+ * and its books standing on one fine line that stays while they are drawn along it. Two books and the edge of a third show
+ * on a phone, at their pictures' own shape (components/covers/BookPicture.tsx), with the title, the writer and the time
+ * under each, where a library has its shelf labels: every word whole, in the reader's own letters.
  *
- * Its covers' pictures are asked for once the row comes within a screen of
- * being seen, all of them and not only the three on screen (1.7.1: the owner
- * saw pictures arrive "sporadically" in the app). Chromium already loads a
- * lazy picture sideways in a row near the screen; this is for a web view
- * that waits until it is scrolled to. `eager` is a row at the top of the
- * room, whose pictures load with the page.
+ * Its pictures are asked for once the shelf comes within a screen of being seen, all of them and not only those on screen
+ * (1.7.1: the owner saw pictures arrive "sporadically" in the app). Chromium already loads a lazy picture sideways in a row
+ * near the screen; this is for a web view that waits until it is scrolled to. `eager` is a shelf at the top of the page,
+ * whose pictures load with it.
+ *
+ * The councils' shelves, a feeling's page and More like this draw the same one.
  */
 export function CoverRow({
   id,
@@ -105,6 +104,8 @@ export function CoverRow({
   children,
   className,
   bleed = "page",
+  over,
+  turn,
 }: {
   id: string;
   title: ReactNode;
@@ -121,6 +122,10 @@ export function CoverRow({
   eager?: boolean;
   children: ReactNode;
   className?: string;
+  /** Between the shelf's name and its books: the choice that decides which stand on it. */
+  over?: ReactNode;
+  /** What stands on it now, where a choice changes it: the books come in together when this changes. Left out until it has. */
+  turn?: string;
 }) {
   const { t } = useTranslate();
   const section = useRef<HTMLElement>(null);
@@ -144,9 +149,9 @@ export function CoverRow({
   useLayoutEffect(() => () => arrive(SEE_ALL_ARRIVED), []);
   return (
     <RowNear.Provider value={near}>
-      <section ref={section} aria-labelledby={`row-${id}`} data-reading-row={id} data-near={near ? "" : undefined} className={cn("mt-9 md:mt-11", className)}>
+      <section ref={section} aria-labelledby={`row-${id}`} data-reading-row={id} data-near={near ? "" : undefined} className={cn("mt-8 md:mt-10", className)}>
         <div className="flex items-baseline justify-between gap-4">
-          <h2 id={`row-${id}`} className="min-w-0 text-title-sm leading-tight text-paper">
+          <h2 id={`row-${id}`} className="ui-heading min-w-0">
             {title}
           </h2>
           {seeAll ? (
@@ -154,118 +159,77 @@ export function CoverRow({
               href={seeAll}
               prefetch={false}
               onClick={(e) => openListInPlace(e, seeAll)}
-              className="tap-press hit-44 inline-flex shrink-0 items-center gap-0.5 font-sans text-detail font-medium text-paper/60 hover:text-paper"
+              className="tap-press hit-44 inline-flex shrink-0 items-center gap-0.5 font-sans text-ui font-semibold text-quiet hover:text-ink"
             >
               {t("common.seeAll")}
-              <ChevronRight size={14} className="rtl:-scale-x-100" />
+              <ChevronRight size={15} className="rtl:-scale-x-100" />
             </Link>
           ) : null}
         </div>
-        <ScrollRail
-          as="ul"
-          label={typeof title === "string" ? title : undefined}
-          snap
-          className={bleed === "sheet" ? "-mx-5 mt-3.5" : "-mx-5 mt-3.5 md:-mx-8"}
-          // pb-7 -mb-6: room under the row for the shade the feelings' doors
-          // cast (24px), which the row cut at a hard line; taken back below,
-          // in the gap before the next row, so nothing moves (build 89 note 13).
-          trackClassName={
-            bleed === "sheet"
-              ? "-mb-6 gap-2.5 px-4 scroll-px-4 pb-7"
-              : "-mb-6 gap-2.5 px-5 scroll-px-5 pb-7 md:gap-3.5 md:px-8 md:scroll-px-8"
-          }
-        >
+        {over}
+        <Shelf key={turn} label={typeof title === "string" ? title : undefined} bleed={bleed} className={turn === undefined ? undefined : css.change}>
           {children}
-        </ScrollRail>
+        </Shelf>
       </section>
     </RowNear.Provider>
   );
 }
 
+/** The line the books stand on, and the books. */
+function Shelf({ label, bleed = "page", className, children }: { label?: string; bleed?: "page" | "sheet"; className?: string; children: ReactNode }) {
+  return (
+    <div className={cn(css.shelf, "-mx-5 mt-4", bleed === "page" && "md:-mx-8", className)}>
+      <ScrollRail as="ul" label={label} snap trackClassName={cn("items-start gap-4 px-5 scroll-px-5 pb-1", bleed === "page" && "md:gap-5 md:px-8 md:scroll-px-8")}>
+        {children}
+      </ScrollRail>
+    </div>
+  );
+}
+
 /**
- * A book on a row: its cover, then one or two quiet lines (what the row
- * names it, how long it is). The whole tile is the link, named by the title
- * and the author; the cover itself is hidden from assistive technology.
+ * A book on its shelf: its picture, then its title, who wrote it, and how long it is. The whole of it is the link.
  *
- * The cover waits for its picture in the page's own colour and arrives whole
- * (1.8, the owner's note 13 of build 80: the room's pictures popped in), so a
- * row fills with posters and never with grey boxes that pictures land on
- * (components/covers/WorkCover.tsx, `hold`).
+ * The picture's place waits for it in the page's own color (1.8, the owner's note 13 of build 80: the room's pictures
+ * popped in), so a shelf fills with books and never with grey boxes that pictures land on.
  */
 export function CoverTile({
   card,
   href,
-  label,
   meta,
-  progress,
-  priority,
   underNew = false,
 }: {
   card: TileCard;
   href?: string;
-  /** The row's name for it: a passion, "Book 8". */
-  label?: string;
   meta?: string;
-  /** How far the reader is, from 0 to 1, drawn as a thin track under the cover. */
-  progress?: number;
-  priority?: boolean;
   /** In the row headed "New in 2.1", which has said the word for all of them. */
   underNew?: boolean;
 }) {
   const { t } = useTranslate();
   const near = useContext(RowNear);
-  const author = card.author ?? t("reading.work.anonymous");
-  // The link's name: the cover that carries the words is hidden from assistive technology.
-  const name = [card.title, author].join(", ");
-  // After an English title, the reader's own word for an author not known ("Anonymous").
-  const byTail = ["", author].join(", ");
-  const factLine = cn("line-clamp-2 text-pretty font-sans text-caption text-paper/55", label ? "mt-0.5" : "mt-2");
+  const to = href ?? cardHref(card);
   return (
-    <li className="w-[112px] md:w-[148px]">
-      {/* No prefetch: a row scrolled past would fetch every work, and on the
-          website a work's page carries its whole text. */}
-      <Link href={href ?? cardHref(card)} prefetch={false} className="press-card group block rounded-[6px]">
-        {/* The link's name in its languages: the title English, the author English or the reader's "Anonymous". */}
-        {card.author ? (
-          <span className="sr-only" lang="en" dir="ltr">
-            {name}
-          </span>
-        ) : (
-          <span className="sr-only">
-            <span lang="en" dir="ltr">{card.title}</span>
-            {byTail}
-          </span>
-        )}
-        {/* New in this update (build 102 note 5): the outline round the cover, the word under it, never laid over the picture. */}
-        <span className="relative block rounded-[6px]">
-        <WorkCover
-          title={card.title}
-          author={author}
-          authorLang={card.author ? "en" : null}
-          iconUrl={card.cover?.src}
-          focusY={card.cover?.focusY}
-          crop={card.cover?.crop}
-          size="row"
-          priority={priority}
-          eager={near}
-          hold="self"
-        />
-          <NewGlow href={href ?? cardHref(card)} />
+    <li className={css.tile}>
+      {/* No prefetch: a shelf scrolled past would fetch every work, and on the website a work's page carries its whole text. */}
+      <Link href={to} prefetch={false} className="press-card group block">
+        {/* New in this update (build 102 note 5): the outline round the picture, the word among the small facts. */}
+        <span className="relative block rounded-[10px]">
+          <BookPicture title={card.title} cover={card.cover} eager={near} hold className={cn(css.standing, "w-full")} />
+          <NewGlow href={to} />
         </span>
-        {progress !== undefined ? (
-          <span aria-hidden className="mt-2 block h-[2px] overflow-hidden rounded-full bg-paper/15">
-            <span className="block h-full rounded-full bg-paper/80" style={{ width: `${Math.max(4, Math.round(progress * 100))}%` }} />
+        <span lang="en" dir="ltr" className="mt-3 block text-balance font-sans text-ui font-semibold leading-[1.25] text-ink rtl:text-right">
+          {card.title}
+        </span>
+        {card.author ? (
+          <span lang="en" dir="ltr" className="ui-caption mt-1 block rtl:text-right">
+            {card.author}
           </span>
-        ) : null}
-        {label ? (
-          <span data-tile-label="" className="mt-2 block truncate font-sans text-detail font-semibold text-paper/90">
-            {label}
-          </span>
-        ) : null}
-        {underNew ? (
-          meta ? <span className={factLine}>{meta}</span> : null
         ) : (
-          <NewUntilOpened href={href ?? cardHref(card)} className={factLine}>
+          <span className="ui-caption mt-1 block">{t("reading.work.anonymous")}</span>
+        )}
+        {underNew ? (
+          meta ? <span className="ui-caption block">{meta}</span> : null
+        ) : (
+          <NewUntilOpened href={to} className="ui-caption block">
             {meta}
           </NewUntilOpened>
         )}

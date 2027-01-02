@@ -21,7 +21,7 @@ const SECTION_LABELS: Record<string, string> = {
   saints: "Saints",
   prayers: "Prayers",
   calendar: "Calendar",
-  reading: "Reading",
+  reading: "Library",
   discover: "Discover",
   councils: "Councils",
   topics: "Topics",

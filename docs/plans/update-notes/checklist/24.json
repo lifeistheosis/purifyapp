@@ -1,0 +1,7 @@
+{
+  "shots": [
+    { "say": "The Library as it opens: a book lies open at a saint's picture and its own words, and its pages turn under your finger", "open": "/reading/" },
+    { "say": "Short reads first, by how long you have. A cover is the picture alone: no line across it, the title whole under it", "open": "/reading/", "do": [["top", "^how long do you have"]], "old": { "do": [["down", 820]] } },
+    { "say": "How you feel: a Father answers on the card itself", "open": "/reading/", "do": [["top", "^how you feel"]] }
+  ]
+}

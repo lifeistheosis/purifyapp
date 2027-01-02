@@ -47,13 +47,14 @@ export function Footer() {
   },
   // Each place once (2.1, his yes of 2026-12-14 to the minimalist batch, 7): Saints, the Fathers and
   // Writings were three links to /saints, and This month, Pascha and the Fasts three to /calendar. The
-  // saints go in the Library; the calendar keeps Today, the calendar and the Fast, three places.
+  // saints go in this column; the calendar keeps Today, the calendar and the Fast, three places.
+  // It is headed Discover, whose places these are, since Reading became the Library (N87): headed "The
+  // Library", it held a link named Library.
   {
-   heading: t("footer.library"),
+   heading: t("nav.discover"),
    links: [
     { label: t("footer.saints"), href: "/saints" },
     { label: t("nav.reading"), href: "/reading" },
-    { label: t("nav.discover"), href: "/discover" },
     // Theology, Orthodox History, Chants, Community and Get help (his note 5 of 2026-12-23): five places the menu has
     // and the footer had not.
     { label: t("nav.discoverMenu.theology"), href: "/theology" },
@@ -64,6 +65,7 @@ export function Footer() {
     // Marketplace entry, dark until the shop flag flips. The ownership
     // disclosure rides in the footer bottom line beside it.
     ...(shopEnabled() ? [{ label: t("nav.shop"), href: "/shop" }] : []),
+    { label: t("common.seeAll"), href: "/discover" },
    ],
   },
   {

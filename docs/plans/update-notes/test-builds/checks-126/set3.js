@@ -1,0 +1,4 @@
+// Settings in the looks, in Arabic and German, small, and with the largest letters
+const res = {}; if (S.a) await S.a.ctx.close(); S.a = null;
+for (const [n, o] of [["light", { look: "parchment" }], ["rose", { look: "rose" }], ["xmas", { look: "christmas2026" }], ["ar", { lang: "ar" }], ["de15", { lang: "de", letters: 1.5, w: 360, h: 640 }]]) { const a = await L.open(b, "/", { reader: "pro", wait: 3200, scale: 1, ...o }); await L.go(a.page, "/settings/"); await L.sleep(2000); const H = o.h ?? 964; const high = await a.page.evaluate(() => document.documentElement.scrollHeight); const wide = await a.page.evaluate(() => document.documentElement.scrollWidth - innerWidth); let i = 0; for (let y = 0; i < 7; y += H - 260, i++) { await a.page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), y); await L.sleep(300); await a.shot(`set3/${n}-${i}`); if (y + H >= high) break; } res[n] = { high, wide, n: i + 1, err: S.err(a).said }; await a.ctx.close(); }
+return res;

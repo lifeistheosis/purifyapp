@@ -422,7 +422,7 @@ describe("what a reader without Plus meets", () => {
 });
 
 describe("the words", () => {
-  it("are all in the English catalog, and the new ones are named as waiting for their translators", () => {
+  it("are all in the English catalog (the other twenty: lib/i18n/__tests__/catalogs.test.ts)", () => {
     const asked = new Set<string>();
     for (const file of SCREENS) {
       for (const m of code(file).matchAll(/\b(?:t|tn)\("([a-zA-Z0-9_.]+)"/g)) asked.add(m[1]);
@@ -430,7 +430,6 @@ describe("the words", () => {
     }
     expect(asked.size).toBeGreaterThan(25);
     for (const key of asked) expect(key in EN || `${key}.one` in EN || `${key}.other` in EN, key).toBe(true);
-    expect(fs.existsSync(path.join(ROOT, "lib/i18n/waiting/florNew"))).toBe(true);
   });
 
   it("that were here before are in all twenty-one catalogs, each in its own words", () => {
