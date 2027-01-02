@@ -144,8 +144,8 @@ export function WrappedPlayer({ story, whole, closing, onClose, more, onScene, r
       const lift = -parseFloat(getComputedStyle(el.querySelector(".wrapped-words")!).marginTop);
       const r = roomOf({ width: el.clientWidth, height: el.clientHeight }, box.getBoundingClientRect(), lift, Math.min(2, window.devicePixelRatio || 1));
       // What stands over the stones stands in the same box, at the same size, and is turned about the same point.
-      const { film, stage } = r;
-      for (const [name, px] of Object.entries({ "box-k": r.k, "box-x": r.x, "box-y": r.y, "box-cx": stage.cx, "box-cy": stage.cy, "box-eye": eyeOf(stage), "film-k": film.k, "film-x": film.x, "film-y": film.y }))
+      const { film, raised, stage, rise } = r;
+      for (const [name, px] of Object.entries({ "box-k": r.k, "box-x": r.x, "box-y": r.y, "box-cx": stage.cx, "box-cy": stage.cy, "box-eye": eyeOf(stage), "film-k": film.k, "film-x": film.x, "film-y": film.y, "raised-k": raised.k, "raised-x": raised.x, "raised-y": raised.y, rise }))
         el.style.setProperty(`--${name}`, `${px}px`);
       fit(el);
       p.measure(r);
@@ -286,7 +286,7 @@ export function WrappedPlayer({ story, whole, closing, onClose, more, onScene, r
       <div ref={over} className="wrapped-overs">
         {shown.map(({ name, beat, goes, more }) =>
           beat.over ? (
-            <div key={name} data-goes={goes || undefined} data-framed={beat.framed} inert={goes} className="wrapped-say" style={{ animationDelay: goes ? undefined : after(beat, 0.8) }}>
+            <div key={name} data-goes={goes || undefined} data-framed={beat.framed} data-raised={beat.raised || undefined} inert={goes} className="wrapped-say" style={{ animationDelay: goes ? undefined : after(beat, 0.8) }}>
               {beat.over.map((o, i) => (
                 <WrappedOver key={i} over={o}>
                   {more?.over}
@@ -304,6 +304,7 @@ export function WrappedPlayer({ story, whole, closing, onClose, more, onScene, r
               key={name}
               data-goes={goes || undefined}
               data-framed={beat.framed}
+              data-raised={beat.raised || undefined}
               aria-hidden={goes || undefined}
               inert={goes}
               className="wrapped-say"

@@ -7,7 +7,7 @@
  --side: calc(var(--spacing) * 5);
  /* The words' own room, which every scene keeps, so that no picture moves for them. Larger letters take more of it. */
  --words: calc(176px * var(--letters, 1));
- /* Under their film the words begin so much higher: more is said and done there than under any other picture. */
+ /* Where something is done under the words they begin so much higher. */
  --lift: 72px;
  position: fixed;
  inset: 0;
@@ -137,7 +137,7 @@ html[dir="rtl"] .wrapped .ui-track b {
  touch-action: pan-y;
 }
 .wrapped-head {
- font-size: calc(28px * var(--fit, 1));
+ font-size: calc(28px * var(--fit, 1) * var(--head, 1));
  font-weight: 600;
  line-height: 1.16;
  letter-spacing: -0.02em;
@@ -184,8 +184,10 @@ html[dir="rtl"] .wrapped .ui-track b {
  gap: calc(var(--spacing) * 2);
  margin-top: calc(var(--spacing) * 3);
 }
-.wrapped-out > .ui-full {
+/* Long words for the two stand beside each other too (Greek). */
+.wrapped-out > button {
  flex: 1 1 auto;
+ padding-inline: calc(var(--spacing) * 3);
 }
 .wrapped-out > .ui-quiet {
  flex: 0 1 auto;
@@ -220,6 +222,11 @@ html[dir="rtl"] .wrapped .ui-track b {
  --box-k: var(--film-k);
  --box-x: var(--film-x);
  --box-y: var(--film-y);
+}
+.wrapped-overs > [data-raised] {
+ --box-k: var(--raised-k);
+ --box-x: var(--raised-x);
+ --box-y: var(--raised-y);
 }
 .wrapped-over {
  position: absolute;
@@ -375,8 +382,12 @@ html[dir="rtl"] .wrapped .ui-track b {
  position: absolute;
  inset: var(--lift) var(--side) auto;
 }
+/* What is longer than its room begins higher, where the picture leaves room under it (./fit.ts). */
+.wrapped-words > .wrapped-say {
+ margin-top: calc(var(--up, 0px) * -1);
+}
 /* A seventh of it stays free under the wall. */
-.wrapped-words > .wrapped-say[data-framed] {
+.wrapped-words > .wrapped-say:is([data-framed], [data-raised]) {
  margin-top: calc(var(--lift) * -6 / 7);
 }
 /* From as far as they had come: who taps on at once never sees them flash. */

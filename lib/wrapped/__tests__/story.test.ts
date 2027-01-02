@@ -6,7 +6,7 @@ import { MADE_UP, madeUp } from "../madeUp";
 import { sayIn } from "../say";
 import { domeSlabs, roadSlabs } from "../stones/counted";
 import { yearFloor } from "../stones/day";
-import { storyOf, waiting, type Beat, type InPurify, type Pictures } from "../story";
+import { storyOf, waiting, type Beat, type InPurify, type Pictures, type Scene } from "../story";
 import { orderOf, wayOf, whoOf, type Who } from "../who";
 import { yearOf, type Found } from "../year";
 import { t, tn, WORDS } from "./appWords";
@@ -158,6 +158,13 @@ describe("the story of Purify Wrapped", () => {
     }
     // It alone stands on the white page.
     for (const who of MADE_UP) expect(storyOf({ ...madeUp[who], purify, pictures: {}, gift: true }, say).filter((s) => s.beats.some((b) => b.day)).map((s) => s.id)).toEqual(["gift"]);
+  });
+
+  it("begins the words higher in the scenes where something is done under them, and in no other", () => {
+    const higher = (story: readonly Scene[]) => story.filter((s) => s.beats.some((b) => b.framed || b.raised)).map((s) => s.id);
+    for (const who of MADE_UP) expect(higher(storyOf({ ...madeUp[who], purify, pictures: {}, gift: true }, say))).toEqual(["film", "gift"]);
+    // Whose year could not be reached asks for it again under the last picture.
+    expect(higher(storyOf({ year: null, away: true, who: anybody, purify, pictures: {} }, say))).toEqual(["last"]);
   });
 
   it("says a saint's title as a sentence does", () => {

@@ -65,69 +65,106 @@ async function during(page, ask, f) {
   await ask(() => performance.mark("to"));
   const raw = JSON.parse((await b.stopTracing()).toString("utf8")), ev = Array.isArray(raw) ? raw : raw.traceEvents;
   const s = sums(ev, "from", "to");
-  return { work: Math.round(s.mainAll), stop: Math.round(s.long[0] ?? 0), draw: Math.round(s.screen), perSecond: (v) => Math.round(v / s.secs), frames: frames(ev, s.t0, s.t1), secs: s.secs };
+  return { work: Math.round(s.mainAll), stop: Math.round(s.long[0] ?? 0), draw: Math.round(s.screen), perSecond: (v) => Math.round(v / s.secs), frames: frames(ev, s.t0, s.t1), secs: s.secs, at: ev.filter((e) => e.name === "Display::DrawAndSwap" && e.ts >= s.t0 && e.ts <= s.t1).map((e) => Math.round((e.ts - s.t0) / 1000)).sort((x, y) => x - y) };
 }
 const finger = (cdp) => (type, p) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: p ? [p] : [] });
+/**
+ * A finger that moves every 16 ms whatever the page is doing, as a true one does: waiting for the page to take each move in
+ * makes the finger as slow as the page, and a picture can then come no oftener.
+ */
+async function swipe(touch, from, way, steps = 50) {
+  const begun = Date.now(), sent = [];
+  await touch("touchStart", from);
+  for (let i = 1; i <= steps; i++) {
+    await sleep(Math.max(0, begun + i * 16 - Date.now()));
+    sent.push(touch("touchMove", { x: from.x, y: from.y + way(i / steps) }));
+  }
+  await Promise.all(sent);
+  await touch("touchEnd");
+}
+/** Pictures a second while the finger is well on its way, of the sixty the screen can show. */
+const aSecond = (at) => Math.round(at.filter((t) => t >= 200 && t < 800).length / 0.6);
 /** The app a while after its start: what it reads ahead once is read (lib/nav/readyAhead.ts). */
 const settled = (page) => page.waitForFunction(() => performance.now() > 9000, null, { timeout: 30000 });
 
 // ── A member's sheet ─────────────────────────────────────────────────────────────────────────────────────────────
-for (const [name, cosmetics] of [["plain", { bannerColor: "#7d1d27" }], ["everything on", DRESSED]]) {
-  const { page, cdp, ctx } = await opened("/community/", { day: sheetDay, answers: answers({ cosmetics }) });
+/** Community with the member's name in the middle of the screen, ready to be tapped, the processor slowed. */
+async function beforeTheTap(cosmetics) {
+  const { page, cdp, ctx } = await opened("/community/", { day: sheetDay, answers: answers({ ...MUCH, cosmetics }) });
   await ctx.route(/\/api\/community\/(profile|relation)/, async (r) => { await sleep(LATE); return r.fallback(); });
   const l = page.locator('article button:has-text("Anastasia")').first();
   await settled(page);
   await l.evaluate((e) => e.scrollIntoView({ block: "center" })); await sleep(700);
   const box = await l.boundingBox(), at = { x: box.x + 20, y: box.y + box.height / 2 }, touch = finger(cdp), ask = await beside(cdp);
   await ask(() => {
-    window.__tap = []; window.__moved = 0; window.__last = "";
+    window.__tap = [];
     new PerformanceObserver((list) => list.getEntries().forEach((e) => window.__tap.push([e.name, e.startTime, e.duration]))).observe({ type: "event", durationThreshold: 16 });
-    // Where the sheet and what is on it stand, at each frame: the last time anything of it moved.
-    const look = () => {
-      const d = document.querySelector("[role=dialog]");
-      if (d) {
-        const said = [d, ...d.querySelectorAll("[data-profile-card], h2, [data-profile-verse], [data-profile-status]")].map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.top)},${Math.round(r.height)}`; }).join(" ");
-        if (said !== window.__last) { window.__last = said; window.__moved = performance.now(); }
-      }
-      requestAnimationFrame(look);
-    };
-    requestAnimationFrame(look);
   });
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: SLOW });
-  const A = await during(page, ask, async () => { await touch("touchStart", at); await touch("touchEnd"); await sleep(2400); });
-  const got = await ask(() => ({ tap: window.__tap.filter((e) => /click|pointerup|touchend/.test(e[0])).sort((x, y) => y[2] - x[2])[0], moved: window.__moved, from: performance.getEntriesByName("from").at(-1).startTime }));
-  row[`${name}: first picture after the tap, ms`] = got.tap ? Math.round(got.tap[2]) : null;
-  row[`${name}: the last thing that moves, ms after the tap`] = Math.round(got.moved - (got.tap?.[1] ?? got.from));
+  const tap = async () => { await touch("touchStart", at); await touch("touchEnd"); };
+  const answered = () => ask(() => window.__tap.filter((e) => /click|pointerup|touchend/.test(e[0])).sort((x, y) => y[2] - x[2])[0]);
+  return { page, ctx, touch, ask, tap, answered };
+}
+// Enough to read in either build: the older one shows what stands under its first tab alone.
+const MUCH = {
+  bio: "Mother of three, baker of too much bread.\nI read the Psalms before the house wakes.\nAsk me about prosphora.\nI sing in the choir, badly.\nGlory to God for all things.", parish: "St. Nicholas Orthodox Church",
+  nowReading: { label: "John 6", href: "/bible/john/6/", at: "2026-12-30T12:00:00Z" },
+  links: [["instagram", "anastasia"], ["youtube", "anastasia"], ["x", "anastasia"], ["website", "anastasia.example.com"]].map(([kind, label]) => ({ kind, label, href: `https://${label}/` })),
+};
+for (const [name, cosmetics] of [["plain", { bannerColor: "#7d1d27" }], ["everything on", DRESSED]]) {
+  // Once only looked at, frame by frame: where the sheet and what is on it stand, and the last time anything of it moved.
+  // The looking is work for the page too, so nothing is counted here.
+  {
+    const { ctx, ask, tap, answered } = await beforeTheTap(cosmetics);
+    await ask(() => {
+      window.__moved = 0; window.__last = "";
+      const look = () => {
+        const d = document.querySelector("[role=dialog]");
+        if (d) {
+          const said = [...d.querySelectorAll("[data-profile-card], h2, [data-profile-verse], [data-profile-status]")].map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.top)},${Math.round(r.height)}`; }).join(" ");
+          if (said !== window.__last) { window.__last = said; window.__moved = performance.now(); }
+        }
+        requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    });
+    await tap(); await sleep(2600);
+    const t = await answered();
+    row[`${name}: the last thing that moves, ms after the tap`] = Math.round((await ask(() => window.__moved)) - t[1]);
+    await ctx.close();
+  }
+  // And once more, counted.
+  const { page, ctx, touch, ask, tap, answered } = await beforeTheTap(cosmetics);
+  const A = await during(page, ask, async () => { await tap(); await sleep(2400); });
+  const tapped = Date.now() - 2400, t = await answered();
+  row[`${name}: first picture after the tap, ms`] = t ? Math.round(t[2]) : null;
   row[`${name}: the page's work as it opens, ms`] = A.work;
   row[`${name}: its longest stop, ms`] = A.stop;
   row[`${name}: drawing as it opens, ms`] = A.draw;
-  const tapped = Date.now() - 2400;
   for (const at of [4, 13]) {
     await sleep(tapped + at * 1000 - Date.now());
     const B = await during(page, ask, () => sleep(1500));
     row[`${name}: standing, ${at} s after the tap: drawing of each 1,000 ms`] = B.perSecond(B.draw);
     row[`${name}: standing, ${at} s after the tap: the page's work of each 1,000 ms`] = B.perSecond(B.work);
   }
-  const card = await page.locator("[role=dialog]").first().boundingBox();
-  const C = await during(page, ask, async () => {
-    const g = { x: 217, y: card.y + 14 };
-    await touch("touchStart", g);
-    for (let i = 1; i <= 36; i++) { await touch("touchMove", { x: g.x, y: g.y + (i <= 18 ? i * 6 : 216 - i * 6) }); await sleep(13); }
-    await touch("touchEnd"); await sleep(250);
-  });
-  row[`${name}: pulled, drawing of each 1,000 ms`] = C.perSecond(C.draw);
+  const top = () => document.querySelector("[data-profile-card]").getBoundingClientRect().top;
+  const stood = await ask(top);
+  await ask(() => { window.__low = 0; window.__pull = setInterval(() => { window.__low = Math.max(window.__low, document.querySelector("[data-profile-card]").getBoundingClientRect().top); }, 100); });
+  const C = await during(page, ask, async () => { await swipe(touch, { x: 217, y: stood + 14 }, (p) => 220 * Math.min(p, 1 - p)); await sleep(250); });
+  const low = await ask(() => { clearInterval(window.__pull); return window.__low; });
+  row[`${name}: pulled down and back, drawing of each 1,000 ms`] = C.perSecond(C.draw);
+  row[`${name}: pulled down and back, the page's work of each 1,000 ms`] = C.perSecond(C.work);
+  row[`${name}: pulled down and back, pictures a second`] = aSecond(C.at);
+  // How far each went: a sheet that does not move, and one with nothing more to read, cost nothing.
+  row[`${name}: pulled down, px`] = Math.round(low - stood);
   const stands = () => [...document.querySelectorAll("[role=dialog] *")].reduce((most, e) => Math.max(most, e.scrollTop), 0);
   const from = await ask(stands);
-  const D = await during(page, ask, async () => {
-    const g = { x: 217, y: 800 };
-    await touch("touchStart", g);
-    for (let i = 1; i <= 30; i++) { await touch("touchMove", { x: g.x, y: g.y - i * 14 }); await sleep(13); }
-    await touch("touchEnd"); await sleep(400);
-  });
+  const D = await during(page, ask, async () => { await swipe(touch, { x: 217, y: 800 }, (p) => -420 * p); await sleep(400); });
   row[`${name}: read down, drawing of each 1,000 ms`] = D.perSecond(D.draw);
-  row[`${name}: read down, the widest gap between two pictures, ms`] = D.frames.worstGap;
-  // How far it went: a sheet with nothing more to read costs nothing to read.
+  row[`${name}: read down, the page's work of each 1,000 ms`] = D.perSecond(D.work);
+  row[`${name}: read down, pictures a second`] = aSecond(D.at);
   row[`${name}: read down, px`] = Math.round((await ask(stands)) - from);
+  if (process.env.GAPS) console.error(name, "pulled, pictures at", C.at.join(" "), "| read down", D.at.join(" "));
   await ctx.close();
 }
 
