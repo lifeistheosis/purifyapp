@@ -56,3 +56,37 @@ With no signal every frame holds its own picture a few pixels wide, never an emp
 - `components/history/HistoryFront.tsx`, `AgePage.tsx`, and what they share, `AgePieces.tsx`; the stylesheet beside them, `ages.css`. The foot: `EventRelations.tsx`.
 - The ages are written ahead for the website and inside the apps, so they open with no signal.
 - **No new word.** All of it was in the 21 languages already. Words nobody says now stay in the catalogs: `study.history.` `continueAt`, `chooseEra`, `eraCount`, `timelineLabel`, `filterWithCount`, `shownCount`, `noMatch`, `countLine` and `category.*`.
+
+## What was checked
+
+On the app's own export (Android, test build), January 2, 2027:
+
+- **By eye:** beside Android 123; Dark, Light, True black, Roses and Christmas 2026, on his phone and on a tablet; 360 wide; Arabic; large letters. The moves frame by frame: into an age, into an event, and back.
+- **The design's check** in every look, with the pixels read, on the front, two ages and an event's page: no fault, and every word measured on its own ground.
+- **No word is cut** at 100, 160 and 200 percent letters, in English and Arabic. It had found one, "years" in the map's button at 160: the button takes a second line now.
+- **On an older phone** (six times slower, turn about with Android 123): there 546 ms after the tap, where it was 745. A scroll loses 1 frame, where it lost 5.
+- **With motion off** nothing moves on the front, an age or an event, nor on the way between them. A pressed card only dims.
+- **The walks of the export:** the history as a whole, an event opened from a list and back to its place, the old links, the pictures and their rights, Arabic, large letters, and four iPads, standing and on their side.
+- **The website built,** and its own test of the history walked over it: the ages in order, in and out and on to the next, and the addresses the one long timeline wrote.
+- Types, lint and the whole unit suite: 21,871 passed at the first run, and the five that still read the old page were mended and pass.
+
+Not checked: a phone in the hand, and an iPhone.
+
+## His notes, line by line
+
+**N16, Orthodox History**
+
+| His line | |
+|---|---|
+| "same with Orthodox history redesign" (Chants: "I don't like the pills and it doesn't look like a good first impression design") | Done: no pill and no filter, and the page opens on Pentecost |
+| "i want structure" | Done: eleven ages, each a page, and each leads to the next |
+| "simplicity" | Done: nothing to choose before one looks. One line over the history, where three things stood in three styles |
+| "and better formatting and flow" | Done: every event a picture, its title whole, its date. From any page one reads on |
+| Noticed: the timeline began halfway down the first screen | Done: it begins on the first screen |
+
+**N17, From Bartholomew back to Christ**
+
+| His line | |
+|---|---|
+| "better redesign for this also" | Next |
+| Noticed: it is all text, and nothing shows the unbroken line from one bishop to the next | Next |
