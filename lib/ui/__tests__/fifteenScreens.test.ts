@@ -188,7 +188,7 @@ describe("Found by checkMock on the round 1 export (Updates 29)", () => {
     expect(card).toMatch(/\{t\("remember\.show"\)\}\s*\{locked \? <PlusLock size=\{14\} \/> : null\}/);
     const hub = read("components/theology/TheologyHub.tsx");
     expect(hub.match(/text-caption font-semibold text-paper\/55">\s*\{t\("readingsFlow\.of"/g) ?? []).toHaveLength(2);
-    expect(read("components/search/SearchRows.tsx")).toContain('id === current ? "text-paper" : "text-paper/75"');
+    expect(read("components/search/search.css")).toMatch(/\.search-window-name \{[^}]*color: var\(--ink\);/);
     const css = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
     expect(css).not.toMatch(/html[^{]*\[data-[^{]*(?:\.remember-head|\.ui-card|\.ui-group)[^{]*\.text-paper\\\//);
   });

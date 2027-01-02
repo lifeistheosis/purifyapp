@@ -46,13 +46,13 @@ export function leaves(link: HTMLAnchorElement, event: Pick<MouseEvent, "button"
   return link.pathname !== here.pathname || link.search !== here.search;
 }
 
-/** Hold a link in the page a reader has just tapped to leave it. The bars answer for themselves. */
+/** Hold a link a reader has just tapped to leave the page, in the page or among the search's answers. The bars answer for themselves. */
 export function going(link: HTMLAnchorElement, event: MouseEvent): void {
   goingDone();
   // Taken already by something that asks first (components/marketing/AppNudge.tsx, which lets go of it too when it is second).
   if (event.defaultPrevented || !leaves(link, event, window.location)) return;
   tappedAt = Date.now();
-  if (!link.closest("[data-route-content]")) return;
+  if (!link.closest("[data-route-content], [data-search-screen]")) return;
   held = link;
   link.setAttribute(GOING_ATTR, "");
   timer = setTimeout(letGo, GOING_MS);

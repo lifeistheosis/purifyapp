@@ -268,9 +268,8 @@ describe("the one search's list", () => {
   });
 
   it("carries the pictures the search draws, all of them files the apps ship", async () => {
-    // 1.8, r3-12: the saints by their faces, the top result over its picture.
-    // (Until then an empty search opened on the first eight prayer rows,
-    // which this test held; it opens on the library's doors now.)
+    // The saints by their faces (1.8, r3-12), a study by the icon of its subject, and the app's own pages by a window
+    // of the drawing each wears (N18). What has none wears its part's (lib/search/engine.ts, pictureOf).
     const items = await fullCorpus();
     const pictured = items.filter((i) => i.picture);
     expect(pictured.filter((i) => i.group === "Saints").length).toBeGreaterThan(100);
@@ -278,7 +277,9 @@ describe("the one search's list", () => {
       expect(item.picture!.startsWith("/"), item.id).toBe(true);
       expect(fs.existsSync(path.join("public", item.picture!)), `${item.id}: ${item.picture}`).toBe(true);
     }
-    expect(items.find((i) => i.href === "/theology")?.picture).toBe("/discover/tiles/theology.v2.webp");
+    expect(items.find((i) => i.href === "/calendar")?.picture).toBe("/art/window/calendar.v1.webp");
+    expect(items.find((i) => i.href === "/topics/theosis")?.picture).toBe("/icons/prayer/anastasis.jpg");
+    expect(items.find((i) => i.href === "/theology")?.picture).toBeUndefined();
   });
 
   it("names the prayer book's rules as the prayer book does, in every language", async () => {

@@ -83,7 +83,7 @@ describe("the hub, transitionary (C)", () => {
   it("gives a practicing reader the library first, the search's field in it, and the path folded at the foot", () => {
     const hub = code(HUB);
     const library = hub.slice(hub.indexOf('if (head === "library")'), hub.indexOf('return (\n    <div data-theology-head={head}>'));
-    expect(library).toMatch(/onClick=\{\(\) => openSearch\("theology"\)\}/);
+    expect(library).toMatch(/onClick=\{\(e\) => openSearch\("theology", undefined, e\.currentTarget\)\}/);
     expect(library.indexOf("{slots.recent}")).toBeLessThan(library.indexOf("{slots.waysTiles}"));
     expect(library.indexOf("{slots.councils}")).toBeLessThan(library.indexOf("<FoldedPath"));
     expect(hub).toMatch(/<details data-path-folded="" className="group mt-8">/);
@@ -125,16 +125,16 @@ describe("the hub, transitionary (C)", () => {
 describe("the app's one search, opened from Theology", () => {
   it("is asked by an event on window, with the place it opens turned to", () => {
     const open = code("lib/search/open.ts");
-    expect(open).toContain("export function openSearch(place?: string, words?: string): void");
+    expect(open).toContain("export function openSearch(place?: string, words?: string, from?: Element | null): void");
     // One file, the search job's (r3-12): the event's name and the place it carries.
     expect(open).toContain('SEARCH_OPEN_EVENT = "purify:search-open"');
-    expect(open).toContain("const detail: SearchOpenDetail = { ...(place ? { place } : {}), ...(words ? { words } : {}) };");
+    expect(open).toContain("const detail: SearchOpenDetail = { ...(place ? { place } : {}), ...(words ? { words } : {}), ...(from ? { from } : {}) };");
     expect(open).toContain("new CustomEvent<SearchOpenDetail>(SEARCH_OPEN_EVENT, { detail })");
   });
 
   it("is what the bar's magnifier asks for on every Theology screen this round draws", () => {
     const bar = code("components/nav/MobileTopBar.tsx");
-    expect(bar).toMatch(/searchPlace \? \([\s\S]*?openSearch\(searchPlace\);[\s\S]*?\) : \(\s*<SearchTrigger \/>/);
+    expect(bar).toMatch(/searchPlace \? \([\s\S]*?openSearch\(searchPlace, undefined, e\.currentTarget\);[\s\S]*?\) : \(\s*<SearchTrigger \/>/);
     for (const file of [HUB_PAGE, STEP_PAGE, DOCTRINE, READ_PAGE]) expect(code(file), file).toContain('searchPlace="theology"');
     for (const file of [HUB_PAGE, STEP_PAGE, DOCTRINE, READ_PAGE, HUB, STEP, TOPIC, READER]) expect(code(file), file).not.toContain("TheologySearch");
   });

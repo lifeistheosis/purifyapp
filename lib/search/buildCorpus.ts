@@ -26,6 +26,7 @@ import { allWorks } from "@/lib/reading/surfaces";
 import { AKATHISTS_HREF, listAkathists } from "@/lib/prayers/akathists";
 import { LESSONS } from "@/lib/prayers/learning";
 import { READING_PLANS } from "@/lib/plans/plans";
+import { subjectsFilled } from "@/lib/theology/subjectsFilled";
 import { THEOLOGY_TOPICS } from "@/lib/theology/topics";
 import { DICTIONARY } from "@/lib/dictionary/terms";
 import { WALKTHROUGHS } from "@/lib/walkthroughs";
@@ -59,6 +60,11 @@ function say(key: string, fallback: string): string {
  */
 function said(key: string, fallback: string): { label: string; labelKey: string } {
   return { label: say(key, fallback), labelKey: key };
+}
+
+/** The same for the line under a name. */
+function under(key: string, fallback: string): { sublabel: string; sublabelKey: string } {
+  return { sublabel: say(key, fallback), sublabelKey: key };
 }
 
 /**
@@ -280,14 +286,22 @@ export async function buildSearchCorpus(): Promise<SearchItem[]> {
     });
   }
 
+  // A study wears the icon of the subject it belongs to, which is the light behind its own page
+  // (lib/theology/subjectsFilled.ts). A heresy does not: an icon never stands for one.
+  const subjects = subjectsFilled();
+  const iconOf = (kind: "topics" | "studies", slug: string): { picture?: string } => {
+    const subject = subjects.find((s) => s[kind].includes(slug));
+    return subject ? { picture: subject.picture.src } : {};
+  };
   const topics = await loadAllTopics();
   for (const t of topics) {
     items.push({
       id: `topic-${t.slug}`,
       label: t.title,
-      sublabel: "Topic",
+      ...under("discover.tile.topics", "Foundations"),
       href: `/topics/${t.slug}`,
       group: "Topics",
+      ...iconOf("topics", t.slug),
     });
   }
 
@@ -319,7 +333,7 @@ export async function buildSearchCorpus(): Promise<SearchItem[]> {
     items.push({
       id: `lesson-${l.id}`,
       label: l.title,
-      sublabel: "Learn to pray",
+      ...under("ui.learnToPray", "Learn to pray"),
       href: `/prayers/learning/${l.id}`,
       group: "Prayers",
       keywords: l.summary,
@@ -377,8 +391,7 @@ export async function buildSearchCorpus(): Promise<SearchItem[]> {
     items.push({
       id: `dictionary-${d.id}`,
       label: d.term,
-      sublabel: say("dictionary.title", "Orthodox dictionary"),
-      sublabelKey: "dictionary.title",
+      ...under("dictionary.title", "Orthodox dictionary"),
       href: `/dictionary#${d.id}`,
       group: "Topics",
       keywords: [d.greek ?? "", ...(d.also ?? [])].join(" "),
@@ -391,10 +404,11 @@ export async function buildSearchCorpus(): Promise<SearchItem[]> {
     items.push({
       id: `theology-${t.slug}`,
       label: t.title,
-      sublabel: "Theology",
+      ...under("discover.tile.theology", "Theology"),
       href: `/theology/${t.slug}`,
       group: "Topics",
       keywords: t.subtitle,
+      ...iconOf("studies", t.slug),
     });
   }
 
@@ -405,7 +419,7 @@ export async function buildSearchCorpus(): Promise<SearchItem[]> {
     items.push({
       id: `apologetics-${a.slug}`,
       label: a.title,
-      sublabel: "Apologetics",
+      ...under("discover.tile.apologetics", "Apologetics"),
       href: `/apologetics/${a.slug}`,
       group: "Topics",
       keywords: a.subtitle,
@@ -453,21 +467,17 @@ export async function buildSearchCorpus(): Promise<SearchItem[]> {
 }
 
 /**
- * A screen that is a door of Discover wears Discover's picture for it when
- * the search draws it as its top result (1.8, r3-12). The same files the
- * bands show (components/mobile/DiscoverMobile.tsx), all in the apps.
+ * A page of the app that has a drawing wears a window of it beside its name
+ * (scripts/art/build.mjs, WINDOWS). Every other row wears its part's
+ * (./places.ts, DOORS).
  */
 const PAGE_PICTURES: Readonly<Record<string, string>> = {
-  "/saints": "/discover/tiles/saints.webp",
-  "/reading": "/discover/tiles/reading.v2.webp",
-  "/history": "/discover/tiles/history.v2.webp",
-  "/councils": "/discover/tiles/councils.v2.webp",
-  "/theology": "/discover/tiles/theology.v2.webp",
-  "/chants": "/discover/tiles/chants.webp",
-  "/calendar": "/discover/tiles/calendar.v2.webp",
-  "/walkthroughs": "/discover/tiles/walkthroughs.webp",
-  "/shop": "/discover/tiles/shop.v2.webp",
-  "/community": "/discover/tiles/chat.webp",
-  "/start": "/discover/tiles/start.v2.webp",
-  "/parishes": "/discover/tiles/parishes.v2.webp",
+  "/reading": "/art/window/reading.v1.webp",
+  "/chants": "/art/window/chants.v1.webp",
+  "/calendar": "/art/window/calendar.v1.webp",
+  "/walkthroughs": "/art/window/walkthroughs.v1.webp",
+  "/community": "/art/window/chat.v1.webp",
+  "/start": "/art/window/start.v1.webp",
+  "/start/first-liturgy": "/art/window/start.v1.webp",
+  "/parishes": "/art/window/parish.v1.webp",
 };

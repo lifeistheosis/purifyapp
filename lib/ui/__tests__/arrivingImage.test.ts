@@ -61,6 +61,8 @@ const hooked = (p: string) => /ref=\{ref\}/.test(p) && /onLoad=\{onArrive\}|onAr
 const decodes = (p: string) => /\.decode\(\)\.then\(done, done\)/.test(p);
 /** A preview drawn from a data address in the page itself, 24px wide: it has nothing to download. */
 const preview = (p: string) => /src=\{picture\.preview\}/.test(p);
+/** A window of one of our drawings, under 16 KB and in the apps themselves: it is drawn in the frame that names it. */
+const drawing = (p: string) => /className="printed"/.test(p) && /decoding="sync"/.test(p);
 
 /** Pictures that take the hook themselves: each one is marked, listens and is held. */
 const HOOKED = [
@@ -222,7 +224,7 @@ describe("every face, icon and cover", () => {
   it("leaves no picture beside them outside the rule", () => {
     for (const rel of [...HOOKED, ...OWN, ...DRAWN]) {
       for (const p of pictures(code(rel))) {
-        expect(hooked(p) || decodes(p) || preview(p), `${rel}: ${p.slice(0, 160)}`).toBe(true);
+        expect(hooked(p) || decodes(p) || preview(p) || drawing(p), `${rel}: ${p.slice(0, 160)}`).toBe(true);
       }
     }
   });

@@ -126,7 +126,7 @@ describe("the tap is answered at once", () => {
   const plain = { button: 0, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false } as MouseEvent;
   const link = (over: Record<string, unknown> = {}, inPage = true) => {
     const attrs = new Set<string>();
-    const el = { origin: here.origin, pathname: "/saints/", search: "", target: "", hasAttribute: () => false, closest: (s: string) => (inPage && s === "[data-route-content]" ? {} : null), setAttribute: (n: string) => attrs.add(n), removeAttribute: (n: string) => attrs.delete(n), attrs, ...over };
+    const el = { origin: here.origin, pathname: "/saints/", search: "", target: "", hasAttribute: () => false, closest: (s: string) => (inPage && s.includes("[data-route-content]") ? {} : null), setAttribute: (n: string) => attrs.add(n), removeAttribute: (n: string) => attrs.delete(n), attrs, ...over };
     return el as unknown as HTMLAnchorElement & { attrs: Set<string> };
   };
 

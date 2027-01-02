@@ -58,6 +58,13 @@ export const WINDOWS = {
   councils: ["docs/brand/art/mist/picked/discover-councils.jpg", 0.5, 0.54, 1.75],
   history: ["docs/brand/art/mist/picked/discover-history.jpg", 0.475, 0.33, 1.2],
   shop: ["docs/brand/art/mist/picked/discover-shop.jpg", 0.515, 0.46, 1.3],
+  // And for the app's other pages that have a drawing, which an answer wears beside its name.
+  calendar: ["docs/brand/art/mist/picked/discover-calendar.jpg", 0.385, 0.42, 1.6],
+  chants: ["docs/brand/art/mist/picked/discover-chants.jpg", 0.5, 0.44, 1.7],
+  walkthroughs: ["docs/brand/art/mist/picked/discover-walkthroughs.jpg", 0.445, 0.46, 1.4],
+  chat: ["docs/brand/art/mist/picked/discover-chat.jpg", 0.6, 0.56, 1.6],
+  start: ["docs/brand/art/mist/picked/discover-start.jpg", 0.5, 0.44, 1.4],
+  parish: ["docs/brand/art/ref/mist-reference.jpg", 0.545, 0.42, 1.2],
 };
 /** A window's size, and where it holds its subject from its top: over the name, which stands on the melted foot. */
 const WINDOW = { width: 264, height: 352, held: 0.42 };

@@ -1,17 +1,17 @@
-// The places search can be turned to (1.8, the owner's pick of r3-12: "C,
-// with the mix of B").
+// The places the one search can be turned to (N18).
 //
-// C draws search as one full screen, the same from anywhere, and before
-// anything is typed it shows "Look in": the library's doors in the app's own
-// pictures, each narrowing the search to its part of the library, Everything
-// first. B gave each place its own kinds as an underlined strip to narrow
-// further. His mix: opened from inside a place, the screen starts turned to
-// that place's door, with that place's kinds under the doors.
+// Opened anywhere else it looks through everything, and its first screen is a
+// wall of eight windows, one for each part of the library. Opened from inside
+// a part, or turned to one by its window, it looks through that part alone:
+// the part's name stands first in the row of chips, its kinds after it, and
+// under them what the part holds.
 //
-// A door is a part of the library and its picture (the one Discover's band or
-// the section's own head wears). Its kinds are the strip under it. A place is
-// the name a caller gives (lib/search/open.ts): most are a door, and one is a
-// door with a kind already chosen (the dictionary is Theology's Dictionary).
+// A door is a part of the library. Its picture is one thing out of the
+// drawing that part wears on Discover, cut small (scripts/art/build.mjs,
+// WINDOWS), and an answer with no picture of its own wears its part's. A
+// place is the name a caller gives (lib/search/open.ts): most are a door, and
+// one is a door with a kind already chosen (the dictionary is Theology's
+// Dictionary).
 //
 // Pure: no React, no catalog. The screen says the keys in the reader's
 // language; lib/search/__tests__/places.test.ts holds the keys to en.json.
@@ -24,35 +24,30 @@ export type Door = {
   id: DoorId;
   /** The catalog line that names it. */
   labelKey: string;
-  /** Its picture, a path under public/. Everything has none: it wears the Purify mark. */
+  /** Its own page: what the search lists of a part stands under its name, and the name opens this. */
+  page?: string;
+  /** Its window. Everything has none. */
   picture?: string;
-  /** Where the picture's square sits (CSS object-position), when its middle misses the faces. */
-  focus?: string;
 };
 
-/**
- * The doors, in the order "Look in" lists them before anything is typed.
- * Each picture is the one the app already shows for the place: Discover's
- * bands (public/discover/tiles), and for the Bible and Prayers, which have no
- * band, their sections' own heads (public/sections).
- */
+/** The doors, in the order the wall and the chips hold them, always. */
 export const DOORS: readonly Door[] = [
   { id: "all", labelKey: "shop.everything" },
-  { id: "bible", labelKey: "nav.bible", picture: "/sections/bible.jpg" },
-  { id: "saints", labelKey: "nav.saints", picture: "/discover/tiles/saints.webp", focus: "50% 20%" },
-  { id: "prayers", labelKey: "nav.prayers", picture: "/sections/prayers.v4.jpg", focus: "50% 22%" },
-  { id: "reading", labelKey: "nav.reading", picture: "/discover/tiles/reading.v2.webp" },
-  { id: "theology", labelKey: "discover.tile.theology", picture: "/discover/tiles/theology.v2.webp" },
-  { id: "councils", labelKey: "nav.councils", picture: "/discover/tiles/councils.v2.webp", focus: "50% 15%" },
-  { id: "history", labelKey: "search.group.history", picture: "/discover/tiles/history.v2.webp" },
-  { id: "shop", labelKey: "nav.shop", picture: "/discover/tiles/shop.v2.webp", focus: "50% 10%" },
+  { id: "bible", labelKey: "nav.bible", page: "/bible", picture: "/art/window/bible.v1.webp" },
+  { id: "saints", labelKey: "nav.saints", page: "/saints", picture: "/art/window/saints.v1.webp" },
+  { id: "prayers", labelKey: "nav.prayers", page: "/prayers", picture: "/art/window/prayers.v1.webp" },
+  { id: "reading", labelKey: "nav.reading", page: "/reading", picture: "/art/window/reading.v1.webp" },
+  { id: "theology", labelKey: "discover.tile.theology", page: "/theology", picture: "/art/window/theology.v1.webp" },
+  { id: "councils", labelKey: "nav.councils", page: "/councils", picture: "/art/window/councils.v1.webp" },
+  { id: "history", labelKey: "search.group.history", page: "/history", picture: "/art/window/history.v1.webp" },
+  { id: "shop", labelKey: "nav.shop", page: "/shop", picture: "/art/window/shop.v1.webp" },
 ];
 
 export function doorOf(id: DoorId): Door {
   return DOORS.find((d) => d.id === id) ?? DOORS[0];
 }
 
-/** The kinds a door's strip can narrow to. */
+/** The kinds a door can be narrowed to. */
 export type KindId =
   | "doctrine"
   | "topics"
@@ -90,10 +85,9 @@ export const KIND_LABEL: Readonly<Record<KindId, string>> = {
 };
 
 /**
- * B's strip, door by door. Theology's are the library's own kinds, in the
- * order its search listed them (lib/theology/searchKinds.ts), with the
- * dictionary after them. A door with one kind (the Bible, History, the Shop)
- * has no strip.
+ * What each door holds, by kind. Theology's are the library's own, in its own
+ * order (lib/theology/searchKinds.ts), with the dictionary after them. A door
+ * with one kind (the Bible, History, the Shop) has none.
  */
 export const DOOR_KINDS: Readonly<Partial<Record<DoorId, readonly KindId[]>>> = {
   theology: ["doctrine", "topics", "heresies", "apologetics", "councils", "fathers", "dictionary"],
@@ -103,7 +97,12 @@ export const DOOR_KINDS: Readonly<Partial<Record<DoorId, readonly KindId[]>>> = 
   councils: ["councils", "heresies"],
 };
 
-/** Where the search starts: a door, and a kind on its strip or none. */
+/** The kinds a door offers as chips, after its own name: not the one that has that name too (Saints, in Saints). */
+export function chipsOf(door: DoorId): readonly KindId[] {
+  return (DOOR_KINDS[door] ?? []).filter((kind) => KIND_LABEL[kind] !== doorOf(door).labelKey);
+}
+
+/** Where the search is turned: a door, and one of its kinds or none. */
 export type Turn = { door: DoorId; kind: KindId | null };
 
 /**
@@ -164,24 +163,7 @@ export function placeForPath(pathname: string | null | undefined): string {
   return PATH_PLACE[first] ?? "all";
 }
 
-/**
- * Catalog key per result group in Everything. The group values are stable
- * English identifiers in the list, so the heading is looked up rather than
- * printed, and those that already exist in the nav are reused.
- */
-export const GROUP_LABEL: Readonly<Record<SearchGroup, string>> = {
-  Bible: "nav.bible",
-  Saints: "nav.saints",
-  Reading: "nav.reading",
-  Prayers: "nav.prayers",
-  "Councils & Heresies": "search.group.councilsHeresies",
-  History: "search.group.history",
-  Topics: "nav.topics",
-  Settings: "nav.settings",
-  Other: "search.group.other",
-};
-
-/** The door a group's rows live behind, for a picture when a row has none of its own. */
+/** The door a group's rows live behind, whose picture they wear when they have none of their own. */
 export const GROUP_DOOR: Readonly<Record<SearchGroup, DoorId | null>> = {
   Bible: "bible",
   Saints: "saints",
@@ -195,10 +177,20 @@ export const GROUP_DOOR: Readonly<Record<SearchGroup, DoorId | null>> = {
 };
 
 /**
- * Each door's own line before anything is typed, where it has one the app
- * already says: the Bible's examples of a reference, History's of a name, a
- * place or a year.
+ * The field's own line: what the place the search is turned to says in its field, and "Search Purify" turned to none. A
+ * place whose own line is longer than the field of a phone (History's, in six languages) says "Search", as its page's
+ * field does on a phone: the chip under it says where.
  */
+const ASKS: Readonly<Partial<Record<DoorId, string>>> = {
+  all: "search.ariaLabel",
+  bible: "bible.searchAria",
+  saints: "settings.discordFavoriteSearch",
+};
+export function askOf(turn: Turn): string {
+  return turn.kind === "dictionary" ? "dictionary.filter" : (ASKS[turn.door] ?? "search.open");
+}
+
+/** What a door can be asked that its field does not say: the Bible, a verse by its number; History, a year. */
 export const DOOR_HINT: Readonly<Partial<Record<DoorId, string>>> = {
   bible: "bible.tryExamples",
   history: "study.searchByNamePlaceYear",

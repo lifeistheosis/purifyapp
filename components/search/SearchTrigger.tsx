@@ -2,12 +2,11 @@
 
 // The magnifier: the door to the one search from the bar.
 //
-// The search screen is mounted once in the root frame and renders nothing
-// until it is opened, so a trigger cannot reach it through props or context.
-// It asks by the one event instead (lib/search/open.ts). The magnifier names
-// no place, so the screen opens turned to the place the reader is in (the
-// owner's pick of r3-12, "C, with the mix of B"): on Theology, Theology; on
-// Today, Everything.
+// The search screen is mounted once in the root frame, so a trigger cannot
+// reach it through props or context. It asks by the one event instead
+// (lib/search/open.ts). The magnifier names no place, so the screen opens
+// turned to the place the reader is in: on Theology, Theology; on Today,
+// Everything. It passes itself, and the field comes out of it.
 
 import { Search } from "@/components/ui/icons/Search";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
@@ -33,12 +32,13 @@ export function SearchTrigger({
   return (
     <button
       type="button"
-      onClick={() => {
+      onClick={(e) => {
         haptic("light");
-        openSearch();
+        openSearch(undefined, undefined, e.currentTarget);
       }}
       aria-label={t("search.open")}
       title={t("search.open")}
+      data-search-opener=""
       data-tour={tour}
       // 44px, the platform's touch target, in the phone tab bar (MobileHeader)
       // and in the 48px bar of the inner pages (MobileTopBar) alike.

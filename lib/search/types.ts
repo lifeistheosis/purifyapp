@@ -40,9 +40,8 @@ export type SearchItem = {
   sublabelCount?: number;
   /**
    * The row's own picture, a path under public/ the apps carry: a saint's
-   * icon, a council's. The search draws a saint by the face in it and the
-   * top result as a band over it (1.8, r3-12); a row without one borrows its
-   * door's picture (./places.ts).
+   * icon, drawn as his face, or a window of the drawing one of the app's
+   * pages wears. A row without one wears its door's (./places.ts).
    */
   picture?: string;
   /**

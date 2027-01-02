@@ -8051,8 +8051,8 @@ html[data-reading-mode="parchment"] [data-chant-control="name"] .doctrine-shadow
  box-shadow: var(--shadow-float);
 }
 
-/* ── Search: the one field and the one screen (1.8, the owner's pick of
-   r3-12, "C, with the mix of B"; his note 46 of build 80) ─────────────────
+/* ── Search: the one field (1.8; his note 46 of build 80) ─────────────────
+   The screen it stands in has its own sheet: components/search/search.css.
    The box he saw inside every field was the keyboard ring above
    (*:focus-visible): a text field matches it on a tap too, and each field's
    own focus:outline-none is a utility, which loses to an unlayered rule. So
@@ -8124,142 +8124,6 @@ html[data-input="keyboard"] .search-door:focus-visible {
 :where([data-motion="reduce"]) .search-field,
 :where([data-motion="reduce"]) .search-field .search-glass {
  transition: none;
-}
-
-/* The screen: the page's ground with a little light from the top (C). It
-   covers the tab bar and the players, so its foot makes room for the
-   screen's own edge only (.safe-pb-edge on the dock). */
-.search-ground {
- background: radial-gradient(70% 34% at 50% 0%, rgb(255 255 255 / 0.075), rgb(255 255 255 / 0) 70%), var(--color-night);
- background: radial-gradient(70% 34% at 50% 0%, color-mix(in srgb, var(--color-paper) 7.5%, transparent), transparent 70%), var(--color-night);
-}
-/* It arrives by fading in where it stands: no rise, so every box on it is in
-   its place from the first frame the screen draws (build 87, the owner's
-   note 83, "buggy" as it opened; the walk's section 44 records it). Filled
-   backwards, and opacity alone, so it holds nothing fixed inside it.
-
-   And it arrives and leaves as a page does (build 95 note 5, his word of
-   2026-11-13: "pressing the search created a weird visual bug and isn't
-   smooth when transitioning to that acreen"; CLAUDE.md, "Every page switch
-   is a transition"). Until then only the words faded: the screen's ground
-   and its field were drawn whole in the tap's frame, so the page under it
-   was cut away to an empty dark screen with the field at its foot, and the
-   words came after. Now the screen's ground (and, on a computer, the shade
-   round its card) covers the page in the time a page takes to leave, and
-   its words and its field (.search-in, the body and the dock) come 40ms
-   later in the time a page takes to arrive, as a page that goes back or
-   across does ("Every page switch moves"): two pages of words never read
-   through each other, nor the field and the tab bar it stands over. It
-   leaves the other way round: its words and its field go first, in the
-   time a page takes to leave, and its ground 40ms later, letting a finger
-   through to the page as it goes (components/search/CommandPalette.tsx,
-   close). Under the motion switch it is there, and gone, at once. */
-@keyframes search-in {
- from { opacity: 0; }
-}
-.search-in {
- animation: search-in var(--duration-route-enter) var(--ease-house) 40ms backwards;
-}
-:where([data-motion="reduce"]) .search-in {
- animation: none;
-}
-@keyframes search-cover {
- from { opacity: 0; }
-}
-@keyframes search-uncover {
- to { opacity: 0; }
-}
-.search-screen {
- animation: search-cover var(--duration-route-exit) var(--ease-house) backwards;
-}
-.search-screen[data-leaving] {
- animation: search-uncover var(--duration-route-exit) var(--ease-house) 40ms forwards;
- pointer-events: none;
-}
-.search-screen[data-leaving] .search-in {
- animation: search-uncover var(--duration-route-exit) var(--ease-house) forwards;
-}
-:where([data-motion="reduce"]) .search-screen {
- animation: none;
-}
-:where([data-motion="reduce"]) .search-screen[data-leaving] {
- animation: none;
-}
-:where([data-motion="reduce"]) .search-screen[data-leaving] .search-in {
- animation: none;
-}
-/* The field docked at the foot, in reach of the thumb, lifted off the page. */
-.search-dock {
- border-top: 1px solid rgb(255 255 255 / 0.08);
- border-top-color: color-mix(in srgb, var(--color-paper) 8%, transparent);
- box-shadow: var(--shadow-float);
- background: var(--page);
-}
-/* A raised round plate (the dock's way out) and a row's glyph on its small
-   plate, as Theology draws them. */
-.search-plate {
- border: 1px solid rgb(255 255 255 / 0.1);
- background: var(--fill);
- border-color: transparent;
-}
-/* The words found, lit in a name: white with a soft glow, ink on Parchment. */
-.search-hit {
- color: var(--color-paper);
- font-weight: 600;
-}
-/* A door: the library's part in its own picture, lit white when chosen. */
-.search-door-pic {
- position: relative;
- overflow: hidden;
- background-color: var(--color-night-soft);
- box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
-}
-.search-door-pic::after {
- content: "";
- position: absolute;
- inset: 0;
- border-radius: inherit;
- box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
- background: linear-gradient(180deg, rgb(0 0 0 / 0) 45%, rgb(0 0 0 / 0.3));
- pointer-events: none;
-}
-.search-door-mark {
- background: var(--fill);
-}
-.search-door-tile[aria-pressed="true"] .search-door-pic {
- box-shadow: 0 0 0 2px var(--color-night), 0 0 0 3.5px var(--color-paper);
-}
-.search-door-tile[data-off] .search-door-pic img {
- filter: grayscale(1) brightness(0.4);
-}
-.search-door-tile:focus-visible {
- outline: none;
-}
-.search-door-tile:focus-visible .search-door-pic {
- box-shadow: 0 0 0 2px var(--color-night), 0 0 0 3.5px color-mix(in srgb, var(--color-paper) 70%, transparent);
-}
-.search-count {
- background: var(--card);
- box-shadow: 0 0 0 1px var(--line);
-}
-/* B's strip: a place's kinds, the chosen one underlined in light. The rule
-   is ::before: ::after is .hit-44's, the tab's 44px to a finger, and a rule
-   drawn there is that 44px box (the chosen kind wore a white square over its
-   name from 0258a5320 to the gate's confirm run, 2026-11-12). */
-.search-tab[aria-selected="true"] {
- color: var(--color-paper);
-}
-.search-tab[aria-selected="true"]::before {
- content: "";
- position: absolute;
- inset-inline: -2px;
- bottom: -1px;
- height: 2px;
- border-radius: 2px;
- background: var(--color-paper);
-}
-.search-tab:focus-visible {
- outline-offset: 0;
 }
 
 /* ── Theology, the revamp (1.8, round 3 r3-13) ──

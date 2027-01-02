@@ -17,7 +17,7 @@ import { withDefinitions, mergeIndex, prepare, type Prepared, type SearchRow, ty
 import { inReadersLanguage } from "./match";
 import type { SearchItem } from "./types";
 
-export type Library = { rows: readonly SearchRow[]; prepared: readonly Prepared[] };
+export type Library = { rows: readonly SearchRow[]; prepared: readonly Prepared[]; /** The dictionary's words have their meanings under them. */ meanings?: boolean };
 
 /** What the screen is told: the library once it is ready, and whether its lists could not be read (the website, with no signal). */
 export type LibraryNow = { library: Library | null; away: boolean };
@@ -60,7 +60,7 @@ export async function makeReady({ corpus, theology }: Lists, say: Say, definitio
     await breathe();
     if (stop()) return null;
   }
-  return { rows, prepared };
+  return { rows, prepared, meanings: definitions !== null };
 }
 
 async function list<T>(url: string): Promise<T[]> {
@@ -93,6 +93,18 @@ function readDefinitions(): Promise<Definition[]> {
     .catch(() => []);
   return definitions;
 }
+
+let meanings: ReadonlyMap<string, string> | null = null;
+/** Read what the dictionary's words mean, for the first answer to say; whoever reads the library is told. */
+export function warmMeanings(): void {
+  if (meanings) return;
+  void readDefinitions().then((all) => {
+    meanings ??= new Map(all.map((d) => [`/dictionary#${d.id}`, d.definition]));
+    for (const read of readers) read();
+  });
+}
+/** What a word of the dictionary means, by its address, once it is read. */
+export const meaningOf = (href: string): string | null => meanings?.get(href) ?? null;
 
 const NOTHING: LibraryNow = { library: null, away: false };
 let now: LibraryNow = NOTHING;
@@ -130,7 +142,7 @@ export const noLibrary = (): LibraryNow => NOTHING;
 
 /** Test seam. */
 export function resetLibraryForTests(): void {
-  lists = definitions = null;
+  lists = definitions = meanings = null;
   asked = null;
   now = NOTHING;
   readers.clear();
