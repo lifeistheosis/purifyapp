@@ -85,12 +85,81 @@ on:
         type: boolean
         default: false
 
+      # No build either: the home screen widgets compiled, and every face
+      # photographed by the phone's own SwiftUI in Apple's simulator
+      # (docs/WIDGETS.md). It signs, sends and publishes nothing, and needs no
+      # secret.
+      widgets:
+        description: "Only photograph the home screen widgets (no build, nothing sent or published). Leaves the pictures as an artifact."
+        type: boolean
+        default: false
+
 permissions:
   contents: write
 
 jobs:
+  widgets:
+    if: ${{ inputs.widgets }}
+    runs-on: macos-26
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tree }}
+      - name: Name the commit that is built
+        env:
+          TREE: ${{ inputs.tree }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          BUILT="$(git rev-parse HEAD)"
+          if [ -n "$TREE" ]; then
+            if [ "$TREE" != "$BUILT" ]; then
+              echo "::error::\"tree\" takes the whole id of a commit, forty letters and digits. It was given: $TREE"
+              exit 1
+            fi
+            # A commit of somebody's copy of this public repository can be fetched
+            # by its id as well. Only what this branch holds is built.
+            case "$(gh api "repos/$GITHUB_REPOSITORY/compare/$TREE...$GITHUB_SHA" --jq .status)" in
+              ahead | identical) ;;
+              *) echo "::error::The branch this run was started on does not hold $TREE."; exit 1 ;;
+            esac
+          fi
+          echo "BUILT=$BUILT" >> "$GITHUB_ENV"
+          echo "Built from commit $BUILT" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      # The app with its pictures and the day table, and no pages: a widget reads no more than that.
+      - name: Build the app for the simulator
+        env:
+          CAP_LOCAL: "1"
+        run: |
+          set -euo pipefail
+          npm run emit:widget-data
+          cp -R public out
+          echo "<!doctype html><title>The widgets alone</title>" > out/index.html
+          npx cap sync ios
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination "generic/platform=iOS Simulator" \
+            -derivedDataPath "$RUNNER_TEMP/build" CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES build > "$RUNNER_TEMP/xcodebuild.log" 2>&1 \
+            || { grep -E "error:|BUILD FAILED" "$RUNNER_TEMP/xcodebuild.log" | sort -u | head -60; exit 1; }
+          grep -E "PurifyWidgets/.*warning:" "$RUNNER_TEMP/xcodebuild.log" | sort -u | head -40 || true
+      - name: Photograph every face
+        run: bash docs/plans/update-notes/fixes/walks/widgets/iphone/photo.sh "$RUNNER_TEMP/build/Build/Products/Release-iphonesimulator/App.app" "$RUNNER_TEMP/faces"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: widgets
+          path: ${{ runner.temp }}/faces
+          if-no-files-found: ignore
+          retention-days: 14
+
   proof:
-    if: ${{ inputs.proof }}
+    if: ${{ inputs.proof && !inputs.widgets }}
     runs-on: macos-26
     timeout-minutes: 90
     permissions:
@@ -136,7 +205,6 @@ jobs:
           npx cap sync ios
           cp -R ios/App/App/public "$RUNNER_TEMP/plain"
           node scripts/ios-pack.mjs
-          node scripts/ios-widget-assets.mjs
       - name: Every file, asked of our own Swift
         run: bash scripts/ios-pack-proof/files.sh "$RUNNER_TEMP/plain" ios/App/App/public
       - name: The app in the simulator
@@ -151,7 +219,7 @@ jobs:
           retention-days: 14
 
   build:
-    if: ${{ !inputs.proof }}
+    if: ${{ !inputs.proof && !inputs.widgets }}
     # macos-15 builds this fine and Apple will not accept the result. Its Xcode
     # is 16.4, which carries the iOS 18.5 SDK, and App Store Connect now
     # rejects at validation:
@@ -372,16 +440,6 @@ jobs:
             cat "$PKG"
             exit 1
           fi
-
-      # The widgets draw the Mosaic pictures
-      # (docs/vault/widgets-night/mosaic_*.webp). They are kept
-      # there only, and copied into the extension's asset catalog here; the
-      # step stops when one the widgets draw is missing, rather than shipping
-      # widgets that fall back to a plain card. The day table needs no step:
-      # the extension's "Copy the day table" build phase takes it from
-      # App/public, where the sync above just put the web bundle.
-      - name: Copy the widget pictures into the extension
-        run: node scripts/ios-widget-assets.mjs
 
       # `security import` answers EVERY failure with "The user name or passphrase
       # you entered is not correct": a wrong password, a truncated secret, and a

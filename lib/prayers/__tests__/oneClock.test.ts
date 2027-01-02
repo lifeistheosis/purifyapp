@@ -218,7 +218,7 @@ describe("the widgets' own clocks", () => {
 
   it("ask for the words, the marks and the door of the prayer they name, and for no other", () => {
     const java = source(`${JAVA}PrayNowWidgetProvider.java`);
-    const swift = source(`${SWIFT}HomeViews.swift`);
+    const swift = source(`${SWIFT}HomeFaces.swift`);
     for (const id of HOUR_RULES) {
       const after = `after${id[0].toUpperCase()}${id.slice(1)}`;
       for (const key of [`${id}Prayers`, `${id}Minutes`, after]) {
@@ -228,7 +228,7 @@ describe("the widgets' own clocks", () => {
     }
     expect(java).toContain('WidgetData.text(WidgetData.handed(context, "prayed"), prayer)');
     expect(java).toContain('super("pray/" + prayer, ');
-    expect(swift).toContain('return "pray/" + moment.prayer.rawValue');
+    expect(swift).toMatch(/let prayer = moment\.prayer\n[\s\S]*target = "pray\/" \+ prayer\.rawValue/);
     expect(source(`${SWIFT}WidgetStore.swift`)).toMatch(/enum DayPrayer: String \{\s*case morning\s*case midday\s*case evening\s*\}/);
   });
 });

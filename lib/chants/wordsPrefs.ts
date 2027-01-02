@@ -16,8 +16,8 @@ import { isWordsView, type WordsPrefs } from "./media";
  * off) is not carried: the switch now sits on the words themselves.
  *
  * The English is always there since sheet r3-18 (the owner's pick of
- * 2026-10-31, B's page): under the line being sung on a chant's page, over
- * the words in Now Playing, with no switch for it. The sheet that turned it
+ * 2026-10-31, B's page): under the words as they are sung, on a chant's page
+ * and in the player, with no switch for it. The sheet that turned it
  * off went with the button beside Share that note 61 found arriving late, so
  * an "off" kept from before is not read: nothing could turn it back on.
  */

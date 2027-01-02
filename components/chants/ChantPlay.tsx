@@ -1,12 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { clock, Transport, type Step } from "@/components/player/Transport";
 import { VolumeControl } from "@/components/player/VolumeControl";
-import { Pause } from "@/components/ui/icons/Pause";
-import { Play } from "@/components/ui/icons/Play";
 import { Repeat } from "@/components/ui/icons/Repeat";
 import { Slider } from "@/components/ui/Slider";
 import { cn } from "@/lib/cn";
@@ -21,6 +19,9 @@ import { chantTitleKey } from "@/lib/chants/names";
 import type { ChantIndexRow } from "@/lib/chants/types";
 import { loadChantIndex } from "@/lib/player/chants";
 import { pause, play, seek, setLoopMode, skipBy, usePersistentAudio } from "@/lib/prayers/persistentAudioStore";
+
+/** How long a tap waits for the list of recordings before it is let go. */
+const WAIT_MS = 5000;
 
 /**
  * Playing one version of a chant from a button (1.7), in one place for the
@@ -54,12 +55,26 @@ export function useChantPlay({
   const { loaded, playing } = useChantPlayback(variant);
   const prefs = useWordsPrefs();
 
+  const start = useCallback(
+    () => playChant({ slug, title, variant, lines, timing, coverSrc, prefs, open }),
+    [coverSrc, lines, open, prefs, slug, timing, title, variant],
+  );
+  // Tapped while the list of recordings is still being read (2.2): it plays as soon as the list says it may, so a Play
+  // that looks ready answers the first tap. A tap the list kept waiting too long is let go.
+  const wanted = useRef<number | null>(null);
+  useEffect(() => {
+    if (wanted.current === null || availability === "checking") return;
+    const soon = performance.now() - wanted.current < WAIT_MS;
+    wanted.current = null;
+    if (soon && availability === "playable" && !loaded) start();
+  }, [availability, loaded, start]);
+
   const toggle = useCallback(() => {
     if (playing) return pause();
     if (loaded) return play();
-    if (availability !== "playable") return;
-    playChant({ slug, title, variant, lines, timing, coverSrc, prefs, open });
-  }, [availability, coverSrc, lines, loaded, open, playing, prefs, slug, timing, title, variant]);
+    if (availability === "checking") wanted.current = performance.now();
+    if (availability === "playable") start();
+  }, [availability, loaded, playing, start]);
 
   return { availability, loaded, playing, toggle };
 }
@@ -102,46 +117,6 @@ export function AvailabilityLine({
     <p aria-live="polite" className={cn("min-h-[1lh] font-sans text-caption text-paper/55", className)}>
       {key ? t(key) : null}
     </p>
-  );
-}
-
-/**
- * The white Play pill (Pause while this version sounds). Disabled, and
- * marked busy, for the moment the live list is being read.
- */
-export function PlayPill({
-  playing,
-  availability,
-  onToggle,
-  size = "lg",
-  className,
-}: {
-  playing: boolean;
-  availability: Availability;
-  onToggle: () => void;
-  size?: "lg" | "sm";
-  className?: string;
-}) {
-  const { t } = useTranslate();
-  const can = playing || availability === "playable";
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      disabled={!can}
-      aria-busy={availability === "checking" || undefined}
-      className={cn(
-        "tap-press ui-quiet ui-on shrink-0",
-        size === "lg" ? "min-h-12 min-w-[132px] px-6" : "ui-small hit-44",
-        className,
-      )}
-    >
-      {/* Centred on its own box (the house's Play, `centered`): a play mark
-          points right in every language, and a nudge to the right stayed
-          on the right in Arabic (gate-run-1.md, the chants' icons). */}
-      {playing ? <Pause size={size === "lg" ? 18 : 15} /> : <Play size={size === "lg" ? 18 : 15} centered />}
-      {playing ? t("prayers.pause") : t("prayers.play")}
-    </button>
   );
 }
 

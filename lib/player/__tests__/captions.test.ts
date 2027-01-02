@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { captionsFor, readTiming, WORDS_VIEWS } from "@/lib/chants/media";
 import type { Chant, ChantTiming } from "@/lib/chants/types";
 import { verseCaptions, type ReadAloudManifest } from "@/lib/readAloud/chapters";
-import { captionLines, followWord, lineAt, lineParts, verseOf, wordAt } from "../captions";
+import { LONG_LINE, captionLines, followWord, lineAt, lineParts, linesAreLong, verseOf, wordAt } from "../captions";
 
 // The Prayer Rope Anthem, the first chant (data/chants/prayer-rope-anthem.json),
 // with each version's line and word times from its timing file, which rides in the app (note 78).
@@ -114,16 +114,13 @@ describe("the lines under a sung line", () => {
   });
 });
 
-describe("Sing along (1.8, round 9 A): each line drawn from its own data and nothing else", () => {
+describe("each line drawn from its own data and nothing else: as it is sung, its English under it (r3-18 B; 2.2 in the player too)", () => {
   const ALL = { view: "both" as const, en: true };
 
-  it("reads the French anthem in its English, the French as sung under each line", () => {
+  it("leads with the French anthem as it is sung, and puts its English under each line", () => {
     const fr = version("fr");
     captionsFor(fr.lines, timing("fr"), ALL).forEach((line, i) => {
-      expect(lineParts(line)).toEqual({
-        main: { text: fr.lines[i].en, sung: false },
-        under: [{ text: fr.lines[i].text, sung: true }],
-      });
+      expect(lineParts(line)).toEqual({ main: { text: fr.lines[i].text }, under: [], gloss: fr.lines[i].en });
     });
   });
 
@@ -131,7 +128,7 @@ describe("Sing along (1.8, round 9 A): each line drawn from its own data and not
     const v = version("en");
     for (const view of WORDS_VIEWS) {
       captionsFor(v.lines, timing("en"), { view, en: true }).forEach((line, i) => {
-        expect(lineParts(line)).toEqual({ main: { text: v.lines[i].text, sung: true }, under: [] });
+        expect(lineParts(line)).toEqual({ main: { text: v.lines[i].text }, under: [] });
       });
     }
   });
@@ -140,10 +137,10 @@ describe("Sing along (1.8, round 9 A): each line drawn from its own data and not
     const v = version("ar");
     const t = timing("ar");
     captionsFor(v.lines, t, { view: "original", en: true }).forEach((line, i) => {
-      expect(lineParts(line)).toEqual({ main: { text: v.lines[i].text, sung: true }, under: [] });
+      expect(lineParts(line)).toEqual({ main: { text: v.lines[i].text }, under: [] });
     });
     captionsFor(v.lines, t, { view: "translit", en: true }).forEach((line, i) => {
-      expect(lineParts(line)).toEqual({ main: { text: v.lines[i].translit, sung: true, latin: true }, under: [] });
+      expect(lineParts(line)).toEqual({ main: { text: v.lines[i].translit, latin: true }, under: [] });
     });
     const both = captionLines(captionsFor(v.lines, t, ALL));
     both.forEach((line, i) => {
@@ -156,62 +153,42 @@ describe("Sing along (1.8, round 9 A): each line drawn from its own data and not
     });
   });
 
-  it("invents no text: every part drawn is a field of the version's own line", () => {
+  it("invents no text: every part drawn is a field of the version's own line, and the sung words are drawn once", () => {
     for (const v of anthem.variants) {
       for (const view of WORDS_VIEWS) {
         captionsFor(v.lines, timing(v.id), { view, en: true }).forEach((line, i) => {
-          const { main, under } = lineParts(line);
-          const own = [v.lines[i].text, v.lines[i].en, v.lines[i].translit].filter(Boolean);
+          const { main, under, gloss } = lineParts(line);
+          const own = [v.lines[i].text, v.lines[i].translit].filter(Boolean);
           for (const part of [main, ...under]) expect(own).toContain(part.text);
-          for (const part of [main, ...under]) if (part.pairs) expect(part.pairs.join(" ")).toBe(v.lines[i].translit);
-          // The sung words are drawn once, so they light once.
-          const sung = view === "translit" && v.lines[i].translit ? v.lines[i].translit : v.lines[i].text;
-          expect([main, ...under].filter((p) => p.sung).map((p) => p.text)).toEqual([sung]);
+          if (main.pairs) expect(main.pairs.join(" ")).toBe(v.lines[i].translit);
+          expect(gloss).toBe(v.lines[i].en);
+          expect(main.text).toBe(view === "translit" && v.lines[i].translit ? v.lines[i].translit : v.lines[i].text);
         });
       }
     }
   });
 
-  it("on a chant's own page (r3-18 B), leads with the words as sung and puts the English under them", () => {
-    // The owner's pick of 2026-10-31, B's page: "the words as sung, large and
-    // lit, and the English under the line being sung, only there". The same
-    // captions as Now Playing's, drawn in the other order; Now Playing keeps
-    // round 8's, the English over the words.
-    const fr = version("fr");
-    captionsFor(fr.lines, timing("fr"), ALL).forEach((line, i) => {
-      expect(lineParts(line, "under")).toEqual({ main: { text: fr.lines[i].text, sung: true }, under: [], gloss: fr.lines[i].en });
-      expect(lineParts(line).main).toEqual({ text: fr.lines[i].en, sung: false });
-    });
-    const greek = { text: "Χριστὸς ἀνέστη ἐκ νεκρῶν", translit: "Christos anesti ek nekron", en: "Christ is risen from the dead" };
-    const [both] = captionsFor([greek], null, ALL);
-    expect(lineParts(both, "under")).toEqual({
-      main: { text: greek.text, sung: true, pairs: ["Christos", "anesti", "ek", "nekron"] },
-      under: [],
-      gloss: greek.en,
-    });
-    // A line with no English has nothing under it, in either order.
-    const v = version("en");
-    captionsFor(v.lines, timing("en"), ALL).forEach((line, i) => {
-      expect(lineParts(line, "under")).toEqual({ main: { text: v.lines[i].text, sung: true }, under: [] });
-    });
-  });
-
-  it("puts a transliteration with the sung words, never over them", () => {
+  it("puts a transliteration with the sung words: under each, or under the line whole where it does not go word for word", () => {
     const greek = { text: "Χριστὸς ἀνέστη ἐκ νεκρῶν", translit: "Christos anesti ek nekron", en: "Christ is risen from the dead" };
     const [line] = captionsFor([greek], null, ALL);
     expect(lineParts(line)).toEqual({
-      main: { text: greek.en, sung: false },
-      under: [{ text: greek.text, sung: true, pairs: ["Christos", "anesti", "ek", "nekron"] }],
+      main: { text: greek.text, pairs: ["Christos", "anesti", "ek", "nekron"] },
+      under: [],
+      gloss: greek.en,
     });
-    // Where the sound does not go word for word, it goes under the line whole.
     const [loose] = captionsFor([{ ...greek, translit: "Christos anesti ek nekron, alliluia" }], null, ALL);
     expect(lineParts(loose)).toEqual({
-      main: { text: greek.en, sung: false },
-      under: [
-        { text: greek.text, sung: true },
-        { text: "Christos anesti ek nekron, alliluia", sung: false },
-      ],
+      main: { text: greek.text },
+      under: [{ text: "Christos anesti ek nekron, alliluia" }],
+      gloss: greek.en,
     });
+  });
+
+  it("sets a text of long lines a size down, all of it, and never one line of it", () => {
+    const hymn = "x".repeat(LONG_LINE + 1);
+    expect(linesAreLong([])).toBe(false);
+    expect(linesAreLong([{ text: hymn }, { text: "Alleluia." }, { text: "Alleluia." }])).toBe(true);
+    expect(linesAreLong([{ text: hymn }, { text: "a" }, { text: "b" }, { text: "c" }])).toBe(false);
   });
 
   it("keeps the English and the verse number through the timing", () => {

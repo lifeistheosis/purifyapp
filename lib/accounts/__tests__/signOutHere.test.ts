@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { LIST_KEY } from "@/lib/accounts/saved";
+import { signOutEverywhere } from "@/lib/accounts/signOutEverywhere";
 import { signOutHere } from "@/lib/accounts/signOutHere";
 import { NATIVE_SESSION_KEY, readNativeStore } from "@/lib/supabase/nativeStore";
 
@@ -115,5 +116,35 @@ describe("signing out in the apps", () => {
     expect(page).toMatch(/await signOutHere\(createClient\(\)\.auth, native\);/);
     expect(page).toMatch(/const goHome = \(\) => \{\s*if \(native\) forgetNativeSession\(\);\s*window\.location\.assign\(landing\);/);
     expect(page).toMatch(/window\.setTimeout\(goHome, 4000\)/);
+  });
+});
+
+describe("signing out everywhere", () => {
+  const scopes = () => vi.mocked(fetch).mock.calls.map(([url]) => new URL(String(url)).searchParams.get("scope"));
+
+  it("asks for every device with this one's own sign-in, and then lets this one go", async () => {
+    phone(async () => new Response(null, { status: 204 }));
+    const own = JSON.parse(Buffer.from(JSON.parse(kept())[0].value.slice("base64-".length), "base64url").toString()).access_token;
+    const { auth, heard } = await client();
+    expect(await signOutEverywhere(auth, true)).toBe(true);
+    expect(scopes()[0]).toBe("global");
+    expect(new Headers(vi.mocked(fetch).mock.calls[0][1]?.headers).get("authorization")?.split(".")[0]).toBe(`Bearer ${own.split(".")[0]}`);
+    expect(readNativeStore()).toEqual([]);
+    expect(heard).toContain("SIGNED_OUT");
+  });
+
+  it.each([401, 403, 404, 500])("says it could not when the answer is %s, and stays signed in", async (status) => {
+    phone(async () => new Response(JSON.stringify({ code: status, msg: "no" }), { status, headers: { "Content-Type": "application/json" } }));
+    const { auth, heard } = await client();
+    expect(await signOutEverywhere(auth, true)).toBe(false);
+    expect(readNativeStore()).toHaveLength(1);
+    expect(heard).not.toContain("SIGNED_OUT");
+  });
+
+  it("the same without a signal", async () => {
+    phone(noSignal);
+    const { auth } = await client();
+    expect(await signOutEverywhere(auth, true)).toBe(false);
+    expect(readNativeStore()).toHaveLength(1);
   });
 });

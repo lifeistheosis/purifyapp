@@ -16,6 +16,7 @@ import { CoverArt, plateSize } from "@/components/player/CoverArt";
 import { CrossPlate } from "@/components/ui/CrossPlate";
 import { dataAddress, keepCover, keptCover, MAX_KEPT, resetKeptCoversForTests } from "@/lib/chants/keptCovers";
 import { allChants, chantIndex } from "@/lib/chants/registry.server";
+import { iconTile } from "@/lib/chants/wholeIcon";
 import { isStreamedMedia } from "@/lib/media/streamed";
 
 const render = (el: Parameters<typeof renderToStaticMarkup>[0]) => renderToStaticMarkup(el);
@@ -79,6 +80,19 @@ function jpegSize(buf: Buffer): { width: number; height: number } | null {
   return null;
 }
 
+/** A WebP's size, read from its first chunk: lossy (VP8 ), lossless (VP8L) or extended (VP8X). */
+function webpSize(buf: Buffer): { width: number; height: number } | null {
+  if (buf.toString("latin1", 0, 4) !== "RIFF" || buf.toString("latin1", 8, 12) !== "WEBP") return null;
+  const kind = buf.toString("latin1", 12, 16);
+  if (kind === "VP8 ") return { width: buf.readUInt16LE(26) & 0x3fff, height: buf.readUInt16LE(28) & 0x3fff };
+  if (kind === "VP8L") {
+    const bits = buf.readUInt32LE(21);
+    return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 };
+  }
+  if (kind === "VP8X") return { width: buf.readUIntLE(24, 3) + 1, height: buf.readUIntLE(27, 3) + 1 };
+  return null;
+}
+
 describe("every chant's icon (the owner's note 57)", () => {
   // "try and look for an icon to put as the cover photo that matches the
   // verse". Every chant has one: a public-domain icon, in the bundle so it is
@@ -114,15 +128,39 @@ describe("every chant's icon (the owner's note 57)", () => {
       expect(row).toContain(c.title);
       expect(row).toMatch(/\| Public domain/);
       expect(row).toMatch(/\[Commons\]\(https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
-      expect(c.cover!.credit, c.slug).toMatch(/Public domain\.$/);
+      expect(c.cover!.credit, c.slug).toMatch(/(?:Public domain|CC0)\.$/);
       for (const text of [c.cover!.alt, c.cover!.credit, row!]) expect(text.includes(LONG_DASH), c.slug).toBe(false);
     }
     expect(covers.includes(LONG_DASH)).toBe(false);
   });
 
-  it("shows King David, the psalmist, on every psalm", () => {
-    for (const c of chants.filter((x) => x.kind === "psalm")) expect(c.cover!.src, c.slug).toBe("/audio/art/david.v1.jpg");
+  it("shows King David, the psalmist, on every psalm, and no icon on two chants", () => {
+    for (const c of chants.filter((x) => x.kind === "psalm")) expect(c.cover!.alt, c.slug).toMatch(/^King David the psalmist/);
     expect(chants.find((c) => c.slug === "paschal-canon")?.cover?.alt).toMatch(/^The Anastasis, Christ raising Adam and Eve/);
+    // Chants shows them all on one page (2.2): the two psalms wore one David until then.
+    expect(new Set(chants.map((c) => c.cover!.src)).size).toBe(chants.length);
+  });
+
+  it("has it whole too, four by five, with a tile of the same cut, in the bundle and in the table (2.2)", () => {
+    for (const c of chants) {
+      const whole = c.cover!.whole!;
+      expect(whole, c.slug).toBeDefined();
+      for (const src of [whole, iconTile(whole)]) {
+        expect(isStreamedMedia(src), src).toBe(false);
+        const { width, height } = webpSize(fs.readFileSync(`public${src}`))!;
+        expect(width / height, src).toBeCloseTo(4 / 5, 2);
+      }
+      expect(iconTile(whole), c.slug).toMatch(/^\/audio\/art\/tile\//);
+      // As wide as a phone's page on a sharp screen wants, as far as the picture behind it goes.
+      expect(webpSize(fs.readFileSync(`public${whole}`))!.width, whole).toBeGreaterThanOrEqual(512);
+      expect(webpSize(fs.readFileSync(`public${iconTile(whole)}`))!.width, whole).toBeLessThanOrEqual(540);
+      expect(fs.statSync(`public${whole}`).size, whole).toBeLessThan(300 * 1024);
+      expect(fs.statSync(`public${iconTile(whole)}`).size, whole).toBeLessThan(100 * 1024);
+      const row = covers.split("\n").find((l) => l.startsWith("| `public" + whole + "`"));
+      expect(row, `${whole} has no row under "The icons whole"`).toBeDefined();
+      expect(row).toContain(c.title);
+    }
+    expect(new Set(chants.map((c) => c.cover!.whole)).size).toBe(chants.length);
   });
 });
 

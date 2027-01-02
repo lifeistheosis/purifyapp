@@ -17,7 +17,7 @@ enum VerseLook: String, AppEnum {
     static var typeDisplayRepresentation: TypeDisplayRepresentation = "Look"
     static var caseDisplayRepresentations: [VerseLook: DisplayRepresentation] = [
         .minimal: "Minimal",
-        .mosaic: "On Mosaic art",
+        .mosaic: "With a picture",
     ]
 }
 

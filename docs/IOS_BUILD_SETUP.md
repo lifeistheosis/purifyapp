@@ -221,12 +221,10 @@ How the build puts the widgets together:
   phase only warns when the file is missing, so a quick build of the shell
   still works, but the workflow refuses a local-first archive whose widgets
   lack it.
-- **The pictures.** `node scripts/ios-widget-assets.mjs` copies the Mosaic
-  pictures (`docs/vault/widgets-night/mosaic_*.webp`)
-  into data sets in `ios/App/PurifyWidgets/Assets.xcassets`. The copies are
-  git-ignored, so that folder stays the one place they live. The
-  workflow runs it after the sync and stops if a picture is missing. On a Mac,
-  run it once before opening Xcode.
+- **The pictures and the letters.** A widget reads the app's own pictures and
+  icons from the app it lies in (`App.app/public`), and carries the app's two
+  letter files (`DMSans-*.ttf`, named in its `Info.plist`). Nothing is copied
+  by hand.
 - **The app's side.** `WidgetBridge`, a Capacitor plugin that lives in the app
   (`ios/App/App/WidgetBridgePlugin.swift`), stores the keys of
   `docs/WIDGETS.md` in the App Group and asks every widget to redraw.
@@ -259,6 +257,7 @@ How the build puts the widgets together:
 | `local_first` | Leave checked. Unchecking builds the remote-wrapper shape the App Store rejects under 4.2. |
 | `upload` | Uncheck to build and sign without delivering to App Store Connect. |
 | `build_number` | Leave empty. Only needed to recover from a duplicate-build-number rejection. |
+| `widgets` | No build: the home screen widgets photographed in Apple's simulator (`docs/WIDGETS.md`, section 7). Signs and sends nothing. |
 
 `CFBundleVersion` is the workflow run number, mirroring how Android derives its
 `versionCode`. Note that **renaming or recreating the workflow file resets that

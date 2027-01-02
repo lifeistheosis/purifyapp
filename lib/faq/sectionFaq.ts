@@ -80,7 +80,7 @@ export const SECTION_FAQ: Record<SectionId, readonly SectionQuestion[]> = {
 export const sectionTitleKey = (section: SectionId) => `sectionFaq.title.${section}`;
 
 /** The sections whose own page has only the app's back bar on a phone: their "i" stands at its end (NativeBackBar). */
-export const BACK_BAR_SECTIONS: readonly SectionId[] = ["saints", "chants", "catechism", "community", "shop"];
+export const BACK_BAR_SECTIONS: readonly SectionId[] = ["saints", "catechism", "community", "shop"];
 
 /** The section whose own page an address is, for the bars that serve many pages; null for any other page. */
 export function sectionOfPath(pathname: string): SectionId | null {
