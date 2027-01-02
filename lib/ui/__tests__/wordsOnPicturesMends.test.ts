@@ -37,7 +37,7 @@ describe("words over pictures, mended", () => {
   it("Plans: a tile's picture ends where its words begin, so they stand on the tile's ground", () => {
     const src = read("components/plans/PlansClient.tsx");
     // A square of its own above the words; it is the tile's only picture, and nothing of the words is laid on it.
-    expect(src).toMatch(/<PlanPicture plan=\{plan\} tile \/>\s*<span className="block px-4 pb-4 pt-3">/);
+    expect(src).toMatch(/<PlanPicture plan=\{plan\} tile \/>\s*<span className="pl-tile-words block px-4 pb-4 pt-3">/);
     expect(src.match(/<PlanPicture plan=\{plan\} tile \/>/g)).toHaveLength(1);
     expect(read("components/plans/plans.css")).toMatch(/\.pl-tile-picture \{\s*position: relative;\s*overflow: hidden;\s*aspect-ratio: 1;/);
   });

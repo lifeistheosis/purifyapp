@@ -284,7 +284,7 @@ export function ReaderDock({
                   type="button"
                   onClick={openFromCover}
                   aria-label={openLabel}
-                  className="tap-press flex min-w-0 flex-1 items-center gap-3 self-stretch text-start"
+                  className="tap-press flex min-h-[46px] min-w-0 flex-1 items-center gap-3 self-stretch text-start"
                 >
                   <CoverArt src={audio.art} fallback={audio.artFallback} size={46} className="size-[46px] shrink-0 rounded-[11px]" />
                   <span className="min-w-0 flex-1">
