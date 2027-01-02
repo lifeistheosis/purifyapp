@@ -400,6 +400,12 @@ export function churchDayCopy(ids: readonly ChurchDayId[], weekday: string): { t
 }
 
 /**
+ * Nine in the evening (2.1, N46): the phone says it by itself to a reader who pressed "Remind me daily" (./nine.ts). It names
+ * the hour and what is there, and nothing of whether yesterday's was prayed.
+ */
+export const NINE_COPY = { title: "Nine in the evening", body: "One short prayer, the same for everyone." } as const;
+
+/**
  * The ready-made words for announcing an EIKON Box drop (the EIKON Box tab).
  * The drop's own name when it clears the bar ("The Nativity box is open"),
  * else the row's title, so the words offered can always be sent as they are.

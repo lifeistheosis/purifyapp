@@ -178,6 +178,18 @@ describe("turned off", () => {
     expect(state.store.has(KEPT)).toBe(false);
   });
 
+  it("never takes back the prayer at nine (./nine.test.ts): only what bears a day's own number is theirs", async () => {
+    const nine = { id: 21 };
+    state.laid.set(nine.id, nine);
+    const { layChurchDays, turnChurchDays } = await load();
+    await turnChurchDays(true);
+    await turnChurchDays(false);
+    state.store.set(KEPT, "1");
+    state.says = "denied";
+    await layChurchDays();
+    expect(laid()).toEqual([nine]);
+  });
+
   it("is still on when the phone did not give it back, since it will speak", async () => {
     const { turnChurchDays, churchDaysKept } = await load();
     await turnChurchDays(true);
@@ -275,5 +287,12 @@ describe("a tap", () => {
     state.tap!(tap);
     state.tap!({ ...tap, actionId: "dismiss", notification: { id: 20270202, extra: tap.notification.extra } });
     expect(state.opened).toEqual(["/calendar?m=2027-01&d=2027-01-06"]);
+  });
+
+  it("on the prayer at nine is not theirs to open", async () => {
+    const { startChurchDays } = await load();
+    await startChurchDays();
+    state.tap!({ actionId: "tap", notification: { id: 21, extra: { url: "/campaigns/nine" } } });
+    expect(state.opened).toEqual([]);
   });
 });
