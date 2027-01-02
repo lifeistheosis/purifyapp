@@ -1,0 +1,415 @@
+/*
+ * The picker of a book and a chapter (note 4; components/bible/picker/BookPicker.tsx), in the house's sheet. The picked book on top,
+ * every book on one side and its chapters on the other. The chapters' side is one step of `fill`, and the picked book lies on a tab
+ * of the same step, so the two read as one thing: this book, these chapters.
+ */
+
+/* A computer's window and a tablet: the sheet is a card there, and needs a height of its own for two sides that scroll apart. */
+@media (min-width: 768px) {
+ .bp-panel:not([data-sheet-panel]) {
+  height: min(720px, calc(100% - 3rem));
+  max-width: 560px;
+ }
+}
+
+/* The book. Two lines of name and one of who wrote it have room here, so nothing under it moves from book to book. */
+.bp-head {
+ display: grid;
+ grid-template-columns: auto minmax(0, 1fr) auto;
+ align-items: center;
+ gap: 14px;
+ min-height: 96px;
+ padding-inline: calc(var(--spacing) * 5) calc(var(--spacing) * 2);
+ padding-bottom: 12px;
+}
+.bp-head > .ui-icon {
+ align-self: start;
+}
+.bp-icon {
+ position: relative;
+ width: 84px;
+ height: 84px;
+}
+.bp-icon > .bp-pic {
+ position: absolute;
+ inset: 0;
+ border-radius: 14px;
+}
+.bp-pic {
+ position: relative;
+ display: block;
+ overflow: hidden;
+ isolation: isolate;
+ background: var(--fill);
+}
+.bp-pic img {
+ width: 100%;
+ height: 100%;
+ object-fit: cover;
+}
+.bp-drawn .print {
+ --shade: var(--page);
+ --lit: var(--ink);
+}
+/* As large as its longest word leaves it, so that no name is divided ("Фессалоникийцам" at 360 wide), and a long name keeps to two
+   lines. A phone's larger letters are taken out of what must fit (--letters, lib/ui/lettersPrepaint.ts). */
+.bp-title {
+ container-type: inline-size;
+}
+.bp-title h2 {
+ color: var(--ink);
+ font-family: var(--font-sans);
+ font-size: min(var(--most, 28px), 100cqi / (var(--word, 8) * 0.62 * var(--letters, 1)));
+ font-weight: 600;
+ line-height: 1.14;
+ letter-spacing: -0.02em;
+ overflow-wrap: break-word;
+ text-wrap: balance;
+}
+.bp-title[data-long] {
+ --most: 22px;
+}
+.bp-title p {
+ margin-top: 4px;
+ color: var(--quiet);
+ font-family: var(--font-sans);
+ font-size: 15px;
+ line-height: 1.35;
+ text-wrap: pretty;
+}
+/* Turned to the versions: one plain line. */
+.bp-turned {
+ grid-template-columns: minmax(0, 1fr) auto;
+ min-height: 52px;
+ padding-bottom: 4px;
+}
+.bp-turned[data-back] {
+ grid-template-columns: auto minmax(0, 1fr) auto;
+ gap: 4px;
+ padding-inline-start: calc(var(--spacing) * 2);
+}
+.bp-turned > .ui-icon {
+ align-self: center;
+}
+
+/* The field, and the version beside it; under it where a phone's larger letters leave no room for both. */
+.bp-find {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ gap: 8px;
+ padding-bottom: 12px;
+}
+.bp-field {
+ flex: 1 1 calc(160px * var(--letters, 1));
+}
+.bp-version {
+ min-height: 52px;
+ max-width: 46%;
+ gap: 5px;
+ padding-inline: 16px 12px;
+}
+.bp-version > span {
+ min-width: 0;
+ overflow: hidden;
+ text-overflow: ellipsis;
+ white-space: nowrap;
+}
+.bp-version > svg {
+ flex: none;
+ color: var(--quiet);
+}
+.bp-cancel {
+ min-height: 52px;
+ padding-inline: 8px;
+ margin-inline-end: -8px;
+ color: var(--ink);
+ font-family: var(--font-sans);
+ font-size: 17px;
+ font-weight: 600;
+}
+
+/* The two sides. The sheet's own body holds still, whatever it writes on itself (lib/ui/useDraggableSheet.ts, setSnap). */
+.bp-body.bp-body {
+ display: flex;
+ overflow: hidden !important;
+ padding: 0;
+ scrollbar-gutter: auto;
+}
+.bp-sides {
+ display: grid;
+ flex: 1;
+ grid-template-columns: max(41%, 156px) minmax(0, 1fr);
+ grid-template-rows: minmax(0, 1fr);
+ min-height: 0;
+}
+.bp-sides[data-one] {
+ grid-template-columns: minmax(0, 1fr);
+}
+/* No bar on either: it would stand between the tab and its chapters, and the group's name says where the list is. */
+.bp-books,
+.bp-chapters {
+ position: relative;
+ overflow-x: clip;
+ overflow-y: auto;
+ overscroll-behavior: contain;
+ scrollbar-width: none;
+}
+:is(.bp-books, .bp-chapters)::-webkit-scrollbar {
+ display: none;
+}
+
+/* The books. */
+.bp-books {
+ padding-bottom: 24px;
+}
+.bp-testament {
+ color: var(--ink);
+ font-family: var(--font-sans);
+ font-size: 17px;
+ font-weight: 600;
+ line-height: 1.25;
+}
+.bp-books .bp-testament {
+ padding: 14px 8px 2px calc(var(--spacing) * 5);
+}
+.bp-books section + section .bp-testament {
+ margin-top: 14px;
+}
+.bp-of {
+ color: var(--quiet);
+ font-family: var(--font-sans);
+ font-size: 13px;
+ line-height: 1.35;
+}
+/* It stays while its own books pass, on the sheet's ground, over the tab. */
+.bp-books .bp-of {
+ position: sticky;
+ top: 0;
+ z-index: 1;
+ padding-block: 10px 6px;
+ padding-inline: calc(var(--spacing) * 5) 8px;
+ background: var(--sheet-on);
+}
+.bp-book {
+ position: relative;
+ display: flex;
+ align-items: center;
+ gap: 6px;
+ width: 100%;
+ min-height: 44px;
+ padding-block: 8px;
+ padding-inline: calc(var(--spacing) * 5) 8px;
+ color: var(--ink);
+ font-family: var(--font-sans);
+ font-size: 17px;
+ line-height: 1.2;
+ text-align: start;
+ scroll-margin-block: 52px 8px;
+ touch-action: manipulation;
+}
+.bp-book > span:first-child {
+ min-width: 0;
+ hyphens: auto;
+ overflow-wrap: break-word;
+}
+.bp-tab {
+ position: absolute;
+ top: 0;
+ inset-inline: 8px 0;
+ border-start-start-radius: 14px;
+ border-end-start-radius: 14px;
+ background: var(--fill);
+}
+.bp-tab[data-laid] {
+ transition: transform 260ms var(--ease-house);
+}
+
+/* The chapters. */
+.bp-chapters {
+ padding: 14px 10px 28px 12px;
+ border-start-start-radius: 22px;
+ background: var(--fill);
+}
+.bp-about,
+.bp-count,
+.bp-chapters .bp-of {
+ padding-inline: 8px;
+ color: var(--quiet);
+ font-family: var(--font-sans);
+}
+.bp-about {
+ padding-bottom: 12px;
+ color: var(--ink);
+ font-size: 15px;
+ line-height: 1.4;
+ text-wrap: pretty;
+}
+.bp-count {
+ padding-bottom: 6px;
+ font-size: 13px;
+ line-height: 1.35;
+}
+.bp-numbers {
+ display: grid;
+ grid-template-columns: repeat(auto-fill, minmax(max(44px, 2.6em), 1fr));
+ font-size: 17px;
+}
+.bp-n {
+ display: grid;
+ width: 100%;
+ min-height: 48px;
+ place-items: center;
+ border: 2px solid transparent;
+ border-radius: 14px;
+ background-clip: padding-box;
+ color: var(--ink);
+ font-family: var(--font-sans);
+ font-size: 17px;
+ font-weight: 600;
+ font-variant-numeric: tabular-nums;
+ touch-action: manipulation;
+}
+.bp-n:active {
+ background-color: var(--line);
+}
+.bp-n[data-lit] {
+ background-color: var(--accent);
+ color: var(--on);
+}
+.bp-kathisma + .bp-kathisma {
+ margin-top: 12px;
+}
+.bp-apart {
+ border-top: 1px solid var(--line);
+ padding-top: 8px;
+}
+.bp-named {
+ margin-top: 12px;
+ border-top: 1px solid var(--line);
+ padding-top: 6px;
+}
+.bp-passage {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 8px;
+ width: 100%;
+ min-height: 44px;
+ padding: 6px 8px;
+ color: var(--ink);
+ font-family: var(--font-sans);
+ font-size: 15px;
+ line-height: 1.25;
+ text-align: start;
+}
+.bp-passage small {
+ color: var(--quiet);
+ font-size: 15px;
+}
+.bp-all {
+ display: flex;
+ align-items: center;
+ gap: 6px;
+ min-height: 48px;
+ padding-inline: 4px 12px;
+ color: var(--ink);
+ font-family: var(--font-sans);
+ font-size: 17px;
+ font-weight: 600;
+}
+
+/* A hand's width of motion: what the picked book changes comes in as one piece. */
+.bp-in[data-moved] {
+ animation: bp-in 200ms var(--ease-house) backwards;
+}
+.bp-comes {
+ animation: bp-fade 200ms var(--ease-house) backwards;
+}
+.bp-found {
+ animation: bp-in 200ms var(--ease-house) backwards;
+}
+@keyframes bp-in {
+ from {
+  opacity: 0;
+  transform: translateY(6px);
+ }
+}
+@keyframes bp-fade {
+ from {
+  opacity: 0;
+ }
+}
+:where([data-motion="reduce"]) :is(.bp-in, .bp-comes, .bp-found) {
+ animation: none;
+}
+:where([data-motion="reduce"]) .bp-tab {
+ transition: none;
+}
+
+/* What the field finds, and where the reader was. */
+.bp-found {
+ padding-top: 4px;
+}
+.bp-found .bp-testament {
+ padding-bottom: 6px;
+}
+.bp-plate {
+ width: 44px;
+ height: 44px;
+ border-radius: 10px;
+}
+.bp-glass {
+ display: grid;
+ place-items: center;
+ color: var(--quiet);
+}
+
+/* The day's readings. */
+.bp-foot {
+ border-top: 1px solid var(--line);
+ padding-inline: calc(var(--spacing) * 5);
+}
+.bp-foot .ui-row {
+ min-height: 64px;
+ border-radius: 0;
+}
+.bp-foot small {
+ display: -webkit-box;
+ overflow: hidden;
+ -webkit-box-orient: vertical;
+ -webkit-line-clamp: 2;
+ line-clamp: 2;
+}
+
+/* A phone on its side: the two sides have the height, and the book is named in one line. */
+@media (max-height: 520px) {
+ .bp-head {
+  min-height: 52px;
+  padding-bottom: 6px;
+ }
+ .bp-icon {
+  width: 44px;
+  height: 44px;
+ }
+ .bp-icon > .bp-pic {
+  border-radius: 10px;
+ }
+ .bp-title {
+  --most: 22px;
+ }
+ .bp-title p,
+ .bp-about,
+ .bp-foot {
+  display: none;
+ }
+ .bp-find {
+  padding-bottom: 8px;
+ }
+}
+
+/* Arabic and Urdu stand taller, and their letters join. */
+[dir="rtl"] .bp-title h2 {
+ line-height: 1.35;
+ letter-spacing: 0;
+}
