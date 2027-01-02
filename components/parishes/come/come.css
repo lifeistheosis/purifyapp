@@ -1,0 +1,377 @@
+/*
+ * "Come with me on Sunday" (N28): the page a friend opens (ComePage.tsx), and the page of the reader who invites
+ * (InviteMaker.tsx). Every color is a role of the look (app/looks.css); the drawings are printed by app/pieces.css,
+ * "Pictures".
+ */
+.come {
+ --side: 1.25rem;
+ /* What of the picture lies under the bar: nothing where the website's own header stands over the page. */
+ --under: 0px;
+ /* What else of the screen is not the page's: the website's own header, in the apps the top bar and the tab bar. */
+ --taken: 4.5rem;
+ --screen: 100vh;
+ /* What the words, the day, the church and the answer take under it: the whole question stands on the first screen. */
+ --high: clamp(11rem, calc(var(--screen) - var(--under) - var(--taken) - 21rem), 26rem);
+ --across: calc(40rem + 2 * var(--side));
+ max-width: var(--across);
+ margin-inline: auto;
+ padding: 0 var(--side) 4rem;
+ font-family: var(--font-sans);
+}
+@supports (height: 1svh) {
+ .come {
+  --screen: 100svh;
+ }
+}
+.come[data-maker] {
+ --high: clamp(10rem, calc(var(--screen) * 0.26), 16rem);
+}
+html.is-native .come {
+ --taken: calc(6rem + var(--inset-top, 0px) + var(--inset-bottom, 0px));
+}
+@media (max-width: 767.98px) {
+ .come {
+  --under: calc(3rem + env(safe-area-inset-top, 0px));
+  --taken: env(safe-area-inset-bottom, 0px);
+ }
+ html.is-native .come {
+  --under: calc(3rem + var(--inset-top, 0px));
+  --taken: calc(3rem + var(--inset-bottom, 0px));
+ }
+}
+
+/*
+ * The head: the church on its hill, and the open door it walks up to. Both drawings are four by three, both are as high as
+ * the head, and both grow about the lit door that is in each: at every moment of the walk the far door and the near one lie
+ * on each other, so the one may fade into the other at any point.
+ */
+.come-head {
+ --tall: calc(var(--under) * 0.5 + var(--high));
+ position: relative;
+ height: calc(var(--under) + var(--high));
+ margin-inline: calc(-1 * var(--side));
+ overflow: hidden;
+}
+/*
+ * As high as the head, and where that leaves it narrower than the page a little higher, so that the sky still reaches both
+ * edges. Only where it cannot, a low head on a wide page, do its sides fade into the page.
+ */
+.come-scene {
+ --reach: min(100vw, var(--across));
+ --wide: max(min(var(--reach), calc(var(--tall) * 1.5)), calc(var(--tall) * 1.339));
+ --fade: clamp(0px, calc((var(--reach) - var(--wide)) * 3), calc(var(--wide) * 0.16));
+ position: absolute;
+ bottom: 0;
+ left: 50%;
+ width: var(--wide);
+ aspect-ratio: 1600 / 1195;
+ margin-left: calc(var(--wide) * -0.5);
+}
+.come-scene :is(.print, img) {
+ position: absolute;
+ inset: 0;
+ width: 100%;
+ height: 100%;
+}
+/* Its dark is the page's own, in a light look its light, so that it melts into the page. */
+html:not([data-reading-mode="parchment"]) .come-head {
+ --shade: var(--page);
+ --lit: var(--ink);
+}
+html[data-reading-mode="parchment"] .come-head {
+ --lit: var(--page);
+}
+.come-scene[data-scene="church"] {
+ transform-origin: 50.5% 79%;
+ -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+ mask-image: linear-gradient(to right, transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+}
+.come-scene[data-scene="door"] {
+ opacity: 0;
+ transform: translate3d(0, 32%, 0) scale(0.25);
+ transform-origin: 50.6% 47%;
+ -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent);
+ mask-image: radial-gradient(closest-side, #000 62%, transparent);
+}
+.come[data-at="door"] .come-scene[data-scene="church"] {
+ opacity: 0;
+ transform: translate3d(0, -32%, 0) scale(4);
+}
+.come[data-at="door"] .come-scene[data-scene="door"] {
+ opacity: 1;
+ transform: none;
+}
+/* The walk, at the tap alone: a page opened again stands at the door already. */
+.come[data-walk] .come-scene {
+ transition: transform 1100ms cubic-bezier(0.45, 0, 0.15, 1), opacity 360ms linear;
+}
+.come[data-walk][data-at="door"] .come-scene[data-scene="church"] {
+ transition-delay: 0ms, 620ms;
+}
+.come[data-walk][data-at="door"] .come-scene[data-scene="door"] {
+ transition-delay: 0ms, 300ms;
+}
+.come[data-walk]:not([data-at="door"]) .come-scene {
+ transition-duration: 700ms, 280ms;
+}
+.come[data-walk]:not([data-at="door"]) .come-scene[data-scene="door"] {
+ transition-delay: 0ms, 120ms;
+}
+/* The page's own ground over the picture's foot, where the words stand, and over its sky, which comes out of the page. */
+.come-melt {
+ --top: calc(var(--under) * 0.5);
+ --melt: linear-gradient(to bottom, #000 var(--top), rgb(0 0 0 / 0.74) calc(var(--top) + var(--high) * 0.05), rgb(0 0 0 / 0.36) calc(var(--top) + var(--high) * 0.12), transparent calc(var(--top) + var(--high) * 0.22), transparent 58%, rgb(0 0 0 / 0.2) 70%, rgb(0 0 0 / 0.56) 81%, rgb(0 0 0 / 0.9) 91%, #000 99%);
+ position: absolute;
+ inset: 0;
+ background: var(--page);
+ -webkit-mask-image: var(--melt);
+ mask-image: var(--melt);
+}
+
+/* Two states of one place, laid on each other: as high as the higher, so nothing under them moves when they change. */
+.come-swap {
+ display: grid;
+}
+.come-swap > * {
+ grid-area: 1 / 1;
+ min-width: 0;
+}
+/* Where one of the two takes a line more, the other stands in the middle of its room. */
+.come-title.come-swap {
+ align-items: center;
+}
+.come-swap > [data-off] {
+ visibility: hidden;
+ opacity: 0;
+}
+.come[data-walk] .come-swap > * {
+ transition: opacity var(--duration-fast, 200ms) linear, visibility 0s;
+}
+.come[data-walk] .come-swap > [data-off] {
+ transition: opacity 120ms linear, visibility 0s linear 120ms;
+}
+
+.come-words {
+ position: relative;
+ margin-top: -2.25rem;
+ color: var(--ink);
+ text-align: center;
+}
+.come-from {
+ min-height: 1.35em;
+ color: var(--quiet);
+ font-size: 17px;
+ line-height: 1.35;
+}
+/* One line on a phone of 360 and wider: in two, the words break after "with". */
+.come-title {
+ margin: 0.25rem -0.75rem 0;
+ font-size: 28px;
+ font-weight: 600;
+ line-height: 1.15;
+ letter-spacing: -0.014em;
+ text-wrap: balance;
+}
+:is(:lang(ar), :lang(ur)) .come-title {
+ letter-spacing: normal;
+}
+
+/* The day, the hour and the church. */
+.come-facts {
+ display: flex;
+ align-items: center;
+ gap: 1rem;
+ padding: 1rem;
+}
+.come-date {
+ display: grid;
+ flex: none;
+ align-content: center;
+ width: 4.5rem;
+ min-height: 5rem;
+ border-radius: 14px;
+ padding: 0.5rem 0.25rem;
+ background: var(--fill);
+ text-align: center;
+}
+.come-date small {
+ color: var(--quiet);
+ font-size: 13px;
+ font-weight: 600;
+ line-height: 1.2;
+}
+.come-date b {
+ font-size: 34px;
+ font-weight: 600;
+ line-height: 1.1;
+ letter-spacing: -0.03em;
+ font-variant-numeric: tabular-nums;
+}
+.come-place {
+ display: grid;
+ gap: 0.125rem;
+ min-width: 0;
+ overflow-wrap: anywhere;
+}
+.come-place > :first-child {
+ color: var(--quiet);
+ font-size: 15px;
+ line-height: 1.35;
+}
+.come-place > strong {
+ font-size: 19px;
+ font-weight: 600;
+ line-height: 1.25;
+ letter-spacing: -0.012em;
+}
+.come-place > :nth-child(3) {
+ color: var(--quiet);
+ font-size: 15px;
+ line-height: 1.35;
+}
+
+/* The one thing to do, and after it the two. */
+.come-act {
+ margin-top: 1rem;
+}
+.come-two {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(9rem * var(--letters, 1))), 1fr));
+ gap: 0.5rem;
+}
+.come-two > * {
+ min-height: 52px;
+ padding-inline: 0.75rem;
+}
+.come-under {
+ display: flex;
+ min-height: 44px;
+ align-items: center;
+ justify-content: center;
+ color: var(--quiet);
+ font-size: 15px;
+ line-height: 1.35;
+ text-align: center;
+}
+
+.come-part {
+ margin-top: calc(var(--spacing) * 9);
+}
+
+/* What happens there, in three windows. */
+.come-steps {
+ display: grid;
+ gap: 1.25rem;
+ margin-top: calc(var(--spacing) * 4);
+}
+.come-step {
+ display: grid;
+ grid-template-columns: 5.25rem minmax(0, 1fr);
+ align-items: center;
+ column-gap: 1rem;
+}
+.come-arch {
+ position: relative;
+ display: block;
+ overflow: hidden;
+ height: 7rem;
+ border-radius: 50% 50% 14px 14px / 2.625rem 2.625rem 14px 14px;
+}
+.come-arch :is(.print, img) {
+ position: absolute;
+ inset: 0;
+ width: 100%;
+ height: 100%;
+ object-fit: cover;
+}
+.come-step-words {
+ display: grid;
+ gap: 0.125rem;
+}
+.come-step-words > small {
+ color: var(--quiet);
+ font-size: 13px;
+ font-weight: 600;
+ line-height: 1.35;
+}
+.come-step-words > h3 {
+ font-size: 17px;
+ font-weight: 600;
+ line-height: 1.3;
+}
+.come-step-words > p {
+ color: var(--quiet);
+ font-size: 15px;
+ line-height: 1.45;
+}
+
+/* Before you go: each question opens in its place. */
+.come-ask > summary {
+ cursor: pointer;
+ list-style: none;
+}
+.come-ask > summary::-webkit-details-marker {
+ display: none;
+}
+.come-ask > summary > svg {
+ transition: transform var(--duration-fast, 200ms) var(--ease-house, ease);
+}
+.come-ask[open] > summary > svg {
+ transform: rotate(180deg);
+}
+.come-ask > p {
+ padding: 0 calc(var(--spacing) * 4) 1rem;
+ color: var(--quiet);
+ font-size: 15px;
+ line-height: 1.5;
+}
+
+/* The page of the one who invites: its blanks. */
+.come-form {
+ display: grid;
+ gap: 1.25rem;
+ margin-top: 1.5rem;
+}
+.come-blank {
+ display: grid;
+ gap: 0.5rem;
+ min-width: 0;
+ border: 0;
+ padding: 0;
+}
+.come-label {
+ font-size: 15px;
+ font-weight: 600;
+ line-height: 1.35;
+}
+.come-label > span {
+ color: var(--quiet);
+ font-weight: 400;
+}
+.come-part-day > small {
+ font-size: 13px;
+ font-weight: 400;
+ line-height: 1.2;
+}
+/* The phone's own calendar and clock lie unseen over the part that opens them. */
+.come-pick {
+ position: relative;
+}
+.come-pick > input {
+ position: absolute;
+ inset: 0;
+ width: 100%;
+ height: 100%;
+ border: 0;
+ padding: 0;
+ opacity: 0;
+ cursor: pointer;
+}
+html[data-input="keyboard"] .come-pick:focus-within {
+ outline: 2px solid var(--accent);
+ outline-offset: 2px;
+}
+
+:where([data-motion="reduce"]) .come :is(.come-scene, .come-swap > *, .come-ask > summary > svg) {
+ transition: none !important;
+}

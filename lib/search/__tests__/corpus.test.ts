@@ -59,6 +59,8 @@ const NOT_ITS_OWN_ROW: readonly [RegExp, string][] = [
   [/^\/reading\/./, "the Library's own lists, one tap from its row"],
   [/^\/(florilegium\/gathering|journal\/write|catechism\/collections|whats-new\/earlier|credits\/gpl|bible\/multi)$/, "a second page of one that has its row"],
   [/^\/wrapped$/, "a year's, shown in its season"],
+  [/^\/come$/, "opened from a friend's link, and says nothing without it"],
+  [/^\/parishes\/invite$/, "it has its row in a build that has the page: lib/parishes/comeSwitch.ts"],
   [/^\/prayers\/akathists$/, "the list comes back with a second akathist; the one there is has its own row (lib/prayers/akathists.ts)"],
 ];
 

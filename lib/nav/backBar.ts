@@ -59,6 +59,10 @@ export const OWN_HEADER_PATTERNS: RegExp[] = [
   // whose way back has a floor (Discover, and Start here).
   /^\/start$/,
   /^\/start\/first-liturgy$/,
+  // "Come with me on Sunday" (N28): the friend's page and the page of the one who invites. The bar starts clear over the
+  // church and takes the page's name as its heading goes up under it; back leads home, and to Find a parish.
+  /^\/come$/,
+  /^\/parishes\/invite$/,
   // The walkthroughs (1.7): phone pages with their own bar, whose way back
   // leads up, to Discover, to the walkthroughs, and from a chapter to its walk.
   /^\/walkthroughs$/,

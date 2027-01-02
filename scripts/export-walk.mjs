@@ -12487,13 +12487,16 @@ await section(85, async () => {
         await page.locator("[data-quote-share]:visible").first().tap();
       },
     },
-    { name: "the invitation on Parishes", at: "/parishes/", tap: (page) => page.locator("[data-invite-friend]").first().tap() },
+    // Where a build has the invitation's own page (N28), the card opens that: section 94.
+    ...(builtAsNotFound("/parishes/invite/") ? [{ name: "the invitation on Parishes", at: "/parishes/", tap: (page) => page.locator("[data-invite-friend]").first().tap() }] : []),
     { name: "a line shared in Community", at: "/community/", tap: (page) => page.getByRole("button", { name: en["today.verse.shareAsPicture"] }).first().tap() },
     { name: "the atlas of the councils", at: "/councils/", tap: (page) => page.locator(".atlas-door").first().tap(), opened: (page) => sheet(page).locator("svg, img, canvas").first() },
   ];
   const wall = (page) => page.evaluate(() => /We hit a wall|client-side exception|This page couldn.t load/i.test(document.body.innerText));
   const answers = (page) => page.route("**/api/community/posts**", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: JSON.stringify({ posts: [post] }) }));
   const parts = [];
+  // The one whose code is then taken away: the invitation's, and where that is a page of its own a council's.
+  const LOST = builtAsNotFound("/parishes/invite/") ? { at: "/parishes/", by: "[data-invite-friend]", name: "the invitation" } : { at: "/councils/first-nicaea/", by: "[data-council-share]", name: "a council's picture" };
   for (const { name, at, tap, opened = picture } of WINDOWS) {
     const { ctx, page, asked, errors } = await open({ width: 390, height: 844, phone: true });
     page.setDefaultTimeout(12000);
@@ -12505,7 +12508,7 @@ await section(85, async () => {
       await tap(page);
       await opened(page).waitFor({ state: "visible", timeout: 10000 });
       must(!(await wall(page)) && errors.length === 0, `${name} opens at a tap${errors.length ? `: ${errors[0]}` : ""}`);
-      if (at === "/parishes/") parts.push(...asked.slice(before).filter((p) => p.startsWith("/_next/static/chunks/") && p.endsWith(".js")));
+      if (at === LOST.at) parts.push(...asked.slice(before).filter((p) => p.startsWith("/_next/static/chunks/") && p.endsWith(".js")));
     } catch (e) {
       must(false, `${name}: ${firstLine(e)}`);
     }
@@ -12514,15 +12517,15 @@ await section(85, async () => {
 
   // The same window with its own code gone for good: the app loads the page again once, since that may bring it and takes
   // nothing, and at the next tap the page stands and one line says so.
-  must(parts.length > 0, `the invitation's code is fetched by its tap (${parts.length} files)`);
+  must(parts.length > 0, `the code of ${LOST.name} is fetched by its tap (${parts.length} files)`);
   const { ctx, page } = await open({ width: 390, height: 844, phone: true });
   await page.route((url) => parts.includes(url.pathname), (r) => r.abort());
-  await go(page, "/parishes/");
+  await go(page, LOST.at);
   await page.waitForTimeout(1200);
   // A sheet opened or closed changes the address without a load, so what is counted is the page asked for.
   let loads = 0;
   page.on("domcontentloaded", () => loads++);
-  const invite = page.locator("[data-invite-friend]").first();
+  const invite = page.locator(LOST.by).first();
   await invite.tap();
   for (let i = 0; i < 40 && loads === 0; i++) await page.waitForTimeout(250);
   await page.waitForLoadState("load");
@@ -13432,6 +13435,120 @@ await section(93, async () => {
       await ctx.close();
     }
   }));
+});
+
+/*
+ * 94. "Come with me on Sunday" as a page (N28, January 2, 2027), in a build that has it (lib/parishes/comeSwitch.ts). As two
+ * people use it. The one who goes opens it from Find a parish, fills in the hour and the church and sends it. The friend, on
+ * a phone of their own, opens the link, says yes, tells them, opens it again, and opens it once more when the day is over.
+ * What was written reaches nobody else: no request of either phone has a word of it.
+ */
+await section(94, async () => {
+  console.log("\n94. Come with me on Sunday: the one who invites, and the friend");
+  const en = JSON.parse(fs.readFileSync("lib/i18n/messages/en.json", "utf8"));
+  if (builtAsNotFound("/parishes/invite/")) {
+    must(builtAsNotFound("/come/"), "this build has neither of the two pages: their words wait for a priest");
+    return;
+  }
+  const CHURCH = "St. Nicholas Orthodox Church";
+  const WHERE = "12 Church Street, Springfield";
+  const NAME = "Mary";
+  const WEDNESDAY = new Date("2027-01-06T12:00:00Z");
+  const asked = [];
+  const phone = async (now) => {
+    const opened = await open({ width: 390, height: 844, phone: true });
+    await opened.ctx.addInitScript(() => { navigator.share = async (what) => { (window.__sent ??= []).push(what); }; });
+    await opened.page.clock.setFixedTime(now);
+    opened.page.on("request", (r) => asked.push(`${r.url()} ${r.postData() ?? ""}`));
+    opened.sent = () => opened.page.evaluate(() => window.__sent ?? []);
+    opened.words = () => opened.page.evaluate(() => document.querySelector("article.come")?.innerText ?? "");
+    /** What is seen of the head: which of the two drawings, and the title. */
+    opened.head = () => opened.page.evaluate(() => {
+      const seen = (e) => getComputedStyle(e).visibility !== "hidden" && Number(getComputedStyle(e).opacity) > 0.98;
+      const title = document.getElementById("come-title");
+      return { scene: [...document.querySelectorAll(".come-scene")].filter(seen).map((e) => e.dataset.scene).join(", "), title: ([...title.children].find(seen) ?? title).textContent, bars: [...document.querySelectorAll("[data-mobile-topbar], [data-back-bar]")].filter((e) => e.getClientRects().length).length };
+    });
+    return opened;
+  };
+
+  const one = await phone(WEDNESDAY);
+  await go(one.page, "/parishes/");
+  await tap(one.page.locator("[data-invite-friend]").first());
+  await one.page.locator("[data-maker]").waitFor({ timeout: 15000 });
+  await one.page.waitForTimeout(600);
+  const blank = await one.head();
+  const send = one.page.locator("[data-invite-send]");
+  must(blank.scene === "church" && blank.title === en["invite.title"] && blank.bars === 1, `the card on Find a parish opens its page: the church, its title, one top bar (${JSON.stringify(blank)})`);
+  const days = await one.page.locator(".come-part-day[aria-pressed]").evaluateAll((all) => all.map((e) => `${e.innerText.replace(/\s+/g, " ")}${e.getAttribute("aria-pressed") === "true" ? " *" : ""}`));
+  must(days.join("; ") === "Sunday Jan 10 *; Sunday Jan 17", `the two Sundays ahead are there, and the first is chosen (${days.join("; ")})`);
+  must((await send.isDisabled()) && (await one.words()).includes(en["come.needs"]), "nothing can be sent before the hour and the church are in, and the page says so");
+  await tap(one.page.getByRole("button", { name: "10:00 AM", exact: true }));
+  const lines = one.page.locator('.come-form input[type="text"]');
+  for (const [i, text] of [CHURCH, WHERE, NAME].entries()) await lines.nth(i).fill(text);
+  must(await send.isEnabled(), "with both it can");
+  await tap(send);
+  await one.page.locator("[data-invite-sent]").waitFor({ timeout: 8000 });
+  await one.page.waitForTimeout(1600);
+  const [message] = await one.sent();
+  const finish = await one.head();
+  must(finish.scene === "door" && finish.title === en["come.sent"], `sent, it has an end of its own, at the open door (${JSON.stringify(finish)})`);
+  must(message?.text === `${en["invite.title"]}\nSunday, January 10 · 10:00 AM\n${CHURCH}, ${WHERE}` && /^https:\/\/purifyapp\.net\/[a-z/-]+#1[\w-]{40,}$/.test(message?.url ?? ""), `the message says the day, the hour and the church, and its link is whole (${JSON.stringify(message ?? null).slice(0, 160)})`);
+  const hash = `#${String(message?.url).split("#")[1]}`;
+  await tap(one.page.getByRole("link", { name: en["come.look"] }));
+  await one.page.locator('[data-come="open"] [data-come-yes]').waitFor({ timeout: 15000 });
+  await one.page.waitForTimeout(600);
+  const own = await one.words();
+  must(own.includes(en["come.from"].replace("{name}", NAME)) && own.includes(CHURCH) && own.includes(en["come.own"]), "what the friend will see opens from there, with every word of it, and says whose it is");
+  await one.page.screenshot({ path: path.join(SHOTS, "come-own-390.png") });
+  // Next week it is one tap: what was filled in is there again, and the day is the Sunday ahead.
+  await go(one.page, "/parishes/invite/");
+  await one.page.locator("[data-maker] .ui-field").first().waitFor();
+  must((await send.isEnabled()) && (await lines.nth(0).inputValue()) === CHURCH, "opened again, the church and the hour are still there, and it can be sent at once");
+  must(one.errors.length === 0, `no page errors${one.errors.length ? ": " + one.errors.slice(0, 2).join(" | ") : ""}`);
+  await one.ctx.close();
+
+  const friend = await phone(WEDNESDAY);
+  await go(friend.page, `/come/${hash}`);
+  const yes = friend.page.locator("[data-come-yes]");
+  await yes.waitFor({ timeout: 15000 });
+  await friend.page.waitForTimeout(600);
+  const first = await friend.head();
+  const read = await friend.words();
+  const fits = await friend.page.evaluate(() => {
+    const b = document.querySelector("[data-come-yes]").getBoundingClientRect();
+    return { foot: Math.round(b.bottom), room: Math.round(document.querySelector("[data-tab-bar] > div")?.getBoundingClientRect().top ?? innerHeight), wide: document.documentElement.scrollWidth - innerWidth };
+  });
+  must(first.scene === "church" && first.bars === 1 && [en["come.from"].replace("{name}", NAME), "Sunday · 10:00 AM", CHURCH, WHERE, en["come.there"]].every((w) => read.includes(w)), "the friend's phone shows who asks, the day, the hour, the church, and what happens there");
+  must(fits.foot <= fits.room && fits.wide <= 0, `the whole question stands on the first screen, the answer too (${JSON.stringify(fits)})`);
+  await tap(yes);
+  await friend.page.waitForTimeout(1600);
+  const at = await friend.head();
+  must(at.scene === "door" && at.title === en["come.see"], `yes: the church has come near, and its door stands open (${JSON.stringify(at)})`);
+  await friend.page.screenshot({ path: path.join(SHOTS, "come-yes-390.png") });
+  await tap(friend.page.locator("[data-come-tell]"));
+  await friend.page.waitForTimeout(300);
+  must((await friend.sent())[0]?.text === "I'll come. See you on Sunday, January 10 at 10:00 AM.", "the one who asked is told in the friend's own message");
+  await go(friend.page, `/come/${hash}`);
+  await friend.page.locator("[data-come-tell]").waitFor({ timeout: 15000 });
+  const again = await friend.page.evaluate(() => ({ at: document.querySelector("article.come").dataset.at, walks: document.querySelector("article.come").hasAttribute("data-walk") }));
+  must(again.at === "door" && !again.walks, `opened again, it stands at the door already (${JSON.stringify(again)})`);
+  await tap(friend.page.locator("[data-come-back]"));
+  await friend.page.waitForTimeout(1100);
+  must((await friend.head()).scene === "church" && !(await friend.page.evaluate(() => localStorage.getItem("purify:coming"))), "and a friend who cannot come after all takes it back, and nothing of it is kept");
+  // A letter lost on the way, and the day after.
+  await go(friend.page, `/come/${hash.slice(0, -3)}`);
+  await friend.page.locator('[data-come="broken"]').waitFor({ timeout: 15000 });
+  must((await friend.words()).includes(en["come.broken"]), "a link that lost a part says so");
+  must(friend.errors.length === 0, `no page errors${friend.errors.length ? ": " + friend.errors.slice(0, 2).join(" | ") : ""}`);
+  await friend.ctx.close();
+  const late = await phone(new Date("2027-01-11T12:00:00Z"));
+  await go(late.page, `/come/${hash}`);
+  await late.page.locator('[data-come="passed"]').waitFor({ timeout: 15000 });
+  const closed = await late.page.evaluate(() => document.body.innerText);
+  must(closed.includes(en["come.passed"]) && ![NAME, CHURCH, WHERE, "10:00"].some((w) => closed.includes(w)), "the day after it is closed, and nothing that was written is on it");
+  await late.ctx.close();
+  const told = asked.filter((r) => [NAME, "Nicholas", "Springfield", hash.slice(1, 30)].some((w) => decodeURIComponent(r.split("#")[0]).includes(w)));
+  must(asked.length > 20 && told.length === 0, `none of the ${asked.length} things the three phones asked for has a word of it${told.length ? ` (${told.slice(0, 2).join(" | ").slice(0, 200)})` : ""}`);
 });
 
 await browser.close();

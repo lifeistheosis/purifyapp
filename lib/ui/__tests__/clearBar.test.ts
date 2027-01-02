@@ -64,6 +64,7 @@ const NAME_FIRST: Record<string, string> = {
   "app/(app)/prayers/today/loading.tsx": "Today's outline has no words: its bar looks to one unseen line, and stays clear",
   "app/(app)/saints/[slug]/page.tsx": "the saint's name opens the head (components/saints/SaintHero.tsx)",
   "app/(app)/campaigns/detail/page.tsx": "the campaign's title opens the head (components/campaigns/CampaignPage.tsx)",
+  "app/(app)/parishes/invite/page.tsx": "the invitation's title opens the head (components/parishes/come/InviteMaker.tsx)",
   "app/(app)/plans/[id]/page.tsx": "the plan's name is the only words on its picture (components/plans/PlanHead.tsx; the fifteen screens' round 3)",
 };
 
@@ -73,6 +74,8 @@ const FIRST_WORDS: Record<string, { file: string; drawn: RegExp }> = {
   "app/(app)/councils/[slug]/page.tsx": { file: "app/(app)/councils/[slug]/page.tsx", drawn: /<p id="council-ordinal"[^>]*>\s*<T k=\{ordinalKey\(c\)\} \/>/ },
   "app/(app)/theology/path/[subject]/page.tsx": { file: "app/(app)/theology/path/[subject]/page.tsx", drawn: /<p\s+id="step-kicker"[\s\S]*?\{stepNumeral\(step\.n\)\}/ },
   "app/(app)/theology/[topic]/page.tsx": { file: "components/theology/TopicReader.tsx", drawn: /firstId=\{epigraph \? DOCTRINE_FIRST_WORDS : undefined\}[\s\S]*?id=\{epigraph \? undefined : DOCTRINE_FIRST_WORDS\}/ },
+  // The friend's page: who invites stands above "Come with me on Sunday" (N28).
+  "app/(app)/come/page.tsx": { file: "components/parishes/come/ComePage.tsx", drawn: /<p id="come-first" className="come-from">/ },
   // The gift's caption under the cards comes before its ticket's eyebrow and name.
   "app/(app)/gift/page.tsx": { file: "components/gifts/OrderGiftClient.tsx", drawn: /<p id="gift-caption" className="gift-caption[^"]*">\{t\("orderGift\.caption"\)\}<\/p>/ },
   // The gift card's pages (2.0): the ticket's head, its eyebrow above the name, comes first.
