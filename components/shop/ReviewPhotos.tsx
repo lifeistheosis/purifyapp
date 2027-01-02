@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import { Close } from "@/components/ui/icons/Close";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { useGoesSoftly } from "@/lib/ui/goesSoftly";
+import { useKeepFocus } from "@/lib/ui/keepFocus";
 import { lockBodyScroll, unlockBodyScroll } from "@/lib/ui/overlay";
 import { ChevronLeft } from "@/components/ui/icons/ChevronLeft";
 
@@ -65,7 +66,8 @@ function PhotoLightbox({
   const { t } = useTranslate();
   const many = photos.length > 1;
   const touchX = useRef<number | null>(null);
-  const here = useGoesSoftly<HTMLDivElement>();
+  const root = useRef<HTMLDivElement>(null);
+  const here = useGoesSoftly<HTMLDivElement>(root);
 
   const step = useCallback(
     (delta: number) => {
@@ -88,14 +90,18 @@ function PhotoLightbox({
     };
   }, [onClose, step, many]);
 
+  // The keys go in, stay in, and come back to the photo that was tapped (lib/ui/keepFocus.ts).
+  useKeepFocus(true, root);
+
   if (typeof document === "undefined") return null;
   return createPortal(
     <div
       ref={here}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-label={`Photo ${index + 1} of ${photos.length}`}
-      className="photo-comes fixed inset-0 z-[110] flex items-center justify-center bg-page"
+      className="photo-comes outline-none fixed inset-0 z-[110] flex items-center justify-center bg-page"
       onTouchStart={(e) => {
         touchX.current = e.touches[0]?.clientX ?? null;
       }}

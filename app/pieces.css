@@ -639,6 +639,16 @@ html[data-look="nightsky"],
   background: var(--sheet-on);
   color: var(--ink);
  }
+ /* A card sheet on a tablet and a computer: lifted off the edge, round at every corner. Not on a phone on its side, which is as
+    wide (components/ui/Sheet.tsx asks lib/ui/viewport.ts: the height here is the keys' too while they are up). */
+ @media (min-width: 768px) {
+  .ui-sheet.ui-lifted {
+   margin-bottom: 24px;
+   border: 1px solid var(--line);
+   border-radius: 28px;
+   box-shadow: var(--shadow-float);
+  }
+ }
  .ui-handle {
   display: block;
   width: 36px;
