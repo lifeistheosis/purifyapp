@@ -12,6 +12,7 @@ import { faceLabelSize } from "@/lib/councils/faceLabel";
 import { forgetFather, keepFather, useFatherKept } from "@/lib/councils/fatherShown";
 import { cameBack } from "@/lib/ui/scrollReset";
 import { useHeldPlace, useNoShrink } from "@/lib/ui/useHeldPlace";
+import { usePlainWords } from "@/lib/clarity/level";
 import type { CouncilFace } from "@/lib/councils/fathers";
 import { avifFor } from "@/lib/media/streamed";
 import type { SaintPicture } from "@/lib/today/saintFaces";
@@ -35,8 +36,10 @@ import type { SaintPicture } from "@/lib/today/saintFaces";
  * back (build 93 note 1; lib/councils/fatherShown.ts): the row does not
  * begin again at its first Father under them. A fresh visit does.
  */
-export function CouncilFathers({ fathers }: { fathers: CouncilFace[] }) {
+export function CouncilFathers({ fathers, titleKey = "study.councils.fathersAssociated" }: { fathers: (CouncilFace & { plain?: string })[]; titleKey?: string }) {
   const { t } = useTranslate();
+  // With the plain words (2.1, N39) the card says who he was, in the place of his part in the council's own terms.
+  const plain = usePlainWords();
   const pathname = usePathname() ?? "";
   // What the reader has tapped on this visit; before that, the Father they
   // had chosen when they left, if they have come back.
@@ -66,7 +69,7 @@ export function CouncilFathers({ fathers }: { fathers: CouncilFace[] }) {
       <span lang="en" dir="ltr" className="block min-w-0 flex-1">
         <span className="block font-heading text-body font-semibold leading-[1.2] text-ink">{f.name}</span>
         {f.byname ? <span className="mt-0.5 block font-sans text-detail leading-snug text-quiet">{f.byname}</span> : null}
-        <span className="mt-2 block font-sans text-caption leading-[1.45] text-ink">{f.role}</span>
+        <span className="mt-2 block font-sans text-caption leading-[1.45] text-ink">{(plain && f.plain) || f.role}</span>
       </span>
     </span>
   );
@@ -76,7 +79,7 @@ export function CouncilFathers({ fathers }: { fathers: CouncilFace[] }) {
   return (
     <section aria-labelledby="council-fathers" data-council-fathers="" className="mt-7">
       <h2 id="council-fathers" className="text-title-sm leading-tight text-ink">
-        {t("study.councils.fathersAssociated")}
+        {t(titleKey)}
       </h2>
       <div ref={cardPlace} className="mt-3" aria-live="polite">
         {f.href ? (
@@ -88,7 +91,7 @@ export function CouncilFathers({ fathers }: { fathers: CouncilFace[] }) {
         )}
       </div>
       {fathers.length > 1 ? (
-        <ul className="mt-4 grid grid-cols-6 gap-y-3 md:max-w-[440px]" aria-label={t("study.councils.fathersAssociated")}>
+        <ul className="mt-4 grid grid-cols-6 gap-y-3 md:max-w-[440px]" aria-label={t(titleKey)}>
           {fathers.map((x, i) => {
             const on = i === shown;
             return (

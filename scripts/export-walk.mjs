@@ -11802,14 +11802,15 @@ await section(75, async () => {
   const there = seven.filter((p) => fs.existsSync(path.join(OUT, p)));
   must(seven.length === 7 && there.length === 7, `the export carries the seven councils' pictures (${there.length} of ${seven.length} in out/)`);
 
+  // In a test build each is a card under its question (section 98), held to the same.
   // Each of the seven bands brought into view in turn, so the four below the
   // first screen are asked for, then read: its picture's layer, the picture
   // drawn and from where, and what lies where the picture would be.
   const bands = async (page) => {
-    await page.waitForSelector("#councils-title ~ ul > li > a", { timeout: 20000 });
-    const count = await page.locator("#councils-title ~ ul > li > a").count();
+    await page.waitForSelector("#councils-title ~ :is(ul, ol) > li > a", { timeout: 20000 });
+    const count = await page.locator("#councils-title ~ :is(ul, ol) > li > a").count();
     for (let i = 0; i < count; i++) {
-      await page.evaluate((k) => document.querySelectorAll("#councils-title ~ ul > li > a")[k].scrollIntoView({ block: "center", behavior: "instant" }), i);
+      await page.evaluate((k) => document.querySelectorAll("#councils-title ~ :is(ul, ol) > li > a")[k].scrollIntoView({ block: "center", behavior: "instant" }), i);
       await page.waitForTimeout(350);
     }
     await page.waitForTimeout(1200);
@@ -11817,7 +11818,7 @@ await section(75, async () => {
     for (let i = 0; i < count; i++) {
       out.push(
         await page.evaluate((k) => {
-          const a = document.querySelectorAll("#councils-title ~ ul > li > a")[k];
+          const a = document.querySelectorAll("#councils-title ~ :is(ul, ol) > li > a")[k];
           a.scrollIntoView({ block: "center", behavior: "instant" });
           const layer = a.querySelector("[data-band-picture]");
           const img = layer?.querySelector("img") ?? null;
@@ -11837,8 +11838,8 @@ await section(75, async () => {
             layer: !!layer,
             drawn: !!img && img.complete && img.naturalWidth > 0,
             src: img?.currentSrc ?? "",
-            named: (a.querySelector("h2")?.textContent ?? "").trim().length > 0 && (a.querySelector(".line-clamp-2")?.textContent ?? "").trim().length > 0,
-            bare: !!at && a.contains(at) && !at.closest("[data-band-picture]") && seen(at) === ground,
+            named: (a.querySelector("h2, .council-card-asks")?.textContent ?? "").trim().length > 0 && (a.querySelector(".line-clamp-2, small")?.textContent ?? "").trim().length > 0,
+            bare: !!at && a.contains(at) && !at.closest("[data-band-picture]") && (seen(at) === ground || (a.matches(".council-card") && seen(at) === getComputedStyle(a).backgroundColor)),
             under: at ? `${at.tagName.toLowerCase()}${at.closest("[data-band-picture]") ? " in the picture's layer" : ""} ${seen(at)}` : "nothing",
           };
         }, i),
@@ -13916,7 +13917,145 @@ await section(97, async () => {
   }
 });
 
-// Section 98: the page of Purify Plus (the update notes' N72), and what lies under its prices. On January 2, 2027, from 1024
+// 98. The councils in plain words (2.1, N39), in a test build alone until his priest has read them. The list says what a council
+// is and asks the question each of the seven answered; a council's page begins with the short answer; a hard word opens its note
+// under the paragraph, one at a time, and the text above it never moves; and the row "In plain words" puts all of it away, for
+// every council at once. It is on for everyone, and off for who has said that they are Orthodox.
+// lib/clarity/__tests__/notes.test.ts holds the source.
+await section(98, async () => {
+  console.log("\n98. The councils in plain words");
+  const ONE = "/councils/first-nicaea/";
+  const read = (page) =>
+    page.evaluate(() => ({
+      row: document.querySelector("[data-plain-words]")?.dataset.plainWords ?? "",
+      answer: document.querySelector("[data-council-plain]")?.textContent?.trim().length ?? 0,
+      words: document.querySelectorAll("[data-hard-word]").length,
+      notes: document.querySelectorAll(".hard-note").length,
+      wide: document.documentElement.scrollWidth - innerWidth,
+      waits: /review/i.test(document.querySelector("main")?.textContent ?? ""),
+    }));
+  const turned = (page, to) => page.waitForFunction((t) => document.querySelector("[data-plain-words]")?.dataset.plainWords === t, to, { timeout: 15000 }).catch(() => {});
+
+  for (const [width, height, phone, lang, letters] of [
+    [390, 844, true],
+    [360, 740, true],
+    [844, 390, true],
+    [834, 1194, true],
+    [390, 844, true, "ar"],
+    [390, 844, true, null, "1.5"],
+  ]) {
+    const set = { ...(lang ? { "purify:locale": lang } : {}), ...(letters ? { "purify:textscale": letters } : {}) };
+    const { ctx, page, errors } = await open({ width, height, phone, set });
+    const at = `${width}x${height}${lang ? `, ${lang}` : ""}${letters ? `, letters at ${letters}` : ""}`;
+    await go(page, "/councils/");
+    if (!(await page.locator("[data-council-card]").count())) {
+      console.log("  --  not a test build: the councils' list is the old one (section 75)");
+      await ctx.close();
+      return;
+    }
+    const list = await page.evaluate(() => ({
+      asks: [...document.querySelectorAll("[data-council-card] .council-card-asks")].map((e) => e.textContent.trim()),
+      over: [...document.querySelectorAll("[data-council-card]")].filter((a) => {
+        const words = a.querySelector(".council-card-words").getBoundingClientRect();
+        const picture = a.querySelector(".council-card-picture").getBoundingClientRect();
+        return words.left < picture.right - 1 && words.right > picture.left + 1 && words.top < picture.bottom - 1 && words.bottom > picture.top + 1;
+      }).length,
+      rows: [...document.querySelectorAll("[data-council-row]")].filter((a) => a.querySelector(".ui-words small")?.textContent.trim()).length,
+      wide: document.documentElement.scrollWidth - innerWidth,
+    }));
+    must(list.asks.length === 7 && new Set(list.asks).size === 7 && list.over === 0 && list.rows === 12 && list.wide <= 0, `${at}: the seven are seven questions, no word on an icon, and the twelve local ones say what each was about (${list.asks.length}, ${list.over} over, ${list.rows}, ${list.wide}px over)`);
+    await page.screenshot({ path: path.join(SHOTS, `councils-plain-${width}${lang ?? ""}${letters ?? ""}.png`) });
+
+    await tap(page.locator('[data-council-card="first-nicaea"]'));
+    await page.waitForFunction((to) => location.pathname === to && document.querySelector("[data-council-plain]"), ONE, { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(900);
+    const first = await read(page);
+    must(first.row === "on" && first.answer > 200 && first.words > 15 && first.notes === 0 && first.wide <= 0 && !first.waits, `${at}: a council begins with its short answer, and its hard words are marked, none of them open (${first.answer} letters, ${first.words} words, ${first.wide}px over)`);
+
+    // A word opens its note under its own paragraph, and the word stays where it was under the finger.
+    const word = page.locator("[data-hard-word]").nth(2);
+    await word.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    await page.waitForTimeout(400);
+    const from = await word.evaluate((e) => e.getBoundingClientRect().top);
+    await word.click({ position: { x: 8, y: 8 } });
+    await page.waitForSelector(".hard-note", { timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(900);
+    const open1 = await word.evaluate((e) => {
+      const note = document.querySelector(".hard-note");
+      const mine = document.getElementById(e.getAttribute("aria-controls"));
+      const box = note?.getBoundingClientRect();
+      return { top: e.getBoundingClientRect().top, open: e.getAttribute("aria-expanded"), n: document.querySelectorAll(".hard-note").length, mine: Boolean(mine && note && mine.contains(note)), seen: Boolean(box && box.bottom <= innerHeight && box.top > 0), wide: document.documentElement.scrollWidth - innerWidth };
+    });
+    must(open1.open === "true" && open1.n === 1 && open1.mine && Math.abs(open1.top - from) <= (open1.seen ? 400 : 1) && open1.seen && open1.wide <= 0, `${at}: a hard word opens its note under its own paragraph, whole on the screen (${open1.n} open, the word moved ${Math.round(open1.top - from)}px)`);
+    await page.screenshot({ path: path.join(SHOTS, `councils-note-${width}${lang ?? ""}${letters ?? ""}.png`) });
+    await word.click({ position: { x: 8, y: 8 } });
+    await page.waitForFunction(() => !document.querySelector(".hard-note"), null, { timeout: 5000 }).catch(() => {});
+    must((await read(page)).notes === 0, `${at}: a second tap puts it away`);
+
+    // The switch puts all of it away, and the next council knows.
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.waitForTimeout(300);
+    await tap(page.locator("[data-plain-words] [role=switch]"));
+    await turned(page, "off");
+    await page.waitForTimeout(700);
+    const off = await read(page);
+    must(off.row === "off" && off.answer === 0 && off.words === 0 && off.wide <= 0, `${at}: the switch leaves the account alone, with no mark in it (${off.row}, ${off.answer} letters, ${off.words} words)`);
+    await go(page, "/councils/gangra/");
+    await turned(page, "off");
+    const next = await read(page);
+    must(next.row === "off" && next.words === 0, `${at}: and the next council knows (${next.row}, ${next.words} words)`);
+    must(errors.length === 0, `${at}: no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+
+  // Whoever has said that they are Orthodox has the account alone, and can ask for the plain words with one tap.
+  {
+    const { ctx, page } = await open({ width: 390, height: 844, phone: true, set: { "purify:level": "practicing" } });
+    await go(page, ONE);
+    await turned(page, "off");
+    await page.waitForTimeout(500);
+    const was = await read(page);
+    await tap(page.locator("[data-plain-words] [role=switch]"));
+    await turned(page, "on");
+    await page.waitForTimeout(700);
+    const now = await read(page);
+    must(was.row === "off" && was.answer === 0 && was.words === 0 && now.row === "on" && now.answer > 200 && now.words > 15, `a reader who is Orthodox has the account alone, and one tap explains it (${was.words}, then ${now.words} words)`);
+    await ctx.close();
+  }
+
+  // Every council's page has its words, and a note's own door opens the page it names.
+  {
+    const { ctx, page, errors } = await open({ width: 390, height: 844, phone: true });
+    await go(page, "/councils/");
+    const all = await page.evaluate(() => [...document.querySelectorAll("[data-council-card], [data-council-row]")].map((a) => a.getAttribute("href")));
+    const bare = [];
+    for (const href of all) {
+      await go(page, href);
+      await turned(page, "on");
+      await page.waitForTimeout(150);
+      const r = await read(page);
+      if (r.words < 3 || r.wide > 0 || r.waits) bare.push(`${href}: ${r.words} words, ${r.wide}px over${r.waits ? ", speaks of a review" : ""}`);
+    }
+    must(all.length === 19 && bare.length === 0, `all nineteen councils have their hard words marked, and none says that a text awaits review (${bare.slice(0, 3).join("; ") || all.length})`);
+    await go(page, ONE);
+    await turned(page, "on");
+    const word = page.locator('[data-hard-word="arianism"]');
+    await word.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    await page.waitForTimeout(300);
+    await word.click();
+    const door = page.locator(".hard-note a");
+    await door.waitFor({ timeout: 5000 }).catch(() => {});
+    const to = (await door.getAttribute("href").catch(() => null)) ?? "";
+    await page.waitForTimeout(700);
+    await tap(door);
+    await page.waitForFunction((t) => t && location.pathname.startsWith(t), to, { timeout: 15000 }).catch(() => {});
+    must(to.length > 1 && new URL(page.url()).pathname.startsWith(to), `a note's door opens the page that says more (${to})`);
+    must(errors.length === 0, `no page errors${errors.length ? ": " + errors.slice(0, 2).join(" | ") : ""}`);
+    await ctx.close();
+  }
+});
+
+// Section 99: the page of Purify Plus (the update notes' N72), and what lies under its prices. On January 2, 2027, from 1024
 // wide, the price, the renewal line, Restore, Terms and Privacy stood see-through over the pictures of the parts. So every word
 // of the plans' foot is asked what its ground is, at the top of the page and with the parts passing: the foot's own while it is
 // held over them, or, where it stands in a column of its own, that column's. What the stores ask to see is in sight each time,
@@ -13924,7 +14063,7 @@ await section(97, async () => {
 // line there is one plain ground down to its edge, inside its round corners. On a tablet the parts were seen there as a
 // hairline, and its foot stood out of the corners. The phone's store is stood in for (scripts/lib/phone-store.mjs),
 // and so is the reader (scripts/lib/phone-reader.mjs).
-await section(98, async () => {
+await section(99, async () => {
   console.log("\n98. The page of Purify Plus, and what lies under its prices");
   const { phoneStore } = await import("./lib/phone-store.mjs");
   const { default: sharp } = await import("sharp");
