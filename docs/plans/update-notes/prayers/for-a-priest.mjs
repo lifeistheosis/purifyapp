@@ -2,7 +2,7 @@
 //
 //   node docs/plans/update-notes/prayers/for-a-priest.mjs [<out.pdf>]
 //
-// The words are read out of newcomer-words.json, councils.md, councils-notes.json and history.md, so the paper says what
+// The words are read out of newcomer-words.json, councils.md, data/clarity/councils.json and history.md, so the paper says what
 // they say and nothing else: after a change there, run it again. Made from the kit (docs/brand/design-kit.md), in the look
 // of the earlier papers for a priest (docs/plans/v2.1/side-by-side/priest-sheet.mjs). It holds no name.
 
@@ -16,11 +16,11 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../../../..");
 const read = (...p) => readFileSync(join(...p), "utf8");
 const words = JSON.parse(read(HERE, "newcomer-words.json"));
-const notes = JSON.parse(read(HERE, "councils-notes.json")).notes.filter((n) => n.priest);
+const notes = JSON.parse(read(ROOT, "data/clarity/councils.json")).notes.filter((n) => n.priest);
 const councils = read(HERE, "councils.md");
 const history = read(HERE, "history.md");
 
-const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/'/g, "’").replace(/\bSt (?=\p{Lu})/gu, "St\u00a0");
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/'/g, "’").replace(/\bSt\.? (?=\p{Lu})/gu, "St.\u00a0");
 const plain = (s) => s.replace(/\s*\*\(as it is\)\*/g, "").trim();
 const between = (text, from, to) => {
   const a = text.indexOf(from);
