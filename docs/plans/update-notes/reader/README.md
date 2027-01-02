@@ -129,7 +129,7 @@ In John 1:1 Strong's line ends with "the Divine Expression (i.e. Christ)". Dodso
 
 His words, December 29: "i want the Bible book & chapter design revamped/remade". On January 2, with Android 123: "I do remember putting certain things to be changed, as in fully revamped, and on this build I unfortunately still see it the same."
 
-![Android 123's picker, and the new one: as it opens, another book, and the field](img/n4-picker.jpg)
+![On Hebrews 11, Android 123 and the new one; then Ephesians, in both; then the field, before a word is typed](img/n4-picker.jpg)
 
 | His line | |
 |---|---|

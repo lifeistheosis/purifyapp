@@ -5,7 +5,7 @@
     {
       "say": "New: tap the field, and it shows where you were last in each book",
       "open": "/bible/romans/8/",
-      "do": [["tap", "^Pick a chapter"], ["wait", 1000], ["tap", "^Search the Bible$"], ["wait", 900]],
+      "do": [["tap", "^Pick a chapter"], ["wait", 1000], ["tap", "css:.bp-find input"], ["wait", 900]],
       "store": {
         "purify:bible:places": "{\"john\":[3,16,36,1798700000000],\"psalms\":[50,10,21,1798600000000],\"luke\":[10,27,42,1798500000000],\"genesis\":[22,8,24,1798400000000],\"1-corinthians\":[13,4,13,1798300000000]}"
       },
