@@ -108,7 +108,7 @@ export function CalendarGrid({
         {weekdayNames(locale).map((d) => (
           <div
             key={d}
-            className="min-w-0 truncate border-r border-b border-line py-1.5 font-sans text-caption font-semibold tracking-normal text-accent text-center"
+            className="min-w-0 truncate border-r border-b border-line py-1.5 font-sans text-caption font-semibold tracking-normal text-quiet text-center"
           >
             {d}
           </div>

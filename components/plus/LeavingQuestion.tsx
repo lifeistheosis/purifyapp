@@ -59,14 +59,14 @@ export function LeavingQuestion({
     <Sheet open={open} onClose={onClose} title={answered ? w.thanks : w.title} bodyClassName="space-y-4">
       {answered ? (
         <div className="space-y-5 pb-2" data-leaving="thanks">
-          <p className="font-sans text-ui text-paper/80">{w.endsOn(endsOn)}</p>
+          <p className="font-sans text-ui text-ink">{w.endsOn(endsOn)}</p>
           <Button variant="inverse" className="min-h-11 w-full" onClick={onClose}>
             {w.done}
           </Button>
         </div>
       ) : (
         <div className="space-y-4 pb-2" data-leaving="question">
-          <p className="font-sans text-detail text-paper/70">{w.lead}</p>
+          <p className="font-sans text-detail text-quiet">{w.lead}</p>
           <ul className="space-y-0.5">
             {LEAVING_REASONS.map((r) => (
               <ChoiceRow
@@ -77,12 +77,12 @@ export function LeavingQuestion({
                   onAnswer(r);
                 }}
               >
-                <span className="min-w-0 flex-1 font-sans text-ui text-paper">{w.reasons[r]}</span>
+                <span className="min-w-0 flex-1 font-sans text-ui text-ink">{w.reasons[r]}</span>
               </ChoiceRow>
             ))}
           </ul>
           <div className="flex justify-center">
-            <button type="button" onClick={onClose} className="inline-flex min-h-11 items-center px-4 font-sans text-detail text-paper/70 underline-offset-4 hover:underline">
+            <button type="button" onClick={onClose} className="inline-flex min-h-11 items-center px-4 font-sans text-detail text-quiet underline-offset-4 hover:underline">
               {w.notNow}
             </button>
           </div>

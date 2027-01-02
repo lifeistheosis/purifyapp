@@ -133,7 +133,7 @@ export function AccountMenu({
         aria-current={lit ? "page" : undefined}
         className={cn(
           "hit-44 relative inline-flex rounded-full p-[2px] ring-1 transition-shadow duration-150",
-          lit ? "ring-paper/70" : "ring-transparent hover:ring-paper/40",
+          lit ? "ring-ink" : "ring-transparent hover:ring-quiet",
         )}
       >
         <ReaderAvatar name={name} picture={picture} size={32} />
@@ -163,7 +163,7 @@ export function AccountMenu({
                 role="menuitem"
                 className={cn(
                   "flex min-h-11 items-center gap-2 px-4 py-2 font-sans text-ui font-medium transition-colors duration-150",
-                  here ? "text-paper" : "text-paper/75 hover:text-paper hover:bg-white/[0.04]",
+                  here ? "text-ink" : "text-quiet hover:text-ink hover:bg-fill",
                 )}
               >
                 {row.check ? <PlusCheck size={13} /> : null}

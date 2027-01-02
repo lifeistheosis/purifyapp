@@ -59,13 +59,13 @@ export function PlanTodayCard({
   return (
     <>
       <section aria-labelledby="plan-today" data-plan-today="" className="ui-card mt-5">
-        <p className="font-sans text-caption font-semibold text-paper/55">{t("plans.dayOf", { day: dayNumber, total })}</p>
-        <h2 id="plan-today" className="mt-1.5 text-balance text-heading leading-[1.1] text-paper">
+        <p className="font-sans text-caption font-semibold text-quiet">{t("plans.dayOf", { day: dayNumber, total })}</p>
+        <h2 id="plan-today" className="mt-1.5 text-balance text-heading leading-[1.1] text-ink">
           {reference}
         </h2>
         {guide?.intro ? (
           <p
-            className="mt-3 max-w-[60ch] font-sans text-ui leading-[1.65] text-paper/75"
+            className="mt-3 max-w-[60ch] font-sans text-ui leading-[1.65] text-quiet"
             // A number in the intro leads to its line, which is folded under
             // the card: it is opened before the browser goes to it.
             onClickCapture={(e) => {
@@ -78,7 +78,7 @@ export function PlanTodayCard({
             {marked(guide.intro, guide.introSources, PLAN_SOURCE)}
           </p>
         ) : null}
-        {guide?.english && guide.intro ? <p className="mt-2 font-sans text-caption text-paper/55">{t("plans.englishForNow")}</p> : null}
+        {guide?.english && guide.intro ? <p className="mt-2 font-sans text-caption text-quiet">{t("plans.englishForNow")}</p> : null}
         <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
           <button
             type="button"
@@ -96,7 +96,7 @@ export function PlanTodayCard({
               </span>
             ) : null}
           </button>
-          {minutes ? <span className="font-sans text-caption text-paper/55">{t("prayers.reader.aboutMin", { min: minutes })}</span> : null}
+          {minutes ? <span className="font-sans text-caption text-quiet">{t("prayers.reader.aboutMin", { min: minutes })}</span> : null}
         </div>
       </section>
       {/* Where the lines the intro quotes stand (1.8): a number where each is,
@@ -113,7 +113,7 @@ export function PlanTodayCard({
               setSourcesSnap(false);
               setSourcesOpen((v) => !v);
             }}
-            className="tap-press inline-flex min-h-11 items-center gap-1.5 font-sans text-caption font-semibold text-paper/55 hover:text-paper"
+            className="tap-press inline-flex min-h-11 items-center gap-1.5 font-sans text-caption font-semibold text-quiet hover:text-ink"
           >
             {t("cite.sources")}
             <ChevronDown size={14} className={cn("motion-safe:transition-transform", sourcesOpen && "rotate-180")} />

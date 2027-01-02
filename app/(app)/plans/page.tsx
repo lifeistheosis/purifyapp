@@ -19,13 +19,13 @@ export default function PlansPage() {
   return (
     <>
       <MobileTopBar titleKey="plans.title" back backFallback="/bible" revealTitleOn="plans-title" />
-      <section className="min-h-screen bg-night px-5 pt-8 md:px-8 md:pt-14" aria-labelledby="plans-title">
+      <section className="min-h-screen bg-page px-5 pt-8 md:px-8 md:pt-14" aria-labelledby="plans-title">
         <div className="mx-auto w-full max-w-[760px]">
           <header>
-            <h1 id="plans-title" className="text-title leading-[1.12] text-paper md:text-heading">
+            <h1 id="plans-title" className="text-title leading-[1.12] text-ink md:text-heading">
               <T k="plans.title" />
             </h1>
-            <p className="mt-2 max-w-[60ch] font-sans text-detail leading-[1.6] text-paper/55">
+            <p className="mt-2 max-w-[60ch] font-sans text-detail leading-[1.6] text-quiet">
               <T k="plans.lede" />
             </p>
           </header>

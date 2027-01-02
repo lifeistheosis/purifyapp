@@ -74,7 +74,7 @@ export default async function CreedPage() {
       >
         <div data-creed-page="">
           {/* The key: the words of Nicaea plain, the words Constantinople added lit. */}
-          <p className="mt-5 flex flex-wrap items-baseline gap-x-5 gap-y-2 font-sans text-ui text-paper/72">
+          <p className="mt-5 flex flex-wrap items-baseline gap-x-5 gap-y-2 font-sans text-ui text-quiet">
             <span>
               <T k="creed.nicaea" />
             </span>
@@ -91,12 +91,12 @@ export default async function CreedPage() {
               <li key={a.n} className="flex gap-4" data-creed-article={a.n}>
                 <span
                   aria-hidden
-                  className="w-6 shrink-0 pt-[0.42em] text-end font-sans text-caption font-semibold tabular-nums text-paper/50"
+                  className="w-6 shrink-0 pt-[0.42em] text-end font-sans text-caption font-semibold tabular-nums text-quiet"
                 >
                   {a.n}
                 </span>
                 {/* The Creed's words are its English; they read left to right under Arabic and Urdu (build 90 note 4). */}
-                <p lang="en" dir="ltr" className="min-w-0 font-serif text-read leading-[1.7] text-paper/80">
+                <p lang="en" dir="ltr" className="min-w-0 font-serif text-read leading-[1.7] text-ink">
                   {a.pieces.map((p, i) =>
                     p.from === "first-constantinople" ? (
                       <mark key={i} className="creed-added">
@@ -122,7 +122,7 @@ export default async function CreedPage() {
                   <Link href={`/councils/${s.council}/${s.document}`} className="ui-row">
                     <CouncilMark slug={s.council} />
                     <span className="min-w-0 flex-1">
-                      <span lang="en" dir="ltr" className="block font-heading text-body font-semibold leading-[1.3] text-paper/92 rtl:text-right">
+                      <span lang="en" dir="ltr" className="block font-heading text-body font-semibold leading-[1.3] text-ink rtl:text-right">
                         {s.title}
                       </span>
                       <span className="mt-0.5 block font-sans text-ui text-quiet">

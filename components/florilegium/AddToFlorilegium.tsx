@@ -82,7 +82,7 @@ export function AddToFlorilegium({ item }: { item: FlorilegiumItemInput }) {
         // doctrine's quotation keeps Source from Gather (components/theology/
         // TopicReader.tsx; the owner's note 22 of build 80).
         data-gather=""
-        className="tap-press hit-44 inline-flex items-baseline gap-3 font-sans text-caption text-paper/82 transition-colors hover:text-paper"
+        className="tap-press hit-44 inline-flex items-baseline gap-3 font-sans text-caption text-ink"
       >
         {t("study.gather")}
         {plusAllowed === false ? (

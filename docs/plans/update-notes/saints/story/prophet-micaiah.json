@@ -5,13 +5,14 @@
     {
       "title": "The Prophet Micaiah",
       "day": "January 5",
-      "text": "Four hundred prophets tell the king what he wants to hear. One prophet is not there, and the king knows why."
+      "text": "Four hundred prophets tell the king what he wants to hear. One prophet is not there, and the king knows why.",
+      "gloss": "Prophet: someone who tells people what God says"
     },
     {
-      "text": "He is Ahab of Israel, more than eight hundred years before Christ. He wants a city back. Shall I go to war? he asks. Go, they all say, and God will give it to you."
+      "text": "The king is Ahab of Israel, over eight hundred years before Christ. He wants a city back. Shall I go to war? he asks. Go, they all say, and God will give it to you."
     },
     {
-      "text": "Is there no other prophet? asks his friend, the king of Judah. There is one, says Ahab, “but I hate him, for he does not speak good of me, but only evil ...”",
+      "text": "Is there no prophet of the Lord here? asks his friend, the king of Judah. There is one, says Ahab, “but I hate him, for he does not speak good of me, but only evil ...”",
       "cite": { "kind": "scripture", "book": "1-kings", "chapter": 22, "from": 8 }
     },
     {
@@ -22,16 +23,17 @@
     },
     {
       "scene": "flock",
-      "text": "He answers: “I saw all Israel scattered on the mountains as a flock without a shepherd ...” The shepherd is the king. He will not come back from the war.",
+      "text": "Micaiah answers: “I saw all Israel scattered on the mountains as a flock without a shepherd ...” The shepherd is the king. He will not come back from the war.",
       "cite": { "kind": "scripture", "book": "1-kings", "chapter": 22, "from": 17 }
     },
     {
       "scene": "prison",
-      "text": "A prophet strikes him in the face. Ahab has him locked up, on bread and water, until he himself comes home in peace. Micaiah says: “If thou return at all in peace, the Lord has not spoken by me.”",
+      "text": "Another prophet strikes Micaiah in the face. Ahab has him locked up, on bread and water, until he himself returns in peace. Micaiah says: “If thou return at all in peace, the Lord has not spoken by me.”",
+      "gloss": "By me: through me",
       "cite": { "kind": "scripture", "book": "1-kings", "chapter": 22, "from": 28 }
     },
     {
-      "text": "Ahab goes into the battle dressed as somebody else. An arrow finds him all the same. At evening he is dead."
+      "text": "Ahab goes into battle dressed as somebody else. An arrow finds him all the same. At evening he is dead."
     },
     {
       "text": "One man had told him the truth. The Church tells that Micaiah was set free, and later died a martyr.",
@@ -44,8 +46,8 @@
     }
   ],
   "doors": {
-    "orthodox": { "label": "Read the whole chapter", "href": "/saints/prophet-micaiah/micaiah-before-ahab" },
-    "learning": { "label": "What this king had done", "href": "/bible/1-kings/20#v1" },
+    "orthodox": { "label": "Read it in the Book of Kings", "href": "/saints/prophet-micaiah/micaiah-before-ahab" },
+    "learning": { "label": "Elijah before the same king", "href": "/bible/1-kings/18#v17" },
     "new": { "label": "What Jesus says about fear", "href": "/bible/matthew/10#v26" }
   }
 }

@@ -78,16 +78,16 @@ export function Slider({
         onChange(clamp(next));
       }}
       className={cn(
-        "relative h-11 cursor-pointer touch-none rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper",
+        "relative h-11 cursor-pointer touch-none rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
         className,
       )}
     >
-      <div className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-paper/15">
-        <div className="absolute inset-y-0 start-0 rounded-full bg-paper" style={{ width: `${pct}%` }} />
+      <div className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-line">
+        <div className="absolute inset-y-0 start-0 rounded-full bg-ink" style={{ width: `${pct}%` }} />
       </div>
       <div
         aria-hidden
-        className="absolute top-1/2 h-[11px] w-[11px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-paper rtl:translate-x-1/2"
+        className="absolute top-1/2 h-[11px] w-[11px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-ink rtl:translate-x-1/2"
         style={{ insetInlineStart: `${pct}%` }}
       />
     </div>

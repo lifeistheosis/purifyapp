@@ -91,6 +91,8 @@ const DRAWN = [
   "components/community/profile/ProfileCard.tsx",
   // N41: a member's own banner picture, over the cloth.
   "components/community/profile/ProfileHead.tsx",
+  // N42: that same picture on its tile, among the banners.
+  "components/community/profile/EditorLook.tsx",
   "components/today/NameDayCard.tsx",
   "components/history/EventPeople.tsx",
   "components/search/SearchRows.tsx",

@@ -278,7 +278,9 @@ describe("the revamp's look", () => {
   it("marks what is in hand by an edge", () => {
     for (const selector of ['.path-plate[data-state="current"]', '.path-node[data-state="next"]']) {
       expect(rule(selector), selector).toMatch(/box-shadow: (inset )?0 0 0 [\d.]+px /);
-      expect(css, selector).toContain(`html[data-reading-mode="parchment"] ${selector} {`);
+      // In the ink of the look, so no look writes it again.
+      expect(rule(selector), selector).toContain("var(--color-paper)");
+      expect(css, selector).not.toContain(`html[data-reading-mode="parchment"] ${selector} {`);
     }
   });
 

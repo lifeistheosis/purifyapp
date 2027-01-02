@@ -54,7 +54,7 @@ describe("a plan's tile", () => {
 
   it("melts its picture into the tile's ground by a mask, with nothing laid over it", () => {
     expect(PAGE).toContain('className="plan-tile-picture absolute inset-0 h-full w-full"');
-    expect(PAGE).not.toMatch(/bg-gradient-to-|from-night/);
+    expect(PAGE).not.toMatch(/bg-gradient-to-|from-(?:night|page)/);
     const rule = CSS.slice(CSS.indexOf(".plan-tile-picture {"), CSS.indexOf("}", CSS.indexOf(".plan-tile-picture {")));
     expect(rule).toContain("mask-image: linear-gradient(to bottom,");
     expect(rule).toContain("-webkit-mask-image:");
@@ -102,7 +102,7 @@ describe("a plan's own page", () => {
   });
 
   it("makes the day one card for reading: its small line, the passage large, one Begin", () => {
-    expect(CARD).toMatch(/<p className="font-sans text-caption font-semibold text-paper\/55">\{t\("plans\.dayOf", \{ day: dayNumber, total \}\)\}<\/p>\s*<h2 id="plan-today" className="[^"]*text-heading /);
+    expect(CARD).toMatch(/<p className="font-sans text-caption font-semibold text-quiet">\{t\("plans\.dayOf", \{ day: dayNumber, total \}\)\}<\/p>\s*<h2 id="plan-today" className="[^"]*text-heading /);
     expect(CARD.match(/ui-full/g)).toHaveLength(1);
     expect(CARD).toContain('data-plan-begin=""');
   });
@@ -132,11 +132,11 @@ describe("a plan's own page", () => {
   it("lets each day say what it holds: its passage as its words, its number the small part, the check once read", () => {
     expect(DAYS).toContain('{t("paths.day", { n: i + 1 })}');
     expect(DAYS).toContain("{dayLabel(plan.days[i], bookName)}");
-    expect(DAYS).toMatch(/\{isRead \? <Check size=\{15\} strokeWidth=\{2\.2\} \/> : isToday \? <span className="block h-2 w-2 rounded-full bg-paper" \/> : null\}/);
+    expect(DAYS).toMatch(/\{isRead \? <Check size=\{15\} strokeWidth=\{2\.2\} \/> : isToday \? <span className="block h-2 w-2 rounded-full bg-ink" \/> : null\}/);
     expect(DAYS).toContain('import { Check } from "@/components/ui/icons/Check";');
     // No number in a circle, and no filled white disc beside the page's one Begin.
     expect(DAYS).not.toMatch(/tabular-nums">\{i \+ 1\}/);
-    expect(DAYS).not.toMatch(/bg-paper text-night/);
+    expect(DAYS).not.toMatch(/bg-accent text-on\b/);
     // The window is as it was: two behind, today, four ahead, the rest folded by book.
     expect(DAYS).toContain("const BEHIND = 2;");
     expect(DAYS).toContain("const AHEAD = 4;");

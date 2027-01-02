@@ -126,7 +126,7 @@ export function SignUpForm() {
   if (sentTo) {
     return (
       <div className="ui-card">
-        <p className="font-sans text-caption font-semibold text-accent mb-2">
+        <p className="font-sans text-caption font-semibold text-quiet mb-2">
           {t("signup.checkInbox")}
         </p>
         <p className="font-serif text-body text-ink leading-[1.65]">

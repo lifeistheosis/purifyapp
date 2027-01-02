@@ -239,7 +239,7 @@ export function MobileTopBar({
         aria-label="Purify"
         data-topbar-brand=""
         data-bar-part=""
-        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-pill text-gold-pale transition-colors hover:text-paper"
+        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-pill text-ink transition-colors hover:text-ink"
       >
         <PurifyMark size={22} />
       </Link>
@@ -337,7 +337,7 @@ export function MobileTopBar({
             aria-hidden
             data-topbar-title
             data-reveal
-            className="flex min-w-0 items-baseline font-sans text-ui font-semibold leading-tight tracking-[-0.005em] text-paper"
+            className="flex min-w-0 items-baseline font-sans text-ui font-semibold leading-tight tracking-[-0.005em] text-ink"
           >
             <span lang={titleLang} dir={textDir(titleLang)} className="truncate">
               {resolvedTitle}
@@ -346,7 +346,7 @@ export function MobileTopBar({
           </p>
         ) : (
           <h1
-            className="flex min-w-0 items-baseline text-ui leading-tight text-paper"
+            className="flex min-w-0 items-baseline text-ui leading-tight text-ink"
             title={fullTitle}
           >
             <span lang={titleLang} dir={textDir(titleLang)} className="truncate">
@@ -377,7 +377,7 @@ export function MobileTopBar({
             title={t("search.open")}
             data-search-opener=""
             data-search-place={searchPlace}
-            className="h-11 w-11 inline-flex shrink-0 items-center justify-center rounded-pill text-paper/70 transition-colors hover:text-paper focus-visible:outline-2 focus-visible:outline-paper focus-visible:outline-offset-2"
+            className="h-11 w-11 inline-flex shrink-0 items-center justify-center rounded-pill text-quiet transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2"
           >
             <Search size={20} aria-hidden />
           </button>

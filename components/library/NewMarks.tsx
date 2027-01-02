@@ -102,7 +102,7 @@ export function NewFirst({ href, facts, runsOn = false, children }: { href: stri
   const { t } = useTranslate();
   if (!useNewMarks().isNew(href)) return <>{children}</>;
   const word = (
-    <span data-new-mark="" className="font-semibold text-paper">
+    <span data-new-mark="" className="font-semibold text-ink">
       {t("library.new")}
     </span>
   );
@@ -132,7 +132,7 @@ export function NewUntilOpened({ href, className, children }: { href: string; cl
   const { t } = useTranslate();
   if (useNewMarks().isNew(href)) {
     return (
-      <span data-new-mark="" className={cn(className, "font-semibold text-paper")}>
+      <span data-new-mark="" className={cn(className, "font-semibold text-ink")}>
         {t("library.new")}
       </span>
     );
@@ -152,8 +152,8 @@ export function NewOnPage({ className }: { className?: string }) {
   const { knew } = useNewMarks();
   if (!knew || !inRelease(pathname)) return null;
   return (
-    <p data-new-page="" data-new-opened="" className={cn("flex w-fit items-center gap-2 font-sans text-caption font-semibold text-paper/80", className)}>
-      <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-paper/45" />
+    <p data-new-page="" data-new-opened="" className={cn("flex w-fit items-center gap-2 font-sans text-caption font-semibold text-ink", className)}>
+      <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-quiet" />
       {t("library.newIn", { version: NEW_RELEASE })}
     </p>
   );
@@ -178,7 +178,7 @@ export function MarkAllSeen({ section, className }: { section: LibrarySection; c
       type="button"
       onClick={() => markAllSeen(section)}
       className={cn(
-        "inline-flex min-h-11 items-center rounded-pill px-3 font-sans text-detail font-medium text-paper/60 transition-colors hover:text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper",
+        "inline-flex min-h-11 items-center rounded-pill px-3 font-sans text-detail font-medium text-quiet transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
         className,
       )}
     >

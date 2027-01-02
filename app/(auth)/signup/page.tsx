@@ -10,20 +10,20 @@ export const metadata = {
 export default function SignUpPage() {
   return (
     <div>
-      <h1 className="text-title text-paper leading-tight mb-2">
+      <h1 className="text-title text-ink leading-tight mb-2">
         <T k="ui.createAnAccount" />
       </h1>
-      <p className="font-serif text-ui text-paper/75 mb-7">
+      <p className="font-serif text-ui text-quiet mb-7">
         <T k="signup.lead" />
       </p>
       <SignUpForm />
-      <p className="mt-6 font-sans text-caption text-paper/45 leading-[1.6]">
+      <p className="mt-6 font-sans text-caption text-quiet leading-[1.6]">
         <T k="ui.byCreatingAnAccountYou" />{" "}
-        <LegalLink doc="terms" className="text-paper/70 underline underline-offset-2 decoration-paper/30 hover:text-paper">
+        <LegalLink doc="terms" className="text-quiet underline underline-offset-2 decoration-quiet hover:text-ink">
           <T k="ui.termsOfService" />
         </LegalLink>{" "}
         <T k="ui.andThe" />{" "}
-        <LegalLink doc="privacy" className="text-paper/70 underline underline-offset-2 decoration-paper/30 hover:text-paper">
+        <LegalLink doc="privacy" className="text-quiet underline underline-offset-2 decoration-quiet hover:text-ink">
           <T k="ui.privacyPolicy" />
         </LegalLink>
         .

@@ -19,10 +19,10 @@ export function TranslationDisclaimer() {
       className="ui-card mb-8"
       role="note"
     >
-      <p className="font-sans text-caption font-semibold text-gold/85 mb-1">
+      <p className="font-sans text-caption font-semibold text-quiet mb-1">
         {t("translationDisclaimer.title")}
       </p>
-      <p className="font-serif text-ui text-paper/70 leading-[1.6]">
+      <p className="font-serif text-ui text-quiet leading-[1.6]">
         {t("translationDisclaimer.body")}
       </p>
     </aside>

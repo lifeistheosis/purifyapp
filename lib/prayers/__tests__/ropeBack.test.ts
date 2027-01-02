@@ -363,7 +363,8 @@ describe("Up close, for Plus (his pick of 2026-12-19, \"use this design\")", () 
     expect(words).toMatch(/data-rope-controls="" className="flex flex-col items-start pe-24 \[&>\*\]:pointer-events-auto"/);
     expect(css).toContain(".rope-island .text-paper\\/80 {\n color: var(--color-paper);");
     expect(css).toContain(".rope-island {\n --color-paper: #ffffff;");
-    expect(css).toContain('html[data-reading-mode="parchment"] .rope-island .doctrine-shadow {\n text-shadow: 0 2px 18px rgb(0 0 0 / 0.7);');
+    // The halo is the page's own color, and the island's page is dark on every look.
+    expect(css).toContain(".doctrine-shadow {\n text-shadow: 0 0 4px var(--page), 0 2px 18px var(--page);");
   });
 });
 
@@ -483,7 +484,7 @@ describe("the rope on a computer", () => {
     expect(screen).toContain("const maxF = computer ? (ARC_COMPUTER.maxDegrees * Math.PI) / 180 : Infinity;");
     expect(screen).toContain("if (Math.abs(f) + reach > place.maxF + 1e-9) return;");
     expect(screen).toContain("const reach = piece === \"cord\" ? (0.5 * ROPE_ARC.place) / ROPE_ARC.radius : 0;");
-    expect(block).toMatch(/\[data-rope-look="side"\] \.doctrine-shadow,\s*html\[data-reading-mode="parchment"\] \[data-rope-look="side"\] \.doctrine-shadow \{\s*text-shadow: none;/);
+    expect(block).toMatch(/\[data-rope-look="side"\] \.doctrine-shadow \{\s*text-shadow: none;/);
   });
 
   it("is drawn from its own sharper pictures, three times the CSS size, every piece at every angle", () => {

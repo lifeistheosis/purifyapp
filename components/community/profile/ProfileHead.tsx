@@ -35,10 +35,11 @@ import "./profile.css";
  * or three sheets that come in once, by place and opacity, and then stand (profile.css).
  */
 
-export type HeadSize = "full" | "card" | "small";
+/** `low`: the face beside the name, for a card held over what a reader is writing (ProfileEditor.tsx). */
+export type HeadSize = "full" | "card" | "small" | "low";
 
 /** The round's width, and so the face's: in a frame the face gives the frame its fifth on every side (AvatarFrame.tsx). */
-const ROUND: Record<HeadSize, number> = { full: 124, card: 112, small: 76 };
+const ROUND: Record<HeadSize, number> = { full: 124, card: 112, small: 76, low: 68 };
 const FRAMED = 88 / 120;
 
 /** The card's ground: the reader's own look, or none, and then it is the page's. */
@@ -59,6 +60,8 @@ type Weave = Record<string, string | undefined>;
 function Cloth({ woven, plain, drift, draws }: { woven: Weave; plain: boolean; drift: boolean; draws: boolean }) {
   const key = woven.backgroundImage ?? "plain";
   const [under, setUnder] = useState({ key, woven, plain });
+  // Not drawn: it is there at once, and the next one is drawn over it.
+  if (!draws && under.key !== key) setUnder({ key, woven, plain });
   const sheet = (w: Weave, p: boolean) => <div className="pf-weave" data-plain={p ? "" : undefined} data-drift={drift ? "" : undefined} style={w as CSSProperties} />;
   if (!draws || under.key === key) return sheet(woven, plain);
   return (
@@ -85,6 +88,7 @@ export function ProfileBand({ cosmetics, still = false, bare = false, draws = fa
       aria-hidden
       className={cn("pf-band", className)}
       data-profile-top={plain && !cosmetics.bannerUrl ? "plain" : "banner"}
+      data-pictured={cosmetics.bannerUrl ? "" : undefined}
       data-still={still ? "" : undefined}
       data-fill={fill ? "" : undefined}
       // Said to the guardrails' measure (scripts/mock-check.mjs), which reads only what the page says.
@@ -162,6 +166,8 @@ export function ProfileHead({
   still = false,
   bare = false,
   draws = false,
+  round: given,
+  overFace,
 }: {
   profile: Pick<PublicProfile, "name" | "handle" | "avatar" | "status" | "cosmetics"> & Partial<Pick<PublicProfile, "clergy">>;
   size?: HeadSize;
@@ -182,21 +188,26 @@ export function ProfileHead({
   still?: boolean;
   bare?: boolean;
   draws?: boolean;
+  /** The round's width where the size's own is not it: the editor's card takes its measures from the screen (lib/profile/stage.ts). */
+  round?: number;
+  /** On the face itself: the editor's way to another picture. */
+  overFace?: ReactNode;
 }) {
   const { t } = useTranslate();
   const Name = nameAs;
   const [open, close] = quoteMarks(t);
   const framed = isDecoration(profile.cosmetics.decoration);
-  const round = ROUND[size];
+  const round = given ?? ROUND[size];
   const at = handleBeside(profile.name, profile.handle);
   return (
-    <div className="pf-head" data-size={size}>
+    <div className="pf-head" data-size={size} style={given ? ({ "--m": `${given}px` } as CSSProperties) : undefined}>
       <ProfileBand cosmetics={profile.cosmetics} still={still} bare={bare} draws={draws} />
       <div className="pf-row">
         <span className="pf-disc" data-framed={framed ? "" : undefined} data-day={celebrating ? "" : undefined} style={{ "--deep": bandOf(profile.cosmetics).deep } as CSSProperties}>
           <span data-carry-into={carryInto} className="inline-flex rounded-full">
             <CommunityAvatar name={profile.name} url={profile.avatar} size={framed ? round * FRAMED : round} decoration={profile.cosmetics.decoration} />
           </span>
+          {overFace}
         </span>
         {actions ? <div className="pf-acts">{actions}</div> : null}
       </div>
@@ -204,7 +215,14 @@ export function ProfileHead({
         <Name id={nameAs === "h2" ? "profile-name" : undefined} className="pf-name" {...(nameAs === "p" ? { role: "heading", "aria-level": 2 } : {})}>
           {/* A gilded name is a ground cut to its letters: room under the line, or the foot of a g is cut with it. A long
               name of one word goes over lines. */}
-          <span {...READERS_WORDS} className={cn("-mb-[0.15em] min-w-0 max-w-full pb-[0.15em] [overflow-wrap:anywhere]", nameColorClass(profile.cosmetics.nameColor))}>{profile.name}</span>
+          <span
+            {...READERS_WORDS}
+            className={cn("-mb-[0.15em] min-w-0 max-w-full pb-[0.15em] [overflow-wrap:anywhere]", nameColorClass(profile.cosmetics.nameColor))}
+            data-mock-allow={profile.cosmetics.nameColor ? "gold" : undefined}
+            data-mock-why={profile.cosmetics.nameColor ? "the color a Plus member chose for their name (lib/profile/cosmetics.ts)" : undefined}
+          >
+            {profile.name}
+          </span>
           {profile.clergy ? <ClergySeal mark={profile.clergy.rank ?? "clergy"} size={22} /> : null}
         </Name>
         {at || afterHandle ? (

@@ -54,21 +54,21 @@ export default function GlobalError({
     }
   }, [error, reloading]);
 
-  if (reloading) return <main className="min-h-screen bg-night" aria-busy="true" />;
+  if (reloading) return <main className="min-h-screen bg-page" aria-busy="true" />;
   return (
-    <main className="min-h-screen bg-night flex items-center justify-center px-5 py-16">
+    <main className="min-h-screen bg-page flex items-center justify-center px-5 py-16">
       <div className="mx-auto max-w-[640px] w-full text-center">
-        <p className="font-sans text-caption font-semibold text-paper/55 mb-6">
+        <p className="font-sans text-caption font-semibold text-quiet mb-6">
           {t("error.eyebrow")}
         </p>
-        <h1 className="text-display-sm md:text-display text-paper leading-[1.1]">
+        <h1 className="text-display-sm md:text-display text-ink leading-[1.1]">
           {t("error.h1")}
         </h1>
-        <p className="mt-5 font-sans text-body text-paper/65 max-w-[480px] mx-auto leading-[1.6]">
+        <p className="mt-5 font-sans text-body text-quiet max-w-[480px] mx-auto leading-[1.6]">
           {t("error.body")}
         </p>
         {error.digest && (
-          <p className="mt-4 font-sans text-eyebrow text-paper/45 tabular-nums">
+          <p className="mt-4 font-sans text-eyebrow text-quiet tabular-nums">
             {t("error.ref", { digest: error.digest })}
           </p>
         )}

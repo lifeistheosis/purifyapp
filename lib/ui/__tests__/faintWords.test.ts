@@ -83,13 +83,10 @@ function uses(file: string): Use[] {
 }
 
 /**
- * What may stay, by name: where it is, something its tag or its content holds, and why.
- * None is a line a reader has to read to use the screen. A choice already tried, an amount struck through and a step
- * done were here until they took the system's quiet.
+ * What may stay, by name: where it is, something its tag or its content holds, and why. Empty since the last of them took
+ * the system's quiet, and it stays so: a new one is a word nobody can read well.
  */
-const MAY_STAY: { file: string; holds: string; why: string }[] = [
-  { file: "components/feature/FeatureShell.tsx", holds: "signin.comingSoon", why: "a shell no page uses; nothing draws it" },
-];
+const MAY_STAY: { file: string; holds: string; why: string }[] = [];
 
 describe("words and the two shares kept for marks", () => {
   const all = [...sources("app"), ...sources("components")].flatMap(uses);

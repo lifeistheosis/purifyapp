@@ -126,6 +126,21 @@ export const LIFE_SOURCE_BOOKS = {
     publicDomain: false,
     at: "https://www.oca.org/saints/all-lives/2027/01/03",
   },
+  kings: {
+    name: "The First Book of Kings, which the Orthodox Bible calls the Third, chapter 22, in Brenton's Septuagint (1851)",
+    publicDomain: true,
+    at: "https://purifyapp.net/bible/1-kings/22",
+  },
+  oca0105: {
+    name: "The Orthodox Church in America, Lives of the Saints, January 5",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/01/05",
+  },
+  oca0814: {
+    name: "The Orthodox Church in America, Lives of the Saints, August 14",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/08/14",
+  },
   oca0108: {
     name: "The Orthodox Church in America, Lives of the Saints, January 8",
     publicDomain: false,
@@ -156,6 +171,38 @@ export const LIFE_SOURCE_BOOKS = {
     name: "The Martyrdom of Sts. Hermylus and Stratonicus, in the collection of St. Symeon the Metaphrast (Migne, Patrologia Graeca 114), in Greek",
     publicDomain: true,
     at: "https://archive.org/details/bim_early-english-books-1641-1700_patrologiae-cursus-completus-_1864_114",
+  },
+  oca0104: {
+    name: "The Orthodox Church in America, Lives of the Saints, January 4",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/01/04",
+  },
+  oca0816: {
+    name: "The Orthodox Church in America, Lives of the Saints, August 16",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/08/16",
+  },
+  oca0821: {
+    name: "The Orthodox Church in America, Lives of the Saints, August 21",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/08/21",
+  },
+  // His Church History I.13, and McGiffert's note there on the letters and on the Christian king of the second century.
+  eusebius: {
+    name: "Eusebius, Church History I, chapter 13, translated, with notes, by A. C. McGiffert (Nicene and Post-Nicene Fathers, Series 2, Volume 1, 1890)",
+    publicDomain: true,
+    at: "https://www.ccel.org/ccel/schaff/npnf201.iii.vi.xiii.html",
+  },
+  actsOfThaddaeus: {
+    name: "The Acts of the Holy Apostle Thaddaeus, translated by Alexander Walker (Ante-Nicene Fathers, Volume 8, 1886)",
+    publicDomain: true,
+    at: "https://www.ccel.org/ccel/schaff/anf08.vii.xxxvi.html",
+  },
+  // Addai is his name there. The king's messenger does paint the portrait in it, "with choice paints" (page 5), and there is no cloth.
+  addai: {
+    name: "The Doctrine of Addai, the Apostle, translated from the Syriac by George Phillips (1876)",
+    publicDomain: true,
+    at: "https://archive.org/details/doctrineofaddaia00phil",
   },
   oca0118: {
     name: "The Orthodox Church in America, Lives of the Saints, January 18",
@@ -254,6 +301,12 @@ export const LIFE_SOURCES: Readonly<Record<string, readonly (readonly LifeSource
     ["malachi"],
     ["malachi", "gospels", "oca0103"],
   ],
+  "prophet-micaiah": [
+    ["kings", "oca0105", "oca0814"],
+    ["kings"],
+    ["kings"],
+    ["kings", "oca0105"],
+  ],
   "george-the-chozebite": [
     ["choziba", "oca0108"],
     ["choziba"],
@@ -295,6 +348,13 @@ export const LIFE_SOURCES: Readonly<Record<string, readonly (readonly LifeSource
     ["metaphrast0113", "oca0113"],
     ["metaphrast0113", "oca0113"],
     ["oca0113"],
+  ],
+  "thaddeus-of-edessa": [
+    ["oca0821", "addai", "eusebius"],
+    ["eusebius"],
+    ["eusebius"],
+    ["oca0816", "actsOfThaddaeus"],
+    ["eusebius", "oca0821", "oca0104"],
   ],
   "athanasius-the-great": [
     ["oca0502", "socrates"],

@@ -24,7 +24,7 @@ export function RecentStudies({ studies }: { studies: RecentStudy[] }) {
   if (studies.length === 0) return null;
   return (
     <section data-theology-recent="" aria-labelledby="theology-recent" className="mt-6">
-      <h3 id="theology-recent" className="text-body leading-tight text-paper">
+      <h3 id="theology-recent" className="text-body leading-tight text-ink">
         {t("study.theology.recentlyAdded")}
       </h3>
       <ul className="ui-group mt-2.5">
@@ -32,11 +32,11 @@ export function RecentStudies({ studies }: { studies: RecentStudy[] }) {
           <li key={s.slug}>
             <Link href={`/theology/${s.slug}`} className="ui-row">
               <FatherFace father={s.father} size={38} />
-              <span lang="en" dir="ltr" className="min-w-0 flex-1 font-heading text-ui font-semibold leading-[1.26] text-paper/92 rtl:text-right">
+              <span lang="en" dir="ltr" className="min-w-0 flex-1 font-heading text-ui font-semibold leading-[1.26] text-ink rtl:text-right">
                 {s.title}
               </span>
               {s.minutes ? (
-                <span className="shrink-0 font-sans text-detail tabular-nums text-paper/55">{t("bible.minRead", { minutes: s.minutes })}</span>
+                <span className="shrink-0 font-sans text-detail tabular-nums text-quiet">{t("bible.minRead", { minutes: s.minutes })}</span>
               ) : null}
             </Link>
           </li>

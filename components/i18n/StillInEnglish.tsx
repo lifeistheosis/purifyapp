@@ -35,7 +35,7 @@ export function StillInEnglish({
   const { t, locale } = useTranslate();
   if (locale === "en" || coming || shown === locale) return null;
   return (
-    <p data-still-in-english="" className={cn("max-w-[60ch] font-sans text-caption leading-[1.6] text-paper/55", className)}>
+    <p data-still-in-english="" className={cn("max-w-[60ch] font-sans text-caption leading-[1.6] text-quiet", className)}>
       {t(`content.notYetTranslated.${kind}.body`)}
     </p>
   );
