@@ -151,13 +151,15 @@ export function parted(badges: readonly EarnedBadge[]): { known: EarnedBadge[]; 
   return { known: badges.filter((b) => !LATER_BADGES.includes(b.id)), later: badges.filter((b) => LATER_BADGES.includes(b.id)) };
 }
 
-type Sent = { joinedAt: string | null; badges: EarnedBadge[]; laterBadges?: EarnedBadge[]; allBadges?: EarnedBadge[]; allLaterBadges?: EarnedBadge[] };
+type Sent = { joinedAt: string | null; badges?: EarnedBadge[]; laterBadges?: EarnedBadge[]; allBadges?: EarnedBadge[]; allLaterBadges?: EarnedBadge[] };
 
 /**
  * A profile as it came, with every badge in its place. A website from before they are sent apart says at least when the
- * account was made, or, where the reader keeps that to themselves, that they came early.
+ * account was made, or, where the reader keeps that to themselves, that they came early. An answer that tells of no badges
+ * at all is left as it is.
  */
 export function wholeBadges<P extends Sent>(p: P): P {
+  if (!p.badges) return p;
   const inFirstYear = isFirstYear(p.joinedAt) || p.badges.some((b) => b.id === "early_reader");
   const later: EarnedBadge[] = p.laterBadges ?? (inFirstYear ? [{ id: "first_year", since: null }] : []);
   const all = p.allBadges ? { allBadges: inOrder([...p.allBadges, ...(p.allLaterBadges ?? later)]) } : null;

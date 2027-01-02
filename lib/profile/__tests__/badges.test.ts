@@ -148,6 +148,9 @@ describe("First Year", () => {
     // Nothing is guessed: a private profile, or one of 2027.
     expect(from(null, [])).toEqual([]);
     expect(from("2027-02-01T00:00:00Z", [old])).toEqual(["beta_tester"]);
+    // An answer that tells of no badges (one that only says a setting was kept) goes through as it came.
+    const kept = { joinedAt: "2026-12-01T00:00:00Z" };
+    expect(wholeBadges(kept)).toBe(kept);
   });
 });
 

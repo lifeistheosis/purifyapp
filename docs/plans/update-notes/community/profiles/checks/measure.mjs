@@ -1,5 +1,6 @@
 // How heavy a profile is (N47): a member's sheet opened from Community by a finger, standing, pulled and read down, and the
-// editor at rest and at one choice. At his phone's size, the processor six times slower, motion on, the server 0.25 s late.
+// editor at rest, a tool of it opened, and one choice. At his phone's size, the processor six times slower, motion on, the
+// server 0.25 s late. Standing is taken twice: while an effect still falls, and when all that moves has had its time.
 //
 //   node measure.mjs <export before> <export now> [rounds]     both in turn, round by round; the middle of each figure
 //   APP_OUT=<export> node measure.mjs one                      one round of one export, as numbers
@@ -85,9 +86,13 @@ for (const [name, cosmetics] of [["plain", { bannerColor: "#7d1d27" }], ["everyt
   row[`${name}: the page's work as it opens, ms`] = A.work;
   row[`${name}: its longest stop, ms`] = A.stop;
   row[`${name}: drawing as it opens, ms`] = A.draw;
-  await sleep(1500);
-  const B = await during(page, ask, () => sleep(1500));
-  row[`${name}: standing, drawing of each 1,000 ms`] = B.perSecond(B.draw);
+  const tapped = Date.now() - 2400;
+  for (const at of [4, 13]) {
+    await sleep(tapped + at * 1000 - Date.now());
+    const B = await during(page, ask, () => sleep(1500));
+    row[`${name}: standing, ${at} s after the tap: drawing of each 1,000 ms`] = B.perSecond(B.draw);
+    row[`${name}: standing, ${at} s after the tap: the page's work of each 1,000 ms`] = B.perSecond(B.work);
+  }
   const card = await page.locator("[role=dialog]").first().boundingBox();
   const C = await during(page, ask, async () => {
     const g = { x: 217, y: card.y + 14 };
@@ -96,6 +101,8 @@ for (const [name, cosmetics] of [["plain", { bannerColor: "#7d1d27" }], ["everyt
     await touch("touchEnd"); await sleep(250);
   });
   row[`${name}: pulled, drawing of each 1,000 ms`] = C.perSecond(C.draw);
+  const stands = () => [...document.querySelectorAll("[role=dialog] *")].reduce((most, e) => Math.max(most, e.scrollTop), 0);
+  const from = await ask(stands);
   const D = await during(page, ask, async () => {
     const g = { x: 217, y: 800 };
     await touch("touchStart", g);
@@ -104,6 +111,8 @@ for (const [name, cosmetics] of [["plain", { bannerColor: "#7d1d27" }], ["everyt
   });
   row[`${name}: read down, drawing of each 1,000 ms`] = D.perSecond(D.draw);
   row[`${name}: read down, the widest gap between two pictures, ms`] = D.frames.worstGap;
+  // How far it went: a sheet with nothing more to read costs nothing to read.
+  row[`${name}: read down, px`] = Math.round((await ask(stands)) - from);
   await ctx.close();
 }
 
@@ -115,7 +124,12 @@ for (const [name, cosmetics] of [["plain", { bannerColor: "#7d1d27" }], ["everyt
   for (const [name, old, tool] of [["banner", "Banner color", "banner"], ["frame", "Avatar frame", "frame"], ["effect", "Profile effect", "effect"], ["motion", "Animated banner", "motion"]]) {
     let tile;
     if (bench) {
-      await page.locator(`[data-tool="${tool}"]`).tap(); await sleep(700);
+      const mark = await page.locator(`[data-tool="${tool}"]`).boundingBox(), at = { x: mark.x + mark.width / 2, y: mark.y + mark.height / 2 };
+      await cdp.send("Emulation.setCPUThrottlingRate", { rate: SLOW });
+      const O = await during(page, ask, async () => { await touch("touchStart", at); await touch("touchEnd"); await sleep(1200); });
+      await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+      row[`editor, ${name}: its choices opened, the page's work, ms`] = O.work;
+      row[`editor, ${name}: its choices opened, its longest stop, ms`] = O.stop;
       tile = page.locator(".pe-tile").nth(2);
     } else {
       const group = page.locator(`[role$="group"][aria-label="${old}"]`).first();

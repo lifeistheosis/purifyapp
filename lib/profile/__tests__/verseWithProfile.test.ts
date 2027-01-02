@@ -43,7 +43,7 @@ describe("the profile as it is fetched", () => {
   const json = (body: unknown) => ({ ok: true, json: async () => body }) as Response;
   /** The website: a profile with this verse, and the Bible's own address. */
   const website = (verse: object | null, words: () => Promise<Response>) =>
-    ask.mockImplementation(async (url) => (String(url).startsWith("/api/bible/verse") ? words() : json({ profile: { handle: "herman", badges: [], favoriteVerse: verse } })));
+    ask.mockImplementation(async (url) => (String(url).startsWith("/api/bible/verse") ? words() : json({ profile: { handle: "herman", favoriteVerse: verse } })));
   const asked = () => ask.mock.calls.map(([url]) => String(url)).filter((u) => u.startsWith("/api/bible/verse"));
   const verseOf = async () => {
     const r = await fetchProfile("herman");
