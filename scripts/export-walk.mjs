@@ -4503,6 +4503,16 @@ await section(35, async () => {
   const en = JSON.parse(fs.readFileSync(path.resolve("lib/i18n/messages/en.json"), "utf8"));
   const carriedJson = JSON.parse(fs.readFileSync(path.resolve("lib/media/carriedCovers.json"), "utf8"));
   const carriedList = [...carriedJson.covers.map((jpg) => jpg.replace(/\.jpg$/, ".avif")), ...carriedJson.jpegOnly].sort();
+  // A build for his own phone carries besides what the website does not have yet, and names it in its own code
+  // (NEXT_PUBLIC_CARRIED_TOO, lib/media/carried.ts). A store's names nothing (scripts/store-ready.mjs).
+  const chunks = path.join(OUT, "_next", "static", "chunks");
+  const alongside = fs
+    .readdirSync(chunks)
+    .filter((f) => f.endsWith(".js"))
+    .map((f) => /\.historyAvif\]\),[\w$]+=new Set\("([^"]*)"\.split\(" "\)/.exec(fs.readFileSync(path.join(chunks, f), "utf8"))?.[1])
+    .find((said) => said !== undefined);
+  must(alongside !== undefined, "the build says in its own code what it carries besides the list");
+  const notLive = (alongside ?? "").split(" ").filter((f) => f.startsWith("/covers/"));
   const shippedCovers = [];
   const listCovers = (dir, rel) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -4511,11 +4521,11 @@ await section(35, async () => {
     }
   };
   if (fs.existsSync(path.join(OUT, "covers"))) listCovers(path.join(OUT, "covers"), "/covers");
-  const moreCovers = shippedCovers.filter((f) => !carriedList.includes(f));
+  const moreCovers = shippedCovers.filter((f) => !carriedList.includes(f) && !notLive.includes(f));
   const missingCovers = carriedList.filter((f) => !shippedCovers.includes(f));
   must(
     moreCovers.length === 0 && missingCovers.length === 0,
-    `exactly the carried covers ship inside the app, ${carriedList.length} files, and every other cover stays on the website ` +
+    `exactly the carried covers ship inside the app, ${carriedList.length} files${notLive.length ? ` and the ${notLive.length} a test build brings because the website has none yet` : ""}, and every other cover stays on the website ` +
       `(${moreCovers.length ? `more: ${moreCovers.slice(0, 3).join(", ")}` : "none more"}; ${missingCovers.length ? `missing: ${missingCovers.slice(0, 3).join(", ")}` : "none missing"})`,
   );
   must(fs.existsSync(path.join(OUT, "sections", "bible.jpg")), "and the plate a cover falls back to does");

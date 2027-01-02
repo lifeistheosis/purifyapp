@@ -1,7 +1,7 @@
 {
   "shots": [
-    { "say": "A chant's own page as it opens: its icon whole, its name under it, one Play", "open": "/chants/prayer-rope-anthem/" },
-    { "say": "Play pressed: the words fill the page and light as they are sung, the icon stands in the corner", "open": "/chants/prayer-rope-anthem/", "do": [["tap", "^play"], ["wait", 15000]] },
-    { "say": "New: the page folds to the singing, in one movement. The icon goes to the corner, the words come up into its room, and Play opens into the player", "open": "/chants/prayer-rope-anthem/", "do": [["touch", "^play"]], "film": [20, 140, 260, 700], "slow": 12, "old": null }
+    { "say": "A chant's own page, and what Play does to it: the icon goes to the corner, the words come up into its room and light as they are sung, and Play opens into the player", "open": "/chants/prayer-rope-anthem/", "do": [["touch", "^play"]], "film": [20, 140, 260, 700], "slow": 12, "old": null },
+    { "say": "The full player: the icon whole, its name, the whole length, Play in the middle, and every choice in one row under it", "open": "/chants/prayer-rope-anthem/", "do": [["tap", "^play"], ["wait", 2500], ["tap", "css:[data-tab-bar] a[href='/prayers/']"], ["wait", 1500], ["tap", "css:[data-mini-player] .mini-player-opens"], ["wait", 1500]], "old": { "do": [["tap", "^play"], ["wait", 2500], ["tap", "css:[data-tab-bar] a[href='/prayers/']"], ["wait", 1500], ["tap", "css:[data-mini-player] .mini-player-card button"], ["wait", 1500]] } },
+    { "say": "New: the small bar over the tabs holds the same picture, whole, and a tap takes it up into the player in one movement. Closed, it goes back down", "open": "/chants/prayer-rope-anthem/", "do": [["tap", "^play"], ["wait", 2500], ["tap", "css:[data-tab-bar] a[href='/prayers/']"], ["wait", 1500], ["touch", "css:[data-mini-player] .mini-player-opens"]], "film": [0, 140, 240, 700], "slow": 12, "old": null }
   ]
 }

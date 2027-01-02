@@ -361,7 +361,7 @@ export function NowPlayingSheet() {
             <div className="min-w-0">
               <h2 className="np-name" data-long={name.length > LONG_NAME ? "" : undefined}>
                 {readTo ? (
-                  <Link href={readTo} onClick={() => leaveFor(readTo)} aria-label={`${t("player.read")}: ${name}`} className="tap-press block">
+                  <Link href={readTo} onClick={() => leaveFor(readTo)} aria-label={`${t("player.read")}: ${name}`} className="tap-press hit-44 block">
                     <Reference>{name}</Reference>
                     <ChevronRight size={20} className="rtl:-scale-x-100" />
                   </Link>

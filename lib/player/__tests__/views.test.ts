@@ -33,6 +33,8 @@ describe("the full player: the picture and the words, never merged (drawn anew f
   it("draws the picture as large as its room, with its name and no words of the singing", () => {
     expect(cover).toMatch(/<div ref=\{pictureRef\} className="np-picture overflow-hidden">\s*<PlayingPicture audio=\{audio\} large /);
     expect(cover).toContain("np-name");
+    // The name is the way to the page: 33px tall on one line, and a finger's height all the same.
+    expect(cover).toMatch(/<Link href=\{readTo\} .* className="tap-press hit-44 block">/);
     expect(cover).not.toContain("<LiveCaptions");
     // Whole, at its own shape: never wider than the screen nor taller than its room.
     expect(css).toMatch(/width: min\(100cqw, calc\(100cqh \* var\(--ratio\)\)\);/);
