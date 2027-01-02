@@ -44,6 +44,7 @@ export type NotificationKey =
   | "communityAnswer"
   | "communityApproved"
   | "communityTagged"
+  | "communityNight"
   | "panelTest";
 
 export type NotificationCopy = {
@@ -123,16 +124,16 @@ export const NOTIFICATION_COPY: Readonly<Record<NotificationKey, NotificationCop
   // ── Community (lib/community/push.ts) ──────────────────────────────────
   //
   // A person did something that concerns you: answered you, named you,
-  // followed you, greeted you, prayed for you. Each is one thing that is
-  // there, sent only to the reader it concerns and only while they leave
-  // community notifications on. NOBODY IS NAMED, since 2026-11-01 (the
-  // owner's word on the notifications findings): the other reader's name
-  // stays in the inbox inside the app, as what they wrote always has, and
-  // the lock screen, read by whoever is in the room, says only what
-  // happened. The words are in every reader's language, under the keys
-  // push.community.* in lib/i18n/messages (communityPushCopy picks them);
-  // these English rows are the same words, and the ones the bar is read
-  // against.
+  // greeted you. Each is one thing that is there, sent only to the reader it
+  // concerns and only while they leave community notifications on. The rows
+  // for a new follower and for a prayer are kept, and neither is sent.
+  // NOBODY IS NAMED, since 2026-11-01 (the owner's word on the notifications
+  // findings): the other reader's name stays in the inbox inside the app, as
+  // what they wrote always has, and the lock screen, read by whoever is in
+  // the room, says only what happened. The words are in every reader's
+  // language, under the keys push.community.* in lib/i18n/messages
+  // (communityPushCopy picks them); these English rows are the same words,
+  // and the ones the bar is read against.
   communityReply: {
     key: "communityReply",
     title: "Someone replied to your post",
@@ -154,7 +155,8 @@ export const NOTIFICATION_COPY: Readonly<Record<NotificationKey, NotificationCop
     title: "Someone followed you",
     body: "It is in Community.",
     url: ({ id }) => `/community#@${id}`,
-    rationale: "A person chose to follow the reader. It says so and opens their profile; it does not count followers or name them.",
+    rationale:
+      "A person chose to follow the reader. It says so and opens their profile; it does not count followers or name them. Not sent since January 2027: the bell alone keeps it (BELL_ONLY, lib/community/push.ts).",
   },
   communityNameDay: {
     key: "communityNameDay",
@@ -209,6 +211,14 @@ export const NOTIFICATION_COPY: Readonly<Record<NotificationKey, NotificationCop
     url: ({ id }) => `/community#post-${id}`,
     rationale:
       "The reader asked Purify for something in a post, and the owner tagged it to be read and acted on (2.1, his word of 2026-12-11). Once a post, and it asks for nothing.",
+  },
+  communityNight: {
+    key: "communityNight",
+    title: "Something came for you overnight",
+    body: "It is in Community.",
+    url: "/community#conversations",
+    rationale:
+      "From ten at night to seven in the morning nothing from Community sounds. Where more than one thing came meanwhile, this is the one line that says so when the night ends, in the place of all of them. It counts nothing, and it does not come where they were read in the app before.",
   },
 };
 
@@ -271,6 +281,16 @@ export function communityPushCopy(
   const url =
     typeof row.url === "function" ? (target ? row.url({ id: target }) : "/community#conversations") : row.url;
   return { title: own?.title ?? row.title, body: own?.body ?? row.body, url };
+}
+
+/** Where the words of the one line after the night are kept: its own, and Community's. */
+export const NIGHT_PUSH_KEYS = { title: "push.community.night", body: "push.community.body" } as const;
+
+/** The one line for several things that came in the night, in the reader's language. */
+export function nightPushCopy(words?: Readonly<Record<string, string>>): { title: string; body: string; url: string } {
+  const row = NOTIFICATION_COPY.communityNight;
+  const own = translated(words, NIGHT_PUSH_KEYS);
+  return { title: own?.title ?? row.title, body: own?.body ?? row.body, url: row.url as string };
 }
 
 /**

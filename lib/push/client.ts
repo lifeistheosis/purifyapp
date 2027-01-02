@@ -11,6 +11,7 @@ import { createClient } from "@/lib/supabase/client";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
 
 import {
+  BOTH_OFF,
   reminderChange,
   shownTimes,
   type ReminderChange,
@@ -26,6 +27,8 @@ const PENDING_KEY = "purify:push.pending";
 const OFF_KEY = "purify:push.web-off";
 /** The endpoint the server last took from this browser. */
 const SAVED_KEY = "purify:push.saved";
+/** This browser's own copy of its two times, null for a prayer turned off. */
+const TIMES_KEY = "purify:push.web-times";
 /** How long to wait for the service worker before calling it a failure. */
 const READY_TIMEOUT_MS = 8000;
 /** How long the account screen waits for the saved times before showing what this browser knows. */
@@ -125,8 +128,14 @@ async function subscribeGranted(): Promise<SubscribeResult> {
   }
 }
 
-/** Request OS permission and create a browser PushSubscription. */
-export async function requestAndSubscribe(): Promise<SubscribeResult> {
+/**
+ * Request OS permission and create a browser PushSubscription.
+ *
+ * `times` is what this browser is being turned on for, written down the
+ * moment the browser says yes: one that cannot be made now is made at the
+ * next visit (healWebPush), with these and never the defaults.
+ */
+export async function requestAndSubscribe(times: ReminderChange = {}): Promise<SubscribeResult> {
   if (!pushSupported()) return { ok: false, reason: "unsupported" };
   let perm: NotificationPermission;
   try {
@@ -136,6 +145,7 @@ export async function requestAndSubscribe(): Promise<SubscribeResult> {
   }
   if (perm !== "granted") return { ok: false, reason: "denied" };
   markWebOff(false);
+  keepWebTimes(times);
   return subscribeGranted();
 }
 
@@ -172,6 +182,45 @@ function isSaved(endpoint: string): boolean {
 }
 
 /**
+ * This browser's copy of its two times, beside the saved row, since morning
+ * and evening became two switches. Two things need it and cannot ask the
+ * server: whether a prayer is on here at all, for a browser that may be here
+ * for Community alone (./reminders.ts, remindersStatus); and what to send for
+ * a browser whose subscription was dropped and made again. The route gives a
+ * new row 07:00 and 21:00 for a time left out, and that would turn the
+ * prayers on for a reader who asked for neither.
+ */
+function keptWebTimes(): ReminderChange {
+  try {
+    return reminderChange(JSON.parse(window.localStorage.getItem(TIMES_KEY) ?? "null"));
+  } catch {
+    return {};
+  }
+}
+
+/** Lay what is now so over the copy. Blocked storage: nothing is kept, and the row still answers the screen. */
+export function keepWebTimes(times: ReminderChange): void {
+  if (times.morning === undefined && times.evening === undefined) return;
+  try {
+    window.localStorage.setItem(TIMES_KEY, JSON.stringify({ ...keptWebTimes(), ...times }));
+  } catch {
+    /* ignore */
+  }
+}
+
+/** What this browser knows of its times without asking: what waits to be sent, over its copy. */
+function knownWebTimes(endpoint: string): ReminderChange {
+  const waiting = readPending();
+  return { ...keptWebTimes(), ...(waiting && waiting.endpoint === endpoint ? pendingTimes(waiting) : {}) };
+}
+
+/** The same for a screen, the defaults where this browser knows nothing: it was saved before there was a copy, with both on. */
+export async function webTimesHere(): Promise<ReminderTimes> {
+  const sub = await getExistingSubscription();
+  return sub ? shownTimes(knownWebTimes(sub.endpoint)) : { ...BOTH_OFF };
+}
+
+/**
  * Finish reminders that were asked for and never reached the server.
  *
  * A browser that has allowed notifications for Purify did so in exactly one
@@ -188,12 +237,13 @@ function isSaved(endpoint: string): boolean {
  *     account page. A reader who signed in and never opened that page, or
  *     whose save failed, had reminders "on" that the server knew nothing of.
  *
- * Saved with the times kept with it, as they were kept, or with none when
- * none were: the route then leaves a saved row's own times as they are and
- * gives a new row the defaults. It used to send the defaults for a browser
- * kept without times, which put them over the reader's own whenever a saved
- * browser lost its mark. No request is made for a browser that is already
- * saved, or while nobody is signed in.
+ * Saved with the times kept with it, as they were kept, else with this
+ * browser's own copy of its times, or with none when it has neither: the
+ * route then leaves a saved row's own times as they are and gives a new row
+ * the defaults. It used to send the defaults for a browser kept without
+ * times, which put them over the reader's own whenever a saved browser lost
+ * its mark. No request is made for a browser that is already saved, or while
+ * nobody is signed in.
  */
 export async function healWebPush(): Promise<"healed" | "stashed" | "none"> {
   if (!pushSupported() || Notification.permission !== "granted") return "none";
@@ -220,7 +270,7 @@ export async function healWebPush(): Promise<"healed" | "stashed" | "none"> {
 
   const kept = readPending();
   const mine = kept && kept.endpoint === sub.endpoint ? kept : null;
-  const times = mine ? pendingTimes(mine) : {};
+  const times = mine ? pendingTimes(mine) : keptWebTimes();
   if (!readLocalSessionUser()) {
     // Nobody to save it under yet. Kept, as onboarding keeps it.
     if (!mine) stashPending(sub, times);
@@ -230,6 +280,7 @@ export async function healWebPush(): Promise<"healed" | "stashed" | "none"> {
     const res = await persistSubscription(sub, times);
     if (res.ok) {
       markSaved(sub.endpoint);
+      keepWebTimes(times);
       clearPending();
       return "healed";
     }
@@ -312,8 +363,9 @@ async function readSavedTimes(endpoint: string): Promise<ReminderChange | null> 
 /**
  * The times this browser's reminders come at, for the account screen: what
  * still waits on this browser to be sent, over what its saved row holds,
- * over the defaults. Until 2026-10-30 the screen asked neither and showed
- * 07:00 and 21:00 after every reload, whatever the reader had saved.
+ * over its own copy, over the defaults. Until 2026-10-30 the screen asked
+ * neither and showed 07:00 and 21:00 after every reload, whatever the reader
+ * had saved.
  */
 export async function webReminderTimes(): Promise<ReminderTimes> {
   const sub = await getExistingSubscription();
@@ -321,14 +373,64 @@ export async function webReminderTimes(): Promise<ReminderTimes> {
   const kept = readPending();
   const waiting = kept && kept.endpoint === sub.endpoint ? pendingTimes(kept) : null;
   // Both still wait here, so they are the answer and the server is not asked.
-  if (waiting?.morning && waiting.evening) return shownTimes(waiting);
-  return shownTimes(waiting, await readSavedTimes(sub.endpoint));
+  if (waiting && waiting.morning !== undefined && waiting.evening !== undefined) return shownTimes(waiting);
+  const row = await readSavedTimes(sub.endpoint);
+  // The row is what the reminders go by, so the copy follows it.
+  if (row) keepWebTimes(row);
+  return shownTimes(waiting, row, keptWebTimes());
 }
 
 /**
- * Save a change to this browser's times: only the time the reader changed,
- * and the route leaves the other as the row has it. A browser still waiting
- * to be saved sends what waits along with the change.
+ * Whether anything of this account can be sent to: this browser, another one,
+ * or a phone with the app. Read as the reader, who sees their own rows and no
+ * one else's. A browser that has since blocked notifications still has its
+ * row until the next send finds it gone, so its own is not counted. Null when
+ * it cannot be read: signed out, or offline. Two switches that ask at once
+ * share the answer.
+ */
+export function accountHasDevice(): Promise<boolean | null> {
+  asking ??= askForDevices().finally(() => {
+    asking = null;
+  });
+  return asking;
+}
+let asking: Promise<boolean | null> | null = null;
+
+async function askForDevices(): Promise<boolean | null> {
+  const user = readLocalSessionUser();
+  if (!user) return null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const supa = createClient();
+    const read = Promise.all([
+      supa.from("push_subscriptions").select("endpoint").eq("user_id", user.id),
+      supa.from("device_push_tokens").select("platform").eq("user_id", user.id).limit(1),
+    ]);
+    const result = await Promise.race([
+      read,
+      new Promise<null>((resolve) => {
+        timer = setTimeout(() => resolve(null), READ_TIMEOUT_MS);
+      }),
+    ]);
+    if (!result) return null;
+    const [browsers, phones] = result;
+    if ((phones.data ?? []).length > 0) return true;
+    if (browsers.error) return null;
+    return ((browsers.data ?? []) as { endpoint: string }[]).some((b) => !(permissionDenied() && isSaved(b.endpoint)));
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Save a change to this browser's times: the time the reader changed, or
+ * null for a prayer turned off. What this browser knows of the other goes
+ * with it, because a browser whose row is gone is made again by this request,
+ * and the route gives a new row the default for a time left out: the other
+ * prayer, turned off here, would come on. One this browser does not know is
+ * left out, and the route leaves it as the row has it.
  *
  * A change the server did not take (signed out, offline, a failed save) is
  * kept on this browser with whatever already waits, and the browser is
@@ -341,12 +443,13 @@ export async function updateWebTimes(change: ReminderChange): Promise<SaveResult
   const sub = await getExistingSubscription();
   if (!sub) return "failed";
   const kept = readPending();
-  const waiting = kept && kept.endpoint === sub.endpoint ? pendingTimes(kept) : null;
-  const times: ReminderChange = { ...waiting, ...reminderChange(change) };
+  const waiting = kept && kept.endpoint === sub.endpoint;
+  const times: ReminderChange = { ...knownWebTimes(sub.endpoint), ...reminderChange(change) };
   try {
     const res = await persistSubscription(sub, times);
     if (res.ok) {
       markSaved(sub.endpoint);
+      keepWebTimes(times);
       if (waiting) clearPending();
       return "saved";
     }
@@ -361,11 +464,56 @@ export async function updateWebTimes(change: ReminderChange): Promise<SaveResult
   return "kept";
 }
 
+/** What stopped this browser from being here to be sent to. */
+export type BringBrowserResult =
+  | { ok: true }
+  | { ok: false; reason: "unsupported" | "denied" | "no-vapid" | "failed" | "signed-out"; why?: "offline" | "refused" };
+
+/**
+ * Bring this browser for the alerts alone: Community, the shop, updates. Its
+ * prayers stay as they are, and a browser that was not here comes with
+ * neither. Until now only the prayer reminders brought a browser, so an
+ * alert's switch turned on without them reached nothing and said nothing.
+ *
+ * Nothing is waited on before the browser's own question, which it shows only
+ * to a tap: a browser that has not been asked yet has no subscription to look
+ * for.
+ *
+ * Sent again even when this browser was already saved: it is one row whoever
+ * is signed in, and the row may still be the last account's.
+ */
+export async function bringBrowser(): Promise<BringBrowserResult> {
+  if (!pushSupported()) return { ok: false, reason: "unsupported" };
+  const had = Notification.permission === "granted" ? await getExistingSubscription() : null;
+  const made = await requestAndSubscribe(had ? {} : { ...BOTH_OFF, ...keptWebTimes() });
+  if (!made.ok) return made;
+  const sub = made.subscription;
+  const times = knownWebTimes(sub.endpoint);
+  try {
+    const res = await persistSubscription(sub, times);
+    if (res.ok) {
+      markSaved(sub.endpoint);
+      keepWebTimes(times);
+      clearPending();
+      return { ok: true };
+    }
+    return res.status === 401 ? { ok: false, reason: "signed-out" } : { ok: false, reason: "failed", why: "refused" };
+  } catch {
+    // Offline at that moment: the next visit sends it (healWebPush).
+    return { ok: false, reason: "failed", why: "offline" };
+  }
+}
+
 export async function removeSubscription(): Promise<void> {
   // The reader's choice, kept so a later visit does not subscribe them again.
   markWebOff(true);
   markSaved(null);
   clearPending();
+  try {
+    window.localStorage.removeItem(TIMES_KEY);
+  } catch {
+    /* ignore */
+  }
   const sub = await getExistingSubscription();
   if (!sub) return;
   await fetch(
@@ -380,14 +528,14 @@ export async function removeSubscription(): Promise<void> {
 /**
  * A subscription the server has not taken yet, with the times to send with
  * it. A time is absent when the reader changed only the other one: then the
- * saved row's own is the one that stands.
+ * saved row's own is the one that stands. Null: that prayer is off.
  */
 type PendingPush = {
   endpoint: string;
   p256dh: string;
   auth: string;
-  morningTime?: string;
-  eveningTime?: string;
+  morningTime?: string | null;
+  eveningTime?: string | null;
   timezone: string;
 };
 
@@ -421,7 +569,7 @@ function readPending(): PendingPush | null {
   }
 }
 
-/** The real times a stash carries, and only those. */
+/** The times a stash carries, real ones and prayers turned off, and only those. */
 function pendingTimes(pending: PendingPush): ReminderChange {
   return reminderChange({ morning: pending.morningTime, evening: pending.eveningTime });
 }
@@ -455,6 +603,7 @@ export async function flushPending(): Promise<void> {
     });
     if (res.ok) {
       markSaved(pending.endpoint);
+      keepWebTimes(times);
       clearPending();
     }
   } catch {

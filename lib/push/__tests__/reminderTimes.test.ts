@@ -4,9 +4,11 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
+  BOTH_OFF,
   EVENING_DEFAULT,
   MORNING_DEFAULT,
   TIME_STEP_MINUTES,
+  anyReminder,
   isReminderTime,
   reminderChange,
   shownTimes,
@@ -73,8 +75,15 @@ describe("what the screen shows", () => {
     expect(shownTimes(null, { evening: "22:30" })).toEqual({ morning: MORNING_DEFAULT, evening: "22:30" });
   });
 
-  it("passes on no broken time from a stored copy or a row", () => {
-    expect(reminderChange({ morning: "06:15", evening: null })).toEqual({ morning: "06:15" });
+  it("shows a prayer turned off as off, never at its default", () => {
+    expect(shownTimes({ evening: null }, saved)).toEqual({ morning: "06:15", evening: null });
+    expect(shownTimes(null, { morning: null, evening: "22:30" })).toEqual({ morning: null, evening: "22:30" });
+    expect(anyReminder({ morning: null, evening: "22:30" })).toBe(true);
+    expect(anyReminder(BOTH_OFF)).toBe(false);
+  });
+
+  it("passes on no broken time from a stored copy or a row, and a prayer turned off as it is", () => {
+    expect(reminderChange({ morning: "06:15", evening: null })).toEqual({ morning: "06:15", evening: null });
     expect(reminderChange({ morning: "", evening: 2130 })).toEqual({});
     expect(reminderChange(null)).toEqual({});
     expect(isReminderTime("21:30")).toBe(true);
@@ -88,10 +97,13 @@ describe("the account screen", () => {
   it("draws the fields at the saved times, read before they are shown, each down to its step", () => {
     expect(src).toMatch(/\{ kind: "subscribed", times: await reminderTimes\(\) \};\s*if \(!alive\) return;\s*setState\(now\);/);
     // Drawn from what is so, or meanwhile from what was last read here, its fields waiting (build 105 note 1).
-    // One field, drawn for each of the two rows (Settings' lit panel, build 105 note 1's redesign).
-    expect(src).toContain("defaultValue={stepTime(view.times[which]) ?? view.times[which]}");
-    expect(src).toContain('control={time("morning")}');
-    expect(src).toContain('control={time("evening")}');
+    // One field, drawn for each of the two rows (Settings' lit panel, build 105 note 1's redesign), while its
+    // prayer is on.
+    expect(src).toContain('const at = view.kind === "subscribed" ? view.times[which] : null;');
+    expect(src).toContain("return at === null ? null : (");
+    expect(src).toContain("defaultValue={stepTime(at) ?? at}");
+    expect(src).toContain('{row("morning", ');
+    expect(src).toContain('{row("evening", ');
     expect(src.match(/disabled=\{waiting\}/g)).toHaveLength(1);
     expect(src.match(/step=\{TIME_STEP_MINUTES \* 60\}/g)).toHaveLength(1);
   });

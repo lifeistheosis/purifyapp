@@ -19,7 +19,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { NO_NAME } from "@/lib/profile/readerName";
 import { tidyNames } from "@/lib/profile/readerNameServer";
 import { extractMentions } from "./mentions";
-import { sendCommunityPushes } from "./push";
+import { BELL_ONLY, sendCommunityPushes } from "./push";
 
 /** Longest excerpt an inbox row shows before it is cut. */
 const EXCERPT_LIMIT = 140;
@@ -177,11 +177,10 @@ export async function insertNotifications(admin: SupabaseClient, rows: Notificat
  * and a lock screen says only what happened.
  */
 function schedulePushes(admin: SupabaseClient, rows: NotificationRow[]): void {
-  // Never a push for a like or a share: they come in bursts, and a phone that sounded for each would be noise. The
-  // bell gathers them into one row (lib/notifications/feed.ts, gatherLikes).
-  const pushable = rows.filter(
-    (r): r is NotificationRow & { kind: Exclude<NotificationKind, "like" | "share"> } => r.kind !== "like" && r.kind !== "share",
-  );
+  // Never a push for a like, a share or a new follower (BELL_ONLY says why). The bell gathers the likes and shares into
+  // one row (lib/notifications/feed.ts, gatherLikes).
+  const quiet: readonly NotificationKind[] = BELL_ONLY;
+  const pushable = rows.filter((r): r is NotificationRow & { kind: Exclude<NotificationKind, (typeof BELL_ONLY)[number]> } => !quiet.includes(r.kind));
   if (pushable.length === 0) return;
   const pushes = pushable.map((r) => ({
     user_id: r.user_id,
@@ -189,8 +188,10 @@ function schedulePushes(admin: SupabaseClient, rows: NotificationRow[]): void {
     post_id: r.post_id ?? null,
     actor_handle: r.actor_handle ?? null,
   }));
+  // The moment they were written, not the moment the push goes: by it a notice is the day's or the night's.
+  const at = new Date();
   try {
-    after(() => sendCommunityPushes(admin, pushes));
+    after(() => sendCommunityPushes(admin, pushes, at));
   } catch {
     // Not inside a request.
   }
