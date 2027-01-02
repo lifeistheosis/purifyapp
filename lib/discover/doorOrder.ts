@@ -152,12 +152,13 @@ export function subscribeOrder(onChange: () => void): () => void {
  * runs it (React draws a <script> that does not run), and does not need it:
  * the list reads the order itself before it is drawn.
  *
- * The phone's tiles, the list Arrange sections turns them into and the
- * computer's grid hold the same doors (components/discover/DoorTiles.tsx,
- * DoorOrder.tsx), so one order serves all three. The same script leaves the
+ * The phone's wall, the list Arrange sections turns it into and the
+ * computer's grid hold the same doors (components/discover/DoorWall.tsx,
+ * DoorOrder.tsx, DoorTiles.tsx), so one order serves all three. The same script leaves the
  * lines under the names out for a reader who has said they are Orthodox
  * (lib/onboarding/readerType.ts, saidOrthodox), which the server cannot know
- * either.
+ * either. The phone's wall gives each door a place of its own size by that
+ * order: a second script after it lays those (./doorWall.ts, PLACES_PREPAINT).
  *
  * ES5 and no imports, as lib/ui/motionPrepaint.ts and
  * lib/platform/storePrepaint.ts are.
@@ -167,14 +168,14 @@ export function orderPrepaint(first: readonly string[]): string {
   return [
     "(function(){try{",
     `var s=localStorage,f=${doors},css='',v=s.getItem(${JSON.stringify(LEVEL_KEY)}),b=s.getItem(${JSON.stringify(BACKGROUND_KEY)}),r=null,seen={},o=[],i,id;`,
-    "if(v==='practicing'||(!v&&b==='orthodox'))css='[data-door-line]{display:none}';",
+    "if(v==='practicing'||(!v&&b==='orthodox'))css='[data-door-line]{display:none}[data-door-tiles]{--least:0rem!important}';",
     `try{r=JSON.parse(s.getItem(${JSON.stringify(ORDER_KEY)})||'null');}catch(e){}`,
     "if(Array.isArray(r)&&r.length){",
     "for(i=0;i<r.length;i++){id=r[i];if(typeof id==='string'&&f.indexOf(id)>-1&&!seen[id]){seen[id]=1;o.push(id);}}",
     "for(i=0;i<f.length;i++){if(!seen[f[i]])o.splice(Math.min(i,o.length),0,f[i]);}",
     "for(i=0;i<o.length;i++)css+=':is([data-door-list],[data-door-tiles],[data-door-grid])>[data-door=\"'+o[i]+'\"]{order:'+i+'}';",
     "}if(!css)return;",
-    `var el=document.createElement('style');el.id=${JSON.stringify(PREPAINT_ID)};el.textContent=css;document.head.appendChild(el);`,
+    `var el=document.createElement('style');el.id=${JSON.stringify(PREPAINT_ID)};el.textContent=css;el.order=o;document.head.appendChild(el);`,
     "}catch(e){}})();",
   ].join("");
 }

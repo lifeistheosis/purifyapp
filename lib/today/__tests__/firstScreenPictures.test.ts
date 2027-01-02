@@ -103,7 +103,7 @@ describe("the saint's face on Today travels into his page", () => {
 
   it("where his story is written it grows into the story instead, from the place it has on Today", () => {
     expect(SCREEN).toContain("box: plate.current?.getBoundingClientRect() ?? null");
-    expect(SCREEN).toMatch(/<SaintStory\s+story=\{story\}\s+picture=\{picture\}\s+from=\{from\}/);
+    expect(SCREEN).toMatch(/<SaintStory\s+slug=\{story\.slug\}\s+picture=\{picture\}\s+iconUrl=\{own\}\s+from=\{from\}/);
   });
 });
 

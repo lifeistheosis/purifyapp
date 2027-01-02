@@ -54,8 +54,14 @@ named; five questions of the export's walk.
 
 ## The check after it
 
-The whole gate on the same commit: GitHub run 53217542412, since 23:39 UTC. The checker: `../update-notes/test-builds/gate-123.md`.
-Their word is written here when it stands.
+**Through, January 2, 01:17 UTC: yes, he may go on using it.** All fifteen rows of `check-123.md` have their word, fourteen of
+them a yes. The word and its eight finds: `../update-notes/test-builds/gate-123.md`. The gate on the same commit (GitHub run
+53217542412): every job ended, 5,982 controls tapped, none failed.
+
+Mended in 124: the language of a prayer begun from Today, the black bands in the light looks, the rope with the phone on its
+side, the share button over a small face. Open, and small: a long word cut on the first week's card and on a look's tile with
+the largest letters, the smallest phone with the largest letters, and a round button that lies on a face at the top of some
+pages, which goes with each page's own step.
 
 ## His steps
 
