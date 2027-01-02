@@ -35,6 +35,8 @@ const find = (page, words) => page.evaluate((words) => {
 async function finger(page, cdp, [what, a, b]) {
   const need = async () => { for (let i = 0; i < 12; i++) { const at = await find(page, a); if (at) return at; await sleep(250); } throw new Error(`nothing says "${a}"`); };
   if (what === "wait") return sleep(a);
+  // What takes its own time, as a film that is being made: until it is there, and no longer than so many milliseconds.
+  if (what === "until") { for (let t = 0; t < b; t += 500) { if (await page.evaluate((q) => !!document.querySelector(q), a)) return; await sleep(500); } throw new Error(`nothing is ${a}`); }
   if (what === "down") { await page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), a); return sleep(500); }
   if (what === "end") { for (let i = 0; i < 3; i++) { await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" })); await sleep(350); } return; }
   if (what === "see") { const ok = await page.evaluate((q) => { const e = document.querySelector(q); e?.scrollIntoView({ block: "center", behavior: "instant" }); return !!e; }, a); if (!ok) throw new Error(`nothing is ${a}`); return sleep(600); }
