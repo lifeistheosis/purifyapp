@@ -26,6 +26,7 @@ import { RELEASE_EMAIL } from "@/lib/whatsNew/releaseEmail";
 
 import nextConfig from "../../../next.config";
 import { GIFT_PICTURE } from "../giftGiven";
+import { sundayFigures } from "../ownerSamples";
 import { EMAIL_THEMES } from "../theme";
 
 const ROOT = path.resolve(__dirname, "../../..");
@@ -72,6 +73,10 @@ function emailPictures(): { what: string; src: string }[] {
     if (point.picture) out.push({ what: `the picture under "${point.name}"`, src: point.picture.src });
   }
   out.push({ what: "the gift's box", src: GIFT_PICTURE.src });
+  // The owner's own emails: the panel's signs, and the icon of each saint readers opened most.
+  for (const f of fs.readdirSync(path.join(ROOT, "public/email"))) if (f.startsWith("row-")) out.push({ what: `the owner's sign ${f}`, src: `/email/${f}` });
+  const { opened } = sundayFigures();
+  for (const s of typeof opened === "string" ? [] : opened.saints) if (s.picture) out.push({ what: `the icon of ${s.label} in the owner's brief`, src: new URL(s.picture).pathname });
   return out;
 }
 

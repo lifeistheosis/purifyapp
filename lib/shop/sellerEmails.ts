@@ -3,6 +3,7 @@ import "server-only";
 import { amountRow, button, microLabel, note, p, pHtml, table, well } from "@/lib/email/blocks";
 import { emailLayout } from "@/lib/email/layout";
 import { sendLoggedEmail } from "@/lib/email/ledger";
+import { storeLetter, type StoreAsking } from "@/lib/email/ownerLetters";
 import { escapeHtml, type SendResult } from "@/lib/email/send";
 import { T } from "@/lib/email/theme";
 import { SITE_URL } from "@/lib/site";
@@ -177,20 +178,7 @@ export async function sendRefundReleasedEmail(opts: {
  * "who runs this shop" (lib/admin/access.ts reads the same variable), so the
  * notification cannot drift away from the people who can act on it.
  */
-export async function sendStoreReviewRequestEmail(store: {
-  storeName: string;
-  slug: string;
-  sellerEmail: string | null;
-  /**
-   * Drafts are the number that matters. Publishing is refused until the store
-   * is live and a live store cannot ask to be opened, so publishedListings is
-   * structurally 0 for every store that can send this email. Reporting it
-   * alone made the one signal an admin gets dead on arrival.
-   */
-  draftListings: number;
-  publishedListings: number;
-  note: string | null;
-}): Promise<SendResult> {
+export async function sendStoreReviewRequestEmail(store: StoreAsking): Promise<SendResult> {
   const to = (process.env.ADMIN_EMAILS ?? "")
     .split(/[,;\s]+/)
     .map((s) => s.trim())
@@ -199,18 +187,5 @@ export async function sendStoreReviewRequestEmail(store: {
     console.warn("[shop] store review request with no ADMIN_EMAILS configured");
     return { ok: false, skipped: true };
   }
-  const sellerNote = store.note?.trim() ? well(store.note.trim()) : "";
-  const body =
-    pHtml(`${strong(store.storeName)} (/${escapeHtml(store.slug)}) is asking to be opened.`) +
-    p(
-      `${store.draftListings} listing${store.draftListings === 1 ? "" : "s"} waiting to go live${store.publishedListings > 0 ? `, ${store.publishedListings} already published` : ""}. Seller account: ${store.sellerEmail ?? "not attached"}.`,
-    ) +
-    sellerNote +
-    p("Check the storefront, then flip the store live from the marketplace console. Stripe must have enabled charges first; the console refuses otherwise.") +
-    button({ label: "View the storefront", href: `${SITE_URL}/shop/${store.slug}` });
-  return sendLoggedEmail("seller_store_review", {
-    to,
-    subject: `Store ready for review: ${store.storeName}`,
-    html: sellerLayout("A store is asking to open", body),
-  });
+  return sendLoggedEmail("seller_store_review", { to, ...storeLetter(store, { admin: `${SITE_URL.replace(/\/$/, "")}/admin` }) });
 }

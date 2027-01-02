@@ -5,13 +5,14 @@ The Overseer's brief of January 1, 2027, for Ven's notes N80, N53, N55 and N81 (
 | | Note | Stands at |
 |---|---|---|
 | 1 | N80, how complete each language is | Done. `docs/languages.md`, written by `node scripts/languages.mjs` |
-| 2 | N53, the owner's brief tells what is true | Built: `brief-true.patch`, for the website's next push. Every email to him is listed below. The new look waits for the design system |
+| 2 | N53, the owner's brief tells what is true | Live since January 1. Every email to him is listed below |
 | 3 | N55, what notifications the app sends | Found out: one table, what is wrong, and what I would keep, join or drop. Built since, rows 6 and 8 |
 | 4 | N81, "Report a translation" on the website | Ven's Yes to the plan, January 1, 15:55 UTC. Built, proved and used in a browser: `report-translation.patch`. **Ready to ask for:** its table, then its line on the privacy page, each at his typed yes. Part 7 |
 | 5 | Three mends for the website's next push | Built and proved: `language-editor.patch`, `digest-plans.patch`, `no-everyone.patch` |
 | 6 | N55, each notification with its own switch (Ven's Yes, January 1) | On the branch since January 2 (`47541458f`), the apps and the website alike. The privacy page's sentence alone waits for his typed yes. Part 6 |
 | 7 | N80, the languages in his panel (Ven's Yes, January 1, 16:02 UTC) | Built, proved and seen: `languages-page.patch`, for the website's push after today's. Part 8 |
-| 8 | N55, the page of those switches, on the one design | On the branch since January 2, for the first test build cut after it. Feasts and fasts come next. Part 10 |
+| 8 | N55, the page of those switches, on the one design | On the branch since January 2, with Feasts and fasts. Parts 10 and 12 |
+| 9 | N53, every email of his in the new look | On the branch since January 2. He sees them before and after in his checklist, and they go live with a push of the website at his word. Part 13 |
 
 ## 1. How complete each language is (N80)
 
@@ -106,7 +107,7 @@ The largest gap is not the best first step: the works are 6.35 million words.
 
 The readers' three new letters (first week, pick up, fasting companion) can go to him alone first. All three are off. What Stripe, the stores, Render and Supabase send him is theirs.
 
-**For the new look,** once the design system is there:
+**For the new look,** which is part 13 now:
 
 1. Say what a step is, and lead to it: "Purify 2.1: store texts, then submit both builds", opening Releases. Today it says "2.1 drop: with the store submissions", and "Open the board" opens the Calendar.
 2. "Yesterday" stands over today's date.
@@ -486,3 +487,72 @@ Everything above was used in the app's own export with the phone's part and the 
 | A switch says only what is so | Done: above |
 | The privacy page says what is kept | Written, and waits for his typed yes: part 6 |
 | Whether it brings people back | His panel counts it from the website's next push on: part 6 |
+
+## 13. Every email of his in the new look (N53)
+
+"revamped owner email designs". His picture of December 31 shows the brief on a computer: a narrow column of small gray lines and underlined links on a wide black page.
+
+![The morning brief on a computer before](emails/day-computer-before.webp)
+![and after](emails/day-computer-after.webp)
+
+All of the figures, names and words in the pictures are made up (`lib/email/ownerSamples.ts`).
+
+| The email | Now |
+|---|---|
+| The morning brief | What needs him and what goes out today, and yesterday beside it on a computer, under it on a phone |
+| The brief of a quiet day | One short page |
+| Monday's, his week | The same, with three things worth his attention, what worked and what did not, and seven days as columns |
+| A goal reached | The mark and the words he had said yes to, in the new letters and corners |
+| A new message | Named by who wrote and what about, with the whole message, and "Answer it", which opens that very message |
+| A store that asks to open | Named by the store, with its storefront and its seller a tap away, and "Open the marketplace", where it is opened |
+
+Not among them: the first email in a new look and the tests he presses for. They are the readers' own emails.
+
+### Why each choice
+
+| The choice | Why | What it does for him |
+|---|---|---|
+| Today first, and in it what needs him | The Hold is the one thing in it with a clock | The first screen is everything he must act on |
+| Two columns on a computer, one on a phone | The old one was a narrow column on a black page, and yesterday began a screen further down | What he must do and how yesterday went are on one screen |
+| Each thing named, then what to do: "Purify 2.1", "Store texts, then submit both builds" | "2.1 drop: with the store submissions" is our word for it | He knows it at a glance, without opening anything |
+| The whole row is the link, with the sign that page wears in his panel | A line and then "Open orders" under it was two things to read and a small thing to tap | One tap, in the right place |
+| The day is the heading, and the date under it | "Yesterday" stood over today's date | It says which morning it is |
+| One figure to a row, large, with what it did under its name | Three boxes said it in small letters broken over three lines, and Plus's new members stood there and again below | He reads down one edge, and each figure once |
+| What a figure is held against is said once, under the last | It stood in every line | Less to read |
+| Money as one bar in the three greys he chose, each part in words, given back in red, then what was kept | His words: "better color for this" | Where it came from, and what stays |
+| Saints with their own picture, a prayer with the app's sign | A name alone is slower to find | He sees what readers open |
+| The best day of the week in white, and every day's number over it | The last day was white, and only its number was said | One look finds the best day, and what each came to |
+| One full button, at the end | Two would ask him to choose | It always opens the panel |
+| What could not be read is said so, never as 0, and never as "nothing needs you" | The old brief was silent where his board could not be read | He can trust it on a bad day too |
+| Dark always, on the roles of the one design | His words: "keep all the emails default Purify colors" | It looks like the app |
+
+### Found on the way, and mended
+
+- **The brief could say "nothing needs you" when it had not been able to look.** Where his board, the messages, the refunds or the orders could not be read, it kept silent, and the day could even be called quiet. Now it names each one under "Could not be read".
+- **The store's button led to the storefront, and the message's to the old support page.** Both open the panel now. `#tab=marketplace` is new: it opens the Marketplace, in Catalogue.
+- **A reader's endless word, or a long link in a message, made the whole email wider than the phone.** It breaks at the line's end now.
+
+### How it is built
+
+`lib/email/ownerKit.ts` holds the pieces, `lib/admin/briefEmail.ts` the brief, `lib/email/ownerLetters.ts` the two short ones, `lib/email/goalHit.ts` the goal's. What a thing that needs him is called: `lib/admin/needWords.ts`. What the figures say: `lib/admin/ownerBrief.ts`, as before. The signs are the panel's own icons as small pictures, since Gmail shows no SVG (`node docs/brand/kit/email/owner-art.mjs` writes them to `public/email/`).
+
+**They go live in one push, code and pictures together.** A mail app asks the website for the pictures, so an email sent before they are there would have empty places. No setting, no table, no address of the apps is touched.
+
+### Proved, January 2
+
+| Asked | Seen |
+|---|---|
+| The six emails at eight widths, 320 to 1440; in a mail app that counts no widths, one that shows no pictures, with letters a third larger, and with words as long as a reader can write | 108 drawings, nothing to mend (`walks/emails.mjs`), and looked at by eye |
+| Their words | Types, lint, and 3,208 tests in the folders they touch. New: the brief's letter, what needs him in words, the pieces, the two short letters |
+| The size | The week is the heaviest at 81 KB. Gmail cuts a letter at 102 |
+| The website with them in it | It builds. The new pictures carry the header that lets another site show them, and each address in the six emails opens its page of the built panel, seen with a made-up owner |
+
+**Not seen: a real mail app.** They are drawn in Chromium with the letters a phone has. His first brief after the push is the first real one. In his panel, Email, Samples sends all of them to one address, marked as samples, before that.
+
+### The note, line by line
+
+| Of N53 | |
+|---|---|
+| "revamped owner email designs" | Done for all six, on the branch. Live at his word |
+| "and content context. (i.e it says DROP V1.9 BUT WE ARE ALREADY IN V2.1)" | Done, and live since January 1: part 2 |
+| Which other emails it covers, which I asked myself | All that go to him alone: the table above |

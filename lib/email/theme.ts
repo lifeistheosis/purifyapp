@@ -282,6 +282,25 @@ export const KIT_DARK: KitWears = {
   tier5: "#f4c542",
 };
 
+/**
+ * Ven's own emails, on the one design (docs/plans/update-notes/system/system.md; his Yes of January 1, 2027): Dark by
+ * its roles, as the app keeps them (lib/looks/roles.json), held there by lib/email/__tests__/theme.test.ts. Only what
+ * goes to him wears it (lib/email/ownerKit.ts): his brief, a goal he reached, a new message, a store that asks to open.
+ * The readers' letters wear KIT_DARK above. Money keeps KIT_DARK's three, the money chart's own.
+ */
+export const OWNER_DARK = {
+  page: "#101013",
+  card: "#1d1d20",
+  fill: "#2a2a2e",
+  line: "#36363a",
+  ink: "#ffffff",
+  quiet: "#a8a8ac",
+  accent: "#ffffff",
+  on: "#101013",
+  red: "#ed695e",
+  green: "#5abb87",
+} as const;
+
 /** The Nativity card's night: Dark's own well and its ink's shares, as the card is in the app (`dark-island`). */
 /** With its ink and its quiet words (the retention look's night card, lib/email/retention/look.ts): the builder's NIGHT, held to it by kit.test.ts. */
 export const KIT_NIGHT = { ground: "#0b0b0e", line: "#28282b", words: "#c2c2c3", ink: "#ffffff", quiet: "#9d9d9f" } as const;

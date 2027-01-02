@@ -54,7 +54,7 @@ describe("the brief's lines", () => {
     expect(lines[0].needsHim).toBe(false);
     expect(lines[0].asks).toBe(TEST.asks);
     expect(lines[0].line).toMatch(/^Learning: too few yet/);
-    expect(lines[0].progress).toBe("Its smallest version has fewer than 20 of the 300 devices it needs past their second week. Its last day is 29 March 2026.");
+    expect(lines[0].progress).toBe("Its smallest version has fewer than 20 of the 300 devices it needs past their second week. Its last day is March 29, 2026.");
     expect(lines[0].progress).not.toMatch(/\b12\b/);
   });
 
@@ -74,7 +74,7 @@ describe("the brief's lines", () => {
     expect(inWeek[0].word).toBe("Stop");
     expect(inWeek[0].needsHim).toBe(true);
     expect(inWeek[0].line).toMatch(/^Ended on its last day unsettled/);
-    expect(inWeek[0].progress).toMatch(/Its last day was 29 March 2026\.$/);
+    expect(inWeek[0].progress).toMatch(/Its last day was March 29, 2026\.$/);
     expect(testLines([TEST], rows, { today: "2026-04-08", weekStart: "2026-04-01", lit: LIT })).toEqual([]);
   });
 

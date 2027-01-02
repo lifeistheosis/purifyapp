@@ -1,8 +1,7 @@
 import "server-only";
 
 import LETTERS from "@/docs/brand/kit/email/letters.sample.json";
-import type { TodayPart } from "@/lib/admin/briefToday";
-import { briefEmail, spanFor, type BriefFigures, type BriefSpan } from "@/lib/admin/ownerBrief";
+import { briefEmail } from "@/lib/admin/briefEmail";
 import { orderConfirmationContent } from "@/lib/shop/orderEmails";
 import { trackingLink } from "@/lib/shop/trackingLink";
 import { ENTRIES } from "@/lib/whatsNew/entries";
@@ -14,6 +13,8 @@ import { postalAddress } from "./identity";
 import { freeWeekOnEmail } from "./freeWeekOn";
 import { keepPlusEmail } from "./keepPlus";
 import { renderMarketing } from "./marketing";
+import { messageLetter, storeLetter } from "./ownerLetters";
+import * as own from "./ownerSamples";
 import type { RetentionLetter } from "./retention/letters";
 import { drawRetention, pictureFor } from "./retention/look";
 import { frameFor } from "./retention/render";
@@ -41,39 +42,6 @@ export type EmailSample = { name: string; subject: string; html: string; text?: 
 
 /** A token that is no reader's: its unsubscribe page finds no one. */
 const SAMPLE_TOKEN = "00000000-0000-4000-8000-000000000000";
-
-const col = (shop: number, plus: number, box: number, refunds = 0) => ({ shop, plus, box, unnamed: 0, refunds });
-
-/** Made-up figures for the owner's brief. */
-function sampleFigures(span: BriefSpan): BriefFigures {
-  return {
-    span,
-    readers: {
-      days: span.days.map((day, i) => ({ day, visitors: 100 + i * 9, views: 700, signups: 2 })),
-      visitors: { now: 140, before: 150 },
-      views: { now: 900, before: 800 },
-      signups: { now: 5, before: 3 },
-    },
-    plus: { joined: { now: 3, before: 2 }, trials: 1, renewalOff: 1, left: 0, cardFailed: 0, priorKept: true },
-    money: {
-      days: span.days.map((day, i) => ({ day, ...col(1000 + i * 300, 499, 0) })),
-      total: col(4500, 998, 2900, 500),
-      prior: col(3000, 499, 0),
-      orders: { now: 2, before: 1 },
-      subs: "kept",
-      subsFrom: "2026-11-01",
-      priorKept: true,
-    },
-    opened: { saints: [{ label: "St. Xenia", count: 4 }], prayers: [], chapters: [{ label: "John 1", count: 3 }] },
-    community: { replies: 6, answered: [{ label: "On the Nativity Fast", count: 4 }], questions: { count: 1, unanswered: 1, top: [] } },
-    misses: { total: 5, top: [{ label: "st herman", count: 4 }] },
-    errors: { total: 0, top: [] },
-    context: [],
-    waiting: { messages: 0, refunds: 0, toPost: 0 },
-    week: null,
-    tests: null,
-  } as BriefFigures;
-}
 
 const piece = (i: number) => ({ title: ["St Nicholas, mounted", "Christ Pantocrator", "Prayer rope, 33 knots"][i % 3], slug: `p${i}`, priceCents: 2499 + i * 500 });
 
@@ -168,12 +136,13 @@ export function emailSamples(site: string): EmailSample[] {
     add(names[key] ?? key, { subject: letter.subject, html: drawRetention(letter, frame, { picture: pictureFor(letter) }) });
   }
 
-  // His own: the brief and a goal reached.
-  const today: TodayPart = { day: "2026-12-08", needs: [], pieces: [], board: null, boardError: null };
-  add("Your morning brief", briefEmail(sampleFigures(spanFor(new Date("2026-12-08T12:30:00Z"), false)), today, { admin: `${site}/admin` }, { cross: `${site}/email/cross.png` }));
-  add(
-    "Goal reached",
-    goalHitEmail({ level: 4, tier: 4, name: "Halfway", amount: "$750 a week", date: "Monday, May 17" }, { admin: `${site}/admin` }, { cross: `${site}/email/cross.png`, mark: `${site}/email/level-4.png` }),
-  );
+  // His own: the brief on a day, on his weekly day and on a quiet one; a goal reached; a message; a store that asks to open.
+  const links = { admin: `${site}/admin` };
+  add("Your morning brief", briefEmail(own.sundayFigures(), own.sundayToday(), links));
+  add("Your morning brief, the week", briefEmail(own.mondayFigures(), own.mondayToday(), links));
+  add("Your morning brief, a quiet day", briefEmail(own.quietFigures(), own.quietToday(), links));
+  add("Goal reached", goalHitEmail(own.SAMPLE_GOAL, links));
+  add("A new message", messageLetter(own.SAMPLE_TICKET.ticket, own.SAMPLE_TICKET.body, links));
+  add("A store that asks to open", storeLetter(own.SAMPLE_STORE, links));
   return out;
 }
