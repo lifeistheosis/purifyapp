@@ -1,6 +1,6 @@
 # Feasts and fasts: the words, for his priest (N55)
 
-Admin, January 2, 2027. Ven said Yes to a switch of its own for these (January 1, 15:54 UTC), and his priest sees the words first. **It is built, and stands in the test builds on Ven's own phone alone** (the first is 128). No reader has it, and no store build shows it, until his priest has answered.
+Admin, January 2, 2027. Ven said Yes to a switch of its own for these (January 1, 15:54 UTC), and his priest sees the words first. **It is built, and stands in the test builds on Ven's own phone alone** (the first is 130). No reader has it, and no store build shows it, until his priest has answered.
 
 A reader turns it on, or never hears of it. Then the phone says **seventeen short things in a year**, never two in one day, **at six in the evening on the day before**, by the calendar that reader keeps. A tap opens that day in the calendar.
 
