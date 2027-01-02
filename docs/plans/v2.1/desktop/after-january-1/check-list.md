@@ -1,6 +1,6 @@
 # What the checker asks of the website's next tree
 
-For a fresh chat that built none of it (`docs/roles/checker.md`). The tree is `43fad33bd24eb0ad87c6f9b2d8743528772c0237`, laid on the live `main` `74e1dd3ae` by `round.json`. What each row brings and from whom: `../next-push.md`. It says yes or NO to this very tree, in `check.md` here, and mends nothing.
+For a fresh chat that built none of it (`docs/roles/checker.md`). The tree is `8d421fc2c4e97ca06967afbd51511eb4e25bc024`, laid on the live `main` `74e1dd3ae` by `round.json`. (Read first as `43fad33bd24eb0ad87c6f9b2d8743528772c0237`, before the fifteenth row, the share button, and the dates of January 2.) What each row brings and from whom: `../next-push.md`. It says yes or NO to this very tree, in `check.md` here, and mends nothing.
 
 **How.** `node scripts/overseer/round.mjs docs/plans/v2.1/desktop/after-january-1/round.json --at <folder>`, then build it and the live one's own tree (`74e1dd3ae`) the same way (`scripts/gate/website.mjs`), against the made-up house (`../made-up-house/README.md`) wherever a reader is signed in. Walks to take along: `../before-january/walks/`, `../../gate-122/checks/webtext.py`, `docs/plans/update-notes/admin/walks/`. Four pages at once at the most, never beside a build. Phone 434 by 964 and 390 by 844, tablet 820, phone on its side, computer 1440.
 
