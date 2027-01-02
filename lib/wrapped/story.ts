@@ -125,7 +125,7 @@ export type Telling = {
 };
 
 /** The first stone. It falls at once, and lies there until the year has been put together. */
-const stone = (say: Say): Beat => ({ picture: oneStone(), way: "fall", ms: 1500, hold: 1300, tick: "light", words: { head: say.t(`${W}open.stone`) } });
+const stone = (say: Say): Beat => ({ picture: oneStone(), way: "fall", ms: 1500, hold: 1600, tick: "light", words: { head: say.t(`${W}open.stone`) } });
 export const waiting = (say: Say): Scene[] => [{ id: "open", beats: [{ ...stone(say), hold: Infinity }] }];
 
 export function storyOf({ year, away = false, who, purify, pictures, gift, filmless, picture }: Telling, say: Say): Scene[] {
