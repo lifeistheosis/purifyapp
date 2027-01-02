@@ -1,0 +1,26 @@
+// The player's switch: no word of it cut, in every language, at 360 and 434 wide, with plain letters and the phone's largest.  BASE=http://localhost:3011 OUT_=name switch.mjs
+import { createRequire } from "node:module"; import fs from "node:fs";
+const { chromium } = createRequire("/home/user/purifyapp/package.json")("playwright"); const BASE = process.env.BASE ?? "http://localhost:3011"; const NAME = process.env.OUT_ ?? "new"; const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const M = "/home/user/purifyapp/lib/i18n/messages/"; const LANGS = fs.readdirSync(M).filter((f) => f.endsWith(".json")).map((f) => { const m = JSON.parse(fs.readFileSync(M + f)); return [f.slice(0, -5), m["player.viewCover"], m["player.viewWords"]]; }).filter((l) => l[1]);
+const sized = (v, k) => { const imp = /!important\s*$/.test(v), x = v.replace(/!important\s*$/, "").trim(); return /^(inherit|initial|unset|revert|larger|smaller|0(px)?|[\d.]+(em|%))$/.test(x) ? v : `calc((${x}) * ${k})${imp ? "!important" : ""}`; };
+const lined = (v, k) => (/(\dpx|\drem|--spacing)/.test(v) && !/^[\d.]+$/.test(v.trim()) ? sized(v, k) : v);
+const biggerCss = (t, k) => t.replace(/(?<![\w-])font-size:([^;}]+)/g, (_, v) => `font-size:${sized(v, k)}`).replace(/(?<![\w-])line-height:([^;}]+)/g, (_, v) => `line-height:${lined(v, k)}`) + "\nhtml{font-size:17px!important}";
+async function bigger(ctx, k) {
+  await ctx.route(/\.css(\?|$)/, async (r) => { const q = await r.fetch(); await r.fulfill({ response: q, body: biggerCss(await q.text(), k) }); });
+  await ctx.addInitScript((k) => { const own = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "style"), seen = new WeakMap(); const px = (p, v) => { const x = String(v).trim(); if (!x || /^(inherit|initial|unset|[\d.]+(em|%))$/.test(x) || x.startsWith("calc((")) return v; if (p === "lineHeight" && !/px|rem/.test(x)) return v; return `calc((${x}) * ${k})`; };
+    Object.defineProperty(HTMLElement.prototype, "style", { ...own, get() { const real = own.get.call(this); if (!seen.has(real)) seen.set(real, new Proxy(real, { get: (t, p) => { if (p === "setProperty") return (n, v, i) => t.setProperty(n, n === "font-size" ? px("fontSize", v) : n === "line-height" ? px("lineHeight", v) : v, i); const v = Reflect.get(t, p, t); return typeof v === "function" ? v.bind(t) : v; }, set: (t, p, v) => { t[p] = p === "fontSize" || p === "lineHeight" ? px(p, v) : v; return true; } })); return seen.get(real); } }); }, k);
+}
+const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium", args: ["--no-sandbox"] }); let bad = 0;
+for (const letters of (process.env.LETTERS ?? "1,1.3,2").split(",").map(Number)) { const ctx = await b.newContext({ viewport: { width: 434, height: 964 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, colorScheme: "dark", serviceWorkers: "block" }); if (letters !== 1) await bigger(ctx, letters);
+  const page = await ctx.newPage(); await page.goto(BASE + "/chants/", { waitUntil: "domcontentloaded", timeout: 90000 }); await sleep(6000);
+  const play = page.locator("main button").filter({ hasText: /^Play$/, visible: true }).first(); await play.click({ timeout: 20000 }); await sleep(3000);
+  if (!(await page.locator('[role=dialog] [id^="player-view-tab"]').count())) { await page.locator('button[aria-label^="Now playing"], .now-playing-lift button').filter({ visible: true }).first().click().catch(() => {}); await sleep(1500); }
+  if (!(await page.locator("#player-view-tab-words").count())) { console.log("no switch at letters", letters); await page.screenshot({ path: `/home/user/fx/pics/switch-none.png` }); continue; }
+  for (const w of [434, 390, 360]) for (const [lang, cover, words] of LANGS) {
+    await page.evaluate(([c, w, rtl]) => { document.querySelector("#player-view-tab-cover span").textContent = c; document.querySelector("#player-view-tab-words span").textContent = w; }, [cover, words]);
+    await page.setViewportSize({ width: w - 7, height: 964 }); await sleep(60); await page.setViewportSize({ width: w, height: 964 }); await sleep(120);
+    const r = await page.evaluate(() => { const list = document.querySelector("#player-view-tab-words").parentElement; const row = list.parentElement.getBoundingClientRect(); const g = document.createRange(); return { fit: list.dataset.fit ?? "pictures", over: list.getBoundingClientRect().right > innerWidth - 20 || row.right > innerWidth + 1, tabs: [...list.children].map((b) => { const s = b.querySelector("span"); g.selectNodeContents(s); return { px: parseFloat(getComputedStyle(s).fontSize), cut: +(g.getBoundingClientRect().width - s.getBoundingClientRect().width).toFixed(2), h: b.getBoundingClientRect().height, w: Math.round(b.getBoundingClientRect().width) }; }) }; });
+    const cut = r.tabs.some((t) => t.cut > 0.05) || r.over; if (cut) bad++; if (cut || process.env.ALL || r.fit !== "pictures") console.log(`${cut ? "CUT " : "ok  "} letters ${letters} ${w} ${lang} ${r.fit} ${r.tabs.map((t) => `${t.px.toFixed(1)}px ${t.w}x${t.h}${t.cut > 0.05 ? " short by " + t.cut : ""}`).join(" | ")}`);
+    if ((lang === "en" && w === 434) || (lang === "uk" && w === 360)) await page.screenshot({ path: `/home/user/fx/pics/switch-${NAME}-${letters}-${w}-${lang}.png`, clip: { x: 0, y: 0, width: w, height: 90 } });
+  } await ctx.close(); }
+console.log(`${NAME}: ${bad} cut`); await b.close();
