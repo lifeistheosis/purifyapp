@@ -45,6 +45,8 @@ same file comes out every time.
 | `stone.svg` | Stone | The foot of a wall of cut blocks | Drawn by code | Purify's own |
 | `damask.svg` | Damask | The cloth's own weave, a step lighter than the cloth | Drawn by code | Purify's own |
 | `linen-head.svg` | Linen | A stitched ornament, at a chapter's head | Drawn by code | Purify's own |
+| `marble-2026.svg` | 2026 Marble | The floor of 2026 at the foot of the page: a stone for each day, the last of them still in the air (`lib/wrapped/floor.ts`) | Drawn by code | Purify's own |
+| `marble-week.svg` | 2026 Marble | Seven of its stones, at a chapter's head (`lib/wrapped/floor.ts`) | Drawn by code | Purify's own |
 
 ## Shipped: the two made from a plate of a book
 

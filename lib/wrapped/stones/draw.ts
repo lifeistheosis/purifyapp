@@ -28,7 +28,11 @@ export type Light = {
   sweep?: number;
   /** A finger on the wall: where it is, and how far the stones about it have risen to it, 0 to 1. */
   finger?: readonly [number, number, number];
+  /** The wall turns to another page: that page's color, and how far up the light has come, from NO_DAWN to 1.25. */
+  dawn?: { to: Color; at: number };
 };
+/** The light has not come to the foot of the wall yet. */
+export const NO_DAWN = -0.2;
 
 export type StonePainter = {
   /** `fresh` false: the stones lie as they lay last time, and only the light has moved. */
@@ -53,6 +57,7 @@ uniform vec3 finger;
 uniform vec3 ground;
 uniform vec3 dark;
 uniform vec3 white;
+uniform vec4 dawn;
 varying vec3 color;
 
 float dice(float n) { return fract(sin(n) * 43758.5453); }
@@ -66,7 +71,9 @@ void main() {
   float seed = kind.y;
   // Cut by hand: no two sides are quite as long, and the foot is a little smaller than the face.
   vec2 cut = vec2(dice(seed + corner.x * 3.1 + corner.y * 7.7), dice(seed * 1.7 + corner.x * 5.3 - corner.y * 2.9)) - 0.5;
-  vec2 size = turn.zw;
+  // The light that turns the wall to another page comes up over it, and each stone it has reached closes its joints.
+  float turned = smoothstep(0.0, 0.16, dawn.a - 1.0 + place.y / stage.y + (dice(seed * 5.1) - 0.5) * 0.07);
+  vec2 size = turn.zw * (1.0 + 0.3 * turned);
   float thick = min(size.x, size.y) * 0.62;
   vec3 p = vec3((corner.xy * size + cut * min(size * 0.1, vec2(1.3))) * (corner.z < 0.0 ? 0.88 : 1.0), corner.z * thick);
   // Each lies a hair out of level, as the masters set them, so that the light finds another stone wherever it goes. A
@@ -101,7 +108,7 @@ void main() {
   float tone = kind.x * (0.34 + 0.58 * lit + 0.3 * band);
   // The deeper a stone lies in the dark, the less is seen of it.
   float seen = clamp(1.0 + place.z / 620.0, 0.0, 1.0);
-  color = mix(ground, mix(dark, white, clamp(tone, 0.0, 1.0)), seen * seen);
+  color = mix(mix(ground, mix(dark, white, clamp(tone, 0.0, 1.0)), seen * seen), dawn.rgb, turned);
 }`;
 
 const FRAGMENT = `
@@ -137,6 +144,8 @@ function shader(gl: GL, type: number, source: string): WebGLShader | null {
   gl.compileShader(s);
   return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
 }
+
+const NO_COLOR: Color = [0, 0, 0];
 
 /** The numbers each stone is drawn from. */
 const EACH = 10;
@@ -195,6 +204,7 @@ export function stonePainter(canvas: HTMLCanvasElement | OffscreenCanvas, most: 
   const uGround = at("ground");
   const uDark = at("dark");
   const uWhite = at("white");
+  const uDawn = at("dawn");
   gl.enable(gl.DEPTH_TEST);
   gl.enable(gl.CULL_FACE);
   // The stage counts downwards and the screen upwards, so a face that looks at the eye runs the other way round.
@@ -215,7 +225,7 @@ export function stonePainter(canvas: HTMLCanvasElement | OffscreenCanvas, most: 
       gl.uniform3f(uWhite, ...white);
       gl.clearColor(...ground, 1);
     },
-    paint(s, { seconds, yaw = 0, pitch = 0, sweep = -1, finger = [0, 0, 0] }, fresh = true) {
+    paint(s, { seconds, yaw = 0, pitch = 0, sweep = -1, finger = [0, 0, 0], dawn }, fresh = true) {
       if (fresh) {
         n = Math.min(s.n, most);
         for (let i = 0, k = 0; i < n; i++, k += EACH) {
@@ -234,6 +244,7 @@ export function stonePainter(canvas: HTMLCanvasElement | OffscreenCanvas, most: 
       gl.uniform1f(uSeconds, seconds);
       gl.uniform1f(uSweep, sweep);
       gl.uniform3f(uFinger, ...finger);
+      gl.uniform4f(uDawn, ...(dawn?.to ?? NO_COLOR), dawn?.at ?? NO_DAWN);
       gl.uniform4f(uLean, Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch));
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       if (two) two.drawElementsInstanced(gl.TRIANGLES, order.length, gl.UNSIGNED_SHORT, 0, n);

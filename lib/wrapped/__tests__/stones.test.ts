@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import { FIRST_DAY } from "../dates";
+import { dayOf, FLOOR } from "../floor";
+import { pavement, yearFloor } from "../stones/day";
 import { copyStones, DEEP, Flight, inTheDark, makeStones, PART, READERS_WAYS, WAYS, type Stage, type Stones } from "../stones/flight";
 import { lay, type Laid, type Mask } from "../stones/lay";
 
@@ -116,6 +119,51 @@ describe("a flight is a function of its moment", () => {
       }
       expect(moved).toBeGreaterThan(1);
       expect(moved).toBeLessThan(60);
+    }
+  });
+});
+
+describe("the white page at the end", () => {
+  it.each([
+    [stage, 2600],
+    [stage, 1400],
+    [{ w: 360, h: 640, cx: 180, cy: 260 }, 2600],
+    [{ w: 1194, h: 834, cx: 400, cy: 400 }, 2600],
+  ])("is paved from edge to edge with the stones there are (%#)", (stage, most) => {
+    const wall = pavement(stage, most);
+    expect(wall.n).toBeLessThanOrEqual(most);
+    expect(wall.n).toBeGreaterThan(most * 0.9);
+    let covered = 0;
+    for (let i = 0; i < wall.n; i++) covered += wall.w[i] * wall.h[i];
+    expect(covered / (stage.w * stage.h * 1.21)).toBeGreaterThan(0.88);
+    // No place of the screen is further from a stone than the stone is wide.
+    for (const [x, y] of [[0, 0], [stage.w, 0], [0, stage.h], [stage.w, stage.h], [stage.w / 2, stage.h / 2]]) {
+      const near = Math.min(...Array.from({ length: wall.n }, (_, i) => Math.max(Math.abs(wall.x[i] - x) - wall.w[i] * 0.6, Math.abs(wall.y[i] - y) - wall.h[i] * 0.6)));
+      expect(near).toBeLessThanOrEqual(0);
+    }
+    // The courses go up from the foot.
+    const foot = Array.from({ length: wall.n }, (_, i) => i).filter((i) => wall.y[i] > stage.h * 0.9);
+    const head = Array.from({ length: wall.n }, (_, i) => i).filter((i) => wall.y[i] < stage.h * 0.1);
+    expect(Math.max(...foot.map((i) => wall.at[i]))).toBeLessThan(Math.min(...head.map((i) => wall.at[i])));
+  });
+
+  it("bears the year, a stone for each day, the days they were here the darkest", () => {
+    const here = new Set(Array.from({ length: 365 }, (_, i) => dayOf(i)).filter((d, i) => d >= FIRST_DAY && i % 3 === 0));
+    for (const days of [here, null]) {
+      let step;
+      const steps = yearFloor(days).steps({ pitch: 6.4, most: 2600, family: "sans-serif" });
+      do step = steps.next(); while (!step.done);
+      const floor = step.value;
+      expect(floor.n).toBe(FLOOR.days);
+      for (let i = 0; i < floor.n; i++) {
+        const day = dayOf(i), black = days ? days.has(day) : day >= FIRST_DAY;
+        expect(floor.tone[i], day).toBeGreaterThan(black ? 0.9 : 0.1);
+        expect(floor.tone[i], day).toBeLessThan(black ? 1.01 : day >= FIRST_DAY ? 0.4 : 0.2);
+        // All of it in the words' sight: nothing under the picture's box, and nothing behind the tracks.
+        expect(floor.y[i]).toBeLessThan(440);
+        expect(floor.y[i]).toBeGreaterThan(0);
+      }
+      expect([floor.z, floor.over, floor.side].every((list) => list?.length === floor.n)).toBe(true);
     }
   });
 });

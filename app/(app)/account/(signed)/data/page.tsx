@@ -3,7 +3,7 @@ import { ProfileSettings } from "@/components/profile/ProfileSettings";
 import { ProfileData } from "@/components/profile/ProfileData";
 import { ProfileDanger } from "@/components/profile/ProfileDanger";
 import { PushOptIn } from "@/components/profile/PushOptIn";
-import { CommunityPushSwitch } from "@/components/profile/CommunityPushSwitch";
+import { AlertSwitches } from "@/components/profile/AlertSwitches";
 import { EmailPreferences } from "@/components/profile/EmailPreferences";
 import { NotInApps } from "@/components/platform/NotInApps";
 
@@ -21,8 +21,8 @@ export const metadata = { title: "Data" };
  *   - the reader's font, size, interlinear, calendar, language and the
  *     supporter mark are in Settings, where they can also be changed signed
  *     out (five of the six could be changed in both places);
- *   - prayer reminders, Community notifications and email are the
- *     Notifications screen (../notifications/page.tsx).
+ *   - prayer reminders, the other alerts and email are the Notifications
+ *     screen (../notifications/page.tsx).
  *
  * The patron saint stood here on a computer too. He is in the left column now,
  * beside every section (components/account/AccountFrame.tsx), so he went.
@@ -38,7 +38,7 @@ export default function DataTabPage() {
         <div className="hidden md:contents native-md-hidden" data-desktop-only="">
           <ProfileSettings />
           <PushOptIn />
-          <CommunityPushSwitch />
+          <AlertSwitches />
           <EmailPreferences />
         </div>
       </NotInApps>

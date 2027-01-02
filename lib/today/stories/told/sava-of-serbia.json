@@ -1,0 +1,51 @@
+{
+  "slug": "sava-of-serbia",
+  "minutes": 1,
+  "cards": [
+    {
+      "title": "St. Sava of Serbia",
+      "day": "January 14",
+      "text": "At seventeen the prince disappears. His father, who rules Serbia, sends soldiers to bring him home."
+    },
+    {
+      "scene": "forest",
+      "text": "The prince is Rastko. He has always loved the church services and the icons. He has met a monk of Mount Athos, and has secretly gone there.",
+      "gloss": "Mount Athos: the Holy Mountain, a land of monasteries by the sea, in Greece"
+    },
+    {
+      "text": "The soldiers find him in a monastery. They must not take their eyes off him. But they have drunk wine, and during the evening service they fall asleep."
+    },
+    {
+      "text": "When they wake, he is a monk, and his name is Sava. He sends his parents his old clothes, his cut hair and a letter.",
+      "gloss": "Cut hair: a man’s hair is cut when he becomes a monk"
+    },
+    {
+      "text": "He asks them to leave the palace too. In time his father becomes a monk, and comes to live beside his own son. His mother becomes a nun. Father and son make Hilandar a monastery for the Serbs. It is there to this day."
+    },
+    {
+      "text": "In 1219 Sava is made the first Archbishop of Serbia. He must leave the Holy Mountain. He walks away so sad that he can hardly move."
+    },
+    {
+      "text": "In a dream the Mother of God asks him why he is still sad, when he has her protection. He wakes up glad."
+    },
+    {
+      "text": "At home he builds churches, and crowns his brother king. When another king declares war on Serbia, Sava speaks with him, and there is peace."
+    },
+    {
+      "text": "His work done, he leaves home again. He longs to end his life as a stranger on the road. He sees the holy places of the East, and dies in Bulgaria, full of joy."
+    },
+    {
+      "title": "Take this with you today",
+      "text": "He left one kingdom to look for another: “For here have we no continuing city, but we seek one to come.”",
+      "gloss": "Continuing city: a city that lasts",
+      "cite": { "kind": "scripture", "book": "hebrews", "chapter": 13, "from": 14 },
+      "shown": { "kind": "scripture", "href": "/bible/hebrews/13#v14", "book": "hebrews", "reference": "13:14", "translation": "kjv" },
+      "by": "Hebrews 13:14"
+    }
+  ],
+  "doors": {
+    "orthodox": { "label": "Read his life", "href": "/saints/sava-of-serbia" },
+    "learning": { "label": "What is a monk?", "href": "/dictionary#monastic" },
+    "new": { "label": "Read it in Hebrews", "href": "/bible/hebrews/13#v12" }
+  }
+}

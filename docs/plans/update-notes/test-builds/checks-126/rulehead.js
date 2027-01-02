@@ -1,0 +1,6 @@
+// Your rule: do its two tabs take a thumb?
+if (S.a) await S.a.ctx.close();
+const res = {}; const a = S.a = await L.open(b, "/prayers/personal/", { reader: "plus", wait: 3600, scale: 2 });
+const look = () => a.page.evaluate(() => { const t = [...document.querySelectorAll("[role=tab]")].map((e) => { const r = e.getBoundingClientRect(); const p = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return `${e.innerText.trim()} ${e.getAttribute("aria-selected")} @${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)}x${Math.round(r.height)} ${e.contains(p) ? "free" : "UNDER " + (p?.className?.baseVal ?? p?.className)}`; }); return { y: Math.round(scrollY), t, h: document.querySelector("main h1, h1")?.innerText }; });
+res.at0 = await look(); await a.shot("rulehead/0"); await a.tap(/^Evening/, { wait: 1300 }).catch((e) => (res.e1 = String(e).slice(0, 100))); res.at1 = await look(); await a.shot("rulehead/1-evening"); await a.tap(/^Morning/, { wait: 1300 }).catch((e) => (res.e2 = String(e).slice(0, 100))); res.at2 = await look(); await a.shot("rulehead/2-morning");
+await a.t.draw(217, 700, 217, 420, 260, 0); await L.sleep(800); res.at3 = await look(); await a.shot("rulehead/3-drawn"); return res;

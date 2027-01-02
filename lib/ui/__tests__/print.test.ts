@@ -7,6 +7,7 @@ import { ART } from "@/lib/art/art";
 import { WEEK_PICTURES } from "@/lib/onboarding/weekPicture";
 import { WAYS } from "@/lib/prayers/ways";
 import { DOORS } from "@/lib/search/places";
+import { HOUR_PICTURES } from "@/lib/today/firstScreen";
 
 /**
  * A drawing printed in the look's own two colors (components/ui/Print.tsx).
@@ -21,9 +22,9 @@ const screens = ["app", "components"]
   .filter((f) => f.endsWith(".tsx") && !f.includes("__tests__"));
 
 describe("a print", () => {
-  it("is given our own drawings and nothing else, in the nine places that draw one", () => {
+  it("is given our own drawings and nothing else, in the ten places that draw one", () => {
     const places = screens.filter((f) => f !== "components/ui/Print.tsx" && /<Print\b|className="print"/.test(read(f)));
-    expect(places.sort()).toEqual(["components/bible/front/BibleFront.tsx", "components/bible/picker/BookPicture.tsx", "components/discover/DoorTiles.tsx", "components/discover/DoorWall.tsx", "components/onboarding/WeekCard.tsx", "components/prayers/home/PrayersHome.tsx", "components/search/SearchRest.tsx", "components/search/SearchRows.tsx", "components/today/FirstScreen.tsx"]);
+    expect(places.sort()).toEqual(["components/bible/front/BibleFront.tsx", "components/bible/picker/BookPicture.tsx", "components/discover/DoorTiles.tsx", "components/discover/DoorWall.tsx", "components/notifications/PrayerTile.tsx", "components/onboarding/WeekCard.tsx", "components/prayers/home/PrayersHome.tsx", "components/search/SearchRest.tsx", "components/search/SearchRows.tsx", "components/today/FirstScreen.tsx"]);
     // Discover's doors: the art's own file, in both its kinds.
     expect(read("components/discover/DoorTiles.tsx")).toContain("<Print src={door.art.webp} avif={door.art.avif} at={door.art.focus} />");
     expect(read("components/discover/DoorWall.tsx")).toContain('<Print src={door.art.webp} avif={door.art.avif} at="var(--at)" />');
@@ -31,6 +32,9 @@ describe("a print", () => {
     // Prayers: the four ways to pray, and neither an icon of the day's three nor one of the prayer book's.
     expect([...read("components/prayers/home/PrayersHome.tsx").matchAll(/<Print\b[^>]*>/g)].map((m) => m[0])).toEqual(["<Print src={way.picture} />"]);
     for (const way of WAYS) expect(way.picture, way.id).toMatch(OURS);
+    // A prayer's tile in Settings: Today's drawing of its hour, which the last test here reads for a hue.
+    expect(read("components/notifications/PrayerTile.tsx")).toContain("const picture = HOUR_PICTURES[which].src;");
+    for (const hour of ["morning", "evening"] as const) expect(HOUR_PICTURES[hour].src, hour).toMatch(OURS);
     // The Bible's front: its three drawings, and never a cover.
     const front = [...read("components/bible/front/BibleFront.tsx").matchAll(/<Print\b[^>]*>/g)].map((m) => m[0]);
     expect(front.length).toBeGreaterThan(0);

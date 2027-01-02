@@ -31,7 +31,7 @@
 
 > **7**  
 > In 381 the bishops meet at Constantinople. Gregory is one of those who lead, and there the Creed is completed. Later he is called the Father of Fathers.  
-> *Creed: the Church's words for what she believes*  
+> *Creed: the Church’s words for what she believes*  
 > <sub>The picture: constantinople</sub>
 
 > **8 · Take this with you today**  

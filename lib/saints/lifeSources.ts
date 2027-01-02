@@ -151,6 +151,60 @@ export const LIFE_SOURCE_BOOKS = {
     publicDomain: false,
     at: "https://www.oca.org/saints/all-lives/2027/01/13",
   },
+  // Greek and Latin, columns 553 to 566, read on the printed leaves, 276 to 282 in this scan. Another (pg-114) lacks columns 559 and 560.
+  metaphrast0113: {
+    name: "The Martyrdom of Sts. Hermylus and Stratonicus, in the collection of St. Symeon the Metaphrast (Migne, Patrologia Graeca 114), in Greek",
+    publicDomain: true,
+    at: "https://archive.org/details/bim_early-english-books-1641-1700_patrologiae-cursus-completus-_1864_114",
+  },
+  oca0118: {
+    name: "The Orthodox Church in America, Lives of the Saints, January 18",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/01/18",
+  },
+  oca0502: {
+    name: "The Orthodox Church in America, Lives of the Saints, May 2",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/05/02",
+  },
+  // His years in exile: the table in the Chronicon Acephalum's notes, and the Prolegomena, sections 5 to 10.
+  robertson: {
+    name: "Archibald Robertson, Prolegomena to St. Athanasius: Select Works and Letters (Nicene and Post-Nicene Fathers, Series 2, Volume 4, 1892)",
+    publicDomain: true,
+    at: "https://www.ccel.org/ccel/schaff/npnf204.html",
+  },
+  socrates: {
+    name: "Socrates, Church History, translated by A. C. Zenos (Nicene and Post-Nicene Fathers, Series 2, Volume 2, 1890)",
+    publicDomain: true,
+    at: "https://www.ccel.org/ccel/schaff/npnf202.html",
+  },
+  theodoret: {
+    name: "Theodoret, Church History, translated by Blomfield Jackson (Nicene and Post-Nicene Fathers, Series 2, Volume 3, 1892)",
+    publicDomain: true,
+    at: "https://www.ccel.org/ccel/schaff/npnf203.html",
+  },
+  // "For man had not been deified if joined to a creature, or unless the Son were very God."
+  discourses: {
+    name: "St. Athanasius, Four Discourses Against the Arians II, chapter 70",
+    publicDomain: true,
+    at: "https://purifyapp.net/saints/athanasius-the-great/four-discourses-against-the-arians",
+  },
+  lifeOfAntony: {
+    name: "St. Athanasius, Life of Antony, chapter 69",
+    publicDomain: true,
+    at: "https://purifyapp.net/saints/athanasius-the-great/life-of-antony",
+  },
+  // "Athanasius contra mundum", and the page of Hooker it comes from: Lecture VII, page 279.
+  stanley: {
+    name: "A. P. Stanley, Lectures on the History of the Eastern Church (1861), Lecture VII",
+    publicDomain: true,
+    at: "https://archive.org/details/lecturesonhistor00stan_1",
+  },
+  confessions: {
+    name: "St. Augustine, Confessions, Book VIII",
+    publicDomain: true,
+    at: "https://purifyapp.net/saints/augustine-of-hippo/confessions",
+  },
 } as const satisfies Record<string, LifeSourceBook>;
 
 export type LifeSourceKey = keyof typeof LIFE_SOURCE_BOOKS;
@@ -238,8 +292,18 @@ export const LIFE_SOURCES: Readonly<Record<string, readonly (readonly LifeSource
   "hermylas-and-stratonicus": [
     ["oca0113"],
     ["oca0113"],
+    ["metaphrast0113", "oca0113"],
+    ["metaphrast0113", "oca0113"],
     ["oca0113"],
-    ["oca0113"],
+  ],
+  "athanasius-the-great": [
+    ["oca0502", "socrates"],
+    ["robertson"],
+    ["oca0118", "oca0502", "socrates", "discourses"],
+    ["oca0502", "robertson"],
+    ["robertson", "socrates", "theodoret"],
+    ["robertson", "lifeOfAntony", "oca0502", "confessions"],
+    ["stanley", "socrates", "robertson", "oca0118", "oca0502"],
   ],
 };
 

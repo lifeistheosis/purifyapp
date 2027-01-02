@@ -8,25 +8,29 @@
 // spell out is said in words too, for who hears the screen. An icon, the cross, a verse and a badge are never made of
 // stones: each stands over them in its own place, in one piece (./WrappedOver.tsx).
 
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Close } from "@/components/ui/icons/Close";
 import { Pause } from "@/components/ui/icons/Pause";
 import { Play as PlayIcon } from "@/components/ui/icons/Play";
+import { Repeat } from "@/components/ui/icons/Repeat";
 import { useAndroidBack } from "@/lib/platform/useAndroidBack";
+import { MARBLE } from "@/lib/reader/marble";
 import { isSlowDevice } from "@/lib/ui/deviceSpeed";
 import { useEscape } from "@/lib/ui/escape";
 import { focusablesIn, nextIndex } from "@/lib/ui/focusTrap";
 import { haptic } from "@/lib/ui/motion";
 import { lockBodyScroll, setOverlayOpen, unlockBodyScroll } from "@/lib/ui/overlay";
+import { onPhoneLetters } from "@/lib/ui/phoneLetters";
 import { stoneColors } from "@/lib/wrapped/colors";
 import { useStandsStill } from "@/lib/wrapped/motion";
 import { Play, roomOf, type Place } from "@/lib/wrapped/play";
-import type { Scene } from "@/lib/wrapped/story";
+import type { Beat, Scene } from "@/lib/wrapped/story";
 import { eyeOf } from "@/lib/wrapped/stones/flight";
 
+import { fit } from "./fit";
 import { WrappedOver } from "./WrappedOver";
 import "./wrapped.css";
 
@@ -37,18 +41,26 @@ const TAP_FAR = 14;
 const START: Place = { scene: 0, beat: 0 };
 const nameOf = (p: Place) => `${p.scene}.${p.beat}`;
 
+/** The wall's own look: dark, as a saint's story is, or the white page of 2026 Marble, which the story ends on. */
+function dress(el: HTMLElement, day: boolean): void {
+  el.classList.toggle("dark-island", !day);
+  el.toggleAttribute("data-light-island", day);
+  if (day) el.dataset.tile = MARBLE;
+  else delete el.dataset.tile;
+}
+
 type Props = {
   story: readonly Scene[];
   /** The story has all its scenes. Until then it is the first stone, which waits (lib/wrapped/story.ts, waiting). */
   whole: boolean;
-  /** One more than before: from the last picture the stones fly back to the first. */
-  round: number;
+  /** It is on its way out: the page under it comes through. */
+  leaves: boolean;
   onClose: () => void;
   /** What stands under the last words. */
   end: ReactNode;
 };
 
-export function WrappedPlayer({ story, whole, round, onClose, end }: Props) {
+export function WrappedPlayer({ story, whole, leaves, onClose, end }: Props) {
   const { t } = useTranslate();
   const root = useRef<HTMLDivElement>(null);
   const room = useRef<HTMLDivElement>(null);
@@ -56,8 +68,8 @@ export function WrappedPlayer({ story, whole, round, onClose, end }: Props) {
   const tracks = useRef<HTMLDivElement>(null);
   const play = useRef<Play | null>(null);
   const telling = useRef(story);
-  // Where the story is, and where it just was: those words go as the others come.
-  const [[place, was], setPlaces] = useState<[Place, Place | null]>([START, null]);
+  // Where the story is, and where it just was: those words go as the others come. And how long the wall turns before that.
+  const [[place, was, before], setPlaces] = useState<[Place, Place | null, number]>([START, null, 0]);
   const [paused, setPaused] = useState(false);
   const still = useStandsStill();
 
@@ -85,17 +97,29 @@ export function WrappedPlayer({ story, whole, round, onClose, end }: Props) {
     canvas.className = "wrapped-wall";
     canvas.setAttribute("aria-hidden", "true");
     el.prepend(canvas);
+    dress(el, false);
     const p = new Play({
       canvas,
       over: layer,
       story: telling.current,
       family: getComputedStyle(el).fontFamily,
-      colors: stoneColors(el),
+      colorsOf: (day) => {
+        const now = !el.classList.contains("dark-island");
+        dress(el, day);
+        const colors = stoneColors(el);
+        dress(el, now);
+        return colors;
+      },
+      onDay: (day, on) => {
+        dress(el, day);
+        if (!on) delete el.dataset.turns;
+      },
       still,
       slow: isSlowDevice(),
-      onPlace: (now) => {
+      onPlace: (now, before) => {
         for (const say of el.querySelectorAll<HTMLElement>(".wrapped-say")) say.style.setProperty("--from", getComputedStyle(say).opacity);
-        setPlaces(([last]) => (nameOf(last) === nameOf(now) ? [now, null] : [now, last]));
+        el.toggleAttribute("data-turns", before > 0);
+        setPlaces(([last]) => (nameOf(last) === nameOf(now) ? [now, null, before] : [now, last, before]));
       },
       onFill: (scene, share) => (tracks.current?.children[scene]?.firstElementChild as HTMLElement | undefined)?.style.setProperty("transform", `scaleX(${share})`),
       onTick: haptic,
@@ -107,6 +131,7 @@ export function WrappedPlayer({ story, whole, round, onClose, end }: Props) {
       const r = roomOf({ width: el.clientWidth, height: el.clientHeight }, box.getBoundingClientRect(), Math.min(2, window.devicePixelRatio || 1));
       // What stands over the stones stands in the same box, at the same size, and is turned about the same point.
       for (const [name, px] of Object.entries({ k: r.k, x: r.x, y: r.y, cx: r.stage.cx, cy: r.stage.cy, eye: eyeOf(r.stage) })) layer.style.setProperty(`--box-${name}`, `${px}px`);
+      fit(el);
       p.measure(r);
     };
     // The stones are laid after the letters, so the letters have to be there.
@@ -115,8 +140,10 @@ export function WrappedPlayer({ story, whole, round, onClose, end }: Props) {
       if (play.current?.measured) measure();
     });
     watch.observe(el);
+    const letters = onPhoneLetters(measure);
     return () => {
       gone = true;
+      letters();
       watch.disconnect();
       p.stop();
       canvas.remove();
@@ -129,9 +156,11 @@ export function WrappedPlayer({ story, whole, round, onClose, end }: Props) {
     play.current?.tell(story);
   }, [story]);
   useEffect(() => play.current?.hold("button", paused), [paused, still]);
-  useEffect(() => {
-    if (round) play.current?.again();
-  }, [round]);
+  useLayoutEffect(() => {
+    if (root.current) fit(root.current);
+    // Who goes by the keyboard had stood on a button that this scene has not.
+    if (document.activeElement === document.body) root.current?.focus({ preventScroll: true });
+  }, [place, story, end]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -174,8 +203,11 @@ export function WrappedPlayer({ story, whole, round, onClose, end }: Props) {
   };
 
   const scene = story[place.scene] ?? story[0];
-  const last = place.scene === story.length - 1;
-  const clock = !still && !(last && place.beat === scene.beats.length - 1);
+  const last = place.scene === story.length - 1 && place.beat === scene.beats.length - 1;
+  const clock = !still && !last;
+  /** When something comes, in the flight to a picture. On the white page the stones cross the whole of it, the words' place
+   *  too: there it comes when nearly all of them lie. */
+  const after = ({ ms, day }: Beat, share: number) => `${Math.round(before + ms * (day ? 0.66 + share * 0.34 : share))}ms`;
   const shown = [was && !still ? was : null, place].flatMap((p) => {
     const beat = p && story[p.scene]?.beats[p.beat];
     return beat ? [{ name: nameOf(p), beat, goes: p === was }] : [];
@@ -192,6 +224,7 @@ export function WrappedPlayer({ story, whole, round, onClose, end }: Props) {
       data-place={nameOf(place)}
       data-held={paused || undefined}
       data-still={still || undefined}
+      data-leaves={leaves || undefined}
       className="wrapped dark-island"
       onPointerDown={down}
       onPointerMove={move}
@@ -212,6 +245,10 @@ export function WrappedPlayer({ story, whole, round, onClose, end }: Props) {
             <button type="button" className="ui-icon" aria-label={t(paused ? "wrappedNew.goOn" : "wrappedNew.stop")} onClick={() => setPaused((was) => !was)}>
               {paused ? <PlayIcon size={20} centered /> : <Pause size={20} />}
             </button>
+          ) : last && whole ? (
+            <button type="button" className="ui-icon" aria-label={t("wrappedNew.again")} onClick={() => play.current?.again()}>
+              <Repeat size={20} />
+            </button>
           ) : null}
           <button type="button" className="ui-icon" aria-label={t("wrappedNew.close")} onClick={onClose}>
             <Close size={22} />
@@ -221,7 +258,7 @@ export function WrappedPlayer({ story, whole, round, onClose, end }: Props) {
       <div ref={over} className="wrapped-overs">
         {shown.map(({ name, beat, goes }) =>
           beat.over ? (
-            <div key={name} data-goes={goes || undefined} className="wrapped-say" style={{ animationDelay: goes ? undefined : `${Math.round(beat.ms * 0.8)}ms` }}>
+            <div key={name} data-goes={goes || undefined} className="wrapped-say" style={{ animationDelay: goes ? undefined : after(beat, 0.8) }}>
               {beat.over.map((o, i) => (
                 <WrappedOver key={i} over={o} />
               ))}
@@ -231,9 +268,9 @@ export function WrappedPlayer({ story, whole, round, onClose, end }: Props) {
       </div>
       <div ref={room} className="wrapped-room" />
       <div className="wrapped-words" aria-live="polite">
-        {shown.map(({ name, beat: { words, ms }, goes }) =>
+        {shown.map(({ name, beat, beat: { words }, goes }) =>
           words ? (
-            <div key={name} data-goes={goes || undefined} aria-hidden={goes || undefined} className="wrapped-say" style={{ animationDelay: goes ? undefined : `${Math.round(ms * 0.62)}ms` }}>
+            <div key={name} data-goes={goes || undefined} aria-hidden={goes || undefined} className="wrapped-say" style={{ animationDelay: goes ? undefined : after(beat, 0.62) }}>
               <h2 className="wrapped-head">
                 {words.spoken ? <span className="sr-only">{words.spoken} </span> : null}
                 {words.head}
@@ -242,7 +279,11 @@ export function WrappedPlayer({ story, whole, round, onClose, end }: Props) {
             </div>
           ) : null,
         )}
-        {last && whole ? end : null}
+        {last && whole && end ? (
+          <div key={`${nameOf(place)}.end`} className="wrapped-say wrapped-end" style={{ animationDelay: after(scene.beats[place.beat], 0.76) }}>
+            {end}
+          </div>
+        ) : null}
       </div>
     </div>,
     document.body,
