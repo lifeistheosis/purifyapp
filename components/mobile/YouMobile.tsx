@@ -84,6 +84,7 @@ import { useSavedHighlights } from "@/lib/saved/highlights";
 import { useSavedPassages, useSavedWords } from "@/lib/saved/passages";
 import { readLocalSessionUser } from "@/lib/supabase/localSession";
 import { resolveUser } from "@/lib/supabase/resolveUser";
+import { WrappedDoor } from "@/components/wrapped/WrappedDoor";
 import { verseOf } from "@/components/saved/SavedRow";
 import { verseForDay } from "@/lib/you/you";
 
@@ -314,6 +315,8 @@ export function YouMobile() {
 
   return (
     <MobileShell header={<MobileHeader titleKey="nav.you" streak={false} />} hero={hero}>
+      {/* In a build for Ven's own phone alone (N85). */}
+      <WrappedDoor className="mb-6" />
       <PickUpCard rows={pickUp} />
 
       {/* What the reader is learning by heart: the one they chose, else the day's kept verse, else the way in

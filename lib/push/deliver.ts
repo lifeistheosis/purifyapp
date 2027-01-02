@@ -1,6 +1,7 @@
 import "server-only";
 
 import { julyCampaignRoutes } from "@/lib/campaigns/flags";
+import { sendAfterNight, type NightRun, type ReadersDevice } from "@/lib/community/push";
 import { getMessages } from "@/lib/i18n";
 import { pageAllIn, pageAllSettled } from "@/lib/supabase/pageAll";
 import type { createAdminClient } from "@/lib/supabase/admin";
@@ -9,6 +10,7 @@ import {
   campaignReminderPayload,
   dueCampaigns,
   dueKind,
+  nightEnds,
   reminderPayload,
   STEP_MINUTES,
   stepStart,
@@ -23,7 +25,8 @@ import { apnsConfigured, fcmConfigured, sendNativeOne, sendWebPushOne, webPushCo
 //   - iOS      (device_push_tokens)  through APNs
 //   - Android  (device_push_tokens)  through FCM
 // and, written and now retired, the one-a-day campaign reminder a reader could
-// turn on in July (deliverCampaigns, below, says why it sends nothing).
+// turn on in July (deliverCampaigns, below, says why it sends nothing). With
+// them goes what came in Community while a device had its night (deliverNight).
 //
 // For each row `dueKind` says whether this ten-minute step is the reader's
 // own morning or evening time (by their stored IANA zone), and the same small
@@ -48,17 +51,22 @@ export type ReminderRun = {
   web: Awaited<ReturnType<typeof deliverWeb>>;
   native: Awaited<ReturnType<typeof deliverNative>>;
   campaigns: Awaited<ReturnType<typeof deliverCampaigns>>;
+  night: NightRun;
   /** Query failures: who was due is not known, which is not "nobody was due". */
   errors: string[];
 };
 
 /** Deliver everything due in this step. No claim: the caller decides whether it may run. */
 export async function deliverReminders(supa: Admin, now: Date): Promise<ReminderRun> {
-  const web = await deliverWeb(supa, now);
-  const native = await deliverNative(supa, now);
+  const browsers = await everyBrowser(supa);
+  const phones = await everyPhone(supa);
+  const web = await deliverWeb(supa, now, browsers);
+  const native = await deliverNative(supa, now, phones);
   const campaigns = await deliverCampaigns(supa, now);
-  const errors = [...(web.errors ?? []), ...(native.errors ?? []), ...(campaigns.errors ?? [])];
-  return { web, native, campaigns, errors };
+  // After the prayers, so at seven the prayer comes first.
+  const night = await deliverNight(supa, now, browsers.data ?? [], phones.data ?? []);
+  const errors = [...(web.errors ?? []), ...(native.errors ?? []), ...(campaigns.errors ?? []), ...night.errors];
+  return { web, native, campaigns, night, errors };
 }
 
 /** The UTC hour a moment belongs to, as the old hourly claim named it. */
@@ -199,22 +207,41 @@ function wordsFor(languages: Map<string, string | null>, userId: string | null):
   return getMessages(userId ? languages.get(userId) : null);
 }
 
-// --- Web Push -----------------------------------------------------------
+// --- Every device -------------------------------------------------------
 
-async function deliverWeb(
-  supa: Admin,
-  now: Date,
-) {
-  // Every subscription, in pages. This read named no limit, and a request
-  // with none stops at 1,000 rows all the same: past a thousand browsers the
-  // rest would have had no reminder, and the run would still have said ok.
-  const { data: rows, error } = await pageAllSettled((from, to) =>
+/**
+ * Every subscription, in pages. This read named no limit, and a request with
+ * none stops at 1,000 rows all the same: past a thousand browsers the rest
+ * would have had no reminder, and the run would still have said ok.
+ */
+function everyBrowser(supa: Admin) {
+  return pageAllSettled((from, to) =>
     supa
       .from("push_subscriptions")
       .select("endpoint, p256dh, auth, user_id, morning_time, evening_time, timezone")
       .order("endpoint")
       .range(from, to),
   );
+}
+
+/** Every phone, in pages, for the same reason as the browsers. */
+function everyPhone(supa: Admin) {
+  return pageAllSettled((from, to) =>
+    supa
+      .from("device_push_tokens")
+      .select("token, platform, user_id, morning_time, evening_time, timezone")
+      .order("token")
+      .range(from, to),
+  );
+}
+
+// --- Web Push -----------------------------------------------------------
+
+async function deliverWeb(
+  supa: Admin,
+  now: Date,
+  { data: rows, error }: Awaited<ReturnType<typeof everyBrowser>>,
+) {
   const errors = error ? [`push_subscriptions: ${error.message}`] : [];
 
   const candidates: {
@@ -265,15 +292,8 @@ async function deliverWeb(
 async function deliverNative(
   supa: Admin,
   now: Date,
+  { data: rows, error }: Awaited<ReturnType<typeof everyPhone>>,
 ) {
-  // Every phone, in pages, for the same reason as the browsers above.
-  const { data: rows, error } = await pageAllSettled((from, to) =>
-    supa
-      .from("device_push_tokens")
-      .select("token, platform, user_id, morning_time, evening_time, timezone")
-      .order("token")
-      .range(from, to),
-  );
   const errors = error ? [`device_push_tokens: ${error.message}`] : [];
 
   const candidates: {
@@ -329,6 +349,32 @@ async function deliverNative(
     console.warn("[push/deliver] native failures", JSON.stringify(failures));
   }
   return { sent, failed, skipped, candidates: candidates.length, failures, errors };
+}
+
+// --- What came in the night ---------------------------------------------
+
+type Browsers = NonNullable<Awaited<ReturnType<typeof everyBrowser>>["data"]>;
+type Phones = NonNullable<Awaited<ReturnType<typeof everyPhone>>["data"]>;
+
+/**
+ * Community's notices of the night, told to each device as its night ends
+ * (lib/community/push.ts, sendAfterNight). From the rows the two passes above
+ * were given, so a step in which nobody's night ends, which is nearly every
+ * one, asks the database nothing more. The step's claim makes it once a day.
+ */
+function deliverNight(supa: Admin, now: Date, browsers: Browsers, phones: Phones): Promise<NightRun> {
+  const waking: ReadersDevice[] = [];
+  for (const r of browsers) {
+    if (r.user_id && nightEnds(now, r.timezone)) {
+      waking.push({ user_id: r.user_id, timezone: r.timezone, web: { endpoint: r.endpoint, p256dh: r.p256dh, auth: r.auth } });
+    }
+  }
+  for (const r of phones) {
+    if (r.user_id && nightEnds(now, r.timezone)) {
+      waking.push({ user_id: r.user_id, timezone: r.timezone, native: { token: r.token, platform: r.platform } });
+    }
+  }
+  return sendAfterNight(supa, now, waking);
 }
 
 // --- Campaign reminders -------------------------------------------------

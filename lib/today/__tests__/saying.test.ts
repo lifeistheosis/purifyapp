@@ -124,6 +124,20 @@ describe("the saying as a picture", () => {
     });
   });
 
+  it("puts no heading of the Desert Fathers over another saint's words, from the end of a story", () => {
+    const shown = { kind: "father", href: "/x", author: "St. Gregory", work: "On a Friend", place: "Chapter 3", edition: "NPNF II 7" } as const;
+    const quote = sayingQuote({ text: "a", attribution: "St. Basil the Great", cite: { kind: "text", work: "x" } as never, shown }, { face: null, lang: "en" });
+    expect(quote).toEqual({
+      name: "St. Basil the Great",
+      byline: "St. Gregory, On a Friend",
+      source: "Chapter 3",
+      pageSource: "St. Gregory, On a Friend, Chapter 3",
+      ring: "St. Basil the Great",
+      face: null,
+      lang: "en",
+    });
+  });
+
   it("offers Share as a picture on the card, and keeps the source line", () => {
     const html = draw(createElement(TodaySayingCard, { saying: allSayings()[0] }));
     expect(html).toMatch(/<button(?=[^>]*data-saying-share="")(?=[^>]*aria-label="Share as a picture")/);

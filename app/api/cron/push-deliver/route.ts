@@ -45,9 +45,9 @@ export async function GET(req: NextRequest) {
   // A query failure means we do not know who was due, which is not the same
   // as "nobody was due". Answer 500 so the scheduler's run goes red instead
   // of logging a cheerful zero forever.
-  const { errors, steps, web, native, campaigns } = run;
+  const { errors, steps, web, native, campaigns, night } = run;
   if (errors.length > 0) {
-    return NextResponse.json({ ok: false, errors, steps, web, native, campaigns }, { status: 500 });
+    return NextResponse.json({ ok: false, errors, steps, web, native, campaigns, night }, { status: 500 });
   }
-  return NextResponse.json({ ok: true, steps, web, native, campaigns });
+  return NextResponse.json({ ok: true, steps, web, native, campaigns, night });
 }

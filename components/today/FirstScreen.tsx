@@ -48,7 +48,7 @@ import { FIRST_AT, FIRST_ID, firstAt } from "@/lib/today/firstPaint";
 import { HOUR_PICTURES, firstFastKey, firstFeast, firstReadings, firstRows, firstSaint, ymdOf, type FirstPicture, type FirstSaint } from "@/lib/today/firstScreen";
 import { paschaCount } from "@/lib/today/greeting";
 import { saintPicture } from "@/lib/today/saintFaces";
-import { OPEN_STORY, doorOf, hookOf, keptOf, storyOf, useStoryRead } from "@/lib/today/stories";
+import { OPEN_STORY, storyOf, useStoryRead, warmStory } from "@/lib/today/stories";
 import { useFirstName } from "@/lib/today/useFirstName";
 import { useIsoLayoutEffect } from "@/lib/ui/useIsoLayoutEffect";
 
@@ -295,6 +295,13 @@ function Saint({ saint, at, hidden, day }: { saint: FirstSaint; at: number; hidd
     window.addEventListener(OPEN_STORY, open);
     return () => window.removeEventListener(OPEN_STORY, open);
   }, [told, open]);
+  // Its words are fetched once the page stands still, so the tap finds them.
+  const warm = told ? story.slug : null;
+  useEffect(() => {
+    if (!warm) return;
+    const soon = window.setTimeout(() => warmStory(warm), 1200);
+    return () => window.clearTimeout(soon);
+  }, [warm]);
   // His title, unless his name has said it already ("St. Macarius the Great of Egypt", "Of Egypt").
   const title = saint.saint?.epithet?.split(" · ").find((part) => !saint.name.toLowerCase().includes(part.toLowerCase()));
   const walk = day ? dayWalk(day) : [];
@@ -340,17 +347,18 @@ function Saint({ saint, at, hidden, day }: { saint: FirstSaint; at: number; hidd
           </span>
           {story || title ? (
             <span lang="en" dir="ltr" className="tf-hook" data-said={read || undefined}>
-              {story ? (read ? keptOf(story) : hookOf(story)) : title}
+              {story ? (read ? story.kept : story.hook) : title}
             </span>
           ) : null}
         </span>
       </Link>
       {story && from && picture ? (
         <SaintStory
-          story={story}
+          slug={story.slug}
           picture={picture}
+          iconUrl={own}
           from={from}
-          door={doorOf(story.slug, readerTypeOf(level, background))}
+          reader={readerTypeOf(level, background)}
           next={
             walk[gospel]
               ? {

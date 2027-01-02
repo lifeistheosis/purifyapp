@@ -6,15 +6,18 @@
 
 import fs from "node:fs";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { Cite } from "@/lib/citations/cite";
 import { shownCite } from "@/lib/citations/shown";
-import { storyOf, type StoryCard } from "@/lib/today/stories";
+import { storyOf, storyPart, warmStory } from "@/lib/today/stories";
+import { hookOf, keptOf, lastWordsOf, type SaintStory, type StoryCard } from "@/lib/today/stories/words";
 
 const json = (file: string) => JSON.parse(fs.readFileSync(file, "utf8"));
-const slugs = fs.readdirSync("lib/today/stories").filter((f) => f.endsWith(".json")).map((f) => f.replace(/\.json$/, ""));
-const cards = slugs.flatMap((slug) => storyOf(slug)!.cards.map((card, i) => ({ where: `${slug}, card ${i + 1}`, card })));
+const TOLD = "lib/today/stories/told";
+const slugs = fs.readdirSync(TOLD).map((f) => f.replace(/\.json$/, ""));
+const told = (slug: string) => json(`${TOLD}/${slug}.json`) as SaintStory;
+const cards = slugs.flatMap((slug) => told(slug).cards.map((card, i) => ({ where: `${slug}, card ${i + 1}`, card })));
 
 const plain = (s: string) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, " ").trim();
 const quoted = (card: StoryCard) => [...card.text.matchAll(/“([^”]*)”/g)].map((m) => m[1]);
@@ -61,20 +64,57 @@ describe("a saint's story, held to its books", () => {
   it("is read in the minutes it says, 180 words to one, and no card is longer than a glance", () => {
     const count = (s: string) => s.split(/\s+/).filter((w) => w && w !== "...").length;
     for (const slug of slugs) {
-      const story = storyOf(slug)!;
+      const story = told(slug);
       for (const [i, c] of story.cards.entries()) expect(count(c.text), `${slug}, card ${i + 1}`).toBeLessThanOrEqual(45);
       expect(story.minutes, slug).toBe(Math.max(1, Math.round(story.cards.reduce((n, c) => n + count(c.text), 0) / 180)));
     }
   });
 
-  it("takes the words of Saint Additions as they stand, once they are checked", () => {
+  it("takes the words of Saint Additions as they stand, once they are checked (`node scripts/stories.mjs` puts them in)", () => {
     for (const slug of slugs) {
-      const { cards: theirs, minutes } = json(`docs/plans/update-notes/saints/story/${slug}.json`) as { cards: StoryCard[]; minutes: number };
-      const ours = storyOf(slug)!;
-      expect(ours.minutes, slug).toBe(minutes);
-      // `shown` is written from `cite`, here alone.
-      expect(ours.cards.map((c) => Object.fromEntries(Object.entries(c).filter(([k]) => k !== "shown"))), slug).toEqual(theirs);
+      const theirs = json(`docs/plans/update-notes/saints/story/${slug}.json`) as SaintStory;
+      const ours = told(slug);
+      expect({ slug: ours.slug, minutes: ours.minutes, doors: ours.doors }, slug).toEqual({ slug, minutes: theirs.minutes, doors: theirs.doors });
+      // `shown` is written from `cite`, and whose the last words are from the card: here alone.
+      const bare = (c: StoryCard) => Object.fromEntries(Object.entries(c).filter(([k]) => k !== "shown" && k !== "by"));
+      expect(ours.cards.map(bare), slug).toEqual(theirs.cards.map(bare));
+      const last = ours.cards[ours.cards.length - 1];
+      expect(last.by, slug).toBe(theirs.cards[theirs.cards.length - 1].by ?? last.by);
+      if (last.cite) expect(last.by, `${slug}: whose the last words are`).toBeTruthy();
     }
+  });
+
+  it("says of each, before it is opened, what the story itself says: the minutes, the first sentence and the words it leaves", () => {
+    const heads = json("lib/today/stories/heads.json");
+    expect(Object.keys(heads)).toEqual([...slugs].sort());
+    for (const slug of slugs) expect(heads[slug], slug).toEqual({ minutes: told(slug).minutes, hook: hookOf(told(slug)), kept: keptOf(told(slug)) });
+  });
+
+  it("leaves its last words under the name where a glance takes them in, else its first sentence still", () => {
+    const of = (...texts: string[]) => ({ cards: texts.map((text) => ({ text })) });
+    expect(keptOf(of("He asked. Then?", "He said “Be still” and then “Go in peace.”"))).toBe("“Go in peace.”");
+    const long = `“${"word ".repeat(20).trim()}.”`;
+    expect(lastWordsOf(of("He asked. Then?", long))).toBe(long);
+    expect(keptOf(of("He asked. Then?", long))).toBe("He asked.");
+    // One card, of a saint of whom little is known.
+    expect(lastWordsOf(of("She gave all she had. The Church keeps her day."))).toBeNull();
+    expect(keptOf(of("She gave all she had. The Church keeps her day."))).toBe("She gave all she had.");
+    // The one card is the end as well: its door and the next step stand on it.
+    expect(fs.readFileSync("components/today/SaintStory.tsx", "utf8")).toContain('const kind = at === last ? "end" : at === 0 ? "cover" : alone ? "alone" : "told";');
+  });
+
+  it("is fetched when it is wanted and then is there: no page carries the stories", async () => {
+    const index = fs.readFileSync("lib/today/stories/index.ts", "utf8");
+    expect(index).not.toMatch(/from "\.\/told/);
+    expect(index).toContain("import(`./told/${slug}.json`)");
+    const part = storyPart("anthony-the-great");
+    expect(part.here).toBeNull();
+    warmStory("anthony-the-great");
+    await vi.waitFor(() => expect(part.here).not.toBeNull());
+    expect(part.here!.cards).toHaveLength(told("anthony-the-great").cards.length);
+    expect(storyPart("anthony-the-great")).toBe(part);
+    // The story is asked for by the tap as well, and a story that does not come closes again (lib/errors/useTapPart.ts).
+    expect(fs.readFileSync("components/today/SaintStory.tsx", "utf8")).toContain("useTapPart(storyPart(slug), true, opened.onClose)");
   });
 
   it("is found on his own page too, on any day, and a saint with no story has no row for one", () => {
