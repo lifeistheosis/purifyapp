@@ -99,7 +99,7 @@ export const PART_FATHERS: readonly { file: string; shape: number; point: readon
   { file: "cyril-of-jerusalem.v2.jpg", shape: 0.801, point: [0.42, 0.32] },
 ];
 
-/** The marked verse a reader finds again on another device: John 1:5, in the highlight's own gold. */
+/** The marked verse a reader finds again on another device: John 1:5, as a highlight marks it. */
 export const PART_MARKED = { ...TRY_CHAPTER, verse: 5 } as const;
 
 /** History: the places of the Council of Florence's Thread the map names, in the order it went through them. */

@@ -6767,7 +6767,7 @@ html[data-reading-mode="parchment"] .set-focus-wash {
 
 /* The plans held at the foot (.on-tab-bar) have a flat foot of their own. When the tab bar has gone and they have
    come down in its place, their ground runs on to the screen's edge; no further, or the page would grow by it. Where a
-   screen is no whole number of its own dots high, its last line of them is a flat shadow's, which takes no room. */
+   screen is no whole number of its own dots high, its last line of them is the ground's own edge, which takes no room. */
 [data-plans-dock].on-tab-bar::after {
  content: "";
  position: absolute;
@@ -6775,7 +6775,7 @@ html[data-reading-mode="parchment"] .set-focus-wash {
  top: calc(100% - 1px);
  height: calc(var(--inset-bottom, 0px) + var(--now-playing-h) + 0.375rem + 1px);
  background: var(--card);
- box-shadow: 0 1px 0 0 var(--card);
+ box-shadow: 0 0 0 1px var(--card);
  opacity: 0;
  pointer-events: none;
  transition: opacity var(--reader-back-duration) var(--ease-house);
@@ -6794,39 +6794,36 @@ body[data-bars-screen][data-bars-away] [data-plans-dock].on-tab-bar::after {
    this turn starts), in a sheet and on the website by the same rule from their own scroll (`data-dock-away`). The button, the
    price it commits to, that it renews, Restore, the terms and the privacy page stay. Only `translate` and `opacity` move, and
    the page under it is not laid out again: the room they leave is the page's, to see and to touch. Not where the dock stands
-   at the page's end (large letters, a phone on its side), nor from a computer's width, where it is a card beside the parts.
-   A browser without :has() would keep the plans in sight and let no tap reach them, so there nothing steps back at all
-   (an iPhone before iOS 15.4). components/billing/KeptPaywall.tsx, DockFrame. */
-@supports selector(:has(*)) {
- @media (max-width: 1023.98px) and (min-height: 600.02px) {
-  [data-dock-held] [data-dock-plans]:not([data-said]):not(:has(:focus-visible)) {
-   translate: 0 calc(var(--plans-back, 0) * (100% - 1.375rem));
-   transition: translate var(--plans-turn, var(--reader-back-duration) var(--ease-house));
-  }
-  [data-dock-held] [data-dock-plans]:not([data-said]):not(:has(:focus-visible)) > * {
-   opacity: calc(1 - var(--plans-back, 0));
-   transition: opacity var(--plans-turn, var(--reader-back-duration) var(--ease-house));
-  }
-  body[data-bars-screen][data-bars-away] .on-tab-bar[data-dock-held],
-  [data-dock-held][data-dock-away] {
-   --plans-back: 1;
-   --plans-turn: var(--reader-away-duration) var(--reader-away-ease);
-   pointer-events: none;
-  }
-  [data-dock-held] :is([data-dock-pay], [data-dock-plans][data-said]) {
-   pointer-events: auto;
-  }
-  :where([data-motion="reduce"]) [data-dock-held] [data-dock-plans]:not([data-said]):not(:has(:focus-visible)),
-  :where([data-motion="reduce"]) [data-dock-held] [data-dock-plans]:not([data-said]):not(:has(:focus-visible)) > * {
-   transition: none;
-  }
+   at the page's end (large letters, a phone on its side), nor from a computer's width, where it is a card beside the parts,
+   nor while a keyboard is among the plans (`data-dock-keys`). components/billing/KeptPaywall.tsx, DockFrame. */
+@media (max-width: 1023.98px) and (min-height: 600.02px) {
+ [data-dock-held] [data-dock-plans]:not([data-said]):not([data-dock-keys]) {
+  translate: 0 calc(var(--plans-back, 0) * (100% - 1.375rem));
+  transition: translate var(--plans-turn, var(--reader-back-duration) var(--ease-house));
  }
- @media (max-width: 767.98px) and (min-height: 600.02px) {
-  [data-plus-trying] [data-dock-held] {
-   --plans-back: 1;
-   --plans-turn: var(--reader-away-duration) var(--reader-away-ease);
-   pointer-events: none;
-  }
+ [data-dock-held] [data-dock-plans]:not([data-said]):not([data-dock-keys]) > * {
+  opacity: calc(1 - var(--plans-back, 0));
+  transition: opacity var(--plans-turn, var(--reader-back-duration) var(--ease-house));
+ }
+ body[data-bars-screen][data-bars-away] .on-tab-bar[data-dock-held],
+ [data-dock-held][data-dock-away] {
+  --plans-back: 1;
+  --plans-turn: var(--reader-away-duration) var(--reader-away-ease);
+  pointer-events: none;
+ }
+ [data-dock-held] :is([data-dock-pay], [data-dock-plans][data-said], [data-dock-plans][data-dock-keys]) {
+  pointer-events: auto;
+ }
+ :where([data-motion="reduce"]) [data-dock-held] [data-dock-plans]:not([data-said]):not([data-dock-keys]),
+ :where([data-motion="reduce"]) [data-dock-held] [data-dock-plans]:not([data-said]):not([data-dock-keys]) > * {
+  transition: none;
+ }
+}
+@media (max-width: 767.98px) and (min-height: 600.02px) {
+ [data-plus-trying] [data-dock-held] {
+  --plans-back: 1;
+  --plans-turn: var(--reader-away-duration) var(--reader-away-ease);
+  pointer-events: none;
  }
 }
 

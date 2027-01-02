@@ -233,7 +233,7 @@ export function PlusTryHead({ name, onBack, onClose, owned = false }: { name: st
     return (
       <div className="flex items-start gap-3 pb-4" data-plus-try-head="">
         <div className="min-w-0 flex-1 pt-1">
-          <h1 className="text-balance font-sans text-[28px] font-semibold leading-[1.15] tracking-[-0.015em] text-ink">{name}</h1>
+          <h1 className="text-balance text-[28px] leading-[1.15] text-ink">{name}</h1>
           {owned ? null : <p className="ui-line mt-1">{t("profile.previewing")}</p>}
         </div>
         <button type="button" onClick={onBack} aria-label={t("common.close")} className="tap-press ui-icon shrink-0 bg-fill text-ink">

@@ -1,10 +1,9 @@
 // What each Plus preview draws (r3-07 A, the owner's notes 8 and 39 of build
-// 80: "showing like a visual for every single one"), rendered: the rows with
-// their Try it, the preview's title bar and its foot, and each of the
-// fifteen features' own screens, in the reader's language.
+// 80: "showing like a visual for every single one"), rendered: the preview's
+// title bar and its foot, and each of the fifteen features' own screens, in
+// the reader's language. The tiles that open them are plusParts.test.ts's.
 //
-// What a reader would notice if this broke: a Try it that is not there, a
-// preview that shows nothing, an example not marked as one, a page in English
+// What a reader would notice if this broke: a preview that shows nothing, an example not marked as one, a page in English
 // for a reader in Athens, or the wrong feature after Next.
 
 import fs from "node:fs";
@@ -14,7 +13,6 @@ import { createElement, type ComponentType, type ReactElement } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { PlusFeatureRows } from "@/components/billing/KeptPaywall";
 import { PlusTryHead, PlusTryPage, type TryProps } from "@/components/billing/PlusTry";
 import TryAmbience from "@/components/billing/plusTry/TryAmbience";
 import TryCompare from "@/components/billing/plusTry/TryCompare";
@@ -34,8 +32,8 @@ import TryWordStudy from "@/components/billing/plusTry/TryWordStudy";
 import { MessagesProvider } from "@/components/i18n/MessagesProvider";
 import { AMBIENCE_TRACKS } from "@/lib/ambience/ambience";
 import { getMessages } from "@/lib/i18n";
-import { PLUS_ROWS, plusRowsLedBy, rowsHere, type PlusRow } from "@/lib/premium/plusRows";
-import ROLES from "@/lib/looks/roles.json";
+import { PLUS_ROWS, plusRowsLedBy, type PlusRow } from "@/lib/premium/plusRows";
+import { TRY_REF_VERSES } from "@/lib/premium/plusTry";
 import { TRY_COMPARE_BIBLES } from "@/lib/premium/tryCompare";
 
 type ProviderProps = Parameters<typeof MessagesProvider>[0];
@@ -50,66 +48,38 @@ const say = (lang: string, key: string, fill: Record<string, string> = {}) =>
 const row = (id: string): PlusRow => PLUS_ROWS.find((r) => r.id === id)!;
 const preview = (C: ComponentType<TryProps>, id: string, lang = "en") => render(createElement(C, { row: row(id) }), lang);
 
-describe("the rows", () => {
-  it("each end in Try it, named by its feature, when the place can show a preview", () => {
-    const out = render(createElement(PlusFeatureRows, { onTry: () => {} }));
-    const opens = [...out.matchAll(/data-plus-try-open="([a-z-]+)"/g)].map((m) => m[1]);
-    // Off the Windows app, Discord status is not offered (1.9, rowsHere).
-    expect(opens).toEqual(rowsHere(PLUS_ROWS, { desktopApp: false }).map((r) => r.id));
-    expect(out.match(/>Try it<svg/g)).toHaveLength(14);
-    // Each names the feature it tries.
-    for (const m of out.matchAll(/aria-describedby="([^"]+)"/g)) expect(out).toContain(`id="${m[1]}"`);
-  });
-
-  it("keep no Try it where nothing can be tried (the Pro rows, a place without previews)", () => {
-    expect(render(createElement(PlusFeatureRows, {}))).not.toContain("data-plus-try-open");
-  });
-
-  it("say Try it in the reader's language", () => {
-    for (const lang of ["el", "ru", "ar", "ka"]) {
-      expect(render(createElement(PlusFeatureRows, { onTry: () => {} }), lang), lang).toContain(`>${html(say(lang, "plus.try.open"))}<svg`);
-    }
-  });
-
-  it("show the Candlelight row's Aa on the grey every tile wears", () => {
-    const out = render(createElement(PlusFeatureRows, { onTry: () => {} }));
-    const modes = out.slice(out.indexOf('data-plus-feature="reading-modes"'), out.indexOf('data-plus-feature="cross-refs"'));
-    expect(modes).toContain(">Aa<");
-    expect(modes).toContain("bg-paper/[0.08]");
-    expect(out).not.toContain(ROLES.candlelight.page);
-  });
-
-  it("draw the Listen offline row whole, with no entrance of its own to wait on", () => {
-    const out = render(createElement(PlusFeatureRows, { onTry: () => {} }));
-    const offline = out.slice(out.indexOf('data-plus-feature="offline"'), out.indexOf('data-plus-feature="ambience"'));
-    expect(offline).toContain(html(say("en", "plus.offline.name")));
-    // Its line names chants while keeping one is Plus (lib/chants/saving.ts).
-    expect(offline).toContain(html(say("en", PLUS_ROWS.find((r) => r.id === "offline")!.body)));
-    expect(offline).not.toContain("paywall-in");
-    expect(out.match(/paywall-in/g)).toHaveLength(1);
-  });
-});
-
 describe("the preview's frame", () => {
-  it("has the way back, the feature's name and Preview at its top", () => {
+  it("has the way back, the feature's name and Preview at its top, and in the sheet the sheet's own close", () => {
     const out = render(createElement(PlusTryHead, { name: "Ambience", onBack: () => {}, onClose: () => {} }));
     expect(out).toContain('aria-label="Back"');
     expect(out).toContain(">Ambience</p>");
     expect(out).toContain(">Preview</span>");
     expect(out).toContain('aria-label="Close"');
-    expect(render(createElement(PlusTryHead, { name: "Ambience", onBack: () => {} }))).not.toContain('aria-label="Close"');
+    expect(out.match(/<button/g)).toHaveLength(2);
   });
 
-  it("stands the name over Preview, with the bar's whole width between the way back and the close", () => {
+  it("is the page's own name on the page, with one close and no second arrow (the update notes' N72)", () => {
+    // The top bar's arrow leaves the page. A second one beside it, back to the parts, looked the same and did another thing.
+    const page = render(createElement(PlusTryHead, { name: "Ambience", onBack: () => {} }));
+    expect(page).toMatch(/<h1 [^>]*>Ambience<\/h1>/);
+    expect(page).toContain(">Preview</p>");
+    expect(page).toContain('aria-label="Close"');
+    expect(page).not.toContain('aria-label="Back"');
+    expect(page.match(/<button/g)).toHaveLength(1);
+    // For whoever has it, it is no preview.
+    expect(render(createElement(PlusTryHead, { name: "Ambience", onBack: () => {}, owned: true }))).not.toContain(">Preview<");
+  });
+
+  it("stands the name over Preview, with the bar's whole width between the way back and the close, and never cuts it", () => {
     // Admin's pick A, 2026-11-10: beside the name, "Preview" did not give way, and "Nineteen reading
-    // modes" was cut at 360 wide in Greek and in Georgian. The name keeps its two lines.
+    // modes" was cut at 360 wide in Greek and in Georgian. Since N72 the name takes the lines it needs.
     const out = render(createElement(PlusTryHead, { name: "Ambience", onBack: () => {}, onClose: () => {} }));
-    expect(out).toMatch(/<div class="min-w-0 flex-1"><p class="line-clamp-2 [^"]*">Ambience<\/p><span class="[^"]*\bblock\b[^"]*">Preview<\/span><\/div>/);
+    expect(out).toMatch(/<div class="min-w-0 flex-1"><p class="[^"]*">Ambience<\/p><span class="[^"]*\bblock\b[^"]*">Preview<\/span><\/div>/);
+    expect(out).not.toMatch(/line-clamp|truncate/);
     // Nothing else takes the bar's width: the name's block is the one part that grows.
     expect(out.match(/\bflex-1\b/g)).toHaveLength(1);
-    // The way back and the close are 44px, and keep to the bar's middle however tall the name makes it.
-    expect(out.match(/\bh-11 w-11 shrink-0\b/g)).toHaveLength(2);
-    expect(out).toMatch(/^<div class="flex items-center [^"]*" data-plus-try-head="">/);
+    // The way back and the close are the design's round buttons, 44 each.
+    expect(out.match(/<button [^>]*class="[^"]*\bui-icon\b[^"]*\bshrink-0\b/g)).toHaveLength(2);
   });
 
   it("says what stays free under a page, and Next names the following feature", () => {
@@ -117,7 +87,7 @@ describe("the preview's frame", () => {
     const plans = row("plans");
     const out = render(createElement(PlusTryPage, { row: plans, next: rows[rows.indexOf(plans) + 1], onNext: () => {}, onGone: () => {} }));
     expect(out).toContain(html(say("en", "plus.plans.keep")));
-    expect(out).toContain(`${html(say("en", "plus.try.next", { feature: say("en", "remember.title") }))}<svg`);
+    expect(out).toContain(`${html(say("en", "plus.try.next", { feature: say("en", "you.verse.learn") }))}<svg`);
     expect(out).not.toContain("plus-try-minute");
   });
 
@@ -172,10 +142,11 @@ describe("the window under the lock's words (Updates 28's walk, 2026-11-13)", ()
   });
 
   it("sets the lock's own line where it reads over the veil, the verses' letters under it", () => {
-    // On the light looks the line read 4.41 to 4.45:1 at its least in Arabic at 390, at 70% of the ink.
+    // On the light looks the line read 4.41 to 4.45:1 at its least in Arabic at 390, at 70% of the ink: it is the ink's own.
     const code = fs.readFileSync(path.join(process.cwd(), "components/billing/plusTry/TryAmbience.tsx"), "utf8");
     const line = /<p className="([^"]*)">\{t\("plus\.ambience\.keep"\)\}<\/p>/.exec(code)?.[1] ?? "";
-    expect(line).toContain("text-paper/80");
+    expect(line).toContain("text-ink");
+    expect(line).not.toMatch(/text-ink\/|text-quiet/);
   });
 
   it("leaves the page as it is while no lock stands over it", async () => {
@@ -274,7 +245,7 @@ describe("each feature's own screen", () => {
   it("cross-references: a verse of John 1 and the verses to choose between", () => {
     const out = preview(TryCrossRefs, "cross-refs");
     expect(out).toContain(html(say("en", "bible.crossRefsFor", { reference: "John 1:1" })));
-    expect(out).toContain(">1:14</span>");
+    for (const n of TRY_REF_VERSES) expect(out, String(n)).toMatch(new RegExp(`<button [^>]*role="radio"[^>]*>1:${n}</button>`));
   });
 
   it("Compare: Psalm 50:1 in the app's English and each Bible at its own place, in the reader's language", () => {

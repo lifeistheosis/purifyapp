@@ -531,7 +531,7 @@ function UpgradeSheet({
             <span aria-hidden className="grid size-[72px] place-items-center rounded-full bg-accent text-on">
               <Check size={38} strokeWidth={2.4} className="check-draw finish-draw" />
             </span>
-            <h2 className="mt-5 text-balance font-sans text-[28px] font-semibold leading-[1.15] tracking-[-0.015em] text-ink">{t("plus.active.title")}</h2>
+            <h2 className="mt-5 text-balance text-[28px] leading-[1.15] text-ink">{t("plus.active.title")}</h2>
             <p className="ui-text mt-2 text-balance text-quiet">{t("plus.active.body")}</p>
           </div>
           <h3 className="ui-heading mt-8">{t("plus.active.unlocked")}</h3>

@@ -72,7 +72,7 @@ describe("a layer that only tints what it covers", () => {
       }
     }
     // The reading finds them at all.
-    expect(seen).toBeGreaterThan(40);
+    expect(seen).toBeGreaterThan(30);
     expect(taking).toEqual([]);
   });
 

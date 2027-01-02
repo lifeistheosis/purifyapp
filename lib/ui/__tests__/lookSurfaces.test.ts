@@ -84,7 +84,6 @@ const PICTURE = "a picture with colours of its own, not a surface the palette pa
 const SHARE_PICTURE = "a picture the server draws for other sites to show (a share card, the app's icon): it has no palette";
 const WELL = "a well a shade below what it sits on: see-through black, so it takes the palette's or the look's own colour beneath it (Light softens it, app/globals.css)";
 const DIM = "the dim behind a sheet or a photograph, which stays dark on every palette";
-const SCRIM = "a picture's scrim, fading into the page's own night (var(--color-night)), so the words over the picture are read";
 const LM_HERO = "Dark's own ground under lm-hero, which every look and Light paint over (app/globals.css, the lm-* surfaces)";
 const EIKON_ROOM =
   "EIKON's room: obsidian on every palette by his word of 2026-09-30 (components/shop/eikon/EikonBoutique.tsx), so walking into it reads as another room. On a look it ignores the look, as the feast card did: whether the room follows the look too is his to say (build 95 note 20)";
@@ -111,9 +110,6 @@ const NAMED: Named = {
   "components/whats-new/ReleaseBannerPicture.tsx: bg-black/25": "a veil over the update's picture, a shade under the words that follow it (his note 56 again, 2026-12-25: \"its too bright\")",
   "components/onboarding/RoadCards.tsx: #101013": LM_HERO,
   "components/onboarding/OnboardingFlow.tsx: #101013": LM_HERO,
-  "components/billing/KeptPaywall.tsx: rgb(16 16 19 / 0.4)": SCRIM,
-  "components/premium/PlanScreen.tsx: rgb(16 16 19 / 0.5)": SCRIM,
-  "components/premium/PlanScreen.tsx: rgb(16 16 19 / 0.45)": SCRIM,
   "components/shop/eikon/EikonBoutique.tsx: bg-[#0a0a0a]": EIKON_ROOM,
   "components/shop/eikon/EikonBoutique.tsx: bg-[#141414]": EIKON_ROOM,
 };

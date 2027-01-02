@@ -15,7 +15,7 @@
 //   the plans           the days of one, those read filled
 //   Remember the verse  John 1:5 with its longer words left blank
 //   the Florilegium     two Fathers' faces, as a gathering wears them
-//   every device        a verse marked in the highlight's own gold
+//   every device        a verse marked as a highlight marks it
 //   history             the Thread's own map, and where one council went
 //   the profile         the reader's own picture in a frame
 //   the mark            the mark by the reader's name
@@ -42,7 +42,7 @@ import { loadInterlinear } from "@/lib/bible/chapterData";
 import { unpackCrossRefs, type StoredCrossRefs } from "@/lib/bible/crossRefPack";
 import { crossRefNumbers, type CrossRefItem } from "@/lib/bible/crossRefShape";
 import { DOWNLOADABLE_BIBLES } from "@/lib/bible/downloads/catalog";
-import { highlightVars } from "@/lib/bible/highlightColors";
+import { DEFAULT_HIGHLIGHT_COLOR, highlightVars } from "@/lib/bible/highlightColors";
 import { cn } from "@/lib/cn";
 import { useDesktopApp } from "@/lib/desktop/useDesktopApp";
 import { textDir } from "@/lib/i18n/textDir";
@@ -485,13 +485,13 @@ function FathersPicture() {
   );
 }
 
-/** Every device: a verse the reader marked, in the highlight's own gold, and the bookmark at its side. */
+/** Every device: a verse the reader marked, in the color a highlight begins with, and the bookmark at its side. */
 function MarkedPicture({ wide }: { wide: boolean }) {
   const { font } = useReaderPrefs(BIBLE_START_SIZE);
   return (
     <span className={cn("flex flex-1 flex-col justify-center gap-2.5 py-4", wide ? "px-5" : "px-4")}>
       <span lang="en" dir="ltr" className={cn("block text-[16px] leading-[1.6] text-ink", FONT_CLASSES[font])}>
-        <span data-hl-color="gold" style={highlightVars("gold") as CSSProperties} className="box-decoration-clone rounded-[6px] bg-[var(--hl-verse)]">
+        <span data-hl-color={DEFAULT_HIGHLIGHT_COLOR} style={highlightVars(DEFAULT_HIGHLIGHT_COLOR) as CSSProperties} className="box-decoration-clone rounded-[6px] bg-[var(--hl-verse)]">
           {johnVerse(PART_MARKED.verse)}
         </span>
       </span>

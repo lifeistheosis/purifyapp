@@ -81,7 +81,7 @@ export function PlusHead({ name, line, children, className }: { name: string; li
   return (
     <header className={className} data-plus-head="">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <h1 className="font-sans text-[28px] font-semibold leading-[1.15] tracking-[-0.015em] text-ink">{name}</h1>
+        <h1 className="text-[28px] leading-[1.15] text-ink">{name}</h1>
         {children}
       </div>
       <p className="ui-text mt-1 text-quiet">{line}</p>
@@ -401,7 +401,13 @@ function DockFrame({ plans, pay, said = false, waiting = false, className, style
   const frame = useDockAway();
   return (
     <div ref={frame} className={className} style={style} data-plans-dock="" data-dock-held={large ? undefined : ""} data-plans-waiting={waiting ? "" : undefined} aria-busy={waiting || undefined}>
-      <div data-dock-plans="" data-said={said ? "" : undefined} className="rounded-t-[22px] border-t border-line bg-card px-5 pb-3 pt-4 lg:rounded-none lg:border-0 lg:bg-transparent lg:px-0 lg:pt-0">
+      <div
+        data-dock-plans=""
+        data-said={said ? "" : undefined}
+        onFocus={(e) => e.currentTarget.toggleAttribute("data-dock-keys", byKeyboard(e.target))}
+        onBlur={(e) => e.currentTarget.removeAttribute("data-dock-keys")}
+        className="rounded-t-[22px] border-t border-line bg-card px-5 pb-3 pt-4 lg:rounded-none lg:border-0 lg:bg-transparent lg:px-0 lg:pt-0"
+      >
         <div className="mx-auto w-full max-w-[520px]">{plans}</div>
       </div>
       {/* It lies a hair over the plans' foot, so the page never shows between the two at a fraction of a point. */}
@@ -410,6 +416,19 @@ function DockFrame({ plans, pay, said = false, waiting = false, className, style
       </div>
     </div>
   );
+}
+
+/**
+ * Whether a keyboard brought the focus here: the plans come back into sight for it. Asked as it happens and written as an
+ * attribute, not as `:has(:focus-visible)` in the stylesheet, which makes a browser weigh every element of the page at each
+ * small change of one (lib/ui/__tests__/cheapHas.test.ts), and which an iPhone before iOS 15.4 does not know.
+ */
+function byKeyboard(el: Element): boolean {
+  try {
+    return el.matches(":focus-visible");
+  } catch {
+    return false;
+  }
 }
 
 /**

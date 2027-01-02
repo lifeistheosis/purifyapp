@@ -67,7 +67,7 @@ export const LOCK_LABELS: Record<Lock, string> = {
   journal: "Your journal",
   plans: "Reading plans",
   profile: "Profile extras",
-  remember: "Remember the verse",
+  remember: "Learn by heart",
   ambience: "Ambience",
   offline: "Listen offline",
   compare: "Compare",

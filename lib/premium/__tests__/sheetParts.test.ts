@@ -55,31 +55,32 @@ describe("the parts the Plus sheet rises with", () => {
 describe("the upgrade sheet", () => {
   const sheet = fn("components/billing/UpgradeModal.tsx", "UpgradeSheet");
 
-  it("draws only the parts shown, in either list", () => {
+  it("draws only the parts shown", () => {
     expect(sheet).toMatch(/useSheetParts\(feature !== null && !done, partsTotal\)/);
-    expect(sheet).toMatch(/<PlusFeatureRows [^>]*upTo=\{parts\}/);
-    expect(sheet).toMatch(/<PlusParts [^>]*upTo=\{parts\}/);
+    expect(sheet).toMatch(/<PlusParts lead=\{feature\} upTo=\{parts\}/);
   });
 
-  it("draws the reviews after the last part, not in the tap", () => {
-    expect(sheet).toMatch(/\{allParts \? <PlusReviews className="mt-6" \/> : null\}/);
-    expect(sheet).not.toMatch(/^\s*<PlusReviews /m);
+  it("draws the library and the reviews after the last part, not in the tap", () => {
+    // (The library a computer shows at the left is hidden on a phone, and its picture is asked for only where it is seen.)
+    const after = /\{allParts \? \(\s*<>([\s\S]*?)<\/>\s*\) : null\}/.exec(sheet)?.[1] ?? "";
+    expect(after).toMatch(/<KeptCard className="[^"]*\blg:hidden" \/>/);
+    expect(after).toContain("<PlusReviews ");
+    expect(sheet.match(/<PlusReviews /g)).toHaveLength(1);
+    expect(sheet.match(/<KeptCard /g)).toHaveLength(2);
+    expect(sheet).toMatch(/<KeptCard fills className="hidden [^"]*\blg:flex" \/>/);
+    expect(fn("components/billing/KeptPaywall.tsx", "KeptCard")).toContain('loading="lazy"');
   });
 
   it("holds a screen's height until every part stands, so it rises at the height it keeps", () => {
     expect(sheet).toMatch(/className=\{allParts \? undefined : "min-h-\[100dvh\]"\}/);
   });
 
-  it("is held to the lists' own counts: both slice by upTo, with no line of their own under them", () => {
-    for (const [file, name] of [
-      ["components/billing/PlusParts.tsx", "PlusParts"],
-      ["components/billing/KeptPaywall.tsx", "PlusFeatureRows"],
-    ] as const) {
-      const list = fn(file, name);
-      expect(list, name).toMatch(/const all = upTo === undefined \|\| upTo >= rows\.length;/);
-      expect(list, name).toMatch(/\(all \? rows : rows\.slice\(0, upTo\)\)\.map\(/);
-      // What stays free moved to the dock, just above Join Plus, and is said once there (2.1, the fifty, 44).
-      expect(list, name).not.toContain('t("plus.general.keep")');
-    }
+  it("is held to the wall's own count: it slices by upTo, and a tile's width is settled from the whole list", () => {
+    const list = fn("components/billing/PlusParts.tsx", "PlusParts");
+    expect(list).toContain("rows.slice(0, Math.min(upTo ?? rows.length, now)).map((row, i) => (");
+    // Settled from all of them, so a tile drawn in the first step is as wide as it will stay.
+    expect(list).toContain("const sizes = tileSizes(rows.map((r) => r.id), led);");
+    // What stays free is the dock's, just above Join Plus, and is said once there (2.1, the fifty, 44).
+    expect(list).not.toContain('t("plus.general.keep")');
   });
 });

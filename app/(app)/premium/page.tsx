@@ -39,7 +39,7 @@ function PremiumView() {
           <p className="ui-caption font-semibold">
             <T k="plus.badge" />
           </p>
-          <h1 className="mt-1 max-w-[560px] text-balance font-sans text-[28px] font-semibold leading-[1.15] tracking-[-0.015em] text-ink">
+          <h1 className="mt-1 max-w-[560px] text-balance text-[28px] leading-[1.15] text-ink">
             <T k="premium.h1" />
           </h1>
           <p className="ui-text mt-2 max-w-[620px] text-quiet">

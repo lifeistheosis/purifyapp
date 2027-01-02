@@ -84,19 +84,22 @@ describe("words over pictures, mended", () => {
     expect(read("components/councils/CouncilShelf.tsx")).toContain('<span className="mt-2 block text-center font-sans text-caption text-quiet">');
   });
 
-  it("The Plus dock's small print at 65%, clear of the Join button's glow on every palette", () => {
-    // "Renews automatically until you cancel..." stands under the button's soft white glow: at 45 (each palette's faint
-    // floor) it read 4.23 to 4.37:1 by the pixels on Dark, True black, Candlelight and Monastery (build 95, the Discover
-    // walk; the arbiter's word of 2026-11-13). At 62 Candlelight still read 4.37; at 65 every palette and look passed.
+  it("The Plus dock's small print is the quiet on the card, and no glow stands over it", () => {
+    // "Renews automatically until you cancel..." stood under the button's soft white glow and read 4.23 to 4.37:1 by the
+    // pixels on four palettes (build 95, the Discover walk; the arbiter's word of 2026-11-13). The glow went with the update
+    // notes' N72: the small print is the design's caption, whose quiet is held on every look (lib/looks/__tests__).
     const src = read("components/billing/KeptPaywall.tsx");
-    expect(src).toContain('<p className="mt-2 text-center font-sans text-[13px] leading-[1.45] text-paper/65">');
+    expect(src.match(/<p className="ui-caption mt-2\.5 text-balance text-center">/g)?.length).toBeGreaterThanOrEqual(3);
+    expect(src).not.toMatch(/shadow-\[0_0_\d\d|text-paper\//);
   });
 
-  it("The Plus hero's line is the ink, since a title of one line lifts it onto the picture's foot (Arabic)", () => {
-    // "Plus pays for the servers and the work..." in Arabic read 3.77 to 4.04:1 on Light and the light looks at 390, 800
-    // and 1032; English, under a title of two lines, stands on the page and passed. At 75 it still read 4.20.
+  it("Why Plus exists stands under the library, on the card, and never on the picture", () => {
+    // Over its foot, "Plus pays for the servers and the work..." in Arabic read 3.77 to 4.04:1 on Light and the light looks,
+    // where a title of one line lifted it onto the picture. Since the update notes' N72 nothing is written on it.
     const src = read("components/billing/KeptPaywall.tsx");
-    expect(src).toContain(`className="paywall-in mt-2 max-w-[420px] font-sans text-[13.5px] leading-[1.45] text-paper/80"`);
+    const card = src.slice(src.indexOf("export function KeptCard"), src.indexOf("export function PlusReviews"));
+    expect(card).toMatch(/<img[\s\S]*?\/>\s*<div className="p-5">\s*<h2 className="ui-heading text-balance">\{t\("plus\.kept\.title"\)\}<\/h2>\s*<p className="ui-line mt-1">\{t\("plus\.footer"\)\}<\/p>/);
+    expect(card).not.toMatch(/absolute|text-shadow|gradient/);
   });
 
   it("The picture sheet's tabs: a tab not chosen is the quiet, which holds where the preview's shadow falls across the row", () => {

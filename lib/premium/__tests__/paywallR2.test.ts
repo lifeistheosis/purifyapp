@@ -13,6 +13,11 @@
 // The owner's second round on it (2026-10-28: the button's words, the renew
 // line, the stores' reviews, the website's /pricing as R2, every line in 21
 // languages) is held by paywallPlus2.test.ts beside this file.
+//
+// Drawn anew for the update notes' N72 (his words, 2026-12-31: "a revamped
+// purify plus paywall page"). The order he locked had the library first; what
+// a reader gets comes first now, each part shown (plusParts.test.ts). What R2
+// says, sells and has to say is unchanged, and is what this file still holds.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -134,9 +139,10 @@ describe("the features, in depth", () => {
       expect(row.body, row.id).toBe(body);
       expect(row.keep, row.id).toBe(`plus.${row.feature}.keep`);
     }
-    const rows = bare("components/billing/KeptPaywall.tsx");
-    expect(rows).toContain("const name = lit && row.title ? t(row.title) : t(row.name);");
-    expect(rows).toContain("keep={lit && row.keep ? t(row.keep) : null}");
+    const tiles = bare("components/billing/PlusParts.tsx");
+    expect(tiles).toContain("{led && row.title ? t(row.title) : t(row.name)}");
+    expect(tiles).toContain("{led ? t(row.body) : t(PART_LINES[row.id])}");
+    expect(tiles).toContain('{led && row.keep ? <span className="ui-caption mt-2 block">{t(row.keep)}</span> : null}');
   });
 
   it("begin as the owner's mockup does, then what 1.8 added", () => {
@@ -156,26 +162,27 @@ describe("the features, in depth", () => {
     expect(bare("components/billing/KeptPaywall.tsx")).not.toContain("AMBIENCE_TRACKS");
   });
 
-  it("each wear a picture on the one grey tile: the Greek word, Aa, or the feature's mark", () => {
-    const ui = code("components/premium/PremiumUI.tsx");
-    for (const row of PLUS_ROWS) {
-      if (row.id === "word-study" || row.id === "reading-modes") continue;
-      expect(ui, row.id).toMatch(new RegExp(`(?:^|\\s)(?:"${row.id}"|${row.id}): \\(`, "m"));
+  it("each stand on the one ground, in the design's own roles: the part shown, and no color of its own written in", () => {
+    // The owner's note 39 of build 80: "the A is black and everything else is gray". One ground for every tile's picture since
+    // N72, and a look's own colors come from the look itself (components/settings/ReadingModePages.tsx), never from here.
+    const tiles = bare("components/billing/PlusParts.tsx");
+    expect(tiles).toContain('className={cn("pointer-events-none relative flex flex-col overflow-hidden bg-fill", wide && !low ? "min-h-[172px]" : "min-h-[132px]")}');
+    for (const file of [tiles, bare("components/billing/KeptPaywall.tsx")]) {
+      for (const hex of [ROLES.candlelight.page, ROLES.candlelight.ink]) expect(file).not.toContain(hex);
+      expect(file).not.toMatch(/#[0-9a-f]{6}\b|bg-paper\/|text-paper\b/i);
     }
-    // The owner's note 39 of build 80: "the A is black and everything else
-    // is gray". Candlelight's page is shown in its preview now, not its tile.
-    const kept = bare("components/billing/KeptPaywall.tsx");
-    for (const hex of [ROLES.candlelight.page, ROLES.candlelight.ink]) expect(kept).not.toContain(hex);
-    expect(kept).toContain('const box = "grid h-[66px] w-[66px] shrink-0 place-items-center overflow-hidden rounded-[14px] bg-paper/[0.08] text-paper";');
   });
 });
 
 describe("the plans, held at the bottom", () => {
   it("stay at the bottom of the sheet and above the apps' tab bar while the features scroll", () => {
-    expect(bare("components/billing/UpgradeModal.tsx")).toMatch(/<PlansDock\s+className="sticky bottom-0/);
+    expect(bare("components/billing/UpgradeModal.tsx")).toMatch(/<PlansDock\s+className=\{cn\(\s*"sticky bottom-0 /);
     const screen = bare("components/billing/PlusPaywall.tsx");
-    expect(screen).toMatch(/<PlansDock\s+className=\{cn\("[^"]*\bsticky\b/);
+    expect(screen).toContain('const HELD = "sticky z-10 mt-8 on-tab-bar [@media(max-height:600px)]:static";');
+    expect(screen).toMatch(/<PlansDock\s+className=\{held\}\s+style=\{DOCK_BOTTOM\}/);
     expect(screen).toContain("var(--tab-bar-h, 0px)");
+    // Not where they would take half the room or more: a phone on its side, or letters a quarter larger and up.
+    expect(screen).toContain('return cn(HELD, large && "static", side && SIDE_CARD);');
   });
 
   // His word of 2026-11-30 on /pricing at 1680px: "the bottom takes up a lot of space and you cant
@@ -183,24 +190,27 @@ describe("the plans, held at the bottom", () => {
   // one specifically". Drawn for his yes: docs/plans/v2.0/pricing-desktop/.
   it("stand beside the features on a computer, on the website alone, held under the bar and never over them", () => {
     const screen = bare("components/billing/PlusPaywall.tsx");
-    // Both the list and a feature being tried, with the plans (or a word) as the side.
-    expect(screen.match(/<Beside wide=\{place === "web"\} side=\{children\}>/g)).toHaveLength(2);
-    // Two columns from lg up, and the phone's screen below it: every wrapper is `contents` there.
-    expect(screen).toContain('className="contents lg:grid lg:grid-cols-[minmax(0,600px)_380px]');
-    expect(screen).toContain('className="contents lg:block lg:min-w-0"');
-    expect(screen).toContain('className="contents lg:sticky lg:top-24 lg:mt-6 lg:block"');
-    // The apps keep the dock at the bottom on every size: no wrapper at all.
-    expect(screen).toMatch(/if \(!wide\) \{\s*return \(\s*<>\s*\{children\}\s*\{side\}\s*<\/>/);
+    // Both the list and a feature being tried, with the plans (or a word) as the side, and on the website alone.
+    expect(screen).toContain('const wide = place === "web";');
+    expect(screen.match(/<Beside wide=\{wide\}(?: trying)?>/g)).toHaveLength(2);
+    expect(screen.match(/<Foot wide=\{wide\}>\{children\}<\/Foot>/g)).toHaveLength(2);
+    // Two columns from lg up, and the phone's screen below it: every wrapper is `contents` there, and in the apps at every width.
+    expect(screen).toContain('className={cn("contents", wide && "lg:grid lg:grid-cols-[minmax(0,600px)_380px]');
+    expect(screen).toContain('className="contents lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-6 lg:block"');
+    expect(screen).toContain("if (!wide) return <>{children}</>;");
     // In the card, the dock and the word where nothing is sold take its frame, and nothing is held to the bottom.
-    expect(screen).toContain('const SIDE_CARD = "lg:static lg:mt-0 lg:rounded-[26px] lg:border lg:border-paper/10 lg:bg-night-soft');
-    expect(screen).toContain('className={cn("paywall-in sticky z-10 mt-6 pb-2", side && SIDE_CARD, "on-tab-bar")}');
-    expect(screen).toMatch(/export function PaywallFoot[\s\S]{0,200}const side = useSideCard\(\);[\s\S]{0,300}side && SIDE_CARD/);
+    expect(screen).toContain('const SIDE_CARD = "lg:static lg:mx-0 lg:mt-0 lg:rounded-[22px] lg:border-0 lg:bg-card');
+    expect(screen).toMatch(/export function PaywallFoot[\s\S]{0,200}const side = useSideCard\(\);[\s\S]{0,800}side && SIDE_CARD/);
   });
 
   it("make the billed price the big number and the month it comes to the small one", () => {
     const dock = bare("components/billing/KeptPaywall.tsx");
-    expect(dock).toMatch(/text-\[20px\] font-bold[^>]*>\{billed\}/);
-    expect(dock).toMatch(/text-\[13px\][^>]*>\{t\("plus\.perMonth", \{ price: chosen\.perMonth \}\)\}/);
+    // Each plan says its own, since N72: both prices in sight, where only the chosen one's was.
+    expect(dock).toContain('price: offer ? t(p === "yearly" ? "plus.perYear" : "plus.perMonth", { price: offer.price }) : null,');
+    expect(dock).toContain('small: p === "yearly" && offer?.perMonth ? t("plus.perMonth", { price: offer.perMonth }) : null,');
+    const face = dock.slice(dock.indexOf("function PlanFace("), dock.indexOf("function PlanChoice("));
+    expect(face).toMatch(/text-\[17px\] font-bold[\s\S]{0,160}min-\[390px\]:text-\[20px\][\s\S]{0,80}\{price\}/);
+    expect(face).toMatch(/ui-caption[\s\S]{0,120}\{small \? <span>\{small\}<\/span> : null\}/);
     // Both the store's: the price it bills, and the month as it works it out.
     expect(bare("lib/billing/revenuecat.ts")).toContain("pkg.product.pricePerMonthString");
     expect(bare("lib/billing/revenuecatWeb.ts")).toContain("base?.pricePerMonth?.formattedPrice");
@@ -247,7 +257,9 @@ describe("every legal line the paywall had", () => {
   it("keeps what the apps' screen has always said around a purchase, now in every language", () => {
     expect(screen).toContain('"plus.screen.bothApple"');
     expect(screen).toContain('"plus.screen.bothGoogle"');
-    expect(screen).toContain("t(PRO_TERMS)");
+    // The EIKON Box's terms stand under Pro's rows, wherever those do (KeptPaywall, ProRows).
+    expect(screen).toContain("<ProRows rows={PRO_SOLD_ROWS} />");
+    expect(dock).toContain("{t(PRO_TERMS)}");
     expect(screen).toContain('t("ui.manageSubscription")');
     expect(screen).toContain('"plus.screen.billedApple"');
     expect(screen).toContain('"plus.screen.billedGoogle"');
@@ -263,7 +275,7 @@ describe("every legal line the paywall had", () => {
 });
 
 describe("kept by those it helps", () => {
-  it("is the headline and the app's own line over the library", () => {
+  it("is the headline and the app's own line, under the library", () => {
     const hero = bare("components/billing/KeptPaywall.tsx");
     expect(hero).toContain('t("plus.kept.title")');
     expect(hero).toContain('t("plus.footer")');

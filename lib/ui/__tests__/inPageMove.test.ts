@@ -122,6 +122,39 @@ describe("a change inside a page", () => {
     expect(attrs.has(mod.REST_ATTR)).toBe(false);
   });
 
+  it("a tile that opens into another thing hands its name on to it, so the one box moves into the other, and both are bare again after (the update notes' N72)", async () => {
+    const { started } = stubDocument();
+    const tile = part();
+    const screen = part();
+    const order: string[] = [];
+    mod.movePage(() => order.push("made"), {
+      grows: [tile],
+      into: () => {
+        // Asked for only once the change is made: before it, there is nothing to hand it to.
+        order.push("asked");
+        return screen;
+      },
+    });
+    expect(tile.style.viewTransitionName).toBe(mod.GROWS[0]);
+    expect(screen.style.viewTransitionName).toBe("");
+    started[0].update();
+    expect(order).toEqual(["made", "asked"]);
+    // Never the one name on two at once, or the browser would refuse the move.
+    expect(tile.style.viewTransitionName).toBe("");
+    expect(screen.style.viewTransitionName).toBe(mod.GROWS[0]);
+    started[0].finish();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(screen.style.viewTransitionName).toBe("");
+    // Where what it opens is not there, the tile keeps its name and folds away with the rest.
+    const gone = part();
+    mod.movePage(vi.fn(), { grows: [gone], into: () => null });
+    started[1].update();
+    expect(gone.style.viewTransitionName).toBe(mod.GROWS[0]);
+    started[1].finish();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(gone.style.viewTransitionName).toBe("");
+  });
+
   it("a change that comes later holds the picture until it has come, and takes its step once", async () => {
     const { started } = stubDocument();
     const step = vi.fn();
@@ -268,13 +301,15 @@ describe("Gate 2.0's in-page faults under his ruling, each moved (Updates 22)", 
     expect(order).not.toContain("movePage(");
   });
 
-  it("Try it reads the feature's screen first and cross-fades to it, and back", () => {
+  it("a part of Plus reads its screen first; its tile grows into it, Next cross-fades, and back folds it into its tile", () => {
     const tryIt = read("components/billing/PlusTry.tsx");
-    expect(tryIt).toMatch(/Promise\.race\(\[readTryScreen\(next\), new Promise\(\(resolve\) => setTimeout\(resolve, HOLD_MS\)\)\]\)\.then\(\(\) =>\s*movePage\(\(\) => \{\s*beginTry\(next\);/);
+    expect(tryIt).toMatch(/Promise\.race\(\[readTryScreen\(next\), new Promise\(\(resolve\) => setTimeout\(resolve, HOLD_MS\)\)\]\)\.then\(\(\) =>\s*moveToTry\(from, \(\) => \{/);
+    expect(tryIt).toContain("if (!from || !canMoveInPage()) return movePage(open);");
     // Read before it is shown, it is drawn whole at once; the waiting window only stands where it is not here yet.
     expect(tryIt).toMatch(/return it\.load\(\)\.then\(\s*\(came\) => \{\s*it\.here = came;\s*\},\s*\(\) => \{\},\s*\);/);
-    expect(tryIt.match(/<FeatureScreen key=\{row\.id\} of=\{preview\} row=\{row\}/g)).toHaveLength(2);
-    expect(tryIt).toContain("flushSync(() => setId(null));");
+    expect(tryIt.match(/<FeatureScreen key=\{row\.id\} of=\{preview\} row=\{row\} owned=\{owned\}/g)).toHaveLength(1);
+    // Back is drawn inside the same move, so its tile is there to fold into and stands in view.
+    expect(tryIt).toMatch(/flushSync\(close\);\s*tile\(\)\?\.scrollIntoView\(\{ block: "center" \}\);/);
   });
 
   it("a gathering just named takes its place among the tiles in one move, and a line taken out is closed over and given back in one", () => {

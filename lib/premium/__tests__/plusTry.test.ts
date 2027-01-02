@@ -1,14 +1,14 @@
 // Purify Plus, try each feature: the owner's pick A of r3-07 ("a live look",
 // locked 2026-10-30; boards/purify-master/variants/r3-07-plus-try.png), from
-// his notes 8 and 39 of build 80: every row of the Plus page ends in Try it,
-// and Try it shows that feature's own screen, working, for a moment.
+// his notes 8 and 39 of build 80: every part of the Plus page is tried with a
+// tap, which shows that feature's own screen, working, for a moment. Since the
+// update notes' N72 the parts are tiles, and a tile grows into its screen.
 //
-// What a reader would notice if this broke: a row with no Try it, or one
-// that opens nothing; Next skipping a feature or leading nowhere; a preview
-// that changes their palette, their notes, their plans or their Discord
-// status, or keeps a sound playing after the minute; an example entry in
-// words nobody wrote, or not marked as an example; the Candlelight tile on
-// black again; the Listen offline row missing; or English in their language.
+// What a reader would notice if this broke: a part that opens nothing; Next
+// skipping a feature or leading nowhere; a preview that changes their palette,
+// their notes, their plans or their Discord status, or keeps a sound playing
+// after the minute; an example entry in words nobody wrote, or not marked as
+// an example; the Listen offline part missing; or English in their language.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -108,60 +108,48 @@ describe("every row, in depth (his note 39)", () => {
   });
 });
 
-describe("the Plus page's rows", () => {
-  const kept = bare("components/billing/KeptPaywall.tsx");
+describe("the Plus page's tiles", () => {
+  const sheet = bare("components/billing/UpgradeModal.tsx");
+  const screen = bare("components/billing/PlusPaywall.tsx");
+  const host = bare("components/billing/PlusTry.tsx");
 
-  it("end in Try it, named with the feature, the whole row its button", () => {
-    expect(kept).toContain('{t("plus.try.open")}');
-    expect(kept).toContain("aria-describedby={nameId}");
-    expect(kept).toContain("after:absolute after:inset-0");
-    // And it says so to the mock checker, which measures a button by its own box.
-    expect(kept).toMatch(/data-plus-try-open=\{id\}\s*data-mock-allow="target"\s*data-mock-why="the whole row is this button's/);
-    expect(kept).toContain("onTry={onTry ? () => onTry(row.id) : undefined}");
-  });
-
-  it("are tried in all three places the Plus page stands", () => {
-    expect(bare("components/billing/UpgradeModal.tsx")).toContain("<PlusFeatureRows lead={feature} upTo={parts} onTry={tryer.start}");
-    const screen = bare("components/billing/PlusPaywall.tsx");
-    // The apps' screen and the website's /pricing (TierScreen), and the apps' screen signed out.
-    // From round 3 of the fifteen screens the page's rows are its parts, each
-    // shown as it looks, the whole piece the way to try it (lib/premium/__tests__/plusParts.test.ts).
-    expect(screen.match(/<PlusParts onTry=\{tryer\.start\} \/>/g)).toHaveLength(2);
+  it("are tried in all three places the Plus page stands, and on a member's own plan", () => {
+    expect(sheet).toContain("<PlusParts lead={feature} upTo={parts} onTry={tryer.start}");
+    // One page for the apps' screen and the website's /pricing (TierScreen), signed in or out.
+    expect(screen.match(/<PlusParts onTry=\{tryer\.start\} \/>/g)).toHaveLength(1);
     expect(bare("components/billing/WebPaywall.tsx")).toContain("<TierScreen");
+    expect(bare("components/premium/PlanScreen.tsx")).toContain("<PlusParts onTry={tryer.start}");
   });
 
-  it("keep the plans held at the foot while a feature is tried", () => {
-    const sheet = bare("components/billing/UpgradeModal.tsx");
+  it("grow into the part's own screen and fold back into their place (the update notes' N72)", () => {
+    // The tile that was tapped is what the screen's window grows out of, and the bars and the plans stay over both.
+    expect(host).toContain("movePage(open, { grows: [from], glides: standing(from), into: tryWindow });");
+    expect(host).toContain("from ? { grows: [from], glides: standing(from), into: () => tile()?.firstElementChild } : {},");
+    expect(bare("components/billing/PlusParts.tsx")).toContain("onClick={(e) => onTry(row.id, e.currentTarget)}");
+    // The part's file is read first, so what the tile grows into is there, and a slow one is not waited for.
+    expect(host).toContain("Promise.race([readTryScreen(next), new Promise((resolve) => setTimeout(resolve, HOLD_MS))])");
+    expect(sheet).toContain("Promise.race([readTryScreen(id), new Promise((resolve) => setTimeout(resolve, HOLD_MS))])");
+    // Back, and where nothing moves: the tried tile stands in the middle of the view either way.
+    expect(host).toContain('tile()?.scrollIntoView({ block: "center" });');
+    expect(host).toContain("if (was) bringRowBack(list, was);");
+  });
+
+  it("keep the button, the price and the way out at the foot while a part is tried", () => {
     // One dock, after the list and after a preview alike.
     expect(sheet.match(/<PlansDock\b/g)).toHaveLength(1);
     expect(sheet.indexOf("<PlusTryPage")).toBeLessThan(sheet.indexOf("<PlansDock"));
-    const screen = bare("components/billing/PlusPaywall.tsx");
-    // At the foot after the page tried (Beside puts the side after it), or beside it on a computer.
-    expect(screen).toMatch(/<Beside wide=\{place === "web"\} side=\{children\}>\s*<TryingOnScreen tryer=\{tryer\} \/>/);
-    expect(screen).toMatch(/<TryingOnScreen tryer=\{tryer\} \/>[\s\S]*<SignedOutFoot place="store" \/>/);
+    expect(screen).toMatch(/<Beside wide=\{wide\} trying>[\s\S]*<TryingOnScreen tryer=\{tryer\} owned=\{owned !== null\} \/>[\s\S]*<Foot wide=\{wide\}>\{children\}<\/Foot>/);
+    // On a phone the two plans step back behind the button meanwhile; what the button commits to never does.
+    const css = code("app/globals.css");
+    expect(css).toMatch(/\[data-plus-trying\] \[data-dock-held\] \{\s*--plans-back: 1;/);
+    expect(css).toMatch(/\[data-dock-held\] :is\(\[data-dock-pay\][^{]*\{\s*pointer-events: auto;/);
+    const dock = bare("components/billing/KeptPaywall.tsx");
+    const pay = dock.slice(dock.indexOf("pay={", dock.indexOf("export function PlansDock")), dock.indexOf("export function PlansWaiting"));
+    for (const stays of ["{[terms, renews, cancel].filter(Boolean).join(\" \")}", "onRestore", 'doc="terms"', 'doc="privacy"']) expect(pay, stays).toContain(stays);
   });
 
-  it("wear one tile: the Candlelight row's Aa on the same grey as every other (his note 39)", () => {
-    expect(kept).not.toContain("CANDLELIGHT");
-    const picture = kept.slice(kept.indexOf("function FeaturePicture"), kept.indexOf("export function FeatureRow"));
-    expect(picture).not.toContain("style=");
-    expect(picture).toContain("bg-paper/[0.08]");
-    // Every look of the tile is drawn from the one box.
-    expect(picture.match(/className=\{box\}/g)?.length).toBe(2);
-    expect(picture).toContain("className={cn(box,");
-  });
-
-  it("no longer rise one by one, so no row's showing waits on an animation (the gap where Listen offline stood)", () => {
-    const row = kept.slice(kept.indexOf("export function FeatureRow"), kept.indexOf("export function PlusFeatureRows"));
-    expect(row).not.toContain("paywall-in");
-    expect(row).not.toContain("animationDelay");
-    const rows = kept.slice(kept.indexOf("export function PlusFeatureRows"), kept.indexOf("/* ── What readers say"));
-    expect(rows).toMatch(/<ul className="paywall-in flex flex-col gap-2\.5"/);
-    expect(PLUS_ROWS.map((r) => r.id)).toContain("offline");
-  });
-
-  it("take the pills out: Ambience's sounds stand in its live look, as the ambience sheet draws them", () => {
-    expect(kept).not.toContain("AMBIENCE_TRACKS");
+  it("show Ambience's sounds in its live look, as the ambience sheet draws them, and not as a cloud of pills", () => {
+    expect(bare("components/billing/KeptPaywall.tsx")).not.toContain("AMBIENCE_TRACKS");
     expect(bare(`${TRY_DIR}/TryAmbience.tsx`)).toContain("AMBIENCE_TRACKS.map");
   });
 });
@@ -296,7 +284,7 @@ describe("the palettes the reading modes preview shows", () => {
     expect(sky).toContain("/themes/nightsky-stars.svg");
     expect(block('[data-try-look="nightsky"] > .plus-try-window')).toMatch(/background:\s*var\(--room\);/);
     // The mark under the chapter's name is the look's own (app/looks.css), by the same rule as on a reader's page.
-    expect(bare(`${TRY_DIR}/TryBible.tsx`)).toContain('className="try-page-rule mx-auto mt-3 block h-px w-6 bg-paper/25"');
+    expect(bare(`${TRY_DIR}/TryBible.tsx`)).toContain('className="try-page-rule mx-auto mt-3 block h-px w-6 bg-line"');
     expect(pieces).toMatch(/:is\(\.page-open-rule, \.try-page-rule\) \{[^}]*background: var\(--mark\), var\(--mark-paper\);/);
     // No ray of light, and nothing that moves.
     expect(sky).not.toMatch(/conic-gradient|repeating-/);
