@@ -45,7 +45,7 @@ export function WorkHead({ head }: { head: SectionHead }) {
       {/* New in the library, until the reader has been here (build 102 note 5). */}
       <NewOnPage className="mx-auto mb-2" />
       <div className="relative">
-        <h1 className="text-paper">
+        <h1 className="text-ink">
           <span
             lang={nameLang}
             dir={textDir(nameLang)}
@@ -57,9 +57,9 @@ export function WorkHead({ head }: { head: SectionHead }) {
             {name}
           </span>{" "}
           {sub ? (
-            <span lang={subLang} dir={textDir(subLang)} className="page-open-sub mt-1.5 block font-sans text-ui font-normal tracking-normal text-paper/55">
+            <span lang={subLang} dir={textDir(subLang)} className="page-open-sub mt-1.5 block font-sans text-ui font-normal tracking-normal text-quiet">
               {sub}
-              <span aria-hidden data-reader-chrome className="ms-[5px] inline-flex align-[-3px] text-paper/50">
+              <span aria-hidden data-reader-chrome className="ms-[5px] inline-flex align-[-3px] text-quiet">
                 <ChevronDown size={17} />
               </span>
             </span>
@@ -78,11 +78,11 @@ export function WorkHead({ head }: { head: SectionHead }) {
         ) : null}
       </div>
       {head.caption ? (
-        <p lang="en" dir="ltr" data-work-caption="" className="page-open-sub mx-auto mt-2.5 max-w-[30ch] text-balance font-serif text-[19px] italic leading-[1.42] text-paper/75 md:text-title-sm">
+        <p lang="en" dir="ltr" data-work-caption="" className="page-open-sub mx-auto mt-2.5 max-w-[30ch] text-balance font-serif text-[19px] italic leading-[1.42] text-quiet md:text-title-sm">
           {head.caption}
         </p>
       ) : null}
-      <span aria-hidden className="page-open-rule mx-auto mt-5 block h-px w-7 bg-paper/25" />
+      <span aria-hidden className="page-open-rule mx-auto mt-5 block h-px w-7 bg-line" />
     </header>
   );
 }

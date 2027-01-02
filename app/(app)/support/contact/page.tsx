@@ -21,13 +21,13 @@ export default async function ContactSupportPage() {
   return (
     <div className="mx-auto w-full max-w-[640px] px-5 pt-12 md:px-8 md:pt-16">
       <header className="text-center">
-        <p className="font-sans text-caption font-semibold text-paper/60">
+        <p className="font-sans text-caption font-semibold text-quiet">
           <T k="nav.getHelp" />
         </p>
-        <h1 className="mt-3 text-heading md:text-display-sm text-paper">
+        <h1 className="mt-3 text-heading md:text-display-sm text-ink">
           <T k="ui.howCanWeHelp" />
         </h1>
-        <p className="mx-auto mt-4 max-w-[520px] font-serif text-body text-paper/70 leading-[1.65]">
+        <p className="mx-auto mt-4 max-w-[520px] font-serif text-body text-quiet leading-[1.65]">
           <T k="ui.sendUsAMessageAnd" />
         </p>
       </header>

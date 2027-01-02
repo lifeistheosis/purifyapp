@@ -67,17 +67,17 @@ export function CouncilBookHeader({
   return (
     // The rule under it parts it from what follows, and goes when nothing does (build 95 note 15):
     // in About this book a council's document has nothing under it.
-    <header data-book-header="" data-council-book="" className="border-b border-paper/8 pb-8 pt-6 last:border-b-0 md:pb-12 md:pt-14">
-      <nav aria-label={t("study.councils.theCouncils")} className="mb-10 hidden items-center gap-1.5 font-sans text-detail text-paper/55 md:flex native-md-hidden">
-        <Link href="/councils" className="hover:text-paper">
+    <header data-book-header="" data-council-book="" className="border-b border-line pb-8 pt-6 last:border-b-0 md:pb-12 md:pt-14">
+      <nav aria-label={t("study.councils.theCouncils")} className="mb-10 hidden items-center gap-1.5 font-sans text-detail text-quiet md:flex native-md-hidden">
+        <Link href="/councils" className="hover:text-ink">
           {t("study.councils.theCouncils")}
         </Link>
-        <ChevronRight size={13} className="shrink-0 text-paper/30 rtl:-scale-x-100" />
-        <Link href={council.href} lang="en" dir="ltr" className="truncate hover:text-paper">
+        <ChevronRight size={13} className="shrink-0 text-quiet rtl:-scale-x-100" />
+        <Link href={council.href} lang="en" dir="ltr" className="truncate hover:text-ink">
           {council.name}
         </Link>
-        <ChevronRight size={13} className="shrink-0 text-paper/30 rtl:-scale-x-100" />
-        <span lang="en" dir="ltr" className="truncate text-paper">
+        <ChevronRight size={13} className="shrink-0 text-quiet rtl:-scale-x-100" />
+        <span lang="en" dir="ltr" className="truncate text-ink">
           {title}
         </span>
       </nav>
@@ -93,15 +93,15 @@ export function CouncilBookHeader({
           priority
         />
         <div className="mt-6 flex min-w-0 max-w-[620px] flex-col items-center md:mt-1 md:items-start">
-          <Heading id={heading === "h1" ? "work-title" : undefined} lang="en" dir="ltr" className="text-title font-semibold leading-[1.12] text-paper text-balance md:text-heading">
+          <Heading id={heading === "h1" ? "work-title" : undefined} lang="en" dir="ltr" className="text-title font-semibold leading-[1.12] text-ink text-balance md:text-heading">
             {title}
           </Heading>
           {subtitle ? (
-            <p lang="en" dir="ltr" className="mt-2 font-sans text-ui leading-[1.5] text-paper/60 text-balance">
+            <p lang="en" dir="ltr" className="mt-2 font-sans text-ui leading-[1.5] text-quiet text-balance">
               {subtitle}
             </p>
           ) : null}
-          <p className="mt-3 flex max-w-full items-center gap-2 font-sans text-ui text-paper/85">
+          <p className="mt-3 flex max-w-full items-center gap-2 font-sans text-ui text-ink">
             {cover ? <CouncilIcon src={cover.src} /> : null}
             <Link
               href={council.href}
@@ -114,17 +114,17 @@ export function CouncilBookHeader({
               // council's book (the gate's third run, 2026-11-11).
               className="group hit-44 min-w-0"
             >
-              <span className="block truncate underline decoration-paper/30 underline-offset-4 group-hover:decoration-paper">{author}</span>
+              <span className="block truncate underline decoration-quiet underline-offset-4 group-hover:decoration-ink">{author}</span>
             </Link>
           </p>
-          <p className="mt-1.5 font-sans text-caption text-paper/50">
+          <p className="mt-1.5 font-sans text-caption text-quiet">
             {readingTime(minutes, t)} · {t(eraKey(era))}
           </p>
-          <p data-council-edition="" lang="en" dir="ltr" className="mt-1 max-w-[46ch] font-sans text-caption leading-[1.45] text-paper/50 text-balance">
+          <p data-council-edition="" lang="en" dir="ltr" className="mt-1 max-w-[46ch] font-sans text-caption leading-[1.45] text-quiet text-balance">
             {edition}
           </p>
           {blurb ? (
-            <p lang="en" dir="ltr" className="mt-4 max-w-[58ch] font-sans text-ui leading-[1.6] text-paper/70">
+            <p lang="en" dir="ltr" className="mt-4 max-w-[58ch] font-sans text-ui leading-[1.6] text-quiet">
               {blurb}
             </p>
           ) : null}
@@ -141,7 +141,7 @@ function CouncilIcon({ src }: { src: string }) {
   const [failed, setFailed] = useState(false);
   if (failed) return null;
   return (
-    <span aria-hidden className="dark-island relative block size-[22px] shrink-0 overflow-hidden rounded-full bg-night ring-1 ring-paper/15">
+    <span aria-hidden className="dark-island relative block size-[22px] shrink-0 overflow-hidden rounded-full bg-page ring-1 ring-line">
       {/* eslint-disable-next-line @next/next/no-img-element -- the council's icon, a window onto it. */}
       <img
         ref={ref}

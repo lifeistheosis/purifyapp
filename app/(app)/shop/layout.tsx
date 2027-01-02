@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 export default function ShopLayout({ children }: { children: React.ReactNode }) {
   if (!shopEnabled()) notFound();
   return (
-    <div className="bg-night min-h-dvh pb-16 safe-pb">
+    <div className="bg-page min-h-dvh pb-16 safe-pb">
       <CartSync />
       <ShopSubTabs />
       {children}

@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
  */
 function CouncilsOutline() {
   return (
-    <section className="bg-night px-5 md:px-8 pt-6 pb-16 md:py-24">
+    <section className="bg-page px-5 md:px-8 pt-6 pb-16 md:py-24">
       <div className="mx-auto max-w-[1200px] w-full cascade">
         <Skeleton weight="strong" className="h-3 w-28" />
         <Skeleton weight="strong" className="mt-3 h-8 w-[70%] max-w-[420px]" />

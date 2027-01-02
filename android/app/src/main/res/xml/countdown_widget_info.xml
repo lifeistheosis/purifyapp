@@ -2,7 +2,7 @@
 <!--
   The Countdown family's declaration (docs/WIDGETS.md): the next fast,
   the next great feast, or the next Purify update, chosen on the configure
-  screen. Two cells by default, as the mock's Android widget; four cells
+  screen. Two cells by default; four cells
   wide lays the number beside the words.
 
   updatePeriodMillis is 0 on purpose, as for every Purify widget: the
@@ -23,5 +23,4 @@
     android:widgetFeatures="reconfigurable|configuration_optional"
     android:description="@string/widget_countdown_description"
     android:previewImage="@drawable/widget_preview_countdown"
-    android:previewLayout="@layout/widget_countdown_preview"
-    android:initialLayout="@layout/widget_countdown" />
+    android:initialLayout="@layout/widget_face" />

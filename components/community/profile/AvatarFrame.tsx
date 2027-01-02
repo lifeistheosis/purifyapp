@@ -28,11 +28,13 @@ import { isDecoration, type Decoration } from "@/lib/profile/cosmetics";
  * avatar itself, so a frame never covers a face. The frame overhangs the
  * avatar by a fifth on every side, may reach past its box (a star's points),
  * and catches no pointer, so the avatar under it stays the thing tapped.
- * The shadows are drawn only where a frame is large enough to show them (a
- * profile, not a feed's row of small pictures).
  *
- * Only the candle moves: its flame breathes under the motion switch and
- * holds still without it (app/globals.css, .af-flame).
+ * A page of posts carries many of these, so each is a few lines of drawing and
+ * no filter (N47): twenty-eight pearls are four rings of round dots, the leaves
+ * of the laurel two paths.
+ *
+ * Only the candle moves, and only at a profile's head: its flame breathes a few
+ * times as the profile comes and then stands (profile.css, .af-flame).
  */
 
 const f2 = (n: number) => n.toFixed(2);
@@ -88,46 +90,51 @@ function Cross3({ x, y, h, fill, stroke }: { x: number; y: number; h: number; fi
 
 // ── The geometry, worked out once ─────────────────────────────────────────
 
-const HALO_DOTS = ring(48, 49.6);
-const HALO_RINGS = ring(12, 49.6, -90);
-const PEARLS = ring(28, 50);
-const PEARL_BEADS = ring(28, 50, -90 + 360 / 56);
+/** Round dots on a ring as one line: `count` of them on radius `r`. */
+const beads = (r: number, count: number) => ({ fill: "none", strokeLinecap: "round" as const, strokeDasharray: `0 ${((Math.PI * 2 * r) / count).toFixed(4)}` });
+const HALO_RINGS = ring(12, 49.6, -90).map((p) => `M${f2(p.x - 1.25)} ${f2(p.y)}a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0`).join("");
+/** A pearl in four rounds, each smaller, lighter and nearer the light than the one it lies on. */
+const PEARL: readonly [width: number, toLight: number, color: string][] = [[6.7, 0, "#8f8b97"], [5.9, 0.28, "#cdcad4"], [4.5, 0.62, "#f3f1f6"], [1.7, 1.08, "#ffffff"]];
 
-/** The martyrs' crown: two branches of pointed leaves rising from a bow at the foot, open at the brow. */
+/**
+ * The martyrs' crown: two branches of pointed leaves rising from a bow at the foot, their tips meeting over the brow with
+ * a berry between them. It stood open at the top by an eighth of the ring, and round a small picture that read as cut (N44).
+ *
+ * A leaf is its two halves, parted by the rib: the half that faces the light is bright and the other in shade, as in
+ * worked metal. All of them together are two lines of drawing, where each leaf was two with a gradient of its own (N47).
+ */
 const LAUREL = (() => {
   const R = 50.6;
-  const at = (a: number) => ({ x: 60 + R * Math.cos((a * Math.PI) / 180), y: 60 + R * Math.sin((a * Math.PI) / 180) });
-  const leaves: { x: number; y: number; ang: number; s: number }[] = [];
-  const berries: { x: number; y: number }[] = [];
-  const branch = (from: number, to: number, side: "l" | "r") => {
-    const n = 13;
-    const step = (to - from) / (n - 1);
-    for (let i = 0; i < n; i++) {
-      const t = i / (n - 1);
+  const on = (a: number, r = R) => ({ x: 60 + r * Math.cos((a * Math.PI) / 180), y: 60 + r * Math.sin((a * Math.PI) / 180) });
+  let lit = "";
+  let shade = "";
+  let berries = "";
+  const leaf = ({ x, y }: { x: number; y: number }, turn: number, s: number) => {
+    const c = Math.cos((turn * Math.PI) / 180);
+    const n = Math.sin((turn * Math.PI) / 180);
+    const p = (u: number, v: number) => `${f2(x + u * s * c - v * s * n)} ${f2(y + u * s * n + v * s * c)}`;
+    const half = (v: number) => `M${p(0, 0)}C${p(0.2, v)} ${p(0.7, v * 0.95)} ${p(1, 0)}z`;
+    const first = 0.8 * c - 0.6 * n > 0;
+    lit += half(first ? -0.42 : 0.36);
+    shade += half(first ? 0.36 : -0.42);
+  };
+  const berry = ({ x, y }: { x: number; y: number }, r: number) => (berries += `M${f2(x - r)} ${f2(y)}a${r} ${r} 0 1 0 ${f2(r * 2)} 0a${r} ${r} 0 1 0 ${f2(-r * 2)} 0`);
+  for (const k of [1, -1]) {
+    const LEAVES = 15;
+    const from = k > 0 ? 102 : 78;
+    const step = (k * 158) / (LEAVES - 1);
+    for (let i = 0; i < LEAVES; i++) {
       const a = from + step * i;
-      const s = 11.2 - t * 4.6;
-      const p = at(a);
-      leaves.push({ ...p, ang: side === "l" ? a + 52 : a - 52, s });
-      if (i < n - 1) {
-        const q = at(a + step * 0.5);
-        leaves.push({ ...q, ang: side === "l" ? a + step * 0.5 + 118 : a + step * 0.5 - 118, s: s * 0.86 });
-      }
-      if (i % 4 === 2) {
-        const b = at(a + step * 0.25);
-        berries.push({ x: b.x + (60 - b.x) * 0.06, y: b.y + (60 - b.y) * 0.06 });
-      }
+      const s = 11.4 - (i / (LEAVES - 1)) * 3.6;
+      leaf(on(a), a + k * 52, s);
+      if (i < LEAVES - 1) leaf(on(a + step * 0.5), a + step * 0.5 + k * 118, s * 0.86);
+      if (i % 4 === 2) berry(on(a + step * 0.25, R * 0.95), 1.15);
     }
-    const tip = at(to + step * 0.6);
-    leaves.push({ ...tip, ang: side === "l" ? to + 90 : to - 90, s: 6 });
-  };
-  branch(102, 246, "l");
-  branch(78, -66, "r");
-  const arc = (a1: number, a2: number, sweep: 0 | 1) => {
-    const p1 = at(a1);
-    const p2 = at(a2);
-    return `M${f2(p1.x)} ${f2(p1.y)} A ${R} ${R} 0 0 ${sweep} ${f2(p2.x)} ${f2(p2.y)}`;
-  };
-  return { leaves, berries, stems: [arc(99, 250, 1), arc(81, -70, 0)] };
+    leaf(on(from + k * 159.5), from + k * 159.5 + k * 92, 7.4);
+  }
+  berry(on(270, R + 0.3), 1.5);
+  const arc = (a1: number, a2: number, sweep: 0 | 1) => `M${f2(on(a1).x)} ${f2(on(a1).y)}A${R} ${R} 0 0 ${sweep} ${f2(on(a2).x)} ${f2(on(a2).y)}`;
+  return { lit, shade, berries, stems: arc(99, 264, 1) + arc(81, -84, 0) };
 })();
 
 const EGGS = ring(5, 50.5, 56, 68);
@@ -176,11 +183,10 @@ function Lily({ a, flip, gold }: { a: number; flip: boolean; gold: string }) {
   );
 }
 
-/** The defs a kind draws with, and its art. `fine` draws the shadows, and a season's frame in full. */
+/** The defs a kind draws with, and its art. `fine` draws a season's frame in full. */
 function frameArt({ kind, id, fine }: { kind: Decoration; id: string; fine: boolean }): { defs: ReactNode; art: ReactNode } {
   if (isSeasonFrame(kind)) return { defs: null, art: <g dangerouslySetInnerHTML={{ __html: seasonFrame(kind, fine, id) }} /> };
   const M = `url(#${id}m)`;
-  const shadow = fine ? `url(#${id}s)` : undefined;
   switch (kind as Exclude<Decoration, "nativity-star">) {
     case "halo":
       // The nimbus of an icon: tooled gold, finer punched dots, an engraved edge.
@@ -191,68 +197,35 @@ function frameArt({ kind, id, fine }: { kind: Decoration; id: string; fine: bool
             <circle cx="60" cy="60" r="49.6" fill="none" stroke={M} strokeWidth="5.4" />
             <circle cx="60" cy="60" r="46.75" fill="none" stroke={DARK} strokeWidth="0.6" opacity="0.85" />
             <circle cx="60" cy="60" r="52.45" fill="none" stroke={DARK} strokeWidth="0.55" opacity="0.8" />
-            {HALO_DOTS.map((p, i) => (
-              <circle key={i} cx={f2(p.x)} cy={f2(p.y)} r="0.62" fill={LIGHT} opacity="0.95" />
-            ))}
-            {HALO_RINGS.map((p, i) => (
-              <circle key={`r${i}`} cx={f2(p.x)} cy={f2(p.y)} r="1.25" fill="none" stroke={DARK} strokeWidth="0.35" opacity="0.7" />
-            ))}
+            <circle cx="60" cy="60" r="49.6" stroke={LIGHT} strokeWidth="1.24" opacity="0.95" {...beads(49.6, 48)} />
+            <path d={HALO_RINGS} fill="none" stroke={DARK} strokeWidth="0.35" opacity="0.7" />
           </>
         ),
       };
     case "pearls":
       // Twenty-eight pearls, each catching its own light, small gold beads between.
       return {
-        defs: (
-          <radialGradient id={`${id}p`} cx="0.34" cy="0.3" r="0.85">
-            <Stops stops={[[0, "#ffffff"], [0.32, "#f6f4f8"], [0.7, "#d2cfd8"], [1, "#8f8b97"]]} />
-          </radialGradient>
-        ),
+        defs: null,
         art: (
           <>
             <circle cx="60" cy="60" r="50" fill="none" stroke={M} strokeWidth="0.7" opacity="0.9" />
-            <g filter={shadow}>
-              {PEARLS.map((p, i) => (
-                <circle key={i} cx={f2(p.x)} cy={f2(p.y)} r="3.35" fill={`url(#${id}p)`} />
-              ))}
-            </g>
-            {PEARLS.map((p, i) => (
-              <circle key={`h${i}`} cx={f2(p.x - 1.05)} cy={f2(p.y - 1.1)} r="0.85" fill="#fff" opacity="0.95" />
+            {PEARL.map(([w, up, color]) => (
+              <circle key={color} cx={60 - up} cy={60 - up} r="50" stroke={color} strokeWidth={w} {...beads(50, 28)} />
             ))}
-            {PEARL_BEADS.map((p, i) => (
-              <circle key={`b${i}`} cx={f2(p.x)} cy={f2(p.y)} r="0.95" fill={M} />
-            ))}
+            <circle cx="60" cy="60" r="50" stroke="#e3bd70" strokeWidth="1.9" transform={`rotate(${f2(180 / 28)} 60 60)`} {...beads(50, 28)} />
           </>
         ),
       };
     case "laurel":
-      // The martyrs' crown: pointed leaves with their veins and berries, open
-      // at the brow, tied with a bow at the foot.
+      // The martyrs' crown, closed over the brow, tied with a bow at the foot.
       return {
-        defs: (
-          <linearGradient id={`${id}l`} x1="0" y1="0" x2="1" y2="0">
-            <Stops stops={[[0, "#fcecbb"], [0.5, "#d8ad5e"], [1, "#8a6529"]]} />
-          </linearGradient>
-        ),
+        defs: null,
         art: (
-          <g filter={shadow}>
-            {LAUREL.stems.map((d, i) => (
-              <path key={`s${i}`} d={d} fill="none" stroke="#8b6427" strokeWidth="1.15" />
-            ))}
-            {LAUREL.leaves.map((l, i) => (
-              <g key={i} transform={`translate(${f2(l.x)} ${f2(l.y)}) rotate(${f2(l.ang)})`}>
-                <path
-                  d={`M0 0 C ${f2(l.s * 0.2)} ${f2(-l.s * 0.44)}, ${f2(l.s * 0.7)} ${f2(-l.s * 0.42)}, ${f2(l.s)} 0 C ${f2(l.s * 0.7)} ${f2(l.s * 0.3)}, ${f2(l.s * 0.22)} ${f2(l.s * 0.3)}, 0 0 Z`}
-                  fill={`url(#${id}l)`}
-                  stroke={DARK}
-                  strokeWidth="0.3"
-                />
-                <path d={`M${f2(l.s * 0.08)} 0 Q ${f2(l.s * 0.5)} ${f2(-l.s * 0.07)} ${f2(l.s * 0.9)} 0`} fill="none" stroke={DARK} strokeWidth="0.28" opacity="0.7" />
-              </g>
-            ))}
-            {LAUREL.berries.map((b, i) => (
-              <circle key={`b${i}`} cx={f2(b.x)} cy={f2(b.y)} r="1.15" fill={M} stroke={DARK} strokeWidth="0.25" />
-            ))}
+          <g>
+            <path d={LAUREL.stems} fill="none" stroke="#8b6427" strokeWidth="1.15" />
+            <path d={LAUREL.shade} fill="#9a6f2e" stroke={DARK} strokeWidth="0.3" />
+            <path d={LAUREL.lit} fill={M} stroke={DARK} strokeWidth="0.3" />
+            <path d={LAUREL.berries} fill={M} stroke={DARK} strokeWidth="0.25" />
             <path
               d="M60 110.4 c-3.6-4.2-8.4-3.6-7 .5 c1.1 3 5.4 1.1 7-.5 z M60 110.4 c3.6-4.2 8.4-3.6 7 .5 c-1.1 3-5.4 1.1-7-.5 z"
               fill={M}
@@ -303,7 +276,7 @@ function frameArt({ kind, id, fine }: { kind: Decoration; id: string; fine: bool
             <circle cx="60" cy="60" r="46.1" fill="none" stroke="#2a0306" strokeWidth="0.6" opacity="0.9" />
             <circle cx="60" cy="60" r="45.5" fill="none" stroke={M} strokeWidth="0.55" />
             <circle cx="60" cy="60" r="52.6" fill="none" stroke={M} strokeWidth="0.8" />
-            <g filter={shadow}>
+            <g>
               <Cross3 x={60} y={10.5} h={21} fill={M} stroke={DARK} />
             </g>
           </>
@@ -324,7 +297,7 @@ function frameArt({ kind, id, fine }: { kind: Decoration; id: string; fine: bool
             <circle cx="60" cy="60" r="46.1" fill="none" stroke="#050b1c" strokeWidth="0.6" opacity="0.9" />
             <circle cx="60" cy="60" r="45.5" fill="none" stroke={M} strokeWidth="0.55" />
             <circle cx="60" cy="60" r="52.7" fill="none" stroke={M} strokeWidth="0.8" />
-            <g filter={shadow}>
+            <g>
               {STAR_POINTS.map((p, i) => (
                 <polygon key={i} points={star8(p.x, p.y, i === 0 ? 8.6 : 7)} fill={M} stroke={DARK} strokeWidth="0.35" />
               ))}
@@ -349,7 +322,7 @@ function frameArt({ kind, id, fine }: { kind: Decoration; id: string; fine: bool
           <>
             <circle cx="60" cy="60" r="49.2" fill="none" stroke={`url(#${id}r)`} strokeWidth="4" />
             <circle cx="60" cy="60" r="51.7" fill="none" stroke={M} strokeWidth="0.7" />
-            <g filter={shadow}>
+            <g>
               {EGGS.map((p, i) => (
                 <g key={i} transform={`rotate(${f2(p.a - 90)} ${f2(p.x)} ${f2(p.y)})`}>
                   <ellipse
@@ -383,7 +356,7 @@ function frameArt({ kind, id, fine }: { kind: Decoration; id: string; fine: bool
             <circle cx="60" cy="60" r="49.2" fill="none" stroke={`url(#${id}j)`} strokeWidth="3.8" />
             <circle cx="60" cy="60" r="46.9" fill="none" stroke="#fff" strokeWidth="0.4" opacity="0.35" />
             <path d={JORDAN_WAVE} fill="none" stroke="#dcefff" strokeWidth="0.7" opacity="0.8" />
-            <g filter={shadow} transform="translate(60 10.8) scale(1.38)">
+            <g transform="translate(60 10.8) scale(1.38)">
               <path d={DOVE} fill="#fff" stroke="#9fc4e0" strokeWidth="0.45" />
               <circle cx="0" cy="-1.6" r="0.55" fill="#3a5a78" />
             </g>
@@ -399,7 +372,7 @@ function frameArt({ kind, id, fine }: { kind: Decoration; id: string; fine: bool
             <circle cx="60" cy="60" r="49.2" fill="none" stroke={M} strokeWidth="2.8" />
             <circle cx="60" cy="60" r="51.8" fill="none" stroke="#f3eee2" strokeWidth="0.7" opacity="0.75" />
             <circle cx="60" cy="60" r="46.9" fill="none" stroke={DARK} strokeWidth="0.45" opacity="0.7" />
-            <g filter={shadow}>
+            <g>
               <Lily a={156} flip={false} gold={M} />
               <Lily a={24} flip gold={M} />
             </g>
@@ -409,7 +382,7 @@ function frameArt({ kind, id, fine }: { kind: Decoration; id: string; fine: bool
   }
 }
 
-/** A picture this wide or wider shows a frame's shadows, and a season's frame in full. */
+/** A picture this wide or wider shows a season's frame in full. */
 const FINE_FROM = 56;
 
 /** The frame alone, sized to sit over an avatar `size` pixels wide. */
@@ -440,11 +413,6 @@ export function AvatarFrame({ decoration, size }: { decoration: string | null | 
         <linearGradient id={`${id}m`} x1="0" y1="0" x2="1" y2="1">
           <Stops stops={GOLD} />
         </linearGradient>
-        {fine ? (
-          <filter id={`${id}s`} x="-30%" y="-30%" width="160%" height="160%">
-            <feDropShadow dx="0" dy="1" stdDeviation="0.9" floodColor="#000" floodOpacity="0.7" />
-          </filter>
-        ) : null}
         {defs}
       </defs>
       {art}

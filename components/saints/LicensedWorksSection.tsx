@@ -32,13 +32,13 @@ export function LicensedWorksSection({ works }: { works: LicensedWork[] }) {
 
   return (
     <section aria-labelledby="saint-books-in-print">
-      <h2 id="saint-books-in-print" className="text-title-sm leading-tight text-paper">
+      <h2 id="saint-books-in-print" className="text-title-sm leading-tight text-ink">
         <T k="saints.booksInPrint" />
       </h2>
       {/* The earnings sentence is an affirmative claim, so it renders only
           where it is true: a build with an associate tag, which is the
           website and never a store binary. */}
-      <p className="mt-2 max-w-[640px] font-sans text-detail leading-relaxed text-paper/55">
+      <p className="mt-2 max-w-[640px] font-sans text-detail leading-relaxed text-quiet">
         <T k="saints.affiliateDisclosure" />
         {HAS_AMAZON_TAG ? (
           <>
@@ -48,7 +48,7 @@ export function LicensedWorksSection({ works }: { works: LicensedWork[] }) {
         ) : null}
       </p>
 
-      <ul className="mt-2 divide-y divide-paper/8">
+      <ul className="mt-2 divide-y divide-line">
         {works.map((w) => (
           <CoverListRow
             key={w.slug}
@@ -70,7 +70,7 @@ export function LicensedWorksSection({ works }: { works: LicensedWork[] }) {
                 <span lang="en" dir="ltr">{w.title}</span>
                 {/* Another title it is known by, in its own English (1.9, note 29). */}
                 {w.alsoKnownAs ? (
-                  <span data-also-known-as="" className="mt-0.5 block font-sans text-detail font-normal text-paper/70">
+                  <span data-also-known-as="" className="mt-0.5 block font-sans text-detail font-normal text-quiet">
                     <T k="saints.alsoKnownAs" replacements={{ title: w.alsoKnownAs }} />
                   </span>
                 ) : null}
@@ -94,7 +94,7 @@ export function LicensedWorksSection({ works }: { works: LicensedWork[] }) {
                     href={buildAmazonUrl(w.amazonAsin)}
                     target="_blank"
                     rel="noopener nofollow sponsored"
-                    className="hit-44 font-sans text-detail font-semibold text-paper underline decoration-paper/30 underline-offset-4 hover:decoration-paper"
+                    className="hit-44 font-sans text-detail font-semibold text-ink underline decoration-quiet underline-offset-4 hover:decoration-ink"
                   >
                     <T k="saints.buyOnAmazon" />
                   </a>
@@ -106,8 +106,8 @@ export function LicensedWorksSection({ works }: { works: LicensedWork[] }) {
                     rel="noopener noreferrer"
                     className={
                       w.amazonAsin
-                        ? "hit-44 font-sans text-detail text-paper/60 underline decoration-paper/20 underline-offset-4 hover:text-paper"
-                        : "hit-44 font-sans text-detail font-semibold text-paper underline decoration-paper/30 underline-offset-4 hover:decoration-paper"
+                        ? "hit-44 font-sans text-detail text-quiet underline decoration-line underline-offset-4 hover:text-ink"
+                        : "hit-44 font-sans text-detail font-semibold text-ink underline decoration-quiet underline-offset-4 hover:decoration-ink"
                     }
                   >
                     <T k="saints.buyDirectFrom" /> {w.publisher}

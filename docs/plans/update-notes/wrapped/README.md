@@ -1,4 +1,4 @@
-# Purify Wrapped (N85)
+# Purify 2026 Wrapped (N85)
 
 The chat "Purify Wrapped" builds it, straight on the branch. His words: `../notes.md`, N85. What an account and a phone can tell of a year: `../community/account/README.md`.
 
@@ -23,26 +23,28 @@ A tap goes on, a tap at the start side goes back, a finger held stops it. What a
 
 | | Scene | What moves |
 |---|---|---|
-| 1 | **2026** | One stone falls into the dark and sets. Then a few. Then thousands, and they lay the year |
-| 2 | **The first year badge**, for every account made in 2026 | The year lifts and closes into a ring, and the badge stands in it |
-| 3 | **The day you came**, with the saint or the feast of that day | The stones lay the date, and make room for the icon |
-| 4 | **Your days** | One stone for each day they were here, laid ring upon ring as in a dome. It is whole, however many there are |
-| 5 | **How many times you prayed** | The stones rise into a lit candle |
-| 6 | **Your longest run** | Day after day on a cord: a prayer rope for the Orthodox, a road of lights for everybody else |
-| 7 | **What you read to its end** | A book opens, and its pages are laid row by row |
-| 8 | **What you kept:** verses saved and marked, notes | |
-| 9 | **The feasts you were here for,** by their own calendar | |
-| 10 | **Your saint** | The icon, whole, and the day |
-| 11 | **What you gave others:** an Amen, a word, a greeting on a name day | One stone goes out, and many answer |
-| 12 | **Your badges of 2026** | |
-| 13 | **Purify Recap:** May 19, 2026, the first day | One stone again, and the months begin |
-| 14 | **May to December,** what each month brought | Eight pictures, each out of the one before it |
-| 15 | **What is in the app today,** counted from its files | |
-| 16 | **Where it goes** | |
-| 17 | **Your picture** | Every stone of the year comes back and lays one last picture, their own |
+| 1 | **2026** | One stone falls into the dark and sets. Then thousands come out of it, and they lay the year |
+| 2 | **The first year badge**, for every account made in 2026 | The year lifts and closes into a round of marble, and a one stands in it |
+| 3 | **The day you came**, with the saint or the feast of that day | The stones lay a leaf of a calendar, and then a wall round the saint's icon |
+| 4 | **Your days** | One stone for each day, laid ring upon ring as in a dome. It is whole, however many there are. Then the same days, month by month |
+| 5 | **How many times you prayed** | The number, then a lit candle: which prayers they were, we never read |
+| 6 | **Your longest run** | For the Orthodox a prayer rope, a knot for each day, with its cross. For everybody else a paved way up to an open door, a stone for each day |
+| 7 | **What you read to its end** | A scroll |
+| 8 | **What you kept:** verses, highlights, notes, saints | A leaf with room in it, and one of their own verses stands there in the letters it is read in |
+| 9 | **The great feasts you were here for,** by their own calendar | An arch with a lit lamp for each, and then the icon of the Nativity |
+| 10 | **Your patron** | The icon, whole, in a wall laid round it, and the feast day |
+| 11 | **What you gave others:** an Amen, a word, a greeting on a name day | One stone goes out, and so many answer, ring after ring as on water |
+| 12 | **The badges you earned** | The badges themselves, each in a round of marble |
+| 13 | **Purify Recap:** May 19, 2026, the first day | The cross of Purify's own mark |
+| 14 | **May to December,** what each month brought | Eight pictures, each out of the one before it: doors, books, a lyre, grapes, screens, a bell that swings, a pen, snow that falls |
+| 15 | **What is in the app today,** counted from its files | The number of its saints |
+| 16 | **Where it goes** | A ship on the water |
+| 17 | **The last picture,** their own | A church, loaves, an open book, a fish or a lamp |
 | 18 | **Keep it:** play again, Save, Share, and the look of 2026 | |
 
-No account, or nothing of 2026 to tell: 1, then 13 to 18. Whole and beautiful, and nobody is told that something is missing.
+What is an icon, a cross, a badge or a verse is never built of our stones: it stands over them, whole, and the wall is laid round it. A finger that rests on the wall lifts the stones under it, and turns the wall a little.
+
+No account, or nothing of 2026 to tell: 1, then 13 to 18. Whole and beautiful, and nobody is told that something is missing. A phone without a connection, where the year was never opened before, plays the same, and says that the reader's own is kept with their account; "Try again" at the end asks for it.
 
 ## What changes for whom
 
@@ -59,7 +61,7 @@ No account, or nothing of 2026 to tell: 1, then 13 to 18. Whole and beautiful, a
 | | |
 |---|---|
 | The page | `/wrapped/`, over the whole screen |
-| The dates, and the year in its name | One file: `lib/wrapped/dates.ts`. 2026's days from May 19, open from July 1, 2027. **The name says 2026 until Ven says 2027** |
+| The dates, and the year in its name | One file: `lib/wrapped/dates.ts`. 2026's days, open from July 1, 2027. Its name is **Purify 2026 Wrapped** (Ven's tap, January 2) |
 | It plays once by itself | The account remembers it, as it remembers the Christmas look. No table |
 | Again | From Settings and from the users' Vault |
 | Put together | On the phone, from the reader's own rows and from what the phone keeps. Nothing is sent, nothing is stored |

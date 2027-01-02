@@ -55,8 +55,8 @@ export function OrderStory({ order, now }: { order: BuyerOrder; now: Date }) {
       <section aria-label={t("shop.orderProgress")} data-story className="ui-card">
         <p className="flex items-center gap-3.5">
           <span aria-hidden className="shop-mark" data-state="done" />
-          <span className="min-w-0 flex-1 font-sans text-ui font-semibold text-paper">{t(STATUS_KEY[off])}</span>
-          {order.updated_at ? <span className="shrink-0 font-sans text-caption text-paper/60">{day(order.updated_at)}</span> : null}
+          <span className="min-w-0 flex-1 font-sans text-ui font-semibold text-ink">{t(STATUS_KEY[off])}</span>
+          {order.updated_at ? <span className="shrink-0 font-sans text-caption text-quiet">{day(order.updated_at)}</span> : null}
         </p>
       </section>
     );
@@ -78,13 +78,13 @@ export function OrderStory({ order, now }: { order: BuyerOrder; now: Date }) {
         return eikon ? (
           <div className="mt-2 flex items-center gap-3.5">
             <EikonBox width={66} />
-            <p className="min-w-0 font-sans text-detail leading-[1.35] text-paper/60">{t("shop.shippedBoxAhead")}</p>
+            <p className="min-w-0 font-sans text-detail leading-[1.35] text-quiet">{t("shop.shippedBoxAhead")}</p>
           </div>
         ) : null;
       }
       if (s.state === "done") {
         return tracking ? (
-          <p className="mt-1 break-all font-sans text-caption tabular-nums text-paper/50">
+          <p className="mt-1 break-all font-sans text-caption tabular-nums text-quiet">
             {link?.carrier ? `${link.carrier} · ` : ""}
             {trackingInFours(tracking)}
           </p>
@@ -97,8 +97,8 @@ export function OrderStory({ order, now }: { order: BuyerOrder; now: Date }) {
             {eikon ? <EikonBox width={56} /> : null}
             {tracking ? (
               <div className="min-w-0">
-                <p className="font-sans text-caption text-paper/60">{link?.carrier ?? t("shop.tracking")}</p>
-                <p className="break-all font-sans text-detail tabular-nums text-paper/90">{trackingInFours(tracking)}</p>
+                <p className="font-sans text-caption text-quiet">{link?.carrier ?? t("shop.tracking")}</p>
+                <p className="break-all font-sans text-detail tabular-nums text-ink">{trackingInFours(tracking)}</p>
               </div>
             ) : null}
           </div>
@@ -120,9 +120,9 @@ export function OrderStory({ order, now }: { order: BuyerOrder; now: Date }) {
     const meaning = stepMeaningKey(s.word);
     return (
       <>
-        {meaning ? <p className="mt-1.5 font-serif text-ui leading-[1.5] text-paper/80">{t(meaning)}</p> : null}
+        {meaning ? <p className="mt-1.5 font-serif text-ui leading-[1.5] text-ink">{t(meaning)}</p> : null}
         {estimate ? (
-          <p className="shop-well mt-2.5 rounded-[14px] px-3 py-2.5 font-sans text-detail leading-snug text-paper/90">
+          <p className="shop-well mt-2.5 rounded-[14px] px-3 py-2.5 font-sans text-detail leading-snug text-ink">
             {estimate.late
               ? t("shop.shipEstimateLate")
               : t("shop.shipEstimate", { from: day(estimate.from.toISOString()), to: day(estimate.to.toISOString()) })}
@@ -150,13 +150,13 @@ export function OrderStory({ order, now }: { order: BuyerOrder; now: Date }) {
                 <span
                   className={cn(
                     "font-sans text-ui font-semibold leading-snug",
-                    s.state === "todo" ? "text-paper/50" : "text-paper",
+                    s.state === "todo" ? "text-quiet" : "text-ink",
                   )}
                 >
                   {t(STATUS_KEY[s.word])}
                 </span>
                 {s.at ? (
-                  <span className="shrink-0 font-sans text-caption text-paper/60">
+                  <span className="shrink-0 font-sans text-caption text-quiet">
                     {s.since ? t("shop.stepSince", { date: day(s.at) }) : day(s.at)}
                   </span>
                 ) : null}

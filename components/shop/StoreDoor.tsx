@@ -54,7 +54,7 @@ export function StoreDoor({
     fetchShopStore(store.slug).catch(() => {});
   }, [store.slug]);
   const visit = (
-    <p className="mt-5 flex items-center gap-1 font-sans text-detail font-semibold text-paper/80 group-hover:text-paper">
+    <p className="mt-5 flex items-center gap-1 font-sans text-detail font-semibold text-ink group-hover:text-ink">
       {t("shop.visitTheStore")}
       <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
     </p>
@@ -65,13 +65,13 @@ export function StoreDoor({
       className={cn(
         "group relative block h-full overflow-hidden rounded-2xl p-6 transition-[box-shadow] duration-500 md:p-10",
         eikon
-          ? "shop-feature text-paper ring-1 ring-inset ring-paper/12 hover:ring-paper/30"
-          : "bg-night-soft/60 ring-1 ring-inset ring-paper/10 hover:ring-paper/25",
+          ? "shop-feature text-ink ring-1 ring-inset ring-line hover:ring-quiet"
+          : "bg-card ring-1 ring-inset ring-line hover:ring-line",
         wide && "md:grid md:grid-cols-12 md:items-center md:gap-10",
       )}
     >
       <div className={cn("relative", wide && "md:col-span-5")}>
-        <h2 className="text-title text-paper">
+        <h2 className="text-title text-ink">
           {store.public_name}
         </h2>
         {eikon ? (
@@ -82,23 +82,23 @@ export function StoreDoor({
           />
         ) : null}
         {store.tagline ? (
-          <p className={cn("mt-4 font-serif text-lede italic", eikon ? "text-paper/80" : "text-paper/70")}>
+          <p className={cn("mt-4 font-serif text-lede italic", eikon ? "text-ink" : "text-quiet")}>
             {store.tagline}
           </p>
         ) : null}
         {store.description ? (
-          <p className="mt-3 line-clamp-3 max-w-[46ch] font-serif text-body leading-[1.65] text-paper/70">
+          <p className="mt-3 line-clamp-3 max-w-[46ch] font-serif text-body leading-[1.65] text-quiet">
             {store.description}
           </p>
         ) : null}
         {/* The small print reads on every palette. The door stands on the
             shop's own surface now (.shop-feature), which on Candlelight and
             Monastery is a shade lighter than EIKON's old obsidian: the
-            disclosure at text-paper/55 read 4.42:1 there (build 95 note 20,
-            checkMock), so it is text-paper/80, held on all five palettes and
+            disclosure at text-quiet read 4.42:1 there (build 95 note 20,
+            checkMock), so it is text-ink, held on all five palettes and
             the fourteen looks. */}
         {details ? (
-          <div className="mt-4 space-y-1.5 font-sans text-caption leading-[1.5] text-paper/80">
+          <div className="mt-4 space-y-1.5 font-sans text-caption leading-[1.5] text-ink">
             {store.shipping_origin ? (
               <p>
                 {t("shop.shipsFrom")} {store.shipping_origin}
@@ -120,7 +120,7 @@ export function StoreDoor({
               data-carry={i === 0 ? pieceCarry(p.slug) : undefined}
               className={cn(
                 "relative aspect-[4/5] overflow-hidden rounded-xl",
-                eikon ? "shop-vitrine ring-1 ring-inset ring-paper/[0.06]" : "shop-vitrine",
+                eikon ? "shop-vitrine ring-1 ring-inset ring-line" : "shop-vitrine",
               )}
             >
               <Image

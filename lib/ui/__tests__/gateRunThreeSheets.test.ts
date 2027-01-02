@@ -35,7 +35,7 @@ describe("the About sheet of a council's book", () => {
     // The link is the target (hit-44, never clipped); the words truncate inside it, underlined as before.
     expect(header).toMatch(/href=\{council\.href\}\s*data-byline=""\s*lang="en" dir="ltr"\s*className="group hit-44 min-w-0"\s*>/);
     expect(header).toContain(
-      '<span className="block truncate underline decoration-paper/30 underline-offset-4 group-hover:decoration-paper">{author}</span>',
+      '<span className="block truncate underline decoration-quiet underline-offset-4 group-hover:decoration-ink">{author}</span>',
     );
     // The same as a Father's book does it.
     expect(code("components/reading/BookHeader.tsx")).toContain('className="hit-44 min-w-0 underline-offset-4 hover:underline"');

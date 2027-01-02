@@ -299,7 +299,7 @@ describe("first focus", () => {
   // of a name three lines long to 4.5:1 even over a black picture.
   it("stands every line of a name on paper on Light and every light look, over the darkest picture", () => {
     const drawn = draw(createElement(FirstFocus, { intent: null, level: null, again: false, label: "First focus", onPick: () => {} }));
-    expect([...drawn.matchAll(/<span aria-hidden="true" class="set-focus-wash [^"]*to-night\/90"/g)]).toHaveLength(INTENTS.length);
+    expect([...drawn.matchAll(/<span aria-hidden="true" class="set-focus-wash [^"]*to-night\/90 pointer-events-none"/g)]).toHaveLength(INTENTS.length);
     // The name as the arithmetic below takes it: 12px type at 1.2, 8px up from the card's foot. A label inside its
     // picture, it keeps 12px under the 13px floor of 2.1 (lib/ui/__tests__/textFloor.test.ts).
     const names = [...drawn.matchAll(/<span class="(absolute inset-x-2\.5 bottom-2 [^"]*)">/g)].map((m) => m[1].split(" "));

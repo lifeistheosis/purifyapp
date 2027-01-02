@@ -7,8 +7,8 @@
 // against the mock's). If the art ever changes, it changes in the mock first
 // and is copied here again.
 //
-// scripts/emit-widget-art.mjs runs it in Chromium to bake the Android widget
-// pictures, res/drawable-nodpi/mosaic_<theme>_<square|wide>.webp, so a phone
+// scripts/emit-widget-art.mjs runs it in Chromium to bake the widget
+// pictures, docs/vault/widgets-night/mosaic_<theme>_<square|wide>.webp, so a phone
 // shows a picture and never runs this code.
 
 // Season art for the Purify widgets mock: every picture is a small mosaic,

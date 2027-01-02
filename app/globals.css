@@ -55,7 +55,7 @@
 @media (min-width: 768px) {
   html.is-native .native-md-flex { display: flex; }
   html.is-native .native-md-block { display: block; }
-  html.is-native .native-md-grid { display: grid; }
+  
   html.is-native .native-md-inline-flex { display: inline-flex; }
   html.is-native .native-md-hidden { display: none; }
   html.is-native .native-md-contents { display: contents; }
@@ -1588,6 +1588,30 @@ body[data-reader-away] .reader-dock,
 html.reader-focus .reader-dock {
  height: 52px;
 }
+/* No cut words between the card and the tabs: the mini player's seat (above), under this card too. It is the card's alone,
+   and goes as the card draws in to its pill. */
+.reader-dock-seat {
+ position: absolute;
+ inset-inline: 0;
+ bottom: -12px;
+ height: calc(1.75rem + 12px);
+ background-image: linear-gradient(to top, var(--color-night) 12px, transparent);
+ pointer-events: none;
+ transition: opacity var(--reader-turn) var(--reader-away-ease);
+}
+body[data-reader-away] .reader-dock-seat,
+html.reader-focus .reader-dock-seat {
+ opacity: 0;
+ transition: opacity calc(var(--reader-turn) * 0.43) var(--reader-away-ease);
+}
+body[data-reader-away] [data-reader-dock]:has(.reader-dock-card :focus-visible) .reader-dock-seat {
+ opacity: 1;
+}
+:where([data-motion="reduce"]) .reader-dock-seat,
+:where([data-motion="reduce"]) body[data-reader-away] .reader-dock-seat,
+:where([data-motion="reduce"]).reader-focus .reader-dock-seat {
+ transition: none;
+}
 .reader-dock-ground {
  height: var(--reader-dock-card-h, 112px);
  border-radius: 24px;
@@ -2017,17 +2041,12 @@ html.foot-handover::view-transition-old(foot-player) {
  animation: page-open-rise 520ms var(--ease-house) backwards;
  animation-delay: 80ms;
 }
-.set-finish-rule {
- transform-origin: center;
- animation: page-open-draw var(--duration-slow) var(--ease-house) backwards;
- animation-delay: 260ms;
-}
+
 .set-finish-line {
  animation: page-open-fade var(--duration-base) var(--ease-house) backwards;
  animation-delay: 420ms;
 }
 :where([data-motion="reduce"]) .set-finish-title,
-:where([data-motion="reduce"]) .set-finish-rule,
 :where([data-motion="reduce"]) .set-finish-line {
  animation: none;
 }
@@ -2368,77 +2387,20 @@ html.is-native .saint-web-putback {
  visibility: hidden;
  transition: opacity var(--duration-fast) var(--ease-house), visibility 0s linear var(--duration-fast);
 }
-/* The key: the kinds as one carved track, the chosen part raised and lit,
-   on the page's own ground so a web moved under it does not show through. */
+/* The key: the kinds as one choice (.ui-choice), on a ground that hides a web moved under it. */
 .saint-web-key {
- background: linear-gradient(rgb(0 0 0 / 0.32), rgb(0 0 0 / 0.32)) var(--color-night);
- background: linear-gradient(180deg, rgb(0 0 0 / 0.42), color-mix(in srgb, var(--color-paper) 2.5%, transparent)), var(--color-night);
- box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.055);
- box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 5.5%, transparent);
+ background: var(--fill);
 }
-.saint-web-key-part {
- color: rgb(255 255 255 / 0.52);
- color: color-mix(in srgb, var(--color-paper) 52%, transparent);
-}
-/* The counts are a step under the words, and no fainter than can be read.
-   At 34 percent they read 3.06:1 on Dark, 2.90 on True black, 2.74 on
-   Monastery and 2.34 on Candlelight, and Candlelight's words, at 52, read
-   4.22 (checkMock on the export, 2026-11-11, the day it began to measure a
-   word on a gradient: the key's carved ground is one, and until then these
-   were "not measured, look"). Now, each measured again on the export: the
-   counts at 50 (5.37 on Dark, 5.32 on True black; at 48 six of the dark
-   looks were still 4.42 to 4.48). Monastery, Councils and Cappadocian take
-   their own faint share for the words, 55 (5.37 on Monastery), and the
-   counts at 52 (4.98): at 50 the counts were still 4.48 on Councils and
-   Cappadocian where the key is lightest
-   (lib/saints/__tests__/webKeyInk.test.ts). And on Candlelight, whose ink
-   is the dimmest, the words at its own faint share, 60 (5.26), and the
-   counts at 56 (4.70). Under :where(), so the chosen part's own rules
-   below still win. */
+.saint-web-key-part,
 .saint-web-key-count {
- color: rgb(255 255 255 / 0.5);
- color: color-mix(in srgb, var(--color-paper) 50%, transparent);
-}
-:where(html[data-reading-mode="monastery"], html[data-reading-mode="councils"], html[data-reading-mode="cappadocian"]) .saint-web-key-part {
- color: color-mix(in srgb, var(--color-paper) 55%, transparent);
-}
-:where(html[data-reading-mode="monastery"], html[data-reading-mode="councils"], html[data-reading-mode="cappadocian"]) .saint-web-key-count {
- color: color-mix(in srgb, var(--color-paper) 52%, transparent);
-}
-:where(html[data-reading-mode="candlelight"]) .saint-web-key-part {
- color: color-mix(in srgb, var(--color-paper) 60%, transparent);
-}
-:where(html[data-reading-mode="candlelight"]) .saint-web-key-count {
- color: color-mix(in srgb, var(--color-paper) 56%, transparent);
+ color: var(--quiet);
 }
 .saint-web-key-part[aria-pressed="true"] {
- color: var(--color-paper);
- background: var(--color-night-soft);
- background: linear-gradient(180deg, color-mix(in srgb, var(--color-paper) 8%, var(--color-night-soft)), color-mix(in srgb, var(--color-paper) 2%, var(--color-night-soft)));
- box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
- box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 12%, transparent);
+ color: var(--on);
+ background: var(--accent);
 }
 .saint-web-key-part[aria-pressed="true"] .saint-web-key-count {
- color: rgb(255 255 255 / 0.6);
- color: color-mix(in srgb, var(--color-paper) 60%, transparent);
-}
-html[data-reading-mode="parchment"] .saint-web-key {
- background: color-mix(in srgb, var(--color-paper) 7%, var(--color-night));
- box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-paper) 8%, transparent);
-}
-html[data-reading-mode="parchment"] .saint-web-key-part[aria-pressed="true"] {
- background: var(--color-night);
- box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-paper) 12%, transparent);
-}
-/* Light's ink at the dark palettes' shares read 1.97 to 3.91:1 on the key's
-   carved ground (checkMock, 2026-11-10). On Light the kinds and their counts
-   take Light's own quiet shares, the counts still a step under the words. */
-html[data-reading-mode="parchment"] .saint-web-key-part {
- color: color-mix(in srgb, var(--color-paper) 75%, transparent);
-}
-html[data-reading-mode="parchment"] .saint-web-key-count,
-html[data-reading-mode="parchment"] .saint-web-key-part[aria-pressed="true"] .saint-web-key-count {
- color: color-mix(in srgb, var(--color-paper) 70%, transparent);
+ color: var(--on);
 }
 /* A saint on the web. A finger takes him by his whole box, his circle, his
    name and its line, and by a margin round it (.saint-web-hit, drawn behind
@@ -2575,15 +2537,6 @@ html[data-reading-mode="parchment"] .words-halo {
   0 0 1px color-mix(in srgb, var(--color-night) 95%, transparent),
   0 0 3px color-mix(in srgb, var(--color-night) 90%, transparent),
   0 0 6px color-mix(in srgb, var(--color-night) 80%, transparent);
-}
-/* On a profile's card the ground is the card's own, a theme's or the house's, so the halo is that: unseen until a flake
-   of an effect passes under the words. */
-.words-halo.words-halo-card {
- text-shadow: 0 0 1px rgb(29 29 31 / 0.95), 0 0 3px rgb(29 29 31 / 0.9), 0 0 6px rgb(29 29 31 / 0.8);
- text-shadow:
-  0 0 1px color-mix(in srgb, var(--profile-words, var(--color-night-soft)) 95%, transparent),
-  0 0 3px color-mix(in srgb, var(--profile-words, var(--color-night-soft)) 90%, transparent),
-  0 0 6px color-mix(in srgb, var(--profile-words, var(--color-night-soft)) 80%, transparent);
 }
 /* The same halo, closer at the letters, for small words whose strokes are
    thin (1.9, Gate 4b's fault A, mended by Updates 92). Under a stroke a
@@ -3809,10 +3762,7 @@ html[data-reading-mode="parchment"] .mist-hero-day {
 .shop-well {
  background: var(--fill);
 }
-/* A small button raised out of the panel: Remove, a row's door. */
-.shop-knob {
- background: var(--fill);
-}
+
 /* The one white button on a page (Track your package, Send request). */
 .shop-btn-lit {
  background-color: var(--color-paper);
@@ -4403,16 +4353,13 @@ html[data-reading-mode="parchment"] .verse-ghost-words [data-word-opens]:not(.da
    faint wash (.verse-ghost above), line by line, in the paper's full ink; the
    words of Nicaea beside them stand plain. A <mark>, so it reads as marked. */
 mark.creed-added {
- color: var(--color-paper);
- background-color: rgb(255 255 255 / 0.085);
+ color: var(--ink);
+ background-color: var(--fill);
  border-radius: 4px;
  padding: 0.06em 0.2em;
  margin: 0 -0.08em;
  -webkit-box-decoration-break: clone;
  box-decoration-break: clone;
-}
-html[data-reading-mode="parchment"] mark.creed-added:not(.dark-island *) {
- background-color: rgb(43 35 23 / 0.07);
 }
 
 /* Pulse the study-rail section when its hash is the URL target. */
@@ -4793,14 +4740,14 @@ html.is-native ::-webkit-scrollbar {
 /* Footnotes & cross-references, relocated to the foot of the chapter. */
 .lic-notes {
  margin-top: 2.25rem;
- border-top: 1px solid rgba(255, 255, 255, 0.1);
+ border-top: 1px solid var(--line);
  padding-top: 1rem;
 }
 .lic-notes > summary {
  font-family: var(--font-sans);
  font-size: 13px;
  font-weight: 600;
- color: rgba(255, 255, 255, 0.5);
+ color: var(--quiet);
  cursor: pointer;
  list-style: none;
  user-select: none;
@@ -4813,13 +4760,13 @@ html.is-native ::-webkit-scrollbar {
  content: "▾";
  margin-left: 0.5em;
  font-size: 0.9em;
- color: rgba(255, 255, 255, 0.35);
+ color: var(--quiet);
 }
 .lic-notes[open] > summary::after {
  content: "▴";
 }
 .lic-notes > summary:hover {
- color: rgba(255, 255, 255, 0.75);
+ color: var(--ink);
 }
 .lic-notes ol {
  margin: 1rem 0 0;
@@ -4832,7 +4779,7 @@ html.is-native ::-webkit-scrollbar {
  font-family: var(--font-sans);
  font-size: 13px;
  line-height: 1.55;
- color: rgba(255, 255, 255, 0.6);
+ color: var(--quiet);
  padding-left: 1.6rem;
  position: relative;
  scroll-margin-top: 6rem;
@@ -4849,30 +4796,29 @@ html.is-native ::-webkit-scrollbar {
  text-decoration: none;
 }
 .lic-notes .lic-note-f .lic-back {
- color: var(--color-gold);
- opacity: 0.85;
+ color: var(--accent);
 }
 .lic-notes .lic-note-x .lic-back {
- color: rgba(255, 255, 255, 0.4);
+ color: var(--quiet);
 }
 .lic-notes .lic-note:target {
- background-color: rgba(183, 176, 163, 0.12);
+ background-color: var(--fill);
 }
 /* Inside a relocated note, the leading verse locator + quoted words. */
 .lic-notes .fr,
 .lic-notes .xo {
  font-weight: 600;
- color: rgba(255, 255, 255, 0.45);
+ color: var(--quiet);
  margin-right: 0.35em;
 }
 .lic-notes .fq,
 .lic-notes .fqa {
  font-style: italic;
- color: rgba(255, 255, 255, 0.72);
+ color: var(--quiet);
 }
 .lic-notes .xt a,
 .lic-notes .xt {
- color: rgba(183, 176, 163, 0.7);
+ color: var(--accent);
 }
 
 /* ----------------------------------------------------------------------
@@ -5587,24 +5533,6 @@ html[data-reading-mode="parchment"][data-look="linen"] { --fast-words-share: 71%
    The shell sets `key` on the wrapper so a tab swap remounts and replays
    the animation. Children opt in to a small stagger by setting
    `style={{ animationDelay: "<n>ms" }}` on .admin-fade-in. */
-@keyframes admin-fade-in {
- from {
- opacity: 0;
- transform: translateY(8px);
- }
- to {
- opacity: 1;
- transform: translateY(0);
- }
-}
-
-.admin-fade-in {
- animation: admin-fade-in 360ms var(--ease-house) both;
-}
-
-:where([data-motion="reduce"]) .admin-fade-in {
- animation: none;
-}
 
 /* The admin's old surface and tab classes lived here: .admin-surface,
    .admin-surface-gold, .admin-tab-active and .admin-tab-underline, the last
@@ -5931,15 +5859,6 @@ html[data-reading-mode="parchment"] .lm-hero {
   radial-gradient(ellipse 55% 45% at 80% 70%, rgb(255 255 255 / 0.35) 0%, transparent 70%),
   linear-gradient(180deg, #f6efe0 0%, #f1e8d4 55%, #ebe1cb 100%) !important;
 }
-/* The soft wave along a hero card's foot: a shade of the page's own ink
-   (it was a khaki gold, 120 95 50, until refinement 2 of 1.8). */
-html[data-reading-mode="parchment"] .lm-wave {
- fill: rgb(43 35 23 / 0.08);
-}
-/* The reader's initials disc (components/profile/InitialsAvatar.tsx). */
-html[data-reading-mode="parchment"] .lm-avatar {
- background: linear-gradient(155deg, #fbf6ea 0%, #efe5d0 100%) !important;
-}
 
 /* A white image drawn for a dark ground (the home page's cross): ink. */
 html[data-reading-mode="parchment"] .lm-invert {
@@ -5986,14 +5905,6 @@ html[data-reading-mode="parchment"] .dark-island,
 html[data-reading-mode="black"] .lm-hero {
  background: #000000 !important;
 }
-/* The reader's initials disc. */
-html[data-reading-mode="black"] .lm-avatar {
- background: #222222 !important;
-}
-/* The wave along a hero card's foot: a darker fold of the same card. */
-html[data-reading-mode="black"] .lm-wave {
- fill: rgb(0 0 0 / 0.6);
-}
 
 /* The calendar lays a paper grain and two faint washes, the day's colour
    and the season's, over its page. Here they would be the only lit pixels
@@ -6015,112 +5926,6 @@ html[data-reading-mode="black"] .menaion-surface[data-season]::after {
  }
 }
 
-/* ── Liturgical surfaces ──────────────────────────────────────────────
-   The Domestic Church Matrix and the Catechumen Corner, both rooted in a
-   `.lit-surface` element that carries `data-mode` from resolveMode()
-   (lib/calendar/mode.ts). Spec: docs/design/family-matrix-and-catechumen-
-   corner.md, section 1.2.
-
-   Tonal pairs: each mode has a CONTAINER (the season as area) and an
-   ACCENT (the season as line, icon and heading). Feast is light grey with
-   black on it, by the owner's call, replacing the brief's gold: the grey is
-   #cfcfd3, the app's own soft accent, chosen over the whiter #eaeaec because
-   that one sits 3.8 dE (OKLab) from the Alabaster primary button and would
-   blur into it. In a neutral scheme a feast can only be told from an
-   ordinary day by inversion, a light slab against dark cards, so the banner
-   is filled rather than lit. Fast keeps the brief's #4a2e80 as its
-   container; as a line or as text on this ground it measures 1.78:1, which
-   is why --lit-fast-accent exists.
-
-   Plain custom properties, like --tone and the --fast-* triplets above, and
-   not @theme entries: Tailwind drops theme variables no utility uses, and a
-   default that silently vanished would leave every var() here unset.
-
-   Solved once per palette, because AppThemeController applies the reader's
-   palette to every screen and Parchment is free. Every pair clears WCAG
-   1.4.3 or 1.4.11 in every palette, and lib/ui/__tests__/litPalette.test.ts
-   READS THESE BLOCKS and re-runs the arithmetic, so a nudge that breaks one
-   fails the unit suite. Keep every --lit-* value a literal colour (hex, or
-   rgb() with a slash alpha): the test can only measure literals, and
-   color-mix(), the usual way to derive a tint, needs Safari 16.2, above the
-   app's iOS 15 floor. --mode-accent is the one deliberate var() reference.
-
-   Inside a .lit-surface, secondary text is var(--lit-muted), never
-   text-paper/60: that utility measures 3.75:1 on Parchment's cards. */
-.lit-surface {
- --lit-feast: #cfcfd3;
- --lit-on-feast: #18181b;
- --lit-fast: #4a2e80;
- --lit-on-fast: #f9f6f0;
- --lit-fast-accent: #977fd5;
- --lit-fast-border: rgb(145 120 209 / 0.75);
- --lit-muted: rgb(249 246 240 / 0.6);
- --lit-line: rgb(249 246 240 / 0.4);
- --mode-accent: var(--lit-line);
-}
-
-/* Alabaster text, on the Default palette only: 2.76 dE (OKLab) from white,
-   visible and intended. The other palettes keep their own ink, and
-   remapping Parchment's would put light text on a light page. */
-html:not([data-reading-mode]) .lit-surface {
- --color-paper: #f9f6f0;
-}
-
-html[data-reading-mode="candlelight"] .lit-surface {
- --lit-muted: rgb(212 212 216 / 0.6);
- --lit-line: rgb(212 212 216 / 0.42);
-}
-
-html[data-reading-mode="monastery"] .lit-surface {
- --lit-muted: rgb(230 235 244 / 0.6);
- --lit-line: rgb(230 235 244 / 0.4);
-}
-
-/* True black keeps its own white ink, so the muted text and the neutral
-   line are that white and not Alabaster. */
-html[data-reading-mode="black"] .lit-surface {
- --lit-muted: rgb(255 255 255 / 0.6);
- --lit-line: rgb(255 255 255 / 0.4);
-}
-
-/* The light palette inverts the pairs: the same black and light grey with
-   their roles swapped (a grey slab would vanish on a beige page), a pale
-   violet container under dark ink, and the brief's violet itself as the
-   accent. */
-html[data-reading-mode="parchment"] .lit-surface {
- --lit-feast: #18181b;
- --lit-on-feast: #cfcfd3;
- --lit-fast: #f0e9ff;
- --lit-on-fast: #2b2317;
- --lit-fast-accent: #4a2e80;
- --lit-fast-border: rgb(74 46 128 / 0.75);
- --lit-muted: rgb(43 35 23 / 0.7);
- --lit-line: rgb(43 35 23 / 0.55);
-}
-
-/* The one variable that changes with the mode. The 4px mode rule, the
-   banner's accent and any mode-tinted outline read --mode-accent and never
-   test the mode themselves. */
-.lit-surface[data-mode="feast"] {
- --mode-accent: var(--lit-feast);
-}
-.lit-surface[data-mode="fast"] {
- --mode-accent: var(--lit-fast-accent);
-}
-
-/* Bold is reserved for core biblical entities, key tracking numbers and
-   parent-assigned tasks, so headings here drop to 500. The h1-h6 rule near
-   the top of this file is unlayered, which is why a font-medium utility on
-   a heading loses to it and this override has to be plain CSS; (0,1,1)
-   beats that rule's (0,0,1). */
-.lit-surface :is(h1, h2, h3, h4) {
- font-weight: 500;
-}
-.lit-surface h1 {
- font-family: var(--font-display-serif);
- font-weight: 400;
-}
-
 /* Cappadocian: a warm dusk ground, cream ink, the white and silver accent,
    and the rubric red of an icon for the calendar's feast names and numbers.
    The red was 214 78 62 until 2026-11-13: on a feast day's cell of the wide
@@ -6134,39 +5939,6 @@ html[data-reading-mode="cappadocian"] {
     deeper one, and a feast day's number read 4.41:1 there (checkMock, the
     calendar redrawn, docs/plans/v2.1/calendar-revamp/). */
  --ink-rubric: 226 96 78;
-}
-
-/* The Bible reader's footnote block (.lic-notes) predates the token
-   ramp and hard-codes white rgba() text; on the light parchment page
-   those lines would vanish. Re-ink them, same alphas, dark ink. */
-html[data-reading-mode="parchment"] .lic-notes > summary::after {
- color: rgba(43, 35, 23, 0.35);
-}
-html[data-reading-mode="parchment"] .lic-notes > summary:hover {
- color: rgba(43, 35, 23, 0.75);
-}
-html[data-reading-mode="parchment"] .lic-notes .lic-note {
- color: rgba(43, 35, 23, 0.6);
-}
-html[data-reading-mode="parchment"] .lic-notes .lic-note-x .lic-back {
- color: rgba(43, 35, 23, 0.4);
-}
-html[data-reading-mode="parchment"] .lic-notes .fr,
-html[data-reading-mode="parchment"] .lic-notes .xo {
- color: rgba(43, 35, 23, 0.45);
-}
-html[data-reading-mode="parchment"] .lic-notes .fq,
-html[data-reading-mode="parchment"] .lic-notes .fqa {
- color: rgba(43, 35, 23, 0.72);
-}
-/* The cross-references and the note a link lands on: Parchment's accent, the
-   ink grey #45454b, where they were a dark gold until refinement 2 of 1.8. */
-html[data-reading-mode="parchment"] .lic-notes .xt a,
-html[data-reading-mode="parchment"] .lic-notes .xt {
- color: rgba(69, 69, 75, 0.85);
-}
-html[data-reading-mode="parchment"] .lic-notes .lic-note:target {
- background-color: rgba(69, 69, 75, 0.12);
 }
 
 /* ── Onboarding entrances ─────────────────────────────────────────────
@@ -6858,8 +6630,9 @@ html[data-reading-mode="parchment"] .ob-on-mark {
 }
 .week-card-line { font-size: 15px; line-height: 1.35; color: var(--quiet); }
 /* 22px, and smaller only where the name's own longest word would be cut in two (--longest, its width in em). It ends where
-   its picture begins to be seen (--name-to): at 56% of the card beside an icon, at 62% beside a wide drawing. */
-.week-card-title { width: calc(var(--name-to) - 20px); font-size: min(22px, calc((var(--name-to) - 20px) / var(--longest, 1))); line-height: 1.16; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: break-word; }
+   its picture begins to be seen (--name-to): at 56% of the card beside an icon, at 62% beside a wide drawing. The phone makes
+   the letters larger after this is worked out, and the card stays as wide, so that word's size is divided by it (--letters). */
+.week-card-title { width: calc(var(--name-to) - 20px); font-size: min(22px, calc((var(--name-to) - 20px) / var(--longest, 1) / var(--letters, 1))); line-height: 1.16; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; overflow-wrap: break-word; }
 .week-card-line + .week-card-title { margin-top: 5px; }
 .week-card-after { margin-top: 6px; }
 .week-card-go { display: flex; align-items: center; gap: 4px; margin-top: 14px; font-size: 16px; font-weight: 600; }
@@ -7066,14 +6839,7 @@ body[data-overlay-open="1"] .testers-mark { display: none; }/* ── Settings: 
  color: var(--quiet);
 }
 /* What the chosen answer means, under its track. */
-.set-sub {
- margin-top: 7px;
- font-family: var(--font-serif);
- font-size: 13px;
- font-style: italic;
- line-height: 1.45;
- color: var(--quiet);
-}
+
 .set-chev {
  flex: none;
  color: var(--quiet);
@@ -7733,14 +7499,7 @@ body[data-bars-screen][data-bars-away] [data-plans-dock].on-tab-bar::after {
 :where([data-motion="reduce"]) body[data-bars-screen][data-bars-away] [data-plans-dock].on-tab-bar::after {
  transition: none;
 }
-@keyframes paywall-mark-in {
- from { opacity: 0; transform: scale(0.72) translateY(6px); }
- 60% { transform: scale(1.06) translateY(0); }
- to { opacity: 1; transform: scale(1) translateY(0); }
-}
-.paywall-mark-in {
- animation: paywall-mark-in 760ms var(--ease-pop) both;
-}
+
 @keyframes paywall-glow-in {
  from { opacity: 0; }
  to { opacity: 1; }
@@ -7749,7 +7508,6 @@ body[data-bars-screen][data-bars-away] [data-plans-dock].on-tab-bar::after {
  animation: paywall-glow-in 1100ms ease-out both;
 }
 :where([data-motion="reduce"]) .paywall-in,
-:where([data-motion="reduce"]) .paywall-mark-in,
 :where([data-motion="reduce"]) .paywall-glow-in {
  animation: none;
  opacity: 1;
@@ -8744,40 +8502,9 @@ html[data-reading-mode="parchment"] .path-node[data-state="next"] {
 html[data-reading-mode="parchment"] .reader-light {
  opacity: 0.16;
 }
-/* The part's own heading stands on that light, which is lighter than the
-   page. At the faint ink it is written in (58 percent) it read 3.99:1 at
-   the least on Candlelight, 4.23 on Monastery, 4.19 on Councils and 4.15 on
-   Cappadocian, on nine of the fourteen studies (the gate's third run,
-   2026-11-11). On those four it is drawn a step stronger, about 4.8:1 and
-   5.0 where it was least. Every other palette keeps the ink as written:
-   it passes there. */
-html[data-reading-mode="candlelight"] .reader-part-heading {
- color: color-mix(in oklab, var(--color-paper) 68%, transparent);
-}
-html[data-reading-mode="monastery"] .reader-part-heading,
-html[data-reading-mode="councils"] .reader-part-heading,
-html[data-reading-mode="cappadocian"] .reader-part-heading {
- color: color-mix(in oklab, var(--color-paper) 66%, transparent);
-}
-/* At a tablet's widths the heading stands nearer that light (the page's
-   head is shorter there), and those shares were measured on a phone: at 800
-   and 1032 it read 4.32:1 on Dark, 4.19 on Candlelight, 4.33 on Monastery,
-   4.25 on Councils and Cappadocian (the Theotokos) and 4.44 on Light (three
-   studies), checkMock with pixels on round 1's export (Updates 33). From
-   md each is drawn a step stronger, and all fourteen studies pass at 800. */
-@media (min-width: 768px) {
- html:not([data-reading-mode]):not([data-look]) .reader-part-heading {
-  color: color-mix(in oklab, var(--color-paper) 66%, transparent);
- }
- html[data-reading-mode="parchment"]:not([data-look]) .reader-part-heading,
- html[data-reading-mode="candlelight"] .reader-part-heading {
-  color: color-mix(in oklab, var(--color-paper) 76%, transparent);
- }
- html[data-reading-mode="monastery"] .reader-part-heading,
- html[data-reading-mode="councils"] .reader-part-heading,
- html[data-reading-mode="cappadocian"] .reader-part-heading {
-  color: color-mix(in oklab, var(--color-paper) 74%, transparent);
- }
+/* The part's own heading stands on that light. */
+.reader-part-heading {
+ color: var(--quiet);
 }
 .part-segment {
  display: block;
@@ -9994,7 +9721,6 @@ html[data-reading-mode="parchment"]:has(.tf) [data-appnav][data-bar-covers] {
 .route-fade .prayers-hero-in,
 .route-fade .you-hero-img,
 .route-fade .you-hero-in,
-.route-fade .profile-top-in,
 .route-fade .reveal-rise,
 .route-fade li.rise-in,
 .route-fade [data-community-picture] .community-head-img,
@@ -11293,277 +11019,7 @@ html[data-reading-mode="parchment"]:where([data-motion="full"]):has(.giftbox) {
  transition: none;
 }
 
-/* ── The Community profile: fade and doors (1.8, r3-28 A) ───────────────
-   The owner's pick of 2026-10-31 (notes 75 and 81): a reader's profile laid
-   out like a saint's page (components/community/profile/ProfileCard.tsx,
-   ProfileViewer.tsx). The card is flat: no light stands behind the picture.
-   At the top, for a Plus member, their banner fading in: a colour drawn as
-   vestment cloth, lit from above with a faint woven cross, or their picture;
-   then the picture centred in its frame, the name, the status as one quiet
-   line, Follow, and the doors.
-   The top is as tall as --profile-top-h (300px on the full profile), held
-   behind the words, and catches no pointer. A free profile's banner is one
-   of four greys (lib/profile/cosmetics.ts, GREYS); a profile with a banner,
-   a theme or an effect is a dark island (light drawn over a dark card), so
-   on Parchment it keeps its dark ground and its light words. */
-.profile-top {
- position: absolute;
- inset-inline: 0;
- top: 0;
- height: var(--profile-top-h, 300px);
- overflow: hidden;
- pointer-events: none;
-}
-/* The banner fades from whole at the top to nothing under the status. */
-.profile-banner {
- position: absolute;
- inset: 0;
- -webkit-mask-image: linear-gradient(180deg, #000 0, #000 30%, rgb(0 0 0 / 0.4) 62%, transparent 92%);
- mask-image: linear-gradient(180deg, #000 0, #000 30%, rgb(0 0 0 / 0.4) 62%, transparent 92%);
-}
-/* A shade behind the name, so the words read over any picture. */
-.profile-banner::after {
- content: "";
- position: absolute;
- inset: 0;
- background: radial-gradient(60% 46% at 50% 62%, rgb(10 10 12 / 0.55), rgb(10 10 12 / 0));
-}
-.profile-banner .profile-banner-picture {
- filter: brightness(0.72) contrast(1.05);
-}
-/* A banner colour as vestment cloth (--cloth): lit from above, a faint
-   woven cross, the colour deepening toward the foot. The plain colour
-   first, for a WebView without color-mix (Android before 111). */
-.profile-cloth {
- background-color: var(--cloth);
- background-image:
-  radial-gradient(120% 140% at 50% -20%, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0) 60%),
-  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cg fill='none' stroke='rgba(255,255,255,0.075)' stroke-width='.8'%3E%3Cpath d='M11 4.5v13M6.8 11h8.4'/%3E%3Cpath d='M11 1.5l3.2 3.2M11 1.5L7.8 4.7M11 20.5l3.2-3.2M11 20.5l-3.2-3.2M1.5 11l3.2 3.2M1.5 11l3.2-3.2M20.5 11l-3.2 3.2M20.5 11l-3.2-3.2'/%3E%3C/g%3E%3Cg fill='rgba(255,255,255,0.105)'%3E%3Ccircle r='1'/%3E%3Ccircle cx='22' r='1'/%3E%3Ccircle cy='22' r='1'/%3E%3Ccircle cx='22' cy='22' r='1'/%3E%3C/g%3E%3C/svg%3E");
-}
-@supports (color: color-mix(in oklab, red, blue)) {
- .profile-cloth {
-  background-image:
-   radial-gradient(120% 140% at 50% -20%, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0) 60%),
-   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cg fill='none' stroke='rgba(255,255,255,0.075)' stroke-width='.8'%3E%3Cpath d='M11 4.5v13M6.8 11h8.4'/%3E%3Cpath d='M11 1.5l3.2 3.2M11 1.5L7.8 4.7M11 20.5l3.2-3.2M11 20.5l-3.2-3.2M1.5 11l3.2 3.2M1.5 11l3.2-3.2M20.5 11l-3.2 3.2M20.5 11l-3.2-3.2'/%3E%3C/g%3E%3Cg fill='rgba(255,255,255,0.105)'%3E%3Ccircle r='1'/%3E%3Ccircle cx='22' r='1'/%3E%3Ccircle cy='22' r='1'/%3E%3Ccircle cx='22' cy='22' r='1'/%3E%3C/g%3E%3C/svg%3E"),
-   linear-gradient(180deg, var(--cloth), color-mix(in oklab, var(--cloth) 70%, #000));
- }
-}
-/* The banner arrives as the profile does: a fade, as a saint's icon does. */
-.profile-top-in {
- animation: saint-icon-in 900ms var(--ease-house) backwards;
-}
-/* A medal casts nothing: the row that holds it cut its shadow square on a light page (N14). One tapped in the case lights; the
-   one before goes out. */
-.profile-medal {
- transition: filter var(--duration-base) var(--ease-house);
-}
-.profile-medal[data-lit] {
- filter: drop-shadow(0 0 10px color-mix(in srgb, var(--ink) 55%, transparent));
-}
-:where([data-motion="reduce"]) .profile-top-in {
- animation: none;
-}
-:where([data-motion="reduce"]) .profile-medal {
- transition: none;
-}
-
-/* ── Profile effects and frames (Purify Plus, 2026-10-01) ─────────────
-   The light over a Community profile card (components/community/profile/
-   ProfileEffect.tsx) and the candle on the candle frame (AvatarFrame.tsx).
-   Redrawn in 1.8 as the owner's sheet r3-28b draws them (notes 75, 81):
-   near and far, the near ones larger and softer (.pfx-near), and on a
-   profile the ones that cross the card thin out below the words
-   (.pfx-quiet). Transform and opacity only, nothing fills forwards, and
-   under the motion switch every particle holds its resting place: the
-   effect stays as decoration and nothing moves. Each escape repeats its
-   rule's own selector weight (.pfx .pfx-p against .pfx-incense .pfx-p).
-   In a tile (.pfx-tile) the ways and the soft shapes are the card's made
-   small (--k), so a tile holds what a card holds; a speck keeps its size.
-   Gold here is a Plus cosmetic's (lib/ui/__tests__/noGold.test.ts). */
-.pfx {
- position: absolute;
- inset: 0;
- overflow: hidden;
- pointer-events: none;
- border-radius: inherit;
- z-index: 0;
-}
-.pfx .pfx-p {
- position: absolute;
- display: block;
- border-radius: 999px;
-}
-/* A speck placed partway down: --top, in hundredths of the layer's height
-   (ProfileEffect). Where a transform can place it, it does (below). */
-.pfx .pfx-p.pfx-at {
- top: calc(var(--top) * 1%);
-}
-.pfx.pfx-tile {
- --k: 0.4;
-}
-/* On a profile: whole over the picture and the name, three tenths below. */
-.pfx.pfx-quiet {
- -webkit-mask-image: linear-gradient(180deg, #000 0, #000 30%, rgb(0 0 0 / 0.3) 44%, rgb(0 0 0 / 0.3) 100%);
- mask-image: linear-gradient(180deg, #000 0, #000 30%, rgb(0 0 0 / 0.3) 44%, rgb(0 0 0 / 0.3) 100%);
-}
-
-/* Smoke: tall soft wisps that widen, lean and thin out as they climb. */
-@keyframes pfx-rise {
- 0% { transform: translate3d(0, 0, 0) scale(0.5, 0.7); opacity: 0; }
- 25% { opacity: var(--o, 0.3); }
- 60% { transform: translate3d(calc(var(--dx, 0px) * -0.5 * var(--k, 1)), calc(-150px * var(--k, 1)), 0) scale(1.2, 1.4); }
- 100% { transform: translate3d(calc(var(--dx, 0px) * var(--k, 1)), calc(-300px * var(--k, 1)), 0) scale(2, 2.1); opacity: 0; }
-}
-.pfx-incense .pfx-p {
- bottom: calc(-60px * var(--k, 1));
- --pfx-b: calc(-60px * var(--k, 1));
- width: calc(70px * var(--s, 1) * var(--k, 1));
- height: calc(130px * var(--s, 1) * var(--k, 1));
- margin-inline-start: calc(-35px * var(--s, 1) * var(--k, 1));
- border-radius: 50%;
- background: radial-gradient(closest-side, rgb(236 232 226 / 0.62), rgb(236 232 226 / 0.2) 55%, rgb(236 232 226 / 0));
- filter: blur(calc(9px * var(--k, 1)));
- opacity: var(--o, 0.3);
- animation: pfx-rise var(--d, 8s) ease-out var(--delay, 0s) infinite backwards;
-}
-.pfx-incense .pfx-p.pfx-near {
- filter: blur(calc(12px * var(--k, 1)));
-}
-
-@keyframes pfx-fall {
- 0% { transform: translate3d(0, calc(-24px * var(--k, 1)), 0); opacity: 0; }
- 15% { opacity: 1; }
- 85% { opacity: 0.9; }
- 100% { transform: translate3d(calc(var(--dx, 0px) * var(--k, 1)), calc(320px * var(--k, 1)), 0); opacity: 0; }
-}
-/* Gold dust: each speck with its own small light, the near ones larger. */
-.pfx-gold-dust .pfx-p {
- width: 2px;
- height: 2px;
- background: #f3dda2;
- box-shadow: 0 0 4px 1px rgb(214 170 88 / 0.75);
- animation: pfx-fall var(--d, 10s) linear var(--delay, 0s) infinite backwards;
-}
-.pfx-gold-dust .pfx-p.pfx-near {
- box-shadow: 0 0 7px 1.5px rgb(214 170 88 / 0.75);
-}
-.pfx-snowfall .pfx-p {
- width: 4px;
- height: 4px;
- background: rgb(255 255 255 / 0.88);
- box-shadow: 0 0 4px rgb(255 255 255 / 0.45);
- animation: pfx-fall var(--d, 13s) linear var(--delay, 0s) infinite backwards;
-}
-.pfx-snowfall .pfx-p.pfx-near {
- background: rgb(255 255 255 / 0.7);
- filter: blur(0.8px);
-}
-
-@keyframes pfx-breathe {
- 0%, 100% { transform: scale(1); opacity: 0.55; }
- 30% { transform: scale(1.05); opacity: 0.85; }
- 55% { transform: scale(0.97); opacity: 0.6; }
- 78% { transform: scale(1.03); opacity: 0.8; }
-}
-/* Two pools of warm light at the foot, over a faint still ground. */
-.pfx-candlelight .pfx-p {
- bottom: calc(-120px * var(--k, 1));
- --pfx-b: calc(-120px * var(--k, 1));
- width: 60%;
- height: calc(260px * var(--k, 1));
- background: radial-gradient(closest-side, rgb(239 190 110 / 0.5), rgb(239 190 110 / 0));
- opacity: 0.95;
- animation: pfx-breathe var(--d, 3.6s) ease-in-out var(--delay, 0s) infinite backwards;
-}
-.pfx-candlelight .pfx-p.pfx-alt {
- background: radial-gradient(closest-side, rgb(239 190 110 / 0.44), rgb(239 190 110 / 0));
- opacity: 0.85;
-}
-.pfx-candlelight .pfx-p.pfx-still {
- bottom: calc(-150px * var(--k, 1));
- --pfx-b: calc(-150px * var(--k, 1));
- height: calc(300px * var(--k, 1));
- background: radial-gradient(closest-side, rgb(239 190 110 / 0.16), rgb(239 190 110 / 0));
- opacity: 0.9;
- animation: none;
-}
-
-/* Seasonal (Purify Plus, 2026-10-02). The light of Pascha rises, red and
-   gold; the waters of Theophany fall. */
-@keyframes pfx-ember {
- 0% { transform: translate3d(0, 0, 0); opacity: 0; }
- 15% { opacity: 1; }
- 70% { opacity: 0.9; }
- 100% { transform: translate3d(calc(var(--dx, 0px) * var(--k, 1)), calc(-280px * var(--k, 1)), 0); opacity: 0; }
-}
-.pfx-paschal-embers .pfx-p {
- bottom: -8px;
- --pfx-b: -8px;
- width: 3px;
- height: 3px;
- background: #e0553f;
- box-shadow: 0 0 6px 1.5px rgb(224 85 63 / 0.6);
- animation: pfx-ember var(--d, 7s) ease-out var(--delay, 0s) infinite backwards;
-}
-.pfx-paschal-embers .pfx-p.pfx-alt {
- background: #f3c46b;
- box-shadow: 0 0 6px 1.5px rgb(243 196 107 / 0.6);
-}
-.pfx-paschal-embers .pfx-p.pfx-near {
- filter: blur(0.5px);
-}
-.pfx-theophany-drops .pfx-p {
- width: 2px;
- height: 12px;
- border-radius: 2px;
- background: linear-gradient(180deg, rgb(205 228 255 / 0), rgb(214 236 255 / 0.9));
- animation: pfx-fall var(--d, 3.5s) linear var(--delay, 0s) infinite backwards;
-}
-.pfx-theophany-drops .pfx-p.pfx-near {
- width: 2.5px;
- height: 16px;
-}
-
-/* Placed from the layer's top by a transform, never by top or bottom: the
-   layer grows with the profile card while the profile comes, and a speck
-   placed by `top: 40%` or `bottom: -8px` moved in layout at every step of it,
-   a jump the browser reports (Updates 30's walk of the card: 44, 60 and 63px).
-   The same place, by the layer's own height (1cqh, a hundredth of it) and the
-   speck's (100% in translate). Where container units are unknown, the rules
-   above place it as before. */
-@supports (height: 1cqh) {
- .pfx {
-  container-type: size;
- }
- .pfx .pfx-p.pfx-at {
-  top: 0;
-  translate: 0 calc(var(--top) * 1cqh);
- }
- .pfx-incense .pfx-p,
- .pfx-candlelight .pfx-p,
- .pfx-paschal-embers .pfx-p {
-  top: 0;
-  translate: 0 calc(100cqh - var(--pfx-b) - 100%);
- }
-}
-
-:where([data-motion="reduce"]) .pfx .pfx-p {
- animation: none;
-}
-
-@keyframes af-flame {
- 0%, 100% { transform: scale(1, 1); }
- 35% { transform: scale(0.94, 1.08); }
- 60% { transform: scale(1.05, 0.95); }
-}
-.af-flame {
- transform-box: fill-box;
- transform-origin: 50% 100%;
- animation: af-flame 1.6s ease-in-out infinite;
-}
-:where([data-motion="reduce"]) .af-flame {
- animation: none;
-}
+/* A Community profile is drawn in components/community/profile/profile.css: its band, hem, head and effects (N41, N47). */
 
 /* ── Name colours (Purify Plus, 2026-10-02) ──────────────────────────────
    A reader's name in a colour or a gilded gradient (lib/profile/cosmetics.ts
@@ -11604,118 +11060,6 @@ html[data-reading-mode="parchment"] .name-color-gilded:not(.dark-island *) { bac
 html[data-reading-mode="parchment"] .name-color-dawn:not(.dark-island *) { background-image: linear-gradient(100deg, #9b2c4a, #8a6a12); }
 html[data-reading-mode="parchment"] .name-color-royal:not(.dark-island *) { background-image: linear-gradient(100deg, #5b3fb0, #8a6a12); }
 html[data-reading-mode="parchment"] .name-color-jordan:not(.dark-island *) { background-image: linear-gradient(100deg, #1f5a96, #3f86c4 55%, #1f5a96); }
-
-/* ── Animated banners (Purify Plus, 2026-10-02) ──────────────────────────
-   Slow light over a profile's banner, its colour or its picture
-   (ProfileBanner in components/community/profile/ProfileCard.tsx). One
-   layer each, transform and opacity only, no filters, nothing fills
-   forwards; under the motion switch the light holds still where it rests.
-   Redrawn in 1.8 as the owner's sheet r3-28b draws them (note 81): the
-   candle's glow breathes lower at the foot; Aurora, Slow drift and Gold
-   leaf as they were. Dome light was white rays turning from above until
-   2026-11-08, when the owner called a burst of separate rays vibe-coded AI
-   slop (CLAUDE.md, "No light rays"): it is a soft light from above now,
-   breathing, and keeps its id so a banner already chosen stays chosen. */
-.banner-motion {
- position: absolute;
- inset: 0;
- overflow: hidden;
- pointer-events: none;
- border-radius: inherit;
-}
-.banner-motion::before,
-.banner-motion::after {
- content: "";
- position: absolute;
-}
-
-@keyframes bm-aurora-a {
- from { transform: translate3d(-10%, 0, 0); }
- to { transform: translate3d(45%, 12%, 0); }
-}
-@keyframes bm-aurora-b {
- from { transform: translate3d(10%, 0, 0); }
- to { transform: translate3d(-45%, -12%, 0); }
-}
-.banner-motion-aurora::before,
-.banner-motion-aurora::after {
- top: -60%;
- width: 75%;
- height: 220%;
- border-radius: 50%;
-}
-.banner-motion-aurora::before {
- left: -25%;
- background: radial-gradient(closest-side, rgb(120 220 190 / 0.42), rgb(120 220 190 / 0));
- animation: bm-aurora-a 14s ease-in-out infinite alternate;
-}
-.banner-motion-aurora::after {
- right: -25%;
- background: radial-gradient(closest-side, rgb(170 140 255 / 0.4), rgb(170 140 255 / 0));
- animation: bm-aurora-b 18s ease-in-out infinite alternate;
-}
-
-@keyframes bm-shimmer {
- 0%, 35% { transform: translate3d(-70%, 0, 0); }
- 100% { transform: translate3d(70%, 0, 0); }
-}
-.banner-motion-shimmer::before {
- inset: 0 -50%;
- background: linear-gradient(105deg, rgb(255 236 180 / 0) 38%, rgb(255 236 180 / 0.32) 50%, rgb(255 236 180 / 0) 62%);
- animation: bm-shimmer 6.5s ease-in-out infinite;
-}
-
-@keyframes bm-dome {
- 0%, 100% { transform: scale(1); opacity: 0.7; }
- 50% { transform: scale(1.12); opacity: 1; }
-}
-.banner-motion-rays::before {
- left: 8%;
- right: 8%;
- top: -95%;
- height: 190%;
- border-radius: 50%;
- background: radial-gradient(closest-side, rgb(255 255 255 / 0.26), rgb(255 255 255 / 0.08) 55%, rgb(255 255 255 / 0));
- animation: bm-dome 9s ease-in-out infinite;
-}
-.banner-motion-rays::after {
- inset: 0;
- background: linear-gradient(180deg, rgb(28 28 32 / 0) 20%, rgb(28 28 32 / 0.8));
-}
-
-@keyframes bm-glow {
- 0%, 100% { transform: scale(1); opacity: 0.55; }
- 40% { transform: scale(1.08); opacity: 0.9; }
- 70% { transform: scale(0.98); opacity: 0.65; }
-}
-.banner-motion-glow::before {
- left: 5%;
- right: 5%;
- bottom: -95%;
- height: 220%;
- border-radius: 50%;
- background: radial-gradient(closest-side, rgb(239 190 110 / 0.5), rgb(239 190 110 / 0));
- animation: bm-glow 4.8s ease-in-out infinite;
-}
-
-@keyframes bm-drift {
- from { transform: scale(1.04) translate3d(-2%, 0, 0); }
- to { transform: scale(1.12) translate3d(2%, -2%, 0); }
-}
-.banner-drift-img {
- animation: bm-drift 28s ease-in-out infinite alternate;
-}
-.banner-motion-drift::before {
- inset: 0 -40%;
- background: linear-gradient(115deg, rgb(255 255 255 / 0) 30%, rgb(255 255 255 / 0.1) 50%, rgb(255 255 255 / 0) 70%);
- animation: bm-aurora-a 22s ease-in-out infinite alternate;
-}
-
-:where([data-motion="reduce"]) .banner-motion::before,
-:where([data-motion="reduce"]) .banner-motion::after,
-:where([data-motion="reduce"]) .banner-drift-img {
- animation: none;
-}
 
 /* ── The prayer rope (components/streak/PrayerRope.tsx, 1.8) ─────────────
    The streak on Today as the owner's pick B of round 5: a knot a day, the
@@ -13726,8 +13070,8 @@ html:is([data-look="nightsky"], [data-candle-season]) body::before {
    answer). The tab bar is a bar that stays in place too, but pinned in the
    apps by .tab-topbar, not by the sticky class, so it is named.
    lib/nav/__tests__/tabBarOnALook.test.ts holds it. */
-html:is([data-look="nightsky"], [data-candle-season]) :is(main, body > .safe-pt) .bg-night:not(.sticky, .tab-topbar, .fixed, .absolute, .inline-block, .dark-island, [class*="rounded"], .gap-px > *),
-html:is([data-look="nightsky"], [data-candle-season]) body > .bg-night.min-h-screen {
+html:is([data-look="nightsky"], [data-candle-season]) :is(main, body > .safe-pt) :is(.bg-night, .bg-page):not(.sticky, .tab-topbar, .fixed, .absolute, .inline-block, .dark-island, [class*="rounded"], .gap-px > *),
+html:is([data-look="nightsky"], [data-candle-season]) body > :is(.bg-night, .bg-page).min-h-screen {
  background-color: transparent;
 }
 
@@ -13740,9 +13084,6 @@ html:is([data-look="nightsky"], [data-candle-season]):has([data-no-room]) body::
  display: none;
 }
 
-html[data-look] .lm-avatar {
- background: var(--surface-band) !important;
-}
 html[data-look] .lm-hero {
  background: transparent !important;
 }
@@ -13766,43 +13107,16 @@ html[data-look][data-reading-mode="parchment"] .community-head-shade {
  background: linear-gradient(to bottom, color-mix(in srgb, var(--color-night) 82%, transparent) 0%, color-mix(in srgb, var(--color-night) 74%, transparent) 40%, color-mix(in srgb, var(--color-night) 90%, transparent) 70%, var(--color-night) 96%);
 }
 
-/* Each look: the liturgical surfaces in its own ink (lib/ui/__tests__/litPalette.test.ts). Its colors and its sign are in
-   app/looks.css. */
-
-html[data-look="nightsky"] .lit-surface {
- --color-paper: #edf0f6;
- --lit-muted: rgb(237 240 246 / 0.6);
- --lit-line: rgb(237 240 246 / 0.4);
-}
-
 html[data-look="dawn"] {
  --ink-rubric: 244 170 180;
-}
-
-html[data-look="dawn"] .lit-surface {
- --color-paper: #f2eff8;
- --lit-muted: rgb(242 239 248 / 0.6);
- --lit-line: rgb(242 239 248 / 0.4);
 }
 
 html[data-look="incense"] {
  --ink-rubric: 255 160 150;
 }
 
-html[data-look="incense"] .lit-surface {
- --color-paper: #f1eef7;
- --lit-muted: rgb(241 238 247 / 0.6);
- --lit-line: rgb(241 238 247 / 0.4);
-}
-
 html[data-look="athos"] {
  --ink-rubric: 255 165 150;
-}
-
-html[data-look="athos"] .lit-surface {
- --color-paper: #edf1f8;
- --lit-muted: rgb(237 241 248 / 0.6);
- --lit-line: rgb(237 241 248 / 0.4);
 }
 
 html[data-look="forest"] {
@@ -13829,12 +13143,6 @@ html[data-look="christmas2026"] {
  --ink-rubric: 176 29 43;
 }
 
-html[data-look="christmas2026"] .lit-surface {
- --lit-on-fast: #143a26;
- --lit-muted: rgb(20 58 38 / 0.72);
- --lit-line: rgb(20 58 38 / 0.55);
-}
-
 /* The tab bar's lit tab in Christmas red; its other two signs (the heavier
    label and stroke) stand as on every look. */
 html[data-look="christmas2026"] [data-tab-link="lit"] {
@@ -13854,102 +13162,40 @@ html:not([data-season="christmas"]) [data-season-shelf] [data-season-words] {
  display: none;
 }
 
-html[data-look="forest"] .lit-surface {
- --color-paper: #edf5ef;
- --lit-muted: rgb(237 245 239 / 0.6);
- --lit-line: rgb(237 245 239 / 0.4);
-}
-
 html[data-look="jordan"] {
  --ink-rubric: 150 40 32;
-}
-
-html[data-look="jordan"] .lit-surface {
- --lit-on-fast: #132e36;
- --lit-muted: rgb(19 46 54 / 0.7);
- --lit-line: rgb(19 46 54 / 0.55);
 }
 
 html[data-look="blush"] {
  --ink-rubric: 150 40 32;
 }
 
-html[data-look="blush"] .lit-surface {
- --lit-on-fast: #3d202b;
- --lit-muted: rgb(61 32 43 / 0.74);
- --lit-line: rgb(61 32 43 / 0.58);
-}
-
 html[data-look="rose"] {
  --ink-rubric: 150 40 32;
-}
-
-html[data-look="rose"] .lit-surface {
- --lit-on-fast: #392327;
- --lit-muted: rgb(57 35 39 / 0.7);
- --lit-line: rgb(57 35 39 / 0.55);
 }
 
 html[data-look="lavender"] {
  --ink-rubric: 150 40 32;
 }
 
-html[data-look="lavender"] .lit-surface {
- --lit-on-fast: #2c233c;
- --lit-muted: rgb(44 35 60 / 0.7);
- --lit-line: rgb(44 35 60 / 0.55);
-}
-
 html[data-look="olive"] {
  --ink-rubric: 150 40 32;
-}
-
-html[data-look="olive"] .lit-surface {
- --lit-on-fast: #24281a;
- --lit-muted: rgb(36 40 26 / 0.74);
- --lit-line: rgb(36 40 26 / 0.58);
 }
 
 html[data-look="mosaic"] {
  --ink-rubric: 255 175 160;
 }
 
-html[data-look="mosaic"] .lit-surface {
- --color-paper: #eef3fd;
- --lit-fast-accent: #a996e6;
- --lit-fast-border: rgb(169 150 230 / 0.85);
- --lit-muted: rgb(238 243 253 / 0.6);
- --lit-line: rgb(238 243 253 / 0.4);
-}
-
 html[data-look="stone"] {
  --ink-rubric: 150 40 32;
-}
-
-html[data-look="stone"] .lit-surface {
- --lit-on-fast: #25231f;
- --lit-muted: rgb(37 35 31 / 0.7);
- --lit-line: rgb(37 35 31 / 0.55);
 }
 
 html[data-look="damask"] {
  --ink-rubric: 255 175 155;
 }
 
-html[data-look="damask"] .lit-surface {
- --color-paper: #f9eef1;
- --lit-muted: rgb(249 238 241 / 0.6);
- --lit-line: rgb(249 238 241 / 0.4);
-}
-
 html[data-look="linen"] {
  --ink-rubric: 150 40 32;
-}
-
-html[data-look="linen"] .lit-surface {
- --lit-on-fast: #1f1b1a;
- --lit-muted: rgb(31 27 26 / 0.7);
- --lit-line: rgb(31 27 26 / 0.55);
 }
 
 /* A themed profile card's faint lines (the arbiter, 2026-11-11). The card is

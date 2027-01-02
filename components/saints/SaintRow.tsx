@@ -29,7 +29,7 @@ export function SaintRow({ saint }: { saint: Saint }) {
       <NewGlow href={href} />
       <SaintIcon saint={saint} size="xs" />
       <span className="min-w-0 flex-1">
-        <span lang="en" dir="ltr" className="block font-sans text-body font-semibold leading-[1.3] text-paper rtl:text-right">
+        <span lang="en" dir="ltr" className="block font-sans text-body font-semibold leading-[1.3] text-ink rtl:text-right">
           {saint.name}
         </span>
         {/* A saint with no feast day named (Theophilus of Antioch: none in a calendar we can read) has no line for one. */}

@@ -369,7 +369,7 @@ export function MobileTabBar() {
           (note 65, his pick A of 2026-12-26: "lets do A but ensure its sized optimally"). */}
       <div
         className={cn(
-          "border-t border-paper/8 bg-night safe-bottom-pad",
+          "border-t border-line bg-page safe-bottom-pad",
           // The tap interception lives here, on the only part of the bar that
           // is interactive, so this is what has to be switched off.
           overlayOpen ? "pointer-events-none" : "pointer-events-auto",

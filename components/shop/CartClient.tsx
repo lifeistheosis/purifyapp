@@ -173,8 +173,8 @@ export function CartClient() {
   if (items.length === 0) {
     return (
       <div className="mx-auto w-full max-w-[680px] px-5 pb-16 md:px-8">
-        <h1 className="pt-10 text-heading text-paper md:pt-14">{t("shop.yourCart")}</h1>
-        <p className="mt-6 font-serif text-body text-paper/65 leading-[1.65]">
+        <h1 className="pt-10 text-heading text-ink md:pt-14">{t("shop.yourCart")}</h1>
+        <p className="mt-6 font-serif text-body text-quiet leading-[1.65]">
           {t("shop.nothingHereYetAnythingYou")}
         </p>
         <Link
@@ -191,13 +191,13 @@ export function CartClient() {
 
   return (
     <div className="mx-auto w-full max-w-[1100px] px-5 pb-28 md:px-8 md:pb-16">
-      <h1 className="pt-8 text-heading text-paper md:pt-14">
+      <h1 className="pt-8 text-heading text-ink md:pt-14">
         {t("shop.yourCart")}
       </h1>
 
       <div className="mt-6 gap-10 md:mt-8 md:grid md:grid-cols-[minmax(0,1fr)_380px] md:items-start">
         <div>
-          <ul className="divide-y divide-paper/8 border-y border-paper/8">
+          <ul className="divide-y divide-line border-y border-line">
             {items.map((item, index) => {
               // The line as checkout will charge it: the list total, and
               // what its pieces cost after the deal, the set or the
@@ -209,7 +209,7 @@ export function CartClient() {
                 <li key={lineKey(item)} className="flex gap-4 py-4">
                   <Link
                     href={productHref(item.slug, native)}
-                    className="shop-vitrine relative h-24 w-20 shrink-0 overflow-hidden rounded-xl ring-1 ring-inset ring-paper/[0.07] md:h-28 md:w-24"
+                    className="shop-vitrine relative h-24 w-20 shrink-0 overflow-hidden rounded-xl ring-1 ring-inset ring-line md:h-28 md:w-24"
                   >
                     {item.imageUrl ? (
                       // The picture travels into its page (pieceCarry, lib/ui/routeMotion.ts).
@@ -231,19 +231,19 @@ export function CartClient() {
                         href={productHref(item.slug, native)}
                         data-mock-allow="target"
                         data-mock-why="the piece's picture beside it, 80 by 96 (96 by 112 wider), opens the same page (WCAG 2.5.8's equivalent control)"
-                        className="min-w-0 break-words font-heading text-ui font-semibold leading-snug text-paper underline-offset-4 hover:underline md:text-body"
+                        className="min-w-0 break-words font-heading text-ui font-semibold leading-snug text-ink underline-offset-4 hover:underline md:text-body"
                       >
                         {item.title}
                       </Link>
                       {lineTotal < listTotal ? (
-                        <p className="shrink-0 text-end font-sans text-ui font-semibold tabular-nums text-paper">
-                          <span className="block font-sans text-caption font-normal text-paper/45 line-through">
+                        <p className="shrink-0 text-end font-sans text-ui font-semibold tabular-nums text-ink">
+                          <span className="block font-sans text-caption font-normal text-quiet line-through">
                             {formatPrice(listTotal, item.currency)}
                           </span>
                           {formatPrice(lineTotal, item.currency)}
                         </p>
                       ) : (
-                        <p className="shrink-0 font-sans text-ui font-semibold tabular-nums text-paper">
+                        <p className="shrink-0 font-sans text-ui font-semibold tabular-nums text-ink">
                           {formatPrice(listTotal, item.currency)}
                         </p>
                       )}
@@ -258,18 +258,18 @@ export function CartClient() {
                           type="button"
                           aria-label={t("shop.reduceQuantityOf", { title: item.title })}
                           onClick={() => setCartQuantity(lineKey(item), item.quantity - 1)}
-                          className="tap-press hit-44 flex h-9 w-9 items-center justify-center rounded-s-pill text-paper/70 hover:text-paper"
+                          className="tap-press hit-44 flex h-9 w-9 items-center justify-center rounded-s-pill text-quiet hover:text-ink"
                         >
                           <Minus size={16} />
                         </button>
-                        <span className="min-w-[2ch] text-center font-sans text-detail font-semibold tabular-nums text-paper">
+                        <span className="min-w-[2ch] text-center font-sans text-detail font-semibold tabular-nums text-ink">
                           {item.quantity}
                         </span>
                         <button
                           type="button"
                           aria-label={t("shop.increaseQuantityOf", { title: item.title })}
                           onClick={() => setCartQuantity(lineKey(item), item.quantity + 1)}
-                          className="tap-press hit-44 flex h-9 w-9 items-center justify-center rounded-e-pill text-paper/70 hover:text-paper"
+                          className="tap-press hit-44 flex h-9 w-9 items-center justify-center rounded-e-pill text-quiet hover:text-ink"
                         >
                           <Plus size={16} />
                         </button>
@@ -277,7 +277,7 @@ export function CartClient() {
                       <button
                         type="button"
                         onClick={() => removeFromCart(lineKey(item))}
-                        className="hit-44 inline-flex min-h-11 items-center font-sans text-caption font-medium text-paper/50 underline underline-offset-4 hover:text-paper"
+                        className="hit-44 inline-flex min-h-11 items-center font-sans text-caption font-medium text-quiet underline underline-offset-4 hover:text-ink"
                       >
                         {t("prayers.diptychs.remove")}
                       </button>
@@ -291,7 +291,7 @@ export function CartClient() {
           <button
             type="button"
             onClick={clearCart}
-            className="mt-2 inline-flex min-h-11 items-center font-sans text-caption font-medium text-paper/45 underline underline-offset-4 hover:text-paper/70"
+            className="mt-2 inline-flex min-h-11 items-center font-sans text-caption font-medium text-quiet underline underline-offset-4 hover:text-quiet"
           >
             {t("shop.clearCart")}
           </button>
@@ -304,44 +304,44 @@ export function CartClient() {
           className="ui-card mt-6 md:sticky md:top-24 md:mt-0"
         >
           <div className="flex items-baseline justify-between">
-            <p className="font-sans text-ui text-paper/70">
+            <p className="font-sans text-ui text-quiet">
               {tn("shop.subtotalItems", items.length)}
             </p>
-            <p className="font-sans text-title-sm font-semibold tabular-nums text-paper">
+            <p className="font-sans text-title-sm font-semibold tabular-nums text-ink">
               {formatPrice(subtotal, currency)}
             </p>
           </div>
           {preview.savingsCents > 0 ? (
             <div className="mt-1.5 flex items-center justify-between gap-3">
-              <p className="font-sans text-caption font-semibold text-emerald-300">{t("shop.offerSaving")}</p>
-              <p className="font-sans text-caption font-semibold text-emerald-300">
+              <p className="font-sans text-caption font-semibold text-green">{t("shop.offerSaving")}</p>
+              <p className="font-sans text-caption font-semibold text-green">
                 {t("shop.cartDealSavingAmount", { amount: formatPrice(preview.savingsCents, currency) })}
               </p>
             </div>
           ) : null}
           {/* Shipping line, honest to the buyer's real Pro status. */}
           <div className="mt-1.5 flex items-center justify-between gap-3">
-            <p className="font-sans text-caption text-paper/55">{t("shop.shipping")}</p>
+            <p className="font-sans text-caption text-quiet">{t("shop.shipping")}</p>
             {pro ? (
-              <p className="font-sans text-caption font-semibold text-emerald-300">
+              <p className="font-sans text-caption font-semibold text-green">
                 {config ? (
-                  <span className="me-1.5 text-paper/45 line-through">
+                  <span className="me-1.5 text-quiet line-through">
                     {formatPrice(config.flatShippingCents, currency)}
                   </span>
                 ) : null}
                 {t("shop.freeWithPurifyPro")}
               </p>
             ) : shipsFree ? (
-              <p className="font-sans text-caption font-semibold text-emerald-300">
+              <p className="font-sans text-caption font-semibold text-green">
                 {config ? (
-                  <span className="me-1.5 text-paper/45 line-through">
+                  <span className="me-1.5 text-quiet line-through">
                     {formatPrice(config.flatShippingCents, currency)}
                   </span>
                 ) : null}
                 {t("shop.freeShippingUnlocked")}
               </p>
             ) : (
-              <p className="font-sans text-caption text-paper/70">
+              <p className="font-sans text-caption text-quiet">
                 {config
                   ? t("shop.shippingOncePerOrder", {
                       price: formatPrice(config.flatShippingCents, currency),
@@ -359,7 +359,7 @@ export function CartClient() {
           <label
             className={cn(
               "mt-4 flex cursor-pointer items-start gap-2.5 rounded-md transition-shadow duration-300",
-              nudge && "ring-2 ring-paper/60 ring-offset-4 ring-offset-night",
+              nudge && "ring-2 ring-quiet ring-offset-4 ring-offset-page",
             )}
           >
             {/* A 44 by 44 reach round the box, inside its label, so a tap anywhere
@@ -381,16 +381,16 @@ export function CartClient() {
                 }}
                 data-mock-allow="target"
                 data-mock-why="its reach is the 44 by 44 square round it, inside its label: a tap anywhere there ticks it"
-                className="h-4 w-4 accent-paper"
+                className="h-4 w-4 accent-ink"
               />
             </span>
-            <span className="font-sans text-caption leading-[1.5] text-paper/60">
+            <span className="font-sans text-caption leading-[1.5] text-quiet">
               {t("ui.iAgreeToThe")}{" "}
-              <LegalLink doc="terms" className="underline underline-offset-2 hover:text-paper/80">
+              <LegalLink doc="terms" className="underline underline-offset-2 hover:text-ink">
                 {t("shop.terms")}
               </LegalLink>{" "}
               {t("ui.andThe")}{" "}
-              <LegalLink doc="shop-policies" className="underline underline-offset-2 hover:text-paper/80">
+              <LegalLink doc="shop-policies" className="underline underline-offset-2 hover:text-ink">
                 {t("shop.shippingRefundPolicy")}
               </LegalLink>
               .
@@ -398,7 +398,7 @@ export function CartClient() {
           </label>
 
           {error ? (
-            <p role="alert" className="mt-2 font-sans text-caption text-crimson-soft">
+            <p role="alert" className="mt-2 font-sans text-caption text-red">
               {error}
             </p>
           ) : null}
@@ -433,7 +433,7 @@ export function CartClient() {
         // Steps away while one of the app's fields has the keyboard (app/globals.css).
         data-foot-bar
         className={cn(
-          "fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-night/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur transition-transform motion-reduce:transition-none duration-300 ease-house safe-pb md:hidden",
+          "fixed inset-x-0 bottom-0 z-30 border-t border-line bg-page px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] transition-transform motion-reduce:transition-none duration-300 ease-house safe-pb md:hidden",
           // on-tab-bar: down to the foot as the apps' tab bar goes, and up with it (app/globals.css). Only while it
           // shows: hidden, it waits under the foot by the same `translate`.
           checkoutVisible ? "translate-y-full" : "on-tab-bar translate-y-0",
@@ -441,8 +441,8 @@ export function CartClient() {
       >
         <div className="mx-auto flex max-w-[560px] items-center justify-between gap-4">
           <div className="min-w-0">
-            <p className="font-sans text-caption text-paper/60">{tn("shop.subtotalItems", items.length)}</p>
-            <p className="font-sans text-title-sm font-semibold tabular-nums text-paper">{formatPrice(subtotal, currency)}</p>
+            <p className="font-sans text-caption text-quiet">{tn("shop.subtotalItems", items.length)}</p>
+            <p className="font-sans text-title-sm font-semibold tabular-nums text-ink">{formatPrice(subtotal, currency)}</p>
           </div>
           <button
             type="button"

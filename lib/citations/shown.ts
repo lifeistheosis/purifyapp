@@ -91,12 +91,16 @@ export function shownWork(c: Omit<WorkCite, "kind">): Extract<ShownCite, { kind:
   // number in it only restates the work, and the title is kept. A work with
   // divisions names its own edition, so a paragraph outside them (Photius's
   // letter before the first codex) keeps its title and that edition.
-  const cited = !d && section.citation && /\d/.test(section.citation) ? section.citation : null;
+  // One that begins with the author and the title, which the line has said
+  // already, gives the rest of it: "pp. 54-57, tr. W. K. Lowther Clarke".
+  const author = authorOf(c.saint, c.work);
+  const whole = !d && section.citation && /\d/.test(section.citation) ? section.citation : null;
+  const cited = whole && [author, title].reduce((said, name) => (name && said.startsWith(`${name}, `) ? said.slice(name.length + 2) : said), whole);
   const mark = markOf(paragraph);
   return {
     kind: "father",
     href,
-    author: authorOf(c.saint, c.work),
+    author,
     work: title,
     place: cited ?? placeOf(section.title),
     ...(mark ? { mark } : {}),

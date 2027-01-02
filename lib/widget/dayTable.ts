@@ -9,6 +9,9 @@ import {
   type FastRuleId,
   type PaschaReckoning,
 } from "@/lib/calendar/orthodox";
+import { greatFeastOn as greatFeast } from "@/lib/today/greeting";
+
+import { feastIcon, saintIcon, type WidgetPicture } from "./pictures";
 
 /**
  * The day table a home screen widget reads.
@@ -55,6 +58,12 @@ import {
  * widget can never disagree with the app. The days to the
  * next fast are counted here too: a widget never subtracts one date from
  * another.
+ *
+ * ── The pictures (2.1, his note 71) ─────────────────────────────────────
+ *
+ * A day carries the icon of whom it is of, a great feast and a season theirs,
+ * each only where the app has one with its rights recorded (./pictures.ts).
+ * A widget that finds none says the day in words.
  */
 
 export type WidgetTheme = "pascha" | "nativity" | "theophany" | "dormition" | "lent";
@@ -64,6 +73,9 @@ export type WidgetSeason = {
   /** The words over the art, English like the rest of the calendar. */
   title: string;
   line: string;
+  /** The season's own icon, and how much of the file's height to leave out at its head (./pictures.ts). */
+  icon?: string;
+  from?: number;
 };
 
 export type WidgetCountdown = {
@@ -72,6 +84,9 @@ export type WidgetCountdown = {
   date: string;
   /** Days from this civil day, counted here. 0 is today. */
   days: number;
+  /** A feast's own icon, as in WidgetSeason. */
+  icon?: string;
+  from?: number;
 };
 
 export type WidgetDay = {
@@ -79,6 +94,9 @@ export type WidgetDay = {
   saint: string;
   /** Its one-line note, when the entry has one. */
   note?: string;
+  /** Its icon in the app's bundle, and how much of the file's height to leave out at its head (./pictures.ts). */
+  icon?: string;
+  from?: number;
   /** Short fast badge, e.g. "Fast day". */
   fastLabel: string;
   fastKind: FastKind;
@@ -217,7 +235,7 @@ function fastBeginsOn(civil: Date, style: "new" | "old", reckoning: PaschaReckon
 function seasonOn(civil: Date, style: "new" | "old", reckoning: PaschaReckoning): WidgetSeason | undefined {
   const off = fromPascha(civil, reckoning);
   // Pascha to the eve of the Ascension: forty days of "Christ is risen!".
-  if (off >= 0 && off <= 38) return { theme: "pascha", title: "Christ is risen!", line: "Truly He is risen!" };
+  if (off >= 0 && off <= 38) return { theme: "pascha", title: "Christ is risen!", line: "Truly He is risen!", ...feastIcon("pascha") };
   const season = currentSeason(civil, style, reckoning);
   if (season?.label === "Great Lent") {
     const day = Math.min(40, between(civil, new Date(paschaOf(civil.getUTCFullYear(), reckoning).getTime() - 48 * DAY_MS)) + 1);
@@ -227,9 +245,9 @@ function seasonOn(civil: Date, style: "new" | "old", reckoning: PaschaReckoning)
     return { theme: "lent", title: season.label, line: season.subtheme ?? "" };
   }
   const md = monthDay(shiftForStyle(civil, style));
-  if (md >= "12-25" || md <= "01-05") return { theme: "nativity", title: "Christ is born!", line: "Glorify Him!" };
+  if (md >= "12-25" || md <= "01-05") return { theme: "nativity", title: "Christ is born!", line: "Glorify Him!", ...feastIcon("nativity-of-christ") };
   if (md >= "01-06" && md <= "01-14") return { theme: "theophany", title: "Theophany", line: "January 6" };
-  if (md >= "08-15" && md <= "08-23") return { theme: "dormition", title: "Dormition of the Theotokos", line: "August 15" };
+  if (md >= "08-15" && md <= "08-23") return { theme: "dormition", title: "Dormition of the Theotokos", line: "August 15", ...feastIcon("dormition") };
   return undefined;
 }
 
@@ -237,6 +255,8 @@ type DayFacts = {
   day: Omit<WidgetDay, "nextFast" | "nextFeast">;
   fastBegins: string | null;
   feast: string | null;
+  /** The great feast's icon, when this day is one that has it. */
+  feastIcon: WidgetPicture | null;
 };
 
 /** One reckoning's answer for a civil day, before the countdowns. */
@@ -247,6 +267,9 @@ function factsFor(civil: Date, style: "new" | "old", reckoning: PaschaReckoning)
     commemorations.find((c) => c.kind === "feast") ?? commemorations[0];
   const fast = fastingStatus(civil, style, reckoning);
   const season = seasonOn(civil, style, reckoning);
+  const feast = greatFeastOn(civil, style, reckoning);
+  const ofFeast = feast ? feastIcon(greatFeast(civil, shiftForStyle(civil, style), reckoning)?.key) : null;
+  const ofSaint = saintIcon(headline?.saint?.iconUrl);
   return {
     day: {
       // Every one of the 366 fixed dates carries a commemoration, but a fold-in
@@ -254,13 +277,15 @@ function factsFor(civil: Date, style: "new" | "old", reckoning: PaschaReckoning)
       // as broken rather than as a quiet day.
       saint: headline?.name ?? fast.label,
       ...(headline?.note ? { note: headline.note } : {}),
+      ...(ofFeast ?? (ofSaint ? { icon: ofSaint } : {})),
       fastLabel: fast.label,
       fastKind: fast.kind,
       fastRule: fast.ruleId,
       ...(season ? { season } : {}),
     },
     fastBegins: fastBeginsOn(civil, style, reckoning),
-    feast: greatFeastOn(civil, style, reckoning),
+    feast,
+    feastIcon: ofFeast,
   };
 }
 
@@ -305,7 +330,7 @@ export function buildDayTable(
           ? { nextFast: { name: `${facts[nextFast].fastBegins} begins`, date: key(civil(nextFast)), days: nextFast - i } }
           : {}),
         ...(nextFeast !== null
-          ? { nextFeast: { name: facts[nextFeast].feast!, date: key(civil(nextFeast)), days: nextFeast - i } }
+          ? { nextFeast: { name: facts[nextFeast].feast!, date: key(civil(nextFeast)), days: nextFeast - i, ...facts[nextFeast].feastIcon } }
           : {}),
       };
     }

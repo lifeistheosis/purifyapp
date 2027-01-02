@@ -49,25 +49,11 @@ const RIM: readonly [number, string][] = [
 
 const f2 = (n: number) => n.toFixed(2);
 
-/** The punched dots round the field. */
-const DOTS = Array.from({ length: 44 }, (_, i) => {
-  const a = (Math.PI * 2 * i) / 44;
-  return { x: f2(50 + 41.2 * Math.cos(a)), y: f2(50 + 41.2 * Math.sin(a)) };
-});
+/** A ring of round dots as one line: `count` of them on radius `r`, none at the top when `turn` is half a step. */
+const dotted = (r: number, count: number) => ({ strokeLinecap: "round" as const, strokeDasharray: `0 ${f2((Math.PI * 2 * r) / count)}` });
 
-/** A prayer rope's knots round its loop: seven, forty or a hundred, the seven turned so none sits at the top. */
-const ROPES = Object.fromEntries(
-  ([7, 40, 100] as const).map((n) => {
-    const r = n === 7 ? 17 : 19;
-    const knot = n === 7 ? 3.7 : n === 40 ? 1.75 : 1.02;
-    const turn = n === 7 ? Math.PI / 7 : 0;
-    const knots = Array.from({ length: n }, (_, i) => {
-      const a = -Math.PI / 2 + (Math.PI * 2 * i) / n + turn;
-      return { x: f2(50 + r * Math.cos(a)), y: f2(45 + r * Math.sin(a)) };
-    });
-    return [n, { r, knot, knots }];
-  }),
-) as Record<7 | 40 | 100, { r: number; knot: number; knots: { x: string; y: string }[] }>;
+/** A prayer rope round its loop: seven, forty or a hundred knots, the seven turned so none sits at the top. */
+const ROPES = { 7: { r: 17, knot: 3.7, turn: 180 / 7 }, 40: { r: 19, knot: 1.75, turn: 0 }, 100: { r: 19, knot: 1.02, turn: 0 } } as const;
 
 const ROPE_OF: Partial<Record<BadgeId, 7 | 40 | 100>> = { streak_7: 7, streak_40: 40, streak_100: 100 };
 
@@ -106,15 +92,13 @@ function SupportCross({ pro, size = 20, ...props }: SVGProps<SVGSVGElement> & { 
 function Engraving({ id }: { id: BadgeId }) {
   const rope = ROPE_OF[id];
   if (rope) {
-    const { r, knot, knots } = ROPES[rope];
+    const { r, knot, turn } = ROPES[rope];
     const k = 15 / 176;
     const crossY = 45 + r + 13.5;
     return (
       <>
         <circle cx="50" cy="45" r={r} fill="none" stroke="currentColor" strokeWidth="1.3" opacity="0.42" />
-        {knots.map((p, i) => (
-          <circle key={i} cx={p.x} cy={p.y} r={knot} fill="currentColor" />
-        ))}
+        <circle cx="50" cy="45" r={r} fill="none" stroke="currentColor" strokeWidth={knot * 2} {...dotted(r, rope)} transform={`rotate(${f2(turn - 90)} 50 45)`} />
         <path d={`M50 ${f2(45 + r + knot)} V${f2(45 + r + 5)}`} stroke="currentColor" strokeWidth="1.6" opacity="0.7" />
         <g transform={`translate(${f2(50 - 50 * k)} ${f2(crossY - 88 * k)}) scale(${f2(k)})`} fill="currentColor">
           <rect x="41" y="2" width="18" height="172" rx="2" />
@@ -163,7 +147,7 @@ function Engraving({ id }: { id: BadgeId }) {
   }
 }
 
-/** One medal. `lit`: the one tapped, ringed white with a soft light. */
+/** One medal. `lit`: the one tapped, ringed white. Nothing in it is blurred: a case of them was the dearest thing on a profile to draw (N47). */
 export function Medal({ id, size = 56, lit = false, className }: { id: BadgeId; size?: number; lit?: boolean; className?: string }) {
   const raw = useId();
   const u = `md${raw.replace(/[^a-zA-Z0-9_-]/g, "")}`;
@@ -176,7 +160,7 @@ export function Medal({ id, size = 56, lit = false, className }: { id: BadgeId; 
       viewBox="0 0 100 100"
       aria-hidden="true"
       focusable="false"
-      className={cn("profile-medal shrink-0 overflow-visible", className)}
+      className={cn("shrink-0 overflow-visible", className)}
       data-lit={lit ? "" : undefined}
       data-medal={id}
       data-mock-allow="palette"
@@ -207,26 +191,13 @@ export function Medal({ id, size = 56, lit = false, className }: { id: BadgeId; 
           <stop offset="0" stopColor="#fff" stopOpacity={standing ? 0.5 : 0.16} />
           <stop offset="1" stopColor="#fff" stopOpacity="0" />
         </linearGradient>
-        {standing ? null : (
-          <filter id={`${u}g`} x="-40%" y="-40%" width="180%" height="180%">
-            <feGaussianBlur stdDeviation="2.2" />
-          </filter>
-        )}
       </defs>
       <circle cx="50" cy="50" r="48.5" fill={`url(#${u}r)`} />
       <circle cx="50" cy="50" r="45.2" fill="#0a0a0c" opacity="0.55" />
       <circle cx="50" cy="50" r="44.4" fill={`url(#${u}f)`} />
       <circle cx="50" cy="50" r="37.6" fill="none" stroke={standing ? "#7b7b83" : "#ffffff"} strokeWidth="0.7" opacity={standing ? 0.5 : 0.16} />
-      {DOTS.map((p, i) => (
-        <circle key={i} cx={p.x} cy={p.y} r="0.85" fill={standing ? "#5e5e66" : "#ffffff"} opacity={standing ? 0.55 : 0.32} />
-      ))}
+      <circle cx="50" cy="50" r="41.2" fill="none" stroke={standing ? "#5e5e66" : "#ffffff"} strokeWidth="1.7" opacity={standing ? 0.55 : 0.32} {...dotted(41.2, 44)} />
       <g style={{ color: ink }}>
-        {/* The white glyph's own light: the same glyph, blurred, under it. */}
-        {standing ? null : (
-          <g filter={`url(#${u}g)`} opacity="0.5">
-            <Engraving id={id} />
-          </g>
-        )}
         <Engraving id={id} />
       </g>
       <ellipse cx="50" cy="27" rx="33" ry="17" fill={`url(#${u}h)`} />
@@ -236,18 +207,11 @@ export function Medal({ id, size = 56, lit = false, className }: { id: BadgeId; 
 }
 
 /**
- * The Badges door: a case of medals, three to a row, each with its name and
- * since when. The one tapped is lit, and what it means is said under the
- * case; until one is tapped, the first (or the one asked for) is.
+ * The badges as a case of medals, four to a row, each with its name under it. The one tapped is lit, and what it means is
+ * said under the case; until one is tapped, the first (or the one asked for) is.
  *
- * The card under the case holds every badge's words in one cell, the lit
- * one's shown, so it is as tall as its longest badge whichever is lit, as the
- * doors keep the tallest door's room (ProfileDoors.tsx). It used to hold the
- * lit one's words alone: Verified's two lines and Bug Hunter's three, with
- * its "Since October 2026", changed the card's height, and the sheet, pinned
- * to the foot of a phone, jumped by a line at each tap (build 95 note 12).
- * With motion on, the words hand over as the house's pieces do (the mini
- * player's card and pill, app/globals.css): the old fade, the new follow.
+ * The card under the case holds every badge's words in one cell, the lit one's shown, so it is as tall as its longest
+ * badge whichever is lit, and nothing under it moves at a tap (build 95 note 12).
  */
 /**
  * `toEarn`, on a reader's own profile alone: after the badges they hold, the ones
@@ -263,77 +227,48 @@ export function MedalCase({ badges: held0, initial = null, toEarn = false }: { b
   const notYet = (id: BadgeId) => !earned.has(id);
   const badges: EarnedBadge[] = toEarn ? [...held0, ...EARNED_BADGES.filter((id) => !earned.has(id)).map((id) => ({ id, since: null }))] : held0;
   if (badges.length === 0) {
-    return <p className="py-6 text-center font-sans text-detail text-paper/50">{t("profile.noBadges")}</p>;
+    return <p className="ui-line">{t("profile.noBadges")}</p>;
   }
   const held = (id: BadgeId | null) => (id && badges.some((b) => b.id === id) ? id : null);
   const lit = held(picked) ?? held(initial) ?? badges[0].id;
   const shown = badges.find((b) => b.id === lit) ?? badges[0];
   return (
     <div>
-      <ul aria-label={t("profile.badgesLabel")} className="grid grid-cols-3 gap-x-2 gap-y-1">
+      <ul aria-label={t("profile.badgesLabel")} className="pf-case">
         {badges.map((b) => {
           const on = b.id === lit;
           return (
             <li key={b.id} id={`badge-${b.id}`} data-badge-to-earn={notYet(b.id) ? "" : undefined} className="min-w-0">
-              <button
-                type="button"
-                aria-pressed={on}
-                onClick={() => setPicked(b.id)}
-                className={cn(
-                  "tap-press flex w-full flex-col items-center rounded-[18px] px-1 pb-2 pt-2.5 text-center motion-safe:transition-[background-color,box-shadow]",
-                  on
-                    ? "bg-paper/[0.07] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.22)]"
-                    : "hover:bg-paper/[0.04]",
-                )}
-              >
-                <Medal id={b.id} size={58} lit={on && !notYet(b.id)} className={notYet(b.id) ? "opacity-40" : undefined} />
-                <span className={cn("mt-[7px] line-clamp-2 w-full text-balance break-words font-sans text-detail font-semibold leading-tight", notYet(b.id) ? "text-paper/60" : "text-paper/90")}>
-                  {t(`profile.badge.${b.id}`)}
-                </span>
-                {b.since ? (
-                  // At /45 its words fell to 4.50:1 on Black once the medal was lit (the lit
-                  // ground is lighter): a control's words at 4.5:1 or better (build 95 note 12).
-                  <span className="mt-[3px] w-full truncate font-sans text-[10.5px] leading-tight text-paper/50">
-                    {t("profile.badgeSince", { date: recordDate(b.since, locale, { month: "short", year: "numeric" }) })}
-                  </span>
-                ) : null}
+              <button type="button" aria-pressed={on} onClick={() => setPicked(b.id)} className="pf-medal tap-press">
+                <Medal id={b.id} size={60} lit={on && !notYet(b.id)} className={notYet(b.id) ? "opacity-40" : undefined} />
+                <span className={cn("ui-caption text-balance break-words", !notYet(b.id) && "text-ink")}>{t(`profile.badge.${b.id}`)}</span>
               </button>
             </li>
           );
         })}
       </ul>
-      <div
-        aria-live="polite"
-        className="ui-card mt-2.5 flex items-center gap-3 px-3.5 py-3"
-      >
-        <Medal id={shown.id} size={40} lit={!notYet(shown.id)} className={notYet(shown.id) ? "opacity-40" : undefined} />
-        <span className="grid min-w-0 flex-1">
-          {badges.map((b) => {
-            const on = b.id === shown.id;
-            return (
-              <span
-                key={b.id}
-                data-badge-words={b.id}
-                aria-hidden={on ? undefined : true}
-                className={cn(
-                  "col-start-1 row-start-1 min-w-0 self-center",
-                  on
-                    ? "visible opacity-100 motion-safe:[transition:opacity_var(--duration-fast)_var(--ease-house)_120ms,visibility_0s]"
-                    : "invisible opacity-0 motion-safe:[transition:opacity_var(--duration-fast)_var(--ease-house),visibility_0s_linear_var(--duration-fast)]",
-                )}
-              >
-                <span className="block font-heading text-body font-semibold leading-snug text-paper">{t(`profile.badge.${b.id}`)}</span>
-                <span className="mt-0.5 block font-sans text-detail leading-snug text-paper/72">{t(`profile.badgeAbout.${b.id}`)}</span>
-                {notYet(b.id) ? <span className="mt-0.5 block font-sans text-caption text-paper/60">{t("profile.badgeToEarn")}</span> : null}
-                {b.since ? (
-                  <span className="mt-0.5 block font-sans text-caption text-paper/50">
-                    {t("profile.badgeSince", { date: recordDate(b.since, locale, { month: "long", year: "numeric" }) })}
-                  </span>
-                ) : null}
-              </span>
-            );
-          })}
-        </span>
+      <div aria-live="polite" className="ui-card mt-3 grid text-start">
+        {badges.map((b) => {
+          const on = b.id === shown.id;
+          return (
+            <span
+              key={b.id}
+              data-badge-words={b.id}
+              aria-hidden={on ? undefined : true}
+              className={cn(
+                "col-start-1 row-start-1 min-w-0",
+                on
+                  ? "visible opacity-100 motion-safe:[transition:opacity_var(--duration-fast)_var(--ease-house)_120ms,visibility_0s]"
+                  : "invisible opacity-0 motion-safe:[transition:opacity_var(--duration-fast)_var(--ease-house),visibility_0s_linear_var(--duration-fast)]",
+              )}
+            >
+              <span className="ui-text block font-semibold">{t(`profile.badge.${b.id}`)}</span>
+              <span className="ui-line mt-1 block">{t(`profile.badgeAbout.${b.id}`)}</span>
+              {notYet(b.id) ? <span className="ui-caption mt-2 block">{t("profile.badgeToEarn")}</span> : null}
+              {b.since ? <span className="ui-caption mt-2 block">{t("profile.badgeSince", { date: recordDate(b.since, locale, { month: "long", year: "numeric" }) })}</span> : null}
+            </span>
+          );
+        })}
       </div>
     </div>
   );

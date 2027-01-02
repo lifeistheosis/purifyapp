@@ -373,8 +373,8 @@ jobs:
             exit 1
           fi
 
-      # The widgets draw the same Mosaic pictures Android ships
-      # (android/app/src/main/res/drawable-nodpi/mosaic_*.webp). They are kept
+      # The widgets draw the Mosaic pictures
+      # (docs/vault/widgets-night/mosaic_*.webp). They are kept
       # there only, and copied into the extension's asset catalog here; the
       # step stops when one the widgets draw is missing, rather than shipping
       # widgets that fall back to a plain card. The day table needs no step:

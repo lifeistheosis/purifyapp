@@ -23,12 +23,12 @@ export default async function SellerStorePage() {
   if (!ctx.store) {
     return (
       <div className="max-w-[720px] pb-16">
-        <h1 className="text-heading text-paper">Store</h1>
+        <h1 className="text-heading text-ink">Store</h1>
         <div className="ui-card mt-6">
-          <p className="font-sans text-ui font-semibold text-paper">
+          <p className="font-sans text-ui font-semibold text-ink">
             Your store is being prepared
           </p>
-          <p className="mt-1.5 font-serif text-body text-paper/70 leading-[1.6]">
+          <p className="mt-1.5 font-serif text-body text-quiet leading-[1.6]">
             Your seller account is active but the storefront hasn&rsquo;t been
             created yet. This page will work as soon as it is.
           </p>
@@ -40,14 +40,14 @@ export default async function SellerStorePage() {
   return (
     <div className="max-w-[720px] pb-16">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h1 className="text-heading text-paper">Store</h1>
-        <p className="inline-flex rounded-pill border border-paper/20 px-3 py-1 font-sans text-caption font-semibold text-paper/75">
+        <h1 className="text-heading text-ink">Store</h1>
+        <p className="inline-flex rounded-pill border border-line px-3 py-1 font-sans text-caption font-semibold text-quiet">
           {ctx.store.status}
         </p>
       </div>
-      <p className="mt-2 font-serif text-body text-paper/70 leading-[1.6]">
+      <p className="mt-2 font-serif text-body text-quiet leading-[1.6]">
         This is what a buyer sees at{" "}
-        <span className="text-paper">/shop/{ctx.store.slug}</span>. Changes are
+        <span className="text-ink">/shop/{ctx.store.slug}</span>. Changes are
         live on your storefront as soon as you save, and the storefront itself
         is only public once your store is open.
       </p>

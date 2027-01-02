@@ -7,8 +7,8 @@ import { useTranslate } from "@/components/i18n/MessagesProvider";
 
 const field =
   "ui-field";
-const labelCls = "font-sans text-caption font-semibold text-paper/60";
-const hintCls = "font-sans text-eyebrow text-paper/45";
+const labelCls = "font-sans text-caption font-semibold text-quiet";
+const hintCls = "font-sans text-eyebrow text-quiet";
 
 /**
  * The store page, edited by the person whose store it is.
@@ -118,12 +118,12 @@ export function StoreForm() {
 
   if (loading) {
     return (
-      <p className="mt-6 font-sans text-ui text-paper/55">{t("shop.storeLoading")}</p>
+      <p className="mt-6 font-sans text-ui text-quiet">{t("shop.storeLoading")}</p>
     );
   }
   if (!store) {
     return (
-      <p role="alert" className="mt-6 font-sans text-ui text-crimson-soft">
+      <p role="alert" className="mt-6 font-sans text-ui text-red">
         {error ?? t("shop.storeSaveFailed")}
       </p>
     );
@@ -140,7 +140,7 @@ export function StoreForm() {
       <p className={hintCls}>{t("shop.storeFixedFields")}</p>
 
       <section className="space-y-5">
-        <h2 className="text-title text-paper">
+        <h2 className="text-title text-ink">
           {t("shop.storeIdentity")}
         </h2>
 
@@ -184,7 +184,7 @@ export function StoreForm() {
       </section>
 
       <section className="space-y-5">
-        <h2 className="text-title text-paper">
+        <h2 className="text-title text-ink">
           {t("shop.storeContact")}
         </h2>
         <label className="block space-y-1.5">
@@ -211,7 +211,7 @@ export function StoreForm() {
       </section>
 
       <section className="space-y-5">
-        <h2 className="text-title text-paper">
+        <h2 className="text-title text-ink">
           {t("shop.storePolicies")}
         </h2>
         <label className="block space-y-1.5">
@@ -239,12 +239,12 @@ export function StoreForm() {
       </section>
 
       {error ? (
-        <p role="alert" className="font-sans text-detail text-crimson-soft">
+        <p role="alert" className="font-sans text-detail text-red">
           {error}
         </p>
       ) : null}
       {saved ? (
-        <p role="status" className="font-sans text-detail text-paper/70">
+        <p role="status" className="font-sans text-detail text-quiet">
           {t("shop.storeSaved")}
         </p>
       ) : null}
@@ -331,7 +331,7 @@ function ImageField({
           const file = e.target.files?.[0];
           if (file) void upload(file);
         }}
-        className="block w-full font-sans text-detail text-paper/70 file:mr-3 file:min-h-[44px] file:rounded-pill file:border file:border-paper/20 file:bg-transparent file:px-4 file:font-sans file:text-ui file:font-semibold file:text-paper"
+        className="block w-full font-sans text-detail text-quiet file:mr-3 file:min-h-[44px] file:rounded-pill file:border file:border-line file:bg-transparent file:px-4 file:font-sans file:text-ui file:font-semibold file:text-ink"
       />
       <div className="flex flex-wrap items-center gap-3">
         <span className={hintCls}>{busy ? t("shop.storeUploading") : hint}</span>
@@ -339,14 +339,14 @@ function ImageField({
           <button
             type="button"
             onClick={() => onChange(null)}
-            className="font-sans text-eyebrow font-semibold text-paper/60 hover:text-paper"
+            className="font-sans text-eyebrow font-semibold text-quiet hover:text-ink"
           >
             {t("shop.storeRemove")}
           </button>
         ) : null}
       </div>
       {error ? (
-        <p role="alert" className="font-sans text-eyebrow text-crimson-soft">
+        <p role="alert" className="font-sans text-eyebrow text-red">
           {error}
         </p>
       ) : null}

@@ -14,25 +14,25 @@ import { T } from "@/components/i18n/T";
 export function DisciplesSection({ saint, disciples }: { saint: Pick<Saint, "pronoun">; disciples: Disciple[] }) {
   return (
     <section aria-labelledby="saint-disciples">
-      <h2 id="saint-disciples" className="text-title-sm leading-tight text-paper">
+      <h2 id="saint-disciples" className="text-title-sm leading-tight text-ink">
         {byPronoun(saint.pronoun, {
           his: <T k="saints.hisDisciples" />,
           her: <T k="saints.herDisciples" />,
           their: <T k="saints.theirDisciples" />,
         })}
       </h2>
-      <ul className="mt-2 divide-y divide-paper/8">
+      <ul className="mt-2 divide-y divide-line">
         {disciples.map((d) => {
           const target = getSaint(d.slug);
           const inner = (
             <>
-              <span lang="en" dir="ltr" className="block font-heading text-body font-semibold leading-snug text-paper">
+              <span lang="en" dir="ltr" className="block font-heading text-body font-semibold leading-snug text-ink">
                 {target?.name ?? d.slug}
               </span>
-              <span lang="en" dir="ltr" className="mt-0.5 block font-sans text-caption text-paper/60">
+              <span lang="en" dir="ltr" className="mt-0.5 block font-sans text-caption text-quiet">
                 {d.relation}
               </span>
-              <span lang="en" dir="ltr" className="mt-1.5 block font-sans text-detail leading-relaxed text-paper/70">
+              <span lang="en" dir="ltr" className="mt-1.5 block font-sans text-detail leading-relaxed text-quiet">
                 {d.blurb}
               </span>
             </>

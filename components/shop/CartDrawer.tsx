@@ -137,7 +137,7 @@ export function CartDrawer() {
         className={cn(
           // At the end of the line, and out past it when closed: the right in
           // English, the left in Arabic (it stayed right, by left and right).
-          "fixed inset-y-0 end-0 z-50 flex w-full max-w-[400px] flex-col bg-night transition-[translate,box-shadow] motion-reduce:transition-none duration-300 ease-out",
+          "fixed inset-y-0 end-0 z-50 flex w-full max-w-[400px] flex-col bg-page transition-[translate,box-shadow] motion-reduce:transition-none duration-300 ease-out",
           // Its shadow only while it is open: closed, it fell down the side of every page of the shop.
           open ? "translate-x-0 shadow-float" : "ltr:translate-x-full rtl:-translate-x-full",
         )}
@@ -150,17 +150,17 @@ export function CartDrawer() {
           // because app/globals.css records that custom safe-area utilities lose
           // to .py-* on specificity and silently do nothing.
           style={{ paddingTop: "calc(env(safe-area-inset-top, 0px) + 1rem)" }}
-          className="flex items-center justify-between border-b border-paper/8 px-5 pb-4"
+          className="flex items-center justify-between border-b border-line px-5 pb-4"
         >
-          <p className="font-heading text-title-sm font-semibold text-paper">
+          <p className="font-heading text-title-sm font-semibold text-ink">
             {t("shop.yourCart")}
-            {count > 0 ? <span className="text-paper/50"> · {count}</span> : null}
+            {count > 0 ? <span className="text-quiet"> · {count}</span> : null}
           </p>
           <button
             type="button"
             onClick={() => setOpen(false)}
             aria-label={t("shop.closeCart")}
-            className="tap-press flex h-11 w-11 items-center justify-center rounded-full text-paper/60 hover:bg-paper/10 hover:text-paper"
+            className="tap-press flex h-11 w-11 items-center justify-center rounded-full text-quiet hover:bg-fill hover:text-ink"
           >
             <CloseIcon />
           </button>
@@ -168,7 +168,7 @@ export function CartDrawer() {
 
         {items.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
-            <p className="font-serif text-body text-paper/60">
+            <p className="font-serif text-body text-quiet">
               {t("shop.yourCartIsEmpty")}
             </p>
             <Link
@@ -198,7 +198,7 @@ export function CartDrawer() {
                       <Link
                         href={productHref(item.slug, native)}
                         onClick={close}
-                        className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-paper/[0.04]"
+                        className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-fill"
                       >
                         {item.imageUrl ? (
                           <Image
@@ -218,19 +218,19 @@ export function CartDrawer() {
                             onClick={close}
                             data-mock-allow="target"
                             data-mock-why="the piece's picture beside it, 64 by 64, opens the same page (WCAG 2.5.8's equivalent control)"
-                            className="min-w-0 break-words font-sans text-detail font-semibold text-paper underline-offset-4 hover:underline"
+                            className="min-w-0 break-words font-sans text-detail font-semibold text-ink underline-offset-4 hover:underline"
                           >
                             {item.title}
                           </Link>
                           {lineTotal < listTotal ? (
-                            <p className="shrink-0 text-end font-sans text-detail font-semibold text-paper">
-                              <span className="block text-eyebrow font-normal text-paper/45 line-through">
+                            <p className="shrink-0 text-end font-sans text-detail font-semibold text-ink">
+                              <span className="block text-eyebrow font-normal text-quiet line-through">
                                 {formatPrice(listTotal, item.currency)}
                               </span>
                               {formatPrice(lineTotal, item.currency)}
                             </p>
                           ) : (
-                            <p className="shrink-0 font-sans text-detail font-semibold text-paper">
+                            <p className="shrink-0 font-sans text-detail font-semibold text-ink">
                               {formatPrice(listTotal, item.currency)}
                             </p>
                           )}
@@ -245,18 +245,18 @@ export function CartDrawer() {
                               type="button"
                               aria-label={t("shop.reduceQuantityOf", { title: item.title })}
                               onClick={() => setCartQuantity(lineKey(item), item.quantity - 1)}
-                              className="tap-press hit-44 flex h-8 w-8 items-center justify-center rounded-s-pill text-paper/70 hover:text-paper"
+                              className="tap-press hit-44 flex h-8 w-8 items-center justify-center rounded-s-pill text-quiet hover:text-ink"
                             >
                               <Minus size={14} />
                             </button>
-                            <span className="min-w-[2ch] text-center font-sans text-caption font-semibold text-paper">
+                            <span className="min-w-[2ch] text-center font-sans text-caption font-semibold text-ink">
                               {item.quantity}
                             </span>
                             <button
                               type="button"
                               aria-label={t("shop.increaseQuantityOf", { title: item.title })}
                               onClick={() => setCartQuantity(lineKey(item), item.quantity + 1)}
-                              className="tap-press hit-44 flex h-8 w-8 items-center justify-center rounded-e-pill text-paper/70 hover:text-paper"
+                              className="tap-press hit-44 flex h-8 w-8 items-center justify-center rounded-e-pill text-quiet hover:text-ink"
                             >
                               <Plus size={14} />
                             </button>
@@ -264,7 +264,7 @@ export function CartDrawer() {
                           <button
                             type="button"
                             onClick={() => removeFromCart(lineKey(item))}
-                            className="hit-44 font-sans text-eyebrow font-medium text-paper/45 underline underline-offset-4 hover:text-paper"
+                            className="hit-44 font-sans text-eyebrow font-medium text-quiet underline underline-offset-4 hover:text-ink"
                           >
                             {t("prayers.diptychs.remove")}
                           </button>
@@ -282,20 +282,20 @@ export function CartDrawer() {
                 stands over the foot, so that room was only empty ground:
                 measured on the export at 390 on Jordan, 240px under "View
                 cart & check out", 86px as on Dark now. */}
-            <div data-foot-bar className="border-t border-paper/8 px-5 py-4 safe-pb">
+            <div data-foot-bar className="border-t border-line px-5 py-4 safe-pb">
               <div className="flex items-center justify-between">
-                <p className="font-sans text-ui text-paper/70">{t("shop.subtotalX")}</p>
-                <p className="font-sans text-title-sm font-semibold text-paper">
+                <p className="font-sans text-ui text-quiet">{t("shop.subtotalX")}</p>
+                <p className="font-sans text-title-sm font-semibold text-ink">
                   {formatPrice(subtotal, currency)}
                 </p>
               </div>
               {preview.savingsCents > 0 ? (
-                <p className="mt-0.5 flex items-center justify-between gap-3 font-sans text-caption font-semibold text-emerald-300">
+                <p className="mt-0.5 flex items-center justify-between gap-3 font-sans text-caption font-semibold text-green">
                   <span>{t("shop.offerSaving")}</span>
                   <span>{t("shop.cartDealSavingAmount", { amount: formatPrice(preview.savingsCents, currency) })}</span>
                 </p>
               ) : null}
-              <p className="mt-1 font-sans text-caption text-paper/45">
+              <p className="mt-1 font-sans text-caption text-quiet">
                 {t("shop.shippingTaxesCalculatedAtCheckout")}
               </p>
               {/* One offer, the nearest (round 7, item 2: the calm cart). */}

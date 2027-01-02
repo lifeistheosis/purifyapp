@@ -190,17 +190,17 @@ export function FastingTrackerClient() {
   const notAllowed = fastNotAllowedKey(todayFast.kind);
 
   return (
-    <section className="min-h-[calc(100dvh-72px)] bg-night px-5 py-10 md:px-8 md:py-14">
+    <section className="min-h-[calc(100dvh-72px)] bg-page px-5 py-10 md:px-8 md:py-14">
       <div className="mx-auto w-full max-w-[620px]">
         {/* The opening, as a chapter opens: the mark, the page's name as its title, the short rule. Until 2.1 a
             small "The Fast" stood over a slogan, two headings saying one thing (round 12, 14, his yes of
             2026-12-20: a page's name is its title). */}
         <header className="text-center">
-          <PurifyMark aria-hidden size={22} className="page-open-sub mx-auto block text-paper" />
-          <h1 className="page-open-title mx-auto mt-3 max-w-[14ch] text-balance text-heading leading-[1.08] text-paper md:max-w-none">
+          <PurifyMark aria-hidden size={22} className="page-open-sub mx-auto block text-ink" />
+          <h1 className="page-open-title mx-auto mt-3 max-w-[14ch] text-balance text-heading leading-[1.08] text-ink md:max-w-none">
             {t("today.fastEyebrow")}
           </h1>
-          <span aria-hidden className="page-open-rule mx-auto mt-5 block h-px w-7 bg-paper/25" />
+          <span aria-hidden className="page-open-rule mx-auto mt-5 block h-px w-7 bg-line" />
         </header>
 
         {/* Today: the one thing that leads, on the night. */}
@@ -210,27 +210,27 @@ export function FastingTrackerClient() {
           className="ui-card reveal-rise relative mt-7 overflow-hidden px-5 pb-5 pt-5"
           style={{ animationDelay: "120ms" }}
         >
-          <p className="font-sans text-caption font-semibold text-paper/60">{t("calendar.todayLink")}</p>
-          <h2 id={`${ids}-today`} className="mt-1.5 flex items-center gap-2.5 text-title leading-[1.15] text-paper">
+          <p className="font-sans text-caption font-semibold text-quiet">{t("calendar.todayLink")}</p>
+          <h2 id={`${ids}-today`} className="mt-1.5 flex items-center gap-2.5 text-title leading-[1.15] text-ink">
             <FastGlyph kind={todayFast.kind} size={22} />
             <span className="min-w-0">{todayLabel}</span>
           </h2>
           {/* The day's own words, as the calendar has them: only what the title does not say (lib/calendar/fastFoods.ts). */}
-          {fastRuleKey(todayFast.ruleId) ? <p className="mt-2.5 font-sans text-ui leading-relaxed text-paper/75">{t(`calendar.fast.${todayFast.ruleId}.rule`)}</p> : null}
+          {fastRuleKey(todayFast.ruleId) ? <p className="mt-2.5 font-sans text-ui leading-relaxed text-quiet">{t(`calendar.fast.${todayFast.ruleId}.rule`)}</p> : null}
           {/* What the day keeps from, beside what it allows (1.7). */}
-          {notAllowed ? <p className="mt-0.5 font-sans text-ui leading-relaxed text-paper/75">{t(notAllowed)}</p> : null}
+          {notAllowed ? <p className="mt-0.5 font-sans text-ui leading-relaxed text-quiet">{t(notAllowed)}</p> : null}
           {todayIsFast ? (
             <>
               <div data-fast-mark="today" className="mt-2">
                 <MarkSwitch value={todayMark} onSet={(s) => setDay(todayKey, todayFast.kind, s)} label={`${t("calendar.todayLink")}: ${todayLabel}`} />
               </div>
               {/* The pastoral line, in the house's italic: it stands on its own type, with no box and no rule beside it. */}
-              <p data-fast-pastoral="" className="mt-4 font-serif text-detail italic leading-[1.6] text-paper/70">
+              <p data-fast-pastoral="" className="mt-4 font-serif text-detail italic leading-[1.6] text-quiet">
                 {t("fasting.pastoralNote")}
               </p>
             </>
           ) : (
-            <p className="mt-4 font-serif text-detail italic leading-[1.6] text-paper/70">{t("fasting.noFastToday")}</p>
+            <p className="mt-4 font-serif text-detail italic leading-[1.6] text-quiet">{t("fasting.noFastToday")}</p>
           )}
         </section>
 
@@ -239,10 +239,10 @@ export function FastingTrackerClient() {
             only one is seen, so the line keeps the taller one's height: it
             changes when a day is marked, and a line that changed height with
             it moved every row under it (fresh eyes M5). */}
-        <div data-fast-count="" className={cn("reveal-rise mt-5 divide-y px-1", keptInAll === 0 ? "divide-transparent" : "divide-paper/10")} style={{ animationDelay: "180ms" }}>
+        <div data-fast-count="" className={cn("reveal-rise mt-5 divide-y px-1", keptInAll === 0 ? "divide-transparent" : "divide-line")} style={{ animationDelay: "180ms" }}>
           <p className="flex items-baseline gap-3 py-3">
-            <span className={cn("w-9 shrink-0 text-center font-heading font-semibold text-title leading-none tabular-nums", streak === 0 ? "text-paper/60" : "text-paper")}>{streak}</span>
-            <span className="grid min-w-0 flex-1 font-sans text-detail leading-snug text-paper/70">
+            <span className={cn("w-9 shrink-0 text-center font-heading font-semibold text-title leading-none tabular-nums", streak === 0 ? "text-quiet" : "text-ink")}>{streak}</span>
+            <span className="grid min-w-0 flex-1 font-sans text-detail leading-snug text-quiet">
               <span aria-hidden={streak !== 0} className={`col-start-1 row-start-1 ${streak === 0 ? "" : "invisible"}`}>
                 {t("fasting.streakNone")}
               </span>
@@ -258,8 +258,8 @@ export function FastingTrackerClient() {
               nothing: a new reader meets one sentence, not a column of
               zeros, and nothing moves when the first day is marked. */}
           <p aria-hidden={keptInAll === 0} className={cn("flex items-baseline gap-3 py-3", keptInAll === 0 && "invisible")}>
-            <span className="w-9 shrink-0 text-center font-heading font-semibold text-title leading-none tabular-nums text-paper">{keptInAll}</span>
-            <span className="grid min-w-0 flex-1 font-sans text-detail leading-snug text-paper/70">
+            <span className="w-9 shrink-0 text-center font-heading font-semibold text-title leading-none tabular-nums text-ink">{keptInAll}</span>
+            <span className="grid min-w-0 flex-1 font-sans text-detail leading-snug text-quiet">
               <span aria-hidden={Boolean(summary.partial)} className={`col-start-1 row-start-1 ${summary.partial ? "invisible" : ""}`}>
                 {tn("fasting.keptInAll", keptInAll)}
               </span>
@@ -272,7 +272,7 @@ export function FastingTrackerClient() {
 
         {/* Recent days as marks in one tray: each day its fast's own mark in a ring, filled once the reader has
             marked it (Kept, In part and Broke alike), its date under it. A tap opens the day under the marks. */}
-        <h2 className="reveal-rise mt-8 text-title-sm leading-[1.25] text-paper" style={{ animationDelay: "240ms" }}>
+        <h2 className="reveal-rise mt-8 text-title-sm leading-[1.25] text-ink" style={{ animationDelay: "240ms" }}>
           {t("fasting.recentDays")}
         </h2>
         <div data-fast-days="" className="ui-card reveal-rise mt-3" style={{ animationDelay: "280ms" }}>
@@ -297,13 +297,13 @@ export function FastingTrackerClient() {
                       data-fast-day-mark={m ?? undefined}
                       className={cn(
                         "grid size-8 place-items-center rounded-full ring-inset",
-                        m ? "bg-paper/15" : "ring-1 ring-paper/15",
-                        chosen && "ring-1 ring-paper/60",
+                        m ? "bg-line" : "ring-1 ring-line",
+                        chosen && "ring-1 ring-quiet",
                       )}
                     >
                       <FastGlyph kind={r.kind} size={14} />
                     </span>
-                    <span className={cn("font-sans text-caption tabular-nums", chosen || isToday ? "font-semibold text-paper" : "text-paper/70")}>
+                    <span className={cn("font-sans text-caption tabular-nums", chosen || isToday ? "font-semibold text-ink" : "text-quiet")}>
                       {r.date.getDate()}
                     </span>
                   </button>
@@ -328,8 +328,8 @@ export function FastingTrackerClient() {
                 const label = t(`calendar.fast.${r.ruleId}.label`);
                 return (
                   <div data-fast-open={r.key} className="px-1.5 pb-1 pt-3">
-                    <p className="font-sans text-ui font-semibold text-paper">{day}</p>
-                    <p className="mt-0.5 flex items-center gap-1.5 font-sans text-caption text-paper/60">
+                    <p className="font-sans text-ui font-semibold text-ink">{day}</p>
+                    <p className="mt-0.5 flex items-center gap-1.5 font-sans text-caption text-quiet">
                       <FastGlyph kind={r.kind} size={13} />
                       <span className="min-w-0">{label}</span>
                     </p>
@@ -349,12 +349,12 @@ export function FastingTrackerClient() {
             calendar is a line of its own, 44px to the touch, not a word
             inside the sentence. */}
         <p
-          className="reveal-rise mt-8 font-sans text-caption leading-[1.6] text-paper/45"
+          className="reveal-rise mt-8 font-sans text-caption leading-[1.6] text-quiet"
           style={{ animationDelay: "340ms" }}
         >
           {t("fasting.deviceNote")}
         </p>
-        <Link href="/calendar" data-fast-calendar="" className="tap-press mt-1 inline-flex min-h-11 items-center font-sans text-detail font-semibold text-paper/80 underline underline-offset-4 hover:text-paper">
+        <Link href="/calendar" data-fast-calendar="" className="tap-press mt-1 inline-flex min-h-11 items-center font-sans text-detail font-semibold text-ink underline underline-offset-4 hover:text-ink">
           {t("fasting.seeFullCalendar")}
         </Link>
       </div>

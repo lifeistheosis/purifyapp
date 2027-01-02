@@ -34,7 +34,7 @@ export function DropProgress({
         <span className="inline-flex items-center rounded-pill bg-fill px-2.5 py-1 font-sans text-caption font-semibold text-quiet">
           Cancelled
         </span>
-        <p className="mt-2.5 font-sans text-caption text-paper/55 leading-[1.55]">
+        <p className="mt-2.5 font-sans text-caption text-quiet leading-[1.55]">
           This box was cancelled. Nothing was charged for it.
         </p>
       </div>
@@ -69,7 +69,7 @@ export function DropProgress({
             <span
               className={cn(
                 "mt-1.5 block font-sans text-caption leading-tight",
-                i === reached ? "text-paper" : "text-paper/45",
+                i === reached ? "text-ink" : "text-quiet",
               )}
             >
               {s}
@@ -78,7 +78,7 @@ export function DropProgress({
         ))}
       </ol>
 
-      <p className="mt-3.5 font-sans text-caption text-paper/55 leading-[1.55]">
+      <p className="mt-3.5 font-sans text-caption text-quiet leading-[1.55]">
         Set aside{" "}
         {new Intl.DateTimeFormat("en-US", {
           month: "long",
@@ -89,14 +89,14 @@ export function DropProgress({
       </p>
 
       {tracking && (
-        <div className="mt-3.5 border-t border-paper/10 pt-3.5">
-          <p className="font-sans text-caption font-semibold text-paper/55">
+        <div className="mt-3.5 border-t border-line pt-3.5">
+          <p className="font-sans text-caption font-semibold text-quiet">
             Tracking
           </p>
-          <p className="mt-1 font-sans text-ui text-paper break-all">
+          <p className="mt-1 font-sans text-ui text-ink break-all">
             {tracking}
             {link?.carrier && (
-              <span className="ml-2 text-paper/50">({link.carrier})</span>
+              <span className="ml-2 text-quiet">({link.carrier})</span>
             )}
           </p>
           {link && (

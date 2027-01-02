@@ -141,10 +141,10 @@ export default async function SellerOverviewPage() {
 
   return (
     <div className="pb-16">
-      <h1 className="text-heading text-paper">
+      <h1 className="text-heading text-ink">
         Welcome back
         {ctx.store ? (
-          <span className="text-paper/60">, {ctx.store.public_name}</span>
+          <span className="text-quiet">, {ctx.store.public_name}</span>
         ) : null}
       </h1>
 
@@ -162,7 +162,7 @@ export default async function SellerOverviewPage() {
           openStep.blockedBy is set by sellerSetupSteps until then. */}
       {ctx.store && openStepReady ? (
         <div className="ui-card mt-4">
-          <p className="font-sans text-ui font-semibold text-paper">
+          <p className="font-sans text-ui font-semibold text-ink">
             Ready when you are.
           </p>
           <OpenStoreRequest />
@@ -170,10 +170,10 @@ export default async function SellerOverviewPage() {
       ) : null}
       {!ctx.store ? (
         <div className="ui-card mt-5">
-          <p className="font-sans text-ui font-semibold text-paper">
+          <p className="font-sans text-ui font-semibold text-ink">
             Your store is being prepared.
           </p>
-          <p className="mt-1.5 font-serif text-body text-paper/70 leading-[1.6]">
+          <p className="mt-1.5 font-serif text-body text-quiet leading-[1.6]">
             Your seller account is active but the storefront hasn&rsquo;t been
             created yet. The Purify team is on it.
           </p>
@@ -187,10 +187,10 @@ export default async function SellerOverviewPage() {
               href={c.href}
               className="ui-card press-card block"
             >
-              <p className="font-sans text-caption font-semibold text-paper/55">
+              <p className="font-sans text-caption font-semibold text-quiet">
                 {c.label}
               </p>
-              <p className="mt-2 font-heading font-semibold text-heading text-paper">
+              <p className="mt-2 font-heading font-semibold text-heading text-ink">
                 {c.value}
               </p>
             </Link>
@@ -200,12 +200,12 @@ export default async function SellerOverviewPage() {
 
       <section aria-label="Orders that need you" className="mt-10">
         <div className="flex items-baseline justify-between gap-4">
-          <h2 className="text-title text-paper">
+          <h2 className="text-title text-ink">
             Needs your attention
           </h2>
           <Link
             href="/shop/seller/orders"
-            className="inline-flex items-center gap-1 font-sans text-detail font-medium text-paper"
+            className="inline-flex items-center gap-1 font-sans text-detail font-medium text-ink"
           >
             All orders
             <ChevronRight size={14} aria-hidden className="shrink-0 rtl:-scale-x-100" />
@@ -213,7 +213,7 @@ export default async function SellerOverviewPage() {
         </div>
 
         {actionable.length === 0 ? (
-          <p className="mt-4 font-serif text-body text-paper/65 leading-[1.65]">
+          <p className="mt-4 font-serif text-body text-quiet leading-[1.65]">
             Nothing waiting on you. New paid orders appear here the moment they
             arrive.
           </p>
@@ -226,10 +226,10 @@ export default async function SellerOverviewPage() {
                   className="ui-card press-card flex items-center justify-between gap-4"
                 >
                   <div className="min-w-0">
-                    <p className="truncate font-sans text-ui font-semibold text-paper">
+                    <p className="truncate font-sans text-ui font-semibold text-ink">
                       {o.items.map((i) => i.title).join(", ")}
                     </p>
-                    <p className="mt-1 font-sans text-caption text-paper/60">
+                    <p className="mt-1 font-sans text-caption text-quiet">
                       {statusLabels[o.fulfillment_status]} ·{" "}
                       {new Date(o.created_at).toLocaleDateString(undefined, {
                         month: "short",
@@ -237,7 +237,7 @@ export default async function SellerOverviewPage() {
                       })}
                     </p>
                   </div>
-                  <p className="shrink-0 font-sans text-ui font-semibold text-paper">
+                  <p className="shrink-0 font-sans text-ui font-semibold text-ink">
                     {formatPrice(o.total_cents, o.currency)}
                   </p>
                 </Link>

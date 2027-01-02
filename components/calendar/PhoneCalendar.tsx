@@ -120,7 +120,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 /** A round 44px control: the month's chevrons. */
 const ROUND =
-  "tap-press ui-icon shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper";
+  "tap-press ui-icon shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
 /** A row of the day's lists: the Today tab's row (ChurchTodayRail), 56px at least. */
 const ROW = "ui-row";
@@ -128,7 +128,7 @@ const ROW = "ui-row";
 /** The small grey words over a list, as the Bible tab and Today set them. */
 function ListLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p role="heading" aria-level={3} className="mb-2 px-1 font-sans text-caption text-paper/70">
+    <p role="heading" aria-level={3} className="mb-2 px-1 font-sans text-caption text-quiet">
       {children}
     </p>
   );
@@ -225,7 +225,7 @@ const DayCell = memo(function DayCell({
       draggable={false}
       aria-label={label}
       aria-current={cell.isToday ? "date" : selected ? "true" : undefined}
-      className="group flex h-12 min-w-0 flex-col items-center rounded-xl pt-[3px] [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-paper"
+      className="group flex h-12 min-w-0 flex-col items-center rounded-xl pt-[3px] [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink"
     >
       <span
         className={cn(
@@ -233,10 +233,10 @@ const DayCell = memo(function DayCell({
           selected
             ? "bg-accent font-semibold text-on"
             : cell.isToday
-              ? "font-semibold text-paper ring-[1.5px] ring-inset ring-paper/70"
+              ? "font-semibold text-ink ring-[1.5px] ring-inset ring-quiet"
               : cell.hasFeast
-                ? "rubric font-semibold group-hover:bg-paper/[0.07]"
-                : "text-paper/85 group-hover:bg-paper/[0.07]",
+                ? "rubric font-semibold group-hover:bg-fill"
+                : "text-ink group-hover:bg-fill",
         )}
       >
         {cell.day}
@@ -271,12 +271,12 @@ function FastFact({ fast }: { fast: FastingStatus }) {
         </span>
       ) : null}
       <div className={cn("min-w-0", Icon && "pt-0.5")}>
-        <p className="font-sans text-ui font-semibold leading-snug text-paper">
+        <p className="font-sans text-ui font-semibold leading-snug text-ink">
           {label}
         </p>
         {/* The rule, unless it only says the label again (lib/calendar/fastFoods.ts, ruleRestatesLabel). */}
-        {!ruleKey || ruleRestatesLabel(label, rule) ? null : <p className="mt-0.5 font-sans text-detail leading-snug text-paper/70">{rule}</p>}
-        {not ? <p className="mt-0.5 font-sans text-detail leading-snug text-paper/70">{t(not)}</p> : null}
+        {!ruleKey || ruleRestatesLabel(label, rule) ? null : <p className="mt-0.5 font-sans text-detail leading-snug text-quiet">{rule}</p>}
+        {not ? <p className="mt-0.5 font-sans text-detail leading-snug text-quiet">{t(not)}</p> : null}
       </div>
     </div>
   );
@@ -293,7 +293,7 @@ function WriterPicture({ book }: { book: string }) {
   if (!writer?.iconUrl) return null;
   return (
     <>
-      <span className="relative h-14 w-[42px] shrink-0 overflow-hidden rounded-md bg-paper/[0.06] ring-1 ring-inset ring-paper/10">
+      <span className="relative h-14 w-[42px] shrink-0 overflow-hidden rounded-md bg-fill ring-1 ring-inset ring-line">
         <Image
           key={writer.iconUrl}
           ref={ref}
@@ -322,7 +322,7 @@ function CommemorationItem({ c, first }: { c: Commemoration; first: boolean }) {
       {saint?.iconUrl ? (
         <span
           className={cn(
-            "relative h-14 w-[42px] shrink-0 overflow-hidden rounded-md bg-paper/[0.06] ring-1 ring-inset ring-paper/10",
+            "relative h-14 w-[42px] shrink-0 overflow-hidden rounded-md bg-fill ring-1 ring-inset ring-line",
             // The day's first saint at a larger size where there is room: the
             // computer's feast card carried the day's icon, and its picture stays.
             first && "lg:h-24 lg:w-[72px]",
@@ -343,14 +343,14 @@ function CommemorationItem({ c, first }: { c: Commemoration; first: boolean }) {
       <PictureCreditNote src={saint?.iconUrl} />
       <span className="min-w-0 flex-1">
         {c.kind === "feast" ? (
-          <span className="mb-0.5 flex items-center gap-1.5 font-sans text-caption text-paper/70">
+          <span className="mb-0.5 flex items-center gap-1.5 font-sans text-caption text-quiet">
             <Cross aria-hidden size={13} strokeWidth={2.1} className="shrink-0 text-festal" />
             {t("calendar.legend.majorFeast")}
           </span>
         ) : null}
         {/* The name is in English and reads from the left; the line it stands on is the page's, so in Arabic and Urdu
             it begins beside its picture, not at the far side of the row. */}
-        <span className={cn("block font-sans text-body font-semibold leading-snug text-paper")}>
+        <span className={cn("block font-sans text-body font-semibold leading-snug text-ink")}>
           <span lang="en" dir="ltr">{c.name}</span>
         </span>
         {c.note ? (
@@ -499,7 +499,7 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
 
   return (
     <div
-      className="bg-night pb-10 md:mx-auto md:max-w-[680px] lg:grid lg:max-w-[1200px] lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-x-12 lg:px-8"
+      className="bg-page pb-10 md:mx-auto md:max-w-[680px] lg:grid lg:max-w-[1200px] lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-x-12 lg:px-8"
       data-calendar-ready
       data-calendar="phone"
     >
@@ -519,7 +519,7 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
               replace
               scroll={false}
               onClick={stayInPlace}
-              className="tap-press min-w-16 px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
+              className="tap-press min-w-16 px-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
               {t(s === "new" ? "calendar.styleNew" : "calendar.styleOld")}
             </StyleToggleLink>
@@ -530,7 +530,7 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
           replace
           scroll={false}
           onClick={stayInPlace}
-          className="ui-quiet focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
+          className="ui-quiet focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
           {t("calendar.todayLink")}
         </Link>
@@ -539,10 +539,10 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
       {/* The month. */}
       <section data-cal-section="month" aria-labelledby="cal-month" className="mt-5 lg:col-start-1 lg:row-span-2 lg:row-start-2 lg:mt-8">
         <div className="flex items-center justify-between gap-3 px-5 lg:px-0">
-          <h2 id="cal-month" aria-live="polite" className="min-w-0 text-title-sm leading-tight text-paper lg:text-title">
+          <h2 id="cal-month" aria-live="polite" className="min-w-0 text-title-sm leading-tight text-ink lg:text-title">
             {fmt.monthYear.formatToParts(new Date(Date.UTC(year, month, 1, 12))).map((part, i) =>
               part.type === "year" ? (
-                <span key={i} className="font-normal text-paper/65">
+                <span key={i} className="font-normal text-quiet">
                   {part.value}
                 </span>
               ) : (
@@ -563,7 +563,7 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
         <div className="mt-3 px-3 lg:hidden">
           <div aria-hidden className="grid grid-cols-7 pb-1.5">
             {weekdayNames(locale).map((d) => (
-              <span key={d} className="min-w-0 truncate text-center font-sans text-caption font-medium text-paper/70">
+              <span key={d} className="min-w-0 truncate text-center font-sans text-caption font-medium text-quiet">
                 {d}
               </span>
             ))}
@@ -597,12 +597,12 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
 
         {/* What the marks mean, in the colours and drawings the days wear. */}
         <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 px-5 lg:hidden">
-          <li className="inline-flex items-center gap-1.5 font-sans text-caption text-paper/70">
+          <li className="inline-flex items-center gap-1.5 font-sans text-caption text-quiet">
             <Cross aria-hidden size={14} strokeWidth={2.1} className="shrink-0 text-festal" />
             {t("calendar.legend.majorFeast")}
           </li>
           {LEGEND.map(({ kind, Icon, labelKey }) => (
-            <li key={kind} className="inline-flex items-center gap-1.5 font-sans text-caption text-paper/70">
+            <li key={kind} className="inline-flex items-center gap-1.5 font-sans text-caption text-quiet">
               <Icon aria-hidden size={14} strokeWidth={1.9} className="shrink-0" style={{ color: `rgb(${FAST_META[kind].rgb})` }} />
               {t(labelKey)}
             </li>
@@ -616,15 +616,15 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
         data-cal-section="day"
         data-cal-day
         aria-labelledby="cal-day"
-        className="mx-5 mt-6 border-t border-paper/10 pt-6 lg:col-start-2 lg:row-start-2 lg:mx-0 lg:mt-8 lg:border-t-0 lg:pt-1.5"
+        className="mx-5 mt-6 border-t border-line pt-6 lg:col-start-2 lg:row-start-2 lg:mx-0 lg:mt-8 lg:border-t-0 lg:pt-1.5"
       >
         <div className="flex items-start justify-between gap-3">
-          <h2 id="cal-day" className="min-w-0 text-title-sm leading-snug text-paper">
+          <h2 id="cal-day" className="min-w-0 text-title-sm leading-snug text-ink">
             {formatLongDateDual(selectedDay, style, locale)}
           </h2>
           {/* Words, not a second Today button: the one above is the control. */}
           {isToday ? (
-            <span className="mt-1 shrink-0 font-sans text-caption font-medium text-paper/70">{t("calendar.today")}</span>
+            <span className="mt-1 shrink-0 font-sans text-caption font-medium text-quiet">{t("calendar.today")}</span>
           ) : null}
         </div>
 
@@ -639,7 +639,7 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
               ))}
             </ul>
           ) : (
-            <p className="px-1 font-sans text-detail text-paper/70">{t("calendar.noCommemoration")}</p>
+            <p className="px-1 font-sans text-detail text-quiet">{t("calendar.noCommemoration")}</p>
           )}
         </div>
 
@@ -655,13 +655,13 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
                   >
                     <WriterPicture book={r.book} />
                     <span className="min-w-0 flex-1">
-                      <span className="block font-sans text-caption text-paper/70">
+                      <span className="block font-sans text-caption text-quiet">
                         {t(KIND_KEY[r.kind])}
                         {under ? ` · ${t(under)}` : ""}
                       </span>
                       {/* The app's own face, as Today's readings set a reference
                           (1.7.1: the owner asked for another font here). */}
-                      <span className="mt-0.5 block font-sans text-body font-semibold leading-snug text-paper">
+                      <span className="mt-0.5 block font-sans text-body font-semibold leading-snug text-ink">
                         <Reference>{referenceIn(r.label, r.book, books)}</Reference>
                       </span>
                     </span>
@@ -671,14 +671,14 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
               ))}
             </ul>
           ) : (
-            <p className="px-1 font-sans text-detail text-paper/70">{t("today.readingsEmpty")}</p>
+            <p className="px-1 font-sans text-detail text-quiet">{t("today.readingsEmpty")}</p>
           )}
           {/* Where these come from, on the days that is not the lectionary
               (readingsSourceOn, 2026-09-25). From 2.1 the daily course answers
               every other day (lib/calendar/course.ts), so this is only the
               Friday of the Royal Hours, with no Liturgy and the day's saint. */}
           {p.source === "fixed" && readingRows.length > 0 ? (
-            <p className="mt-2 px-1 font-sans text-caption leading-[1.55] text-paper/70">
+            <p className="mt-2 px-1 font-sans text-caption leading-[1.55] text-quiet">
               {t("calendar.readingsSourceFixed")}
             </p>
           ) : null}
@@ -689,9 +689,9 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
           Today tab's own row for it. */}
       <section data-cal-section="pascha" aria-label={t("today.paschaEyebrow")} className="mx-5 mt-7 lg:col-start-2 lg:row-start-3 lg:mx-0 lg:self-start">
         <div className={cn(INDEX_LIST_LOOK, "px-4 py-3")}>
-          <p className="font-sans text-caption text-paper/70">{t("today.paschaEyebrow")}</p>
-          <p className="mt-0.5 font-sans text-ui font-semibold leading-tight text-paper">{paschaPrimary}</p>
-          <p className="mt-1 font-sans text-caption leading-snug text-paper/70">{paschaSecondary}</p>
+          <p className="font-sans text-caption text-quiet">{t("today.paschaEyebrow")}</p>
+          <p className="mt-0.5 font-sans text-ui font-semibold leading-tight text-ink">{paschaPrimary}</p>
+          <p className="mt-1 font-sans text-caption leading-snug text-quiet">{paschaSecondary}</p>
         </div>
       </section>
 
@@ -700,18 +700,18 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
           again here (his yes of 2026-12-14 to the minimalist batch, 5). */}
       <section
         data-cal-section="notes"
-        className="mx-5 mt-10 border-t border-paper/10 pt-6 lg:col-span-2 lg:mx-auto lg:mt-16 lg:w-full lg:max-w-[720px]"
+        className="mx-5 mt-10 border-t border-line pt-6 lg:col-span-2 lg:mx-auto lg:mt-16 lg:w-full lg:max-w-[720px]"
       >
         {style === "old" ? (
-          <p className="mb-3 font-sans text-detail leading-[1.6] text-paper/70 lg:text-ui">{t("calendar.julianNote")}</p>
+          <p className="mb-3 font-sans text-detail leading-[1.6] text-quiet lg:text-ui">{t("calendar.julianNote")}</p>
         ) : null}
-        <p className="font-sans text-caption leading-[1.6] text-paper/70 lg:text-detail">{t("calendar.fastingDisclaimer")}</p>
+        <p className="font-sans text-caption leading-[1.6] text-quiet lg:text-detail">{t("calendar.fastingDisclaimer")}</p>
 
         {/* The closing prayer in the app's sans, one line, upright (2.1). Glory to God for all
             things is the website's own last line, in its footer, so the page does not say it twice;
             the Greek is for a reader in Greek. */}
         <div className="mt-10 text-center">
-          <p className="mx-auto max-w-[40ch] text-balance font-sans text-ui font-medium leading-[1.55] text-paper/85 lg:text-body">
+          <p className="mx-auto max-w-[40ch] text-balance font-sans text-ui font-medium leading-[1.55] text-ink lg:text-body">
             {t("calendar.colophon.prayers")}
           </p>
           {locale.startsWith("el") ? (
@@ -719,7 +719,7 @@ export function PhoneCalendar(p: PhoneCalendarProps) {
             // Greek (the app's sans and its Greek fallback do not).
             <p
               lang="grc" dir="ltr"
-              className="mx-auto mt-2 max-w-[40ch] text-balance text-detail leading-[1.55] text-paper/70"
+              className="mx-auto mt-2 max-w-[40ch] text-balance text-detail leading-[1.55] text-quiet"
               style={{ fontFamily: "var(--font-greek), serif" }}
             >
               {GREEK_COLOPHON}

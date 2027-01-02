@@ -48,13 +48,13 @@ export function VoiceBand({
         "mb-5 font-sans text-caption leading-[1.55]",
         // Editorial is the one a reader is most likely to mistake for the
         // saint, so it reads a step stronger; the rest stay neutral.
-        voice === "editorial" ? "text-paper/60" : "text-paper/55",
+        voice === "editorial" ? "text-ink" : "text-quiet",
       )}
     >
-      <span className="font-semibold text-paper/45">
+      <span className="font-semibold text-quiet">
         {label}
       </span>
-      <span className="mx-2 text-paper/45" aria-hidden>
+      <span className="mx-2 text-quiet" aria-hidden>
         ·
       </span>
       {body}

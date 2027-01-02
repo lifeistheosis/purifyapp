@@ -196,7 +196,6 @@ function lookRule(selector: string): boolean {
 const PRINTED = "a printed thing, black on every palette (app/globals.css, the shop's own note: EIKON's seal and its box are printed things)";
 const ATLAS = "the councils' atlas, Purify's own dark on every palette by his pick of 2026-10-24 (app/globals.css, the atlas's note)";
 const GIFT = "the gift's box, a thing of its own: graphite outside, the Church's red within, and a dark card, on every palette (app/globals.css, the gift box's note)";
-const EFFECT = "a speck of a profile's effect (gold dust, embers) over the reader's own banner";
 
 /** The stylesheet's solid literal grounds with no look rule, each with its reason. */
 const RULES: Named = {
@@ -219,9 +218,6 @@ const RULES: Named = {
   ".giftbox-outer-front": GIFT,
   ".giftbox-outer-left": GIFT,
   ".giftbox-right": GIFT,
-  ".pfx-gold-dust .pfx-p": EFFECT,
-  ".pfx-paschal-embers .pfx-p": EFFECT,
-  ".pfx-paschal-embers .pfx-p.pfx-alt": EFFECT,
 };
 
 describe("the stylesheet draws no surface in a fixed colour that a look cannot reach, unless it is named", () => {
@@ -272,8 +268,8 @@ describe("the shop's feast card and its doors stand on the shop's own surfaces",
 
   it("every store's door, EIKON's too: the shop's surfaces, and its hairline drawn in the palette's ink", () => {
     const door = uncomment(read("components/shop/StoreDoor.tsx"));
-    expect(door).toContain('"shop-feature text-paper ring-1 ring-inset ring-paper/12 hover:ring-paper/30"');
-    expect(door).toContain('eikon ? "shop-vitrine ring-1 ring-inset ring-paper/[0.06]" : "shop-vitrine"');
+    expect(door).toContain('"shop-feature text-ink ring-1 ring-inset ring-line hover:ring-quiet"');
+    expect(door).toContain('eikon ? "shop-vitrine ring-1 ring-inset ring-line" : "shop-vitrine"');
     expect(door).toContain("color-mix(in srgb, var(--color-paper) 55%, transparent)");
     expect(door).not.toMatch(/dark-island|bg-\[#|rgba?\(/);
   });

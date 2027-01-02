@@ -1,12 +1,12 @@
-// Build 98 note 7 (his word of 2026-11-15, about 21:30 UTC, over the books sheet: "incorporate the change Bible
-// version with this screen"): the version being read at the books sheet's head, a tap turning the sheet to the
-// versions and back, the line under the chapter's title opening the same sheet on its versions, and a choice
-// that keeps the reader's verse. Done with a finger's taps on the export as the Android shell shows it, at 390,
-// 800 and 1032 and in Arabic, each view held to checkMock with pixels on the five palettes, the two earned by
-// reading and the fourteen looks. At 390 the World English Bible is downloaded from the branch's own web build
+// The version in the Bible's picker (build 98 note 7, his word of 2026-11-15, about 21:30 UTC, over the books sheet:
+// "incorporate the change Bible version with this screen"; the picker remade for 2.1, note 4, components/bible/picker/): the version
+// being read stands beside the field, a tap turns the sheet to the versions and its back turns it to the books again, the line under
+// the chapter's title opens the same sheet on its versions, and a choice keeps the reader's verse. Done with a finger's taps on the
+// export as the Android shell shows it, at 390, 800 and 1032 and in Arabic, each view held to checkMock with pixels on the five
+// palettes, the two earned by reading and every look. At 390 the World English Bible is downloaded from the branch's own web build
 // running here (as scripts/gate/bible-downloads-local.mjs answers it) and chosen from verse 20 of Luke 10.
-// Run from the repository's root; writes nothing, unless --stills=<folder> asks for the books with the version at
-// their head and the versions turned to, at 390 and in Arabic, as a phone draws them (twice the pixels).
+// Run from the repository's root; writes nothing, unless --stills=<folder> asks for the books and the versions, at 390 and in Arabic,
+// as a phone draws them (twice the pixels).
 //   node scripts/gate/books-version.mjs [export folder, default out/] [web, default http://localhost:3000] [--stills=<folder>]
 import fs from "node:fs";
 import path from "node:path";
@@ -72,13 +72,14 @@ for (const [w, h, lang] of [[390, 844, "en"], [800, 1280, "en"], [1032, 1366, "e
       const d = [...document.querySelectorAll('[role="dialog"]')].find((x) => x.getBoundingClientRect().height > 0);
       if (d) d.setAttribute("data-books-check", "1");
       const v = d?.querySelector("[data-books-version]");
-      return { open: !!d, books: !!d?.querySelector("[data-books-sheet]"), versions: !!d?.querySelector("[data-books-versions]"), rows: d?.querySelectorAll("[data-books-versions] button").length ?? 0, top: d?.querySelector("[data-books-versions]")?.parentElement?.scrollTop ?? null, label: v?.textContent.trim() ?? null, expanded: v?.getAttribute("aria-expanded") ?? null, title: d?.querySelector("p")?.textContent.trim() ?? null };
+      return { open: !!d, books: !!d?.querySelector("[data-books-sheet]"), versions: !!d?.querySelector("[data-books-versions]"), rows: d?.querySelectorAll("[data-books-versions] button").length ?? 0, top: d?.querySelector("[data-books-versions]")?.parentElement?.scrollTop ?? null, label: v?.textContent.trim() ?? null, title: d?.querySelector("h2")?.textContent.trim() ?? null };
     });
   const held = async (what) => {
     const r = await checkMock(page, '[data-books-check="1"]', { pixels: true, palettes: EVERY });
     say(r.failures.length === 0, `${w} ${lang}: ${what} on the five palettes, the two earned and the fourteen looks${r.failures.length ? `: ${r.failures.slice(0, 4).map((f) => `${f.check} [${f.palette}] ${f.what}: ${f.detail}`.slice(0, 200)).join("; ")}` : ""}`);
   };
-  const closeLabel = JSON.parse(fs.readFileSync(path.join(ROOT, `lib/i18n/messages/${lang}.json`), "utf8"))["common.close"];
+  const words = JSON.parse(fs.readFileSync(path.join(ROOT, `lib/i18n/messages/${lang}.json`), "utf8"));
+  const closeLabel = words["common.close"];
   // The header's close, the last so named: the first is the scrim behind the panel, as wide as the screen.
   const close = () => page.locator(`[data-books-check="1"] button[aria-label="${closeLabel}"]`).last();
 
@@ -87,20 +88,20 @@ for (const [w, h, lang] of [[390, 844, "en"], [800, 1280, "en"], [1032, 1366, "e
   // The books, from the chapter's title.
   await tap(page.locator("[data-title-books]").filter({ visible: true }).first());
   let s = await state();
-  say(s.open && s.books && !!s.label && s.expanded === "false", `${w} ${lang}: the books sheet opens with "${s.title}" and the version "${s.label}" at its head`);
+  say(s.open && s.books && !!s.label && s.title === words["bible.books.luke"], `${w} ${lang}: the picker opens on "${s.title}" with the version "${s.label}" beside its field`);
   await shoot("books-sheet-version");
-  await held("the books with the version at their head");
+  await held("the books beside their chapters, and the version");
   // The version tapped: the same sheet turns to the versions.
   await tap(page.locator('[data-books-check="1"] [data-books-version]'));
   s = await state();
   // From their top, as from the title line: the books' scroll left in place hid the first rows (Updates 98i).
-  say(s.open && s.versions && !s.books && s.rows >= 2 && s.expanded === "true" && s.top === 0, `${w} ${lang}: a tap on the version turns the sheet to the versions (${s.rows} rows) from their top (scrolled ${s.top}px), the chevron turned`);
+  say(s.open && s.versions && !s.books && s.rows >= 2 && s.top === 0, `${w} ${lang}: a tap on the version turns the sheet to the versions (${s.rows} rows) from their top (scrolled ${s.top}px)`);
   await shoot("books-sheet-versions");
   await held("the versions");
   // And back.
-  await tap(page.locator('[data-books-check="1"] [data-books-version]'));
+  await tap(page.locator(`[data-books-check="1"] button[aria-label="${words["common.back"]}"]`));
   s = await state();
-  say(s.open && s.books && !s.versions, `${w} ${lang}: a second tap turns it back to the books`);
+  say(s.open && s.books && !s.versions, `${w} ${lang}: its back turns it to the books again`);
   await tap(close());
   s = await state();
   say(!s.open, `${w} ${lang}: the sheet's close shuts it`);
@@ -129,7 +130,7 @@ for (const [w, h, lang] of [[390, 844, "en"], [800, 1280, "en"], [1032, 1366, "e
       await page.waitForTimeout(600);
       s = await state();
     } while (Date.now() - t0 < 60000 && !(s.books && s.label === "WEB"));
-    say(s.open && s.books && s.label === "WEB", `390 en: the World English Bible downloaded and chosen in the sheet: ${s.books ? "it turns back to the books" : s.open ? "the sheet STILL ON THE VERSIONS" : "the sheet CLOSED"}, "${s.label}" at its head`);
+    say(s.open && s.books && s.label === "WEB", `390 en: the World English Bible downloaded and chosen in the sheet: ${s.books ? "it turns back to the books" : s.open ? "the sheet STILL ON THE VERSIONS" : "the sheet CLOSED"}, "${s.label}" beside its field`);
     await tap(close());
     await page.waitForTimeout(2500);
     const after = await page.evaluate(() => {
