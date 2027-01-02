@@ -279,18 +279,13 @@ describe("a chant's page has no button that arrives late (the owner's note 61)",
     expect(page).not.toContain("data-chant-words-slot");
   });
 
-  it("puts the icon across the top from the cover the Chants home kept, whole in its first frame", () => {
-    // Going back and forth between Chants and a chant draws each from its
-    // kept copy (note 58), so neither waits on its picture.
-    expect(page).toMatch(/<ChantCover\s+cover=\{chant\.cover\}\s+size="hero"\s+picture="object-top"/);
-    const html = render(createElement(ChantCover, { cover: { src: "/audio/art/david.v1.jpg", alt: "King David" }, size: "hero", picture: "object-top", className: "chant-hero bg-night ring-0" }));
-    const box = /<div data-cover="img" class="([^"]*)"/.exec(html)?.[1] ?? "";
-    // The page's classes win over the box's own ground and ring.
-    expect(box.split(" ")).toEqual(expect.arrayContaining(["chant-hero", "bg-night", "ring-0"]));
-    expect(box).not.toMatch(/\bbg-night-soft\b|\bring-1\b/);
-    const img = /<img [^>]*>/.exec(html)?.[0] ?? "";
-    expect(img).toContain("object-top");
-    expect(img).not.toContain("object-[50%_20%]");
+  it("opens on the chant's whole icon, from the copy the Chants home kept, whole in its first frame", () => {
+    // Going back and forth between Chants and a chant draws each from its kept copy (note 58), so neither waits on its
+    // picture. Until 2.2 the page wore the square across its top, cut to a band, with the name on it.
+    expect(page).toContain('<ChantIcon cover={chant.cover} size="whole" first carryInto={chantCarry(chant.slug)} className="chant-picture" />');
+    const icon = fs.readFileSync("components/chants/ChantIcon.tsx", "utf8");
+    expect(icon).toContain("const [kept] = useState(() => keptCover(src));");
+    expect(icon).toContain("src={kept ?? src}");
   });
 });
 

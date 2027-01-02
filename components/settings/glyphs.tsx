@@ -13,7 +13,7 @@ const Letters = ({ children }: { children: ReactNode }) => (
   </span>
 );
 
-/** Reader font: the letter twice, as the reader's own settings mark draws it (components/bible/ReaderMoreSheet.tsx, AaMark). */
+/** Reader font: the letter twice, as the reader's own settings draw each face (components/reader/settings/Letters.tsx). */
 export const FacesGlyph = () => <Letters>Aa</Letters>;
 
 /** Reader size: a small letter and a large one. */

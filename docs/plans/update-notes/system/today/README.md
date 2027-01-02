@@ -124,6 +124,8 @@ What Android 124 did on Today in one frame, and what it does since (build 128). 
 | Pressed Listen with no connection | Everything under it was thrown down 29 px | The line that says so was put in at once | It is let down |
 | Pressed Begin on the skipped question | The page cut to an empty dark screen for a quarter of a second | The question's screen stood there at once, and its words came after | It comes up over Today by the first steps' own fade |
 
+The walk's own questions on Today asked for the page before this one. They are written anew (`scripts/export-walk.mjs`, sections 13, 23 and 78): one for each thing a reader must be able to do here, asked by the tap itself. On Android 123's page nineteen of them say NO, and on this one none does. They found one fault: in the Nativity Fast the page named the fast twice, in the day's line and on the card under it. The card says it now only where the line has not. `lib/today/__tests__/walkAsksToday.test.ts` fails when the walk looks for a part that Today no longer draws. Four more questions of the gate looked for the white button that the one design took away, among them the whole of the first week's last day; they ask for the lit one now.
+
 ## Found on the way, for others
 
 - **Theology:** today's app says "commemorated today" of the excommunications of 1054, the sack of 1204 and the fall of Constantinople too. Sent; they stand with their date alone until its new words come.

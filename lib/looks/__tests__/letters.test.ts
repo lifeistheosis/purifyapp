@@ -25,7 +25,6 @@ const KEPT: Record<string, string> = {
   "components/share/PictureSheet.tsx": "a picture of a verse, drawn small",
   "components/saints/web/WebConstellation.tsx": "the names among the web's lines, sized to the drawing",
   "components/prayers/PrayerRope.tsx": "the count, on a screen that is dark by design",
-  "components/bible/ReaderSettingsMenu.tsx": "the letter that shows each size a reader may choose",
   "components/bible/ChapterScreen.tsx": "the book's name over its chapter: the title page of what is read",
   "components/saints/LazyWritingReader.tsx": "a Father's work, as a book opens",
   "components/saints/WorkHead.tsx": "a Father's work, as a book opens",

@@ -584,7 +584,7 @@ for (const text of TEXTS) {
       if (r.steps.playingCheck !== "ok") fail("checkMock playing");
     }
     // Pause and Play from the dock's card.
-    const toggle = (await centreOf(page, box("[data-reader-dock] .reader-dock-card button.bg-paper"))) ?? (await centreOf(page, box("[data-reader-dock] .reader-dock-pill button.bg-paper")));
+    const toggle = (await centreOf(page, box("[data-reader-dock] .reader-dock-card button.bg-accent"))) ?? (await centreOf(page, box("[data-reader-dock] .reader-dock-pill button.bg-accent")));
     if (toggle) {
       await tapAt(cdp, toggle.x, toggle.y);
       await sleep(700);

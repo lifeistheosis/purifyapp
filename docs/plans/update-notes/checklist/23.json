@@ -1,0 +1,23 @@
+{
+  "shots": [
+    {
+      "say": "One tap on the three dots: all of it in one low sheet, and the chapter stays in the light",
+      "open": "/bible/romans/2/",
+      "do": [["tap", "^more actions$"], ["wait", 1200]],
+      "old": { "do": [["tap", "^more actions$"], ["tap", "^reader settings"], ["wait", 600]] }
+    },
+    {
+      "say": "A tap on the large A, and the chapter's letters are larger at once",
+      "open": "/bible/romans/2/",
+      "do": [["tap", "^more actions$"], ["wait", 1000], ["tap", "css:.rs-a[data-large]"], ["wait", 800]],
+      "old": null
+    },
+    {
+      "say": "New: a tap on any of your looks, tried on the chapter itself",
+      "open": "/bible/romans/2/",
+      "do": [["tap", "^more actions$"], ["wait", 1000], ["see", ".rs-look:has([data-tile=\"dawn\"])"], ["wait", 400], ["tap", "css:.rs-look:has([data-tile=\"dawn\"])"], ["wait", 900]],
+      "store": { "purify.reader.plusModes": "1" },
+      "old": null
+    }
+  ]
+}

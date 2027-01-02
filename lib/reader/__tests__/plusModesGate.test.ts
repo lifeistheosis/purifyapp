@@ -382,19 +382,20 @@ describe("how the app is wired to it", () => {
     expect(picker).toContain("const worn = useThemeWorn();");
     expect(picker).toContain("const { allows, allowed, locked } = usePlusReadingModes();");
     expect(picker).toContain('const did = pickPalette(id, { worn, allows, locked, setTheme, sell: () => upgrade.open("palettes") });');
-    for (const file of ["components/settings/ReadingModePages.tsx", "components/settings/ReadingModeGallery.tsx", "components/reader/ReadingModeChips.tsx"]) {
+    const LOOKS = "components/reader/settings/Looks.tsx";
+    for (const file of ["components/settings/ReadingModePages.tsx", "components/settings/ReadingModeGallery.tsx", LOOKS]) {
       const code = read(file);
       expect(code, file).toContain("const { pick, worn, allows, locked } = usePalettePick();");
-      expect(code, file).toContain("worn={worn}");
-      expect(code, file).toMatch(/onPick=\{pick\}/);
+      // The reader's own shelf draws its small pages itself; the other two hand both to the tile.
+      for (const part of file === LOOKS ? ["worn === look.id", "pick(look.id)"] : ["worn={worn}", "onPick={pick}"]) expect(code, file).toContain(part);
       // No picker keeps a tap rule, or an answer, of its own.
       expect(code, file).not.toMatch(/setTheme\(|upgrade\.open\(|usePlusReadingModes\(\)/);
     }
     // The name under Settings' Reading mode row.
     expect(read("components/settings/SettingsClient.tsx")).toMatch(/const worn = useThemeWorn\(\);\s*const mode = READING_THEMES\.find\(\(m\) => m\.id === worn\);/);
     // Nowhere is a check drawn from the stored palette and a part's own yes.
-    for (const file of ["components/settings/ReadingModePages.tsx", "components/settings/ReadingModeGallery.tsx", "components/reader/ReadingModeChips.tsx"]) {
-      expect(read(file), file).not.toMatch(/theme === mode\.id && (allowed|themeAllowed)/);
+    for (const file of ["components/settings/ReadingModePages.tsx", "components/settings/ReadingModeGallery.tsx", LOOKS]) {
+      expect(read(file), file).not.toMatch(/theme === (?:mode|look)\.id && (allowed|themeAllowed)/);
     }
   });
 });

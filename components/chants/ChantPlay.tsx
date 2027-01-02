@@ -5,20 +5,23 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { clock, Transport, type Step } from "@/components/player/Transport";
 import { VolumeControl } from "@/components/player/VolumeControl";
+import { Expand } from "@/components/ui/icons/Expand";
+import { Play } from "@/components/ui/icons/Play";
 import { Repeat } from "@/components/ui/icons/Repeat";
 import { Slider } from "@/components/ui/Slider";
 import { cn } from "@/lib/cn";
 import { useChantAvailability, type Availability } from "@/lib/chants/live";
-import { ChantCover } from "./ChantCover";
-import { playChant, useChantPlayback } from "@/lib/chants/play";
-import type { ChantIndexVariant, ChantLine, ChantTiming } from "@/lib/chants/types";
-import { useWordsPrefs } from "@/lib/chants/wordsPrefs";
-import { chantNeighbours, stepHref } from "@/lib/chants/neighbours";
-import { baseLanguage, shelfRows } from "@/lib/chants/shelves";
 import { chantTitleKey } from "@/lib/chants/names";
-import type { ChantIndexRow } from "@/lib/chants/types";
+import { chantNeighbours, stepHref } from "@/lib/chants/neighbours";
+import { playChant, useChantPlayback } from "@/lib/chants/play";
+import { baseLanguage, shelfRows } from "@/lib/chants/shelves";
+import type { Chant, ChantIndexRow, ChantIndexVariant, ChantLine, ChantTiming } from "@/lib/chants/types";
+import { useWordsPrefs } from "@/lib/chants/wordsPrefs";
 import { loadChantIndex } from "@/lib/player/chants";
+import { openNowPlaying } from "@/lib/player/sheet";
 import { pause, play, seek, setLoopMode, skipBy, usePersistentAudio } from "@/lib/prayers/persistentAudioStore";
+
+import { ChantIcon } from "./ChantIcon";
 
 /** How long a tap waits for the list of recordings before it is let go. */
 const WAIT_MS = 5000;
@@ -121,24 +124,6 @@ export function AvailabilityLine({
 }
 
 /**
- * A chant's own player on its page, docked at the foot over the tab bar (1.8,
- * sheet r3-18, the owner's pick of 2026-10-31: "I want the player to be at
- * the bottom, like how A has it"; A's ChantDock): where the recording is and
- * how far it has to go, then back 15, Play and forward 15, the controls Now
- * Playing wears (components/player/Transport.tsx), for the version the page
- * shows. Its place is app/globals.css, .chant-dock: over the tab bar, and
- * over the mini player and Today's readings bar when they show.
- *
- * Every part is drawn at its full size in the first frame (the owner's note
- * 61): before the version plays the line is still and shows its length, the
- * skips are dim, and Play waits dim while the list of recordings is read,
- * then lights where it is. A version that cannot play says why in the
- * line's middle, between the two times and level with them, the line parting
- * to either side of the words, so nothing moves when it does; so does a
- * recording that was started and would not load (1.9). The words lay over the
- * line at the panel's own edge until 2026-12-28 (the checker of 122).
- */
-/**
  * Previous and next on the chant card: the chant before and after on its
  * shelf (2.1, his "yes play straight through" of 2026-12-12; lib/chants/
  * shelves.ts), opened and playing (lib/chants/neighbours.ts; his word of
@@ -168,26 +153,45 @@ function useChantSteps(slug: string, language: string): { previous: Step; next: 
 
 /** The dock's line while nothing moves it: the whole of it, or a half either side of the words that say why. */
 function StillLine() {
-  return <span aria-hidden className="h-[3px] min-w-2 flex-1 rounded-full bg-paper/15" />;
+  return <span aria-hidden className="h-[3px] min-w-2 flex-1 rounded-full bg-line" />;
 }
 
+/**
+ * A chant's own player on its page, at the foot over the tab bar (1.8, sheet r3-18, the owner's pick of 2026-10-31: "I
+ * want the player to be at the bottom, like how A has it"), for the version the page shows. Its place and its size are
+ * chant-page.css's.
+ *
+ * Before the chant is begun it is one button, Play, with how long the chant is; a version that cannot play says why on it,
+ * never a button that does nothing. Begun (2.2, N49), it grows into the player: where the chant is and how far it has to
+ * go, then back 15, Play and forward 15 between the chant before and the chant after, the controls the full player wears
+ * (components/player/Transport.tsx), the full player at one end and repeat at the other. Play stands at the exact middle:
+ * the two ends are one width. A computer's bar has the whole of it from the start, across the window's foot, with what it
+ * plays at its head (his choice B, 2026-12-12).
+ *
+ * Every part is drawn at its full size in the first frame (the owner's note 61), and a recording that was started and
+ * would not load says so in the line's middle, the line parting to either side of the words, so nothing moves when it does.
+ */
 export function ChantDock({
   slug,
   variant,
   play: chant,
+  begun,
+  onBegin,
   label,
   now,
-  className,
 }: {
   /** The chant, for previous and next. */
   slug: string;
   variant: ChantIndexVariant;
   play: ReturnType<typeof useChantPlay>;
+  /** It has been played on this page: the button is the player now. */
+  begun: boolean;
+  /** Play, the first time. */
+  onBegin: () => void;
   /** What it plays, for assistive technology: the chant's name and the version's. */
   label: string;
-  /** What is playing, as the bar's first zone shows it on a computer: the cover, the name, who sings it. */
-  now?: { cover?: { src: string; alt: string }; title: string; by: string };
-  className?: string;
+  /** What is playing, as a computer's bar says it at its head: the icon, the name, who sings it. */
+  now: { cover?: Chant["cover"]; title: string; by: string };
 }) {
   const { t } = useTranslate();
   const audio = usePersistentAudio();
@@ -196,20 +200,15 @@ export function ChantDock({
   const duration = loaded && audio.duration > 0 ? audio.duration : variant.audio.durationSec;
   // How far it has to go, as Now Playing's line says it.
   const left = `-${clock(Math.max(0, duration - current))}`;
+  const cannot = loaded ? null : availabilityKey(chant.availability);
   // A recording that would not load, after the player's own tries
   // (lib/prayers/persistentAudioStore.ts): said in the same place, and Play
   // stays lit, since a tap on it loads the recording afresh.
   const stuck = loaded && audio.failed ? (typeof navigator !== "undefined" && navigator.onLine === false ? "chants.needsConnection" : "error.tryAgain") : null;
-  // In the player and not failed, it plays or will: its line is the one to move, and there is nothing to say.
-  const why = loaded && !stuck ? null : (availabilityKey(chant.availability) ?? stuck);
+  const why = cannot ?? stuck;
   const steps = useChantSteps(slug, variant.language);
   // Repeat: this chant again and again, the player's own loop (Now Playing's Loop).
   const looping = loaded && audio.loopMode !== "off";
-  // One bar, three zones (2.1, his note of 2026-12-12: "usually, the play button would be in the
-  // middle"): what is playing, the controls, the extras. The outer two are always one width, so
-  // Play stands at the bar's exact middle on every screen. On a phone, the line runs across the
-  // top and the controls under it; on a computer the bar spans the window's foot, as a music
-  // app's does, with the line under the controls (app/globals.css, "The player's bar").
   return (
     <div
       role="region"
@@ -217,75 +216,102 @@ export function ChantDock({
       data-chant-control="dock"
       // What stands at the foot of the screen (lib/ui/readingPlace.ts).
       data-screen-edge="bottom"
-      className={cn("chant-dock", className)}
+      className="chant-dock"
     >
-      {/* Heard once: the region's own name already says what plays. */}
-      {now ? (
-        <div aria-hidden className="dock-now flex min-w-0 items-center gap-3">
-          <ChantCover cover={now.cover} size="thumb" className="w-12 shrink-0 rounded-[8px]" />
-          <span className="min-w-0">
-            <span className="block truncate font-sans text-ui font-semibold leading-[19px] text-paper">{now.title}</span>
-            <span className="block truncate font-sans text-detail leading-[17px] text-paper/60">{now.by}</span>
-          </span>
-        </div>
-      ) : null}
-      {/* Where it is, its two times at the line's ends, in a box 44px tall for a thumb. First in the
-          order a keyboard and a screen reader meet the bar, as a phone draws it over the controls
-          (a computer places each zone by name, app/globals.css). */}
-      <div className="dock-line flex min-w-0 items-center gap-2.5 font-sans text-[11.5px] tabular-nums leading-none text-paper/55">
-        <span className="w-[38px] shrink-0 text-end">{clock(current)}</span>
-        <div className="flex h-11 min-w-0 flex-1 items-center">
-          {loaded && !why ? (
-            <Slider
-              value={current}
-              max={duration > 0 ? duration : 0}
-              step={5}
-              onChange={(at) => seek(at)}
-              label={t("player.position")}
-              valueText={`${clock(current)} / ${clock(duration)}`}
-              className="min-w-0 flex-1"
-            />
+      {begun ? null : (
+        // Lit while the list of recordings is read: a tap is kept until it is (useChantPlay).
+        <button type="button" onClick={onBegin} disabled={Boolean(cannot)} className="ui-full chant-begin">
+          {cannot ? (
+            t(cannot)
           ) : (
-            // The same line, still: nothing is playing here to move it.
-            <StillLine />
+            <>
+              <Play size={20} centered />
+              {t("prayers.play")}
+              <span aria-hidden className="tabular-nums">
+                {clock(duration)}
+              </span>
+            </>
           )}
-          {/* Why it cannot play, in the line's own middle, never with a button that does nothing. A long
-              one takes a second row of the box, never more room. */}
-          <span aria-live="polite" className={cn("text-center leading-[14px] text-paper/70", why && "line-clamp-2 min-w-0 px-2")}>
-            {why ? t(why) : null}
+        </button>
+      )}
+      <div className="chant-player">
+        {/* Its ground is a part of its own, so the button can open into it (lib/chants/fold.ts). */}
+        <span aria-hidden className="dock-ground" />
+        {/* Heard once: the region's own name already says what plays. */}
+        <div aria-hidden className="dock-now">
+          <ChantIcon cover={now.cover} size="tile" className="aspect-[4/5] w-10 shrink-0 rounded-[8px]" />
+          <span className="min-w-0">
+            <span className="block text-ui font-semibold leading-[1.3] text-ink">{now.title}</span>
+            <span className="ui-caption block">{now.by}</span>
           </span>
-          {why ? <StillLine /> : null}
         </div>
-        <span className="w-[42px] shrink-0">{left}</span>
-      </div>
-      <Transport
-        playing={chant.playing}
-        onToggle={chant.toggle}
-        onSkip={skipBy}
-        canPlay={loaded || chant.availability === "playable"}
-        canSkip={loaded}
-        busy={chant.availability === "checking"}
-        size="var(--dock-play)"
-        steps={steps}
-        className="dock-mid min-w-0"
-      />
-      <div className="dock-end flex items-center justify-end gap-1">
+        {/* Where it is, its two times at the line's ends, in a box 44px tall for a thumb. First in the order a keyboard and
+            a screen reader meet it, as a phone draws it over the controls. */}
+        <div className="dock-line">
+          <span className="text-end">
+            <bdi dir="ltr">{clock(current)}</bdi>
+          </span>
+          <div className="flex h-11 min-w-0 flex-1 items-center">
+            {loaded && !why ? (
+              <Slider
+                value={current}
+                max={duration > 0 ? duration : 0}
+                step={5}
+                onChange={(at) => seek(at)}
+                label={t("player.position")}
+                valueText={`${clock(current)} / ${clock(duration)}`}
+                className="min-w-0 flex-1"
+              />
+            ) : (
+              // The same line, still: nothing is playing here to move it.
+              <StillLine />
+            )}
+            {/* Why it cannot play, in the line's own middle. A long one takes a second row of the box, never more room. */}
+            <span aria-live="polite" className={cn("text-center leading-[15px]", why && "line-clamp-2 min-w-0 px-2")}>
+              {why ? t(why) : null}
+            </span>
+            {why ? <StillLine /> : null}
+          </div>
+          <span>
+            <bdi dir="ltr">{left}</bdi>
+          </span>
+        </div>
+        <Transport
+          playing={chant.playing}
+          onToggle={chant.toggle}
+          onSkip={skipBy}
+          canPlay={loaded || !cannot}
+          canSkip={loaded}
+          busy={chant.availability === "checking"}
+          size="var(--dock-play)"
+          steps={steps}
+          className="dock-mid"
+        />
+        <div className="dock-end">
+          <button
+            type="button"
+            onClick={() => setLoopMode(looping ? "off" : "inf")}
+            disabled={!loaded}
+            aria-pressed={looping}
+            aria-label={t("prayers.audio.loop")}
+            className={cn("ui-icon tap-press relative disabled:opacity-35", !looping && "text-quiet")}
+          >
+            <Repeat size={20} />
+            {/* On: a dot under the mark, as a music player says it. */}
+            <span aria-hidden className={cn("absolute bottom-1 h-1 w-1 rounded-full bg-ink", looping ? "opacity-100" : "opacity-0")} />
+          </button>
+          <VolumeControl className="shrink-0" />
+        </div>
+        {/* The whole player, over the page (components/player/NowPlayingSheet.tsx). */}
         <button
           type="button"
-          onClick={() => setLoopMode(looping ? "off" : "inf")}
+          onClick={() => openNowPlaying()}
           disabled={!loaded}
-          aria-pressed={looping}
-          aria-label={t("prayers.audio.loop")}
-          className={cn(
-            "tap-press relative grid h-11 w-11 shrink-0 place-items-center rounded-full motion-safe:transition-colors disabled:opacity-35",
-            looping ? "text-paper" : "text-paper/60 hover:text-paper",
-          )}
+          aria-label={`${t("prayers.nowPlaying")}: ${now.title}`}
+          className="dock-open ui-icon tap-press disabled:opacity-35"
         >
-          <Repeat size={20} />
-          {/* On: a dot under the mark, as a music player says it. */}
-          <span aria-hidden className={cn("absolute bottom-1 h-1 w-1 rounded-full bg-paper", looping ? "opacity-100" : "opacity-0")} />
+          <Expand size={20} />
         </button>
-        <VolumeControl className="shrink-0" />
       </div>
     </div>
   );

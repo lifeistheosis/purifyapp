@@ -36,3 +36,8 @@ export function openedInLanguage(search: string): string | null {
 export function openedToPlay(search: string): boolean {
   return new URLSearchParams(search).get(STEP_PLAY) === "1";
 }
+
+/** The name a chant's icon travels under, from where it is pressed into its own page and back (lib/ui/routeMotion.ts). */
+export function chantCarry(slug: string): string {
+  return `chant:${slug}`;
+}

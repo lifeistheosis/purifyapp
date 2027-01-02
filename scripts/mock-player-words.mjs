@@ -117,9 +117,9 @@ async function pause(page) {
   return before !== null;
 }
 
-/** Play in the chant's dock, once the live list has lit it. */
+/** Play, the chant's page's one button (2.2, N49), once the live list has lit it. */
 async function playFromDock(page) {
-  const playButton = page.locator('[data-chant-control="dock"] button.bg-accent').first();
+  const playButton = page.locator(".chant-begin").first();
   await playButton.waitFor({ timeout: 20000 });
   for (let i = 0; i < 40 && (await playButton.isDisabled()); i++) await sleep(250);
   await playButton.tap();
@@ -192,7 +192,7 @@ const light = (page, root) =>
     await page.locator('[data-chant-control="words-view"] [role="radio"]').nth(2).tap();
     await sleep(3500);
     // Paused as a reader pauses it, in the dock: the line being sung stays lit where it stopped.
-    await page.locator('[data-chant-control="dock"] button.bg-accent').first().tap();
+    await page.locator(".chant-player button.bg-accent").first().tap();
     await sleep(1200);
     const now = await light(page, '[data-sung-look="page"]');
     check(now.lit && now.back && now.pairs > 0, `a line lit, the rest quiet, each word over its sound (${now.pairs} sounds)`, `the page's lines stand ${JSON.stringify(now)}`);

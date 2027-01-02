@@ -58,7 +58,7 @@ describe("Gate 3c's in-page cuts and jumps, each moved (Updates 85)", () => {
     expect(sheet).toMatch(/\(\) => \{\s*if \(live\) setCouncils\(\[\]\);\s*\},\s*\);/);
     expect(sheet).toContain('<Sheet open onClose={onClose} title={title} desktop bodyClassName="earn-sheet">');
     // Every card that opens it, Settings' row, the reading-mode page and the Bible's sheet, opens this one.
-    for (const file of ["components/settings/ReadingModePages.tsx", "components/settings/ReadingModeGallery.tsx", "components/reader/ReadingModeChips.tsx"]) {
+    for (const file of ["components/settings/ReadingModePages.tsx", "components/settings/ReadingModeGallery.tsx", "components/reader/settings/Looks.tsx"]) {
       expect(read(file), file).toContain("<EarnSheet goal={goal} locked={locked} onClose={() => setGoal(null)} />");
     }
   });

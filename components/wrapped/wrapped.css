@@ -7,6 +7,8 @@
  --side: calc(var(--spacing) * 5);
  /* The words' own room, which every scene keeps, so that no picture moves for them. Larger letters take more of it. */
  --words: calc(176px * var(--letters, 1));
+ /* Under their film the words begin so much higher: more is said and done there than under any other picture. */
+ --lift: 60px;
  position: fixed;
  inset: 0;
  z-index: 58;
@@ -40,7 +42,7 @@ html[data-reading-mode="parchment"] .wrapped.dark-island {
  pointer-events: none;
 }
 /* It goes as it came, and the page under it comes through. */
-.wrapped[data-leaves] {
+.wrapped[data-closing] {
  opacity: 0;
  pointer-events: none;
  transition: opacity 260ms var(--ease-house);
@@ -109,8 +111,8 @@ html[dir="rtl"] .wrapped .ui-track b {
  width: 100%;
  max-width: 560px;
  min-height: 0;
- margin-inline: auto;
- padding: 0 var(--side) calc(var(--spacing) * 3);
+ margin: calc(var(--lift) * -1) auto 0;
+ padding: var(--lift) var(--side) calc(var(--spacing) * 3);
  overflow-y: auto;
  scrollbar-width: none;
 }
@@ -132,9 +134,49 @@ html[dir="rtl"] .wrapped .ui-track b {
  line-height: 1.45;
  text-wrap: pretty;
 }
-/* The last scene's own button, and what stands in its place once the look is worn. */
+/* What is done in a scene: one full button, or what stands in its place once the look is worn. */
 .wrapped-end {
  margin-top: calc(var(--spacing) * 4);
+}
+/* The film: a line for each state in one place, so that nothing under it moves, the one choice, and the two ways out. */
+.wrapped-lines {
+ display: grid;
+}
+.wrapped-lines > .wrapped-line {
+ grid-area: 1 / 1;
+ transition: opacity 260ms var(--ease-house);
+}
+.wrapped-lines > [aria-hidden] {
+ opacity: 0;
+}
+.wrapped-choice {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: calc(var(--spacing) * 4);
+ width: 100%;
+ min-height: 44px;
+ margin-top: calc(var(--spacing) * 2);
+ font-size: calc(17px * var(--fit, 1));
+ line-height: 1.3;
+ text-align: start;
+}
+.wrapped-out {
+ display: flex;
+ flex-wrap: wrap;
+ gap: calc(var(--spacing) * 2);
+ margin-top: calc(var(--spacing) * 3);
+}
+.wrapped-out > .ui-full {
+ flex: 1 1 auto;
+}
+.wrapped-out > .ui-quiet {
+ flex: 0 1 auto;
+ min-width: 104px;
+ font-size: 17px;
+}
+.wrapped-choice + .wrapped-out {
+ margin-top: calc(var(--spacing) * 2);
 }
 .wrapped-worn {
  display: flex;
@@ -157,6 +199,11 @@ html[dir="rtl"] .wrapped .ui-track b {
  position: absolute;
  inset: 0;
 }
+.wrapped-overs > [data-framed] {
+ --box-k: var(--film-k);
+ --box-x: var(--film-x);
+ --box-y: var(--film-y);
+}
 .wrapped-over {
  position: absolute;
  left: calc(var(--box-x, 0px) + var(--x) * var(--box-k, 1px));
@@ -168,6 +215,115 @@ html[dir="rtl"] .wrapped .ui-track b {
 .wrapped-over > svg {
  width: 100%;
  height: 100%;
+}
+/* Their film in its wall: as it is made, and then as it plays. */
+.wrapped-window {
+ position: absolute;
+ inset: 0;
+ overflow: hidden;
+ background: var(--page);
+ pointer-events: auto;
+}
+.wrapped-window :is(canvas, video, img) {
+ position: absolute;
+ inset: 0;
+ width: 100%;
+ height: 100%;
+}
+.wrapped-window > video {
+ opacity: 0;
+ transition: opacity 260ms var(--ease-house);
+}
+.wrapped-window > video[data-there] {
+ opacity: 1;
+}
+.wrapped-window > .ui-icon {
+ position: absolute;
+ inset: 0;
+ margin: auto;
+}
+.wrapped-made {
+ position: absolute;
+ inset: auto 8px 8px;
+}
+.wrapped .wrapped-made b {
+ transform: scaleX(var(--share, 0));
+}
+/* And over the whole screen: it grows out of its window, and goes back into it. The ground is the film's own. */
+.wrapped-large {
+ position: absolute;
+ inset: 0;
+ z-index: 1;
+ display: grid;
+ place-items: center;
+ animation: wrapped-stays 320ms linear both;
+}
+.wrapped-large::before {
+ content: "";
+ position: absolute;
+ inset: 0;
+ background: var(--page);
+ animation: wrapped-ground 260ms var(--ease-house) both;
+}
+.wrapped-large > .wrapped-window {
+ position: relative;
+ inset: auto;
+ width: min(100%, 100vh * 9 / 16);
+ width: min(100%, 100dvh * 9 / 16);
+ aspect-ratio: 9 / 16;
+ animation: wrapped-grows 320ms var(--ease-house) both;
+}
+.wrapped-large > .wrapped-window > .ui-icon {
+ width: 64px;
+ height: 64px;
+}
+.wrapped-large > .ui-icon {
+ position: absolute;
+ top: calc(var(--inset-top, 0px) + 17px);
+ inset-inline-end: calc(var(--side) - 11px);
+}
+.wrapped-large[data-goes] {
+ pointer-events: none;
+ animation: wrapped-sinks 280ms linear both;
+}
+.wrapped-large[data-goes]::before {
+ animation: wrapped-ground 240ms var(--ease-house) reverse both;
+}
+.wrapped-large[data-goes] > .wrapped-window {
+ animation: wrapped-grows 280ms cubic-bezier(0.64, 0, 0.78, 0) reverse both;
+}
+@keyframes wrapped-stays {
+ from,
+ to {
+  visibility: visible;
+ }
+}
+@keyframes wrapped-sinks {
+ from,
+ 70% {
+  opacity: 1;
+ }
+ to {
+  opacity: 0;
+ }
+}
+@keyframes wrapped-ground {
+ from {
+  opacity: 0;
+ }
+}
+@keyframes wrapped-grows {
+ from {
+  transform: translate3d(var(--dx), var(--dy), 0) scale(var(--s));
+ }
+ to {
+  transform: translate3d(0, 0, 0) scale(1);
+ }
+}
+.wrapped[data-still] .wrapped-large,
+.wrapped[data-still] .wrapped-large::before,
+.wrapped[data-still] .wrapped-large > .wrapped-window {
+ animation: none;
 }
 .wrapped-verse {
  display: flex;
@@ -198,7 +354,10 @@ html[dir="rtl"] .wrapped .ui-track b {
 }
 .wrapped-words > .wrapped-say[data-goes] {
  position: absolute;
- inset: 0 var(--side) auto;
+ inset: var(--lift) var(--side) auto;
+}
+.wrapped-words > .wrapped-say[data-framed] {
+ margin-top: calc(var(--lift) * -1);
 }
 /* From as far as they had come: who taps on at once never sees them flash. */
 @keyframes wrapped-goes {
@@ -231,6 +390,7 @@ html[dir="rtl"] .wrapped .ui-track b {
 /* On its side, and on a tablet: the picture at the start side, the words beside it. */
 @media (min-aspect-ratio: 1/1) {
  .wrapped {
+  --lift: 0px;
   grid-template-rows: auto minmax(0, 1fr);
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
  }
@@ -244,6 +404,9 @@ html[dir="rtl"] .wrapped .ui-track b {
  .wrapped-words {
   align-self: center;
   max-height: 100%;
-  margin-inline: 0 auto;
+  margin: 0 auto 0 0;
+ }
+ html[dir="rtl"] .wrapped-words {
+  margin: 0 0 0 auto;
  }
 }
