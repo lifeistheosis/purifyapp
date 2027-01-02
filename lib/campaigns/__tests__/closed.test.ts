@@ -35,8 +35,6 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const calls: string[] = [];
@@ -50,10 +48,10 @@ vi.mock("@/lib/api/client", () => ({
 import CampaignDetailPage from "@/app/(app)/campaigns/detail/page";
 import MyCampaignsPage from "@/app/(app)/campaigns/mine/page";
 import NewCampaignPage from "@/app/(app)/campaigns/new/page";
+import TonightPage from "@/app/(app)/campaigns/nine/page";
 import CampaignsPage from "@/app/(app)/campaigns/page";
 import CampaignRulesPage from "@/app/(app)/campaigns/rules/page";
-import { PrayTogether } from "@/components/community/PrayTogether";
-import { MessagesProvider } from "@/components/i18n/MessagesProvider";
+import { askForBoard, askForCampaign, forgetAnswers, readBoard, takeCampaign } from "@/lib/campaigns/answers";
 import { CARRIED_KEY, carry, type CarriedCampaign } from "@/lib/campaigns/carried";
 import {
   addPicture,
@@ -78,10 +76,10 @@ import {
   writeNote,
 } from "@/lib/campaigns/client";
 import { CAMPAIGNS_OPENING, __setCampaignsOpening, campaignsEnabled, campaignsInBuild, julyCampaignRoutes } from "@/lib/campaigns/flags";
-import { __forgetCampaignsOpen, campaignsOpenNow, subscribeCampaignsOpen } from "@/lib/campaigns/useCampaignsOpen";
+import { __forgetCampaignsOpen, campaignsAnswerForSwitchNow, campaignsOpenNow, subscribeCampaignsOpen } from "@/lib/campaigns/useCampaignsOpen";
 import { campaignUpkeep } from "@/lib/campaigns/useCampaignUpkeep";
 import { keepExpiry, readCarried, updateCarried, writeCarried } from "@/lib/campaigns/useCarried";
-import { getMessages } from "@/lib/i18n";
+import { halfShown, prayDoor } from "@/lib/community/halves";
 import { todayKey } from "@/lib/rhythm/dayKey";
 
 const ROOT = process.cwd();
@@ -119,6 +117,7 @@ function deviceHolding(): { store: Map<string, string>; writes: string[] } {
 
 beforeEach(() => {
   calls.length = 0;
+  forgetAnswers();
   __forgetCampaignsOpen();
   __setCampaignsOpening("closed");
 });
@@ -170,6 +169,7 @@ describe("closed: the pages", () => {
     "app/(app)/campaigns/detail/page.tsx": CampaignDetailPage,
     "app/(app)/campaigns/new/page.tsx": NewCampaignPage,
     "app/(app)/campaigns/mine/page.tsx": MyCampaignsPage,
+    "app/(app)/campaigns/nine/page.tsx": TonightPage,
     "app/(app)/campaigns/rules/page.tsx": CampaignRulesPage,
   };
   const PAGES = Object.keys(RUN);
@@ -194,7 +194,8 @@ describe("closed: the pages", () => {
       // The first thing the page does.
       const body = src.slice(src.indexOf("export default function"));
       const first = body.slice(body.indexOf("{") + 1).trim();
-      expect(first.startsWith("if (!campaignsInBuild()) notFound();"), file).toBe(true);
+      // Tonight's prayer waits for a priest's word besides (lib/campaigns/nine.ts).
+      expect(first, file).toMatch(/^if \((?:!NINE_HERE \|\| )?!campaignsInBuild\(\)\) notFound\(\);/);
       // And it does: the page's own function, run as the server runs it.
       let thrown: unknown = null;
       try {
@@ -251,6 +252,11 @@ describe("closed: the device", () => {
     expect((await removePicture(ID, ID)).ok).toBe(false);
     expect((await reportPicture(ID, ID, "picture", null)).ok).toBe(false);
     await campaignUpkeep(true);
+    // And what the pages of Pray together ask ahead, as the finger lands on a door to them (2.1, lib/campaigns/answers.ts).
+    askForBoard();
+    void askForCampaign(ID);
+    expect(await takeCampaign(ID)).toEqual({ state: "missing" });
+    expect((await readBoard("reader-1").whole).state).toBe("error");
     expect(calls).toEqual([]);
   });
 
@@ -292,20 +298,12 @@ describe("closed: the device", () => {
 });
 
 describe("closed: the doors", () => {
-  it("draw nothing of campaigns in Pray together", () => {
-    const messages = getMessages("en");
-    const el = createElement(
-      MessagesProvider,
-      { locale: "en", messages } as Parameters<typeof MessagesProvider>[0],
-      createElement(PrayTogether, { signedIn: true, campaign: null }),
-    );
-    const html = renderToStaticMarkup(el);
-    // The prayer wall stood here until 1.9 and is gone (his "wall B"): closed, Pray together draws nothing at all.
-    expect(html).not.toContain("data-prayer-wall");
-    expect(html).not.toContain("data-campaigns");
-    expect(html).not.toContain("data-campaign-card");
-    expect(html).not.toMatch(/\/campaigns/);
-    expect(html).not.toContain(messages["community.prayerCampaigns"]);
+  it("draw nothing of campaigns in Community: no switch, and the conversations whatever the address asks for", () => {
+    // Until 2.1 the half was drawn and had nothing in it. Now what is behind the door is drawn by the door alone
+    // (lib/community/halves.ts; prayAndTalk.test.ts tries it on the real page).
+    const door = prayDoor({ campaigns: campaignsAnswerForSwitchNow(), placeKept: false });
+    expect([campaignsAnswerForSwitchNow(), door, halfShown("pray", door)]).toEqual([false, "none", "talk"]);
+    expect(code("components/community/CommunityClient.tsx").match(/<PrayBoard\b/g)).toHaveLength(1);
     expect(calls).toEqual([]);
   });
 
@@ -315,6 +313,7 @@ describe("closed: the doors", () => {
     const open = code("lib/campaigns/useCampaignsOpen.ts");
     expect(open).toMatch(/export function subscribeCampaignsOpen\(cb: \(\) => void\): \(\) => void \{\s*if \(!campaignsInBuild\(\)\) return \(\) => \{\};/);
     expect(open).toMatch(/export function campaignsOpenNow\(\): boolean \{\s*return campaignsInBuild\(\) && answer === true;/);
+    expect(open).toMatch(/export function campaignsAnswerForSwitchNow\(\): boolean \| null \{\s*return campaignsInBuild\(\) \? readAnswerOrKnownNo\(\) : false;/);
     // The carried list: nothing in a closed build.
     const carried = code("lib/campaigns/useCarried.ts");
     expect(carried).toContain('if (typeof window === "undefined" || !campaignsInBuild()) return EMPTY;');
@@ -322,7 +321,8 @@ describe("closed: the doors", () => {
 
     // Each screen that carries something of campaigns, and the gate it stands behind.
     const doors: Record<string, RegExp> = {
-      "components/campaigns/PrayTogetherCampaigns.tsx": /const open = useCampaignsOpen\(\);\s*return open \? <Campaigns signedIn=\{signedIn\} \/> : null;/,
+      "components/community/CommunityClient.tsx":
+        /const campaignsOpen = useCampaignsAnswerForSwitch\(\);[\s\S]*const door = prayDoor\(\{ campaigns: campaignsOpen, placeKept \}\);[\s\S]*const half = halfShown\(asked, door\);[\s\S]*const praying = half === "pray"[\s\S]*\{praying \?[^<]*<PrayBoard \/>/,
       "components/campaigns/CampaignNames.tsx": /const list = useCarried\(\);[\s\S]*if \(now\.length === 0 && asking\.length === 0 && !notice\) return null;/,
       "components/prayers/PrayerRuleReader.tsx": /const carriedList = useCarried\(\);/,
       // You and the account's list carried a Prayer campaigns row until 2.0, which went at his word (2026-11-29).
@@ -341,7 +341,7 @@ describe("closed: the doors", () => {
       for (const e of readdirSync(join(ROOT, dir), { withFileTypes: true })) {
         const rel = `${dir}/${e.name}`;
         if (e.isDirectory()) {
-          if (e.name === "__tests__" || rel === "components/campaigns" || rel === "app/(app)/campaigns" || rel === "app/api/campaigns" || rel === "components/admin") continue;
+          if (e.name === "__tests__" || rel === "components/campaigns" || rel === "components/community/pray" || rel === "app/(app)/campaigns" || rel === "app/api/campaigns" || rel === "components/admin") continue;
           walk(rel);
         } else if (/\.tsx?$/.test(e.name) && /["'`]\/(?:api\/)?campaigns\b/.test(code(rel))) naming.push(rel);
       }
@@ -350,7 +350,7 @@ describe("closed: the doors", () => {
     walk("app");
     expect(naming.filter((f) => !KNOWN.has(f))).toEqual([]);
     // The menu's row waits for campaigns to be open to everyone, never to testers alone.
-    expect(code("components/nav/DiscoverDropdown.tsx")).toContain('...(campaignsEnabled() ? [{ key: "campaigns", href: "/campaigns" }] : []),');
+    expect(code("components/nav/DiscoverDropdown.tsx")).toContain('...(campaignsEnabled() ? [{ key: "campaigns", href: "/campaigns", label: "community.prayTogether" }] : []),');
   });
 });
 

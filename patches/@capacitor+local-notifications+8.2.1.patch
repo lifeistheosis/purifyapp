@@ -1,0 +1,50 @@
+diff --git a/node_modules/@capacitor/local-notifications/android/src/main/java/com/capacitorjs/plugins/localnotifications/TimedNotificationPublisher.java b/node_modules/@capacitor/local-notifications/android/src/main/java/com/capacitorjs/plugins/localnotifications/TimedNotificationPublisher.java
+index 0a5c0ad..6bf8266 100644
+--- a/node_modules/@capacitor/local-notifications/android/src/main/java/com/capacitorjs/plugins/localnotifications/TimedNotificationPublisher.java
++++ b/node_modules/@capacitor/local-notifications/android/src/main/java/com/capacitorjs/plugins/localnotifications/TimedNotificationPublisher.java
+@@ -46,6 +46,9 @@ public class TimedNotificationPublisher extends BroadcastReceiver {
+         NotificationStorage storage = new NotificationStorage(context);
+         JSObject notificationJson = storage.getSavedNotificationAsJSObject(Integer.toString(id));
+         LocalNotificationsPlugin.fireReceived(notificationJson);
++        // Purify (patches/@capacitor+local-notifications+8.2.1.patch): one that comes again each evening is said again each
++        // evening. While yesterday's still lay among the phone's notices, today's took its place without a sound (alert once).
++        if (intent.getStringExtra(CRON_KEY) != null) notificationManager.cancel(id);
+         notificationManager.notify(id, notification);
+         if (!rescheduleNotificationIfNeeded(context, intent, id)) {
+             storage.deleteNotification(Integer.toString(id));
+@@ -71,12 +74,22 @@ public class TimedNotificationPublisher extends BroadcastReceiver {
+                 flags = flags | PendingIntent.FLAG_MUTABLE;
+             }
+             PendingIntent pendingIntent = PendingIntent.getBroadcast(context, id, clone, flags);
++            // Purify: where the notice asked for it, every evening wakes a sleeping phone, as the first one does
++            // (LocalNotificationManager.setExactIfPossible) and as the plugin's own version 9 has it. Without it the second
++            // evening waited until somebody picked the phone up.
++            boolean wakes = wakesThePhone(context, id);
+             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
+                 Logger.warn(
+                     "Capacitor/LocalNotification",
+                     "Exact alarms not allowed in user settings.  Notification scheduled with non-exact alarm."
+                 );
+-                alarmManager.set(AlarmManager.RTC, trigger, pendingIntent);
++                if (wakes) {
++                    alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, trigger, pendingIntent);
++                } else {
++                    alarmManager.set(AlarmManager.RTC, trigger, pendingIntent);
++                }
++            } else if (wakes) {
++                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, trigger, pendingIntent);
+             } else {
+                 alarmManager.setExact(AlarmManager.RTC, trigger, pendingIntent);
+             }
+@@ -87,4 +100,11 @@ public class TimedNotificationPublisher extends BroadcastReceiver {
+ 
+         return false;
+     }
++
++    /** Purify: whether the notice was laid with allowWhileIdle, from what the phone keeps of it. */
++    private boolean wakesThePhone(Context context, int id) {
++        JSObject notification = new NotificationStorage(context).getSavedNotificationAsJSObject(Integer.toString(id));
++        JSObject schedule = notification == null ? null : notification.getJSObject("schedule");
++        return schedule != null && Boolean.TRUE.equals(schedule.getBoolean("allowWhileIdle", false));
++    }
+ }

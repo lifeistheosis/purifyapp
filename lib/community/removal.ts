@@ -42,7 +42,7 @@ export const REMOVAL_REASON_WORDS: Readonly<Record<RemovalReason, string>> = {
 export const REMOVED_YOUR_KEY: Readonly<Record<RemovalTarget, string>> = {
   post: "community.removedYour.post",
   reply: "community.removedYour.reply",
-  campaign: "community.removedYour.campaign",
+  campaign: "prayNew.removed",
   picture: "community.removedYour.picture",
   comment: "community.removedYour.comment",
   shared_page: "community.removedYour.sharedPage",

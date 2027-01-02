@@ -45,7 +45,7 @@ function inside(row: ts.JsxElement): { words: boolean; whole: boolean; text: boo
       const open = ts.isJsxElement(k) ? k.openingElement : k;
       if (has(classOf(open), "ui-words") || has(classOf(open), "flex-1")) out.words = true;
       // A part with its own file says its own classes: a mark beside the words, or the words.
-      else if (/^[A-Z]/.test(open.tagName.getText()) && ts.isJsxSelfClosingElement(k) && /^(Words|Said|RowInside)$/.test(open.tagName.getText())) out.whole = false;
+      else if (/^[A-Z]/.test(open.tagName.getText()) && ts.isJsxSelfClosingElement(k) && /^(Words|Said|RowInside|PersonInside)$/.test(open.tagName.getText())) out.whole = false;
       else if (ts.isJsxElement(k) && /^[a-z]/.test(open.tagName.getText()) && open.tagName.getText() !== "svg") out.text = true;
     }
   };

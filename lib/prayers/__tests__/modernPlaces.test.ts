@@ -3,11 +3,12 @@ import path from "node:path";
 
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { CAMPAIGN_PRAYERS } from "@/lib/campaigns/model";
+import type { CarriedCampaign } from "@/lib/campaigns/carried";
+import { CAMPAIGN_PRAYERS, type PrayerRef } from "@/lib/campaigns/model";
 import { campaignPrayerText } from "@/lib/campaigns/prayerTexts";
-import { inModernEnglish } from "@/lib/campaigns/useCampaignPrayer";
+import { closePage, openPage, put, settle, shows } from "@/lib/community/__tests__/standIn";
 import { LOCALES } from "@/lib/i18n/locales";
 import { DEPARTED_PRAYER, DEPARTED_PRAYER_MODERN, LIVING_KEY, LIVING_MODERN, departedIn, departedPrayer, livingLine } from "@/lib/prayers/commemoration";
 import type { PrayerEnglish } from "@/lib/prayers/english";
@@ -18,9 +19,10 @@ import type { Rule } from "@/lib/prayers/types";
  * 2.1's note tells a reader that modern English is in every prayer, and
  * Settings says it too. The rules, the Hours, the Akathist and the lessons
  * followed the choice (modernEnglish.test.ts); the words over the reader's own
- * living and departed, which stand inside those same prayers and on a prayer
- * campaign's page, did not, nor did that page's psalm, nor the sheet a prayer
- * of Your rule opens. Held here: the words, and every place that shows them.
+ * living and departed, which stand inside those same prayers and on the page
+ * of somebody who is asked for, did not, nor did the prayer that goes with that
+ * name, nor the sheet a prayer of Your rule opens. Held here: the words, and
+ * every place that shows them.
  */
 
 const chosen = vi.hoisted(() => ({ english: "traditional" as "traditional" | "modern", locale: "en" }));
@@ -146,48 +148,66 @@ describe("Those I pray for, inside a prayer", () => {
   });
 });
 
-describe("a prayer campaign's own page", () => {
-  it("shows its psalm as the reader prays it: the overlay's words, and our line before its own printing's", async () => {
+describe("somebody who is asked for on Pray together", () => {
+  afterEach(closePage);
+
+  /** The longer prayer that goes with the name, as the prayers that carry it show it: since 2.1 it stands there alone. */
+  async function longer(prayer: PrayerRef, english: PrayerEnglish): Promise<string> {
+    chosen.english = english;
+    openPage("/prayers/morning/");
+    const { CampaignPrayerSteps } = await import("@/components/campaigns/CampaignPrayerSteps");
+    const carried = { id: "c1", name: "Maria", title: "For Maria", forWhom: "living", prayer, until: "2099-12-31" } as unknown as CarriedCampaign;
+    await put(createElement(CampaignPrayerSteps, { campaigns: [carried], ruleHas: () => false, contentLang: "en" }));
+    for (let n = 0; n < 50 && !shows(); n++) await settle();
+    const said = shows();
+    await closePage();
+    return said;
+  }
+  const line = (text: string) => text.split("\n").find((l) => l.trim())!.trim();
+
+  it("has the prayer that goes with the name said in the English the reader picked, and a psalm of the Bible in the Bible's", async () => {
     let fromTheBook = 0;
     for (const known of CAMPAIGN_PRAYERS) {
       const found = campaignPrayerText(known)!;
       const file = known.rule === "psalter" ? undefined : modernFileFor(known.rule);
       const overlay = file ? await MODERN_FILES[file]() : undefined;
-      const shown = inModernEnglish(found, overlay);
+      const modern = overlay?.prayers[known.id].text;
+      const [printed, picked] = [await longer(known, "traditional"), await longer(known, "modern")];
+      expect(printed, known.id).toContain(line(found.prayer.text!));
       if (!file) {
-        // A psalm from the Bible keeps the Bible's English, as it does in the prayers.
-        expect(shown, known.id).toBe(found);
+        expect(picked, known.id).toBe(printed);
         continue;
       }
       fromTheBook += 1;
-      expect(shown.prayer.text, known.id).toBe(overlay!.prayers[known.id].text);
-      expect(shown.prayer.text, known.id).not.toBe(found.prayer.text);
-      expect(shown.prayer.id).toBe(known.id);
-      expect(shown.source, known.id).toBe(`${SPEC.sourceLead} ${found.source}`);
+      expect(modern, known.id).not.toBe(found.prayer.text);
+      expect(picked, known.id).not.toBe(printed);
+      for (const said of modern!.split("\n").filter((l) => l.trim())) expect(picked, known.id).toContain(said.trim());
+      // Ours is said before its own printing.
+      expect(overlay!.source.startsWith(`${SPEC.sourceLead} ${found.source}`), known.id).toBe(true);
       expect(read<Rule>(`data/prayers/${file}`).source.startsWith(found.source), known.id).toBe(true);
     }
     // The Trisagion and Psalms 26, 50 and 90.
     expect(fromTheBook).toBe(4);
   });
 
-  it("stands as printed for a reader who has not picked Modern", () => {
-    const found = campaignPrayerText({ rule: "protection", id: "psalm-90" })!;
-    expect(inModernEnglish(found, undefined)).toBe(found);
-  });
-
-  it("reads the reader's choice for the prayer, its source and our line over the living", () => {
-    const page = src("components/campaigns/CampaignPage.tsx");
+  it("has the one short prayer on their page in it too, with its source and our line over the living", () => {
+    const page = src("components/community/pray/PrayerPage.tsx");
     expect(page).toMatch(/const \[english\] = usePrayerEnglish\(\);/);
     expect(page).toMatch(/departedPrayer\(\[name\], english\)/);
     expect(page).toMatch(/\{departedIn\(english\)\.source\}/);
     expect(page).toMatch(/livingLine\(t\("prayers\.commemorate\.living"\), locale, english\)/);
-    expect(src("lib/campaigns/useCampaignPrayer.ts")).toMatch(/known\.rule !== "psalter" \? modernFileFor\(known\.rule\) : undefined/);
+  });
+
+  it("and so has the prayer that everyone says at nine, in the language they read", () => {
+    const nine = src("components/community/pray/NinePage.tsx");
+    expect(nine).toMatch(/useInReadersLanguage<Rule>\(rule, RULE_FILES\[FILE\], FILE\)/);
+    expect(nine).toMatch(/useModernRule\(read\.value, FILE, read\.coming \? "" : read\.lang\)/);
   });
 });
 
 describe("every screen that shows the prayer book's words", () => {
   /** What reads them: the library, a campaign's prayer, the prayer for the departed, our line over the living, a lesson's quoted prayer, the files themselves. */
-  const READS = /\blibraryRules?\(|campaignPrayerText\(|useCampaignPrayer\(|departedPrayer\(|commemorate\.living|\blesson\.prayer\b|data\/prayers\/(?:rules|hours|akathists|learning)\/[a-z-]+\.json"/;
+  const READS = /\blibraryRules?\(|campaignPrayerText\(|departedPrayer\(|commemorate\.living|\blesson\.prayer\b|data\/prayers\/(?:rules|hours|akathists|learning)\/[a-z-]+\.json"/;
   /** How each keeps the reader's English. */
   const FOLLOWS = /\b(?:useModernOverlays|useModernRule|useModernLessonPrayer|usePrayerEnglish)\(/;
   /** Screens that draw a prayer's name and none of its words: a list names a prayer as the book does. */
@@ -206,8 +226,8 @@ describe("every screen that shows the prayer book's words", () => {
     // The places there are today. A new one joins the list by following the choice.
     expect(readers).toEqual(
       expect.arrayContaining([
-        "components/campaigns/CampaignPage.tsx",
         "components/campaigns/CampaignPrayerSteps.tsx",
+        "components/community/pray/PrayerPage.tsx",
         "components/prayers/LessonView.tsx",
         "components/prayers/mine/MyRuleBuilder.tsx",
         "components/prayers/mine/MyRuleReader.tsx",

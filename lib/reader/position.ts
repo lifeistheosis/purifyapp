@@ -17,6 +17,13 @@
 // (lib/saints/paragraphInView.ts, lib/ui/readingPlace.ts KEPT_AT), the one a
 // return lands on. A value saved before this has no paragraph: the chapter's
 // top, as it was. savedAt is a Date.now() epoch, for whichever copy is newer.
+//
+// A work whose lost pages were put back (2.1, lib/saints/restoredPlaces.ts)
+// has its later paragraphs on new numbers, and an old number is never a new
+// one, so a place kept before, here or on another device, is read as where
+// its words stand now.
+
+import { placeNow } from "@/lib/saints/restoredPlaces";
 
 const STORAGE_PREFIX = "purify.reader.position.";
 /**
@@ -70,7 +77,7 @@ export function loadPosition(
     ) {
       return null;
     }
-    return { sectionN: v.sectionN, paragraph: index(v.paragraph) ?? 0, savedAt: v.savedAt };
+    return placeNow(`${saintSlug}/${workSlug}`, { sectionN: v.sectionN, paragraph: index(v.paragraph) ?? 0, savedAt: v.savedAt });
   } catch {
     return null;
   }

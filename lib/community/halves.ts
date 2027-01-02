@@ -8,8 +8,9 @@
 // Talk together shows three words, All, Ask a Priest and Discussion, and
 // keeps Following, Scripture and the Fathers behind the sliders. The prayer
 // wall left the bar for Pray together, which campaigns joined in 1.9; then
-// the wall itself went (his word, 2026-11-10), and Pray together is prayer
-// campaigns alone, behind a door drawn only where they are open (prayDoor).
+// the wall itself went (his word, 2026-11-10), and Pray together is who is
+// asked for, and one prayer at nine (2.1, components/community/pray/), behind
+// a door drawn only where it is open (prayDoor).
 //
 // Pure, so the choices can be held by tests without a screen.
 
@@ -44,16 +45,12 @@ export function hashForHalf(half: CommunityHalf): string {
 
 /**
  * The door to Pray together, which is the switch between the two halves
- * (1.9). Since the prayer wall went, Pray together holds prayer campaigns
- * and nothing else, so its door is drawn only where there is something
- * behind it for this reader:
+ * (1.9). It is drawn only where Pray together is open for this reader:
  *
- *   "open"     Campaigns are open for this reader, or the app runs a campaign
- *              of its own. The switch is drawn.
- *   "waiting"  The server has not said yet whether campaigns are open for
- *              this reader. Nothing is drawn, and the switch's place is kept
- *              empty, so the page under it does not move when the switch
- *              comes.
+ *   "open"     It is open. The switch is drawn.
+ *   "waiting"  The server has not said yet whether it is. Nothing is drawn,
+ *              and on a phone the switch's place is kept empty, so the page
+ *              under it does not move when the switch comes.
  *   "shut"     The place was kept and the answer was no. The place closes.
  *   "none"     The answer was already no when the page was drawn: no switch
  *              and no place.
@@ -64,14 +61,12 @@ export function hashForHalf(half: CommunityHalf): string {
 export type PrayDoor = "open" | "waiting" | "shut" | "none";
 
 export function prayDoor(opts: {
-  /** Whether campaigns are open for this reader; null until the server has said (lib/campaigns/useCampaignsOpen.ts). */
+  /** Whether it is open for this reader; null until the server has said (lib/campaigns/useCampaignsOpen.ts). */
   campaigns: boolean | null;
-  /** The app runs a campaign of its own (lib/community/runningCampaign.ts). */
-  ownCampaign: boolean;
   /** This screen has kept the switch's place while it waited. */
   placeKept: boolean;
 }): PrayDoor {
-  if (opts.campaigns === true || opts.ownCampaign) return "open";
+  if (opts.campaigns) return "open";
   if (opts.campaigns === null) return "waiting";
   return opts.placeKept ? "shut" : "none";
 }

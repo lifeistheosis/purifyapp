@@ -3,15 +3,18 @@
 import { useId, type ReactNode } from "react";
 
 import { Check } from "@/components/ui/icons/Check";
+import { onRadioKeys } from "@/lib/ui/radioKeys";
 
 /**
- * One choice among a few, each a line to tick in a lit panel: how long a
- * campaign runs, what it is for, its psalm, how long a reader carries it, the
- * reason on a report (1.9). Drawn as the prayers to tick are
+ * One choice among a few, each a line to tick: how long a prayer is asked
+ * for, what it is for, the prayer that goes with the name, how long a reader
+ * carries it, the reason on a report (1.9). Drawn as the prayers to tick are
  * (components/prayers/PlaceChips.tsx), which the owner picked over a cloud of
  * pills (2026-10-29: never pills for a choice). There several may be ticked;
- * here one is, so it is a radio group to a screen reader and to the arrow
- * keys of a keyboard.
+ * here one is, so it is a radio group to a screen reader. On a keyboard the
+ * arrows go from line to line and Space or Enter takes the one they stand on:
+ * a choice may close the sheet it stands in, so it is never made on the way
+ * past.
  */
 export function TickLines<T extends string | number>({
   value,
@@ -38,23 +41,15 @@ export function TickLines<T extends string | number>({
             // One stop for the keyboard: the ticked line, or the first.
             tabIndex={on || (value === null && i === 0) ? 0 : -1}
             onClick={() => onChange(o.id)}
-            onKeyDown={(e) => {
-              const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
-              if (!step) return;
-              e.preventDefault();
-              const next = options[(i + step + options.length) % options.length];
-              onChange(next.id);
-              const lines = e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="radio"]');
-              lines?.[(i + step + options.length) % options.length]?.focus();
-            }}
-            className="ui-row set-link"
+            onKeyDown={(e) => onRadioKeys(e, options.length, i, () => {})}
+            className="ui-row"
           >
-            <span aria-hidden className="rule-tick" data-on={on ? "" : undefined}>
-              {on ? <Check size={12} /> : null}
+            <span aria-hidden className="ui-check" data-on={on ? "" : undefined}>
+              <Check size={13} />
             </span>
-            <span className="min-w-0 flex-1">
-              <span className="set-label">{o.label}</span>
-              {o.desc ? <span className="set-desc">{o.desc}</span> : null}
+            <span className="ui-words">
+              {o.label}
+              {o.desc ? <small>{o.desc}</small> : null}
             </span>
           </button>
         );
@@ -65,7 +60,7 @@ export function TickLines<T extends string | number>({
 
 /**
  * One line to tick, on its own: the family's blessing, the rules and the
- * Terms when a campaign is started, and the two lines a picture needs
+ * Terms where prayers are asked for, and the two lines a picture needs
  * (components/campaigns/CampaignPictures.tsx).
  *
  * `link` is for a line whose last words open something (the Terms of
@@ -81,11 +76,11 @@ export function TickBox({ on, onChange, children, link }: { on: boolean; onChang
     return (
       <div className="flex min-h-11 w-full items-start gap-3 py-2 text-start">
         <button id={id} type="button" role="checkbox" aria-checked={on} onClick={() => onChange(!on)} className="hit-44 flex-none">
-          <span aria-hidden className="rule-tick mt-0.5" data-on={on ? "" : undefined}>
-            {on ? <Check size={12} /> : null}
+          <span aria-hidden className="ui-check" data-on={on ? "" : undefined}>
+            <Check size={13} />
           </span>
         </button>
-        <label htmlFor={id} className="min-w-0 flex-1 cursor-pointer font-sans text-detail leading-relaxed text-ink">
+        <label htmlFor={id} className="min-w-0 flex-1 cursor-pointer font-sans text-ui leading-[1.45] text-ink">
           {children} {link}
         </label>
       </div>
@@ -93,10 +88,10 @@ export function TickBox({ on, onChange, children, link }: { on: boolean; onChang
   }
   return (
     <button type="button" role="checkbox" aria-checked={on} onClick={() => onChange(!on)} className="ui-row">
-      <span aria-hidden className="rule-tick mt-0.5" data-on={on ? "" : undefined}>
-        {on ? <Check size={12} /> : null}
+      <span aria-hidden className="ui-check" data-on={on ? "" : undefined}>
+        <Check size={13} />
       </span>
-      <span className="min-w-0 flex-1 font-sans text-detail leading-relaxed text-ink">{children}</span>
+      <span className="min-w-0 flex-1 font-sans text-ui leading-[1.45] text-ink">{children}</span>
     </button>
   );
 }

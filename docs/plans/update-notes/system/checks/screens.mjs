@@ -2,6 +2,7 @@
 import { sleep, still } from "./lib.mjs";
 import { community, DAY, ID, NOW } from "../../community/feed/checks/sample.mjs";
 import { PROFILES } from "../../community/profiles/checks/sample.mjs";
+import { ID as ASKED, praying } from "../../community/pray/checks/sample.mjs";
 const to = (y) => async (page) => { await page.evaluate((y) => scrollTo({ top: y < 0 ? document.documentElement.scrollHeight : y, behavior: "instant" }), y); await sleep(500); };
 /** A true tap on the first visible control whose name matches. */
 export const tapName = (re) => async (page) => {
@@ -43,7 +44,22 @@ export const COMMUNITY = [
   { id: "question", name: "A question a priest answered", to: `/community/?post=${ID.question}`, o: full },
   { id: "feast", name: "The saint of the day's post", to: `/community/?post=${ID.feast}`, o: full },
 ];
+/** Pray together with made-up people asked for (community/pray/checks/sample.mjs): the board, one person's page and its end, and asking. */
+const asked = { day: DAY, answers: { ...community(NOW), ...praying().answers }, wait: 2600 };
+const person = (id) => `/campaigns/detail/?id=${ASKED[id]}`;
+const press = (selector, ms = 900) => async (page) => { await page.locator(selector).first().click({ timeout: 4000 }); await sleep(ms); };
+export const PRAY = [
+  { id: "pray", name: "Pray together", to: "/community/#pray", o: asked },
+  { id: "pray-2", name: "Pray together, those asked for", to: "/community/#pray", o: asked, act: to(560) },
+  { id: "person", name: "One person asked for", to: person("maria"), o: asked },
+  { id: "reposed", name: "One of the reposed", to: person("nicholas"), o: asked },
+  { id: "amen", name: "After Amen", to: person("maria"), o: asked, act: press("[data-amen]", 1500) },
+  { id: "person-menu", name: "One's own, its menu", to: person("own"), o: asked, act: press("button[aria-haspopup=dialog][aria-label]") },
+  { id: "nine", name: "Tonight's prayer", to: "/campaigns/nine/", o: asked },
+  { id: "ask", name: "Ask for prayers", to: "/campaigns/new/", o: asked },
+  { id: "ask-2", name: "Ask for prayers, its end", to: "/campaigns/new/", o: asked, act: to(-1) },
+];
 /** The screens a command names: "all", the names above, or any address of the app ("/bible/psalms/50/"), so each chat runs the checks on its own page. */
-export const pick = (which = "all") => which === "all" ? SCREENS : which.split(",").map((w) => { const s = [...SCREENS, ...OVER, ...COMMUNITY, ...PROFILES].find((s) => s.id === w) ?? (w.startsWith("/") ? { id: w.replace(/\W+/g, "-").replace(/^-|-$/g, "") || "home", name: w, to: w } : null); if (!s) throw new Error(`no screen is called ${w}: an address begins with /`); return s; });
+export const pick = (which = "all") => which === "all" ? SCREENS : which.split(",").map((w) => { const s = [...SCREENS, ...OVER, ...COMMUNITY, ...PRAY, ...PROFILES].find((s) => s.id === w) ?? (w.startsWith("/") ? { id: w.replace(/\W+/g, "-").replace(/^-|-$/g, "") || "home", name: w, to: w } : null); if (!s) throw new Error(`no screen is called ${w}: an address begins with /`); return s; });
 /** The app's pages, for the counts that read the whole of it. */
 export const PAGES = ["/", "/discover/", "/bible/", "/bible/john/1/", "/bible/psalms/50/", "/prayers/", "/prayers/morning/", "/prayers/personal/", "/prayers/prayer-rope/", "/prayers/akathists/", "/prayers/hours/", "/prayers/learning/", "/prayers/today/", "/account/", "/account/profile/", "/account/profile/edit/", "/settings/", "/settings/reading-mode/", "/settings/calendar/", "/settings/language/", "/settings/space/", "/settings/prayers/", "/settings/about/", "/settings/account/", "/settings/data/", "/settings/storage/", "/whats-new/", "/saints/", "/saints/apostle-jude/", "/saints/mary-of-egypt/", "/calendar/", "/fasting/", "/councils/", "/councils/chalcedon/", "/history/", "/theology/", "/theology/creed/", "/heresies/", "/heresies/arianism/", "/chants/", "/chants/agni-parthene/", "/premium/", "/plans/", "/plans/nativity/", "/reading/", "/reading/books/", "/saved/", "/florilegium/", "/journal/", "/community/", "/walkthroughs/job/", "/start/", "/signin/", "/dictionary/", "/catechism/", "/apologetics/", "/topics/", "/fathers-on/", "/who-said-it/", "/gift/", "/support/", "/faq/"];

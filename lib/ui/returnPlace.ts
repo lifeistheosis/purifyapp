@@ -109,6 +109,18 @@
  *     the real cards so that it lands near (`.cv-card` in app/globals.css).
  *   - The reader. The first touch, wheel or key ends the adjusting at once.
  *
+ * A step inside a page is kept the same way (2.1). A book is one page, and
+ * each of its chapters a place on it (#s5): its contents lead there, and so
+ * does the way on at a chapter's foot. Back from a canon to the list it was
+ * chosen in, or from a homily to the foot of the one before, is a step back
+ * like any other, and the browser's number is no better there: on a council's
+ * canons the reader came back 300 to 1,100px from the canon they had tapped
+ * (the check of Android 130), and Back from a second chapter stood at the top
+ * of the first. Such a step is kept under the address with its #
+ * (keepPart, returnToPart; lib/nav/partStep.ts says when), by the link that
+ * was tapped, or by the paragraph that was being read where no link of the
+ * page was: the pill's arrows, a name in a sheet.
+ *
  * No React here, so it can be tested with a stubbed window; the mount is
  * components/nav/ScrollResetBridge.tsx.
  */
@@ -120,6 +132,9 @@
  * and where on the screen it was.
  */
 export type Place = { href: string; nth: number; of: number; top: number; before: string | null; after: string | null; twin: number; twins: number };
+
+/** A part of the page by its own name, and where on the screen it was. */
+export type Row = { selector: string; top: number };
 
 /** A tap older than this did not cause the navigation that follows it. */
 export const TAP_MS = 15000;
@@ -142,8 +157,10 @@ const KEEP = 24;
 
 const STOP_EVENTS = ["touchstart", "wheel", "keydown", "pointerdown"] as const;
 
-const places = new Map<string, Place>();
+const places = new Map<string, Place | Row>();
 let lastTap: { place: Place; from: string; at: number } | null = null;
+/** The same for a link to another part of the page it is on (#s5): `from` is the address with its #. */
+let lastPart: { place: Place; from: string; at: number } | null = null;
 let stopWatching: (() => void) | null = null;
 
 function now(): number {
@@ -153,6 +170,11 @@ function now(): number {
 /** The page a place belongs to. The query is part of it: a filtered list is another list. */
 function address(): string {
   return window.location.pathname + window.location.search;
+}
+
+/** The part of the page the reader is at, in a page that is several by its #. Never the page's own address: that is another step's. */
+function partAddress(): string {
+  return `${address()}${window.location.hash || "#"}`;
 }
 
 /** True when the link rides in something pinned to the screen rather than in the page. */
@@ -209,7 +231,11 @@ function standsBetween(all: readonly Element[], i: number, before: string | null
  * is the same one of them in the page's order. More, or fewer, and it cannot
  * be told.
  */
-function find(place: Place): HTMLAnchorElement | null {
+function find(place: Place | Row): Element | null {
+  if ("selector" in place) {
+    const row = document.querySelector(place.selector);
+    return row && row.getClientRects().length > 0 ? row : null;
+  }
   const all = Array.from(document.links) as HTMLAnchorElement[];
   const same: number[] = [];
   for (let i = 0; i < all.length; i += 1) {
@@ -283,12 +309,22 @@ export function noteLinkTap(event: { target: EventTarget | null }): void {
   const link = target && typeof target.closest === "function" ? (target.closest("a[href]") as HTMLAnchorElement | null) : null;
   if (!link) return;
   const href = link.getAttribute("href");
-  // A place on this page, or somewhere outside the app, leaves no page behind.
-  if (!href || href.startsWith("#") || /^[a-z][a-z0-9+.-]*:/i.test(href)) return;
+  // Somewhere outside the app leaves no page behind.
+  if (!href || /^[a-z][a-z0-9+.-]*:/i.test(href)) return;
+  // A place on this page leaves none either: it is kept apart, for the page that is several by its # (keepPart).
+  if (href.startsWith("#")) {
+    lastPart = isPinned(link) ? null : { place: placeOf(link, href), from: partAddress(), at: now() };
+    return;
+  }
   if (isPinned(link)) {
     lastTap = null;
     return;
   }
+  lastTap = { place: placeOf(link, href), from: address(), at: now() };
+}
+
+/** What a tapped link is known by when its page comes back. */
+function placeOf(link: HTMLAnchorElement, href: string): Place {
   const all = Array.from(document.links) as HTMLAnchorElement[];
   const same = all.filter((a) => a.getAttribute("href") === href);
   const at = all.indexOf(link);
@@ -296,19 +332,15 @@ export function noteLinkTap(event: { target: EventTarget | null }): void {
   const after = at < 0 ? null : beside(all, at, 1);
   // The links to the same place that stand between the same two, in the page's order.
   const twins = all.filter((a, i) => a.getAttribute("href") === href && standsBetween(all, i, before, after));
-  lastTap = {
-    place: {
-      href,
-      nth: Math.max(0, same.indexOf(link)),
-      of: same.length,
-      top: link.getBoundingClientRect().top,
-      before,
-      after,
-      twin: Math.max(0, twins.indexOf(link)),
-      twins: Math.max(1, twins.length),
-    },
-    from: address(),
-    at: now(),
+  return {
+    href,
+    nth: Math.max(0, same.indexOf(link)),
+    of: same.length,
+    top: link.getBoundingClientRect().top,
+    before,
+    after,
+    twin: Math.max(0, twins.indexOf(link)),
+    twins: Math.max(1, twins.length),
   };
 }
 
@@ -320,8 +352,45 @@ export function keepPlace(): void {
   const tap = lastTap;
   lastTap = null;
   if (!tap || now() - tap.at > TAP_MS) return;
-  places.delete(tap.from);
-  places.set(tap.from, tap.place);
+  keep(tap.from, tap.place);
+}
+
+/** The link tapped last that leads to another part of its page, while it can still be what is taking the reader there. */
+function tappedPart(hash: string): { place: Place; from: string } | null {
+  return lastPart && lastPart.place.href === hash && now() - lastPart.at <= TAP_MS ? lastPart : null;
+}
+
+/**
+ * Call just before a page steps to another of its own parts, by its #. The
+ * link that was tapped for it becomes the place of the part being left; where
+ * none was (the pill's arrows, a name in a sheet), `row` does, what the
+ * reader was at.
+ */
+export function keepPart(hash: string, row: () => Row | null): void {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+  const here = partAddress();
+  const tap = tappedPart(hash);
+  lastPart = null;
+  const place = tap && tap.from === here ? tap.place : row();
+  if (place) keep(here, place);
+  else places.delete(here);
+}
+
+/**
+ * Call as the page's # has changed: whether a tapped link of the page's own
+ * changed it, and not a step through history. What was left is kept then.
+ */
+export function keepTappedPart(): boolean {
+  if (typeof window === "undefined") return false;
+  const tap = tappedPart(window.location.hash);
+  if (!tap) return false;
+  keep(tap.from, tap.place);
+  return true;
+}
+
+function keep(key: string, place: Place | Row): void {
+  places.delete(key);
+  places.set(key, place);
   while (places.size > KEEP) {
     const oldest = places.keys().next().value;
     if (oldest === undefined) break;
@@ -349,10 +418,19 @@ export function isReturning(): boolean {
  * Returns whether it had a place to return to, for the test and nothing else.
  */
 export function returnToPlace(): boolean {
-  if (typeof window === "undefined" || typeof document === "undefined") return false;
+  return typeof window === "undefined" ? false : returnTo(address());
+}
+
+/** The same for a part of the page reached by going back (keepPart): call as it is drawn. */
+export function returnToPart(): boolean {
+  return typeof window === "undefined" ? false : returnTo(partAddress());
+}
+
+function returnTo(key: string): boolean {
+  if (typeof document === "undefined") return false;
   lastTap = null;
+  lastPart = null;
   endReturn();
-  const key = address();
   const place = places.get(key);
   if (!place) return false;
   places.delete(key);
@@ -407,5 +485,6 @@ export function resetReturnPlaceForTests(): void {
   endReturn();
   places.clear();
   lastTap = null;
+  lastPart = null;
   stopWatching = null;
 }

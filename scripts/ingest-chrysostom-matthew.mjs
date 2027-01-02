@@ -34,6 +34,12 @@ await ingestHomilies({
   // merged into the preceding homily). So only 86 headers parse. Homily numbers
   // are taken from the roman numeral (see parseHomilies), so the 86 we do parse
   // keep their true numbers — there are simply four gaps.
+  //
+  // More than the headers was missing: whole pages of the print, in 28 places.
+  // They were read from the scan and put back in January 2027, so the file in
+  // the library is this one with them in it, all ninety homilies. After a new
+  // run of this script:
+  //   node scripts/restore-pages.mjs docs/plans/update-notes/library/restored/john-chrysostom-homilies-on-matthew.json --apply
   expectedHomilies: 86,
   prefaceCount: 1,
   commentaryMode: "per-verse",
