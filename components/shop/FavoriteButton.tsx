@@ -38,7 +38,7 @@ export function FavoriteButton({
   const [mounted, setMounted] = useState(false);
   /* eslint-disable-next-line react-hooks/set-state-in-effect -- one-time
      hydration gate: bookmarks live in localStorage, unreadable during SSR
-     (ContinueExploring / Sheet.tsx precedent). */
+     (Sheet.tsx does the same). */
   useEffect(() => setMounted(true), []);
 
   const saved = mounted && isBookmarked({ kind: "product", productSlug });

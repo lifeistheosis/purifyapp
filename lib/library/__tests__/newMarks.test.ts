@@ -293,7 +293,7 @@ describe("where the marks stand", () => {
       "app/(app)/apologetics/page.tsx",
       "components/chants/ChantRow.tsx",
       "components/reading/CoverRow.tsx",
-      "components/history/EventRow.tsx",
+      "components/history/AgePieces.tsx",
       "components/settings/LitPanel.tsx",
       "components/prayers/home/PrayersHome.tsx",
     ]) {

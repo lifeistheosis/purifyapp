@@ -2,7 +2,7 @@
 
 // The personal rail of the Today page. Everything is drawn from the device,
 // no account required: the Bible chapter you were reading
-// (purify:bible:last), your place on the History timeline, the prayers you
+// (purify:bible:last), the event of the History you opened last, the prayers you
 // opened recently, and your saved items. Sections that have nothing to say
 // render nothing; a reader's first visit shows a single quiet hint instead
 // of a wall of empty boxes.
@@ -17,7 +17,7 @@ import { useEffect, useState } from "react";
 
 import { readLastRead, type LastRead } from "@/lib/bible/lastRead";
 import { eventBySlug } from "@/lib/history/events";
-import { loadPosition } from "@/lib/history/scroll";
+import { keptPlace } from "@/lib/history/scroll";
 import { readRecentPrayers, type RecentPrayer } from "@/lib/prayers/storage";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { useBookmarks } from "@/lib/bookmarks";
@@ -70,6 +70,7 @@ export function TodayPersonalRail({ className }: { className?: string } = {}) {
   const [historyEvent, setHistoryEvent] = useState<{
     title: string;
     date: string;
+    href: string;
   } | null>(null);
   const [recents, setRecents] = useState<RecentPrayer[]>([]);
   const { bookmarks } = useBookmarks();
@@ -79,12 +80,13 @@ export function TodayPersonalRail({ className }: { className?: string } = {}) {
   useEffect(() => {
     try {
       setLastRead(readLastRead());
-      const pos = loadPosition();
-      const ev = pos ? eventBySlug(pos.anchorSlug) : undefined;
+      const place = keptPlace();
+      const ev = place ? eventBySlug(place) : undefined;
       if (ev)
         setHistoryEvent({
           title: ev.shortTitle ?? ev.title,
           date: ev.displayDate,
+          href: `/history/${ev.slug}`,
         });
       // Two, not three: four rows is the most this column can hold beside
       // the day without running past it.
@@ -143,7 +145,7 @@ export function TodayPersonalRail({ className }: { className?: string } = {}) {
                 eyebrow={t("prayers.today.continueInHistory")}
                 title={historyEvent.title}
                 sub={historyEvent.date}
-                href="/history"
+                href={historyEvent.href}
               />
             </div>
           ) : null}

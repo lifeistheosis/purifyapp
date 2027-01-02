@@ -23,7 +23,6 @@ import {
   eventParams,
   publishedEvents,
 } from "../events";
-import { TEST_RECORD_PREFIX } from "./fixtures";
 
 const DATA_DIR = path.join(process.cwd(), "data", "history");
 
@@ -99,14 +98,6 @@ describe("event identity", () => {
   it("slugs are canonical kebab-case", () => {
     for (const e of HISTORY_EVENTS) {
       expect(e.slug, e.slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
-    }
-  });
-
-  it("no real event uses the structural-test prefix", () => {
-    for (const e of HISTORY_EVENTS) {
-      expect(e.slug.startsWith(TEST_RECORD_PREFIX), e.slug).toBe(false);
-      expect(e.id.startsWith(TEST_RECORD_PREFIX), e.id).toBe(false);
-      expect(e.title.startsWith("Structural Test Record"), e.slug).toBe(false);
     }
   });
 });

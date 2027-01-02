@@ -95,7 +95,7 @@ describe("the atlas", () => {
 describe("the atlas's CSS", () => {
   it("is next to History's own, not at the end of the file", () => {
     expect(BLOCK.length).toBeGreaterThan(1000);
-    expect(CSS.indexOf("Where it happened: the door and the atlas")).toBeGreaterThan(CSS.indexOf(".history-scrubber"));
+    expect(CSS.indexOf("Where it happened: the door and the atlas")).toBeGreaterThan(CSS.indexOf("\n.history-line {"));
   });
 
   it("blurs nothing over the moving map", () => {

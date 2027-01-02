@@ -79,6 +79,7 @@ export const SCREEN_NAMES: Record<ScreenKey, string> = {
   council: "A council",
   "council-document": "A council's document",
   history: "History",
+  "history-age": "An age of history",
   "history-entry": "A moment in history",
   heresies: "Heresies",
   heresy: "A heresy",

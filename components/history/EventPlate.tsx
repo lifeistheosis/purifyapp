@@ -29,6 +29,14 @@
 // appears). It is asked for as AVIF first, about 40% lighter, and as the JPEG
 // by whatever cannot read AVIF.
 //
+// The page's first picture comes with its page (2.2, N16). Opened from an age's
+// page, the reader's tap carries the event's small picture here, and it grew
+// into the blurred preview, which turned into the picture half a second later:
+// sharp, blurred, sharp. React holds a page switch for a picture that is not
+// lazy and hears no `onLoad` of its own (up to 0.8 seconds), so this one is
+// listened to from an effect, and drawn at once on a page reached inside
+// Purify. Later than that, it fades in over its preview as it always did.
+//
 // `pan` is Immersive History (Purify Plus): the picture moves, slowly, inside
 // its frame, only with the app's motion on (globals.css, .history-pan).
 //
@@ -37,10 +45,11 @@
 // proportions, as wide as that makes it and never wider than the row, so the
 // next one shows at the edge and the credits under them all start on one line.
 
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/cn";
 import { wholePlateWidth, type EventPicture } from "@/lib/history/media";
+import { useMounted } from "@/lib/useMounted";
 
 export function EventPlate({
   picture,
@@ -48,6 +57,7 @@ export function EventPlate({
   priority = false,
   tallest,
   strip,
+  carry,
   tabIndex,
   label,
   className,
@@ -60,13 +70,16 @@ export function EventPlate({
   tallest?: string;
   /** In the event's sideways row: the frame's height (a CSS length); the width follows the picture. */
   strip?: string;
+  /** What the picture is called on the page it was tapped on, so it travels here (lib/ui/routeMotion.ts). */
+  carry?: string;
   /** In the row: reached by Tab, and named by its place in it ("3 of 12"). */
   tabIndex?: number;
   label?: string;
   className?: string;
 }) {
   const ref = useRef<HTMLImageElement>(null);
-  const [arrived, setArrived] = useState(false);
+  const inside = useMounted();
+  const [arrived, setArrived] = useState(priority && inside);
   // An AVIF the website does not have yet (a picture added on a branch, the
   // website a deploy behind) falls back to the JPEG: a <picture> whose chosen
   // source fails does not try the next one by itself.
@@ -76,10 +89,17 @@ export function EventPlate({
   // paint, or one already kept by the browser) is read from the <img> itself,
   // so a kept one is not made to wait. One that failed never arrives: it
   // stays unseen under the preview, and the plate keeps its place.
-  useEffect(() => {
+  useLayoutEffect(() => {
     const img = ref.current;
     if (img?.complete && img.naturalWidth > 0) setArrived(true);
-  }, []);
+    else if (img && priority) {
+      setArrived(false);
+      const done = () => setArrived(true);
+      const loaded = () => void img.decode().then(done, done);
+      img.addEventListener("load", loaded);
+      return () => img.removeEventListener("load", loaded);
+    }
+  }, [priority, jpegOnly]);
 
   const focus = !strip && picture.shape === "wide" && picture.focus ? { objectPosition: picture.focus } : undefined;
   const img = (
@@ -95,11 +115,14 @@ export function EventPlate({
         decoding="async"
         loading={priority ? "eager" : "lazy"}
         fetchPriority={priority ? "high" : undefined}
-        onLoad={(e) => {
-          // Shown once it is decoded too, so it never paints in bands.
-          const done = () => setArrived(true);
-          e.currentTarget.decode().then(done, done);
-        }}
+        onLoad={
+          priority
+            ? undefined
+            : (e) => {
+                const done = () => setArrived(true);
+                e.currentTarget.decode().then(done, done);
+              }
+        }
         onError={(e) => {
           if (!jpegOnly && picture.avif && e.currentTarget.currentSrc.endsWith(".avif")) setJpegOnly(true);
         }}
@@ -143,7 +166,7 @@ export function EventPlate({
         className={className}
         style={{ width: `min(100%, calc(${strip} * ${ratio.toFixed(4)}))` }}
       >
-        <div className="relative w-full overflow-hidden rounded-[12px] bg-night-soft ring-1 ring-paper/10" style={{ height: strip }}>
+        <div data-carry-into={carry} className="relative w-full overflow-hidden rounded-[12px] bg-night-soft ring-1 ring-paper/10" style={{ height: strip }}>
           {preview}
           {img}
         </div>
@@ -160,6 +183,7 @@ export function EventPlate({
     return (
       <figure data-event-plate="whole" className={cn("flex flex-col items-center", className)}>
         <div
+          data-carry-into={carry}
           className="relative overflow-hidden rounded-[12px] bg-night-soft ring-1 ring-paper/10"
           style={{ width: wholePlateWidth(picture, tallest), aspectRatio: `${picture.width} / ${picture.height}` }}
         >
@@ -173,7 +197,7 @@ export function EventPlate({
 
   return (
     <figure data-event-plate="wide" className={className}>
-      <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[12px] bg-night-soft ring-1 ring-paper/10">
+      <div data-carry-into={carry} className="relative aspect-[16/9] w-full overflow-hidden rounded-[12px] bg-night-soft ring-1 ring-paper/10">
         {preview}
         {img}
       </div>

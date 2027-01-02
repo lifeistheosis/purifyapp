@@ -280,6 +280,11 @@ const nextConfig: NextConfig = isNative
           // has led to it since every language opened. Who reads a language well can write to us. Not permanent:
           // a page for them may stand here again (N82), and browsers keep a permanent one.
           { source: "/language-editor", destination: "/support/contact", permanent: false },
+          // 2.2 (N16): the one long timeline of Orthodox History became a page for each age. What its filter and its
+          // side wrote into the address still opens the same age and the same event. The age of one event is the event.
+          { source: "/history", has: [{ type: "query", key: "e", value: "(?<event>[a-z0-9-]+)" }], destination: "/history/:event", permanent: false },
+          { source: "/history", has: [{ type: "query", key: "era", value: "(?<age>[a-z-]+)" }], destination: "/history/ages/:age", permanent: false },
+          { source: "/history/ages/global-missions", destination: "/history/alaska-mission", permanent: false },
         ];
       },
       async headers() {
