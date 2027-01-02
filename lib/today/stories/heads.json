@@ -20,5 +20,7 @@
   "seraphim-of-sarov": { "day": "01-02", "minutes": 1, "hook": "At midnight the bears and wolves come to his hut, and wait.", "kept": "“Peace I leave with you, my peace I give unto you ...”", "from": "John 14:27" },
   "tatiana-of-rome": { "day": "01-12", "minutes": 1, "hook": "Her father is a consul of Rome, and he has a secret.", "kept": "“Bless them that curse you, and pray for them which despitefully use you.”", "from": "Luke 6:28" },
   "thaddeus-of-edessa": { "day": "01-04", "minutes": 1, "hook": "A sick king writes a letter to Jesus.", "kept": "“If we have forsaken that which was our own, how shall we take that which is another’s?”" },
-  "theodosius-the-cenobiarch": { "day": "01-11", "minutes": 1, "hook": "He takes cold coals into the desert, and waits for them to burn.", "kept": "He takes cold coals into the desert, and waits for them to burn." }
+  "theodosius-the-cenobiarch": { "day": "01-11", "minutes": 1, "hook": "He takes cold coals into the desert, and waits for them to burn.", "kept": "He takes cold coals into the desert, and waits for them to burn." },
+  "xenia-of-rome": { "day": "01-24", "minutes": 1, "hook": "The wedding day is set, and the bride is planning to run away.", "kept": "“I was a stranger, and ye took me in ...”", "from": "Matthew 25:35" },
+  "xenophon-and-mary": { "day": "01-26", "minutes": 1, "hook": "A father does not know that the two monks at his table are his sons.", "kept": "“And if thou pass through water, I am with thee ...”", "from": "Isaiah 43:2" }
 }

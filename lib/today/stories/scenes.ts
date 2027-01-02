@@ -1,7 +1,7 @@
 // The shelf of scenes behind the saints' stories (N33): an old photograph of a place, under one word. Whoever writes a story
 // gives a card a scene by its word ("scene": "desert"), so a new saint costs his text, and a new photograph only where the
 // shelf has none. A scene shows the kind of place the card tells of and never claims to be that place: its line says where
-// and when it was taken, as its record says it.
+// and when it was taken, as its record says it. `shore`, `storm` and `waves` name no place, because their records name none.
 //
 // The pictures are the website's, in the covers' folder (lib/media/streamed.ts), and the apps carry none: with no signal a card
 // keeps the saint's icon. Until the live website has them, a build for Ven's own phone carries them by itself

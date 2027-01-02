@@ -5,15 +5,15 @@
     {
       "title": "Sts. Xenophon and Mary",
       "day": "January 26",
-      "text": "A father does not know that the two monks at his table are his sons. May our sons become like these, says Saint Xenophon."
+      "text": "A father does not know that the two monks at his table are his sons. May our sons become like these, says St. Xenophon."
     },
     {
       "text": "Years before, in Constantinople, he and his wife Mary send their sons, John and Arcadius, by ship to Beirut, to study law.",
-      "gloss": "Constantinople: today Istanbul, in their time the capital of the empire"
+      "gloss": "Constantinople: the emperor’s city, today Istanbul"
     },
     {
       "scene": "waves",
-      "text": "A storm breaks, and the sailors flee in the ship’s boat. The brothers hold each other. Farewell, Father. Farewell, Mother. Let one storm cover us both."
+      "text": "A storm breaks. The sailors flee in the ship’s boat. The brothers hold each other. Farewell, Father. Farewell, Mother. Let one wave cover us both."
     },
     {
       "scene": "shore",
@@ -21,27 +21,27 @@
       "gloss": "Monk: a man who leaves everything to live for God alone"
     },
     {
-      "text": "No letter comes. After two years a servant brings the news: they drowned. Mary says what Job said: “the Lord gave, the Lord has taken away ...”",
+      "text": "At home two years pass without a letter. A servant brings news: they drowned. Mary says what Job said: “the Lord gave, the Lord has taken away ...”",
       "gloss": "Job: a good man in the Bible, who lost his ten children in one day",
       "cite": { "kind": "scripture", "book": "job", "chapter": 1, "from": 21 }
     },
     {
-      "text": "She tells Xenophon, and he says the rest: “blessed be the name of the Lord.” All night they ask God whether their sons live.",
+      "text": "She tells Xenophon, who says the rest: “blessed be the name of the Lord.” All night they ask God whether their sons live.",
       "cite": { "kind": "scripture", "book": "job", "chapter": 1, "from": 21 }
     },
     {
       "scene": "jordan",
-      "text": "At dawn both dream of their sons, standing before Christ, and know: they live, in Jerusalem. The parents go. By the Jordan an old monk calls them by name. You will see your sons, he says."
+      "text": "At dawn both dream of their sons, standing before Christ, and God shows them: they live, in Jerusalem. The parents go. By the river Jordan an old monk, Arcadius’s teacher, calls them by name: you will see your sons."
     },
     {
-      "text": "In Jerusalem the old monk brings John and Arcadius together, so thin from fasting that neither knows the other. Then John tells of the ship. This is my brother, cries Arcadius."
+      "text": "In Jerusalem the old monk brings John and Arcadius together, so thin from fasting that neither knows the other. John tells of the ship. This is my brother, cries Arcadius."
     },
     {
-      "text": "Two days later, at table, the old monk asks Arcadius: who is your father? Xenophon, he says, and my mother is Mary. Father and mother leap up."
+      "text": "Two days later, at table, the old monk asks Arcadius: who is your father? Xenophon, and my mother is Mary. Father and mother leap up."
     },
     {
       "title": "Take this with you today",
-      "text": "The parents give all to the poor, and live like their sons. An old writer gives them God’s promise: “And if thou pass through water, I am with thee ...”",
+      "text": "The parents give all to the poor, and live like their sons. An old writer gives this family God’s promise: “And if thou pass through water, I am with thee ...”",
       "cite": { "kind": "scripture", "book": "isaiah", "chapter": 43, "from": 2 }
     }
   ],

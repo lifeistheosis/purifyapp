@@ -400,17 +400,6 @@ export const LIFE_SOURCE_BOOKS = {
     publicDomain: true,
     at: "https://archive.org/details/bub_gb_nOmkHy194oUC/page/n96/mode/1up",
   },
-  oca0126: {
-    name: "The Orthodox Church in America, Lives of the Saints, January 26",
-    publicDomain: false,
-    at: "https://www.oca.org/saints/all-lives/2027/01/26",
-  },
-  // Columns 1014 to 1043, by its numbers: 7 to 9 the storm, 16 to 19 the news and the night, 22 to 28 how they met.
-  metaphrast0126: {
-    name: "The Life of Sts. Xenophon and Mary, in the collection of St. Symeon the Metaphrast (Migne, Patrologia Graeca 114), in Latin",
-    publicDomain: true,
-    at: "https://archive.org/details/bim_early-english-books-1641-1700_patrologiae-cursus-completus-_1864_114",
-  },
   oca0123: {
     name: "The Orthodox Church in America, Lives of the Saints, January 23",
     publicDomain: false,
@@ -433,6 +422,40 @@ export const LIFE_SOURCE_BOOKS = {
     name: "Alban Butler, The Lives of the Saints I (1812), January 23",
     publicDomain: true,
     at: "https://purifyapp.net/saints/clement-of-ancyra/martyrdom-of-clement-of-ancyra",
+  },
+  oca0124: {
+    name: "The Orthodox Church in America, Lives of the Saints, January 24",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/01/24",
+  },
+  // Pages 212 to 216, by its numbers: 1 the writer’s own times, 2 to 5 the match and the flight, 6 and 7 Alexandria and Cos, 8 Paul, 9 to 11 Mylasa, 12 to 15 her last day, 16 to 19 the crown of stars and the burial, 20 the two companions. The preface (5) puts her in the fifth century.
+  bollandists0124: {
+    name: "The older Life of St. Xenia, by an unnamed writer, with the Bollandists’ preface (Acta Sanctorum, January III), in Latin",
+    publicDomain: true,
+    at: "https://archive.org/details/actasanctorumquo0003unse",
+  },
+  // Columns 981 to 1000, by its numbers: 1 to 3 her family and the flight, 4 Cos, her name, and her thought of her parents, 8 to 10 the deaconess, her fasting and her gentleness, 11 and 12 her last words and her prayer, 17 the secret, and her name from baptism.
+  metaphrast0124: {
+    name: "The Life of St. Xenia, in the collection of St. Symeon the Metaphrast (Migne, Patrologia Graeca 114), in Greek",
+    publicDomain: true,
+    at: "https://archive.org/details/bim_early-english-books-1641-1700_patrologiae-cursus-completus-_1864_114",
+  },
+  // Page 407: the verses of her day, and her two companions with her.
+  nikodemos0124: {
+    name: "St. Nikodemos of the Holy Mountain, Synaxarist I, January 24, in Greek",
+    publicDomain: true,
+    at: "https://archive.org/details/synaxariststndde01nikouoft",
+  },
+  oca0126: {
+    name: "The Orthodox Church in America, Lives of the Saints, January 26",
+    publicDomain: false,
+    at: "https://www.oca.org/saints/all-lives/2027/01/26",
+  },
+  // Columns 1013 to 1044, by its numbers: 7 to 9 the storm, 16 to 19 the news and the night, 20 to 28 how they met, 29 to 31 what the parents did.
+  metaphrast0126: {
+    name: "The Life of Sts. Xenophon and Mary, in the collection of St. Symeon the Metaphrast (Migne, Patrologia Graeca 114), in Greek and Latin",
+    publicDomain: true,
+    at: "https://archive.org/details/bim_early-english-books-1641-1700_patrologiae-cursus-completus-_1864_114",
   },
 } as const satisfies Record<string, LifeSourceBook>;
 
@@ -584,15 +607,6 @@ export const LIFE_SOURCES: Readonly<Record<string, readonly (readonly LifeSource
     ["kings"],
     ["kings", "oca0105", "menologion"],
   ],
-  "xenophon-and-mary": [
-    ["oca0126", "metaphrast0126"],
-    ["metaphrast0126"],
-    ["oca0126", "metaphrast0126"],
-    ["oca0126", "metaphrast0126"],
-    ["oca0126", "metaphrast0126"],
-    ["oca0126", "metaphrast0126"],
-    ["oca0126", "metaphrast0126"],
-  ],
   "clement-of-ancyra": [
     ["metaphrast0123", "bollandists0123", "butler0123"],
     ["oca0123", "metaphrast0123"],
@@ -601,6 +615,24 @@ export const LIFE_SOURCES: Readonly<Record<string, readonly (readonly LifeSource
     ["oca0123", "metaphrast0123", "bollandists0123"],
     ["metaphrast0123", "oca0123"],
     ["bollandists0123", "butler0123", "oca0123"],
+  ],
+  "xenia-of-rome": [
+    ["bollandists0124", "metaphrast0124", "oca0124"],
+    ["bollandists0124", "metaphrast0124", "oca0124"],
+    ["bollandists0124", "metaphrast0124"],
+    ["bollandists0124", "oca0124"],
+    ["bollandists0124", "oca0124", "metaphrast0124"],
+    ["bollandists0124", "metaphrast0124", "oca0124"],
+    ["bollandists0124", "oca0124", "nikodemos0124"],
+  ],
+  "xenophon-and-mary": [
+    ["oca0126", "metaphrast0126"],
+    ["metaphrast0126"],
+    ["oca0126", "metaphrast0126"],
+    ["oca0126", "metaphrast0126"],
+    ["oca0126", "metaphrast0126"],
+    ["oca0126", "metaphrast0126"],
+    ["oca0126", "metaphrast0126"],
   ],
 };
 
