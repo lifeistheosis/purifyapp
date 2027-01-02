@@ -2,7 +2,7 @@
 
 **For N33.** His day is **January 11**.
 
-**Its check:** not done yet. One who did not write it holds each card to its sources first.
+**Its check:** done on January 2, 2027, by one who did not write it: every card and every row held to its sources, and every quotation letter by letter. What it found is taken in.
 
 **Where things are.** The words as the app takes them: `theodosius-the-cenobiarch.json`. How a story is made and checked: `README.md` here.
 
@@ -14,22 +14,22 @@
 > *Cenobiarch: head of monks who live together*
 
 > **2**  
-> He comes from Cappadocia, in what is now Turkey, and has a beautiful voice. He reads and sings in church, and asks God to show him his way.
+> He comes from Cappadocia, in what is now Turkey. He has a beautiful voice, sings in church, and asks God to show him his way.
 
 > **3**  
-> He goes to the Holy Land. On the way he visits St. Simeon, who lives on top of a pillar. Simeon blesses him, and says that one day he will shepherd others.  
+> On the way to the Holy Land he visits St. Simeon, who lives on top of a pillar. Simeon blesses him: one day he will shepherd others.  
 > <sub>The picture: jerusalem</sub>
 
 > **4**  
-> He settles in a cave. The Church tells that the wise men spent a night there, when they came to worship the newborn Christ. He stays for thirty years, praying and fasting.  
+> He settles in a cave near Bethlehem. The Church tells that the wise men spent a night there, when they came to worship the newborn Christ. He stays for thirty years, praying and fasting.  
 > <sub>The picture: cave</sub>
 
 > **5**  
-> Others want to live as he does, until the cave can hold no more. He asks God for a place. Then he takes a censer with cold coals and incense, and walks.  
+> More and more come to live as he does, until the cave can hold no more. He asks God for a place. Then he takes a censer with cold coals and incense, and walks.  
 > *Censer: the bowl in which incense burns*
 
 > **6**  
-> At one spot the coals light by themselves, and the smoke goes up. There he builds. In time some seven hundred monks live there. They sing in Greek, Georgian and Armenian, and come together for Holy Communion.
+> At one spot the coals light by themselves, and the smoke goes up. There he builds a monastery. In time up to seven hundred monks live there. They sing in Greek, Georgian and Armenian, and come together for Holy Communion.
 
 > **7**  
 > He builds a house for strangers, houses for the sick, and one for the dying. In a famine a crowd comes to the gate. He says: let everyone in.
@@ -39,17 +39,18 @@
 > <sub>The picture: bread</sub>
 
 > **9 · Take this with you today**  
-> He dies at a hundred and five, and is buried in his first cave. Christ will say to those who opened their door: “I was a stranger, and ye took me in ...”  
-> <sub>Matthew 25:35, King James Version</sub>
+> He dies at a hundred and five. Christ will say to those who fed the hungry: “Inasmuch as ye have done it unto one of the least of these my brethren, ye have done it unto me.”  
+> *Inasmuch as: because*  
+> <sub>Matthew 25:40, King James Version</sub>
 
-266 words, 1 minute to read by the app's own measure, 180 words a minute.
+269 words, 1 minute to read by the app's own measure, 180 words a minute.
 
 ## The doors after the last card
 
 | For someone | The words on it | Where it leads | Why |
 |---|---|---|---|
-| Orthodox | Read his life | `/saints/theodosius-the-cenobiarch` | |
-| learning | Read his life | `/saints/theodosius-the-cenobiarch` | |
+| Orthodox | Read his life | `/saints/theodosius-the-cenobiarch` | His page has the emperor and the Councils, which the cards leave out |
+| learning | Read his life | `/saints/theodosius-the-cenobiarch` | It explains why so many came to live together |
 | new | What is a monk? | `/dictionary#monastic` | The story is full of them |
 
 ## Where each fact stands
@@ -70,8 +71,14 @@
 | 7 | The houses | OCA: "built a home for taking in strangers, separate infirmaries for monks and laymen, and also a shelter for the dying" |
 | 7 | The famine | OCA: "a famine in Palestine and a multitude of people gathered at the monastery, the monk gave orders to allow everyone into the monastery enclosure" |
 | 8 | The bakery | OCA: "His disciples were annoyed, knowing that the monastery did not have the means to feed all those who had come", and "when they went into the bakery, they saw that through the prayers of the abba, it was filled with bread" |
-| 9 | His age and his grave | OCA: "he died at the age of 105. The saint’s body was buried with reverence in the cave in which he lived at the beginning of his ascetic deeds" |
-| 9 | What Christ will say | Matthew 25:34: "Then shall the King say unto them on his right hand, Come, ye blessed of my Father", and the words on the card follow |
+| 9 | His age | OCA: "he died at the age of 105" |
+| 9 | What Christ will say, and to whom | Matthew 25:34: "Then shall the King say unto them on his right hand, Come, ye blessed of my Father". Matthew 25:37: "Lord, when saw we thee an hungred, and fed thee?" The words on the card are His answer |
+
+## Where the sources differ
+
+- **The tongues:** the OCA names Greek, Georgian and Armenian. Butler names Greeks, Armenians with Arabians and Persians, and the Bessi, and no Georgians. The card follows the OCA.
+- **The houses:** the OCA has infirmaries for monks and for laymen, and a shelter for the dying. Butler has three: for the sick, for the aged, and for those who had lost their senses. The card follows the OCA.
+- **His punishment** (on his page, not on a card): prison by the OCA, banishment by Butler.
 
 ## Why it is told this way
 
@@ -79,7 +86,7 @@
 |---|---|---|
 | The coals before anything else | It is the one picture of him that everybody keeps | They want to know where the coals will light |
 | The wise men's cave | January 11 is two weeks after Christmas | The crib they have just seen has a next page |
-| The open gate | The Church's life calls him exceedingly compassionate | Something to do today |
-| A verse at the end | None of his own words are in the app but one sentence against those who refused the Councils | Everybody can keep it |
+| The open gate | The Church's life calls him extremely compassionate | Something to do today |
+| A verse at the end | Two sentences of his own are in the app, one against those who refused the Councils and one over an open grave, and neither is for everybody | Everybody can keep it |
 
-**Left out on purpose:** the emperor Anastasius, the Councils and his banishment, which need more than a card to be told fairly; the grave that he had dug for his monks; the locusts, the shipwrecked and the earthquake; the two monks whom he made friends again by falling at their feet. His page can tell them.
+**Left out on purpose:** the emperor Anastasius, the Councils and his banishment, which need more than a card to be told fairly; the grave that he had dug for his monks; the locusts, the shipwrecked and the earthquake; the two monks whom he made friends again by falling at their feet. His page tells of the emperor, the Councils and the two monks.

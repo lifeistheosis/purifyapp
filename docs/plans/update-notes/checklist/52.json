@@ -1,7 +1,7 @@
 {
   "shots": [
-    { "say": "The Prophet Malachi: his icon of 1497, where a rough print stood", "open": "/saints/prophet-malachi/" },
+    { "say": "The Prophet Malachi: his icon of 1497 where a rough print stood, and his life where one line stood", "open": "/saints/prophet-malachi/" },
     { "say": "St. Xenia of Rome: her story is told now, with her own icon", "open": "/saints/xenia-of-rome/" },
-    { "say": "St. Arsacius: one of thirteen saints with a first picture. Yours alone until your priest has looked", "open": "/saints/arsacius-of-constantinople/" }
+    { "say": "St. George the Chozebite: his whole life, where one line stood. He is one of thirteen with a first picture, which is yours alone until your priest has looked", "open": "/saints/george-the-chozebite/" }
   ]
 }

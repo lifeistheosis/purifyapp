@@ -2,7 +2,7 @@
 
 **For N33.** His day is **January 9**.
 
-**Its check:** not done yet. One who did not write it holds each card to its sources first.
+**Its check:** done on January 2, 2027, by one who did not write it: every card and every row held to its sources, and every quotation letter by letter. What it found is taken in.
 
 **Where things are.** The words as the app takes them: `polyeuctus-of-melitene.json`. How a story is made and checked: `README.md` here.
 
@@ -15,17 +15,18 @@
 > Two soldiers are like brothers, and only one is a Christian. His name is Nearchus. His friend is Polyeuctus.
 
 > **2**  
-> It is the 250s. The emperor orders everyone to sacrifice to the idols. Whoever refuses will die. Nearchus weeps, and will not say why. Polyeuctus asks him again and again.
+> It is the 250s. The Roman emperor orders everyone to sacrifice to the idols. Whoever refuses will die. Nearchus weeps, and will not say why. Polyeuctus asks him again and again.  
+> *Idols: statues worshiped as gods*
 
 > **3**  
 > At last Nearchus tells him. It is not death that he fears. He fears that his friend will obey the emperor, and that they will be parted for ever.
 
 > **4**  
-> Then Polyeuctus tells what he has seen that very day. Christ came to him, took off his dirty cloak, and gave him a new one, bright as light.  
+> Then Polyeuctus tells what he has seen that very day. Christ came to him, took the dirty cloak from him, and clothed him in a new one, bright as light.  
 > <sub>The picture: dawn</sub>
 
 > **5**  
-> But he is not baptized. Will Christ receive him? Nearchus tells him of the thief on the cross, who asked Christ to remember him, and heard: “To day shalt thou be with me in paradise.”  
+> But he is not baptized. Will Christ receive him? Nearchus tells him of the thief on the cross beside Christ, who asked Him to remember him, and heard: “To day shalt thou be with me in paradise.”  
 > <sub>Luke 23:43, King James Version</sub>
 
 > **6**  
@@ -33,7 +34,7 @@
 > <sub>The picture: columns</sub>
 
 > **7**  
-> His wife's father, Felix, has to carry out the order. Felix weeps, and tells him to obey. His wife, Paulina, runs to him in tears. He asks her to believe, and to follow him.
+> Felix has to carry out the order, and Polyeuctus is married to his daughter, Paulina. Felix weeps, and tells him to obey. Paulina runs to him in tears. He asks her to believe, and to follow him.
 
 > **8**  
 > He is beheaded at Melitene, in the Armenia of that time. He was never baptized with water. The Church says that he was baptized in his own blood.
@@ -41,9 +42,9 @@
 > **9 · Take this with you today**  
 > His last words are for his friend: “Farewell to thee, and forget not, my brother, the ineffable joy that is mine and thine.”  
 > *Ineffable: too great for words*  
-> <sub>St. Polyeuctus of Melitene, The Acts of St. Polyeuctus, pp. 144-146, tr. F. C. Conybeare (1896)</sub>
+> <sub>The Acts of St. Polyeuctus, pp. 144-146, tr. F. C. Conybeare (1896)</sub>
 
-249 words, 1 minute to read by the app's own measure, 180 words a minute.
+257 words, 1 minute to read by the app's own measure, 180 words a minute.
 
 ## The doors after the last card
 
@@ -73,7 +74,7 @@
 | 6 | The order torn | Acts 4: "seizing the writing he tore off a portion of it". OCA: "tore up the edict of Decius" |
 | 6 | Twelve idols on their way to the temple | Acts 4: "being borne on high into the temple", and Paulina's "the ten and two gods". OCA: "a procession carrying twelve idols through the streets of the city" |
 | 6 | He breaks them | Acts 4: "he seized every one of the figures in turn and hurled them to the ground". OCA: "Dashing the idols to the ground, he trampled them underfoot" |
-| 7 | Felix | OCA: "His father-in-law, the magistrate Felix, who was responsible for enforcing the imperial edict", and "advised him to obey the imperial edict". Acts 4: "Felix wept when he heard these words" |
+| 7 | Felix, and whose daughter Paulina is | OCA: "His father-in-law, the magistrate Felix, who was responsible for enforcing the imperial edict", and "advised him to obey the imperial edict". Acts 4: "Felix wept when he heard these words" |
 | 7 | Paulina | Acts 4: "ran up in haste, with tears", and "if thou wilt obey me, O Paulina, follow me in my resolution, and believe". OCA: "Paulina wept and urged her husband to renounce Christ" |
 | 8 | Beheaded at Melitene | Acts 5: "himself was slain with the sword". OCA: "the Armenian city of Melitene" |
 | 8 | Baptized in his own blood | OCA: "he was baptized in his own blood". The same of others like him, Basil 36: "have needed none of the outward signs of water for their salvation, because they were baptized in their own blood". His own words in the Acts 5: "the seal both of the divine baptism and of Christ is herein set upon me" |
@@ -89,4 +90,4 @@
 | His wife and her father | They are why it costs him something | Nobody in it is a villain |
 | His last words whole | They are his | They say what the whole story was about |
 
-**Left out on purpose:** the blows before his death; his hard words to Felix; the winged horse of the vision, which would need a page to explain it; that Nearchus gathered his blood and carried it to another city; the golden church in Constantinople where people swore their oaths, and that he is the patron of vows; the parents of St. Euthymius, who prayed in his church for a child (January 20 tells it).
+**Left out on purpose:** the blows before his death; his hard words to Felix; his children, whom Felix and Paulina name to him; the winged horse of the vision, which would need a page to explain it; that Nearchus gathered his blood and carried it to another city; the golden church in Constantinople where people swore their oaths, and that he is the patron of vows; the parents of St. Euthymius, who prayed in his church for a child (January 20 tells it).

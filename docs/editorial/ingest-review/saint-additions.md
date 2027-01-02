@@ -14,7 +14,7 @@ Old texts that Saint Additions laid into the library for N52 (`docs/plans/update
   - He made it from the Armenian, and filled it from the Greek where the Armenian breaks off ("in the church", 146, note 2) or lacks a name (128). In the source line.
   - The sermon was read about 363 to 365, with the older record inside it (123 and 124). In the note above part 1.
   - The lines that count the first three martyrs are an addition of the fourth century (145, note 4). In the note above part 5.
-  - He finds its teaching on baptism unusual (125). St. Basil stands beside it in the note above part 3, and **the whole work waits for a priest** (`docs/editorial-standards.md`, clergy item 44; `lib/saints/waitingWorks.ts`).
+  - Its teaching on baptism is, he says, "of a gently heretical type" (125), and he prints the other words that an old Latin version has in this place. They are told whole to the priest. St. Basil stands beside it in the note above part 3, and **the whole work waits for a priest** (`docs/editorial-standards.md`, clergy item 44; `lib/saints/waitingWorks.ts`).
   - The Greek of the martyr's last words is another sentence (145, note 1): he asks Nearchus to remember their secret covenants. Told here alone.
   - "The fourth day before the ides of January" is January 10, and one Greek copy has January 9 (145 and 146). In the note above part 5.
-- **Not read on images:** the introduction (123 to 125), which was read in the two machine texts alone.
+- **Not read on images:** the introduction's first two pages (123 and 124), which were read in the two machine texts alone. Page 125 was read on its image.
