@@ -32,7 +32,7 @@ export function ViewInHistory({
               href={`/history/${e.slug}`}
               className="ui-card ui-row tap-press justify-between"
             >
-              <span className="min-w-0">
+              <span className="min-w-0 flex-1">
                 <span lang="en" dir="ltr" className="block font-sans text-caption text-paper/55 rtl:text-right">
                   {e.displayDate}
                 </span>
