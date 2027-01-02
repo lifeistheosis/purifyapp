@@ -18,17 +18,16 @@
 // What would go wrong if this broke: a reader sent by the advert finds a page
 // that does not carry the moment it promised, or carries it with nothing to
 // say where it comes from.
-
-import fs from "node:fs";
-import path from "node:path";
+//
+// That every paragraph names its books, and the page lists them, is held for
+// every listed life by lifeSources.test.ts.
 
 import { describe, expect, it } from "vitest";
 
 import { LIFE_QUOTES } from "../lifeQuotes";
-import { LIFE_SOURCE_BOOKS, LIFE_SOURCES, lifeSourcesOf } from "../lifeSources";
+import { LIFE_SOURCE_BOOKS } from "../lifeSources";
 import { SAINTS } from "../saints";
 
-const ROOT = path.resolve(__dirname, "..", "..", "..");
 const xenia = SAINTS.find((s) => s.slug === "xenia-of-petersburg")!;
 const life = xenia.life.join("\n");
 const EM_DASH = String.fromCharCode(0x2014);
@@ -87,25 +86,6 @@ describe("St. Xenia's life", () => {
     expect(life).toMatch(/from the offerings left there by one account and at the cost of a widow of rank by another/);
   });
 
-  it("names a source for every paragraph, each one named in full", () => {
-    const rows = LIFE_SOURCES["xenia-of-petersburg"];
-    expect(rows, "a row of sources for each paragraph").toHaveLength(xenia.life.length);
-    rows.forEach((row, i) => {
-      expect(row.length, `paragraph ${i + 1} names no source`).toBeGreaterThan(0);
-      for (const key of row) expect(LIFE_SOURCE_BOOKS[key], `paragraph ${i + 1}: ${key}`).toBeDefined();
-    });
-    for (const [key, book] of Object.entries(LIFE_SOURCE_BOOKS)) {
-      expect(book.name.trim().length, key).toBeGreaterThan(10);
-      expect(book.at, key).toMatch(/^https:\/\//);
-      expect(book.name, key).not.toContain(EM_DASH);
-    }
-    // Every book is leaned on somewhere, and the line under the life names them in the order the life first does.
-    const used = new Set(rows.flat());
-    expect(Object.keys(LIFE_SOURCE_BOOKS).filter((k) => !used.has(k as keyof typeof LIFE_SOURCE_BOOKS))).toEqual([]);
-    expect(lifeSourcesOf("xenia-of-petersburg")).toEqual([...new Set(rows.flat())].map((k) => LIFE_SOURCE_BOOKS[k].name));
-    expect(lifeSourcesOf("john-cassian")).toEqual([]);
-  });
-
   it("stands its one quotation in a public-domain text, her oldest printed Life", () => {
     const quotes = LIFE_QUOTES["xenia-of-petersburg"];
     expect(quotes).toHaveLength(1);
@@ -125,11 +105,5 @@ describe("St. Xenia's life", () => {
   it("is in the house's words: no em dash, and her own pronoun", () => {
     expect([xenia.shortBio, life, xenia.born, xenia.reposed].join("\n")).not.toContain(EM_DASH);
     expect(xenia.pronoun).toBe("her");
-  });
-
-  it("shows its sources under the life, on the page", () => {
-    const page = fs.readFileSync(path.join(ROOT, "components/saints/SaintLife.tsx"), "utf8");
-    expect(page).toContain("lifeSourcesOf(saint.slug)");
-    expect(page).toContain('<T k="study.history.sources" />');
   });
 });

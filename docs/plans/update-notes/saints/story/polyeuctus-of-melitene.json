@@ -1,0 +1,48 @@
+{
+  "slug": "polyeuctus-of-melitene",
+  "minutes": 1,
+  "waits": true,
+  "cards": [
+    {
+      "title": "St. Polyeuctus of Melitene",
+      "day": "January 9",
+      "text": "Two soldiers are like brothers, and only one is a Christian. His name is Nearchus. His friend is Polyeuctus."
+    },
+    {
+      "text": "It is the 250s. The Roman emperor orders everyone to sacrifice to the idols. Whoever refuses will die. Nearchus weeps, and will not say why. Polyeuctus asks him again and again.",
+      "gloss": "Idols: statues worshiped as gods"
+    },
+    {
+      "text": "At last Nearchus tells him. It is not death that he fears. He fears that his friend will obey the emperor, and that they will be parted for ever."
+    },
+    {
+      "scene": "dawn",
+      "text": "Then Polyeuctus tells what he has seen that very day. Christ came to him, took the dirty cloak from him, and clothed him in a new one, bright as light."
+    },
+    {
+      "text": "But he is not baptized. Will Christ receive him? Nearchus tells him of the thief on the cross beside Christ, who asked Him to remember him, and heard: “To day shalt thou be with me in paradise.”",
+      "cite": { "kind": "scripture", "book": "luke", "chapter": 23, "from": 43 }
+    },
+    {
+      "scene": "columns",
+      "text": "Polyeuctus tears up the emperor's order. Twelve idols are being carried to the temple. He throws them to the ground, and breaks them."
+    },
+    {
+      "text": "Felix has to carry out the order, and Polyeuctus is married to his daughter, Paulina. Felix weeps, and tells him to obey. Paulina runs to him in tears. He asks her to believe, and to follow him."
+    },
+    {
+      "text": "He is beheaded at Melitene, in the Armenia of that time. He was never baptized with water. The Church says that he was baptized in his own blood."
+    },
+    {
+      "title": "Take this with you today",
+      "text": "His last words are for his friend: “Farewell to thee, and forget not, my brother, the ineffable joy that is mine and thine.”",
+      "gloss": "Ineffable: too great for words",
+      "cite": { "kind": "work", "saint": "polyeuctus-of-melitene", "work": "acts-of-polyeuctus", "section": 5, "paragraph": 1 }
+    }
+  ],
+  "doors": {
+    "orthodox": { "label": "Read his Acts", "href": "/saints/polyeuctus-of-melitene/acts-of-polyeuctus" },
+    "learning": { "label": "Read how they said goodbye", "href": "/saints/polyeuctus-of-melitene/acts-of-polyeuctus#p-5-1" },
+    "new": { "label": "What is baptism?", "href": "/dictionary#baptism" }
+  }
+}
