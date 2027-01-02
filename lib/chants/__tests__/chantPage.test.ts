@@ -318,7 +318,7 @@ describe("every control keeps its place from the first frame (note 61)", () => {
   it("lets the words fill the room between the doors and the dock", () => {
     const html = firstFrame("psalm-135", "en");
     expect(html).toMatch(/<div id="chant-panel-words" role="tabpanel" aria-labelledby="chant-tab-words" class="flex min-h-\[180px\] flex-1 flex-col pt-2">/);
-    expect(html).toMatch(/<div data-sung-look="page" class="[^"]*absolute inset-0"/);
+    expect(html).toMatch(/<div data-sung-look="page" class="[^"]*absolute -inset-x-5 inset-y-0 px-5/);
   });
 
   it("names every singer in Versions, and says so where nobody is known, never inventing one", () => {
@@ -343,9 +343,9 @@ describe("Back (note 58)", () => {
     expect(route).toMatch(/<MobileTopBar[\s\S]*?\bback\b[\s\S]*?backFallback="\/chants"[\s\S]*?revealTitleOn="chant-name"[\s\S]*?\boverlay\b/);
     expect(route).toMatch(/trailing=\{\s*<ShareButton\s+titleKey=\{chantTitleKey\(chant\.key\)\}\s+round/);
     expect(firstFrame("psalm-135", "en")).toContain('<h1 id="chant-name"');
-    // One bar: the apps' back bar steps aside for it, and stays on Chants.
+    // One bar: the apps' back bar steps aside for it, as it does for Chants' own (2.2).
     expect(shouldShowBack("/chants/psalm-135")).toBe(false);
-    expect(shouldShowBack("/chants")).toBe(true);
+    expect(shouldShowBack("/chants")).toBe(false);
   });
 
   it("leaves Chants as it was: the page adds nothing to the history, and gives the mini player back", () => {

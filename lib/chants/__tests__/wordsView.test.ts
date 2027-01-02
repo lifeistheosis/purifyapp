@@ -56,7 +56,7 @@ describe("the words, drawn as the reader chose", () => {
       expect(tag).toContain('lang="ar-Latn"');
     }
     // The n-th sound under the n-th word.
-    expect(html).toMatch(/<span data-sung-pair="true"><span>للرب<\/span><span data-sung-sound="true"[^>]*>lir-Rabbi<\/span><\/span>/);
+    expect(html).toMatch(/<span data-sung-word="" data-sung-pair=""><span>للرب<\/span><span data-sung-sound="true"[^>]*>lir-Rabbi<\/span><\/span>/);
   });
 
   it("draws the sound alone in Latin letters, left to right, lit word by word", () => {
@@ -109,7 +109,7 @@ describe("the switch on the words", () => {
         expect(html.includes('role="radiogroup"'), at).toBe(switchable);
         // The words fill the box below it, whatever the version.
         expect(html.startsWith('<div class="flex flex-col min-h-0 flex-1">'), at).toBe(true);
-        expect(html, at).toMatch(/<div class="relative min-h-0 flex-1"><div data-sung-look="page" class="[^"]*absolute inset-0/);
+        expect(html, at).toMatch(/<div class="relative min-h-0 flex-1"><div data-sung-look="page"(?: data-sung-text="long")? class="[^"]*absolute -inset-x-5 inset-y-0/);
         if (!switchable) continue;
         const has = variant.lines.some((l) => l.translit);
         const radios = [...html.matchAll(/<button type="button" role="radio"[^>]*>/g)].map((m) => m[0]);
@@ -130,56 +130,61 @@ describe("the switch on the words", () => {
     expect(css).toMatch(/\.words-view > button::before \{[^}]*bottom: 4px;[^}]*height: 2px;/);
     expect(css).toContain(':where([data-motion="reduce"]) .words-view > button,');
     expect(css).toContain('html[data-reading-mode="parchment"] .words-view');
-    // Next to the sung words' own rules, never at the end of the file.
-    const sung = css.indexOf("/* Sung words (1.8)");
+    // Before the prayer reader's rules, never at the end of the file.
     const track = css.indexOf(".words-view {");
-    expect(track).toBeGreaterThan(sung);
+    expect(track).toBeGreaterThan(0);
     expect(track).toBeLessThan(css.indexOf("/* The prayer reader (1.7)"));
   });
 });
 
-describe("the English, under the line being sung (r3-18 B)", () => {
-  const css = fs.readFileSync("app/globals.css", "utf8");
+describe("the English, under the words as they are sung (r3-18 B; under every line since 2.2)", () => {
+  const css = fs.readFileSync("components/player/sung-words.css", "utf8");
   const greek: ChantLine[] = [
     { text: "Ἐξομολογεῖσθε τῷ Κυρίῳ, ὅτι ἀγαθὸς,", translit: "Exomologiste to Kyrio, oti agathos,", en: "Give thanks to the Lord: for he is good:" },
     { text: "Ἀλληλούϊα.", translit: "Allilouia.", en: "Alleluia." },
   ];
 
-  function page(current: number) {
+  function shown(current: number, look: "page" | "player" | "stage" = "page") {
     const source = captionsFor(greek, { v: 1, durationSec: 20, lines: [{ at: 1, end: 6, text: greek[0].text }, { at: 6, end: 9, text: greek[1].text }] }, { view: "original", en: true });
     return renderToStaticMarkup(
-      createElement(LiveCaptions, { source, lines: captionLines(source, 20), timed: true, current, live: current >= 0, look: "page", english: "under", lang: "el", onSeek: () => {} }),
+      createElement(LiveCaptions, { source, lines: captionLines(source, 20), timed: true, current, live: current >= 0, look, lang: "el", onSeek: () => {} }),
     );
   }
 
-  it("leads with the words as sung, the English under them, in the sans", () => {
-    const html = page(0);
-    const row = html.slice(html.indexOf("<li"), html.indexOf("</li>"));
-    expect(row.indexOf("Ἐξομολογεῖσθε")).toBeLessThan(row.indexOf("Give thanks to the Lord"));
-    // Each says its language and the direction that goes with it (build 90 note 4: lib/i18n/textDir.ts).
-    expect(row).toMatch(/<span data-sung-main="true" dir="ltr" lang="el" class="block">/);
-    expect(row).toContain('<span data-sung-gloss="true" dir="ltr" lang="en">Give thanks to the Lord: for he is good:</span>');
-    expect(html.match(/data-sung-gloss/g)).toHaveLength(2);
+  it("leads with the words as sung, the English under them, the same on the page, in the player and at the top of Chants", () => {
+    for (const look of ["page", "player", "stage"] as const) {
+      const html = shown(0, look);
+      const row = html.slice(html.indexOf("<li"), html.indexOf("</li>"));
+      expect(row.indexOf("Ἐξομολογεῖσθε")).toBeLessThan(row.indexOf("Give thanks to the Lord"));
+      // Each says its language and the direction that goes with it (build 90 note 4: lib/i18n/textDir.ts).
+      expect(row).toMatch(/<span data-sung-main="true" dir="ltr" lang="el">/);
+      expect(row).toContain('<span data-sung-gloss="true" dir="ltr" lang="en">Give thanks to the Lord: for he is good:</span>');
+      expect(html.match(/data-sung-gloss/g)).toHaveLength(2);
+    }
   });
 
-  it("shows it under the line being sung only, and under every line at rest", () => {
-    expect(css).toMatch(/\[data-sung-gloss\] \{\s*display: none;\s*\}/);
-    expect(css).toMatch(
-      /\[data-sung-look="page"\] \[data-sung="lit"\] \[data-sung-gloss\],\s*\[data-sung-look="page"\] \[data-sung="rest"\] \[data-sung-gloss\] \{\s*display: block;/,
-    );
-    expect(page(0)).toContain('data-sung="lit"');
-    expect(page(0)).toContain('data-sung="near"');
-    expect(page(-1).match(/data-sung="rest"/g)).toHaveLength(2);
+  it("stands under every line, so no line grows or moves as it is sung", () => {
+    expect(css).not.toMatch(/display: none/);
+    expect(shown(0)).toContain('data-sung="lit"');
+    expect(shown(0)).toContain('data-sung="off"');
+    expect(shown(-1).match(/data-sung="rest"/g)).toHaveLength(2);
   });
 
-  it("keeps a long hymn's line at its own size as it is sung, and the words larger in Arabic letters", () => {
-    expect(css).toMatch(/\[data-sung-look="page"\] \[data-sung="lit"\]\[data-sung-long\] \[data-sung-main\] \{\s*font-size: 21px;/);
-    expect(css).toMatch(/\[data-sung-look="page"\] \[data-sung-main\]\[lang="ar"\] \[data-sung-grow\] \{\s*font-size: 1\.12em;/);
+  it("sets a hymn of long lines a size down, all of it, and the words larger in Arabic letters", () => {
+    expect(css).toMatch(/\[data-sung-look\]\[data-sung-text="long"\] \{\s*--sung-size: 19px;/);
+    expect(css).toMatch(/\[data-sung-main\]\[lang="ar"\] \{\s*font-size: calc\(var\(--sung-size\) \* 1\.12\);/);
     const long = "Let us purify our senses and we shall behold Christ, radiant with the light ineffable of the Resurrection";
     const source = captionsFor([{ text: long }], null, { view: "original", en: true });
     const html = renderToStaticMarkup(
-      createElement(LiveCaptions, { source, lines: [], timed: false, current: -1, live: false, look: "page", english: "under", onSeek: () => {} }),
+      createElement(LiveCaptions, { source, lines: [], timed: false, current: -1, live: false, look: "page", onSeek: () => {} }),
     );
+    expect(html).toContain('data-sung-text="long"');
     expect(html).toContain('data-sung-long=""');
+  });
+
+  it("is a window at the top of Chants: no finger scrolls it and no line of it is pressed", () => {
+    const html = renderToStaticMarkup(createElement(LiveCaptions, { source: greek, lines: [], timed: false, current: -1, live: false, look: "stage" }));
+    expect(html).toMatch(/data-sung-look="stage" class="[^"]*pointer-events-none overflow-y-hidden/);
+    expect(html).not.toContain("<button");
   });
 });

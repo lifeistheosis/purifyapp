@@ -5,13 +5,13 @@
 // in the motion walk at a phone's speed (CPU 4x) it appeared about 250ms
 // after the tap already up, with no slide at all, and the blurred picture
 // behind it moved with it as it went down (15 frames). Now it stands built
-// and drawn closed while anything is loaded, so a tap only slides it; the
-// blur comes once the slide has ended and goes as the slide down starts; and
-// the mini player's picture is carried up into the cover's place.
+// and drawn closed while anything is loaded, so a tap only slides it, on its
+// own flat page (2.2); and the mini player's picture is carried up into the
+// cover's place.
 //
 // What a reader would notice if this broke: the screen popping up late
-// instead of rising, a soft grey picture swimming as it slides, or the cover
-// appearing from nowhere instead of rising out of the mini player's disc.
+// instead of rising, or the cover appearing from nowhere instead of rising
+// out of the mini player's disc.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -98,13 +98,12 @@ describe("Now Playing stands built while anything is loaded", () => {
   });
 });
 
-describe("the blurred picture behind it", () => {
-  it("is drawn only once the slide has ended, and faded in where it stands", () => {
-    // The small blurred canvas (Updates 98h), or the cover under the filter where a canvas takes none: either only once settled.
-    expect(SHEET).toMatch(/\{audio\.art && up && settled \? \(\s*bakes \? \(\s*shownBackdrop \? \(\s*<canvas[\s\S]{0,120}className="now-playing-backdrop [\s\S]{0,200}<CoverArt[\s\S]{0,200}className="now-playing-backdrop /);
+describe("what stands behind it", () => {
+  it("is its own flat page (2.2): no picture, blurred or not, to draw once the slide has ended", () => {
+    expect(SHEET).not.toMatch(/now-playing-backdrop|<canvas|blur\(|gradient\(/);
+    expect(CSS).not.toContain("now-playing-backdrop");
+    // What comes only once it is up, a long text's words, still waits for the slide to end.
     expect(SHEET).toContain("if (e.target === e.currentTarget && up) setSettled(true);");
-    expect(CSS).toMatch(/@keyframes now-playing-backdrop-in \{\s*from \{ opacity: 0; \}\s*to \{ opacity: 0\.3; \}/);
-    expect(CSS).toMatch(/:where\(\[data-motion="reduce"\]\) \.now-playing-backdrop \{\s*animation: none;/);
   });
 });
 
