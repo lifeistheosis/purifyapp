@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { SCREENS } from "@/lib/analytics/screens";
 
 import {
+  RETURNS_FLOOR,
   SCREEN_NAMES,
   TIME_CAP_MS,
   finishViews,
@@ -10,6 +11,7 @@ import {
   medianSeconds,
   newViewTally,
   onwardSentence,
+  remindersSentence,
   sayTime,
   screenSentences,
   summarizeScreenEvents,
@@ -163,6 +165,58 @@ describe("the screens' own counts", () => {
     expect(s.apps.cameBack[1]).toEqual({ count: 0, of: 1 });
     expect(s.web.cameBack[1]).toEqual({ count: 1, of: 1 });
     expect(s.web.cameBack[30]).toEqual({ count: 0, of: 1 });
+  });
+});
+
+// "It has been counted since 1.9, and no page of the panel shows it"
+// (docs/plans/update-notes/admin/README.md, 3, row 8).
+describe("whether reminders go with coming back (N55)", () => {
+  const ev = (name: string, props: Record<string, unknown>, day = "2026-11-20"): EventRow => ({ name, ts: `${day}T00:00:00Z`, props });
+  const many = (n: number, row: EventRow) => Array.from({ length: n }, () => row);
+  const rows: EventRow[] = [
+    ...many(200, ev("first_open", { platform: "ios" })),
+    ...many(50, ev("first_open", { platform: "web" })),
+    ...many(24, ev("came_back", { day: 7, reminders: true, platform: "ios" })),
+    ...many(16, ev("came_back", { day: 7, reminders: false, platform: "ios" })),
+    // Before 1.9 a return said nothing of reminders: it is no "off".
+    ...many(60, ev("came_back", { day: 7, platform: "android" })),
+    // The day and the month are not the week.
+    ...many(9, ev("came_back", { day: 1, reminders: true, platform: "ios" })),
+    ...many(20, ev("reminders_set", { to: "on", where: "questions", platform: "ios" })),
+    ...many(10, ev("reminders_set", { to: "on", where: "card", platform: "ios" })),
+    // Settings is for every device, and turning off is no turning on.
+    ...many(70, ev("reminders_set", { to: "on", where: "settings", platform: "ios" })),
+    ...many(5, ev("reminders_set", { to: "off", where: "card", platform: "ios" })),
+    // Before the window.
+    ev("reminders_set", { to: "on", where: "questions", platform: "ios" }, "2026-10-01"),
+  ];
+  const s = summarizeScreenEvents(rows, new Date(NOW), 30);
+
+  it("counts only the returns that say, and the devices that turned them on when asked", () => {
+    expect(s.all.reminders).toEqual({ backWith: 24, backSaid: 40, whenAsked: 30 });
+    expect(s.apps.reminders).toEqual({ backWith: 24, backSaid: 40, whenAsked: 30 });
+    expect(s.web.reminders).toEqual({ backWith: 0, backSaid: 0, whenAsked: 0 });
+    // Every return is still counted as one.
+    expect(s.all.cameBack[7].count).toBe(100);
+  });
+
+  it("says the two shares beside each other", () => {
+    expect(remindersSentence(s.all)).toBe(
+      "Of the devices back after a week, 60% had prayer reminders on (24 of 40). Of new devices, 12% turn them on when asked (30 of 250).",
+    );
+    expect(screenSentences(finishViews(newViewTally()), s.all, 30)).toContain(remindersSentence(s.all));
+  });
+
+  it("says nothing of a handful", () => {
+    const few = (n: number) =>
+      summarizeScreenEvents(
+        [...many(40, ev("first_open", { platform: "ios" })), ...many(n, ev("came_back", { day: 7, reminders: true, platform: "ios" }))],
+        new Date(NOW),
+        30,
+      ).all;
+    expect(remindersSentence(few(RETURNS_FLOOR - 1))).toBeNull();
+    expect(remindersSentence(few(RETURNS_FLOOR))).not.toBeNull();
+    expect(remindersSentence(s.web)).toBeNull();
   });
 });
 

@@ -9,16 +9,25 @@ import "server-only";
 // candidates and sends nothing, never throwing. Canonical payload shape is
 // { title, body, url } (matches public/sw.js and lib/push/native.ts).
 
+import { randomUUID } from "node:crypto";
+
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { apnsConfigured, sendApns } from "./providers/apns";
 import { fcmConfigured, sendFcm } from "./providers/fcm";
 import { webPushClient, webPushConfigured, webPushProblem } from "./providers/webpush";
 import { addFailure, emptyTally, type FailureTally } from "./failures";
-import { nativeDelivery, REMINDER_KINDS, REMINDER_TTL_SECONDS } from "./lifetime";
+import { lifetimeOf, nativeDelivery } from "./lifetime";
 
 export { apnsConfigured, fcmConfigured, webPushConfigured, webPushProblem };
 
 export type PushPayload = { title: string; body: string; url: string };
+/**
+ * A payload with its name, where it has one. A browser shows one notice of
+ * each name: a newer one takes the older one's place, and makes no sound
+ * (public/sw.js gives the name as the notification's tag). On a phone only a
+ * reminder's name counts (./lifetime.ts).
+ */
+export type NamedPayload = PushPayload & { kind?: string };
 export type WebSub = { endpoint: string; p256dh: string; auth: string };
 export type NativeToken = { token: string; platform: "ios" | "android" };
 
@@ -31,21 +40,25 @@ const WEB_SEND_TIMEOUT_MS = 10_000;
  *
  * Always with a timeout. The hourly run sends one after another, and a push
  * service that never answered would hold every reader behind it in the list.
+ *
+ * Always with a name. Two notices without one shared the worker's own
+ * ("prayer"), so an answer in Community took the place of word from Purify,
+ * unseen and without a sound. A notice whose sender names none is a thing of
+ * its own, and stands beside whatever is there.
  */
 export async function sendWebPushOne(
   supa: SupabaseClient,
   sub: WebSub,
-  payload: PushPayload & { kind?: string },
+  payload: NamedPayload,
 ): Promise<{ ok: boolean; gone: boolean; reason?: string }> {
   const webpush = await webPushClient();
   if (!webpush) return { ok: false, gone: false, reason: "not-configured" };
+  const TTL = lifetimeOf(payload.kind);
   try {
     await webpush.sendNotification(
       { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-      JSON.stringify(payload),
-      payload.kind && REMINDER_KINDS.has(payload.kind)
-        ? { timeout: WEB_SEND_TIMEOUT_MS, TTL: REMINDER_TTL_SECONDS }
-        : { timeout: WEB_SEND_TIMEOUT_MS },
+      JSON.stringify({ ...payload, kind: payload.kind || `one:${randomUUID()}` }),
+      { timeout: WEB_SEND_TIMEOUT_MS, ...(TTL === undefined ? {} : { TTL }) },
     );
     await supa
       .from("push_subscriptions")
@@ -79,7 +92,7 @@ export async function sendWebPushOne(
 export async function sendNativeOne(
   supa: SupabaseClient,
   t: NativeToken,
-  payload: PushPayload & { kind?: string },
+  payload: NamedPayload,
 ): Promise<{ ok: boolean; gone: boolean; skipped: boolean; reason?: string }> {
   const configured = t.platform === "ios" ? apnsConfigured() : fcmConfigured();
   if (!configured) return { ok: false, gone: false, skipped: true };
@@ -135,7 +148,7 @@ export function broadcastStatus(
 /** Send one payload to an explicit set of web subs + native tokens. */
 export async function broadcast(
   supa: SupabaseClient,
-  payload: PushPayload,
+  payload: NamedPayload,
   targets: { webSubs: WebSub[]; tokens: NativeToken[] },
 ): Promise<BroadcastResult> {
   const web = { sent: 0, failed: 0, candidates: targets.webSubs.length, dryRun: false };

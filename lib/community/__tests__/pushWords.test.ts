@@ -65,7 +65,7 @@ describe("sendCommunityPushes", () => {
     state.profiles = [{ id: "u1", push_community: true, preferred_language: "el" }];
     await sendCommunityPushes(admin, [{ user_id: "u1", kind: "reply", post_id: "p1", actor_handle: "maria.p" }]);
     expect(state.sent).toEqual([
-      { title: "Κάποιος απάντησε στην ανάρτησή σας", body: "Θα το βρείτε στην Κοινότητα.", url: "/community#post-p1" },
+      { title: "Κάποιος απάντησε στην ανάρτησή σας", body: "Θα το βρείτε στην Κοινότητα.", url: "/community#post-p1", kind: "community:reply:p1" },
     ]);
   });
 
