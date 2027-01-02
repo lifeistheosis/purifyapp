@@ -392,16 +392,29 @@ for (let i = 0; i < count; i++) {
   await measure("a reply's author", replyName);
   break;
 }
-// 3. The loading answers: Back (the card's Close) and the menu, tapped 150ms after the tap, on a post's picture.
+// 3. The loading answers: the menu, tapped on a post's picture as soon as the sheet stands.
 for (let i = count - 1; i >= 0; i--) {
   const pic = articles.nth(i).locator("button[aria-hidden=true]").first();
   if (!(await pic.count())) continue;
   await measure("a post's picture, the menu tapped while it loads", pic, async () => {
     await page.waitForTimeout(150);
     const menu = page.locator(`[data-profile-card] button[aria-haspopup="menu"][aria-label="${menuLabel}"]`).first();
-    const t = Date.now();
     const there = (await menu.count()) > 0;
-    if (there) await menu.tap({ timeout: 2000 }).catch(() => {});
+    // Touched where it stands once the sheet has come up, as a thumb does. Playwright's own tap tries again and again while
+    // the sheet still rises, and scrolls it meanwhile: 154 px, in 3 runs of 8, which read as a jump of the app's.
+    const at = there ? await menu.evaluate((el) => new Promise((done) => {
+      let last = null, same = 0;
+      const look = () => {
+        const r = el.getBoundingClientRect(), y = r.top + r.height / 2;
+        same = last !== null && Math.abs(y - last) < 0.5 && y < window.innerHeight ? same + 1 : 0;
+        last = y;
+        if (same > 1) done({ x: r.left + r.width / 2, y });
+        else requestAnimationFrame(look);
+      };
+      look();
+    })).catch(() => null) : null;
+    const t = Date.now();
+    if (at) await page.touchscreen.tap(at.x, at.y);
     const opened = await page.waitForSelector("[role=menu]", { timeout: 1500 }).then(() => Date.now() - t).catch(() => null);
     if (opened !== null) await page.keyboard.press("Escape");
     const follow = await page.locator("[data-profile-card] button[aria-pressed]").count();
