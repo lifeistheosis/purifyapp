@@ -53,17 +53,10 @@ import { exported } from "@/lib/errors/exported";
 const PictureSheet = openedByTap(() => import("@/components/share/PictureSheet").then((m) => exported(m, "PictureSheet")));
 
 export function TodaySayingCard({ saying }: { saying: Saying }) {
-  const { t, locale } = useTranslate();
+  const { t } = useTranslate();
   const [making, setMaking] = useState(false);
   const line = saying.shown ?? staticShown(saying.cite);
   const face = useMemo(() => sayingFace(saying, isNativeClient()), [saying]);
-  // The same objects while the saying is the same: the sheet draws its preview again when they change.
-  const words = useMemo(() => ({ text: saying.text, reference: saying.attribution, lang: "en" }), [saying]);
-  const quote = useMemo(
-    () => (making ? sayingQuote(saying, { head: t("today.sayingEyebrow"), face, lang: locale }) : undefined),
-    [making, saying, face, t, locale],
-  );
-  const work = line && (line.kind === "father" || line.kind === "text") ? line.work : null;
   return (
     <>
       <SpeakerBand
@@ -77,18 +70,30 @@ export function TodaySayingCard({ saying }: { saying: Saying }) {
         onShare={() => setMaking(true)}
         shareMark="data-saying-share"
       />
-      {making ? (
-        <PictureSheet
-          open={making}
-          onClose={() => setMaking(false)}
-          words={words}
-          title={saying.attribution}
-          name={saying.attribution}
-          caption={work ? `${saying.attribution}\n${work}` : saying.attribution}
-          referenceLabel={saying.attribution}
-          quote={quote}
-        />
-      ) : null}
+      {making ? <SayingPicture saying={saying} onClose={() => setMaking(false)} /> : null}
     </>
+  );
+}
+
+/** A saying as a picture: from its band here, and from the end of his story (components/today/SaintStory.tsx). */
+export function SayingPicture({ saying, onClose }: { saying: Saying; onClose: () => void }) {
+  const { t, locale } = useTranslate();
+  const line = saying.shown ?? staticShown(saying.cite);
+  const face = useMemo(() => sayingFace(saying, isNativeClient()), [saying]);
+  // The same objects while the saying is the same: the sheet draws its preview again when they change.
+  const words = useMemo(() => ({ text: saying.text, reference: saying.attribution, lang: "en" }), [saying]);
+  const quote = useMemo(() => sayingQuote(saying, { head: t("today.sayingEyebrow"), face, lang: locale }), [saying, face, t, locale]);
+  const work = line && (line.kind === "father" || line.kind === "text") ? line.work : null;
+  return (
+    <PictureSheet
+      open
+      onClose={onClose}
+      words={words}
+      title={saying.attribution}
+      name={saying.attribution}
+      caption={work ? `${saying.attribution}\n${work}` : saying.attribution}
+      referenceLabel={saying.attribution}
+      quote={quote}
+    />
   );
 }

@@ -1,29 +1,24 @@
 "use client";
 
-// Remember the verse (1.7, Purify Plus; set out again in 1.7.1 and 1.8): one
-// of the reader's saved verses a day, to say from memory. Only when the
-// reader has saved a verse.
+// A verse to learn by heart (1.7, Purify Plus; drawn again in 2.1's Today,
+// docs/plans/update-notes/system/today/, his Yes of January 1, 2027): one
+// thing a day, to say from memory.
 //
-// 1.8, the owner's "a mix of A and B with a good design" of round 16
-// (Homebase/boards/purify-master/r18/choose/16b-remember-AB.png): the
-// card of the Verse of the Day (his pick B of round 10) with the saved
-// verse's reference large, and the verse with some of its words left blank:
-// the longer words, the same ones every time for that verse
-// (lib/remember/blanks.ts). "Say the missing words, then check." Show the
-// words shows the blanked words in white; Hide puts the blanks back. "I know
-// it" says it is known; once the words are shown, "Not yet" brings it back
-// tomorrow (lib/remember/schedule.ts says when it comes back).
-//
-// Before 1.8 every word was a tile with its first letter on it, and a word
-// could be shown one at a time ("Next word"): the blanks leave the verse
-// readable and ask only for the words that carry it.
+// Each blank is a plate as wide as its word, and the word shows on its plate,
+// so nothing moves. It learns in three steps, which the bar at the head
+// counts: some of the words, then each word by its first letter, then none
+// (lib/remember/blanks.ts). "Show the words" shows them, and a tap on one
+// plate shows that word alone. Then the card has two answers in the same row:
+// "I know it", and "Not yet", which brings it back tomorrow
+// (lib/remember/schedule.ts says when it comes back). Answered, the card says
+// when in one line.
 //
 // Since build 93 note 11 the card asks whatever the reader is learning
 // (lib/remember/items.ts): a saved verse, a verse taken by its place, a quote
 // from a text the app carries, under whose words they are, or their own
 // words, named as theirs. The one they chose is asked first when it is new or
-// due (lib/remember/schedule.ts, askedOn), and "Change" under the card opens
-// the sheet that chooses (components/learn/ChooseSheet.tsx), at any time.
+// due (lib/remember/schedule.ts, askedOn), and "Change" at the card's head
+// opens the sheet that chooses (components/learn/ChooseSheet.tsx), at any time.
 //
 // A Plus feature is never hidden (the owner's rule, components/billing/
 // UpgradeModal.tsx): a reader without Plus sees the card, its blanks and its
@@ -58,25 +53,15 @@ import {
   type RememberStep,
 } from "@/lib/remember/schedule";
 
+import "./learn-card.css";
+
 const noop = () => () => {};
-
-const PILL = "tap-press";
-// Rule 1 of the fifteen screens (1.9): Today holds one white button, the
-// lead's Begin, so the card's answer is a quiet button.
-const SOLID = "ui-quiet";
-const QUIET = "ui-quiet";
-
-// A blank: the word is there but unseen, so the line does not move when it
-// is shown, over a line where it goes. Shown, it is white, with the
-// motion switch on (lib/ui/motion.ts) as a fade.
-const BLANK =
-  "inline-block border-b-[1.5px] border-paper/70 leading-[1.15] motion-safe:transition-[color] motion-safe:duration-[var(--duration-base)] motion-safe:ease-[var(--ease-house)]";
 
 export function RememberCard({ className }: { className?: string }) {
   const { t } = useTranslate();
   const plus = usePlusFeatures();
   const upgrade = useUpgradeModal();
-  const { list, store, saved } = useLearning();
+  const { list, store } = useLearning();
   const learn = useLearnSheets();
   // The schedule lives on the device: nothing is drawn until the page is.
   const client = useSyncExternalStore(noop, () => true, () => false);
@@ -160,8 +145,6 @@ export function RememberCard({ className }: { className?: string }) {
         // A quote is the edition's English; a verse kept from a downloaded Bible, and the reader's own words, run as they are written.
         textLang={due?.kind === "quote" ? "en" : due?.kind === "own" || kept ? null : "en"}
         step={step}
-        // "A verse you saved" only of a verse that is saved.
-        plainLine={Boolean(due && !saved.has(due.key))}
         failed={Boolean(fetched) && !text}
         shown={shown}
         back={back}
@@ -210,7 +193,6 @@ export function RememberCardView({
   onLocked,
   badge,
   className,
-  plainLine = false,
   onChange,
   blanks,
   finished,
@@ -248,8 +230,6 @@ export function RememberCardView({
   /** Beside the card's name: a mark the place showing it adds (the preview's Example). */
   badge?: ReactNode;
   className?: string;
-  /** Said from memory, the line that names no saved verse (a quote, the reader's own words, a verse taken by its place). */
-  plainLine?: boolean;
   /** Opens the sheet that chooses what to learn; with none, there is no Change on the card (the Plus page's preview). */
   onChange?: () => void;
   /** The words a set names to blank (2.0, lib/remember/sets.ts); with none, the card's own rule. */
@@ -259,10 +239,15 @@ export function RememberCardView({
 }) {
   const { t } = useTranslate();
   const words = useMemo(() => (text ? stepWords(text, step, blanks) : []), [text, step, blanks]);
+  // A blank is a plate: a tap shows that one word, for a reader who only stopped at it.
+  const [given, setGiven] = useState<{ of: string | null; at: readonly number[] }>({ of: null, at: [] });
+  const open = given.of === text ? given.at : [];
   // Keyboard focus stays in the card when the buttons under it change.
   const rowRef = useRef<HTMLDivElement>(null);
   const statusRef = useRef<HTMLParagraphElement>(null);
   const regain = useRef(false);
+  // The two answers come where the finger still is: the tap that asked for the words, made twice, never gives one.
+  const asked = useRef(0);
   // Its own name: Today and the Plus page's preview may both draw one.
   const titleId = useId();
 
@@ -270,167 +255,177 @@ export function RememberCardView({
     if (!regain.current) return;
     regain.current = false;
     if (back) statusRef.current?.focus();
-    // The first button of the face that is shown: the other keeps its room, inert.
-    else rowRef.current?.querySelector<HTMLButtonElement>("button:not([inert] *)")?.focus();
+    else rowRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
   }, [back, shown]);
 
   // Only when the buttons the reader is on are about to be replaced.
   const holdFocus = () => {
     regain.current = rowRef.current?.contains(document.activeElement) ?? false;
   };
-  const show = (open: boolean) => {
+
+  const reply = (knew: boolean) => {
+    if (performance.now() - asked.current < 500) return;
     holdFocus();
-    onShow(open);
-  };
-  const reply = (answer: boolean) => {
-    holdFocus();
-    onReply(answer);
+    onReply(knew);
   };
 
   return (
-    <section
-      aria-labelledby={titleId}
-      className={cn("ui-card relative overflow-hidden px-5 pb-[18px] pt-[22px] text-center", className)}
-    >
-      <div className="relative">
-        {/* On four dark looks the head's ink rises, to read over 4.5:1 on the
-            card (.remember-head, app/globals.css). */}
-        <p id={titleId} className="remember-head font-sans text-detail font-semibold text-paper/60">
-          {title ?? t("remember.title")}
-          <span className="text-paper/45"> · {t("plus.badge")}</span>
+    <section aria-labelledby={titleId} className={cn("learn ui-card", className)}>
+      <div className="learn-head">
+        <p id={titleId} className="ui-line">
+          {title ?? t("you.verse.learn")}
           {badge}
         </p>
-
-        {finished ? (
-          // The finish (2.0; his rule of 2026-11-22, "a high quality smooth finish animation"): the set's
-          // name rises into place, a short rule draws out from its middle, and the line comes in under it,
-          // in the house's motion (.set-finish-*, app/globals.css). Motion off, it is all there at once.
-          <div data-set-finish="" role="status" className="mt-2">
-            <p lang="en" dir="ltr" className="set-finish-title font-heading text-title-sm font-semibold leading-tight text-paper">
-              {finished.title}
-            </p>
-            <span aria-hidden className="set-finish-rule mx-auto mt-3.5 block h-px w-10 bg-paper/40" />
-            <p className="set-finish-line mt-3.5 font-serif text-[18px] leading-[1.62] text-paper/90">{t("learn.setKnown")}</p>
-          </div>
-        ) : back ? (
-          <p ref={statusRef} tabIndex={-1} role="status" className="mt-3 flex items-center justify-center gap-2 font-sans text-ui text-paper/75 outline-none">
-            {knew ? <Check size={16} className="check-draw shrink-0" /> : null}
-            {back}
-          </p>
-        ) : (
-          <>
-            {href ? (
-              <Link
-                href={href}
-                className="tap-press hit-44 mt-2 inline-block font-heading text-title-sm font-semibold leading-tight text-paper"
-                {...(referenceLang ? { lang: referenceLang, dir: textDir(referenceLang) } : {})}
-              >
-                {reference}
-              </Link>
-            ) : (
-              <p className="mt-2 font-heading text-title-sm font-semibold leading-tight text-paper">{reference}</p>
-            )}
-
-            {text ? (
-              <>
-                <p className="mt-2.5 font-serif text-[18px] leading-[1.62] text-paper/90" {...(textLang ? { lang: textLang, dir: textDir(textLang) } : { dir: "auto" })}>
-                  <BlankedVerse words={words} shown={shown} blank={t("remember.blank")} firsts={step === 2} />
-                </p>
-                <p className="mt-2 font-sans text-caption text-paper/50">
-                  {t(step === 3 ? (plainLine ? "remember.lineMemory" : "remember.line") : step === 2 ? "remember.lineFirst" : "remember.lineBlanks")}
-                </p>
-              </>
-            ) : failed ? (
-              <p className="mt-2 font-sans text-detail italic text-paper/50">{t("remember.offline")}</p>
-            ) : (
-              <div aria-hidden className="mt-3 space-y-3 pb-1">
-                <Skeleton className="mx-auto h-5 w-full" weight="faint" />
-                <Skeleton className="mx-auto h-5 w-2/3" weight="faint" />
-              </div>
-            )}
-
-            {/* What Show the words shows, said for a screen reader. */}
-            <p aria-live="polite" className="sr-only">
-              {shown ? words.filter((w) => w.blank).map((w) => w.word).join(", ") : ""}
-            </p>
-
-            {text || !failed ? (
-              <div ref={rowRef} className="mt-4 flex flex-wrap items-center justify-center gap-2">
-                {locked ? (
-                  <button type="button" disabled={!text} onClick={onLocked} className={cn(PILL, SOLID)}>
-                    {t("remember.show")}
-                    <PlusLock size={13} />
-                  </button>
-                ) : (
-                  <>
-                    {/* Show the words, and the two it turns into, Hide and Not yet,
-                        share one place, as wide as the wider of the two: the row is
-                        not centred again at the tap, so nothing moves under the
-                        finger and I know it stays where it stood (1.9, the gate's tap
-                        walk: Show the words moved 10px and Not yet came under the
-                        finger). The face not shown keeps its room, unseen and inert. */}
-                    <span data-remember-turn="" className="grid">
-                      <span inert={shown} className={cn("col-start-1 row-start-1 flex", shown && "invisible")}>
-                        <button type="button" disabled={!text} onClick={() => show(true)} className={cn(PILL, QUIET, "w-full justify-center")}>
-                          {t("remember.show")}
-                        </button>
-                      </span>
-                      <span inert={!shown} className={cn("col-start-1 row-start-1 flex gap-2", !shown && "invisible")}>
-                        <button type="button" onClick={() => show(false)} className={cn(PILL, QUIET, "flex-auto justify-center")}>
-                          {t("remember.hide")}
-                        </button>
-                        <button type="button" onClick={() => reply(false)} className={cn(PILL, QUIET, "flex-auto justify-center")}>
-                          {t("remember.notYet")}
-                        </button>
-                      </span>
-                    </span>
-                    <button type="button" disabled={!text} onClick={() => reply(true)} className={cn(PILL, SOLID)}>
-                      {t("remember.knew")}
-                    </button>
-                  </>
-                )}
-              </div>
-            ) : null}
-          </>
-        )}
+        {/* Which of the three steps this is: missing words, first letters, from memory. The line under the verse says it in words. */}
+        {text && !back && !finished ? (
+          <span aria-hidden className="ui-track learn-step">
+            {[1, 2, 3].map((n) => (
+              <i key={n} data-on={n <= step || undefined} />
+            ))}
+          </span>
+        ) : null}
         {/* What is learned can be changed at any time (build 93 note 11). */}
-        {onChange ? (
-          <p className="mt-2">
-            <button type="button" data-learn-change="" onClick={onChange} className="tap-press hit-44 inline-flex items-center font-sans text-caption font-semibold text-paper/60">
-              {t("learn.change")}
-            </button>
-          </p>
+        {onChange && !back && !finished ? (
+          <button type="button" data-learn-change="" onClick={onChange} className="ui-line learn-change tap-press hit-44">
+            {t("learn.change")}
+          </button>
         ) : null}
       </div>
+
+      {finished ? (
+        // The finish (2.0; his rule of 2026-11-22, "a high quality smooth finish animation"): the set's
+        // name rises into place and the line comes in under it, in the house's motion (.set-finish-*,
+        // app/globals.css). Motion off, it is all there at once.
+        <div data-set-finish="" role="status">
+          <p lang="en" dir="ltr" className="set-finish-title ui-heading">
+            {finished.title}
+          </p>
+          <p className="set-finish-line ui-line mt-1">{t("learn.setKnown")}</p>
+        </div>
+      ) : back ? (
+        <p ref={statusRef} tabIndex={-1} role="status" className="learn-back">
+          {knew ? <Check size={20} className="check-draw shrink-0" /> : null}
+          {back}
+        </p>
+      ) : (
+        <>
+          {href ? (
+            <Link href={href} className="ui-heading tap-press hit-44 inline-block" {...(referenceLang ? { lang: referenceLang, dir: textDir(referenceLang) } : {})}>
+              {reference}
+            </Link>
+          ) : (
+            <p className="ui-heading">{reference}</p>
+          )}
+
+          {text ? (
+            <>
+              <p className="learn-verse" {...(textLang ? { lang: textLang, dir: textDir(textLang) } : { dir: "auto" })}>
+                <BlankedVerse
+                  words={words}
+                  shown={shown}
+                  open={open}
+                  blank={t("remember.blank")}
+                  firsts={step === 2}
+                  onWord={(i) => (locked ? onLocked() : setGiven({ of: text, at: [...open, i] }))}
+                />
+              </p>
+              <p className="ui-line learn-hint">{t(step === 3 ? "remember.lineMemory" : step === 2 ? "remember.lineFirst" : "remember.lineBlanks")}</p>
+            </>
+          ) : failed ? (
+            <p className="ui-line mt-2">{t("remember.offline")}</p>
+          ) : (
+            <div aria-hidden className="mt-3 space-y-3 pb-1">
+              <Skeleton className="h-5 w-full" weight="faint" />
+              <Skeleton className="h-5 w-2/3" weight="faint" />
+            </div>
+          )}
+
+          {/* What Show the words shows, said for a screen reader. */}
+          <p aria-live="polite" className="sr-only">
+            {shown ? words.filter((w) => w.blank).map((w) => w.word).join(", ") : ""}
+          </p>
+
+          {/* One thing to do at a time: say it, then see it, then say how it went. */}
+          {text || !failed ? (
+            <div ref={rowRef} className="learn-acts">
+              {shown ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => reply(false)}
+                    className="ui-quiet tap-press"
+                  >
+                    {t("remember.notYet")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => reply(true)}
+                    className="ui-quiet tap-press"
+                  >
+                    <Check size={18} aria-hidden />
+                    {t("remember.knew")}
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  disabled={!text}
+                  onClick={() => {
+                    if (locked) return onLocked();
+                    holdFocus();
+                    asked.current = performance.now();
+                    onShow(true);
+                  }}
+                  className="ui-quiet tap-press"
+                >
+                  {t("remember.show")}
+                  {locked ? <PlusLock size={14} /> : null}
+                </button>
+              )}
+            </div>
+          ) : null}
+        </>
+      )}
     </section>
   );
 }
 
 /**
- * The verse with its blanks: each blanked word unseen over its line, white
- * once shown. With `firsts` (1.9, the second step), each blank keeps
- * its first letter in sight.
+ * The verse with its blanks. Each is a plate as wide as its word, so nothing moves when the word comes: with
+ * `firsts` (the second step) its first letter stands on it.
  */
-function BlankedVerse({ words, shown, blank, firsts = false }: { words: BlankedWord[]; shown: boolean; blank: string; firsts?: boolean }) {
+function BlankedVerse({
+  words,
+  shown,
+  open,
+  blank,
+  firsts = false,
+  onWord,
+}: {
+  words: BlankedWord[];
+  shown: boolean;
+  open: readonly number[];
+  blank: string;
+  firsts?: boolean;
+  onWord: (at: number) => void;
+}) {
   return words.map((w, i) => (
     <Fragment key={i}>
       {i ? " " : null}
       {w.blank ? (
         <span className="whitespace-nowrap">
           {w.lead}
-          {firsts && !shown ? (
-            <span className={BLANK}>
-              {w.first}
-              <span aria-hidden className="select-none text-transparent">
-                {w.word.slice(w.first.length)}
-              </span>
-              <span className="sr-only">{blank}</span>
+          {shown || open.includes(i) ? (
+            <span className="learn-word" data-on="">
+              {w.word}
             </span>
           ) : (
-            <span className={cn(BLANK, shown ? "text-paper" : "select-none text-transparent")}>
-              <span aria-hidden={shown ? undefined : true}>{w.word}</span>
-              {shown ? null : <span className="sr-only">{blank}</span>}
-            </span>
+            <button type="button" aria-label={firsts ? `${w.first}, ${blank}` : blank} onClick={() => onWord(i)} className="learn-word hit-44">
+              <span aria-hidden>
+                {firsts ? <span className="learn-first">{w.first}</span> : null}
+                {firsts ? w.word.slice(w.first.length) : w.word}
+              </span>
+            </button>
           )}
           {w.tail}
         </span>

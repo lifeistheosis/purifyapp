@@ -1,0 +1,29 @@
+{
+  "shots": [
+    {
+      "say": "Security as it opens: one list, no form standing open",
+      "open": "/account/security/"
+    },
+    {
+      "say": "The password in its own sheet, when you ask for it",
+      "open": "/account/security/",
+      "do": [
+        [
+          "see",
+          "#change-password"
+        ],
+        [
+          "tap",
+          "^password"
+        ],
+        [
+          "wait",
+          900
+        ]
+      ],
+      "old": {
+        "do": []
+      }
+    }
+  ]
+}

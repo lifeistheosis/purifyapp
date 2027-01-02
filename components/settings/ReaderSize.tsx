@@ -10,7 +10,7 @@
 // asked the store without the Bible's start and lit Medium, a size that
 // reader had never seen.
 
-import { Fragment, useRef, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { useRef, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import {
@@ -39,18 +39,17 @@ export const SIZE_KEYS: Readonly<Record<ReaderSize, string>> = {
 
 const isRtl = (el: Element) => getComputedStyle(el).direction === "rtl";
 
-/** The row, wired to the reader's preferences, starting where the Bible starts. */
+/** The verse and the slider, wired to the reader's preferences, starting where the Bible starts. */
 export function ReaderSizeRow() {
-  const { t } = useTranslate();
   const { size, setSize, font, leadingValue } = useReaderPrefs(BIBLE_START_SIZE);
-  return (
-    <Row icon={<SizesGlyph />} label={t("ui.readerSize")}>
-      <ReaderSizeControl size={size} font={font} leading={leadingValue} onChange={setSize} />
-    </Row>
-  );
+  return <ReaderSizeControl size={size} font={font} leading={leadingValue} onChange={setSize} />;
 }
 
-/** The verse at the size, and the slider under it. */
+/**
+ * The verse, whole, as the Bible sets it, and the size under it. The verse keeps the room it needs at the largest size
+ * (it is set once more, unseen, in the same place), so the slider never moves from under the finger that drags it, and
+ * no line of it is ever cut (his note 10: the last line was).
+ */
 export function ReaderSizeControl({
   size,
   font,
@@ -65,27 +64,24 @@ export function ReaderSizeControl({
 }) {
   const { t } = useTranslate();
   const at = TEXT_SIZES.indexOf(size);
+  const verse = (at: ReaderSize, room = false) => (
+    <p lang="en" dir="ltr" className={cn("col-start-1 row-start-1 self-center", room && "invisible", FONT_CLASSES[font], SIZE_CLASSES[at])} style={leading ? { lineHeight: leading } : undefined}>
+      <span className="set-vn">{JOHN_1_OPENING[0].n}</span>
+      {JOHN_1_OPENING[0].text}
+    </p>
+  );
   return (
     <>
-      {/* The page's own ground, set in: the verse reads here as it reads in
-          the Bible, in the reader's face and spacing. */}
-      <div aria-hidden className="set-well">
-        <span className="set-well-ref">{`${t("bible.books.john")} ${PREVIEW_CHAPTER}`}</span>
-        <p lang="en" dir="ltr" className={cn(FONT_CLASSES[font], SIZE_CLASSES[size])} style={leading ? { lineHeight: leading } : undefined}>
-          {JOHN_1_OPENING.slice(0, 3).map((v) => (
-            <Fragment key={v.n}>
-              <span className="set-vn">{v.n}</span>
-              {v.text}{" "}
-            </Fragment>
-          ))}
-        </p>
+      <div aria-hidden data-size-verse="" className="px-4 pb-3 pt-4">
+        <p className="ui-caption pb-1.5">{`${t("bible.books.john")} ${PREVIEW_CHAPTER}`}</p>
+        <div className="grid">
+          {verse("xl", true)}
+          {verse(size)}
+        </div>
       </div>
-      <SizeSlider
-        at={at}
-        names={TEXT_SIZES.map((s) => t(SIZE_KEYS[s]))}
-        label={t("ui.readerSize")}
-        onChange={(i) => onChange(TEXT_SIZES[i])}
-      />
+      <Row icon={<SizesGlyph />} label={t("ui.readerSize")} control={<span className="ui-line">{t(SIZE_KEYS[size])}</span>}>
+        <SizeSlider at={at} names={TEXT_SIZES.map((s) => t(SIZE_KEYS[s]))} label={t("ui.readerSize")} onChange={(i) => onChange(TEXT_SIZES[i])} />
+      </Row>
     </>
   );
 }
@@ -154,7 +150,7 @@ function SizeSlider({
       aria-valuemax={count - 1}
       aria-valuenow={at}
       aria-valuetext={names[at]}
-      className="set-slider"
+      className="ui-slider"
       style={{ "--at": stopShare(at, count) } as CSSProperties}
       onPointerDown={down}
       onPointerMove={move}
@@ -164,28 +160,11 @@ function SizeSlider({
       }}
       onKeyDown={key}
     >
-      <div aria-hidden className="set-slider-bar">
-        <span className="set-slider-a1">A</span>
-        <div ref={track} className="set-slider-track">
-          <span className="set-slider-fill" />
-          {names.map((_, i) => (
-            <span
-              key={i}
-              className="set-slider-stop"
-              data-past={i < at ? "" : undefined}
-              style={{ "--stop": stopShare(i, count) } as CSSProperties}
-            />
-          ))}
-          <span className="set-slider-thumb" />
-        </div>
-        <span className="set-slider-a2">A</span>
-      </div>
-      <div aria-hidden className="set-slider-names">
-        {names.map((name, i) => (
-          <span key={i} data-on={i === at ? "" : undefined} style={{ "--stop": stopShare(i, count) } as CSSProperties}>
-            {name}
-          </span>
+      <div aria-hidden ref={track}>
+        {names.map((_, i) => (
+          <i key={i} data-past={i <= at ? "" : undefined} style={{ "--stop": stopShare(i, count) } as CSSProperties} />
         ))}
+        <b />
       </div>
     </div>
   );

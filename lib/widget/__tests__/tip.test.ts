@@ -151,20 +151,20 @@ describe("what the tip says is true", () => {
 });
 
 describe("where it is shown", () => {
-  it("once at the foot of Today, under the Church's day", () => {
+  it("once at the foot of Today, under its last card", () => {
     const today = read("components/today/TodayMobileV3.tsx");
-    const rail = today.indexOf("<ChurchTodayRail said />");
+    const last = today.indexOf("<WordCard");
     const card = today.indexOf("<WidgetTipCard");
-    expect(rail).toBeGreaterThan(-1);
-    expect(card).toBeGreaterThan(rail);
+    expect(last).toBeGreaterThan(-1);
+    expect(card).toBeGreaterThan(last);
     expect(today.split("<WidgetTipCard").length - 1).toBe(1);
   });
 
   it("and kept in Settings, behind a row of its own", () => {
     const settings = read("components/settings/SettingsClient.tsx");
-    expect(settings).toContain("<WidgetSection />");
+    expect(settings).toContain("<WidgetRow />");
     expect(settings).toContain("<WidgetTipSheet");
-    // The section is not drawn where there is no widget.
+    // The row is not drawn where there is no widget.
     expect(settings).toMatch(/const platform = useWidgetPlatform\(\);[\s\S]{0,120}if \(!platform\) return null;/);
   });
 });

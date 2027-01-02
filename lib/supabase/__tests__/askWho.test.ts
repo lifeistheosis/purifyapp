@@ -103,7 +103,7 @@ afterEach(() => {
 const FOR_ITSELF: Record<string, string> = {
   "lib/supabase/askWho.ts": "the one question",
   "lib/library/seenSync.ts": "what it does when nobody gives it a way to ask; the app gives it askWho",
-  "components/account/security/OAuthConnectionsCard.tsx": "the sign-ins linked to the account, just changed",
+  "components/account/security/ConnectedRows.tsx": "the sign-ins linked to the account, just changed",
   "components/account/security/SecurityTabClient.tsx": "the account as it is now, on its own page",
   "components/billing/PlusPaywall.tsx": "a purchase",
   "components/shop/RequestFormIsland.tsx": "a form of the shop, as it is opened",

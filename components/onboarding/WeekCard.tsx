@@ -21,6 +21,8 @@ import { WEEK_LENGTH } from "@/lib/onboarding/week";
 import type { WeekPicture } from "@/lib/onboarding/weekPicture";
 import { movePage } from "@/lib/ui/inPageMove";
 
+import "./week-card-run.css";
+
 /** The cards whose marks have been seen to fill since the app was opened: a finish is a moment, played once. */
 const filled = new Set<string>();
 
@@ -33,6 +35,7 @@ export function WeekCard({
   title,
   line,
   marks,
+  run,
   action,
   href,
   onOpen,
@@ -51,6 +54,8 @@ export function WeekCard({
   line?: string | null;
   /** How many of the seven are lit, up to today. None on a card that stands outside a week. */
   marks?: number;
+  /** A count too long for marks, a fast's forty days: how much of its one line is filled, 0 to 1. */
+  run?: number;
   action?: string;
   href?: string;
   onOpen?: () => void;
@@ -88,6 +93,7 @@ export function WeekCard({
             ))}
           </span>
         ) : null}
+        {run !== undefined ? <span aria-hidden className="week-card-marks week-card-run" style={{ "--run": `${Math.round(run * 100)}%` } as CSSProperties} /> : null}
       </span>
     </>
   );
@@ -113,7 +119,7 @@ export function WeekCard({
           aria-label={t("onboard.nudge.dismiss")}
           className="week-card-x tap-press"
         >
-          <Close size={14} />
+          <Close size={14} data-mock-allow="palette" data-mock-why="it stands on a dark round of its own over the picture, in every look" />
         </button>
       ) : null}
     </div>

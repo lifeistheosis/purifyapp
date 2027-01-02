@@ -6,7 +6,7 @@ import { join } from "node:path";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
-import { COVER_FACES, centredFace, centredStyle, centredWide, iconPoint } from "@/lib/today/saintFaces";
+import { COVER_FACES, ICON_FOCUS, centredFace, centredStyle, centredWide, iconPoint } from "@/lib/today/saintFaces";
 
 /** Where the face lands in the frame, and where the picture's edges land, for a cut and a point. */
 function landing(point: readonly [number, number], tall: number) {
@@ -73,24 +73,42 @@ describe("a face brought to the middle of its frame", () => {
 });
 
 // Today's circle showed only the brow of St Charalampus (February 10; Posts, 2026-12-28): his face is low in his icon,
-// where it was written down by eye, and the circle cut every icon near its top all the same.
-describe("the circle at the top of Today", () => {
-  it("brings to its middle the face of an icon it was found in by eye", () => {
-    const screen = readFileSync(join(process.cwd(), "components/today/FirstScreen.tsx"), "utf8");
-    expect(screen).toContain('picture.kind === "cover" || iconPoint(picture.src) ? { centred:');
+// where it was written down by eye, and the circle cut every icon near its top all the same. Since Today whole (2.1) his
+// icon stands there four wide by five tall, cut a little from its top, and a round frame elsewhere brings a face to its middle.
+const LOW = [
+  "charalampus-of-magnesia.jpg",
+  "macarius-the-great.v2.jpg",
+  "xenophon-and-mary.jpg",
+  "cyrus-and-john.jpg",
+  "apostle-onesimus.jpg",
+  "juliana-of-nicomedia.jpg",
+  "holy-innocents.v2.jpg",
+  "anysia-of-thessaloniki.v2.jpg",
+  "demetrius-of-thessalonica.jpg",
+];
+
+describe("his icon in its place on Today", () => {
+  it("stands four by five, cut as every icon is, with no circle about it", () => {
+    const css = readFileSync(join(process.cwd(), "components/today/first-screen.css"), "utf8");
+    expect(css).toMatch(/\n\.tf-icon \{[^}]*aspect-ratio: 4 \/ 5;[^}]*border-radius: 14px;/);
+    expect(css).not.toMatch(/\.tf-face\b/);
+    expect(readFileSync(join(process.cwd(), "components/today/FirstScreen.tsx"), "utf8")).toMatch(/<SaintFace picture=\{picture\} lazy width=\{[^}]+\} className="absolute inset-0" \/>/);
   });
 
-  it.each([
-    "charalampus-of-magnesia.jpg",
-    "macarius-the-great.v2.jpg",
-    "xenophon-and-mary.jpg",
-    "cyrus-and-john.jpg",
-    "apostle-onesimus.jpg",
-    "juliana-of-nicomedia.jpg",
-    "holy-innocents.v2.jpg",
-    "anysia-of-thessaloniki.v2.jpg",
-    "demetrius-of-thessalonica.jpg",
-  ])("%s stands in the middle, with no edge of the icon inside", async (file) => {
+  it.each(LOW)("%s keeps the whole of the face in that frame", async (file) => {
+    const { width, height } = await sharp(join(process.cwd(), "public/saints/icons", file)).metadata();
+    const tall = height! / width!;
+    const [x, y] = iconPoint(`/saints/icons/${file}`)!;
+    // The picture fills the frame and is cut on one side alone: across its middle, or ICON_FOCUS of the way from its top.
+    const seen = tall >= 1.25 ? { across: 1, down: 1.25 / tall } : { across: tall / 1.25, down: 1 };
+    const at = [(x - (1 - seen.across) * 0.5) / seen.across, (y - (1 - seen.down) * (ICON_FOCUS / 100)) / seen.down];
+    // St Onesimus' picture is the scene of his end, and he stands at its side: no other is as near the edge.
+    for (const p of at) expect(Math.min(p, 1 - p), at.join()).toBeGreaterThan(file === "apostle-onesimus.jpg" ? 0.1 : 0.14);
+  });
+});
+
+describe("a face low in its icon, in a round frame", () => {
+  it.each(LOW)("%s stands in the middle, with no edge of the icon inside", async (file) => {
     const { width, height } = await sharp(join(process.cwd(), "public/saints/icons", file)).metadata();
     const tall = height! / width!;
     const point = iconPoint(`/saints/icons/${file}`)!;

@@ -15,7 +15,8 @@
 //     screen, still under reduced motion, mirrored in Arabic;
 //   - pages a finger can take at every width, and the next one cut off at the
 //     edge at every common phone width, so a reader sees there is more;
-//   - all of them on the row on a computer, where nothing is swept.
+//   - four across on a computer, where nothing is swept with a mouse.
+// From 2.3 a look on the row is its own small page (app/pieces.css, .look), as it is everywhere else it is picked.
 // Where the pages are drawn and how they look is litPanels.test.ts.
 
 import fs from "node:fs";
@@ -35,7 +36,7 @@ const code = (rel: string) =>
     .replace(/^\s*\/\/.*$/gm, "");
 
 const PAGES = code("components/settings/ReadingModePages.tsx");
-const CSS = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
+const CSS = `${read("app/globals.css")}\n${read("app/pieces.css")}`.replace(/\/\*[\s\S]*?\*\//g, "");
 
 /** The rules of the stylesheet as [selector, body, the media query it is inside or ""]. */
 const RULES: [string, string, string][] = (() => {
@@ -104,13 +105,13 @@ describe("the reading modes in Settings, one row", () => {
     expect(row["overflow-x"]).toBe("auto");
     expect(row["scroll-snap-type"]).toBe("x mandatory");
     expect(row.display).toBe("flex");
-    // The panel's row is padded 16px at each side (.set-row): the row runs past that to the panel's edges.
-    expect(px(decls(".set-row").padding?.split(/\s+/)[1])).toBe(16);
+    // What stands under a row of Settings is 16px in from the group's edges (LitPanel's Row, px-4): this runs past that to them.
+    expect(read("components/settings/LitPanel.tsx")).toContain('<div className="px-4 pb-4 pt-0.5">');
     expect(row["margin-inline"]).toBe("-16px");
     // A page rests where its start meets the row's own padding.
     expect(row["padding-inline"]).toBe("16px 0");
     expect(row["scroll-padding-inline"]).toBe("16px");
-    const page = decls(".set-mode-row > .set-mode");
+    const page = decls(".look");
     expect(page["scroll-snap-align"]).toBe("start");
     expect(page.flex).toBe("none");
     // Nothing glides by itself: a reader who asked for less motion is moved only by their own finger.
@@ -149,30 +150,29 @@ describe("the reading modes in Settings, one row", () => {
   });
 
   it("mirrors in Arabic: every room and edge is the row's start and end, never left or right", () => {
-    for (const sel of [".set-mode-row", ".set-mode-row > .set-mode", ".set-mode-row::after", ".set-mode-row .set-mode-name"]) {
+    for (const sel of [".set-mode-row", ".look", ".set-mode-row::after", ".look-words", ".look-name", ".look-marks"]) {
       const props = Object.keys(decls(sel));
       expect(props.length, `${sel} has rules`).toBeGreaterThan(0);
       expect(props.filter((p) => /(^|-)(left|right)$/.test(p)), sel).toEqual([]);
     }
   });
 
-  /** The swatch's width on a screen this wide (.set-mode: var(--set-w)). */
+  /** The small page's width on a screen this wide (.look: var(--look-w)); from 768 px the row is a grid of four. */
   const width = (w: number) => {
     const at = (media: string) => {
-      const size = px(decls(".set-mode-row", media)["--set-w"]);
-      expect(size > 0, `--set-w ${media || "outside a media query"}`).toBe(true);
+      const size = px(decls(".set-mode-row", media)["--look-w"]);
+      expect(size > 0, `--look-w ${media || "outside a media query"}`).toBe(true);
       return size;
     };
-    if (w >= 768) return at("@media (min-width: 768px)");
     if (w >= 400) return at("@media (min-width: 400px)");
     return at("");
   };
   const GAP = () => px(decls(".set-mode-row").gap);
 
   it("takes a finger on every page at every width (44px and more)", () => {
-    expect(decls(".set-mode").width).toBe("var(--set-w)");
-    for (const w of [320, 360, 390, 412, 430, 600, 768, 1032]) expect(width(w), `${w}px wide`).toBeGreaterThanOrEqual(44);
-    expect(px(decls(".set-mode-swatch").height)).toBeGreaterThanOrEqual(44);
+    expect(decls(".look").width).toBe("var(--look-w)");
+    for (const w of [320, 360, 390, 412, 430, 434, 600]) expect(width(w), `${w}px wide`).toBeGreaterThanOrEqual(44);
+    expect(px(decls(".set-mode-row")["--look-h"])).toBeGreaterThanOrEqual(44);
   });
 
   it("cuts the next page off at the edge at every common phone width, so a reader sees there is more", () => {
@@ -185,20 +185,21 @@ describe("the reading modes in Settings, one row", () => {
       const part = room % step;
       return part >= width(w) ? 0 : part / width(w);
     };
-    const short = [360, 375, 390, 393, 412, 414, 430]
+    const short = [360, 375, 390, 393, 412, 414, 430, 434]
       .map((w) => ({ w, part: shown(w) }))
       .filter(({ part }) => part < 0.2 || part > 0.8)
       .map(({ w, part }) => `${w}px wide: the page at the edge is ${Math.round(part * 100)}% shown`);
     expect(short, short.join("\n")).toEqual([]);
   });
 
-  it("stands all eight on the row on a computer, where nothing is swept", () => {
-    // From 768px wide the screen pads Settings 32px at each side, up to 720px.
-    for (const w of [768, 1032, 1440]) {
-      const row = Math.min(720, w - 64);
-      const eight = 16 + 8 * width(w) + 7 * GAP();
-      expect(eight, `${w}px wide`).toBeLessThanOrEqual(row);
-    }
+  it("stands them four across on a computer, where nothing is swept and no look is alone on a line", () => {
+    const wide = decls(".set-mode-row", "@media (min-width: 768px)");
+    expect(wide.display).toBe("grid");
+    expect(wide["grid-template-columns"]).toBe("repeat(4, minmax(0, 1fr))");
+    expect(wide["--look-w"]).toBe("auto");
+    expect(wide.overflow).toBe("visible");
+    // Seven, or eight with the look that is worn: four and three, or four and four.
+    for (const n of [7, 8]) expect(n % 4).not.toBe(1);
   });
 });
 

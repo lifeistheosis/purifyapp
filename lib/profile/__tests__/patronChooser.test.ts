@@ -161,8 +161,8 @@ describe("the patron saint's chooser, as drawn", () => {
     const chooser = read("components/profile/PatronChooser.tsx");
     // As tall as the screen the keyboard leaves (lib/ui/viewport.ts), on a computer too.
     expect(chooser).toMatch(/<Sheet\s[^>]*?\bfill\b[^>]*?\bdesktop\b/);
-    // Over it, from the reader's own page, what choosing him does.
-    expect(chooser).toMatch(/lead=\{\s*<div[^>]*>\s*\{tray \? <p [^>]*>\{t\("patron\.hint"\)\}<\/p> : null\}\s*<SearchField /);
+    // Over it, from the reader's own page and from Settings, what choosing him does.
+    expect(chooser).toMatch(/lead=\{\s*<div[^>]*>\s*\{tray \|\| icon \? <p [^>]*>\{t\("patron\.hint"\)\}<\/p> : null\}\s*<SearchField /);
     expect(chooser).toContain('<SaintIcon saint={{ name: p.name, iconUrl: p.icon ?? undefined }} size="xs" />');
     expect(chooser).toContain("<FacePlate");
     // A search reads from its first match: each letter typed puts the list
@@ -181,7 +181,7 @@ describe("the patron saint's chooser, as drawn", () => {
     expect(picker).toContain("<PatronChooser ");
     expect(picker).not.toMatch(/from "@\/components\/ui\/SearchSelect"|<SearchSelect/);
     // Settings and the reader's own page draw the picker, and the computer's Data tab no second one.
-    expect(read("components/settings/PatronRow.tsx")).toContain("<PatronSelect choice={choice} />");
+    expect(read("components/settings/PatronRow.tsx")).toMatch(/<PatronSelect choice=\{patronShown\(choice, /);
     expect(read("components/profile/KeepTray.tsx")).toContain("<PatronSaintPicker />");
     expect(read("app/(app)/account/(signed)/data/page.tsx")).not.toContain("PatronSaintPicker");
     // The Community profile's editor chooses with it too, into its draft.

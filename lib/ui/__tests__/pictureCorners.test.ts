@@ -172,7 +172,7 @@ describe("the speaker's portrait on a band", () => {
     expect(portrait).toContain('<span className="today-face-foot absolute inset-0">');
     expect(portrait.match(/<img\b/g)?.length).toBe(1);
     expect(`${portrait}\n${speaker}`).not.toMatch(/bg-gradient-to-|\bfrom-night-deep\/|\bto-night-deep\//);
-    expect(speaker).toContain('className="ui-card p-0 today-band relative isolate text-start"');
+    expect(speaker).toContain('className="ui-card today-band relative isolate p-0 text-start"');
   });
 
   it("cuts the band at its edge without making it a box that scrolls (gate 2.1-4, Back on Today)", () => {

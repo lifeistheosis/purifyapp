@@ -184,6 +184,7 @@ between store builds (`docs/PACKS.md`).
 
 **The gate's walks run at GitHub,** started by hand on the branch, for one named commit (since 2026-12-27; no helper branch):
 `gh api -X POST repos/lifeistheosis/purifyapp/actions/workflows/gate-walks.yml/dispatches -f ref=<the branch> -f 'inputs[tree]=<commit>'`.
+A test build's gate adds `-f 'inputs[test_build]=true'`: then it walks what he has, with what waits for a priest's word.
 
 **A build is cut from that same commit,** while others go on pushing: "Android build" (`android-apk.yml`) and "iOS build
 (signed)" (`ios-release.yml`) take it as `inputs[tree]`, its whole id, and the branch has to hold it. Left empty it is the
