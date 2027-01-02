@@ -58,7 +58,7 @@ function boxes() {
   if (!sheet) return null;
   const r = (el) => (el ? el.getBoundingClientRect() : null);
   const title = sheet.querySelector("h2");
-  const cover = sheet.querySelector("#player-view-panel-cover img, #player-view-panel-cover [class*='aspect-square']") ?? null;
+  const cover = sheet.querySelector(".np-picture");
   const status = [...sheet.querySelectorAll('[role="status"]')].find((s) => /listen offline|محفوظ|Remove|إزالة|حذف/.test(s.textContent ?? "") || s.hasAttribute("data-saved-line"));
   const p = status?.matches("p") ? status : status?.querySelector("p");
   const span = p?.querySelector("span");
@@ -137,7 +137,7 @@ for (const [w, h, lang, rec] of [[360, 780, "en"], [390, 844, "en"], [412, 915, 
   await page.waitForTimeout(1500);
   const opened = await tap(page.locator("[data-mini-player]").first());
   await page.waitForTimeout(1600);
-  const mark = page.locator('[role="dialog"] #player-view-panel-cover button[aria-expanded]').first();
+  const mark = page.locator('[role="dialog"] .np-said button[aria-expanded]').first();
   const a = await page.evaluate(boxes);
   const hasMark = await mark.count();
   if (!opened || !a || !hasMark) {
@@ -159,7 +159,7 @@ for (const [w, h, lang, rec] of [[360, 780, "en"], [390, 844, "en"], [412, 915, 
     // Both views with the line showing: Cover, then Words (the line is the sheet's, under both), then back.
     for (const view of ["Cover", "Words"]) {
       if (view === "Words") {
-        const tab = page.locator('[data-line-check="1"] #player-view-tab-words');
+        const tab = page.locator('[data-line-check="1"] [data-player-option="words"]');
         if (!(await tab.count())) {
           if (lang === "ar" && !rec) {
             console.log(`--    ${w} ${lang}: no Words view, as this recording's words are not shown; walked with the English recording (390-ar-en)`);
@@ -177,7 +177,8 @@ for (const [w, h, lang, rec] of [[360, 780, "en"], [390, 844, "en"], [412, 915, 
       if (r.failures.length || !speaks) faults += 1;
       console.log(`${r.failures.length || !speaks ? "FAULT" : "ok   "} ${w} ${lang}${rec ? ` (${rec} recording)` : ""}: Now Playing's ${view} view with the line ${speaks ? "showing" : "NOT SHOWING"} on the five palettes, the two earned and the fourteen looks${r.failures.length ? `: ${r.failures.slice(0, 4).map((f) => `${f.check} [${f.palette}] ${f.what}: ${f.detail}`.slice(0, 200)).join("; ")}` : ""}`);
     }
-    const cover = page.locator('[data-line-check="1"] #player-view-tab-cover');
+    // Words pressed again gives the picture back (2.2, N49).
+    const cover = page.locator('[data-line-check="1"] [data-player-option="words"][aria-pressed="true"]');
     if (await cover.count()) {
       await tap(cover);
       await page.waitForTimeout(900);

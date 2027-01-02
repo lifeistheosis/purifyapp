@@ -392,14 +392,15 @@ for (const text of TEXTS) {
           t: wait,
           ...(await page.evaluate(() => {
             const root = document.querySelector("[data-now-playing]");
-            const flight = root?.querySelector(":scope div.fixed.origin-top-left[aria-hidden]");
+            // The one flight every picture takes (lib/ui/fly.ts; 2.2, N49), inside the player, and gone once it has landed.
+            const flight = root?.querySelector("[data-flight]");
             const first = flight?.getAnimations()[0]?.effect?.getKeyframes()[0]?.transform ?? null;
-            return { carrying: !!root?.hasAttribute("data-carrying"), flying: !!flight && flight.style.display === "block", first, up: root?.getAttribute("aria-modal") === "true" };
+            return { flying: !!flight, first, up: root?.getAttribute("aria-modal") === "true" };
           })),
         });
       }
       r.steps.carry = { reduce: REDUCE, cover, seen };
-      const carried = seen.some((v) => v.carrying || v.flying);
+      const carried = seen.some((v) => v.flying);
       if (!seen.at(-1).up) fail("Now Playing did not open from the dock's cover");
       if (REDUCE && carried) fail("the cover flew with motion reduced");
       if (!REDUCE && !carried) fail("Now Playing did not carry the dock's cover");
@@ -425,7 +426,7 @@ for (const text of TEXTS) {
             words: words?.querySelectorAll("*").length ?? 0,
             lines: words?.querySelectorAll("li[data-sung]").length ?? 0,
             up: root?.getAttribute("aria-modal") === "true",
-            view: document.querySelector('#player-view-tab-words[aria-selected="true"]') ? "words" : "cover",
+            view: root?.querySelector(".np-face[data-words]") ? "words" : "cover",
           };
         });
       const tapSel = async (sel, what) => {
@@ -445,10 +446,10 @@ for (const text of TEXTS) {
       if (!opened.up) fail("Now Playing did not open from the dock");
       if (opened.view !== "cover") fail(`Now Playing opened on ${opened.view}, not Cover`);
       if (opened.lines) fail(`a long text's words were built on Cover (${opened.words} elements)`);
-      const shown = await moment("words", "#player-view-tab-words", "Words in the switch");
+      const shown = await moment("words", '[data-now-playing] [data-player-option="words"]', "Words under the player");
       if (shown.view !== "words") fail("Words did not show");
       if (!shown.lines) fail("Words shows no lines");
-      await moment("close", '[data-now-playing] button[aria-label="Close"]', "Close");
+      await moment("close", '[data-now-playing] .np-top button[aria-label="Close"]', "Close");
       await moment("reopen", "[data-reader-dock] .reader-dock-card button", "cover on the dock");
       throw Object.assign(new Error("done"), { done: true });
     }

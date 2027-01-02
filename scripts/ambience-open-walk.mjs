@@ -574,7 +574,7 @@ if (FILM) {
   await tap(visible("[data-reader-dock] .reader-dock-card button[aria-label], [data-reader-dock] .reader-dock-pill button[aria-label], [data-now-playing-bar] button[aria-label], [data-mini-player] button[aria-label]").first());
   await page.locator(NOW_PLAYING).first().waitFor({ timeout: 15000 });
   await page.waitForTimeout(1500);
-  await tap(visible("#player-view-tab-words").first());
+  await tap(visible('[data-player-option="words"][aria-pressed="false"]').first());
   await page.waitForTimeout(1500);
   const before = await lit();
   await tap(visible(`${NOW_PLAYING} button[aria-label="${t("bible.moreActions")}"]`).first());
@@ -588,12 +588,12 @@ if (FILM) {
   // Cover to Words (Updates 63's "as on coming back from Cover"): the Cover view chosen, held there
   // until the line being read has moved on, then the Words view chosen again.
   await page.waitForTimeout(1500);
-  await tap(visible("#player-view-tab-cover").first());
+  await tap(visible('[data-player-option="words"][aria-pressed="true"]').first());
   await page.waitForTimeout(800);
   const onCover = await lit();
   const coverHeld = await movedOn(onCover);
   console.log(`  film, cover: the line read when Cover was chosen ${onCover.at} (words at ${onCover.top}px); on Cover the line came to ${coverHeld.at} (words still at ${coverHeld.top}px)`);
-  const cover = await film("cover", path.join(FILM, "cover"), visible("#player-view-tab-words").first());
+  const cover = await film("cover", path.join(FILM, "cover"), visible('[data-player-option="words"][aria-pressed="false"]').first());
 
   const fails = MOTION === "reduce" ? [] : [["close", close], ["cover", cover]].filter(([, f]) => f.jumps.length);
   fs.writeFileSync(path.join(FILM, "film.json"), JSON.stringify({ motion: MOTION, close: { before, held, ...close }, cover: { before: onCover, held: coverHeld, ...cover } }, null, 1));
@@ -617,8 +617,9 @@ const opener = visible("[data-reader-dock] .reader-dock-card button[aria-label],
 await tap(opener.first());
 await page.locator(NOW_PLAYING).first().waitFor({ timeout: 15000 });
 await page.waitForTimeout(1500);
+// Words is one press in the player's row, and the same press gives the picture back (2.2, N49).
 for (const view of ["words", "cover"]) {
-  await tap(visible(`#player-view-tab-${view}`).first());
+  await tap(visible(`[data-player-option="words"][aria-pressed="${view === "cover"}"]`).first());
   await page.waitForTimeout(1200);
   await openAndClose(`over the player's ${view === "words" ? "Words" : "Cover"} view`, async () => {
     await tap(visible(`${NOW_PLAYING} button[aria-label="${t("bible.moreActions")}"]`).first());
@@ -628,7 +629,7 @@ for (const view of ["words", "cover"]) {
 }
 
 // The controls, over the Words view: each read frame by frame from its tap.
-await tap(visible(`#player-view-tab-words`).first());
+await tap(visible('[data-player-option="words"][aria-pressed="false"]').first());
 await page.waitForTimeout(1000);
 // First the Words view with nothing over it: what the words cost on their own (Updates 67), so a
 // window after the sheet has gone can be read against it.

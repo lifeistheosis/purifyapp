@@ -6,7 +6,7 @@ His notes N15 (Chants) and N49 (the player), built by Theology's chants chat fro
 |---|---|
 | **Chants as it opens** (N15) | On the branch since January 2 |
 | **A chant's own page** (N49) | On the branch since January 2 |
-| The full player and the small bar (N49) | Next |
+| **The full player and the small bar** (N49) | On the branch since January 2 |
 
 ![Android 123, and now: Dark, then Light](chants.webp)
 
@@ -48,11 +48,41 @@ His words: "i want a better music player system also. what shows, how it shows i
 
 **It moves as one piece.** The icon flies to its corner whole, its own corners kept round all the way, while the button's color opens into the player's ground and its words come in. Only place and light move, so an older phone draws it on time. With motion off it simply stands there.
 
+Mended with the player: **the words fade out above Play,** where they ended hard on the button. And what stands under them as their source is **one or two plain sentences for a reader:** whose words they are, which printing, and where they were taken down from the recording. How each was heard, with what and when, is in `docs/chants/lyrics-check.md`. A licence's own line and a translator's stand word for word.
+
+## The full player: what plays, and nothing to look for
+
+His words: "so yes full revamp", "the visual aspect", "usually, the play button would be in the middle", "the top is super big", "you can't actually see the incoming lyrics that well".
+
+| What | Why | What it does for the reader |
+|---|---|---|
+| **The icon is whole and as large as the screen can give it.** A chant's is four by five, a book's saint a square, each at its own shape | It was a square cut from it, never wider than 340, with a shadow under it and the same picture again behind it, grey and blurred | They pray before the icon, and hear. One picture, and calm round it |
+| **The picture comes with them.** The one they tapped rises into its place as the player comes up, in one shape all the way; closed, it goes back down to where it was; turned back halfway, it turns from where it is | It grew out of a disc into a square. He asked for a smoother opening | They know where they are, and how to go back |
+| **A finger pulls it away,** from the top, the picture or the name | Every music app closes so, and the small arrow at the top is far from the thumb | It goes with the hand, and springs back if they change their mind |
+| **Its name opens what is being read:** John 1 opens John 1, at the verse being read | "Read" was the fifth choice in the row. It is a way out of the player, not a way to play | One tap from hearing to reading. It is behind ••• as well, by its word |
+| **The line of time says the whole length from the first moment,** and when the recording cannot load it says why, there | It said 0:00 at both ends until the file had come, and nothing when it had not | No empty line, and no guessing |
+| **Play in the middle, large; 15 seconds and the next at its sides** | His own words for it | The thumb finds it unseen |
+| **Every choice is in one row under it, a mark over its word:** Words, Loop, Speed for the Bible, Ambience, Sleep. What is on stands on a ground of its own | Words was one of two tabs at the top, a thumb's reach away, and what was on differed from what was off by its shade alone | One row to know, and what is on is seen at once |
+| **Words: one press, and the same press gives the icon back.** The icon goes to the corner, the words take its whole room and the width of the screen | "Keep the two separate … Don't merge the two". Over the words stood the tabs, and under those a row with the name cut by dots | Eight to ten lines where there were five, and nothing under them has moved |
+| Dark in every look | A player is used in the dark of a room, and an icon is bright on it | The same player whatever their look |
+| A tablet and a computer: a card beside the page, which stays in sight | The page they were on is still theirs | They read on while it plays |
+
+## The small bar: the same picture, small
+
+His words: "it kind of minimizes, but it's still there", "the animation from this turning into this is low fps".
+
+| What | Why | What it does for the reader |
+|---|---|---|
+| **The picture is whole and fills the bar's end,** as tall as the bar | It was a disc of a thumbnail's size. Of an icon it left a cheek | They see whose voice it is from across a room |
+| **The ring of how far it has played stands round the button** (his own pick, r3-05 B) | Round the picture it cut the picture | How far, and the way to stop it, in one place |
+| **Scrolled down it draws in to a smaller one over the tabs, and it is one thing that changes:** one picture goes along, smaller | Two bars faded one into the other, and the picture was there twice | The eye never loses it |
+| It stands right over the tabs, with no seam of the page between | A strip of the page ran between the two | The foot of the screen is calm |
+
 ## The icons
 
-Six icons whole, four wide by five high, and a small copy of each for the wall: `public/audio/art/whole/` and `tile/`. Each is cut from a picture the app had already, but King David of Psalm 135, which is the same icon from a larger scan. Psalm 117 has its own icon now, so the two psalms no longer wear one face. Where each is from, and its rights: `docs/licensing/audio-provenance.md`, "The icons whole".
+Six icons whole, four wide by five high (`public/covers/chants/`), and a small copy of each for the wall (`public/audio/art/tile/`). Each is cut from a picture the app had already, but King David of Psalm 135, which is the same icon from a larger scan. Psalm 117 has its own icon now, so the two psalms no longer wear one face. Where each is from, and its rights: `docs/licensing/audio-provenance.md`, "The icons whole".
 
-**What they weigh: 1.6 MB in the app.** A store build may be 85.0 MB packed. With these alone it would be about 85.5. They are for both notes, so the player adds none. Before the store build either the whole ones are streamed as covers are (1.0 MB less, the small copies standing in until they come), or something else gives the room. A test build is let through.
+**What they weigh: 0.5 MB in the app, the small ones.** The whole ones are streamed from the website as every cover is, and the small one stands in, larger, until its whole one has come, and stays where there is no signal. They are for both notes. A test build carries them until they are live.
 
 ## How it is built
 

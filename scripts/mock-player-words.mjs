@@ -76,9 +76,9 @@ async function answer(ctx) {
 async function openWords(page) {
   await page.locator("[data-tab-bar] a").nth(3).tap();
   await sleep(2000);
-  await page.locator("[data-mini-player] .mini-player-card button").first().tap();
+  await page.locator("[data-mini-player] .mini-player-card .mini-player-opens").first().tap();
   await sleep(1800);
-  const wordsTab = page.locator("#player-view-tab-words");
+  const wordsTab = page.locator('[data-now-playing] [data-player-option="words"][aria-pressed="false"]');
   if (await wordsTab.count()) {
     await wordsTab.tap();
     await sleep(1200);
