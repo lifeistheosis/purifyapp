@@ -157,6 +157,10 @@
 .history-event-name {
  font-weight: 600;
 }
+/* An account is in English for now: on a page that runs right to left its title stands beside its picture all the same. */
+html[dir="rtl"] :is(.history-opening-name, .history-event-name, .history-related [dir="ltr"]) {
+ text-align: right;
+}
 .history-later {
  margin-top: calc(var(--spacing) * 8);
 }
@@ -260,6 +264,22 @@
  }
  .history-map .atlas-door {
   max-width: none;
+ }
+}
+
+/* A phone on its side: the page begins higher, and an age's first event stands beside its picture, so both are seen whole. */
+@media (min-width: 640px) and (max-height: 560px) {
+ .history-page {
+  padding-top: calc(var(--spacing) * 3);
+ }
+ .history-opening {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  column-gap: calc(var(--spacing) * 6);
+ }
+ .history-opening-said {
+  margin-top: 0;
  }
 }
 

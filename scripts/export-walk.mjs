@@ -11796,15 +11796,23 @@ await section(75, async () => {
           const img = layer?.querySelector("img") ?? null;
           const r = a.getBoundingClientRect();
           const at = document.elementFromPoint(r.left + r.width * 0.85, r.top + r.height * 0.5);
-          const ground = getComputedStyle(document.getElementById("councils-title").closest("section")).backgroundColor;
+          // The ground one sees there: a band with none of its own shows the page's through it.
+          const seen = (el) => {
+            for (let e = el; e; e = e.parentElement) {
+              const c = getComputedStyle(e).backgroundColor;
+              if (c !== "rgba(0, 0, 0, 0)") return c;
+            }
+            return "none";
+          };
+          const ground = seen(document.getElementById("councils-title"));
           return {
             href: a.getAttribute("href"),
             layer: !!layer,
             drawn: !!img && img.complete && img.naturalWidth > 0,
             src: img?.currentSrc ?? "",
             named: (a.querySelector("h2")?.textContent ?? "").trim().length > 0 && (a.querySelector(".line-clamp-2")?.textContent ?? "").trim().length > 0,
-            bare: !!at && a.contains(at) && !at.closest("[data-band-picture]") && getComputedStyle(at).backgroundColor === ground,
-            under: at ? `${at.tagName.toLowerCase()}${at.closest("[data-band-picture]") ? " in the picture's layer" : ""} ${getComputedStyle(at).backgroundColor}` : "nothing",
+            bare: !!at && a.contains(at) && !at.closest("[data-band-picture]") && seen(at) === ground,
+            under: at ? `${at.tagName.toLowerCase()}${at.closest("[data-band-picture]") ? " in the picture's layer" : ""} ${seen(at)}` : "nothing",
           };
         }, i),
       );

@@ -7,7 +7,7 @@
 // alone, their titles cut by dots.
 //
 // The names and dates are the history's own English, as the account is: each says so and runs left to right under Arabic
-// and Urdu, beside its row's chevron (the rows' rule, scripts/rtl-walk.mjs; the 2.0 gate's export walk, section 60).
+// and Urdu (scripts/rtl-walk.mjs; the export walk, section 60), at the side its row begins on (ages.css).
 
 import Link from "next/link";
 

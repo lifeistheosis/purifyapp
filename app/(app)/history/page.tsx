@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { ArtHead } from "@/components/art/ArtHead";
 import { CouncilMap } from "@/components/councils/CouncilMap";
 import { SectionInfo } from "@/components/faq/SectionInfo";
 import { HistoryFront } from "@/components/history/HistoryFront";
@@ -32,6 +33,8 @@ export default function HistoryPage() {
     <>
       <MobileTopBar titleKey="nav.discoverMenu.history" back backFallback="/discover" revealTitleOn="history-title" trailing={<SectionInfo section="history" />} />
       <div className="history-page">
+        {/* Silver Night: this place's picture as its head, carried from its Discover door (2.0, components/art/ArtHead.tsx). */}
+        <ArtHead place="history" />
         <header className="history-head">
           <div>
             <h1 id="history-title" className="text-title text-ink">

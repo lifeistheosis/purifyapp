@@ -73,12 +73,13 @@ export function HistoryFront() {
             </span>
           </Link>
           <p className="history-credit">
+            {/* One run of English, so under Arabic the licence still follows the words it belongs to. */}
             <span lang="en" dir="ltr">
-              {credit.says}
+              {credit.says}{" "}
+              <a href={credit.deed} target="_blank" rel="noopener noreferrer license" className="hit-44">
+                {credit.licence}
+              </a>
             </span>{" "}
-            <a href={credit.deed} target="_blank" rel="noopener noreferrer license" lang="en" dir="ltr" className="hit-44">
-              {credit.licence}
-            </a>{" "}
             <a href={credit.source} target="_blank" rel="noopener noreferrer" className="hit-44">
               <T k="credits.source" />
             </a>
