@@ -164,7 +164,7 @@ describe("the head is the row that was tapped, grown", () => {
     expect(code("components/theology/TheologyLibrary.tsx")).not.toContain('data-carry="creed:lines"');
 
     // A glyph is lit at the head as a way's own page lights its own.
-    expect(code(FRAME)).toMatch(/data-leaf-mark="glyph" data-carry-into=\{carry\} className="theology-glyph shrink-0 text-paper">\s*<Glyph size=\{32\} \/>/);
+    expect(code(FRAME)).toMatch(/data-leaf-mark="glyph" data-carry-into=\{carry\} className="theology-glyph shrink-0 text-ink">\s*<Glyph size=\{32\} \/>/);
     // Each name a mark travels under has a kind the stylesheet can tell (lib/ui/routeMotion.ts).
     for (const key of ["topic:theosis", "heresy:arianism", "answer:atheism", "creed:lines"]) expect(kindOf(key), key).toBe(key.split(":")[0]);
   });
@@ -191,7 +191,7 @@ describe("a quotation on these pages", () => {
     expect(code("lib/citations/resolve.ts")).toContain("ownWork: hisWords,");
     const style = code(STYLE);
     expect(style).toContain('export const LEAF_CARD = "ui-card";');
-    expect(style).toMatch(/export const LEAF_WORDS = "font-serif text-\[16\.5px\] italic leading-\[1\.7\] text-paper\/88";/);
+    expect(style).toMatch(/export const LEAF_WORDS = "font-serif text-\[16\.5px\] italic leading-\[1\.7\] text-ink";/);
   });
 
   it("puts a Father's face only beside a work that is his own, on every topic and heresy on file", async () => {
@@ -460,7 +460,7 @@ describe("the Creed line by line", () => {
   it("is the Creed it was: its key, its twelve articles, the words Constantinople added lit", () => {
     const page = code(CREED);
     for (const part of [
-      '<p className="mt-5 flex flex-wrap items-baseline gap-x-5 gap-y-2 font-sans text-ui text-paper/72">',
+      '<p className="mt-5 flex flex-wrap items-baseline gap-x-5 gap-y-2 font-sans text-ui text-quiet">',
       '<T k="creed.nicaea" />',
       '<mark className="creed-added">',
       '<T k="creed.constantinople" />',
@@ -468,7 +468,7 @@ describe("the Creed line by line", () => {
       '<ol className="mt-10 md:mt-12 space-y-7" data-creed="">',
       "{CREED_ARTICLES.map((a) => (",
       'p.from === "first-constantinople" ? (',
-      '<p lang="en" dir="ltr" className="min-w-0 font-serif text-read leading-[1.7] text-paper/80">',
+      '<p lang="en" dir="ltr" className="min-w-0 font-serif text-read leading-[1.7] text-ink">',
     ]) {
       expect(page, part).toContain(part);
     }

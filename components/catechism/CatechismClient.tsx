@@ -100,13 +100,13 @@ export function CatechismClient({
   );
 
   return (
-    <section className={`${SECTION} bg-night min-h-[calc(100dvh-72px)]`}>
+    <section className={`${SECTION} bg-page min-h-[calc(100dvh-72px)]`}>
       <article className="mx-auto w-full max-w-[640px]">
-        <p className="font-sans text-caption text-gold/80">
+        <p className="font-sans text-caption text-quiet">
           {t("catechism.eyebrow")}
         </p>
         {today ? (
-          <h1 className="mt-2 text-title md:text-heading leading-[1.15] text-paper">
+          <h1 className="mt-2 text-title md:text-heading leading-[1.15] text-ink">
             {dateLabel(today, locale)}
           </h1>
         ) : (
@@ -142,7 +142,7 @@ export function CatechismClient({
 function Empty() {
   const { t } = useTranslate();
   return (
-    <p className="mt-8 font-serif italic text-body leading-[1.7] text-paper/55 max-w-[52ch]">
+    <p className="mt-8 font-serif italic text-body leading-[1.7] text-quiet max-w-[52ch]">
       {t("catechism.empty")}
     </p>
   );

@@ -40,9 +40,9 @@ export function PlanQuestions({
 
   if (kept > 0) {
     return (
-      <p role="status" className="mt-10 flex flex-wrap items-center gap-x-3 gap-y-1 font-sans text-ui text-paper/75">
+      <p role="status" className="mt-10 flex flex-wrap items-center gap-x-3 gap-y-1 font-sans text-ui text-quiet">
         {t("plans.finish.kept")}
-        <Link href="/journal" className="inline-flex min-h-11 items-center font-semibold text-paper underline underline-offset-4">
+        <Link href="/journal" className="inline-flex min-h-11 items-center font-semibold text-ink underline underline-offset-4">
           {t("journal.title")}
         </Link>
       </p>
@@ -63,13 +63,13 @@ export function PlanQuestions({
 
   return (
     <section aria-labelledby={`${id}-title`} data-plan-questions="" className="mt-10">
-      <p id={`${id}-title`} role="heading" aria-level={2} className="font-sans text-ui font-semibold text-paper">
+      <p id={`${id}-title`} role="heading" aria-level={2} className="font-sans text-ui font-semibold text-ink">
         {t("plans.finish.toSitWith")}
       </p>
       <ul className="mt-4 space-y-6">
         {questions.map((q, i) => (
           <li key={q.key}>
-            <label htmlFor={`${id}-${i}`} className="block font-serif text-body leading-[1.5] text-paper">
+            <label htmlFor={`${id}-${i}`} className="block font-serif text-body leading-[1.5] text-ink">
               {q.text}
             </label>
             {/* The verse the question quotes, under it (1.8). */}
@@ -99,7 +99,7 @@ export function PlanQuestions({
         <button
           type="button"
           onClick={() => setSkipped(true)}
-          className="tap-press inline-flex min-h-11 items-center rounded-pill px-3 font-sans text-ui text-paper/60 hover:text-paper"
+          className="tap-press inline-flex min-h-11 items-center rounded-pill px-3 font-sans text-ui text-quiet hover:text-ink"
         >
           {t("plans.finish.skip")}
         </button>

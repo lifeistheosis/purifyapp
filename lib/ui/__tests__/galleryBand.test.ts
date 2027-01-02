@@ -45,9 +45,9 @@ describe("the gallery band", () => {
     // is dark on dark on Parchment. The shade is the ground itself, under the
     // picture, and the picture is faded into it by a mask (the next case).
     const band = code(BAND);
-    expect(band).toContain('<span aria-hidden className="absolute inset-0 bg-night pointer-events-none" />');
+    expect(band).toContain('<span aria-hidden className="absolute inset-0 bg-page pointer-events-none" />');
     expect(code(PICTURE)).toContain('tall ? "band-picture-tall" : "band-picture"');
-    expect(band).toMatch(/text-title-sm leading-\[1\.15\] text-paper/);
+    expect(band).toMatch(/text-title-sm leading-\[1\.15\] text-ink/);
     expect(band).not.toMatch(/rgba?\(\s*0\s*,\s*0\s*,\s*0|#0[0-9a-f]{5}\b|bg-black\b/i);
 
     // The shade's figures, as how much of the picture shows: 93% of the
@@ -84,7 +84,7 @@ describe("the gallery band", () => {
   // curve of the Saints band, beside rgb(28, 24, 21) two pixels inside it.
   it("keeps its shade to the very edge: the picture is one faded layer over the ground, with nothing laid over it", () => {
     const band = code(BAND);
-    const ground = band.indexOf('<span aria-hidden className="absolute inset-0 bg-night pointer-events-none" />');
+    const ground = band.indexOf('<span aria-hidden className="absolute inset-0 bg-page pointer-events-none" />');
     const picture = band.indexOf("<BandPicture ");
     const words = band.indexOf('"relative flex h-full flex-col"');
     // The ground, then the picture's layer, then the words: in that order.
@@ -94,7 +94,7 @@ describe("the gallery band", () => {
     expect(band).not.toMatch(/<img\b|blur-md/);
     // The layer holds the preview and the picture, and nothing of the picture is outside it.
     const piece = code(PICTURE);
-    const layer = piece.indexOf('className={cn("absolute inset-0 bg-night-soft", tall ? "band-picture-tall" : "band-picture")}>');
+    const layer = piece.indexOf('className={cn("absolute inset-0 bg-card", tall ? "band-picture-tall" : "band-picture")}>');
     const preview = piece.indexOf("blur-md");
     const img = piece.indexOf("<img");
     const closed = piece.indexOf("</span>", img);
@@ -106,7 +106,7 @@ describe("the gallery band", () => {
     expect(piece.match(/blur-md/g)?.length).toBe(1);
     expect(piece.slice(img, closed)).not.toContain("<span");
     // No dark layer over the picture any more, in either direction.
-    expect(band).not.toMatch(/bg-gradient-to-|\bfrom-night\/|\bto-night\//);
+    expect(band).not.toMatch(/bg-gradient-to-|\bfrom-page\/|\bto-page\//);
     // And the band's own box has no colour under its edge: its grey is in
     // the picture's layer, under the mask.
     const box = /const box = cn\(\s*"([^"]+)"/.exec(band)?.[1] ?? "";

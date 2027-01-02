@@ -8,13 +8,16 @@ import fs from "node:fs";
 
 import { describe, expect, it, vi } from "vitest";
 
+import { churchDayOf } from "@/lib/calendar/churchDay";
+import { paschaReckoningFor } from "@/lib/calendar/pascha";
 import type { Cite } from "@/lib/citations/cite";
 import { shownCite } from "@/lib/citations/shown";
 import { iconWaits } from "@/lib/saints/iconRights";
 import { SAINTS } from "@/lib/saints/saints";
 import { WAITING_WORKS } from "@/lib/saints/waitingWorks";
-import { storyOf, storyPart, warmStory } from "@/lib/today/stories";
-import { fromOf, hookOf, keptOf, lastWordsOf, quotesWaiting, type SaintStory, type StoryCard } from "@/lib/today/stories/words";
+import { daysFrom, firstSaint } from "@/lib/today/firstScreen";
+import { storyOf, storyOn, storyPart, warmStory } from "@/lib/today/stories";
+import { dayOf, fromOf, hookOf, keptOf, lastWordsOf, quotesWaiting, type SaintStory, type StoryCard } from "@/lib/today/stories/words";
 
 const json = (file: string) => JSON.parse(fs.readFileSync(file, "utf8"));
 const TOLD = "lib/today/stories/told";
@@ -92,7 +95,7 @@ describe("a saint's story, held to its books", () => {
   it("says of each, before it is opened, what the story itself says: the minutes, the first sentence and the words it leaves", () => {
     const heads = json("lib/today/stories/heads.json");
     expect(Object.keys(heads)).toEqual([...slugs].sort());
-    for (const slug of slugs) expect(heads[slug], slug).toEqual({ minutes: told(slug).minutes, hook: hookOf(told(slug)), kept: keptOf(told(slug)), ...(fromOf(told(slug)) ? { from: fromOf(told(slug)) } : {}), ...(told(slug).waits ? { waits: true } : {}) });
+    for (const slug of slugs) expect(heads[slug], slug).toEqual({ day: dayOf(told(slug)), minutes: told(slug).minutes, hook: hookOf(told(slug)), kept: keptOf(told(slug)), ...(fromOf(told(slug)) ? { from: fromOf(told(slug)) } : {}), ...(told(slug).waits ? { waits: true } : {}) });
   });
 
   it("waits where a book it quotes, or the icon it opens out of, waits for a priest's word: a reader's Today has no door to it, and his own test build has", async () => {
@@ -118,6 +121,29 @@ describe("a saint's story, held to its books", () => {
     for (const slug of slugs) expect(his.storyOf(slug), slug).not.toBeNull();
     vi.unstubAllEnvs();
     vi.resetModules();
+  });
+
+  it("opens on Today on the day its first card names, by the reader's own calendar, and on no other day he is kept", () => {
+    expect(dayOf({ cards: [{ text: "He asked.", day: "May 2" }] })).toBe("05-02");
+    expect(dayOf({ cards: [{ text: "He asked." }] })).toBeNull();
+    let others = 0;
+    for (const style of ["new", "old"] as const) {
+      const offered: Record<string, string[]> = {};
+      for (const ymd of daysFrom("2027-01-01", 365)) {
+        const saint = firstSaint(churchDayOf(new Date(`${ymd}T12:00:00Z`), style, "slavic"), style, paschaReckoningFor("slavic", style));
+        const slug = saint?.saint?.slug;
+        if (!slug || !slugs.includes(slug)) continue;
+        if (storyOn(slug, saint.on)) (offered[slug] ??= []).push(`${ymd} ${saint.on}`);
+        else if (storyOf(slug)) others += 1;
+      }
+      // January 17 on the new calendar, and January 30 by the clock on the wall for who keeps the old one.
+      expect(offered["anthony-the-great"]).toEqual([style === "new" ? "2027-01-17 01-17" : "2027-01-30 01-17"]);
+      for (const slug of slugs) expect((offered[slug] ?? []).map((d) => d.slice(11)), `${slug}, ${style}`).toEqual(storyOf(slug) ? [dayOf(told(slug))] : []);
+    }
+    // The Forerunner has five more days, and St. Seraphim one: there his title stands under his name, and a tap opens his page.
+    expect(others).toBeGreaterThan(0);
+    // His own page has no such rule.
+    expect(fs.readFileSync("components/saints/SaintStoryRow.tsx", "utf8")).toContain("const story = storyOf(slug);");
   });
 
   it("leaves its last words under the name where a glance takes them in, else its first sentence still", () => {

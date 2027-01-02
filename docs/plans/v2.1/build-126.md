@@ -53,8 +53,11 @@ widgets, the Wrapped's video with Save and Share and the look of 2026.
 
 ## The check after it
 
-The gate on the same commit, once 124's has ended, and the checker, who went over to it at 02:37 UTC:
-`../update-notes/test-builds/check-126.md`. Their word is written here when it stands.
+**The checker's word, January 2, 03:25 UTC: yes, Ven may go on using it** (`../update-notes/test-builds/check-126.md`). Fifteen
+finds in 124, 125 and 126 together, each passed on the same hour. The worst two are two sizes of the widgets (4 and 5): they
+are mended before January 10, the first day whose number has two figures. What was not looked at goes on with 127.
+
+The whole gate did not walk 126: it went over to 127's commit, which holds everything 126 has (`build-127.md`).
 
 ## His steps
 

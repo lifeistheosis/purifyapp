@@ -1,37 +1,33 @@
 "use client";
 
-import { SourceLine } from "@/components/citations/SourceLine";
+import Link from "next/link";
+
+import { BookPicture } from "@/components/covers/BookPicture";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { CoverArt } from "@/components/player/CoverArt";
-import { FatherFace } from "@/components/theology/FatherFace";
-import { Book } from "@/components/ui/icons/Book";
+import { ChevronRight } from "@/components/ui/icons/ChevronRight";
+import { cn } from "@/lib/cn";
 import type { ShownPassage } from "@/lib/reading/collectionView";
-import { collectionIntroKey, collectionNameKey, type CollectionSlug, type FeelingDoor } from "@/lib/reading/feelings";
-import type { TileCard } from "@/lib/reading/select";
+import { collectionHref, collectionIntroKey, collectionNameKey, type CollectionSlug, type FeelingDoor } from "@/lib/reading/feelings";
+import type { Card, TileCard } from "@/lib/reading/select";
 
 import { CoverRow, CoverTile, cardMeta } from "./CoverRow";
-import { FeelingsRow } from "./FeelingsRow";
+import { PassageWords, SaidBy } from "./Passage";
+import front from "./front.module.css";
+import { leafTitle } from "./leafTitle";
+import css from "./library.module.css";
 
 /**
- * A Purify collection (1.8; redrawn for 2.1 at his ask of 2026-12-19, "revamped designs for the how you feel
- * pages. better incorporate icons and imagery and revamped clean simplistic design"): a calm page to read.
+ * A feeling's own page (1.8, his word of 2026-10-17: "a section for emotions ... collection of quotes from the things we
+ * have"; anew with the Library, N24): it opens as every book of the Library does, the open book with its picture on the left
+ * leaf, whole, and its name once on the right, with one line of what it holds and how many passages. Until now the picture
+ * was a band under the bar, cut to a strip, with the name on a shade over its foot.
  *
- * It opens with the icon its door wears on the reading room's row, carried in from the door as a band under the
- * clear bar, the feeling's name on its foot, as a reading plan's page opens with its tile's picture
- * (components/plans/PlanHead.tsx, the same band and shade). One line of introduction in our own words under it.
+ * Then the passages, each a card as the Library's front page shows one: the words, and who said them, whose line opens them
+ * where they stand (components/reading/Passage.tsx). At the foot, the books the Fathers' passages come from, to read whole,
+ * and the other feelings, each with its picture, which travels into the page it opens.
  *
- * Then the passages, each in the words of its text and in the reading face, with its exact place under it, the
- * line every quotation in the app has (components/citations/SourceLine.tsx), now beside the face of who wrote it:
- * the Father, or the writer of the Scripture book as the Calendar's readings wear him
- * (lib/calendar/readingWriters.ts), in the round frame the app's quotations use (components/theology/FatherFace.tsx).
- * A book with no writer whose picture the app has (the Psalms, Sirach) wears the book's plate, as a citation of a
- * work does (components/citations/CitationCard.tsx): never another saint's face over words that are not his.
- *
- * At the foot, one plain sentence on where the words are from, the books the Fathers' passages come from, to read
- * whole, and the other feelings' doors, as the room draws them.
- *
- * The passages are English in every language, as the app's texts are, and marked so; the foot says so in one line
- * to a reader in another language. The names of the books of the Bible are the reader's (bible.books.*).
+ * The passages are English in every language, as the app's texts are, and marked so; the foot says so in one line to a reader
+ * in another language. The names of the books of the Bible are the reader's (bible.books.*).
  */
 export function CollectionView({
   slug,
@@ -43,75 +39,73 @@ export function CollectionView({
   slug: CollectionSlug;
   passages: ShownPassage[];
   sources: TileCard[];
-  cover: { src: string; focusY: number; drawn: string; fallback: string | null } | null;
+  cover: NonNullable<Card["cover"]> | null;
   others: FeelingDoor[];
 }) {
-  const { t, locale } = useTranslate();
+  const { t, tn, locale } = useTranslate();
+  const name = t(collectionNameKey(slug));
 
   return (
-    <article data-collection={slug} className="min-h-screen bg-night px-5 pb-24 md:px-8 md:pt-14">
+    <article data-collection={slug} className="min-h-screen px-5 pb-24 pt-2 md:px-8 md:pt-14">
       <div className="mx-auto w-full max-w-[680px]">
-        <header className="cover-head relative" data-collection-head="">
-          <div
-            data-plan-picture="saint"
-            data-carry-into={cover?.src}
-            className="cover-head-picture under-topbar relative -mx-5 overflow-hidden bg-night-soft md:mx-0 pointer-events-none"
-          >
-            <CoverArt
-              src={cover?.drawn ?? null}
-              fallback={cover?.fallback ?? null}
-              size={420}
-              className="absolute inset-0 h-full w-full"
-              style={cover ? { objectPosition: `50% ${cover.focusY}%` } : undefined}
-            />
-            <div aria-hidden className="cover-head-shade pointer-events-none" />
+        <header data-collection-head="" className={front.book}>
+          <div className={front.picture}>
+            <BookPicture title={name} cover={cover ?? undefined} priority className="absolute inset-0 aspect-auto h-full w-full" />
           </div>
-          <div className="cover-head-words relative">
-            <h1 id="collection-title" className="text-balance text-heading leading-[1.1] text-paper">
-              {t(collectionNameKey(slug))}
+          <div className={front.title}>
+            <h1 id="collection-title" className={cn("ui-heading", front.fits, front.name)} style={leafTitle(name)}>
+              {name}
             </h1>
+            <p className="ui-line mt-2 text-pretty">{t(collectionIntroKey(slug))}</p>
+            <p className={cn("ui-caption", front.facts)}>{tn("reading.collection.passages", passages.length)}</p>
           </div>
-          <p className="mt-1 max-w-[46ch] text-pretty font-sans text-body leading-[1.55] text-paper/70">{t(collectionIntroKey(slug))}</p>
         </header>
 
-        <ol className="mt-9 md:mt-12">
+        <ol className="mt-8 grid gap-3">
           {passages.map((p, i) => (
-            <li key={`${p.href}-${i}`} data-passage="" className="py-8 first:pt-0 md:py-10">
+            <li key={`${p.href}-${i}`} data-passage="" className="ui-card">
               <figure>
-                <blockquote lang="en" dir="ltr" className="font-serif text-[19px] leading-[1.7] text-paper/90 md:text-[21px]">
-                  <p>{p.text}</p>
-                </blockquote>
-                <figcaption className="mt-4 flex items-center gap-3">
-                  {p.face ? (
-                    <FatherFace father={{ slug: p.face.slug, name: "", iconUrl: p.face.iconUrl }} size={34} centred />
-                  ) : (
-                    <span aria-hidden data-passage-mark="book" className="theology-plate grid size-[34px] shrink-0 place-items-center rounded-full text-paper/85">
-                      <Book size={17} />
-                    </span>
-                  )}
-                  <span className="min-w-0 flex-1">
-                    <SourceLine cite={p} />
-                  </span>
+                <PassageWords passage={p} />
+                <figcaption className="pt-4">
+                  <SaidBy passage={p} whole />
                 </figcaption>
               </figure>
             </li>
           ))}
         </ol>
 
-        <p className="mt-6 font-sans text-detail leading-[1.55] text-paper/55">
+        <p className="ui-caption mt-4">
           {t("reading.collection.note")}
           {locale !== "en" ? ` ${t("reading.collection.english")}` : ""}
         </p>
 
         {sources.length ? (
-          <CoverRow id="sources" title={t("reading.collection.sources")} className="mt-12">
+          <CoverRow id="sources" title={t("reading.collection.sources")}>
             {sources.map((c) => (
               <CoverTile key={c.key} card={c} meta={cardMeta(c, t)} />
             ))}
           </CoverRow>
         ) : null}
 
-        <FeelingsRow doors={others} className="mt-12" />
+        <section aria-labelledby="row-feelings" data-reading-row="feelings" className="mt-8 md:mt-10">
+          <h2 id="row-feelings" className="ui-heading">
+            {t("reading.row.feelings")}
+          </h2>
+          <ul className={cn("ui-group mt-3", css.covered)}>
+            {others.map((door) => (
+              <li key={door.slug}>
+                <Link href={collectionHref(door.slug)} prefetch={false} data-feeling={door.slug} className="ui-row">
+                  <BookPicture title={t(collectionNameKey(door.slug))} cover={door.cover ? { focusY: 50, ...door.cover } : undefined} className="w-11 rounded-[7px]" />
+                  <span className="ui-words">
+                    {t(collectionNameKey(door.slug))}
+                    <small>{tn("reading.collection.passages", door.count)}</small>
+                  </span>
+                  <ChevronRight size={16} className="rtl:-scale-x-100" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     </article>
   );

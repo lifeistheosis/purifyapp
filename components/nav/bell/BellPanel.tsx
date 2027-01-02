@@ -51,7 +51,7 @@ const ANIM = 200;
 const RING = "focus-visible:outline-offset-[-3px]!";
 /** Over the picture, which lies on its link and covered a ring drawn by the link itself. */
 const PICTURE_RING =
-  "focus-visible:outline-none! after:pointer-events-none after:absolute after:inset-[3px] after:rounded-[18px] after:border-2 after:border-paper/80 after:opacity-0 focus-visible:after:opacity-100";
+  "focus-visible:outline-none! after:pointer-events-none after:absolute after:inset-[3px] after:rounded-[18px] after:border-2 after:border-ink after:opacity-0 focus-visible:after:opacity-100";
 
 function Pinned({ update, video, onOpen }: { update: FeedItem | null; video: FeedItem | null; onOpen: () => void }) {
   const { t } = useTranslate();
@@ -59,7 +59,7 @@ function Pinned({ update, video, onOpen }: { update: FeedItem | null; video: Fee
   const headline = headlineKey(update?.detail ?? "");
   return (
     // A finger on it moves nothing behind it, as the wheel does not (panelHands.ts); two fingers still make it larger.
-    <div className="dark-island flex min-h-0 flex-col bg-night-deep [touch-action:pinch-zoom]">
+    <div className="dark-island flex min-h-0 flex-col bg-night-deep [--under:var(--color-night-deep)] [touch-action:pinch-zoom]">
       {update ? (
         <Link href={update.href ?? "/whats-new"} onClick={onOpen} data-bell-picture="" className={cn("group/pin relative block min-h-0 flex-1 overflow-hidden rounded-ss-[21px]", video ? "" : "rounded-es-[21px]", PICTURE_RING)}>
           {banner ? (
@@ -70,22 +70,22 @@ function Pinned({ update, video, onOpen }: { update: FeedItem | null; video: Fee
           ) : null}
           <span aria-hidden data-pin-shade className="absolute inset-0 pointer-events-none" />
           <span className="absolute inset-x-0 bottom-0 block px-6 pb-6">
-            <span className="block font-sans text-caption font-medium text-paper/80">{t("notifications.updateLine", { version: update.detail ?? "" })}</span>
-            <span className="mt-1 block text-pretty font-sans text-body font-semibold leading-snug text-paper">{headline ? t(headline) : (update.title ?? "")}</span>
+            <span className="block font-sans text-caption font-medium text-ink">{t("notifications.updateLine", { version: update.detail ?? "" })}</span>
+            <span className="mt-1 block text-pretty font-sans text-body font-semibold leading-snug text-ink">{headline ? t(headline) : (update.title ?? "")}</span>
           </span>
         </Link>
       ) : null}
       {video ? (
-        <a href={video.href ?? undefined} target="_blank" rel="noopener noreferrer" onClick={onOpen} className={cn("flex shrink-0 items-center gap-3.5 rounded-es-[21px] border-t border-paper/10 px-6 py-4", RING)}>
-          <span className="relative block aspect-video w-[104px] shrink-0 overflow-hidden rounded-lg bg-night-soft">
+        <a href={video.href ?? undefined} target="_blank" rel="noopener noreferrer" onClick={onOpen} className={cn("flex shrink-0 items-center gap-3.5 rounded-es-[21px] border-t border-line px-6 py-4", RING)}>
+          <span className="relative block aspect-video w-[104px] shrink-0 overflow-hidden rounded-lg bg-card">
             {video.picture ? <img src={video.picture.src} alt="" decoding="async" className="absolute inset-0 h-full w-full object-cover" /> : null}
-            <span aria-hidden className="absolute bottom-1.5 start-1.5 rounded-full bg-night/85 p-1.5 text-paper">
+            <span aria-hidden className="absolute bottom-1.5 start-1.5 rounded-full bg-page p-1.5 text-ink">
               <Play size={10} />
             </span>
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block font-sans text-caption text-paper/60">{t("notifications.newVideo")}</span>
-            <span className="mt-0.5 line-clamp-2 block font-sans text-detail font-semibold leading-snug text-paper">{video.title}</span>
+            <span className="block font-sans text-caption text-quiet">{t("notifications.newVideo")}</span>
+            <span className="mt-0.5 line-clamp-2 block font-sans text-detail font-semibold leading-snug text-ink">{video.title}</span>
           </span>
         </a>
       ) : null}
@@ -104,21 +104,21 @@ function WideRow({ item, onOpen, onRemove }: { item: FeedItem; onOpen: () => voi
       <span className="min-w-0 flex-1 self-center">
         <span className="flex items-baseline gap-6">
           {/* Whole, however long: a note that says why something was taken down says it at its end. */}
-          <span className={cn("min-w-0 flex-1 [overflow-wrap:anywhere] font-sans text-ui leading-snug", item.fresh ? "text-paper" : "text-paper/75")}>
+          <span className={cn("min-w-0 flex-1 [overflow-wrap:anywhere] font-sans text-ui leading-snug", item.fresh ? "text-ink" : "text-quiet")}>
             <Line item={item} />
           </span>
-          <span className="shrink-0 font-sans text-caption text-paper/55 transition-opacity group-hover:opacity-0 [.group:has(:focus-visible)_&]:opacity-0">{relativeTime(item.at, locale)}</span>
+          <span className="shrink-0 font-sans text-caption text-quiet transition-opacity group-hover:opacity-0 [.group:has(:focus-visible)_&]:opacity-0">{relativeTime(item.at, locale)}</span>
         </span>
         {after ? (
           // Cut at its own end, whichever way it is written: an English reply in an Arabic list lost its first words.
-          <span className="mt-0.5 block pe-24 font-sans text-caption text-paper/55">
+          <span className="mt-0.5 block pe-24 font-sans text-caption text-quiet">
             <span dir="auto" className="block truncate text-left [html[dir=rtl]_&]:text-right">
               {after}
             </span>
           </span>
         ) : null}
         {item.notice?.kind === "removed" ? (
-          <span className="mt-0.5 block font-sans text-caption text-paper/60">
+          <span className="mt-0.5 block font-sans text-caption text-quiet">
             <NoticeAppeal n={item.notice} />
           </span>
         ) : null}
@@ -127,7 +127,7 @@ function WideRow({ item, onOpen, onRemove }: { item: FeedItem; onOpen: () => voi
   );
   const external = item.href?.startsWith("https://") ?? false;
   return (
-    <SwipeRow onRemove={onRemove} removeLabel={t("common.remove")} className="rounded-xl" rowClassName="rounded-xl transition-colors group-hover:bg-night-soft [&>button]:end-1 [&>button]:min-w-11 [&>button]:rounded-lg [&>button]:bg-transparent [&>button]:px-2 [&>button]:text-end [&>button]:focus-visible:outline-offset-[-3px]! [.group:has(:focus-visible)_&>button]:opacity-100">
+    <SwipeRow onRemove={onRemove} removeLabel={t("common.remove")} className="rounded-xl" rowClassName="rounded-xl transition-colors group-hover:bg-card [&>button]:end-1 [&>button]:min-w-11 [&>button]:rounded-lg [&>button]:bg-transparent [&>button]:px-2 [&>button]:text-end [&>button]:focus-visible:outline-offset-[-3px]! [.group:has(:focus-visible)_&>button]:opacity-100">
       {item.kind === "clergy" ? (
         <button
           type="button"
@@ -172,12 +172,12 @@ function UndoFoot({ entry, onUndo, onGone }: { entry: UndoEntry; onUndo: () => v
     };
   }, []);
   return (
-    <div className="flex shrink-0 items-center justify-between border-t border-paper/10 px-7 py-1.5">
+    <div className="flex shrink-0 items-center justify-between border-t border-line px-7 py-1.5">
       {/* Said by the line that stands ready in the panel. */}
-      <span aria-hidden className="font-sans text-detail text-paper/80">
+      <span aria-hidden className="font-sans text-detail text-ink">
         {entry.label}
       </span>
-      <button ref={button} type="button" data-bell-undo="" onClick={onUndo} className="inline-flex min-h-11 items-center font-sans text-detail font-semibold text-paper">
+      <button ref={button} type="button" data-bell-undo="" onClick={onUndo} className="inline-flex min-h-11 items-center font-sans text-detail font-semibold text-ink">
         {t("common.undo")}
       </button>
     </div>
@@ -332,13 +332,13 @@ export function BellPanel({
       <div className={cn("grid max-h-[min(500px,calc(100dvh-7rem))] min-h-[min(400px,calc(100dvh-7rem))] grid-rows-[minmax(0,1fr)]", pinned ? "grid-cols-[minmax(0,37fr)_minmax(0,63fr)]" : "grid-cols-1")}>
         {pinned ? <Pinned update={update} video={video} onOpen={onClose} /> : null}
         <div className="flex min-h-0 flex-col">
-          <p role="heading" aria-level={2} className="shrink-0 px-7 pb-0.5 pt-6 font-sans text-title-sm font-semibold leading-tight tracking-[-0.01em] text-paper">{t("settings.notifications")}</p>
+          <p role="heading" aria-level={2} className="shrink-0 px-7 pb-0.5 pt-6 font-sans text-title-sm font-semibold leading-tight tracking-[-0.01em] text-ink">{t("settings.notifications")}</p>
           {/* A line the keyboard comes to stands clear of the soft edge at the foot (app/globals.css, [data-bell-list]). */}
           <div ref={list} data-bell-list="" className="scrollbar-panel min-h-0 flex-1 scroll-pb-14 scroll-pt-10 overflow-y-auto overscroll-contain px-4 pb-12">
             {downloads}
             {days.map(({ day, items }) => (
               <section key={day} data-bell-day={day} className="pt-3">
-                <p role="heading" aria-level={3} className="px-3 pb-1 pt-1 font-sans text-caption font-medium text-paper/55">{t(DAY_KEYS[day])}</p>
+                <p role="heading" aria-level={3} className="px-3 pb-1 pt-1 font-sans text-caption font-medium text-quiet">{t(DAY_KEYS[day])}</p>
                 <ul>
                   {items.map((item) => (
                     <WideRow key={item.key} item={item} onOpen={onClose} onRemove={() => removeRow(item)} />
@@ -354,7 +354,7 @@ export function BellPanel({
                 <Skeleton className="mt-2 h-3 w-1/3" weight="faint" />
               </div>
             ) : days.length === 0 ? (
-              <p className="px-3 py-3 font-sans text-detail text-paper/60">{t("notifications.caughtUp")}</p>
+              <p className="px-3 py-3 font-sans text-detail text-quiet">{t("notifications.caughtUp")}</p>
             ) : null}
           </div>
           {/* Ready before there is anything to say: a screen reader says what comes into it. */}

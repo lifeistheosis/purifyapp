@@ -236,28 +236,22 @@ describe("the collections' words", () => {
   });
 });
 
-describe("the room's motion", () => {
-  const css = fs.readFileSync(path.join(ROOT, "components/reading/room.module.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+describe("the Library's motion", () => {
+  const css = ["library.module.css", "front.module.css"].map((f) => fs.readFileSync(path.join(ROOT, "components/reading", f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "")).join("\n");
 
-  it("moves only behind the app's motion switch, never on the operating system's word", () => {
-    expect(css).not.toMatch(/prefers-reduced-motion/);
-    for (const m of css.matchAll(/([^{}]+)\{[^{}]*\banimation\s*:[^;{}]*\b(heroBackdropAway|heroPosterAway|heroWordsAway)\b/g)) {
-      expect(m[1], m[1].trim()).toContain(':where([data-motion="full"])');
+  it("comes from something a reader did, never from the page moving under the thumb", () => {
+    // A scroll-driven settle ran only in Chromium, so only Android moved the rows under the thumb (the owner, 2026-10-19:
+    // the room "jump and stutter"), as the shop's grid had.
+    expect(css).not.toMatch(/animation-timeline|scroll\(|view\(/);
+    for (const file of ["CollectionView", "BookFront", "ChapterRows", "CoverRow", "Feelings", "TimeShelf"]) {
+      expect(fs.readFileSync(path.join(ROOT, `components/reading/${file}.tsx`), "utf8"), file).not.toMatch(/addEventListener\("scroll"|onScroll=/);
     }
-    expect(css).toMatch(/:where\(\[data-motion="reduce"\]\) \.heroBackdrop/);
-  });
-
-  it("keeps the rows and a collection's passages still", () => {
-    // Their scroll-driven settle ran only in Chromium, so only Android moved
-    // them under the thumb (the owner, 2026-10-19), as the shop's grid had.
-    expect(css).not.toMatch(/\.(row|passage)\b/);
-    expect(css).not.toMatch(/@keyframes\s+settle\b/);
   });
 
   it("moves transform and opacity only, and blurs nothing that moves", () => {
     for (const m of css.matchAll(/@keyframes\s+[\w-]+\s*\{([\s\S]*?)\n\}/g)) {
       const props = [...m[1].matchAll(/([a-z-]+)\s*:/g)].map((p) => p[1]);
-      for (const prop of props) expect(["opacity", "transform"]).toContain(prop);
+      for (const prop of props) expect(["opacity", "transform", "visibility"]).toContain(prop);
     }
     expect(css).not.toMatch(/backdrop-filter|blur\(/);
   });

@@ -3,7 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { chargesForPlus, proAhead, storeOfSource } from "@/lib/premium/lifetimeBilling";
 import { boughtPro, plusAfterPro, plusBesidePro, settleOnPro, undoPlus } from "@/lib/premium/lifetimeBilling.server";
 import { holdsLifetime } from "@/lib/premium/lifetimeServer";
-import { grantColumns, proColumns, writeGrant } from "@/lib/billing/webhookGrant";
+import { grantColumns, lastDayOf, proColumns, writeGrant } from "@/lib/billing/webhookGrant";
 import { effectsFor } from "@/lib/billing/lifecycleEvents";
 import { sendLifecycleEmail, writeLifecycleState } from "@/lib/billing/applyLifecycle";
 import { sourceForStore } from "@/lib/billing/plusSource";
@@ -55,6 +55,8 @@ type RcEvent = RcWebhookEvent & {
   /** "SANDBOX" for test money (a license tester, a sandbox account), "PRODUCTION" otherwise. */
   environment?: string;
   expiration_at_ms?: number | null;
+  /** On BILLING_ISSUE alone: to when the store still gives them what they pay for, while it tries the charge again. */
+  grace_period_expiration_at_ms?: number | null;
   event_timestamp_ms?: number | null;
   purchased_at_ms?: number | null;
   entitlement_ids?: string[] | null;
@@ -130,8 +132,11 @@ export async function POST(req: NextRequest) {
   // The single fact we persist. For CANCELLATION the access window still
   // runs to expiration_at_ms (the user keeps Plus until the period ends);
   // for EXPIRATION that timestamp is already in the past, so derive() makes
-  // the account free automatically. One timestamp, every case.
-  const plusUntil = new Date(event.expiration_at_ms).toISOString();
+  // the account free automatically. A failed charge runs to the end of the
+  // store's days of grace, and the cancellation beside it says no day at all
+  // (lastDayOf). One timestamp, every case.
+  const lastDay = lastDayOf(event);
+  const plusUntil = new Date(lastDay ?? event.expiration_at_ms).toISOString();
   const source = sourceForStore(event.store, event.environment);
 
   // The `pro` RevenueCat entitlement is the members' tier (purify_pro on Play,
@@ -149,7 +154,7 @@ export async function POST(req: NextRequest) {
   // row, and the supporter's mark is never touched (audit F-60). A word about
   // Pro looks for a longer Plus of theirs, and leaves it where it stands (F-61).
   const says = { until: plusUntil, source };
-  const written = await writeGrant(admin, appUserId, isPro ? (row) => proColumns(says, row, now) : grantColumns({ isPro, ...says }));
+  const written = await writeGrant(admin, appUserId, lastDay === null ? () => ({}) : isPro ? (row) => proColumns(says, row, now) : grantColumns({ isPro, ...says }));
   if (written.error !== null) {
     console.error("[revenuecat] entitlements not written", written.error);
     // 500 → RevenueCat retries with backoff, which is what we want on a
@@ -209,7 +214,7 @@ export async function POST(req: NextRequest) {
   if (isPro && paidIn && !extra.is_family_share && (type === "INITIAL_PURCHASE" || type === "RENEWAL") && !trial) {
     later(() => settleOnPro(admin, appUserId, paidIn, proKey));
   }
-  if (isPro && !forLife && (type === "EXPIRATION" || event.expiration_at_ms <= now.getTime())) {
+  if (isPro && !forLife && lastDay !== null && (type === "EXPIRATION" || lastDay <= now.getTime())) {
     later(() => plusAfterPro(admin, appUserId, written, proKey));
   }
   // The Pro plan's length, from the purchase's own start and end (the EIKON Box's twelve a year:

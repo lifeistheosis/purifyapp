@@ -84,7 +84,7 @@ export function StudyShelves({ shelves }: { shelves: StudyShelf[] }) {
                       </span>
                     ) : null}
                     <span className="min-w-0 flex-1">
-                      <span lang="en" dir="ltr" className={`block font-heading text-body font-semibold leading-[1.3] rtl:text-right ${read ? "text-paper/60" : "text-paper"}`}>
+                      <span lang="en" dir="ltr" className={`block font-heading text-body font-semibold leading-[1.3] rtl:text-right ${read ? "text-quiet" : "text-ink"}`}>
                         {study.title}
                       </span>
                     </span>
@@ -93,7 +93,7 @@ export function StudyShelves({ shelves }: { shelves: StudyShelf[] }) {
                     </NewUntilOpened>
                     {read ? (
                       <>
-                        <Check size={15} className="shrink-0 text-paper/60" />
+                        <Check size={15} className="shrink-0 text-quiet" />
                         <span className="sr-only">{t("paths.read")}</span>
                       </>
                     ) : (

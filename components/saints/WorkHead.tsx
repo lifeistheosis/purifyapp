@@ -1,84 +1,86 @@
 "use client";
 
-import { useTranslate } from "@/components/i18n/MessagesProvider";
+import { NewOnPage } from "@/components/library/NewMarks";
 import { ChevronDown } from "@/components/ui/icons/ChevronDown";
 import { cn } from "@/lib/cn";
-import type { SectionHead } from "@/lib/saints/parts";
-import { openWorkContents } from "@/lib/saints/workNow";
+import { textDir } from "@/lib/i18n/textDir";
+import type { PartName, SectionHead } from "@/lib/saints/parts";
+import { openWorkAbout, openWorkContents } from "@/lib/saints/workNow";
 
 import { usePartWords } from "./partWords";
-import { textDir } from "@/lib/i18n/textDir";
-import { NewOnPage } from "@/components/library/NewMarks";
 
 /** The id of a chapter's head: the running line over the pill opens once it has gone up. */
 export const WORK_HEAD_ID = "work-chapter-title";
 
+/** From this many letters a part's own title is set a step smaller. */
+const LONG = 40;
+
+/** What this page of the book is called: "Chapter 5", "Homily 15", a part's own title. */
+export function ownName(head: SectionHead): PartName {
+  if (head.group && head.sub) return head.sub;
+  return head.count?.name ?? head.pill.name;
+}
+
 /**
- * A chapter of a Father's work opens as a chapter of the Bible does (1.8, the
- * owner's pick A of r3-29, "As the Bible reads"; components/bible/
- * ChapterScreen.tsx): the work's larger part large where the book's name
- * stands ("Conference 1", "Homily 15"), the chapter under it with the small
- * chevron that says the title opens the contents ("Chapter 1"), the
- * chapter's own title in italic where the Bible shows a named passage, and
- * the short rule; then the words. One heading, read as "Conference 1,
- * Chapter 1". It arrives as the Bible's does (globals.css, "The page"), and
- * with motion off it is simply there.
+ * A chapter of a book opens with its own name (N24, drawn on his yes of December 26, 2026: docs/plans/reading-room/
+ * README.md): the book's name small over it, "Chapter 5" large with the chevron that opens the contents, the title the
+ * edition gives it, and the short rule. Until then the book's name was the large one on every chapter, three lines of it
+ * on a phone, and the chapter stood small under it.
  *
- * The way to the contents lies over the heading, a button of its own, so the
- * heading stays the page's one h1; a work of one section has nothing to
- * choose and no chevron.
+ * The book's name opens About this book. A part of a larger one says so beside it ("Conferences · Conference 10"). Right
+ * under the book's own page (`under`, components/reading/BookFront.tsx) its name stands there already and not again, and
+ * a work of one part needs no name at all: its words begin.
  */
-export function WorkHead({ head }: { head: SectionHead }) {
-  const { t } = useTranslate();
-  const { say, pill } = usePartWords();
-  const name = say(head.name);
-  const sub = head.sub ? say(head.sub) : null;
-  // A long name of our own ("The witness of Polycrates of Ephesus") steps down
-  // a size, so it does not fill the screen; a part's name never needs to.
-  const long = "text" in head.name && name.length > 26;
-  // A name of the work's own is English and says so; a part's name from the
-  // catalog is the reader's (build 90 note 4).
-  const nameLang = "text" in head.name ? "en" : undefined;
-  const subLang = head.sub && "text" in head.sub ? "en" : undefined;
+export function WorkHead({ head, title, under = false }: { head: SectionHead; /** The book's name. */ title: string; under?: boolean }) {
+  const { say } = usePartWords();
+  const one = head.sub === null;
+  const Heading = under ? "h2" : "h1";
+  const own = ownName(head);
+  const name = say(own);
+  // A name of the work's own is English and says so; a part's name from the catalog is the reader's (build 90 note 4).
+  const lang = "text" in own ? "en" : undefined;
+  const part = head.group ? say(head.name) : null;
   return (
-    <header id={WORK_HEAD_ID} data-work-head="" className="mb-5 text-center">
+    <header id={WORK_HEAD_ID} data-work-head="" className="mb-6 text-center">
       {/* New in the library, until the reader has been here (build 102 note 5). */}
       <NewOnPage className="mx-auto mb-2" />
-      <div className="relative">
-        <h1 className="text-ink">
-          <span
-            lang={nameLang}
-            dir={textDir(nameLang)}
-            className={cn(
-              "page-open-title block text-balance break-words leading-[1.08]",
-              long ? "text-[30px] min-[380px]:text-[32px]" : "text-[40px] min-[380px]:text-[44px]",
-            )}
-          >
-            {name}
-          </span>{" "}
-          {sub ? (
-            <span lang={subLang} dir={textDir(subLang)} className="page-open-sub mt-1.5 block font-sans text-ui font-normal tracking-normal text-quiet">
-              {sub}
-              <span aria-hidden data-reader-chrome className="ms-[5px] inline-flex align-[-3px] text-quiet">
-                <ChevronDown size={17} />
-              </span>
+      {under && one ? null : (
+        <Heading className="text-ink">
+          {under && !part ? null : (
+            <button type="button" aria-haspopup="dialog" data-about-book="" onClick={openWorkAbout} className="page-open-sub ui-line hit-44 mx-auto mb-1 block text-balance">
+              {under || one ? null : (
+                <span lang="en" dir="ltr">
+                  {title}
+                </span>
+              )}
+              {part ? `${under ? "" : " \u00b7 "}${part}` : null}
+            </button>
+          )}{" "}
+          {one ? (
+            <span lang="en" dir="ltr" className={cn("page-open-title block text-balance", title.length > LONG ? "text-title-sm" : "text-title")}>
+              {title}
             </span>
-          ) : null}
-        </h1>
-        {sub ? (
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            aria-label={t("bible.pickChapterCurrentAria", { book: pill(head), chapter: "" }).trim()}
-            data-title-contents=""
-            data-reader-chrome
-            onClick={openWorkContents}
-            className="absolute inset-0 rounded-2xl"
-          />
-        ) : null}
-      </div>
-      {head.caption ? (
-        <p lang="en" dir="ltr" data-work-caption="" className="page-open-sub mx-auto mt-2.5 max-w-[30ch] text-balance font-serif text-[19px] italic leading-[1.42] text-quiet md:text-title-sm">
+          ) : (
+            <button
+              type="button"
+              lang={lang}
+              dir={textDir(lang)}
+              aria-haspopup="dialog"
+              data-title-contents=""
+              onClick={openWorkContents}
+              className={cn("page-open-title mx-auto block text-balance", name.length > LONG ? "text-title-sm" : "text-title")}
+            >
+              {name}
+              {"\u00a0"}
+              <span aria-hidden data-reader-chrome className="inline-flex align-middle text-quiet">
+                <ChevronDown size={20} />
+              </span>
+            </button>
+          )}
+        </Heading>
+      )}
+      {head.caption && !(under && one) ? (
+        <p lang="en" dir="ltr" data-work-caption="" className="page-open-sub ui-text mx-auto mt-2 max-w-[34ch] text-balance">
           {head.caption}
         </p>
       ) : null}

@@ -226,7 +226,7 @@ export function ReadingRoom({ room: built, front, places }: { room: Room; front:
   );
 
   return (
-    <div className="bg-night">
+    <div className="bg-page">
       {/* The room's one bar is the page's own (app/(app)/reading/page.tsx):
           Back and its name, as every page under Discover has. It wore a tab's
           bar here, under the apps' back bar, two bars (fresh eyes M3). */}
@@ -234,7 +234,7 @@ export function ReadingRoom({ room: built, front, places }: { room: Room; front:
         <div className="mx-auto w-full max-w-[1100px]">
           {/* Silver Night: this place's picture as its head, carried from its Discover door (2.0, components/art/ArtHead.tsx). */}
           <ArtHead place="reading" />
-          <h1 className="hidden text-heading leading-tight text-paper md:block native-md-hidden">
+          <h1 className="hidden text-heading leading-tight text-ink md:block native-md-hidden">
             {t("nav.reading")}
           </h1>
 

@@ -85,9 +85,9 @@ export function PassageDeck({ passages }: { passages: DeckPassage[] }) {
   return (
     <section data-passage-deck="" className="mt-9">
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-body leading-tight text-paper">{t("study.theology.fromTheFathers")}</h3>
+        <h3 className="text-body leading-tight text-ink">{t("study.theology.fromTheFathers")}</h3>
         <span className="flex items-center gap-1">
-          <span aria-live="polite" className="font-sans text-detail tabular-nums text-paper/55">
+          <span aria-live="polite" className="font-sans text-detail tabular-nums text-quiet">
             {t("readingsFlow.of", { n: Math.min(at, passages.length - 1) + 1, total: passages.length })}
           </span>
           {/* On a computer, where a deck is not swiped. */}
@@ -144,7 +144,7 @@ export function PassageDeck({ passages }: { passages: DeckPassage[] }) {
                   <blockquote
                     lang="en" dir="ltr"
                     data-card-words=""
-                    className="post-fold font-serif font-medium text-paper"
+                    className="post-fold font-serif font-medium text-ink"
                     style={
                       {
                         fontSize: CARD_TEXT.size,
@@ -156,10 +156,10 @@ export function PassageDeck({ passages }: { passages: DeckPassage[] }) {
                   >
                     {p.text}
                   </blockquote>
-                  <div aria-hidden className="mx-auto mt-3 h-[1.5px] w-[30px] bg-paper/70" />
-                  <p lang="en" dir="ltr" className="mt-[9px] font-sans text-caption font-semibold text-paper/78">
+                  <div aria-hidden className="mx-auto mt-3 h-[1.5px] w-[30px] bg-quiet" />
+                  <p lang="en" dir="ltr" className="mt-[9px] font-sans text-caption font-semibold text-quiet">
                     {p.saintSlug ? (
-                      <Link href={`/saints/${p.saintSlug}`} prefetch={false} className="hover:text-paper">
+                      <Link href={`/saints/${p.saintSlug}`} prefetch={false} className="hover:text-ink">
                         {p.name}
                       </Link>
                     ) : (
@@ -167,13 +167,13 @@ export function PassageDeck({ passages }: { passages: DeckPassage[] }) {
                     )}
                   </p>
                   {p.work || p.place ? (
-                    <p lang="en" dir="ltr" className="mt-[3px] font-sans text-detail leading-[1.35] text-paper/50">
+                    <p lang="en" dir="ltr" className="mt-[3px] font-sans text-detail leading-[1.35] text-quiet">
                       {p.work}
                       {p.work && p.place ? <br /> : null}
                       {p.place}
                     </p>
                   ) : null}
-                  {p.inexact ? <p className="mt-1 font-sans text-detail text-paper/45">{t("cite.inexact")}</p> : null}
+                  {p.inexact ? <p className="mt-1 font-sans text-detail text-quiet">{t("cite.inexact")}</p> : null}
                 </div>
               </article>
             </li>
@@ -203,7 +203,7 @@ export function PassageDeck({ passages }: { passages: DeckPassage[] }) {
         data-quote-tools=""
         data-stacked={stacked ? "" : undefined}
         className={cn(
-          "mt-1 grid w-[min(318px,calc(100vw_-_56px))] max-w-full items-center justify-between gap-x-1.5 gap-y-2.5 border-t border-paper/8 pt-1.5",
+          "mt-1 grid w-[min(318px,calc(100vw_-_56px))] max-w-full items-center justify-between gap-x-1.5 gap-y-2.5 border-t border-line pt-1.5",
           stacked ? "grid-cols-[auto_auto]" : "grid-cols-[auto_auto_auto]",
         )}
       >
@@ -211,7 +211,7 @@ export function PassageDeck({ passages }: { passages: DeckPassage[] }) {
           <ReadSource
             source={current.source}
             className={cn(
-              "tap-press hit-44 inline-flex h-[34px] items-center gap-1.5 justify-self-start whitespace-nowrap font-sans text-detail font-semibold text-paper/82 hover:text-paper",
+              "tap-press hit-44 inline-flex h-[34px] items-center gap-1.5 justify-self-start whitespace-nowrap font-sans text-detail font-semibold text-ink",
               stacked && "col-span-2",
             )}
           >
@@ -238,7 +238,7 @@ export function PassageDeck({ passages }: { passages: DeckPassage[] }) {
         </button>
       </div>
 
-      {current.gloss ? <p lang="en" dir="ltr" className="mt-3 font-sans text-detail leading-[1.6] text-paper/60">{current.gloss}</p> : null}
+      {current.gloss ? <p lang="en" dir="ltr" className="mt-3 font-sans text-detail leading-[1.6] text-quiet">{current.gloss}</p> : null}
 
       <PassagePicture passage={current} open={sharing} onClose={() => setSharing(false)} onDevice={onDevice} native={native} />
     </section>

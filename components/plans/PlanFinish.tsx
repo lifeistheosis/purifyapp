@@ -58,18 +58,18 @@ export function PlanFinish({
       {saying ? <PlanSaying saying={saying} /> : null}
 
       {next !== null ? (
-        <section aria-labelledby="plan-tomorrow" data-plan-tomorrow="" className="mt-10 border-t border-paper/10 pt-6">
-          <p id="plan-tomorrow" role="heading" aria-level={2} className="font-sans text-caption font-semibold text-paper/55">
+        <section aria-labelledby="plan-tomorrow" data-plan-tomorrow="" className="mt-10 border-t border-line pt-6">
+          <p id="plan-tomorrow" role="heading" aria-level={2} className="font-sans text-caption font-semibold text-quiet">
             {t("plans.finish.tomorrow")}
           </p>
-          <p className="mt-1 font-sans text-caption text-paper/50">{t("plans.dayOf", { day: next + 1, total: plan.days.length })}</p>
-          <p className="mt-1 font-heading text-title-sm font-semibold leading-snug text-paper">{dayLabel(plan.days[next], bookName)}</p>
+          <p className="mt-1 font-sans text-caption text-quiet">{t("plans.dayOf", { day: next + 1, total: plan.days.length })}</p>
+          <p className="mt-1 font-heading text-title-sm font-semibold leading-snug text-ink">{dayLabel(plan.days[next], bookName)}</p>
           {firstLine(tomorrow?.intro ?? null) ? (
-            <p className="mt-2 max-w-[60ch] font-sans text-ui leading-[1.6] text-paper/70">{firstLine(tomorrow?.intro ?? null)}</p>
+            <p className="mt-2 max-w-[60ch] font-sans text-ui leading-[1.6] text-quiet">{firstLine(tomorrow?.intro ?? null)}</p>
           ) : null}
         </section>
       ) : (
-        <p className="mt-10 border-t border-paper/10 pt-6 font-heading font-semibold text-title-sm text-paper">{t("plans.finished")}</p>
+        <p className="mt-10 border-t border-line pt-6 font-heading font-semibold text-title-sm text-ink">{t("plans.finished")}</p>
       )}
 
       <button

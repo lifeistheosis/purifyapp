@@ -18,22 +18,22 @@ export function CollectionsClient({ index }: { index: CollectionIndexEntry[] }) 
   const progress = useCollectionProgress(index);
 
   return (
-    <section className={`${SECTION} bg-night min-h-[calc(100dvh-72px)]`}>
+    <section className={`${SECTION} bg-page min-h-[calc(100dvh-72px)]`}>
       <article className="mx-auto w-full max-w-[640px]">
-        <p className="font-sans text-caption text-gold/80">
+        <p className="font-sans text-caption text-quiet">
           {t("catechism.eyebrow")}
         </p>
-        <h1 className="mt-2 text-title md:text-heading leading-[1.15] text-paper">
+        <h1 className="mt-2 text-title md:text-heading leading-[1.15] text-ink">
           {t("catechism.collections.title")}
         </h1>
-        <p className="mt-3 font-serif text-body leading-[1.7] text-paper/70 max-w-[52ch]">
+        <p className="mt-3 font-serif text-body leading-[1.7] text-quiet max-w-[52ch]">
           {t("catechism.collections.lede")}
         </p>
 
         {index.length === 0 ? (
           <CollectionsEmpty />
         ) : (
-          <ul className="mt-8 divide-y divide-paper/[0.08]">
+          <ul className="mt-8 divide-y divide-line">
             {index.map((c) => (
               <CollectionCard key={c.slug} collection={c} progress={progress[c.slug]} />
             ))}
@@ -47,7 +47,7 @@ export function CollectionsClient({ index }: { index: CollectionIndexEntry[] }) 
 export function CollectionsEmpty() {
   const { t } = useTranslate();
   return (
-    <p className="mt-8 font-serif italic text-body leading-[1.7] text-paper/55 max-w-[52ch]">
+    <p className="mt-8 font-serif italic text-body leading-[1.7] text-quiet max-w-[52ch]">
       {t("catechism.collections.empty")}
     </p>
   );

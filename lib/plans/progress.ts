@@ -1,6 +1,7 @@
 "use client";
 
 import { countPlanBegun, countPlanFinished } from "@/lib/analytics/featureCount";
+import { finishedSomething } from "@/lib/review/store";
 import { useSyncExternalStore } from "react";
 
 import { markKept, strandKey } from "@/lib/rhythm/marks";
@@ -140,6 +141,7 @@ export function completeDay(plan: ReadingPlan, index: number, today: DayKey = to
   if (plan.days.every((_, i) => done[String(i)])) {
     markKept(planDoneKey(plan.id), today);
     countOnce("finished", plan.id, countPlanFinished);
+    finishedSomething("plan");
   }
 }
 

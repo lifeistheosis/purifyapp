@@ -41,13 +41,13 @@ export function PlanHead({ id }: { id: string }) {
       <div
         data-plan-picture={plan.season ? "season" : "saint"}
         data-carry-into={cover.src}
-        className="cover-head-picture under-topbar relative -mx-5 overflow-hidden bg-night-soft md:mx-0 pointer-events-none"
+        className="cover-head-picture under-topbar relative -mx-5 overflow-hidden bg-card md:mx-0 pointer-events-none"
       >
         <CoverArt src={cover.src} fallback={cover.fallback} size={420} className="absolute inset-0 h-full w-full" />
         <div aria-hidden className="cover-head-shade pointer-events-none" />
       </div>
       <div className="cover-head-words relative">
-        <h1 id="plan-title" className="cover-head-title text-balance text-heading leading-[1.1] text-paper">
+        <h1 id="plan-title" className="cover-head-title text-balance text-heading leading-[1.1] text-ink">
           {t(`plans.${id}.name`)}
         </h1>
       </div>

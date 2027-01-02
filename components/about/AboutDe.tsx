@@ -224,7 +224,7 @@ export function AboutDe({ credits }: { credits: boolean }) {
 
  {/* §6 Schluss-Doxologie */}
  <div className="mt-16 pt-10 border-t border-line text-center">
- <p className="font-serif italic text-title-sm md:text-title tracking-wide leading-[1.4] max-w-[560px] mx-auto text-accent">
+ <p className="font-serif italic text-title-sm md:text-title tracking-wide leading-[1.4] max-w-[560px] mx-auto text-ink">
  <T k="ui.ehreSeiGottFR" />
  </p>
  </div>

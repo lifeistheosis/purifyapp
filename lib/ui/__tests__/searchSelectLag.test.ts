@@ -136,9 +136,13 @@ describe("the page around it holds its moving previews still while they are off 
     );
   });
 
-  it("is asked of the profile editor's Plus part and of its card", () => {
-    const editor = read("components/community/profile/ProfileEditor.tsx");
-    expect(editor).toMatch(/<section ref=\{holdStillAway\} [^>]*aria-labelledby="pe-plus">/);
-    expect(editor).toMatch(/<div ref=\{holdStillAway\} [^>]*>\{previewCard\}<\/div>/);
+  // Since N41 and N47 the editor has nothing to hold: its tiles are drawn at rest, and what plays on its card plays once.
+  it("is not needed in the profile editor, where nothing plays for ever", () => {
+    for (const part of ["ProfileEditor.tsx", "EditorLook.tsx", "editor.css", "profile.css"]) {
+      const code = read(`components/community/profile/${part}`);
+      expect(code, part).not.toMatch(/\binfinite\b/);
+      expect(code, part).not.toContain("holdStillAway");
+    }
+    expect(read("components/community/profile/EditorLook.tsx")).toMatch(/<ProfileBand [^>]*still/);
   });
 });

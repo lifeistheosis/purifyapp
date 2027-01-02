@@ -243,8 +243,8 @@ export function DiscoverDropdown({
                   "flex min-h-11 items-center px-4 py-2 font-sans text-ui font-medium",
                   "transition-colors duration-150",
                   isActive
-                    ? "text-paper"
-                    : "text-paper/75 hover:text-paper hover:bg-white/[0.04]",
+                    ? "text-ink"
+                    : "text-quiet hover:text-ink hover:bg-fill",
                 )}
               >
                 {t(`nav.discoverMenu.${c.key}`)}

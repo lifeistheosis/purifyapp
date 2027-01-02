@@ -12,13 +12,12 @@ import { describe, expect, it } from "vitest";
  * faintText.test.ts holds that arithmetic), they stay the page's small print.
  */
 describe("the Pro card's note", () => {
-  it("is written at a share the palettes lift", () => {
+  it("is written in the second voice, which every look reads", () => {
     const page = fs.readFileSync(path.join(process.cwd(), "app/(app)/premium/page.tsx"), "utf8");
     // Said from the catalog (the Plus page in every language, 2026-11-10).
     const cls = /<p className="([^"]*)"><T k=\{PRO_TERMS\} \/><\/p>/.exec(page)?.[1] ?? "";
     expect(cls, "the note's paragraph").not.toBe("");
-    const share = Number(/(?:^|\s)text-paper\/(\d+)(?:\s|$)/.exec(cls)?.[1]);
-    expect(share).toBeGreaterThanOrEqual(45);
+    expect(cls.split(" ")).toContain("text-quiet");
   });
 });
 

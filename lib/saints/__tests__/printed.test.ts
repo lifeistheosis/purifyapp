@@ -53,7 +53,9 @@ describe("the dash a plain text typed as hyphens", () => {
     const reader = read("components/saints/WritingReader.tsx");
     expect(reader).toContain('text={sec.voice === "editorial" ? houseWords(p) : printedWords(p)}');
     expect(reader).toContain("{houseWords(sec.framing)}");
-    expect(reader).toContain("{houseWords(sec.citation)}");
+    // The citation stands in About this book, and goes with every copy (his yes of December 26, 2026).
+    expect(reader).toContain("place={sec.citation ? houseWords(sec.citation) : undefined}");
+    expect(reader).toContain("citedAs(saint.name, content.title, sec.title, houseWords(sec.citation))");
     expect(reader).toContain("{houseWords(chapter !== null ? synopsisWords(p) : p)}");
     expect(houseWords("a--b")).not.toContain("—");
   });

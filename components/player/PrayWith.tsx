@@ -125,7 +125,8 @@ export function PrayWith({
       <span id={label} className="shrink-0 font-sans text-caption text-paper/55">
         {t("prayers.prayWith.label")}
       </span>
-      <span className="inline-flex min-w-0 items-center rounded-pill ring-1 ring-inset ring-paper/15">
+      {/* Both on one line wherever they fit, and one under the other where the largest letters leave no room for two. */}
+      <span className="inline-flex min-w-0 max-w-full flex-wrap items-center justify-center rounded-pill ring-1 ring-inset ring-paper/15">
         <button type="button" aria-haspopup="dialog" aria-pressed={chantOn} onClick={openPicker} className={half(chantOn)}>
           <Note size={16} className="shrink-0" />
           {t("prayers.prayWith.chant")}

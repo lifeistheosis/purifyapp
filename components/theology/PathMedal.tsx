@@ -44,11 +44,11 @@ export function PathMedal({
             strokeLinecap="round"
             strokeDasharray={`${dash.toFixed(2)} ${(around - dash).toFixed(2)}`}
             strokeDashoffset={((-i * around) / n + around / 4).toFixed(2)}
-            className={state === "walked" ? "text-paper/80" : state === "current" ? "text-paper" : "text-paper/15"}
+            className={state === "walked" || state === "current" ? "text-ink" : "text-quiet"}
           />
         ))}
       </svg>
-      <span data-carry={carry} className="absolute overflow-hidden rounded-full bg-paper/[0.05] ring-1 ring-paper/15" style={{ left: at, top: at, width: inner, height: inner }}>
+      <span data-carry={carry} className="absolute overflow-hidden rounded-full bg-fill ring-1 ring-line" style={{ left: at, top: at, width: inner, height: inner }}>
         {/* Whole or not yet at all, in a frame that stands at once (build 85, note 52). */}
         <ArrivingImage src={src} decoding="async" className="h-full w-full object-cover" style={{ objectPosition: focus }} />
       </span>

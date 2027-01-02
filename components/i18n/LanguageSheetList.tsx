@@ -58,7 +58,7 @@ export function LanguageSheetList({ locale, onSelect }: { locale: LocaleCode; on
               on their far side. */}
           <span className="min-w-0 flex-1">
             <span className="flex flex-wrap items-baseline gap-x-2">
-              <span lang={l.code} dir={textDir(l.code)} className="font-sans text-body font-semibold text-paper">
+              <span lang={l.code} dir={textDir(l.code)} className="font-sans text-body font-semibold text-ink">
                 {l.nativeLabel}
               </span>
               {l.englishLabel !== l.nativeLabel ? (
@@ -74,7 +74,7 @@ export function LanguageSheetList({ locale, onSelect }: { locale: LocaleCode; on
               </span>
             </span>
           </span>
-          {active ? <Check size={18} className="shrink-0 text-paper" /> : null}
+          {active ? <Check size={18} className="shrink-0 text-ink" /> : null}
         </button>
       </li>
     );
@@ -85,7 +85,7 @@ export function LanguageSheetList({ locale, onSelect }: { locale: LocaleCode; on
       {ready.map(row)}
       {editorial.length > 0 ? (
         <>
-          <li role="presentation" className="px-3 pb-1 pt-4 font-sans text-caption font-semibold text-paper/60">
+          <li role="presentation" className="px-3 pb-1 pt-4 font-sans text-caption font-semibold text-quiet">
             {t("footer.localeGroupInProgress")}
           </li>
           {editorial.map(row)}

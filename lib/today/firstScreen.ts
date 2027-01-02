@@ -108,6 +108,8 @@ export type FirstSaint = {
   also: string | null;
   /** What is said of him under his name: his title, or the calendar's own line where he has no page to take one from. */
   line: string | null;
+  /** The day of his own calendar this is ("01-17"): his story is told on one of them (lib/today/stories, `storyOn`). */
+  on: string;
 };
 
 const SMALL = new Set(["a", "and", "at", "by", "for", "from", "her", "his", "in", "of", "on", "the", "their", "with"]);
@@ -128,17 +130,19 @@ const lineOf = (note: string | undefined) => (note ? (/^(?:and|at|by|for|from|in
  * large plate with a cross on more than half the days of the year).
  */
 export function firstSaint(day: ChurchDay, style: CalStyle, reckoning: PaschaReckoning): FirstSaint | null {
-  const lead = dayLead(day, shiftForStyle(day.today, style), reckoning);
+  const date = shiftForStyle(day.today, style);
+  const lead = dayLead(day, date, reckoning);
   const first = day.headline;
   if (!first || !lead || lead.kind === "great-feast") return null;
+  const on = ymdOf(date).slice(5);
   const other = pictured(first) ? undefined : day.commemorations.find(pictured);
-  if (!other) return rowOf(first);
-  return { ...rowOf(other), ...(lead.kind === "feast" ? { above: first.name } : { also: first.name }) };
+  if (!other) return rowOf(first, on);
+  return { ...rowOf(other, on), ...(lead.kind === "feast" ? { above: first.name } : { also: first.name }) };
 }
 
 const pictured = (c: Commemoration) => saintPicture(c.saint, false) !== null || c.name in DAY_ICONS;
 
-function rowOf(c: Commemoration): FirstSaint {
+function rowOf(c: Commemoration, on: string): FirstSaint {
   const own = saintPicture(c.saint, false) ? undefined : DAY_ICONS[c.name];
   return {
     name: c.name,
@@ -149,11 +153,12 @@ function rowOf(c: Commemoration): FirstSaint {
     above: null,
     also: null,
     line: c.saint ? titleOf(c.name, c.saint.epithet) : lineOf(c.note),
+    on,
   };
 }
 
 /** One row of the page, told from another. */
-export const rowKey = (s: FirstSaint) => [s.href, s.name, s.above ?? "", s.also ?? ""].join("|");
+export const rowKey = (s: FirstSaint) => [s.on, s.href, s.name, s.above ?? "", s.also ?? ""].join("|");
 
 /** The readings the row has room for: an Epistle and a Gospel, and in Lent the three of the Old Testament. */
 export const FIRST_READINGS = 3;

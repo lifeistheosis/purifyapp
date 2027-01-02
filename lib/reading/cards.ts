@@ -7,13 +7,14 @@ import stats from "@/data/reading/stats.json";
 import { SAINTS, type Saint } from "@/lib/saints/saints";
 
 import { FEELING_COVERS } from "./authorCovers";
+import type { Book } from "./book";
 import { THEME_IDS, type EraId, type ThemeId, type TraditionId } from "./catalog";
 import { PASSAGES } from "./collections";
 import { WORK_ART, coverArtFor, coverSrc, type CoverArt } from "./coverArt";
 import { AUTHOR_META, BEGIN_ORDER, ENTRIES, SUBJECTS, bylineOf, coverSubject, type ReadingEntry, type ThemeTag, type WorkKey } from "./entries";
 import { COLLECTION_SLUGS } from "./feelings";
 import { provenanceOf } from "./provenance";
-import { moreLikeThis, tileOf, type AuthorInfo, type Card, type FeaturedCandidate, type HeaderCard, type Room, type ThemePick } from "./select";
+import { moreLikeThis, tileOf, type AuthorInfo, type Card, type FeaturedCandidate, type Room, type ThemePick, type TileCard } from "./select";
 import { workHref } from "./workHref";
 
 /**
@@ -261,15 +262,15 @@ function roomFor(native: boolean): Room {
   return room;
 }
 
-/** How many theme chips a book's page shows: its best readings first. */
-const CHIPS = 6;
+/** How many themes About this book names: its best readings first. */
+const THEMES = 6;
 
 /**
- * What a work's page draws above and below its text (components/reading/
- * BookHeader.tsx, MoreLikeThis.tsx). A work registered twice is shown as its
- * twin at the foot, so More like this never offers the same book again.
+ * What a work's page draws of it beside its text (N24): the book, for its own page and for About this book
+ * (components/reading/{BookFront,AboutBook}.tsx), and the books like it, for its end and for About. A work registered twice
+ * is shown as its twin at the foot, so More like this never offers the same book again.
  */
-export function bookPage(saint: Saint, workSlug: string, native: boolean) {
+export function bookPage(saint: Saint, workSlug: string, native: boolean): { key: string; like: TileCard[]; book: Book } | null {
   const key = `${saint.slug}/${workSlug}` as WorkKey;
   const entry = ENTRIES[key];
   const work = saint.works.find((w) => w.slug === workSlug);
@@ -282,32 +283,28 @@ export function bookPage(saint: Saint, workSlug: string, native: boolean) {
     .sort((a, b) => Number(Boolean(b.best)) - Number(Boolean(a.best)) || THEME_IDS.indexOf(a.theme) - THEME_IDS.indexOf(b.theme))
     .map((t) => t.theme)
     .filter((id, i, all) => all.indexOf(id) === i)
-    .slice(0, CHIPS);
-  // Only what the header and the foot row draw: every work's page carries it.
-  const head: HeaderCard = {
-    key: card.key,
-    title: card.title,
-    ...(card.subtitle ? { subtitle: card.subtitle } : {}),
-    author: card.author,
-    byline: card.byline,
-    minutes: card.minutes,
-    ...(card.era ? { era: card.era } : {}),
-    traditions: card.traditions,
-    ...(card.selections ? { selections: card.selections } : {}),
-    ...(card.cover ? { cover: card.cover } : {}),
-  };
+    .slice(0, THEMES);
   return {
     key: twin,
     like: moreLikeThis(roomFor(native), twin, 8).map(tileOf),
-    header: {
-      card: head,
-      blurb: work.blurb,
+    book: {
+      key: card.key,
+      title: card.title,
+      ...(card.subtitle ? { subtitle: card.subtitle } : {}),
+      ...(card.cover ? { cover: card.cover } : {}),
+      byline: card.byline,
+      author: card.author,
       authorHref: line.slug && SAINT_BY_SLUG.has(line.slug) ? `/saints/${line.slug}` : null,
-      themes,
-      saint: { slug: saint.slug, name: saint.name },
+      minutes: card.minutes,
+      ...(card.selections ? { selections: card.selections } : {}),
+      ...(card.era ? { era: card.era } : {}),
+      traditions: card.traditions,
+      ...(themes.length ? { themes } : {}),
+      blurb: work.blurb,
       provenance: provenanceOf(key, entry),
       first: stat?.sections[0]?.[0] ?? 1,
       total: stat?.sections.length ?? 1,
+      ...((stat?.sections.length ?? 1) === 1 ? { one: true as const } : {}),
     },
   };
 }

@@ -429,7 +429,7 @@ export function MobileTabBar() {
                   // The size and its why: --tab-bar-full, app/globals.css.
                   className={cn(
                     "tap-press flex h-[calc(var(--tab-bar-full)-1px)] flex-col items-center justify-center gap-[var(--tab-bar-gap)] rounded-xl font-sans font-semibold transition-colors duration-200",
-                    active ? "text-paper" : "text-paper/70 hover:text-paper/80",
+                    active ? "text-ink" : "text-quiet hover:text-ink",
                   )}
                 >
                   {/* `key` flips with the active state so React remounts the
