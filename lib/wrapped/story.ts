@@ -132,8 +132,9 @@ export function storyOf({ year, away = false, who, purify, pictures, gift, filml
   const slow = who.aim === "quiet" ? 1.25 : 1;
   const flight = (ms: number) => Math.round(ms * slow);
   const beat = (picture: Picture, head: string, more: Partial<Beat> & { line?: string; spoken?: string } = {}): Beat => {
-    const { line, spoken, ...rest } = more;
-    return { picture, way, ms: flight(1900), hold: flight(3400), tick: "light", words: { head: whole(head), line: line && whole(line), spoken }, ...rest };
+    const { line, spoken, film, ...rest } = more;
+    const bound = <T extends Pick<Words, "head" | "line">>(words: T): T => ({ ...words, head: whole(words.head), line: words.line && whole(words.line) });
+    return { picture, way, ms: flight(1900), hold: flight(3400), tick: "light", words: { ...bound({ head, line }), spoken }, film: film && bound(film), ...rest };
   };
   /** An icon as it is, whole, in a wall laid round it. */
   const icon = ({ src, w, h }: Shown, alt: string): Pick<Beat, "picture" | "over"> => {

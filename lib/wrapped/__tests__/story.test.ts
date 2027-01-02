@@ -131,6 +131,8 @@ describe("the story of Purify Wrapped", () => {
     const patron = (pictures: Pictures) => film("full", pictures).find((b) => b.film!.head.startsWith("My patron"))!.film!;
     expect(patron(free).over).toHaveLength(1);
     expect(patron(all)).toMatchObject({ head: patron(free).head, line: patron(free).line, over: [] });
+    // "St." stands with its name, there as here.
+    expect(patron(all).head).toBe("My patron, St.\u00a0Catherine of Alexandria");
   });
 
   it("gives the look at its end, with a floor of their own days, or of Purify's where theirs are few", () => {
