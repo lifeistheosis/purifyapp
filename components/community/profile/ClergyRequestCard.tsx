@@ -110,7 +110,7 @@ export function ClergyRequestCard({ initial }: { initial: MyClergy | undefined }
           onClick={() => setOpen(true)}
           className="ui-card ui-row tap-press justify-between"
         >
-          <span className="font-sans text-ui font-semibold text-paper">{clergy.status === "requested" ? t("clergy.update") : t("clergy.ask")}</span>
+          <span className="flex-1 font-sans text-ui font-semibold text-paper">{clergy.status === "requested" ? t("clergy.update") : t("clergy.ask")}</span>
           <ChevronRight size={15} aria-hidden className="shrink-0 text-paper/45 rtl:-scale-x-100" />
         </button>
       ) : null}

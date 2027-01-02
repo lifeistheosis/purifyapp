@@ -36,6 +36,8 @@ describe("a cover's window", () => {
 
   it("is laid over the cover's own picture, and every row passes it on", () => {
     expect(code("components/covers/WorkCover.tsx")).toContain("crop ? windowStyle(crop) : { objectPosition: `50% ${focusY}%` }");
-    expect(code("components/reading/CoverRow.tsx")).toContain("crop={card.cover?.crop}");
+    // The Library's covers (N24) are the picture alone, and are handed the whole cover, its window with it.
+    expect(code("components/covers/BookPicture.tsx")).toContain("cover?.crop ? windowStyle(cover.crop) : { objectPosition: `50% ${cover?.focusY ?? 22}%` }");
+    expect(code("components/reading/CoverRow.tsx")).toContain("cover={card.cover}");
   });
 });

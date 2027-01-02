@@ -5,6 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useSyncExternalStore }
 
 import { hashFor } from "@/lib/nav/addressOpening";
 import { arrivalPlace, clearPosition, loadPosition, placeOfHash, savePosition, type WorkPlace } from "@/lib/reader/position";
+import { keepWordsOnPage } from "@/lib/reading/lastWords";
 import { recordProgress } from "@/lib/reading/progress";
 import { takeQuoteLanding } from "@/lib/reading/quoteFocus";
 import type { SectionHead } from "@/lib/saints/parts";
@@ -310,6 +311,9 @@ export function useLanding(
   }, [target, owner, slug]);
 }
 
+/** How long the page stands still before the words at the reading line are kept for the Library's open book. */
+const WORDS_MS = 400;
+
 /**
  * Keep the place as the reader reads: the paragraph over the reading line,
  * written only for the reader's own scroll (a finger and its fling, a wheel,
@@ -332,6 +336,7 @@ export function useKeepPlace(
     let lastWrite = 0;
     let pending: WorkPlace | null = null;
     let timer: ReturnType<typeof setTimeout> | null = null;
+    let words: ReturnType<typeof setTimeout> | null = null;
     let frame = 0;
     let own = false;
     let written = "";
@@ -348,6 +353,11 @@ export function useKeepPlace(
       // few lines is a few lines in, not its one section reached (the review of 2026-12-03).
       const within = shareOfSection(p.sectionN, p.paragraph);
       if (progressKey && i >= 0) recordProgress(progressKey, { n: p.sectionN, i, of, pill: pillOf?.(p.sectionN), f: within === null ? undefined : (i + within) / of });
+      // The words themselves once the page stands still, so nothing is measured while it scrolls (N24, lib/reading/lastWords.ts).
+      if (progressKey) {
+        if (words) clearTimeout(words);
+        words = setTimeout(() => keepWordsOnPage(progressKey, p), WORDS_MS);
+      }
     }
     function persist(p: WorkPlace) {
       if (`${p.sectionN}:${p.paragraph}` === written && pending === null) return;
@@ -406,6 +416,7 @@ export function useKeepPlace(
     return () => {
       stop();
       cancelAnimationFrame(frame);
+      if (words) clearTimeout(words);
       window.removeEventListener("pagehide", flush);
       document.removeEventListener("visibilitychange", onHide);
       // The reader's last place, if its write was still waiting.

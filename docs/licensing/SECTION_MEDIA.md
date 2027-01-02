@@ -317,3 +317,29 @@ Gallery, Moscow. Public domain (PD-old).
 | `st-clement.v1` | St. Clement of Rome: a part of the mosaic in the Cathedral of St. Sophia, Kyiv | Unknown mosaicist | 11th century | Public domain | [Commons](https://commons.wikimedia.org/wiki/File:Clemens_Romanus.jpg), the Google Art Project's photograph, 494 by 618, taken on 2026-12-26 (SHA-1 `399555ef1654e18a37024776339eb05a61078078`), kept as `docs/brand/art/path/st-clement.jpg`; the same as `clement-of-rome.jpg` in `lib/saints/iconRights.ts`. Cut at left 27, top 0, 440 by 550. It stands on the wall under Discover alone, since the site keeps no cover portrait of him |
 | `phone-paul.v1`, `phone-paul-2x.v1` | The app's own page of the Apostle Paul, in a plain phone body of our own | Purify | 2026-12-27 | Ours; the icon in it is `public/covers/saints/apostle-paul.v1.jpg`'s own (`SAINT_HEROES.md`) | A picture of the app's page, set in a body rendered in Blender from no maker's design (`docs/brand/art/path/phone-paul.webp`) |
 | `chanters.v2`, `chanters-2x.v2`, `door.v2`, `door-2x.v2` | Two chanters at a stand; a church with its door open | Purify | 2026-12 | Ours, chosen by him | `docs/brand/art/mist/`, `docs/plans/v2.1/suggestions/notes/64-front-page-rest/versions/door/` |
+
+## The prayer book's rows (2.1, N25)
+
+One small square beside each prayer of the prayer book on Prayers (`lib/prayers/plates.ts`), written 144 by 144 to
+`public/icons/prayer/book/<id>.v1.webp`. Each is a cut of a picture the repository already holds, made smaller and
+nothing else, so its rights are the ones recorded there; they were read again in these files on 2027-01-01. The cut is
+given as the middle, across and down, and the side, each as a share of the picture's width. Why each prayer stands under
+its icon: `docs/plans/update-notes/prayers/clergy-icons.md`.
+
+| Row | Work | Cut from, and where its rights are recorded | The cut |
+| --- | --- | --- | --- |
+| `lords-prayer` | Christ with the Gospel open, of the Vysotsky row, Tretyakov Gallery, 14th century | `public/shop/media/deesis-wooden-diptych.jpg`, `SHOP_MEDIA.md` | 0.535, 0.44, 0.62 |
+| `creed` | The Three Hierarchs, a Novgorod icon before 1917 | `public/icons/prayer/three-hierarchs.v2.jpg`, `lib/prayers/icons.ts` | 0.515, 0.34, 0.90 |
+| `upon-waking` | The Holy Trinity, St. Andrei Rublev, 1425 to 1427 | `public/theology/subjects/trinity.jpg`, above | 0.50, 0.40, 0.62 |
+| `before-meals` | The Prophet Elijah in the wilderness, from the Levant, 18th century | `public/covers/feelings/loneliness.v1.jpg`, `COVER_ICONS.md` | 0.44, 0.52, 0.86 |
+| `after-meals` | The Mother of God of Kazan | `public/shop/media/theotokos-of-kazan-mounted.jpg`, `SHOP_MEDIA.md` | 0.56, 0.55, 0.78 |
+| `before-sleep` | The Archangel Gabriel | `public/shop/media/guardian-angel-mounted.jpg`, `SHOP_MEDIA.md` | 0.47, 0.56, 0.80 |
+| `repentance` | The Prophet and King David, Kirillo-Belozersk, 1497 | `public/covers/david.v1.jpg`, `READ_COVERS.md` | 0.55, 0.30, 0.52 |
+| `protection` | The Archangel Michael, Kirillo-Belozersk, 1497 | `public/covers/saints/archangel-michael.v1.jpg`, `SAINT_HEROES.md` | 0.66, 0.25, 0.48 |
+| `names` | St. John the Forerunner, a mosaic of the 12th century | `public/shop/media/st-john-the-forerunner-mounted.jpg`, `SHOP_MEDIA.md` | 0.50, 0.55, 0.80 |
+| `departed` | The Entombment of Christ, Tretyakov Gallery, 15th century | `public/icons/prayer/entombment.v2.jpg`, `lib/prayers/icons.ts` | 0.36, 0.93, 0.60 |
+| `pre-communion` | The Mystical Supper, Kirillo-Belozersk, 1497 | `public/theology/subjects/mystical-supper.jpg`, above | 0.50, 0.72, 0.72 |
+| `thanksgiving` | The Communion of St. Mary of Egypt, a Serbian icon, 1723 | `public/saints/icons/mary-of-egypt.v3.jpg`, `lib/saints/iconRights.ts` | 0.54, 0.50, 0.92 |
+| `lent-ephrem` | St. Ephraim the Syrian, a mosaic of Nea Moni, 11th century | `public/covers/authors/ephraim-the-syrian.v1.jpg`, `COVER_ICONS.md` | 0.52, 0.46, 0.76 |
+| `akathist` | The Mother of God of Vladimir, early 12th century | `public/icons/prayer/theotokos-of-vladimir.jpg`, `lib/prayers/icons.ts` | 0.42, 0.55, 0.72 |
+| `pascha` | The Anastasis, a Russian icon, about 1500 | `public/icons/prayer/anastasis.jpg`, `lib/prayers/icons.ts` | 0.50, 0.55, 0.62 |

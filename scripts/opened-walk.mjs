@@ -13,13 +13,12 @@
 //     the bar at the top, never under it);
 //   - the control is never carried under the bar at the top;
 //   - a part that opens in sight leaves the page where it was;
-//   - and, where a thing says it is one whole (the prayer book), its end is
+//   - and, where a thing says it is one whole (data-shown-whole), its end is
 //     held to the same.
 //
-// The named walks are the places the owner and the fresh-eyes walk named:
-// the prayer book as he had it in build 93 (every chapter shut, the second
-// opened), with a chapter open above, at the foot of the screen, and with
-// Purify's motion off; the FAQ's answers near the foot; the Terms' and the
+// The named walks are the places the owner and the fresh-eyes walk named (the
+// prayer book first, whose chapters opened until 2.1; all of it stands open
+// now): the FAQ's answers near the foot; the Terms' and the
 // Privacy Policy's Contents; What's new's months and its newest note; and a
 // part that fills late, as Community's replies do when they come from the
 // website. After them, a sweep: on each page listed, every control that says it opens
@@ -197,141 +196,6 @@ async function openAndJudge(p, name, { from = 30, wants = {} } = {}) {
 }
 
 const wanted = (name) => !only || name.toLowerCase().includes(only.toLowerCase());
-
-// ── The prayer book ──────────────────────────────────────────────────
-const chapter = (n) => document.querySelector(`[data-prayer-book] [data-chapter-at="${n}"]`);
-
-async function prayerBook() {
-  /** Prayers, the book with every chapter shut, as he had it. */
-  const shut = async (p) => {
-    await go(p.page, "/prayers/");
-    await p.page.waitForSelector("[data-prayer-book] [data-chapter-at]", { timeout: 20000 });
-    await p.page.waitForTimeout(900);
-    // The daily rule is open at first: shut it, as he had.
-    const open = await p.page.evaluate(() => document.querySelector('[data-prayer-book] [aria-expanded="true"]')?.getAttribute("data-chapter-at") ?? null);
-    if (open !== null) {
-      await p.page.locator(`[data-prayer-book] [data-chapter-at="${open}"]`).click();
-      await p.page.waitForTimeout(700);
-    }
-  };
-
-  if (wanted("his screen")) {
-    const p = await phone();
-    await shut(p);
-    // His screen: the whole book in sight, its end just over the tab bar.
-    const placed = await p.page.evaluate(() => {
-      const book = document.querySelector("[data-prayer-book]");
-      let floor = innerHeight;
-      for (const e of document.querySelectorAll('[data-screen-edge="bottom"]')) { const r = e.getBoundingClientRect(); if (r.height > 0) floor = Math.min(floor, r.top); }
-      window.scrollBy({ top: book.getBoundingClientRect().bottom - (floor - 40), behavior: "instant" });
-      return true;
-    });
-    await p.page.waitForTimeout(350);
-    const control = placed ? await mark(p.page, chapter, 1) : null;
-    if (!control) say(false, "the prayer book, his screen: every chapter shut, the second opened", "no second chapter on the page");
-    else {
-      const before = await measure(p.page);
-      await p.touch(control.x, control.top + 22);
-      await p.page.waitForTimeout(SETTLED_MS);
-      const after = await measure(p.page);
-      if (stills) await p.page.screenshot({ path: path.join(stills, "prayer-book-his-screen.png") });
-      const faults = [];
-      if (!after.open) faults.push("the tap did not open the chapter");
-      if (after.wholeBottom === null) faults.push("the book does not say it is one whole (data-shown-whole)");
-      else if (after.wholeBottom > after.floor - CLEAR + HAIR && after.top > after.roof + CLEAR + HAIR) faults.push(`the book ends ${Math.round(after.wholeBottom)}px down, under the tab bar at ${Math.round(after.floor)}, and the page ${after.scrollY === before.scrollY ? "stayed where it was" : `moved only ${after.scrollY - before.scrollY}px`}`);
-      if (after.top < after.roof + CLEAR - HAIR) faults.push(`the chapter's title was carried to ${Math.round(after.top)}px, under the bar`);
-      say(faults.length === 0, "the prayer book, his screen: every chapter shut, the second opened, the book still whole in sight", faults.length ? faults.join("; ") : `the page moved ${after.scrollY - before.scrollY}px; the book ends ${Math.round(after.wholeBottom)}px down, the tab bar begins at ${Math.round(after.floor)}`);
-    }
-    await p.browser.close();
-  }
-
-  if (wanted("the last chapter")) {
-    const p = await phone();
-    await shut(p);
-    const control = await mark(p.page, chapter, 3);
-    if (!control) say(false, "the prayer book: the last chapter, opened at the foot of the screen", "no fourth chapter on the page");
-    else await openAndJudge(p, "the prayer book: the last chapter, opened at the foot of the screen", { from: 20, wants: { whole: true, moves: true } });
-    await p.browser.close();
-  }
-
-  if (wanted("a chapter open above")) {
-    const p = await phone();
-    await go(p.page, "/prayers/");
-    await p.page.waitForSelector("[data-prayer-book] [data-chapter-at]", { timeout: 20000 });
-    await p.page.waitForTimeout(900);
-    // The daily rule open above, as the page opens: the chapter tapped stays under the finger, then the page goes with it.
-    const control = await mark(p.page, chapter, 2);
-    if (!control) say(false, "the prayer book: a chapter open above the one tapped", "no third chapter on the page");
-    else {
-      await p.page.evaluate(() => {
-        const el = document.querySelector("[data-walk-control]");
-        let floor = innerHeight;
-        for (const e of document.querySelectorAll('[data-screen-edge="bottom"]')) { const r = e.getBoundingClientRect(); if (r.height > 0) floor = Math.min(floor, r.top); }
-        window.scrollBy({ top: el.getBoundingClientRect().bottom - (floor - 60), behavior: "instant" });
-      });
-      await p.page.waitForTimeout(350);
-      const at = await p.page.evaluate(() => { const r = document.querySelector("[data-walk-control]").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + 22, top: r.top }; });
-      await p.touch(at.x, at.y);
-      // A frame or two after the finger: the title has not left it.
-      await p.page.waitForTimeout(60);
-      const soon = await measure(p.page);
-      await p.page.waitForTimeout(SETTLED_MS);
-      const after = await measure(p.page);
-      if (stills) await p.page.screenshot({ path: path.join(stills, "prayer-book-open-above.png") });
-      const faults = [];
-      if (!after.open) faults.push("the tap did not open the chapter");
-      if (soon.top > at.top + 2) faults.push(`the title dropped ${Math.round(soon.top - at.top)}px under the finger as the chapter above shut`);
-      if (after.wholeBottom !== null && after.wholeBottom > after.floor - CLEAR + HAIR && after.top > after.roof + CLEAR + HAIR && after.scrollY < after.max - 1) faults.push(`the book ends ${Math.round(after.wholeBottom)}px down, under the tab bar at ${Math.round(after.floor)}`);
-      if (after.top < after.roof + CLEAR - HAIR) faults.push(`the title was carried to ${Math.round(after.top)}px, under the bar`);
-      say(faults.length === 0, "the prayer book: a chapter open above the one tapped: the title stays under the finger, then the page goes with its page", faults.length ? faults.join("; ") : `the title ${Math.round(at.top)}px down at the tap, ${Math.round(soon.top)}px a moment after, ${Math.round(after.top)}px when settled; the book ends ${Math.round(after.wholeBottom ?? -1)}px down`);
-    }
-    await p.browser.close();
-  }
-
-  if (wanted("motion off")) {
-    const p = await phone({ "purify.motion": "off" });
-    await shut(p);
-    const reduced = await p.page.evaluate(() => document.documentElement.dataset.motion);
-    const control = await mark(p.page, chapter, 3);
-    if (reduced !== "reduce") say(false, "the prayer book with Purify's motion off: the page is there at once", `the walk could not turn motion off (the page says "${reduced}")`);
-    else if (!control) say(false, "the prayer book with Purify's motion off: the page is there at once", "no fourth chapter on the page");
-    else await openAndJudge(p, "the prayer book with Purify's motion off: the page is there at once, with no glide", { from: 20, wants: { whole: true, moves: true, atOnce: true } });
-    await p.browser.close();
-  }
-
-  if (wanted("in sight")) {
-    // A part that opens in sight leaves the page where it was. The FAQ's
-    // first answer, its question set high on the screen: a few lines, well
-    // over the tab bar.
-    const p = await phone();
-    await go(p.page, "/faq/");
-    await p.page.waitForSelector("details > summary", { timeout: 20000 }).catch(() => {});
-    await p.page.waitForTimeout(900);
-    const control = await mark(p.page, () => [...document.querySelectorAll("details:not([open]) > summary")].filter((s) => !s.closest("header, footer, nav"))[0] ?? null);
-    if (!control) say(false, "an answer that opens in sight leaves the page where it was", "no answer on the page to open");
-    else {
-      await p.page.evaluate(() => {
-        const el = document.querySelector("[data-walk-control]");
-        let roof = 0;
-        for (const e of document.querySelectorAll('[data-screen-edge="top"]')) { const r = e.getBoundingClientRect(); if (r.height > 0) roof = Math.max(roof, r.bottom); }
-        window.scrollBy({ top: el.getBoundingClientRect().top - (roof + 60), behavior: "instant" });
-      });
-      await p.page.waitForTimeout(350);
-      const before = await measure(p.page);
-      const at = await p.page.evaluate(() => { const r = document.querySelector("[data-walk-control]").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + Math.min(r.height / 2, 22) }; });
-      await p.touch(at.x, at.y);
-      await p.page.waitForTimeout(SETTLED_MS);
-      const after = await measure(p.page);
-      const faults = [];
-      if (!after.open) faults.push("the tap did not open the answer");
-      const inSight = after.bottom + (after.scrollY - before.scrollY) <= after.floor - CLEAR + HAIR;
-      if (!inSight) faults.push(`the answer would have ended ${Math.round(after.bottom + (after.scrollY - before.scrollY))}px down, out of sight, so the walk proves nothing`);
-      else if (after.scrollY !== before.scrollY) faults.push(`it opened in sight and the page moved ${after.scrollY - before.scrollY}px all the same`);
-      say(faults.length === 0, "an answer that opens in sight leaves the page where it was", faults.length ? faults.join("; ") : `it ends ${Math.round(after.bottom)}px down, the tab bar at ${Math.round(after.floor)}; the page stayed`);
-    }
-    await p.browser.close();
-  }
-}
 
 // ── The places the fresh-eyes walk named ─────────────────────────────
 async function namedPlaces() {
@@ -597,7 +461,6 @@ async function sweep() {
   return tried;
 }
 
-await prayerBook();
 await namedPlaces();
 await fillsLate();
 await underTheFinger();

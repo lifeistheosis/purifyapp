@@ -16,8 +16,8 @@ import type { ChantIndexRow, ChantTradition } from "@/lib/chants/types";
 
 import { ChantCover, languagesOf } from "./ChantCover";
 
-/** The chant the 2.0 tour stops on: Agni Parthene, new in 2.0. */
-const TOUR_CHANT = "agni-parthene";
+/** The chant the 2.0 tour stops on: Agni Parthene, new in 2.0. On Chants it stands on the wall (ChantsHome.tsx, 2.2). */
+export const TOUR_CHANT = "agni-parthene";
 
 /**
  * A row of chants under a name (1.7): this week's tone, the feast, the

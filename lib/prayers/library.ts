@@ -23,6 +23,8 @@ import departed from "@/data/prayers/rules/departed.json";
 import evening from "@/data/prayers/rules/evening.json";
 import eveningDe from "@/data/prayers/rules/evening.de.json";
 import lentEphrem from "@/data/prayers/rules/lent-ephrem.json";
+import lordsPrayer from "@/data/prayers/rules/lords-prayer.json";
+import lordsPrayerDe from "@/data/prayers/rules/lords-prayer.de.json";
 import midday from "@/data/prayers/rules/midday.json";
 import morning from "@/data/prayers/rules/morning.json";
 import morningDe from "@/data/prayers/rules/morning.de.json";
@@ -42,6 +44,7 @@ export const RULE_FILES: Record<string, Rule> = {
   "rules/departed.json": departed as Rule,
   "rules/evening.json": evening as Rule,
   "rules/lent-ephrem.json": lentEphrem as Rule,
+  "rules/lords-prayer.json": lordsPrayer as Rule,
   "rules/midday.json": midday as Rule,
   "rules/morning.json": morning as Rule,
   "rules/pascha.json": pascha as Rule,
@@ -55,6 +58,7 @@ export const RULE_FILES: Record<string, Rule> = {
 const RULE_FILES_DE: Record<string, Rule> = {
   "rules/creed.json": creedDe as Rule,
   "rules/evening.json": eveningDe as Rule,
+  "rules/lords-prayer.json": lordsPrayerDe as Rule,
   "rules/morning.json": morningDe as Rule,
 };
 

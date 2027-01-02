@@ -38,6 +38,8 @@ import { PictureCredit } from "./PictureCredit";
  * fades in at the top as the page opens (`.saint-icon-in`, still on the
  * motion switch), nine wide by ten tall on a phone, the shape the design
  * drew, with a deeper shade under the bar and the name set over its foot.
+ * It takes no touch: under a name on one line its melted foot, where nothing
+ * of it is seen, lies over the doors (2.1).
  *
  * THE CARD'S ICON LANDS ON THE ICON (1.9, P2; the arbiter's call of
  * 2026-11-11: "where the saint's page shows his icon anywhere, the card's
@@ -159,7 +161,7 @@ export function SaintHeroPicture({
         ref={box}
         data-saint-hero="picture"
         className={cn(
-          "saint-icon-in under-topbar relative -mx-5 aspect-[9/10] max-h-[70svh] overflow-hidden",
+          "saint-icon-in under-topbar pointer-events-none relative -mx-5 aspect-[9/10] max-h-[70svh] overflow-hidden",
           "md:mx-0 md:mt-0 md:aspect-[4/5] md:max-h-none md:w-full md:rounded-[14px] md:ring-1 md:ring-inset md:ring-line",
           !failed && "picture-melt",
         )}

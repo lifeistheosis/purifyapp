@@ -423,7 +423,8 @@ export function MyRuleBuilder() {
           );
         })}
 
-        <section aria-labelledby="mine-names" className="mt-14">
+        {/* Where the prayer book's row leads (lib/prayers/book.ts). */}
+        <section id="names" aria-labelledby="mine-names" className="mt-14 scroll-mt-20">
           <h2 id="mine-names" className="text-title-sm leading-tight text-paper">
             {t("prayers.mine.namesHeading")}
           </h2>

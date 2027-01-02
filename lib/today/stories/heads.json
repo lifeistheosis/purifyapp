@@ -1,5 +1,5 @@
 {
   "anthony-the-great": { "minutes": 2, "hook": "After a night of pain, he asked the Lord: where were You?", "kept": "“ever breathe Christ, and trust Him.”" },
-  "john-the-baptist": { "minutes": 1, "hook": "Three times they ask who he is, and three times he says who he is not.", "kept": "“He must increase, but I must decrease.”" },
-  "prophet-malachi": { "minutes": 1, "hook": "God tells His people that He has loved them, and they ask: how?", "kept": "“Return to me, and I will return to you, saith the Lord Almighty.”" }
+  "john-the-baptist": { "minutes": 1, "hook": "Three times they ask who he is, and three times he says who he is not.", "kept": "“He must increase, but I must decrease.”", "from": "John 3:30" },
+  "prophet-malachi": { "minutes": 1, "hook": "God tells His people that He has loved them, and they ask: how?", "kept": "“Return to me, and I will return to you, saith the Lord Almighty.”", "from": "Malachi 3:7" }
 }

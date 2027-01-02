@@ -20,7 +20,7 @@ import {
   bucketRecording,
   chantMediaUrl,
   chantPaths,
-  englishOver,
+  englishUnder,
   formatDuration,
   inBucket,
   isStreamed,
@@ -84,11 +84,11 @@ describe("a chant's media address", () => {
 
   it("puts the English over the sung words, as the reader chose (1.8, Sing along)", () => {
     const line = { text: "Χριστὸς ἀνέστη", translit: "Christos anesti", en: "Christ is risen" };
-    expect(englishOver(line, { view: "original", en: true })).toBe("Christ is risen");
-    expect(englishOver(line, { view: "both", en: false })).toBeUndefined();
+    expect(englishUnder(line, { view: "original", en: true })).toBe("Christ is risen");
+    expect(englishUnder(line, { view: "both", en: false })).toBeUndefined();
     // A line that is English already has no English over it.
-    expect(englishOver({ text: "Christ is risen", en: "Christ is risen" }, { view: "both", en: true })).toBeUndefined();
-    expect(englishOver({ text: "Christ is risen" }, { view: "both", en: true })).toBeUndefined();
+    expect(englishUnder({ text: "Christ is risen", en: "Christ is risen" }, { view: "both", en: true })).toBeUndefined();
+    expect(englishUnder({ text: "Christ is risen" }, { view: "both", en: true })).toBeUndefined();
   });
 
   it("shows the sung words as sung, as their sound, or each word over its sound (notes 56 and 59)", () => {

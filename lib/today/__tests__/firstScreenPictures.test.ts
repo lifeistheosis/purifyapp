@@ -98,11 +98,11 @@ describe("the first screen stands first and whole every day", () => {
 
 describe("the saint's face on Today travels into his page", () => {
   it("wears the address his page takes a picture by, and none where he has no picture", () => {
-    expect(SCREEN).toMatch(/className=\{cn\("tf-icon",[^}]*\)\} data-carry=\{picture && !story \? saint\.saint\?\.iconUrl \|\| undefined : undefined\}/);
+    expect(SCREEN).toMatch(/\{picture \? \(\s*<span className="tf-plate">\s*<span ref=\{plate\} className=\{cn\("tf-icon",[^}]*\)\} data-carry=\{story \? undefined : saint\.saint\?\.iconUrl \|\| undefined\}/);
   });
 
   it("where his story is written it grows into the story instead, from the place it has on Today", () => {
-    expect(SCREEN).toContain("box: plate.current?.getBoundingClientRect() ?? null");
+    expect(SCREEN).toMatch(/const box = plate\.current\?\.getBoundingClientRect\(\);\s*setFrom\(\{ box: box\?\.width \? box : null,/);
     expect(SCREEN).toMatch(/<SaintStory\s+slug=\{story\.slug\}\s+picture=\{picture\}\s+iconUrl=\{own\}\s+from=\{from\}/);
   });
 });
@@ -117,10 +117,43 @@ describe("in the apps the picture gives back what the taller tab bar took", () =
   });
 
   it("off its lower edge: the drawing itself keeps its size and its place", () => {
-    expect(CSS).toContain(".tf-pic { position: relative; height: max(52svh, 20rem); overflow: hidden;");
-    expect(CSS).toContain(
-      "@media (max-width: 1023.98px) { .tf[data-app] .tf-pic { height: calc(max(52svh, 20rem) - var(--tab-bar-took)); } .tf[data-app] .tf-pic img { height: max(52svh, 20rem); } }",
-    );
+    expect(CSS).toContain("--tall: max(52svh, 20rem); ");
+    expect(CSS).toContain(".tf-pic { position: relative; height: var(--tall); overflow: hidden;");
+    expect(CSS).toContain("@media (max-width: 1023.98px) { .tf[data-app] .tf-pic { height: calc(var(--tall) - var(--tab-bar-took)); }");
+    expect(CSS).toContain(".tf[data-app] .tf-pic img { height: max(52svh, 20rem); }");
+    // The evening's church stands low in its drawing: its sky gives way there, and the church does not.
+    expect(CSS).toContain('.tf[data-app][data-part="evening"] .tf-pic img { top: calc((var(--tall) - max(52svh, 20rem)) / 2); }');
+  });
+
+  // With the saint in his large place (N33) the readings stood half under the bar on every phone lower than 900: on January 1
+  // by 53 at 390 by 844. What stands under the picture was measured there: 377 where a reading's name takes two lines, 356
+  // where it takes one, and 399 at 360 on a day with "Also today"; the bar is 80 and the phone's own strip 24, or 48 with
+  // three buttons.
+  it.each([
+    [360, 800, 24, 399],
+    [360, 800, 48, 399],
+    [375, 812, 24, 377],
+    [390, 844, 24, 377],
+    [393, 852, 24, 377],
+    [412, 915, 24, 356],
+    [414, 896, 24, 356],
+    [430, 932, 48, 356],
+    [434, 964, 24, 356],
+  ])("so the readings stand whole over the bar: %i by %i, with %i under it", (w, h, strip, under) => {
+    const up = w < 375 ? "374\\.98px" : w <= 400 ? "400px" : "767\\.98px";
+    const rest = Number(new RegExp(`@media \\(max-width: ${up}\\) \\{ [^}]*--rest: ([\\d.]+)rem;`).exec(CSS)![1]) * 17;
+    expect(CSS).toContain("--tall: max(min(52svh, 100svh - var(--inset-bottom, 0px) - var(--rest)), 16rem);");
+    const tall = Math.max(Math.min(0.52 * h, h - strip - rest), 16 * 17);
+    expect(h - strip - 80 - (tall - 23 + under)).toBeGreaterThanOrEqual(8);
+    // His own phone keeps the picture as tall as he knows it.
+    if (h === 964) expect(tall).toBe(0.52 * h);
+  });
+
+  it("on its side the picture is a strip, and in a light look its foot is gone where the day's line begins", () => {
+    expect(CSS).toMatch(/@media \(max-width: 1023\.98px\) and \(max-height: 480px\) \{ \.tf\[data-app\]:not\(\[data-part="feast"\]\) \{ --tall: 14rem; \}/);
+    // The day's line begins 2.25rem above the picture's foot (.tf-words): "No fast" read 3.45 to 1 on the evening's rocks.
+    expect(CSS).toContain(".tf-words { position: relative; margin-top: -2.25rem; }");
+    expect(CSS).toMatch(/--foot: linear-gradient\([^;]*rgb\(0 0 0 \/ 0\.14\) calc\(100% - 2\.7rem\), transparent calc\(100% - 2rem\)\);/);
   });
 
   it("and where a stubbier phone cuts a drawing before it is dark, it has the short phone's fade", () => {

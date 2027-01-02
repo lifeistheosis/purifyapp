@@ -161,25 +161,14 @@ console.log("\n2. The day: the tour opens by itself");
   await go(page, `/${full}`);
   await settle(page);
   must((await shown(page)).outlines > 0, `the new ones are outlined on /${full}`);
-  // A prayer that joined the book stands in a chapter: shut, the chapter counts it, and open, its row is outlined.
+  // A prayer that joined the book is outlined on its own row: all of the book stands open (2.1, N25).
   const joined = (sections.prayers ?? []).filter((href) => !been.has(href) && !rows.some((r) => r.href === href));
   if (joined.length) {
     await go(page, "/prayers");
     await settle(page);
-    const counted = page.locator('[data-chapter-at]:has([data-new-count="prayers"])');
-    const n = (await counted.locator('[data-new-count="prayers"]').allInnerTexts()).reduce((sum, text) => sum + Number(text), 0);
-    const chapters = await counted.evaluateAll((all) => all.map((b) => b.dataset.chapterAt));
-    // One chapter stands open when the page is: what is new in it is outlined and not counted.
-    const open = await page.locator('.book-fold[data-open] [data-new-edge]').count();
-    must(n + open === joined.length, `the prayer book counts its new prayers on their shut chapter (${n}${open ? ` and ${open} outlined` : ""}, wanted ${joined.length})`);
-    for (const at of chapters) {
-      await page.locator(`[data-chapter-at="${at}"]`).tap({ timeout: 5000 }).catch(() => {});
-      await settle(page);
-      const edges = await page.locator('.book-fold[data-open] a:has([data-new-edge])').evaluateAll((all) => all.map((a) => new URL(a.href).pathname.replace(/\/$/, "")));
-      must(edges.length > 0 && edges.every((href) => joined.includes(href)), `and outlines them when it is opened (${edges.join(", ")})`);
-      must((await page.locator(`[data-chapter-at="${at}"] [data-new-count]`).count()) === 0, "its number gone, since it is open");
-    }
-    await page.screenshot({ path: path.join(SHOTS, "prayers.png") });
+    const edges = await page.locator('[data-prayer-book] a:has([data-new-edge])').evaluateAll((all) => all.map((a) => new URL(a.href).pathname.replace(/\/$/, "")));
+    must(JSON.stringify([...edges].sort()) === JSON.stringify([...joined].sort()), `the prayer book outlines its new prayers (${edges.join(", ") || "none"}, wanted ${joined.join(", ")})`);
+    await page.screenshot({ path: path.join(SHOTS, "prayers.png"), fullPage: true });
   }
   await go(page, "/whats-new");
   await settle(page);

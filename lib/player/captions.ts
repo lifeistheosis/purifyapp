@@ -202,41 +202,37 @@ export function followWord(
   return Math.max(0, Math.min(box.max, Math.round(word.top - box.height * anchor)));
 }
 
+/** A line longer than this is a long one: a hymn of the Canon, a verse, a Father's sentence. */
+export const LONG_LINE = 80;
+
+/** Whether a text is made of long lines (three in ten or more): it is set a size down, all of it, so no two lines of one text differ. */
+export function linesAreLong(lines: readonly { text: string }[]): boolean {
+  return lines.length > 0 && lines.filter((l) => l.text.length > LONG_LINE).length >= lines.length * 0.3;
+}
+
 /**
- * How one line is drawn (1.8): the line to read, large, and what goes under
- * it. A line sung in another language with its English (a chant's Sing
- * along, round 9 A: "the original under each English line") reads the
- * English and carries the sung words under it; any other line is its own
- * words, with its transliteration under them. Nothing is added: every part
- * is a field of the line as the data gives it.
+ * How one line is drawn: the words as they are sung lead, and its English is
+ * a `gloss` under them (the owner's pick of 2026-10-31 for a chant's page,
+ * sheet r3-18 B; 2.2 for the player too, N49). Nothing is added: every part is
+ * a field of the line as the data gives it.
  *
  * The sung part carries how its reader chose to see it (notes 56 and 59):
  * `latin`, its sound in Latin letters in place of the words, or `pairs`,
  * each word's sound to draw under that word.
- *
- * A chant's own page (1.8, sheet r3-18, the owner's pick of 2026-10-31,
- * B's page) puts the sung words first (`english: "under"`): the words as
- * they are sung lead, and the English is a `gloss` under them, which the page
- * shows under the line being sung only (app/globals.css, "Sung words"). Now
- * Playing keeps round 8's order, the English over the sung words.
  */
-export type LinePart = { text: string; sung: boolean; latin?: true; pairs?: string[] };
-export type LineParts = { main: LinePart; under: LinePart[]; gloss?: string };
+export type LinePart = { text: string; latin?: true; pairs?: string[] };
+export type LineParts = { main: LinePart; under: { text: string }[]; gloss?: string };
 
-export function lineParts(
-  line: { text: string; en?: string; sub?: string[]; latin?: boolean; pairs?: string[] },
-  english: "over" | "under" = "over",
-): LineParts {
-  const subs = (line.sub ?? []).map((text) => ({ text, sung: false }));
-  const sung: LinePart = {
-    text: line.text,
-    sung: true,
-    ...(line.latin ? { latin: true as const } : {}),
-    ...(line.pairs?.length ? { pairs: line.pairs } : {}),
+export function lineParts(line: { text: string; en?: string; sub?: string[]; latin?: boolean; pairs?: string[] }): LineParts {
+  return {
+    main: {
+      text: line.text,
+      ...(line.latin ? { latin: true as const } : {}),
+      ...(line.pairs?.length ? { pairs: line.pairs } : {}),
+    },
+    under: (line.sub ?? []).map((text) => ({ text })),
+    ...(line.en ? { gloss: line.en } : {}),
   };
-  if (line.en && english === "under") return { main: sung, under: subs, gloss: line.en };
-  if (line.en) return { main: { text: line.en, sung: false }, under: [sung, ...subs] };
-  return { main: sung, under: subs };
 }
 
 /**

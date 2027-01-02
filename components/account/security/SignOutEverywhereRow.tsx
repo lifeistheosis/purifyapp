@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { signOutEverywhere } from "@/lib/accounts/signOutEverywhere";
+import { isNativeClient } from "@/lib/platform/native";
 import { unlinkNative } from "@/lib/push/native";
 import { createClient } from "@/lib/supabase/client";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -9,9 +11,9 @@ import { SignOut } from "@/components/ui/icons/SignOut";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 
 /**
- * Sign-out-everywhere control. Uses Supabase's `signOut({ scope:
- * 'global' })` to invalidate every session for this user, then bounces
- * to /signin.
+ * Sign-out-everywhere control: ends every session of this account
+ * (lib/accounts/signOutEverywhere.ts), then goes to /signin. When the accounts
+ * server does not say yes, it says it could not and stays.
  */
 export function SignOutEverywhereRow() {
   const { t } = useTranslate();
@@ -26,17 +28,16 @@ export function SignOutEverywhereRow() {
     try {
       // This phone leaves the account with the rest (lib/push/native.ts).
       await unlinkNative().catch(() => {});
-      const supabase = createClient();
-      const { error: err } = await supabase.auth.signOut({ scope: "global" });
-      if (err) throw err;
-      router.push("/signin");
-      router.refresh();
-    } catch (e) {
-      setError(
-        e instanceof Error ? e.message : t("ui.couldntSignOutEverywhere"),
-      );
-      setPending(false);
+      if (await signOutEverywhere(createClient().auth, isNativeClient())) {
+        router.push("/signin");
+        router.refresh();
+        return;
+      }
+    } catch {
+      // Said below.
     }
+    setError(t("ui.couldntSignOutEverywhere"));
+    setPending(false);
   }
 
   return (

@@ -881,8 +881,7 @@ html[data-bible-onward-seen] p[data-onward-hint] {
  html:not(.is-native) [data-tab-topbar] :is(button, a, [data-tab-actions]) {
   display: none;
  }
- html:not(.is-native) .you-hero,
- html:not(.is-native) .prayers-hero {
+ html:not(.is-native) .you-hero {
   --hero-top: 0px;
  }
 }
@@ -1883,21 +1882,11 @@ html.foot-handover::view-transition-old(foot-player) {
    the music player opening more smooth"; components/player/NowPlayingSheet.tsx).
    While anything is loaded it is built and drawn closed, and a tap only
    slides it. Closed it is unseen, once its slide down has run, and seen at
-   once as it opens. The blurred picture behind it comes only once the slide
-   has ended, and fades in where it stands. While the mini player's picture
-   flies up into the cover's place, the cover waits unseen and is shown in the
-   frame the copy lands. */
+   once as it opens. While the mini player's picture flies up into the cover's
+   place, the cover waits unseen and is shown in the frame the copy lands. */
 .now-playing-closed {
  visibility: hidden;
  transition: visibility 0s linear 380ms;
-}
-.now-playing-backdrop {
- opacity: 0.3;
- animation: now-playing-backdrop-in 700ms var(--ease-house) both;
-}
-@keyframes now-playing-backdrop-in {
- from { opacity: 0; }
- to { opacity: 0.3; }
 }
 [data-now-playing][data-carrying] [data-carry-to] img {
  visibility: hidden;
@@ -1913,9 +1902,6 @@ html.foot-handover::view-transition-old(foot-player) {
 }
 :where([data-motion="reduce"]) .now-playing-closed {
  transition: none;
-}
-:where([data-motion="reduce"]) .now-playing-backdrop {
- animation: none;
 }
 
 /* A work's section pill arrives gently (1.8, the owner's note 14 of build 80:
@@ -2453,61 +2439,30 @@ html[data-reading-mode="parchment"] .saint-web-ring-on {
  background-image: repeating-linear-gradient(to bottom, color-mix(in srgb, var(--color-paper) 30%, transparent) 0 4px, transparent 4px 9px);
 }
 
-/* ── Prayers: the picture at the top (1.8) ──
-   The owner's merged pick of round 4 (2026-10-27): "the Pantocrator and the
-   verse fading in at the top, then your rule as a checklist"
-   (components/mobile/PrayersHero.tsx). On a phone the picture starts at the
-   top of the screen, under the tab bar: the hero is pulled up by the bar's
-   own height, MobileHeader's row and padding (2.75rem, and 0.5rem above and
-   below) and its hairline, and in the apps the status bar the bar pads for
-   (.tab-topbar above). lib/nav/__tests__/oneTopBar.test.ts holds those
-   classes, so a change to the bar's height is a change here too. On a tablet
-   the bar stays solid and the picture sits under it, in the column. The
-   Ladder at the top of You (1.8, note 71, .you-hero) runs under the bar the
-   same way, so it shares the bar's height and the clear bar below; its own
-   look is the You block, after .masthead-picture. */
-.you-hero,
-.prayers-hero {
+/* ── You: the picture at the top (1.8, note 71) ──
+   On a phone the Ladder starts at the top of the screen, under the tab bar: the
+   hero is pulled up by the bar's own height, MobileHeader's row and padding
+   (2.75rem, and 0.5rem above and below) and its hairline, and in the apps the
+   status bar the bar pads for (.tab-topbar above).
+   lib/nav/__tests__/oneTopBar.test.ts holds those classes, so a change to the
+   bar's height is a change here too. On a tablet the bar stays solid and the
+   picture sits under it, in the column. Its own look is the You block, after
+   .masthead-picture. Prayers opened so until 2.1 (N25). */
+.you-hero {
  --hero-top: calc(3.75rem + 1px);
 }
-html.is-native .you-hero,
-html.is-native .prayers-hero {
+html.is-native .you-hero {
  --hero-top: calc(3.75rem + 1px + var(--inset-top));
 }
 @media (min-width: 768px) {
- .prayers-hero,
- html.is-native .prayers-hero,
  .you-hero,
  html.is-native .you-hero {
   --hero-top: 0px;
  }
 }
 @media (max-width: 767.98px) {
- .prayers-hero,
  .you-hero {
   margin-top: calc(-1 * var(--hero-top));
- }
-}
-.prayers-hero-picture {
- height: calc(var(--hero-top) + 17.375rem);
-}
-.prayers-hero-shade-top {
- height: calc(var(--hero-top) + 2.5rem);
-}
-.prayers-hero-verse {
- padding-top: calc(var(--hero-top) + 6.5rem);
-}
-/* On a tablet the picture spans the column, 760 to 880 wide: at the phone's
-   17.375rem it was a strip of the halo and the hair, the face under the fade
-   (the store pictures' run, 2026-11-12). Taller there by 9rem, the verse
-   lower by as much, and the icon cut about his face (PrayersHero.tsx), so his
-   face stands in the frame as on the phone, the verse over its lower part. */
-@media (min-width: 768px) {
- .prayers-hero-picture {
-  height: 26.375rem;
- }
- .prayers-hero-verse {
-  padding-top: 15.5rem;
  }
 }
 
@@ -2518,8 +2473,8 @@ html.is-native .prayers-hero {
    Not a glow and not a box. It stays inside a line's own leading, six
    pixels at most, because a line that is clamped or truncated hides what
    overflows its box, and a wider halo was cut there into a dark rectangle
-   (seen on Discover's two-line card lines). Prayers' verse,
-   You's name and lines and Discover's card lines wear it, each at an ink
+   (seen on Discover's two-line card lines). You's name and
+   lines and Discover's card lines wear it, each at an ink
    share measured by the pixels behind it on all five palettes
    (scripts/words-on-pictures.mjs), and lib/ui/__tests__/wordsOnPictures.test.ts
    holds them. The plain values first are for a WebView without color-mix
@@ -2570,21 +2525,20 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
    the one bar on a phone is above, so the bar is clear from the first paint;
    a WebView without :has() keeps the solid bar. The plates are the page
    bar's above. The pill keeps its own silver while it sells, laid over the
-   same plate (the Themes chat's sweep: over the Pantocrator its word read
-   3.07:1 on Candlelight and 3.49:1 on Monastery, and on the plate 5.6:1 and
-   over); its graphite, held or quiet, stands on the plate (data-pill-plate,
+   same plate (the Themes chat's sweep: over a picture its word read 3.07:1 on
+   Candlelight and 3.49:1 on Monastery, and on the plate 5.6:1 and over); its
+   graphite, held or quiet, stands on the plate (data-pill-plate,
    MobilePremiumButton). The bar's name wears the close halo while the bar is
-   clear (Gate 2.1-1, finding 2: "Prayers" read 4.33:1 on Candlelight over
-   the Pantocrator's halo, and the bare quiet pill 3.56:1). It turns as a
-   page's bar does ("A bar over a picture fades", above).
+   clear (Gate 2.1-1, finding 2: a name read 4.33:1 on Candlelight over a
+   picture, and the bare quiet pill 3.56:1). It turns as a page's bar does
+   ("A bar over a picture fades", above).
    On the web the bar is not pinned, so it is lifted to stand over the
-   picture it covers. Phones only. Prayers' Pantocrator and, from note 71,
-   You's Ladder; Today's first screen (2.1), but not in Light, whose bar is
-   light over a picture that is night on every palette. */
+   picture it covers. Phones only. You's Ladder (note 71) and Today's first
+   screen (2.1), but not in Light, whose bar is light over a picture that is
+   night on every palette. */
 @media (max-width: 767.98px) {
  html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not([data-bar-solid]) [data-tab-topbar],
- html:has(.you-hero):not([data-bar-solid]) [data-tab-topbar],
- html:has(.prayers-hero):not([data-bar-solid]) [data-tab-topbar] {
+ html:has(.you-hero):not([data-bar-solid]) [data-tab-topbar] {
   background-color: transparent;
   border-bottom-color: transparent;
  }
@@ -2593,18 +2547,14 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
  html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not([data-bar-solid]) [data-tab-actions] [data-pill-plate],
  html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] [data-pill-plate],
  html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not([data-bar-solid]) [data-tab-actions] .premium-pill,
- html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] .premium-pill,
- html:has(.prayers-hero):not([data-bar-solid]) [data-tab-actions] [data-pill-plate],
- html:has(.prayers-hero):not([data-bar-solid]) [data-tab-actions] .premium-pill,
- html:has(.prayers-hero):not([data-bar-solid]) [data-tab-actions] > button {
+ html:has(.you-hero):not([data-bar-solid]) [data-tab-actions] .premium-pill {
   border-radius: 9999px;
   /* For a WebView without color-mix (Android before 111). */
   background-color: rgb(16 16 19 / 0.55);
   background-color: color-mix(in srgb, var(--color-night) 55%, transparent);
  }
  html:not([data-reading-mode="parchment"]):has(.tf[data-app]):not([data-bar-solid]) [data-tab-topbar] h1,
- html:has(.you-hero):not([data-bar-solid]) [data-tab-topbar] h1,
- html:has(.prayers-hero):not([data-bar-solid]) [data-tab-topbar] h1 {
+ html:has(.you-hero):not([data-bar-solid]) [data-tab-topbar] h1 {
   text-shadow: 0 0 1px rgb(16 16 19 / 0.95), 0 0 1px rgb(16 16 19 / 0.95), 0 0 3px rgb(16 16 19 / 0.9), 0 0 6px rgb(16 16 19 / 0.8);
   text-shadow:
    0 0 1px color-mix(in srgb, var(--color-night) 95%, transparent),
@@ -2613,8 +2563,7 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
    0 0 6px color-mix(in srgb, var(--color-night) 80%, transparent);
  }
  /* Paper under the ink on Light, an old WebView's too, as .words-halo's. */
- html[data-reading-mode="parchment"]:has(.you-hero):not([data-bar-solid]) [data-tab-topbar] h1,
- html[data-reading-mode="parchment"]:has(.prayers-hero):not([data-bar-solid]) [data-tab-topbar] h1 {
+ html[data-reading-mode="parchment"]:has(.you-hero):not([data-bar-solid]) [data-tab-topbar] h1 {
   text-shadow: 0 0 1px rgb(241 232 212 / 0.95), 0 0 1px rgb(241 232 212 / 0.95), 0 0 3px rgb(241 232 212 / 0.9), 0 0 6px rgb(241 232 212 / 0.8);
   text-shadow:
    0 0 1px color-mix(in srgb, var(--color-night) 95%, transparent),
@@ -2624,41 +2573,21 @@ html[data-reading-mode="parchment"] .words-halo.words-halo-close {
  }
 }
 
-/* The picture and the verse fade in as Prayers opens, the picture slowly and
-   from a little larger, then the verse, then the rule. 1.1s is past the
-   duration ladder's top on purpose: a full-screen picture arriving is the
-   one exception the ladder names. Filled backwards, so each is handed back
-   to transform: none when it lands. With motion off they are simply there. */
+/* How a picture at the top and the words on it come in, the picture slowly and
+   from a little larger: You's (.you-hero, the You block). 1.1s is past the
+   duration ladder's top on purpose: a full-screen picture arriving is the one
+   exception the ladder names. They were Prayers' first, and keep its name. */
 @keyframes prayers-picture-in {
  from { opacity: 0; transform: scale(1.04); }
 }
 @keyframes prayers-hero-in {
  from { opacity: 0; transform: translateY(8px); }
 }
-.prayers-hero-img {
- animation: prayers-picture-in 1100ms var(--ease-house) backwards;
-}
-.prayers-hero-verse.prayers-hero-in {
- animation: prayers-hero-in 800ms var(--ease-house) 280ms backwards;
-}
-.prayers-hero-rule.prayers-hero-in {
- animation: prayers-hero-in 600ms var(--ease-house) 460ms backwards;
-}
-/* Each still rule as heavy as its entrance. `:where()` weighs nothing, so a
-   still rule of one class lost to the entrance's two, and with motion reduced
-   the verse and the rule still rose (Gate 2.0, 2026-11-13;
-   lib/ui/__tests__/stillMeansStill.test.ts). */
-:where([data-motion="reduce"]) .prayers-hero-img,
-:where([data-motion="reduce"]) .prayers-hero-in,
-:where([data-motion="reduce"]) .prayers-hero-verse.prayers-hero-in,
-:where([data-motion="reduce"]) .prayers-hero-rule.prayers-hero-in {
- animation: none;
-}
 /* ── Your rule: the icon above, the steps below (1.8) ──
    The owner's pick A of round r3-27 (note 73 of build 86, "A with a rule";
    Homebase/boards/purify-master/variants/r3-27-your-rule.png): the page of
    Your rule, components/prayers/mine/. The part's own icon fills the top of
-   the screen under the clear bar and fades in, as on Prayers and a saint's
+   the screen under the clear bar and fades in, as on a saint's
    page (.under-topbar and .picture-melt above), with the page's name and
    Pray my rule on its lower half; Morning and Evening on a carved track, as
    Settings carves its choices (r3-01 A); the prayers as numbered steps on
@@ -2989,17 +2918,11 @@ html[data-reading-mode="parchment"] .rule-head-words > .rule-head-line {
  transition: none;
 }
 
-/* ── Prayers: Practices and the prayer book (1.8, note 72) ──
-   The owner's pick of r3-26, a mix (2026-10-31): "A, the icon tiles. C, one
-   prayer book." (Homebase/boards/purify-master/variants/
-   r3-26-prayers-practices). Practices are four tiles in their icons
-   (PictureTile, components/mobile/SoftTiles.tsx), the Hours lit by the
-   clock; under them one prayer book whose chapters open one at a time
-   (components/prayers/PrayerBookContents.tsx). Every surface is the ground
-   and the ink and their mixes, so it holds in every palette; what is lit
-   glows white, and the glow steps aside on Parchment, where white on paper
-   is no light. The rgb values come first for a WebView without color-mix
-   (Android before 111).
+/* ── A tile with its picture whole and its name on it (1.8, note 72) ──
+   PictureTile (components/mobile/SoftTiles.tsx). Every surface is the ground
+   and the ink and their mixes, so it holds in every palette. The rgb values
+   come first for a WebView without color-mix (Android before 111). Prayers'
+   practices were such tiles until 2.1 (N25).
 
    A picture tile's shade is the page's ground, laid over the picture's foot
    under the name; the words keep a soft shadow over the picture. On
@@ -3067,46 +2990,11 @@ html[data-reading-mode="parchment"] .tile-lit {
  box-shadow: 0 0 0 1.5px rgb(43 35 23 / 0.7);
  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--color-paper) 70%, transparent);
 }
-/* The lit point before "Now": a white light, the ink on Parchment. */
-.tile-dot {
- display: inline-block;
- width: 7px;
- height: 7px;
- margin-inline-end: 6px;
- vertical-align: 1px;
- border-radius: 9999px;
- background: var(--color-paper);
-}
-/* The prayer book: one card, its chapters parted by a hairline. Scroll
-   anchoring stays out of it, so the page that opens or shuts never moves the
-   chapter that was tapped on one engine and not on the other: the component
-   puts that chapter back under the finger itself, in Chromium as in WebKit,
-   which has no scroll anchoring. */
-.prayer-book {
- overflow-anchor: none;
-}
-.book-chapter + .book-chapter::before {
- content: "";
- position: absolute;
- inset-inline: 14px;
- top: 0;
- height: 1px;
- background: var(--line);
-}
-/* A chapter's page: a shallow well in the card, its rows on it. On Parchment
-   a warm shade a step into the paper, as the app's other wells are. */
-.book-leaf {
- background: var(--fill);
-}
-/* The row that is now, the Hours in the daily rule: its plate is ringed. */
-.book-lit .book-plate {
- box-shadow: 0 0 0 1.5px var(--card), 0 0 0 2.5px var(--quiet);
-}
-/* A chapter folds open onto its page in 240 ms on the house curve, its rows
-   rising a few pixels into place, as the saints' readings do on Today, and
-   its chevron turns. A chapter shut above the one tapped shuts at once
-   (data-snap), so the page can be put back under the finger before it is
-   painted. With motion off each simply opens and shuts. */
+/* A part folds open in 240 ms on the house curve, its rows rising a few pixels
+   into place, as the saints' readings do on Today: the sources of a plan's day
+   (components/plans/PlanTodayCard.tsx). One that is shut at once (data-snap)
+   lets the page be put back under the finger before it is painted. With motion
+   off it simply opens and shuts. */
 .book-fold {
  display: grid;
  grid-template-rows: 0fr;
@@ -3133,20 +3021,13 @@ html[data-reading-mode="parchment"] .tile-lit {
  transition: none;
 }
 /* Moved as a change inside the page, the picture does the folding
-   (lib/ui/inPageMove.ts, PrayerBookContents.tsx). */
+   (lib/ui/inPageMove.ts). */
 :root[data-in-page] .book-fold,
 :root[data-in-page] .book-page {
  transition: none;
 }
-.book-turn {
- transition: rotate 240ms var(--ease-house);
-}
-[aria-expanded="true"] > .book-turn {
- rotate: 180deg;
-}
 :where([data-motion="reduce"]) .book-fold,
-:where([data-motion="reduce"]) .book-page,
-:where([data-motion="reduce"]) .book-turn {
+:where([data-motion="reduce"]) .book-page {
  transition: none;
 }
 
@@ -9581,8 +9462,6 @@ html[data-reading-mode="parchment"]:has(.tf) [data-appnav][data-bar-covers] {
 .route-fade .page-open-words > *,
 .route-fade .saint-icon-in,
 .route-fade .saint-head-in,
-.route-fade .prayers-hero-img,
-.route-fade .prayers-hero-in,
 .route-fade .you-hero-img,
 .route-fade .you-hero-in,
 .route-fade .reveal-rise,
@@ -12162,327 +12041,6 @@ html.is-native section:has([data-prayer-still]) {
  transition: none;
 }
 
-/* Sung words (1.8): Now Playing's words and a chant's Sing along
-   (components/player/LiveCaptions.tsx), the owner's picks of 2026-10-27,
-   rounds 8 B and 9 A. The line being sung large, bold and white with a soft
-   white glow (his word of 2026-10-28: a glowing white, never yellow); the
-   lines beside it a step back, the rest further; with nothing being sung,
-   every line at full strength, so the words read on their own. Drawn in the
-   page's ink with opacity, never a colour, so on Parchment the words are ink
-   and nothing glows. The line growing and the rows moving are transforms
-   the component sets and lets go (First, Last, Invert, Play), carried home
-   on the house curve. */
-[data-sung-look] li[data-sung],
-[data-sung-grow],
-[data-sung-shift] {
- transition: transform 520ms var(--ease-house);
-}
-[data-sung-main],
-[data-sung-under] {
- color: var(--color-paper);
- transition: opacity 420ms var(--ease-house);
-}
-[data-sung-main] {
- font-family: var(--font-serif);
-}
-[data-sung="lit"] [data-sung-main] {
- font-weight: 600;
- text-shadow: 0 0 18px rgba(255, 255, 255, 0.24);
-}
-/* A word of the line being sung, waiting to be sung (2.0): the palette's own
-   step where it stands (--sung-wait: the look's and palette's, or the line
-   under the English's own), and without the line's glow until it is sung.
-   components/player/LiveCaptions.tsx names it rather than painting a number,
-   so it keeps its palette's step through a palette changed mid-line or a
-   pause. The glow behind a waiting word took it under 4.5:1 on a chant's
-   page (checkMock, 2026-12-03, Agni Parthene in Both). */
-[data-sung-waiting] {
- opacity: var(--sung-wait, 0.36);
- text-shadow: none;
-}
-[data-sung-part="sung"] {
- font-family: var(--font-serif);
- font-style: italic;
-}
-[data-sung-part="translit"] {
- font-family: var(--font-sans);
- font-size: 0.9em;
-}
-/* Both (1.8, notes 56 and 59): each sung word over its sound, one stack a
-   word, read in the line's own direction (right to left for Arabic), so a
-   reader can match word to sound. The stack lights as one word. The sound in
-   the sans, about half the line's size and never under 11px, a step back by
-   its size alone: it stands at its word's own strength (2.0). It stood at 72%
-   of it, and since every step of a line is already at the floor its words
-   are held to, the sound fell under it while a chant played: 3.87:1 in Now
-   Playing's Both, down to 1.73:1 for a word waiting to be sung (checkMock's
-   pixels, 2026-12-03, Agni Parthene). sungLight.test.ts holds it. */
-[data-sung-pair] {
- display: inline-flex;
- flex-direction: column;
- align-items: center;
- vertical-align: top;
-}
-[data-sung-sound] {
- margin-top: 1px;
- font-family: var(--font-sans);
- font-size: max(0.56em, 11px);
- font-style: normal;
- font-weight: 500;
- line-height: 1.3;
- white-space: nowrap;
-}
-/* Now Playing: the verse being read 29px over 24px (round 8 B). Each line
-   is 44 to a finger (the arbiter's word of 2026-11-11, from the gate's third
-   run: a verse of one line was a 33.6px button). The 20px between one line's
-   words and the next's is kept: 11px of it lies inside the line, 5.5 above
-   its words and 5.5 below, and 9px between, which no line's target reaches,
-   so a slip does not take the neighbour. A line with no timings (a div) is
-   spaced the same. */
-[data-sung-look="player"] li[data-sung] {
- margin-bottom: 9px;
-}
-[data-sung-look="player"] li[data-sung] > :is(button, div) {
- padding-block: 5.5px;
-}
-[data-sung-look="player"] [data-sung-main] {
- font-size: 24px;
- line-height: 1.4;
-}
-[data-sung-look="player"] [data-sung="lit"] [data-sung-main] {
- font-size: 29px;
-}
-/* The lines not being sung step back and can still be read (1.9, the
-   arbiter's ruling of 2026-11-11 by the owner's own precedent, his "ok to
-   all" of 2026-11-10 on his page's 131, the prayer page's reading light).
-   They stood at 30% and 17%, the English under them at 26% and 15%, which
-   checkMock measured at 1.39 to 1.64:1. Now the faintest words hold 3:1, being
-   large (24px), and the English under any line 4.5:1, on the lightest ground
-   the player can lay under them: its night under the cover at 30%, grey and
-   at half brightness, with the 6% glow. Three steps kept: the line being sung
-   leading, its words waiting a little short of whole until each is sung
-   (--sung-wait, read by components/player/LiveCaptions.tsx) and never fainter
-   than the lines beside it, those a step back, the rest further. Now Playing
-   is a dark island, so on Light and the light looks it keeps Dark's tokens and
-   Dark's steps; Candlelight's dimmer ink, Monastery's, the two earned
-   palettes' and the looks' ask a little more. A chant sung under its English
-   carries its sung words in the line under it (15px), where a word waiting
-   to be sung stood at the waiting step of the line's own share, 44% of the ink
-   (4.31:1, then down to 3.57:1 on Candlelight, checkMock's pixels on
-   2026-12-03): there it waits at --sung-under-wait, so that it stands no
-   fainter than the English of the lines beside it (2.0). lib/player/__tests__/
-   sungLight.test.ts does the arithmetic for every palette. */
-[data-sung-look="player"] {
- --sung-wait: 0.58;
- --sung-near: 0.5;
- --sung-far: 0.4;
- --sung-under: 0.62;
- --sung-under-lit: 0.75;
- --sung-under-near: 0.6;
- --sung-under-far: 0.56;
- --sung-under-wait: 0.8;
-}
-html[data-reading-mode="candlelight"] [data-sung-look="player"] {
- --sung-wait: 0.66;
- --sung-near: 0.58;
- --sung-far: 0.48;
- --sung-under: 0.72;
- --sung-under-lit: 0.8;
- --sung-under-near: 0.7;
- --sung-under-far: 0.67;
- --sung-under-wait: 0.88;
-}
-html[data-reading-mode="monastery"] [data-sung-look="player"] {
- --sung-wait: 0.62;
- --sung-near: 0.54;
- --sung-far: 0.44;
- --sung-under: 0.68;
- --sung-under-lit: 0.78;
- --sung-under-near: 0.66;
- --sung-under-far: 0.63;
- --sung-under-wait: 0.85;
-}
-html[data-reading-mode="councils"] [data-sung-look="player"],
-html[data-reading-mode="cappadocian"] [data-sung-look="player"] {
- --sung-wait: 0.63;
- --sung-near: 0.55;
- --sung-far: 0.45;
- --sung-under: 0.69;
- --sung-under-lit: 0.78;
- --sung-under-near: 0.67;
- --sung-under-far: 0.64;
- --sung-under-wait: 0.86;
-}
-:where(html[data-look]) [data-sung-look="player"] {
- --sung-wait: 0.63;
- --sung-near: 0.55;
- --sung-far: 0.45;
- --sung-under: 0.7;
- --sung-under-lit: 0.78;
- --sung-under-near: 0.68;
- --sung-under-far: 0.65;
- --sung-under-wait: 0.88;
-}
-[data-sung-look="player"] [data-sung-under] {
- --sung-wait: var(--sung-under-wait);
- margin-top: 6px;
- font-size: 15px;
- line-height: 1.45;
- opacity: var(--sung-under);
-}
-[data-sung-look="player"] [data-sung="lit"] [data-sung-under] {
- opacity: var(--sung-under-lit);
-}
-[data-sung-look="player"] [data-sung="near"] [data-sung-main] {
- opacity: var(--sung-near);
-}
-[data-sung-look="player"] [data-sung="far"] [data-sung-main] {
- opacity: var(--sung-far);
-}
-[data-sung-look="player"] [data-sung="near"] [data-sung-under] {
- opacity: var(--sung-under-near);
-}
-[data-sung-look="player"] [data-sung="far"] [data-sung-under] {
- opacity: var(--sung-under-far);
-}
-/* A line read without its English and shown as each word over its sound
-   (Both, the English turned off) carries the sound in its own large line,
-   where the sound is small: it steps back by the steps that hold small words
-   (2.0), so the sound under each word holds 4.5:1 as the English under a
-   line does. */
-[data-sung-look="player"] [data-sung-main][data-sung-stacked] {
- --sung-wait: var(--sung-under);
-}
-[data-sung-look="player"] [data-sung="near"] [data-sung-main][data-sung-stacked] {
- opacity: var(--sung-under-near);
-}
-[data-sung-look="player"] [data-sung="far"] [data-sung-main][data-sung-stacked] {
- opacity: var(--sung-under-far);
-}
-/* A chant's own page (1.8, sheet r3-18, the owner's pick of 2026-10-31, B's
-   page): the words as they are sung lead, 21px, the line being sung 26px; a
-   line longer than a hymn's verse (data-sung-long, a hymn of the Canon) is
-   lit where it stands at its own size. Arabic letters a little larger, as the
-   page sets them. Its English under it, the sans at 13.5px a step back
-   (data-sung-gloss): under the line being sung only, and under every line
-   while nothing is sung, so the words read whole on their own. Its sound
-   alone (Transliteration) in the sans.
-   Each line is 44 to a finger once its recording plays and it is a button
-   (the gate's rule; found 2026-11-11 with the recording standing in, a line
-   of one row was 29.8px): the 15px between one line's words and the next's
-   is kept, 14.2 of it inside the lines, 7.1 above a line's words and 7.1
-   below, and 0.8 between them, as Now Playing's lines are spaced. */
-[data-sung-look="page"] li[data-sung] {
- margin-bottom: 0.8px;
-}
-[data-sung-look="page"] li[data-sung] > :is(button, div) {
- padding-block: 7.1px;
-}
-[data-sung-look="page"] [data-sung-main] {
- font-size: 21px;
- line-height: 1.42;
-}
-[data-sung-look="page"] [data-sung="lit"] [data-sung-main] {
- font-size: 26px;
-}
-[data-sung-look="page"] [data-sung="lit"][data-sung-long] [data-sung-main] {
- font-size: 21px;
-}
-[data-sung-look="page"] [data-sung-main][lang="ar"] [data-sung-grow] {
- font-size: 1.12em;
-}
-[data-sung-look="page"] [data-sung-main][data-sung-latin] {
- font-family: var(--font-sans);
-}
-[data-sung-gloss] {
- display: none;
-}
-/* The page's lines not being sung step back and can still be read, as Now
-   Playing's do (1.9, PLAN 13bf, by the same precedent: the owner's "ok to
-   all" of 2026-11-10 on his page's 131). They stood at 36% and 30%, their
-   sound or English at 34%, which checkMock measured at 1.83 to 3.32:1 while
-   a line was sung; the page's words are 21px, so they are held to 4.5:1, and
-   the waiting words of the line being sung (26px) to 3:1 and never fainter
-   than the lines beside it. On the palette's own page, as 131 holds the
-   prayer page; a look's picture foot is held to nothing, as there. Paper
-   and the light looks ask the most. lib/player/__tests__/sungLight.test.ts
-   does the arithmetic for every palette. */
-[data-sung-look="page"] {
- --sung-wait: 0.62;
- --sung-near: 0.55;
- --sung-far: 0.47;
- --sung-under: 0.62;
- --sung-under-dim: 0.47;
- --sung-gloss: 0.6;
-}
-html[data-reading-mode="candlelight"] [data-sung-look="page"] {
- --sung-wait: 0.71;
- --sung-near: 0.64;
- --sung-far: 0.56;
- --sung-under-dim: 0.56;
-}
-html[data-reading-mode="monastery"] [data-sung-look="page"],
-html[data-reading-mode="councils"] [data-sung-look="page"],
-html[data-reading-mode="cappadocian"] [data-sung-look="page"] {
- --sung-wait: 0.66;
- --sung-near: 0.59;
- --sung-far: 0.51;
- --sung-under-dim: 0.51;
-}
-:where(html[data-look]) [data-sung-look="page"] {
- --sung-wait: 0.65;
- --sung-near: 0.58;
- --sung-far: 0.5;
- --sung-under-dim: 0.5;
-}
-html[data-reading-mode="parchment"] [data-sung-look="page"] {
- --sung-wait: 0.84;
- --sung-near: 0.76;
- --sung-far: 0.68;
- --sung-under: 0.72;
- --sung-under-dim: 0.68;
- --sung-gloss: 0.7;
-}
-[data-sung-look="page"] [data-sung="lit"] [data-sung-gloss],
-[data-sung-look="page"] [data-sung="rest"] [data-sung-gloss] {
- display: block;
- margin-top: 4px;
- font-family: var(--font-sans);
- font-size: 13.5px;
- line-height: 1.45;
- color: var(--color-paper);
- opacity: var(--sung-gloss);
-}
-[data-sung-look="page"] [data-sung-under] {
- margin-top: 3px;
- font-size: 14.5px;
- line-height: 1.5;
- opacity: var(--sung-under);
-}
-[data-sung-look="page"] [data-sung="near"] [data-sung-main] {
- opacity: var(--sung-near);
-}
-[data-sung-look="page"] [data-sung="far"] [data-sung-main] {
- opacity: var(--sung-far);
-}
-[data-sung-look="page"] [data-sung="near"] [data-sung-under],
-[data-sung-look="page"] [data-sung="far"] [data-sung-under] {
- opacity: var(--sung-under-dim);
-}
-/* A white glow cannot be seen on paper: the page's ink is the light there.
-   Over the words' own light too, which the component paints inline. */
-html[data-reading-mode="parchment"] [data-sung-look="page"] [data-sung-main],
-html[data-reading-mode="parchment"] [data-sung-look="page"] [data-sung-main] span,
-html[data-reading-mode="parchment"] [data-sung-look="page"] [data-sung-under] span {
- text-shadow: none !important;
-}
-:where([data-motion="reduce"]) [data-sung-look] li[data-sung],
-:where([data-motion="reduce"]) [data-sung-grow],
-:where([data-motion="reduce"]) [data-sung-shift],
-:where([data-motion="reduce"]) [data-sung-main],
-:where([data-motion="reduce"]) [data-sung-under] {
- transition: none;
-}
 /* The words' own switch (1.8, notes 56 and 59): the words as sung, named as
    the version names itself, their sound, or both, on the words themselves
    (components/chants/ChantWords.tsx). Drawn as sheet r3-18 B draws it (the
@@ -12645,41 +12203,6 @@ html.is-native .chant-screen {
 }
 .chant-door-in {
  animation: chant-door-in var(--duration-fast) var(--ease-house) backwards;
-}
-/* The chant at the top of the Chants home (2.1, the shelves): its cover beside its name, one line
-   and what it is; Play and its page under them on a phone, and beside the cover at its foot on a
-   computer, as an album's head stands. */
-.chants-top {
- display: grid;
- grid-template-columns: 112px minmax(0, 1fr);
- grid-template-areas:
-  "cover text"
-  "actions actions";
- column-gap: 16px;
-}
-.chants-top > .chants-top-cover {
- grid-area: cover;
-}
-.chants-top > .chants-top-text {
- grid-area: text;
-}
-.chants-top > .chants-top-actions {
- grid-area: actions;
- margin-top: 16px;
-}
-@media (min-width: 768px) {
- .chants-top {
-  grid-template-columns: 168px minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
-  grid-template-areas:
-   "cover text"
-   "cover actions";
-  column-gap: 24px;
- }
- .chants-top > .chants-top-actions {
-  align-self: end;
-  margin-top: 12px;
- }
 }
 /* The player's bar (2.1, his note of 2026-12-12; was A's dock): one bar for what plays, three
    zones, what is playing, the controls and the extras, the outer two always one width so Play

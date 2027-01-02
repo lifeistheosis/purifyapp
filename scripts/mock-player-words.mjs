@@ -15,10 +15,9 @@
 //   PIXELS=0 LOCALES=ar node scripts/mock-player-words.mjs   Arabic, its colours read without the pixels pass
 //                                                   (the same palettes and words as English: its pixels say the same)
 //
-// Then each word over its sound where a line stands paused while sung, the rest stepped back, held to
-// checkMock where the light steps once stood under the floor (2.0, the pixels of 2026-12-03): Agni
-// Parthene's own page in Both (English), and the Prayer Rope Anthem's Arabic in the player, whose
-// lines have no English, so each word stands over its sound in the large line itself (Arabic).
+// Then each word over its sound where a line stands paused while sung and the rest are quiet, held to
+// checkMock: Agni Parthene's own page in Both (English), and the Prayer Rope Anthem's Arabic in the
+// player (Arabic).
 //
 // Then the player's own next (English): Psalm 135, started in English from its page, stepped in the
 // player to its Greek, whose sound is written out, keeps the switch and its words; stepped on to its
@@ -91,7 +90,7 @@ async function openWords(page) {
  *  (1.00:1, the first English pixels pass of 2026-12-03, which a measure of the same words standing
  *  still passed). The line being sung stays lit where it stopped. */
 async function pause(page) {
-  const button = page.locator("[data-now-playing] [data-transport] button.bg-paper").first();
+  const button = page.locator("[data-now-playing] [data-transport] button.bg-accent").first();
   const before = await page.locator("[data-now-playing]").innerText();
   const clock = async () => (await page.locator("[data-now-playing]").innerText()).match(/\d+:\d\d/g)?.join(" ") ?? "";
   // A line being sung first, so the lines stand lit and stepped back: the recording past its first
@@ -120,7 +119,7 @@ async function pause(page) {
 
 /** Play in the chant's dock, once the live list has lit it. */
 async function playFromDock(page) {
-  const playButton = page.locator('[data-chant-control="dock"] button.bg-paper').first();
+  const playButton = page.locator('[data-chant-control="dock"] button.bg-accent').first();
   await playButton.waitFor({ timeout: 20000 });
   for (let i = 0; i < 40 && (await playButton.isDisabled()); i++) await sleep(250);
   await playButton.tap();
@@ -146,7 +145,7 @@ for (const locale of LOCALES) {
     check(first.up && first.parts.length === 3, `the Words screen carries the switch: ${first.parts.map((p) => p.name).join(" | ")}`, `the Words screen shows ${JSON.stringify(first.parts)} (player up: ${first.up})`);
     check(first.parts.every((p) => p.h >= 44), "each of its parts is 44px or more to the touch", `its parts stand ${first.parts.map((p) => p.h).join(", ")}px`);
     const ways = [
-      { i: 0, name: "original", shows: /Χαῖρε|Ἁγνὴ/, label: "the words as sung, the English over them" },
+      { i: 0, name: "original", shows: /Χαῖρε|Ἁγνὴ/, label: "the words as sung, the English under them" },
       { i: 1, name: "translit", shows: /Chaire|Agni Parthene/, label: "their sound, in Latin letters" },
       { i: 2, name: "both", shows: /Χαῖρε[\s\S]*Chaire|Ἁγνὴ[\s\S]*Agni/, label: "each word over its sound" },
     ];
@@ -171,16 +170,15 @@ for (const locale of LOCALES) {
     await browser.close();
   }
 }
-/** The lines' light: how many stand lit, near and far, under `root`. */
+/** The lines' light under `root`: whether one is being sung and the rest are quiet, and how many words stand over their sound. */
 const light = (page, root) =>
   page.evaluate((root) => {
     const states = [...document.querySelectorAll(`${root} li[data-sung]`)].map((li) => li.getAttribute("data-sung"));
-    const stacked = document.querySelectorAll(`${root} [data-sung-main][data-sung-stacked]`).length;
-    return { lit: states.includes("lit"), back: states.some((s) => s === "near" || s === "far"), stacked, pairs: document.querySelectorAll(`${root} [data-sung-sound]`).length };
+    return { lit: states.includes("lit"), back: states.includes("off"), pairs: document.querySelectorAll(`${root} [data-sung-pair] [data-sung-sound]`).length };
   }, root);
 
-// A chant's own page, each word over its sound, a line sung and the rest stepped back: the sound
-// stands at its word's strength (it stood at 72% of it, under the floor once its line stepped back).
+// A chant's own page, each word over its sound, a line sung and the rest quiet: the sound wears its
+// word's own colour.
 {
   console.log("\n  Agni Parthene's own page, Both, paused while a line is sung (390 by 844, real touch, en)");
   const { browser, ctx, page } = await openPhone({ scale: SHOTS ? 2 : 1 });
@@ -194,12 +192,10 @@ const light = (page, root) =>
     await page.locator('[data-chant-control="words-view"] [role="radio"]').nth(2).tap();
     await sleep(3500);
     // Paused as a reader pauses it, in the dock: the line being sung stays lit where it stopped.
-    await page.locator('[data-chant-control="dock"] button.bg-paper').first().tap();
+    await page.locator('[data-chant-control="dock"] button.bg-accent').first().tap();
     await sleep(1200);
     const now = await light(page, '[data-sung-look="page"]');
-    check(now.lit && now.back && now.pairs > 0, `a line lit, the rest stepped back, each word over its sound (${now.pairs} sounds)`, `the page's lines stand ${JSON.stringify(now)}`);
-    const twice = await page.evaluate(() => document.querySelectorAll('[data-sung-look="page"] [data-sung-waiting] [data-sung-waiting], [data-sung-look="page"] [data-sung-waiting] [style*="opacity"]').length);
-    check(twice === 0, "switched to Both while a line was sung, no word waits twice (the plain word's paint left behind)", `${twice} words wait inside a word already waiting`);
+    check(now.lit && now.back && now.pairs > 0, `a line lit, the rest quiet, each word over its sound (${now.pairs} sounds)`, `the page's lines stand ${JSON.stringify(now)}`);
     const ok = printMockCheck(await checkMock(page, '[data-sung-look="page"]', WORN), "the chant's page, Both, a line sung (390, en)");
     if (!ok) faults += 1;
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, "page-words-both-en.png") });
@@ -212,7 +208,7 @@ const light = (page, root) =>
 }
 
 // A version whose lines have no English (the Prayer Rope Anthem's Arabic), in Both: each word over its
-// sound in the large line itself, which Now Playing steps back by the steps that hold the small sound.
+// sound in the line itself.
 {
   console.log("\n  The Prayer Rope Anthem's Arabic, Both, in the player (390 by 844, real touch, ar)");
   const set = { "CapacitorStorage.purify_locale": "ar", "purify:chant.words": JSON.stringify({ view: "both", en: true }) };
@@ -227,7 +223,7 @@ const light = (page, root) =>
     await openWords(page);
     await pause(page);
     const now = await light(page, "[data-now-playing]");
-    check(now.lit && now.back && now.stacked > 0, `a line lit, the rest stepped back, each word over its sound in the large line (${now.stacked} lines)`, `the player's lines stand ${JSON.stringify(now)}`);
+    check(now.lit && now.back && now.pairs > 0, `a line lit, the rest quiet, each word over its sound (${now.pairs} sounds)`, `the player's lines stand ${JSON.stringify(now)}`);
     const ok = printMockCheck(await checkMock(page, "[data-now-playing]", WORN), "the player's Words screen, Both, no English (390, ar)");
     if (!ok) faults += 1;
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, "player-words-stacked-ar.png") });

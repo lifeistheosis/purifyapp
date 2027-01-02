@@ -77,7 +77,8 @@ export const STATIC_PAGES: SearchItem[] = [
   { id: "page-prayers", ...said("nav.prayers", "Prayers"), href: "/prayers", group: "Prayers", keywords: "pray prayer book" },
   { id: "page-calendar", ...said("nav.calendar", "Calendar"), href: "/calendar", group: "Other", keywords: "church calendar feasts" },
   { id: "page-discover", ...said("nav.discover", "Discover"), href: "/discover", group: "Other" },
-  { id: "page-reading", ...said("nav.reading", "Reading"), href: "/reading", group: "Other" },
+  // The Library (N87), still found by the name it had until then.
+  { id: "page-reading", ...said("nav.reading", "Library"), href: "/reading", group: "Other", keywords: "reading reading room books fathers library" },
   // Chants (1.7), where the Kitchen was; each chant is a row of its own below.
   { id: "page-chants", ...said("chants.title", "Chants"), href: "/chants", group: "Prayers", keywords: "chant hymn hymns music sung byzantine znamenny troparion kontakion psalm tone" },
   { id: "page-support", ...said("nav.supportPurify", "Support Purify"), href: "/support", group: "Other", keywords: "support plus shop" },

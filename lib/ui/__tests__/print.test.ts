@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { ART } from "@/lib/art/art";
 import { WEEK_PICTURES } from "@/lib/onboarding/weekPicture";
+import { WAYS } from "@/lib/prayers/ways";
 import { DOORS } from "@/lib/search/places";
 
 /**
@@ -20,13 +21,16 @@ const screens = ["app", "components"]
   .filter((f) => f.endsWith(".tsx") && !f.includes("__tests__"));
 
 describe("a print", () => {
-  it("is given our own drawings and nothing else, in the eight places that draw one", () => {
+  it("is given our own drawings and nothing else, in the nine places that draw one", () => {
     const places = screens.filter((f) => f !== "components/ui/Print.tsx" && /<Print\b|className="print"/.test(read(f)));
-    expect(places.sort()).toEqual(["components/bible/front/BibleFront.tsx", "components/bible/picker/BookPicture.tsx", "components/discover/DoorTiles.tsx", "components/discover/DoorWall.tsx", "components/onboarding/WeekCard.tsx", "components/search/SearchRest.tsx", "components/search/SearchRows.tsx", "components/today/FirstScreen.tsx"]);
+    expect(places.sort()).toEqual(["components/bible/front/BibleFront.tsx", "components/bible/picker/BookPicture.tsx", "components/discover/DoorTiles.tsx", "components/discover/DoorWall.tsx", "components/onboarding/WeekCard.tsx", "components/prayers/home/PrayersHome.tsx", "components/search/SearchRest.tsx", "components/search/SearchRows.tsx", "components/today/FirstScreen.tsx"]);
     // Discover's doors: the art's own file, in both its kinds.
     expect(read("components/discover/DoorTiles.tsx")).toContain("<Print src={door.art.webp} avif={door.art.avif} at={door.art.focus} />");
     expect(read("components/discover/DoorWall.tsx")).toContain('<Print src={door.art.webp} avif={door.art.avif} at="var(--at)" />');
     for (const [name, art] of Object.entries(ART)) for (const src of [art.webp, art.avif]) expect(src, name).toMatch(OURS);
+    // Prayers: the four ways to pray, and neither an icon of the day's three nor one of the prayer book's.
+    expect([...read("components/prayers/home/PrayersHome.tsx").matchAll(/<Print\b[^>]*>/g)].map((m) => m[0])).toEqual(["<Print src={way.picture} />"]);
+    for (const way of WAYS) expect(way.picture, way.id).toMatch(OURS);
     // The Bible's front: its three drawings, and never a cover.
     const front = [...read("components/bible/front/BibleFront.tsx").matchAll(/<Print\b[^>]*>/g)].map((m) => m[0]);
     expect(front.length).toBeGreaterThan(0);
@@ -81,6 +85,7 @@ describe("a print", () => {
       ...Object.values(ART).flatMap((art) => [art.webp, art.avif]),
       ...readdirSync("public/today").filter((f) => /^(morning|evening)/.test(f)).map((f) => `/today/${f}`),
       ...Object.values(WEEK_PICTURES).map((picture) => picture.src).filter((src) => OURS.test(src) && !src.includes("pentecost")),
+      ...WAYS.map((way) => way.picture),
     ];
     for (const src of new Set(sources)) {
       const { data } = await sharp(`public${src}`).resize(160).removeAlpha().toColourspace("srgb").raw().toBuffer({ resolveWithObject: true });

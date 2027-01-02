@@ -50,7 +50,7 @@ export function StudyCover({ subject, passage, firstId }: { subject: { src: stri
 
   return (
     <>
-      <div data-study-cover="" className="study-cover saint-icon-in under-topbar relative -mx-5 overflow-hidden md:mx-0 md:rounded-[18px]">
+      <div data-study-cover="" className="study-cover saint-icon-in under-topbar pointer-events-none relative -mx-5 overflow-hidden md:mx-0 md:rounded-[18px]">
         {/* One fade for the pair: his portrait lies whole over the subject's icon, and the two melt into the page as
             one picture. Each used to carry the fade itself, and where the portrait was half gone the icon behind it
             showed through it, a second figure in his robe (seen on the stills of the gate's third run, 2026-11-11). */}

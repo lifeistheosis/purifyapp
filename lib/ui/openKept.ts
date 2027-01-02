@@ -6,8 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { cameBack } from "@/lib/ui/scrollReset";
 
 /**
- * What a reader had open on a page, for when they come back to it: a chapter
- * of the prayer book (components/prayers/PrayerBookContents.tsx), "Every day
+ * What a reader had open on a page, for when they come back to it: "Every day
  * of the plan" (components/plans/PlanPath.tsx). A row in it leads to another
  * page, and Back used to find it shut, so the row was gone from under the
  * reader's thumb.

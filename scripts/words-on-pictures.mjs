@@ -420,11 +420,9 @@ export function printWords(label, results) {
 // room's poster, the Plus pill where the bar stands over a picture, First
 // focus's names on their pictures and the numerals under Theology's plates.
 export const PLACES = {
-  prayers: { to: "/prayers/", selector: ".prayers-hero-verse .words-halo", ready: ".prayers-hero-img" },
   you: { to: "/account/", selector: ".you-hero .words-halo", ready: ".you-hero .words-halo" },
   discover: { to: "/discover/", selector: ".words-halo", ready: ".words-halo" },
   reading: { to: "/reading/", selector: '[data-stage-part="words"] > p.text-caption', ready: '[data-stage-part="words"]' },
-  "pill-prayers": { to: "/prayers/", selector: "[data-tab-actions] .premium-pill", ready: ".prayers-hero-img" },
   "pill-you": { to: "/account/", selector: "[data-tab-actions] .premium-pill", ready: ".you-hero" },
   focus: { to: "/settings/", selector: ".set-focus-card > span:not([aria-hidden]):not([hidden])", ready: ".set-focus-card img" },
   plates: { to: "/theology/", selector: "[data-path-plates] .text-paper\\/45", ready: "[data-path-plates]" },

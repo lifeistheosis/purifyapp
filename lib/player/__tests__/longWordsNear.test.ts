@@ -37,8 +37,8 @@ function draw(source: { time: number; text: string }[], current: number, spanNea
 }
 
 /** The lines whose words are a span each, by index. */
-const spannedLines = (html: string) => [...new Set([...html.matchAll(/<span>w(\d+)x\d+ ?<\/span>/g)].map((m) => Number(m[1])))].sort((a, b) => a - b);
-const wordSpans = (html: string) => (html.match(/<span>w\d+x\d+ ?<\/span>/g) ?? []).length;
+const spannedLines = (html: string) => [...new Set([...html.matchAll(/<span data-sung-word="">w(\d+)x\d+ ?<\/span>/g)].map((m) => Number(m[1])))].sort((a, b) => a - b);
+const wordSpans = (html: string) => (html.match(/<span data-sung-word="">w\d+x\d+ ?<\/span>/g) ?? []).length;
 const plain = (html: string) => html.replace(/<[^>]+>/g, "");
 
 describe("a long text's words are built only in the Words view", () => {
@@ -73,8 +73,8 @@ describe("a long text's words are a span each only near the line being read", ()
     const every = draw(discourse.slice(0, 300), 150);
     expect(wordSpans(every)).toBe(300 * 12);
     expect(plain(near)).toBe(plain(every));
-    // A far line is its words in one text, inside the same holders.
-    expect(near).toContain(`<span data-sung-grow="true" class="block">${discourse[10].text}</span>`);
+    // A far line is its words in one text, in the same holder.
+    expect(near).toContain(`<span data-sung-main="true">${discourse[10].text}</span>`);
   });
 
   it("leaves a chapter's and a chant's words a span each, as note 8 has them", () => {

@@ -1,82 +1,86 @@
-// The prayer book on a phone (1.8, note 72): one book of four chapters.
+// The prayer book on Prayers, in order (2.1, N25, Ven's word: "i want a full redesign"). Pure: a test can read it.
 //
-// The owner's pick of r3-26 for the Prayers tab, "A, the icon tiles. C, one
-// prayer book." (Homebase/boards/purify-master/variants/
-// r3-26-prayers-practices). Under the Practices tiles the book's chapters,
-// by name (their numerals went in 2.1, round 12, 6), open one at a time onto
-// a page of their prayers, each with its length (components/prayers/
-// PrayerBookContents.tsx). What the chapters hold is decided here, from the
-// registry (lib/prayers/rules.ts), so a test can read it:
+// Every prayer we have stands here once, in six groups by when it is needed, all of them open. What stands above the book
+// on the page is not in it: the day's three (./trip.ts) and the four ways to pray (./ways.ts). A prayer we do not have the
+// words of is not named. In the book of 1.8 the chapters were the registry's four categories, opened one at a time.
 //
-//   - The Hours stand in the daily rule as one row, lit by the clock, not
-//     as five: their own page is the day's five (DayTimeline).
-//   - Today's prayer (/prayers/today, the day as a timeline) is a row of the
-//     daily rule. Its Practices tile went, and this is its door now.
-//   - The akathists close Devotional, the one akathist named under them.
-//   - Your rule and Learn to pray are tiles above, so neither opens the book,
-//     and the reader's own intercessions (Your rule's page) are not listed.
-//   - A planned prayer is named in one line at its chapter's foot, as the
-//     prayer book has named them since 1.7.
-//
-// The computer's /prayers keeps its own index (PrayerBookIndex.tsx).
+// The Church year stands first in its season: the Prayer of St Ephrem in Great Lent, the Paschal prayers for the forty
+// days of Pascha.
 
+import { paschaOf, type PaschaReckoning } from "@/lib/calendar/pascha";
+import { startOfDayUtc } from "@/lib/calendar/orthodox";
 import { AKATHISTS_HREF } from "@/lib/prayers/akathists";
-import { HOUR_STARTS } from "@/lib/prayers/hourNow";
-import { RULE_CATEGORY_ORDER, rulesByCategory, type RuleCategory, type RuleMeta } from "@/lib/prayers/rules";
+import { bookPlate } from "@/lib/prayers/plates";
+import { getRuleMeta } from "@/lib/prayers/rules";
 
-/** A row of a chapter's page. */
-export type BookLine =
-  /** A prayer of its own, to its length. */
-  | { kind: "prayer"; rule: RuleMeta }
-  /** Today's prayer, the day as a timeline. */
-  | { kind: "today"; href: "/prayers/today" }
-  /** The Hours, lit by the clock. */
-  | { kind: "hours"; href: "/prayers/hours" }
-  /** The akathists. */
-  | { kind: "akathists"; href: string };
-
-export type BookChapter = {
-  category: RuleCategory;
-  /** The chapter's name in the catalogs. */
-  nameKey: string;
-  lines: BookLine[];
-  /** Named at the page's foot: no verbatim text yet. */
-  planned: RuleMeta[];
+export type BookRow = {
+  /** A rule's id, or the name of what is not one: "names", "akathist". */
+  id: string;
+  href: string;
+  titleKey: string;
+  /** For whom or for when it is, where that is not plain from its name. */
+  lineKey?: string;
+  minutes?: number;
+  /** Its icon, cut for a row. */
+  plate: string;
 };
 
-/** "The Church year" already exists in the saints namespace, so it is reused
- *  rather than re-translated into twenty languages (as PrayerBookIndex does). */
-const CHAPTER_KEY: Record<RuleCategory, string> = {
-  daily: "prayers.category.daily",
-  "daily-life": "prayers.category.dailyLife",
-  "church-year": "saints.theChurchYear",
-  devotional: "prayers.category.devotional",
-};
+export type BookGroupId = "heart" | "day" | "need" | "others" | "communion" | "year";
+export type BookGroup = { id: BookGroupId; nameKey: string; rows: BookRow[] };
 
-/** The five Hours, one row of the daily rule. */
-const HOURS: ReadonlySet<string> = new Set(HOUR_STARTS.map((h) => h.slug));
-
-/** The reader's own intercessions: Your rule's page, a tile above. */
-const ON_A_TILE: ReadonlySet<string> = new Set(["intercessory"]);
-
-export function prayerBook(): BookChapter[] {
-  return RULE_CATEGORY_ORDER.map((category) => {
-    const rules = rulesByCategory(category).filter((r) => !ON_A_TILE.has(r.id));
-    const lines: BookLine[] = rules
-      .filter((r) => !r.planned && !HOURS.has(r.id))
-      .map((rule) => ({ kind: "prayer", rule }));
-    if (category === "daily") {
-      lines.push({ kind: "today", href: "/prayers/today" }, { kind: "hours", href: "/prayers/hours" });
-    }
-    if (category === "devotional") lines.push({ kind: "akathists", href: AKATHISTS_HREF });
-    return {
-      category,
-      nameKey: CHAPTER_KEY[category],
-      lines,
-      planned: rules.filter((r) => r.planned),
-    };
-  });
+/** A prayer of the registry: its page, its name and its length are the registry's own. */
+function prayer(id: string, lineKey?: string): BookRow {
+  const rule = getRuleMeta(id);
+  if (!rule) throw new Error(`The prayer book names a prayer that is not in the registry: ${id}`);
+  return { id, href: rule.href, titleKey: `prayers.rule.${id}.title`, lineKey, minutes: rule.estimatedMinutes, plate: bookPlate(id) };
 }
 
-/** The chapter the book opens at: the daily rule. */
-export const FIRST_OPEN = 0;
+const GROUPS: readonly BookGroup[] = [
+  { id: "heart", nameKey: "bible.highlight.idea.byHeart", rows: [prayer("lords-prayer"), prayer("creed")] },
+  { id: "day", nameKey: "prayersNew.throughTheDay", rows: [prayer("upon-waking"), prayer("before-meals"), prayer("after-meals"), prayer("before-sleep")] },
+  { id: "need", nameKey: "prayersNew.inNeed", rows: [prayer("repentance"), prayer("protection")] },
+  {
+    id: "others",
+    nameKey: "prayersNew.forOthers",
+    rows: [
+      // The reader's own names, living and departed: they are kept on a page and not in the registry.
+      { id: "names", href: "/prayers/personal#names", titleKey: "prayers.mine.namesHeading", lineKey: "prayers.mine.namesSub", plate: bookPlate("names") },
+      prayer("departed"),
+    ],
+  },
+  { id: "communion", nameKey: "prayersNew.atCommunion", rows: [prayer("pre-communion"), prayer("thanksgiving")] },
+  {
+    id: "year",
+    nameKey: "saints.theChurchYear",
+    rows: [
+      prayer("lent-ephrem", "prayersNew.forLent"),
+      { id: "akathist", href: AKATHISTS_HREF, titleKey: "prayers.akathist.theotokos.title", lineKey: "prayersNew.toTheotokos", plate: bookPlate("akathist") },
+      prayer("pascha", "prayersNew.forPascha"),
+    ],
+  },
+];
+
+export type BookSeason = "lent" | "pascha" | null;
+
+const DAY = 86_400_000;
+
+/**
+ * Whether the day is one of Great Lent, in which the Prayer of St Ephrem is said (Clean Monday to Great Wednesday), or one
+ * of the forty of Pascha, by the Pascha the reader keeps.
+ */
+export function bookSeason(today: Date, reckoning: PaschaReckoning = "orthodox"): BookSeason {
+  const day = startOfDayUtc(today);
+  const away = Math.round((startOfDayUtc(paschaOf(day.getUTCFullYear(), reckoning)).getTime() - day.getTime()) / DAY);
+  if (away <= 48 && away >= 4) return "lent";
+  return away <= 0 && away > -39 ? "pascha" : null;
+}
+
+const FIRST: Readonly<Record<Exclude<BookSeason, null>, string>> = { lent: "lent-ephrem", pascha: "pascha" };
+
+/** The book as it stands in a season: the year's own group first, and in it the season's prayer. */
+export function prayerBook(season: BookSeason = null): BookGroup[] {
+  if (!season) return [...GROUPS];
+  const year = GROUPS.find((g) => g.id === "year")!;
+  const first = year.rows.find((r) => r.id === FIRST[season])!;
+  return [{ ...year, rows: [first, ...year.rows.filter((r) => r !== first)] }, ...GROUPS.filter((g) => g !== year)];
+}
