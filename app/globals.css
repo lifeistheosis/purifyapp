@@ -1510,7 +1510,11 @@ body[data-reader-away] [data-reader-dock]:has(.reader-dock-card :focus-visible) 
 :where([data-motion="reduce"]).reader-focus .reader-dock-seat {
  transition: none;
 }
+/* The ground is as tall as its box, whose height ReaderDock.tsx writes on the box. That value is registered as not inherited
+   (below), so a child never has it by itself: until 2027-01-02 the ground and the card stayed at 112px under a name of two
+   lines, and the speed and the sleep timer fell out of the card, under the tabs. The card's own height is its rows'. */
 .reader-dock-ground {
+ --reader-dock-card-h: inherit;
  height: var(--reader-dock-card-h, 112px);
  border-radius: 24px;
  pointer-events: none;
@@ -1596,6 +1600,18 @@ body[data-reader-away] .reader-dock:has(.reader-dock-card :focus-visible) .reade
  opacity: 0;
  visibility: hidden;
  pointer-events: none;
+}
+/* A name's words stand whole: at the phone's largest letters the name gives way before a word of it is broken. `--word` is
+   its longest word with the number after it, in the name's own size; what stands beside them is the two arrows. */
+.reader-dock-row {
+ container-type: inline-size;
+}
+.reader-dock-name {
+ font-size: min(1em, calc((100cqw - 4.5rem) / (var(--word, 1) * var(--letters, 1))));
+}
+/* The same at the top, where the chapter goes: between the two plates, less the chevron and its own sides. */
+.reader-dock-title {
+ font-size: min(var(--text-ui), calc((100vw - 12.5rem) / (var(--word, 1) * var(--letters, 1))));
 }
 /* Under Now Playing, nothing in it takes a tap. */
 .reader-dock[data-covered] :is(.reader-dock-card, .reader-dock-pill) {

@@ -10,9 +10,13 @@ import { describe, expect, it } from "vitest";
  * "1 Corinthians" and twelve more New Testament books ended in an ellipsis,
  * and at 320 eleven more besides. The name is never cut now: where it and the
  * controls do not fit on one line, the controls go down a line (the row
- * wraps, the controls as one group at its end) and the card grows with it,
- * measured into --reader-dock-card-h, which the page's room at its foot reads
- * too. The title at the top, where the chapter goes as the reader reads on,
+ * wraps, the controls as one group at its end) and the card grows with it:
+ * its height is its own rows'. What stands for it, its ground and the page's
+ * room at its foot, reads --reader-dock-card-h, measured from it. (Until
+ * 2027-01-02 the card read that value too, and never got it: it is registered
+ * as not inherited, and was written on the card's parent. So the card stayed
+ * at 112px, and the speed and the sleep timer fell out of it under the tabs.)
+ * The title at the top, where the chapter goes as the reader reads on,
  * takes a second line where a name needs one.
  *
  * The pill that stands in the dock's place while nothing is loaded cut more:
@@ -26,7 +30,10 @@ import { describe, expect, it } from "vitest";
  *
  * What it cannot see: the screen. The export check opens every book of both
  * Testaments at 390 and 320, in English and in the two languages with the
- * longest names (Polish and Russian), and finds no name cut.
+ * longest names (Polish and Russian), and finds no name cut. Each button of
+ * the card, asked over its whole height in all 21 languages, with every book's
+ * name, another speed, the timer's minutes and the largest letters:
+ * docs/plans/update-notes/reader/proof/dock.mjs.
  */
 
 const ROOT = process.cwd();
@@ -47,16 +54,43 @@ describe("the reader's dock, a book's name", () => {
   });
 
   it("sends the chapter's controls down a line when it needs the room, the controls as one group", () => {
-    expect(DOCK).toContain('<div ref={chapterRowRef} className="mt-1.5 flex min-h-8 shrink-0 flex-wrap items-center justify-between gap-x-2 font-sans text-ui">');
-    expect(DOCK).toContain('<span className="ms-auto flex shrink-0 items-center gap-2">');
+    expect(DOCK).toContain('<div className="reader-dock-row mt-1.5 flex min-h-8 shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-2.5 font-sans text-ui">');
+    expect(DOCK).toContain('<span className="ms-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-x-2 gap-y-2.5">');
+    // The two lines stand 44px apart at least (2rem and 0.625rem of the app's 17px), so the buttons of one never take the other's touch.
+    expect((2 + 0.625) * 17).toBeGreaterThanOrEqual(44);
   });
 
-  it("grows the card with its row, and the page's room at its foot with the card", () => {
-    // On the card and the page's foot, never <html> (Updates 98l), and only when the row has grown.
+  it("is as tall as its own rows, whatever is measured: no height is set on the card or on what stands in it", () => {
+    const card = DOCK.match(/<div ref=\{cardRef\} className="(reader-dock-card [^"]*)">/)?.[1] ?? "";
+    expect(card.split(" ")).toContain("min-h-[112px]");
+    expect(card).not.toMatch(/(^| )h-/);
+    // From the card to the pill beside it: a height may be a least one, never a fixed one, or larger letters run out of it.
+    const inside = DOCK.slice(DOCK.indexOf(card), DOCK.indexOf("{/* The pill: the cover"));
+    const fixed = [...inside.matchAll(/[" ](h-(?!px\b|full\b)[\w.[\]]+)/g)].map((m) => m[1]);
+    expect(fixed, "the bar of how far it has played is the one drawn thing with a height").toEqual(["h-[3px]"]);
+  });
+
+  it("gives its height to whatever reads it: a value that is not inherited reaches no child by itself", () => {
+    // Written on the box and the page's foot. Any other rule that reads it asks its parent for it by name.
+    const given = [".reader-dock", ".safe-pb-reader", ".safe-pb"];
+    const readers = [...CSS.matchAll(/([^{}]+)\{([^{}]*var\(--reader-dock-card-h[^{}]*)\}/g)].map((m) => ({ on: m[1].trim(), body: m[2] }));
+    expect(readers.length).toBeGreaterThanOrEqual(4);
+    for (const { on, body } of readers) {
+      const subjects = on.split(",\n").map((s) => s.trim().split(" ").pop()!.replace(/:has\([^)]*$/, "").split(":")[0]);
+      const has = subjects.every((s) => given.includes(s)) || on.includes(".reader-dock:has(");
+      expect(has || body.includes("--reader-dock-card-h: inherit;"), on).toBe(true);
+    }
+    // And no class in the component reads it, where no rule could say so.
+    expect(DOCK).not.toMatch(/className=[^>]*var\(--reader-dock-card-h/);
+  });
+
+  it("grows the page's room at its foot with the card", () => {
+    // On the box and the page's foot, never <html> (Updates 98l), and only when the card has grown.
     expect(DOCK).toContain('const CARD_H = "--reader-dock-card-h";');
     expect(DOCK).toContain("el.style.setProperty(CARD_H, `${px}px`)");
-    // Past the row's own one line, in rem as the app's type size makes it (34px at 17, where 32 grew every card by 2).
-    expect(DOCK).toContain("const oneLine = parseFloat(getComputedStyle(row).minHeight) || CHAPTER_ROW_PX;");
+    // As laid out: drawn in to its pill the card is drawn smaller, and a name that changes meanwhile would be measured short.
+    expect(DOCK).toContain("const px = Math.max(CARD_PX, card.offsetHeight);");
+    expect(DOCK).toContain("observer.observe(card);");
     expect(CSS.match(/\n\.reader-dock \{([^}]*)\}/)?.[1]).toContain("height: var(--reader-dock-card-h, 112px);");
     expect(CSS).toContain("--reader-dock-room: calc(var(--reader-dock-card-h, 112px) - 56px);");
     expect(CSS).not.toMatch(/\.reader-dock[^{]*\{[^}]*height: 112px;/);
