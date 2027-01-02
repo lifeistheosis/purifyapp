@@ -78,3 +78,16 @@ export function sheetTakes({ dy, room, bodyTop, atHalf }: { dy: number; room: Ro
   // below the edge of the screen.
   return dy > 0 ? bodyTop <= 0 : atHalf;
 }
+
+/**
+ * A row in a sheet that is swept sideways and marked `data-sheet-sweep`: a finger that sets out along it is the row's for
+ * the whole gesture, and one that sets out up or down is the sheet's, as anywhere else in it. Null until the finger has
+ * gone far enough to say. Without the mark a sweep that sinks by a few px took the sheet with it, and a row marked
+ * `data-sheet-nodrag` takes the whole gesture, so a pull that began on it moved nothing (the reader's settings, N23).
+ */
+export function sweepTakes(dx: number, dy: number, slop: number): boolean | null {
+  const along = Math.abs(dx);
+  const across = Math.abs(dy);
+  if (Math.max(along, across) < slop) return null;
+  return along > across;
+}

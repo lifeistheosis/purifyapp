@@ -3691,13 +3691,14 @@ await section(32, async () => {
 // ---- 33. The reader on a phone and a tablet (1.8, "The page").
 // The owner's pick B of round 2, locked 2026-10-27 (Homebase/boards/
 // purify-master/variants/02-bible): no bar at all, only round buttons over
-// the page, the way back on one side and Aa and ••• on the other; the
+// the page, the way back on one side and ••• on the other; the
 // chapter opens like a book, on its words, the book's name over its chapter
 // and a short rule; the pill at the foot turns the chapter and ends in
 // Listen; the pill and the round buttons step away as the reader reads on
 // and come back on a scroll up. What stood above the title and in the 1.7
-// bar is in the ••• sheet (the one search, opened on the Bible, the chapters,
-// the translation, the Greek, the bookmark) and the Aa sheet (the settings).
+// bar is in the one sheet under ••• (2.1, his note 23): Focus, the one search,
+// the version and the bookmark as tiles, then the size, the letters and every
+// look, with the chapter over it in full light, and the Greek.
 // Its second search, "Search Purify", and its Book row went in build 87 (the
 // owner's note 82): the same screen twice, and the title's own job. On a
 // tablet one centred column with the Fathers in the sheet, and focus mode's
@@ -3881,50 +3882,53 @@ await section(33, async () => {
           if (!d) return null;
           const rows = [...d.querySelectorAll("button")].map((b) => (b.innerText ?? "").replace(/\s+/g, " ").trim());
           const current = d.querySelector('a[aria-current="page"]');
-          const r = current?.getBoundingClientRect();
+          const panel = d.querySelector(".ui-sheet").getBoundingClientRect();
+          const scrim = d.querySelector(":scope > button") ?? d.querySelector("button[tabindex='-1']");
           return {
             rows,
-            search: !!d.querySelector("[data-bible-search-open]"),
+            tiles: [...d.querySelectorAll("[data-reader-tile]")].map((b) => b.getAttribute("data-reader-tile")),
+            version: d.querySelector("[data-reader-tile='version']")?.innerText.trim() ?? "",
+            bookmark: d.querySelector("[data-reader-tile='bookmark']")?.getAttribute("aria-label") ?? "",
             doors: [...d.querySelectorAll("[data-search-door]")].map((b) => b.getAttribute("data-search-door")),
-            current: current ? { text: current.textContent.trim(), inView: r.left >= 0 && r.right <= innerWidth } : null,
+            size: d.querySelector('input[type="range"], [role="slider"]')?.getAttribute("aria-valuetext") ?? "",
+            looks: [...d.querySelectorAll(".rs-look")].filter((b) => b.offsetWidth > 0).length,
+            top: Math.round(panel.top),
+            dark: scrim ? getComputedStyle(scrim).backgroundColor : "none",
+            current: current ? { text: current.textContent.trim() } : null,
           };
         });
         const has = (start, holds = "") => Boolean(more) && more.rows.some((t) => t.startsWith(start) && t.includes(holds));
         // No row of chapters since 2.1 (the fifty, 21, his yes of 2026-12-14): the title opens them as a grid.
-        must(Boolean(more) && more.search && !more.current, `${where}: ••• opens a sheet with the search, and no row of chapters (${more ? `search ${more.search}, a chapter row ${more.current ? `lit at ${more.current.text}` : "none"}` : "no sheet"})`);
-        const firstRow = more ? more.rows.filter(Boolean)[0] ?? "" : "";
-        must(firstRow.endsWith(names.settings), `${where}: the reader's settings are its first row, over the search ("${firstRow}")`);
-        must(has(en["bible.translationLabel"], "KJV") && has(en["bible.interlinearGreek"]) && has(en["bible.bookmarkThisChapter"]), `${where}: and the translation, the Greek and the bookmark (${more ? more.rows.filter(Boolean).slice(0, 8).join(" | ") : "no sheet"})`);
+        must(Boolean(more) && !more.current, `${where}: ••• opens a sheet with no row of chapters (${more ? `a chapter row ${more.current ? `lit at ${more.current.text}` : "none"}` : "no sheet"})`);
+        // Since 2.1 it is one sheet (his note 23): what a reader does with the chapter as four tiles, then how the
+        // page looks, and it stands low over a page in full light, which is its preview.
+        must(Boolean(more) && more.tiles.join(",") === "focus,search,version,bookmark" && more.version === "KJV" && more.bookmark === en["bible.bookmarkThisChapter"], `${where}: first Focus, the search, the version and the bookmark, as four tiles (${more ? `${more.tiles.join(", ")}; ${more.version}; ${more.bookmark}` : "no sheet"})`);
+        must(has(en["bible.interlinearGreek"]) && more.size === en["settings.sizeLarge"] && more.looks >= 21, `${where}: then the size, at Large as the page is drawn, every look, and the Greek (${more ? `${more.size}; ${more.looks} looks` : "no sheet"})`);
+        must(Boolean(more) && more.top >= size.height * 0.4 && /rgba\(0, 0, 0, 0\)|transparent/.test(more.dark), `${where}: the chapter over it keeps its light and the larger part of the screen (the sheet from ${more?.top}px of ${size.height}; over the page ${more?.dark})`);
         // Build 87, the owner's note 82: one search, the Bible's, and no row
         // doing the title's job (the title opens the books).
-        must(Boolean(more) && more.doors.join(",") === "bible" && !has(en["search.ariaLabel"]) && !has(`${en["bible.bookLabel"]} `, "John"), `${where}: one search in it, opened on the Bible, and no Book row (${more ? `${more.doors.join(", ") || "no search"}; ${more.rows.filter(Boolean).join(" | ")}` : "no sheet"})`);
+        must(Boolean(more) && more.doors.length === 0 && !has(en["search.ariaLabel"]) && !has(`${en["bible.bookLabel"]} `, "John"), `${where}: one search in it, and no Book row (${more ? more.rows.filter(Boolean).join(" | ") : "no sheet"})`);
         await page.screenshot({ path: path.join(SHOTS, "reader-more-sheet-390.png") });
-        // The translation opens in a sheet of its own, as the settings do.
-        await tap(page.locator("[role=dialog] button", { hasText: en["bible.translationLabel"] }).first());
+        // A larger letter, seen on the chapter while the sheet is up, and back.
+        const letter = () => page.evaluate(() => parseFloat(getComputedStyle(document.querySelector("#v3 p") ?? document.getElementById("v3")).fontSize));
+        const drawn = await letter();
+        await tap(page.locator("[role=dialog] .rs-a[data-large]").first());
+        await page.waitForTimeout(500);
+        const larger = await letter();
+        await tap(page.locator("[role=dialog] .rs-a:not([data-large])").first());
+        await page.waitForTimeout(500);
+        const again = await letter();
+        must(larger > drawn && again === drawn, `${where}: one tap on the large A and the chapter's letters are larger, with the sheet up (${drawn} to ${larger}, and back to ${again})`);
+        // The version opens in a sheet of its own.
+        await tap(page.locator("[role=dialog] [data-reader-tile='version']").first());
         await page.waitForFunction(() => [...document.querySelectorAll("[role=dialog]")].some((d) => /King James Version/.test(d.textContent ?? "")), null, { timeout: 8000 }).catch(() => {});
         await page.waitForTimeout(700);
         const sheet = await sheetNamed(page, "King James Version");
         const stillMore = await page.evaluate(() => [...document.querySelectorAll("[role=dialog]")].some((x) => x.getAttribute("aria-label") === "John 1"));
-        must(Boolean(sheet) && sheet.modal === "true" && sheet.bottom >= sheet.vh - 1 && !stillMore, `${where}: Translation opens a sheet from the foot that holds the KJV, and ••• goes first (${sheet ? `${sheet.left}..${sheet.right}, foot at ${sheet.bottom} of ${sheet.vh}` : "no sheet"}${stillMore ? "; ••• still open" : ""})`);
+        must(Boolean(sheet) && sheet.modal === "true" && sheet.bottom >= sheet.vh - 1 && !stillMore, `${where}: the version's tile opens a sheet from the foot that holds the KJV, and ••• goes first (${sheet ? `${sheet.left}..${sheet.right}, foot at ${sheet.bottom} of ${sheet.vh}` : "no sheet"}${stillMore ? "; ••• still open" : ""})`);
         await page.screenshot({ path: path.join(SHOTS, "reader-translation-sheet-390.png") });
         await page.keyboard.press("Escape");
         await page.waitForTimeout(700);
-        // The settings' row opens the reader's settings, the sheet Aa opened, and ••• goes first.
-        await tap(page.getByRole("button", { name: names.more }));
-        await page.waitForTimeout(800);
-        await tap(page.locator("[role=dialog] button", { hasText: names.settings }).first());
-        await page.waitForTimeout(800);
-        const settings = await sheetNamed(page, `^${names.settings}$`);
-        const moreLeft = await page.evaluate(() => [...document.querySelectorAll("[role=dialog]")].some((x) => x.getAttribute("aria-label") === "John 1"));
-        must(Boolean(settings) && settings.name === names.settings && !moreLeft, `${where}: the row opens the reader's settings in its place (${settings ? settings.name : "no sheet"}${moreLeft ? "; ••• still open" : ""})`);
-        const lit = await page.evaluate((large) => {
-          const d = [...document.querySelectorAll("[role=dialog]")].find((x) => x.getAttribute("aria-label") === "Reader settings");
-          return d ? [...d.querySelectorAll("button[aria-pressed='true']")].map((b) => b.getAttribute("aria-label") ?? "").includes(large) : false;
-        }, en["settings.sizeLarge"]);
-        must(lit, `${where}: with Large lit, the size the page is drawn at`);
-        await page.screenshot({ path: path.join(SHOTS, "reader-settings-from-more-390.png") });
-        await page.keyboard.press("Escape");
-        await page.waitForTimeout(600);
 
         // The reader's own rule ends with the reader: on another screen the bar keeps the rule of every long page
         // (2.1, round 12: away as it is read down, lib/ui/scrollAway.ts, useBarsAway), and the first scroll up brings it.
@@ -4003,7 +4007,7 @@ await section(33, async () => {
     await page.waitForTimeout(500);
     await tap(page.getByRole("button", { name: names.more }));
     await page.waitForTimeout(800);
-    await tap(page.locator("[role=dialog] button", { hasText: en["bible.translationLabel"] }).first());
+    await tap(page.locator("[role=dialog] [data-reader-tile='version']").first());
     await page.waitForTimeout(900);
     const sheet = await sheetNamed(page, "King James Version");
     must(Boolean(sheet) && sheet.width > 0 && sheet.width <= 561 && Math.abs(sheet.middle - got.vw / 2) <= 2, `${where}: the translation sheet, from •••, is a centred panel, not a bar across the screen (${sheet ? `${sheet.width}px at ${sheet.middle}` : "no sheet"})`);
@@ -4013,7 +4017,7 @@ await section(33, async () => {
     await ctx.close();
   }
 
-  // Focus mode, from the reader's settings in •••, on a phone and an iPad.
+  // Focus mode, the first tile under •••, on a phone and an iPad.
   for (const size of [{ width: 390, height: 844 }, { width: 1180, height: 820 }]) {
     const { ctx, page, errors } = await open({ ...size, phone: true });
     await go(page, "/bible/john/1/");
@@ -4022,9 +4026,7 @@ await section(33, async () => {
     const where = `focus at ${size.width}px`;
     await page.getByRole("button", { name: names.more }).tap().catch(() => {});
     await page.waitForTimeout(700);
-    await page.locator("[role=dialog] button", { hasText: names.settings }).first().tap().catch(() => {});
-    await page.waitForTimeout(700);
-    await page.getByRole("button", { name: /^Focus reading/ }).tap().catch(() => {});
+    await page.locator("[role=dialog] [data-reader-tile='focus']").first().tap().catch(() => {});
     await page.waitForFunction(() => document.documentElement.classList.contains("reader-focus"), null, { timeout: 8000 }).catch(() => {});
     await page.waitForTimeout(1100);
     const exitNow = () =>
@@ -4036,8 +4038,25 @@ await section(33, async () => {
       });
     const bars = await page.evaluate(() => {
       const shown = (n) => !!n && n.getBoundingClientRect().height > 0 && getComputedStyle(n).display !== "none";
-      return { focus: document.documentElement.classList.contains("reader-focus"), bar: shown(document.querySelector("[data-mobile-topbar]")), pill: shown(document.querySelector("[aria-label='Chapter switcher']")), books: shown(document.querySelector("[data-title-books]")) };
+      return {
+        focus: document.documentElement.classList.contains("reader-focus"),
+        bar: shown(document.querySelector("[data-mobile-topbar]")),
+        pill: shown(document.querySelector("[aria-label='Chapter switcher']")),
+        books: shown(document.querySelector("[data-title-books]")),
+        // Just the text (his note 67): what stands before the first verse, and the numbers' red with its dots.
+        rest: [...document.querySelectorAll("[data-before-you-read], [data-bible-hint], [data-fathers-dot]")].filter(shown).length,
+        numbers: [...new Set([...document.querySelectorAll("[data-fathers-mark] :is(a, button)")].filter(shown).map((n) => getComputedStyle(n).color))],
+        quiet: (() => {
+          const probe = document.createElement("i");
+          probe.className = "text-quiet";
+          document.body.append(probe);
+          const c = getComputedStyle(probe).color;
+          probe.remove();
+          return c;
+        })(),
+      };
     });
+    must(bars.rest === 0 && bars.numbers.every((c) => c === bars.quiet), `${where}: only the text stands: nothing over the first verse, and every number quiet (${bars.rest} left; ${bars.numbers.join(", ") || "no marks"} against ${bars.quiet})`);
     must(bars.focus && !bars.bar && !bars.pill && !bars.books, `${where}: the round buttons, the chapter pill and the title's way to the books are put away (focus ${bars.focus}, plates ${bars.bar}, pill ${bars.pill}, books ${bars.books})`);
     const exit = await exitNow();
     must(Boolean(exit) && exit.opacity > 0.95 && exit.top >= exit.vh - 140 && exit.bottom <= exit.vh && Math.abs(exit.middle - exit.vw / 2) <= 2, `${where}: the way out is at the foot, in the middle, in sight as focus begins (${exit ? `${exit.top}..${exit.bottom} of ${exit.vh}, opacity ${exit.opacity}` : "none"})`);
@@ -4455,19 +4474,17 @@ await section(35, async () => {
   await page.keyboard.press("Escape");
   await page.waitForTimeout(700);
 
-  // The reader's settings, the first row of ••• (the owner's pick B of
-  // 2026-10-28): one Ambience row, and the sounds no longer there.
+  // The reader's settings, under ••• (one sheet since 2.1, his note 23): the
+  // sound is the pill's own button, and stands there once.
   await page.getByRole("button", { name: en["bible.moreActions"] }).first().tap().catch(() => {});
   await page.waitForTimeout(800);
-  await page.locator("[role=dialog] button", { hasText: en["bible.readerSettings"] }).first().tap().catch(() => {});
-  await page.waitForTimeout(900);
   const settings = await page.evaluate((w) => {
-    const d = [...document.querySelectorAll("[role=dialog]")].find((x) => x.getAttribute("aria-label") === w.title);
+    const d = [...document.querySelectorAll("[role=dialog]")].find((x) => x.querySelector("[data-rs]"));
     if (!d) return null;
     const texts = [...d.querySelectorAll("button")].map((b) => (b.textContent ?? "").trim());
     return { row: texts.filter((t) => t.startsWith(w.ambience)).length, sounds: texts.filter((t) => t === w.rain || t === w.birds || t === w.bell).length };
-  }, { title: en["bible.readerSettings"], ambience: en["ambience.title"], rain: en["ambience.rain"], birds: en["ambience.birds"], bell: en["ambience.bell"] });
-  must(Boolean(settings) && settings.row === 1 && settings.sounds === 0, `the reader's settings hold one Ambience row and no sound buttons (${settings ? `${settings.row} row, ${settings.sounds} sounds` : "no sheet"})`);
+  }, { ambience: en["ambience.title"], rain: en["ambience.rain"], birds: en["ambience.birds"], bell: en["ambience.bell"] });
+  must(Boolean(settings) && settings.row === 0 && settings.sounds === 0, `the reader's settings leave the sound to the pill's own button (${settings ? `${settings.row} row, ${settings.sounds} sounds` : "no sheet"})`);
   await page.keyboard.press("Escape");
   await page.waitForTimeout(700);
 
@@ -7116,7 +7133,7 @@ await section(44, async () => {
       const d = [...document.querySelectorAll("[role=dialog]")].find((x) => x.getAttribute("aria-label") === label);
       if (!d) return null;
       return {
-        doors: [...d.querySelectorAll("[data-search-door]")].map((b) => b.getAttribute("data-search-door")),
+        searches: d.querySelectorAll("[data-reader-tile='search'], [data-search-door]").length,
         rows: [...d.querySelectorAll("button")].map((b) => (b.innerText ?? "").replace(/\s+/g, " ").trim()).filter(Boolean),
         chapters: d.querySelectorAll('a[href*="/bible/john/"]').length,
       };
@@ -7133,13 +7150,13 @@ await section(44, async () => {
       await page.waitForTimeout(700);
       continue;
     }
-    must(Boolean(s) && s.doors.join(",") === "bible" && !s.rows.some((t) => t.startsWith(en["search.ariaLabel"])), `John 2: the sheet holds one search, the Bible's (${s ? `${s.doors.join(", ") || "none"}; ${s.rows.join(" | ")}` : "no sheet"})`);
+    must(Boolean(s) && s.searches === 1 && !s.rows.some((t) => t.startsWith(en["search.ariaLabel"])), `John 2: the sheet holds one search (${s ? `${s.searches}; ${s.rows.join(" | ")}` : "no sheet"})`);
     await page.screenshot({ path: path.join(SHOTS, "reader-more-sheet-john2-412.png") });
   }
 
   // The one search, from the sheet over John 2.
   await watch();
-  await tap(page.locator("[role=dialog] [data-bible-search-open] [data-search-door]").first());
+  await tap(page.locator("[role=dialog] [data-reader-tile='search']").first());
   const bible = await comeAndGo();
   still("The Bible's ••• sheet", bible, "bible");
   dayCame("The Bible's ••• sheet", bible, "calendar.todaysReadings", 1);

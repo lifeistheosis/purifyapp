@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
 import { readerPillClass } from "@/components/bible/ReaderPill";
 import { Close } from "@/components/ui/icons/Close";
-import { useOverlayOpen } from "@/lib/ui/overlay";
+import { isPageCovered, useOverlayOpen } from "@/lib/ui/overlay";
 import {
   READING_THEMES,
   READING_THEME_KEY,
@@ -455,11 +455,12 @@ export function ReaderFocusButton() {
   );
 }
 
-function FocusGlyph() {
+/** Four corners and nothing in them: the page's words alone. */
+export function FocusGlyph({ size = 15 }: { size?: number }) {
   return (
     <svg
-      width={15}
-      height={15}
+      width={size}
+      height={size}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -489,8 +490,9 @@ const EXIT_SHOWN_MS = 3000;
  * (the owner's note 7 of 2026-10-16, on a tablet: "the exit button clashes
  * with the cards in the top right"). It shows as focus begins, fades after
  * a few seconds so only the text is left, and comes back on a tap anywhere,
- * a mouse moving, or Tab; Escape leaves focus at any time. While a sheet is
- * open over the text (the Fathers) it steps aside.
+ * a mouse moving, or Tab; Escape leaves focus at any time but one: while a
+ * sheet is open over the text (the Fathers) this steps aside, and the press
+ * closes the sheet.
  *
  * Focus hides the top bar, so it also covers the strip under the phone's
  * clock, which nothing else does then: the text would scroll under it.
@@ -707,11 +709,13 @@ export function ReadingModeController() {
   // A guaranteed way out that no overlay can intercept: Escape exits focus
   // mode. Reported on the web reader (community, #purify-suggestions), where
   // the floating pill could sit under other fixed chrome on some desktop
-  // layouts, leaving the reader with no working exit.
+  // layouts, leaving the reader with no working exit. While the Fathers or
+  // any other sheet is up over the text, the press is theirs: it closes the
+  // sheet and leaves the reader in focus, and the next one ends it.
   useEffect(() => {
     if (!focus) return;
     function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setFocus(false);
+      if (e.key === "Escape" && !isPageCovered()) setFocus(false);
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

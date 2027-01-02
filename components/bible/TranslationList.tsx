@@ -28,10 +28,9 @@ import { BibleRow } from "./BibleRow";
  * Which translations this chapter offers, the one it is read in, and the way
  * to choose another: the address's ?v= for a licensed one, cleared for a
  * public-domain one, and remembered for the next chapter
- * (lib/bible/translationPref.ts). The phone's sheet (in the reader's ••• sheet,
- * ReaderMoreSheet) and the computer's popover (TranslationSwitcher) both read
- * it, so the two
- * offer the same rows. The list itself is lib/bible/translations.ts.
+ * (lib/bible/translationPref.ts). The phone's sheet (opened from the reader's
+ * ••• sheet, ReaderSheet) and the computer's popover (TranslationSwitcher)
+ * both read it, so the two offer the same rows. The list itself is lib/bible/translations.ts.
  *
  * From 1.9 the Bibles a reader downloads are chosen here too
  * (lib/bible/downloads/): a choice kept on the device, not in the address,

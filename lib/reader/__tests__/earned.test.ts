@@ -152,13 +152,13 @@ describe("the marks and the palettes", () => {
     }
     // Every place a goal is shown opens the same sheet, and that sheet is where
     // Plus is said to a reader without it (build 95 note 27; it was a line under the row).
-    for (const file of ["components/reader/ReadingModeChips.tsx", "components/settings/ReadingModePages.tsx", "components/settings/ReadingModeGallery.tsx"]) {
+    for (const file of ["components/reader/settings/Looks.tsx", "components/settings/ReadingModePages.tsx", "components/settings/ReadingModeGallery.tsx"]) {
       const src = fs.readFileSync(file, "utf8");
       expect(src, file).toContain("<EarnSheet goal={goal} locked={locked} onClose={() => setGoal(null)} />");
     }
     expect(fs.readFileSync("components/reader/EarnSheet.tsx", "utf8")).toContain('{locked ? <p className="earn-sheet-plus">{t("settings.palettePlusNote")}</p> : null}');
-    // One tile for a goal, drawn by Settings and, since build 93 note 4, by the reader's own shelf.
+    // Settings draws a goal as its tile; the reader's own shelf, where a page is small, says how far on the page itself.
     expect(fs.readFileSync("components/settings/ReadingModePages.tsx", "utf8")).toContain("data-palette-goal={mode.id}");
-    expect(fs.readFileSync("components/reader/ReadingModeChips.tsx", "utf8")).toContain("<GoalTile");
+    expect(fs.readFileSync("components/reader/settings/Looks.tsx", "utf8")).toContain('const count = left ? t("settings.paletteProgress", { count: left.read, total: left.of }) : null;');
   });
 });

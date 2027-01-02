@@ -33,7 +33,7 @@ const code = (rel: string) => read(rel).replace(/\/\*[\s\S]*?\*\//g, "").replace
 const CSS = read("app/globals.css").replace(/\/\*[\s\S]*?\*\//g, "");
 const controller = code("components/theme/AppThemeController.tsx");
 const bar = code("components/native/statusBar.ts");
-const shelf = code("components/reader/ReadingModeChips.tsx");
+const shelf = code("components/reader/settings/Looks.tsx");
 
 describe("a palette lands whole", () => {
   it("says so on the root while it changes, pictured or at once, and only the latest change may end it", () => {
@@ -129,7 +129,7 @@ describe("the chooser does not move under the finger", () => {
   it("keeps the page that is on in sight by what the page wears, never by the choice as stored", () => {
     // A tap stores the choice a moment before the page wears it; following the stored
     // choice, the shelf looked for the old page and glided back to it.
-    expect(shelf).toContain("}, [worn, touch]);");
-    expect(shelf).not.toContain("}, [worn, theme, touch]);");
+    expect(shelf).toContain("}, [worn, grid]);");
+    expect(shelf).not.toMatch(/\}, \[[^\]]*\btheme\b/);
   });
 });

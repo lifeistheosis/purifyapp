@@ -54,9 +54,10 @@ describe("where the start is asked for", () => {
     expect(read("components/bible/ChapterReader.tsx")).toContain("useReaderPrefs(BIBLE_START_SIZE)");
     expect(read("components/bible/LicensedChapterReader.tsx")).toContain("useReaderPrefs(BIBLE_START_SIZE)");
     // The size lit in the settings is the size on the page.
-    expect(read("components/bible/MobileReaderActions.tsx")).toMatch(/<ReaderSettingsSheet [^>]*startSize=\{BIBLE_START_SIZE\}/);
+    expect(read("components/bible/ReaderSheet.tsx")).toContain("<Letters startSize={BIBLE_START_SIZE} />");
     expect(read("components/bible/ChapterScreen.tsx")).toMatch(/<ReaderSettingsMenu [^>]*startSize=\{BIBLE_START_SIZE\}/);
-    expect(read("components/bible/ReaderSettingsMenu.tsx")).toContain("useReaderPrefs(startSize)");
+    expect(read("components/bible/ReaderSettingsMenu.tsx").match(/<Letters startSize=\{startSize\} \/>/g)).toHaveLength(2);
+    expect(read("components/reader/settings/Letters.tsx")).toContain("useReaderPrefs(startSize)");
   });
 
   it("is nowhere else: the prayers and the Fathers' works start where they did", () => {

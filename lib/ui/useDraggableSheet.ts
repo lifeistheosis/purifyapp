@@ -40,7 +40,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { sheetLeaves, sheetRises } from "@/lib/ui/overlay";
-import { NO_ROOM, roomUnder, sheetTakes, type Room } from "@/lib/ui/sheetGesture";
+import { NO_ROOM, roomUnder, sheetTakes, sweepTakes, type Room } from "@/lib/ui/sheetGesture";
 import { takesTyping } from "@/lib/ui/keyboardFlag";
 import { heldHeight, holdFieldOnKeyboard, wordsHeightOf } from "@/lib/ui/sheetKeyboard";
 
@@ -184,6 +184,7 @@ export function useDraggableSheet({
   onClose,
   reduced,
   half = 0.6,
+  rest,
   locked = false,
   smoothHeight = false,
   keyboardFoot = null,
@@ -194,6 +195,9 @@ export function useDraggableSheet({
   /** Share of the viewport a long sheet opens to. 1 opens every sheet at its
    *  own height, for one whose last line is its action. */
   half?: number;
+  /** How high a long sheet stands when it opens, in px, in place of a share of the screen: for one whose page is what
+   *  it changes, so the page keeps the room it is seen in (the reader's settings, N23). Asked each time it is measured. */
+  rest?: (panel: HTMLElement) => number;
   /** While true a drag cannot close the sheet: it springs back instead (a
    *  confirmation that is already working). */
   locked?: boolean;
@@ -247,12 +251,14 @@ export function useDraggableSheet({
   const lockedRef = useRef(locked);
   const reducedRef = useRef(reduced);
   const smoothRef = useRef(smoothHeight);
+  const restRef = useRef(rest);
   useEffect(() => {
+    restRef.current = rest;
     onCloseRef.current = onClose;
     lockedRef.current = locked;
     reducedRef.current = reduced;
     smoothRef.current = smoothHeight;
-  }, [onClose, locked, reduced, smoothHeight]);
+  }, [onClose, locked, reduced, smoothHeight, rest]);
 
   /** Where the sheet rests lowest while open: half if it has one. */
   const restAt = useCallback(() => halfAt.current ?? 0, []);
@@ -270,7 +276,7 @@ export function useDraggableSheet({
     fullBleed.current = rect.width >= window.innerWidth - 2 && below.current < 2;
     // On the screen's foot, or on the keyboard across it: its ground goes on under it.
     panel.toggleAttribute("data-sheet-grounded", below.current < 2 || rect.width >= window.innerWidth - 2);
-    const visibleHalf = Math.round(window.innerHeight * half);
+    const visibleHalf = Math.round(restRef.current?.(panel) ?? window.innerHeight * half);
     const gain = height.current - visibleHalf;
     halfAt.current = gain >= MIN_HALF_GAIN ? gain : null;
   }, [half]);
@@ -662,7 +668,10 @@ export function useDraggableSheet({
     if (!mounted) return;
     const body = bodyRef.current;
     if (!body) return;
+    let startX = 0;
     let startY = 0;
+    /** The finger landed on a row that is swept sideways (data-sheet-sweep), and has not yet said which way it goes. */
+    let asks = false;
     let landedAt = 0;
     let tracking = false;
     let taken = false;
@@ -671,7 +680,9 @@ export function useDraggableSheet({
     const onStart = (e: TouchEvent) => {
       if (e.touches.length !== 1 || closing.current) return;
       if ((e.target as Element | null)?.closest?.(OWN_PULL)) return;
+      startX = e.touches[0].clientX;
       startY = e.touches[0].clientY;
+      asks = !!(e.target as Element | null)?.closest?.("[data-sheet-sweep]");
       landedAt = e.timeStamp;
       tracking = true;
       taken = false;
@@ -684,6 +695,15 @@ export function useDraggableSheet({
       const y = e.touches[0].clientY;
       const dy = y - startY;
       if (!taken) {
+        if (asks) {
+          const row = sweepTakes(e.touches[0].clientX - startX, dy, SLOP_PX);
+          if (row === null) return;
+          asks = false;
+          if (row) {
+            tracking = false;
+            return;
+          }
+        }
         if (Math.abs(dy) < SLOP_PX) return;
         // Decided once: a gesture left to scrolling stays scrolling to its
         // end, wherever the thumb goes (build 97 note 8).
