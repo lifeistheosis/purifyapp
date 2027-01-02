@@ -13460,8 +13460,11 @@ await section(94, async () => {
     await opened.ctx.addInitScript(() => { navigator.share = async (what) => { (window.__sent ??= []).push(what); }; });
     await opened.page.clock.setFixedTime(now);
     opened.page.on("request", (r) => asked.push(`${r.url()} ${r.postData() ?? ""}`));
-    opened.sent = () => opened.page.evaluate(() => window.__sent ?? []);
-    opened.words = () => opened.page.evaluate(() => document.querySelector("article.come")?.innerText ?? "");
+    // The clock writes a space before AM that never breaks.
+    opened.sent = () => opened.page.evaluate(() => (window.__sent ?? []).map((what) => ({ ...what, text: what.text.replace(/\u00a0/g, " ") })));
+    opened.words = () => opened.page.evaluate(() => (document.querySelector("article.come")?.innerText ?? "").replace(/\u00a0/g, " "));
+    /** The link opened from elsewhere, as a friend opens it: never from the page itself. */
+    opened.link = async (after) => { await go(opened.page, "/"); await opened.page.waitForTimeout(400); await go(opened.page, `/come/${after}`); };
     /** What is seen of the head: which of the two drawings, and the title. */
     opened.head = () => opened.page.evaluate(() => {
       const seen = (e) => getComputedStyle(e).visibility !== "hidden" && Number(getComputedStyle(e).opacity) > 0.98;
@@ -13508,7 +13511,7 @@ await section(94, async () => {
   await one.ctx.close();
 
   const friend = await phone(WEDNESDAY);
-  await go(friend.page, `/come/${hash}`);
+  await friend.link(hash);
   const yes = friend.page.locator("[data-come-yes]");
   await yes.waitFor({ timeout: 15000 });
   await friend.page.waitForTimeout(600);
@@ -13528,7 +13531,7 @@ await section(94, async () => {
   await tap(friend.page.locator("[data-come-tell]"));
   await friend.page.waitForTimeout(300);
   must((await friend.sent())[0]?.text === "I'll come. See you on Sunday, January 10 at 10:00 AM.", "the one who asked is told in the friend's own message");
-  await go(friend.page, `/come/${hash}`);
+  await friend.link(hash);
   await friend.page.locator("[data-come-tell]").waitFor({ timeout: 15000 });
   const again = await friend.page.evaluate(() => ({ at: document.querySelector("article.come").dataset.at, walks: document.querySelector("article.come").hasAttribute("data-walk") }));
   must(again.at === "door" && !again.walks, `opened again, it stands at the door already (${JSON.stringify(again)})`);
@@ -13536,13 +13539,13 @@ await section(94, async () => {
   await friend.page.waitForTimeout(1100);
   must((await friend.head()).scene === "church" && !(await friend.page.evaluate(() => localStorage.getItem("purify:coming"))), "and a friend who cannot come after all takes it back, and nothing of it is kept");
   // A letter lost on the way, and the day after.
-  await go(friend.page, `/come/${hash.slice(0, -3)}`);
+  await friend.link(hash.slice(0, -3));
   await friend.page.locator('[data-come="broken"]').waitFor({ timeout: 15000 });
   must((await friend.words()).includes(en["come.broken"]), "a link that lost a part says so");
   must(friend.errors.length === 0, `no page errors${friend.errors.length ? ": " + friend.errors.slice(0, 2).join(" | ") : ""}`);
   await friend.ctx.close();
   const late = await phone(new Date("2027-01-11T12:00:00Z"));
-  await go(late.page, `/come/${hash}`);
+  await late.link(hash);
   await late.page.locator('[data-come="passed"]').waitFor({ timeout: 15000 });
   const closed = await late.page.evaluate(() => document.body.innerText);
   must(closed.includes(en["come.passed"]) && ![NAME, CHURCH, WHERE, "10:00"].some((w) => closed.includes(w)), "the day after it is closed, and nothing that was written is on it");

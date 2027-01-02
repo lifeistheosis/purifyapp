@@ -283,6 +283,11 @@ function GuideDoor() {
   const { t } = useTranslate();
   return (
     <Link href={GUIDE} prefetch={false} className="ui-card ui-row">
+      <span aria-hidden className="tile come-door">
+        <Print src="/art/window/start.v1.webp" />
+        {/* eslint-disable-next-line @next/next/no-img-element -- a static export serves files as they are. */}
+        <img src="/art/window/start.v1.webp" alt="" width={264} height={352} loading="lazy" decoding="async" className="printed" />
+      </span>
       <span className="ui-words">
         {t("onboard.day1.firstLiturgy.title")}
         <small>{t("onboard.day1.firstLiturgy.body")}</small>

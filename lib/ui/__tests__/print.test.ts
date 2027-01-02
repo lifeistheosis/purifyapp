@@ -45,7 +45,7 @@ describe("a print", () => {
     expect(read("components/bible/picker/BookPicture.tsx")).toContain("const art = ART.bible;");
     // "Come with me on Sunday": our church and our door, and three of our windows.
     expect([...read("components/parishes/come/ComeHead.tsx").matchAll(/src: "([^"]+)"/g)].map((m) => `${m[1]}.webp`)).toEqual(["/art/come.v2.webp", "/art/door.v2.webp"]);
-    expect([...read("components/parishes/come/ComePage.tsx").matchAll(/<Print\b[^>]*>/g)].map((m) => m[0])).toEqual(["<Print src={`/art/window/${picture}.v1.webp`} />"]);
+    expect([...read("components/parishes/come/ComePage.tsx").matchAll(/<Print\b[^>]*>/g)].map((m) => m[0])).toEqual(["<Print src={`/art/window/${picture}.v1.webp`} />", '<Print src="/art/window/start.v1.webp" />']);
     expect([...read("components/parishes/InviteFriend.tsx").matchAll(/<Print\b[^>]*>/g)].map((m) => m[0])).toEqual(['<Print src="/art/window/parish.v1.webp" />']);
     // The search: a window of a drawing, and an icon or a face never printed.
     for (const door of DOORS) if (door.picture) expect(door.picture, door.id).toMatch(OURS);

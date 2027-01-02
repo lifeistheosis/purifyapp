@@ -144,8 +144,9 @@ html[data-reading-mode="parchment"] .come-head {
  visibility: hidden;
  opacity: 0;
 }
+/* The one that comes waits until the other has gone: two lines of words never lie on each other. */
 .come[data-walk] .come-swap > * {
- transition: opacity var(--duration-fast, 200ms) linear, visibility 0s;
+ transition: opacity var(--duration-fast, 200ms) linear 100ms, visibility 0s linear 100ms;
 }
 .come[data-walk] .come-swap > [data-off] {
  transition: opacity 120ms linear, visibility 0s linear 120ms;
@@ -303,6 +304,23 @@ html[data-reading-mode="parchment"] .come-head {
  color: var(--quiet);
  font-size: 15px;
  line-height: 1.45;
+}
+
+/* The guide's own window beside its name. */
+.come-door {
+ position: relative;
+ flex: none;
+ overflow: hidden;
+ width: 4.5rem;
+ height: 4.5rem;
+ border-radius: 14px;
+}
+.come-door :is(.print, img) {
+ position: absolute;
+ inset: 0;
+ width: 100%;
+ height: 100%;
+ object-fit: cover;
 }
 
 /* Before you go: each question opens in its place. */
