@@ -3605,7 +3605,7 @@ html[data-input="pointer"] *:focus-visible:not(input, textarea, select, [content
    second mark round it, as on a new post's title over its underline. Its
    own way is held to the standard (the palette's ink, no ring, never gold or
    red) by lib/ui/__tests__/fieldFocus.test.ts. */
-:where(html[data-input="pointer"]) :where(input, textarea, select, [contenteditable="true"]):where([class*="focus:bg-"], [class*="focus:border-"], [class*="focus-visible:bg-"], [class*="focus-visible:border-"]):focus-visible {
+:where(html[data-input="pointer"]) :where(input, textarea, select, [contenteditable="true"]):where(.ui-field, [class*="focus:bg-"], [class*="focus:border-"], [class*="focus-visible:bg-"], [class*="focus-visible:border-"]):focus-visible {
  outline: none;
 }
 /* Arabic and Urdu hang lower than the one line a shortened title has, and `truncate` cut their tails off: the day's "اليوم"
@@ -6642,7 +6642,7 @@ body[data-overlay-open="1"] .testers-mark { display: none; }/* ── Settings: 
 }
 .set-focus-card {
  flex: none;
- width: 90px;
+ min-width: 90px;
  height: 110px;
  border-radius: 14px;
 }

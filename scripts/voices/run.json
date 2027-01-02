@@ -1,10 +1,12 @@
 {
- "run": 4,
- "mode": "full",
+ "run": 5,
+ "mode": "dry",
+ "each": true,
+ "atOnce": 6,
  "model": "kokoro-v1.0.fp16.onnx",
- "rtf": 3.3,
- "shardHours": 3.0,
+ "rtf": { "kokoro": 3.3, "ming": 0.3, "qwen": 0.2 },
  "work": [
-  { "voice": "af_heart", "groups": ["lives", "councils", "theology", "history", "lives-in-their-witnesses", "old-testament"] }
+  { "voice": "george", "chapters": ["romans/2"] },
+  { "voice": "ryan", "chapters": ["romans/2"] }
  ]
 }

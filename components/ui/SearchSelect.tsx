@@ -424,7 +424,7 @@ const Row = memo(function Row({
       }}
       onClick={() => onPick(i)}
       className={
-        "flex cursor-pointer select-none items-center gap-3 rounded-lg px-3 py-2.5 text-detail leading-snug " +
+        "flex min-h-11 cursor-pointer select-none items-center gap-3 rounded-lg px-3 py-2.5 text-detail leading-snug " +
         (isActive ? "bg-fill text-ink" : "text-ink") +
         (o.disabled ? " cursor-not-allowed opacity-45" : "")
       }
