@@ -95,6 +95,7 @@ export async function startListening(id: string, about?: { title: string; by: st
     art: about?.art ?? undefined,
     artFallback: about?.artFallback ?? undefined,
     captions: timings ? captionsFromPage(ref, timings) : undefined,
+    seconds: timings?.seconds,
     rate: readSpeed(),
   });
   watchPlaces();

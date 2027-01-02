@@ -1,15 +1,22 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import { CrossPlate } from "@/components/ui/CrossPlate";
 import { keepCover, keptCover } from "@/lib/chants/keptCovers";
-import type { Chant } from "@/lib/chants/types";
 import { iconTile } from "@/lib/chants/wholeIcon";
 import { cn } from "@/lib/cn";
+import { isStreamedMedia, streamedUrl } from "@/lib/media/streamed";
+import { IS_STATIC_EXPORT } from "@/lib/platform/buildTarget";
+import { isNativeClient } from "@/lib/platform/native";
+
+import "./chant-icon.css";
 
 // On the server there is no picture to read, and useLayoutEffect only warns (as components/chants/ChantCover.tsx).
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
+/** What an icon is drawn from: a chant's own cover, or what the player holds of it. */
+export type IconCover = { src: string; whole?: string; alt?: string };
 
 /**
  * A chant's icon, whole (2.2, N15 and N49; lib/chants/wholeIcon.ts): nothing written on it, nothing drawn round it, no
@@ -21,6 +28,9 @@ const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : use
  * its arrival is heard on the element itself. One that comes later than its page is never seen half arrived: it stands
  * unseen until all of it is here, then comes in on the app's motion. One shown before in this visit is drawn from its
  * kept copy, in the first frame (lib/chants/keptCovers.ts).
+ *
+ * In the apps the whole one is the website's, and they carry its small copy: the same cut, so it stands there from the
+ * first frame and with no signal, and the whole one comes in over it, which a reader sees as the picture growing sharp.
  */
 export function ChantIcon({
   cover,
@@ -28,9 +38,11 @@ export function ChantIcon({
   first = false,
   carry,
   carryInto,
+  smallOfWhatPlays = false,
   className,
+  children,
 }: {
-  cover?: Chant["cover"];
+  cover?: IconCover;
   /** The whole icon, or the small copy of it a tile wears. */
   size: "whole" | "tile";
   /** On the screen as its page opens. */
@@ -38,16 +50,25 @@ export function ChantIcon({
   /** The picture's name as it travels into the page its link opens, and of the one it takes (lib/ui/routeMotion.ts). */
   carry?: string;
   carryInto?: string;
+  /** It is the small picture of what plays: the full player's picture comes out of it, and goes back to it (lib/player/carry.ts). */
+  smallOfWhatPlays?: boolean;
   className?: string;
+  /** Laid over it. */
+  children?: ReactNode;
 }) {
   const [failed, setFailed] = useState<readonly string[]>([]);
-  const own = cover?.whole ? (size === "tile" ? iconTile(cover.whole) : cover.whole) : null;
+  const whole = cover?.whole ?? null;
+  // Asked of the website: the build writes the apps' own answer into the page, so its first draw on the device agrees.
+  const afar = size === "whole" && whole !== null && (IS_STATIC_EXPORT || isNativeClient()) && isStreamedMedia(whole) ? streamedUrl(whole, true) : null;
+  const own = whole ? (size === "tile" || afar ? iconTile(whole) : whole) : null;
   const src = [own, cover?.src].find((s): s is string => Boolean(s) && !failed.includes(s!)) ?? null;
   const box = cn("relative overflow-hidden", className);
   if (!cover || !src) return <CrossPlate size={size === "whole" ? "hero" : "card"} className={box} />;
   return (
-    <div data-cover="img" data-carry={carry} data-carry-into={carryInto} className={cn("bg-card", box)}>
-      <IconPicture key={src} src={src} alt={cover.alt} first={first} onFail={setFailed} />
+    <div data-cover="img" data-carry={carry} data-carry-into={carryInto} data-small-picture={smallOfWhatPlays ? "" : undefined} className={cn("bg-card", box)}>
+      <IconPicture key={src} src={src} alt={cover.alt ?? ""} first={first} onFail={setFailed} />
+      {afar && !failed.includes(afar) ? <IconPicture key={afar} src={afar} alt="" first={false} over onFail={setFailed} /> : null}
+      {children}
     </div>
   );
 }
@@ -56,11 +77,14 @@ function IconPicture({
   src,
   alt,
   first,
+  over = false,
   onFail,
 }: {
   src: string;
   alt: string;
   first: boolean;
+  /** The website's, over the app's own small copy: nothing waits for it, and the browser keeps it. */
+  over?: boolean;
   onFail: (add: (failed: readonly string[]) => readonly string[]) => void;
 }) {
   const ref = useRef<HTMLImageElement>(null);
@@ -74,7 +98,7 @@ function IconPicture({
     if (!img || kept !== null) return;
     const arrived = (how: "with-its-page" | "later") => {
       setHere(how);
-      void keepCover(src);
+      if (!over) void keepCover(src);
     };
     // Here already, or gone wrong before the page could listen: read from the <img> itself, before the frame is painted.
     if (img.complete) {
@@ -92,7 +116,7 @@ function IconPicture({
       img.removeEventListener("load", load);
       img.removeEventListener("error", fail);
     };
-  }, [fail, kept, src]);
+  }, [fail, kept, over, src]);
 
   return (
     // eslint-disable-next-line @next/next/no-img-element -- a static export serves files as they are.

@@ -177,7 +177,6 @@ const FILES_IN_NO_FOOT_BAR: Record<string, string> = {
   "components/history/EventJourney.tsx": "the journey's board and its steps, in the page",
   "components/councils/atlasEngine.ts": "the councils' atlas, in the page",
   "components/reading/OpenBook.tsx": "the Library's open book and its turning pages, in the page",
-  "components/player/SaveOffline.tsx": "the saved line in Now Playing, a sheet RootFrame draws beside the bars and not in one",
 };
 
 describe("a flag on the page's root never restyles the whole page", () => {
@@ -286,8 +285,9 @@ describe("a flag on the page's root never restyles the whole page", () => {
       const src = read(f)
         .replace(/\/\*[\s\S]*?\*\//g, "")
         .replace(/^\s*\/\/.*$/gm, "")
-        // Not an element's visibility: the document's, and overflow.
+        // Not an element's visibility: the document's, and overflow; nor what is only asked of an element.
         .replace(/visibilityState\s*[!=]==?\s*"visible"/g, "")
+        .replace(/getComputedStyle\(\w+\)\.visibility\s*[!=]==?\s*"visible"/g, "")
         .replace(/overflow[XY]?\s*:\s*"visible"/g, "");
       const script = /visibility\s*[:=][^;\n]*["'`]visible["'`]/.test(src);
       let utility = false;

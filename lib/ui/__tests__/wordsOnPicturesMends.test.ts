@@ -128,7 +128,8 @@ describe("words over pictures, mended", () => {
   it("A chant's name and who sings it stand under its icon, on the page (2.2): no halo, for there is no picture under them", () => {
     // Until 2.2 they stood on the icon's foot, in a halo of the page's own colour, and on paper read through it.
     const page = read("components/chants/ChantPage.tsx");
-    expect(page).toMatch(/className="chant-picture" \/>\s*<div data-chant-control="name" className="chant-said">/);
+    // In the icon's box, but the icon, stands only the unseen button that opens the full player from its corner (N49).
+    expect(page).toMatch(/className="chant-picture">\s*\{play\.loaded \? <button [^\n]*aria-hidden[^\n]*className="chant-picture-opens" \/> : null\}\s*<\/ChantIcon>\s*<div data-chant-control="name" className="chant-said">/);
     expect(page).not.toContain("doctrine-shadow");
     expect(read("app/globals.css")).not.toContain('[data-chant-control="name"]');
   });

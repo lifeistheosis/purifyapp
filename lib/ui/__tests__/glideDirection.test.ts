@@ -48,12 +48,16 @@ describe("one glide, in the dock and the mini player", () => {
 
   it("the mini player's title glides, no longer cut by an ellipsis", () => {
     const bar = read("components/prayers/NowPlayingBar.tsx");
-    expect(bar).toMatch(/<GlideName text=\{name\} className="font-sans text-detail font-semibold text-paper" \/>/);
-    expect(bar).not.toMatch(/truncate[^"]*">\{name\}<\/span>\s*\{artist/);
+    expect(bar).toMatch(/<GlideName text=\{name\} className=\{NAME\} \/>/);
+    // And who sings it, and the name on the pill (2.2, N49): a word is never cut with dots.
+    expect(bar).toMatch(/<GlideName text=\{under\} className="[^"]*text-quiet" \/>/);
+    expect(bar).toMatch(/<GlideName text=\{children\} className=\{NAME\} \/>/);
+    expect(bar).not.toContain("truncate");
   });
 
-  it("measured only at rest: not while the dock or the mini player is drawn in", () => {
+  it("measured only at rest: not while the dock is drawn in, and the mini player's two faces keep their sizes", () => {
     const glide = read("components/player/GlideName.tsx");
-    expect(glide).toMatch(/document\.body\.hasAttribute\(AWAY_ATTR\) \|\| root\.classList\.contains\("reader-focus"\) \|\| root\.classList\.contains\("now-playing-drawn"\)/);
+    expect(glide).toMatch(/document\.body\.hasAttribute\(AWAY_ATTR\) \|\| document\.documentElement\.classList\.contains\("reader-focus"\)/);
+    expect(glide).toContain('line.closest("[data-mini-player]")');
   });
 });

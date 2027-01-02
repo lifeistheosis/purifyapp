@@ -141,12 +141,14 @@ describe("every chant's icon (the owner's note 57)", () => {
     expect(new Set(chants.map((c) => c.cover!.src)).size).toBe(chants.length);
   });
 
-  it("has it whole too, four by five, with a tile of the same cut, in the bundle and in the table (2.2)", () => {
+  it("has it whole too, four by five, with a tile of the same cut in the apps' own files, and both in the table (2.2)", () => {
     for (const c of chants) {
       const whole = c.cover!.whole!;
       expect(whole, c.slug).toBeDefined();
+      // The whole one is asked of the website in the apps, a megabyte less in a store build; the tile is always there.
+      expect(isStreamedMedia(whole), whole).toBe(true);
+      expect(isStreamedMedia(iconTile(whole)), whole).toBe(false);
       for (const src of [whole, iconTile(whole)]) {
-        expect(isStreamedMedia(src), src).toBe(false);
         const { width, height } = webpSize(fs.readFileSync(`public${src}`))!;
         expect(width / height, src).toBeCloseTo(4 / 5, 2);
       }
@@ -282,7 +284,7 @@ describe("a chant's page has no button that arrives late (the owner's note 61)",
   it("opens on the chant's whole icon, from the copy the Chants home kept, whole in its first frame", () => {
     // Going back and forth between Chants and a chant draws each from its kept copy (note 58), so neither waits on its
     // picture. Until 2.2 the page wore the square across its top, cut to a band, with the name on it.
-    expect(page).toContain('<ChantIcon cover={chant.cover} size="whole" first carryInto={chantCarry(chant.slug)} className="chant-picture" />');
+    expect(page).toContain('<ChantIcon cover={chant.cover} size="whole" first carryInto={chantCarry(chant.slug)} smallOfWhatPlays={begun} className="chant-picture">');
     const icon = fs.readFileSync("components/chants/ChantIcon.tsx", "utf8");
     expect(icon).toContain("const [kept] = useState(() => keptCover(src));");
     expect(icon).toContain("src={kept ?? src}");
@@ -299,8 +301,10 @@ describe("the player's picture", () => {
   });
 
   it("is the plate in Now Playing for a chant with no cover, large and small", () => {
+    // One picture for every place of the player since 2.2 (N49), and the plate is its own.
     const sheet = fs.readFileSync("components/player/NowPlayingSheet.tsx", "utf8");
-    expect(sheet.match(/<CrossPlate\b/g)?.length).toBe(2);
+    expect(sheet.match(/<PlayingPicture audio=\{audio\}/g)?.length).toBe(2);
+    expect(fs.readFileSync("components/player/PlayingPicture.tsx", "utf8")).toContain("<CrossPlate size={plateSize(px)}");
     expect(fs.readFileSync("components/player/PrayWithChant.tsx", "utf8")).toContain("<CrossPlate");
   });
 

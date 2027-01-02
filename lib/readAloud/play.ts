@@ -43,6 +43,7 @@ export async function startReading(book: string, chapter: number, title: string,
     artFallback: cover.fallback,
     artSize: cover.size ?? undefined,
     captions: manifest ? verseCaptions(manifest) : undefined,
+    seconds: manifest?.seconds,
     rate: readSpeed(),
   });
   watchPlaces();

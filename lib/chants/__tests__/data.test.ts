@@ -126,6 +126,16 @@ describe("each version of a chant", () => {
     }
   });
 
+  // The Overseer's word of 2027-01-02: "What stands under the words as their source is written for us, not for a reader".
+  // How the words were checked, with what and on which day, is docs/chants/lyrics-check.md's to say.
+  it("says it for a reader: whose words they are, and nothing of the tool that checked them", () => {
+    for (const { v, id } of versions) {
+      expect(v.wordsSource, id).not.toMatch(/speech model|Whisper|our own machine|\b20\d\d-\d\d-\d\d\b|docs\//i);
+      expect(v.wordsSource.length, id).toBeLessThanOrEqual(400);
+      expect(v.wordsSource.split(/[.:] /).length, id).toBeLessThanOrEqual(5);
+    }
+  });
+
   it("keeps a streamed recording and its cover where the apps look for them", () => {
     for (const { c, v, id } of versions) {
       if (!isStreamed(v.audio.src)) continue;

@@ -60,10 +60,15 @@ html.is-native .chant-screen {
 }
 .chant-picture {
  flex: none;
- /* Under it: 200 of spaces and bars, and five lines of letters, which grow with the reader's. */
- height: clamp(160px, calc(var(--screen) - 200px - 158px * var(--letters, 1)), min(400px, calc((100vw - var(--side) * 2) * 0.95)));
+ /* Under it: 224 of spaces, bars and the words' fading over the button, and five lines of letters, which grow with the
+    reader's. So the first line of the words is read, not only guessed at, on a small phone too. */
+ height: clamp(140px, calc(var(--screen) - 224px - 158px * var(--letters, 1)), min(400px, calc((100vw - var(--side) * 2) * 0.95)));
  aspect-ratio: 4 / 5;
  border-radius: 22px;
+}
+.chant-picture-opens {
+ position: absolute;
+ inset: 0;
 }
 .chant-said {
  width: 100%;
@@ -190,7 +195,7 @@ button.chant-language {
  order: 2;
  flex: none;
  margin-block: auto 12px;
- padding-top: calc(var(--spacing) * 5);
+ padding-top: var(--over, calc(var(--spacing) * 5));
 }
 html.is-native .chant-dock {
  bottom: calc(var(--foot) + 8px);
@@ -203,12 +208,19 @@ html.is-native .chant-dock {
 .chant-begin > span {
  font-weight: 400;
 }
-/* The page's own ground from the button's head down to the foot: the words pass behind the button and are gone. */
+/* The page's own ground down to the foot, coming in above the button over as much as the words fade over while it plays:
+   they pass behind the button and are gone, and the last of them stands clear of it. */
+.chant-screen:not([data-begun]) .chant-dock {
+ --over: 48px;
+}
 .chant-screen:not([data-begun]) .chant-dock::before {
  content: "";
  position: absolute;
- inset: calc(var(--spacing) * 5) 0 calc(-12px - env(safe-area-inset-bottom, 0px));
+ inset: 0 0 calc(-12px - env(safe-area-inset-bottom, 0px));
  background: var(--page);
+ -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 40px);
+ mask-image: linear-gradient(180deg, transparent 0, #000 40px);
+ pointer-events: none;
 }
 html.is-native .chant-screen:not([data-begun]) .chant-dock::before {
  bottom: calc(-8px - var(--inset-bottom) - var(--tab-bar-h));

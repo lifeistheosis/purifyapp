@@ -32,7 +32,6 @@ const KEPT: Record<string, { lines: string[]; why: string }> = {
   "components/councils/CouncilContents.tsx": { lines: ["path-node"], why: "a part's number, in its node, as a study's contents numbers it" },
   "components/theology/PathPlates.tsx": { lines: ["stepNumeral"], why: "a step's numeral, before its name" },
   "components/chants/ChantPlay.tsx": { lines: ["dock-line"], why: "the player bar's time, in the bar drawn at his yes" },
-  "components/player/Transport.tsx": { lines: ["flex-col items-center"], why: "a word under the player's buttons" },
   "components/billing/plusTry/TryAmbience.tsx": { lines: ["opacity-70"], why: "a sound's state, under its tile" },
   "components/billing/PlusMark.tsx": { lines: ["rounded-pill"], why: "the Plus mark beside a name" },
   "components/billing/KeptPaywall.tsx": { lines: ["paywall-choice"], why: "a plan's choice chip" },

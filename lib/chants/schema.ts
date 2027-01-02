@@ -72,6 +72,7 @@ export const chantSchema = z
     when: z
       .object({
         anytime: z.boolean().optional(),
+        fast: z.boolean().optional(),
         windows: z.array(window).optional(),
         services: z.array(z.string().trim().min(1)).optional(),
       })
@@ -104,7 +105,7 @@ export const chantSchema = z
       .object({
         src: z.string().startsWith("/"),
         // The same icon whole, 4 by 5, with its tile beside it (lib/chants/wholeIcon.ts).
-        whole: z.string().regex(/^\/audio\/art\/whole\/[a-z0-9-]+\.v\d+\.webp$/, "a picture under /audio/art/whole/").optional(),
+        whole: z.string().regex(/^\/covers\/chants\/[a-z0-9-]+\.v\d+\.webp$/, "a picture under /covers/chants/").optional(),
         alt: z.string().trim().min(1),
         credit: z.string().trim().min(1),
       })

@@ -17,68 +17,75 @@ import { describe, expect, it } from "vitest";
 const root = process.cwd();
 const read = (path: string) => readFileSync(join(root, path), "utf8");
 
-describe("Now Playing: the cover and the words, never merged", () => {
+describe("the full player: the picture and the words, never merged (drawn anew for 2.2, N49)", () => {
   const src = read("components/player/NowPlayingSheet.tsx");
+  const css = read("components/player/now-playing.css");
   const at = (marker: string) => {
     const i = src.indexOf(marker);
     expect(i, marker).toBeGreaterThan(-1);
     return i;
   };
+  const top = src.slice(at('className="np-top"'), at('id="player-view-panel-cover"'));
   const cover = src.slice(at('id="player-view-panel-cover"'), at('id="player-view-panel-words"'));
-  const words = src.slice(at('id="player-view-panel-words"'), at("One block for both views"));
-  const block = src.slice(at("One block for both views"));
+  const words = src.slice(at('id="player-view-panel-words"'), at('className="np-foot"'));
+  const foot = src.slice(at('className="np-foot"'), at("<PlayerMoreSheet"));
 
-  it("draws the cover large, with no words", () => {
-    expect(cover).toContain("size={340}");
+  it("draws the picture as large as its room, with its name and no words of the singing", () => {
+    expect(cover).toMatch(/<div ref=\{pictureRef\} className="np-picture overflow-hidden">\s*<PlayingPicture audio=\{audio\} large /);
+    expect(cover).toContain("np-name");
     expect(cover).not.toContain("<LiveCaptions");
+    // Whole, at its own shape: never wider than the screen nor taller than its room.
+    expect(css).toMatch(/width: min\(100cqw, calc\(100cqh \* var\(--ratio\)\)\);/);
   });
 
-  it("draws the words with only a small picture at their head", () => {
+  it("draws the words with only a small picture over them, in the top bar, which is the way back to it", () => {
     expect(words).toContain("<LiveCaptions");
-    expect(words).toContain("size={48}");
-    expect(words).not.toContain("size={340}");
+    expect(words).not.toContain("<PlayingPicture");
+    expect(top).toMatch(/onClick=\{\(\) => setPlayerView\("cover"\)\}[^>]*className="np-head tap-press"/);
+    expect(top).toMatch(/<span ref=\{smallRef\} className="np-small [^"]*">\s*<PlayingPicture audio=\{audio\} className/);
   });
 
   it("keeps every control in one block under both views", () => {
     for (const control of ["<PositionBar", "<PlayerTransport", "setLoopMode(", 'variant="option"', "setSleepMenu(true)", "<SaveOfflineNote"]) {
-      expect(block, control).toContain(control);
-      expect(cover, control).not.toContain(control);
-      expect(words, control).not.toContain(control);
+      expect(foot, control).toContain(control);
+      expect(top + cover + words, control).not.toContain(control);
     }
   });
 
   // 1.8, what round 8 A drew and the first build left out (the owner's "add
   // everything we left out", 2026-10-28): previous and next, Speed, Read and
-  // •••, with every control the player had where it was.
-  it("keeps the choices in their order, Speed and Read added: Loop, Speed, Ambience, the sleep timer, Read", () => {
-    const row = block.slice(block.indexOf("The choices under the controls"), block.indexOf("<PlayerMoreSheet"));
-    const order = ["setLoopMode(", 't("player.speed")', 'variant="option"', "setSleepMenu(true)", 't("player.read")'].map((m) => row.indexOf(m));
-    expect(order.every((at) => at > -1), String(order)).toBe(true);
+  // •••, with every control the player had where it was. From 2.2 Words is the
+  // first of the choices, and Read is the name itself and a row behind •••.
+  it("keeps the choices in their order: Words, Loop, Speed, Ambience, the sleep timer", () => {
+    const row = foot.slice(foot.indexOf('className="np-options"'));
+    const order = ['setPlayerView(words ? "cover" : "words")', "setLoopMode(", 't("player.speed")', 'variant="option"', "setSleepMenu(true)"].map((m) => row.indexOf(m));
+    expect(order.every((i) => i > -1), String(order)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
-    // Each an even share of one row, so five fit a 360px phone in any language.
-    expect(row).toContain('className="mt-5 grid grid-flow-col auto-cols-[minmax(0,1fr)] items-start gap-0.5"');
+    // Each an even share of one row, so five fit a 360px phone in any language, and the share is the word's whole room.
+    expect(css).toMatch(/\.np-options \{[^}]*grid-auto-columns: minmax\(0, 1fr\);/);
     const transport = read("components/player/Transport.tsx");
-    expect(transport).toContain("[overflow-wrap:anywhere] hyphens-auto");
-    // The share is the word's whole room (1.9): no side padding on a choice,
-    // and its word wraps at spaces, never balanced into a word that fits.
-    const option = transport.slice(transport.indexOf("export function optionClass"), transport.indexOf("export function SkipGlyph"));
-    expect(option).toContain(" px-0 ");
-    expect(option).not.toMatch(/\bpx-[1-9]|\bp-[1-9]|text-balance/);
+    expect(transport).toMatch(/export const optionClass|export function optionClass/);
+    expect(css.match(/\n\.np-option \{[^}]*\}/)![0]).not.toMatch(/padding|text-wrap/);
   });
 
-  it("puts ••• at the right of the top bar, opening a sheet over the player", () => {
-    const top = src.slice(src.indexOf("Top: put it away"), src.indexOf("The middle: the cover, or the words"));
-    expect(top).toMatch(/onClick=\{\(\) => setMoreMenu\(true\)\}\s*aria-label=\{t\("bible\.moreActions"\)\}\s*aria-haspopup="dialog"/);
-    expect(top).toContain("<More size={20} />");
-    expect(top).not.toContain('<span className="h-11 w-11 shrink-0" aria-hidden />');
+  it("makes a choice's word smaller before it would break in two, where the phone's letters are large", () => {
+    expect(src).toContain('style={{ "--of": options.length, "--longest": longestWord(options) } as CSSProperties}');
+    expect(src).toMatch(/const longestWord = \(words: readonly string\[\]\) => Math\.max\(/);
+    // By the row's own width over its choices and its longest word, never under 13px, and never over what the phone asks.
+    expect(css).toMatch(/@supports \(width: 1cqi\) \{\s*\.np-option-word \{\s*font-size: calc\(clamp\(13px, 100cqi \/ var\(--of\) \/ var\(--longest\) \/ 0\.6, 13px \* var\(--letters, 1\)\) \/ var\(--letters, 1\)\);/);
+  });
+
+  it("puts ••• at the end of the top bar, opening a sheet over the player", () => {
+    expect(top).toMatch(/onClick=\{\(\) => setMoreMenu\(true\)\} aria-label=\{t\("bible\.moreActions"\)\} aria-haspopup="dialog" className="ui-icon"/);
+    expect(top.indexOf("closeNowPlaying")).toBeLessThan(top.indexOf("setMoreMenu(true)"));
     // A sheet over the player: Escape and the back button are its own.
     expect(src).toContain("const covered = sleepMenu || moreMenu || (ambienceSheet.open && ambienceSheet.overPlayer);");
   });
 
-  it("holds in ••• what the player does that has no button in that corner, and Share", () => {
+  it("holds in ••• what the player does that has no button in that corner, Read and Share", () => {
     const more = read("components/player/PlayerMore.tsx");
-    const rows = ["<SaveOfflineRow", 't("player.sleep")', 't("ambience.title")', 't("common.share")'].map((m) => more.indexOf(m));
-    expect(rows.every((at) => at > -1), String(rows)).toBe(true);
+    const rows = ["<SaveOfflineRow", 't("player.read")', 't("player.sleep")', 't("ambience.title")', 't("common.share")'].map((m) => more.indexOf(m));
+    expect(rows.every((i) => i > -1), String(rows)).toBe(true);
     expect([...rows].sort((a, b) => a - b)).toEqual(rows);
     expect(more).toContain('<Sheet open={open} onClose={onClose} title={title} desktop layer="over-player">');
     // It goes first when a row opens another sheet.
@@ -87,25 +94,22 @@ describe("Now Playing: the cover and the words, never merged", () => {
     expect(read("components/player/SaveOffline.tsx")).toMatch(/onLeave\(\);\s*void save\(\);/);
   });
 
-  it("switches in the top bar, and remembers the choice", () => {
-    expect(src).toContain("<BarSwitch");
-    expect(src).toContain('t("player.viewCover")');
-    expect(src).toContain('t("player.viewWords")');
-    expect(src).toContain("onSelect={setPlayerView}");
+  it("switches by Words, lit while they show, and remembers the choice (lib/player/sheet.ts)", () => {
+    expect(foot).toMatch(/data-player-option="words"\s*aria-pressed=\{words\}/);
+    expect(foot).toContain("className={optionClass(words)}");
+    expect(foot).toContain('<OptionWord>{t("player.viewWords")}</OptionWord>');
   });
 
-  // The owner's note 3 of build 80, "the cover jumps": the two views
-  // cross-fade where they stand, so the cover stays exactly where it is both
-  // ways. Each view used to rise 0.75rem under transition-[opacity,transform],
-  // and Tailwind 4 draws translate-* with the `translate` property, which
-  // that list leaves out: the rise was a jump, not a move.
-  it("cross-fades the two views where they stand, so the cover never moves", () => {
-    const start = at("const panel = ");
-    const panel = src.slice(start, src.indexOf("\n", start));
-    expect(panel).toContain("transition-opacity");
-    expect(panel).toContain("motion-reduce:transition-none");
-    expect(panel).not.toMatch(/transition-\[|transition-transform|transition-all|translate/);
-    for (const view of [cover, words]) expect(view).not.toMatch(/translate-[xy]-/);
+  // The owner's note 3 of build 80, "the cover jumps": nothing is laid out
+  // anew as one view gives way to the other. Each part keeps its place and
+  // fades there, and the picture itself goes, drawn by the compositor
+  // (components/player/pictureFlight.ts), so it is never in two places.
+  it("fades each part where it stands, and only the picture goes from one place to the other", () => {
+    const fades = css.slice(css.indexOf(":is(.np-head, .np-art, .np-said, .np-words)"));
+    expect(fades).toMatch(/transition:\s*opacity [^;]*,\s*visibility [^;]*;/);
+    for (const t of css.match(/transition:[^;]*;/g) ?? []) expect(t).not.toMatch(/\b(width|height|top|left|margin|padding|inset)\b/);
+    const flight = read("components/player/pictureFlight.ts");
+    expect(flight).toContain("hides: [picture.current, small.current,");
   });
 });
 

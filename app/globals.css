@@ -347,8 +347,8 @@ html.is-native.has-now-playing {
 }
 
 /* The mini player draws in (1.8, the owner's pick B of r3-05, "the small
-   pill"): on a scroll down the card draws in to a pill over the tabs, 40px
-   tall, and comes back on a scroll up and at the top of every page
+   pill"): on a scroll down the card draws in to a smaller one over the tabs,
+   its pill, 40px tall, and comes back on a scroll up and at the top of every page
    (components/prayers/NowPlayingBar.tsx, lib/ui/scrollAway.ts). The room
    follows it, so no page leaves anything under it, full or drawn in: the
    pill, and on the web its own 6px pad, as above. At the very end of a page
@@ -500,6 +500,11 @@ html.is-native.has-now-playing .over-player {
    the ground and the card are held to its foot at the card's own height, so
    nothing in them moves when it does.
 
+   The picture is one for the two (2.2, N49): it goes from the card's start to
+   the pill's, smaller, on the ground's own curve and time, so the eye never
+   loses it. Its outer corners are the card's 14, and 10 once it is smaller,
+   which are the pill's.
+
    A face not shown is hidden once it has faded, so neither a tap nor a key
    reaches it. Solid, with no blur, for the reason the component gives. */
 .mini-player {
@@ -523,6 +528,33 @@ html.is-native.has-now-playing .over-player {
 [data-mini-player][data-drawn] .mini-player-card {
  transform: scale(var(--mini-player-sx, 0.32), 0.7143);
 }
+.mini-player-picture {
+ position: absolute;
+ inset-inline-start: 0;
+ bottom: 0;
+ width: calc(3.5rem * var(--ratio, 1));
+ height: 3.5rem;
+ overflow: hidden;
+ border-start-start-radius: 14px;
+ border-end-start-radius: 14px;
+ pointer-events: none;
+ transform-origin: 0 100%;
+ transition: transform var(--reader-turn) var(--reader-away-ease);
+ will-change: transform;
+}
+html[dir="rtl"] .mini-player-picture {
+ transform-origin: 100% 100%;
+}
+[data-mini-player][data-drawn] .mini-player-picture {
+ transform: translateX(var(--mini-player-dx, 0px)) scale(0.7143);
+}
+/* What opens the player reaches under the picture, which lies over it. */
+.mini-player-opens {
+ padding-inline-start: calc(3.5rem * var(--ratio, 1) + 12px);
+}
+.mini-player-pill .mini-player-opens {
+ padding-inline-start: calc(2.5rem * var(--ratio, 1) + 10px);
+}
 .mini-player-ground {
  opacity: 1;
  transition:
@@ -544,7 +576,8 @@ html.is-native.has-now-playing .over-player {
 .mini-player-card,
 [data-mini-player][data-drawn] .mini-player-pill {
  opacity: 1;
- visibility: visible;
+ /* Never `visible` of its own: beside the full player, and under a page that is the player, the whole of it is hidden. */
+ visibility: inherit;
  pointer-events: auto;
 }
 .mini-player-card {
@@ -575,6 +608,7 @@ html.is-native.has-now-playing .over-player {
   opacity calc(var(--reader-turn) * 0.46) var(--reader-away-ease) calc(var(--reader-turn) * 0.26),
   visibility 0s;
 }
+:where([data-motion="reduce"]) .mini-player-picture,
 :where([data-motion="reduce"]) .mini-player-ground,
 :where([data-motion="reduce"]) [data-mini-player][data-drawn] .mini-player-ground,
 :where([data-motion="reduce"]) .mini-player-card,
@@ -596,9 +630,12 @@ html.is-native.has-now-playing .over-player {
  pointer-events: none;
  transition: opacity var(--reader-turn) var(--reader-away-ease);
 }
+/* In the apps its foot is the tabs' own line, drawn once more: between the two a hair of the page showed on a screen whose
+   dots fall between theirs. */
 html.is-native .mini-player-seat {
- bottom: -8px;
- height: calc(1.75rem + 8px);
+ bottom: -9px;
+ height: calc(1.75rem + 9px);
+ border-bottom: 1px solid var(--line);
  background-image: linear-gradient(to top, var(--color-night) 8px, transparent);
 }
 [data-mini-player][data-drawn] .mini-player-seat {
@@ -1874,14 +1911,10 @@ html.foot-handover::view-transition-old(foot-player) {
    the music player opening more smooth"; components/player/NowPlayingSheet.tsx).
    While anything is loaded it is built and drawn closed, and a tap only
    slides it. Closed it is unseen, once its slide down has run, and seen at
-   once as it opens. While the mini player's picture flies up into the cover's
-   place, the cover waits unseen and is shown in the frame the copy lands. */
+   once as it opens. Its picture's own way: components/player/pictureFlight.ts. */
 .now-playing-closed {
  visibility: hidden;
  transition: visibility 0s linear 380ms;
-}
-[data-now-playing][data-carrying] [data-carry-to] img {
- visibility: hidden;
 }
 /* The mini player stays under Now Playing while it is open (Updates 98h): a
    phone's sheet covers it; a wide screen's panel docks beside the dimmed

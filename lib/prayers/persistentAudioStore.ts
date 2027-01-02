@@ -73,10 +73,14 @@ export type AudioSnapshot = {
   playing: boolean;
   currentTime: number;
   duration: number;
+  /** How long it is by its own record, in seconds, or 0: said while the file has not said it itself (2.2, N49). */
+  seconds: number;
   volume: number;
   loopMode: LoopMode;
-  /** The picture Now Playing shows (1.7). */
+  /** The picture of what plays, square (1.7): the lock screen's too. */
   art: string | null;
+  /** The same picture whole, four wide by five high, where there is one (2.2, N49: a chant's icon, lib/chants/wholeIcon.ts). */
+  icon: string | null;
   /** A bundled picture shown when `art` cannot load (1.7): a read-aloud
    *  cover is on the website, and an app with no signal shows the plate. */
   artFallback: string | null;
@@ -105,11 +109,13 @@ let snapshot: AudioSnapshot = {
   playing: false,
   currentTime: 0,
   duration: 0,
+  seconds: 0,
   // The level kept on this device, from the first frame after the page wakes
   // (the server's snapshot stays full; useSyncExternalStore moves between them).
   volume: typeof window === "undefined" ? 1 : keptLevel(),
   loopMode: "off",
   art: null,
+  icon: null,
   artFallback: null,
   captions: null,
   rtl: false,
@@ -368,12 +374,19 @@ export function setTrack(
     title?: string;
     artist?: string;
     art?: string;
+    /** The same picture whole, as the player shows it. */
+    icon?: string;
     /** Shown when `art` cannot load. */
     artFallback?: string;
     /** The picture's real size, for the lock screen: "1024x1024". */
     artSize?: string;
     captions?: CaptionSource;
     rtl?: boolean;
+    /**
+     * How long it is by its own record: the player's line says it from the
+     * first frame, before the recording has loaded and when it cannot.
+     */
+    seconds?: number;
     /**
      * How fast it plays (1.8): the reader's speed for the Bible read aloud
      * (lib/player/speed.ts). A new track that does not ask plays as recorded,
@@ -403,12 +416,14 @@ export function setTrack(
       title: opts.title ?? null,
       artist: opts.artist ?? null,
       art: opts.art ?? null,
+      icon: opts.icon ?? null,
       artFallback: opts.artFallback ?? null,
       captions: opts.captions ?? null,
       rtl: opts.rtl ?? false,
       rate,
       currentTime: 0,
       duration: 0,
+      seconds: opts.seconds ?? 0,
     });
   } else {
     // Refresh what the consumer passed: a remount keeps the playback.
@@ -418,9 +433,11 @@ export function setTrack(
       title: opts.title ?? snapshot.title,
       artist: opts.artist ?? snapshot.artist,
       art: opts.art ?? snapshot.art,
+      icon: opts.icon ?? snapshot.icon,
       artFallback: opts.artFallback ?? snapshot.artFallback,
       captions: opts.captions ?? snapshot.captions,
       rtl: opts.rtl ?? snapshot.rtl,
+      seconds: opts.seconds ?? snapshot.seconds,
       rate: opts.rate !== undefined ? clampRate(opts.rate) : snapshot.rate,
     });
   }
@@ -566,12 +583,14 @@ export function unload(): void {
     title: null,
     artist: null,
     art: null,
+    icon: null,
     artFallback: null,
     captions: null,
     rtl: false,
     playing: false,
     currentTime: 0,
     duration: 0,
+    seconds: 0,
     sleep: { kind: "off" },
     failed: false,
   });
@@ -601,9 +620,11 @@ const SERVER_SNAPSHOT: AudioSnapshot = {
   playing: false,
   currentTime: 0,
   duration: 0,
+  seconds: 0,
   volume: 1,
   loopMode: "off",
   art: null,
+  icon: null,
   artFallback: null,
   captions: null,
   rtl: false,

@@ -295,6 +295,7 @@ async function playPart(i: number): Promise<ListenStart> {
     artFallback: cover.fallback,
     artSize: cover.size ?? undefined,
     captions: verseCaptions(manifest),
+    seconds: manifest.seconds,
     rate: readSpeed(),
   });
   setLoopMode("off");

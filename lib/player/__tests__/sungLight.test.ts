@@ -86,7 +86,9 @@ describe("the words in every look", () => {
   });
 
   it("stands on the page's own colour in the player too: nothing washed or blurred behind the words", () => {
-    expect(SHEET).toContain('"dark-island absolute inset-0 flex flex-col overflow-hidden bg-');
-    expect(SHEET).not.toMatch(/gradient\(|blur\(|<canvas|filter:/);
+    expect(SHEET).toContain('className="np-panel dark-island no-scrollbar"');
+    const face = code("components/player/now-playing.css");
+    expect(face).toMatch(/\.np-panel \{[^}]*background: var\(--page\);\s*color: var\(--ink\);/);
+    for (const own of [SHEET, face]) expect(own).not.toMatch(/gradient\(|blur\(|<canvas|filter:/);
   });
 });

@@ -18,10 +18,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ChantPage } from "@/components/chants/ChantPage";
 import { MessagesProvider } from "@/components/i18n/MessagesProvider";
 import { CHANT_DOOR_EVENT, CHANT_DOORS, chantDoorAddress, chantDoorFromHash, keepChantDoor } from "@/lib/chants/doors";
-import { canCome, foldToSinging, setBack, setWordsBack } from "@/lib/chants/fold";
+import { canCome, foldToSinging } from "@/lib/chants/fold";
 import { chantBySlug, chantIndex, indexRow } from "@/lib/chants/registry.server";
 import { getMessages } from "@/lib/i18n";
 import { shouldShowBack } from "@/lib/nav/backBar";
+import { setBack, setWordsBack } from "@/lib/ui/fly";
 
 type ProviderProps = Parameters<typeof MessagesProvider>[0];
 const css = fs.readFileSync("components/chants/chant-page.css", "utf8");
@@ -137,7 +138,7 @@ describe("a chant's page at rest (2.2, N49)", () => {
     // In the icon's box stands the icon alone. Its name stood on its foot until 2.2, across the saint's hands.
     expect(html).toMatch(/<div data-cover="img" data-carry-into="chant:psalm-135" class="[^"]*chant-picture"><img [^>]*\/><\/div>/);
     // The whole picture, never a square of it, asked for first, and waited for by a page switch.
-    expect(html).toMatch(/<img src="\/audio\/art\/whole\/david\.v1\.webp"[^>]* loading="eager" fetchPriority="high"/);
+    expect(html).toMatch(/<img src="\/covers\/chants\/david\.v1\.webp"[^>]* loading="eager" fetchPriority="high"/);
     expect(html.match(/class="ui-full/g)).toHaveLength(1);
   });
 
@@ -162,15 +163,32 @@ describe("a chant's page at rest (2.2, N49)", () => {
     expect(firstFrame("paschal-canon", "en")).toMatch(/<span class="chant-language text-quiet">English<\/span>/);
   });
 
-  it("reads as the page's own text: the words have no box and no fade before the chant is begun", () => {
+  it("reads as the page's own text: the words have no box of their own before the chant is begun", () => {
     const words = rule('.chant-screen:not([data-begun]) [data-sung-look="page"]');
     expect(words).toContain("overflow: visible;");
     expect(words).toContain("mask-image: none;");
   });
 
+  it("fades the words out above Play, as they fade over the player while it sings, and the last of them stands clear of it", () => {
+    const ground = rule(".chant-screen:not([data-begun]) .chant-dock::before");
+    const over = Number(/--over: (\d+)px;/.exec(rule(".chant-screen:not([data-begun]) .chant-dock"))![1]);
+    const fade = [...ground.matchAll(/mask-image: linear-gradient\(180deg, transparent 0, #000 (\d+)px\);/g)].map((m) => Number(m[1]));
+    // Said twice, for the phones that know it by its older name alone.
+    expect(fade).toHaveLength(2);
+    expect(fade[0]).toBe(fade[1]);
+    // As deep as the fade over the words that are sung, and gone before the button.
+    const sung = fs.readFileSync("components/player/sung-words.css", "utf8");
+    expect(sung).toContain(`#000 calc(100% - ${fade[0]}px), transparent 100%`);
+    expect(over - fade[0]).toBe(8);
+    expect(rule(".chant-dock")).toContain("padding-top: var(--over, calc(var(--spacing) * 5));");
+    // The ground begins where the room over the button does, and takes no touch.
+    expect(ground).toContain("inset: 0 0 calc(-12px - env(safe-area-inset-bottom, 0px));");
+    expect(ground).toContain("pointer-events: none;");
+  });
+
   it("gives the icon the height the screen has left, and no part of it is taken off at any size", () => {
     expect(rule(".chant-picture")).toContain("aspect-ratio: 4 / 5;");
-    expect(rule(".chant-picture")).toMatch(/height: clamp\(160px, calc\(var\(--screen\) - 200px - 158px \* var\(--letters, 1\)\)/);
+    expect(rule(".chant-picture")).toMatch(/height: clamp\(140px, calc\(var\(--screen\) - 224px - 158px \* var\(--letters, 1\)\)/);
     // The bar at the top is solid here: no face stands under its buttons.
     expect(route).not.toMatch(/<MobileTopBar[^>]*\boverlay\b/);
   });
@@ -331,10 +349,23 @@ describe("the fold to the singing (2.2, N49)", () => {
     // The button's two ends turn round as it closes, a paint of two small squares; nothing else is laid out or drawn again.
     const keys = [...fold.matchAll(/\.animate\(\s*\[([^\]]*)\]/g)].flatMap(([, frames]) => [...frames.matchAll(/[{,]\s*([a-zA-Z]+):/g)].map((m) => m[1]));
     expect(keys.length).toBeGreaterThan(10);
-    expect([...new Set(keys)].sort()).toEqual(["borderRadius", "offset", "opacity", "transform", "transformOrigin"]);
+    expect([...new Set(keys)].sort()).toEqual(["borderRadius", "offset", "opacity", "transform"]);
+    // What it brings, and the picture's own flight, are the shared ones (lib/ui/fly.ts; lib/ui/__tests__/fly.test.ts).
+    expect(fold).toContain("const bring = (el: Element, back: string) => bringIn(el, back, FOLD_MS);");
+    expect(fold).toContain("flyPicture(");
     // Every copy it lays goes when its own movement ends, or is stopped.
     expect(fold).toMatch(/run\.finished\.then\(gone, gone\);/);
     expect(fold.match(/document\.body\.appendChild/g)).toHaveLength(1);
+  });
+
+  it("takes the button's middle away before it is a stroke under the round Play, and brings the mark and the controls once it is round", () => {
+    const fold = fs.readFileSync("lib/chants/fold.ts", "utf8");
+    // Photographed: a layer scaled to under a quarter of its height is drawn longer than it is, for two or three frames.
+    expect(fold).toContain("const met = Math.max(0, 1 - high / 4 / (from.width - high));");
+    expect(fold).toContain("middle.animate([{ opacity: 1 }, { opacity: 1, offset: met }, { opacity: 0, offset: met }, { opacity: 0 }], way);");
+    // The mark is one element in every state of Play: an animation on one React replaces is lost with it.
+    expect(fold).toContain(".dock-mid > .bg-accent > [data-mark]");
+    expect(fs.readFileSync("components/player/Transport.tsx", "utf8").match(/<span data-mark\b/g)).toHaveLength(1);
   });
 
   it("keeps the two parts of the head where a phone can show them: the icon 48 wide at the corner, the name beside it", () => {

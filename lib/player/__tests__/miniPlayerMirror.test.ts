@@ -49,6 +49,7 @@ function physical(src: string): { cls: string; line: string }[] {
 
 describe("the mini player in Arabic", () => {
   const src = fs.readFileSync(path.join(ROOT, FILE), "utf8").replace(/\r\n/g, "\n");
+  const css = fs.readFileSync(path.join(ROOT, "app/globals.css"), "utf8");
 
   it("places nothing by left or right, but the pill centred the same in both directions", () => {
     const found = physical(src).filter((f) => !(f.cls === "left-1/2" && f.line.includes("-translate-x-1/2")));
@@ -56,8 +57,14 @@ describe("the mini player in Arabic", () => {
   });
 
   it("pads its card at its start and end, and sets the track's name from its start", () => {
-    expect(src).toMatch(/className="mini-player-card [^"]*\bps-2 pe-1\.5\b/);
-    expect(src).toMatch(/onClick=\{\(\) => openNowPlaying\(\)\}[\s\S]{0,120}className="tap-press flex min-w-0 flex-1 items-center gap-3 text-start"/);
+    // Its picture stands at the start edge and its words after it (2.2, N49): the room for it is the opener's own, at its start.
+    expect(src).toMatch(/className="mini-player-card [^"]*\bpe-2\b/);
+    expect(src).toMatch(/const OPENS = "mini-player-opens tap-press [^"]*\btext-start\b/);
+    expect(src.match(/className=\{OPENS\}/g)).toHaveLength(4);
+    expect(css).toMatch(/\.mini-player-opens \{\s*padding-inline-start: /);
+    expect(css).toMatch(/\.mini-player-picture \{[^}]*inset-inline-start: 0;[^}]*border-start-start-radius: 14px;\s*border-end-start-radius: 14px;/);
+    // It shrinks towards the edge it stands at, in both directions.
+    expect(css).toMatch(/html\[dir="rtl"\] \.mini-player-picture \{\s*transform-origin: 100% 100%;/);
   });
 
   it("draws its play marks centred, with no nudge that Arabic would read as a side", () => {
@@ -66,7 +73,10 @@ describe("the mini player in Arabic", () => {
     // and checkMock measured the mark 2px off its mirror (build 89 drew the
     // reader's dock the same way: components/ui/icons/Play.tsx, `centered`).
     expect(code(src)).not.toMatch(/<Play\b[^>]*translate-x/);
-    expect(code(src).match(/<Play size=\{(?:22|16)\} centered \/>/g)).toHaveLength(2);
+    // Its one button is the ring's (components/player/PlayRing.tsx).
+    const ring = fs.readFileSync(path.join(ROOT, "components/player/PlayRing.tsx"), "utf8");
+    expect(code(ring)).toContain("<Play size={mark} centered />");
+    expect(physical(ring)).toEqual([]);
   });
 
   it("reads a class placed by a side, and passes one placed by start or end: the reading is not broken", () => {

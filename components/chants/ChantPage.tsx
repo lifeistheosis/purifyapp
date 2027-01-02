@@ -23,6 +23,7 @@ import type { Chant, ChantIndexRow, ChantVariant } from "@/lib/chants/types";
 import { warmChantWords } from "@/lib/chants/wordFaces";
 import { useWordsPrefs } from "@/lib/chants/wordsPrefs";
 import { useOwnPlayer } from "@/lib/player/pagePlayer";
+import { openNowPlaying } from "@/lib/player/sheet";
 import { usePersistentAudio } from "@/lib/prayers/persistentAudioStore";
 import { movePage } from "@/lib/ui/inPageMove";
 
@@ -88,7 +89,7 @@ export function ChantPage({ chant, row, related }: { chant: Chant; row: ChantInd
     variant: indexVariant,
     lines: variant.lines,
     timing: variant.clearedTiming,
-    coverSrc: chant.cover?.src,
+    cover: chant.cover,
     open: false,
   });
   // A chant opened by the player's previous or next plays as it arrives, once, and the address loses its "play" so a
@@ -165,7 +166,7 @@ export function ChantPage({ chant, row, related }: { chant: Chant; row: ChantInd
       if (part !== "words") openChantDoor("words");
     });
     if (!wasPlaying || !next || !nextIndex || availabilityFor(chant.slug, nextIndex) !== "playable") return;
-    playChant({ slug: chant.slug, title, variant: nextIndex, lines: next.lines, timing: next.clearedTiming, coverSrc: chant.cover?.src, prefs, open: false });
+    playChant({ slug: chant.slug, title, variant: nextIndex, lines: next.lines, timing: next.clearedTiming, cover: chant.cover, prefs, open: false });
   };
 
   const openDoor = (next: ChantDoor) => {
@@ -184,8 +185,12 @@ export function ChantPage({ chant, row, related }: { chant: Chant; row: ChantInd
       <div ref={screen} className="chant-screen" data-begun={begun ? "" : undefined}>
         <div className="chant-side">
           <header className="chant-head">
-            {/* Whole, and carried from where it was pressed: the Chants home's icon, or its tile on the wall. */}
-            <ChantIcon cover={chant.cover} size="whole" first carryInto={chantCarry(chant.slug)} className="chant-picture" />
+            {/* Whole, and carried from where it was pressed: the Chants home's icon, or its tile on the wall. In its corner
+                a finger on it opens the full player, and it goes up into it; the player's own button says so to a keyboard
+                and a screen reader (ChantPlay.tsx, .dock-open). */}
+            <ChantIcon cover={chant.cover} size="whole" first carryInto={chantCarry(chant.slug)} smallOfWhatPlays={begun} className="chant-picture">
+              {play.loaded ? <button type="button" tabIndex={-1} aria-hidden onClick={() => openNowPlaying()} className="chant-picture-opens" /> : null}
+            </ChantIcon>
             <div data-chant-control="name" className="chant-said">
               {/* New in the library, until the reader has been here (build 102 note 5). */}
               <NewOnPage className="chant-new" />

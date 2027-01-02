@@ -329,7 +329,7 @@ export function SaveOfflineMark({
 
   if (look === "saving" || look === "waiting") {
     return (
-      <span role="img" aria-label={label} className={cn(box, look === "waiting" ? "text-paper/50" : "text-paper")}>
+      <span role="img" aria-label={label} className={cn(box, look === "waiting" ? "text-quiet" : "text-ink")}>
         <svg width={24} height={24} viewBox="0 0 24 24" aria-hidden>
           <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeOpacity={0.2} strokeWidth={2} />
           <circle
@@ -355,7 +355,7 @@ export function SaveOfflineMark({
         onClick={onClick}
         aria-expanded={expanded}
         aria-label={label}
-        className={cn(box, "text-paper hover:bg-paper/[0.06]")}
+        className={cn(box, "text-ink hover:bg-fill")}
       >
         <svg width={23} height={23} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <circle cx="12" cy="12" r="9" />
@@ -374,11 +374,11 @@ export function SaveOfflineMark({
         size
           ? cn("tap-press inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full ps-3 pe-2.5 motion-safe:transition-colors", className)
           : box,
-        "text-paper/80 hover:bg-paper/[0.06] hover:text-paper",
+        "text-quiet hover:bg-fill hover:text-ink",
       )}
     >
       {size ? (
-        <span data-save-size="" className="font-sans text-caption tabular-nums text-paper/70">
+        <span data-save-size="" className="font-sans text-caption tabular-nums">
           {size}
         </span>
       ) : null}
@@ -581,16 +581,17 @@ export function SaveOfflineNote({ src, className }: { src: string | null; classN
   const [kept, setKept] = useState<NoteLine | null>(line);
   if (line && (line.words !== kept?.words || line.acts.join() !== kept.acts.join())) setKept(line);
   const shown = line ?? kept;
-  const action = "tap-press hit-44 shrink-0 px-1 font-semibold text-paper/85 underline-offset-4 hover:underline";
+  const action = "tap-press hit-44 shrink-0 px-1 font-semibold text-ink underline-offset-4 hover:underline";
 
   return (
     <div role="status" data-saved-line={line ? "speaks" : "silent"} className={cn("h-5 min-w-0", className)}>
       <p
         aria-hidden={line ? undefined : true}
         className={cn(
-          "flex h-full min-w-0 items-center justify-center gap-x-2 whitespace-nowrap text-center font-sans text-caption leading-5 text-paper/60",
+          "flex h-full min-w-0 items-center justify-center gap-x-2 whitespace-nowrap text-center font-sans text-caption leading-5 text-quiet",
           line
-            ? "visible opacity-100 motion-safe:[transition:opacity_var(--duration-fast)_var(--ease-house),visibility_0s]"
+            ? // As its player is, never by its own word: the player stands built while it is closed, and would show it through.
+              "[visibility:inherit] opacity-100 motion-safe:[transition:opacity_var(--duration-fast)_var(--ease-house),visibility_0s]"
             : "invisible opacity-0 motion-safe:[transition:opacity_var(--duration-fast)_var(--ease-house),visibility_0s_linear_var(--duration-fast)]",
         )}
       >

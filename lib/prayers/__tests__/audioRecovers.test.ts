@@ -17,6 +17,8 @@
 // while `net.up` is false, as a phone's does, and stays failed until it is
 // told to load again, as a phone's does.
 
+import fs from "node:fs";
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const net = { up: true };
@@ -216,5 +218,38 @@ describe("a recording that loads", () => {
     await pass();
     expect(el().loads).toBe(loads);
     expect(store.getAudioSnapshot()).toMatchObject({ playing: true, failed: false });
+  });
+});
+
+// From 2.2 (N49) the full player's line of time says the whole length in its first frame, and its picture is the chant's
+// icon whole. Both come with the tap: the recording answers later, and with no signal it never does.
+describe("what is known of a recording before it has loaded", () => {
+  it("is kept with it: its length by its own record, and its icon whole beside the small one", () => {
+    store.setTrack(SRC, { title: "Psalm 135", art: "/audio/art/david.v2.webp", icon: "/covers/chants/david.v1.webp", seconds: 254.3 });
+    expect(store.getAudioSnapshot()).toMatchObject({ duration: 0, seconds: 254.3, art: "/audio/art/david.v2.webp", icon: "/covers/chants/david.v1.webp" });
+    // The words come after it, by the same address, and take neither away.
+    store.setTrack(SRC, { captions: { lines: [] } as never });
+    expect(store.getAudioSnapshot()).toMatchObject({ seconds: 254.3, icon: "/covers/chants/david.v1.webp" });
+  });
+
+  it("never passes to the next recording, nor stays when it is put away", () => {
+    store.setTrack(SRC, { icon: "/covers/chants/david.v1.webp", seconds: 254.3 });
+    store.setTrack("https://audio.purifyapp.net/chants/psalm-117/ar.mp3");
+    expect(store.getAudioSnapshot()).toMatchObject({ seconds: 0, icon: null });
+    store.setTrack(SRC, { icon: "/covers/chants/david.v1.webp", seconds: 254.3 });
+    store.unload();
+    expect(store.getAudioSnapshot()).toMatchObject({ src: null, seconds: 0, icon: null });
+  });
+
+  it("is handed over by every way a recording starts, and read by the player's line until the file has said it", () => {
+    for (const [file, says] of [
+      ["lib/chants/play.ts", "seconds: req.variant.audio.durationSec,"],
+      ["lib/readAloud/play.ts", "seconds: manifest?.seconds,"],
+      ["lib/listen/play.ts", "seconds: timings?.seconds,"],
+      ["lib/readings/listen.ts", "seconds: manifest.seconds,"],
+    ]) {
+      expect(fs.readFileSync(file, "utf8"), file).toContain(says);
+    }
+    expect(fs.readFileSync("components/player/NowPlayingSheet.tsx", "utf8")).toContain("duration={audio.duration || audio.seconds}");
   });
 });

@@ -34,9 +34,9 @@ describe("Now Playing's words leave as they stand", () => {
     expect(SHEET).toContain("const [clockOpen, setClockOpen] = useState(open);");
     expect(SHEET).toContain("if (open && !clockOpen) setClockOpen(true);");
     // Off only after the slide (380ms and a frame's margin); at once with Purify's motion off.
-    expect(SHEET).toContain("const SLIDE_MS = 380;");
+    expect(fs.readFileSync(path.join(ROOT, "components/player/pictureFlight.ts"), "utf8")).toContain("export const SLIDE_MS = 380;");
     expect(SHEET).toMatch(/if \(open \|\| !clockOpen\) return;\s*const id = window\.setTimeout\(\(\) => setClockOpen\(false\), still\(\) \? 0 : SLIDE_MS \+ 60\);\s*return \(\) => window\.clearTimeout\(id\);/);
     // And the slide is that long.
-    expect(SHEET).toContain("transition-transform duration-[380ms] ease-[var(--ease-house)]");
+    expect(fs.readFileSync(path.join(ROOT, "components/player/now-playing.css"), "utf8")).toContain("transition: transform 380ms var(--ease-house);");
   });
 });

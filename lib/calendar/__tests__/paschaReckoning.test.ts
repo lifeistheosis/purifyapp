@@ -163,6 +163,7 @@ describe("every place a reader sees counts from the reader's own Pascha", () => 
     featuredFor: 4,
     seasonNow: 3,
     chantsHome: 4,
+    inHolyWeek: 2,
     candleLight: 3,
     churchDayLine: 3,
     dayLead: 3,

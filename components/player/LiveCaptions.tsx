@@ -364,7 +364,7 @@ export const LiveCaptions = memo(function LiveCaptions({
     >
       <ol
         dir={rtl ? "rtl" : undefined}
-        className={look === "stage" ? "pb-10" : cn(look === "page" ? "pt-5" : "pt-9", footer ? "pb-2" : "pb-24")}
+        className={look === "stage" ? "pb-10" : cn("pt-5", footer ? "pb-2" : "pb-24")}
       >
         {source.map((line, i) => (
           <Line

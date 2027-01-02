@@ -81,12 +81,13 @@ describe("a chant is never sped up", () => {
     const sheet = read("components/player/NowPlayingSheet.tsx");
     const at = sheet.indexOf('t("player.speed")');
     expect(at).toBeGreaterThan(-1);
-    const guard = sheet.lastIndexOf('{playing?.kind === "chapter" ? (', at);
+    expect(sheet).toContain('const spoken = playing?.kind === "chapter";');
+    const guard = sheet.lastIndexOf("{spoken ? (", at);
     expect(guard).toBeGreaterThan(-1);
     // Nothing closes the guard between it and the Speed button.
     expect(sheet.slice(guard, at)).not.toContain(") : null}");
     // Its name for a screen reader, and its word under the mark (rec 80, player.option.*).
     expect(sheet.match(/t\("player\.speed"\)/g)?.length).toBe(1);
-    expect(sheet.match(/t\("player\.option\.speed"\)/g)?.length).toBe(1);
+    expect(sheet.match(/<OptionWord>\{t\("player\.option\.speed"\)\}/g)?.length).toBe(1);
   });
 });

@@ -4,7 +4,8 @@
   "title": "The Prayer Rope Anthem",
   "kind": "hymn",
   "when": {
-    "anytime": true
+    "anytime": true,
+    "fast": true
   },
   "about": {
     "what": "The English Prayer Rope Anthem is a contemporary Orthodox chant for the prayer rope, sung knot by knot as the rope is told. Verse by verse it lifts the rope's short prayers: to the Holy Trinity, to the Lord Jesus, to the Most Holy Theotokos, to St John the Baptist, and to all the saints and holy angels, each closing on the same refrain.",
@@ -21,7 +22,7 @@
   },
   "cover": {
     "src": "/audio/art/anthem.jpg",
-    "whole": "/audio/art/whole/trinity.v1.webp",
+    "whole": "/covers/chants/trinity.v1.webp",
     "alt": "The Holy Trinity, the three angels at Abraham's table",
     "credit": "St Andrei Rublev, The Holy Trinity, early 15th century, Tretyakov Gallery. Public domain."
   },
@@ -118,7 +119,7 @@
           "text": "As I say the prayer more, my enemy will lose the war."
         }
       ],
-      "wordsSource": "Taken down from the recording; no printed text of the anthem is known. On 2026-11-11 every line was checked against the singing by a speech model (Whisper large-v3, run on our own machine, nothing sent anywhere), and every line is sung as written."
+      "wordsSource": "Taken down from the recording, line by line. No printed text of the anthem is known."
     },
     {
       "id": "fr",
@@ -234,7 +235,7 @@
           "en": "As I say the prayer more, my enemy will lose the war."
         }
       ],
-      "wordsSource": "The words shared with the recording by BOX on the Purify Discord. On 2026-11-11 every line was checked against the singing by a speech model (Whisper large-v3, run on our own machine, nothing sent anywhere), and every line is sung as written.",
+      "wordsSource": "The words shared with the recording by BOX on the Purify Discord. Every line is sung as written.",
       "translation": {
         "kind": "parallel",
         "title": "The English Prayer Rope Anthem, line for line"
@@ -347,7 +348,7 @@
           "translit": "Bi-takrariha l-kathir sawfa aghlibu sh-shirrir."
         }
       ],
-      "wordsSource": "The words as sung, taken down from the recording. They began as an automatic transcription, which a reader who knows Arabic told us had wrong words; each line was then heard again against the singing by a speech model (Whisper large-v3, 2026-11-29), and three lines are mended. No printed text of the anthem is known. The transliteration is ours."
+      "wordsSource": "Taken down from the recording; a few words are the nearest we can hear. No printed text of the anthem is known. The transliteration is ours."
     }
   ]
 }

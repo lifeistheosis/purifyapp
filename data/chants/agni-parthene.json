@@ -4,7 +4,7 @@
   "title": "Agni Parthene",
   "cover": {
     "src": "/audio/art/vladimir.v2.jpg",
-    "whole": "/audio/art/whole/vladimir.v1.webp",
+    "whole": "/covers/chants/vladimir.v1.webp",
     "alt": "The Theotokos of Vladimir: the Mother of God and the Child, cheek to cheek",
     "credit": "The Theotokos of Vladimir, 12th century, Tretyakov Gallery. Public domain."
   },
@@ -291,7 +291,7 @@
           "en": "Rejoice, unwedded Bride."
         }
       ],
-      "wordsSource": "St Nectarios's Greek, as his Theotokarion (1905) prints it and Wikisource gives it. Heard line by line on 2026-11-29 by a speech model (Whisper large-v3, run on our own machine, nothing sent anywhere): all twenty-four lines in their order, each followed by the refrain. Sung Greek is heard only in part, so each line shows the printed line the singing follows. The transliteration and the English are ours.",
+      "wordsSource": "St Nectarios's Greek, as his Theotokarion (1905) prints it and Wikisource gives it. All twenty-four lines are sung, in their order, each followed by the refrain. The transliteration and the English are ours.",
       "translation": {
         "kind": "ours",
         "title": "Purify's English, line for line"

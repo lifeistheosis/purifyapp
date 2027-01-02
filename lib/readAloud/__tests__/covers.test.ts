@@ -213,10 +213,11 @@ describe("every cover picture", () => {
     // (lib/reading/__tests__/coverArt.test.ts); from 2.0 share/, the larger
     // copies a shared picture draws (lib/share/__tests__/largePictures.test.ts);
     // and from 2.1 scenes/, the old photographs behind a saint's story
-    // (lib/today/__tests__/scenes.test.ts).
+    // (lib/today/__tests__/scenes.test.ts); from 2.2 chants/, the chants' icons
+    // whole (lib/chants/__tests__/cover.test.ts).
     const dir = path.join(ROOT, "public", "covers");
     const entries = fs.readdirSync(dir, { withFileTypes: true });
-    expect(entries.filter((e) => e.isDirectory()).map((e) => e.name).sort()).toEqual(["authors", "councils", "feelings", "saints", "scenes", "share"]);
+    expect(entries.filter((e) => e.isDirectory()).map((e) => e.name).sort()).toEqual(["authors", "chants", "councils", "feelings", "saints", "scenes", "share"]);
     // Each picture also has its AVIF beside it (1.7.2, scripts/covers-avif.mjs), and nothing else is there.
     const onDisk = entries.filter((e) => e.isFile()).map((e) => `/covers/${e.name}`);
     const files = figures.map(([, f]) => f.file);

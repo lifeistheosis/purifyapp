@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
 import { Sheet } from "@/components/ui/Sheet";
+import { Book } from "@/components/ui/icons/Book";
 import { Check } from "@/components/ui/icons/Check";
 import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { Sound } from "@/components/ui/icons/Sound";
@@ -26,7 +28,8 @@ import { SaveOfflineRow } from "./SaveOffline";
  * corner, each in words: Save for offline (a chapter of the Bible, in the
  * apps), the sleep timer and Ambience, each opening its own sheet as it does
  * from the row under the controls, and Share, the page of what is playing.
- * Nothing moved here: every control under the controls is still there. The
+ * Read, its page, has been a row here since 2.2 (N49): over the picture its
+ * name opens it, and over the words there is no other way to it. The
  * Voice row of build 95 note 25 went with the phone's voices (his word of
  * 2026-11-16: Heart, the one prerecorded voice, and nothing to choose).
  *
@@ -38,6 +41,8 @@ export function PlayerMoreSheet({
   onClose,
   title,
   src,
+  read,
+  onRead,
   share,
   onSleep,
 }: {
@@ -46,6 +51,9 @@ export function PlayerMoreSheet({
   /** What is playing: the sheet's name, and what Share says. */
   title: string;
   src: string | null;
+  /** Its page, where it has got to (lib/player/steps.ts readHref), or null for none; and what its row does first. */
+  read: string | null;
+  onRead: (href: string) => void;
   /** The page of what is playing, for Share (lib/player/steps.ts shareHref), or null for none. */
   share: string | null;
   /** Open the sleep timer's own sheet. */
@@ -79,6 +87,13 @@ export function PlayerMoreSheet({
     <Sheet open={open} onClose={onClose} title={title} desktop layer="over-player">
       <div className="ui-group">
         <SaveOfflineRow src={src} onLeave={onClose} />
+        {read ? (
+          <Link href={read} onClick={() => onRead(read)} className="ui-row">
+            <Book size={22} />
+            <span className="ui-words">{t("player.read")}</span>
+            <ChevronRight size={16} className="shrink-0 text-quiet rtl:-scale-x-100" />
+          </Link>
+        ) : null}
         <Row
           icon={<Timer size={22} />}
           label={t("player.sleep")}

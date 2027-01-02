@@ -4,7 +4,7 @@
   "title": "Psalm 117",
   "cover": {
     "src": "/audio/art/david-lagoudera.v1.jpg",
-    "whole": "/audio/art/whole/david-lagoudera.v1.webp",
+    "whole": "/covers/chants/david-lagoudera.v1.webp",
     "alt": "King David the psalmist, crowned, from the dome of a church in Cyprus",
     "credit": "The Prophet David, wall painting in the dome of the Panagia tou Arakos, Lagoudera, Cyprus, 1192; photograph by the Byzantine Institute, Dumbarton Oaks, CC0."
   },
@@ -315,7 +315,7 @@
           "en": "Alleluia."
         }
       ],
-      "wordsSource": "The words as the Choir of Beirut sings them. Its first and last verse, its twenty-third verse, and the refrain and hallelujah after every verse are the Van Dyck Arabic Bible's (1865, public domain; Psalm 118 in its count); the other verses they sing in the Antiochian Church's own Arabic, shown as a speech model hears them sung, line by line (Whisper large-v3, 2026-11-11 and 2026-11-29). No printed text of that wording is known to us. The English over each line is Brenton's for the same verse. The transliteration is ours.",
+      "wordsSource": "The words as the Choir of Beirut sings them. The first verse, the last and the twenty-third, and the refrain and hallelujah after every verse, are the Van Dyck Arabic Bible's (1865, public domain; Psalm 118 in its count). The other verses are in the Antiochian Church's own Arabic, taken down from the recording: no printed text of that wording is known to us. The transliteration is ours.",
       "translation": {
         "kind": "public-domain",
         "title": "Brenton's English of the Septuagint (1851), verse for verse"

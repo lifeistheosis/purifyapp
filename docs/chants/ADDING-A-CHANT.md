@@ -113,15 +113,23 @@ For a chant with the slug `christ-is-risen` and a version `el-byzantine`:
    A line whose words could not be heard for certain carries `unsure` in the
    data file, saying why, and is listened to again before the chant ships; a
    guess is never shown as if it were certain. The version's `wordsSource`
-   says in prose where the words come from. Check every line against the
-   singing with a speech model first, as docs/chants/lyrics-check.md did.
+   is read by the reader, under the words: two or three plain sentences that
+   say whose words they are, which printing they follow, and where they were
+   taken down from the recording. Check every line against the singing with a
+   speech model first, as docs/chants/lyrics-check.md did; the model, the day
+   and what it heard are written there and never in `wordsSource`.
 4. **The prose.** `about.what`, `about.history` and `about.when`, in English,
    plain, with no em dash, nothing invented, every claim resting on a source
    in `sources`. Set `review` to `{ "status": "awaiting-clergy-review", "since": "<today>" }`.
-   `when.windows` puts it on the home for its feast (`paschal` counts days
-   from Pascha; `fixed` is `MM-DD` to `MM-DD`, kept on the reader's own
-   calendar); `tone` puts it in that week's row; `kind: "psalm"` and `psalm`
-   (the Septuagint number) put it under the Psalms.
+   `when.windows` puts it at the top of Chants on its own days (`paschal`
+   counts days from Pascha; `fixed` is `MM-DD` to `MM-DD`, kept on the
+   reader's own calendar), and on no other: a feast's hymns sing of it as
+   come, so their days begin with the feast and end by its leave-taking, and
+   a hymn of the days before a feast ends with them. `when.fast` marks a
+   prayer for mercy that fits any day of a fast: Chants opens on it in Holy
+   Week, unless the library holds a hymn of that day. `tone` puts it in that
+   week's row; `kind: "psalm"` and `psalm` (the Septuagint number) put it
+   under the Psalms.
 5. **The cover.** A public-domain icon matched to the chant's words, never a
    picture made by AI, opened and looked at before it ships (the subject is
    what you meant, every face whole, no watermark, no white edge:

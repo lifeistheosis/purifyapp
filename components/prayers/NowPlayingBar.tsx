@@ -1,36 +1,34 @@
 "use client";
 
-// The mini player (1.7): what is playing, in a slim solid bar just above the
-// tab bar, from anywhere in the app. A tap opens Now Playing
-// (components/player/NowPlayingSheet.tsx); the play button and the cross work
-// in place.
+// The small player (1.7; drawn anew for 2.2, N49): what is playing, in a slim
+// solid bar just above the tab bar, from anywhere in the app. A tap opens the
+// full player (components/player/NowPlayingSheet.tsx), and its picture goes up
+// into it; the play button and the cross work in place.
 //
-// It steps aside (1.8, the owner's pick B of r3-05, "the small pill":
-// Homebase/boards/purify-master/variants/r3-05-mini-player). His note on
-// build 80: "make it so that when you scroll or you start doing other stuff,
-// it kind of minimizes, but it's still there". On a scroll down the card
-// draws in to a pill over the tabs, the disc, the name and Play, and it comes
-// back the way the Bible's own pill does, on a scroll up and at the top of
-// every page (lib/ui/scrollAway.ts). Play and Pause work on the pill without
-// opening anything; a tap on its name opens Now Playing, as a tap on the card
-// does. It draws in whether it plays or waits, and on a scroll only, never on
-// a tap on the page. On the Bible's page, whose tab bar steps away as the
-// reader reads on, it draws in with the page's own pill and comes down to the
-// foot with the tab bar (app/globals.css, .now-playing-lift), and comes back
-// with them. The room each page keeps at its foot follows it, the card's
-// 56px or the pill's 40px (app/globals.css, --now-playing-h), so no page
-// leaves anything under it in either state.
+// THE PICTURE IS WHOLE, and stands at the bar's edge, as tall as the bar: a
+// chant's icon four by five, a book's saint a square. Until 2.2 it was a disc of
+// 36px in a ring, which of an icon left a cheek. The ring, his pick of r3-05
+// (B), is how far it has played, and it stands round the button now
+// (components/player/PlayRing.tsx).
 //
-// The cover is a disc in a ring, and the ring is how far it has played: lit
-// white while it plays, grey while it waits. It took the place of 1.7's thin
-// line along the card's foot.
+// It steps aside (1.8, r3-05: "make it so that when you scroll or you start
+// doing other stuff, it kind of minimizes, but it's still there"). On a scroll
+// down the card draws in to a smaller one over the tabs, with the picture, the
+// name and Play, and it comes back on a scroll up and at the top of every page
+// (lib/ui/scrollAway.ts). One picture is drawn for the two, and goes along. Play
+// and Pause work on the smaller one without opening anything; a tap on its name
+// opens the full player, as a tap on the card does. It draws in whether it plays
+// or waits, and on a scroll only, never on a tap on the page. On the Bible's page,
+// whose tab bar steps away as the reader reads on, it draws in with the page's own
+// pill and comes down to the foot with the tab bar (app/globals.css,
+// .now-playing-lift), and comes back with them. The room each page keeps at its
+// foot follows it, the card's 56px or the smaller one's 40px (app/globals.css,
+// --now-playing-h), so no page leaves anything under it in either state.
 //
 // lib/prayers/persistentAudioStore.ts keeps one HTMLAudioElement at module
 // scope, outside the React tree, so playback survives navigation, and this
 // bar subscribes to the same snapshot.
 //
-// Drawn from the newest Apple Music and Spotify screens the owner asked to
-// take as the reference (2026-10-15): the picture, the name, the button.
 // Solid, with no blur: the Android web view drops frames under a blurred
 // layer in the scroll path, which is why the bar it replaces lost its
 // backdrop blur here.
@@ -52,26 +50,25 @@
 // AMBIENCE (1.7, the owner's note 25 of 2026-10-16). The ambience plays on
 // every screen until it is stopped, and until 1.7 nothing outside the
 // reader's settings showed it or could stop it. So the bar shows it too:
-// while a track and a sound play together, the sound button stands lit
+// while a track and a sound play together, the sound's own mark stands
 // between the title and Play; while only a sound plays, the bar is the
 // sound's own, its name and a Stop, and a tap opens the ambience sheet. That
-// bar draws in the same way: the sound's mark in the disc's place, its name,
-// and Stop.
+// bar draws in the same way: the sound's mark in the picture's place, its
+// name, and Stop.
 
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { AmbienceButton, AmbienceIcon } from "@/components/player/AmbienceButton";
+import { AmbienceIcon } from "@/components/player/AmbienceButton";
 import { GlideName } from "@/components/player/GlideName";
-import { RingCover } from "@/components/player/RingCover";
-import { Pause } from "@/components/ui/icons/Pause";
-import { Play } from "@/components/ui/icons/Play";
+import { PlayRing } from "@/components/player/PlayRing";
+import { PlayingPicture, pictureShape } from "@/components/player/PlayingPicture";
+import { Close } from "@/components/ui/icons/Close";
 import { Stop } from "@/components/ui/icons/Stop";
 import { getAmbienceTrack } from "@/lib/ambience/ambience";
 import { stopAmbience, useAmbience } from "@/lib/ambience/player";
 import { openAmbience } from "@/lib/ambience/sheet";
 import { connectLockScreen } from "@/lib/player/lockScreen";
-import { noteCarryFrom } from "@/lib/player/carry";
 import { EVERYTHING, hostsEverything, playsOnPage, usePagePlayer } from "@/lib/player/pagePlayer";
 import { openNowPlaying, useNowPlayingSheet } from "@/lib/player/sheet";
 import { pause, play, unload, usePersistentAudio } from "@/lib/prayers/persistentAudioStore";
@@ -81,7 +78,7 @@ import { cn } from "@/lib/cn";
 
 export function NowPlayingBar() {
   const { t } = useTranslate();
-  const { src, title, artist, art, artFallback, playing, currentTime, duration } = usePersistentAudio();
+  const { src, title, artist, art, artFallback, icon, playing, currentTime, duration } = usePersistentAudio();
   const { open } = useNowPlayingSheet();
   const ambience = useAmbience();
   const sound = getAmbienceTrack(ambience.playing ?? ambience.loading);
@@ -122,143 +119,131 @@ export function NowPlayingBar() {
     const label = t("ambience.playingAria", { sound: name });
     return (
       <MiniPlayer
+        picture={
+          <span className="grid h-full w-full place-items-center bg-fill text-ink">
+            <AmbienceIcon icon={sound.icon} size={22} />
+          </span>
+        }
+        shape={0.8}
         card={
           <>
-            <button
-              type="button"
-              onClick={() => openAmbience()}
-              aria-haspopup="dialog"
-              aria-label={label}
-              className="tap-press hit-44 flex min-w-0 flex-1 items-center gap-3 text-start"
-            >
-              <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-paper/10 text-paper">
-                <AmbienceIcon icon={sound.icon} size={22} />
-              </span>
-              <span className="min-w-0">
-                <span className="block truncate font-sans text-detail font-semibold text-paper">{name}</span>
-                <span className="block truncate font-sans text-caption text-paper/55">{t("ambience.title")}</span>
-              </span>
+            <button type="button" onClick={() => openAmbience()} aria-haspopup="dialog" aria-label={label} className={OPENS}>
+              <CardWords name={name} under={t("ambience.title")} />
             </button>
-            <button
-              type="button"
-              onClick={() => stopAmbience()}
-              aria-label={t("ambience.stop")}
-              className="tap-press hit-44 grid h-10 w-10 shrink-0 place-items-center rounded-full text-paper hover:bg-paper/10"
-            >
-              <Stop size={15} />
+            <button type="button" onClick={() => stopAmbience()} aria-label={t("ambience.stop")} className="tap-press hit-44 grid size-10 shrink-0 place-items-center rounded-full text-ink">
+              <Stop size={16} />
             </button>
           </>
         }
         pill={
           <>
-            <button
-              type="button"
-              onClick={() => openAmbience()}
-              aria-haspopup="dialog"
-              aria-label={label}
-              className="tap-press hit-44 flex h-full min-w-0 items-center gap-2.5 text-start"
-            >
-              <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-paper/10 text-paper">
-                <AmbienceIcon icon={sound.icon} size={16} />
-              </span>
+            <button type="button" onClick={() => openAmbience()} aria-haspopup="dialog" aria-label={label} className={OPENS}>
               <PillName>{name}</PillName>
             </button>
-            <PillButton onClick={() => stopAmbience()} label={t("ambience.stop")}>
-              <Stop size={12} />
-            </PillButton>
+            <button type="button" onClick={() => stopAmbience()} aria-label={t("ambience.stop")} className="tap-press hit-44 grid size-8 shrink-0 place-items-center rounded-full text-ink">
+              <Stop size={14} />
+            </button>
           </>
         }
       />
     );
   }
 
-  const played = duration > 0 ? currentTime / duration : 0;
   const name = title ?? t("prayers.nowPlaying");
   const openLabel = `${t("prayers.nowPlaying")}: ${title ?? ""}`;
-  const toggle = () => (playing ? pause() : play());
-  const toggleLabel = playing ? t("prayers.pause") : t("prayers.play");
-  // Opening Now Playing carries the disc's picture up into the cover's place
-  // (build 98 note 8, lib/player/carry.ts).
-  const noteCarry = (e: MouseEvent<HTMLElement>) => noteCarryFrom(e.currentTarget.querySelector("img"));
+  const ring = {
+    played: duration > 0 ? currentTime / duration : 0,
+    playing,
+    onToggle: () => (playing ? pause() : play()),
+    label: playing ? t("prayers.pause") : t("prayers.play"),
+  };
 
   return (
     <MiniPlayer
       under={open}
+      picture={<PlayingPicture audio={{ art, artFallback, icon }} className="h-full w-full" />}
+      shape={pictureShape({ icon })}
       card={
         <>
-          <button
-            type="button"
-            onClickCapture={noteCarry}
-            onClick={() => openNowPlaying()}
-            aria-label={openLabel}
-            className="tap-press flex min-w-0 flex-1 items-center gap-3 text-start"
-          >
-            <RingCover art={art} fallback={artFallback} played={played} lit={playing} size="card" />
-            <span className="min-w-0">
-              {/* Whole: a long name glides along its line, as the dock's does (build 98 note 2). */}
-              <GlideName text={name} className="font-sans text-detail font-semibold text-paper" />
-              {artist ? <span className="block truncate font-sans text-caption text-paper/55">{artist}</span> : null}
-            </span>
+          <button type="button" onClick={() => openNowPlaying()} aria-label={openLabel} className={OPENS}>
+            <CardWords name={name} under={artist} />
           </button>
 
-          {/* A sound under the track: lit, and a tap opens its sheet. */}
-          {ambience.playing ? <AmbienceButton variant="bar" /> : null}
+          {/* A sound under the track: its own mark on the quiet ground, so Pause stays the first thing seen. A tap opens its sheet. */}
+          {ambience.playing && sound ? (
+            <button
+              type="button"
+              onClick={() => openAmbience()}
+              aria-haspopup="dialog"
+              aria-label={t("ambience.playingAria", { sound: t(sound.labelKey) })}
+              className="tap-press hit-44 grid size-9 shrink-0 place-items-center rounded-full bg-fill text-ink"
+            >
+              <AmbienceIcon icon={sound.icon} size={18} />
+            </button>
+          ) : null}
 
-          <button
-            type="button"
-            onClick={toggle}
-            aria-label={toggleLabel}
-            className="tap-press hit-44 grid h-10 w-10 shrink-0 place-items-center rounded-full text-paper hover:bg-paper/10"
-          >
-            {playing ? <Pause size={22} /> : <Play size={22} centered />}
-          </button>
+          <PlayRing {...ring} size="card" />
 
-          <button
-            type="button"
-            onClick={() => unload()}
-            aria-label={t("prayers.dismissPlayer")}
-            className="tap-press hit-44 grid h-8 w-8 shrink-0 place-items-center rounded-full text-paper/55 hover:bg-paper/10 hover:text-paper"
-          >
-            <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M18 6 6 18M6 6l12 12" />
-            </svg>
+          <button type="button" onClick={() => unload()} aria-label={t("prayers.dismissPlayer")} className="tap-press hit-44 grid size-8 shrink-0 place-items-center rounded-full text-quiet hover:text-ink">
+            <Close size={18} />
           </button>
         </>
       }
       pill={
         <>
-          <button
-            type="button"
-            onClickCapture={noteCarry}
-            onClick={() => openNowPlaying()}
-            aria-label={openLabel}
-            className="tap-press hit-44 flex h-full min-w-0 items-center gap-2.5 text-start"
-          >
-            <RingCover art={art} fallback={artFallback} played={played} lit={playing} size="pill" />
+          <button type="button" onClick={() => openNowPlaying()} aria-label={openLabel} className={OPENS}>
             <PillName>{name}</PillName>
           </button>
-          <PillButton onClick={toggle} label={toggleLabel}>
-            {playing ? <Pause size={16} /> : <Play size={16} centered />}
-          </PillButton>
+          <PlayRing {...ring} size="pill" />
         </>
       }
     />
   );
 }
 
+/** What is playing, at the size a row's name has. */
+const NAME = "font-sans text-ui font-semibold leading-tight text-ink";
+
+/** The part of a face that opens what plays: the picture's place, which lies over it, and the words. */
+const OPENS = "mini-player-opens tap-press hit-44 flex h-full min-w-0 flex-1 items-center text-start";
+
+/** The card's two lines: what it is, and who sings or reads it. Whole: a long one glides along its line, as the dock's does (build 98 note 2). */
+function CardWords({ name, under }: { name: string; under?: string | null }) {
+  return (
+    <span className="min-w-0 flex-1">
+      <GlideName text={name} className={NAME} />
+      {under ? <GlideName text={under} className="mt-0.5 font-sans text-caption text-quiet" /> : null}
+    </span>
+  );
+}
+
 /**
  * The room the page gives back when the card draws in: the card is 3.5rem
- * tall and the pill 2.5rem (app/globals.css, .mini-player), so 16px on the
- * web and in the apps alike.
+ * tall and the smaller one 2.5rem (app/globals.css, .mini-player), so 16px on
+ * the web and in the apps alike.
  */
 const ROOM_GIVEN_BACK = 16;
 
 /**
- * The card and its pill, as one surface that draws in and comes back
- * (app/globals.css, "The mini player draws in"). Mounted while something
- * shows in it, so it opens as the card each time it appears.
+ * The card and the smaller one it draws in to, its pill, as one surface
+ * (app/globals.css, "The mini player draws in"), and the one picture that
+ * stands in both. Mounted while something shows in it, so it opens as the card
+ * each time it appears.
  */
-function MiniPlayer({ card, pill, under = false }: { card: ReactNode; pill: ReactNode; under?: boolean }) {
+function MiniPlayer({
+  picture,
+  shape,
+  card,
+  pill,
+  under = false,
+}: {
+  picture: ReactNode;
+  /** How wide the picture is for its height. */
+  shape: number;
+  card: ReactNode;
+  pill: ReactNode;
+  under?: boolean;
+}) {
   const [drawn, setDrawn] = useState(false);
   // Whether the bars have come to the end of their way.
   const [rested, setRested] = useState(false);
@@ -331,7 +316,8 @@ function MiniPlayer({ card, pill, under = false }: { card: ReactNode; pill: Reac
   );
 
   // The pill's own width over the card's, which the card's ground shrinks
-  // by as it draws in (a scale, which the compositor draws: app/globals.css).
+  // by as it draws in (a scale, which the compositor draws: app/globals.css),
+  // and the way from the card's start to the pill's, which the picture goes.
   // The name sets the pill's width and the window the card's, so a new title,
   // a language, a font arriving or the window changing can change it.
   useLayoutEffect(() => {
@@ -339,8 +325,11 @@ function MiniPlayer({ card, pill, under = false }: { card: ReactNode; pill: Reac
     const face = pillRef.current;
     if (!surface || !face) return;
     const measure = () => {
-      const card = surface.getBoundingClientRect().width;
-      if (card > 0) surface.style.setProperty("--mini-player-sx", (Math.ceil(face.getBoundingClientRect().width) / card).toFixed(4));
+      const card = surface.offsetWidth;
+      const pill = Math.ceil(face.getBoundingClientRect().width);
+      if (!card) return;
+      surface.style.setProperty("--mini-player-sx", (pill / card).toFixed(4));
+      surface.style.setProperty("--mini-player-dx", `${((document.documentElement.dir === "rtl" ? -1 : 1) * (card - pill)) / 2}px`);
     };
     measure();
     if (typeof ResizeObserver === "undefined") return;
@@ -377,12 +366,12 @@ function MiniPlayer({ card, pill, under = false }: { card: ReactNode; pill: Reac
         {/* The box, with no ground of its own: the card's ground, the card
             and the pill on its own ground stand at its foot (app/globals.css,
             "The card and its pill are one surface to the eye"). */}
-        <div ref={surfaceRef} className="mini-player relative mx-auto">
+        <div ref={surfaceRef} className="mini-player relative mx-auto" style={{ "--ratio": shape } as CSSProperties}>
           <div aria-hidden className={cn("mini-player-ground absolute inset-x-0 bottom-0", MINI_PLAYER_GROUND)} />
           <div
             inert={drawn}
             aria-hidden={drawn || undefined}
-            className="mini-player-card absolute inset-x-0 bottom-0 flex h-14 items-center gap-3 overflow-hidden rounded-[14px] ps-2 pe-1.5"
+            className="mini-player-card absolute inset-x-0 bottom-0 flex h-14 items-center gap-3 rounded-[14px] pe-2"
           >
             {card}
           </div>
@@ -390,9 +379,13 @@ function MiniPlayer({ card, pill, under = false }: { card: ReactNode; pill: Reac
             ref={pillRef}
             inert={!drawn}
             aria-hidden={!drawn || undefined}
-            className={cn("mini-player-pill absolute bottom-0 left-1/2 flex h-10 w-max -translate-x-1/2 items-center gap-2.5 rounded-[1.25rem] px-1", MINI_PLAYER_GROUND)}
+            className={cn("mini-player-pill absolute bottom-0 left-1/2 flex h-10 w-max -translate-x-1/2 items-center gap-2.5 rounded-[10px] pe-1", MINI_PLAYER_GROUND)}
           >
             {pill}
+          </div>
+          {/* One picture for the two. A finger goes through it to the button it lies on. */}
+          <div aria-hidden data-small-picture="" className="mini-player-picture">
+            {picture}
           </div>
         </div>
       </div>
@@ -417,21 +410,11 @@ function keyboardOn(shell: HTMLElement | null): boolean {
   }
 }
 
-/** The name on the pill: one line, cut short before the pill runs long. */
-function PillName({ children }: { children: ReactNode }) {
-  return <span className="max-w-44 truncate font-sans text-detail font-semibold text-paper">{children}</span>;
-}
-
-/** Play, Pause or Stop on the pill: a 32px round face in a 44px touch box. */
-function PillButton({ onClick, label, children }: { onClick: () => void; label: string; children: ReactNode }) {
+/** The name on the smaller one: one line, as wide as the screen leaves beside the picture and the ring, and a longer one glides. */
+function PillName({ children }: { children: string }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={label}
-      className="tap-press hit-44 ms-0.5 grid size-8 shrink-0 place-items-center rounded-full bg-paper/[0.08] text-paper ring-1 ring-inset ring-paper/[0.08]"
-    >
-      {children}
-    </button>
+    <span className="block max-w-[calc(100vw-7.5rem)] sm:max-w-80">
+      <GlideName text={children} className={NAME} />
+    </span>
   );
 }

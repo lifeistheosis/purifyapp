@@ -1,97 +1,73 @@
 "use client";
 
 import Link from "next/link";
-import { startTransition, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 
 import { Reference } from "@/components/bible/Reference";
 import { WordsViewSwitch } from "@/components/chants/ChantWords";
 import { useTranslate } from "@/components/i18n/MessagesProvider";
-import { BarSwitch } from "@/components/ui/BarSwitch";
-import { CrossPlate } from "@/components/ui/CrossPlate";
-import { Book } from "@/components/ui/icons/Book";
+import { ChevronDown } from "@/components/ui/icons/ChevronDown";
+import { ChevronRight } from "@/components/ui/icons/ChevronRight";
 import { More } from "@/components/ui/icons/More";
+import { Repeat } from "@/components/ui/icons/Repeat";
 import { Timer } from "@/components/ui/icons/Timer";
 import { useAmbienceLeaving, useAmbienceSheet } from "@/lib/ambience/sheet";
 import { usePlayerWords } from "@/lib/chants/play";
 import { useWordsPrefs } from "@/lib/chants/wordsPrefs";
 import { cn } from "@/lib/cn";
 import { WORDS_BUILT_CLOSED, WORDS_SPANNED_NEAR, buildsLongWords, captionWordCount, verseOf } from "@/lib/player/captions";
-import { takeCarry } from "@/lib/player/carry";
 import { useSungLines } from "@/lib/player/clock";
-import { closeNowPlaying, primeNowPlayingView, setPlayerView, useNowPlayingSheet, type PlayerView } from "@/lib/player/sheet";
+import { closeNowPlaying, primeNowPlayingView, setPlayerView, useNowPlayingSheet } from "@/lib/player/sheet";
 import { useSleepTimer } from "@/lib/player/sleep";
 import { nextSpeed, saveSpeed, speedText } from "@/lib/player/speed";
 import { playingOf, readHref, shareHref } from "@/lib/player/steps";
 import { seek, setLoopMode, setRate, usePersistentAudio, type LoopMode } from "@/lib/prayers/persistentAudioStore";
 import { useAndroidBack } from "@/lib/platform/useAndroidBack";
+import { focusablesIn, nextIndex } from "@/lib/ui/focusTrap";
 import { lockBodyScroll, unlockBodyScroll } from "@/lib/ui/overlay";
+import { usePullDown } from "@/lib/ui/pullDown";
 import { AmbienceButton } from "./AmbienceButton";
-import { CoverArt } from "./CoverArt";
+import { GlideName } from "./GlideName";
 import { LiveCaptions } from "./LiveCaptions";
+import { BESIDE, SLIDE_MS, usePictureFlight } from "./pictureFlight";
 import { PlayerMoreSheet } from "./PlayerMore";
 import { PlayerTransport } from "./PlayerSteps";
+import { PlayingPicture, pictureShape } from "./PlayingPicture";
 import { SleepTimerSheet } from "./SleepTimerSheet";
 import { SaveOffline, SaveOfflineNote } from "./SaveOffline";
 import { OptionWord, PositionBar, optionClass } from "./Transport";
 
+import "./now-playing.css";
+
 /**
- * Now Playing (1.7): the whole screen for what is playing, opened from the
- * mini player or from a chant. Drawn from the newest Apple Music and Spotify
- * screens the owner asked to take as the reference (2026-10-15,
- * Homebase/boards/purify-master/r17/ref/music/):
+ * The full player: what is playing, on the whole screen, opened from the small player, a chant's page or the Bible's own
+ * (1.7). Drawn anew for 2.2 (N49, Ven: "i want a better music player system also. what shows, how it shows it, the visual
+ * aspect, etc", "so yes full revamp").
  *
- *   - the picture large and everything else black, no colour washed out of
- *     the icon into the page (our icons are gold, and gold is out);
- *   - back 15 and forward 15, a sleep timer, and the Anthem's own repeats;
- *   - one smooth slide up and down.
+ *   - THE PICTURE LEADS, whole and as large as the screen gives it: a chant's icon four by five, a book's saint a square.
+ *     Under it what it is, which opens its page, and who sings or reads it; then where it is, five controls, and a row of
+ *     choices. Nothing stands twice, and the top bar holds only the way out and what else the player does.
+ *   - ONE PICTURE GOES WITH THE READER. It rises from the small player into its place, goes to the corner when Words is
+ *     pressed, and goes back down as the player is put away (pictureFlight.ts).
+ *   - WORDS is the first of the choices, lit while they show. The two stay apart, as he asked on 2026-10-27 ("Keep the two
+ *     separate, as in John 1 without the lyrics and John 1 with the lyrics. Don't merge the two and add the photo"): with
+ *     the words the picture is only the small one in their corner, with the name and "Verse 4 of 51", and a tap on it is
+ *     the way back. The view chosen is kept on the device (lib/player/sheet.ts), and nothing under the middle moves for it.
+ *   - IT IS PULLED AWAY by a finger from its top, its picture or its name, and follows it (lib/ui/pullDown.ts).
  *
- * 1.8, the owner's pick of 2026-10-27 (round 8,
- * Homebase/boards/purify-master/variants/08-player): two views, switched,
- * never merged ("Keep the two separate, as in John 1 without the lyrics and
- * John 1 with the lyrics. Don't merge the two and add the photo"):
+ * What plays, the lock screen and what is saved are as they were. Everything his "add everything we left out" of 2026-10-28
+ * brought is here: previous and next, back and on 15, Speed for the Bible alone (a chant is never sped up), the sleep timer,
+ * and behind ••• Save for offline, Read and Share.
  *
- *   - Cover (round 8 A): the playing item's picture as the cover, its name and
- *     who it is under it, the download mark at the end of that line;
- *   - Words (round 8 B): the words alone, the verse or line being read lit and
- *     the rest dim, moving as it reads, the picture only small at their head
- *     beside the name and "Verse 4 of 51".
- *
- * The switch sits in the top bar, as the saint web's does, wherever the track
- * has words; the view chosen is kept on the device (lib/player/sheet.ts).
- * Everything under the middle is one block, the same in both views, so no
- * control the player has moves or goes missing when the view is switched:
- * where it is, back 15, Play, forward 15, and the choices under them (round
- * 8 A's "four choices"): Loop, Ambience and the sleep timer.
- *
- * What round 8 A drew and the first 1.8 build left out, for want of anything
- * behind it, went in with the owner's "add everything we left out" of
- * 2026-10-28, every control above where it was:
- *
- *   - previous and next at the ends of the controls (PlayerTransport): the
- *     chapter before and after where it has a recording, a chant's version
- *     before and after, today's reading before and after; none where there
- *     is nothing to go to (lib/player/steps.ts);
- *   - Speed among the choices, the Bible read aloud alone: 0.75 to 2, the
- *     reader's own, kept on the device; a chant is never sped up, so it has
- *     no Speed (lib/player/speed.ts);
- *   - Read, the last choice: the chapter at the verse being read, or the
- *     chant's page;
- *   - ••• at the right of the top bar, a sheet of Save for offline, the
- *     sleep timer, Ambience and Share (PlayerMoreSheet).
- *
- * On a computer it is a panel on the right, as Spotify's tablets have it. The
- * cover is an icon of the book's saint for a reading, kept on the website, so
- * with no signal it falls back to the bundled plate (CoverArt). The sleep
- * timer opens as a sheet over the player and is the one timer for everything
- * that plays (lib/player/sleep.ts).
+ * On a wide screen it is a card beside the page; on a phone on its side the picture has one half (now-playing.css). Dark in
+ * every look, as a player is.
  */
 const LOOPS: LoopMode[] = ["off", "inf", 3, 7, 12];
 
-/** The slide up and down, on the house curve (app/globals.css, --ease-house), which the carried picture shares. */
-const SLIDE_MS = 380;
-const HOUSE = "cubic-bezier(0.22, 1, 0.36, 1)";
-/** Where the panel docks beside the page and slides from the side: nothing is carried there. */
-const WIDE = "(min-width: 768px)";
+/** What a finger pulls the player away by. */
+const PULLED_BY = ".np-top, .np-art, .np-said";
+/** A name of more letters than this is set a size down, so the picture keeps its room. */
+const LONG_NAME = 26;
 const still = () => document.documentElement.dataset.motion === "reduce";
 
 export function NowPlayingSheet() {
@@ -112,9 +88,11 @@ export function NowPlayingSheet() {
   const [settled, setSettled] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const coverRef = useRef<HTMLDivElement>(null);
-  const thumbRef = useRef<HTMLSpanElement>(null);
-  const flightRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const pictureRef = useRef<HTMLDivElement>(null);
+  const smallRef = useRef<HTMLSpanElement>(null);
+  // Put away by a link, to another page: the picture stays (pictureFlight.ts).
+  const leavesRef = useRef(false);
   const [sleepMenu, setSleepMenu] = useState(false);
   const [moreMenu, setMoreMenu] = useState(false);
   const sleep = useSleepTimer();
@@ -211,68 +189,19 @@ export function NowPlayingSheet() {
   }, [up]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
-  // The mini player's picture carried up into the cover's place as the
-  // screen rises (note 8): the house's way, a card carrying its picture into
-  // what it opens. The panel clips what is inside it, so a copy flies on its
-  // own, over the panel, from where the tapped picture stood (lib/player/
-  // carry.ts) to where the cover will stand once the panel is up, on the
-  // panel's curve and time, so the two land together; the cover is hidden
-  // while it flies and shown in the frame it lands. It leaves the mini
-  // player round and lands square: a round copy over a square one, the round
-  // fading as they fly. Transform and opacity only, which the compositor
-  // draws whatever the page is doing. On a phone alone (on a wider screen the
-  // panel comes from the side), and never under reduced motion.
-  useLayoutEffect(() => {
-    if (!up) return;
-    const from = takeCarry();
-    const root = rootRef.current;
+  usePictureFlight({ here: hasSrc, up, words, plainRef: leavesRef, root: rootRef, panel: panelRef, picture: pictureRef, small: smallRef });
+  const onPull = useCallback((pulled: boolean) => void rootRef.current?.toggleAttribute("data-pulled", pulled), []);
+  usePullDown({ on: up && !covered, notWhere: BESIDE, panel: panelRef, holds: PULLED_BY, onPull, onAway: closeNowPlaying });
+  // Large letters on a low screen: it is taller than the screen then, and a finger on it scrolls it (now-playing.css).
+  useEffect(() => {
     const slab = panelRef.current;
-    const flight = flightRef.current;
-    const target = (words ? thumbRef : coverRef).current?.querySelector("img");
-    if (!from || !root || !slab || !flight || !target || !target.complete || target.naturalWidth === 0) return;
-    if (still() || window.matchMedia(WIDE).matches) return;
-    const p = slab.getBoundingClientRect();
-    const t = target.getBoundingClientRect();
-    // The panel's top is the screen's once it is up.
-    const to = { left: t.left - p.left, top: t.top - p.top, width: t.width, height: t.height };
-    if (to.width < 4 || to.height < 4) return;
-    const look = getComputedStyle(target);
-    const copy = (radius: string, shadow: string) => {
-      const img = document.createElement("img");
-      img.src = target.currentSrc || target.src;
-      img.alt = "";
-      img.decoding = "sync";
-      img.style.cssText = `position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:${look.objectPosition};border-radius:${radius};box-shadow:${shadow}`;
-      return img;
-    };
-    const square = copy(look.borderTopLeftRadius, look.boxShadow);
-    const round = copy("50%", "none");
-    flight.replaceChildren(square, round);
-    Object.assign(flight.style, { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px`, display: "block" });
-    root.dataset.carrying = "";
-    const timing: KeyframeAnimationOptions = { duration: SLIDE_MS, easing: HOUSE, fill: "both" };
-    const moves = [
-      flight.animate(
-        [
-          { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})` },
-          { transform: "none" },
-        ],
-        timing,
-      ),
-      round.animate([{ opacity: from.round ? 1 : 0 }, { opacity: 0 }], { duration: SLIDE_MS * 0.6, easing: "linear", fill: "both" }),
-    ];
-    let landed = false;
-    const land = () => {
-      if (landed) return;
-      landed = true;
-      for (const m of moves) m.cancel();
-      flight.style.display = "none";
-      flight.replaceChildren();
-      delete root.dataset.carrying;
-    };
-    moves[0].finished.then(land, land);
-    return land;
-  }, [up, words]);
+    const face = slab?.firstElementChild;
+    if (!hasSrc || !slab || !face || typeof ResizeObserver === "undefined") return;
+    const sized = new ResizeObserver(() => slab.toggleAttribute("data-scrolls", slab.scrollHeight > slab.clientHeight + 1));
+    sized.observe(slab);
+    sized.observe(face);
+    return () => sized.disconnect();
+  }, [hasSrc]);
 
   // Out of reach while it slides down (inert hit-tests as nothing, so a tap
   // goes to the page it uncovers), and once down out of sight, reach and
@@ -292,6 +221,7 @@ export function NowPlayingSheet() {
     }
     if (!wasUp.current) return;
     wasUp.current = false;
+    root.removeAttribute("data-pulled");
     if (still()) return;
     root.inert = true;
     const id = window.setTimeout(() => (root.inert = false), SLIDE_MS + 60);
@@ -309,10 +239,27 @@ export function NowPlayingSheet() {
     if (!open || covered) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") closeNowPlaying();
+      const root = rootRef.current;
+      if (e.key !== "Tab" || !root) return;
+      // It is the screen: the keyboard goes round in it, and never into the page under it.
+      const stops = focusablesIn(root).filter((el) => getComputedStyle(el).visibility === "visible");
+      const to = stops[nextIndex(stops.length, stops.indexOf(document.activeElement as HTMLElement), e.shiftKey)];
+      if (!to) return;
+      e.preventDefault();
+      to.focus({ preventScroll: !root.querySelector("[data-scrolls]") });
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open, covered]);
+  // Opened by the keyboard, it takes the keyboard, and gives it back where it was. A finger leaves no ring on anything.
+  useEffect(() => {
+    const was = document.activeElement;
+    if (!up || !(was instanceof HTMLElement) || !was.matches(":focus-visible")) return;
+    closeRef.current?.focus({ preventScroll: true });
+    return () => {
+      if (was.isConnected) was.focus({ preventScroll: true });
+    };
+  }, [up]);
   // The phone's back closes the player first, as it closes every sheet: the
   // player is no route of its own, so with nothing listening the back went to
   // the page under it, which changed while the player stayed (the owner,
@@ -331,30 +278,31 @@ export function NowPlayingSheet() {
 
   if (!audio.src) return null;
 
+  const name = audio.title ?? t("prayers.nowPlaying");
   const loopIndex = LOOPS.indexOf(audio.loopMode);
   const loopLabel =
     audio.loopMode === "off" ? t("common.off") : audio.loopMode === "inf" ? t("prayers.audio.loop") : `${audio.loopMode}×`;
-  const sleeping = sleep.kind !== "off";
   // "Verse 4 of 51" over a reading's words; who sings it over a chant's.
-  const verse = words ? verseOf(sung.lines, sung.current) : null;
-  // What is playing, for Speed, Read and Share (lib/player/steps.ts). Read
-  // opens a chapter at the verse being read, in either view.
+  const verse = verseOf(sung.lines, sung.current);
+  const under = verse ? t("player.verseOf", { verse: verse.verse, total: verse.total }) : audio.artist;
+  // What is playing, for its name, Speed and Share (lib/player/steps.ts). Its name opens a chapter at the verse being read.
   const playing = playingOf(audio.src);
-  const reading = verseOf(sung.lines, sung.current);
-  const readTo = readHref(playing, reading?.verse);
+  const readTo = readHref(playing, verse?.verse);
   const speed = speedText(audio.rate, locale);
-  const views: { id: PlayerView; label: string; icon: React.ReactNode }[] = [
-    { id: "cover", label: t("player.viewCover"), icon: <CoverGlyph /> },
-    { id: "words", label: t("player.viewWords"), icon: <WordsGlyph /> },
+  // The recording would not load: said where its time would move (PositionBar). Play tries again.
+  const why = audio.failed ? t(navigator.onLine === false ? "chants.needsConnection" : "error.tryAgain") : null;
+  const spoken = playing?.kind === "chapter";
+  const options = [
+    ...(hasWords ? [t("player.viewWords")] : []),
+    t("player.option.loop"),
+    ...(spoken ? [t("player.option.speed")] : []),
+    t("player.option.ambience"),
+    t("player.option.sleep"),
   ];
-  // The two views cross-fade where they stand, and nothing else: the cover
-  // stays exactly where it is both ways (the owner's note 3 of build 80, "the
-  // cover jumps"). Each view used to carry a rise of 0.75rem (about 13px), a
-  // translate under a transition that named only opacity and transform, and
-  // Tailwind 4 draws a translate with the `translate` property, which that
-  // list leaves out: the rise never moved, it jumped. The cover leapt up as
-  // the words came, and came back lower than it was last seen.
-  const panel = "absolute inset-0 flex flex-col transition-opacity duration-[380ms] ease-[var(--ease-house)] motion-reduce:transition-none";
+  const leaveFor = (href: string) => {
+    leavesRef.current = window.location.pathname.replace(/\/$/, "") !== href.split("#")[0];
+    closeNowPlaying();
+  };
 
   return (
     // Closed, it stands built but unseen (app/globals.css, .now-playing-closed):
@@ -362,297 +310,193 @@ export function NowPlayingSheet() {
     <div
       ref={rootRef}
       data-now-playing=""
+      data-up={up ? "" : undefined}
+      data-settled={up && settled ? "" : undefined}
       className={cn("fixed inset-0 z-[70]", !up && "now-playing-closed")}
       role={up ? "dialog" : undefined}
       aria-modal={up ? true : undefined}
       aria-label={up ? t("prayers.nowPlaying") : undefined}
       aria-hidden={up ? undefined : true}
     >
-      {/* On a computer the page stays in view, dimmed, beside the panel: the
-          house's own dim, every sheet's (components/ui/Sheet.tsx), drawn from
-          the palette's night, so Light and every look dim in their own colour. */}
-      <button
-        type="button"
-        aria-label={t("common.close")}
-        onClick={closeNowPlaying}
-        className={cn(
-          "absolute inset-0 hidden bg-[var(--scrim)] transition-opacity duration-300 md:block",
-          up ? "opacity-100" : "opacity-0",
-        )}
-      />
+      {/* On a wide screen the page stays in view, dimmed, beside the card: the house's own dim, every sheet's. */}
+      <button type="button" tabIndex={-1} aria-label={t("common.close")} onClick={closeNowPlaying} className="np-scrim" />
+      <div aria-hidden className="np-behind dark-island" />
       <div
         ref={panelRef}
         onTransitionEnd={(e) => {
           if (e.target === e.currentTarget && up) setSettled(true);
         }}
-        data-mock-allow="stripe" data-mock-why="the player's edge, docked beside the page on a wide screen"
-        className={cn(
-          // Dark on every palette, as a player is (dark-island puts the
-          // dark palette's tokens back inside it on Light). On a wide screen
-          // it docks at the end of the line and leaves that way: the right in
-          // English, the left in Arabic, its edge on the side the page is.
-          "dark-island absolute inset-0 flex flex-col overflow-hidden bg-night md:start-auto md:w-[440px] md:border-s md:border-paper/10",
-          // The house curve, which the carried picture shares, so they land together.
-          "transition-transform duration-[380ms] ease-[var(--ease-house)] [:where([data-motion=reduce])_&]:transition-none",
-          up ? "translate-y-0" : "translate-y-full md:translate-y-0 md:translate-x-full md:rtl:-translate-x-full",
-        )}
+        className="np-panel dark-island no-scrollbar"
       >
-        <div className="relative flex min-h-0 flex-1 flex-col px-7 pb-[calc(env(safe-area-inset-bottom,0px)+1rem)] pt-[calc(env(safe-area-inset-top,0px)+0.75rem)]">
-          {/* Top: put it away, and the switch between the two views (the
-              saint web's switch, round 1), or what this is when the track
-              has no words to show. */}
-          <div className="flex items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={closeNowPlaying}
-              aria-label={t("common.close")}
-              className="tap-press -ms-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-paper hover:bg-paper/[0.06]"
-            >
-              <svg width={26} height={26} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                <path d="m6 9 6 6 6-6" />
-              </svg>
+        <div data-words={words ? "" : undefined} className="np-face" style={{ "--ratio": pictureShape(audio) } as CSSProperties}>
+          <div className="np-top">
+            <button ref={closeRef} type="button" onClick={closeNowPlaying} aria-label={t("common.close")} className="ui-icon">
+              <ChevronDown size={26} />
             </button>
+            {/* Over the words: what it is, small, and the way back to its picture. */}
             {hasWords ? (
-              <BarSwitch
-                label={t("prayers.nowPlaying")}
-                idBase="player-view"
-                items={views}
-                selected={words ? "words" : "cover"}
-                onSelect={setPlayerView}
-                className="min-w-0"
-              />
-            ) : (
-              <p className="font-sans text-detail font-semibold text-paper/60">{t("prayers.nowPlaying")}</p>
-            )}
-            {/* ••• (round 8 A): what the player does, in words, and Share. */}
-            <button
-              type="button"
-              onClick={() => setMoreMenu(true)}
-              aria-label={t("bible.moreActions")}
-              aria-haspopup="dialog"
-              className="tap-press -me-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-paper hover:bg-paper/[0.06]"
-            >
-              <More size={20} />
-            </button>
-          </div>
-
-          {/* The middle: the cover, or the words. Both are drawn and the one
-              not chosen fades away, so the switch is one smooth move; the
-              one faded away cannot be reached, by a finger or a key. */}
-          <div className="relative mt-4 min-h-0 flex-1">
-            <div
-              id="player-view-panel-cover"
-              role={hasWords ? "tabpanel" : undefined}
-              aria-labelledby={hasWords ? "player-view-tab-cover" : undefined}
-              aria-hidden={words}
-              inert={words}
-              className={cn(panel, words ? "pointer-events-none opacity-0" : "opacity-100")}
-            >
-              {/* As large as the screen leaves it, to 340px, and square. */}
-              <div ref={coverRef} data-carry-to="" className="relative flex min-h-0 flex-1 items-center justify-center [container-type:size]">
-                {audio.art ? (
-                  <CoverArt
-                    src={audio.art}
-                    fallback={audio.artFallback}
-                    size={340}
-                    className="aspect-square h-auto max-h-full w-[min(100cqw,100cqh,340px)] max-w-full rounded-[18px] object-[50%_18%]"
-                  />
-                ) : (
-                  // No picture (a chant with no cover): the plate, never an empty space (1.8).
-                  <CrossPlate
-                    size="hero"
-                    className="aspect-square w-[min(100cqw,100cqh,340px)] max-w-full rounded-[18px]"
-                  />
-                )}
-              </div>
-              <div className="mx-auto mt-6 flex w-full max-w-[340px] items-end justify-between gap-3">
-                <div className="min-w-0">
-                  <h2 className="text-title leading-tight text-paper">{audio.title ? <Reference>{audio.title}</Reference> : null}</h2>
-                  {audio.artist ? <p className="mt-1 truncate font-sans text-ui text-paper/55">{audio.artist}</p> : null}
-                </div>
-                <SaveOffline src={audio.src} className="-me-2.5" />
-              </div>
-            </div>
-
-            {hasWords ? (
-              <div
-                id="player-view-panel-words"
-                role="tabpanel"
-                aria-labelledby="player-view-tab-words"
-                aria-hidden={!words}
-                inert={!words}
-                className={cn(panel, words ? "opacity-100" : "pointer-events-none opacity-0")}
-              >
-                <div className="flex items-center gap-3">
-                  {audio.art ? (
-                    <span ref={thumbRef} data-carry-to="" className="contents">
-                      <CoverArt
-                        src={audio.art}
-                        fallback={audio.artFallback}
-                        size={48}
-                        className="h-12 w-12 shrink-0 rounded-[10px] object-[50%_18%]"
-                      />
-                    </span>
-                  ) : (
-                    <CrossPlate size="thumb" className="h-12 w-12 shrink-0 rounded-[10px]" />
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-sans text-ui font-semibold leading-tight text-paper">{audio.title}</p>
-                    {verse ? (
-                      <p className="mt-0.5 truncate font-sans text-detail text-paper/55">
-                        {t("player.verseOf", { verse: verse.verse, total: verse.total })}
-                      </p>
-                    ) : audio.artist ? (
-                      <p className="mt-0.5 truncate font-sans text-detail text-paper/55">{audio.artist}</p>
-                    ) : null}
-                  </div>
-                  <SaveOffline src={audio.src} className="-me-2.5" />
-                </div>
-                {chantWords ? (
-                  <WordsViewSwitch variant={chantWords} view={wordsView} className="mt-3 shrink-0 self-start -ms-2" />
-                ) : null}
-                {wordsBuilt ? (
-                  <LiveCaptions
-                    source={audio.captions!}
-                    lines={sung.lines}
-                    timed={sung.timed}
-                    current={sung.current}
-                    live
-                    // Under a sheet over the player (the ambience, its ••• sheet) the
-                    // lit words rest: each frame's glow restyled the line behind the
-                    // sheet and held its rise to 36 frames in 1.5s on a phone's CPU
-                    // (build 97 note 10, scripts/ambience-open-walk.mjs). Uncovered,
-                    // they ease to the line being read, as on coming back from Cover;
-                    // the ambience uncovers them once its close has run, not as it
-                    // starts, or the glow held its fall to 26 frames (Updates 67).
-                    active={up && words && !covered && !ambienceLeaving}
-                    look="player"
-                    rtl={audio.rtl}
-                    spanNear={longWords ? WORDS_SPANNED_NEAR : undefined}
-                    onSeek={seek}
-                    className="-mx-7 mt-2 min-h-0 flex-1 px-7"
-                  />
-                ) : null}
-              </div>
-            ) : null}
-          </div>
-
-          {/* One block for both views: nothing here moves when they switch. The
-              saved line sets its own visibility when it speaks, so while the
-              player stands closed its holder keeps it out of reach. */}
-          <div inert={!up} className="contents">
-            <SaveOfflineNote src={audio.src} className="mt-2" />
-          </div>
-          <PositionBar current={audio.currentTime} duration={audio.duration} onSeek={(at) => seek(at)} className="mt-2" />
-          <PlayerTransport audio={audio} className="mt-3" />
-
-          {/* The choices under the controls (round 8 A), each its mark over a
-              word, lit white while it is on, each an even share of the row:
-              Loop, Speed (the Bible read aloud alone), Ambience, the sleep
-              timer and Read. */}
-          <div className="mt-5 grid grid-flow-col auto-cols-[minmax(0,1fr)] items-start gap-0.5">
-            <button
-              type="button"
-              onClick={() => setLoopMode(LOOPS[(loopIndex + 1) % LOOPS.length])}
-              aria-label={`${t("prayers.audio.loop")}: ${loopLabel}`}
-              className={optionClass(audio.loopMode !== "off")}
-            >
-              {typeof audio.loopMode === "number" ? (
-                <span aria-hidden className="grid place-items-center text-ui font-bold leading-none" style={{ height: 21 }}>
-                  {audio.loopMode}×
+              <button type="button" onClick={() => setPlayerView("cover")} aria-label={`${t("player.viewCover")}: ${name}`} className="np-head tap-press">
+                <span ref={smallRef} className="np-small block overflow-hidden">
+                  <PlayingPicture audio={audio} className="h-full w-full" />
                 </span>
-              ) : (
-                <svg width={21} height={21} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  <path d="M17 2l3 3-3 3" />
-                  <path d="M4 11V9a4 4 0 0 1 4-4h12" />
-                  <path d="M7 22l-3-3 3-3" />
-                  <path d="M20 13v2a4 4 0 0 1-4 4H4" />
-                </svg>
-              )}
-              <OptionWord>{t("player.option.loop")}</OptionWord>
+                <span className="np-head-words">
+                  <GlideName text={name} className="text-ui font-semibold leading-tight text-ink" />
+                  {under ? <span>{under}</span> : null}
+                </span>
+              </button>
+            ) : (
+              <span className="flex-1" />
+            )}
+            <button type="button" onClick={() => setMoreMenu(true)} aria-label={t("bible.moreActions")} aria-haspopup="dialog" className="ui-icon">
+              <More size={22} />
             </button>
-            {/* Speed: the Bible read aloud alone. A sung chant is never sped
-                up, so a chant has none (lib/player/speed.ts). */}
-            {playing?.kind === "chapter" ? (
+          </div>
+
+          <div id="player-view-panel-cover" className="np-art">
+            <div ref={pictureRef} className="np-picture overflow-hidden">
+              <PlayingPicture audio={audio} large className="h-full w-full" />
+            </div>
+          </div>
+          <div className="np-said">
+            <div className="min-w-0">
+              <h2 className="np-name" data-long={name.length > LONG_NAME ? "" : undefined}>
+                {readTo ? (
+                  <Link href={readTo} onClick={() => leaveFor(readTo)} aria-label={`${t("player.read")}: ${name}`} className="tap-press block">
+                    <Reference>{name}</Reference>
+                    <ChevronRight size={20} className="rtl:-scale-x-100" />
+                  </Link>
+                ) : (
+                  <Reference>{name}</Reference>
+                )}
+              </h2>
+              {audio.artist ? <p className="ui-line np-by">{audio.artist}</p> : null}
+            </div>
+            <SaveOffline src={audio.src} className="-me-2.5" />
+          </div>
+
+          {hasWords ? (
+            <div id="player-view-panel-words" className="np-words">
+              {chantWords ? <WordsViewSwitch variant={chantWords} view={wordsView} /> : null}
+              {wordsBuilt ? (
+                <LiveCaptions
+                  source={audio.captions!}
+                  lines={sung.lines}
+                  timed={sung.timed}
+                  current={sung.current}
+                  live
+                  // Under a sheet over the player (the ambience, its ••• sheet) the
+                  // lit words rest: each frame's glow restyled the line behind the
+                  // sheet and held its rise to 36 frames in 1.5s on a phone's CPU
+                  // (build 97 note 10, scripts/ambience-open-walk.mjs). Uncovered,
+                  // they ease to the line being read, as on coming back from Cover;
+                  // the ambience uncovers them once its close has run, not as it
+                  // starts, or the glow held its fall to 26 frames (Updates 67).
+                  active={up && words && !covered && !ambienceLeaving}
+                  look="player"
+                  rtl={audio.rtl}
+                  spanNear={longWords ? WORDS_SPANNED_NEAR : undefined}
+                  onSeek={seek}
+                  className="np-lines"
+                />
+              ) : null}
+            </div>
+          ) : null}
+
+          {/* The same under the picture and under the words: nothing here moves when one gives way to the other. */}
+          <div className="np-foot">
+            <SaveOfflineNote src={audio.src} />
+            <PositionBar current={audio.currentTime} duration={audio.duration || audio.seconds} onSeek={(at) => seek(at)} why={why} />
+            <PlayerTransport audio={audio} className="np-controls" />
+            <div className="np-options" style={{ "--of": options.length, "--longest": longestWord(options) } as CSSProperties}>
+              {hasWords ? (
+                <button
+                  type="button"
+                  data-player-option="words"
+                  aria-pressed={words}
+                  onClick={() => setPlayerView(words ? "cover" : "words")}
+                  className={optionClass(words)}
+                >
+                  <WordsGlyph />
+                  <OptionWord>{t("player.viewWords")}</OptionWord>
+                </button>
+              ) : null}
               <button
                 type="button"
-                onClick={() => {
-                  const next = nextSpeed(audio.rate);
-                  saveSpeed(next);
-                  setRate(next);
-                }}
-                aria-label={`${t("player.speed")}: ${speed}`}
-                className={optionClass(audio.rate !== 1)}
+                data-player-option="loop"
+                onClick={() => setLoopMode(LOOPS[(loopIndex + 1) % LOOPS.length])}
+                aria-label={`${t("prayers.audio.loop")}: ${loopLabel}`}
+                className={optionClass(audio.loopMode !== "off")}
               >
-                <span aria-hidden className="grid place-items-center text-ui font-bold leading-none text-paper" style={{ height: 21 }}>
-                  {speed}
-                </span>
-                <OptionWord>{t("player.option.speed")}</OptionWord>
+                {typeof audio.loopMode === "number" ? (
+                  <span aria-hidden className="np-figure">
+                    {audio.loopMode}×
+                  </span>
+                ) : (
+                  <Repeat />
+                )}
+                <OptionWord>{t("player.option.loop")}</OptionWord>
               </button>
-            ) : null}
-            <AmbienceButton variant="option" />
-            <button
-              type="button"
-              onClick={() => setSleepMenu(true)}
-              aria-label={t("player.sleep")}
-              aria-haspopup="dialog"
-              className={optionClass(sleeping)}
-            >
-              <Timer size={21} />
-              <OptionWord>{t("player.option.sleep")}</OptionWord>
-            </button>
-            {/* Read: the text being played, where it has got to. */}
-            {readTo ? (
-              <Link
-                href={readTo}
-                onClick={() => closeNowPlaying()}
-                aria-label={audio.title ? `${t("player.read")}: ${audio.title}` : t("player.read")}
-                className={optionClass(false)}
+              {/* Speed: the Bible read aloud alone. A sung chant is never sped up, so it has none (lib/player/speed.ts). */}
+              {spoken ? (
+                <button
+                  type="button"
+                  data-player-option="speed"
+                  onClick={() => {
+                    const next = nextSpeed(audio.rate);
+                    saveSpeed(next);
+                    setRate(next);
+                  }}
+                  aria-label={`${t("player.speed")}: ${speed}`}
+                  className={optionClass(audio.rate !== 1)}
+                >
+                  <span aria-hidden className="np-figure">
+                    {speed}
+                  </span>
+                  <OptionWord>{t("player.option.speed")}</OptionWord>
+                </button>
+              ) : null}
+              <AmbienceButton variant="option" />
+              <button
+                type="button"
+                data-player-option="sleep"
+                onClick={() => setSleepMenu(true)}
+                aria-label={t("player.sleep")}
+                aria-haspopup="dialog"
+                className={optionClass(sleep.kind !== "off")}
               >
-                <Book size={21} />
-                <OptionWord>{t("player.option.read")}</OptionWord>
-              </Link>
-            ) : null}
+                <Timer />
+                <OptionWord>{t("player.option.sleep")}</OptionWord>
+              </button>
+            </div>
           </div>
-
-          {/* •••: Save for offline, the sleep timer, Ambience and Share, as a
-              sheet over the player. */}
-          <PlayerMoreSheet
-            open={moreMenu}
-            onClose={() => setMoreMenu(false)}
-            title={audio.title ?? t("prayers.nowPlaying")}
-            src={audio.src}
-            share={shareHref(playing)}
-            onSleep={() => setSleepMenu(true)}
-          />
-
-          {/* The sleep timer, as a sheet over the player: the one timer for
-              the voice, a chant and the ambience (lib/player/sleep.ts). The
-              reader's dock opens the same sheet (components/player/SleepTimerSheet.tsx). */}
-          <SleepTimerSheet open={sleepMenu} onClose={() => setSleepMenu(false)} layer="over-player" />
         </div>
       </div>
-      {/* The carried picture, over the panel while it flies (above). */}
-      <div ref={flightRef} aria-hidden className="pointer-events-none fixed origin-top-left" style={{ display: "none" }} />
+
+      {/* •••: Save for offline, Read, the sleep timer, Ambience and Share, as a sheet over the player. */}
+      <PlayerMoreSheet
+        open={moreMenu}
+        onClose={() => setMoreMenu(false)}
+        title={name}
+        src={audio.src}
+        read={readTo}
+        onRead={leaveFor}
+        share={shareHref(playing)}
+        onSleep={() => setSleepMenu(true)}
+      />
+      {/* The one timer for the voice, a chant and the ambience (lib/player/sleep.ts), as the reader's dock opens it. */}
+      <SleepTimerSheet open={sleepMenu} onClose={() => setSleepMenu(false)} layer="over-player" />
     </div>
   );
 }
 
-/** The cover view's mark: a picture in its frame. */
-function CoverGlyph() {
-  return (
-    <svg width={15} height={15} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.1} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <rect x="3.5" y="3.5" width="17" height="17" rx="3" />
-      <path d="M3.5 16.5l5-5 4 4 3-3 5 5" />
-    </svg>
-  );
-}
+/** How many letters the longest single word of the row has: what its size goes by where the phone's letters are large. */
+const longestWord = (words: readonly string[]) => Math.max(...words.flatMap((said) => said.split(/[\s-]+/)).map((word) => word.length));
 
-/** The words view's mark: lines of words, the first the longest. */
+/** The words' mark: lines of them, the first the longest. */
 function WordsGlyph() {
   return (
-    <svg width={15} height={15} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.1} strokeLinecap="round" aria-hidden>
-      <path d="M4 6.5h16M4 12h12M4 17.5h9" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" aria-hidden>
+      <path d="M4 6h16M4 12h12M4 18h8" />
     </svg>
   );
 }

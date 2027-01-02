@@ -137,7 +137,7 @@ export function ChantPicker({
       slug: selected.chant.slug,
       title: t(chantTitleKey(selected.chant.key)),
       variant: selected.v,
-      coverSrc: selected.chant.cover?.src,
+      cover: selected.chant.cover,
       prefs,
       loop: true,
     });
