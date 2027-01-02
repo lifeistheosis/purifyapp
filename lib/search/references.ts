@@ -14,11 +14,14 @@
 //
 // A book is found by its name in the reader's own language as well as by its
 // English one: "Ιωάννην 3:16", "Ioan 3:16" and "Juan 3:16" all open John 3.
+// A verse is read with a space for its colon ("rom 8 28"), as a thumb writes
+// it: what was typed is first put as a reference is printed (asPrinted,
+// lib/bible/books.ts), which the picker of the books does by the same line.
 //
 // Loaded by the palette on first open rather than with the page: the palette
 // is mounted on every screen and most readers never open it.
 
-import { localBookNames, searchBible } from "@/lib/bible/books";
+import { asPrinted, localBookNames, searchBible } from "@/lib/bible/books";
 import { hebrewLine, septuagintOf } from "@/lib/bible/psalmNumbers";
 import {
   isMultiReferenceQuery,
@@ -72,11 +75,19 @@ function beginsAWord(bookName: string | undefined, typed: string): boolean {
   return !!bookName && typed.length > 0 && ` ${fold(bookName)}`.includes(` ${typed}`);
 }
 
-function label(ref: Reference, books: LocalBooks): string {
-  const name = books[ref.book.slug] ?? ref.book.name;
-  if (ref.kind === "verse") return `${name} ${ref.chapter}:${ref.verse}`;
-  if (ref.kind === "range") return `${name} ${ref.chapter}:${ref.verseFrom}–${ref.verseTo}`;
-  return `${name} ${ref.chapter}`;
+/** A place in a book as it is said aloud: one psalm is "Psalm 23", and the book of them "Psalms". */
+function place(slug: string, name: string, at: string | number, t: Translate): string {
+  return slug === "psalms" ? t("today.greet.psalm", { ref: at }) : `${name} ${at}`;
+}
+
+function label(ref: Reference, books: LocalBooks, t: Translate): string {
+  const at =
+    ref.kind === "verse"
+      ? `${ref.chapter}:${ref.verse}`
+      : ref.kind === "range"
+        ? `${ref.chapter}:${ref.verseFrom}–${ref.verseTo}`
+        : ref.chapter;
+  return place(ref.book.slug, books[ref.book.slug] ?? ref.book.name, at, t);
 }
 
 function sublabel(ref: Reference, t: Translate, tn: TranslatePlural): string {
@@ -107,7 +118,8 @@ function key(ref: Reference): string {
  * The references one query names, most likely first: a row per book it could
  * mean, three at most.
  */
-export function referencesIn(query: string, books: LocalBooks = {}): Reference[] {
+export function referencesIn(typedQuery: string, books: LocalBooks = {}): Reference[] {
+  const query = asPrinted(typedQuery);
   const hits = searchBible(query, 8, {}, books).filter(
     // A passage found by its name is the corpus's to show, once.
     (h): h is Reference => h.kind !== "book" && !("passage" in h && h.passage),
@@ -131,7 +143,7 @@ export function referencesIn(query: string, books: LocalBooks = {}): Reference[]
  * name alone, so these are put beside what the list finds.
  */
 export function bookSlugsIn(rawQuery: string, t: Translate): string[] {
-  const query = rawQuery.trim();
+  const query = asPrinted(rawQuery);
   // A chapter or a verse is a reference (referenceItems), and a book too
   // short for the chapter typed is no answer to it ("john 3:16" is not 2 John).
   if (!query || isMultiReferenceQuery(query) || TRAILING_REFERENCE.test(query)) return [];
@@ -166,7 +178,7 @@ export function referenceItems(
       {
         id: "ref-multi",
         label: tn("bible.openReferences", refs.length),
-        sublabel: refs.map((r) => label(r, books)).join(" · "),
+        sublabel: refs.map((r) => label(r, books, t)).join(" · "),
         href: `/bible/multi?q=${encodeURIComponent(query)}`,
         group: "Bible",
       },
@@ -177,12 +189,12 @@ export function referenceItems(
   for (const ref of referencesIn(query, books)) {
     items.push({
       id: key(ref),
-      label: label(ref, books),
+      label: label(ref, books, t),
       sublabel: sublabel(ref, t, tn),
       href: referenceHref(ref),
       group: "Bible" as const,
     });
-    items.push(...otherPsalms(ref, books, t));
+    items.push(...otherPsalms(ref, t));
   }
   return items;
 }
@@ -196,16 +208,15 @@ export function referenceItems(
  * opened, not a verse, because verse numbers can differ by one where a
  * psalm's title is counted.
  */
-function otherPsalms(ref: Reference, books: LocalBooks, t: Translate): SearchItem[] {
+function otherPsalms(ref: Reference, t: Translate): SearchItem[] {
   if (ref.book.slug !== "psalms") return [];
-  const name = books[ref.book.slug] ?? ref.book.name;
   return septuagintOf(ref.chapter)
     .filter((lxx) => lxx !== ref.chapter)
     .map((lxx) => {
       const line = hebrewLine(lxx);
       return {
         id: `ref-psalms-other-${ref.chapter}-${lxx}`,
-        label: `${name} ${lxx}`,
+        label: place(ref.book.slug, ref.book.name, lxx, t),
         sublabel: line ? t(line.key, line.values) : "",
         href: `/bible/psalms/${lxx}`,
         group: "Bible" as const,

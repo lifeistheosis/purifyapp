@@ -163,7 +163,7 @@ export function PrayersTodayClient({ verse, first = null }: { verse?: ReactNode;
               <TodayHeading id="today-pray">
                 {t("prayers.timeline.title")}
               </TodayHeading>
-              <DayTimeline variant="day" columns={wide} held={held ?? null} waiting={held === undefined} className={cn("mt-5", wide && "lg:mt-6")} />
+              <DayTimeline columns={wide} held={held ?? null} waiting={held === undefined} className={cn("mt-5", wide && "lg:mt-6")} />
               {/* Chants (1.7): the library, where the Anthem's row was. min-w-11:
                   the word alone was 43px wide, a pixel short of a finger's 44
                   (the pre-build gate's first run, gate-run-1.md). */}

@@ -1,7 +1,7 @@
 import { T } from "@/components/i18n/T";
 import { MobileTopBar } from "@/components/nav/MobileTopBar";
-import { ArtPlate } from "@/components/prayers/ArtPlate";
 import { LessonListHere, LessonWayInHere } from "@/components/prayers/LessonsInReadersLanguage";
+import { WayHead } from "@/components/prayers/ways/WayHead";
 import { lessonsFor } from "@/lib/prayers/learning";
 import { rowsOf } from "@/lib/prayers/lessonText";
 
@@ -11,44 +11,35 @@ export const metadata = {
     "An Orthodox beginner's path to prayer: the Sign of the Cross, the Jesus Prayer, the Trisagion, and a simple morning and evening rule.",
 };
 
-// Learn to pray (1.7, the owner's note 16): the lessons in order, the next
-// one to read named in the way in, and each lesson read marked with a check.
-// The marks live on the device (lib/prayers/lessonProgress.ts), so the list
-// and the way in are client children; everything else is written here. The
-// lessons are English and German (data/prayers/learning): the page writes the
-// English rows and a German reader's are loaded on the device (1.9,
-// components/prayers/LessonsInReadersLanguage.tsx), where until 1.9 the apps
-// showed every reader the English.
-export default async function LearnToPrayPage() {
+// Learn to pray (1.7, the owner's note 16; made anew for 2.1, N25): the drawing its card on Prayers wears, one button that
+// opens the next lesson to read, and the lessons in order, each under its icon. The marks live on the device
+// (lib/prayers/lessonProgress.ts), so the list and the button are client children. The lessons are English and German
+// (data/prayers/learning): the page writes the English rows and a German reader's are loaded on the device (1.9,
+// components/prayers/LessonsInReadersLanguage.tsx).
+export default function LearnToPrayPage() {
   const lessons = lessonsFor("en");
   const minutes = lessons.reduce((sum, l) => sum + l.estimatedMinutes, 0);
   const rows = rowsOf(lessons);
-
   return (
     <>
       <MobileTopBar titleKey="ui.learnToPray" back backFallback="/prayers" revealTitleOn="learn-title" />
-      <section className="min-h-screen bg-night px-5 pb-16 pt-8 md:px-8 md:pt-14" aria-labelledby="learn-title">
-        <div className="mx-auto w-full max-w-[640px]">
-          <header className="flex flex-col items-center text-center">
-            <ArtPlate id="learning" size="md" />
-            <h1 id="learn-title" className="mt-6 text-title leading-[1.12] text-paper md:text-heading">
-              <T k="ui.learnToPray" />
-            </h1>
-            <p className="mt-2 font-sans text-caption text-paper/50">
-              <T k="prayers.lessonCount" count={lessons.length} />
-              {" · "}
-              <T k="prayers.reader.aboutMin" replacements={{ min: minutes }} />
-            </p>
-            <div className="mt-6 flex max-w-full justify-center">
-              <LessonWayInHere lessons={rows} />
-            </div>
-          </header>
-
-          {/* The lessons under the head's one quiet line: the paragraph over them went (2.1, round 12, 15). */}
-          <div className="mt-9">
-            <LessonListHere lessons={rows} />
-          </div>
-
+      <section className="prayer-page prayer-page-long" aria-labelledby="learn-title">
+        <div className="prayer-two">
+          <WayHead
+            id="learn-title"
+            title={<T k="ui.learnToPray" />}
+            line={
+              <>
+                <T k="prayers.lessonCount" count={lessons.length} />
+                {" · "}
+                <T k="prayers.reader.aboutMin" replacements={{ min: minutes }} />
+              </>
+            }
+            src="/art/prayers/learn-wide.v1.webp"
+          >
+            <LessonWayInHere lessons={rows} />
+          </WayHead>
+          <LessonListHere lessons={rows} />
         </div>
       </section>
     </>

@@ -1,9 +1,8 @@
 // What the field of the books' picker finds (note 4, components/bible/picker/): a book, a chapter, a verse, and a passage known
-// by its own name. It reads what is typed with the one search's own parser (lib/search/references.ts), so the two never
-// disagree, and takes it as a thumb writes it: "rom8", "rom 8.28", "rom 8 28", and a bare number, which is a chapter of the book
-// that is open.
+// by its own name. It reads what is typed with the one search's own parser (lib/search/references.ts), as a thumb writes it
+// (asPrinted, ./books.ts), so the two never disagree. Its own is a bare number, which is a chapter of the book that is open.
 
-import { getBook, localBookNames, namedPassageHits, type NamedPassageId } from "@/lib/bible/books";
+import { VERSES, asPrinted, getBook, localBookNames, namedPassageHits, type NamedPassageId } from "@/lib/bible/books";
 import { bookSlugsIn, referenceItems } from "@/lib/search/references";
 
 type Translate = (key: string, replacements?: Record<string, string | number>) => string;
@@ -19,20 +18,12 @@ export type PickerHit = {
   href: string | null;
 };
 
-/** One verse or several, after a chapter: "28", "28-39". */
-const VERSES = String.raw`\d{1,3}(?:\s*[-–]\s*\d{1,3})?`;
 const ONLY_NUMBERS = new RegExp(String.raw`^\d{1,3}(?:[ :]${VERSES})?$`);
 
 /** What was typed, as a reference is printed. `here` is the open book's English name, for a number alone. */
 export function asReference(typed: string, here: string): string {
-  const q = typed
-    .trim()
-    .replace(/\s+/g, " ")
-    .replace(/(\d) ?[.:] ?(\d)/g, "$1:$2")
-    .replace(/(\p{L})(\d)/gu, "$1 $2")
-    .replace(/^([1-4])(\p{L})/u, "$1 $2");
-  if (ONLY_NUMBERS.test(q)) return `${here} ${q.replace(" ", ":")}`;
-  return q.replace(new RegExp(String.raw`(\p{L}\.? \d{1,3}) (${VERSES})$`, "u"), "$1:$2");
+  const q = asPrinted(typed);
+  return ONLY_NUMBERS.test(q) ? `${here} ${q.replace(" ", ":")}` : q;
 }
 
 const bookOf = (href: string) => /^\/bible\/([a-z0-9-]+)\/\d/.exec(href)?.[1] ?? null;
@@ -40,10 +31,10 @@ const bookOf = (href: string) => /^\/bible\/([a-z0-9-]+)\/\d/.exec(href)?.[1] ??
 /** The rows for what is typed, the likeliest first. `here` is the open book. */
 export function pickerHits(typed: string, here: string, t: Translate, tn: TranslatePlural): PickerHit[] {
   if (!typed.trim()) return [];
-  const open = getBook(here)?.name ?? "";
-  const query = asReference(typed, open);
+  const alone = ONLY_NUMBERS.test(asPrinted(typed));
+  // Anything but a number alone goes to the one search's parser as it was typed, so that both give one answer.
+  const query = alone ? asReference(typed, getBook(here)?.name ?? "") : typed;
   const names = localBookNames(t);
-  const alone = ONLY_NUMBERS.test(typed.trim().replace(/\s+/g, " ").replace(/(\d) ?[.:] ?(\d)/g, "$1:$2"));
   const places: PickerHit[] = referenceItems(query, t, tn)
     .map((r) => ({ id: r.id, slug: bookOf(r.href), label: r.label, line: r.sublabel ?? "", href: r.href }))
     .filter((r) => !alone || r.slug === here);

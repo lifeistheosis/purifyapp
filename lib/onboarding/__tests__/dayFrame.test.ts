@@ -396,27 +396,27 @@ describe("a lesson's day", () => {
 
   it("the lesson's own end gives way: the frame's end stands where its one white button stood", () => {
     expect(end).toContain("const day = useDayHere();");
-    expect(end).toContain('{day ? ( <> <DayEnd plain className="mb-2 w-full" />');
+    expect(end).toContain('{day ? ( <> <DayEnd plain className="mb-2 w-full text-start" />');
     // Inside the lesson's own end, which has its own line over it and its own room under it.
     const frame = flat("components/onboarding/DayFrame.tsx");
     expect(frame).toContain('<div ref={block} className={plain ? undefined : "border-t border-paper/10 pb-4 pt-6"}>');
     expect(frame).toContain("export function useDayHere(): boolean { return dayOfPage(useWeekDay(), usePathname()) !== null; }");
   });
 
-  it("keeps the way on as a quiet link, like the way back: no second white button on the reader's day", () => {
-    const quiet = 'const quiet = "tap-press inline-flex min-h-11 max-w-full items-center gap-1 font-sans text-detail text-paper/60 hover:text-paper";';
-    expect(end).toContain(quiet);
-    const days = end.slice(end.indexOf("{day ? ( <>"), end.indexOf(") : next ? ("));
-    expect(days).toContain('<Link href={next ? `/prayers/learning/${next.id}` : "/prayers/personal"} data-lesson-on="" className={quiet}>');
-    expect(days).not.toMatch(/bg-paper|bg-accent|ui-full/);
+  it("keeps the way on as a quiet button, like the way back: no second full one on the reader's day", () => {
+    const [days, others] = end.slice(end.indexOf("{day ? ( <>")).split(") : ( <>");
+    expect(days).toContain('<Link href={next ? `/prayers/learning/${next.id}` : "/prayers/personal"} data-lesson-on="" className="ui-quiet tap-press">');
+    expect(days).not.toContain("ui-full");
     // The way back wears the same quiet look, for every reader.
-    expect(end).toContain("<Link href={`/prayers/learning/${prev.id}`} className={quiet}>");
-    // And for every other reader the lesson's one action is as it was.
-    expect(end.split("ui-full").length - 1).toBe(2);
+    expect(end).toContain('<Link href={`/prayers/learning/${prev.id}`} className="ui-quiet tap-press">');
+    // And for every other reader the lesson has its one full button.
+    expect(others.split("ui-full").length - 1).toBe(1);
   });
 
   it("leaves Lesson read unsaid on that day, while the lesson is still marked read", () => {
-    expect(end).toContain("{isRead && !day ? (");
+    const [days, others] = end.slice(end.indexOf("{day ? ( <>")).split(") : ( <>");
+    expect(days).not.toMatch(/lessonRead|allRead/);
+    expect(others).toContain('<p role="status" className="lesson-said"> {isRead ? t(allRead ? "prayers.learning.allRead" : "prayers.learning.lessonRead") : null} </p>');
     expect(end).toContain("timer = window.setTimeout(() => markLessonRead(id), READ_AFTER_MS);");
   });
 });

@@ -31,22 +31,22 @@ export type Film = { shots: Shot[]; ms: number };
 const within = (v: number, least: number, most: number) => Math.round(Math.min(most, Math.max(least, v)));
 
 /** How long a picture stands: as long as its words take to read at a glance. They are there before the last stone is. */
-function stands({ film, over = [] }: Beat): number {
-  const { head, line = "", over: other = over } = film!;
-  const verse = other.reduce((sum, o) => sum + (o.kind === "verse" ? o.text.length : 0), 0);
+function stands({ head, line = "", over }: Pick<Shot, "head" | "line" | "over">): number {
+  const verse = over.reduce((sum, o) => sum + (o.kind === "verse" ? o.text.length : 0), 0);
   return within(620 + (head.length + line.length) * 34 + verse * 30, 1350, verse ? 4200 : 2600);
 }
 
-export function filmOf(story: readonly Scene[], { prayers }: { prayers: boolean }): Film {
-  const all = story.flatMap((s) => s.beats).filter((b) => b.film && (prayers || !b.hidden));
+/** `counted`: with their numbers, which are theirs alone until they say otherwise (../story.ts, Beat.hidden). */
+export function filmOf(story: readonly Scene[], { counted }: { counted: boolean }): Film {
+  const all = story.flatMap((s) => s.beats).filter((b) => b.film && (counted || !b.hidden));
   const lay = (beats: readonly Beat[]): Film => {
     let at = 0;
     const shots = beats.map((b, i): Shot => {
-      const { picture = b.picture, over = b.over ?? [], head, line } = b.film!;
+      const { picture = b.picture, over = b.over ?? [], head, line } = { ...b.film!, ...(counted ? b.film!.counted : null) };
       const ms = within(b.ms * 0.5, 950, 1600);
       // It begins with its first picture laid: that is what a chat shows of a film before anybody plays it.
       const from = i ? at : -ms;
-      at = from + ms + stands(b) + (i === beats.length - 1 ? 900 : 0);
+      at = from + ms + stands({ head, line, over }) + (i === beats.length - 1 ? 900 : 0);
       return { picture, way: b.way, from, ms, to: at, head, line, over, sweep: !!b.sweep };
     });
     return { shots, ms: at };

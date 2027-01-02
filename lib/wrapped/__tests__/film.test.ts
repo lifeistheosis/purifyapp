@@ -8,6 +8,7 @@ import { linesOf } from "../film/words";
 import { MADE_UP, madeUp } from "../madeUp";
 import { sayIn } from "../say";
 import { storyOf } from "../story";
+import { whoOf } from "../who";
 import { t, tn } from "./appWords";
 
 vi.mock("server-only", () => ({}));
@@ -16,14 +17,14 @@ const say = sayIn({ t, tn, locale: "en" });
 const purify = { saints: 361, works: 270, history: 42, languages: 21 };
 const icon = (src: string) => ({ src, w: 600, h: 750 });
 const pictures = { came: { ...icon("/came.webp"), leaves: icon("/came.webp") }, patron: { ...icon("/patron.webp"), leaves: icon("/patron.webp") }, nativity: icon("/nativity.webp") };
-const filmed = (who: (typeof MADE_UP)[number], prayers = false) => filmOf(storyOf({ ...madeUp[who], purify, pictures }, say), { prayers });
+const filmed = (who: (typeof MADE_UP)[number], counted = false) => filmOf(storyOf({ ...madeUp[who], purify, pictures }, say), { counted });
 
 describe("the film of Purify Wrapped", () => {
   it.each(MADE_UP)("is no longer than an app takes, one picture after the other (%s)", (who) => {
-    for (const prayers of [false, true]) {
-      const { shots, ms } = filmed(who, prayers);
+    for (const counted of [false, true]) {
+      const { shots, ms } = filmed(who, counted);
       expect(ms).toBeGreaterThan(20_000);
-      // A little more where the reader asked for their number, and never as much as a minute.
+      // A little more with their numbers in it, and never as much as a minute.
       expect(ms).toBeLessThanOrEqual(56_000);
       // The first is laid when the film begins: a chat shows it before anybody plays it.
       expect(shots[0].from + shots[0].ms).toBe(0);
@@ -39,14 +40,42 @@ describe("the film of Purify Wrapped", () => {
     expect(filmed("none").shots.map((s) => s.line).filter((l) => months.includes(l ?? ""))).toEqual(months);
   });
 
-  it("holds how often they prayed when they ask for it, and never otherwise", () => {
-    const head = t("wrappedNew.film.prayed");
+  it("holds how many days they came, how often they prayed and what they gave when they ask for it, and never otherwise", () => {
     for (const who of ["full", "week", "other"] as const) {
-      expect(filmed(who).shots.map((s) => s.head)).not.toContain(head);
-      expect(filmed(who, true).shots.filter((s) => s.head === head)).toHaveLength(1);
+      const year = madeUp[who].year!;
+      const shots = (counted: boolean) => filmed(who, counted).shots;
+      const theirs = ["days", "prayed", ...(year.run!.days > 2 ? ["run"] : []), ...(year.given.amens ? ["given"] : [])].map((k) => t(`wrappedNew.film.${k}`));
+      for (const head of theirs) {
+        expect(shots(false).map((s) => s.head)).not.toContain(head);
+        expect(shots(true).filter((s) => s.head === head)).toHaveLength(1);
+      }
+      // The dome of their days stands in both, and has its number in one.
+      const dome = (counted: boolean) => shots(counted).filter((s) => s.picture.key.startsWith("dome-")).map((s) => [s.picture.key, s.head]);
+      expect(dome(false)).toEqual([[`dome-${year.days.length}-plain`, t("wrappedNew.film.stones")]]);
+      expect(dome(true)).toEqual([[`dome-${year.days.length}`, t("wrappedNew.film.days")]]);
+      // "Forty Days" is the name of a badge, and a number of days.
+      expect(shots(false).flatMap((s) => s.over).filter((o) => o.kind === "medal" && o.id.startsWith("streak_"))).toEqual([]);
+      if (year.badges.some((b) => b.startsWith("streak_"))) expect(shots(true).flatMap((s) => s.over).filter((o) => o.kind === "medal")).toHaveLength(year.badges.length);
+      // Nothing that is said without them holds a count of days or of prayers.
+      for (const { head, line = "" } of shots(false)) for (const n of [year.days.length, year.prayed, year.run!.days]) if (n > 9) expect(`${head} ${line}`.match(/\d+/g) ?? [], head).not.toContain(String(n));
       // Which prayer it was is said nowhere.
-      expect(filmed(who, true).shots.map((s) => s.head)).not.toContain(t("wrappedNew.prayed.which"));
+      expect(shots(true).map((s) => s.head)).not.toContain(t("wrappedNew.prayed.which"));
     }
+    expect(madeUp.full.year!.given.amens).toBeGreaterThan(0);
+  });
+
+  it("says nothing of the Church a reader is of, or that they are of none", () => {
+    const words = (background: Parameters<typeof whoOf>[0]["background"], who: (typeof MADE_UP)[number]) => {
+      const { shots } = filmOf(storyOf({ ...madeUp[who], who: whoOf({ background, level: "practicing", returning: false, aim: "prayer" }), purify, pictures }, say), { counted: true });
+      // Their longest run is a rope for one and a paved way for another: the same number, the same words over it.
+      return { all: shots.flatMap((s) => [s.head, s.line ?? ""]).join(" | "), same: shots.slice(0, -1).map((s) => (s.head === t("wrappedNew.film.run") ? s.head : `${s.head} ${s.line}`)) };
+    };
+    for (const who of MADE_UP)
+      for (const background of ["orthodox", "catholic", "protestant", "christian", "other-faith", "none", "prefer-not", null] as const) {
+        const { all, same } = words(background, who);
+        expect(all, `${who} ${background}`).not.toMatch(/orthodox|catholic|protestant|church of|very old church|christian/i);
+        expect(same, `${who} ${background}`).toEqual(words("orthodox", who).same);
+      }
   });
 
   it("takes only icons that are on record as free, and none that stays in the app", () => {

@@ -489,7 +489,7 @@ console.log("\n  A lesson's day (the first day, the Jesus Prayer)");
       return {
         path: location.pathname,
         h1: h1 ? { words: h1.textContent.trim(), top: Math.round(h1.getBoundingClientRect().top + scrollY) } : null,
-        over: h1?.previousElementSibling?.textContent.trim() ?? null,
+        line: h1?.nextElementSibling?.textContent.trim() ?? null,
         whites: links.filter(white).map((x) => x.textContent.trim()),
         names: links.map((x) => x.textContent.trim()),
         read: end?.querySelector('[role="status"]')?.textContent.trim() ?? null,
@@ -556,7 +556,7 @@ console.log("\n  A lesson's day (the first day, the Jesus Prayer)");
     const p = await measure(page);
     const head = await ending(page);
     check(p.path.replace(/\/$/, "") === LESSON && /"at":0/.test(p.week ?? '"at":0'), `Begin opened the lesson (${p.path}), and opening kept nothing`, `Begin opened ${p.path}; the week is ${p.week}`);
-    check(plainLesson && head.h1?.top === plainLesson.h1?.top && head.over === plainLesson.over, `the lesson's head is untouched: "${head.over}" over "${head.h1?.words}", as for every reader`, `the lesson's head reads ${JSON.stringify(head.over)} at ${head.h1?.top}; for every reader ${JSON.stringify(plainLesson?.over)} at ${plainLesson?.h1?.top}`);
+    check(plainLesson && head.h1?.top === plainLesson.h1?.top && head.line === plainLesson.line, `the lesson's head is untouched: "${head.h1?.words}", "${head.line}", as for every reader`, `the lesson's head reads ${JSON.stringify(head.line)} at ${head.h1?.top}; for every reader ${JSON.stringify(plainLesson?.line)} at ${plainLesson?.h1?.top}`);
     check(seen.frames > 0 && seen.highest > 844, `Done never stood on the first screen while the lesson arrived (${seen.frames} frames, never above ${seen.highest})`, `while the lesson arrived Done stood at ${seen.highest} (${seen.frames} frames read)`);
 
     await toEnd(page);

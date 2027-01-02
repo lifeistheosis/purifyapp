@@ -1,0 +1,37 @@
+diff --git a/lib/profile/__tests__/publicProfile.test.ts b/lib/profile/__tests__/publicProfile.test.ts
+index 50eab392..4605dab1 100644
+--- a/lib/profile/__tests__/publicProfile.test.ts
++++ b/lib/profile/__tests__/publicProfile.test.ts
+@@ -154,6 +154,18 @@ describe("the public profile", () => {
+     expect(profile.favoriteVerse?.label).toBe("John 3:16");
+   });
+ 
++  it("gives Early Reader its date where the date joined is given, and nowhere else", async () => {
++    const of = async (more: Partial<ProfileRow>) => (await buildProfile(fakeAdmin(), { ...row, ...more }, { posts: false })).profile;
++    const given = await of({});
++    expect(given.joinedAt).toBe(row.joined_at);
++    expect(given.badges).toContainEqual({ id: "early_reader", since: row.joined_at });
++    const kept = await of({ hide_joined: true });
++    expect(kept.joinedAt).toBeNull();
++    expect(kept.badges).toContainEqual({ id: "early_reader", since: null });
++    expect(kept.badges.map((b) => b.id)).toEqual(given.badges.map((b) => b.id));
++    expect(JSON.stringify(kept)).not.toContain(String(row.joined_at));
++  });
++
+   it("shows only name, picture and standing badges when private", async () => {
+     const { profile } = await buildProfile(fakeAdmin(), { ...row, profile_private: true, parish: "St. Nicholas" }, { posts: true });
+     expect(profile.private).toBe(true);
+diff --git a/lib/profile/server.ts b/lib/profile/server.ts
+index 6ce94a9d..d05154b2 100644
+--- a/lib/profile/server.ts
++++ b/lib/profile/server.ts
+@@ -316,7 +316,8 @@ export async function buildProfile(
+     // Plus reader may keep others off it; the standing ones always show.
+     badges: isPrivate
+       ? badges.filter((b) => STANDING_BADGES.includes(b.id))
+-      : shownBadges(badges, row.hidden_badges, paid !== null),
++      : // Early Reader's date is the date joined, and is given where that is.
++        shownBadges(badges, row.hidden_badges, paid !== null).map((b) => (b.id === "early_reader" && row.hide_joined === true ? { ...b, since: null } : b)),
+     posts,
+     parish: isPrivate ? null : (row.parish ?? null),
+     private: isPrivate,

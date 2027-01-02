@@ -50,7 +50,7 @@ import type { SectionId } from "@/lib/faq/sectionFaq";
  * phone's browser it scrolls away under the website's header. `sticky={false}`
  * is for Reading, which sits under the apps' back bar, already pinned there.
  *
- * Solid `bg-night`, not a translucent blur: the Android WebView bleeds
+ * Solid `bg-page`, not a translucent blur: the Android WebView bleeds
  * imagery through backdrop-filter and drops frames while scrolling.
  *
  * Over a page's own picture it starts clear (Prayers, 1.8, the owner's merged
@@ -150,7 +150,7 @@ export function MobileHeader({
       // What stands at the top of the screen, which a page going to a place
       // keeps clear of (lib/ui/readingPlace.ts).
       data-screen-edge="top"
-      className={cn("z-30 border-b border-paper/8 bg-night py-2", sticky && "tab-topbar")}
+      className={cn("z-30 border-b border-line bg-page py-2", sticky && "tab-topbar")}
     >
       {/* The row lines up with the body below it, the same column on a
           tablet. The end padding is short by the bell's own margin, so the
@@ -164,13 +164,13 @@ export function MobileHeader({
       >
         {/* `title-in` lifts the title a few px as the screen arrives. Transform
             only: the opacity is already owned by `.route-fade` above it. */}
-        <h1 ref={nameRef} className={cn("title-in min-w-0 truncate text-lede leading-tight text-paper", !info && "flex-1")}>
+        <h1 ref={nameRef} className={cn("title-in min-w-0 truncate text-lede leading-tight text-ink", !info && "flex-1")}>
           {resolvedTitle}
         </h1>
         {info ? (
           <>
             {/* The glyph about ten pixels from the title's last letter: its target's own room is twelve. */}
-            <SectionInfo section={info} className="-ms-1.5 text-paper/80" />
+            <SectionInfo section={info} className="-ms-1.5 text-ink" />
             <span aria-hidden className="flex-1" />
           </>
         ) : null}
@@ -192,7 +192,7 @@ export function MobileHeader({
               <MobilePremiumButton quiet={quietPlus} />
             </span>
           )}
-          <SearchTrigger iconSize={24} className="text-paper/80" tour="search" />
+          <SearchTrigger iconSize={24} className="text-ink" tour="search" />
           <NotificationsButton />
         </div>
       </div>

@@ -6,6 +6,8 @@
 //
 // Which prayer they prayed is never asked for: only how many times, and on which days they were here.
 
+import type { User } from "@supabase/supabase-js";
+
 import { deviceMatchesAccount } from "@/lib/accounts/gate";
 import { apiFetch } from "@/lib/api/client";
 import { localBookNames } from "@/lib/bible/books";
@@ -30,7 +32,13 @@ type Translate = (key: string) => string;
 
 /** The year as it was last found, kept with the account's other things on this phone: seen again without a connection. */
 const KEY = "purify:wrapped.found";
+/** A slow connection is waited for, while the first stone lies there. Where the year was found before, that is played as
+ *  soon as the first picture has been read, and the newer one is kept for the next time. */
 const WAIT_MS = 9000;
+const KNOWN_MS = 3000;
+/** A request that failed is sent once more after this. Left to itself the client tries three times more, and that is seven
+ *  seconds before a phone without a network hears that it has none. */
+const AGAIN_MS = 900;
 /** A longer verse is small on its leaf, and gone before it is read. */
 const VERSE_MAX = 190;
 
@@ -41,7 +49,7 @@ type Rows = Pick<Found, "days" | "prayed"> & { plans: { plan: string; day: strin
 
 async function rowsOf(id: string): Promise<Rows> {
   const own = (columns: string, count?: { count: "exact"; head: true }) =>
-    createClient().from("prayer_completions").select(columns, count).eq("user_id", id).gte("prayed_on", NEW_YEAR).lte("prayed_on", LAST_DAY);
+    createClient().from("prayer_completions").select(columns, count).retry(false).eq("user_id", id).gte("prayed_on", NEW_YEAR).lte("prayed_on", LAST_DAY);
   const [days, prayed, plans] = await Promise.all([
     pageAllSettled<{ prayed_on: string }>((from, to) => own("prayed_on").order("prayed_on").order("rule_id").range(from, to).returns<{ prayed_on: string }[]>()),
     own("prayed_on", { count: "exact", head: true }).not("rule_id", "like", "day:%").not("rule_id", "like", "plan:%").neq("rule_id", READINGS_RULE),
@@ -119,15 +127,15 @@ function remembered(id: string): Found | null {
   }
 }
 
-/** What was found; null for who has no account; "away" when it could not be had, and was never had before. */
-export async function gather(t: Translate): Promise<Found | null | "away"> {
-  const user = readLocalSessionUser();
-  if (!user) return null;
-  const before = remembered(user.id);
+async function find(user: User, before: Found | null, t: Translate): Promise<Found | undefined> {
   // Another account's things may still lie on this phone: they are nobody's here.
   const phone = deviceMatchesAccount() ? onPhone(entries()) : NOTHING;
-  const [rows, profile, given, verse, titles] = await Promise.all([soon(rowsOf(user.id)), soon(fetchMyProfile()), soon(givenBy()), soon(verseOf(phone.verses, t), 5000), soon(titlesOf(phone.works), 5000)]);
-  if (!rows) return before ?? "away";
+  const days = rowsOf(user.id).catch(() => new Promise((go) => setTimeout(go, AGAIN_MS)).then(() => rowsOf(user.id)));
+  const more = Promise.all([soon(fetchMyProfile()), soon(givenBy()), soon(verseOf(phone.verses, t), 5000), soon(titlesOf(phone.works), 5000)]);
+  // Without their days there is no year, and nothing else is waited for.
+  const rows = await soon(days);
+  if (!rows) return undefined;
+  const [profile, given, verse, titles] = await more;
   const me = profile?.ok ? profile.profile : null;
   const plans = rows.plans.filter(({ plan }, i) => t(`plans.${plan}.name`) !== `plans.${plan}.name` && rows.plans.findIndex((p) => p.plan === plan) === i);
   const found: Found = {
@@ -147,4 +155,15 @@ export async function gather(t: Translate): Promise<Found | null | "away"> {
     // A phone that keeps nothing: it is found again the next time.
   }
   return found;
+}
+
+/** What was found; null for who has no account; "away" when it could not be had, and was never had before. */
+export async function gather(t: Translate): Promise<Found | null | "away"> {
+  const user = readLocalSessionUser();
+  if (!user) return null;
+  const before = remembered(user.id);
+  // A phone that says it has no connection has none. One that says it has may be wrong.
+  if (navigator.onLine === false) return before ?? "away";
+  const found = find(user, before, t).catch(() => undefined);
+  return (await (before ? soon(found, KNOWN_MS) : found)) ?? before ?? "away";
 }

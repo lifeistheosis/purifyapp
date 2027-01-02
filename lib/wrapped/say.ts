@@ -1,5 +1,6 @@
 // The words of Purify Wrapped in the reader's language, with its days and months (N85).
 
+import { withCapital } from "@/lib/i18n/capital";
 import { dateLocale, dayInSentence } from "@/lib/i18n/deviceDates";
 import { textDir } from "@/lib/i18n/textDir";
 import type { Say } from "./story";
@@ -23,6 +24,6 @@ export const sayIn = (words: { t: Say["t"]; tn: Say["tn"]; locale: string }): Sa
       ? new Intl.DateTimeFormat(dateLocale(words.locale), { month: "narrow" }).format(day)
       : new Intl.DateTimeFormat(dateLocale(words.locale), { month: "long", year: "numeric" }).formatToParts(day).find((part) => part.type === "month")!.value;
     // Some languages write a month small inside a sentence. Here it always begins one.
-    return name.charAt(0).toLocaleUpperCase(dateLocale(words.locale)) + name.slice(1);
+    return withCapital(name, dateLocale(words.locale));
   },
 });

@@ -39,6 +39,9 @@ export function roomOf(whole: { width: number; height: number }, { left, top, wi
   return { ...at, stage: { w: whole.width, h: whole.height, cx: at.x + (BOX.w / 2) * at.k, cy: at.y + 205 * at.k }, dpr, film: stands({ left, top, width, height: height - lift }, FILM_FRAME) };
 }
 
+/** What a room is to the stones, in tenths of a point. How fine the canvas is does not move them. */
+const sizeOf = ({ k, x, y, film, stage }: Room): string => [k * 360, x, y, film.k * 360, film.x, film.y, stage.w, stage.h].map((n) => Math.round(n * 10)).join(" ");
+
 /** The stones pave the whole wall, and the light that turns it to another page goes up over it. */
 const PAVE_MS = 1700;
 const DAWN_MS = 720;
@@ -118,6 +121,8 @@ export class Play {
   /** Where the room is, at the start and each time it changes. */
   measure(room: Room): void {
     const first = !this.room;
+    // A page says how large it is once more as soon as it is watched: with nothing moved, what flies goes on flying.
+    if (this.room && sizeOf(this.room) === sizeOf(room)) return;
     this.room = room;
     if (first) this.wall = new Wall(this.painter, this.hand.most, room.stage, this.hand.pitch * room.k);
     this.wall.resize(Math.round(room.stage.w * room.dpr), Math.round(room.stage.h * room.dpr), room.stage);

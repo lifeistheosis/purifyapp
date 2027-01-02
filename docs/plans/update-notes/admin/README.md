@@ -410,14 +410,23 @@ January 2, 2027. By `all-in.md` each chat writes its new words in English alone,
 | `profileNew` | The profile's editor (N41, N42) | 5 |
 | `prayers.rule.lords-prayer` | The Lord's Prayer, its name and its line (N25) | 2 |
 | `journalNew` | The journal (N13) | 8 |
-| **Still to come:** `wrappedNew` | Purify Wrapped (N85) | about 131, and 19 more for its video |
+| `wrappedNew` | Purify Wrapped (N85) | 146. Eleven more are the try-out's own, for Ven alone, and stay English |
+| `communityNew` | A post's own page (N44) | 2 |
 
-Each part was written for its place on the screen, in the words the pages round it already use. The first seven were read a second time by a fresh reader who knew only the lines and their places: about a third of what that reader found in the first five, and nearly all in the next two, was taken. The last five have not been read a second time yet.
+Each part was written for its place on the screen, in the words the pages round it already use, and **read a second time** by a fresh reader who knew only the lines and their places. Each thing such a reader found was weighed, and most were taken. Wrapped was read as a whole story, from its first card to its last, in each language. The two lines of Community were not read a second time: they are words that stand on other pages already.
+
+**Still to come:** one line of Wrapped, under the first year's badge; and the lines his priest may change (`../wrapped/for-his-priest.md`).
 
 **Worth knowing:**
 
 - **A line that tells a reader which button to press names it by the word on it** in that language ("Hold a verse, then Study, then Gather"). When such a button gets another name, the line goes with it: `florNew.howBibleLine` and `florNew.howFathersLine` quote `bible.strip.study`, `bible.gatherToFlorilegium` and `study.gather`.
-- **No native speaker has read them.** They are menus and short lines, no prayer and no Scripture. The ones I would show a native reader first: **Georgian, Nepali and Filipino**, then Urdu.
+- **No native speaker has read them.** They are menus and short lines, no prayer and no Scripture. The ones I would show a native reader first: **Georgian, Nepali and Filipino**, then Urdu. What I would ask them:
+  - Nepali: "ब्याज" is our word for a badge, and it is also the word for interest on a loan (15 lines). Would "बिल्ला" be better?
+  - Arabic: is an entry of the journal "تدوينة" or "مداخل"? And is St. Augustine "القديس" or "المغبوط"?
+  - Turkish: is the Dormition "Uykuya Yatışı" or "Uykuya Dalışı"?
+  - Greek: "Ο προστάτης άγιός σας" stands before a woman saint's name too.
+- **Georgian has no capital letters.** The code raised a line's first letter in every language, and in Georgian that gave an old letter which many phones draw as an empty box. One place raises it now (`lib/i18n/capital.ts`), it leaves Georgian alone, and a test keeps every other file from doing it by hand. In Greek the month that opens a sentence has its plain form now.
+- **German speaks to the reader in two ways:** about 160 older lines say "Sie", and about 800 say "du" (the first steps, the prayers, the saints). It was so before. A small job of its own.
 - **Found beside the work:** the Florilegium's older lines speak to the reader formally in Hungarian and Romanian, and the newer ones do not. It was so before. A small job of its own.
 - **The Lord's Prayer** has its name in each language from that Church's own prayer book, and no word of the prayer itself was written by us.
 - **Older lines mended on the way:** in Arabic the line under a book's title mixed its order, in three places; in Turkish the Great Fast had two names; "About" on a prayer's page said "About the chant" in five languages and has a key of its own now (`prayers.reader.about`); "Cappadocian" is the place's own name in Russian and Ukrainian, which fits its tile; a book's page counted its chapters as English does, so 86 of them had the wrong ending in Russian, Ukrainian and Polish (now by each language's own rule, and a test holds it for every page); Greek minutes broke onto two lines in the Library's time picker and are "λ." now.
@@ -426,7 +435,7 @@ Each part was written for its place on the screen, in the words the pages round 
 
 ## 12. Feasts and fasts, and a switch with no signal (N55)
 
-January 2, 2027. For build 128.
+January 2, 2027. On the branch since 04:53 UTC (`f2ed6994a`), so **the first build for Ven that holds it is 130**: 128 was cut before, and 129 was the run below.
 
 ### Feasts and fasts
 
@@ -449,6 +458,7 @@ Now what was turned off or moved with no signal is kept, and goes up by itself w
 |---|---|
 | Feasts and fasts turned on and off, by the Old Calendar, on a phone that says no, with its channel shut in the phone's settings, and after the evening has come | As they should be, in the app's own export with the phone stood in for (`walks/phone.mjs use`) |
 | The year the phone is given | Held by tests to the app's own calendar on each day of fifty years, for both calendars and for Finland |
+| The phone's own part, in a real build | Run 129 of the Android builds (05:04 UTC, nothing published): it compiles and is signed. Nobody has installed it |
 | A switch turned off with no signal, and the signal back | It is off at once, the page says that it waits, and the website hears of it with nothing tapped. The same for the last one off |
 | All looks, and the page with six rows at 360 wide, largest letters, Arabic, on its side, a tablet | All hold, and each was looked at by eye (`looks`, `see`) |
 

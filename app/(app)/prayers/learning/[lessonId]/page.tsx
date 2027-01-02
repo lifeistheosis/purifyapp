@@ -56,21 +56,17 @@ export default async function LessonPage({ params }: { params: Params }) {
         backFallback="/prayers/learning"
         revealTitleOn="lesson-title"
       />
-      <section className="min-h-screen bg-night px-5 pb-16 pt-8 md:px-8 md:pt-14" aria-labelledby="lesson-title">
+      <section className="prayer-page prayer-page-long" aria-labelledby="lesson-title">
         {/* Reading a lesson keeps the day for the streak, and the teaching strand on Today. */}
         <KeepDay strand="day:teaching" />
-        <div className="mx-auto w-full max-w-[620px]">
-          {/* A computer has no phone bar: the way back to the lessons. */}
-          <Link
-            href="/prayers/learning"
-            className="mb-8 hidden min-h-11 items-center gap-1 font-sans text-caption text-paper/55 transition-colors hover:text-paper md:inline-flex native-md-hidden"
-          >
-            <ChevronLeft size={14} className="shrink-0 rtl:-scale-x-100" />
+        {/* A computer has no phone bar: the way back to the lessons. */}
+        <div className="mx-auto hidden w-full max-w-[920px] pb-3 md:block native-md-hidden">
+          <Link href="/prayers/learning" className="ui-quiet ui-small hit-44">
+            <ChevronLeft size={16} className="shrink-0 rtl:-scale-x-100" />
             <T k="ui.learnToPray" />
           </Link>
-
-          <LessonView english={english} shown={shown} />
         </div>
+        <LessonView english={english} shown={shown} />
       </section>
     </>
   );

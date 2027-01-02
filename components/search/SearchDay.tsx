@@ -24,6 +24,7 @@ import { useChurchDayAtOnce } from "@/lib/calendar/useChurchDay";
 import type { ReadingRef } from "@/lib/calendar/orthodox";
 import { hoursTimeline, litNow } from "@/lib/prayers/dayTimeline";
 import { dayWalk, goToReading, hrefOf, startReadingsFlow } from "@/lib/readings/flow";
+import { epithetBeside } from "@/lib/saints/page";
 import { DAY_EYEBROW, DAY_SLOTS, READING_KIND_LABEL, dayRows, daySure, type DayEvent, type DayHour, type DayRow } from "@/lib/search/day";
 import type { DoorId } from "@/lib/search/places";
 
@@ -116,7 +117,7 @@ export function SearchDay({ door, shown, onGo }: { door: DoorId; shown: boolean;
             glyph={HaloedHead}
             face={icon ? { src: icon, name: row.saint.name } : undefined}
             title={row.saint.name}
-            sub={door === "all" ? t("prayers.today.commemoratedToday") : (row.saint.note ?? row.saint.saint?.epithet)}
+            sub={door === "all" ? t("prayers.today.commemoratedToday") : epithetBeside(row.saint.name, row.saint.note ?? row.saint.saint?.epithet ?? "") || undefined}
             href={row.href}
             onGo={onGo}
           />

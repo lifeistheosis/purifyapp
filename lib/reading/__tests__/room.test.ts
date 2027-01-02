@@ -80,11 +80,19 @@ describe("the reading room", () => {
     expect(page).toContain('<MobileTopBar titleKey="nav.reading" back backFallback="/discover" ownSearch />');
   });
 
+  it("names one book by its own title and its writer in the list of places, never as a room of books (January 2027)", () => {
+    // "Thematic collections: Florilegia, the witnesses of the Fathers" opened a single work.
+    const page = code(ROOM);
+    expect(page).toContain("title: gathered.title, author: gathered.author, cover: gathered.cover");
+    expect(page).not.toMatch(/labelKey: "[^"]*", lineKeys: \[[^\]]*\][^}]*href: "\/saints\/|href: "\/saints\//);
+    expect(code("components/reading/Places.tsx")).toMatch(/"title" in l \? \(\s*<span lang="en" dir="ltr"[^>]*>\s*\{l\.title\}\s*<small>\{l\.author\}<\/small>/);
+  });
+
   it("keeps its search in the address without asking the server for the page again", () => {
     const room = code("components/reading/ReadingRoom.tsx");
     expect(room).toContain("useSearchParams()");
     expect(room).toMatch(/<Suspense fallback=\{null\}>\s*<AddressSync/);
-    expect(room).toContain("window.history.replaceState(");
+    expect(room).toMatch(/import \{[^}]*\brewrite\b[^}]*\bstepInto\b[^}]*\} from "@\/lib\/reading\/roomAddress"/);
     expect(room).not.toMatch(/router\.(push|replace)\(/);
   });
 
@@ -189,7 +197,7 @@ describe("the room's pictures (1.8, the owner's note 13 of build 80)", () => {
 
   it("ask for the open book's picture as the room is drawn", () => {
     const room = code("components/reading/ReadingRoom.tsx");
-    expect(room).toContain('import { preload } from "react-dom";');
+    expect(room).toContain('import { flushSync, preload } from "react-dom";');
     expect(room).toMatch(/preload\(avif \?\? cover\.src, \{ as: "image"/);
     expect(room).toContain("if (!open) warm(leaves[0]?.card.cover);");
   });

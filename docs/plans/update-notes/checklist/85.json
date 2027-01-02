@@ -1,7 +1,7 @@
 {
  "shots": [
   {
-   "say": "New: their own 2026, laid stone by stone, and every number in it is theirs. It comes by itself once for each account, a few seconds after the app opens, and stays in Settings. On your phone the door to it is on You as well",
+   "say": "New: their own 2026, laid stone by stone, and every number in it is theirs. Near its beginning it gives them their First Year badge. It comes by itself once for each account, a few seconds after the app opens, and stays in Settings. On your phone the door to it is on You as well",
    "open": "/wrapped/",
    "do": [
     [
@@ -10,10 +10,10 @@
     ]
    ],
    "film": [
-    2400,
-    3600,
+    1700,
     4700,
-    6400
+    8000,
+    16800
    ],
    "old": null
   },

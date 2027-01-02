@@ -130,7 +130,7 @@ export function ShopSubTabs() {
           {count > 0 ? (
             <span
               key={count}
-              className="badge-bump absolute end-2 top-1.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-accent px-1 font-sans text-[10px] font-bold leading-none text-on"
+              className="badge-bump absolute end-2 top-1.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-accent px-1 font-sans text-[calc(10px/var(--letters,1))] font-bold leading-none text-on"
             >
               {count}
             </span>
