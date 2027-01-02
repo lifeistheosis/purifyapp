@@ -268,7 +268,7 @@ describe("a saint's page", () => {
       "saints.ask.signInAria",
       "saints.ask.count.other",
       "saints.iconAlt",
-      "study.history.exploreTimeline",
+      "nav.discoverMenu.history",
     ];
     for (const { code: locale } of LOCALES) {
       // The catalog itself, not the merged one, which would lend English.
@@ -277,8 +277,9 @@ describe("a saint's page", () => {
         expect(m[key]?.trim(), `${locale} ${key}`).toBeTruthy();
         expect(m[key]?.includes(String.fromCharCode(0x2014)), `${locale} ${key}`).toBe(false);
       }
-      // The timeline's line is words alone now: its arrow went with the glyph.
-      expect(m["study.history.exploreTimeline"], locale).not.toMatch(/[←→]/);
+      // The way to History is its name alone: its arrow went with the glyph, and the timeline it named with the old page.
+      expect(m["nav.discoverMenu.history"], locale).not.toMatch(/[←→]/);
+      expect(m["study.history.exploreTimeline"], locale).toBeUndefined();
     }
   });
 });

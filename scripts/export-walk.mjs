@@ -1634,10 +1634,8 @@ await section(20, async () => {
     const lines = ["discover.tile.saints", "discover.tile.reading", "discover.tile.calendar", "nav.discoverMenu.walkthroughs", "discover.tile.start", "nav.community"];
     const there = lines.filter((k) => text.toLowerCase().includes(en[k].toLowerCase()));
     must(there.length === lines.length, `a phone set to English: Discover reads as it should (${there.length} of ${lines.length} lines)`);
-    // The History band and the reading room's card left the screen: History
-    // and Reading are tiles now.
-    const cta = en["study.history.exploreTimeline"];
-    must(!text.toLowerCase().includes(cta.toLowerCase()) && !text.includes(en["reading.enterReadingRoom"]), `and the History band and the reading-room card are gone ("${cta}")`);
+    // The reading room's card left the screen: Reading is a tile now.
+    must(!text.includes(en["reading.enterReadingRoom"]), "and the reading-room card is gone");
     await ctx.close();
   }
 });

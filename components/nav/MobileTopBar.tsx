@@ -341,17 +341,16 @@ export function MobileTopBar({
     >
       {backControl ?? brandControl}
       <div data-bar-part="" className={cn("min-w-0 flex-1 flex flex-col justify-center", !back && !brandControl && "pl-3")}>
+        {/* The whole name on a line of no height, to measure whether the bar has the room for it. */}
+        {shortTitleKey ? (
+          <span ref={wholeRef} aria-hidden className="h-0 overflow-hidden whitespace-nowrap font-sans text-ui font-semibold tracking-[-0.005em]">
+            {wholeTitle}
+          </span>
+        ) : null}
         {center ? (
           <div className="flex min-w-0 justify-center">{center}</div>
         ) : revealTitleOn ? (
           // The page's own h1 names it; this is the slim bar's copy, for the eye.
-          <>
-          {/* The whole name on a line of no height, to measure whether the bar has the room for it. */}
-          {shortTitleKey ? (
-            <span ref={wholeRef} aria-hidden className="h-0 overflow-hidden whitespace-nowrap font-sans text-ui font-semibold tracking-[-0.005em]">
-              {wholeTitle}
-            </span>
-          ) : null}
           <p
             aria-hidden
             data-topbar-title
@@ -363,7 +362,6 @@ export function MobileTopBar({
             </span>
             {tailText ? <span className="shrink-0 whitespace-pre">{tailText}</span> : null}
           </p>
-          </>
         ) : (
           <h1
             className="flex min-w-0 items-baseline text-ui leading-tight text-ink"

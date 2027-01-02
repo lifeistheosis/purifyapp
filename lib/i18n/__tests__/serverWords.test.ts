@@ -130,15 +130,10 @@ describe("the island", () => {
   });
 
   it("drops what the server's own string surgery dropped, in every language", () => {
-    // The two lines Discover used to cut with .replace() on the server. The
+    // The line Discover used to cut with .replace() on the server. The
     // island has to give every language what that gave it.
     for (const { code } of LOCALES) {
       const m = getMessages(code);
-      // 1.7: the timeline's line lost its arrow in every catalog (History's
-      // calm pass), so there is nothing left for either to cut.
-      const line = m["study.history.exploreTimeline"];
-      expect(withoutTrailing(line, "→"), `${code}: the timeline line`).toBe(line);
-      expect(line, `${code}: the timeline line has no arrow`).not.toMatch(/→/);
       const heading = m["reading.h1"];
       expect(withoutTrailing(heading, "."), `${code}: the reading room's heading`).toBe(heading.replace(/\.$/, ""));
     }
