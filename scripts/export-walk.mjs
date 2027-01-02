@@ -9093,6 +9093,26 @@ await section(50, async () => {
       await page.locator(`#pe-part-${part}`).tap({ timeout: 20000 });
       await page.waitForTimeout(500);
       past[`the editor, ${part}`] = await pastTheSide(page);
+      if (part !== "words" || width !== 390) continue;
+      // What is written passes under the card that is held. A saint's icon has a level of its own in its row, and passed over it.
+      const over = await page.evaluate(async () => {
+        const held = document.querySelector(".pe-stage").getBoundingClientRect(), found = new Set();
+        const pictures = [...document.querySelectorAll("#pe-panel img, #pe-panel [data-cover]")].filter((e) => e.getBoundingClientRect().width > 20);
+        for (let y = 0; y < document.documentElement.scrollHeight - innerHeight; y += 16) {
+          window.scrollTo({ top: y, behavior: "instant" });
+          await new Promise((go) => requestAnimationFrame(go));
+          for (const e of pictures) {
+            const b = e.getBoundingClientRect(), at = [b.left + b.width / 2, b.top + b.height / 2];
+            if (at[1] < held.top + 4 || at[1] > held.bottom - 4) continue;
+            e.style.pointerEvents = "auto";
+            if (!document.elementFromPoint(...at)?.closest(".pe-stage")) found.add(e.alt || e.tagName);
+            e.style.pointerEvents = "";
+          }
+        }
+        window.scrollTo({ top: 0, behavior: "instant" });
+        return { pictures: pictures.length, found: [...found] };
+      });
+      must(over.pictures > 0 && over.found.length === 0, `what is written passes under the card that is held, its pictures too (${over.pictures} looked at${over.found.length ? `, over it: ${over.found.join(", ")}` : ""})`);
     }
     // Something is changed, so the bar with Save stands over the tab bar: nothing of the choices that pass behind it shows
     // between the two, the tab bar's line with it. Their names stood there cut in half, and then their tops along the line.

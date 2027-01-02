@@ -237,8 +237,11 @@
   height: auto;
   aspect-ratio: 3 / 1;
  }
+ /* A level of its own under the card: what stands over its own row here, as a saint's icon does over its plate, passed over
+    the card too. */
  .pe-work {
   min-width: 0;
+  isolation: isolate;
  }
  /* The three parts of it, and the tools of the first. */
  .pe-parts {
