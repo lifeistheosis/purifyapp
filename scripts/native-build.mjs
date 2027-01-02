@@ -36,6 +36,7 @@ import { exportStash, killGroup } from "./lib/export-stash.mjs";
 import { asksOnceIn } from "./lib/asks-once.mjs";
 import { notLiveYet } from "./lib/not-live.mjs";
 import { blankPrepaintIn } from "./lib/prepaint-words.mjs";
+import { leaveOutUnshown } from "./lib/unshown-pictures.mjs";
 import { pruneWaitingIcons } from "./lib/waiting-icons.mjs";
 
 const PLATFORMS = ["android", "ios"];
@@ -930,6 +931,14 @@ pruneEmailPictures(path.join(ROOT, "out"));
 if (!TEST_BUILD) {
   const { files, bytes } = pruneWaitingIcons(path.join(ROOT, "out"), fs.readFileSync(path.join(ROOT, "lib", "saints", "saints.ts"), "utf8"));
   console.log(`• left out ${files} saints' picture(s) that wait for somebody who knows icons, reclaimed ${Math.round(bytes / 1024)} KB`);
+}
+
+// The pictures no screen of the app shows (the app's weight, January 2): each is looked for by name first, in all the
+// export says and in the widgets' own code, and one that is asked for stops the build (scripts/lib/unshown-pictures.mjs).
+{
+  const phones = [path.join(ROOT, "ios", "App"), path.join(ROOT, "android", "app", "src", "main", "java"), path.join(ROOT, "android", "app", "src", "main", "res")];
+  const { files, bytes } = leaveOutUnshown(path.join(ROOT, "out"), phones);
+  console.log(`• left out ${files} picture(s) no screen of the app shows, reclaimed ${Math.round(bytes / 1024)} KB`);
 }
 
 // The pre-paint scripts' words, in the front door alone (2.1). app/layout.tsx

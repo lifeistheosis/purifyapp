@@ -111,27 +111,7 @@ export const SECTION_MEDIA: Partial<Record<SectionKey, SectionMedia>> = {
     width: 1290,
     height: 1359,
   },
-  discover: {
-    src: "/sections/discover.jpg",
-    alt: "A miniature from the Menologion of Basil II on a gold ground: the Theotokos and Joseph bringing the Child to the temple.",
-    work: "Menologion of Basil II, the Circumcision of Christ (f. 287)",
-    artist: "Byzantine illuminators of the Menologion of Basil II",
-    workDate: "c. 985",
-    source: "File:Menologion of Basil 047.jpg",
-    license: "Public domain",
-    evidenceUrl:
-      "https://commons.wikimedia.org/wiki/File%3AMenologion_of_Basil_047.jpg",
-  },
-  reading: {
-    src: "/sections/reading.jpg",
-    alt: "The Evangelist Luke at his writing desk with scroll, inkwell and pens, from the Ostromir Gospels.",
-    work: "Ostromir Gospels, the Evangelist Luke",
-    artist: "Anonymous",
-    workDate: "1056",
-    source: "File:Ostromir luke.jpg",
-    license: "Public domain",
-    evidenceUrl: "https://commons.wikimedia.org/wiki/File%3AOstromir_luke.jpg",
-  },
+  // Discover's and Reading's own pictures are in ./sectionsKept.ts: no screen shows them now, and the app leaves them out.
   you: {
     src: "/sections/you.v2.jpg",
     alt: "The Ladder of Divine Ascent: monks climbing a ladder, a bishop in white among them, toward Christ, who reaches down from heaven at its top.",
