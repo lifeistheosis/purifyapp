@@ -86,7 +86,7 @@ describe("the page", () => {
   it("cuts nothing off: no line is held to a height, and none ends in dots", () => {
     const source = ["components/prayers/home/PrayersHome.tsx", "components/prayers/home/Trip.tsx"].map(read).join("\n");
     expect(source).not.toMatch(/line-clamp|truncate|text-ellipsis/);
-    expect(CSS).not.toMatch(/line-clamp|ellipsis|max-height/);
+    expect(CSS).not.toMatch(/line-clamp|ellipsis|[^(]max-height/);
   });
 
   it("gives the English of the prayers to choose where they are chosen, to a reader in English alone", () => {
@@ -109,7 +109,16 @@ describe("where the page stands", () => {
     for (const width of [560, 660, 960]) expect(CSS).toContain(`@container ph (min-width: ${width}px)`);
     // An iPhone on iOS 15 cannot measure a part of a page: its three are measured by the screen, before the better way is asked.
     expect(CSS.indexOf("--u: max(0.56px, min((100vw")).toBeLessThan(CSS.indexOf("@supports (width: 1cqi)"));
-    expect(CSS).toMatch(/--u: max\(0\.56px, min\(\(100vw - 42\.5px\) \/ 391, \(100vh - 420px\) \/ 336, 1\.15px\)\);/);
+    expect(CSS).toMatch(/--u: max\(0\.56px, min\(\(100vw - 42\.5px\) \/ 391, \(100vh - 420px - var\(--more\)\) \/ 336, 1\.15px\)\);/);
+  });
+
+  it("keeps Begin on the first screen in a phone's larger letters, and with the phone on its side", () => {
+    // The larger the letters, the more of the height is the words' and the less the icons'.
+    expect(CSS).toContain("--more: ((var(--letters, 1) - 1) * 250px);");
+    expect(CSS.match(/- var\(--more\)/g)).toHaveLength(2);
+    const low = CSS.slice(CSS.indexOf("@media (max-height: 480px)"));
+    expect(low).toContain("grid-template-rows: auto auto 1fr;");
+    expect(low).toMatch(/\.ph-says,\s*\.ph-begin,\s*\.ph-rule \{/);
   });
 
   it("says nothing of the clock on the server, and lights the hour's prayer before the first paint on the website alone", () => {
