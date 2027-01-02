@@ -53,7 +53,7 @@ The days are 2027's, from the app's own calendar, and the phone speaks the eveni
 |---|---|
 | `lib/notifications/churchDays.ts` | The days, held by a test to the app's own calendar, year by year, for both calendars |
 | `lib/push/copy.ts` | The words, in one place |
-| `lib/push/churchDays.ts` | The year laid with the phone, again at each start and when the calendar is changed. `CHURCH_DAYS_HERE` opens it: a test build alone |
+| `lib/push/churchDays.ts` | The year laid with the phone, again at each start and when the calendar is changed. `CHURCH_DAYS_HERE` (`lib/notifications/churchDaysKept.ts`) opens it: a test build alone |
 | `components/notifications/ChurchDays.tsx` | Its row on the page, with the next one on a leaf of the calendar |
 | The commit "Feasts and fasts, the phone's own part" | What Android and the iPhone need for it. **A store build cut before the priest's word is cut without this commit,** or its channel would stand in the phone's settings with no switch in the app |
 

@@ -9,11 +9,10 @@
 //
 // The plugin is reached by its name and never imported, as every bridge of ours is (lib/platform/nativePlugin.ts).
 
-import { TEST_BUILD } from "@/lib/build/testBuild";
 import { CHURCH_EVENT, readPaschaReckoning } from "@/lib/calendar/churchChoice";
 import { CALENDAR_STYLE_EVENT, readCalendarStyleDefault } from "@/lib/calendar/styleDefault";
 import { churchDays, saidAt, type ChurchDay } from "@/lib/notifications/churchDays";
-import { CHURCH_DAYS_KEPT, churchDaysKept } from "@/lib/notifications/churchDaysKept";
+import { CHURCH_DAYS_HERE, CHURCH_DAYS_KEPT, churchDaysKept } from "@/lib/notifications/churchDaysKept";
 import { isNativeClient } from "@/lib/platform/native";
 import { nativePlugin } from "@/lib/platform/nativePlugin";
 import { calendarDayHref } from "@/lib/search/day";
@@ -22,9 +21,6 @@ import { churchDayCopy } from "./copy";
 import { firstTap } from "./native";
 import { saidDevice } from "./onDeviceChange";
 import { openFromPush } from "./open";
-
-/** Whether this build has it at all. A test build is never the website (next.config.ts), so no page there shows it. */
-export const CHURCH_DAYS_HERE: boolean = TEST_BUILD;
 
 export type Notice = {
   id: number;
@@ -160,6 +156,15 @@ export async function phoneAllows(): Promise<boolean | null> {
     return (await box.api.checkPermissions()).display === "granted" && !(await shut(box));
   } catch {
     return null;
+  }
+}
+
+/** Whether its reader was asked and said no. The phone asks nobody twice, so then its own settings are the only way. */
+export async function phoneRefuses(): Promise<boolean> {
+  try {
+    return (await (await phone())?.api.checkPermissions())?.display === "denied";
+  } catch {
+    return false;
   }
 }
 

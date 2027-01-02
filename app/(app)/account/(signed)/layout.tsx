@@ -1,6 +1,6 @@
 import { ReaderPrefsProvider } from "@/components/reader/ReaderPrefs";
-import { AccountAuthGate } from "@/components/account/AccountAuthGate";
 import { AccountFrame } from "@/components/account/AccountFrame";
+import { AccountScreenGate } from "@/components/account/AccountScreenGate";
 import { AccountTopBar } from "@/components/account/AccountTopBar";
 
 /**
@@ -21,7 +21,9 @@ import { AccountTopBar } from "@/components/account/AccountTopBar";
  *   - WEB: server middleware (lib/supabase/middleware via proxy.ts) bounces
  *     unsigned users off /account/* before this renders.
  *   - NATIVE: no server middleware and no build-time session, so the
- *     client-side <AccountAuthGate> resolves the WebView session at runtime.
+ *     client-side <AccountAuthGate> resolves the WebView session at runtime
+ *     (by way of <AccountScreenGate>, which leaves Notifications open to a
+ *     reader with no account).
  * The old server `getUser() + redirect` was removed because in the local-first
  * static export it baked a redirect to /signin into every account page.
  */
@@ -35,9 +37,9 @@ export default function SignedAccountLayout({
       <AccountTopBar />
       <section className="px-4 md:px-8 py-6 md:pb-14 md:pt-10 bg-page min-h-[calc(100dvh-72px)]">
         <article className="mx-auto max-w-[820px] lg:max-w-[1176px] w-full">
-          <AccountAuthGate>
+          <AccountScreenGate>
             <AccountFrame>{children}</AccountFrame>
-          </AccountAuthGate>
+          </AccountScreenGate>
         </article>
       </section>
     </ReaderPrefsProvider>

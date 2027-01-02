@@ -9,11 +9,12 @@ import { usePaschaReckoning } from "@/lib/calendar/useChurch";
 import { dateLocale } from "@/lib/i18n/deviceDates";
 import { clockLine, endsOnce } from "@/lib/notifications/clock";
 import { SAID_AT } from "@/lib/notifications/churchDays";
-import { churchDaysKept } from "@/lib/notifications/churchDaysKept";
-import { CHURCH_DAYS_HERE, nextSaid, phoneAllows, turnChurchDays } from "@/lib/push/churchDays";
+import { CHURCH_DAYS_HERE, churchDaysKept } from "@/lib/notifications/churchDaysKept";
+import { nextSaid, phoneAllows, phoneRefuses, turnChurchDays } from "@/lib/push/churchDays";
 import { CHURCH_DAY_NAMES } from "@/lib/push/copy";
 import { onDeviceChange } from "@/lib/push/onDeviceChange";
 
+import { Blocked } from "./Blocked";
 import { SwitchRow } from "./SwitchRow";
 import "./notifications.css";
 
@@ -29,25 +30,33 @@ function shortMonth(date: Date, locale: string): string {
  * Feasts and fasts, in Settings, Notifications (N55): one switch, and before it the next day it speaks of, as a leaf of the
  * calendar. In a test build alone until the owner's priest has read its words (lib/push/churchDays.ts).
  */
-export function ChurchDays({ className }: { className?: string }) {
-  return CHURCH_DAYS_HERE ? <Days className={className} /> : null;
+export function ChurchDays(props: Props) {
+  return CHURCH_DAYS_HERE ? <Days {...props} /> : null;
 }
 
-function Days({ className }: { className?: string }) {
+type Props = {
+  /** The page holds nothing else (./NotificationsScreen.tsx): that the phone lets nothing through is then said here, where the prayers' tiles say it else. */
+  alone?: boolean;
+  className?: string;
+};
+
+function Days({ alone = false, className }: Props) {
   const { t, locale } = useTranslate();
   // Whether the reader wants them, as this device keeps it; and whether the phone lets them through. Null until read.
   const [kept, setKept] = useState<boolean | null>(null);
   const [allowed, setAllowed] = useState<boolean | null>(null);
+  const [refused, setRefused] = useState(false);
   const [coming, setComing] = useState(false);
   const [said, setSaid] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
     const read = async () => {
-      const lets = await phoneAllows();
+      const [lets, no] = await Promise.all([phoneAllows(), alone && phoneRefuses()]);
       if (!alive) return;
       setKept(churchDaysKept());
       setAllowed(lets);
+      setRefused(no);
     };
     void read();
     const stop = onDeviceChange(() => void read());
@@ -55,7 +64,7 @@ function Days({ className }: { className?: string }) {
       alive = false;
       stop();
     };
-  }, []);
+  }, [alone]);
 
   // The next one by the reader's own calendar: read again when the day turns or the calendar changes.
   const today = useTodayAtOnce();
@@ -78,6 +87,7 @@ function Days({ className }: { className?: string }) {
   const on = kept === true && allowed !== false;
   return (
     <section id="church-days" aria-label={t("discover.tile.calendarBlurb")} className={`scroll-mt-24 ${className ?? ""}`}>
+      {refused ? <Blocked why="denied" native /> : null}
       <div className="ui-group">
         <SwitchRow
           name={t("discover.tile.calendarBlurb")}

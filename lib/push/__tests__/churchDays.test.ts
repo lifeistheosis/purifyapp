@@ -143,11 +143,14 @@ describe("turned on", () => {
   it("stays off when the phone says no, and keeps nothing", async () => {
     state.says = "prompt";
     state.answers = "denied";
-    const { turnChurchDays, phoneAllows } = await load();
+    const { turnChurchDays, phoneAllows, phoneRefuses } = await load();
+    // Not asked yet: the tap itself asks, and nobody is sent to the phone's settings.
+    expect(await phoneRefuses()).toBe(false);
     expect(await turnChurchDays(true)).toBe("denied");
     expect(state.store.has(KEPT)).toBe(false);
     expect(state.laid.size).toBe(0);
     expect(await phoneAllows()).toBe(false);
+    expect(await phoneRefuses()).toBe(true);
   });
 
   it("says so when these alone are shut in an Android phone's settings", async () => {
@@ -295,10 +298,11 @@ describe("as the app opens", () => {
   it("does nothing in a shell from before the plugin, nor in a browser", async () => {
     state.has = false;
     state.store.set(KEPT, "1");
-    const { layChurchDays, startChurchDays, turnChurchDays, phoneAllows } = await load();
+    const { layChurchDays, startChurchDays, turnChurchDays, phoneAllows, phoneRefuses } = await load();
     await startChurchDays();
     expect(await layChurchDays()).toBeNull();
     expect(await phoneAllows()).toBeNull();
+    expect(await phoneRefuses()).toBe(false);
     expect(await turnChurchDays(true)).toBe("failed");
     state.native = false;
     state.has = true;

@@ -79,6 +79,7 @@ import { useIsDesktopApp } from "@/lib/desktop/bridge";
 import { isNativeClient, useIsNative } from "@/lib/platform/native";
 import { useClicksSetting } from "@/lib/ui/clicksSetting";
 import { useNotificationsLine } from "@/lib/notifications/line";
+import { useDaysAlone } from "@/lib/notifications/withoutAccount";
 import {
   motionPlatform,
   motionPreference,
@@ -172,6 +173,8 @@ function MyFace({ name }: { name: string }) {
 function FirstSection({ reader }: { reader: Reader }) {
   const { t } = useTranslate();
   const notifications = useNotificationsLine();
+  // With no account, what the phone says by itself is there all the same (lib/notifications/withoutAccount.ts).
+  const daysAlone = useDaysAlone();
   const signedIn = reader.known && reader.email !== null;
   return (
     <Section id="you">
@@ -183,8 +186,13 @@ function FirstSection({ reader }: { reader: Reader }) {
         // The page as the server drew it, for the moment before the device says who is here: the room of the row.
         <div aria-hidden className="h-16" />
       )}
-      {signedIn ? (
-        <LinkRow href="/account/notifications" icon={<Bell size={20} />} label={t("settings.notifications")} description={notifications} />
+      {signedIn || daysAlone ? (
+        <LinkRow
+          href="/account/notifications"
+          icon={<Bell size={20} />}
+          label={t("settings.notifications")}
+          description={daysAlone ? t("discover.tile.calendarBlurb") : notifications}
+        />
       ) : null}
       <LinkRow href={settingsPartHref("space")} icon={<Compass size={20} strokeWidth={1.7} />} label={t("settings.space")} description={t("settings.spaceHint")} />
       <LanguageRow />

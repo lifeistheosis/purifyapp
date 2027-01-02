@@ -470,7 +470,7 @@ January 2, 2027. On the branch since 04:53 UTC (`f2ed6994a`), so **the first bui
 
 The sixth row of the page, with the next one on a leaf of the calendar. The phone says seventeen short things in a year, at six in the evening before each, and nothing is told to us. What they say, the five questions for his priest and how it is built: `feasts-and-fasts.md`.
 
-- **In test builds alone.** `CHURCH_DAYS_HERE` (`lib/push/churchDays.ts`) opens it, and a store build shows nothing of it.
+- **In test builds alone.** `CHURCH_DAYS_HERE` (`lib/notifications/churchDaysKept.ts`) opens it, and a store build shows nothing of it.
 - **Its phone part is one commit by itself,** "Feasts and fasts, the phone's own part". A store build cut before the priest's word is cut without it.
 
 ### A switch says only what is so
