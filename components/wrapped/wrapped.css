@@ -102,6 +102,22 @@ html[dir="rtl"] .wrapped .ui-track b {
  inset-inline-end: calc(var(--side) - 11px);
  display: flex;
 }
+/* Seen only where the keys stand on them, as in a saint's story. */
+.wrapped-steps {
+ position: absolute;
+ top: calc(var(--inset-top) + 17px);
+ inset-inline-start: var(--side);
+}
+.wrapped-steps > button {
+ opacity: 0;
+ pointer-events: none;
+}
+.wrapped-steps > button:focus-visible {
+ opacity: 1;
+}
+.wrapped-steps > button + button {
+ margin-inline-start: calc(var(--spacing) * 2);
+}
 .wrapped-room {
  min-height: 0;
  margin: 0 var(--side) calc(var(--spacing) * 2);
@@ -335,8 +351,9 @@ html[dir="rtl"] .wrapped .ui-track b {
 }
 .wrapped-verse blockquote {
  font-family: var(--font-serif);
- /* It fills a leaf of stones, which the phone's own size of letters does not make larger. */
- font-size: calc(var(--size) * var(--fit, 1) * var(--box-k, 1px) / var(--letters, 1));
+ /* It fills a leaf of stones, which the phone's own size of letters does not make larger; and where the leaf is small, it
+    takes more of it. */
+ font-size: calc(max(17px, var(--size) * var(--box-k, 1px)) * var(--fit, 1) / var(--letters, 1));
  line-height: 1.38;
  text-wrap: balance;
 }
