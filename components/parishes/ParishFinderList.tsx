@@ -63,7 +63,7 @@ export function ParishFinderList() {
 
       {/* The two ways on, inside Purify: what a first Liturgy is like, and, for the one who goes already, a friend invited. */}
       <div className="parish-doors">
-        <Link href="/start/first-liturgy" prefetch={false} data-parish-guide="" className="parish-door press-card">
+        <Link href="/start/first-liturgy" data-parish-guide="" prefetch={false} className="parish-door press-card">
           <span aria-hidden className="tile">
             <Print src="/art/window/start.v1.webp" />
             {/* eslint-disable-next-line @next/next/no-img-element -- a static export serves files as they are. */}
